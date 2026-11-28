@@ -8,7 +8,7 @@ The current topic catalog is focused on Mechanical Engineering subjects, includi
 - **Persistence:** Browser-local state uses `localStorage`; user-imported MCQ banks use `IndexedDB`. This is not a server-backed multi-user service.
 - **Run locally:** From the repository root, run `python3 -m http.server` and open `http://localhost:8000`.
 - **Node version:** Use Node.js 22 for the test/tooling workflow.
-- **Canonical verification:** `npm test` regenerates the topic/MCQ registries and runs the configured test suites.
+- **Canonical verification:** `npm test` runs via the cross-platform runner (`scripts/run_tests.js`), regenerates registries, runs the test suites, and tees real-time streaming output to the terminal and `tmp/test_out.txt`.
 - **AI context map:** `npm run skeleton` emits a compact repository map. It is an index, not the source code: use the context commands below to inspect implementations.
 - **AI context loop:** `npm run ctx` processes directives in `tmp/ctx_req.txt`, writes results to `tmp/ctx_res.txt`, and maintains the delivery ledger in `tmp/ctx_cache.txt`.
 - **Registry maintenance:** `npm run clean:mcqs` sanitizes repository MCQ data; `npm run gen:registry` regenerates the topic and MCQ manifests. `npm test` runs the configured pipeline.
@@ -26,9 +26,14 @@ The generated repository skeleton is intentionally slim: normally one line per f
 
 The context loop is a deterministic repository interface for an external AI workflow, not an LLM or autonomous agent embedded in the application. The model supplies directives; the local workflow runs them against this checkout and returns the result. Do not infer implementation details from a filename, symbol name, skeleton summary, or README example. They are navigation hints. Read the real implementation before proposing a code change, and read the exact target before constructing a patch.
 
-### 0.2 Sending context requests
+### 0.2 Sending context requests & Brainstorming Transparency
 
-When using the `npm run ctx` workflow, send repository-inspection requests as **one fenced `text` block**, one directive per line, then stop. Do not wrap the directives in XML or explain the request in prose. Batch related requests to reduce round trips.
+The `npm run ctx` inspection loop is an integral part of the **brainstorming and diagnostic phase**. 
+
+**Radical Transparency Invariant:** Never emit isolated, uncommunicative directive codeblocks. Always explain your technical reasoning openly before requesting context:
+1. State what hypothesis you are testing and what you learned from earlier deliveries.
+2. Explain *why* specific files, symbols, or line ranges are being inspected.
+3. Place the batch of inspection directives in **one fenced `text` block at the end of your response**, then stop.
 
 The current request limits are **16 directives** and **1,024 output lines**. Directives beyond the limit are not run; output beyond the line budget is truncated or refused by the relevant handler. The response header reports the budget used.
 
@@ -41,7 +46,7 @@ TOPIC hvac_air_properties
 GRAPH hvac_air_properties target=SHR sys=SI
 ```
 
-Use paths relative to the repository root and copy topic IDs, relation IDs, matrix cases, and other identifiers from actual output. Do not guess them.
+Fulfillments in `tmp/ctx_res.txt` format each delivered block with its directive verb in the fence info string (e.g. ```` ``` READ: path/to/file (lines a-b of N) ````), mirroring `ctx_req.txt` and `patch.txt`.
 
 ### 0.3 Source-navigation commands
 
@@ -117,6 +122,7 @@ When the model is not editing the working tree directly, it should emit the repo
 - Use a fence labelled `diff path/to/file.ext` for partial edits. A block can contain multiple hunks. Each hunk uses `<<<<` / `====` / `>>>>`; `<<<< expect=N` asserts the exact number of matches (default `1`). A directory path applies a hunk across that scope. A hunk whose replacement is already present is a no-op.
 - Use a fence labelled `subst scope=<file|dir> expect=N` for one literal replacement applied to exactly `N` matches across a scope. It is atomic. Only `diff` and `subst` fences parse hunk markers.
 - Use a `FILE: path/to/file.ext` header followed by a language-fenced full-file block for a complete replacement. `FILE:` declares the target file; a full-file replacement consumes that header. A `subst` block clears a sticky `FILE:` header.
+- Use `DELETE: path/to/file.ext` or a fenced ````delete path/to/file.ext```` block to delete a file. `scripts/apply_patch.js` strictly honors dry-run mode: deletions and file writes are verified and staged in preview, and executed via `fs.unlinkSync` only upon confirmation.
 - Prefer the path in the fence info string. The `FILE:` form remains accepted for full-file replacements and compatibility.
 - Use three-backtick fences for patch blocks. If a block contains a line beginning with a run of `N` backticks where `N >= 3`, fence the outer block with `N+1` backticks.
 - Use four-character hunk markers unless the block itself contains literal four-character markers; then use at least five matching marker characters.
@@ -193,9 +199,9 @@ These are the repository's authoring and maintenance contracts. Some are checked
 - **R14. Honest engineering data.** Every constant, table value, and coefficient must carry a source comment (textbook, equation/table, page).
 
 ### Mastery, Direction-Agnostic Graphs & Cognitive Fading
-- **R15. No magic numbers in learning logic.** Use `phi(n)`, `fib(n)`, `FADING_THRESHOLD`, `snapToFibonacci` from `src/mastery/constants.js`.
+- **R15. No magic numbers in learning logic & Scale-Invariant Fractal Mastery.** Use `phi(n)`, `fib(n)`, `FADING_THRESHOLD`, `snapToFibonacci` from `src/mastery/constants.js`. Mastery attenuation and prior inheritance follow the scale-invariant fractal law: $w(k) = \Phi^{-k} = \text{phi}(-k)$ where $k$ is ancestor depth in the filesystem ontology or topological distance in the problem DAG. No arbitrary category size caps or magic quotas.
 - **R16. Variant-aware planning.** Graph reachability calls must receive the active system context: `canSolveTarget(givens, goal, relations, S)`.
-- **R17. Respect the mastery lookup contract.** `getDecayedMastery(eq, topic)` requires an object with an `id` and `baseFormula`. Steps provide `{ id: step.eqId || step.id, baseFormula: step.baseFormula }`.
+- **R17. Respect the mastery lookup contract & Filesystem Ontology.** `getDecayedMastery(eq, topic)` uses the topic's filesystem hierarchy (`Subject` $\to$ `Category` $\to$ `Topic`) for ancestor readiness and prior inheritance. The directory structure on disk is the canonical, single source of truth for concept categorization.
 - **R18. Direction-Agnostic Problem Solving.** Topics define only the physical network (`varsDb`, `relations`, `createSystem`). There are zero hardcoded starting points, fixed givens, or static goal lists. An engineer must be able to solve problems forwards, backwards, or diagonally.
 - **R19. Dynamic Per-Problem Deliverables & Cognitive Fading.** Problem goals are determined dynamically at runtime based on topological distance and mastery level. Mastered intermediate steps ($\text{mastery} \ge \text{FADING THRESHOLD}$) are omitted from statement prompts and **literally hidden** from the interactive solution flow, while the active problem's final deliverable always remains active.
 
@@ -219,7 +225,7 @@ These are the repository's authoring and maintenance contracts. Some are checked
 - **R23. Never make a red test invisible.** No renaming, skipping, narrowing globs, loosening tolerances, or deleting tests. Fix the root cause.
 - **R24. Bug fixes ship with regression tests.** Tests that touch mastery use real mastery functions (`recordAttempt`, `getDecayedMastery`), not constant stubs.
 - **R25. Report honestly.** State files changed, test output, and anything that could not be verified.
-- **R26. Brainstorm mode by default.** Always operate in brainstorm mode first to analyze root causes, establish mathematical invariants, and verify alignment. Never write code or emit diffs until given explicit permission to proceed.
+- **R26. Brainstorm mode by default & Radical Transparency throughout.** Always operate in brainstorm mode first to analyze root causes, establish mathematical invariants, and verify alignment. Maintain complete, unreserved transparency in your reasoning during all diagnostic steps, discussions, and context requests; explain hypotheses and findings before issuing inspection directives. Never write code or emit diffs until given explicit permission to proceed.
 - **R27. Canonical diff syntax & fence nesting.** When authorized to write code, put the target path in each fence info string (```diff path/to/file.ext, or ```javascript path/to/new_file.js for a full file; many hunks per block, `expect=N` on a hunk opener) and wrap in 3-backtick fences (```diff using `<<<< ==== >>>>`, or >= 5 matching marker chars if the body has literal 4-char markers, when shorter than a full-file replacement). Only `diff` and `subst` fences parse hunk markers; `subst scope=<file|dir> expect=N` carries its own scope and requires an exact match count. Full-file drop-in blocks consume `FILE:`; sticky `FILE:` applies only to consecutive `diff` blocks and is cleared by `subst`. Let N be the longest backtick run that starts a line inside a block (inline mentions do not count); when N >= 3, wrap the block in N+1 backticks so that nothing inside can close it early. 
 
 ---
