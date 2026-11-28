@@ -19,7 +19,9 @@ import { parseMathAST } from "../src/cas/ast.js";
 import { isolateVariable } from "../src/cas/algebra.js";
 import { casToTex } from "../src/cas/latex.js";
 import { runTopicMixTests } from "./topic_mix_test.js";
-import { recordAttempt, getDecayedMastery, FADING_THRESHOLD } from "../src/mastery/index.js";
+import {
+  recordAttempt, getDecayedMastery, getMasteryDetails, FADING_THRESHOLD
+} from "../src/mastery/index.js";
 import { pruneSolutionPath, solveDAG, canSolveTarget } from "../src/core/graph_solver.js";
 import { formatGivenValue, formatScientific, targetLabel, fmtSigFig, displayFloorOk, MIN_DISPLAY_FLOOR } from "../src/core/dimensions.js";
 import {
@@ -323,22 +325,21 @@ describe("Whole-Cycle Problem Synthesis & Natural Step Fading", () => {
     });
   });
 
-  test("Hierarchical Mastery: Unseen instance in a mastered application inherits prior readiness", () => {
+  test("Unseen formulas stay unassessed after a different formula is practiced", () => {
     const topic = TOPICS.stress_shear_and_bearing;
-    const knownEqId = "eq_stress_sb_direct_shear";
+    const knownEq = { id: "eq_stress_sb_direct_shear", baseFormula: "tau = F / A" };
     const unseenEq = { id: "eq_stress_sb_bearing_stress", baseFormula: "sigma_br = F / (n_f * A_b)" };
 
-    // Record 12 successful attempts on direct shear (establishing application mastery)
     for (let i = 0; i < 12; i++) {
-      recordAttempt(knownEqId, true, topic.id);
+      recordAttempt(knownEq, true, topic.id);
     }
 
-    const priorMastery = getDecayedMastery(unseenEq, topic);
-    assert.ok(priorMastery > 0.35, `Unseen instance must inherit positive prior from family (got: ${priorMastery})`);
-    assert.ok(priorMastery < FADING_THRESHOLD, "Prior readiness must not prematurely exceed FADING_THRESHOLD without local confirmation");
+    assert.ok(getDecayedMastery(knownEq, topic) > FADING_THRESHOLD);
+    assert.equal(getDecayedMastery(unseenEq, topic), 0);
+    assert.equal(getMasteryDetails(unseenEq, topic).hasAttempts, false);
   });
 
-  test("Hierarchical Mastery: Upward evidence propagation updates Application and Principle", () => {
+  test("Repeated direct practice raises calibrated mastery without topic-level leakage", () => {
     const topic = TOPICS.stress_shear_and_bearing;
     const eq = { id: "eq_stress_sb_tear_stress", baseFormula: "tau_tear = F / (n_f * A_tear)" };
 
@@ -346,8 +347,9 @@ describe("Whole-Cycle Problem Synthesis & Natural Step Fading", () => {
       recordAttempt(eq, true, topic.id);
     }
 
-    const m = getDecayedMastery(eq, topic);
-    assert.ok(m >= 0.7, `Mastery on tear stress must reflect successful practice (got: ${m})`);
+    const details = getMasteryDetails(eq, topic);
+    assert.ok(details.score >= 0.7, `Mastery on tear stress must reflect successful practice (got: ${details.score})`);
+    assert.equal(getMasteryDetails(topic.id).hasAttempts, false);
   });
 
   test("Master learner (100% mastery) naturally receives the longest chain problem on the graph in Diesel Cycle", () => {

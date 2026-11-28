@@ -3,7 +3,9 @@
  * MCQ session builder, adaptive choice layout classifier, and phi-based mastery tracking.
  */
 
-import { phi, fib } from "../mastery/constants.js";
+import {
+  phi, fib, MASTERY_PRIOR_MEAN, MASTERY_PRIOR_STRENGTH
+} from "../mastery/constants.js";
 import { readMcqMasteryStore, writeMcqMasteryStore } from "../mastery/storage.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
@@ -185,18 +187,21 @@ export function getQuestionRecord(setId, qId) {
 
 export function getQuestionMastery(setId, qId) {
   const rec = getQuestionRecord(setId, qId);
-  const attempts = Array.isArray(rec.attempts) ? rec.attempts.slice(-MCQ_WINDOW) : [];
-  if (attempts.length === 0) return 0;
+  const history = Array.isArray(rec.attempts) ? rec.attempts : [];
+  if (history.length === 0) return 0;
 
-  const padded = [...Array(Math.max(0, MCQ_WINDOW - attempts.length)).fill(false), ...attempts];
-  let wSum = 0;
-  let sSum = 0;
-  for (let i = 0; i < MCQ_WINDOW; i++) {
-    const w = phi(-(MCQ_WINDOW - 1 - i));
-    wSum += w;
-    sSum += (padded[i] ? 1 : 0) * w;
+  const attempts = history.slice(-MCQ_WINDOW);
+  let weightSum = 0;
+  let successWeight = 0;
+  for (let i = 0; i < attempts.length; i++) {
+    const weight = phi(-(attempts.length - 1 - i));
+    weightSum += weight;
+    if (attempts[i]) successWeight += weight;
   }
-  return wSum > 0 ? sSum / wSum : 0;
+
+  const observedMastery = weightSum > 0 ? successWeight / weightSum : MASTERY_PRIOR_MEAN;
+  const confidence = history.length / (history.length + MASTERY_PRIOR_STRENGTH);
+  return MASTERY_PRIOR_MEAN + confidence * (observedMastery - MASTERY_PRIOR_MEAN);
 }
 
 export function recordQuestionAttempt(setId, qId, success) {
@@ -212,11 +217,17 @@ export function recordQuestionAttempt(setId, qId, success) {
 export function getSetMastery(setObj) {
   const qs = setObj?.questions || [];
   if (qs.length === 0) return 0;
-  let sum = 0;
-  for (const q of qs) {
-    sum += getQuestionMastery(setObj.id, q.id);
-  }
-  return sum / qs.length;
+
+  // Unseen questions are coverage gaps, not zero-mastery observations.
+  const store = readMcqMasteryStore();
+  const practiced = qs.filter(q => {
+    const rec = store[getMcqKey(setObj.id, q.id)];
+    return Array.isArray(rec?.attempts) && rec.attempts.length > 0;
+  });
+  if (practiced.length === 0) return 0;
+
+  const sum = practiced.reduce((total, q) => total + getQuestionMastery(setObj.id, q.id), 0);
+  return sum / practiced.length;
 }
 
 export function getSetStats(setObj) {

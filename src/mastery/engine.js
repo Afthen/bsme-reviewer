@@ -5,13 +5,17 @@
  */
 
 import { tokenizeExpr } from "../cas/ast.js";
-import { phi, fib, snapToFibonacci, MAX_HISTORY, PHI_INV, PHI_INV2, PHI_INV3 } from "./constants.js";
+import {
+  phi, fib, snapToFibonacci, MAX_HISTORY,
+  MASTERY_PRIOR_MEAN, MASTERY_PRIOR_STRENGTH
+} from "./constants.js";
 import {
   getTopicTick,
   readMasteryStore,
   writeMasteryStore,
   serializeMasteryPayload,
-  parseMasteryPayload
+  parseMasteryPayload,
+  migrateMasteryClockModel
 } from "./storage.js";
 
 let masteryState = {};
@@ -33,6 +37,7 @@ export function isCommonEq(eq) {
 }
 
 export function loadMastery() {
+  migrateMasteryClockModel();
   masteryState = readMasteryStore();
   return masteryState;
 }
@@ -73,96 +78,78 @@ export function calculateTopicLambda(topic) {
 }
 
 /**
- * Evaluates the decayed mastery score for a single key record.
+ * Returns calibrated, direct evidence for one mastery key.
+ * Topic/category/subject labels are organizational metadata, not evidence that
+ * an unattempted equation has been learned. Equivalent formula variants share
+ * evidence only when their explicit masteryId resolves to the same key.
  */
-function evaluateKeyScore(key, baseFormula = "", topic = null, isCommon = false) {
-  if (!key) return { score: 0, hasAttempts: false };
+export function getMasteryDetails(eq, topic = null) {
+  const key = typeof eq === "string" ? eq : (eq?.masteryId || eq?.id);
+  if (!key) {
+    return {
+      key: null, hasAttempts: false, attempts: 0, successes: 0, failures: 0,
+      confidence: 0, observedMastery: null, score: 0
+    };
+  }
+
   const h = masteryState[key];
   const history = h && Array.isArray(h.attempts) ? h.attempts : [];
   if (history.length === 0) {
-    return { score: 0, hasAttempts: false };
+    return {
+      key, hasAttempts: false, attempts: 0, successes: 0, failures: 0,
+      confidence: 0, observedMastery: null, score: 0
+    };
   }
 
-  const tokens = tokenizeExpr(baseFormula || "").length;
+  const tokens = tokenizeExpr(typeof eq === "object" ? (eq?.baseFormula || "") : "").length;
   const windowSize = snapToFibonacci(Math.max(1, tokens / Math.E));
-
   const recent = history.slice(-windowSize);
-  const padded = [...Array(Math.max(0, windowSize - recent.length)).fill(false), ...recent];
 
+  // Weight only observed attempts. Missing history is uncertainty, not failure.
   let weightSum = 0;
-  let scoreSum = 0;
-  for (let i = 0; i < windowSize; i++) {
-    const w = phi(-(windowSize - 1 - i));
-    weightSum += w;
-    scoreSum += (padded[i] ? 1 : 0) * w;
+  let successWeight = 0;
+  for (let i = 0; i < recent.length; i++) {
+    const weight = phi(-(recent.length - 1 - i));
+    weightSum += weight;
+    if (recent[i]) successWeight += weight;
   }
-  const baseMastery = weightSum > 0 ? scoreSum / weightSum : 0;
 
-  const scopeKey = isCommon ? "common" : (topic?.id || "common");
+  const observedMastery = weightSum > 0 ? successWeight / weightSum : MASTERY_PRIOR_MEAN;
+  const confidence = history.length / (history.length + MASTERY_PRIOR_STRENGTH);
+  const baseMastery = MASTERY_PRIOR_MEAN + confidence * (observedMastery - MASTERY_PRIOR_MEAN);
+
+  const isCommon = key.startsWith("eq_base_");
+  const topicId = typeof topic === "string" ? topic : topic?.id;
+  const scopeKey = isCommon ? "common" : (topicId || "common");
   const currentTick = getTopicTick(scopeKey);
-  const lastTick = h && typeof h.lastTick === "number" ? h.lastTick : currentTick;
+  const lastTick = typeof h.lastTick === "number" ? h.lastTick : currentTick;
   const deltaTicks = Math.max(0, currentTick - lastTick);
-
-  const lambdaTopic = topic ? calculateTopicLambda(topic) : phi(-7);
+  const lambdaTopic = topic && typeof topic === "object" ? calculateTopicLambda(topic) : phi(-7);
   const decayMultiplier = Math.exp(-lambdaTopic * deltaTicks);
+  const successes = history.filter(Boolean).length;
 
-  return { score: baseMastery * decayMultiplier, hasAttempts: true };
+  return {
+    key,
+    hasAttempts: true,
+    attempts: history.length,
+    successes,
+    failures: history.length - successes,
+    recentAttempts: recent.length,
+    confidence,
+    observedMastery,
+    decayMultiplier,
+    score: baseMastery * decayMultiplier
+  };
 }
 
 /**
- * Hierarchical Decayed Mastery lookup.
- * Blends Instance, Application, and Principle evidence so transferable understanding
- * gives learners prior readiness on new instances while maintaining local confirmation.
+ * Numeric mastery contract used by problem generation and the graph solver.
+ * The displayed score is confidence-adjusted; unseen records remain 0 for
+ * adaptive problem selection but are presented as "not yet assessed" in the UI.
  */
 export function getDecayedMastery(eq, topic = null, options = {}) {
-  const key = typeof eq === "string" ? eq : (eq?.masteryId || eq?.id);
-  if (!key) return 0;
-
-  const isConstant = key.startsWith("const_");
-  const isCommon = isCommonEq(typeof eq === "object" ? eq : { id: key });
-  const instEval = evaluateKeyScore(key, eq?.baseFormula || "", topic, isCommon);
-
-  if (options.rawOnly || isConstant || !eq || typeof eq !== "object") {
-    return instEval.score;
-  }
-
-  const ancestors = getTopicAncestors(topic);
-  if (ancestors.length === 0) return instEval.score;
-
-  let totalWeight = 0;
-  let weightedScore = 0;
-
-  if (instEval.hasAttempts) {
-    // Direct instance practice: blend with ancestors at depth k with weight phi(-k)
-    totalWeight += 1.0;
-    weightedScore += 1.0 * instEval.score;
-    for (let i = 0; i < ancestors.length; i++) {
-      const aEval = evaluateKeyScore(ancestors[i], "", topic, true);
-      if (aEval.hasAttempts) {
-        const w = phi(-(i + 1));
-        totalWeight += w;
-        weightedScore += w * aEval.score;
-      }
-    }
-    return weightedScore / totalWeight;
-  }
-
-  // Zero direct attempts: inherits prior from ancestors attenuated by phi(-1)
-  for (let i = 0; i < ancestors.length; i++) {
-    const aEval = evaluateKeyScore(ancestors[i], "", topic, true);
-    if (aEval.hasAttempts) {
-      const w = phi(-i);
-      totalWeight += w;
-      weightedScore += w * aEval.score;
-    }
-  }
-
-  if (totalWeight > 0) {
-    const familyPrior = weightedScore / totalWeight;
-    return familyPrior * PHI_INV;
-  }
-
-  return 0;
+  const details = getMasteryDetails(eq, topic);
+  return options?.details ? details : details.score;
 }
 
 function recordSingleKey(key, success, scopeKey) {
@@ -178,23 +165,21 @@ function recordSingleKey(key, success, scopeKey) {
 }
 
 /**
- * Records an attempt and propagates evidence up the 3-tier hierarchy:
- *   Instance -> Application -> Principle.
+ * Records direct evidence for one formula/concept key. Topic hierarchy is
+ * summarized separately; prerequisite transfer is handled only by the
+ * explicit reinforceAncestors/penalizeAncestors solution-graph functions.
  */
 export function recordAttempt(target, success, topicId = null) {
   const key = typeof target === "string" ? target : (target?.masteryId || target?.eqId || target?.id);
   if (!key) return;
 
-  const isCommon = isCommonEq({ id: key });
-  const scopeKey = isCommon ? "common" : (topicId || "common");
+  const isCommon = key.startsWith("eq_base_");
+  const topicKey = typeof topicId === "string" ? topicId : topicId?.id;
+  const scopeKey = isCommon ? "common" : (topicKey || "common");
+
+  // One answer updates only the formula/concept actually exercised. Shared
+  // topic summaries are calculated from evidence; they are never synthetic records.
   recordSingleKey(key, success, scopeKey);
-
-  // Propagate evidence upward along the topic hierarchy
-  const ancestors = getTopicAncestors(topicId);
-  for (const ancestorKey of ancestors) {
-    recordSingleKey(ancestorKey, success, "common");
-  }
-
   saveMastery();
 }
 

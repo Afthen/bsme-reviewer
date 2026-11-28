@@ -7,7 +7,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { deflateRawSync } from "node:zlib";
 import { MCQ_MANIFEST, loadMcqSet } from "../src/mcq/index.js";
-import { buildSessionItems, classifyOptionsGrid } from "../src/mcq/engine.js";
+import {
+  buildSessionItems, classifyOptionsGrid, getQuestionMastery,
+  recordQuestionAttempt, getSetMastery
+} from "../src/mcq/engine.js";
+import { readMcqMasteryStore, writeMcqMasteryStore } from "../src/mastery/storage.js";
 import { parseZipArchive } from "../src/mcq/zip_reader.js";
 
 function buildTestZip(entries) {
@@ -151,4 +155,31 @@ export async function runMcqTests() {
   assert.ok(unpacked.has("set.json"));
   assert.ok(unpacked.has("assets/fig1.png"));
   assert.deepEqual(JSON.parse(new TextDecoder().decode(unpacked.get("set.json"))).title, "Zip Test");
+
+  // A single MCQ response is uncertain evidence, not a five-slot history padded
+  // with four implicit failures. Unseen questions are excluded from set averages.
+  const setId = "__mastery_calibration_test__";
+  const store = readMcqMasteryStore();
+  const keys = [`${setId}::1`, `${setId}::2`];
+  const previous = Object.fromEntries(keys.filter(key => key in store).map(key => [key, store[key]]));
+  keys.forEach(key => delete store[key]);
+  writeMcqMasteryStore(store);
+
+  try {
+    assert.equal(getQuestionMastery(setId, 1), 0);
+    recordQuestionAttempt(setId, 1, true);
+    const oneCorrect = getQuestionMastery(setId, 1);
+    assert.ok(oneCorrect > 0.5 && oneCorrect < 0.7, `One correct answer should remain uncertain (got ${oneCorrect})`);
+
+    const set = { id: setId, questions: [{ id: 1 }, { id: 2 }] };
+    assert.equal(getSetMastery(set), oneCorrect, "Unseen questions must not dilute the practiced-question average");
+
+    recordQuestionAttempt(setId, 1, false);
+    assert.ok(getQuestionMastery(setId, 1) < oneCorrect, "A wrong response should lower the estimate");
+  } finally {
+    const current = readMcqMasteryStore();
+    keys.forEach(key => delete current[key]);
+    Object.assign(current, previous);
+    writeMcqMasteryStore(current);
+  }
 }

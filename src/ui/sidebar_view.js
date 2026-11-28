@@ -47,6 +47,40 @@ export function getOklabMasteryColor(mastery = 0) {
   return `oklab(${L.toFixed(3)} ${a.toFixed(3)} ${b.toFixed(3)})`;
 }
 
+function normalizeMastery(value) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return { score: Math.max(0, Math.min(1, value)), hasEvidence: true, attempts: null };
+  }
+  if (value && typeof value === "object") {
+    const score = Number.isFinite(value.score) ? value.score : 0;
+    return {
+      score: Math.max(0, Math.min(1, score)),
+      hasEvidence: value.hasAttempts === true || value.hasEvidence === true,
+      attempts: Number.isFinite(value.attempts) ? value.attempts : null,
+      confidence: Number.isFinite(value.confidence) ? value.confidence : null
+    };
+  }
+  return { score: 0, hasEvidence: false, attempts: null, confidence: null };
+}
+
+function summarizeObservedMastery(items, getMastery) {
+  const observed = items.map(item => normalizeMastery(getMastery(item))).filter(m => m.hasEvidence);
+  return {
+    score: observed.length > 0
+      ? observed.reduce((sum, item) => sum + item.score, 0) / observed.length
+      : 0,
+    hasEvidence: observed.length > 0,
+    observed: observed.length,
+    total: items.length
+  };
+}
+
+function formatAggregateMastery(summary) {
+  return summary.hasEvidence
+    ? `${Math.round(summary.score * 100)}% · ${summary.observed}/${summary.total} assessed`
+    : "—";
+}
+
 export function initSidebarView(currentRelations = [], getMastery = () => 0, allSelectedRelations = []) {
   activeCurrentRelations = currentRelations;
   activeAllRelations = allSelectedRelations && allSelectedRelations.length > 0 ? allSelectedRelations : currentRelations;
@@ -190,7 +224,7 @@ function renderMasteryView() {
 
   // Always sort from least mastery to greatest mastery (weakest on top)
   const sorted = Array.from(uniqueMap.values()).sort((a, b) => {
-    return activeGetMastery(a) - activeGetMastery(b);
+    return normalizeMastery(activeGetMastery(a)).score - normalizeMastery(activeGetMastery(b)).score;
   });
 
   if (sidebarViewMode === "hierarchy") {
@@ -228,11 +262,11 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
   // Calculate aggregated scores and sort subjects from weakest to strongest
   const subjectList = Array.from(subjectGroups.entries()).map(([subject, catMap]) => {
     const allRels = Array.from(catMap.values()).flat();
-    const avgMastery = allRels.reduce((sum, r) => sum + getMastery(r), 0) / (allRels.length || 1);
-    return { subject, avgMastery, catMap, allRels };
+    const summary = summarizeObservedMastery(allRels, getMastery);
+    return { subject, avgMastery: summary.score, summary, catMap, allRels };
   }).sort((a, b) => a.avgMastery - b.avgMastery);
 
-  subjectList.forEach(({ subject, avgMastery, catMap }) => {
+  subjectList.forEach(({ subject, avgMastery, summary, catMap }) => {
     const pBox = document.createElement("div");
     pBox.className = "mastery-principle-box";
     pBox.style.marginBottom = "0.85rem";
@@ -256,7 +290,7 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
     const pPct = document.createElement("span");
     pPct.style.fontFamily = "monospace";
     pPct.style.fontSize = "0.75rem";
-    pPct.textContent = `${Math.round(avgMastery * 100)}%`;
+    pPct.textContent = formatAggregateMastery(summary);
 
     pHeader.appendChild(pTitle);
     pHeader.appendChild(pPct);
@@ -270,8 +304,8 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
 
     const pBarFill = document.createElement("div");
     pBarFill.style.height = "100%";
-    pBarFill.style.width = `${Math.round(avgMastery * 100)}%`;
-    pBarFill.style.background = getOklabMasteryColor(avgMastery);
+    pBarFill.style.width = summary.hasEvidence ? `${Math.round(avgMastery * 100)}%` : "0%";
+    pBarFill.style.background = summary.hasEvidence ? getOklabMasteryColor(avgMastery) : "var(--border-subtle)";
     pBarBg.appendChild(pBarFill);
 
     const appContainer = document.createElement("div");
@@ -280,11 +314,11 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
 
     // Sort categories by average mastery
     const catList = Array.from(catMap.entries()).map(([category, instRels]) => {
-      const aAvg = instRels.reduce((sum, r) => sum + getMastery(r), 0) / (instRels.length || 1);
-      return { category, aAvg, instRels };
+      const summary = summarizeObservedMastery(instRels, getMastery);
+      return { category, aAvg: summary.score, summary, instRels };
     }).sort((a, b) => a.aAvg - b.aAvg);
 
-    catList.forEach(({ category, aAvg, instRels }) => {
+    catList.forEach(({ category, aAvg, summary, instRels }) => {
       const aRow = document.createElement("div");
       aRow.style.marginBottom = "0.35rem";
 
@@ -299,7 +333,7 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
 
       const aPctSpan = document.createElement("span");
       aPctSpan.style.fontFamily = "monospace";
-      aPctSpan.textContent = `${Math.round(aAvg * 100)}%`;
+      aPctSpan.textContent = formatAggregateMastery(summary);
 
       aLabelBar.appendChild(aTitleSpan);
       aLabelBar.appendChild(aPctSpan);
@@ -313,8 +347,8 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
 
       const aBarFill = document.createElement("div");
       aBarFill.style.height = "100%";
-      aBarFill.style.width = `${Math.round(aAvg * 100)}%`;
-      aBarFill.style.background = getOklabMasteryColor(aAvg);
+      aBarFill.style.width = summary.hasEvidence ? `${Math.round(aAvg * 100)}%` : "0%";
+      aBarFill.style.background = summary.hasEvidence ? getOklabMasteryColor(aAvg) : "var(--border-subtle)";
       aBarBg.appendChild(aBarFill);
 
       aRow.appendChild(aLabelBar);
@@ -322,7 +356,7 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
 
       // Render instance rows under this application
       instRels.forEach(rel => {
-        const m = getMastery(rel);
+        const m = normalizeMastery(getMastery(rel));
         const row = document.createElement("div");
         row.className = "weight-row";
         row.style.paddingLeft = "0.6rem";
@@ -336,13 +370,15 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
         nameSpan.style.overflow = "hidden";
         nameSpan.style.textOverflow = "ellipsis";
         nameSpan.style.whiteSpace = "nowrap";
-        nameSpan.title = rel.name;
+        nameSpan.title = m.hasEvidence
+          ? `${rel.name} — ${Math.round(m.score * 100)}% estimated mastery, ${m.attempts ?? "some"} observations`
+          : `${rel.name} — not yet assessed`;
         nameSpan.textContent = rel.name;
 
         const pctSpan = document.createElement("span");
         pctSpan.style.fontFamily = "monospace";
         pctSpan.style.fontSize = "0.68rem";
-        pctSpan.textContent = `${Math.round(m * 100)}%`;
+        pctSpan.textContent = m.hasEvidence ? `${Math.round(m.score * 100)}%` : "—";
 
         labelBar.appendChild(nameSpan);
         labelBar.appendChild(pctSpan);
@@ -355,8 +391,8 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
 
         const barFill = document.createElement("div");
         barFill.style.height = "100%";
-        barFill.style.width = `${Math.round(m * 100)}%`;
-        barFill.style.background = getOklabMasteryColor(m);
+        barFill.style.width = m.hasEvidence ? `${Math.round(m.score * 100)}%` : "0%";
+        barFill.style.background = m.hasEvidence ? getOklabMasteryColor(m.score) : "var(--border-subtle)";
 
         barBg.appendChild(barFill);
         row.appendChild(labelBar);
@@ -398,9 +434,9 @@ export function renderMasteryBars(containerOrRelations, maybeRelations, maybeGet
   el.innerHTML = "";
 
   relations.forEach(eq => {
-    const mastery = getMastery(eq);
-    const pct = Math.round(mastery * 100);
-    const color = getOklabMasteryColor(mastery);
+    const mastery = normalizeMastery(getMastery(eq));
+    const pct = Math.round(mastery.score * 100);
+    const color = mastery.hasEvidence ? getOklabMasteryColor(mastery.score) : "var(--border-subtle)";
 
     const row = document.createElement("div");
     row.className = "weight-row";
@@ -412,12 +448,14 @@ export function renderMasteryBars(containerOrRelations, maybeRelations, maybeGet
     nameSpan.style.overflow = "hidden";
     nameSpan.style.textOverflow = "ellipsis";
     nameSpan.style.whiteSpace = "nowrap";
-    nameSpan.title = eq.name;
+    nameSpan.title = mastery.hasEvidence
+      ? `${eq.name} — ${pct}% estimated mastery, ${mastery.attempts ?? "some"} observations`
+      : `${eq.name} — not yet assessed`;
     nameSpan.textContent = eq.name;
 
     const pctSpan = document.createElement("span");
     pctSpan.style.fontFamily = "monospace";
-    pctSpan.textContent = `${pct}%`;
+    pctSpan.textContent = mastery.hasEvidence ? `${pct}%` : "—";
 
     labelBar.appendChild(nameSpan);
     labelBar.appendChild(pctSpan);
@@ -430,7 +468,7 @@ export function renderMasteryBars(containerOrRelations, maybeRelations, maybeGet
 
     const barFill = document.createElement("div");
     barFill.style.height = "100%";
-    barFill.style.width = `${pct}%`;
+    barFill.style.width = mastery.hasEvidence ? `${pct}%` : "0%";
     barFill.style.background = color;
     barFill.style.transition = "width 0.3s ease, background 0.3s ease";
 

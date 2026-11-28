@@ -1,6 +1,6 @@
 /**
  * test/taxonomy_test.js
- * Regression tests for filesystem hierarchy ontology and generalized phi^-N mastery.
+ * Regression tests for taxonomy utilities and calibrated, evidence-based mastery.
  * Run: node --test test/taxonomy_test.js
  */
 import test from "node:test";
@@ -19,10 +19,18 @@ import {
   getTopicAncestors,
   recordAttempt,
   getDecayedMastery,
+  getMasteryDetails,
   penalizeAncestors,
   reinforceAncestors
 } from "../src/mastery/engine.js";
-import { phi, PHI_INV, PHI_INV2, PHI_INV3 } from "../src/mastery/constants.js";
+import {
+  STORAGE_KEY_MASTERY,
+  STORAGE_KEY_TOPIC_TICKS,
+  STORAGE_KEY_MASTERY_CLOCK_VERSION,
+  readMasteryStore,
+  getTopicTicksMap,
+  migrateMasteryClockModel
+} from "../src/mastery/storage.js";
 
 test("getTopicAncestors extracts hierarchy path correctly", () => {
   const topic = {
@@ -35,75 +43,111 @@ test("getTopicAncestors extracts hierarchy path correctly", () => {
     "Shafting",
     "Machine Design"
   ]);
-
-  // Handles string topicId gracefully
   assert.deepEqual(getTopicAncestors("standalone_topic"), ["standalone_topic"]);
-
-  // Handles null / empty values
   assert.deepEqual(getTopicAncestors(null), []);
   assert.deepEqual(getTopicAncestors({ id: "t1", category: "", subject: null }), ["t1"]);
 });
 
-test("generalized fractal mastery: instance inherits prior readiness from topic hierarchy via phi^-N", () => {
+test("unseen formulas do not inherit mastery from another formula or topic labels", () => {
   const topic = {
-    id: "test_topic_fractal",
-    category: "TestCategory",
-    subject: "TestSubject"
+    id: "test_topic_evidence_isolation",
+    category: "TestCategoryEvidence",
+    subject: "TestSubjectEvidence"
   };
+  const knownEq = { id: "eq_test_known_formula", baseFormula: "y = m * x + b" };
+  const unseenEq = { id: "eq_test_unseen_formula", baseFormula: "z = p * q" };
 
-  const eqNew = { id: "eq_test_unseen_1", baseFormula: "y = m * x + b" };
+  assert.equal(getDecayedMastery(knownEq, topic), 0);
+  assert.equal(getDecayedMastery(unseenEq, topic), 0);
+  recordAttempt(knownEq, true, topic);
 
-  // Before any attempts anywhere, mastery is 0
-  assert.equal(getDecayedMastery(eqNew, topic), 0);
-
-  // Record practice on the parent category
-  recordAttempt("TestCategory", true, topic);
-
-  // The unseen instance now inherits prior readiness from its parent category!
-  const prior = getDecayedMastery(eqNew, topic);
-  assert.ok(prior > 0, `expected prior readiness > 0, got ${prior}`);
-  assert.ok(prior <= PHI_INV, `prior should not prematurely exceed PHI_INV (~0.618), got ${prior}`);
+  const knownDetails = getMasteryDetails(knownEq, topic);
+  assert.equal(knownDetails.hasAttempts, true);
+  assert.equal(knownDetails.attempts, 1);
+  assert.ok(knownDetails.score > 0.5 && knownDetails.score < 0.7);
+  assert.equal(getMasteryDetails(unseenEq, topic).hasAttempts, false);
+  assert.equal(getMasteryDetails(topic.id).hasAttempts, false);
+  assert.equal(getMasteryDetails(topic.category).hasAttempts, false);
+  assert.equal(getMasteryDetails(topic.subject).hasAttempts, false);
 });
 
-test("recordAttempt propagates evidence along the topic hierarchy", () => {
-  const topic = {
-    id: "test_helical_gears",
-    category: "Gears",
-    subject: "Machine Design"
-  };
+test("calibration uses observed attempts and exposes confidence separately", () => {
+  const topic = { id: "test_topic_observed_window", relations: [] };
+  const eq = { id: "eq_test_observed_window", baseFormula: "y = m * x + b" };
 
-  const eq = { id: "eq_helical_demo_1", baseFormula: "C = d1 + d2" };
+  recordAttempt(eq, true, topic.id);
+  const oneCorrect = getMasteryDetails(eq, topic);
+  assert.equal(oneCorrect.observedMastery, 1);
+  assert.equal(oneCorrect.confidence, 1 / 7);
+  assert.ok(Math.abs(oneCorrect.score - (0.5 + (1 / 7) * 0.5)) < 1e-12);
 
-  // Record 3 consecutive successes
-  recordAttempt(eq, true, topic);
-  recordAttempt(eq, true, topic);
-  recordAttempt(eq, true, topic);
-
-  // Both the equation and its ancestors should show strong mastery
-  const eqMastery = getDecayedMastery(eq, topic);
-  const topicMastery = getDecayedMastery("test_helical_gears");
-  const catMastery = getDecayedMastery("Gears");
-  const subjMastery = getDecayedMastery("Machine Design");
-
-  assert.ok(eqMastery > 0.8, `direct equation mastery should be high, got ${eqMastery}`);
-  assert.ok(topicMastery > 0.8, `topic mastery should be high, got ${topicMastery}`);
-  assert.ok(catMastery > 0.8, `category mastery should be high, got ${catMastery}`);
-  assert.ok(subjMastery > 0.8, `subject mastery should be high, got ${subjMastery}`);
+  recordAttempt(eq, false, topic.id);
+  const mixed = getMasteryDetails(eq, topic);
+  assert.equal(mixed.attempts, 2);
+  assert.ok(mixed.observedMastery < oneCorrect.observedMastery);
+  assert.ok(mixed.score < oneCorrect.score);
+  assert.ok(mixed.score > 0);
 });
 
-test("penalizeAncestors dampens confidence along the problem's DAG solve path", () => {
-  const topic = { id: "test_dag_topic" };
-  const step1 = "eq_dag_step_1";
-  const step2 = "eq_dag_step_2";
+test("explicit masteryId is the only formula-variant transfer mechanism", () => {
+  const topic = { id: "test_topic_mastery_family", relations: [] };
+  const siVariant = {
+    id: "eq_test_variant_si",
+    masteryId: "eq_test_generalized_formula",
+    baseFormula: "s = F / A"
+  };
+  const usVariant = {
+    id: "eq_test_variant_us",
+    masteryId: "eq_test_generalized_formula",
+    baseFormula: "s = F / A"
+  };
 
-  // Build some initial mastery
-  recordAttempt(step1, true, topic);
-  recordAttempt(step2, true, topic);
-  const before1 = getDecayedMastery(step1, topic);
+  recordAttempt(siVariant, true, topic.id);
+  const familyDetails = getMasteryDetails(usVariant, topic);
+  assert.equal(familyDetails.hasAttempts, true);
+  assert.equal(familyDetails.attempts, 1);
+  assert.equal(familyDetails.key, "eq_test_generalized_formula");
+});
 
-  // Fail on step 2, penalizing ancestors
-  penalizeAncestors([step1], topic);
+test("explicit prerequisite penalties reduce only the named prerequisite", () => {
+  const topic = { id: "test_dag_topic_isolated" };
+  const prerequisite = { id: "eq_test_prerequisite", baseFormula: "a = b / c" };
+  const unrelated = { id: "eq_test_unrelated", baseFormula: "x = y + z" };
 
-  const after1 = getDecayedMastery(step1, topic);
-  assert.ok(after1 < before1, `ancestor mastery should decrease after penalty: ${before1} -> ${after1}`);
+  recordAttempt(prerequisite, true, topic.id);
+  recordAttempt(prerequisite, true, topic.id);
+  const before = getDecayedMastery(prerequisite, topic);
+  const unrelatedBefore = getDecayedMastery(unrelated, topic);
+  penalizeAncestors([prerequisite.id], topic);
+
+  assert.ok(getDecayedMastery(prerequisite, topic) < before);
+  assert.equal(getDecayedMastery(unrelated, topic), unrelatedBefore);
+});
+
+test("explicit prerequisite reinforcement only affects existing named records", () => {
+  const topic = { id: "test_reinforce_topic" };
+  const prerequisite = { id: "eq_test_reinforce_prereq", baseFormula: "a = b / c" };
+  const unrelated = { id: "eq_test_reinforce_unrelated", baseFormula: "x = y + z" };
+
+  recordAttempt(prerequisite, false, topic.id);
+  const before = getDecayedMastery(prerequisite, topic);
+  reinforceAncestors([prerequisite.id, unrelated.id], topic);
+
+  assert.ok(getDecayedMastery(prerequisite, topic) > before);
+  assert.equal(getMasteryDetails(unrelated, topic).hasAttempts, false);
+});
+
+test("legacy answer-field clock migration preserves attempts and resets incompatible ages once", () => {
+  localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify({
+    eq_legacy_clock: { attempts: [true, false, true], lastTick: 97 }
+  }));
+  localStorage.setItem(STORAGE_KEY_TOPIC_TICKS, JSON.stringify({ legacy_topic: 103, common: 121 }));
+  localStorage.removeItem(STORAGE_KEY_MASTERY_CLOCK_VERSION);
+
+  assert.equal(migrateMasteryClockModel(), true);
+  assert.deepEqual(readMasteryStore().eq_legacy_clock, {
+    attempts: [true, false, true], lastTick: 0
+  });
+  assert.deepEqual(getTopicTicksMap(), {});
+  assert.equal(migrateMasteryClockModel(), false);
 });

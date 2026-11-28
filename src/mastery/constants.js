@@ -49,7 +49,13 @@ export const PHI_INV8 = phi(-8);
  * Cognitive Fading Threshold
  * Mastery levels above this (~76.4%) trigger the "Hiding" of intermediate steps.
  */
-export const FADING_THRESHOLD = 1 - phi(-3); 
+export const FADING_THRESHOLD = 1 - phi(-3);
+
+// A neutral prior prevents one observation from being mistaken for mastery.
+// Six pseudo-observations give the estimate time to stabilize while allowing
+// sustained, consistent performance to cross the fading threshold.
+export const MASTERY_PRIOR_MEAN = 0.5;
+export const MASTERY_PRIOR_STRENGTH = 6;
 
 // Complexity scaling constants (Fibonacci steps for graph unrolling)
 export const FIB_STEPS = [0, 1, 2, 3, 5, 8, 21];

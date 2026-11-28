@@ -488,7 +488,12 @@ Topics provide a variable schema, relation network, and a `createSystem` ground-
 
 - **Lower mastery:** Problems generally expose more intermediate prompts and use shorter paths, providing more scaffolding.
 - **Higher mastery:** The engine can use longer relation chains and hide mastered intermediate steps from the learner-facing prompt/solution flow, leaving the active deliverable to be solved.
-- **Ancestry propagation:** The mastery engine exposes ancestor reinforcement and penalty logic. Correct work can reinforce faded prerequisite relations; failures or reveals can reduce ancestor mastery and allow scaffolding to return.
+- **Evidence isolation:** Topic, category, and subject labels organize progress summaries; they do not create attempt records or transfer scores to every equation in that branch. Formula variants share evidence only through an explicit common `masteryId`.
+- **Prerequisite transfer:** Correct synthesis can reinforce, and failures can penalize, only the explicit prerequisite equation IDs in the solution graph. Each prerequisite receives at most one such transfer update per generated problem.
+- **Calibrated score:** Recent observed attempts are weighted by recency without padding missing slots as failures. The estimate is shrunk toward a neutral 50% prior according to evidence confidence (six pseudo-observations); unseen records remain unassessed in the UI and contribute no fabricated score to mastery summaries.
+- **Decay clock:** Topic/common ticks advance once per generated problem, not once per answer field. The first load after this model change resets legacy tick ages while preserving stored attempt histories.
+
+The exact threshold and hop schedule are defined in `src/mastery/constants.js`; inspect that source before changing thresholds or describing a precise percentage. Use `PROBLEM-STEPS` and the mastery tests to verify user-visible behavior.
 
 The exact threshold and hop schedule are defined in `src/mastery/constants.js`; inspect that source before changing thresholds or describing a precise percentage. Use `PROBLEM-STEPS` and the mastery tests to verify user-visible behavior.
 

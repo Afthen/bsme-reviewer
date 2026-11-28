@@ -13,8 +13,7 @@ import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
 import { unitToTex } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
 import {
-  recordAttempt, penalizeAncestors, reinforceAncestors,
-  incrementTopicTick, phi
+  recordAttempt, penalizeAncestors, reinforceAncestors, phi
 } from "../mastery/index.js";
 import { attachTooltips } from "./carousel_view.js";
 import { attachUnitClicks } from "./unit_click_view.js";
@@ -22,6 +21,22 @@ import { MASTERY_CHANGED_EVENT } from "./sidebar_view.js";
 
 function resolveMeta(varKey, varsDb = {}) {
   return varsDb[varKey] || CONSTANTS_DB[varKey] || { name: varKey, symbol: varKey, unit: "" };
+}
+
+// A faded prerequisite can support a real transfer-of-learning observation,
+// but it should only be counted once within a generated problem.
+function applyAncestorFeedback(activeProblem, ancestorEqIds, success, topicScope) {
+  if (!Array.isArray(ancestorEqIds) || ancestorEqIds.length === 0) return;
+  if (!(activeProblem._masteryFeedbackIds instanceof Set)) {
+    activeProblem._masteryFeedbackIds = new Set();
+  }
+
+  const unseenIds = ancestorEqIds.filter(id => !activeProblem._masteryFeedbackIds.has(id));
+  unseenIds.forEach(id => activeProblem._masteryFeedbackIds.add(id));
+  if (unseenIds.length === 0) return;
+
+  if (success) reinforceAncestors(unseenIds, topicScope);
+  else penalizeAncestors(unseenIds, topicScope);
 }
 
 export function renderProblemView(activeProblem, relations = [], topicId = "spur_gears") {
@@ -190,8 +205,6 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
   if (raw === "") return revealStepAnswer(idx, inputEl, activeProblem, relations);
 
   const topicScope = activeProblem.topicId || "common";
-  incrementTopicTick(topicScope);
-  incrementTopicTick("common");
 
   // Sanitize: strip commas (5,000 -> 5000) and whitespace ("5 000" -> 5000)
   const sanitized = raw.replace(/,/g, "").replace(/\s+/g, "");
@@ -234,7 +247,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
       }
     });
 
-    reinforceAncestors(step.fadedAncestorEqIds || [], topicScope);
+    applyAncestorFeedback(activeProblem, step.fadedAncestorEqIds || [], true, topicScope);
     document.getElementById(`step-item-${idx}`).classList.add("open");
   } else {
     inputEl.classList.add("state-wrong", "shake-trigger");
@@ -252,7 +265,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
       }
     });
 
-    penalizeAncestors(step.fadedAncestorEqIds || [], topicScope);
+    applyAncestorFeedback(activeProblem, step.fadedAncestorEqIds || [], false, topicScope);
     setTimeout(() => inputEl.classList.remove("shake-trigger"), 400);
   }
 
@@ -293,7 +306,7 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations) {
     }
   });
 
-  penalizeAncestors(step.fadedAncestorEqIds || [], topicScope);
+  applyAncestorFeedback(activeProblem, step.fadedAncestorEqIds || [], false, topicScope);
   document.getElementById(`step-item-${idx}`).classList.add("open");
 
   refreshStepDerivations(activeProblem, relations);

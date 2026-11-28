@@ -6,6 +6,7 @@
 export const STORAGE_KEY_TOPIC_TICKS = "me_topic_ticks";
 export const STORAGE_KEY_MASTERY = "me_mastery_global";
 export const STORAGE_KEY_MCQ_MASTERY = "me_mcq_mastery";
+export const STORAGE_KEY_MASTERY_CLOCK_VERSION = "me_mastery_clock_version";
 
 const memFallback = new Map();
 function getStorage() {
@@ -80,9 +81,29 @@ export function writeMasteryStore(masteryState) {
   getStorage().setItem(STORAGE_KEY_MASTERY, JSON.stringify(masteryState));
 }
 
+/**
+ * The old UI advanced mastery ticks for every answer field. The calibrated
+ * model advances them once per generated problem, so old tick distances are
+ * no longer comparable. Preserve attempt histories but reset their age once.
+ */
+export function migrateMasteryClockModel() {
+  const storage = getStorage();
+  if (storage.getItem(STORAGE_KEY_MASTERY_CLOCK_VERSION) === "2") return false;
+
+  const state = readMasteryStore();
+  for (const record of Object.values(state)) {
+    if (record && Array.isArray(record.attempts)) record.lastTick = 0;
+  }
+
+  writeMasteryStore(state);
+  storage.setItem(STORAGE_KEY_TOPIC_TICKS, JSON.stringify({}));
+  storage.setItem(STORAGE_KEY_MASTERY_CLOCK_VERSION, "2");
+  return true;
+}
+
 export function serializeMasteryPayload(masteryState) {
   const payload = {
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     topicTicks: getTopicTicksMap(),
     masteryState,
@@ -96,6 +117,7 @@ export function parseMasteryPayload(jsonStr) {
     const data = JSON.parse(jsonStr);
     if (!data || typeof data !== "object") return { success: false, reason: "Malformed JSON" };
 
+    const payloadVersion = Number(data.version) || 1;
     const state = (data.masteryState && typeof data.masteryState === "object") ? data.masteryState : data;
     const newState = {};
     let validRecords = 0;
@@ -104,7 +126,9 @@ export function parseMasteryPayload(jsonStr) {
       if (v && Array.isArray(v.attempts)) {
         newState[k] = {
           attempts: v.attempts.map(Boolean),
-          lastTick: typeof v.lastTick === "number" ? v.lastTick : 0
+          // Version 2 and earlier used an answer-field clock. Its values are
+          // incompatible with the once-per-problem clock in version 3.
+          lastTick: payloadVersion >= 3 && typeof v.lastTick === "number" ? v.lastTick : 0
         };
         validRecords++;
       }
@@ -115,8 +139,10 @@ export function parseMasteryPayload(jsonStr) {
       return { success: false, reason: "No valid mastery records found in file" };
     }
 
-    if (data.topicTicks && typeof data.topicTicks === "object") {
-      localStorage.setItem(STORAGE_KEY_TOPIC_TICKS, JSON.stringify(data.topicTicks));
+    if (payloadVersion >= 3 && data.topicTicks && typeof data.topicTicks === "object") {
+      getStorage().setItem(STORAGE_KEY_TOPIC_TICKS, JSON.stringify(data.topicTicks));
+    } else {
+      getStorage().setItem(STORAGE_KEY_TOPIC_TICKS, JSON.stringify({}));
     }
     if (hasMcq) {
       writeMcqMasteryStore(data.mcqMastery);

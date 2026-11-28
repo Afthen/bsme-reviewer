@@ -12,7 +12,7 @@ import { getSetMastery, getSetStats } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
 import { pickWeakestTopic } from "./src/core/topic_mix.js";
 import {
-  loadMastery, getDecayedMastery, incrementTopicTick,
+  loadMastery, getDecayedMastery, getMasteryDetails, incrementTopicTick,
   exportMasteryJSON, importMasteryJSON
 } from "./src/mastery/index.js";
 import { renderProblemView } from "./src/ui/problem_view.js";
@@ -26,6 +26,7 @@ const SELECTED_MCQS_KEY = "bsme.selectedMcqIds";
 const APP_MODE_KEY = "bsme.appMode";
 const MANIFEST_BY_ID = new Map(TOPIC_MANIFEST.map(m => [m.id, m]));
 const masteryFor = topic => eq => getDecayedMastery(eq, topic);
+const masteryDetailsFor = topic => eq => getMasteryDetails(eq, topic);
 
 function loadSelectedTopicIds() {
   try {
@@ -265,10 +266,13 @@ function updateMcqSidebar(sets) {
       return {
         id: s.id,
         name: `${s.title} (${stats.seen}/${stats.total})`,
-        mastery: getSetMastery(s)
+        mastery: {
+          score: getSetMastery(s),
+          hasAttempts: stats.seen > 0
+        }
       };
     })
-    .sort((a, b) => a.mastery - b.mastery);
+    .sort((a, b) => a.mastery.score - b.mastery.score);
 
   const activeId = getCurrentMcqSetId();
   const currentEntries = allEntries.filter(e => e.id === activeId);
@@ -333,7 +337,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       updateSidebarRelations(
         currentTopic.relations,
         allRels,
-        masteryFor(currentTopic),
+        masteryDetailsFor(currentTopic),
         { currentLabel: "Current Problem", allLabel: "All Selected" }
       );
     }
@@ -630,7 +634,7 @@ function setupTopicSelector() {
         updateSidebarRelations(
           currentTopic.relations,
           allRels,
-          masteryFor(currentTopic),
+          masteryDetailsFor(currentTopic),
           { currentLabel: "Current Problem", allLabel: "All Selected" }
         );
       }
@@ -719,7 +723,7 @@ function setupHeaderActions() {
             updateSidebarRelations(
               currentTopic.relations,
               allRels,
-              masteryFor(currentTopic)
+              masteryDetailsFor(currentTopic)
             );
           }
         } else {
@@ -792,7 +796,7 @@ async function generateNewProblem() {
   updateSidebarRelations(
     topic.relations,
     pool.flatMap(t => t.relations),
-    masteryFor(topic),
+    masteryDetailsFor(topic),
     { currentLabel: "Current Problem", allLabel: "All Selected" }
   );
 }
