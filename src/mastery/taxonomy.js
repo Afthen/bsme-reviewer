@@ -1,14 +1,25 @@
 /**
  * src/mastery/taxonomy.js
- * Hierarchical Engineering Mastery Taxonomy:
- *   Level 1: Governing Principle (universal conservation and constitutive laws)
- *   Level 2: Engineering Application (physical/domain manifestation)
- *   Level 3: Concrete Instance (specific equation / geometric variant)
+ * Hierarchical Engineering Mastery Taxonomy, derived from the equations themselves:
+ *   Level 1: Governing Principle   (what law the equation expresses)
+ *   Level 2: Engineering Application (subject + physical quantity family)
+ *   Level 3: Concrete Instance     (the relation / masteryId)
+ *
+ * Classification is a pure function of an equation's structure and the dimensions of its
+ * variables (from the topic's varsDb). It never inspects relation-id substrings and has no
+ * default bucket: an equation that matches nothing is "unclassified" (returns null) so it is
+ * visible in reports instead of being silently dumped into an unrelated group.
  *
  * Provides bidirectional evidence propagation and prior inheritance so learning
  * transfers across related equations and topics without collapsing distinct
  * physical variables.
  */
+
+import { DIMENSIONS as D } from "../core/dimensions.js";
+
+/* ------------------------------------------------------------------ */
+/* Tier 1: principles (stable ids: persisted mastery keys use them)    */
+/* ------------------------------------------------------------------ */
 
 export const PRINCIPLES = Object.freeze({
   FORCE_RESISTING_AREA: Object.freeze({
@@ -44,172 +55,365 @@ export const PRINCIPLES = Object.freeze({
   GEOMETRIC_COMPATIBILITY: Object.freeze({
     id: "principle_geometric_compatibility",
     name: "Geometry, Section Properties & Clearance",
-    description: "Cross-sectional areas, section moduli, moments of inertia, and pitch geometry"
+    description: "Cross-sectional areas, section moduli, moments of inertia, lengths, and displacement compatibility"
   }),
   EMPIRICAL_CORRELATION: Object.freeze({
     id: "principle_empirical_correlation",
     name: "Empirical & Machine Design Standards",
     description: "Empirical correlations, fatigue Marin factors, and ASME code standards"
+  }),
+  EQUILIBRIUM_STATICS: Object.freeze({
+    id: "principle_equilibrium_statics",
+    name: "Equilibrium, Load Transfer & Reactions",
+    description: "Force and moment equilibrium, reactions, and loads transmitted through a member (sum F = 0, R = W*b/L)"
   })
 });
 
-export const APPLICATIONS = Object.freeze({
-  // Under FORCE_RESISTING_AREA
-  DIRECT_SHEAR: Object.freeze({
-    id: "app_direct_shear",
-    principleId: "principle_force_resisting_area",
-    name: "Direct & Transverse Shear"
-  }),
-  BEARING_STRESS: Object.freeze({
-    id: "app_bearing_stress",
-    principleId: "principle_force_resisting_area",
-    name: "Bearing & Contact Stress"
-  }),
-  AXIAL_STRESS: Object.freeze({
-    id: "app_axial_stress",
-    principleId: "principle_force_resisting_area",
-    name: "Axial Normal Stress"
-  }),
-  FLEXURAL_BENDING: Object.freeze({
-    id: "app_flexural_bending",
-    principleId: "principle_force_resisting_area",
-    name: "Bending & Flexural Stress"
-  }),
-  TORSIONAL_SHEAR: Object.freeze({
-    id: "app_torsional_shear",
-    principleId: "principle_force_resisting_area",
-    name: "Torsional Shear Stress"
-  }),
-  PRESSURE_VESSEL_STRESS: Object.freeze({
-    id: "app_pressure_vessel_stress",
-    principleId: "principle_force_resisting_area",
-    name: "Pressure Vessel Wall Stress"
-  }),
-  COMBINED_MULTIAXIAL: Object.freeze({
-    id: "app_combined_multiaxial",
-    principleId: "principle_force_resisting_area",
-    name: "Multiaxial Stress & Mohr Transformation"
-  }),
+/* ------------------------------------------------------------------ */
+/* Tier 2: application families. A family belongs to exactly one       */
+/* principle, so principle and application can never disagree.         */
+/* The concrete application is (subject, family).                      */
+/* ------------------------------------------------------------------ */
 
-  // Under CAPACITY_DEMAND_SAFETY
-  STATIC_SAFETY_FACTOR: Object.freeze({
-    id: "app_static_safety_factor",
-    principleId: "principle_capacity_demand_safety",
-    name: "Static Yield & Failure Criteria"
-  }),
-  FATIGUE_CRITERION: Object.freeze({
-    id: "app_fatigue_criterion",
-    principleId: "principle_capacity_demand_safety",
-    name: "Fatigue & Marin Fluctuating Criteria"
-  }),
-
-  // Under CONSTITUTIVE_ELASTIC
-  SPRING_RATE: Object.freeze({
-    id: "app_spring_rate",
-    principleId: "principle_constitutive_elastic",
-    name: "Spring Rate & Elastic Stiffness"
-  }),
-  HOOKES_AXIAL_DEFLECTION: Object.freeze({
-    id: "app_hookes_axial_deflection",
-    principleId: "principle_constitutive_elastic",
-    name: "Hooke's Law & Axial Deflection"
-  }),
-  TORSIONAL_TWIST: Object.freeze({
-    id: "app_torsional_twist",
-    principleId: "principle_constitutive_elastic",
-    name: "Torsional Angular Twist & Rigidity"
-  }),
-  BEAM_DEFLECTION: Object.freeze({
-    id: "app_beam_deflection",
-    principleId: "principle_constitutive_elastic",
-    name: "Beam Slope & Lateral Rigidity"
-  }),
-
-  // Under KINEMATIC_POWER
-  ROTATIONAL_POWER: Object.freeze({
-    id: "app_rotational_power",
-    principleId: "principle_kinematic_power",
-    name: "Rotational Power & Torque"
-  }),
-  GEAR_KINEMATICS: Object.freeze({
-    id: "app_gear_kinematics",
-    principleId: "principle_kinematic_power",
-    name: "Gear Velocity & Speed Ratios"
-  }),
-  ENGINE_POWER_SPEED: Object.freeze({
-    id: "app_engine_power_speed",
-    principleId: "principle_kinematic_power",
-    name: "Engine Power, MEP & Rotational Dynamics"
-  }),
-
-  // Under FIRST_LAW_THERMO
-  SENSIBLE_HEAT: Object.freeze({
-    id: "app_sensible_heat",
-    principleId: "principle_first_law_thermo",
-    name: "Sensible Heat Transfer Rate"
-  }),
-  ENTHALPY_COOLING: Object.freeze({
-    id: "app_enthalpy_cooling",
-    principleId: "principle_first_law_thermo",
-    name: "Enthalpy Balance & Cooling Loads"
-  }),
-  CYCLE_WORK_EFFICIENCY: Object.freeze({
-    id: "app_cycle_work_efficiency",
-    principleId: "principle_first_law_thermo",
-    name: "Cycle Heat, Work & Thermal Efficiency"
-  }),
-
-  // Under FLUID_MASS_CONTINUITY
-  MASS_CONTINUITY: Object.freeze({
-    id: "app_mass_continuity",
-    principleId: "principle_fluid_mass_continuity",
-    name: "Mass Continuity & Mixing Balance"
-  }),
-  VOLUMETRIC_FLOW: Object.freeze({
-    id: "app_volumetric_flow",
-    principleId: "principle_fluid_mass_continuity",
-    name: "Volumetric Flow Rate & Density"
-  }),
-
-  // Under GEOMETRIC_COMPATIBILITY
-  CROSS_SECTION_PROPS: Object.freeze({
-    id: "app_cross_section_props",
-    principleId: "principle_geometric_compatibility",
-    name: "Cross-Section Area, Inertia & Section Modulus"
-  }),
-  SPRING_DIMENSIONS: Object.freeze({
-    id: "app_spring_dimensions",
-    principleId: "principle_geometric_compatibility",
-    name: "Spring Coil Geometry, Pitch & Lengths"
-  }),
-  GEAR_DIMENSIONS: Object.freeze({
-    id: "app_gear_dimensions",
-    principleId: "principle_geometric_compatibility",
-    name: "Gear Tooth Geometry, Module & Diameters"
-  }),
-  VESSEL_DIMENSIONS: Object.freeze({
-    id: "app_vessel_dimensions",
-    principleId: "principle_geometric_compatibility",
-    name: "Pressure Vessel Radii & Wall Sizing"
-  }),
-
-  // Under EMPIRICAL_CORRELATION
-  PSYCHROMETRIC_CORRELATIONS: Object.freeze({
-    id: "app_psychrometric_correlations",
-    principleId: "principle_empirical_correlation",
-    name: "Psychrometric Vapor Correlations"
-  }),
-  MACHINERY_STANDARDS: Object.freeze({
-    id: "app_machinery_standards",
-    principleId: "principle_empirical_correlation",
-    name: "Machinery Design Factors & Code Sizing"
-  })
+export const FAMILIES = Object.freeze({
+  // Equilibrium & load transfer
+  forces:               { principle: "EQUILIBRIUM_STATICS",    label: "Forces, Reactions & Transmitted Loads" },
+  moments:              { principle: "EQUILIBRIUM_STATICS",    label: "Bending Moments & Torques" },
+  load_ratio:           { principle: "EQUILIBRIUM_STATICS",    label: "Load Ratios" },
+  // Stress = load / resisting area
+  direct_stress:        { principle: "FORCE_RESISTING_AREA",   label: "Direct Axial & Shear Stress" },
+  moment_stress:        { principle: "FORCE_RESISTING_AREA",   label: "Bending & Torsion Stress" },
+  wall_stress:          { principle: "FORCE_RESISTING_AREA",   label: "Pressure Vessel Wall Stress" },
+  stress_combination:   { principle: "FORCE_RESISTING_AREA",   label: "Combined & Equivalent Stress" },
+  // Capacity / demand
+  factor_of_safety:     { principle: "CAPACITY_DEMAND_SAFETY", label: "Factor of Safety" },
+  allowable_stress:     { principle: "CAPACITY_DEMAND_SAFETY", label: "Allowable Stress & Design Limits" },
+  fatigue_criterion:    { principle: "CAPACITY_DEMAND_SAFETY", label: "Fatigue Criteria" },
+  // Constitutive / elastic
+  stiffness:            { principle: "CONSTITUTIVE_ELASTIC",   label: "Stiffness & Spring Rate" },
+  deformation:          { principle: "CONSTITUTIVE_ELASTIC",   label: "Deflection & Deformation" },
+  elastic_force:        { principle: "CONSTITUTIVE_ELASTIC",   label: "Elastic Reactions & Spring Forces" },
+  stress_strain:        { principle: "CONSTITUTIVE_ELASTIC",   label: "Stress-Strain Relations" },
+  elastic_constants:    { principle: "CONSTITUTIVE_ELASTIC",   label: "Elastic Constants" },
+  strain:               { principle: "CONSTITUTIVE_ELASTIC",   label: "Strain & Ductility" },
+  thermoelastic:        { principle: "CONSTITUTIVE_ELASTIC",   label: "Thermal Expansion & Restraint" },
+  // Kinematics & power
+  rotational_power:     { principle: "KINEMATIC_POWER",        label: "Rotational Power & Torque" },
+  speed_motion:         { principle: "KINEMATIC_POWER",        label: "Speed & Motion" },
+  vibration_period:     { principle: "KINEMATIC_POWER",        label: "Vibration, Period & Frequency" },
+  // First law
+  heat_rate:            { principle: "FIRST_LAW_THERMO",       label: "Heat Rate & Enthalpy" },
+  energy_power_balance: { principle: "FIRST_LAW_THERMO",       label: "Power, Losses & Efficiency" },
+  temperature_change:   { principle: "FIRST_LAW_THERMO",       label: "Temperature Change" },
+  // Mass continuity
+  mass_balance:         { principle: "FLUID_MASS_CONTINUITY",  label: "Mass Balance" },
+  volumetric_flow:      { principle: "FLUID_MASS_CONTINUITY",  label: "Volumetric Flow & Density" },
+  // Geometry
+  lengths:              { principle: "GEOMETRIC_COMPATIBILITY", label: "Lengths & Displacement Compatibility" },
+  section_props:        { principle: "GEOMETRIC_COMPATIBILITY", label: "Areas, Inertia & Section Properties" },
+  // Empirical
+  correlation:          { principle: "EMPIRICAL_CORRELATION",  label: "Empirical Correlations" }
 });
 
 /**
- * Maps any relation to its governing principle and application.
- * Honors explicit declarations on the relation spec, with universal pattern
- * inference fallback to ensure infinite scalability across topics.
+ * Live registry of the applications that have actually been derived. Entries are added as
+ * relations are classified, so consumers can keep doing
+ *   Object.values(APPLICATIONS).find(a => a.id === id)
+ * to resolve a name for the sidebar.
+ */
+export const APPLICATIONS = {};
+
+/**
+ * The ONLY manual override surface: base relation id -> family key.
+ * Use sparingly; the test suite fails if an override points at an unknown family.
+ */
+export const TAXONOMY_OVERRIDES = Object.freeze({});
+
+/* ------------------------------------------------------------------ */
+/* Structural feature extraction                                       */
+/* ------------------------------------------------------------------ */
+
+const DIMLESS = new Set([D.DIMENSIONLESS, D.PERCENTAGE, D.COUNT]);
+const MOD_LIKE = [D.MODULUS, D.STIFFNESS, D.TORSIONAL_STIFFNESS, D.THERMAL_EXPANSION];
+const SPEED_LIKE = [D.ROT_SPEED, D.VELOCITY, D.ACCELERATION, D.FREQUENCY, D.TIME];
+const SECTION_LIKE = [D.AREA, D.SECOND_MOMENT_OF_AREA, D.SECTION_MODULUS];
+const STRAIN_SYMBOL = /\\(?:varepsilon|epsilon|gamma)(?![A-Za-z])/;
+
+function matchingClose(s, openIdx) {
+  let depth = 0;
+  for (let i = openIdx; i < s.length; i++) {
+    if (s[i] === "(") depth++;
+    else if (s[i] === ")" && --depth === 0) return i;
+  }
+  return -1;
+}
+
+function stripWrap(s) {
+  let out = s.trim();
+  while (out.startsWith("(") && matchingClose(out, 0) === out.length - 1) out = out.slice(1, -1).trim();
+  return out;
+}
+
+/** True when the expression is, at its top level, a sum or difference of terms. */
+function hasTopLevelSum(expr) {
+  const s = stripWrap(expr);
+  let depth = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === "(") depth++;
+    else if (c === ")") depth--;
+    else if (depth === 0 && (c === "+" || c === "-")) {
+      const prev = s.slice(0, i).trimEnd().slice(-1);
+      if (prev && /[A-Za-z0-9_)\.]/.test(prev)) return true; // binary operator, not a sign
+    }
+  }
+  return false;
+}
+
+function features(baseFormula, varsDb) {
+  const eq = String(baseFormula || "");
+  const k = eq.indexOf("=");
+  if (k < 0) return null;
+  const lhs = eq.slice(0, k);
+  const rhs = eq.slice(k + 1);
+
+  const known = (t) => Object.prototype.hasOwnProperty.call(varsDb, t);
+  const vars = (str) => (str.match(/[A-Za-z_][A-Za-z0-9_]*/g) || []).filter(known);
+  const dimOf = (v) => varsDb[v]?.dimension;
+
+  const lhsVars = [...new Set(vars(lhs))];
+  const inVars = [...new Set(vars(rhs))];
+  if (!lhsVars.length || !inVars.length) return null;
+
+  const lhsDim = dimOf(lhsVars[0]);
+  const inDims = new Set(inVars.map(dimOf).filter(Boolean));
+  const allDims = new Set([lhsDim, ...inDims].filter(Boolean));
+  const fns = new Set((eq.match(/[a-z]+(?=\()/g) || []));
+  const ops = new Set();
+  if (/\*/.test(rhs)) ops.add("prod");
+  if (/\//.test(rhs)) ops.add("quot");
+  if (/\^/.test(rhs)) ops.add("pow");
+  const topSum = hasTopLevelSum(rhs);
+  const resultant = fns.has("sqrt") && /\+/.test(rhs);
+  const hasStrainSymbol = [...lhsVars, ...inVars].some(v => {
+    const dim = dimOf(v);
+    return DIMLESS.has(dim) && STRAIN_SYMBOL.test(String(varsDb[v]?.symbol || ""));
+  });
+
+  return { lhsDim, inDims, allDims, fns, ops, topSum, resultant, hasStrainSymbol };
+}
+
+const has = (set, ...dims) => dims.some(d => set.has(d));
+const onlyFrom = (set, allowed) => [...set].every(d => allowed.includes(d));
+
+/** Family for a quantity of a given dimension (used for balances and geometry). */
+function homeByDim(dim) {
+  switch (dim) {
+    case D.FORCE: return "forces";
+    case D.TORQUE: return "moments";
+    case D.LENGTH: case D.ANGLE: return "lengths";
+    case D.AREA: case D.SECOND_MOMENT_OF_AREA: case D.SECTION_MODULUS: case D.VOLUME: return "section_props";
+    case D.STIFFNESS: case D.TORSIONAL_STIFFNESS: case D.MODULUS: return "stiffness";
+    case D.STRESS: return "stress_combination";
+    case D.POWER: case D.ENERGY: case D.SPECIFIC_ENERGY: return "energy_power_balance";
+    case D.TEMPERATURE: return "temperature_change";
+    case D.MASS_FLOW: case D.VOLUME_FLOW: case D.MASS: return "mass_balance";
+    default: return null;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Ordered structural rules. First match wins; each rule is a          */
+/* conjunction of dimension/operator conditions, never a name match.   */
+/* ------------------------------------------------------------------ */
+
+const RULES = [
+  // 1. Balance of like quantities: sums, differences, resultants (F = F1 + F2, L = a + b, 1/k = 1/k1 + 1/k2)
+  (f) => {
+    if (!(f.topSum || f.resultant)) return null;
+    if (f.inDims.size !== 1 || !f.inDims.has(f.lhsDim)) return null;
+    return homeByDim(f.lhsDim);
+  },
+
+  // 2. Capacity / demand: ratios of strengths to stresses (n = S_y / sigma, Goodman, allowable stress)
+  (f) => {
+    if (!f.inDims.has(D.STRESS) || !onlyFrom(f.inDims, [D.STRESS, D.DIMENSIONLESS, D.PERCENTAGE])) return null;
+    if (!f.ops.has("quot")) return null;
+    if (f.lhsDim === D.DIMENSIONLESS) return f.topSum ? "fatigue_criterion" : "factor_of_safety";
+    if (f.lhsDim === D.STRESS) return "allowable_stress";
+    return null;
+  },
+
+  // 3. Kinematics, power transmission, vibration
+  (f) => {
+    if (has(f.allDims, ...SPEED_LIKE)) {
+      if (f.allDims.has(D.POWER)) return "rotational_power";
+      if (has(f.allDims, D.FREQUENCY, D.TIME)) return "vibration_period";
+      return "speed_motion";
+    }
+    if (f.allDims.has(D.POWER) && f.allDims.has(D.TORQUE)) return "rotational_power";
+    return null;
+  },
+
+  // 4. Stress = load / resisting section
+  (f) => {
+    if (has(f.allDims, ...MOD_LIKE) || !f.allDims.has(D.STRESS)) return null;
+    if (has(f.allDims, D.FORCE, D.TORQUE) && has(f.allDims, ...SECTION_LIKE, D.LENGTH)) {
+      return f.allDims.has(D.TORQUE) ? "moment_stress" : "direct_stress";
+    }
+    // Pressure * length / length (thin/thick wall vessels)
+    if (f.lhsDim === D.STRESS && f.inDims.has(D.STRESS) && f.inDims.has(D.LENGTH) &&
+        onlyFrom(f.inDims, [D.STRESS, D.LENGTH, D.DIMENSIONLESS])) return "wall_stress";
+    return null;
+  },
+
+  // 5. Constitutive / elastic response
+  (f) => {
+    const constitutive = has(f.allDims, ...MOD_LIKE) || f.hasStrainSymbol ||
+      (f.lhsDim === D.PERCENTAGE && onlyFrom(f.inDims, [D.LENGTH, D.AREA]));
+    if (!constitutive) return null;
+    if (f.allDims.has(D.THERMAL_EXPANSION)) return "thermoelastic";
+    switch (f.lhsDim) {
+      case D.STIFFNESS: case D.TORSIONAL_STIFFNESS: return "stiffness";
+      case D.LENGTH: case D.ANGLE: return "deformation";
+      case D.FORCE: case D.TORQUE: return "elastic_force";
+      case D.STRESS: return "stress_strain";
+      case D.MODULUS: return "elastic_constants";
+      case D.DIMENSIONLESS: case D.PERCENTAGE: return "strain";
+      default: return "stress_strain";
+    }
+  },
+
+  // 6. Empirical correlations (transcendental functions of temperature)
+  (f) => (f.allDims.has(D.TEMPERATURE) && (f.fns.has("exp") || f.fns.has("ln") || f.fns.has("log"))) ? "correlation" : null,
+
+  // 7. First law / heat balance
+  (f) => {
+    if (!has(f.allDims, D.ENERGY, D.SPECIFIC_ENERGY, D.POWER, D.TEMPERATURE, D.HEAT_TRANSFER_COEFF, D.SPECIFIC_CONSUMPTION)) return null;
+    return (f.allDims.has(D.MASS_FLOW) || f.allDims.has(D.SPECIFIC_ENERGY)) ? "heat_rate" : "energy_power_balance";
+  },
+
+  // 8. Mass continuity and flow
+  (f) => {
+    if (!has(f.allDims, D.MASS_FLOW, D.VOLUME_FLOW, D.DENSITY, D.VOLUME, D.MASS)) return null;
+    return has(f.allDims, D.VOLUME_FLOW, D.DENSITY) ? "volumetric_flow" : "mass_balance";
+  },
+
+  // 9. Statics: loads, reactions, moments, load ratios (no area / modulus / stiffness involved)
+  (f) => {
+    if (!has(f.allDims, D.FORCE, D.TORQUE)) return null;
+    if (!onlyFrom(f.allDims, [D.FORCE, D.TORQUE, D.LENGTH, D.ANGLE, D.DIMENSIONLESS, D.PERCENTAGE, D.COUNT])) return null;
+    if (f.lhsDim === D.TORQUE) return "moments";
+    if (f.lhsDim === D.FORCE) return "forces";
+    return DIMLESS.has(f.lhsDim) ? "load_ratio" : null;
+  },
+
+  // 10. Geometry: lengths, areas, section properties, dimensionless length ratios
+  (f) => {
+    const geomDims = [D.LENGTH, D.ANGLE, D.AREA, D.VOLUME, D.SECOND_MOMENT_OF_AREA, D.SECTION_MODULUS, D.DIMENSIONLESS, D.COUNT, D.PERCENTAGE];
+    if (!onlyFrom(f.allDims, geomDims)) return null;
+    if (DIMLESS.has(f.lhsDim)) return onlyFrom(f.inDims, [D.LENGTH, D.AREA]) ? "lengths" : null;
+    return homeByDim(f.lhsDim);
+  }
+];
+
+/* ------------------------------------------------------------------ */
+/* Classification and the shared index                                 */
+/* ------------------------------------------------------------------ */
+
+const baseIdOf = (id) => String(id || "").replace(/__\d+$/, "");
+const slug = (s) => String(s || "general").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "general";
+
+function principleKeyOfFamily(family) {
+  return FAMILIES[family]?.principle || null;
+}
+
+function resolveResult(familyKey, subject) {
+  const pKey = principleKeyOfFamily(familyKey);
+  if (!pKey) return null;
+  const principle = PRINCIPLES[pKey];
+  const applicationId = `app_${pKey.toLowerCase()}_${slug(subject)}_${familyKey}`;
+  if (!APPLICATIONS[applicationId]) {
+    APPLICATIONS[applicationId] = {
+      id: applicationId,
+      principleId: principle.id,
+      name: `${subject || "General"} · ${FAMILIES[familyKey].label}`,
+      subject: subject || "General",
+      family: familyKey
+    };
+  }
+  return { principleId: principle.id, applicationId };
+}
+
+/** Pure structural classification of one relation. Returns a family key or null. */
+export function classifyFamily(rel, varsDb) {
+  const override = TAXONOMY_OVERRIDES[baseIdOf(rel?.masteryId || rel?.id)];
+  if (override) return override;
+  const f = features(rel?.baseFormula || rel?.formula, varsDb || {});
+  if (!f || !f.lhsDim) return null;
+  for (const rule of RULES) {
+    const family = rule(f);
+    if (family) return family;
+  }
+  return null;
+}
+
+const INDEX = new Map();           // base relation id -> { principleId, applicationId } | null
+let REGISTERED = new WeakSet();    // topic objects already indexed
+
+const subjectOf = (topic) => topic?.subject || topic?.category || "General";
+
+/** Index every relation of a topic so id-only callers get the same answer as full callers. */
+export function registerTopicTaxonomy(topic) {
+  if (!topic || typeof topic !== "object" || REGISTERED.has(topic)) return 0;
+  const varsDb = topic.varsDb || {};
+  const rels = Array.isArray(topic.relations) ? topic.relations : [];
+  let n = 0;
+  for (const rel of rels) {
+    const key = baseIdOf(rel?.masteryId || rel?.id);
+    if (!key || INDEX.has(key)) continue;
+    INDEX.set(key, resolveResult(classifyFamily(rel, varsDb), subjectOf(topic)));
+    n++;
+  }
+  REGISTERED.add(topic);
+  return n;
+}
+
+/** Test/report helper: clears the shared index. */
+export function resetTaxonomyIndex() {
+  INDEX.clear();
+  REGISTERED = new WeakSet();
+  for (const k of Object.keys(APPLICATIONS)) delete APPLICATIONS[k];
+}
+
+/** Report helper: { buckets: Map<principleId, Map<applicationId, relIds[]>>, unclassified: relIds[] } */
+export function buildTaxonomyReport(topics = []) {
+  const buckets = new Map();
+  const unclassified = [];
+  const seen = new Set();
+  for (const topic of topics) {
+    const varsDb = topic.varsDb || {};
+    for (const rel of topic.relations || []) {
+      const key = baseIdOf(rel?.masteryId || rel?.id);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const tax = resolveResult(classifyFamily(rel, varsDb), subjectOf(topic));
+      if (!tax) { unclassified.push(key); continue; }
+      if (!buckets.has(tax.principleId)) buckets.set(tax.principleId, new Map());
+      const apps = buckets.get(tax.principleId);
+      if (!apps.has(tax.applicationId)) apps.set(tax.applicationId, []);
+      apps.get(tax.applicationId).push(key);
+    }
+  }
+  return { buckets, unclassified };
+}
+
+/**
+ * Maps a relation to its governing principle and application.
+ * Explicit declarations on the relation spec win; otherwise the shared index (filled by
+ * registerTopicTaxonomy) is used; otherwise the relation is classified on the spot when the
+ * topic's variable schema is available. Returns null when the relation cannot be classified,
+ * so evidence is never propagated into an unrelated group.
  */
 export function inferRelationTaxonomy(rel = {}, topic = null) {
   if (rel.principle && rel.application) {
@@ -218,139 +422,22 @@ export function inferRelationTaxonomy(rel = {}, topic = null) {
     return { principleId: pId, applicationId: aId };
   }
 
-  const id = (rel.id || rel.masteryId || "").toLowerCase();
-  const name = (rel.name || "").toLowerCase();
-  const formula = (rel.baseFormula || rel.formula || "").toLowerCase();
-  const nodes = Array.isArray(rel.nodes) ? rel.nodes.map(n => String(n).toLowerCase()) : [];
+  const key = baseIdOf(rel.masteryId || rel.id);
+  if (key && INDEX.has(key)) return INDEX.get(key);
 
-  // 1. Safety Factor & Failure Criteria
-  if (
-    id.includes("safety_factor") || id.includes("fos") || id.includes("allowable") ||
-    id.includes("nmss") || id.includes("nde") || id.includes("nsv") || id.includes("nbh") ||
-    id.includes("rankine") || id.includes("coulomb_mohr") || id.includes("modified_mohr") ||
-    name.includes("safety factor") || name.includes("allowable stress") ||
-    nodes.some(n => n === "n_s" || n === "n_des" || n.startsWith("n_"))
-  ) {
-    if (id.includes("goodman") || id.includes("soderberg") || id.includes("gerber") || id.includes("marin") || id.includes("asme_elliptic") || id.includes("fat")) {
-      return { principleId: PRINCIPLES.CAPACITY_DEMAND_SAFETY.id, applicationId: APPLICATIONS.FATIGUE_CRITERION.id };
-    }
-    return { principleId: PRINCIPLES.CAPACITY_DEMAND_SAFETY.id, applicationId: APPLICATIONS.STATIC_SAFETY_FACTOR.id };
+  if (topic?.varsDb && (rel.baseFormula || rel.formula)) {
+    const tax = resolveResult(classifyFamily(rel, topic.varsDb), subjectOf(topic));
+    if (key) INDEX.set(key, tax);
+    return tax;
   }
-
-  // 2. Geometry: Cross-Section Properties (Area, Inertia, Section Modulus)
-  if (
-    id.includes("solid_area") || id.includes("shear_area") || id.includes("bearing_area") ||
-    id.includes("net_area") || id.includes("tear_area") || id.includes("hollow_area") ||
-    id.includes("solid_i") || id.includes("solid_j") || id.includes("solid_z") || id.includes("solid_zp") ||
-    id.includes("section_modulus") || id.includes("rect_inertia") || id.includes("rect_z") ||
-    id.includes("rect_q") || id.includes("parallel_axis") ||
-    (nodes.includes("a") && (nodes.includes("d") || nodes.includes("b") || nodes.includes("h"))) ||
-    (nodes.includes("z") && nodes.includes("m") && !id.includes("flexure"))
-  ) {
-    return { principleId: PRINCIPLES.GEOMETRIC_COMPATIBILITY.id, applicationId: APPLICATIONS.CROSS_SECTION_PROPS.id };
-  }
-
-  // 3. Force, Stress & Resisting Area
-  if (id.includes("bearing_stress") || name.includes("bearing")) {
-    return { principleId: PRINCIPLES.FORCE_RESISTING_AREA.id, applicationId: APPLICATIONS.BEARING_STRESS.id };
-  }
-  if (id.includes("direct_shear") || id.includes("tear_stress") || id.includes("tau_avg") || id.includes("mid_shear")) {
-    return { principleId: PRINCIPLES.FORCE_RESISTING_AREA.id, applicationId: APPLICATIONS.DIRECT_SHEAR.id };
-  }
-  if (id.includes("torsion") || id.includes("polar") || id.includes("tau_1") || id.includes("tau_2")) {
-    return { principleId: PRINCIPLES.FORCE_RESISTING_AREA.id, applicationId: APPLICATIONS.TORSIONAL_SHEAR.id };
-  }
-  if (id.includes("flexure") || id.includes("bending") || id.includes("sigma_b")) {
-    return { principleId: PRINCIPLES.FORCE_RESISTING_AREA.id, applicationId: APPLICATIONS.FLEXURAL_BENDING.id };
-  }
-  if (id.includes("cyl_sigma") || id.includes("sph_sigma") || id.includes("sigma_h") || id.includes("sigma_l") || id.includes("lame")) {
-    return { principleId: PRINCIPLES.FORCE_RESISTING_AREA.id, applicationId: APPLICATIONS.PRESSURE_VESSEL_STRESS.id };
-  }
-  if (id.includes("von_mises") || id.includes("mohr") || id.includes("principal") || id.includes("sigma_vm") || id.includes("super_max") || id.includes("super_opp")) {
-    return { principleId: PRINCIPLES.FORCE_RESISTING_AREA.id, applicationId: APPLICATIONS.COMBINED_MULTIAXIAL.id };
-  }
-  if (nodes.some(n => n.startsWith("sigma") || n.startsWith("tau"))) {
-    return { principleId: PRINCIPLES.FORCE_RESISTING_AREA.id, applicationId: APPLICATIONS.AXIAL_STRESS.id };
-  }
-
-  // 4. Hooke's Law & Elastic Deformation
-  if (id.includes("spring_rate") || id.includes("stiff") || id.includes("kpar") || id.includes("kser") || id.includes("element_rate")) {
-    return { principleId: PRINCIPLES.CONSTITUTIVE_ELASTIC.id, applicationId: APPLICATIONS.SPRING_RATE.id };
-  }
-  if (id.includes("hookes") || id.includes("elastic_e") || id.includes("disp") || id.includes("strain") || id.includes("delta_j")) {
-    return { principleId: PRINCIPLES.CONSTITUTIVE_ELASTIC.id, applicationId: APPLICATIONS.HOOKES_AXIAL_DEFLECTION.id };
-  }
-  if (id.includes("twist") || id.includes("theta")) {
-    return { principleId: PRINCIPLES.CONSTITUTIVE_ELASTIC.id, applicationId: APPLICATIONS.TORSIONAL_TWIST.id };
-  }
-  if (id.includes("deflection") || id.includes("rigidity")) {
-    return { principleId: PRINCIPLES.CONSTITUTIVE_ELASTIC.id, applicationId: APPLICATIONS.BEAM_DEFLECTION.id };
-  }
-
-  // 5. Kinematics & Power Transmission
-  if (id.includes("power") || id.includes("torque") || id.includes("omega") || id.includes("belt_t")) {
-    return { principleId: PRINCIPLES.KINEMATIC_POWER.id, applicationId: APPLICATIONS.ROTATIONAL_POWER.id };
-  }
-  if (id.includes("vr_") || id.includes("pitch_vel") || id.includes("wt_") || id.includes("gear")) {
-    return { principleId: PRINCIPLES.KINEMATIC_POWER.id, applicationId: APPLICATIONS.GEAR_KINEMATICS.id };
-  }
-  if (id.includes("diesel_engine") || id.includes("mep") || id.includes("critical_speed") || id.includes("whirling") || id.includes("vibration")) {
-    return { principleId: PRINCIPLES.KINEMATIC_POWER.id, applicationId: APPLICATIONS.ENGINE_POWER_SPEED.id };
-  }
-
-  // 6. Energy Conservation & Heat Balance (First Law)
-  if (id.includes("heat_water") || id.includes("dhb_cw") || id.includes("diesel_qa") || id.includes("diesel_qr")) {
-    return { principleId: PRINCIPLES.FIRST_LAW_THERMO.id, applicationId: APPLICATIONS.SENSIBLE_HEAT.id };
-  }
-  if (id.includes("cooling_load") || id.includes("heat_air") || id.includes("enthalpy_bal")) {
-    return { principleId: PRINCIPLES.FIRST_LAW_THERMO.id, applicationId: APPLICATIONS.ENTHALPY_COOLING.id };
-  }
-  if (id.includes("diesel_wnet") || id.includes("eth_") || id.includes("efficiency") || id.includes("dhb_balance") || id.includes("pct_")) {
-    return { principleId: PRINCIPLES.FIRST_LAW_THERMO.id, applicationId: APPLICATIONS.CYCLE_WORK_EFFICIENCY.id };
-  }
-
-  // 7. Fluid Continuity & Flow Rates
-  if (id.includes("mass_balance") || id.includes("makeup") || id.includes("evap") || id.includes("drift") || id.includes("oa_fraction")) {
-    return { principleId: PRINCIPLES.FLUID_MASS_CONTINUITY.id, applicationId: APPLICATIONS.MASS_CONTINUITY.id };
-  }
-  if (id.includes("air_vol") || id.includes("water_vol") || id.includes("vo") || id.includes("vm")) {
-    return { principleId: PRINCIPLES.FLUID_MASS_CONTINUITY.id, applicationId: APPLICATIONS.VOLUMETRIC_FLOW.id };
-  }
-
-  // 8. Geometry: Springs, Gears, Vessels
-  if (id.includes("spring_dm") || id.includes("spring_index") || id.includes("spring_fl") || id.includes("spring_solid_length")) {
-    return { principleId: PRINCIPLES.GEOMETRIC_COMPATIBILITY.id, applicationId: APPLICATIONS.SPRING_DIMENSIONS.id };
-  }
-  if (id.includes("module_def") || id.includes("dp1") || id.includes("dp2") || id.includes("center_dist") || id.includes("addendum") || id.includes("root_diameter")) {
-    return { principleId: PRINCIPLES.GEOMETRIC_COMPATIBILITY.id, applicationId: APPLICATIONS.GEAR_DIMENSIONS.id };
-  }
-  if (id.includes("di_ri") || id.includes("do_ro") || id.includes("ro_ri_t") || id.includes("do_di_t") || id.includes("dm") || id.includes("tnom")) {
-    return { principleId: PRINCIPLES.GEOMETRIC_COMPATIBILITY.id, applicationId: APPLICATIONS.VESSEL_DIMENSIONS.id };
-  }
-
-  // 9. Empirical Correlations & Codes
-  if (id.includes("psat") || id.includes("pwb") || id.includes("pv_dp") || id.includes("carrier") || id.includes("humidity_ratio") || id.includes("relative_humidity") || id.includes("air_enthalpy") || id.includes("specific_volume")) {
-    return { principleId: PRINCIPLES.EMPIRICAL_CORRELATION.id, applicationId: APPLICATIONS.PSYCHROMETRIC_CORRELATIONS.id };
-  }
-  if (id.includes("asme") || id.includes("marin") || id.includes("buckingham") || id.includes("lewis")) {
-    return { principleId: PRINCIPLES.EMPIRICAL_CORRELATION.id, applicationId: APPLICATIONS.MACHINERY_STANDARDS.id };
-  }
-
-  // Fallback to topic category / subject
-  const subj = (topic?.subject || "").toLowerCase();
-  if (subj.includes("air conditioning")) {
-    return { principleId: PRINCIPLES.FIRST_LAW_THERMO.id, applicationId: APPLICATIONS.SENSIBLE_HEAT.id };
-  }
-  if (subj.includes("powerplant")) {
-    return { principleId: PRINCIPLES.FIRST_LAW_THERMO.id, applicationId: APPLICATIONS.CYCLE_WORK_EFFICIENCY.id };
-  }
-  return { principleId: PRINCIPLES.FORCE_RESISTING_AREA.id, applicationId: APPLICATIONS.AXIAL_STRESS.id };
+  return null;
 }
 
 /**
- * Returns the resolved taxonomy for a relation or step object.
+ * Returns the resolved taxonomy for a relation or step object, or null if unknown.
  */
 export function getRelationTaxonomy(rel = {}, topic = null) {
   if (!rel) return null;
+  if (topic && topic.varsDb && topic.relations) registerTopicTaxonomy(topic);
   return inferRelationTaxonomy(rel, topic);
 }
