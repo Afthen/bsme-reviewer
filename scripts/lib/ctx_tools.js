@@ -50,7 +50,7 @@ import { assertDerivationMatchesAnswer } from "../../test/latex_oracle.js";
 import { runMatrixForTopicIds } from "../../test/matrix_worker.js";
 
 const FENCE = "`".repeat(3);
-const fenced = (header, body) => `${header}\n${FENCE}\n${body}\n${FENCE}\n`;
+const fenced = (header, body) => `${FENCE} ${header}\n${body}\n${FENCE}\n`;
 const clip = (s, max = 200) => (s.length > max ? `${s.slice(0, max)}…` : s);
 
 let cachedTopics = null;

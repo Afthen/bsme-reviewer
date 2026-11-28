@@ -70,22 +70,26 @@ const SEARCH_ROOTS = ["app.js", "index.html", "package.json", "src", "styles", "
 const TEXT_EXT = /\.(?:js|json|html|css|md|txt)$/;
 const FENCE = "`".repeat(3);
 
-const fenced = (header, body) => `${header}\n${FENCE}\n${body}\n${FENCE}\n`;
+const fenced = (header, body) => `${FENCE} ${header}\n${body}\n${FENCE}\n`;
 const clip = (s) => (s.length > LIMITS.MAX_LINE_CHARS ? `${s.slice(0, LIMITS.MAX_LINE_CHARS)}…` : s);
 const numbered = (lines, a, b) => lines.slice(a - 1, b).map((l, i) => `${a + i}: ${l}`).join("\n");
 
-function sourceBlock(rel, header, lines, a, b, { complete = true, group = 0 } = {}) {
-  const text = fenced(header, numbered(lines, a, b));
+function sourceBlock(rel, header, lines, a, b, { complete = true, group = 0, notes = [] } = {}) {
+  const noteLines = notes.length ? [`[${notes.join("; ")}]`] : [];
+  const codeLines = lines.slice(a - 1, b).map((l, i) => `${a + i}: ${l}`);
+  const body = [...noteLines, ...codeLines].join("\n");
+  const text = fenced(header, body);
+  const prefixOffset = 1 + noteLines.length;
   const sourceRefs = lines.slice(a - 1, b).map((raw, i) => ({
     rel,
     line: a + i,
     raw,
     complete,
     display: `${a + i}: ${raw}`,
-    outputIndex: i + 2,
+    outputIndex: prefixOffset + i,
     group
   }));
-  return { text, lines: b - a + 1, sourceRefs };
+  return { text, lines: b - a + 1 + noteLines.length, sourceRefs };
 }
 
 function resolveInRoot(root, rel) {
@@ -128,7 +132,7 @@ function outlineRows(syms) {
 }
 
 const errorBlock = (rel, msg) => ({
-  text: `FILE: ${rel}\n[ERROR: ${msg}]\n`,
+  text: fenced(`READ: ${rel} [ERROR]`, `[ERROR: ${msg}]`),
   lines: 1,
   cacheable: false
 });
@@ -143,11 +147,13 @@ function handleOutline(arg, { root }) {
 function refuse(rel, f, needed, remaining) {
   const body = outlineRows(symbolsOf(rel, f.text));
   return {
-    text:
-      `FILE: ${rel}\n[SKIPPED: would return ${needed} lines but only ${remaining} remain in this request's budget. ` +
-      `Use READ ${rel}#symbol or a narrower range from the outline below.]\n` +
-      fenced(`OUTLINE: ${rel} (${f.lines.length} lines)`, body),
-    lines: body.split("\n").length,
+    text: fenced(
+      `READ: ${rel} [SKIPPED]`,
+      `[SKIPPED: would return ${needed} lines but only ${remaining} remain in this request's budget. ` +
+      `Use READ ${rel}#symbol or a narrower range from the outline below.]\n\n` +
+      body
+    ),
+    lines: body.split("\n").length + 2,
     cacheable: false
   };
 }
@@ -192,7 +198,7 @@ function readSymbols(rel, f, names, remaining, root = null) {
       const hf = loadFile(root, homes[0]);
       const homeHits = hf.error ? [] : symbolsOf(homes[0], hf.text).filter((s) => s.name === name);
       if (!hf.error && homeHits.length > 0) {
-        blocks.push(`FILE: ${rel}#${name}\n[REDIRECT: not declared here; delivered from ${homes[0]}]\n`);
+        blocks.push(fenced(`READ: ${rel}#${name} [REDIRECT]`, `[REDIRECT: not declared here; delivered from ${homes[0]}]`));
         for (const s of homeHits) picked.push({ rel: homes[0], f: hf, s });
         continue;
       }
@@ -200,7 +206,7 @@ function readSymbols(rel, f, names, remaining, root = null) {
     const near = syms.filter((s) => s.name.toLowerCase().includes(name.toLowerCase())).map((s) => s.name);
     const pool = near.length ? near : syms.slice(0, 30).map((s) => s.name);
     const homeHint = homes.length > 1 ? ` Declared in: ${homes.map((h) => `${h}#${name}`).join(", ")}.` : "";
-    blocks.push(`FILE: ${rel}#${name}\n[ERROR: symbol not found.${homeHint} ${near.length ? "Similar" : "Available"}: ${pool.join(", ") || "(none)"}]\n`);
+    blocks.push(fenced(`READ: ${rel}#${name} [ERROR]`, `[ERROR: symbol not found.${homeHint} ${near.length ? "Similar" : "Available"}: ${pool.join(", ") || "(none)"}]`));
   }
   const invalidCount = blocks.length;
   const uniquePicked = [...new Map(
@@ -215,7 +221,7 @@ function readSymbols(rel, f, names, remaining, root = null) {
     const { rel: symRel, f: symFile, s } = uniquePicked[i];
     const block = sourceBlock(
       symRel,
-      `FILE: ${symRel}#${s.name} (lines ${s.start}-${s.end} of ${symFile.lines.length})`,
+      `READ: ${symRel}#${s.name} (lines ${s.start}-${s.end} of ${symFile.lines.length})`,
       symFile.lines,
       s.start,
       s.end,
@@ -276,16 +282,18 @@ function handleRead(arg, { root, remaining }) {
     if (N > LIMITS.FULL_READ_MAX) {
       const body = outlineRows(symbolsOf(rel, f.text));
       return {
-        text:
-          `FILE: ${rel}\n[Bare READ skipped: file has ${N} lines, which exceeds ${LIMITS.FULL_READ_MAX}. ` +
-          `Request READ ${rel}#symbol or READ ${rel}:a-b using the outline below.]\n` +
-          fenced(`OUTLINE: ${rel} (${N} lines)`, body),
-        lines: body.split("\n").length,
+        text: fenced(
+          `READ: ${rel} [SKIPPED]`,
+          `[Bare READ skipped: file has ${N} lines, which exceeds ${LIMITS.FULL_READ_MAX}. ` +
+          `Request READ ${rel}#symbol or READ ${rel}:a-b using the outline below.]\n\n` +
+          body
+        ),
+        lines: body.split("\n").length + 2,
         cacheable: false
       };
     }
     if (N > remaining) return refuse(rel, f, N, remaining);
-    return sourceBlock(rel, `FILE: ${rel} (${N} lines)`, f.lines, 1, N);
+    return sourceBlock(rel, `READ: ${rel} (${N} lines)`, f.lines, 1, N);
   }
 
   const notes = [];
@@ -310,13 +318,13 @@ function handleRead(arg, { root, remaining }) {
 
   const needed = b - a + 1;
   if (needed > remaining) return refuse(rel, f, needed, remaining);
-  const noteText = notes.length ? `\n[${notes.join("; ")}]` : "";
   return sourceBlock(
     rel,
-    `FILE: ${rel} (lines ${a}-${b} of ${N})${noteText}`,
+    `READ: ${rel} (lines ${a}-${b} of ${N})`,
     f.lines,
     a,
-    b
+    b,
+    { notes }
   );
 }
 
