@@ -121,6 +121,18 @@ export function parsePatch(raw) {
         continue;
       }
 
+      if (trimmed.startsWith("DELETE:")) {
+        const dm = trimmed.match(/^DELETE:\s*`?([^\s`]+)`?\s*$/);
+        if (!dm) throw new Error(`Malformed DELETE: header at line ${lineNo}: ${trimmed}`);
+        if (freshFile) {
+          throw new Error(`FILE: "${stickyFile}" has no following block before DELETE: "${dm[1]}" at line ${lineNo}`);
+        }
+        operations.push({ type: "delete", file: dm[1], line: lineNo });
+        stickyFile = null;
+        freshFile = false;
+        continue;
+      }
+
       const openMatch = line.match(/^(`{3,})(.*)$/);
       if (openMatch) {
         inFence = true;
@@ -138,7 +150,15 @@ export function parsePatch(raw) {
         const kind = tokens[0] || "";
         const pathTok = tokens[1] && !tokens[1].includes("=") && !/^\d+$/.test(tokens[1]) ? tokens[1] : null;
 
-        if (kind !== "subst" && pathTok) {
+        if (kind === "delete") {
+          const targetPath = pathTok || stickyFile;
+          if (!targetPath) {
+            throw new Error(`delete block at line ${openLine} is missing a file path`);
+          }
+          operations.push({ type: "delete", file: targetPath, line: openLine });
+          stickyFile = null;
+          freshFile = false;
+        } else if (kind !== "subst" && pathTok) {
           if (freshFile) {
             throw new Error(`FILE: "${stickyFile}" has no following block before "${pathTok}" at line ${openLine}`);
           }

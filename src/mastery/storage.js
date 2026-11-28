@@ -7,8 +7,19 @@ export const STORAGE_KEY_TOPIC_TICKS = "me_topic_ticks";
 export const STORAGE_KEY_MASTERY = "me_mastery_global";
 export const STORAGE_KEY_MCQ_MASTERY = "me_mcq_mastery";
 
+const memFallback = new Map();
+function getStorage() {
+  if (typeof localStorage !== "undefined") return localStorage;
+  return {
+    getItem: k => memFallback.get(k) ?? null,
+    setItem: (k, v) => { memFallback.set(k, String(v)); },
+    removeItem: k => { memFallback.delete(k); },
+    clear: () => { memFallback.clear(); }
+  };
+}
+
 export function readMcqMasteryStore() {
-  const raw = localStorage.getItem(STORAGE_KEY_MCQ_MASTERY);
+  const raw = getStorage().getItem(STORAGE_KEY_MCQ_MASTERY);
   if (raw) {
     try {
       const parsed = JSON.parse(raw);
@@ -21,11 +32,11 @@ export function readMcqMasteryStore() {
 }
 
 export function writeMcqMasteryStore(mcqMastery) {
-  localStorage.setItem(STORAGE_KEY_MCQ_MASTERY, JSON.stringify(mcqMastery));
+  getStorage().setItem(STORAGE_KEY_MCQ_MASTERY, JSON.stringify(mcqMastery));
 }
 
 export function getTopicTicksMap() {
-  const raw = localStorage.getItem(STORAGE_KEY_TOPIC_TICKS);
+  const raw = getStorage().getItem(STORAGE_KEY_TOPIC_TICKS);
   if (raw) {
     try { return JSON.parse(raw) || {}; } catch { return {}; }
   }
@@ -40,7 +51,7 @@ export function getTopicTick(scopeKey = "common") {
 export function incrementTopicTick(scopeKey = "common") {
   const map = getTopicTicksMap();
   map[scopeKey] = (map[scopeKey] || 0) + 1;
-  localStorage.setItem(STORAGE_KEY_TOPIC_TICKS, JSON.stringify(map));
+  getStorage().setItem(STORAGE_KEY_TOPIC_TICKS, JSON.stringify(map));
   return map[scopeKey];
 }
 
@@ -53,7 +64,7 @@ export function incrementGlobalTick() {
 }
 
 export function readMasteryStore() {
-  const raw = localStorage.getItem(STORAGE_KEY_MASTERY);
+  const raw = getStorage().getItem(STORAGE_KEY_MASTERY);
   if (raw) {
     try {
       const parsed = JSON.parse(raw);
@@ -66,7 +77,7 @@ export function readMasteryStore() {
 }
 
 export function writeMasteryStore(masteryState) {
-  localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify(masteryState));
+  getStorage().setItem(STORAGE_KEY_MASTERY, JSON.stringify(masteryState));
 }
 
 export function serializeMasteryPayload(masteryState) {

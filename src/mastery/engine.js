@@ -13,9 +13,19 @@ import {
   serializeMasteryPayload,
   parseMasteryPayload
 } from "./storage.js";
-import { getRelationTaxonomy } from "./taxonomy.js";
 
 let masteryState = {};
+
+/**
+ * Returns the hierarchical ancestor path for a topic:
+ * [topic.id, topic.category, topic.subject]
+ */
+export function getTopicAncestors(topic) {
+  if (!topic) return [];
+  const t = typeof topic === "string" ? { id: topic } : topic;
+  const list = [t.id, t.category, t.subject].filter(k => typeof k === "string" && k.trim().length > 0);
+  return [...new Set(list)];
+}
 
 /** Single source of the shared-material prefix convention. */
 export function isCommonEq(eq) {
@@ -116,31 +126,40 @@ export function getDecayedMastery(eq, topic = null, options = {}) {
     return instEval.score;
   }
 
-  const tax = getRelationTaxonomy(eq, topic);
-  if (!tax) return instEval.score;
+  const ancestors = getTopicAncestors(topic);
+  if (ancestors.length === 0) return instEval.score;
 
-  const appEval = evaluateKeyScore(tax.applicationId, "", topic, true);
-  const princEval = evaluateKeyScore(tax.principleId, "", topic, true);
+  let totalWeight = 0;
+  let weightedScore = 0;
 
   if (instEval.hasAttempts) {
-    // Instance has direct practice: blend with Application & Principle context
-    const wInst = 1.0;
-    const wApp = appEval.hasAttempts ? PHI_INV : 0;
-    const wPrinc = princEval.hasAttempts ? PHI_INV2 : 0;
-    const totalW = wInst + wApp + wPrinc;
-    return (wInst * instEval.score + wApp * appEval.score + wPrinc * princEval.score) / totalW;
+    // Direct instance practice: blend with ancestors at depth k with weight phi(-k)
+    totalWeight += 1.0;
+    weightedScore += 1.0 * instEval.score;
+    for (let i = 0; i < ancestors.length; i++) {
+      const aEval = evaluateKeyScore(ancestors[i], "", topic, true);
+      if (aEval.hasAttempts) {
+        const w = phi(-(i + 1));
+        totalWeight += w;
+        weightedScore += w * aEval.score;
+      }
+    }
+    return weightedScore / totalWeight;
   }
 
-  // Instance has zero direct attempts: inherits prior from Application and Principle
-  if (appEval.hasAttempts || princEval.hasAttempts) {
-    const wApp = appEval.hasAttempts ? 1.0 : 0;
-    const wPrinc = princEval.hasAttempts ? PHI_INV : 0;
-    const totalW = wApp + wPrinc;
-    if (totalW > 0) {
-      const familyPrior = (wApp * appEval.score + wPrinc * princEval.score) / totalW;
-      // Scale by PHI_INV (~0.618) to provide strong prior readiness without prematurely triggering fading
-      return familyPrior * PHI_INV;
+  // Zero direct attempts: inherits prior from ancestors attenuated by phi(-1)
+  for (let i = 0; i < ancestors.length; i++) {
+    const aEval = evaluateKeyScore(ancestors[i], "", topic, true);
+    if (aEval.hasAttempts) {
+      const w = phi(-i);
+      totalWeight += w;
+      weightedScore += w * aEval.score;
     }
+  }
+
+  if (totalWeight > 0) {
+    const familyPrior = weightedScore / totalWeight;
+    return familyPrior * PHI_INV;
   }
 
   return 0;
@@ -170,11 +189,10 @@ export function recordAttempt(target, success, topicId = null) {
   const scopeKey = isCommon ? "common" : (topicId || "common");
   recordSingleKey(key, success, scopeKey);
 
-  // Propagate evidence upward to Application and Principle
-  const tax = getRelationTaxonomy(typeof target === "object" ? target : { id: key }, topicId ? { id: topicId } : null);
-  if (tax) {
-    recordSingleKey(tax.applicationId, success, "common");
-    recordSingleKey(tax.principleId, success, "common");
+  // Propagate evidence upward along the topic hierarchy
+  const ancestors = getTopicAncestors(topicId);
+  for (const ancestorKey of ancestors) {
+    recordSingleKey(ancestorKey, success, "common");
   }
 
   saveMastery();
@@ -198,11 +216,6 @@ export function penalizeAncestors(ancestorEqIds = [], topicId = null) {
     }
     masteryState[eqId].lastTick = currentTick;
 
-    // Upward dampened penalty
-    const tax = getRelationTaxonomy({ id: eqId }, topicObj);
-    if (tax) {
-      recordSingleKey(tax.applicationId, false, "common");
-    }
   });
   saveMastery();
 }

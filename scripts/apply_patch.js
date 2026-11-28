@@ -33,14 +33,17 @@ for (const line of preview.logs) {
   console.log(line);
 }
 
-if (preview.modifiedFiles.length === 0) {
+const hasWork = preview.modifiedFiles.length > 0 || (preview.deletedFiles && preview.deletedFiles.length > 0);
+if (!hasWork) {
   console.log(`\nAll proposed changes are already applied across ${preview.touchedFiles.length} file(s). Nothing to do.`);
   process.exit(0);
 }
 
 if (!autoYes) {
   for (const relPath of preview.touchedFiles) {
-    if (preview.modifiedFiles.includes(relPath)) {
+    if (preview.deletedFiles?.includes(relPath)) {
+      console.log(`[dry-run] Would delete: ${relPath}`);
+    } else if (preview.modifiedFiles.includes(relPath)) {
       console.log(`[dry-run] Would write: ${relPath}`);
     } else {
       console.log(`[dry-run] No changes needed (already applied): ${relPath}`);
@@ -68,8 +71,12 @@ try {
   for (const relPath of res.modifiedFiles) {
     console.log(`Updated: ${relPath}`);
   }
+  for (const relPath of (res.deletedFiles || [])) {
+    console.log(`Deleted: ${relPath}`);
+  }
+  const totalChanged = res.modifiedFiles.length + (res.deletedFiles?.length || 0);
   console.log(
-    `\nAll changes applied successfully! (${res.appliedCount} applied, ${res.skippedCount} skipped across ${res.modifiedFiles.length} file(s))`
+    `\nAll changes applied successfully! (${res.appliedCount} applied, ${res.skippedCount} skipped across ${totalChanged} file(s))`
   );
 } catch (err) {
   console.error(`Error: ${err.message}`);

@@ -6,7 +6,7 @@
  * - View scope toggle: "Current Problem" vs "All Selected Topics"
  */
 
-import { FADING_THRESHOLD, getRelationTaxonomy, PRINCIPLES, APPLICATIONS } from "../mastery/index.js";
+import { FADING_THRESHOLD } from "../mastery/index.js";
 
 export const MASTERY_CHANGED_EVENT = "bsme:mastery-changed";
 
@@ -208,33 +208,31 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
   if (!container) return;
   container.innerHTML = "";
 
-  // Group relations by Principle and Application
-  const principleGroups = new Map();
+  // Group relations by Subject and Category
+  const subjectGroups = new Map();
 
   relations.forEach(rel => {
-    const tax = getRelationTaxonomy(rel);
-    const pId = tax?.principleId || "principle_other";
-    const aId = tax?.applicationId || "app_other";
+    const subject = rel.subject || "General Engineering";
+    const category = rel.category || rel.topicTitle || "General";
 
-    if (!principleGroups.has(pId)) {
-      principleGroups.set(pId, new Map());
+    if (!subjectGroups.has(subject)) {
+      subjectGroups.set(subject, new Map());
     }
-    const appMap = principleGroups.get(pId);
-    if (!appMap.has(aId)) {
-      appMap.set(aId, []);
+    const catMap = subjectGroups.get(subject);
+    if (!catMap.has(category)) {
+      catMap.set(category, []);
     }
-    appMap.get(aId).push(rel);
+    catMap.get(category).push(rel);
   });
 
-  // Calculate aggregated scores and sort principles from weakest to strongest
-  const principleList = Array.from(principleGroups.entries()).map(([pId, appMap]) => {
-    const allRels = Array.from(appMap.values()).flat();
+  // Calculate aggregated scores and sort subjects from weakest to strongest
+  const subjectList = Array.from(subjectGroups.entries()).map(([subject, catMap]) => {
+    const allRels = Array.from(catMap.values()).flat();
     const avgMastery = allRels.reduce((sum, r) => sum + getMastery(r), 0) / (allRels.length || 1);
-    const pMeta = Object.values(PRINCIPLES).find(p => p.id === pId) || { name: "General Engineering Principle" };
-    return { pId, pName: pMeta.name, avgMastery, appMap, allRels };
+    return { subject, avgMastery, catMap, allRels };
   }).sort((a, b) => a.avgMastery - b.avgMastery);
 
-  principleList.forEach(({ pId, pName, avgMastery, appMap }) => {
+  subjectList.forEach(({ subject, avgMastery, catMap }) => {
     const pBox = document.createElement("div");
     pBox.className = "mastery-principle-box";
     pBox.style.marginBottom = "0.85rem";
@@ -253,7 +251,7 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
     const pTitle = document.createElement("strong");
     pTitle.style.fontSize = "0.78rem";
     pTitle.style.color = "#fff";
-    pTitle.textContent = pName;
+    pTitle.textContent = subject;
 
     const pPct = document.createElement("span");
     pPct.style.fontFamily = "monospace";
@@ -280,14 +278,13 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
     appContainer.className = "mastery-app-container";
     appContainer.style.paddingLeft = "0.5rem";
 
-    // Sort applications by average mastery
-    const appList = Array.from(appMap.entries()).map(([aId, instRels]) => {
+    // Sort categories by average mastery
+    const catList = Array.from(catMap.entries()).map(([category, instRels]) => {
       const aAvg = instRels.reduce((sum, r) => sum + getMastery(r), 0) / (instRels.length || 1);
-      const aMeta = Object.values(APPLICATIONS).find(a => a.id === aId) || { name: "Application" };
-      return { aId, aName: aMeta.name, aAvg, instRels };
+      return { category, aAvg, instRels };
     }).sort((a, b) => a.aAvg - b.aAvg);
 
-    appList.forEach(({ aName, aAvg, instRels }) => {
+    catList.forEach(({ category, aAvg, instRels }) => {
       const aRow = document.createElement("div");
       aRow.style.marginBottom = "0.35rem";
 
@@ -298,7 +295,7 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
       aLabelBar.style.color = "var(--text-muted)";
 
       const aTitleSpan = document.createElement("span");
-      aTitleSpan.textContent = `↳ ${aName}`;
+      aTitleSpan.textContent = `↳ ${category}`;
 
       const aPctSpan = document.createElement("span");
       aPctSpan.style.fontFamily = "monospace";

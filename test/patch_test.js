@@ -229,4 +229,24 @@ describe("patch_apply", () => {
       assert.equal(fs.readFileSync(path.join(root, "src/a.js"), "utf8"), "world\n");
     });
   });
+
+  test("DELETE: header parses, honors dryRun, and deletes on apply", () => {
+    withTempRepo({ "src/a.js": "hello\n" }, (root) => {
+      const patch = "DELETE: src/a.js\n";
+      const ops = parsePatch(patch);
+      assert.equal(ops.length, 1);
+      assert.equal(ops[0].type, "delete");
+      assert.equal(ops[0].file, "src/a.js");
+
+      // Dry run must NOT delete the file
+      const preview = applyPatch(patch, { root, dryRun: true });
+      assert.deepEqual(preview.deletedFiles, ["src/a.js"]);
+      assert.ok(fs.existsSync(path.join(root, "src/a.js")), "dryRun must not delete file");
+
+      // Non-dry run deletes the file
+      const res = applyPatch(patch, { root, dryRun: false });
+      assert.deepEqual(res.deletedFiles, ["src/a.js"]);
+      assert.ok(!fs.existsSync(path.join(root, "src/a.js")), "non-dry run must delete file");
+    });
+  });
 });

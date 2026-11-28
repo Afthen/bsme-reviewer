@@ -144,6 +144,7 @@ export function applyPatch(raw, { root = process.cwd(), dryRun = true } = {}) {
   const operations = parsePatch(raw);
   const fileMap = new Map();
   const originalFileMap = new Map();
+  const deletedFiles = new Set();
   const logs = [];
   let appliedCount = 0;
   let skippedCount = 0;
@@ -191,6 +192,17 @@ export function applyPatch(raw, { root = process.cwd(), dryRun = true } = {}) {
       });
 
       fileMap.set(normRel, text);
+    } else if (op.type === "delete") {
+      const abs = resolveFileInRoot(rootDir, op.file);
+      if (!abs) throw new Error(`File path escapes repository root: "${op.file}"`);
+      const normRel = toRel(rootDir, abs);
+      if (!fs.existsSync(abs)) {
+        logs.push(`[info] File "${normRel}" already absent, skipping delete.`);
+        skippedCount++;
+      } else {
+        deletedFiles.add(normRel);
+        appliedCount++;
+      }
     } else if (op.type === "file") {
       const { normRel, text: current } = getFile(op.file);
       const target = op.content.endsWith("\n") ? op.content : op.content + "\n";
@@ -276,17 +288,29 @@ export function applyPatch(raw, { root = process.cwd(), dryRun = true } = {}) {
     }
   }
 
-  if (!dryRun && modifiedFiles.length > 0) {
-    for (const relPath of modifiedFiles) {
-      const fullPath = resolveFileInRoot(rootDir, relPath);
-      fs.mkdirSync(path.dirname(fullPath), { recursive: true });
-      fs.writeFileSync(fullPath, fileMap.get(relPath), "utf8");
+  if (!dryRun) {
+    if (modifiedFiles.length > 0) {
+      for (const relPath of modifiedFiles) {
+        const fullPath = resolveFileInRoot(rootDir, relPath);
+        fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+        fs.writeFileSync(fullPath, fileMap.get(relPath), "utf8");
+      }
+    }
+
+    if (deletedFiles.size > 0) {
+      for (const relPath of deletedFiles) {
+        const fullPath = resolveFileInRoot(rootDir, relPath);
+        if (fs.existsSync(fullPath)) {
+          fs.unlinkSync(fullPath);
+        }
+      }
     }
 
     const genRegPath = path.join(rootDir, "scripts", "gen_registry.js");
     if (
       fs.existsSync(genRegPath) &&
-      modifiedFiles.some(p => p.startsWith("src/topics/") || p.startsWith("src/mcq/"))
+      (modifiedFiles.some(p => p.startsWith("src/topics/") || p.startsWith("src/mcq/")) ||
+       Array.from(deletedFiles).some(p => p.startsWith("src/topics/") || p.startsWith("src/mcq/")))
     ) {
       execFileSync(process.execPath, [genRegPath], { cwd: rootDir, stdio: "inherit" });
     }
@@ -294,7 +318,8 @@ export function applyPatch(raw, { root = process.cwd(), dryRun = true } = {}) {
 
   return {
     modifiedFiles,
-    touchedFiles: Array.from(fileMap.keys()),
+    deletedFiles: Array.from(deletedFiles),
+    touchedFiles: Array.from(new Set([...fileMap.keys(), ...deletedFiles])),
     appliedCount,
     skippedCount,
     logs
