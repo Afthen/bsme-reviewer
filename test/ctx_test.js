@@ -97,6 +97,12 @@ describe("fulfill_ctx", () => {
     fs.mkdirSync(path.join(root, "pkg"), { recursive: true });
     fs.writeFileSync(path.join(root, "pkg", "a.js"), "export const alpha = 1;\nexport const beta2 = 22;\n");
     fs.writeFileSync(path.join(root, "pkg", "b.js"), "export const gamma = 3;\n");
+    fs.writeFileSync(path.join(root, "fuzzy.js"), [
+      "export function buildGraphPatch() { return 2; }",
+      "export function buildGraphPath() { return 1; }",
+      "export const requiredUnits = {};",
+      "export function getDecayedMastery() { return 0; }"
+    ].join("\n"));
   });
   after(() => fs.rmSync(root, { recursive: true, force: true }));
 
@@ -187,7 +193,35 @@ describe("fulfill_ctx", () => {
     assert.match(await run("GREP gamma @ pkg/"), /\(1 matches/);
   });
 
-  test("GREP names a missing scope and stays usable afterwards", async () => {
+  test("GREP -f finds misspelled identifiers and ranks close matches", async () => {
+    const typo = await run("GREP -f buildGraphPth @ fuzzy.js");
+    assert.match(typo, /GREP -f: "buildGraphPth" \(2 matches/);
+    assert.match(typo, /fuzzy\.js:2 \[buildGraphPath\] \[fuzzy #1 \d+%\]/);
+
+    const ranked = await run("GREP -f buildGraphPath @ fuzzy.js");
+    const exactIndex = ranked.indexOf("fuzzy.js:2 [buildGraphPath] [fuzzy #1 100%]");
+    const nearIndex = ranked.indexOf("fuzzy.js:1 [buildGraphPatch] [fuzzy #2");
+    assert.ok(exactIndex >= 0, "exact lexical match should be ranked first");
+    assert.ok(nearIndex > exactIndex, "near match should follow the exact match");
+  });
+
+  test("GREP -f matches case-insensitively and tolerates inflection and multiple terms", async () => {
+    assert.match(await run("GREP -f REQUIREDUNIT @ fuzzy.js"), /fuzzy\.js:3 \[requiredUnits\]/);
+    assert.match(await run('GREP -f "mastery decay" @ fuzzy.js'), /fuzzy\.js:4 \[getDecayedMastery\]/);
+    assert.match(await run('GREP -f "mastery shaft" @ fuzzy.js'), /\(0 matches/);
+  });
+
+  test("GREP -f respects scope ranges and does not alter ordinary literal GREP", async () => {
+    assert.match(await run("GREP -f requiredUnit @ fuzzy.js:1-2"), /\(0 matches/);
+    assert.match(await run("GREP -f requiredUnit @ fuzzy.js:3-3"), /\(1 matches/);
+    assert.match(await run("GREP buildGraphPth @ fuzzy.js"), /\(0 matches/);
+  });
+
+  test("GREP -f cannot be combined with regex mode", async () => {
+    assert.match(await run("GREP -E -f buildGraphPath @ fuzzy.js"), /mutually exclusive/);
+  });
+
+  test("GREP names a missing scope and stays usable afterwards", async () =>
     assert.match(await run("GREP alpha @ nope/"), /scope nope\/ not found/);
     assert.match(await run("GREP alpha @ pkg/a.js"), /\(1 matches/);
     assert.match(await run("GREP alpha @ pkg/a.js,nope/"), /scope nope\/ not found/);

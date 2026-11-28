@@ -9,8 +9,8 @@
  *   READ path:-N            last N lines
  *   READ path#sym[,sym2]    exact symbol bodies, no line numbers needed
  *   OUTLINE path            exact symbol ranges for one file
- *   GREP [-C n] [-i] [-E] term [@ path[:a-b][,path2[:c-d]...]]
- *                           literal (or -E regex) search, optional context/scope
+ *   GREP [-C n] [-i] [-E|-f] term [@ path[:a-b][,path2[:c-d]...]]
+ *                           literal, regex (-E), or ranked fuzzy (-f) search
  *   REGISTRY [section ...]  live unit/dim/constant/palette registries; bare = counts
  *   TRACE topic[SI|US] relation -> target {tok:unit, ...} [seed=N]
  *                           re-run one matrix case; report where non-canonical scalars are born */
@@ -333,6 +333,7 @@ function parseGrepArgs(arg) {
   let ctx = 0;
   let ci = false;
   let re = false;
+  let fuzzy = false;
   for (;;) {
     let m = rest.match(/^-C\s*(\d+)\s+(.*)$/);
     if (m) { ctx = Math.min(Number(m[1]), LIMITS.MAX_GREP_CONTEXT); rest = m[2]; continue; }
@@ -340,12 +341,136 @@ function parseGrepArgs(arg) {
     if (m) { ci = true; rest = m[1]; continue; }
     m = rest.match(/^-E\s+(.*)$/);
     if (m) { re = true; rest = m[1]; continue; }
+    m = rest.match(/^-f\s+(.*)$/);
+    if (m) { fuzzy = true; rest = m[1]; continue; }
     break;
   }
   let scope = null;
   const at = rest.lastIndexOf(" @ ");
   if (at >= 0) { scope = rest.slice(at + 3).trim(); rest = rest.slice(0, at); }
-  return { ctx, ci, re, scope, term: rest.trim().replace(/^["']|["']$/g, "") };
+  return {
+    ctx,
+    ci,
+    re,
+    fuzzy,
+    scope,
+    term: rest.trim().replace(/^["']|["']$/g, "")
+  };
+}
+
+function normalizeFuzzyWord(value) {
+  const word = value.toLowerCase();
+  if (word.length > 5 && word.endsWith("ies")) return `${word.slice(0, -3)}y`;
+  if (word.length > 6 && word.endsWith("ing")) return word.slice(0, -3);
+  if (word.length > 5 && word.endsWith("ed")) return word.slice(0, -2);
+  return word;
+}
+
+function fuzzyWordsInLine(line) {
+  const words = new Set();
+  for (const token of line.match(/[A-Za-z0-9_$]+/g) || []) {
+    words.add(token.toLowerCase());
+    const expanded = token
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
+      .replace(/[_$]+/g, " ");
+    for (const part of expanded.split(/\s+/)) {
+      if (part) words.add(part.toLowerCase());
+    }
+  }
+  return [...words];
+}
+
+function fuzzyQueryTerms(term) {
+  return [...new Set((term.match(/[A-Za-z0-9_$]+/g) || []).map((word) => word.toLowerCase()))];
+}
+
+function maxFuzzyDistance(length) {
+  if (length < 4) return 0;
+  if (length <= 6) return 1;
+  if (length <= 11) return 2;
+  return 3;
+}
+
+function boundedEditDistance(a, b, limit) {
+  if (Math.abs(a.length - b.length) > limit) return limit + 1;
+
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const current = new Array(b.length + 1).fill(limit + 1);
+    current[0] = i;
+    const start = Math.max(1, i - limit);
+    const end = Math.min(b.length, i + limit);
+    let rowMin = current[0];
+
+    for (let j = start; j <= end; j++) {
+      current[j] = Math.min(
+        previous[j] + 1,
+        current[j - 1] + 1,
+        previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+      rowMin = Math.min(rowMin, current[j]);
+    }
+
+    if (rowMin > limit) return limit + 1;
+    previous = current;
+  }
+  return Math.min(previous[b.length], limit + 1);
+}
+
+function characterNgramDice(a, b) {
+  const size = Math.min(a.length, b.length) >= 8 ? 3 : 2;
+  const grams = (value) => {
+    const out = new Set();
+    for (let i = 0; i <= value.length - size; i++) out.add(value.slice(i, i + size));
+    return out;
+  };
+  const left = grams(a);
+  const right = grams(b);
+  if (!left.size || !right.size) return 0;
+  let shared = 0;
+  for (const gram of left) if (right.has(gram)) shared++;
+  return (2 * shared) / (left.size + right.size);
+}
+
+function fuzzyTokenScore(query, candidate) {
+  const q = normalizeFuzzyWord(query);
+  const c = normalizeFuzzyWord(candidate);
+  if (!q || !c) return 0;
+  if (q === c) return 1;
+  if (q.length >= 4 && c.includes(q)) return 0.98;
+  if (c.length >= 4 && q.includes(c) && c.length >= Math.max(4, q.length - 2)) return 0.95;
+
+  const limit = maxFuzzyDistance(q.length);
+  if (limit > 0) {
+    const distance = boundedEditDistance(q, c, limit);
+    if (distance <= limit) {
+      const score = 1 - distance / Math.max(q.length, c.length);
+      if (score >= 0.72) return score;
+    }
+  }
+
+  if (Math.min(q.length, c.length) >= 6) {
+    const score = characterNgramDice(q, c);
+    if (score >= 0.76) return score * 0.95;
+  }
+  return 0;
+}
+
+function fuzzyLineScore(line, terms, originalTerm) {
+  if (!terms.length) return line.toLowerCase().includes(originalTerm.toLowerCase()) ? 1 : 0;
+  const words = fuzzyWordsInLine(line);
+  let total = 0;
+  for (const term of terms) {
+    let best = 0;
+    for (const word of words) {
+      best = Math.max(best, fuzzyTokenScore(term, word));
+      if (best === 1) break;
+    }
+    if (best === 0) return 0;
+    total += best;
+  }
+  return total / terms.length;
 }
 
 function mergeWindows(indices, ctx, total) {
@@ -361,8 +486,11 @@ function mergeWindows(indices, ctx, total) {
 }
 
 function handleGrep(arg, { root, remaining }) {
-  const { ctx, ci, re, scope, term } = parseGrepArgs(arg);
+  const { ctx, ci, re, fuzzy, scope, term } = parseGrepArgs(arg);
   if (!term) return { text: "[ERROR: GREP needs a search term]\n", lines: 1, cacheable: false };
+  if (fuzzy && re) {
+    return { text: "[ERROR: GREP -f (fuzzy) and -E (regex) are mutually exclusive]\n", lines: 1, cacheable: false };
+  }
 
   // file -> optional [a, b] line range; when scopes overlap, the first one wins
   const targets = new Map();
@@ -387,76 +515,140 @@ function handleGrep(arg, { root, remaining }) {
     for (const file of SEARCH_ROOTS.flatMap((r) => collectFiles(path.resolve(root, r)))) targets.set(file, null);
   }
   const files = [...targets.keys()].sort();
-
-  let matches;
-  if (re) {
-    let rx;
-    try {
-      rx = new RegExp(term, ci ? "i" : "");
-    } catch (e) {
-      return { text: `[ERROR: invalid regex /${term}/: ${e.message}]\n`, lines: 1, cacheable: false };
-    }
-    matches = (line) => rx.test(line);
-  } else {
-    const needle = ci ? term.toLowerCase() : term;
-    matches = (line) => (ci ? line.toLowerCase() : line).includes(needle);
-  }
   const byFile = new Map();
+  let fuzzyHits = [];
   let total = 0;
   let shown = 0;
-  for (const abs of files) {
-    const range = targets.get(abs);
-    const rel = path.relative(root, abs).replace(/\\/g, "/");
-    const lines = fs.readFileSync(abs, "utf8").replace(/\r\n/g, "\n").split("\n");
-    const lo = range ? Math.max(0, range[0] - 1) : 0;
-    const hi = range ? Math.min(lines.length, range[1]) : lines.length;
-    for (let i = lo; i < hi; i++) {
-      if (!matches(lines[i])) continue;
-      total++;
-      if (shown >= LIMITS.MAX_GREP_HITS) continue;
-      shown++;
-      if (!byFile.has(rel)) byFile.set(rel, { lines, hits: [] });
-      byFile.get(rel).hits.push(i);
+
+  if (fuzzy) {
+    const terms = fuzzyQueryTerms(term);
+    const ranked = [];
+    for (const abs of files) {
+      const range = targets.get(abs);
+      const rel = path.relative(root, abs).replace(/\\/g, "/");
+      const lines = fs.readFileSync(abs, "utf8").replace(/\r\n/g, "\n").split("\n");
+      const lo = range ? Math.max(0, range[0] - 1) : 0;
+      const hi = range ? Math.min(lines.length, range[1]) : lines.length;
+      for (let i = lo; i < hi; i++) {
+        const score = fuzzyLineScore(lines[i], terms, term);
+        if (score > 0) ranked.push({ rel, lines, index: i, score });
+      }
+    }
+
+    ranked.sort((a, b) => {
+      if (a.score !== b.score) return b.score - a.score;
+      if (a.rel !== b.rel) return a.rel < b.rel ? -1 : 1;
+      return a.index - b.index;
+    });
+    total = ranked.length;
+    fuzzyHits = ranked.slice(0, LIMITS.MAX_GREP_HITS);
+    shown = fuzzyHits.length;
+  } else {
+    let matches;
+    if (re) {
+      let rx;
+      try {
+        rx = new RegExp(term, ci ? "i" : "");
+      } catch (e) {
+        return { text: `[ERROR: invalid regex /${term}/: ${e.message}]\n`, lines: 1, cacheable: false };
+      }
+      matches = (line) => rx.test(line);
+    } else {
+      const needle = ci ? term.toLowerCase() : term;
+      matches = (line) => (ci ? line.toLowerCase() : line).includes(needle);
+    }
+
+    for (const abs of files) {
+      const range = targets.get(abs);
+      const rel = path.relative(root, abs).replace(/\\/g, "/");
+      const lines = fs.readFileSync(abs, "utf8").replace(/\r\n/g, "\n").split("\n");
+      const lo = range ? Math.max(0, range[0] - 1) : 0;
+      const hi = range ? Math.min(lines.length, range[1]) : lines.length;
+      for (let i = lo; i < hi; i++) {
+        if (!matches(lines[i])) continue;
+        total++;
+        if (shown >= LIMITS.MAX_GREP_HITS) continue;
+        shown++;
+        if (!byFile.has(rel)) byFile.set(rel, { lines, hits: [] });
+        byFile.get(rel).hits.push(i);
+      }
     }
   }
 
   const out = [];
   const sourceRefs = [];
   let truncated = false;
-  for (const [rel, { lines, hits }] of byFile) {
-    const syms = rel.endsWith(".js") ? extractSymbols(lines.join("\n")) : [];
-    const hitSet = new Set(hits);
-    const windows = mergeWindows(hits, ctx, lines.length);
-    for (let w = 0; w < windows.length && !truncated; w++) {
+
+  if (fuzzy) {
+    // Fuzzy hits are emitted in global score order. Context is local to each hit,
+    // so source order in a file cannot accidentally override the ranking.
+    for (let rankIndex = 0; rankIndex < fuzzyHits.length && !truncated; rankIndex++) {
+      const hit = fuzzyHits[rankIndex];
+      const syms = hit.rel.endsWith(".js") ? extractSymbols(hit.lines.join("\n")) : [];
+      const lo = Math.max(0, hit.index - ctx);
+      const hi = Math.min(hit.lines.length - 1, hit.index + ctx);
       if (ctx > 0 && out.length) out.push("--");
-      for (let k = windows[w][0]; k <= windows[w][1]; k++) {
+      for (let k = lo; k <= hi; k++) {
         if (out.length >= remaining) { truncated = true; break; }
-        const isHit = hitSet.has(k);
+        const isHit = k === hit.index;
         const sym = isHit ? findEnclosing(syms, k + 1) : null;
         const display = isHit
-          ? `${rel}:${k + 1}${sym ? ` [${sym.name}]` : ""}: ${clip(lines[k].trim())}`
-          : `${rel}-${k + 1}- ${clip(lines[k].trim())}`;
+          ? `${hit.rel}:${k + 1}${sym ? ` [${sym.name}]` : ""} [fuzzy #${rankIndex + 1} ${Math.round(hit.score * 100)}%]: ${clip(hit.lines[k].trim())}`
+          : `${hit.rel}-${k + 1}- ${clip(hit.lines[k].trim())}`;
         const outputIndex = out.length + 2;
         out.push(display);
-        sourceRefs.push({
-          rel,
+        // Only hit lines enter the delivery ledger. A context line repeated before
+        // its own ranked hit must not cause that later hit annotation to be removed.
+        if (isHit) sourceRefs.push({
+          rel: hit.rel,
           line: k + 1,
-          raw: lines[k],
+          raw: hit.lines[k],
           complete: false,
           display,
           outputIndex,
-          group: 0
+          group: rankIndex
         });
       }
     }
-    if (truncated) break;
+  } else {
+    for (const [rel, { lines, hits }] of byFile) {
+      const syms = rel.endsWith(".js") ? extractSymbols(lines.join("\n")) : [];
+      const hitSet = new Set(hits);
+      const windows = mergeWindows(hits, ctx, lines.length);
+      for (let w = 0; w < windows.length && !truncated; w++) {
+        if (ctx > 0 && out.length) out.push("--");
+        for (let k = windows[w][0]; k <= windows[w][1]; k++) {
+          if (out.length >= remaining) { truncated = true; break; }
+          const isHit = hitSet.has(k);
+          const sym = isHit ? findEnclosing(syms, k + 1) : null;
+          const display = isHit
+            ? `${rel}:${k + 1}${sym ? ` [${sym.name}]` : ""}: ${clip(lines[k].trim())}`
+            : `${rel}-${k + 1}- ${clip(lines[k].trim())}`;
+          const outputIndex = out.length + 2;
+          out.push(display);
+          sourceRefs.push({
+            rel,
+            line: k + 1,
+            raw: lines[k],
+            complete: false,
+            display,
+            outputIndex,
+            group: 0
+          });
+        }
+      }
+      if (truncated) break;
+    }
   }
 
   const where = scope ? `, scope ${scope}` : "";
-  const cap = total > shown ? `, showing first ${shown}` : "";
+  const cap = total > shown
+    ? `, ${fuzzy ? "showing top" : "showing first"} ${shown}`
+    : "";
+  const mode = fuzzy ? " -f" : re ? " -E" : "";
   const trunc = truncated ? "\n[output truncated by line budget; narrow with @ path]" : "";
   return {
-    text: fenced(`GREP${re ? " -E" : ""}: "${term}" (${total} matches${cap}${where})`, (out.join("\n") || "(no matches)") + trunc),
+    text: fenced(`GREP${mode}: "${term}" (${total} matches${cap}${where})`, (out.join("\n") || "(no matches)") + trunc),
     lines: Math.max(1, out.length),
     sourceRefs
   };

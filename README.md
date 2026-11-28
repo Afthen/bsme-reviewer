@@ -57,16 +57,20 @@ Fulfillments in `tmp/ctx_res.txt` format each delivered block with its directive
 | `READ path:-N` | Last `N` lines of a file. | Inspect endings, exports, or configuration tails. |
 | `READ path` | Full file when it is within the 512-line full-read limit; larger files return an outline instead. | Small files only. |
 | `OUTLINE path` | JavaScript symbol names and their line ranges for one file. | Find the exact function/constant to read in a large file. |
-| `GREP [-C n] [-i] [-E] term [@ scope[,scope2...]]` | Matching lines with optional context. `-i` is case-insensitive; `-E` treats the term as a JavaScript regular expression; `-C n` adds context lines. | Find call sites, contracts, error strings, and unknown implementation locations. |
+| `GREP [-C n] [-i] [-E|-f] term [@ scope[,scope2...]]` | Matching lines with optional context. `-i` is case-insensitive; `-E` enables JavaScript regex; `-f` enables ranked fuzzy matching; `-C n` adds context lines. | Find call sites, contracts, error strings, and approximate identifier spellings. |
 
 `GREP` accepts **multiple comma-separated scopes**, including optional line ranges, for example:
 
 ```text
 GREP -i -C 2 requiredUnits @ src/topics,src/core
 GREP -E "build(Graph|SingleGraph)Path" @ src/core/problem_gen.js:1-300
+GREP -f buildGraphPth @ src/core
+GREP -f "mastery decay" @ src/mastery
 ```
 
 A scope must resolve inside the repository and must exist. When no scope is supplied, `GREP` searches the script's configured search roots. If the output is truncated, narrow the scope or reduce context. The old note that multiple scopes fail or lock out `GREP` is obsolete; multi-scope search is supported and covered by `test/ctx_test.js`.
+
+`-f` performs case-insensitive lexical fuzzy matching. Query words are ANDed and can match complete identifiers, camelCase parts, or underscore-separated parts. It ranks candidate lines using inflection normalization, bounded edit distance, and character n-gram similarity; each result shows its rank and similarity percentage. `-f` is a discovery aid, not semantic search: it does not infer synonyms or concepts. It is mutually exclusive with `-E`. Ordinary `GREP` remains literal and never silently falls back to fuzzy matching.
 
 ### 0.4 Domain and engine-inspection commands
 
@@ -752,7 +756,7 @@ node --test test/derivation_matrix_test.js
 | `test/derivation_matrix_test.js` | Relation/target/system coverage under pairwise unit combinations and seeded generated-problem trials; failures include a `TRACE`-ready case. |
 | `test/matrix_worker.js`, `test/matrix_helpers.js` | Worker and shared helpers used by matrix coverage; not standalone user-facing features. |
 | `test/latex_oracle.js`, `test/validator.js` | Numerical LaTeX oracle and topic/equation validation helpers. |
-| `test/ctx_test.js` | Context directive parsing, READ/OUTLINE/GREP behavior, budgets, range snapping, multi-scope GREP, and registry sections. |
+| `test/ctx_test.js` | Context directive parsing, READ/OUTLINE/GREP behavior, exact and regex search, fuzzy typo matching/ranking, scope ranges, budgets, caching, and registry sections. |
 | `test/trace_test.js` | TRACE case parsing, numeric hooks, hook restoration, and malformed-request handling. |
 | `test/mcq_test.js` | MCQ registry, image asset, grid classifier, and ZIP reader helper coverage, invoked by the main test suite. |
 | `test/unit_catalog_test.js`, `test/unit_frame_coherence_test.js` | Unit catalog behavior and coherent unit frames for coupled variables. |
