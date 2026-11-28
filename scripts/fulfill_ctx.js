@@ -148,7 +148,7 @@ function refuse(rel, f, needed, remaining) {
   const body = outlineRows(symbolsOf(rel, f.text));
   return {
     text: fenced(
-      `READ: ${rel} [SKIPPED]`,
+      `OUTLINE: ${rel} (${f.lines.length} lines) [SKIPPED]`,
       `[SKIPPED: would return ${needed} lines but only ${remaining} remain in this request's budget. ` +
       `Use READ ${rel}#symbol or a narrower range from the outline below.]\n\n` +
       body
@@ -283,7 +283,7 @@ function handleRead(arg, { root, remaining }) {
       const body = outlineRows(symbolsOf(rel, f.text));
       return {
         text: fenced(
-          `READ: ${rel} [SKIPPED]`,
+          `OUTLINE: ${rel} (${N} lines) [SKIPPED]`,
           `[Bare READ skipped: file has ${N} lines, which exceeds ${LIMITS.FULL_READ_MAX}. ` +
           `Request READ ${rel}#symbol or READ ${rel}:a-b using the outline below.]\n\n` +
           body
