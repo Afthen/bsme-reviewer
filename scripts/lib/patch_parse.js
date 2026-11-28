@@ -1,6 +1,7 @@
 /**
  * scripts/lib/patch_parse.js
- * Strict parser for FILE:, diff, subst, and full-file patch blocks.
+ * Strict parser for FILE:, DIFF (canonical; lowercase diff retained for compatibility),
+ * subst, and full-file patch blocks.
  * Enforces N+1 backtick fence matching (R27) and unambiguous hunk markers.
  */
 
@@ -148,6 +149,7 @@ export function parsePatch(raw) {
         const content = fenceBuf.join("\n");
         const tokens = openInfo ? openInfo.split(/\s+/) : [];
         const kind = tokens[0] || "";
+        const isDiff = kind === "DIFF" || kind === "diff";
         const pathTok = tokens[1] && !tokens[1].includes("=") && !/^\d+$/.test(tokens[1]) ? tokens[1] : null;
 
         if (kind === "delete") {
@@ -162,9 +164,9 @@ export function parsePatch(raw) {
           if (freshFile) {
             throw new Error(`FILE: "${stickyFile}" has no following block before "${pathTok}" at line ${openLine}`);
           }
-          if (kind === "diff") {
+          if (isDiff) {
             const hunks = parseHunks(content, openLine);
-            if (hunks.length === 0) throw new Error(`diff block at line ${openLine} for "${pathTok}" contains no hunks`);
+            if (hunks.length === 0) throw new Error(`DIFF block at line ${openLine} for "${pathTok}" contains no hunks`);
             operations.push({ type: "diff", file: pathTok, hunks, line: openLine });
           } else {
             operations.push({ type: "file", file: pathTok, content, line: openLine });
@@ -181,13 +183,13 @@ export function parsePatch(raw) {
           operations.push({ type: "subst", scope, expect, hunk: hunks[0], line: openLine });
           stickyFile = null;
           freshFile = false;
-        } else if (kind === "diff") {
+        } else if (isDiff) {
           if (!stickyFile) {
-            throw new Error(`diff block at line ${openLine} is missing a FILE: header`);
+            throw new Error(`DIFF block at line ${openLine} is missing a FILE: header`);
           }
           const hunks = parseHunks(content, openLine);
           if (hunks.length === 0) {
-            throw new Error(`diff block at line ${openLine} for "${stickyFile}" contains no hunks`);
+            throw new Error(`DIFF block at line ${openLine} for "${stickyFile}" contains no hunks`);
           }
           operations.push({ type: "diff", file: stickyFile, hunks, line: openLine });
           freshFile = false;

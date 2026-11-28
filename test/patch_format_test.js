@@ -42,6 +42,16 @@ test("One block applies several hunks, including a per-hunk expect=N, and re-app
   });
 });
 
+test("Uppercase DIFF applies partial edits as the canonical fence label", () => {
+  withRepo({ "src/a.js": "foo\n" }, root => {
+    const patch = block("DIFF src/a.js", hunk("foo", "bar"));
+    const res = applyPatch(patch, { root, dryRun: false });
+
+    assert.deepEqual(res.modifiedFiles, ["src/a.js"]);
+    assert.equal(read(root, "src/a.js"), "bar\n");
+  });
+});
+
 test("A directory path applies an exact-count substitution across the scope", () => {
   withRepo({ "src/one.js": "k\nk\n", "src/sub/two.js": "k\n", "docs/n.md": "k\n" }, root => {
     const res = applyPatch(block("diff src", hunk("k", "z", " expect=3")), { root, dryRun: false });

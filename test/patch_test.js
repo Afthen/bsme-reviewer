@@ -1,7 +1,7 @@
 /**
  * test/patch_test.js
  * Regression tests for scripts/lib/patch_parse.js, scripts/lib/patch_apply.js,
- * and scripts/apply_patch.js (diff, subst exact-count & atomicity, N+1 fences, headers, LF).
+ * and scripts/apply_patch.js (DIFF, legacy diff, subst exact-count & atomicity, N+1 fences, headers, LF).
  */
 
 import { describe, test } from "node:test";
@@ -56,11 +56,13 @@ describe("patch_parse", () => {
     assert.equal(ops[0].content, inner);
   });
 
-  test("rejects headerless diff, headerless code fence, and heading-only paths", () => {
-    assert.throws(
-      () => parsePatch(`${F3}diff\n${mkHunk("a", "b")}\n${F3}`),
-      /missing a FILE: header/
-    );
+  test("rejects headerless DIFF/diff, headerless code fence, and heading-only paths", () => {
+    for (const label of ["DIFF", "diff"]) {
+      assert.throws(
+        () => parsePatch(`${F3}${label}\n${mkHunk("a", "b")}\n${F3}`),
+        /missing a FILE: header/
+      );
+    }
     assert.throws(
       () => parsePatch(`### src/foo.js\n${F3}js\nconst x = 1;\n${F3}`),
       /preceding FILE: header/
@@ -74,10 +76,10 @@ describe("patch_parse", () => {
   test("sticky FILE: applies to consecutive diffs, but subst clears sticky FILE:", () => {
     const twoDiffs = [
       "FILE: a.js",
-      `${F3}diff 1`,
+      `${F3}DIFF 1`,
       mkHunk("a", "b"),
       F3,
-      `${F3}diff 2`,
+      `${F3}DIFF 2`,
       mkHunk("c", "d"),
       F3
     ].join("\n");

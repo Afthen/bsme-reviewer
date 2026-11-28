@@ -221,7 +221,7 @@ describe("fulfill_ctx", () => {
     assert.match(await run("GREP -E -f buildGraphPath @ fuzzy.js"), /mutually exclusive/);
   });
 
-  test("GREP names a missing scope and stays usable afterwards", async () =>
+  test("GREP names a missing scope and stays usable afterwards", async () => {
     assert.match(await run("GREP alpha @ nope/"), /scope nope\/ not found/);
     assert.match(await run("GREP alpha @ pkg/a.js"), /\(1 matches/);
     assert.match(await run("GREP alpha @ pkg/a.js,nope/"), /scope nope\/ not found/);

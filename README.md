@@ -121,10 +121,10 @@ A full `READ` can satisfy a later excerpt request, but a `GREP` excerpt does not
 
 ### 0.8 Applying code changes through the repository patch tool
 
-When the model is not editing the working tree directly, it should emit the repository's patch format; the user can apply it with `npm run apply` (default input: `tmp/patch.txt`). The context directives are for inspection/diagnostics; they do not edit source files. The parser accepts `diff`, `subst`, and full-file drop-in blocks.
+When the model is not editing the working tree directly, it should emit the repository's patch format; the user can apply it with `npm run apply` (default input: `tmp/patch.txt`). The context directives are for inspection/diagnostics; they do not edit source files. The parser accepts `DIFF` (the canonical partial-edit label; lowercase `diff` remains accepted for backward compatibility), `subst`, and full-file drop-in blocks.
 
-- Use a fence labelled `diff path/to/file.ext` for partial edits. A block can contain multiple hunks. Each hunk uses `<<<<` / `====` / `>>>>`; `<<<< expect=N` asserts the exact number of matches (default `1`). A directory path applies a hunk across that scope. A hunk whose replacement is already present is a no-op.
-- Use a fence labelled `subst scope=<file|dir> expect=N` for one literal replacement applied to exactly `N` matches across a scope. It is atomic. Only `diff` and `subst` fences parse hunk markers.
+- Use a fence labelled `DIFF path/to/file.ext` for partial edits. A block can contain multiple hunks. Each hunk uses `<<<<` / `====` / `>>>>`; `<<<< expect=N` asserts the exact number of matches (default `1`). A directory path applies a hunk across that scope. A hunk whose replacement is already present is a no-op.
+- Use a fence labelled `subst scope=<file|dir> expect=N` for one literal replacement applied to exactly `N` matches across a scope. It is atomic. `DIFF` (including the legacy lowercase `diff` alias) and `subst` fences parse hunk markers.
 - Use a `FILE: path/to/file.ext` header followed by a language-fenced full-file block for a complete replacement. `FILE:` declares the target file; a full-file replacement consumes that header. A `subst` block clears a sticky `FILE:` header.
 - Use `DELETE: path/to/file.ext` or a fenced ````delete path/to/file.ext```` block to delete a file. `scripts/apply_patch.js` strictly honors dry-run mode: deletions and file writes are verified and staged in preview, and executed via `fs.unlinkSync` only upon confirmation.
 - Prefer the path in the fence info string. The `FILE:` form remains accepted for full-file replacements and compatibility.
