@@ -54,7 +54,11 @@ function greatestCommonDivisor(a, b) {
 }
 
 function leastCommonMultiple(a, b) {
-  return a / greatestCommonDivisor(a, b) * b;
+  const result = a / greatestCommonDivisor(a, b) * b;
+  if (!Number.isSafeInteger(result)) {
+    throw new RangeError("The combined quadrature interval multiple exceeds safe integer precision.");
+  }
+  return result;
 }
 
 export const DEFAULT_QUADRATURE_METHOD = Object.keys(QUADRATURE_RULES)[0];
@@ -88,7 +92,11 @@ export function quadratureCoefficients(method, intervalCount) {
       rule.name + " requires an interval count divisible by " + rule.intervalMultiple + "."
     );
   }
-  if (!Array.isArray(rule.panelWeights) ||
+  if (!Number.isSafeInteger(rule.intervalMultiple) || rule.intervalMultiple < 1 ||
+      !Number.isSafeInteger(rule.minimumIntervals) || rule.minimumIntervals < 1 ||
+      !Number.isFinite(rule.scaleNumerator) || rule.scaleNumerator <= 0 ||
+      !Number.isFinite(rule.scaleDenominator) || rule.scaleDenominator <= 0 ||
+      !Array.isArray(rule.panelWeights) ||
       rule.panelWeights.length !== rule.intervalMultiple + 1 ||
       rule.panelWeights.some(weight => !Number.isFinite(weight))) {
     throw new TypeError("Quadrature rule [" + method + "] has an invalid panel-weight descriptor.");
