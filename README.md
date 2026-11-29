@@ -516,7 +516,7 @@ The exact threshold and hop schedule are defined in `src/mastery/constants.js`; 
 
 ## 9. Authoring Guide & Blueprint for New Topics & Subjects
 
-New topic leaves should follow the repository's **4-file Domain Architecture** under `src/topics/<subject>/<category>/<topic_name>/` (the category segment may be omitted for standalone topics). New material must be mathematically closed, unit-coherent, and independently verifiable against textbook ground truth.
+New topic leaves should follow the repository's **4-file Domain Architecture** under `src/topics/<subject>/<category_path...>/<topic_name>/` (category folders may be nested to any depth). New material must be mathematically closed, unit-coherent, and independently verifiable against textbook ground truth. The optional `categoryPath` array carries that hierarchy into selectors and the recursive mastery tree; legacy `category` remains the top-level category for compatibility.
 
 ```text
 src/topics/<subject>/<category>/<topic_name>/  # optional category segment
@@ -541,7 +541,8 @@ export const myTopic = Object.freeze({
   id: "<subject>_<topic_name>",             // Globally unique ID used by the generated registry
   title: "Topic Display Title",             // Level 3 dropdown label
   subject: "Subject Name",                  // Level 1 dropdown category (e.g. "Powerplant Design")
-  category: "Subcategory Name",             // Level 2 folder (or null if standalone under subject)
+  category: "Couplings",                    // Legacy/top-level category label
+  categoryPath: ["Couplings", "Rigid"],     // Optional arbitrary-depth path under subject
   noun: "specific mechanical equipment",    // Reads: "A/An {noun} operates with the following..."
   varsDb: MY_TOPIC_VARS_DB,                 // Schema dictionary
   relations: MY_TOPIC_RELATIONS,           // Pure physics relation graph
@@ -549,6 +550,8 @@ export const myTopic = Object.freeze({
   // Note: Zero hardcoded givens or goal lists. All paths are resolved dynamically at runtime.
 });
 ```
+
+`categoryPath` is an ordered array from the first category below the subject to the deepest category immediately above the topic leaf. For example, `["Couplings", "Flexible", "Kinematic Joints"]` renders as Machine Design → Couplings → Flexible → Kinematic Joints → Universal Joint. Omit it on legacy topics; the registry normalizes a non-null `category` to a one-element path.
 
 ### 9.2 Variable Schema Blueprint (`schema.js`)
 

@@ -61,6 +61,9 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
     title: topic.title,
     subject: topic.subject,
     category: topic.category ?? null,
+    categoryPath: Array.isArray(topic.categoryPath)
+      ? topic.categoryPath.filter(part => typeof part === "string" && part.trim())
+      : (topic.category ? [topic.category] : []),
     exportName,
     relImport
   });
@@ -69,7 +72,7 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
 entries.sort((a, b) => a.id.localeCompare(b.id));
 
 const manifestLines = entries
-  .map(e => `  Object.freeze(${JSON.stringify({ id: e.id, title: e.title, subject: e.subject, category: e.category })})`)
+  .map(e => `  Object.freeze(${JSON.stringify({ id: e.id, title: e.title, subject: e.subject, category: e.category, categoryPath: e.categoryPath })})`)
   .join(",\n");
 
 const loaderLines = entries
@@ -107,6 +110,9 @@ export async function loadTopic(id) {
       if (rel && typeof rel === "object") {
         rel.subject = rel.subject || topic.subject;
         rel.category = rel.category || topic.category;
+        rel.categoryPath = rel.categoryPath || (Array.isArray(topic.categoryPath)
+          ? topic.categoryPath
+          : (topic.category ? [topic.category] : []));
         rel.topicId = rel.topicId || topic.id;
         rel.topicTitle = rel.topicTitle || topic.title;
       }

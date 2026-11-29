@@ -314,3 +314,52 @@ test("Aggregate mastery is formula-weighted and excludes unassessed formulas", (
     assert.equal(nodePercentage(unseenFormula), "—");
   });
 });
+
+
+test("Recursive mastery sidebar supports arbitrarily nested category paths", () => {
+  withMockDocument(() => {
+    const host = makeHost();
+    const relations = [
+      {
+        id: "nested-flange", name: "Flange bolt load",
+        subject: "Machine Design", category: "Couplings",
+        categoryPath: ["Couplings", "Rigid"],
+        topicId: "couplings_rigid_flange", topicTitle: "Flange Couplings"
+      },
+      {
+        id: "nested-bushed", name: "Pin shear",
+        subject: "Machine Design", category: "Couplings",
+        categoryPath: ["Couplings", "Flexible"],
+        topicId: "couplings_flexible_bushed_pin", topicTitle: "Bushed-Pin Couplings"
+      },
+      {
+        id: "nested-joint", name: "Velocity ratio",
+        subject: "Machine Design", category: "Couplings",
+        categoryPath: ["Couplings", "Flexible", "Kinematic Joints"],
+        topicId: "couplings_flexible_universal_joint", topicTitle: "Universal Joints"
+      }
+    ];
+
+    renderHierarchicalMasteryBars(host, relations, () => ({
+      score: 0.6, hasAttempts: true, attempts: 2
+    }));
+
+    assert.equal(host.querySelectorAll(".mastery-tree-category").length, 4);
+    assert.equal(host.querySelectorAll(".mastery-tree-topic").length, 3);
+    assert.equal(host.querySelectorAll(".mastery-tree-formula").length, 3);
+    assert.ok(findNode(host, "category", "Couplings"));
+    assert.ok(findNode(host, "category", "Rigid"));
+    assert.ok(findNode(host, "category", "Flexible"));
+    assert.ok(findNode(host, "category", "Kinematic Joints"));
+
+    clickNode(findNode(host, "category", "Couplings"));
+    assert.equal(host.querySelectorAll(".mastery-tree-category").length, 1);
+    assert.equal(host.querySelectorAll(".mastery-tree-topic").length, 0);
+
+    clickNode(findNode(host, "category", "Couplings"));
+    clickNode(findNode(host, "category", "Flexible"));
+    assert.ok(findNode(host, "topic", "Flange Couplings"));
+    assert.equal(findNode(host, "topic", "Bushed-Pin Couplings"), null);
+    assert.equal(findNode(host, "category", "Kinematic Joints"), null);
+  });
+});

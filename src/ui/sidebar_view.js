@@ -276,64 +276,38 @@ export function renderHierarchicalMasteryBars(container, relations = [], getMast
     if (key && !uniqueRelations.has(key)) uniqueRelations.set(key, rel);
   }
 
-  const subjectMaps = new Map();
+  function childMap(node) {
+    if (!node._childMap) node._childMap = new Map();
+    return node._childMap;
+  }
 
   for (const rel of uniqueRelations.values()) {
     const subject = rel.subject || "General Engineering";
-    const category = rel.category || null;
+    const rawPath = Array.isArray(rel.categoryPath) ? rel.categoryPath : [];
+    const categoryPath = rawPath.length
+      ? rawPath.filter(part => typeof part === "string" && part.trim())
+      : (rel.category ? [rel.category] : []);
     const topicId = rel.topicId || rel.topicTitle || rel.id;
     const topicTitle = rel.topicTitle || rel.topicId || "General";
-
     const subjectNode = getOrCreate(
-      { children: [] },
-      roots,
-      subject,
-      subject,
-      "subject",
-      `subject:${subject}`
+      { children: [] }, roots, subject, subject, "subject", `subject:${subject}`
     );
-
-    if (!subjectMaps.has(subject)) {
-      subjectMaps.set(subject, new Map());
-    }
-
-    const categoryMaps = subjectMaps.get(subject);
-    let topicParent = subjectNode;
-    let topicMaps;
-
-    if (category) {
-      const categoryNode = getOrCreate(
-        subjectNode,
-        categoryMaps,
-        category,
-        category,
-        "category",
-        `category:${subject}:${category}`
+    let parent = subjectNode;
+    for (let i = 0; i < categoryPath.length; i++) {
+      const label = categoryPath[i];
+      parent = getOrCreate(
+        parent, childMap(parent), label, label, "category",
+        `category:${subject}:${categoryPath.slice(0, i + 1).join("/")}`
       );
-
-      if (!categoryNode._topicMap) categoryNode._topicMap = new Map();
-      topicParent = categoryNode;
-      topicMaps = categoryNode._topicMap;
-    } else {
-      if (!subjectNode._topicMap) subjectNode._topicMap = new Map();
-      topicMaps = subjectNode._topicMap;
     }
-
     const topicNode = getOrCreate(
-      topicParent,
-      topicMaps,
-      topicId,
-      topicTitle,
-      "topic",
-      `topic:${subject}:${category || ""}:${topicId}`
+      parent, childMap(parent), topicId, topicTitle, "topic",
+      `topic:${subject}:${categoryPath.join("/")}:${topicId}`
     );
-
     topicNode.children.push({
       id: `formula:${rel.masteryId || rel.id}`,
       label: rel.name || rel.id || "Unnamed formula",
-      type: "formula",
-      relation: rel,
-      children: []
+      type: "formula", relation: rel, children: []
     });
   }
 

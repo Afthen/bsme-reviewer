@@ -27,7 +27,11 @@ let masteryState = {};
 export function getTopicAncestors(topic) {
   if (!topic) return [];
   const t = typeof topic === "string" ? { id: topic } : topic;
-  const list = [t.id, t.category, t.subject].filter(k => typeof k === "string" && k.trim().length > 0);
+  const categoryPath = Array.isArray(t.categoryPath) && t.categoryPath.length
+    ? t.categoryPath
+    : (t.category ? [t.category] : []);
+  const list = [t.id, ...categoryPath.slice().reverse(), t.subject]
+    .filter(k => typeof k === "string" && k.trim().length > 0);
   return [...new Set(list)];
 }
 

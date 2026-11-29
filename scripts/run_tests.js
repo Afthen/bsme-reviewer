@@ -31,6 +31,7 @@ const testFiles = [
   "test/run_test.js",
   "test/sidebar_view_test.js",
   "test/taxonomy_test.js",
+  "test/couplings_test.js",
   "test/run_hygiene_test.js",
   "test/derivation_matrix_test.js",
   "test/rate_parts_test.js",
