@@ -17,7 +17,6 @@ export function createShaftTorsionalVibSystem({ sys = "SI" } = {}) {
   theta_osc = 0.008; // rad
 
   if (isUS) {
-    const gc = 32.174049;
     m_1 = 130.0; // lb_m
     m_2 = 90.0; // lb_m
     R_1 = 0.85; // ft
@@ -85,9 +84,9 @@ export function createShaftTorsionalVibSystem({ sys = "SI" } = {}) {
     J_2 = (Math.PI * Math.pow(d_2, 4)) / 32; // mm^4
     L_eq = L_1 + L_2 * (J_1 / J_2); // mm
 
-    k_t1 = (G_mpa * J_1) / L_1; // N-mm/rad
-    k_t2 = (G_mpa * J_2) / L_2; // N-mm/rad
-    k_teq = convertUnitValue(1 / (1 / k_t1 + 1 / k_t2), "N*mm/rad", "N-m/rad"); // N-m/rad
+    k_t1 = convertUnitValue((G_mpa * J_1) / L_1, "N*mm/rad", "N-m/rad"); // N-m/rad
+    k_t2 = convertUnitValue((G_mpa * J_2) / L_2, "N*mm/rad", "N-m/rad"); // N-m/rad
+    k_teq = 1 / (1 / k_t1 + 1 / k_t2); // N-m/rad
 
     const J1_m4 = convertUnitValue(J_1, "mm^4", "m^4");
     const Leq_m = convertUnitValue(L_eq, "mm", "m");
