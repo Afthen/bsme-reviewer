@@ -76,7 +76,7 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     m_a = Q_rej / (h_2 - h_1);       // kg/s
     LG = m_w / m_a;                  // dimless
     V_a = m_a * v_1;                 // m^3/s
-    V_w = (m_w / rho_w) * 1000;      // L/s
+    V_w = convertUnitValue(m_w / rho_w, "m^3/s", "L/s"); // L/s
 
     m_evap = m_a * (W_2 - W_1);      // kg/s
     f_drift = 0.2;                   // %
