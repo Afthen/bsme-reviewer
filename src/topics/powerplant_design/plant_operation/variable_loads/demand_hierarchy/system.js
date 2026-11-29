@@ -22,7 +22,10 @@ export function createDemandHierarchySystem(root, randomBetween) {
     const sum = childPeaks.reduce((total, peak) => total + peak, 0);
 
     let peak;
-    if (Number.isFinite(node.source.peakLoad) && node.source.peakLoad > 0) {
+    if (Object.prototype.hasOwnProperty.call(node.source, "peakLoad")) {
+      if (!Number.isFinite(node.source.peakLoad) || node.source.peakLoad <= 0) {
+        throw new RangeError("Demand peak at [" + node.id + "] must be positive and finite.");
+      }
       peak = node.source.peakLoad;
     } else if (childPeaks.length > 0) {
       peak = sum * randomBetween(0.72, 0.94);
@@ -39,10 +42,10 @@ export function createDemandHierarchySystem(root, randomBetween) {
       );
     }
 
-    if (index > 0) values[demandPeakKey(node)] = peak;
+    values[demandPeakKey(node)] = peak;
     if (childPeaks.length > 0) {
       values[demandSumKey(node)] = sum;
-      if (index > 0) values[demandDiversityKey(node)] = sum / peak;
+      values[demandDiversityKey(node)] = sum / peak;
     }
     return peak;
   }
