@@ -83,7 +83,7 @@ const RAW_BASE_UNITS = {
     { unit: "kJ/s", when: { peerHasDimension: { M: 1, L: 2, T: -2 } }, rank: 5 },
     { unit: "ft-lb_f/s", fallback: true, rank: 5 }
   ] },
-  "boiler_horsepower": { baseScale: 9809.5, symbol: "boiler_hp", aliases: ["boilerhp"], dimMap: { M: 1, L: 2, T: -3 } },
+  "boiler_horsepower": { baseScale: 9810.555444444445, symbol: "boiler_hp", aliases: ["boilerhp"], dimMap: { M: 1, L: 2, T: -3 } },
   "kWh":            { baseScale: 3600000.0, symbol: "kWh", dimMap: { M: 1, L: 2, T: -2 }, decompositions: [{ unit: "kJ", rank: 3 }] },
   "bar":            { baseScale: 100000.0, symbol: "bar", prefixes: "mk", dimMap: { M: 1, L: -1, T: -2 }, decompositions: [{ unit: "kN/m^2", rank: 4 }] },
   "litre":          { baseScale: 0.001, symbol: "L", prefixes: "mcd", dimMap: { L: 3 } },
