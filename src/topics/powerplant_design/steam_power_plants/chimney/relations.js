@@ -54,10 +54,11 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     id:"eq_chimney_theoretical_draft",
     name:"Theoretical Natural Draft",
     canonicalTex:"P_{draft}=gH(\\rho_a-\\rho_g)",
-    formula:"P_draft = g * h_chimney * (rho_air - rho_gas)",
-    ...systemUnits("P_draft = g * h_chimney * (rho_air - rho_gas)",
-      {g:"m/s^2",h_chimney:"m",rho_air:"kg/m^3",rho_gas:"kg/m^3",P_draft:"Pa"},
-      {g:"ft/s^2",h_chimney:"ft",rho_air:"slug/ft^3",rho_gas:"slug/ft^3",P_draft:"psf"}),
+    formula:"P_draft = g * h_chimney * (P_atm / (R_air * T_air) - P_atm / (R_g * T_gas))",
+    ...systemUnits(
+      "P_draft = g * h_chimney * (P_atm / (R_air * T_air) - P_atm / (R_g * T_gas))",
+      {g:"m/s^2",h_chimney:"m",P_atm:"Pa",R_air:"J/(kg*ΔK)",T_air:"K",R_g:"J/(kg*ΔK)",T_gas:"K",P_draft:"Pa"},
+      {g:"ft/s^2",h_chimney:"ft",P_atm:"psf",R_air:"ft^2/(s^2*Δ°R)",T_air:"°R",R_g:"ft^2/(s^2*Δ°R)",T_gas:"°R",P_draft:"psf"}),
     derivation:{
       title:"Buoyancy pressure difference between ambient air and hot flue gas",
       nodes:[

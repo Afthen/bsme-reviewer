@@ -24,6 +24,7 @@ export const COMBUSTION_VARS_DB = Object.freeze({
   r_N2_O2: { name: "Dry-Air Nitrogen-to-Oxygen Molar Ratio", symbol: "r_{N2/O2}", dimension: DIMLESS, unit: "dimless", isConstant: true },
   lambda: { name: "Excess-Air Factor", symbol: "\\lambda", dimension: DIMLESS, unit: "dimless" },
   n_O2_st: { name: "Stoichiometric Oxygen Flow", symbol: "\\dot n_{O2,st}", dimension: MOLAR_FLOW, unit: "kmol/s" },
+  O2_demand_factor: { name: "Stoichiometric Oxygen Demand per Mole of Fuel", symbol: "a_{O2}", dimension: DIMLESS, unit: "dimless" },
   n_O2_act: { name: "Actual Oxygen Supply", symbol: "\\dot n_{O2,act}", dimension: MOLAR_FLOW, unit: "kmol/s" },
   n_N2_act: { name: "Nitrogen Supplied with Air", symbol: "\\dot n_{N2}", dimension: MOLAR_FLOW, unit: "kmol/s" },
   n_CO2: { name: "Carbon Dioxide Product Flow", symbol: "\\dot n_{CO2}", dimension: MOLAR_FLOW, unit: "kmol/s" },

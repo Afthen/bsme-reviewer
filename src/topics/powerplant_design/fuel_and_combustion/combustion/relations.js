@@ -3,6 +3,7 @@
  * Molar product rates retain their amount-of-substance dimension.
  */
 import { defineRelation } from "../../../../core/relation_builder.js";
+import { defineEquation } from "../../../../core/equation.js";
 import { PP_FUEL_ENERGY_RATE } from "../../common/physical_relations.js";
 
 export const COMBUSTION_RELATIONS = Object.freeze([
@@ -27,11 +28,27 @@ export const COMBUSTION_RELATIONS = Object.freeze([
       edges: [{ from: "molar_mass", to: "mass_flow", operation: "multiply by fuel molar flow" }]
     }
   }),
+  defineEquation({
+    id: "eq_combustion_oxygen_demand_factor",
+    name: "Stoichiometric Oxygen Demand per Mole of Fuel",
+    kind: "definition",
+    mastery: false,
+    canonicalTex: "a_{O2}=x_C+\\frac{x_H}{4}-\\frac{x_O}{2}+x_S",
+    provenance: "Elemental atom balance for complete C-H-O-S combustion"
+  }),
   defineRelation({
     id: "eq_combustion_stoich_oxygen",
     name: "Stoichiometric Oxygen Requirement",
-    canonicalTex: "\\dot n_{O2,st}=\\dot n_f(x_C+x_H/4-x_O/2+x_S)",
-    formula: "n_O2_st = n_fuel * (x_C + x_H / 4 - x_O / 2 + x_S)"
+    canonicalTex: "\\dot n_{O2,st}=\\dot n_f a_{O2}",
+    formula: "n_O2_st = n_fuel * O2_demand_factor",
+    derivation: {
+      title: "Scale the elemental stoichiometric oxygen demand by fuel molar flow",
+      nodes: [
+        { id: "composition", equationId: "eq_combustion_oxygen_demand_factor" },
+        { id: "oxygen_flow", equationId: "eq_combustion_stoich_oxygen" }
+      ],
+      edges: [{ from: "composition", to: "oxygen_flow", operation: "multiply by fuel molar flow" }]
+    }
   }),
   defineRelation({
     id: "eq_combustion_actual_oxygen",

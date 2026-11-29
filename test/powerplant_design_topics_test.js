@@ -107,6 +107,16 @@ test("Every new leaf generates complete SI and US ground truth with registered a
   }
 });
 
+test("Combustion keeps elemental composition as source data and solves oxygen flow through its demand factor", async () => {
+  const topic = await loadTopic("powerplant_design_combustion");
+  const definition = topic.equations.find(equation => equation.id === "eq_combustion_oxygen_demand_factor");
+  assert.ok(definition);
+  assert.equal(definition.solverCapable, false);
+  const state = topic.createSystem({ sys: "SI" });
+  assert.equal(state.O2_demand_factor, state.x_C + state.x_H/4 - state.x_O/2 + state.x_S);
+  assert.equal(state.n_O2_st, state.n_fuel * state.O2_demand_factor);
+});
+
 test("Combustion ground truth closes C/H/O/S balances and dry-product mole fractions in SI and US", async () => {
   const topic = await loadTopic("powerplant_design_combustion");
   const s = topic.createSystem({ sys: "SI" });
