@@ -12,36 +12,73 @@ const randomBetween = (min, max) => min + Math.random() * (max - min);
 
 export function createVariableLoadsSystem({
   sys = "SI",
-  count = 12,
+  count = null,
   method = "simpson_1_3",
-  hierarchy = DEFAULT_DEMAND_HIERARCHY
+  hierarchy = DEFAULT_DEMAND_HIERARCHY,
+  loadSamples = null,
+  timeStep = null,
+  ratedCapacity = null
 } = {}) {
-  if (!Number.isSafeInteger(count) || count < 1) {
+  const intervalCount = count ?? (
+    Array.isArray(loadSamples) ? loadSamples.length - 1 : 12
+  );
+  if (!Number.isSafeInteger(intervalCount) || intervalCount < 1) {
     throw new RangeError("A sampled load profile requires a positive safe-integer interval count.");
   }
+  if (loadSamples !== null &&
+      (!Array.isArray(loadSamples) || loadSamples.length !== intervalCount + 1)) {
+    throw new TypeError("A load profile must provide exactly one sample at each of its " +
+      (intervalCount + 1) + " grid points.");
+  }
 
-  const demand = createDemandHierarchySystem(hierarchy, randomBetween);
+  let samples;
+  let demand;
+  if (loadSamples) {
+    if (loadSamples.some(value => !Number.isFinite(value) || value < 0)) {
+      throw new RangeError("Measured load samples must be finite and non-negative.");
+    }
+    const observedPeak = Math.max(...loadSamples);
+    if (observedPeak <= 0) {
+      throw new RangeError("A load profile must contain a positive peak demand.");
+    }
+    const hierarchyRoot = Object.prototype.hasOwnProperty.call(hierarchy, "peakLoad")
+      ? hierarchy
+      : { ...hierarchy, peakLoad: observedPeak };
+    demand = createDemandHierarchySystem(hierarchyRoot, randomBetween);
+    const mismatch = Math.abs(demand.rootPeak - observedPeak);
+    if (mismatch > Math.max(1, observedPeak) * 1e-10) {
+      throw new RangeError("The demand hierarchy root peak must match the load-profile peak.");
+    }
+    samples = [...loadSamples];
+  } else {
+    demand = createDemandHierarchySystem(hierarchy, randomBetween);
+    const firstHarmonic = randomBetween(0.12, 0.22);
+    const secondHarmonic = randomBetween(0.06, 0.12);
+    const baselineFraction = 1 - firstHarmonic - secondHarmonic;
+    samples = Array.from({ length: intervalCount + 1 }, (_, index) => {
+      const phase = 2 * Math.PI * index / intervalCount;
+      const shape = baselineFraction +
+        firstHarmonic * Math.cos(phase) +
+        secondHarmonic * Math.cos(2 * phase);
+      return demand.rootPeak * shape;
+    });
+    samples[0] = demand.rootPeak;
+    samples[intervalCount] = demand.rootPeak;
+  }
+
   const Max_Load = demand.rootPeak;
-  const firstHarmonic = randomBetween(0.12, 0.22);
-  const secondHarmonic = randomBetween(0.06, 0.12);
-  const baselineFraction = 1 - firstHarmonic - secondHarmonic;
-  const dt = randomBetween(0.5, 2);
-  const Hours_Period = count * dt;
-  const N_intervals = count;
-
-  const samples = Array.from({ length: count + 1 }, (_, index) => {
-    const phase = 2 * Math.PI * index / count;
-    const shape = baselineFraction +
-      firstHarmonic * Math.cos(phase) +
-      secondHarmonic * Math.cos(2 * phase);
-    return Max_Load * shape;
-  });
-  samples[0] = Max_Load;
-  samples[count] = Max_Load;
-
+  const dt = timeStep ?? randomBetween(0.5, 2);
+  if (!Number.isFinite(dt) || dt <= 0) {
+    throw new RangeError("Uniform load-sample spacing must be positive and finite.");
+  }
+  const Hours_Period = intervalCount * dt;
+  const N_intervals = intervalCount;
   const E_total = integrateUniform(samples, dt, method);
   const Avg_Load = E_total / Hours_Period;
-  const Rated_Cap = Max_Load * randomBetween(1.05, 1.35);
+  const Rated_Cap = ratedCapacity ?? Max_Load * randomBetween(1.05, 1.35);
+  if (!Number.isFinite(Rated_Cap) || Rated_Cap <= Max_Load) {
+    throw new RangeError("Plant rated capacity must be finite and exceed coincident peak load.");
+  }
   const E_max = Rated_Cap * Hours_Period;
   const LF = Avg_Load / Max_Load;
   const CF = E_total / E_max;
@@ -67,7 +104,7 @@ export function createVariableLoadsSystem({
     CF
   };
 
-  const varsDb = createVariableLoadsVarsDb(count, hierarchy);
+  const varsDb = createVariableLoadsVarsDb(intervalCount, hierarchy);
   const usUnits = {
     dt: "h",
     Hours_Period: "h",
@@ -79,7 +116,7 @@ export function createVariableLoadsSystem({
     Sum_Max_Loads: "Btu/h",
     ROP: "Btu/h"
   };
-  for (let i = 0; i <= count; i++) {
+  for (let i = 0; i <= intervalCount; i++) {
     usUnits["P_" + i] = "Btu/h";
   }
   for (const key of Object.keys(varsDb)) {
