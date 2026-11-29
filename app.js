@@ -298,6 +298,8 @@ function applyAppMode(mode) {
   } else {
     viewMcq?.classList.remove("active");
     viewProblem?.classList.add("active");
+    // Remove MCQ-only scope/flat-view controls; problem mode has one tree.
+    document.getElementById("sidebar-scope-toggle-bar")?.remove();
     const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
     if (sidebarTitle) sidebarTitle.textContent = "Topics & Mastery";
     updateTopicMasteryTree({ manifest: TOPIC_MANIFEST, topics: allTopics, selectedTopicIds });
