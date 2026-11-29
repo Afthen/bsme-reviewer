@@ -3,7 +3,7 @@
  * Application Lifecycle & Multi-Tier Topic Orchestrator.
  */
 
-import { TOPIC_MANIFEST, TOPIC_FORMULA_MANIFEST, hasTopic, loadTopic, loadTopics } from "./src/topics/index.js";
+import { TOPIC_MANIFEST, TOPIC_EQUATION_MANIFEST, hasTopic, loadTopic, loadTopics } from "./src/topics/index.js";
 import { MCQ_MANIFEST, hasMcqSet, loadMcqSets } from "./src/mcq/index.js";
 import {
   listCustomManifests, loadCustomSet, saveCustomSetFromFile, deleteCustomSet
@@ -194,7 +194,12 @@ function renderTopicBadge(topic) {
 
 function renderCurrentProblem() {
   if (!currentTopic || !currentProblem) return;
-  renderProblemView(currentProblem, currentProblem.relations || currentTopic.relations, currentTopic.id, currentTopic.formulaCatalog || currentTopic.relations);
+  renderProblemView(
+    currentProblem,
+    currentTopic.solverRelations || currentProblem.solverRelations || currentTopic.relations,
+    currentTopic.id,
+    currentTopic.equations || currentTopic.relations
+  );
   renderTopicBadge(currentTopic);
 }
 
