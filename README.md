@@ -666,35 +666,45 @@ export const MY_TOPIC_RELATIONS = Object.freeze([
 1. **Prefix Convention:** Common equations shared across multiple subjects live in `common/` and use the `eq_base_` prefix. Unique topic equations use `eq_<topic>_<name>`.
 2. **Pure Physics:** Never bake conversion constants into formulas.
 
-#### Canonical Formula Derivations (`formulaDerivation`)
+#### Canonical Formula Derivations (\`formulaDerivation\` + \`formulaCatalog\`)
 
-A relation may carry an optional, authored `formulaDerivation` object. This explains where the governing physical relation comes from; it is not the CAS derivation that isolates a requested variable or substitutes problem values.
+A relation may carry an optional, authored \`formulaDerivation\` object. It explains how a governing relation follows from physical principles; it is distinct from the CAS derivation that isolates a requested variable or substitutes problem values.
 
-```javascript
+A derivation step stores a \`formulaId\`, never a second copy of the equation's LaTeX. The UI resolves that ID against the topic's \`formulaCatalog\`, whose entries provide the authoritative \`canonicalTex\`. Existing solver relations are included in that catalog directly, so derivations reuse the exact formulas that already drive the topic.
+
+Some first-principles equations are not algebraically invertible by the problem solver (for example, area integrals). Those still belong in the topic's formula catalog as first-class \`defineFormula(...)\` entries. They are available for teaching and derivation, but are not inserted into \`topic.relations\`, so they do not change solver reachability, problem generation, or mastery.
+
+\`\`\`javascript
+import { defineFormula } from "../../../../core/formula_catalog.js";
+
+export const TORSION_FORMULA_CATALOG = Object.freeze([
+  ...TORSION_RELATIONS,
+  defineFormula({
+    id: "eq_torsion_polar_moment_definition",
+    name: "Polar Second Moment of Area Definition",
+    canonicalTex: "J_1 = \\\\int_A \\\\rho^2\\\\,dA"
+  })
+]);
+
 formulaDerivation: {
-  title: "Deriving the torsion stress relation",
-  introduction: "Connect deformation geometry, the elastic law, and torque equilibrium.",
+  title: "Deriving the circular-shaft torsion relation",
   assumptions: ["Prismatic circular shaft", "Linear-elastic material"],
   steps: [
     {
       label: "Kinematics",
       explanation: "Shear strain varies linearly with radius.",
-      tex: "\\gamma(\\rho) = \\frac{\\rho\\theta}{L}"
+      formulaId: "eq_torsion_kinematic_shear_strain"
     },
     {
       label: "Constitutive law",
-      explanation: "Apply Hooke’s law in shear.",
-      tex: "\\tau(\\rho) = G\\gamma(\\rho)"
+      explanation: "Apply Hooke's law in shear.",
+      formulaId: "eq_torsion_shear_hookes_law"
     }
-  ],
-  references: [
-    { citation: "Textbook title and edition", locator: "Chapter, section, equation, or page" }
   ]
 }
-```
+\`\`\`
 
-`steps[].tex` is LaTeX for display, while `steps[].explanation` and `assumptions[]` are plain text. `references` is optional and must contain only sources actually verified for that relation; a topic-level reference note is not a license to invent an equation number or page. A system-specific variant may provide its own `formulaDerivation`; otherwise it inherits the relation-level derivation. Keep derivations topic-neutral when the underlying relation is shared.
-
+Use \`validateFormulaDerivationReferences(relations, formulaCatalog)\` in topic regression tests to ensure every step resolves and catalog IDs are unique. Variant-specific derivations may also use \`formulaId\`; they are resolved against the same topic catalog. Optional \`references\` may contain only sources actually verified for that relation—never invent an equation number or page.
 ### 9.4 Ground Truth Generator Blueprint (`system.js`)
 
 ```javascript
