@@ -99,6 +99,37 @@ test("loadTopics imports only requested leaves", async () => {
   assert.ok(await loadTopic(selected.id));
 });
 
+test("shared formula identities retain topic-specific mastery context once per topic leaf", () => {
+  const shared = {
+    id: "eq_base_shared",
+    masteryId: "eq_base_shared",
+    name: "Shared equation",
+    baseFormula: "a=b"
+  };
+  const formulaProjection = [
+    { id: "topic_a", relations: [shared] },
+    { id: "topic_b", relations: [shared] }
+  ];
+  const manifest = [
+    { id: "topic_a", title: "Topic A", subject: "Engineering", categoryPath: [] },
+    { id: "topic_b", title: "Topic B", subject: "Engineering", categoryPath: [] }
+  ];
+  const tree = buildTopicMasteryTree(manifest, formulaProjection);
+  const seen = [];
+  const summaries = summarizeTopicMasteryTree(tree, (relation, topic) => {
+    assert.strictEqual(relation, shared);
+    seen.push(topic.id);
+    return {
+      score: topic.id === "topic_a" ? 0.25 : 0.75,
+      hasAttempts: true
+    };
+  });
+
+  assert.deepEqual(seen.sort(), ["topic_a", "topic_b"]);
+  assert.equal(summaries.get("topic:topic_a").score, 0.25);
+  assert.equal(summaries.get("topic:topic_b").score, 0.75);
+});
+
 test("shared common relations remain canonical and topic-agnostic", async () => {
   const ids = TOPIC_MANIFEST.filter(entry => entry.id.startsWith("couplings_")).map(entry => entry.id);
   const topics = await Promise.all(ids.map(loadTopic));

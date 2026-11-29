@@ -859,13 +859,13 @@ The review was based on responsibility, state ownership, and dependency directio
 - **Intentionally retained cohesive engines:** `src/core/derivation.js` owns AST-driven aligned derivation; `src/cas/units/scales.js` owns canonical scale/pairwise/compound conversion representation; and `src/cas/units/analysis.js` owns AST-based dimensional and temperature-aware unit analysis. Their operations share the same invariants and data model, so length alone is not a reason to subdivide them.
 - **Intentionally retained composition root:** `app.js` owns app-level selection and persistence and coordinates UI/domain modules. It should know that these features exist, but their internal rendering and domain algorithms live in the respective modules.
 
-This list is a human architectural review snapshot, not a permanent whitelist. Revisit it when responsibilities or dependency directions change. CI protects observable invariants and contracts; it does not try to algorithmically classify God files.
+This list is a human architectural review snapshot, not a permanent whitelist. Revisit it when responsibilities or dependency directions change. CI protects observable invariants and contracts; it does not try to algorithmically classify God files. Shared formula identities remain separate topic-tree leaves where their topic-specific decay context differs, so the aggregation never incorrectly deduplicates by mastery key alone.
 
 ## Architecture invariants and responsibility boundaries
 
 - **One taxonomy:** topic folders are canonical; `TOPIC_MANIFEST` is their generated runtime projection. Relations do not create, repair, or carry topic categories.
 - **One selection owner:** application state owns selected topic IDs and persistence. UI components emit proposed changes and render the supplied state.
-- **One mastery aggregation:** each formula is evaluated once per tree refresh; parent summaries are post-order projections, never separately stored mastery records.
+- **One mastery aggregation:** each formula leaf is evaluated once per tree refresh in its owning topic context (shared equations can have topic-specific decay); parent summaries are post-order projections, never separately stored mastery records.
 - **Lightweight mastery metadata:** `TOPIC_FORMULA_MANIFEST` contains formula identity, display name, and expression-complexity metadata only. It is generated from source topic modules so the mastery tree does not need full schemas or system factories.
 - **Lazy problem modules:** complete topic modules are loaded only for selected topics needed by problem generation/restoration. Exhaustive validation tools may still load all topics.
 - **Generated artifacts:** generated registries are derived outputs; topic source leaves and the registry generator are authoritative.

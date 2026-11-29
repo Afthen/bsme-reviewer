@@ -118,7 +118,8 @@ function normalizeMastery(value) {
 }
 
 /**
- * One post-order pass computes every formula score once and every ancestor
+ * One post-order pass computes every formula leaf once in its owning topic
+ * context (shared equations can have topic-specific decay) and every ancestor
  * aggregate once. The returned Map is a read-only render projection.
  */
 export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
