@@ -1,6 +1,9 @@
 /**
  * src/topics/machine_design/springs/cantilever_leaf/relations.js
  * Invertible Cantilever Leaf Spring relations (Video Problem 4).
+ * Rectangular-section identities follow the exact area integrals:
+ * I = n*b*t^3/12 and Z = I/(t/2). The lecture deflection relation remains
+ * a separate physical path rather than silently changing its coefficient.
  */
 
 import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
