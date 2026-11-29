@@ -5,6 +5,7 @@
 
 import { TORSION_VARS_DB } from "./schema.js";
 import { TORSION_RELATIONS } from "./relations.js";
+import { TORSION_FORMULA_CATALOG } from "./relations.js";
 import { createTorsionSystem } from "./system.js";
 
 export const torsionTopic = Object.freeze({
@@ -15,5 +16,6 @@ export const torsionTopic = Object.freeze({
   noun: "stepped solid-and-hollow circular torsion assembly",
   varsDb: TORSION_VARS_DB,
   relations: TORSION_RELATIONS,
+  formulaCatalog: TORSION_FORMULA_CATALOG,
   createSystem: createTorsionSystem
 });
