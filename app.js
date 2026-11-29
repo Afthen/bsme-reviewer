@@ -3,7 +3,7 @@
  * Application Lifecycle & Multi-Tier Topic Orchestrator.
  */
 
-import { TOPIC_MANIFEST, TOPIC_EQUATION_MANIFEST, hasTopic, loadTopic, loadTopics } from "./src/topics/index.js";
+import { TOPIC_MANIFEST, TOPIC_EQUATION_MANIFEST, loadEquationManifest, hasTopic, loadTopic, loadTopics } from "./src/topics/index.js";
 import { MCQ_MANIFEST, hasMcqSet, loadMcqSets } from "./src/mcq/index.js";
 import {
   listCustomManifests, loadCustomSet, saveCustomSetFromFile, deleteCustomSet
@@ -32,7 +32,35 @@ const SELECTED_TOPICS_KEY = "bsme.selectedTopicIds";
 const SELECTED_MCQS_KEY = "bsme.selectedMcqIds";
 const APP_MODE_KEY = "bsme.appMode";
 const masteryFor = topic => eq => getDecayedMastery(eq, topic);
-const topicMasteryDetailsFor = topic => relation => getMasteryDetails(relation, topic);
+const topicMasteryDetailsFor = topic => equation => getMasteryDetails(equation, topic);
+let equationManifest = TOPIC_EQUATION_MANIFEST;
+let equationManifestPromise = null;
+
+async function ensureEquationManifest() {
+  if (equationManifest.length > 0) return equationManifest;
+  if (!equationManifestPromise) {
+    equationManifestPromise = loadEquationManifest().then(manifest => {
+      equationManifest = manifest;
+      updateTopicMasteryTree({
+        manifest: TOPIC_MANIFEST,
+        topics: equationManifest,
+        selectedTopicIds,
+        getMastery: (equation, topic) => getMasteryDetails(equation, topic)
+      });
+      return equationManifest;
+    }).finally(() => {
+      equationManifestPromise = null;
+    });
+  }
+  return equationManifestPromise;
+}
+
+function openTopicMasteryTreeWithEquations() {
+  openTopicMasteryTree();
+  ensureEquationManifest().catch(error => {
+    console.error("Could not load equation mastery inventory:", error);
+  });
+}
 
 function loadSelectedTopicIds() {
   try {
@@ -165,7 +193,7 @@ function renderSelectionPrompt() {
   btn.type = "button";
   btn.className = "btn";
   btn.textContent = "Choose topics & view mastery";
-  btn.addEventListener("click", openTopicMasteryTree);
+  btn.addEventListener("click", openTopicMasteryTreeWithEquations);
 
   wrap.append(heading, body, btn);
   view.classList.add("is-empty");
@@ -541,7 +569,7 @@ async function generateNewProblem() {
     currentProblem = null;
     clearProblemSession();
     renderSelectionPrompt();
-    openTopicMasteryTree();
+    openTopicMasteryTreeWithEquations();
     return;
   }
 
