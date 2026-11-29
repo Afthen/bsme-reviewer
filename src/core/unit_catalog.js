@@ -5,13 +5,12 @@
  */
 
 import {
-  BASE_UNITS, PREFIXES, parseUnitToSemanticAST, getUnitAtomBag, isDimEqual,
-  convertUnitValue, unitToTex, unitToCancelledTex, formatPairConversion,
+  BASE_UNITS, PREFIXES, UNIT_FORM_REGISTRY, parseUnitToSemanticAST, getUnitAtomBag, isDimEqual,
+  areQuantityKindsCompatible, convertUnitValue, unitToTex, unitToCancelledTex, formatPairConversion,
   buildCompoundTokenConversions, isCanonicalScaleFactor
 } from "../cas/units/index.js";
 import { fmtSigFig } from "./dimensions.js";
 import { buildTempConversionExpr } from "./derivation.js";
-import { DIMENSION_TOKEN_PALETTES } from "./unit_sampler.js";
 
 export function dimKeyOf(dimMap = {}) {
   return Object.entries(dimMap).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k}${v}`).join("");
@@ -26,19 +25,8 @@ const LABELS = [
   [{ Ang: 1 }, "Angle"], [{ C: 1 }, "Count"], [{ C: 1, T: -1 }, "Rotational speed"], [{ Pct: 1 }, "Percent"]
 ].map(([m, label]) => ({ key: dimKeyOf(m), label }));
 
-const PRESET_EXTRAS = ["psi", "psf", "ksi"];
 const CODE_BY_NAME = Object.fromEntries(Object.entries(PREFIXES).map(([code, p]) => [p.name, code]));
-
-function prefixCodesFor(baseKey, symbol) {
-  const bare = parseUnitToSemanticAST(symbol);
-  if (bare.length !== 1 || bare[0].power !== 1 || bare[0].base !== baseKey) return [];
-  return Object.entries(PREFIXES).filter(([code, p]) => {
-    try {
-      const ast = parseUnitToSemanticAST(`${code}${symbol}`);
-      return ast.length === 1 && ast[0].power === 1 && ast[0].prefix === p.name && ast[0].base === baseKey;
-    } catch { return false; }
-  }).map(([code]) => code);
-}
+const prefixCodesFor = meta => [...(meta.prefixes || "")];
 
 function buildCatalog() {
   const cats = new Map();
@@ -51,26 +39,23 @@ function buildCatalog() {
   };
 
   for (const [id, meta] of Object.entries(BASE_UNITS)) {
-    // Group by what the engine resolves the unit string to, not by the raw registry vector.
     catFor(getUnitAtomBag(meta.symbol).dimMap).entries.push({
       id, kind: "base", unit: meta.symbol, label: meta.symbol,
-      subtitle: id.replace(/_/g, " "), prefixes: prefixCodesFor(id, meta.symbol)
+      subtitle: id.replace(/_/g, " "), prefixes: prefixCodesFor(meta)
     });
   }
 
-  const baseSymbols = new Set(Object.values(BASE_UNITS).map(m => m.symbol));
-  const seen = new Set();
-  const presetSources = [];
-  for (const sys of Object.values(DIMENSION_TOKEN_PALETTES)) {
-    for (const [dim, list] of Object.entries(sys)) list.forEach(p => presetSources.push([p.unit, dim]));
-  }
-  PRESET_EXTRAS.forEach(u => presetSources.push([u, null]));
-  for (const [unit, dim] of presetSources) {
-    if (baseSymbols.has(unit) || seen.has(unit)) continue;
-    const bag = getUnitAtomBag(unit, dim);
+  const baseSymbols = new Set(Object.values(BASE_UNITS).map(meta => meta.symbol));
+  const seenForms = new Set();
+  for (const form of UNIT_FORM_REGISTRY) {
+    if (!form.roles.includes("picker") || seenForms.has(form.unit) || baseSymbols.has(form.unit)) continue;
+    const bag = getUnitAtomBag(form.unit);
     if (bag.isUnknown) continue;
-    seen.add(unit);
-    catFor(bag.dimMap).entries.push({ id: `preset:${unit}`, kind: "preset", unit, label: unit, subtitle: "compound", prefixes: [] });
+    seenForms.add(form.unit);
+    catFor(bag.dimMap).entries.push({
+      id: `form:${form.unit}`, kind: "preset", unit: form.unit,
+      label: form.unit, subtitle: "registered form", prefixes: []
+    });
   }
 
   const order = k => { const i = LABELS.findIndex(l => l.key === k); return i < 0 ? 999 : i; };
@@ -84,6 +69,130 @@ CATEGORIES.forEach((c, ci) => c.entries.forEach(e => { ENTRY_BY_ID.set(e.id, e);
 
 export const getCategories = () => CATEGORIES;
 export const categoryIndexOf = entryId => CATEGORY_INDEX_BY_ENTRY.get(entryId) ?? 0;
+
+function signatureMap(unit) {
+  const map = new Map();
+  for (const atom of parseUnitToSemanticAST(unit)) {
+    const key = `${atom.base}|${atom.prefix || ""}`;
+    map.set(key, (map.get(key) || 0) + atom.power);
+  }
+  for (const [key, power] of map) if (!power) map.delete(key);
+  return map;
+}
+function signatureKey(map) {
+  return [...map.entries()].sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, power]) => `${key}=${power}`).join(";");
+}
+const REGISTERED_CHOICE_SIGNATURES = new Set();
+const REGISTERED_CHOICE_MAPS = [];
+function registerChoice(unit) {
+  const bag = getUnitAtomBag(unit);
+  if (bag.isUnknown) return;
+  const map = signatureMap(unit), key = signatureKey(map);
+  if (!REGISTERED_CHOICE_SIGNATURES.has(key)) {
+    REGISTERED_CHOICE_SIGNATURES.add(key);
+    REGISTERED_CHOICE_MAPS.push({ map, bag });
+  }
+}
+for (const meta of Object.values(BASE_UNITS)) {
+  registerChoice(meta.symbol);
+  for (const code of meta.prefixes || "") registerChoice(`${code}${meta.symbol}`);
+}
+for (const form of UNIT_FORM_REGISTRY) {
+  if (form.roles.includes("picker")) registerChoice(form.unit);
+}
+export function isRegisteredUnitChoice(unit) {
+  const bag = getUnitAtomBag(unit);
+  return !bag.isUnknown && REGISTERED_CHOICE_SIGNATURES.has(signatureKey(signatureMap(unit)));
+}
+function hasOpposingFactors(unit) {
+  const signs = new Map();
+  for (const atom of parseUnitToSemanticAST(unit)) {
+    const key = `${atom.base}|${atom.prefix || ""}`;
+    const sign = Math.sign(atom.power);
+    if (signs.has(key) && signs.get(key) !== sign) return true;
+    signs.set(key, sign);
+  }
+  return false;
+}
+function isSignatureSubset(partial, complete) {
+  for (const [key, power] of partial) {
+    const allowed = complete.get(key) || 0;
+    if (!allowed || Math.sign(allowed) !== Math.sign(power) || Math.abs(power) > Math.abs(allowed)) return false;
+  }
+  return true;
+}
+function choiceMatchesContract(choiceBag, requiredContract) {
+  if (!requiredContract) return true;
+  if (!isDimEqual(choiceBag.dimMap, requiredContract.dimMap)) return false;
+  if ((choiceBag.kind === "point" && requiredContract.kind === "delta") ||
+      (choiceBag.kind === "delta" && requiredContract.kind === "point")) return false;
+  return areQuantityKindsCompatible(choiceBag.quantityKind, requiredContract.quantityKind);
+}
+
+export function canComposeUnit(unit, requiredContract = null) {
+  const bag = getUnitAtomBag(unit);
+  if (bag.isUnknown) return false;
+  if (!unit || unit === "dimless" || unit === "ratio") return !requiredContract;
+  if (hasOpposingFactors(unit)) return false;
+  const partial = signatureMap(unit);
+  return REGISTERED_CHOICE_MAPS.some(choice =>
+    choiceMatchesContract(choice.bag, requiredContract) &&
+    isSignatureSubset(partial, choice.map)
+  );
+}
+const cloneSide = side => ({
+  num: (side?.num || []).map(chip => ({ ...chip })),
+  den: (side?.den || []).map(chip => ({ ...chip }))
+});
+export function getCategoriesForComposition({ sideState, row = "num", index = null, requiredContract = null } = {}) {
+  const source = cloneSide(sideState);
+  const sideChipCount = source.num.length + source.den.length;
+  const presetCanReplaceSide = sideChipCount === 0 ||
+    (index !== null && sideChipCount === 1 && !!source[row]?.[index]);
+  const categories = [];
+  for (const category of CATEGORIES) {
+    const entries = [];
+    for (const original of category.entries) {
+      if (original.kind === "preset") {
+        if (presetCanReplaceSide) {
+          const presetBag = getUnitAtomBag(original.unit);
+          if (choiceMatchesContract(presetBag, requiredContract)) entries.push({ ...original });
+        }
+        continue;
+      }
+      const meta = BASE_UNITS[original.id];
+      const prefixOptions = [null, ...(meta.prefixes || "")].filter(prefix => {
+        const candidate = cloneSide(source);
+        const chip = { entryId: original.id, prefix, power: 1 };
+        if (index === null) candidate[row].push(chip);
+        else candidate[row][index] = chip;
+        return canComposeUnit(composeUnit(candidate), requiredContract);
+      });
+      if (prefixOptions.length) entries.push({ ...original, prefixOptions });
+    }
+    if (entries.length) categories.push({ ...category, entries });
+  }
+  return categories;
+}
+export function getAllowedPowersForChip(sideState, row, index, requiredContract = null) {
+  const source = cloneSide(sideState);
+  const chip = source[row]?.[index];
+  if (!chip) return [];
+  const prefixName = chip.prefix ? PREFIXES[chip.prefix]?.name || chip.prefix : "";
+  const key = `${chip.entryId}|${prefixName}`;
+  const eligibleChoices = REGISTERED_CHOICE_MAPS.filter(choice =>
+    choiceMatchesContract(choice.bag, requiredContract)
+  );
+  const maxPower = Math.max(1, ...eligibleChoices.map(choice => Math.abs(choice.map.get(key) || 0)));
+  const allowed = [];
+  for (let power = 1; power <= maxPower; power++) {
+    const candidate = cloneSide(source);
+    candidate[row][index].power = power;
+    if (canComposeUnit(composeUnit(candidate), requiredContract)) allowed.push(power);
+  }
+  return allowed;
+}
 
 /** Chips: { entryId, prefix: code|null, power: positive number }. Sides: { num: Chip[], den: Chip[] }. */
 export function chipsFromUnit(unit, dimension = null) {
@@ -99,7 +208,14 @@ export function chipsFromUnit(unit, dimension = null) {
 
 export function composeUnit({ num = [], den = [] }) {
   const atom = c => {
-    const base = `${c.prefix || ""}${ENTRY_BY_ID.get(c.entryId).unit}`;
+    const entry = ENTRY_BY_ID.get(c.entryId);
+    if (!entry || !Number.isInteger(c.power) || c.power < 1) {
+      throw new Error("Invalid unit chip: it is not registered");
+    }
+    if (c.prefix && !BASE_UNITS[c.entryId]?.prefixes?.includes(c.prefix)) {
+      throw new Error(`Prefix "${c.prefix}" is not registered for ${entry.unit}`);
+    }
+    const base = `${c.prefix || ""}${entry.unit}`;
     return c.power === 1 ? base : `${base}^${c.power}`;
   };
   const n = num.map(atom).join("*");
@@ -111,6 +227,9 @@ export function composeUnit({ num = [], den = [] }) {
 const refuse = (reason, extra = {}) => ({ ok: false, reason, ...extra });
 
 export function buildConversion(fromUnit, toUnit, value = 1) {
+  if (!isRegisteredUnitChoice(toUnit)) {
+    return refuse("Target is not a registered unit choice");
+  }
   const a = getUnitAtomBag(fromUnit);
   const b = getUnitAtomBag(toUnit);
   if (a.isUnknown || b.isUnknown) return refuse("Unknown unit");

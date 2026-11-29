@@ -10,7 +10,8 @@ import {
   BASE_UNITS, PREFIXES, getUnitAtomBag, isDimEqual, parseUnitToSemanticAST, convertUnitValue, getUnitQuantityKind
 } from "../src/cas/units/index.js";
 import {
-  getCategories, ENTRY_BY_ID, composeUnit, chipsFromUnit, buildConversion
+  getCategories, ENTRY_BY_ID, composeUnit, chipsFromUnit, buildConversion,
+  isRegisteredUnitChoice, canComposeUnit, getCategoriesForComposition, getAllowedPowersForChip
 } from "../src/core/unit_catalog.js";
 import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE, targetLabel } from "../src/core/dimensions.js";
 import { generateProblem } from "../src/core/problem_gen.js";
@@ -18,7 +19,7 @@ import { loadAllTopics } from "../src/topics/index.js";
 import { evalLatexMathToNumber, validateStatementLatex } from "./latex_oracle.js";
 import { auditEquationDimensions } from "../src/cas/units/dimensional_analysis.js";
 import { isAnswerCorrect } from "../src/ui/problem_view.js";
-import { withSeededRandom } from "./matrix_helpers.js";
+import { withSeededRandom, collectSteps, restate, checkStep } from "./matrix_helpers.js";
 
 const cats = getCategories();
 const near = (a, b) => Math.abs(a - b) <= Math.max(Math.abs(b) * ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE);
@@ -121,6 +122,37 @@ test("Absolute temperatures remain distinct from intervals and unit conversion h
 });
 
 
+test("Closed stress families align before derived decomposition across registered stress forms", async () => {
+  const topic = (await loadAllTopics()).find(item => item.id === "stress_fatigue");
+  assert.ok(topic);
+  const state = withSeededRandom(1, () => topic.createSystem({ sys: "SI" }));
+  const step = collectSteps(topic, "SI", state).find(item =>
+    item.id === "eq_stress_fat_basquin_a" && item.targetVar === "f_fat"
+  );
+  assert.ok(step, "Basquin fatigue fraction inversion must be present");
+
+  const tokens = [...new Set([...step.nodes, step.targetVar])].filter(key => topic.varsDb[key]);
+  const units = Object.fromEntries(tokens.map(key => [
+    key, state._u?.[key] || topic.varsDb[key].unit
+  ]));
+  Object.assign(units, {
+    a_f: "psi",
+    f_fat: "dimless",
+    S_ut: "ksi",
+    S_e: "N/mm^2"
+  });
+  const restated = restate(state, tokens, units, topic.varsDb, "SI");
+  const testStep = { ...step, expectedVal: restated[step.targetVar] };
+  const result = checkStep({
+    step: testStep,
+    S: restated,
+    varsDb: topic.varsDb,
+    relations: topic.solverRelations,
+    where: "stress_fatigue Basquin fraction with mixed registered stress units"
+  });
+  assert.deepEqual(result.failures, [], JSON.stringify(result.failures));
+});
+
 test("Strict answer units reject numerically equivalent values entered in another unit", () => {
   const expectedKelvin = convertUnitValue(25, "°C", "K");
   const expectedAngularSpeed = convertUnitValue(1200, "rpm", "rad/s");
@@ -173,4 +205,95 @@ test("Problem statements carry valid interactive-unit spans and still render", a
     total += keys.length;
   }
   assert.ok(total > 0, "no interactive-unit span was emitted by any topic");
+});
+
+test("Picker entries are closed registered choices; equivalent unregistered targets are rejected", () => {
+  for (const category of cats) {
+    for (const entry of category.entries) assert.equal(isRegisteredUnitChoice(entry.unit), true, entry.unit);
+  }
+  assert.ok(isDimEqual(getUnitAtomBag("N").dimMap, getUnitAtomBag("g*cm/s^2").dimMap));
+  assert.equal(isRegisteredUnitChoice("g*cm/s^2"), false);
+  const result = buildConversion("N", "g*cm/s^2", 1);
+  assert.equal(result.ok, false);
+  assert.match(result.reason, /registered unit choice/);
+
+});
+
+test("XMB candidates are limited to prefixes of registered compositional paths", () => {
+  const initial = { num: [], den: [] };
+  const categories = getCategoriesForComposition({ sideState: initial, row: "num" });
+  assert.ok(categories.some(category => category.entries.some(entry => entry.unit === "g")));
+  const partial = {
+    num: [
+      { entryId: "gram", prefix: null, power: 1 },
+      { entryId: "meter", prefix: "c", power: 1 }
+    ],
+    den: []
+  };
+  assert.equal(canComposeUnit(composeUnit(partial)), false);
+  const restricted = getCategoriesForComposition({ sideState: partial, row: "den" });
+  assert.equal(restricted.some(category => category.entries.some(entry => entry.unit === "s")), false);
+  assert.equal(restricted.some(category => category.entries.some(entry => entry.kind === "preset")), false,
+    "a compound preset must not silently replace an in-progress chip composition");
+});
+
+test("Exponent choices are derived from the forms registered for the selected atom", () => {
+  const side = { num: [{ entryId: "meter", prefix: null, power: 1 }], den: [] };
+  const powers = getAllowedPowersForChip(side, "num", 0);
+  assert.ok(powers.includes(1));
+  assert.ok(powers.includes(4));
+  assert.ok(!powers.includes(5));
+});
+
+test("XMB composition filters complete forms by dimension while allowing cross-dimension atoms", () => {
+  const forceContract = getUnitAtomBag("N");
+  const initial = { num: [{ entryId: "newton", prefix: null, power: 1 }], den: [] };
+  const categories = getCategoriesForComposition({
+    sideState: initial, row: "num", index: 0, requiredContract: forceContract
+  });
+  const mass = categories.find(category =>
+    category.entries.some(entry => entry.id === "gram")
+  );
+  const length = categories.find(category =>
+    category.entries.some(entry => entry.id === "meter")
+  );
+  const numeratorPartial = {
+    num: [
+      { entryId: "gram", prefix: "k", power: 1 },
+      { entryId: "meter", prefix: null, power: 1 }
+    ],
+    den: []
+  };
+  const denominatorCategories = getCategoriesForComposition({
+    sideState: numeratorPartial, row: "den", index: null, requiredContract: forceContract
+  });
+  const time = denominatorCategories.find(category =>
+    category.entries.some(entry => entry.id === "second")
+  );
+  assert.ok(mass, "force can be composed using a mass component");
+  assert.ok(length, "force can be composed using a length component");
+  assert.ok(time, "force can be composed using a time component in the denominator");
+
+  const kg = { num: [{ entryId: "gram", prefix: "k", power: 1 }], den: [] };
+  assert.equal(canComposeUnit(composeUnit(kg), forceContract), true);
+  assert.equal(canComposeUnit(composeUnit(kg), getUnitAtomBag("kg")), true);
+  assert.equal(canComposeUnit("kg*m/s^2", forceContract), true);
+  assert.equal(canComposeUnit("kg", getUnitAtomBag("N")), true);
+  assert.equal(canComposeUnit("kg", getUnitAtomBag("K")), false);
+});
+
+test("Graph-expanded pressure forms retain their registered edge scale", () => {
+  const result = buildConversion("bar", "N/mm^2", 7.5);
+  assert.equal(result.ok, true);
+  near(result.result, 0.75);
+  assert.equal(result.canonical, true);
+  near(evalLatexMathToNumber(result.lhsTex), result.result);
+});
+
+test("Identity conversions do not bypass the registered target-choice boundary", () => {
+  const result = buildConversion("g*cm/s^2", "g*cm/s^2", 1);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "Target is not a registered unit choice");
+  assert.equal(buildConversion("N", "N", 1).ok, true,
+    "registered identity conversions remain valid");
 });

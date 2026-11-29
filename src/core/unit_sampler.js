@@ -7,15 +7,30 @@
  */
 
 import {
-  BASE_UNITS, PREFIXES, parseUnitToSemanticAST,
+  BASE_UNITS, PREFIXES, UNIT_FORM_REGISTRY, parseUnitToSemanticAST,
   getUnitAtomBag, getUnitKind, toDeltaUnit, isDimEqual,
   valueToCoherentBase, formatValueInUnit, convertUnitValue
 } from "../cas/units/definitions.js";
 import { formatPairConversion, isCanonicalScaleFactor } from "../cas/units/scales.js";
 import { CONSTANTS_DB } from "./constants_registry.js";
 import { DIMENSIONS } from "./dimensions.js";
-import { DIMENSION_TOKEN_PALETTES } from "./unit_token_palettes.js";
-export { DIMENSION_TOKEN_PALETTES } from "./unit_token_palettes.js";
+function buildDimensionTokenPalettes() {
+  const palettes = {};
+  for (const form of UNIT_FORM_REGISTRY) {
+    if (!form.roles.includes("sampler")) continue;
+    const byDimension = palettes[form.system] ||= {};
+    const entries = byDimension[form.dimension] ||= [];
+    if (!entries.some(entry => entry.unit === form.unit)) {
+      entries.push(Object.freeze({ unit: form.unit, tokens: form.tokens }));
+    }
+  }
+  for (const byDimension of Object.values(palettes)) {
+    for (const entries of Object.values(byDimension)) Object.freeze(entries);
+    Object.freeze(byDimension);
+  }
+  return Object.freeze(palettes);
+}
+export const DIMENSION_TOKEN_PALETTES = buildDimensionTokenPalettes();
 
 export function sampleSystemMode(requestedSys = null) {
   if (requestedSys === "SI" || requestedSys === "US" || requestedSys === "MIXED") {
@@ -97,11 +112,24 @@ export function candidateUnitsFor(sys, dimension, canonUnit) {
   });
 }
 
-const US_HINT_RE = /\b(in|ft|yd|lb|lb_f|lb_m|kip|psi|psf|ksi|hp|Btu|cfm|gpm|gal|uin)\b|°F|°R/;
+const FORM_SYSTEMS_BY_ATOM = new Map();
+for (const form of UNIT_FORM_REGISTRY) {
+  for (const atom of parseUnitToSemanticAST(form.unit)) {
+    const key = `${atom.base}|${atom.prefix || ""}`;
+    const systems = FORM_SYSTEMS_BY_ATOM.get(key) || new Set();
+    systems.add(form.system);
+    FORM_SYSTEMS_BY_ATOM.set(key, systems);
+  }
+}
 
 export function inferUnitSystem(unitStr, fallbackSys = "SI") {
   if (fallbackSys === "SI" || fallbackSys === "US") return fallbackSys;
-  return US_HINT_RE.test(unitStr || "") ? "US" : "SI";
+  const systems = new Set();
+  for (const atom of parseUnitToSemanticAST(unitStr || "")) {
+    const memberships = FORM_SYSTEMS_BY_ATOM.get(`${atom.base}|${atom.prefix || ""}`);
+    if (memberships?.size === 1) systems.add([...memberships][0]);
+  }
+  return systems.has("US") ? "US" : "SI";
 }
 
 function prefixedScaleCandidates(currUnit, dimension, direction) {
@@ -109,7 +137,7 @@ function prefixedScaleCandidates(currUnit, dimension, direction) {
   if (ast.length !== 1 || ast[0].power !== 1) return [];
   const baseMeta = BASE_UNITS[ast[0].base];
   if (!baseMeta || !baseMeta.prefixes) return [];
-  const prefixPool = direction === "smaller" ? ["d", "c", "m", "u"] : ["k", "M", "G"];
+  const prefixPool = Object.keys(PREFIXES).filter(code => baseMeta.prefixes.includes(code));
   const out = [];
   for (const code of prefixPool) {
     if (!baseMeta.prefixes.includes(code)) continue;
@@ -117,7 +145,11 @@ function prefixedScaleCandidates(currUnit, dimension, direction) {
     if (cand === currUnit) continue;
     const bag = getUnitAtomBag(cand, dimension);
     if (bag.isUnknown || !PREFIXES[code]) continue;
-    out.push(cand);
+    const currentScale = getUnitAtomBag(currUnit, dimension).scale;
+    const inDirection = direction === "smaller"
+      ? bag.scale < currentScale * (1 - 1e-6)
+      : bag.scale > currentScale * (1 + 1e-6);
+    if (inDirection) out.push(cand);
   }
   return out;
 }
@@ -130,12 +162,10 @@ function collectOrderedScaleUnits(currUnit, dimension, sysMode, direction) {
   const unitSys = inferUnitSystem(currUnit, sysMode);
   const pool = new Set(candidateUnitsFor(unitSys, dimension, currUnit).map(p => p.unit));
 
-  if (dimension === DIMENSIONS.SECTION_MODULUS && unitSys === "SI") {
-    pool.add("cm^3");
-    pool.add("mm^3");
-  } else if (dimension === DIMENSIONS.SECOND_MOMENT_OF_AREA && unitSys === "SI") {
-    pool.add("cm^4");
-    pool.add("mm^4");
+  for (const form of UNIT_FORM_REGISTRY) {
+    if (form.roles.includes("scale") && form.system === unitSys && form.dimension === dimension) {
+      pool.add(form.unit);
+    }
   }
   for (const pUnit of prefixedScaleCandidates(currUnit, dimension, direction)) {
     pool.add(pUnit);

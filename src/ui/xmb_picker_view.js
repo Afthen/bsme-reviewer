@@ -67,17 +67,19 @@ export function openXmbPicker({ categories, startCategory = 0, startEntry = 0, l
   function renderStrip(sel, cx, y) {
     const entry = categories[sel.col].entries[sel.row];
     const key = `${sel.col}:${sel.row}`;
-    if (!model.settled || entry.kind !== "base" || entry.prefixes.length === 0) {
+    const prefixOptions = entry.prefixOptions || [null, ...entry.prefixes];
+    if (!model.settled || entry.kind !== "base" || prefixOptions.length <= 1) {
       strip.style.display = "none";
+      prefixCode = prefixOptions[0] ?? null;
       return;
     }
     strip.style.display = "flex";
     strip.style.transform = `translate3d(${cx}px, ${y}px, 0) translateX(-50%)`;
     if (key === stripKey) return;
     stripKey = key;
-    prefixCode = null;
+    prefixCode = prefixOptions[0] ?? null;
     strip.innerHTML = "";
-    [null, ...entry.prefixes].forEach(code => {
+    prefixOptions.forEach(code => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "xmb-prefix" + (code === null ? " active" : "");

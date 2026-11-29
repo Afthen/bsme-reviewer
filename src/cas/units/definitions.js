@@ -20,47 +20,74 @@ export const PREFIXES = Object.freeze({
   "M": { name: "mega", scale: 1e6 },
   "G": { name: "giga", scale: 1e9 }
 });
+export const PREFIX_SYMBOLS = Object.freeze(
+  Object.fromEntries(Object.entries(PREFIXES).map(([symbol, meta]) => [meta.name, symbol]))
+);
 
 /**
  * SSOT: Unified Base Units and Dimensional Vectors.
  * This prevents "Dimensionless Orphans" by forcing every unit to declare its 7D vector.
  */
 const RAW_BASE_UNITS = {
-  "gram":           { baseScale: 0.001, symbol: "g", prefixes: "pnumckdMG", dimMap: { M: 1 }, forceCompanion: "gram_force" },
-  "gram_force":     { baseScale: 0.001 * 9.80665, symbol: "g_f", dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram" },
-  "pound_mass":     { baseScale: 0.45359237, symbol: "lb_m", dimMap: { M: 1 }, forceCompanion: "pound_force" },
-  "pound_force":    { baseScale: 0.45359237 * 9.80665, symbol: "lb_f", dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "pound_mass" },
-  "kilogram_force": { baseScale: 9.80665, symbol: "kg_f", dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram" },
-  "newton":         { baseScale: 1.0, symbol: "N", prefixes: "mkMG", dimMap: { M: 1, L: 1, T: -2 } },
+  "gram":           { baseScale: 0.001, symbol: "g", aliases: ["g_m", { token: "kg_m", prefix: "kilo" }], prefixes: "pnumckdMG", dimMap: { M: 1 }, forceCompanion: "gram_force" },
+  "gram_force":     { baseScale: 0.001 * 9.80665, symbol: "g_f", aliases: ["gf"], dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", forceBridge: { lengthUnit: "meter" } },
+  "pound_mass":     { baseScale: 0.45359237, symbol: "lb_m", aliases: [{ token: "lb", dimensions: [DIMENSIONS.MASS, DIMENSIONS.MASS_FLOW, DIMENSIONS.DENSITY, DIMENSIONS.SPECIFIC_ENERGY, DIMENSIONS.SPECIFIC_CONSUMPTION] }, "lbm", { token: "klbm", prefix: "kilo" }, { token: "klb_m", prefix: "kilo" }], prefixes: "k", dimMap: { M: 1 }, forceCompanion: "pound_force" },
+  "pound_force":    { baseScale: 0.45359237 * 9.80665, symbol: "lb_f", aliases: ["lb", "lbf", { token: "kip", prefix: "kilo" }, { token: "kips", prefix: "kilo" }, { token: "klb", prefix: "kilo" }, { token: "klbf", prefix: "kilo" }, { token: "klb_f", prefix: "kilo" }], prefixes: "k", dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "pound_mass", forceBridge: { lengthUnit: "foot", alternateLengthUnits: ["inch"] } },
+  "kilogram_force": { baseScale: 9.80665, symbol: "kg_f", aliases: ["kgf"], dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", massCompanionPrefix: "kilo", forceBridge: { lengthUnit: "meter" } },
+  "newton":         { baseScale: 1.0, symbol: "N", prefixes: "mkMG", dimMap: { M: 1, L: 1, T: -2 }, decompositions: [{ unit: "kg*m/s^2", rank: 3 }] },
   "meter":          { baseScale: 1.0, symbol: "m", prefixes: "pnumckdMG", dimMap: { L: 1 } },
   "second":         { baseScale: 1.0, symbol: "s", prefixes: "munp", dimMap: { T: 1 } },
   "percent":        { baseScale: 0.01, symbol: "%", dimMap: { Pct: 1 } },
   "Kelvin":         { baseScale: 1.0, symbol: "K", dimMap: { Th: 1 } },
-  "Celsius":        { baseScale: 1.0, symbol: "°C", dimMap: { Th: 1 }, offset: 273.15, absCompanion: "Kelvin" },
-  "Fahrenheit":     { baseScale: 5/9, symbol: "°F", dimMap: { Th: 1 }, offset: 459.67, absCompanion: "Rankine" },
-  "Rankine":        { baseScale: 5/9, symbol: "°R", dimMap: { Th: 1 } },
-  "Btu":            { baseScale: 1055.056, symbol: "Btu", dimMap: { M: 1, L: 2, T: -2 } },
-  "Joule":          { baseScale: 1.0, symbol: "J", prefixes: "mkMG", dimMap: { M: 1, L: 2, T: -2 } },
-  "Watt":           { baseScale: 1.0, symbol: "W", prefixes: "mkMG", dimMap: { M: 1, L: 2, T: -3 } },
-  "Pascal":         { baseScale: 1.0, symbol: "Pa", prefixes: "mkMG", dimMap: { M: 1, L: -1, T: -2 } },
+  "Celsius":        { baseScale: 1.0, symbol: "°C", aliases: ["C"], dimMap: { Th: 1 }, offset: 273.15, absCompanion: "Kelvin" },
+  "Fahrenheit":     { baseScale: 5/9, symbol: "°F", aliases: ["F"], dimMap: { Th: 1 }, offset: 459.67, absCompanion: "Rankine" },
+  "Rankine":        { baseScale: 5/9, symbol: "°R", aliases: ["R"], dimMap: { Th: 1 } },
+  "Btu":            { baseScale: 1055.056, symbol: "Btu", dimMap: { M: 1, L: 2, T: -2 }, decompositions: [
+    { unit: "ft-lb_f", when: {
+      peerHasDimension: { M: 1, L: 1, T: -2 },
+      peerHasAnyBase: ["pound_force", "foot", "inch", "yard"]
+    }, rank: 10 },
+    { unit: "J", fallback: true, rank: 1 }
+  ] },
+  "Joule":          { baseScale: 1.0, symbol: "J", prefixes: "mkMG", dimMap: { M: 1, L: 2, T: -2 }, decompositions: [
+    { unit: "N*m", sourcePrefix: null, rank: 10 },
+    { unit: "kN*m", sourcePrefix: "kilo", rank: 10 },
+    { unit: "N*m", fallback: true, rank: 1 }
+  ] },
+  "Watt":           { baseScale: 1.0, symbol: "W", prefixes: "mkMG", dimMap: { M: 1, L: 2, T: -3 }, decompositions: [
+    { unit: "J/s", sourcePrefix: null, rank: 10 },
+    { unit: "kJ/s", sourcePrefix: "kilo", rank: 10 },
+    { unit: "J/s", fallback: true, rank: 1 }
+  ] },
+  "Pascal":         { baseScale: 1.0, symbol: "Pa", prefixes: "mkMG", dimMap: { M: 1, L: -1, T: -2 }, decompositions: [
+    { unit: "N/m^2", sourcePrefix: null, rank: 10 },
+    { unit: "kN/m^2", sourcePrefix: "kilo", rank: 10 },
+    { unit: "N/mm^2", sourcePrefix: "mega", rank: 10 },
+    { unit: "kN/mm^2", sourcePrefix: "giga", rank: 10 },
+    { unit: "N/m^2", fallback: true, rank: 1 }
+  ] },
   "teeth":          { baseScale: 1.0, symbol: "teeth", dimMap: { C: 1 }, quantityKind: "tooth-count" },
   "rad":            { baseScale: 1.0, symbol: "rad", dimMap: { Ang: 1 }, quantityKind: "angular-displacement" },
   "rev":            { baseScale: 2 * Math.PI, symbol: "rev", dimMap: { Ang: 1 }, quantityKind: "cycle-count" },
-  "deg":            { baseScale: Math.PI / 180, symbol: "°", dimMap: { Ang: 1 }, quantityKind: "angular-displacement", isDegree: true },
+  "deg":            { baseScale: Math.PI / 180, symbol: "°", aliases: ["deg"], dimMap: { Ang: 1 }, quantityKind: "angular-displacement", isDegree: true },
   "minute":         { baseScale: 60.0, symbol: "min", dimMap: { T: 1 } },
-  "hour":           { baseScale: 3600.0, symbol: "h", dimMap: { T: 1 } },
+  "hour":           { baseScale: 3600.0, symbol: "h", aliases: ["hr"], dimMap: { T: 1 } },
   "inch":           { baseScale: 0.0254, symbol: "in", prefixes: "u", dimMap: { L: 1 } },
   "foot":           { baseScale: 0.3048, symbol: "ft", dimMap: { L: 1 } },
   "yard":           { baseScale: 0.9144, symbol: "yd", dimMap: { L: 1 } },
-  "horsepower":     { baseScale: 745.6998715822702, symbol: "hp", dimMap: { M: 1, L: 2, T: -3 } },
-  "kWh":            { baseScale: 3600000.0, symbol: "kWh", dimMap: { M: 1, L: 2, T: -2 } },
-  "bar":            { baseScale: 100000.0, symbol: "bar", prefixes: "mk", dimMap: { M: 1, L: -1, T: -2 } },
+  "horsepower":     { baseScale: 745.6998715822702, symbol: "hp", dimMap: { M: 1, L: 2, T: -3 }, decompositions: [
+    { unit: "Btu/min", when: { peerHasAnyBase: ["Btu"] }, rank: 10 },
+    { unit: "kJ/s", when: { peerHasDimension: { M: 1, L: 2, T: -2 } }, rank: 5 },
+    { unit: "ft-lb_f/s", fallback: true, rank: 5 }
+  ] },
+  "kWh":            { baseScale: 3600000.0, symbol: "kWh", dimMap: { M: 1, L: 2, T: -2 }, decompositions: [{ unit: "kJ", rank: 3 }] },
+  "bar":            { baseScale: 100000.0, symbol: "bar", prefixes: "mk", dimMap: { M: 1, L: -1, T: -2 }, decompositions: [{ unit: "kN/m^2", rank: 4 }] },
   "litre":          { baseScale: 0.001, symbol: "L", prefixes: "mcd", dimMap: { L: 3 } },
   "gallon":         { baseScale: 0.003785411784, symbol: "gal", dimMap: { L: 3 } },
-  "rpm":            { baseScale: (2 * Math.PI) / 60, symbol: "rpm", dimMap: { T: -1 }, quantityKind: "cyclic-frequency" },
-  "hertz":          { baseScale: 2 * Math.PI, symbol: "Hz", prefixes: "kMG", dimMap: { T: -1 }, quantityKind: "cyclic-frequency" },
-  "cfm":            { baseScale: 0.3048**3 / 60, symbol: "cfm", dimMap: { L: 3, T: -1 } },
-  "gpm":            { baseScale: 0.003785411784 / 60, symbol: "gpm", dimMap: { L: 3, T: -1 } }
+  "rpm":            { baseScale: (2 * Math.PI) / 60, symbol: "rpm", dimMap: { T: -1 }, quantityKind: "cyclic-frequency", reciprocalBridge: { partnerDimension: { T: 1 } }, decompositions: [{ unit: "rev/min", rank: 3 }] },
+  "hertz":          { baseScale: 2 * Math.PI, symbol: "Hz", prefixes: "kMG", dimMap: { T: -1 }, quantityKind: "cyclic-frequency", reciprocalBridge: { partnerDimension: { T: 1 } } },
+  "cfm":            { baseScale: 0.3048**3 / 60, symbol: "cfm", dimMap: { L: 3, T: -1 }, decompositions: [{ unit: "ft^3/min", rank: 3 }] },
+  "gpm":            { baseScale: 0.003785411784 / 60, symbol: "gpm", dimMap: { L: 3, T: -1 }, decompositions: [{ unit: "gal/min", rank: 3 }] }
 };
 
 // Derive delta twins (zero offset, same linear scale) programmatically for every temperature scale
@@ -86,78 +113,577 @@ for (const [key, meta] of Object.entries(RAW_BASE_UNITS)) {
 
 export const BASE_UNITS = Object.freeze(BUILT_UNITS);
 
-export const SUBSTITUTION_GRAPH = Object.freeze({
-  "Watt": { num: ["Joule"], den: ["second"] },
-  "Joule": { num: ["newton", "meter"], den: [] },
-  "newton": { num: ["gram", "meter"], den: ["second", "second"] },
-  "Pascal": { num: ["newton"], den: ["meter", "meter"] },
-  "horsepower": { num: ["foot", "pound_force"], den: ["second"] },
-  "psi": { num: ["pound_force"], den: ["inch", "inch"] },
-  "psf": { num: ["pound_force"], den: ["foot", "foot"] },
-  "ksi": { num: ["kilo-pound_force"], den: ["inch", "inch"] }
-});
+const UNIT_FORM_PROFILES = Object.freeze([
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.LENGTH,
+    units: Object.freeze([
+      { unit: "mm", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "cm", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "m", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.AREA,
+    units: Object.freeze([
+      { unit: "mm^2", tokens: 1 },
+      { unit: "cm^2", tokens: 1 },
+      { unit: "m^2", tokens: 1 }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.SECOND_MOMENT_OF_AREA,
+    units: Object.freeze([
+      { unit: "mm^4", tokens: 1 },
+      { unit: "cm^4", tokens: 1 },
+      { unit: "m^4", tokens: 1 }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.THERMAL_EXPANSION,
+    units: Object.freeze([
+      { unit: "um/(m*Δ°C)", tokens: 3 },
+      { unit: "um/(m*ΔK)", tokens: 3 }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.FORCE,
+    units: Object.freeze([
+      { unit: "N", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kN", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kg*m/s^2", tokens: 4 }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.PRESSURE,
+    units: Object.freeze([
+      { unit: "kPa", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kN/m^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "bar", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "MPa", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "N/mm^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "Pa", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "N/m^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.STRESS,
+    units: Object.freeze([
+      { unit: "MPa", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "N/mm^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kPa", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "bar", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.MODULUS,
+    units: Object.freeze([
+      { unit: "GPa", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "MPa", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "N/mm^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.STIFFNESS,
+    units: Object.freeze([
+      { unit: "N/mm", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kN/m", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "N/m", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kgf/mm", tokens: 3, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.TIME,
+    units: Object.freeze([
+      { unit: "s", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "ms", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "min", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.FREQUENCY,
+    units: Object.freeze([
+      { unit: "Hz", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kHz", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.ACCELERATION,
+    units: Object.freeze([
+      { unit: "m/s^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.POWER,
+    units: Object.freeze([
+      { unit: "kW", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kJ/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "W", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "J/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "N-m/s", tokens: 3, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kg*m^2/s^3", tokens: 6, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.TORQUE,
+    units: Object.freeze([
+      { unit: "N-m", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kN-m", tokens: 2 },
+      { unit: "J", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.MASS,
+    units: Object.freeze([
+      { unit: "kg", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "g", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.ENERGY,
+    units: Object.freeze([
+      { unit: "kJ", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "J", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "N-m", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kWh", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.SPECIFIC_ENERGY,
+    units: Object.freeze([
+      { unit: "kJ/kg", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.MASS_FLOW,
+    units: Object.freeze([
+      { unit: "kg/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kg/min", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kg/h", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "g/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.VELOCITY,
+    units: Object.freeze([
+      { unit: "m/s", tokens: 2 },
+      { unit: "m/min", tokens: 2 }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.VOLUME,
+    units: Object.freeze([
+      { unit: "m^3", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "L", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.DENSITY,
+    units: Object.freeze([
+      { unit: "kg/m^3", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.VOLUME_FLOW,
+    units: Object.freeze([
+      { unit: "m^3/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "m^3/h", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "L/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "L/h", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.TEMPERATURE,
+    units: Object.freeze([
+      { unit: "K", tokens: 1, roles: ["picker", "sampler", "scale"]  },
+      { unit: "°C", tokens: 1, roles: ["picker", "sampler", "scale"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.SECTION_MODULUS,
+    units: Object.freeze([
+      { unit: "mm^3", tokens: 1, roles: ["scale"] },
+      { unit: "cm^3", tokens: 1, roles: ["scale"] }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.ROT_SPEED,
+    units: Object.freeze([
+      { unit: "rad/s", tokens: 2, roles: ["picker", "factor"] }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.ROT_SPEED,
+    units: Object.freeze([
+      { unit: "rad/s", tokens: 2, roles: ["picker", "factor"] }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.LENGTH,
+    units: Object.freeze([
+      { unit: "in", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "ft", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "yd", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.AREA,
+    units: Object.freeze([
+      { unit: "in^2", tokens: 1 },
+      { unit: "ft^2", tokens: 1 }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.SECOND_MOMENT_OF_AREA,
+    units: Object.freeze([
+      { unit: "in^4", tokens: 1 }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.THERMAL_EXPANSION,
+    units: Object.freeze([
+      { unit: "uin/(in*Δ°F)", tokens: 3 },
+      { unit: "uin/(in*Δ°R)", tokens: 3 }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.FORCE,
+    units: Object.freeze([
+      { unit: "lb_f", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kip", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.PRESSURE,
+    units: Object.freeze([
+      { unit: "psi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "lb_f/in^2"  },
+      { unit: "lb_f/in^2", tokens: 2 },
+      { unit: "psf", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "lb_f/ft^2"  },
+      { unit: "lb_f/ft^2", tokens: 2 },
+      { unit: "ksi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "kip/in^2"  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.STRESS,
+    units: Object.freeze([
+      { unit: "psi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "lb_f/in^2", tokens: 2 },
+      { unit: "ksi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.MODULUS,
+    units: Object.freeze([
+      { unit: "ksi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "psi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "lb_f/in^2", tokens: 2 }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.STIFFNESS,
+    units: Object.freeze([
+      { unit: "lb_f/in", tokens: 2 },
+      { unit: "lb_f/ft", tokens: 2 },
+      { unit: "kip/in", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.TIME,
+    units: Object.freeze([
+      { unit: "s", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "ms", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "min", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.FREQUENCY,
+    units: Object.freeze([
+      { unit: "Hz", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kHz", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.ACCELERATION,
+    units: Object.freeze([
+      { unit: "ft/s^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "in/s^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.MASS,
+    units: Object.freeze([
+      { unit: "lb_m", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.POWER,
+    units: Object.freeze([
+      { unit: "hp", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "Btu/min", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "Btu/h", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "ft-lb_f/s", tokens: 3, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "ft-lb_f/min", tokens: 3, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.TORQUE,
+    units: Object.freeze([
+      { unit: "lb_f-in", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "lb_f-ft", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.ENERGY,
+    units: Object.freeze([
+      { unit: "in-lb_f", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "ft-lb_f", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "Btu", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.SPECIFIC_ENERGY,
+    units: Object.freeze([
+      { unit: "Btu/lb_m", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.MASS_FLOW,
+    units: Object.freeze([
+      { unit: "lb_m/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "lb_m/min", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "lb_m/h", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.VELOCITY,
+    units: Object.freeze([
+      { unit: "ft/min", tokens: 2 },
+      { unit: "ft/s", tokens: 2 }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.VOLUME,
+    units: Object.freeze([
+      { unit: "ft^3", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.DENSITY,
+    units: Object.freeze([
+      { unit: "lb_m/ft^3", tokens: 2 }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.VOLUME_FLOW,
+    units: Object.freeze([
+      { unit: "cfm", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "gpm", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "ft^3/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.TEMPERATURE,
+    units: Object.freeze([
+      { unit: "°F", tokens: 1, roles: ["picker", "sampler", "scale"]  },
+      { unit: "°R", tokens: 1, roles: ["picker", "sampler", "scale"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.ROT_SPEED,
+    units: Object.freeze([
+      { unit: "rad/s", tokens: 2, roles: ["picker", "factor"] }
+    ])
+  })
+]);
 
-// First-match lookup tables over the frozen BASE_UNITS (same precedence as a linear find).
+
+const SHARED_FORM_ROLES = Object.freeze(["picker", "sampler", "scale"]);
+const UNIT_FORM_RECORDS = new Map();
+for (const profile of UNIT_FORM_PROFILES) {
+  for (const definition of profile.units) {
+    const form = typeof definition === "string" ? { unit: definition } : definition;
+    const key = [profile.system, profile.dimension, form.unit].join("|");
+    const existing = UNIT_FORM_RECORDS.get(key);
+    if (!existing) {
+      UNIT_FORM_RECORDS.set(key, {
+        unit: form.unit,
+        system: profile.system,
+        dimension: profile.dimension,
+        roles: [...new Set(form.roles || SHARED_FORM_ROLES)],
+        tokens: form.tokens || 1,
+        expression: form.expression || null
+      });
+      continue;
+    }
+    if (existing.tokens !== (form.tokens || 1)) {
+      throw new Error(`Conflicting unit-form complexity metadata for "${form.unit}" in ${profile.system}/${profile.dimension}`);
+    }
+    if (existing.expression && form.expression && existing.expression !== form.expression) {
+      throw new Error(`Conflicting registered expressions for unit form "${form.unit}"`);
+    }
+    existing.expression ||= form.expression || null;
+    existing.roles = [...new Set([
+      ...existing.roles,
+      ...(form.roles || SHARED_FORM_ROLES)
+    ])];
+  }
+}
+export const UNIT_FORM_REGISTRY = Object.freeze(
+  [...UNIT_FORM_RECORDS.values()].map(form => Object.freeze({
+    ...form,
+    roles: Object.freeze(form.roles)
+  }))
+);
+const UNIT_FORMS_BY_TOKEN = new Map();
+for (const form of UNIT_FORM_REGISTRY) {
+  if (form.expression && !UNIT_FORMS_BY_TOKEN.has(form.unit)) UNIT_FORMS_BY_TOKEN.set(form.unit, form);
+}
+
+export const SUBSTITUTION_GRAPH = Object.freeze(Object.fromEntries(
+  Object.entries(BASE_UNITS)
+    .filter(([, meta]) => Array.isArray(meta.decompositions) && meta.decompositions.length)
+    .map(([unit, meta]) => [unit, Object.freeze(meta.decompositions.map(edge => Object.freeze({ ...edge })))] )
+));
+
+/**
+ * Every spelling that the registry declares as a unit representation.
+ * Dimension hints preserve context-sensitive aliases such as "lb".
+ * Consumers use this projection rather than maintaining private unit lists.
+ */
+
+const REGISTERED_UNIT_REFERENCES = [];
+const REGISTERED_UNIT_REFERENCE_BY_KEY = new Map();
+function registerUnitReference(unit, dimension = null, roles = []) {
+  const key = `${unit}| ${dimension || ""}`;
+  const existing = REGISTERED_UNIT_REFERENCE_BY_KEY.get(key);
+  if (existing) {
+    existing.roles = [...new Set([...existing.roles, ...roles])];
+    return;
+  }
+  const reference = { unit, dimension, roles: [...new Set(roles)] };
+  REGISTERED_UNIT_REFERENCE_BY_KEY.set(key, reference);
+  REGISTERED_UNIT_REFERENCES.push(reference);
+}
+for (const meta of Object.values(BASE_UNITS)) {
+  // Absolute temperature points are affine coordinates, not multiplicative
+  // conversion factors. Linear units and intervals remain factor-capable.
+  const factorRoles = meta.dimMap?.Th && !meta.isDelta ? [] : ["factor"];
+  registerUnitReference(meta.symbol, null, factorRoles);
+  for (const code of meta.prefixes || "") registerUnitReference(`${code}${meta.symbol}`, null, factorRoles);
+  for (const rawAlias of meta.aliases || []) {
+    const alias = typeof rawAlias === "string" ? { token: rawAlias } : rawAlias;
+    for (const dimension of alias.dimensions || [null]) {
+      registerUnitReference(alias.token, dimension, factorRoles);
+    }
+  }
+}
+for (const form of UNIT_FORM_REGISTRY) {
+  registerUnitReference(form.unit, form.dimension, form.roles);
+}
+for (const meta of Object.values(BASE_UNITS)) {
+  for (const edge of meta.decompositions || []) registerUnitReference(edge.unit, null, ["decomposition"]);
+}
+for (const reference of REGISTERED_UNIT_REFERENCES) {
+  Object.freeze(reference.roles);
+  Object.freeze(reference);
+}
+Object.freeze(REGISTERED_UNIT_REFERENCES);
+export function getRegisteredUnitReferences() {
+  return REGISTERED_UNIT_REFERENCES;
+}
+
+
+// Token aliases and prefix permissions are projections of the physical unit registry.
 const EXACT_BASE_BY_NAME = new Map();
 const PREFIXED_BASE_BY_NAME = new Map();
-for (const bKey of Object.keys(BASE_UNITS)) {
-  const meta = BASE_UNITS[bKey];
+const ALIASES_BY_NAME = new Map();
+for (const [base, meta] of Object.entries(BASE_UNITS)) {
   if (meta.isDelta) continue;
-  for (const name of [bKey, meta.symbol]) {
-    if (!EXACT_BASE_BY_NAME.has(name)) EXACT_BASE_BY_NAME.set(name, bKey);
-    if (!meta.dimMap?.Th && !PREFIXED_BASE_BY_NAME.has(name)) PREFIXED_BASE_BY_NAME.set(name, bKey);
+  for (const name of [base, meta.symbol]) {
+    if (!EXACT_BASE_BY_NAME.has(name)) EXACT_BASE_BY_NAME.set(name, base);
+    if (!meta.dimMap?.Th && !PREFIXED_BASE_BY_NAME.has(name)) PREFIXED_BASE_BY_NAME.set(name, base);
+  }
+  for (const rawAlias of meta.aliases || []) {
+    const alias = typeof rawAlias === "string" ? { token: rawAlias } : rawAlias;
+    const entries = ALIASES_BY_NAME.get(alias.token) || [];
+    entries.push({ ...alias, base });
+    ALIASES_BY_NAME.set(alias.token, entries);
+    if (!meta.dimMap?.Th && !PREFIXED_BASE_BY_NAME.has(alias.token)) PREFIXED_BASE_BY_NAME.set(alias.token, base);
   }
 }
 
 export const findExactBase = name => EXACT_BASE_BY_NAME.get(name);
 export const findPrefixedBase = name => PREFIXED_BASE_BY_NAME.get(name);
-
-// SSOT: a prefix is valid only if the registry entry lists its code in `prefixes`.
 const prefixAllowed = (baseKey, code) => !!BASE_UNITS[baseKey]?.prefixes?.includes(code);
 
-function resolveBaseStem(stem, dimension = null) {
-  if (stem === "hr") return { prefix: null, base: "hour" };
-  if (stem === "kip" || stem === "kips" || stem === "klb") return { prefix: "kilo", base: "pound_force" };
-  if (stem === "kg") return { prefix: "kilo", base: "gram" };
-  if (stem === "g") return { prefix: null, base: "gram" };
-  if (stem === "N") return { prefix: null, base: "newton" };
-
-  if (stem === "lb") {
-    if (
-      dimension === DIMENSIONS.MASS ||
-      dimension === DIMENSIONS.MASS_FLOW ||
-      dimension === DIMENSIONS.DENSITY ||
-      dimension === DIMENSIONS.SPECIFIC_ENERGY ||
-      dimension === DIMENSIONS.SPECIFIC_CONSUMPTION
-    ) {
-      return { prefix: null, base: "pound_mass" };
-    }
-    return { prefix: null, base: "pound_force" };
-  }
-
-  const foundExact = EXACT_BASE_BY_NAME.get(stem);
-  if (foundExact) return { prefix: null, base: foundExact };
-
-  for (const [pCode, pMeta] of Object.entries(PREFIXES)) {
-    if (stem.startsWith(pCode) && stem.length > pCode.length) {
-      const possibleBase = stem.slice(pCode.length);
-      if (possibleBase === "lb") {
-        const lbBase = dimension === DIMENSIONS.MASS ? "pound_mass" : "pound_force";
-        return { prefix: pMeta.name, base: lbBase };
-      }
-      const foundBase = PREFIXED_BASE_BY_NAME.get(possibleBase);
-      if (foundBase && prefixAllowed(foundBase, pCode)) return { prefix: pMeta.name, base: foundBase };
-    }
-  }
-
-  return null;
+function resolveRegisteredBaseName(name, dimension = null) {
+  const exact = EXACT_BASE_BY_NAME.get(name);
+  if (exact) return { prefix: null, base: exact };
+  const candidates = ALIASES_BY_NAME.get(name) || [];
+  const selected = candidates.find(alias => alias.dimensions?.includes(dimension))
+    || candidates.find(alias => !alias.dimensions);
+  return selected ? { prefix: selected.prefix || null, base: selected.base } : null;
 }
 
-function resolveTempAtom(body) {
-  if (body === "F" || body === "°F") return "Fahrenheit";
-  if (body === "C" || body === "°C") return "Celsius";
-  if (body === "R" || body === "°R") return "Rankine";
-  if (body === "K") return "Kelvin";
+function resolveBaseStem(stem, dimension = null) {
+  const direct = resolveRegisteredBaseName(stem, dimension);
+  if (direct) return direct;
+  for (const [pCode, pMeta] of Object.entries(PREFIXES)) {
+    if (!stem.startsWith(pCode) || stem.length <= pCode.length) continue;
+    const foundBase = resolveRegisteredBaseName(stem.slice(pCode.length), dimension);
+    if (foundBase && !foundBase.prefix && prefixAllowed(foundBase.base, pCode)) {
+      return { prefix: pMeta.name, base: foundBase.base };
+    }
+  }
   return null;
 }
 
@@ -174,53 +700,22 @@ export function resolveUnitToken(tokenBody, dimension = null) {
 }
 
 export function resolveUnitTokenUncached(tokenBody, dimension = null) {
-  if (tokenBody === "%" || tokenBody === "\\%") return { prefix: null, base: "percent" };
-  if (tokenBody === "°" || tokenBody === "deg") return { prefix: null, base: "deg" };
-
   if (tokenBody.startsWith("Δ")) {
-    const pointBase = resolveTempAtom(tokenBody.slice(1));
-    if (pointBase && BASE_UNITS[pointBase]?.deltaCompanion) {
-      return { prefix: null, base: BASE_UNITS[pointBase].deltaCompanion };
+    const point = resolveBaseStem(tokenBody.slice(1), dimension);
+    const pointMeta = point && BASE_UNITS[point.base];
+    if (pointMeta?.deltaCompanion && !point.prefix) {
+      return { prefix: null, base: pointMeta.deltaCompanion };
     }
     return { prefix: null, base: tokenBody };
   }
-
-  const tempBase = resolveTempAtom(tokenBody);
-  if (tempBase) return { prefix: null, base: tempBase };
-
-  // General _m / _f suffix + legacy compact gravitational aliases (lbm, lbf, kgf, gf, klbm, klbf)
-  const suffixMatch = tokenBody.match(/^(.+)_(m|f)$/) || tokenBody.match(/^(lb|klb|kg|g)(m|f)$/);
-  if (suffixMatch) {
-    const [, rawStem, suffix] = suffixMatch;
-    const stemDim = suffix === "m" ? DIMENSIONS.MASS : DIMENSIONS.FORCE;
-    const resolvedStem = resolveBaseStem(rawStem, stemDim);
-    if (resolvedStem && BASE_UNITS[resolvedStem.base]) {
-      const baseMeta = BASE_UNITS[resolvedStem.base];
-      if (suffix === "m") {
-        if (baseMeta.forceCompanion) return resolvedStem;
-        if (baseMeta.massCompanion) return { prefix: resolvedStem.prefix, base: baseMeta.massCompanion };
-      } else if (suffix === "f") {
-        if (baseMeta.massCompanion) return resolvedStem;
-        if (baseMeta.forceCompanion) return { prefix: resolvedStem.prefix, base: baseMeta.forceCompanion };
-      }
-    }
-    return { prefix: null, base: tokenBody };
-  }
-
+  const form = UNIT_FORMS_BY_TOKEN.get(tokenBody);
+  if (form) return { expression: form.expression };
   return resolveBaseStem(tokenBody, dimension) || { prefix: null, base: tokenBody };
 }
 
 export function parseUnitToSemanticAST(uName, dimension = null) {
   if (!uName || uName === "dimless" || uName === "ratio") return [];
-  if (uName === "psi") return [{ prefix: null, base: "pound_force", power: 1 }, { prefix: null, base: "inch", power: -2 }];
-  if (uName === "psf") return [{ prefix: null, base: "pound_force", power: 1 }, { prefix: null, base: "foot", power: -2 }];
-  if (uName === "ksi") return [{ prefix: "kilo", base: "pound_force", power: 1 }, { prefix: null, base: "inch", power: -2 }];
-  if (uName === "rpm") return [{ prefix: null, base: "rev", power: 1 }, { prefix: null, base: "minute", power: -1 }];
-  if (uName === "cfm") return [{ prefix: null, base: "foot", power: 3 }, { prefix: null, base: "minute", power: -1 }];
-  if (uName === "gpm") return [{ prefix: null, base: "gallon", power: 1 }, { prefix: null, base: "minute", power: -1 }];
-
-  const ast = parseUnitAST(uName, dimension);
-  return flattenUnitAST(ast);
+  return flattenUnitAST(parseUnitAST(uName, dimension));
 }
 
 export function getUnitOffset(uName, dimension = null) {
@@ -270,16 +765,7 @@ export function semanticASTToTex(factors, inline = false, cancelMode = "none") {
   const isIdxCancelled = (idx) =>
     cancelMode === "component" || (isSet && cancelMode.has(idx));
 
-  if (factors.length === 1 && factors[0].base === "percent" && factors[0].power === 1) {
-    const shouldCancel = cancelMode === "whole" || isIdxCancelled(0);
-    return shouldCancel ? "\\cancel{\\text{\\%}}" : "\\text{\\%}";
-  }
-  if (factors.length === 1 && factors[0].base === "deg" && factors[0].power === 1) {
-    const shouldCancel = cancelMode === "whole" || isIdxCancelled(0);
-    return shouldCancel ? "\\cancel{°}" : "°";
-  }
-
-  const prefixSymbols = { pico: "p", nano: "n", micro: "u", milli: "m", centi: "c", deci: "d", kilo: "k", mega: "M", giga: "G" };
+  const prefixSymbols = PREFIX_SYMBOLS;
   const numStrs = [];
   const denStrs = [];
 
@@ -347,10 +833,8 @@ export function getSemanticScale(factors) {
   factors.forEach(f => {
     const meta = BASE_UNITS[f.base] || { baseScale: 1.0 };
     let factor = meta.baseScale || 1.0;
-    if (f.prefix && PREFIXES[Object.keys(PREFIXES).find(k => PREFIXES[k].name === f.prefix)]) {
-      const pKey = Object.keys(PREFIXES).find(k => PREFIXES[k].name === f.prefix);
-      factor *= PREFIXES[pKey].scale;
-    }
+    const prefixCode = PREFIX_SYMBOLS[f.prefix];
+    if (prefixCode) factor *= PREFIXES[prefixCode].scale;
     scale *= Math.pow(factor, f.power);
   });
   return scale;

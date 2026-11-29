@@ -22,6 +22,29 @@ describe("formatPairConversion with parenthesised rate targets", () => {
     for (const s of conv.scalars) assert.ok(isCanonicalScaleFactor(s), `alien scalar ${s}`);
   });
 
+
+  test("Atomic power units use their registered prefix-specific rate decompositions", () => {
+    for (const unit of ["W", "kW"]) {
+      const conv = formatPairConversion(unit, "Btu/h");
+      assert.equal(conv.isDecomposed, true, `${unit} must decompose through its registered rate edge`);
+      assert.ok(conv.scalars.length >= 2);
+      for (const scalar of conv.scalars) {
+        assert.ok(isCanonicalScaleFactor(scalar), `${unit}: non-canonical scalar ${scalar}`);
+      }
+    }
+  });
+
+  test("Contextual horsepower decomposition reads the peer unit in either direction", () => {
+    const toBtu = formatPairConversion("hp", "Btu/h");
+    const fromBtu = formatPairConversion("Btu/h", "hp");
+    for (const conv of [toBtu, fromBtu]) {
+      assert.equal(conv.isDecomposed, true);
+      assert.ok(conv.scalars.includes(60),
+        "the Btu/min edge should reduce the numerator to identity and leave the hour/minute factor");
+      for (const scalar of conv.scalars) assert.ok(isCanonicalScaleFactor(scalar));
+    }
+  });
+
   test("a '1/(...)' target is not split into a unit-less numerator", () => {
     const conv = formatPairConversion("1/min", "1/(s)");
     for (const s of conv.scalars) assert.ok(isCanonicalScaleFactor(s), `alien scalar ${s}`);

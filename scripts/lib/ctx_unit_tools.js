@@ -18,8 +18,7 @@ import {
 } from "../../src/cas/units/index.js";
 import { DIMENSIONS } from "../../src/core/dimensions.js";
 import { CONSTANTS_DB } from "../../src/core/constants_registry.js";
-import { DIMENSION_TOKEN_PALETTES } from "../../src/core/unit_token_palettes.js";
-import { COUPLED_VARIABLE_GROUPS } from "../../src/core/unit_sampler.js";
+import { DIMENSION_TOKEN_PALETTES, COUPLED_VARIABLE_GROUPS } from "../../src/core/unit_sampler.js";
 import { clip, formatResult } from "./ctx_output.js";
 
 const dimVec = (dimMap) =>

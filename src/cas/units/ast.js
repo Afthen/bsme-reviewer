@@ -64,13 +64,10 @@ export function parseUnitAST(exprStr, dimension = null) {
     if (tok.type === "id" || tok.type === "op") {
       const val = consume().val;
       const resolved = resolveUnitToken(val, dimension);
-      return {
-        type: "unit",
-        prefix: resolved.prefix,
-        base: resolved.base,
-        raw: val,
-        power: 1
-      };
+      if (resolved.expression) {
+        return { type: "group", expr: parseUnitAST(resolved.expression, dimension), raw: val };
+      }
+      return { type: "unit", prefix: resolved.prefix, base: resolved.base, raw: val, power: 1 };
     }
     return null;
   }
@@ -82,8 +79,14 @@ export function parseUnitAST(exprStr, dimension = null) {
       const right = parsePrimary();
       let pVal = 1;
       if (right && right.type === "num") pVal = parseFloat(right.val);
-      if (left && left.type === "unit") left.power *= pVal;
-      else left = { type: "binary", op: "^", left, right };
+      const applyPower = node => {
+        if (!node) return node;
+        if (node.type === "unit") return { ...node, power: node.power * pVal };
+        if (node.type === "group") return { ...node, expr: applyPower(node.expr) };
+        if (node.type === "binary") return { ...node, left: applyPower(node.left), right: applyPower(node.right) };
+        return { type: "binary", op: "^", left: node, right };
+      };
+      left = applyPower(left);
     }
     return left;
   }
