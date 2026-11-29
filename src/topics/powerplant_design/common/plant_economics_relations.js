@@ -3,9 +3,10 @@
  * Derivation references are supplied with the selected numerical integration relation.
  */
 import { defineRelation } from "../../../core/relation_builder.js";
+import { DEFAULT_QUADRATURE_METHOD } from "../../../core/numerical_quadrature.js";
 
 export function createPlantEconomicsRelations({
-  quadratureRelationId = "eq_load_quadrature_trapezoidal"
+  quadratureRelationId = "eq_load_quadrature_" + DEFAULT_QUADRATURE_METHOD
 } = {}) {
   return Object.freeze([
     defineRelation({
