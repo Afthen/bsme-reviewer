@@ -202,7 +202,7 @@ export function renderMcqSetupView(stage, context) {
   totalBadge.textContent = `Total: ${getSelectedQuestionCount()}`;
   countHeader.append(countLabel, totalBadge);
   countSection.appendChild(countHeader);
-  countSection.appendChild(buildBatchCountSection(context, () => {
+  countSection.appendChild(renderMcqBatchCountSection(context, () => {
     totalBadge.textContent = `Total: ${getSelectedQuestionCount()}`;
   }));
   card.appendChild(countSection);
