@@ -296,7 +296,8 @@ test("every taxonomy level is recursively sorted from lowest to highest mastery"
 
     // Expand the higher-mastery topic and verify its equation leaves sort too.
     const shaftKeys = topicNodes.find(node => treeNodeLabel(node) === "Shaft Keys");
-    disclosureFor(shaftKeys).click();
+    // Expansion state is shared across renders, so only open this node when needed.
+    if (childTreeNodes(shaftKeys).length === 0) disclosureFor(shaftKeys).click();
     const expandedShaftKeys = host.querySelectorAll(".topic-mastery-topic")
       .find(node => node.dataset.nodeId === "topic:keys_shaft_keys");
     assert.deepEqual(childTreeNodes(expandedShaftKeys).map(treeNodeLabel), [
