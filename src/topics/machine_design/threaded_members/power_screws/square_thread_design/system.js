@@ -25,7 +25,8 @@ export function createSquarePowerScrewSystem({ sys = "SI" } = {}) {
   const lead_m = isUS ? lead : convertUnitValue(lead, "mm", "m");
   const T_raise = W * meanDiameter_m / 2 * Math.tan(alpha_raise_rad);
   const T_lower = W * meanDiameter_m / 2 * Math.tan(alpha_lower_rad);
-  const eta = W * lead_m / (T_raise * theta_cycle);
+  const theta_cycle_rad = convertUnitValue(theta_cycle, "rev", "rad");
+  const eta = W * lead_m / (T_raise * theta_cycle_rad);
   const m_lock = mu - Math.tan(convertUnitValue(lambda, "°", "rad"));
 
   const _u = isUS ? {
