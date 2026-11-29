@@ -11,7 +11,7 @@ import { isolateVariable } from "../cas/algebra.js";
 import { evaluatePhysicalAST } from "../cas/units/index.js";
 import { phi, fib, FADING_THRESHOLD } from "../mastery/index.js";
 import { buildProblemStatement } from "./problem_statement.js";
-export { buildProblemStatement } from "./problem_statement.js";
+export { buildProblemStatement };
 import {
   applyProblemUnitSampling, planProblemUnits, sampleSystemMode,
   findCoupledGroup, smallerUnitsFor, largerUnitsFor, retainsSufficientSigFigs, snapClean
