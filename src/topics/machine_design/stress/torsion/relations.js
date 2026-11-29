@@ -16,64 +16,88 @@ const TORSION_FOUNDATION_EQUATIONS = Object.freeze([
     mastery: false,
     canonicalTex: "\\gamma(\\rho) = \\frac{\\rho\\theta}{L_1}"
   }),
-  defineFormula({
+  defineEquation({
     id: "eq_torsion_shear_hookes_law",
     name: "Linear-Elastic Shear Constitutive Law",
+    kind: "definition",
+    mastery: false,
     canonicalTex: "\\tau(\\rho) = G_1\\gamma(\\rho)"
   }),
-  defineFormula({
+  defineEquation({
     id: "eq_torsion_torque_resultant",
     name: "Torque Resultant of Cross-Sectional Shear Stress",
+    kind: "definition",
+    mastery: false,
     canonicalTex: "T_1 = \\int_A \\tau(\\rho)\\,\\rho\\,dA"
   }),
-  defineFormula({
+  defineEquation({
     id: "eq_torsion_polar_moment_definition",
     name: "Polar Second Moment of Area Definition",
+    kind: "definition",
+    mastery: false,
     canonicalTex: "J_1 = \\int_A \\rho^2\\,dA"
   }),
-  defineFormula({
+  defineEquation({
     id: "eq_torsion_substituted_torque_integral",
     name: "Torque Integral After Applying the Shear Law",
+    kind: "definition",
+    mastery: false,
     canonicalTex: "T_1 = \\frac{G_1\\theta}{L_1}\\int_A \\rho^2\\,dA"
   }),
-  defineFormula({
+  defineEquation({
     id: "eq_torsion_integrated_torque_twist",
     name: "Elastic Circular-Shaft Torque-Twist Relation",
+    kind: "definition",
+    mastery: false,
     canonicalTex: "T_1 = \\frac{G_1J_1\\theta}{L_1}"
   }),
-  defineFormula({
+  defineEquation({
     id: "eq_torsion_stress_distribution",
     name: "Elastic Circular-Shaft Shear-Stress Distribution",
+    kind: "definition",
+    mastery: false,
     canonicalTex: "\\tau(\\rho) = \\frac{T_1\\rho}{J_1}"
   }),
-  defineFormula({
+  defineEquation({
     id: "eq_torsion_annular_area_element",
     name: "Differential Area of a Circular Annulus",
+    kind: "definition",
+    mastery: false,
     canonicalTex: "dA = 2\\pi\\rho\\,d\\rho"
   }),
-  defineFormula({
+  defineEquation({
     id: "eq_torsion_solid_polar_integral",
     name: "Solid-Circle Polar Moment Integral",
+    kind: "definition",
+    mastery: false,
     canonicalTex: "J_1 = 2\\pi\\int_0^{r_1} \\rho^3\\,d\\rho"
   }),
-  defineFormula({
+  defineEquation({
     id: "eq_torsion_solid_polar_eval_radius",
     name: "Evaluated Solid-Circle Polar Moment Integral",
+    kind: "definition",
+    mastery: false,
     canonicalTex: "J_1 = \\frac{\\pi r_1^4}{2}"
   }),
-  defineFormula({
+  defineEquation({
     id: "eq_torsion_solid_polar_substitution",
     name: "Solid-Circle Polar Moment in Diameter Form Before Simplification",
+    kind: "definition",
+    mastery: false,
     canonicalTex: "J_1 = \\frac{\\pi}{2}\\left(\\frac{d_1}{2}\\right)^4"
   }),
-  defineFormula({
+  defineEquation({
     id: "eq_torsion_polar_section_modulus_definition",
     name: "Polar Section Modulus Definition",
+    kind: "definition",
+    mastery: false,
     canonicalTex: "Z_{p1} = \\frac{J_1}{r_1}"
   }),
-  defineFormula({
+  defineEquation({
     id: "eq_torsion_solid_section_modulus_substitution",
     name: "Solid Polar Section Modulus Before Simplification",
+    kind: "definition",
+    mastery: false,
     canonicalTex: "Z_{p1} = \\frac{\\pi d_1^4/32}{d_1/2}"
   })
 ]);
