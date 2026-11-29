@@ -1,12 +1,22 @@
 /**
  * src/ui/formula_derivation_view.js
- * Renders authored physical derivations for canonical governing relations.
- * This is deliberately separate from the CAS numeric-substitution derivation.
+ * Renders authored physical derivations by resolving formula IDs against the topic catalog.
+ * Equation text is stored once in the catalog; derivation metadata only references it.
  */
 
-export function renderFormulaDerivation(derivation) {
+export function renderFormulaDerivation(derivation, formulaCatalog = []) {
   if (!derivation || !Array.isArray(derivation.steps) || derivation.steps.length === 0) {
     return null;
+  }
+  if (!Array.isArray(formulaCatalog)) {
+    throw new TypeError("Formula derivation rendering requires a formula catalog array.");
+  }
+
+  const formulasById = new Map();
+  for (const formula of formulaCatalog) {
+    if (!formula || typeof formula.id !== "string" ||
+        typeof formula.canonicalTex !== "string" || !formula.canonicalTex.trim()) continue;
+    formulasById.set(formula.id, formula);
   }
 
   const section = document.createElement("section");
@@ -39,12 +49,19 @@ export function renderFormulaDerivation(derivation) {
 
   derivation.steps.forEach((step, index) => {
     if (!step || typeof step !== "object") return;
+    const formula = formulasById.get(step.formulaId);
+    if (!formula) {
+      throw new Error(
+        `Formula derivation "${derivation.title || "untitled"}" references missing formula [${step.formulaId}].`
+      );
+    }
+
     const stepEl = document.createElement("div");
     stepEl.className = "formula-derivation-step";
 
     const label = document.createElement("h5");
     label.className = "formula-derivation-step-label";
-    label.textContent = step.label || `Derivation step ${index + 1}`;
+    label.textContent = step.label || formula.name || `Derivation step ${index + 1}`;
     stepEl.appendChild(label);
 
     if (step.explanation) {
@@ -54,12 +71,10 @@ export function renderFormulaDerivation(derivation) {
       stepEl.appendChild(explanation);
     }
 
-    if (typeof step.tex === "string" && step.tex.trim()) {
-      const equation = document.createElement("div");
-      equation.className = "formula-derivation-equation";
-      equation.textContent = `$$${step.tex}$$`;
-      stepEl.appendChild(equation);
-    }
+    const equation = document.createElement("div");
+    equation.className = "formula-derivation-equation";
+    equation.textContent = `$$${formula.canonicalTex}$$`;
+    stepEl.appendChild(equation);
 
     section.appendChild(stepEl);
   });
