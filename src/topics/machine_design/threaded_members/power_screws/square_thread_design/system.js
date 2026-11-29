@@ -3,7 +3,6 @@
  * Collar friction is omitted to match the relation model.
  */
 import { SQUARE_POWER_SCREW_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../../cas/units/index.js";
 
 export function createSquarePowerScrewSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -12,7 +11,7 @@ export function createSquarePowerScrewSystem({ sys = "SI" } = {}) {
   const d_o = isUS ? 2.0 : 50; // in or mm
   const p = isUS ? 0.3125 : 8; // in or mm
   const n_starts = 2;
-  const theta_cycle = convertUnitValue(1, "rev", "rad");
+  const theta_cycle = 1;
   const d_m = d_o - p / 2;
   const lead = n_starts * p;
   const lambda = convertUnitValue(Math.atan(lead / (Math.PI * d_m)), "rad", "°");
@@ -31,7 +30,7 @@ export function createSquarePowerScrewSystem({ sys = "SI" } = {}) {
 
   const _u = isUS ? {
     W: "lb_f", d_o: "in", d_m: "in", p: "in", n_starts: "dimless",
-    lead: "in", theta_cycle: "rad", lambda: "°", mu: "dimless", phi_f: "°",
+    lead: "in", theta_cycle: "rev", lambda: "°", mu: "dimless", phi_f: "°",
     alpha_raise: "°", alpha_lower: "°", T_raise: "lb-in",
     T_lower: "lb-in", eta: "dimless", m_lock: "dimless"
   } : {
