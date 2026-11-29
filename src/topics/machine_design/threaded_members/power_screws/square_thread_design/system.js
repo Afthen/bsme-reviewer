@@ -14,7 +14,7 @@ export function createSquarePowerScrewSystem({ sys = "SI" } = {}) {
   const d_m = d_o - p / 2;
   const lead = n_starts * p;
   const lambda = Math.atan(lead / (Math.PI * d_m)) * 180 / Math.PI;
-  const mu = 0.15;
+  const mu = 0.15; // assumed thread-friction input for this example, not a universal material constant
   const raiseRatio = (lead + Math.PI * mu * d_m) / (Math.PI * d_m - mu * lead);
   const lowerRatio = (Math.PI * mu * d_m - lead) / (Math.PI * d_m + mu * lead);
   const T_raise = isUS
