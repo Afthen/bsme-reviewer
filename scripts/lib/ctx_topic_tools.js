@@ -28,11 +28,11 @@ export async function handleGraph(arg, { remaining }) {
 
   const lines = [];
   lines.push(`Topic: ${topic.id} (System: ${sys})`);
-  lines.push(`Variables: ${Object.keys(topic.varsDb).length} | Relations: ${topic.relations.length}`);
+  lines.push(`Variables: ${Object.keys(topic.varsDb).length} | Relations: ${topic.solverRelations.length}`);
 
   if (!opts.givens) {
     lines.push("\n--- Bipartite Graph Summary ---");
-    for (const rel of topic.relations) {
+    for (const rel of topic.solverRelations) {
       const activeVariant = rel.variants?.[sys] || null;
       const nodes = activeVariant?.nodes || rel.nodes || [];
       const formula = activeVariant?.baseFormula || rel.baseFormula || "";
@@ -45,11 +45,11 @@ export async function handleGraph(arg, { remaining }) {
   lines.push(`Givens: [${givens.join(", ")}]`);
 
   if (opts.target) {
-    const reachable = canSolveTarget(givens, opts.target, topic.relations, S);
+    const reachable = canSolveTarget(givens, opts.target, topic.solverRelations, S);
     lines.push(`Target: ${opts.target} -> Reachable: ${reachable ? "YES" : "NO"}`);
   }
 
-  const steps = solveDAG(givens, S, topic.relations, topic.varsDb);
+  const steps = solveDAG(givens, S, topic.solverRelations, topic.varsDb);
   lines.push(`\nUnrolled Solution Path (${steps.length} steps):`);
   if (!steps.length) {
     lines.push("  (no relations fired from the provided givens)");
@@ -86,7 +86,7 @@ export async function handleTopic(arg, { remaining }) {
   }
 
   lines.push("\n--- Relations ---");
-  for (const rel of topic.relations) {
+  for (const rel of topic.solverRelations) {
     const f = rel.baseFormula || (rel.canonical ? `${rel.canonical.lhs} = ${rel.canonical.rhs}` : "");
     const req = rel.requiredUnits ? ` [requiredUnits: ${JSON.stringify(rel.requiredUnits)}]` : "";
     const vars = rel.variants ? ` [variants: ${Object.keys(rel.variants).join(",")}]` : "";
