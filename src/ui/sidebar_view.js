@@ -90,7 +90,6 @@ export function initSidebarView(currentRelations = [], getMastery = () => 0, all
   activeAllRelations = allSelectedRelations && allSelectedRelations.length > 0 ? allSelectedRelations : currentRelations;
   activeGetMastery = getMastery;
 
-  renderMasteryView();
   if (isInitialized) return;
 
   const drawer = document.getElementById("sidebar-drawer");
@@ -106,7 +105,6 @@ export function initSidebarView(currentRelations = [], getMastery = () => 0, all
     } else {
       drawer.classList.add("open");
       overlay.classList.add("active");
-      renderMasteryView();
     }
   }
 
