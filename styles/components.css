@@ -356,14 +356,64 @@ aside.open { transform: translateX(0); }
   font-size: 0.75rem;
   padding: 0;
 }
-.topic-mastery-disclosure:hover { color: var(--accent-math); }
+.topic-mastery-disclosure:hover { color: var(--text); }
 .topic-mastery-checkbox {
   width: 0.88rem;
   height: 0.88rem;
   flex: 0 0 0.88rem;
   margin: 0;
-  accent-color: var(--accent-math);
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
+  background: transparent;
+  border: 1.5px solid var(--text-dim);
+  border-radius: 3px;
   cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+.topic-mastery-checkbox:hover { border-color: var(--text-muted); }
+.topic-mastery-checkbox:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
+/* checked = white, partial (indeterminate) = grey, unchecked = empty outline */
+.topic-mastery-checkbox:checked {
+  background: var(--text);
+  border-color: var(--text);
+}
+.topic-mastery-checkbox:indeterminate {
+  background: var(--text-muted);
+  border-color: var(--text-muted);
+}
+.topic-mastery-checkbox::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--panel);
+  transform: scale(0);
+  transition: transform 0.1s ease;
+}
+.topic-mastery-checkbox:checked::after {
+  clip-path: polygon(14% 44%, 0 59%, 38% 100%, 100% 17%, 85% 4%, 37% 69%);
+  transform: scale(1);
+}
+.topic-mastery-checkbox:indeterminate::after {
+  clip-path: polygon(0 40%, 100% 40%, 100% 62%, 0 62%);
+  transform: scale(1);
+}
+@media (forced-colors: active) {
+  .topic-mastery-checkbox {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+  }
+  .topic-mastery-checkbox:checked {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .topic-mastery-checkbox:indeterminate {
+    background: ButtonText;
+    border-color: ButtonText;
+  }
+  .topic-mastery-checkbox:checked::after { background: HighlightText; }
+  .topic-mastery-checkbox:indeterminate::after { background: Canvas; }
 }
 .topic-mastery-checkbox-spacer { width: 0.88rem; flex: 0 0 0.88rem; }
 .topic-mastery-label {
@@ -376,7 +426,7 @@ aside.open { transform: translateX(0); }
   font-size: 0.73rem;
 }
 .topic-mastery-subject > .topic-mastery-row .topic-mastery-label {
-  color: var(--accent-math);
+  color: var(--text);
   font-size: 0.77rem;
   font-weight: 700;
   text-transform: uppercase;
