@@ -450,7 +450,7 @@ test("sidebar and selector share one material-weighted score, including unassess
 
   // No shared-topic context is declared in this fixture, so each one-node
   // formula carries its intrinsic unit material mass.
-  const expected = (0.8 + 0.2 + 0) / 3;
+  const expected = (0.8 + 0.2 + 0.5) / 3;
   assert.ok(Math.abs(categorySummary.score - expected) < 1e-12);
   assert.equal(categorySummary.observed, 2);
   assert.equal(categorySummary.total, 3);

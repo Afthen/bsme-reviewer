@@ -234,6 +234,7 @@ test("an attempt ages other formulas but never ages its own newly recorded evide
   const topic = { id: "self_exclusion_topic", equations: [easy, other] };
   const scale = configureMasteryModel([topic]);
   configureMasteryPool([topic]);
+  localStorage.clear();
   loadMastery();
 
   recordAttempt(easy, true, topic.id);
