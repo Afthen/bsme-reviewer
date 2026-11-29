@@ -22,10 +22,9 @@ export function createShaftOverhungSystem({ sys = "SI" } = {}) {
 
   if (isUS) {
     g = 32.2; // ft/s^2
-    const gc = 32.174049;
     const g_in = convertUnitValue(g, "ft/s^2", "in/s^2");
     m = 260.0; // lb_m
-    W = m * (g / gc); // lb_f
+    W = convertUnitValue(m * g, "lb_m*ft/s^2", "lb_f"); // lb_f
 
     L = 20.0; // in
     a = 10.0; // in
