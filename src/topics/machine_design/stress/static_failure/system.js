@@ -5,6 +5,7 @@
  */
 
 import { STATIC_FAILURE_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createStaticFailureSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -43,7 +44,7 @@ export function createStaticFailureSystem({ sys = "SI" } = {}) {
     S_ut = 200.0; // MPa
     S_uc = 600.0; // MPa
     F = 120.0; // kN
-    A_req = (F * 1000) / (S_y / n_des); // mm^2
+    A_req = convertUnitValue(F, "kN", "N") / (S_y / n_des); // mm^2
 
     _u = {
       sigma_1: "MPa", sigma_2: "MPa", S_y: "MPa", nu: "dimless",
