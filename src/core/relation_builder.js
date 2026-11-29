@@ -171,9 +171,7 @@ function compileSingleEquation(spec, formulaStr, count, varsDb, idOverride = nul
       mastery: spec.mastery ?? true,
       solverCapable: true,
       ...(spec.requiredUnits ? { requiredUnits: spec.requiredUnits } : {}),
-      ...((spec.derivation || spec.formulaDerivation)
-        ? { derivation: spec.derivation || spec.formulaDerivation }
-        : {})
+      ...(spec.derivation ? { derivation: spec.derivation } : {})
     };
   }
 
@@ -227,9 +225,7 @@ function compileSingleEquation(spec, formulaStr, count, varsDb, idOverride = nul
     mastery: spec.mastery ?? true,
     solverCapable: true,
     ...(spec.requiredUnits ? { requiredUnits: spec.requiredUnits } : {}),
-    ...((spec.derivation || spec.formulaDerivation)
-      ? { derivation: spec.derivation || spec.formulaDerivation }
-      : {})
+    ...(spec.derivation ? { derivation: spec.derivation } : {})
   }];
 }
 
