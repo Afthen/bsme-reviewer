@@ -5,6 +5,7 @@
  */
 
 import { TORSION_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createTorsionSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -15,9 +16,9 @@ export function createTorsionSystem({ sys = "SI" } = {}) {
 
   if (isUS) {
     n = 1200; // rpm
-    omega = (2 * Math.PI * n) / 60; // rad/s
+    omega = convertUnitValue(n, "rpm", "rad/s");
     T_0 = 5000.0; // lb_f-in
-    P = (T_0 * omega) / (12 * 550); // hp
+    P = convertUnitValue(T_0 * omega, "lb_f*in/s", "hp");
 
     d_1 = 1.25; // in
     r_1 = d_1 / 2;
@@ -25,7 +26,7 @@ export function createTorsionSystem({ sys = "SI" } = {}) {
     G_1 = 11500.0; // ksi
     J_1 = (Math.PI * Math.pow(d_1, 4)) / 32; // in^4
     Z_p1 = (Math.PI * Math.pow(d_1, 3)) / 16; // in^3
-    k_t1 = (G_1 * 1000 * J_1) / L_1; // lb_f-in/rad
+    k_t1 = (convertUnitValue(G_1, "ksi", "psi") * J_1) / L_1; // lb_f-in/rad
 
     D_o = 2.0; // in
     D_i = 1.25; // in
@@ -35,7 +36,7 @@ export function createTorsionSystem({ sys = "SI" } = {}) {
     G_2 = 4000.0; // ksi
     J_2 = (Math.PI * (Math.pow(D_o, 4) - Math.pow(D_i, 4))) / 32; // in^4
     Z_p2 = J_2 / r_o; // in^3
-    k_t2 = (G_2 * 1000 * J_2) / L_2; // lb_f-in/rad
+    k_t2 = (convertUnitValue(G_2, "ksi", "psi") * J_2) / L_2; // lb_f-in/rad
 
     k_teq = k_t1 + k_t2;
     theta = T_0 / k_teq; // rad
@@ -60,9 +61,9 @@ export function createTorsionSystem({ sys = "SI" } = {}) {
     };
   } else {
     n = 1200; // rpm
-    omega = (2 * Math.PI * n) / 60; // rad/s
+    omega = convertUnitValue(n, "rpm", "rad/s");
     T_0 = 600.0; // N-m
-    P = (T_0 * omega) / 1000; // kW
+    P = convertUnitValue(T_0 * omega, "N*m/s", "kW");
 
     d_1 = 30.0; // mm
     r_1 = d_1 / 2;
@@ -70,7 +71,7 @@ export function createTorsionSystem({ sys = "SI" } = {}) {
     G_1 = 80.0; // GPa
     J_1 = (Math.PI * Math.pow(d_1, 4)) / 32; // mm^4
     Z_p1 = (Math.PI * Math.pow(d_1, 3)) / 16; // mm^3
-    k_t1 = (G_1 * J_1) / L_1; // (kN/mm^2 * mm^4) / mm = kN-mm = N-m/rad
+    k_t1 = convertUnitValue((G_1 * J_1) / L_1, "GPa*mm^4/mm", "N*m");
 
     D_o = 48.0; // mm
     D_i = 30.0; // mm
@@ -80,14 +81,14 @@ export function createTorsionSystem({ sys = "SI" } = {}) {
     G_2 = 28.0; // GPa
     J_2 = (Math.PI * (Math.pow(D_o, 4) - Math.pow(D_i, 4))) / 32; // mm^4
     Z_p2 = J_2 / r_o; // mm^3
-    k_t2 = (G_2 * J_2) / L_2; // N-m/rad
+    k_t2 = convertUnitValue((G_2 * J_2) / L_2, "GPa*mm^4/mm", "N*m");
 
     k_teq = k_t1 + k_t2;
     theta = T_0 / k_teq; // rad
     T_1 = k_t1 * theta; // N-m
     T_2 = k_t2 * theta; // N-m
-    tau_1 = (T_1 * 1000 * r_1) / J_1; // MPa
-    tau_2 = (T_2 * 1000 * r_o) / J_2; // MPa
+    tau_1 = (convertUnitValue(T_1, "N*m", "N*mm") * r_1) / J_1; // MPa
+    tau_2 = (convertUnitValue(T_2, "N*m", "N*mm") * r_o) / J_2; // MPa
 
     k_tser = 1 / (1 / k_t1 + 1 / k_t2);
     theta_ser = T_0 / k_tser; // rad
