@@ -9,9 +9,9 @@ export const PERIOD_FREQUENCY_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_spring_period_frequency",
     name: "Period from Frequency",
-    canonicalTex: "T = \\frac{n_c}{f}",
-    formula: "T_period = n_cycle / f",
-    requiredUnits: { n_cycle: "rad", f: "Hz", T_period: "s" }
+    canonicalTex: "T = \\frac{1}{f}",
+    formula: "T_period = 1 / f",
+    requiredUnits: { f: "Hz", T_period: "s" }
   }),
   defineRelation({
     id: "eq_spring_period_mass",
