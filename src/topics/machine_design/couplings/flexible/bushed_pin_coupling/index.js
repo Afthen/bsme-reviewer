@@ -12,6 +12,6 @@ export const bushedPinCouplingTopic = Object.freeze({
   categoryPath: Object.freeze(["Couplings", "Flexible"]),
   noun: "bushed-pin flexible coupling",
   varsDb: BUSHED_PIN_COUPLING_VARS_DB,
-  relations: BUSHED_PIN_COUPLING_RELATIONS,
+  equations: BUSHED_PIN_COUPLING_RELATIONS,
   createSystem: createBushedPinCouplingSystem
 });
