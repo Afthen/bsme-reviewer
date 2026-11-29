@@ -71,7 +71,7 @@ export const SHAFT_TORSIONAL_VIB_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_shaft_tv_fnt",
     name: "Torsional Natural Frequency",
-    canonicalTex: "f_{nt} = \\frac{1}{2\\pi}\\sqrt{\\frac{G J_1}{L_{eq} I_{eq}}}",
+    canonicalTex: "f_{nt} = \\sqrt{\\frac{G J_1}{L_{eq} I_{eq}}}",
     formula: "f_nt = sqrt((G * J_1) / (L_eq * I_eq))"
   }),
   defineRelation({
