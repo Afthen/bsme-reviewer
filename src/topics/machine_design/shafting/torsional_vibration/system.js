@@ -43,9 +43,9 @@ export function createShaftTorsionalVibSystem({ sys = "SI" } = {}) {
 
     // Convert I_eq (lb_m*ft^2) to lb_f-in*s^2: * 144 / (gc * 12) = * 12 / gc
     const I_eq_lbf_in_s2 = convertUnitValue(I_eq, "lb_m*ft^2", "lb_f*in*s^2");
-    f_nt = convertUnitValue(Math.sqrt((G_psi * J_1) / (L_eq * I_eq_lbf_in_s2)), "rad/s", "Hz");
-    omega_nt = convertUnitValue(f_nt, "Hz", "rad/s"); // rad/s
-    n_ct = convertUnitValue(f_nt, "Hz", "rpm"); // rpm
+    omega_nt = Math.sqrt((G_psi * J_1) / (L_eq * I_eq_lbf_in_s2)); // rad/s
+    f_nt = convertUnitValue(omega_nt, "rad/s", "Hz"); // Hz
+    n_ct = convertUnitValue(omega_nt, "rad/s", "rpm"); // rpm
 
     L_n1 = (L_tot * I_m2) / (I_m1 + I_m2); // in
     L_n2 = L_tot - L_n1; // in
@@ -90,9 +90,9 @@ export function createShaftTorsionalVibSystem({ sys = "SI" } = {}) {
 
     const J1_m4 = convertUnitValue(J_1, "mm^4", "m^4");
     const Leq_m = convertUnitValue(L_eq, "mm", "m");
-    f_nt = convertUnitValue(Math.sqrt((G_pa * J1_m4) / (Leq_m * I_eq)), "rad/s", "Hz");
-    omega_nt = convertUnitValue(f_nt, "Hz", "rad/s"); // rad/s
-    n_ct = convertUnitValue(f_nt, "Hz", "rpm"); // rpm
+    omega_nt = Math.sqrt((G_pa * J1_m4) / (Leq_m * I_eq)); // rad/s
+    f_nt = convertUnitValue(omega_nt, "rad/s", "Hz"); // Hz
+    n_ct = convertUnitValue(omega_nt, "rad/s", "rpm"); // rpm
 
     L_n1 = (L_tot * I_m2) / (I_m1 + I_m2); // mm
     L_n2 = L_tot - L_n1; // mm
