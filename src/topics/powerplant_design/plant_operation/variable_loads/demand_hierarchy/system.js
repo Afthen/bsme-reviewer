@@ -1,5 +1,6 @@
 /**
  * Independent SI ground truth for a recursive electrical-demand hierarchy.
+ * Reverse-preorder evaluation avoids an artificial maximum hierarchy depth.
  */
 import { flattenDemandHierarchy } from "./model.js";
 import {
@@ -15,11 +16,18 @@ export function createDemandHierarchySystem(root, randomBetween) {
 
   const { nodes } = flattenDemandHierarchy(root);
   const values = {};
+  const peaks = Array(nodes.length);
 
-  function calculate(index) {
+  for (let index = nodes.length - 1; index >= 0; index--) {
     const node = nodes[index];
-    const childPeaks = node.childIndexes.map(calculate);
-    const sum = childPeaks.reduce((total, peak) => total + peak, 0);
+    let childPeakSum = 0;
+    for (const childIndex of node.childIndexes) {
+      const childPeak = peaks[childIndex];
+      if (!Number.isFinite(childPeak)) {
+        throw new Error("Demand hierarchy child [" + nodes[childIndex].id + "] was not evaluated.");
+      }
+      childPeakSum += childPeak;
+    }
 
     let peak;
     if (Object.prototype.hasOwnProperty.call(node.source, "peakLoad")) {
@@ -27,8 +35,8 @@ export function createDemandHierarchySystem(root, randomBetween) {
         throw new RangeError("Demand peak at [" + node.id + "] must be positive and finite.");
       }
       peak = node.source.peakLoad;
-    } else if (childPeaks.length > 0) {
-      peak = sum * randomBetween(0.72, 0.94);
+    } else if (node.childIndexes.length > 0) {
+      peak = childPeakSum * randomBetween(0.72, 0.94);
     } else {
       peak = randomBetween(700, 4500);
     }
@@ -36,23 +44,22 @@ export function createDemandHierarchySystem(root, randomBetween) {
     if (!Number.isFinite(peak) || peak <= 0) {
       throw new RangeError("Demand peak at [" + node.id + "] must be positive and finite.");
     }
-    if (childPeaks.length > 0 && peak > sum) {
+    if (node.childIndexes.length > 0 && peak > childPeakSum) {
       throw new RangeError(
         "Coincident peak at [" + node.id + "] cannot exceed the sum of child individual peaks."
       );
     }
 
+    peaks[index] = peak;
     values[demandPeakKey(node)] = peak;
-    if (childPeaks.length > 0) {
-      values[demandSumKey(node)] = sum;
-      values[demandDiversityKey(node)] = sum / peak;
+    if (node.childIndexes.length > 0) {
+      values[demandSumKey(node)] = childPeakSum;
+      values[demandDiversityKey(node)] = childPeakSum / peak;
     }
-    return peak;
   }
 
-  const rootPeak = calculate(0);
   return Object.freeze({
-    rootPeak,
+    rootPeak: peaks[0],
     values: Object.freeze(values)
   });
 }
