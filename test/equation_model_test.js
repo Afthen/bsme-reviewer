@@ -9,6 +9,12 @@ import { solveDAG } from "../src/core/graph_solver.js";
 import { summarizeMasteryMaterial } from "../src/mastery/aggregation.js";
 import { torsionTopic } from "../src/topics/machine_design/stress/torsion/index.js";
 import { renderEquationDerivation } from "../src/ui/equation_derivation_view.js";
+import {
+  PROBLEM_SESSION_STORAGE_KEY,
+  saveProblemSession,
+  loadProblemSession,
+  restoreProblemSession
+} from "../src/core/problem_session.js";
 
 class MockElement {
   constructor(tag = "div") {
@@ -48,6 +54,54 @@ function findByClass(root, className, found = []) {
   (root.children || []).forEach(child => findByClass(child, className, found));
   return found;
 }
+
+
+test("problem sessions persist the canonical active equation inventory", () => {
+  const values = new Map();
+  const storage = {
+    setItem(key, value) { values.set(key, value); },
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    removeItem(key) { values.delete(key); }
+  };
+  const equation = defineEquation({
+    id: "eq_session_result", name: "Session result", canonicalTex: "y=x"
+  });
+  const solution = [{ targetVar: "y", expectedVal: 2 }];
+  const problem = {
+    topicId: "session_topic",
+    statement: "A test problem.",
+    solution,
+    solutionSteps: solution,
+    system: { sys: "SI", x: 2, y: 2 },
+    equations: [equation],
+    solverRelations: []
+  };
+
+  assert.equal(saveProblemSession("session_topic", problem, storage), true);
+  const loaded = loadProblemSession(storage);
+  assert.ok(loaded);
+  assert.equal(loaded.problem.solutionSteps, loaded.problem.solution);
+  assert.equal(loaded.problem.equations[0].id, equation.id);
+  assert.deepEqual(loaded.problem.solverRelations, []);
+  assert.deepEqual(
+    restoreProblemSession([{ id: "session_topic" }], ["session_topic"], storage),
+    { topic: { id: "session_topic" }, problem: loaded.problem }
+  );
+
+  // Old relation-field sessions are deliberately invalidated by the schema version.
+  storage.setItem(PROBLEM_SESSION_STORAGE_KEY, JSON.stringify({
+    version: 1,
+    topicId: "session_topic",
+    problem: {
+      topicId: "session_topic",
+      statement: "Old session",
+      solution: [],
+      relations: [],
+      system: {}
+    }
+  }));
+  assert.equal(loadProblemSession(storage), null);
+});
 
 test("equations exist independently from solver capability", () => {
   const definition = defineEquation({
