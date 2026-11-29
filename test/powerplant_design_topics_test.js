@@ -102,6 +102,30 @@ test("Combustion ground truth closes C/H/O/S balances and dry-product mole fract
   assert.ok(s.lambda>1 && s.AFR>0);
 });
 
+test("Load curves instantiate arbitrary interval counts without a fixed three-period schema", async () => {
+  const topic = await loadTopic("powerplant_design_variable_loads");
+  assert.equal(typeof topic.countRange, "function");
+  for (const count of [2, 4, 9, 16]) {
+    const instance = topic.instantiate(count);
+    assert.equal(Object.keys(instance.varsDb).filter(key => /^P_\\d+$/.test(key)).length, count);
+    assert.equal(instance.equations.filter(equation => equation.id.startsWith("eq_load_interval_energy__")).length, count);
+    const s = instance.createSystem({ sys: "SI" });
+    let expectedEnergy = 0;
+    let expectedTime = 0;
+    for (let i = 1; i <= count; i++) {
+      const p = "P_" + i, t = "t_" + i, e = "E_" + i;
+      assert.ok(Number.isFinite(s[p]));
+      assert.ok(Number.isFinite(s[t]));
+      assert.ok(Number.isFinite(s[e]));
+      assert.equal(s[e], s[p] * s[t]);
+      expectedEnergy += s[e];
+      expectedTime += s[t];
+    }
+    assert.equal(s.E_total, expectedEnergy);
+    assert.equal(s.t_total, expectedTime);
+    assert.equal(s.P_avg, expectedEnergy / expectedTime);
+  }
+});
 test("Load curve energy, average load, reserve, and operating factors reconcile", async () => {
   const s=(await loadTopic("powerplant_design_variable_loads")).createSystem({sys:"SI"});
   assert.equal(s.E_total,s.P_1*s.t_1+s.P_2*s.t_2+s.P_3*s.t_3);

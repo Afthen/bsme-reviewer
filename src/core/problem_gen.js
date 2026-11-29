@@ -568,10 +568,22 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   let { title, varsDb, createSystem } = topic;
   let equations = topic.equations || [];
   let relations = topic.solverRelations || getSolverRelations(equations);
-  if (typeof topic.instantiate === "function" && Array.isArray(topic.countRange)) {
-    const [minN, maxN] = topic.countRange;
-    const n = minN + Math.floor(Math.random() * (maxN - minN + 1));
+  if (typeof topic.instantiate === "function" &&
+      (Array.isArray(topic.countRange) || typeof topic.countRange === "function")) {
+    let n;
+    if (typeof topic.countRange === "function") {
+      n = topic.countRange();
+    } else {
+      const [minN, maxN] = topic.countRange;
+      n = minN + Math.floor(Math.random() * (maxN - minN + 1));
+    }
+    if (!Number.isSafeInteger(n) || n < 1) {
+      throw new RangeError("Topic [" + topic.id + "] sampled an invalid instantiation count [" + n + "].");
+    }
     const inst = topic.instantiate(n);
+    if (!inst?.varsDb || typeof inst.createSystem !== "function") {
+      throw new Error("Topic [" + topic.id + "] returned an incomplete instantiation for count [" + n + "].");
+    }
     varsDb = inst.varsDb;
     equations = inst.equations || equations;
     validateEquationDerivations(equations);
