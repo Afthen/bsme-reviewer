@@ -224,9 +224,9 @@ function renderCurrentProblem() {
   if (!currentTopic || !currentProblem) return;
   renderProblemView(
     currentProblem,
-    currentTopic.solverRelations || currentProblem.solverRelations || currentTopic.solverRelations,
+    currentTopic.solverRelations,
     currentTopic.id,
-    currentTopic.equations || currentTopic.solverRelations
+    currentTopic.equations
   );
   renderTopicBadge(currentTopic);
 }
