@@ -112,7 +112,7 @@ export function createGroundTruthSystem({ sys = null } = {}) {
     const phiRad = convertUnitValue(phi, "°", "rad");
     const D_b = D_P1 * Math.cos(phiRad);
     const t = P_c / 2;
-    const B = convertUnitValue(0.035 / P_d, "in", "mm");
+    const B = 0.035 / P_d;
     const S_space = t + B;
     const p_b = P_c * Math.cos(phiRad);
 
