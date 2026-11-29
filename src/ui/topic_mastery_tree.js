@@ -161,6 +161,7 @@ function setNodeExpanded(node, expanded) {
  */
 export function renderTopicMasteryTree(container, options = {}) {
   if (!container) return;
+  container.__topicMasteryOptions = options;
   const {
     manifest = [],
     topics = [],
@@ -312,6 +313,8 @@ export function renderTopicMasteryTree(container, options = {}) {
 
 export function initTopicMasteryTree(options = {}) {
   const container = document.getElementById("weight-bars-el");
+  if (!container) return;
+  container.__topicMasteryOptions = options;
   renderTopicMasteryTree(container, options);
 }
 
