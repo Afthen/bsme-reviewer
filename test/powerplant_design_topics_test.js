@@ -148,6 +148,7 @@ test("Combustion ground truth closes C/H/O/S balances and dry-product mole fract
 test("Load curves instantiate arbitrary interval counts and reconcile operating plus downtime", async () => {
   const topic = await loadTopic("powerplant_design_variable_loads");
   assert.equal(typeof topic.countRange, "function");
+  assert.throws(() => topic.instantiate(3, 1), RangeError);
   const groupCounts = [2, 3, 7, 12];
   for (let index = 0; index < [2, 4, 9, 16].length; index++) {
     const count = [2, 4, 9, 16][index];
