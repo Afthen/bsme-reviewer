@@ -42,4 +42,4 @@ export function createVariableLoadsVarsDb(count = commonQuadratureIntervalMultip
   });
 }
 
-export const VARIABLE_LOADS_VARS_DB = createVariableLoadsVarsDb(12);
+export const VARIABLE_LOADS_VARS_DB = createVariableLoadsVarsDb(commonQuadratureIntervalMultiple());
