@@ -34,7 +34,7 @@ export function createAsmeShellsAndHeadsSystem({ sys = "SI" } = {}) {
     t_ellip = (P_des * D_i) / (2 * SE - 0.2 * P_des); // 0.424290 in
     t_tori = (0.885 * P_des * L_c) / (SE - 0.1 * P_des); // 0.751149 in
 
-    const cosAlpha = Math.cos((alpha * Math.PI) / 180.0);
+    const cosAlpha = Math.cos(convertUnitValue(alpha, "°", "rad"));
     t_cone = (P_des * D_i) / (2 * cosAlpha * (SE - 0.6 * P_des)); // 0.988567 in
     t_flat = d_c * Math.sqrt((C_fac * P_des) / SE); // 3.66205 in
 
@@ -67,7 +67,7 @@ export function createAsmeShellsAndHeadsSystem({ sys = "SI" } = {}) {
     t_ellip = (P_des * D_i) / (2 * SE - 0.2 * P_des); // 10.2476 mm
     t_tori = (0.885 * P_des * L_c) / (SE - 0.1 * P_des); // 18.1383 mm
 
-    const cosAlpha = Math.cos((alpha * Math.PI) / 180.0);
+    const cosAlpha = Math.cos(convertUnitValue(alpha, "°", "rad"));
     t_cone = (P_des * D_i) / (2 * cosAlpha * (SE - 0.6 * P_des)); // 11.9349 mm
     t_flat = d_c * Math.sqrt((C_fac * P_des) / SE); // 90.0128 mm
 
