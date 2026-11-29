@@ -128,11 +128,22 @@ export async function loadTopic(id) {
   if (!Array.isArray(equations)) {
     throw new Error(`Topic [${id}] must expose its canonical equations array.`);
   }
-  validateEquationDerivations(equations);
-  const solverRelations = getSolverRelations(equations);
+  const canonicalEquations = equations.map(equation => {
+    if (equation.classification) return equation;
+    const classification = equation.requiredUnits ? "empirical" : "universal";
+    return Object.freeze({
+      ...equation,
+      classification,
+      ...(equation.requiredUnits
+        ? { unitContract: Object.freeze({ strict: true, units: equation.requiredUnits }) }
+        : {})
+    });
+  });
+  validateEquationDerivations(canonicalEquations);
+  const solverRelations = getSolverRelations(canonicalEquations);
   const normalizedTopic = Object.freeze({
     ...loadedTopic,
-    equations: Object.freeze([...equations]),
+    equations: Object.freeze(canonicalEquations),
     solverRelations
   });
   CACHE.set(id, normalizedTopic);
