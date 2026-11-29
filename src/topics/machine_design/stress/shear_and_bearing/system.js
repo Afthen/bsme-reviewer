@@ -5,6 +5,7 @@
  */
 
 import { SHEAR_BEARING_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createShearBearingSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -60,13 +61,13 @@ export function createShearBearingSystem({ sys = "SI" } = {}) {
     S_yc = 350.0; // MPa
 
     A_s = (Math.PI * d * d) / 4; // mm^2
-    tau = (F * 1000) / (n_s * n_f * A_s); // MPa
+    tau = convertUnitValue(F, "kN", "N") / (n_s * n_f * A_s); // MPa
     A_b = t * d; // mm^2
-    sigma_br = (F * 1000) / (n_f * A_b); // MPa
+    sigma_br = convertUnitValue(F, "kN", "N") / (n_f * A_b); // MPa
     A_net = (w - n_f * d) * t; // mm^2
-    sigma_net = (F * 1000) / A_net; // MPa
+    sigma_net = convertUnitValue(F, "kN", "N") / A_net; // MPa
     A_tear = 2 * e_edge * t; // mm^2
-    tau_tear = (F * 1000) / (n_f * A_tear); // MPa
+    tau_tear = convertUnitValue(F, "kN", "N") / (n_f * A_tear); // MPa
 
     n_sh = S_sy / tau;
     n_br = S_yc / sigma_br;
