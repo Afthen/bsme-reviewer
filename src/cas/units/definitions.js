@@ -83,7 +83,7 @@ const RAW_BASE_UNITS = {
     { unit: "kJ/s", when: { peerHasDimension: { M: 1, L: 2, T: -2 } }, rank: 5 },
     { unit: "ft-lb_f/s", fallback: true, rank: 5 }
   ] },
-  "boiler_horsepower": { baseScale: 9810.555444444445, symbol: "boiler_hp", aliases: ["boilerhp"], dimMap: { M: 1, L: 2, T: -3 } },
+  "boiler_horsepower": { baseScale: 9810.555444444445, symbol: "boiler_hp", aliases: ["boilerhp"], texRender: { mode: "subscript-text", symbol: "boiler", subscript: "hp" }, dimMap: { M: 1, L: 2, T: -3 } },
   "kWh":            { baseScale: 3600000.0, symbol: "kWh", dimMap: { M: 1, L: 2, T: -2 }, decompositions: [{ unit: "kJ", rank: 3 }] },
   "bar":            { baseScale: 100000.0, symbol: "bar", prefixes: "mk", dimMap: { M: 1, L: -1, T: -2 }, decompositions: [{ unit: "kN/m^2", rank: 4 }] },
   "litre":          { baseScale: 0.001, symbol: "L", prefixes: "mcd", dimMap: { L: 3 } },
@@ -292,7 +292,7 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "J/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "N-m/s", tokens: 3, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "kg*m^2/s^3", tokens: 6, roles: ["picker", "sampler", "scale", "factor"]  },
-      { unit: "boiler_hp", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
+      { unit: "boiler_hp", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
   }),
   Object.freeze({
@@ -522,7 +522,7 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "Btu/h", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "ft-lb_f/s", tokens: 3, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "ft-lb_f/min", tokens: 3, roles: ["picker", "sampler", "scale", "factor"]  },
-      { unit: "boiler_hp", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
+      { unit: "boiler_hp", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
   }),
   Object.freeze({
