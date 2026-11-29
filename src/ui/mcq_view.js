@@ -17,6 +17,10 @@ import {
   shuffleArray
 } from "../mcq/engine.js";
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
+import {
+  createMcqTimer, formatClock, secondsToDigitBuffer, formatDigitBuffer,
+  digitBufferToSeconds, formatTimeTrimmed
+} from "./mcq_timer.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const DECADE_1_MULTS = [1, 1.5, 2, 2.5, 5, 7.5];
@@ -35,13 +39,8 @@ let setCounts = {}; // setId -> number (for Exam Mode)
 let studyTimerSeconds = 0;
 let examTimerSeconds = 0;
 
-// Active session timer state
-let remainingSeconds = 0;
-let timerLocked = false;
+// Pause is session workflow state; countdown/session-time state belongs to mcq_timer.
 let isPaused = false;
-let timerId = null;
-let sessionStartMs = 0;
-let elapsedSeconds = 0;
 
 let currentIndex = 0;
 let answers = {}; // idx -> letter
@@ -50,6 +49,15 @@ let examSubmitted = false;
 let unansweredPromptOpen = false;
 let keyHandlerBound = false;
 let lastActiveSetId = null;
+
+const mcqTimer = createMcqTimer({
+  getPhase: () => phase,
+  getMode: () => mcqMode,
+  getPaused: () => isPaused,
+  setPaused: value => { isPaused = value; },
+  getStudyTimerSeconds: () => studyTimerSeconds,
+  getExamTimerSeconds: () => examTimerSeconds
+});
 
 export function getCurrentMcqSetId() {
   if (phase === "active" && sessionItems[currentIndex]?.setId) {
@@ -152,126 +160,24 @@ function getSelectedQuestionCount() {
   return activeSets.reduce((sum, s) => sum + (setCounts[s.id] || 0), 0);
 }
 
-function formatClock(sec) {
-  const s = Math.max(0, Math.floor(sec));
-  const hrs = Math.floor(s / 3600);
-  const mins = Math.floor((s % 3600) / 60);
-  const rem = s % 60;
-  const pad = n => String(n).padStart(2, "0");
-  return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(rem)}` : `${pad(mins)}:${pad(rem)}`;
-}
-
-function secondsToDigitBuffer(sec, mode) {
-  const s = Math.max(0, Math.floor(sec));
-  const pad = n => String(n).padStart(2, "0");
-  if (mode === "study") {
-    const mins = Math.min(99, Math.floor(s / 60));
-    const rem = s % 60;
-    return `${pad(mins)}${pad(rem)}`;
-  }
-  const hrs = Math.min(99, Math.floor(s / 3600));
-  const mins = Math.floor((s % 3600) / 60);
-  const rem = s % 60;
-  return `${pad(hrs)}${pad(mins)}${pad(rem)}`;
-}
-
-function formatDigitBuffer(buf, mode) {
-  if (mode === "study") {
-    return `${buf.slice(0, 2)}:${buf.slice(2, 4)}`;
-  }
-  return `${buf.slice(0, 2)}:${buf.slice(2, 4)}:${buf.slice(4, 6)}`;
-}
-
-function digitBufferToSeconds(buf, mode) {
-  if (mode === "study") {
-    const mins = parseInt(buf.slice(0, 2), 10) || 0;
-    const secs = parseInt(buf.slice(2, 4), 10) || 0;
-    return mins * 60 + secs;
-  }
-  const hrs = parseInt(buf.slice(0, 2), 10) || 0;
-  const mins = parseInt(buf.slice(2, 4), 10) || 0;
-  const secs = parseInt(buf.slice(4, 6), 10) || 0;
-  return hrs * 3600 + mins * 60 + secs;
-}
-
-function formatTimeTrimmed(sec) {
-  const s = Math.max(0, Math.floor(sec));
-  if (s === 0) return "0";
-  const hrs = Math.floor(s / 3600);
-  const mins = Math.floor((s % 3600) / 60);
-  const rem = s % 60;
-  const pad = n => String(n).padStart(2, "0");
-  if (hrs > 0) return `${hrs}:${pad(mins)}:${pad(rem)}`;
-  if (mins > 0) return `${mins}:${pad(rem)}`;
-  return `0:${pad(rem)}`;
-}
-
 function isTimerEnabled() {
-  return (mcqMode === "study" ? studyTimerSeconds : examTimerSeconds) > 0;
+  return mcqTimer.isEnabled();
 }
 
 function stopTimer() {
-  if (timerId !== null) {
-    clearInterval(timerId);
-    timerId = null;
-  }
-}
-
-function runTimerInterval(onExpire) {
-  stopTimer();
-  if (remainingSeconds <= 0) {
-    timerLocked = true;
-    updateTimerDisplay();
-    onExpire();
-    return;
-  }
-
-  timerId = setInterval(() => {
-    const view = document.getElementById("view-mcq");
-    if (!view || !view.classList.contains("active") || phase !== "active") {
-      stopTimer();
-      return;
-    }
-    if (isPaused) return;
-
-    remainingSeconds = Math.max(0, remainingSeconds - 1);
-    updateTimerDisplay();
-    if (remainingSeconds <= 0) {
-      stopTimer();
-      timerLocked = true;
-      updateTimerDisplay();
-      onExpire();
-    }
-  }, 1000);
+  mcqTimer.stop();
 }
 
 function startCountdown(seconds, onExpire) {
-  stopTimer();
-  remainingSeconds = Math.max(1, Math.floor(seconds));
-  timerLocked = false;
-  runTimerInterval(onExpire);
+  mcqTimer.startCountdown(seconds, onExpire);
 }
 
 function updateTimerDisplay() {
-  const el = document.getElementById("mcq-timer-pill");
-  if (!el) return;
-  el.textContent = formatClock(remainingSeconds);
-  el.classList.toggle("is-low", !timerLocked && remainingSeconds > 0 && remainingSeconds <= 10);
-  el.classList.toggle("is-locked", timerLocked);
+  mcqTimer.updateDisplay();
 }
 
 function togglePause() {
-  if (phase !== "active") return;
-  isPaused = !isPaused;
-  const stage = document.getElementById("mcq-stage");
-  const btnPause = document.getElementById("mcq-pause-btn");
-  if (btnPause) {
-    btnPause.textContent = isPaused ? "▶ Resume" : "⏸ Pause";
-    btnPause.classList.toggle("active", isPaused);
-  }
-  if (stage) {
-    stage.classList.toggle("is-paused", isPaused);
-  }
+  mcqTimer.togglePause();
 }
 
 export function renderMcqSets(sets = []) {
@@ -291,7 +197,7 @@ export function renderMcqSets(sets = []) {
   answers = {};
   timedOutItems = new Set();
   examSubmitted = false;
-  timerLocked = false;
+  mcqTimer.setLocked(false);
   isPaused = false;
   unansweredPromptOpen = false;
   renderMcqShell();
@@ -326,11 +232,10 @@ export function startNewMcqBatch(customItems = null) {
   answers = {};
   timedOutItems = new Set();
   examSubmitted = false;
-  timerLocked = false;
+  mcqTimer.setLocked(false);
   isPaused = false;
   unansweredPromptOpen = false;
-  sessionStartMs = Date.now();
-  elapsedSeconds = 0;
+  mcqTimer.beginSession();
 
   if (isTimerEnabled() && sessionItems.length > 0) {
     if (mcqMode === "study") {
@@ -354,13 +259,14 @@ function handleStudyTimerExpire() {
 function startStudyItemTimer() {
   if (!isTimerEnabled()) {
     stopTimer();
-    timerLocked = false;
+    mcqTimer.setLocked(false);
     return;
   }
   if (answers[currentIndex] !== undefined || timedOutItems.has(currentIndex)) {
     stopTimer();
-    timerLocked = timedOutItems.has(currentIndex) && answers[currentIndex] === undefined;
-    if (timerLocked) remainingSeconds = 0;
+    const locked = timedOutItems.has(currentIndex) && answers[currentIndex] === undefined;
+    mcqTimer.setLocked(locked);
+    if (locked) mcqTimer.setRemainingSeconds(0);
     return;
   }
   startCountdown(studyTimerSeconds, handleStudyTimerExpire);
@@ -376,7 +282,7 @@ function handleExamTimerExpire() {
 function returnToSetup() {
   stopTimer();
   phase = "setup";
-  timerLocked = false;
+  mcqTimer.setLocked(false);
   isPaused = false;
   unansweredPromptOpen = false;
   renderMcqShell();
@@ -903,7 +809,7 @@ function buildExamListDom(graded = false) {
 
     const optsGrid = document.createElement("div");
     optsGrid.className = `mcq-options ${item.gridClass}`;
-    if (!graded && timerLocked) {
+    if (!graded && mcqTimer.isLocked()) {
       optsGrid.classList.add("is-timed-out");
     }
 
@@ -919,7 +825,7 @@ function buildExamListDom(graded = false) {
         btn.disabled = true;
         if (letter === item.answer) btn.classList.add("correct");
         else if (letter === chosen) btn.classList.add("wrong");
-      } else if (timerLocked) {
+      } else if (mcqTimer.isLocked()) {
         btn.disabled = true;
         if (letter === chosen) btn.classList.add("selected");
       } else {
@@ -1061,7 +967,7 @@ function submitExamSheet() {
 function finishSession() {
   stopTimer();
   isPaused = false;
-  elapsedSeconds = sessionStartMs > 0 ? Math.round((Date.now() - sessionStartMs) / 1000) : 0;
+  mcqTimer.finishSession();
   phase = "summary";
   unansweredPromptOpen = false;
   renderMcqShell();
@@ -1104,7 +1010,7 @@ function renderSummaryView(stage) {
   statsLine.className = "mcq-summary-stats";
   const parts = [`Answered: ${answered}/${total}`];
   if (unanswered > 0) parts.push(`Skipped: ${unanswered}`);
-  parts.push(`Time: ${formatClock(elapsedSeconds)}`);
+  parts.push(`Time: ${formatClock(mcqTimer.getElapsedSeconds())}`);
   statsLine.textContent = parts.join(" · ");
 
   top.append(title, scoreLine, statsLine);

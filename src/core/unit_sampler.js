@@ -15,6 +15,7 @@ import { formatPairConversion, isCanonicalScaleFactor } from "../cas/units/scale
 import { CONSTANTS_DB } from "./constants_registry.js";
 import { DIMENSIONS } from "./dimensions.js";
 import { DIMENSION_TOKEN_PALETTES } from "./unit_token_palettes.js";
+export { DIMENSION_TOKEN_PALETTES } from "./unit_token_palettes.js";
 
 export function sampleSystemMode(requestedSys = null) {
   if (requestedSys === "SI" || requestedSys === "US" || requestedSys === "MIXED") {
