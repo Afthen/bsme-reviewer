@@ -502,7 +502,7 @@ function createExamViewContext() {
         lastActiveSetId = sessionItems[index]?.setId || lastActiveSetId;
         document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
       }
-      if (unansweredPromptOpen) unansweredPromptOpen = false;
+      // The view clears the prompt after observing that it was open.
     },
     onClearUnansweredPrompt() {
       unansweredPromptOpen = false;

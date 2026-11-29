@@ -53,6 +53,7 @@ export function renderMcqExamListDom(graded, context) {
         if (letter === chosen) button.classList.add("selected");
         button.addEventListener("click", () => {
           if (isPaused) return;
+          const hadUnansweredPrompt = getIsUnansweredPromptOpen();
           onToggleAnswer(index, letter);
           const activeLetter = getAnswer(index);
           Array.from(grid.children).forEach((element, keyIndex) => {
@@ -60,7 +61,7 @@ export function renderMcqExamListDom(graded, context) {
           });
           const progress = document.getElementById("mcq-toolbar-progress");
           if (progress) progress.textContent = `${getAnsweredCount()} / ${sessionItems.length} answered`;
-          if (getIsUnansweredPromptOpen()) {
+          if (hadUnansweredPrompt) {
             onClearUnansweredPrompt();
             document.getElementById("mcq-unanswered-bar")?.remove();
           }
