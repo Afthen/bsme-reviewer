@@ -58,7 +58,20 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     ...systemUnits(
       "P_draft = g * h_chimney * (rho_air - rho_gas)",
       {g:"m/s^2",h_chimney:"m",rho_air:"kg/m^3",rho_gas:"kg/m^3",P_draft:"Pa"},
-      {g:"ft/s^2",h_chimney:"ft",rho_air:"slug/ft^3",rho_gas:"slug/ft^3",P_draft:"psf"}),
+      {g:"ft/s^2",h_chimney:"ft",P_atm:"psf",R_air:"ft^2/(s^2*Δ°R)",T_air:"°R",R_g:"ft^2/(s^2*Δ°R)",T_gas:"°R",P_draft:"psf"}),
+    // US density values are small differences of nearly equal rounded outputs.
+    // Substituting the ideal-gas definitions avoids magnifying display rounding
+    // before subtraction while retaining the same canonical density identities.
+    variants: {
+      SI: {
+        formula:"P_draft = g * h_chimney * (rho_air - rho_gas)",
+        requiredUnits:{g:"m/s^2",h_chimney:"m",rho_air:"kg/m^3",rho_gas:"kg/m^3",P_draft:"Pa"}
+      },
+      US: {
+        formula:"P_draft = g * h_chimney * (P_atm / (R_air * T_air) - P_atm / (R_g * T_gas))",
+        requiredUnits:{g:"ft/s^2",h_chimney:"ft",P_atm:"psf",R_air:"ft^2/(s^2*Δ°R)",T_air:"°R",R_g:"ft^2/(s^2*Δ°R)",T_gas:"°R",P_draft:"psf"}
+      }
+    },
     derivation:{
       title:"Buoyancy pressure difference between ambient air and hot flue gas",
       nodes:[
