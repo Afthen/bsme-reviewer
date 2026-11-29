@@ -191,11 +191,11 @@ export async function loadTopic(id) {
   const loadedTopic = await loader();
   const equations = loadedTopic.equations;
   if (!Array.isArray(equations)) {
-    throw new Error(`Topic [${id}] must expose its canonical equations array.`);
+    throw new Error("Topic [" + id + "] must expose its canonical equations array.");
   }
   validateEquationDerivations(equations);
   const solverRelations = getSolverRelations(equations);
-  // The solver graph is a derived projection; equation identity lives only in `equations`.
+  // The solver graph is a derived projection; equation identity lives only in equations.
   const normalizedTopic = Object.freeze({
     ...loadedTopic,
     equations: Object.freeze([...equations]),
