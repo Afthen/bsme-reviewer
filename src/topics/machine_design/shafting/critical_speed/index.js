@@ -13,6 +13,6 @@ export const shaftCriticalSpeedTopic = Object.freeze({
   category: "Shafting",
   noun: "high-speed rotating rotor shaft",
   varsDb: SHAFT_CRITICAL_SPEED_VARS_DB,
-  relations: SHAFT_CRITICAL_SPEED_RELATIONS,
+  equations: SHAFT_CRITICAL_SPEED_RELATIONS,
   createSystem: createShaftCriticalSpeedSystem
 });
