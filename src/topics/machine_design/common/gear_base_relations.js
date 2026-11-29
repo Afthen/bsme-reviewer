@@ -30,6 +30,7 @@ export const BASE_GEAR_RELATIONS = Object.freeze([
     name: "Pitch Line Velocity",
     canonicalTex: "v = \\frac{D_1}{2}\\omega",
     baseFormula: "V_m = (D_P1 / 2) * n_1",
+    requiredUnits: { V_m: "m/s", D_P1: "m", n_1: "rad/s" },
     nodes: ["V_m", "D_P1", "n_1"]
   },
   {
@@ -37,6 +38,7 @@ export const BASE_GEAR_RELATIONS = Object.freeze([
     name: "Tangential Load from Torque",
     canonicalTex: "T = \\frac{F_t D_1}{2}",
     baseFormula: "M_t = W_t * D_P1 / 2",
+    requiredUnits: { M_t: "N*m", W_t: "N", D_P1: "m" },
     nodes: ["M_t", "W_t", "D_P1"]
   },
   {
@@ -44,6 +46,7 @@ export const BASE_GEAR_RELATIONS = Object.freeze([
     name: "Rotational Power & Torque",
     canonicalTex: "P = T\\omega",
     baseFormula: "P = M_t * n_1",
+    requiredUnits: { P: "W", M_t: "N*m", n_1: "rad/s" },
     nodes: ["P", "n_1", "M_t"]
   },
   {
@@ -51,6 +54,7 @@ export const BASE_GEAR_RELATIONS = Object.freeze([
     name: "Transmitted Power from Load & Speed",
     canonicalTex: "P = F_t v",
     baseFormula: "P = W_t * V_m",
+    requiredUnits: { P: "W", W_t: "N", V_m: "m/s" },
     nodes: ["P", "W_t", "V_m"]
   },
   {
