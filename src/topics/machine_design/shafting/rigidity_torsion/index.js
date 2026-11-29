@@ -13,6 +13,6 @@ export const shaftRigidityTorsionTopic = Object.freeze({
   category: "Shafting",
   noun: "stepped power-transmitting shaft",
   varsDb: SHAFT_RIGIDITY_TORSION_VARS_DB,
-  relations: SHAFT_RIGIDITY_TORSION_RELATIONS,
+  equations: SHAFT_RIGIDITY_TORSION_RELATIONS,
   createSystem: createShaftRigidityTorsionSystem
 });
