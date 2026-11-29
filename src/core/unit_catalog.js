@@ -5,7 +5,7 @@
  */
 
 import {
-  BASE_UNITS, PREFIXES, UNIT_FORM_REGISTRY, parseUnitToSemanticAST, getUnitAtomBag, isDimEqual,
+  BASE_UNITS, PREFIXES, PREFIX_SYMBOLS, UNIT_FORM_REGISTRY, parseUnitToSemanticAST, getUnitAtomBag, isDimEqual,
   areQuantityKindsCompatible, convertUnitValue, unitToTex, unitToCancelledTex, formatPairConversion,
   buildCompoundTokenConversions, isCanonicalScaleFactor
 } from "../cas/units/index.js";
@@ -25,7 +25,6 @@ const LABELS = [
   [{ Ang: 1 }, "Angle"], [{ C: 1 }, "Count"], [{ C: 1, T: -1 }, "Rotational speed"], [{ Pct: 1 }, "Percent"]
 ].map(([m, label]) => ({ key: dimKeyOf(m), label }));
 
-const CODE_BY_NAME = Object.fromEntries(Object.entries(PREFIXES).map(([code, p]) => [p.name, code]));
 const prefixCodesFor = meta => [...(meta.prefixes || "")];
 
 function buildCatalog() {
@@ -200,7 +199,7 @@ export function chipsFromUnit(unit, dimension = null) {
   const den = [];
   for (const a of parseUnitToSemanticAST(unit, dimension)) {
     if (!ENTRY_BY_ID.has(a.base)) return null;
-    const chip = { entryId: a.base, prefix: a.prefix ? (CODE_BY_NAME[a.prefix] || null) : null, power: Math.abs(a.power) };
+    const chip = { entryId: a.base, prefix: a.prefix ? (PREFIX_SYMBOLS[a.prefix] || null) : null, power: Math.abs(a.power) };
     (a.power > 0 ? num : den).push(chip);
   }
   return { num, den };
