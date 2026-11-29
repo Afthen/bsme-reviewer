@@ -124,7 +124,6 @@ export function flattenDemandHierarchy(root) {
     nodes: Object.freeze(nodes.map(node => Object.freeze({
       ...node,
       childIndexes: Object.freeze(node.childIndexes)
-    }))),
-    indexes
+    })))
   });
 }
