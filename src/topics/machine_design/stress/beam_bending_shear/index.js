@@ -14,6 +14,6 @@ export const beamBendingShearTopic = Object.freeze({
   category: "Stress",
   noun: "simply supported rectangular beam",
   varsDb: BEAM_BENDING_VARS_DB,
-  relations: BEAM_BENDING_RELATIONS,
+  equations: BEAM_BENDING_RELATIONS,
   createSystem: createBeamBendingSystem
 });
