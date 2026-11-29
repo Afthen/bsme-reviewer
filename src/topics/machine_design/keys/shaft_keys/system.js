@@ -1,24 +1,20 @@
 /**
- * Independent shaft-key ground truth (illustrative steel sunk-key case).
+ * Independent shaft-key ground truth (illustrative steel sunk-key cases).
  */
 import { SHAFT_KEYS_VARS_DB } from "./schema.js";
 
-const PSI_PER_MPA = 145.0377377302;
-const LBF_PER_N = 0.22480894387096;
-const IN_PER_MM = 1 / 25.4;
-const LBIN_PER_NM = 8.8507457913272;
-
 export function createShaftKeysSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
-  // Material inputs are illustrative values, not a claim about a universal key grade.
   const n_d = 2;
-  const S_y = isUS ? 350 * PSI_PER_MPA : 350; // MPa-equivalent yield input
-  const S_sy = 0.577 * S_y; // von Mises shear-yield estimate, sqrt(1/3) * S_y
-  const d_s = isUS ? 40 * IN_PER_MM : 40;
-  const b = isUS ? 12 * IN_PER_MM : 12;
-  const h = isUS ? 8 * IN_PER_MM : 8;
-  const L_k = isUS ? 50 * IN_PER_MM : 50;
-  const T = isUS ? 600 * LBIN_PER_NM : 600;
+  // Representative steel yield inputs; S_sy follows the von Mises criterion.
+  const S_y = isUS ? 50000 : 350; // psi or MPa
+  const S_sy = Math.sqrt(1 / 3) * S_y;
+  // Standardized illustrative geometry and torque are specified natively per system.
+  const d_s = isUS ? 1.5 : 40; // in or mm
+  const b = isUS ? 0.5 : 12; // in or mm
+  const h = isUS ? 0.3125 : 8; // in or mm
+  const L_k = isUS ? 2.0 : 50; // in or mm
+  const T = isUS ? 5000 : 600; // lb-in or N-m
   const F_t = 2 * T / (isUS ? d_s : d_s / 1000);
   const tau_k = F_t / (b * L_k);
   const sigma_c = 2 * F_t / (h * L_k);
