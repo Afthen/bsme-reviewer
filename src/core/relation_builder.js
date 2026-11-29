@@ -167,8 +167,13 @@ function compileSingleEquation(spec, formulaStr, count, varsDb, idOverride = nul
       canonicalTex,
       baseFormula,
       nodes: extractNodesFromFormula(baseFormula),
+      kind: spec.kind || "governing",
+      mastery: spec.mastery ?? true,
+      solverCapable: true,
       ...(spec.requiredUnits ? { requiredUnits: spec.requiredUnits } : {}),
-      ...(spec.formulaDerivation ? { formulaDerivation: spec.formulaDerivation } : {})
+      ...((spec.derivation || spec.formulaDerivation)
+        ? { derivation: spec.derivation || spec.formulaDerivation }
+        : {})
     };
   }
 
@@ -218,8 +223,13 @@ function compileSingleEquation(spec, formulaStr, count, varsDb, idOverride = nul
     canonicalTex,
     baseFormula,
     nodes: extractNodesFromFormula(baseFormula),
+    kind: spec.kind || "governing",
+    mastery: spec.mastery ?? true,
+    solverCapable: true,
     ...(spec.requiredUnits ? { requiredUnits: spec.requiredUnits } : {}),
-    ...(spec.formulaDerivation ? { formulaDerivation: spec.formulaDerivation } : {})
+    ...((spec.derivation || spec.formulaDerivation)
+      ? { derivation: spec.derivation || spec.formulaDerivation }
+      : {})
   }];
 }
 
@@ -242,8 +252,8 @@ function compileVariantMap(variantsSpec, count, varsDb, spec) {
       baseFormula: res.baseFormula,
       nodes: res.nodes,
       ...(vSpec.requiredUnits ? { requiredUnits: vSpec.requiredUnits } : {}),
-      ...((vSpec.formulaDerivation || res.formulaDerivation)
-        ? { formulaDerivation: vSpec.formulaDerivation || res.formulaDerivation }
+      ...((vSpec.derivation || res.derivation)
+        ? { derivation: vSpec.derivation || res.derivation }
         : {})
     };
   }
