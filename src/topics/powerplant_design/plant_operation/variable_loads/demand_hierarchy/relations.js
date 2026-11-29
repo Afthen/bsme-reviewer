@@ -23,8 +23,8 @@ export function createDemandHierarchyRelations(root) {
     const diversityKey = demandDiversityKey(node);
     const childKeys = node.childIndexes.map(index => demandPeakKey(nodes[index]));
     const sumFormula = sumKey + " = " + childKeys.join(" + ");
-    const sumTex = childKeys.map(key => {
-      const child = nodes.find(candidate => demandPeakKey(candidate) === key);
+    const sumTex = node.childIndexes.map(childIndex => {
+      const child = nodes[childIndex];
       return child.index === 0 ? "P_{max}" : "P_{max," + child.index + "}";
     }).join(" + ");
 
