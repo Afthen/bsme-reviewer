@@ -50,7 +50,7 @@ export const variableLoadsTopic = Object.freeze({
     createSystem: opts => createVariableLoadsSystem({
       ...opts,
       count,
-      method,
+      method: method === "all" ? DEFAULT_QUADRATURE_METHOD : method,
       hierarchy
     })
   })
