@@ -65,6 +65,11 @@ export function importMasteryJSON(jsonStr) {
   return res;
 }
 
+function equationTokenCount(equation) {
+  const source = equation?.baseFormula || equation?.canonicalTex || "";
+  return tokenizeExpr(source).length;
+}
+
 export function calculateTopicLambda(topic) {
   if (!topic || !Array.isArray(topic.equations || topic.relations) || (topic.equations || topic.relations).length === 0) {
     return phi(-7);
@@ -74,8 +79,8 @@ export function calculateTopicLambda(topic) {
   const commonRels = equations.filter(isCommonEq);
   const uniqueRels = equations.filter(equation => !isCommonEq(equation));
 
-  const tokensCommon = commonRels.reduce((acc, r) => acc + tokenizeExpr(r.baseFormula || "").length, 0);
-  const tokensUnique = uniqueRels.reduce((acc, r) => acc + tokenizeExpr(r.baseFormula || "").length, 0);
+  const tokensCommon = commonRels.reduce((acc, equation) => acc + equationTokenCount(equation), 0);
+  const tokensUnique = uniqueRels.reduce((acc, equation) => acc + equationTokenCount(equation), 0);
 
   const halfLife = (tokensUnique / Math.E) + (tokensCommon / (Math.E * phi(1)));
   const safeHalfLife = Math.max(fib(8), halfLife);
@@ -107,8 +112,7 @@ export function getMasteryDetails(eq, topic = null) {
     };
   }
 
-  const expression = typeof eq === "object" ? (eq?.baseFormula || eq?.canonicalTex || "") : "";
-  const tokens = tokenizeExpr(expression).length;
+  const tokens = typeof eq === "object" ? equationTokenCount(eq) : 0;
   const windowSize = snapToFibonacci(Math.max(1, tokens / Math.E));
   const recent = history.slice(-windowSize);
 
