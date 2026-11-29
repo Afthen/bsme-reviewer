@@ -16,17 +16,17 @@ const read = path => fs.readFileSync(new URL(path, import.meta.url), "utf8");
 test("normal app startup uses a generated equation metadata projection, not all topic implementations", () => {
   const app = read("../app.js");
   assert.doesNotMatch(app, /loadAllTopics/);
-  assert.match(app, /TOPIC_FORMULA_MANIFEST/);
+  assert.match(app, /TOPIC_EQUATION_MANIFEST/);
   assert.match(app, /loadTopics\(selectedTopicIds\)/);
   assert.doesNotMatch(app, /await loadAllTopics\(/);
 });
 
 test("equation projection is complete but contains no engineering topic implementation", () => {
-  assert.equal(TOPIC_FORMULA_MANIFEST.length, TOPIC_MANIFEST.length);
-  const byId = new Map(TOPIC_FORMULA_MANIFEST.map(entry => [entry.id, entry]));
+  assert.equal(TOPIC_EQUATION_MANIFEST.length, TOPIC_MANIFEST.length);
+  const byId = new Map(TOPIC_EQUATION_MANIFEST.map(entry => [entry.id, entry]));
   for (const topic of TOPIC_MANIFEST) {
     const projection = byId.get(topic.id);
-    assert.ok(projection, `missing formula metadata for ${topic.id}`);
+    assert.ok(projection, `missing equation metadata for ${topic.id}`);
     assert.ok(Array.isArray(projection.equations));
     for (const equation of projection.equations) {
       assert.equal(typeof equation.id, "string");
@@ -109,8 +109,8 @@ test("shared formula identities retain topic-specific mastery context once per t
     baseFormula: "a=b"
   };
   const formulaProjection = [
-    { id: "topic_a", relations: [shared] },
-    { id: "topic_b", relations: [shared] }
+    { id: "topic_a", equations: [shared] },
+    { id: "topic_b", equations: [shared] }
   ];
   const manifest = [
     { id: "topic_a", title: "Topic A", subject: "Engineering", categoryPath: [] },
