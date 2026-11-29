@@ -10,7 +10,7 @@ export function createShaftCriticalSpeedSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
 
   let g, m_1, m_2, W_1, delta_1, delta_2, k_1;
-  let f_1, f_2, f_D, f_R, omega_D, n_D, n_op, omega, f_op, r_cr, r_1;
+  let omega_1, omega_2, omega_D, omega_R, f_1, f_2, f_D, f_R, n_D, n_op, omega, f_op, r_cr, r_1;
   let e_unb, F_u, y_w, F_dyn, _u;
 
   n_op = 1200.0; // rpm
@@ -27,15 +27,18 @@ export function createShaftCriticalSpeedSystem({ sys = "SI" } = {}) {
     delta_2 = 0.0055; // in
     k_1 = W_1 / delta_1; // lb_f/in
 
-    f_1 = convertUnitValue(Math.sqrt(g_in / delta_1), "rad/s", "Hz");
-    f_2 = convertUnitValue(Math.sqrt(g_in / delta_2), "rad/s", "Hz");
-    f_D = 1 / Math.hypot(1 / f_1, 1 / f_2); // Hz
-    f_R = convertUnitValue(Math.sqrt(
+    omega_1 = Math.sqrt(g_in / delta_1);
+    omega_2 = Math.sqrt(g_in / delta_2);
+    omega_D = 1 / Math.hypot(1 / omega_1, 1 / omega_2);
+    omega_R = Math.sqrt(
       (g_in * (m_1 * delta_1 + m_2 * delta_2)) /
       (m_1 * delta_1 * delta_1 + m_2 * delta_2 * delta_2)
-    ), "rad/s", "Hz");
-    omega_D = convertUnitValue(f_D, "Hz", "rad/s");
-    n_D = convertUnitValue(f_D, "Hz", "rpm")
+    );
+    f_1 = convertUnitValue(omega_1, "rad/s", "Hz");
+    f_2 = convertUnitValue(omega_2, "rad/s", "Hz");
+    f_D = convertUnitValue(omega_D, "rad/s", "Hz");
+    f_R = convertUnitValue(omega_R, "rad/s", "Hz");
+    n_D = convertUnitValue(omega_D, "rad/s", "rpm")
     r_cr = n_op / n_D;
     r_1 = f_op / f_1;
 
@@ -47,6 +50,7 @@ export function createShaftCriticalSpeedSystem({ sys = "SI" } = {}) {
     _u = {
       g: "ft/s^2", m_1: "lb_m", m_2: "lb_m", W_1: "lb_f",
       delta_1: "in", delta_2: "in", k_1: "lb_f/in",
+      omega_1: "rad/s", omega_2: "rad/s", omega_D: "rad/s", omega_R: "rad/s",
       f_1: "Hz", f_2: "Hz", f_D: "Hz", f_R: "Hz",
       omega_D: "rad/s", n_D: "rpm", n_op: "rpm", omega: "rad/s", f_op: "Hz",
       r_cr: "dimless", r_1: "dimless", e_unb: "in", F_u: "lb_f", y_w: "in", F_dyn: "lb_f"
@@ -62,15 +66,18 @@ export function createShaftCriticalSpeedSystem({ sys = "SI" } = {}) {
 
     const d1_m = convertUnitValue(delta_1, "mm", "m");
     const d2_m = convertUnitValue(delta_2, "mm", "m");
-    f_1 = convertUnitValue(Math.sqrt(g / d1_m), "rad/s", "Hz");
-    f_2 = convertUnitValue(Math.sqrt(g / d2_m), "rad/s", "Hz");
-    f_D = 1 / Math.hypot(1 / f_1, 1 / f_2); // Hz
-    f_R = convertUnitValue(Math.sqrt(
+    omega_1 = Math.sqrt(g / d1_m);
+    omega_2 = Math.sqrt(g / d2_m);
+    omega_D = 1 / Math.hypot(1 / omega_1, 1 / omega_2);
+    omega_R = Math.sqrt(
       (g * (m_1 * d1_m + m_2 * d2_m)) /
       (m_1 * d1_m * d1_m + m_2 * d2_m * d2_m)
-    ), "rad/s", "Hz");
-    omega_D = convertUnitValue(f_D, "Hz", "rad/s");
-    n_D = convertUnitValue(f_D, "Hz", "rpm")
+    );
+    f_1 = convertUnitValue(omega_1, "rad/s", "Hz");
+    f_2 = convertUnitValue(omega_2, "rad/s", "Hz");
+    f_D = convertUnitValue(omega_D, "rad/s", "Hz");
+    f_R = convertUnitValue(omega_R, "rad/s", "Hz");
+    n_D = convertUnitValue(omega_D, "rad/s", "rpm")
     r_cr = n_op / n_D;
     r_1 = f_op / f_1;
 
@@ -96,7 +103,7 @@ export function createShaftCriticalSpeedSystem({ sys = "SI" } = {}) {
   return {
     sys,
     g, m_1, m_2, W_1, delta_1, delta_2, k_1,
-    f_1, f_2, f_D, f_R, omega_D, n_D, n_op, omega, f_op,
+    omega_1, omega_2, omega_D, omega_R, f_1, f_2, f_D, f_R, n_D, n_op, omega, f_op,
     r_cr, r_1, e_unb, F_u, y_w, F_dyn,
     _names, _u
   };
