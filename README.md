@@ -936,13 +936,26 @@ Current generated leaves cover complete C-H-O-S combustion and dry flue-gas anal
 piecewise load curves and plant operating factors, boiler performance, ideal and actual
 air-standard Brayton cycles, chimney natural draft, open and closed feedwater heaters,
 a bounded fuel-fired plant energy balance, photovoltaic output, and wind-turbine power.
-Variable-load profiles use independently sampled, arbitrary operating-interval and
-demand-group counts. They explicitly reconcile operating time with downtime and calendar
-time; individual group peak demands are summed before comparison with coincident system
-peak, so diversity is derived from the demand groups rather than an arbitrary multiplier.
-Load, capacity, demand, use, and reserve metrics retain their distinct time and capacity
-bases. The fuel-fired plant boundary reconciles gross generation with condenser, stack,
-and other energy exits; auxiliary consumption is subtracted only when calculating net
+Variable Loads represents a sampled time-varying demand curve with equally spaced
+load measurements. Its actual energy is evaluated through reusable composite
+Trapezoidal, Simpson's 1/3, Simpson's 3/8, or Boole quadrature. Grid admissibility is
+derived from each method's mathematical panel constraints; generated interval counts
+are not capped and are selected so all four methods are available. Average load is
+integrated energy divided by elapsed period. Load factor compares average and peak load;
+capacity factor compares actual energy with rated-capacity energy over the same period.
+Reserve over peak (ROP), as used in the course board example, is a power difference:
+plant capacity minus coincident peak load. A reserve-to-peak ratio is represented
+separately and is never substituted for ROP.
+
+Diversity is represented as a recursive electrical-demand tree. Each internal node
+compares the sum of its children's individual maximum demands with that node's
+coincident maximum demand. Feeder, substation, station, and deeper aggregate levels
+therefore use the same equation and identity; hierarchy depth and branching are data,
+not a fixed schema. Generated demand samples are illustrative synthetic ground truth,
+while supplied node peaks can be retained exactly for worked-example regressions.
+
+The fuel-fired plant boundary reconciles gross generation with condenser, stack, and
+other energy exits; auxiliary consumption is subtracted only when calculating net
 export, not counted again as a plant energy loss.
 Open and closed feedwater heaters remain separate leaves because their mass-flow
 topologies and control-volume balances are different.
