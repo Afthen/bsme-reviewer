@@ -13,6 +13,6 @@ export const shaftStaticStrengthTopic = Object.freeze({
   category: "Shafting",
   noun: "combined-loaded transmission shaft",
   varsDb: SHAFT_STATIC_STRENGTH_VARS_DB,
-  relations: SHAFT_STATIC_STRENGTH_RELATIONS,
+  equations: SHAFT_STATIC_STRENGTH_RELATIONS,
   createSystem: createShaftStaticStrengthSystem
 });
