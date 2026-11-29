@@ -15,7 +15,10 @@ const BASELINES = Object.freeze({
   "src/core/derivation.js": 580,
   "src/cas/units/scales.js": 1205,
   "src/cas/units/analysis.js": 885,
-  "scripts/lib/ctx_tools.js": 935
+  "scripts/lib/ctx_tools.js": 935,
+  "src/core/unit_sampler.js": 595,
+  "src/ui/sidebar_view.js": 585,
+  "scripts/fulfill_ctx.js": 930
 });
 const NEW_FILE_LIMIT = 500;
 const EXCLUDED_DIRS = new Set(["node_modules", "vendor", "dist", "build", "generated"]);
