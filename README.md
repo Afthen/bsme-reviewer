@@ -956,15 +956,20 @@ while supplied node peaks can be retained exactly for worked-example regressions
 
 The fuel-fired plant boundary reconciles gross generation with condenser, stack, and
 other energy exits; auxiliary consumption is subtracted only when calculating net
-export, not counted again as a plant energy loss.
+export, not counted again as a plant energy loss. Its independent ground truth accepts
+measured SI rates, solves exactly one unspecified boundary term from the first law, and
+rejects over-specified data that do not close. The default generated case uses explicitly
+synthetic exercise ranges; these are not course data or empirical plant-performance
+claims. The reusable control-volume energy-rate helper also supports accumulation and
+arbitrary named input/output terms, without normalizing the known flows to force closure.
 Open and closed feedwater heaters remain separate leaves because their mass-flow
 topologies and control-volume balances are different.
 
 The powerplant common layer owns only genuinely shared physical identities, including
-fuel energy input rate and steady-flow enthalpy-rate change. Topic schemas include only
-the variables used by their canonical equation inventories and ground-truth generators.
-Ground truth is computed independently in SI; the unit registry is used at the output
-representation boundary.
+fuel energy input rate, steady-flow enthalpy-rate change, and generic energy-rate
+closure. Topic schemas include only the variables used by their canonical equation
+inventories and ground-truth generators. Ground truth is computed independently in SI;
+the unit registry is used at the output representation boundary.
 
 Combustion introduces amount-of-substance, molar-flow, and molar-mass dimensions with
 registered mol, kmol, lbmol, kg/kmol, and lb_m/lbmol units. Specific heat capacity and
