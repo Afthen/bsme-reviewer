@@ -18,6 +18,10 @@ let sidebarViewMode = "hierarchy"; // "hierarchy" | "flat"
 let scopeLabels = { current: "Current Problem", all: "All Selected" };
 let isInitialized = false;
 
+// Nodes are expanded by default. Store only collapsed nodes so their state
+// survives mastery refreshes and sidebar re-renders.
+const collapsedMasteryNodes = new Set();
+
 /**
  * Computes a perceptually smooth continuous color in Oklab space:
  *   m = 0.0:  oklab(0.63 0.22 0.12)  - vibrant danger red
@@ -235,184 +239,298 @@ function renderMasteryView() {
 }
 
 /**
- * Renders the 3-Tier Conceptual Mastery Hierarchy:
- *   Principle -> Application -> Concrete Instance
+ * Build and render a recursive taxonomy:
+ *   Subject -> Category -> Topic -> Formula
+ *
+ * This is deliberately separate from the relation dependency graph. The
+ * taxonomy is a tree for navigation; equation dependencies remain a graph.
  */
 export function renderHierarchicalMasteryBars(container, relations = [], getMastery = () => 0) {
   if (!container) return;
   container.innerHTML = "";
 
-  // Group relations by Subject and Category
-  const subjectGroups = new Map();
+  const makeNode = (id, label, type) => ({
+    id,
+    label,
+    type,
+    children: [],
+    relation: null
+  });
 
-  relations.forEach(rel => {
+  const roots = new Map();
+
+  function getOrCreate(parent, map, key, label, type, id) {
+    if (!map.has(key)) {
+      const node = makeNode(id, label, type);
+      map.set(key, node);
+      parent.children.push(node);
+    }
+    return map.get(key);
+  }
+
+  // Deduplicate formula leaves before building the hierarchy.
+  const uniqueRelations = new Map();
+  for (const rel of relations) {
+    if (!rel || typeof rel !== "object") continue;
+    const key = rel.masteryId || rel.id;
+    if (key && !uniqueRelations.has(key)) uniqueRelations.set(key, rel);
+  }
+
+  const subjectMaps = new Map();
+
+  for (const rel of uniqueRelations.values()) {
     const subject = rel.subject || "General Engineering";
-    const category = rel.category || rel.topicTitle || "General";
+    const category = rel.category || null;
+    const topicId = rel.topicId || rel.topicTitle || rel.id;
+    const topicTitle = rel.topicTitle || rel.topicId || "General";
 
-    if (!subjectGroups.has(subject)) {
-      subjectGroups.set(subject, new Map());
+    const subjectNode = getOrCreate(
+      { children: [] },
+      roots,
+      subject,
+      subject,
+      "subject",
+      `subject:${subject}`
+    );
+
+    if (!subjectMaps.has(subject)) {
+      subjectMaps.set(subject, new Map());
     }
-    const catMap = subjectGroups.get(subject);
-    if (!catMap.has(category)) {
-      catMap.set(category, []);
+
+    const categoryMaps = subjectMaps.get(subject);
+    let topicParent = subjectNode;
+    let topicMaps;
+
+    if (category) {
+      const categoryNode = getOrCreate(
+        subjectNode,
+        categoryMaps,
+        category,
+        category,
+        "category",
+        `category:${subject}:${category}`
+      );
+
+      if (!categoryNode._topicMap) categoryNode._topicMap = new Map();
+      topicParent = categoryNode;
+      topicMaps = categoryNode._topicMap;
+    } else {
+      if (!subjectNode._topicMap) subjectNode._topicMap = new Map();
+      topicMaps = subjectNode._topicMap;
     }
-    catMap.get(category).push(rel);
-  });
 
-  // Calculate aggregated scores and sort subjects from weakest to strongest
-  const subjectList = Array.from(subjectGroups.entries()).map(([subject, catMap]) => {
-    const allRels = Array.from(catMap.values()).flat();
-    const summary = summarizeObservedMastery(allRels, getMastery);
-    return { subject, avgMastery: summary.score, summary, catMap, allRels };
-  }).sort((a, b) => a.avgMastery - b.avgMastery);
+    const topicNode = getOrCreate(
+      topicParent,
+      topicMaps,
+      topicId,
+      topicTitle,
+      "topic",
+      `topic:${subject}:${category || ""}:${topicId}`
+    );
 
-  subjectList.forEach(({ subject, avgMastery, summary, catMap }) => {
-    const pBox = document.createElement("div");
-    pBox.className = "mastery-principle-box";
-    pBox.style.marginBottom = "0.85rem";
-    pBox.style.border = "1px solid var(--border-subtle)";
-    pBox.style.borderRadius = "4px";
-    pBox.style.padding = "0.4rem 0.5rem";
-    pBox.style.background = "rgba(255, 255, 255, 0.02)";
+    topicNode.children.push({
+      id: `formula:${rel.masteryId || rel.id}`,
+      label: rel.name || rel.id || "Unnamed formula",
+      type: "formula",
+      relation: rel,
+      children: []
+    });
+  }
 
-    const pHeader = document.createElement("div");
-    pHeader.style.display = "flex";
-    pHeader.style.justifyContent = "space-between";
-    pHeader.style.alignItems = "center";
-    pHeader.style.marginBottom = "0.25rem";
-    pHeader.style.cursor = "pointer";
+  function summarizeNode(node) {
+    if (node.type === "formula") {
+      const mastery = normalizeMastery(getMastery(node.relation));
+      return {
+        score: mastery.score,
+        scoreSum: mastery.hasEvidence ? mastery.score : 0,
+        hasEvidence: mastery.hasEvidence,
+        observed: mastery.hasEvidence ? 1 : 0,
+        total: 1
+      };
+    }
 
-    const pTitle = document.createElement("strong");
-    pTitle.style.fontSize = "0.78rem";
-    pTitle.style.color = "#fff";
-    pTitle.textContent = subject;
+    const summaries = node.children.map(summarizeNode);
+    const scoreSum = summaries.reduce(
+      (sum, summary) => sum + summary.scoreSum,
+      0
+    );
+    const observed = summaries.reduce(
+      (sum, summary) => sum + summary.observed,
+      0
+    );
+    const total = summaries.reduce(
+      (sum, summary) => sum + summary.total,
+      0
+    );
 
-    const pPct = document.createElement("span");
-    pPct.style.fontFamily = "monospace";
-    pPct.style.fontSize = "0.75rem";
-    pPct.textContent = formatAggregateMastery(summary);
+    return {
+      score: observed > 0 ? scoreSum / observed : 0,
+      scoreSum,
+      hasEvidence: observed > 0,
+      observed,
+      total
+    };
+  }
 
-    pHeader.appendChild(pTitle);
-    pHeader.appendChild(pPct);
+  function sortByMastery(nodes) {
+    return nodes.sort((a, b) => {
+      const sa = summarizeNode(a);
+      const sb = summarizeNode(b);
+      return sa.score - sb.score;
+    });
+  }
 
-    const pBarBg = document.createElement("div");
-    pBarBg.style.height = "5px";
-    pBarBg.style.background = "var(--border-subtle)";
-    pBarBg.style.borderRadius = "2px";
-    pBarBg.style.overflow = "hidden";
-    pBarBg.style.marginBottom = "0.45rem";
+  function renderNode(node, depth = 0) {
+    const summary = summarizeNode(node);
+    const isLeaf = node.type === "formula";
+    const isCollapsed = collapsedMasteryNodes.has(node.id);
 
-    const pBarFill = document.createElement("div");
-    pBarFill.style.height = "100%";
-    pBarFill.style.width = summary.hasEvidence ? `${Math.round(avgMastery * 100)}%` : "0%";
-    pBarFill.style.background = summary.hasEvidence ? getOklabMasteryColor(avgMastery) : "var(--border-subtle)";
-    pBarBg.appendChild(pBarFill);
+    const wrapper = document.createElement("div");
+    wrapper.className = `mastery-tree-node mastery-tree-${node.type}`;
+    wrapper.style.marginBottom = depth === 0 ? "0.45rem" : "0.2rem";
 
-    const appContainer = document.createElement("div");
-    appContainer.className = "mastery-app-container";
-    appContainer.style.paddingLeft = "0.5rem";
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.alignItems = "center";
+    row.style.justifyContent = "space-between";
+    row.style.gap = "0.35rem";
+    row.style.paddingLeft = `${depth * 0.55}rem`;
 
-    // Sort categories by average mastery
-    const catList = Array.from(catMap.entries()).map(([category, instRels]) => {
-      const summary = summarizeObservedMastery(instRels, getMastery);
-      return { category, aAvg: summary.score, summary, instRels };
-    }).sort((a, b) => a.aAvg - b.aAvg);
+    const label = document.createElement("span");
+    label.style.display = "flex";
+    label.style.alignItems = "center";
+    label.style.gap = "0.25rem";
+    label.style.minWidth = "0";
+    label.style.flex = "1";
+    label.style.overflow = "hidden";
+    label.style.textOverflow = "ellipsis";
+    label.style.whiteSpace = "nowrap";
+    label.title = node.label;
 
-    catList.forEach(({ category, aAvg, summary, instRels }) => {
-      const aRow = document.createElement("div");
-      aRow.style.marginBottom = "0.35rem";
+    if (!isLeaf) {
+      const disclosure = document.createElement("span");
+      disclosure.textContent = isCollapsed ? "▸" : "▾";
+      disclosure.style.width = "0.8rem";
+      disclosure.style.flexShrink = "0";
+      disclosure.style.textAlign = "center";
+      disclosure.style.color = "var(--text-muted)";
+      label.appendChild(disclosure);
+    }
 
-      const aLabelBar = document.createElement("div");
-      aLabelBar.style.display = "flex";
-      aLabelBar.style.justifyContent = "space-between";
-      aLabelBar.style.fontSize = "0.72rem";
-      aLabelBar.style.color = "var(--text-muted)";
+    const name = document.createElement("span");
+    name.textContent = node.label;
+    name.style.overflow = "hidden";
+    name.style.textOverflow = "ellipsis";
+    name.style.whiteSpace = "nowrap";
+    name.style.minWidth = "0";
 
-      const aTitleSpan = document.createElement("span");
-      aTitleSpan.textContent = `↳ ${category}`;
+    if (node.type === "subject") {
+      name.style.fontSize = "0.78rem";
+      name.style.fontWeight = "700";
+      name.style.color = "#fff";
+    } else if (node.type === "category") {
+      name.style.fontSize = "0.73rem";
+      name.style.color = "var(--text)";
+    } else if (node.type === "topic") {
+      name.style.fontSize = "0.70rem";
+      name.style.color = "var(--text-muted)";
+    } else {
+      name.style.fontSize = "0.68rem";
+      name.style.color = "var(--text)";
+    }
 
-      const aPctSpan = document.createElement("span");
-      aPctSpan.style.fontFamily = "monospace";
-      aPctSpan.textContent = formatAggregateMastery(summary);
+    label.appendChild(name);
 
-      aLabelBar.appendChild(aTitleSpan);
-      aLabelBar.appendChild(aPctSpan);
+    const percentage = document.createElement("span");
+    percentage.style.fontFamily = "monospace";
+    percentage.style.fontSize = node.type === "subject" ? "0.74rem" : "0.67rem";
+    percentage.style.whiteSpace = "nowrap";
+    percentage.style.flexShrink = "0";
+    percentage.textContent = isLeaf
+      ? (summary.hasEvidence ? `${Math.round(summary.score * 100)}%` : "—")
+      : formatAggregateMastery(summary);
 
-      const aBarBg = document.createElement("div");
-      aBarBg.style.height = "3px";
-      aBarBg.style.background = "var(--border-subtle)";
-      aBarBg.style.borderRadius = "2px";
-      aBarBg.style.overflow = "hidden";
-      aBarBg.style.margin = "0.15rem 0 0.35rem 0";
+    row.appendChild(label);
+    row.appendChild(percentage);
 
-      const aBarFill = document.createElement("div");
-      aBarFill.style.height = "100%";
-      aBarFill.style.width = summary.hasEvidence ? `${Math.round(aAvg * 100)}%` : "0%";
-      aBarFill.style.background = summary.hasEvidence ? getOklabMasteryColor(aAvg) : "var(--border-subtle)";
-      aBarBg.appendChild(aBarFill);
-
-      aRow.appendChild(aLabelBar);
-      aRow.appendChild(aBarBg);
-
-      // Render instance rows under this application
-      instRels.forEach(rel => {
-        const m = normalizeMastery(getMastery(rel));
-        const row = document.createElement("div");
-        row.className = "weight-row";
-        row.style.paddingLeft = "0.6rem";
-        row.style.marginBottom = "0.25rem";
-
-        const labelBar = document.createElement("div");
-        labelBar.className = "weight-label-bar";
-
-        const nameSpan = document.createElement("span");
-        nameSpan.style.fontSize = "0.68rem";
-        nameSpan.style.overflow = "hidden";
-        nameSpan.style.textOverflow = "ellipsis";
-        nameSpan.style.whiteSpace = "nowrap";
-        nameSpan.title = m.hasEvidence
-          ? `${rel.name} — ${Math.round(m.score * 100)}% estimated mastery, ${m.attempts ?? "some"} observations`
-          : `${rel.name} — not yet assessed`;
-        nameSpan.textContent = rel.name;
-
-        const pctSpan = document.createElement("span");
-        pctSpan.style.fontFamily = "monospace";
-        pctSpan.style.fontSize = "0.68rem";
-        pctSpan.textContent = m.hasEvidence ? `${Math.round(m.score * 100)}%` : "—";
-
-        labelBar.appendChild(nameSpan);
-        labelBar.appendChild(pctSpan);
-
-        const barBg = document.createElement("div");
-        barBg.style.height = "2px";
-        barBg.style.background = "var(--border-subtle)";
-        barBg.style.borderRadius = "1px";
-        barBg.style.overflow = "hidden";
-
-        const barFill = document.createElement("div");
-        barFill.style.height = "100%";
-        barFill.style.width = m.hasEvidence ? `${Math.round(m.score * 100)}%` : "0%";
-        barFill.style.background = m.hasEvidence ? getOklabMasteryColor(m.score) : "var(--border-subtle)";
-
-        barBg.appendChild(barFill);
-        row.appendChild(labelBar);
-        row.appendChild(barBg);
-        aRow.appendChild(row);
+    if (!isLeaf) {
+      row.style.cursor = "pointer";
+      row.addEventListener("click", () => {
+        if (collapsedMasteryNodes.has(node.id)) {
+          collapsedMasteryNodes.delete(node.id);
+        } else {
+          collapsedMasteryNodes.add(node.id);
+        }
+        renderHierarchicalMasteryBars(container, relations, getMastery);
       });
+    }
 
-      appContainer.appendChild(aRow);
-    });
+    wrapper.appendChild(row);
 
-    pHeader.addEventListener("click", () => {
-      const isHidden = appContainer.style.display === "none";
-      appContainer.style.display = isHidden ? "block" : "none";
-    });
+    if (!isLeaf && !isCollapsed) {
+      const children = document.createElement("div");
+      children.style.marginTop = "0.15rem";
 
-    pBox.appendChild(pHeader);
-    pBox.appendChild(pBarBg);
-    pBox.appendChild(appContainer);
-    container.appendChild(pBox);
-  });
+      const sortedChildren = sortByMastery([...node.children]);
+      for (const child of sortedChildren) {
+        children.appendChild(renderNode(child, depth + 1));
+      }
+
+      wrapper.appendChild(children);
+    }
+
+    if (isLeaf) {
+      const barBg = document.createElement("div");
+      barBg.style.height = "2px";
+      barBg.style.marginTop = "0.12rem";
+      barBg.style.marginLeft = `${(depth + 1) * 0.55}rem`;
+      barBg.style.background = "var(--border-subtle)";
+      barBg.style.borderRadius = "1px";
+      barBg.style.overflow = "hidden";
+
+      const barFill = document.createElement("div");
+      barFill.style.height = "100%";
+      barFill.style.width = summary.hasEvidence
+        ? `${Math.round(summary.score * 100)}%`
+        : "0%";
+      barFill.style.background = summary.hasEvidence
+        ? getOklabMasteryColor(summary.score)
+        : "var(--border-subtle)";
+
+      barBg.appendChild(barFill);
+      wrapper.appendChild(barBg);
+
+      const rel = node.relation;
+      const attempts = summary.hasEvidence
+        ? normalizeMastery(getMastery(rel)).attempts
+        : null;
+      row.title = summary.hasEvidence
+        ? `${rel.name} — ${Math.round(summary.score * 100)}% estimated mastery, ${attempts ?? "some"} observations`
+        : `${rel.name} — not yet assessed`;
+    } else if (summary.hasEvidence) {
+      const barBg = document.createElement("div");
+      barBg.style.height = node.type === "subject" ? "4px" : "3px";
+      barBg.style.marginTop = "0.12rem";
+      barBg.style.marginLeft = `${depth * 0.55}rem`;
+      barBg.style.background = "var(--border-subtle)";
+      barBg.style.borderRadius = "2px";
+      barBg.style.overflow = "hidden";
+
+      const barFill = document.createElement("div");
+      barFill.style.height = "100%";
+      barFill.style.width = `${Math.round(summary.score * 100)}%`;
+      barFill.style.background = getOklabMasteryColor(summary.score);
+
+      barBg.appendChild(barFill);
+      wrapper.appendChild(barBg);
+    }
+
+    return wrapper;
+  }
+
+  for (const root of sortByMastery([...roots.values()])) {
+    container.appendChild(renderNode(root));
+  }
 }
 
 export function renderMasteryBars(containerOrRelations, maybeRelations, maybeGetMastery) {

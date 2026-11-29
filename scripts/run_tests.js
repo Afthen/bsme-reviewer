@@ -29,6 +29,7 @@ if (fs.existsSync(genReg)) {
 // 2. Build test file suite
 const testFiles = [
   "test/run_test.js",
+  "test/sidebar_view_test.js",
   "test/taxonomy_test.js",
   "test/run_hygiene_test.js",
   "test/derivation_matrix_test.js",
