@@ -760,26 +760,28 @@ export function hasPointTempInCompound(uName, dimension = null) {
   return ast.some(f => BASE_UNITS[f.base]?.dimMap?.Th && !BASE_UNITS[f.base]?.isDelta);
 }
 
+const TEX_BACKSLASH = String.fromCharCode(92);
+
 function escapeUnitTexText(value) {
-  return String(value).replace(/([%#$&_{}])/g, "\\\\$1");
+  return String(value).replace(/([%#$&_{}])/g, `${TEX_BACKSLASH}$1`);
 }
 
 function unitAtomSymbolTex(baseKey, prefixSymbol = "") {
   const meta = BASE_UNITS[baseKey];
-  if (!meta) return `\\\\text{${prefixSymbol}${baseKey}}`;
+  if (!meta) return `${TEX_BACKSLASH}text{${prefixSymbol}${baseKey}}`;
   const render = meta.texRender || {};
   const symbol = render.symbol ?? meta.symbol ?? baseKey;
   switch (render.mode) {
     case "raw":
       return `${prefixSymbol}${symbol}`;
     case "escaped-text":
-      return `\\\\text{${escapeUnitTexText(`${prefixSymbol}${symbol}`)} }`.replace(/\\\\text\\{(.*) \\}/, "\\\\text{$1}");
+      return `${TEX_BACKSLASH}text{${escapeUnitTexText(`${prefixSymbol}${symbol}`)}}`;
     case "subscript-text":
-      return `\\\\text{${prefixSymbol}${symbol}}_{${render.subscript}}`;
+      return `${TEX_BACKSLASH}text{${prefixSymbol}${symbol}}_{${render.subscript}}`;
     case "delta":
-      return `\\\\Delta${unitAtomSymbolTex(render.pointCompanion)}`;
+      return `${TEX_BACKSLASH}Delta${unitAtomSymbolTex(render.pointCompanion)}`;
     default:
-      return `\\\\text{${prefixSymbol}${symbol}}`;
+      return `${TEX_BACKSLASH}text{${prefixSymbol}${symbol}}`;
   }
 }
 
@@ -803,25 +805,25 @@ export function semanticASTToTex(factors, inline = false, cancelMode = "none") {
     let termTex = `${symbolTex}${exponentTex}`;
     if (isIdxCancelled(index)) {
       termTex = cancelInside
-        ? `\\\\cancel{${termTex}}`
-        : `\\\\cancel{${symbolTex}}${exponentTex}`;
+        ? `${TEX_BACKSLASH}cancel{${termTex}}`
+        : `${TEX_BACKSLASH}cancel{${symbolTex}}${exponentTex}`;
     }
 
     if (factor.power > 0) numStrs.push(termTex);
     else if (factor.power < 0) denStrs.push(termTex);
   });
 
-  const numerator = numStrs.join(" \\\\cdot ");
-  const denominator = denStrs.join(" \\\\cdot ");
+  const numerator = numStrs.join(` ${TEX_BACKSLASH}cdot `);
+  const denominator = denStrs.join(` ${TEX_BACKSLASH}cdot `);
   let result = "";
   if (denominator) {
-    const fraction = inline ? "\\\\tfrac" : "\\\\cfrac";
+    const fraction = inline ? `${TEX_BACKSLASH}tfrac` : `${TEX_BACKSLASH}cfrac`;
     result = `${fraction}{${numerator || "1"}}{${denominator}}`;
   } else {
     result = numerator;
   }
 
-  if (cancelMode === "whole") return `\\\\cancel{${result}}`;
+  if (cancelMode === "whole") return `${TEX_BACKSLASH}cancel{${result}}`;
   return result;
 }
 
