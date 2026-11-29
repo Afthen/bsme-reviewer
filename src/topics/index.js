@@ -56,7 +56,7 @@ const MANIFEST_IDS = new Set(TOPIC_MANIFEST.map(m => m.id));
 const LOADERS = Object.freeze({
   "couplings_flexible_bushed_pin": () => import("./machine_design/couplings/flexible/bushed_pin_coupling/index.js").then(m => m.bushedPinCouplingTopic),
   "couplings_flexible_torsional_behavior": () => import("./machine_design/couplings/flexible/torsional_behavior/index.js").then(m => m.flexibleCouplingTorsionTopic),
-  "couplings_flexible_universal_joint": () => import("./machine_design/couplings/flexible/universal_joint/index.js").then(m => m.universalJointTopic),
+  "couplings_flexible_universal_joint": () => import("./machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/index.js").then(m => m.universalJointTopic),
   "couplings_rigid_flange": () => import("./machine_design/couplings/rigid/flange_coupling/index.js").then(m => m.flangeCouplingTopic),
   "couplings_rigid_sleeve": () => import("./machine_design/couplings/rigid/sleeve_coupling/index.js").then(m => m.sleeveCouplingTopic),
   "helical_gears": () => import("./machine_design/helical_gears/index.js").then(m => m.helicalGearsTopic),

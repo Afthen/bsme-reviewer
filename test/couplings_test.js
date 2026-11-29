@@ -129,3 +129,28 @@ test("Single Hooke's joint instantaneous speed ratio matches independent kinemat
     close(s.omega_out, s.omega_in * expectedRatio, sys + " output angular velocity");
   }
 });
+
+
+test("Shared common relations receive isolated metadata in every coupling leaf", async () => {
+  const ids = Object.keys(EXPECTED_PATHS);
+  const topics = await Promise.all(ids.map(loadTopic));
+  const sharedByTopic = topics.map(topic => {
+    const relation = topic.relations.find(rel => rel.id === "eq_base_shaft_omega");
+    assert.ok(relation, topic.id + " must include the common shaft angular-velocity relation");
+    return { topic, relation };
+  });
+
+  for (const { topic, relation } of sharedByTopic) {
+    assert.equal(relation.topicId, topic.id);
+    assert.deepEqual(relation.categoryPath, EXPECTED_PATHS[topic.id]);
+  }
+  for (let i = 0; i < sharedByTopic.length; i++) {
+    for (let j = i + 1; j < sharedByTopic.length; j++) {
+      assert.notStrictEqual(
+        sharedByTopic[i].relation,
+        sharedByTopic[j].relation,
+        "each topic must receive its own metadata-bearing relation object"
+      );
+    }
+  }
+});

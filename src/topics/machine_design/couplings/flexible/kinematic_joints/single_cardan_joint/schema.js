@@ -1,8 +1,8 @@
 /**
  * Variables for the instantaneous velocity ratio of a single Hooke's joint.
  */
-import { DIMENSIONS } from "../../../../../core/dimensions.js";
-import { COUPLING_BASE_VARS } from "../../common/schema.js";
+import { DIMENSIONS } from "../../../../../../core/dimensions.js";
+import { COUPLING_BASE_VARS } from "../../../common/schema.js";
 export const UNIVERSAL_JOINT_VARS_DB = Object.freeze({
   ...COUPLING_BASE_VARS,
   beta: {

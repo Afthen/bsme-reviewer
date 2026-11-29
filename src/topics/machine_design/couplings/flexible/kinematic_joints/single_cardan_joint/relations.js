@@ -2,8 +2,8 @@
  * Single Cardan joint kinematic velocity ratio.
  * Angles are measured in degrees; a single joint does not provide constant output speed.
  */
-import { defineRelation, compileRelations } from "../../../../../core/relation_builder.js";
-import { COUPLING_BASE_RELATIONS } from "../../common/relations.js";
+import { defineRelation, compileRelations } from "../../../../../../core/relation_builder.js";
+import { COUPLING_BASE_RELATIONS } from "../../../common/relations.js";
 export const UNIVERSAL_JOINT_RELATIONS = compileRelations([
   ...COUPLING_BASE_RELATIONS,
   defineRelation({

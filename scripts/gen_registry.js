@@ -39,6 +39,49 @@ function isTopicManifest(val) {
   );
 }
 
+/** Compare display labels with filesystem slugs without relying on title casing. */
+function normalizeCategorySegment(value) {
+  return String(value).toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+/**
+ * Explicit categoryPath is a mirror of the real parent-directory chain:
+ * subject/<category>/<nested-category>/<topic-leaf>/index.js.
+ * The final directory is the topic leaf, not another category.
+ */
+function resolveCategoryPath(file, topic) {
+  const declared = Array.isArray(topic.categoryPath)
+    ? topic.categoryPath
+    : (topic.category ? [topic.category] : []);
+  if (declared.some(part => typeof part !== "string" || !part.trim())) {
+    throw new Error(`Topic "${topic.id}" has an invalid categoryPath; use non-empty strings.`);
+  }
+
+  if (Array.isArray(topic.categoryPath)) {
+    const folders = path.relative(TOPICS_ROOT, path.dirname(file))
+      .split(path.sep).filter(Boolean);
+    const diskCategories = folders.slice(1, -1);
+    const matches = declared.length === diskCategories.length &&
+      declared.every((part, index) =>
+        normalizeCategorySegment(part) === normalizeCategorySegment(diskCategories[index])
+      );
+
+    if (!matches) {
+      throw new Error(
+        `Topic "${topic.id}" categoryPath [${declared.join(" > ")}] does not match ` +
+        `its parent folders [${diskCategories.join(" > ")}]. Keep the manifest and folder tree aligned.`
+      );
+    }
+    if (topic.category != null && topic.category !== (declared[0] ?? null)) {
+      throw new Error(
+        `Topic "${topic.id}" category must equal categoryPath[0] for legacy consumers.`
+      );
+    }
+  }
+
+  return declared;
+}
+
 const entries = [];
 const seenIds = new Set();
 
@@ -60,10 +103,8 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
     id: topic.id,
     title: topic.title,
     subject: topic.subject,
-    category: topic.category ?? null,
-    categoryPath: Array.isArray(topic.categoryPath)
-      ? topic.categoryPath.filter(part => typeof part === "string" && part.trim())
-      : (topic.category ? [topic.category] : []),
+    category: topic.category ?? topic.categoryPath?.[0] ?? null,
+    categoryPath: resolveCategoryPath(file, topic),
     exportName,
     relImport
   });

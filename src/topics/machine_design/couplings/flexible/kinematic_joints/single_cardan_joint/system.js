@@ -2,7 +2,7 @@
  * Independent single-Cardan kinematic ground truth at a fixed input angle.
  */
 import { UNIVERSAL_JOINT_VARS_DB } from "./schema.js";
-import { createCouplingBaseState } from "../../common/system_base.js";
+import { createCouplingBaseState } from "../../../common/system_base.js";
 export function createUniversalJointSystem({ sys = "SI" } = {}) {
   const base = createCouplingBaseState({ sys });
   const beta = 20.0;
