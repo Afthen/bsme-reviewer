@@ -56,9 +56,9 @@ export function runTopicMixTests() {
   // 4. Canonical aggregation is material-weighted and keeps evidence coverage separate.
   const aggregationTopic = { id: "aggregation-topic" };
   const aggregationMaterial = [
-    { relation: rel("unique-mastered", 0), topic: aggregationTopic },
-    { relation: rel("eq_base_shared", 0), topic: aggregationTopic },
-    { relation: rel("unseen", 0), topic: aggregationTopic }
+    { equation: rel("unique-mastered", 0), topic: aggregationTopic },
+    { equation: rel("eq_base_shared", 0), topic: aggregationTopic },
+    { equation: rel("unseen", 0), topic: aggregationTopic }
   ];
   const observations = new Map([
     ["unique-mastered", { score: 0.8, hasAttempts: true, attempts: 4 }],
@@ -78,9 +78,9 @@ export function runTopicMixTests() {
 
   // Explicit mastery variants with one masteryId count once in one topic context.
   const duplicateVariantMaterial = [
-    { relation: { id: "variant-a", masteryId: "family-key" }, topic: aggregationTopic },
-    { relation: { id: "variant-b", masteryId: "family-key" }, topic: aggregationTopic },
-    { relation: { id: "variant-b", masteryId: "family-key" }, topic: { id: "another-topic" } }
+    { equation: { id: "variant-a", masteryId: "family-key" }, topic: aggregationTopic },
+    { equation: { id: "variant-b", masteryId: "family-key" }, topic: aggregationTopic },
+    { equation: { id: "variant-b", masteryId: "family-key" }, topic: { id: "another-topic" } }
   ];
   const deduped = summarizeMasteryMaterial(duplicateVariantMaterial, () => ({
     score: 0.5, hasAttempts: true
@@ -100,9 +100,9 @@ export function runTopicMixTests() {
 
   // 5. Empty/single selection contracts and member validity.
   assert(pickWeakestTopic([], () => () => 0) === null, "empty pool -> null");
-  const small = { id: "small", relations: smallRels };
-  const big = { id: "big", relations: bigRels };
-  const mixed = { id: "mixed", relations: mixedRels };
+  const small = { id: "small", equations: smallRels };
+  const big = { id: "big", equations: bigRels };
+  const mixed = { id: "mixed", equations: mixedRels };
   assert(pickWeakestTopic([small], () => uniform) === small,
     "single-topic pool reduces to that topic");
 
@@ -124,9 +124,9 @@ export function runTopicMixTests() {
     "all-zero weakness weights fall back to a live uniform distribution");
 
   // 7. Recursion matters: branch probability is decided before topic probability.
-  const weak = { id: "weak", relations: [rel("weak-eq", 0)] };
-  const strong = { id: "strong", relations: [rel("strong-eq", 1)] };
-  const moderate = { id: "moderate", relations: [rel("moderate-eq", 0.75)] };
+  const weak = { id: "weak", equations: [rel("weak-eq", 0)] };
+  const strong = { id: "strong", equations: [rel("strong-eq", 1)] };
+  const moderate = { id: "moderate", equations: [rel("moderate-eq", 0.75)] };
   const hierarchy = [
     { id: "weak", subject: "Machine Design", categoryPath: ["Couplings", "Flexible", "Deep Branch"] },
     { id: "strong", subject: "Machine Design", categoryPath: ["Couplings", "Rigid"] },
@@ -158,8 +158,8 @@ export function runTopicMixTests() {
     "selection must continue through arbitrarily nested category levels");
 
   // 8. A fully mastered sibling set remains live and can still be sampled.
-  const masteredA = { id: "mastered-a", relations: [rel("mastered-a-eq", 1)] };
-  const masteredB = { id: "mastered-b", relations: [rel("mastered-b-eq", 1)] };
+  const masteredA = { id: "mastered-a", equations: [rel("mastered-a-eq", 1)] };
+  const masteredB = { id: "mastered-b", equations: [rel("mastered-b-eq", 1)] };
   const masteredManifest = [
     { id: "mastered-a", subject: "Stress", categoryPath: ["Strength", "Axial"] },
     { id: "mastered-b", subject: "Stress", categoryPath: ["Strength", "Bending"] }
