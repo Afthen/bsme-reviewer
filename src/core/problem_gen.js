@@ -260,6 +260,10 @@ function recomputeSolutionState(S_input, path, allStepsTemplate, relations, vars
 
   for (const step of allSteps) {
     const ast = parseMathAST(step.rhsExpr);
+    const requiredOutputUnit = step.requiredUnits?.[step.targetVar];
+    // A strict empirical output unit is part of the answer contract. Pin the
+    // expected value and displayed unit to that frame before evaluating.
+    if (requiredOutputUnit) S_truth._u[step.targetVar] = requiredOutputUnit;
     const { value } = evaluatePhysicalAST(ast, S_truth, step.targetVar, varsDb, step.requiredUnits);
     if (typeof value !== "number" || !Number.isFinite(value)) {
       return { ok: false };
@@ -282,7 +286,8 @@ function recomputeSolutionState(S_input, path, allStepsTemplate, relations, vars
   const unifiedUnits = new Map();
   solution.forEach(step => {
     if (!step.isFaded) {
-      const grp = findCoupledGroup(step.targetVar);
+      const hasStrictOutputUnit = Boolean(step.requiredUnits?.[step.targetVar]);
+      const grp = hasStrictOutputUnit ? null : findCoupledGroup(step.targetVar);
       if (grp) {
         const currentUnit = S_truth._u[step.targetVar];
         if (!unifiedUnits.has(grp)) {
@@ -322,6 +327,10 @@ function recomputeSolutionState(S_input, path, allStepsTemplate, relations, vars
 
 function trySwitchUnitScale(state, item, path, relations, varsDb, getMastery, targetMode) {
   const { key, val, isGiven, meta } = item;
+  const isStrictEquationOutput = state.solution.some(step =>
+    step.targetVar === key && Boolean(step.requiredUnits?.[key])
+  );
+  if (isStrictEquationOutput) return null;
   const currU = state.S_truth._u?.[key] || meta.unit || "";
   if (!currU || currU === "dimless" || currU === "ratio" || !meta.dimension) return null;
 
