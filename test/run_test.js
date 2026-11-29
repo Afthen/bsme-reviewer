@@ -146,7 +146,7 @@ describe("Topic Registry & Architecture Contract Suite", () => {
       assert.ok(typeof topic.title === "string" && topic.title.length > 0);
       assert.ok(typeof topic.subject === "string" && topic.subject.length > 0);
       assert.ok(topic.varsDb && typeof topic.varsDb === "object");
-      assert.ok(Array.isArray(topic.relations) && topic.relations.length > 0);
+      assert.ok(Array.isArray(topic.solverRelations) && topic.solverRelations.length > 0);
       assert.ok(typeof topic.createSystem === "function");
     }
   });
@@ -227,7 +227,7 @@ describe("Universal Physical Invariant & Round-Trip Property Suite", () => {
           assert.ok(relErr < 1e-3, `${topicId} seed=${seed} ${step.targetVar} (${tUnit}): expected ${step.expectedVal}, eval ${value}`);
           assert.equal(problem.system[step.targetVar], step.expectedVal, `${topicId} seed=${seed} ${step.targetVar}: system value drifted from expectedVal`);
           if (topicId === "springs_series") {
-            const deriv = buildAlignedDerivation(step, problem.system, problem.allSteps, problem.varsDb, topic.relations);
+            const deriv = buildAlignedDerivation(step, problem.system, problem.allSteps, problem.varsDb, topic.solverRelations);
             assertDerivationMatchesAnswer(deriv, step.expectedVal, `${topicId}/${step.targetVar} seed=${seed}`, problem.varsDb, tUnit);
           }
         }
@@ -435,7 +435,7 @@ describe("Derivation Fidelity & LaTeX Rendering", () => {
           problem.system,
           problem.allSteps,
           problem.varsDb,
-          topic.relations
+          topic.solverRelations
         );
 
         validateDerivationLatex(derivLatex);
@@ -636,7 +636,7 @@ describe("Regression: Cognitive Fading & Recall Mode Real Mastery Contract", () 
     assert.ok(mastery >= FADING_THRESHOLD);
 
     const givens = ["D_P1", "P_d"];
-    const allSteps = solveDAG(givens, S, topic.relations, topic.varsDb, () => 0);
+    const allSteps = solveDAG(givens, S, topic.solverRelations, topic.varsDb, () => 0);
     const getMastery = eq => getDecayedMastery(eq, topic);
     const solution = pruneSolutionPath(allSteps, "D_o", getMastery);
 
@@ -724,11 +724,11 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
 
       for (const d of prob.distractors) {
         const canSubstitute = minimalGivens.length === 0
-          ? canSolveTarget([d], goalVar, prob.relations, prob.system)
+          ? canSolveTarget([d], goalVar, prob.solverRelations, prob.system)
           : minimalGivens.some(g => canSolveTarget(
               minimalGivens.filter(v => v !== g).concat(d),
               goalVar,
-              prob.relations,
+              prob.solverRelations,
               prob.system
             ));
         assert.strictEqual(
@@ -770,7 +770,7 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
         assert.ok(prob.statement.includes("32.2"), `Statement must display 32.2 when g is in ft/s^2: ${prob.statement}`);
         for (const step of prob.solution) {
           if ((step.nodes || []).includes("g")) {
-            const deriv = buildAlignedDerivation(step, prob.system, prob.allSteps, prob.varsDb, prob.relations, new Set(), prob.givens);
+            const deriv = buildAlignedDerivation(step, prob.system, prob.allSteps, prob.varsDb, prob.solverRelations, new Set(), prob.givens);
             assert.ok(!deriv.includes("9.81"), `Derivation must not display 9.81 when g is in ft/s^2: ${deriv}`);
           }
         }
@@ -1272,7 +1272,7 @@ describe("Linear-Rational CAS, Oracle Guards & Affine Frame Derivations", () => 
         rhsExpr: "(m_m * t_m - m_o * t_o) / m_r",
         expectedVal: 24
       };
-      const dR = buildAlignedDerivation(stepR, S_r, [stepR], db, topic.relations);
+      const dR = buildAlignedDerivation(stepR, S_r, [stepR], db, topic.solverRelations);
       validateDerivationLatex(dR);
       assertDerivationMatchesAnswer(dR, 24, "bypass_tr", db, "°C");
       assert.ok(dR.includes("297.15 \\, \\text{K} - 273.15"), `Expected K -> °C offset row in t_r:\n${dR}`);
@@ -1287,7 +1287,7 @@ describe("Linear-Rational CAS, Oracle Guards & Affine Frame Derivations", () => 
       rhsExpr: "BF * (t_m - t_adp) + t_adp",
       expectedVal: 13.24
     };
-    const dS = buildAlignedDerivation(stepS, S, [stepS], db, topic.relations);
+    const dS = buildAlignedDerivation(stepS, S, [stepS], db, topic.solverRelations);
     validateDerivationLatex(dS);
     assertDerivationMatchesAnswer(dS, 13.24, "bypass_ts", db, "°C");
     assert.ok(!dS.includes("273.15"), `t_s should not take a K detour when staying in °C:\n${dS}`);
@@ -1300,7 +1300,7 @@ describe("Linear-Rational CAS, Oracle Guards & Affine Frame Derivations", () => 
       rhsExpr: "(t_s - BF * t_m) / (1 - BF)",
       expectedVal: 10
     };
-    const dAdp = buildAlignedDerivation(stepAdp, S, [stepAdp], db, topic.relations);
+    const dAdp = buildAlignedDerivation(stepAdp, S, [stepAdp], db, topic.solverRelations);
     validateDerivationLatex(dAdp);
     assertDerivationMatchesAnswer(dAdp, 10, "bypass_tadp", db, "°C");
     assert.ok(dAdp.includes("283.15 \\, \\text{K} - 273.15"), `Expected K -> °C offset row in t_adp:\n${dAdp}`);
@@ -1312,7 +1312,7 @@ describe("Linear-Rational CAS, Oracle Guards & Affine Frame Derivations", () => 
       rhsExpr: "q_rh / (m_m * c_pa) + t_s",
       expectedVal: 19.24
     };
-    const dRh = buildAlignedDerivation(stepRh, S, [stepRh], db, topic.relations);
+    const dRh = buildAlignedDerivation(stepRh, S, [stepRh], db, topic.solverRelations);
     validateDerivationLatex(dRh);
     assertDerivationMatchesAnswer(dRh, 19.24, "bypass_trh", db, "°C");
     assert.ok(dRh.includes("+ 13.24 \\, °C"), `Expected numeric t_s value preserved:\n${dRh}`);
@@ -1464,7 +1464,7 @@ describe("Hierarchical & Recursive Display Floor Pipeline", () => {
     const prob = withSeededRandom(2, () => generateProblem(sciTopic, () => 0, { mode: "SI" }));
     validateStatementLatex(prob.statement, "tier3_sci");
     for (const step of prob.solution) {
-      const deriv = buildAlignedDerivation(step, prob.system, prob.allSteps, prob.varsDb, prob.relations);
+      const deriv = buildAlignedDerivation(step, prob.system, prob.allSteps, prob.varsDb, prob.solverRelations);
       validateDerivationLatex(deriv);
       assertDerivationMatchesAnswer(deriv, step.expectedVal, "tier3_sci", prob.varsDb, prob.system._u[step.targetVar]);
     }
