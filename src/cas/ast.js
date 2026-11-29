@@ -271,12 +271,11 @@ export function evalAST(node, S = {}, unitResolver = null) {
     let a = evalAST(node.arg, S, unitResolver);
     if (isNaN(a)) return NaN;
 
-    // IMPROVED: Recursive dimension scan for trig arguments
-    if (["sin", "cos", "tan"].includes(node.fn)) {
-      // The unitResolver can now inspect the full argument AST to find angles
-      if (unitResolver && unitResolver(node.arg)) {
-        a = (a * Math.PI) / 180;
-      }
+    // Trigonometric conversion is delegated to the unit engine. The resolver
+    // returns a converted radian value when the argument is expressed in degrees.
+    if (["sin", "cos", "tan"].includes(node.fn) && unitResolver) {
+      const resolved = unitResolver(node.arg, a);
+      if (typeof resolved === "number") a = resolved;
     }
 
     switch (node.fn) {
