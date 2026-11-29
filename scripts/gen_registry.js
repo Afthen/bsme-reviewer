@@ -88,6 +88,7 @@ function resolveCategoryPath(file, topic) {
 
 const entries = [];
 const seenIds = new Set();
+const equationDefinitions = new Map();
 
 for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
   const mod = await import(pathToFileURL(file).href);
@@ -103,6 +104,16 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
   seenIds.add(topic.id);
 
   const topicEquations = Array.isArray(topic.equations) ? topic.equations : topic.relations;
+  for (const equation of topicEquations) {
+    if (!equation || typeof equation.id !== "string") continue;
+    const existing = equationDefinitions.get(equation.id);
+    if (existing && existing !== equation) {
+      throw new Error(
+        `Equation id "${equation.id}" is defined by multiple objects. Import a shared equation entity instead of redefining it.`
+      );
+    }
+    equationDefinitions.set(equation.id, equation);
+  }
   const relImport = "./" + path.relative(TOPICS_ROOT, file).replace(/\\/g, "/");
   entries.push({
     id: topic.id,
@@ -156,6 +167,10 @@ ${manifestLines}
 ]);
 
 export const TOPIC_EQUATION_MANIFEST = Object.freeze([\n${equationManifestLines}\n]);
+
+export async function loadEquationManifest() {
+  return TOPIC_EQUATION_MANIFEST;
+}
 
 const MANIFEST_IDS = new Set(TOPIC_MANIFEST.map(m => m.id));
 
