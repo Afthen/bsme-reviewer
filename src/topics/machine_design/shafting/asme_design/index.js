@@ -13,6 +13,6 @@ export const shaftAsmeDesignTopic = Object.freeze({
   category: "Shafting",
   noun: "ASME code-designed transmission shaft",
   varsDb: SHAFT_ASME_VARS_DB,
-  relations: SHAFT_ASME_RELATIONS,
+  equations: SHAFT_ASME_RELATIONS,
   createSystem: createShaftAsmeSystem
 });
