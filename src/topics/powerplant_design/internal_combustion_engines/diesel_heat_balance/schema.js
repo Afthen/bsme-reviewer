@@ -14,7 +14,7 @@ export const DIESEL_HEAT_BALANCE_VARS_DB = Object.freeze({
   "Q_rad":   { name: "Radiation/Unaccounted Loss", symbol: "Q_{rad}", dimension: DIMENSIONS.POWER, unit: "kW" },
   "m_cw":    { name: "Cooling Water Mass Flow", symbol: "\\dot{m}_{cw}", dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s" },
   "dT_cw":   { name: "Cooling Water Temp Rise", symbol: "\\Delta T_{cw}", dimension: DIMENSIONS.TEMPERATURE, unit: "ΔK" },
-  "cp_w":    { name: "Specific Heat of Water", symbol: "c_{p,w}", dimension: DIMENSIONS.SPECIFIC_ENERGY, unit: "kJ/kg-ΔK", isConstant: true },
+  "cp_w":    { name: "Specific Heat of Water", symbol: "c_{p,w}", dimension: DIMENSIONS.SPECIFIC_HEAT_CAPACITY, unit: "kJ/kg-ΔK", isConstant: true },
   "pct_ip":  { name: "Indicated Power Heat %", symbol: "\\%_{ip}", dimension: DIMENSIONS.PERCENTAGE, unit: "%" },
   "pct_cw":  { name: "Cooling Water Heat %", symbol: "\\%_{cw}", dimension: DIMENSIONS.PERCENTAGE, unit: "%" },
   "pct_exh": { name: "Exhaust Heat %", symbol: "\\%_{exh}", dimension: DIMENSIONS.PERCENTAGE, unit: "%" },

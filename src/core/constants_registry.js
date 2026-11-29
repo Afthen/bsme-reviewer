@@ -9,7 +9,7 @@ export const CONSTANTS_DB = Object.freeze({
   "c_pw": {
     name: "Specific Heat of Water",
     symbol: "c_{pw}",
-    dimension: DIMENSIONS.SPECIFIC_ENERGY,
+    dimension: DIMENSIONS.SPECIFIC_HEAT_CAPACITY,
     unit: "kJ/kg-ΔK",
     valueSI: 4.187,
     valueUS: 1.0,
@@ -21,7 +21,7 @@ export const CONSTANTS_DB = Object.freeze({
   "cp_w": {
     name: "Specific Heat of Water",
     symbol: "c_{p,w}",
-    dimension: DIMENSIONS.SPECIFIC_ENERGY,
+    dimension: DIMENSIONS.SPECIFIC_HEAT_CAPACITY,
     unit: "kJ/kg-ΔK",
     valueSI: 4.187,
     valueUS: 1.0,
@@ -33,7 +33,7 @@ export const CONSTANTS_DB = Object.freeze({
   "c_pa": {
     name: "Specific Heat of Air",
     symbol: "c_{pa}",
-    dimension: DIMENSIONS.SPECIFIC_ENERGY,
+    dimension: DIMENSIONS.SPECIFIC_HEAT_CAPACITY,
     unit: "kJ/kg-ΔK",
     valueSI: 1.0062,
     valueUS: 0.24,
@@ -45,7 +45,7 @@ export const CONSTANTS_DB = Object.freeze({
   "c_p": {
     name: "Specific Heat at Constant Pressure",
     symbol: "c_p",
-    dimension: DIMENSIONS.SPECIFIC_ENERGY,
+    dimension: DIMENSIONS.SPECIFIC_HEAT_CAPACITY,
     unit: "kJ/kg-ΔK",
     valueSI: 1.0062,
     valueUS: 0.24,
@@ -57,7 +57,7 @@ export const CONSTANTS_DB = Object.freeze({
   "c_v": {
     name: "Specific Heat at Constant Volume",
     symbol: "c_v",
-    dimension: DIMENSIONS.SPECIFIC_ENERGY,
+    dimension: DIMENSIONS.SPECIFIC_HEAT_CAPACITY,
     unit: "kJ/kg-ΔK",
     valueSI: 0.7186,
     valueUS: 0.1714,

@@ -72,6 +72,9 @@ const RAW_BASE_UNITS = {
   "deg":            { baseScale: Math.PI / 180, symbol: "°", aliases: ["deg"], texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Ang: 1 }, quantityKind: "angular-displacement", isDegree: true },
   "minute":         { baseScale: 60.0, symbol: "min", dimMap: { T: 1 } },
   "hour":           { baseScale: 3600.0, symbol: "h", aliases: ["hr"], dimMap: { T: 1 } },
+  "mole":           { baseScale: 1.0, symbol: "mol", prefixes: "k", dimMap: { N: 1 } },
+  "pound_mole":     { baseScale: 453.59237, symbol: "lbmol", dimMap: { N: 1 } },
+  "slug":           { baseScale: 14.59390294, symbol: "slug", dimMap: { M: 1 } },
   "inch":           { baseScale: 0.0254, symbol: "in", prefixes: "u", dimMap: { L: 1 } },
   "foot":           { baseScale: 0.3048, symbol: "ft", dimMap: { L: 1 } },
   "yard":           { baseScale: 0.9144, symbol: "yd", dimMap: { L: 1 } },
@@ -115,6 +118,44 @@ for (const [key, meta] of Object.entries(RAW_BASE_UNITS)) {
 export const BASE_UNITS = Object.freeze(BUILT_UNITS);
 
 const UNIT_FORM_PROFILES = Object.freeze([
+  Object.freeze({ system:"SI", dimension:DIMENSIONS.AMOUNT_OF_SUBSTANCE, units:Object.freeze([
+    {unit:"mol",tokens:1,roles:["picker","sampler","scale","factor"]},
+    {unit:"kmol",tokens:1,roles:["picker","sampler","scale","factor"]}
+  ]) }),
+  Object.freeze({ system:"US", dimension:DIMENSIONS.AMOUNT_OF_SUBSTANCE, units:Object.freeze([
+    {unit:"lbmol",tokens:1,roles:["picker","sampler","scale","factor"]}
+  ]) }),
+  Object.freeze({ system:"SI", dimension:DIMENSIONS.MOLAR_MASS, units:Object.freeze([
+    {unit:"kg/kmol",tokens:2,roles:["picker","sampler","scale","factor"]}
+  ]) }),
+  Object.freeze({ system:"US", dimension:DIMENSIONS.MOLAR_MASS, units:Object.freeze([
+    {unit:"lb_m/lbmol",tokens:2,roles:["picker","sampler","scale","factor"]}
+  ]) }),
+  Object.freeze({ system:"SI", dimension:DIMENSIONS.MOLAR_FLOW, units:Object.freeze([
+    {unit:"kmol/s",tokens:2,roles:["picker","sampler","scale","factor"]}
+  ]) }),
+  Object.freeze({ system:"US", dimension:DIMENSIONS.MOLAR_FLOW, units:Object.freeze([
+    {unit:"lbmol/s",tokens:2,roles:["picker","sampler","scale","factor"]}
+  ]) }),
+  Object.freeze({ system:"SI", dimension:DIMENSIONS.SPECIFIC_HEAT_CAPACITY, units:Object.freeze([
+    {unit:"kJ/(kg*ΔK)",tokens:4,roles:["picker","sampler","scale","factor"]},
+    {unit:"J/(kg*ΔK)",tokens:4,roles:["picker","sampler","scale","factor"]}
+  ]) }),
+  Object.freeze({ system:"US", dimension:DIMENSIONS.SPECIFIC_HEAT_CAPACITY, units:Object.freeze([
+    {unit:"Btu/(lb_m*Δ°R)",tokens:4,roles:["picker","sampler","scale","factor"]}
+  ]) }),
+  Object.freeze({ system:"SI", dimension:DIMENSIONS.SPECIFIC_GAS_CONSTANT, units:Object.freeze([
+    {unit:"J/(kg*ΔK)",tokens:4,roles:["picker","sampler","scale","factor"]}
+  ]) }),
+  Object.freeze({ system:"US", dimension:DIMENSIONS.SPECIFIC_GAS_CONSTANT, units:Object.freeze([
+    {unit:"ft^2/(s^2*Δ°R)",tokens:5,roles:["picker","sampler","scale","factor"]}
+  ]) }),
+  Object.freeze({ system:"US", dimension:DIMENSIONS.DENSITY, units:Object.freeze([
+    {unit:"slug/ft^3",tokens:2,roles:["picker","sampler","scale","factor"]}
+  ]) }),
+  Object.freeze({ system:"US", dimension:DIMENSIONS.MASS_FLOW, units:Object.freeze([
+    {unit:"slug/s",tokens:2,roles:["picker","sampler","scale","factor"]}
+  ]) }),
   Object.freeze({
     system: "SI",
     dimension: DIMENSIONS.LENGTH,
@@ -459,6 +500,7 @@ const UNIT_FORM_PROFILES = Object.freeze([
     dimension: DIMENSIONS.POWER,
     units: Object.freeze([
       { unit: "hp", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "Btu/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "Btu/min", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "Btu/h", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "ft-lb_f/s", tokens: 3, roles: ["picker", "sampler", "scale", "factor"]  },
