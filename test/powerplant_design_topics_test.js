@@ -294,18 +294,18 @@ test("Demand hierarchy schema and equations support additional levels and branch
   const flat = flattenDemandHierarchy(hierarchy);
   const vars = createDemandHierarchyVarsDb(hierarchy);
   const equations = createDemandHierarchyRelations(hierarchy);
-  assert.equal(flat.nodes.length, 10);
+  assert.equal(flat.nodes.length, 12);
   assert.ok(vars.P_peak_n1 && vars.P_peak_n2 && vars.P_peak_n5);
   assert.ok(vars.P_sum_n1 && vars.DF_n1);
-  assert.ok(equations.some(item => item.id === "eq_load_demand_sum__node5"));
-  assert.ok(equations.some(item => item.id === "eq_load_demand_diversity__node5"));
+  assert.ok(equations.some(item => item.id === "eq_load_demand_sum__node6"));
+  assert.ok(equations.some(item => item.id === "eq_load_demand_diversity__node6"));
   const data = createDemandHierarchySystem(hierarchy, () => 0.8);
   assert.equal(data.rootPeak, 400);
   assert.equal(data.values.P_sum_n1, 350);
   assert.equal(data.values.P_sum_n2, 180);
   assert.equal(data.values.DF_n2, 1.2);
-  assert.equal(data.values.P_sum_n5, 250);
-  assert.ok(Math.abs(data.values.DF_n5 - 1.25) < 1e-12);
+  assert.equal(data.values.P_sum_n9, 250);
+  assert.ok(Math.abs(data.values.DF_n9 - 250 / 220) < 1e-12);
 });
 
 test("Load, capacity, reserve, and diversity metrics reconcile", async () => {
