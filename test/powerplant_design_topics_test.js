@@ -107,7 +107,7 @@ test("Load curves instantiate arbitrary interval counts without a fixed three-pe
   assert.equal(typeof topic.countRange, "function");
   for (const count of [2, 4, 9, 16]) {
     const instance = topic.instantiate(count);
-    assert.equal(Object.keys(instance.varsDb).filter(key => /^P_\\d+$/.test(key)).length, count);
+    assert.equal(Object.keys(instance.varsDb).filter(key => key.startsWith("P_") && Number.isSafeInteger(Number(key.slice(2)))).length, count);
     assert.equal(instance.equations.filter(equation => equation.id.startsWith("eq_load_interval_energy__")).length, count);
     const s = instance.createSystem({ sys: "SI" });
     let expectedEnergy = 0;
