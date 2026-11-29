@@ -33,7 +33,7 @@ export function defineEquation(spec = {}, options = {}) {
     return Array.isArray(compiled) ? Object.freeze(entities) : entities[0];
   }
 
-  const classification = spec.classification || (spec.requiredUnits ? "empirical" : "universal");
+  const classification = spec.classification || "universal";
   return Object.freeze({
     id, name, canonicalTex, kind, mastery: spec.mastery === true,
     solverCapable: false,
