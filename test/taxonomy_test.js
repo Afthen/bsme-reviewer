@@ -20,9 +20,15 @@ import {
   recordAttempt,
   getDecayedMastery,
   getMasteryDetails,
+  loadMastery,
+  advanceProblemClock,
   penalizeAncestors,
   reinforceAncestors
 } from "../src/mastery/engine.js";
+import {
+  saveProblemSession, loadProblemSession, restoreProblemSession,
+  clearProblemSession, PROBLEM_SESSION_STORAGE_KEY
+} from "../src/core/problem_session.js";
 import {
   STORAGE_KEY_MASTERY,
   STORAGE_KEY_TOPIC_TICKS,
@@ -166,4 +172,72 @@ test("getTopicAncestors preserves arbitrary nested category paths", () => {
     "Couplings",
     "Machine Design"
   ]);
+});
+
+
+test("generated problem sessions restore exact progress and Set-valued state", () => {
+  const values = new Map();
+  const storage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: key => values.delete(key)
+  };
+  const topic = { id: "test_problem_session_topic", relations: [] };
+  const problem = {
+    topicId: topic.id,
+    statement: "A test system has specifications.",
+    relations: [],
+    solution: [
+      { targetVar: "x", isAnswered: true, userVal: 12.5 },
+      { targetVar: "y", isAnswered: false, draftValue: "4.25" }
+    ],
+    system: { _sciVars: new Set(["y"]), _u: {} },
+    sciVars: new Set(["y"]),
+    _masteryFeedbackIds: new Set(["eq_test_prerequisite"])
+  };
+  problem.solutionSteps = problem.solution;
+
+  assert.equal(saveProblemSession(topic.id, problem, storage), true);
+  assert.ok(values.has(PROBLEM_SESSION_STORAGE_KEY));
+  const loaded = loadProblemSession(storage);
+  assert.ok(loaded);
+  assert.deepEqual(loaded.problem.sciVars, new Set(["y"]));
+  assert.deepEqual(loaded.problem.system._sciVars, new Set(["y"]));
+  assert.deepEqual(loaded.problem._masteryFeedbackIds, new Set(["eq_test_prerequisite"]));
+  assert.equal(loaded.problem.solution[0].isAnswered, true);
+  assert.equal(loaded.problem.solution[0].userVal, 12.5);
+  assert.equal(loaded.problem.solution[1].draftValue, "4.25");
+  assert.equal(loaded.problem.solutionSteps, loaded.problem.solution);
+
+  const restored = restoreProblemSession([topic], [topic.id], storage);
+  assert.equal(restored.topic, topic);
+  assert.equal(restored.problem.statement, problem.statement);
+  assert.equal(restoreProblemSession([topic], [], storage), null);
+  clearProblemSession(storage);
+  assert.equal(loadProblemSession(storage), null);
+});
+
+test("the generated-problem mastery clock advances only once on first real interaction", () => {
+  localStorage.clear();
+  loadMastery();
+  const topic = { id: "test_problem_clock_topic", relations: [] };
+  const eq = { id: "eq_test_problem_clock", baseFormula: "y = m * x + b" };
+  recordAttempt(eq, true, topic.id);
+  const before = getDecayedMastery(eq, topic);
+  const skippedProblem = { topicId: topic.id };
+
+  // A generated-but-untouched problem has no clock event: skipping it is inert.
+  assert.deepEqual(getTopicTicksMap(), {});
+  assert.equal(getDecayedMastery(eq, topic), before);
+
+  assert.equal(advanceProblemClock(skippedProblem, topic.id), true);
+  assert.deepEqual(getTopicTicksMap(), { [topic.id]: 1, common: 1 });
+  assert.equal(advanceProblemClock(skippedProblem, topic.id), false);
+  assert.deepEqual(getTopicTicksMap(), { [topic.id]: 1, common: 1 });
+  assert.ok(getDecayedMastery(eq, topic) < before);
+
+  // A later field in the same problem records evidence without another tick.
+  recordAttempt(eq, true, topic.id);
+  assert.equal(getMasteryDetails(eq, topic).attempts, 2);
+  assert.deepEqual(getTopicTicksMap(), { [topic.id]: 1, common: 1 });
 });

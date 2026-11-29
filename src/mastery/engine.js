@@ -11,6 +11,7 @@ import {
 } from "./constants.js";
 import {
   getTopicTick,
+  incrementTopicTick,
   readMasteryStore,
   writeMasteryStore,
   serializeMasteryPayload,
@@ -154,6 +155,24 @@ export function getMasteryDetails(eq, topic = null) {
 export function getDecayedMastery(eq, topic = null, options = {}) {
   const details = getMasteryDetails(eq, topic);
   return options?.details ? details : details.score;
+}
+
+/**
+ * Advances the topic and shared decay clocks once, on the first real learner
+ * interaction with this generated problem. Merely generating, restoring, or
+ * skipping a problem is not evidence of elapsed practice.
+ */
+export function advanceProblemClock(problem, topicId = null) {
+  if (!problem || typeof problem !== "object" || problem._masteryClockAdvanced === true) {
+    return false;
+  }
+
+  const topicKey = typeof topicId === "string" ? topicId : topicId?.id;
+  const scopeKey = topicKey || problem.topicId || "common";
+  if (scopeKey !== "common") incrementTopicTick(scopeKey);
+  incrementTopicTick("common");
+  problem._masteryClockAdvanced = true;
+  return true;
 }
 
 function recordSingleKey(key, success, scopeKey) {

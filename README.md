@@ -5,7 +5,7 @@ A browser-based engineering study application with two modes: **generated engine
 The current topic catalog is focused on Mechanical Engineering subjects, including Machine Design, HVAC/Air Conditioning, and Powerplant Design. The MCQ system is a separate question-bank format and is not inherently limited to those topics.
 
 - **Runtime:** Browser application using native ES modules; no bundler is required. KaTeX is loaded from a CDN.
-- **Persistence:** Browser-local state uses `localStorage`; user-imported MCQ banks use `IndexedDB`. This is not a server-backed multi-user service.
+- **Persistence:** Browser-local state and the active generated-problem session use `localStorage`; user-imported MCQ banks use `IndexedDB`. The current problem, answered/revealed steps, and in-progress numeric inputs are restored on refresh. This is not a server-backed multi-user service.
 - **Run locally:** From the repository root, run `python3 -m http.server` and open `http://localhost:8000`.
 - **Node version:** Use Node.js 22 for the test/tooling workflow.
 - **Canonical verification:** `npm test` runs via the cross-platform runner (`scripts/run_tests.js`), regenerates registries, runs the test suites, and tees real-time streaming output to the terminal and `tmp/test_out.txt`.
@@ -496,7 +496,7 @@ Topics provide a variable schema, relation network, and a `createSystem` ground-
 - **Evidence isolation:** Topic, category, and subject labels organize progress summaries; they do not create attempt records or transfer scores to every equation in that branch. Formula variants share evidence only through an explicit common `masteryId`.
 - **Prerequisite transfer:** Correct synthesis can reinforce, and failures can penalize, only the explicit prerequisite equation IDs in the solution graph. Each prerequisite receives at most one such transfer update per generated problem.
 - **Calibrated score:** Recent observed attempts are weighted by recency without padding missing slots as failures. The estimate is shrunk toward a neutral 50% prior according to evidence confidence (six pseudo-observations); unseen records remain unassessed in the UI and contribute no fabricated score to mastery summaries.
-- **Decay clock:** Topic/common ticks advance once per generated problem, not once per answer field. The first load after this model change resets legacy tick ages while preserving stored attempt histories.
+- **Decay clock:** Topic/common ticks advance once on the first submitted or revealed solution step in a generated problem. Generating, refreshing, restoring, or skipping an untouched problem never advances the clock; all later answer fields in that problem share the same tick.
 
 The exact threshold and hop schedule are defined in `src/mastery/constants.js`; inspect that source before changing thresholds or describing a precise percentage. Use `PROBLEM-STEPS` and the mastery tests to verify user-visible behavior.
 

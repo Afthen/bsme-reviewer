@@ -12,10 +12,13 @@ import { getSetMastery, getSetStats } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
 import { pickWeakestTopic } from "./src/core/topic_mix.js";
 import {
-  loadMastery, getDecayedMastery, getMasteryDetails, incrementTopicTick,
+  loadMastery, getDecayedMastery, getMasteryDetails,
   exportMasteryJSON, importMasteryJSON
 } from "./src/mastery/index.js";
-import { renderProblemView } from "./src/ui/problem_view.js";
+import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/problem_view.js";
+import {
+  saveProblemSession, restoreProblemSession, clearProblemSession
+} from "./src/core/problem_session.js";
 import { renderMcqSets, getCurrentMcqSetId } from "./src/ui/mcq_view.js";
 import {
   initSidebarView, updateSidebarRelations, renderMasteryBars, MASTERY_CHANGED_EVENT
@@ -211,6 +214,18 @@ function renderTopicBadge(topic) {
     : `${topic.subject}: ${topic.title}`;
 }
 
+function renderCurrentProblem(pool) {
+  if (!currentTopic || !currentProblem) return;
+  renderProblemView(currentProblem, currentProblem.relations || currentTopic.relations, currentTopic.id);
+  renderTopicBadge(currentTopic);
+  updateSidebarRelations(
+    currentTopic.relations,
+    pool.flatMap(t => t.relations),
+    masteryDetailsFor(currentTopic),
+    { currentLabel: "Current Problem", allLabel: "All Selected" }
+  );
+}
+
 function renderMcqEmptyPrompt() {
   const view = document.getElementById("view-mcq");
   if (!view) return;
@@ -312,7 +327,7 @@ function applyAppMode(mode) {
     const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
     if (sidebarTitle) sidebarTitle.textContent = "Formula Mastery (Harmonic)";
     setupTopicSelector();
-    generateNewProblem();
+    restoreOrGenerateProblem();
   }
 }
 
@@ -329,6 +344,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         applyAppMode(btn.dataset.mode);
       }
     });
+  });
+
+  document.addEventListener(PROBLEM_SESSION_CHANGED_EVENT, () => {
+    if (appMode === "problems" && currentTopic && currentProblem) {
+      saveProblemSession(currentTopic.id, currentProblem);
+    }
   });
 
   document.addEventListener(MASTERY_CHANGED_EVENT, async () => {
@@ -635,6 +656,7 @@ function setupTopicSelector() {
         selectionSeq++;
         currentTopic = null;
         currentProblem = null;
+        clearProblemSession();
         renderSelectionPrompt();
       } else if (!currentTopic || !selectedTopicIds.includes(currentTopic.id)) {
         await generateNewProblem();
@@ -772,11 +794,35 @@ function setupHeaderActions() {
   }
 }
 
+async function restoreOrGenerateProblem() {
+  if (selectedTopicIds.length === 0) {
+    await generateNewProblem();
+    return;
+  }
+
+  const seq = ++selectionSeq;
+  const pool = await getSelectedTopics();
+  if (seq !== selectionSeq) return;
+
+  const restored = restoreProblemSession(pool, selectedTopicIds);
+  if (!restored) {
+    clearProblemSession();
+    await generateNewProblem();
+    return;
+  }
+
+  currentTopic = restored.topic;
+  currentProblem = restored.problem;
+  clearSelectionPrompt();
+  renderCurrentProblem(pool);
+}
+
 async function generateNewProblem() {
   if (selectedTopicIds.length === 0) {
     selectionSeq++;
     currentTopic = null;
     currentProblem = null;
+    clearProblemSession();
     renderSelectionPrompt();
     openDropdown();
     return;
@@ -789,6 +835,7 @@ async function generateNewProblem() {
   if (pool.length === 0) {
     currentTopic = null;
     currentProblem = null;
+    clearProblemSession();
     renderSelectionPrompt();
     openDropdown();
     return;
@@ -797,17 +844,7 @@ async function generateNewProblem() {
   clearSelectionPrompt();
   const topic = pickWeakestTopic(pool, masteryFor) || pool[0];
   currentTopic = topic;
-
-  incrementTopicTick(topic.id);
-  incrementTopicTick("common");
-
   currentProblem = generateProblem(topic, masteryFor(topic));
-  renderProblemView(currentProblem, currentProblem.relations || topic.relations, topic.id);
-  renderTopicBadge(topic);
-  updateSidebarRelations(
-    topic.relations,
-    pool.flatMap(t => t.relations),
-    masteryDetailsFor(topic),
-    { currentLabel: "Current Problem", allLabel: "All Selected" }
-  );
+  saveProblemSession(topic.id, currentProblem);
+  renderCurrentProblem(pool);
 }

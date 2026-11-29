@@ -13,11 +13,17 @@ import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
 import { unitToTex } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
 import {
-  recordAttempt, penalizeAncestors, reinforceAncestors, phi
+  recordAttempt, penalizeAncestors, reinforceAncestors, advanceProblemClock, phi
 } from "../mastery/index.js";
 import { attachTooltips } from "./carousel_view.js";
 import { attachUnitClicks } from "./unit_click_view.js";
 import { MASTERY_CHANGED_EVENT } from "./sidebar_view.js";
+
+export const PROBLEM_SESSION_CHANGED_EVENT = "bsme:problem-session-changed";
+
+function notifyProblemSessionChanged() {
+  document.dispatchEvent(new CustomEvent(PROBLEM_SESSION_CHANGED_EVENT));
+}
 
 function resolveMeta(varKey, varsDb = {}) {
   return varsDb[varKey] || CONSTANTS_DB[varKey] || { name: varKey, symbol: varKey, unit: "" };
@@ -99,7 +105,14 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
       input.classList.add(step.isRevealed ? "state-revealed" : "state-correct");
       input.disabled = true;
       item.classList.add("open");
+    } else if (step.draftValue !== undefined) {
+      input.value = String(step.draftValue);
     }
+
+    input.addEventListener("input", () => {
+      step.draftValue = input.value;
+      notifyProblemSessionChanged();
+    });
 
     input.addEventListener("keydown", e => {
       if (e.key === "Enter") checkStepAnswer(idx, input, activeProblem, relations);
@@ -209,8 +222,9 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
   // Sanitize: strip commas (5,000 -> 5000) and whitespace ("5 000" -> 5000)
   const sanitized = raw.replace(/,/g, "").replace(/\s+/g, "");
   const val = parseFloat(sanitized);
-  if (isNaN(val)) return;
+  if (!Number.isFinite(val)) return;
 
+  advanceProblemClock(activeProblem, topicScope);
   const meta = resolveMeta(step.targetVar, activeProblem.varsDb);
   const expected = step.expectedVal;
   let tol;
@@ -233,6 +247,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     inputEl.disabled = true;
     step.isAnswered = true;
     step.userVal = val;
+    delete step.draftValue;
 
     if (step.systemEqIds) {
       step.systemEqIds.forEach(id => recordAttempt(id, true, topicScope));
@@ -250,6 +265,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     applyAncestorFeedback(activeProblem, step.fadedAncestorEqIds || [], true, topicScope);
     document.getElementById(`step-item-${idx}`).classList.add("open");
   } else {
+    step.draftValue = raw;
     inputEl.classList.add("state-wrong", "shake-trigger");
 
     if (step.systemEqIds) {
@@ -271,6 +287,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
 
   refreshStepDerivations(activeProblem, relations);
   renderDistractorBanner(activeProblem);
+  notifyProblemSessionChanged();
   document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
   updateToggleAllButton(activeProblem);
 }
@@ -283,6 +300,9 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations) {
   step.isAnswered = true;
   step.isRevealed = true;
   step.userVal = step.expectedVal;
+  delete step.draftValue;
+  const topicScope = activeProblem.topicId || "common";
+  advanceProblemClock(activeProblem, topicScope);
   const isSciStep = Boolean(
     activeProblem.sciVars?.has(step.targetVar) ||
     (typeof step.expectedVal === "number" && step.expectedVal !== 0 && !displayFloorOk(step.expectedVal))
@@ -290,8 +310,6 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations) {
   inputEl.value = fmtSigFig(step.expectedVal, 6, false, { scientific: isSciStep });
   inputEl.classList.add("state-revealed");
   inputEl.disabled = true;
-
-  const topicScope = activeProblem.topicId || "common";
 
   if (step.systemEqIds) {
     step.systemEqIds.forEach(id => recordAttempt(id, false, topicScope));
@@ -311,6 +329,7 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations) {
 
   refreshStepDerivations(activeProblem, relations);
   renderDistractorBanner(activeProblem);
+  notifyProblemSessionChanged();
   document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
   updateToggleAllButton(activeProblem);
 }
