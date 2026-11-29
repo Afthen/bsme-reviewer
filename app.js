@@ -3,7 +3,7 @@
  * Application Lifecycle & Multi-Tier Topic Orchestrator.
  */
 
-import { TOPIC_MANIFEST, hasTopic, loadTopic, loadTopics } from "./src/topics/index.js";
+import { TOPIC_MANIFEST, hasTopic, loadTopic, loadTopics, loadAllTopics } from "./src/topics/index.js";
 import { MCQ_MANIFEST, hasMcqSet, loadMcqSets } from "./src/mcq/index.js";
 import {
   listCustomManifests, loadCustomSet, saveCustomSetFromFile, deleteCustomSet
@@ -21,8 +21,11 @@ import {
 } from "./src/core/problem_session.js";
 import { renderMcqSets, getCurrentMcqSetId } from "./src/ui/mcq_view.js";
 import {
-  initSidebarView, updateSidebarRelations, renderMasteryBars, MASTERY_CHANGED_EVENT
+  initSidebarView, updateSidebarRelations, MASTERY_CHANGED_EVENT
 } from "./src/ui/sidebar_view.js";
+import {
+  initTopicMasteryTree, updateTopicMasteryTree, openTopicMasteryTree
+} from "./src/ui/topic_mastery_tree.js";
 
 const SELECTED_TOPICS_KEY = "bsme.selectedTopicIds";
 const SELECTED_MCQS_KEY = "bsme.selectedMcqIds";
@@ -70,6 +73,7 @@ const liveMcqCounts = new Map();
 let currentTopic = null;
 let currentProblem = null;
 let selectionSeq = 0;
+let allTopics = [];
 
 export { TOPIC_MANIFEST, loadTopic };
 
@@ -79,26 +83,6 @@ function getSelectedManifests() {
 
 async function getSelectedTopics() {
   return loadTopics(selectedTopicIds);
-}
-
-async function getAllSelectedRelations() {
-  const topics = await getSelectedTopics();
-  return topics.flatMap(t => t.relations);
-}
-
-function isTopicSelected(id) {
-  return selectedTopicIds.includes(id);
-}
-
-function setTopicSelected(id, on) {
-  if (on) {
-    if (!selectedTopicIds.includes(id)) selectedTopicIds.push(id);
-  } else {
-    selectedTopicIds = selectedTopicIds.filter(x => x !== id);
-  }
-  try {
-    localStorage.setItem(SELECTED_TOPICS_KEY, JSON.stringify(selectedTopicIds));
-  } catch (_) {}
 }
 
 function setMcqSelected(id, on) {
@@ -185,9 +169,8 @@ function renderSelectionPrompt() {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "btn";
-  btn.textContent = "Choose topics";
-  btn.dataset.opensDropdown = "1";
-  btn.addEventListener("click", openDropdown);
+  btn.textContent = "Choose topics & view mastery";
+  btn.addEventListener("click", openTopicMasteryTree);
 
   wrap.append(heading, body, btn);
   view.classList.add("is-empty");
@@ -214,16 +197,10 @@ function renderTopicBadge(topic) {
     : `${topic.subject}: ${topic.title}`;
 }
 
-function renderCurrentProblem(pool) {
+function renderCurrentProblem() {
   if (!currentTopic || !currentProblem) return;
   renderProblemView(currentProblem, currentProblem.relations || currentTopic.relations, currentTopic.id);
   renderTopicBadge(currentTopic);
-  updateSidebarRelations(
-    currentTopic.relations,
-    pool.flatMap(t => t.relations),
-    masteryDetailsFor(currentTopic),
-    { currentLabel: "Current Problem", allLabel: "All Selected" }
-  );
 }
 
 function renderMcqEmptyPrompt() {
@@ -316,6 +293,9 @@ function applyAppMode(mode) {
   const viewCarousel = document.getElementById("view-carousel");
   viewCarousel?.classList.remove("active");
 
+  const topicDropdown = document.getElementById("topic-dropdown-container");
+  if (topicDropdown) topicDropdown.style.display = mode === "mcq" ? "" : "none";
+
   if (mode === "mcq") {
     viewProblem?.classList.remove("active");
     viewMcq?.classList.add("active");
@@ -325,8 +305,8 @@ function applyAppMode(mode) {
     viewMcq?.classList.remove("active");
     viewProblem?.classList.add("active");
     const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
-    if (sidebarTitle) sidebarTitle.textContent = "Formula Mastery (Harmonic)";
-    setupTopicSelector();
+    if (sidebarTitle) sidebarTitle.textContent = "Topics & Mastery";
+    updateTopicMasteryTree({ manifest: TOPIC_MANIFEST, topics: allTopics, selectedTopicIds });
     restoreOrGenerateProblem();
   }
 }
@@ -334,8 +314,16 @@ function applyAppMode(mode) {
 document.addEventListener("DOMContentLoaded", async () => {
   loadMastery();
   customMcqManifests = await listCustomManifests();
+  allTopics = await loadAllTopics();
   initDropdownShell();
   initSidebarView([], () => 0, []);
+  initTopicMasteryTree({
+    manifest: TOPIC_MANIFEST,
+    topics: allTopics,
+    selectedTopicIds,
+    getMastery: (relation, topic) => getMasteryDetails(relation, topic),
+    onSelectionChange: onTopicSelectionChange
+  });
   setupHeaderActions();
 
   document.querySelectorAll("#app-mode-switch .mode-switch-btn").forEach(btn => {
@@ -356,14 +344,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (appMode === "mcq") {
       const sets = await getSelectedMcqSets();
       updateMcqSidebar(sets);
-    } else if (currentTopic) {
-      const allRels = await getAllSelectedRelations();
-      updateSidebarRelations(
-        currentTopic.relations,
-        allRels,
-        masteryDetailsFor(currentTopic),
-        { currentLabel: "Current Problem", allLabel: "All Selected" }
-      );
+    } else {
+      updateTopicMasteryTree({
+        manifest: TOPIC_MANIFEST,
+        topics: allTopics,
+        selectedTopicIds,
+        getMastery: (relation, topic) => getMasteryDetails(relation, topic)
+      });
     }
   });
 
@@ -635,44 +622,28 @@ function setupTreeDropdown({
   updateDropdownLabel();
 }
 
-function setupTopicSelector() {
-  setupTreeDropdown({
-    items: TOPIC_MANIFEST,
-    defaultSubject: "General Engineering",
-    pluralNoun: "topics",
-    dataAttr: "topicId",
-    isItemSelected: isTopicSelected,
-    setItemSelected: setTopicSelected,
-    getToggleLabel: (selected) => {
-      if (selected.length === 0) return "Select topics…";
-      if (selected.length === 1) {
-        const t = selected[0];
-        return t.category ? `${t.category}: ${t.title}` : t.title;
-      }
-      return `${selected.length} topics selected`;
-    },
-    onCommit: async () => {
-      if (selectedTopicIds.length === 0) {
-        selectionSeq++;
-        currentTopic = null;
-        currentProblem = null;
-        clearProblemSession();
-        renderSelectionPrompt();
-      } else if (!currentTopic || !selectedTopicIds.includes(currentTopic.id)) {
-        await generateNewProblem();
-      } else {
-        const seq = ++selectionSeq;
-        const allRels = await getAllSelectedRelations();
-        if (seq !== selectionSeq || !currentTopic) return;
-        updateSidebarRelations(
-          currentTopic.relations,
-          allRels,
-          masteryDetailsFor(currentTopic),
-          { currentLabel: "Current Problem", allLabel: "All Selected" }
-        );
-      }
-    }
-  });
+async function onTopicSelectionChange(ids = []) {
+  selectedTopicIds = [...new Set(ids)].filter(hasTopic);
+  try {
+    localStorage.setItem(SELECTED_TOPICS_KEY, JSON.stringify(selectedTopicIds));
+  } catch (_) {}
+
+  updateTopicMasteryTree({ selectedTopicIds });
+
+  if (selectedTopicIds.length === 0) {
+    selectionSeq++;
+    currentTopic = null;
+    currentProblem = null;
+    clearProblemSession();
+    renderSelectionPrompt();
+    return;
+  }
+
+  // Keep the current problem stable while its topic remains selected. A new
+  // topic is generated only when the active topic is removed from the set.
+  if (!currentTopic || !selectedTopicIds.includes(currentTopic.id)) {
+    await generateNewProblem();
+  }
 }
 
 function setupMcqSelector() {
@@ -824,7 +795,7 @@ async function generateNewProblem() {
     currentProblem = null;
     clearProblemSession();
     renderSelectionPrompt();
-    openDropdown();
+    openTopicMasteryTree();
     return;
   }
 
