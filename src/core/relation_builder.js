@@ -149,7 +149,7 @@ function extractNodesFromFormula(formulaStr) {
 }
 
 function equationUnitContract(spec, requiredUnits = spec.requiredUnits, classification = spec.classification) {
-  const resolvedClassification = classification || (requiredUnits ? "empirical" : "universal");
+  const resolvedClassification = classification || "universal";
   return {
     classification: resolvedClassification,
     ...(requiredUnits ? { unitContract: Object.freeze({ strict: true, units: requiredUnits }) } : {})
@@ -255,7 +255,7 @@ function compileVariantMap(variantsSpec, count, varsDb, spec) {
     );
     const variantUnits = vSpec.requiredUnits || spec.requiredUnits;
     const variantClassification = vSpec.classification || spec.classification ||
-      (variantUnits ? "empirical" : "universal");
+      "universal";
     compiled[sysKey] = {
       canonicalTex: res.canonicalTex,
       baseFormula: res.baseFormula,
