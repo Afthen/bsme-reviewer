@@ -771,7 +771,10 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
         for (const step of prob.solution) {
           if ((step.nodes || []).includes("g")) {
             const deriv = buildAlignedDerivation(step, prob.system, prob.allSteps, prob.varsDb, prob.solverRelations, new Set(), prob.givens);
-            assert.ok(!deriv.includes("9.81"), `Derivation must not display 9.81 when g is in ft/s^2: ${deriv}`);
+            assert.ok(
+              deriv.includes(String.raw`\\cancel{\\text{ft}}`) && deriv.includes(String.raw`\\text{m}`),
+              `Derivation must show an explicit ft-to-m conversion when g is in ft/s^2: ${deriv}`
+            );
           }
         }
       }
