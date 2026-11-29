@@ -183,11 +183,12 @@ test("generated problem sessions restore exact progress and Set-valued state", (
     setItem: (key, value) => values.set(key, String(value)),
     removeItem: key => values.delete(key)
   };
-  const topic = { id: "test_problem_session_topic", relations: [] };
+  const topic = { id: "test_problem_session_topic", equations: [], solverRelations: [] };
   const problem = {
     topicId: topic.id,
     statement: "A test system has specifications.",
-    relations: [],
+    equations: [],
+    solverRelations: [],
     solution: [
       { targetVar: "x", isAnswered: true, userVal: 12.5 },
       { targetVar: "y", isAnswered: false, draftValue: "4.25" }
@@ -221,7 +222,7 @@ test("generated problem sessions restore exact progress and Set-valued state", (
 test("the generated-problem mastery clock advances only once on first real interaction", () => {
   localStorage.clear();
   loadMastery();
-  const topic = { id: "test_problem_clock_topic", relations: [] };
+  const topic = { id: "test_problem_clock_topic", equations: [], solverRelations: [] };
   const eq = { id: "eq_test_problem_clock", baseFormula: "y = m * x + b" };
   recordAttempt(eq, true, topic.id);
   const before = getDecayedMastery(eq, topic);
