@@ -10,7 +10,7 @@ export function createVariableLoadsVarsDb(count = 3, groupCount = 3) {
   if (!Number.isSafeInteger(count) || count < 1) {
     throw new RangeError("A load curve requires a positive safe-integer interval count.");
   }
-  if (!Number.isSafeInteger(groupCount) || groupCount < 1) {
+  if (!Number.isSafeInteger(groupCount) || groupCount < 2) {
     throw new RangeError("Individual demand groups require a positive safe-integer count.");
   }
 
