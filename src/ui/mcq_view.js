@@ -19,6 +19,8 @@ import {
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 import { createMcqTimer, formatClock } from "./mcq_timer.js";
 import { renderMcqSetupView } from "./mcq_setup_view.js";
+import { renderMcqStudyView } from "./mcq_study_view.js";
+import { renderMcqExamView, renderMcqExamListDom } from "./mcq_exam_view.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const DECADE_1_MULTS = [1, 1.5, 2, 2.5, 5, 7.5];
@@ -429,138 +431,40 @@ function renderQuestionMedia(item) {
 }
 
 function renderStudyView(stage) {
-  stage.innerHTML = "";
-  const item = sessionItems[currentIndex];
-  if (!item) return;
-
-  const progEl = document.getElementById("mcq-toolbar-progress");
-  if (progEl) progEl.textContent = `${currentIndex + 1} / ${sessionItems.length}`;
-
-  const metaRow = document.createElement("div");
-  metaRow.className = "mcq-meta-row";
-
-  const badges = document.createElement("div");
-  badges.className = "mcq-badges";
-
-  const statusPill = document.createElement("span");
-  statusPill.className = "topic-badge mcq-status-pill";
-  if (item.seen === 0) {
-    statusPill.textContent = "Fresh";
-  } else {
-    const pct = Math.round(getQuestionMastery(item.setId, item.item.id) * 100);
-    statusPill.textContent = `Seen ${item.seen}× · ${pct}%`;
-  }
-  badges.appendChild(statusPill);
-
-  let correctCount = 0;
-  let answeredCount = 0;
-  for (const [idxStr, letter] of Object.entries(answers)) {
-    answeredCount++;
-    if (sessionItems[Number(idxStr)]?.answer === letter) correctCount++;
-  }
-  const scorePill = document.createElement("span");
-  scorePill.className = "mcq-score-pill";
-  scorePill.textContent = `${correctCount} / ${answeredCount}`;
-
-  metaRow.append(badges, scorePill);
-  stage.appendChild(metaRow);
-
-  const qCard = document.createElement("div");
-  qCard.className = "mcq-instant-card mcq-pausable";
-
-  const qText = document.createElement("div");
-  qText.className = "mcq-question-text";
-  qText.innerHTML = item.q;
-  qCard.appendChild(qText);
-
-  const media = renderQuestionMedia(item);
-  if (media) qCard.appendChild(media);
-
-  const studyGridClass = item.gridClass === "cols-4" ? "cols-2" : item.gridClass;
-  const optsGrid = document.createElement("div");
-  optsGrid.className = `mcq-options ${studyGridClass}`;
-
-  const chosen = answers[currentIndex];
-  const hasAnswered = chosen !== undefined;
-  const isTimedOut = timedOutItems.has(currentIndex) && !hasAnswered;
-  const isLocked = hasAnswered || isTimedOut;
-
-  if (isTimedOut) {
-    optsGrid.classList.add("is-timed-out");
-  }
-
-  item.options.forEach((optText, i) => {
-    const letter = LETTERS[i];
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "mcq-option-btn";
-
-    if (isLocked) {
-      btn.disabled = true;
-      if (hasAnswered) {
-        if (letter === item.answer) btn.classList.add("correct");
-        else if (letter === chosen) btn.classList.add("wrong");
-      }
-    } else {
-      btn.addEventListener("click", () => selectStudyOption(letter));
-    }
-
-    const keyEl = document.createElement("span");
-    keyEl.className = "mcq-option-key";
-    keyEl.textContent = letter;
-
-    const textEl = document.createElement("span");
-    textEl.className = "mcq-option-text";
-    textEl.innerHTML = optText;
-
-    btn.append(keyEl, textEl);
-    optsGrid.appendChild(btn);
-  });
-
-  qCard.appendChild(optsGrid);
-  stage.appendChild(qCard);
-
-  const nav = document.createElement("div");
-  nav.className = "mcq-nav-row";
-
-  const btnPrev = document.createElement("button");
-  btnPrev.type = "button";
-  btnPrev.className = "btn";
-  btnPrev.textContent = "← Previous";
-  btnPrev.disabled = currentIndex === 0;
-  btnPrev.addEventListener("click", () => {
-    if (currentIndex > 0 && !isPaused) {
+  renderMcqStudyView(stage, {
+    sessionItems,
+    currentIndex,
+    answers,
+    timedOutItems,
+    isPaused,
+    letters: LETTERS,
+    getQuestionMastery,
+    renderQuestionMedia,
+    onSelectOption: selectStudyOption,
+    onPrevious() {
+      if (currentIndex <= 0 || isPaused) return;
       currentIndex--;
       lastActiveSetId = sessionItems[currentIndex]?.setId || lastActiveSetId;
       startStudyItemTimer();
       renderStudyView(stage);
       updateTimerDisplay();
       document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
-    }
+    },
+    onNext() {
+      if (isPaused) return;
+      if (currentIndex < sessionItems.length - 1) {
+        currentIndex++;
+        lastActiveSetId = sessionItems[currentIndex]?.setId || lastActiveSetId;
+        startStudyItemTimer();
+        renderStudyView(stage);
+        updateTimerDisplay();
+        document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
+      } else {
+        finishSession();
+      }
+    },
+    onTypeset: typeset
   });
-
-  const isLast = currentIndex === sessionItems.length - 1;
-  const btnNext = document.createElement("button");
-  btnNext.type = "button";
-  btnNext.className = "btn-generate-next";
-  btnNext.textContent = isLast ? "Finish & View Summary →" : "Next →";
-  btnNext.addEventListener("click", () => {
-    if (isPaused) return;
-    if (!isLast) {
-      currentIndex++;
-      lastActiveSetId = sessionItems[currentIndex]?.setId || lastActiveSetId;
-      startStudyItemTimer();
-      renderStudyView(stage);
-      updateTimerDisplay();
-      document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
-    } else {
-      finishSession();
-    }
-  });
-
-  nav.append(btnPrev, btnNext);
-  stage.appendChild(nav);
-  typeset(stage);
 }
 
 function selectStudyOption(letter) {
@@ -578,171 +482,58 @@ function selectStudyOption(letter) {
   if (stage) renderStudyView(stage);
 }
 
-function buildExamListDom(graded = false) {
-  const list = document.createElement("div");
-  list.className = "mcq-exam-list mcq-pausable";
-
-  sessionItems.forEach((item, idx) => {
-    if (idx > 0) {
-      const hr = document.createElement("hr");
-      hr.className = "mcq-divider";
-      list.appendChild(hr);
-    }
-
-    const row = document.createElement("div");
-    row.className = "mcq-exam-item";
-    row.dataset.index = String(idx);
-
-    const qText = document.createElement("div");
-    qText.className = "mcq-question-text";
-    qText.innerHTML = item.q;
-    row.appendChild(qText);
-
-    const media = renderQuestionMedia(item);
-    if (media) row.appendChild(media);
-
-    const optsGrid = document.createElement("div");
-    optsGrid.className = `mcq-options ${item.gridClass}`;
-    if (!graded && mcqTimer.isLocked()) {
-      optsGrid.classList.add("is-timed-out");
-    }
-
-    const chosen = answers[idx];
-
-    item.options.forEach((optText, optIdx) => {
-      const letter = LETTERS[optIdx];
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "mcq-option-btn";
-
-      if (graded) {
-        btn.disabled = true;
-        if (letter === item.answer) btn.classList.add("correct");
-        else if (letter === chosen) btn.classList.add("wrong");
-      } else if (mcqTimer.isLocked()) {
-        btn.disabled = true;
-        if (letter === chosen) btn.classList.add("selected");
+function createExamViewContext() {
+  return {
+    sessionItems,
+    letters: LETTERS,
+    isLocked: mcqTimer.isLocked(),
+    isPaused,
+    unansweredPromptOpen,
+    getAnswer: index => answers[index],
+    getAnsweredCount: () => Object.keys(answers).length,
+    getIsUnansweredPromptOpen: () => unansweredPromptOpen,
+    renderQuestionMedia,
+    onToggleAnswer(index, letter) {
+      if (isPaused) return;
+      if (answers[index] === letter) {
+        delete answers[index];
       } else {
-        if (letter === chosen) btn.classList.add("selected");
-        btn.addEventListener("click", () => {
-          if (isPaused) return;
-          if (answers[idx] === letter) {
-            delete answers[idx];
-          } else {
-            answers[idx] = letter;
-            lastActiveSetId = item.setId || lastActiveSetId;
-            document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
-          }
-          const activeLetter = answers[idx];
-          Array.from(optsGrid.children).forEach((el, k) => {
-            el.classList.toggle("selected", LETTERS[k] === activeLetter);
-          });
-          const progEl = document.getElementById("mcq-toolbar-progress");
-          if (progEl) {
-            progEl.textContent = `${Object.keys(answers).length} / ${sessionItems.length} answered`;
-          }
-          if (unansweredPromptOpen) {
-            unansweredPromptOpen = false;
-            const promptEl = document.getElementById("mcq-unanswered-bar");
-            if (promptEl) promptEl.remove();
-          }
-        });
+        answers[index] = letter;
+        lastActiveSetId = sessionItems[index]?.setId || lastActiveSetId;
+        document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
       }
+      if (unansweredPromptOpen) unansweredPromptOpen = false;
+    },
+    onClearUnansweredPrompt() {
+      unansweredPromptOpen = false;
+    },
+    onTypeset: typeset
+  };
+}
 
-      const keyEl = document.createElement("span");
-      keyEl.className = "mcq-option-key";
-      keyEl.textContent = letter;
-
-      const textEl = document.createElement("span");
-      textEl.className = "mcq-option-text";
-      textEl.innerHTML = optText;
-
-      btn.append(keyEl, textEl);
-      optsGrid.appendChild(btn);
-    });
-
-    row.appendChild(optsGrid);
-    list.appendChild(row);
-  });
-
-  return list;
+function buildExamListDom(graded = false) {
+  return renderMcqExamListDom(graded, createExamViewContext());
 }
 
 function renderExamView(stage) {
-  stage.innerHTML = "";
-  stage.appendChild(buildExamListDom(false));
-
-  const footer = document.createElement("div");
-  footer.className = "mcq-exam-footer";
-
-  if (unansweredPromptOpen) {
-    footer.appendChild(buildUnansweredBar());
-  }
-
-  const actions = document.createElement("div");
-  actions.className = "problem-footer-actions";
-
-  const btnCheck = document.createElement("button");
-  btnCheck.type = "button";
-  btnCheck.className = "btn-generate-next";
-  btnCheck.textContent = "Check Answers";
-  btnCheck.addEventListener("click", () => {
-    if (isPaused) return;
-    const firstMissing = sessionItems.findIndex((_, idx) => answers[idx] === undefined);
-    if (firstMissing !== -1) {
-      unansweredPromptOpen = true;
-      renderExamView(stage);
-      document.getElementById("mcq-unanswered-bar")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      return;
-    }
-    submitExamSheet();
+  renderMcqExamView(stage, {
+    ...createExamViewContext(),
+    onCheck() {
+      if (isPaused) return;
+      const firstMissing = sessionItems.findIndex((_, index) => answers[index] === undefined);
+      if (firstMissing !== -1) {
+        unansweredPromptOpen = true;
+        renderExamView(stage);
+        document.getElementById("mcq-unanswered-bar")
+          ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+      submitExamSheet();
+    },
+    onSubmit: submitExamSheet
   });
-
-  actions.appendChild(btnCheck);
-  footer.appendChild(actions);
-  stage.appendChild(footer);
-  typeset(stage);
 }
 
-function buildUnansweredBar() {
-  const missingCount = sessionItems.reduce((acc, _, idx) => acc + (answers[idx] === undefined ? 1 : 0), 0);
-  const bar = document.createElement("div");
-  bar.id = "mcq-unanswered-bar";
-  bar.className = "mcq-unanswered-bar";
-
-  const msg = document.createElement("span");
-  msg.className = "mcq-unanswered-msg";
-  msg.textContent = `You have ${missingCount} unanswered question${missingCount === 1 ? "" : "s"}.`;
-
-  const btns = document.createElement("div");
-  btns.className = "mcq-unanswered-actions";
-
-  const btnScroll = document.createElement("button");
-  btnScroll.type = "button";
-  btnScroll.className = "btn";
-  btnScroll.textContent = "Scroll to Unanswered";
-  btnScroll.addEventListener("click", () => {
-    const firstMissing = sessionItems.findIndex((_, idx) => answers[idx] === undefined);
-    if (firstMissing === -1) return;
-    const row = document.querySelector(`.mcq-exam-item[data-index="${firstMissing}"]`);
-    if (row) {
-      row.scrollIntoView({ behavior: "smooth", block: "center" });
-      row.classList.remove("mcq-unanswered-flash");
-      void row.offsetWidth;
-      row.classList.add("mcq-unanswered-flash");
-    }
-  });
-
-  const btnSkip = document.createElement("button");
-  btnSkip.type = "button";
-  btnSkip.className = "btn-generate-next";
-  btnSkip.textContent = "Skip & Check Answers";
-  btnSkip.addEventListener("click", submitExamSheet);
-
-  btns.append(btnScroll, btnSkip);
-  bar.append(msg, btns);
-  return bar;
-}
 
 function submitExamSheet() {
   if (examSubmitted) return;
