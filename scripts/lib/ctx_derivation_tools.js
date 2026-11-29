@@ -29,18 +29,22 @@ function countVisualFractionDepth(texStr) {
 }
 
 function parseStepArg(arg) {
-  const match = arg.match(/^(\\S+)\\s+(\\S+)\\s+(\\S+)(?:\\s+\\{(.*?)\\})?(?:\\s+sys=(SI|US))?(?:\\s+seed=(\\d+))?$/);
-  if (!match) return null;
+  const m = arg.match(/^(\S+)\s+(\S+)\s+(\S+)(?:\s+\{(.*?)\})?(?:\s+sys=(SI|US))?(?:\s+seed=(\d+))?$/);
+  if (!m) return null;
   const units = {};
-  if (match[4]) {
-    for (const pair of match[4].split(/,\\s*/).filter(Boolean)) {
-      const index = pair.indexOf(":");
-      if (index > 0) units[pair.slice(0, index).trim()] = pair.slice(index + 1).trim();
+  if (m[4]) {
+    for (const pair of m[4].split(/,\s*/).filter(Boolean)) {
+      const i = pair.indexOf(":");
+      if (i > 0) units[pair.slice(0, i).trim()] = pair.slice(i + 1).trim();
     }
   }
   return {
-    topicId: match[1], relId: match[2], target: match[3], units,
-    sys: match[5] || "SI", seed: match[6] ? Number(match[6]) : 1
+    topicId: m[1],
+    relId: m[2],
+    target: m[3],
+    units,
+    sys: m[5] || "SI",
+    seed: m[6] ? Number(m[6]) : 1
   };
 }
 
@@ -56,30 +60,33 @@ function formatAstTree(node, indent = "") {
   return `${indent}${JSON.stringify(node)}`;
 }
 
+// ============================================================================
+
 function splitDerivRows(deriv) {
-  return deriv.split(/\\\\/).map(row => row.trim()).filter(Boolean);
+  return deriv.split(/\\\\(?:\[\d+pt\])?/).map(l => l.trim()).filter(Boolean);
 }
 
 async function resolveStepCase(arg, usage) {
   const c = parseStepArg(arg);
-  if (!c) return { error: `[ERROR: ${usage}]\\n` };
+  if (!c) return { error: `[ERROR: ${usage}]\n` };
+
   const topics = await getTopics();
   const topic = findTopic(topics, c.topicId);
-  if (!topic) return { error: `[ERROR: Unknown topic "${c.topicId}"]\\n` };
+  if (!topic) return { error: `[ERROR: Unknown topic "${c.topicId}"]\n` };
 
   const S = withSeededRandom(c.seed, () => topic.createSystem({ sys: c.sys }));
   const allSteps = collectSteps(topic, c.sys, S);
-  const step = allSteps.find(candidate => candidate.id === c.relId && candidate.targetVar === c.target);
+  const step = allSteps.find((s) => s.id === c.relId && s.targetVar === c.target);
   if (!step) {
-    const relation = topic.relations.find(candidate => candidate.id === c.relId);
-    if (!relation) {
+    const rel = topic.relations.find(r => r.id === c.relId);
+    if (!rel) {
       return {
-        error: `[ERROR: Unknown relation "${c.relId}" in "${topic.id}". Available: ${topic.relations.map(candidate => candidate.id).join(", ")}]\\n`
+        error: `[ERROR: Unknown relation "${c.relId}" in "${topic.id}". Available: ${topic.relations.map(r => r.id).join(", ")}]\n`
       };
     }
-    const validTargets = allSteps.filter(candidate => candidate.id === c.relId).map(candidate => candidate.targetVar);
+    const validTargets = allSteps.filter(s => s.id === c.relId).map(s => s.targetVar);
     return {
-      error: `[ERROR: Target "${c.target}" is not isolatable or missing in "${c.relId}". Valid targets: ${validTargets.join(", ") || "none"}]\\n`
+      error: `[ERROR: Target "${c.target}" is not isolatable or missing in "${c.relId}". Valid targets: ${validTargets.join(", ") || "none"}]\n`
     };
   }
 
@@ -88,6 +95,8 @@ async function resolveStepCase(arg, usage) {
   const tUnit = S2._u?.[c.target] || topic.varsDb[c.target]?.unit || "dimless";
   return { c, topic, S: S2, step: curStep, tUnit };
 }
+
+// ============================================================================
 
 export async function handleDerive(arg, { remaining }) {
   const resolved = await resolveStepCase(arg, "DERIVE requires: topic rel_id target [{var:unit,...}] [sys=SI|US] [seed=N]");
