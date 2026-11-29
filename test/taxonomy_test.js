@@ -78,7 +78,7 @@ test("unseen formulas do not inherit mastery from another formula or topic label
 });
 
 test("calibration uses observed attempts and exposes confidence separately", () => {
-  const topic = { id: "test_topic_observed_window", relations: [] };
+  const topic = { id: "test_topic_observed_window", equations: [], solverRelations: [] };
   const eq = { id: "eq_test_observed_window", baseFormula: "y = m * x + b" };
 
   recordAttempt(eq, true, topic.id);
@@ -96,7 +96,7 @@ test("calibration uses observed attempts and exposes confidence separately", () 
 });
 
 test("explicit masteryId is the only formula-variant transfer mechanism", () => {
-  const topic = { id: "test_topic_mastery_family", relations: [] };
+  const topic = { id: "test_topic_mastery_family", equations: [], solverRelations: [] };
   const siVariant = {
     id: "eq_test_variant_si",
     masteryId: "eq_test_generalized_formula",
