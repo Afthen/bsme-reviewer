@@ -211,8 +211,8 @@ test("the same correct observation moves an easy formula more than a hard formul
 
 test("hard formulas lose retained evidence faster under identical curriculum work", () => {
   const topic = { id: "forgetting_topic", equations: [easy, hard] };
-  const scale = configureMasteryModel([topic]);
-  configureMasteryPool([topic]);
+  configureMasteryModel([topic]);
+  const scale = configureMasteryPool([topic]);
   localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify({
     eq_easy: { successes: 10, failures: 0, attempts: 10, lastWork: 0 },
     eq_hard: { successes: 10, failures: 0, attempts: 10, lastWork: 0 }
@@ -259,8 +259,8 @@ test("an attempt ages other formulas but never ages its own newly recorded evide
 
 test("fully forgotten evidence converges to the same neutral estimate as unseen material", () => {
   const topic = { id: "forget_to_prior_topic", equations: [easy] };
-  const scale = configureMasteryModel([topic]);
-  configureMasteryPool([topic]);
+  configureMasteryModel([topic]);
+  const scale = configureMasteryPool([topic]);
   localStorage.clear();
   localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify({
     eq_easy: { successes: 10, failures: 0, attempts: 10, lastWork: 0 }
@@ -305,8 +305,8 @@ test("changing the active review pool changes only future exposure increments", 
 
 test("one formula attempt advances the scalar exposure coordinate by its pool-normalized material cost", () => {
   const topic = { id: "work_clock_topic", equations: [easy, hard] };
-  const scale = configureMasteryModel([topic]);
-  configureMasteryPool([topic]);
+  configureMasteryModel([topic]);
+  const scale = configureMasteryPool([topic]);
   localStorage.clear();
   loadMastery();
 
