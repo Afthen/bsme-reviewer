@@ -17,6 +17,9 @@ import { betaVariance } from "./statistics.js";
 import {
   readMasteryStore,
   writeMasteryStore,
+  readLegacyMasteryStore,
+  hasLegacyMasteryMigrationRun,
+  markLegacyMasteryMigrationRun,
   readMasteryWorkClock,
   writeMasteryWorkClock,
   serializeMasteryPayload,
@@ -72,6 +75,53 @@ function evidenceAt(record, complexity, workNow) {
     attempts: Math.max(0, Math.trunc(Number(record.attempts) || 0)),
     retention
   };
+}
+
+/**
+ * The v4 model stores discounted success/failure sufficient statistics, while
+ * the previous browser store contains bounded boolean attempt histories and
+ * topic ticks. Convert those histories once; old tick ages have no valid
+ * mapping to the material-work clock, so legacy evidence starts at work=0 and
+ * is discounted through any v4 work already recorded. The old store is kept.
+ */
+function migrateLegacyMasteryEvidence() {
+  if (hasLegacyMasteryMigrationRun()) return 0;
+
+  const legacyState = readLegacyMasteryStore();
+  let migratedRecords = 0;
+
+  for (const [legacyKey, record] of Object.entries(legacyState)) {
+    if (!Array.isArray(record?.attempts)) continue;
+    const history = record.attempts.filter(value => typeof value === "boolean");
+    if (history.length === 0) continue;
+
+    const key = masteryKey(legacyKey);
+    if (!key) continue;
+
+    const complexity = getFormulaComplexity(
+      { id: legacyKey, masteryId: key },
+      key
+    );
+    const current = evidenceAt(masteryState[key], complexity, masteryWork);
+    const legacyRetention = Math.exp(-complexity * masteryWork);
+    const legacySuccesses = history.filter(Boolean).length * legacyRetention;
+    const legacyFailures = history.length * legacyRetention - legacySuccesses;
+
+    masteryState[key] = {
+      successes: current.successes + legacySuccesses,
+      failures: current.failures + legacyFailures,
+      attempts: current.attempts + history.length,
+      lastWork: masteryWork
+    };
+    migratedRecords++;
+  }
+
+  if (migratedRecords > 0) {
+    writeMasteryStore(masteryState);
+    writeMasteryWorkClock(masteryWork);
+  }
+  markLegacyMasteryMigrationRun();
+  return migratedRecords;
 }
 
 /**
@@ -218,6 +268,7 @@ export function getMasteryWorkClock() {
 export function loadMastery() {
   masteryState = readMasteryStore();
   masteryWork = readMasteryWorkClock();
+  migrateLegacyMasteryEvidence();
   return masteryState;
 }
 
