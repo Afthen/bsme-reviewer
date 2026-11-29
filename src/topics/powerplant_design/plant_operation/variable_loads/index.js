@@ -1,7 +1,11 @@
 /**
  * Canonical variable-load topic. Sample count, quadrature method, and demand topology are composable.
  */
-import { QUADRATURE_RULES } from "../../../../core/numerical_quadrature.js";
+import {
+  commonQuadratureIntervalMultiple,
+  DEFAULT_QUADRATURE_METHOD,
+  QUADRATURE_RULES
+} from "../../../../core/numerical_quadrature.js";
 import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
 import { VARIABLE_LOADS_VARS_DB, createVariableLoadsVarsDb } from "./schema.js";
 import { VARIABLE_LOADS_RELATIONS, createVariableLoadsRelations } from "./relations.js";
@@ -10,7 +14,7 @@ import { createVariableLoadsSystem } from "./system.js";
 function sampleUnboundedIntervalCount() {
   const u = Math.random();
   const positiveBlockCount = 1 + Math.floor(Math.log1p(-u) / Math.log(0.5));
-  return 12 * positiveBlockCount;
+  return commonQuadratureIntervalMultiple() * positiveBlockCount;
 }
 
 function sampleQuadratureMethod() {
@@ -29,8 +33,8 @@ export const variableLoadsTopic = Object.freeze({
   equations: VARIABLE_LOADS_RELATIONS,
   createSystem: opts => createVariableLoadsSystem({
     ...opts,
-    count: 12,
-    method: "simpson_1_3",
+    count: commonQuadratureIntervalMultiple(),
+    method: DEFAULT_QUADRATURE_METHOD,
     hierarchy: DEFAULT_DEMAND_HIERARCHY
   }),
   countRange: sampleUnboundedIntervalCount,
