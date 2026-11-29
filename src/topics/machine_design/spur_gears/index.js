@@ -8,6 +8,6 @@ export const spurGearsTopic = Object.freeze({
   subject: "Machine Design",
   noun: "spur gear drive",
   varsDb: GEAR_VARS_DB,
-  relations: GEAR_RELATION_GRAPH,
+  equations: GEAR_RELATION_GRAPH,
   createSystem: createGroundTruthSystem
 });
