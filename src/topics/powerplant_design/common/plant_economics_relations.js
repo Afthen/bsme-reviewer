@@ -3,11 +3,42 @@
  * Derivation references are supplied with the selected numerical integration relation.
  */
 import { defineRelation } from "../../../core/relation_builder.js";
-import { DEFAULT_QUADRATURE_METHOD } from "../../../core/numerical_quadrature.js";
 
 export function createPlantEconomicsRelations({
-  quadratureRelationId = "eq_load_quadrature_" + DEFAULT_QUADRATURE_METHOD
+  quadratureRelationId = null,
+  periodDurationRelationId = null,
+  demandSumRelationId = null
 } = {}) {
+  const averageLoadDerivation = quadratureRelationId && periodDurationRelationId
+    ? {
+        title: "Divide the numerically integrated load energy by the elapsed sample period",
+        nodes: [
+          { id: "energy", equationId: actualEnergyRelationId },
+          { id: "period", equationId: periodDurationRelationId },
+          { id: "average", equationId: "eq_pe_avg" }
+        ],
+        edges: [
+          { from: "energy", to: "average", operation: "supply actual energy from numerical integration" },
+          { from: "period", to: "average", operation: "supply the complete elapsed load-profile period" }
+        ]
+      }
+    : null;
+  const diversityDerivation = demandSumRelationId
+    ? {
+        title: "Compare the sum of child individual peaks with the coincident parent peak",
+        nodes: [
+          { id: "sum", equationId: demandSumRelationId },
+          { id: "coincident", equationId: "eq_pe_coincident_peak" },
+          { id: "diversity", equationId: "eq_pe_df" }
+        ],
+        edges: [
+          { from: "sum", to: "diversity", operation: "supply the sum of child maximum demands" },
+          { from: "coincident", to: "diversity", operation: "supply the coincident parent maximum demand" }
+        ]
+      }
+    : null;
+  const actualEnergyRelationId = quadratureRelationId || "eq_pe_avg";
+
   return Object.freeze([
     defineRelation({
       id: "eq_pe_lf",
@@ -20,18 +51,7 @@ export function createPlantEconomicsRelations({
       name: "Average Load from Integrated Energy over the Load Period",
       canonicalTex: "P_{avg}=\\frac{E_{actual}}{T}",
       formula: "Avg_Load = E_total / Hours_Period",
-      derivation: {
-        title: "Divide the numerically integrated load energy by the elapsed sample period",
-        nodes: [
-          { id: "energy", equationId: quadratureRelationId },
-          { id: "period", equationId: "eq_load_period_duration" },
-          { id: "average", equationId: "eq_pe_avg" }
-        ],
-        edges: [
-          { from: "energy", to: "average", operation: "supply actual energy from numerical integration" },
-          { from: "period", to: "average", operation: "supply the complete elapsed load-profile period" }
-        ]
-      }
+      ...(averageLoadDerivation ? { derivation: averageLoadDerivation } : {})
     }),
     defineRelation({
       id: "eq_pe_peak_from_lf",
@@ -95,18 +115,7 @@ export function createPlantEconomicsRelations({
       name: "Diversity Factor",
       canonicalTex: "DF=\\frac{P_{sum,max}}{P_{total,max}}",
       formula: "DF = Sum_Max_Loads / P_total_max",
-      derivation: {
-        title: "Compare the sum of child individual peaks with the coincident parent peak",
-        nodes: [
-          { id: "sum", equationId: "eq_load_demand_sum__node0" },
-          { id: "coincident", equationId: "eq_pe_coincident_peak" },
-          { id: "diversity", equationId: "eq_pe_df" }
-        ],
-        edges: [
-          { from: "sum", to: "diversity", operation: "supply the sum of child maximum demands" },
-          { from: "coincident", to: "diversity", operation: "supply the coincident parent maximum demand" }
-        ]
-      }
+      ...(diversityDerivation ? { derivation: diversityDerivation } : {})
     }),
     defineRelation({
       id: "eq_pe_rop",
