@@ -153,29 +153,31 @@ test("Load curves instantiate arbitrary interval counts and reconcile operating 
     assert.equal(Object.keys(instance.varsDb).filter(key => key.startsWith("P_") && Number.isSafeInteger(Number(key.slice(2)))).length, count);
     assert.equal(instance.equations.filter(equation => equation.id.startsWith("eq_load_interval_energy__")).length, count);
     assert.ok(instance.equations.some(equation => equation.id === "eq_load_calendar_hours"));
-    const s = instance.createSystem({ sys: "SI" });
-    let expectedEnergy = 0;
-    let expectedTime = 0;
-    let expectedPeak = 0;
-    for (let i = 1; i <= count; i++) {
-      const p = "P_" + i, t = "t_" + i, e = "E_" + i;
-      assert.ok(Number.isFinite(s[p]) && s[p] > 0);
-      assert.ok(Number.isFinite(s[t]) && s[t] > 0);
-      assert.ok(Number.isFinite(s[e]) && e in s);
-      assert.equal(s[e], s[p] * s[t]);
-      expectedEnergy += s[e];
-      expectedTime += s[t];
-      expectedPeak = Math.max(expectedPeak, s[p]);
+    for (const sys of ["SI", "US"]) {
+      const s = instance.createSystem({ sys });
+      let expectedEnergy = 0;
+      let expectedTime = 0;
+      let expectedPeak = 0;
+      for (let i = 1; i <= count; i++) {
+        const p = "P_" + i, t = "t_" + i, e = "E_" + i;
+        assert.ok(Number.isFinite(s[p]) && s[p] > 0);
+        assert.ok(Number.isFinite(s[t]) && s[t] > 0);
+        assert.ok(Number.isFinite(s[e]) && e in s);
+        assert.ok(Math.abs(s[e] - s[p] * s[t]) <= Math.abs(s[e]) * 1e-10);
+        expectedEnergy += s[e];
+        expectedTime += s[t];
+        expectedPeak = Math.max(expectedPeak, s[p]);
+      }
+      assert.ok(Math.abs(s.E_total - expectedEnergy) <= Math.abs(s.E_total) * 1e-10);
+      assert.equal(s.Hours_Op, expectedTime);
+      assert.ok(s.Hours_Down > 0);
+      assert.equal(s.Hours_Period, s.Hours_Op + s.Hours_Down);
+      assert.ok(Math.abs(s.Avg_Load - expectedEnergy / s.Hours_Period) <= Math.abs(s.Avg_Load) * 1e-10);
+      assert.equal(s.Max_Load, expectedPeak);
+      assert.ok(s.Rated_Cap >= s.Max_Load);
+      assert.ok(s.P_connected >= s.Max_Load);
+      assert.ok(s.Sum_Max_Loads >= s.P_total_max);
     }
-    assert.equal(s.E_total, expectedEnergy);
-    assert.equal(s.Hours_Op, expectedTime);
-    assert.ok(s.Hours_Down > 0);
-    assert.equal(s.Hours_Period, s.Hours_Op + s.Hours_Down);
-    assert.equal(s.Avg_Load, expectedEnergy / s.Hours_Period);
-    assert.equal(s.Max_Load, expectedPeak);
-    assert.ok(s.Rated_Cap >= s.Max_Load);
-    assert.ok(s.P_connected >= s.Max_Load);
-    assert.ok(s.Sum_Max_Loads >= s.P_total_max);
   }
 });
 test("Load-curve equations explicitly reconcile calendar time and render summation ellipses", async () => {
