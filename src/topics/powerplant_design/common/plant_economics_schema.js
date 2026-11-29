@@ -10,7 +10,7 @@ export const PLANT_ECONOMICS_VARS = Object.freeze({
   E_total: { name: "Total Energy Generated", symbol: "E_{total}", dimension: DIMENSIONS.ENERGY, unit: "kWh" },
   Hours_Op: { name: "Plant Operating Hours", symbol: "t_{op}", dimension: DIMENSIONS.TIME, unit: "h" },
   Hours_Period: { name: "Total Calendar Period", symbol: "t_{period}", dimension: DIMENSIONS.TIME, unit: "h" },
-  Sum_Max_Loads: { name: "Sum of Individual Maximum Demands", symbol: "\\sum P_{max,i}", dimension: DIMENSIONS.POWER, unit: "kW" },
+  Sum_Max_Loads: { name: "Sum of Individual Maximum Demands", symbol: "P_{sum,max}", dimension: DIMENSIONS.POWER, unit: "kW" },
   P_total_max: { name: "Coincident Maximum System Demand", symbol: "P_{total,max}", dimension: DIMENSIONS.POWER, unit: "kW" },
   P_connected: { name: "Total Connected Load", symbol: "P_{connected}", dimension: DIMENSIONS.POWER, unit: "kW" },
   Reserve_Cap: { name: "Reserve Capacity", symbol: "P_{reserve}", dimension: DIMENSIONS.POWER, unit: "kW" },
