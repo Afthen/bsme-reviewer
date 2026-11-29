@@ -10,7 +10,7 @@ export const POWERPLANT_DESIGN_VARS = Object.freeze({
   "T_air": { name: "Ambient Air Temperature", symbol: "T_a", dimension: DIMENSIONS.TEMPERATURE, unit: "K" },
   "rho_gas": { name: "Flue Gas Density", symbol: "\\rho_g", dimension: DIMENSIONS.DENSITY, unit: "kg/m^3" },
   "rho_air": { name: "Ambient Air Density", symbol: "\\rho_a", dimension: DIMENSIONS.DENSITY, unit: "kg/m^3" },
-  "R_g": { name: "Specific Gas Const (Flue Gas)", symbol: "R_g", dimension: DIMENSIONS.SPECIFIC_ENERGY, unit: "J/kg-ΔK", isConstant: true },
+  "R_g": { name: "Specific Gas Const (Flue Gas)", symbol: "R_g", dimension: DIMENSIONS.SPECIFIC_GAS_CONSTANT, unit: "J/kg-ΔK", isConstant: true },
   "g": { name: "Gravity", symbol: "g", dimension: DIMENSIONS.ACCELERATION, unit: "m/s^2", isConstant: true },
   // Heat Exchangers
   "Q_HX": { name: "Heat Transfer Rate", symbol: "Q", dimension: DIMENSIONS.POWER, unit: "kW" },

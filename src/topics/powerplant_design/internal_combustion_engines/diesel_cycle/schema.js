@@ -86,7 +86,7 @@ export const DIESEL_CYCLE_VARS_DB = Object.freeze({
   "c_p": {
     name: "Specific Heat at Constant Pressure",
     symbol: "c_p",
-    dimension: DIMENSIONS.SPECIFIC_ENERGY,
+    dimension: DIMENSIONS.SPECIFIC_HEAT_CAPACITY,
     unit: "kJ/kg-ΔK",
     isConstant: true,
     aliases: ["Specific Heat at Constant Pressure", "c_p"],
@@ -96,7 +96,7 @@ export const DIESEL_CYCLE_VARS_DB = Object.freeze({
   "c_v": {
     name: "Specific Heat at Constant Volume",
     symbol: "c_v",
-    dimension: DIMENSIONS.SPECIFIC_ENERGY,
+    dimension: DIMENSIONS.SPECIFIC_HEAT_CAPACITY,
     unit: "kJ/kg-ΔK",
     isConstant: true,
     aliases: ["Specific Heat at Constant Volume", "c_v"],

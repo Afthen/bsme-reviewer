@@ -460,7 +460,7 @@ The parser grammar enforces standard infix mathematical notation:
 ## 6. Physical Units & Dimensional Architecture
 
 ### 6.1 The AffineScale Invariant Model
-All physical evaluation rests on branchless affine transformations and 7D dimensional vectors:
+All physical evaluation rests on branchless affine transformations and complete physical dimensional vectors:
 $$\phi_u(x) = s_u \cdot (x + o_u)$$
 $$\phi_u^{-1}(y) = \frac{y}{s_u} - o_u$$
 
@@ -925,3 +925,27 @@ This list is a human architectural review snapshot, not a permanent whitelist. R
 - **Generated artifacts:** generated registries are derived outputs; topic source leaves and the registry generator are authoritative.
 - **UI ownership:** the topic selector/mastery tree owns topic hierarchy; the MCQ mastery sidebar owns flat quiz-set mastery; the sidebar shell owns drawer lifecycle.
 - **God files are an architectural judgment, not a numeric category:** judge a module by what it does and what it knows. It becomes a God file when it accumulates unrelated responsibilities, owns multiple unrelated state machines, reaches across domains it should not understand, or forces unrelated changes to travel together. Do not split a cohesive algorithm, data catalog, or domain registry merely because it is long. Extract along stable ownership boundaries when doing so reduces coupling. There is no line-count CI guard or blanket size threshold.
+
+
+### Powerplant Design generated-problem coverage
+
+Powerplant Design generated-problem topics are grouped by physical system and operating
+regime. "PPD Finals" is a curriculum/review scope, not a generated-problem topic.
+
+Current generated leaves cover complete C-H-O-S combustion and dry flue-gas analysis,
+piecewise load curves and plant operating factors, boiler performance, ideal and actual
+air-standard Brayton cycles, chimney natural draft, open and closed feedwater heaters,
+a bounded fuel-fired plant energy balance, photovoltaic output, and wind-turbine power.
+Open and closed feedwater heaters remain separate leaves because their mass-flow
+topologies and control-volume balances are different.
+
+The powerplant common layer owns only genuinely shared physical identities, including
+fuel energy input rate and steady-flow enthalpy-rate change. Topic schemas include only
+the variables used by their canonical equation inventories and ground-truth generators.
+Ground truth is computed independently in SI; the unit registry is used at the output
+representation boundary.
+
+Combustion introduces amount-of-substance, molar-flow, and molar-mass dimensions with
+registered mol, kmol, lbmol, kg/kmol, and lb_m/lbmol units. Specific heat capacity and
+specific gas constant are classified separately from specific energy, even though their
+dimensional vectors use the same physical unit algebra.
