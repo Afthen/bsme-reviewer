@@ -32,7 +32,7 @@ test("Couplings register as recursive Machine Design leaves", async () => {
     const topic = await loadTopic(entry.id);
     assert.ok(topic, "topic should load: " + entry.id);
     assert.deepEqual(topic.categoryPath, EXPECTED_PATHS[entry.id]);
-    for (const rel of topic.relations) {
+    for (const rel of topic.solverRelations) {
       assert.equal("categoryPath" in rel, false, rel.id + " remains topic-agnostic");
       assert.equal("topicId" in rel, false, rel.id + " remains topic-agnostic");
     }
@@ -49,7 +49,7 @@ test("Coupling schemas are numerically complete and carry both unit systems", as
         assert.ok(Number.isFinite(state[key]), id + "[" + sys + "]." + key + " must be numeric");
         assert.ok(state._u[key], id + "[" + sys + "]._u." + key + " must exist");
       }
-      for (const rel of topic.relations) {
+      for (const rel of topic.solverRelations) {
         for (const key of rel.nodes || []) {
           assert.ok(topic.varsDb[key], id + " relation " + rel.id + " references " + key);
         }
@@ -135,7 +135,7 @@ test("Shared common relations receive isolated metadata in every coupling leaf",
   const ids = Object.keys(EXPECTED_PATHS);
   const topics = await Promise.all(ids.map(loadTopic));
   const sharedByTopic = topics.map(topic => {
-    const relation = topic.relations.find(rel => rel.id === "eq_base_shaft_omega");
+    const relation = topic.solverRelations.find(rel => rel.id === "eq_base_shaft_omega");
     assert.ok(relation, topic.id + " must include the common shaft angular-velocity relation");
     return { topic, relation };
   });
