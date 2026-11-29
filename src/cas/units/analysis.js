@@ -9,6 +9,7 @@ import { DIMENSIONS } from "../../core/dimensions.js";
 import {
   parseUnitToSemanticAST,
   BASE_UNITS,
+  PREFIX_SYMBOLS,
   getUnitAtomBag,
   isDimEqual,
   unitToTex,
@@ -542,7 +543,7 @@ export function solveUnitAlgebra(
         if (Math.abs(onlyInfo.exp) > 1 && isDimEqual(scaleDimMapLocal(onlyInfo.bag.dimMap, onlyInfo.exp), branchTargetBag.dimMap)) {
           const targetAst = parseUnitToSemanticAST(effectiveBranchTarget, targetDim);
           if (targetAst.length > 0 && targetAst.every(f => Math.abs(f.power / onlyInfo.exp - Math.round(f.power / onlyInfo.exp)) < 1e-6)) {
-            const pSym = { pico: "p", nano: "n", micro: "u", milli: "m", centi: "c", deci: "d", kilo: "k", mega: "M", giga: "G" };
+            const pSym = PREFIX_SYMBOLS;
             const nParts = [];
             const dParts = [];
             for (const f of targetAst) {
@@ -678,7 +679,7 @@ export function solveUnitAlgebra(
     }
 
     // Solve nested unfactored sums (e.g. 1 / (1/k_1 + 1/k_2)) and transcendental call arguments (e.g. acos(P_cn / P_c))
-    const prefixSymbols = { pico: "p", nano: "n", micro: "u", milli: "m", centi: "c", deci: "d", kilo: "k", mega: "M", giga: "G" };
+    const prefixSymbols = PREFIX_SYMBOLS;
     const unitForSubExpr = (exprNode) => {
       const subExps = collectTokenExponents(exprNode, 1, {});
       const numParts = [];

@@ -6,6 +6,10 @@
 
 import {
   BASE_UNITS,
+  PREFIXES,
+  PREFIX_SYMBOLS,
+  SUBSTITUTION_GRAPH,
+  getRegisteredUnitReferences,
   parseUnitToSemanticAST,
   resolveUnitToken,
   getUnitAtomBag,
@@ -13,8 +17,7 @@ import {
   unitToTex,
   unitToCancelledTex
 } from "./definitions.js";
-import { addSeparators, DIMENSIONS } from "../../core/dimensions.js";
-
+import { addSeparators, formatScientific, DIMENSIONS } from "../../core/dimensions.js";
 import { fmtSigFig, DISPLAY_SIG_FIGS } from "../../core/dimensions.js";
 
 /**
@@ -24,6 +27,8 @@ import { fmtSigFig, DISPLAY_SIG_FIGS } from "../../core/dimensions.js";
  */
 export function fmtScale(n, isLatex = true) {
   if (n === undefined || n === null || isNaN(n)) return "";
+  // Avoid rounding small canonical factors to a visually misleading zero.
+  if (n !== 0 && Math.abs(n) < 1e-6) return formatScientific(n, DISPLAY_SIG_FIGS, isLatex);
   return fmtSigFig(n, DISPLAY_SIG_FIGS, isLatex);
 }
 
@@ -64,10 +69,44 @@ function splitRateParts(unitStr) {
   return { num, den };
 }
 
-function expandNamedRate(unitStr) {
-  if (unitStr === "W") return "J/s";
-  if (unitStr === "kW") return "kJ/s";
-  return unitStr;
+function matchesDecompositionEdge(edge, atom, peerAtoms, peerDimensionMaps) {
+  if (Object.prototype.hasOwnProperty.call(edge, "sourcePrefix") &&
+      edge.sourcePrefix !== (atom.prefix || null)) return false;
+  const conditions = edge.when || {};
+  if (conditions.peerHasDimension &&
+      !peerDimensionMaps.some(dimMap => isDimEqual(dimMap, conditions.peerHasDimension))) return false;
+  if (conditions.peerHasAnyBase &&
+      !peerAtoms.some(peer => conditions.peerHasAnyBase.includes(peer.base))) return false;
+  return true;
+}
+
+function selectDecompositionEdge(atom, peerAtoms, peerDimensionMaps) {
+  const edges = SUBSTITUTION_GRAPH[atom.base] || [];
+  const applicable = edges.filter(edge =>
+    !edge.fallback && matchesDecompositionEdge(edge, atom, peerAtoms, peerDimensionMaps)
+  );
+  const eligible = applicable.length
+    ? applicable
+    : edges.filter(edge =>
+      edge.fallback && matchesDecompositionEdge(edge, atom, peerAtoms, peerDimensionMaps)
+    );
+  return eligible
+    .map((edge, index) => ({ ...edge, index }))
+    .sort((a, b) => (b.rank || 0) - (a.rank || 0) || a.index - b.index)[0] || null;
+}
+
+function expandRegisteredRate(unitStr, peerUnit, unitDim, peerDim) {
+  const factors = parseUnitToSemanticAST(unitStr, unitDim);
+  if (factors.length !== 1 || Math.abs(factors[0].power) !== 1) return null;
+  const peerAtoms = parseUnitToSemanticAST(peerUnit, peerDim);
+  const peerBag = getUnitAtomBag(peerUnit, peerDim);
+  const edge = selectDecompositionEdge(factors[0], peerAtoms, [peerBag.dimMap]);
+  if (!edge || !splitRateParts(edge.unit)) return null;
+  const edgeScale = getUnitAtomBag(edge.unit).scale;
+  return {
+    unit: edge.unit,
+    scale: getUnitAtomBag(unitStr, unitDim).scale / edgeScale
+  };
 }
 
 /**
@@ -85,27 +124,30 @@ export function formatPairConversion(fromUnit, toUnit, fromDim = null, toDim = f
   // Decompose lumped ratios (e.g. 645.16 -> 25.4^2) to avoid "Alien" factors in tests
   // and to provide textbook-grade derivations.
   const decompose = (val) => {
-    if (isCanonicalScaleFactor(val)) return { root: val, power: 1 };
+    const readable = value => Math.abs(value) >= 1e-6;
+    if (isCanonicalScaleFactor(val) && readable(val)) return { root: val, power: 1 };
     const r2 = Math.sqrt(Math.abs(val));
-    if (isCanonicalScaleFactor(r2)) return { root: Math.sign(val) * r2, power: 2 };
+    if (isCanonicalScaleFactor(r2) && readable(r2)) return { root: Math.sign(val) * r2, power: 2 };
     const r3 = Math.pow(Math.abs(val), 1 / 3);
-    if (isCanonicalScaleFactor(r3)) return { root: Math.sign(val) * r3, power: 3 };
+    if (isCanonicalScaleFactor(r3) && readable(r3)) return { root: Math.sign(val) * r3, power: 3 };
     const r4 = Math.pow(Math.abs(val), 1 / 4);
-    if (isCanonicalScaleFactor(r4)) return { root: Math.sign(val) * r4, power: 4 };
+    if (isCanonicalScaleFactor(r4) && readable(r4)) return { root: Math.sign(val) * r4, power: 4 };
     return { root: val, power: 1 };
   };
 
   // Check if decomposing into Num / Den steps yields cleaner canonical factors
   const rawFromParts = splitRateParts(fromUnit);
   const rawToParts = splitRateParts(toUnit);
-  const canDecompose = (rawFromParts && rawToParts) ||
-    ((rawFromParts || rawToParts) && (fromUnit === "W" || fromUnit === "kW" || toUnit === "W" || toUnit === "kW"));
+  const decomposedFrom = rawFromParts
+    ? { unit: fromUnit, scale: 1 }
+    : rawToParts ? expandRegisteredRate(fromUnit, toUnit, fromDim, toDim) : null;
+  const decomposedTo = rawToParts
+    ? { unit: toUnit, scale: 1 }
+    : rawFromParts ? expandRegisteredRate(toUnit, fromUnit, toDim, fromDim) : null;
+  const fParts = decomposedFrom ? splitRateParts(decomposedFrom.unit) : null;
+  const tParts = decomposedTo ? splitRateParts(decomposedTo.unit) : null;
 
-  if (canDecompose && !(fromUnit === "W" && toUnit === "kW") && !(fromUnit === "kW" && toUnit === "W")) {
-    const fParts = splitRateParts(expandNamedRate(fromUnit));
-    const tParts = splitRateParts(expandNamedRate(toUnit));
-
-    if (fParts && tParts) {
+  if (fParts && tParts) {
       const fNumBag = getUnitAtomBag(fParts.num, fromDim);
       const tNumBag = getUnitAtomBag(tParts.num, toDim);
       const fDenBag = getUnitAtomBag(fParts.den, fromDim);
@@ -114,6 +156,7 @@ export function formatPairConversion(fromUnit, toUnit, fromDim = null, toDim = f
       if (isDimEqual(fNumBag.dimMap, tNumBag.dimMap) && isDimEqual(fDenBag.dimMap, tDenBag.dimMap)) {
         const numRatio = fNumBag.scale / tNumBag.scale;
         const denRatio = fDenBag.scale / tDenBag.scale;
+        const expansionRatio = decomposedFrom.scale / decomposedTo.scale;
         const steps = [];
         const scalars = [];
 
@@ -145,6 +188,16 @@ export function formatPairConversion(fromUnit, toUnit, fromDim = null, toDim = f
           }
         }
 
+        if (Math.abs(expansionRatio - 1) >= 1e-6) {
+          const factor = expansionRatio > 1 ? expansionRatio : 1 / expansionRatio;
+          const { root, power } = decompose(factor);
+          const texVal = power > 1 ? `(${fmtScale(root)})^${power}` : fmtScale(factor);
+          scalars.push(...Array(power).fill(parseFloat(root.toPrecision(6))));
+          steps.unshift(expansionRatio > 1
+            ? ` \\cdot ${texVal}`
+            : ` \\cdot \\cfrac{1}{${texVal}}`);
+        }
+
         if (steps.length > 0) {
           const numMismatch = Math.abs(numRatio - 1) >= 1e-6;
           const denMismatch = Math.abs(denRatio - 1) >= 1e-6;
@@ -163,7 +216,6 @@ export function formatPairConversion(fromUnit, toUnit, fromDim = null, toDim = f
         }
       }
     }
-  }
 
   const fromTex = unitToCancelledTex(fromUnit, false, fromDim, cancelMode);
   const toTex = unitToTex(toUnit, false, toDim);
@@ -300,8 +352,7 @@ function getBaseFamilyKey(dimMap = {}) {
 }
 
 function atomToUnitString(atom) {
-  const prefixMap = { pico: "p", nano: "n", micro: "u", milli: "m", centi: "c", deci: "d", kilo: "k", mega: "M", giga: "G" };
-  const p = atom.prefix ? (prefixMap[atom.prefix] || "") : "";
+  const p = atom.prefix ? (PREFIX_SYMBOLS[atom.prefix] || "") : "";
   const sym = BASE_UNITS[atom.base]?.symbol || atom.base;
   return `${p}${sym}`;
 }
@@ -317,11 +368,7 @@ function atomToPoweredUnitString(atom, pow = Math.abs(atom.power)) {
  * factor-label steps attached in-situ to each token.
  */
 export function buildCompoundTokenConversions(tokenEntries, targetUnit, targetDim = null, cancelTokens = null) {
-  const PRESSURE_DIM = { M: 1, L: -1, T: -2 };
-  const ENERGY_DIM = { M: 1, L: 2, T: -2 };
-  const FORCE_DIM = { M: 1, L: 1, T: -2 };
-  const POWER_DIM = { M: 1, L: 2, T: -3 };
-
+  const ENERGY_DIM = BASE_UNITS.Joule.dimMap;
   const astHasDim = (ast, dMap) => ast.some(a => isDimEqual(BASE_UNITS[a.base]?.dimMap, dMap));
 
   const rawTargetAst = parseUnitToSemanticAST(targetUnit, targetDim);
@@ -335,26 +382,8 @@ export function buildCompoundTokenConversions(tokenEntries, targetUnit, targetDi
   }
   const entryAsts = tokenEntries.map(e => parseUnitToSemanticAST(e.uName, e.dim));
 
-  const targetHasEnergy = astHasDim(rawTargetAst, ENERGY_DIM);
-  const anyEntryHasEnergy = entryAsts.some(ast => astHasDim(ast, ENERGY_DIM));
-  const hasAnyEnergy = targetHasEnergy || anyEntryHasEnergy;
-
-  const targetHasPressure = astHasDim(rawTargetAst, PRESSURE_DIM);
-  const anyEntryHasPressure = entryAsts.some(ast => astHasDim(ast, PRESSURE_DIM));
-
-  const targetHasForce = astHasDim(rawTargetAst, FORCE_DIM);
-  const anyEntryHasForce = entryAsts.some(ast => astHasDim(ast, FORCE_DIM));
-  const hasAnyForce = targetHasForce || anyEntryHasForce;
-
-  const hasAnyLen = rawTargetAst.some(a => BASE_UNITS[a.base]?.dimMap?.L)
-    || entryAsts.some(ast => ast.some(a => BASE_UNITS[a.base]?.dimMap?.L));
-  const hasAnyTime = rawTargetAst.some(a => BASE_UNITS[a.base]?.dimMap?.T)
-    || entryAsts.some(ast => ast.some(a => BASE_UNITS[a.base]?.dimMap?.T));
-
-  const IMPERIAL_FORCE_LEN = new Set(["pound_force", "foot", "inch", "yard"]);
-  const hasImperialForceOrLen = rawTargetAst.some(a => IMPERIAL_FORCE_LEN.has(a.base))
-    || entryAsts.some(ast => ast.some(a => IMPERIAL_FORCE_LEN.has(a.base)));
-  const targetPrefersBtu = rawTargetAst.some(a => a.base === "Btu");
+  const hasAnyEnergy = astHasDim(rawTargetAst, ENERGY_DIM)
+    || entryAsts.some(ast => astHasDim(ast, ENERGY_DIM));
 
   let targetAst = rawTargetAst.map(a => ({ ...a }));
   const conversionsByToken = {};
@@ -373,51 +402,39 @@ export function buildCompoundTokenConversions(tokenEntries, targetUnit, targetDi
     return getUnitAtomBag(fromUnit).scale / getUnitAtomBag(toUnit).scale;
   }
 
+  const peerAtoms = [...rawTargetAst, ...entryAsts.flat()];
+  const peerUnitDimensionMaps = [
+    getUnitAtomBag(targetUnit, targetDim).dimMap,
+    ...tokenEntries.map(entry => getUnitAtomBag(entry.uName, entry.dim).dimMap)
+  ];
+  function forceBridgeExpansion(atom, peerAst = targetAst) {
+    const meta = BASE_UNITS[atom.base];
+    const bridge = meta?.forceBridge;
+    if (!needsMassForceBridge || !meta?.massCompanion || !bridge) return null;
+    const baseForceUnit = meta.symbol;
+    const forceUnit = atomToUnitString({ prefix: atom.prefix, base: atom.base, power: 1 });
+    const prefixScale = registryRatio(forceUnit, baseForceUnit);
+    if (Math.abs(prefixScale - 1) > 1e-6) {
+      return { unit: baseForceUnit, scale: prefixScale, rank: 2 };
+    }
+    const massMeta = BASE_UNITS[meta.massCompanion];
+    const massPrefix = PREFIX_SYMBOLS[meta.massCompanionPrefix] || "";
+    const massUnit = `${massPrefix}${massMeta.symbol}`;
+    const lengthKeys = [bridge.lengthUnit, ...(bridge.alternateLengthUnits || [])];
+    const peerLength = peerAst.find(factor => lengthKeys.includes(factor.base));
+    const lengthKey = peerLength?.base || bridge.lengthUnit;
+    const lengthUnit = BASE_UNITS[lengthKey].symbol;
+    const timeUnit = BASE_UNITS.second.symbol;
+    const targetUnit = `${massUnit}*${lengthUnit}/${timeUnit}^2`;
+    return { unit: targetUnit, scale: registryRatio(baseForceUnit, targetUnit), rank: 2 };
+  }
   function expandDerivedAtom(atom) {
-    const pfx = atom.prefix;
-    const sourceUnit = atomToUnitString({ ...atom, power: 1 });
-    if (atom.base === "Watt") {
-      if (!pfx) return { unit: "J/s", scale: registryRatio(sourceUnit, "J/s") };
-      if (pfx === "kilo") return { unit: "kJ/s", scale: registryRatio(sourceUnit, "kJ/s") };
+    const selected = selectDecompositionEdge(atom, peerAtoms, peerUnitDimensionMaps);
+    if (selected) {
+      const sourceUnit = atomToUnitString({ ...atom, power: 1 });
+      return { ...selected, scale: registryRatio(sourceUnit, selected.unit) };
     }
-    if (atom.base === "Joule") {
-      if (!pfx) return { unit: "N*m", scale: registryRatio(sourceUnit, "N*m") };
-      if (pfx === "kilo") return { unit: "kN*m", scale: registryRatio(sourceUnit, "kN*m") };
-    }
-    if (atom.base === "newton") {
-      return { unit: "kg*m/s^2", scale: registryRatio(sourceUnit, "kg*m/s^2") };
-    }
-    if (atom.base === "Pascal") {
-      if (!pfx) return { unit: "N/m^2", scale: registryRatio(sourceUnit, "N/m^2") };
-      if (pfx === "kilo") return { unit: "kN/m^2", scale: registryRatio(sourceUnit, "kN/m^2") };
-      if (pfx === "mega") return { unit: "N/mm^2", scale: registryRatio(sourceUnit, "N/mm^2") };
-      if (pfx === "giga") return { unit: "kN/mm^2", scale: registryRatio(sourceUnit, "kN/mm^2") };
-    }
-    if (atom.base === "horsepower") {
-      const targetUnit = hasAnyEnergy
-        ? (targetPrefersBtu ? "Btu/min" : "kJ/s")
-        : "ft-lb_f/s";
-      return { unit: targetUnit, scale: registryRatio(sourceUnit, targetUnit) };
-    }
-    if (atom.base === "bar") return { unit: "kN/m^2", scale: registryRatio(sourceUnit, "kN/m^2") };
-    if (atom.base === "Btu") {
-      const targetUnit = (hasAnyForce && hasImperialForceOrLen) ? "ft-lb_f" : "J";
-      return { unit: targetUnit, scale: registryRatio(sourceUnit, targetUnit) };
-    }
-    if (atom.base === "kWh") return { unit: "kJ", scale: registryRatio(sourceUnit, "kJ") };
-    if (needsMassForceBridge && BASE_UNITS[atom.base]?.massCompanion) {
-      const isImperial = atom.base === "pound_force";
-      const baseForceStr = isImperial ? "lb_f" : "kg_f";
-      const prefixScale = registryRatio(sourceUnit, baseForceStr);
-      if (Math.abs(prefixScale - 1) > 1e-6) {
-        return { unit: baseForceStr, scale: prefixScale };
-      }
-      const mStr = isImperial ? "lb_m" : "kg";
-      const lStr = isImperial ? "ft" : "m";
-      const targetUnit = `${mStr}*${lStr}/s^2`;
-      return { unit: targetUnit, scale: registryRatio(baseForceStr, targetUnit) };
-    }
-    return null;
+    return forceBridgeExpansion(atom, peerAtoms) || null;
   }
 
   const targetHasMass = targetAst.some(a => getAtomDimKey(BASE_UNITS[a.base]?.dimMap) === "M");
@@ -437,19 +454,7 @@ export function buildCompoundTokenConversions(tokenEntries, targetUnit, targetDi
   // Target-side mirror of the source g_c bridge below: a surviving gravitational-force
   // target atom (lb_f, kg_f) unpacks to mass*length/time^2 with g_c as the scale.
   function expandTargetForce(atom) {
-    if (!needsMassForceBridge || !BASE_UNITS[atom.base]?.massCompanion) return null;
-    const isImperial = atom.base === "pound_force";
-    const baseForceStr = isImperial ? "lb_f" : "kg_f";
-    const fStr = atomToUnitString({ prefix: atom.prefix, base: atom.base, power: 1 });
-    const prefixScale = getUnitAtomBag(fStr).scale / getUnitAtomBag(baseForceStr).scale;
-    if (Math.abs(prefixScale - 1) > 1e-6) {
-      return { unit: baseForceStr, scale: prefixScale };
-    }
-    const mStr = isImperial ? "lb_m" : "kg";
-    const hasInch = targetAst.some((a, i) => !usedTargetIndices.has(i) && a.base === "inch");
-    const lStr = isImperial ? (hasInch ? "in" : "ft") : "m";
-    const gc = getUnitAtomBag(baseForceStr).scale / (getUnitAtomBag(mStr).scale * getUnitAtomBag(lStr).scale);
-    return { unit: `${mStr}*${lStr}/s^2`, scale: gc };
+    return forceBridgeExpansion(atom, targetAst.filter((_, index) => !usedTargetIndices.has(index)));
   }
 
   // Flatten all source atoms at their native abstraction level (unpacking g_c force/mass if needed)
@@ -468,14 +473,18 @@ export function buildCompoundTokenConversions(tokenEntries, targetUnit, targetDi
 
     if (gravForceIdx >= 0) {
       const fAtom = ast[gravForceIdx];
+      const forceMeta = BASE_UNITS[fAtom.base];
+      const bridge = forceMeta.forceBridge;
       const fStr = atomToUnitString(fAtom);
-      const isImperialForce = fAtom.base === "pound_force";
-      const baseForceStr = isImperialForce ? "lb_f" : "kg_f";
-      const mStr = isImperialForce ? "lb_m" : "kg";
-
-      const lenAtom = ast.find(a => a !== fAtom && BASE_UNITS[a.base]?.dimMap?.L === 1);
+      const baseForceStr = forceMeta.symbol;
+      const massMeta = BASE_UNITS[forceMeta.massCompanion];
+      const massPrefix = PREFIX_SYMBOLS[forceMeta.massCompanionPrefix] || "";
+      const mStr = `${massPrefix}${massMeta.symbol}`;
+      const lengthKeys = [bridge.lengthUnit, ...(bridge.alternateLengthUnits || [])];
+      const lenAtom = ast.find(a => a !== fAtom && lengthKeys.includes(a.base));
       const lenAtomStr = lenAtom ? atomToUnitString(lenAtom) : null;
-      const lStr = isImperialForce ? (lenAtomStr === "in" ? "in" : "ft") : "m";
+      const lStr = BASE_UNITS[lenAtom?.base || bridge.lengthUnit].symbol;
+      const tStr = BASE_UNITS.second.symbol;
 
       if (!conversionsByToken[entry.tok]) conversionsByToken[entry.tok] = [];
 
@@ -498,7 +507,8 @@ export function buildCompoundTokenConversions(tokenEntries, targetUnit, targetDi
       const tokenHasMatchingLen = !!(lenAtom && lenAtom.power === -1 && lenAtomStr === lStr);
       const mTex = targetHasMass ? unitToTex(mStr) : unitToCancelledTex(mStr, false, null, "component");
       const lTex = (tokenHasMatchingLen || !targetHasLen) ? unitToCancelledTex(lStr, false, null, "component") : unitToTex(lStr);
-      const s2Tex = targetHasTime ? "\\text{s}^{2}" : "\\cancel{\\text{s}^{2}}";
+      const timeSquared = `${tStr}^2`;
+      const s2Tex = targetHasTime ? unitToTex(timeSquared) : unitToCancelledTex(timeSquared);
 
       conversionsByToken[entry.tok].push(
         ` \\cdot ${fmtScale(gc)} \\, \\cfrac{${mTex} \\cdot ${lTex}}{\\cancel{${unitToTex(baseForceStr)}} \\cdot ${s2Tex}}`
@@ -522,7 +532,8 @@ export function buildCompoundTokenConversions(tokenEntries, targetUnit, targetDi
         const lResolved = resolveUnitToken(lStr, DIMENSIONS.LENGTH);
         nextFactors.push({ prefix: lResolved.prefix, base: lResolved.base, power: 1, origIndex: null });
       }
-      nextFactors.push({ prefix: null, base: "second", power: -2, origIndex: null });
+      const timeResolved = resolveUnitToken(tStr, DIMENSIONS.TIME);
+      nextFactors.push({ prefix: timeResolved.prefix, base: timeResolved.base, power: -2, origIndex: null });
       ast = nextFactors;
     }
 
@@ -630,19 +641,21 @@ export function buildCompoundTokenConversions(tokenEntries, targetUnit, targetDi
 
   function runMatchingPass() {
     coalesceUnusedTargetAtoms();
-    // 0. Pair reciprocal Frequency (Hz/kHz/MHz) <-> Time (s/ms/min/h) via 1 Hz * 1 s = 1
+    // Reciprocal relationships are symmetric registry bridges; no unit or dimension
+    // family names are privileged by the matcher.
     for (const src of sourceAtoms) {
-      if (src.matched || (src.dim !== "Freq" && src.dim !== "T")) continue;
-      if (Math.abs(src.atom.power) !== 1) continue;
-      const wantedDim = src.dim === "Freq" ? "T" : "Freq";
+      if (src.matched || Math.abs(src.atom.power) !== 1) continue;
+      const sourceBridge = BASE_UNITS[src.atom.base]?.reciprocalBridge;
+      const sourceDim = BASE_UNITS[src.atom.base]?.dimMap || {};
       const tIdx = targetAst.findIndex((tAtom, idx) => {
         if (usedTargetIndices.has(idx)) return false;
         if (Math.abs(tAtom.power) !== 1) return false;
-        const tDim = getAtomDimKey(BASE_UNITS[tAtom.base]?.dimMap) || tAtom.base;
+        const targetBridge = BASE_UNITS[tAtom.base]?.reciprocalBridge;
+        const targetDimMap = BASE_UNITS[tAtom.base]?.dimMap || {};
         const isRecipPair =
-          (src.dim === "Freq" && src.atom.base === "hertz" && tDim === "T") ||
-          (src.dim === "T" && tAtom.base === "hertz");
-        if (!isRecipPair || tDim !== wantedDim) return false;
+          (sourceBridge && isDimEqual(targetDimMap, sourceBridge.partnerDimension)) ||
+          (targetBridge && isDimEqual(sourceDim, targetBridge.partnerDimension));
+        if (!isRecipPair) return false;
         const tNetDim = scaleDimMap(BASE_UNITS[tAtom.base]?.dimMap || {}, tAtom.power);
         return isDimEqual(src.netDimVec, tNetDim);
       });
@@ -704,9 +717,10 @@ export function buildCompoundTokenConversions(tokenEntries, targetUnit, targetDi
         const srcStr = atomToPoweredUnitString(src.atom, srcPow);
         const tgtStr = atomToPoweredUnitString(tAtom, tgtPow);
 
-        const expPow = (src.atom.base !== tAtom.base && isDimEqual(BASE_UNITS[src.atom.base]?.dimMap, BASE_UNITS[tAtom.base]?.dimMap))
-          ? Math.min(srcPow, tgtPow)
-          : 1;
+        const expPow = isDimEqual(
+          BASE_UNITS[src.atom.base]?.dimMap,
+          BASE_UNITS[tAtom.base]?.dimMap
+        ) ? Math.min(srcPow, tgtPow) : 1;
 
         const cancelBoth = !!cancelTokens?.has(src.tok);
         if (emitSingleUnitConversion(src.tok, srcStr, tgtStr, src.atom.power, expPow, cancelBoth) || cancelBoth) {
@@ -757,16 +771,51 @@ export function buildCompoundTokenConversions(tokenEntries, targetUnit, targetDi
     }
   }
 
-  const getAtomUnpackRank = (atom, expRes) => {
-    if (!expRes) return 0;
-    if (atom.base === "Watt" || atom.base === "horsepower") return 4;
-    if (atom.base === "Pascal" || atom.base === "bar" || atom.base === "Joule" || atom.base === "Btu" || atom.base === "kWh") return 3;
-    return 2;
-  };
+  const getAtomUnpackRank = (_atom, expRes) => expRes?.rank || 0;
+
+  /**
+   * A source-only family whose net exponent is zero is already a closed
+   * dimensional relationship. Align its atoms to one registered frame before
+   * considering decompositions; otherwise an arbitrary derived-unit edge can
+   * destroy a simpler cancellation (e.g. psi * sqrt(N/mm^2) / ksi).
+   */
+  function alignClosedSourceFamilies() {
+    const families = new Map();
+    for (const src of sourceAtoms) {
+      if (src.matched) continue;
+      if (!families.has(src.family)) families.set(src.family, []);
+      families.get(src.family).push(src);
+    }
+
+    for (const [family, entries] of families) {
+      if (targetFamilyAtom.has(family)) continue;
+      const netPower = entries.reduce((sum, entry) => sum + entry.netPower, 0);
+      if (Math.abs(netPower) > 1e-6) continue;
+
+      const canonical = entries.find(entry => !entry.atom.prefix) || entries[0];
+      const canonicalDim = BASE_UNITS[canonical.atom.base]?.dimMap || {};
+      const canonicalAtom = { prefix: canonical.atom.prefix, base: canonical.atom.base, power: 1 };
+
+      for (const src of entries) {
+        const sourceDim = BASE_UNITS[src.atom.base]?.dimMap || {};
+        if (!isDimEqual(sourceDim, canonicalDim)) continue;
+        const power = Math.abs(src.atom.power);
+        const sourceUnit = atomToPoweredUnitString(src.atom, power);
+        const targetUnit = atomToPoweredUnitString(canonicalAtom, power);
+        const cancelBoth = !!cancelTokens?.has(src.tok);
+        if (emitSingleUnitConversion(src.tok, sourceUnit, targetUnit, src.atom.power, power, cancelBoth) || cancelBoth) {
+          markCancelled(src.tok, src.origIndex);
+        }
+        src.resolvedUnit = targetUnit;
+        src.matched = true;
+      }
+    }
+  }
 
   // Iterative level-by-level matching + SUBSTITUTION_GRAPH unpacking (highest abstraction rank first)
   for (let pass = 0; pass < 12; pass++) {
     runMatchingPass();
+    alignClosedSourceFamilies();
 
     const hasUnmatchedSource = sourceAtoms.some(s => !s.matched);
     const hasUnmatchedTarget = targetAst.some((_, idx) => !usedTargetIndices.has(idx));
@@ -820,16 +869,25 @@ export function buildCompoundTokenConversions(tokenEntries, targetUnit, targetDi
       unpackedAny = true;
       sourceAtoms.splice(i, 1);
 
+      if (!Number.isInteger(src.atom.power)) {
+        // Fractional-power atoms stay intact; expanding them would require an
+        // unsupported fractional conversion factor for a compound unit.
+        sourceAtoms.push(src);
+        continue;
+      }
       if (Math.abs(expRes.scale - 1) > 1e-6) {
         if (!conversionsByToken[src.tok]) conversionsByToken[src.tok] = [];
-        const srcStr = atomToUnitString(src.atom);
+        const absPower = Math.abs(src.atom.power);
+        const srcStr = atomToPoweredUnitString(src.atom, absPower);
+        const expandedUnit = absPower === 1 ? expRes.unit : `(${expRes.unit})^${absPower}`;
         const r = expRes.scale;
-        scalars.push(parseFloat(r.toPrecision(6)));
+        const scaleTex = absPower > 1 ? `(${fmtScale(r)})^${absPower}` : fmtScale(r);
+        scalars.push(...Array(absPower).fill(parseFloat(r.toPrecision(6))));
         markCancelled(src.tok, src.origIndex);
         if (src.atom.power > 0) {
-          conversionsByToken[src.tok].push(` \\cdot ${fmtScale(r)} \\, \\cfrac{${unitToTex(expRes.unit, true)}}{\\cancel{${unitToTex(srcStr)}}}`);
+          conversionsByToken[src.tok].push(` \\cdot ${scaleTex} \\, \\cfrac{${unitToTex(expandedUnit, true)}}{\\cancel{${unitToTex(srcStr)}}}`);
         } else {
-          conversionsByToken[src.tok].push(` \\cdot \\cfrac{\\cancel{${unitToTex(srcStr)}}}{${fmtScale(r)} \\, ${unitToTex(expRes.unit, true)}}`);
+          conversionsByToken[src.tok].push(` \\cdot \\cfrac{\\cancel{${unitToTex(srcStr)}}}{${scaleTex} \\, ${unitToTex(expandedUnit, true)}}`);
         }
       }
 
@@ -1089,95 +1147,49 @@ let cachedRatios = null;
 function getRegisteredPairwiseRatios() {
   if (cachedRatios) return cachedRatios;
   const ratios = new Set();
+  const references = getRegisteredUnitReferences();
+  const resolved = [];
 
-  // Explicit unit-to-dimension pairs (no substring guessing like .includes("lb/"))
-  const registeredUnits = [
-    { u: "g", dim: DIMENSIONS.MASS }, { u: "kg", dim: DIMENSIONS.MASS }, { u: "g_m", dim: DIMENSIONS.MASS }, { u: "kg_m", dim: DIMENSIONS.MASS },
-    { u: "lb", dim: DIMENSIONS.MASS }, { u: "lbm", dim: DIMENSIONS.MASS }, { u: "lb_m", dim: DIMENSIONS.MASS }, { u: "klb_m", dim: DIMENSIONS.MASS },
-    { u: "N", dim: DIMENSIONS.FORCE }, { u: "kN", dim: DIMENSIONS.FORCE }, { u: "lb", dim: DIMENSIONS.FORCE },
-    { u: "lbf", dim: DIMENSIONS.FORCE }, { u: "lb_f", dim: DIMENSIONS.FORCE }, { u: "klb_f", dim: DIMENSIONS.FORCE },
-    { u: "g_f", dim: DIMENSIONS.FORCE }, { u: "kgf", dim: DIMENSIONS.FORCE }, { u: "kg_f", dim: DIMENSIONS.FORCE }, { u: "kip", dim: DIMENSIONS.FORCE },
-    { u: "m", dim: DIMENSIONS.LENGTH }, { u: "mm", dim: DIMENSIONS.LENGTH }, { u: "cm", dim: DIMENSIONS.LENGTH },
-    { u: "in", dim: DIMENSIONS.LENGTH }, { u: "ft", dim: DIMENSIONS.LENGTH }, { u: "yd", dim: DIMENSIONS.LENGTH },
-    { u: "s", dim: null }, { u: "min", dim: null }, { u: "h", dim: null }, { u: "rpm", dim: DIMENSIONS.ROT_SPEED },
-    { u: "K", dim: DIMENSIONS.TEMPERATURE }, { u: "°C", dim: DIMENSIONS.TEMPERATURE },
-    { u: "°F", dim: DIMENSIONS.TEMPERATURE }, { u: "°R", dim: DIMENSIONS.TEMPERATURE },
-    { u: "ΔK", dim: DIMENSIONS.TEMPERATURE }, { u: "Δ°C", dim: DIMENSIONS.TEMPERATURE },
-    { u: "Δ°F", dim: DIMENSIONS.TEMPERATURE }, { u: "Δ°R", dim: DIMENSIONS.TEMPERATURE },
-    { u: "ms", dim: DIMENSIONS.TIME },
-    { u: "Hz", dim: DIMENSIONS.FREQUENCY }, { u: "kHz", dim: DIMENSIONS.FREQUENCY }, { u: "1/s", dim: DIMENSIONS.FREQUENCY },
-    { u: "J", dim: DIMENSIONS.ENERGY }, { u: "kJ", dim: DIMENSIONS.ENERGY }, { u: "Btu", dim: DIMENSIONS.ENERGY },
-    { u: "kWh", dim: DIMENSIONS.ENERGY }, { u: "ft-lb", dim: DIMENSIONS.ENERGY }, { u: "in-lb", dim: DIMENSIONS.ENERGY },
-    { u: "ft-lb_f", dim: DIMENSIONS.ENERGY }, { u: "in-lb_f", dim: DIMENSIONS.ENERGY },
-    { u: "N-m", dim: DIMENSIONS.TORQUE }, { u: "N-mm", dim: DIMENSIONS.TORQUE },
-    { u: "lb-in", dim: DIMENSIONS.TORQUE }, { u: "lb-ft", dim: DIMENSIONS.TORQUE },
-    { u: "lb_f-in", dim: DIMENSIONS.TORQUE }, { u: "lb_f-ft", dim: DIMENSIONS.TORQUE },
-    { u: "W", dim: DIMENSIONS.POWER }, { u: "kW", dim: DIMENSIONS.POWER }, { u: "hp", dim: DIMENSIONS.POWER },
-    { u: "kJ/s", dim: DIMENSIONS.POWER }, { u: "J/s", dim: DIMENSIONS.POWER },
-    { u: "N-m/s", dim: DIMENSIONS.POWER }, { u: "kg*m^2/s^3", dim: DIMENSIONS.POWER },
-    { u: "Btu/min", dim: DIMENSIONS.POWER }, { u: "Btu/h", dim: DIMENSIONS.POWER },
-    { u: "ft-lb/s", dim: DIMENSIONS.POWER }, { u: "ft-lb/min", dim: DIMENSIONS.POWER },
-    { u: "ft-lb_f/s", dim: DIMENSIONS.POWER }, { u: "ft-lb_f/min", dim: DIMENSIONS.POWER },
-    { u: "Pa", dim: DIMENSIONS.PRESSURE }, { u: "kPa", dim: DIMENSIONS.PRESSURE },
-    { u: "MPa", dim: DIMENSIONS.PRESSURE }, { u: "GPa", dim: DIMENSIONS.MODULUS },
-    { u: "bar", dim: DIMENSIONS.PRESSURE }, { u: "psi", dim: DIMENSIONS.PRESSURE }, { u: "psf", dim: DIMENSIONS.PRESSURE },
-    { u: "ksi", dim: DIMENSIONS.PRESSURE }, { u: "N/m^2", dim: DIMENSIONS.PRESSURE },
-    { u: "kN/m^2", dim: DIMENSIONS.PRESSURE }, { u: "N/mm^2", dim: DIMENSIONS.PRESSURE },
-    { u: "N/m", dim: DIMENSIONS.STIFFNESS }, { u: "N/mm", dim: DIMENSIONS.STIFFNESS },
-    { u: "kN/m", dim: DIMENSIONS.STIFFNESS }, { u: "kgf/mm", dim: DIMENSIONS.STIFFNESS },
-    { u: "lb/in", dim: DIMENSIONS.STIFFNESS }, { u: "lb/ft", dim: DIMENSIONS.STIFFNESS },
-    { u: "kip/in", dim: DIMENSIONS.STIFFNESS },
-    { u: "m/s^2", dim: DIMENSIONS.ACCELERATION }, { u: "ft/s^2", dim: DIMENSIONS.ACCELERATION },
-    { u: "in/s^2", dim: DIMENSIONS.ACCELERATION },
-    { u: "m^3", dim: DIMENSIONS.VOLUME }, { u: "L", dim: DIMENSIONS.VOLUME }, { u: "gal", dim: DIMENSIONS.VOLUME }, { u: "ft^3", dim: DIMENSIONS.VOLUME },
-    { u: "m^3/kg", dim: DIMENSIONS.VOLUME }, { u: "ft^3/lbm", dim: DIMENSIONS.VOLUME },
-    { u: "m^3/s", dim: DIMENSIONS.VOLUME_FLOW }, { u: "m^3/h", dim: DIMENSIONS.VOLUME_FLOW },
-    { u: "L/s", dim: DIMENSIONS.VOLUME_FLOW }, { u: "L/h", dim: DIMENSIONS.VOLUME_FLOW },
-    { u: "cfm", dim: DIMENSIONS.VOLUME_FLOW }, { u: "gpm", dim: DIMENSIONS.VOLUME_FLOW }, { u: "ft^3/s", dim: DIMENSIONS.VOLUME_FLOW },
-    { u: "kg/m^3", dim: DIMENSIONS.DENSITY }, { u: "lb/ft^3", dim: DIMENSIONS.DENSITY }, { u: "lbm/ft^3", dim: DIMENSIONS.DENSITY },
-    { u: "kg/s", dim: DIMENSIONS.MASS_FLOW }, { u: "kg/min", dim: DIMENSIONS.MASS_FLOW },
-    { u: "kg/h", dim: DIMENSIONS.MASS_FLOW }, { u: "g/s", dim: DIMENSIONS.MASS_FLOW },
-    { u: "lb/s", dim: DIMENSIONS.MASS_FLOW }, { u: "lb/min", dim: DIMENSIONS.MASS_FLOW }, { u: "lb/h", dim: DIMENSIONS.MASS_FLOW },
-    { u: "lb_m/s", dim: DIMENSIONS.MASS_FLOW }, { u: "lb_m/min", dim: DIMENSIONS.MASS_FLOW }, { u: "lb_m/h", dim: DIMENSIONS.MASS_FLOW },
-    { u: "J/kg", dim: DIMENSIONS.SPECIFIC_ENERGY }, { u: "kJ/kg", dim: DIMENSIONS.SPECIFIC_ENERGY },
-    { u: "Btu/lb", dim: DIMENSIONS.SPECIFIC_ENERGY }, { u: "Btu/lb_m", dim: DIMENSIONS.SPECIFIC_ENERGY }, { u: "Btu/lbm", dim: DIMENSIONS.SPECIFIC_ENERGY },
-    { u: "kJ/kg-ΔK", dim: DIMENSIONS.SPECIFIC_ENERGY }, { u: "Btu/(lb*Δ°F)", dim: DIMENSIONS.SPECIFIC_ENERGY }
-  ];
+  for (const reference of references) {
+    // Pairwise canonical factors are atomic relationships. Compound unit forms
+    // remain valid representations, but their ratios decompose through atoms.
+    const factors = parseUnitToSemanticAST(reference.unit, reference.dimension);
+    const isAtomic = factors.length === 1 && Math.abs(factors[0].power) === 1;
+    if (!isAtomic && !reference.roles?.includes("factor")) continue;
+    const bag = getUnitAtomBag(reference.unit, reference.dimension);
+    if (bag.isUnknown || bag.kind === "point") continue;
+    resolved.push({ ...reference, bag });
+  }
 
-  const bags = registeredUnits.map(({ u, dim }) => ({ u, dim, bag: getUnitAtomBag(u, dim) }));
-
-  for (let i = 0; i < bags.length; i++) {
-    for (let j = i + 1; j < bags.length; j++) {
-      if (isDimEqual(bags[i].bag.dimMap, bags[j].bag.dimMap)) {
-        const r = bags[i].bag.scale / bags[j].bag.scale;
-        if (r > 0) {
-          ratios.add(parseFloat(r.toPrecision(6)));
-          ratios.add(parseFloat((1 / r).toPrecision(6)));
-        }
-      }
+  for (let i = 0; i < resolved.length; i++) {
+    for (let j = i + 1; j < resolved.length; j++) {
+      const left = resolved[i].bag;
+      const right = resolved[j].bag;
+      if (left.kind !== right.kind || !isDimEqual(left.dimMap, right.dimMap)) continue;
+      if (!Number.isFinite(left.scale) || !Number.isFinite(right.scale) || left.scale <= 0 || right.scale <= 0) continue;
+      const ratio = left.scale / right.scale;
+      ratios.add(parseFloat(ratio.toPrecision(6)));
+      ratios.add(parseFloat((1 / ratio).toPrecision(6)));
     }
   }
 
-  // Register exact affine temperature offsets and standard gravitational equivalents (gc)
+  // Force/mass bridges are physical registry relationships, not a second list of
+  // remembered gc values. Their exact scalar emerges from the registered scales.
   for (const meta of Object.values(BASE_UNITS)) {
-    if (meta.offset) ratios.add(meta.offset);
-  }
-  [32.1740, 386.089, 9.80665, 386.0886, 32.174049].forEach(gc => {
-    ratios.add(parseFloat(gc.toPrecision(6)));
-    ratios.add(parseFloat((1 / gc).toPrecision(6)));
-  });
-
-  // Every same-dimension pair of registry units, derived from BASE_UNITS so a newly
-  // registered unit is canonical against its dimensional peers without editing a list.
-  const peers = Object.values(BASE_UNITS).map(m => getUnitAtomBag(m.symbol));
-  for (let i = 0; i < peers.length; i++) {
-    for (let j = i + 1; j < peers.length; j++) {
-      if (!isDimEqual(peers[i].dimMap, peers[j].dimMap)) continue;
-      const r = peers[i].scale / peers[j].scale;
-      if (r > 0 && Number.isFinite(r)) {
-        ratios.add(parseFloat(r.toPrecision(6)));
-        ratios.add(parseFloat((1 / r).toPrecision(6)));
-      }
+    if (!meta.forceBridge || !meta.massCompanion) continue;
+    const massMeta = BASE_UNITS[meta.massCompanion];
+    if (!massMeta) continue;
+    const massPrefix = PREFIX_SYMBOLS[meta.massCompanionPrefix] || "";
+    for (const lengthKey of [meta.forceBridge.lengthUnit, ...(meta.forceBridge.alternateLengthUnits || [])]) {
+      const lengthMeta = BASE_UNITS[lengthKey];
+      if (!lengthMeta) continue;
+      const bridgeUnit = `${massPrefix}${massMeta.symbol}*${lengthMeta.symbol}/${BASE_UNITS.second.symbol}^2`;
+      const forceScale = getUnitAtomBag(meta.symbol).scale;
+      const bridgeScale = getUnitAtomBag(bridgeUnit).scale;
+      const ratio = forceScale / bridgeScale;
+      if (!Number.isFinite(ratio) || ratio <= 0) continue;
+      ratios.add(parseFloat(ratio.toPrecision(6)));
+      ratios.add(parseFloat((1 / ratio).toPrecision(6)));
     }
   }
 

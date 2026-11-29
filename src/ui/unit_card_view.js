@@ -6,7 +6,8 @@
 
 import { getUnitAtomBag } from "../cas/units/index.js";
 import {
-  getCategories, ENTRY_BY_ID, categoryIndexOf, composeUnit, chipsFromUnit, buildConversion, dimKeyOf
+  getCategories, getCategoriesForComposition, getAllowedPowersForChip,
+  ENTRY_BY_ID, categoryIndexOf, composeUnit, chipsFromUnit, buildConversion, dimKeyOf
 } from "../core/unit_catalog.js";
 import { openXmbPicker } from "./xmb_picker_view.js";
 
@@ -70,14 +71,21 @@ export function openUnitCard({ varKey = "", title = "", value = 1, unit = "", di
     const chips = state[side];
     const total = chips.num.length + chips.den.length;
     const fromBag = bagOf(state.from);
-    const reference = side === "to" ? (fromBag && !fromBag.isUnknown ? dimKeyOf(fromBag.dimMap) : null) : refDim;
-    const lock = total <= 1 && reference ? reference : null;
+    const requiredContract = side === "to"
+      ? (fromBag && !fromBag.isUnknown ? fromBag : null)
+      : refBag;
     const current = index === null ? null : chips[row][index];
-    let startCategory = lock ? cats.findIndex(c => c.id === lock) : (current ? categoryIndexOf(current.entryId) : 0);
+    const pickerCategories = getCategoriesForComposition({
+      sideState: chips, row, index, requiredContract
+    });
+    const originalCategory = current ? cats[categoryIndexOf(current.entryId)]?.id : null;
+    let startCategory = pickerCategories.findIndex(c => c.id === originalCategory);
     if (startCategory < 0) startCategory = 0;
-    const startEntry = current ? Math.max(0, cats[startCategory].entries.findIndex(e => e.id === current.entryId)) : 0;
+    const startEntry = current
+      ? Math.max(0, pickerCategories[startCategory]?.entries.findIndex(e => e.id === current.entryId) ?? 0)
+      : 0;
     openXmbPicker({
-      categories: cats, startCategory, startEntry, lockDimKey: lock,
+      categories: pickerCategories, startCategory, startEntry,
       onPick: ({ entry, prefix }) => {
         if (entry.kind === "preset") {
           state[side] = chipsFromUnit(entry.unit) || state[side];
@@ -99,7 +107,18 @@ export function openUnitCard({ varKey = "", title = "", value = 1, unit = "", di
       main.addEventListener("click", () => openPicker(side, row, idx));
       const pow = el("button", "uc-chip-mini", "^");
       pow.title = "Change exponent";
-      pow.addEventListener("click", () => { chip.power = chip.power >= 3 ? 1 : chip.power + 1; update(); });
+      const fromBag = bagOf(state.from);
+      const requiredContract = side === "to"
+        ? (fromBag && !fromBag.isUnknown ? fromBag : null)
+        : refBag;
+      const powers = getAllowedPowersForChip(state[side], row, idx, requiredContract);
+      pow.disabled = powers.length < 2;
+      pow.addEventListener("click", () => {
+        if (powers.length < 2) return;
+        const currentPower = powers.indexOf(chip.power);
+        chip.power = powers[(currentPower + 1) % powers.length];
+        update();
+      });
       const rm = el("button", "uc-chip-mini", "×");
       rm.title = "Remove";
       rm.addEventListener("click", () => { state[side][row].splice(idx, 1); update(); });

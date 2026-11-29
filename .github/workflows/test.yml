@@ -7,7 +7,7 @@ on:
     branches: [ main, master ]
 
 jobs:
-  verify-topics:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -18,8 +18,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Generate Topic Registry
-        run: node scripts/gen_registry.js
+      - name: Install Dependencies
+        run: npm install
 
-      - name: Run Topic Verification Suite
-        run: node --test test/run_test*.js
+      - name: Run Canonical Verification Suite
+        run: npm test
