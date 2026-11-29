@@ -20,10 +20,9 @@ export async function handleHygiene(arg, { remaining }) {
   for (const topic of targetTopics) {
     const topicIssues = [];
     const usedVars = new Set();
-    for (const rel of topic.solverRelations) {
-      (rel.nodes || []).forEach((n) => usedVars.add(n));
-      for (const v of Object.values(rel.variants || {})) {
-        (v.nodes || []).forEach((n) => usedVars.add(n));
+    for (const equation of topic.equations) {
+      if (/\\\\circ\\b|\\^\\\\circ|\\^\\{\\\\circ\\}/.test(equation.canonicalTex || "")) {
+        topicIssues.push(`Forbidden \\\\circ or ^\\\\circ in equation '${equation.id}'; use native '°'`);
       }
     }
 
