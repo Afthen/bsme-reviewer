@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import {
   buildTopicMasteryTree,
   renderTopicMasteryTree,
-  summarizeTopicMasteryTree
+  summarizeTopicMasteryTree,
+  sortTopicMasteryTree
 } from "../src/ui/topic_mastery_tree.js";
 
 class MockElement {
@@ -123,6 +124,21 @@ function disclosureFor(node) {
   ) ?? null;
 }
 
+function directTreeNodes(parent) {
+  return parent.children.filter(child => child.classList.contains("topic-mastery-node"));
+}
+
+function childTreeNodes(node) {
+  const list = node.children.find(child => child.classList.contains("topic-mastery-children"));
+  return list ? directTreeNodes(list) : [];
+}
+
+function treeNodeLabel(node) {
+  return node.children[0]?.children.find(child =>
+    child.classList.contains("topic-mastery-label")
+  )?.textContent ?? "";
+}
+
 const manifest = [
   {
     id: "keys_shaft_keys",
@@ -233,6 +249,74 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
     disclosureFor(keyTopic).click();
     assert.ok(findNode(host, "formula", "Key shear stress"));
     assert.equal(percentageFor(findNode(host, "formula", "Key shear stress")), "90%");
+  });
+});
+
+test("every taxonomy level is recursively sorted from lowest to highest mastery", () => {
+  withMockDocument(() => {
+    const host = new MockElement();
+    const originalManifestOrder = manifest.map(entry => entry.id);
+    const scores = new Map([
+      ["eq_key_shear", 0.9],
+      ["eq_key_bearing", 0.3],
+      ["eq_woodruff_shear", 0.1],
+      ["eq_spring_stress", 0.8]
+    ]);
+
+    renderTopicMasteryTree(host, {
+      manifest,
+      topics,
+      selectedTopicIds: [],
+      getMastery: equation => ({
+        score: scores.get(equation.id) ?? 0,
+        hasAttempts: scores.has(equation.id),
+        attempts: scores.has(equation.id) ? 2 : 0
+      })
+    });
+
+    // Top level: the empty/unassessed subject has 0% pooled mastery.
+    const subjects = directTreeNodes(host);
+    assert.deepEqual(subjects.map(treeNodeLabel), [
+      "Air Conditioning", "Machine Design"
+    ]);
+
+    const machine = subjects.find(node => treeNodeLabel(node) === "Machine Design");
+    const categories = childTreeNodes(machine);
+    assert.deepEqual(categories.map(treeNodeLabel), ["Keys", "Springs"]);
+
+    const keys = categories.find(node => treeNodeLabel(node) === "Keys");
+    const nestedCategories = childTreeNodes(keys);
+    assert.deepEqual(nestedCategories.map(treeNodeLabel), ["Shaft Connections"]);
+
+    const shaftConnections = nestedCategories[0];
+    const topicNodes = childTreeNodes(shaftConnections);
+    assert.deepEqual(topicNodes.map(treeNodeLabel), [
+      "Woodruff Keys", "Shaft Keys"
+    ]);
+
+    // Expand the higher-mastery topic and verify its equation leaves sort too.
+    const shaftKeys = topicNodes.find(node => treeNodeLabel(node) === "Shaft Keys");
+    disclosureFor(shaftKeys).click();
+    const expandedShaftKeys = host.querySelectorAll(".topic-mastery-topic")
+      .find(node => node.dataset.nodeId === "topic:keys_shaft_keys");
+    assert.deepEqual(childTreeNodes(expandedShaftKeys).map(treeNodeLabel), [
+      "Key bearing stress", "Key shear stress"
+    ]);
+
+    // Sorting is a presentation projection: it does not reorder the source manifest.
+    assert.deepEqual(manifest.map(entry => entry.id), originalManifestOrder);
+
+    // The utility also sorts arbitrary pre-built recursive trees in place and
+    // uses label/id as deterministic tie-breakers for equal mastery.
+    const tied = [
+      { id: "b", label: "Beta", children: [] },
+      { id: "a", label: "Alpha", children: [] }
+    ];
+    sortTopicMasteryTree(tied, new Map([
+      ["a", { score: 0.5 }],
+      ["b", { score: 0.5 }]
+    ]));
+    assert.deepEqual(tied.map(node => node.label), ["Alpha", "Beta"]);
   });
 });
 
