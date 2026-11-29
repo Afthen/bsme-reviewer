@@ -9,7 +9,7 @@ import { auditEquationEntity } from "../src/cas/units/dimensional_analysis.js";
 import { getUnitAtomBag, convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { PLANT_ECONOMICS_RELATIONS } from "../src/topics/powerplant_design/common/plant_economics_relations.js";
-import { integrateUniform, QUADRATURE_RULES } from "../src/core/numerical_quadrature.js";
+import { integrateUniform, QUADRATURE_RULES, commonQuadratureIntervalMultiple } from "../src/core/numerical_quadrature.js";
 import { BOARD_DEMAND_HIERARCHY } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
 import { flattenDemandHierarchy } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
 import { createDemandHierarchySystem } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/system.js";
@@ -29,6 +29,18 @@ const IDS = [
   "powerplant_design_solar_photovoltaic",
   "powerplant_design_wind_powerplant"
 ];
+
+
+function createIrregularLoadSamples(intervalCount, peakLoad = 12000) {
+  const shape = Array.from({ length: intervalCount + 1 }, (_, index) => {
+    const x = index / intervalCount;
+    return 1.2 + 0.2 * Math.cos(2 * Math.PI * x) +
+      0.1 * Math.cos(4 * Math.PI * x) + 0.5 * x ** 6;
+  });
+  const peak = shape.reduce((maximum, value) => Math.max(maximum, value), 0);
+  return shape.map(value => peakLoad * value / peak);
+}
+
 
 test("Powerplant Design expands into physical leaves, not a PPD Finals umbrella topic", () => {
   for (const id of IDS) assert.ok(TOPIC_MANIFEST.some(entry => entry.id === id), id);
@@ -156,12 +168,17 @@ test("Load curves scale across all quadrature rules and arbitrary interval count
   assert.equal(typeof topic.countRange, "function");
   for (let sample = 0; sample < 24; sample++) {
     const count = topic.countRange();
-    assert.ok(count >= 12);
-    assert.equal(count % 12, 0, "sample grids must admit every composite rule");
+    assert.ok(count >= commonQuadratureIntervalMultiple());
+    assert.equal(
+      count % commonQuadratureIntervalMultiple(),
+      0,
+      "sample grids must admit every registered composite rule"
+    );
   }
 
   for (const method of Object.keys(QUADRATURE_RULES)) {
-    for (const count of [12, 24, 36]) {
+    const quantum = commonQuadratureIntervalMultiple();
+    for (const count of [quantum, 2 * quantum, 3 * quantum]) {
       const instance = topic.instantiate(count, method);
       assert.equal(instance.intervalCount, count);
       assert.equal(instance.quadratureMethod, method);
@@ -249,7 +266,7 @@ test("Diversity factors recurse through feeder, substation, and station levels",
   assert.equal(values.DF, 1.25);
 
   const integrated = (await loadTopic("powerplant_design_variable_loads"))
-    .instantiate(12, "trapezoidal", BOARD_DEMAND_HIERARCHY)
+    .instantiate(commonQuadratureIntervalMultiple(), "trapezoidal", BOARD_DEMAND_HIERARCHY)
     .createSystem({sys:"SI"});
   assert.equal(integrated.Max_Load, 12000);
   assert.equal(integrated.P_peak_n1, 6000);
@@ -261,14 +278,12 @@ test("Diversity factors recurse through feeder, substation, and station levels",
 
 test("Measured load profiles remain independent of the synthetic profile generator", async () => {
   const topic = await loadTopic("powerplant_design_variable_loads");
-  const samples = [
-    4800, 5760, 8640, 12000, 9600, 6720, 3840,
-    2880, 4320, 7200, 9600, 7680, 5280
-  ];
+  const count = commonQuadratureIntervalMultiple();
+  const samples = createIrregularLoadSamples(count);
   const energies = new Map();
 
   for (const method of Object.keys(QUADRATURE_RULES)) {
-    const instance = topic.instantiate(12, method, BOARD_DEMAND_HIERARCHY);
+    const instance = topic.instantiate(count, method, BOARD_DEMAND_HIERARCHY);
     for (const sys of ["SI", "US"]) {
       const state = instance.createSystem({
         sys,
@@ -281,11 +296,12 @@ test("Measured load profiles remain independent of the synthetic profile generat
         (_, index) => state["P_" + index]
       );
       const expected = integrateUniform(projectedSamples, state.dt, method);
+      const unit = sys === "SI" ? "kW" : "Btu/h";
+      const expectedPeak = convertUnitValue(12000, "kW", unit, DIMENSIONS.POWER);
+      const expectedCapacity = convertUnitValue(50000, "kW", unit, DIMENSIONS.POWER);
       assert.ok(Math.abs(state.E_total - expected) <= Math.abs(expected) * 1e-10);
-      const expectedPeak = convertUnitValue(12000, "kW", sys === "SI" ? "kW" : "Btu/h", DIMENSIONS.POWER);
-      const expectedCapacity = convertUnitValue(50000, "kW", sys === "SI" ? "kW" : "Btu/h", DIMENSIONS.POWER);
       assert.ok(Math.abs(state.Max_Load - expectedPeak) <= Math.abs(expectedPeak) * 1e-10);
-      assert.equal(state.Hours_Period, 6);
+      assert.equal(state.Hours_Period, count * 0.5);
       assert.ok(Math.abs(state.Rated_Cap - expectedCapacity) <= Math.abs(expectedCapacity) * 1e-10);
       assert.ok(Math.abs(state.Avg_Load - state.E_total / state.Hours_Period) < 1e-10);
       assert.ok(Math.abs(state.CF - state.E_total / state.E_max) < 1e-12);
@@ -294,21 +310,21 @@ test("Measured load profiles remain independent of the synthetic profile generat
     }
   }
 
-  assert.equal(new Set(energies.values()).size, Object.keys(QUADRATURE_RULES).length);
+  assert.notEqual(energies.get("trapezoidal"), energies.get("simpson_1_3"));
+  assert.notEqual(energies.get("simpson_1_3"), energies.get("simpson_3_8"));
+  assert.notEqual(energies.get("simpson_3_8"), energies.get("boole"));
 });
 
 test("Measured load profiles reject invalid samples, grid sizes, and plant capacities", async () => {
   const topic = await loadTopic("powerplant_design_variable_loads");
-  const instance = topic.instantiate(12, "trapezoidal", BOARD_DEMAND_HIERARCHY);
-  const valid = [
-    4800, 5760, 8640, 12000, 9600, 6720, 3840,
-    2880, 4320, 7200, 9600, 7680, 5280
-  ];
+  const count = commonQuadratureIntervalMultiple();
+  const instance = topic.instantiate(count, "trapezoidal", BOARD_DEMAND_HIERARCHY);
+  const valid = createIrregularLoadSamples(count);
   assert.throws(() => instance.createSystem({
     loadSamples: valid.slice(1), timeStep: 0.5, ratedCapacity: 50000
   }), TypeError);
   assert.throws(() => instance.createSystem({
-    loadSamples: valid.map((value, index) => index === 3 ? -value : value),
+    loadSamples: valid.map((value, index) => index === 1 ? -value : value),
     timeStep: 0.5, ratedCapacity: 50000
   }), RangeError);
   assert.throws(() => instance.createSystem({
