@@ -1,44 +1,95 @@
 /**
- * Independent whole-plant first-law ground truth for a clearly bounded fuel-fired plant.
- * Energy-exit shares are sampled independently then normalized to close the boundary.
+ * Independent SI-first ground truth for a bounded steady-state fuel-fired plant.
+ *
+ * Explicit measured inputs are accepted in SI. One unknown boundary energy rate
+ * may be solved from the first law; fully specified rates must close independently.
+ * The no-input generator uses synthetic exercise ranges, not course data or
+ * empirical performance claims. It samples independent operating quantities and
+ * solves the unmeasured residual loss rather than normalizing arbitrary energy shares.
  */
 import { POWERPLANT_ENERGY_BALANCE_VARS_DB } from "./schema.js";
 import { projectPowerplantSystem } from "../../common/system_utils.js";
+import { closeEnergyRateBalance } from "../../common/energy_rate_balance.js";
 
 const randomBetween = (min, max) => min + Math.random() * (max - min);
 
-export function createPowerplantEnergyBalanceSystem({sys="SI"}={}) {
+function createSyntheticInputs() {
   const m_f = randomBetween(0.25, 0.45);
   const HV = randomBetween(42000, 50000);
   const Q_f = m_f * HV;
 
-  const shares = [
-    randomBetween(0.32, 0.40),
-    randomBetween(0.35, 0.43),
-    randomBetween(0.05, 0.09),
-    randomBetween(0.03, 0.11)
-  ];
-  const shareTotal = shares.reduce((sum, value) => sum + value, 0);
-  const [grossShare, condenserShare, stackShare, otherShare] =
-    shares.map(value => value / shareTotal);
-
-  const P_gross = Q_f * grossShare;
-  const Q_cond = Q_f * condenserShare;
-  const Q_stack = Q_f * stackShare;
-  const Q_other = Q_f * otherShare;
+  // Synthetic ranges are exercise-generation bounds, not cited plant-performance data.
+  const P_gross = Q_f * randomBetween(0.30, 0.38);
+  const Q_cond = Q_f * randomBetween(0.42, 0.48);
+  const Q_stack = Q_f * randomBetween(0.05, 0.08);
   const P_aux = P_gross * randomBetween(0.03, 0.08);
-  const P_net = P_gross - P_aux;
-  const eta_gross = P_gross / Q_f;
-  const eta_net = P_net / Q_f;
 
+  return { m_f, HV, P_gross, P_aux, Q_cond, Q_stack, Q_other: null };
+}
+
+function requireNonnegativeFinite(value, name, { positive = false } = {}) {
+  if (!Number.isFinite(value) || value < 0 || (positive && value === 0)) {
+    throw new RangeError(name + " must be a finite " + (positive ? "positive" : "nonnegative") + " SI value.");
+  }
+}
+
+export function createPowerplantEnergyBalanceSystem({ sys = "SI", inputs } = {}) {
+  if (sys !== "SI" && sys !== "US") {
+    throw new RangeError("Powerplant energy balance supports SI or US output.");
+  }
+
+  const source = inputs === undefined ? createSyntheticInputs() : inputs;
+  if (!source || typeof source !== "object" || Array.isArray(source)) {
+    throw new TypeError("Energy-balance inputs must be an object of SI values.");
+  }
+
+  const { m_f, HV, P_aux, P_gross, Q_cond, Q_stack, Q_other } = source;
+  requireNonnegativeFinite(m_f, "Fuel mass flow", { positive: true });
+  requireNonnegativeFinite(HV, "Fuel heating value", { positive: true });
+  requireNonnegativeFinite(P_aux, "Auxiliary power");
+  const Q_f = m_f * HV;
+  requireNonnegativeFinite(Q_f, "Fuel energy input rate", { positive: true });
+
+  const boundary = closeEnergyRateBalance({
+    terms: [
+      { id: "fuel", direction: "in", rate: Q_f },
+      { id: "grossGeneration", direction: "out", rate: P_gross },
+      { id: "condenserRejection", direction: "out", rate: Q_cond },
+      { id: "stackLoss", direction: "out", rate: Q_stack },
+      { id: "otherLosses", direction: "out", rate: Q_other }
+    ]
+  });
+  const rates = Object.fromEntries(boundary.terms.map(term => [term.id, term.rate]));
+  const gross = rates.grossGeneration;
+  requireNonnegativeFinite(gross, "Gross generator power", { positive: true });
+  if (P_aux >= gross) {
+    throw new RangeError("Auxiliary power must be less than gross generator power.");
+  }
+
+  const P_net = gross - P_aux;
   const values = {
-    m_f, HV, Q_f, P_gross, P_aux, P_net,
-    Q_cond, Q_stack, Q_other, eta_gross, eta_net
+    m_f,
+    HV,
+    Q_f,
+    P_gross: gross,
+    P_aux,
+    P_net,
+    Q_cond: rates.condenserRejection,
+    Q_stack: rates.stackLoss,
+    Q_other: rates.otherLosses,
+    eta_gross: gross / Q_f,
+    eta_net: P_net / Q_f
   };
   const usUnits = {
-    m_f:"lb_m/s", HV:"Btu/lb_m", Q_f:"Btu/s", P_gross:"Btu/s",
-    P_aux:"Btu/s", P_net:"Btu/s", Q_cond:"Btu/s",
-    Q_stack:"Btu/s", Q_other:"Btu/s"
+    m_f: "lb_m/s",
+    HV: "Btu/lb_m",
+    Q_f: "Btu/s",
+    P_gross: "Btu/s",
+    P_aux: "Btu/s",
+    P_net: "Btu/s",
+    Q_cond: "Btu/s",
+    Q_stack: "Btu/s",
+    Q_other: "Btu/s"
   };
   return projectPowerplantSystem(POWERPLANT_ENERGY_BALANCE_VARS_DB, values, sys, usUnits);
 }
