@@ -131,6 +131,13 @@ const manifest = [
     categoryPath: ["Keys", "Shaft Connections"]
   },
   {
+    id: "keys_woodruff",
+    title: "Woodruff Keys",
+    subject: "Machine Design",
+    category: "Keys",
+    categoryPath: ["Keys", "Shaft Connections"]
+  },
+  {
     id: "springs_helical_coil",
     title: "Helical Coil Springs",
     subject: "Machine Design",
@@ -153,6 +160,10 @@ const topics = [
       { id: "eq_key_shear", name: "Key shear stress", categoryPath: ["WRONG"] },
       { id: "eq_key_bearing", name: "Key bearing stress", categoryPath: ["WRONG"] }
     ]
+  },
+  {
+    id: "keys_woodruff",
+    relations: [{ id: "eq_woodruff_shear", name: "Woodruff key shear stress" }]
   },
   {
     id: "springs_helical_coil",
@@ -208,9 +219,9 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
     const keyTopic = findNode(host, "topic", "Shaft Keys");
     const air = findNode(host, "subject", "Air Conditioning");
 
-    assert.equal(percentageFor(machine), "67% · 3/3");
-    assert.equal(percentageFor(keys), "60% · 2/2");
-    assert.equal(percentageFor(shaftConnections), "60% · 2/2");
+    assert.equal(percentageFor(machine), "67% · 3/4");
+    assert.equal(percentageFor(keys), "60% · 2/3");
+    assert.equal(percentageFor(shaftConnections), "60% · 2/3");
     assert.equal(percentageFor(keyTopic), "60% · 2/2");
     assert.equal(percentageFor(air), "—");
     assert.ok(checkboxFor(machine));
