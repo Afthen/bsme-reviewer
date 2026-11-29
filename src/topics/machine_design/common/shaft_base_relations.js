@@ -10,14 +10,16 @@ export const EQ_BASE_SHAFT_OMEGA = defineRelation({
   id: "eq_base_shaft_omega",
   name: "Shaft Angular Velocity from RPM",
   canonicalTex: "\\omega = n",
-  formula: "omega = n_op"
+  formula: "omega = n_op",
+  requiredUnits: { omega: "rad/s", n_op: "rad/s" }
 });
 
 export const EQ_BASE_SHAFT_POWER = defineRelation({
   id: "eq_base_shaft_power",
   name: "Transmitted Shaft Power",
   canonicalTex: "P = T\\omega",
-  formula: "P = T * omega"
+  formula: "P = T * omega",
+  requiredUnits: { P: "W", T: "N*m", omega: "rad/s" }
 });
 
 export const EQ_BASE_SHAFT_MOMENT_RES = defineRelation({
