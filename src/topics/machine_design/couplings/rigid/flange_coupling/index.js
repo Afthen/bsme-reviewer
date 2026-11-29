@@ -12,6 +12,6 @@ export const flangeCouplingTopic = Object.freeze({
   categoryPath: Object.freeze(["Couplings", "Rigid"]),
   noun: "rigid flange coupling",
   varsDb: FLANGE_COUPLING_VARS_DB,
-  relations: FLANGE_COUPLING_RELATIONS,
+  equations: FLANGE_COUPLING_RELATIONS,
   createSystem: createFlangeCouplingSystem
 });
