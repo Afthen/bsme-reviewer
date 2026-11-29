@@ -118,8 +118,8 @@ export function summarizeMasteryMaterial(material = [], getMastery = () => 0) {
   const seen = new Set();
 
   for (const entry of Array.isArray(material) ? material : []) {
-    const relation = entry?.relation || entry;
-    if (!relation || typeof relation !== "object") continue;
+    const relation = entry?.relation || entry?.equation || entry;
+    if (!relation || typeof relation !== "object" || relation.mastery === false) continue;
 
     const key = relation.masteryId || relation.id;
     if (typeof key !== "string" || !key) continue;
