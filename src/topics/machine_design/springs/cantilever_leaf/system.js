@@ -4,6 +4,7 @@
  */
 
 import { CANTILEVER_LEAF_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createCantileverLeafSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -43,14 +44,14 @@ export function createCantileverLeafSystem({ sys = "SI" } = {}) {
     E = 207.0; // GPa = 207000 MPa
     delta = 30.0; // mm
 
-    const E_mmpa = E * 1000;
+    const E_mmpa = convertUnitValue(E, "GPa", "MPa");
     t = (S * Math.pow(L, 2)) / (delta * E_mmpa); // mm
     b = (6 * F * L) / (n_leaves * S * Math.pow(t, 2)); // mm
     k = F / delta; // N/mm
-    M = (F * L) / 1000; // N-m
+    M = convertUnitValue(F * L, "N*mm", "N-m"); // N-m
     I = (n_leaves * b * Math.pow(t, 3)) / 12; // mm^4
     Z = I / (t / 2); // mm^3
-    SPE = (0.5 * F * delta) / 1000; // J
+    SPE = convertUnitValue(0.5 * F * delta, "N*mm", "J"); // J
 
     _u = {
       F: "N", delta: "mm", S: "MPa", L: "mm",
