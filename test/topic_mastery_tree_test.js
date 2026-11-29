@@ -157,22 +157,22 @@ const manifest = [
 const topics = [
   {
     id: "keys_shaft_keys",
-    relations: [
+    equations: [
       { id: "eq_key_shear", name: "Key shear stress", categoryPath: ["WRONG"] },
       { id: "eq_key_bearing", name: "Key bearing stress", categoryPath: ["WRONG"] }
     ]
   },
   {
     id: "keys_woodruff",
-    relations: [{ id: "eq_woodruff_shear", name: "Woodruff key shear stress" }]
+    equations: [{ id: "eq_woodruff_shear", name: "Woodruff key shear stress" }]
   },
   {
     id: "springs_helical_coil",
-    relations: [
+    equations: [
       { id: "eq_spring_stress", name: "Spring shear stress" }
     ]
   },
-  { id: "air_properties", relations: [] }
+  { id: "air_properties", equations: [] }
 ];
 
 test("Manifest owns the recursive folders; relation metadata only creates formula leaves", () => {
@@ -190,7 +190,7 @@ test("Manifest owns the recursive folders; relation metadata only creates formul
   assert.deepEqual(keyTopic.children.map(node => node.label), [
     "Key shear stress", "Key bearing stress"
   ]);
-  assert.equal(keyTopic.children[0].relation.categoryPath[0], "WRONG");
+  assert.equal(keyTopic.children[0].equation.categoryPath[0], "WRONG");
   assert.equal(keyTopic.children[0].type, "formula");
 
   assert.equal(air.children[0].topicId, "air_properties");
@@ -288,7 +288,7 @@ test("Select all and Clear act on the same tree selection model", () => {
 
 test("sidebar and selector share one material-weighted score, including unassessed formulas", () => {
   const topic = { id: "aggregation-ui-topic" };
-  const relations = [
+  const equations = [
     { id: "eq_ui_unique" },
     { id: "eq_base_ui_shared" },
     { id: "eq_ui_unseen" }
@@ -298,11 +298,11 @@ test("sidebar and selector share one material-weighted score, including unassess
     ["eq_base_ui_shared", { score: 0.2, hasAttempts: true }],
     ["eq_ui_unseen", { score: 0, hasAttempts: false }]
   ]);
-  const formulaNodes = relations.map((relation, index) => ({
-    id: `formula:${index}`, type: "formula", relation, topic, children: []
+  const formulaNodes = equations.map((equation, index) => ({
+    id: `formula:${index}`, type: "formula", equation, topic, children: []
   }));
   const category = { id: "category:shared", type: "category", children: formulaNodes };
-  const summaries = summarizeTopicMasteryTree([category], relation => values.get(relation.id));
+  const summaries = summarizeTopicMasteryTree([category], equation => values.get(equation.id));
   const categorySummary = summaries.get(category.id);
 
   const expected = (0.8 + (1 / ((1 + Math.sqrt(5)) / 2)) * 0.2)
