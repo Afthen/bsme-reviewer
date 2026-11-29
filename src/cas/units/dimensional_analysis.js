@@ -59,8 +59,16 @@ function inferNode(node, varsDb, requiredUnits, state) {
       }
       return left;
     }
-    if (node.op === "*") return mergeDimensions(left, right, 1);
-    if (node.op === "/") return mergeDimensions(left, right, -1);
+    if (node.op === "*" || node.op === "/") {
+      // Radians retain a quantity kind, but SI treats plane angle as
+      // dimensionless in products such as work = torque * angle.
+      const physical = map => {
+        const projected = { ...map };
+        delete projected.Ang;
+        return projected;
+      };
+      return mergeDimensions(physical(left), physical(right), node.op === "*" ? 1 : -1);
+    }
     if (node.op === "^") {
       if (Object.keys(right).length) {
         state.errors.push("Dimensional exponents must be dimensionless");
