@@ -4,7 +4,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { extractSymbols, findEnclosing } from "./symbols.js";
+import { extractSymbols } from "./symbols.js";
 import { LIMITS, SEARCH_ROOTS, TEXT_EXT } from "./ctx_limits.js";
 import { fenced } from "./ctx_text.js";
 

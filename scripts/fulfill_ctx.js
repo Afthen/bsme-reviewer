@@ -18,7 +18,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { LIMITS, FENCE } from "./lib/ctx_limits.js";
+import { LIMITS } from "./lib/ctx_limits.js";
+import { FENCE } from "./lib/ctx_text.js";
 import { handleOutline, handleRead } from "./lib/ctx_file_tools.js";
 import { handleGrep } from "./lib/ctx_grep_tools.js";
 import { handleTrace } from "./lib/ctx_trace_tools.js";
