@@ -274,7 +274,7 @@ test("every taxonomy level is recursively sorted from lowest to highest mastery"
       })
     });
 
-    // Top level: the empty/unassessed subject has 0% pooled mastery.
+    // The empty subject has no material and remains visibly unassessed.
     const subjects = directTreeNodes(host);
     assert.deepEqual(subjects.map(treeNodeLabel), [
       "Air Conditioning", "Machine Design"
@@ -390,8 +390,9 @@ test("sidebar and selector share one material-weighted score, including unassess
   const summaries = summarizeTopicMasteryTree([category], equation => values.get(equation.id));
   const categorySummary = summaries.get(category.id);
 
-  const expected = (0.8 + (1 / ((1 + Math.sqrt(5)) / 2)) * 0.2)
-    / (2 + (1 / ((1 + Math.sqrt(5)) / 2)));
+  // No shared-topic context is declared in this fixture, so each one-node
+  // formula carries its intrinsic unit material mass.
+  const expected = (0.8 + 0.2 + 0) / 3;
   assert.ok(Math.abs(categorySummary.score - expected) < 1e-12);
   assert.equal(categorySummary.observed, 2);
   assert.equal(categorySummary.total, 3);

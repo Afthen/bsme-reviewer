@@ -14,7 +14,7 @@ import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
 import { unitToTex } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
 import {
-  recordAttempt, penalizeAncestors, reinforceAncestors, advanceProblemClock, phi
+  recordAttempt, penalizeAncestors, reinforceAncestors, phi
 } from "../mastery/index.js";
 import { attachTooltips } from "./carousel_view.js";
 import { attachUnitClicks } from "./unit_click_view.js";
@@ -233,7 +233,6 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
   const val = parseFloat(sanitized);
   if (!Number.isFinite(val)) return;
 
-  advanceProblemClock(activeProblem, topicScope);
   const meta = resolveMeta(step.targetVar, activeProblem.varsDb);
   const expected = step.expectedVal;
   let tol;
@@ -311,7 +310,7 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations) {
   step.userVal = step.expectedVal;
   delete step.draftValue;
   const topicScope = activeProblem.topicId || "common";
-  advanceProblemClock(activeProblem, topicScope);
+
   const isSciStep = Boolean(
     activeProblem.sciVars?.has(step.targetVar) ||
     (typeof step.expectedVal === "number" && step.expectedVal !== 0 && !displayFloorOk(step.expectedVal))

@@ -1,44 +1,37 @@
 /**
  * src/mastery/aggregation.js
- * Canonical material-weighted aggregation for Topic/Category/Subject mastery.
+ * Associative, material-conserving aggregation over formula identities.
  *
- * Scores are pooled from formula material, not averaged from child percentages.
- * Unassessed material contributes zero mastery while remaining in the denominator;
- * evidence coverage is tracked separately from the mastery score.
+ * Formula mass is derived from structural complexity. A shared mastery identity
+ * divides its mass among owning topic contexts, so taxonomy regrouping conserves it.
  */
-import { phi } from "./constants.js";
-import { isCommonEq } from "./engine.js";
+import { getMaterialWeight } from "./material.js";
 
-/**
- * Relative contribution of a formula to its owning topic's material pool.
- * Shared base equations are discounted because the same principle can occur
- * in multiple topics; unique equations retain unit weight.
- */
-export function relationMaterialWeight(relation) {
-  return isCommonEq(relation) ? phi(-1) : 1;
+export function relationMaterialWeight(relation, topic = null) {
+  return getMaterialWeight(relation, topic);
 }
 
 function normalizeObservation(value) {
   if (typeof value === "number" && Number.isFinite(value)) {
-    return {
-      score: Math.max(0, Math.min(1, value)),
-      hasEvidence: true,
-      attempts: null
-    };
+    return { score: Math.max(0, Math.min(1, value)), hasEvidence: true, attempts: null };
   }
 
   if (value && typeof value === "object") {
-    const score = Number.isFinite(value.score)
-      ? Math.max(0, Math.min(1, value.score))
-      : 0;
+    const posteriorMean = Number.isFinite(value.posteriorAlpha) &&
+      Number.isFinite(value.posteriorBeta)
+      ? value.posteriorAlpha / (value.posteriorAlpha + value.posteriorBeta)
+      : null;
+    const rawScore = Number.isFinite(value.score) ? value.score : posteriorMean;
     return {
-      score,
-      hasEvidence: value.hasAttempts === true || value.hasEvidence === true,
+      score: Number.isFinite(rawScore) ? Math.max(0, Math.min(1, rawScore)) : 0.5,
+      hasEvidence: typeof value.hasEvidence === "boolean"
+        ? value.hasEvidence
+        : value.hasAttempts === true,
       attempts: Number.isFinite(value.attempts) ? value.attempts : null
     };
   }
 
-  return { score: 0, hasEvidence: false, attempts: null };
+  return { score: 0.5, hasEvidence: false, attempts: null };
 }
 
 function finalizeAggregate({
@@ -50,7 +43,7 @@ function finalizeAggregate({
   attempts = null
 } = {}) {
   return {
-    score: materialWeight > 0 ? scoreSum / materialWeight : 0,
+    score: materialWeight > 0 ? scoreSum / materialWeight : 0.5,
     scoreSum,
     materialWeight,
     observedMaterialWeight,
@@ -61,13 +54,7 @@ function finalizeAggregate({
   };
 }
 
-/**
- * Combine disjoint child summaries using their conserved material sums.
- *
- * This operation is associative: grouping formulas into Topics, Categories,
- * or Subjects cannot change the result. Callers must provide disjoint material
- * partitions; formula-key deduplication is performed when material is read.
- */
+/** Associative merge of disjoint descendant material partitions. */
 export function combineMasterySummaries(summaries = []) {
   let scoreSum = 0;
   let materialWeight = 0;
@@ -81,11 +68,14 @@ export function combineMasterySummaries(summaries = []) {
     scoreSum += Number.isFinite(summary.scoreSum) ? summary.scoreSum : 0;
     materialWeight += Number.isFinite(summary.materialWeight) ? summary.materialWeight : 0;
     observed += Number.isFinite(summary.observed) ? summary.observed : 0;
-    total += Number.isFinite(summary.total) ? summary.total : 0;
+    const childTotal = Number.isFinite(summary.total) ? summary.total : 0;
+    if (childTotal > 0) {
+      attempts = total === 0 && childTotal === 1 ? summary.attempts : null;
+    }
+    total += childTotal;
     observedMaterialWeight += Number.isFinite(summary.observedMaterialWeight)
       ? summary.observedMaterialWeight
       : 0;
-    attempts = summary.total === 1 ? summary.attempts : null;
   }
 
   return finalizeAggregate({
@@ -99,14 +89,9 @@ export function combineMasterySummaries(summaries = []) {
 }
 
 /**
- * Compute one canonical pooled mastery summary from formula material entries.
- *
- * Each entry is either a relation, or { relation, topic }. The owning topic is
- * part of the deduplication identity because shared equations can have
- * topic-context-specific decay, even though their evidence key is shared.
- *
- * @param {Array} material formula relations or {relation, topic} entries
- * @param {Function} getMastery (relation, topic) -> score or mastery details
+ * Compute one pooled summary. Entries may be raw equations or
+ * { equation, topic, materialWeight } projections. The topic is part of the
+ * leaf identity for material allocation, not a separate evidence namespace.
  */
 export function summarizeMasteryMaterial(material = [], getMastery = () => 0) {
   let scoreSum = 0;
@@ -130,7 +115,12 @@ export function summarizeMasteryMaterial(material = [], getMastery = () => 0) {
     if (seen.has(identity)) continue;
     seen.add(identity);
 
-    const weight = relationMaterialWeight(relation);
+    const declaredWeight = Number(entry?.materialWeight);
+    const weight = Number.isFinite(declaredWeight) && declaredWeight >= 0
+      ? declaredWeight
+      : relationMaterialWeight(relation, topic);
+    if (!(weight > 0)) continue;
+
     const observation = normalizeObservation(getMastery(relation, topic));
     scoreSum += weight * observation.score;
     materialWeight += weight;

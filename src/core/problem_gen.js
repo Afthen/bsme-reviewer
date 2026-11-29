@@ -6,6 +6,7 @@
  */
 
 import { solveDAG, canSolveTarget, pruneSolutionPath } from "./graph_solver.js";
+import { samplePosteriorMastery } from "../mastery/statistics.js";
 import { parseMathAST } from "../cas/ast.js";
 import { isolateVariable, resolveCanonicalKey } from "../cas/algebra.js";
 import { evaluatePhysicalAST } from "../cas/units/index.js";
@@ -19,10 +20,6 @@ import {
 import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dimensions.js";
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
 import { getSolverRelations, validateEquationDerivations } from "./equation.js";
-
-export function relationWeaknessWeight(mastery = 0) {
-  return Math.max(phi(-7), Math.pow((1 + phi(-6)) - mastery, fib(4)));
-}
 
 export function determineGraphDistance(mastery, maxDepth = Infinity) {
   // Baseline floor of 1 hop ensures beginners encounter scaffolded multi-step problems (Option A)
@@ -41,14 +38,29 @@ function isRelSolvableFor(rel, varKey, varsDb = {}) {
 }
 
 export function generateAutonomousProblem(relations, S, varsDb = {}, getMastery = () => 0) {
+  const posteriorDraws = new Map();
   const scoredNodes = relations.map(node => {
-    const mastery = getMastery(node);
-    const weight = relationWeaknessWeight(mastery);
-    const key = weight * (phi(-1) + phi(-2) * Math.random());
-    return { node, weight, key, mastery };
+    const key = node.masteryId || node.id;
+    let sampledMastery = posteriorDraws.get(key);
+    if (!posteriorDraws.has(key)) {
+      const details = typeof getMastery.details === "function"
+        ? getMastery.details(node)
+        : getMastery(node);
+      sampledMastery = samplePosteriorMastery(details);
+      posteriorDraws.set(key, sampledMastery);
+    }
+    const rawMastery = getMastery(node);
+    const mastery = typeof rawMastery === "number"
+      ? rawMastery
+      : (Number.isFinite(rawMastery?.score) ? rawMastery.score : 0.5);
+    return { node, mastery, sampledMastery };
   });
 
-  scoredNodes.sort((a, b) => b.key - a.key);
+  // Thompson sampling: low posterior draws lead the candidate order; uncertainty
+  // determines exploration without a separate temperature or probability floor.
+  scoredNodes.sort((a, b) =>
+    (a.sampledMastery - b.sampledMastery) || (Math.random() - 0.5)
+  );
 
   const meanMastery = scoredNodes.reduce((sum, s) => sum + s.mastery, 0) / (scoredNodes.length || 1);
   const desiredHops = determineGraphDistance(meanMastery, relations.length);
