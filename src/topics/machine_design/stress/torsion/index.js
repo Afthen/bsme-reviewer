@@ -4,8 +4,7 @@
  */
 
 import { TORSION_VARS_DB } from "./schema.js";
-import { TORSION_RELATIONS } from "./relations.js";
-import { TORSION_FORMULA_CATALOG } from "./relations.js";
+import { TORSION_RELATIONS, TORSION_FORMULA_CATALOG } from "./relations.js";
 import { createTorsionSystem } from "./system.js";
 
 export const torsionTopic = Object.freeze({
