@@ -311,7 +311,7 @@ describe("fulfill new context tools", () => {
     const out = await fulfill("TOPIC diesel_cycle");
     assert.match(out, /powerplant_design_diesel_cycle/);
     assert.match(out, /varsDb/);
-    assert.match(out, /Relations/);
+    assert.match(out, /Equation Inventory/);
   });
 
   test("GRAPH unrolls bipartite reachability and solution path", async () => {
