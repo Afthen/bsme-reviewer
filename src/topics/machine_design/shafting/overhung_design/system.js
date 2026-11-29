@@ -107,9 +107,9 @@ export function createShaftOverhungSystem({ sys = "SI" } = {}) {
     n_delta = delta_allow / delta_tip;
     n_theta = theta_allow / theta_B;
 
-    f_cr = convertUnitValue(Math.sqrt(convertUnitValue(g, "m/s^2", "mm/s^2") / delta_tip), "rad/s", "Hz"); // Hz
-    omega_cr = convertUnitValue(f_cr, "Hz", "rad/s"); // rad/s
-    n_cr = convertUnitValue(f_cr, "Hz", "rpm"); // rpm
+    omega_cr = Math.sqrt(convertUnitValue(g, "m/s^2", "mm/s^2") / delta_tip); // rad/s
+    f_cr = convertUnitValue(omega_cr, "rad/s", "Hz"); // Hz
+    n_cr = convertUnitValue(omega_cr, "rad/s", "rpm"); // rpm
     r_cr = n_op / n_cr;
 
     _u = {
