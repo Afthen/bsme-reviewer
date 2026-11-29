@@ -722,13 +722,15 @@ function setupHeaderActions() {
         const res = importMasteryJSON(ev.target.result);
         if (res.success) {
           alert("Global Mastery profile imported successfully!");
-          if (currentTopic) {
-            const allRels = await getAllSelectedRelations();
-            updateSidebarRelations(
-              currentTopic.relations,
-              allRels,
-              masteryDetailsFor(currentTopic)
-            );
+          updateTopicMasteryTree({
+            manifest: TOPIC_MANIFEST,
+            topics: allTopics,
+            selectedTopicIds,
+            getMastery: (relation, topic) => getMasteryDetails(relation, topic)
+          });
+          if (appMode === "mcq") {
+            const sets = await getSelectedMcqSets();
+            updateMcqSidebar(sets);
           }
         } else {
           alert(`Import failed: ${res.reason}`);
