@@ -34,7 +34,16 @@ export function createVariableLoadsVarsDb(count = 3) {
   const economics = Object.fromEntries(
     ECONOMICS_KEYS.map(key => [key, PLANT_ECONOMICS_VARS[key]])
   );
-  return Object.freeze({ ...intervals, ...economics });
+  return Object.freeze({
+    ...intervals,
+    Hours_Down: {
+      name: "Plant Downtime During the Calendar Period",
+      symbol: "t_{down}",
+      dimension: DIMENSIONS.TIME,
+      unit: "h"
+    },
+    ...economics
+  });
 }
 
 export const VARIABLE_LOADS_VARS_DB = createVariableLoadsVarsDb(3);
