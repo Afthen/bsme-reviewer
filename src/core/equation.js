@@ -14,7 +14,7 @@ export function defineEquation(spec = {}, options = {}) {
   if (typeof canonicalTex !== "string" || !canonicalTex.trim()) throw new Error(`Equation [${id}] requires canonicalTex.`);
 
   const solverSpec = spec.solver || ((spec.formula || spec.baseFormula) ? spec : null);
-  const derivation = spec.derivation ?? spec.formulaDerivation ?? null;
+  const derivation = spec.derivation ?? null;
   const kind = typeof spec.kind === "string" && spec.kind.trim() ? spec.kind : "principle";
 
   if (solverSpec) {
