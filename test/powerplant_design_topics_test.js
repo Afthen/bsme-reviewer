@@ -145,47 +145,60 @@ test("Combustion ground truth closes C/H/O/S balances and dry-product mole fract
   assert.equal(us._u.m_air_st,"lb_m/s");
 });
 
-test("Load curves instantiate arbitrary interval counts without a fixed three-period schema", async () => {
+test("Load curves instantiate arbitrary interval counts and reconcile operating plus downtime", async () => {
   const topic = await loadTopic("powerplant_design_variable_loads");
   assert.equal(typeof topic.countRange, "function");
   for (const count of [2, 4, 9, 16]) {
     const instance = topic.instantiate(count);
     assert.equal(Object.keys(instance.varsDb).filter(key => key.startsWith("P_") && Number.isSafeInteger(Number(key.slice(2)))).length, count);
     assert.equal(instance.equations.filter(equation => equation.id.startsWith("eq_load_interval_energy__")).length, count);
+    assert.ok(instance.equations.some(equation => equation.id === "eq_load_calendar_hours"));
     const s = instance.createSystem({ sys: "SI" });
     let expectedEnergy = 0;
     let expectedTime = 0;
+    let expectedPeak = 0;
     for (let i = 1; i <= count; i++) {
       const p = "P_" + i, t = "t_" + i, e = "E_" + i;
-      assert.ok(Number.isFinite(s[p]));
-      assert.ok(Number.isFinite(s[t]));
-      assert.ok(Number.isFinite(s[e]));
+      assert.ok(Number.isFinite(s[p]) && s[p] > 0);
+      assert.ok(Number.isFinite(s[t]) && s[t] > 0);
+      assert.ok(Number.isFinite(s[e]) && e in s);
       assert.equal(s[e], s[p] * s[t]);
       expectedEnergy += s[e];
       expectedTime += s[t];
+      expectedPeak = Math.max(expectedPeak, s[p]);
     }
     assert.equal(s.E_total, expectedEnergy);
     assert.equal(s.Hours_Op, expectedTime);
-    assert.ok(s.Hours_Period > s.Hours_Op);
+    assert.ok(s.Hours_Down > 0);
+    assert.equal(s.Hours_Period, s.Hours_Op + s.Hours_Down);
     assert.equal(s.Avg_Load, expectedEnergy / s.Hours_Period);
+    assert.equal(s.Max_Load, expectedPeak);
+    assert.ok(s.Rated_Cap >= s.Max_Load);
+    assert.ok(s.P_connected >= s.Max_Load);
+    assert.ok(s.Sum_Max_Loads >= s.P_total_max);
   }
 });
-test("Load curve energy, average load, reserve, and operating factors reconcile", async () => {
+test("Load, capacity, use, demand, diversity, and reserve factors reconcile", async () => {
   const s=(await loadTopic("powerplant_design_variable_loads")).createSystem({sys:"SI"});
   assert.equal(s.E_total,s.E_1+s.E_2+s.E_3);
   assert.equal(s.Hours_Op,s.t_1+s.t_2+s.t_3);
-  assert.ok(s.Hours_Period>s.Hours_Op);
+  assert.equal(s.Hours_Period,s.Hours_Op+s.Hours_Down);
   assert.equal(s.Avg_Load,s.E_total/s.Hours_Period);
   assert.equal(s.Max_Load,Math.max(s.P_1,s.P_2,s.P_3));
   assert.equal(s.Reserve_Cap,s.Rated_Cap-s.Max_Load);
   assert.equal(s.Reserve_Factor,s.Rated_Cap/s.Max_Load);
   assert.equal(s.Reserve_Margin,s.Reserve_Cap/s.Max_Load);
   assert.equal(s.Use_Factor,s.E_total/(s.Rated_Cap*s.Hours_Op));
-  assert.ok(s.LF>=0 && s.LF<=1);
-  assert.ok(s.CF>=0 && s.CF<=1);
+  assert.equal(s.LF,s.Avg_Load/s.Max_Load);
+  assert.equal(s.CF,s.Avg_Load/s.Rated_Cap);
+  assert.equal(s.Demand_Factor,s.Max_Load/s.P_connected);
+  assert.equal(s.DF,s.Sum_Max_Loads/s.P_total_max);
+  assert.ok(s.LF>0 && s.LF<1);
+  assert.ok(s.CF>0 && s.CF<s.LF);
   assert.ok(s.Use_Factor>=s.CF && s.Use_Factor<=1);
-  assert.ok(s.Demand_Factor<=1);
+  assert.ok(s.Demand_Factor>0 && s.Demand_Factor<=1);
   assert.ok(s.DF>=1);
+  assert.ok(s.Reserve_Cap>0);
 });
 
 test("Boiler steam-duty, equivalent evaporation, and fuel efficiency reconcile", async () => {
@@ -246,12 +259,21 @@ test("Open and closed feedwater heaters preserve distinct control-volume balance
   assert.ok(closed.extraction_ratio>0 && closed.extraction_ratio<1);
 });
 
-test("Whole-plant energy balance separates gross output, auxiliary power, and net export", async () => {
-  const s=(await loadTopic("powerplant_design_energy_balance")).createSystem({sys:"SI"});
-  assert.ok(Math.abs(s.Q_f-s.P_gross-s.Q_cond-s.Q_stack-s.Q_other)<1e-9);
-  assert.equal(s.P_net,s.P_gross-s.P_aux);
-  assert.ok(s.eta_net<s.eta_gross);
-  assert.ok(s.P_net>0 && s.Q_other>=0);
+test("Whole-plant energy balance independently generates positive exits and closes in SI and US", async () => {
+  const topic=await loadTopic("powerplant_design_energy_balance");
+  for (const sys of ["SI","US"]) {
+    for (let sample=0; sample<12; sample++) {
+      const s=topic.createSystem({sys});
+      const accounted=s.P_gross+s.Q_cond+s.Q_stack+s.Q_other;
+      assert.ok(Math.abs(s.Q_f-accounted)<=Math.abs(s.Q_f)*1e-10);
+      assert.ok(s.P_gross>0 && s.Q_cond>0 && s.Q_stack>0 && s.Q_other>0);
+      assert.ok(s.P_aux>0 && s.P_aux<s.P_gross);
+      assert.ok(Math.abs(s.P_net-(s.P_gross-s.P_aux))<=Math.abs(s.P_gross)*1e-12);
+      assert.ok(Math.abs(s.eta_gross-s.P_gross/s.Q_f)<1e-12);
+      assert.ok(Math.abs(s.eta_net-s.P_net/s.Q_f)<1e-12);
+      assert.ok(s.eta_net<s.eta_gross && s.eta_gross>0 && s.eta_gross<1);
+    }
+  }
 });
 
 test("PV and wind outputs respect their physical conversion bounds", async () => {
