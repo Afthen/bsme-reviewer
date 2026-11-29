@@ -6,7 +6,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { TOPIC_MANIFEST, loadTopic } from "../src/topics/index.js";
 import { auditEquationEntity } from "../src/cas/units/dimensional_analysis.js";
-import { getUnitAtomBag } from "../src/cas/units/index.js";
+import { getUnitAtomBag, convertUnitValue } from "../src/cas/units/index.js";
+import { DIMENSIONS } from "../src/core/dimensions.js";
 import { PLANT_ECONOMICS_RELATIONS } from "../src/topics/powerplant_design/common/plant_economics_relations.js";
 
 const IDS = [
@@ -45,6 +46,13 @@ test("Variable Loads reuses the canonical common plant-economics equation entiti
       "shared economics relation " + shared.id + " must retain one canonical identity"
     );
   }
+});
+
+test("Molar-flow SI/US conversion preserves molar-flow ratios", () => {
+  const converted = convertUnitValue(1, "kmol/s", "lbmol/s", DIMENSIONS.MOLAR_FLOW);
+  assert.ok(Math.abs(converted - 2.2046226218487757) < 1e-10, "kmol/s to lbmol/s scale");
+  const roundTrip = convertUnitValue(converted, "lbmol/s", "kmol/s", DIMENSIONS.MOLAR_FLOW);
+  assert.ok(Math.abs(roundTrip - 1) < 1e-10, "molar-flow round trip");
 });
 
 test("The unit model distinguishes molar amount, molar flow, molar mass, and specific heat", () => {
@@ -100,8 +108,14 @@ test("Every new leaf generates complete SI and US ground truth with registered a
   }
 });
 
-test("Combustion ground truth closes C/H/O/S balances and dry-product mole fractions", async () => {
-  const s = (await loadTopic("powerplant_design_combustion")).createSystem({ sys: "SI" });
+test("Combustion ground truth closes C/H/O/S balances and dry-product mole fractions in SI and US", async () => {
+  const topic = await loadTopic("powerplant_design_combustion");
+  const s = topic.createSystem({ sys: "SI" });
+  const us = topic.createSystem({ sys: "US" });
+  const stoichCoefficient = s.n_O2_st / s.n_fuel;
+  assert.ok(Math.abs(us.n_O2_st / us.n_fuel - stoichCoefficient) < 1e-10,
+    "US molar-flow conversion must preserve the stoichiometric oxygen ratio");
+  assert.ok(Math.abs(us.m_f - us.n_fuel * us.M_fuel) < 1e-10);
   assert.ok(Math.abs(s.n_fuel*s.x_C-s.n_CO2)<1e-12);
   assert.ok(Math.abs(s.n_fuel*s.x_H-2*s.n_H2O)<1e-12);
   assert.ok(Math.abs(s.n_fuel*s.x_S-s.n_SO2)<1e-12);
