@@ -7,8 +7,8 @@ import { PP_FUEL_ENERGY_RATE, PP_FLOW_ENERGY_RATE } from "../../common/physical_
 const boilerHorsepowerUnits = {
   requiredUnits: { Q_flow: "kW", BHP_boiler: "boiler_hp" },
   variants: {
-    SI: { formula: "BHP_boiler = Q_flow / 9.8095", requiredUnits: { Q_flow: "kW", BHP_boiler: "boiler_hp" } },
-    US: { formula: "BHP_boiler = Q_flow / 9.297610742936868", requiredUnits: { Q_flow: "Btu/s", BHP_boiler: "boiler_hp" } }
+    SI: { formula: "BHP_boiler = Q_flow / 9.810555444444445", requiredUnits: { Q_flow: "kW", BHP_boiler: "boiler_hp" } },
+    US: { formula: "BHP_boiler = Q_flow / 9.29861111111111", requiredUnits: { Q_flow: "Btu/s", BHP_boiler: "boiler_hp" } }
   }
 };
 export const BOILER_RELATIONS = Object.freeze([
@@ -27,7 +27,7 @@ export const BOILER_RELATIONS = Object.freeze([
   }),
   defineRelation({
     id:"eq_boiler_horsepower",name:"Boiler Horsepower Rating",
-    canonicalTex:"BHP=\\frac{\\dot Q_{flow}}{9.8095\\;\\mathrm{kW/boiler\\ hp}}",
+    canonicalTex:"BHP=\\frac{\\dot Q_{flow}}{33{,}475\\;\\mathrm{Btu/h}}",
     formula:"BHP_boiler = Q_flow / 9.8095",
     ...boilerHorsepowerUnits
   }),
