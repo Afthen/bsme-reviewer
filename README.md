@@ -884,7 +884,7 @@ This list is a human architectural review snapshot, not a permanent whitelist. R
 - **One taxonomy:** topic folders are canonical; `TOPIC_MANIFEST` is their generated runtime projection. Relations do not create, repair, or carry topic categories.
 - **One selection owner:** application state owns selected topic IDs and persistence. UI components emit proposed changes and render the supplied state.
 - **One mastery aggregation:** each formula leaf is evaluated once per tree refresh in its owning topic context (shared equations can have topic-specific decay); parent summaries are post-order projections, never separately stored mastery records.
-- **Lightweight mastery metadata:** `TOPIC_FORMULA_MANIFEST` contains formula identity, display name, and expression-complexity metadata only. It is generated from source topic modules so the mastery tree does not need full schemas or system factories.
+- **Lightweight mastery metadata:** `TOPIC_EQUATION_MANIFEST` contains equation identity, display name, canonical display representation, mastery eligibility, and solver capability only. It is generated from source topic modules so the mastery tree does not need full schemas or system factories.
 - **Lazy problem modules:** complete topic modules are loaded only for selected topics needed by problem generation/restoration. Exhaustive validation tools may still load all topics.
 - **Generated artifacts:** generated registries are derived outputs; topic source leaves and the registry generator are authoritative.
 - **UI ownership:** the topic selector/mastery tree owns topic hierarchy; the MCQ mastery sidebar owns flat quiz-set mastery; the sidebar shell owns drawer lifecycle.
