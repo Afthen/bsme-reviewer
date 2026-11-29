@@ -18,7 +18,7 @@ export function createChimneySystem({sys="SI"}={}) {
     T_gas,T_air,R_g,R_air,rho_gas,rho_air,g,m_gas,A_chimney,V_gas,f,K_total};
   const usUnits={
     h_chimney:"ft",d_chimney:"ft",L_chimney:"ft",
-    P_atm:"psi",P_draft:"psi",P_loss:"psi",P_available:"psi",
+    P_atm:"psf",P_draft:"psf",P_loss:"psf",P_available:"psf",
     T_gas:"°R",T_air:"°R",
     R_g:"ft^2/(s^2*Δ°R)",R_air:"ft^2/(s^2*Δ°R)",
     rho_gas:"slug/ft^3",rho_air:"slug/ft^3",
