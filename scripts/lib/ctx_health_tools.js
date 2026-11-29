@@ -20,7 +20,7 @@ export async function handleHygiene(arg, { remaining }) {
   for (const topic of targetTopics) {
     const topicIssues = [];
     const usedVars = new Set();
-    for (const rel of topic.relations) {
+    for (const rel of topic.solverRelations) {
       (rel.nodes || []).forEach((n) => usedVars.add(n));
       for (const v of Object.values(rel.variants || {})) {
         (v.nodes || []).forEach((n) => usedVars.add(n));
@@ -33,7 +33,7 @@ export async function handleHygiene(arg, { remaining }) {
       }
     }
 
-    for (const rel of topic.relations) {
+    for (const rel of topic.solverRelations) {
       const f = rel.baseFormula || "";
       if (/\\circ\b|\^\\circ|\^\{\\circ\}/.test(f) || /\\circ\b|\^\\circ|\^\{\\circ\}/.test(rel.canonicalTex || "")) {
         topicIssues.push(`Forbidden \\circ or ^\\circ in relation '${rel.id}'; use native '°'`);
