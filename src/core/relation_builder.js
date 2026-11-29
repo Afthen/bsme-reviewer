@@ -167,7 +167,8 @@ function compileSingleEquation(spec, formulaStr, count, varsDb, idOverride = nul
       canonicalTex,
       baseFormula,
       nodes: extractNodesFromFormula(baseFormula),
-      ...(spec.requiredUnits ? { requiredUnits: spec.requiredUnits } : {})
+      ...(spec.requiredUnits ? { requiredUnits: spec.requiredUnits } : {}),
+      ...(spec.formulaDerivation ? { formulaDerivation: spec.formulaDerivation } : {})
     };
   }
 
@@ -217,7 +218,8 @@ function compileSingleEquation(spec, formulaStr, count, varsDb, idOverride = nul
     canonicalTex,
     baseFormula,
     nodes: extractNodesFromFormula(baseFormula),
-    ...(spec.requiredUnits ? { requiredUnits: spec.requiredUnits } : {})
+    ...(spec.requiredUnits ? { requiredUnits: spec.requiredUnits } : {}),
+    ...(spec.formulaDerivation ? { formulaDerivation: spec.formulaDerivation } : {})
   }];
 }
 
@@ -239,7 +241,10 @@ function compileVariantMap(variantsSpec, count, varsDb, spec) {
       canonicalTex: res.canonicalTex,
       baseFormula: res.baseFormula,
       nodes: res.nodes,
-      ...(vSpec.requiredUnits ? { requiredUnits: vSpec.requiredUnits } : {})
+      ...(vSpec.requiredUnits ? { requiredUnits: vSpec.requiredUnits } : {}),
+      ...((vSpec.formulaDerivation || res.formulaDerivation)
+        ? { formulaDerivation: vSpec.formulaDerivation || res.formulaDerivation }
+        : {})
     };
   }
   return compiled;

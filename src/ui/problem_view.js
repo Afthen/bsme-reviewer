@@ -9,6 +9,7 @@
  */
 
 import { buildAlignedDerivation } from "../core/derivation.js";
+import { renderFormulaDerivation } from "./formula_derivation_view.js";
 import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
 import { unitToTex } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
@@ -138,6 +139,8 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     const mathDiv = document.createElement("div");
     mathDiv.className = "solution-math-display";
     mathDiv.id = `math-display-${idx}`;
+    const formulaDerivation = renderFormulaDerivation(step.formulaDerivation);
+    if (formulaDerivation) body.appendChild(formulaDerivation);
     body.appendChild(mathDiv);
 
     item.appendChild(summary);

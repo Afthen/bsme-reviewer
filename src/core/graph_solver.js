@@ -72,6 +72,7 @@ export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery
           masteryId: eq.masteryId || eq.id,
           principle: eq.principle || null,
           application: eq.application || null,
+          formulaDerivation: activeVariant?.formulaDerivation ?? eq.formulaDerivation ?? null,
           eqName: eq.name,
           baseFormula,
           canonicalTex,

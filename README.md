@@ -181,6 +181,7 @@ These are the repository's authoring and maintenance contracts. Some are checked
 - **R2. AST only.** All symbolic operations pass through `src/cas/ast.js` and `src/cas/algebra.js`. No regex rewriting of formulas, no `eval` / `new Function`, no runtime CAS dependencies.
 - **R3. Obey formula language rules (section 5).** Explicit `*`, parenthesised exponents, exactly one `=`, trig arguments must be a bare angle variable.
 - **R4. Case-sensitive canonical keys.** Variable keys match `[A-Za-z][A-Za-z0-9_]*` (`P_d`, `D_P1`, `m_cw`). Never lowercase or normalize keys. LaTeX formatting belongs in `symbol`, never in the canonical key.
+- **R4a. First-principles formula derivations are relation metadata.** A canonical equation’s physical/theoretical development is distinct from solving that equation for a requested variable. Store authored `formulaDerivation` data on the relation (and optionally on a system variant); carry it into the generated solution step and render it before numeric substitution. Do not fabricate derivations or bibliographic references at runtime. Relations without authored metadata keep the existing worked-solution display.
 
 ### Physical Units & Dimensions
 - **R5. Relations are pure physics.** No unit-conversion constants (`25.4`, `1000`, `60`, `3600`, `12`, `1.341`). Coherent base conversions handle scaling automatically.
@@ -664,6 +665,35 @@ export const MY_TOPIC_RELATIONS = Object.freeze([
 #### Relation Invariants:
 1. **Prefix Convention:** Common equations shared across multiple subjects live in `common/` and use the `eq_base_` prefix. Unique topic equations use `eq_<topic>_<name>`.
 2. **Pure Physics:** Never bake conversion constants into formulas.
+
+#### Canonical Formula Derivations (`formulaDerivation`)
+
+A relation may carry an optional, authored `formulaDerivation` object. This explains where the governing physical relation comes from; it is not the CAS derivation that isolates a requested variable or substitutes problem values.
+
+```javascript
+formulaDerivation: {
+  title: "Deriving the torsion stress relation",
+  introduction: "Connect deformation geometry, the elastic law, and torque equilibrium.",
+  assumptions: ["Prismatic circular shaft", "Linear-elastic material"],
+  steps: [
+    {
+      label: "Kinematics",
+      explanation: "Shear strain varies linearly with radius.",
+      tex: "\\\\gamma(\\\\rho) = \\\\frac{\\\\rho\\\\theta}{L}"
+    },
+    {
+      label: "Constitutive law",
+      explanation: "Apply Hooke’s law in shear.",
+      tex: "\\\\tau(\\\\rho) = G\\\\gamma(\\\\rho)"
+    }
+  ],
+  references: [
+    { citation: "Textbook title and edition", locator: "Chapter, section, equation, or page" }
+  ]
+}
+```
+
+`steps[].tex` is LaTeX for display, while `steps[].explanation` and `assumptions[]` are plain text. `references` is optional and must contain only sources actually verified for that relation; a topic-level reference note is not a license to invent an equation number or page. A system-specific variant may provide its own `formulaDerivation`; otherwise it inherits the relation-level derivation. Keep derivations topic-neutral when the underlying relation is shared.
 
 ### 9.4 Ground Truth Generator Blueprint (`system.js`)
 
