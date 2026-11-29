@@ -39,6 +39,29 @@ export function topicScore(relations = [], getMastery = () => 0) {
 }
 
 /**
+ * Convert sibling mastery values to normalized inverse-mastery probabilities.
+ *
+ * Each input is a mastery fraction in [0, 1]. Thus 0% contributes weight 1
+ * and 100% contributes weight 0. If every sibling is fully mastered, all
+ * weakness weights are zero; uniform fallback preserves liveness while normal
+ * mastery decay eventually makes the weights nonzero again.
+ */
+export function inverseMasteryProbabilities(masteries = []) {
+  if (!Array.isArray(masteries) || masteries.length === 0) return [];
+  const weights = masteries.map(value => {
+    const raw = typeof value === "number"
+      ? value
+      : (value && typeof value === "object" ? value.score : 0);
+    const mastery = Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 0;
+    return 1 - mastery;
+  });
+  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  return total > 0
+    ? weights.map(weight => weight / total)
+    : masteries.map(() => 1 / masteries.length);
+}
+
+/**
  * Summarize one topic using the same material aggregator as the mastery tree.
  */
 function topicMasteryStats(topic, getMasteryFor) {
