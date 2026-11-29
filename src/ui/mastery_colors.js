@@ -1,20 +1,23 @@
 /**
  * src/ui/mastery_colors.js
- * Blackbody-temperature mastery palette, represented in Oklab.
+ * Blackbody-temperature mastery palette with perceptually uniform progress.
  *
- * Mastery maps linearly in mired (reciprocal kelvin) from 1000 K to 6500 K.
- * Each temperature is integrated through the CIE 1931 2-degree observer,
- * converted to linear sRGB for display-gamut clipping and peak normalization,
- * and then represented in Oklab.
+ * The blackbody locus is projected through the CIE 1931 2-degree observer,
+ * converted to linear sRGB for display-gamut clipping and peak normalisation,
+ * and represented in Oklab. Mastery is parameterized by perceptual arc length,
+ * not by linear Kelvin or mired, so equal mastery changes produce approximately
+ * equal colour differences along this constrained warm-to-white path.
  *
- * This is a deliberately stylized display palette, not a simulation of a
- * blackbody's absolute brightness or a perceptually uniform temperature ramp.
+ * The arc-length metric is W3C CSS Color 4's ΔEOKr2: a lightness toe plus
+ * doubled Oklab a/b differences. This is a perceptually motivated approximation,
+ * not a guarantee of identical appearance on uncalibrated displays or contexts.
  */
 
 export const MASTERY_TEMP_LOW_K = 1000;
 export const MASTERY_TEMP_HIGH_K = 6500;
 
 const HC_OVER_K = 1.4387769e7; // second radiation constant c2, in nm*K
+const PERCEPTUAL_PATH_SEGMENTS = 2048;
 
 function lobe(lambda, mu, sigmaLow, sigmaHigh) {
   const s = lambda < mu ? sigmaLow : sigmaHigh;
@@ -66,20 +69,131 @@ function linearRgbToOklab([r, g, b]) {
   ];
 }
 
-/** Colour temperature (K) for a mastery fraction, linearly spaced in mired. */
-export function masteryToKelvin(mastery = 0) {
-  const m = Number.isFinite(mastery) ? Math.max(0, Math.min(1, mastery)) : 0;
+function oklabLightnessToe(lightness) {
+  const K1 = 0.206;
+  const K2 = 0.03;
+  const K3 = (1 + K1) / (1 + K2);
+  const q = K3 * lightness - K1;
+  return 0.5 * (q + Math.sqrt(q * q + 4 * K2 * K3 * lightness));
+}
+
+function inverseOklabLightnessToe(toedLightness) {
+  const K1 = 0.206;
+  const K2 = 0.03;
+  const K3 = (1 + K1) / (1 + K2);
+  return toedLightness * (toedLightness + K1)
+    / (K3 * (toedLightness + K2));
+}
+
+/** ΔEOKr2 coordinates: toe(L), 2a, 2b. */
+function toPerceptualCoordinates([L, a, b]) {
+  return [oklabLightnessToe(L), 2 * a, 2 * b];
+}
+
+function distanceInPerceptualCoordinates(left, right) {
+  const d0 = left[0] - right[0];
+  const d1 = left[1] - right[1];
+  const d2 = left[2] - right[2];
+  return Math.sqrt(d0 * d0 + d1 * d1 + d2 * d2);
+}
+
+/** Temperature along the blackbody path, initially parameterized linearly in mired. */
+function temperatureAtPathFraction(fraction) {
   const miredLow = 1e6 / MASTERY_TEMP_LOW_K;
   const miredHigh = 1e6 / MASTERY_TEMP_HIGH_K;
-  return 1e6 / (miredLow + m * (miredHigh - miredLow));
+  return 1e6 / (miredLow + fraction * (miredHigh - miredLow));
+}
+
+/*
+ * Build an arc-length lookup table once at module initialization. Dense sampling
+ * makes the polyline a close approximation of the continuous blackbody locus.
+ * Rendering then requires only a binary search and interpolation, not spectral
+ * integration for every tree row or UI refresh.
+ */
+const PERCEPTUAL_PATH = (() => {
+  const coordinates = new Float64Array((PERCEPTUAL_PATH_SEGMENTS + 1) * 3);
+  const cumulativeDistance = new Float64Array(PERCEPTUAL_PATH_SEGMENTS + 1);
+  let previous = null;
+
+  for (let i = 0; i <= PERCEPTUAL_PATH_SEGMENTS; i++) {
+    const temperature = temperatureAtPathFraction(i / PERCEPTUAL_PATH_SEGMENTS);
+    const point = toPerceptualCoordinates(
+      linearRgbToOklab(blackbodyLinearRgb(temperature))
+    );
+    const offset = i * 3;
+    coordinates[offset] = point[0];
+    coordinates[offset + 1] = point[1];
+    coordinates[offset + 2] = point[2];
+
+    if (previous) {
+      cumulativeDistance[i] = cumulativeDistance[i - 1]
+        + distanceInPerceptualCoordinates(previous, point);
+    }
+    previous = point;
+  }
+
+  return {
+    coordinates,
+    cumulativeDistance,
+    totalDistance: cumulativeDistance[PERCEPTUAL_PATH_SEGMENTS]
+  };
+})();
+
+/** Locate a mastery fraction on the perceptually arc-length-parameterized path. */
+function locatePerceptualPath(mastery) {
+  const amount = Number.isFinite(mastery)
+    ? Math.max(0, Math.min(1, mastery))
+    : 0;
+  const targetDistance = amount * PERCEPTUAL_PATH.totalDistance;
+  let low = 1;
+  let high = PERCEPTUAL_PATH_SEGMENTS;
+
+  // Lower-bound search: find the first cumulative distance >= target.
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (PERCEPTUAL_PATH.cumulativeDistance[middle] < targetDistance) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+
+  const segmentIndex = low - 1;
+  const startDistance = PERCEPTUAL_PATH.cumulativeDistance[segmentIndex];
+  const endDistance = PERCEPTUAL_PATH.cumulativeDistance[segmentIndex + 1];
+  const segmentFraction = endDistance > startDistance
+    ? (targetDistance - startDistance) / (endDistance - startDistance)
+    : 0;
+
+  return { segmentIndex, segmentFraction };
+}
+
+/** Colour temperature (K) corresponding to a mastery fraction on the perceptual ramp. */
+export function masteryToKelvin(mastery = 0) {
+  const { segmentIndex, segmentFraction } = locatePerceptualPath(mastery);
+  const pathFraction = (segmentIndex + segmentFraction) / PERCEPTUAL_PATH_SEGMENTS;
+  return temperatureAtPathFraction(pathFraction);
 }
 
 /** Oklab triple [L, a, b] for a mastery fraction in [0, 1]. */
 export function getMasteryOklab(mastery = 0) {
-  return linearRgbToOklab(blackbodyLinearRgb(masteryToKelvin(mastery)));
+  const { segmentIndex, segmentFraction } = locatePerceptualPath(mastery);
+  const offset = segmentIndex * 3;
+  const nextOffset = offset + 3;
+  const t = segmentFraction;
+
+  // Interpolate in ΔEOKr2 coordinates, then invert its lightness toe.
+  const toedL = PERCEPTUAL_PATH.coordinates[offset]
+    + t * (PERCEPTUAL_PATH.coordinates[nextOffset] - PERCEPTUAL_PATH.coordinates[offset]);
+  const a = (PERCEPTUAL_PATH.coordinates[offset + 1]
+    + t * (PERCEPTUAL_PATH.coordinates[nextOffset + 1] - PERCEPTUAL_PATH.coordinates[offset + 1])) / 2;
+  const b = (PERCEPTUAL_PATH.coordinates[offset + 2]
+    + t * (PERCEPTUAL_PATH.coordinates[nextOffset + 2] - PERCEPTUAL_PATH.coordinates[offset + 2])) / 2;
+
+  return [inverseOklabLightnessToe(toedL), a, b];
 }
 
 export function getOklabMasteryColor(mastery = 0) {
   const [L, a, b] = getMasteryOklab(mastery);
-  return "oklab(" + L.toFixed(3) + " " + a.toFixed(3) + " " + b.toFixed(3) + ")";
+  return "oklab(" + L.toFixed(5) + " " + a.toFixed(5) + " " + b.toFixed(5) + ")";
 }
