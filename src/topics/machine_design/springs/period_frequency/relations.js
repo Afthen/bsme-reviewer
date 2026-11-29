@@ -9,19 +9,19 @@ export const PERIOD_FREQUENCY_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_spring_period_frequency",
     name: "Period from Frequency",
-    canonicalTex: "T = \\frac{1}{f}",
-    formula: "T_period = 1 / f"
+    canonicalTex: "T = \\frac{n_c}{f}",
+    formula: "T_period = n_cycle / f"
   }),
   defineRelation({
     id: "eq_spring_period_mass",
     name: "Mass-Spring Oscillation Period",
-    canonicalTex: "T = 2\\pi \\sqrt{\\frac{m}{k}}",
-    formula: "T_period = 2 * pi * sqrt(m / k)"
+    canonicalTex: "T = n_c \\sqrt{\\frac{m}{k}}",
+    formula: "T_period = n_cycle * sqrt(m / k)"
   }),
   defineRelation({
     id: "eq_pendulum_period_length",
     name: "Simple Pendulum Period",
-    canonicalTex: "T = 2\\pi \\sqrt{\\frac{L}{g}}",
-    formula: "T_period = 2 * pi * sqrt(L_p / g)"
+    canonicalTex: "T = n_c \\sqrt{\\frac{L}{g}}",
+    formula: "T_period = n_cycle * sqrt(L_p / g)"
   })
 ]);
