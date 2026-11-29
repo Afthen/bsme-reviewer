@@ -396,5 +396,5 @@ export const TORSION_RELATIONS = compileRelations([
 
 export const TORSION_EQUATIONS = Object.freeze([
   ...TORSION_RELATIONS,
-  ...TORSION_FOUNDATION_FORMULAS
+  ...TORSION_FOUNDATION_EQUATIONS
 ]);
