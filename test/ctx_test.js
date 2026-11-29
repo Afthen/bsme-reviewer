@@ -381,10 +381,11 @@ describe("fulfill new context tools", () => {
     assert.match(await fulfill("FAILURES no_such_topic_xyz"), /Unknown topic "no_such_topic_xyz"/);
   });
 
-  test("HYGIENE checks topic schema orphans and degree symbols", async () => {
+  test("HYGIENE checks canonical equation nodes without false orphan reports", async () => {
     const out = await fulfill("HYGIENE diesel_cycle");
     assert.match(out, /Auditing hygiene/);
     assert.match(out, /Hygiene Status:/);
+    assert.doesNotMatch(out, /Orphan variable declared/);
   });
 
   test("AUDIT-LATEX flags formatting inconsistencies in raw string or topic", async () => {
