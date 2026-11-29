@@ -101,7 +101,7 @@ export function restate(S, tokens, unitsByTok, varsDb, sys) {
 
 export function collectSteps(topic, sys, S) {
   const steps = [];
-  for (const rel of topic.relations) {
+  for (const rel of topic.solverRelations) {
     const v = rel.variants?.[sys] || null;
     const baseFormula = v?.baseFormula || rel.baseFormula;
     const nodes = v?.nodes || rel.nodes;
