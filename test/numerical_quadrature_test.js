@@ -59,7 +59,8 @@ test("rule coefficients are composed from panel descriptors rather than per-meth
   assert.deepEqual(quadratureCoefficients("simpson_3_8", 6).coefficients, [1, 3, 3, 2, 3, 3, 1]);
   assert.deepEqual(quadratureCoefficients("boole", 8).coefficients, [7, 32, 12, 32, 14, 32, 12, 32, 7]);
 });
-\ntest("quadrature rejects invalid methods, grids, sample values, and interval counts", () => {
+
+test("quadrature rejects invalid methods, grids, sample values, and interval counts", () => {
   assert.throws(() => quadratureCoefficients("simpson_1_3", 3), RangeError);
   assert.throws(() => quadratureCoefficients("simpson_3_8", 4), RangeError);
   assert.throws(() => quadratureCoefficients("boole", 6), RangeError);
