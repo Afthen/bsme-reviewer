@@ -67,7 +67,7 @@ export function inverseMasteryProbabilities(masteries = []) {
 function topicMasteryStats(topic, getMasteryFor) {
   const candidate = getMasteryFor(topic);
   const getMastery = typeof candidate === "function" ? candidate : () => 0;
-  const material = (Array.isArray(topic.equations) ? topic.equations : (Array.isArray(topic.relations) ? topic.relations : []))
+  const material = (Array.isArray(topic.equations) ? topic.equations : [])
     .map(equation => ({ equation, topic }));
   return summarizeMasteryMaterial(material, getMastery);
 }
