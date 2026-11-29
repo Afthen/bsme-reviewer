@@ -17,10 +17,8 @@ import {
   shuffleArray
 } from "../mcq/engine.js";
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
-import {
-  createMcqTimer, formatClock, secondsToDigitBuffer, formatDigitBuffer,
-  digitBufferToSeconds, formatTimeTrimmed
-} from "./mcq_timer.js";
+import { createMcqTimer, formatClock } from "./mcq_timer.js";
+import { renderMcqSetupView } from "./mcq_setup_view.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const DECADE_1_MULTS = [1, 1.5, 2, 2.5, 5, 7.5];
@@ -288,141 +286,6 @@ function returnToSetup() {
   renderMcqShell();
 }
 
-function buildPillGroup(max, currentVal, onSelect) {
-  const group = document.createElement("div");
-  group.className = "mcq-pill-group";
-  const steps = getBatchSteps(max);
-
-  steps.forEach(step => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `mcq-count-pill ${currentVal === step ? "active" : ""}`;
-    btn.textContent = step === max ? "All" : String(step);
-    btn.addEventListener("click", () => {
-      Array.from(group.children).forEach(el => el.classList.remove("active"));
-      btn.classList.add("active");
-      onSelect(step);
-    });
-    group.appendChild(btn);
-  });
-
-  return group;
-}
-
-function buildBatchCountSection(onAnyChange) {
-  const wrap = document.createElement("div");
-  wrap.className = "mcq-pill-rows";
-
-  if (mcqMode === "study") {
-    const totalAvail = getTotalAvailableQuestions();
-    const row = document.createElement("div");
-    row.className = "mcq-set-pill-row";
-
-    const label = document.createElement("span");
-    label.className = "mcq-set-row-name";
-    label.textContent = activeSets.length === 1 ? activeSets[0].title : "All Selected Sets";
-
-    const group = buildPillGroup(totalAvail, studyBatchSize, val => {
-      studyBatchSize = val;
-      onAnyChange();
-    });
-
-    row.append(label, group);
-    wrap.appendChild(row);
-    return wrap;
-  }
-
-  // Exam Mode: per-set aligned pill rows
-  activeSets.forEach(s => {
-    const max = getSetMax(s);
-    const row = document.createElement("div");
-    row.className = "mcq-set-pill-row";
-
-    const nameEl = document.createElement("span");
-    nameEl.className = "mcq-set-row-name";
-    nameEl.textContent = s.title;
-    nameEl.title = s.title;
-
-    const group = buildPillGroup(max, setCounts[s.id], val => {
-      setCounts[s.id] = val;
-      onAnyChange();
-    });
-
-    row.append(nameEl, group);
-    wrap.appendChild(row);
-  });
-
-  return wrap;
-}
-
-function createTimerInputBlock(mode) {
-  const wrap = document.createElement("div");
-  wrap.className = "mcq-timer-field-wrap";
-
-  const getSec = () => (mode === "study" ? studyTimerSeconds : examTimerSeconds);
-  const setSec = v => {
-    const clamped = Math.max(0, Math.min(mode === "study" ? 5999 : 359999, v));
-    if (mode === "study") studyTimerSeconds = clamped;
-    else examTimerSeconds = clamped;
-  };
-
-  let digitBuf = secondsToDigitBuffer(getSec(), mode);
-  let isFocused = false;
-
-  const input = document.createElement("input");
-  input.type = "text";
-  input.inputMode = "numeric";
-  input.className = `mcq-timer-input ${getSec() === 0 ? "is-off" : ""}`;
-  input.value = formatTimeTrimmed(getSec());
-  input.setAttribute("aria-label", mode === "study" ? "Timer per question" : "Total exam timer");
-
-  const sub = document.createElement("span");
-  sub.className = "mcq-timer-sublabel";
-  sub.textContent = mode === "study" ? "per question" : "total";
-
-  input.addEventListener("focus", () => {
-    isFocused = true;
-    digitBuf = secondsToDigitBuffer(getSec(), mode);
-    input.classList.remove("is-off");
-    input.value = formatDigitBuffer(digitBuf, mode);
-    queueMicrotask(() => {
-      const len = input.value.length;
-      input.setSelectionRange(len, len);
-    });
-  });
-
-  input.addEventListener("keydown", e => {
-    if (!isFocused) return;
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-
-    if (/^[0-9]$/.test(e.key)) {
-      e.preventDefault();
-      digitBuf = digitBuf.slice(1) + e.key;
-      input.value = formatDigitBuffer(digitBuf, mode);
-    } else if (e.key === "Backspace" || e.key === "Delete") {
-      e.preventDefault();
-      digitBuf = "0" + digitBuf.slice(0, -1);
-      input.value = formatDigitBuffer(digitBuf, mode);
-    } else if (e.key === "Enter" || e.key === "Escape") {
-      e.preventDefault();
-      input.blur();
-    } else if (e.key !== "Tab") {
-      e.preventDefault();
-    }
-  });
-
-  input.addEventListener("blur", () => {
-    isFocused = false;
-    const totalSec = digitBufferToSeconds(digitBuf, mode);
-    setSec(totalSec);
-    const saved = getSec();
-    input.value = formatTimeTrimmed(saved);
-    input.classList.toggle("is-off", saved === 0);
-  });
-
-  wrap.append(input, sub);
-  return wrap;
-}
 
 function renderMcqShell() {
   const view = document.getElementById("view-mcq");
@@ -513,113 +376,44 @@ function renderActiveToolbar() {
 }
 
 function renderSetupView(stage) {
-  stage.innerHTML = "";
-
   const totalAvail = getTotalAvailableQuestions();
   let totalSeen = 0;
   let weightedMastery = 0;
-  for (const s of activeSets) {
-    const stats = getSetStats(s);
+  for (const set of activeSets) {
+    const stats = getSetStats(set);
     totalSeen += stats.seen;
-    weightedMastery += getSetMastery(s) * getSetMax(s);
+    weightedMastery += getSetMastery(set) * getSetMax(set);
   }
-  const avgMasteryPct = totalAvail > 0 ? Math.round((weightedMastery / totalAvail) * 100) : 0;
-  const unseen = Math.max(0, totalAvail - totalSeen);
 
-  const card = document.createElement("div");
-  card.className = "mcq-setup-card";
-
-  const header = document.createElement("div");
-  header.className = "mcq-setup-header";
-
-  const title = document.createElement("h2");
-  title.className = "mcq-setup-title";
-  title.textContent = "Quiz Setup";
-
-  const sub = document.createElement("p");
-  sub.className = "mcq-setup-subtitle";
-  sub.textContent = `${activeSets.length} set${activeSets.length === 1 ? "" : "s"} selected · ${totalAvail} questions (${unseen} unseen · ${avgMasteryPct}% mastery)`;
-
-  header.append(title, sub);
-  card.appendChild(header);
-
-  const modeSection = document.createElement("div");
-  modeSection.className = "mcq-setup-section";
-
-  const modeLabel = document.createElement("div");
-  modeLabel.className = "mcq-setup-label";
-  modeLabel.textContent = "Mode";
-
-  const modeGrid = document.createElement("div");
-  modeGrid.className = "mcq-mode-cards";
-
-  const modes = [
-    {
-      id: "study",
-      title: "Study Mode",
-      desc: "One question at a time with instant feedback, mastery status, and keyboard shortcuts."
+  renderMcqSetupView(stage, {
+    mode: mcqMode,
+    sets: activeSets,
+    totalAvailable: totalAvail,
+    totalSeen,
+    averageMasteryPercent: totalAvail > 0
+      ? Math.round((weightedMastery / totalAvail) * 100)
+      : 0,
+    unseen: Math.max(0, totalAvail - totalSeen),
+    getSelectedQuestionCount,
+    getBatchSteps,
+    getSetMax,
+    studyBatchSize,
+    setStudyBatchSize(value) { studyBatchSize = value; },
+    getSetCount(id) { return setCounts[id] || 0; },
+    setSetCount(id, value) { setCounts[id] = value; },
+    getTimerSeconds(mode) {
+      return mode === "study" ? studyTimerSeconds : examTimerSeconds;
     },
-    {
-      id: "exam",
-      title: "Exam Mode",
-      desc: "Scrollable full sheet with clean letter choices. Grade all answers at the end."
-    }
-  ];
-
-  modes.forEach(m => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `mcq-mode-card ${mcqMode === m.id ? "active" : ""}`;
-    btn.innerHTML = `<span class="mcq-mode-card-title">${m.title}</span><span class="mcq-mode-card-desc">${m.desc}</span>`;
-    btn.addEventListener("click", () => {
-      if (mcqMode === m.id) return;
-      mcqMode = m.id;
+    setTimerSeconds(mode, value) {
+      if (mode === "study") studyTimerSeconds = value;
+      else examTimerSeconds = value;
+    },
+    onModeChange(mode) {
+      mcqMode = mode;
       renderSetupView(stage);
-    });
-    modeGrid.appendChild(btn);
+    },
+    onStart: () => startNewMcqBatch()
   });
-
-  modeSection.append(modeLabel, modeGrid);
-  card.appendChild(modeSection);
-
-  const countSection = document.createElement("div");
-  countSection.className = "mcq-setup-section";
-
-  const countHeader = document.createElement("div");
-  countHeader.className = "mcq-setup-section-head";
-
-  const countLabel = document.createElement("span");
-  countLabel.className = "mcq-setup-label";
-  countLabel.textContent = mcqMode === "study" ? "Questions" : "Questions per Set";
-
-  const totalBadge = document.createElement("span");
-  totalBadge.className = "mcq-count-total-badge";
-  totalBadge.textContent = `Total: ${getSelectedQuestionCount()}`;
-
-  countHeader.append(countLabel, totalBadge);
-  countSection.appendChild(countHeader);
-  countSection.appendChild(buildBatchCountSection(() => {
-    totalBadge.textContent = `Total: ${getSelectedQuestionCount()}`;
-  }));
-  card.appendChild(countSection);
-
-  const bottomRow = document.createElement("div");
-  bottomRow.className = "mcq-setup-bottom";
-
-  const timerWrap = document.createElement("div");
-  timerWrap.className = "mcq-setup-timer-group";
-  timerWrap.appendChild(createTimerInputBlock(mcqMode));
-
-  const btnStart = document.createElement("button");
-  btnStart.type = "button";
-  btnStart.className = "btn-generate-next";
-  btnStart.disabled = getSelectedQuestionCount() === 0;
-  btnStart.textContent = mcqMode === "study" ? "Start Study Session" : "Start Exam";
-  btnStart.addEventListener("click", () => startNewMcqBatch());
-
-  bottomRow.append(timerWrap, btnStart);
-  card.appendChild(bottomRow);
-  stage.appendChild(card);
 }
 
 function renderQuestionMedia(item) {
