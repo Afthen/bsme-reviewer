@@ -388,6 +388,46 @@ test("Demand hierarchy schema and equations support additional levels and branch
   assert.ok(Math.abs(data.values.DF_n9 - 250 / 220) < 1e-12);
 });
 
+test("Demand hierarchy traversal is depth-independent and rejects invalid topology", () => {
+  let root = { id: "leaf", name: "Leaf", peakLoad: 1000 };
+  const depth = 3000;
+  for (let index = depth - 1; index >= 0; index--) {
+    root = {
+      id: "node_" + index,
+      name: "Node " + index,
+      peakLoad: 1000,
+      children: [root]
+    };
+  }
+  const flattened = flattenDemandHierarchy(root);
+  assert.equal(flattened.nodes.length, depth + 1);
+  const result = createDemandHierarchySystem(root, () => 0.8);
+  assert.equal(result.rootPeak, 1000);
+  assert.equal(result.values.P_sum_n0, 1000);
+  assert.equal(result.values.DF_n0, 1);
+
+  const cyclic = { id: "cycle", name: "Cycle", children: [] };
+  cyclic.children.push(cyclic);
+  assert.throws(() => flattenDemandHierarchy(cyclic), TypeError);
+
+  const shared = { id: "shared", name: "Shared" };
+  assert.throws(() => flattenDemandHierarchy({
+    id: "root", name: "Root",
+    children: [
+      { id: "left", name: "Left", children: [shared] },
+      { id: "right", name: "Right", children: [shared] }
+    ]
+  }), TypeError);
+
+  assert.throws(() => flattenDemandHierarchy({
+    id: "root", name: "Root",
+    children: [
+      { id: "duplicate", name: "One" },
+      { id: "duplicate", name: "Two" }
+    ]
+  }), TypeError);
+});
+
 test("Load, capacity, reserve, and diversity metrics reconcile", async () => {
   const state = (await loadTopic("powerplant_design_variable_loads")).createSystem({sys:"SI"});
   const count = state.N_intervals;
