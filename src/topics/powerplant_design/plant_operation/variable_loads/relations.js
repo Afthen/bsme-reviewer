@@ -3,6 +3,8 @@
  */
 import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
 import {
+  commonQuadratureIntervalMultiple,
+  DEFAULT_QUADRATURE_METHOD,
   quadratureCoefficients,
   QUADRATURE_RULES
 } from "../../../../core/numerical_quadrature.js";
@@ -83,9 +85,9 @@ export function createQuadratureRelation(count, method) {
 }
 
 export function createVariableLoadsRelations(
-  count = 12,
+  count = commonQuadratureIntervalMultiple(),
   hierarchy = DEFAULT_DEMAND_HIERARCHY,
-  method = "simpson_1_3"
+  method = DEFAULT_QUADRATURE_METHOD
 ) {
   if (!Number.isSafeInteger(count) || count < 1) {
     throw new RangeError("A sampled load curve requires a positive safe-integer interval count.");
