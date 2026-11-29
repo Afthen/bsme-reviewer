@@ -68,19 +68,19 @@ export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_shaft_cr_omega_d",
     name: "Dunkerley Critical Angular Speed from Frequency",
-    canonicalTex: "\omega_D = f_D",
+    canonicalTex: "\\omega_D = f_D",
     formula: "omega_D = f_D"
   }),
   defineRelation({
     id: "eq_shaft_cr_nd",
     name: "Dunkerley Critical Speed (RPM)",
-    canonicalTex: "\omega_D = n_D",
+    canonicalTex: "\\omega_D = n_D",
     formula: "omega_D = n_D"
   }),
   defineRelation({
     id: "eq_shaft_cr_fop",
     name: "Operating Rotational Frequency",
-    canonicalTex: "\omega = f_{op}",
+    canonicalTex: "\\omega = f_{op}",
     formula: "omega = f_op"
   }),
   defineRelation({
@@ -98,7 +98,7 @@ export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_shaft_cr_fu",
     name: "Centrifugal Unbalance Force",
-    canonicalTex: "F_u = m_1 e_u \omega^2",
+    canonicalTex: "F_u = m_1 e_u \\omega^2",
     formula: "F_u = m_1 * e_unb * (omega^2)"
   }),
   defineRelation({
