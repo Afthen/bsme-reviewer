@@ -5,6 +5,7 @@
  */
 
 import { THICK_WALLED_CYLINDERS_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createThickWalledCylindersSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -37,11 +38,11 @@ export function createThickWalledCylindersSystem({ sys = "SI" } = {}) {
     sigma_L = (p_i * ri2) / diff; // 3333.33 psi
     tau_max_i = (sigma_t_i + sigma_r_i) / 2; // 13333.33 psi
 
-    const sig_to_ksi = sigma_t_o / 1000.0; // 6.66667 ksi
+    const sig_to_ksi = convertUnitValue(sigma_t_o, "psi", "ksi"); // 6.66667 ksi
     u_o = (r_o * sig_to_ksi) / E; // 0.0018079 in
     delta_D_o = 2 * u_o; // 0.0036158 in
 
-    const sig_ti_ksi = sigma_t_i / 1000.0; // 16.66667 ksi
+    const sig_ti_ksi = convertUnitValue(sigma_t_i, "psi", "ksi"); // 16.66667 ksi
     n_s = S_y / sig_ti_ksi; // 3.90
     sigma_allow = S_y / n_s; // 16.66667 ksi
 
@@ -75,7 +76,7 @@ export function createThickWalledCylindersSystem({ sys = "SI" } = {}) {
     sigma_L = (p_i * ri2) / diff; // 20 MPa
     tau_max_i = (sigma_t_i + sigma_r_i) / 2; // 80 MPa
 
-    const E_MPa = E * 1000.0; // 205000 MPa
+    const E_MPa = convertUnitValue(E, "GPa", "MPa"); // 205000 MPa
     u_o = (r_o * sigma_t_o) / E_MPa; // 0.039024 mm
     delta_D_o = 2 * u_o; // 0.078049 mm
 
