@@ -15,6 +15,6 @@ export const dieselCycleTopic = Object.freeze({
   categoryPath: Object.freeze(["Internal Combustion Engines"]),
   noun: "ideal air-standard Diesel cycle",
   varsDb: DIESEL_CYCLE_VARS_DB,
-  relations: DIESEL_CYCLE_RELATIONS,
+  equations: DIESEL_CYCLE_RELATIONS,
   createSystem: createDieselCycleSystem
 });
