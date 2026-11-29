@@ -132,6 +132,22 @@ export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
   return summaries;
 }
 
+function nodeIsExpanded(node) {
+  if (expandedNodes.has(node.id)) return true;
+  if (collapsedNodes.has(node.id)) return false;
+  return node.type !== "topic";
+}
+
+function setNodeExpanded(node, expanded) {
+  if (expanded) {
+    collapsedNodes.delete(node.id);
+    expandedNodes.add(node.id);
+  } else {
+    expandedNodes.delete(node.id);
+    collapsedNodes.add(node.id);
+  }
+}
+
 /**
  * Render the unified hierarchy. Checkbox changes are emitted as a complete
  * selected topic-id list; ancestor checkboxes are derived and indeterminate.
