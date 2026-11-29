@@ -72,7 +72,7 @@ export function createVariableLoadsRelations(count = 3, groupCount = 3) {
   const individualPeakSum = defineRelation({
     id: "eq_load_individual_peak_sum",
     name: "Sum of Individual Maximum Demands",
-    canonicalTex: "\\sum_{i=1}^{n}P_{max,i}",
+    canonicalTex: "P_{sum,max}=\\\\sum_{i=1}^{n}P_{max,i}",
     formula: "Sum_Max_Loads = sum(P_individual_max_i)",
     count: groupCount
   });
