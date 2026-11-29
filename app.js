@@ -346,6 +346,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   customMcqManifests = await listCustomManifests();
   initDropdownShell();
   initSidebarView([], () => 0, []);
+  document.addEventListener("bsme:sidebar-opened", () => {
+    ensureEquationManifest().catch(error => {
+      console.error("Could not load equation mastery inventory:", error);
+    });
+  });
   initTopicMasteryTree({
     manifest: TOPIC_MANIFEST,
     topics: TOPIC_FORMULA_MANIFEST,
