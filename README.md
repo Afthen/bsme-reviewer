@@ -519,7 +519,7 @@ The exact threshold and hop schedule are defined in `src/mastery/constants.js`; 
 New topic leaves should follow the repository's **4-file Domain Architecture** under `src/topics/<subject>/<category_path...>/<topic_name>/` (category folders may be nested to any depth). New material must be mathematically closed, unit-coherent, and independently verifiable against textbook ground truth. The optional `categoryPath` array carries that hierarchy into selectors and the recursive mastery tree; legacy `category` remains the top-level category for compatibility.
 
 ```text
-src/topics/<subject>/<category>/<topic_name>/  # optional category segment
+src/topics/<subject>/<category_path...>/<topic_name>/  # category folders may be nested
 ├── index.js       # Topic manifest, categorization, and engine wiring
 ├── schema.js      # Scoped variable dictionary (dimensions, units, aliases)
 ├── relations.js   # Invertible physics relations (nodes, baseFormula, canonicalTex)

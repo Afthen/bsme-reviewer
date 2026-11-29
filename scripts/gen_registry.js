@@ -111,7 +111,7 @@ export async function loadTopic(id) {
   const relations = Array.isArray(loadedTopic.relations)
     ? Object.freeze(loadedTopic.relations.map(rel => {
       if (!rel || typeof rel !== "object") return rel;
-      return Object.freeze({
+      return {
         ...rel,
         subject: rel.subject || loadedTopic.subject,
         category: rel.category || loadedTopic.category,
@@ -120,7 +120,7 @@ export async function loadTopic(id) {
           : (loadedTopic.category ? [loadedTopic.category] : [])),
         topicId: rel.topicId || loadedTopic.id,
         topicTitle: rel.topicTitle || loadedTopic.title
-      });
+      };
     }))
     : loadedTopic.relations;
   const topic = Object.freeze({ ...loadedTopic, relations });
