@@ -111,7 +111,9 @@ export function createVariableLoadsRelations(
   });
 
   const economics = createPlantEconomicsRelations({
-    quadratureRelationId: "eq_load_quadrature_" + selectedMethod
+    quadratureRelationId: "eq_load_quadrature_" + selectedMethod,
+    periodDurationRelationId: "eq_load_period_duration",
+    demandSumRelationId: "eq_load_demand_sum__node0"
   });
 
   return compileRelations([
