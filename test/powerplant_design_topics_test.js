@@ -135,6 +135,11 @@ test("Combustion ground truth closes C/H/O/S balances and dry-product mole fract
   assert.ok(Math.abs(s.m_f-s.n_fuel*s.M_fuel)<1e-12);
   assert.ok(Math.abs(s.m_air/s.m_f-s.AFR)<1e-12);
   assert.ok(s.lambda>1 && s.AFR>0);
+  assert.ok(Math.abs(s.n_N2_st-s.r_N2_O2*s.n_O2_st)<1e-12);
+  assert.ok(Math.abs(s.m_air_st/s.m_f-s.AFR_st)<1e-12);
+  assert.ok(Math.abs(s.AFR/s.AFR_st-s.lambda)<1e-10);
+  assert.ok(Math.abs(s.excess_air_ratio-(s.lambda-1))<1e-12);
+  assert.ok(Math.abs(s.y_CO2_wet+s.y_H2O_wet+s.y_O2_wet+s.y_N2_wet+s.y_SO2_wet-1)<1e-12);
 });
 
 test("Load curves instantiate arbitrary interval counts without a fixed three-period schema", async () => {
