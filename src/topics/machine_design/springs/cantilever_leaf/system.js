@@ -8,7 +8,7 @@ import { CANTILEVER_LEAF_VARS_DB } from "./schema.js";
 export function createCantileverLeafSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
 
-  let F, L, delta, S, n_leaves, b, t, E, k, _u;
+  let F, L, delta, S, n_leaves, b, t, E, k, M, I, Z, SPE, _u;
 
   if (isUS) {
     // Problem 4 exact values: 6-leaf steel, 13 in long, 375 lb, delta = 1.25 in, S = 50,000 psi
@@ -24,10 +24,15 @@ export function createCantileverLeafSystem({ sys = "SI" } = {}) {
     // S = 6*F*L / (n*b*t^2) => b = 6*F*L / (n*S*t^2)
     b = (6 * F * L) / (n_leaves * S * Math.pow(t, 2)); // ~1.926 in
     k = F / delta; // 300 lb/in
+    M = F * L; // lb-in
+    I = (n_leaves * b * Math.pow(t, 3)) / 12; // in^4
+    Z = I / (t / 2); // in^3
+    SPE = 0.5 * F * delta; // in-lb
 
     _u = {
-      F: "lb", delta: "in", S: "psi", L: "in",
-      b: "in", t: "in", n_leaves: "dimless", E: "psi", k: "lb/in"
+      F: "lb_f", delta: "in", S: "psi", L: "in",
+      b: "in", t: "in", n_leaves: "dimless", E: "psi", k: "lb_f/in",
+      SPE: "in-lb", M: "lb-in", I: "in^4", Z: "in^3"
     };
   } else {
     // SI metric counterpart
@@ -42,10 +47,15 @@ export function createCantileverLeafSystem({ sys = "SI" } = {}) {
     t = (S * Math.pow(L, 2)) / (delta * E_mmpa); // mm
     b = (6 * F * L) / (n_leaves * S * Math.pow(t, 2)); // mm
     k = F / delta; // N/mm
+    M = (F * L) / 1000; // N-m
+    I = (n_leaves * b * Math.pow(t, 3)) / 12; // mm^4
+    Z = I / (t / 2); // mm^3
+    SPE = (0.5 * F * delta) / 1000; // J
 
     _u = {
       F: "N", delta: "mm", S: "MPa", L: "mm",
-      b: "mm", t: "mm", n_leaves: "dimless", E: "GPa", k: "N/mm"
+      b: "mm", t: "mm", n_leaves: "dimless", E: "GPa", k: "N/mm",
+      SPE: "J", M: "N-m", I: "mm^4", Z: "mm^3"
     };
   }
 
@@ -54,5 +64,5 @@ export function createCantileverLeafSystem({ sys = "SI" } = {}) {
     _names[key] = meta.nameAliases?.[0] || meta.name;
   }
 
-  return { sys, F, delta, S, L, b, t, n_leaves, E, k, _names, _u };
+  return { sys, F, delta, S, L, b, t, n_leaves, E, k, M, I, Z, SPE, _names, _u };
 }
