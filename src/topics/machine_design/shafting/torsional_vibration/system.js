@@ -41,7 +41,7 @@ export function createShaftTorsionalVibSystem({ sys = "SI" } = {}) {
     k_t2 = (G_psi * J_2) / L_2; // lb_f-in/rad
     k_teq = 1 / (1 / k_t1 + 1 / k_t2); // lb_f-in/rad
 
-    // Convert I_eq (lb_m*ft^2) to lb_f-in*s^2: * 144 / (gc * 12) = * 12 / gc
+    // Convert mass inertia to force-based inertia through the registered unit definitions.
     const I_eq_lbf_in_s2 = convertUnitValue(I_eq, "lb_m*ft^2", "lb_f*in*s^2");
     omega_nt = Math.sqrt((G_psi * J_1) / (L_eq * I_eq_lbf_in_s2)); // rad/s
     f_nt = convertUnitValue(omega_nt, "rad/s", "Hz"); // Hz
