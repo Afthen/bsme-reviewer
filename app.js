@@ -553,7 +553,7 @@ async function generateNewProblem() {
   }
 
   clearSelectionPrompt();
-  const topic = pickWeakestTopic(pool, masteryFor) || pool[0];
+  const topic = pickWeakestTopic(pool, masteryFor, TOPIC_MANIFEST) || pool[0];
   currentTopic = topic;
   currentProblem = generateProblem(topic, masteryFor(topic));
   saveProblemSession(topic.id, currentProblem);
