@@ -141,7 +141,7 @@ export async function loadTopic(id) {
       auditStatuses.some(status => status !== "consistent");
     const classification = strictDimensionalMismatch
       ? "empirical"
-      : (equation.classification || (strictContracts ? "empirical" : "universal"));
+      : (equation.classification || "universal");
     return Object.freeze({
       ...equation,
       classification,
