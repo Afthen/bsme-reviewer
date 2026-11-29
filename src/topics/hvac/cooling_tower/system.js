@@ -4,6 +4,7 @@
  */
 
 import { TOWER_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../cas/units/index.js";
 import { sampleSystemMode } from "../../../core/unit_sampler.js";
 
 export function createCoolingTowerSystem({ sys = null } = {}) {
