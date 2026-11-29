@@ -507,7 +507,7 @@ $$\%_{ip} = \cfrac{Q_{ip}}{Q_f} = \cfrac{5{,}186{,}450 \, \cfrac{\cancel{\text{B
 
 ## 7. Direction-Agnostic Synthesis & Natural Cognitive Fading
 
-### 7.1 Relation-graph problem construction
+### 7.1 Solver-graph problem construction
 
 Topics provide a variable schema, a canonical equation inventory, and a `createSystem` ground-truth generator. The shared problem engine projects solver-capable equations into the active unit-system context to construct solvable paths and choose problem deliverables; topics should not encode a fixed sequence of givens and goals.
 
@@ -519,14 +519,14 @@ Topics provide a variable schema, a canonical equation inventory, and a `createS
 
 - **Lower mastery:** Problems generally expose more intermediate prompts and use shorter paths, providing more scaffolding.
 - **Higher mastery:** The engine can use longer relation chains and hide mastered intermediate steps from the learner-facing prompt/solution flow, leaving the active deliverable to be solved.
-- **Evidence isolation:** Topic, category, and subject labels organize progress summaries; they do not create attempt records or transfer scores to every equation in that branch. Formula variants share evidence only through an explicit common `masteryId`.
+- **Evidence isolation:** Topic, category, and subject labels organize progress summaries; they do not create attempt records or transfer scores to every equation in that branch. Equation variants share evidence only through an explicit common `masteryId`.
 - **Prerequisite transfer:** Correct synthesis can reinforce, and failures can penalize, only the explicit prerequisite equation IDs in the solution graph. Each prerequisite receives at most one such transfer update per generated problem.
 - **Calibrated score:** Recent observed attempts are weighted by recency without padding missing slots as failures. The estimate is shrunk toward a neutral 50% prior according to evidence confidence (six pseudo-observations); unseen records remain unassessed in the UI and contribute no fabricated score to mastery summaries.
 - **Decay clock:** Topic/common ticks advance once on the first submitted or revealed solution step in a generated problem. Generating, refreshing, restoring, or skipping an untouched problem never advances the clock; all later answer fields in that problem share the same tick. The v2→v3 migration resets legacy tick ages once while preserving all attempt histories, because old ticks included refreshes and skips.
 
 The exact threshold and hop schedule are defined in `src/mastery/constants.js`; inspect that source before changing thresholds or describing a precise percentage. Use `PROBLEM-STEPS` and the mastery tests to verify user-visible behavior.
 
-The exact threshold and hop schedule are defined in `src/mastery/constants.js`; inspect that source before changing thresholds or describing a precise percentage. Use `PROBLEM-STEPS` and the mastery tests to verify user-visible behavior.
+
 
 ---
 
@@ -563,7 +563,7 @@ New topic leaves should follow the repository's **4-file Domain Architecture** u
 src/topics/<subject>/<category_path...>/<topic_name>/
 ├── index.js       # Topic manifest and engine wiring
 ├── schema.js      # Scoped variable dictionary (dimensions, units, aliases)
-├── equations.js   # Canonical equation inventory (solver-capable and derivation-only)
+├── relations.js   # Canonical equation inventory (solver-capable and derivation-only)
 └── system.js      # Independent ground truth generator ({ sys } => SystemState)
 \`\`\`
 
@@ -575,7 +575,7 @@ src/topics/<subject>/<category_path...>/<topic_name>/
  * (omit <category> for standalone topics)
  */
 import { MY_TOPIC_VARS_DB } from "./schema.js";
-import { MY_TOPIC_EQUATIONS } from "./equations.js";
+import { MY_TOPIC_EQUATIONS } from "./relations.js";
 import { createMyTopicSystem } from "./system.js";
 
 export const myTopic = Object.freeze({
@@ -899,13 +899,13 @@ The review was based on responsibility, state ownership, and dependency directio
 - **Intentionally retained cohesive engines:** `src/core/derivation.js` owns AST-driven aligned derivation; `src/cas/units/scales.js` owns canonical scale/pairwise/compound conversion representation; and `src/cas/units/analysis.js` owns AST-based dimensional and temperature-aware unit analysis. Their operations share the same invariants and data model, so length alone is not a reason to subdivide them.
 - **Intentionally retained composition root:** `app.js` owns app-level selection and persistence and coordinates UI/domain modules. It should know that these features exist, but their internal rendering and domain algorithms live in the respective modules.
 
-This list is a human architectural review snapshot, not a permanent whitelist. Revisit it when responsibilities or dependency directions change. CI protects observable invariants and contracts; it does not try to algorithmically classify God files. Shared formula identities remain separate topic-tree leaves where their topic-specific decay context differs, so the aggregation never incorrectly deduplicates by mastery key alone.
+This list is a human architectural review snapshot, not a permanent whitelist. Revisit it when responsibilities or dependency directions change. CI protects observable invariants and contracts; it does not try to algorithmically classify God files. Shared equation identities remain separate topic-tree leaves where their topic-specific decay context differs, so the aggregation never incorrectly deduplicates by mastery key alone.
 
 ## Architecture invariants and responsibility boundaries
 
 - **One taxonomy:** topic folders are canonical; `TOPIC_MANIFEST` is their generated runtime projection. Relations do not create, repair, or carry topic categories.
 - **One selection owner:** application state owns selected topic IDs and persistence. UI components emit proposed changes and render the supplied state.
-- **One mastery aggregation:** each formula leaf is evaluated once per tree refresh in its owning topic context (shared equations can have topic-specific decay); parent summaries are post-order projections, never separately stored mastery records.
+- **One mastery aggregation:** each equation leaf is evaluated once per tree refresh in its owning topic context (shared equations can have topic-specific decay); parent summaries are post-order projections, never separately stored mastery records.
 - **Lightweight mastery metadata:** `TOPIC_EQUATION_MANIFEST` contains equation identity, display name, canonical display representation, mastery eligibility, and solver capability only. It is generated from source topic modules so the mastery tree does not need full schemas or system factories.
 - **Lazy problem modules:** complete topic modules are loaded only for selected topics needed by problem generation/restoration. Exhaustive validation tools may still load all topics.
 - **Generated artifacts:** generated registries are derived outputs; topic source leaves and the registry generator are authoritative.
