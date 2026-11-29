@@ -3,6 +3,7 @@
  * Collar friction is omitted to match the relation model.
  */
 import { SQUARE_POWER_SCREW_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../../cas/units/index.js";
 
 export function createSquarePowerScrewSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
