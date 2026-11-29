@@ -11,7 +11,7 @@ export function createCouplingBaseState({ sys = "SI" } = {}) {
   const P = isUS ? 25.0 : 20.0;
   const power_W = convertUnitValue(P, isUS ? "hp" : "kW", "W");
   const T = isUS
-    ? convertUnitValue(P, "hp", "lb_f-in/s") / omega
+    ? Number((convertUnitValue(P, "hp", "lb_f-in/s") / omega).toPrecision(7))
     : power_W / omega;
   const K_s = 1.25;
   const T_des = K_s * T;
