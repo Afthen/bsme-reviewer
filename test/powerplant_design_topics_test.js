@@ -176,8 +176,7 @@ test("Load curves scale across all quadrature rules and arbitrary interval count
         assert.ok(Math.abs(state.E_total - expectedEnergy) <= Math.abs(expectedEnergy) * 1e-10);
         assert.equal(state.N_intervals, count);
         assert.equal(state.Hours_Period, count * state.dt);
-        assert.equal(state.P_0, state.Max_Load);
-        assert.equal(state["P_" + count], state.Max_Load);
+        assert.equal(Math.max(...samples), state.Max_Load);
         assert.ok(state.Avg_Load > 0 && state.Avg_Load < state.Max_Load);
         assert.ok(state.Rated_Cap > state.Max_Load);
         assert.ok(state.E_max > state.E_total);
@@ -206,6 +205,7 @@ test("Load-curve equations expose all four methods and their required sampling r
   const cfEnergy = topic.equations.find(item => item.id === "eq_pe_cf_energy");
   const cfAverage = topic.equations.find(item => item.id === "eq_pe_cf_average");
   const reserve = topic.equations.find(item => item.id === "eq_pe_rop");
+  assert.equal(topic.equations.some(item => item.id === "eq_load_peak_sample"), false);
   assert.equal(energy.canonicalTex, "E_{actual}=\\int_{t_0}^{t_1}P(t)\\,dt=P_{avg}T");
   assert.equal(period.baseFormula, "Hours_Period = N_intervals * dt");
   assert.equal(average.baseFormula, "Avg_Load = E_total / Hours_Period");
