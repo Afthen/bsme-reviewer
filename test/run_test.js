@@ -36,7 +36,14 @@ import {
   valueToCoherentBase,
   formatValueInUnit
 } from "../src/cas/units/definitions.js";
-import { getOklabMasteryColor } from "../src/ui/mastery_colors.js";
+import {
+  MASTERY_TEMP_LOW_K,
+  MASTERY_TEMP_HIGH_K,
+  blackbodyLinearRgb,
+  masteryToKelvin,
+  getMasteryOklab,
+  getOklabMasteryColor
+} from "../src/ui/mastery_colors.js";
 import { runMcqTests } from "./mcq_test.js";
 
 const ALL_TOPICS = await loadAllTopics();
@@ -602,11 +609,52 @@ describe("Thermodynamic Specific Energy & Oklab Gradient Contracts", () => {
     assert.equal(db.W_net.symbol, "w_{net}");
   });
 
-  test("getOklabMasteryColor generates valid oklab(L a b) values across spectrum", () => {
-    const c0 = getOklabMasteryColor(0.0);
-    const c10 = getOklabMasteryColor(1.0);
-    assert.ok(c0.startsWith("oklab("));
-    assert.ok(c10.startsWith("oklab("));
+  test("blackbody mastery ramp is bounded, finite, and ordered from warm to white", () => {
+    assert.equal(MASTERY_TEMP_LOW_K, 1000);
+    assert.equal(MASTERY_TEMP_HIGH_K, 6500);
+    assert.equal(masteryToKelvin(0), MASTERY_TEMP_LOW_K);
+    assert.ok(Math.abs(masteryToKelvin(1) - MASTERY_TEMP_HIGH_K) < 1e-9);
+    assert.equal(masteryToKelvin(-1), MASTERY_TEMP_LOW_K);
+    assert.ok(Math.abs(masteryToKelvin(2) - MASTERY_TEMP_HIGH_K) < 1e-9);
+    assert.ok(Math.abs(masteryToKelvin(0.5) - 1733.3333333333333) < 1e-9);
+
+    const samples = 256;
+    let previousTemperature = -Infinity;
+    let previousLightness = -Infinity;
+    const miredStep = (1e6 / MASTERY_TEMP_HIGH_K - 1e6 / MASTERY_TEMP_LOW_K) / samples;
+    for (let i = 0; i <= samples; i++) {
+      const mastery = i / samples;
+      const temperature = masteryToKelvin(mastery);
+      if (i > 0) {
+        assert.ok(temperature > previousTemperature, "temperature must rise with mastery at sample " + i);
+      }
+      const expectedMired = 1e6 / MASTERY_TEMP_LOW_K + i * miredStep;
+      assert.ok(Math.abs(1e6 / temperature - expectedMired) < 1e-8);
+      previousTemperature = temperature;
+
+      const rgb = blackbodyLinearRgb(temperature);
+      assert.equal(rgb.length, 3);
+      for (const channel of rgb) {
+        assert.ok(Number.isFinite(channel));
+        assert.ok(channel >= 0 && channel <= 1);
+      }
+      assert.ok(Math.abs(Math.max(...rgb) - 1) < 1e-12);
+
+      const lab = getMasteryOklab(mastery);
+      assert.equal(lab.length, 3);
+      assert.ok(lab.every(Number.isFinite));
+      assert.ok(lab[0] > previousLightness, "Oklab lightness must rise with mastery at sample " + i);
+      previousLightness = lab[0];
+      assert.match(
+        getOklabMasteryColor(mastery),
+        /^oklab\(-?\d+\.\d{3} -?\d+\.\d{3} -?\d+\.\d{3}\)$/
+      );
+    }
+
+    const low = blackbodyLinearRgb(MASTERY_TEMP_LOW_K);
+    assert.ok(Math.abs(low[0] - 1) < 1e-12 && low[1] > 0 && low[1] < 0.04 && low[2] === 0);
+    const high = blackbodyLinearRgb(MASTERY_TEMP_HIGH_K);
+    assert.ok(high.every(channel => channel > 0.9));
   });
 });
 
