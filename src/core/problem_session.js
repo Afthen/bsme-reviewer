@@ -5,7 +5,7 @@
  */
 
 export const PROBLEM_SESSION_STORAGE_KEY = "bsme.currentProblemSession";
-const SESSION_VERSION = 1;
+const SESSION_VERSION = 2;
 const SET_TAG = "__bsmeProblemSessionType";
 
 function resolveStorage(storage) {
@@ -40,7 +40,8 @@ function isValidProblemSession(session) {
     problem.topicId === session.topicId &&
     typeof problem.statement === "string" &&
     Array.isArray(problem.solution) &&
-    Array.isArray(problem.relations) &&
+    Array.isArray(problem.equations) &&
+    Array.isArray(problem.solverRelations) &&
     problem.system &&
     typeof problem.system === "object";
 }
