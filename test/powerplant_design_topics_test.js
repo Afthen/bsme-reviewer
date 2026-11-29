@@ -176,7 +176,7 @@ test("Load curves scale across all quadrature rules and arbitrary interval count
         assert.ok(Math.abs(state.E_total - expectedEnergy) <= Math.abs(expectedEnergy) * 1e-10);
         assert.equal(state.N_intervals, count);
         assert.equal(state.Hours_Period, count * state.dt);
-        assert.equal(Math.max(...samples), state.Max_Load);
+        assert.equal(samples.reduce((peak, value) => Math.max(peak, value), 0), state.Max_Load);
         assert.ok(state.Avg_Load > 0 && state.Avg_Load < state.Max_Load);
         assert.ok(state.Rated_Cap > state.Max_Load);
         assert.ok(state.E_max > state.E_total);
@@ -282,9 +282,11 @@ test("Measured load profiles remain independent of the synthetic profile generat
       );
       const expected = integrateUniform(projectedSamples, state.dt, method);
       assert.ok(Math.abs(state.E_total - expected) <= Math.abs(expected) * 1e-10);
-      assert.equal(state.Max_Load, Math.max(...samples) * (sys === "SI" ? 1 : state.Max_Load / Math.max(...samples)));
+      const expectedPeak = convertUnitValue(12000, "kW", sys === "SI" ? "kW" : "Btu/h", DIMENSIONS.POWER);
+      const expectedCapacity = convertUnitValue(50000, "kW", sys === "SI" ? "kW" : "Btu/h", DIMENSIONS.POWER);
+      assert.ok(Math.abs(state.Max_Load - expectedPeak) <= Math.abs(expectedPeak) * 1e-10);
       assert.equal(state.Hours_Period, 6);
-      assert.equal(state.Rated_Cap, sys === "SI" ? 50000 : state.Rated_Cap);
+      assert.ok(Math.abs(state.Rated_Cap - expectedCapacity) <= Math.abs(expectedCapacity) * 1e-10);
       assert.ok(Math.abs(state.Avg_Load - state.E_total / state.Hours_Period) < 1e-10);
       assert.ok(Math.abs(state.CF - state.E_total / state.E_max) < 1e-12);
       assert.ok(Math.abs(state.CF - state.Avg_Load / state.Rated_Cap) < 1e-12);
