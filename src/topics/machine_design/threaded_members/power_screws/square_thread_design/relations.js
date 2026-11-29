@@ -61,7 +61,8 @@ export const SQUARE_POWER_SCREW_RELATIONS = compileRelations([
     id: "eq_thread_power_efficiency",
     name: "Raising Efficiency",
     canonicalTex: "\\eta = \\frac{Wl}{T_R\\theta_c}",
-    formula: "eta = W * lead / (T_raise * theta_cycle)"
+    formula: "eta = W * lead / (T_raise * theta_cycle)",
+    requiredUnits: { W: "N", lead: "m", T_raise: "N-m", theta_cycle: "rad", eta: "dimless" }
   }),
   defineRelation({
     id: "eq_thread_power_locking_margin",
