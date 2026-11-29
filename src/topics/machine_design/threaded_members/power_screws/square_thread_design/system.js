@@ -4,14 +4,12 @@
  */
 import { SQUARE_POWER_SCREW_VARS_DB } from "./schema.js";
 
-const LBF_PER_N = 0.22480894387096;
-const IN_PER_MM = 1 / 25.4;
-
 export function createSquarePowerScrewSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
-  const W = isUS ? 20000 * LBF_PER_N : 20000;
-  const d_o = isUS ? 50 * IN_PER_MM : 50;
-  const p = isUS ? 8 * IN_PER_MM : 8;
+  // Representative board-style cases are specified directly in each unit system.
+  const W = isUS ? 4500 : 20000; // lb_f or N
+  const d_o = isUS ? 2.0 : 50; // in or mm
+  const p = isUS ? 0.3125 : 8; // in or mm
   const n_starts = 2;
   const d_m = d_o - p / 2;
   const lead = n_starts * p;
