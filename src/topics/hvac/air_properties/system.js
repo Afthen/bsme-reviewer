@@ -7,28 +7,33 @@
 
 import { AIR_PROPERTIES_VARS_DB } from "./schema.js";
 import { makeDraw } from "../../../core/unit_sampler.js";
+import { convertUnitValue } from "../../../cas/units/index.js";
 
 export function createAirPropertiesSystem({ sys = "SI", unitPlan = {} } = {}) {
   const draw = makeDraw(unitPlan, AIR_PROPERTIES_VARS_DB);
   const t_db = draw("t_db");
   const t_wb = draw("t_wb", { hi: t_db - 3 });
   const P_t = 101.325; // kPa standard atmospheric
+  // Absolute-temperature conversion belongs to the unit engine, not Liley's correlation.
+  const t_db_K = convertUnitValue(t_db, "°C", "K");
+  const t_wb_K = convertUnitValue(t_wb, "°C", "K");
 
-  // Liley equation at t_db and t_wb
-  const P_sat = 100 * Math.exp(14.43509 - 5333.33 / (t_db + 273.15));
-  const P_wb = 100 * Math.exp(14.43509 - 5333.33 / (t_wb + 273.15));
+  // Liley equation is evaluated in its required absolute-temperature frame.
+  const P_sat = 100 * Math.exp(14.43509 - 5333.33 / t_db_K);
+  const P_wb = 100 * Math.exp(14.43509 - 5333.33 / t_wb_K);
 
   // Carrier's equation
   const P_v = P_wb - (P_t * (t_db - t_wb)) / 1500;
 
   // Liley equation at dew point: Pv = L(tdp) => invert for t_dp
-  const t_dp = 5333.33 / (14.43509 - Math.log(P_v / 100)) - 273.15;
+  const t_dp_K = 5333.33 / (14.43509 - Math.log(P_v / 100));
+  const t_dp = convertUnitValue(t_dp_K, "K", "°C");
 
   const W = (0.622 * P_v) / (P_t - P_v);
   const RH = P_v / P_sat;
   const h = 1.0062 * t_db + W * (2501 + 1.88 * t_db);
   const P_a = P_t - P_v;
-  const v = (0.287 * (t_db + 273.15)) / (P_t - P_v);
+  const v = (0.287 * t_db_K) / (P_t - P_v);
 
   const Q_s = draw("Q_s");
   const Q_l = draw("Q_l");
