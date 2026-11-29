@@ -21,7 +21,7 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     formula:"rho_gas = P_atm / (R_g * T_gas)",
     ...systemUnits("rho_gas = P_atm / (R_g * T_gas)",
       {P_atm:"Pa",R_g:"J/(kg*ΔK)",T_gas:"K",rho_gas:"kg/m^3"},
-      {P_atm:"lb_f/ft^2",R_g:"ft^2/(s^2*Δ°R)",T_gas:"°R",rho_gas:"slug/ft^3"})
+      {P_atm:"psi",R_g:"ft^2/(s^2*Δ°R)",T_gas:"°R",rho_gas:"slug/ft^3"})
   }),
   defineRelation({
     id:"eq_chimney_air_density",
@@ -30,7 +30,7 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     formula:"rho_air = P_atm / (R_air * T_air)",
     ...systemUnits("rho_air = P_atm / (R_air * T_air)",
       {P_atm:"Pa",R_air:"J/(kg*ΔK)",T_air:"K",rho_air:"kg/m^3"},
-      {P_atm:"lb_f/ft^2",R_air:"ft^2/(s^2*Δ°R)",T_air:"°R",rho_air:"slug/ft^3"})
+      {P_atm:"psi",R_air:"ft^2/(s^2*Δ°R)",T_air:"°R",rho_air:"slug/ft^3"})
   }),
   defineRelation({
     id:"eq_chimney_area",
@@ -57,7 +57,7 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     formula:"P_draft = g * h_chimney * (rho_air - rho_gas)",
     ...systemUnits("P_draft = g * h_chimney * (rho_air - rho_gas)",
       {g:"m/s^2",h_chimney:"m",rho_air:"kg/m^3",rho_gas:"kg/m^3",P_draft:"Pa"},
-      {g:"ft/s^2",h_chimney:"ft",rho_air:"slug/ft^3",rho_gas:"slug/ft^3",P_draft:"lb_f/ft^2"}),
+      {g:"ft/s^2",h_chimney:"ft",rho_air:"slug/ft^3",rho_gas:"slug/ft^3",P_draft:"psi"}),
     derivation:{
       title:"Buoyancy pressure difference between ambient air and hot flue gas",
       nodes:[
@@ -79,7 +79,7 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     ...systemUnits(
       "P_loss = (f * L_chimney / d_chimney + K_total) * rho_gas * (V_gas^2) / 2",
       {f:"dimless",L_chimney:"m",d_chimney:"m",K_total:"dimless",rho_gas:"kg/m^3",V_gas:"m/s",P_loss:"Pa"},
-      {f:"dimless",L_chimney:"ft",d_chimney:"ft",K_total:"dimless",rho_gas:"slug/ft^3",V_gas:"ft/s",P_loss:"lb_f/ft^2"}),
+      {f:"dimless",L_chimney:"ft",d_chimney:"ft",K_total:"dimless",rho_gas:"slug/ft^3",V_gas:"ft/s",P_loss:"psi"}),
     derivation:{
       title:"Calculate resistance from gas velocity and total loss coefficient",
       nodes:[
@@ -100,7 +100,7 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     formula:"P_available = P_draft - P_loss",
     ...systemUnits("P_available = P_draft - P_loss",
       {P_draft:"Pa",P_loss:"Pa",P_available:"Pa"},
-      {P_draft:"lb_f/ft^2",P_loss:"lb_f/ft^2",P_available:"lb_f/ft^2"}),
+      {P_draft:"psi",P_loss:"psi",P_available:"psi"}),
     derivation:{
       title:"Subtract modeled flow losses from theoretical buoyancy draft",
       nodes:[
