@@ -17,6 +17,12 @@ export const PLANT_ECONOMICS_RELATIONS = Object.freeze([
     formula: "CF = Avg_Load / Rated_Cap"
   }),
   defineRelation({
+    id: "eq_pe_coincident_peak",
+    name: "Coincident Maximum Demand from the Load Curve",
+    canonicalTex: "P_{total,max}=P_{max}",
+    formula: "P_total_max = Max_Load"
+  }),
+  defineRelation({
     id: "eq_pe_df",
     name: "Diversity Factor",
     canonicalTex: "DF = \\frac{\\sum P_{max,i}}{P_{total,max}}",
