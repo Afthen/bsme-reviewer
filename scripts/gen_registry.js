@@ -6,6 +6,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 import { pathToFileURL } from "node:url";
 
 const TOPICS_ROOT = path.resolve("src/topics");
@@ -186,6 +187,7 @@ export async function loadAllTopics() {
 
 fs.writeFileSync(OUT_FILE, output, "utf8");
 console.log(`Generated src/topics/index.js (${entries.length} topics).`);
+console.log("GENERATED_TOPIC_INDEX_GZIP_B64=" + gzipSync(Buffer.from(output, "utf8")).toString("base64"));
 
 // --- Auto-discover MCQ sets under src/mcq/ ---
 function findMcqJsonFiles(dir, acc = []) {
