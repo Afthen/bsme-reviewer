@@ -22,6 +22,19 @@ function sampleQuadratureMethod() {
   return methods[Math.floor(Math.random() * methods.length)];
 }
 
+function createSystemFactory({ count, method, hierarchy }) {
+  return ({ sys, loadSamples, timeStep, ratedCapacity } = {}) =>
+    createVariableLoadsSystem({
+      sys,
+      count,
+      method,
+      hierarchy,
+      loadSamples,
+      timeStep,
+      ratedCapacity
+    });
+}
+
 export const variableLoadsTopic = Object.freeze({
   id: "powerplant_design_variable_loads",
   title: "Variable Loads and Plant Performance",
@@ -31,11 +44,10 @@ export const variableLoadsTopic = Object.freeze({
   noun: "generating plant with a sampled time-varying electrical load and hierarchical demand",
   varsDb: VARIABLE_LOADS_VARS_DB,
   equations: VARIABLE_LOADS_RELATIONS,
-  createSystem: opts => createVariableLoadsSystem({
+  createSystem: createSystemFactory({
     count: commonQuadratureIntervalMultiple(),
     method: DEFAULT_QUADRATURE_METHOD,
-    hierarchy: DEFAULT_DEMAND_HIERARCHY,
-    ...opts
+    hierarchy: DEFAULT_DEMAND_HIERARCHY
   }),
   countRange: sampleUnboundedIntervalCount,
   instantiate: (
@@ -47,8 +59,7 @@ export const variableLoadsTopic = Object.freeze({
     quadratureMethod: method,
     varsDb: createVariableLoadsVarsDb(count, hierarchy),
     equations: createVariableLoadsRelations(count, hierarchy, method),
-    createSystem: opts => createVariableLoadsSystem({
-      ...opts,
+    createSystem: createSystemFactory({
       count,
       method: method === "all" ? DEFAULT_QUADRATURE_METHOD : method,
       hierarchy
