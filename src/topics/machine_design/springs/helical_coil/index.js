@@ -14,6 +14,6 @@ export const helicalCoilTopic = Object.freeze({
   category: "Springs",
   noun: "helical coil spring (round wire)",
   varsDb: HELICAL_COIL_VARS_DB,
-  relations: HELICAL_COIL_RELATIONS,
+  equations: HELICAL_COIL_RELATIONS,
   createSystem: createHelicalCoilSystem
 });
