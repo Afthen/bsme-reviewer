@@ -170,7 +170,7 @@ export function sortTopicMasteryTree(tree = [], summaries = new Map()) {
       compareText(a.id, b.id)
     );
     for (const node of nodes) {
-      if (Array.isArray(node.children) && node.children.length > 1) {
+      if (Array.isArray(node.children) && node.children.length > 0) {
         sortSiblings(node.children);
       }
     }
