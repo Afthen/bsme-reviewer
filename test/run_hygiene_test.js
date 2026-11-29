@@ -243,11 +243,11 @@ describe("Hygiene: LaTeX Formatting Restrictions", () => {
       }
     };
     for (const topic of ALL_TOPICS) {
-      topic.solverRelations.forEach(r => {
-        checkString(r.canonicalTex, `Topic [${topic.id}] Relation [${r.id}] canonicalTex`);
-        if (r.variants) {
-          Object.values(r.variants).forEach(v => {
-            checkString(v.canonicalTex, `Topic [${topic.id}] Relation [${r.id}] variant canonicalTex`);
+      topic.equations.forEach(equation => {
+        checkString(equation.canonicalTex, `Topic [${topic.id}] Equation [${equation.id}] canonicalTex`);
+        if (equation.variants) {
+          Object.values(equation.variants).forEach(variant => {
+            checkString(variant.canonicalTex, `Topic [${topic.id}] Equation [${equation.id}] variant canonicalTex`);
           });
         }
       });
