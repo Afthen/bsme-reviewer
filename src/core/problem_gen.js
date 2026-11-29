@@ -7,7 +7,7 @@
 
 import { solveDAG, canSolveTarget, pruneSolutionPath } from "./graph_solver.js";
 import { parseMathAST } from "../cas/ast.js";
-import { isolateVariable } from "../cas/algebra.js";
+import { isolateVariable, resolveCanonicalKey } from "../cas/algebra.js";
 import { evaluatePhysicalAST } from "../cas/units/index.js";
 import { phi, fib, FADING_THRESHOLD } from "../mastery/index.js";
 import { buildProblemStatement } from "./problem_statement.js";
@@ -257,13 +257,18 @@ function cloneSteps(steps) {
 function recomputeSolutionState(S_input, path, allStepsTemplate, relations, varsDb, getMastery) {
   const S_truth = cloneSystemState(S_input);
   const allSteps = cloneSteps(allStepsTemplate);
+  S_truth._u ||= {};
 
   for (const step of allSteps) {
     const ast = parseMathAST(step.rhsExpr);
-    const requiredOutputUnit = step.requiredUnits?.[step.targetVar];
+    const canonicalTarget = resolveCanonicalKey(step.targetVar, varsDb);
+    const requiredOutputUnit = step.requiredUnits?.[canonicalTarget] || step.requiredUnits?.[step.targetVar];
     // A strict empirical output unit is part of the answer contract. Pin the
     // expected value and displayed unit to that frame before evaluating.
-    if (requiredOutputUnit) S_truth._u[step.targetVar] = requiredOutputUnit;
+    if (requiredOutputUnit) {
+      S_truth._u[step.targetVar] = requiredOutputUnit;
+      S_truth._u[canonicalTarget] = requiredOutputUnit;
+    }
     const { value } = evaluatePhysicalAST(ast, S_truth, step.targetVar, varsDb, step.requiredUnits);
     if (typeof value !== "number" || !Number.isFinite(value)) {
       return { ok: false };
@@ -286,7 +291,8 @@ function recomputeSolutionState(S_input, path, allStepsTemplate, relations, vars
   const unifiedUnits = new Map();
   solution.forEach(step => {
     if (!step.isFaded) {
-      const hasStrictOutputUnit = Boolean(step.requiredUnits?.[step.targetVar]);
+      const canonicalTarget = resolveCanonicalKey(step.targetVar, varsDb);
+      const hasStrictOutputUnit = Boolean(step.requiredUnits?.[canonicalTarget] || step.requiredUnits?.[step.targetVar]);
       const grp = hasStrictOutputUnit ? null : findCoupledGroup(step.targetVar);
       if (grp) {
         const currentUnit = S_truth._u[step.targetVar];
@@ -327,8 +333,9 @@ function recomputeSolutionState(S_input, path, allStepsTemplate, relations, vars
 
 function trySwitchUnitScale(state, item, path, relations, varsDb, getMastery, targetMode) {
   const { key, val, isGiven, meta } = item;
+  const canonicalKey = resolveCanonicalKey(key, varsDb);
   const isStrictEquationOutput = state.solution.some(step =>
-    step.targetVar === key && Boolean(step.requiredUnits?.[key])
+    step.targetVar === key && Boolean(step.requiredUnits?.[canonicalKey] || step.requiredUnits?.[key])
   );
   if (isStrictEquationOutput) return null;
   const currU = state.S_truth._u?.[key] || meta.unit || "";
