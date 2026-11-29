@@ -255,7 +255,7 @@ test("Topic, category, and subject checkboxes update one selected-topic set", ()
     // Selecting the deepest category selects all topics below it, but not a sibling category.
     checkboxFor(findNode(host, "category", "Shaft Connections")).checked = true;
     checkboxFor(findNode(host, "category", "Shaft Connections")).change();
-    assert.deepEqual(emitted, ["keys_shaft_keys"]);
+    assert.deepEqual(emitted, ["keys_shaft_keys", "keys_woodruff"]);
     assert.equal(checkboxFor(findNode(host, "category", "Keys")).checked, true);
     assert.equal(checkboxFor(findNode(host, "topic", "Helical Coil Springs")).checked, false);
   });
