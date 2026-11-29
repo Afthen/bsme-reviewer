@@ -9,6 +9,9 @@ import { solveDAG } from "../src/core/graph_solver.js";
 import { summarizeMasteryMaterial } from "../src/mastery/aggregation.js";
 import { torsionTopic } from "../src/topics/machine_design/stress/torsion/index.js";
 import { renderEquationDerivation } from "../src/ui/equation_derivation_view.js";
+import { generateProblem } from "../src/core/problem_gen.js";
+import { springSeriesTopic } from "../src/topics/machine_design/springs/systems/series/index.js";
+import { withSeededRandom } from "./matrix_helpers.js";
 import {
   PROBLEM_SESSION_STORAGE_KEY,
   saveProblemSession,
@@ -55,6 +58,37 @@ function findByClass(root, className, found = []) {
   return found;
 }
 
+
+test("variadic problem instances retain their exact equation inventory", () => {
+  for (const count of [2, 3, 4]) {
+    const topic = { ...springSeriesTopic, countRange: [count, count] };
+    const problem = withSeededRandom(count * 17, () =>
+      generateProblem(topic, () => 0, { mode: "SI" })
+    );
+    const expectedInventory = topic.instantiate(count).equations;
+    const expectedIds = expectedInventory.map(equation => equation.id);
+
+    assert.deepEqual(
+      problem.equations.map(equation => equation.id),
+      expectedIds,
+      `problem instance with ${count} springs must expose the instantiated equations`
+    );
+    assert.ok(
+      problem.solverRelations.every(relation => problem.equations.includes(relation)),
+      "solver relations must be the exact object projection of the active inventory"
+    );
+
+    const inventoryIds = new Set(problem.equations.map(equation => equation.id));
+    for (const step of problem.allSteps) {
+      for (const node of step.derivation?.nodes || step.derivation?.steps || []) {
+        assert.ok(
+          inventoryIds.has(node.equationId),
+          `derivation node ${node.id} must resolve in the active ${count}-spring inventory`
+        );
+      }
+    }
+  }
+});
 
 test("problem sessions persist the canonical active equation inventory", () => {
   const values = new Map();
