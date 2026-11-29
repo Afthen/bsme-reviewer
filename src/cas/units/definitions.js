@@ -118,6 +118,21 @@ for (const [key, meta] of Object.entries(RAW_BASE_UNITS)) {
 export const BASE_UNITS = Object.freeze(BUILT_UNITS);
 
 const UNIT_FORM_PROFILES = Object.freeze([
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.IRRADIANCE,
+    units: Object.freeze([
+      { unit: "kW/m^2", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "W/m^2", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.IRRADIANCE,
+    units: Object.freeze([
+      { unit: "Btu/(h*ft^2)", tokens: 4, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
   Object.freeze({ system:"SI", dimension:DIMENSIONS.AMOUNT_OF_SUBSTANCE, units:Object.freeze([
     {unit:"mol",tokens:1,roles:["picker","sampler","scale","factor"]},
     {unit:"kmol",tokens:1,roles:["picker","sampler","scale","factor"]}
