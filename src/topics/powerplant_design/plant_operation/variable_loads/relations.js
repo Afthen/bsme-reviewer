@@ -1,12 +1,15 @@
 /**
- * Variadic load-curve equations plus canonical shared plant-economics identities.
+ * Variadic load-curve and demand-group equations plus canonical plant-economics identities.
  */
 import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
 import { PLANT_ECONOMICS_RELATIONS } from "../../common/plant_economics_relations.js";
 
-export function createVariableLoadsRelations(count = 3) {
+export function createVariableLoadsRelations(count = 3, groupCount = 3) {
   if (!Number.isSafeInteger(count) || count < 1) {
     throw new RangeError("Load-curve relations require a positive safe-integer interval count.");
+  }
+  if (!Number.isSafeInteger(groupCount) || groupCount < 1) {
+    throw new RangeError("Demand-group relations require a positive safe-integer group count.");
   }
   const intervalNodes = Array.from({ length: count }, (_, i) => ({
     id: "period_" + (i + 1),
@@ -66,13 +69,22 @@ export function createVariableLoadsRelations(count = 3) {
     }
   });
 
+  const individualPeakSum = defineRelation({
+    id: "eq_load_individual_peak_sum",
+    name: "Sum of Individual Maximum Demands",
+    canonicalTex: "\\sum_{i=1}^{n}P_{max,i}",
+    formula: "Sum_Max_Loads = sum(P_individual_max_i)",
+    count: groupCount
+  });
+
   return compileRelations([
     intervalEnergy,
     totalEnergy,
     operatingHours,
     calendarHours,
+    individualPeakSum,
     ...PLANT_ECONOMICS_RELATIONS
   ], { count });
 }
 
-export const VARIABLE_LOADS_RELATIONS = createVariableLoadsRelations(3);
+export const VARIABLE_LOADS_RELATIONS = createVariableLoadsRelations(3, 3);
