@@ -10,8 +10,9 @@ export function createCouplingBaseState({ sys = "SI" } = {}) {
   const omega = convertUnitValue(n_op, "rpm", "rad/s");
   const P = isUS ? 25.0 : 20.0;
   const power_W = convertUnitValue(P, isUS ? "hp" : "kW", "W");
-  const torque_Nm = power_W / omega;
-  const T = isUS ? convertUnitValue(torque_Nm, "N-m", "lb_f-in") : torque_Nm;
+  const T = isUS
+    ? convertUnitValue(P, "hp", "lb_f-in/s") / omega
+    : power_W / omega;
   const K_s = 1.25;
   const T_des = K_s * T;
   const _u = {
