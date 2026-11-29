@@ -643,6 +643,8 @@ export const MY_TOPIC_VARS_DB = Object.freeze({
 
 A topic owns one canonical `equations` inventory. Every equation belongs here whether or not the numerical solver can consume it.
 
+The existing four-file leaf layout keeps the source module filename `relations.js` for historical continuity; this is not a second relation inventory. Export the complete canonical equation array from that module (for example, `MY_TOPIC_EQUATIONS`) and expose it through the topic manifest's `equations` property. Runtime consumers should use `topic.equations` or its derived `topic.solverRelations` projection, never a `topic.relations` alias.
+
 - Solver-capable equations participate in problem generation through the derived solver projection.
 - Derivation-only equations remain first-class entities; they can be referenced by derivations and displayed in the topic taxonomy without entering the solver graph.
 - An equation may be both solver-capable and derivation-bearing. Solver capability never determines whether the equation exists.
