@@ -1,3 +1,6 @@
+import { getOklabMasteryColor } from "./mastery_colors.js";
+export { getOklabMasteryColor } from "./mastery_colors.js";
+
 /**
  * src/ui/topic_mastery_tree.js
  *
@@ -23,8 +26,8 @@ function getOrCreate(parent, key, id, label, type, extra = {}) {
 
 /**
  * Builds Subject -> folder categories -> Topic -> Formula.
- * Categories come only from the generated filesystem manifest. Relation
- * metadata is deliberately not used to create or repair taxonomy branches.
+ * Categories come only from the generated filesystem manifest. The supplied
+ * formula projection contributes leaves but never defines taxonomy.
  */
 export function buildTopicMasteryTree(manifest = [], topics = []) {
   const topicsById = new Map(topics.filter(Boolean).map(topic => [topic.id, topic]));
@@ -114,31 +117,44 @@ function normalizeMastery(value) {
   return { score: 0, hasEvidence: false, attempts: null };
 }
 
-function summarizeNode(node, getMastery) {
-  if (node.type === "formula") {
-    const mastery = normalizeMastery(getMastery(node.relation, node.topic));
-    return {
-      score: mastery.score,
-      scoreSum: mastery.hasEvidence ? mastery.score : 0,
-      hasEvidence: mastery.hasEvidence,
-      observed: mastery.hasEvidence ? 1 : 0,
-      total: 1,
-      attempts: mastery.attempts
-    };
+/**
+ * One post-order pass computes every formula leaf once in its owning topic
+ * context (shared equations can have topic-specific decay) and every ancestor
+ * aggregate once. The returned Map is a read-only render projection.
+ */
+export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
+  const summaries = new Map();
+  function visit(node) {
+    let summary;
+    if (node.type === "formula") {
+      const mastery = normalizeMastery(getMastery(node.relation, node.topic));
+      summary = {
+        score: mastery.score,
+        scoreSum: mastery.hasEvidence ? mastery.score : 0,
+        hasEvidence: mastery.hasEvidence,
+        observed: mastery.hasEvidence ? 1 : 0,
+        total: 1,
+        attempts: mastery.attempts
+      };
+    } else {
+      const children = node.children.map(visit);
+      const scoreSum = children.reduce((sum, item) => sum + item.scoreSum, 0);
+      const observed = children.reduce((sum, item) => sum + item.observed, 0);
+      const total = children.reduce((sum, item) => sum + item.total, 0);
+      summary = {
+        score: observed > 0 ? scoreSum / observed : 0,
+        scoreSum,
+        hasEvidence: observed > 0,
+        observed,
+        total,
+        attempts: null
+      };
+    }
+    summaries.set(node.id, summary);
+    return summary;
   }
-
-  const children = node.children.map(child => summarizeNode(child, getMastery));
-  const scoreSum = children.reduce((sum, item) => sum + item.scoreSum, 0);
-  const observed = children.reduce((sum, item) => sum + item.observed, 0);
-  const total = children.reduce((sum, item) => sum + item.total, 0);
-  return {
-    score: observed > 0 ? scoreSum / observed : 0,
-    scoreSum,
-    hasEvidence: observed > 0,
-    observed,
-    total,
-    attempts: null
-  };
+  tree.forEach(visit);
+  return summaries;
 }
 
 function nodeIsExpanded(node) {
@@ -173,17 +189,19 @@ export function renderTopicMasteryTree(container, options = {}) {
   } = options;
 
   const tree = buildTopicMasteryTree(manifest, topics);
+  const summaries = summarizeTopicMasteryTree(tree, getMastery);
   const selected = new Set(selectedTopicIds);
   container.innerHTML = "";
 
   function commitSelection(nextSelected) {
     const ids = manifest.map(entry => entry.id).filter(id => nextSelected.has(id));
-    renderTopicMasteryTree(container, { ...options, selectedTopicIds: ids });
+    // Controlled component: the application is the sole selection owner.
+    // It persists the proposed IDs and calls updateTopicMasteryTree with state.
     onSelectionChange?.(ids);
   }
 
   function renderNode(node, depth = 0) {
-    const summary = summarizeNode(node, getMastery);
+    const summary = summaries.get(node.id);
     const isBranch = node.children.length > 0;
     const isExpanded = isBranch && nodeIsExpanded(node);
     const wrapper = document.createElement("div");
@@ -337,18 +355,4 @@ export function openTopicMasteryTree() {
 export function closeTopicMasteryTree() {
   document.getElementById("sidebar-drawer")?.classList.remove("open");
   document.getElementById("sidebar-overlay")?.classList.remove("active");
-}
-
-export function getOklabMasteryColor(mastery = 0) {
-  const m = Math.max(0, Math.min(1, mastery));
-  const low = [0.63, 0.22, 0.12];
-  const mid = [0.75, 0.06, 0.16];
-  const high = [0.72, -0.17, 0.14];
-  const from = m < 0.5 ? low : mid;
-  const to = m < 0.5 ? mid : high;
-  const t = m < 0.5 ? m / 0.5 : (m - 0.5) / 0.5;
-  const L = from[0] + t * (to[0] - from[0]);
-  const a = from[1] + t * (to[1] - from[1]);
-  const b = from[2] + t * (to[2] - from[2]);
-  return `oklab(${L.toFixed(3)} ${a.toFixed(3)} ${b.toFixed(3)})`;
 }

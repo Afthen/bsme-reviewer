@@ -30,7 +30,10 @@ if (fs.existsSync(genReg)) {
 const testFiles = [
   "test/run_test.js",
   "test/sidebar_view_test.js",
+  "test/mcq_timer_test.js",
+  "test/mcq_setup_view_test.js",
   "test/topic_mastery_tree_test.js",
+  "test/architecture_invariants_test.js",
   "test/mechanical_topics_test.js",
   "test/taxonomy_test.js",
   "test/couplings_test.js",

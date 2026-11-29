@@ -17,7 +17,7 @@ import {
 } from "../mastery/index.js";
 import { attachTooltips } from "./carousel_view.js";
 import { attachUnitClicks } from "./unit_click_view.js";
-import { MASTERY_CHANGED_EVENT } from "./sidebar_view.js";
+import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 
 export const PROBLEM_SESSION_CHANGED_EVENT = "bsme:problem-session-changed";
 

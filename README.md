@@ -6,7 +6,7 @@ The current topic catalog is focused on Mechanical Engineering subjects, includi
 
 - **Runtime:** Browser application using native ES modules; no bundler is required. KaTeX is loaded from a CDN.
 - **Persistence:** Browser-local state and the active generated-problem session use `localStorage`; user-imported MCQ banks use `IndexedDB`. The current problem, answered/revealed steps, and in-progress numeric inputs are restored on refresh. This is not a server-backed multi-user service.
-- **Run locally:** From the repository root, run `python3 -m http.server` and open `http://localhost:8000`.
+- **Run locally:** From the repository root, run `npm run gen:registry`, then `python3 -m http.server` and open `http://localhost:8000`.
 - **Node version:** Use Node.js 22 for the test/tooling workflow.
 - **Canonical verification:** `npm test` runs via the cross-platform runner (`scripts/run_tests.js`), regenerates registries, runs the test suites, and tees real-time streaming output to the terminal and `tmp/test_out.txt`.
 - **AI context map:** `npm run skeleton` emits a compact repository map. It is an index, not the source code: use the context commands below to inspect implementations.
@@ -197,7 +197,7 @@ These are the repository's authoring and maintenance contracts. Some are checked
 - **R9. Ground truth is independent.** `system.js` computes true values by hand with explicit arithmetic. It never calls the solver or unit engine.
 - **R10. `createSystem` contract.** `createSystem({ sys })` accepts `"SI"` or `"US"`, returns `sys`, `_u` (unit map), and `_names`, and provides values for every non-abstract variable in `varsDb`. SI-only topics ignore `sys` but still return `sys: "SI"`.
 - **R11. Globally unique equation IDs** (`eq_<topic>_<name>`).
-- **R12. Share, don't copy—and never mutate shared relations.** Equations used across multiple subjects live in a common folder with the `eq_base_` prefix. A precompiled relation imported from `common/` may be the same object in several topic relation arrays. Treat it as shared input: never attach topic metadata by mutating it. `loadTopic` must copy each relation (for example, `{ ...rel, subject, category, categoryPath, topicId, topicTitle }`) before enrichment. Add a regression that loads multiple leaves sharing the same common equation and asserts distinct, correct topic metadata on each copy.
+- **R12. Shared relations stay topic-agnostic.** Equations used by multiple topics may intentionally be the same object in several relation arrays. Never mutate or decorate them with subject/category/topic fields, whether by mutation or topic-local copying. The topic manifest owns taxonomy; relation objects own formula identity, expressions, units, and dependency edges.
 - **R13. Clean schemas.** Zero orphan variables, zero duplicate formulas within a topic, and zero alias collisions across `varsDb`.
 - **R14. Honest engineering data.** Every constant, table value, and coefficient must carry a source comment (textbook, equation/table, page).
 
@@ -845,3 +845,29 @@ git commit -m "type(scope): short description"
 - `topic:<name>`: Changes specific to a subject or topic.
 - `mcq`: MCQ engine or manifest updates.
 - `mastery`: Spaced-repetition and decay logic.
+
+
+### God-file review decisions in this refactor
+
+The review was based on responsibility, state ownership, and dependency direction—not line length:
+
+- **`src/ui/mcq_view.js` was a God file:** it combined the setup lobby, countdown state machine, study question DOM, exam-sheet DOM, unanswered flow, and summary UI. Those are separate interaction surfaces and lifecycle concerns. They now live in dedicated setup, timer, study, exam, and summary modules; the remaining file coordinates one MCQ session state machine.
+- **`scripts/lib/ctx_tools.js` was a God file:** it implemented unrelated GRAPH/TOPIC, unit registry/conversion, schema hygiene, matrix failure, derivation inspection, and problem narrative commands. It is now a compatibility façade over command groups aligned with those domains.
+- **`scripts/fulfill_ctx.js` was a God file:** repository traversal, symbol navigation, fuzzy matching, subprocess tracing, directive parsing, caching, and delivery budgeting had accumulated in one place. Source navigation, GREP, TRACE, search mechanics, and shared limits/text utilities are now isolated; the entrypoint coordinates protocol and cache delivery.
+- **`src/core/unit_sampler.js` mixed data with policy:** a large unit-token catalog was embedded in the sampling algorithm. The catalog is now in `unit_token_palettes.js`; the sampler owns selection behavior.
+- **`src/core/problem_gen.js` mixed narrative composition with generation policy:** student-facing prose and interactive unit markup are now in `problem_statement.js`. The remaining graph-path selection and numeric/display-floor repair form one cohesive problem-generation pipeline, so they were not split into arbitrary fragments.
+- **Intentionally retained cohesive engines:** `src/core/derivation.js` owns AST-driven aligned derivation; `src/cas/units/scales.js` owns canonical scale/pairwise/compound conversion representation; and `src/cas/units/analysis.js` owns AST-based dimensional and temperature-aware unit analysis. Their operations share the same invariants and data model, so length alone is not a reason to subdivide them.
+- **Intentionally retained composition root:** `app.js` owns app-level selection and persistence and coordinates UI/domain modules. It should know that these features exist, but their internal rendering and domain algorithms live in the respective modules.
+
+This list is a human architectural review snapshot, not a permanent whitelist. Revisit it when responsibilities or dependency directions change. CI protects observable invariants and contracts; it does not try to algorithmically classify God files. Shared formula identities remain separate topic-tree leaves where their topic-specific decay context differs, so the aggregation never incorrectly deduplicates by mastery key alone.
+
+## Architecture invariants and responsibility boundaries
+
+- **One taxonomy:** topic folders are canonical; `TOPIC_MANIFEST` is their generated runtime projection. Relations do not create, repair, or carry topic categories.
+- **One selection owner:** application state owns selected topic IDs and persistence. UI components emit proposed changes and render the supplied state.
+- **One mastery aggregation:** each formula leaf is evaluated once per tree refresh in its owning topic context (shared equations can have topic-specific decay); parent summaries are post-order projections, never separately stored mastery records.
+- **Lightweight mastery metadata:** `TOPIC_FORMULA_MANIFEST` contains formula identity, display name, and expression-complexity metadata only. It is generated from source topic modules so the mastery tree does not need full schemas or system factories.
+- **Lazy problem modules:** complete topic modules are loaded only for selected topics needed by problem generation/restoration. Exhaustive validation tools may still load all topics.
+- **Generated artifacts:** generated registries are derived outputs; topic source leaves and the registry generator are authoritative.
+- **UI ownership:** the topic selector/mastery tree owns topic hierarchy; the MCQ mastery sidebar owns flat quiz-set mastery; the sidebar shell owns drawer lifecycle.
+- **God files are an architectural judgment, not a numeric category:** judge a module by what it does and what it knows. It becomes a God file when it accumulates unrelated responsibilities, owns multiple unrelated state machines, reaches across domains it should not understand, or forces unrelated changes to travel together. Do not split a cohesive algorithm, data catalog, or domain registry merely because it is long. Extract along stable ownership boundaries when doing so reduces coupling. There is no line-count CI guard or blanket size threshold.

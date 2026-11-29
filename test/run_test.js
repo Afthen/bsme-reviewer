@@ -36,7 +36,7 @@ import {
   valueToCoherentBase,
   formatValueInUnit
 } from "../src/cas/units/definitions.js";
-import { getOklabMasteryColor } from "../src/ui/sidebar_view.js";
+import { getOklabMasteryColor } from "../src/ui/mastery_colors.js";
 import { runMcqTests } from "./mcq_test.js";
 
 const ALL_TOPICS = await loadAllTopics();
@@ -676,33 +676,13 @@ describe("Regression: Cognitive Fading & Recall Mode Real Mastery Contract", () 
 // 11. FRONTEND UI MODULE INTEGRITY SMOKE TESTS
 // ============================================================================
 describe("Frontend UI Module & Import Integrity Smoke Tests", () => {
-  test("Verify src/ui/sidebar_view.js integrity and exports", async () => {
-    const mod = await import("../src/ui/sidebar_view.js");
-    assert.equal(typeof mod.initSidebarView, "function");
-    assert.equal(typeof mod.updateSidebarRelations, "function");
-    assert.equal(typeof mod.renderSidebar, "function");
-    assert.equal(typeof mod.renderMasteryBars, "function");
-  });
-
-  test("Sidebar scope filtering preserves current vs all scope for relations and sets", async () => {
-    const { updateSidebarRelations } = await import("../src/ui/sidebar_view.js");
-
-    const setA = { id: "set_a", name: "Set A", mastery: 0.2 };
-    const setB = { id: "set_b", name: "Set B", mastery: 0.8 };
-
-    // Set-level scope simulation
-    updateSidebarRelations([setA], [setA, setB], e => e.mastery, {
-      currentLabel: "Current Set",
-      allLabel: "All Selected"
-    });
-
-    // Relation-level scope simulation (Problem Mode)
-    const rel1 = { id: "eq_1", name: "Formula 1" };
-    const rel2 = { id: "eq_2", name: "Formula 2" };
-    updateSidebarRelations([rel1], [rel1, rel2], () => 0.5, {
-      currentLabel: "Current Problem",
-      allLabel: "All Selected"
-    });
+  test("Sidebar shell and MCQ mastery expose their owned interfaces", async () => {
+    const shell = await import("../src/ui/sidebar_view.js");
+    const mcq = await import("../src/ui/mcq_mastery_sidebar.js");
+    assert.equal(typeof shell.initSidebarView, "function");
+    assert.equal(typeof shell.openSidebar, "function");
+    assert.equal(typeof mcq.updateMcqMasterySidebar, "function");
+    assert.equal(typeof mcq.renderMcqMasteryBars, "function");
   });
 
   test("Verify src/ui/carousel_view.js integrity and exports", async () => {

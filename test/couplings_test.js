@@ -33,8 +33,8 @@ test("Couplings register as recursive Machine Design leaves", async () => {
     assert.ok(topic, "topic should load: " + entry.id);
     assert.deepEqual(topic.categoryPath, EXPECTED_PATHS[entry.id]);
     for (const rel of topic.relations) {
-      assert.deepEqual(rel.categoryPath, EXPECTED_PATHS[entry.id], rel.id + " recursive path");
-      assert.equal(rel.topicId, entry.id, rel.id + " topic-local metadata");
+      assert.equal("categoryPath" in rel, false, rel.id + " remains topic-agnostic");
+      assert.equal("topicId" in rel, false, rel.id + " remains topic-agnostic");
     }
   }
 });
@@ -140,17 +140,16 @@ test("Shared common relations receive isolated metadata in every coupling leaf",
     return { topic, relation };
   });
 
-  for (const { topic, relation } of sharedByTopic) {
-    assert.equal(relation.topicId, topic.id);
-    assert.deepEqual(relation.categoryPath, EXPECTED_PATHS[topic.id]);
+  for (const { relation } of sharedByTopic) {
+    assert.equal("subject" in relation, false);
+    assert.equal("categoryPath" in relation, false);
+    assert.equal("topicId" in relation, false);
   }
-  for (let i = 0; i < sharedByTopic.length; i++) {
-    for (let j = i + 1; j < sharedByTopic.length; j++) {
-      assert.notStrictEqual(
-        sharedByTopic[i].relation,
-        sharedByTopic[j].relation,
-        "each topic must receive its own metadata-bearing relation object"
-      );
-    }
+  for (let i = 1; i < sharedByTopic.length; i++) {
+    assert.strictEqual(
+      sharedByTopic[i].relation,
+      sharedByTopic[0].relation,
+      "shared equations remain one canonical relation object across topic leaves"
+    );
   }
 });

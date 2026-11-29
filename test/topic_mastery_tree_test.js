@@ -5,7 +5,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildTopicMasteryTree,
-  renderTopicMasteryTree
+  renderTopicMasteryTree,
+  summarizeTopicMasteryTree
 } from "../src/ui/topic_mastery_tree.js";
 
 class MockElement {
@@ -242,7 +243,10 @@ test("Topic, category, and subject checkboxes update one selected-topic set", ()
     const options = {
       manifest, topics, selectedTopicIds: [],
       getMastery: () => ({ score: 0, hasAttempts: false }),
-      onSelectionChange: ids => { emitted = ids; }
+      onSelectionChange: ids => {
+        emitted = ids;
+        renderTopicMasteryTree(host, { ...options, selectedTopicIds: ids });
+      }
     };
     renderTopicMasteryTree(host, options);
 
@@ -267,7 +271,12 @@ test("Select all and Clear act on the same tree selection model", () => {
     let emitted = [];
     renderTopicMasteryTree(host, {
       manifest, topics, selectedTopicIds: [],
-      onSelectionChange: ids => { emitted = ids; }
+      onSelectionChange: ids => {
+        emitted = ids;
+        renderTopicMasteryTree(host, {
+          manifest, topics, selectedTopicIds: ids
+        });
+      }
     });
     const buttons = host.querySelectorAll(".menu-mini-btn");
     buttons.find(button => button.textContent === "Select all").click();
@@ -275,4 +284,17 @@ test("Select all and Clear act on the same tree selection model", () => {
     buttons.find(button => button.textContent === "Clear").click();
     assert.deepEqual(emitted, []);
   });
+});
+
+test("mastery is evaluated once per formula in a single post-order aggregation", () => {
+  const tree = buildTopicMasteryTree(manifest, topics);
+  const calls = new Map();
+  const summaries = summarizeTopicMasteryTree(tree, relation => {
+    calls.set(relation.id, (calls.get(relation.id) || 0) + 1);
+    return { score: 0.5, hasAttempts: true };
+  });
+  assert.deepEqual([...calls.values()], [1, 1, 1, 1]);
+  const machine = summaries.get("subject:Machine Design");
+  assert.equal(machine.observed, 4);
+  assert.equal(machine.score, 0.5);
 });
