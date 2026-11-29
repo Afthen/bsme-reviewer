@@ -13,6 +13,6 @@ export const shaftFatigueDesignTopic = Object.freeze({
   category: "Shafting",
   noun: "stepped rotating shaft under cyclic loading",
   varsDb: SHAFT_FATIGUE_VARS_DB,
-  relations: SHAFT_FATIGUE_RELATIONS,
+  equations: SHAFT_FATIGUE_RELATIONS,
   createSystem: createShaftFatigueSystem
 });
