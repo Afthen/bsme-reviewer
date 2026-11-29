@@ -95,7 +95,7 @@ export function createVariableLoadsRelations(
 
   const methods = method === "all" ? Object.keys(QUADRATURE_RULES) : [method];
   const quadrature = methods.map(selected => createQuadratureRelation(count, selected));
-  const selectedMethod = method === "all" ? "trapezoidal" : method;
+  const selectedMethod = method === "all" ? DEFAULT_QUADRATURE_METHOD : method;
 
   const energyIntegral = defineRelation({
     id: "eq_load_energy_integral",
@@ -112,13 +112,6 @@ export function createVariableLoadsRelations(
     formula: "Hours_Period = N_intervals * dt"
   });
 
-  const peakSample = defineRelation({
-    id: "eq_load_peak_sample",
-    name: "Peak Load at the Profile Maximum",
-    canonicalTex: "P_{max}=P_0",
-    formula: "Max_Load = P_0"
-  });
-
   const economics = createPlantEconomicsRelations({
     quadratureRelationId: "eq_load_quadrature_" + selectedMethod
   });
@@ -127,7 +120,6 @@ export function createVariableLoadsRelations(
     energyIntegral,
     ...quadrature,
     periodDuration,
-    peakSample,
     ...economics,
     ...createDemandHierarchyRelations(hierarchy)
   ]);
