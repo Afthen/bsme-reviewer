@@ -37,7 +37,7 @@ for (const c of DERIV_CASES) {
     const S2 = restate(S, tokens, units, topic.varsDb, c.sys);
     const { failures } = checkStep({
       step: { ...step, expectedVal: S2[step.targetVar] },
-      S: S2, varsDb: topic.varsDb, relations: topic.relations,
+      S: S2, varsDb: topic.varsDb, relations: topic.solverRelations,
       where: `frame-coherence ${JSON.stringify(units)}`, topicTag: `${c.topic}[${c.sys}]`
     });
     assert.deepEqual(failures.map(f => `${f.layer}: ${f.msg}`), []);
