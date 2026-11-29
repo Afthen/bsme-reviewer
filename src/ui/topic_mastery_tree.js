@@ -86,10 +86,12 @@ export function buildTopicMasteryTree(manifest = [], topics = []) {
 
   function finalize(node) {
     if (node.type !== "formula") {
+      // Aggregate only after descendants have finalized their own topic IDs;
+      // otherwise a Subject sees empty category IDs and cannot select its tree.
+      node.children.forEach(finalize);
       node.topicIds = node.type === "topic"
         ? [node.topicId]
         : [...new Set(node.children.flatMap(child => child.topicIds))];
-      node.children.forEach(finalize);
     }
     delete node._childMap;
   }
