@@ -14,7 +14,7 @@ export const CONSTANTS_DB = Object.freeze({
     valueSI: 4.187,
     valueUS: 1.0,
     unitSI: "kJ/kg-ΔK",
-    unitUS: "Btu/(lb*Δ°F)",
+    unitUS: "Btu/(lb_m*Δ°R)",
     isConstant: true,
     aliases: ["Specific Heat of Water", "Water Specific Heat", "c_{pw}"]
   },
@@ -26,7 +26,7 @@ export const CONSTANTS_DB = Object.freeze({
     valueSI: 4.187,
     valueUS: 1.0,
     unitSI: "kJ/kg-ΔK",
-    unitUS: "Btu/(lb*Δ°F)",
+    unitUS: "Btu/(lb_m*Δ°R)",
     isConstant: true,
     aliases: ["Specific Heat of Water", "Water Specific Heat", "c_{p,w}"]
   },
@@ -38,7 +38,7 @@ export const CONSTANTS_DB = Object.freeze({
     valueSI: 1.0062,
     valueUS: 0.24,
     unitSI: "kJ/kg-ΔK",
-    unitUS: "Btu/(lb*Δ°F)",
+    unitUS: "Btu/(lb_m*Δ°R)",
     isConstant: true,
     aliases: ["Specific Heat of Air", "Air Specific Heat", "c_{pa}"]
   },
