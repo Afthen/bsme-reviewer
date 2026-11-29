@@ -34,7 +34,7 @@ function isTopicManifest(val) {
     typeof val.title === "string" &&
     typeof val.subject === "string" &&
     val.varsDb &&
-    (Array.isArray(val.equations) || Array.isArray(val.relations)) &&
+    Array.isArray(val.equations) &&
     typeof val.createSystem === "function"
   );
 }
@@ -103,7 +103,7 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
   }
   seenIds.add(topic.id);
 
-  const topicEquations = Array.isArray(topic.equations) ? topic.equations : topic.relations;
+  const topicEquations = topic.equations;
   for (const equation of topicEquations) {
     if (!equation || typeof equation.id !== "string") continue;
     const existing = equationDefinitions.get(equation.id);
@@ -189,21 +189,17 @@ export async function loadTopic(id) {
   const loader = LOADERS[id];
   if (!loader) return null;
   const loadedTopic = await loader();
-  const equations = Array.isArray(loadedTopic.equations)
-    ? loadedTopic.equations
-    : loadedTopic.relations;
+  const equations = loadedTopic.equations;
   if (!Array.isArray(equations)) {
     throw new Error(`Topic [${id}] must expose its canonical equations array.`);
   }
   validateEquationDerivations(equations);
   const solverRelations = getSolverRelations(equations);
-  // `relations` is a derived projection for existing graph/diagnostic callers.
-  // Equation identity and derivation metadata live only in `equations`.
+  // The solver graph is a derived projection; equation identity lives only in `equations`.
   const normalizedTopic = Object.freeze({
     ...loadedTopic,
     equations: Object.freeze([...equations]),
-    solverRelations,
-    relations: solverRelations
+    solverRelations
   });
   CACHE.set(id, normalizedTopic);
   return normalizedTopic;
