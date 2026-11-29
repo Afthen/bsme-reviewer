@@ -21,7 +21,8 @@ export async function handleHygiene(arg, { remaining }) {
     const topicIssues = [];
     const usedVars = new Set();
     for (const equation of topic.equations) {
-      if (/\\\\circ\\b|\\^\\\\circ|\\^\\{\\\\circ\\}/.test(equation.canonicalTex || "")) {
+      const tex = equation.canonicalTex || "";
+      if (tex.includes("\\circ") || tex.includes("^\\circ") || tex.includes("^{\\circ}")) {
         topicIssues.push(`Forbidden \\\\circ or ^\\\\circ in equation '${equation.id}'; use native '°'`);
       }
     }
