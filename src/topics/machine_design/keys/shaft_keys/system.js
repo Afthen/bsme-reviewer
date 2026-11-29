@@ -2,6 +2,7 @@
  * Independent shaft-key ground truth (illustrative steel sunk-key cases).
  */
 import { SHAFT_KEYS_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createShaftKeysSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -15,17 +16,18 @@ export function createShaftKeysSystem({ sys = "SI" } = {}) {
   const h = isUS ? 0.3125 : 8; // in or mm
   const L_k = isUS ? 2.0 : 50; // in or mm
   const T = isUS ? 5000 : 600; // lb-in or N-m
-  const F_t = 2 * T / (isUS ? d_s : d_s / 1000);
+  const shaftDiameter = isUS ? d_s : convertUnitValue(d_s, "mm", "m");
+  const F_t = 2 * T / shaftDiameter;
   const tau_k = F_t / (b * L_k);
   const sigma_c = 2 * F_t / (h * L_k);
   const tau_allow = S_sy / n_d;
   const sigma_allow = S_y / n_d;
   const T_shear = isUS
     ? tau_allow * b * L_k * d_s / 2
-    : tau_allow * b * L_k * d_s / 2 / 1000;
+    : convertUnitValue(tau_allow * b * L_k * d_s / 2, "N-mm", "N-m");
   const T_crush = isUS
     ? sigma_allow * h * L_k * d_s / 4
-    : sigma_allow * h * L_k * d_s / 4 / 1000;
+    : convertUnitValue(sigma_allow * h * L_k * d_s / 4, "N-mm", "N-m");
   const L_shear = F_t / (tau_allow * b);
   const L_crush = 2 * F_t / (sigma_allow * h);
   const n_shear = S_sy / tau_k;
