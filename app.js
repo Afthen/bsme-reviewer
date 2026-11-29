@@ -194,7 +194,7 @@ function renderTopicBadge(topic) {
 
 function renderCurrentProblem() {
   if (!currentTopic || !currentProblem) return;
-  renderProblemView(currentProblem, currentProblem.relations || currentTopic.relations, currentTopic.id);
+  renderProblemView(currentProblem, currentProblem.relations || currentTopic.relations, currentTopic.id, currentTopic.formulaCatalog || currentTopic.relations);
   renderTopicBadge(currentTopic);
 }
 
