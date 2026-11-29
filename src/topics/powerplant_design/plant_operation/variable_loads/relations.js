@@ -8,7 +8,7 @@ export function createVariableLoadsRelations(count = 3, groupCount = 3) {
   if (!Number.isSafeInteger(count) || count < 1) {
     throw new RangeError("Load-curve relations require a positive safe-integer interval count.");
   }
-  if (!Number.isSafeInteger(groupCount) || groupCount < 1) {
+  if (!Number.isSafeInteger(groupCount) || groupCount < 2) {
     throw new RangeError("Demand-group relations require a positive safe-integer group count.");
   }
   const intervalNodes = Array.from({ length: count }, (_, i) => ({
