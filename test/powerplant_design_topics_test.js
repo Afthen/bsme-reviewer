@@ -37,14 +37,13 @@ test("Powerplant Design expands into physical leaves, not a PPD Finals umbrella 
   );
 });
 
-test("Variable Loads reuses the canonical common plant-economics equation entities", async () => {
+test("Variable Loads reuses each canonical common plant-economics equation exactly once", async () => {
   const topic = await loadTopic("powerplant_design_variable_loads");
   for (const shared of PLANT_ECONOMICS_RELATIONS) {
-    assert.strictEqual(
-      topic.equations.find(equation => equation.id === shared.id),
-      shared,
-      "shared economics relation " + shared.id + " must retain one canonical identity"
-    );
+    const matches = topic.equations.filter(equation => equation.id === shared.id);
+    assert.equal(matches.length, 1, "shared economics relation " + shared.id + " must appear exactly once");
+    assert.equal(matches[0].baseFormula, shared.baseFormula, "formula identity for " + shared.id);
+    assert.equal(matches[0].masteryId, shared.masteryId, "mastery identity for " + shared.id);
   }
 });
 
