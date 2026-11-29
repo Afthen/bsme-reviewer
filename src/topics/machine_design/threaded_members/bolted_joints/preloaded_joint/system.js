@@ -6,8 +6,8 @@ import { PRELOADED_JOINT_VARS_DB } from "./schema.js";
 export function createPreloadedJointSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
   // Same load-sharing model; each branch uses independent native-unit inputs.
-  const k_b = isUS ? 1000000 : 200000; // lb_f/in or N/mm
-  const k_m = isUS ? 4000000 : 800000; // lb_f/in or N/mm
+  const k_b = isUS ? 1000000 : 200000; // illustrative native-unit stiffness input
+  const k_m = isUS ? 4000000 : 800000; // chosen so the example joint stiffness constant is C = 0.2
   const C = k_b / (k_b + k_m);
   const F_i = isUS ? 6700 : 30000; // lb_f or N
   const P = isUS ? 2250 : 10000; // lb_f or N
