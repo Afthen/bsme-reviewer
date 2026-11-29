@@ -5,6 +5,7 @@
  */
 
 import { THIN_WALLED_SPHERES_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createThinWalledSpheresSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -32,9 +33,9 @@ export function createThinWalledSpheresSystem({ sys = "SI" } = {}) {
 
     sigma_s = (p_i * r_i) / (2 * t); // 12000 psi
     tau_max = sigma_s / 2; // 6000 psi
-    F_sep = (p_i * Math.PI * (r_i ** 2)) / 1000.0; // 904.7787 kip
+    F_sep = convertUnitValue(p_i * Math.PI * (r_i ** 2), "lb_f", "kip"); // kip
 
-    const sig_s_ksi = sigma_s / 1000.0; // 12 ksi
+    const sig_s_ksi = convertUnitValue(sigma_s, "psi", "ksi"); // 12 ksi
     delta_D = (D_i * sig_s_ksi * (1 - nu)) / E; // 0.013895 in
 
     n_s = S_y / sig_s_ksi; // 3.16667
@@ -65,9 +66,9 @@ export function createThinWalledSpheresSystem({ sys = "SI" } = {}) {
 
     sigma_s = (p_i * r_i) / (2 * t); // 75 MPa
     tau_max = sigma_s / 2; // 37.5 MPa
-    F_sep = (p_i * Math.PI * (r_i ** 2)) / 1000.0; // 3392.92 kN
+    F_sep = convertUnitValue(p_i * Math.PI * (r_i ** 2), "N", "kN"); // kN
 
-    const E_MPa = E * 1000.0;
+    const E_MPa = convertUnitValue(E, "GPa", "MPa");
     delta_D = (D_i * sigma_s * (1 - nu)) / E_MPa; // 0.315 mm
 
     n_s = S_y / sigma_s; // 3.46667

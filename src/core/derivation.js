@@ -126,9 +126,47 @@ export function buildAlignedDerivationWithAnalysis(
     unitAnalysis = solveUnitAlgebra(formulaRhs, evalState, targetVar, targetUnit, workingVarsDb, requiredUnits);
     if (unitAnalysis.preConversions && unitAnalysis.preConversions.length > 0) {
       unitAnalysis.preConversions.forEach(pc => {
+        const meta = workingVarsDb[pc.canonicalKey] || workingVarsDb[pc.token] || {};
+        const convUnit = pc.toUnit || pc.targetUnit || "__PRE_CONVERTED__";
+        const sym = S._displaySymbols?.[pc.canonicalKey] ||
+          S._displaySymbols?.[pc.token] ||
+          toLatexSymbol(pc.token, workingVarsDb);
+        const formattedRaw = formatGivenValue(
+          pc.rawVal, meta, true, pc.fromUnit, sciOptsFor(pc.token, pc.rawVal, meta)
+        );
+        const convertedFormatted = fmtSigFig(
+          pc.convertedVal, 6, true, sciOptsFor(pc.token, pc.convertedVal, meta)
+        );
+        const fromBag = getUnitAtomBag(pc.fromUnit, meta.dimension);
+        const toBag = getUnitAtomBag(convUnit, meta.dimension);
+
+        if (fromBag.kind === "point" || toBag.kind === "point") {
+          const conversionTex = buildTempConversionExpr(
+            pc.rawVal, pc.fromUnit, convUnit, meta.dimension
+          );
+          prepLines.push(
+            `${sym} &= ${conversionTex} = ${convertedFormatted} \\, ${unitToTex(convUnit, false, meta.dimension)}`
+          );
+        } else {
+          const conversion = solveUnitAlgebra(
+            pc.token,
+            { ...evalState, _u: { ...activeUnitMap, [pc.token]: pc.fromUnit, [pc.canonicalKey]: pc.fromUnit } },
+            pc.token,
+            convUnit,
+            workingVarsDb
+          );
+          prepScalars.push(...(conversion.conversionScalars || []));
+          const unitTex = conversion.tokenMarkup?.[pc.token] ||
+            unitToTex(pc.fromUnit, false, meta.dimension);
+          const factorTex = (conversion.tokenConversions?.[pc.token]?.join("") || "") +
+            (conversion.globalConversionTex || "");
+          prepLines.push(
+            `${sym} &= ${formattedRaw} \\, ${unitTex}${factorTex} = ${convertedFormatted} \\, ${unitToTex(convUnit, false, meta.dimension)}`
+          );
+        }
+
         evalState[pc.token] = pc.convertedVal;
         evalState[pc.canonicalKey] = pc.convertedVal;
-        const convUnit = pc.toUnit || pc.targetUnit || "__PRE_CONVERTED__";
         activeUnitMap[pc.token] = convUnit;
         activeUnitMap[pc.canonicalKey] = convUnit;
       });

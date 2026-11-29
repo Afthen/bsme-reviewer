@@ -5,6 +5,7 @@
  */
 
 import { TRANSFORMATION_MOHR_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createTransformationMohrSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -13,8 +14,8 @@ export function createTransformationMohrSystem({ sys = "SI" } = {}) {
   let theta_p, theta_2p, theta_s, theta_2s, theta, theta_2, sigma_xp, sigma_yp, tau_xyp;
   let sigma_3, tau_13, tau_23, sigma_m3d, sigma_vm3d, E, nu, eps_1, _u;
 
-  const deg2rad = Math.PI / 180;
-  const rad2deg = 180 / Math.PI;
+  const deg2rad = convertUnitValue(1, "°", "rad");
+  const radiansToDegrees = angle => convertUnitValue(angle, "rad", "°");
 
   if (isUS) {
     sigma_x = 20.4; // ksi
@@ -41,9 +42,9 @@ export function createTransformationMohrSystem({ sys = "SI" } = {}) {
   sigma_2 = sigma_avg - R_c;
   tau_max_in = (sigma_1 - sigma_2) / 2;
 
-  theta_2p = Math.atan(tau_xy / sigma_diff) * rad2deg;
+  theta_2p = radiansToDegrees(Math.atan(tau_xy / sigma_diff));
   theta_p = theta_2p / 2;
-  theta_2s = Math.atan(-sigma_diff / tau_xy) * rad2deg;
+  theta_2s = radiansToDegrees(Math.atan(-sigma_diff / tau_xy));
   theta_s = theta_2s / 2;
 
   theta_2 = 2 * theta;
@@ -71,7 +72,8 @@ export function createTransformationMohrSystem({ sys = "SI" } = {}) {
       E: "ksi", nu: "dimless", eps_1: "dimless"
     };
   } else {
-    eps_1 = (sigma_1 - nu * (sigma_2 + sigma_3)) / (E * 1000);
+    const E_MPa = convertUnitValue(E, "GPa", "MPa");
+    eps_1 = (sigma_1 - nu * (sigma_2 + sigma_3)) / E_MPa;
     _u = {
       sigma_x: "MPa", sigma_y: "MPa", tau_xy: "MPa",
       sigma_avg: "MPa", sigma_diff: "MPa", R_c: "MPa", tau_max_in: "MPa",

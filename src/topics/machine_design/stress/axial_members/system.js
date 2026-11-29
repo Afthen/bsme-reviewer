@@ -5,6 +5,7 @@
  */
 
 import { AXIAL_MEMBERS_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createAxialMembersSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -67,8 +68,8 @@ export function createAxialMembersSystem({ sys = "SI" } = {}) {
     delta_j = P / k_par; // mm
     R_1 = k_1 * delta_j; // kN
     R_2 = k_2 * delta_j; // kN
-    sigma_1 = (R_1 * 1000) / A_1; // MPa
-    sigma_2 = (R_2 * 1000) / A_2; // MPa
+    sigma_1 = convertUnitValue(R_1, "kN", "N") / A_1; // MPa
+    sigma_2 = convertUnitValue(R_2, "kN", "N") / A_2; // MPa
     eps_1 = delta_j / L_1;
     eps_2 = delta_j / L_2;
     delta_1_ser = P / k_1;

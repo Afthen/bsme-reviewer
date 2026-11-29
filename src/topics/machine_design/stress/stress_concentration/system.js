@@ -5,6 +5,7 @@
  */
 
 import { STRESS_CONCENTRATION_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createStressConcentrationSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -39,12 +40,12 @@ export function createStressConcentrationSystem({ sys = "SI" } = {}) {
 
     sigma_0 = F / A_min; // ksi
     sigma_max = K_t * sigma_0; // ksi
-    tau_0 = T / (1000 * Z_pmin); // ksi
+    tau_0 = convertUnitValue(T, "lb_f-in", "kip-in") / Z_pmin; // ksi
     tau_max = K_ts * tau_0; // ksi
 
     sigma_a0 = F_a / A_min; // ksi
     sigma_a_loc = K_f * sigma_a0; // ksi
-    tau_a0 = T_a / (1000 * Z_pmin); // ksi
+    tau_a0 = convertUnitValue(T_a, "lb_f-in", "kip-in") / Z_pmin; // ksi
     tau_a_loc = K_fs * tau_a0; // ksi
 
     sigma_vm_max = Math.sqrt(sigma_max * sigma_max + 3 * tau_max * tau_max);
@@ -77,14 +78,14 @@ export function createStressConcentrationSystem({ sys = "SI" } = {}) {
     T_a = 160.0; // N-m
     S_y = 450.0; // MPa
 
-    sigma_0 = (F * 1000) / A_min; // MPa
+    sigma_0 = convertUnitValue(F, "kN", "N") / A_min; // MPa
     sigma_max = K_t * sigma_0; // MPa
-    tau_0 = (T * 1000) / Z_pmin; // MPa
+    tau_0 = convertUnitValue(T, "N-m", "N-mm") / Z_pmin; // MPa
     tau_max = K_ts * tau_0; // MPa
 
-    sigma_a0 = (F_a * 1000) / A_min; // MPa
+    sigma_a0 = convertUnitValue(F_a, "kN", "N") / A_min; // MPa
     sigma_a_loc = K_f * sigma_a0; // MPa
-    tau_a0 = (T_a * 1000) / Z_pmin; // MPa
+    tau_a0 = convertUnitValue(T_a, "N-m", "N-mm") / Z_pmin; // MPa
     tau_a_loc = K_fs * tau_a0; // MPa
 
     sigma_vm_max = Math.sqrt(sigma_max * sigma_max + 3 * tau_max * tau_max);

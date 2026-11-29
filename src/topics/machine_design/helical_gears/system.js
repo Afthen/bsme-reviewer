@@ -5,6 +5,7 @@
  */
 
 import { HELICAL_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../cas/units/index.js";
 
 const Y_TABLE = Object.freeze({
   15: 0.245, 17: 0.264, 19: 0.277, 21: 0.289, 23: 0.300
@@ -17,11 +18,11 @@ export function createGroundTruthHelicalSystem({ sys = null } = {}) {
 
   const psi = [15, 20, 25, 30][Math.floor(Math.random() * 4)];
   const phi_n = [14.5, 20][Math.floor(Math.random() * 2)];
-  const psiRad = (psi * Math.PI) / 180;
-  const phinRad = (phi_n * Math.PI) / 180;
+  const psiRad = convertUnitValue(psi, "°", "rad");
+  const phinRad = convertUnitValue(phi_n, "°", "rad");
 
   const tanPhi = Math.tan(phinRad) / Math.cos(psiRad);
-  const phi = (Math.atan(tanPhi) * 180) / Math.PI;
+  const phi = convertUnitValue(Math.atan(tanPhi), "rad", "°");
 
   const T_1 = [15, 17, 19, 21, 23][Math.floor(Math.random() * 5)];
   const VR_target = [2, 2.5, 3, 4][Math.floor(Math.random() * 4)];
@@ -45,8 +46,8 @@ export function createGroundTruthHelicalSystem({ sys = null } = {}) {
     const P_cn = Math.PI * m_n;
     const P_c = P_cn / Math.cos(psiRad);
     const P_a = P_c / Math.tan(psiRad);
-    const P_d = 25.4 / m;
-    const P_dn = 25.4 / m_n;
+    const P_d = convertUnitValue(1 / m, "teeth/mm", "teeth/in");
+    const P_dn = convertUnitValue(1 / m_n, "teeth/mm", "teeth/in");
 
     const D_P1 = T_1 * m;
     const D_P2 = T_2 * m;
@@ -58,11 +59,13 @@ export function createGroundTruthHelicalSystem({ sys = null } = {}) {
 
     const n_1 = [900, 1150, 1200, 1750, 1800][Math.floor(Math.random() * 5)];
     const n_2 = n_1 / VR;
-    const V_m = (Math.PI * (D_P1 / 1000) * n_1) / 60;
+    const omega_1 = convertUnitValue(n_1, "rpm", "rad/s");
+    const radius_m = convertUnitValue(D_P1 / 2, "mm", "m");
+    const V_m = radius_m * omega_1;
 
     const P = [10, 15, 25, 40][Math.floor(Math.random() * 4)];
-    const W_t = (1000 * P) / V_m;
-    const M_t = (W_t * (D_P1 / 1000)) / 2;
+    const W_t = convertUnitValue(P, "kW", "W") / V_m;
+    const M_t = W_t * radius_m;
     const F_a = W_t * Math.tan(psiRad);
     const W_r = W_t * tanPhi;
     const W = Math.sqrt(W_t ** 2 + W_r ** 2 + F_a ** 2);
@@ -93,8 +96,8 @@ export function createGroundTruthHelicalSystem({ sys = null } = {}) {
   } else {
     const P_dn = [8, 10, 12, 16][Math.floor(Math.random() * 4)];
     const P_d = P_dn * Math.cos(psiRad);
-    const m_n = 25.4 / P_dn;
-    const m = 25.4 / P_d;
+    const m_n = convertUnitValue(1 / P_dn, "in/teeth", "mm/teeth");
+    const m = convertUnitValue(1 / P_d, "in/teeth", "mm/teeth");
     const P_c = Math.PI / P_d;
     const P_cn = P_c * Math.cos(psiRad);
     const P_a = P_c / Math.tan(psiRad);
@@ -109,11 +112,13 @@ export function createGroundTruthHelicalSystem({ sys = null } = {}) {
 
     const n_1 = [900, 1150, 1200, 1750, 1800][Math.floor(Math.random() * 5)];
     const n_2 = n_1 / VR;
-    const V_m = Math.PI * (D_P1 / 12) * n_1;
+    const omega_1 = convertUnitValue(n_1, "rpm", "rad/s");
+    const radius_ft = convertUnitValue(D_P1 / 2, "in", "ft");
+    const V_m = convertUnitValue(radius_ft * omega_1, "ft/s", "ft/min");
 
     const P = [10, 20, 30, 50][Math.floor(Math.random() * 4)];
-    const W_t = (33000 * P) / V_m;
-    const M_t = (W_t * D_P1) / 2;
+    const W_t = convertUnitValue(P, "hp", "ft-lb_f/min") / V_m;
+    const M_t = W_t * (D_P1 / 2);
     const F_a = W_t * Math.tan(psiRad);
     const W_r = W_t * tanPhi;
     const W = Math.sqrt(W_t ** 2 + W_r ** 2 + F_a ** 2);

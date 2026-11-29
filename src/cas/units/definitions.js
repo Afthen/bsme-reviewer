@@ -43,22 +43,22 @@ const RAW_BASE_UNITS = {
   "Joule":          { baseScale: 1.0, symbol: "J", prefixes: "mkMG", dimMap: { M: 1, L: 2, T: -2 } },
   "Watt":           { baseScale: 1.0, symbol: "W", prefixes: "mkMG", dimMap: { M: 1, L: 2, T: -3 } },
   "Pascal":         { baseScale: 1.0, symbol: "Pa", prefixes: "mkMG", dimMap: { M: 1, L: -1, T: -2 } },
-  "teeth":          { baseScale: 1.0, symbol: "teeth", dimMap: { C: 1 } },
-  "rad":            { baseScale: 1.0, symbol: "rad", dimMap: { Ang: 1 } },
-  "rev":            { baseScale: 1.0, symbol: "rev", dimMap: { C: 1 } },
-  "deg":            { baseScale: Math.PI / 180, symbol: "°", dimMap: { Ang: 1 } },
+  "teeth":          { baseScale: 1.0, symbol: "teeth", dimMap: { C: 1 }, quantityKind: "tooth-count" },
+  "rad":            { baseScale: 1.0, symbol: "rad", dimMap: { Ang: 1 }, quantityKind: "angular-displacement" },
+  "rev":            { baseScale: 2 * Math.PI, symbol: "rev", dimMap: { Ang: 1 }, quantityKind: "cycle-count" },
+  "deg":            { baseScale: Math.PI / 180, symbol: "°", dimMap: { Ang: 1 }, quantityKind: "angular-displacement", isDegree: true },
   "minute":         { baseScale: 60.0, symbol: "min", dimMap: { T: 1 } },
   "hour":           { baseScale: 3600.0, symbol: "h", dimMap: { T: 1 } },
   "inch":           { baseScale: 0.0254, symbol: "in", prefixes: "u", dimMap: { L: 1 } },
   "foot":           { baseScale: 0.3048, symbol: "ft", dimMap: { L: 1 } },
   "yard":           { baseScale: 0.9144, symbol: "yd", dimMap: { L: 1 } },
-  "horsepower":     { baseScale: 745.69987, symbol: "hp", dimMap: { M: 1, L: 2, T: -3 } },
+  "horsepower":     { baseScale: 745.6998715822702, symbol: "hp", dimMap: { M: 1, L: 2, T: -3 } },
   "kWh":            { baseScale: 3600000.0, symbol: "kWh", dimMap: { M: 1, L: 2, T: -2 } },
   "bar":            { baseScale: 100000.0, symbol: "bar", prefixes: "mk", dimMap: { M: 1, L: -1, T: -2 } },
   "litre":          { baseScale: 0.001, symbol: "L", prefixes: "mcd", dimMap: { L: 3 } },
   "gallon":         { baseScale: 0.003785411784, symbol: "gal", dimMap: { L: 3 } },
-  "rpm":            { baseScale: 1/60, symbol: "rpm", dimMap: { C: 1, T: -1 } },
-  "hertz":          { baseScale: 1.0, symbol: "Hz", prefixes: "kMG", dimMap: { T: -1 } },
+  "rpm":            { baseScale: (2 * Math.PI) / 60, symbol: "rpm", dimMap: { T: -1 }, quantityKind: "cyclic-frequency" },
+  "hertz":          { baseScale: 2 * Math.PI, symbol: "Hz", prefixes: "kMG", dimMap: { T: -1 }, quantityKind: "cyclic-frequency" },
   "cfm":            { baseScale: 0.3048**3 / 60, symbol: "cfm", dimMap: { L: 3, T: -1 } },
   "gpm":            { baseScale: 0.003785411784 / 60, symbol: "gpm", dimMap: { L: 3, T: -1 } }
 };
@@ -89,9 +89,9 @@ export const BASE_UNITS = Object.freeze(BUILT_UNITS);
 export const SUBSTITUTION_GRAPH = Object.freeze({
   "Watt": { num: ["Joule"], den: ["second"] },
   "Joule": { num: ["newton", "meter"], den: [] },
-  "newton": { num: ["gram", "meter"], den: ["second", "second"], scale: 0.001 },
+  "newton": { num: ["gram", "meter"], den: ["second", "second"] },
   "Pascal": { num: ["newton"], den: ["meter", "meter"] },
-  "horsepower": { num: ["foot", "pound_force"], den: ["second"], scale: 550 },
+  "horsepower": { num: ["foot", "pound_force"], den: ["second"] },
   "psi": { num: ["pound_force"], den: ["inch", "inch"] },
   "psf": { num: ["pound_force"], den: ["foot", "foot"] },
   "ksi": { num: ["kilo-pound_force"], den: ["inch", "inch"] }
@@ -374,15 +374,44 @@ export function getUnitAtomBag(uName, dimension = null) {
     }
   });
 
+  // Angular measure is semantically important for rates, but radians are
+  // dimensionless in the physical frequency dimension. Keep the distinction
+  // in quantityKind while projecting angular/cyclic rates onto T^-1.
+  const angularPower = dimMap.Ang || 0;
+  const timePower = dimMap.T || 0;
+  const isAngularRate = angularPower === 1 && timePower === -1 &&
+    Object.keys(dimMap).length === 2;
+  const hasCycleAtom = ast.some(f => BASE_UNITS[f.base]?.quantityKind === "cycle-count");
+  const hasAngularAtom = ast.some(f => BASE_UNITS[f.base]?.quantityKind === "angular-displacement");
+  if (isAngularRate) delete dimMap.Ang;
+
   let kind = "linear";
   let offset = 0;
+  let quantityKind = "linear";
+  let isDegree = false;
   if (ast.length === 1 && ast[0].power === 1 && BASE_UNITS[ast[0].base]?.dimMap?.Th) {
     const bMeta = BASE_UNITS[ast[0].base];
     kind = bMeta.isDelta ? "delta" : "point";
     offset = bMeta.isDelta ? 0 : (bMeta.offset || 0);
+    quantityKind = bMeta.isDelta ? "temperature-interval" : "absolute-temperature";
+  } else if (isAngularRate) {
+    quantityKind = hasCycleAtom ? "cyclic-frequency" : "angular-frequency";
+  } else if (ast.length === 1 && ast[0].power === 1) {
+    const meta = BASE_UNITS[ast[0].base];
+    quantityKind = meta?.quantityKind || "linear";
+    isDegree = !!meta?.isDegree;
+  } else if (hasCycleAtom && timePower === -1) {
+    quantityKind = "cyclic-frequency";
+  } else if (hasAngularAtom && timePower === -1) {
+    quantityKind = "angular-frequency";
+  } else if (ast.some(f => BASE_UNITS[f.base]?.quantityKind === "cyclic-frequency")) {
+    quantityKind = "cyclic-frequency";
   }
 
-  return { scale, dimMap, kind, offset, isDimensionless, isUnknown: !isDimensionless && isUnknown };
+  return {
+    scale, dimMap, kind, offset, quantityKind, isDegree,
+    isDimensionless, isUnknown: !isDimensionless && isUnknown
+  };
 }
 
 export function formatValueInUnit(value, unitName = "", dimension = null) {
@@ -402,12 +431,32 @@ export function valueToCoherentBase(value, unitName = "", dimension = null) {
   return scale * (value + offset);
 }
 
+export function getUnitQuantityKind(uName, dimension = null) {
+  return getUnitAtomBag(uName, dimension).quantityKind;
+}
+
+export function areQuantityKindsCompatible(fromKind, toKind) {
+  if (fromKind === toKind) return true;
+  const key = [fromKind, toKind].sort().join("|");
+  return key === "angular-displacement|cycle-count" ||
+    key === "angular-frequency|cyclic-frequency";
+}
+
 export function convertUnitValue(value, fromUnit, toUnit, dimension = null) {
-  if (!toUnit || fromUnit === toUnit) return value;
-  const kFrom = getUnitKind(fromUnit, dimension);
-  const kTo = getUnitKind(toUnit, dimension);
-  if ((kFrom === "point" && kTo === "delta") || (kFrom === "delta" && kTo === "point")) {
+  if (!toUnit || !fromUnit || fromUnit === toUnit) return value;
+  const from = getUnitAtomBag(fromUnit, dimension);
+  const to = getUnitAtomBag(toUnit, dimension);
+  if (from.isUnknown || to.isUnknown) {
+    throw new Error(`Cannot convert unknown unit "${from.isUnknown ? fromUnit : toUnit}"`);
+  }
+  if (!isDimEqual(from.dimMap, to.dimMap)) {
+    throw new Error(`Dimensions differ: "${fromUnit}" and "${toUnit}"`);
+  }
+  if ((from.kind === "point" && to.kind === "delta") || (from.kind === "delta" && to.kind === "point")) {
     throw new Error(`Cannot convert affine temperature "${fromUnit}" to/from temperature difference "${toUnit}"`);
+  }
+  if (!areQuantityKindsCompatible(from.quantityKind, to.quantityKind)) {
+    throw new Error(`Incompatible quantity kinds "${from.quantityKind}" and "${to.quantityKind}" for "${fromUnit}" and "${toUnit}"`);
   }
   return formatValueInUnit(valueToCoherentBase(value, fromUnit, dimension), toUnit, dimension);
 }

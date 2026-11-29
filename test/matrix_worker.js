@@ -101,6 +101,8 @@ export async function runMatrixForTopicIds(topicIds) {
           for (const row of rows) {
             cases++;
             const unitsByTok = Object.fromEntries(tokens.map((k, i) => [k, levels[i][row[i]]]));
+            const strictOutputUnit = step.requiredUnits?.[step.targetVar];
+            if (strictOutputUnit) unitsByTok[step.targetVar] = strictOutputUnit;
             const where = `${topic.id}[${sys}] ${step.id} -> ${step.targetVar} {${tokens.map(k => `${k}:${unitsByTok[k]}`).join(", ")}} seed=${seed}`;
             const S2 = restate(S, tokens, unitsByTok, topic.varsDb, sys);
             const cur = { ...step, expectedVal: S2[step.targetVar] };

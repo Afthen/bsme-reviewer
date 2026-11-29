@@ -4,6 +4,7 @@
  */
 
 import { SHAFT_RIGIDITY_TORSION_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createShaftRigidityTorsionSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -14,14 +15,14 @@ export function createShaftRigidityTorsionSystem({ sys = "SI" } = {}) {
   let theta_allow, J_rig, d_rig_T, tau_allow, Z_p_str, d_str_T, n_theta, _u;
 
   n_op = 750.0; // rpm
-  omega = (2 * Math.PI * n_op) / 60; // rad/s
+  omega = convertUnitValue(n_op, "rpm", "rad/s"); // rad/s
   theta_allow = 0.025; // rad (~1.43° across stepped span)
 
   if (isUS) {
     P = 60.0; // hp
-    T = (P * 550 * 12) / omega; // lb_f-in
+    T = convertUnitValue(convertUnitValue(P, "hp", "W") / omega, "N-m", "lb_f-in"); // lb_f-in
     G = 11500.0; // ksi
-    const G_psi = G * 1000;
+    const G_psi = convertUnitValue(G, "ksi", "psi");
 
     L_1 = 12.0; // in
     L_2 = 20.0; // in
@@ -63,9 +64,9 @@ export function createShaftRigidityTorsionSystem({ sys = "SI" } = {}) {
     };
   } else {
     P = 45.0; // kW
-    T = (P * 1000) / omega; // N-m
+    T = convertUnitValue(P, "kW", "W") / omega; // N-m
     G = 80.0; // GPa
-    const G_mpa = G * 1000;
+    const G_mpa = convertUnitValue(G, "GPa", "MPa");
 
     L_1 = 300.0; // mm
     L_2 = 500.0; // mm
@@ -79,7 +80,7 @@ export function createShaftRigidityTorsionSystem({ sys = "SI" } = {}) {
     J_2 = (Math.PI * Math.pow(d_2, 4)) / 32;
     J_3 = (Math.PI * Math.pow(d_3, 4)) / 32;
 
-    const T_nmm = T * 1000;
+    const T_nmm = convertUnitValue(T, "N-m", "N-mm");
     theta_1 = (T_nmm * L_1) / (G_mpa * J_1);
     theta_2 = (T_nmm * L_2) / (G_mpa * J_2);
     theta_3 = (T_nmm * L_3) / (G_mpa * J_3);

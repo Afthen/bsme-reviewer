@@ -4,6 +4,7 @@
  */
 
 import { HELICAL_COIL_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createHelicalCoilSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -36,7 +37,7 @@ export function createHelicalCoilSystem({ sys = "SI" } = {}) {
     SL = (n_e + k_end) * d_w; // 3.0 in
     FL = n_e * p + k_end * d_w; // 6.5 in
     delta_solid = FL - SL; // 3.5 in
-    alpha = Math.atan(p / (Math.PI * D_m)) * (180 / Math.PI); // deg
+    alpha = convertUnitValue(Math.atan(p / (Math.PI * D_m)), "rad", "°"); // deg
     L_wire = Math.PI * D_m * n_e; // 62.8319 in
 
     G = 11.5e6; // psi
@@ -79,18 +80,18 @@ export function createHelicalCoilSystem({ sys = "SI" } = {}) {
     SL = (n_e + k_end) * d_w; // 120 mm
     FL = n_e * p + k_end * d_w; // 270 mm
     delta_solid = FL - SL; // 150 mm
-    alpha = Math.atan(p / (Math.PI * D_m)) * (180 / Math.PI); // deg
+    alpha = convertUnitValue(Math.atan(p / (Math.PI * D_m)), "rad", "°"); // deg
     L_wire = Math.PI * D_m * n_e; // 2513.27 mm
 
     G = 80.0; // GPa
     // In mm and N: G = 80000 N/mm^2
-    const G_mmpa = G * 1000;
+    const G_mmpa = convertUnitValue(G, "GPa", "MPa");
     k = (G_mmpa * d_w) / (8 * Math.pow(C, 3) * n_e); // 19.53125 N/mm
     F = 500.0; // N
     delta = F / k; // 25.6 mm
     OL = FL - delta; // 244.4 mm
     S_f = (8 * K_w * F * C) / (Math.PI * Math.pow(d_w, 2)); // ~120.6 MPa
-    SPE = (0.5 * F * delta) / 1000; // J (N-m)
+    SPE = convertUnitValue(0.5 * F * delta, "N*mm", "J"); // J
 
     F_1 = 300.0;
     F_2 = 600.0;

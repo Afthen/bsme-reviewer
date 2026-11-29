@@ -111,22 +111,22 @@ export const SHAFT_OVERHUNG_RELATIONS = compileRelations([
 
   // Check 3: Dynamics
   defineRelation({
-    id: "eq_shaft_oh_fcr",
-    name: "Dynamics Check: Overhung Critical Frequency",
-    canonicalTex: "f_{cr} = \\frac{1}{2\\pi}\\sqrt{\\frac{g}{\\delta_{tip}}}",
-    formula: "f_cr = (1 / (2 * pi)) * sqrt(g / delta_tip)"
+    id: "eq_shaft_oh_omegacr",
+    name: "Dynamics Check: Overhung Critical Angular Frequency",
+    canonicalTex: "\\omega_{cr} = \\sqrt{\\frac{g}{\\delta_{tip}}}",
+    formula: "omega_cr = sqrt(g / delta_tip)"
   }),
   defineRelation({
-    id: "eq_shaft_oh_omegacr",
-    name: "Overhung Critical Angular Speed",
-    canonicalTex: "\\omega_{cr} = 2\\pi f_{cr}",
-    formula: "omega_cr = 2 * pi * f_cr"
+    id: "eq_shaft_oh_fcr",
+    name: "Overhung Critical Frequency from Angular Frequency",
+    canonicalTex: "f_{cr} = \\omega_{cr}",
+    formula: "f_cr = omega_cr"
   }),
   defineRelation({
     id: "eq_shaft_oh_ncr",
     name: "Overhung Critical Speed (RPM)",
-    canonicalTex: "\\omega_{cr} = 2\\pi n_{cr}",
-    formula: "omega_cr = 2 * pi * n_cr"
+    canonicalTex: "n_{cr} = f_{cr}",
+    formula: "n_cr = f_cr"
   }),
   defineRelation({
     id: "eq_shaft_oh_rcr",

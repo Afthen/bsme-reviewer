@@ -5,6 +5,7 @@
  */
 
 import { GEAR_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../cas/units/index.js";
 
 const Y_TABLE = Object.freeze({
   16: 0.255, 18: 0.270, 20: 0.284, 24: 0.305, 25: 0.310, 28: 0.325, 30: 0.330, 32: 0.340
@@ -33,7 +34,7 @@ export function createGroundTruthSystem({ sys = null } = {}) {
 
   if (isSI) {
     const m = [2, 2.5, 3, 4, 5, 6, 8][Math.floor(Math.random() * 7)];
-    const P_d = 25.4 / m;
+    const P_d = convertUnitValue(1 / m, "teeth/mm", "teeth/in");
     const n_1 = [600, 900, 1150, 1200, 1750, 1800][Math.floor(Math.random() * 6)];
     const n_2 = n_1 / VR;
     const D_P1 = T_1 * m;
@@ -47,19 +48,22 @@ export function createGroundTruthSystem({ sys = null } = {}) {
     const h_k = 2 * a;
     const D_o = D_P1 + 2 * a;
     const D_r = D_P1 - 2 * d;
-    const D_b = D_P1 * Math.cos((phi * Math.PI) / 180);
+    const phiRad = convertUnitValue(phi, "°", "rad");
+    const D_b = D_P1 * Math.cos(phiRad);
     const t = P_c / 2;
-    const B = 0.035 / P_d;
+    const B = convertUnitValue(0.035 / P_d, "in", "mm");
     const S_space = t + B;
-    const p_b = P_c * Math.cos((phi * Math.PI) / 180);
+    const p_b = P_c * Math.cos(phiRad);
     const b = 10 * m;
 
-    const V_m = (Math.PI * (D_P1 / 1000) * n_1) / 60;
+    const omega_1 = convertUnitValue(n_1, "rpm", "rad/s");
+    const radius_m = convertUnitValue(D_P1 / 2, "mm", "m");
+    const V_m = radius_m * omega_1;
     const P = [5, 10, 15, 20, 25, 30, 45, 55][Math.floor(Math.random() * 8)];
-    const W_t = (1000 * P) / V_m;
-    const M_t = (W_t * (D_P1 / 1000)) / 2;
-    const W_r = W_t * Math.tan((phi * Math.PI) / 180);
-    const W = W_t / Math.cos((phi * Math.PI) / 180);
+    const W_t = convertUnitValue(P, "kW", "W") / V_m;
+    const M_t = W_t * radius_m;
+    const W_r = W_t * Math.tan(phiRad);
+    const W = W_t / Math.cos(phiRad);
     const s = W_t / (b * m * Y);
     const C_d = 400;
     const k_buck = 21;
@@ -90,7 +94,7 @@ export function createGroundTruthSystem({ sys = null } = {}) {
     };
   } else {
     const P_d = [2, 3, 4, 5, 6, 8, 10, 12][Math.floor(Math.random() * 8)];
-    const m = 25.4 / P_d;
+    const m = convertUnitValue(1 / P_d, "in/teeth", "mm/teeth");
     const n_1 = [600, 900, 1150, 1200, 1750, 1800, 3600][Math.floor(Math.random() * 7)];
     const n_2 = n_1 / VR;
     const b = [1.5, 1.75, 2.0, 2.25, 2.5][Math.floor(Math.random() * 5)];
@@ -105,18 +109,21 @@ export function createGroundTruthSystem({ sys = null } = {}) {
     const h_k = 2 * a;
     const D_o = D_P1 + 2 * a;
     const D_r = D_P1 - 2 * d;
-    const D_b = D_P1 * Math.cos((phi * Math.PI) / 180);
+    const phiRad = convertUnitValue(phi, "°", "rad");
+    const D_b = D_P1 * Math.cos(phiRad);
     const t = P_c / 2;
     const B = 0.035 / P_d;
     const S_space = t + B;
-    const p_b = P_c * Math.cos((phi * Math.PI) / 180);
+    const p_b = P_c * Math.cos(phiRad);
 
-    const V_m = Math.PI * (D_P1 / 12) * n_1;
+    const omega_1 = convertUnitValue(n_1, "rpm", "rad/s");
+    const radius_ft = convertUnitValue(D_P1 / 2, "in", "ft");
+    const V_m = convertUnitValue(radius_ft * omega_1, "ft/s", "ft/min");
     const W_t = [150, 250, 350, 500, 650, 800, 1000][Math.floor(Math.random() * 7)];
     const M_t = (W_t * D_P1) / 2;
-    const P = (W_t * V_m) / 33000;
-    const W_r = W_t * Math.tan((phi * Math.PI) / 180);
-    const W = W_t / Math.cos((phi * Math.PI) / 180);
+    const P = convertUnitValue(W_t * V_m, "lb_f*ft/min", "hp");
+    const W_r = W_t * Math.tan(phiRad);
+    const W = W_t / Math.cos(phiRad);
     const s = (W_t * P_d) / (b * Y);
     const C_d = 400;
     const k_buck = 0.05;

@@ -148,6 +148,14 @@ function extractNodesFromFormula(formulaStr) {
   return ordered;
 }
 
+function equationUnitContract(spec, requiredUnits = spec.requiredUnits, classification = spec.classification) {
+  const resolvedClassification = classification || "universal";
+  return {
+    classification: resolvedClassification,
+    ...(requiredUnits ? { unitContract: Object.freeze({ strict: true, units: requiredUnits }) } : {})
+  };
+}
+
 function compileSingleEquation(spec, formulaStr, count, varsDb, idOverride = null, masteryIdOverride = null, texOverride = null) {
   const parts = formulaStr.split("=").map(s => s.trim());
   const lhsAst = parseMathAST(parts[0]);
@@ -170,6 +178,7 @@ function compileSingleEquation(spec, formulaStr, count, varsDb, idOverride = nul
       kind: spec.kind || "governing",
       mastery: spec.mastery ?? true,
       solverCapable: true,
+      ...equationUnitContract(spec),
       ...(spec.requiredUnits ? { requiredUnits: spec.requiredUnits } : {}),
       ...(spec.derivation ? { derivation: spec.derivation } : {})
     };
@@ -224,6 +233,7 @@ function compileSingleEquation(spec, formulaStr, count, varsDb, idOverride = nul
     kind: spec.kind || "governing",
     mastery: spec.mastery ?? true,
     solverCapable: true,
+    ...equationUnitContract(spec),
     ...(spec.requiredUnits ? { requiredUnits: spec.requiredUnits } : {}),
     ...(spec.derivation ? { derivation: spec.derivation } : {})
   }];
@@ -243,11 +253,15 @@ function compileVariantMap(variantsSpec, count, varsDb, spec) {
       spec.masteryId || spec.id,
       vSpec.canonicalTex || null
     );
+    const variantUnits = vSpec.requiredUnits || spec.requiredUnits;
+    const variantClassification = vSpec.classification || spec.classification ||
+      "universal";
     compiled[sysKey] = {
       canonicalTex: res.canonicalTex,
       baseFormula: res.baseFormula,
       nodes: res.nodes,
-      ...(vSpec.requiredUnits ? { requiredUnits: vSpec.requiredUnits } : {}),
+      ...equationUnitContract(spec, variantUnits, variantClassification),
+      ...(variantUnits ? { requiredUnits: variantUnits } : {}),
       ...((vSpec.derivation || res.derivation)
         ? { derivation: vSpec.derivation || res.derivation }
         : {})

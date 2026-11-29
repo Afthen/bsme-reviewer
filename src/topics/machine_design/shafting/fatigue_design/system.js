@@ -4,6 +4,7 @@
  */
 
 import { SHAFT_FATIGUE_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createShaftFatigueSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -86,17 +87,17 @@ export function createShaftFatigueSystem({ sys = "SI" } = {}) {
     A_eq = Math.sqrt(4 * Math.pow(K_f * M_a, 2) + 3 * Math.pow(K_fs * T_a, 2));
     B_eq = Math.sqrt(4 * Math.pow(K_f * M_m, 2) + 3 * Math.pow(K_fs * T_m, 2));
 
-    Z_p = n_DG * (A_eq / S_e + B_eq / S_ut) * 1000; // mm^3
+    Z_p = convertUnitValue(n_DG * (A_eq / S_e + B_eq / S_ut), "N-m/MPa", "mm^3"); // mm^3
     d = Math.cbrt((16 * Z_p) / Math.PI); // mm
     D_maj = 1.35 * d;
     r_f = 0.08 * d;
     r_Dd = D_maj / d;
     r_rd = r_f / d;
 
-    sigma_a = (32 * K_f * M_a * 1000) / (Math.PI * Math.pow(d, 3));
-    sigma_m = (32 * K_f * M_m * 1000) / (Math.PI * Math.pow(d, 3));
-    tau_a = (16 * K_fs * T_a * 1000) / (Math.PI * Math.pow(d, 3));
-    tau_m = (16 * K_fs * T_m * 1000) / (Math.PI * Math.pow(d, 3));
+    sigma_a = (32 * K_f * convertUnitValue(M_a, "N-m", "N-mm")) / (Math.PI * Math.pow(d, 3));
+    sigma_m = (32 * K_f * convertUnitValue(M_m, "N-m", "N-mm")) / (Math.PI * Math.pow(d, 3));
+    tau_a = (16 * K_fs * convertUnitValue(T_a, "N-m", "N-mm")) / (Math.PI * Math.pow(d, 3));
+    tau_m = (16 * K_fs * convertUnitValue(T_m, "N-m", "N-mm")) / (Math.PI * Math.pow(d, 3));
     sigma_vm_a = Math.hypot(sigma_a, Math.sqrt(3) * tau_a);
     sigma_vm_m = Math.hypot(sigma_m, Math.sqrt(3) * tau_m);
 

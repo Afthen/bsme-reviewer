@@ -6,6 +6,7 @@
  */
 
 import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createShaftRigidityDeflectionSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -27,7 +28,7 @@ export function createShaftRigidityDeflectionSystem({ sys = "SI" } = {}) {
     F = Math.hypot(F_v, F_h);
     d = 2.25; // in
     E = 29000.0; // ksi
-    const E_psi = E * 1000;
+    const E_psi = convertUnitValue(E, "ksi", "psi");
 
     I = (Math.PI * Math.pow(d, 4)) / 64; // in^4
     Z = (Math.PI * Math.pow(d, 3)) / 32; // in^3
@@ -72,7 +73,7 @@ export function createShaftRigidityDeflectionSystem({ sys = "SI" } = {}) {
     F = Math.hypot(F_v, F_h);
     d = 58.0; // mm
     E = 200.0; // GPa
-    const E_mpa = E * 1000; // N/mm^2
+    const E_mpa = convertUnitValue(E, "GPa", "MPa"); // N/mm^2
 
     I = (Math.PI * Math.pow(d, 4)) / 64; // mm^4
     Z = (Math.PI * Math.pow(d, 3)) / 32; // mm^3
@@ -82,12 +83,12 @@ export function createShaftRigidityDeflectionSystem({ sys = "SI" } = {}) {
     delta = Math.hypot(delta_v, delta_h); // mm
     theta_A = (F * a * b * (L + b)) / (6 * E_mpa * I * L); // rad
     theta_B = (F * a * b * (L + a)) / (6 * E_mpa * I * L); // rad
-    U_b = 0.5 * F * (delta / 1000); // J
+    U_b = convertUnitValue(0.5 * F * delta, "N*mm", "J"); // J
 
-    M = ((F * a * b) / L) / 1000; // N-m
-    sigma_b = (M * 1000) / Z; // MPa
+    M = convertUnitValue((F * a * b) / L, "N*mm", "N-m"); // N-m
+    sigma_b = convertUnitValue(M, "N-m", "N-mm") / Z; // MPa
     sigma_allow = 120.0; // MPa
-    Z_str = (M * 1000) / sigma_allow; // mm^3
+    Z_str = convertUnitValue(M, "N-m", "N-mm") / sigma_allow; // mm^3
     d_str = Math.cbrt((32 * Z_str) / Math.PI); // mm
 
     delta_allow = 0.25; // mm

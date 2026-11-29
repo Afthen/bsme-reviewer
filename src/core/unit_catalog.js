@@ -121,7 +121,12 @@ export function buildConversion(fromUnit, toUnit, value = 1) {
     return refuse(`Cannot convert affine temperature "${fromUnit}" to/from temperature difference "${toUnit}"`);
   }
 
-  const result = convertUnitValue(value, fromUnit, toUnit);
+  let result;
+  try {
+    result = convertUnitValue(value, fromUnit, toUnit);
+  } catch (error) {
+    return refuse(error.message);
+  }
   const v = fmtSigFig(value, 6, true);
   const out = { ok: true, result, resultTex: fmtSigFig(result, 6, true), toTex: unitToTex(toUnit, false), scalars: [], canonical: true };
 

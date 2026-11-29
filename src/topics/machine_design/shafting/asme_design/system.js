@@ -6,6 +6,7 @@
  */
 
 import { SHAFT_ASME_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createShaftAsmeSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -16,7 +17,7 @@ export function createShaftAsmeSystem({ sys = "SI" } = {}) {
   let tau_nom, sigma_nom, _u;
 
   n_op = 1150.0; // rpm
-  omega = (2 * Math.PI * n_op) / 60; // rad/s
+  omega = convertUnitValue(n_op, "rpm", "rad/s"); // rad/s
   C_m = 1.5;
   C_t = 1.0;
   k_key = 0.75;
@@ -33,7 +34,7 @@ export function createShaftAsmeSystem({ sys = "SI" } = {}) {
     M_v = 4000.0; // lb_f-in
     M = Math.hypot(M_h, M_v); // 5000 lb_f-in
     T = 6500.0; // lb_f-in
-    P = (T * omega) / (12 * 550); // hp
+    P = convertUnitValue(T * omega, "lb_f-in/s", "hp"); // hp
 
     M_f = C_m * M; // 7500 lb_f-in
     T_f = C_t * T; // 6500 lb_f-in
@@ -67,20 +68,20 @@ export function createShaftAsmeSystem({ sys = "SI" } = {}) {
     M_v = 480.0; // N-m
     M = Math.hypot(M_h, M_v); // 600 N-m
     T = 750.0; // N-m
-    P = (T * omega) / 1000; // kW
+    P = convertUnitValue(T * omega, "N-m/s", "kW"); // kW
 
     M_f = C_m * M; // 900 N-m
     T_f = C_t * T; // 750 N-m
     T_e = Math.hypot(M_f, T_f); // N-m
     M_e = 0.5 * (M_f + T_e);
 
-    Z_p = (T_e / S_s) * 1000; // mm^3
+    Z_p = convertUnitValue(T_e / S_s, "N-m/MPa", "mm^3"); // mm^3
     d = Math.cbrt((16 * Z_p) / Math.PI); // mm
     d_o = d / Math.cbrt(1 - Math.pow(k_d, 4));
     d_i = k_d * d_o;
 
-    tau_nom = (T * 1000) / Z_p; // MPa
-    sigma_nom = (32 * M * 1000) / (Math.PI * Math.pow(d, 3)); // MPa
+    tau_nom = convertUnitValue(T, "N-m", "N-mm") / Z_p; // MPa
+    sigma_nom = (32 * convertUnitValue(M, "N-m", "N-mm")) / (Math.PI * Math.pow(d, 3)); // MPa
 
     _u = {
       n_op: "rpm", omega: "rad/s", P: "kW", T: "N-m",

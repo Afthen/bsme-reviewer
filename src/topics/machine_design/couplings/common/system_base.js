@@ -3,12 +3,16 @@
  * K_s is illustrative input, not a universal recommendation.
  */
 import { COUPLING_BASE_VARS } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 export function createCouplingBaseState({ sys = "SI" } = {}) {
   const isUS = sys === "US";
   const n_op = 1200.0;
-  const omega = (2 * Math.PI * n_op) / 60;
+  const omega = convertUnitValue(n_op, "rpm", "rad/s");
   const P = isUS ? 25.0 : 20.0;
-  const T = isUS ? (P * 6600) / omega : (P * 1000) / omega;
+  const power_W = convertUnitValue(P, isUS ? "hp" : "kW", "W");
+  const T = isUS
+    ? convertUnitValue(P, "hp", "lb_f-in/s") / omega
+    : power_W / omega;
   const K_s = 1.25;
   const T_des = K_s * T;
   const _u = {

@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  BASE_UNITS, PREFIXES, getUnitAtomBag, isDimEqual, parseUnitToSemanticAST
+  BASE_UNITS, PREFIXES, getUnitAtomBag, isDimEqual, parseUnitToSemanticAST, convertUnitValue, getUnitQuantityKind
 } from "../src/cas/units/index.js";
 import {
   getCategories, ENTRY_BY_ID, composeUnit, chipsFromUnit, buildConversion
@@ -16,6 +16,8 @@ import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE, targetLabel } from "../src/
 import { generateProblem } from "../src/core/problem_gen.js";
 import { loadAllTopics } from "../src/topics/index.js";
 import { evalLatexMathToNumber, validateStatementLatex } from "./latex_oracle.js";
+import { auditEquationDimensions } from "../src/cas/units/dimensional_analysis.js";
+import { isAnswerCorrect } from "../src/ui/problem_view.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 
 const cats = getCategories();
@@ -90,6 +92,64 @@ test("Temperature points convert affinely; point/delta and dimension mismatches 
   const dm = buildConversion("kW", "N", 5);
   assert.equal(dm.ok, false);
   assert.equal(dm.reason, "Dimensions differ");
+});
+
+
+test("Angular and cyclic quantities convert by registry semantics without conflating teeth", () => {
+  const tau = 2 * Math.PI;
+  near(convertUnitValue(1, "rev", "rad"), tau);
+  near(convertUnitValue(60, "rpm", "rad/s"), tau);
+  near(convertUnitValue(1, "Hz", "rad/s"), tau);
+  near(convertUnitValue(1, "rad/s", "rpm"), 60 / tau);
+
+  assert.equal(getUnitQuantityKind("rev"), "cycle-count");
+  assert.equal(getUnitQuantityKind("rad"), "angular-displacement");
+  assert.equal(getUnitQuantityKind("rpm"), "cyclic-frequency");
+  assert.equal(getUnitQuantityKind("rad/s"), "angular-frequency");
+  assert.throws(() => convertUnitValue(1, "teeth", "rev"), /Dimensions differ|Incompatible quantity kinds/);
+
+  const cyclicToAngular = buildConversion("rpm", "rad/s", 60);
+  assert.equal(cyclicToAngular.ok, true);
+  near(cyclicToAngular.result, tau);
+  assert.equal(buildConversion("teeth", "rev", 1).ok, false);
+});
+
+test("Absolute temperatures remain distinct from intervals and unit conversion handles Celsius to Kelvin", () => {
+  near(convertUnitValue(25, "°C", "K"), 298.15);
+  assert.equal(getUnitQuantityKind("K"), "absolute-temperature");
+  assert.equal(getUnitQuantityKind("ΔK"), "temperature-interval");
+});
+
+
+test("Strict answer units reject numerically equivalent values entered in another unit", () => {
+  const expectedKelvin = convertUnitValue(25, "°C", "K");
+  const expectedAngularSpeed = convertUnitValue(1200, "rpm", "rad/s");
+  assert.equal(isAnswerCorrect(expectedKelvin, expectedKelvin, 1e-4), true);
+  assert.equal(isAnswerCorrect(25, expectedKelvin, 1e-4), false);
+  assert.equal(isAnswerCorrect(expectedAngularSpeed, expectedAngularSpeed, 1e-4), true);
+  assert.equal(isAnswerCorrect(1200, expectedAngularSpeed, 1e-4), false);
+});
+
+test("Recursive dimensional audit distinguishes consistent laws from strict empirical correlations", () => {
+  const vars = {
+    F: { unit: "N" },
+    m: { unit: "kg" },
+    a: { unit: "m/s^2" },
+    f: { unit: "Hz" },
+    g: { unit: "m/s^2" },
+    delta: { unit: "m" },
+    t: { unit: "K" },
+    P: { unit: "kPa" }
+  };
+  assert.equal(auditEquationDimensions("F = m * a", vars).status, "consistent");
+  assert.equal(auditEquationDimensions("f = sqrt(g / delta)", vars).status, "consistent");
+  const empirical = auditEquationDimensions(
+    "P = 100 * exp(14.43509 - 5333.33 / t)",
+    vars,
+    { P: "kPa", t: "K" }
+  );
+  assert.equal(empirical.status, "mismatch");
+  assert.ok(empirical.errors.length > 0);
 });
 
 test("targetLabel wraps the unit in an interactive span only when a variable is given", () => {

@@ -212,6 +212,12 @@ function refreshStepDerivations(activeProblem, relations) {
   }
 }
 
+export function isAnswerCorrect(value, expected, tolerance) {
+  return Number.isFinite(value) && Number.isFinite(expected) &&
+    Number.isFinite(tolerance) && tolerance >= 0 &&
+    Math.abs(value - expected) <= tolerance;
+}
+
 function checkStepAnswer(idx, inputEl, activeProblem, relations) {
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
   const step = activeSteps[idx];
@@ -242,7 +248,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     tol = Math.max(phi(-10) * Math.abs(expected), 1e-4);
   }
 
-  const isCorrect = Math.abs(val - expected) <= tol;
+  const isCorrect = isAnswerCorrect(val, expected, tol);
   inputEl.classList.remove("state-correct", "state-wrong", "shake-trigger");
 
   if (isCorrect) {

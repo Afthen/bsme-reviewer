@@ -72,6 +72,33 @@ export const SHAFT_CRITICAL_SPEED_VARS_DB = Object.freeze({
     symbolAliases: ["k_1"],
     aliases: ["Shaft Flexural Stiffness at Rotor 1", "Lateral Stiffness at Disc 1"]
   },
+  "omega_1": {
+    name: "Rotor 1 Critical Angular Frequency",
+    symbol: "\\omega_1",
+    dimension: DIMENSIONS.ROT_SPEED,
+    unit: "rad/s",
+    nameAliases: ["Rotor 1 Critical Angular Frequency"],
+    symbolAliases: ["\\omega_1"],
+    aliases: ["Rotor 1 Critical Angular Frequency"]
+  },
+  "omega_2": {
+    name: "Rotor 2 Critical Angular Frequency",
+    symbol: "\\omega_2",
+    dimension: DIMENSIONS.ROT_SPEED,
+    unit: "rad/s",
+    nameAliases: ["Rotor 2 Critical Angular Frequency"],
+    symbolAliases: ["\\omega_2"],
+    aliases: ["Rotor 2 Critical Angular Frequency"]
+  },
+  "omega_R": {
+    name: "Rayleigh Critical Angular Frequency",
+    symbol: "\\omega_R",
+    dimension: DIMENSIONS.ROT_SPEED,
+    unit: "rad/s",
+    nameAliases: ["Rayleigh Critical Angular Frequency"],
+    symbolAliases: ["\\omega_R"],
+    aliases: ["Rayleigh Critical Angular Frequency"]
+  },
   "f_1": {
     name: "Single-Mass Critical Frequency (Rotor 1)",
     symbol: "f_1",

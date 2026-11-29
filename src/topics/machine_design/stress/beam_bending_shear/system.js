@@ -5,6 +5,7 @@
  */
 
 import { BEAM_BENDING_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createBeamBendingSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -58,9 +59,9 @@ export function createBeamBendingSystem({ sys = "SI" } = {}) {
     Q_max = (b * Math.pow(h, 2)) / 8; // 32000 mm^3
     I_off = I + A * d_y * d_y; // 8.18667e6 mm^4
 
-    const M_Nmm = M * 1e6;
+    const M_Nmm = convertUnitValue(M, "kN-m", "N-mm");
     sigma_b = (M_Nmm * c) / I; // 126.5625 MPa
-    const V_N = V * 1000;
+    const V_N = convertUnitValue(V, "kN", "N");
     tau_avg = V_N / A; // 1.875 MPa
     tau_max = 1.5 * tau_avg; // 2.8125 MPa
     q_flow = (V_N * Q_max) / I; // 112.5 N/mm

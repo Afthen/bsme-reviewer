@@ -369,50 +369,53 @@ export function buildCompoundTokenConversions(tokenEntries, targetUnit, targetDi
     cancelledIndicesByToken[tok].add(idx);
   };
 
+  function registryRatio(fromUnit, toUnit) {
+    return getUnitAtomBag(fromUnit).scale / getUnitAtomBag(toUnit).scale;
+  }
+
   function expandDerivedAtom(atom) {
     const pfx = atom.prefix;
+    const sourceUnit = atomToUnitString({ ...atom, power: 1 });
     if (atom.base === "Watt") {
-      if (!pfx) return { unit: "J/s", scale: 1 };
-      if (pfx === "kilo") return { unit: "kJ/s", scale: 1 };
+      if (!pfx) return { unit: "J/s", scale: registryRatio(sourceUnit, "J/s") };
+      if (pfx === "kilo") return { unit: "kJ/s", scale: registryRatio(sourceUnit, "kJ/s") };
     }
     if (atom.base === "Joule") {
-      if (!pfx) return { unit: "N*m", scale: 1 };
-      if (pfx === "kilo") return { unit: "kN*m", scale: 1 };
+      if (!pfx) return { unit: "N*m", scale: registryRatio(sourceUnit, "N*m") };
+      if (pfx === "kilo") return { unit: "kN*m", scale: registryRatio(sourceUnit, "kN*m") };
     }
     if (atom.base === "newton") {
-      if (!pfx) return { unit: "kg*m/s^2", scale: 1 };
-      if (pfx === "kilo") return { unit: "kg*m/s^2", scale: 1000 };
+      return { unit: "kg*m/s^2", scale: registryRatio(sourceUnit, "kg*m/s^2") };
     }
     if (atom.base === "Pascal") {
-      if (!pfx) return { unit: "N/m^2", scale: 1 };
-      if (pfx === "kilo") return { unit: "kN/m^2", scale: 1 };
-      if (pfx === "mega") return { unit: "N/mm^2", scale: 1 };
-      if (pfx === "giga") return { unit: "kN/mm^2", scale: 1 };
+      if (!pfx) return { unit: "N/m^2", scale: registryRatio(sourceUnit, "N/m^2") };
+      if (pfx === "kilo") return { unit: "kN/m^2", scale: registryRatio(sourceUnit, "kN/m^2") };
+      if (pfx === "mega") return { unit: "N/mm^2", scale: registryRatio(sourceUnit, "N/mm^2") };
+      if (pfx === "giga") return { unit: "kN/mm^2", scale: registryRatio(sourceUnit, "kN/mm^2") };
     }
     if (atom.base === "horsepower") {
-      return hasAnyEnergy
-        ? { unit: targetPrefersBtu ? "Btu/min" : "kJ/s", scale: getUnitAtomBag("hp").scale / getUnitAtomBag(targetPrefersBtu ? "Btu/min" : "kJ/s").scale }
-        : { unit: "ft-lb_f/s", scale: 550 };
+      const targetUnit = hasAnyEnergy
+        ? (targetPrefersBtu ? "Btu/min" : "kJ/s")
+        : "ft-lb_f/s";
+      return { unit: targetUnit, scale: registryRatio(sourceUnit, targetUnit) };
     }
-    if (atom.base === "bar") return { unit: "kN/m^2", scale: 100 };
+    if (atom.base === "bar") return { unit: "kN/m^2", scale: registryRatio(sourceUnit, "kN/m^2") };
     if (atom.base === "Btu") {
-      return (hasAnyForce && hasImperialForceOrLen)
-        ? { unit: "ft-lb_f", scale: 778.169 }
-        : { unit: "J", scale: 1055.056 };
+      const targetUnit = (hasAnyForce && hasImperialForceOrLen) ? "ft-lb_f" : "J";
+      return { unit: targetUnit, scale: registryRatio(sourceUnit, targetUnit) };
     }
-    if (atom.base === "kWh") return { unit: "kJ", scale: 3600 };
+    if (atom.base === "kWh") return { unit: "kJ", scale: registryRatio(sourceUnit, "kJ") };
     if (needsMassForceBridge && BASE_UNITS[atom.base]?.massCompanion) {
       const isImperial = atom.base === "pound_force";
       const baseForceStr = isImperial ? "lb_f" : "kg_f";
-      const fStr = atomToUnitString({ prefix: atom.prefix, base: atom.base, power: 1 });
-      const prefixScale = getUnitAtomBag(fStr).scale / getUnitAtomBag(baseForceStr).scale;
+      const prefixScale = registryRatio(sourceUnit, baseForceStr);
       if (Math.abs(prefixScale - 1) > 1e-6) {
         return { unit: baseForceStr, scale: prefixScale };
       }
       const mStr = isImperial ? "lb_m" : "kg";
       const lStr = isImperial ? "ft" : "m";
-      const gc = getUnitAtomBag(baseForceStr).scale / (getUnitAtomBag(mStr).scale * getUnitAtomBag(lStr).scale);
-      return { unit: `${mStr}*${lStr}/s^2`, scale: gc };
+      const targetUnit = `${mStr}*${lStr}/s^2`;
+      return { unit: targetUnit, scale: registryRatio(baseForceStr, targetUnit) };
     }
     return null;
   }

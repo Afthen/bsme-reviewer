@@ -5,6 +5,7 @@
  */
 
 import { SHAFT_OVERHUNG_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createShaftOverhungSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -16,15 +17,14 @@ export function createShaftOverhungSystem({ sys = "SI" } = {}) {
   let f_cr, omega_cr, n_cr, r_cr, _u;
 
   n_op = 1200.0; // rpm
-  omega = (2 * Math.PI * n_op) / 60; // rad/s
+  omega = convertUnitValue(n_op, "rpm", "rad/s"); // rad/s
   theta_allow = 0.001; // rad
 
   if (isUS) {
     g = 32.2; // ft/s^2
-    const gc = 32.174049;
-    const g_in = g * 12; // in/s^2
+    const g_in = convertUnitValue(g, "ft/s^2", "in/s^2");
     m = 260.0; // lb_m
-    W = m * (g / gc); // lb_f
+    W = convertUnitValue(m * g, "lb_m*ft/s^2", "lb_f"); // lb_f
 
     L = 20.0; // in
     a = 10.0; // in
@@ -38,11 +38,11 @@ export function createShaftOverhungSystem({ sys = "SI" } = {}) {
     Z = (Math.PI * Math.pow(d, 3)) / 32; // in^3
     Z_p = (Math.PI * Math.pow(d, 3)) / 16; // in^3
     E = 29000.0; // ksi
-    const E_psi = E * 1000;
+    const E_psi = convertUnitValue(E, "ksi", "psi");
     S_y = 52000.0; // psi
 
     T = 3500.0; // lb_f-in
-    P = (T * omega) / (12 * 550); // hp
+    P = convertUnitValue(T * omega, "lb_f-in/s", "hp");
 
     sigma_b = M_B / Z; // psi
     tau = T / Z_p; // psi
@@ -56,9 +56,9 @@ export function createShaftOverhungSystem({ sys = "SI" } = {}) {
     n_delta = delta_allow / delta_tip;
     n_theta = theta_allow / theta_B;
 
-    f_cr = (1 / (2 * Math.PI)) * Math.sqrt(g_in / delta_tip); // Hz
-    omega_cr = 2 * Math.PI * f_cr; // rad/s
-    n_cr = f_cr * 60; // rpm
+    f_cr = convertUnitValue(Math.sqrt(g_in / delta_tip), "rad/s", "Hz");
+    omega_cr = convertUnitValue(f_cr, "Hz", "rad/s"); // rad/s
+    n_cr = convertUnitValue(f_cr, "Hz", "rpm"); // rpm
     r_cr = n_op / n_cr;
 
     _u = {
@@ -81,21 +81,21 @@ export function createShaftOverhungSystem({ sys = "SI" } = {}) {
     L_tot = L + a; // 750.0 mm
     R_A = (W * a) / L; // N
     R_B = (W * L_tot) / L; // N
-    M_B = (W * a) / 1000; // N-m
+    M_B = convertUnitValue(W * a, "N*mm", "N-m"); // N-m
 
     d = 38.0; // mm
     I = (Math.PI * Math.pow(d, 4)) / 64; // mm^4
     Z = (Math.PI * Math.pow(d, 3)) / 32; // mm^3
     Z_p = (Math.PI * Math.pow(d, 3)) / 16; // mm^3
     E = 200.0; // GPa
-    const E_mpa = E * 1000;
+    const E_mpa = convertUnitValue(E, "GPa", "MPa");
     S_y = 360.0; // MPa
 
     T = 400.0; // N-m
-    P = (T * omega) / 1000; // kW
+    P = convertUnitValue(T * omega, "N-m/s", "kW"); // kW
 
-    sigma_b = (M_B * 1000) / Z; // MPa
-    tau = (T * 1000) / Z_p; // MPa
+    sigma_b = convertUnitValue(M_B, "N-m", "N-mm") / Z; // MPa
+    tau = convertUnitValue(T, "N-m", "N-mm") / Z_p; // MPa
     sigma_vm = Math.hypot(sigma_b, Math.sqrt(3) * tau); // MPa
     n_DE = S_y / sigma_vm;
 
@@ -106,9 +106,9 @@ export function createShaftOverhungSystem({ sys = "SI" } = {}) {
     n_delta = delta_allow / delta_tip;
     n_theta = theta_allow / theta_B;
 
-    f_cr = (1 / (2 * Math.PI)) * Math.sqrt(g / (delta_tip / 1000)); // Hz
-    omega_cr = 2 * Math.PI * f_cr; // rad/s
-    n_cr = f_cr * 60; // rpm
+    omega_cr = Math.sqrt(convertUnitValue(g, "m/s^2", "mm/s^2") / delta_tip); // rad/s
+    f_cr = convertUnitValue(omega_cr, "rad/s", "Hz"); // Hz
+    n_cr = convertUnitValue(omega_cr, "rad/s", "rpm"); // rpm
     r_cr = n_op / n_cr;
 
     _u = {

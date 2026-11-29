@@ -5,6 +5,7 @@
  */
 
 import { COMBINED_LOADING_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createCombinedLoadingSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -53,8 +54,8 @@ export function createCombinedLoadingSystem({ sys = "SI" } = {}) {
       n_DE: "dimless", n_MSS: "dimless"
     };
     // Keep M and T in lb_f-in (consistent with _u) while retaining exact values
-    M = M * 1000;
-    T = T * 1000;
+    M = convertUnitValue(M, "kip-in", "lb_f-in");
+    T = convertUnitValue(T, "kip-in", "lb_f-in");
   } else {
     d = 40.0; // mm
     P = 45.0; // kN
@@ -71,12 +72,12 @@ export function createCombinedLoadingSystem({ sys = "SI" } = {}) {
     J = (Math.PI * Math.pow(d, 4)) / 32; // mm^4
     Z_p = (Math.PI * Math.pow(d, 3)) / 16; // mm^3
 
-    sigma_a = (P * 1000) / A; // MPa
-    sigma_b = (M * 1000) / Z; // MPa
+    sigma_a = convertUnitValue(P, "kN", "N") / A; // MPa
+    sigma_b = convertUnitValue(M, "N-m", "N-mm") / Z; // MPa
     sigma_x = sigma_a + sigma_b; // MPa
     sigma_opp = sigma_a - sigma_b; // MPa
-    tau_t = (T * 1000) / Z_p; // MPa
-    tau_v = (4 * V * 1000) / (3 * A); // MPa
+    tau_t = convertUnitValue(T, "N-m", "N-mm") / Z_p; // MPa
+    tau_v = (4 * convertUnitValue(V, "kN", "N")) / (3 * A); // MPa
 
     sigma_avg = sigma_x / 2;
     tau_max = Math.sqrt(Math.pow(sigma_x / 2, 2) + Math.pow(tau_t, 2));

@@ -5,6 +5,7 @@
  */
 
 import { SHAFT_POWER_LOADS_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createShaftPowerLoadsSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -22,17 +23,17 @@ export function createShaftPowerLoadsSystem({ sys = "SI" } = {}) {
   psi_g = 15.0; // °
   k_b_tens = 2.5;
   n_op = 600.0; // rpm
-  omega = (2 * Math.PI * n_op) / 60; // rad/s
+  omega = convertUnitValue(n_op, "rpm", "rad/s"); // rad/s
 
-  const tanPhi = Math.tan((phi_g * Math.PI) / 180);
-  const tanPsi = Math.tan((psi_g * Math.PI) / 180);
+  const tanPhi = Math.tan(convertUnitValue(phi_g, "°", "rad"));
+  const tanPsi = Math.tan(convertUnitValue(psi_g, "°", "rad"));
 
   if (isUS) {
     P_in = 25.0; // hp
     P_out = (eta_m / 100) * P_in;
     P_loss = P_in - P_out;
     P_des = K_s * P_in; // 31.25 hp
-    T = (P_des * 550 * 12) / omega; // lb_f-in
+    T = convertUnitValue(P_des, "hp", "lb_f-in/s") / omega; // lb_f-in
 
     D_g = 8.0; // in
     W_t = (2 * T) / D_g; // lb_f
@@ -79,15 +80,15 @@ export function createShaftPowerLoadsSystem({ sys = "SI" } = {}) {
     P_out = (eta_m / 100) * P_in; // 18.8 kW
     P_loss = P_in - P_out; // 1.2 kW
     P_des = K_s * P_in; // 25.0 kW
-    T = (P_des * 1000) / omega; // N-m
+    T = convertUnitValue(P_des, "kW", "W") / omega; // N-m
 
     D_g = 200.0; // mm
-    W_t = (2 * T) / (D_g / 1000); // N
+    W_t = (2 * T) / convertUnitValue(D_g, "mm", "m"); // N
     W_r = W_t * tanPhi;
     F_ax = W_t * tanPsi;
 
     D_p = 300.0; // mm
-    F_2 = ((2 * T) / (D_p / 1000)) / (k_b_tens - 1);
+    F_2 = ((2 * T) / convertUnitValue(D_p, "mm", "m")) / (k_b_tens - 1);
     F_1 = k_b_tens * F_2;
     F_b = F_1 + F_2;
 
@@ -104,11 +105,11 @@ export function createShaftPowerLoadsSystem({ sys = "SI" } = {}) {
     R_A = Math.hypot(R_Av, R_Ah);
     R_B = Math.hypot(R_Bv, R_Bh);
 
-    M_v1 = R_Av * (a_1 / 1000); // N-m
-    M_h1 = R_Ah * (a_1 / 1000);
+    M_v1 = convertUnitValue(R_Av * a_1, "N*mm", "N-m"); // N-m
+    M_h1 = convertUnitValue(R_Ah * a_1, "N*mm", "N-m");
     M_1 = Math.hypot(M_v1, M_h1);
-    M_v2 = R_Bv * (b_2 / 1000);
-    M_h2 = R_Bh * (b_2 / 1000);
+    M_v2 = convertUnitValue(R_Bv * b_2, "N*mm", "N-m");
+    M_h2 = convertUnitValue(R_Bh * b_2, "N*mm", "N-m");
     M_2 = Math.hypot(M_v2, M_h2);
 
     _u = {

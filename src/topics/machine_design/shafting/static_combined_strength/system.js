@@ -4,6 +4,7 @@
  */
 
 import { SHAFT_STATIC_STRENGTH_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createShaftStaticStrengthSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -14,7 +15,7 @@ export function createShaftStaticStrengthSystem({ sys = "SI" } = {}) {
   let F_a, sigma_a, sigma_x, sigma_comb, n_comb, _u;
 
   n_op = 900.0; // rpm
-  omega = (2 * Math.PI * n_op) / 60; // rad/s
+  omega = convertUnitValue(n_op, "rpm", "rad/s"); // rad/s
   n_DE = 2.5;
   k_d = 0.6;
 
@@ -23,7 +24,7 @@ export function createShaftStaticStrengthSystem({ sys = "SI" } = {}) {
     M_v = 3600.0; // lb_f-in
     M = Math.hypot(M_h, M_v); // 4500 lb_f-in
     T = 5400.0; // lb_f-in
-    P = (T * omega) / (12 * 550); // hp
+    P = convertUnitValue(T * omega, "lb_f-in/s", "hp"); // hp
     S_y = 50000.0; // psi
 
     Z_p = (n_DE * Math.sqrt(4 * M * M + 3 * T * T)) / S_y; // in^3
@@ -66,19 +67,19 @@ export function createShaftStaticStrengthSystem({ sys = "SI" } = {}) {
     M_v = 400.0; // N-m
     M = Math.hypot(M_h, M_v); // 500 N-m
     T = 600.0; // N-m
-    P = (T * omega) / 1000; // kW
+    P = convertUnitValue(T * omega, "N-m/s", "kW"); // kW
     S_y = 350.0; // MPa
 
-    Z_p = ((n_DE * Math.sqrt(4 * M * M + 3 * T * T)) / S_y) * 1000; // mm^3
+    Z_p = convertUnitValue((n_DE * Math.sqrt(4 * M * M + 3 * T * T)) / S_y, "N-m/MPa", "mm^3"); // mm^3
     d = Math.cbrt((16 * Z_p) / Math.PI); // mm
     A = (Math.PI * d * d) / 4; // mm^2
     Z = (Math.PI * Math.pow(d, 3)) / 32; // mm^3
 
-    sigma_b = (M * 1000) / Z; // MPa
-    tau = (T * 1000) / Z_p; // MPa
+    sigma_b = convertUnitValue(M, "N-m", "N-mm") / Z; // MPa
+    tau = convertUnitValue(T, "N-m", "N-mm") / Z_p; // MPa
     T_e = Math.hypot(M, T); // N-m
     M_e = 0.5 * (M + T_e); // N-m
-    tau_max = (T_e * 1000) / Z_p; // MPa
+    tau_max = convertUnitValue(T_e, "N-m", "N-mm") / Z_p; // MPa
     S_sy = 0.5 * S_y; // MPa
     n_MSS = S_sy / tau_max;
     sigma_vm = Math.hypot(sigma_b, Math.sqrt(3) * tau); // MPa
