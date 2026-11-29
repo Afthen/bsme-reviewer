@@ -74,7 +74,9 @@ test("setup renderer emits MCQ mode, question count, and start through callbacks
     renderMcqSetupView(stage, context);
     const elements = flatten(stage);
     assert.ok(elements.some(element => element.textContent.includes("Quiz Setup")));
-    const modeCards = elements.filter(element => element.className?.includes("mcq-mode-card"));
+    const modeCards = elements.filter(element =>
+      element.className?.split(/\s+/).includes("mcq-mode-card")
+    );
     assert.equal(modeCards.length, 2);
     modeCards[1].listeners.click[0]();
     assert.equal(selectedMode, "exam");
