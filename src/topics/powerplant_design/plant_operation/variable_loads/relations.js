@@ -126,7 +126,7 @@ export function createVariableLoadsRelations(
 }
 
 export const VARIABLE_LOADS_RELATIONS = createVariableLoadsRelations(
-  12,
+  commonQuadratureIntervalMultiple(),
   DEFAULT_DEMAND_HIERARCHY,
   "all"
 );
