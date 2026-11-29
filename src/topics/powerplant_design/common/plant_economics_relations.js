@@ -15,6 +15,24 @@ export function createPlantEconomicsRelations({
       formula: "LF = Avg_Load / Max_Load"
     }),
     defineRelation({
+      id: "eq_pe_avg",
+      name: "Average Load from Integrated Energy over the Load Period",
+      canonicalTex: "P_{avg}=\\frac{E_{actual}}{T}",
+      formula: "Avg_Load = E_total / Hours_Period",
+      derivation: {
+        title: "Divide the numerically integrated load energy by the elapsed sample period",
+        nodes: [
+          { id: "energy", equationId: quadratureRelationId },
+          { id: "period", equationId: "eq_load_period_duration" },
+          { id: "average", equationId: "eq_pe_avg" }
+        ],
+        edges: [
+          { from: "energy", to: "average", operation: "supply actual energy from numerical integration" },
+          { from: "period", to: "average", operation: "supply the complete elapsed load-profile period" }
+        ]
+      }
+    }),
+    defineRelation({
       id: "eq_pe_peak_from_lf",
       masteryId: "eq_pe_lf",
       name: "Peak Load from Average Load and Load Factor",
