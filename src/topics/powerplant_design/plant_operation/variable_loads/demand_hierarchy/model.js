@@ -1,6 +1,6 @@
 /**
- * Recursive electrical-demand hierarchy model.
- * Node identity and topology are independent of equation keys and presentation order.
+ * Demand hierarchy topology and explicit-stack preorder projection.
+ * Stable node IDs and parent-child identity are separate from generated equation keys.
  */
 
 export const DEFAULT_DEMAND_HIERARCHY = Object.freeze({
@@ -65,16 +65,24 @@ export const BOARD_DEMAND_HIERARCHY = Object.freeze({
 });
 
 export function flattenDemandHierarchy(root) {
-  if (!root || typeof root !== "object") {
-    throw new TypeError("A demand hierarchy requires a root node.");
+  if (!root || typeof root !== "object" || Array.isArray(root)) {
+    throw new TypeError("A demand hierarchy requires an object root node.");
   }
 
   const nodes = [];
-  const indexes = new Map();
   const active = new WeakSet();
   const visited = new WeakSet();
+  const indexes = new Map();
+  const stack = [{ node: root, parentIndex: null, exiting: false }];
 
-  function visit(node, parentIndex = null) {
+  while (stack.length > 0) {
+    const frame = stack.pop();
+    const { node, parentIndex, exiting } = frame;
+
+    if (exiting) {
+      active.delete(node);
+      continue;
+    }
     if (!node || typeof node !== "object" || Array.isArray(node)) {
       throw new TypeError("Every demand hierarchy node must be an object.");
     }
@@ -110,16 +118,19 @@ export function flattenDemandHierarchy(root) {
       parentIndex,
       childIndexes: []
     });
+    if (parentIndex !== null) nodes[parentIndex].childIndexes.push(index);
 
-    for (const child of node.children || []) {
-      const childIndex = visit(child, index);
-      nodes[index].childIndexes.push(childIndex);
+    stack.push({ node, parentIndex, exiting: true });
+    const children = node.children || [];
+    for (let child = children.length - 1; child >= 0; child--) {
+      stack.push({
+        node: children[child],
+        parentIndex: index,
+        exiting: false
+      });
     }
-    active.delete(node);
-    return index;
   }
 
-  visit(root);
   return Object.freeze({
     nodes: Object.freeze(nodes.map(node => Object.freeze({
       ...node,
