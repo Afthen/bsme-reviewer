@@ -46,7 +46,7 @@ function applyAncestorFeedback(activeProblem, ancestorEqIds, success, topicScope
   else penalizeAncestors(unseenIds, topicScope);
 }
 
-export function renderProblemView(activeProblem, relations = [], topicId = "spur_gears") {
+export function renderProblemView(activeProblem, relations = [], topicId = "spur_gears", formulaCatalog = relations) {
   if (!activeProblem) return;
 
   document.getElementById("p-title").textContent = activeProblem.title;
@@ -139,7 +139,7 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     const mathDiv = document.createElement("div");
     mathDiv.className = "solution-math-display";
     mathDiv.id = `math-display-${idx}`;
-    const formulaDerivation = renderFormulaDerivation(step.formulaDerivation);
+    const formulaDerivation = renderFormulaDerivation(step.formulaDerivation, formulaCatalog);
     if (formulaDerivation) body.appendChild(formulaDerivation);
     body.appendChild(mathDiv);
 
