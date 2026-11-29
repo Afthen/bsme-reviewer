@@ -57,6 +57,12 @@ export const COMBUSTION_RELATIONS = Object.freeze([
     formula: "n_O2_act = lambda * n_O2_st"
   }),
   defineRelation({
+    id: "eq_combustion_nitrogen_stoich",
+    name: "Stoichiometric Nitrogen Supplied with Air",
+    canonicalTex: "\\dot n_{N2,st}=r_{N2/O2}\\dot n_{O2,st}",
+    formula: "n_N2_st = r_N2_O2 * n_O2_st"
+  }),
+  defineRelation({
     id: "eq_combustion_nitrogen_air",
     name: "Nitrogen Supplied with Combustion Air",
     canonicalTex: "\\dot n_{N2}=r_{N2/O2}\\dot n_{O2,act}",
@@ -113,10 +119,39 @@ export const COMBUSTION_RELATIONS = Object.freeze([
   defineRelation({ id: "eq_combustion_dry_n2_fraction", name: "Dry Nitrogen Mole Fraction", canonicalTex: "y_{N2,dry}=\\frac{\\dot n_{N2}}{\\dot n_{dry}}", formula: "y_N2_dry = n_N2_act / n_dry" }),
   defineRelation({ id: "eq_combustion_dry_so2_fraction", name: "Dry Sulfur Dioxide Mole Fraction", canonicalTex: "y_{SO2,dry}=\\frac{\\dot n_{SO2}}{\\dot n_{dry}}", formula: "y_SO2_dry = n_SO2 / n_dry" }),
   defineRelation({
+    id: "eq_combustion_wet_products",
+    name: "Total Wet Combustion Products",
+    canonicalTex: "\\dot n_{wet}=\\dot n_{dry}+\\dot n_{H2O}",
+    formula: "n_wet = n_dry + n_H2O"
+  }),
+  defineRelation({ id: "eq_combustion_wet_co2_fraction", name: "Wet Carbon Dioxide Mole Fraction", canonicalTex: "y_{CO2,wet}=\\frac{\\dot n_{CO2}}{\\dot n_{wet}}", formula: "y_CO2_wet = n_CO2 / n_wet" }),
+  defineRelation({ id: "eq_combustion_wet_h2o_fraction", name: "Wet Water Vapor Mole Fraction", canonicalTex: "y_{H2O,wet}=\\frac{\\dot n_{H2O}}{\\dot n_{wet}}", formula: "y_H2O_wet = n_H2O / n_wet" }),
+  defineRelation({ id: "eq_combustion_wet_o2_fraction", name: "Wet Oxygen Mole Fraction", canonicalTex: "y_{O2,wet}=\\frac{\\dot n_{O2,ex}}{\\dot n_{wet}}", formula: "y_O2_wet = n_O2_ex / n_wet" }),
+  defineRelation({ id: "eq_combustion_wet_n2_fraction", name: "Wet Nitrogen Mole Fraction", canonicalTex: "y_{N2,wet}=\\frac{\\dot n_{N2}}{\\dot n_{wet}}", formula: "y_N2_wet = n_N2_act / n_wet" }),
+  defineRelation({ id: "eq_combustion_wet_so2_fraction", name: "Wet Sulfur Dioxide Mole Fraction", canonicalTex: "y_{SO2,wet}=\\frac{\\dot n_{SO2}}{\\dot n_{wet}}", formula: "y_SO2_wet = n_SO2 / n_wet" }),
+  defineRelation({
+    id: "eq_combustion_stoich_air_mass",
+    name: "Stoichiometric Combustion Air Mass Flow",
+    canonicalTex: "\\dot m_{a,st}=\\dot n_{O2,st}M_{O2}+\\dot n_{N2,st}M_{N2}",
+    formula: "m_air_st = n_O2_st * M_O2 + n_N2_st * M_N2"
+  }),
+  defineRelation({
     id: "eq_combustion_air_mass",
     name: "Combustion Air Mass Flow",
     canonicalTex: "\\dot m_a=\\dot n_{O2,act}M_{O2}+\\dot n_{N2}M_{N2}",
     formula: "m_air = n_O2_act * M_O2 + n_N2_act * M_N2"
+  }),
+  defineRelation({
+    id: "eq_combustion_stoich_air_fuel_ratio",
+    name: "Stoichiometric Mass Air-Fuel Ratio",
+    canonicalTex: "AFR_{st}=\\frac{\\dot m_{a,st}}{\\dot m_f}",
+    formula: "AFR_st = m_air_st / m_f"
+  }),
+  defineRelation({
+    id: "eq_combustion_excess_air_ratio",
+    name: "Excess-Air Ratio Above Stoichiometric",
+    canonicalTex: "e_a=\\lambda-1",
+    formula: "excess_air_ratio = lambda - 1"
   }),
   defineRelation({
     id: "eq_combustion_air_fuel_ratio",

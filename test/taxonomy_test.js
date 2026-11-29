@@ -38,6 +38,7 @@ import { phi } from "../src/mastery/constants.js";
 import {
   STORAGE_KEY_MASTERY,
   STORAGE_KEY_MASTERY_WORK,
+  STORAGE_KEY_LEGACY_MASTERY,
   readMasteryStore,
   readMasteryWorkClock
 } from "../src/mastery/storage.js";
@@ -177,6 +178,48 @@ test("lazy topic loading extends identity resolution without invalidating existi
   assert.equal(after.key, "family_lazy_identity");
   assert.equal(after.score, before.score);
   assert.equal(after.attempts, before.attempts);
+});
+
+test("legacy browser mastery histories migrate into v4 once without erasing v4 evidence", () => {
+  const legacyFormula = { id: "eq_legacy_storage_migration", baseFormula: "x = a" };
+  const topic = { id: "legacy_storage_migration_topic", equations: [legacyFormula] };
+  localStorage.clear();
+  configureMasteryModel([topic]);
+  configureMasteryPool([topic]);
+
+  const priorV4Work = 0.25;
+  localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify({
+    [legacyFormula.id]: {
+      successes: 1,
+      failures: 0,
+      attempts: 1,
+      lastWork: 0
+    }
+  }));
+  localStorage.setItem(STORAGE_KEY_MASTERY_WORK, String(priorV4Work));
+  localStorage.setItem(STORAGE_KEY_LEGACY_MASTERY, JSON.stringify({
+    [legacyFormula.id]: {
+      attempts: [true, false, true],
+      lastTick: 17
+    }
+  }));
+
+  loadMastery();
+  const migrated = getMasteryDetails(legacyFormula, topic);
+  const retention = Math.exp(-formulaComplexity(legacyFormula) * priorV4Work);
+
+  assert.equal(migrated.hasEvidence, true);
+  assert.equal(migrated.attempts, 4);
+  assert.ok(Math.abs(migrated.successes - 3 * retention) < 1e-12,
+    "legacy successes and existing v4 successes are expressed at the current work coordinate");
+  assert.ok(Math.abs(migrated.failures - retention) < 1e-12);
+  assert.equal(readMasteryStore()[legacyFormula.id].lastWork, priorV4Work);
+  assert.ok(localStorage.getItem(STORAGE_KEY_LEGACY_MASTERY),
+    "the previous browser store remains intact as an archive");
+
+  loadMastery();
+  assert.equal(getMasteryDetails(legacyFormula, topic).attempts, 4,
+    "a subsequent load must not import the same legacy history a second time");
 });
 
 test("an unseen formula is the neutral prior; a first failure lowers mastery", () => {

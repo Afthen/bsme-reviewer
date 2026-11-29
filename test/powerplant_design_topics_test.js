@@ -72,7 +72,7 @@ test("The unit model distinguishes molar amount, molar flow, molar mass, and spe
   assert.equal(molarMass.dimMap.N, -1);
   for (const unit of [
     "kJ/(kg*ΔK)", "Btu/(lb_m*Δ°R)", "J/(kg*ΔK)",
-    "ft^2/(s^2*Δ°R)", "Btu/(h*ft^2)", "slug/ft^3", "slug/s"
+    "ft^2/(s^2*Δ°R)", "Btu/(h*ft^2)", "slug/ft^3", "slug/s", "boiler_hp"
   ]) {
     assert.equal(getUnitAtomBag(unit).isUnknown, false, unit);
   }
@@ -135,6 +135,14 @@ test("Combustion ground truth closes C/H/O/S balances and dry-product mole fract
   assert.ok(Math.abs(s.m_f-s.n_fuel*s.M_fuel)<1e-12);
   assert.ok(Math.abs(s.m_air/s.m_f-s.AFR)<1e-12);
   assert.ok(s.lambda>1 && s.AFR>0);
+  assert.ok(Math.abs(s.n_N2_st-s.r_N2_O2*s.n_O2_st)<1e-12);
+  assert.ok(Math.abs(s.m_air_st/s.m_f-s.AFR_st)<1e-12);
+  assert.ok(Math.abs(s.AFR/s.AFR_st-s.lambda)<1e-10);
+  assert.ok(Math.abs(s.excess_air_ratio-(s.lambda-1))<1e-12);
+  assert.ok(Math.abs(s.y_CO2_wet+s.y_H2O_wet+s.y_O2_wet+s.y_N2_wet+s.y_SO2_wet-1)<1e-12);
+  assert.equal(us._u.n_wet,"lbmol/s");
+  assert.equal(us._u.n_N2_st,"lbmol/s");
+  assert.equal(us._u.m_air_st,"lb_m/s");
 });
 
 test("Load curves instantiate arbitrary interval counts without a fixed three-period schema", async () => {
@@ -181,12 +189,22 @@ test("Load curve energy, average load, reserve, and operating factors reconcile"
 });
 
 test("Boiler steam-duty, equivalent evaporation, and fuel efficiency reconcile", async () => {
-  const s=(await loadTopic("powerplant_design_boiler")).createSystem({sys:"SI"});
+  const topic=await loadTopic("powerplant_design_boiler");
+  const bhpEquation=topic.equations.find(equation=>equation.id==="eq_boiler_horsepower");
+  assert.ok(bhpEquation);
+  assert.equal(bhpEquation.baseFormula,"BHP_boiler = Q_flow / 9.810555444444445");
+  const s=topic.createSystem({sys:"SI"});
   assert.ok(Math.abs(s.Q_flow-s.m_flow*(s.h_out-s.h_in))<1e-9);
   assert.ok(Math.abs(s.FEE-(s.h_out-s.h_in)/s.h_fg_ref)<1e-12);
   assert.ok(Math.abs(s.E_eq-s.m_flow*s.FEE)<1e-12);
   assert.ok(Math.abs(s.eta_B-s.Q_flow/s.Q_f)<1e-12);
   assert.ok(s.E_eq>0 && s.eta_B>0 && s.eta_B<1);
+  assert.ok(s.BHP_boiler>0);
+  assert.ok(Math.abs(s.BHP_boiler-s.Q_flow/9.810555444444445)<1e-12);
+  const us=(await loadTopic("powerplant_design_boiler")).createSystem({sys:"US"});
+  assert.ok(Math.abs(us.BHP_boiler-s.BHP_boiler)<1e-10);
+  assert.ok(Math.abs(convertUnitValue(1,"boiler_hp","kW",DIMENSIONS.POWER)-9.810555444444445)<1e-10);
+  assert.ok(Math.abs(convertUnitValue(1,"boiler_hp","hp",DIMENSIONS.POWER)-9.810555444444445/0.7456998715822702)<1e-9);
 });
 
 test("Ideal and actual Brayton cycles have valid states, work, and first-law closure", async () => {

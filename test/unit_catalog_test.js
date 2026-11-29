@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  BASE_UNITS, PREFIXES, getUnitAtomBag, isDimEqual, parseUnitToSemanticAST, convertUnitValue, getUnitQuantityKind
+  BASE_UNITS, UNIT_FORM_REGISTRY, PREFIXES, getUnitAtomBag, isDimEqual, parseUnitToSemanticAST, convertUnitValue, getUnitQuantityKind, unitToTex
 } from "../src/cas/units/index.js";
 import {
   getCategories, ENTRY_BY_ID, composeUnit, chipsFromUnit, buildConversion,
@@ -82,6 +82,22 @@ test("Registry vectors and scales equal what the engine resolves from each unit 
   }
 });
 
+test("Boiler horsepower stays explicit and renders as valid TeX instead of becoming a sampled power unit", () => {
+  const forms = UNIT_FORM_REGISTRY.filter(form => form.unit === "boiler_hp");
+  assert.deepEqual(forms.map(form => form.system).sort(), ["SI", "US"]);
+  for (const form of forms) {
+    assert.ok(form.roles.includes("picker"), "the rating remains available as an explicit conversion choice");
+    assert.ok(form.roles.includes("factor"), "the rating remains valid in conversion factors");
+    assert.equal(form.roles.includes("sampler"), false,
+      "a specialized boiler rating must not displace ordinary power units in generated problems");
+  }
+
+  assert.equal(BASE_UNITS.boiler_horsepower.baseScale, 9810.555444444445);
+  const tex = unitToTex("boiler_hp");
+  assert.equal(tex, "\\text{boiler}_{hp}");
+  const statement = "BHP = 351.764 \\, $" + tex + "$";
+  validateStatementLatex(statement, "boiler horsepower TeX");
+});
 test("Temperature points convert affinely; point/delta and dimension mismatches are refused", () => {
   const cf = buildConversion("°C", "°F", 100);
   assert.equal(cf.ok, true);

@@ -7,6 +7,8 @@
 export const STORAGE_KEY_MASTERY = "me_mastery_evidence_v4";
 export const STORAGE_KEY_MASTERY_WORK = "me_mastery_work_v4";
 export const STORAGE_KEY_MCQ_MASTERY = "me_mcq_mastery";
+export const STORAGE_KEY_LEGACY_MASTERY = "me_mastery_global";
+export const STORAGE_KEY_LEGACY_MASTERY_MIGRATION = "me_mastery_legacy_v4_migrated";
 
 const memFallback = new Map();
 
@@ -47,6 +49,22 @@ export function readMasteryStore() {
 
 export function writeMasteryStore(masteryState) {
   getStorage().setItem(STORAGE_KEY_MASTERY, JSON.stringify(masteryState || {}));
+}
+
+/**
+ * Read the pre-v4 browser store without changing it. It remains available as
+ * an archive after migration so a failed migration never destroys user data.
+ */
+export function readLegacyMasteryStore() {
+  return readObject(STORAGE_KEY_LEGACY_MASTERY);
+}
+
+export function hasLegacyMasteryMigrationRun() {
+  return getStorage().getItem(STORAGE_KEY_LEGACY_MASTERY_MIGRATION) === "1";
+}
+
+export function markLegacyMasteryMigrationRun() {
+  getStorage().setItem(STORAGE_KEY_LEGACY_MASTERY_MIGRATION, "1");
 }
 
 export function readMasteryWorkClock() {
