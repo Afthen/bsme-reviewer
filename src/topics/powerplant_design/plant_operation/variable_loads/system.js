@@ -111,6 +111,7 @@ export function createVariableLoadsSystem({
   const varsDb = createVariableLoadsVarsDb(intervalCount, hierarchy);
   const usUnits = {
     dt: "h",
+    Avg_Load: "Btu/h",
     Hours_Period: "h",
     E_total: "Btu",
     E_max: "Btu",
