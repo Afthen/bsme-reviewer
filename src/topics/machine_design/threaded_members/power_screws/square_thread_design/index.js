@@ -13,6 +13,6 @@ export const squarePowerScrewTopic = Object.freeze({
   categoryPath: Object.freeze(["Threaded Members", "Power Screws"]),
   noun: "square-thread power screw lifting an axial load",
   varsDb: SQUARE_POWER_SCREW_VARS_DB,
-  relations: SQUARE_POWER_SCREW_RELATIONS,
+  equations: SQUARE_POWER_SCREW_RELATIONS,
   createSystem: createSquarePowerScrewSystem
 });
