@@ -25,7 +25,7 @@ export function createVariableLoadsRelations(count = 3) {
   const totalEnergy = defineRelation({
     id: "eq_load_total_energy",
     name: "Total Energy from the Load Curve",
-    canonicalTex: "E_{total}=E_1+E_2+\\\\dots+E_n",
+    canonicalTex: "E_{total}=E_1+E_2+\\dots+E_n",
     formula: "E_total = sum(E_i)",
     count,
     derivation: {
@@ -42,15 +42,35 @@ export function createVariableLoadsRelations(count = 3) {
   const operatingHours = defineRelation({
     id: "eq_load_operating_hours",
     name: "Total Plant Operating Hours",
-    canonicalTex: "t_{op}=t_1+t_2+\\\\dots+t_n",
+    canonicalTex: "t_{op}=t_1+t_2+\\dots+t_n",
     formula: "Hours_Op = sum(t_i)",
     count
+  });
+
+  const calendarHours = defineRelation({
+    id: "eq_load_calendar_hours",
+    name: "Calendar Period Including Downtime",
+    canonicalTex: "t_{period}=t_{op}+t_{down}",
+    formula: "Hours_Period = Hours_Op + Hours_Down",
+    derivation: {
+      title: "Reconcile operating time with the complete calendar period",
+      nodes: [
+        { id: "operating", equationId: "eq_load_operating_hours" },
+        { id: "calendar", equationId: "eq_load_calendar_hours" }
+      ],
+      edges: [{
+        from: "operating",
+        to: "calendar",
+        operation: "add explicitly accounted downtime"
+      }]
+    }
   });
 
   return compileRelations([
     intervalEnergy,
     totalEnergy,
     operatingHours,
+    calendarHours,
     ...PLANT_ECONOMICS_RELATIONS
   ], { count });
 }
