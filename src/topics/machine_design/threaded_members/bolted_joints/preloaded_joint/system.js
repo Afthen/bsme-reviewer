@@ -3,23 +3,19 @@
  */
 import { PRELOADED_JOINT_VARS_DB } from "./schema.js";
 
-const LBF_PER_N = 0.22480894387096;
-const PSI_PER_MPA = 145.0377377302;
-const IN2_PER_MM2 = 1 / (25.4 * 25.4);
-const LBF_PER_IN_PER_N_PER_MM = 5.7101471547;
-
 export function createPreloadedJointSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
-  const k_b = isUS ? 200000 * LBF_PER_IN_PER_N_PER_MM : 200000; // N/mm equivalent
-  const k_m = isUS ? 800000 * LBF_PER_IN_PER_N_PER_MM : 800000;
+  // Same load-sharing model; each branch uses independent native-unit inputs.
+  const k_b = isUS ? 1000000 : 200000; // lb_f/in or N/mm
+  const k_m = isUS ? 4000000 : 800000; // lb_f/in or N/mm
   const C = k_b / (k_b + k_m);
-  const F_i = isUS ? 30000 * LBF_PER_N : 30000;
-  const P = isUS ? 10000 * LBF_PER_N : 10000;
+  const F_i = isUS ? 6700 : 30000; // lb_f or N
+  const P = isUS ? 2250 : 10000; // lb_f or N
   const F_b = F_i + C * P;
   const F_m = F_i - (1 - C) * P;
   const P_sep = F_i / (1 - C);
-  const A_t = isUS ? 245 * IN2_PER_MM2 : 245; // selected-thread tensile-stress area
-  const S_p = isUS ? 600 * PSI_PER_MPA : 600;
+  const A_t = isUS ? 0.38 : 245; // in^2 or mm^2; selected-thread tensile-stress area
+  const S_p = isUS ? 87000 : 600; // psi or MPa; illustrative proof strength
   const F_p = S_p * A_t;
   const sigma_b = F_b / A_t;
   const n_p = F_p / F_b;
