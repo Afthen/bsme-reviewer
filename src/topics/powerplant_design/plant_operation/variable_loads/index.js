@@ -32,10 +32,10 @@ export const variableLoadsTopic = Object.freeze({
   varsDb: VARIABLE_LOADS_VARS_DB,
   equations: VARIABLE_LOADS_RELATIONS,
   createSystem: opts => createVariableLoadsSystem({
-    ...opts,
     count: commonQuadratureIntervalMultiple(),
     method: DEFAULT_QUADRATURE_METHOD,
-    hierarchy: DEFAULT_DEMAND_HIERARCHY
+    hierarchy: DEFAULT_DEMAND_HIERARCHY,
+    ...opts
   }),
   countRange: sampleUnboundedIntervalCount,
   instantiate: (
