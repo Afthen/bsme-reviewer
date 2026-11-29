@@ -30,18 +30,18 @@ export const PREFIX_SYMBOLS = Object.freeze(
  */
 const RAW_BASE_UNITS = {
   "gram":           { baseScale: 0.001, symbol: "g", aliases: ["g_m", { token: "kg_m", prefix: "kilo" }], prefixes: "pnumckdMG", dimMap: { M: 1 }, forceCompanion: "gram_force" },
-  "gram_force":     { baseScale: 0.001 * 9.80665, symbol: "g_f", aliases: ["gf"], dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", forceBridge: { lengthUnit: "meter" } },
-  "pound_mass":     { baseScale: 0.45359237, symbol: "lb_m", aliases: [{ token: "lb", dimensions: [DIMENSIONS.MASS, DIMENSIONS.MASS_FLOW, DIMENSIONS.DENSITY, DIMENSIONS.SPECIFIC_ENERGY, DIMENSIONS.SPECIFIC_CONSUMPTION] }, "lbm", { token: "klbm", prefix: "kilo" }, { token: "klb_m", prefix: "kilo" }], prefixes: "k", dimMap: { M: 1 }, forceCompanion: "pound_force" },
-  "pound_force":    { baseScale: 0.45359237 * 9.80665, symbol: "lb_f", aliases: ["lb", "lbf", { token: "kip", prefix: "kilo" }, { token: "kips", prefix: "kilo" }, { token: "klb", prefix: "kilo" }, { token: "klbf", prefix: "kilo" }, { token: "klb_f", prefix: "kilo" }], prefixes: "k", dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "pound_mass", forceBridge: { lengthUnit: "foot", alternateLengthUnits: ["inch"] } },
-  "kilogram_force": { baseScale: 9.80665, symbol: "kg_f", aliases: ["kgf"], dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", massCompanionPrefix: "kilo", forceBridge: { lengthUnit: "meter" } },
+  "gram_force":     { baseScale: 0.001 * 9.80665, symbol: "g_f", aliases: ["gf"], texRender: { mode: "subscript-text", symbol: "g", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", forceBridge: { lengthUnit: "meter" } },
+  "pound_mass":     { baseScale: 0.45359237, symbol: "lb_m", aliases: [{ token: "lb", dimensions: [DIMENSIONS.MASS, DIMENSIONS.MASS_FLOW, DIMENSIONS.DENSITY, DIMENSIONS.SPECIFIC_ENERGY, DIMENSIONS.SPECIFIC_CONSUMPTION] }, "lbm", { token: "klbm", prefix: "kilo" }, { token: "klb_m", prefix: "kilo" }], prefixes: "k", texRender: { mode: "subscript-text", symbol: "lb", subscript: "m" }, dimMap: { M: 1 }, forceCompanion: "pound_force" },
+  "pound_force":    { baseScale: 0.45359237 * 9.80665, symbol: "lb_f", aliases: ["lb", "lbf", { token: "kip", prefix: "kilo" }, { token: "kips", prefix: "kilo" }, { token: "klb", prefix: "kilo" }, { token: "klbf", prefix: "kilo" }, { token: "klb_f", prefix: "kilo" }], prefixes: "k", texRender: { mode: "subscript-text", symbol: "lb", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "pound_mass", forceBridge: { lengthUnit: "foot", alternateLengthUnits: ["inch"] } },
+  "kilogram_force": { baseScale: 9.80665, symbol: "kg_f", aliases: ["kgf"], texRender: { mode: "subscript-text", symbol: "kg", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", massCompanionPrefix: "kilo", forceBridge: { lengthUnit: "meter" } },
   "newton":         { baseScale: 1.0, symbol: "N", prefixes: "mkMG", dimMap: { M: 1, L: 1, T: -2 }, decompositions: [{ unit: "kg*m/s^2", rank: 3 }] },
   "meter":          { baseScale: 1.0, symbol: "m", prefixes: "pnumckdMG", dimMap: { L: 1 } },
   "second":         { baseScale: 1.0, symbol: "s", prefixes: "munp", dimMap: { T: 1 } },
-  "percent":        { baseScale: 0.01, symbol: "%", dimMap: { Pct: 1 } },
+  "percent":        { baseScale: 0.01, symbol: "%", texRender: { mode: "escaped-text" }, dimMap: { Pct: 1 } },
   "Kelvin":         { baseScale: 1.0, symbol: "K", dimMap: { Th: 1 } },
-  "Celsius":        { baseScale: 1.0, symbol: "°C", aliases: ["C"], dimMap: { Th: 1 }, offset: 273.15, absCompanion: "Kelvin" },
-  "Fahrenheit":     { baseScale: 5/9, symbol: "°F", aliases: ["F"], dimMap: { Th: 1 }, offset: 459.67, absCompanion: "Rankine" },
-  "Rankine":        { baseScale: 5/9, symbol: "°R", aliases: ["R"], dimMap: { Th: 1 } },
+  "Celsius":        { baseScale: 1.0, symbol: "°C", aliases: ["C"], texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 273.15, absCompanion: "Kelvin" },
+  "Fahrenheit":     { baseScale: 5/9, symbol: "°F", aliases: ["F"], texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 459.67, absCompanion: "Rankine" },
+  "Rankine":        { baseScale: 5/9, symbol: "°R", aliases: ["R"], texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 } },
   "Btu":            { baseScale: 1055.056, symbol: "Btu", dimMap: { M: 1, L: 2, T: -2 }, decompositions: [
     { unit: "ft-lb_f", when: {
       peerHasDimension: { M: 1, L: 1, T: -2 },
@@ -69,7 +69,7 @@ const RAW_BASE_UNITS = {
   "teeth":          { baseScale: 1.0, symbol: "teeth", dimMap: { C: 1 }, quantityKind: "tooth-count" },
   "rad":            { baseScale: 1.0, symbol: "rad", dimMap: { Ang: 1 }, quantityKind: "angular-displacement" },
   "rev":            { baseScale: 2 * Math.PI, symbol: "rev", dimMap: { Ang: 1 }, quantityKind: "cycle-count" },
-  "deg":            { baseScale: Math.PI / 180, symbol: "°", aliases: ["deg"], dimMap: { Ang: 1 }, quantityKind: "angular-displacement", isDegree: true },
+  "deg":            { baseScale: Math.PI / 180, symbol: "°", aliases: ["deg"], texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Ang: 1 }, quantityKind: "angular-displacement", isDegree: true },
   "minute":         { baseScale: 60.0, symbol: "min", dimMap: { T: 1 } },
   "hour":           { baseScale: 3600.0, symbol: "h", aliases: ["hr"], dimMap: { T: 1 } },
   "inch":           { baseScale: 0.0254, symbol: "in", prefixes: "u", dimMap: { L: 1 } },
@@ -107,7 +107,8 @@ for (const [key, meta] of Object.entries(RAW_BASE_UNITS)) {
     dimMap: { ...meta.dimMap },
     isDelta: true,
     pointCompanion: key,
-    absCompanion: `${absBase}_delta`
+    absCompanion: `${absBase}_delta`,
+    texRender: { mode: "delta", pointCompanion: key }
   });
 }
 
@@ -759,63 +760,69 @@ export function hasPointTempInCompound(uName, dimension = null) {
   return ast.some(f => BASE_UNITS[f.base]?.dimMap?.Th && !BASE_UNITS[f.base]?.isDelta);
 }
 
+function escapeUnitTexText(value) {
+  return String(value).replace(/([%#$&_{}])/g, "\\\\$1");
+}
+
+function unitAtomSymbolTex(baseKey, prefixSymbol = "") {
+  const meta = BASE_UNITS[baseKey];
+  if (!meta) return `\\\\text{${prefixSymbol}${baseKey}}`;
+  const render = meta.texRender || {};
+  const symbol = render.symbol ?? meta.symbol ?? baseKey;
+  switch (render.mode) {
+    case "raw":
+      return `${prefixSymbol}${symbol}`;
+    case "escaped-text":
+      return `\\\\text{${escapeUnitTexText(`${prefixSymbol}${symbol}`)} }`.replace(/\\\\text\\{(.*) \\}/, "\\\\text{$1}");
+    case "subscript-text":
+      return `\\\\text{${prefixSymbol}${symbol}}_{${render.subscript}}`;
+    case "delta":
+      return `\\\\Delta${unitAtomSymbolTex(render.pointCompanion)}`;
+    default:
+      return `\\\\text{${prefixSymbol}${symbol}}`;
+  }
+}
+
 export function semanticASTToTex(factors, inline = false, cancelMode = "none") {
   if (!factors || factors.length === 0) return "";
   const isSet = cancelMode instanceof Set;
-  const isIdxCancelled = (idx) =>
+  const isIdxCancelled = idx =>
     cancelMode === "component" || (isSet && cancelMode.has(idx));
 
-  const prefixSymbols = PREFIX_SYMBOLS;
   const numStrs = [];
   const denStrs = [];
 
-  factors.forEach((f, idx) => {
-    const cancelThis = isIdxCancelled(idx);
-    const bMeta = BASE_UNITS[f.base];
-    const bSym = bMeta?.symbol || f.base;
-    const pSym = f.prefix ? prefixSymbols[f.prefix] || f.prefix : "";
-    const fullSym = `${pSym}${bSym}`;
+  factors.forEach((factor, index) => {
+    const meta = BASE_UNITS[factor.base];
+    const prefix = factor.prefix ? PREFIX_SYMBOLS[factor.prefix] || factor.prefix : "";
+    const symbolTex = unitAtomSymbolTex(factor.base, prefix);
+    const exponent = Math.abs(factor.power);
+    const exponentTex = exponent > 1 ? `^{${exponent}}` : "";
+    const cancelInside = !!meta?.texRender?.powerInsideCancellation;
 
-    const absP = Math.abs(f.power);
-    const expStr = absP > 1 ? `^{${absP}}` : "";
-
-    let termTex = "";
-    const symSuffixMatch = fullSym.match(/^(.+)_(m|f)$/);
-    if (fullSym === "%") {
-      termTex = cancelThis ? "\\cancel{\\text{\\%}}" : "\\text{\\%}";
-    } else if (bMeta?.isDelta) {
-      const pointSym = bMeta.pointCompanion ? BASE_UNITS[bMeta.pointCompanion].symbol : bSym.replace(/^Δ/, "");
-      if (pointSym.startsWith("°")) {
-        termTex = cancelThis ? `\\cancel{\\Delta${pointSym}${expStr}}` : `\\Delta${pointSym}${expStr}`;
-      } else {
-        termTex = cancelThis ? `\\cancel{\\Delta\\text{${pointSym}}}${expStr}` : `\\Delta\\text{${pointSym}}${expStr}`;
-      }
-    } else if (fullSym.startsWith("°")) {
-      termTex = cancelThis ? `\\cancel{${fullSym}${expStr}}` : `${fullSym}${expStr}`;
-    } else if (symSuffixMatch) {
-      const [, basePart, subPart] = symSuffixMatch;
-      const bodyTex = `\\text{${basePart}}_{${subPart}}`;
-      termTex = cancelThis ? `\\cancel{${bodyTex}}${expStr}` : `${bodyTex}${expStr}`;
-    } else {
-      termTex = cancelThis ? `\\cancel{\\text{${fullSym}}}${expStr}` : `\\text{${fullSym}}${expStr}`;
+    let termTex = `${symbolTex}${exponentTex}`;
+    if (isIdxCancelled(index)) {
+      termTex = cancelInside
+        ? `\\\\cancel{${termTex}}`
+        : `\\\\cancel{${symbolTex}}${exponentTex}`;
     }
 
-    if (f.power > 0) numStrs.push(termTex);
-    else if (f.power < 0) denStrs.push(termTex);
+    if (factor.power > 0) numStrs.push(termTex);
+    else if (factor.power < 0) denStrs.push(termTex);
   });
 
-  const nStr = numStrs.join(" \\cdot ");
-  const dStr = denStrs.join(" \\cdot ");
-  let res = "";
-  if (dStr) {
-    const fracCmd = inline ? "\\tfrac" : "\\cfrac";
-    res = `${fracCmd}{${nStr || "1"}}{${dStr}}`;
+  const numerator = numStrs.join(" \\\\cdot ");
+  const denominator = denStrs.join(" \\\\cdot ");
+  let result = "";
+  if (denominator) {
+    const fraction = inline ? "\\\\tfrac" : "\\\\cfrac";
+    result = `${fraction}{${numerator || "1"}}{${denominator}}`;
   } else {
-    res = nStr;
+    result = numerator;
   }
 
-  if (cancelMode === "whole") return `\\cancel{${res}}`;
-  return res;
+  if (cancelMode === "whole") return `\\\\cancel{${result}}`;
+  return result;
 }
 
 export function unitToTex(unitName = "", inline = false, dimension = null) {
