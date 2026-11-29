@@ -12,7 +12,7 @@ export function createSquarePowerScrewSystem({ sys = "SI" } = {}) {
   const d_o = isUS ? 2.0 : 50; // in or mm
   const p = isUS ? 0.3125 : 8; // in or mm
   const n_starts = 2;
-  const theta_cycle = 1;
+  const theta_cycle = convertUnitValue(1, "rev", "rad");
   const d_m = d_o - p / 2;
   const lead = n_starts * p;
   const lambda = convertUnitValue(Math.atan(lead / (Math.PI * d_m)), "rad", "°");
@@ -26,13 +26,12 @@ export function createSquarePowerScrewSystem({ sys = "SI" } = {}) {
   const lead_m = isUS ? lead : convertUnitValue(lead, "mm", "m");
   const T_raise = W * meanDiameter_m / 2 * Math.tan(alpha_raise_rad);
   const T_lower = W * meanDiameter_m / 2 * Math.tan(alpha_lower_rad);
-  const theta_cycle_rad = convertUnitValue(theta_cycle, "rev", "rad");
-  const eta = W * lead_m / (T_raise * theta_cycle_rad);
+  const eta = W * lead_m / (T_raise * theta_cycle);
   const m_lock = mu - Math.tan(convertUnitValue(lambda, "°", "rad"));
 
   const _u = isUS ? {
     W: "lb_f", d_o: "in", d_m: "in", p: "in", n_starts: "dimless",
-    lead: "in", theta_cycle: "rev", lambda: "°", mu: "dimless", phi_f: "°",
+    lead: "in", theta_cycle: "rad", lambda: "°", mu: "dimless", phi_f: "°",
     alpha_raise: "°", alpha_lower: "°", T_raise: "lb-in",
     T_lower: "lb-in", eta: "dimless", m_lock: "dimless"
   } : {
