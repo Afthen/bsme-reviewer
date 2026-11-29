@@ -10,6 +10,6 @@ export const dieselEngineTopic = Object.freeze({
   categoryPath: Object.freeze(["Internal Combustion Engines"]),
   noun: "stationary Diesel engine powerplant",
   varsDb: DIESEL_ENGINE_VARS_DB,
-  relations: DIESEL_ENGINE_RELATIONS,
+  equations: DIESEL_ENGINE_RELATIONS,
   createSystem: createDieselEngineSystem,
 });
