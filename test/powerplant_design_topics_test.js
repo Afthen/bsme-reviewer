@@ -182,7 +182,7 @@ test("Load curves scale across all quadrature rules and arbitrary interval count
       const instance = topic.instantiate(count, method);
       assert.equal(instance.intervalCount, count);
       assert.equal(instance.quadratureMethod, method);
-      assert.equal(Object.keys(instance.varsDb).filter(key => /^P_\\d+$/.test(key)).length, count + 1);
+      assert.equal(Object.keys(instance.varsDb).filter(key => /^P_\d+$/.test(key)).length, count + 1);
       assert.ok(instance.equations.some(equation => equation.id === "eq_load_quadrature_" + method));
       assert.equal(instance.equations.filter(equation => equation.id.startsWith("eq_load_quadrature_")).length, 1);
 
