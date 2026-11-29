@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { TOPIC_MANIFEST, loadTopic } from "../src/topics/index.js";
 import { auditEquationEntity } from "../src/cas/units/dimensional_analysis.js";
 import { getUnitAtomBag } from "../src/cas/units/index.js";
+import { PLANT_ECONOMICS_RELATIONS } from "../src/topics/powerplant_design/common/plant_economics_relations.js";
 
 const IDS = [
   "powerplant_design_combustion",
@@ -33,6 +34,17 @@ test("Powerplant Design expands into physical leaves, not a PPD Finals umbrella 
     TOPIC_MANIFEST.find(entry => entry.id === "powerplant_design_closed_feedwater_heater").categoryPath,
     ["Steam Power Plants", "Feedwater Heaters"]
   );
+});
+
+test("Variable Loads reuses the canonical common plant-economics equation entities", async () => {
+  const topic = await loadTopic("powerplant_design_variable_loads");
+  for (const shared of PLANT_ECONOMICS_RELATIONS) {
+    assert.strictEqual(
+      topic.equations.find(equation => equation.id === shared.id),
+      shared,
+      "shared economics relation " + shared.id + " must retain one canonical identity"
+    );
+  }
 });
 
 test("The unit model distinguishes molar amount, molar flow, molar mass, and specific heat", () => {
@@ -122,21 +134,27 @@ test("Load curves instantiate arbitrary interval counts without a fixed three-pe
       expectedTime += s[t];
     }
     assert.equal(s.E_total, expectedEnergy);
-    assert.equal(s.t_total, expectedTime);
-    assert.equal(s.P_avg, expectedEnergy / expectedTime);
+    assert.equal(s.Hours_Op, expectedTime);
+    assert.ok(s.Hours_Period > s.Hours_Op);
+    assert.equal(s.Avg_Load, expectedEnergy / s.Hours_Period);
   }
 });
 test("Load curve energy, average load, reserve, and operating factors reconcile", async () => {
   const s=(await loadTopic("powerplant_design_variable_loads")).createSystem({sys:"SI"});
-  assert.equal(s.E_total,s.P_1*s.t_1+s.P_2*s.t_2+s.P_3*s.t_3);
-  assert.equal(s.t_total,s.t_1+s.t_2+s.t_3);
-  assert.equal(s.P_avg,s.E_total/s.t_total);
-  assert.equal(s.P_max,Math.max(s.P_1,s.P_2,s.P_3));
-  assert.equal(s.P_reserve,s.P_rated-s.P_max);
+  assert.equal(s.E_total,s.E_1+s.E_2+s.E_3);
+  assert.equal(s.Hours_Op,s.t_1+s.t_2+s.t_3);
+  assert.ok(s.Hours_Period>s.Hours_Op);
+  assert.equal(s.Avg_Load,s.E_total/s.Hours_Period);
+  assert.equal(s.Max_Load,Math.max(s.P_1,s.P_2,s.P_3));
+  assert.equal(s.Reserve_Cap,s.Rated_Cap-s.Max_Load);
+  assert.equal(s.Reserve_Factor,s.Rated_Cap/s.Max_Load);
+  assert.equal(s.Reserve_Margin,s.Reserve_Cap/s.Max_Load);
+  assert.equal(s.Use_Factor,s.E_total/(s.Rated_Cap*s.Hours_Op));
   assert.ok(s.LF>=0 && s.LF<=1);
   assert.ok(s.CF>=0 && s.CF<=1);
-  assert.ok(s.demand_factor<=1);
-  assert.ok(s.diversity_factor>=1);
+  assert.ok(s.Use_Factor>=s.CF && s.Use_Factor<=1);
+  assert.ok(s.Demand_Factor<=1);
+  assert.ok(s.DF>=1);
 });
 
 test("Boiler steam-duty, equivalent evaporation, and fuel efficiency reconcile", async () => {
