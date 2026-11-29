@@ -1,5 +1,5 @@
 /**
- * Independent ground truth for an arbitrary-length operating load curve.
+ * Independent ground truth for an arbitrary-length load curve and independently sized demand groups.
  * Operating intervals exclude downtime; calendar time explicitly includes it.
  */
 import { createVariableLoadsVarsDb } from "./schema.js";
@@ -7,9 +7,12 @@ import { projectPowerplantSystem } from "../../common/system_utils.js";
 
 const randomBetween = (min, max) => min + Math.random() * (max - min);
 
-export function createVariableLoadsSystem({ sys = "SI", count = 3 } = {}) {
+export function createVariableLoadsSystem({ sys = "SI", count = 3, groupCount = 3 } = {}) {
   if (!Number.isSafeInteger(count) || count < 1) {
     throw new RangeError("A load curve requires a positive safe-integer interval count.");
+  }
+  if (!Number.isSafeInteger(groupCount) || groupCount < 1) {
+    throw new RangeError("Individual demand groups require a positive safe-integer count.");
   }
 
   const values = {};
@@ -34,7 +37,17 @@ export function createVariableLoadsSystem({ sys = "SI", count = 3 } = {}) {
   const Avg_Load = E_total / Hours_Period;
   const Rated_Cap = Max_Load * randomBetween(1.05, 1.35);
   const P_connected = Max_Load * randomBetween(1.15, 1.70);
-  const Sum_Max_Loads = Max_Load * randomBetween(1.10, 2.00);
+
+  const groupWeights = Array.from({ length: groupCount }, () => randomBetween(0.25, 1));
+  const groupWeightTotal = groupWeights.reduce((sum, value) => sum + value, 0);
+  const individualPeakTotal = Max_Load * randomBetween(1.10, 2.00);
+  let Sum_Max_Loads = 0;
+  groupWeights.forEach((weight, index) => {
+    const peak = individualPeakTotal * weight / groupWeightTotal;
+    values["P_individual_max_" + (index + 1)] = peak;
+    Sum_Max_Loads += peak;
+  });
+
   const P_total_max = Max_Load;
   const Reserve_Cap = Rated_Cap - Max_Load;
   const LF = Avg_Load / Max_Load;
@@ -62,5 +75,8 @@ export function createVariableLoadsSystem({ sys = "SI", count = 3 } = {}) {
     usUnits["t_" + i] = "h";
     usUnits["E_" + i] = "Btu";
   }
-  return projectPowerplantSystem(createVariableLoadsVarsDb(count), values, sys, usUnits);
+  for (let i = 1; i <= groupCount; i++) {
+    usUnits["P_individual_max_" + i] = "Btu/h";
+  }
+  return projectPowerplantSystem(createVariableLoadsVarsDb(count, groupCount), values, sys, usUnits);
 }
