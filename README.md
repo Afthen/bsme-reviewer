@@ -936,6 +936,11 @@ Current generated leaves cover complete C-H-O-S combustion and dry flue-gas anal
 piecewise load curves and plant operating factors, boiler performance, ideal and actual
 air-standard Brayton cycles, chimney natural draft, open and closed feedwater heaters,
 a bounded fuel-fired plant energy balance, photovoltaic output, and wind-turbine power.
+Variable-load profiles use arbitrary operating-interval counts, explicitly reconcile
+operating time with downtime and calendar time, and generate coherent load, capacity,
+demand, diversity, and reserve metrics. The fuel-fired plant boundary reconciles gross
+generation with condenser, stack, and other energy exits; auxiliary consumption is
+subtracted only when calculating net export, not counted again as a plant energy loss.
 Open and closed feedwater heaters remain separate leaves because their mass-flow
 topologies and control-volume balances are different.
 
