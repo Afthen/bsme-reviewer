@@ -36,7 +36,14 @@ import {
   valueToCoherentBase,
   formatValueInUnit
 } from "../src/cas/units/definitions.js";
-import { getOklabMasteryColor } from "../src/ui/mastery_colors.js";
+import {
+  MASTERY_TEMP_LOW_K,
+  MASTERY_TEMP_HIGH_K,
+  blackbodyLinearRgb,
+  masteryToKelvin,
+  getMasteryOklab,
+  getOklabMasteryColor
+} from "../src/ui/mastery_colors.js";
 import { runMcqTests } from "./mcq_test.js";
 
 const ALL_TOPICS = await loadAllTopics();
@@ -602,11 +609,80 @@ describe("Thermodynamic Specific Energy & Oklab Gradient Contracts", () => {
     assert.equal(db.W_net.symbol, "w_{net}");
   });
 
-  test("getOklabMasteryColor generates valid oklab(L a b) values across spectrum", () => {
-    const c0 = getOklabMasteryColor(0.0);
-    const c10 = getOklabMasteryColor(1.0);
-    assert.ok(c0.startsWith("oklab("));
-    assert.ok(c10.startsWith("oklab("));
+  test("blackbody mastery ramp is perceptually arc-length parameterized", () => {
+    assert.equal(MASTERY_TEMP_LOW_K, 1000);
+    assert.equal(MASTERY_TEMP_HIGH_K, 6500);
+    assert.equal(masteryToKelvin(0), MASTERY_TEMP_LOW_K);
+    assert.ok(Math.abs(masteryToKelvin(1) - MASTERY_TEMP_HIGH_K) < 1e-9);
+    assert.equal(masteryToKelvin(-1), MASTERY_TEMP_LOW_K);
+    assert.ok(Math.abs(masteryToKelvin(2) - MASTERY_TEMP_HIGH_K) < 1e-9);
+
+    // The temperature parameter is deliberately nonlinear: mastery is uniform
+    // in perceived colour distance, not uniform in Kelvin or mired.
+    const midpointTemperature = masteryToKelvin(0.5);
+    assert.ok(midpointTemperature > 2500 && midpointTemperature < 2750);
+
+    const lightnessToe = value => {
+      const k1 = 0.206;
+      const k2 = 0.03;
+      const k3 = (1 + k1) / (1 + k2);
+      const q = k3 * value - k1;
+      return 0.5 * (q + Math.sqrt(q * q + 4 * k2 * k3 * value));
+    };
+    const deltaEOKr2 = (left, right) => {
+      const dL = lightnessToe(left[0]) - lightnessToe(right[0]);
+      const da = 2 * (left[1] - right[1]);
+      const db = 2 * (left[2] - right[2]);
+      return Math.sqrt(dL * dL + da * da + db * db);
+    };
+
+    const samples = 512;
+    let previousTemperature = -Infinity;
+    let previousLightness = -Infinity;
+    let previousLab = null;
+    const perceptualSteps = [];
+
+    for (let i = 0; i <= samples; i++) {
+      const mastery = i / samples;
+      const temperature = masteryToKelvin(mastery);
+      if (i > 0) {
+        assert.ok(temperature > previousTemperature, "temperature must rise with mastery at sample " + i);
+      }
+      previousTemperature = temperature;
+
+      const rgb = blackbodyLinearRgb(temperature);
+      assert.equal(rgb.length, 3);
+      for (const channel of rgb) {
+        assert.ok(Number.isFinite(channel));
+        assert.ok(channel >= 0 && channel <= 1);
+      }
+      assert.ok(Math.abs(Math.max(...rgb) - 1) < 1e-12);
+
+      const lab = getMasteryOklab(mastery);
+      assert.equal(lab.length, 3);
+      assert.ok(lab.every(Number.isFinite));
+      assert.ok(lab[0] > previousLightness, "Oklab lightness must rise with mastery at sample " + i);
+      previousLightness = lab[0];
+      if (previousLab) perceptualSteps.push(deltaEOKr2(previousLab, lab));
+      previousLab = lab;
+
+      assert.match(
+        getOklabMasteryColor(mastery),
+        /^oklab\(-?\d+\.\d{5} -?\d+\.\d{5} -?\d+\.\d{5}\)$/
+      );
+    }
+
+    const minStep = Math.min(...perceptualSteps);
+    const maxStep = Math.max(...perceptualSteps);
+    assert.ok(
+      maxStep / minStep < 1.005,
+      "equal mastery increments should have nearly equal ΔEOKr2; min=" + minStep + ", max=" + maxStep
+    );
+
+    const low = blackbodyLinearRgb(MASTERY_TEMP_LOW_K);
+    assert.ok(Math.abs(low[0] - 1) < 1e-12 && low[1] > 0 && low[1] < 0.04 && low[2] === 0);
+    const high = blackbodyLinearRgb(MASTERY_TEMP_HIGH_K);
+    assert.ok(high.every(channel => channel > 0.9));
   });
 });
 
