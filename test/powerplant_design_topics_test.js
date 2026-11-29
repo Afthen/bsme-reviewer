@@ -196,11 +196,11 @@ test("Boiler steam-duty, equivalent evaporation, and fuel efficiency reconcile",
   assert.ok(Math.abs(s.eta_B-s.Q_flow/s.Q_f)<1e-12);
   assert.ok(s.E_eq>0 && s.eta_B>0 && s.eta_B<1);
   assert.ok(s.BHP_boiler>0);
-  assert.ok(Math.abs(s.BHP_boiler-s.Q_flow/9.8095)<1e-12);
+  assert.ok(Math.abs(s.BHP_boiler-s.Q_flow/9.810555444444445)<1e-12);
   const us=(await loadTopic("powerplant_design_boiler")).createSystem({sys:"US"});
   assert.ok(Math.abs(us.BHP_boiler-s.BHP_boiler)<1e-10);
-  assert.ok(Math.abs(convertUnitValue(1,"boiler_hp","kW",DIMENSIONS.POWER)-9.8095)<1e-10);
-  assert.ok(Math.abs(convertUnitValue(1,"boiler_hp","hp",DIMENSIONS.POWER)-9.8095/0.7456998715822702)<1e-9);
+  assert.ok(Math.abs(convertUnitValue(1,"boiler_hp","kW",DIMENSIONS.POWER)-9.810555444444445)<1e-10);
+  assert.ok(Math.abs(convertUnitValue(1,"boiler_hp","hp",DIMENSIONS.POWER)-9.810555444444445/0.7456998715822702)<1e-9);
 });
 
 test("Ideal and actual Brayton cycles have valid states, work, and first-law closure", async () => {
