@@ -60,26 +60,27 @@ function resolveCategoryPath(file, topic) {
     throw new Error(`Topic "${topic.id}" has an invalid categoryPath; use non-empty strings.`);
   }
 
-  if (Array.isArray(topic.categoryPath)) {
-    const folders = path.relative(TOPICS_ROOT, path.dirname(file))
-      .split(path.sep).filter(Boolean);
-    const diskCategories = folders.slice(1, -1);
-    const matches = declared.length === diskCategories.length &&
-      declared.every((part, index) =>
-        normalizeCategorySegment(part) === normalizeCategorySegment(diskCategories[index])
-      );
+  // The folder chain is the ontology for every topic, including legacy
+  // manifests that only declare the one-level category field. Do not allow
+  // the selector, mastery tree, and filesystem to drift into three taxonomies.
+  const folders = path.relative(TOPICS_ROOT, path.dirname(file))
+    .split(path.sep).filter(Boolean);
+  const diskCategories = folders.slice(1, -1);
+  const matches = declared.length === diskCategories.length &&
+    declared.every((part, index) =>
+      normalizeCategorySegment(part) === normalizeCategorySegment(diskCategories[index])
+    );
 
-    if (!matches) {
-      throw new Error(
-        `Topic "${topic.id}" categoryPath [${declared.join(" > ")}] does not match ` +
-        `its parent folders [${diskCategories.join(" > ")}]. Keep the manifest and folder tree aligned.`
-      );
-    }
-    if (topic.category != null && topic.category !== (declared[0] ?? null)) {
-      throw new Error(
-        `Topic "${topic.id}" category must equal categoryPath[0] for legacy consumers.`
-      );
-    }
+  if (!matches) {
+    throw new Error(
+      `Topic "${topic.id}" categoryPath [${declared.join(" > ")}] does not match ` +
+      `its parent folders [${diskCategories.join(" > ")}]. Keep the manifest and folder tree aligned.`
+    );
+  }
+  if (topic.category != null && topic.category !== (declared[0] ?? null)) {
+    throw new Error(
+      `Topic "${topic.id}" category must equal categoryPath[0] for legacy consumers.`
+    );
   }
 
   return declared;
