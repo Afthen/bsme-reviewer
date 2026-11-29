@@ -87,12 +87,12 @@ export function buildTopicMasteryTree(manifest = [], topics = []) {
         }
       : null;
 
-    const seenRelations = new Set();
+    const seenEquations = new Set();
     for (const equation of topicNode.topic?.equations || topicNode.topic?.relations || []) {
       if (!equation || typeof equation !== "object") continue;
       const masteryKey = equation.masteryId || equation.id;
-      if (!masteryKey || seenRelations.has(masteryKey)) continue;
-      seenRelations.add(masteryKey);
+      if (!masteryKey || seenEquations.has(masteryKey)) continue;
+      seenEquations.add(masteryKey);
       topicNode.children.push(makeNode(
         `formula:${entry.id}:${masteryKey}`,
         equation.name || equation.id || "Unnamed formula",
@@ -129,7 +129,7 @@ export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
     let summary;
     if (node.type === "formula") {
       summary = summarizeMasteryMaterial(
-        [{ relation: node.equation, topic: node.topic }],
+        [{ equation: node.equation, topic: node.topic }],
         getMastery
       );
     } else {
