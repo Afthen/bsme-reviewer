@@ -84,3 +84,75 @@ export function samplePosteriorMastery(observation, rng = Math.random) {
     ? Math.max(0, Math.min(1, raw))
     : 0.5;
 }
+
+
+/**
+ * Normalize nonnegative extensive selection masses into a categorical
+ * distribution. Normalization changes only scale, not relative spread.
+ *
+ * If every weakness mass is zero (all items fully mastered), preserve
+ * maintenance coverage through material-proportional fallback. Uniform is
+ * reserved for the fully degenerate case where no material mass is available.
+ */
+export function normalizeSelectionMasses(masses = [], fallbackMasses = []) {
+  const normalize = values => {
+    const safe = values.map(value =>
+      Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0
+    );
+    const scale = safe.reduce((maximum, value) => Math.max(maximum, value), 0);
+    if (!(scale > 0)) return null;
+    const scaled = safe.map(value => value / scale);
+    const total = scaled.reduce((sum, value) => sum + value, 0);
+    return total > 0 ? scaled.map(value => value / total) : null;
+  };
+
+  const primary = Array.isArray(masses) ? masses : [];
+  const direct = normalize(primary);
+  if (direct) return direct;
+
+  const fallback = Array.isArray(fallbackMasses) ? fallbackMasses : [];
+  const material = normalize(fallback);
+  if (material) return material;
+
+  return primary.length > 0 ? Array(primary.length).fill(1 / primary.length) : [];
+}
+
+/** Sample an index from a categorical distribution. */
+export function sampleCategoricalIndex(probabilities = [], rng = Math.random) {
+  if (!Array.isArray(probabilities) || probabilities.length === 0) return -1;
+  const safe = probabilities.map(value =>
+    Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0
+  );
+  const total = safe.reduce((sum, value) => sum + value, 0);
+  if (!(total > 0)) return -1;
+  const raw = Number(rng());
+  const draw = Number.isFinite(raw)
+    ? Math.min(1 - Number.EPSILON, Math.max(0, raw))
+    : Math.random();
+  const threshold = draw * total;
+  let cumulative = 0;
+  let lastPositive = -1;
+  for (let index = 0; index < safe.length; index++) {
+    if (!(safe[index] > 0)) continue;
+    lastPositive = index;
+    cumulative += safe[index];
+    if (threshold < cumulative) return index;
+  }
+  return lastPositive;
+}
+
+/** Produce a Plackett-Luce ordering from normalized remaining masses. */
+export function weightedSampleOrder(items = [], getMass = () => 0, getFallbackMass = () => 0, rng = Math.random) {
+  const remaining = Array.isArray(items) ? items.slice() : [];
+  const ordered = [];
+  while (remaining.length > 0) {
+    const probabilities = normalizeSelectionMasses(
+      remaining.map(getMass),
+      remaining.map(getFallbackMass)
+    );
+    const index = sampleCategoricalIndex(probabilities, rng);
+    if (index < 0) break;
+    ordered.push(remaining.splice(index, 1)[0]);
+  }
+  return ordered.concat(remaining);
+}

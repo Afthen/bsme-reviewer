@@ -32,18 +32,30 @@ function resolveMeta(varKey, varsDb = {}) {
 
 // A faded prerequisite can support a real transfer-of-learning observation,
 // but it should only be counted once within a generated problem.
-function applyAncestorFeedback(activeProblem, ancestorEqIds, success, topicScope) {
-  if (!Array.isArray(ancestorEqIds) || ancestorEqIds.length === 0) return;
+function applyAncestorFeedback(activeProblem, ancestorFeedback, success, topicScope) {
+  if (!Array.isArray(ancestorFeedback) || ancestorFeedback.length === 0) return;
   if (!(activeProblem._masteryFeedbackIds instanceof Set)) {
     activeProblem._masteryFeedbackIds = new Set();
   }
 
-  const unseenIds = ancestorEqIds.filter(id => !activeProblem._masteryFeedbackIds.has(id));
-  unseenIds.forEach(id => activeProblem._masteryFeedbackIds.add(id));
-  if (unseenIds.length === 0) return;
+  const byId = new Map();
+  for (const entry of ancestorFeedback) {
+    const id = typeof entry === "string" ? entry : (entry?.id || entry?.masteryId);
+    if (!id) continue;
+    const weight = typeof entry === "string"
+      ? 1
+      : (Number.isFinite(entry.weight) ? Math.max(0, entry.weight) : 1);
+    const prior = byId.get(id);
+    if (!prior || weight > prior.weight) byId.set(id, { id, weight });
+  }
 
-  if (success) reinforceAncestors(unseenIds, topicScope);
-  else penalizeAncestors(unseenIds, topicScope);
+  const unseen = [...byId.values()]
+    .filter(entry => !activeProblem._masteryFeedbackIds.has(entry.id));
+  unseen.forEach(entry => activeProblem._masteryFeedbackIds.add(entry.id));
+  if (unseen.length === 0) return;
+
+  if (success) reinforceAncestors(unseen, topicScope);
+  else penalizeAncestors(unseen, topicScope);
 }
 
 export function renderProblemView(activeProblem, relations = [], topicId = "spur_gears", equations = []) {
@@ -270,7 +282,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
       }
     });
 
-    applyAncestorFeedback(activeProblem, step.fadedAncestorEqIds || [], true, topicScope);
+    applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], true, topicScope);
     document.getElementById(`step-item-${idx}`).classList.add("open");
   } else {
     step.draftValue = raw;
@@ -289,7 +301,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
       }
     });
 
-    applyAncestorFeedback(activeProblem, step.fadedAncestorEqIds || [], false, topicScope);
+    applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], false, topicScope);
     setTimeout(() => inputEl.classList.remove("shake-trigger"), 400);
   }
 
@@ -332,7 +344,7 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations) {
     }
   });
 
-  applyAncestorFeedback(activeProblem, step.fadedAncestorEqIds || [], false, topicScope);
+  applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], false, topicScope);
   document.getElementById(`step-item-${idx}`).classList.add("open");
 
   refreshStepDerivations(activeProblem, relations);

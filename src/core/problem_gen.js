@@ -6,7 +6,8 @@
  */
 
 import { solveDAG, canSolveTarget, pruneSolutionPath } from "./graph_solver.js";
-import { samplePosteriorMastery } from "../mastery/statistics.js";
+import { weightedSampleOrder } from "../mastery/statistics.js";
+import { getMaterialWeight } from "../mastery/material.js";
 import { parseMathAST } from "../cas/ast.js";
 import { isolateVariable, resolveCanonicalKey } from "../cas/algebra.js";
 import { evaluatePhysicalAST } from "../cas/units/index.js";
@@ -37,45 +38,70 @@ function isRelSolvableFor(rel, varKey, varsDb = {}) {
   return isolateVariable(bf, varKey, varsDb).success;
 }
 
-export function generateAutonomousProblem(relations, S, varsDb = {}, getMastery = () => 0) {
-  const posteriorDraws = new Map();
-  const scoredNodes = relations.map(node => {
-    const key = node.masteryId || node.id;
-    let sampledMastery = posteriorDraws.get(key);
-    if (!posteriorDraws.has(key)) {
-      const details = typeof getMastery.details === "function"
-        ? getMastery.details(node)
-        : getMastery(node);
-      sampledMastery = samplePosteriorMastery(details);
-      posteriorDraws.set(key, sampledMastery);
-    }
+export function generateAutonomousProblem(
+  relations,
+  S,
+  varsDb = {},
+  getMastery = () => 0,
+  topic = null
+) {
+  const sourceRelations = Array.isArray(relations) ? relations : [];
+  if (sourceRelations.length === 0) return null;
+
+  // Equivalent solver variants share one canonical mastery identity and one
+  // conserved material share. Split that share across candidate variants.
+  const variantCounts = new Map();
+  for (const relation of sourceRelations) {
+    const key = relation.masteryId || relation.id;
+    if (key) variantCounts.set(key, (variantCounts.get(key) || 0) + 1);
+  }
+
+  const scoredNodes = sourceRelations.map((node, index) => {
+    const key = node.masteryId || node.id || `anonymous:${index}`;
     const rawMastery = getMastery(node);
     const mastery = typeof rawMastery === "number"
-      ? rawMastery
-      : (Number.isFinite(rawMastery?.score) ? rawMastery.score : 0.5);
-    return { node, mastery, sampledMastery };
+      ? Math.max(0, Math.min(1, rawMastery))
+      : (Number.isFinite(rawMastery?.score)
+        ? Math.max(0, Math.min(1, rawMastery.score))
+        : 0.5);
+    const materialMass = getMaterialWeight(node, topic);
+    const variantShare = materialMass / (variantCounts.get(key) || 1);
+
+    return {
+      node,
+      mastery,
+      materialWeight: Math.max(0, Number(variantShare) || 0)
+    };
   });
 
-  // Thompson sampling: low posterior draws lead the candidate order; uncertainty
-  // determines exploration without a separate temperature or probability floor.
-  scoredNodes.sort((a, b) =>
-    (a.sampledMastery - b.sampledMastery) || (Math.random() - 0.5)
+  // Expected remaining weakness is an extensive material quantity. The
+  // categorical draw selects from normalized masses, not a temperature-
+  // adjusted or winner-take-all ranking.
+  const orderedNodes = weightedSampleOrder(
+    scoredNodes,
+    entry => entry.materialWeight * Math.max(0, 1 - entry.mastery),
+    entry => entry.materialWeight
   );
 
-  const meanMastery = scoredNodes.reduce((sum, s) => sum + s.mastery, 0) / (scoredNodes.length || 1);
-  const desiredHops = determineGraphDistance(meanMastery, relations.length);
+  const totalMaterial = scoredNodes.reduce((sum, entry) => sum + entry.materialWeight, 0);
+  const meanMastery = totalMaterial > 0
+    ? scoredNodes.reduce(
+        (sum, entry) => sum + entry.materialWeight * entry.mastery,
+        0
+      ) / totalMaterial
+    : scoredNodes.reduce((sum, entry) => sum + entry.mastery, 0) / scoredNodes.length;
+  const desiredHops = determineGraphDistance(meanMastery, sourceRelations.length);
   const bestCandidates = [];
 
-  for (const { node: targetNode, mastery } of scoredNodes) {
+  for (const { node: targetNode, mastery } of orderedNodes) {
     const candidateGoals = [...targetNode.nodes].sort(() => Math.random() - 0.5);
 
     for (const goalVar of candidateGoals) {
       const meta = varsDb[goalVar] || CONSTANTS_DB[goalVar] || {};
       if (meta.isConstant) continue;
-
       if (!isRelSolvableFor(targetNode, goalVar, varsDb)) continue;
 
-      const problem = buildGraphPath(targetNode, goalVar, relations, S, mastery, varsDb);
+      const problem = buildGraphPath(targetNode, goalVar, sourceRelations, S, mastery, varsDb);
       if (problem) {
         if (problem.hopDistance >= desiredHops) return problem;
         bestCandidates.push(problem);
@@ -88,7 +114,8 @@ export function generateAutonomousProblem(relations, S, varsDb = {}, getMastery 
     return bestCandidates[0];
   }
 
-  const fallback = scoredNodes[0].node;
+  const fallback = orderedNodes[0]?.node;
+  if (!fallback) return null;
   const goalVar = fallback.nodes.find(n => !(varsDb[n] || CONSTANTS_DB[n])?.isConstant) || fallback.nodes[0];
   const givens = fallback.nodes.filter(n => n !== goalVar);
   return { goalVar, givens, distractors: [], targetEqId: fallback.id, hopDistance: 0 };
@@ -262,7 +289,10 @@ function cloneSteps(steps) {
     nodes: s.nodes ? [...s.nodes] : [],
     parentIndices: s.parentIndices ? [...s.parentIndices] : [],
     ancestorIndices: s.ancestorIndices ? [...s.ancestorIndices] : [],
-    fadedAncestorEqIds: s.fadedAncestorEqIds ? [...s.fadedAncestorEqIds] : []
+    fadedAncestorEqIds: s.fadedAncestorEqIds ? [...s.fadedAncestorEqIds] : [],
+    fadedAncestorFeedback: s.fadedAncestorFeedback
+      ? s.fadedAncestorFeedback.map(entry => ({ ...entry }))
+      : []
   }));
 }
 
@@ -554,7 +584,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   let S_truth = createSystem({ sys: targetMode === "MIXED" ? "SI" : targetMode, unitPlan });
   S_truth = applyProblemUnitSampling(S_truth, varsDb, targetMode, unitPlan);
 
-  const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery);
+  const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic);
   const targetRel = relations.find(r => r.id === path.targetEqId) || relations[relations.length - 1];
   const problemTitle = targetRel ? targetRel.name : `${title} Problem`;
 

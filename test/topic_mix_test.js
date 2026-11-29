@@ -92,11 +92,15 @@ export function runTopicMixTests() {
   ), deep);
   assert.equal(pickWeakestTopic([], () => () => 0.5), null);
 
-  // A Beta posterior samples uncertainty: a well-supported weak formula wins
-  // against a well-supported strong one, while the result remains stochastic.
+  // Beta posterior summaries supply mastery means to the normalized weakness
+  // distribution. Posterior sampling remains separately covered above.
   const rng = mulberry32(31);
-  const weakPosterior = { posteriorAlpha: 2, posteriorBeta: 18, score: 0.1 };
-  const strongPosterior = { posteriorAlpha: 18, posteriorBeta: 2, score: 0.9 };
+  const weakPosterior = {
+    posteriorAlpha: 2, posteriorBeta: 18, score: 0.1, hasEvidence: true
+  };
+  const strongPosterior = {
+    posteriorAlpha: 18, posteriorBeta: 2, score: 0.9, hasEvidence: true
+  };
   let weakWins = 0;
   const draws = 1000;
   for (let i = 0; i < draws; i++) {
@@ -110,8 +114,8 @@ export function runTopicMixTests() {
   }
   assert.ok(weakWins > draws * 0.95, `weak posterior won only ${weakWins}/${draws} comparisons`);
 
-  // The selector uses the same posterior draws at every depth and pools branch
-  // estimates by allocated material, rather than flattening all topics.
+  // The selector recursively pools expected weakness by conserved material,
+  // rather than flattening all topics or choosing a single weakest branch.
   const nestedWeak = { id: "nested_weak", equations: [{
     id: "nested_weak_eq",
     masteryId: "nested_weak_eq"

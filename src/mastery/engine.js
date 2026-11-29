@@ -143,6 +143,55 @@ function decayAndRecord(key, target, success, onlyExisting = false) {
 }
 
 /**
+ * Add prerequisite-transfer evidence at the current exposure coordinate.
+ * The direct answer already advanced the global work clock, so ancestor
+ * evidence must not advance it again.
+ */
+function recordRelatedEvidence(key, target, success, weight = 1, onlyExisting = false) {
+  if (onlyExisting && !masteryState[key]) return false;
+  const amount = Number.isFinite(weight) ? Math.max(0, weight) : 0;
+  if (!(amount > 0)) return false;
+
+  const complexity = getFormulaComplexity(target, key);
+  const old = evidenceAt(masteryState[key], complexity, masteryWork);
+  masteryState[key] = {
+    successes: old.successes + (success ? amount : 0),
+    failures: old.failures + (success ? 0 : amount),
+    attempts: old.attempts + 1,
+    lastWork: masteryWork
+  };
+  return true;
+}
+
+function applyAncestorEvidence(entries = [], success, onlyExisting = false) {
+  const unique = new Map();
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    const target = typeof entry === "string"
+      ? entry
+      : (entry?.id || entry?.masteryId || entry?.eqId);
+    if (!target) continue;
+    const key = masteryKey(target);
+    const weight = typeof entry === "string"
+      ? 1
+      : (Number.isFinite(entry.weight) ? Math.max(0, entry.weight) : 1);
+    if (!key || !isMasteryEligible(target) || !(weight > 0)) continue;
+    const prior = unique.get(key);
+    if (!prior || weight > prior.weight) {
+      unique.set(key, { key, target, weight });
+    }
+  }
+
+  let changed = false;
+  for (const entry of unique.values()) {
+    changed = recordRelatedEvidence(
+      entry.key, entry.target, success, entry.weight, onlyExisting
+    ) || changed;
+  }
+  if (changed) saveMastery();
+  return changed;
+}
+
+/**
  * One submitted or revealed answer is one evidence event. Its work cost is the
  * active-pool-normalized material cost of the exercised formula.
  */
@@ -155,25 +204,11 @@ export function recordAttempt(target, success, _topic = null) {
 }
 
 export function penalizeAncestors(ancestorIds = [], _topic = null) {
-  let changed = false;
-  for (const id of ancestorIds) {
-    const key = masteryKey(id);
-    if (key && isMasteryEligible(id)) {
-      changed = decayAndRecord(key, id, false) || changed;
-    }
-  }
-  if (changed) saveMastery();
+  return applyAncestorEvidence(ancestorIds, false, false);
 }
 
 export function reinforceAncestors(ancestorIds = [], _topic = null) {
-  let changed = false;
-  for (const id of ancestorIds) {
-    const key = masteryKey(id);
-    if (key && isMasteryEligible(id)) {
-      changed = decayAndRecord(key, id, true, true) || changed;
-    }
-  }
-  if (changed) saveMastery();
+  return applyAncestorEvidence(ancestorIds, true, true);
 }
 
 export function getMasteryWorkClock() {

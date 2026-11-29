@@ -76,11 +76,13 @@ function finalizeContributions(contributions = new Map()) {
   let observed = 0;
   let observedMaterialWeight = 0;
   let varianceMass = 0;
+  let weaknessMass = 0;
 
   for (const contribution of contributions.values()) {
     const weight = contribution.weight;
     scoreSum += weight * contribution.score;
     materialWeight += weight;
+    weaknessMass += weight * (1 - contribution.score);
     varianceMass += weight * weight * contribution.variance;
     if (contribution.hasEvidence) {
       observed++;
@@ -98,6 +100,7 @@ function finalizeContributions(contributions = new Map()) {
     score,
     scoreSum,
     materialWeight,
+    weaknessMass,
     observedMaterialWeight,
     observed,
     total,

@@ -34,6 +34,7 @@ import {
   buildEquationMaterialProjection,
   formulaComplexity
 } from "../src/mastery/material.js";
+import { phi } from "../src/mastery/constants.js";
 import {
   STORAGE_KEY_MASTERY,
   STORAGE_KEY_MASTERY_WORK,
@@ -356,13 +357,24 @@ test("explicit prerequisite penalties and reinforcement affect only named eviden
   recordAttempt(prerequisite, true, topic.id);
   recordAttempt(prerequisite, true, topic.id);
   const beforePenalty = getMasteryDetails(prerequisite, topic).score;
-  penalizeAncestors([prerequisite.id], topic);
-  assert.ok(getMasteryDetails(prerequisite, topic).score < beforePenalty);
+  const workBeforePenalty = getMasteryWorkClock();
+  penalizeAncestors([{ id: prerequisite.id, depth: 2, weight: phi(-2) }], topic);
+  const afterPenalty = getMasteryDetails(prerequisite, topic);
+  assert.ok(afterPenalty.score < beforePenalty);
+  assert.ok(Math.abs(afterPenalty.failures - phi(-2)) < 1e-12,
+    "a two-edge prerequisite receives phi^-2 failure evidence");
+  assert.equal(getMasteryWorkClock(), workBeforePenalty,
+    "prerequisite transfer must not count as another practice-work event");
   assert.equal(getMasteryDetails(unrelated, topic).hasAttempts, false);
 
-  const beforeReinforcement = getMasteryDetails(prerequisite, topic).score;
-  reinforceAncestors([prerequisite.id, unrelated.id], topic);
+  const beforeReinforcement = afterPenalty.score;
+  const workBeforeReinforcement = getMasteryWorkClock();
+  reinforceAncestors([
+    { id: prerequisite.id, depth: 1, weight: phi(-1) },
+    { id: unrelated.id, depth: 1, weight: phi(-1) }
+  ], topic);
   assert.ok(getMasteryDetails(prerequisite, topic).score > beforeReinforcement);
+  assert.equal(getMasteryWorkClock(), workBeforeReinforcement);
   assert.equal(getMasteryDetails(unrelated, topic).hasAttempts, false);
 });
 

@@ -4,7 +4,7 @@
  * Dynamically resolves SI/US variants and requiredUnits contracts.
  */
 import { isolateVariable } from "../cas/algebra.js";
-import { FADING_THRESHOLD } from "../mastery/index.js";
+import { FADING_THRESHOLD, phi } from "../mastery/constants.js";
 
 export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery = () => 0) {
   const known = new Set(givensArray);
@@ -145,9 +145,10 @@ export function pruneSolutionPath(steps = [], goalVar = null, getMastery = () =>
       : (solution.length > 0 ? [solution[solution.length - 1].targetVar] : [])
   );
 
-  const fadedAncestorEqIds = [];
-  const fadedSeen = new Set();
-  solution.forEach(step => {
+  const stepByIndex = new Map(solution.map(step => [step.stepIdx, step]));
+
+  // Determine fading for every required step before tracing any ancestry.
+  for (const step of solution) {
     const isTerminal = terminalSet.has(step.targetVar);
     const mId = step.masteryId || step.eqId || step.id;
     const eqObj = {
@@ -157,19 +158,47 @@ export function pruneSolutionPath(steps = [], goalVar = null, getMastery = () =>
       principle: step.principle,
       application: step.application
     };
-    const mastery = getMastery(eqObj);
+    step.isFaded = !isTerminal && getMastery(eqObj) >= FADING_THRESHOLD;
+  }
 
-    if (!isTerminal && mastery >= FADING_THRESHOLD) {
-      step.isFaded = true;
-      if (!fadedSeen.has(mId)) {
-        fadedSeen.add(mId);
-        fadedAncestorEqIds.push(mId);
+  // A prerequisite contributes only to a descendant that actually depends on
+  // it in this solution DAG. The nearest graph distance determines phi^-d.
+  for (const step of solution) {
+    const bestDepthByIndex = new Map();
+    const stack = (step.parentIndices || []).map(index => ({ index, depth: 1 }));
+
+    while (stack.length > 0) {
+      const { index, depth } = stack.pop();
+      const priorDepth = bestDepthByIndex.get(index);
+      if (priorDepth !== undefined && priorDepth <= depth) continue;
+      bestDepthByIndex.set(index, depth);
+
+      const ancestor = stepByIndex.get(index);
+      if (!ancestor) continue;
+      for (const parentIndex of ancestor.parentIndices || []) {
+        stack.push({ index: parentIndex, depth: depth + 1 });
       }
-    } else {
-      step.isFaded = false;
     }
-    step.fadedAncestorEqIds = [...fadedAncestorEqIds];
-  });
+
+    const depthByMasteryId = new Map();
+    for (const [index, depth] of bestDepthByIndex) {
+      const ancestor = stepByIndex.get(index);
+      if (!ancestor?.isFaded) continue;
+      const id = ancestor.masteryId || ancestor.eqId || ancestor.id;
+      if (!id) continue;
+      const currentDepth = depthByMasteryId.get(id);
+      if (currentDepth === undefined || depth < currentDepth) {
+        depthByMasteryId.set(id, depth);
+      }
+    }
+
+    step.fadedAncestorFeedback = [...depthByMasteryId.entries()]
+      .map(([id, depth]) => ({ id, depth, weight: phi(-depth) }))
+      .sort((left, right) =>
+        left.depth - right.depth || left.id.localeCompare(right.id)
+      );
+    step.fadedAncestorEqIds = step.fadedAncestorFeedback.map(entry => entry.id);
+  }
 
   return solution;
 }
