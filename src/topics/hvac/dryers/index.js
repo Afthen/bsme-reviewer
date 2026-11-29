@@ -14,6 +14,6 @@ export const dryersTopic = Object.freeze({
   category: null,
   noun: "adiabatic air dryer",
   varsDb: DRYER_VARS_DB,
-  relations: DRYER_RELATIONS,
+  equations: DRYER_RELATIONS,
   createSystem: createDryerSystem
 });
