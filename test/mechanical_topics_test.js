@@ -96,14 +96,17 @@ test("Square-thread power screw raising/lowering, efficiency, and self-locking a
     const lowerRatio =
       (Math.PI * s.mu * s.d_m - s.lead) /
       (Math.PI * s.d_m + s.mu * s.lead);
+    close(s.phi_f, Math.atan(s.mu) * 180 / Math.PI, sys + " friction angle");
+    close(s.alpha_raise, s.lambda + s.phi_f, sys + " raising resultant angle");
+    close(s.alpha_lower, s.phi_f - s.lambda, sys + " lowering resultant angle");
     close(
       s.T_raise,
-      (s.W * (s.d_m / dScale) / 2) * raiseRatio,
+      (s.W * (s.d_m / dScale) / 2) * Math.tan(s.alpha_raise * Math.PI / 180),
       sys + " raising torque"
     );
     close(
       s.T_lower,
-      (s.W * (s.d_m / dScale) / 2) * lowerRatio,
+      (s.W * (s.d_m / dScale) / 2) * Math.tan(s.alpha_lower * Math.PI / 180),
       sys + " lowering torque"
     );
     close(
