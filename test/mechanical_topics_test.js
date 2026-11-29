@@ -147,7 +147,7 @@ test("Leaf springs add beam section mechanics without disturbing the lecture bas
     );
     close(s.k, s.F / s.delta, sys + " lecture spring rate");
   }
-  const relationIds = new Set(topic.relations.map(relation => relation.id));
+  const relationIds = new Set(topic.solverRelations.map(relation => relation.id));
   for (const id of [
     "eq_base_spring_rate",
     "eq_base_spring_energy_f_delta",
@@ -162,7 +162,7 @@ test("Leaf springs add beam section mechanics without disturbing the lecture bas
 
 test("Helical coil graph retains the core design coverage and systems remain variadic", async () => {
   const helical = await loadTopic("springs_helical_coil");
-  const helicalIds = new Set(helical.relations.map(relation => relation.id));
+  const helicalIds = new Set(helical.solverRelations.map(relation => relation.id));
   for (const id of [
     "eq_spring_index",
     "eq_spring_wahl_factor",
@@ -181,7 +181,7 @@ test("Helical coil graph retains the core design coverage and systems remain var
     assert.ok(topic.instantiate, id + " must retain its variadic instantiation API");
     for (const count of [2, 3, 4]) {
       const variant = topic.instantiate(count);
-      const relations = new Map(variant.relations.map(relation => [relation.id, relation]));
+      const relations = new Map(variant.equations.map(relation => [relation.id, relation]));
       assert.ok(relations.has(instantiateKey), id + " " + expectedDirection + " relation at n=" + count);
       const system = variant.createSystem({ sys: "SI" });
       assert.equal(system.sys, "SI");
