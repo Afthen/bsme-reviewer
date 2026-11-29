@@ -64,8 +64,11 @@ function metadataWeights(materialManifest = []) {
     if (!entry || typeof entry.id !== "string") continue;
     const equations = new Map();
     for (const equation of Array.isArray(entry.equations) ? entry.equations : []) {
-      const key = equation?.masteryId || equation?.id;
-      if (key) equations.set(key, equation.materialWeight);
+      if (!equation || equation.mastery === false) continue;
+      const key = equation.masteryId || equation.id;
+      if (key && !equations.has(key) && Number(equation.materialWeight) > 0) {
+        equations.set(key, equation.materialWeight);
+      }
     }
     result.set(entry.id, equations);
   }

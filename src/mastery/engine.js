@@ -10,7 +10,8 @@ import {
   configureMasteryMaterialPool,
   getFormulaComplexity,
   getMasteryMaterialScale,
-  resolveMasteryKey
+  resolveMasteryKey,
+  isMasteryEligible
 } from "./material.js";
 import { betaVariance } from "./statistics.js";
 import {
@@ -147,7 +148,7 @@ function decayAndRecord(key, target, success, onlyExisting = false) {
  */
 export function recordAttempt(target, success, _topic = null) {
   const key = masteryKey(target);
-  if (!key) return false;
+  if (!key || !isMasteryEligible(target)) return false;
   decayAndRecord(key, target, Boolean(success));
   saveMastery();
   return true;
@@ -157,7 +158,9 @@ export function penalizeAncestors(ancestorIds = [], _topic = null) {
   let changed = false;
   for (const id of ancestorIds) {
     const key = masteryKey(id);
-    if (key) changed = decayAndRecord(key, id, false) || changed;
+    if (key && isMasteryEligible(id)) {
+      changed = decayAndRecord(key, id, false) || changed;
+    }
   }
   if (changed) saveMastery();
 }
@@ -166,7 +169,9 @@ export function reinforceAncestors(ancestorIds = [], _topic = null) {
   let changed = false;
   for (const id of ancestorIds) {
     const key = masteryKey(id);
-    if (key) changed = decayAndRecord(key, id, true, true) || changed;
+    if (key && isMasteryEligible(id)) {
+      changed = decayAndRecord(key, id, true, true) || changed;
+    }
   }
   if (changed) saveMastery();
 }

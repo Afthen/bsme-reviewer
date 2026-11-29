@@ -2,8 +2,9 @@
  * src/mastery/material.js
  * Intrinsic formula material, curriculum normalization, and conserved sharing.
  *
- * Complexity is a structural measure of the canonical mathematical expression,
- * not a manually authored difficulty label. Grouping syntax carries no mass.
+ * Complexity is a semantic token measure of canonical mathematical notation,
+ * not a manually authored difficulty label. Grouping and TeX presentation
+ * wrappers carry no mass. The same source is used by generated and lazy paths.
  */
 import { parseMathAST } from "../cas/ast.js";
 
@@ -33,8 +34,9 @@ function latexMaterial(source) {
 }
 
 /**
- * Count semantic expression nodes from the solver AST when available.
- * Derivation-only equations fall back to a mathematical-token count of TeX.
+ * Count semantic nodes in the canonical solver AST. Derivation-only formulas
+ * without an AST use the same mathematical-token fallback in generated metadata
+ * and in the lazy full-topic projection.
  */
 export function formulaComplexity(equation) {
   if (Number.isFinite(equation?.complexity) && equation.complexity > 0) {
@@ -105,6 +107,7 @@ export function buildEquationMaterialProjection(topics = []) {
 
   const projectedTopics = source.map((topic, index) => {
     const topicId = typeof topic.id === "string" ? topic.id : `topic:${index}`;
+    const seenMaterial = new Set();
     return Object.freeze({
       id: topicId,
       equations: Object.freeze((Array.isArray(topic.equations) ? topic.equations : [])
@@ -113,7 +116,9 @@ export function buildEquationMaterialProjection(topics = []) {
           const key = equation.masteryId || equation.id;
           const family = families.get(key);
           const complexity = family?.complexity ?? formulaComplexity(equation);
-          const materialWeight = equation.mastery === false || !family
+          const duplicateInTopic = seenMaterial.has(key);
+          if (equation.mastery !== false && key) seenMaterial.add(key);
+          const materialWeight = equation.mastery === false || !family || duplicateInTopic
             ? 0
             : family.complexity / family.contexts.size;
           return Object.freeze({
@@ -123,6 +128,7 @@ export function buildEquationMaterialProjection(topics = []) {
             canonicalTex: equation.canonicalTex || "",
             kind: equation.kind || "governing",
             mastery: equation.mastery !== false,
+            assessable: Boolean(family),
             solverCapable: equation.solverCapable !== false &&
               typeof equation.baseFormula === "string" &&
               Array.isArray(equation.nodes),
@@ -145,43 +151,92 @@ export function configureMasteryMaterialModel(manifest = []) {
   const built = buildEquationMaterialProjection(manifest);
   const complexityByKey = new Map();
   const masteryKeyById = new Map();
+  const knownMasteryKeys = new Set();
+  const eligibleMasteryKeys = new Set();
   const materialWeightByContext = new Map();
 
   for (const topic of built.topics) {
     for (const equation of topic.equations) {
       const key = equation.masteryId || equation.id;
       if (!key) continue;
+      knownMasteryKeys.add(key);
+      if (equation.id) masteryKeyById.set(equation.id, key);
+      if (equation.assessable) eligibleMasteryKeys.add(key);
+      if (!equation.assessable) continue;
       complexityByKey.set(
         key,
         Math.max(complexityByKey.get(key) || 0, equation.complexity)
       );
-      if (equation.id) masteryKeyById.set(equation.id, key);
-      materialWeightByContext.set(
-        `${topic.id}${SEP}${key}`,
-        equation.materialWeight
-      );
+      if (equation.materialWeight > 0) {
+        materialWeightByContext.set(
+          `${topic.id}${SEP}${key}`,
+          equation.materialWeight
+        );
+      }
     }
   }
 
-  configuredModel = {
-    materialMass: built.materialMass,
-    materialCount: built.materialCount,
-    meanComplexity: built.meanComplexity,
-    complexityByKey,
-    masteryKeyById,
-    materialWeightByContext
-  };
+  // Model configuration is cumulative: loading a new lazy topic adds
+  // identities and aliases without invalidating previously learned formula c.
+  if (!configuredModel) {
+    configuredModel = {
+      materialMass: 0,
+      materialCount: 0,
+      meanComplexity: 0,
+      complexityByKey: new Map(),
+      masteryKeyById: new Map(),
+      knownMasteryKeys: new Set(),
+      eligibleMasteryKeys: new Set(),
+      materialWeightByContext: new Map()
+    };
+  }
+
+  for (const key of knownMasteryKeys) configuredModel.knownMasteryKeys.add(key);
+  for (const key of eligibleMasteryKeys) configuredModel.eligibleMasteryKeys.add(key);
+  for (const [key, complexity] of complexityByKey) {
+    configuredModel.complexityByKey.set(
+      key,
+      Math.max(configuredModel.complexityByKey.get(key) || 0, complexity)
+    );
+  }
+  for (const [id, key] of masteryKeyById) {
+    configuredModel.masteryKeyById.set(id, key);
+  }
+  for (const [context, weight] of materialWeightByContext) {
+    configuredModel.materialWeightByContext.set(context, weight);
+  }
+
+  const allComplexities = [...configuredModel.complexityByKey.values()];
+  configuredModel.materialMass = allComplexities.reduce((sum, value) => sum + value, 0);
+  configuredModel.materialCount = allComplexities.length;
+  configuredModel.meanComplexity = configuredModel.materialCount > 0
+    ? configuredModel.materialMass / configuredModel.materialCount
+    : 0;
 
   return {
-    materialMass: built.materialMass,
-    materialCount: built.materialCount,
-    meanComplexity: built.meanComplexity
+    materialMass: configuredModel.materialMass,
+    materialCount: configuredModel.materialCount,
+    meanComplexity: configuredModel.meanComplexity
   };
 }
 
 export function resolveMasteryKey(value) {
   const raw = String(value || "");
   return configuredModel?.masteryKeyById.get(raw) || raw || null;
+}
+
+export function isMasteryEligible(value) {
+  const raw = typeof value === "string"
+    ? value
+    : (value?.masteryId || value?.eqId || value?.id || null);
+  if (!raw) return false;
+  const key = resolveMasteryKey(raw);
+  if (value && typeof value === "object" && value.mastery === false &&
+      !configuredModel?.eligibleMasteryKeys.has(key)) {
+    return false;
+  }
+  return !configuredModel?.knownMasteryKeys.has(key) ||
+    configuredModel.eligibleMasteryKeys.has(key);
 }
 
 function masteryKeyOf(value) {

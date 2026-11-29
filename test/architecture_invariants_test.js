@@ -12,7 +12,7 @@ import {
 } from "../src/ui/topic_mastery_tree.js";
 import { buildEquationMaterialProjection, formulaComplexity } from "../src/mastery/material.js";
 import {
-  configureMasteryModel, loadMastery, recordAttempt, getMasteryDetails
+  configureMasteryModel, configureMasteryPool, loadMastery, recordAttempt, getMasteryDetails
 } from "../src/mastery/index.js";
 
 const read = path => fs.readFileSync(new URL(path, import.meta.url), "utf8");
@@ -118,6 +118,7 @@ test("shared formula identities use one posterior while allocated material remai
     { id: "topic_b", equations: [shared] }
   ]);
   configureMasteryModel(projection.topics);
+  configureMasteryPool(projection.topics);
   loadMastery();
   recordAttempt(shared, true, "topic_a");
 
@@ -144,6 +145,11 @@ test("shared formula identities use one posterior while allocated material remai
   });
   assert.deepEqual(seen.sort(), ["topic_a", "topic_b"]);
   assert.equal(summaries.get("topic:topic_a").score, summaries.get("topic:topic_b").score);
+  const subject = summaries.get("subject:Engineering");
+  assert.equal(subject.total, 1, "shared identities count once at the common ancestor");
+  assert.ok(Math.abs(subject.materialWeight - formulaComplexity(shared)) < 1e-12);
+  assert.ok(Math.abs(subject.variance - fromA.posteriorVariance) < 1e-12,
+    "shared topic references are perfectly correlated, not independent copies");
 });
 test("variadic spring topics reuse the same canonical equation entities", async () => {
   const [series, parallel] = await Promise.all([

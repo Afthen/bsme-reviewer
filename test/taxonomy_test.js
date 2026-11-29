@@ -77,6 +77,17 @@ test("complexity is a structural AST measure, not a raw token or parenthesis cou
   const grouped = formulaComplexity({ baseFormula: "x = (((a)))" });
   const composed = formulaComplexity({ baseFormula: "x = a * b + c" });
   assert.equal(simple, grouped);
+  const canonicalEquation = {
+    id: "eq_generated_complexity",
+    canonicalTex: "x = (a + b) * (c + d)",
+    baseFormula: "x = (a + b) * (c + d)"
+  };
+  const generated = buildEquationMaterialProjection([
+    { id: "generated_topic", equations: [canonicalEquation] }
+  ]).topics[0].equations[0];
+  assert.equal(generated.complexity, formulaComplexity(canonicalEquation),
+    "generated lightweight metadata must preserve the canonical AST-derived complexity");
+  assert.equal(formulaComplexity(generated), formulaComplexity(canonicalEquation));
   assert.ok(composed > simple);
   assert.equal(formulaComplexity({ canonicalTex: "\\sigma = \\frac{F}{A}" }) > 0, true);
 });
@@ -98,6 +109,73 @@ test("shared formula mass is divided by owning topic count and conserved globall
     projection.materialMass
   ) < 1e-12);
   assert.equal(projection.materialCount, 2);
+});
+
+test("same-topic variants contribute one conserved material leaf", () => {
+  const variantA = {
+    id: "eq_variant_a",
+    masteryId: "shared_variant",
+    baseFormula: "x = a"
+  };
+  const variantB = {
+    id: "eq_variant_b",
+    masteryId: "shared_variant",
+    baseFormula: "x = b"
+  };
+  const otherTopicCopy = {
+    id: "eq_variant_c",
+    masteryId: "shared_variant",
+    baseFormula: "x = c"
+  };
+  const projection = buildEquationMaterialProjection([
+    { id: "variant_topic", equations: [variantA, variantB] },
+    { id: "variant_other_topic", equations: [otherTopicCopy] }
+  ]);
+  const a = projection.topics[0].equations[0];
+  const b = projection.topics[0].equations[1];
+  const c = projection.topics[1].equations[0];
+
+  assert.ok(a.materialWeight > 0);
+  assert.equal(b.materialWeight, 0,
+    "a second variant in the same topic is a reference, not new material");
+  assert.ok(c.materialWeight > 0);
+  assert.ok(Math.abs(a.materialWeight + c.materialWeight -
+    formulaComplexity(variantA)) < 1e-12);
+});
+
+test("nonassessable equations remain displayable but never enter the evidence measure", () => {
+  const hidden = {
+    id: "eq_nonassessable",
+    baseFormula: "x = a + b",
+    mastery: false
+  };
+  const topic = { id: "nonassessable_topic", equations: [hidden] };
+  reset([topic]);
+
+  assert.equal(recordAttempt(hidden, true, topic.id), false);
+  assert.equal(getMasteryWorkClock(), 0);
+  assert.equal(getMasteryDetails(hidden, topic).hasAttempts, false);
+});
+
+test("lazy topic loading extends identity resolution without invalidating existing formula state", () => {
+  const shared = {
+    id: "eq_lazy_identity",
+    masteryId: "family_lazy_identity",
+    baseFormula: "x = a"
+  };
+  const first = { id: "lazy_topic_a", equations: [shared] };
+  const second = { id: "lazy_topic_b", equations: [shared] };
+  reset([first]);
+
+  recordAttempt("eq_lazy_identity", true, first.id);
+  const before = getMasteryDetails(shared, first);
+  configureMasteryModel([second]);
+  configureMasteryPool([second]);
+  const after = getMasteryDetails("eq_lazy_identity", second);
+
+  assert.equal(after.key, "family_lazy_identity");
+  assert.equal(after.score, before.score);
+  assert.equal(after.attempts, before.attempts);
 });
 
 test("an unseen formula is the neutral prior; a first failure lowers mastery", () => {
@@ -152,10 +230,10 @@ test("hard formulas lose retained evidence faster under identical curriculum wor
 });
 
 test("an attempt ages other formulas but never ages its own newly recorded evidence", () => {
-  const topic = { id: "self_exclusion_topic", equations: [easy] };
+  const other = { id: "eq_other_work", baseFormula: "z = p + q" };
+  const topic = { id: "self_exclusion_topic", equations: [easy, other] };
   const scale = configureMasteryModel([topic]);
   configureMasteryPool([topic]);
-  localStorage.clear();
   loadMastery();
 
   recordAttempt(easy, true, topic.id);
@@ -170,7 +248,6 @@ test("an attempt ages other formulas but never ages its own newly recorded evide
   assert.ok(afterSecond.score > afterFirst.score,
     "repeated practice on the same formula must accumulate learning");
 
-  const other = { id: "eq_other_work", baseFormula: "z = p + q" };
   const beforeOther = getMasteryDetails(easy, topic);
   recordAttempt(other, true, topic.id);
   const afterOther = getMasteryDetails(easy, topic);
