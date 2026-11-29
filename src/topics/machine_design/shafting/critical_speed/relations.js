@@ -26,14 +26,14 @@ export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_shaft_cr_f1",
     name: "Rotor 1 Isolated Lateral Critical Frequency",
-    canonicalTex: "f_1 = \\frac{1}{2\\pi}\\sqrt{\\frac{g}{\\delta_1}}",
-    formula: "f_1 = (1 / (2 * pi)) * sqrt(g / delta_1)"
+    canonicalTex: "f_1 = \sqrt{\frac{g}{\delta_1}}",
+    formula: "f_1 = sqrt(g / delta_1)"
   }),
   defineRelation({
     id: "eq_shaft_cr_f2",
     name: "Rotor 2 Isolated Lateral Critical Frequency",
-    canonicalTex: "f_2 = \\frac{1}{2\\pi}\\sqrt{\\frac{g}{\\delta_2}}",
-    formula: "f_2 = (1 / (2 * pi)) * sqrt(g / delta_2)"
+    canonicalTex: "f_2 = \sqrt{\frac{g}{\delta_2}}",
+    formula: "f_2 = sqrt(g / delta_2)"
   }),
   defineRelation({
     id: "eq_shaft_cr_dunkerley",
@@ -44,26 +44,26 @@ export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_shaft_cr_rayleigh",
     name: "Rayleigh Energy Critical Frequency",
-    canonicalTex: "f_R = \\frac{1}{2\\pi}\\sqrt{\\frac{g (m_1 \\delta_1 + m_2 \\delta_2)}{m_1 \\delta_1^2 + m_2 \\delta_2^2}}",
-    formula: "f_R = (1 / (2 * pi)) * sqrt((g * (m_1 * delta_1 + m_2 * delta_2)) / (m_1 * (delta_1^2) + m_2 * (delta_2^2)))"
+    canonicalTex: "f_R = \sqrt{\frac{g (m_1 \delta_1 + m_2 \delta_2)}{m_1 \delta_1^2 + m_2 \delta_2^2}}",
+    formula: "f_R = sqrt((g * (m_1 * delta_1 + m_2 * delta_2)) / (m_1 * (delta_1^2) + m_2 * (delta_2^2)))"
   }),
   defineRelation({
     id: "eq_shaft_cr_omega_d",
     name: "Dunkerley Critical Angular Speed from Frequency",
-    canonicalTex: "\\omega_D = 2\\pi f_D",
-    formula: "omega_D = 2 * pi * f_D"
+    canonicalTex: "\omega_D = f_D",
+    formula: "omega_D = f_D"
   }),
   defineRelation({
     id: "eq_shaft_cr_nd",
     name: "Dunkerley Critical Speed (RPM)",
-    canonicalTex: "\\omega_D = 2\\pi n_D",
-    formula: "omega_D = 2 * pi * n_D"
+    canonicalTex: "\omega_D = n_D",
+    formula: "omega_D = n_D"
   }),
   defineRelation({
     id: "eq_shaft_cr_fop",
     name: "Operating Rotational Frequency",
-    canonicalTex: "\\omega = 2\\pi f_{op}",
-    formula: "omega = 2 * pi * f_op"
+    canonicalTex: "\omega = f_{op}",
+    formula: "omega = f_op"
   }),
   defineRelation({
     id: "eq_shaft_cr_rcr",
@@ -80,8 +80,8 @@ export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_shaft_cr_fu",
     name: "Centrifugal Unbalance Force",
-    canonicalTex: "F_u = 4\\pi^2 m_1 e_u f_{op}^2",
-    formula: "F_u = 4 * (pi^2) * m_1 * e_unb * (f_op^2)"
+    canonicalTex: "F_u = m_1 e_u \omega^2",
+    formula: "F_u = m_1 * e_unb * (omega^2)"
   }),
   defineRelation({
     id: "eq_shaft_cr_whirl",
