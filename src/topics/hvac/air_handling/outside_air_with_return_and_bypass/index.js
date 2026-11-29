@@ -9,6 +9,6 @@ export const bypassAirTopic = Object.freeze({
   category: "Air Handling",
   noun: "cooling coil with bypass factor",
   varsDb: BYPASS_AIR_VARS_DB,
-  relations: BYPASS_AIR_RELATIONS,
+  equations: BYPASS_AIR_RELATIONS,
   createSystem: createBypassAirSystem,
 });

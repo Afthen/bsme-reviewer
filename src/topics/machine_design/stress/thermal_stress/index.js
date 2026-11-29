@@ -14,6 +14,6 @@ export const thermalStressTopic = Object.freeze({
   category: "Stress",
   noun: "thermally loaded structural bar assembly",
   varsDb: THERMAL_STRESS_VARS_DB,
-  relations: THERMAL_STRESS_RELATIONS,
+  equations: THERMAL_STRESS_RELATIONS,
   createSystem: createThermalStressSystem
 });

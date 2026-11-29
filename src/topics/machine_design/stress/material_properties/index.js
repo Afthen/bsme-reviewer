@@ -14,6 +14,6 @@ export const materialPropertiesTopic = Object.freeze({
   category: "Stress",
   noun: "cylindrical tensile test specimen",
   varsDb: MATERIAL_PROPERTIES_VARS_DB,
-  relations: MATERIAL_PROPERTIES_RELATIONS,
+  equations: MATERIAL_PROPERTIES_RELATIONS,
   createSystem: createMaterialPropertiesSystem
 });

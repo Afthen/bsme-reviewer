@@ -13,6 +13,6 @@ export const shaftOverhungDesignTopic = Object.freeze({
   category: "Shafting",
   noun: "overhung cantilevered transmission shaft",
   varsDb: SHAFT_OVERHUNG_VARS_DB,
-  relations: SHAFT_OVERHUNG_RELATIONS,
+  equations: SHAFT_OVERHUNG_RELATIONS,
   createSystem: createShaftOverhungSystem
 });

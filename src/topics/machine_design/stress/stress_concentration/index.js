@@ -14,6 +14,6 @@ export const stressConcentrationTopic = Object.freeze({
   category: "Stress",
   noun: "stepped circular bar with a shoulder fillet",
   varsDb: STRESS_CONCENTRATION_VARS_DB,
-  relations: STRESS_CONCENTRATION_RELATIONS,
+  equations: STRESS_CONCENTRATION_RELATIONS,
   createSystem: createStressConcentrationSystem
 });

@@ -9,6 +9,6 @@ export const mixedAirTopic = Object.freeze({
   category: "Air Handling",
   noun: "mixed air handling unit",
   varsDb: MIXED_AIR_VARS_DB,
-  relations: MIXED_AIR_RELATIONS,
+  equations: MIXED_AIR_RELATIONS,
   createSystem: createMixedAirSystem,
 });

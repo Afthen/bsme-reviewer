@@ -1,6 +1,6 @@
 /**
  * GRAPH and TOPIC commands.
- * These inspect topic definitions and their bipartite relation graph.
+ * TOPIC inspects the complete equation inventory; GRAPH inspects its solver projection.
  */
 import { solveDAG, canSolveTarget } from "../../src/core/graph_solver.js";
 import { withSeededRandom } from "../../test/matrix_helpers.js";
@@ -28,11 +28,11 @@ export async function handleGraph(arg, { remaining }) {
 
   const lines = [];
   lines.push(`Topic: ${topic.id} (System: ${sys})`);
-  lines.push(`Variables: ${Object.keys(topic.varsDb).length} | Relations: ${topic.relations.length}`);
+  lines.push(`Variables: ${Object.keys(topic.varsDb).length} | Relations: ${topic.solverRelations.length}`);
 
   if (!opts.givens) {
     lines.push("\n--- Bipartite Graph Summary ---");
-    for (const rel of topic.relations) {
+    for (const rel of topic.solverRelations) {
       const activeVariant = rel.variants?.[sys] || null;
       const nodes = activeVariant?.nodes || rel.nodes || [];
       const formula = activeVariant?.baseFormula || rel.baseFormula || "";
@@ -45,11 +45,11 @@ export async function handleGraph(arg, { remaining }) {
   lines.push(`Givens: [${givens.join(", ")}]`);
 
   if (opts.target) {
-    const reachable = canSolveTarget(givens, opts.target, topic.relations, S);
+    const reachable = canSolveTarget(givens, opts.target, topic.solverRelations, S);
     lines.push(`Target: ${opts.target} -> Reachable: ${reachable ? "YES" : "NO"}`);
   }
 
-  const steps = solveDAG(givens, S, topic.relations, topic.varsDb);
+  const steps = solveDAG(givens, S, topic.solverRelations, topic.varsDb);
   lines.push(`\nUnrolled Solution Path (${steps.length} steps):`);
   if (!steps.length) {
     lines.push("  (no relations fired from the provided givens)");
@@ -85,13 +85,23 @@ export async function handleTopic(arg, { remaining }) {
     lines.push(`  ${key.padEnd(14)} sym: ${sym.padEnd(12)} dim: ${dim.padEnd(20)} unit: ${u}`);
   }
 
-  lines.push("\n--- Relations ---");
-  for (const rel of topic.relations) {
-    const f = rel.baseFormula || (rel.canonical ? `${rel.canonical.lhs} = ${rel.canonical.rhs}` : "");
-    const req = rel.requiredUnits ? ` [requiredUnits: ${JSON.stringify(rel.requiredUnits)}]` : "";
-    const vars = rel.variants ? ` [variants: ${Object.keys(rel.variants).join(",")}]` : "";
-    lines.push(`  ${rel.id.padEnd(24)} ${f}${req}${vars}`);
+  lines.push("\n--- Equation Inventory ---");
+  const solverIds = new Set(topic.solverRelations.map(equation => equation.id));
+  for (const equation of topic.equations) {
+    const capability = solverIds.has(equation.id) ? "solver" : "derivation-only";
+    const mastery = equation.mastery === false ? "not mastery material" : "mastery material";
+    const derivation = equation.derivation
+      ? ` [derivation nodes: ${(equation.derivation.nodes || equation.derivation.steps || []).length}]`
+      : "";
+    const required = equation.requiredUnits
+      ? ` [requiredUnits: ${JSON.stringify(equation.requiredUnits)}]`
+      : "";
+    const variants = equation.variants
+      ? ` [variants: ${Object.keys(equation.variants).join(",")}]`
+      : "";
+    lines.push(`  ${equation.id.padEnd(38)} [${capability}; ${mastery}] ${equation.canonicalTex || equation.baseFormula || ""}${derivation}${required}${variants}`);
   }
+  lines.push(`Solver projection: ${topic.solverRelations.length} of ${topic.equations.length} equations`);
 
   try {
     const si = topic.createSystem({ sys: "SI" });

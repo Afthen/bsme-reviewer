@@ -22,7 +22,8 @@ import { getUnitAtomBag, hasPointTempInCompound, evaluatePhysicalAST } from "../
 import { solveDAG, pruneSolutionPath } from "../src/core/graph_solver.js";
 
 export function validateTopic(topic) {
-  const { id, title, varsDb, relations, createSystem } = topic;
+  const { id, title, varsDb, createSystem } = topic;
+  const relations = topic.solverRelations;
   const report = {
     topicId: id,
     title,

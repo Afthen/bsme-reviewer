@@ -13,6 +13,6 @@ export const preloadedJointTopic = Object.freeze({
   categoryPath: Object.freeze(["Threaded Members", "Bolted Joints"]),
   noun: "preloaded bolted joint under an external axial tensile load",
   varsDb: PRELOADED_JOINT_VARS_DB,
-  relations: PRELOADED_JOINT_RELATIONS,
+  equations: PRELOADED_JOINT_RELATIONS,
   createSystem: createPreloadedJointSystem
 });

@@ -12,6 +12,6 @@ export const sleeveCouplingTopic = Object.freeze({
   categoryPath: Object.freeze(["Couplings", "Rigid"]),
   noun: "keyed sleeve coupling",
   varsDb: SLEEVE_COUPLING_VARS_DB,
-  relations: SLEEVE_COUPLING_RELATIONS,
+  equations: SLEEVE_COUPLING_RELATIONS,
   createSystem: createSleeveCouplingSystem
 });

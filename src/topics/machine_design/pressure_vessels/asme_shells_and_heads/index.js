@@ -14,6 +14,6 @@ export const asmeShellsAndHeadsTopic = Object.freeze({
   category: "Pressure Vessels",
   noun: "ASME Section VIII Division 1 pressure vessel shell and formed head",
   varsDb: ASME_SHELLS_AND_HEADS_VARS_DB,
-  relations: ASME_SHELLS_AND_HEADS_RELATIONS,
+  equations: ASME_SHELLS_AND_HEADS_RELATIONS,
   createSystem: createAsmeShellsAndHeadsSystem
 });

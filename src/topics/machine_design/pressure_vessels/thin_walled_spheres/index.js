@@ -14,6 +14,6 @@ export const thinWalledSpheresTopic = Object.freeze({
   category: "Pressure Vessels",
   noun: "thin-walled spherical pressure vessel",
   varsDb: THIN_WALLED_SPHERES_VARS_DB,
-  relations: THIN_WALLED_SPHERES_RELATIONS,
+  equations: THIN_WALLED_SPHERES_RELATIONS,
   createSystem: createThinWalledSpheresSystem
 });

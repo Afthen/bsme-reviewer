@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { TOPIC_MANIFEST, TOPIC_FORMULA_MANIFEST, loadTopic, loadTopics } from "../src/topics/index.js";
+import { TOPIC_MANIFEST, TOPIC_EQUATION_MANIFEST, loadTopic, loadTopics } from "../src/topics/index.js";
 import {
   buildTopicMasteryTree,
   summarizeTopicMasteryTree
@@ -13,29 +13,31 @@ import {
 
 const read = path => fs.readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("normal app startup uses a formula metadata projection, not all topic implementations", () => {
+test("normal app startup uses a generated equation metadata projection, not all topic implementations", () => {
   const app = read("../app.js");
   assert.doesNotMatch(app, /loadAllTopics/);
-  assert.match(app, /TOPIC_FORMULA_MANIFEST/);
+  assert.match(app, /TOPIC_EQUATION_MANIFEST/);
   assert.match(app, /loadTopics\(selectedTopicIds\)/);
   assert.doesNotMatch(app, /await loadAllTopics\(/);
 });
 
-test("formula projection is complete but contains no engineering topic implementation", () => {
-  assert.equal(TOPIC_FORMULA_MANIFEST.length, TOPIC_MANIFEST.length);
-  const byId = new Map(TOPIC_FORMULA_MANIFEST.map(entry => [entry.id, entry]));
+test("equation projection is complete but contains no engineering topic implementation", () => {
+  assert.equal(TOPIC_EQUATION_MANIFEST.length, TOPIC_MANIFEST.length);
+  const byId = new Map(TOPIC_EQUATION_MANIFEST.map(entry => [entry.id, entry]));
   for (const topic of TOPIC_MANIFEST) {
     const projection = byId.get(topic.id);
-    assert.ok(projection, `missing formula metadata for ${topic.id}`);
-    assert.ok(Array.isArray(projection.relations));
-    for (const relation of projection.relations) {
-      assert.equal(typeof relation.id, "string");
-      assert.equal(typeof relation.masteryId, "string");
-      assert.equal(typeof relation.name, "string");
-      assert.equal(typeof relation.baseFormula, "string");
-      assert.equal("varsDb" in relation, false);
-      assert.equal("createSystem" in relation, false);
-      assert.equal("categoryPath" in relation, false);
+    assert.ok(projection, `missing equation metadata for ${topic.id}`);
+    assert.ok(Array.isArray(projection.equations));
+    for (const equation of projection.equations) {
+      assert.equal(typeof equation.id, "string");
+      assert.equal(typeof equation.masteryId, "string");
+      assert.equal(typeof equation.name, "string");
+      assert.equal(typeof equation.canonicalTex, "string");
+      assert.equal(typeof equation.mastery, "boolean");
+      assert.equal(typeof equation.solverCapable, "boolean");
+      assert.equal("varsDb" in equation, false);
+      assert.equal("createSystem" in equation, false);
+      assert.equal("categoryPath" in equation, false);
     }
   }
 });
@@ -55,7 +57,7 @@ test("topic mastery tree accepts arbitrary category depth from data", () => {
   }];
   const formulaProjection = [{
     id: "deep_topic",
-    relations: [{ id: "eq_deep", masteryId: "eq_deep", name: "Deep formula", baseFormula: "x=y" }]
+    equations: [{ id: "eq_deep", masteryId: "eq_deep", name: "Deep equation", canonicalTex: "x=y", mastery: true }]
   }];
   const tree = buildTopicMasteryTree(manifest, formulaProjection);
   let current = tree[0];
@@ -64,15 +66,15 @@ test("topic mastery tree accepts arbitrary category depth from data", () => {
     assert.ok(current, `missing path segment ${segment}`);
   }
   assert.equal(current.children[0].topicId, "deep_topic");
-  assert.equal(current.children[0].children[0].relation.id, "eq_deep");
+  assert.equal(current.children[0].children[0].equation.id, "eq_deep");
 });
 
 test("formula mastery is evaluated once and ancestors are aggregated in post-order", () => {
   const formulaProjection = [{
     id: "topic",
-    relations: [
-      { id: "eq_a", masteryId: "eq_a", name: "A", baseFormula: "a=b" },
-      { id: "eq_b", masteryId: "eq_b", name: "B", baseFormula: "b=c" }
+    equations: [
+      { id: "eq_a", masteryId: "eq_a", name: "A", canonicalTex: "a=b", mastery: true },
+      { id: "eq_b", masteryId: "eq_b", name: "B", canonicalTex: "b=c", mastery: true }
     ]
   }];
   const tree = buildTopicMasteryTree(
@@ -107,8 +109,8 @@ test("shared formula identities retain topic-specific mastery context once per t
     baseFormula: "a=b"
   };
   const formulaProjection = [
-    { id: "topic_a", relations: [shared] },
-    { id: "topic_b", relations: [shared] }
+    { id: "topic_a", equations: [shared] },
+    { id: "topic_b", equations: [shared] }
   ];
   const manifest = [
     { id: "topic_a", title: "Topic A", subject: "Engineering", categoryPath: [] },
@@ -130,10 +132,26 @@ test("shared formula identities retain topic-specific mastery context once per t
   assert.equal(summaries.get("topic:topic_b").score, 0.75);
 });
 
+test("variadic spring topics reuse the same canonical equation entities", async () => {
+  const [series, parallel] = await Promise.all([
+    loadTopic("springs_series"),
+    loadTopic("springs_parallel")
+  ]);
+  const seriesRate = series.equations.find(equation => equation.id === "eq_base_spring_system_rate");
+  const parallelRate = parallel.equations.find(equation => equation.id === "eq_base_spring_system_rate");
+  assert.ok(seriesRate && parallelRate);
+  assert.strictEqual(seriesRate, parallelRate);
+
+  const seriesElement = series.equations.find(equation => equation.masteryId === "eq_base_spring_element_rate");
+  const parallelElement = parallel.equations.find(equation => equation.masteryId === "eq_base_spring_element_rate");
+  assert.ok(seriesElement && parallelElement);
+  assert.strictEqual(seriesElement, parallelElement);
+});
+
 test("shared common relations remain canonical and topic-agnostic", async () => {
   const ids = TOPIC_MANIFEST.filter(entry => entry.id.startsWith("couplings_")).map(entry => entry.id);
   const topics = await Promise.all(ids.map(loadTopic));
-  const shared = topics.map(topic => topic.relations.find(rel => rel.id === "eq_base_shaft_omega"));
+  const shared = topics.map(topic => topic.equations.find(rel => rel.id === "eq_base_shaft_omega"));
   assert.ok(shared.every(Boolean));
   assert.ok(shared.every(relation => relation === shared[0]));
   for (const relation of shared) {

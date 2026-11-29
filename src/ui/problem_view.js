@@ -9,6 +9,7 @@
  */
 
 import { buildAlignedDerivation } from "../core/derivation.js";
+import { renderEquationDerivation } from "./equation_derivation_view.js";
 import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
 import { unitToTex } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
@@ -45,7 +46,7 @@ function applyAncestorFeedback(activeProblem, ancestorEqIds, success, topicScope
   else penalizeAncestors(unseenIds, topicScope);
 }
 
-export function renderProblemView(activeProblem, relations = [], topicId = "spur_gears") {
+export function renderProblemView(activeProblem, relations = [], topicId = "spur_gears", equations = []) {
   if (!activeProblem) return;
 
   document.getElementById("p-title").textContent = activeProblem.title;
@@ -138,6 +139,8 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     const mathDiv = document.createElement("div");
     mathDiv.className = "solution-math-display";
     mathDiv.id = `math-display-${idx}`;
+    const equationDerivation = renderEquationDerivation(step.derivation, equations);
+    if (equationDerivation) body.appendChild(equationDerivation);
     body.appendChild(mathDiv);
 
     item.appendChild(summary);

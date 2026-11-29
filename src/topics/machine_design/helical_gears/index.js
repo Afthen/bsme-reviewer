@@ -8,6 +8,6 @@ export const helicalGearsTopic = Object.freeze({
   subject: "Machine Design",
   noun: "helical gear drive",
   varsDb: HELICAL_VARS_DB,
-  relations: HELICAL_RELATION_GRAPH,
+  equations: HELICAL_RELATION_GRAPH,
   createSystem: createGroundTruthHelicalSystem
 });

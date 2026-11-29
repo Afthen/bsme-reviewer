@@ -14,6 +14,6 @@ export const axialMembersTopic = Object.freeze({
   category: "Stress",
   noun: "two-segment stepped axial bar assembly",
   varsDb: AXIAL_MEMBERS_VARS_DB,
-  relations: AXIAL_MEMBERS_RELATIONS,
+  equations: AXIAL_MEMBERS_RELATIONS,
   createSystem: createAxialMembersSystem
 });

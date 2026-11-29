@@ -10,6 +10,6 @@ export const dieselHeatBalanceTopic = Object.freeze({
   categoryPath: Object.freeze(["Internal Combustion Engines"]),
   noun: "Diesel engine heat balance and thermal distribution",
   varsDb: DIESEL_HEAT_BALANCE_VARS_DB,
-  relations: DIESEL_HEAT_BALANCE_RELATIONS,
+  equations: DIESEL_HEAT_BALANCE_RELATIONS,
   createSystem: createDieselHeatBalanceSystem,
 });

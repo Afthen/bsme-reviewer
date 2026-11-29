@@ -12,6 +12,6 @@ export const universalJointTopic = Object.freeze({
   categoryPath: Object.freeze(["Couplings", "Flexible", "Kinematic Joints"]),
   noun: "single Cardan universal joint",
   varsDb: UNIVERSAL_JOINT_VARS_DB,
-  relations: UNIVERSAL_JOINT_RELATIONS,
+  equations: UNIVERSAL_JOINT_RELATIONS,
   createSystem: createUniversalJointSystem
 });

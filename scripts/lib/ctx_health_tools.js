@@ -20,23 +20,24 @@ export async function handleHygiene(arg, { remaining }) {
   for (const topic of targetTopics) {
     const topicIssues = [];
     const usedVars = new Set();
-    for (const rel of topic.relations) {
-      (rel.nodes || []).forEach((n) => usedVars.add(n));
-      for (const v of Object.values(rel.variants || {})) {
-        (v.nodes || []).forEach((n) => usedVars.add(n));
+    for (const equation of topic.equations) {
+      const variants = Object.values(equation.variants || {});
+      const notationSources = [
+        equation.canonicalTex,
+        equation.baseFormula,
+        ...variants.flatMap(variant => [variant.canonicalTex, variant.baseFormula])
+      ];
+      if (notationSources.some(source =>
+        typeof source === "string" &&
+        (source.includes("\\circ") || source.includes("^\\circ") || source.includes("^{\\circ}"))
+      )) {
+        topicIssues.push(`Forbidden \\\\circ or ^\\\\circ in equation '${equation.id}'; use native '°'`);
       }
-    }
 
-    for (const [key, v] of Object.entries(topic.varsDb)) {
-      if (!usedVars.has(key) && !v.isAbstract) {
-        topicIssues.push(`Orphan variable declared in varsDb but unused in relations: '${key}'`);
-      }
-    }
-
-    for (const rel of topic.relations) {
-      const f = rel.baseFormula || "";
-      if (/\\circ\b|\^\\circ|\^\{\\circ\}/.test(f) || /\\circ\b|\^\\circ|\^\{\\circ\}/.test(rel.canonicalTex || "")) {
-        topicIssues.push(`Forbidden \\circ or ^\\circ in relation '${rel.id}'; use native '°'`);
+      // HYGIENE audits the canonical inventory, not a separately maintained relation list.
+      for (const key of equation.nodes || []) usedVars.add(key);
+      for (const variant of variants) {
+        for (const key of variant.nodes || []) usedVars.add(key);
       }
     }
 
@@ -46,9 +47,12 @@ export async function handleHygiene(arg, { remaining }) {
       }
     }
 
+    const generatedVars = new Set();
     try {
       const si = topic.createSystem({ sys: "SI" });
       const us = topic.createSystem({ sys: "US" });
+      Object.keys(si).forEach(key => generatedVars.add(key));
+      Object.keys(us).forEach(key => generatedVars.add(key));
       for (const k of Object.keys(topic.varsDb)) {
         if (!topic.varsDb[k].isAbstract) {
           if (si[k] === undefined) topicIssues.push(`createSystem(SI) missing value for '${k}'`);
@@ -57,6 +61,12 @@ export async function handleHygiene(arg, { remaining }) {
       }
     } catch (e) {
       topicIssues.push(`createSystem threw: ${e.message}`);
+    }
+
+    for (const [key, variable] of Object.entries(topic.varsDb)) {
+      if (!usedVars.has(key) && !generatedVars.has(key) && !variable.isAbstract) {
+        topicIssues.push(`Orphan variable declared in varsDb but unused in equations or system: '${key}'`);
+      }
     }
 
     if (topicIssues.length > 0) {

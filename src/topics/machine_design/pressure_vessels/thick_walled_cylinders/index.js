@@ -14,6 +14,6 @@ export const thickWalledCylindersTopic = Object.freeze({
   category: "Pressure Vessels",
   noun: "thick-walled cylinder under internal pressure",
   varsDb: THICK_WALLED_CYLINDERS_VARS_DB,
-  relations: THICK_WALLED_CYLINDERS_RELATIONS,
+  equations: THICK_WALLED_CYLINDERS_RELATIONS,
   createSystem: createThickWalledCylindersSystem
 });

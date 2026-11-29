@@ -31,7 +31,7 @@ for (const overrides of CASES) {
       step: { ...step, expectedVal: S2[step.targetVar] },
       S: S2,
       varsDb: topic.varsDb,
-      relations: topic.relations,
+      relations: topic.solverRelations,
       where,
       topicTag: "shafting_rigidity_deflection[SI]"
     });

@@ -12,6 +12,6 @@ export const flexibleCouplingTorsionTopic = Object.freeze({
   categoryPath: Object.freeze(["Couplings", "Flexible"]),
   noun: "torsionally compliant shaft coupling",
   varsDb: FLEXIBLE_TORSION_VARS_DB,
-  relations: FLEXIBLE_TORSION_RELATIONS,
+  equations: FLEXIBLE_TORSION_RELATIONS,
   createSystem: createFlexibleTorsionSystem
 });

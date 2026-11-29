@@ -15,12 +15,12 @@ export const springParallelTopic = Object.freeze({
   categoryPath: Object.freeze(["Springs", "Systems"]),
   noun: "parallel-connected spring system",
   varsDb: PARALLEL_VARS_DB,
-  relations: PARALLEL_RELATIONS,
+  equations: PARALLEL_RELATIONS,
   createSystem: (opts) => createParallelSystem({ ...opts, count: 3 }),
   countRange: [2, 4],
   instantiate: (n) => ({
     varsDb: createParallelVarsDb(n),
-    relations: createParallelRelations(n),
+    equations: createParallelRelations(n),
     createSystem: (opts) => createParallelSystem({ ...opts, count: n })
   })
 });

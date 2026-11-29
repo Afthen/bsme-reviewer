@@ -29,7 +29,7 @@ export function relationShare(eq) {
  * Size-normalized mean weakness of a topic's material.
  * Returns the canonical material-weighted weakness (1 - mastery) for one topic.
  * The selector and sidebar use the same underlying mastery aggregation.
- * @param {Array} relations topic.relations
+ * @param {Array} relations topic.equations
  * @param {Function} getMastery relation -> decayed mastery
  * @returns {number} mean relation weakness weight
  */
@@ -67,8 +67,8 @@ export function inverseMasteryProbabilities(masteries = []) {
 function topicMasteryStats(topic, getMasteryFor) {
   const candidate = getMasteryFor(topic);
   const getMastery = typeof candidate === "function" ? candidate : () => 0;
-  const material = (Array.isArray(topic.relations) ? topic.relations : [])
-    .map(relation => ({ relation, topic }));
+  const material = (Array.isArray(topic.equations) ? topic.equations : [])
+    .map(equation => ({ equation, topic }));
   return summarizeMasteryMaterial(material, getMastery);
 }
 

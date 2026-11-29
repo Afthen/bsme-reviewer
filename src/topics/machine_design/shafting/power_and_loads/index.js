@@ -13,6 +13,6 @@ export const shaftPowerLoadsTopic = Object.freeze({
   category: "Shafting",
   noun: "rotating transmission shaft",
   varsDb: SHAFT_POWER_LOADS_VARS_DB,
-  relations: SHAFT_POWER_LOADS_RELATIONS,
+  equations: SHAFT_POWER_LOADS_RELATIONS,
   createSystem: createShaftPowerLoadsSystem
 });

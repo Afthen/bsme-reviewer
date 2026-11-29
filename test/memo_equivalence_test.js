@@ -18,7 +18,7 @@ test("Cached isolateVariable equals a fresh computation for every relation, targ
   let checked = 0;
   for (const topic of topics) {
     for (const sys of ["SI", "US"]) {
-      for (const rel of topic.relations) {
+      for (const rel of topic.solverRelations) {
         const v = rel.variants?.[sys] || null;
         const baseFormula = v?.baseFormula || rel.baseFormula;
         const nodes = v?.nodes || rel.nodes;

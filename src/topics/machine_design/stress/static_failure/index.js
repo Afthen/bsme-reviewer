@@ -14,6 +14,6 @@ export const staticFailureTopic = Object.freeze({
   category: "Stress",
   noun: "biaxially stressed structural component",
   varsDb: STATIC_FAILURE_VARS_DB,
-  relations: STATIC_FAILURE_RELATIONS,
+  equations: STATIC_FAILURE_RELATIONS,
   createSystem: createStaticFailureSystem
 });

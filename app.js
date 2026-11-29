@@ -3,7 +3,7 @@
  * Application Lifecycle & Multi-Tier Topic Orchestrator.
  */
 
-import { TOPIC_MANIFEST, TOPIC_FORMULA_MANIFEST, hasTopic, loadTopic, loadTopics } from "./src/topics/index.js";
+import { TOPIC_MANIFEST, TOPIC_EQUATION_MANIFEST, loadEquationManifest, hasTopic, loadTopic, loadTopics } from "./src/topics/index.js";
 import { MCQ_MANIFEST, hasMcqSet, loadMcqSets } from "./src/mcq/index.js";
 import {
   listCustomManifests, loadCustomSet, saveCustomSetFromFile, deleteCustomSet
@@ -32,7 +32,35 @@ const SELECTED_TOPICS_KEY = "bsme.selectedTopicIds";
 const SELECTED_MCQS_KEY = "bsme.selectedMcqIds";
 const APP_MODE_KEY = "bsme.appMode";
 const masteryFor = topic => eq => getDecayedMastery(eq, topic);
-const topicMasteryDetailsFor = topic => relation => getMasteryDetails(relation, topic);
+const topicMasteryDetailsFor = topic => equation => getMasteryDetails(equation, topic);
+let equationManifest = TOPIC_EQUATION_MANIFEST;
+let equationManifestPromise = null;
+
+async function ensureEquationManifest() {
+  if (equationManifest.length > 0) return equationManifest;
+  if (!equationManifestPromise) {
+    equationManifestPromise = loadEquationManifest().then(manifest => {
+      equationManifest = manifest;
+      updateTopicMasteryTree({
+        manifest: TOPIC_MANIFEST,
+        topics: equationManifest,
+        selectedTopicIds,
+        getMastery: (equation, topic) => getMasteryDetails(equation, topic)
+      });
+      return equationManifest;
+    }).finally(() => {
+      equationManifestPromise = null;
+    });
+  }
+  return equationManifestPromise;
+}
+
+function openTopicMasteryTreeWithEquations() {
+  openTopicMasteryTree();
+  ensureEquationManifest().catch(error => {
+    console.error("Could not load equation mastery inventory:", error);
+  });
+}
 
 function loadSelectedTopicIds() {
   try {
@@ -165,7 +193,7 @@ function renderSelectionPrompt() {
   btn.type = "button";
   btn.className = "btn";
   btn.textContent = "Choose topics & view mastery";
-  btn.addEventListener("click", openTopicMasteryTree);
+  btn.addEventListener("click", openTopicMasteryTreeWithEquations);
 
   wrap.append(heading, body, btn);
   view.classList.add("is-empty");
@@ -194,7 +222,12 @@ function renderTopicBadge(topic) {
 
 function renderCurrentProblem() {
   if (!currentTopic || !currentProblem) return;
-  renderProblemView(currentProblem, currentProblem.relations || currentTopic.relations, currentTopic.id);
+  renderProblemView(
+    currentProblem,
+    currentProblem.solverRelations || currentTopic.solverRelations,
+    currentTopic.id,
+    currentProblem.equations || currentTopic.equations
+  );
   renderTopicBadge(currentTopic);
 }
 
@@ -303,7 +336,7 @@ function applyAppMode(mode) {
     document.getElementById("sidebar-scope-toggle-bar")?.remove();
     const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
     if (sidebarTitle) sidebarTitle.textContent = "Topics & Mastery";
-    updateTopicMasteryTree({ manifest: TOPIC_MANIFEST, topics: TOPIC_FORMULA_MANIFEST, selectedTopicIds });
+    updateTopicMasteryTree({ manifest: TOPIC_MANIFEST, topics: equationManifest, selectedTopicIds });
     restoreOrGenerateProblem();
   }
 }
@@ -313,9 +346,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   customMcqManifests = await listCustomManifests();
   initDropdownShell();
   initSidebarView([], () => 0, []);
+  document.addEventListener("bsme:sidebar-opened", () => {
+    ensureEquationManifest().catch(error => {
+      console.error("Could not load equation mastery inventory:", error);
+    });
+  });
   initTopicMasteryTree({
     manifest: TOPIC_MANIFEST,
-    topics: TOPIC_FORMULA_MANIFEST,
+    topics: equationManifest,
     selectedTopicIds,
     getMastery: (relation, topic) => getMasteryDetails(relation, topic),
     onSelectionChange: onTopicSelectionChange
@@ -343,7 +381,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else {
       updateTopicMasteryTree({
         manifest: TOPIC_MANIFEST,
-        topics: TOPIC_FORMULA_MANIFEST,
+        topics: equationManifest,
         selectedTopicIds,
         getMastery: (relation, topic) => getMasteryDetails(relation, topic)
       });
@@ -463,7 +501,7 @@ function setupHeaderActions() {
           alert("Global Mastery profile imported successfully!");
           updateTopicMasteryTree({
             manifest: TOPIC_MANIFEST,
-            topics: TOPIC_FORMULA_MANIFEST,
+            topics: equationManifest,
             selectedTopicIds,
             getMastery: (relation, topic) => getMasteryDetails(relation, topic)
           });
@@ -536,7 +574,7 @@ async function generateNewProblem() {
     currentProblem = null;
     clearProblemSession();
     renderSelectionPrompt();
-    openTopicMasteryTree();
+    openTopicMasteryTreeWithEquations();
     return;
   }
 

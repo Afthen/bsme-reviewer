@@ -9,6 +9,6 @@ export const airPropertiesTopic = Object.freeze({
   category: null, // Sits directly under Air Conditioning folder alongside Air Handling
   noun: "psychrometric moist air sample",
   varsDb: AIR_PROPERTIES_VARS_DB,
-  relations: AIR_PROPERTIES_RELATIONS,
+  equations: AIR_PROPERTIES_RELATIONS,
   createSystem: createAirPropertiesSystem
 });

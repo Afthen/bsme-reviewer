@@ -14,6 +14,6 @@ export const periodFrequencyTopic = Object.freeze({
   category: "Springs",
   noun: "mass-spring oscillatory system",
   varsDb: PERIOD_FREQUENCY_VARS_DB,
-  relations: PERIOD_FREQUENCY_RELATIONS,
+  equations: PERIOD_FREQUENCY_RELATIONS,
   createSystem: createPeriodFrequencySystem
 });

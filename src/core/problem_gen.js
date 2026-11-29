@@ -18,6 +18,7 @@ import {
 } from "./unit_sampler.js";
 import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dimensions.js";
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
+import { getSolverRelations, validateEquationDerivations } from "./equation.js";
 
 export function relationWeaknessWeight(mastery = 0) {
   return Math.max(phi(-7), Math.pow((1 + phi(-6)) - mastery, fib(4)));
@@ -506,13 +507,17 @@ export function generateProblem(topic, getMastery = () => 0, options = {}) {
 }
 
 function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
-  let { title, varsDb, relations, createSystem } = topic;
+  let { title, varsDb, createSystem } = topic;
+  let equations = topic.equations || [];
+  let relations = topic.solverRelations || getSolverRelations(equations);
   if (typeof topic.instantiate === "function" && Array.isArray(topic.countRange)) {
     const [minN, maxN] = topic.countRange;
     const n = minN + Math.floor(Math.random() * (maxN - minN + 1));
     const inst = topic.instantiate(n);
     varsDb = inst.varsDb;
-    relations = inst.relations;
+    equations = inst.equations || equations;
+    validateEquationDerivations(equations);
+    relations = inst.solverRelations || getSolverRelations(equations);
     createSystem = inst.createSystem;
   }
 
@@ -560,7 +565,8 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     distractors: path.distractors,
     system: resolved.S_truth, // Return high-precision truth to solve "Alien Scale" issue
     varsDb,
-    relations,
+    equations,
+    solverRelations: relations,
     sciVars,
     topicId: topic.id,
     hopDistance: path.hopDistance

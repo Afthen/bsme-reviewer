@@ -1,6 +1,6 @@
 # BSME Reviewer
 
-A browser-based engineering study application with two modes: **generated engineering problems** and **multiple-choice review/exams**. The problem engine builds multi-step questions from topic relation graphs, uses an in-repository AST-based algebra and unit engine, checks answers, and renders worked LaTeX derivations. The MCQ mode runs repository question banks and user-imported banks. A mastery system records learning activity and influences problem selection and cognitive fading.
+A browser-based engineering study application with two modes: **generated engineering problems** and **multiple-choice review/exams**. The problem engine builds multi-step questions from topic equation inventories and their solver projections, uses an in-repository AST-based algebra and unit engine, checks answers, and renders worked LaTeX derivations. The MCQ mode runs repository question banks and user-imported banks. A mastery system records learning activity and influences problem selection and cognitive fading.
 
 The current topic catalog is focused on Mechanical Engineering subjects, including Machine Design, HVAC/Air Conditioning, and Powerplant Design. The MCQ system is a separate question-bank format and is not inherently limited to those topics.
 
@@ -76,9 +76,9 @@ A scope must resolve inside the repository and must exist. When no scope is supp
 
 | Directive | What it inspects | Best use |
 |---|---|---|
-| `TOPIC topic` | One-page summary of a topic's `varsDb`, dimensions, relations, and contracts. | Understand a topic before editing its schema or equations. |
+| `TOPIC topic` | One-page summary of a topic's `varsDb`, complete equation inventory, derivations, solver projection, and contracts. | Understand a topic before editing its schema or equations. |
 | `REGISTRY [units\|prefixes\|dims\|constants\|palettes\|coupled ...]` | Live engine registries; bare `REGISTRY` reports section row counts. | Check whether a unit, prefix, dimension, constant, palette, or coupled-variable group already exists. |
-| `GRAPH topic [givens=A,B] [target=X] [sys=SI\|US]` | Relation-graph reachability, degrees of freedom, and an unrolled solution graph. | Check whether a topic can solve a target from candidate givens. |
+| `GRAPH topic [givens=A,B] [target=X] [sys=SI\|US]` | Solver-projection reachability, degrees of freedom, and an unrolled solution graph. | Check whether a topic can solve a target from candidate givens. |
 | `DERIVE topic rel target [{u}] [sys=SI\|US]` | One relation/target derivation, including the four-row layout constraint and numerical oracle check. | Inspect a single equation's solve direction and rendered conversion steps. |
 | `UNIT expr` | Unit parse, 7D dimensional vector, base scale, affine offset, and companion information. | Diagnose an unknown, malformed, or dimensionally unexpected unit. |
 | `CONVERT unitA -> unitB` | Conversion factor-label decomposition and canonical-scale verification. | Diagnose scale ratios and how a conversion should be represented. |
@@ -160,7 +160,7 @@ The repository is designed around reusable mathematical and software invariants.
 1. **Use generated registries instead of hand-maintained indexes.** Topic leaves and MCQ sets are discovered by `scripts/gen_registry.js`, which generates `src/topics/index.js` and `src/mcq/index.js`. Add content in the supported leaf/set layout, regenerate the registries, and let tests verify discovery. Do not claim constant-time startup or zero central-code changes without measuring the actual loading path.
 2. **Fix root causes, not symptoms.** When a value is unexpected, trace the mathematical or data-contract breakdown at the foundational layer. Avoid per-variable scalar patches, hardcoded string branches, and local exceptions that conceal a general defect. Use `TRACE` when the source of a numeric artifact is unclear.
 3. **Prefer general mathematical representations.** Units are represented through dimensional data and scale/offset semantics. Scale parity, affine temperature companions, and factor-label decompositions should arise from shared unit definitions and algorithms, not duplicated per-topic conversion code.
-4. **Avoid tunnel vision.** Evaluate changes across the relation graph, SI/US/MIXED behavior, numerical evaluation, rendered derivations, and mastery propagation where relevant.
+4. **Avoid tunnel vision.** Evaluate changes across the canonical equation inventory and solver projection, SI/US/MIXED behavior, numerical evaluation, rendered derivations, and mastery propagation where relevant.
 5. **Anti-patterns to avoid:**
    - Do not branch on unit strings (for example, special-case `°F`) to determine physical scale; use registered unit semantics.
    - Do not duplicate hardcoded conversion constants or private scale tables. `definitions.js` and `scales.js` are the relevant shared sources of unit/conversion data.
@@ -177,10 +177,11 @@ The repository is designed around reusable mathematical and software invariants.
 These are the repository's authoring and maintenance contracts. Some are checked directly by tests; others are design constraints that reviewers must enforce. Do not assume a rule is tested merely because it appears here. When a rule appears inconsistent with the implementation, inspect the relevant source and tests and update the documentation rather than preserving a stale claim.
 
 ### Math and Formulas
-- **R1. Formulas are nodes.** Equations are declared as relations; variables are edges. The shared graph/problem engine determines usable solve paths. Never write bespoke per-topic "solve for X" functions or hardcoded solution orders.
+- **R1. Equations are canonical entities.** Every topic owns one `equations` inventory, including equations that the numerical CAS cannot solve. The solver consumes only the solver-capable projection; never create bespoke per-topic solvers or hardcoded solution orders.
 - **R2. AST only.** All symbolic operations pass through `src/cas/ast.js` and `src/cas/algebra.js`. No regex rewriting of formulas, no `eval` / `new Function`, no runtime CAS dependencies.
 - **R3. Obey formula language rules (section 5).** Explicit `*`, parenthesised exponents, exactly one `=`, trig arguments must be a bare angle variable.
 - **R4. Case-sensitive canonical keys.** Variable keys match `[A-Za-z][A-Za-z0-9_]*` (`P_d`, `D_P1`, `m_cw`). Never lowercase or normalize keys. LaTeX formatting belongs in `symbol`, never in the canonical key.
+- **R4a. First-principles derivations are equation graphs.** A canonical equation's physical/theoretical development is distinct from solving it for a requested variable. Store authored `derivation` metadata on the equation entity. Derivation nodes reference canonical equations by `equationId`; directed edges express dependencies or transformations. Graphs must be acyclic and all references must resolve within the topic inventory. Render equations from their canonical entities; never duplicate equation TeX in derivation nodes or invent derivations/references at runtime.
 
 ### Physical Units & Dimensions
 - **R5. Relations are pure physics.** No unit-conversion constants (`25.4`, `1000`, `60`, `3600`, `12`, `1.341`). Coherent base conversions handle scaling automatically.
@@ -196,18 +197,18 @@ These are the repository's authoring and maintenance contracts. Some are checked
 ### Topics and Data Contracts
 - **R9. Ground truth is independent.** `system.js` computes true values by hand with explicit arithmetic. It never calls the solver or unit engine.
 - **R10. `createSystem` contract.** `createSystem({ sys })` accepts `"SI"` or `"US"`, returns `sys`, `_u` (unit map), and `_names`, and provides values for every non-abstract variable in `varsDb`. SI-only topics ignore `sys` but still return `sys: "SI"`.
-- **R11. Globally unique equation IDs** (`eq_<topic>_<name>`).
-- **R12. Shared relations stay topic-agnostic.** Equations used by multiple topics may intentionally be the same object in several relation arrays. Never mutate or decorate them with subject/category/topic fields, whether by mutation or topic-local copying. The topic manifest owns taxonomy; relation objects own formula identity, expressions, units, and dependency edges.
+- **R11. Globally unique equation IDs** (`eq_<topic>_<name>`); shared equations are imported as the same canonical entity, never redefined locally.
+- **R12. Shared equations stay topic-agnostic.** Equations used by multiple topics may be the same object in several topic inventories. Never mutate or decorate them with subject/category/topic fields. The generated topic manifest owns taxonomy; equation entities own mathematical identity and optional solver/derivation capabilities.
 - **R13. Clean schemas.** Zero orphan variables, zero duplicate formulas within a topic, and zero alias collisions across `varsDb`.
 - **R14. Honest engineering data.** Every constant, table value, and coefficient must carry a source comment (textbook, equation/table, page).
 
 ### Mastery, Direction-Agnostic Graphs & Cognitive Fading
 - **R15. No magic numbers in learning logic & Scale-Invariant Fractal Mastery.** Use `phi(n)`, `fib(n)`, `FADING_THRESHOLD`, `snapToFibonacci` from `src/mastery/constants.js`. Mastery attenuation and prior inheritance follow the scale-invariant fractal law: $w(k) = \Phi^{-k} = \text{phi}(-k)$ where $k$ is ancestor depth in the filesystem ontology or topological distance in the problem DAG. No arbitrary category size caps or magic quotas.
-- **R16. Variant-aware planning.** Graph reachability calls must receive the active system context: `canSolveTarget(givens, goal, relations, S)`.
+- **R16. Variant-aware planning.** Graph reachability calls must receive the active system context: `canSolveTarget(givens, goal, solverRelations, S)`.
 - **R17. Respect the mastery lookup contract & recursive Filesystem Ontology.** `getDecayedMastery(eq, topic)` uses the topic's full hierarchy (`Subject` $\to$ `Category` $\to$ nested categories $\to$ `Topic`) for ancestor readiness and prior inheritance. Keep `categoryPath` aligned with the actual parent directories; `getTopicAncestors` walks that path from the topic's nearest parent back toward the subject. Never flatten a nested path to the legacy `category` field in a UI, registry, or mastery consumer.
-- **R17a. One taxonomy, one canonical mastery projection.** In generated-problem mode, the topic selector and mastery visualization are the same recursive tree in the sidebar. `TOPIC_MANIFEST` (generated from leaf-folder manifests) owns the `Subject → category folders → Topic` hierarchy; each loaded topic's relation DAG contributes only its Formula children. Relation metadata must never invent, flatten, or reorder category branches. `summarizeMasteryMaterial` and `combineMasterySummaries` in `src/mastery/aggregation.js` are the sole aggregation contract for both selection and display: pool descendant formula material using the same effective material weights, include unassessed material as zero mastery in the score denominator, and report evidence coverage separately. Child summaries combine by conserved material sums, so regrouping formulas into nested categories cannot change the result. The header checklist is reserved for MCQ quiz-bank selection.
+- **R17a. One taxonomy, one canonical mastery projection.** In generated-problem mode, the topic selector and mastery visualization are the same recursive tree. `TOPIC_MANIFEST` owns `Subject → category folders → Topic`; each topic's complete `equations` inventory contributes its Formula children, including derivation-only equations. Solver capability does not determine taxonomy membership. Equation metadata never invents category branches. For display, every sibling collection is recursively sorted from lowest to highest pooled mastery: Subjects first, then each Subject's categories, each category's Topics, and each Topic's equations. Equal scores use label then ID as deterministic tie-breaks. This is a view projection only; it does not reorder the canonical manifest or change stochastic problem selection. `summarizeMasteryMaterial` and `combineMasterySummaries` remain the sole aggregation contract: equations marked `mastery: false` remain visible but do not become assessed material; assessable but unassessed equations contribute zero mastery while remaining in the denominator. Evidence coverage stays separate, and conserved child summaries make regrouping invariant. The header checklist remains reserved for MCQ quiz-bank selection.
 - **R17b. Recursive inverse-mastery topic sampling.** Generated-problem selection follows the `TOPIC_MANIFEST` filesystem ontology (`Subject → category folders at arbitrary depth → Topic`) and considers only selected topics. At every sibling set, derive each child's mastery from the canonical material-weighted descendant summary and use normalized selection weights proportional to `1 - mastery`. Descend one branch at a time until reaching a topic; never flatten all selected topics into one global draw. Shared `eq_base_*` material carries weight `phi(-1)`; unique material carries weight `1`. Unassessed material contributes 0% mastery while remaining in the denominator, and coverage remains a separate observed/total count. When every sibling is at 100% mastery, all weakness weights are zero, so use uniform sampling rather than deadlocking; normal mastery decay restores nonzero weakness as scores fall. This is stochastic prioritization, not a hard filter.
-- **R18. Direction-Agnostic Problem Solving.** Topics define only the physical network (`varsDb`, `relations`, `createSystem`). There are zero hardcoded starting points, fixed givens, or static goal lists. An engineer must be able to solve problems forwards, backwards, or diagonally.
+- **R18. Direction-Agnostic Problem Solving.** Topics define only the physical network (`varsDb`, `equations`, `createSystem`). There are zero hardcoded starting points, fixed givens, or static goal lists. An engineer must be able to solve problems forwards, backwards, or diagonally.
 - **R19. Dynamic Per-Problem Deliverables & Cognitive Fading.** Problem goals are determined dynamically at runtime based on topological distance and mastery level. Mastered intermediate steps ($\text{mastery} \ge \text{FADING THRESHOLD}$) are omitted from statement prompts and **literally hidden** from the interactive solution flow, while the active problem's final deliverable always remains active.
 
 ### Derivations & Unit Layout (The Visual Invariants)
@@ -257,13 +258,13 @@ src/
   core/
     constants_registry.js    Registered physical constants and their units
     dimensions.js             Dimension definitions and numeric/display tolerances
-    relation_builder.js       Formula/relation compilation and indexed-variable expansion
-    graph_solver.js           Target reachability for topic relation graphs
+    relation_builder.js       Solver-capable equation compilation and indexed-variable expansion
+    graph_solver.js           Target reachability for solver-capable equation projections
     problem_gen.js            Problem path construction, generated values, and statement building
     derivation.js              Worked derivation construction
     unit_sampler.js            Unit-system inference, candidate selection, and problem-unit planning
     unit_catalog.js            Unit catalog, unit chips, and conversion-card data
-    topic_mix.js               Multi-topic relation-share logic
+    topic_mix.js               Multi-topic equation-share logic
   mastery/
     constants.js              Phi/Fibonacci schedules and learning thresholds
     engine.js                 Mastery updates, decay, and ancestor reinforcement/penalties
@@ -277,7 +278,7 @@ src/
   topics/
     index.js                  Generated topic manifest and topic loaders
     <subject>/<category>/<topic>/  Topic leaf data and implementation (see section 4)
-    <subject>/common/          Shared schemas and relations used by related topics
+    <subject>/common/          Shared schemas and canonical equation entities used by related topics
   ui/
     problem_view.js            Generated-problem display and step checking
     mcq_view.js                MCQ setup, study, exam, timer, and results views
@@ -338,17 +339,17 @@ The generated registries are outputs: **do not hand-edit** `src/topics/index.js`
 | `categoryPath` | No | `string[]` | Ordered category folders from shallowest to deepest, between the subject directory and topic-leaf directory. Omit on legacy topics; `category` is normalized to a one-element path. |
 | `noun` | No | `string` | Reads: "A/An {noun} operates with the following specifications...". |
 | `varsDb` | Yes | `object` | Variable schema dictionary (section 4.2). |
-| `relations` | Yes | `Array` | Array of relation objects (section 4.3). |
+| `equations` | Yes | `Array` | Complete canonical equation inventory, including solver-capable and derivation-only equations (section 4.3). |
 | `createSystem` | Yes | `Function` | Ground truth generator: `({ sys }) => SystemState` (section 4.4). |
 
 Export the topic frozen: `export const myTopic = Object.freeze({...});`.
 
 #### Topic Partitioning & Registry Rules:
-- **Single-state graph consistency:** One `createSystem({ sys })` state `S` must satisfy **all** `relations` in a topic simultaneously in a connected graph. Split conflicting geometries, operating assumptions, or empirical-code vs. analytical-theory regimes into separate leaf topics under the appropriate `categoryPath`.
+- **Single-state graph consistency:** One `createSystem({ sys })` state `S` must satisfy **all solver-capable equations** in a topic simultaneously in a connected graph. Split conflicting geometries, operating assumptions, or empirical-code vs. analytical-theory regimes into separate leaf topics under the appropriate `categoryPath`.
 - **Leaf-only barrels:** Never create `index.js` files in `common/` or category folders (`test/run_hygiene_test.js` rejects non-leaf `index.js` and `export *`).
-- **No orphan spreads:** When reusing a shared base schema (`common/*_base_schema.js`), spread **only** the subset of keys actually referenced by the topic's `relations` or `system.js`.
+- **No orphan spreads:** When reusing a shared base schema (`common/*_base_schema.js`), spread **only** the subset of keys actually referenced by the topic's `equations` or `system.js`.
 - **Filesystem and taxonomy must agree:** When `categoryPath` is explicit, it must mirror the category directories between the subject folder and the topic-leaf folder. The last directory containing the leaf `index.js` is the topic, not a category. `scripts/gen_registry.js` validates this contract; do not add a display-only category level that has no matching directory.
-- **Never mutate shared relation objects with topic metadata:** A relation imported from `common/` can be reused by multiple topic leaves. Do not assign `subject`, `category`, `categoryPath`, `topicId`, or `topicTitle` directly onto a relation object. The loader must create a topic-local shallow copy before adding those fields; otherwise whichever topic loads first can contaminate every other topic that shares that equation.
+- **Never mutate shared equation entities with topic metadata:** An equation imported from `common/` can be reused by multiple topic leaves. Do not assign `subject`, `category`, `categoryPath`, `topicId`, or `topicTitle` onto the equation. The generated topic manifest owns that organizational metadata; the equation identity remains shared and topic-agnostic.
 
 ### 4.2 `varsDb` Entry
 
@@ -373,22 +374,44 @@ Export the topic frozen: `export const myTopic = Object.freeze({...});`.
 - `typical: [lo, hi]`: Optional canonical-unit range used by `planProblemUnits` and `makeDraw` (`src/core/unit_sampler.js`) to sample clean givens directly in their planned display unit before `createSystem` runs.
 - **Reserved tokens & uniqueness:** Never use reserved math tokens (`e`, `pi`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sqrt`, `exp`, `ln`, `log`, `abs`) as `varsDb` keys. Every `meta.name` and every entry in `meta.aliases` (length $> 2$, not starting with `\`) must be unique within a topic's `varsDb`.
 - **Coupled deliverable groups:** `COUPLED_VARIABLE_GROUPS` (`src/core/unit_sampler.js`) matches globally by variable key name across all topics and forces shared deliverables (never givens) onto one unit. Register new state-point groups there, and avoid reusing an already-coupled key name unless coupling is intended.
-- **Shared base-relation naming:** Verify exact variable key contracts before importing shared `common/` relations so `varsDb` and `system.js` stay aligned.
+- **Shared base-relation naming:** Verify exact variable key contracts before importing shared `common/` equations so `varsDb` and `system.js` stay aligned.
 
-### 4.3 Relation Object
+### 4.3 Equation Entity
+
+An equation is a canonical mathematical entity. Solver support and derivation participation are optional capabilities, not identity criteria.
+
+Solver-capable equation (normally authored through `defineRelation(...)`):
 
 ```javascript
 {
   id: "eq_diesel_t2",
-  name: "Isentropic Compression Temp",
+  name: "Isentropic Compression Temperature",
   canonicalTex: "T_2 = T_1 r_k^{k-1}",
+  kind: "constitutive",
+  mastery: true,
   baseFormula: "T_2 = T_1 * (r_k^(k - 1))",
   nodes: ["T_2", "T_1", "r_k", "k"],
-  requiredUnits: null              // or { tok: "unit", targetVar: "unit" } for empirical correlations
+  solverCapable: true,
+  requiredUnits: null
 }
 ```
 
-**Shared-relation metadata rule:** `compileRelations` can pass an already-compiled relation object through unchanged. If that object comes from `common/`, multiple leaf topics may share its identity. The topic loader therefore enriches a shallow, topic-local relation copy. Do not replace this with in-place assignments such as `rel.topicId = topic.id`; add a multi-topic regression whenever shared relations or loader metadata behavior changes.
+Derivation-only equation (authored through `defineEquation(...)`):
+
+```javascript
+{
+  id: "eq_area_second_moment_definition",
+  name: "Second Moment of Area Definition",
+  canonicalTex: "I = \\int_A y^2\\,dA",
+  kind: "definition",
+  mastery: false,
+  solverCapable: false
+}
+```
+
+Both kinds may carry a `derivation` graph. A derivation references equations by ID and never owns a second copy of their TeX. System variants may carry variant-specific derivations and solver formulas. `topic.solverRelations` is derived from the canonical inventory by `getSolverRelations(equations)`; authors never maintain that projection separately.
+
+**Shared-equation identity rule:** common equations may be referenced by multiple topics as the same object. Topic metadata belongs to `TOPIC_MANIFEST`, never on the equation entity. The loader derives the solver projection without mutating or cloning the canonical equation. Add multi-topic regressions whenever shared equation identity or loading changes.
 
 ### 4.4 `createSystem({ sys })` Contract
 
@@ -484,9 +507,9 @@ $$\%_{ip} = \cfrac{Q_{ip}}{Q_f} = \cfrac{5{,}186{,}450 \, \cfrac{\cancel{\text{B
 
 ## 7. Direction-Agnostic Synthesis & Natural Cognitive Fading
 
-### 7.1 Relation-graph problem construction
+### 7.1 Solver-graph problem construction
 
-Topics provide a variable schema, relation network, and a `createSystem` ground-truth generator. The shared problem engine uses those relations and the active unit-system context to construct solvable paths and choose problem deliverables; topics should not encode a fixed sequence of givens and goals.
+Topics provide a variable schema, a canonical equation inventory, and a `createSystem` ground-truth generator. The shared problem engine projects solver-capable equations into the active unit-system context to construct solvable paths and choose problem deliverables; topics should not encode a fixed sequence of givens and goals.
 
 - `canSolveTarget` in `src/core/graph_solver.js` checks whether a target is reachable from candidate givens for the active system/state.
 - `determineGraphDistance` in `src/core/problem_gen.js` uses mastery to influence the intended problem-chain depth. The progression is Fibonacci-based rather than a fixed topic-specific hop count.
@@ -496,14 +519,14 @@ Topics provide a variable schema, relation network, and a `createSystem` ground-
 
 - **Lower mastery:** Problems generally expose more intermediate prompts and use shorter paths, providing more scaffolding.
 - **Higher mastery:** The engine can use longer relation chains and hide mastered intermediate steps from the learner-facing prompt/solution flow, leaving the active deliverable to be solved.
-- **Evidence isolation:** Topic, category, and subject labels organize progress summaries; they do not create attempt records or transfer scores to every equation in that branch. Formula variants share evidence only through an explicit common `masteryId`.
+- **Evidence isolation:** Topic, category, and subject labels organize progress summaries; they do not create attempt records or transfer scores to every equation in that branch. Equation variants share evidence only through an explicit common `masteryId`.
 - **Prerequisite transfer:** Correct synthesis can reinforce, and failures can penalize, only the explicit prerequisite equation IDs in the solution graph. Each prerequisite receives at most one such transfer update per generated problem.
 - **Calibrated score:** Recent observed attempts are weighted by recency without padding missing slots as failures. The estimate is shrunk toward a neutral 50% prior according to evidence confidence (six pseudo-observations); unseen records remain unassessed in the UI and contribute no fabricated score to mastery summaries.
 - **Decay clock:** Topic/common ticks advance once on the first submitted or revealed solution step in a generated problem. Generating, refreshing, restoring, or skipping an untouched problem never advances the clock; all later answer fields in that problem share the same tick. The v2→v3 migration resets legacy tick ages once while preserving all attempt histories, because old ticks included refreshes and skips.
 
 The exact threshold and hop schedule are defined in `src/mastery/constants.js`; inspect that source before changing thresholds or describing a precise percentage. Use `PROBLEM-STEPS` and the mastery tests to verify user-visible behavior.
 
-The exact threshold and hop schedule are defined in `src/mastery/constants.js`; inspect that source before changing thresholds or describing a precise percentage. Use `PROBLEM-STEPS` and the mastery tests to verify user-visible behavior.
+
 
 ---
 
@@ -526,23 +549,23 @@ The exact threshold and hop schedule are defined in `src/mastery/constants.js`; 
 
 ### 9.0 Preflight for AI-authored topic changes
 
-Before creating or changing a leaf, inspect the actual sibling leaf modules, the relevant `common/` schemas and relations, `scripts/gen_registry.js`, the relation builder, and the consumers of topic metadata (selector, mastery/sidebar, and ancestry). Do not infer a contract from the generated skeleton, one sibling, or a manifest example alone.
+Before creating or changing a leaf, inspect sibling leaves, relevant `common/` schemas and equation entities, `scripts/gen_registry.js`, the equation/relation compiler, and consumers of topic metadata (selector, mastery/sidebar, and ancestry). Do not infer a contract from the generated skeleton, one sibling, or a manifest example alone.
 
 For shared equations, trace object identity through `compileRelations` and `loadTopic`: an already-compiled common relation may be reused by reference. Attach topic metadata only to topic-local copies, and test at least two leaves that share the same common equation.
 
 For recursive categorization, create the real category directories first, put the four-file topic leaf below them, and declare the same ordered path in `categoryPath`. Keep `category` equal to the first path segment for legacy consumers. The registry generator validates explicit paths against the filesystem.
 
-The derivation matrix tests graph reachability, inversion, and unit restatement; it does not independently prove a new `system.js` calculation. Add a separate numeric ground-truth regression from hand arithmetic for each new physical model, plus hierarchy/metadata tests when the change affects taxonomy or shared relations. Finish with `npm test`.
+The derivation matrix tests graph reachability, inversion, and unit restatement; it does not independently prove a new `system.js` calculation. Add a separate numeric ground-truth regression from hand arithmetic for each new physical model, plus hierarchy/metadata tests when the change affects taxonomy or shared equation entities. Finish with `npm test`.
 
 New topic leaves should follow the repository's **4-file Domain Architecture** under `src/topics/<subject>/<category_path...>/<topic_name>/` (category folders may be nested to any depth). New material must be mathematically closed, unit-coherent, and independently verifiable against textbook ground truth. The optional `categoryPath` array carries that hierarchy into selectors and the recursive mastery tree; legacy `category` remains the top-level category for compatibility.
 
-```text
-src/topics/<subject>/<category_path...>/<topic_name>/  # category folders may be nested
-├── index.js       # Topic manifest, categorization, and engine wiring
+\`\`\`text
+src/topics/<subject>/<category_path...>/<topic_name>/
+├── index.js       # Topic manifest and engine wiring
 ├── schema.js      # Scoped variable dictionary (dimensions, units, aliases)
-├── relations.js   # Invertible physics relations (nodes, baseFormula, canonicalTex)
+├── relations.js   # Canonical equation inventory (solver-capable and derivation-only)
 └── system.js      # Independent ground truth generator ({ sys } => SystemState)
-```
+\`\`\`
 
 ### 9.1 Topic Manifest Blueprint (`index.js`)
 
@@ -552,7 +575,7 @@ src/topics/<subject>/<category_path...>/<topic_name>/  # category folders may be
  * (omit <category> for standalone topics)
  */
 import { MY_TOPIC_VARS_DB } from "./schema.js";
-import { MY_TOPIC_RELATIONS } from "./relations.js";
+import { MY_TOPIC_EQUATIONS } from "./relations.js";
 import { createMyTopicSystem } from "./system.js";
 
 export const myTopic = Object.freeze({
@@ -563,7 +586,7 @@ export const myTopic = Object.freeze({
   categoryPath: ["Top-level category", "Nested category"], // Optional arbitrary-depth path
   noun: "specific mechanical equipment",    // Reads: "A/An {noun} operates with the following..."
   varsDb: MY_TOPIC_VARS_DB,                 // Schema dictionary
-  relations: MY_TOPIC_RELATIONS,           // Pure physics relation graph
+  equations: MY_TOPIC_EQUATIONS,           // Complete canonical equation inventory
   createSystem: createMyTopicSystem         // Independent ground truth generator
   // Note: Zero hardcoded givens or goal lists. All paths are resolved dynamically at runtime.
 });
@@ -616,54 +639,72 @@ export const MY_TOPIC_VARS_DB = Object.freeze({
 3. **No Collision Rule:** No alias may be claimed by two different variables across the subject schema.
 4. **Specific Energy:** Always use lowercase symbols for specific energy ($q_A, q_R, w_{net}, h$). Reserve uppercase ($Q, W, P$) for total power/energy.
 
-### 9.3 Relations Graph Blueprint (`relations.js`)
+### 9.3 Canonical Equation Inventory & Derivation Graph Blueprint
+
+A topic owns one canonical `equations` inventory. Every equation belongs here whether or not the numerical solver can consume it.
+
+The existing four-file leaf layout keeps the source module filename `relations.js` for historical continuity; this is not a second relation inventory. Export the complete canonical equation array from that module (for example, `MY_TOPIC_EQUATIONS`) and expose it through the topic manifest's `equations` property. Runtime consumers should use `topic.equations` or its derived `topic.solverRelations` projection, never a `topic.relations` alias.
+
+- Solver-capable equations participate in problem generation through the derived solver projection.
+- Derivation-only equations remain first-class entities; they can be referenced by derivations and displayed in the topic taxonomy without entering the solver graph.
+- An equation may be both solver-capable and derivation-bearing. Solver capability never determines whether the equation exists.
+- Every equation has a globally unique `id`, a `name`, and a canonical display representation `canonicalTex`. Optional `kind` metadata describes its physical role (definition, kinematics, constitutive law, equilibrium, geometric identity, and so on).
+- Solver-capable equations are mastery material by default. Derivation-only equations default to `mastery: false`, since appearing as a premise does not automatically make them a separately assessed learner objective. Set `mastery: true` when the equation itself is an assessable learning unit.
+
+`defineRelation(...)` is the solver-capable equation specialization used by the existing AST/CAS. Use `defineEquation(...)` for equations that do not have a supported solver representation, or for a unified declaration that supplies an optional `solver: { formula }` capability. The compiled solver subset is exposed as `topic.solverRelations`; it is a derived projection, not another authoring inventory. Do not maintain a parallel `formulaCatalog`.
 
 ```javascript
-/**
- * src/topics/<subject>/<category_path...>/<topic>/relations.js
- * (omit <category> for standalone topics)
- */
-export const MY_TOPIC_RELATIONS = Object.freeze([
-  {
-    id: "eq_<topic>_power_flow",
-    name: "Power from Mass Flow and Work",
-    canonicalTex: "P = \\dot{m} w_{net}",
-    baseFormula: "P = m_flow * w_net",      // Explicit '*', parenthesized exponents
-    nodes: ["P", "m_flow", "w_net"]
-  },
-  {
-    id: "eq_<topic>_bending_stress",
-    name: "Tooth Bending Stress",
-    variants: {
-      SI: {
-        canonicalTex: "s = \\frac{F_t}{b m Y}",
-        baseFormula: "s = W_t / (b * m * Y)",
-        nodes: ["s", "W_t", "b", "m", "Y"]
-      },
-      US: {
-        canonicalTex: "s = \\frac{F_t P_d}{b Y}",
-        baseFormula: "s = (W_t * P_d) / (b * Y)",
-        nodes: ["s", "W_t", "P_d", "b", "Y"]
-      }
-    },
-    canonicalTex: "s = \\frac{F_t}{b m Y}",
-    baseFormula: "s = W_t / (b * m * Y)",
-    nodes: ["s", "W_t", "b", "m", "Y"]
-  },
-  {
-    id: "eq_<topic>_empirical_flow",
-    name: "Empirical Heat Loss Correlation",
-    canonicalTex: "q_{loss} = 0.05 v^{0.8} \\Delta T",
-    baseFormula: "q_loss = 0.05 * (v^0.8) * dT",
-    nodes: ["q_loss", "v", "dT"],
-    requiredUnits: { v: "m/s", dT: "K", q_loss: "kW" }
-  }
+import { defineEquation } from "../../../../core/equation.js";
+import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
+
+const solverEquations = compileRelations([
+  defineRelation({
+    id: "eq_<topic>_result",
+    name: "Result from governing variables",
+    canonicalTex: "y = kx",
+    formula: "y = k * x"
+  })
+]);
+
+const foundationalEquations = [
+  defineEquation({
+    id: "eq_<topic>_integral_definition",
+    name: "Integral definition",
+    kind: "definition",
+    mastery: false,
+    canonicalTex: "Q = \\int_A q(x)\\,dA"
+  })
+];
+
+export const MY_TOPIC_EQUATIONS = Object.freeze([
+  ...solverEquations,
+  ...foundationalEquations
 ]);
 ```
 
-#### Relation Invariants:
-1. **Prefix Convention:** Common equations shared across multiple subjects live in `common/` and use the `eq_base_` prefix. Unique topic equations use `eq_<topic>_<name>`.
-2. **Pure Physics:** Never bake conversion constants into formulas.
+Attach first-principles development to the equation being derived. Derivation nodes point to equation identities in the same topic inventory; directed edges express dependencies and transformations. A node may have multiple outgoing or incoming edges, so independent principles can branch and converge.
+
+```javascript
+derivation: {
+  title: "Deriving the governing result",
+  assumptions: ["The material is linearly elastic."],
+  nodes: [
+    { id: "kinematics", equationId: "eq_<topic>_kinematics", label: "Kinematics" },
+    { id: "constitutive", equationId: "eq_<topic>_constitutive", label: "Constitutive law" },
+    { id: "equilibrium", equationId: "eq_<topic>_equilibrium", label: "Equilibrium" },
+    { id: "result", equationId: "eq_<topic>_result", label: "Governing result" }
+  ],
+  edges: [
+    { from: "kinematics", to: "constitutive", operation: "substitution" },
+    { from: "constitutive", to: "result", operation: "combine" },
+    { from: "equilibrium", to: "result", operation: "substitute and integrate" }
+  ]
+}
+```
+
+`validateEquationDerivations(equations)` checks identity uniqueness within the topic, equation references, graph-edge endpoints, and acyclicity. Topic loading applies this validation. `TOPIC_EQUATION_MANIFEST` is generated from leaf inventories and feeds the existing recursive taxonomy: `Subject → Categories → Topic → Formula`. The taxonomy and topic selector share one material-weighted mastery projection. Only equations marked as mastery material contribute to mastery aggregation. The solver receives only `solverRelations`, so an integral identity cannot become an attempted CAS solve path.
+
+For simple linear development, `steps` is accepted as shorthand for a chain of derivation nodes; use explicit `nodes` and `edges` for branching or convergent derivations. Optional references may contain only sources actually verified for that equation—never invent an equation number or page.
 
 ### 9.4 Ground Truth Generator Blueprint (`system.js`)
 
@@ -786,7 +827,7 @@ node --test test/derivation_matrix_test.js
 | `test/run_test.js` | Main integration/property suite: topic generation, algebra, unit behavior, derivation output, UI integration, mastery, and MCQ helper tests. |
 | `test/run_hygiene_test.js` | Topic/schema hygiene, orphan and duplicate checks, alias collisions, shared-relation rules, and notation constraints. |
 | `test/derivation_matrix_test.js` | Relation/target/system coverage under pairwise unit combinations and seeded generated-problem trials; failures include a `TRACE`-ready case. |
-| `test/couplings_test.js` | Coupling SI/US ground-truth arithmetic, registry/category-path wiring, and per-topic isolation of shared common relations. |
+| `test/couplings_test.js` | Coupling SI/US ground-truth arithmetic, registry/category-path wiring, and per-topic isolation of shared common equation entities. |
 | `test/matrix_worker.js`, `test/matrix_helpers.js` | Worker and shared helpers used by matrix coverage; not standalone user-facing features. |
 | `test/latex_oracle.js`, `test/validator.js` | Numerical LaTeX oracle and topic/equation validation helpers. |
 | `test/ctx_test.js` | Context directive parsing, READ/OUTLINE/GREP behavior, exact and regex search, fuzzy typo matching/ranking, scope ranges, budgets, caching, and registry sections. |
@@ -860,14 +901,14 @@ The review was based on responsibility, state ownership, and dependency directio
 - **Intentionally retained cohesive engines:** `src/core/derivation.js` owns AST-driven aligned derivation; `src/cas/units/scales.js` owns canonical scale/pairwise/compound conversion representation; and `src/cas/units/analysis.js` owns AST-based dimensional and temperature-aware unit analysis. Their operations share the same invariants and data model, so length alone is not a reason to subdivide them.
 - **Intentionally retained composition root:** `app.js` owns app-level selection and persistence and coordinates UI/domain modules. It should know that these features exist, but their internal rendering and domain algorithms live in the respective modules.
 
-This list is a human architectural review snapshot, not a permanent whitelist. Revisit it when responsibilities or dependency directions change. CI protects observable invariants and contracts; it does not try to algorithmically classify God files. Shared formula identities remain separate topic-tree leaves where their topic-specific decay context differs, so the aggregation never incorrectly deduplicates by mastery key alone.
+This list is a human architectural review snapshot, not a permanent whitelist. Revisit it when responsibilities or dependency directions change. CI protects observable invariants and contracts; it does not try to algorithmically classify God files. Shared equation identities remain separate topic-tree leaves where their topic-specific decay context differs, so the aggregation never incorrectly deduplicates by mastery key alone.
 
 ## Architecture invariants and responsibility boundaries
 
 - **One taxonomy:** topic folders are canonical; `TOPIC_MANIFEST` is their generated runtime projection. Relations do not create, repair, or carry topic categories.
 - **One selection owner:** application state owns selected topic IDs and persistence. UI components emit proposed changes and render the supplied state.
-- **One mastery aggregation:** each formula leaf is evaluated once per tree refresh in its owning topic context (shared equations can have topic-specific decay); parent summaries are post-order projections, never separately stored mastery records.
-- **Lightweight mastery metadata:** `TOPIC_FORMULA_MANIFEST` contains formula identity, display name, and expression-complexity metadata only. It is generated from source topic modules so the mastery tree does not need full schemas or system factories.
+- **One mastery aggregation:** each equation leaf is evaluated once per tree refresh in its owning topic context (shared equations can have topic-specific decay); parent summaries are post-order projections, never separately stored mastery records.
+- **Lightweight mastery metadata:** `TOPIC_EQUATION_MANIFEST` contains equation identity, display name, canonical display representation, mastery eligibility, and solver capability only. It is generated from source topic modules so the mastery tree does not need full schemas or system factories.
 - **Lazy problem modules:** complete topic modules are loaded only for selected topics needed by problem generation/restoration. Exhaustive validation tools may still load all topics.
 - **Generated artifacts:** generated registries are derived outputs; topic source leaves and the registry generator are authoritative.
 - **UI ownership:** the topic selector/mastery tree owns topic hierarchy; the MCQ mastery sidebar owns flat quiz-set mastery; the sidebar shell owns drawer lifecycle.

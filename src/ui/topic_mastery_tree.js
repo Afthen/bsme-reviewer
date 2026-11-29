@@ -8,9 +8,9 @@ export { getOklabMasteryColor } from "./mastery_colors.js";
 /**
  * src/ui/topic_mastery_tree.js
  *
- * One recursive tree is both the topic review-set selector and the formula
+ * One recursive tree is both the topic review-set selector and the equation
  * mastery view. The generated TOPIC_MANIFEST is the sole source of folder
- * hierarchy; each loaded topic's relation DAG contributes formula leaves.
+ * hierarchy; each loaded topic's canonical equation inventory contributes leaves.
  */
 const collapsedNodes = new Set();
 const expandedNodes = new Set();
@@ -74,19 +74,30 @@ export function buildTopicMasteryTree(manifest = [], topics = []) {
       { topicId: entry.id }
     );
     topicNode.topicIds = [entry.id];
-    topicNode.topic = topicsById.get(entry.id) || null;
+    const equationProjection = topicsById.get(entry.id);
+    topicNode.topic = equationProjection
+      ? {
+          ...equationProjection,
+          title: entry.title || equationProjection.title || entry.id,
+          subject: entry.subject || equationProjection.subject || null,
+          category: entry.category ?? equationProjection.category ?? null,
+          categoryPath: Array.isArray(entry.categoryPath)
+            ? entry.categoryPath
+            : (equationProjection.categoryPath || [])
+        }
+      : null;
 
-    const seenRelations = new Set();
-    for (const relation of topicNode.topic?.relations || []) {
-      if (!relation || typeof relation !== "object") continue;
-      const masteryKey = relation.masteryId || relation.id;
-      if (!masteryKey || seenRelations.has(masteryKey)) continue;
-      seenRelations.add(masteryKey);
+    const seenEquations = new Set();
+    for (const equation of topicNode.topic?.equations || []) {
+      if (!equation || typeof equation !== "object") continue;
+      const masteryKey = equation.masteryId || equation.id;
+      if (!masteryKey || seenEquations.has(masteryKey)) continue;
+      seenEquations.add(masteryKey);
       topicNode.children.push(makeNode(
         `formula:${entry.id}:${masteryKey}`,
-        relation.name || relation.id || "Unnamed formula",
+        equation.name || equation.id || "Unnamed formula",
         "formula",
-        { relation, topic: topicNode.topic }
+        { equation, topic: topicNode.topic }
       ));
     }
   }
@@ -118,7 +129,7 @@ export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
     let summary;
     if (node.type === "formula") {
       summary = summarizeMasteryMaterial(
-        [{ relation: node.relation, topic: node.topic }],
+        [{ equation: node.equation, topic: node.topic }],
         getMastery
       );
     } else {
@@ -130,6 +141,43 @@ export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
 
   tree.forEach(visit);
   return summaries;
+}
+
+/**
+ * Sort every sibling collection from lowest to highest mastery.
+ *
+ * The recursion is intentionally top-down in presentation: subjects are sorted
+ * by their pooled descendant score, then each subject's categories, each
+ * category's topics, and each topic's equations. Sorting is a view projection;
+ * the canonical manifest, source inventories, and problem-selection policy are
+ * left untouched. Equal scores use stable label/id tie-breaks.
+ */
+export function sortTopicMasteryTree(tree = [], summaries = new Map()) {
+  const scoreOf = node => {
+    const score = summaries.get(node.id)?.score;
+    return Number.isFinite(score) ? score : 0;
+  };
+  const compareText = (left, right) => {
+    const a = String(left ?? "");
+    const b = String(right ?? "");
+    return a < b ? -1 : a > b ? 1 : 0;
+  };
+
+  function sortSiblings(nodes) {
+    nodes.sort((a, b) =>
+      (scoreOf(a) - scoreOf(b)) ||
+      compareText(a.label, b.label) ||
+      compareText(a.id, b.id)
+    );
+    for (const node of nodes) {
+      if (Array.isArray(node.children) && node.children.length > 0) {
+        sortSiblings(node.children);
+      }
+    }
+  }
+
+  sortSiblings(tree);
+  return tree;
 }
 
 function nodeIsExpanded(node) {
@@ -165,6 +213,7 @@ export function renderTopicMasteryTree(container, options = {}) {
 
   const tree = buildTopicMasteryTree(manifest, topics);
   const summaries = summarizeTopicMasteryTree(tree, getMastery);
+  sortTopicMasteryTree(tree, summaries);
   const selected = new Set(selectedTopicIds);
   container.innerHTML = "";
 

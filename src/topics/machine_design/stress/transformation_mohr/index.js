@@ -14,6 +14,6 @@ export const transformationMohrTopic = Object.freeze({
   category: "Stress",
   noun: "three-dimensional stress element",
   varsDb: TRANSFORMATION_MOHR_VARS_DB,
-  relations: TRANSFORMATION_MOHR_RELATIONS,
+  equations: TRANSFORMATION_MOHR_RELATIONS,
   createSystem: createTransformationMohrSystem
 });

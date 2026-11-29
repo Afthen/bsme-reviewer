@@ -15,12 +15,12 @@ export const springSeriesTopic = Object.freeze({
   categoryPath: Object.freeze(["Springs", "Systems"]),
   noun: "series-connected spring system",
   varsDb: SERIES_VARS_DB,
-  relations: SERIES_RELATIONS,
+  equations: SERIES_RELATIONS,
   createSystem: (opts) => createSeriesSystem({ ...opts, count: 3 }),
   countRange: [2, 4],
   instantiate: (n) => ({
     varsDb: createSeriesVarsDb(n),
-    relations: createSeriesRelations(n),
+    equations: createSeriesRelations(n),
     createSystem: (opts) => createSeriesSystem({ ...opts, count: n })
   })
 });

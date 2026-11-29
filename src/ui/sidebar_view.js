@@ -20,6 +20,7 @@ export function initSidebarView() {
     const opening = !drawer.classList.contains("open");
     drawer.classList.toggle("open", opening);
     overlay.classList.toggle("active", opening);
+    if (opening) document.dispatchEvent(new CustomEvent("bsme:sidebar-opened"));
   };
 
   document.getElementById("btn-hamburger")?.addEventListener("click", toggle);
@@ -31,6 +32,7 @@ export function initSidebarView() {
 export function openSidebar() {
   document.getElementById("sidebar-drawer")?.classList.add("open");
   document.getElementById("sidebar-overlay")?.classList.add("active");
+  document.dispatchEvent(new CustomEvent("bsme:sidebar-opened"));
 }
 
 export function closeSidebar() {

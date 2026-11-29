@@ -9,6 +9,6 @@ export const pureOutsideAirTopic = Object.freeze({
   category: "Air Handling",
   noun: "100% outside air conditioning system",
   varsDb: PURE_AIR_VARS_DB,
-  relations: PURE_AIR_RELATIONS,
+  equations: PURE_AIR_RELATIONS,
   createSystem: createPureAirSystem,
 });

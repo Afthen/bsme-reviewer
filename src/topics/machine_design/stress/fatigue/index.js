@@ -14,6 +14,6 @@ export const fatigueTopic = Object.freeze({
   category: "Stress",
   noun: "cyclically loaded notched rotating steel bar",
   varsDb: FATIGUE_VARS_DB,
-  relations: FATIGUE_RELATIONS,
+  equations: FATIGUE_RELATIONS,
   createSystem: createFatigueSystem
 });
