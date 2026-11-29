@@ -71,11 +71,11 @@ function equationTokenCount(equation) {
 }
 
 export function calculateTopicLambda(topic) {
-  if (!topic || !Array.isArray(topic.equations || topic.relations) || (topic.equations || topic.relations).length === 0) {
+  if (!topic || !Array.isArray(topic.equations) || topic.equations.length === 0) {
     return phi(-7);
   }
 
-  const equations = (topic.equations || topic.relations).filter(equation => equation.mastery !== false);
+  const equations = topic.equations.filter(equation => equation.mastery !== false);
   const commonRels = equations.filter(isCommonEq);
   const uniqueRels = equations.filter(equation => !isCommonEq(equation));
 
