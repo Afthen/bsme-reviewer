@@ -9,7 +9,7 @@ export function createCombustionSystem({ sys = "SI" } = {}) {
   const n_fuel = 0.001;
   const x_C = 12;
   const x_H = 23;
-  const x_O = 0;
+  const x_O = 0.5;
   const x_S = 0.05;
   const M_C = 12.011;
   const M_H = 1.008;
