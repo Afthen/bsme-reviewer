@@ -13,9 +13,7 @@ import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
 import { createDemandHierarchyRelations } from "./demand_hierarchy/relations.js";
 
 function formulaCoefficient(coefficient, key) {
-  if (coefficient === 1) return key;
-  if (coefficient === 0.5) return key + " / 2";
-  return coefficient + " * " + key;
+  return coefficient === 1 ? key : coefficient + " * " + key;
 }
 
 function texCoefficient(coefficient, index) {
