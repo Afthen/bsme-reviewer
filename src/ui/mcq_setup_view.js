@@ -30,7 +30,7 @@ function buildPillGroup(max, currentValue, onSelect, getBatchSteps) {
   return group;
 }
 
-function buildBatchCountSection(context, onAnyChange) {
+export function renderMcqBatchCountSection(context, onAnyChange = () => {}) {
   const {
     mode, sets, totalAvailable, studyBatchSize, getSetMax, getSetCount,
     getBatchSteps, setStudyBatchSize, setSetCount

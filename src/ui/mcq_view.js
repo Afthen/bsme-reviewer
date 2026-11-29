@@ -18,7 +18,7 @@ import {
 } from "../mcq/engine.js";
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 import { createMcqTimer, formatClock } from "./mcq_timer.js";
-import { renderMcqSetupView } from "./mcq_setup_view.js";
+import { renderMcqSetupView, renderMcqBatchCountSection } from "./mcq_setup_view.js";
 import { renderMcqStudyView } from "./mcq_study_view.js";
 import { renderMcqExamView, renderMcqExamListDom } from "./mcq_exam_view.js";
 
@@ -487,7 +487,7 @@ function createExamViewContext() {
     sessionItems,
     letters: LETTERS,
     isLocked: mcqTimer.isLocked(),
-    isPaused,
+    isPaused: () => isPaused,
     unansweredPromptOpen,
     getAnswer: index => answers[index],
     getAnsweredCount: () => Object.keys(answers).length,
@@ -617,7 +617,17 @@ function renderSummaryView(stage) {
 
   batchHeader.append(batchLabel, totalBadge);
   batchWrap.appendChild(batchHeader);
-  batchWrap.appendChild(buildBatchCountSection(() => {
+  batchWrap.appendChild(renderMcqBatchCountSection({
+    mode: mcqMode,
+    sets: activeSets,
+    totalAvailable: getTotalAvailableQuestions(),
+    studyBatchSize,
+    getSetMax,
+    getSetCount: id => setCounts[id] || 0,
+    getBatchSteps,
+    setStudyBatchSize(value) { studyBatchSize = value; },
+    setSetCount(id, value) { setCounts[id] = value; }
+  }, () => {
     totalBadge.textContent = `Total: ${getSelectedQuestionCount()}`;
   }));
   card.appendChild(batchWrap);

@@ -52,7 +52,7 @@ export function renderMcqExamListDom(graded, context) {
       } else {
         if (letter === chosen) button.classList.add("selected");
         button.addEventListener("click", () => {
-          if (isPaused) return;
+          if (isPaused()) return;
           const hadUnansweredPrompt = getIsUnansweredPromptOpen();
           onToggleAnswer(index, letter);
           const activeLetter = getAnswer(index);
