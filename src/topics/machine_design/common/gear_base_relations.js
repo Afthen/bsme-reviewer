@@ -42,8 +42,8 @@ export const BASE_GEAR_RELATIONS = Object.freeze([
   {
     id: "eq_base_torque_power",
     name: "Rotational Power & Torque",
-    canonicalTex: "P = 2\\pi N_1 T",
-    baseFormula: "P = 2 * pi * n_1 * M_t",
+    canonicalTex: "P = T\\omega",
+    baseFormula: "P = M_t * n_1",
     nodes: ["P", "n_1", "M_t"]
   },
   {
