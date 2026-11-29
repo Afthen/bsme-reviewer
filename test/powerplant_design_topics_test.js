@@ -163,7 +163,7 @@ test("Combustion ground truth closes C/H/O/S balances and dry-product mole fract
   assert.equal(us._u.m_air_st,"lb_m/s");
 });
 
-test("Load curves scale across all quadrature rules and arbitrary interval counts", async () => {
+test("Load curves instantiate arbitrary interval counts without a fixed three-period schema", async () => {
   const topic = await loadTopic("powerplant_design_variable_loads");
   assert.equal(typeof topic.countRange, "function");
   for (let sample = 0; sample < 24; sample++) {
@@ -444,7 +444,7 @@ test("Demand hierarchy traversal is depth-independent and rejects invalid topolo
   }), TypeError);
 });
 
-test("Load, capacity, reserve, and diversity metrics reconcile", async () => {
+test("Load curve energy, average load, reserve, and operating factors reconcile", async () => {
   const state = (await loadTopic("powerplant_design_variable_loads")).createSystem({sys:"SI"});
   const count = state.N_intervals;
   const samples = Array.from({ length: count + 1 }, (_, index) => state["P_" + index]);
@@ -520,7 +520,7 @@ test("Open and closed feedwater heaters preserve distinct control-volume balance
   assert.ok(closed.extraction_ratio>0 && closed.extraction_ratio<1);
 });
 
-test("Whole-plant energy balance independently generates positive exits and closes in SI and US", async () => {
+test("Whole-plant energy balance separates gross output, auxiliary power, and net export", async () => {
   const topic=await loadTopic("powerplant_design_energy_balance");
   for (const sys of ["SI","US"]) {
     for (let sample=0; sample<12; sample++) {
