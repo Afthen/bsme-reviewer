@@ -2,7 +2,11 @@
  * Independent SI ground truth for sampled variable loads and recursive demand diversity.
  * Numerical integration is evaluated before the output unit frame is projected.
  */
-import { integrateUniform } from "../../../../core/numerical_quadrature.js";
+import {
+  commonQuadratureIntervalMultiple,
+  DEFAULT_QUADRATURE_METHOD,
+  integrateUniform
+} from "../../../../core/numerical_quadrature.js";
 import { projectPowerplantSystem } from "../../common/system_utils.js";
 import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
 import { createDemandHierarchySystem } from "./demand_hierarchy/system.js";
@@ -13,7 +17,7 @@ const randomBetween = (min, max) => min + Math.random() * (max - min);
 export function createVariableLoadsSystem({
   sys = "SI",
   count = null,
-  method = "simpson_1_3",
+  method = DEFAULT_QUADRATURE_METHOD,
   hierarchy = DEFAULT_DEMAND_HIERARCHY,
   loadSamples = null,
   timeStep = null,
@@ -37,7 +41,7 @@ export function createVariableLoadsSystem({
     if (loadSamples.some(value => !Number.isFinite(value) || value < 0)) {
       throw new RangeError("Measured load samples must be finite and non-negative.");
     }
-    const observedPeak = Math.max(...loadSamples);
+    const observedPeak = loadSamples.reduce((peak, value) => Math.max(peak, value), 0);
     if (observedPeak <= 0) {
       throw new RangeError("A load profile must contain a positive peak demand.");
     }
