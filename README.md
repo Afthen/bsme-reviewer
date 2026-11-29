@@ -845,3 +845,17 @@ git commit -m "type(scope): short description"
 - `topic:<name>`: Changes specific to a subject or topic.
 - `mcq`: MCQ engine or manifest updates.
 - `mastery`: Spaced-repetition and decay logic.
+
+
+## Architecture invariants and God-file policy
+
+The following are enforced design constraints, not stylistic preferences:
+
+- **Taxonomy:** the generated topic manifest is the runtime taxonomy projection. Relations describe formula dependencies, never a second topic hierarchy.
+- **Selection ownership:** application state owns selected topic IDs and persistence. UI components emit proposed changes and render the supplied state.
+- **Mastery aggregation:** each formula is evaluated once per tree refresh; parent summaries are post-order projections, never separately stored mastery records.
+- **Loading boundaries:** topic discovery must remain independent of topic implementation loading. Runtime work should load only the topic modules required by the active operation; generated metadata should supply navigation-only needs.
+- **Generated artifacts:** generated registries are derived outputs. The generator and source topic leaves are authoritative.
+- **God files:** first-party orchestration modules must delegate cohesive responsibilities to focused modules. New code must not increase an existing God file's responsibility surface. Large files that are data catalogs, generated outputs, or domain tables are not automatically God files; size alone is a warning, not a verdict. The architecture audit records line-count budgets for known hotspots and requires an explicit rationale before raising them.
+
+A God file is a module that owns multiple independently changing responsibilities or forces unrelated changes to pass through one file—not merely a long file. Prefer extracting by invariant/ownership boundary (state, persistence, rendering, domain logic, orchestration), not arbitrary line ranges.
