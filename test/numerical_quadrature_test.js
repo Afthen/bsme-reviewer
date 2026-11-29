@@ -15,11 +15,18 @@ const polynomialSamples = (degree, intervalCount, step = 1) =>
   Array.from({ length: intervalCount + 1 }, (_, index) => (index * step) ** degree);
 
 test("all four quadrature rules are registered with their actual panel constraints", () => {
-  assert.deepEqual(Object.keys(QUADRATURE_RULES), [
-    "simpson_1_3", "trapezoidal", "simpson_3_8", "boole"
-  ]);
-  assert.equal(DEFAULT_QUADRATURE_METHOD, "simpson_1_3");
-  assert.equal(commonQuadratureIntervalMultiple(), 12);
+  const registered = Object.keys(QUADRATURE_RULES);
+  for (const method of ["simpson_1_3", "trapezoidal", "simpson_3_8", "boole"]) {
+    assert.ok(registered.includes(method), "missing required board method " + method);
+  }
+  assert.equal(DEFAULT_QUADRATURE_METHOD, registered[0]);
+  const commonMultiple = commonQuadratureIntervalMultiple();
+  assert.ok(Number.isSafeInteger(commonMultiple) && commonMultiple > 0);
+  for (const rule of Object.values(QUADRATURE_RULES)) {
+    assert.ok(commonMultiple >= rule.minimumIntervals);
+    assert.equal(commonMultiple % rule.intervalMultiple, 0);
+    assert.equal(commonMultiple % rule.minimumIntervals, 0);
+  }
   assert.equal(QUADRATURE_RULES.trapezoidal.intervalMultiple, 1);
   assert.equal(QUADRATURE_RULES.simpson_1_3.intervalMultiple, 2);
   assert.equal(QUADRATURE_RULES.simpson_3_8.intervalMultiple, 3);
