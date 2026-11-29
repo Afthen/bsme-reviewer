@@ -5,6 +5,7 @@
  */
 
 import { THIN_WALLED_CYLINDERS_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createThinWalledCylindersSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -35,10 +36,10 @@ export function createThinWalledCylindersSystem({ sys = "SI" } = {}) {
     sigma_L = (p_i * r_i) / (2 * t); // 10800 psi
     tau_max_in = (sigma_h - sigma_L) / 2; // 5400 psi
     tau_max = sigma_h / 2; // 10800 psi
-    F_L = (p_i * Math.PI * (r_i ** 2)) / 1000.0; // 1221.45 kip
+    F_L = convertUnitValue(p_i * Math.PI * (r_i ** 2), "lb_f", "kip"); // kip
 
-    const sig_h_ksi = sigma_h / 1000.0; // 21.6 ksi
-    const sig_L_ksi = sigma_L / 1000.0; // 10.8 ksi
+    const sig_h_ksi = convertUnitValue(sigma_h, "psi", "ksi"); // 21.6 ksi
+    const sig_L_ksi = convertUnitValue(sigma_L, "psi", "ksi"); // 10.8 ksi
 
     delta_D = (D_i * (sig_h_ksi - nu * sig_L_ksi)) / E; // 0.045583 in
     delta_L = (L * (sig_L_ksi - nu * sig_h_ksi)) / E; // 0.035752 in
@@ -76,9 +77,9 @@ export function createThinWalledCylindersSystem({ sys = "SI" } = {}) {
     tau_max_in = (sigma_h - sigma_L) / 2; // 37.5 MPa
     tau_max = sigma_h / 2; // 75 MPa
 
-    F_L = (p_i * Math.PI * (r_i ** 2)) / 1000.0; // 5654.867 kN
+    F_L = convertUnitValue(p_i * Math.PI * (r_i ** 2), "N", "kN"); // kN
 
-    const E_MPa = E * 1000.0;
+    const E_MPa = convertUnitValue(E, "GPa", "MPa");
     delta_D = (D_i * (sigma_h - nu * sigma_L)) / E_MPa; // 1.275 mm
     delta_L = (L * (sigma_L - nu * sigma_h)) / E_MPa; // 0.900 mm
 
