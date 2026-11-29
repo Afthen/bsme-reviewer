@@ -78,10 +78,10 @@ async function resolveStepCase(arg, usage) {
   const allSteps = collectSteps(topic, c.sys, S);
   const step = allSteps.find((s) => s.id === c.relId && s.targetVar === c.target);
   if (!step) {
-    const rel = topic.relations.find(r => r.id === c.relId);
+    const rel = topic.solverRelations.find(r => r.id === c.relId);
     if (!rel) {
       return {
-        error: `[ERROR: Unknown relation "${c.relId}" in "${topic.id}". Available: ${topic.relations.map(r => r.id).join(", ")}]\n`
+        error: `[ERROR: Unknown relation "${c.relId}" in "${topic.id}". Available: ${topic.solverRelations.map(r => r.id).join(", ")}]\n`
       };
     }
     const validTargets = allSteps.filter(s => s.id === c.relId).map(s => s.targetVar);
@@ -105,7 +105,7 @@ export async function handleDerive(arg, { remaining }) {
   const lines = [];
 
   try {
-    const derivation = buildAlignedDerivation(step, S, [step], topic.varsDb, topic.relations);
+    const derivation = buildAlignedDerivation(step, S, [step], topic.varsDb, topic.solverRelations);
     const fracDepth = countVisualFractionDepth(derivation);
     const towerVisualRows = fracDepth * 2;
 
@@ -158,7 +158,7 @@ export async function handleAuditLatex(arg, { remaining }) {
     const S = topic.createSystem({ sys: "SI" });
     for (const step of collectSteps(topic, "SI", S)) {
       try {
-        const d = buildAlignedDerivation(step, S, [step], topic.varsDb, topic.relations);
+        const d = buildAlignedDerivation(step, S, [step], topic.varsDb, topic.solverRelations);
         auditString(d, `${step.id}->${step.targetVar}`);
       } catch (e) {
         violations.push(`[${step.id}] Build threw: ${e.message}`);
@@ -188,7 +188,7 @@ export async function handleAuditStep(arg, { remaining }) {
   const findings = [];
 
   try {
-    const derivation = buildAlignedDerivation(step, S2, [step], topic.varsDb, topic.relations);
+    const derivation = buildAlignedDerivation(step, S2, [step], topic.varsDb, topic.solverRelations);
     const fracDepth = countVisualFractionDepth(derivation);
     if (fracDepth * 2 > 4) {
       findings.push(`Fraction tower exceeds 4 rows (depth: ${fracDepth}, rows: ${fracDepth * 2})`);
@@ -246,7 +246,7 @@ export async function handleRenderStep(arg, { remaining }) {
 
   const lines = [];
   try {
-    const derivation = buildAlignedDerivation(step, S, [step], topic.varsDb, topic.relations);
+    const derivation = buildAlignedDerivation(step, S, [step], topic.varsDb, topic.solverRelations);
     const dLines = splitDerivRows(derivation);
 
     lines.push(`Visual Wireframe Layout: ${step.id} -> ${step.targetVar}`);
@@ -378,8 +378,8 @@ export async function handleDiffDerive(arg, { remaining }) {
 
     if (!step_si || !step_us) return { text: `[ERROR: Step '${relId} -> ${target}' not found in both systems]\n`, lines: 1 };
 
-    const d_si = splitDerivRows(buildAlignedDerivation(step_si, S_si, [step_si], topic.varsDb, topic.relations));
-    const d_us = splitDerivRows(buildAlignedDerivation(step_us, S_us, [step_us], topic.varsDb, topic.relations));
+    const d_si = splitDerivRows(buildAlignedDerivation(step_si, S_si, [step_si], topic.varsDb, topic.solverRelations));
+    const d_us = splitDerivRows(buildAlignedDerivation(step_us, S_us, [step_us], topic.varsDb, topic.solverRelations));
 
     lines.push(`Derivation Diff (SI vs US) for: ${relId} -> ${target}`);
     lines.push("--- SI (Line-by-Line) ---");
@@ -403,7 +403,7 @@ export async function handleRoundtripStep(arg, { remaining }) {
   const lines = [];
 
   try {
-    const derivation = buildAlignedDerivation(step, S2, [step], topic.varsDb, topic.relations);
+    const derivation = buildAlignedDerivation(step, S2, [step], topic.varsDb, topic.solverRelations);
     const expected = step.expectedVal;
 
     lines.push(`Roundtrip Identity Test: ${c.relId} -> ${c.target}`);
