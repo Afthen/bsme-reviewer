@@ -20,7 +20,7 @@ export const springSeriesTopic = Object.freeze({
   countRange: [2, 4],
   instantiate: (n) => ({
     varsDb: createSeriesVarsDb(n),
-    relations: createSeriesRelations(n),
+    equations: createSeriesRelations(n),
     createSystem: (opts) => createSeriesSystem({ ...opts, count: n })
   })
 });
