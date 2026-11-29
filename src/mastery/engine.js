@@ -66,12 +66,13 @@ export function importMasteryJSON(jsonStr) {
 }
 
 export function calculateTopicLambda(topic) {
-  if (!topic || !Array.isArray(topic.relations) || topic.relations.length === 0) {
+  if (!topic || !Array.isArray(topic.equations || topic.relations) || (topic.equations || topic.relations).length === 0) {
     return phi(-7);
   }
 
-  const commonRels = topic.relations.filter(isCommonEq);
-  const uniqueRels = topic.relations.filter(r => !isCommonEq(r));
+  const equations = (topic.equations || topic.relations).filter(equation => equation.mastery !== false);
+  const commonRels = equations.filter(isCommonEq);
+  const uniqueRels = equations.filter(equation => !isCommonEq(equation));
 
   const tokensCommon = commonRels.reduce((acc, r) => acc + tokenizeExpr(r.baseFormula || "").length, 0);
   const tokensUnique = uniqueRels.reduce((acc, r) => acc + tokenizeExpr(r.baseFormula || "").length, 0);
@@ -106,7 +107,8 @@ export function getMasteryDetails(eq, topic = null) {
     };
   }
 
-  const tokens = tokenizeExpr(typeof eq === "object" ? (eq?.baseFormula || "") : "").length;
+  const expression = typeof eq === "object" ? (eq?.baseFormula || eq?.canonicalTex || "") : "";
+  const tokens = tokenizeExpr(expression).length;
   const windowSize = snapToFibonacci(Math.max(1, tokens / Math.E));
   const recent = history.slice(-windowSize);
 
