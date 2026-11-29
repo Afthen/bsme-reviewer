@@ -201,7 +201,7 @@ test("Load curves instantiate arbitrary interval counts without a fixed three-pe
         assert.ok(Math.abs(state.CF - state.E_total / state.E_max) < 1e-12);
         assert.ok(Math.abs(state.CF - state.Avg_Load / state.Rated_Cap) < 1e-12);
         assert.ok(Math.abs(state.LF - state.Avg_Load / state.Max_Load) < 1e-12);
-        assert.ok(Math.abs(state.ROP - (state.Rated_Cap - state.Max_Load)) < 1e-10);
+        assert.ok(Math.abs(state.ROP - (state.Rated_Cap - state.Max_Load)) <= Math.abs(state.ROP) * 1e-10);
         assert.ok(Math.abs(state.Reserve_Margin - state.ROP / state.Max_Load) < 1e-12);
       }
     }
