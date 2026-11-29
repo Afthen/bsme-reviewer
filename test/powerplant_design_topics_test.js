@@ -259,6 +259,71 @@ test("Diversity factors recurse through feeder, substation, and station levels",
   assert.equal(integrated.DF, 1.25);
 });
 
+test("Measured load profiles remain independent of the synthetic profile generator", async () => {
+  const topic = await loadTopic("powerplant_design_variable_loads");
+  const samples = [
+    4800, 5760, 8640, 12000, 9600, 6720, 3840,
+    2880, 4320, 7200, 9600, 7680, 5280
+  ];
+  const energies = new Map();
+
+  for (const method of Object.keys(QUADRATURE_RULES)) {
+    const instance = topic.instantiate(12, method, BOARD_DEMAND_HIERARCHY);
+    for (const sys of ["SI", "US"]) {
+      const state = instance.createSystem({
+        sys,
+        loadSamples: samples,
+        timeStep: 0.5,
+        ratedCapacity: 50000
+      });
+      const projectedSamples = Array.from(
+        { length: samples.length },
+        (_, index) => state["P_" + index]
+      );
+      const expected = integrateUniform(projectedSamples, state.dt, method);
+      assert.ok(Math.abs(state.E_total - expected) <= Math.abs(expected) * 1e-10);
+      assert.equal(state.Max_Load, Math.max(...samples) * (sys === "SI" ? 1 : state.Max_Load / Math.max(...samples)));
+      assert.equal(state.Hours_Period, 6);
+      assert.equal(state.Rated_Cap, sys === "SI" ? 50000 : state.Rated_Cap);
+      assert.ok(Math.abs(state.Avg_Load - state.E_total / state.Hours_Period) < 1e-10);
+      assert.ok(Math.abs(state.CF - state.E_total / state.E_max) < 1e-12);
+      assert.ok(Math.abs(state.CF - state.Avg_Load / state.Rated_Cap) < 1e-12);
+      if (sys === "SI") energies.set(method, state.E_total);
+    }
+  }
+
+  assert.equal(new Set(energies.values()).size, Object.keys(QUADRATURE_RULES).length);
+});
+
+test("Measured load profiles reject invalid samples, grid sizes, and plant capacities", async () => {
+  const topic = await loadTopic("powerplant_design_variable_loads");
+  const instance = topic.instantiate(12, "trapezoidal", BOARD_DEMAND_HIERARCHY);
+  const valid = [
+    4800, 5760, 8640, 12000, 9600, 6720, 3840,
+    2880, 4320, 7200, 9600, 7680, 5280
+  ];
+  assert.throws(() => instance.createSystem({
+    loadSamples: valid.slice(1), timeStep: 0.5, ratedCapacity: 50000
+  }), TypeError);
+  assert.throws(() => instance.createSystem({
+    loadSamples: valid.map((value, index) => index === 3 ? -value : value),
+    timeStep: 0.5, ratedCapacity: 50000
+  }), RangeError);
+  assert.throws(() => instance.createSystem({
+    loadSamples: valid.map(() => 0), timeStep: 0.5, ratedCapacity: 50000
+  }), RangeError);
+  assert.throws(() => instance.createSystem({
+    loadSamples: valid, timeStep: 0, ratedCapacity: 50000
+  }), RangeError);
+  assert.throws(() => instance.createSystem({
+    loadSamples: valid, timeStep: 0.5, ratedCapacity: 12000
+  }), RangeError);
+  assert.throws(() => instance.createSystem({
+    loadSamples: valid, timeStep: 0.5, ratedCapacity: 50000,
+    hierarchy: { ...BOARD_DEMAND_HIERARCHY, peakLoad: 11000 }
+  }), RangeError);
+});
+
 test("Demand hierarchy schema and equations support additional levels and branching shapes", () => {
   const hierarchy = {
     id: "central",
