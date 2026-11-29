@@ -35,7 +35,8 @@ test("Simpson's 3/8 rule is exact through cubic order over composite panels", ()
 });
 
 test("composite Boole's rule is exact through fifth order and joins panels", () => {
-  assert.equal(integrateUniform(polynomialSamples(5, 8), 1, "boole"), 32768 / 6);
+  const actual = integrateUniform(polynomialSamples(5, 8), 1, "boole");
+  assert.ok(Math.abs(actual - 8 ** 6 / 6) < 1e-9);
 });
 
 test("quadrature coefficients combine shared panel endpoints", () => {
