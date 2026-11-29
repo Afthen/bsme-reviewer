@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  BASE_UNITS, PREFIXES, getUnitAtomBag, isDimEqual, parseUnitToSemanticAST
+  BASE_UNITS, PREFIXES, getUnitAtomBag, isDimEqual, parseUnitToSemanticAST, convertUnitValue, getUnitQuantityKind
 } from "../src/cas/units/index.js";
 import {
   getCategories, ENTRY_BY_ID, composeUnit, chipsFromUnit, buildConversion
@@ -90,6 +90,32 @@ test("Temperature points convert affinely; point/delta and dimension mismatches 
   const dm = buildConversion("kW", "N", 5);
   assert.equal(dm.ok, false);
   assert.equal(dm.reason, "Dimensions differ");
+});
+
+
+test("Angular and cyclic quantities convert by registry semantics without conflating teeth", () => {
+  const tau = 2 * Math.PI;
+  near(convertUnitValue(1, "rev", "rad"), tau);
+  near(convertUnitValue(60, "rpm", "rad/s"), tau);
+  near(convertUnitValue(1, "Hz", "rad/s"), tau);
+  near(convertUnitValue(1, "rad/s", "rpm"), 60 / tau);
+
+  assert.equal(getUnitQuantityKind("rev"), "cycle-count");
+  assert.equal(getUnitQuantityKind("rad"), "angular-displacement");
+  assert.equal(getUnitQuantityKind("rpm"), "cyclic-frequency");
+  assert.equal(getUnitQuantityKind("rad/s"), "angular-frequency");
+  assert.throws(() => convertUnitValue(1, "teeth", "rev"), /Dimensions differ|Incompatible quantity kinds/);
+
+  const cyclicToAngular = buildConversion("rpm", "rad/s", 60);
+  assert.equal(cyclicToAngular.ok, true);
+  near(cyclicToAngular.result, tau);
+  assert.equal(buildConversion("teeth", "rev", 1).ok, false);
+});
+
+test("Absolute temperatures remain distinct from intervals and unit conversion handles Celsius to Kelvin", () => {
+  near(convertUnitValue(25, "°C", "K"), 298.15);
+  assert.equal(getUnitQuantityKind("K"), "absolute-temperature");
+  assert.equal(getUnitQuantityKind("ΔK"), "temperature-interval");
 });
 
 test("targetLabel wraps the unit in an interactive span only when a variable is given", () => {
