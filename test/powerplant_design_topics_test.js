@@ -15,6 +15,7 @@ import { flattenDemandHierarchy } from "../src/topics/powerplant_design/plant_op
 import { createDemandHierarchySystem } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/system.js";
 import { createDemandHierarchyRelations } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/relations.js";
 import { createDemandHierarchyVarsDb } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/schema.js";
+import { closeEnergyRateBalance } from "../src/topics/powerplant_design/common/energy_rate_balance.js";
 
 const IDS = [
   "powerplant_design_combustion",
@@ -554,6 +555,90 @@ test("Whole-plant energy balance separates gross output, auxiliary power, and ne
       assert.ok(s.eta_net<s.eta_gross && s.eta_gross>0 && s.eta_gross<1);
     }
   }
+});
+
+test("Control-volume energy-rate closure solves one unknown term without normalizing the known flows", () => {
+  const solvedOutput = closeEnergyRateBalance({
+    terms: [
+      { id: "fuel", direction: "in", rate: 100 },
+      { id: "shaft", direction: "out", rate: 35 },
+      { id: "condenser", direction: "out", rate: 45 },
+      { id: "stack", direction: "out", rate: 12 },
+      { id: "other", direction: "out", rate: null }
+    ]
+  });
+  assert.equal(solvedOutput.terms.find(term => term.id === "other").rate, 8);
+  assert.equal(solvedOutput.residual, 0);
+
+  const transient = closeEnergyRateBalance({
+    accumulationRate: 10,
+    terms: [
+      { id: "fuel", direction: "in", rate: 100 },
+      { id: "shaft", direction: "out", rate: 35 },
+      { id: "heat", direction: "out", rate: null }
+    ]
+  });
+  assert.equal(transient.terms.find(term => term.id === "heat").rate, 55);
+  assert.equal(transient.residual, 0);
+
+  assert.throws(() => closeEnergyRateBalance({
+    terms: [
+      { id: "fuel", direction: "in", rate: 100 },
+      { id: "shaft", direction: "out", rate: null },
+      { id: "heat", direction: "out", rate: null }
+    ]
+  }), /Only one energy-rate term may be unknown/);
+  assert.throws(() => closeEnergyRateBalance({
+    terms: [
+      { id: "fuel", direction: "in", rate: 100 },
+      { id: "shaft", direction: "out", rate: 80 }
+    ]
+  }), /does not close/);
+});
+
+test("Whole-plant energy balance accepts independent SI rates and solves exactly one missing exit", async () => {
+  const topic = await loadTopic("powerplant_design_energy_balance");
+  const complete = {
+    m_f: 1,
+    HV: 45000,
+    P_gross: 15000,
+    P_aux: 500,
+    Q_cond: 22000,
+    Q_stack: 4000,
+    Q_other: 4000
+  };
+
+  for (const key of ["P_gross", "Q_cond", "Q_stack", "Q_other"]) {
+    const inputs = { ...complete };
+    delete inputs[key];
+    const solved = topic.createSystem({ sys: "SI", inputs });
+    assert.ok(Math.abs(solved[key] - complete[key]) < 1e-10, key + " must be solved from the first law");
+  }
+
+  const measured = topic.createSystem({ sys: "SI", inputs: complete });
+  assert.equal(measured.Q_f, 45000);
+  assert.equal(measured.P_net, 14500);
+  assert.equal(measured.Q_other, 4000);
+  assert.ok(Math.abs(measured.eta_gross - 15000 / 45000) < 1e-12);
+
+  const us = topic.createSystem({ sys: "US", inputs: complete });
+  assert.equal(us._u.Q_f, "Btu/s");
+  assert.ok(Math.abs(
+    convertUnitValue(us.Q_f, us._u.Q_f, "kW", DIMENSIONS.POWER) - measured.Q_f
+  ) < 1e-8);
+
+  assert.throws(() => topic.createSystem({
+    sys: "SI",
+    inputs: { ...complete, Q_other: 5000 }
+  }), /does not close/);
+  assert.throws(() => topic.createSystem({
+    sys: "SI",
+    inputs: { ...complete, Q_other: undefined, Q_stack: undefined }
+  }), /Only one energy-rate term may be unknown/);
+  assert.throws(() => topic.createSystem({
+    sys: "SI",
+    inputs: { ...complete, P_aux: 16000 }
+  }), /Auxiliary power must be less/);
 });
 
 test("PV and wind outputs respect their physical conversion bounds", async () => {
