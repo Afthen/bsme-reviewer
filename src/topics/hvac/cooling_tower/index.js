@@ -8,6 +8,6 @@ export const coolingTowerTopic = Object.freeze({
   subject: "Air Conditioning",
   noun: "induced draft cooling tower",
   varsDb: TOWER_VARS_DB,
-  relations: COOLING_TOWER_RELATIONS,
+  equations: COOLING_TOWER_RELATIONS,
   createSystem: createCoolingTowerSystem,
 });
