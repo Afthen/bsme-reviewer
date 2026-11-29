@@ -1,4 +1,4 @@
-function setupTreeDropdown({
+export function setupTreeDropdown({
   items,
   defaultSubject = "General",
   pluralNoun = "items",
