@@ -9,6 +9,7 @@ export function createPlantEconomicsRelations({
   periodDurationRelationId = null,
   demandSumRelationId = null
 } = {}) {
+  const actualEnergyRelationId = quadratureRelationId || "eq_pe_avg";
   const averageLoadDerivation = quadratureRelationId && periodDurationRelationId
     ? {
         title: "Divide the numerically integrated load energy by the elapsed sample period",
@@ -37,8 +38,6 @@ export function createPlantEconomicsRelations({
         ]
       }
     : null;
-  const actualEnergyRelationId = quadratureRelationId || "eq_pe_avg";
-
   return Object.freeze([
     defineRelation({
       id: "eq_pe_lf",
@@ -75,7 +74,7 @@ export function createPlantEconomicsRelations({
       derivation: {
         title: "Compare integrated actual energy with constant full-capacity energy over the same period",
         nodes: [
-          { id: "actual", equationId: quadratureRelationId },
+          { id: "actual", equationId: actualEnergyRelationId },
           { id: "maximum", equationId: "eq_pe_max_energy" },
           { id: "capacity", equationId: "eq_pe_cf_energy" }
         ],
