@@ -1,6 +1,6 @@
 # BSME Reviewer
 
-A browser-based engineering study application with two modes: **generated engineering problems** and **multiple-choice review/exams**. The problem engine builds multi-step questions from topic relation graphs, uses an in-repository AST-based algebra and unit engine, checks answers, and renders worked LaTeX derivations. The MCQ mode runs repository question banks and user-imported banks. A mastery system records learning activity and influences problem selection and cognitive fading.
+A browser-based engineering study application with two modes: **generated engineering problems** and **multiple-choice review/exams**. The problem engine builds multi-step questions from topic equation inventories and their solver projections, uses an in-repository AST-based algebra and unit engine, checks answers, and renders worked LaTeX derivations. The MCQ mode runs repository question banks and user-imported banks. A mastery system records learning activity and influences problem selection and cognitive fading.
 
 The current topic catalog is focused on Mechanical Engineering subjects, including Machine Design, HVAC/Air Conditioning, and Powerplant Design. The MCQ system is a separate question-bank format and is not inherently limited to those topics.
 
@@ -76,9 +76,9 @@ A scope must resolve inside the repository and must exist. When no scope is supp
 
 | Directive | What it inspects | Best use |
 |---|---|---|
-| `TOPIC topic` | One-page summary of a topic's `varsDb`, dimensions, relations, and contracts. | Understand a topic before editing its schema or equations. |
+| `TOPIC topic` | One-page summary of a topic's `varsDb`, complete equation inventory, derivations, solver projection, and contracts. | Understand a topic before editing its schema or equations. |
 | `REGISTRY [units\|prefixes\|dims\|constants\|palettes\|coupled ...]` | Live engine registries; bare `REGISTRY` reports section row counts. | Check whether a unit, prefix, dimension, constant, palette, or coupled-variable group already exists. |
-| `GRAPH topic [givens=A,B] [target=X] [sys=SI\|US]` | Relation-graph reachability, degrees of freedom, and an unrolled solution graph. | Check whether a topic can solve a target from candidate givens. |
+| `GRAPH topic [givens=A,B] [target=X] [sys=SI\|US]` | Solver-projection reachability, degrees of freedom, and an unrolled solution graph. | Check whether a topic can solve a target from candidate givens. |
 | `DERIVE topic rel target [{u}] [sys=SI\|US]` | One relation/target derivation, including the four-row layout constraint and numerical oracle check. | Inspect a single equation's solve direction and rendered conversion steps. |
 | `UNIT expr` | Unit parse, 7D dimensional vector, base scale, affine offset, and companion information. | Diagnose an unknown, malformed, or dimensionally unexpected unit. |
 | `CONVERT unitA -> unitB` | Conversion factor-label decomposition and canonical-scale verification. | Diagnose scale ratios and how a conversion should be represented. |
@@ -259,12 +259,12 @@ src/
     constants_registry.js    Registered physical constants and their units
     dimensions.js             Dimension definitions and numeric/display tolerances
     relation_builder.js       Solver-capable equation compilation and indexed-variable expansion
-    graph_solver.js           Target reachability for topic relation graphs
+    graph_solver.js           Target reachability for solver-capable equation projections
     problem_gen.js            Problem path construction, generated values, and statement building
     derivation.js              Worked derivation construction
     unit_sampler.js            Unit-system inference, candidate selection, and problem-unit planning
     unit_catalog.js            Unit catalog, unit chips, and conversion-card data
-    topic_mix.js               Multi-topic relation-share logic
+    topic_mix.js               Multi-topic equation-share logic
   mastery/
     constants.js              Phi/Fibonacci schedules and learning thresholds
     engine.js                 Mastery updates, decay, and ancestor reinforcement/penalties
@@ -549,7 +549,7 @@ The exact threshold and hop schedule are defined in `src/mastery/constants.js`; 
 
 ### 9.0 Preflight for AI-authored topic changes
 
-Before creating or changing a leaf, inspect the actual sibling leaf modules, the relevant `common/` schemas and relations, `scripts/gen_registry.js`, the relation builder, and the consumers of topic metadata (selector, mastery/sidebar, and ancestry). Do not infer a contract from the generated skeleton, one sibling, or a manifest example alone.
+Before creating or changing a leaf, inspect sibling leaves, relevant `common/` schemas and equation entities, `scripts/gen_registry.js`, the equation/relation compiler, and consumers of topic metadata (selector, mastery/sidebar, and ancestry). Do not infer a contract from the generated skeleton, one sibling, or a manifest example alone.
 
 For shared equations, trace object identity through `compileRelations` and `loadTopic`: an already-compiled common relation may be reused by reference. Attach topic metadata only to topic-local copies, and test at least two leaves that share the same common equation.
 
@@ -559,13 +559,13 @@ The derivation matrix tests graph reachability, inversion, and unit restatement;
 
 New topic leaves should follow the repository's **4-file Domain Architecture** under `src/topics/<subject>/<category_path...>/<topic_name>/` (category folders may be nested to any depth). New material must be mathematically closed, unit-coherent, and independently verifiable against textbook ground truth. The optional `categoryPath` array carries that hierarchy into selectors and the recursive mastery tree; legacy `category` remains the top-level category for compatibility.
 
-```text
-src/topics/<subject>/<category_path...>/<topic_name>/  # category folders may be nested
-├── index.js       # Topic manifest, categorization, and engine wiring
+\`\`\`text
+src/topics/<subject>/<category_path...>/<topic_name>/
+├── index.js       # Topic manifest and engine wiring
 ├── schema.js      # Scoped variable dictionary (dimensions, units, aliases)
-├── relations.js   # Invertible physics relations (nodes, baseFormula, canonicalTex)
+├── equations.js   # Canonical equation inventory (solver-capable and derivation-only)
 └── system.js      # Independent ground truth generator ({ sys } => SystemState)
-```
+\`\`\`
 
 ### 9.1 Topic Manifest Blueprint (`index.js`)
 
@@ -575,7 +575,7 @@ src/topics/<subject>/<category_path...>/<topic_name>/  # category folders may be
  * (omit <category> for standalone topics)
  */
 import { MY_TOPIC_VARS_DB } from "./schema.js";
-import { MY_TOPIC_RELATIONS } from "./relations.js";
+import { MY_TOPIC_EQUATIONS } from "./equations.js";
 import { createMyTopicSystem } from "./system.js";
 
 export const myTopic = Object.freeze({
@@ -586,7 +586,7 @@ export const myTopic = Object.freeze({
   categoryPath: ["Top-level category", "Nested category"], // Optional arbitrary-depth path
   noun: "specific mechanical equipment",    // Reads: "A/An {noun} operates with the following..."
   varsDb: MY_TOPIC_VARS_DB,                 // Schema dictionary
-  relations: MY_TOPIC_RELATIONS,           // Pure physics relation graph
+  equations: MY_TOPIC_EQUATIONS,           // Complete canonical equation inventory
   createSystem: createMyTopicSystem         // Independent ground truth generator
   // Note: Zero hardcoded givens or goal lists. All paths are resolved dynamically at runtime.
 });
