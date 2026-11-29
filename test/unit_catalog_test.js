@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  BASE_UNITS, PREFIXES, getUnitAtomBag, isDimEqual, parseUnitToSemanticAST, convertUnitValue, getUnitQuantityKind
+  BASE_UNITS, UNIT_FORM_REGISTRY, PREFIXES, getUnitAtomBag, isDimEqual, parseUnitToSemanticAST, convertUnitValue, getUnitQuantityKind, unitToTex
 } from "../src/cas/units/index.js";
 import {
   getCategories, ENTRY_BY_ID, composeUnit, chipsFromUnit, buildConversion,
@@ -80,6 +80,106 @@ test("Registry vectors and scales equal what the engine resolves from each unit 
     assert.ok(isDimEqual(bag.dimMap, meta.dimMap), `${id}: registry ${JSON.stringify(meta.dimMap)} vs resolved ${JSON.stringify(bag.dimMap)}`);
     assert.ok(Math.abs(bag.scale - meta.baseScale) <= 1e-12 * Math.abs(meta.baseScale), `${id}: scale ${bag.scale} vs ${meta.baseScale}`);
   }
+});
+
+test("Boiler horsepower stays explicit and renders as valid TeX instead of becoming a sampled power unit", () => {
+  const forms = UNIT_FORM_REGISTRY.filter(form => form.unit === "boiler_hp");
+  assert.deepEqual(forms.map(form => form.system).sort(), ["SI", "US"]);
+  for (const form of forms) {
+    assert.ok(form.roles.includes("picker"), "the rating remains available as an explicit conversion choice");
+    assert.ok(form.roles.includes("factor"), "the rating remains valid in conversion factors");
+    assert.equal(form.roles.includes("sampler"), false,
+      "a specialized boiler rating must not displace ordinary power units in generated problems");
+  }
+
+  assert.equal(BASE_UNITS.boiler_horsepower.baseScale, 9810.555444444445);
+  const tex = unitToTex("boiler_hp");
+  assert.equal(tex, "\\text{boiler}_{hp}");
+  validateStatementLatex(`BHP = 351.764\\, ${tex}/**
+ * test/unit_catalog_test.js
+ * Catalog derived from the registry, chip round-trips, canonical factor trains
+ * (checked numerically by the LaTeX oracle), and the interactive-unit statement spans.
+ */
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  BASE_UNITS, UNIT_FORM_REGISTRY, PREFIXES, getUnitAtomBag, isDimEqual, parseUnitToSemanticAST, convertUnitValue, getUnitQuantityKind, unitToTex
+} from "../src/cas/units/index.js";
+import {
+  getCategories, ENTRY_BY_ID, composeUnit, chipsFromUnit, buildConversion,
+  isRegisteredUnitChoice, canComposeUnit, getCategoriesForComposition, getAllowedPowersForChip
+} from "../src/core/unit_catalog.js";
+import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE, targetLabel } from "../src/core/dimensions.js";
+import { generateProblem } from "../src/core/problem_gen.js";
+import { loadAllTopics } from "../src/topics/index.js";
+import { evalLatexMathToNumber, validateStatementLatex } from "./latex_oracle.js";
+import { auditEquationDimensions } from "../src/cas/units/dimensional_analysis.js";
+import { isAnswerCorrect } from "../src/ui/problem_view.js";
+import { withSeededRandom, collectSteps, restate, checkStep } from "./matrix_helpers.js";
+
+const cats = getCategories();
+const near = (a, b) => Math.abs(a - b) <= Math.max(Math.abs(b) * ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE);
+
+test("Every registered base unit lands in exactly one category", () => {
+  const seen = new Map();
+  cats.forEach(c => c.entries.filter(e => e.kind === "base").forEach(e => seen.set(e.id, (seen.get(e.id) || 0) + 1)));
+  for (const key of Object.keys(BASE_UNITS)) assert.equal(seen.get(key), 1, `${key} must appear once`);
+});
+
+test("Every entry resolves, matches its category dimensions, and every offered prefix parses", () => {
+  for (const c of cats) {
+    for (const e of c.entries) {
+      const bag = getUnitAtomBag(e.unit);
+      assert.equal(bag.isUnknown, false, `${e.id} unknown`);
+      assert.ok(isDimEqual(bag.dimMap, c.dimMap), `${e.id} in wrong category ${c.label}`);
+      for (const code of e.prefixes) {
+        const ast = parseUnitToSemanticAST(`${code}${e.unit}`);
+        assert.equal(ast[0].prefix, PREFIXES[code].name, `${code}${e.unit}`);
+      }
+    }
+  }
+});
+
+test("chipsFromUnit and composeUnit round-trip every entry", () => {
+  for (const e of ENTRY_BY_ID.values()) {
+    const chips = chipsFromUnit(e.unit);
+    assert.ok(chips, `${e.id} not representable as chips`);
+    const a = getUnitAtomBag(e.unit);
+    const b = getUnitAtomBag(composeUnit(chips));
+    assert.ok(isDimEqual(a.dimMap, b.dimMap), e.id);
+    assert.ok(Math.abs(a.scale - b.scale) <= 1e-12 * Math.abs(a.scale), `${e.id} scale drift`);
+  }
+});
+
+test("Same-category conversions use only canonical scalars and match the numeric oracle", () => {
+  for (const c of cats) {
+    const units = c.entries.map(e => e.unit).filter(u => getUnitAtomBag(u).kind !== "point");
+    for (const from of units) {
+      for (const to of units) {
+        if (from === to) continue;
+        const res = buildConversion(from, to, 7.5);
+        assert.equal(res.ok, true, `${from} -> ${to}: ${res.reason}`);
+        assert.equal(res.canonical, true, `${from} -> ${to} emitted non-canonical scalars ${res.scalars}`);
+        const a = getUnitAtomBag(from), b = getUnitAtomBag(to);
+        assert.ok(near(res.result, 7.5 * a.scale / b.scale), `${from} -> ${to} numeric result`);
+        const got = evalLatexMathToNumber(res.lhsTex);
+        assert.ok(near(got, res.result), `${from} -> ${to}: train evaluates to ${got}, result ${res.result}\n${res.lhsTex}`);
+      }
+    }
+  }
+});
+
+test("Registry vectors and scales equal what the engine resolves from each unit symbol", () => {
+  for (const [id, meta] of Object.entries(BASE_UNITS)) {
+    const bag = getUnitAtomBag(meta.symbol);
+    assert.equal(bag.isUnknown, false, `${id} unknown`);
+    assert.ok(isDimEqual(bag.dimMap, meta.dimMap), `${id}: registry ${JSON.stringify(meta.dimMap)} vs resolved ${JSON.stringify(bag.dimMap)}`);
+    assert.ok(Math.abs(bag.scale - meta.baseScale) <= 1e-12 * Math.abs(meta.baseScale), `${id}: scale ${bag.scale} vs ${meta.baseScale}`);
+  }
+});
+
+, "boiler horsepower TeX");
 });
 
 test("Temperature points convert affinely; point/delta and dimension mismatches are refused", () => {
