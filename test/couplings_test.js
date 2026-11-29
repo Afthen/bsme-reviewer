@@ -34,6 +34,7 @@ test("Couplings register as recursive Machine Design leaves", async () => {
     assert.deepEqual(topic.categoryPath, EXPECTED_PATHS[entry.id]);
     for (const rel of topic.relations) {
       assert.deepEqual(rel.categoryPath, EXPECTED_PATHS[entry.id], rel.id + " recursive path");
+      assert.equal(rel.topicId, entry.id, rel.id + " topic-local metadata");
     }
   }
 });

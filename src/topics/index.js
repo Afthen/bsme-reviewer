@@ -111,20 +111,26 @@ export async function loadTopic(id) {
   if (CACHE.has(id)) return CACHE.get(id);
   const loader = LOADERS[id];
   if (!loader) return null;
-  const topic = await loader();
-  if (Array.isArray(topic.relations)) {
-    for (const rel of topic.relations) {
-      if (rel && typeof rel === "object") {
-        rel.subject = rel.subject || topic.subject;
-        rel.category = rel.category || topic.category;
-        rel.categoryPath = rel.categoryPath || (Array.isArray(topic.categoryPath)
-          ? topic.categoryPath
-          : (topic.category ? [topic.category] : []));
-        rel.topicId = rel.topicId || topic.id;
-        rel.topicTitle = rel.topicTitle || topic.title;
-      }
-    }
-  }
+  const loadedTopic = await loader();
+  // A relation object may be imported from common/ and reused by many topic
+  // leaves. Enrich topic metadata on a local shallow copy so loading one leaf
+  // cannot stamp its category/topic onto another leaf's shared equation.
+  const relations = Array.isArray(loadedTopic.relations)
+    ? Object.freeze(loadedTopic.relations.map(rel => {
+      if (!rel || typeof rel !== "object") return rel;
+      return Object.freeze({
+        ...rel,
+        subject: rel.subject || loadedTopic.subject,
+        category: rel.category || loadedTopic.category,
+        categoryPath: rel.categoryPath || (Array.isArray(loadedTopic.categoryPath)
+          ? loadedTopic.categoryPath
+          : (loadedTopic.category ? [loadedTopic.category] : [])),
+        topicId: rel.topicId || loadedTopic.id,
+        topicTitle: rel.topicTitle || loadedTopic.title
+      });
+    }))
+    : loadedTopic.relations;
+  const topic = Object.freeze({ ...loadedTopic, relations });
   CACHE.set(id, topic);
   return topic;
 }
