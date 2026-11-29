@@ -7,6 +7,17 @@ import { SPRING_BASE_VARS } from "../common/schema.js";
 import { DIMENSIONS } from "../../../../core/dimensions.js";
 
 export const PERIOD_FREQUENCY_VARS_DB = Object.freeze({
+  "n_cycle": {
+    name: "Cycles per Oscillation",
+    symbol: "n_c",
+    dimension: DIMENSIONS.ANGLE,
+    unit: "rev",
+    isConstant: true,
+    display: 1,
+    nameAliases: ["Cycles per Oscillation", "One Complete Cycle"],
+    symbolAliases: ["n_c"],
+    aliases: ["Cycles per Oscillation", "One Complete Cycle", "n_cycle"]
+  },
   "T_period": {
     name: "Oscillation Period",
     symbol: "T",
