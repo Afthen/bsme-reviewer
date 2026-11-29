@@ -1,5 +1,5 @@
 /**
- * Canonical variable-load topic. Load-curve length is sampled without a fixed ceiling.
+ * Canonical variable-load topic. Both interval and demand-group counts scale without fixed ceilings.
  */
 import { VARIABLE_LOADS_VARS_DB, createVariableLoadsVarsDb } from "./schema.js";
 import { VARIABLE_LOADS_RELATIONS, createVariableLoadsRelations } from "./relations.js";
@@ -19,11 +19,13 @@ export const variableLoadsTopic = Object.freeze({
   noun: "electrical generating plant with a time-varying load",
   varsDb: VARIABLE_LOADS_VARS_DB,
   equations: VARIABLE_LOADS_RELATIONS,
-  createSystem: opts => createVariableLoadsSystem({ ...opts, count: 3 }),
+  createSystem: opts => createVariableLoadsSystem({ ...opts, count: 3, groupCount: 3 }),
   countRange: sampleUnboundedSegmentCount,
-  instantiate: n => ({
-    varsDb: createVariableLoadsVarsDb(n),
-    equations: createVariableLoadsRelations(n),
-    createSystem: opts => createVariableLoadsSystem({ ...opts, count: n })
+  instantiate: (count, groupCount = sampleUnboundedSegmentCount()) => ({
+    intervalCount: count,
+    groupCount,
+    varsDb: createVariableLoadsVarsDb(count, groupCount),
+    equations: createVariableLoadsRelations(count, groupCount),
+    createSystem: opts => createVariableLoadsSystem({ ...opts, count, groupCount })
   })
 });
