@@ -3,6 +3,14 @@
  */
 import { defineRelation } from "../../../../core/relation_builder.js";
 import { PP_FUEL_ENERGY_RATE, PP_FLOW_ENERGY_RATE } from "../../common/physical_relations.js";
+
+const boilerHorsepowerUnits = {
+  requiredUnits: { Q_flow: "kW", BHP_boiler: "boiler_hp" },
+  variants: {
+    SI: { formula: "BHP_boiler = Q_flow / 9.810555444444445", requiredUnits: { Q_flow: "kW", BHP_boiler: "boiler_hp" } },
+    US: { formula: "BHP_boiler = Q_flow / 9.29861111111111", requiredUnits: { Q_flow: "Btu/s", BHP_boiler: "boiler_hp" } }
+  }
+};
 export const BOILER_RELATIONS = Object.freeze([
   PP_FUEL_ENERGY_RATE,
   PP_FLOW_ENERGY_RATE,
@@ -16,6 +24,12 @@ export const BOILER_RELATIONS = Object.freeze([
     derivation:{title:"Convert actual steam flow to the reference evaporation condition",
       nodes:[{id:"fee",equationId:"eq_boiler_fee"},{id:"equivalent",equationId:"eq_boiler_equivalent_evaporation"}],
       edges:[{from:"fee",to:"equivalent",operation:"multiply actual steam flow by equivalent evaporation factor"}]}
+  }),
+  defineRelation({
+    id:"eq_boiler_horsepower",name:"Boiler Horsepower Rating",
+    canonicalTex:"BHP=\\frac{\\dot Q_{flow}}{33{,}475\\;\\mathrm{Btu/h}}",
+    formula:"BHP_boiler = Q_flow / 9.8095",
+    ...boilerHorsepowerUnits
   }),
   defineRelation({
     id:"eq_boiler_efficiency",name:"Direct Boiler Thermal Efficiency",
