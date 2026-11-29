@@ -2,7 +2,7 @@
  * test/topic_mix_test.js
  * Regression cases for inverse-mastery hierarchical topic selection.
  */
-import { phi } from "../src/mastery/index.js";
+import { phi, summarizeMasteryMaterial, combineMasterySummaries } from "../src/mastery/index.js";
 import { relationWeaknessWeight } from "../src/core/problem_gen.js";
 import {
   topicScore,
@@ -47,13 +47,58 @@ export function runTopicMixTests() {
   // 3. Common material is discounted using the repository's invariant share.
   const mixedRels = [rel("u1", 0), rel("eq_base_c", 0.5)];
   const mixedGet = getterFor({ u1: 0, eq_base_c: 0.5 });
-  const expected = (1 * w0 + phi(-1) * w5) / (1 + phi(-1));
+  const expectedMastery = (1 * 0 + phi(-1) * 0.5) / (1 + phi(-1));
   assert(
-    approx(topicScore(mixedRels, mixedGet), expected),
-    "common relations weighted phi(-1) in the topic mean"
+    approx(topicScore(mixedRels, mixedGet), 1 - expectedMastery),
+    "topicScore is the canonical material-weighted inverse mastery"
   );
 
-  // 4. Empty/single selection contracts and member validity.
+  // 4. Canonical aggregation is material-weighted and keeps evidence coverage separate.
+  const aggregationTopic = { id: "aggregation-topic" };
+  const aggregationMaterial = [
+    { relation: rel("unique-mastered", 0), topic: aggregationTopic },
+    { relation: rel("eq_base_shared", 0), topic: aggregationTopic },
+    { relation: rel("unseen", 0), topic: aggregationTopic }
+  ];
+  const observations = new Map([
+    ["unique-mastered", { score: 0.8, hasAttempts: true, attempts: 4 }],
+    ["eq_base_shared", { score: 0.2, hasAttempts: true, attempts: 2 }],
+    ["unseen", { score: 0, hasAttempts: false, attempts: 0 }]
+  ]);
+  const detailsFor = relation => observations.get(relation.id);
+  const aggregate = summarizeMasteryMaterial(aggregationMaterial, detailsFor);
+  const sharedWeight = phi(-1);
+  const expectedScore = (0.8 + sharedWeight * 0.2) / (2 + sharedWeight);
+  assert(approx(aggregate.score, expectedScore),
+    "canonical aggregation weights shared formula material and includes unseen material as zero");
+  assert(aggregate.observed === 2 && aggregate.total === 3,
+    "evidence coverage is tracked separately from the material denominator");
+  assert(approx(aggregate.materialWeight, 2 + sharedWeight),
+    "material denominator conserves unique and shared relation weights");
+
+  // Explicit mastery variants with one masteryId count once in one topic context.
+  const duplicateVariantMaterial = [
+    { relation: { id: "variant-a", masteryId: "family-key" }, topic: aggregationTopic },
+    { relation: { id: "variant-b", masteryId: "family-key" }, topic: aggregationTopic },
+    { relation: { id: "variant-b", masteryId: "family-key" }, topic: { id: "another-topic" } }
+  ];
+  const deduped = summarizeMasteryMaterial(duplicateVariantMaterial, () => ({
+    score: 0.5, hasAttempts: true
+  }));
+  assert(deduped.total === 2,
+    "explicit masteryId deduplicates only within the same topic context");
+
+  // Pooled aggregation is associative across arbitrary taxonomy partitions.
+  const left = summarizeMasteryMaterial(aggregationMaterial.slice(0, 1), detailsFor);
+  const right = summarizeMasteryMaterial(aggregationMaterial.slice(1), detailsFor);
+  const regrouped = combineMasterySummaries([left, right]);
+  assert(approx(regrouped.score, aggregate.score)
+    && approx(regrouped.materialWeight, aggregate.materialWeight)
+    && regrouped.observed === aggregate.observed
+    && regrouped.total === aggregate.total,
+  "combining child summaries must equal aggregating all descendant material directly");
+
+  // 5. Empty/single selection contracts and member validity.
   assert(pickWeakestTopic([], () => () => 0) === null, "empty pool -> null");
   const small = { id: "small", relations: smallRels };
   const big = { id: "big", relations: bigRels };
@@ -67,7 +112,7 @@ export function runTopicMixTests() {
     assert(pool.includes(pick), "selection always returns a pool member");
   }
 
-  // 5. Linear inverse-mastery probabilities are normalized among siblings.
+  // 6. Linear inverse-mastery probabilities are normalized among siblings.
   const binary = inverseMasteryProbabilities([0, 1]);
   assert(approx(binary[0], 1) && approx(binary[1], 0),
     "0% mastery receives all sibling probability against a 100% sibling");
@@ -78,7 +123,7 @@ export function runTopicMixTests() {
   assert(allMastered.every(p => approx(p, 1 / 3)),
     "all-zero weakness weights fall back to a live uniform distribution");
 
-  // 6. Recursion matters: branch probability is decided before topic probability.
+  // 7. Recursion matters: branch probability is decided before topic probability.
   const weak = { id: "weak", relations: [rel("weak-eq", 0)] };
   const strong = { id: "strong", relations: [rel("strong-eq", 1)] };
   const moderate = { id: "moderate", relations: [rel("moderate-eq", 0.75)] };
@@ -112,7 +157,7 @@ export function runTopicMixTests() {
   assert(deepPick === weak,
     "selection must continue through arbitrarily nested category levels");
 
-  // 7. A fully mastered sibling set remains live and can still be sampled.
+  // 8. A fully mastered sibling set remains live and can still be sampled.
   const masteredA = { id: "mastered-a", relations: [rel("mastered-a-eq", 1)] };
   const masteredB = { id: "mastered-b", relations: [rel("mastered-b-eq", 1)] };
   const masteredManifest = [
@@ -128,7 +173,7 @@ export function runTopicMixTests() {
   assert(masteredPick === masteredB,
     "uniform fallback lets 100%-mastered topics continue receiving review");
 
-  // 8. Weakness preference within a shared taxonomy branch remains probabilistic.
+  // 9. Weakness preference within a shared taxonomy branch remains probabilistic.
   const picks = { small: 0, big: 0, mixed: 0 };
   const drawsCount = 2000;
   for (let i = 0; i < drawsCount; i++) {

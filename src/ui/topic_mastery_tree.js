@@ -1,4 +1,8 @@
 import { getOklabMasteryColor } from "./mastery_colors.js";
+import {
+  summarizeMasteryMaterial,
+  combineMasterySummaries
+} from "../mastery/aggregation.js";
 export { getOklabMasteryColor } from "./mastery_colors.js";
 
 /**
@@ -103,56 +107,27 @@ export function buildTopicMasteryTree(manifest = [], topics = []) {
   return tree;
 }
 
-function normalizeMastery(value) {
-  if (typeof value === "number" && Number.isFinite(value)) {
-    return { score: Math.max(0, Math.min(1, value)), hasEvidence: true, attempts: null };
-  }
-  if (value && typeof value === "object") {
-    return {
-      score: Math.max(0, Math.min(1, Number.isFinite(value.score) ? value.score : 0)),
-      hasEvidence: value.hasAttempts === true || value.hasEvidence === true,
-      attempts: Number.isFinite(value.attempts) ? value.attempts : null
-    };
-  }
-  return { score: 0, hasEvidence: false, attempts: null };
-}
-
 /**
- * One post-order pass computes every formula leaf once in its owning topic
- * context (shared equations can have topic-specific decay) and every ancestor
- * aggregate once. The returned Map is a read-only render projection.
+ * One post-order pass computes each formula leaf in its owning topic context
+ * and combines conserved material summaries at every taxonomy ancestor.
  */
 export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
   const summaries = new Map();
+
   function visit(node) {
     let summary;
     if (node.type === "formula") {
-      const mastery = normalizeMastery(getMastery(node.relation, node.topic));
-      summary = {
-        score: mastery.score,
-        scoreSum: mastery.hasEvidence ? mastery.score : 0,
-        hasEvidence: mastery.hasEvidence,
-        observed: mastery.hasEvidence ? 1 : 0,
-        total: 1,
-        attempts: mastery.attempts
-      };
+      summary = summarizeMasteryMaterial(
+        [{ relation: node.relation, topic: node.topic }],
+        getMastery
+      );
     } else {
-      const children = node.children.map(visit);
-      const scoreSum = children.reduce((sum, item) => sum + item.scoreSum, 0);
-      const observed = children.reduce((sum, item) => sum + item.observed, 0);
-      const total = children.reduce((sum, item) => sum + item.total, 0);
-      summary = {
-        score: observed > 0 ? scoreSum / observed : 0,
-        scoreSum,
-        hasEvidence: observed > 0,
-        observed,
-        total,
-        attempts: null
-      };
+      summary = combineMasterySummaries(node.children.map(visit));
     }
     summaries.set(node.id, summary);
     return summary;
   }
+
   tree.forEach(visit);
   return summaries;
 }
@@ -264,14 +239,16 @@ export function renderTopicMasteryTree(container, options = {}) {
 
     const percentage = document.createElement("span");
     percentage.className = "topic-mastery-percentage";
-    percentage.textContent = summary.hasEvidence
-      ? (node.type === "formula"
-        ? `${Math.round(summary.score * 100)}%`
-        : `${Math.round(summary.score * 100)}% · ${summary.observed}/${summary.total}`)
-      : "—";
-    percentage.title = summary.hasEvidence
-      ? `${summary.observed} of ${summary.total} formulas assessed`
-      : "No assessed formulas";
+    percentage.textContent = node.type === "formula"
+      ? (summary.hasEvidence ? `${Math.round(summary.score * 100)}%` : "—")
+      : (summary.total > 0
+        ? `${Math.round(summary.score * 100)}% · ${summary.observed}/${summary.total}`
+        : "—");
+    percentage.title = node.type === "formula"
+      ? (summary.hasEvidence ? `${summary.attempts ?? "Some"} observations` : "Not yet assessed")
+      : (summary.total > 0
+        ? `${summary.observed} of ${summary.total} formulas assessed; unassessed material contributes 0% to aggregate mastery`
+        : "No formula material");
     row.appendChild(percentage);
     wrapper.appendChild(row);
 
@@ -281,7 +258,7 @@ export function renderTopicMasteryTree(container, options = {}) {
       bar.style.marginLeft = `${(depth + 1) * 0.62 + 1.35}rem`;
       const fill = document.createElement("div");
       fill.className = "topic-mastery-bar-fill";
-      fill.style.width = summary.hasEvidence ? `${summary.score * 100}%` : "0%";
+      fill.style.width = `${summary.score * 100}%`;
       fill.style.background = summary.hasEvidence
         ? getOklabMasteryColor(summary.score)
         : "var(--border-subtle)";

@@ -9,8 +9,12 @@
  * material mastery. The selector descends one branch at a time rather than
  * flattening all selected topics into a global pool.
  */
-import { phi, isCommonEq } from "../mastery/index.js";
-import { relationWeaknessWeight } from "./problem_gen.js";
+import { phi } from "../mastery/constants.js";
+import {
+  relationMaterialWeight,
+  summarizeMasteryMaterial,
+  combineMasterySummaries
+} from "../mastery/aggregation.js";
 
 /**
  * Effective share of one relation in a topic's material aggregate.
@@ -18,37 +22,20 @@ import { relationWeaknessWeight } from "./problem_gen.js";
  * @returns {number} 1 for unique material, phi(-1) for shared eq_base_* material
  */
 export function relationShare(eq) {
-  return isCommonEq(eq) ? phi(-1) : 1;
+  return relationMaterialWeight(eq);
 }
 
 /**
  * Size-normalized mean weakness of a topic's material.
- * Kept as a relation-level diagnostic/compatibility helper; taxonomy selection
- * uses raw mastery complements so its weighting is exactly linear.
+ * Returns the canonical material-weighted weakness (1 - mastery) for one topic.
+ * The selector and sidebar use the same underlying mastery aggregation.
  * @param {Array} relations topic.relations
  * @param {Function} getMastery relation -> decayed mastery
  * @returns {number} mean relation weakness weight
  */
 export function topicScore(relations = [], getMastery = () => 0) {
-  let shareSum = 0;
-  let weighted = 0;
-  const seen = new Set();
-  relations.forEach(rel => {
-    const key = rel.masteryId || rel.id;
-    if (key && seen.has(key)) return;
-    if (key) seen.add(key);
-    const share = relationShare(rel);
-    shareSum += share;
-    weighted += share * relationWeaknessWeight(getMastery(rel));
-  });
-  return shareSum > 0 ? weighted / shareSum : 0;
-}
-
-function normalizeMastery(value) {
-  const raw = typeof value === "number"
-    ? value
-    : (value && typeof value === "object" ? value.score : 0);
-  return Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 0;
+  const summary = summarizeMasteryMaterial(relations, getMastery);
+  return summary.materialWeight > 0 ? 1 - summary.score : 0;
 }
 
 /**
@@ -61,7 +48,13 @@ function normalizeMastery(value) {
  */
 export function inverseMasteryProbabilities(masteries = []) {
   if (!Array.isArray(masteries) || masteries.length === 0) return [];
-  const weights = masteries.map(value => 1 - normalizeMastery(value));
+  const weights = masteries.map(value => {
+    const raw = typeof value === "number"
+      ? value
+      : (value && typeof value === "object" ? value.score : 0);
+    const mastery = Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 0;
+    return 1 - mastery;
+  });
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   return total > 0
     ? weights.map(weight => weight / total)
@@ -69,36 +62,18 @@ export function inverseMasteryProbabilities(masteries = []) {
 }
 
 /**
- * Summarize one topic's actual relation material in its own mastery context.
- * Unseen relations deliberately contribute 0% mastery (100% weakness), unlike
- * the mastery display, which may label them "not yet assessed".
+ * Summarize one topic using the same material aggregator as the mastery tree.
  */
 function topicMasteryStats(topic, getMasteryFor) {
   const candidate = getMasteryFor(topic);
   const getMastery = typeof candidate === "function" ? candidate : () => 0;
-  const seen = new Set();
-  let materialWeight = 0;
-  let weightedMastery = 0;
-
-  for (const relation of Array.isArray(topic.relations) ? topic.relations : []) {
-    if (!relation || typeof relation !== "object") continue;
-    const key = relation.masteryId || relation.id;
-    if (key && seen.has(key)) continue;
-    if (key) seen.add(key);
-
-    const share = relationShare(relation);
-    materialWeight += share;
-    weightedMastery += share * normalizeMastery(getMastery(relation));
-  }
-
-  // A topic with no usable relation metadata is treated as unassessed rather
-  // than silently disappearing from the probability distribution.
-  if (materialWeight === 0) materialWeight = 1;
-  return { weightedMastery, materialWeight };
+  const material = (Array.isArray(topic.relations) ? topic.relations : [])
+    .map(relation => ({ relation, topic }));
+  return summarizeMasteryMaterial(material, getMastery);
 }
 
 function makeNode(id, type, topic = null) {
-  return { id, type, topic, children: [], childMap: new Map(), mastery: 0 };
+  return { id, type, topic, children: [], childMap: new Map(), mastery: 0, masterySummary: null };
 }
 
 function getOrCreateChild(parent, key, id, type) {
@@ -153,26 +128,19 @@ function buildSelectionTree(topics, manifest, getMasteryFor) {
       subjectNode, `topic:${topic.id}`, `topic:${topic.id}`, "topic"
     );
     leaf.topic = topic;
-    const stats = topicMasteryStats(topic, getMasteryFor);
-    leaf.mastery = stats.weightedMastery / stats.materialWeight;
-    leaf.weightedMastery = stats.weightedMastery;
-    leaf.materialWeight = stats.materialWeight;
+    const summary = topicMasteryStats(topic, getMasteryFor);
+    leaf.masterySummary = summary;
+    leaf.mastery = summary.score;
   }
 
-  // Post-order aggregation makes every branch's mastery a pooled mean of its
-  // descendant relation material, not an unweighted mean of topic percentages.
+  // Post-order pooling conserves descendant material weights at every depth.
   function summarizeBranch(node) {
     if (node.type === "topic") return node;
-    let weightedMastery = 0;
-    let materialWeight = 0;
-    for (const child of node.children) {
-      summarizeBranch(child);
-      weightedMastery += child.weightedMastery;
-      materialWeight += child.materialWeight;
-    }
-    node.weightedMastery = weightedMastery;
-    node.materialWeight = materialWeight;
-    node.mastery = materialWeight > 0 ? weightedMastery / materialWeight : 0;
+    for (const child of node.children) summarizeBranch(child);
+    node.masterySummary = combineMasterySummaries(
+      node.children.map(child => child.masterySummary)
+    );
+    node.mastery = node.masterySummary.score;
     return node;
   }
 

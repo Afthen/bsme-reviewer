@@ -32,6 +32,7 @@ const SELECTED_TOPICS_KEY = "bsme.selectedTopicIds";
 const SELECTED_MCQS_KEY = "bsme.selectedMcqIds";
 const APP_MODE_KEY = "bsme.appMode";
 const masteryFor = topic => eq => getDecayedMastery(eq, topic);
+const topicMasteryDetailsFor = topic => relation => getMasteryDetails(relation, topic);
 
 function loadSelectedTopicIds() {
   try {
@@ -553,7 +554,7 @@ async function generateNewProblem() {
   }
 
   clearSelectionPrompt();
-  const topic = pickWeakestTopic(pool, masteryFor, TOPIC_MANIFEST) || pool[0];
+  const topic = pickWeakestTopic(pool, topicMasteryDetailsFor, TOPIC_MANIFEST) || pool[0];
   currentTopic = topic;
   currentProblem = generateProblem(topic, masteryFor(topic));
   saveProblemSession(topic.id, currentProblem);

@@ -220,9 +220,9 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
     const keyTopic = findNode(host, "topic", "Shaft Keys");
     const air = findNode(host, "subject", "Air Conditioning");
 
-    assert.equal(percentageFor(machine), "67% · 3/4");
-    assert.equal(percentageFor(keys), "60% · 2/3");
-    assert.equal(percentageFor(shaftConnections), "60% · 2/3");
+    assert.equal(percentageFor(machine), "50% · 3/4");
+    assert.equal(percentageFor(keys), "40% · 2/3");
+    assert.equal(percentageFor(shaftConnections), "40% · 2/3");
     assert.equal(percentageFor(keyTopic), "60% · 2/2");
     assert.equal(percentageFor(air), "—");
     assert.ok(checkboxFor(machine));
@@ -284,6 +284,32 @@ test("Select all and Clear act on the same tree selection model", () => {
     buttons.find(button => button.textContent === "Clear").click();
     assert.deepEqual(emitted, []);
   });
+});
+
+test("sidebar and selector share one material-weighted score, including unassessed formulas", () => {
+  const topic = { id: "aggregation-ui-topic" };
+  const relations = [
+    { id: "eq_ui_unique" },
+    { id: "eq_base_ui_shared" },
+    { id: "eq_ui_unseen" }
+  ];
+  const values = new Map([
+    ["eq_ui_unique", { score: 0.8, hasAttempts: true }],
+    ["eq_base_ui_shared", { score: 0.2, hasAttempts: true }],
+    ["eq_ui_unseen", { score: 0, hasAttempts: false }]
+  ]);
+  const formulaNodes = relations.map((relation, index) => ({
+    id: `formula:${index}`, type: "formula", relation, topic, children: []
+  }));
+  const category = { id: "category:shared", type: "category", children: formulaNodes };
+  const summaries = summarizeTopicMasteryTree([category], relation => values.get(relation.id));
+  const categorySummary = summaries.get(category.id);
+
+  const expected = (0.8 + (1 / ((1 + Math.sqrt(5)) / 2)) * 0.2)
+    / (2 + (1 / ((1 + Math.sqrt(5)) / 2)));
+  assert.ok(Math.abs(categorySummary.score - expected) < 1e-12);
+  assert.equal(categorySummary.observed, 2);
+  assert.equal(categorySummary.total, 3);
 });
 
 test("mastery is evaluated once per formula in a single post-order aggregation", () => {
