@@ -148,16 +148,26 @@ test("Combustion ground truth closes C/H/O/S balances and dry-product mole fract
 test("Load curves instantiate arbitrary interval counts and reconcile operating plus downtime", async () => {
   const topic = await loadTopic("powerplant_design_variable_loads");
   assert.equal(typeof topic.countRange, "function");
-  for (const count of [2, 4, 9, 16]) {
-    const instance = topic.instantiate(count);
-    assert.equal(Object.keys(instance.varsDb).filter(key => key.startsWith("P_") && Number.isSafeInteger(Number(key.slice(2)))).length, count);
+  const groupCounts = [2, 3, 7, 12];
+  for (let index = 0; index < [2, 4, 9, 16].length; index++) {
+    const count = [2, 4, 9, 16][index];
+    const groupCount = groupCounts[index];
+    const instance = topic.instantiate(count, groupCount);
+    assert.equal(instance.intervalCount, count);
+    assert.equal(instance.groupCount, groupCount);
+    assert.equal(Object.keys(instance.varsDb).filter(key => /^P_\\d+$/.test(key)).length, count);
+    assert.equal(Object.keys(instance.varsDb).filter(key => key.startsWith("P_individual_max_")).length, groupCount);
     assert.equal(instance.equations.filter(equation => equation.id.startsWith("eq_load_interval_energy__")).length, count);
     assert.ok(instance.equations.some(equation => equation.id === "eq_load_calendar_hours"));
+    const groupSumEquation = instance.equations.find(equation => equation.id === "eq_load_individual_peak_sum");
+    assert.ok(groupSumEquation);
+    assert.ok(groupSumEquation.baseFormula.includes("P_individual_max_" + groupCount));
     for (const sys of ["SI", "US"]) {
       const s = instance.createSystem({ sys });
       let expectedEnergy = 0;
       let expectedTime = 0;
       let expectedPeak = 0;
+      let expectedGroupPeakSum = 0;
       for (let i = 1; i <= count; i++) {
         const p = "P_" + i, t = "t_" + i, e = "E_" + i;
         assert.ok(Number.isFinite(s[p]) && s[p] > 0);
@@ -168,15 +178,23 @@ test("Load curves instantiate arbitrary interval counts and reconcile operating 
         expectedTime += s[t];
         expectedPeak = Math.max(expectedPeak, s[p]);
       }
+      for (let i = 1; i <= groupCount; i++) {
+        const key = "P_individual_max_" + i;
+        assert.ok(Number.isFinite(s[key]) && s[key] > 0);
+        expectedGroupPeakSum += s[key];
+      }
       assert.ok(Math.abs(s.E_total - expectedEnergy) <= Math.abs(s.E_total) * 1e-10);
       assert.equal(s.Hours_Op, expectedTime);
       assert.ok(s.Hours_Down > 0);
       assert.equal(s.Hours_Period, s.Hours_Op + s.Hours_Down);
       assert.ok(Math.abs(s.Avg_Load - expectedEnergy / s.Hours_Period) <= Math.abs(s.Avg_Load) * 1e-10);
       assert.equal(s.Max_Load, expectedPeak);
+      assert.ok(Math.abs(s.Sum_Max_Loads - expectedGroupPeakSum) <= Math.abs(s.Sum_Max_Loads) * 1e-10);
+      assert.equal(s.P_total_max, s.Max_Load);
       assert.ok(s.Rated_Cap >= s.Max_Load);
       assert.ok(s.P_connected >= s.Max_Load);
       assert.ok(s.Sum_Max_Loads >= s.P_total_max);
+      assert.ok(s.DF >= 1);
     }
   }
 });
