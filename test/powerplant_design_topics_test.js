@@ -202,11 +202,15 @@ test("Load-curve equations explicitly reconcile calendar time and render summati
   const topic=await loadTopic("powerplant_design_variable_loads");
   const calendar=topic.equations.find(equation=>equation.id==="eq_load_calendar_hours");
   const total=topic.equations.find(equation=>equation.id==="eq_load_total_energy");
+  const groupSum=topic.equations.find(equation=>equation.id==="eq_load_individual_peak_sum");
   assert.ok(calendar);
   assert.equal(calendar.baseFormula,"Hours_Period = Hours_Op + Hours_Down");
   assert.equal(calendar.canonicalTex,"t_{period}=t_{op}+t_{down}");
   assert.ok(total);
   assert.equal(total.canonicalTex,"E_{total}=E_1+E_2+\\dots+E_n");
+  assert.ok(groupSum);
+  assert.equal(groupSum.canonicalTex,"P_{sum,max}=\\sum_{i=1}^{n}P_{max,i}");
+  assert.ok(groupSum.baseFormula.includes("P_individual_max_3"));
 });
 
 test("Load, capacity, use, demand, diversity, and reserve factors reconcile", async () => {
