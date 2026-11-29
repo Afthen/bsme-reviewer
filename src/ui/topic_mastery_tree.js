@@ -143,6 +143,43 @@ export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
   return summaries;
 }
 
+/**
+ * Sort every sibling collection from lowest to highest mastery.
+ *
+ * The recursion is intentionally top-down in presentation: subjects are sorted
+ * by their pooled descendant score, then each subject's categories, each
+ * category's topics, and each topic's equations. Sorting is a view projection;
+ * the canonical manifest, source inventories, and problem-selection policy are
+ * left untouched. Equal scores use stable label/id tie-breaks.
+ */
+export function sortTopicMasteryTree(tree = [], summaries = new Map()) {
+  const scoreOf = node => {
+    const score = summaries.get(node.id)?.score;
+    return Number.isFinite(score) ? score : 0;
+  };
+  const compareText = (left, right) => {
+    const a = String(left ?? "");
+    const b = String(right ?? "");
+    return a < b ? -1 : a > b ? 1 : 0;
+  };
+
+  function sortSiblings(nodes) {
+    nodes.sort((a, b) =>
+      (scoreOf(a) - scoreOf(b)) ||
+      compareText(a.label, b.label) ||
+      compareText(a.id, b.id)
+    );
+    for (const node of nodes) {
+      if (Array.isArray(node.children) && node.children.length > 1) {
+        sortSiblings(node.children);
+      }
+    }
+  }
+
+  sortSiblings(tree);
+  return tree;
+}
+
 function nodeIsExpanded(node) {
   if (expandedNodes.has(node.id)) return true;
   if (collapsedNodes.has(node.id)) return false;
@@ -176,6 +213,7 @@ export function renderTopicMasteryTree(container, options = {}) {
 
   const tree = buildTopicMasteryTree(manifest, topics);
   const summaries = summarizeTopicMasteryTree(tree, getMastery);
+  sortTopicMasteryTree(tree, summaries);
   const selected = new Set(selectedTopicIds);
   container.innerHTML = "";
 
