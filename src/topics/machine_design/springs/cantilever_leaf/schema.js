@@ -18,6 +18,34 @@ export const CANTILEVER_LEAF_VARS_DB = Object.freeze({
     aliases: ["Spring Deflection", "Tip Deflection", "Cantilever Deflection", "delta"]
   },
   "k": SPRING_BASE_VARS.k,
+  "SPE": SPRING_BASE_VARS.SPE,
+  "M": {
+    name: "Maximum Bending Moment",
+    symbol: "M",
+    dimension: DIMENSIONS.TORQUE,
+    unit: "N-m",
+    nameAliases: ["Maximum Bending Moment", "Cantilever Root Moment"],
+    symbolAliases: ["M", "M_b"],
+    aliases: ["Maximum Bending Moment", "Cantilever Root Moment", "M"]
+  },
+  "I": {
+    name: "Second Moment of Area",
+    symbol: "I",
+    dimension: DIMENSIONS.SECOND_MOMENT_OF_AREA,
+    unit: "mm^4",
+    nameAliases: ["Second Moment of Area", "Area Moment of Inertia"],
+    symbolAliases: ["I", "I_x"],
+    aliases: ["Second Moment of Area", "Area Moment of Inertia"]
+  },
+  "Z": {
+    name: "Section Modulus",
+    symbol: "Z",
+    dimension: DIMENSIONS.SECTION_MODULUS,
+    unit: "mm^3",
+    nameAliases: ["Section Modulus", "Elastic Section Modulus"],
+    symbolAliases: ["Z"],
+    aliases: ["Section Modulus", "Elastic Section Modulus"]
+  },
   "S": {
     name: "Maximum Bending Stress",
     symbol: "S",

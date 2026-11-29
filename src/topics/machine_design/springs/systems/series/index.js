@@ -12,6 +12,7 @@ export const springSeriesTopic = Object.freeze({
   title: "Springs in Series",
   subject: "Machine Design",
   category: "Springs",
+  categoryPath: Object.freeze(["Springs", "Systems"]),
   noun: "series-connected spring system",
   varsDb: SERIES_VARS_DB,
   relations: SERIES_RELATIONS,

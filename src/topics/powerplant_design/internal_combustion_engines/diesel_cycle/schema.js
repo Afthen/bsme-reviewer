@@ -3,7 +3,7 @@
  * Scoped schema for Air-Standard Diesel Cycle.
  * Enforces lowercase symbols for Specific Energy (kJ/kg) and rich State Point aliases.
  */
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/dimensions.js";
 
 export const DIESEL_CYCLE_VARS_DB = Object.freeze({
   "r_k": {

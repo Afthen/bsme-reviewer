@@ -12,6 +12,7 @@ export const springParallelTopic = Object.freeze({
   title: "Springs in Parallel",
   subject: "Machine Design",
   category: "Springs",
+  categoryPath: Object.freeze(["Springs", "Systems"]),
   noun: "parallel-connected spring system",
   varsDb: PARALLEL_VARS_DB,
   relations: PARALLEL_RELATIONS,

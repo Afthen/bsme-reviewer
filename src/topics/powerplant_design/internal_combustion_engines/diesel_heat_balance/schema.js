@@ -3,8 +3,8 @@
  * Scoped schema for stationary diesel engine heat balance.
  */
 
-import { POWERPLANT_BASE_VARS } from "../common/powerplant_base_schema.js";
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { POWERPLANT_BASE_VARS } from "../../common/powerplant_base_schema.js";
+import { DIMENSIONS } from "../../../../core/dimensions.js";
 
 export const DIESEL_HEAT_BALANCE_VARS_DB = Object.freeze({
   "Q_f":     POWERPLANT_BASE_VARS.Q_f,

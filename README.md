@@ -205,6 +205,7 @@ These are the repository's authoring and maintenance contracts. Some are checked
 - **R15. No magic numbers in learning logic & Scale-Invariant Fractal Mastery.** Use `phi(n)`, `fib(n)`, `FADING_THRESHOLD`, `snapToFibonacci` from `src/mastery/constants.js`. Mastery attenuation and prior inheritance follow the scale-invariant fractal law: $w(k) = \Phi^{-k} = \text{phi}(-k)$ where $k$ is ancestor depth in the filesystem ontology or topological distance in the problem DAG. No arbitrary category size caps or magic quotas.
 - **R16. Variant-aware planning.** Graph reachability calls must receive the active system context: `canSolveTarget(givens, goal, relations, S)`.
 - **R17. Respect the mastery lookup contract & recursive Filesystem Ontology.** `getDecayedMastery(eq, topic)` uses the topic's full hierarchy (`Subject` $\to$ `Category` $\to$ nested categories $\to$ `Topic`) for ancestor readiness and prior inheritance. Keep `categoryPath` aligned with the actual parent directories; `getTopicAncestors` walks that path from the topic's nearest parent back toward the subject. Never flatten a nested path to the legacy `category` field in a UI, registry, or mastery consumer.
+- **R17a. One taxonomy, one tree.** In generated-problem mode, the topic selector and mastery visualization are the same recursive tree in the sidebar. `TOPIC_MANIFEST` (generated from leaf-folder manifests) owns the `Subject → category folders → Topic` hierarchy; each topic's loaded relation DAG contributes only its Formula children. Relation metadata must never invent, flatten, or reorder category branches. Subject/category/topic checkboxes derive the selected topic-ID set (including indeterminate ancestor states); formula leaves and their ancestors display evidence-based mastery percentages. The header checklist is reserved for MCQ quiz-bank selection.
 - **R18. Direction-Agnostic Problem Solving.** Topics define only the physical network (`varsDb`, `relations`, `createSystem`). There are zero hardcoded starting points, fixed givens, or static goal lists. An engineer must be able to solve problems forwards, backwards, or diagonally.
 - **R19. Dynamic Per-Problem Deliverables & Cognitive Fading.** Problem goals are determined dynamically at runtime based on topological distance and mastery level. Mastered intermediate steps ($\text{mastery} \ge \text{FADING THRESHOLD}$) are omitted from statement prompts and **literally hidden** from the interactive solution flow, while the active problem's final deliverable always remains active.
 
@@ -279,7 +280,8 @@ src/
   ui/
     problem_view.js            Generated-problem display and step checking
     mcq_view.js                MCQ setup, study, exam, timer, and results views
-    sidebar_view.js            Mastery sidebar and mastery visualization
+    sidebar_view.js            MCQ mastery display and sidebar drawer controls
+    topic_mastery_tree.js       Unified recursive topic selector + formula mastery tree
     carousel_view.js           Formula/reference carousel and variable isolation UI
     tooltip_view.js            Variable tooltips
     unit_card_view.js          Unit detail cards
@@ -566,7 +568,7 @@ export const myTopic = Object.freeze({
 });
 ```
 
-`categoryPath` is an ordered array from the first category below the subject to the deepest category immediately above the topic leaf. For example, a leaf at `machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/index.js` declares `["Couplings", "Flexible", "Kinematic Joints"]`. Each category segment must correspond to a real directory; the registry generator rejects a mismatch. The leaf directory itself is the topic and is not included in the path. Omit `categoryPath` on legacy topics; the registry normalizes a non-null `category` to a one-element path.
+`categoryPath` is an ordered array from the first category below the subject to the deepest category immediately above the topic leaf. For example, a leaf at `machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/index.js` declares `["Couplings", "Flexible", "Kinematic Joints"]`. Each category segment must correspond to a real directory; the registry generator rejects a mismatch for both explicit paths and legacy one-level `category` declarations. The leaf directory itself is the topic and is not included in the path. Omit `categoryPath` only when the legacy `category` field exactly describes the single category folder (or the topic is directly beneath its subject folder). The generated manifest always exposes the normalized full path.
 
 ### 9.2 Variable Schema Blueprint (`schema.js`)
 
@@ -696,6 +698,13 @@ export function createMyTopicSystem({ sys = "SI" } = {}) {
 1. Do **not** create subject/category barrel `index.js` files or edit `src/topics/index.js` or `src/mcq/index.js` manually.
 2. Run `npm test` — the configured workflow cleans MCQ sets, regenerates the topic and MCQ registries, and runs the test suites. The tests cover schema hygiene, equation inversion, numerical fidelity, derivation rendering, and pairwise unit/system cases; consult the actual test output rather than assuming a blanket guarantee from the README.
 3. If the matrix reports failures, each line ends in `seed=N`; paste it into a `TRACE` directive (section 0) to see where the offending scalar is created.
+
+#### Current Machine Design coverage added with the recursive taxonomy
+
+- **Keys:** `machine_design/keys/shaft_keys` covers sunk-key tangential load, direct shear, bearing/crushing stress, allowable stresses, torque capacities, required lengths, and resulting factors of safety.
+- **Threaded Members:** `machine_design/threaded_members/power_screws/square_thread_design` covers square-thread geometry, lead angle, raising/lowering torque, efficiency, and self-locking. `machine_design/threaded_members/bolted_joints/preloaded_joint` covers bolt/member stiffness sharing, preload, external tension, clamp retention, joint separation, and proof-load checks. Collar friction and thread-standard selection are not included in these initial topic models.
+- **Springs:** Helical coils retain geometry, Wahl/Bergsträsser/direct-shear correction factors, stress, deflection, free/solid lengths, and multi-load rate relations. Cantilever leaf springs now expose the moment/section-property/stress path and reuse shared Hooke/energy relations. Series and parallel systems remain variadic (2–4 instantiated elements) and are nested under the physical `Systems` folder. This is core coverage, not a claim that spring fatigue, buckling, surge, or every spring construction is modeled.
+- **Regression suites:** `test/mechanical_topics_test.js` checks dual-system ground truth, independent component calculations, spring variadic behavior, and the folder ontology. `test/topic_mastery_tree_test.js` checks that checkbox and mastery rendering are projections of the same manifest-owned tree.
 
 ### 9.6 Authoring MCQ Sets (`src/mcq/`)
 

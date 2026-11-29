@@ -1,0 +1,278 @@
+/**
+ * Unified topic selector + mastery tree regression tests.
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  buildTopicMasteryTree,
+  renderTopicMasteryTree
+} from "../src/ui/topic_mastery_tree.js";
+
+class MockElement {
+  constructor(tagName = "div") {
+    this.tagName = tagName.toUpperCase();
+    this.nodeType = 1;
+    this.style = {};
+    this.children = [];
+    this.parentNode = null;
+    this.listeners = {};
+    this.attributes = {};
+    this.dataset = {};
+    this.checked = false;
+    this.indeterminate = false;
+    this.type = "";
+    this._classes = new Set();
+    this._textContent = "";
+    this._innerHTML = "";
+    this.classList = {
+      add: (...names) => names.forEach(name => this._classes.add(name)),
+      remove: (...names) => names.forEach(name => this._classes.delete(name)),
+      contains: name => this._classes.has(name)
+    };
+  }
+  set className(value) { this._classes = new Set(String(value).split(/\s+/).filter(Boolean)); }
+  get className() { return [...this._classes].join(" "); }
+  set textContent(value) {
+    this._textContent = String(value ?? "");
+    for (const child of this.children) child.parentNode = null;
+    this.children = [];
+  }
+  get textContent() { return this._textContent + this.children.map(child => child.textContent).join(""); }
+  set innerHTML(value) {
+    this._innerHTML = String(value ?? "");
+    if (this._innerHTML === "") {
+      for (const child of this.children) child.parentNode = null;
+      this.children = [];
+      this._textContent = "";
+    }
+  }
+  get innerHTML() { return this._innerHTML; }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  getAttribute(name) { return this.attributes[name] ?? null; }
+  appendChild(child) {
+    if (child.parentNode) {
+      const siblings = child.parentNode.children;
+      const index = siblings.indexOf(child);
+      if (index >= 0) siblings.splice(index, 1);
+    }
+    child.parentNode = this;
+    this.children.push(child);
+    return child;
+  }
+  addEventListener(type, handler) {
+    if (!this.listeners[type]) this.listeners[type] = [];
+    this.listeners[type].push(handler);
+  }
+  click() {
+    const event = { target: this, currentTarget: this, stopPropagation() {} };
+    for (const handler of this.listeners.click || []) handler(event);
+  }
+  change() {
+    const event = { target: this, currentTarget: this, stopPropagation() {} };
+    for (const handler of this.listeners.change || []) handler(event);
+  }
+  querySelectorAll(selector) {
+    if (!selector.startsWith(".")) throw new Error("Only class selectors are supported: " + selector);
+    const className = selector.slice(1);
+    const matches = [];
+    function visit(node) {
+      for (const child of node.children) {
+        if (child.classList.contains(className)) matches.push(child);
+        visit(child);
+      }
+    }
+    visit(this);
+    return matches;
+  }
+}
+
+function withMockDocument(run) {
+  const previous = globalThis.document;
+  globalThis.document = { createElement: tag => new MockElement(tag) };
+  try { return run(); }
+  finally {
+    if (previous === undefined) delete globalThis.document;
+    else globalThis.document = previous;
+  }
+}
+
+function findNode(container, type, label) {
+  return container.querySelectorAll(`.topic-mastery-${type}`).find(node =>
+    node.children[0]?.children.some(child =>
+      child.classList.contains("topic-mastery-label") && child.textContent.includes(label)
+    )
+  ) ?? null;
+}
+
+function checkboxFor(node) {
+  return node?.children[0]?.children.find(child =>
+    child.classList.contains("topic-mastery-checkbox")
+  ) ?? null;
+}
+
+function percentageFor(node) {
+  return node?.children[0]?.children.find(child =>
+    child.classList.contains("topic-mastery-percentage")
+  )?.textContent ?? null;
+}
+
+function disclosureFor(node) {
+  return node?.children[0]?.children.find(child =>
+    child.classList.contains("topic-mastery-disclosure")
+  ) ?? null;
+}
+
+const manifest = [
+  {
+    id: "keys_shaft_keys",
+    title: "Shaft Keys",
+    subject: "Machine Design",
+    category: "Keys",
+    categoryPath: ["Keys", "Shaft Connections"]
+  },
+  {
+    id: "keys_woodruff",
+    title: "Woodruff Keys",
+    subject: "Machine Design",
+    category: "Keys",
+    categoryPath: ["Keys", "Shaft Connections"]
+  },
+  {
+    id: "springs_helical_coil",
+    title: "Helical Coil Springs",
+    subject: "Machine Design",
+    category: "Springs",
+    categoryPath: ["Springs"]
+  },
+  {
+    id: "air_properties",
+    title: "Air Properties",
+    subject: "Air Conditioning",
+    category: null,
+    categoryPath: []
+  }
+];
+
+const topics = [
+  {
+    id: "keys_shaft_keys",
+    relations: [
+      { id: "eq_key_shear", name: "Key shear stress", categoryPath: ["WRONG"] },
+      { id: "eq_key_bearing", name: "Key bearing stress", categoryPath: ["WRONG"] }
+    ]
+  },
+  {
+    id: "keys_woodruff",
+    relations: [{ id: "eq_woodruff_shear", name: "Woodruff key shear stress" }]
+  },
+  {
+    id: "springs_helical_coil",
+    relations: [
+      { id: "eq_spring_stress", name: "Spring shear stress" }
+    ]
+  },
+  { id: "air_properties", relations: [] }
+];
+
+test("Manifest owns the recursive folders; relation metadata only creates formula leaves", () => {
+  const tree = buildTopicMasteryTree(manifest, topics);
+  assert.equal(tree.length, 2);
+
+  const machine = tree.find(node => node.label === "Machine Design");
+  const air = tree.find(node => node.label === "Air Conditioning");
+  assert.ok(machine && air);
+
+  const keys = machine.children.find(node => node.label === "Keys");
+  const nested = keys.children.find(node => node.label === "Shaft Connections");
+  const keyTopic = nested.children.find(node => node.topicId === "keys_shaft_keys");
+  assert.deepEqual(keyTopic.topicIds, ["keys_shaft_keys"]);
+  assert.deepEqual(keyTopic.children.map(node => node.label), [
+    "Key shear stress", "Key bearing stress"
+  ]);
+  assert.equal(keyTopic.children[0].relation.categoryPath[0], "WRONG");
+  assert.equal(keyTopic.children[0].type, "formula");
+
+  assert.equal(air.children[0].topicId, "air_properties");
+  assert.equal(air.children[0].children.length, 0);
+});
+
+test("Unified tree renders evidence-weighted percentages at every taxonomy level", () => {
+  withMockDocument(() => {
+    const host = new MockElement();
+    const scores = new Map([
+      ["eq_key_shear", 0.9],
+      ["eq_key_bearing", 0.3],
+      ["eq_spring_stress", 0.8]
+    ]);
+    renderTopicMasteryTree(host, {
+      manifest,
+      topics,
+      selectedTopicIds: [],
+      getMastery: relation => scores.has(relation.id)
+        ? { score: scores.get(relation.id), hasAttempts: true, attempts: 3 }
+        : { score: 0, hasAttempts: false, attempts: 0 }
+    });
+
+    const machine = findNode(host, "subject", "Machine Design");
+    const keys = findNode(host, "category", "Keys");
+    const shaftConnections = findNode(host, "category", "Shaft Connections");
+    const keyTopic = findNode(host, "topic", "Shaft Keys");
+    const air = findNode(host, "subject", "Air Conditioning");
+
+    assert.equal(percentageFor(machine), "67% · 3/4");
+    assert.equal(percentageFor(keys), "60% · 2/3");
+    assert.equal(percentageFor(shaftConnections), "60% · 2/3");
+    assert.equal(percentageFor(keyTopic), "60% · 2/2");
+    assert.equal(percentageFor(air), "—");
+    assert.ok(checkboxFor(machine));
+    assert.ok(checkboxFor(keys));
+    assert.ok(checkboxFor(keyTopic));
+    assert.equal(checkboxFor(findNode(host, "formula", "Key shear stress")), null);
+
+    disclosureFor(keyTopic).click();
+    assert.ok(findNode(host, "formula", "Key shear stress"));
+    assert.equal(percentageFor(findNode(host, "formula", "Key shear stress")), "90%");
+  });
+});
+
+test("Topic, category, and subject checkboxes update one selected-topic set", () => {
+  withMockDocument(() => {
+    const host = new MockElement();
+    let emitted = [];
+    const options = {
+      manifest, topics, selectedTopicIds: [],
+      getMastery: () => ({ score: 0, hasAttempts: false }),
+      onSelectionChange: ids => { emitted = ids; }
+    };
+    renderTopicMasteryTree(host, options);
+
+    checkboxFor(findNode(host, "topic", "Shaft Keys")).checked = true;
+    checkboxFor(findNode(host, "topic", "Shaft Keys")).change();
+    assert.deepEqual(emitted, ["keys_shaft_keys"]);
+    assert.equal(checkboxFor(findNode(host, "category", "Keys")).indeterminate, true);
+    assert.equal(checkboxFor(findNode(host, "subject", "Machine Design")).indeterminate, true);
+
+    // Selecting the deepest category selects all topics below it, but not a sibling category.
+    checkboxFor(findNode(host, "category", "Shaft Connections")).checked = true;
+    checkboxFor(findNode(host, "category", "Shaft Connections")).change();
+    assert.deepEqual(emitted, ["keys_shaft_keys", "keys_woodruff"]);
+    assert.equal(checkboxFor(findNode(host, "category", "Keys")).checked, true);
+    assert.equal(checkboxFor(findNode(host, "topic", "Helical Coil Springs")).checked, false);
+  });
+});
+
+test("Select all and Clear act on the same tree selection model", () => {
+  withMockDocument(() => {
+    const host = new MockElement();
+    let emitted = [];
+    renderTopicMasteryTree(host, {
+      manifest, topics, selectedTopicIds: [],
+      onSelectionChange: ids => { emitted = ids; }
+    });
+    const buttons = host.querySelectorAll(".menu-mini-btn");
+    buttons.find(button => button.textContent === "Select all").click();
+    assert.deepEqual(emitted, manifest.map(entry => entry.id));
+    buttons.find(button => button.textContent === "Clear").click();
+    assert.deepEqual(emitted, []);
+  });
+});
