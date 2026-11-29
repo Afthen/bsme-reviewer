@@ -1366,7 +1366,7 @@ describe("Hierarchical & Recursive Display Floor Pipeline", () => {
         k: { name: "Stiffness", symbol: "k", dimension: "Spring Rate / Stiffness", unit: "N/m" },
         delta: { name: "Deflection", symbol: "\\delta", dimension: "Length", unit: "m" }
       },
-      relations: [{
+      equations: [{
         id: "eq_test_t1",
         name: "Spring Deflection",
         canonicalTex: "\\delta = \\frac{F}{k}",
@@ -1407,7 +1407,7 @@ describe("Hierarchical & Recursive Display Floor Pipeline", () => {
         sigma: { name: "Stress", symbol: "\\sigma", dimension: "Pressure / Stress", unit: "MPa" },
         eps: { name: "Strain", symbol: "\\varepsilon", dimension: "Dimensionless", unit: "dimless" }
       },
-      relations: [
+      equations: [
         { id: "eq_t2_sig", name: "Stress", canonicalTex: "\\sigma = \\frac{F}{A}", baseFormula: "sigma = F / A", nodes: ["sigma", "F", "A"] },
         { id: "eq_t2_eps", name: "Strain", canonicalTex: "\\varepsilon = \\frac{\\sigma}{E}", baseFormula: "eps = sigma / E", nodes: ["eps", "sigma", "E"] }
       ],
@@ -1444,7 +1444,7 @@ describe("Hierarchical & Recursive Display Floor Pipeline", () => {
         n_lim: { name: "Slope Margin", symbol: "n_{\\theta}", dimension: "Dimensionless", unit: "dimless" },
         theta_lim: { name: "Slope Limit", symbol: "\\theta_{lim}", dimension: "Angle", unit: "rad" }
       },
-      relations: [{
+      equations: [{
         id: "eq_t3_margin",
         name: "Slope Margin",
         canonicalTex: "n_{\\theta} = \\frac{\\theta_{lim}}{\\theta}",
