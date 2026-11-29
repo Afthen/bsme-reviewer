@@ -155,7 +155,7 @@ test("Load curves instantiate arbitrary interval counts and reconcile operating 
     const instance = topic.instantiate(count, groupCount);
     assert.equal(instance.intervalCount, count);
     assert.equal(instance.groupCount, groupCount);
-    assert.equal(Object.keys(instance.varsDb).filter(key => /^P_\\d+$/.test(key)).length, count);
+    assert.equal(Object.keys(instance.varsDb).filter(key => /^P_\d+$/.test(key)).length, count);
     assert.equal(Object.keys(instance.varsDb).filter(key => key.startsWith("P_individual_max_")).length, groupCount);
     assert.equal(instance.equations.filter(equation => equation.id.startsWith("eq_load_interval_energy__")).length, count);
     assert.ok(instance.equations.some(equation => equation.id === "eq_load_calendar_hours"));
