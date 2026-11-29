@@ -67,15 +67,15 @@ export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
   }),
   defineRelation({
     id: "eq_shaft_cr_omega_d",
-    name: "Dunkerley Critical Angular Speed from Frequency",
-    canonicalTex: "\\omega_D = f_D",
-    formula: "omega_D = f_D"
+    name: "Dunkerley Critical Frequency from Angular Speed",
+    canonicalTex: "f_D = \\omega_D",
+    formula: "f_D = omega_D"
   }),
   defineRelation({
     id: "eq_shaft_cr_nd",
     name: "Dunkerley Critical Speed (RPM)",
-    canonicalTex: "\\omega_D = n_D",
-    formula: "omega_D = n_D"
+    canonicalTex: "n_D = f_D",
+    formula: "n_D = f_D"
   }),
   defineRelation({
     id: "eq_shaft_cr_fop",
