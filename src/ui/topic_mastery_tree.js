@@ -8,9 +8,9 @@ export { getOklabMasteryColor } from "./mastery_colors.js";
 /**
  * src/ui/topic_mastery_tree.js
  *
- * One recursive tree is both the topic review-set selector and the formula
+ * One recursive tree is both the topic review-set selector and the equation
  * mastery view. The generated TOPIC_MANIFEST is the sole source of folder
- * hierarchy; each loaded topic's relation DAG contributes formula leaves.
+ * hierarchy; each loaded topic's canonical equation inventory contributes leaves.
  */
 const collapsedNodes = new Set();
 const expandedNodes = new Set();
