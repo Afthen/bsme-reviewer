@@ -90,7 +90,6 @@ test("Square-thread power screw raising/lowering, efficiency, and self-locking a
   for (const sys of ["SI", "US"]) {
     const s = topic.createSystem({ sys });
     const dScale = sys === "SI" ? 1000 : 1;
-    const torqueScale = sys === "SI" ? 1000 : 1;
     const raiseRatio =
       (s.lead + Math.PI * s.mu * s.d_m) /
       (Math.PI * s.d_m - s.mu * s.lead);
