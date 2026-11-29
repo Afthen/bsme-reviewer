@@ -208,7 +208,7 @@ These are the repository's authoring and maintenance contracts. Some are checked
 - **R17. Respect the mastery lookup contract & recursive Filesystem Ontology.** `getDecayedMastery(eq, topic)` uses the topic's full hierarchy (`Subject` $\to$ `Category` $\to$ nested categories $\to$ `Topic`) for ancestor readiness and prior inheritance. Keep `categoryPath` aligned with the actual parent directories; `getTopicAncestors` walks that path from the topic's nearest parent back toward the subject. Never flatten a nested path to the legacy `category` field in a UI, registry, or mastery consumer.
 - **R17a. One taxonomy, one canonical mastery projection.** In generated-problem mode, the topic selector and mastery visualization are the same recursive tree. `TOPIC_MANIFEST` owns `Subject → category folders → Topic`; each topic's complete `equations` inventory contributes its Formula children, including derivation-only equations. Solver capability does not determine taxonomy membership. Equation metadata never invents or reorders category branches. `summarizeMasteryMaterial` and `combineMasterySummaries` remain the sole aggregation contract: equations marked `mastery: false` remain visible but do not become assessed material; assessable but unassessed equations contribute zero mastery while remaining in the denominator. Evidence coverage stays separate, and conserved child summaries make regrouping invariant. The header checklist remains reserved for MCQ quiz-bank selection.
 - **R17b. Recursive inverse-mastery topic sampling.** Generated-problem selection follows the `TOPIC_MANIFEST` filesystem ontology (`Subject → category folders at arbitrary depth → Topic`) and considers only selected topics. At every sibling set, derive each child's mastery from the canonical material-weighted descendant summary and use normalized selection weights proportional to `1 - mastery`. Descend one branch at a time until reaching a topic; never flatten all selected topics into one global draw. Shared `eq_base_*` material carries weight `phi(-1)`; unique material carries weight `1`. Unassessed material contributes 0% mastery while remaining in the denominator, and coverage remains a separate observed/total count. When every sibling is at 100% mastery, all weakness weights are zero, so use uniform sampling rather than deadlocking; normal mastery decay restores nonzero weakness as scores fall. This is stochastic prioritization, not a hard filter.
-- **R18. Direction-Agnostic Problem Solving.** Topics define only the physical network (`varsDb`, `relations`, `createSystem`). There are zero hardcoded starting points, fixed givens, or static goal lists. An engineer must be able to solve problems forwards, backwards, or diagonally.
+- **R18. Direction-Agnostic Problem Solving.** Topics define only the physical network (`varsDb`, `equations`, `createSystem`). There are zero hardcoded starting points, fixed givens, or static goal lists. An engineer must be able to solve problems forwards, backwards, or diagonally.
 - **R19. Dynamic Per-Problem Deliverables & Cognitive Fading.** Problem goals are determined dynamically at runtime based on topological distance and mastery level. Mastered intermediate steps ($\text{mastery} \ge \text{FADING THRESHOLD}$) are omitted from statement prompts and **literally hidden** from the interactive solution flow, while the active problem's final deliverable always remains active.
 
 ### Derivations & Unit Layout (The Visual Invariants)
@@ -345,11 +345,11 @@ The generated registries are outputs: **do not hand-edit** `src/topics/index.js`
 Export the topic frozen: `export const myTopic = Object.freeze({...});`.
 
 #### Topic Partitioning & Registry Rules:
-- **Single-state graph consistency:** One `createSystem({ sys })` state `S` must satisfy **all** `relations` in a topic simultaneously in a connected graph. Split conflicting geometries, operating assumptions, or empirical-code vs. analytical-theory regimes into separate leaf topics under the appropriate `categoryPath`.
+- **Single-state graph consistency:** One `createSystem({ sys })` state `S` must satisfy **all solver-capable equations** in a topic simultaneously in a connected graph. Split conflicting geometries, operating assumptions, or empirical-code vs. analytical-theory regimes into separate leaf topics under the appropriate `categoryPath`.
 - **Leaf-only barrels:** Never create `index.js` files in `common/` or category folders (`test/run_hygiene_test.js` rejects non-leaf `index.js` and `export *`).
-- **No orphan spreads:** When reusing a shared base schema (`common/*_base_schema.js`), spread **only** the subset of keys actually referenced by the topic's `relations` or `system.js`.
+- **No orphan spreads:** When reusing a shared base schema (`common/*_base_schema.js`), spread **only** the subset of keys actually referenced by the topic's `equations` or `system.js`.
 - **Filesystem and taxonomy must agree:** When `categoryPath` is explicit, it must mirror the category directories between the subject folder and the topic-leaf folder. The last directory containing the leaf `index.js` is the topic, not a category. `scripts/gen_registry.js` validates this contract; do not add a display-only category level that has no matching directory.
-- **Never mutate shared relation objects with topic metadata:** A relation imported from `common/` can be reused by multiple topic leaves. Do not assign `subject`, `category`, `categoryPath`, `topicId`, or `topicTitle` directly onto a relation object. The loader must create a topic-local shallow copy before adding those fields; otherwise whichever topic loads first can contaminate every other topic that shares that equation.
+- **Never mutate shared equation entities with topic metadata:** An equation imported from `common/` can be reused by multiple topic leaves. Do not assign `subject`, `category`, `categoryPath`, `topicId`, or `topicTitle` onto the equation. The generated topic manifest owns that organizational metadata; the equation identity remains shared and topic-agnostic.
 
 ### 4.2 `varsDb` Entry
 
@@ -374,20 +374,42 @@ Export the topic frozen: `export const myTopic = Object.freeze({...});`.
 - `typical: [lo, hi]`: Optional canonical-unit range used by `planProblemUnits` and `makeDraw` (`src/core/unit_sampler.js`) to sample clean givens directly in their planned display unit before `createSystem` runs.
 - **Reserved tokens & uniqueness:** Never use reserved math tokens (`e`, `pi`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sqrt`, `exp`, `ln`, `log`, `abs`) as `varsDb` keys. Every `meta.name` and every entry in `meta.aliases` (length $> 2$, not starting with `\`) must be unique within a topic's `varsDb`.
 - **Coupled deliverable groups:** `COUPLED_VARIABLE_GROUPS` (`src/core/unit_sampler.js`) matches globally by variable key name across all topics and forces shared deliverables (never givens) onto one unit. Register new state-point groups there, and avoid reusing an already-coupled key name unless coupling is intended.
-- **Shared base-relation naming:** Verify exact variable key contracts before importing shared `common/` relations so `varsDb` and `system.js` stay aligned.
+- **Shared base-relation naming:** Verify exact variable key contracts before importing shared `common/` equations so `varsDb` and `system.js` stay aligned.
 
 ### 4.3 Equation Entity
+
+An equation is a canonical mathematical entity. Solver support and derivation participation are optional capabilities, not identity criteria.
+
+Solver-capable equation (normally authored through `defineRelation(...)`):
 
 ```javascript
 {
   id: "eq_diesel_t2",
-  name: "Isentropic Compression Temp",
+  name: "Isentropic Compression Temperature",
   canonicalTex: "T_2 = T_1 r_k^{k-1}",
+  kind: "constitutive",
+  mastery: true,
   baseFormula: "T_2 = T_1 * (r_k^(k - 1))",
   nodes: ["T_2", "T_1", "r_k", "k"],
-  requiredUnits: null              // or { tok: "unit", targetVar: "unit" } for empirical correlations
+  solverCapable: true,
+  requiredUnits: null
 }
 ```
+
+Derivation-only equation (authored through `defineEquation(...)`):
+
+```javascript
+{
+  id: "eq_area_second_moment_definition",
+  name: "Second Moment of Area Definition",
+  canonicalTex: "I = \\int_A y^2\\,dA",
+  kind: "definition",
+  mastery: false,
+  solverCapable: false
+}
+```
+
+Both kinds may carry a `derivation` graph. A derivation references equations by ID and never owns a second copy of their TeX. System variants may carry variant-specific derivations and solver formulas. `topic.solverRelations` is derived from the canonical inventory by `getSolverRelations(equations)`; authors never maintain that projection separately.
 
 **Shared-equation identity rule:** common equations may be referenced by multiple topics as the same object. Topic metadata belongs to `TOPIC_MANIFEST`, never on the equation entity. The loader derives the solver projection without mutating or cloning the canonical equation. Add multi-topic regressions whenever shared equation identity or loading changes.
 
