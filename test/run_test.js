@@ -774,7 +774,7 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
             assert.ok(
               deriv.includes("3.28084") && deriv.includes("32.2") && deriv.includes("9.814"),
               `Derivation must show the explicit ft-to-m conversion when g is in ft/s^2: ${deriv}`
-            );;
+            );
           }
         }
       }
