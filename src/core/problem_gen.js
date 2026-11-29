@@ -18,7 +18,7 @@ import {
 } from "./unit_sampler.js";
 import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dimensions.js";
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
-import { getSolverRelations } from "./equation.js";
+import { getSolverRelations, validateEquationDerivations } from "./equation.js";
 
 export function relationWeaknessWeight(mastery = 0) {
   return Math.max(phi(-7), Math.pow((1 + phi(-6)) - mastery, fib(4)));
@@ -516,6 +516,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     const inst = topic.instantiate(n);
     varsDb = inst.varsDb;
     equations = inst.equations || equations;
+    validateEquationDerivations(equations);
     relations = inst.solverRelations || getSolverRelations(equations);
     createSystem = inst.createSystem;
   }
