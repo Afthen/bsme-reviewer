@@ -160,7 +160,7 @@ The repository is designed around reusable mathematical and software invariants.
 1. **Use generated registries instead of hand-maintained indexes.** Topic leaves and MCQ sets are discovered by `scripts/gen_registry.js`, which generates `src/topics/index.js` and `src/mcq/index.js`. Add content in the supported leaf/set layout, regenerate the registries, and let tests verify discovery. Do not claim constant-time startup or zero central-code changes without measuring the actual loading path.
 2. **Fix root causes, not symptoms.** When a value is unexpected, trace the mathematical or data-contract breakdown at the foundational layer. Avoid per-variable scalar patches, hardcoded string branches, and local exceptions that conceal a general defect. Use `TRACE` when the source of a numeric artifact is unclear.
 3. **Prefer general mathematical representations.** Units are represented through dimensional data and scale/offset semantics. Scale parity, affine temperature companions, and factor-label decompositions should arise from shared unit definitions and algorithms, not duplicated per-topic conversion code.
-4. **Avoid tunnel vision.** Evaluate changes across the relation graph, SI/US/MIXED behavior, numerical evaluation, rendered derivations, and mastery propagation where relevant.
+4. **Avoid tunnel vision.** Evaluate changes across the canonical equation inventory and solver projection, SI/US/MIXED behavior, numerical evaluation, rendered derivations, and mastery propagation where relevant.
 5. **Anti-patterns to avoid:**
    - Do not branch on unit strings (for example, special-case `°F`) to determine physical scale; use registered unit semantics.
    - Do not duplicate hardcoded conversion constants or private scale tables. `definitions.js` and `scales.js` are the relevant shared sources of unit/conversion data.
@@ -204,7 +204,7 @@ These are the repository's authoring and maintenance contracts. Some are checked
 
 ### Mastery, Direction-Agnostic Graphs & Cognitive Fading
 - **R15. No magic numbers in learning logic & Scale-Invariant Fractal Mastery.** Use `phi(n)`, `fib(n)`, `FADING_THRESHOLD`, `snapToFibonacci` from `src/mastery/constants.js`. Mastery attenuation and prior inheritance follow the scale-invariant fractal law: $w(k) = \Phi^{-k} = \text{phi}(-k)$ where $k$ is ancestor depth in the filesystem ontology or topological distance in the problem DAG. No arbitrary category size caps or magic quotas.
-- **R16. Variant-aware planning.** Graph reachability calls must receive the active system context: `canSolveTarget(givens, goal, relations, S)`.
+- **R16. Variant-aware planning.** Graph reachability calls must receive the active system context: `canSolveTarget(givens, goal, solverRelations, S)`.
 - **R17. Respect the mastery lookup contract & recursive Filesystem Ontology.** `getDecayedMastery(eq, topic)` uses the topic's full hierarchy (`Subject` $\to$ `Category` $\to$ nested categories $\to$ `Topic`) for ancestor readiness and prior inheritance. Keep `categoryPath` aligned with the actual parent directories; `getTopicAncestors` walks that path from the topic's nearest parent back toward the subject. Never flatten a nested path to the legacy `category` field in a UI, registry, or mastery consumer.
 - **R17a. One taxonomy, one canonical mastery projection.** In generated-problem mode, the topic selector and mastery visualization are the same recursive tree. `TOPIC_MANIFEST` owns `Subject → category folders → Topic`; each topic's complete `equations` inventory contributes its Formula children, including derivation-only equations. Solver capability does not determine taxonomy membership. Equation metadata never invents or reorders category branches. `summarizeMasteryMaterial` and `combineMasterySummaries` remain the sole aggregation contract: equations marked `mastery: false` remain visible but do not become assessed material; assessable but unassessed equations contribute zero mastery while remaining in the denominator. Evidence coverage stays separate, and conserved child summaries make regrouping invariant. The header checklist remains reserved for MCQ quiz-bank selection.
 - **R17b. Recursive inverse-mastery topic sampling.** Generated-problem selection follows the `TOPIC_MANIFEST` filesystem ontology (`Subject → category folders at arbitrary depth → Topic`) and considers only selected topics. At every sibling set, derive each child's mastery from the canonical material-weighted descendant summary and use normalized selection weights proportional to `1 - mastery`. Descend one branch at a time until reaching a topic; never flatten all selected topics into one global draw. Shared `eq_base_*` material carries weight `phi(-1)`; unique material carries weight `1`. Unassessed material contributes 0% mastery while remaining in the denominator, and coverage remains a separate observed/total count. When every sibling is at 100% mastery, all weakness weights are zero, so use uniform sampling rather than deadlocking; normal mastery decay restores nonzero weakness as scores fall. This is stochastic prioritization, not a hard filter.
@@ -278,7 +278,7 @@ src/
   topics/
     index.js                  Generated topic manifest and topic loaders
     <subject>/<category>/<topic>/  Topic leaf data and implementation (see section 4)
-    <subject>/common/          Shared schemas and relations used by related topics
+    <subject>/common/          Shared schemas and canonical equation entities used by related topics
   ui/
     problem_view.js            Generated-problem display and step checking
     mcq_view.js                MCQ setup, study, exam, timer, and results views
@@ -555,7 +555,7 @@ For shared equations, trace object identity through `compileRelations` and `load
 
 For recursive categorization, create the real category directories first, put the four-file topic leaf below them, and declare the same ordered path in `categoryPath`. Keep `category` equal to the first path segment for legacy consumers. The registry generator validates explicit paths against the filesystem.
 
-The derivation matrix tests graph reachability, inversion, and unit restatement; it does not independently prove a new `system.js` calculation. Add a separate numeric ground-truth regression from hand arithmetic for each new physical model, plus hierarchy/metadata tests when the change affects taxonomy or shared relations. Finish with `npm test`.
+The derivation matrix tests graph reachability, inversion, and unit restatement; it does not independently prove a new `system.js` calculation. Add a separate numeric ground-truth regression from hand arithmetic for each new physical model, plus hierarchy/metadata tests when the change affects taxonomy or shared equation entities. Finish with `npm test`.
 
 New topic leaves should follow the repository's **4-file Domain Architecture** under `src/topics/<subject>/<category_path...>/<topic_name>/` (category folders may be nested to any depth). New material must be mathematically closed, unit-coherent, and independently verifiable against textbook ground truth. The optional `categoryPath` array carries that hierarchy into selectors and the recursive mastery tree; legacy `category` remains the top-level category for compatibility.
 
@@ -825,7 +825,7 @@ node --test test/derivation_matrix_test.js
 | `test/run_test.js` | Main integration/property suite: topic generation, algebra, unit behavior, derivation output, UI integration, mastery, and MCQ helper tests. |
 | `test/run_hygiene_test.js` | Topic/schema hygiene, orphan and duplicate checks, alias collisions, shared-relation rules, and notation constraints. |
 | `test/derivation_matrix_test.js` | Relation/target/system coverage under pairwise unit combinations and seeded generated-problem trials; failures include a `TRACE`-ready case. |
-| `test/couplings_test.js` | Coupling SI/US ground-truth arithmetic, registry/category-path wiring, and per-topic isolation of shared common relations. |
+| `test/couplings_test.js` | Coupling SI/US ground-truth arithmetic, registry/category-path wiring, and per-topic isolation of shared common equation entities. |
 | `test/matrix_worker.js`, `test/matrix_helpers.js` | Worker and shared helpers used by matrix coverage; not standalone user-facing features. |
 | `test/latex_oracle.js`, `test/validator.js` | Numerical LaTeX oracle and topic/equation validation helpers. |
 | `test/ctx_test.js` | Context directive parsing, READ/OUTLINE/GREP behavior, exact and regex search, fuzzy typo matching/ranking, scope ranges, budgets, caching, and registry sections. |
