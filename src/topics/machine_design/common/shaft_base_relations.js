@@ -9,8 +9,8 @@ import { defineRelation } from "../../../core/relation_builder.js";
 export const EQ_BASE_SHAFT_OMEGA = defineRelation({
   id: "eq_base_shaft_omega",
   name: "Shaft Angular Velocity from RPM",
-  canonicalTex: "\\omega = 2\\pi n",
-  formula: "omega = 2 * pi * n_op"
+  canonicalTex: "\\omega = n",
+  formula: "omega = n_op"
 });
 
 export const EQ_BASE_SHAFT_POWER = defineRelation({
