@@ -55,11 +55,11 @@ export function createCombustionSystem({ sys = "SI" } = {}) {
     m_air_st,m_air,AFR_st,AFR,excess_air_ratio,m_f,HV,Q_f
   };
   const usUnits = {
-    n_fuel:"lbmol/s",n_O2_st:"lbmol/s",n_O2_act:"lbmol/s",n_N2_act:"lbmol/s",
-    n_CO2:"lbmol/s",n_H2O:"lbmol/s",n_SO2:"lbmol/s",n_O2_ex:"lbmol/s",n_dry:"lbmol/s",
+    n_fuel:"lbmol/s",n_O2_st:"lbmol/s",n_O2_act:"lbmol/s",n_N2_st:"lbmol/s",n_N2_act:"lbmol/s",
+    n_CO2:"lbmol/s",n_H2O:"lbmol/s",n_SO2:"lbmol/s",n_O2_ex:"lbmol/s",n_dry:"lbmol/s",n_wet:"lbmol/s",
     M_C:"lb_m/lbmol",M_H:"lb_m/lbmol",M_O:"lb_m/lbmol",M_S:"lb_m/lbmol",
     M_O2:"lb_m/lbmol",M_N2:"lb_m/lbmol",M_fuel:"lb_m/lbmol",
-    m_air:"lb_m/s",m_f:"lb_m/s",HV:"Btu/lb_m",Q_f:"Btu/s"
+    m_air_st:"lb_m/s",m_air:"lb_m/s",m_f:"lb_m/s",HV:"Btu/lb_m",Q_f:"Btu/s"
   };
   return projectPowerplantSystem(COMBUSTION_VARS_DB,values,sys,usUnits);
 }
