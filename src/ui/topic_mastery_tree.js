@@ -74,7 +74,18 @@ export function buildTopicMasteryTree(manifest = [], topics = []) {
       { topicId: entry.id }
     );
     topicNode.topicIds = [entry.id];
-    topicNode.topic = topicsById.get(entry.id) || null;
+    const equationProjection = topicsById.get(entry.id);
+    topicNode.topic = equationProjection
+      ? {
+          ...equationProjection,
+          title: entry.title || equationProjection.title || entry.id,
+          subject: entry.subject || equationProjection.subject || null,
+          category: entry.category ?? equationProjection.category ?? null,
+          categoryPath: Array.isArray(entry.categoryPath)
+            ? entry.categoryPath
+            : (equationProjection.categoryPath || [])
+        }
+      : null;
 
     const seenRelations = new Set();
     for (const equation of topicNode.topic?.equations || topicNode.topic?.relations || []) {
