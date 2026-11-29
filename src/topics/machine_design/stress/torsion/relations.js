@@ -5,13 +5,15 @@
  */
 
 import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
-import { defineFormula } from "../../../../core/formula_catalog.js";
+import { defineEquation } from "../../../../core/equation.js";
 
 
-const TORSION_FOUNDATION_FORMULAS = Object.freeze([
-  defineFormula({
+const TORSION_FOUNDATION_EQUATIONS = Object.freeze([
+  defineEquation({
     id: "eq_torsion_kinematic_shear_strain",
     name: "Circular-Shaft Shear-Strain Kinematics",
+    kind: "definition",
+    mastery: false,
     canonicalTex: "\\gamma(\\rho) = \\frac{\\rho\\theta}{L_1}"
   }),
   defineFormula({
@@ -100,7 +102,7 @@ export const TORSION_RELATIONS = compileRelations([
     name: "Solid Circular Polar Moment of Inertia",
     canonicalTex: "J_1 = \\frac{\\pi d_1^4}{32}",
     formula: "J_1 = (pi * (d_1^4)) / 32",
-    formulaDerivation: {
+    derivation: {
       title: "Deriving the polar moment for a solid circular section",
       introduction: "Build the solid-circle result from the polar-area definition and the geometry of a differential annulus.",
       assumptions: [
@@ -111,7 +113,7 @@ export const TORSION_RELATIONS = compileRelations([
         {
           label: "Start with the definition of polar second moment of area",
           explanation: "The polar moment weights every cross-sectional area element by the square of its distance from the shaft axis.",
-          formulaId: "eq_torsion_polar_moment_definition"
+          equationId: "eq_torsion_polar_moment_definition"
         },
         {
           label: "Express a differential ring's area",
@@ -368,7 +370,7 @@ export const TORSION_RELATIONS = compileRelations([
   })
 ]);
 
-export const TORSION_FORMULA_CATALOG = Object.freeze([
+export const TORSION_EQUATIONS = Object.freeze([
   ...TORSION_RELATIONS,
   ...TORSION_FOUNDATION_FORMULAS
 ]);
