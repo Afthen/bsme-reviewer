@@ -142,32 +142,32 @@ export const TORSION_RELATIONS = compileRelations([
         {
           label: "Express a differential ring's area",
           explanation: "A thin annulus has circumference 2πρ and thickness dρ.",
-          formulaId: "eq_torsion_annular_area_element"
+          equationId: "eq_torsion_annular_area_element"
         },
         {
           label: "Substitute the annular area element and integrate to the outer radius",
           explanation: "The solid circle spans from the axis to r_1.",
-          formulaId: "eq_torsion_solid_polar_integral"
+          equationId: "eq_torsion_solid_polar_integral"
         },
         {
           label: "Evaluate the radial integral",
           explanation: "Integrating ρ³ from zero to r_1 gives the radius form.",
-          formulaId: "eq_torsion_solid_polar_eval_radius"
+          equationId: "eq_torsion_solid_polar_eval_radius"
         },
         {
           label: "Use the repository's radius-diameter relation",
           explanation: "Replace r_1 with the solid-circle outer radius d_1/2.",
-          formulaId: "eq_stress_tor_solid_rad"
+          equationId: "eq_stress_tor_solid_rad"
         },
         {
           label: "Substitute the radius and simplify",
           explanation: "This is the diameter expression immediately before simplification.",
-          formulaId: "eq_torsion_solid_polar_substitution"
+          equationId: "eq_torsion_solid_polar_substitution"
         },
         {
           label: "Obtain the repository's canonical solid-circle formula",
           explanation: "Simplifying the fourth power gives the relation used by the topic solver.",
-          formulaId: "eq_stress_tor_solid_j"
+          equationId: "eq_stress_tor_solid_j"
         }
       ]
     }
@@ -177,7 +177,7 @@ export const TORSION_RELATIONS = compileRelations([
     name: "Solid Polar Section Modulus",
     canonicalTex: "Z_{p1} = \\frac{\\pi d_1^3}{16}",
     formula: "Z_p1 = (pi * (d_1^3)) / 16",
-    formulaDerivation: {
+    derivation: {
       title: "Deriving the polar section modulus of a solid circular shaft",
       introduction: "The polar section modulus combines the section's polar moment with its outer-fiber radius.",
       assumptions: ["The cross-section is a solid circle of diameter d_1."],
@@ -185,27 +185,27 @@ export const TORSION_RELATIONS = compileRelations([
         {
           label: "Start with the polar section modulus definition",
           explanation: "The section modulus is the polar moment divided by the distance to the outermost fiber.",
-          formulaId: "eq_torsion_polar_section_modulus_definition"
+          equationId: "eq_torsion_polar_section_modulus_definition"
         },
         {
           label: "Use the solid-circle polar moment already defined in this topic",
           explanation: "The area geometry has already been reduced to the canonical solid-circle polar moment.",
-          formulaId: "eq_stress_tor_solid_j"
+          equationId: "eq_stress_tor_solid_j"
         },
         {
           label: "Use the solid-circle outer radius",
           explanation: "The outer-fiber distance is half the diameter.",
-          formulaId: "eq_stress_tor_solid_rad"
+          equationId: "eq_stress_tor_solid_rad"
         },
         {
           label: "Substitute the existing geometric relations",
           explanation: "Insert J_1 = πd_1⁴/32 and r_1 = d_1/2.",
-          formulaId: "eq_torsion_solid_section_modulus_substitution"
+          equationId: "eq_torsion_solid_section_modulus_substitution"
         },
         {
           label: "Simplify to the canonical section modulus",
           explanation: "Cancel one diameter factor and reduce the numerical coefficient.",
-          formulaId: "eq_stress_tor_solid_zp"
+          equationId: "eq_stress_tor_solid_zp"
         }
       ]
     }
@@ -233,7 +233,7 @@ export const TORSION_RELATIONS = compileRelations([
     name: "Solid Torsional Shear Stress (Tr/J)",
     canonicalTex: "\\tau_1 = \\frac{T_1 r_1}{J_1}",
     formula: "tau_1 = (T_1 * r_1) / J_1",
-    formulaDerivation: {
+    derivation: {
       title: "Deriving the circular-shaft torsion formula from elasticity and equilibrium",
       introduction: "The stress relation follows from deformation kinematics, the linear-elastic shear law, and torque equilibrium.",
       assumptions: [
@@ -246,42 +246,42 @@ export const TORSION_RELATIONS = compileRelations([
         {
           label: "1. Kinematics: relate shear strain to the twist",
           explanation: "A point at radius ρ moves tangentially by ρθ over length L_1, so its shear strain is proportional to ρ.",
-          formulaId: "eq_torsion_kinematic_shear_strain"
+          equationId: "eq_torsion_kinematic_shear_strain"
         },
         {
           label: "2. Constitutive law: apply Hooke's law in shear",
           explanation: "Within the linear-elastic range, shear stress is the shear modulus times engineering shear strain.",
-          formulaId: "eq_torsion_shear_hookes_law"
+          equationId: "eq_torsion_shear_hookes_law"
         },
         {
           label: "3. Equilibrium: express the applied torque as a stress resultant",
           explanation: "Each area element contributes a moment equal to its shear stress times its radius.",
-          formulaId: "eq_torsion_torque_resultant"
+          equationId: "eq_torsion_torque_resultant"
         },
         {
           label: "4. Substitute the elastic stress distribution into equilibrium",
           explanation: "Using the kinematic and constitutive relations makes G_1θ/L_1 constant over the cross-section.",
-          formulaId: "eq_torsion_substituted_torque_integral"
+          equationId: "eq_torsion_substituted_torque_integral"
         },
         {
           label: "5. Identify the polar second moment of area",
           explanation: "The remaining area integral is exactly the polar second moment J_1.",
-          formulaId: "eq_torsion_polar_moment_definition"
+          equationId: "eq_torsion_polar_moment_definition"
         },
         {
           label: "6. Obtain the torque-twist relation",
           explanation: "Replace the integral with J_1 to relate torque to twist.",
-          formulaId: "eq_torsion_integrated_torque_twist"
+          equationId: "eq_torsion_integrated_torque_twist"
         },
         {
           label: "7. Eliminate twist per unit length",
           explanation: "Solving the torque-twist relation for G_1θ/L_1 and substituting into the local stress law gives the radial stress distribution.",
-          formulaId: "eq_torsion_stress_distribution"
+          equationId: "eq_torsion_stress_distribution"
         },
         {
           label: "8. Evaluate at the outer surface",
           explanation: "At the outer fiber ρ = r_1, the stress reaches its maximum; this is the existing solid-shaft relation used by the topic.",
-          formulaId: "eq_stress_tor_solid_stress_j"
+          equationId: "eq_stress_tor_solid_stress_j"
         }
       ]
     }
@@ -291,7 +291,7 @@ export const TORSION_RELATIONS = compileRelations([
     name: "Solid Torsional Shear Stress (T/Zp)",
     canonicalTex: "\\tau_1 = \\frac{T_1}{Z_{p1}}",
     formula: "tau_1 = T_1 / Z_p1",
-    formulaDerivation: {
+    derivation: {
       title: "Deriving the section-modulus form of torsional stress",
       introduction: "The compact T/Z_p form follows directly from the existing outer-fiber stress relation and the definition of polar section modulus.",
       assumptions: ["The shaft is circular and follows the linear-elastic torsion model."],
@@ -299,17 +299,17 @@ export const TORSION_RELATIONS = compileRelations([
         {
           label: "Start with the existing outer-fiber torsional stress relation",
           explanation: "The solid-shaft relation gives maximum stress at the outer radius.",
-          formulaId: "eq_stress_tor_solid_stress_j"
+          equationId: "eq_stress_tor_solid_stress_j"
         },
         {
           label: "Define the polar section modulus",
           explanation: "Collect J_1/r_1 into the geometric section modulus.",
-          formulaId: "eq_torsion_polar_section_modulus_definition"
+          equationId: "eq_torsion_polar_section_modulus_definition"
         },
         {
           label: "Substitute the definition",
           explanation: "Replacing J_1/r_1 with Z_{p1} gives the alternate form already used by this topic.",
-          formulaId: "eq_stress_tor_solid_stress_zp"
+          equationId: "eq_stress_tor_solid_stress_zp"
         }
       ]
     }
