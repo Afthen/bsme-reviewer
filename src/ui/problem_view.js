@@ -14,7 +14,7 @@ import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
 import { unitToTex } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
 import {
-  recordAttempt, penalizeAncestors, reinforceAncestors, advanceProblemClock, phi
+  recordAttempt, penalizeAncestors, reinforceAncestors, phi
 } from "../mastery/index.js";
 import { attachTooltips } from "./carousel_view.js";
 import { attachUnitClicks } from "./unit_click_view.js";
@@ -32,18 +32,30 @@ function resolveMeta(varKey, varsDb = {}) {
 
 // A faded prerequisite can support a real transfer-of-learning observation,
 // but it should only be counted once within a generated problem.
-function applyAncestorFeedback(activeProblem, ancestorEqIds, success, topicScope) {
-  if (!Array.isArray(ancestorEqIds) || ancestorEqIds.length === 0) return;
+function applyAncestorFeedback(activeProblem, ancestorFeedback, success, topicScope) {
+  if (!Array.isArray(ancestorFeedback) || ancestorFeedback.length === 0) return;
   if (!(activeProblem._masteryFeedbackIds instanceof Set)) {
     activeProblem._masteryFeedbackIds = new Set();
   }
 
-  const unseenIds = ancestorEqIds.filter(id => !activeProblem._masteryFeedbackIds.has(id));
-  unseenIds.forEach(id => activeProblem._masteryFeedbackIds.add(id));
-  if (unseenIds.length === 0) return;
+  const byId = new Map();
+  for (const entry of ancestorFeedback) {
+    const id = typeof entry === "string" ? entry : (entry?.id || entry?.masteryId);
+    if (!id) continue;
+    const weight = typeof entry === "string"
+      ? 1
+      : (Number.isFinite(entry.weight) ? Math.max(0, entry.weight) : 1);
+    const prior = byId.get(id);
+    if (!prior || weight > prior.weight) byId.set(id, { id, weight });
+  }
 
-  if (success) reinforceAncestors(unseenIds, topicScope);
-  else penalizeAncestors(unseenIds, topicScope);
+  const unseen = [...byId.values()]
+    .filter(entry => !activeProblem._masteryFeedbackIds.has(entry.id));
+  unseen.forEach(entry => activeProblem._masteryFeedbackIds.add(entry.id));
+  if (unseen.length === 0) return;
+
+  if (success) reinforceAncestors(unseen, topicScope);
+  else penalizeAncestors(unseen, topicScope);
 }
 
 export function renderProblemView(activeProblem, relations = [], topicId = "spur_gears", equations = []) {
@@ -233,7 +245,6 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
   const val = parseFloat(sanitized);
   if (!Number.isFinite(val)) return;
 
-  advanceProblemClock(activeProblem, topicScope);
   const meta = resolveMeta(step.targetVar, activeProblem.varsDb);
   const expected = step.expectedVal;
   let tol;
@@ -271,7 +282,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
       }
     });
 
-    applyAncestorFeedback(activeProblem, step.fadedAncestorEqIds || [], true, topicScope);
+    applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], true, topicScope);
     document.getElementById(`step-item-${idx}`).classList.add("open");
   } else {
     step.draftValue = raw;
@@ -290,7 +301,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
       }
     });
 
-    applyAncestorFeedback(activeProblem, step.fadedAncestorEqIds || [], false, topicScope);
+    applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], false, topicScope);
     setTimeout(() => inputEl.classList.remove("shake-trigger"), 400);
   }
 
@@ -311,7 +322,7 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations) {
   step.userVal = step.expectedVal;
   delete step.draftValue;
   const topicScope = activeProblem.topicId || "common";
-  advanceProblemClock(activeProblem, topicScope);
+
   const isSciStep = Boolean(
     activeProblem.sciVars?.has(step.targetVar) ||
     (typeof step.expectedVal === "number" && step.expectedVal !== 0 && !displayFloorOk(step.expectedVal))
@@ -333,7 +344,7 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations) {
     }
   });
 
-  applyAncestorFeedback(activeProblem, step.fadedAncestorEqIds || [], false, topicScope);
+  applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], false, topicScope);
   document.getElementById(`step-item-${idx}`).classList.add("open");
 
   refreshStepDerivations(activeProblem, relations);

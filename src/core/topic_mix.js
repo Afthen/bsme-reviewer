@@ -1,79 +1,45 @@
 /**
  * src/core/topic_mix.js
- * Cross-topic weak-point targeting for generated-problem review sessions.
+ * Material-conserving probabilistic weak-point selection through the taxonomy.
  *
- * Topic selection follows the generated filesystem ontology:
- *   Subject -> category folders (at arbitrary depth) -> Topic.
- *
- * At each sibling set, selection weight is the complement of descendant
- * material mastery. The selector descends one branch at a time rather than
- * flattening all selected topics into a global pool.
+ * Shared mastery identities contribute once globally, with material shares
+ * recombined before recursive probabilities are derived from remaining weakness.
  */
-import { phi } from "../mastery/constants.js";
 import {
   relationMaterialWeight,
   summarizeMasteryMaterial,
   combineMasterySummaries
 } from "../mastery/aggregation.js";
+import {
+  normalizeSelectionMasses,
+  sampleCategoricalIndex
+} from "../mastery/statistics.js";
 
-/**
- * Effective share of one relation in a topic's material aggregate.
- * @param {object} eq relation object
- * @returns {number} 1 for unique material, phi(-1) for shared eq_base_* material
- */
-export function relationShare(eq) {
-  return relationMaterialWeight(eq);
+/** Material allocated to one topic leaf for a relation. */
+export function relationShare(equation, topic = null) {
+  return relationMaterialWeight(equation, topic);
 }
 
-/**
- * Size-normalized mean weakness of a topic's material.
- * Returns the canonical material-weighted weakness (1 - mastery) for one topic.
- * The selector and sidebar use the same underlying mastery aggregation.
- * @param {Array} relations topic.equations
- * @param {Function} getMastery relation -> decayed mastery
- * @returns {number} mean relation weakness weight
- */
-export function topicScore(relations = [], getMastery = () => 0) {
-  const summary = summarizeMasteryMaterial(relations, getMastery);
-  return summary.materialWeight > 0 ? 1 - summary.score : 0;
-}
-
-/**
- * Convert sibling mastery values to normalized inverse-mastery probabilities.
- *
- * Each input is a mastery fraction in [0, 1]. Thus 0% contributes weight 1
- * and 100% contributes weight 0. If every sibling is fully mastered, all
- * weakness weights are zero; uniform fallback preserves liveness while normal
- * mastery decay eventually makes the weights nonzero again.
- */
-export function inverseMasteryProbabilities(masteries = []) {
-  if (!Array.isArray(masteries) || masteries.length === 0) return [];
-  const weights = masteries.map(value => {
-    const raw = typeof value === "number"
-      ? value
-      : (value && typeof value === "object" ? value.score : 0);
-    const mastery = Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 0;
-    return 1 - mastery;
-  });
-  const total = weights.reduce((sum, weight) => sum + weight, 0);
-  return total > 0
-    ? weights.map(weight => weight / total)
-    : masteries.map(() => 1 / masteries.length);
-}
-
-/**
- * Summarize one topic using the same material aggregator as the mastery tree.
- */
-function topicMasteryStats(topic, getMasteryFor) {
-  const candidate = getMasteryFor(topic);
-  const getMastery = typeof candidate === "function" ? candidate : () => 0;
-  const material = (Array.isArray(topic.equations) ? topic.equations : [])
-    .map(equation => ({ equation, topic }));
-  return summarizeMasteryMaterial(material, getMastery);
+/** Expected pooled weakness for one topic's assessable formula material. */
+export function topicScore(relations = [], getMastery = () => 0, topic = null) {
+  const material = relations.map(equation => ({
+    equation,
+    topic,
+    materialWeight: relationMaterialWeight(equation, topic)
+  }));
+  const summary = summarizeMasteryMaterial(material, getMastery);
+  return summary.materialWeight > 0 ? 1 - summary.score : 0.5;
 }
 
 function makeNode(id, type, topic = null) {
-  return { id, type, topic, children: [], childMap: new Map(), mastery: 0, masterySummary: null };
+  return {
+    id,
+    type,
+    topic,
+    children: [],
+    childMap: new Map(),
+    masterySummary: null
+  };
 }
 
 function getOrCreateChild(parent, key, id, type) {
@@ -86,23 +52,75 @@ function getOrCreateChild(parent, key, id, type) {
   return child;
 }
 
+function resolverFor(topic, getMasteryFor) {
+  const candidate = getMasteryFor(topic);
+  return typeof candidate === "function" ? candidate : () => 0.5;
+}
+
+function metadataWeights(materialManifest = []) {
+  const result = new Map();
+  for (const entry of Array.isArray(materialManifest) ? materialManifest : []) {
+    if (!entry || typeof entry.id !== "string") continue;
+    const equations = new Map();
+    for (const equation of Array.isArray(entry.equations) ? entry.equations : []) {
+      if (!equation || equation.mastery === false) continue;
+      const key = equation.masteryId || equation.id;
+      if (key && !equations.has(key) && Number(equation.materialWeight) > 0) {
+        equations.set(key, equation.materialWeight);
+      }
+    }
+    result.set(entry.id, equations);
+  }
+  return result;
+}
+
+function topicMaterial(topic, weightsByTopic) {
+  const weights = weightsByTopic.get(topic.id);
+  return (Array.isArray(topic.equations) ? topic.equations : [])
+    .filter(equation => equation && equation.mastery !== false)
+    .map(equation => {
+      const key = equation.masteryId || equation.id;
+      const projectedWeight = weights?.get(key);
+      return {
+        equation,
+        topic,
+        ...(Number.isFinite(projectedWeight)
+          ? { materialWeight: projectedWeight }
+          : { materialWeight: relationMaterialWeight(equation, topic) })
+      };
+    });
+}
+
 /**
- * Build a selection tree from the generated taxonomy and the currently
- * selected, loaded topic objects. Registry metadata owns every hierarchy edge.
+ * Build the recursive selection tree. A shared identity has one evidence
+ * posterior and one mastery value wherever it appears in the taxonomy.
  */
-function buildSelectionTree(topics, manifest, getMasteryFor) {
+function buildSelectionTree(topics, manifest, getMasteryFor, materialManifest) {
   const manifestById = new Map(
     (Array.isArray(manifest) ? manifest : [])
       .filter(entry => entry && typeof entry.id === "string")
       .map(entry => [entry.id, entry])
   );
-  const root = makeNode("root", "root");
+  const weightsByTopic = metadataWeights(materialManifest);
+  const resolvers = new Map();
+  const materials = new Map();
   const addedTopics = new Set();
+  const processedTopics = new Set();
 
   for (const topic of topics) {
     if (!topic || typeof topic.id !== "string" || addedTopics.has(topic.id)) continue;
     addedTopics.add(topic.id);
+    const resolver = resolverFor(topic, getMasteryFor);
+    resolvers.set(topic.id, resolver);
+    const material = topicMaterial(topic, weightsByTopic);
+    materials.set(topic.id, material);
 
+  }
+
+  const root = makeNode("root", "root");
+  for (const topic of topics) {
+    if (!topic || typeof topic.id !== "string" || !addedTopics.has(topic.id) || processedTopics.has(topic.id)) continue;
+    processedTopics.add(topic.id);
     const metadata = manifestById.get(topic.id) || topic;
     const subject = String(metadata.subject || topic.subject || "General Engineering").trim()
       || "General Engineering";
@@ -128,69 +146,92 @@ function buildSelectionTree(topics, manifest, getMasteryFor) {
       subjectNode, `topic:${topic.id}`, `topic:${topic.id}`, "topic"
     );
     leaf.topic = topic;
-    const summary = topicMasteryStats(topic, getMasteryFor);
-    leaf.masterySummary = summary;
-    leaf.mastery = summary.score;
+
+    const material = materials.get(topic.id) || [];
+    const resolver = resolvers.get(topic.id) || (() => 0.5);
+    leaf.masterySummary = summarizeMasteryMaterial(material, resolver);
+    // The selection transform uses the same expected mastery as the UI.
   }
 
-  // Post-order pooling conserves descendant material weights at every depth.
   function summarizeBranch(node) {
     if (node.type === "topic") return node;
     for (const child of node.children) summarizeBranch(child);
     node.masterySummary = combineMasterySummaries(
       node.children.map(child => child.masterySummary)
     );
-    node.mastery = node.masterySummary.score;
-    return node;
+     return node;
   }
 
   summarizeBranch(root);
   return root;
 }
 
+/**
+ * Normalize sibling branches by extensive unmastered material. Because child
+ * material partitions parent material, conditional probabilities telescope
+ * down the hierarchy and remain invariant under arbitrary regrouping.
+ */
+function childProbabilities(children) {
+  return normalizeSelectionMasses(
+    children.map(child => child.masterySummary?.weaknessMass || 0),
+    children.map(child => child.masterySummary?.materialWeight || 0)
+  );
+}
+
 function sampleChild(children, rng) {
   if (!children.length) return null;
   if (children.length === 1) return children[0];
+  const index = sampleCategoricalIndex(childProbabilities(children), rng);
+  return index >= 0 ? children[index] : null;
+}
 
-  const probabilities = inverseMasteryProbabilities(
-    children.map(child => child.mastery)
-  );
-  const drawValue = Number(rng());
-  const draw = Number.isFinite(drawValue)
-    ? Math.min(1 - Number.EPSILON, Math.max(0, drawValue))
-    : 0;
-  let threshold = draw;
+/** Deterministic topic probabilities implied by the recursive selection law. */
+export function getTopicSelectionDistribution(
+  topics = [],
+  getMasteryFor = () => () => 0.5,
+  manifest = [],
+  materialManifest = []
+) {
+  if (!Array.isArray(topics) || topics.length === 0) return [];
+  const tree = buildSelectionTree(topics, manifest, getMasteryFor, materialManifest);
+  const distribution = [];
 
-  for (let index = 0; index < children.length; index++) {
-    threshold -= probabilities[index];
-    if (threshold < 0 || index === children.length - 1) return children[index];
+  function collect(node, inheritedProbability) {
+    if (node.type === "topic") {
+      distribution.push({
+        topic: node.topic,
+        topicId: node.topic?.id || node.id,
+        probability: inheritedProbability
+      });
+      return;
+    }
+    const probabilities = childProbabilities(node.children || []);
+    node.children.forEach((child, index) => {
+      collect(child, inheritedProbability * (probabilities[index] || 0));
+    });
   }
-  return children[children.length - 1];
+
+  collect(tree, 1);
+  return distribution;
 }
 
 /**
- * Pick a topic by recursively following inverse-mastery probabilities through
- * Subject -> category folders -> Topic. Branch mastery is aggregated from all
- * descendant relation material, with shared relations discounted by relationShare.
- *
- * @param {Array} topics selected, loaded topic objects
- * @param {Function} getMasteryFor topic -> (relation -> mastery)
- * @param {Array} manifest generated TOPIC_MANIFEST entries
- * @param {Function} rng random generator returning [0, 1)
- * @returns {object|null} selected topic, or null for an empty pool
+ * Select by recursively sampling Subject -> arbitrary category depth -> Topic.
+ * The fifth argument is the generated per-topic equation/material projection.
  */
 export function pickWeakestTopic(
   topics = [],
-  getMasteryFor = () => () => 0,
+  getMasteryFor = () => () => 0.5,
   manifest = [],
-  rng = Math.random
+  rng = Math.random,
+  materialManifest = []
 ) {
   if (!Array.isArray(topics) || topics.length === 0) return null;
-  const tree = buildSelectionTree(topics, manifest, getMasteryFor);
+  const tree = buildSelectionTree(
+    topics, manifest, getMasteryFor, materialManifest
+  );
   let node = tree;
 
-  // Iterative descent has the same semantics as recursive branch selection
-  // without making runtime stack depth depend on taxonomy depth.
   while (node.children.length > 0) {
     node = sampleChild(node.children, rng);
     if (!node) return null;

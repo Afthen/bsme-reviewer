@@ -10,6 +10,10 @@ import {
   buildTopicMasteryTree,
   summarizeTopicMasteryTree
 } from "../src/ui/topic_mastery_tree.js";
+import { buildEquationMaterialProjection, formulaComplexity } from "../src/mastery/material.js";
+import {
+  configureMasteryModel, configureMasteryPool, loadMastery, recordAttempt, getMasteryDetails
+} from "../src/mastery/index.js";
 
 const read = path => fs.readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -101,37 +105,52 @@ test("loadTopics imports only requested leaves", async () => {
   assert.ok(await loadTopic(selected.id));
 });
 
-test("shared formula identities retain topic-specific mastery context once per topic leaf", () => {
+test("shared formula identities use one posterior while allocated material remains conserved", () => {
   const shared = {
-    id: "eq_base_shared",
-    masteryId: "eq_base_shared",
+    id: "eq_base_architecture_shared",
+    masteryId: "eq_base_architecture_shared",
     name: "Shared equation",
-    baseFormula: "a=b"
+    canonicalTex: "a = b",
+    baseFormula: "a = b"
   };
-  const formulaProjection = [
+  const projection = buildEquationMaterialProjection([
     { id: "topic_a", equations: [shared] },
     { id: "topic_b", equations: [shared] }
-  ];
+  ]);
+  configureMasteryModel(projection.topics);
+  configureMasteryPool(projection.topics);
+  loadMastery();
+  recordAttempt(shared, true, "topic_a");
+
+  const fromA = getMasteryDetails(shared, "topic_a");
+  const fromB = getMasteryDetails(shared, "topic_b");
+  assert.equal(fromA.score, fromB.score);
+  assert.equal(fromA.posteriorAlpha, fromB.posteriorAlpha);
+  assert.equal(fromA.attempts, 1);
+  assert.equal(fromB.attempts, 1);
+
+  const shareA = projection.topics[0].equations[0].materialWeight;
+  const shareB = projection.topics[1].equations[0].materialWeight;
+  assert.ok(Math.abs(shareA + shareB - formulaComplexity(shared)) < 1e-9);
+
   const manifest = [
     { id: "topic_a", title: "Topic A", subject: "Engineering", categoryPath: [] },
     { id: "topic_b", title: "Topic B", subject: "Engineering", categoryPath: [] }
   ];
-  const tree = buildTopicMasteryTree(manifest, formulaProjection);
+  const tree = buildTopicMasteryTree(manifest, projection.topics);
   const seen = [];
-  const summaries = summarizeTopicMasteryTree(tree, (relation, topic) => {
-    assert.strictEqual(relation, shared);
+  const summaries = summarizeTopicMasteryTree(tree, (equation, topic) => {
     seen.push(topic.id);
-    return {
-      score: topic.id === "topic_a" ? 0.25 : 0.75,
-      hasAttempts: true
-    };
+    return getMasteryDetails(equation, topic);
   });
-
   assert.deepEqual(seen.sort(), ["topic_a", "topic_b"]);
-  assert.equal(summaries.get("topic:topic_a").score, 0.25);
-  assert.equal(summaries.get("topic:topic_b").score, 0.75);
+  assert.equal(summaries.get("topic:topic_a").score, summaries.get("topic:topic_b").score);
+  const subject = summaries.get("subject:Engineering");
+  assert.equal(subject.total, 1, "shared identities count once at the common ancestor");
+  assert.ok(Math.abs(subject.materialWeight - formulaComplexity(shared)) < 1e-12);
+  assert.ok(Math.abs(subject.variance - fromA.posteriorVariance) < 1e-12,
+    "shared topic references are perfectly correlated, not independent copies");
 });
-
 test("variadic spring topics reuse the same canonical equation entities", async () => {
   const [series, parallel] = await Promise.all([
     loadTopic("springs_series"),

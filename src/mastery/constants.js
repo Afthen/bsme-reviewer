@@ -51,15 +51,13 @@ export const PHI_INV8 = phi(-8);
  */
 export const FADING_THRESHOLD = 1 - phi(-3);
 
-// A neutral prior prevents one observation from being mistaken for mastery.
-// Six pseudo-observations give the estimate time to stabilize while allowing
-// sustained, consistent performance to cross the fading threshold.
+// The flat MCQ bank retains its independent calibration. Generated engineering
+// formulas use the complexity-derived Beta prior in src/mastery/engine.js.
 export const MASTERY_PRIOR_MEAN = 0.5;
 export const MASTERY_PRIOR_STRENGTH = 6;
 
 // Complexity scaling constants (Fibonacci steps for graph unrolling)
 export const FIB_STEPS = [0, 1, 2, 3, 5, 8, 21];
-export const MAX_HISTORY = 21;
 
 export const FIB_2 = fib(3);  // 2
 export const FIB_3 = fib(4);  // 3

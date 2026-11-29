@@ -97,7 +97,7 @@ export function buildTopicMasteryTree(manifest = [], topics = []) {
         `formula:${entry.id}:${masteryKey}`,
         equation.name || equation.id || "Unnamed formula",
         "formula",
-        { equation, topic: topicNode.topic }
+        { equation, topic: topicNode.topic, materialWeight: equation.materialWeight }
       ));
     }
   }
@@ -129,7 +129,7 @@ export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
     let summary;
     if (node.type === "formula") {
       summary = summarizeMasteryMaterial(
-        [{ equation: node.equation, topic: node.topic }],
+        [{ equation: node.equation, topic: node.topic, materialWeight: node.materialWeight }],
         getMastery
       );
     } else {
@@ -291,12 +291,14 @@ export function renderTopicMasteryTree(container, options = {}) {
     percentage.textContent = node.type === "formula"
       ? (summary.hasEvidence ? `${Math.round(summary.score * 100)}%` : "—")
       : (summary.total > 0
-        ? `${Math.round(summary.score * 100)}% · ${summary.observed}/${summary.total}`
+        ? (summary.hasEvidence
+          ? `${Math.round(summary.score * 100)}% · ${summary.observed}/${summary.total}`
+          : `— · 0/${summary.total}`)
         : "—");
     percentage.title = node.type === "formula"
       ? (summary.hasEvidence ? `${summary.attempts ?? "Some"} observations` : "Not yet assessed")
       : (summary.total > 0
-        ? `${summary.observed} of ${summary.total} formulas assessed; unassessed material contributes 0% to aggregate mastery`
+        ? `${summary.observed} of ${summary.total} formulas assessed; unassessed formulas retain their neutral prior estimate`
         : "No formula material");
     row.appendChild(percentage);
     wrapper.appendChild(row);

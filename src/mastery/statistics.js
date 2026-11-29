@@ -1,0 +1,158 @@
+/**
+ * src/mastery/statistics.js
+ * Beta evidence summaries and posterior sampling for mastery decisions.
+ */
+
+export function betaVariance(alpha, beta) {
+  const total = alpha + beta;
+  if (!(alpha > 0) || !(beta > 0) || !Number.isFinite(total)) return 0;
+  return (alpha * beta) / (total * total * (total + 1));
+}
+
+function uniform(rng) {
+  const value = Number(rng());
+  if (!Number.isFinite(value)) return Math.random();
+  return Math.min(1 - Number.EPSILON, Math.max(Number.MIN_VALUE, value));
+}
+
+function standardNormal(rng) {
+  const u = uniform(rng);
+  const v = uniform(rng);
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+function gammaSample(shape, rng) {
+  if (!(shape > 0) || !Number.isFinite(shape)) return 0;
+
+  if (shape < 1) {
+    return gammaSample(shape + 1, rng) * Math.pow(uniform(rng), 1 / shape);
+  }
+
+  const d = shape - 1 / 3;
+  const c = 1 / Math.sqrt(9 * d);
+
+  for (let attempt = 0; attempt < 256; attempt++) {
+    const x = standardNormal(rng);
+    const root = 1 + c * x;
+    if (root <= 0) continue;
+
+    const v = root * root * root;
+    const u = uniform(rng);
+    if (u < 1 - 0.0331 * x ** 4 ||
+        Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) {
+      return d * v;
+    }
+  }
+
+  // A bounded fallback protects the picker from a pathological RNG.
+  return shape;
+}
+
+/** Draw an exact Beta variate using the Gamma-ratio representation. */
+export function sampleBetaPosterior(alpha, beta, rng = Math.random) {
+  if (!(alpha > 0) || !(beta > 0) ||
+      !Number.isFinite(alpha) || !Number.isFinite(beta)) {
+    return 0.5;
+  }
+  const a = gammaSample(alpha, rng);
+  const b = gammaSample(beta, rng);
+  const total = a + b;
+  return total > 0 && Number.isFinite(total)
+    ? Math.max(0, Math.min(1, a / total))
+    : alpha / (alpha + beta);
+}
+
+/**
+ * Draw latent mastery from posterior details. Numeric observations remain
+ * deterministic for callers/tests that intentionally provide point scores.
+ */
+export function samplePosteriorMastery(observation, rng = Math.random) {
+  if (observation && typeof observation === "object" &&
+      Number.isFinite(observation.posteriorAlpha) &&
+      Number.isFinite(observation.posteriorBeta)) {
+    return sampleBetaPosterior(
+      observation.posteriorAlpha,
+      observation.posteriorBeta,
+      rng
+    );
+  }
+
+  const raw = typeof observation === "number"
+    ? observation
+    : observation?.score;
+  return Number.isFinite(raw)
+    ? Math.max(0, Math.min(1, raw))
+    : 0.5;
+}
+
+
+/**
+ * Normalize nonnegative extensive selection masses into a categorical
+ * distribution. Normalization changes only scale, not relative spread.
+ *
+ * If every weakness mass is zero (all items fully mastered), preserve
+ * maintenance coverage through material-proportional fallback. Uniform is
+ * reserved for the fully degenerate case where no material mass is available.
+ */
+export function normalizeSelectionMasses(masses = [], fallbackMasses = []) {
+  const normalize = values => {
+    const safe = values.map(value =>
+      Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0
+    );
+    const scale = safe.reduce((maximum, value) => Math.max(maximum, value), 0);
+    if (!(scale > 0)) return null;
+    const scaled = safe.map(value => value / scale);
+    const total = scaled.reduce((sum, value) => sum + value, 0);
+    return total > 0 ? scaled.map(value => value / total) : null;
+  };
+
+  const primary = Array.isArray(masses) ? masses : [];
+  const direct = normalize(primary);
+  if (direct) return direct;
+
+  const fallback = Array.isArray(fallbackMasses) ? fallbackMasses : [];
+  const material = normalize(fallback);
+  if (material) return material;
+
+  return primary.length > 0 ? Array(primary.length).fill(1 / primary.length) : [];
+}
+
+/** Sample an index from a categorical distribution. */
+export function sampleCategoricalIndex(probabilities = [], rng = Math.random) {
+  if (!Array.isArray(probabilities) || probabilities.length === 0) return -1;
+  const safe = probabilities.map(value =>
+    Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0
+  );
+  const total = safe.reduce((sum, value) => sum + value, 0);
+  if (!(total > 0)) return -1;
+  const raw = Number(rng());
+  const draw = Number.isFinite(raw)
+    ? Math.min(1 - Number.EPSILON, Math.max(0, raw))
+    : Math.random();
+  const threshold = draw * total;
+  let cumulative = 0;
+  let lastPositive = -1;
+  for (let index = 0; index < safe.length; index++) {
+    if (!(safe[index] > 0)) continue;
+    lastPositive = index;
+    cumulative += safe[index];
+    if (threshold < cumulative) return index;
+  }
+  return lastPositive;
+}
+
+/** Produce a Plackett-Luce ordering from normalized remaining masses. */
+export function weightedSampleOrder(items = [], getMass = () => 0, getFallbackMass = () => 0, rng = Math.random) {
+  const remaining = Array.isArray(items) ? items.slice() : [];
+  const ordered = [];
+  while (remaining.length > 0) {
+    const probabilities = normalizeSelectionMasses(
+      remaining.map(getMass),
+      remaining.map(getFallbackMass)
+    );
+    const index = sampleCategoricalIndex(probabilities, rng);
+    if (index < 0) break;
+    ordered.push(remaining.splice(index, 1)[0]);
+  }
+  return ordered.concat(remaining);
+}

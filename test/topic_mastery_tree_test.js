@@ -9,6 +9,12 @@ import {
   summarizeTopicMasteryTree,
   sortTopicMasteryTree
 } from "../src/ui/topic_mastery_tree.js";
+import {
+  buildEquationMaterialProjection
+} from "../src/mastery/material.js";
+import {
+  combineMasterySummaries
+} from "../src/mastery/aggregation.js";
 
 class MockElement {
   constructor(tagName = "div") {
@@ -236,9 +242,9 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
     const keyTopic = findNode(host, "topic", "Shaft Keys");
     const air = findNode(host, "subject", "Air Conditioning");
 
-    assert.equal(percentageFor(machine), "50% · 3/4");
-    assert.equal(percentageFor(keys), "40% · 2/3");
-    assert.equal(percentageFor(shaftConnections), "40% · 2/3");
+    assert.equal(percentageFor(machine), "63% · 3/4");
+    assert.equal(percentageFor(keys), "57% · 2/3");
+    assert.equal(percentageFor(shaftConnections), "57% · 2/3");
     assert.equal(percentageFor(keyTopic), "60% · 2/2");
     assert.equal(percentageFor(air), "—");
     assert.ok(checkboxFor(machine));
@@ -250,6 +256,58 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
     assert.ok(findNode(host, "formula", "Key shear stress"));
     assert.equal(percentageFor(findNode(host, "formula", "Key shear stress")), "90%");
   });
+});
+
+test("recursive aggregation is regrouping-invariant, identity-aware, and covariance-preserving", () => {
+  const shared = { id: "eq_fractal_shared", masteryId: "shared_fractal" };
+  const leftOnly = { id: "eq_fractal_left" };
+  const rightOnly = { id: "eq_fractal_right" };
+  const projection = buildEquationMaterialProjection([
+    { id: "fractal_left", equations: [shared, leftOnly] },
+    { id: "fractal_right", equations: [shared, rightOnly] }
+  ]);
+  const manifest = [
+    { id: "fractal_left", title: "Left", subject: "Engineering", categoryPath: ["Deep", "Branch A", "Leaf"] },
+    { id: "fractal_right", title: "Right", subject: "Engineering", categoryPath: ["Deep", "Branch B"] }
+  ];
+  const observations = new Map([
+    ["shared_fractal", { score: 0.8, hasEvidence: true, attempts: 4, posteriorVariance: 0.01 }],
+    ["eq_fractal_left", { score: 0.2, hasEvidence: true, attempts: 2, posteriorVariance: 0.04 }],
+    ["eq_fractal_right", { score: 0, hasEvidence: false, attempts: 0, posteriorVariance: 0.08 }]
+  ]);
+  const lookup = equation => observations.get(equation.masteryId || equation.id);
+  const tree = buildTopicMasteryTree(manifest, projection.topics);
+  const summaries = summarizeTopicMasteryTree(tree, lookup);
+  const subject = summaries.get("subject:Engineering");
+  const leftTopic = summaries.get("topic:fractal_left");
+  const rightTopic = summaries.get("topic:fractal_right");
+
+  assert.equal(subject.total, 3, "a shared mastery identity is one formula, not two");
+  assert.equal(subject.observed, 2);
+  assert.equal(subject.materialWeight, 3);
+  assert.ok(Math.abs(subject.score - 0.5) < 1e-12,
+    "the unseen unique formula contributes the neutral prior, not zero");
+  assert.ok(Math.abs(subject.variance - (0.01 + 0.04 + 0.08) / 9) < 1e-12,
+    "the shared formula's split material must be recombined before its variance is squared");
+
+  const regrouped = combineMasterySummaries([leftTopic, rightTopic]);
+  assert.ok(Math.abs(regrouped.score - subject.score) < 1e-12);
+  assert.ok(Math.abs(regrouped.materialWeight - subject.materialWeight) < 1e-12);
+  assert.ok(Math.abs(regrouped.variance - subject.variance) < 1e-12);
+  assert.equal(regrouped.total, subject.total);
+
+  const reparentedManifest = [
+    { id: "fractal_left", title: "Left", subject: "Engineering", categoryPath: ["Elsewhere", "Left"] },
+    { id: "fractal_right", title: "Right", subject: "Engineering", categoryPath: ["Elsewhere", "Subtree", "Right"] }
+  ];
+  const reparented = summarizeTopicMasteryTree(
+    buildTopicMasteryTree(reparentedManifest, projection.topics),
+    lookup
+  ).get("subject:Engineering");
+  assert.equal(reparented.score, subject.score);
+  assert.equal(reparented.materialWeight, subject.materialWeight);
+  assert.equal(reparented.variance, subject.variance);
+  assert.equal(reparented.total, subject.total);
 });
 
 test("every taxonomy level is recursively sorted from lowest to highest mastery", () => {
@@ -274,7 +332,7 @@ test("every taxonomy level is recursively sorted from lowest to highest mastery"
       })
     });
 
-    // Top level: the empty/unassessed subject has 0% pooled mastery.
+    // The empty subject has no material and remains visibly unassessed.
     const subjects = directTreeNodes(host);
     assert.deepEqual(subjects.map(treeNodeLabel), [
       "Air Conditioning", "Machine Design"
@@ -390,8 +448,9 @@ test("sidebar and selector share one material-weighted score, including unassess
   const summaries = summarizeTopicMasteryTree([category], equation => values.get(equation.id));
   const categorySummary = summaries.get(category.id);
 
-  const expected = (0.8 + (1 / ((1 + Math.sqrt(5)) / 2)) * 0.2)
-    / (2 + (1 / ((1 + Math.sqrt(5)) / 2)));
+  // No shared-topic context is declared in this fixture, so each one-node
+  // formula carries its intrinsic unit material mass.
+  const expected = (0.8 + 0.2 + 0.5) / 3;
   assert.ok(Math.abs(categorySummary.score - expected) < 1e-12);
   assert.equal(categorySummary.observed, 2);
   assert.equal(categorySummary.total, 3);

@@ -1,254 +1,242 @@
 /**
  * src/mastery/engine.js
- * Mastery Engine: Decay curves, attempt history, and graph ancestry propagation.
- * isCommonEq is the single source of the eq_base_* prefix convention.
+ * Complexity-derived Beta mastery, discounted evidence, and material-work time.
+ *
+ * Every attempted concept contributes its intrinsic formula complexity to one
+ * cumulative exposure coordinate. Evidence is discounted lazily against it.
  */
-
-import { tokenizeExpr } from "../cas/ast.js";
 import {
-  phi, fib, snapToFibonacci, MAX_HISTORY,
-  MASTERY_PRIOR_MEAN, MASTERY_PRIOR_STRENGTH
-} from "./constants.js";
+  configureMasteryMaterialModel,
+  configureMasteryMaterialPool,
+  getFormulaComplexity,
+  getMasteryMaterialScale,
+  resolveMasteryKey,
+  isMasteryEligible
+} from "./material.js";
+import { betaVariance } from "./statistics.js";
 import {
-  getTopicTick,
-  incrementTopicTick,
   readMasteryStore,
   writeMasteryStore,
+  readMasteryWorkClock,
+  writeMasteryWorkClock,
   serializeMasteryPayload,
   parseMasteryPayload,
-  migrateMasteryClockModel
+  writeMcqMasteryStore
 } from "./storage.js";
 
 let masteryState = {};
+let masteryWork = 0;
+
+export function configureMasteryModel(materialManifest = []) {
+  return configureMasteryMaterialModel(materialManifest);
+}
+
+export function configureMasteryPool(topics = []) {
+  return configureMasteryMaterialPool(topics);
+}
 
 /**
  * Returns the hierarchical ancestor path for a topic:
- * [topic.id, topic.category, topic.subject]
+ * [topic.id, nearest category, ..., subject].
  */
 export function getTopicAncestors(topic) {
   if (!topic) return [];
-  const t = typeof topic === "string" ? { id: topic } : topic;
-  const categoryPath = Array.isArray(t.categoryPath) && t.categoryPath.length
-    ? t.categoryPath
-    : (t.category ? [t.category] : []);
-  const list = [t.id, ...categoryPath.slice().reverse(), t.subject]
-    .filter(k => typeof k === "string" && k.trim().length > 0);
+  const value = typeof topic === "string" ? { id: topic } : topic;
+  const categoryPath = Array.isArray(value.categoryPath) && value.categoryPath.length
+    ? value.categoryPath
+    : (value.category ? [value.category] : []);
+  const list = [value.id, ...categoryPath.slice().reverse(), value.subject]
+    .filter(item => typeof item === "string" && item.trim().length > 0);
   return [...new Set(list)];
 }
 
-/** Single source of the shared-material prefix convention. */
-export function isCommonEq(eq) {
-  return !!eq && typeof eq.id === "string" && eq.id.startsWith("eq_base_");
+function masteryKey(target) {
+  const raw = typeof target === "string"
+    ? target
+    : (target?.masteryId || target?.eqId || target?.id);
+  return raw ? (resolveMasteryKey(raw) || raw) : null;
+}
+
+function evidenceAt(record, complexity, workNow) {
+  if (!record) {
+    return { successes: 0, failures: 0, attempts: 0, retention: 1 };
+  }
+
+  const lastWork = Number.isFinite(record.lastWork) ? record.lastWork : workNow;
+  const elapsedExposure = Math.max(0, workNow - lastWork);
+  const retention = Math.exp(-complexity * elapsedExposure);
+
+  return {
+    successes: Math.max(0, Number(record.successes) || 0) * retention,
+    failures: Math.max(0, Number(record.failures) || 0) * retention,
+    attempts: Math.max(0, Math.trunc(Number(record.attempts) || 0)),
+    retention
+  };
+}
+
+/**
+ * The owning topic no longer defines a private decay clock. Shared mastery
+ * identities resolve to one global evidence record and one intrinsic difficulty.
+ */
+export function getMasteryDetails(equation, _topic = null) {
+  const key = masteryKey(equation);
+  const complexity = getFormulaComplexity(equation, key);
+  const priorStrength = complexity;
+  const record = key ? masteryState[key] : null;
+  const evidence = evidenceAt(record, complexity, masteryWork);
+
+  const alpha = priorStrength / 2 + evidence.successes;
+  const beta = priorStrength / 2 + evidence.failures;
+  const evidenceMass = evidence.successes + evidence.failures;
+  const total = alpha + beta;
+  const score = total > 0 ? alpha / total : 0.5;
+  const hasEvidence = evidenceMass > Number.EPSILON * priorStrength;
+
+  return {
+    key,
+    complexity,
+    hasAttempts: evidence.attempts > 0,
+    hasEvidence,
+    attempts: evidence.attempts,
+    successes: evidence.successes,
+    failures: evidence.failures,
+    observedMastery: evidenceMass > 0
+      ? evidence.successes / evidenceMass
+      : null,
+    confidence: evidenceMass / (priorStrength + evidenceMass),
+    decayMultiplier: evidence.retention,
+    score,
+    posteriorMean: score,
+    posteriorAlpha: alpha,
+    posteriorBeta: beta,
+    posteriorVariance: betaVariance(alpha, beta)
+  };
+}
+
+/** Numeric mastery contract used by graph planning and cognitive fading. */
+export function getDecayedMastery(equation, topic = null, options = {}) {
+  const details = getMasteryDetails(equation, topic);
+  return options?.details ? details : details.score;
+}
+
+function decayAndRecord(key, target, success, onlyExisting = false) {
+  if (onlyExisting && !masteryState[key]) return false;
+
+  const complexity = getFormulaComplexity(target, key);
+  const workBefore = masteryWork;
+  const scale = getMasteryMaterialScale(complexity);
+  const workDelta = complexity / (scale.materialMass * scale.meanComplexity);
+  const workAfter = workBefore + workDelta;
+  // The event advances integrated exposure for the active review pool.
+  // Its own observation is recorded at the end of that exposure, so it does
+  // not age itself; the same work ages every other formula.
+  const old = evidenceAt(masteryState[key], complexity, workBefore);
+
+  masteryState[key] = {
+    successes: old.successes + (success ? 1 : 0),
+    failures: old.failures + (success ? 0 : 1),
+    attempts: old.attempts + 1,
+    lastWork: workAfter
+  };
+  masteryWork = workAfter;
+  return true;
+}
+
+/**
+ * Add prerequisite-transfer evidence at the current exposure coordinate.
+ * The direct answer already advanced the global work clock, so ancestor
+ * evidence must not advance it again.
+ */
+function recordRelatedEvidence(key, target, success, weight = 1, onlyExisting = false) {
+  if (onlyExisting && !masteryState[key]) return false;
+  const amount = Number.isFinite(weight) ? Math.max(0, weight) : 0;
+  if (!(amount > 0)) return false;
+
+  const complexity = getFormulaComplexity(target, key);
+  const old = evidenceAt(masteryState[key], complexity, masteryWork);
+  masteryState[key] = {
+    successes: old.successes + (success ? amount : 0),
+    failures: old.failures + (success ? 0 : amount),
+    attempts: old.attempts + 1,
+    lastWork: masteryWork
+  };
+  return true;
+}
+
+function applyAncestorEvidence(entries = [], success, onlyExisting = false) {
+  const unique = new Map();
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    const target = typeof entry === "string"
+      ? entry
+      : (entry?.id || entry?.masteryId || entry?.eqId);
+    if (!target) continue;
+    const key = masteryKey(target);
+    const weight = typeof entry === "string"
+      ? 1
+      : (Number.isFinite(entry.weight) ? Math.max(0, entry.weight) : 1);
+    if (!key || !isMasteryEligible(target) || !(weight > 0)) continue;
+    const prior = unique.get(key);
+    if (!prior || weight > prior.weight) {
+      unique.set(key, { key, target, weight });
+    }
+  }
+
+  let changed = false;
+  for (const entry of unique.values()) {
+    changed = recordRelatedEvidence(
+      entry.key, entry.target, success, entry.weight, onlyExisting
+    ) || changed;
+  }
+  if (changed) saveMastery();
+  return changed;
+}
+
+/**
+ * One submitted or revealed answer is one evidence event. Its work cost is the
+ * active-pool-normalized material cost of the exercised formula.
+ */
+export function recordAttempt(target, success, _topic = null) {
+  const key = masteryKey(target);
+  if (!key || !isMasteryEligible(target)) return false;
+  decayAndRecord(key, target, Boolean(success));
+  saveMastery();
+  return true;
+}
+
+export function penalizeAncestors(ancestorIds = [], _topic = null) {
+  return applyAncestorEvidence(ancestorIds, false, false);
+}
+
+export function reinforceAncestors(ancestorIds = [], _topic = null) {
+  return applyAncestorEvidence(ancestorIds, true, true);
+}
+
+export function getMasteryWorkClock() {
+  return masteryWork;
 }
 
 export function loadMastery() {
-  migrateMasteryClockModel();
   masteryState = readMasteryStore();
+  masteryWork = readMasteryWorkClock();
   return masteryState;
 }
 
 export function saveMastery() {
   writeMasteryStore(masteryState);
+  writeMasteryWorkClock(masteryWork);
 }
 
 export function exportMasteryJSON() {
-  return serializeMasteryPayload(masteryState);
+  return serializeMasteryPayload(masteryState, masteryWork);
 }
 
 export function importMasteryJSON(jsonStr) {
-  const res = parseMasteryPayload(jsonStr);
-  if (res.success) {
-    masteryState = res.newState;
-    saveMastery();
-    return { success: true };
-  }
-  return res;
-}
+  const result = parseMasteryPayload(jsonStr);
+  if (!result.success) return result;
 
-function equationTokenCount(equation) {
-  const source = equation?.baseFormula || equation?.canonicalTex || "";
-  return tokenizeExpr(source).length;
-}
-
-export function calculateTopicLambda(topic) {
-  if (!topic || !Array.isArray(topic.equations) || topic.equations.length === 0) {
-    return phi(-7);
-  }
-
-  const equations = topic.equations.filter(equation => equation.mastery !== false);
-  const commonRels = equations.filter(isCommonEq);
-  const uniqueRels = equations.filter(equation => !isCommonEq(equation));
-
-  const tokensCommon = commonRels.reduce((acc, equation) => acc + equationTokenCount(equation), 0);
-  const tokensUnique = uniqueRels.reduce((acc, equation) => acc + equationTokenCount(equation), 0);
-
-  const halfLife = (tokensUnique / Math.E) + (tokensCommon / (Math.E * phi(1)));
-  const safeHalfLife = Math.max(fib(8), halfLife);
-
-  return Math.LN2 / safeHalfLife;
-}
-
-/**
- * Returns calibrated, direct evidence for one mastery key.
- * Topic/category/subject labels are organizational metadata, not evidence that
- * an unattempted equation has been learned. Equivalent formula variants share
- * evidence only when their explicit masteryId resolves to the same key.
- */
-export function getMasteryDetails(eq, topic = null) {
-  const key = typeof eq === "string" ? eq : (eq?.masteryId || eq?.id);
-  if (!key) {
-    return {
-      key: null, hasAttempts: false, attempts: 0, successes: 0, failures: 0,
-      confidence: 0, observedMastery: null, score: 0
-    };
-  }
-
-  const h = masteryState[key];
-  const history = h && Array.isArray(h.attempts) ? h.attempts : [];
-  if (history.length === 0) {
-    return {
-      key, hasAttempts: false, attempts: 0, successes: 0, failures: 0,
-      confidence: 0, observedMastery: null, score: 0
-    };
-  }
-
-  const tokens = typeof eq === "object" ? equationTokenCount(eq) : 0;
-  const windowSize = snapToFibonacci(Math.max(1, tokens / Math.E));
-  const recent = history.slice(-windowSize);
-
-  // Weight only observed attempts. Missing history is uncertainty, not failure.
-  let weightSum = 0;
-  let successWeight = 0;
-  for (let i = 0; i < recent.length; i++) {
-    const weight = phi(-(recent.length - 1 - i));
-    weightSum += weight;
-    if (recent[i]) successWeight += weight;
-  }
-
-  const observedMastery = weightSum > 0 ? successWeight / weightSum : MASTERY_PRIOR_MEAN;
-  const confidence = history.length / (history.length + MASTERY_PRIOR_STRENGTH);
-  const baseMastery = MASTERY_PRIOR_MEAN + confidence * (observedMastery - MASTERY_PRIOR_MEAN);
-
-  const isCommon = key.startsWith("eq_base_");
-  const topicId = typeof topic === "string" ? topic : topic?.id;
-  const scopeKey = isCommon ? "common" : (topicId || "common");
-  const currentTick = getTopicTick(scopeKey);
-  const lastTick = typeof h.lastTick === "number" ? h.lastTick : currentTick;
-  const deltaTicks = Math.max(0, currentTick - lastTick);
-  const lambdaTopic = topic && typeof topic === "object" ? calculateTopicLambda(topic) : phi(-7);
-  const decayMultiplier = Math.exp(-lambdaTopic * deltaTicks);
-  const successes = history.filter(Boolean).length;
-
-  return {
-    key,
-    hasAttempts: true,
-    attempts: history.length,
-    successes,
-    failures: history.length - successes,
-    recentAttempts: recent.length,
-    confidence,
-    observedMastery,
-    decayMultiplier,
-    score: baseMastery * decayMultiplier
-  };
-}
-
-/**
- * Numeric mastery contract used by problem generation and the graph solver.
- * The displayed score is confidence-adjusted; unseen records remain 0 for
- * adaptive problem selection but are presented as "not yet assessed" in the UI.
- */
-export function getDecayedMastery(eq, topic = null, options = {}) {
-  const details = getMasteryDetails(eq, topic);
-  return options?.details ? details : details.score;
-}
-
-/**
- * Advances the topic and shared decay clocks once, on the first real learner
- * interaction with this generated problem. Merely generating, restoring, or
- * skipping a problem is not evidence of elapsed practice.
- */
-export function advanceProblemClock(problem, topicId = null) {
-  if (!problem || typeof problem !== "object" || problem._masteryClockAdvanced === true) {
-    return false;
-  }
-
-  const topicKey = typeof topicId === "string" ? topicId : topicId?.id;
-  const scopeKey = topicKey || problem.topicId || "common";
-  if (scopeKey !== "common") incrementTopicTick(scopeKey);
-  incrementTopicTick("common");
-  problem._masteryClockAdvanced = true;
-  return true;
-}
-
-function recordSingleKey(key, success, scopeKey) {
-  const currentTick = getTopicTick(scopeKey);
-  if (!masteryState[key]) {
-    masteryState[key] = { attempts: [], lastTick: currentTick };
-  }
-  masteryState[key].attempts.push(!!success);
-  if (masteryState[key].attempts.length > MAX_HISTORY) {
-    masteryState[key].attempts.shift();
-  }
-  masteryState[key].lastTick = currentTick;
-}
-
-/**
- * Records direct evidence for one formula/concept key. Topic hierarchy is
- * summarized separately; prerequisite transfer is handled only by the
- * explicit reinforceAncestors/penalizeAncestors solution-graph functions.
- */
-export function recordAttempt(target, success, topicId = null) {
-  const key = typeof target === "string" ? target : (target?.masteryId || target?.eqId || target?.id);
-  if (!key) return;
-
-  const isCommon = key.startsWith("eq_base_");
-  const topicKey = typeof topicId === "string" ? topicId : topicId?.id;
-  const scopeKey = isCommon ? "common" : (topicKey || "common");
-
-  // One answer updates only the formula/concept actually exercised. Shared
-  // topic summaries are calculated from evidence; they are never synthetic records.
-  recordSingleKey(key, success, scopeKey);
+  masteryState = result.newState;
+  masteryWork = result.masteryWork;
+  if (result.mcqMastery) writeMcqMasteryStore(result.mcqMastery);
   saveMastery();
-}
-
-export function penalizeAncestors(ancestorEqIds = [], topicId = null) {
-  const topicObj = typeof topicId === "string" ? { id: topicId } : topicId;
-  ancestorEqIds.forEach(eqId => {
-    const isCommon = isCommonEq({ id: eqId });
-    const scopeKey = isCommon ? "common" : (topicObj?.id || "common");
-    const currentTick = getTopicTick(scopeKey);
-
-    if (!masteryState[eqId]) {
-      masteryState[eqId] = { attempts: [], lastTick: currentTick };
-    }
-
-    // Dampened ancestral penalty: failure on child DAG node reduces confidence
-    masteryState[eqId].attempts.push(false);
-    if (masteryState[eqId].attempts.length > MAX_HISTORY) {
-      masteryState[eqId].attempts.shift();
-    }
-    masteryState[eqId].lastTick = currentTick;
-
-  });
-  saveMastery();
-}
-
-export function reinforceAncestors(ancestorEqIds = [], topicId = null) {
-  const topicObj = typeof topicId === "string" ? { id: topicId } : topicId;
-  ancestorEqIds.forEach(eqId => {
-    const isCommon = isCommonEq({ id: eqId });
-    const scopeKey = isCommon ? "common" : (topicObj?.id || "common");
-    const currentTick = getTopicTick(scopeKey);
-
-    if (masteryState[eqId]) {
-      masteryState[eqId].lastTick = currentTick;
-      // Successful synthesis through a child node reinforces prerequisite retention
-      masteryState[eqId].attempts.push(true);
-      if (masteryState[eqId].attempts.length > MAX_HISTORY) {
-        masteryState[eqId].attempts.shift();
-      }
-    }
-  });
-  saveMastery();
+  return { success: true };
 }

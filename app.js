@@ -13,7 +13,8 @@ import { generateProblem } from "./src/core/problem_gen.js";
 import { setupTreeDropdown } from "./src/ui/tree_dropdown.js";
 import { pickWeakestTopic } from "./src/core/topic_mix.js";
 import {
-  loadMastery, getDecayedMastery, getMasteryDetails,
+  loadMastery, configureMasteryModel, configureMasteryPool,
+  buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails,
   exportMasteryJSON, importMasteryJSON
 } from "./src/mastery/index.js";
 import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/problem_view.js";
@@ -31,21 +32,34 @@ import {
 const SELECTED_TOPICS_KEY = "bsme.selectedTopicIds";
 const SELECTED_MCQS_KEY = "bsme.selectedMcqIds";
 const APP_MODE_KEY = "bsme.appMode";
-const masteryFor = topic => eq => getDecayedMastery(eq, topic);
-const topicMasteryDetailsFor = topic => equation => getMasteryDetails(equation, topic);
+const masteryFor = _topic => {
+  const lookup = equation => getDecayedMastery(equation);
+  lookup.details = equation => getMasteryDetails(equation);
+  return lookup;
+};
+const topicMasteryDetailsFor = _topic => equation => getMasteryDetails(equation);
 let equationManifest = TOPIC_EQUATION_MANIFEST;
 let equationManifestPromise = null;
+let masteryModelHasFullInventory = equationManifest.length > 0;
+const observedTopicInventory = new Map();
+let selectionMaterialManifest = [];
 
 async function ensureEquationManifest() {
-  if (equationManifest.length > 0) return equationManifest;
+  if (equationManifest.length > 0) {
+    configureMasteryModel(equationManifest);
+    masteryModelHasFullInventory = true;
+    return equationManifest;
+  }
   if (!equationManifestPromise) {
     equationManifestPromise = loadEquationManifest().then(manifest => {
       equationManifest = manifest;
+      configureMasteryModel(equationManifest);
+      masteryModelHasFullInventory = true;
       updateTopicMasteryTree({
         manifest: TOPIC_MANIFEST,
         topics: equationManifest,
         selectedTopicIds,
-        getMastery: (equation, topic) => getMasteryDetails(equation, topic)
+        getMastery: equation => getMasteryDetails(equation)
       });
       return equationManifest;
     }).finally(() => {
@@ -105,7 +119,19 @@ let selectionSeq = 0;
 export { TOPIC_MANIFEST, loadTopic };
 
 async function getSelectedTopics() {
-  return loadTopics(selectedTopicIds);
+  const topics = await loadTopics(selectedTopicIds);
+  for (const topic of topics) observedTopicInventory.set(topic.id, topic);
+
+  if (!masteryModelHasFullInventory && observedTopicInventory.size > 0) {
+    const observedProjection = buildEquationMaterialProjection(
+      [...observedTopicInventory.values()]
+    );
+    configureMasteryModel(observedProjection.topics);
+  }
+
+  selectionMaterialManifest = buildEquationMaterialProjection(topics).topics;
+  configureMasteryPool(topics);
+  return topics;
 }
 
 function setMcqSelected(id, on) {
@@ -342,6 +368,7 @@ function applyAppMode(mode) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  if (masteryModelHasFullInventory) configureMasteryModel(equationManifest);
   loadMastery();
   customMcqManifests = await listCustomManifests();
   initDropdownShell();
@@ -416,10 +443,12 @@ async function onTopicSelectionChange(ids = []) {
     return;
   }
 
-  // Keep the current problem stable while its topic remains selected. A new
-  // topic is generated only when the active topic is removed from the set.
+  // Keep the current problem stable while its topic remains selected, but
+  // update the active material pool so subsequent work uses the new review set.
   if (!currentTopic || !selectedTopicIds.includes(currentTopic.id)) {
     await generateNewProblem();
+  } else {
+    await getSelectedTopics();
   }
 }
 
@@ -592,7 +621,7 @@ async function generateNewProblem() {
   }
 
   clearSelectionPrompt();
-  const topic = pickWeakestTopic(pool, topicMasteryDetailsFor, TOPIC_MANIFEST) || pool[0];
+  const topic = pickWeakestTopic(pool, topicMasteryDetailsFor, TOPIC_MANIFEST, Math.random, selectionMaterialManifest) || pool[0];
   currentTopic = topic;
   currentProblem = generateProblem(topic, masteryFor(topic));
   saveProblemSession(topic.id, currentProblem);

@@ -4,6 +4,7 @@
  */
 import { getSolverRelations, validateEquationDerivations } from "../core/equation.js";
 import { auditEquationEntity } from "../cas/units/dimensional_analysis.js";
+import { buildEquationMaterialProjection } from "../mastery/material.js";
 
 export const TOPIC_MANIFEST = Object.freeze([
   Object.freeze({"id":"couplings_flexible_bushed_pin","title":"Bushed-Pin Flexible Couplings","subject":"Machine Design","category":"Couplings","categoryPath":["Couplings","Flexible"]}),
@@ -178,18 +179,5 @@ export async function loadAllTopics() {
  */
 export async function loadEquationManifest() {
   if (TOPIC_EQUATION_MANIFEST.length > 0) return TOPIC_EQUATION_MANIFEST;
-  const topics = await loadAllTopics();
-  return Object.freeze(topics.map(topic => Object.freeze({
-    id: topic.id,
-    equations: Object.freeze(topic.equations.map(equation => Object.freeze({
-      id: equation.id,
-      masteryId: equation.masteryId || equation.id,
-      name: equation.name || equation.id,
-      canonicalTex: equation.canonicalTex || "",
-      kind: equation.kind || "governing",
-      mastery: equation.mastery !== false,
-      solverCapable: equation.solverCapable !== false &&
-        typeof equation.baseFormula === "string" && Array.isArray(equation.nodes)
-    })))
-  })));
+  return buildEquationMaterialProjection(await loadAllTopics()).topics;
 }

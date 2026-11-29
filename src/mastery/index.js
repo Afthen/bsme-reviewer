@@ -1,9 +1,10 @@
 /**
  * src/mastery/index.js
- * Single-Entry Facade for the mastery subpackage.
+ * Public entry point for the formula mastery model.
  */
-
 export * from "./constants.js";
 export * from "./storage.js";
+export * from "./material.js";
+export * from "./statistics.js";
 export * from "./engine.js";
 export * from "./aggregation.js";

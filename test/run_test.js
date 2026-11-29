@@ -20,7 +20,7 @@ import { isolateVariable } from "../src/cas/algebra.js";
 import { casToTex } from "../src/cas/latex.js";
 import { runTopicMixTests } from "./topic_mix_test.js";
 import {
-  recordAttempt, getDecayedMastery, getMasteryDetails, FADING_THRESHOLD
+  configureMasteryModel, recordAttempt, getDecayedMastery, getMasteryDetails, FADING_THRESHOLD
 } from "../src/mastery/index.js";
 import { pruneSolutionPath, solveDAG, canSolveTarget } from "../src/core/graph_solver.js";
 import { formatGivenValue, formatScientific, targetLabel, fmtSigFig, displayFloorOk, MIN_DISPLAY_FLOOR } from "../src/core/dimensions.js";
@@ -47,6 +47,7 @@ import {
 import { runMcqTests } from "./mcq_test.js";
 
 const ALL_TOPICS = await loadAllTopics();
+configureMasteryModel(ALL_TOPICS);
 const TOPICS = Object.fromEntries(ALL_TOPICS.map(t => [t.id, t]));
 
 // Enhanced Headless Browser Mock
@@ -342,7 +343,7 @@ describe("Whole-Cycle Problem Synthesis & Natural Step Fading", () => {
     }
 
     assert.ok(getDecayedMastery(knownEq, topic) > FADING_THRESHOLD);
-    assert.equal(getDecayedMastery(unseenEq, topic), 0);
+    assert.equal(getDecayedMastery(unseenEq, topic), 0.5);
     assert.equal(getMasteryDetails(unseenEq, topic).hasAttempts, false);
   });
 
