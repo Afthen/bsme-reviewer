@@ -509,7 +509,7 @@ $$\%_{ip} = \cfrac{Q_{ip}}{Q_f} = \cfrac{5{,}186{,}450 \, \cfrac{\cancel{\text{B
 
 ### 7.1 Relation-graph problem construction
 
-Topics provide a variable schema, relation network, and a `createSystem` ground-truth generator. The shared problem engine uses those relations and the active unit-system context to construct solvable paths and choose problem deliverables; topics should not encode a fixed sequence of givens and goals.
+Topics provide a variable schema, a canonical equation inventory, and a `createSystem` ground-truth generator. The shared problem engine projects solver-capable equations into the active unit-system context to construct solvable paths and choose problem deliverables; topics should not encode a fixed sequence of givens and goals.
 
 - `canSolveTarget` in `src/core/graph_solver.js` checks whether a target is reachable from candidate givens for the active system/state.
 - `determineGraphDistance` in `src/core/problem_gen.js` uses mastery to influence the intended problem-chain depth. The progression is Fibonacci-based rather than a fixed topic-specific hop count.
