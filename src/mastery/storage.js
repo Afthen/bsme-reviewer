@@ -82,13 +82,14 @@ export function writeMasteryStore(masteryState) {
 }
 
 /**
- * The old UI advanced mastery ticks for every answer field. The calibrated
- * model advances them once per generated problem, so old tick distances are
- * no longer comparable. Preserve attempt histories but reset their age once.
+ * Version 2 advanced the clock for every generated problem, including refreshes
+ * and skips. Version 3 advances only after a submitted or revealed step. Old
+ * tick distances therefore include events that no longer count; preserve the
+ * attempt histories but reset their ages once during this semantic migration.
  */
 export function migrateMasteryClockModel() {
   const storage = getStorage();
-  if (storage.getItem(STORAGE_KEY_MASTERY_CLOCK_VERSION) === "2") return false;
+  if (storage.getItem(STORAGE_KEY_MASTERY_CLOCK_VERSION) === "3") return false;
 
   const state = readMasteryStore();
   for (const record of Object.values(state)) {
@@ -97,7 +98,7 @@ export function migrateMasteryClockModel() {
 
   writeMasteryStore(state);
   storage.setItem(STORAGE_KEY_TOPIC_TICKS, JSON.stringify({}));
-  storage.setItem(STORAGE_KEY_MASTERY_CLOCK_VERSION, "2");
+  storage.setItem(STORAGE_KEY_MASTERY_CLOCK_VERSION, "3");
   return true;
 }
 

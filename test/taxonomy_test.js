@@ -143,18 +143,19 @@ test("explicit prerequisite reinforcement only affects existing named records", 
   assert.equal(getMasteryDetails(unrelated, topic).hasAttempts, false);
 });
 
-test("legacy answer-field clock migration preserves attempts and resets incompatible ages once", () => {
+test("version-2 generation-clock migration preserves attempts and resets incompatible ages once", () => {
   localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify({
     eq_legacy_clock: { attempts: [true, false, true], lastTick: 97 }
   }));
   localStorage.setItem(STORAGE_KEY_TOPIC_TICKS, JSON.stringify({ legacy_topic: 103, common: 121 }));
-  localStorage.removeItem(STORAGE_KEY_MASTERY_CLOCK_VERSION);
+  localStorage.setItem(STORAGE_KEY_MASTERY_CLOCK_VERSION, "2");
 
   assert.equal(migrateMasteryClockModel(), true);
   assert.deepEqual(readMasteryStore().eq_legacy_clock, {
     attempts: [true, false, true], lastTick: 0
   });
   assert.deepEqual(getTopicTicksMap(), {});
+  assert.equal(localStorage.getItem(STORAGE_KEY_MASTERY_CLOCK_VERSION), "3");
   assert.equal(migrateMasteryClockModel(), false);
 });
 
