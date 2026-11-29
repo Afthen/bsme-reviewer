@@ -17,6 +17,7 @@ import { generateProblem } from "../src/core/problem_gen.js";
 import { loadAllTopics } from "../src/topics/index.js";
 import { evalLatexMathToNumber, validateStatementLatex } from "./latex_oracle.js";
 import { auditEquationDimensions } from "../src/cas/units/dimensional_analysis.js";
+import { isAnswerCorrect } from "../src/ui/problem_view.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 
 const cats = getCategories();
@@ -119,6 +120,15 @@ test("Absolute temperatures remain distinct from intervals and unit conversion h
   assert.equal(getUnitQuantityKind("ΔK"), "temperature-interval");
 });
 
+
+test("Strict answer units reject numerically equivalent values entered in another unit", () => {
+  const expectedKelvin = convertUnitValue(25, "°C", "K");
+  const expectedAngularSpeed = convertUnitValue(1200, "rpm", "rad/s");
+  assert.equal(isAnswerCorrect(expectedKelvin, expectedKelvin, 1e-4), true);
+  assert.equal(isAnswerCorrect(25, expectedKelvin, 1e-4), false);
+  assert.equal(isAnswerCorrect(expectedAngularSpeed, expectedAngularSpeed, 1e-4), true);
+  assert.equal(isAnswerCorrect(1200, expectedAngularSpeed, 1e-4), false);
+});
 
 test("Recursive dimensional audit distinguishes consistent laws from strict empirical correlations", () => {
   const vars = {
