@@ -66,7 +66,7 @@ test("topic mastery tree accepts arbitrary category depth from data", () => {
     assert.ok(current, `missing path segment ${segment}`);
   }
   assert.equal(current.children[0].topicId, "deep_topic");
-  assert.equal(current.children[0].children[0].relation.id, "eq_deep");
+  assert.equal(current.children[0].children[0].equation.id, "eq_deep");
 });
 
 test("formula mastery is evaluated once and ancestors are aggregated in post-order", () => {
