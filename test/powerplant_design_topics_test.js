@@ -210,6 +210,15 @@ test("Load curves instantiate arbitrary interval counts without a fixed three-pe
 
 test("Load-curve equations expose all four methods and their required sampling rules", async () => {
   const topic = await loadTopic("powerplant_design_variable_loads");
+  const allMethods = topic.instantiate(
+    commonQuadratureIntervalMultiple(),
+    "all"
+  );
+  assert.equal(
+    allMethods.equations.filter(item => item.id.startsWith("eq_load_quadrature_")).length,
+    Object.keys(QUADRATURE_RULES).length
+  );
+  assert.ok(Number.isFinite(allMethods.createSystem({sys:"SI"}).E_total));
   for (const method of Object.keys(QUADRATURE_RULES)) {
     const equation = topic.equations.find(item => item.id === "eq_load_quadrature_" + method);
     assert.ok(equation, method);
