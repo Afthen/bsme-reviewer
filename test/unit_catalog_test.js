@@ -16,6 +16,7 @@ import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE, targetLabel } from "../src/
 import { generateProblem } from "../src/core/problem_gen.js";
 import { loadAllTopics } from "../src/topics/index.js";
 import { evalLatexMathToNumber, validateStatementLatex } from "./latex_oracle.js";
+import { auditEquationDimensions } from "../src/cas/units/dimensional_analysis.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 
 const cats = getCategories();
@@ -116,6 +117,29 @@ test("Absolute temperatures remain distinct from intervals and unit conversion h
   near(convertUnitValue(25, "°C", "K"), 298.15);
   assert.equal(getUnitQuantityKind("K"), "absolute-temperature");
   assert.equal(getUnitQuantityKind("ΔK"), "temperature-interval");
+});
+
+
+test("Recursive dimensional audit distinguishes consistent laws from strict empirical correlations", () => {
+  const vars = {
+    F: { unit: "N" },
+    m: { unit: "kg" },
+    a: { unit: "m/s^2" },
+    f: { unit: "Hz" },
+    g: { unit: "m/s^2" },
+    delta: { unit: "m" },
+    t: { unit: "K" },
+    P: { unit: "kPa" }
+  };
+  assert.equal(auditEquationDimensions("F = m * a", vars).status, "consistent");
+  assert.equal(auditEquationDimensions("f = sqrt(g / delta)", vars).status, "consistent");
+  const empirical = auditEquationDimensions(
+    "P = 100 * exp(14.43509 - 5333.33 / t)",
+    vars,
+    { P: "kPa", t: "K" }
+  );
+  assert.equal(empirical.status, "mismatch");
+  assert.ok(empirical.errors.length > 0);
 });
 
 test("targetLabel wraps the unit in an interactive span only when a variable is given", () => {
