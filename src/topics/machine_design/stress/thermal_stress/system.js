@@ -5,6 +5,7 @@
  */
 
 import { THERMAL_STRESS_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createThermalStressSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -27,7 +28,8 @@ export function createThermalStressSystem({ sys = "SI" } = {}) {
     E = 29000; // ksi
     k_b = (A * E) / L; // 543.75 kip/in
 
-    eps_th = alpha_1 * 1e-6 * dT; // 0.001625
+    const alphaPerDegree = convertUnitValue(alpha_1, "uin/(in*Δ°F)", "1/Δ°F");
+    eps_th = alphaPerDegree * dT; // 0.001625
     delta_th = eps_th * L; // 0.13 in
     sigma_th = E * eps_th; // 47.125 ksi
     P_th = A * sigma_th; // 70.6875 kip
@@ -49,7 +51,8 @@ export function createThermalStressSystem({ sys = "SI" } = {}) {
 
     k_2 = 400.0; // kip/in
     k_comp = 1 / (1 / k_b + 1 / k_2);
-    P_comp = k_comp * d_alpha * 1e-6 * L * dT; // kip
+    const deltaAlphaPerDegree = convertUnitValue(d_alpha, "uin/(in*Δ°F)", "1/Δ°F");
+    P_comp = k_comp * deltaAlphaPerDegree * L * dT; // kip
 
     _u = {
       T_i: "°F", T_f: "°F", dT: "Δ°F",
@@ -70,12 +73,14 @@ export function createThermalStressSystem({ sys = "SI" } = {}) {
     d_alpha = alpha_2 - alpha_1; // 11.0 um/(m*Δ°C)
 
     L = 2.0; // m
-    const L_mm = L * 1000; // 2000 mm
+    const L_mm = convertUnitValue(L, "m", "mm"); // mm
     A = 1000.0; // mm^2
     E = 200.0; // GPa
-    k_b = (A * E) / L_mm; // 100 kN/mm
+    const E_kNmm2 = convertUnitValue(E, "GPa", "kN/mm^2");
+    k_b = (A * E_kNmm2) / L_mm; // kN/mm
 
-    eps_th = alpha_1 * 1e-6 * dT; // 0.0018
+    const alphaPerDegree = convertUnitValue(alpha_1, "um/(m*Δ°C)", "1/Δ°C");
+    eps_th = alphaPerDegree * dT; // 0.0018
     delta_th = eps_th * L_mm; // 3.6 mm
     sigma_th = (E * 1000) * eps_th; // 360 MPa
     P_th = (A * sigma_th) / 1000; // 360 kN
