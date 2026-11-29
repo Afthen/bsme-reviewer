@@ -9,30 +9,30 @@ export const PSYCHROMETRIC_BASE_RELATIONS = Object.freeze([
   {
     id: "eq_psat_db",
     name: "Saturation Vapor Pressure at Dry-Bulb",
-    canonicalTex: "P_{sat} = 100 e^{14.43509 - \\frac{5333.33}{t_{db} + 273.15}}",
-    baseFormula: "P_sat = 100 * exp(14.43509 - 5333.33 / (t_db + 273.15))",
+    canonicalTex: "P_{sat} = 100 e^{14.43509 - \\frac{5333.33}{t_{db}}}",
+    baseFormula: "P_sat = 100 * exp(14.43509 - 5333.33 / t_db)",
     nodes: ["P_sat", "t_db"],
-    requiredUnits: { t_db: "°C", P_sat: "kPa" }
+    classification: "empirical", requiredUnits: { t_db: "K", P_sat: "kPa" }
   },
 
   // 2. Liley Saturation Pressure at Wet-Bulb Temp (Pwb = L(twb))
   {
     id: "eq_pwb_wb",
     name: "Saturation Vapor Pressure at Wet-Bulb",
-    canonicalTex: "P_{wb} = 100 e^{14.43509 - \\frac{5333.33}{t_{wb} + 273.15}}",
-    baseFormula: "P_wb = 100 * exp(14.43509 - 5333.33 / (t_wb + 273.15))",
+    canonicalTex: "P_{wb} = 100 e^{14.43509 - \\frac{5333.33}{t_{wb}}}",
+    baseFormula: "P_wb = 100 * exp(14.43509 - 5333.33 / t_wb)",
     nodes: ["P_wb", "t_wb"],
-    requiredUnits: { t_wb: "°C", P_wb: "kPa" }
+    classification: "empirical", requiredUnits: { t_wb: "K", P_wb: "kPa" }
   },
 
   // 3. Liley Saturation Pressure at Dew-Point Temp (Pv = L(tdp))
   {
     id: "eq_pv_dp",
     name: "Vapor Pressure from Dew Point (Liley)",
-    canonicalTex: "P_v = 100 e^{14.43509 - \\frac{5333.33}{t_{dp} + 273.15}}",
-    baseFormula: "P_v = 100 * exp(14.43509 - 5333.33 / (t_dp + 273.15))",
+    canonicalTex: "P_v = 100 e^{14.43509 - \\frac{5333.33}{t_{dp}}}",
+    baseFormula: "P_v = 100 * exp(14.43509 - 5333.33 / t_dp)",
     nodes: ["P_v", "t_dp"],
-    requiredUnits: { t_dp: "°C", P_v: "kPa" }
+    classification: "empirical", requiredUnits: { t_dp: "K", P_v: "kPa" }
   },
 
   // 4. Carrier's Equation for Actual Vapor Pressure
@@ -42,7 +42,7 @@ export const PSYCHROMETRIC_BASE_RELATIONS = Object.freeze([
     canonicalTex: "P_v = P_{wb} - \\frac{P_t (t_{db} - t_{wb})}{1500}",
     baseFormula: "P_v = P_wb - (P_t * (t_db - t_wb)) / 1500",
     nodes: ["P_v", "P_wb", "P_t", "t_db", "t_wb"],
-    requiredUnits: { P_v: "kPa", P_wb: "kPa", P_t: "kPa", t_db: "°C", t_wb: "°C" }
+    classification: "empirical", requiredUnits: { P_v: "kPa", P_wb: "kPa", P_t: "kPa", t_db: "°C", t_wb: "°C" }
   },
 
   // 5. Humidity Ratio (Specific Humidity) - Pure Ratio Equation
@@ -70,7 +70,7 @@ export const PSYCHROMETRIC_BASE_RELATIONS = Object.freeze([
     canonicalTex: "h = 1.0062 t_{db} + W (2501 + 1.88 t_{db})",
     baseFormula: "h = 1.0062 * t_db + W * (2501 + 1.88 * t_db)",
     nodes: ["h", "t_db", "W"],
-    requiredUnits: { h: "kJ/kg", t_db: "°C", W: "dimless" }
+    classification: "empirical", requiredUnits: { h: "kJ/kg", t_db: "°C", W: "dimless" }
   },
 
   // 8. Dalton's Law of Partial Pressures - Direct Sum
@@ -86,10 +86,10 @@ export const PSYCHROMETRIC_BASE_RELATIONS = Object.freeze([
   {
     id: "eq_specific_volume",
     name: "Specific Volume of Dry Air",
-    canonicalTex: "v = \\frac{0.287 (t_{db} + 273.15)}{P_t - P_v}",
-    baseFormula: "v = 0.287 * (t_db + 273.15) / (P_t - P_v)",
+    canonicalTex: "v = \\frac{0.287 t_{db}}{P_t - P_v}",
+    baseFormula: "v = 0.287 * t_db / (P_t - P_v)",
     nodes: ["v", "t_db", "P_t", "P_v"],
-    requiredUnits: { v: "m^3/kg", t_db: "°C", P_t: "kPa", P_v: "kPa" }
+    classification: "empirical", requiredUnits: { v: "m^3/kg", t_db: "K", P_t: "kPa", P_v: "kPa" }
   },
 
   // 10. Sensible Heat Ratio (SHR) - Pure Ratio
