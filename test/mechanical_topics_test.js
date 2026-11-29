@@ -90,12 +90,6 @@ test("Square-thread power screw raising/lowering, efficiency, and self-locking a
   for (const sys of ["SI", "US"]) {
     const s = topic.createSystem({ sys });
     const dScale = sys === "SI" ? 1000 : 1;
-    const raiseRatio =
-      (s.lead + Math.PI * s.mu * s.d_m) /
-      (Math.PI * s.d_m - s.mu * s.lead);
-    const lowerRatio =
-      (Math.PI * s.mu * s.d_m - s.lead) /
-      (Math.PI * s.d_m + s.mu * s.lead);
     close(s.phi_f, Math.atan(s.mu) * 180 / Math.PI, sys + " friction angle");
     close(s.alpha_raise, s.lambda + s.phi_f, sys + " raising resultant angle");
     close(s.alpha_lower, s.phi_f - s.lambda, sys + " lowering resultant angle");
