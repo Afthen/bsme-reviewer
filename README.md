@@ -847,6 +847,20 @@ git commit -m "type(scope): short description"
 - `mastery`: Spaced-repetition and decay logic.
 
 
+### God-file review decisions in this refactor
+
+The review was based on responsibility, state ownership, and dependency direction—not line length:
+
+- **`src/ui/mcq_view.js` was a God file:** it combined the setup lobby, countdown state machine, study question DOM, exam-sheet DOM, unanswered flow, and summary UI. Those are separate interaction surfaces and lifecycle concerns. They now live in dedicated setup, timer, study, exam, and summary modules; the remaining file coordinates one MCQ session state machine.
+- **`scripts/lib/ctx_tools.js` was a God file:** it implemented unrelated GRAPH/TOPIC, unit registry/conversion, schema hygiene, matrix failure, derivation inspection, and problem narrative commands. It is now a compatibility façade over command groups aligned with those domains.
+- **`scripts/fulfill_ctx.js` was a God file:** repository traversal, symbol navigation, fuzzy matching, subprocess tracing, directive parsing, caching, and delivery budgeting had accumulated in one place. Source navigation, GREP, TRACE, search mechanics, and shared limits/text utilities are now isolated; the entrypoint coordinates protocol and cache delivery.
+- **`src/core/unit_sampler.js` mixed data with policy:** a large unit-token catalog was embedded in the sampling algorithm. The catalog is now in `unit_token_palettes.js`; the sampler owns selection behavior.
+- **`src/core/problem_gen.js` mixed narrative composition with generation policy:** student-facing prose and interactive unit markup are now in `problem_statement.js`. The remaining graph-path selection and numeric/display-floor repair form one cohesive problem-generation pipeline, so they were not split into arbitrary fragments.
+- **Intentionally retained cohesive engines:** `src/core/derivation.js` owns AST-driven aligned derivation; `src/cas/units/scales.js` owns canonical scale/pairwise/compound conversion representation; and `src/cas/units/analysis.js` owns AST-based dimensional and temperature-aware unit analysis. Their operations share the same invariants and data model, so length alone is not a reason to subdivide them.
+- **Intentionally retained composition root:** `app.js` owns app-level selection and persistence and coordinates UI/domain modules. It should know that these features exist, but their internal rendering and domain algorithms live in the respective modules.
+
+This list is a human architectural review snapshot, not a permanent whitelist. Revisit it when responsibilities or dependency directions change. CI protects observable invariants and contracts; it does not try to algorithmically classify God files.
+
 ## Architecture invariants and responsibility boundaries
 
 - **One taxonomy:** topic folders are canonical; `TOPIC_MANIFEST` is their generated runtime projection. Relations do not create, repair, or carry topic categories.
