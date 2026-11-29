@@ -28,8 +28,8 @@ export const BASE_GEAR_RELATIONS = Object.freeze([
   {
     id: "eq_base_pitch_vel",
     name: "Pitch Line Velocity",
-    canonicalTex: "v = \\pi D_1 N_1",
-    baseFormula: "V_m = pi * D_P1 * n_1",
+    canonicalTex: "v = \\frac{D_1}{2}\\omega",
+    baseFormula: "V_m = (D_P1 / 2) * n_1",
     nodes: ["V_m", "D_P1", "n_1"]
   },
   {
