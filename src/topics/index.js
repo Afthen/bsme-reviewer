@@ -16,6 +16,7 @@ export const TOPIC_MANIFEST = Object.freeze([
   Object.freeze({"id":"hvac_dryers","title":"Dryers","subject":"Air Conditioning","category":null,"categoryPath":[]}),
   Object.freeze({"id":"hvac_mixed_air","title":"Outside Air with Return","subject":"Air Conditioning","category":"Air Handling","categoryPath":["Air Handling"]}),
   Object.freeze({"id":"hvac_pure_outside_air","title":"Pure Outside Air","subject":"Air Conditioning","category":"Air Handling","categoryPath":["Air Handling"]}),
+  Object.freeze({"id":"keys_shaft_keys","title":"Shaft Keys","subject":"Machine Design","category":"Keys","categoryPath":["Keys"]}),
   Object.freeze({"id":"powerplant_design_diesel_cycle","title":"Diesel Cycle (Ideal)","subject":"Powerplant Design","category":"Internal Combustion Engines","categoryPath":["Internal Combustion Engines"]}),
   Object.freeze({"id":"powerplant_design_diesel_engine","title":"Diesel Engine Machinery","subject":"Powerplant Design","category":"Internal Combustion Engines","categoryPath":["Internal Combustion Engines"]}),
   Object.freeze({"id":"powerplant_design_diesel_heat_balance","title":"Diesel Heat Balance","subject":"Powerplant Design","category":"Internal Combustion Engines","categoryPath":["Internal Combustion Engines"]}),
@@ -34,9 +35,9 @@ export const TOPIC_MANIFEST = Object.freeze([
   Object.freeze({"id":"shafting_torsional_vibration","title":"Torsional Vibration & Multi-Rotor Dynamics","subject":"Machine Design","category":"Shafting","categoryPath":["Shafting"]}),
   Object.freeze({"id":"springs_cantilever_leaf","title":"Cantilever Leaf Springs","subject":"Machine Design","category":"Springs","categoryPath":["Springs"]}),
   Object.freeze({"id":"springs_helical_coil","title":"Helical Coil Springs","subject":"Machine Design","category":"Springs","categoryPath":["Springs"]}),
-  Object.freeze({"id":"springs_parallel","title":"Springs in Parallel","subject":"Machine Design","category":"Springs","categoryPath":["Springs"]}),
+  Object.freeze({"id":"springs_parallel","title":"Springs in Parallel","subject":"Machine Design","category":"Springs","categoryPath":["Springs","Systems"]}),
   Object.freeze({"id":"springs_period_frequency","title":"Spring Period & Frequency","subject":"Machine Design","category":"Springs","categoryPath":["Springs"]}),
-  Object.freeze({"id":"springs_series","title":"Springs in Series","subject":"Machine Design","category":"Springs","categoryPath":["Springs"]}),
+  Object.freeze({"id":"springs_series","title":"Springs in Series","subject":"Machine Design","category":"Springs","categoryPath":["Springs","Systems"]}),
   Object.freeze({"id":"spur_gears","title":"Spur Gears","subject":"Machine Design","category":null,"categoryPath":[]}),
   Object.freeze({"id":"stress_axial_members","title":"Axial Stress & Indeterminate Bars","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
   Object.freeze({"id":"stress_beam_bending_shear","title":"Beam Bending & Transverse Shear","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
@@ -48,7 +49,9 @@ export const TOPIC_MANIFEST = Object.freeze([
   Object.freeze({"id":"stress_static_failure","title":"Static Failure Theories & Design","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
   Object.freeze({"id":"stress_thermal_stress","title":"Thermal Stress & Restrained Expansion","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
   Object.freeze({"id":"stress_torsion","title":"Torsion of Circular Members","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
-  Object.freeze({"id":"stress_transformation_mohr","title":"Stress Transformation & Mohr's Circle","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]})
+  Object.freeze({"id":"stress_transformation_mohr","title":"Stress Transformation & Mohr's Circle","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
+  Object.freeze({"id":"threaded_bolted_joints_preload","title":"Preloaded Bolted Joints","subject":"Machine Design","category":"Threaded Members","categoryPath":["Threaded Members","Bolted Joints"]}),
+  Object.freeze({"id":"threaded_power_screws_square","title":"Square-Thread Power Screws","subject":"Machine Design","category":"Threaded Members","categoryPath":["Threaded Members","Power Screws"]})
 ]);
 
 const MANIFEST_IDS = new Set(TOPIC_MANIFEST.map(m => m.id));
@@ -66,9 +69,10 @@ const LOADERS = Object.freeze({
   "hvac_dryers": () => import("./hvac/dryers/index.js").then(m => m.dryersTopic),
   "hvac_mixed_air": () => import("./hvac/air_handling/outside_air_with_return/index.js").then(m => m.mixedAirTopic),
   "hvac_pure_outside_air": () => import("./hvac/air_handling/pure_outside_air/index.js").then(m => m.pureOutsideAirTopic),
-  "powerplant_design_diesel_cycle": () => import("./powerplant_design/diesel_cycle/index.js").then(m => m.dieselCycleTopic),
-  "powerplant_design_diesel_engine": () => import("./powerplant_design/diesel_engine/index.js").then(m => m.dieselEngineTopic),
-  "powerplant_design_diesel_heat_balance": () => import("./powerplant_design/diesel_heat_balance/index.js").then(m => m.dieselHeatBalanceTopic),
+  "keys_shaft_keys": () => import("./machine_design/keys/shaft_keys/index.js").then(m => m.shaftKeysTopic),
+  "powerplant_design_diesel_cycle": () => import("./powerplant_design/internal_combustion_engines/diesel_cycle/index.js").then(m => m.dieselCycleTopic),
+  "powerplant_design_diesel_engine": () => import("./powerplant_design/internal_combustion_engines/diesel_engine/index.js").then(m => m.dieselEngineTopic),
+  "powerplant_design_diesel_heat_balance": () => import("./powerplant_design/internal_combustion_engines/diesel_heat_balance/index.js").then(m => m.dieselHeatBalanceTopic),
   "pv_asme_shells_and_heads": () => import("./machine_design/pressure_vessels/asme_shells_and_heads/index.js").then(m => m.asmeShellsAndHeadsTopic),
   "pv_thick_walled_cylinders": () => import("./machine_design/pressure_vessels/thick_walled_cylinders/index.js").then(m => m.thickWalledCylindersTopic),
   "pv_thin_walled_cylinders": () => import("./machine_design/pressure_vessels/thin_walled_cylinders/index.js").then(m => m.thinWalledCylindersTopic),
@@ -98,7 +102,9 @@ const LOADERS = Object.freeze({
   "stress_static_failure": () => import("./machine_design/stress/static_failure/index.js").then(m => m.staticFailureTopic),
   "stress_thermal_stress": () => import("./machine_design/stress/thermal_stress/index.js").then(m => m.thermalStressTopic),
   "stress_torsion": () => import("./machine_design/stress/torsion/index.js").then(m => m.torsionTopic),
-  "stress_transformation_mohr": () => import("./machine_design/stress/transformation_mohr/index.js").then(m => m.transformationMohrTopic)
+  "stress_transformation_mohr": () => import("./machine_design/stress/transformation_mohr/index.js").then(m => m.transformationMohrTopic),
+  "threaded_bolted_joints_preload": () => import("./machine_design/threaded_members/bolted_joints/preloaded_joint/index.js").then(m => m.preloadedJointTopic),
+  "threaded_power_screws_square": () => import("./machine_design/threaded_members/power_screws/square_thread_design/index.js").then(m => m.squarePowerScrewTopic)
 });
 
 const CACHE = new Map();
