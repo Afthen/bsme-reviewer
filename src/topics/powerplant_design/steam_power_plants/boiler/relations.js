@@ -28,7 +28,7 @@ export const BOILER_RELATIONS = Object.freeze([
   defineRelation({
     id:"eq_boiler_horsepower",name:"Boiler Horsepower Rating",
     canonicalTex:"BHP=\\frac{\\dot Q_{flow}}{33{,}475\\;\\mathrm{Btu/h}}",
-    formula:"BHP_boiler = Q_flow / 9.8095",
+    formula:"BHP_boiler = Q_flow / 9.810555444444445",
     ...boilerHorsepowerUnits
   }),
   defineRelation({
