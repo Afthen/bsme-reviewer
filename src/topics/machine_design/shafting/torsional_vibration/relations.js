@@ -72,19 +72,19 @@ export const SHAFT_TORSIONAL_VIB_RELATIONS = compileRelations([
     id: "eq_shaft_tv_fnt",
     name: "Torsional Natural Frequency",
     canonicalTex: "f_{nt} = \\frac{1}{2\\pi}\\sqrt{\\frac{G J_1}{L_{eq} I_{eq}}}",
-    formula: "f_nt = (1 / (2 * pi)) * sqrt((G * J_1) / (L_eq * I_eq))"
+    formula: "f_nt = sqrt((G * J_1) / (L_eq * I_eq))"
   }),
   defineRelation({
     id: "eq_shaft_tv_omegant",
     name: "Torsional Natural Angular Frequency",
-    canonicalTex: "\\omega_{nt} = 2\\pi f_{nt}",
-    formula: "omega_nt = 2 * pi * f_nt"
+    canonicalTex: "\\omega_{nt} = f_{nt}",
+    formula: "omega_nt = f_nt"
   }),
   defineRelation({
     id: "eq_shaft_tv_nct",
     name: "Torsional Critical Speed (RPM)",
-    canonicalTex: "\\omega_{nt} = 2\\pi n_{ct}",
-    formula: "omega_nt = 2 * pi * n_ct"
+    canonicalTex: "\\omega_{nt} = n_{ct}",
+    formula: "omega_nt = n_ct"
   }),
   defineRelation({
     id: "eq_shaft_tv_node_bal",
