@@ -50,6 +50,9 @@ function normalizeCategorySegment(value) {
  * The final directory is the topic leaf, not another category.
  */
 function resolveCategoryPath(file, topic) {
+  if (topic.categoryPath !== undefined && !Array.isArray(topic.categoryPath)) {
+    throw new Error(`Topic "${topic.id}" categoryPath must be an array of strings.`);
+  }
   const declared = Array.isArray(topic.categoryPath)
     ? topic.categoryPath
     : (topic.category ? [topic.category] : []);

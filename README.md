@@ -341,7 +341,7 @@ The generated registries are outputs: **do not hand-edit** `src/topics/index.js`
 Export the topic frozen: `export const myTopic = Object.freeze({...});`.
 
 #### Topic Partitioning & Registry Rules:
-- **Single-state graph consistency:** One `createSystem({ sys })` state `S` must satisfy **all** `relations` in a topic simultaneously in a connected graph. Split conflicting geometries, operating assumptions, or empirical-code vs. analytical-theory regimes into separate leaf topics under `category`.
+- **Single-state graph consistency:** One `createSystem({ sys })` state `S` must satisfy **all** `relations` in a topic simultaneously in a connected graph. Split conflicting geometries, operating assumptions, or empirical-code vs. analytical-theory regimes into separate leaf topics under the appropriate `categoryPath`.
 - **Leaf-only barrels:** Never create `index.js` files in `common/` or category folders (`test/run_hygiene_test.js` rejects non-leaf `index.js` and `export *`).
 - **No orphan spreads:** When reusing a shared base schema (`common/*_base_schema.js`), spread **only** the subset of keys actually referenced by the topic's `relations` or `system.js`.
 - **Filesystem and taxonomy must agree:** When `categoryPath` is explicit, it must mirror the category directories between the subject folder and the topic-leaf folder. The last directory containing the leaf `index.js` is the topic, not a category. `scripts/gen_registry.js` validates this contract; do not add a display-only category level that has no matching directory.
@@ -521,6 +521,16 @@ The exact threshold and hop schedule are defined in `src/mastery/constants.js`; 
 
 ## 9. Authoring Guide & Blueprint for New Topics & Subjects
 
+### 9.0 Preflight for AI-authored topic changes
+
+Before creating or changing a leaf, inspect the actual sibling leaf modules, the relevant `common/` schemas and relations, `scripts/gen_registry.js`, the relation builder, and the consumers of topic metadata (selector, mastery/sidebar, and ancestry). Do not infer a contract from the generated skeleton, one sibling, or a manifest example alone.
+
+For shared equations, trace object identity through `compileRelations` and `loadTopic`: an already-compiled common relation may be reused by reference. Attach topic metadata only to topic-local copies, and test at least two leaves that share the same common equation.
+
+For recursive categorization, create the real category directories first, put the four-file topic leaf below them, and declare the same ordered path in `categoryPath`. Keep `category` equal to the first path segment for legacy consumers. The registry generator validates explicit paths against the filesystem.
+
+The derivation matrix tests graph reachability, inversion, and unit restatement; it does not independently prove a new `system.js` calculation. Add a separate numeric ground-truth regression from hand arithmetic for each new physical model, plus hierarchy/metadata tests when the change affects taxonomy or shared relations. Finish with `npm test`.
+
 New topic leaves should follow the repository's **4-file Domain Architecture** under `src/topics/<subject>/<category_path...>/<topic_name>/` (category folders may be nested to any depth). New material must be mathematically closed, unit-coherent, and independently verifiable against textbook ground truth. The optional `categoryPath` array carries that hierarchy into selectors and the recursive mastery tree; legacy `category` remains the top-level category for compatibility.
 
 ```text
@@ -535,7 +545,7 @@ src/topics/<subject>/<category_path...>/<topic_name>/  # category folders may be
 
 ```javascript
 /**
- * src/topics/<subject>/<category>/<topic>/index.js
+ * src/topics/<subject>/<category_path...>/<topic>/index.js
  * (omit <category> for standalone topics)
  */
 import { MY_TOPIC_VARS_DB } from "./schema.js";
@@ -562,7 +572,7 @@ export const myTopic = Object.freeze({
 
 ```javascript
 /**
- * src/topics/<subject>/<category>/<topic>/schema.js
+ * src/topics/<subject>/<category_path...>/<topic>/schema.js
  * (omit <category> for standalone topics)
  */
 import { DIMENSIONS } from "../../../../core/dimensions.js"; // nested category topic; standalone topics climb one fewer level
@@ -607,7 +617,7 @@ export const MY_TOPIC_VARS_DB = Object.freeze({
 
 ```javascript
 /**
- * src/topics/<subject>/<category>/<topic>/relations.js
+ * src/topics/<subject>/<category_path...>/<topic>/relations.js
  * (omit <category> for standalone topics)
  */
 export const MY_TOPIC_RELATIONS = Object.freeze([
@@ -656,7 +666,7 @@ export const MY_TOPIC_RELATIONS = Object.freeze([
 
 ```javascript
 /**
- * src/topics/<subject>/<category>/<topic>/system.js
+ * src/topics/<subject>/<category_path...>/<topic>/system.js
  * (omit <category> for standalone topics)
  */
 import { MY_TOPIC_VARS_DB } from "./schema.js";
