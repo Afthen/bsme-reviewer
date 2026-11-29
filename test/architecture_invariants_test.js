@@ -132,6 +132,22 @@ test("shared formula identities retain topic-specific mastery context once per t
   assert.equal(summaries.get("topic:topic_b").score, 0.75);
 });
 
+test("variadic spring topics reuse the same canonical equation entities", async () => {
+  const [series, parallel] = await Promise.all([
+    loadTopic("springs_series"),
+    loadTopic("springs_parallel")
+  ]);
+  const seriesRate = series.equations.find(equation => equation.id === "eq_base_spring_system_rate");
+  const parallelRate = parallel.equations.find(equation => equation.id === "eq_base_spring_system_rate");
+  assert.ok(seriesRate && parallelRate);
+  assert.strictEqual(seriesRate, parallelRate);
+
+  const seriesElement = series.equations.find(equation => equation.masteryId === "eq_base_spring_element_rate");
+  const parallelElement = parallel.equations.find(equation => equation.masteryId === "eq_base_spring_element_rate");
+  assert.ok(seriesElement && parallelElement);
+  assert.strictEqual(seriesElement, parallelElement);
+});
+
 test("shared common relations remain canonical and topic-agnostic", async () => {
   const ids = TOPIC_MANIFEST.filter(entry => entry.id.startsWith("couplings_")).map(entry => entry.id);
   const topics = await Promise.all(ids.map(loadTopic));
