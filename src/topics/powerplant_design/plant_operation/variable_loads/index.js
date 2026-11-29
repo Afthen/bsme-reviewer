@@ -1,13 +1,21 @@
 /**
- * Canonical variable-load topic. Both interval and demand-group counts scale without fixed ceilings.
+ * Canonical variable-load topic. Sample count, quadrature method, and demand topology are composable.
  */
+import { QUADRATURE_RULES } from "../../../../core/numerical_quadrature.js";
+import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
 import { VARIABLE_LOADS_VARS_DB, createVariableLoadsVarsDb } from "./schema.js";
 import { VARIABLE_LOADS_RELATIONS, createVariableLoadsRelations } from "./relations.js";
 import { createVariableLoadsSystem } from "./system.js";
 
-function sampleUnboundedSegmentCount() {
+function sampleUnboundedIntervalCount() {
   const u = Math.random();
-  return 2 + Math.floor(Math.log1p(-u) / Math.log(0.5));
+  const positiveBlockCount = 1 + Math.floor(Math.log1p(-u) / Math.log(0.5));
+  return 12 * positiveBlockCount;
+}
+
+function sampleQuadratureMethod() {
+  const methods = Object.keys(QUADRATURE_RULES);
+  return methods[Math.floor(Math.random() * methods.length)];
 }
 
 export const variableLoadsTopic = Object.freeze({
@@ -16,16 +24,30 @@ export const variableLoadsTopic = Object.freeze({
   subject: "Powerplant Design",
   category: "Plant Operation",
   categoryPath: Object.freeze(["Plant Operation"]),
-  noun: "electrical generating plant with a time-varying load",
+  noun: "generating plant with a sampled time-varying electrical load and hierarchical demand",
   varsDb: VARIABLE_LOADS_VARS_DB,
   equations: VARIABLE_LOADS_RELATIONS,
-  createSystem: opts => createVariableLoadsSystem({ ...opts, count: 3, groupCount: 3 }),
-  countRange: sampleUnboundedSegmentCount,
-  instantiate: (count, groupCount = sampleUnboundedSegmentCount()) => ({
+  createSystem: opts => createVariableLoadsSystem({
+    ...opts,
+    count: 12,
+    method: "simpson_1_3",
+    hierarchy: DEFAULT_DEMAND_HIERARCHY
+  }),
+  countRange: sampleUnboundedIntervalCount,
+  instantiate: (
+    count,
+    method = sampleQuadratureMethod(),
+    hierarchy = DEFAULT_DEMAND_HIERARCHY
+  ) => ({
     intervalCount: count,
-    groupCount,
-    varsDb: createVariableLoadsVarsDb(count, groupCount),
-    equations: createVariableLoadsRelations(count, groupCount),
-    createSystem: opts => createVariableLoadsSystem({ ...opts, count, groupCount })
+    quadratureMethod: method,
+    varsDb: createVariableLoadsVarsDb(count, hierarchy),
+    equations: createVariableLoadsRelations(count, hierarchy, method),
+    createSystem: opts => createVariableLoadsSystem({
+      ...opts,
+      count,
+      method,
+      hierarchy
+    })
   })
 });
