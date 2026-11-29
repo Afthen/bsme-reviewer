@@ -403,8 +403,8 @@ test("Demand hierarchy traversal is depth-independent and rejects invalid topolo
   assert.equal(flattened.nodes.length, depth + 1);
   const result = createDemandHierarchySystem(root, () => 0.8);
   assert.equal(result.rootPeak, 1000);
-  assert.equal(result.values.P_sum_n0, 1000);
-  assert.equal(result.values.DF_n0, 1);
+  assert.equal(result.values.Sum_Max_Loads, 1000);
+  assert.equal(result.values.DF, 1);
 
   const cyclic = { id: "cycle", name: "Cycle", children: [] };
   cyclic.children.push(cyclic);
