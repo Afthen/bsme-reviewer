@@ -14,6 +14,6 @@ export const combinedLoadingTopic = Object.freeze({
   category: "Stress",
   noun: "circular bar under combined axial, bending, and torsional loads",
   varsDb: COMBINED_LOADING_VARS_DB,
-  relations: COMBINED_LOADING_RELATIONS,
+  equations: COMBINED_LOADING_RELATIONS,
   createSystem: createCombinedLoadingSystem
 });
