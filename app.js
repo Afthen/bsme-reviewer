@@ -30,9 +30,7 @@ import {
 const SELECTED_TOPICS_KEY = "bsme.selectedTopicIds";
 const SELECTED_MCQS_KEY = "bsme.selectedMcqIds";
 const APP_MODE_KEY = "bsme.appMode";
-const MANIFEST_BY_ID = new Map(TOPIC_MANIFEST.map(m => [m.id, m]));
 const masteryFor = topic => eq => getDecayedMastery(eq, topic);
-const masteryDetailsFor = topic => eq => getMasteryDetails(eq, topic);
 
 function loadSelectedTopicIds() {
   try {
@@ -76,10 +74,6 @@ let selectionSeq = 0;
 let allTopics = [];
 
 export { TOPIC_MANIFEST, loadTopic };
-
-function getSelectedManifests() {
-  return selectedTopicIds.map(id => MANIFEST_BY_ID.get(id)).filter(Boolean);
-}
 
 async function getSelectedTopics() {
   return loadTopics(selectedTopicIds);
