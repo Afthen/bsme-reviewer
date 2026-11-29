@@ -10,7 +10,7 @@ import { getUnitAtomBag, convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { PLANT_ECONOMICS_RELATIONS } from "../src/topics/powerplant_design/common/plant_economics_relations.js";
 import { integrateUniform, QUADRATURE_RULES, commonQuadratureIntervalMultiple } from "../src/core/numerical_quadrature.js";
-import { BOARD_DEMAND_HIERARCHY } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
+import { BOARD_DEMAND_HIERARCHY } from "./fixtures/powerplant_board_demand_hierarchy.js";
 import { flattenDemandHierarchy } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
 import { createDemandHierarchySystem } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/system.js";
 import { createDemandHierarchyRelations } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/relations.js";
