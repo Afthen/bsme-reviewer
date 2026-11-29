@@ -65,7 +65,29 @@ export const TORSION_RELATIONS = compileRelations([
     id: "eq_stress_tor_solid_zp",
     name: "Solid Polar Section Modulus",
     canonicalTex: "Z_{p1} = \\frac{\\pi d_1^3}{16}",
-    formula: "Z_p1 = (pi * (d_1^3)) / 16"
+    formula: "Z_p1 = (pi * (d_1^3)) / 16",
+    formulaDerivation: {
+      title: "Deriving the polar section modulus of a solid circular shaft",
+      introduction: "The polar section modulus is the polar moment of area divided by the distance to the outermost fiber.",
+      assumptions: ["The cross-section is a solid circle of diameter d_1."],
+      steps: [
+        {
+          label: "Start with the geometric definition",
+          explanation: "For torsion, the polar section modulus is J_1/c, where c is the outer radius.",
+          tex: "Z_{p1} = \\frac{J_1}{c}"
+        },
+        {
+          label: "Substitute the solid-circle geometry",
+          explanation: "Use the area-integral result J_1 = πd_1⁴/32 and the outer radius c = d_1/2.",
+          tex: "Z_{p1} = \\frac{\\pi d_1^4/32}{d_1/2}"
+        },
+        {
+          label: "Simplify",
+          explanation: "Cancel one power of diameter and simplify the numerical factor.",
+          tex: "Z_{p1} = \\boxed{\\frac{\\pi d_1^3}{16}}"
+        }
+      ]
+    }
   }),
   defineRelation({
     id: "eq_stress_tor_solid_stiff",
@@ -147,7 +169,29 @@ export const TORSION_RELATIONS = compileRelations([
     id: "eq_stress_tor_solid_stress_zp",
     name: "Solid Torsional Shear Stress (T/Zp)",
     canonicalTex: "\\tau_1 = \\frac{T_1}{Z_{p1}}",
-    formula: "tau_1 = T_1 / Z_p1"
+    formula: "tau_1 = T_1 / Z_p1",
+    formulaDerivation: {
+      title: "Deriving the section-modulus form of torsional stress",
+      introduction: "This compact form is a consequence of the maximum-stress equation and the definition of polar section modulus.",
+      assumptions: ["The shaft is circular and follows the linear-elastic torsion model."],
+      steps: [
+        {
+          label: "Start from the outer-fiber torsion stress",
+          explanation: "The maximum shear stress occurs at the outer radius c.",
+          tex: "\\tau_{max} = \\frac{T_1c}{J_1}"
+        },
+        {
+          label: "Define the polar section modulus",
+          explanation: "Group the cross-sectional geometry into the polar section modulus Z_p1 = J_1/c.",
+          tex: "Z_{p1} = \\frac{J_1}{c}"
+        },
+        {
+          label: "Substitute the definition",
+          explanation: "Replacing J_1/c with Z_p1 gives the compact stress equation.",
+          tex: "\\tau_{max} = \\frac{T_1}{J_1/c} = \\boxed{\\frac{T_1}{Z_{p1}}}"
+        }
+      ]
+    }
   }),
   defineRelation({
     id: "eq_stress_tor_hollow_rad",

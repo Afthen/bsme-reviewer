@@ -679,12 +679,12 @@ formulaDerivation: {
     {
       label: "Kinematics",
       explanation: "Shear strain varies linearly with radius.",
-      tex: "\\\\gamma(\\\\rho) = \\\\frac{\\\\rho\\\\theta}{L}"
+      tex: "\\gamma(\\rho) = \\frac{\\rho\\theta}{L}"
     },
     {
       label: "Constitutive law",
       explanation: "Apply Hooke’s law in shear.",
-      tex: "\\\\tau(\\\\rho) = G\\\\gamma(\\\\rho)"
+      tex: "\\tau(\\rho) = G\\gamma(\\rho)"
     }
   ],
   references: [
