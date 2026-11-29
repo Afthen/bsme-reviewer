@@ -508,13 +508,13 @@ export function generateProblem(topic, getMastery = () => 0, options = {}) {
 
 function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   let { title, varsDb, createSystem } = topic;
-  let relations = topic.solverRelations || topic.relations || getSolverRelations(topic.equations || []);
+  let relations = topic.solverRelations || getSolverRelations(topic.equations || []);
   if (typeof topic.instantiate === "function" && Array.isArray(topic.countRange)) {
     const [minN, maxN] = topic.countRange;
     const n = minN + Math.floor(Math.random() * (maxN - minN + 1));
     const inst = topic.instantiate(n);
     varsDb = inst.varsDb;
-    relations = inst.solverRelations || getSolverRelations(inst.equations || inst.relations || []);
+    relations = inst.solverRelations || getSolverRelations(inst.equations || []);
     createSystem = inst.createSystem;
   }
 
@@ -563,7 +563,6 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     system: resolved.S_truth, // Return high-precision truth to solve "Alien Scale" issue
     varsDb,
     solverRelations: relations,
-    relations,
     sciVars,
     topicId: topic.id,
     hopDistance: path.hopDistance
