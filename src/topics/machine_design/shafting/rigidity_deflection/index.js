@@ -13,6 +13,6 @@ export const shaftRigidityDeflectionTopic = Object.freeze({
   category: "Shafting",
   noun: "stiffness-critical transmission shaft",
   varsDb: SHAFT_RIGIDITY_DEFLECTION_VARS_DB,
-  relations: SHAFT_RIGIDITY_DEFLECTION_RELATIONS,
+  equations: SHAFT_RIGIDITY_DEFLECTION_RELATIONS,
   createSystem: createShaftRigidityDeflectionSystem
 });
