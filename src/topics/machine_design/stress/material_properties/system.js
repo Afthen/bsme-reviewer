@@ -5,6 +5,7 @@
  */
 
 import { MATERIAL_PROPERTIES_VARS_DB } from "./schema.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
 
 export function createMaterialPropertiesSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
@@ -23,7 +24,7 @@ export function createMaterialPropertiesSystem({ sys = "SI" } = {}) {
     K = E / (3 * (1 - 2 * nu)); // ksi
     S_y = 128; // ksi
     eps_y = S_y / E;
-    u_r = 0.5 * S_y * eps_y * 1000; // psi
+    u_r = convertUnitValue(0.5 * S_y * eps_y, "ksi", "psi"); // psi
     sigma = 66; // ksi
     F = sigma * A_0; // kip
     n_s = S_y / sigma;
@@ -61,19 +62,22 @@ export function createMaterialPropertiesSystem({ sys = "SI" } = {}) {
     G = E / (2 * (1 + nu)); // GPa
     K = E / (3 * (1 - 2 * nu)); // GPa
     S_y = 880; // MPa
-    eps_y = S_y / (E * 1000);
+    const E_MPa = convertUnitValue(E, "GPa", "MPa");
+    eps_y = S_y / E_MPa;
     u_r = 0.5 * S_y * eps_y; // MPa
     sigma = 456; // MPa
-    F = (sigma * A_0) / 1000; // kN
+    F = convertUnitValue(sigma * A_0, "N", "kN"); // kN
     n_s = S_y / sigma;
-    epsilon = sigma / (E * 1000); // 0.004
+    epsilon = sigma / E_MPa; // 0.004
     delta = epsilon * L_0; // 0.8 mm
     epsilon_lat = nu * epsilon; // 0.00136
     delta_d = epsilon_lat * d_0; // 0.1088 mm
     tau = 170; // MPa
-    gamma = tau / (G * 1000);
+    const G_MPa = convertUnitValue(G, "GPa", "MPa");
+    gamma = tau / G_MPa;
     p_h = 200; // MPa
-    eps_v = p_h / (K * 1000);
+    const K_MPa = convertUnitValue(K, "GPa", "MPa");
+    eps_v = p_h / K_MPa;
     L_f = 228; // mm
     d_f = 70; // mm
     A_f = (Math.PI * d_f * d_f) / 4; // mm^2
