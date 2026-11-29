@@ -102,7 +102,7 @@ describe("Hygiene: Topic Schema & Dead Variable Audit", () => {
       }
 
       const activeVarsInRelations = new Set();
-      topic.relations.forEach(r => {
+      topic.solverRelations.forEach(r => {
         (r.nodes || []).forEach(n => activeVarsInRelations.add(n));
         if (r.variants) {
           Object.values(r.variants).forEach(v => {
@@ -146,7 +146,7 @@ describe("Hygiene: Duplicate Equation & Redundancy Detection", () => {
     test(`Topic [${topic.id}] must not have duplicate relation formulas`, () => {
       const formulaMap = new Map();
 
-      topic.relations.forEach(rel => {
+      topic.solverRelations.forEach(rel => {
         const rawFormula = rel.baseFormula || "";
         const normalized = rawFormula.replace(/\s+/g, "").toLowerCase();
         if (!normalized) return;
@@ -203,7 +203,7 @@ describe("Hygiene: Cross-Subject Commonality & Core Architecture Gate", () => {
 
     ALL_TOPICS.forEach(topic => {
       const subj = topic.subject || "General";
-      topic.relations.forEach(rel => {
+      topic.solverRelations.forEach(rel => {
         const formula = (rel.baseFormula || "").replace(/\s+/g, "").toLowerCase();
         if (!formula) return;
 
@@ -243,7 +243,7 @@ describe("Hygiene: LaTeX Formatting Restrictions", () => {
       }
     };
     for (const topic of ALL_TOPICS) {
-      topic.relations.forEach(r => {
+      topic.solverRelations.forEach(r => {
         checkString(r.canonicalTex, `Topic [${topic.id}] Relation [${r.id}] canonicalTex`);
         if (r.variants) {
           Object.values(r.variants).forEach(v => {
