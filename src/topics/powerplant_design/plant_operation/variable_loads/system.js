@@ -1,82 +1,89 @@
 /**
- * Independent ground truth for an arbitrary-length load curve and independently sized demand groups.
- * Operating intervals exclude downtime; calendar time explicitly includes it.
+ * Independent SI ground truth for sampled variable loads and recursive demand diversity.
+ * Numerical integration is evaluated before the output unit frame is projected.
  */
-import { createVariableLoadsVarsDb } from "./schema.js";
+import { integrateUniform } from "../../../../core/numerical_quadrature.js";
 import { projectPowerplantSystem } from "../../common/system_utils.js";
+import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
+import { createDemandHierarchySystem } from "./demand_hierarchy/system.js";
+import { createVariableLoadsVarsDb } from "./schema.js";
 
 const randomBetween = (min, max) => min + Math.random() * (max - min);
 
-export function createVariableLoadsSystem({ sys = "SI", count = 3, groupCount = 3 } = {}) {
+export function createVariableLoadsSystem({
+  sys = "SI",
+  count = 12,
+  method = "simpson_1_3",
+  hierarchy = DEFAULT_DEMAND_HIERARCHY
+} = {}) {
   if (!Number.isSafeInteger(count) || count < 1) {
-    throw new RangeError("A load curve requires a positive safe-integer interval count.");
-  }
-  if (!Number.isSafeInteger(groupCount) || groupCount < 2) {
-    throw new RangeError("Individual demand groups require a positive safe-integer count.");
+    throw new RangeError("A sampled load profile requires a positive safe-integer interval count.");
   }
 
-  const values = {};
-  let E_total = 0;
-  let Hours_Op = 0;
-  let Max_Load = 0;
+  const demand = createDemandHierarchySystem(hierarchy, randomBetween);
+  const Max_Load = demand.rootPeak;
+  const baselineFraction = randomBetween(0.35, 0.55);
+  const dt = randomBetween(0.5, 2);
+  const Hours_Period = count * dt;
+  const N_intervals = count;
 
-  for (let i = 1; i <= count; i++) {
-    const P_i = randomBetween(500, 2000);
-    const t_i = randomBetween(100, 500);
-    const E_i = P_i * t_i;
-    values["P_" + i] = P_i;
-    values["t_" + i] = t_i;
-    values["E_" + i] = E_i;
-    E_total += E_i;
-    Hours_Op += t_i;
-    Max_Load = Math.max(Max_Load, P_i);
-  }
+  const samples = Array.from({ length: count + 1 }, (_, index) => {
+    const phase = 2 * Math.PI * index / count;
+    const shape = baselineFraction +
+      (1 - baselineFraction) * (1 + Math.cos(phase)) / 2;
+    return Max_Load * shape;
+  });
+  samples[0] = Max_Load;
+  samples[count] = Max_Load;
 
-  const Hours_Down = Hours_Op * randomBetween(0.05, 0.25);
-  const Hours_Period = Hours_Op + Hours_Down;
+  const E_total = integrateUniform(samples, dt, method);
   const Avg_Load = E_total / Hours_Period;
   const Rated_Cap = Max_Load * randomBetween(1.05, 1.35);
-  const P_connected = Max_Load * randomBetween(1.15, 1.70);
-
-  const groupWeights = Array.from({ length: groupCount }, () => randomBetween(0.25, 1));
-  const groupWeightTotal = groupWeights.reduce((sum, value) => sum + value, 0);
-  const individualPeakTotal = Max_Load * randomBetween(1.10, 2.00);
-  let Sum_Max_Loads = 0;
-  groupWeights.forEach((weight, index) => {
-    const peak = individualPeakTotal * weight / groupWeightTotal;
-    values["P_individual_max_" + (index + 1)] = peak;
-    Sum_Max_Loads += peak;
-  });
-
-  const P_total_max = Max_Load;
-  const Reserve_Cap = Rated_Cap - Max_Load;
+  const E_max = Rated_Cap * Hours_Period;
   const LF = Avg_Load / Max_Load;
-  const CF = Avg_Load / Rated_Cap;
-  const Use_Factor = E_total / (Rated_Cap * Hours_Op);
-  const Reserve_Factor = Rated_Cap / Max_Load;
-  const Reserve_Margin = Reserve_Cap / Max_Load;
-  const Demand_Factor = Max_Load / P_connected;
-  const DF = Sum_Max_Loads / P_total_max;
+  const CF = E_total / E_max;
+  const ROP = Rated_Cap - Max_Load;
+  const Reserve_Margin = ROP / Max_Load;
+  const P_total_max = Max_Load;
 
-  Object.assign(values, {
-    Avg_Load, Max_Load, Rated_Cap, E_total, Hours_Op, Hours_Down, Hours_Period,
-    Sum_Max_Loads, P_total_max, P_connected, Reserve_Cap,
-    LF, CF, Use_Factor, Reserve_Factor, Reserve_Margin, Demand_Factor, DF
-  });
-
-  const usUnits = {
-    Avg_Load: "Btu/h", Max_Load: "Btu/h", Rated_Cap: "Btu/h",
-    P_connected: "Btu/h", Sum_Max_Loads: "Btu/h", P_total_max: "Btu/h",
-    Reserve_Cap: "Btu/h", E_total: "Btu",
-    Hours_Op: "h", Hours_Down: "h", Hours_Period: "h"
+  const values = {
+    ...demand.values,
+    ...Object.fromEntries(samples.map((value, index) => ["P_" + index, value])),
+    dt,
+    N_intervals,
+    Avg_Load,
+    Max_Load,
+    Rated_Cap,
+    E_total,
+    E_max,
+    Hours_Period,
+    P_total_max,
+    ROP,
+    Reserve_Margin,
+    LF,
+    CF
   };
-  for (let i = 1; i <= count; i++) {
+
+  const varsDb = createVariableLoadsVarsDb(count, hierarchy);
+  const usUnits = {
+    dt: "h",
+    Hours_Period: "h",
+    E_total: "Btu",
+    E_max: "Btu",
+    Max_Load: "Btu/h",
+    Rated_Cap: "Btu/h",
+    P_total_max: "Btu/h",
+    Sum_Max_Loads: "Btu/h",
+    ROP: "Btu/h"
+  };
+  for (let i = 0; i <= count; i++) {
     usUnits["P_" + i] = "Btu/h";
-    usUnits["t_" + i] = "h";
-    usUnits["E_" + i] = "Btu";
   }
-  for (let i = 1; i <= groupCount; i++) {
-    usUnits["P_individual_max_" + i] = "Btu/h";
+  for (const key of Object.keys(varsDb)) {
+    if (key.startsWith("P_peak_n") || key.startsWith("P_sum_n")) {
+      usUnits[key] = "Btu/h";
+    }
   }
-  return projectPowerplantSystem(createVariableLoadsVarsDb(count, groupCount), values, sys, usUnits);
+
+  return projectPowerplantSystem(varsDb, values, sys, usUnits);
 }
