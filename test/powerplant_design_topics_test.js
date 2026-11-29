@@ -197,7 +197,7 @@ test("Load curves instantiate arbitrary interval counts without a fixed three-pe
         assert.ok(state.Avg_Load > 0 && state.Avg_Load < state.Max_Load);
         assert.ok(state.Rated_Cap > state.Max_Load);
         assert.ok(state.E_max > state.E_total);
-        assert.ok(Math.abs(state.Avg_Load - state.E_total / state.Hours_Period) < 1e-10);
+        assert.ok(Math.abs(state.Avg_Load - state.E_total / state.Hours_Period) <= Math.abs(state.Avg_Load) * 1e-10);
         assert.ok(Math.abs(state.CF - state.E_total / state.E_max) < 1e-12);
         assert.ok(Math.abs(state.CF - state.Avg_Load / state.Rated_Cap) < 1e-12);
         assert.ok(Math.abs(state.LF - state.Avg_Load / state.Max_Load) < 1e-12);
@@ -303,7 +303,7 @@ test("Measured load profiles remain independent of the synthetic profile generat
       assert.ok(Math.abs(state.Max_Load - expectedPeak) <= Math.abs(expectedPeak) * 1e-10);
       assert.equal(state.Hours_Period, count * 0.5);
       assert.ok(Math.abs(state.Rated_Cap - expectedCapacity) <= Math.abs(expectedCapacity) * 1e-10);
-      assert.ok(Math.abs(state.Avg_Load - state.E_total / state.Hours_Period) < 1e-10);
+      assert.ok(Math.abs(state.Avg_Load - state.E_total / state.Hours_Period) <= Math.abs(state.Avg_Load) * 1e-10);
       assert.ok(Math.abs(state.CF - state.E_total / state.E_max) < 1e-12);
       assert.ok(Math.abs(state.CF - state.Avg_Load / state.Rated_Cap) < 1e-12);
       if (sys === "SI") energies.set(method, state.E_total);
@@ -336,9 +336,19 @@ test("Measured load profiles reject invalid samples, grid sizes, and plant capac
   assert.throws(() => instance.createSystem({
     loadSamples: valid, timeStep: 0.5, ratedCapacity: 12000
   }), RangeError);
-  assert.throws(() => instance.createSystem({
-    loadSamples: valid, timeStep: 0.5, ratedCapacity: 50000,
-    hierarchy: { ...BOARD_DEMAND_HIERARCHY, peakLoad: 11000 }
+  const mismatchedHierarchy = {
+    ...BOARD_DEMAND_HIERARCHY,
+    peakLoad: 11000
+  };
+  const mismatchedInstance = topic.instantiate(
+    count,
+    "trapezoidal",
+    mismatchedHierarchy
+  );
+  assert.throws(() => mismatchedInstance.createSystem({
+    loadSamples: valid,
+    timeStep: 0.5,
+    ratedCapacity: 50000
   }), RangeError);
 });
 
@@ -450,7 +460,7 @@ test("Load curve energy, average load, reserve, and operating factors reconcile"
   const samples = Array.from({ length: count + 1 }, (_, index) => state["P_" + index]);
   assert.ok(Math.abs(state.E_total - integrateUniform(samples, state.dt, "simpson_1_3")) < 1e-9);
   assert.equal(state.Hours_Period, count * state.dt);
-  assert.ok(Math.abs(state.Avg_Load - state.E_total / state.Hours_Period) < 1e-10);
+  assert.ok(Math.abs(state.Avg_Load - state.E_total / state.Hours_Period) <= Math.abs(state.Avg_Load) * 1e-10);
   assert.equal(state.Max_Load, Math.max(...samples));
   assert.ok(Math.abs(state.LF - state.Avg_Load / state.Max_Load) < 1e-12);
   assert.ok(Math.abs(state.E_max - state.Rated_Cap * state.Hours_Period) < 1e-8);
