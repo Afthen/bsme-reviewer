@@ -12,5 +12,6 @@ export const BOILER_VARS_DB = Object.freeze({
   h_fg_ref:{name:"Reference Latent Heat of Vaporization",symbol:"h_{fg,ref}",dimension:DIMENSIONS.SPECIFIC_ENERGY,unit:"kJ/kg"},
   FEE:{name:"Factor of Equivalent Evaporation",symbol:"FEE",dimension:DIMENSIONS.DIMENSIONLESS,unit:"dimless"},
   E_eq:{name:"Equivalent Evaporation Rate",symbol:"\\dot m_{eq}",dimension:DIMENSIONS.MASS_FLOW,unit:"kg/s"},
-  eta_B:{name:"Boiler Thermal Efficiency",symbol:"\\eta_B",dimension:DIMENSIONS.DIMENSIONLESS,unit:"dimless"}
+  eta_B:{name:"Boiler Thermal Efficiency",symbol:"\\eta_B",dimension:DIMENSIONS.DIMENSIONLESS,unit:"dimless"},
+  BHP_boiler:{name:"Boiler Horsepower",symbol:"BHP",dimension:DIMENSIONS.POWER,unit:"boiler_hp"}
 });
