@@ -20,7 +20,7 @@ export const springParallelTopic = Object.freeze({
   countRange: [2, 4],
   instantiate: (n) => ({
     varsDb: createParallelVarsDb(n),
-    relations: createParallelRelations(n),
+    equations: createParallelRelations(n),
     createSystem: (opts) => createParallelSystem({ ...opts, count: n })
   })
 });
