@@ -12,7 +12,7 @@ export const SQUARE_POWER_SCREW_VARS_DB = Object.freeze({
     nameAliases: ["Mean Thread Diameter", "Pitch Diameter of Power Screw"], symbolAliases: ["d_m"], aliases: ["Mean Thread Diameter", "Pitch Diameter of Power Screw"] },
   "p": { name: "Thread Pitch", symbol: "p", dimension: DIMENSIONS.LENGTH, unit: "mm",
     nameAliases: ["Thread Pitch", "Axial Thread Pitch"], symbolAliases: ["p"], aliases: ["Thread Pitch", "Axial Thread Pitch"] },
-  "theta_cycle": { name: "Angular Displacement per Screw Revolution", symbol: "\\theta_c", dimension: DIMENSIONS.ANGLE, unit: "rev",
+  "theta_cycle": { name: "Angular Displacement per Screw Revolution", symbol: "\\theta_c", dimension: DIMENSIONS.ANGLE, unit: "rev", isConstant: true,
     nameAliases: ["Angular Displacement per Screw Revolution"], symbolAliases: ["\\theta_c"], aliases: ["Angular Displacement per Screw Revolution", "theta_cycle"] },
   "n_starts": { name: "Number of Thread Starts", symbol: "n_s", dimension: DIMENSIONS.COUNT, unit: "dimless", isInteger: true,
     nameAliases: ["Number of Thread Starts", "Thread Starts"], symbolAliases: ["n_s"], aliases: ["Number of Thread Starts", "Thread Starts"] },
