@@ -189,7 +189,11 @@ test("Load curve energy, average load, reserve, and operating factors reconcile"
 });
 
 test("Boiler steam-duty, equivalent evaporation, and fuel efficiency reconcile", async () => {
-  const s=(await loadTopic("powerplant_design_boiler")).createSystem({sys:"SI"});
+  const topic=await loadTopic("powerplant_design_boiler");
+  const bhpEquation=topic.equations.find(equation=>equation.id==="eq_boiler_horsepower");
+  assert.ok(bhpEquation);
+  assert.equal(bhpEquation.formula,"BHP_boiler = Q_flow / 9.810555444444445");
+  const s=topic.createSystem({sys:"SI"});
   assert.ok(Math.abs(s.Q_flow-s.m_flow*(s.h_out-s.h_in))<1e-9);
   assert.ok(Math.abs(s.FEE-(s.h_out-s.h_in)/s.h_fg_ref)<1e-12);
   assert.ok(Math.abs(s.E_eq-s.m_flow*s.FEE)<1e-12);
