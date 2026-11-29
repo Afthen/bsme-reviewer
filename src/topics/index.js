@@ -124,9 +124,7 @@ export async function loadTopic(id) {
   const loader = LOADERS[id];
   if (!loader) return null;
   const loadedTopic = await loader();
-  const equations = Array.isArray(loadedTopic.equations)
-    ? loadedTopic.equations
-    : loadedTopic.relations;
+  const equations = loadedTopic.equations;
   if (!Array.isArray(equations)) {
     throw new Error(`Topic [${id}] must expose its canonical equations array.`);
   }
@@ -135,8 +133,7 @@ export async function loadTopic(id) {
   const normalizedTopic = Object.freeze({
     ...loadedTopic,
     equations: Object.freeze([...equations]),
-    solverRelations,
-    relations: solverRelations
+    solverRelations
   });
   CACHE.set(id, normalizedTopic);
   return normalizedTopic;
