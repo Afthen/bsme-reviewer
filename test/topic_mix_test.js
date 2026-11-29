@@ -47,10 +47,10 @@ export function runTopicMixTests() {
   // 3. Common material is discounted using the repository's invariant share.
   const mixedRels = [rel("u1", 0), rel("eq_base_c", 0.5)];
   const mixedGet = getterFor({ u1: 0, eq_base_c: 0.5 });
-  const expected = (1 * w0 + phi(-1) * w5) / (1 + phi(-1));
+  const expectedMastery = (1 * 0 + phi(-1) * 0.5) / (1 + phi(-1));
   assert(
-    approx(topicScore(mixedRels, mixedGet), expected),
-    "common relations weighted phi(-1) in the topic mean"
+    approx(topicScore(mixedRels, mixedGet), 1 - expectedMastery),
+    "topicScore is the canonical material-weighted inverse mastery"
   );
 
   // 4. Canonical aggregation is material-weighted and keeps evidence coverage separate.

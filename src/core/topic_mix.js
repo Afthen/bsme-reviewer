@@ -15,7 +15,6 @@ import {
   summarizeMasteryMaterial,
   combineMasterySummaries
 } from "../mastery/aggregation.js";
-import { relationWeaknessWeight } from "./problem_gen.js";
 
 /**
  * Effective share of one relation in a topic's material aggregate.
@@ -28,25 +27,15 @@ export function relationShare(eq) {
 
 /**
  * Size-normalized mean weakness of a topic's material.
- * Kept as a relation-level diagnostic/compatibility helper; taxonomy selection
- * uses raw mastery complements so its weighting is exactly linear.
+ * Returns the canonical material-weighted weakness (1 - mastery) for one topic.
+ * The selector and sidebar use the same underlying mastery aggregation.
  * @param {Array} relations topic.relations
  * @param {Function} getMastery relation -> decayed mastery
  * @returns {number} mean relation weakness weight
  */
 export function topicScore(relations = [], getMastery = () => 0) {
-  let shareSum = 0;
-  let weighted = 0;
-  const seen = new Set();
-  relations.forEach(rel => {
-    const key = rel.masteryId || rel.id;
-    if (key && seen.has(key)) return;
-    if (key) seen.add(key);
-    const share = relationShare(rel);
-    shareSum += share;
-    weighted += share * relationWeaknessWeight(getMastery(rel));
-  });
-  return shareSum > 0 ? weighted / shareSum : 0;
+  const summary = summarizeMasteryMaterial(relations, getMastery);
+  return summary.materialWeight > 0 ? 1 - summary.score : 0;
 }
 
 /**
