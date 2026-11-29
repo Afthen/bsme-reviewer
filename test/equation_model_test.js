@@ -1,0 +1,256 @@
+/**
+ * Canonical equation inventory, solver projection, and derivation-graph tests.
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { defineEquation, getSolverRelations, validateEquationDerivations, getDerivationGraph } from "../src/core/equation.js";
+import { defineRelation } from "../src/core/relation_builder.js";
+import { solveDAG } from "../src/core/graph_solver.js";
+import { summarizeMasteryMaterial } from "../src/mastery/aggregation.js";
+import { torsionTopic } from "../src/topics/machine_design/stress/torsion/index.js";
+import { renderEquationDerivation } from "../src/ui/equation_derivation_view.js";
+
+class MockElement {
+  constructor(tag = "div") {
+    this.tagName = tag.toUpperCase();
+    this.children = [];
+    this.parentNode = null;
+    this.className = "";
+    this.dataset = {};
+    this._textContent = "";
+  }
+  set textContent(value) {
+    this._textContent = String(value ?? "");
+    this.children = [];
+  }
+  get textContent() {
+    return this._textContent + this.children.map(child => child.textContent).join("");
+  }
+  appendChild(child) {
+    child.parentNode = this;
+    this.children.push(child);
+    return child;
+  }
+}
+
+function withMockDocument(run) {
+  const previous = globalThis.document;
+  globalThis.document = { createElement: tag => new MockElement(tag) };
+  try { return run(); }
+  finally {
+    if (previous === undefined) delete globalThis.document;
+    else globalThis.document = previous;
+  }
+}
+
+function findByClass(root, className, found = []) {
+  if (root.className === className) found.push(root);
+  (root.children || []).forEach(child => findByClass(child, className, found));
+  return found;
+}
+
+test("equations exist independently from solver capability", () => {
+  const definition = defineEquation({
+    id: "eq_synthetic_integral_definition",
+    name: "Synthetic integral definition",
+    kind: "definition",
+    canonicalTex: "Q = \\int_A q(x)\\,dA"
+  });
+  const governing = defineEquation({
+    id: "eq_synthetic_solver_relation",
+    name: "Synthetic governing equation",
+    kind: "constitutive",
+    canonicalTex: "y = 2x",
+    solver: { formula: "y = 2 * x" }
+  });
+
+  assert.equal(definition.solverCapable, false);
+  assert.equal(definition.mastery, false);
+  assert.equal(governing.solverCapable, true);
+  assert.equal(governing.mastery, true);
+  assert.deepEqual(getSolverRelations([definition, governing]).map(eq => eq.id), [
+    "eq_synthetic_solver_relation"
+  ]);
+
+  const steps = solveDAG(["x"], { sys: "SI", x: 4, y: 8 }, getSolverRelations([definition, governing]), {});
+  assert.equal(steps[0].targetVar, "y");
+  assert.equal(steps[0].eqId, "eq_synthetic_solver_relation");
+});
+
+test("derivation graphs support branching and convergence over canonical equations", () => {
+  const kinematics = defineEquation({
+    id: "eq_graph_kinematics", name: "Kinematics", kind: "kinematic",
+    canonicalTex: "u = \\frac{x}{t}"
+  });
+  const constitutive = defineEquation({
+    id: "eq_graph_constitutive", name: "Constitutive law", kind: "constitutive",
+    canonicalTex: "F = ku"
+  });
+  const geometry = defineEquation({
+    id: "eq_graph_geometry", name: "Geometry", kind: "geometric",
+    canonicalTex: "A = \\pi r^2"
+  });
+  const result = defineEquation({
+    id: "eq_graph_result", name: "Combined result", kind: "derived",
+    canonicalTex: "F = \\frac{k\\pi r^2}{t}",
+    derivation: {
+      title: "A derivation with two independent inputs",
+      nodes: [
+        { id: "kinematics", equationId: "eq_graph_kinematics", label: "Kinematics" },
+        { id: "geometry", equationId: "eq_graph_geometry", label: "Geometry" },
+        { id: "constitutive", equationId: "eq_graph_constitutive", label: "Constitutive law" },
+        { id: "combine", equationId: "eq_graph_result", label: "Combine the relationships" }
+      ],
+      edges: [
+        { from: "kinematics", to: "constitutive", operation: "substitution" },
+        { from: "geometry", to: "combine", operation: "geometric substitution" },
+        { from: "constitutive", to: "combine", operation: "combine" }
+      ]
+    }
+  });
+  const equations = [kinematics, constitutive, geometry, result];
+
+  assert.equal(validateEquationDerivations(equations), true);
+  const graph = getDerivationGraph(result.derivation);
+  assert.deepEqual(graph.nodes.map(node => node.id), [
+    "kinematics", "geometry", "constitutive", "combine"
+  ]);
+  assert.deepEqual(graph.edges.filter(edge => edge.to === "combine").map(edge => edge.from), [
+    "geometry", "constitutive"
+  ]);
+
+  const summary = summarizeMasteryMaterial(equations, () => ({
+    score: 0.8, hasAttempts: true
+  }));
+  assert.equal(summary.total, 0);
+  assert.equal(summary.observed, 0);
+});
+
+test("derivation-only equations are excluded from mastery denominators unless opted in", () => {
+  const assessable = defineEquation({
+    id: "eq_material_assessed", name: "Assessed", canonicalTex: "a=b", mastery: true
+  });
+  const explanatory = defineEquation({
+    id: "eq_material_explanatory", name: "Explanatory", canonicalTex: "c=d"
+  });
+  const summary = summarizeMasteryMaterial(
+    [assessable, explanatory],
+    equation => equation.id === assessable.id
+      ? { score: 0.75, hasAttempts: true }
+      : { score: 0, hasAttempts: false }
+  );
+  assert.equal(summary.total, 1);
+  assert.equal(summary.observed, 1);
+  assert.equal(summary.score, 0.75);
+});
+
+test("system variants carry the active equation derivation into solver steps", () => {
+  const common = {
+    title: "Common derivation",
+    nodes: [{ id: "common", equationId: "eq_variant_identity", label: "Common" }]
+  };
+  const si = {
+    title: "SI derivation",
+    nodes: [{ id: "si", equationId: "eq_variant_identity", label: "SI" }]
+  };
+  const us = {
+    title: "US derivation",
+    nodes: [{ id: "us", equationId: "eq_variant_identity", label: "US" }]
+  };
+  const identity = defineEquation({
+    id: "eq_variant_identity", name: "Identity", canonicalTex: "y=x"
+  });
+  const relation = defineRelation({
+    id: "eq_variant_solver", name: "Variant relation", formula: "y = x",
+    derivation: common,
+    variants: {
+      SI: { formula: "y = x", derivation: si },
+      US: { formula: "y = x", derivation: us }
+    }
+  });
+
+  const siStep = solveDAG(["x"], { sys: "SI", x: 2, y: 2 }, [relation], {})[0];
+  const usStep = solveDAG(["x"], { sys: "US", x: 2, y: 2 }, [relation], {})[0];
+  assert.equal(siStep.derivation, si);
+  assert.equal(usStep.derivation, us);
+  assert.equal(validateEquationDerivations([identity, relation]), true);
+});
+
+test("torsion demonstrates the generic equation model without a parallel catalog", () => {
+  const equations = torsionTopic.equations;
+  assert.ok(Array.isArray(equations));
+  assert.equal(torsionTopic.formulaCatalog, undefined);
+  assert.equal(validateEquationDerivations(equations), true);
+
+  const solverIds = new Set(getSolverRelations(equations).map(equation => equation.id));
+  assert.ok(solverIds.has("eq_stress_tor_solid_j"));
+  assert.ok(solverIds.has("eq_stress_tor_solid_stress_j"));
+  assert.equal(solverIds.has("eq_torsion_polar_moment_definition"), false);
+  assert.equal(solverIds.has("eq_torsion_torque_resultant"), false);
+
+  const stress = equations.find(equation => equation.id === "eq_stress_tor_solid_stress_j");
+  assert.ok(stress.derivation);
+  assert.ok(stress.derivation.steps.every(step =>
+    equations.some(equation => equation.id === step.equationId)
+  ));
+  assert.ok(equations.some(equation => equation.id === "eq_torsion_polar_moment_definition"));
+});
+
+test("equation renderer resolves canonical text and dependency edges from the inventory", () => {
+  withMockDocument(() => {
+    const source = defineEquation({
+      id: "eq_render_source", name: "Source equation", canonicalTex: "a=b"
+    });
+    const target = defineEquation({
+      id: "eq_render_target", name: "Target equation", canonicalTex: "c=d"
+    });
+    const derivation = {
+      title: "Rendered derivation",
+      nodes: [
+        { id: "source", equationId: source.id, label: "Source" },
+        { id: "target", equationId: target.id, label: "Target", explanation: "Apply the result." }
+      ],
+      edges: [{ from: "source", to: "target", operation: "substitution" }]
+    };
+    const rendered = renderEquationDerivation(derivation, [source, target]);
+    assert.ok(rendered.textContent.includes("Rendered derivation"));
+    assert.ok(rendered.textContent.includes("substitution"));
+    assert.equal(findByClass(rendered, "formula-derivation-equation").length, 2);
+
+    assert.throws(
+      () => renderEquationDerivation({
+        nodes: [{ id: "missing", equationId: "eq_not_registered" }]
+      }, [source]),
+      /references missing equation/
+    );
+  });
+});
+
+test("equation identity validation rejects duplicates, missing references, and cycles", () => {
+  const equation = defineEquation({
+    id: "eq_invalid_root", name: "Root", canonicalTex: "x=y"
+  });
+  assert.throws(
+    () => validateEquationDerivations([equation, { ...equation }]),
+    /Duplicate equation id/
+  );
+
+  const missing = defineEquation({
+    id: "eq_invalid_missing", name: "Missing reference", canonicalTex: "a=b",
+    derivation: { nodes: [{ id: "bad", equationId: "eq_absent" }] }
+  });
+  assert.throws(() => validateEquationDerivations([missing]), /references missing equation/);
+
+  const a = defineEquation({
+    id: "eq_cycle_a", name: "A", canonicalTex: "a=b",
+    derivation: {
+      nodes: [
+        { id: "one", equationId: "eq_cycle_a" },
+        { id: "two", equationId: "eq_cycle_b" }
+      ],
+      edges: [{ from: "one", to: "two" }, { from: "two", to: "one" }]
+    }
+  });
+  const b = defineEquation({ id: "eq_cycle_b", name: "B", canonicalTex: "b=c" });
+  assert.throws(() => validateEquationDerivations([a, b]), /contains a cycle/);
+});
