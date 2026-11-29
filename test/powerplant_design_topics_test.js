@@ -246,6 +246,17 @@ test("Diversity factors recurse through feeder, substation, and station levels",
   assert.ok(Math.abs(diversityB - 11220 / 9000) < 1e-12);
   assert.equal(values.Sum_Max_Loads, 15000);
   assert.equal(stationDiversity, 1.25);
+  assert.equal(values.DF, 1.25);
+
+  const integrated = (await loadTopic("powerplant_design_variable_loads"))
+    .instantiate(12, "trapezoidal", BOARD_DEMAND_HIERARCHY)
+    .createSystem({sys:"SI"});
+  assert.equal(integrated.Max_Load, 12000);
+  assert.equal(integrated.P_peak_n1, 6000);
+  assert.equal(integrated.P_peak_n6, 9000);
+  assert.equal(integrated.DF_n1, 1.15);
+  assert.ok(Math.abs(integrated.DF_n6 - 11220 / 9000) < 1e-12);
+  assert.equal(integrated.DF, 1.25);
 });
 
 test("Demand hierarchy schema and equations support additional levels and branching shapes", () => {
@@ -301,6 +312,8 @@ test("Demand hierarchy schema and equations support additional levels and branch
   assert.ok(equations.some(item => item.id === "eq_load_demand_diversity__node6"));
   const data = createDemandHierarchySystem(hierarchy, () => 0.8);
   assert.equal(data.rootPeak, 400);
+  assert.equal(data.values.Max_Load, 400);
+  assert.equal(data.values.DF, 1.25);
   assert.equal(data.values.P_sum_n1, 350);
   assert.equal(data.values.P_sum_n2, 180);
   assert.equal(data.values.DF_n2, 1.2);
