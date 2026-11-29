@@ -132,10 +132,12 @@ const loaderLines = entries
   .map(e => `  ${JSON.stringify(e.id)}: () => import(${JSON.stringify(e.relImport)}).then(m => m.${e.exportName})`)
   .join(",\n");
 const formulaManifestLines = entries
-  .map(e => `  Object.freeze(${JSON.stringify({
-    id: e.id,
-    relations: e.formulaRelations.map(rel => Object.freeze(rel))
-  })})`)
+  .map(e => {
+    const relations = e.formulaRelations
+      .map(rel => `Object.freeze(${JSON.stringify(rel)})`)
+      .join(", ");
+    return `  Object.freeze({ id: ${JSON.stringify(e.id)}, relations: Object.freeze([${relations}]) })`;
+  })
   .join(",\n");
 
 const output = `/**

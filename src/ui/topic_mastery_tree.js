@@ -26,8 +26,8 @@ function getOrCreate(parent, key, id, label, type, extra = {}) {
 
 /**
  * Builds Subject -> folder categories -> Topic -> Formula.
- * Categories come only from the generated filesystem manifest. Relation
- * metadata is deliberately not used to create or repair taxonomy branches.
+ * Categories come only from the generated filesystem manifest. The supplied
+ * formula projection contributes leaves but never defines taxonomy.
  */
 export function buildTopicMasteryTree(manifest = [], topics = []) {
   const topicsById = new Map(topics.filter(Boolean).map(topic => [topic.id, topic]));

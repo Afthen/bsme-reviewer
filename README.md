@@ -6,7 +6,7 @@ The current topic catalog is focused on Mechanical Engineering subjects, includi
 
 - **Runtime:** Browser application using native ES modules; no bundler is required. KaTeX is loaded from a CDN.
 - **Persistence:** Browser-local state and the active generated-problem session use `localStorage`; user-imported MCQ banks use `IndexedDB`. The current problem, answered/revealed steps, and in-progress numeric inputs are restored on refresh. This is not a server-backed multi-user service.
-- **Run locally:** From the repository root, run `python3 -m http.server` and open `http://localhost:8000`.
+- **Run locally:** From the repository root, run `npm run gen:registry`, then `python3 -m http.server` and open `http://localhost:8000`.
 - **Node version:** Use Node.js 22 for the test/tooling workflow.
 - **Canonical verification:** `npm test` runs via the cross-platform runner (`scripts/run_tests.js`), regenerates registries, runs the test suites, and tees real-time streaming output to the terminal and `tmp/test_out.txt`.
 - **AI context map:** `npm run skeleton` emits a compact repository map. It is an index, not the source code: use the context commands below to inspect implementations.
@@ -197,7 +197,7 @@ These are the repository's authoring and maintenance contracts. Some are checked
 - **R9. Ground truth is independent.** `system.js` computes true values by hand with explicit arithmetic. It never calls the solver or unit engine.
 - **R10. `createSystem` contract.** `createSystem({ sys })` accepts `"SI"` or `"US"`, returns `sys`, `_u` (unit map), and `_names`, and provides values for every non-abstract variable in `varsDb`. SI-only topics ignore `sys` but still return `sys: "SI"`.
 - **R11. Globally unique equation IDs** (`eq_<topic>_<name>`).
-- **R12. Share, don't copy—and never mutate shared relations.** Equations used across multiple subjects live in a common folder with the `eq_base_` prefix. A precompiled relation imported from `common/` may be the same object in several topic relation arrays. Treat it as shared input: never attach topic metadata by mutating it. `loadTopic` must copy each relation (for example, `{ ...rel, subject, category, categoryPath, topicId, topicTitle }`) before enrichment. Add a regression that loads multiple leaves sharing the same common equation and asserts distinct, correct topic metadata on each copy.
+- **R12. Shared relations stay topic-agnostic.** Equations used by multiple topics may intentionally be the same object in several relation arrays. Never mutate or decorate them with subject/category/topic fields, whether by mutation or topic-local copying. The topic manifest owns taxonomy; relation objects own formula identity, expressions, units, and dependency edges.
 - **R13. Clean schemas.** Zero orphan variables, zero duplicate formulas within a topic, and zero alias collisions across `varsDb`.
 - **R14. Honest engineering data.** Every constant, table value, and coefficient must carry a source comment (textbook, equation/table, page).
 
@@ -847,15 +847,13 @@ git commit -m "type(scope): short description"
 - `mastery`: Spaced-repetition and decay logic.
 
 
-## Architecture invariants and God-file policy
+## Architecture invariants and responsibility boundaries
 
-The following are enforced design constraints, not stylistic preferences:
-
-- **Taxonomy:** the generated topic manifest is the runtime taxonomy projection. Relations describe formula dependencies, never a second topic hierarchy.
-- **Selection ownership:** application state owns selected topic IDs and persistence. UI components emit proposed changes and render the supplied state.
-- **Mastery aggregation:** each formula is evaluated once per tree refresh; parent summaries are post-order projections, never separately stored mastery records.
-- **Loading boundaries:** topic discovery must remain independent of topic implementation loading. Runtime work should load only the topic modules required by the active operation; generated metadata should supply navigation-only needs.
-- **Generated artifacts:** generated registries are derived outputs. The generator and source topic leaves are authoritative.
-- **God files:** first-party orchestration modules must delegate cohesive responsibilities to focused modules. New code must not increase an existing God file's responsibility surface. Large files that are data catalogs, generated outputs, or domain tables are not automatically God files; size alone is a warning, not a verdict. The architecture audit records line-count budgets for known hotspots and requires an explicit rationale before raising them.
-
-A God file is a module that owns multiple independently changing responsibilities or forces unrelated changes to pass through one file—not merely a long file. Prefer extracting by invariant/ownership boundary (state, persistence, rendering, domain logic, orchestration), not arbitrary line ranges.
+- **One taxonomy:** topic folders are canonical; `TOPIC_MANIFEST` is their generated runtime projection. Relations do not create, repair, or carry topic categories.
+- **One selection owner:** application state owns selected topic IDs and persistence. UI components emit proposed changes and render the supplied state.
+- **One mastery aggregation:** each formula is evaluated once per tree refresh; parent summaries are post-order projections, never separately stored mastery records.
+- **Lightweight mastery metadata:** `TOPIC_FORMULA_MANIFEST` contains formula identity, display name, and expression-complexity metadata only. It is generated from source topic modules so the mastery tree does not need full schemas or system factories.
+- **Lazy problem modules:** complete topic modules are loaded only for selected topics needed by problem generation/restoration. Exhaustive validation tools may still load all topics.
+- **Generated artifacts:** generated registries are derived outputs; topic source leaves and the registry generator are authoritative.
+- **UI ownership:** the topic selector/mastery tree owns topic hierarchy; the MCQ mastery sidebar owns flat quiz-set mastery; the sidebar shell owns drawer lifecycle.
+- **God files are an architectural judgment, not a numeric category:** judge a module by what it does and what it knows. It becomes a God file when it accumulates unrelated responsibilities, owns multiple unrelated state machines, reaches across domains it should not understand, or forces unrelated changes to travel together. Do not split a cohesive algorithm, data catalog, or domain registry merely because it is long. Extract along stable ownership boundaries when doing so reduces coupling. There is no line-count CI guard or blanket size threshold.
