@@ -1,24 +1,26 @@
 /**
  * src/core/numerical_quadrature.js
- * Reusable composite quadrature rules for uniformly spaced numerical samples.
+ * Descriptor-driven composite quadrature for uniformly spaced numerical samples.
  */
 
 export const QUADRATURE_RULES = Object.freeze({
-  trapezoidal: Object.freeze({
-    id: "trapezoidal",
-    name: "Composite Trapezoidal Rule",
-    minimumIntervals: 1,
-    intervalMultiple: 1,
-    scaleNumerator: 1,
-    scaleDenominator: 1
-  }),
   simpson_1_3: Object.freeze({
     id: "simpson_1_3",
     name: "Composite Simpson's 1/3 Rule",
     minimumIntervals: 2,
     intervalMultiple: 2,
     scaleNumerator: 1,
-    scaleDenominator: 3
+    scaleDenominator: 3,
+    panelWeights: Object.freeze([1, 4, 1])
+  }),
+  trapezoidal: Object.freeze({
+    id: "trapezoidal",
+    name: "Composite Trapezoidal Rule",
+    minimumIntervals: 1,
+    intervalMultiple: 1,
+    scaleNumerator: 1,
+    scaleDenominator: 1,
+    panelWeights: Object.freeze([0.5, 0.5])
   }),
   simpson_3_8: Object.freeze({
     id: "simpson_3_8",
@@ -26,7 +28,8 @@ export const QUADRATURE_RULES = Object.freeze({
     minimumIntervals: 3,
     intervalMultiple: 3,
     scaleNumerator: 3,
-    scaleDenominator: 8
+    scaleDenominator: 8,
+    panelWeights: Object.freeze([1, 3, 3, 1])
   }),
   boole: Object.freeze({
     id: "boole",
@@ -34,9 +37,36 @@ export const QUADRATURE_RULES = Object.freeze({
     minimumIntervals: 4,
     intervalMultiple: 4,
     scaleNumerator: 2,
-    scaleDenominator: 45
+    scaleDenominator: 45,
+    panelWeights: Object.freeze([7, 32, 12, 32, 7])
   })
 });
+
+function greatestCommonDivisor(a, b) {
+  let left = a;
+  let right = b;
+  while (right !== 0) {
+    const remainder = left % right;
+    left = right;
+    right = remainder;
+  }
+  return left;
+}
+
+function leastCommonMultiple(a, b) {
+  return a / greatestCommonDivisor(a, b) * b;
+}
+
+export const DEFAULT_QUADRATURE_METHOD = Object.keys(QUADRATURE_RULES)[0];
+
+export function commonQuadratureIntervalMultiple() {
+  return Object.values(QUADRATURE_RULES).reduce((multiple, rule) => {
+    return leastCommonMultiple(
+      leastCommonMultiple(multiple, rule.intervalMultiple),
+      rule.minimumIntervals
+    );
+  }, 1);
+}
 
 function resolveRule(method) {
   const rule = QUADRATURE_RULES[method];
@@ -58,30 +88,16 @@ export function quadratureCoefficients(method, intervalCount) {
       rule.name + " requires an interval count divisible by " + rule.intervalMultiple + "."
     );
   }
+  if (!Array.isArray(rule.panelWeights) ||
+      rule.panelWeights.length !== rule.intervalMultiple + 1 ||
+      rule.panelWeights.some(weight => !Number.isFinite(weight))) {
+    throw new TypeError("Quadrature rule [" + method + "] has an invalid panel-weight descriptor.");
+  }
 
   const coefficients = Array(intervalCount + 1).fill(0);
-  if (method === "trapezoidal") {
-    coefficients[0] = 0.5;
-    coefficients[intervalCount] = 0.5;
-    for (let i = 1; i < intervalCount; i++) coefficients[i] = 1;
-  } else if (method === "simpson_1_3") {
-    coefficients[0] = 1;
-    coefficients[intervalCount] = 1;
-    for (let i = 1; i < intervalCount; i++) {
-      coefficients[i] = i % 2 === 0 ? 2 : 4;
-    }
-  } else if (method === "simpson_3_8") {
-    coefficients[0] = 1;
-    coefficients[intervalCount] = 1;
-    for (let i = 1; i < intervalCount; i++) {
-      coefficients[i] = i % 3 === 0 ? 2 : 3;
-    }
-  } else if (method === "boole") {
-    const panel = [7, 32, 12, 32, 7];
-    for (let start = 0; start < intervalCount; start += 4) {
-      for (let offset = 0; offset < panel.length; offset++) {
-        coefficients[start + offset] += panel[offset];
-      }
+  for (let start = 0; start < intervalCount; start += rule.intervalMultiple) {
+    for (let offset = 0; offset < rule.panelWeights.length; offset++) {
+      coefficients[start + offset] += rule.panelWeights[offset];
     }
   }
 
