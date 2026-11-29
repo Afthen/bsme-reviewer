@@ -3,7 +3,7 @@
  * Application Lifecycle & Multi-Tier Topic Orchestrator.
  */
 
-import { TOPIC_MANIFEST, hasTopic, loadTopic, loadTopics, loadAllTopics } from "./src/topics/index.js";
+import { TOPIC_MANIFEST, TOPIC_FORMULA_MANIFEST, hasTopic, loadTopic, loadTopics } from "./src/topics/index.js";
 import { MCQ_MANIFEST, hasMcqSet, loadMcqSets } from "./src/mcq/index.js";
 import {
   listCustomManifests, loadCustomSet, saveCustomSetFromFile, deleteCustomSet
@@ -72,7 +72,6 @@ const liveMcqCounts = new Map();
 let currentTopic = null;
 let currentProblem = null;
 let selectionSeq = 0;
-let allTopics = [];
 
 export { TOPIC_MANIFEST, loadTopic };
 
@@ -303,7 +302,7 @@ function applyAppMode(mode) {
     document.getElementById("sidebar-scope-toggle-bar")?.remove();
     const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
     if (sidebarTitle) sidebarTitle.textContent = "Topics & Mastery";
-    updateTopicMasteryTree({ manifest: TOPIC_MANIFEST, topics: allTopics, selectedTopicIds });
+    updateTopicMasteryTree({ manifest: TOPIC_MANIFEST, topics: TOPIC_FORMULA_MANIFEST, selectedTopicIds });
     restoreOrGenerateProblem();
   }
 }
@@ -311,12 +310,11 @@ function applyAppMode(mode) {
 document.addEventListener("DOMContentLoaded", async () => {
   loadMastery();
   customMcqManifests = await listCustomManifests();
-  allTopics = await loadAllTopics();
   initDropdownShell();
   initSidebarView([], () => 0, []);
   initTopicMasteryTree({
     manifest: TOPIC_MANIFEST,
-    topics: allTopics,
+    topics: TOPIC_FORMULA_MANIFEST,
     selectedTopicIds,
     getMastery: (relation, topic) => getMasteryDetails(relation, topic),
     onSelectionChange: onTopicSelectionChange
@@ -344,7 +342,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else {
       updateTopicMasteryTree({
         manifest: TOPIC_MANIFEST,
-        topics: allTopics,
+        topics: TOPIC_FORMULA_MANIFEST,
         selectedTopicIds,
         getMastery: (relation, topic) => getMasteryDetails(relation, topic)
       });
@@ -464,7 +462,7 @@ function setupHeaderActions() {
           alert("Global Mastery profile imported successfully!");
           updateTopicMasteryTree({
             manifest: TOPIC_MANIFEST,
-            topics: allTopics,
+            topics: TOPIC_FORMULA_MANIFEST,
             selectedTopicIds,
             getMastery: (relation, topic) => getMasteryDetails(relation, topic)
           });

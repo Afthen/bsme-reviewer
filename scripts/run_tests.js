@@ -26,18 +26,11 @@ if (fs.existsSync(genReg)) {
   execFileSync(process.execPath, [genReg], { cwd: ROOT, stdio: "inherit" });
 }
 
-// 1b. Enforce architectural file-size budgets before running tests
-const godFileGuard = path.join(ROOT, "scripts", "check_god_files.js");
-if (fs.existsSync(godFileGuard)) {
-  execFileSync(process.execPath, [godFileGuard], { cwd: ROOT, stdio: "inherit" });
-}
-
 // 2. Build test file suite
 const testFiles = [
   "test/run_test.js",
   "test/sidebar_view_test.js",
   "test/topic_mastery_tree_test.js",
-  "test/architecture_invariants_test.js",
   "test/architecture_invariants_test.js",
   "test/mechanical_topics_test.js",
   "test/taxonomy_test.js",

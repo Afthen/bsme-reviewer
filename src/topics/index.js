@@ -118,27 +118,10 @@ export async function loadTopic(id) {
   const loader = LOADERS[id];
   if (!loader) return null;
   const loadedTopic = await loader();
-  // A relation object may be imported from common/ and reused by many topic
-  // leaves. Enrich topic metadata on a local shallow copy so loading one leaf
-  // cannot stamp its category/topic onto another leaf's shared equation.
-  const relations = Array.isArray(loadedTopic.relations)
-    ? Object.freeze(loadedTopic.relations.map(rel => {
-      if (!rel || typeof rel !== "object") return rel;
-      return {
-        ...rel,
-        subject: rel.subject || loadedTopic.subject,
-        category: rel.category || loadedTopic.category,
-        categoryPath: rel.categoryPath || (Array.isArray(loadedTopic.categoryPath)
-          ? loadedTopic.categoryPath
-          : (loadedTopic.category ? [loadedTopic.category] : [])),
-        topicId: rel.topicId || loadedTopic.id,
-        topicTitle: rel.topicTitle || loadedTopic.title
-      };
-    }))
-    : loadedTopic.relations;
-  const topic = Object.freeze({ ...loadedTopic, relations });
-  CACHE.set(id, topic);
-  return topic;
+  // Relations remain topic-agnostic, including shared common relations.
+  // Taxonomy belongs to TOPIC_MANIFEST, not to equation graph nodes.
+  CACHE.set(id, loadedTopic);
+  return loadedTopic;
 }
 
 export async function loadTopics(ids = []) {
