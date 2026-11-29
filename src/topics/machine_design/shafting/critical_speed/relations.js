@@ -24,28 +24,46 @@ export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
     formula: "k_1 = W_1 / delta_1"
   }),
   defineRelation({
-    id: "eq_shaft_cr_f1",
-    name: "Rotor 1 Isolated Lateral Critical Frequency",
-    canonicalTex: "f_1 = \\sqrt{\\frac{g}{\\delta_1}}",
-    formula: "f_1 = sqrt(g / delta_1)"
+    id: "eq_shaft_cr_omega1",
+    name: "Rotor 1 Isolated Lateral Critical Angular Frequency",
+    canonicalTex: "\\omega_1 = \\sqrt{\\frac{g}{\\delta_1}}",
+    formula: "omega_1 = sqrt(g / delta_1)"
   }),
   defineRelation({
-    id: "eq_shaft_cr_f2",
-    name: "Rotor 2 Isolated Lateral Critical Frequency",
-    canonicalTex: "f_2 = \\sqrt{\\frac{g}{\\delta_2}}",
-    formula: "f_2 = sqrt(g / delta_2)"
+    id: "eq_shaft_cr_omega2",
+    name: "Rotor 2 Isolated Lateral Critical Angular Frequency",
+    canonicalTex: "\\omega_2 = \\sqrt{\\frac{g}{\\delta_2}}",
+    formula: "omega_2 = sqrt(g / delta_2)"
   }),
   defineRelation({
     id: "eq_shaft_cr_dunkerley",
-    name: "Dunkerley Lower-Bound Critical Frequency",
-    canonicalTex: "\\frac{1}{f_D^2} = \\frac{1}{f_1^2} + \\frac{1}{f_2^2}",
-    formula: "1 / (f_D^2) = 1 / (f_1^2) + 1 / (f_2^2)"
+    name: "Dunkerley Lower-Bound Critical Angular Frequency",
+    canonicalTex: "\\frac{1}{\\omega_D^2} = \\frac{1}{\\omega_1^2} + \\frac{1}{\\omega_2^2}",
+    formula: "1 / (omega_D^2) = 1 / (omega_1^2) + 1 / (omega_2^2)"
+  }),
+  defineRelation({
+    id: "eq_shaft_cr_f1",
+    name: "Rotor 1 Critical Frequency from Angular Frequency",
+    canonicalTex: "f_1 = \\omega_1",
+    formula: "f_1 = omega_1"
+  }),
+  defineRelation({
+    id: "eq_shaft_cr_f2",
+    name: "Rotor 2 Critical Frequency from Angular Frequency",
+    canonicalTex: "f_2 = \\omega_2",
+    formula: "f_2 = omega_2"
+  }),
+  defineRelation({
+    id: "eq_shaft_cr_fR",
+    name: "Rayleigh Critical Frequency from Angular Frequency",
+    canonicalTex: "f_R = \\omega_R",
+    formula: "f_R = omega_R"
   }),
   defineRelation({
     id: "eq_shaft_cr_rayleigh",
-    name: "Rayleigh Energy Critical Frequency",
-    canonicalTex: "f_R = \\sqrt{\\frac{g (m_1 \\delta_1 + m_2 \\delta_2)}{m_1 \\delta_1^2 + m_2 \\delta_2^2}}",
-    formula: "f_R = sqrt((g * (m_1 * delta_1 + m_2 * delta_2)) / (m_1 * (delta_1^2) + m_2 * (delta_2^2)))"
+    name: "Rayleigh Energy Critical Angular Frequency",
+    canonicalTex: "\\omega_R = \\sqrt{\\frac{g (m_1 \\delta_1 + m_2 \\delta_2)}{m_1 \\delta_1^2 + m_2 \\delta_2^2}}",
+    formula: "omega_R = sqrt((g * (m_1 * delta_1 + m_2 * delta_2)) / (m_1 * (delta_1^2) + m_2 * (delta_2^2)))"
   }),
   defineRelation({
     id: "eq_shaft_cr_omega_d",
