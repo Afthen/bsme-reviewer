@@ -13,6 +13,6 @@ export const shaftKeysTopic = Object.freeze({
   categoryPath: Object.freeze(["Keys"]),
   noun: "shaft-and-hub connection secured by a sunk key",
   varsDb: SHAFT_KEYS_VARS_DB,
-  relations: SHAFT_KEYS_RELATIONS,
+  equations: SHAFT_KEYS_RELATIONS,
   createSystem: createShaftKeysSystem
 });
