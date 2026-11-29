@@ -6,7 +6,9 @@ import assert from "node:assert/strict";
 import {
   integrateUniform,
   quadratureCoefficients,
-  QUADRATURE_RULES
+  QUADRATURE_RULES,
+  DEFAULT_QUADRATURE_METHOD,
+  commonQuadratureIntervalMultiple
 } from "../src/core/numerical_quadrature.js";
 
 const polynomialSamples = (degree, intervalCount, step = 1) =>
@@ -14,12 +16,18 @@ const polynomialSamples = (degree, intervalCount, step = 1) =>
 
 test("all four quadrature rules are registered with their actual panel constraints", () => {
   assert.deepEqual(Object.keys(QUADRATURE_RULES), [
-    "trapezoidal", "simpson_1_3", "simpson_3_8", "boole"
+    "simpson_1_3", "trapezoidal", "simpson_3_8", "boole"
   ]);
+  assert.equal(DEFAULT_QUADRATURE_METHOD, "simpson_1_3");
+  assert.equal(commonQuadratureIntervalMultiple(), 12);
   assert.equal(QUADRATURE_RULES.trapezoidal.intervalMultiple, 1);
   assert.equal(QUADRATURE_RULES.simpson_1_3.intervalMultiple, 2);
   assert.equal(QUADRATURE_RULES.simpson_3_8.intervalMultiple, 3);
   assert.equal(QUADRATURE_RULES.boole.intervalMultiple, 4);
+  assert.deepEqual(QUADRATURE_RULES.trapezoidal.panelWeights, [0.5, 0.5]);
+  assert.deepEqual(QUADRATURE_RULES.simpson_1_3.panelWeights, [1, 4, 1]);
+  assert.deepEqual(QUADRATURE_RULES.simpson_3_8.panelWeights, [1, 3, 3, 1]);
+  assert.deepEqual(QUADRATURE_RULES.boole.panelWeights, [7, 32, 12, 32, 7]);
 });
 
 test("trapezoidal rule integrates linear functions and composes across panels", () => {
@@ -44,7 +52,14 @@ test("quadrature coefficients combine shared panel endpoints", () => {
   assert.deepEqual(rule.coefficients, [7, 32, 12, 32, 14, 32, 12, 32, 7]);
 });
 
-test("quadrature rejects invalid methods, grids, sample values, and interval counts", () => {
+
+test("rule coefficients are composed from panel descriptors rather than per-method branches", () => {
+  assert.deepEqual(quadratureCoefficients("trapezoidal", 3).coefficients, [0.5, 1, 1, 0.5]);
+  assert.deepEqual(quadratureCoefficients("simpson_1_3", 4).coefficients, [1, 4, 2, 4, 1]);
+  assert.deepEqual(quadratureCoefficients("simpson_3_8", 6).coefficients, [1, 3, 3, 2, 3, 3, 1]);
+  assert.deepEqual(quadratureCoefficients("boole", 8).coefficients, [7, 32, 12, 32, 14, 32, 12, 32, 7]);
+});
+\ntest("quadrature rejects invalid methods, grids, sample values, and interval counts", () => {
   assert.throws(() => quadratureCoefficients("simpson_1_3", 3), RangeError);
   assert.throws(() => quadratureCoefficients("simpson_3_8", 4), RangeError);
   assert.throws(() => quadratureCoefficients("boole", 6), RangeError);
