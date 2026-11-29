@@ -151,3 +151,19 @@ test("legacy answer-field clock migration preserves attempts and resets incompat
   assert.deepEqual(getTopicTicksMap(), {});
   assert.equal(migrateMasteryClockModel(), false);
 });
+
+
+test("getTopicAncestors preserves arbitrary nested category paths", () => {
+  assert.deepEqual(getTopicAncestors({
+    id: "couplings_flexible_universal_joint",
+    subject: "Machine Design",
+    category: "Couplings",
+    categoryPath: ["Couplings", "Flexible", "Kinematic Joints"]
+  }), [
+    "couplings_flexible_universal_joint",
+    "Kinematic Joints",
+    "Flexible",
+    "Couplings",
+    "Machine Design"
+  ]);
+});

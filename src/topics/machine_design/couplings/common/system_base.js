@@ -1,0 +1,23 @@
+/**
+ * Shared independent operating point for coupling design examples.
+ * K_s is illustrative input, not a universal recommendation.
+ */
+import { COUPLING_BASE_VARS } from "./schema.js";
+export function createCouplingBaseState({ sys = "SI" } = {}) {
+  const isUS = sys === "US";
+  const n_op = 1200.0;
+  const omega = (2 * Math.PI * n_op) / 60;
+  const P = isUS ? 25.0 : 20.0;
+  const T = isUS ? (P * 6600) / omega : (P * 1000) / omega;
+  const K_s = 1.25;
+  const T_des = K_s * T;
+  const _u = {
+    n_op: "rpm", omega: "rad/s", P: isUS ? "hp" : "kW",
+    T: isUS ? "lb_f-in" : "N-m", K_s: "dimless",
+    T_des: isUS ? "lb_f-in" : "N-m"
+  };
+  const _names = Object.fromEntries(Object.entries(COUPLING_BASE_VARS).map(([key, meta]) => [
+    key, meta.nameAliases?.[0] || meta.name
+  ]));
+  return { sys, n_op, omega, P, T, K_s, T_des, _names, _u };
+}

@@ -197,14 +197,14 @@ These are the repository's authoring and maintenance contracts. Some are checked
 - **R9. Ground truth is independent.** `system.js` computes true values by hand with explicit arithmetic. It never calls the solver or unit engine.
 - **R10. `createSystem` contract.** `createSystem({ sys })` accepts `"SI"` or `"US"`, returns `sys`, `_u` (unit map), and `_names`, and provides values for every non-abstract variable in `varsDb`. SI-only topics ignore `sys` but still return `sys: "SI"`.
 - **R11. Globally unique equation IDs** (`eq_<topic>_<name>`).
-- **R12. Share, don't copy.** Equations used across multiple subjects live in a common folder with the `eq_base_` prefix.
+- **R12. Share, don't copy—and never mutate shared relations.** Equations used across multiple subjects live in a common folder with the `eq_base_` prefix. A precompiled relation imported from `common/` may be the same object in several topic relation arrays. Treat it as shared input: never attach topic metadata by mutating it. `loadTopic` must copy each relation (for example, `{ ...rel, subject, category, categoryPath, topicId, topicTitle }`) before enrichment. Add a regression that loads multiple leaves sharing the same common equation and asserts distinct, correct topic metadata on each copy.
 - **R13. Clean schemas.** Zero orphan variables, zero duplicate formulas within a topic, and zero alias collisions across `varsDb`.
 - **R14. Honest engineering data.** Every constant, table value, and coefficient must carry a source comment (textbook, equation/table, page).
 
 ### Mastery, Direction-Agnostic Graphs & Cognitive Fading
 - **R15. No magic numbers in learning logic & Scale-Invariant Fractal Mastery.** Use `phi(n)`, `fib(n)`, `FADING_THRESHOLD`, `snapToFibonacci` from `src/mastery/constants.js`. Mastery attenuation and prior inheritance follow the scale-invariant fractal law: $w(k) = \Phi^{-k} = \text{phi}(-k)$ where $k$ is ancestor depth in the filesystem ontology or topological distance in the problem DAG. No arbitrary category size caps or magic quotas.
 - **R16. Variant-aware planning.** Graph reachability calls must receive the active system context: `canSolveTarget(givens, goal, relations, S)`.
-- **R17. Respect the mastery lookup contract & Filesystem Ontology.** `getDecayedMastery(eq, topic)` uses the topic's filesystem hierarchy (`Subject` $\to$ `Category` $\to$ `Topic`) for ancestor readiness and prior inheritance. The directory structure on disk is the canonical, single source of truth for concept categorization.
+- **R17. Respect the mastery lookup contract & recursive Filesystem Ontology.** `getDecayedMastery(eq, topic)` uses the topic's full hierarchy (`Subject` $\to$ `Category` $\to$ nested categories $\to$ `Topic`) for ancestor readiness and prior inheritance. Keep `categoryPath` aligned with the actual parent directories; `getTopicAncestors` walks that path from the topic's nearest parent back toward the subject. Never flatten a nested path to the legacy `category` field in a UI, registry, or mastery consumer.
 - **R18. Direction-Agnostic Problem Solving.** Topics define only the physical network (`varsDb`, `relations`, `createSystem`). There are zero hardcoded starting points, fixed givens, or static goal lists. An engineer must be able to solve problems forwards, backwards, or diagonally.
 - **R19. Dynamic Per-Problem Deliverables & Cognitive Fading.** Problem goals are determined dynamically at runtime based on topological distance and mastery level. Mastered intermediate steps ($\text{mastery} \ge \text{FADING THRESHOLD}$) are omitted from statement prompts and **literally hidden** from the interactive solution flow, while the active problem's final deliverable always remains active.
 
@@ -331,7 +331,8 @@ The generated registries are outputs: **do not hand-edit** `src/topics/index.js`
 | `id` | Yes | `string` | Globally unique topic identifier used by the generated `TOPIC_MANIFEST` and selectors. |
 | `title` | Yes | `string` | Dropdown label. |
 | `subject` | Yes | `string` | Dropdown level 1 (e.g. `"Powerplant Design"`). |
-| `category` | No | `string|null` | Dropdown level 2 subfolder, or `null` if standalone under subject. |
+| `category` | No | `string|null` | Legacy top-level category (must equal `categoryPath[0]` when a path is declared); `null` for standalone topics. |
+| `categoryPath` | No | `string[]` | Ordered category folders from shallowest to deepest, between the subject directory and topic-leaf directory. Omit on legacy topics; `category` is normalized to a one-element path. |
 | `noun` | No | `string` | Reads: "A/An {noun} operates with the following specifications...". |
 | `varsDb` | Yes | `object` | Variable schema dictionary (section 4.2). |
 | `relations` | Yes | `Array` | Array of relation objects (section 4.3). |
@@ -340,9 +341,11 @@ The generated registries are outputs: **do not hand-edit** `src/topics/index.js`
 Export the topic frozen: `export const myTopic = Object.freeze({...});`.
 
 #### Topic Partitioning & Registry Rules:
-- **Single-state graph consistency:** One `createSystem({ sys })` state `S` must satisfy **all** `relations` in a topic simultaneously in a connected graph. Split conflicting geometries, operating assumptions, or empirical-code vs. analytical-theory regimes into separate leaf topics under `category`.
+- **Single-state graph consistency:** One `createSystem({ sys })` state `S` must satisfy **all** `relations` in a topic simultaneously in a connected graph. Split conflicting geometries, operating assumptions, or empirical-code vs. analytical-theory regimes into separate leaf topics under the appropriate `categoryPath`.
 - **Leaf-only barrels:** Never create `index.js` files in `common/` or category folders (`test/run_hygiene_test.js` rejects non-leaf `index.js` and `export *`).
 - **No orphan spreads:** When reusing a shared base schema (`common/*_base_schema.js`), spread **only** the subset of keys actually referenced by the topic's `relations` or `system.js`.
+- **Filesystem and taxonomy must agree:** When `categoryPath` is explicit, it must mirror the category directories between the subject folder and the topic-leaf folder. The last directory containing the leaf `index.js` is the topic, not a category. `scripts/gen_registry.js` validates this contract; do not add a display-only category level that has no matching directory.
+- **Never mutate shared relation objects with topic metadata:** A relation imported from `common/` can be reused by multiple topic leaves. Do not assign `subject`, `category`, `categoryPath`, `topicId`, or `topicTitle` directly onto a relation object. The loader must create a topic-local shallow copy before adding those fields; otherwise whichever topic loads first can contaminate every other topic that shares that equation.
 
 ### 4.2 `varsDb` Entry
 
@@ -381,6 +384,8 @@ Export the topic frozen: `export const myTopic = Object.freeze({...});`.
   requiredUnits: null              // or { tok: "unit", targetVar: "unit" } for empirical correlations
 }
 ```
+
+**Shared-relation metadata rule:** `compileRelations` can pass an already-compiled relation object through unchanged. If that object comes from `common/`, multiple leaf topics may share its identity. The topic loader therefore enriches a shallow, topic-local relation copy. Do not replace this with in-place assignments such as `rel.topicId = topic.id`; add a multi-topic regression whenever shared relations or loader metadata behavior changes.
 
 ### 4.4 `createSystem({ sys })` Contract
 
@@ -516,10 +521,20 @@ The exact threshold and hop schedule are defined in `src/mastery/constants.js`; 
 
 ## 9. Authoring Guide & Blueprint for New Topics & Subjects
 
-New topic leaves should follow the repository's **4-file Domain Architecture** under `src/topics/<subject>/<category>/<topic_name>/` (the category segment may be omitted for standalone topics). New material must be mathematically closed, unit-coherent, and independently verifiable against textbook ground truth.
+### 9.0 Preflight for AI-authored topic changes
+
+Before creating or changing a leaf, inspect the actual sibling leaf modules, the relevant `common/` schemas and relations, `scripts/gen_registry.js`, the relation builder, and the consumers of topic metadata (selector, mastery/sidebar, and ancestry). Do not infer a contract from the generated skeleton, one sibling, or a manifest example alone.
+
+For shared equations, trace object identity through `compileRelations` and `loadTopic`: an already-compiled common relation may be reused by reference. Attach topic metadata only to topic-local copies, and test at least two leaves that share the same common equation.
+
+For recursive categorization, create the real category directories first, put the four-file topic leaf below them, and declare the same ordered path in `categoryPath`. Keep `category` equal to the first path segment for legacy consumers. The registry generator validates explicit paths against the filesystem.
+
+The derivation matrix tests graph reachability, inversion, and unit restatement; it does not independently prove a new `system.js` calculation. Add a separate numeric ground-truth regression from hand arithmetic for each new physical model, plus hierarchy/metadata tests when the change affects taxonomy or shared relations. Finish with `npm test`.
+
+New topic leaves should follow the repository's **4-file Domain Architecture** under `src/topics/<subject>/<category_path...>/<topic_name>/` (category folders may be nested to any depth). New material must be mathematically closed, unit-coherent, and independently verifiable against textbook ground truth. The optional `categoryPath` array carries that hierarchy into selectors and the recursive mastery tree; legacy `category` remains the top-level category for compatibility.
 
 ```text
-src/topics/<subject>/<category>/<topic_name>/  # optional category segment
+src/topics/<subject>/<category_path...>/<topic_name>/  # category folders may be nested
 ├── index.js       # Topic manifest, categorization, and engine wiring
 ├── schema.js      # Scoped variable dictionary (dimensions, units, aliases)
 ├── relations.js   # Invertible physics relations (nodes, baseFormula, canonicalTex)
@@ -530,7 +545,7 @@ src/topics/<subject>/<category>/<topic_name>/  # optional category segment
 
 ```javascript
 /**
- * src/topics/<subject>/<category>/<topic>/index.js
+ * src/topics/<subject>/<category_path...>/<topic>/index.js
  * (omit <category> for standalone topics)
  */
 import { MY_TOPIC_VARS_DB } from "./schema.js";
@@ -541,7 +556,8 @@ export const myTopic = Object.freeze({
   id: "<subject>_<topic_name>",             // Globally unique ID used by the generated registry
   title: "Topic Display Title",             // Level 3 dropdown label
   subject: "Subject Name",                  // Level 1 dropdown category (e.g. "Powerplant Design")
-  category: "Subcategory Name",             // Level 2 folder (or null if standalone under subject)
+  category: "Top-level category",           // Legacy/top-level category label
+  categoryPath: ["Top-level category", "Nested category"], // Optional arbitrary-depth path
   noun: "specific mechanical equipment",    // Reads: "A/An {noun} operates with the following..."
   varsDb: MY_TOPIC_VARS_DB,                 // Schema dictionary
   relations: MY_TOPIC_RELATIONS,           // Pure physics relation graph
@@ -550,11 +566,13 @@ export const myTopic = Object.freeze({
 });
 ```
 
+`categoryPath` is an ordered array from the first category below the subject to the deepest category immediately above the topic leaf. For example, a leaf at `machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/index.js` declares `["Couplings", "Flexible", "Kinematic Joints"]`. Each category segment must correspond to a real directory; the registry generator rejects a mismatch. The leaf directory itself is the topic and is not included in the path. Omit `categoryPath` on legacy topics; the registry normalizes a non-null `category` to a one-element path.
+
 ### 9.2 Variable Schema Blueprint (`schema.js`)
 
 ```javascript
 /**
- * src/topics/<subject>/<category>/<topic>/schema.js
+ * src/topics/<subject>/<category_path...>/<topic>/schema.js
  * (omit <category> for standalone topics)
  */
 import { DIMENSIONS } from "../../../../core/dimensions.js"; // nested category topic; standalone topics climb one fewer level
@@ -599,7 +617,7 @@ export const MY_TOPIC_VARS_DB = Object.freeze({
 
 ```javascript
 /**
- * src/topics/<subject>/<category>/<topic>/relations.js
+ * src/topics/<subject>/<category_path...>/<topic>/relations.js
  * (omit <category> for standalone topics)
  */
 export const MY_TOPIC_RELATIONS = Object.freeze([
@@ -648,7 +666,7 @@ export const MY_TOPIC_RELATIONS = Object.freeze([
 
 ```javascript
 /**
- * src/topics/<subject>/<category>/<topic>/system.js
+ * src/topics/<subject>/<category_path...>/<topic>/system.js
  * (omit <category> for standalone topics)
  */
 import { MY_TOPIC_VARS_DB } from "./schema.js";
@@ -758,6 +776,7 @@ node --test test/derivation_matrix_test.js
 | `test/run_test.js` | Main integration/property suite: topic generation, algebra, unit behavior, derivation output, UI integration, mastery, and MCQ helper tests. |
 | `test/run_hygiene_test.js` | Topic/schema hygiene, orphan and duplicate checks, alias collisions, shared-relation rules, and notation constraints. |
 | `test/derivation_matrix_test.js` | Relation/target/system coverage under pairwise unit combinations and seeded generated-problem trials; failures include a `TRACE`-ready case. |
+| `test/couplings_test.js` | Coupling SI/US ground-truth arithmetic, registry/category-path wiring, and per-topic isolation of shared common relations. |
 | `test/matrix_worker.js`, `test/matrix_helpers.js` | Worker and shared helpers used by matrix coverage; not standalone user-facing features. |
 | `test/latex_oracle.js`, `test/validator.js` | Numerical LaTeX oracle and topic/equation validation helpers. |
 | `test/ctx_test.js` | Context directive parsing, READ/OUTLINE/GREP behavior, exact and regex search, fuzzy typo matching/ranking, scope ranges, budgets, caching, and registry sections. |

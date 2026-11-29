@@ -1,0 +1,17 @@
+/**
+ * Single Hooke's joint kinematics at a fixed operating angle.
+ */
+import { UNIVERSAL_JOINT_VARS_DB } from "./schema.js";
+import { UNIVERSAL_JOINT_RELATIONS } from "./relations.js";
+import { createUniversalJointSystem } from "./system.js";
+export const universalJointTopic = Object.freeze({
+  id: "couplings_flexible_universal_joint",
+  title: "Universal (Hooke's) Joint Kinematics",
+  subject: "Machine Design",
+  category: "Couplings",
+  categoryPath: Object.freeze(["Couplings", "Flexible", "Kinematic Joints"]),
+  noun: "single Cardan universal joint",
+  varsDb: UNIVERSAL_JOINT_VARS_DB,
+  relations: UNIVERSAL_JOINT_RELATIONS,
+  createSystem: createUniversalJointSystem
+});

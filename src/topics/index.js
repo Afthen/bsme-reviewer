@@ -4,51 +4,61 @@
  */
 
 export const TOPIC_MANIFEST = Object.freeze([
-  Object.freeze({"id":"helical_gears","title":"Helical Gears","subject":"Machine Design","category":null}),
-  Object.freeze({"id":"hvac_air_properties","title":"Air Properties","subject":"Air Conditioning","category":null}),
-  Object.freeze({"id":"hvac_bypass_air","title":"Coil with Bypass","subject":"Air Conditioning","category":"Air Handling"}),
-  Object.freeze({"id":"hvac_cooling_tower","title":"Cooling Towers","subject":"Air Conditioning","category":null}),
-  Object.freeze({"id":"hvac_dryers","title":"Dryers","subject":"Air Conditioning","category":null}),
-  Object.freeze({"id":"hvac_mixed_air","title":"Outside Air with Return","subject":"Air Conditioning","category":"Air Handling"}),
-  Object.freeze({"id":"hvac_pure_outside_air","title":"Pure Outside Air","subject":"Air Conditioning","category":"Air Handling"}),
-  Object.freeze({"id":"powerplant_design_diesel_cycle","title":"Diesel Cycle (Ideal)","subject":"Powerplant Design","category":"Internal Combustion Engines"}),
-  Object.freeze({"id":"powerplant_design_diesel_engine","title":"Diesel Engine Machinery","subject":"Powerplant Design","category":"Internal Combustion Engines"}),
-  Object.freeze({"id":"powerplant_design_diesel_heat_balance","title":"Diesel Heat Balance","subject":"Powerplant Design","category":"Internal Combustion Engines"}),
-  Object.freeze({"id":"pv_asme_shells_and_heads","title":"ASME Section VIII Pressure Vessel Design","subject":"Machine Design","category":"Pressure Vessels"}),
-  Object.freeze({"id":"pv_thick_walled_cylinders","title":"Thick-Walled Cylinders & Lamé Theory","subject":"Machine Design","category":"Pressure Vessels"}),
-  Object.freeze({"id":"pv_thin_walled_cylinders","title":"Thin-Walled Cylindrical Vessels","subject":"Machine Design","category":"Pressure Vessels"}),
-  Object.freeze({"id":"pv_thin_walled_spheres","title":"Thin-Walled Spherical Vessels","subject":"Machine Design","category":"Pressure Vessels"}),
-  Object.freeze({"id":"shafting_asme_design","title":"ASME B17c Transmission Shafting Code","subject":"Machine Design","category":"Shafting"}),
-  Object.freeze({"id":"shafting_critical_speed","title":"Lateral Critical Speed & Whirling Unbalance","subject":"Machine Design","category":"Shafting"}),
-  Object.freeze({"id":"shafting_fatigue_design","title":"Rotating Shaft Fatigue & Stress Concentration","subject":"Machine Design","category":"Shafting"}),
-  Object.freeze({"id":"shafting_overhung_design","title":"Overhung Shaft: Strength, Rigidity & Dynamics","subject":"Machine Design","category":"Shafting"}),
-  Object.freeze({"id":"shafting_power_and_loads","title":"Power, Transmission Loads & Bearing Reactions","subject":"Machine Design","category":"Shafting"}),
-  Object.freeze({"id":"shafting_rigidity_deflection","title":"Lateral Rigidity: Deflection, Slope & Alignment","subject":"Machine Design","category":"Shafting"}),
-  Object.freeze({"id":"shafting_rigidity_torsion","title":"Torsional Rigidity & Stepped Shaft Twist","subject":"Machine Design","category":"Shafting"}),
-  Object.freeze({"id":"shafting_static_combined_strength","title":"Static Combined Strength & Hollow Sizing","subject":"Machine Design","category":"Shafting"}),
-  Object.freeze({"id":"shafting_torsional_vibration","title":"Torsional Vibration & Multi-Rotor Dynamics","subject":"Machine Design","category":"Shafting"}),
-  Object.freeze({"id":"springs_cantilever_leaf","title":"Cantilever Leaf Springs","subject":"Machine Design","category":"Springs"}),
-  Object.freeze({"id":"springs_helical_coil","title":"Helical Coil Springs","subject":"Machine Design","category":"Springs"}),
-  Object.freeze({"id":"springs_parallel","title":"Springs in Parallel","subject":"Machine Design","category":"Springs"}),
-  Object.freeze({"id":"springs_period_frequency","title":"Spring Period & Frequency","subject":"Machine Design","category":"Springs"}),
-  Object.freeze({"id":"springs_series","title":"Springs in Series","subject":"Machine Design","category":"Springs"}),
-  Object.freeze({"id":"spur_gears","title":"Spur Gears","subject":"Machine Design","category":null}),
-  Object.freeze({"id":"stress_axial_members","title":"Axial Stress & Indeterminate Bars","subject":"Machine Design","category":"Stress"}),
-  Object.freeze({"id":"stress_beam_bending_shear","title":"Beam Bending & Transverse Shear","subject":"Machine Design","category":"Stress"}),
-  Object.freeze({"id":"stress_combined_loading","title":"Combined Axial, Bending & Torsion","subject":"Machine Design","category":"Stress"}),
-  Object.freeze({"id":"stress_concentration","title":"Stress Concentration & Notch Sensitivity","subject":"Machine Design","category":"Stress"}),
-  Object.freeze({"id":"stress_fatigue","title":"Fatigue, Marin & Fluctuating Stress","subject":"Machine Design","category":"Stress"}),
-  Object.freeze({"id":"stress_material_properties","title":"Material Properties & Elastic Constants","subject":"Machine Design","category":"Stress"}),
-  Object.freeze({"id":"stress_shear_and_bearing","title":"Direct Shear, Bearing & Connections","subject":"Machine Design","category":"Stress"}),
-  Object.freeze({"id":"stress_static_failure","title":"Static Failure Theories & Design","subject":"Machine Design","category":"Stress"}),
-  Object.freeze({"id":"stress_thermal_stress","title":"Thermal Stress & Restrained Expansion","subject":"Machine Design","category":"Stress"}),
-  Object.freeze({"id":"stress_torsion","title":"Torsion of Circular Members","subject":"Machine Design","category":"Stress"}),
-  Object.freeze({"id":"stress_transformation_mohr","title":"Stress Transformation & Mohr's Circle","subject":"Machine Design","category":"Stress"})
+  Object.freeze({"id":"couplings_flexible_bushed_pin","title":"Bushed-Pin Flexible Couplings","subject":"Machine Design","category":"Couplings","categoryPath":["Couplings","Flexible"]}),
+  Object.freeze({"id":"couplings_flexible_torsional_behavior","title":"Flexible Coupling Torsional Behavior","subject":"Machine Design","category":"Couplings","categoryPath":["Couplings","Flexible"]}),
+  Object.freeze({"id":"couplings_flexible_universal_joint","title":"Universal (Hooke's) Joint Kinematics","subject":"Machine Design","category":"Couplings","categoryPath":["Couplings","Flexible","Kinematic Joints"]}),
+  Object.freeze({"id":"couplings_rigid_flange","title":"Flange Couplings","subject":"Machine Design","category":"Couplings","categoryPath":["Couplings","Rigid"]}),
+  Object.freeze({"id":"couplings_rigid_sleeve","title":"Sleeve (Muff) Couplings","subject":"Machine Design","category":"Couplings","categoryPath":["Couplings","Rigid"]}),
+  Object.freeze({"id":"helical_gears","title":"Helical Gears","subject":"Machine Design","category":null,"categoryPath":[]}),
+  Object.freeze({"id":"hvac_air_properties","title":"Air Properties","subject":"Air Conditioning","category":null,"categoryPath":[]}),
+  Object.freeze({"id":"hvac_bypass_air","title":"Coil with Bypass","subject":"Air Conditioning","category":"Air Handling","categoryPath":["Air Handling"]}),
+  Object.freeze({"id":"hvac_cooling_tower","title":"Cooling Towers","subject":"Air Conditioning","category":null,"categoryPath":[]}),
+  Object.freeze({"id":"hvac_dryers","title":"Dryers","subject":"Air Conditioning","category":null,"categoryPath":[]}),
+  Object.freeze({"id":"hvac_mixed_air","title":"Outside Air with Return","subject":"Air Conditioning","category":"Air Handling","categoryPath":["Air Handling"]}),
+  Object.freeze({"id":"hvac_pure_outside_air","title":"Pure Outside Air","subject":"Air Conditioning","category":"Air Handling","categoryPath":["Air Handling"]}),
+  Object.freeze({"id":"powerplant_design_diesel_cycle","title":"Diesel Cycle (Ideal)","subject":"Powerplant Design","category":"Internal Combustion Engines","categoryPath":["Internal Combustion Engines"]}),
+  Object.freeze({"id":"powerplant_design_diesel_engine","title":"Diesel Engine Machinery","subject":"Powerplant Design","category":"Internal Combustion Engines","categoryPath":["Internal Combustion Engines"]}),
+  Object.freeze({"id":"powerplant_design_diesel_heat_balance","title":"Diesel Heat Balance","subject":"Powerplant Design","category":"Internal Combustion Engines","categoryPath":["Internal Combustion Engines"]}),
+  Object.freeze({"id":"pv_asme_shells_and_heads","title":"ASME Section VIII Pressure Vessel Design","subject":"Machine Design","category":"Pressure Vessels","categoryPath":["Pressure Vessels"]}),
+  Object.freeze({"id":"pv_thick_walled_cylinders","title":"Thick-Walled Cylinders & Lamé Theory","subject":"Machine Design","category":"Pressure Vessels","categoryPath":["Pressure Vessels"]}),
+  Object.freeze({"id":"pv_thin_walled_cylinders","title":"Thin-Walled Cylindrical Vessels","subject":"Machine Design","category":"Pressure Vessels","categoryPath":["Pressure Vessels"]}),
+  Object.freeze({"id":"pv_thin_walled_spheres","title":"Thin-Walled Spherical Vessels","subject":"Machine Design","category":"Pressure Vessels","categoryPath":["Pressure Vessels"]}),
+  Object.freeze({"id":"shafting_asme_design","title":"ASME B17c Transmission Shafting Code","subject":"Machine Design","category":"Shafting","categoryPath":["Shafting"]}),
+  Object.freeze({"id":"shafting_critical_speed","title":"Lateral Critical Speed & Whirling Unbalance","subject":"Machine Design","category":"Shafting","categoryPath":["Shafting"]}),
+  Object.freeze({"id":"shafting_fatigue_design","title":"Rotating Shaft Fatigue & Stress Concentration","subject":"Machine Design","category":"Shafting","categoryPath":["Shafting"]}),
+  Object.freeze({"id":"shafting_overhung_design","title":"Overhung Shaft: Strength, Rigidity & Dynamics","subject":"Machine Design","category":"Shafting","categoryPath":["Shafting"]}),
+  Object.freeze({"id":"shafting_power_and_loads","title":"Power, Transmission Loads & Bearing Reactions","subject":"Machine Design","category":"Shafting","categoryPath":["Shafting"]}),
+  Object.freeze({"id":"shafting_rigidity_deflection","title":"Lateral Rigidity: Deflection, Slope & Alignment","subject":"Machine Design","category":"Shafting","categoryPath":["Shafting"]}),
+  Object.freeze({"id":"shafting_rigidity_torsion","title":"Torsional Rigidity & Stepped Shaft Twist","subject":"Machine Design","category":"Shafting","categoryPath":["Shafting"]}),
+  Object.freeze({"id":"shafting_static_combined_strength","title":"Static Combined Strength & Hollow Sizing","subject":"Machine Design","category":"Shafting","categoryPath":["Shafting"]}),
+  Object.freeze({"id":"shafting_torsional_vibration","title":"Torsional Vibration & Multi-Rotor Dynamics","subject":"Machine Design","category":"Shafting","categoryPath":["Shafting"]}),
+  Object.freeze({"id":"springs_cantilever_leaf","title":"Cantilever Leaf Springs","subject":"Machine Design","category":"Springs","categoryPath":["Springs"]}),
+  Object.freeze({"id":"springs_helical_coil","title":"Helical Coil Springs","subject":"Machine Design","category":"Springs","categoryPath":["Springs"]}),
+  Object.freeze({"id":"springs_parallel","title":"Springs in Parallel","subject":"Machine Design","category":"Springs","categoryPath":["Springs"]}),
+  Object.freeze({"id":"springs_period_frequency","title":"Spring Period & Frequency","subject":"Machine Design","category":"Springs","categoryPath":["Springs"]}),
+  Object.freeze({"id":"springs_series","title":"Springs in Series","subject":"Machine Design","category":"Springs","categoryPath":["Springs"]}),
+  Object.freeze({"id":"spur_gears","title":"Spur Gears","subject":"Machine Design","category":null,"categoryPath":[]}),
+  Object.freeze({"id":"stress_axial_members","title":"Axial Stress & Indeterminate Bars","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
+  Object.freeze({"id":"stress_beam_bending_shear","title":"Beam Bending & Transverse Shear","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
+  Object.freeze({"id":"stress_combined_loading","title":"Combined Axial, Bending & Torsion","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
+  Object.freeze({"id":"stress_concentration","title":"Stress Concentration & Notch Sensitivity","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
+  Object.freeze({"id":"stress_fatigue","title":"Fatigue, Marin & Fluctuating Stress","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
+  Object.freeze({"id":"stress_material_properties","title":"Material Properties & Elastic Constants","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
+  Object.freeze({"id":"stress_shear_and_bearing","title":"Direct Shear, Bearing & Connections","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
+  Object.freeze({"id":"stress_static_failure","title":"Static Failure Theories & Design","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
+  Object.freeze({"id":"stress_thermal_stress","title":"Thermal Stress & Restrained Expansion","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
+  Object.freeze({"id":"stress_torsion","title":"Torsion of Circular Members","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]}),
+  Object.freeze({"id":"stress_transformation_mohr","title":"Stress Transformation & Mohr's Circle","subject":"Machine Design","category":"Stress","categoryPath":["Stress"]})
 ]);
 
 const MANIFEST_IDS = new Set(TOPIC_MANIFEST.map(m => m.id));
 
 const LOADERS = Object.freeze({
+  "couplings_flexible_bushed_pin": () => import("./machine_design/couplings/flexible/bushed_pin_coupling/index.js").then(m => m.bushedPinCouplingTopic),
+  "couplings_flexible_torsional_behavior": () => import("./machine_design/couplings/flexible/torsional_behavior/index.js").then(m => m.flexibleCouplingTorsionTopic),
+  "couplings_flexible_universal_joint": () => import("./machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/index.js").then(m => m.universalJointTopic),
+  "couplings_rigid_flange": () => import("./machine_design/couplings/rigid/flange_coupling/index.js").then(m => m.flangeCouplingTopic),
+  "couplings_rigid_sleeve": () => import("./machine_design/couplings/rigid/sleeve_coupling/index.js").then(m => m.sleeveCouplingTopic),
   "helical_gears": () => import("./machine_design/helical_gears/index.js").then(m => m.helicalGearsTopic),
   "hvac_air_properties": () => import("./hvac/air_properties/index.js").then(m => m.airPropertiesTopic),
   "hvac_bypass_air": () => import("./hvac/air_handling/outside_air_with_return_and_bypass/index.js").then(m => m.bypassAirTopic),
@@ -101,17 +111,26 @@ export async function loadTopic(id) {
   if (CACHE.has(id)) return CACHE.get(id);
   const loader = LOADERS[id];
   if (!loader) return null;
-  const topic = await loader();
-  if (Array.isArray(topic.relations)) {
-    for (const rel of topic.relations) {
-      if (rel && typeof rel === "object") {
-        rel.subject = rel.subject || topic.subject;
-        rel.category = rel.category || topic.category;
-        rel.topicId = rel.topicId || topic.id;
-        rel.topicTitle = rel.topicTitle || topic.title;
-      }
-    }
-  }
+  const loadedTopic = await loader();
+  // A relation object may be imported from common/ and reused by many topic
+  // leaves. Enrich topic metadata on a local shallow copy so loading one leaf
+  // cannot stamp its category/topic onto another leaf's shared equation.
+  const relations = Array.isArray(loadedTopic.relations)
+    ? Object.freeze(loadedTopic.relations.map(rel => {
+      if (!rel || typeof rel !== "object") return rel;
+      return {
+        ...rel,
+        subject: rel.subject || loadedTopic.subject,
+        category: rel.category || loadedTopic.category,
+        categoryPath: rel.categoryPath || (Array.isArray(loadedTopic.categoryPath)
+          ? loadedTopic.categoryPath
+          : (loadedTopic.category ? [loadedTopic.category] : [])),
+        topicId: rel.topicId || loadedTopic.id,
+        topicTitle: rel.topicTitle || loadedTopic.title
+      };
+    }))
+    : loadedTopic.relations;
+  const topic = Object.freeze({ ...loadedTopic, relations });
   CACHE.set(id, topic);
   return topic;
 }

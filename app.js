@@ -203,8 +203,11 @@ function renderTopicBadge(topic) {
     view.prepend(badge);
   }
 
-  badge.textContent = topic.category
-    ? `${topic.subject} · ${topic.category}: ${topic.title}`
+  const categoryPath = Array.isArray(topic.categoryPath) && topic.categoryPath.length
+    ? topic.categoryPath
+    : (topic.category ? [topic.category] : []);
+  badge.textContent = categoryPath.length
+    ? `${topic.subject} · ${categoryPath.join(" · ")}: ${topic.title}`
     : `${topic.subject}: ${topic.title}`;
 }
 
@@ -377,15 +380,24 @@ function setupTreeDropdown({
   const subjects = {};
   items.forEach(item => {
     const subj = item.subject || defaultSubject;
-    if (!subjects[subj]) subjects[subj] = { categories: {}, standalone: [] };
-    if (item.category) {
-      if (!subjects[subj].categories[item.category]) {
-        subjects[subj].categories[item.category] = [];
-      }
-      subjects[subj].categories[item.category].push(item);
-    } else {
+    if (!subjects[subj]) subjects[subj] = { categories: new Map(), standalone: [] };
+    const path = Array.isArray(item.categoryPath) && item.categoryPath.length
+      ? item.categoryPath
+      : (item.category ? [item.category] : []);
+    if (path.length === 0) {
       subjects[subj].standalone.push(item);
+      return;
     }
+    let branches = subjects[subj].categories;
+    let node = null;
+    for (const segment of path) {
+      const key = String(segment).trim();
+      if (!key) continue;
+      if (!branches.has(key)) branches.set(key, { name: key, children: new Map(), items: [] });
+      node = branches.get(key);
+      branches = node.children;
+    }
+    node?.items.push(item);
   });
 
   menu.innerHTML = "";
@@ -403,7 +415,10 @@ function setupTreeDropdown({
       label.textContent = `Select ${pluralNoun}…`;
     } else if (selected.length === 1) {
       const it = selected[0];
-      label.textContent = it.category ? `${it.category}: ${it.title}` : it.title;
+      const path = Array.isArray(it.categoryPath) && it.categoryPath.length
+        ? it.categoryPath
+        : (it.category ? [it.category] : []);
+      label.textContent = path.length ? `${path.join(" · ")}: ${it.title}` : it.title;
     } else {
       label.textContent = `${selected.length} ${pluralNoun} selected`;
     }
@@ -487,59 +502,55 @@ function setupTreeDropdown({
     return box;
   }
 
+  function renderCategoryNode(node, depth = 0) {
+    const catGroup = document.createElement("div");
+    catGroup.className = `category-group category-depth-${depth}`;
+    const catHeader = document.createElement("div");
+    catHeader.className = "category-header";
+    const catBox = createGroupBox(() => Array.from(catGroup.querySelectorAll(".topic-checkbox")));
+    const catChevron = document.createElement("span");
+    catChevron.className = "category-chevron";
+    catChevron.textContent = "▶";
+    const catNameSpan = document.createElement("span");
+    catNameSpan.textContent = node.name;
+    catHeader.append(catBox, catChevron, catNameSpan);
+    catHeader.addEventListener("click", (e) => {
+      e.stopPropagation();
+      catGroup.classList.toggle("open");
+    });
+    const catList = document.createElement("div");
+    catList.className = "category-list";
+    for (const child of node.children.values()) {
+      catList.appendChild(renderCategoryNode(child, depth + 1));
+    }
+    node.items.forEach(item => catList.appendChild(createLeaf(item, "level-3")));
+    catGroup.append(catHeader, catList);
+    if (hasChecked(catGroup)) catGroup.classList.add("open");
+    return catGroup;
+  }
+
   for (const [subjName, { categories, standalone }] of Object.entries(subjects)) {
     const subjectGroup = document.createElement("div");
     subjectGroup.className = "subject-group";
-
     const subjectHeader = document.createElement("div");
     subjectHeader.className = "subject-header";
-    const subjectBox = createGroupBox(() =>
-      Array.from(subjectGroup.querySelectorAll(".topic-checkbox")));
+    const subjectBox = createGroupBox(() => Array.from(subjectGroup.querySelectorAll(".topic-checkbox")));
     const subjectChevron = document.createElement("span");
     subjectChevron.className = "subject-chevron";
     subjectChevron.textContent = "▶";
     const subjectName = document.createElement("span");
     subjectName.textContent = subjName;
-
     subjectHeader.append(subjectBox, subjectChevron, subjectName);
     subjectHeader.addEventListener("click", (e) => {
       e.stopPropagation();
       subjectGroup.classList.toggle("open");
     });
-
     const subjectList = document.createElement("div");
     subjectList.className = "topic-list";
-
-    for (const [catName, catItems] of Object.entries(categories)) {
-      const catGroup = document.createElement("div");
-      catGroup.className = "category-group";
-
-      const catHeader = document.createElement("div");
-      catHeader.className = "category-header";
-      const catBox = createGroupBox(() =>
-        Array.from(catGroup.querySelectorAll(".topic-checkbox")));
-      const catChevron = document.createElement("span");
-      catChevron.className = "category-chevron";
-      catChevron.textContent = "▶";
-      const catNameSpan = document.createElement("span");
-      catNameSpan.textContent = catName;
-
-      catHeader.append(catBox, catChevron, catNameSpan);
-      catHeader.addEventListener("click", (e) => {
-        e.stopPropagation();
-        catGroup.classList.toggle("open");
-      });
-
-      const catList = document.createElement("div");
-      catList.className = "category-list";
-      catItems.forEach(it => catList.appendChild(createLeaf(it, "level-3")));
-
-      catGroup.append(catHeader, catList);
-      if (hasChecked(catGroup)) catGroup.classList.add("open");
-      subjectList.appendChild(catGroup);
+    for (const categoryNode of categories.values()) {
+      subjectList.appendChild(renderCategoryNode(categoryNode));
     }
-
-    standalone.forEach(it => subjectList.appendChild(createLeaf(it, "level-2")));
+    standalone.forEach(item => subjectList.appendChild(createLeaf(item, "level-2")));
     subjectGroup.append(subjectHeader, subjectList);
     if (hasChecked(subjectGroup)) subjectGroup.classList.add("open");
     menu.appendChild(subjectGroup);
