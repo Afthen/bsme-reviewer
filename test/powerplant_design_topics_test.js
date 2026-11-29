@@ -186,7 +186,7 @@ test("Load-curve equations explicitly reconcile calendar time and render summati
   assert.equal(calendar.baseFormula,"Hours_Period = Hours_Op + Hours_Down");
   assert.equal(calendar.canonicalTex,"t_{period}=t_{op}+t_{down}");
   assert.ok(total);
-  assert.equal(total.canonicalTex,"E_{total}=E_1+E_2+\\\\dots+E_n");
+  assert.equal(total.canonicalTex,"E_{total}=E_1+E_2+\\dots+E_n");
 });
 
 test("Load, capacity, use, demand, diversity, and reserve factors reconcile", async () => {
