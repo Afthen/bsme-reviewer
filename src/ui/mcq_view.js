@@ -21,6 +21,7 @@ import { createMcqTimer, formatClock } from "./mcq_timer.js";
 import { renderMcqSetupView, renderMcqBatchCountSection } from "./mcq_setup_view.js";
 import { renderMcqStudyView } from "./mcq_study_view.js";
 import { renderMcqExamView, renderMcqExamListDom } from "./mcq_exam_view.js";
+import { renderMcqSummaryView } from "./mcq_summary_view.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const DECADE_1_MULTS = [1, 1.5, 2, 2.5, 5, 7.5];
@@ -560,14 +561,11 @@ function finishSession() {
 }
 
 function renderSummaryView(stage) {
-  stage.innerHTML = "";
-
   let correct = 0;
   let answered = 0;
   const missed = [];
-
-  sessionItems.forEach((item, idx) => {
-    const chosen = answers[idx];
+  sessionItems.forEach((item, index) => {
+    const chosen = answers[index];
     if (chosen !== undefined) answered++;
     if (chosen === item.answer) correct++;
     else missed.push(item);
@@ -575,99 +573,35 @@ function renderSummaryView(stage) {
 
   const total = sessionItems.length;
   const unanswered = total - answered;
-  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
-
-  const card = document.createElement("div");
-  card.className = "mcq-summary-card";
-
-  const top = document.createElement("div");
-  top.className = "mcq-summary-top";
-
-  const title = document.createElement("h2");
-  title.className = "mcq-summary-title";
-  title.textContent = mcqMode === "study" ? "Study Session Complete" : "Exam Complete";
-
-  const scoreLine = document.createElement("div");
-  scoreLine.className = "mcq-exam-score";
-  scoreLine.textContent = `Score: ${correct} / ${total} (${pct}%)`;
-
-  const statsLine = document.createElement("div");
-  statsLine.className = "mcq-summary-stats";
-  const parts = [`Answered: ${answered}/${total}`];
-  if (unanswered > 0) parts.push(`Skipped: ${unanswered}`);
-  parts.push(`Time: ${formatClock(mcqTimer.getElapsedSeconds())}`);
-  statsLine.textContent = parts.join(" · ");
-
-  top.append(title, scoreLine, statsLine);
-  card.appendChild(top);
-
-  const batchWrap = document.createElement("div");
-  batchWrap.className = "mcq-summary-batch";
-
-  const batchHeader = document.createElement("div");
-  batchHeader.className = "mcq-setup-section-head";
-
-  const batchLabel = document.createElement("span");
-  batchLabel.className = "mcq-setup-label";
-  batchLabel.textContent = "Next Batch Questions";
-
-  const totalBadge = document.createElement("span");
-  totalBadge.className = "mcq-count-total-badge";
-  totalBadge.textContent = `Total: ${getSelectedQuestionCount()}`;
-
-  batchHeader.append(batchLabel, totalBadge);
-  batchWrap.appendChild(batchHeader);
-  batchWrap.appendChild(renderMcqBatchCountSection({
+  renderMcqSummaryView(stage, {
     mode: mcqMode,
-    sets: activeSets,
-    totalAvailable: getTotalAvailableQuestions(),
-    studyBatchSize,
-    getSetMax,
-    getSetCount: id => setCounts[id] || 0,
-    getBatchSteps,
-    setStudyBatchSize(value) { studyBatchSize = value; },
-    setSetCount(id, value) { setCounts[id] = value; }
-  }, () => {
-    totalBadge.textContent = `Total: ${getSelectedQuestionCount()}`;
-  }));
-  card.appendChild(batchWrap);
-
-  const actions = document.createElement("div");
-  actions.className = "mcq-exam-banner-actions";
-
-  if (missed.length > 0) {
-    const btnRetry = document.createElement("button");
-    btnRetry.type = "button";
-    btnRetry.className = "btn";
-    btnRetry.textContent = `Retry Missed (${missed.length})`;
-    btnRetry.addEventListener("click", () => {
-      const rebuilt = buildSessionItems(missed);
-      startNewMcqBatch(rebuilt);
-    });
-    actions.appendChild(btnRetry);
-  }
-
-  const btnBack = document.createElement("button");
-  btnBack.type = "button";
-  btnBack.className = "btn";
-  btnBack.textContent = "Back to Setup";
-  btnBack.addEventListener("click", returnToSetup);
-  actions.appendChild(btnBack);
-
-  const btnFresh = document.createElement("button");
-  btnFresh.type = "button";
-  btnFresh.className = "btn-generate-next";
-  btnFresh.textContent = "New Batch";
-  btnFresh.addEventListener("click", () => startNewMcqBatch());
-  actions.appendChild(btnFresh);
-
-  card.appendChild(actions);
-  stage.appendChild(card);
-
-  if (mcqMode === "exam") {
-    stage.appendChild(buildExamListDom(true));
-    typeset(stage);
-  }
+    correct,
+    total,
+    percent: total > 0 ? Math.round((correct / total) * 100) : 0,
+    answered,
+    unanswered,
+    elapsedTime: formatClock(mcqTimer.getElapsedSeconds()),
+    selectedQuestionCount: getSelectedQuestionCount(),
+    getSelectedQuestionCount,
+    batchCountContext: {
+      mode: mcqMode,
+      sets: activeSets,
+      totalAvailable: getTotalAvailableQuestions(),
+      studyBatchSize,
+      getSetMax,
+      getSetCount: id => setCounts[id] || 0,
+      getBatchSteps,
+      setStudyBatchSize(value) { studyBatchSize = value; },
+      setSetCount(id, value) { setCounts[id] = value; }
+    },
+    onBatchCountChange: () => {},
+    missedCount: missed.length,
+    onRetryMissed: () => startNewMcqBatch(buildSessionItems(missed)),
+    onBackToSetup: returnToSetup,
+    onNewBatch: () => startNewMcqBatch(),
+    examListContext: createExamViewContext(),
+    onTypeset: typeset
+  });
 }
 
 function handleKeyDown(e) {
