@@ -88,7 +88,7 @@ export function buildTopicMasteryTree(manifest = [], topics = []) {
       : null;
 
     const seenEquations = new Set();
-    for (const equation of topicNode.topic?.equations || topicNode.topic?.relations || []) {
+    for (const equation of topicNode.topic?.equations || []) {
       if (!equation || typeof equation !== "object") continue;
       const masteryKey = equation.masteryId || equation.id;
       if (!masteryKey || seenEquations.has(masteryKey)) continue;
