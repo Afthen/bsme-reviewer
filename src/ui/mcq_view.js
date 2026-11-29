@@ -16,7 +16,7 @@ import {
   getSetMastery,
   shuffleArray
 } from "../mcq/engine.js";
-import { MASTERY_CHANGED_EVENT } from "./sidebar_view.js";
+import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const DECADE_1_MULTS = [1, 1.5, 2, 2.5, 5, 7.5];

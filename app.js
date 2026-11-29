@@ -21,9 +21,9 @@ import {
   saveProblemSession, restoreProblemSession, clearProblemSession
 } from "./src/core/problem_session.js";
 import { renderMcqSets, getCurrentMcqSetId } from "./src/ui/mcq_view.js";
-import {
-  initSidebarView, updateSidebarRelations, MASTERY_CHANGED_EVENT
-} from "./src/ui/sidebar_view.js";
+import { initSidebarView } from "./src/ui/sidebar_view.js";
+import { updateMcqMasterySidebar } from "./src/ui/mcq_mastery_sidebar.js";
+import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import {
   initTopicMasteryTree, updateTopicMasteryTree, openTopicMasteryTree
 } from "./src/ui/topic_mastery_tree.js";
@@ -266,7 +266,7 @@ function updateMcqSidebar(sets) {
   const activeId = getCurrentMcqSetId();
   const currentEntries = allEntries.filter(e => e.id === activeId);
 
-  updateSidebarRelations(
+  updateMcqMasterySidebar(
     currentEntries.length > 0 ? currentEntries : allEntries,
     allEntries,
     e => e.mastery,
