@@ -106,8 +106,8 @@ export const TORSION_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_stress_tor_omega",
     name: "Angular Velocity from Rotational Speed",
-    canonicalTex: "\\omega = 2 \\pi n",
-    formula: "omega = 2 * pi * n"
+    canonicalTex: "\\omega = n",
+    formula: "omega = n"
   }),
   defineRelation({
     id: "eq_stress_tor_power",
