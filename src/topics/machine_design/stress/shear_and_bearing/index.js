@@ -14,6 +14,6 @@ export const shearAndBearingTopic = Object.freeze({
   category: "Stress",
   noun: "pinned double-shear clevis plate connection",
   varsDb: SHEAR_BEARING_VARS_DB,
-  relations: SHEAR_BEARING_RELATIONS,
+  equations: SHEAR_BEARING_RELATIONS,
   createSystem: createShearBearingSystem
 });
