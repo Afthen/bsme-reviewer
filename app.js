@@ -224,9 +224,9 @@ function renderCurrentProblem() {
   if (!currentTopic || !currentProblem) return;
   renderProblemView(
     currentProblem,
-    currentTopic.solverRelations,
+    currentProblem.solverRelations || currentTopic.solverRelations,
     currentTopic.id,
-    currentTopic.equations
+    currentProblem.equations || currentTopic.equations
   );
   renderTopicBadge(currentTopic);
 }
@@ -336,7 +336,7 @@ function applyAppMode(mode) {
     document.getElementById("sidebar-scope-toggle-bar")?.remove();
     const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
     if (sidebarTitle) sidebarTitle.textContent = "Topics & Mastery";
-    updateTopicMasteryTree({ manifest: TOPIC_MANIFEST, topics: TOPIC_FORMULA_MANIFEST, selectedTopicIds });
+    updateTopicMasteryTree({ manifest: TOPIC_MANIFEST, topics: equationManifest, selectedTopicIds });
     restoreOrGenerateProblem();
   }
 }
@@ -353,7 +353,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   initTopicMasteryTree({
     manifest: TOPIC_MANIFEST,
-    topics: TOPIC_FORMULA_MANIFEST,
+    topics: equationManifest,
     selectedTopicIds,
     getMastery: (relation, topic) => getMasteryDetails(relation, topic),
     onSelectionChange: onTopicSelectionChange
@@ -381,7 +381,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else {
       updateTopicMasteryTree({
         manifest: TOPIC_MANIFEST,
-        topics: TOPIC_FORMULA_MANIFEST,
+        topics: equationManifest,
         selectedTopicIds,
         getMastery: (relation, topic) => getMasteryDetails(relation, topic)
       });
@@ -501,7 +501,7 @@ function setupHeaderActions() {
           alert("Global Mastery profile imported successfully!");
           updateTopicMasteryTree({
             manifest: TOPIC_MANIFEST,
-            topics: TOPIC_FORMULA_MANIFEST,
+            topics: equationManifest,
             selectedTopicIds,
             getMastery: (relation, topic) => getMasteryDetails(relation, topic)
           });
