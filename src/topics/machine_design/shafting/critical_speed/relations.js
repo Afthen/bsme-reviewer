@@ -26,13 +26,13 @@ export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_shaft_cr_f1",
     name: "Rotor 1 Isolated Lateral Critical Frequency",
-    canonicalTex: "f_1 = \\sqrt{\frac{g}{\delta_1}}",
+    canonicalTex: "f_1 = \\sqrt{\\frac{g}{\\delta_1}}",
     formula: "f_1 = sqrt(g / delta_1)"
   }),
   defineRelation({
     id: "eq_shaft_cr_f2",
     name: "Rotor 2 Isolated Lateral Critical Frequency",
-    canonicalTex: "f_2 = \\sqrt{\frac{g}{\delta_2}}",
+    canonicalTex: "f_2 = \\sqrt{\\frac{g}{\\delta_2}}",
     formula: "f_2 = sqrt(g / delta_2)"
   }),
   defineRelation({
@@ -44,7 +44,7 @@ export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_shaft_cr_rayleigh",
     name: "Rayleigh Energy Critical Frequency",
-    canonicalTex: "f_R = \\sqrt{\frac{g (m_1 \delta_1 + m_2 \delta_2)}{m_1 \delta_1^2 + m_2 \delta_2^2}}",
+    canonicalTex: "f_R = \\sqrt{\\frac{g (m_1 \\delta_1 + m_2 \\delta_2)}{m_1 \\delta_1^2 + m_2 \\delta_2^2}}",
     formula: "f_R = sqrt((g * (m_1 * delta_1 + m_2 * delta_2)) / (m_1 * (delta_1^2) + m_2 * (delta_2^2)))"
   }),
   defineRelation({
