@@ -682,7 +682,7 @@ export const TORSION_FORMULA_CATALOG = Object.freeze([
   defineFormula({
     id: "eq_torsion_polar_moment_definition",
     name: "Polar Second Moment of Area Definition",
-    canonicalTex: "J_1 = \\\\int_A \\\\rho^2\\\\,dA"
+    canonicalTex: "J_1 = \\int_A \\rho^2\\,dA"
   })
 ]);
 
