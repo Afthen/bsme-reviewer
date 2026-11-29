@@ -22,7 +22,9 @@ export function createVariableLoadsSystem({
 
   const demand = createDemandHierarchySystem(hierarchy, randomBetween);
   const Max_Load = demand.rootPeak;
-  const baselineFraction = randomBetween(0.35, 0.55);
+  const firstHarmonic = randomBetween(0.12, 0.22);
+  const secondHarmonic = randomBetween(0.06, 0.12);
+  const baselineFraction = 1 - firstHarmonic - secondHarmonic;
   const dt = randomBetween(0.5, 2);
   const Hours_Period = count * dt;
   const N_intervals = count;
@@ -30,7 +32,8 @@ export function createVariableLoadsSystem({
   const samples = Array.from({ length: count + 1 }, (_, index) => {
     const phase = 2 * Math.PI * index / count;
     const shape = baselineFraction +
-      (1 - baselineFraction) * (1 + Math.cos(phase)) / 2;
+      firstHarmonic * Math.cos(phase) +
+      secondHarmonic * Math.cos(2 * phase);
     return Max_Load * shape;
   });
   samples[0] = Max_Load;
