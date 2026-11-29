@@ -351,9 +351,21 @@ test("Prefix display symbols are a direct projection of the prefix registry", ()
   }
 });
 
-test("Percent and degree symbols render through the generic registry symbol path", () => {
-  assert.equal(unitToTex("%"), "\\text{\\%}");
-  assert.equal(unitToCancelledTex("%"), "\\cancel{\\text{\\%}}");
+test("Unit TeX rendering is projected from registered symbol metadata", () => {
+  assert.equal(unitToTex("%"), "\\\\text{\\\\%}");
+  assert.equal(unitToCancelledTex("%"), "\\\\cancel{\\\\text{\\\\%}}");
   assert.equal(unitToTex("deg"), "°");
-  assert.equal(unitToCancelledTex("deg"), "\\cancel{°}");
+  assert.equal(unitToCancelledTex("deg"), "\\\\cancel{°}");
+  assert.equal(unitToTex("lb_f"), "\\\\text{lb}_{f}");
+  assert.equal(unitToTex("lb_m"), "\\\\text{lb}_{m}");
+  assert.equal(unitToTex("Δ°C"), "\\\\Delta°C");
+  assert.equal(unitToTex("ΔK"), "\\\\Delta\\\\text{K}");
+
+  for (const [baseKey, meta] of Object.entries(BASE_UNITS)) {
+    if (!meta.texRender) continue;
+    const rendered = unitToTex(meta.symbol);
+    assert.ok(rendered, `${baseKey}: rendering metadata must produce a TeX symbol`);
+    assert.ok(unitToCancelledTex(meta.symbol).includes("\\\\cancel{"),
+      `${baseKey}: registered rendering must support cancellation`);
+  }
 });
