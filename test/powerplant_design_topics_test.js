@@ -178,6 +178,17 @@ test("Load curves instantiate arbitrary interval counts and reconcile operating 
     assert.ok(s.Sum_Max_Loads >= s.P_total_max);
   }
 });
+test("Load-curve equations explicitly reconcile calendar time and render summation ellipses", async () => {
+  const topic=await loadTopic("powerplant_design_variable_loads");
+  const calendar=topic.equations.find(equation=>equation.id==="eq_load_calendar_hours");
+  const total=topic.equations.find(equation=>equation.id==="eq_load_total_energy");
+  assert.ok(calendar);
+  assert.equal(calendar.baseFormula,"Hours_Period = Hours_Op + Hours_Down");
+  assert.equal(calendar.canonicalTex,"t_{period}=t_{op}+t_{down}");
+  assert.ok(total);
+  assert.equal(total.canonicalTex,"E_{total}=E_1+E_2+\\\\dots+E_n");
+});
+
 test("Load, capacity, use, demand, diversity, and reserve factors reconcile", async () => {
   const s=(await loadTopic("powerplant_design_variable_loads")).createSystem({sys:"SI"});
   assert.equal(s.E_total,s.E_1+s.E_2+s.E_3);
