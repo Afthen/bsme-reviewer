@@ -77,16 +77,16 @@ export function buildTopicMasteryTree(manifest = [], topics = []) {
     topicNode.topic = topicsById.get(entry.id) || null;
 
     const seenRelations = new Set();
-    for (const relation of topicNode.topic?.relations || []) {
-      if (!relation || typeof relation !== "object") continue;
-      const masteryKey = relation.masteryId || relation.id;
+    for (const equation of topicNode.topic?.equations || topicNode.topic?.relations || []) {
+      if (!equation || typeof equation !== "object") continue;
+      const masteryKey = equation.masteryId || equation.id;
       if (!masteryKey || seenRelations.has(masteryKey)) continue;
       seenRelations.add(masteryKey);
       topicNode.children.push(makeNode(
         `formula:${entry.id}:${masteryKey}`,
-        relation.name || relation.id || "Unnamed formula",
+        equation.name || equation.id || "Unnamed formula",
         "formula",
-        { relation, topic: topicNode.topic }
+        { equation, topic: topicNode.topic }
       ));
     }
   }
@@ -118,7 +118,7 @@ export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
     let summary;
     if (node.type === "formula") {
       summary = summarizeMasteryMaterial(
-        [{ relation: node.relation, topic: node.topic }],
+        [{ relation: node.equation, topic: node.topic }],
         getMastery
       );
     } else {
