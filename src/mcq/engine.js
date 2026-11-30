@@ -315,7 +315,132 @@ export function selectBatch(sets = [], size = 25) {
   return ordered.slice(0, limit);
 }
 
+function stableSerialize(value) {
+  if (value === undefined) return "null";
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableSerialize).join(",")}]`;
+  return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stableSerialize(value[key])}`).join(",")}}`;
+}
+
+function fingerprintHash(value) {
+  let first = 0x811c9dc5;
+  let second = 0x9e3779b9;
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index);
+    first = Math.imul(first ^ code, 0x01000193) >>> 0;
+    second = Math.imul(second ^ code, 0x85ebca6b) >>> 0;
+  }
+  return `${first.toString(16).padStart(8, "0")}${second.toString(16).padStart(8, "0")}`;
+}
+
+/**
+ * Non-cryptographic change detector for the source fields that affect MCQ
+ * display and grading. It is an integrity fingerprint, not an authentication token.
+ */
+export function getQuestionSourceFingerprint(entry) {
+  const item = entry?.item || {};
+  const rawOptions = (item.options || []).map(option => String(option).trim());
+  const source = {
+    setId: entry?.setId ?? null,
+    questionId: item.id ?? null,
+    question: item.q ?? null,
+    options: rawOptions,
+    correctOptionIndex: resolveCorrectIndex(item, rawOptions),
+    shuffle: item.shuffle ?? null,
+    image: item.image ?? null,
+    imageAlt: item.imageAlt ?? null,
+    baseUrl: entry?.baseUrl ?? null
+  };
+  return `mcq-v1-${fingerprintHash(stableSerialize(source))}`;
+}
+
+export class McqSourceChangedError extends Error {
+  constructor(message = "The MCQ source no longer matches the saved study snapshot.") {
+    super(message);
+    this.name = "McqSourceChangedError";
+    this.code = "MCQ_SOURCE_CHANGED";
+  }
+}
+
+function buildSessionItem(entry, displayedOptionIndices = null) {
+  const item = entry.item;
+  const imageSrc = resolveQuestionImage(item, entry.baseUrl);
+  const imageAlt = typeof item.image === "object" ? (item.image?.alt || "") : (item.imageAlt || "");
+
+  const rawOpts = (item.options || []).map(option => String(option).trim());
+  const correctOrigIdx = resolveCorrectIndex(item, rawOpts);
+  const entries = rawOpts.map((text, index) => ({
+    text,
+    isCorrect: index === correctOrigIdx,
+    originalIndex: index
+  }));
+  const fingerprint = getQuestionSourceFingerprint(entry);
+  let finalEntries;
+
+  if (displayedOptionIndices === null) {
+    finalEntries = applyShufflePartition(entries, item.shuffle);
+  } else {
+    if (!Array.isArray(displayedOptionIndices) || displayedOptionIndices.length === 0 ||
+        displayedOptionIndices.some(index => !Number.isSafeInteger(index) || index < 0 || index >= entries.length) ||
+        new Set(displayedOptionIndices).size !== displayedOptionIndices.length ||
+        (correctOrigIdx >= 0 && !displayedOptionIndices.includes(correctOrigIdx))) {
+      throw new TypeError("Invalid saved MCQ displayed-option projection.");
+    }
+    finalEntries = displayedOptionIndices.map(index => entries[index]);
+  }
+
+  const correctIdx = finalEntries.findIndex(option => option.isCorrect);
+  const options = finalEntries.map(option => option.text);
+  return {
+    ...entry,
+    q: item.q,
+    imageSrc,
+    imageAlt,
+    options,
+    answer: LETTERS[correctIdx >= 0 ? correctIdx : 0] || "A",
+    gridClass: classifyOptionsGrid(options),
+    displayedOptionIndices: finalEntries.map(option => option.originalIndex),
+    sourceFingerprint: fingerprint
+  };
+}
+
 export function buildSessionItems(packedList = []) {
+  return packedList.map(entry => buildSessionItem(entry));
+}
+
+/**
+ * Rebuild a saved MCQ block from current bank records without reshuffling.
+ * Saved projections contain only question identity, option indices, and a
+ * source fingerprint; question content continues to come from the bank.
+ */
+export function restoreSessionItems(packedList = [], savedProjections = []) {
+  if (!Array.isArray(packedList) || !Array.isArray(savedProjections) ||
+      packedList.length !== savedProjections.length) {
+    throw new TypeError("Saved MCQ projections do not match the materialized question list.");
+  }
+
+  const projectionByKey = new Map();
+  for (const projection of savedProjections) {
+    if (!projection || projection.setId === undefined || projection.questionId === undefined ||
+        typeof projection.sourceFingerprint !== "string" ||
+        !Array.isArray(projection.displayedOptionIndices)) {
+      throw new TypeError("Invalid saved MCQ question projection.");
+    }
+    const key = getMcqKey(projection.setId, projection.questionId);
+    if (projectionByKey.has(key)) throw new TypeError("Duplicate saved MCQ question projection.");
+    projectionByKey.set(key, projection);
+  }
+
+  return packedList.map(entry => {
+    const key = getMcqKey(entry?.setId, entry?.item?.id);
+    const projection = projectionByKey.get(key);
+    if (!projection) throw new McqSourceChangedError("A saved MCQ question is missing from the restored bank.");
+    if (getQuestionSourceFingerprint(entry) !== projection.sourceFingerprint) {
+      throw new McqSourceChangedError();
+    }
+    return buildSessionItem(entry, projection.displayedOptionIndices);
+  });
+}
   return packedList.map(entry => {
     const item = entry.item;
     const imageSrc = resolveQuestionImage(item, entry.baseUrl);
