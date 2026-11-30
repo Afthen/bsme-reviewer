@@ -27,7 +27,7 @@ export function projectTopicSystem(varsDb, values, sys = "SI", usUnits = {}) {
     state[key] = targetUnit === sourceUnit
       ? values[key]
       : convertUnitValue(values[key], sourceUnit, targetUnit, meta.dimension);
-    _names[key] = meta.nameAliases?.[0] || meta.name;
+    _names[key] = meta.nameAliases?.[0] || meta.aliases?.[0] || meta.name;
     _u[key] = targetUnit;
   }
 
