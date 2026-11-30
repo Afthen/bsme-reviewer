@@ -12,12 +12,13 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import { Worker } from "node:worker_threads";
 import { TOPIC_MANIFEST } from "../src/topics/index.js";
-import { runMatrixForTopicIds } from "./matrix_worker.js";
+import { runMatrixForWorkItems } from "./matrix_worker.js";
+import { buildMatrixWorkItems, selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
 
-function runWorker(topicIds) {
+function runWorker(workItems) {
   return new Promise((resolve, reject) => {
     const w = new Worker(new URL("./matrix_worker.js", import.meta.url), {
-      workerData: { topicIds }
+      workerData: { workItems }
     });
     w.once("message", resolve);
     w.once("error", reject);
@@ -29,17 +30,26 @@ function runWorker(topicIds) {
 
 test("Derivation matrix: pairwise step coverage and seeded problem-generator invariants", async () => {
   const filter = process.env.MATRIX_TOPIC?.trim();
-  const topicIds = TOPIC_MANIFEST
-    .map(m => m.id)
-    .filter(id => !filter || id === filter);
+  const shardIndex = process.env.MATRIX_SHARD_INDEX;
+  const shardTotal = process.env.MATRIX_SHARD_TOTAL;
+  const topicIds = selectMatrixTopics(TOPIC_MANIFEST.map(m => m.id), { topicFilter: filter });
+  const allWorkItems = buildMatrixWorkItems(topicIds);
+  const workItems = shardIndex === undefined && shardTotal === undefined
+    ? allWorkItems
+    : (() => {
+        if (shardIndex === undefined || shardTotal === undefined) {
+          throw new Error("MATRIX_SHARD_INDEX and MATRIX_SHARD_TOTAL must be provided together.");
+        }
+        return selectMatrixWorkShard(allWorkItems, Number(shardIndex), Number(shardTotal));
+      })();
 
-  const workerCount = Math.min(topicIds.length, Math.max(1, os.availableParallelism?.() ?? os.cpus().length));
+  const workerCount = Math.min(workItems.length, Math.max(1, os.availableParallelism?.() ?? os.cpus().length));
   let results;
   if (workerCount <= 1) {
-    results = [await runMatrixForTopicIds(topicIds)];
+    results = [await runMatrixForWorkItems(workItems)];
   } else {
     const buckets = Array.from({ length: workerCount }, () => []);
-    topicIds.forEach((id, idx) => buckets[idx % workerCount].push(id));
+    workItems.forEach((item, idx) => buckets[idx % workerCount].push(item));
     results = await Promise.all(buckets.map(runWorker));
   }
 
@@ -53,6 +63,10 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
   }
 
   if (skipped > 0) console.log(`[matrix] skipped ${skipped} unit levels outside the sig-fig display range`);
+  if (process.env.BSME_TEST_TIMINGS === "1") {
+    const shardLabel = shardIndex !== undefined ? `shard ${shardIndex}/${shardTotal}` : filter ? `topic ${filter}` : "full";
+    console.log(`[matrix] ${shardLabel}: ${workItems.length} work items across ${new Set(workItems.map(item => item.topicId)).size} topics, ${cases} cases, ${skipped} skipped unit levels`);
+  }
   if (failures.length > 0) {
     const groups = new Map();
     for (const f of failures) {
