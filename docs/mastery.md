@@ -25,6 +25,12 @@ Unit-conversion practice has its own ledger keyed by physical dimension and quan
 
 Keep MCQ question-bank mastery separate from formula mastery and unit-conversion mastery. The Study session summary must not average these unlike domains. See [Multiple-Choice Review](multiple-choice.md).
 
+### MCQ evidence persistence
+
+The MCQ replica event log is authoritative; the flat question-mastery store is a derived projection. Appending an answer may update only that question's projection when its stored replica-revision checkpoint still matches the authoritative replica set. Any replica import/write or flat-projection write invalidates that checkpoint, so the next MCQ append rebuilds the complete projection before establishing a new checkpoint.
+
+Formula mastery saves persist formula evidence and work vectors only. They must not rewrite MCQ replicas or their flat projection: MCQ state changes through MCQ answer appends and explicit mastery imports, each of which owns its corresponding MCQ persistence operation.
+
 
 ## Mastery hierarchy display
 
