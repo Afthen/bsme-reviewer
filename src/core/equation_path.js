@@ -29,7 +29,8 @@ function activeRelation(relation, systemMode) {
 export function getEquationSelectionCandidates(relations = [], systemMode, varsDb = {}) {
   return (Array.isArray(relations) ? relations : []).filter(relation => {
     const active = activeRelation(relation, systemMode);
-    if (!relation?.id || active.nodes.length < 2 || !active.baseFormula) return false;
+    if (!relation?.id || relation.solverCapable === false || relation.mastery === false ||
+        active.nodes.length < 2 || !active.baseFormula) return false;
     return active.nodes.some(target => canIsolate(active.baseFormula, target, varsDb));
   });
 }
@@ -91,7 +92,8 @@ export function validateEquationPath({
     }
 
     const active = activeRelation(relation, systemMode);
-    if (active.nodes.length < 2 || !active.baseFormula) {
+    if (relation.solverCapable === false || relation.mastery === false ||
+        active.nodes.length < 2 || !active.baseFormula) {
       return { status: "invalid", valid: false, complete: false, reason: "ineligible_relation", equationId, index };
     }
     const unknowns = active.nodes.filter(node => !known.has(node));
