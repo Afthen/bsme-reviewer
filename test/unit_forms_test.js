@@ -53,7 +53,7 @@ test("Every picker unit ladder preserves scale, composition, and uniqueness", ()
 });
 test("Slot variants are registry-bounded, scale ordered, and dimensionally valid", () => {
   assert.deepEqual(variants("lb_m/min", "den", 0).texts, ["s", "min", "h"]);
-  assert.deepEqual(variants("kg/s", "num", 0).texts, ["g", "lbm", "kg"]);
+  assert.deepEqual(variants("kg/s", "num", 0).texts, ["g", "lbm", "kg", "slug"]);
   const rateDen = variants("J/s", "den", 0).texts;
   assert.ok(!rateDen.includes("min") && !rateDen.includes("h"));
   assert.ok(!variants("J/s", "num", 0).texts.includes("MJ"));
