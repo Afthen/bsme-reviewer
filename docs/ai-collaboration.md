@@ -110,3 +110,15 @@ Good parallel assignments are independent audits, isolated topic/system migratio
 Poor assignments are simultaneous edits to shared core engines, broad architecture rewrites, duplicate implementations of an open PR, or tasks whose requirements are still unresolved.
 
 Prefer a durable, independently reviewable deliverable over spending the agent's available session time on repeated status messages.
+
+
+## User-instruction capture and propagation
+
+Every user instruction is a durable project requirement candidate. When the user gives a new instruction, correction, priority/order, exception, authorization, clarification, or repeats a requirement, the integration lead must:
+
+1. Record it in `conversation.md` on `conversation/continuous-improvement` during the same session.
+2. Update the canonical project documentation relevant to the instruction.
+3. Propagate applicable requirements to every affected active branch/PR task brief or handoff. Branch owners must acknowledge and follow them; do not silently overwrite another agent's branch.
+4. Record which docs and workstreams were updated, and which remain pending, in the conversation log.
+
+A repeated instruction is a documentation/process defect to repair, not merely a reminder to acknowledge. Documentation-only edits require no tests; executable changes remain subject to normal verification. See the Continuous Improvement and Branch Protocol for the authoritative rule.
