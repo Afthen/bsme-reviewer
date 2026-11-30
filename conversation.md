@@ -1164,3 +1164,5 @@ Continue the unified-study architecture design before the whole-app optimization
 - Validator refinement: reject duplicate canonical `masteryId` values even when the selected relation IDs differ, so one formula identity cannot contribute twice in a single activity. Active system variants remain resolvable, but only one canonical formula occurrence is allowed. Added a regression case for duplicate canonical identities. Task-board commit: `f137406215201f676373fb77476ff07fb2e50d27`.
 
 - Validator integration call is now explicit: pass `problem.visibleGivens`, `[problem.goalVar]`, selected relation IDs, `problem.solverRelations`, `problem.system.sys` (mode string only), and `problem.varsDb`. Never pass the numeric `problem.system` object into the validator. Task-board commit: `d0154377ba7a81f71a0be48040ba76688b029ddb`.
+
+- Generation-depth terminology tightened: define the profile's minimum as a count of equation applications in the full non-faded solution path (`minimumEquationSteps`), not an ambiguous graph-hop label. Store this generation/difficulty profile in the Study plan for reproducibility. Task-board commit: `e3cc2f772e3beff3a5225bc4185a4a4173871f9f`.
