@@ -39,7 +39,7 @@ This document defines the working protocol for long-running repository maintenan
 ## Testing, parallel verification, and merge cadence
 
 - Run focused tests during implementation; do not spend iteration time repeatedly running the full suite.
-- Before merging, every PR must receive a final full repository verification on its exact head SHA. The full CI job runs `npm run audit`, which is the merge gate; wait for that PR run to reach a terminal green result.
+- Before merging, every PR must receive a final full repository verification on its exact head SHA. Targeted tests run on each PR update; full verification runs on `main` pushes, when a non-draft PR is opened/reopened or marked ready for review, and via `workflow_dispatch` with `test_files` blank. After the final PR commit, dispatch **BSME Reviewer Tests** on that branch with a blank `test_files` input and verify the run head SHA equals the current PR head. Any later commit requires another final dispatch. The full job runs `npm run audit` and is the merge gate; intermediate PR `synchronize` events do not run the full suite.
 - Independent PR branches may run their final full verification concurrently. Their runs are isolated by branch and must not be serialized behind one another.
 - Merge a dependency-ready PR as soon as its own exact-head full verification is green. Preserve dependency order and re-check the remaining PRs' base/head diffs after each merge.
 - Every merge triggers the normal full verification on `main`. Start/allow that run, but do not wait for it to finish before merging another independently verified PR. A pending main run is not a gate for a green PR.
