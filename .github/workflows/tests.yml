@@ -92,10 +92,19 @@ jobs:
               # MCQ assertions are exported as a helper and executed by run_test.js.
               test/mcq_test.js)
                 selected["test/run_test.js"]=1 ;;
-              test/derivation_matrix_test.js)
-                # Targeted updates run one matrix shard plus the partition contract tests.
+              test/derivation_matrix_test.js|test/matrix_worker.js|test/matrix_helpers.js|test/latex_oracle.js)
+                # Matrix helpers are exercised through one representative shard and partition contracts.
                 selected["test/derivation_matrix_test.js"]=1
                 selected["test/run_hygiene_test.js"]=1 ;;
+              test/topic_mix_test.js)
+                selected["test/topic_mastery_tree_test.js"]=1
+                selected["test/mastery_selection_test.js"]=1 ;;
+              test/validator.js)
+                selected["test/topic_system_contract_test.js"]=1
+                selected["test/run_test.js"]=1
+                selected["test/physical_constraints_test.js"]=1 ;;
+              test/fixtures/*)
+                selected["test/powerplant_design_topics_test.js"]=1 ;;
               test/*.js)
                 selected["$file"]=1 ;;
               docs/*|README.md|package.json|package-lock.json|.nvmrc|.github/workflows/*)
