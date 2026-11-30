@@ -34,7 +34,7 @@ push the fix to the UI problem will ya
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
 ## Waiting
-- PR #98 exact-head full verification #46522459170 passed (16 matrix shards + remaining audit). Squash merge `dd1862937247d364650ef12329ea7357397a9c5e`; post-merge main CI #46522779634 and Pages #46522779849 running. Earlier PR runs superseded.
+- PR #98 exact-head full verification #46522459170 passed (16 matrix shards + remaining audit), then squash-merged as `dd1862937247d364650ef12329ea7357397a9c5e`. Main matrix shards passed but `rest` failed on a randomized coupled HVAC snap; PR #99 adds pairwise backtracking and exact full CI #46523091945 is running. Pages #46522779849 running. Earlier PR runs superseded.
 
 ## Blocked
 - None.
