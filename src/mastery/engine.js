@@ -25,7 +25,7 @@ import {
   writeMasteryWorkClock,
   serializeMasteryPayload,
   parseMasteryPayload,
-  readMcqMasteryStore, writeMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas,
+  readMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas,
   readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId,
   readMcqMasteryReplicas, writeMcqMasterySnapshot,
   migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors,
