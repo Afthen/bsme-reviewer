@@ -1553,3 +1553,15 @@ Continue the unified-study architecture design before the whole-app optimization
 
 - Added future test strategy to `TASKS.md`: graph validator alternate-path and invalid-sequence cases; scheduler counts/order/starvation/resume; versioned persistence and custom-bank deletion; MCQ adapter completion without summary trapping; standalone-mode regression; keyboard/touch/reduced-motion/mobile UI acceptance; and desktop/mobile performance profiling.
 - No implementation or test execution started because the design's remaining product choices have not been approved. This keeps the next engineering micro-tasks ready once the blocking decisions are answered.
+
+
+### Priority 5 design blocker prepared
+
+- The unified session architecture, activity adapters, graph-based equation-selection validation, quick-start UX, persistence model, and test strategy have been specified on the task board.
+- One product decision materially affects the mastery architecture and cannot be safely inferred: should equation-selection attempts count toward formula mastery, or be tracked in a separate recognition ledger?
+- Recommendation: separate recognition evidence initially. It tests equation identification and sequencing, not numerical solving; combining them as full-strength formula mastery would conflate distinct skills. The separate recognition signal could still inform adaptive session selection or a future transparent weighted mastery projection.
+- Alternatives and consequences:
+  - **Separate ledger (recommended):** preserves the meaning of existing formula mastery; requires a new evidence stream and a distinct reporting label.
+  - **Contribute to formula mastery:** simpler unified progression but risks overstating numerical problem-solving ability; requires a user-approved evidence weight and decay/learning policy.
+  - **No persistent mastery:** use equation selection as session-only practice; simplest, but loses long-term recognition progress.
+- CI-003 is marked BLOCKED on the task board pending this decision. Other active PRs are zero, main verification/deployment are green, and the other retained branches are superseded; no independent higher-priority implementation can proceed while respecting the agreed order. CI-004 performance and CI-005 quiz-bee remain behind this design milestone.
