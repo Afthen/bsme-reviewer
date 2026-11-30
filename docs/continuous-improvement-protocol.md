@@ -25,12 +25,12 @@ This document defines the working protocol for long-running repository maintenan
 - Log material decisions and their rationale; current priorities and ownership; investigations and findings; implementation progress; branches, PRs, commits, and exact SHAs; targeted/full test commands and observed results; audit summaries; CI run IDs and terminal statuses; merges and post-merge verification; blockers, alternatives, and handoffs.
 - Keep the log current throughout the session. Update it before switching to another objective/branch, handing work to Claude or another agent, asking the user a non-trivial question, or reporting a material milestone. Add a concise end-of-session handoff before pausing.
 - The primary maintainer is responsible for ensuring the log is updated even when a parallel agent performs implementation. Parallel agents must provide sufficient handoff facts for the maintainer to record; they must not write to the archive branch unless explicitly assigned that task.
-- The archive/task-board branch remains isolated: its only tracked project files are `conversation.md` and `TASKS.md`. Never add application code or other general documentation there, and never merge the branch.
+- The archive/task-board branch may retain inherited repository files and history from its original base. Its only archive-maintained files are `conversation.md` and `TASKS.md`; limit new branch-specific changes to those two files. Do not add/modify application code or other general documentation there, and never merge the branch.
 - If a session has no material project changes or decisions, no entry is needed; otherwise, a session is not considered properly handed off until the log is updated.
 
 ## Branch isolation
 
-- `conversation/continuous-improvement` is the archive and task-board branch. Its only changed/tracked project files are `conversation.md` and `TASKS.md`: use the former for durable progress/findings/decisions/handoffs and the latter for task intake, priorities, status, and Blocked questions/user answers. Do not put source code or other general documentation on this branch.
+- `conversation/continuous-improvement` is the archive and task-board branch. The branch may retain inherited files from its historical base, but new archive/task-board changes are limited to `conversation.md` and `TASKS.md`: use the former for durable progress/findings/decisions/handoffs and the latter for task intake, priorities, status, and Blocked questions/user answers. Do not add new source code or other general documentation to this branch.
 - `pending-aggregates-quiz-bee` is a read-only handout branch. It must contain only the supplied PDF handouts. Never modify it, add notes, or merge it.
 - All application, workflow, test, and repository documentation changes belong on separate engineering/documentation branches and their own PRs.
 - Do not merge the conversation archive branch or the aggregates handout branch.
