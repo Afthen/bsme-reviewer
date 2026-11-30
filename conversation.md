@@ -496,3 +496,9 @@ This correction aligns the workflow with the existing policy of focused iteratio
 
 - Final-head targeted run 46369166560 passed: 7 passed / 0 failed.
 - Final-head full verification run 46369297428 is in progress.
+
+
+### Protected branch scope recheck
+
+- PR #50 still changes exactly one file: `conversation.md`.
+- `pending-aggregates-quiz-bee` still compares to `main` as 35 added files, and all 35 are PDFs. No other files or folders are changed on that branch.
