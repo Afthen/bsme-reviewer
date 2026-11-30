@@ -450,3 +450,11 @@ This correction aligns the workflow with the existing policy of focused iteratio
 
 - Initial targeted run 46367907342 failed one assertion in the new test: it compared the converted mass (kg) directly to the US numeric input (260 lbm). The implementation output was dimensionally correct; the expected value was corrected to convert 260 lbm to kg before comparison.
 - The final-head targeted run after this correction is pending; no pass is claimed yet.
+
+
+#### PR #57 final stacked-head verification
+
+- Final full verification run 46367497435 passed: 726 passed / 0 failed in 259.99s.
+- jscpd: 322 files, 55 clone pairs, 575 duplicated lines (1.58%).
+- Knip completed successfully.
+- PR #57 remains open and unmerged; its final diff is limited to the ASME shell/head and thick-walled cylinder systems plus their contract tests.
