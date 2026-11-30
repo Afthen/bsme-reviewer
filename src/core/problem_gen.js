@@ -21,6 +21,7 @@ import {
 import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dimensions.js";
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
 import { getSolverRelations, validateEquationDerivations } from "./equation.js";
+import { CONSTANTS_DB } from "./constants_registry.js";
 
 /**
  * Snap only independent given values to the shared clean-number grid. Bounds
@@ -31,7 +32,7 @@ export function snapProblemGivens(system, givens = [], varsDb = {}) {
   if (!system || typeof system !== "object") return system;
   const snapped = { ...system };
   for (const key of Array.isArray(givens) ? givens : []) {
-    const meta = varsDb[key] || {};
+    const meta = varsDb[key] || CONSTANTS_DB[key] || {};
     const value = system[key];
     if (!Number.isFinite(value) || meta.isInteger || meta.isConstant ||
         !Array.isArray(meta.typical) || !meta.unit || !meta.dimension) continue;
