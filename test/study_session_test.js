@@ -192,7 +192,7 @@ test("early finish preserves partial outcomes and leaves remaining queue untouch
   assert.equal(state.endReason, "finished-early");
   assert.equal(state.cursor, 1);
   assert.equal(state.outcomes.length, 1);
-  assert.equal(state.queue.length - state.cursor, 2);
+  assert.equal(state.queue.length - state.cursor, 3);
 });
 
 test("storage round-trip restores paused and preserves a last-known-good snapshot on write failure", () => {
@@ -302,4 +302,19 @@ test("adaptive queue restoration rejects a split linked lesson group", () => {
   const splitQueue = [linked[0], independent, ...linked.slice(1)];
   assert.equal(validateStudySessionState(state), true);
   assert.equal(validateStudySessionState({ ...state, queue: splitQueue }), false);
+});
+
+test("unit conversion is a source-independent Study activity", () => {
+  const plan = createStudyPlan({
+    sessionId: "session-unit-only",
+    recipe: "unit-conversion",
+    rounds: 3,
+    seed: "unit-only-seed"
+  });
+  const queue = materializeStudyQueue(plan);
+  assert.equal(queue.length, 3);
+  assert.ok(queue.every(item =>
+    item.type === "unit-conversion" && item.topicId === null && item.bankId === null
+  ));
+  assert.equal(validateStudySessionState(createStudySessionState(plan, queue)), true);
 });
