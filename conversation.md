@@ -761,3 +761,13 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #67 (parallel-agent collaboration guide) was merged at `0f6ac65e0c226d8b4313cc2a7935534b74ac8a63`. Its original CI had targeted success and full job skipped. Subsequent mandatory-log wording added after merge is included in PR #72 so main receives the updated collaboration guide as well.
 - This documentation-only PR changes no application code; no code tests were run. CI must be observed to terminal before calling it validated.
 - Next: monitor PR #72 CI to completion, review the final diff, then continue independent engineering work. Keep Claude's task allocation separate from the ongoing pressure-vessel and relation-unit PRs; require Claude's handoff facts to be entered here before treating its session as handed off.
+
+
+## Relation unit variants integration — 2026-11-30
+
+- PR #58 `refactor: centralize SI/US relation unit variants` was reviewed against the current main diff (8 changed files: shared relation builder, six Powerplant relation modules, and equation-model tests). The helper centralizes SI/US unit maps and retains optional US-specific formula/TeX overrides; callers remove duplicated local helper functions.
+- Exact final PR head `c9c250578410f610b6cf2cbdc72cc51f0df49d05` had targeted and full CI jobs successful in workflow run #46388723547. PR was mergeable and merged with squash as `019c20cb18fa510b06c251a5851681adfb3c51c9`.
+- Main is now at `019c20cb18fa510b06c251a5851681adfb3c51c9`. Post-merge push workflows #46390295637 and #46390295745 were both in progress at last inspection; do not call the integration audited until both reach terminal success.
+- PR #53 exact head `817f648a1feb3f4b3a06a9248e174f6f0aedec44` has targeted and full jobs successful in run #46388580483. Its current diff against main is three files (thin-walled cylinder/sphere SI-first projection and system contract test). PR #70 remains stacked on the earlier #53 head and needs dependency review/revalidation after #53 merges.
+- PR #58's previous missing-export failure was on an earlier SHA; current head includes `export function systemUnitVariants` and the final exact-SHA full and targeted jobs passed.
+- PR #72 mandatory-conversation-log docs PR has head `f7a17e137afafa07eca5462976162bfec8330d01`; CI run #46389940185 was in progress at last inspection. It now includes the AI collaboration guide in addition to the protocol and development workflow.
