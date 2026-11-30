@@ -1,0 +1,175 @@
+/**
+ * Pure equation-path validation for Study's equation-selection activity.
+ *
+ * This module validates symbolic dependency paths only. It never evaluates
+ * numerical values, reads UI state, or writes mastery evidence.
+ */
+import { isolateVariable } from "../cas/algebra.js";
+
+function activeRelation(relation, systemMode) {
+  const variant = relation?.variants && systemMode
+    ? relation.variants[systemMode]
+    : null;
+  const nodes = Array.isArray(variant?.nodes)
+    ? variant.nodes
+    : (Array.isArray(relation?.nodes) ? relation.nodes : []);
+  const baseFormula = variant?.baseFormula ||
+    relation?.baseFormula ||
+    (relation?.canonical
+      ? `${relation.canonical.lhs} = ${relation.canonical.rhs}`
+      : "");
+  return { variant, nodes: [...new Set(nodes)], baseFormula };
+}
+
+export function getEquationSelectionCandidates(relations = [], systemMode, varsDb = {}) {
+  return (Array.isArray(relations) ? relations : []).filter(relation => {
+    const active = activeRelation(relation, systemMode);
+    if (!relation?.id || active.nodes.length < 2 || !active.baseFormula) return false;
+    return active.nodes.some(target =>
+      isolateVariable(active.baseFormula, target, varsDb).success
+    );
+  });
+}
+
+/**
+ * Validate an ordered sequence of relation IDs from explicit givens to goals.
+ *
+ * A valid path may differ from the generator's reference path. Each selected
+ * relation must derive exactly one previously unknown variable. Completion
+ * additionally requires every selected relation to belong to the reverse
+ * dependency closure of the requested target(s).
+ */
+export function validateEquationPath({
+  givens = [],
+  targets = [],
+  selectedEquationIds = [],
+  relations = [],
+  systemMode = null,
+  varsDb = {}
+} = {}) {
+  const givenList = Array.isArray(givens) ? [...new Set(givens)] : [];
+  const targetList = Array.isArray(targets)
+    ? [...new Set(targets)]
+    : (typeof targets === "string" && targets ? [targets] : []);
+  const selected = Array.isArray(selectedEquationIds) ? selectedEquationIds : [];
+  const relationList = Array.isArray(relations) ? relations : [];
+
+  if (givenList.length !== givens.length ||
+      targetList.length === 0 ||
+      selected.some(id => typeof id !== "string" || !id)) {
+    return { status: "invalid-input", valid: false, complete: false, reason: "invalid_input" };
+  }
+  if (targetList.some(target => givenList.includes(target))) {
+    return { status: "invalid-input", valid: false, complete: false, reason: "target_is_given" };
+  }
+
+  const relationById = new Map();
+  for (const relation of relationList) {
+    if (!relation?.id || relationById.has(relation.id)) {
+      return { status: "invalid-relations", valid: false, complete: false, reason: "duplicate_or_missing_relation_id" };
+    }
+    relationById.set(relation.id, relation);
+  }
+
+  const known = new Set(givenList);
+  const producedBy = new Map();
+  const acceptedSteps = [];
+  const seen = new Set();
+
+  for (let index = 0; index < selected.length; index++) {
+    const equationId = selected[index];
+    if (seen.has(equationId)) {
+      return { status: "invalid", valid: false, complete: false, reason: "duplicate_equation", equationId, index };
+    }
+    seen.add(equationId);
+    const relation = relationById.get(equationId);
+    if (!relation) {
+      return { status: "invalid", valid: false, complete: false, reason: "unknown_equation", equationId, index };
+    }
+
+    const active = activeRelation(relation, systemMode);
+    if (active.nodes.length < 2 || !active.baseFormula) {
+      return { status: "invalid", valid: false, complete: false, reason: "ineligible_relation", equationId, index };
+    }
+    const unknowns = active.nodes.filter(node => !known.has(node));
+    if (unknowns.length !== 1) {
+      return {
+        status: "invalid",
+        valid: false,
+        complete: false,
+        reason: unknowns.length === 0 ? "redundant_equation" : "not_yet_applicable",
+        equationId,
+        index,
+        unknownVariables: unknowns
+      };
+    }
+
+    const targetVar = unknowns[0];
+    const isolated = isolateVariable(active.baseFormula, targetVar, varsDb);
+    if (!isolated.success) {
+      return { status: "invalid", valid: false, complete: false, reason: "not_isolatable", equationId, index, targetVar };
+    }
+
+    const inputVars = active.nodes.filter(node => node !== targetVar);
+    const step = {
+      equationId,
+      masteryId: relation.masteryId || relation.id,
+      targetVar,
+      inputVars
+    };
+    acceptedSteps.push(step);
+    producedBy.set(targetVar, step);
+    known.add(targetVar);
+  }
+
+  const missingTargets = targetList.filter(target => !known.has(target));
+  if (missingTargets.length > 0) {
+    return {
+      status: "incomplete",
+      valid: false,
+      complete: false,
+      reason: "target_unreachable",
+      missingTargets,
+      knownVariables: [...known],
+      steps: acceptedSteps
+    };
+  }
+
+  const requiredEquationIds = new Set();
+  const tracedVariables = new Set();
+  const traceVariable = variable => {
+    if (tracedVariables.has(variable)) return;
+    tracedVariables.add(variable);
+    const producer = producedBy.get(variable);
+    if (!producer) return;
+    requiredEquationIds.add(producer.equationId);
+    producer.inputVars.forEach(traceVariable);
+  };
+  targetList.forEach(traceVariable);
+
+  const irrelevantEquationIds = acceptedSteps
+    .filter(step => !requiredEquationIds.has(step.equationId))
+    .map(step => step.equationId);
+  if (irrelevantEquationIds.length > 0) {
+    return {
+      status: "invalid",
+      valid: false,
+      complete: false,
+      reason: "irrelevant_equation",
+      irrelevantEquationIds,
+      knownVariables: [...known],
+      steps: acceptedSteps
+    };
+  }
+
+  return {
+    status: "complete",
+    valid: true,
+    complete: true,
+    reason: null,
+    knownVariables: [...known],
+    steps: acceptedSteps,
+    contributingEquationIds: acceptedSteps.map(step => step.equationId),
+    contributingMasteryIds: acceptedSteps.map(step => step.masteryId)
+  };
+}
