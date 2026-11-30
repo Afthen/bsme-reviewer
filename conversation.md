@@ -1166,3 +1166,12 @@ Continue the unified-study architecture design before the whole-app optimization
 - Validator integration call is now explicit: pass `problem.visibleGivens`, `[problem.goalVar]`, selected relation IDs, `problem.solverRelations`, `problem.system.sys` (mode string only), and `problem.varsDb`. Never pass the numeric `problem.system` object into the validator. Task-board commit: `d0154377ba7a81f71a0be48040ba76688b029ddb`.
 
 - Generation-depth terminology tightened: define the profile's minimum as a count of equation applications in the full non-faded solution path (`minimumEquationSteps`), not an ambiguous graph-hop label. Store this generation/difficulty profile in the Study plan for reproducibility. Task-board commit: `e3cc2f772e3beff3a5225bc4185a4a4173871f9f`.
+
+## User authorization — CI-003 implementation and complete mastery policy (2026-11-30)
+
+- The user updated the task board to authorize phased implementation of the unified Study experience. Authorization commit: `bd281d8c4d6f39aba87f4a8dc56a54714a14a099` (`docs(tasks): authorize phased unified Study implementation`).
+- The user explicitly approved **both** equation-selection evidence mass and material-work/decay exposure at `phi(-2)`. This resolves the final CI-003 policy blocker. Decision commit: `5ab64e6a55a306c46810a44b46906a2831e49ada` (`docs(log): record approved phi work exposure decision`).
+- `## Blocked` is now empty. `## In progress` authorizes Phases 1–3 as independent workstreams. The phase map now lists weighted evidence and work exposure at `phi(-2)` and is marked authorized.
+- Reconciled stale exploratory statements in `TASKS.md` that still said the exposure weight was awaiting confirmation or implementation was not authorized. Updated the old equation-path evidence note and moved settled scoring semantics into implementation regression requirements.
+- Task-board reconciliation commit: `ec8dc1d08f36bf0a0709d85a062c5bae861a4321`.
+- Proceed with isolated implementation branches for Phase 1 equation exercise core, Phase 2 weighted mastery, and Phase 3 pure session scheduler/state. Targeted tests during iteration; each finished PR receives exact-head full verification before merge under the established CI protocol.
