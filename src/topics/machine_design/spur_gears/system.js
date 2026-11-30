@@ -81,7 +81,7 @@ export function createGroundTruthSystem({ sys = null } = {}) {
       D_P1: "mm", D_P2: "mm", C: "mm", a: "mm", d: "mm", c: "mm", h: "mm", h_k: "mm",
       D_o: "mm", D_r: "mm", D_b: "mm", b: "mm", p_b: "mm", P_c: "mm", t: "mm", m: "mm", B: "mm",
       S_space: "mm", V_m: "m/s", P: "kW", M_t: "N-m", W_t: "N", W_r: "N", W: "N", s: "MPa",
-      F_D: "N", C_d: "N", F_s: "N", S_n: "MPa", F_w: "N", K_w: "MPa",
+      F_D: "N", C_d: "N/mm", F_s: "N", S_n: "MPa", F_w: "N", K_w: "MPa",
       phi: "deg", n_1: "rpm", n_2: "rpm", P_d: "teeth/in",
       T_1: "teeth", T_2: "teeth", T: "teeth",
       VR: "dimless", Y: "dimless", y_form: "dimless", k_f: "dimless", Q: "dimless", N_sf: "dimless"
@@ -141,7 +141,7 @@ export function createGroundTruthSystem({ sys = null } = {}) {
       D_P1: "in", D_P2: "in", C: "in", a: "in", d: "in", c: "in", h: "in", h_k: "in",
       D_o: "in", D_r: "in", D_b: "in", b: "in", p_b: "in", P_c: "in", t: "in", m: "mm", B: "in",
       S_space: "in", V_m: "ft/min", P: "hp", M_t: "lb-in", W_t: "lb", W_r: "lb", W: "lb", s: "psi",
-      F_D: "lb", C_d: "lb", F_s: "lb", S_n: "psi", F_w: "lb", K_w: "psi",
+      F_D: "lb", C_d: "lb_f/in", F_s: "lb", S_n: "psi", F_w: "lb", K_w: "psi",
       phi: "deg", n_1: "rpm", n_2: "rpm", P_d: "teeth/in",
       T_1: "teeth", T_2: "teeth", T: "teeth",
       VR: "dimless", Y: "dimless", y_form: "dimless", k_f: "dimless", Q: "dimless", N_sf: "dimless"
