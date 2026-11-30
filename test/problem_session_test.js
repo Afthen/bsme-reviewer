@@ -3,8 +3,11 @@ import assert from "node:assert/strict";
 import { closeAutomaticSolutionSteps } from "../src/ui/problem_view.js";
 import {
   PROBLEM_SESSION_STORAGE_KEY,
+  STUDY_PROBLEM_SESSION_STORAGE_KEY,
   saveProblemSession,
-  loadProblemSession
+  loadProblemSession,
+  restoreProblemSession,
+  clearProblemSession
 } from "../src/core/problem_session.js";
 
 test("correct-answer cleanup closes previous automatic steps and preserves the current and manual steps", () => {
@@ -44,4 +47,67 @@ test("manual and automatic disclosure origins are session-only", () => {
   const restored = loadProblemSession(storage);
   assert.equal(restored.problem.solution[0].openedBy, undefined);
   assert.equal(restored.problem.solution[0].isRevealed, true);
+});
+
+
+test("Study problem-session namespace never overwrites or clears the standalone problem", () => {
+  const values = new Map();
+  const storage = {
+    setItem(key, value) { values.set(key, value); },
+    getItem(key) { return values.get(key) ?? null; },
+    removeItem(key) { values.delete(key); }
+  };
+  const standalone = {
+    topicId: "session_topic",
+    statement: "Standalone problem",
+    solution: [],
+    equations: [],
+    solverRelations: [],
+    system: {}
+  };
+  const study = {
+    ...standalone,
+    statement: "Study bundle problem"
+  };
+
+  assert.equal(saveProblemSession("session_topic", standalone, storage), true);
+  assert.equal(saveProblemSession("session_topic", study, storage, STUDY_PROBLEM_SESSION_STORAGE_KEY), true);
+  assert.equal(values.has(PROBLEM_SESSION_STORAGE_KEY), true);
+  assert.equal(values.has(STUDY_PROBLEM_SESSION_STORAGE_KEY), true);
+  assert.equal(loadProblemSession(storage).problem.statement, "Standalone problem");
+  assert.equal(loadProblemSession(storage, STUDY_PROBLEM_SESSION_STORAGE_KEY).problem.statement, "Study bundle problem");
+
+  const restoredStudy = restoreProblemSession(
+    [{ id: "session_topic" }],
+    ["session_topic"],
+    storage,
+    STUDY_PROBLEM_SESSION_STORAGE_KEY
+  );
+  assert.equal(restoredStudy.problem.statement, "Study bundle problem");
+
+  assert.equal(clearProblemSession(storage, STUDY_PROBLEM_SESSION_STORAGE_KEY), true);
+  assert.equal(loadProblemSession(storage, STUDY_PROBLEM_SESSION_STORAGE_KEY), null);
+  assert.equal(loadProblemSession(storage).problem.statement, "Standalone problem");
+  assert.equal(values.has(PROBLEM_SESSION_STORAGE_KEY), true);
+});
+
+test("problem-session storage keys reject empty names without touching storage", () => {
+  const values = new Map();
+  const storage = {
+    setItem(key, value) { values.set(key, value); },
+    getItem(key) { return values.get(key) ?? null; },
+    removeItem(key) { values.delete(key); }
+  };
+  const problem = {
+    topicId: "session_topic",
+    statement: "Invalid key",
+    solution: [],
+    equations: [],
+    solverRelations: [],
+    system: {}
+  };
+  assert.equal(saveProblemSession("session_topic", problem, storage, " "), false);
+  assert.equal(loadProblemSession(storage, " "), null);
+  assert.equal(clearProblemSession(storage, " "), false);
+  assert.equal(values.size, 0);
 });

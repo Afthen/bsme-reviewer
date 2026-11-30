@@ -5,6 +5,7 @@
  */
 
 export const PROBLEM_SESSION_STORAGE_KEY = "bsme.currentProblemSession";
+export const STUDY_PROBLEM_SESSION_STORAGE_KEY = "bsme.studyProblemSession";
 const SESSION_VERSION = 2;
 const SET_TAG = "__bsmeProblemSessionType";
 
@@ -47,14 +48,15 @@ function isValidProblemSession(session) {
     typeof problem.system === "object";
 }
 
-export function saveProblemSession(topicId, problem, storage) {
+export function saveProblemSession(topicId, problem, storage, storageKey = PROBLEM_SESSION_STORAGE_KEY) {
   const target = resolveStorage(storage);
-  if (!target || typeof topicId !== "string" || !topicId || !problem || problem.topicId !== topicId) {
+  if (!target || typeof storageKey !== "string" || !storageKey.trim() ||
+      typeof topicId !== "string" || !topicId || !problem || problem.topicId !== topicId) {
     return false;
   }
 
   try {
-    target.setItem(PROBLEM_SESSION_STORAGE_KEY, JSON.stringify({
+    target.setItem(storageKey, JSON.stringify({
       version: SESSION_VERSION,
       topicId,
       problem
@@ -65,12 +67,12 @@ export function saveProblemSession(topicId, problem, storage) {
   }
 }
 
-export function loadProblemSession(storage) {
+export function loadProblemSession(storage, storageKey = PROBLEM_SESSION_STORAGE_KEY) {
   const target = resolveStorage(storage);
-  if (!target) return null;
+  if (!target || typeof storageKey !== "string" || !storageKey.trim()) return null;
 
   try {
-    const raw = target.getItem(PROBLEM_SESSION_STORAGE_KEY);
+    const raw = target.getItem(storageKey);
     if (!raw) return null;
     const session = JSON.parse(raw, sessionReviver);
     if (!isValidProblemSession(session)) return null;
@@ -86,8 +88,8 @@ export function loadProblemSession(storage) {
   }
 }
 
-export function restoreProblemSession(topics, selectedTopicIds, storage) {
-  const session = loadProblemSession(storage);
+export function restoreProblemSession(topics, selectedTopicIds, storage, storageKey = PROBLEM_SESSION_STORAGE_KEY) {
+  const session = loadProblemSession(storage, storageKey);
   if (!session || !Array.isArray(selectedTopicIds) || !selectedTopicIds.includes(session.topicId)) {
     return null;
   }
@@ -95,11 +97,11 @@ export function restoreProblemSession(topics, selectedTopicIds, storage) {
   return topic ? { topic, problem: session.problem } : null;
 }
 
-export function clearProblemSession(storage) {
+export function clearProblemSession(storage, storageKey = PROBLEM_SESSION_STORAGE_KEY) {
   const target = resolveStorage(storage);
-  if (!target) return false;
+  if (!target || typeof storageKey !== "string" || !storageKey.trim()) return false;
   try {
-    target.removeItem(PROBLEM_SESSION_STORAGE_KEY);
+    target.removeItem(storageKey);
     return true;
   } catch {
     return false;
