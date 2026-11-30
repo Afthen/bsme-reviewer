@@ -13,6 +13,7 @@ Keep this board short and scannable. Detailed design, investigation, and history
 
 ## User task inbox
 <!-- Read at every resumed session and immediately after every micro-task. Process entries, then remove them and preserve the result below. -->
+And in here, you can probably link to the exact part of the conversation.md its referring, to keep things here short and concise. These are high level, while conversation.md is low level. So even in here, hierarchy can be applied.
 
 ## Priority order
 
