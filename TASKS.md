@@ -21,7 +21,7 @@ _Empty — latest batch processed 2026-12-01._
 | 2 | CI-002 — Integration, repo audit, docs alignment | DONE | [Verification](conversation.md#priority-2-complete--post-merge-verification-green) |
 | 2a | CI-018 — Constraint-aware neatification | WAITING | PR #98; final exact-head full CI #46522446281 pending on `915668e8` |
 | 2b | CI-019 — XMB constellation UI | WAITING | PR #100 merged as `a4a4fb47`; exact full CI #46524322842 green; main CI #46524618258 and Pages #46524618219 pending |
-| 2c | CI-020 — Fathom unit registry | WAITING | PR #102; exact head `e45be9e6`; full CI #46525007258 pending |
+| 2c | CI-020 — Fathom unit registry | WAITING | PR #102 merged as `b31e86d8`; full CI #46525007258 green; post-merge main CI/Pages pending |
 | 5 | CI-003 — Unified Study experience | DONE | PR #91 merged; exact full CI and post-merge main CI/Pages passed |
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
