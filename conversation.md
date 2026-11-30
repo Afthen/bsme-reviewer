@@ -641,3 +641,18 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - Continue the previously authorized mastery portability, alien-factor/alternate-derivation, constant-classification, and performance profiling work in separate engineering PRs.
 - Profile before performance changes; preserve correctness and full test coverage.
 - Do not merge any PR without explicit user authorization. The archive remains conversation.md-only; the handout branch remains PDF-only/read-only.
+
+
+#### PR #61 percentage grading — targeted validation
+
+- Added explicit ratio-to-percent recognition: unitless `0.65` against a `65%` target is classified as equivalent-unit/partial credit; explicit `ratio`/`dimless` and `%` annotations are also bridged.
+- Added regression coverage for incorrect ratios and incompatible force dimensions.
+- One earlier test assertion was invalid because `0.65 bar` genuinely converts to `65 kPa`; the test was corrected to use an incompatible physical dimension rather than treating a valid alternate unit as a grading error.
+- Final current-head targeted workflow run 46371422474 passed: **261 passed / 0 failed** in 11.69s. Full suite is deferred to stack-wide validation after the related feature work.
+- PR #61 remains open and unmerged, stacked on PR #60.
+
+#### UI/UX inspection notes
+
+- Existing unit converter card already has keyboard controls, accessible labels, modal semantics, focus restoration, and a responsive max-width layout.
+- The problem-step CSS still uses broad `transition: all` patterns and legacy small radii in some base rules, while the newer unit card uses more coherent spacing/radii. Consolidate these patterns as part of the alien-factor interaction UI rather than styling it as a disconnected widget.
+- Existing `.interactive-unit` spans are clickable but need stronger focus-visible and keyboard affordances; the new factor controls should be real buttons with clear labels and accessible states.
