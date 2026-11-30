@@ -444,3 +444,9 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - Projects the completed state to SI/US output with `projectTopicSystem`.
 - Adds contract checks for source inputs, unit maps, projected weight, section properties, and tip deflection.
 - Final-head targeted workflow run 46367907342 is queued/in progress; no result is claimed yet.
+
+
+#### PR #59 targeted test correction
+
+- Initial targeted run 46367907342 failed one assertion in the new test: it compared the converted mass (kg) directly to the US numeric input (260 lbm). The implementation output was dimensionally correct; the expected value was corrected to convert 260 lbm to kg before comparison.
+- The final-head targeted run after this correction is pending; no pass is claimed yet.
