@@ -46,9 +46,9 @@
 
 .step-input-wrap { display: flex; align-items: center; padding: 2px; }
 .step-ans-input {
-  background: #141517;
+  background: var(--surface);
   border: 1.5px solid var(--border);
-  color: var(--button-primary-text);
+  color: var(--text);
   font-size: var(--font-base);
   font-weight: 500;
   padding: 0.35rem 0.8rem;
@@ -134,11 +134,11 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 .btn-generate-next {
   background: var(--button-primary-bg);
-  border: 1px solid #3b3e45;
+  border: 1px solid var(--button-primary-bg);
   padding: 0.5rem 1.1rem;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--button-primary-text);
   border-radius: 4px;
   cursor: pointer;
   transition: background 0.15s;
