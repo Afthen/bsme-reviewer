@@ -2,7 +2,7 @@
  * Independent natural-draft ground truth using ideal-gas density and flow resistance.
  */
 import { CHIMNEY_VARS_DB } from "./schema.js";
-import { projectPowerplantSystem } from "../../common/system_utils.js";
+import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 export function createChimneySystem({sys="SI"}={}) {
   const h_chimney=60,d_chimney=4,L_chimney=60,P_atm=101325;
   const T_air=300,T_gas=450,R_air=287,R_g=290,g=9.81;
@@ -24,5 +24,5 @@ export function createChimneySystem({sys="SI"}={}) {
     rho_gas:"slug/ft^3",rho_air:"slug/ft^3",
     g:"ft/s^2",m_gas:"slug/s",A_chimney:"ft^2",V_gas:"ft/s"
   };
-  return projectPowerplantSystem(CHIMNEY_VARS_DB,values,sys,usUnits);
+  return projectTopicSystem(CHIMNEY_VARS_DB,values,sys,usUnits);
 }
