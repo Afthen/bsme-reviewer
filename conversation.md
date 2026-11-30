@@ -53,7 +53,7 @@
 
 ## Browser startup profiling follow-up — 2026-12-01
 
-- CI-017 workflow #46520448118 did not complete a baseline: Playwright timed out waiting up to 60 seconds for the `bsme:app-ready` performance mark under 4× CPU throttling. The benchmark currently lacks enough page-error/console diagnostics to distinguish a slow bootstrap from an early initialization failure. Keep this independent task READY; do not conflate it with the XMB UI merge.
+- CI-017 workflow #46520448118 did not complete a baseline: Playwright timed out waiting up to 60 seconds for the `bsme:app-ready` performance mark under 4× CPU throttling. Added page-error, console-error, failed-request, HTTP-error, and page-state capture to the benchmark; diagnostic rerun #46526149537 is in progress. Keep this independent from the XMB UI merge.
 
 ## Claude parallel-agent onboarding and handoff — 2026-12-01
 
