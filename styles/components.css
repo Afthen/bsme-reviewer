@@ -10,13 +10,13 @@
   transition: all 0.15s;
   white-space: nowrap;
 }
-.btn:hover { background: var(--border); color: #fff; }
+.btn:hover { background: var(--border); color: var(--text); }
 
 /* 3-Tier Collapsible Dropdown Component */
 .custom-dropdown { position: relative; }
 .dropdown-toggle {
   background: var(--card);
-  color: #fff;
+  color: var(--text);
   border: 1px solid var(--border);
   padding: 0.35rem 0.75rem;
   border-radius: 4px;
@@ -105,7 +105,7 @@
   user-select: none;
   transition: background 0.12s ease;
 }
-.category-header:hover { background: rgba(255, 255, 255, 0.03); color: #fff; }
+.category-header:hover { background: rgba(255, 255, 255, 0.03); color: var(--text); }
 .category-chevron {
   font-size: 0.58rem;
   color: var(--text-dim);
@@ -139,7 +139,7 @@
 .topic-item.level-3 {
   padding: 0.38rem 0.85rem 0.38rem 2.3rem;
 }
-.topic-item:hover { background: var(--card); color: #fff; }
+.topic-item:hover { background: var(--card); color: var(--text); }
 
 /* Sidebar Drawer */
 aside {
@@ -203,7 +203,7 @@ aside.open { transform: translateX(0); }
   user-select: none;
   transition: background 0.12s ease, color 0.12s ease;
 }
-#topic-dropdown-menu .topic-leaf:hover { background: var(--card); color: #fff; }
+#topic-dropdown-menu .topic-leaf:hover { background: var(--card); color: var(--text); }
 #topic-dropdown-menu .topic-leaf.checked {
   background: rgba(147, 197, 253, 0.12);
   color: var(--accent-math);
@@ -256,7 +256,7 @@ aside.open { transform: translateX(0); }
   cursor: pointer;
   transition: all 0.15s;
 }
-#topic-dropdown-menu .menu-mini-btn:hover { background: var(--card); color: #fff; }
+#topic-dropdown-menu .menu-mini-btn:hover { background: var(--card); color: var(--text); }
 
 /* Deny flash: attempted to empty the review set */
 @keyframes denyFlash {
