@@ -62,7 +62,9 @@ function renderSelected(root, selectedIds, relationById, systemMode) {
  */
 export function renderEquationSelectionView(root, exercise, {
   activityId = "equation-selection",
+  initialSelectedEquationIds = [],
   onAttempt = () => {},
+  onSnapshot = () => {},
   onComplete = () => {}
 } = {}) {
   if (!root || !exercise || !Array.isArray(exercise.relations)) {
@@ -139,6 +141,7 @@ export function renderEquationSelectionView(root, exercise, {
     }
     feedback.textContent = "Last equation removed. Continue from the remaining sequence.";
     renderChosen();
+    onSnapshot([...selectedIds]);
   });
 
   relations.forEach(relation => {
@@ -195,6 +198,7 @@ export function renderEquationSelectionView(root, exercise, {
         onAttempt({ masteryId, success: true, eventId: eventId(relation.id, "success") });
       }
       renderChosen();
+      onSnapshot([...selectedIds]);
 
       if (result.complete) {
         complete = true;
@@ -211,6 +215,11 @@ export function renderEquationSelectionView(root, exercise, {
   });
 
   typeset(root);
+  for (const id of initialSelectedEquationIds) {
+    const option = Array.from(candidates.querySelectorAll("button"))
+      .find(button => button.dataset.equationId === id);
+    option?.click();
+  }
   return {
     getSelectedEquationIds: () => [...selectedIds],
     isComplete: () => complete
