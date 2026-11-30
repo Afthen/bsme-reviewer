@@ -678,7 +678,7 @@ test("PV arbitrary irradiance profiles integrate with every supported quadrature
   );
   for (const method of Object.keys(QUADRATURE_RULES)) {
     const instance = topic.instantiate(count, method);
-    assert.equal(instance.equations.filter(equation => equation.id.startsWith("eq_solar_pv_dc_power_sample__")).length, count);
+    assert.equal(instance.equations.filter(equation => equation.id.startsWith("eq_solar_pv_dc_power_sample__")).length, count + 1);
     assert.ok(instance.equations.some(equation => equation.id === "eq_solar_pv_dc_power_sample__" + (count + 1)));
     for (const sys of ["SI", "US"]) {
       const state = instance.createSystem({
