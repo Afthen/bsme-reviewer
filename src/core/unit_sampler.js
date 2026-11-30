@@ -221,24 +221,26 @@ export function planProblemUnits(varsDb = {}, forcedMode = null) {
 }
 
 /**
- * Clean-number draw for system.js. Samples the variable's typical range in its
- * PLANNED display unit, snaps to the cleanliness grid, and returns the value in
- * the canonical unit, so display and ground truth can never diverge.
- * bounds {lo, hi} (canonical units) narrow the range, e.g. t_wb below t_db.
+ * Draws raw physical values in canonical schema units. Unit selection and
+ * neatification are deliberately deferred until after the complete physical
+ * state exists. Bounds {lo, hi} are canonical-unit limits, e.g. t_wb below t_db.
  */
-export function makeDraw(unitPlan = {}, varsDb = {}, rng = Math.random) {
+export function makeDraw(varsDb = {}, rng = Math.random) {
   return function draw(key, bounds = {}) {
     const meta = varsDb[key] || {};
     if (!Array.isArray(meta.typical)) throw new Error(`draw(${key}): varsDb entry needs typical: [lo, hi]`);
     const lo = bounds.lo ?? meta.typical[0];
     const hi = bounds.hi ?? meta.typical[1];
     if (!(hi > lo)) throw new Error(`draw(${key}): empty range [${lo}, ${hi}]`);
-    const shown = unitPlan[key] || meta.unit;
-    const toShown = v => convertUnitValue(v, meta.unit, shown, meta.dimension);
-    const toCanon = v => convertUnitValue(v, shown, meta.unit, meta.dimension);
-    const [a, b] = [toShown(lo), toShown(hi)].sort((x, y) => x - y);
-    const clean = Math.min(snapClean(b), Math.max(snapClean(a), snapClean(a + rng() * (b - a))));
-    return toCanon(clean);
+
+    // Sample the physical quantity before choosing a display unit or rounding.
+    if (meta.isInteger) {
+      const min = Math.ceil(lo);
+      const max = Math.floor(hi);
+      if (max < min) throw new Error(`draw(${key}): no integer exists in [${lo}, ${hi}]`);
+      return min + Math.min(max - min, Math.floor(rng() * (max - min + 1)));
+    }
+    return lo + rng() * (hi - lo);
   };
 }
 
