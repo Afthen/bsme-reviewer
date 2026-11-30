@@ -55,8 +55,8 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
       indexed: true,
       ...systemUnits(
         "P_ac_unclipped_i = P_dc_i * eta_inverter * eta_derate",
-        { P_ac_unclipped_i: "kW", P_dc_i: "kW", eta_inverter: "dimless", eta_derate: "dimless" },
-        { P_ac_unclipped_i: "Btu/h", P_dc_i: "Btu/h", eta_inverter: "dimless", eta_derate: "dimless" }
+        { ...siSamples, eta_inverter: "dimless", eta_derate: "dimless" },
+        { ...usSamples, eta_inverter: "dimless", eta_derate: "dimless" }
       )
     }, { count: sampleCount }),
     defineRelation({
@@ -67,8 +67,8 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
       indexed: true,
       ...systemUnits(
         "P_ac_i = P_ac_unclipped_i * f_clip_i",
-        { P_ac_i: "kW", P_ac_unclipped_i: "kW", f_clip_i: "dimless" },
-        { P_ac_i: "Btu/h", P_ac_unclipped_i: "Btu/h", f_clip_i: "dimless" }
+        { ...siSamples, f_clip_i: "dimless" },
+        { ...usSamples, f_clip_i: "dimless" }
       )
     }, { count: sampleCount }),
     defineRelation({
