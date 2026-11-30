@@ -74,12 +74,12 @@ input[type="number"]::-webkit-inner-spin-button {
 .step-ans-input.state-correct {
   border-color: var(--success) !important;
   color: var(--success) !important;
-  background: rgba(34, 197, 94, 0.05);
+  background: var(--success-surface);
 }
 .step-ans-input.state-wrong {
   border-color: var(--danger) !important;
   color: var(--danger) !important;
-  background: rgba(239, 68, 68, 0.05);
+  background: var(--danger-surface);
 }
 .step-ans-input.state-revealed {
   border-color: var(--border) !important;
@@ -219,7 +219,7 @@ input[type="number"]::-webkit-inner-spin-button {
 .step-ans-input.state-partial {
   border-color: var(--warning) !important;
   color: var(--warning) !important;
-  background: rgba(229, 169, 79, .10);
+  background: var(--warning-surface);
   box-shadow: 0 0 0 1px rgba(229, 169, 79, .12);
 }
 .solution-item { border-radius: .75rem; border-color: var(--border-subtle); }
