@@ -1,9 +1,10 @@
 # Architecture
 
-BSME Reviewer is a browser-based engineering study application with two independent systems:
+BSME Reviewer is a browser-based engineering study application with two independent learning engines and a unified session orchestrator:
 
 - **Generated problems:** multi-step engineering problems built from topic equation inventories, a shared algebra/unit engine, and independently calculated ground truth.
-- **Multiple-choice review:** repository question banks and user-imported banks, with separate quiz and exam workflows.
+- **Multiple-choice review:** repository question banks and user-imported banks, with separate study and exam workflows.
+- **Study sessions:** an orchestration layer that schedules existing activity engines in one continuous session. It does not merge their scoring models or persistence domains.
 
 The generated-problem curriculum focuses on Mechanical Engineering subjects, including Machine Design, HVAC/Air Conditioning, and Powerplant Design. MCQ banks are independent of that topic catalog.
 
@@ -26,11 +27,22 @@ The generated-problem curriculum focuses on Mechanical Engineering subjects, inc
 - Shared equations retain one canonical identity and remain topic-agnostic. Taxonomy metadata belongs to the generated topic manifest, not to equation objects.
 - Keep incompatible physical assumptions or operating regimes in separate topic leaves. A topic's single generated system must satisfy all solver-capable equations in its connected state.
 
+## Unified Study session
+
+- The top-level Study mode offers quick learning-path presets: Balanced, Recall → Choose → Apply, Problem Focus, Equation Identification, and MCQ Focus.
+- A versioned Study plan captures selected topic IDs, MCQ bank IDs, recipe, round count, and deterministic seed. The materialized activity queue and cursor are persisted separately from activity data.
+- Activity adapters dispatch to the existing problem view, MCQ Study workflow, and symbolic equation-path validator. The standalone Problems and MCQ modes remain available.
+- Problem-solving completion requires all visible solution steps to be answered; a learner may explicitly skip an activity or end the session.
+- Equation identification presents givens, targets, and candidate relations in dependency order. The symbolic validator accepts any valid path, rejects inapplicable/redundant choices, and never needs the numeric solution to assess the path.
+- Equation-identification success/failure evidence and work exposure use the approved `phi(-2)` weight. Numerical problem-solving remains full weight. MCQ question mastery remains independent.
+- The session summary reports activity counts and MCQ accuracy without averaging unlike mastery domains.
+- Interrupted sessions preserve problem state, equation-path selections, and MCQ question projections/answers. MCQ restoration revalidates source fingerprints against the current bank.
+
 ## Data flow and persistence
 
 - The browser app uses native ES modules; there is no bundler.
 - KaTeX is loaded from a CDN.
-- Generated-problem progress and the active session use browser `localStorage`.
+- Generated-problem progress and the active Study session use browser `localStorage`; the active Study problem snapshot has a separate key from standalone problem practice.
 - Imported MCQ banks persist in `IndexedDB`.
 - The application is a local browser application, not a server-backed multi-user service.
 
