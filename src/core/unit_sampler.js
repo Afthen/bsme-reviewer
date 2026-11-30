@@ -1,7 +1,7 @@
 /**
  * src/core/unit_sampler.js
  * 40% SI / 40% US / 20% MIXED Unit Sampler with:
- * - Uncoupled Givens (any given variable can freely roll valid units)
+ * - Uncoupled Givens (each given can roll compatible display units within its declared physical domain)
  * - Inverse-token compound decomposition probability ($w_i = 1/t_i$)
  * - 3-significant-figure retention validation ($|v| >= 0.100$)
  */
@@ -303,7 +303,7 @@ export function findCoupledGroup(varKey) {
 /**
  * Master Problem Unit System & Intra-System Variational Sampler.
  * Guarantees exact affine offsets and 3-sig-fig retention.
- * Deliberately removes constraints to allow "givens" to roll any valid physical unit.
+ * Unit selection changes representation only; physical-domain contracts are enforced by the problem generator.
  */
 export function applyProblemUnitSampling(S, varsDb = {}, forcedMode = null, unitPlan = {}) {
   if (!S || !S._u) return S;
