@@ -14,6 +14,7 @@ import {
   isMasteryEligible
 } from "./material.js";
 import { betaVariance } from "./statistics.js";
+import { phi } from "./constants.js";
 import {
   readMasteryStore,
   writeMasteryStore,
@@ -79,7 +80,7 @@ function masteryKey(target) {
 }
 
 function evidenceAt(record, complexity, workNow, workVector = null) {
-  if (!record) return { successes: 0, failures: 0, attempts: 0, partialAttempts: 0, retention: 1 };
+  if (!record) return { successes: 0, failures: 0, attempts: 0, partialAttempts: 0, equationSelectionAttempts: 0, equationSelectionSuccesses: 0, equationSelectionFailures: 0, retention: 1 };
   let elapsedExposure = 0;
   if (record.lastWorkVector && workVector) {
     for (const [id, current] of Object.entries(workVector)) {
@@ -94,23 +95,32 @@ function evidenceAt(record, complexity, workNow, workVector = null) {
     failures: Math.max(0, Number(record.failures) || 0) * retention,
     attempts: Math.max(0, Math.trunc(Number(record.attempts) || 0)),
     partialAttempts: Math.max(0, Math.trunc(Number(record.partialAttempts) || 0)),
+    equationSelectionAttempts: Math.max(0, Math.trunc(Number(record.equationSelectionAttempts) || 0)),
+    equationSelectionSuccesses: Math.max(0, Math.trunc(Number(record.equationSelectionSuccesses) || 0)),
+    equationSelectionFailures: Math.max(0, Math.trunc(Number(record.equationSelectionFailures) || 0)),
     retention
   };
 }
 function aggregateRecord(key, complexity) {
-  let successes = 0, failures = 0, attempts = 0, partialAttempts = 0, weightedRetention = 0, mass = 0;
+  let successes = 0, failures = 0, attempts = 0, partialAttempts = 0;
+  let equationSelectionAttempts = 0, equationSelectionSuccesses = 0, equationSelectionFailures = 0;
+  let weightedRetention = 0, mass = 0;
   for (const shard of Object.values(masteryReplicas)) {
     const record = shard.records?.[key];
     if (!record) continue;
     const evidence = evidenceAt(record, complexity, masteryWork, masteryWorkVector);
     successes += evidence.successes; failures += evidence.failures;
     attempts += evidence.attempts; partialAttempts += evidence.partialAttempts;
+    equationSelectionAttempts += evidence.equationSelectionAttempts;
+    equationSelectionSuccesses += evidence.equationSelectionSuccesses;
+    equationSelectionFailures += evidence.equationSelectionFailures;
     const evidenceMass = evidence.successes + evidence.failures;
     weightedRetention += evidence.retention * evidenceMass; mass += evidenceMass;
   }
   if (!attempts && !successes && !failures) return null;
-  return { successes, failures, attempts, partialAttempts, lastWork: masteryWork,
-    retention: mass ? weightedRetention / mass : 1 };
+  return { successes, failures, attempts, partialAttempts,
+    equationSelectionAttempts, equationSelectionSuccesses, equationSelectionFailures,
+    lastWork: masteryWork, retention: mass ? weightedRetention / mass : 1 };
 }
 function refreshAggregateState() {
   const keys = new Set();
@@ -190,6 +200,9 @@ export function getMasteryDetails(equation, _topic = null) {
     hasEvidence,
     attempts: evidence.attempts,
     partialAttempts: evidence.partialAttempts,
+    equationSelectionAttempts: evidence.equationSelectionAttempts,
+    equationSelectionSuccesses: evidence.equationSelectionSuccesses,
+    equationSelectionFailures: evidence.equationSelectionFailures,
     successes: evidence.successes,
     failures: evidence.failures,
     observedMastery: evidenceMass > 0
@@ -213,19 +226,38 @@ export function getDecayedMastery(equation, topic = null, options = {}) {
 
 function decayAndRecord(key, target, success, onlyExisting = false, evidenceOptions = {}) {
   if (onlyExisting && !masteryState[key]) return false;
+  const shard = localShard();
+  const priorRecord = shard.records[key] || null;
+  const eventId = typeof evidenceOptions.eventId === "string" ? evidenceOptions.eventId.trim() : "";
+  const processedEventIds = Array.isArray(priorRecord?.processedEventIds)
+    ? priorRecord.processedEventIds
+    : [];
+  if (eventId && processedEventIds.includes(eventId)) return false;
+
   const complexity = getFormulaComplexity(target, key);
   const scale = getMasteryMaterialScale(complexity);
-  const workDelta = complexity / (scale.materialMass * scale.meanComplexity);
-  const shard = localShard();
-  const old = evidenceAt(shard.records[key], complexity, masteryWork, masteryWorkVector);
+  const evidenceWeight = Number.isFinite(evidenceOptions.evidenceWeight)
+    ? Math.max(0, evidenceOptions.evidenceWeight)
+    : 1;
+  const workWeight = Number.isFinite(evidenceOptions.workWeight)
+    ? Math.max(0, evidenceOptions.workWeight)
+    : 1;
+  const workDelta = complexity / (scale.materialMass * scale.meanComplexity) * workWeight;
+  const old = evidenceAt(priorRecord, complexity, masteryWork, masteryWorkVector);
   masteryWorkVector[masteryDeviceId] = (masteryWorkVector[masteryDeviceId] || 0) + workDelta;
   masteryWork = totalWork();
   const partial = !success && evidenceOptions.partial === true;
+  const evidenceMass = (partial ? 0.5 : 1) * evidenceWeight;
+  const isEquationSelection = evidenceOptions.source === "equation-selection";
   shard.records[key] = {
-    successes: old.successes + (success ? 1 : 0),
-    failures: old.failures + (success ? 0 : (partial ? 0.5 : 1)),
+    successes: old.successes + (success ? evidenceWeight : 0),
+    failures: old.failures + (success ? 0 : evidenceMass),
     attempts: old.attempts + 1,
     partialAttempts: old.partialAttempts + (partial ? 1 : 0),
+    equationSelectionAttempts: old.equationSelectionAttempts + (isEquationSelection ? 1 : 0),
+    equationSelectionSuccesses: old.equationSelectionSuccesses + (isEquationSelection && success ? 1 : 0),
+    equationSelectionFailures: old.equationSelectionFailures + (isEquationSelection && !success ? 1 : 0),
+    processedEventIds: eventId ? [...processedEventIds, eventId] : processedEventIds,
     lastWorkVector: { ...masteryWorkVector }
   };
   touchLocalShard(); refreshAggregateState();
@@ -293,6 +325,25 @@ export function recordAttempt(target, success, _topic = null, evidenceOptions = 
   decayAndRecord(key, target, Boolean(success), false, evidenceOptions);
   saveMastery();
   return true;
+}
+
+/**
+ * Equation recognition is a lighter evidence source than numerical solving.
+ * Its policy is intentionally fixed here: phi(-2) evidence and phi(-2)
+ * material-work exposure. A stable event ID is required for crash-safe replay.
+ */
+export function recordEquationSelectionAttempt(target, success, { eventId } = {}) {
+  const key = masteryKey(target);
+  if (!key || !isMasteryEligible(target) ||
+      typeof eventId !== "string" || !eventId.trim()) return false;
+  const changed = decayAndRecord(key, target, Boolean(success), false, {
+    source: "equation-selection",
+    evidenceWeight: phi(-2),
+    workWeight: phi(-2),
+    eventId
+  });
+  if (changed) saveMastery();
+  return changed;
 }
 
 export function penalizeAncestors(ancestorIds = [], _topic = null) {
