@@ -266,6 +266,9 @@ function compileVariantMap(variantsSpec, count, varsDb, spec) {
       ...(variantUnits ? { requiredUnits: variantUnits } : {}),
       ...((vSpec.derivation || res.derivation)
         ? { derivation: vSpec.derivation || res.derivation }
+        : {}),
+      ...((vSpec.constraints || spec.constraints)
+        ? { constraints: Object.freeze((vSpec.constraints || spec.constraints).map(item => Object.freeze({ ...item, ...(item.domain ? { domain: Object.freeze({ ...item.domain }) } : {}) }))) }
         : {})
     };
   }
