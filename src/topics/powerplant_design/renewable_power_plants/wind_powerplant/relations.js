@@ -74,6 +74,10 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
       name: "Mechanical Energy Rate of Flowing Air",
       formula: "P_mech_rate = m_dot * (P_amb / rho_air + (V_1^2) / 2 + g * z_1)",
       canonicalTex: "\\dot E_{mech}=\\dot m\\left(\\frac{P}{\\rho}+\\frac{V^2}{2}+gz\\right)",
+      // Retain the governing equation, but do not invert it numerically: atmospheric P/rho
+      // dominates V^2/2 and gz, making V_1 and z_1 ill-conditioned at the lecture givens.
+      solverCapable: false,
+      mastery: false,
       ...systemUnits(
         "P_mech_rate = m_dot * (P_amb / rho_air + (V_1^2) / 2 + g * z_1)",
         { P_mech_rate: "W", m_dot: "kg/s", P_amb: "Pa", rho_air: "kg/m^3", V_1: "m/s", g: "m/s^2", z_1: "m" },
