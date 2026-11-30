@@ -10,7 +10,7 @@ import { weightedSampleOrder } from "../mastery/statistics.js";
 import { getMaterialWeight } from "../mastery/material.js";
 import { parseMathAST } from "../cas/ast.js";
 import { isolateVariable, resolveCanonicalKey } from "../cas/algebra.js";
-import { evaluatePhysicalAST } from "../cas/units/index.js";
+import { evaluatePhysicalAST, convertUnitValue } from "../cas/units/index.js";
 import { phi, fib, FADING_THRESHOLD } from "../mastery/index.js";
 import { buildProblemStatement } from "./problem_statement.js";
 export { buildProblemStatement };

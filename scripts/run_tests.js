@@ -61,7 +61,7 @@ const availableTestFiles = [
 ].filter(f => fs.existsSync(path.join(ROOT, f)));
 
 const requestedTestFiles = process.env.BSME_TEST_FILES
-  ? process.env.BSME_TEST_FILES.split(/[\\s,]+/).filter(Boolean)
+  ? process.env.BSME_TEST_FILES.split(/[\s,]+/).filter(Boolean)
   : null;
 const testFiles = requestedTestFiles ? [...new Set(requestedTestFiles)] : availableTestFiles;
 const unknownTestFiles = testFiles.filter(file => !availableTestFiles.includes(file));
