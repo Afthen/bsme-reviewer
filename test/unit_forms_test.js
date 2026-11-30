@@ -67,7 +67,18 @@ test("Single-chip slots offer registered presets; powered slots retain their dim
   const power = variants("W", "num", 0).texts;
   for (const text of ["kW", "hp", "Btu/h", "J/s"]) assert.ok(power.includes(text), text);
   const volume = variants("ft^3", "num", 0).texts;
-  for (const text of ["ft^3", "m^3", "L", "gal"]) assert.ok(volume.includes(text), text);
+  for (const text of ["ft^3", "m^3", "L", "gal", "qt"]) assert.ok(volume.includes(text), text);
+});
+test("US liquid quart aliases resolve to exactly one quarter of a US liquid gallon", () => {
+  const gallon = getUnitAtomBag("gal");
+  const quart = getUnitAtomBag("qt");
+  for (const alias of ["quart", "quarts"]) {
+    assert.equal(getUnitAtomBag(alias).scale, quart.scale, alias);
+    assert.deepEqual(getUnitAtomBag(alias).dimMap, quart.dimMap, alias);
+  }
+  assert.deepEqual(quart.dimMap, gallon.dimMap);
+  assert.equal(quart.scale, gallon.scale / 4);
+  assert.equal(quart.scale, 0.000946352946);
 });
 test("Empty side exposes a virtual slot for choosing a unit", () => {
   const result = getSlotVariants({ side: { num: [], den: [] }, row: "num", index: null });
