@@ -69,10 +69,13 @@ Every substantive engineering session must update `conversation.md` on the `conv
 3. **Design before coding:** Establish the root cause, invariant, affected modules, and regression test. Stay in planning mode until implementation is explicitly authorized.
 4. **Patch the actual source:** Read the exact target before constructing a patch. The context tool inspects; it does not modify files.
 5. **Iterate with targeted tests only:** While implementation is in progress, run only the narrowest relevant tests. Do not run the full suite during ordinary iteration.
-6. **Full verification only at completion:** Once implementation is believed complete, run the full test suite and required repository audits.
-7. **Return to targeted iteration on failure:** If full verification fails, diagnose with targeted tests, fix the root cause, and rerun full verification only after the fixes are complete. Repeat until all required checks are green.
-8. **Re-read documentation before every commit:** Immediately before committing, re-read the README, Engineering Philosophy, Development Workflow, and all affected subsystem documentation. Check the final diff against those rules.
-9. **Report accurately:** State what changed, which tests and audits ran, their results, and anything not verified.
+6. **Final verification on the PR:** Once the change is believed complete, run the full repository verification on that PR's exact head SHA. The PR is merge-eligible only after the full run and required audits reach a terminal green state. The standard CI full job runs `npm run audit`; this is the final per-PR gate.
+7. **Parallelize independent PR verification:** Separate PR branches may run their full verification concurrently. Do not serialize them behind a full verification already running on `main`.
+8. **Merge cadence:** Merge each dependency-ready PR as soon as its own exact-head full verification is green. After each merge, let the normal `main` push workflow run, but do not wait for that run to finish before merging another independently verified PR. Preserve dependency order and re-check each remaining PR's base/head diff after every integration.
+9. **Handle main-branch results:** Monitor the accumulating `main` runs. A pending main run is not a merge gate for another independently green PR. If a main run later fails, inspect whether it exposes an integration regression or shared failure; pause affected merges and fix the root cause. Once the queue of PRs is drained, allow the latest `main` full verification to finish and confirm the final integrated state is green.
+10. **Return to targeted iteration on failure:** If a PR's full verification fails, diagnose with targeted tests, fix the root cause, and rerun its full verification only after the fixes are complete. Repeat until all required checks are green.
+11. **Re-read documentation before every commit:** Immediately before committing, re-read the README, Engineering Philosophy, Development Workflow, and all affected subsystem documentation. Check the final diff against those rules.
+12. **Report accurately:** State what changed, which tests and audits ran, their results, and anything not verified.
 
 Partial edits use `DIFF path/to/file` fences with `<<<<`, `====`, and `>>>>` hunks. Full replacements use a `FILE:` header; deletions use `DELETE:`. The patch parser and applier in `scripts/lib/` define the exact format. Do not claim a patch was applied unless it was actually run and verified.
 
