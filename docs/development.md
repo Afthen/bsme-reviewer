@@ -96,7 +96,7 @@ npm run audit
 
 Use the narrowest relevant test while iterating. Before completion, run `npm test`; run `npm run audit` when a full repository audit is required. Never hide a failing test by renaming, skipping, weakening, or deleting it. Bug fixes should include regression coverage.
 
-The test suite covers topic/schema hygiene, algebra and solver behavior, unit conversion, numerical ground truth, derivation rendering, mastery, MCQ behavior, repository context tools, and UI models. Test files and the current runner are the authoritative inventory.
+The test suite covers topic/schema hygiene, algebra and solver behavior, registry-backed unit-conversion activities and mastery, numerical ground truth, derivation rendering, formula and MCQ mastery, repository context tools, and Study UI/session models. Test files and the current runner are the authoritative inventory.
 
 ## Definition of done
 
