@@ -1506,3 +1506,13 @@ Continue the unified-study architecture design before the whole-app optimization
 - GitHub Pages deployment run #46415409219 also completed successfully.
 - Updated `TASKS.md`: CI-002 moved to DONE; CI-003 unified study experience architecture moved to IN PROGRESS; CI-004 whole-app performance is next after the study-mode design/decision exit criteria; CI-005 quiz-bee remains deferred to eligible idle windows only.
 - Priority 1 and 2 are now complete. Continue priority 5 design work; do not start whole-app optimization ahead of it.
+
+
+### Study-mode design refinement
+
+- Refined `TASKS.md` with a proposed equation-selection validation contract and session persistence model.
+- Validation is graph-based, not answer-list-based: begin with problem givens; each selected equation must be unique, applicable (exactly one unknown), algebraically isolatable, and contribute to requested target(s); accept alternate valid dependency paths; reject wrong order, duplicates, irrelevant/redundant equations, cycles, and unreachable targets. No numeric solving is presented to the learner.
+- Initial candidate equations should come from the active topic/instantiation's solver-capable relations. Derivation-only equations need an explicit eligibility policy rather than being mixed in accidentally.
+- Proposed session state separates a versioned plan from resumable activity state and a materialized activity queue. Preserve current problem persistence and IndexedDB custom MCQ banks; persist MCQ question IDs/answers rather than duplicating bank payloads.
+- Session summaries can report completion/accuracy per activity while keeping formula and MCQ mastery measures separate. Equation-selection evidence must not silently count as full numerical problem-solving mastery.
+- This remains design/planning only. No executable changes, no tests needed.
