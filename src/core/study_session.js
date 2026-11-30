@@ -74,6 +74,9 @@ function normalizeRecipe(recipe) {
     if (!entry || !STUDY_ACTIVITY_TYPES.includes(entry.type)) {
       throw new TypeError(`Unsupported Study activity at recipe index ${index}.`);
     }
+    if (entry.bundle && !["problem", "equation-selection"].includes(entry.type)) {
+      throw new TypeError("Only problem and equation-selection activities can share a scenario bundle.");
+    }
     return {
       type: entry.type,
       blockSize: entry.type === "mcq"
