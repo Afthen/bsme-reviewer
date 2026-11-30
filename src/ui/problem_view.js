@@ -395,9 +395,35 @@ export function classifyVariableAnswer(parsed, step, problem, tolerance) {
   const meta = problem.varsDb[variable] || {};
   const expectedValue = problem.system?.[variable];
   if (!Number.isFinite(expectedValue)) return null;
+
+  // Only variables in the target's actual solver-DAG component are eligible.
+  const connected = new Set([step.targetVar]);
+  const relations = problem.solverRelations || [];
+  let expanded = true;
+  while (expanded) {
+    expanded = false;
+    for (const relation of relations) {
+      const nodes = relation.nodes || [];
+      if (!nodes.some(node => connected.has(node))) continue;
+      for (const node of nodes) {
+        if (!connected.has(node)) {
+          connected.add(node);
+          expanded = true;
+        }
+      }
+    }
+  }
+  if (!connected.has(variable)) return null;
   const variableUnit = problem.system._u?.[variable] || meta.unit || "";
+  const variableTolerance = meta.isInteger
+    ? 0.5
+    : typeof meta.tolerance === "number"
+      ? meta.tolerance
+      : expectedValue !== 0 && !displayFloorOk(expectedValue)
+        ? phi(-10) * Math.abs(expectedValue)
+        : Math.max(phi(-10) * Math.abs(expectedValue), 1e-4);
   const unitClass = classifyAnswer(
-    parsed.value, expectedValue, tolerance,
+    parsed.value, expectedValue, variableTolerance,
     variableUnit || "dimless", meta.dimension, parsed.unit || ""
   );
   if (unitClass === "incorrect") return null;
