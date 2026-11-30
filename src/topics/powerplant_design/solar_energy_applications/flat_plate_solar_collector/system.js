@@ -74,7 +74,7 @@ export function createFlatPlateSolarSystem({ sys = "SI" } = {}) {
     T_sky: "°R",
     T_air: "°R",
     h: "Btu/(h*ft^2*Δ°R)",
-    sigma: "Btu/(h*ft^2*Δ°R^4)",
+  
     q_gain: "Btu/(h*ft^2)",
     q_rad: "Btu/(h*ft^2)",
     q_conv: "Btu/(h*ft^2)",
