@@ -647,7 +647,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
 
   const initialSteps = solveDAG(path.givens, S_truth, relations, varsDb, () => 0);
   const initialState = recomputeSolutionState(S_truth, path, initialSteps, relations, varsDb, getMastery);
-  if (!initialState.ok) throw new Error(`Non-finite evaluation in ${topic.id}`);
+  if (!initialState.ok) throw new Error(initialState.invalidReason || `Non-finite evaluation in ${topic.id}`);
 
   // Hierarchical & recursive display floor resolution (Tier 1 -> Tier 2 -> recursive Tier 1 -> Tier 3).
   const resolved = resolveDisplayFloor(initialState, path, relations, varsDb, getMastery, targetMode);
