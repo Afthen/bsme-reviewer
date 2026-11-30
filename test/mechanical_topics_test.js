@@ -335,7 +335,7 @@ test("Static failure theories independently reproduce the selected fourth-quadra
     close(s.n_MPS, s.S_ut / s.sigma_1, sys + " Rankine tensile safety factor");
     close(s.n_CM, 1 / (s.sigma_1 / s.S_ut - s.sigma_2 / s.S_uc), sys + " Coulomb-Mohr safety factor");
     close(s.n_MM, 1 / (s.sigma_1 / s.S_ut - (s.sigma_1 + s.sigma_2) / s.S_uc), sys + " modified-Mohr second branch");
-    close(s.A_req, convertUnitValue(s.F, sys === "SI" ? "kN" : "kip", sys === "SI" ? "N" : "lb_f") / s.sigma_allow,
+    close(s.A_req, (sys === "SI" ? convertUnitValue(s.F, "kN", "N") : s.F) / s.sigma_allow,
       sys + " required area");
   }
 });
@@ -414,16 +414,16 @@ test("Combined axial, bending, and torsion stresses independently reproduce sect
     const Z = I / c;
     const J = Math.PI * d ** 4 / 32;
     const Zp = Math.PI * d ** 3 / 16;
-    const P = sys === "SI" ? convertUnitValue(s.P, "kN", "N") : convertUnitValue(s.P, "kip", "lb_f");
-    const V = sys === "SI" ? convertUnitValue(s.V, "kN", "N") : convertUnitValue(s.V, "kip", "lb_f");
-    const M = sys === "SI" ? convertUnitValue(s.M, "N-m", "N-mm") : convertUnitValue(s.M, "lb_f-in", "lb_f-in");
-    const T = sys === "SI" ? convertUnitValue(s.T, "N-m", "N-mm") : convertUnitValue(s.T, "lb_f-in", "lb_f-in");
-    const stressScale = sys === "SI" ? 1 : 1;
-    const sigmaA = P / A;
-    const sigmaB = M / Z;
+    const P = sys === "SI" ? convertUnitValue(s.P, "kN", "N") : s.P;
+    const V = sys === "SI" ? convertUnitValue(s.V, "kN", "N") : s.V;
+    const M = sys === "SI" ? convertUnitValue(s.M, "N-m", "N-mm") : s.M;
+    const T = sys === "SI" ? convertUnitValue(s.T, "N-m", "N-mm") : s.T;
+    const toDisplayedStress = value => sys === "SI" ? value : convertUnitValue(value, "psi", "ksi");
+    const sigmaA = toDisplayedStress(P / A);
+    const sigmaB = toDisplayedStress(M / Z);
     const sigmaX = sigmaA + sigmaB;
-    const tauT = T / Zp;
-    const tauV = (4 * V) / (3 * A);
+    const tauT = toDisplayedStress(T / Zp);
+    const tauV = toDisplayedStress((4 * V) / (3 * A));
     const tauMax = Math.hypot(sigmaX / 2, tauT);
     const sigmaVm = Math.hypot(sigmaX, Math.sqrt(3) * tauT);
     close(s.A, A, sys + " circular area");
