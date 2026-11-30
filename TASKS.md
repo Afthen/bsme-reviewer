@@ -345,7 +345,7 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 
 ## In progress
 
-- **CI-003 — Unified study experience implementation.** Design decisions and architecture are complete enough to begin phased implementation. The user authorized proceeding and approved `phi(-2)` for both equation-selection evidence and associated work/decay exposure. Active isolated branches: Phase 1 `feat/study-equation-exercise`; Phase 2 `feat/study-weighted-mastery`; Phase 3 `feat/study-session-core`. Branches start from main `3aa4c50116dbe08563d9302ef9e932da62f39b88`; keep file ownership isolated and run only targeted tests during iteration.
+- **CI-003 — Unified study experience implementation.** Design decisions and architecture are complete enough to begin phased implementation. The user authorized proceeding and approved `phi(-2)` for both equation-selection evidence and associated work/decay exposure. Active isolated branches: Phase 1 `feat/study-equation-exercise` (draft PR #83; latest targeted CI #737 running after correcting non-invertible test fixture); Phase 2 `feat/study-weighted-mastery` (draft PR #84; latest targeted CI #738 running after preserving the exact legacy flat-record projection); Phase 3 `feat/study-session-core` (draft PR #85; targeted CI #736 passed). All branches start from main `3aa4c50116dbe08563d9302ef9e932da62f39b88`; keep file ownership isolated and run only targeted tests during iteration.
 
 ## Ready / next
 
