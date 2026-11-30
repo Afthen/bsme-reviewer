@@ -100,10 +100,22 @@ Inspect the actual theme tokens, CSS cascade, component overrides, and test cove
 - The main background is now `#0D0D0D`, panel `#141414`, card `#1B1B1B`, hover card `#252525`, border `#2D2D2D`, and subtle border `#242424`. Text and semantic accent tokens were retained. Follow-up normalized the hard-coded surface colors in problem, modal, and MCQ stylesheets to the shared theme tokens.
 - The test workflow's change selector treats docs, runtime declarations, package metadata, and workflow-only changes as not requiring a code test, but CSS changes select sidebar/mastery UI tests.
 - PR workflow run 46359851699 completed successfully: Node 24.22.3, `npm ci` succeeded, and the selected `test/sidebar_view_test.js` plus `test/topic_mastery_tree_test.js` completed with 12 passed and 0 failed. The full job was skipped on the ordinary PR-open event as designed.
+- Final-head full verification run 46360362393 was triggered after the CSS follow-up; it was still in progress at the last check. The earlier full audit run 46359920950 passed 721/721 tests, jscpd (61 clone pairs / 1.79%), and Knip.
 - The Pages archive step now mirrors the official composite action's default hidden-file exclusion (`--exclude=.[^/]*`) while retaining a Node 24-native artifact upload. This avoids accidentally publishing dotfiles.
 - Full verification run 46359920950 completed successfully on the initial PR head: `npm test` reported 721 passed / 0 failed in 185.17s; jscpd analyzed 322 files (36,763 lines) and found 61 clone pairs / 658 duplicated lines (1.79%); `knip@6.49.0` completed successfully with no reported unused exports/files. This is below the existing 5% jscpd threshold but does not satisfy the user's stronger policy to refactor all avoidable duplication.
 - Latest theme commit `ca490810aa93f7ed7912ceba40b65039a4354038` passed targeted UI tests again: 12 passed / 0 failed. A second full verification run 46360362393 was triggered against this final PR head and was queued at the last check.
 - This PR is separate from the handout and conversation branches and targets `main`.
+
+### PR #52 — Shared topic projection and SI/US contract repair
+
+- PR: https://github.com/Afthen/bsme-reviewer/pull/52
+- Branch: `refactor/topic-system-projection`, base `main`.
+- Extracted the Powerplant-specific projector into `src/core/topic_system_projection.js`; all 12 Powerplant callers now use the shared core helper and the old Powerplant-only helper was deleted.
+- Repaired seven generators that accepted `sys` but always returned SI: four HVAC topics and three diesel topics. Their physical ground-truth equations remain independent and canonical SI; only output units are projected.
+- Added explicit US unit maps for each repaired topic, a focused SI/US round-trip test, and a validator assertion that every topic returns the requested system.
+- Updated the targeted workflow to select the contract test for topic system changes and documented the canonical-SI projection policy in `docs/topic-authoring.md`.
+- Latest targeted run 46360875445 succeeded: `test/run_hygiene_test.js`, `test/run_test.js`, and `test/topic_system_contract_test.js` produced 423 passed / 0 failed. This exercised the strengthened validator across all 60 topics in both SI and US.
+- Full verification run 46360946116 was queued after marking the PR ready for review; result pending.
 
 ## Handout inventory
 
@@ -140,7 +152,7 @@ The 61 clone pairs are not all defects. They cluster into these review groups:
 
 ## Next actions
 
-1. Complete full verification run 46360362393 on the final theme branch head.
+1. Complete full verification run 46360362393 on the final theme branch head and 46360946116 on the topic-projection branch.
 2. Validate the Pages archive structure and deployment compatibility against the official Pages deployment contract.
 3. Perform a broad duplication inventory, beginning with the repeated topic leaf modules. Classify repetition into shared structural boilerplate, repeated logic, and legitimately independent topic content before changing architecture.
 4. Inspect theme usage outside the root tokens, including hard-coded colors in all stylesheets, for contrast and consistency.
