@@ -134,6 +134,36 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "Btu/(h*ft^2)", tokens: 4, roles: ["picker", "sampler", "scale", "factor"] }
     ])
   }),
+  // Wind power density shares the irradiance physical vector but remains a distinct quantity kind.
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.POWER_DENSITY,
+    units: Object.freeze([
+      { unit: "kW/m^2", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "W/m^2", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.POWER_DENSITY,
+    units: Object.freeze([
+      { unit: "Btu/(h*ft^2)", tokens: 4, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.VELOCITY_CUBED,
+    units: Object.freeze([
+      { unit: "m^3/s^3", tokens: 4, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.VELOCITY_CUBED,
+    units: Object.freeze([
+      { unit: "ft^3/s^3", tokens: 4, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
   Object.freeze({ system:"SI", dimension:DIMENSIONS.AMOUNT_OF_SUBSTANCE, units:Object.freeze([
     {unit:"mol",tokens:1,roles:["picker","sampler","scale","factor"]},
     {unit:"kmol",tokens:1,roles:["picker","sampler","scale","factor"]}
@@ -164,7 +194,8 @@ const UNIT_FORM_PROFILES = Object.freeze([
     {unit:"J/(kg*ΔK)",tokens:4,roles:["picker","sampler","scale","factor"]}
   ]) }),
   Object.freeze({ system:"US", dimension:DIMENSIONS.SPECIFIC_GAS_CONSTANT, units:Object.freeze([
-    {unit:"ft^2/(s^2*Δ°R)",tokens:5,roles:["picker","sampler","scale","factor"]}
+    {unit:"ft^2/(s^2*Δ°R)",tokens:5,roles:["picker","sampler","scale","factor"]},
+    {unit:"ft*lb_f/(lb_m*Δ°R)",tokens:6,roles:["picker","sampler","scale","factor"]}
   ]) }),
   Object.freeze({ system:"US", dimension:DIMENSIONS.DENSITY, units:Object.freeze([
     {unit:"slug/ft^3",tokens:2,roles:["picker","sampler","scale","factor"]}
@@ -577,7 +608,7 @@ const UNIT_FORM_PROFILES = Object.freeze([
     system: "US",
     dimension: DIMENSIONS.DENSITY,
     units: Object.freeze([
-      { unit: "lb_m/ft^3", tokens: 2 }
+      { unit: "lb_m/ft^3", tokens: 2, roles: ["picker", "sampler", "scale", "factor"] }
     ])
   }),
   Object.freeze({

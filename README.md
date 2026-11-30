@@ -935,7 +935,28 @@ regime. "PPD Finals" is a curriculum/review scope, not a generated-problem topic
 Current generated leaves cover complete C-H-O-S combustion and dry flue-gas analysis,
 piecewise load curves and plant operating factors, boiler performance, ideal and actual
 air-standard Brayton cycles, chimney natural draft, open and closed feedwater heaters,
-a bounded fuel-fired plant energy balance, photovoltaic output, and wind-turbine power.
+a bounded fuel-fired plant energy balance, flat-plate solar-thermal collection and absorber radiation, time-varying photovoltaic generation, and wind-turbine power.
+The flat-plate solar-thermal leaf keeps collector-level heat balance separate from
+absorber-surface radiative/convective flux balance. It models glazing transmissivity,
+absorber absorptivity, overall heat loss, water-side heat gain, collector efficiency,
+blackbody emissive power, emissivity, reflectivity, and opaque-surface absorptivity.
+Its independent SI ground truth includes the lecture's 70 °C absorber-flux example
+(converted to absolute Kelvin before fourth-power radiation) and the 700 K opaque-plate
+emissivity/absorptivity example. Thermosyphon and active closed-loop water heating,
+glazing levels, Trombe walls, window gains, and heliothermal/helioelectrical context are
+documented as concepts rather than fabricated calculation models.
+The photovoltaic leaf uses plane-of-array irradiance samples as a time-varying resource
+profile. It keeps irradiance (power per area) distinct from irradiation (integrated
+energy per area), calculates DC array output and unclipped AC output, applies inverter
+efficiency and balance-of-system derating, and enforces the inverter's rated AC power
+limit at each sample. AC generation and incident solar irradiation are integrated with
+the shared composite quadrature rules. Average AC power, rated-energy reference,
+capacity factor, and array-to-AC energy yield follow from those profiles. Sample counts
+are composable and unbounded; the profile grid must satisfy the selected quadrature
+rule's panel constraints. The default synthetic profile is illustrative ground truth,
+not measured weather data or an empirical plant-performance claim. Detailed incidence
+geometry, temperature-dependent module behavior, and empirical power curves are not
+assumed without supporting course inputs.
 Variable Loads represents a sampled time-varying demand curve with equally spaced
 load measurements. Its actual energy is evaluated through reusable composite
 Trapezoidal, Simpson's 1/3, Simpson's 3/8, or Boole quadrature. Grid admissibility is
@@ -975,3 +996,60 @@ Combustion introduces amount-of-substance, molar-flow, and molar-mass dimensions
 registered mol, kmol, lbmol, kg/kmol, and lb_m/lbmol units. Specific heat capacity and
 specific gas constant are classified separately from specific energy, even though their
 dimensional vectors use the same physical unit algebra.
+
+
+### Wind Powerplant lecture coverage and model boundaries
+
+The Wind Powerplant leaf follows Engr. John Yesua S. Hermo's six-video lecture sequence:
+introduction/history and turbine classifications; cut-in, rated, and cut-out performance
+regions; wind power potential; wind power density and site comparison; component/overall
+efficiency, shaft power, turbine kinetic-energy balance and exit velocity; and the Betz
+limit. The topic's `curriculum` metadata retains the HAWT/VAWT, lift/drag, special-design,
+site-rating, and worked-example classifications without turning conceptual categories
+into artificial solver equations.
+
+The canonical equation inventory includes the ideal-gas density relation, swept rotor
+area, volume and mass flow, mechanical energy rate of flowing air, both mass-flow and
+area forms of available wind kinetic power, wind power density, the lecture's
+mean-wind-speed WPD method, the two-site average-speed/power-potential comparison,
+rotor and gearbox/generator efficiencies, overall efficiency, the turbine energy
+balance and its simplified exit-velocity result, the Betz limit, and profile energy,
+average power, and capacity factor. The lecture's two numerical problems are preserved
+as independent ground-truth regressions: the 90 ft / 20 ft/s / 75 °F / 14.5 psia
+wind-potential example and the 250/500 W/m² two-site comparison with 40/20 m rotors.
+
+Wind-resource profiles accept an arbitrary number of equally spaced speed samples.
+Each sample is converted independently through available wind power, shaft capture,
+electrical conversion, and an operating factor; delivered energy is integrated by the
+shared composite Trapezoidal, Simpson's 1/3, Simpson's 3/8, or Boole quadrature engine.
+The equation string builder for profile integration uses those same registered
+quadrature coefficients, so the authored equation and independent numerical ground
+truth cannot drift into separate rule definitions.
+
+Wind power density has its own `POWER_DENSITY` semantic quantity kind. Its SI
+(`W/m^2`, `kW/m^2`) and US (`Btu/(h*ft^2)`) forms share the physical power-per-area
+vector with irradiance but are not classified as solar irradiance. The lecture's
+`WPD_avg = 0.5 rho V_bar^3` method is retained as written: it evaluates power density
+at arithmetic mean wind speed. It is not silently redefined as the time average of
+instantaneous `0.5 rho V(t)^3`.
+
+The WPD-to-speed inversion factors through a canonical velocity-cubed quantity
+(`V3 = 2 WPD / rho`) before taking the cube root. The registered SI and US forms
+(`m^3/s^3` and `ft^3/s^3`) keep fractional-root unit conversion on pure geometric
+and time atoms rather than embedding force-based energy units inside a fractional
+power.
+
+The cut-in/rated/cut-out behavior is represented by an explicitly idealized operating
+factor. The between-cut-in-and-rated portion uses a constant power coefficient and
+constant drivetrain/generator efficiency; the rated region is capped at rated power,
+and the cut-out region produces zero power. The cut-in/cut-out defaults and rated
+capacity are illustrative exercise assumptions, not lecture givens, measured turbine
+data, or an empirical performance curve. The 30–40% typical rotor-efficiency range and
+16/27 Betz maximum are retained as lecture-referenced constraints. The ideal-gas
+Problem 1 default follows the lecture's approximation $T_R=T_F+460$, so 75°F is
+treated as 535°R for that worked example. It converts the lecture's
+$R=53.34\,\text{ft}\cdot\text{lbf}/(\text{lbm}\cdot\text{°R})$ to SI at the input
+boundary. Its U.S. answer frame retains the lecture's
+$\text{lbm}/\text{ft}^3$ density and $\text{lbm}/\text{s}$ mass-flow units;
+all ground-truth calculations remain SI-first and U.S. units are projected only at
+the output boundary.

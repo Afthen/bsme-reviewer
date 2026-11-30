@@ -28,6 +28,7 @@ const IDS = [
   "powerplant_design_closed_feedwater_heater",
   "powerplant_design_energy_balance",
   "powerplant_design_solar_photovoltaic",
+  "powerplant_design_flat_plate_solar_collector",
   "powerplant_design_wind_powerplant"
 ];
 
@@ -91,7 +92,9 @@ test("The unit model distinguishes molar amount, molar flow, molar mass, and spe
   assert.equal(molarMass.dimMap.N, -1);
   for (const unit of [
     "kJ/(kg*ΔK)", "Btu/(lb_m*Δ°R)", "J/(kg*ΔK)",
-    "ft^2/(s^2*Δ°R)", "Btu/(h*ft^2)", "slug/ft^3", "slug/s", "boiler_hp"
+    "ft^2/(s^2*Δ°R)", "ft*lb_f/(lb_m*Δ°R)", "Btu/(h*ft^2)", "W/(m^2*K^4)",
+    "Btu/(h*ft^2*°R^4)", "slug/ft^3", "slug/s", "lb_m/ft^3", "lb_m/s",
+    "m^3/s^3", "ft^3/s^3", "boiler_hp"
   ]) {
     assert.equal(getUnitAtomBag(unit).isUnknown, false, unit);
   }
@@ -641,15 +644,307 @@ test("Whole-plant energy balance accepts independent SI rates and solves exactly
   }), /Auxiliary power must be less/);
 });
 
-test("PV and wind outputs respect their physical conversion bounds", async () => {
-  const solar=(await loadTopic("powerplant_design_solar_photovoltaic")).createSystem({sys:"SI"});
-  assert.ok(solar.P_dc>solar.P_ac && solar.P_ac>0);
-  assert.ok(Math.abs(solar.P_dc-solar.G_solar*solar.A_array*solar.eta_module)<1e-12);
-  assert.ok(Math.abs(solar.E_gen-solar.P_ac*solar.t_sun)<1e-12);
+test("PV profile conversion, inverter clipping, and energy yield reconcile", async () => {
+  const topic = await loadTopic("powerplant_design_solar_photovoltaic");
+  for (const sys of ["SI", "US"]) {
+    const state = topic.createSystem({ sys });
+    assert.ok(state.P_dc > state.P_ac && state.P_ac > 0);
+    assert.ok(Math.abs(state.P_dc - state.G_solar * state.A_array * state.eta_module) < 1e-12);
+    assert.ok(state.P_ac <= state.P_ac_rated + 1e-10);
+    assert.ok(state.P_avg > 0 && state.CF > 0 && state.CF <= 1);
+    assert.ok(state.H_solar > 0 && state.E_solar_incident > state.E_gen);
+    const profile = Array.from({ length: state.N_intervals + 1 }, (_, i) => state["P_ac_" + (i + 1)]);
+    assert.ok(Math.abs(state.E_gen - integrateUniform(profile, state.dt, "simpson_1_3")) < Math.abs(state.E_gen) * 1e-10);
+    assert.ok(Math.abs(state.P_avg - state.E_gen / state.t_sun) < 1e-12);
+    assert.ok(Math.abs(state.CF - state.E_gen / state.E_rated) < 1e-12);
+    for (let i = 1; i <= state.N_intervals + 1; i++) {
+      assert.ok(state["P_ac_" + i] <= state.P_ac_rated + 1e-10);
+      assert.ok(state["f_clip_" + i] > 0 && state["f_clip_" + i] <= 1);
+    }
+  }
 
-  const wind=(await loadTopic("powerplant_design_wind_powerplant")).createSystem({sys:"SI"});
-  assert.ok(wind.P_wind>wind.P_shaft && wind.P_shaft>wind.P_e);
-  assert.ok(wind.C_p<=16/27);
-  assert.ok(wind.CF>0 && wind.CF<1);
-  assert.ok(Math.abs(wind.P_wind-0.5*wind.rho_air*wind.A_rotor*wind.V_wind**3)<1e-8);
+  const wind = (await loadTopic("powerplant_design_wind_powerplant")).createSystem({ sys: "SI" });
+  assert.ok(wind.P_wind > wind.P_shaft && wind.P_shaft > wind.P_electric);
+  assert.ok(wind.C_p <= 16 / 27);
+  assert.ok(wind.CF > 0 && wind.CF < 1);
+  assert.ok(Math.abs(wind.P_wind - 0.5 * wind.rho_air * wind.A_rotor * wind.V_wind ** 3) < 1e-8);
+});
+
+test("PV arbitrary irradiance profiles integrate with every supported quadrature rule", async () => {
+  const topic = await loadTopic("powerplant_design_solar_photovoltaic");
+  const count = commonQuadratureIntervalMultiple();
+  const samples = Array.from({ length: count + 1 }, (_, i) =>
+    Math.max(0, 0.9 * Math.sin(Math.PI * i / count)) ** 1.2
+  );
+  for (const method of Object.keys(QUADRATURE_RULES)) {
+    const instance = topic.instantiate(count, method);
+    assert.equal(instance.equations.filter(equation => equation.id.startsWith("eq_solar_pv_dc_power_sample__")).length, count + 1);
+    assert.ok(instance.equations.some(equation => equation.id === "eq_solar_pv_dc_power_sample__" + (count + 1)));
+    for (const sys of ["SI", "US"]) {
+      const state = instance.createSystem({
+        sys,
+        irradianceSamples: samples,
+        timeStep: 0.25,
+        arrayArea: 125,
+        moduleEfficiency: 0.21,
+        inverterEfficiency: 0.96,
+        derateFactor: 0.93,
+        inverterRatedPower: 15
+      });
+      const ac = Array.from({ length: count + 1 }, (_, i) => state["P_ac_" + (i + 1)]);
+      const irradiance = Array.from({ length: count + 1 }, (_, i) => state["G_" + (i + 1)]);
+      assert.ok(Math.abs(state.E_gen - integrateUniform(ac, state.dt, method)) < Math.abs(state.E_gen) * 1e-10);
+      assert.ok(Math.abs(state.H_solar - integrateUniform(irradiance, state.dt, method)) < Math.abs(state.H_solar) * 1e-10);
+      assert.ok(Math.abs(convertUnitValue(state.H_solar, state._u.H_solar, "kWh/m^2", DIMENSIONS.ENERGY_PER_AREA) - integrateUniform(samples, 0.25, method)) < 1e-9);
+      assert.ok(Math.abs(state.E_gen - state.P_avg * state.t_sun) < Math.abs(state.E_gen) * 1e-10);
+      assert.ok(Math.abs(state.E_rated - state.P_ac_rated * state.t_sun) < Math.abs(state.E_rated) * 1e-10);
+      assert.ok(state.CF > 0 && state.CF <= 1);
+      for (let i = 1; i <= count + 1; i++) {
+        assert.ok(state["P_ac_" + i] <= state.P_ac_rated + 1e-9);
+        assert.ok(state["f_clip_" + i] > 0 && state["f_clip_" + i] <= 1);
+      }
+    }
+  }
+});
+
+test("PV rejects malformed irradiance profiles and nonphysical system inputs", async () => {
+  const topic = await loadTopic("powerplant_design_solar_photovoltaic");
+  const create = options => topic.createSystem({ sys: "SI", ...options });
+  assert.throws(() => create({ irradianceSamples: [0, 0.2] }), TypeError);
+  assert.throws(() => create({ irradianceSamples: Array(13).fill(-0.1) }), RangeError);
+  assert.throws(() => create({ irradianceSamples: Array(13).fill(0) }), RangeError);
+  assert.throws(() => create({ timeStep: 0 }), RangeError);
+  assert.throws(() => create({ arrayArea: 0 }), RangeError);
+  assert.throws(() => create({ moduleEfficiency: 1.1 }), RangeError);
+  assert.throws(() => create({ inverterEfficiency: 0 }), RangeError);
+  assert.throws(() => create({ derateFactor: 1.2 }), RangeError);
+  assert.throws(() => create({ inverterRatedPower: -1 }), RangeError);
+});
+
+test("Flat-plate solar collector heat balance and lecture radiation examples reconcile", async () => {
+  const topic = await loadTopic("powerplant_design_flat_plate_solar_collector");
+  for (const sys of ["SI", "US"]) {
+    const state = topic.createSystem({ sys });
+    assert.ok(state.Q_abs > state.Q_useful && state.Q_useful > 0);
+    assert.ok(Math.abs(state.Q_useful - state.Q_abs + state.Q_loss) < Math.abs(state.Q_abs) * 1e-12);
+    assert.ok(Math.abs(
+      state.Q_useful - state.m_dot * state.c_p * (state.T_w_out - state.T_w_in)
+    ) < Math.abs(state.Q_useful) * 1e-10);
+    assert.ok(state.eta_c > 0 && state.eta_c < 1);
+    assert.ok(Math.abs(convertUnitValue(state.q_net, state._u.q_net, "W/m^2", DIMENSIONS.IRRADIANCE) - 140.82461822864502) < 1e-9);
+    assert.ok(Math.abs(convertUnitValue(state.q_gain, state._u.q_gain, "W/m^2", DIMENSIONS.IRRADIANCE) - 0.87 * 720) < 1e-9);
+    assert.ok(Math.abs(convertUnitValue(state.q_conv, state._u.q_conv, "W/m^2", DIMENSIONS.IRRADIANCE) - 10 * 45) < 1e-9);
+    assert.ok(Math.abs(state.epsilon_plate - 0.661) < 0.002);
+    assert.ok(Math.abs(state.rho_plate - 0.32) < 1e-12);
+    assert.ok(Math.abs(state.alpha_plate - 0.68) < 1e-12);
+    assert.equal(state.tau_plate, 0);
+  }
+  const ids = topic.equations.map(equation => equation.id);
+  for (const id of [
+    "eq_solar_collector_absorbed_heat",
+    "eq_solar_collector_heat_loss",
+    "eq_solar_collector_useful_heat",
+    "eq_solar_collector_water_heat",
+    "eq_solar_collector_efficiency",
+    "eq_solar_absorber_net_flux",
+    "eq_solar_blackbody_emissive_power",
+    "eq_solar_total_emissivity",
+    "eq_solar_plate_reflectivity",
+    "eq_solar_radiative_property_conservation",
+    "eq_solar_opaque_plate_absorptivity"
+  ]) assert.ok(ids.includes(id), id);
+});
+
+
+test("Wind Powerplant exposes the complete six-video lecture structure and canonical equation family", async () => {
+  const topic = await loadTopic("powerplant_design_wind_powerplant");
+  const curriculum = topic.curriculum;
+  assert.equal(curriculum.videos.length, 6);
+  assert.equal(curriculum.videos[0].video, 1);
+  assert.ok(curriculum.classifications.axisOfRotation.horizontalAxis.bladeConfigurations.length >= 5);
+  assert.ok(curriculum.classifications.axisOfRotation.verticalAxis.combinations.includes("Magnus"));
+  assert.deepEqual(curriculum.classifications.torqueProducingMechanism, ["Lift", "Drag"]);
+  assert.deepEqual(curriculum.performanceCurve.orderedRegions, [
+    "Cut-in speed", "Rated speed", "Cut-out speed"
+  ]);
+  assert.equal(curriculum.efficiency.betzMaximum, 16 / 27);
+
+  const ids = new Set(topic.equations.map(equation => equation.id));
+  for (const id of [
+    "eq_wind_air_density",
+    "eq_wind_rotor_area",
+    "eq_wind_volume_flow",
+    "eq_wind_mass_flow_area",
+    "eq_wind_mass_flow_volume",
+    "eq_wind_mechanical_energy_rate",
+    "eq_wind_available_power_mass_flow",
+    "eq_wind_available_power_area",
+    "eq_wind_power_density_from_power",
+    "eq_wind_power_density_flux",
+    "eq_wind_average_power_density",
+    "eq_wind_mean_speed_cube_site_A",
+    "eq_wind_mean_speed_site_A",
+    "eq_wind_mean_speed_cube_site_B",
+    "eq_wind_mean_speed_site_B",
+    "eq_wind_site_power_ratio",
+    "eq_wind_rotor_efficiency",
+    "eq_wind_gearbox_generator_efficiency",
+    "eq_wind_overall_efficiency_ratio",
+    "eq_wind_overall_efficiency_product",
+    "eq_wind_turbine_energy_balance",
+    "eq_wind_exit_velocity",
+    "eq_wind_betz_limit",
+    "eq_wind_operating_curve_definition",
+    "eq_wind_profile_energy",
+    "eq_wind_capacity_factor"
+  ]) assert.ok(ids.has(id), id);
+  assert.ok(topic.equations.some(equation => equation.id === "eq_wind_sample_available_power__13"));
+});
+
+test("Wind Problem 1 reproduces the lecture wind-potential example from SI ground truth", async () => {
+  const topic = await loadTopic("powerplant_design_wind_powerplant");
+  const input = {
+    P_amb: convertUnitValue(14.5, "psi", "Pa", DIMENSIONS.PRESSURE),
+    T_air: convertUnitValue(535, "°R", "K", DIMENSIONS.TEMPERATURE),
+    R_air: convertUnitValue(53.34, "ft*lb_f/(lb_m*Δ°R)", "J/(kg*ΔK)", DIMENSIONS.SPECIFIC_GAS_CONSTANT),
+    D_rotor: convertUnitValue(90, "ft", "m", DIMENSIONS.LENGTH),
+    V_wind: convertUnitValue(20, "ft/s", "m/s", DIMENSIONS.VELOCITY)
+  };
+  const si = topic.createSystem({ sys: "SI", inputs: input });
+  const us = topic.createSystem({ sys: "US", inputs: input });
+
+  assert.ok(Math.abs(si.rho_air - 1.17205) < 0.0001);
+  assert.ok(Math.abs(us.T_air - 535) < 1e-10, "lecture uses 75°F + 460 = 535°R");
+  assert.ok(Math.abs(convertUnitValue(si.A_rotor, "m^2", "ft^2", DIMENSIONS.AREA) - 6362) < 1);
+  assert.ok(Math.abs(convertUnitValue(si.m_dot, "kg/s", "lb_m/s", DIMENSIONS.MASS_FLOW) - 9310) < 3);
+  assert.ok(Math.abs(convertUnitValue(si.rho_air, "kg/m^3", "lb_m/ft^3", DIMENSIONS.DENSITY) - 0.07317) < 0.00002);
+  assert.equal(us._u.rho_air, "lb_m/ft^3");
+  assert.equal(us._u.m_dot, "lb_m/s");
+  assert.equal(us._u.R_air, "ft*lb_f/(lb_m*Δ°R)");
+  assert.ok(Math.abs(us.R_air - 53.34) < 0.01);
+  assert.ok(Math.abs(convertUnitValue(si.P_wind, "W", "kW", DIMENSIONS.POWER) - 78.5) < 0.15);
+  assert.ok(Math.abs(convertUnitValue(us.P_wind, us._u.P_wind, "kW", DIMENSIONS.POWER) -
+    convertUnitValue(si.P_wind, "W", "kW", DIMENSIONS.POWER)) < 1e-8);
+  assert.ok(Math.abs(si.P_wind - 0.5 * si.m_dot * si.V_wind ** 2) < 1e-7);
+  assert.ok(Math.abs(si.P_wind - 0.5 * si.rho_air * si.A_rotor * si.V_wind ** 3) < 1e-7);
+});
+
+test("Wind Problem 2 reproduces lecture WPD speeds and site power-potential ratio", async () => {
+  const topic = await loadTopic("powerplant_design_wind_powerplant");
+  const state = topic.createSystem({
+    sys: "SI",
+    inputs: {
+      rho_air: 1.18,
+      WPD_A: 250,
+      WPD_B: 500,
+      D_A: 40,
+      D_B: 20
+    }
+  });
+  assert.ok(Math.abs(state.V3_A - 2 * 250 / 1.18) < 1e-12);
+  assert.ok(Math.abs(state.V3_B - 2 * 500 / 1.18) < 1e-12);
+  assert.ok(Math.abs(state.V_bar_A ** 3 - state.V3_A) < 1e-10);
+  assert.ok(Math.abs(state.V_bar_B ** 3 - state.V3_B) < 1e-10);
+  assert.ok(Math.abs(state.V_bar_A - 7.51) < 0.01);
+  assert.ok(Math.abs(state.V_bar_B - 9.46) < 0.01);
+  assert.ok(Number.isFinite(state.V_bar_A) && Number.isFinite(state.V_bar_B));
+  assert.ok(Math.abs(state.power_ratio_A_B - 2) < 1e-12);
+  assert.ok(Math.abs(state.P_A / state.P_B - 2) < 1e-12);
+});
+
+test("Wind profile energy uses every supported quadrature rule and respects the operating curve", async () => {
+  const topic = await loadTopic("powerplant_design_wind_powerplant");
+  const count = commonQuadratureIntervalMultiple();
+  const samples = Array.from({ length: count + 1 }, (_, index) => {
+    const values = [2, 8, 16, 26];
+    return values[index % values.length];
+  });
+
+  for (const method of Object.keys(QUADRATURE_RULES)) {
+    const instance = topic.instantiate(count, method);
+    for (const sys of ["SI", "US"]) {
+      const state = instance.createSystem({
+        sys,
+        windSpeedSamples: samples,
+        timeStep: 600
+      });
+      const output = Array.from(
+        { length: count + 1 },
+        (_, index) => state["P_output_" + (index + 1)]
+      );
+      const integrated = integrateUniform(output, state.dt, method);
+      assert.ok(Math.abs(state.E_gen - integrated) <= Math.max(1, Math.abs(integrated)) * 1e-10);
+      assert.equal(state.P_output_1, 0, "below cut-in speed produces no output");
+      assert.ok(state.P_output_2 > 0, "between cut-in and rated speed produces power");
+      assert.ok(Math.abs(state.P_output_3 - state.P_rated) <= Math.max(1, state.P_rated) * 1e-12,
+        "rated region is power limited");
+      assert.equal(state.P_output_4, 0, "at or above cut-out speed produces no output");
+      assert.ok(state.CF >= 0 && state.CF <= 1);
+      assert.equal(state.N_samples, count + 1);
+      assert.equal(state.N_intervals, count);
+    }
+  }
+});
+
+test("Wind calm profiles remain valid zero-energy operating periods", async () => {
+  const topic = await loadTopic("powerplant_design_wind_powerplant");
+  const count = commonQuadratureIntervalMultiple();
+  const calm = topic.instantiate(count).createSystem({
+    sys: "SI",
+    windSpeedSamples: Array(count + 1).fill(0),
+    timeStep: 600
+  });
+
+  assert.equal(calm.V_wind, 0);
+  assert.equal(calm.V_bar, 0);
+  assert.equal(calm.lambda_tip, 0, "calm-profile convention keeps tip-speed ratio finite");
+  assert.equal(calm.P_wind, 0);
+  assert.equal(calm.P_shaft, 0);
+  assert.equal(calm.P_electric, 0);
+  assert.equal(calm.P_output, 0);
+  assert.equal(calm.E_gen, 0);
+  assert.equal(calm.P_avg, 0);
+  assert.equal(calm.CF, 0);
+  for (let i = 1; i <= count + 1; i++) {
+    assert.equal(calm["P_output_" + i], 0);
+    assert.equal(calm["f_operating_" + i], 0);
+  }
+
+  const intermittent = topic.instantiate(count).createSystem({
+    sys: "US",
+    windSpeedSamples: Array.from({ length: count + 1 }, (_, index) => index === 0 ? 0 : 8),
+    timeStep: 600
+  });
+  assert.equal(intermittent.P_wind_1, 0);
+  assert.equal(intermittent.P_output_1, 0);
+  assert.ok(intermittent.E_gen > 0);
+  assert.ok(Number.isFinite(intermittent.lambda_tip));
+});
+
+test("Wind rejects impossible efficiency, inconsistent ideal-gas data, and invalid operating-speed order", async () => {
+  const topic = await loadTopic("powerplant_design_wind_powerplant");
+  assert.throws(() => topic.createSystem({ inputs: { C_p: 0.7 } }), /Betz limit/);
+  assert.throws(() => topic.createSystem({
+    inputs: { rho_air: 1.2, P_amb: 100000 }
+  }), /do not satisfy the ideal-gas relation/);
+  assert.throws(() => topic.createSystem({
+    inputs: { V_cut_in: 15, V_cut_out: 10 }
+  }), /cut-in < rated < cut-out/);
+  assert.throws(() => topic.createSystem({
+    windSpeedSamples: [1, 2, 3]
+  }), /exactly one value/);
+});
+
+test("Wind power density is semantically distinct from solar irradiance but uses coherent registered units", () => {
+  for (const [unit, system] of [
+    ["W/m^2", "SI"],
+    ["kW/m^2", "SI"],
+    ["Btu/(h*ft^2)", "US"]
+  ]) {
+    const parsed = getUnitAtomBag(unit, DIMENSIONS.POWER_DENSITY);
+    assert.equal(parsed.isUnknown, false, unit);
+    assert.equal(parsed.dimMap.M, 1);
+    assert.equal(parsed.dimMap.L ?? 0, 0);
+    assert.equal(system === "SI" ? unit.includes("/m^2") : unit.includes("ft^2"), true);
+  }
 });

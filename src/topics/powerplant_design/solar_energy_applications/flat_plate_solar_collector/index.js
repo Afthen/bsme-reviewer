@@ -1,0 +1,29 @@
+/**
+ * Canonical leaf for flat-plate solar-thermal collection and surface radiation.
+ * Passive-solar and solar-water-heating configurations are represented as concepts;
+ * the equation inventory focuses on the lecture's quantitative models.
+ */
+import { FLAT_PLATE_SOLAR_VARS_DB } from "./schema.js";
+import { FLAT_PLATE_SOLAR_RELATIONS } from "./relations.js";
+import { createFlatPlateSolarSystem } from "./system.js";
+
+export const flatPlateSolarCollectorTopic = Object.freeze({
+  id: "powerplant_design_flat_plate_solar_collector",
+  title: "Flat-Plate Solar Collector",
+  subject: "Powerplant Design",
+  category: "Solar Energy Applications",
+  categoryPath: Object.freeze(["Solar Energy Applications"]),
+  noun: "flat-plate solar thermal collector and absorber surface",
+  concepts: Object.freeze([
+    "Heliochemical, heliothermal, and helioelectrical conversion",
+    "Thermosyphon solar water heating by natural convection",
+    "Active closed-loop solar water heating with pump, antifreeze, and heat exchanger",
+    "Unglazed, single-glazed, and double-glazed collector construction and performance",
+    "Trombe walls and passive building solar design",
+    "Direct and diffuse solar heat gain through windows",
+    "Concentrating collectors and heliostats as indirect solar-thermal electricity context"
+  ]),
+  varsDb: FLAT_PLATE_SOLAR_VARS_DB,
+  equations: FLAT_PLATE_SOLAR_RELATIONS,
+  createSystem: createFlatPlateSolarSystem
+});

@@ -118,6 +118,29 @@ export function quadratureCoefficients(method, intervalCount) {
   });
 }
 
+/**
+ * Build a solver formula using the same composite-rule coefficients as integrateUniform.
+ * This keeps authored profile equations and independent numerical ground truth aligned.
+ */
+export function uniformQuadratureFormula(sampleVariables, spacingVariable, method, resultVariable) {
+  if (!Array.isArray(sampleVariables) || sampleVariables.length < 2 ||
+      sampleVariables.some(value => typeof value !== "string" || !/^[A-Za-z][A-Za-z0-9_]*$/.test(value))) {
+    throw new TypeError("Quadrature formula samples must be at least two canonical variable keys.");
+  }
+  if (typeof spacingVariable !== "string" || !/^[A-Za-z][A-Za-z0-9_]*$/.test(spacingVariable) ||
+      typeof resultVariable !== "string" || !/^[A-Za-z][A-Za-z0-9_]*$/.test(resultVariable)) {
+    throw new TypeError("Quadrature formula result and spacing must be canonical variable keys.");
+  }
+  const rule = quadratureCoefficients(method, sampleVariables.length - 1);
+  const terms = rule.coefficients
+    .map((coefficient, index) => coefficient === 0 ? null :
+      (coefficient === 1 ? sampleVariables[index] : coefficient + " * " + sampleVariables[index]))
+    .filter(Boolean);
+  const numerator = rule.scaleNumerator === 1 ? "" : rule.scaleNumerator + " * ";
+  const denominator = rule.scaleDenominator === 1 ? "" : " / " + rule.scaleDenominator;
+  return resultVariable + " = " + numerator + spacingVariable + denominator + " * (" + terms.join(" + ") + ")";
+}
+
 export function integrateUniform(values, step, method) {
   if (!Array.isArray(values) || values.length < 2) {
     throw new TypeError("Numerical integration requires at least two sample values.");
