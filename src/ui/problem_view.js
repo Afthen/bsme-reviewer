@@ -386,7 +386,7 @@ export function classifyVariableAnswer(parsed, step, problem, tolerance) {
     ].filter(Boolean);
     return aliases.some(alias => String(alias).toLocaleLowerCase() === token);
   });
-  if (matches.length !== 1 || matches[0] === step.targetVar) return null;
+  if (matches.length !== 1) return null;\n  if (matches[0] === step.targetVar) return { status: "correct-variable", variable: matches[0] };
 
   const variable = matches[0];
   const meta = problem.varsDb[variable] || {};
