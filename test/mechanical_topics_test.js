@@ -250,3 +250,34 @@ test("Every Machine Design topic generates physically valid, equation-consistent
     }
   }
 });
+
+
+test("Spur and helical Buckingham dynamic-load factors use force-per-length units", async () => {
+  for (const [id, expectedUnits] of [
+    ["spur_gears", { SI: "N/mm", US: "lb_f/in" }],
+    ["helical_gears", { SI: "N/mm", US: "lb_f/in" }]
+  ]) {
+    const topic = await loadTopic(id);
+    assert.equal(topic.varsDb.C_d.dimension, "Spring Rate / Stiffness");
+    assert.equal(topic.varsDb.C_d.unit, "N/mm");
+
+    for (const sys of ["SI", "US"]) {
+      const s = topic.createSystem({ sys });
+      assert.equal(s._u.C_d, expectedUnits[sys], id + " " + sys + " deformation-factor unit");
+      const psi = sys === "SI" || id === "helical_gears"
+        ? s.psi
+        : null;
+      const angle = id === "helical_gears"
+        ? (psi * Math.PI) / 180
+        : null;
+      const k = sys === "SI" ? 21 : 0.05;
+      const b = s.b;
+      const factor = b * s.C_d * (id === "helical_gears" ? Math.cos(angle) ** 2 : 1);
+      const numerator = k * s.V_m * (s.W_t + factor) *
+        (id === "helical_gears" ? Math.cos(angle) : 1);
+      const denominator = k * s.V_m + Math.sqrt(s.W_t + factor);
+      const expected = s.W_t + numerator / denominator;
+      close(s.F_D, expected, id + " " + sys + " Buckingham dynamic load");
+    }
+  }
+});
