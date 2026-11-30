@@ -28,6 +28,7 @@ const IDS = [
   "powerplant_design_closed_feedwater_heater",
   "powerplant_design_energy_balance",
   "powerplant_design_solar_photovoltaic",
+  "powerplant_design_flat_plate_solar_collector",
   "powerplant_design_wind_powerplant"
 ];
 
@@ -652,4 +653,38 @@ test("PV and wind outputs respect their physical conversion bounds", async () =>
   assert.ok(wind.C_p<=16/27);
   assert.ok(wind.CF>0 && wind.CF<1);
   assert.ok(Math.abs(wind.P_wind-0.5*wind.rho_air*wind.A_rotor*wind.V_wind**3)<1e-8);
+});
+
+test("Flat-plate solar collector heat balance and lecture radiation examples reconcile", async () => {
+  const topic = await loadTopic("powerplant_design_flat_plate_solar_collector");
+  for (const sys of ["SI", "US"]) {
+    const state = topic.createSystem({ sys });
+    assert.ok(state.Q_abs > state.Q_useful && state.Q_useful > 0);
+    assert.ok(Math.abs(state.Q_useful - state.Q_abs + state.Q_loss) < Math.abs(state.Q_abs) * 1e-12);
+    assert.ok(Math.abs(
+      state.Q_useful - state.m_dot * state.c_p * (state.T_w_out - state.T_w_in)
+    ) < Math.abs(state.Q_useful) * 1e-10);
+    assert.ok(state.eta_c > 0 && state.eta_c < 1);
+    assert.ok(Math.abs(state.q_net - 140.82461822864502) < 1e-9);
+    assert.ok(Math.abs(state.q_gain - 0.87 * 720) < 1e-12);
+    assert.ok(Math.abs(state.q_conv - 10 * 45) < 1e-12);
+    assert.ok(Math.abs(state.epsilon_plate - 0.661) < 0.002);
+    assert.ok(Math.abs(state.rho_plate - 0.32) < 1e-12);
+    assert.ok(Math.abs(state.alpha_plate - 0.68) < 1e-12);
+    assert.equal(state.tau_plate, 0);
+  }
+  const ids = topic.equations.map(equation => equation.id);
+  for (const id of [
+    "eq_solar_collector_absorbed_heat",
+    "eq_solar_collector_heat_loss",
+    "eq_solar_collector_useful_heat",
+    "eq_solar_collector_water_heat",
+    "eq_solar_collector_efficiency",
+    "eq_solar_absorber_net_flux",
+    "eq_solar_blackbody_emissive_power",
+    "eq_solar_total_emissivity",
+    "eq_solar_plate_reflectivity",
+    "eq_solar_radiative_property_conservation",
+    "eq_solar_opaque_plate_absorptivity"
+  ]) assert.ok(ids.includes(id), id);
 });
