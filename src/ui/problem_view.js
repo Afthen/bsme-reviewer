@@ -528,7 +528,8 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
       feedback.id = `answer-feedback-${idx}`;
       feedback.setAttribute("role", "status");
       feedback.setAttribute("aria-live", "polite");
-      feedback.textContent = `That value matches ${otherMeta.name || variableResult.variable} (${roleLabel}), not ${meta.name || step.targetVar}. Partial credit: ${(variableResult.credit * 100).toFixed(1)}%.`;
+      const unitNote = variableResult.unitClass === "equivalent-unit" ? " It also uses a different but compatible unit scale." : "";
+      feedback.textContent = `That value matches ${otherMeta.name || variableResult.variable} (${roleLabel}), not ${meta.name || step.targetVar}.${unitNote} Partial credit: ${(variableResult.credit * 100).toFixed(1)}%.`;
       inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
       inputEl.insertAdjacentElement("afterend", feedback);
       inputEl.setAttribute("aria-describedby", feedback.id);
@@ -537,7 +538,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
       inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
       const feedback = document.createElement("span");
       feedback.className = "answer-feedback answer-feedback-partial";
-      feedback.textContent = "The value is equivalent, but its unit scale differs from the requested unit.";
+      feedback.textContent = `The value is correct after unit conversion, but the submitted unit scale differs from the requested unit. Partial credit: ${(phi(-1) * 100).toFixed(1)}%.`;
       inputEl.insertAdjacentElement("afterend", feedback);
     }
     if (step.systemEqIds) {
