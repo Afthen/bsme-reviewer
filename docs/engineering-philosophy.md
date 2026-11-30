@@ -38,3 +38,8 @@ These rules are architectural constraints, not optional style preferences.
 - If full verification fails, return to targeted tests, diagnose and fix the root cause, then rerun full verification. Repeat until all required checks are green.
 - Immediately before every commit, re-read the README, Engineering Philosophy, Development Workflow, and all affected subsystem documentation. Verify the final diff against those rules.
 - Never weaken, skip, rename, or delete a meaningful test merely to obtain a green result. Never claim a check passed unless its result was observed.
+
+
+## User direction and institutional memory
+
+Project direction is supplied by the user and must persist beyond the current chat turn. Every instruction that affects priorities, architecture, implementation, workflow, validation, or product behavior must be captured in the durable conversation log and reflected in the relevant canonical documentation. Repeated instructions indicate a failure of documentation or propagation and require fixing that failure. Active branches and parallel agents must receive applicable requirements through explicit task briefs or handoffs. Do not rely on chat history or individual agent memory as the only enforcement mechanism. The [Continuous Improvement and Branch Protocol](continuous-improvement-protocol.md) defines the operational procedure.
