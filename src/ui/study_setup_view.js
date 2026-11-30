@@ -20,6 +20,8 @@ export function renderStudySetupView(root, {
   mcqBankCount = 0,
   initialRecipe = "balanced-mix",
   initialRounds = 1,
+  resumeAvailable = false,
+  onResume = () => {},
   onStart = () => {}
 } = {}) {
   if (!root) throw new TypeError("A Study setup root element is required.");
@@ -37,6 +39,13 @@ export function renderStudySetupView(root, {
       "Mix problem solving, equation identification, and question-bank review in one continuous session.")
   );
   root.appendChild(header);
+
+  if (resumeAvailable) {
+    const resume = element("button", "study-resume-button", "Resume previous session");
+    resume.type = "button";
+    resume.addEventListener("click", onResume);
+    root.appendChild(resume);
+  }
 
   const presetSection = element("section", "study-preset-section");
   presetSection.appendChild(element("h2", "", "Choose a learning path"));
