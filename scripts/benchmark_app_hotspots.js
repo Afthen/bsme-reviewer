@@ -12,7 +12,7 @@ import { performance } from "node:perf_hooks";
 import { MCQ_MANIFEST, loadMcqSets } from "../src/mcq/index.js";
 import { selectBatch, getSetStats, getSetMastery, getSetsReviewSummary } from "../src/mcq/engine.js";
 import {
-  writeMcqMasteryStore, writeMcqMasteryReplicas,
+  readMcqMasteryReplicas, writeMcqMasteryStore, writeMcqMasteryReplicas,
   flattenMcqReplicas, appendMcqMasteryAttempt
 } from "../src/mastery/storage.js";
 import { TOPIC_MANIFEST, loadAllTopics } from "../src/topics/index.js";
@@ -158,7 +158,7 @@ writeMcqMasteryStore(flattenMcqReplicas(replicas));
 loadMastery();
 const formulaMasterySaveTiming = sample(() => saveMastery(), 0, ITERATIONS);
 const firstQuestion = questions[0];
-const appendColdProjection = timed(() => {
+const appendAfterLoadSnapshot = timed(() => {
   if (firstQuestion) appendMcqMasteryAttempt(firstQuestion.setId, firstQuestion.questionId, true);
 });
 const appendIncrementalProjection = timed(() => {
@@ -166,6 +166,10 @@ const appendIncrementalProjection = timed(() => {
 });
 const formulaSaveBetweenAttempts = timed(() => saveMastery());
 const appendAfterFormulaSave = timed(() => {
+  if (firstQuestion) appendMcqMasteryAttempt(firstQuestion.setId, firstQuestion.questionId, true);
+});
+writeMcqMasteryReplicas(readMcqMasteryReplicas());
+const appendAfterExternalReplicaWrite = timed(() => {
   if (firstQuestion) appendMcqMasteryAttempt(firstQuestion.setId, firstQuestion.questionId, true);
 });
 
@@ -249,11 +253,12 @@ const report = {
     all_set_summary_snapshot: setSummarySnapshotTiming,
     replica_events_per_question: EVENTS_PER_QUESTION,
     flatten_all_replicas: flattenTiming,
-    append_cold_full_projection_rebuild: Number(appendColdProjection.elapsed.toFixed(3)),
+    append_after_load_snapshot: Number(appendAfterLoadSnapshot.elapsed.toFixed(3)),
     append_incremental_question_projection: Number(appendIncrementalProjection.elapsed.toFixed(3)),
     formula_mastery_save_with_mcq_projection: formulaMasterySaveTiming,
     formula_save_between_mcq_attempts: Number(formulaSaveBetweenAttempts.elapsed.toFixed(3)),
-    append_after_formula_save: Number(appendAfterFormulaSave.elapsed.toFixed(3))
+    append_after_formula_save: Number(appendAfterFormulaSave.elapsed.toFixed(3)),
+    append_after_external_replica_write: Number(appendAfterExternalReplicaWrite.elapsed.toFixed(3))
   },
   unit_conversion: {
     compatible_pair_count: unitPairs.length,
