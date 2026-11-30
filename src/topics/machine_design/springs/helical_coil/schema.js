@@ -152,6 +152,8 @@ export const HELICAL_COIL_VARS_DB = Object.freeze({
     dimension: DIMENSIONS.MODULUS,
     unit: "GPa",
     isConstant: true,
+    constantClass: "material_property",
+    goalEligibility: "sampled-only",
     display: 80,
     nameAliases: ["Modulus of Rigidity", "Shear Modulus", "Torsional Modulus"],
     symbolAliases: ["G"],
