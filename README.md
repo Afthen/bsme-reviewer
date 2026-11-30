@@ -53,3 +53,8 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Test the shared contracts affected by every change.
 
 The detailed rules and rationale live in the guides above. When documentation and implementation disagree, inspect the source code and tests, then update the documentation to match verified behavior.
+
+
+## Instruction continuity
+
+User instructions are durable project requirements, not disposable chat context. Whenever the user gives a new instruction, clarifies an existing one, or repeats a requirement, record it in `conversation.md` on the `conversation/continuous-improvement` archive branch and update the relevant canonical documentation. Carry applicable requirements into the handoff and operating notes of every affected active engineering branch/PR. See [Continuous Improvement and Branch Protocol](docs/continuous-improvement-protocol.md).
