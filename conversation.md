@@ -363,3 +363,13 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - jscpd: 322 files, 60 clone pairs, 641 duplicated lines (1.75%).
 - Knip completed successfully.
 - PR #53 remains open and unmerged; it is now fully validated on its current stacked head.
+
+
+### PR #57 — Remaining pressure-vessel SI projection
+
+- PR: https://github.com/Afthen/bsme-reviewer/pull/57
+- Branch: `refactor/pressure-vessel-si-systems`, based on PR #53.
+- Converts ASME Section VIII shell/head and thick-walled cylinder generators to a common SI calculation path while retaining the distinct source inputs for each SI/US scenario.
+- Projects completed states through `projectTopicSystem` and adds scenario-specific unit/input/formula assertions.
+- Targeted run 46365999755 passed: 3 passed / 0 failed.
+- PR #57 remains draft; full verification will be run after the current PR #55 full verification completes.
