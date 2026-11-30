@@ -14,6 +14,10 @@ function variableLabel(key, varsDb = {}) {
   return name === symbol ? symbol : `${name} (${symbol})`;
 }
 
+function relationFormula(relation, systemMode) {
+  return relation?.variants?.[systemMode]?.baseFormula || relation?.baseFormula || relation?.id || "";
+}
+
 function setMathText(element, formula) {
   element.textContent = `$${formula}$`;
 }
@@ -43,7 +47,7 @@ function renderSelected(root, selectedIds, relationById) {
     const relation = relationById.get(id);
     const item = document.createElement("li");
     const formula = document.createElement("span");
-    setMathText(formula, relation?.baseFormula || id);
+    setMathText(formula, relationFormula(relation, null) || id);
     item.appendChild(formula);
     list.appendChild(item);
   });
@@ -97,6 +101,15 @@ export function renderEquationSelectionView(root, exercise, {
   const chosen = document.createElement("div");
   chosen.className = "equation-selection-chosen-wrap";
   root.appendChild(chosen);
+  const controls = document.createElement("div");
+  controls.className = "equation-selection-controls";
+  const undo = document.createElement("button");
+  undo.type = "button";
+  undo.className = "btn equation-selection-undo";
+  undo.textContent = "Undo last choice";
+  undo.disabled = true;
+  controls.appendChild(undo);
+  root.appendChild(controls);
   const feedback = appendText(root, "p", "equation-selection-feedback", "Choose the first applicable equation.");
   feedback.setAttribute("role", "status");
   feedback.setAttribute("aria-live", "polite");
@@ -110,9 +123,22 @@ export function renderEquationSelectionView(root, exercise, {
   const renderChosen = () => {
     chosen.replaceChildren();
     renderSelected(chosen, selectedIds, relationById);
+    undo.disabled = selectedIds.length === 0 || complete;
     progress.textContent = `${selectedIds.length} equation${selectedIds.length === 1 ? "" : "s"} selected · ${exercise.targets.length} target${exercise.targets.length === 1 ? "" : "s"}`;
     typeset(chosen);
   };
+
+  undo.addEventListener("click", () => {
+    if (complete || selectedIds.length === 0) return;
+    const removed = selectedIds.pop();
+    const option = candidates.querySelector(`[data-equation-id="${removed}"]`);
+    if (option) {
+      option.disabled = false;
+      option.classList.remove("is-selected");
+    }
+    feedback.textContent = "Last equation removed. Continue from the remaining sequence.";
+    renderChosen();
+  });
 
   relations.forEach(relation => {
     const button = document.createElement("button");
@@ -121,7 +147,7 @@ export function renderEquationSelectionView(root, exercise, {
     button.dataset.equationId = relation.id;
     const formula = document.createElement("span");
     formula.className = "equation-selection-formula";
-    setMathText(formula, relation.baseFormula || relation.id);
+    setMathText(formula, relationFormula(relation, exercise.systemMode));
     button.appendChild(formula);
     button.addEventListener("click", () => {
       if (complete || selectedIds.includes(relation.id)) return;
