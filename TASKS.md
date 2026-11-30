@@ -32,7 +32,7 @@ _Empty — latest batch processed 2026-12-01._
 | 4b | CI-016 — Unit conversion pair discovery | DONE | PR #97 `eadcc45d`; exact full CI #46519030123, main CI #46519323581, and Pages #46519323836 passed |
 | 4c | CI-017 — Browser startup and sidebar profile | DONE | PR #103 merged as `39a88aa6`; initial browser baseline green. PR #104 further improves generated-registry startup/sidebar and records before/after metrics |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
-| 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
+| 1b | CI-014 — Geometric variation and 2D spatial models | IN PROGRESS | User deadline 2026-12-01 09:00 PHT; visual-first acceptance, coherent planar geometry, generic model/constraint/projection/renderer, browser screenshot review; branch `feat/ci-014-spatial-geometry` |
 
 ## Waiting
 - None.
