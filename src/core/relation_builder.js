@@ -177,7 +177,7 @@ function compileSingleEquation(spec, formulaStr, count, varsDb, idOverride = nul
       nodes: extractNodesFromFormula(baseFormula),
       kind: spec.kind || "governing",
       mastery: spec.mastery ?? true,
-      solverCapable: true,
+      solverCapable: spec.solverCapable !== false,
       ...equationUnitContract(spec),
       ...(spec.requiredUnits ? { requiredUnits: spec.requiredUnits } : {}),
       ...(spec.derivation ? { derivation: spec.derivation } : {})
@@ -232,7 +232,7 @@ function compileSingleEquation(spec, formulaStr, count, varsDb, idOverride = nul
     nodes: extractNodesFromFormula(baseFormula),
     kind: spec.kind || "governing",
     mastery: spec.mastery ?? true,
-    solverCapable: true,
+    solverCapable: spec.solverCapable !== false,
     ...equationUnitContract(spec),
     ...(spec.requiredUnits ? { requiredUnits: spec.requiredUnits } : {}),
     ...(spec.derivation ? { derivation: spec.derivation } : {})
