@@ -1325,3 +1325,34 @@ Use a **session coordinator with independent activity adapters**, rather than me
 
 Continue the unified-study architecture design before the whole-app optimization work. Do not begin quiz-bee processing unless all higher-priority work is waiting on targeted/full verification, as the user specified.
 
+
+
+## Performance audit — baseline instrumentation started (2026-11-30)
+
+### Verified risks to measure
+
+- MCQ manifest currently declares 56 banks / 1,855 questions.
+- `selectBatch` calls `getQuestionRecord` and `getQuestionMastery` for each question; each of those reaches `readMcqMasteryStore()`, which reparses the complete flat JSON store. This is a strong algorithmic hot-path hypothesis for large selected banks.
+- `getSetStats` and `getSetMastery` each load a full store snapshot, then call `getQuestionMastery` repeatedly, which reparses the store again for individual questions.
+- Each MCQ attempt calls `appendMcqMasteryAttempt`, which writes the complete replica map, flattens all replica question/event records, then writes the complete flat projection. Event history per question is retained in replica shards; flattening orders events before projecting the most recent 10 attempts.
+- `updateTopicMasteryTree` rebuilds the full topic tree, recomputes summaries, sorts, clears the container, and recreates visible DOM on mastery changes. The actual impact needs browser profiling.
+- `DOMContentLoaded` awaits `listCustomManifests()` before initializing the app, even when the user starts in Problems mode. This may add startup latency; measure before changing.
+- The generated topic equation manifest is empty in a source checkout until `npm run gen:registry` (also invoked by `npm test`); in that case the first mastery-sidebar open calls `loadEquationManifest()`, which loads all topics. The deployed Pages workflow runs `npm test` before publishing, so its build path generates the manifest. Distinguish local source-checkout behavior from deployed behavior.
+
+### Benchmark work opened
+
+- Created code branch `perf/app-hotspot-baselines` from main.
+- Added `scripts/benchmark_app_hotspots.js` and `npm run bench:app` to measure all-bank MCQ loading, batch selection, set stats/mastery, replica flatten/append, all-topic loading, and mastery-tree build/summarize/sort. Synthetic mastery uses Node's in-memory fallback, not browser/user data.
+- Added `.github/workflows/performance-baselines.yml` to run the existing generation/derivation baseline plus the new application baseline and upload JSON artifacts.
+- Opened PR [#81](https://github.com/Afthen/bsme-reviewer/pull/81), head `d57d780a6c51db680de771235185992370b8af51`.
+- Performance workflow run #46412162727 was observed in progress. Main full-verification run #46411562133 and Pages run #46411562124 were also pending at last inspection. PR #81's full verification must be explicitly triggered by a synchronize/ready-for-review event after the branch is finalized; do not treat the initial open event as the full gate.
+- PR #81 description now includes the standing instruction-continuity and direct-to-main documentation rules.
+- This branch changes only benchmark tooling and workflow, not app runtime behavior.
+
+### Next steps
+
+1. Wait for performance workflow #46412162727; inspect its JSON artifacts and fix any benchmark defects.
+2. Run targeted tests for benchmark tooling if needed, then trigger and await the PR's exact-head full verification.
+3. Use measured baseline to prioritize runtime optimizations. Do not treat static complexity findings as measured wins.
+4. Continue whole-app audit across startup/network, generation/solver, MCQ selection/persistence, mastery calculations, DOM rendering, and mobile layout/animation.
+5. Keep quiz-bee work paused unless all other higher-priority work is waiting on targeted/full verification.
