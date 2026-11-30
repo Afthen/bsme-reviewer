@@ -616,6 +616,13 @@ test("equation-selection evidence and material-work exposure both use phi(-2)", 
   assert.equal(recordEquationSelectionAttempt(easy, true, { eventId: "study:s1:a1:attempt1:eq_easy" }), false);
   assert.equal(getMasteryWorkClock(), afterFirst, "replayed evidence must not advance work a second time");
   assert.equal(getMasteryDetails(easy, topic).attempts, 1);
+
+  penalizeAncestors([{ id: easy.id, weight: phi(-2) }], topic);
+  const afterRelatedEvidence = getMasteryDetails(easy, topic);
+  assert.equal(afterRelatedEvidence.equationSelectionAttempts, 1,
+    "unrelated prerequisite evidence must preserve equation-selection source counters");
+  assert.equal(recordEquationSelectionAttempt(easy, true, { eventId: "study:s1:a1:attempt1:eq_easy" }), false,
+    "other evidence writes must preserve the processed-event ledger");
 });
 
 test("equation-selection failures add phi(-2) failure mass and source attribution", () => {
