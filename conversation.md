@@ -1532,3 +1532,12 @@ Continue the unified-study architecture design before the whole-app optimization
 - MCQ Study Mode already presents one item at a time inside a batch. Exam Mode is a whole-sheet workflow and should remain standalone initially, rather than being interrupted by a mixed scheduler.
 - This supports short MCQ blocks as a low-risk first mixed activity boundary, with per-question interleaving left as a deliberate product choice.
 - Added these constraints to the study-mode section of `TASKS.md`. No runtime changes made.
+
+
+### Equation-selection reuse refinement
+
+- Source inspection of `buildSingleGraphPath` confirms it already returns the terminal `goalVar`, but `generateProblem` currently does not expose it on the public problem object.
+- The future exercise builder should expose the terminal target explicitly, keep the reference solution private for diagnostics/hints, and show only givens plus target to the learner. Do not infer the target from the last array element because solution order is an implementation detail.
+- Initial equation-selection generation can use a no-fading policy so the entire selected chain is assessable, while the exercise itself reveals no numerical solution.
+- The grader should use graph reachability from givens to the explicit target, not compare only with the single deterministic reference chain.
+- Recorded this as a design requirement on `TASKS.md`; no code changes.
