@@ -13,12 +13,12 @@ import {
   getCategories, ENTRY_BY_ID, composeUnit, chipsFromUnit, buildConversion,
   isRegisteredUnitChoice, canComposeUnit, getCategoriesForComposition, getAllowedPowersForChip
 } from "../src/core/unit_catalog.js";
-import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE, targetLabel } from "../src/core/dimensions.js";
+import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE, targetLabel, DIMENSIONS } from "../src/core/dimensions.js";
 import { generateProblem, snapProblemGivens } from "../src/core/problem_gen.js";
 import { loadAllTopics } from "../src/topics/index.js";
 import { evalLatexMathToNumber, validateStatementLatex } from "./latex_oracle.js";
 import { auditEquationDimensions } from "../src/cas/units/dimensional_analysis.js";
-import { isAnswerCorrect } from "../src/ui/problem_view.js";
+import { isAnswerCorrect, classifyAnswer } from "../src/ui/problem_view.js";
 import { withSeededRandom, collectSteps, restate, checkStep } from "./matrix_helpers.js";
 
 const cats = getCategories();
@@ -325,4 +325,22 @@ test("problem given neatness is unit-aware, bounded, and leaves derived values u
   assert.equal(snapped.derived, 3.456);
   assert.equal(system.force, 1.234, "input system is not mutated");
   assert.equal(snapped._u, system._u, "the selected unit plan is preserved");
+});
+
+
+test("US customary standards and mixed-unit ratios resolve through the shared registry", () => {
+  assert.ok(Math.abs(convertUnitValue(7000, "gr", "lb_m", DIMENSIONS.MASS) - 1) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "ksi", "kip/in^2", DIMENSIONS.PRESSURE) - 1) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "ksf", "kip/ft^2", DIMENSIONS.PRESSURE) - 1) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "kg/kg", "gr/lbm") - 7000) < 1e-8);
+  assert.ok(isDimEqual(getUnitAtomBag("klbm", DIMENSIONS.MASS).dimMap, getUnitAtomBag("lb_m", DIMENSIONS.MASS).dimMap));
+  assert.ok(!isDimEqual(getUnitAtomBag("klbm", DIMENSIONS.MASS).dimMap, getUnitAtomBag("kip", DIMENSIONS.FORCE).dimMap),
+    "klbm is mass and kip is force; the registry must not conflate them");
+});
+
+test("answer grading distinguishes exact, alternate-unit equivalent, and incorrect values", () => {
+  assert.equal(classifyAnswer(1000, 1000, 1e-6, "N", DIMENSIONS.FORCE), "correct");
+  assert.equal(classifyAnswer(1, 1000, 1e-6, "N", DIMENSIONS.FORCE), "equivalent-unit");
+  assert.equal(classifyAnswer(850, 1000, 1e-6, "N", DIMENSIONS.FORCE), "incorrect");
+  assert.equal(classifyAnswer(1, 9.80665, 1e-6, "N", DIMENSIONS.FORCE), "equivalent-unit");
 });

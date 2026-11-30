@@ -118,7 +118,7 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
         : fmtSigFig(step.expectedVal, 6, false, { scientific: isSciStep });
       input.classList.add(step.isRevealed ? "state-revealed" : "state-correct");
       input.disabled = true;
-      if (step.openedBy === "manual" || step.isRevealed) item.classList.add("open");
+      if (step.openedBy) item.classList.add("open");
     } else if (step.draftValue !== undefined) {
       input.value = String(step.draftValue);
     }
@@ -138,6 +138,8 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
       if (item.classList.contains("open")) {
         item.classList.remove("open");
         delete step.openedBy;
+      } else if (!step.isAnswered) {
+        revealStepAnswer(idx, input, activeProblem, relations, "manual");
       } else {
         item.classList.add("open");
         step.openedBy = "manual";
@@ -319,7 +321,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], true, topicScope);
     const item = document.getElementById(`step-item-${idx}`);
     if (step.openedBy !== "manual") {
-      step.openedBy = "automatic";
+      step.openedBy = openedBy;
       item.classList.add("open");
     }
     activeSteps.forEach((candidate, candidateIdx) => {
@@ -377,7 +379,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
   updateToggleAllButton(activeProblem);
 }
 
-function revealStepAnswer(idx, inputEl, activeProblem, relations) {
+function revealStepAnswer(idx, inputEl, activeProblem, relations, openedBy = "automatic") {
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
   const step = activeSteps[idx];
   if (!step) return;

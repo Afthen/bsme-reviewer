@@ -41,7 +41,9 @@ export function snapProblemGivens(system, givens = [], varsDb = {}) {
         convertUnitValue(bound, meta.unit, displayUnit, meta.dimension)
       ).sort((a, b) => a - b);
       const candidate = snapClean(value);
-      if (Number.isFinite(candidate) && candidate >= bounds[0] && candidate <= bounds[1]) {
+      const relativeChange = Math.abs(candidate - value) / Math.max(Math.abs(value), Number.EPSILON);
+      if (Number.isFinite(candidate) && candidate >= bounds[0] && candidate <= bounds[1] &&
+          relativeChange <= 0.025) {
         snapped[key] = candidate;
       }
     } catch {

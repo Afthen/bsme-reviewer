@@ -237,16 +237,21 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
     });
 
     const machine = findNode(host, "subject", "Machine Design");
-    const keys = findNode(host, "category", "Keys");
-    const shaftConnections = findNode(host, "category", "Shaft Connections");
-    const keyTopic = findNode(host, "topic", "Shaft Keys");
     const air = findNode(host, "subject", "Air Conditioning");
-
-    assert.equal(percentageFor(machine), "63% est / 67% obs · 3/4");
-    assert.equal(percentageFor(keys), "57% est / 60% obs · 2/3");
-    assert.equal(percentageFor(shaftConnections), "57% est / 60% obs · 2/3");
-    assert.equal(percentageFor(keyTopic), "60% est / 60% obs · 2/2");
+    assert.equal(percentageFor(machine), "67% · 3/4");
     assert.equal(percentageFor(air), "—");
+    assert.equal(childTreeNodes(machine).length, 0, "subjects are collapsed on first render");
+
+    disclosureFor(machine).click();
+    const keys = findNode(host, "category", "Keys");
+    assert.equal(childTreeNodes(keys).length, 0, "nested categories are also collapsed");
+    disclosureFor(keys).click();
+    const shaftConnections = findNode(host, "category", "Shaft Connections");
+    disclosureFor(shaftConnections).click();
+    const keyTopic = findNode(host, "topic", "Shaft Keys");
+    assert.equal(percentageFor(keys), "60% · 2/3");
+    assert.equal(percentageFor(shaftConnections), "60% · 2/3");
+    assert.equal(percentageFor(keyTopic), "60% · 2/2");
     assert.ok(checkboxFor(machine));
     assert.ok(checkboxFor(keys));
     assert.ok(checkboxFor(keyTopic));
@@ -338,15 +343,26 @@ test("every taxonomy level is recursively sorted from lowest to highest mastery"
       "Air Conditioning", "Machine Design"
     ]);
 
-    const machine = subjects.find(node => treeNodeLabel(node) === "Machine Design");
+    const machineInitial = subjects.find(node => treeNodeLabel(node) === "Machine Design");
+    assert.equal(childTreeNodes(machineInitial).length, 0);
+    disclosureFor(machineInitial).click();
+    const machine = host.querySelectorAll(".topic-mastery-subject")
+      .find(node => node.dataset.nodeId === "subject:Machine Design");
     const categories = childTreeNodes(machine);
     assert.deepEqual(categories.map(treeNodeLabel), ["Keys", "Springs"]);
 
-    const keys = categories.find(node => treeNodeLabel(node) === "Keys");
+    const keysInitial = categories.find(node => treeNodeLabel(node) === "Keys");
+    assert.equal(childTreeNodes(keysInitial).length, 0);
+    disclosureFor(keysInitial).click();
+    const keys = host.querySelectorAll(".topic-mastery-category")
+      .find(node => node.dataset.nodeId === "category:Machine Design/Keys");
     const nestedCategories = childTreeNodes(keys);
     assert.deepEqual(nestedCategories.map(treeNodeLabel), ["Shaft Connections"]);
 
-    const shaftConnections = nestedCategories[0];
+    const shaftInitial = nestedCategories[0];
+    disclosureFor(shaftInitial).click();
+    const shaftConnections = host.querySelectorAll(".topic-mastery-category")
+      .find(node => node.dataset.nodeId === shaftInitial.dataset.nodeId);
     const topicNodes = childTreeNodes(shaftConnections);
     assert.deepEqual(topicNodes.map(treeNodeLabel), [
       "Woodruff Keys", "Shaft Keys"
