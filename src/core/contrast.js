@@ -46,11 +46,11 @@ export function contrastRatio(foreground, background) {
 
 function extractTokens(css, selector) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const match = String(css).match(new RegExp(escaped + "\\s*\\{([^}]*)\\}"));
+  const match = String(css).match(new RegExp(escaped + "\s*\\{([^}]*)\\}"));
   if (!match) return null;
   const tokens = {};
   for (const declaration of match[1].split(";")) {
-    const token = declaration.match(/(--[a-z0-9-]+)\\s*:\\s*(.+)/i);
+    const token = declaration.match(/(--[a-z0-9-]+)\s*:\s*(.+)/i);
     if (token) tokens[token[1]] = token[2].trim();
   }
   return tokens;
@@ -60,7 +60,7 @@ function resolveToken(name, tokens, seen = new Set()) {
   if (seen.has(name) || !(name in tokens)) return null;
   seen.add(name);
   const value = tokens[name];
-  const reference = value.match(/^var\\((--[a-z0-9-]+)\\)$/i);
+  const reference = value.match(/^var\((--[a-z0-9-]+)\)$/i);
   return reference ? resolveToken(reference[1], tokens, seen) : value;
 }
 
