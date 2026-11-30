@@ -1032,139 +1032,56 @@ Continue the unified-study architecture design before the whole-app optimization
 - The task board now explicitly states that substantive progress reports, findings, decisions, handoffs, and engineering-session messages belong in this archive. Chat updates should be concise pointers or material decisions.
 - The canonical protocol on `main` must be updated to reflect the same operating rules; documentation-only changes require no tests.
 
-## Unified study-session design defaults and weighted-mastery engine audit (2026-11-30)
+## Consolidated CI-003 design audit and operating-rule updates (2026-11-30)
 
-### Decisions resolved from existing direction
+### User decision and resolved product defaults
 
-The task board now treats the following as settled design defaults rather than blockers:
+- The user selected **B: equation-selection contributes weighted evidence to formula mastery**. MCQ mastery remains a separate evidence domain; do not blend its percentage with formula mastery.
+- Fixed recipes/user sequences are the default; adaptive ordering is opt-in and bounded by user-selected counts/weights. Mixed sessions use short MCQ blocks first (candidate default 5), ordered equation selection, and one Problem activity at a time.
+- Selected topic leaves and MCQ banks are the default scope. Study plans snapshot their scopes; changing global selections later cannot mutate an existing session.
+- Quick setup: selected scope → one-tap recipe → recipe rounds → Start. Recipe rounds are a more honest initial length unit than estimated minutes across very different activities.
+- Candidate editable recipes: Balanced Mix (Problem → Equation Selection → MCQ block), Recall → Choose → Apply (MCQ block → Equation Selection → Problem), and Problem/MCQ/Equation Selection focus. Presets are optional and editable.
+- Equation selection uses ordered tap-to-add/remove and simple reorder controls, immediate applicability feedback, and no numeric solving. Accept any valid dependency-correct alternate path; reject irrelevant/redundant equations.
 
-- Fixed user-selected recipes and optional adaptive ordering are both supported; fixed/preset order is the default, adaptive selection is opt-in and bounded by user-selected activity weights.
-- Equation-selection grading accepts any valid dependency-correct path to the target, not only the deterministic reference chain. Irrelevant/redundant equations are rejected.
-- MCQ mastery remains a separate evidence domain. Equation-selection outcomes contribute weighted evidence to formula mastery, as the user selected.
-- Mixed sessions default to already-selected topic leaves and MCQ banks, with quick per-activity include/exclude controls.
-- Short MCQ blocks are the initial mixed-session unit. Per-question interleaving is a possible later enhancement.
-- Equation selection is ordered, mobile-friendly tap-to-add/remove with simple reorder controls; give immediate applicability feedback and defer full solution reveal until requested or completed.
-- Quick start remains selected scope → one-tap recipe → session length → start; advanced settings are progressively disclosed.
+### Existing mastery engine and weighted evidence
 
-These choices close the other preliminary product questions without requiring a user interruption. Only the exact weighted evidence/exposure policy remains blocked.
+- Formula mastery is a complexity-derived Beta posterior with lazy exponential discounting against a cumulative material-work clock. A direct attempt adds one success/failure evidence unit and advances work by `complexity / (materialMass * meanComplexity)` for the active pool.
+- Existing partial-credit failures add 0.5 failure evidence but still advance full work exposure. `recordRelatedEvidence` accepts fractional evidence but deliberately does not advance the work clock, so it is not a correct standalone API for learner equation-selection attempts.
+- Recommended starting policy remains **0.5 evidence + 0.5 material-work exposure** for equation-selection. This matches the existing partial-credit fraction and treats recognition as half-strength learning and half-strength practice work. It is not approved yet; the only remaining user blocker is approval of this fraction/exposure pairing or another value.
+- Add a named equation-selection attempt API; direct problem attempts retain weight 1. Store source attribution on canonical formula records. Keep MCQ evidence in its independent store.
+- Formula replicas are per-device aggregate snapshots. For crash-safe Study resume, add optional processed-event IDs to per-formula/device records and check them before advancing the work clock. Preserve optional fields through v5 replica import/export and validate them. MCQ already stores event IDs; extend its append API to accept stable caller IDs and deduplicate retries.
+- Event IDs must be device-scoped and include session, activity, submission attempt, and canonical formula/question identity. A correction/retry is a new attempt; a refresh replay of the same attempt reuses its ID. Session state is local-only.
 
-### Formula mastery implementation audit
+### Equation-selection generation and validator
 
-- `src/mastery/engine.js` currently implements complexity-derived Beta evidence with lazy exponential discounting against a cumulative material-work clock.
-- A full direct attempt advances the work vector by `complexity / (materialMass * meanComplexity)` for the active material pool and adds one success or failure evidence unit.
-- Existing partial-credit failures add `0.5` failure evidence while still counting one attempt and advancing the full normal work exposure. This is a precedent for fractional evidence, but not necessarily the correct policy for a distinct activity type.
-- `recordRelatedEvidence` already accepts fractional evidence weights, but it does not advance the work clock and is designed for prerequisite transfer, not a learner activity. Reusing it alone would therefore create a mismatch between learning evidence and retention/decay exposure.
-- Mastery records currently aggregate successes, failures, attempts, partialAttempts, and last-work coordinates. Replica validation and portable import/export must remain compatible if activity-attributed counters or weighted event semantics are added.
-- A weighted equation-selection API should validate a finite weight in a documented range, apply the policy consistently to success/failure evidence and material-work exposure, and preserve source attribution (at least equation-selection attempt/success counters) without turning MCQ into formula evidence.
-- Candidate starting point: 0.5 evidence weight and 0.5 material-work cost. This is grounded in the existing partial-credit fraction, but remains a recommendation only; user approval is required before it becomes a product rule.
-- No source code or tests changed during this audit.
+- `generateAutonomousProblem` returns `goalVar`, but `buildProblemOnce` omits it from the public generated-problem object. Expose the terminal target explicitly; never infer it from array order.
+- The same mastery callback currently controls path depth and cognitive fading. Zero mastery requests a one-hop path, so the earlier suggestion to use zero mastery alone for a deep fully visible exercise was incorrect and has been removed. Add a named generation profile separating minimum/requested solution depth, fading policy, statement-goal presentation, and full-given visibility; preserve ordinary generation defaults.
+- Normal statement generation lists all non-faded step targets and can hide constants when mastery is high. Equation-selection must show every required given/input and only the terminal target. Keep `options.mode` (SI/US/MIXED) separate from the exercise profile.
+- Keep numeric system values and reference solution private to learner-facing UI. They may remain internal for diagnostics/ground-truth checks.
+- Proposed pure validator: resolve active SI/US variants as `solveDAG` does; initialize known variables only from explicit visible givens; require exactly one unknown per selected relation; use AST `isolateVariable` without numeric evaluation; record producer/input dependencies; complete only when target(s) are known; reverse-walk from targets and reject selected relations outside the dependency closure. Any valid alternate path passes.
+- Validator returns typed failures (unknown, duplicate, no-new-variable, multiple-unknowns, non-isolatable, incomplete, irrelevant) and has no DOM/mastery side effects. Test alternate routes, wrong order, duplicates, unknowns, non-isolatable relations, target already given, unreachable targets, irrelevant/redundant extras, SI/US variants, multiple targets, and independence from hidden numeric values.
+- Evidence classification recommendation: wrong-order/non-applicable picks are rejected with immediate feedback and are not mastery events; incomplete/abandoned paths emit no formula evidence. Once the target is reached, equations in the reverse dependency closure receive success evidence; selected applicable-but-irrelevant extras receive failure evidence. Corrected submissions are new attempts.
 
-### Next actionable work
+### Study activity adapters, app shell, and persistence
 
-1. Continue CI-003 architecture completion and assess the smallest backward-compatible mastery API/storage evolution.
-2. Keep the single remaining decision under **Blocked** in `TASKS.md`; any commit that raises a user decision must use `QUESTION: CI-003 — <short decision>`.
-3. Do not begin implementation of weighted evidence until the user approves the exact weight and exposure semantics. Independent design and integration-contract work can continue.
+- Add a third top-level Study mode while preserving standalone Problems and MCQ. The current app only persists `problems`/`mcq`; `loadAppMode` and `applyAppMode` need explicit Study handling. The current panels have fixed DOM IDs, so initially activate existing `#view-problem`/`#view-mcq` through adapters instead of requiring a renderer rewrite.
+- Adapter lifecycle: `prepare`, `mount`, `snapshot`, `pause`, `resume`, `dispose`; callbacks `onProgress`, `onComplete`, `onSkip`. The orchestrator alone advances the queue. Results retain native per-type metrics; never blend incomparable scores.
+- Problem view completion is all non-faded steps answered. Reveals currently count as failed/answered and must remain visible in result metrics. Skipping/abandoning must not penalize untouched steps. `app.js` currently persists the problem only in Problems mode; Study mode must also persist it and load the topic from the immutable plan, not current global selection. Generate Next must call the Study adapter in Study mode but keep existing standalone behavior.
+- `getSelectedTopics()` changes the active formula mastery material pool from global topic selection. A running Study session must configure that pool from its snapshotted topics. Switching to standalone pauses Study and restores the global pool; resuming restores the plan pool. Global scope changes outside Study affect future sessions only.
+- MCQ Study can start supplied blocks through `startNewMcqBatch(customItems)`, but completion always shows standalone summary and there is no callback. Add an explicit mixed-session completion hook; preserve standalone summary/retry and keep Exam standalone initially. MCQ question mastery is recorded immediately on answer selection, so restore must not replay it.
+- Custom MCQ bank IDs are title slugs and same-ID imports overwrite IndexedDB content. Resume records need stable bank/question IDs, option-index projection, and source fingerprints; changed/deleted content triggers explicit recovery rather than silent substitution. Do not duplicate entire banks in the session.
+- A dedicated versioned localStorage session envelope stores immutable plan/scope, materialized queue, cursor, current adapter snapshot, outcomes, status, and timestamps. Queue order is materialized once and authoritative after refresh. Problem activity links to existing problem-session storage; MCQ stores IDs/permutation/answer state; equation selection stores ordered IDs/validator state.
+- Restore interrupted sessions paused with explicit Resume/End. Switching to standalone pauses/checkpoints; returning offers Resume/End. Starting another session while one is paused/active requires explicit replacement. Missing sources preserve the queue and offer skip/replace. Corrupt session data is never silently overwritten.
+- Recipe rounds are the initial length unit (e.g. 1–4). Adaptive scheduling may reorder only the materialized tokens allowed by the user's recipe; quotas cannot change and starvation is prohibited. Skip/early-end preserves existing submitted evidence but creates none for untouched material.
 
-### Weighted-evidence API and replica-compatibility design note
+### User task inbox and archive rules
 
-- The current mastery replica record is an aggregate snapshot per canonical formula and device, not an append-only event stream. `validateMasteryReplicas` requires the current core counters and `lastWorkVector`; unknown optional fields are currently tolerated by the validator.
-- A minimal additive design is therefore possible without immediately changing the portable payload version: add optional source counters (for example equation-selection attempts/successes/failures) to each formula record, default them to zero when reading older records, validate them as non-negative safe integers when present, and sum them across device shards in `aggregateRecord`.
-- Introduce an explicit weighted-attempt API rather than making all callers pass arbitrary weights. It should require a named evidence source, validate the configured weight, increment ordinary attempts once, add `weight` to success/failure evidence (or the existing partial-credit fraction multiplied by `weight`), and scale the material-work increment by the approved exposure factor.
-- Existing direct problem attempts retain weight 1 and current behavior. Equation-selection records use the approved fractional weight. MCQ remains in its existing separate store and is never routed through formula evidence.
-- Because replica snapshots replace a device's prior revision rather than summing same-device imports, source counters remain naturally idempotent under the current merge model. Older v5 snapshots lacking the optional counters can be normalized to zero.
-- This is a proposed compatibility shape, not an approved implementation. The exact evidence and exposure weights remain the only policy blocker. Confirm tests around strict record shape, replica validation, legacy migration, import/export round trips, and cross-device aggregation before implementation.
+- The user requested routine conversation archive condensation and clean inbox handling. Both are permanent rules: review the archive every resumed session; consolidate at ~10 substantive entries or 10,000 net new characters, whichever first (or sooner if repetition harms navigation); preserve decisions, blockers, unique findings, and exact verification evidence. Remove completed inbox lines and record them under Done; never silently drop partial tasks.
+- The `## User task inbox` is currently empty. Rules were propagated to `TASKS.md` and canonical `docs/continuous-improvement-protocol.md`.
 
-## Archive and task-board handoff verification (2026-11-30)
+### Relevant commits
 
-- Condensed the initial repository/early engineering history into a single executive historical summary near the top of this file, retaining detailed later milestone records. This reduced the archive from 161,548 to 123,529 characters at the condensation commit (38,019 characters removed); subsequent current-session notes are retained at the end.
-- Task-board updates: initial decision/question commit `2b2a34be5770e41b0ae04d872e84afd067d3856e`; design-default commit `c03003ed0a4e251da30bfe329194cb241931d9fe`; weighted-mastery contract note commit `de1befe89bce0ec2a3b2c70260c604b505efaa4c3`.
-- Conversation archive commits: condensation/decision `9ea6b04e0a4835b350c36b8cf77976966a9211ee`; study-session defaults/mastery audit `c9f6cb6b2b6443c8f8b681846cfd247884d097d9`; compatibility design `b54b3bfc309dfae016168c8bc2fecb5ef6ee4eba`.
-- Canonical main protocol update: `1b0b27df6e9bcad95df3955c574128d822e86e10` (documentation-only; no tests run or required).
-- Re-read `TASKS.md`, `conversation.md`, and `docs/continuous-improvement-protocol.md` after changes. Confirmed the B decision, remaining 0.5-weight/exposure question, design defaults, archive-routing rule, no-voluntary-stop rule, and standardized `QUESTION: <TASK-ID> — <short decision>` convention are present.
-- CI-003 remains in progress with one explicit user decision under **Blocked**. No executable code or tests were changed. Next work can continue on the non-blocked activity/session adapter and persistence contract while awaiting the exact evidence/exposure fraction.
-
-## User task inbox processing — archive and intake maintenance (2026-11-30)
-
-Processed both entries from `## User task inbox`:
-
-1. **Routine conversation archive condensation:** established a recurring maintenance rule. Review the archive at every resumed session; consolidate after approximately 10 substantive new entries or 10,000 net new characters, whichever occurs first, and sooner if repetition harms navigation. Preserve active decisions, blockers, architecture invariants, unique findings, and exact verification evidence. Keep a concise current-state summary near the top and dated milestone detail below.
-2. **Remove completed inbox lines:** established inbox hygiene. Completed entries are removed from the intake area and preserved under `Done` with action/evidence; partially complete items stay visible or are promoted to tracked task sections.
-
-Both inbox lines were removed after their rules were propagated to `TASKS.md` and canonical `docs/continuous-improvement-protocol.md` on main. Task-board commit: `6e75ac76bbdbf82cc50b056a54754032ec14f03a`. Main protocol commit: `70b7e18faa8344d4d66b54cd4bd4dbddc4248a93`. These are documentation-only changes; no tests were run or required.
-
-## Study activity integration contract — source audit (2026-11-30, continued)
-
-### Source facts confirmed
-
-- The app shell currently has two persisted top-level modes (`problems` and `mcq`) and two fixed activity panels (`#view-problem`, `#view-mcq`). `problem_view.js` binds to fixed IDs within the problem panel; `mcq_view.js` renders its own `#mcq-stage` inside the MCQ panel. Neither renderer currently exposes a generic mount-root contract. This supports an additive Study mode that activates the existing panels through adapters before considering a broader renderer rewrite.
-- The problem view dispatches `bsme:problem-session-changed` on draft input, accepted answers, and revealed steps. `app.js` persists the active generated problem from that event. Non-faded solution steps expose `isAnswered`; reveals also mark a step answered and currently record failure evidence. The Study adapter can detect completion when every non-faded step is answered, but must report reveals distinctly and never convert skip/abandon into failure evidence.
-- The existing Generate Next Problem button is bound by `app.js` to `generateNewProblem()`. In Study mode that action needs an explicit activity callback to advance the orchestrator; standalone Problems mode must keep its existing action.
-- MCQ Study mode can start pre-materialized blocks through `startNewMcqBatch(customItems)`. Its last Next action calls `finishSession()`, which unconditionally renders the standalone MCQ summary. There is no completion callback. Add an explicit mixed-session completion hook while preserving the standalone summary/retry flow.
-- MCQ Study records question mastery immediately on option selection (`recordQuestionAttempt`), not when the block summary is shown. The mixed adapter must preserve that timing and avoid replaying mastery when restoring an answered question. Exam mode remains standalone in the first integration.
-- `buildSessionItems` shuffles option order while deriving the correct letter. A compact resumable block should persist stable bank/question IDs plus the option permutation and answer state, then reconstruct content from repository/IndexedDB. It should not duplicate imported bank contents.
-- MCQ event IDs are currently generated from device/revision, with no caller-provided idempotency key. A crash between mastery write and session checkpoint could lose or duplicate an attempt during recovery. A robust resume guarantee needs stable activity/question attempt IDs accepted by the MCQ storage append path and deduplicated across retries.
-- `problem_session.js` is versioned and persists the full current problem including solution progress; Study state should reference this existing record rather than copy the graph into its own queue. The Study envelope needs its own version, immutable plan/scope snapshot, materialized queue, cursor, outcomes, current adapter snapshot, and recoverable status.
-- A session queue must be materialized once and treated as authoritative after refresh. Store stable source identities and activity IDs; don't reshuffle/recompute the queue on resume. Restore interrupted sessions paused and require explicit Resume / End. Missing/deleted custom banks must produce an explicit recovery path without silently deleting the activity.
-
-### Adapter contract now captured in TASKS.md
-
-- Lifecycle: `prepare`, `mount`, `snapshot`, `pause`, `resume`, `dispose`; callbacks `onProgress`, `onComplete`, `onSkip`. The orchestrator alone advances the queue; adapter completion must be idempotent.
-- Normalized outcomes retain activity type and native metrics. Do not average problem-step, MCQ-question, and equation-path scores into one synthetic percentage.
-- Problem adapter links to existing problem persistence and completion state; MCQ adapter wraps short Study blocks with a completion callback and ID-based restore; equation-selection adapter owns ordered picks and pure graph validation.
-- The dedicated Study session envelope is separate from problem localStorage state and MCQ IndexedDB banks. Evidence-bearing activities need idempotent event IDs before the product can promise exact recovery semantics.
-- The equation validator should reuse the solver's active SI/US variant resolution and AST `isolateVariable` contract, but should be a pure function without DOM or mastery side effects. Reverse dependency closure is needed to reject selected equations that do not contribute to the requested target.
-
-### Task-board and protocol updates
-
-- Processed both user inbox entries: archive condensation is now routine (review every resumed session; consolidate at ~10 substantive entries or 10,000 net new characters, whichever first, or sooner if needed); completed inbox lines are removed and preserved under Done.
-- Task board commit for inbox rules: `6e75ac76bbdbf82cc50b056a54754032ec14f03a`.
-- Canonical main protocol commit: `70b7e18faa8344d4d66b54cd4bd4dbddc4248a93`.
-- Replaced the stale exploratory UX decision list in `TASKS.md` with the settled defaults: short MCQ blocks, ordered equation selection, fixed recipes by default, optional bounded adaptive scheduling, separate MCQ mastery, and optional editable presets.
-- Task board commit for adapter/persistence contract: `00b4a5020950057d17b167b528a2e0bc2e1d819f`.
-- No executable code or tests changed. CI-003 remains design-only pending its remaining weighted formula-evidence/exposure policy decision and completion of the graph/evidence and resume design contracts.
-
-### Equation-selection generation coupling discovered (corrects an earlier proposal)
-
-- A deeper read of `problem_gen.js` exposed a critical coupling: the same mastery callback drives both requested path depth (`determineGraphDistance`) and cognitive fading (`pruneSolutionPath`). At zero mastery the requested path depth is one hop. Therefore the earlier suggestion to use a zero-mastery/fading-disabled policy was incorrect and has been replaced in `TASKS.md`; do not implement that approach.
-- Correct architecture: add an explicit generation profile that controls requested/minimum graph depth independently from mastery-based selection and fading. Fading must be independently disableable for equation-selection without spoofing a student's mastery. Preserve ordinary problem generation's current default behavior.
-- `generateAutonomousProblem` returns `goalVar`, but `buildProblemOnce` omits it from the public problem object. Add it explicitly as a stable target field.
-- The current statement builder receives all non-faded solution target variables. If fading is disabled, that would reveal intermediate deliverables. Equation-selection needs a terminal-only statement-goal policy: show the generated givens and only the terminal goal variable.
-- Keep the generated numeric system and reference solution private; they may support internal validation/diagnostics, but the learner should see no hidden numeric solution or preselected equation chain.
-- Task-board commit for this correction and explicit generation contract: `bac90088a564db8a06394426fafd4325b16390f8`.
-- This is a source/design correction only. No source files or tests were changed.
-
-### Equation-path validator contract — design work continued
-
-- Specified a pure `validateEquationPath` contract in `TASKS.md`. It resolves active SI/US relation variants the same way as `solveDAG`, starts only from explicit givens, uses AST `isolateVariable` to verify algebraic isolatability without numeric evaluation, and accepts any ordered dependency-valid path to the target.
-- Each accepted relation produces exactly one previously unknown variable. The validator records producer/input dependencies, then walks backward from target(s) and rejects any selected relation outside the target dependency closure. This handles alternate valid paths while preventing irrelevant or redundant selections.
-- The validator is isolated from DOM and mastery storage. UI toggles/reorders are provisional; evidence is committed once per submitted attempt and attributed to canonical mastery identity. The submitted-invalid/incomplete-path evidence classification still needs a deterministic policy and tests; do not infer it ad hoc during implementation.
-- Added typed failure categories and a validator test matrix covering one/multi-step, alternate path, system variants, wrong order, duplicate/unknown IDs, zero/multiple unknowns, non-isolatable equations, target already given, unreachable target, irrelevant/redundant relations, multiple targets, and independence from hidden numeric values.
-- Task-board commit: `688070e818033bc695f07335e78b0177a061255a`.
-
-### Study plan, recipes, and scheduler semantics
-
-- Refined the quick-start length control to use recipe rounds initially rather than promise an inaccurate minute estimate across problem/MCQ/equation activities. The user sees the recipe makeup and chooses 1–4 rounds; detailed counts/order remain one level deeper.
-- Proposed editable recipes: Balanced Mix (Problem → Equation Selection → MCQ block); Recall → Choose → Apply (MCQ block → Equation Selection → Problem); and single-type focus recipes. Default MCQ block size is 5 as a starting point, editable in advanced controls.
-- Fixed order is default. Optional adaptive mode may only reorder the exact materialized activity tokens permitted by user-selected counts; it cannot change quotas, starve a type, or override an explicitly fixed sequence. Materialize and persist the queue once with a seed; on resume, the persisted queue is authoritative.
-- Defined the session envelope around an immutable plan/scope snapshot, stable activity IDs, materialized queue, cursor, adapter snapshot, outcomes, status, and timestamps. Session summary reports native metrics by type and does not blend incomparable scores.
-- Skip/early-end semantics preserve existing evidence without inventing penalties: answered problem steps and MCQ answers retain their own evidence; untouched steps/questions receive none; equation-selection picks remain provisional until submission. Finish-early leaves remaining queue entries unattempted.
-- Task-board commit: `6045df6cba1db8b94db90e4fea070e28ac8c4c8b`.
-
-- Follow-up generation-profile refinement: ordinary problem statements can hide constants when mastery is high. Equation-selection must show every required given/input to the learner and initialize the validator from exactly that visible set. Keep `options.mode` (SI/US/MIXED unit system) independent from the named exercise profile, which separately controls minimum solution depth, fading, terminal-only goal presentation, and full-given visibility. Task-board commit: `20b798e0d60bae61f97d9d1f7920ec09e65226cb`.
-
-- MCQ resume audit refinement: custom bank IDs are derived from the bank title slug, and `saveCustomSetFromFile` overwrites an existing same-ID record in IndexedDB. Therefore `setId/questionId` alone is insufficient to guarantee source continuity. Persist a stable per-question source fingerprint with the option-index projection; on restore, detect overwritten/changed source content and offer explicit recovery instead of silently substituting a new question. Task-board commit: `3cfa099737c5cf3d4fde83bfe277cc7ab7ea2384`.
-
-- Study-mode persistence/scope refinement: the current app only saves `problem_session.js` when `appMode === "problems"`; Study mode must persist the active ProblemActivity too. Restoring a problem must resolve the topic from the immutable plan, not current global selection. `getSelectedTopics()` also changes the formula mastery material pool based on mutable global topic selection, so active Study sessions must freeze/configure the pool from their plan scope and prevent/defer selector changes until the session is paused/ended. Restore the standalone selected-scope pool when returning to standalone Problems. Task-board commit: `d93a399ae43c2fbc618d49c2033bad33fbd608fb`.
-
-- Additional Study shell audit: `loadAppMode()` currently restores only `mcq` or defaults to `problems`, while `applyAppMode()` treats every non-MCQ value as Problems. Study mode needs explicit persisted restore/setup/resume handling. The MCQ bank selector is currently visible only in MCQ mode; make it available in Study setup and lock/defer scope changes during an active session. The `MASTERY_CHANGED_EVENT` listener also branches only between MCQ and formula mastery; Study mode must route sidebar refresh according to the active adapter's evidence domain (or safely update both). Task-board commit: `a7f2f5c4bcfd51b2defc36d1930ca51e36bf75ea`.
-
-- Study navigation semantics: switching to standalone Problems/MCQ pauses and checkpoints the Study session; it does not abandon it or leave timers/activity running. Returning to Study offers Resume / End. While outside Study, users may adjust global scopes for future sessions, but the paused plan remains immutable; standalone mode uses the current global material pool, and Resume restores the plan's topic pool and exact cursor. Starting another Study session while one is paused/active requires explicit replacement/end confirmation. Reload restores the Study setup/resume screen rather than generating a new problem. Task-board commit: `52ae75bbac42bf3f5af6c1c7d02391e006f46b95`.
-
-- Idempotent evidence design refinement: MCQ already stores per-attempt event IDs in its per-device event list, so its append API can accept a caller-supplied device-scoped idempotency ID and deduplicate refresh retries while retaining generated IDs for standalone use. Formula mastery stores aggregate counters, so resumable Study formula attempts need an optional processed-event-ID ledger per formula/device record; check it before advancing the material-work clock and preserve it through v5 replica import/export. Event IDs must include session, activity, submission-attempt, and canonical formula identity so correction retries remain new attempts while refresh replay is idempotent. Task-board commit: `2b939e447fcb706e05cfea5606f986a780a3d59e`.
-
-### Equation-selection formula-evidence classification — recommended default
-
-- Resolved the previously open scoring mechanics as a design default: during path construction, non-applicable/wrong-order selections are rejected with immediate feedback and are not mastery events; the student may reorder and retry. No formula evidence is emitted for an incomplete or abandoned path.
-- Once the target is reached, reverse dependency closure identifies which selected equations contribute to the target. Contributing equations receive success evidence; selected but applicable irrelevant extras receive failure evidence. A correction/resubmission is a new attempt with a new event ID.
-- This keeps formula recognition evidence distinct from ordering mistakes, avoids penalizing unfinished/untouched material, accepts valid alternate paths, and still penalizes irrelevant equation selection when the learner submits a completed path.
-- Added regression requirements for wrong-order correction, alternate paths, irrelevant extras, incomplete/abandoned paths, and corrected resubmissions. Task-board commit: `05502e6b6af1fe846fc936ff6bc138998be4300c`.
+- Task-board commits: `2b2a34be5770e41b0ae04d872e84afd067d3856e`, `c03003ed0a4e251da30bfe329194cb241931d9fe`, `de1befe89bce0ec2a3b2c70260c604b505efaa4c3`, `4d087c39192c3518558c47f75cc8b1a32d9fef3e`, `6e75ac76bbdbf82cc50b056a54754032ec14f03a`, `00b4a5020950057d17b167b528a2e0bc2e1d819f`, `bac90088a564db8a06394426fafd4325b16390f8`, `688070e818033bc695f07335e78b0177a061255a`, `6045df6cba1db8b94db90e4fea070e28ac8c4c8b`, `20b798e0d60bae61f97d9d1f7920ec09e65226cb`, `3cfa099737c5cf3d4fde83bfe277cc7ab7ea2384`, `d93a399ae43c2fbc618d49c2033bad33fbd608fb`, `a7f2f5c4bcfd51b2defc36d1930ca51e36bf75ea`, `52ae75bbac42bf3f5af6c1c7d02391e006f46b95`, `2b939e447fcb706e05cfea5606f986a780a3d59e`, `05502e6b6af1fe846fc936ff6bc138998be4300c`.
+- Conversation commits: `9ea6b04e0a4835b350c36b8cf77976966a9211ee`, `c9f6cb6b2b6443c8f8b681846cfd247884d097d9`, `b54b3bfc309dfae016168c8bc2fecb5ef6ee4eba`, `aa28d5c36181d59cdb287c6166d1ab6de8eed8de`, `72e0d8dfe8b151efbad4074bb27fe55888fe111f`, `eb8803b771ce498197fe78ad01b20a396a011568`, `616b12a08ee32b978dda1764bb67e3fce847f006`, `64681eb7278324c25a843fa0f60cf8145a8bc552`, `9dac2342379197c20f03cdf8542957a18292962a`, `0fe198e55bbe5b9ab33bb9752534025617eeb696`, `977abd7162018a26c5918e25fc1711b7e31a4080`, `1c9269f71676b24aab6d31b82b7e50991e986177`, `91c6dab960a18ba334145ecf4262a4b859650712`, `3aa046f2f81b23ca68040dd4f980c72507fcaf7d`, `5ddb84e297158abf58a650b4b415ba5d43cfe001`.
+- Canonical main protocol commits: `1b0b27df6e9bcad95df3955c574128d822e86e10` and `70b7e18faa8344d4d66b54cd4bd4dbddc4248a93`.
+- No executable code or tests changed during this design/audit cycle. Documentation-only changes required no tests. CI-003 remains design-only; exact equation-selection evidence and work-exposure weight remains the sole user decision blocker.
