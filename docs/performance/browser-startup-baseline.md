@@ -4,17 +4,20 @@ Measured on 2026-12-01 using GitHub Actions Linux + Chromium with 4× CPU thrott
 
 | Metric | Desktop 1365×900 median | Desktop p95 | Mobile 390×844 median | Mobile p95 |
 |---|---:|---:|---:|---:|
-| DOMContentLoaded | 559 ms | 1,703 ms | 652 ms | 1,588 ms |
-| Load event | 564 ms | 1,708 ms | 653 ms | 1,593 ms |
-| App ready | 717 ms | 1,800 ms | 718 ms | 1,632 ms |
-| Custom MCQ manifests ready | 684 ms | 1,769 ms | 694 ms | 1,608 ms |
-| Topic tree initialized | 701 ms | 1,786 ms | 702 ms | 1,619 ms |
-| First contentful paint | 216 ms | 244 ms | 192 ms | 232 ms |
-| Largest contentful paint | 228 ms | 1,680 ms | 192 ms | 1,676 ms |
-| Sidebar tree ready | 1,344 ms | 1,912 ms | 1,250 ms | 1,562 ms |
-| Long-task total | 450 ms | 593 ms | 371 ms | 625 ms |
-| Long-task maximum | 204 ms | 231 ms | 241 ms | 329 ms |
-| JS heap used | 6.15 MB | 6.39 MB | 5.23 MB | 6.04 MB |
+| DOMContentLoaded | 825 ms | 1,892 ms | 959 ms | 1,820 ms |
+| Load event | 831 ms | 1,899 ms | 967 ms | 1,826 ms |
+| App ready | 880 ms | 2,162 ms | 1,069 ms | 1,932 ms |
+| Custom MCQ manifests ready | 850 ms | 2,102 ms | 1,035 ms | 1,902 ms |
+| Topic tree initialized | 862 ms | 2,127 ms | 1,045 ms | 1,913 ms |
+| First contentful paint | 304 ms | 388 ms | 316 ms | 340 ms |
+| Largest contentful paint | 388 ms | 960 ms | 316 ms | 340 ms |
+| Sidebar tree ready | 1,734 ms | 1,758 ms | 1,679 ms | 2,147 ms |
+| Long-task total | 749 ms | 856 ms | 855 ms | 909 ms |
+| Long-task maximum | 291 ms | 352 ms | 360 ms | 390 ms |
+| JS heap used | 6.07 MB | 6.34 MB | 6.28 MB | 6.68 MB |
+
+
+The table above is from PR verification run #46526674226. The earlier diagnostic run #46526149537 measured app-ready medians of 717 ms desktop / 718 ms mobile and sidebar-ready medians of 1,344 ms / 1,250 ms. The difference between five-run samples is material, so use repeated workflow distributions and avoid fixed pass/fail thresholds until runner variance is better characterized.
 
 ## Interpretation
 
