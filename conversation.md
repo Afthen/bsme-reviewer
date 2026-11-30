@@ -13,6 +13,7 @@
 - Keep all substantive project communication in these two files. The user wants concise, minimal chat updates to keep active work visible and the conversation active; use chat only for brief keepalive pointers and to direct the user to a newly committed Blocked question. Do not flood the chat with per-microtask narration.
 - Treat the work as a long-horizon maintenance programme. Make incremental, reviewable changes; do not perform broad speculative rewrites.
 - During implementation, run only relevant targeted tests. Run full tests and repository-wide audits at meaningful completion points.
+- Keep plans and logs lean: capture durable decisions, constraints, material findings, implementation changes, and verification only. Avoid repeated status narration and elaborate plans for routine micro-tasks; prioritize implementation and tests.
 - Preserve independent topic definitions where their engineering assumptions or physical regimes genuinely differ. Refactor avoidable repeated scaffolding and common behavior.
 
 ## User's standing requirements
