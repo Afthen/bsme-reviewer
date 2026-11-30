@@ -27,7 +27,7 @@ export const FLAT_PLATE_SOLAR_VARS_DB = Object.freeze({
   T_sky: { name: "Effective Sky Absolute Temperature", symbol: "T_{sky}", dimension: DIMENSIONS.TEMPERATURE, unit: "K" },
   T_air: { name: "Ambient Air Absolute Temperature", symbol: "T_{air}", dimension: DIMENSIONS.TEMPERATURE, unit: "K" },
   h: { name: "Convection Heat-Transfer Coefficient", symbol: "h", dimension: DIMENSIONS.HEAT_TRANSFER_COEFF, unit: "W/(m^2*ΔK)" },
-  sigma: { name: "Stefan-Boltzmann Constant", symbol: "\\sigma", dimension: DIMENSIONS.STEFAN_BOLTZMANN, unit: "W/(m^2*K^4)", isConstant: true, display: "5.67 × 10⁻⁸" },
+  sigma: { name: "Stefan-Boltzmann Constant", symbol: "\\sigma", dimension: DIMENSIONS.STEFAN_BOLTZMANN, unit: "W/(m^2*ΔK^4)", isConstant: true, display: "5.67 × 10⁻⁸" },
   q_gain: { name: "Absorbed Solar Energy Flux", symbol: "\\dot{q}_{gain}", dimension: DIMENSIONS.IRRADIANCE, unit: "W/m^2" },
   q_rad: { name: "Net Radiative Heat-Loss Flux", symbol: "\\dot{q}_{rad}", dimension: DIMENSIONS.IRRADIANCE, unit: "W/m^2" },
   q_conv: { name: "Convective Heat-Loss Flux", symbol: "\\dot{q}_{conv}", dimension: DIMENSIONS.IRRADIANCE, unit: "W/m^2" },
