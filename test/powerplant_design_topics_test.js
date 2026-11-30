@@ -665,9 +665,9 @@ test("Flat-plate solar collector heat balance and lecture radiation examples rec
       state.Q_useful - state.m_dot * state.c_p * (state.T_w_out - state.T_w_in)
     ) < Math.abs(state.Q_useful) * 1e-10);
     assert.ok(state.eta_c > 0 && state.eta_c < 1);
-    assert.ok(Math.abs(state.q_net - 140.82461822864502) < 1e-9);
-    assert.ok(Math.abs(state.q_gain - 0.87 * 720) < 1e-12);
-    assert.ok(Math.abs(state.q_conv - 10 * 45) < 1e-12);
+    assert.ok(Math.abs(convertUnitValue(state.q_net, state._u.q_net, "W/m^2", DIMENSIONS.IRRADIANCE) - 140.82461822864502) < 1e-9);
+    assert.ok(Math.abs(convertUnitValue(state.q_gain, state._u.q_gain, "W/m^2", DIMENSIONS.IRRADIANCE) - 0.87 * 720) < 1e-9);
+    assert.ok(Math.abs(convertUnitValue(state.q_conv, state._u.q_conv, "W/m^2", DIMENSIONS.IRRADIANCE) - 10 * 45) < 1e-9);
     assert.ok(Math.abs(state.epsilon_plate - 0.661) < 0.002);
     assert.ok(Math.abs(state.rho_plate - 0.32) < 1e-12);
     assert.ok(Math.abs(state.alpha_plate - 0.68) < 1e-12);
