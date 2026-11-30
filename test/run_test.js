@@ -1097,6 +1097,22 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     assert.equal(result.teeth, 23);
   });
 
+  test("Neatification backtracks paired givens when their nearest clean values conflict", () => {
+    const varsDb = {
+      a: { unit: "mm", dimension: "Length", typical: [35, 40], domain: { min: 0, minInclusive: false } },
+      b: { unit: "mm", dimension: "Length", typical: [35, 40], domain: { min: 0, minInclusive: false } }
+    };
+    const topic = {
+      id: "neatification-paired-ordering",
+      constraints: [{ left: "b", operator: "<", rightVariable: "a" }]
+    };
+    const state = { a: 35.2, b: 34.9, _u: { a: "mm", b: "mm" } };
+    const result = snapProblemGivens(state, ["a", "b"], varsDb, topic);
+    assert.equal(result.a, 35.5);
+    assert.equal(result.b, 35);
+    assert.ok(result.b < result.a);
+  });
+
   test("Spur-gear tooth counts remain integral after snapping and recomputation", () => {
     for (const [mode, seed] of [["SI", 5], ["MIXED", 2], ["MIXED", 5]]) {
       const mastery = seed % 3 === 0 ? 0 : seed % 3 === 1 ? 0.5 : 0.9;
