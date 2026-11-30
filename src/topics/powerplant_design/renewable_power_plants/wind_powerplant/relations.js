@@ -423,5 +423,3 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
 
   return Object.freeze([...compileRelations(items), ...referenceEntities]);
 }
-
-export const WIND_POWER_RELATIONS = createWindPowerRelations();

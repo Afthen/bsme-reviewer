@@ -112,5 +112,3 @@ export function createWindPowerVarsDb(intervalCount = 12) {
     power_ratio_A_B: { name: "Wind Power Potential Ratio, A to B", symbol: "\\dot W_A/\\dot W_B", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless" }
   });
 }
-
-export const WIND_POWER_VARS_DB = createWindPowerVarsDb();

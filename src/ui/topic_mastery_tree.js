@@ -3,7 +3,6 @@ import {
   summarizeMasteryMaterial,
   combineMasterySummaries
 } from "../mastery/aggregation.js";
-export { getOklabMasteryColor } from "./mastery_colors.js";
 
 /**
  * src/ui/topic_mastery_tree.js
@@ -380,9 +379,4 @@ export function updateTopicMasteryTree(options = {}) {
 export function openTopicMasteryTree() {
   document.getElementById("sidebar-drawer")?.classList.add("open");
   document.getElementById("sidebar-overlay")?.classList.add("active");
-}
-
-export function closeTopicMasteryTree() {
-  document.getElementById("sidebar-drawer")?.classList.remove("open");
-  document.getElementById("sidebar-overlay")?.classList.remove("active");
 }

@@ -4,7 +4,8 @@
     "app.js",
     "test/**/*.js",
     "scripts/**/*.js",
-    "src/topics/**/index.js"
+    "src/topics/**/index.js",
+    "src/mastery/index.js"
   ],
   "project": [
     "src/**/*.js"
