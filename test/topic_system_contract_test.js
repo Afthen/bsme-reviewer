@@ -13,9 +13,7 @@ const TOPIC_IDS = [
   "hvac_bypass_air",
   "powerplant_design_diesel_cycle",
   "powerplant_design_diesel_engine",
-  "powerplant_design_diesel_heat_balance",
-  "pv_thin_walled_cylinders",
-  "pv_thin_walled_spheres"
+  "powerplant_design_diesel_heat_balance"
 ];
 
 test("SI-first topic generators project the same ground truth into SI and US", async () => {
@@ -46,4 +44,128 @@ test("SI-first topic generators project the same ground truth into SI and US", a
       );
     }
   }
+});
+
+
+function close(actual, expected, label) {
+  const tolerance = Math.max(1e-8, Math.abs(expected) * 1e-8);
+  assert.ok(
+    Number.isFinite(actual) && Math.abs(actual - expected) <= tolerance,
+    `${label}: expected ${expected}, received ${actual}`
+  );
+}
+
+function inUnit(system, key, unit) {
+  return convertUnitValue(system[key], system._u[key], unit);
+}
+
+function verifyCylinder(system) {
+  const D_i = inUnit(system, "D_i", "mm");
+  const t = inUnit(system, "t", "mm");
+  const c_a = inUnit(system, "c_a", "mm");
+  const L = inUnit(system, "L", "mm");
+  const p_i = inUnit(system, "p_i", "MPa");
+  const E = convertUnitValue(inUnit(system, "E", "GPa"), "GPa", "MPa");
+  const S_y = inUnit(system, "S_y", "MPa");
+  const nu = inUnit(system, "nu", "dimless");
+
+  const r_i = D_i / 2;
+  const r_o = r_i + t;
+  const D_o = 2 * r_o;
+  const D_m = (D_i + D_o) / 2;
+  const t_nom = t + c_a;
+  const sigma_h = p_i * r_i / t;
+  const sigma_L = p_i * r_i / (2 * t);
+  const tau_max_in = (sigma_h - sigma_L) / 2;
+  const tau_max = sigma_h / 2;
+  const F_L = convertUnitValue(p_i * Math.PI * r_i ** 2, "N", "kN");
+  const delta_D = D_i * (sigma_h - nu * sigma_L) / E;
+  const delta_L = L * (sigma_L - nu * sigma_h) / E;
+  const n_s = S_y / sigma_h;
+  const sigma_allow = S_y / n_s;
+
+  close(inUnit(system, "r_i", "mm"), r_i, "cylinder inner radius");
+  close(inUnit(system, "r_o", "mm"), r_o, "cylinder outer radius");
+  close(inUnit(system, "D_o", "mm"), D_o, "cylinder outer diameter");
+  close(inUnit(system, "D_m", "mm"), D_m, "cylinder mean diameter");
+  close(inUnit(system, "t_nom", "mm"), t_nom, "cylinder nominal thickness");
+  close(inUnit(system, "sigma_h", "MPa"), sigma_h, "cylinder hoop stress");
+  close(inUnit(system, "sigma_L", "MPa"), sigma_L, "cylinder longitudinal stress");
+  close(inUnit(system, "tau_max_in", "MPa"), tau_max_in, "cylinder in-plane maximum shear");
+  close(inUnit(system, "tau_max", "MPa"), tau_max, "cylinder maximum shear");
+  close(inUnit(system, "F_L", "kN"), F_L, "cylinder longitudinal force");
+  close(inUnit(system, "delta_D", "mm"), delta_D, "cylinder diameter change");
+  close(inUnit(system, "delta_L", "mm"), delta_L, "cylinder longitudinal change");
+  close(inUnit(system, "n_s", "dimless"), n_s, "cylinder safety factor");
+  close(inUnit(system, "sigma_allow", "MPa"), sigma_allow, "cylinder allowable stress");
+}
+
+function verifySphere(system) {
+  const D_i = inUnit(system, "D_i", "mm");
+  const t = inUnit(system, "t", "mm");
+  const c_a = inUnit(system, "c_a", "mm");
+  const p_i = inUnit(system, "p_i", "MPa");
+  const E = convertUnitValue(inUnit(system, "E", "GPa"), "GPa", "MPa");
+  const S_y = inUnit(system, "S_y", "MPa");
+  const nu = inUnit(system, "nu", "dimless");
+
+  const r_i = D_i / 2;
+  const r_o = r_i + t;
+  const D_o = 2 * r_o;
+  const D_m = (D_i + D_o) / 2;
+  const t_nom = t + c_a;
+  const sigma_s = p_i * r_i / (2 * t);
+  const tau_max = sigma_s / 2;
+  const F_sep = convertUnitValue(p_i * Math.PI * r_i ** 2, "N", "kN");
+  const delta_D = D_i * sigma_s * (1 - nu) / E;
+  const n_s = S_y / sigma_s;
+  const sigma_allow = S_y / n_s;
+
+  close(inUnit(system, "r_i", "mm"), r_i, "sphere inner radius");
+  close(inUnit(system, "r_o", "mm"), r_o, "sphere outer radius");
+  close(inUnit(system, "D_o", "mm"), D_o, "sphere outer diameter");
+  close(inUnit(system, "D_m", "mm"), D_m, "sphere mean diameter");
+  close(inUnit(system, "t_nom", "mm"), t_nom, "sphere nominal thickness");
+  close(inUnit(system, "sigma_s", "MPa"), sigma_s, "sphere membrane stress");
+  close(inUnit(system, "tau_max", "MPa"), tau_max, "sphere maximum shear");
+  close(inUnit(system, "F_sep", "kN"), F_sep, "sphere separation force");
+  close(inUnit(system, "delta_D", "mm"), delta_D, "sphere diameter change");
+  close(inUnit(system, "n_s", "dimless"), n_s, "sphere safety factor");
+  close(inUnit(system, "sigma_allow", "MPa"), sigma_allow, "sphere allowable stress");
+}
+
+test("thin-walled cylinder preserves independent SI and US source inputs", async () => {
+  const topic = await loadTopic("pv_thin_walled_cylinders");
+  const si = topic.createSystem({ sys: "SI" });
+  const us = topic.createSystem({ sys: "US" });
+
+  close(si.D_i, 2000, "SI cylinder source diameter");
+  close(us.D_i, 72, "US cylinder source diameter");
+  close(si.p_i, 1.8, "SI cylinder source pressure");
+  close(us.p_i, 300, "US cylinder source pressure");
+  close(si.E, 200, "SI cylinder source modulus");
+  close(us.E, 29000, "US cylinder source modulus");
+  close(si.S_y, 260, "SI cylinder source yield strength");
+  close(us.S_y, 38, "US cylinder source yield strength");
+
+  verifyCylinder(si);
+  verifyCylinder(us);
+});
+
+test("thin-walled sphere preserves independent SI and US source inputs", async () => {
+  const topic = await loadTopic("pv_thin_walled_spheres");
+  const si = topic.createSystem({ sys: "SI" });
+  const us = topic.createSystem({ sys: "US" });
+
+  close(si.D_i, 1200, "SI sphere source diameter");
+  close(us.D_i, 48, "US sphere source diameter");
+  close(si.p_i, 3, "SI sphere source pressure");
+  close(us.p_i, 500, "US sphere source pressure");
+  close(si.E, 200, "SI sphere source modulus");
+  close(us.E, 29000, "US sphere source modulus");
+  close(si.S_y, 260, "SI sphere source yield strength");
+  close(us.S_y, 38, "US sphere source yield strength");
+
+  verifySphere(si);
+  verifySphere(us);
 });
