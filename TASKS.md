@@ -289,6 +289,9 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 
 - Preserve existing direct problem attempts at weight 1.
 - Add a named, explicit weighted-attempt API for equation-selection evidence; do not expose arbitrary weights to unrelated callers.
+- The existing MCQ append path already stores event IDs in its per-device event list; extend its API to accept a caller-supplied stable idempotency ID and return without appending when that ID already exists. Use a device-scoped ID derived from session/activity/question so refresh retries are safe; standalone calls continue generating IDs automatically.
+- Formula mastery is aggregate-counter based rather than event-log based. For equation-selection and resumable Study problem attempts, add an optional per-record processed-event-ID ledger in the device replica, check it before advancing the work clock, and preserve it through replica export/import. Session state is local-only, so device-scoped IDs avoid cross-device session collisions. Keep the ledger additive for older v5 snapshots and validate its shape.
+- Do not deduplicate by activity ID alone if the same formula can be attempted more than once within a single activity; include a submission-attempt identity and canonical formula key in the event ID. A retry after correction is a new attempt; a refresh replay of the same submitted attempt reuses the original ID.
 - The approved evidence fraction should also determine its material-work exposure fraction unless the user explicitly chooses otherwise.
 - Keep raw equation-selection attempt/success/failure counters as optional source-attribution fields on canonical formula records; normalize absent fields to zero for older v5 replica snapshots and preserve cross-device idempotence.
 - Keep MCQ evidence in its existing independent store.
