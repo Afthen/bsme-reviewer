@@ -498,3 +498,23 @@ test("equivalent-unit mistakes count as attempts with half failure evidence and 
   assert.equal(getMasteryWorkClock(), expectedExposure,
     "partial credit still advances the full practice-work exposure clock");
 });
+
+
+test("equivalent-unit mistakes count as attempts with half failure evidence and normal exposure decay", () => {
+  const topic = { id: "partial_work_clock_topic", equations: [easy, hard] };
+  configureMasteryModel([topic]);
+  const scale = configureMasteryPool([topic]);
+  localStorage.clear();
+  loadMastery();
+
+  recordAttempt(easy, false, topic.id, { partial: true });
+  const record = readMasteryStore().eq_easy;
+  const expectedExposure = formulaComplexity(easy) /
+    (scale.materialMass * scale.meanComplexity);
+  assert.equal(record.attempts, 1);
+  assert.equal(record.partialAttempts, 1);
+  assert.equal(record.failures, 0.5);
+  assert.equal(record.successes, 0);
+  assert.equal(getMasteryWorkClock(), expectedExposure,
+    "partial credit still advances the full practice-work exposure clock");
+});

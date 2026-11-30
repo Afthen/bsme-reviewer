@@ -30,3 +30,11 @@ Empirical correlations must be explicitly classified. A strict unit requirement 
 Every engineering constant, table value, and coefficient needs a traceable source comment. Do not invent references or course data.
 
 See [Topic Authoring](topic-authoring.md) for how equations and variables are organized in topic leaves.
+
+
+## US customary mass and force semantics
+
+- (1\,\mathrm{lbm}=7000\,\mathrm{gr}); grain is registered as a mass unit.
+- (\mathrm{klbm}) denotes 1,000 pounds-mass, while (\mathrm{kip}) denotes 1,000 pounds-force. They are not aliases for one another: mass and force are different physical quantities. A conversion between them requires an explicitly defined force/mass relationship such as local gravitational acceleration.
+- (\mathrm{ksi}=\mathrm{kip}/\mathrm{in}^2) and (\mathrm{ksf}=\mathrm{kip}/\mathrm{ft}^2). The registry resolves these through compound-unit expressions.
+- Compound ratios are unit expressions, not fixed string pairs. For example, a mass ratio may be represented as (\mathrm{kg}/\mathrm{kg}) or (\mathrm{gr}/\mathrm{lbm}); conversion acts independently on the numerator and denominator while preserving the quantity's semantics.
