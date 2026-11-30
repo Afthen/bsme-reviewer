@@ -131,8 +131,15 @@ function refreshAggregateState() {
   for (const key of keys) {
     const record = aggregateRecord(key, getFormulaComplexity({ id: key }, key));
     if (record) {
-      const { retention: _retention, ...storedRecord } = record;
-      masteryState[key] = storedRecord;
+      // Keep the legacy flat store as a stable compatibility projection.
+      // Source attribution and idempotency metadata live only in v5 replicas.
+      masteryState[key] = {
+        successes: record.successes,
+        failures: record.failures,
+        attempts: record.attempts,
+        partialAttempts: record.partialAttempts,
+        lastWork: record.lastWork
+      };
     }
   }
 }
