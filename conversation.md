@@ -1387,3 +1387,11 @@ Continue the unified-study architecture design before the whole-app optimization
 2. Obtain a post-change benchmark using identical runner and synthetic workload. If necessary, use a temporary isolated benchmark branch rather than coupling PR #81's instrumentation and PR #82's runtime change.
 3. Continue whole-app audit: startup module loading, IndexedDB wait, topic inventory, storage/replica growth, DOM rendering, and mobile browser frame pacing.
 4. Maintain user priority order; no quiz-bee work unless all other workstreams are waiting for verification.
+
+
+### MCQ snapshot PR follow-up
+
+- Exact-head targeted run #46412889409 confirmed the workflow mapping now selects `test/run_test.js` correctly and executed 422 tests; 421 passed, 1 failed.
+- The sole failure was a newly authored expected value, not an implementation defect: one correct attempt produced mastery 0.5714, below the existing `phi(-1)` weak threshold (~0.618), so `weak: 1` is correct. The test expected 0.
+- Corrected that expectation, added null/empty set regression assertions, and made the summary's `id` optional-safe. Commit: `3d0b86fd7a0ee733eecad5a90e7a62483a2c4e97`.
+- PR #82 exact-head workflow #46413106686 is pending; prior full run #46412889409 is still in progress/canceling at last check. Await the latest head's targeted and full results.
