@@ -1405,3 +1405,23 @@ Continue the unified-study architecture design before the whole-app optimization
 - The benchmark tooling is now on `main`: `npm run bench:app`, `scripts/benchmark_app_hotspots.js`, and `.github/workflows/performance-baselines.yml`.
 - Main push verification #46413377776 and Pages deployment #46413377781 were in progress immediately after merge; monitor them to terminal.
 - PR #82 remains open on `perf/mcq-mastery-snapshot`; exact-head targeted job in #46413106686 succeeded; its full job remains in progress.
+
+
+### Post-change benchmark results — MCQ snapshot optimization
+
+- Exact-head performance workflow #46413776710 succeeded on `perf/mcq-mastery-snapshot`, head `cc4643d9441ffcbe5414ae1903b910fa067ed30f`, Node v24.22.3 / Linux x64 / 4 CPUs / 56 banks / 1,855 questions / 8 synthetic attempts per question.
+- New path measurements:
+  - `selectBatch(25)`: median 4.158 ms / p95 4.740 ms, versus pre-change 2,080.858 ms / 2,125.329 ms (~500× faster; ~99.8% reduction).
+  - New all-bank one-snapshot summary: median 1.476 ms / p95 1.899 ms, versus pre-change per-bank stats+mastery 2,142.630 ms / 2,155.872 ms (~1,450× faster; ~99.93% reduction).
+  - Legacy wrapper path after the per-record refactor but before using the combined UI summary: median 101.900 ms / p95 105.341 ms. Production sidebar and setup view now both use the combined snapshot path.
+- The latest commit also updates `src/ui/mcq_view.js` setup summaries to use `getSetsReviewSummary(activeSets)`, so the measured one-snapshot path is the actual setup/sidebar path, not just a helper benchmark.
+- `performance-baselines.yml` now runs on `perf/**` branches. This enables repeatable before/after measurement on future performance branches.
+- Replica flatten/append timings varied upward in this run (16.631 ms / 34.962 ms median) versus the earlier baseline run (7.780 ms / 17.861 ms); this is not the target of this optimization and may reflect runner variance. Keep it on the follow-up profiling list rather than claiming a regression or improvement.
+- Updated `docs/performance-benchmarking.md` directly on main in commit `5d1f459929d40de64cc6feef40fb3ae6b19a2ba6`; documentation-only, no tests run or required.
+
+### Latest verification state
+
+- PR #82 head: `cc4643d9441ffcbe5414ae1903b910fa067ed30f`.
+- Post-change performance workflow #46413776710: success.
+- Previous PR #82 head `3d0b86fd7a0ee733eecad5a90e7a62483a2c4e97`: targeted and full verification #46413106686 succeeded. The latest head adds the setup-view snapshot use and benchmark updates, so its own targeted and full run must still be verified.
+- Main push verification #46413377776 and Pages deployment #46413377781 were in progress after PR #81 merge; check to terminal state.
