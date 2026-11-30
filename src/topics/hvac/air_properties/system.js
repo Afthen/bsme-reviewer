@@ -10,7 +10,7 @@ import { projectTopicSystem } from "../../../core/topic_system_projection.js";
 export function createAirPropertiesSystem({ sys = "SI" } = {}) {
   const draw = makeDraw(AIR_PROPERTIES_VARS_DB);
   const t_db = draw("t_db");
-  const t_wb = draw("t_wb", { hi: t_db - 3 });
+  const t_wb = draw("t_wb", { hi: Math.min(AIR_PROPERTIES_VARS_DB.t_wb.typical[1], t_db - 3) });
   const P_t = 101.325;
   const t_db_K = convertUnitValue(t_db, "°C", "K");
   const t_wb_K = convertUnitValue(t_wb, "°C", "K");
