@@ -95,14 +95,14 @@ Inspect the actual theme tokens, CSS cascade, component overrides, and test cove
 - Initial head: `01ff38f914e28d2e20852b33ad4a7d8237de515f`; current head after theme-surface follow-up: `ca490810aa93f7ed7912ceba40b65039a4354038`.
 - Files: `.github/workflows/tests.yml`, `.github/workflows/deploy.yml`, `.nvmrc`, `package.json`, `package-lock.json`, `README.md`, `docs/development.md`, `styles/base.css`, `styles/problem.css`, `styles/modals.css`, and `styles/mcq.css`.
 - Declared Node requirement is now `>=24`; `.nvmrc` is `24`; setup-node reads the same file.
-- Workflow action versions selected: `actions/checkout@v6`, `actions/setup-node@v7`, `actions/upload-artifact@v6`, and `actions/deploy-pages@v5`.
+- Workflow action versions selected: `actions/checkout@v6`, `actions/setup-node@v7`, `actions/upload-artifact@v7`, and `actions/deploy-pages@v5`.
 - Inspected each selected action's `action.yml`; each declares `runs.using: node24`.
-- The Pages upload composite action was replaced by its equivalent archive + upload sequence using `upload-artifact@v6`, because the composite's nested artifact action was not Node 24-native. This avoids an indirect Node 20 runtime dependency.
+- The official `actions/upload-pages-artifact@v5` composite was restored after inspecting its manifest and nested dependency: it pins `actions/upload-artifact@v7`, which declares `runs.using: node24`. Test artifacts use `actions/upload-artifact@v7`. Custom tar packaging was removed to avoid duplicating the official Pages packaging behavior.
 - The main background is now `#0D0D0D`, panel `#141414`, card `#1B1B1B`, hover card `#252525`, border `#2D2D2D`, and subtle border `#242424`. Text and semantic accent tokens were retained. Follow-up normalized the hard-coded surface colors in problem, modal, and MCQ stylesheets to the shared theme tokens.
 - The test workflow's change selector treats docs, runtime declarations, package metadata, and workflow-only changes as not requiring a code test, but CSS changes select sidebar/mastery UI tests.
 - PR workflow run 46359851699 completed successfully: Node 24.22.3, `npm ci` succeeded, and the selected `test/sidebar_view_test.js` plus `test/topic_mastery_tree_test.js` completed with 12 passed and 0 failed. The full job was skipped on the ordinary PR-open event as designed.
 - Final-head full verification run 46360362393 completed successfully on `ca490810aa93f7ed7912ceba40b65039a4354038`: 721 passed / 0 failed in 319.28s; jscpd analyzed 322 files and found 61 clone pairs / 658 duplicated lines (1.79%); Knip completed successfully. The final theme commit is fully verified.
-- The Pages artifact packaging is delegated back to the official `upload-pages-artifact@v5` composite, avoiding custom tar logic and retaining its default hidden-file exclusion. Its nested upload action is Node 24-native.
+- The Pages artifact packaging is delegated to the official `actions/upload-pages-artifact@v5` composite; its nested `actions/upload-artifact@v7` action declares `runs.using: node24`. Test artifacts also use `upload-artifact@v7`.
 - Full verification run 46359920950 completed successfully on the initial PR head: `npm test` reported 721 passed / 0 failed in 185.17s; jscpd analyzed 322 files (36,763 lines) and found 61 clone pairs / 658 duplicated lines (1.79%); `knip@6.49.0` completed successfully with no reported unused exports/files. This is below the existing 5% jscpd threshold but does not satisfy the user's stronger policy to refactor all avoidable duplication.
 - Latest theme commit `ca490810aa93f7ed7912ceba40b65039a4354038` passed targeted UI tests again: 12 passed / 0 failed. A second full verification run 46360362393 was triggered against this final PR head and was queued at the last check.
 - This PR is separate from the handout and conversation branches and targets `main`.
@@ -116,11 +116,11 @@ Inspect the actual theme tokens, CSS cascade, component overrides, and test cove
 - Added explicit US unit maps for each repaired topic, a focused SI/US round-trip test, and a validator assertion that every topic returns the requested system.
 - Updated the targeted workflow to select the contract test for topic system changes and documented the canonical-SI projection policy in `docs/topic-authoring.md`.
 - Latest targeted run 46360875445 succeeded: `test/run_hygiene_test.js`, `test/run_test.js`, and `test/topic_system_contract_test.js` produced 423 passed / 0 failed. This exercised the strengthened validator across all 60 topics in both SI and US.
-- Full verification run 46360946116 was still in progress at the last check. Targeted run 46360875445 passed 423 / 0; the latest follow-up only avoids redundant same-unit conversion in the test and does not alter implementation behavior.
+- Full verification run 46360946116 completed successfully: 722 passed / 0 failed in 241.80s; jscpd analyzed 322 files and found 61 clone pairs / 658 duplicated lines (1.79%); Knip completed successfully. The full run included the latest same-unit conversion test adjustment.
 
 ## Handout inventory
 
-The read-only branch currently exposes 35 PDF handouts, including:
+The read-only branch currently exposes 34 PDF handouts, including:
 - AggregatES 2023 typewritten Q&A.
 - Seven May 2021 algebra sets.
 - Analytic geometry and differential/integral calculus sets (including solution PDFs).
@@ -163,3 +163,39 @@ The 61 clone pairs are not all defects. They cluster into these review groups:
 ## Decisions and questions
 
 No blocking questions have been identified yet. Decisions will be added here as they arise, with the relevant code evidence and trade-offs.
+
+
+### 2026-11-30 — Follow-up verification, branch-scope audit, and next refactor
+
+#### Branch scope verification
+
+- PR #50 changed-file comparison against `main` returns exactly one path: `conversation.md`. Its branch snapshot necessarily inherits the repository's base tree; the PR's proposed change set is only this archive file.
+- `pending-aggregates-quiz-bee` compares against `main` as 34 added files, all PDFs under `pending aggregates quiz bee/`; no application, documentation, or workflow files are changed. This branch remains untouched and read-only.
+- Neither reference branch is to be merged. No PR has been merged during this work.
+
+#### PR #52 final verification
+
+- Full verification run 46360946116: **722 passed / 0 failed** in 241.80s.
+- jscpd: 322 files, 61 clone pairs, 658 duplicated lines (1.79%).
+- Knip completed successfully.
+- The run's only warning was GitHub's notice that the old checkout/setup-node actions in the PR #52 base workflow are forced onto Node 24. PR #51 separately modernizes these actions with native Node 24 releases.
+
+#### PR #53 — Thin-walled pressure vessel SI projection
+
+- PR: https://github.com/Afthen/bsme-reviewer/pull/53
+- Branch: `refactor/pressure-vessel-si-projection`
+- Base: `refactor/topic-system-projection` (stacked on PR #52 because it imports `src/core/topic_system_projection.js`).
+- Converts the thin-walled cylindrical and spherical vessel generators to canonical SI calculations and uses the shared projector for US representation.
+- Each vessel retains its own independent physical model and equations; only unit projection is shared.
+- Extends `test/topic_system_contract_test.js` with `pv_thin_walled_cylinders` and `pv_thin_walled_spheres`.
+- PR is currently draft. Its base branch is not `main`, and the current workflow trigger is restricted to PRs targeting `main`; therefore no automatic CI run is expected for this stacked PR. Do not claim tests passed until a valid targeted and full verification path has run.
+- Review point: confirm all mapped schema units and unit conversions (especially GPa to ksi and kN to kip) under executable tests before marking ready.
+
+#### Updated next priorities
+
+1. Validate PR #53's two pressure-vessel conversions and run targeted contract tests, then full audit.
+2. Continue the canonical SI projection review across remaining pressure-vessel topics and shafting topics, but only where the input assumptions and equations are physically equivalent. Preserve differences in material properties, geometry, load cases, and sampling distributions.
+3. Inspect helical gears and HVAC cooling tower/dryers separately; their SI/US branches currently use distinct scenario values and should not be collapsed without a dimensional and physical-equivalence proof.
+4. Refactor the duplicated Brayton relation inventory only after comparing relation IDs, symbols, units, assumptions, and solver dependencies.
+5. Address UI clone families (MCQ exam/study, timer, problem view, unit card/dial) as a separate UI-focused PR with behavior tests.
+6. Revisit CAS AST duplication only after proving the two AST grammars can share traversal primitives without coupling their semantic contracts.
