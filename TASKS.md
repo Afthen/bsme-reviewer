@@ -13,7 +13,7 @@ Keep this board short and scannable. Detailed design, investigation, and history
 
 ## User task inbox
 <!-- Read at every resumed session and immediately after every micro-task. Process entries, then remove them and preserve the result below. -->
-I asked Claude to help us, I simply sent the prompt you prepared for earlier. Did Claude introduced itself? should it also write into conversation.md and TASKS.md? You handle that
+_Empty — latest batch processed 2026-12-01._
 
 ## Priority order
 
@@ -26,12 +26,12 @@ I asked Claude to help us, I simply sent the prompt you prepared for earlier. Di
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
 | 5c | CI-013 — Unit-conversion activity | DONE | PR #92 merged; exact-head full CI #46481190296 and main CI #46481760331 passed; Pages #46481759873 passed |
 | 4 | CI-004 — Whole-app performance | READY | Priority-5 Study activities, including unit conversion, are complete; begin measured optimization |
-| 4a | CI-015 — System-aware theme and contrast audit | WAITING | PR #94 cleanly targets main; exact-head CI pending |
+| 4a | CI-015 — System-aware theme and contrast audit | WAITING | PR #94 merged as `e51874d`; exact PR CI #46512393081 passed; post-merge main CI/Pages are running |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
 ## Waiting
-- PR #94 `feat/ui-contrast-theme-clean`: exact-head verification is running. The earlier PR #93 was closed because its base retained the already-squash-merged unit-conversion ancestry; PR #94 is a clean theme-only diff against current main.
+- CI-015: PR #94 merged as `e51874d` after exact-head full CI #46512393081 passed. Main verification #46513454302 and Pages #46513245153 / #46513454173 are running. PR #93 was closed as an obsolete stacked duplicate.
 
 ## Blocked
 - None.
@@ -53,5 +53,6 @@ I asked Claude to help us, I simply sent the prompt you prepared for earlier. Di
 - Canonical documentation changes go directly to `main`; docs-only changes need no tests.
 - Run targeted tests during iteration and full verification on the exact final PR head before merge. Main receives full verification after merges; independent green PRs may proceed without waiting for unrelated main runs.
 - Read the inbox at every resumed session and immediately after each micro-task. `QUEUE: SYNC` means switch to the inbox as soon as the current micro-task ends; do not wait for tests or larger tasks.
+- Parallel agents must introduce themselves in their first response with task ID, scope, base branch/SHA, and working branch. They must not directly edit `conversation.md` or `TASKS.md`; they hand off through their own PR description/comment, and the integration lead records the result in these files.
 - Put blocking questions under **Blocked**. Commit with `QUESTION: <TASK-ID> — <short decision>`. Continue independent work; ask only when all remaining work is blocked.
 - Keep plans, docs, and chat updates brief. No repeated narration or elaborate plans for routine tasks.
