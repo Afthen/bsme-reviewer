@@ -172,6 +172,7 @@ export function validateUnitConversionReplicas(replicas) {
 }
 
 export function flattenUnitConversionReplicas(replicas = {}) {
+  if (!validateUnitConversionReplicas(replicas)) return {};
   const bySkill = new Map();
   for (const shard of Object.values(replicas)) {
     for (const [skillId, record] of Object.entries(shard.skills || {})) {
@@ -411,6 +412,10 @@ export function writeMasteryWorkClock(work) {
 
 /** Version 6 adds an independent, source-attributed unit-conversion mastery ledger. */
 export function serializeMasteryPayload(masteryState, masteryWork = 0, extras = {}) {
+  const unitConversionReplicas = extras.unitConversionReplicas || readUnitConversionReplicas();
+  const safeUnitConversionReplicas = validateUnitConversionReplicas(unitConversionReplicas)
+    ? unitConversionReplicas
+    : {};
   return JSON.stringify({
     version: 6,
     exportedAt: new Date().toISOString(),
@@ -421,10 +426,8 @@ export function serializeMasteryPayload(masteryState, masteryWork = 0, extras = 
     masteryWorkVector: extras.masteryWorkVector || readMasteryWorkVector(),
     mcqReplicas: extras.mcqReplicas || readMcqMasteryReplicas(),
     mcqMastery: flattenMcqReplicas(extras.mcqReplicas || readMcqMasteryReplicas()),
-    unitConversionReplicas: extras.unitConversionReplicas || readUnitConversionReplicas(),
-    unitConversionMastery: flattenUnitConversionReplicas(
-      extras.unitConversionReplicas || readUnitConversionReplicas()
-    )
+    unitConversionReplicas: safeUnitConversionReplicas,
+    unitConversionMastery: flattenUnitConversionReplicas(safeUnitConversionReplicas)
   }, null, 2);
 }
 
