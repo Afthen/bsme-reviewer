@@ -842,3 +842,10 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - Main post-#70 verification run #46391883854 completed full audit successfully; build/deploy run #46391883792 completed successfully. Main SHA at that point: `341290194d889d6a470344d670e3527abc7371ca`.
 - PR #55 exact head `1f69db99b92c20d50e4c38dcbf48e282596d7eae`: targeted passed; full test stage reported 737 passed / 0 failed and was proceeding through jscpd/Knip audit in run #46392464586.
 - PR #66 latest head `24e9e1802f61da462f8851d0ce1fb4d1fc6ce0d0` targeted run #46392727883 was still in progress; its full job was skipped by the older branch workflow condition, so a ready_for_review trigger is required after targeted success to obtain a full audit on this corrected head.
+
+
+## Mandatory conversation logging rule merged — 2026-11-30
+
+- PR #72 passed targeted and full CI on exact head `7432e8cd5541ac393e76745e0c65b9a4e949a362` (run #46392092772) and was squash-merged as `cf433f19d3dad383d75204d82aff02ca8b17f9da`.
+- The mandatory conversation-log rule is now on main in `docs/continuous-improvement-protocol.md`, `docs/development.md`, and `docs/ai-collaboration.md`; README indexes the protocol. It requires updates to this archive for every substantive engineering session, with the maintainer accountable and parallel agents supplying handoff facts.
+- Main is now `cf433f19d3dad383d75204d82aff02ca8b17f9da`. Post-merge workflow runs: #46393112818 in_progress/pending; #46393112728 in_progress/pending; continue monitoring to terminal.
