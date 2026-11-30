@@ -213,6 +213,9 @@ This keeps the default setup to scope → recipe → length → start, with adva
 
 **Top-level UX integration**
 - Add a third top-level **Study** mode while preserving direct **Problems** and **MCQ** modes. Study setup is additive; standalone entry points remain unchanged.
+- `loadAppMode()` currently recognizes only `mcq` and falls back to `problems`; `applyAppMode()` also treats every non-MCQ mode as Problems. Add explicit Study-mode restore/setup/resume handling rather than letting the persisted `study` value fall through.
+- The MCQ-bank dropdown is currently visible only in MCQ mode; it must be available during Study setup and locked/deferred during an active session. Topic selection is in the sidebar and needs the same active-session scope protection.
+- `MASTERY_CHANGED_EVENT` currently routes sidebar refresh by the two-mode `appMode` branch. In Study mode route the refresh according to the active adapter's evidence domain (formula vs MCQ), or update both safely; do not accidentally refresh only formula mastery after an MCQ answer.
 - The current shell has fixed `#view-problem` and `#view-mcq` panels. Problem rendering depends on fixed IDs inside `#view-problem`; MCQ rendering depends on `#view-mcq` and its internal `#mcq-stage`. Do not assume either renderer can currently mount into an arbitrary component root.
 - Initial integration should let the orchestrator activate the existing panel appropriate to the current activity, while adding shared Study-mode setup/progress chrome. A later component-root refactor is not a prerequisite unless the fixed-panel approach proves insufficient.
 - In Study mode, selected topics and selected MCQ banks are snapshotted into the plan. Changing global selections later must not mutate an already-started session.
