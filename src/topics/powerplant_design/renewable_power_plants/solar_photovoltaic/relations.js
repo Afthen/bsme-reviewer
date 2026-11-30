@@ -47,7 +47,7 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
       indexed: true
     }, { count }),
     defineRelation({
-      id: "eq_solar_pv_dc_peak",
+      id: "eq_solar_pv_dc_power",
       name: "Peak PV DC Power",
       formula: "P_dc = G_solar * A_array * eta_module",
       canonicalTex: "P_{DC}=G_{peak}A\\eta_{module}"
@@ -60,14 +60,14 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
       derivation: {
         title: "Apply inverter efficiency and balance-of-system derating to peak DC power",
         nodes: [
-          { id: "dc", equationId: "eq_solar_pv_dc_peak" },
+          { id: "dc", equationId: "eq_solar_pv_dc_power" },
           { id: "unclipped", equationId: "eq_solar_pv_unclipped_ac_peak" }
         ],
         edges: [{ from: "dc", to: "unclipped", operation: "apply inverter conversion efficiency and system derating" }]
       }
     }),
     defineRelation({
-      id: "eq_solar_pv_clipped_ac_peak",
+      id: "eq_solar_pv_ac_power",
       name: "Peak Delivered AC Power",
       formula: "P_ac = P_ac_unclipped * f_clip",
       canonicalTex: "P_{AC}=P_{AC,u}f_{clip}",
@@ -75,7 +75,7 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
         title: "Apply the realized inverter output-limiting factor to the unclipped AC power",
         nodes: [
           { id: "unclipped", equationId: "eq_solar_pv_unclipped_ac_peak" },
-          { id: "clipped", equationId: "eq_solar_pv_clipped_ac_peak" }
+          { id: "clipped", equationId: "eq_solar_pv_ac_power" }
         ],
         edges: [{ from: "unclipped", to: "clipped", operation: "apply the inverter's realized clipping factor" }]
       }
