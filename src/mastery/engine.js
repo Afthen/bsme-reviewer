@@ -354,6 +354,7 @@ export function saveMastery() {
 }
 
 export function exportMasteryJSON() {
+  mcqReplicas = readMcqMasteryReplicas();
   return serializeMasteryPayload(masteryState, masteryWork, {
     deviceId: masteryDeviceId || getMasteryDeviceId(),
     masteryReplicas, masteryWorkVector, mcqReplicas
