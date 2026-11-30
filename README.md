@@ -1033,6 +1033,12 @@ vector with irradiance but are not classified as solar irradiance. The lecture's
 at arithmetic mean wind speed. It is not silently redefined as the time average of
 instantaneous `0.5 rho V(t)^3`.
 
+The WPD-to-speed inversion factors through a canonical velocity-cubed quantity
+(`V3 = 2 WPD / rho`) before taking the cube root. The registered SI and US forms
+(`m^3/s^3` and `ft^3/s^3`) keep fractional-root unit conversion on pure geometric
+and time atoms rather than embedding force-based energy units inside a fractional
+power.
+
 The cut-in/rated/cut-out behavior is represented by an explicitly idealized operating
 factor. The between-cut-in-and-rated portion uses a constant power coefficient and
 constant drivetrain/generator efficiency; the rated region is capped at rated power,

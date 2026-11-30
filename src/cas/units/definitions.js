@@ -150,6 +150,20 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "Btu/(h*ft^2)", tokens: 4, roles: ["picker", "sampler", "scale", "factor"] }
     ])
   }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.VELOCITY_CUBED,
+    units: Object.freeze([
+      { unit: "m^3/s^3", tokens: 4, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.VELOCITY_CUBED,
+    units: Object.freeze([
+      { unit: "ft^3/s^3", tokens: 4, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
   Object.freeze({ system:"SI", dimension:DIMENSIONS.AMOUNT_OF_SUBSTANCE, units:Object.freeze([
     {unit:"mol",tokens:1,roles:["picker","sampler","scale","factor"]},
     {unit:"kmol",tokens:1,roles:["picker","sampler","scale","factor"]}

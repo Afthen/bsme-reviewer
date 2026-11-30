@@ -93,7 +93,8 @@ test("The unit model distinguishes molar amount, molar flow, molar mass, and spe
   for (const unit of [
     "kJ/(kg*ΔK)", "Btu/(lb_m*Δ°R)", "J/(kg*ΔK)",
     "ft^2/(s^2*Δ°R)", "ft*lb_f/(lb_m*Δ°R)", "Btu/(h*ft^2)", "W/(m^2*K^4)",
-    "Btu/(h*ft^2*°R^4)", "slug/ft^3", "slug/s", "lb_m/ft^3", "lb_m/s", "boiler_hp"
+    "Btu/(h*ft^2*°R^4)", "slug/ft^3", "slug/s", "lb_m/ft^3", "lb_m/s",
+    "m^3/s^3", "ft^3/s^3", "boiler_hp"
   ]) {
     assert.equal(getUnitAtomBag(unit).isUnknown, false, unit);
   }
@@ -781,7 +782,9 @@ test("Wind Powerplant exposes the complete six-video lecture structure and canon
     "eq_wind_power_density_from_power",
     "eq_wind_power_density_flux",
     "eq_wind_average_power_density",
+    "eq_wind_mean_speed_cube_site_A",
     "eq_wind_mean_speed_site_A",
+    "eq_wind_mean_speed_cube_site_B",
     "eq_wind_mean_speed_site_B",
     "eq_wind_site_power_ratio",
     "eq_wind_rotor_efficiency",
@@ -838,6 +841,10 @@ test("Wind Problem 2 reproduces lecture WPD speeds and site power-potential rati
       D_B: 20
     }
   });
+  assert.ok(Math.abs(state.V3_A - 2 * 250 / 1.18) < 1e-12);
+  assert.ok(Math.abs(state.V3_B - 2 * 500 / 1.18) < 1e-12);
+  assert.ok(Math.abs(state.V_bar_A ** 3 - state.V3_A) < 1e-10);
+  assert.ok(Math.abs(state.V_bar_B ** 3 - state.V3_B) < 1e-10);
   assert.ok(Math.abs(state.V_bar_A - 7.51) < 0.01);
   assert.ok(Math.abs(state.V_bar_B - 9.46) < 0.01);
   assert.ok(Number.isFinite(state.V_bar_A) && Number.isFinite(state.V_bar_B));

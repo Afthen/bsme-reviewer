@@ -13,6 +13,7 @@ export const DIMENSIONS = Object.freeze({
   MODULUS: "Elastic / Shear Modulus",
   STIFFNESS: "Spring Rate / Stiffness",
   VELOCITY: "Linear Velocity",
+  VELOCITY_CUBED: "Linear Velocity Cubed",
   ACCELERATION: "Linear Acceleration",
   ROT_SPEED: "Rotational Speed",
   TIME: "Time / Period",

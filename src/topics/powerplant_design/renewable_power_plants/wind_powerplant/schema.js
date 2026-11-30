@@ -62,6 +62,8 @@ export function createWindPowerVarsDb(intervalCount = 12) {
     V_bar: { name: "Arithmetic Mean Wind Speed of the Profile", symbol: "\\bar V", dimension: DIMENSIONS.VELOCITY, unit: "m/s" },
     V_1: { name: "Wind Speed at Turbine Inlet", symbol: "V_1", dimension: DIMENSIONS.VELOCITY, unit: "m/s" },
     V_2: { name: "Wind Speed at Turbine Exit", symbol: "V_2", dimension: DIMENSIONS.VELOCITY, unit: "m/s" },
+    V3_A: { name: "Cube of Average Wind Speed at Location A", symbol: "\\bar V_A^3", dimension: DIMENSIONS.VELOCITY_CUBED, unit: "m^3/s^3" },
+    V3_B: { name: "Cube of Average Wind Speed at Location B", symbol: "\\bar V_B^3", dimension: DIMENSIONS.VELOCITY_CUBED, unit: "m^3/s^3" },
     V_bar_A: { name: "Average Wind Speed at Location A", symbol: "\\bar V_A", dimension: DIMENSIONS.VELOCITY, unit: "m/s" },
     V_bar_B: { name: "Average Wind Speed at Location B", symbol: "\\bar V_B", dimension: DIMENSIONS.VELOCITY, unit: "m/s" },
     m_dot: { name: "Air Mass Flow Rate", symbol: "\\dot m", dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s" },

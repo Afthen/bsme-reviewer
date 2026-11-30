@@ -143,16 +143,28 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
       canonicalTex: "\\bar V=\\frac{V_1+V_2+\\cdots+V_N}{N}",
     }, { count: sampleCount }),
     defineRelation({
+      id: "eq_wind_mean_speed_cube_site_A",
+      name: "Cube of Average Wind Speed from WPD at Location A",
+      formula: "V3_A = 2 * WPD_A / rho_air",
+      canonicalTex: "\\bar V_A^3=\\frac{2WPD_A}{\\rho}"
+    }),
+    defineRelation({
       id: "eq_wind_mean_speed_site_A",
       name: "Average Wind Speed from WPD at Location A",
-      formula: "V_bar_A = (2 * WPD_A / rho_air)^(1 / 3)",
-      canonicalTex: "\\bar V_A=\\left(\\frac{2WPD_A}{\\rho}\\right)^{1/3}"
+      formula: "V_bar_A = V3_A^(1 / 3)",
+      canonicalTex: "\\bar V_A=\\sqrt[3]{\\bar V_A^3}"
+    }),
+    defineRelation({
+      id: "eq_wind_mean_speed_cube_site_B",
+      name: "Cube of Average Wind Speed from WPD at Location B",
+      formula: "V3_B = 2 * WPD_B / rho_air",
+      canonicalTex: "\\bar V_B^3=\\frac{2WPD_B}{\\rho}"
     }),
     defineRelation({
       id: "eq_wind_mean_speed_site_B",
       name: "Average Wind Speed from WPD at Location B",
-      formula: "V_bar_B = (2 * WPD_B / rho_air)^(1 / 3)",
-      canonicalTex: "\\bar V_B=\\left(\\frac{2WPD_B}{\\rho}\\right)^{1/3}"
+      formula: "V_bar_B = V3_B^(1 / 3)",
+      canonicalTex: "\\bar V_B=\\sqrt[3]{\\bar V_B^3}"
     }),
     defineRelation({
       id: "eq_wind_site_area_A",

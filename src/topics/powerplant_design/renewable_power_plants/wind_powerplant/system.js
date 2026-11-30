@@ -205,8 +205,10 @@ export function createWindPowerSystem({
   const WPD_B = positiveFinite(merged.WPD_B, "Location B wind power density");
   const D_A = positiveFinite(merged.D_A, "Location A turbine diameter");
   const D_B = positiveFinite(merged.D_B, "Location B turbine diameter");
-  const V_bar_A = Math.cbrt(2 * WPD_A / rho_air);
-  const V_bar_B = Math.cbrt(2 * WPD_B / rho_air);
+  const V3_A = 2 * WPD_A / rho_air;
+  const V3_B = 2 * WPD_B / rho_air;
+  const V_bar_A = Math.cbrt(V3_A);
+  const V_bar_B = Math.cbrt(V3_B);
   const A_A = Math.PI * D_A * D_A / 4;
   const A_B = Math.PI * D_B * D_B / 4;
   const P_A = WPD_A * A_A;
@@ -225,7 +227,7 @@ export function createWindPowerSystem({
     eta_gearbox_generator, P_electric, eta_overall, omega, lambda_tip, eta_betz_max,
     V_cut_in, V_rated, V_cut_out, V_margin_in, V_margin_out, P_rated, f_operating,
     P_output, dt, N_intervals, N_samples, t_period, E_gen, E_rated, P_avg, CF,
-    WPD_A, WPD_B, D_A, D_B, A_A, A_B, V_bar_A, V_bar_B, P_A, P_B, power_ratio_A_B
+    WPD_A, WPD_B, D_A, D_B, A_A, A_B, V3_A, V3_B, V_bar_A, V_bar_B, P_A, P_B, power_ratio_A_B
   };
 
   const usUnits = {
@@ -240,6 +242,8 @@ export function createWindPowerSystem({
     V_bar: "ft/s",
     V_1: "ft/s",
     V_2: "ft/s",
+    V3_A: "ft^3/s^3",
+    V3_B: "ft^3/s^3",
     V_bar_A: "ft/s",
     V_bar_B: "ft/s",
     m_dot: "lb_m/s",
