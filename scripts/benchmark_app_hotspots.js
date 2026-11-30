@@ -54,7 +54,11 @@ function summarize(values) {
   };
 }
 function timed(fn) {
-  function discoverUnitPairsWithPrecomputedBags() {
+  const start = performance.now();
+  const value = fn();
+  return { value, elapsed: performance.now() - start };
+}
+function discoverUnitPairsWithPrecomputedBags() {
   const units = new Set();
   for (const category of getCategories()) {
     for (const entry of category.entries || []) {
@@ -88,34 +92,6 @@ function timed(fn) {
     }
   }
   return { unitCount: descriptors.length, pairs };
-}
-
-const start = performance.now();
-  const value = fn();
-  return { value, elapsed: performance.now() - start };
-}
-function makeUnitConversionReplicas(skillCount, eventsPerSkill) {
-  const deviceId = "benchmark-unit-device";
-  const skills = {};
-  let revision = 0;
-  for (let skillIndex = 0; skillIndex < skillCount; skillIndex++) {
-    const skillId = `dimension-${skillIndex}::linear`;
-    const events = [];
-    for (let index = 0; index < eventsPerSkill; index++) {
-      revision++;
-      events.push({
-        id: `${deviceId}:${revision}`,
-        deviceId,
-        revision,
-        causal: revision === 1 ? {} : { [deviceId]: revision - 1 },
-        externalEventId: `${deviceId}:event:${revision}`,
-        success: index % 3 !== 0,
-        timestamp: revision
-      });
-    }
-    skills[skillId] = { events };
-  }
-  return { [deviceId]: { revision, skills } };
 }
 
 async function timedAsync(fn) {
