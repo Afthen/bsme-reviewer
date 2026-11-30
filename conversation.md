@@ -789,3 +789,11 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #72 mandatory logging documentation CI run #46389940185 completed successfully (targeted success; full success). The latest archive update triggered an archive PR run, which is not a merge target; archive branch remains one-file-only.
 - Main CI for #58's merge was cancelled when #53 was merged; new exact-main runs #46390624821 and #46390625951 were in progress for main SHA `6c70ee90729213e1d19978d90ad9d15e6b787689`. Continue monitoring them.
 - PR #70's fresh CI run for head `5ab3ee2afb6a48e46f5e256118bdc10d53f43f65` had not appeared immediately after the push; poll Actions and do not merge until the exact-head full/targeted checks are terminal green.
+
+
+## Parallel stack integration continued — 2026-11-30
+
+- PR #70 retargeted to main after #53 merged. Its source diff remains the intended three files; empty validation commit `5ab3ee2afb6a48e46f5e256118bdc10d53f43f65` triggers fresh exact-head checks. Targeted job passed; full job in run #46390832108 remained in progress. Earlier stack-base runs #46383474097 and #46383286449 passed.
+- PR #55 (ASME shaft design canonical-SI projection) was also retargeted from the now-merged #53 branch to main. Its exact source diff is two files: ASME shaft system and topic-system contract tests. New validation commit: `158d15279da52f7df322a97e0169c0135c74d1e4`. Earlier stack-base runs #46366087225 and #46365634191 passed; fresh exact-head workflow was not yet visible at this log update. Preserve its ancestry for downstream #56, #57, #59, and #60.
+- Main build/deploy run #46390624821 completed successfully at main SHA `6c70ee90729213e1d19978d90ad9d15e6b787689`. Main full verification run #46390625951 was still in progress.
+- PR #72 exact head `f7a17e137afafa07eca5462976162bfec8330d01` passed full and targeted CI in run #46389940185; merge remains pending while main verification and the integration batch are monitored.
