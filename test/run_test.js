@@ -1054,6 +1054,9 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
       const mode = sampleSystemMode();
       const S = topic.createSystem({ sys: "SI" });
       assert.ok(S.t_wb < S.t_db, `t_wb (${S.t_wb}) must stay below t_db (${S.t_db})`);
+      const [tWbMin, tWbMax] = topic.varsDb.t_wb.typical;
+      assert.ok(S.t_wb >= tWbMin && S.t_wb <= tWbMax,
+        `t_wb (${S.t_wb}) must stay within its declared typical range [${tWbMin}, ${tWbMax}]`);
       applyProblemUnitSampling(S, topic.varsDb, mode);
       assert.ok(S._u.t_db && S._u.t_wb && S._u.Q_s && S._u.Q_l, "display units must be selected from actual values");
 
