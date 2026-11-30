@@ -9,5 +9,6 @@
   "project": [
     "src/**/*.js"
   ],
-  "ignoreDependencies": []
+  "ignoreDependencies": [],
+  "ignoreExportsUsedInFile": true
 }
