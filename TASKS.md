@@ -175,6 +175,25 @@ This keeps the default setup to scope → recipe → length → start, with adva
 
 **Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
 
+### Pure equation-path validator contract — proposed API
+
+`validateEquationPath({ givens, targets, selectedEquationIds, relations, systemMode, varsDb })` should return structured validation data and never touch DOM, numeric system values, or mastery storage.
+
+1. Validate inputs and build a unique relation lookup by equation ID. Resolve each relation's active variant using `systemMode`, matching `solveDAG`'s variant rule (`variant.nodes` and `variant.baseFormula` fall back to the base relation).
+2. Initialize `known` from the explicit generated givens. Do not treat every variable present in the hidden system object as known; that would leak the answer. Reject a target already included in givens.
+3. Process selected IDs in learner order. Reject unknown IDs and duplicate equation IDs. For each relation, compute unknown nodes relative to `known`; exactly one must remain. Zero means no new variable/redundancy; more than one means not yet applicable/wrong order.
+4. Use the existing AST `isolateVariable(baseFormula, targetVar, varsDb)` as the algebra eligibility check. If isolation fails, return a typed non-isolatable result. Do not evaluate the isolated expression numerically.
+5. Record each accepted step's equation ID, canonical mastery ID, produced variable, and input variables; add the produced variable to `known`. Strictly increasing known-variable count prevents cycles.
+6. Completion requires every target to be known. Walk backward from each target through the selected step that produced it and its input variables. Every selected equation must be in this reverse dependency closure; otherwise report it as irrelevant/redundant.
+7. A valid alternate sequence passes even if it differs from the generator's private reference chain. A valid prefix can return `complete:false` so the UI can continue; final submission must distinguish incomplete from invalid.
+8. Support target arrays in the validator contract, even though the current generated-problem public object exposes one `goalVar`. Multi-target generation can remain a later enhancement.
+
+**Result shape:** `{ validPrefix, complete, acceptedSteps, knownVariables, missingTargets, invalidSelection, irrelevantEquationIds, dependencyEquationIds }`. Keep failure reasons typed (unknown, duplicate, no-new-variable, multiple-unknowns, non-isolatable, incomplete, irrelevant).
+
+**Evidence boundary:** selection toggles/reorders and immediate applicability feedback are provisional UI state only. Commit evidence once per submitted attempt. Formula evidence should be attributed to the selected equation's canonical `masteryId`; never count the same canonical identity twice in one activity. The policy for incomplete-but-locally-valid prefixes and the exact success/failure classification of a submitted invalid chain still needs deterministic design and tests; don't invent a private rule during implementation.
+
+**Validator tests:** one-step target; multi-step chain; alternate valid route; SI/US active variant; wrong order; duplicate and unknown IDs; zero unknowns; multiple unknowns; non-isolatable equation; target already given; unreachable target; irrelevant extra branch; redundant equation; multiple targets; and proof that the validator does not depend on hidden numeric values.
+
 ### Equation-selection problem-generation contract — important coupling discovered
 
 - `generateProblem` currently omits the `goalVar` returned by `generateAutonomousProblem` from its public object. Expose the target explicitly as an additive field; never infer it from array order.
