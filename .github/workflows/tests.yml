@@ -93,8 +93,8 @@ jobs:
               test/mcq_test.js)
                 selected["test/run_test.js"]=1 ;;
               test/derivation_matrix_test.js)
-                # The complete matrix runs only in the final sharded verification.
-                # Targeted updates exercise its selection/partition contracts in hygiene tests.
+                # Targeted updates run one matrix shard plus the partition contract tests.
+                selected["test/derivation_matrix_test.js"]=1
                 selected["test/run_hygiene_test.js"]=1 ;;
               test/*.js)
                 selected["$file"]=1 ;;
@@ -113,6 +113,8 @@ jobs:
         if: steps.targets.outputs.files != ''
         env:
           BSME_TEST_FILES: ${{ steps.targets.outputs.files }}
+          MATRIX_SHARD_INDEX: "0"
+          MATRIX_SHARD_TOTAL: "8"
         run: npm run test:targeted
       - name: No relevant tests
         if: steps.targets.outputs.files == ''
