@@ -24,13 +24,14 @@ _Empty — latest batch processed 2026-12-01._
 | 5 | CI-003 — Unified Study experience | DONE | PR #91 merged; exact full CI and post-merge main CI/Pages passed |
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
-| 5c | CI-013 — Unit-conversion activity | IN PROGRESS | PR #92; separate mastery ledger implemented; exact-head full verification pending |
-| 4 | CI-004 — Whole-app performance | WAITING | Begin after all priority-5 Study activities, including unit conversion, are complete |
+| 5c | CI-013 — Unit-conversion activity | DONE | PR #92 merged; exact-head full CI #46481190296 and main CI #46481760331 passed; Pages #46481759873 passed |
+| 4 | CI-004 — Whole-app performance | READY | Priority-5 Study activities, including unit conversion, are complete; begin measured optimization |
+| 4a | CI-015 — System-aware theme and contrast audit | WAITING | PR #94 cleanly targets main; exact-head CI pending |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
 ## Waiting
-- PR #92 exact-head full CI is pending after ready-for-review; targeted CI #46475770168 passed.
+- PR #94 `feat/ui-contrast-theme-clean`: exact-head verification is running. The earlier PR #93 was closed because its base retained the already-squash-merged unit-conversion ancestry; PR #94 is a clean theme-only diff against current main.
 
 ## Blocked
 - None.
@@ -40,7 +41,7 @@ _Empty — latest batch processed 2026-12-01._
 - **CI-002:** PR #82 `359f282b`; main full CI #46415407912 and Pages #46415409219 passed.
 - **CI-003:** PR #91 `bb9bb248` unified Study mode, presets, mixed activity queue, progress/skip/end, summaries, and resume. Exact full PR CI #46473277973 passed; post-merge main full CI #46474371388 and Pages #46474371454 passed.
 - **CI-011/012:** learner-facing Study flow and equation-identification activity are DONE. Equation identification uses `phi(-2)` evidence/work exposure; numerical problem-solving weight 1; MCQ mastery separate.
-- **CI-013 mastery decision:** user accepted the recommendation for a distinct unit-conversion mastery ledger. Do not contribute unit-conversion evidence to formula mastery or MCQ mastery.
+- **CI-013:** PR #92 merged. Separate unit-conversion mastery ledger is persisted independently from formula and MCQ mastery; exact PR full CI and post-merge main/Pages checks passed.
 - **CI-006/007:** app baselines and MCQ snapshot optimization merged.
 - **CI-009:** PR #89 `53bc2172`; exact full CI #46456686360 and main full CI #46457207919 passed; matrix sharding reduced wall time 65%.
 - **CI-010:** US liquid quart `qt` added (¼ US liquid gallon); PR #90 `ff209ce1`; exact full CI #46458741524 passed; main CI #46461041738 and Pages #46461041790 passed.
