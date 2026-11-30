@@ -1104,3 +1104,12 @@ Continue the unified-study architecture design before the whole-app optimization
 - Feature branch `feat/ci-014-spatial-geometry`: test commit `0622f3f274ecbcd3d011629ef27504c0672bce8d`; implementation commit `04051aad901f7e4a3ab7c660c007d20145f25d64`. Both changes were confirmed present on the branch. No test execution result has yet been observed for these new changes; exact-head verification is pending.
 - Posted the new acceptance rule and discovered gap to PR #105 in comment 7295340569. PR #105 remains open/unmerged; no merge authorization.
 - CI-014 has been reopened as an adversarial hardening workstream. Next attacks: constraint propagation order/conflicts/unsupported constraints, numerical scale and translation extremes, unit conversion boundaries, geometric metamorphic invariance, label collision/clipping under pathological text/viewports, and renderer behavior on malformed models. CI-022 additional topic adapters are sequenced after this shared-contract audit.
+
+
+## CI-014 reopened for adversarial verification — 2026-12-01
+
+- New canonical requirements arrived on main in commits fc0f00754cc9d55b2e66d361af72a59038530bb8 (adversarial robustness principle) and ca9d3913323097a9ab22cfe2e28a41bf19a6eec9 (adversarial spatial verification). They are not a QUEUE: SYNC message; task inbox remains empty.
+- These requirements materially extend CI-014 acceptance: attack malformed references, degenerate/extreme geometry, contradictory/reordered/underdetermined constraints, near-tangent/coincident circles, polygon topology, SI/US boundaries, dense labels and viewport extremes; add independent oracles and metamorphic invariance tests; document remaining blind spots.
+- Merged the two canonical documentation commits into feat/ci-014-spatial-geometry with merge commit 53430b72b4f8b79e0d46432e4ae736f05b0b1dfb.
+- Reopened CI-014 in TASKS.md. The prior representative implementation, three topic adapters, desktop/mobile visuals, and browser baseline remain valid. The exact full run #46538011912 is for pre-adversarial head c2c034bd and cannot close the new requirement.
+- Next: add scale-aware numerical tolerances and adversarial tests; inspect actual visual output after any renderer changes; then rerun exact-head full verification.
