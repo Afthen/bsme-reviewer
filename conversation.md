@@ -1065,3 +1065,9 @@ Actual branch-ref deletion is not exposed by the connected GitHub tools. The lis
 - The new per-PR verification / non-blocking main-run cadence is now on main in `docs/development.md`, `docs/continuous-improvement-protocol.md`, and `docs/ai-collaboration.md`.
 - Open PR queue is empty. Main is `bbeb08450cb257d2ea568b2509dcab6daf95a8c3`. Its final full audit and Pages build/test workflows #46406545519 and #46406545444 were pending immediately after the final merge; with the queue drained, allow both to complete and verify the full audit green.
 - All currently merged PRs are closed. PR #50 was closed explicitly without merging because the conversation archive is protected. Twenty merged source branch refs are safe to prune (inventory recorded above), but the connected GitHub action set does not expose a delete-ref operation; no branch was falsely reported as deleted.
+
+
+## README documentation index alignment — 2026-11-30
+
+- Post-merge audit found two newly added engineering guides were missing from the README documentation index: `docs/constant-classification.md` (PR #77) and `docs/performance-benchmarking.md` (PR #76).
+- Created PR #79, branch `docs/index-new-engineering-guides`, exact head `ed46a625692d807539f5bb9a88a18385871b36fb`, adding both links to the README table. It is documentation-only; ready for review and awaiting exact-head full verification.
