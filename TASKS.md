@@ -70,6 +70,15 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 - Formula mastery and MCQ mastery remain separate evidence domains today (including separate scoring APIs), even though the mastery export/import format carries both. A shared activity/session layer can unify navigation and reporting without merging evidence.
 - Existing setup affordances include topic selection, MCQ-bank selection, MCQ study/exam modes, batch counts, and timers. The design should reuse these controls and add progressive disclosure rather than create a long configuration form.
 
+
+
+**Candidate architecture shape (to validate, not yet an implementation decision):**
+- A thin `StudySession` orchestrator owns session plan, activity order, current index, pause/skip/finish, resume, and session summary.
+- Activity adapters wrap the existing generators/views: `ProblemActivity`, `McqActivity`, and `EquationSelectionActivity`. Each activity owns its native answer/feedback semantics and reports a normalized completion event to the orchestrator.
+- A mixed plan is an ordered list or weighted recipe of activity types and counts. A quick preset can instantiate it; an advanced panel can expose per-type counts/ratios, ordering, timers, and adaptive selection. Users can still launch a single mode directly.
+- Equation selection can start from a generated problem's existing statement/givens/target(s), but withhold its solution. Candidate equations come from the topic's canonical inventory. A validator incrementally tracks known variables and checks each chosen solver-capable relation's applicability, dependency order, contribution to the requested target, and final reachability. A later design pass must account for alternate valid paths and whether derivation-only equations should appear.
+- Session-level reporting should report completion/accuracy by activity type and show the existing separate mastery measures without combining their percentages into a misleading single mastery score.
+
 **Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
 
 ## In progress
