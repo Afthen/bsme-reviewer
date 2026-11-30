@@ -590,14 +590,28 @@ function applyAppMode(mode) {
     btn.classList.toggle("active", btn.dataset.mode === mode);
   });
 
+  const viewStudy = document.getElementById("view-study");
   const viewProblem = document.getElementById("view-problem");
   const viewMcq = document.getElementById("view-mcq");
   const viewCarousel = document.getElementById("view-carousel");
   viewCarousel?.classList.remove("active");
 
   const topicDropdown = document.getElementById("topic-dropdown-container");
-  if (topicDropdown) topicDropdown.style.display = mode === "mcq" ? "" : "none";
+  if (topicDropdown) topicDropdown.style.display = mode === "problems" ? "none" : "";
 
+  if (mode === "study") {
+    setupMcqSelector();
+    if (studyState && studyState.status === "active" && studyCurrentActivity && studyActivePanel) {
+      setActivePanel(studyActivePanel);
+      renderStudySessionBar();
+    } else {
+      renderStudySetup();
+    }
+    updateTopicMasteryTree({ manifest: TOPIC_MANIFEST, topics: equationManifest, selectedTopicIds });
+    return;
+  }
+
+  viewStudy?.classList.remove("active");
   if (mode === "mcq") {
     viewProblem?.classList.remove("active");
     viewMcq?.classList.add("active");
@@ -606,7 +620,7 @@ function applyAppMode(mode) {
   } else {
     viewMcq?.classList.remove("active");
     viewProblem?.classList.add("active");
-    // Remove MCQ-only scope/flat-view controls; problem mode has one tree.
+    document.getElementById("study-session-bar")?.setAttribute("hidden", "");
     document.getElementById("sidebar-scope-toggle-bar")?.remove();
     const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
     if (sidebarTitle) sidebarTitle.textContent = "Topics & Mastery";
@@ -646,6 +660,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.addEventListener(PROBLEM_SESSION_CHANGED_EVENT, () => {
     if (appMode === "problems" && currentTopic && currentProblem) {
       saveProblemSession(currentTopic.id, currentProblem);
+    } else if (appMode === "study" && studyCurrentActivity?.type === "problem" && currentProblem) {
+      updateProblemContinueButton();
     }
   });
 
@@ -681,6 +697,11 @@ async function onTopicSelectionChange(ids = []) {
   } catch (_) {}
 
   updateTopicMasteryTree({ selectedTopicIds });
+
+  if (appMode === "study" && !studyState) {
+    renderStudySetup();
+    return;
+  }
 
   if (selectedTopicIds.length === 0) {
     selectionSeq++;
@@ -732,7 +753,8 @@ function setupMcqSelector() {
           setMcqSelected(m.id, false);
           customMcqManifests = await listCustomManifests();
           setupMcqSelector();
-          refreshMcqMode();
+          if (appMode === "study") renderStudySetup();
+          else refreshMcqMode();
         });
         leaf.appendChild(del);
       }
@@ -747,7 +769,8 @@ function setupMcqSelector() {
       }
     ],
     onCommit: async () => {
-      refreshMcqMode();
+      if (appMode === "study") renderStudySetup();
+      else refreshMcqMode();
     }
   });
 }
@@ -881,9 +904,10 @@ function setupHeaderActions() {
         const saved = await saveCustomSetFromFile(file);
         customMcqManifests = await listCustomManifests();
         setMcqSelected(saved.id, true);
-        if (appMode === "mcq") {
+        if (appMode === "mcq" || appMode === "study") {
           setupMcqSelector();
-          refreshMcqMode();
+          if (appMode === "study") renderStudySetup();
+          else refreshMcqMode();
         }
       } catch (err) {
         alert(`Could not load quiz file: ${err.message}`);
@@ -895,7 +919,13 @@ function setupHeaderActions() {
 
   const nextBtn = document.getElementById("btn-generate-next");
   if (nextBtn) {
-    nextBtn.addEventListener("click", () => generateNewProblem());
+    nextBtn.addEventListener("click", () => {
+      if (appMode === "study" && studyCurrentActivity?.type === "problem") {
+        if (!nextBtn.disabled) completeCurrentStudyActivity("completed");
+      } else {
+        generateNewProblem();
+      }
+    });
   }
 }
 
