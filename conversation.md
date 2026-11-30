@@ -373,3 +373,10 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - Projects completed states through `projectTopicSystem` and adds scenario-specific unit/input/formula assertions.
 - Targeted run 46365999755 passed: 3 passed / 0 failed.
 - PR #57 remains draft; full verification will be run after the current PR #55 full verification completes.
+
+
+#### PR #54 discoverability update
+
+- Marked documentation-only PR #54 ready for review after its initial successful CI run.
+- Added a link to `docs/continuous-improvement-protocol.md` from `docs/development.md`, making the continuous-work and branch-isolation rules part of the standard development workflow documentation.
+- Follow-up docs-only workflow run 46366343404 completed successfully.
