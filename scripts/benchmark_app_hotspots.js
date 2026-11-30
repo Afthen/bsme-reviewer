@@ -158,13 +158,16 @@ writeMcqMasteryStore(flattenMcqReplicas(replicas));
 loadMastery();
 const formulaMasterySaveTiming = sample(() => saveMastery(), 0, ITERATIONS);
 const firstQuestion = questions[0];
-writeMcqMasteryReplicas(replicas);
 const appendColdProjection = timed(() => {
   if (firstQuestion) appendMcqMasteryAttempt(firstQuestion.setId, firstQuestion.questionId, true);
 });
-const appendIncrementalProjection = sample(() => {
+const appendIncrementalProjection = timed(() => {
   if (firstQuestion) appendMcqMasteryAttempt(firstQuestion.setId, firstQuestion.questionId, true);
-}, 0, ITERATIONS);
+});
+const formulaSaveBetweenAttempts = timed(() => saveMastery());
+const appendAfterFormulaSave = timed(() => {
+  if (firstQuestion) appendMcqMasteryAttempt(firstQuestion.setId, firstQuestion.questionId, true);
+});
 
 const loadedTopics = await timedAsync(() => loadAllTopics());
 const topics = loadedTopics.value;
@@ -247,8 +250,10 @@ const report = {
     replica_events_per_question: EVENTS_PER_QUESTION,
     flatten_all_replicas: flattenTiming,
     append_cold_full_projection_rebuild: Number(appendColdProjection.elapsed.toFixed(3)),
-    append_incremental_question_projection: appendIncrementalProjection,
-    formula_mastery_save_with_mcq_projection: formulaMasterySaveTiming
+    append_incremental_question_projection: Number(appendIncrementalProjection.elapsed.toFixed(3)),
+    formula_mastery_save_with_mcq_projection: formulaMasterySaveTiming,
+    formula_save_between_mcq_attempts: Number(formulaSaveBetweenAttempts.elapsed.toFixed(3)),
+    append_after_formula_save: Number(appendAfterFormulaSave.elapsed.toFixed(3))
   },
   unit_conversion: {
     compatible_pair_count: unitPairs.length,
