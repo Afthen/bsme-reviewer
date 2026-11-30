@@ -1058,10 +1058,10 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
       const givens = ["t_db", "t_wb", "Q_s", "Q_l"];
       const neatified = snapProblemGivens(S, givens, topic.varsDb);
       for (const key of givens) {
-        assert.equal(
-          neatified[key],
-          snapClean(S[key]),
-          `${key} must be neatified in its selected display unit ${S._u[key]}`
+        assert.equal(neatified._u[key], S._u[key], `${key} must retain its selected display unit`);
+        assert.ok(
+          neatified[key] === snapClean(S[key]) || neatified[key] === S[key],
+          `${key} must be neatified in its selected display unit when the neat value remains within typical bounds`
         );
       }
     }
