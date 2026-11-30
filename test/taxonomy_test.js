@@ -514,6 +514,35 @@ test("portable mastery imports merge idempotently across devices, including MCQ"
   assert.equal(getQuestionRecord("portable-set", "q1").seen, 2);
 });
 
+test("newer device snapshots supersede stale imports without losing newer progress", () => {
+  const topic = { id: "portable_order_topic", equations: [easy] };
+  reset([topic]);
+  recordAttempt(easy, true, topic.id);
+  const older = exportMasteryJSON();
+  recordAttempt(easy, false, topic.id);
+  const newer = exportMasteryJSON();
+
+  localStorage.clear();
+  loadMastery();
+  assert.equal(importMasteryJSON(newer).success, true);
+  assert.equal(importMasteryJSON(older).success, true);
+  assert.equal(getMasteryDetails(easy, topic).attempts, 2);
+});
+
+test("malformed version-5 imports are rejected without mutating local mastery", () => {
+  const topic = { id: "portable_atomic_topic", equations: [easy] };
+  reset([topic]);
+  recordAttempt(easy, true, topic.id);
+  const before = getMasteryDetails(easy, topic);
+  const malformed = JSON.parse(exportMasteryJSON());
+  delete malformed.masteryWorkVector;
+
+  assert.equal(importMasteryJSON(JSON.stringify(malformed)).success, false);
+  const after = getMasteryDetails(easy, topic);
+  assert.equal(after.attempts, before.attempts);
+  assert.equal(after.successes, before.successes);
+});
+
 test("equivalent-unit mistakes count as attempts with half failure evidence and normal exposure decay", () => {
   const topic = { id: "partial_work_clock_topic", equations: [easy, hard] };
   configureMasteryModel([topic]);
