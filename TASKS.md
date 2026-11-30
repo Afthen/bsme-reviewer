@@ -176,6 +176,15 @@ This keeps the default setup to scope → recipe → length → start, with adva
 
 **Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
 
+### Weighted formula-mastery integration — design note
+
+- Preserve existing direct problem attempts at weight 1.
+- Add a named, explicit weighted-attempt API for equation-selection evidence; do not expose arbitrary weights to unrelated callers.
+- The approved evidence fraction should also determine its material-work exposure fraction unless the user explicitly chooses otherwise.
+- Keep raw equation-selection attempt/success/failure counters as optional source-attribution fields on canonical formula records; normalize absent fields to zero for older v5 replica snapshots and preserve cross-device idempotence.
+- Keep MCQ evidence in its existing independent store.
+- Before implementation, verify replica validation, legacy migration, export/import compatibility, and aggregation tests. The exact fraction remains blocked.
+
 ## In progress
 
 - **CI-003 — Unified study experience architecture.** Source audit, activity/session model, graph-path validator, quick-start UX, and verification plan are prepared. User selected weighted contribution to formula mastery (option B); define the evidence weight and proportional practice-work/decay policy before implementation.
