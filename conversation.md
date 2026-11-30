@@ -424,3 +424,13 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - jscpd: 322 files, 57 clone pairs, 614 duplicated lines (1.68%).
 - Knip completed successfully.
 - PR #56 remains open and unmerged; its final diff is limited to fatigue design and its contract test addition.
+
+
+#### PR #58 final-head targeted validation
+
+- After correcting the solar PV and wind imports, targeted workflow run 46367307890 passed: 245 passed / 0 failed.
+- PR #58 was marked ready for review. Final-head full verification run 46367559787 is in progress.
+
+#### PR #57 full verification
+
+- Final stacked-head full verification run 46367497435 is in progress after the successful targeted run 46366910332 (5 passed / 0 failed).
