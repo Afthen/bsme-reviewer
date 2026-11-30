@@ -5,6 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderMcqMasteryBars } from "../src/ui/mcq_mastery_sidebar.js";
+import { initSidebarView, openSidebar } from "../src/ui/sidebar_view.js";
 
 class MockElement {
   constructor(tag = "div") {
@@ -103,4 +104,83 @@ test("unassessed MCQ banks remain present without a fabricated score", () => {
     const fill = host.querySelectorAll(".weight-row")[0].children[1].children[0];
     assert.equal(fill.style.width, "0%");
   });
+});
+
+
+test("responsive sidebar collapses on desktop and uses an overlay on narrow screens", () => {
+  class SidebarElement {
+    constructor() {
+      this.listeners = new Map();
+      this.classes = new Set();
+      this.classList = {
+        add: (...names) => names.forEach(name => this.classes.add(name)),
+        remove: (...names) => names.forEach(name => this.classes.delete(name)),
+        contains: name => this.classes.has(name),
+        toggle: (name, force) => {
+          const next = force === undefined ? !this.classes.has(name) : Boolean(force);
+          if (next) this.classes.add(name);
+          else this.classes.delete(name);
+          return next;
+        }
+      };
+    }
+    addEventListener(type, callback) {
+      if (!this.listeners.has(type)) this.listeners.set(type, []);
+      this.listeners.get(type).push(callback);
+    }
+    click() {
+      for (const callback of this.listeners.get("click") || []) callback({ target: this });
+    }
+  }
+
+  const previousDocument = globalThis.document;
+  const previousWindow = globalThis.window;
+  const previousCustomEvent = globalThis.CustomEvent;
+  const elements = new Map([
+    ["sidebar-drawer", new SidebarElement()],
+    ["sidebar-overlay", new SidebarElement()],
+    ["btn-hamburger", new SidebarElement()],
+    ["btn-close-sidebar", new SidebarElement()]
+  ]);
+  const events = [];
+  globalThis.document = {
+    getElementById: id => elements.get(id) || null,
+    dispatchEvent: event => events.push(event.type)
+  };
+  globalThis.window = { matchMedia: () => ({ matches: true }), innerWidth: 1200 };
+  globalThis.CustomEvent = class { constructor(type) { this.type = type; } };
+
+  try {
+    const drawer = elements.get("sidebar-drawer");
+    const overlay = elements.get("sidebar-overlay");
+    initSidebarView();
+
+    elements.get("btn-hamburger").click();
+    assert.equal(drawer.classList.contains("collapsed"), true);
+    assert.equal(overlay.classList.contains("active"), false);
+
+    elements.get("btn-hamburger").click();
+    assert.equal(drawer.classList.contains("collapsed"), false);
+
+    elements.get("btn-close-sidebar").click();
+    assert.equal(drawer.classList.contains("collapsed"), true);
+    openSidebar();
+    assert.equal(drawer.classList.contains("collapsed"), false);
+
+    globalThis.window.matchMedia = () => ({ matches: false });
+    elements.get("btn-hamburger").click();
+    assert.equal(drawer.classList.contains("open"), true);
+    assert.equal(overlay.classList.contains("active"), true);
+    overlay.click();
+    assert.equal(drawer.classList.contains("open"), false);
+    assert.equal(overlay.classList.contains("active"), false);
+    assert.ok(events.includes("bsme:sidebar-opened"));
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+    if (previousCustomEvent === undefined) delete globalThis.CustomEvent;
+    else globalThis.CustomEvent = previousCustomEvent;
+  }
 });

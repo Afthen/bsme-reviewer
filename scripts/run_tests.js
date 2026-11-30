@@ -27,7 +27,7 @@ if (fs.existsSync(genReg)) {
 }
 
 // 2. Build test file suite
-const testFiles = [
+const availableTestFiles = [
   "test/mastery_selection_test.js",
   "test/run_test.js",
   "test/sidebar_view_test.js",
@@ -59,6 +59,18 @@ const testFiles = [
   "test/ctx_test.js",
   "test/reporter_test.js"
 ].filter(f => fs.existsSync(path.join(ROOT, f)));
+
+const requestedTestFiles = process.env.BSME_TEST_FILES
+  ? process.env.BSME_TEST_FILES.split(/[\\s,]+/).filter(Boolean)
+  : null;
+const testFiles = requestedTestFiles ? [...new Set(requestedTestFiles)] : availableTestFiles;
+const unknownTestFiles = testFiles.filter(file => !availableTestFiles.includes(file));
+if (unknownTestFiles.length > 0) {
+  throw new Error(`Unknown or unavailable targeted test files: ${unknownTestFiles.join(", ")}`);
+}
+if (testFiles.length === 0) {
+  throw new Error("No test files selected. Set BSME_TEST_FILES or run the full suite.");
+}
 
 const extraArgs = process.argv.slice(2);
 const reporterPath = "./scripts/quiet_reporter.js";
