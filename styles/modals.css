@@ -1,8 +1,8 @@
 /* Tooltip */
 #tooltip {
   position: fixed;
-  background: #1b1c20;
-  border: 1px solid #383a42;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.75rem 0.9rem;
   font-size: 0.75rem;
@@ -21,7 +21,7 @@
   gap: 0.5rem;
   margin-bottom: 0.25rem;
 }
-.tt-name { font-weight: 700; color: #fff; font-size: 0.85rem; }
+.tt-name { font-weight: 700; color: var(--text); font-size: 0.85rem; }
 .tt-dim {
   background: rgba(147, 197, 253, 0.12);
   color: var(--accent-math);
@@ -49,7 +49,7 @@
   font-weight: 600;
 }
 .tt-formula-box {
-  background: #141517;
+  background: var(--panel);
   border: 1px solid var(--border-subtle);
   border-radius: 4px;
   padding: 0.4rem 0.5rem;
@@ -142,7 +142,7 @@
   display: inline-flex;
   align-items: center;
 }
-.var-pill:hover:not(:disabled) { border-color: var(--accent-math); color: #fff; }
+.var-pill:hover:not(:disabled) { border-color: var(--accent-math); color: var(--text); }
 .var-pill.active {
   background: rgba(147, 197, 253, 0.15);
   border-color: var(--accent-math);
@@ -154,7 +154,7 @@
 .carousel-nav-btn { background: transparent; border: 1px solid var(--border); color: var(--text); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; }
 .carousel-dots { display: flex; gap: 0.3rem; }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
-.dot.active { background: #fff; width: 14px; border-radius: 3px; }
+.dot.active { background: var(--text); width: 14px; border-radius: 3px; }
 
 /* Interactive unit converter */
 .interactive-unit { cursor: pointer; border-bottom: 1px dotted var(--text-dim); }
@@ -208,7 +208,7 @@
   position: fixed; inset: 0; z-index: 1004; overflow: hidden;
   touch-action: none; user-select: none; -webkit-user-select: none; cursor: grabbing;
 }
-.ud-scrim { position: absolute; inset: 0; background: #050608; opacity: 0; pointer-events: none; }
+.ud-scrim { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; }
 .ud-stage { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .ud-form { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
 .ud-form .uc-slot { cursor: grabbing; touch-action: none; }
@@ -217,7 +217,7 @@
 .ud-current .uc-slot.ud-focus { border-color: var(--accent-math); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-math) 18%, transparent); }
 .ud-sizer { visibility: hidden; white-space: nowrap; }
 .ud-opt { position: absolute; left: 50%; top: 50%; white-space: nowrap; pointer-events: none; will-change: transform, opacity; }
-.ud-hint { position: absolute; left: 0; right: 0; bottom: max(1rem, env(safe-area-inset-bottom)); text-align: center; font-size: .75rem; color: #d1d5db; opacity: 0; pointer-events: none; padding: 0 .75rem; }
+.ud-hint { position: absolute; left: 0; right: 0; bottom: max(1rem, env(safe-area-inset-bottom)); text-align: center; font-size: .75rem; color: var(--text-muted); opacity: 0; pointer-events: none; padding: 0 .75rem; }
 
 @media (max-width: 560px) {
   #view-unit-card { padding: .65rem; align-items: flex-end; }
