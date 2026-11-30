@@ -21,6 +21,9 @@ function addChipText(parent, text, power = 1) {
     parent.appendChild(sup);
   }
 }
+let activeDialClose = null;
+let activeDialDestroy = null;
+
 const refFromTarget = target => {
   const slot = target?.closest?.("[data-row][data-index]");
   if (!slot) return null;
@@ -28,7 +31,8 @@ const refFromTarget = target => {
 };
 
 export function openUnitDial({ anchor, side, requiredContract = null, focus = { row: "num", index: 0 }, sticky = false, onChange, onClose }) {
-  document.getElementById("view-unit-dial")?.remove?.();
+  activeDialClose?.();
+  activeDialDestroy?.();
   const reduced = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const model = createDialModel({ side, requiredContract, focus, reducedMotion: reduced });
 
@@ -136,8 +140,11 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
     if (destroyed) return;
     destroyed = true;
     if (raf) cancelAnimationFrame(raf);
+    document.removeEventListener("keydown", onKey, true);
+    window.removeEventListener("resize", close);
     root.remove();
     anchor.style.visibility = anchorVisibility;
+    if (activeDialDestroy === destroy) activeDialDestroy = null;
     if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
   }
   function close() {
@@ -151,6 +158,7 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
     document.removeEventListener("keydown", onKey, true);
     window.removeEventListener("resize", close);
     onClose?.();
+    if (activeDialClose === close) activeDialClose = null;
     ensureLoop();
   }
   function frame(now) {
@@ -261,6 +269,8 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
     else return;
     event.preventDefault(); event.stopPropagation(); holdOpen = true; touch();
   }
+  activeDialClose = close;
+  activeDialDestroy = destroy;
   document.addEventListener("keydown", onKey, true);
   window.addEventListener("resize", close);
   root.addEventListener("click", event => { if (event.target === scrim) close(); });
