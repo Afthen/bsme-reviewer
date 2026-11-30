@@ -1213,3 +1213,31 @@ Continue the unified-study architecture design before the whole-app optimization
 - User clarified that minimal chat messages are useful/needed to keep work moving and the active conversation alive. Send extremely brief progress pointers occasionally; when a blocking question is committed, simply direct the user to check `TASKS.md` → `Blocked`. Do not send long progress reports or per-microtask narration in chat.
 - Durable records still belong in `conversation.md` and `TASKS.md`; chat is a minimal keepalive/pointer only.
 - Updated canonical docs on `main`: `docs/development.md` commit `da210db2ae143b36ea06c6262f28684bfc297bab`; `docs/continuous-improvement-protocol.md` commit `0a4cbeb8a5c1846a493bc1667216fbb7ab609f9d`. Updated task-board policy in commit `462b69969ac744b5c15da93f4ef02ca3ca074565`. No tests required for documentation-only changes.
+
+### CI-008 — Test-suite throughput research (2026-11-30)
+
+**Measured baseline**
+- Inspected successful full workflow run `#46433379934` on `feat/study-equation-exercise`. The `Run full verification` step invoked `npm run audit`; its Node test suite reported **763 passed, 0 failed in 302.02 s**. The full job ran from 13:55:56Z to 14:01:10Z (~5m14s).
+- `npm ci` completed in ~0.63 s with the existing npm cache. After tests, jscpd + knip + a redundant registry regeneration took roughly 2.6 s combined. These are not the first optimization targets.
+- The repo is public. GitHub's current public `ubuntu-latest` standard runner is 4 CPU / 16 GB RAM. Node 24 CLI test-runner default concurrency is `os.availableParallelism() - 1`, i.e. 3 file workers on a 4-core runner. Test files use process isolation by default; each file's tests run within one process/thread.
+- In a recent 12-run sample for active Study PRs, 9 workflow runs were cancelled as new commits arrived. Six cancelled full-verification steps had already run for 42, 153, 34, 54, 23, and 39 seconds: **345 seconds (5m45s) of full-suite work discarded**, in addition to cancelled targeted work. On PR `synchronize`, the current workflow starts both `targeted` and `full`; workflow-level `cancel-in-progress: true` cancels the previous run for that branch.
+
+**Test-runner structure**
+- `scripts/run_tests.js` supplies 36 test files to `node --test` and uses the custom `scripts/quiet_reporter.js`, which currently reports only aggregate elapsed time. The main `test/run_test.js` is 73,609 bytes and contains repeated per-topic validation, generation, and derivation loops across the full topic inventory. `test/powerplant_design_topics_test.js` is 44,183 bytes and includes multi-system and multi-sample numerical checks.
+- A preliminary search of filesystem-mutating test files found their fixtures use unique `mkdtempSync` roots. This supports process isolation, but is not yet a complete shared-side-effect audit; do not raise concurrency or disable isolation based on this partial check.
+
+**Recommended optimization sequence (no coverage/assertion reduction)**
+1. Add low-overhead timing diagnostics to the reporter: per-file duration from Node's `test:summary` events and slow-test durations from `test:complete`. This will reveal the actual critical path and support evidence-based balancing.
+2. Benchmark Node 24 `--test-shard` across 3–4 independent GitHub-hosted runners. It partitions test files; every shard must succeed before the aggregate full-verification check passes. Balance groups using measured file timings rather than file count alone. Keep the current process isolation and all test files. If the single large `run_test.js` dominates one shard, split its independent describe suites into separately bootstrapped test files only after profiling.
+3. Keep all static audits in the final gate. Their current ~2.6-second contribution is negligible, but they can be a separate parallel job if the workflow is already being refactored.
+4. Do not initially change `--test-concurrency` from its current default of 3; benchmark 3 vs 4 only after per-file timings and shared-side-effect audit. Do not use `--test-rerun-failures` as a replacement for a full gate, do not disable process isolation, and do not skip/reduce test loops.
+5. Avoid repeating the 302-second full suite on every intermediate PR push: retain targeted tests on every PR update, and perform the full audit on `main` pushes plus an explicit blank-input `workflow_dispatch` against the final exact PR head. The workflow already has this manual full-verification input path. This trigger-policy change needs user approval because it makes final PR verification an explicit dispatch.
+
+**Decision request**
+- Added `CI-009` under `TASKS.md` → `Blocked`, using the required commit subject `QUESTION: CI-009 — full-suite trigger policy` (task-board commit `a5b2a27e149c54680bac7df1e97f00fc36f3ef7d`). Option A approves targeted-per-push + final manual full verification, then timing/sharding. Option B retains full automatic verification on every PR synchronize and focuses on timing/sharding only. No workflow behavior was changed during research.
+
+**Official references**
+- Node.js v24 CLI: `--test-concurrency` default and `--test-shard`: https://nodejs.org/download/release/v24.22.1/docs/api/cli.html
+- Node.js v24 test runner: process isolation, per-file concurrency, and per-file/per-test timing events: https://nodejs.org/download/release/v24.22.1/docs/api/test.html
+- GitHub Actions concurrency and cancellation semantics: https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
+- GitHub-hosted runner specifications: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
