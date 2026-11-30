@@ -160,6 +160,16 @@ The scheduler owns ordering and resume; each activity adapter owns its native co
 
 This keeps the default setup to scope → recipe → length → start, with advanced controls one tap deeper.
 
+
+
+**Verification strategy for a future implementation:**
+- **Graph validator unit tests:** direct one-step target, multi-step chain, valid alternate route, wrong order, duplicate equation, redundant equation, irrelevant branch, unreachable target, multiple target dependencies, variant-specific relations, and non-isolatable equation.
+- **Scheduler unit tests:** exact activity counts/ratios, deterministic seeded ordering, no unintended starvation, explicit sequence preservation, optional adaptive strategy bounded by user-selected activity weights, skip/pause/finish transitions, and resume at the exact cursor.
+- **Persistence tests:** versioned session-plan migration/rejection, refresh during each activity type, MCQ block answer/index restoration by stable question IDs, deleted custom-bank handling, and coexistence with existing problem-session data.
+- **Adapter/integration tests:** MCQ block completion returns to the orchestrator exactly once (without standalone summary trapping the mixed flow); problem and equation-selection activities report completion consistently; standalone Problems, MCQ Study, and MCQ Exam behavior remains unchanged.
+- **UI acceptance:** keyboard and touch support, reduced-motion behavior, responsive mobile controls, configuration path of only a few taps, clear activity/progress labels, and no blended mastery percentage.
+- **Performance acceptance:** profile after correctness is established; measure session setup, activity transition, and resume on desktop and a constrained mobile viewport. Do not optimize by removing correctness checks or persistence guarantees.
+
 **Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
 
 ## In progress
