@@ -1004,3 +1004,37 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #78 parallel-verification policy documentation is ready for review; exact-head full run #46404945179 in progress.
 - Main after PR #77 is `d2f8dc8fdb340d4b5001a12deba7632cbcb2d97d`; full audit #46405078979 and Pages build/test #46405078838 in progress. Their pending state does not block the above PR runs.
 - PR #61 and #77 were merged as soon as their own exact-head full audits passed; main workflows were allowed to continue concurrently per the user's new rule.
+
+
+## Verified merged-branch pruning inventory — 2026-11-30
+
+The current open PR references are: #78 (`docs/parallel-pr-verification-cadence`), #76 (`perf/benchmark-baseline-main`), #64 (`feat/variable-aware-partial-credit`), #63 (base `feat/portable-mastery-merge`, head `ux/mastery-transfer-dialog`), and #62 (`feat/portable-mastery-merge`). PR #50 is closed and its archive branch is protected.
+
+Branches that are confirmed heads of merged PRs and are not referenced as a head/base by any current open PR; safe to delete after final confirmation:
+
+```text
+docs/branch-hygiene
+docs/continuous-improvement-protocol
+docs/mandatory-conversation-log
+docs/parallel-agent-collaboration
+feat/constant-classification-main
+fix/percentage-answer-partial-credit
+fix/physical-domain-constraints
+fix/pressure-vessel-preserve-us-scenarios
+maintenance/node24-runtime-and-dark-theme
+refactor/hvac-dryers-canonical-si
+refactor/pressure-vessel-si-projection
+refactor/pressure-vessel-si-systems
+refactor/relation-system-units
+refactor/shafting-fatigue-si
+refactor/shafting-overhung-si
+refactor/shafting-rigidity-strength-si
+refactor/shafting-si-projection
+refactor/shafting-torsional-vibration-si
+refactor/topic-system-projection
+test/physical-domain-generation-regression
+```
+
+Retain `main`, `conversation/continuous-improvement`, `pending-aggregates-quiz-bee`, and every active PR head/base branch. Do not delete unmerged/superseded-but-unmerged branches such as `feat/constant-parameter-classification`, `perf/reproducible-baseline-benchmarks`, `feat/alien-factor-exclusions`, or `refactor/shafting-canonical-si` under the user's current merged-branch-only cleanup rule.
+
+Actual branch-ref deletion is not exposed by the connected GitHub tools. The list above is verified and ready for Git CLI/GitHub UI cleanup; no refs have been falsely reported as deleted.
