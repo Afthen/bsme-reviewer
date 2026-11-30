@@ -339,3 +339,10 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - Rebuilt the PR #53 head as a merge commit with PR #52's current head as first parent and the prior PR #53 head as second parent.
 - The resulting PR #53 diff is now limited to the two thin-walled vessel system files and `test/topic_system_contract_test.js`; the shared projector and workflow are inherited from PR #52 rather than duplicated.
 - New stacked-head targeted run 46365277082 is in progress. Full verification must follow after targeted checks pass.
+
+
+#### PR #53 stacked-head validation
+
+- Targeted workflow run 46365277082 passed (1 contract test, exercising the SI/US contract across the listed topics).
+- Full verification run 46365391305 is queued for the final stacked head `03161eacc95884b2a10393d43cf60cb421064c38`.
+- Do not rely on the earlier main-based run as the final result; the final stacked head must pass full tests and audit.
