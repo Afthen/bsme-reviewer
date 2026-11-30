@@ -6,10 +6,7 @@
 
 import { GEAR_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "../../../cas/units/index.js";
-
-const Y_TABLE = Object.freeze({
-  16: 0.255, 18: 0.270, 20: 0.284, 24: 0.305, 25: 0.310, 28: 0.325, 30: 0.330, 32: 0.340
-});
+import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../common/gear_form_factors.js";
 
 export function createGroundTruthSystem({ sys = null } = {}) {
   const selectedSys = sys || (Math.random() < 0.5 ? "SI" : "US");
@@ -18,11 +15,14 @@ export function createGroundTruthSystem({ sys = null } = {}) {
   const phi = Math.random() < 0.5 ? 20 : 14.5;
   const kc = phi === 14.5 ? 0.157 : 0.25;
 
-  const T_1 = [16, 18, 20, 24, 25, 28, 30, 32][Math.floor(Math.random() * 8)];
+  const eligiblePinionTeeth = [16, 18, 20, 24, 25, 28, 30, 32].filter(
+    teeth => teeth >= minimumFullDepthPinionTeeth(phi)
+  );
+  const T_1 = eligiblePinionTeeth[Math.floor(Math.random() * eligiblePinionTeeth.length)];
   const VR_target = [2, 2.5, 3, 4][Math.floor(Math.random() * 4)];
   const T_2 = Math.round(T_1 * VR_target);
   const VR = T_2 / T_1;
-  const Y = Y_TABLE[T_1] || 0.300;
+  const Y = lookupLewisFormFactor(phi, T_1);
   const y_form = Y / Math.PI;
 
   const _names = {};
