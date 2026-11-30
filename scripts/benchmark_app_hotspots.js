@@ -152,16 +152,14 @@ const setSummarySnapshotTiming = sample(() => getSetsReviewSummary(sets));
 
 const replicas = makeReplicas(questions, EVENTS_PER_QUESTION);
 const flattenTiming = sample(() => flattenMcqReplicas(replicas), 0, ITERATIONS);
-const appendSamples = [];
-for (let i = 0; i < ITERATIONS; i++) {
-  writeMcqMasteryReplicas(replicas);
-  const first = questions[0];
-  const result = timed(() => {
-    if (first) appendMcqMasteryAttempt(first.setId, first.questionId, true);
-  });
-  appendSamples.push(result.elapsed);
-}
-const appendTiming = summarize(appendSamples);
+const firstQuestion = questions[0];
+writeMcqMasteryReplicas(replicas);
+const appendColdProjection = timed(() => {
+  if (firstQuestion) appendMcqMasteryAttempt(firstQuestion.setId, firstQuestion.questionId, true);
+});
+const appendIncrementalProjection = sample(() => {
+  if (firstQuestion) appendMcqMasteryAttempt(firstQuestion.setId, firstQuestion.questionId, true);
+}, 0, ITERATIONS);
 
 const loadedTopics = await timedAsync(() => loadAllTopics());
 const topics = loadedTopics.value;
@@ -243,7 +241,8 @@ const report = {
     all_set_summary_snapshot: setSummarySnapshotTiming,
     replica_events_per_question: EVENTS_PER_QUESTION,
     flatten_all_replicas: flattenTiming,
-    append_one_attempt_and_rebuild_projection: appendTiming
+    append_cold_full_projection_rebuild: Number(appendColdProjection.elapsed.toFixed(3)),
+    append_incremental_question_projection: appendIncrementalProjection
   },
   unit_conversion: {
     compatible_pair_count: unitPairs.length,
