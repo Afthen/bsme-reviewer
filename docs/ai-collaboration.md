@@ -122,3 +122,8 @@ Every user instruction is a durable project requirement candidate. When the user
 4. Record which docs and workstreams were updated, and which remain pending, in the conversation log.
 
 A repeated instruction is a documentation/process defect to repair, not merely a reminder to acknowledge. Documentation-only edits require no tests; executable changes remain subject to normal verification. See the Continuous Improvement and Branch Protocol for the authoritative rule.
+
+
+### Documentation-only exception to branch isolation
+
+The integration lead applies documentation-only changes directly to `main`, as required by the user. This is the sole exception to the general rule above against working directly on `main`. Parallel implementation agents must continue using isolated implementation branches and must not independently commit to `main`. If an agent identifies a documentation correction, it should provide the exact proposed change to the integration lead for direct-to-main application. Do not create documentation-only branches or PRs.
