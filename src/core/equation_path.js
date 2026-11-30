@@ -6,6 +6,11 @@
  */
 import { isolateVariable } from "../cas/algebra.js";
 
+function canIsolate(formula, variable, varsDb) {
+  try { return isolateVariable(formula, variable, varsDb).success; }
+  catch { return false; }
+}
+
 function activeRelation(relation, systemMode) {
   const variant = relation?.variants && systemMode
     ? relation.variants[systemMode]
@@ -25,9 +30,7 @@ export function getEquationSelectionCandidates(relations = [], systemMode, varsD
   return (Array.isArray(relations) ? relations : []).filter(relation => {
     const active = activeRelation(relation, systemMode);
     if (!relation?.id || active.nodes.length < 2 || !active.baseFormula) return false;
-    return active.nodes.some(target =>
-      isolateVariable(active.baseFormula, target, varsDb).success
-    );
+    return active.nodes.some(target => canIsolate(active.baseFormula, target, varsDb));
   });
 }
 
@@ -105,8 +108,7 @@ export function validateEquationPath({
     }
 
     const targetVar = unknowns[0];
-    const isolated = isolateVariable(active.baseFormula, targetVar, varsDb);
-    if (!isolated.success) {
+    if (!canIsolate(active.baseFormula, targetVar, varsDb)) {
       return { status: "invalid", valid: false, complete: false, reason: "not_isolatable", equationId, index, targetVar };
     }
 
