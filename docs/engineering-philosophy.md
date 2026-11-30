@@ -30,18 +30,28 @@ These rules are architectural constraints, not optional style preferences.
 10. **Preserve physical semantics.** Dimensional equality is necessary but not sufficient for quantity equivalence. Force and mass, absolute temperature and temperature interval, and other semantically distinct quantities must remain distinct.
 11. **Deterministic, reproducible generation.** Randomized problem construction must be seedable and testable. Numeric presentation must not silently change physical ground truth.
 
+## Adversarial robustness — actively try to break the system
+
+12. **Assume every system can fail until it survives deliberate attempts to break it.** Do not limit verification to expected inputs, happy paths, or tests derived from the implementation. Actively search for counterexamples that violate assumptions, expose hidden coupling, corrupt state, or produce physically or mathematically impossible output.
+13. **Attack invariants at their boundaries.** Exercise minimum/maximum values, zero and near-zero values, sign changes, extreme magnitudes, precision loss, mixed units, malformed and missing data, contradictory constraints, underdetermined systems, invalid references, repeated operations, reordered events, interrupted workflows, concurrency, and recovery after partial failure—as applicable to the subsystem.
+14. **Use independent adversarial oracles.** Derive expected behavior from domain laws, independent calculations, metamorphic properties, or separately implemented checks. Avoid tests that merely repeat the implementation's own assumptions or mirror its algorithm.
+15. **Turn every discovered failure into a root-cause correction and regression test.** Fix the violated invariant or architectural boundary, not only the triggering example. Preserve the failing input/sequence as a regression case. Never weaken a test or relax a constraint merely to make the suite green.
+16. **Treat surviving attacks as evidence, not proof.** A system that withstands a broad, documented set of deliberate failure attempts earns increased confidence; no finite test set proves absolute robustness. Record attack surfaces, attempted cases, results, remaining blind spots, and any untested risk. If an attack succeeds, the system is not robust at that boundary.
+
+The operating rule is simple: always try to make the system fall. If it does not, expand the attack surface and try again. Normal tests establish expected behavior; adversarial testing probes whether the system deserves to be trusted.
+
 ## Visual truth and spatial coherence
 
-12. **The domain model is the drawing's source of truth.** Engineering diagrams originate from high-level physical geometry, units, and constraints. SVG markup is only a rendering projection; never treat hand-authored SVG coordinates as the physical model.
-13. **Preserve 2D geometry.** Use a single uniform world-to-screen scale so angles, circles, lengths, and relative positions are not distorted. Validate references, finite dimensions, topology, and declared geometric relationships before rendering.
-14. **Fail visibly on ambiguity.** Contradictory or underdetermined constraints must be rejected. Never guess coordinates merely to make a diagram look plausible.
-15. **Make schematic conventions explicit.** If bearings, supports, loads, tooth profiles, or other symbols are not drawn to physical scale, label them as schematic and identify which dimensions remain proportional.
-16. **Verify the rendered visual.** Inspect actual browser-rendered diagrams at desktop and mobile sizes. Check spatial relationships, proportions, label collisions, clipping, readability, and overflow. Unit tests and SVG source inspection are necessary but insufficient.
+17. **The domain model is the drawing's source of truth.** Engineering diagrams originate from high-level physical geometry, units, and constraints. SVG markup is only a rendering projection; never treat hand-authored SVG coordinates as the physical model.
+18. **Preserve 2D geometry.** Use a single uniform world-to-screen scale so angles, circles, lengths, and relative positions are not distorted. Validate references, finite dimensions, topology, and declared geometric relationships before rendering.
+19. **Fail visibly on ambiguity.** Contradictory or underdetermined constraints must be rejected. Never guess coordinates merely to make a diagram look plausible.
+20. **Make schematic conventions explicit.** If bearings, supports, loads, tooth profiles, or other symbols are not drawn to physical scale, label them as schematic and identify which dimensions remain proportional.
+21. **Verify the rendered visual.** Inspect actual browser-rendered diagrams at desktop and mobile sizes. Check spatial relationships, proportions, label collisions, clipping, readability, and overflow. Unit tests and SVG source inspection are necessary but insufficient.
 
 ## Mandatory documentation, testing, and commit workflow
 
 - Before implementation, read the README and all documentation relevant to the affected systems.
-- During iteration, run only targeted tests. Do not repeatedly run the full suite while actively debugging.
+- During iteration, run targeted tests. Add adversarial cases early, not only after implementation is complete.
 - Once implementation is believed complete, run the full test suite and required repository audits.
 - If full verification fails, return to targeted tests, diagnose and fix the root cause, then rerun full verification. Repeat until all required checks are green.
 - Immediately before every commit, re-read the README, Engineering Philosophy, Development Workflow, and all affected subsystem documentation. Verify the final diff against those rules.
