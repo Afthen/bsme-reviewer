@@ -12,7 +12,7 @@ export const flatPlateSolarCollectorTopic = Object.freeze({
   title: "Flat-Plate Solar Collector",
   subject: "Powerplant Design",
   category: "Solar Energy Applications",
-  categoryPath: Object.freeze(["Solar Energy Applications", "Flat-Plate Solar Collectors"]),
+  categoryPath: Object.freeze(["Solar Energy Applications"]),
   noun: "flat-plate solar thermal collector and absorber surface",
   concepts: Object.freeze([
     "Heliochemical, heliothermal, and helioelectrical conversion",
