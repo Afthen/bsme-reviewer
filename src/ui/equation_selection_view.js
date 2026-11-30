@@ -15,7 +15,11 @@ function variableLabel(key, varsDb = {}) {
 }
 
 function relationFormula(relation, systemMode) {
-  return relation?.variants?.[systemMode]?.baseFormula || relation?.baseFormula || relation?.id || "";
+  return relation?.variants?.[systemMode]?.baseFormula ||
+    relation?.baseFormula ||
+    (relation?.canonical
+      ? `${relation.canonical.lhs} = ${relation.canonical.rhs}`
+      : relation?.id || "");
 }
 
 function setMathText(element, formula) {
