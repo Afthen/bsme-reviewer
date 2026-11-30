@@ -188,6 +188,7 @@ function togglePause() {
       startCountdown(mcqTimer.getRemainingSeconds(), handleStudyTimerExpire);
     }
   }
+  document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
 }
 
 export function renderMcqSets(sets = []) {
@@ -568,6 +569,7 @@ function renderStudyView(stage) {
     },
     onTypeset: typeset
   });
+  document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
 }
 
 function selectStudyOption(letter) {
