@@ -37,6 +37,15 @@
 - Planned interaction: present a source quantity and target unit, require a numeric conversion answer, then give conversion-path feedback using existing formatting/LaTeX utilities. Include point-vs-delta temperature constraints and compound units.
 - **Blocking mastery decision:** should unit-conversion attempts create a separate unit-conversion mastery ledger, contribute to formula mastery, or remain session-only initially? Recommendation: separate unit-conversion evidence; it is a different skill domain. The question is in `TASKS.md` under Blocked with standardized commit `QUESTION: CI-013 — Unit conversion mastery policy`. Core activity generation/UI can proceed independently.
 
+## Unified Study integration merged — 2026-12-01
+
+- PR #91 merged as `bb9bb248`: Study mode presets and mixed queue, learner-facing equation identification, activity progress/skip/end, session summaries, and resumable problem/MCQ/equation state.
+- Exact-head full CI #46473277973 passed. Post-merge main full CI #46474371388 passed; Pages build/deploy #46474371454 passed.
+- Canonical docs updated directly on main: README `d446271c`, architecture `59995d0b`, MCQ `746e68f2`, mastery `ab8d4cef`. Docs-only commits intentionally skipped CI.
+- PR #92 on `feat/study-unit-conversion` extends the Study queue with a registry-backed unit-conversion activity. Core generator, view, tests, and queue integration are implemented; targeted CI #46475770168 was running at this checkpoint.
+- Unit conversion uses registered unit choices and canonical conversion semantics, including affine temperatures; no conversion factors are hardcoded. Session attempts are persisted, but no mastery ledger is written until the user answers the CI-013 policy question.
+- Blocking question is in `TASKS.md`: separate unit-conversion mastery ledger (recommended), contribution to formula mastery, or session-only evidence.
+
 ## Current state — 2026-12-01
 
 - **CI-003 core:** PRs #83 equation-selection, #84 weighted mastery, #85 session core, #86 Study problem-session namespace, and #88 MCQ option projection are merged. Exact-head full runs passed: #46460576741, #46440864700, #46462213642, #46462705859, #46454304894.
