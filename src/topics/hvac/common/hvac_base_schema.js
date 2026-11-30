@@ -8,7 +8,7 @@ import { DIMENSIONS } from "../../../core/dimensions.js";
 export const HVAC_BASE_VARS = Object.freeze({
   // --- Pressures ---
   "P_v": {
-    domain: { min: 0, minInclusive: false },
+    domain: { min: 0, minInclusive: true },
     name: "Actual Vapor Pressure",
     symbol: "P_v",
     nameAliases: ["Actual Vapor Pressure", "Vapor Pressure", "Partial Pressure of Water Vapor"],
