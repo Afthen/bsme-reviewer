@@ -162,3 +162,11 @@ export function validateRelationConstraints(state, relation, varsDb = {}) {
   }
   return true;
 }
+
+export function validateTopicConstraints(state, topic = {}, varsDb = {}) {
+  return validateRelationConstraints(
+    state,
+    { id: topic.id || "unknown-topic", name: topic.title || topic.id || "topic", constraints: topic.constraints || [] },
+    varsDb
+  );
+}
