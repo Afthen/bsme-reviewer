@@ -79,6 +79,22 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 - Equation selection can start from a generated problem's existing statement/givens/target(s), but withhold its solution. Candidate equations come from the topic's canonical inventory. A validator incrementally tracks known variables and checks each chosen solver-capable relation's applicability, dependency order, contribution to the requested target, and final reachability. A later design pass must account for alternate valid paths and whether derivation-only equations should appear.
 - Session-level reporting should report completion/accuracy by activity type and show the existing separate mastery measures without combining their percentages into a misleading single mastery score.
 
+
+
+**Proposed equation-selection validation contract (to prove with tests before UI work):**
+1. Initialize a known-variable set from the generated problem's givens and the requested target set from the problem's active goals.
+2. The learner chooses equation identities in order. For each choice, resolve the topic's active relation variant; reject duplicates, unknown identities, or non-applicable relations.
+3. A relation is applicable only when exactly one of its variables is unknown and that target can be isolated by the existing AST algebra engine. Add the newly derived variable to the known set; do not evaluate any numeric value for the learner.
+4. Finish only when every requested target is reachable. Build the reverse dependency closure from the requested targets and reject any chosen equation that is irrelevant or redundant.
+5. Accept any valid dependency-correct chain, not just the one deterministic path selected by today's `solveDAG`. Test alternate routes, multi-target branches, wrong order, duplicates, cycles, irrelevant equations, and unreachable targets.
+6. Initial candidate pool should be scoped to the generated problem's topic/instantiation and solver-capable relation inventory. Treat derivation-only equations as a deliberate follow-up eligibility decision, not accidental candidates.
+
+**Proposed session state model:**
+- `StudyPlan`: version, selected topic IDs, selected MCQ bank IDs, session strategy, activity recipe/counts, timer/feedback options, and a reproducible seed.
+- `StudySessionState`: plan reference, materialized activity queue, cursor, current activity state, per-activity outcomes, pause/status, and updated timestamp.
+- Keep activity adapters thin; each activity serializes only its resumable state and reports a normalized completion result. MCQ state should persist question IDs/answers rather than duplicate whole imported banks; custom bank content remains in IndexedDB. Keep generated problem state in its existing versioned problem-session format and link it from the orchestrator.
+- Session summary reports completed activities and accuracy by type; formula mastery and MCQ mastery remain separately calculated. Equation-selection evidence needs an explicit policy and must not silently be counted as full numeric problem-solving mastery.
+
 **Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
 
 ## In progress
