@@ -20,21 +20,24 @@ This file is the user-facing task inbox and shared execution board for long-hori
 
 _No new user-submitted tasks._
 
-## Ready / planned
+## Priority-ordered portfolio
 
-- **CI-001 — Complete the outstanding engineering branches and PRs.** Respect the user's established priority order (1, 2, 5, 4, 3); workstreams may be staggered or parallelized when dependencies allow. Do not start quiz-bee content work while any other active branch/PR is doing implementation or waiting for targeted/full verification. Re-read the README and relevant canonical docs before each workstream.
-- **CI-002 — Whole-app performance program.** After the higher-priority unmerged/unproven branches are resolved, profile and optimize startup, loading, generation/derivation, storage, rendering, and mobile interaction. Measure before/after; do not assume one benchmark represents whole-app speed.
-- **CI-003 — Cohesive study-mode architecture.** Design a unified learning flow that can mesh problem generation and MCQ, plus a multi-step equation-selection mode (choose equations without solving). Preserve quick student control over modes, lessons, scope, and configuration. Prepare a concise blocking-decision set only after independent work has progressed as far as possible.
-- **CI-004 — Quiz-bee material.** In genuinely free time only (all other active branches/PRs are waiting for targeted or full verification), process the quiz-bee source material into appropriate MCQ and, subject to CI-003's architecture, problem-generation content.
+The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this order while staggering independent micro-tasks:
+
+1. **CI-001 — Audit outstanding unmerged/unproven engineering branches.** Compare each retained branch against current main; identify unique deliverables versus superseded/ancestral changes. Do not merge stale branches merely to make them green.
+2. **CI-002 — Complete integration, full-repository audit, and documentation alignment.** Verify main CI/deployment, reconcile README/docs/source/tests, and close any real integration gaps.
+5. **CI-003 — Unified study experience architecture.** Mesh problem generation and MCQ into a coherent student-controlled study flow; add a multi-step equation-selection mode (select equations, do not solve). Make configuration quick, optional, and easy to change. Prepare only genuinely blocking user decisions after independent design/audit work.
+4. **CI-004 — Whole-app performance program.** After priorities 1, 2, and 5, profile and optimize startup, loading, generation/derivation, storage, rendering, and mobile interaction. Measure before/after; do not treat Node CPU timing as browser/mobile performance.
+3. **CI-005 — Quiz-bee material.** Strictly opportunistic: process source material only while every other active branch/PR is waiting for targeted or full verification. Stop immediately when any higher-priority work requires attention. Content can become MCQ and, after CI-003 defines the integration, problem-generation material.
 
 ## In progress
 
-- **CI-005 — MCQ mastery snapshot optimization.** Merged as PR #82 / commit `359f282ba4faa851f7314dcff9760a22e61b23d9`. Targeted and full tests passed on exact PR head; performance workflow passed. Post-merge main verification/deployment should be checked to terminal state.
+- **CI-002 — Post-merge integration verification.** PR #82 merged as `359f282ba4faa851f7314dcff9760a22e61b23d9`; exact PR-head targeted/full tests and performance workflow passed. Main post-merge CI and Pages deployment are still running.
 
 ## Waiting / verifying
 
-- Check post-merge main CI and Pages deployment for commit `359f282ba4faa851f7314dcff9760a22e61b23d9`.
-- Continue monitoring all active engineering branches/PRs according to the user's priority order. Keep useful non-conflicting work moving while CI runs.
+- Main full verification #46415407912 and Pages deployment #46415409219 for `359f282ba4faa851f7314dcff9760a22e61b23d9`.
+- CI-001 branch audit: four retained refs checked against current main; conclusions recorded below and in `conversation.md`.
 
 ## Blocked
 
@@ -42,6 +45,7 @@ _None currently recorded._
 
 ## Done
 
+- **CI-001 — Audit retained unmerged/unproven branches.** Current main has no open PRs. `feat/alien-factor-exclusions` is fully behind main (0 unique commits); `feat/constant-parameter-classification` has no unique constants-registry/docs deliverable (those blobs are already on main; remaining branch differences are stale generator/test ancestry); `perf/reproducible-baseline-benchmarks` has its benchmark deliverables already integrated through PR #76/#81; `refactor/shafting-canonical-si` has its ASME shaft system already on main and its test file is an older subset of main's stronger contract coverage. None should be revived or merged. Preserve refs until safe branch cleanup is available.
 - **CI-006 — Establish application CPU baselines.** PR #81 merged as `31496e2f33179052b74e71154bb35f89dfcaeb4b`; exact-head targeted/full and performance workflows passed.
 - **CI-007 — MCQ batch mastery snapshot optimization.** PR #82 merged as `359f282ba4faa851f7314dcff9760a22e61b23d9`. On the 56-bank / 1,855-question synthetic benchmark, batch selection improved from ~2,081 ms to ~3.45 ms; combined all-bank summary from ~2,143 ms to ~1.63 ms. Exact-head targeted/full verification and performance workflow passed before merge.
 
