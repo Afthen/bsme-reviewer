@@ -674,3 +674,13 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - Sidebar copy now explains that data remains local and JSON is the user-mediated transfer mechanism.
 - Targeted run 46373804018 passed: **200 passed / 0 failed** in 0.36s. Browser/mobile visual and keyboard interaction audit remains pending.
 - PR #63 remains open and unmerged, stacked on PR #62.
+
+
+### Variable-aware partial-credit model — 2026-11-30
+
+- User requests partial credit when the numeric answer is correct but it belongs to the wrong variable, in addition to wrong-unit partial credit.
+- Build a multi-axis answer classification: numerical match, target-variable match, and unit representation. Explain the exact mismatch in the UI.
+- Distinguish an alternate variable that is another required output, a supplied given, or a variable connected in the topic DAG but absent from the current problem. A merely coincidental number or unrelated variable must not earn credit.
+- Proposed base point tiers follow the existing golden-ratio convention: wrong variable + wrong compatible unit = phi^-3 (~23.6%); wrong variable + correct unit = phi^-2 (~38.2%); correct variable + wrong compatible unit = phi^-1 (~61.8%); correct variable + correct unit = 100%. Wrong-variable role (other required output / given / DAG-connected but not instantiated) may scale these down further; exact calibration must be tested and documented.
+- Preserve the existing percentage/ratio equivalence behavior and reject incompatible dimensions. The answer input currently parses numeric values and optional units; inspect how to identify a variable mismatch without giving credit for accidental numeric collisions.
+- PR #61 (`fix/percentage-answer-partial-credit`) passes its targeted CI job on head `87b91932ee9db48bb8e04279ffb07cd6a7f4a8ab`; the workflow's full job was skipped because only targeted tests were selected. Do not describe this as a full-suite pass.
