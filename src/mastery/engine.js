@@ -241,7 +241,7 @@ export function getDecayedMastery(equation, topic = null, options = {}) {
   return options?.details ? details : details.score;
 }
 
-function decayAndRecord(key, target, success, onlyExisting = false, evidenceOptions = {}) {
+function decayAndRecord(key, target, success, onlyExisting = false, evidenceOptions = {}, source = "problem") {
   if (onlyExisting && !masteryState[key]) return false;
   const shard = localShard();
   const priorRecord = shard.records[key] || null;
@@ -253,19 +253,15 @@ function decayAndRecord(key, target, success, onlyExisting = false, evidenceOpti
 
   const complexity = getFormulaComplexity(target, key);
   const scale = getMasteryMaterialScale(complexity);
-  const evidenceWeight = Number.isFinite(evidenceOptions.evidenceWeight)
-    ? Math.max(0, evidenceOptions.evidenceWeight)
-    : 1;
-  const workWeight = Number.isFinite(evidenceOptions.workWeight)
-    ? Math.max(0, evidenceOptions.workWeight)
-    : 1;
+  const isEquationSelection = source === "equation-selection";
+  const evidenceWeight = isEquationSelection ? phi(-2) : 1;
+  const workWeight = isEquationSelection ? phi(-2) : 1;
   const workDelta = complexity / (scale.materialMass * scale.meanComplexity) * workWeight;
   const old = evidenceAt(priorRecord, complexity, masteryWork, masteryWorkVector);
   masteryWorkVector[masteryDeviceId] = (masteryWorkVector[masteryDeviceId] || 0) + workDelta;
   masteryWork = totalWork();
   const partial = !success && evidenceOptions.partial === true;
   const evidenceMass = (partial ? 0.5 : 1) * evidenceWeight;
-  const isEquationSelection = evidenceOptions.source === "equation-selection";
   shard.records[key] = {
     successes: old.successes + (success ? evidenceWeight : 0),
     failures: old.failures + (success ? 0 : evidenceMass),
@@ -354,12 +350,7 @@ export function recordEquationSelectionAttempt(target, success, { eventId } = {}
   const key = masteryKey(target);
   if (!key || !isMasteryEligible(target) ||
       typeof eventId !== "string" || !eventId.trim()) return false;
-  const changed = decayAndRecord(key, target, Boolean(success), false, {
-    source: "equation-selection",
-    evidenceWeight: phi(-2),
-    workWeight: phi(-2),
-    eventId
-  });
+  const changed = decayAndRecord(key, target, Boolean(success), false, { eventId }, "equation-selection");
   if (changed) saveMastery();
   return changed;
 }
