@@ -15,7 +15,7 @@ import { phi, fib, FADING_THRESHOLD } from "../mastery/index.js";
 import { buildProblemStatement } from "./problem_statement.js";
 export { buildProblemStatement };
 import {
-  applyProblemUnitSampling, planProblemUnits, sampleSystemMode,
+  applyProblemUnitSampling, sampleSystemMode,
   findCoupledGroup, smallerUnitsFor, largerUnitsFor, retainsSufficientSigFigs, snapClean
 } from "./unit_sampler.js";
 import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dimensions.js";
@@ -42,9 +42,7 @@ export function snapProblemGivens(system, givens = [], varsDb = {}) {
         convertUnitValue(bound, meta.unit, displayUnit, meta.dimension)
       ).sort((a, b) => a - b);
       const candidate = snapClean(value);
-      const relativeChange = Math.abs(candidate - value) / Math.max(Math.abs(value), Number.EPSILON);
-      if (Number.isFinite(candidate) && candidate >= bounds[0] && candidate <= bounds[1] &&
-          relativeChange <= 0.025) {
+      if (Number.isFinite(candidate) && candidate >= bounds[0] && candidate <= bounds[1]) {
         snapped[key] = candidate;
       }
     } catch {
@@ -630,9 +628,10 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   }
 
   const targetMode = sampleSystemMode(options?.mode ?? null);
-  const unitPlan = planProblemUnits(varsDb, targetMode);
-  let S_truth = createSystem({ sys: targetMode === "MIXED" ? "SI" : targetMode, unitPlan });
-  S_truth = applyProblemUnitSampling(S_truth, varsDb, targetMode, unitPlan);
+  // Build the physical scenario first. Display units are sampled only after
+  // every source value and dependent quantity has been calculated.
+  let S_truth = createSystem({ sys: targetMode === "MIXED" ? "SI" : targetMode });
+  S_truth = applyProblemUnitSampling(S_truth, varsDb, targetMode);
   // Reject physically impossible source states before they can become givens.
   validatePhysicalState(S_truth, varsDb);
   validateTopicConstraints(S_truth, topic, varsDb);
