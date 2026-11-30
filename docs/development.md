@@ -2,7 +2,7 @@
 
 ## Requirements and local setup
 
-- Use Node.js 22 for development and verification.
+- Use Node.js 24 for development and verification.
 - The application uses native browser ES modules; there is no bundler.
 - KaTeX is loaded from a CDN.
 - Generated-problem progress and the active session use browser `localStorage`; imported MCQ banks use `IndexedDB`.
@@ -70,7 +70,7 @@ Partial edits use `DIFF path/to/file` fences with `<<<<`, `====`, and `>>>>` hun
 
 ## Tests and audits
 
-Use Node.js 22.
+Use Node.js 24.
 
 ~~~bash
 # Focused regression
