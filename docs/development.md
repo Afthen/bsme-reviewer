@@ -116,3 +116,7 @@ Use `type(scope): short description`.
 Common types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`.
 
 Common scopes: `core`, `ui`, `topic:<name>`, `mcq`, `mastery`.
+
+## Merged-branch cleanup
+
+After merging, prune the source branch when the merge is confirmed on the intended target and no open PR or stacked branch depends on it. Confirm actual merge target and ancestry first; closed PR status alone does not authorize deletion. Retain protected archive/handout and designated long-lived branches. If ref deletion is unavailable through connected tooling, report the exact safe-to-delete branch list for manual cleanup.

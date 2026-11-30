@@ -38,6 +38,11 @@ If an objective overlaps an active PR, do not edit the same files or build a com
 - Do not force-push, rewrite another agent's history, close another agent's PR, retarget another agent's PR, or merge any PR.
 - Commit with Conventional Commits. Open a draft PR to `main` when the change is independently reviewable; if it intentionally depends on another unmerged PR, target the correct dependency branch and explain the stack.
 
+
+### Merged-branch cleanup
+
+Delete a merged source branch promptly only after verifying that its changes landed on the intended target and that no open pull request uses it as a head or base and no remaining stacked branch depends on its unmerged commits. A closed PR is not sufficient evidence: stacked PRs may have merged into a dependency branch rather than `main`. Retain protected archive/handout branches and designated long-lived branches. If connected GitHub tooling cannot delete refs, record the exact safe-to-delete branch names for manual cleanup; never claim a branch was pruned unless deletion is confirmed.
+
 ## Engineering requirements
 
 The repository's Engineering Philosophy is binding. In particular:
