@@ -346,3 +346,12 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - Targeted workflow run 46365277082 passed (1 contract test, exercising the SI/US contract across the listed topics).
 - Full verification run 46365391305 is queued for the final stacked head `03161eacc95884b2a10393d43cf60cb421064c38`.
 - Do not rely on the earlier main-based run as the final result; the final stacked head must pass full tests and audit.
+
+
+#### PR #55 branch alignment and targeted validation
+
+- The earlier full verification on the PR #52 base passed: 723 passed / 0 failed in 349.79s; jscpd 61 clone pairs / 658 duplicated lines (1.79%); Knip completed successfully.
+- Stacked PR #55 on PR #53 and rebuilt its branch history so it inherits PR #53's thin-wall code and PR #52's shared projector/workflow.
+- PR #55's diff is now limited to `src/topics/machine_design/shafting/asme_design/system.js` and its ASME-specific additions to `test/topic_system_contract_test.js`.
+- Final stacked-head targeted run 46365634191 passed: 2 passed / 0 failed.
+- A full run on the final stacked head is still required. Wait for PR #53's full run 46365391305 to finish before starting another full audit, to avoid unnecessary concurrent runs.
