@@ -112,6 +112,35 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 - MCQ Study Mode already provides one-question-at-a-time feedback within a batch. Exam Mode is a whole-sheet workflow and is best preserved as a standalone mode initially, rather than interleaved mid-exam.
 - A practical first integration can use short MCQ blocks as activity units, then return to the shared session controller at block completion. Per-question interleaving can be added if the user prefers it and the adapter contract supports it cleanly.
 
+
+
+**Conceptual flow (subject to the blocking choices below):**
+
+```text
+Selected topics + MCQ banks
+          |
+          v
+Quick preset / custom recipe
+          |
+          v
+Versioned StudySession plan + resumable queue
+          |
+          v
+Scheduler -----> Problem adapter ------> existing problem generator/view
+    |            MCQ adapter ----------> existing MCQ bank/session engine
+    |            Equation adapter -----> generated problem graph + path validator
+    |
+    +---- completion events / per-activity results
+                         |
+                         v
+               Session summary + progress
+                 /                 \
+       formula mastery          MCQ mastery
+       (unchanged)              (unchanged)
+```
+
+The scheduler owns ordering and resume; each activity adapter owns its native content and grading. A combined session dashboard may summarize both evidence domains but must not average their mastery percentages as if they were interchangeable.
+
 **Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
 
 ## In progress
