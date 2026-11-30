@@ -27,8 +27,17 @@ Topic source folders are the canonical curriculum structure. Generated registrie
 - Keep separate system-specific calculations only when the underlying physical assumptions or operating regimes genuinely differ; do not force distinct models through a generic projection.
 - The shared projection helper validates the requested system, requires every schema variable to be present, and converts values using the declared schema unit and explicit US target-unit map.
 
+## Physical-domain constraints
+
+- Declare physically admissible ranges on variable metadata with `domain`, for example `domain: { min: 0, minInclusive: false }` for a strictly positive length or modulus.
+- Domain bounds are expressed in the variable schema's canonical `unit`, never in a sampled/display unit.
+- Use equation-level `constraints: [{ variable: "x", domain: { min: 0 } }]` when an admissibility rule belongs to a particular equation or physical model rather than every use of that variable.
+- The shared problem generator converts values back to canonical units and validates source states, givens after rounding, and every solved output. An invalid physical state rejects the draw; it must never be presented as a valid answer.
+- Do not impose blanket positivity on signed quantities (forces, moments, stresses, coordinates, or temperatures with a datum). Choose domains from the actual physical definition and sign convention.
+- Add tests for boundary values, invalid values, and mixed-unit inputs whenever domains are introduced.
+
 ## Validation
 
-Check topic/schema hygiene, equation coverage, solver reachability, numerical ground truth, and both SI and US behavior where applicable. Add regression coverage for changed topic data or behavior.
+Check topic/schema hygiene, equation coverage, solver reachability, numerical ground truth, physical domains, and both SI and US behavior where applicable. Add regression coverage for changed topic data or behavior.
 
 Use the repository diagnostics described in [Development Workflow](development.md).
