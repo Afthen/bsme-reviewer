@@ -33,6 +33,8 @@ import {
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
 import { renderStudySetupView } from "./src/ui/study_setup_view.js";
+import { generateUnitConversionExercise } from "./src/core/unit_conversion_activity.js";
+import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
 import {
   initTopicMasteryTree, updateTopicMasteryTree, openTopicMasteryTree
 } from "./src/ui/topic_mastery_tree.js";
@@ -192,7 +194,7 @@ function renderStudySessionBar() {
   const left = document.createElement("div");
   left.className = "study-session-progress";
   const label = current
-    ? ({ problem: "Problem solving", mcq: "Question review", "equation-selection": "Equation identification" }[current.type] || current.type)
+    ? ({ problem: "Problem solving", mcq: "Question review", "equation-selection": "Equation identification", "unit-conversion": "Unit conversion" }[current.type] || current.type)
     : "Session complete";
   left.textContent = current
     ? `Activity ${studyState.cursor + 1} / ${studyState.queue.length} · ${label}`
@@ -204,7 +206,7 @@ function renderStudySessionBar() {
     skip.type = "button";
     skip.className = "btn";
     skip.textContent = "Skip";
-    skip.addEventListener("click", () => completeCurrentStudyActivity("skipped"));
+    skip.addEventListener("click", skipCurrentStudyActivity);
     const end = document.createElement("button");
     end.type = "button";
     end.className = "btn";
@@ -218,7 +220,7 @@ function renderStudyActivityError(error, retry = renderCurrentStudyActivity) {
   const root = document.getElementById("view-study");
   if (!root) return;
   root.replaceChildren();
-  root.classList.remove("study-setup", "equation-selection-activity", "study-summary");
+  root.classList.remove("study-setup", "equation-selection-activity", "unit-conversion-activity", "study-summary");
   root.classList.add("study-activity-error");
   const title = document.createElement("h2");
   title.textContent = "This activity could not be prepared";
@@ -278,6 +280,15 @@ async function startStudySession(selection) {
   }
 }
 
+function skipCurrentStudyActivity() {
+  const current = getCurrentStudyActivity(studyState);
+  if (!current) return;
+  const details = current.type === "unit-conversion"
+    ? { attempts: studyState.currentActivityState?.unitConversion?.attempts?.length || 0 }
+    : {};
+  completeCurrentStudyActivity("skipped", details);
+}
+
 function completeCurrentStudyActivity(status = "completed", details = {}) {
   const current = getCurrentStudyActivity(studyState);
   if (!current) return;
@@ -311,7 +322,7 @@ function renderStudySummary() {
   const root = document.getElementById("view-study");
   if (!root || !studyState) return;
   root.replaceChildren();
-  root.classList.remove("study-setup", "equation-selection-activity");
+  root.classList.remove("study-setup", "equation-selection-activity", "unit-conversion-activity");
   root.classList.add("study-summary");
   const completed = studyState.outcomes.filter(outcome => outcome.status === "completed").length;
   const skipped = studyState.outcomes.filter(outcome => outcome.status === "skipped").length;
@@ -321,11 +332,11 @@ function renderStudySummary() {
   summary.textContent = `${completed} activities completed · ${skipped} skipped · ${studyState.outcomes.length} of ${studyState.queue.length} attempted`;
   root.append(heading, summary);
   const breakdown = document.createElement("ul");
-  for (const type of ["problem", "equation-selection", "mcq"]) {
+  for (const type of ["problem", "equation-selection", "unit-conversion", "mcq"]) {
     const total = studyState.outcomes.filter(outcome => outcome.type === type).length;
     if (!total) continue;
     const item = document.createElement("li");
-    const label = type === "problem" ? "Problem solving" : type === "mcq" ? "MCQ review" : "Equation identification";
+    const label = type === "problem" ? "Problem solving" : type === "mcq" ? "MCQ review" : type === "unit-conversion" ? "Unit conversion" : "Equation identification";
     item.textContent = `${label}: ${total}`;
     breakdown.appendChild(item);
   }
@@ -376,6 +387,50 @@ async function renderCurrentStudyActivity() {
   }
   studyCurrentActivity = activity;
   renderStudySessionBar();
+
+  if (activity.type === "unit-conversion") {
+    const exercise = generateUnitConversionExercise({ seed: activity.activityId });
+    const root = document.getElementById("view-study");
+    const hasMatchingCheckpoint = studyState.currentActivityState?.activityId === activity.activityId;
+    const savedSnapshot = hasMatchingCheckpoint ? studyState.currentActivityState.unitConversion : null;
+    let attempts = [...(savedSnapshot?.attempts || [])];
+    const saveUnitSnapshot = snapshot => {
+      const checkpoint = checkpointStudyActivity(studyState, {
+        activityId: activity.activityId,
+        unitConversion: { ...snapshot, attempts }
+      });
+      if (checkpoint.success) studyState = checkpoint.state;
+      persistStudyState();
+    };
+    renderUnitConversionView(root, exercise, {
+      activityId: activity.activityId,
+      initialSnapshot: savedSnapshot,
+      onAttempt: attempt => {
+        attempts.push(attempt);
+        const checkpoint = checkpointStudyActivity(studyState, {
+          activityId: activity.activityId,
+          unitConversion: { ...(studyState.currentActivityState?.unitConversion || {}), attempts }
+        });
+        if (checkpoint.success) studyState = checkpoint.state;
+        persistStudyState();
+      },
+      onSnapshot: saveUnitSnapshot,
+      onComplete: result => {
+        const next = document.createElement("button");
+        next.type = "button";
+        next.className = "btn-generate-next";
+        next.textContent = "Continue to next activity";
+        next.addEventListener("click", () => completeCurrentStudyActivity("completed", {
+          ...result,
+          attempts: attempts.length
+        }));
+        root.appendChild(next);
+      }
+    });
+    studyActivePanel = "view-study";
+    setActivePanel("view-study");
+    return;
+  }
 
   if (activity.type === "mcq") {
     const bank = await getMcqSetById(activity.bankId);
