@@ -286,7 +286,7 @@ export function findCoupledGroup(varKey) {
  * Guarantees exact affine offsets and 3-sig-fig retention.
  * Unit selection changes representation only; physical-domain contracts are enforced by the problem generator.
  */
-export function applyProblemUnitSampling(S, varsDb = {}, forcedMode = null, unitPlan = {}) {
+export function applyProblemUnitSampling(S, varsDb = {}, forcedMode = null) {
   if (!S || !S._u) return S;
 
   const mode = sampleSystemMode(forcedMode);
@@ -334,14 +334,6 @@ export function applyProblemUnitSampling(S, varsDb = {}, forcedMode = null, unit
 
     const canonVal = S[k];
     const coherentVal = valueToCoherentBase(canonVal, canonUnit, meta.dimension);
-
-    // Root variables drawn clean in their planned unit: convert, never re-choose.
-    const plannedUnit = unitPlan[k];
-    if (plannedUnit) {
-      S[k] = formatValueInUnit(coherentVal, plannedUnit, meta.dimension);
-      S._u[k] = plannedUnit;
-      return;
-    }
 
     const validCandidates = candidateUnitsFor(targetSys, meta.dimension, canonUnit);
     if (validCandidates.length === 0) return;
