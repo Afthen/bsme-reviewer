@@ -115,5 +115,9 @@ export function createSolarPvSystem({
     usUnits["P_ac_unclipped_" + i] = "Btu/h";
     usUnits["P_ac_" + i] = "Btu/h";
   }
-  return projectPowerplantSystem(createSolarPvVarsDb(count), values, sys, usUnits);
+  const state = projectPowerplantSystem(createSolarPvVarsDb(count), values, sys, usUnits);
+  // Preserve the defining peak-power identity after independent unit projections;
+  // the recomputation only removes floating-point drift between equivalent conversions.
+  state.P_dc = state.G_solar * state.A_array * state.eta_module;
+  return state;
 }
