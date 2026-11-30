@@ -1142,3 +1142,11 @@ Continue the unified-study architecture design before the whole-app optimization
 - CI-003 policy is now fully decided: equation-selection success and failure add fractional formula evidence `phi(-2)`; the associated material-work/decay exposure is also scaled by `phi(-2)`. Direct numerical problem-solving remains full weight `1`. Keep activity type visible in evidence/audit records and reference the symbolic helper in `src/mastery/constants.js` rather than duplicating its decimal.
 - Removed the processed inbox line and blocker; preserved the decision under `Done` and the implementation contract in the CI-003 design section. Task-board commit: `ad76c437f6414b65c5db3a9f1059bf52b0e2aa3f`.
 - CI-003 no longer has this policy blocker. Proceed with the next authorized design/implementation work under the task-board priority order and phase gates.
+
+### Study setup and active UI contract refined
+
+- Added a concrete setup/active UI contract to `TASKS.md`: top-level Problems | Study | MCQ; dedicated Study setup/resume view; shared progress/control bar across existing Problem/MCQ panels and new Equation Selection panel; one-tap recipes plus 1–4 rounds; advanced controls one level deeper.
+- Unavailable-source presets are disabled with a reason rather than silently changing recipes. The setup remembers the last configuration; paused sessions offer Resume/End and cannot be silently replaced.
+- Active session controls are Pause/Resume, Skip, Finish. Equation Selection uses a searchable/grouped candidate list, ordered selection tray, tap-to-add/remove, Up/Down reorder, immediate typed applicability feedback, undo, and clear complete/incomplete/irrelevant state. No drag-only interaction or reference-solution/numeric leakage.
+- Session summary groups metrics by activity type, shows skipped/unfinished activities and active duration, links to separate mastery views, and never creates a combined accuracy/mastery percentage. Added keyboard/accessibility requirements.
+- Task-board commit: `b42b0c63db55fe453fb82070674fc4bfb33a6b78`.
