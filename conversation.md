@@ -78,7 +78,7 @@
   3. Historical shafting topic title/relations corrected from an implied current “ASME B17c” code to withdrawn ASA B17C-1927 method.
   4. Thick-walled cylinder topic explicitly includes Poisson ratio and uses the closed-end outer radial displacement relation `u_o = r_o sigma_t,o (2-nu)/(2E)`, consistent with the closed-end longitudinal stress already modelled.
   5. Added independent arithmetic assertions for the gear Lewis/Buckingham equations, closed-end Lamé displacement, and ASME UG-27/UG-32/UG-34 shell/head thickness equations. Existing independent thin-wall vessel, shafting, fatigue, coupling, threaded, and spring checks remain in the test suite.
-- Latest targeted verification #46530528487: 476 passed, 0 failed. Browser performance #46530528310 passed. Exact-head distributed full verification #46530726251 is running; do not merge until every matrix shard, rest suite, and audits are green. After merge, require main full CI and Pages deployment.
+- Latest targeted verification #46530988533: 480 passed, 0 failed, including independent static-failure, fatigue, Mohr-circle, and combined-loading checks. Browser performance #46530528310 passed. Exact-head distributed full verification must be rerun on final head `566fd0fd`; do not merge until every matrix shard, rest suite, and audits are green. After merge, require main full CI and Pages deployment.
 - Scope honesty: this materially strengthens coverage and fixes identified mistakes, but it is not a complete independent textbook/source audit of every formula in all Machine Design chapters. No claim of certification or zero-error status.
 
 ## Claude parallel-agent onboarding and handoff — 2026-12-01
