@@ -337,10 +337,10 @@ export function classifyAnswer(value, expected, tolerance, targetUnit, dimension
 }
 
 /** Close only application-opened solution steps; preserve student intent. */
-export function closeAutomaticSolutionSteps(steps = []) {
+export function closeAutomaticSolutionSteps(steps = [], preserveIndex = -1) {
   const closed = [];
   steps.forEach((step, index) => {
-    if (step?.openedBy !== "automatic") return;
+    if (index === preserveIndex || step?.openedBy !== "automatic") return;
     delete step.openedBy;
     closed.push(index);
   });
@@ -407,7 +407,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
       step.openedBy = "automatic";
       item.classList.add("open");
     }
-    for (const candidateIdx of closeAutomaticSolutionSteps(activeSteps)) {
+    for (const candidateIdx of closeAutomaticSolutionSteps(activeSteps, idx)) {
       document.getElementById(`step-item-${candidateIdx}`)?.classList.remove("open");
     }
   } else if (isEquivalentUnit) {

@@ -7,18 +7,18 @@ import {
   loadProblemSession
 } from "../src/core/problem_session.js";
 
-test("correct-answer cleanup closes automatic steps but preserves manual steps", () => {
+test("correct-answer cleanup closes previous automatic steps and preserves the current and manual steps", () => {
   const steps = [
+    { isAnswered: false, openedBy: "automatic" },
     { isAnswered: false, openedBy: "manual" },
-    { isAnswered: true, openedBy: "manual" },
     { isAnswered: true, openedBy: "automatic" },
     { openedBy: "automatic" },
     {}
   ];
-  assert.deepEqual(closeAutomaticSolutionSteps(steps), [2, 3]);
-  assert.equal(steps[0].openedBy, "manual");
+  assert.deepEqual(closeAutomaticSolutionSteps(steps, 2), [0, 3]);
+  assert.equal(steps[0].openedBy, undefined);
   assert.equal(steps[1].openedBy, "manual");
-  assert.equal(steps[2].openedBy, undefined);
+  assert.equal(steps[2].openedBy, "automatic", "the newly correct step stays open");
   assert.equal(steps[3].openedBy, undefined);
 });
 

@@ -28,3 +28,6 @@ The mastery sidebar uses a recursive, material-weighted descendant percentage fo
 
 
 Partial-credit attempts remain in the ordinary attempt count and are tracked separately by a cumulative partial-attempt count. Their failure evidence is weighted at one half, while the normal practice-work exposure clock still advances. This classification survives mastery export/import.
+
+
+When a correct answer opens its own solution step automatically, that current step remains open. Previously auto-opened steps close; manually opened steps remain open regardless of their solved state.
