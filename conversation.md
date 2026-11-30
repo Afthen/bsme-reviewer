@@ -101,7 +101,8 @@ Inspect the actual theme tokens, CSS cascade, component overrides, and test cove
 - The test workflow's change selector treats docs, runtime declarations, package metadata, and workflow-only changes as not requiring a code test, but CSS changes select sidebar/mastery UI tests.
 - PR workflow run 46359851699 completed successfully: Node 24.22.3, `npm ci` succeeded, and the selected `test/sidebar_view_test.js` plus `test/topic_mastery_tree_test.js` completed with 12 passed and 0 failed. The full job was skipped on the ordinary PR-open event as designed.
 - The Pages archive step now mirrors the official composite action's default hidden-file exclusion (`--exclude=.[^/]*`) while retaining a Node 24-native artifact upload. This avoids accidentally publishing dotfiles.
-- A full `npm run audit` was triggered via the ready-for-review event (run 46359920950); it was still in progress at the last check. Follow-up theme CSS commits triggered additional targeted workflow runs (latest run 46360047232 was still in progress at the last check).
+- Full verification run 46359920950 completed successfully on the initial PR head: `npm test` reported 721 passed / 0 failed in 185.17s; jscpd analyzed 322 files (36,763 lines) and found 61 clone pairs / 658 duplicated lines (1.79%); `knip@6.49.0` completed successfully with no reported unused exports/files. This is below the existing 5% jscpd threshold but does not satisfy the user's stronger policy to refactor all avoidable duplication.
+- Latest theme commit `ca490810aa93f7ed7912ceba40b65039a4354038` passed targeted UI tests again: 12 passed / 0 failed. A second full verification run 46360362393 was triggered against this final PR head and was queued at the last check.
 - This PR is separate from the handout and conversation branches and targets `main`.
 
 ## Handout inventory
@@ -120,6 +121,16 @@ Do not copy these PDFs into the production branch unless a later, explicit curri
 
 ## Preliminary structural audit findings
 
+### jscpd inventory (from full audit run 46359920950)
+
+The 61 clone pairs are not all defects. They cluster into these review groups:
+- Shared CAS/AST and unit-engine utilities: `cas/ast.js` vs `cas/units/ast.js`; repeated blocks inside `cas/units/definitions.js`, `cas/units/scales.js`, and `cas/units/analysis.js`; repeated algebra/LaTeX/derivation/relation-builder logic.
+- Topic dual-system branches: `hvac/cooling_tower`, `hvac/dryers`, helical gears, pressure-vessel topics, and several shafting/stress topics contain repeated SI/US calculations. Where equations are physically identical, calculate once in canonical SI and project units at the boundary. Do not merge distinct physical assumptions.
+- Shared physical relations: ideal/actual Brayton and chimney relation inventories share common fragments; factor only truly identical canonical relations.
+- UI duplication: MCQ exam/study view blocks, repeated MCQ timer logic, duplicate problem-view rendering, and unit-card/unit-dial rendering helpers.
+- Topic leaf structure: most topic index modules share a small manifest wrapper; this is low-volume duplication and should not be abstracted unless a factory improves validation or invariants rather than merely hiding metadata.
+
+
 - The recursive source tree contains 60 actual topic `index.js` modules, 64 `schema.js` files, 64 `relations.js` files, and 61 `system.js` files. Additional `common/` helpers exist within HVAC, Machine Design, and Powerplant Design.
 - Most topic entry modules follow the same metadata-object structure, with optional `categoryPath` and occasional null/missing categories. This is a possible abstraction seam, but the value of a factory must be weighed against obscuring clear, independent topic metadata.
 - Existing reuse patterns are meaningful: coupling topics share base schema/relations/system state; Powerplant Design uses common flow/energy schemas, physical relations, and a system projection helper. Avoid replacing these domain-specific abstractions with a generic abstraction without checking their semantics.
@@ -129,7 +140,7 @@ Do not copy these PDFs into the production branch unless a later, explicit curri
 
 ## Next actions
 
-1. Complete the current full audit and latest targeted CI run; repeat full verification on the final theme branch head if required.
+1. Complete full verification run 46360362393 on the final theme branch head.
 2. Validate the Pages archive structure and deployment compatibility against the official Pages deployment contract.
 3. Perform a broad duplication inventory, beginning with the repeated topic leaf modules. Classify repetition into shared structural boilerplate, repeated logic, and legitimately independent topic content before changing architecture.
 4. Inspect theme usage outside the root tokens, including hard-coded colors in all stylesheets, for contrast and consistency.
