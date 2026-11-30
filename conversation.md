@@ -891,3 +891,11 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - Main at `e19317adfa5e8f2ae3d1ecf18eb7dc670b5f7f4d` completed its post-#55 full repository audit successfully in #46393403058. The separate Pages build/deploy workflow #46393403068 still had its `npm test` step in progress; monitor it to terminal.
 - PR #66 exact head `24e9e1802f61da462f8851d0ce1fb4d1fc6ce0d0` completed full verification successfully in #46393202812; the run was triggered through ready_for_review because its inherited workflow only runs full verification on that event. Targeted verification also passed.
 - PR #56 exact head `83a7f587d878734a2cd324e9bd63037f150abfda` targeted tests passed; full verification #46393599875 remained in progress.
+
+
+## Shaft fatigue merged; remaining vessel stack revalidated — 2026-11-30
+
+- PR #56 exact head `83a7f587d878734a2cd324e9bd63037f150abfda` passed targeted and full verification in #46393599875 and was mergeable cleanly. It was merged with a merge commit to preserve downstream ancestry: `eecc7d74909d2dff77c166fe48c6da94a8c04872`.
+- PR #57 (ASME shells/heads and thick-walled cylinders) was retargeted from merged #56 to main. Its shared test file was reconciled by preserving current main's thin-wall, ASME shaft, and fatigue regression tests, then appending only the two PR57 tests. The two pressure-vessel system implementations were preserved from its branch.
+- PR #57 sync commit/head: `572fe15c7372d26597470e60ed1ad0374ec0f6fe`. Comparison to main: 5 commits ahead, 0 behind, only three intended files (two system files and contract tests); raw GitHub API reports mergeable true. Fresh exact-head workflow #46394666714 is in progress.
+- Main is now `eecc7d74909d2dff77c166fe48c6da94a8c04872`; post-#56 workflow runs: #46394541588 in_progress/pending; #46394541681 in_progress/pending.
