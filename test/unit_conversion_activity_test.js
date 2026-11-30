@@ -39,6 +39,7 @@ test("unit conversion exercise generation is reproducible and registry-backed", 
 test("unit conversion answer grading uses relative and absolute tolerance", () => {
   const exercise = generateUnitConversionExercise({ seed: "unit-answer-grading" });
   assert.equal(gradeUnitConversionAnswer(exercise, exercise.expectedValue).status, "correct");
+  assert.equal(gradeUnitConversionAnswer(exercise, exercise.expectedValue * 1.0005).status, "correct");
   assert.equal(gradeUnitConversionAnswer(exercise, exercise.expectedValue + Math.max(1, Math.abs(exercise.expectedValue))).status, "incorrect");
   assert.equal(gradeUnitConversionAnswer(exercise, Number.NaN).status, "invalid");
 });
