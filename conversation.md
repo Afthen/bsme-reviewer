@@ -1374,3 +1374,11 @@ Continue the unified-study architecture design before the whole-app optimization
 - Work-item contract: each topic creates two Layer 1 work items (SI, US) and three Layer 2 work items (SI, US, MIXED). The existing seed loops, Layer 1 duplicate-system-state seed suppression, derivation/LaTeX assertions, and Layer 2 generator checks stay inside those items. The full inventory is partitioned exactly once across 16 shards; worker threads distribute each shard's items over the runner's available cores. `runMatrixForTopicIds()` remains as a wrapper for existing diagnostic callers.
 - Regression coverage now verifies five items per topic, uniqueness of each topic/layer/system-or-mode combination, exact-once partitioning for 1/2/4/8/16 shards, topic-filter behavior, invalid/empty shard rejection, and test-runner include/exclude selection.
 - Task-board update: `46f753dfec175c2d3a00d9c04ec2f5cd477ff1f0`.
+
+### PR #89 merged — 65% faster full verification with complete matrix coverage (2026-11-30)
+
+- PR #89 `ci/distributed-derivation-matrix` was squash-merged after exact-head full verification #46456686360 passed. Merge commit: `53bc21721665f830e964c59571ccc41014bb999f`.
+- Verification totals: remaining suite 758 passed / 0 failed; 16 matrix shard wrappers passed; total 774 passed / 0 failed. Duplicate-code and dead-code audits passed. Duplicate scan reported 46 clones under the existing accepted policy; it did not fail.
+- All 197,631 matrix cases and 40,550 expected sig-fig skips were preserved exactly, matching both prior distributed runs. The 16 work-item shard times ranged from 4.81 to 61.26 s; the longest was 61.26 s.
+- Full workflow wall time: 79 s (15:59:44Z–16:01:03Z) versus 225.60 s baseline, a 65.0% reduction. The work-item partition successfully split heavy topics across runners; this is the first materially strong result without reducing coverage.
+- Main post-merge full verification #46457207919 and GitHub Pages deployment #46457207616 were triggered and are in progress. Task-board update: `e3ee2ebe54f3f316950fc476b41c34d305c83fca`.
