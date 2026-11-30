@@ -1080,6 +1080,15 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     assert.ok(result.x > 0);
   });
 
+  test("Neatification leaves integer-domain quantities discrete", () => {
+    const varsDb = {
+      teeth: { unit: "teeth", dimension: "Dimensionless", domain: { integer: true, min: 1 } }
+    };
+    const state = { teeth: 23, _u: { teeth: "teeth" } };
+    const result = snapProblemGivens(state, ["teeth"], varsDb);
+    assert.equal(result.teeth, 23);
+  });
+
   test("Neatification selects the nearest clean value inside typical bounds", () => {
     const varsDb = {
       x: {
