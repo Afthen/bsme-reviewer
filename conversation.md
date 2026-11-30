@@ -613,3 +613,31 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - Verified in `src/core/problem_gen.js`: mastered constants in `path.givens` are omitted from `statementGivens` when `getMastery({ id: \`const_\${g}\` }) >= FADING_THRESHOLD`.
 - Verified in `src/ui/problem_view.js`: constant mastery evidence is recorded when a solution step is answered or revealed.
 - Existing regression test in `test/run_test.js` (“Recall mode: isConstant givens are recorded and omitted from statement at high mastery”) exercises this behavior. Add more focused edge-case tests as part of the constant-classification work.
+
+
+## Follow-up requirements — 2026-11-30
+
+### Partial credit for equivalent percentage representations
+
+- Add regression coverage for same-dimensionality answers that are numerically equivalent after a recognized unit scale conversion.
+- User-reported case: expected answer 65% but submitted 0.65; this should receive partial (yellow/orange) credit, not incorrect (red).
+- Preserve strict rejection for incompatible dimensions and genuinely incorrect values. Audit the complete answer-classification path, including dimensionless ratios and percentage scaling.
+- PR #61 (`fix/percentage-answer-partial-credit`) is the first focused fix, stacked on PR #60. Its CI is running; do not claim it is validated until the final head is green.
+
+### Mastery import scope clarification
+
+- The user clarified that portable mastery import should merge both generated-problem mastery and MCQ mastery. Both track the same student's knowledge; preserve any internal storage separation only as an implementation detail.
+- The merge must be idempotent across repeated imports and cross-device round trips, not simply add aggregate counters (which would double-count the same history).
+- Keep all data local and user-mediated via JSON export/import.
+
+### UI/UX quality bar
+
+- Conversion-factor interactions, alien-factor flags, alternate-solution retry, and mastery review must be polished and coherent, using ChatGPT/Claude-style interaction quality as the reference: clear hierarchy, concise labels, discoverable controls, accessible focus/keyboard behavior, responsive mobile layout, useful empty/error states, and no clutter.
+- Treat this as a functional and visual acceptance criterion, not merely a styling pass. Inspect existing interaction patterns and test on narrow/mobile layouts.
+
+### Work sequencing update
+
+- First address and fully validate the reported partial-credit regression.
+- Continue the previously authorized mastery portability, alien-factor/alternate-derivation, constant-classification, and performance profiling work in separate engineering PRs.
+- Profile before performance changes; preserve correctness and full test coverage.
+- Do not merge any PR without explicit user authorization. The archive remains conversation.md-only; the handout branch remains PDF-only/read-only.
