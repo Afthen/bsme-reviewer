@@ -16,10 +16,8 @@ This file is the user-facing task inbox and shared execution board for long-hori
 
 ## User task inbox
 
-<!-- Add new tasks below. Use stable IDs such as CI-001. Do not delete completed entries; move them to the appropriate section. -->
+<!-- Add new tasks below. Use stable IDs such as CI-001. Remove completed inbox lines and preserve their completion record under Done. -->
 
-- Routinely condense/aggregate conversation.md. make this a rule.
-- also, when you finish or accomplish tasks given here in `## User task inbox`, remove that line. maybe put it somewhere else. what you do afterwards is up to you, but I want a clean typing area.
 
 ## Priority-ordered portfolio
 
@@ -204,10 +202,22 @@ _No outstanding verification from PR #82; its post-merge main verification and d
 
 ## Done
 
+- **Inbox maintenance rules (2026-11-30).** Added routine conversation-archive condensation/aggregation and clean-inbox completion handling. Removed both completed instructions from the intake area and preserved them as permanent process rules.
 - **CI-002 — Complete integration, full-repository audit, and documentation alignment.** PR #82 merge commit `359f282ba4faa851f7314dcff9760a22e61b23d9` passed post-merge main full verification #46415407912 (753 passed / 0 failed in 318.97 s; duplicate scan and dead-code audit succeeded) and Pages deployment #46415409219 succeeded.
 - **CI-001 — Audit retained unmerged/unproven branches.** Current main has no open PRs. `feat/alien-factor-exclusions` is fully behind main (0 unique commits); `feat/constant-parameter-classification` has no unique constants-registry/docs deliverable (those blobs are already on main; remaining branch differences are stale generator/test ancestry); `perf/reproducible-baseline-benchmarks` has its benchmark deliverables already integrated through PR #76/#81; `refactor/shafting-canonical-si` has its ASME shaft system already on main and its test file is an older subset of main's stronger contract coverage. None should be revived or merged. Preserve refs until safe branch cleanup is available.
 - **CI-006 — Establish application CPU baselines.** PR #81 merged as `31496e2f33179052b74e71154bb35f89dfcaeb4b`; exact-head targeted/full and performance workflows passed.
 - **CI-007 — MCQ batch mastery snapshot optimization.** PR #82 merged as `359f282ba4faa851f7314dcff9760a22e61b23d9`. On the 56-bank / 1,855-question synthetic benchmark, batch selection improved from ~2,081 ms to ~3.45 ms; combined all-bank summary from ~2,143 ms to ~1.63 ms. Exact-head targeted/full verification and performance workflow passed before merge.
+
+## Conversation archive maintenance
+
+- Routinely condense/aggregate `conversation.md` so it remains navigable and avoids unbounded repetition. Review it at every resumed work session; perform a consolidation when there are roughly 10 new substantive entries or 10,000 net new characters, whichever comes first, and sooner when repeated history is obscuring current work.
+- Preserve all active decisions, unresolved questions, architecture invariants, exact commit/PR/test/deployment evidence, and enough historical context to reconstruct why a decision was made. Aggregate superseded progress narration and duplicate intermediate details; never discard unique technical findings or unresolved user instructions.
+- Keep a short current-state section near the top and retain dated milestone details below it. Record the consolidation date and a concise summary of what was aggregated.
+
+## User task inbox hygiene
+
+- Treat `## User task inbox` as a clean intake area. When an inbox item is completed, remove its line from the inbox and record the completed task under **Done** with the action/evidence/commit reference. Do not leave completed instructions occupying the typing area.
+- If an item is only partially complete, keep it in the inbox or promote it into the priority/status sections with a stable task ID; do not silently drop it.
 
 ## Planning and execution rules
 
