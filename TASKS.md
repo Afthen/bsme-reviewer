@@ -13,6 +13,7 @@ Keep this board short and scannable. Detailed design, investigation, and history
 
 ## User task inbox
 <!-- Read at every resumed session and immediately after every micro-task. Process entries, then remove them and preserve the result below. -->
+Tasks that are "done" done should be removed from here. 
 
 ## Priority order
 
