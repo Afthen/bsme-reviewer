@@ -348,3 +348,27 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.study-activity-error {
+  display: flex;
+  max-width: 44rem;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin: 2rem auto;
+}
+
+.study-activity-error h2,
+.study-activity-error p {
+  margin: 0;
+}
+
+.study-activity-error p {
+  color: var(--text-muted, #777);
+  line-height: 1.5;
+}
+
+.study-activity-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
