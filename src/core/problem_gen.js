@@ -90,7 +90,8 @@ export function generateAutonomousProblem(
   S,
   varsDb = {},
   getMastery = () => 0,
-  topic = null
+  topic = null,
+  generationProfile = {}
 ) {
   const sourceRelations = Array.isArray(relations) ? relations : [];
   if (sourceRelations.length === 0) return null;
@@ -137,7 +138,13 @@ export function generateAutonomousProblem(
         0
       ) / totalMaterial
     : scoredNodes.reduce((sum, entry) => sum + entry.mastery, 0) / scoredNodes.length;
-  const desiredHops = determineGraphDistance(meanMastery, sourceRelations.length);
+  const requestedMinimumSteps = Number.isSafeInteger(generationProfile.minimumSteps)
+    ? Math.max(1, generationProfile.minimumSteps)
+    : 1;
+  const desiredHops = Math.max(
+    determineGraphDistance(meanMastery, sourceRelations.length),
+    requestedMinimumSteps - 1
+  );
   const bestCandidates = [];
 
   for (const { node: targetNode, mastery } of orderedNodes) {
@@ -147,9 +154,9 @@ export function generateAutonomousProblem(
       if (!isGoalEligibleParameter(goalVar, varsDb, S)) continue;
       if (!isRelSolvableFor(targetNode, goalVar, varsDb)) continue;
 
-      const problem = buildGraphPath(targetNode, goalVar, sourceRelations, S, mastery, varsDb);
+      const problem = buildGraphPath(targetNode, goalVar, sourceRelations, S, mastery, varsDb, requestedMinimumSteps);
       if (problem) {
-        if (problem.hopDistance >= desiredHops) return problem;
+        if (problem.hopDistance + 1 >= requestedMinimumSteps && problem.hopDistance >= desiredHops) return problem;
         bestCandidates.push(problem);
       }
     }
@@ -157,8 +164,9 @@ export function generateAutonomousProblem(
 
   if (bestCandidates.length > 0) {
     bestCandidates.sort((a, b) => b.hopDistance - a.hopDistance);
-    return bestCandidates[0];
+    if (bestCandidates[0].hopDistance + 1 >= requestedMinimumSteps) return bestCandidates[0];
   }
+  if (requestedMinimumSteps > 1) return null;
 
   const fallback = orderedNodes[0]?.node;
   if (!fallback) return null;
@@ -168,9 +176,9 @@ export function generateAutonomousProblem(
   return { goalVar, givens, distractors: [], targetEqId: fallback.id, hopDistance: 0 };
 }
 
-function buildSingleGraphPath(targetNode, goalVar, relations, S, targetMastery, varsDb = {}) {
+function buildSingleGraphPath(targetNode, goalVar, relations, S, targetMastery, varsDb = {}, minimumSteps = 1) {
   let currentGivens = targetNode.nodes.filter(n => n !== goalVar);
-  const desiredHops = determineGraphDistance(targetMastery, relations.length);
+  const desiredHops = Math.max(determineGraphDistance(targetMastery, relations.length), minimumSteps - 1);
 
   let bestGivens = currentGivens;
   let currentSteps = solveDAG(currentGivens, S, relations, varsDb, () => 0);
@@ -277,12 +285,12 @@ function buildSingleGraphPath(targetNode, goalVar, relations, S, targetMastery, 
   };
 }
 
-function buildGraphPath(targetNode, goalVar, relations, S, targetMastery, varsDb = {}) {
+function buildGraphPath(targetNode, goalVar, relations, S, targetMastery, varsDb = {}, minimumSteps = 1) {
   // Always explore multiple candidate expansion paths rather than settling for dead-end 0-hop relations
   const TRIALS = Math.max(fib(4), targetMastery >= FADING_THRESHOLD ? fib(5) : fib(4));
   let bestOfAll = null;
   for (let t = 0; t < TRIALS; t++) {
-    const prob = buildSingleGraphPath(targetNode, goalVar, relations, S, targetMastery, varsDb);
+    const prob = buildSingleGraphPath(targetNode, goalVar, relations, S, targetMastery, varsDb, minimumSteps);
     if (prob && (!bestOfAll || prob.hopDistance > bestOfAll.hopDistance)) bestOfAll = prob;
   }
   return bestOfAll;
@@ -604,15 +612,36 @@ function resolveDisplayFloor(state, path, relations, varsDb, getMastery, targetM
   return bestState;
 }
 
+export class ProblemGenerationDepthError extends Error {
+  constructor(topicId, minimumSteps, attempts = MAX_DRAW_ATTEMPTS) {
+    super(`Topic [${topicId}] could not produce a problem with at least ${minimumSteps} solution steps after ${attempts} draws.`);
+    this.name = "ProblemGenerationDepthError";
+    this.code = "MINIMUM_SOLUTION_DEPTH_UNAVAILABLE";
+    this.topicId = topicId;
+    this.minimumSteps = minimumSteps;
+    this.attempts = attempts;
+  }
+}
+
 export function generateProblem(topic, getMastery = () => 0, options = {}) {
   let lastError = null;
+  let depthMisses = 0;
+  const profile = options?.generationProfile || {};
+  const minimumSteps = Number.isSafeInteger(profile.minimumSteps)
+    ? Math.max(1, profile.minimumSteps)
+    : 1;
   for (let i = 0; i < MAX_DRAW_ATTEMPTS; i++) {
     try {
       const problem = buildProblemOnce(topic, getMastery, options);
-      if (problem) return problem;
+      if (problem && problem.solution.length >= minimumSteps) return problem;
+      // A null draw means no path met the requested hard depth (or no eligible path exists).
+      if (minimumSteps > 1) depthMisses++;
     } catch (err) {
       lastError = err;
     }
+  }
+  if (minimumSteps > 1 && depthMisses > 0) {
+    throw new ProblemGenerationDepthError(topic?.id || "unknown", minimumSteps);
   }
   throw lastError || new Error(`Failed to generate valid problem after ${MAX_DRAW_ATTEMPTS} draws (${topic.id})`);
 }
@@ -653,7 +682,12 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   validatePhysicalState(S_truth, varsDb);
   validateTopicConstraints(S_truth, topic, varsDb);
 
-  const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic);
+  const generationProfile = options?.generationProfile || {};
+  const minimumSteps = Number.isSafeInteger(generationProfile.minimumSteps)
+    ? Math.max(1, generationProfile.minimumSteps)
+    : 1;
+  const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic, { minimumSteps });
+  if (!path || path.hopDistance + 1 < minimumSteps) return null;
   // Snap the independent givens, then let the normal solver rebuild every
   // dependent value so no displayed rounding can violate an equation.
   S_truth = snapProblemGivens(S_truth, path.givens, varsDb);
@@ -664,11 +698,12 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   const problemTitle = targetRel ? targetRel.name : `${title} Problem`;
 
   const initialSteps = solveDAG(path.givens, S_truth, relations, varsDb, () => 0);
-  const initialState = recomputeSolutionState(S_truth, path, initialSteps, relations, varsDb, getMastery);
+  const fadingMastery = generationProfile.disableFading === true ? () => 0 : getMastery;
+  const initialState = recomputeSolutionState(S_truth, path, initialSteps, relations, varsDb, fadingMastery);
   if (!initialState.ok) throw new Error(initialState.invalidReason || `Non-finite evaluation in ${topic.id}`);
 
   // Hierarchical & recursive display floor resolution (Tier 1 -> Tier 2 -> recursive Tier 1 -> Tier 3).
-  const resolved = resolveDisplayFloor(initialState, path, relations, varsDb, getMastery, targetMode);
+  const resolved = resolveDisplayFloor(initialState, path, relations, varsDb, fadingMastery, targetMode);
   validatePhysicalState(resolved.S_truth, varsDb);
   validateTopicConstraints(resolved.S_truth, topic, varsDb);
 
@@ -683,7 +718,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
 
   const statementGivens = path.givens.filter(g => {
     const meta = varsDb[g] || CONSTANTS_DB[g] || {};
-    if (meta.isConstant && getMastery({ id: `const_${g}` }) >= FADING_THRESHOLD) return false;
+    if (meta.isConstant && fadingMastery({ id: `const_${g}` }) >= FADING_THRESHOLD) return false;
     return true;
   });
 
@@ -704,6 +739,8 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     solverRelations: relations,
     sciVars,
     topicId: topic.id,
-    hopDistance: path.hopDistance
+    hopDistance: path.hopDistance,
+    goalVar: path.goalVar,
+    targets: [path.goalVar]
   };
 }

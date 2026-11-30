@@ -227,6 +227,8 @@ describe("Universal Physical Invariant & Round-Trip Property Suite", () => {
       const topic = TOPICS[topicId];
       for (let seed = 1; seed <= 20; seed++) {
         const problem = withSeededRandom(seed, () => generateProblem(topic, () => 0.9, { mode }));
+        assert.equal(problem.goalVar, problem.targets?.[0],
+          "generated problems must expose their terminal goal explicitly");
         for (const step of problem.solution) {
           const tUnit = problem.system._u?.[step.targetVar] || problem.varsDb[step.targetVar]?.unit;
           const rhsAst = parseMathAST(step.rhsExpr);
