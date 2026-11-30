@@ -19,9 +19,9 @@ _Empty — latest batch processed 2026-12-01._
 |---|---|---|---|
 | 1 | CI-001 — Audit retained branches | DONE | [Audit](conversation.md#priority-ordered-branch-audit-refresh) |
 | 2 | CI-002 — Integration, repo audit, docs alignment | DONE | [Verification](conversation.md#priority-2-complete--post-merge-verification-green) |
-| 2a | CI-018 — Constraint-aware neatification | WAITING | PR #98; final exact-head full CI #46522446281 pending on `915668e8` |
-| 2b | CI-019 — XMB constellation UI | WAITING | PR #100 merged as `a4a4fb47`; exact full CI #46524322842 green; main CI #46524618258 and Pages #46524618219 pending |
-| 2c | CI-020 — Fathom unit registry | WAITING | PR #102 merged as `b31e86d8`; full CI #46525007258 green; post-merge main CI/Pages pending |
+| 2a | CI-018 — Constraint-aware neatification | DONE | PRs #98/#99/#101 merged; final main CI #46525352865 and Pages #46525352898 passed |
+| 2b | CI-019 — XMB constellation UI | DONE | PR #100 merged as `a4a4fb47`; exact full CI #46524322842, main CI #46524618258, Pages #46524618219 passed |
+| 2c | CI-020 — Fathom unit registry | DONE | PR #102 merged as `b31e86d8`; exact full CI #46525007258, main CI #46525352865, Pages #46525352898 passed |
 | 5 | CI-003 — Unified Study experience | DONE | PR #91 merged; exact full CI and post-merge main CI/Pages passed |
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
@@ -29,13 +29,12 @@ _Empty — latest batch processed 2026-12-01._
 | 4 | CI-004 — Whole-app performance | IN PROGRESS | PR #95 `f88aa785` and PR #97 `eadcc45d` merged and fully verified. CPU hotspots addressed; browser/mobile startup and rendering profile now running |
 | 4a | CI-015 — System-aware theme and contrast audit | DONE | PR #94 `e51874d`; exact full CI #46512393081, main CI #46513454302, and Pages #46513454173 passed |
 | 4b | CI-016 — Unit conversion pair discovery | DONE | PR #97 `eadcc45d`; exact full CI #46519030123, main CI #46519323581, and Pages #46519323836 passed |
-| 4c | CI-017 — Browser startup and sidebar profile | IN PROGRESS | `perf/browser-startup-baseline`; browser workflow #46520448118 running with desktop/mobile 4× CPU throttling |
+| 4c | CI-017 — Browser startup and sidebar profile | READY | Workflow #46520448118 timed out waiting for `bsme:app-ready` under 4× CPU throttling; add browser error/console diagnostics before rerunning |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
 ## Waiting
-- PR #98 exact-head full verification #46522459170 passed (16 matrix shards + remaining audit), then squash-merged as `dd1862937247d364650ef12329ea7357397a9c5e`. Main matrix shards passed but `rest` failed on a randomized coupled HVAC snap; PR #99 adds pairwise backtracking and exact full CI #46523091945 is running. Pages #46522779849 running. Earlier PR runs superseded.
-
+- None.
 ## Blocked
 - None.
 
@@ -52,6 +51,9 @@ _Empty — latest batch processed 2026-12-01._
 - **CI-006/007:** app baselines and MCQ snapshot optimization merged.
 - **CI-009:** PR #89 `53bc2172`; exact full CI #46456686360 and main full CI #46457207919 passed; matrix sharding reduced wall time 65%.
 - **CI-010:** US liquid quart `qt` added (¼ US liquid gallon); PR #90 `ff209ce1`; exact full CI #46458741524 passed; main CI #46461041738 and Pages #46461041790 passed.
+- **CI-018:** Constraint-aware neatification merged through PRs #98, #99, and #101; final main full CI #46525352865 and Pages #46525352898 passed.
+- **CI-019:** XMB constellation UI merged as PR #100 `a4a4fb47`; exact PR full CI #46524322842, main CI #46524618258, and Pages #46524618219 passed.
+- **CI-020:** Fathom (`ftm`, aliases `fathom`/`fathoms`) merged as PR #102 `b31e86d8`; exact PR full CI #46525007258, main CI #46525352865, and Pages #46525352898 passed.
 
 ## Operating rules
 - Keep this board concise; link each high-level task to its exact `conversation.md` detail section.
