@@ -58,3 +58,8 @@ The detailed rules and rationale live in the guides above. When documentation an
 ## Instruction continuity
 
 User instructions are durable project requirements, not disposable chat context. Whenever the user gives a new instruction, clarifies an existing one, or repeats a requirement, record it in `conversation.md` on the `conversation/continuous-improvement` archive branch and update the relevant canonical documentation directly on `main`. Do not create a separate documentation branch or documentation-only PR. Carry applicable requirements into the handoff and operating notes of every affected active engineering branch/PR. See [Continuous Improvement and Branch Protocol](docs/continuous-improvement-protocol.md).
+
+
+## Long-horizon task board
+
+User-submitted tasks, priorities, statuses, and completion evidence are maintained in [`TASKS.md` on the `conversation/continuous-improvement` branch](https://github.com/Afthen/bsme-reviewer/blob/conversation/continuous-improvement/TASKS.md). See the development guide for recursive planning, parallel execution, and the `QUEUE: SYNC` handoff signal.
