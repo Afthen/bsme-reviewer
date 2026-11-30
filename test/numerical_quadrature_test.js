@@ -8,7 +8,8 @@ import {
   quadratureCoefficients,
   QUADRATURE_RULES,
   DEFAULT_QUADRATURE_METHOD,
-  commonQuadratureIntervalMultiple
+  commonQuadratureIntervalMultiple,
+  uniformQuadratureFormula
 } from "../src/core/numerical_quadrature.js";
 
 const polynomialSamples = (degree, intervalCount, step = 1) =>
@@ -75,4 +76,17 @@ test("quadrature rejects invalid methods, grids, sample values, and interval cou
   assert.throws(() => integrateUniform([1, 2], 0, "trapezoidal"), RangeError);
   assert.throws(() => integrateUniform([1, Infinity], 1, "trapezoidal"), TypeError);
   assert.throws(() => integrateUniform([1], 1, "trapezoidal"), TypeError);
+});
+
+
+test("authored quadrature formulas use the same registered coefficients as numerical integration", () => {
+  assert.equal(
+    uniformQuadratureFormula(["P_1", "P_2", "P_3"], "dt", "simpson_1_3", "E_gen"),
+    "E_gen = dt / 3 * (P_1 + 4 * P_2 + P_3)"
+  );
+  assert.equal(
+    uniformQuadratureFormula(["P_1", "P_2"], "dt", "trapezoidal", "E_gen"),
+    "E_gen = dt * (0.5 * P_1 + 0.5 * P_2)"
+  );
+  assert.throws(() => uniformQuadratureFormula(["bad-name", "P_2"], "dt", "trapezoidal", "E"), TypeError);
 });

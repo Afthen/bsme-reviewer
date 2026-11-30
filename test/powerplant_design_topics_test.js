@@ -753,3 +753,148 @@ test("Flat-plate solar collector heat balance and lecture radiation examples rec
     "eq_solar_opaque_plate_absorptivity"
   ]) assert.ok(ids.includes(id), id);
 });
+
+
+test("Wind Powerplant exposes the complete six-video lecture structure and canonical equation family", async () => {
+  const topic = await loadTopic("powerplant_design_wind_powerplant");
+  const curriculum = topic.curriculum;
+  assert.equal(curriculum.videos.length, 6);
+  assert.equal(curriculum.videos[0].video, 1);
+  assert.ok(curriculum.classifications.axisOfRotation.horizontalAxis.bladeConfigurations.length >= 5);
+  assert.ok(curriculum.classifications.axisOfRotation.verticalAxis.combinations.includes("Magnus"));
+  assert.deepEqual(curriculum.classifications.torqueProducingMechanism, ["Lift", "Drag"]);
+  assert.deepEqual(curriculum.performanceCurve.orderedRegions, [
+    "Cut-in speed", "Rated speed", "Cut-out speed"
+  ]);
+  assert.equal(curriculum.efficiency.betzMaximum, 16 / 27);
+
+  const ids = new Set(topic.equations.map(equation => equation.id));
+  for (const id of [
+    "eq_wind_air_density",
+    "eq_wind_rotor_area",
+    "eq_wind_volume_flow",
+    "eq_wind_mass_flow_area",
+    "eq_wind_mass_flow_volume",
+    "eq_wind_mechanical_energy_rate",
+    "eq_wind_available_power_mass_flow",
+    "eq_wind_available_power_area",
+    "eq_wind_power_density_from_power",
+    "eq_wind_power_density_flux",
+    "eq_wind_average_power_density",
+    "eq_wind_mean_speed_site_A",
+    "eq_wind_mean_speed_site_B",
+    "eq_wind_site_power_ratio",
+    "eq_wind_rotor_efficiency",
+    "eq_wind_gearbox_generator_efficiency",
+    "eq_wind_overall_efficiency_ratio",
+    "eq_wind_overall_efficiency_product",
+    "eq_wind_turbine_energy_balance",
+    "eq_wind_exit_velocity",
+    "eq_wind_betz_limit",
+    "eq_wind_operating_curve_definition",
+    "eq_wind_profile_energy",
+    "eq_wind_capacity_factor"
+  ]) assert.ok(ids.has(id), id);
+  assert.ok(topic.equations.some(equation => equation.id === "eq_wind_sample_available_power__13"));
+});
+
+test("Wind Problem 1 reproduces the lecture wind-potential example from SI ground truth", async () => {
+  const topic = await loadTopic("powerplant_design_wind_powerplant");
+  const input = {
+    P_amb: convertUnitValue(14.5, "psi", "Pa", DIMENSIONS.PRESSURE),
+    T_air: convertUnitValue(75, "°F", "K", DIMENSIONS.TEMPERATURE),
+    R_air: convertUnitValue(53.34, "ft^2/(s^2*Δ°R)", "J/(kg*ΔK)", DIMENSIONS.SPECIFIC_GAS_CONSTANT),
+    D_rotor: convertUnitValue(90, "ft", "m", DIMENSIONS.LENGTH),
+    V_wind: convertUnitValue(20, "ft/s", "m/s", DIMENSIONS.VELOCITY)
+  };
+  const si = topic.createSystem({ sys: "SI", inputs: input });
+  const us = topic.createSystem({ sys: "US", inputs: input });
+
+  assert.ok(Math.abs(si.rho_air - 1.1728) < 0.0002);
+  assert.ok(Math.abs(convertUnitValue(si.A_rotor, "m^2", "ft^2", DIMENSIONS.AREA) - 6362) < 1);
+  assert.ok(Math.abs(convertUnitValue(si.m_dot, "kg/s", "lb_m/s", DIMENSIONS.MASS_FLOW) - 9310) < 3);
+  assert.ok(Math.abs(convertUnitValue(si.P_wind, "W", "kW", DIMENSIONS.POWER) - 78.5) < 0.15);
+  assert.ok(Math.abs(convertUnitValue(us.P_wind, us._u.P_wind, "kW", DIMENSIONS.POWER) -
+    convertUnitValue(si.P_wind, "W", "kW", DIMENSIONS.POWER)) < 1e-8);
+  assert.ok(Math.abs(si.P_wind - 0.5 * si.m_dot * si.V_wind ** 2) < 1e-7);
+  assert.ok(Math.abs(si.P_wind - 0.5 * si.rho_air * si.A_rotor * si.V_wind ** 3) < 1e-7);
+});
+
+test("Wind Problem 2 reproduces lecture WPD speeds and site power-potential ratio", async () => {
+  const topic = await loadTopic("powerplant_design_wind_powerplant");
+  const state = topic.createSystem({
+    sys: "SI",
+    inputs: {
+      rho_air: 1.18,
+      WPD_A: 250,
+      WPD_B: 500,
+      D_A: 40,
+      D_B: 20
+    }
+  });
+  assert.ok(Math.abs(state.V_bar_A - 7.51) < 0.01);
+  assert.ok(Math.abs(state.V_bar_B - 9.46) < 0.01);
+  assert.ok(Math.abs(state.power_ratio_A_B - 2) < 1e-12);
+  assert.ok(Math.abs(state.P_A / state.P_B - 2) < 1e-12);
+});
+
+test("Wind profile energy uses every supported quadrature rule and respects the operating curve", async () => {
+  const topic = await loadTopic("powerplant_design_wind_powerplant");
+  const count = commonQuadratureIntervalMultiple();
+  const samples = Array.from({ length: count + 1 }, (_, index) => {
+    const values = [2, 8, 16, 26];
+    return values[index % values.length];
+  });
+
+  for (const method of Object.keys(QUADRATURE_RULES)) {
+    const instance = topic.instantiate(count, method);
+    for (const sys of ["SI", "US"]) {
+      const state = instance.createSystem({
+        sys,
+        windSpeedSamples: samples,
+        timeStep: 600
+      });
+      const output = Array.from(
+        { length: count + 1 },
+        (_, index) => state["P_output_" + (index + 1)]
+      );
+      const integrated = integrateUniform(output, state.dt, method);
+      assert.ok(Math.abs(state.E_gen - integrated) <= Math.max(1, Math.abs(integrated)) * 1e-10);
+      assert.equal(state.P_output_1, 0, "below cut-in speed produces no output");
+      assert.ok(state.P_output_2 > 0, "between cut-in and rated speed produces power");
+      assert.equal(state.P_output_3, state.P_rated, "rated region is power limited");
+      assert.equal(state.P_output_4, 0, "at or above cut-out speed produces no output");
+      assert.ok(state.CF >= 0 && state.CF <= 1);
+      assert.equal(state.N_samples, count + 1);
+      assert.equal(state.N_intervals, count);
+    }
+  }
+});
+
+test("Wind rejects impossible efficiency, inconsistent ideal-gas data, and invalid operating-speed order", async () => {
+  const topic = await loadTopic("powerplant_design_wind_powerplant");
+  assert.throws(() => topic.createSystem({ inputs: { C_p: 0.7 } }), /Betz limit/);
+  assert.throws(() => topic.createSystem({
+    inputs: { rho_air: 1.2, P_amb: 100000 }
+  }), /do not satisfy the ideal-gas relation/);
+  assert.throws(() => topic.createSystem({
+    inputs: { V_cut_in: 15, V_cut_out: 10 }
+  }), /cut-in < rated < cut-out/);
+  assert.throws(() => topic.createSystem({
+    windSpeedSamples: [1, 2, 3]
+  }), /exactly one value/);
+});
+
+test("Wind power density is semantically distinct from solar irradiance but uses coherent registered units", () => {
+  for (const [unit, system] of [
+    ["W/m^2", "SI"],
+    ["kW/m^2", "SI"],
+    ["Btu/(h*ft^2)", "US"]
+  ]) {
+    const parsed = getUnitAtomBag(unit, DIMENSIONS.POWER_DENSITY);
+    assert.equal(parsed.isUnknown, false, unit);
+    assert.equal(parsed.dimMap.M, 1);
+    assert.equal(parsed.dimMap.L, 0);
+    assert.equal(system === "SI" ? unit.includes("/m^2") : unit.includes("ft^2"), true);
+  }
+});

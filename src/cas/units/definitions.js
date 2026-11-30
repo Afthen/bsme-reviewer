@@ -134,6 +134,22 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "Btu/(h*ft^2)", tokens: 4, roles: ["picker", "sampler", "scale", "factor"] }
     ])
   }),
+  // Wind power density shares the irradiance physical vector but remains a distinct quantity kind.
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.POWER_DENSITY,
+    units: Object.freeze([
+      { unit: "kW/m^2", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "W/m^2", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.POWER_DENSITY,
+    units: Object.freeze([
+      { unit: "Btu/(h*ft^2)", tokens: 4, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
   Object.freeze({ system:"SI", dimension:DIMENSIONS.AMOUNT_OF_SUBSTANCE, units:Object.freeze([
     {unit:"mol",tokens:1,roles:["picker","sampler","scale","factor"]},
     {unit:"kmol",tokens:1,roles:["picker","sampler","scale","factor"]}

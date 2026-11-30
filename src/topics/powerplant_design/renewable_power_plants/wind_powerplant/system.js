@@ -1,19 +1,281 @@
 /**
- * Independent wind-turbine ground truth. The power coefficient is below the Betz limit.
+ * Independent SI ground truth for wind-resource, turbine, and electrical-output calculations.
+ * The lecture Problem 1 givens are converted to SI for the default worked example.
+ * Rated power, cut-in/cut-out speeds, and drivetrain efficiency are illustrative model inputs,
+ * not instructor-supplied turbine data or empirical performance claims.
  */
-import { WIND_POWER_VARS_DB } from "./schema.js";
+import {
+  commonQuadratureIntervalMultiple,
+  DEFAULT_QUADRATURE_METHOD,
+  integrateUniform
+} from "../../../../core/numerical_quadrature.js";
+import { getConstantValue } from "../../../../core/constants_registry.js";
 import { projectPowerplantSystem } from "../../common/system_utils.js";
-export function createWindPowerSystem({sys="SI"}={}) {
-  const rho_air=1.225,D_rotor=100,A_rotor=Math.PI*D_rotor*D_rotor/4,V_wind=9.5;
-  const C_p=0.42,eta_drive=0.96,eta_gen=0.95;
-  const P_wind=0.5*rho_air*A_rotor*Math.pow(V_wind,3);
-  const P_shaft=C_p*P_wind,P_e=P_shaft*eta_drive*eta_gen;
-  const omega=0.95,R_rotor=D_rotor/2,lambda_tip=omega*R_rotor/V_wind;
-  const P_rated=3000000,t_op=3600000,E_gen=P_e*t_op,CF=E_gen/(P_rated*t_op);
-  const values={rho_air,D_rotor,A_rotor,V_wind,C_p,eta_drive,eta_gen,P_wind,P_shaft,
-    P_e,omega,R_rotor,lambda_tip,P_rated,t_op,E_gen,CF};
-  const usUnits={rho_air:"slug/ft^3",D_rotor:"ft",A_rotor:"ft^2",V_wind:"ft/s",
-    P_wind:"ft-lb_f/s",P_shaft:"ft-lb_f/s",P_e:"ft-lb_f/s",R_rotor:"ft",
-    P_rated:"ft-lb_f/s",t_op:"s",E_gen:"ft-lb_f"};
-  return projectPowerplantSystem(WIND_POWER_VARS_DB,values,sys,usUnits);
+import { createWindPowerVarsDb } from "./schema.js";
+
+const DEFAULT_INPUTS = Object.freeze({
+  // Lecture Problem 1 converted to SI using the unit registry's definitions.
+  P_amb: 99973.980750936,
+  T_air: 297.03888888888895,
+  R_air: 287.05,
+  D_rotor: 27.432,
+  V_wind: 6.096,
+  z_1: 0,
+  // The lecture gives typical rotor efficiency / Cp as 30–40%; 0.36 is an illustrative value.
+  C_p: 0.36,
+  // Illustrative exercise assumptions; no measured turbine power curve was provided.
+  eta_gearbox_generator: 0.94,
+  omega: 1.5,
+  P_rated: 300000,
+  V_cut_in: 3.5,
+  V_cut_out: 25,
+  // Exact site comparison givens from lecture Problem 2.
+  WPD_A: 250,
+  WPD_B: 500,
+  D_A: 40,
+  D_B: 20
+});
+
+function hasOwn(object, key) {
+  return Object.prototype.hasOwnProperty.call(object, key);
+}
+
+function positiveFinite(value, name) {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new RangeError(name + " must be positive and finite.");
+  }
+  return value;
+}
+
+function nonNegativeFinite(value, name) {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new RangeError(name + " must be non-negative and finite.");
+  }
+  return value;
+}
+
+function efficiency(value, name) {
+  if (!Number.isFinite(value) || value <= 0 || value > 1) {
+    throw new RangeError(name + " must be greater than zero and no greater than one.");
+  }
+  return value;
+}
+
+function evaluateOperatingFactor(speed, electricalPower, cutIn, ratedSpeed, cutOut, ratedPower) {
+  if (speed < cutIn || speed >= cutOut) return 0;
+  if (speed < ratedSpeed) return 1;
+  return Math.min(1, ratedPower / electricalPower);
+}
+
+export function createWindPowerSystem({
+  sys = "SI",
+  inputs = {},
+  windSpeedSamples = null,
+  timeStep = 3600,
+  count = commonQuadratureIntervalMultiple(),
+  method = DEFAULT_QUADRATURE_METHOD
+} = {}) {
+  if (!inputs || typeof inputs !== "object" || Array.isArray(inputs)) {
+    throw new TypeError("Wind inputs must be an object of canonical SI variable values.");
+  }
+  if (!Number.isSafeInteger(count) || count < 1) {
+    throw new RangeError("A wind profile requires a positive safe-integer interval count.");
+  }
+  positiveFinite(timeStep, "Wind-profile sample interval");
+
+  const merged = { ...DEFAULT_INPUTS, ...inputs };
+  const P_amb_input = positiveFinite(merged.P_amb, "Ambient absolute pressure");
+  const T_air = positiveFinite(merged.T_air, "Ambient absolute temperature");
+  const R_air = positiveFinite(merged.R_air, "Specific gas constant of air");
+
+  let rho_air = hasOwn(inputs, "rho_air")
+    ? positiveFinite(inputs.rho_air, "Ambient air density")
+    : P_amb_input / (R_air * T_air);
+  let P_amb = P_amb_input;
+  if (hasOwn(inputs, "rho_air")) {
+    if (hasOwn(inputs, "P_amb")) {
+      const impliedDensity = P_amb_input / (R_air * T_air);
+      if (Math.abs(impliedDensity - rho_air) > Math.max(1, rho_air) * 1e-10) {
+        throw new RangeError("Supplied air density, pressure, temperature, and gas constant do not satisfy the ideal-gas relation.");
+      }
+    } else {
+      P_amb = rho_air * R_air * T_air;
+    }
+  }
+
+  let speeds;
+  if (windSpeedSamples === null) {
+    const referenceSpeed = positiveFinite(merged.V_wind, "Representative wind speed");
+    speeds = Array(count + 1).fill(referenceSpeed);
+  } else {
+    if (!Array.isArray(windSpeedSamples) || windSpeedSamples.length !== count + 1) {
+      throw new TypeError("A wind-speed profile must contain exactly one value at each of its " +
+        (count + 1) + " uniformly spaced sample points.");
+    }
+    if (hasOwn(inputs, "V_wind")) {
+      throw new TypeError("Supply either windSpeedSamples or inputs.V_wind, not both.");
+    }
+    speeds = windSpeedSamples.map((value, index) => nonNegativeFinite(value, "Wind-speed sample " + (index + 1)));
+    if (speeds.reduce((sum, value) => sum + value, 0) <= 0) {
+      throw new RangeError("A wind-speed profile must contain a positive wind-speed sample.");
+    }
+  }
+  const V_bar = speeds.reduce((sum, value) => sum + value, 0) / speeds.length;
+  const V_wind = V_bar;
+
+  const D_rotor = positiveFinite(merged.D_rotor, "Rotor diameter");
+  const A_rotor = Math.PI * D_rotor * D_rotor / 4;
+  const R_rotor = D_rotor / 2;
+  const C_p = efficiency(merged.C_p, "Rotor power coefficient");
+  const eta_betz_max = 16 / 27;
+  if (C_p > eta_betz_max) {
+    throw new RangeError("Rotor power coefficient cannot exceed the Betz limit of 16/27.");
+  }
+  const eta_wt = C_p;
+  const eta_gearbox_generator = efficiency(merged.eta_gearbox_generator, "Combined gearbox and generator efficiency");
+  const eta_overall = eta_wt * eta_gearbox_generator;
+  const g = getConstantValue("g", "SI");
+  const z_1 = Number(merged.z_1);
+  if (!Number.isFinite(z_1)) throw new RangeError("Inlet elevation must be finite.");
+
+  const P_wind = 0.5 * rho_air * A_rotor * Math.pow(V_wind, 3);
+  const m_dot = rho_air * A_rotor * V_wind;
+  const Q_vol = A_rotor * V_wind;
+  const P_mech_rate = m_dot * (P_amb / rho_air + Math.pow(V_wind, 2) / 2 + g * z_1);
+  const P_shaft = C_p * P_wind;
+  const P_electric = P_shaft * eta_gearbox_generator;
+  const WPD = P_wind / A_rotor;
+  const WPD_avg = 0.5 * rho_air * Math.pow(V_bar, 3);
+  const V_1 = V_wind;
+  const V_2 = V_1 * Math.sqrt(1 - eta_wt);
+
+  const omega = positiveFinite(merged.omega, "Rotor angular speed");
+  const lambda_tip = omega * R_rotor / V_wind;
+
+  const ratedSpeedProvided = hasOwn(inputs, "V_rated");
+  const ratedPowerProvided = hasOwn(inputs, "P_rated");
+  let V_rated;
+  let P_rated;
+  if (ratedSpeedProvided) {
+    V_rated = positiveFinite(inputs.V_rated, "Rated wind speed");
+    const impliedRatedPower = 0.5 * rho_air * A_rotor * Math.pow(V_rated, 3) *
+      C_p * eta_gearbox_generator;
+    P_rated = ratedPowerProvided
+      ? positiveFinite(inputs.P_rated, "Turbine rated power")
+      : impliedRatedPower;
+    if (ratedPowerProvided &&
+        Math.abs(P_rated - impliedRatedPower) > Math.max(1, P_rated) * 1e-9) {
+      throw new RangeError("Rated power and rated wind speed do not close under the constant-Cp model.");
+    }
+  } else {
+    P_rated = positiveFinite(merged.P_rated, "Turbine rated power");
+    V_rated = Math.cbrt(2 * P_rated / (rho_air * A_rotor * C_p * eta_gearbox_generator));
+  }
+  const V_cut_in = positiveFinite(merged.V_cut_in, "Turbine cut-in speed");
+  const V_cut_out = positiveFinite(merged.V_cut_out, "Turbine cut-out speed");
+  if (!(V_cut_in < V_rated && V_rated < V_cut_out)) {
+    throw new RangeError("Turbine speeds must satisfy cut-in < rated < cut-out.");
+  }
+  const V_margin_in = V_wind - V_cut_in;
+  const V_margin_out = V_cut_out - V_wind;
+
+  const sampleWindPower = speeds.map(speed => 0.5 * rho_air * A_rotor * Math.pow(speed, 3));
+  const sampleShaftPower = sampleWindPower.map(power => C_p * power);
+  const sampleElectricPower = sampleShaftPower.map(power => power * eta_gearbox_generator);
+  const sampleOperatingFactors = speeds.map((speed, index) =>
+    evaluateOperatingFactor(speed, sampleElectricPower[index], V_cut_in, V_rated, V_cut_out, P_rated)
+  );
+  const sampleOutputPower = sampleElectricPower.map((power, index) => power * sampleOperatingFactors[index]);
+
+  const f_operating = evaluateOperatingFactor(V_wind, P_electric, V_cut_in, V_rated, V_cut_out, P_rated);
+  const P_output = P_electric * f_operating;
+  const N_intervals = count;
+  const N_samples = count + 1;
+  const dt = timeStep;
+  const t_period = N_intervals * dt;
+  const E_gen = integrateUniform(sampleOutputPower, dt, method);
+  const P_avg = E_gen / t_period;
+  const E_rated = P_rated * t_period;
+  const CF = E_gen / E_rated;
+
+  const WPD_A = positiveFinite(merged.WPD_A, "Location A wind power density");
+  const WPD_B = positiveFinite(merged.WPD_B, "Location B wind power density");
+  const D_A = positiveFinite(merged.D_A, "Location A turbine diameter");
+  const D_B = positiveFinite(merged.D_B, "Location B turbine diameter");
+  const V_bar_A = Math.cbrt(2 * WPD_A / rho_air);
+  const V_bar_B = Math.cbrt(2 * WPD_B / rho_air);
+  const A_A = Math.PI * D_A * D_A / 4;
+  const A_B = Math.PI * D_B * D_B / 4;
+  const P_A = WPD_A * A_A;
+  const P_B = WPD_B * A_B;
+  const power_ratio_A_B = P_A / P_B;
+
+  const values = {
+    ...Object.fromEntries(speeds.map((value, index) => ["V_wind_" + (index + 1), value])),
+    ...Object.fromEntries(sampleWindPower.map((value, index) => ["P_wind_" + (index + 1), value])),
+    ...Object.fromEntries(sampleShaftPower.map((value, index) => ["P_shaft_" + (index + 1), value])),
+    ...Object.fromEntries(sampleElectricPower.map((value, index) => ["P_electric_" + (index + 1), value])),
+    ...Object.fromEntries(sampleOperatingFactors.map((value, index) => ["f_operating_" + (index + 1), value])),
+    ...Object.fromEntries(sampleOutputPower.map((value, index) => ["P_output_" + (index + 1), value])),
+    rho_air, P_amb, T_air, R_air, D_rotor, A_rotor, R_rotor, V_wind, V_bar, V_1, V_2,
+    m_dot, Q_vol, g, z_1, P_mech_rate, P_wind, WPD, WPD_avg, C_p, eta_wt, P_shaft,
+    eta_gearbox_generator, P_electric, eta_overall, omega, lambda_tip, eta_betz_max,
+    V_cut_in, V_rated, V_cut_out, V_margin_in, V_margin_out, P_rated, f_operating,
+    P_output, dt, N_intervals, N_samples, t_period, E_gen, E_rated, P_avg, CF,
+    WPD_A, WPD_B, D_A, D_B, A_A, A_B, P_A, P_B, power_ratio_A_B
+  };
+
+  const usUnits = {
+    rho_air: "slug/ft^3",
+    P_amb: "psi",
+    T_air: "°R",
+    R_air: "ft^2/(s^2*Δ°R)",
+    D_rotor: "ft",
+    A_rotor: "ft^2",
+    R_rotor: "ft",
+    V_wind: "ft/s",
+    V_bar: "ft/s",
+    V_1: "ft/s",
+    V_2: "ft/s",
+    V_bar_A: "ft/s",
+    V_bar_B: "ft/s",
+    m_dot: "slug/s",
+    Q_vol: "ft^3/s",
+    g: "ft/s^2",
+    z_1: "ft",
+    P_mech_rate: "ft-lb_f/s",
+    P_wind: "ft-lb_f/s",
+    WPD: "Btu/(h*ft^2)",
+    WPD_avg: "Btu/(h*ft^2)",
+    P_shaft: "ft-lb_f/s",
+    P_electric: "ft-lb_f/s",
+    V_cut_in: "ft/s",
+    V_rated: "ft/s",
+    V_cut_out: "ft/s",
+    V_margin_in: "ft/s",
+    V_margin_out: "ft/s",
+    P_rated: "ft-lb_f/s",
+    P_output: "ft-lb_f/s",
+    dt: "s",
+    t_period: "s",
+    E_gen: "ft-lb_f",
+    E_rated: "ft-lb_f",
+    P_avg: "ft-lb_f/s",
+    D_A: "ft",
+    D_B: "ft",
+    A_A: "ft^2",
+    A_B: "ft^2",
+    P_A: "ft-lb_f/s",
+    P_B: "ft-lb_f/s",
+    WPD_A: "Btu/(h*ft^2)",
+    WPD_B: "Btu/(h*ft^2)"
+  };
+  for (let i = 1; i <= count + 1; i++) {
+    usUnits["V_wind_" + i] = "ft/s";
+    usUnits["P_wind_" + i] = "ft-lb_f/s";
+    usUnits["P_shaft_" + i] = "ft-lb_f/s";
+    usUnits["P_electric_" + i] = "ft-lb_f/s";
+    usUnits["P_output_" + i] = "ft-lb_f/s";
+  }
+  return projectPowerplantSystem(createWindPowerVarsDb(count), values, sys, usUnits);
 }

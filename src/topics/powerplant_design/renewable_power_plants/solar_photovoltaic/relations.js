@@ -4,21 +4,8 @@
  * exposes its realized limiting factor as a normal dimensionless equation variable.
  */
 import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
-import {
-  DEFAULT_QUADRATURE_METHOD,
-  quadratureCoefficients
-} from "../../../../core/numerical_quadrature.js";
-
-function quadratureFormula(values, dt, method, result) {
-  const grid = quadratureCoefficients(method, values.length - 1);
-  const terms = grid.coefficients
-    .map((coefficient, index) => coefficient === 0 ? null :
-      (coefficient === 1 ? values[index] : coefficient + " * " + values[index]))
-    .filter(Boolean);
-  const numerator = grid.scaleNumerator === 1 ? "" : grid.scaleNumerator + " * ";
-  const denominator = grid.scaleDenominator === 1 ? "" : " / " + grid.scaleDenominator;
-  return result + " = " + numerator + dt + denominator + " * (" + terms.join(" + ") + ")";
-}
+import { DEFAULT_QUADRATURE_METHOD } from "../../../../core/numerical_quadrature.js";
+import { uniformQuadratureFormula } from "../../../../core/numerical_quadrature.js";
 
 export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_METHOD) {
   if (!Number.isSafeInteger(count) || count < 1) {
@@ -89,7 +76,7 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
     defineRelation({
       id: "eq_solar_pv_irradiation",
       name: "Plane-of-Array Irradiation from Irradiance Profile",
-      formula: quadratureFormula(Array.from({ length: count + 1 }, (_, i) => "G_" + (i + 1)), "dt", method, "H_solar"),
+      formula: uniformQuadratureFormula(Array.from({ length: count + 1 }, (_, i) => "G_" + (i + 1)), "dt", method, "H_solar"),
       canonicalTex: "H_{solar}=\\int_{t_0}^{t_1}G(t)\\,dt"
     }),
     defineRelation({
@@ -101,7 +88,7 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
     defineRelation({
       id: "eq_solar_pv_energy",
       name: "Electrical Energy Yield from AC Power Profile",
-      formula: quadratureFormula(Array.from({ length: count + 1 }, (_, i) => "P_ac_" + (i + 1)), "dt", method, "E_gen"),
+      formula: uniformQuadratureFormula(Array.from({ length: count + 1 }, (_, i) => "P_ac_" + (i + 1)), "dt", method, "E_gen"),
       canonicalTex: "E_{gen}=\\int_{t_0}^{t_1}P_{AC}(t)\\,dt"
     }),
     defineRelation({

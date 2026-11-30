@@ -35,6 +35,7 @@ export const DIMENSIONS = Object.freeze({
   MOLAR_MASS: "Molar Mass",
   MOLAR_FLOW: "Molar Flow Rate",
   IRRADIANCE: "Irradiance / Radiant Power Density",
+  POWER_DENSITY: "Power per Area / Wind Power Density",
   STEFAN_BOLTZMANN: "Stefan-Boltzmann Constant",
   MASS: "Mass",
   MASS_FLOW: "Mass Flow Rate",
