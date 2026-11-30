@@ -12,7 +12,7 @@ import {
 import { getConstantValue } from "../../../../core/constants_registry.js";
 import { convertUnitValue } from "../../../../cas/units/index.js";
 import { DIMENSIONS } from "../../../../core/dimensions.js";
-import { projectPowerplantSystem } from "../../common/system_utils.js";
+import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 import { createWindPowerVarsDb } from "./schema.js";
 
 const DEFAULT_INPUTS = Object.freeze({
@@ -284,5 +284,5 @@ export function createWindPowerSystem({
     usUnits["P_electric_" + i] = "ft-lb_f/s";
     usUnits["P_output_" + i] = "ft-lb_f/s";
   }
-  return projectPowerplantSystem(createWindPowerVarsDb(count), values, sys, usUnits);
+  return projectTopicSystem(createWindPowerVarsDb(count), values, sys, usUnits);
 }
