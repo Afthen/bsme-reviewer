@@ -108,6 +108,8 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     input.autocomplete = "off";
     input.className = "step-ans-input";
     input.placeholder = "Enter value...";
+    input.title = "To label a different quantity, enter its symbol followed by = and the value.";
+    input.setAttribute("aria-label", "Answer for " + (activeProblem.system._displayNames?.[step.targetVar] || meta.name || step.targetVar));
 
     const isSciStep = Boolean(
       activeProblem.sciVars?.has(step.targetVar) ||
@@ -497,10 +499,13 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
         : "a related variable not used in this problem";
       const feedback = document.createElement("span");
       feedback.className = "answer-feedback answer-feedback-partial";
+      feedback.id = `answer-feedback-${idx}`;
+      feedback.setAttribute("role", "status");
+      feedback.setAttribute("aria-live", "polite");
       feedback.textContent = `That value matches ${otherMeta.name || variableResult.variable} (${roleLabel}), not ${meta.name || step.targetVar}. Partial credit: ${(variableResult.credit * 100).toFixed(1)}%.`;
       inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
       inputEl.insertAdjacentElement("afterend", feedback);
-      inputEl.setAttribute("aria-describedby", feedback.id || "");
+      inputEl.setAttribute("aria-describedby", feedback.id);
     } else {
       step.partialCredit = phi(-1);
       inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
