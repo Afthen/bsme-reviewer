@@ -27,6 +27,7 @@ export const DIMENSIONS = Object.freeze({
   TORSIONAL_STIFFNESS: "Torsional Stiffness",
   COUNT: "Count",
   ENERGY: "Energy / Work",
+  ENERGY_PER_AREA: "Energy per Area / Irradiation",
   SPECIFIC_ENERGY: "Specific Energy / Enthalpy",
   SPECIFIC_HEAT_CAPACITY: "Specific Heat Capacity",
   SPECIFIC_GAS_CONSTANT: "Specific Gas Constant",
