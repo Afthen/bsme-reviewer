@@ -356,6 +356,28 @@ test("answer grading distinguishes exact, alternate-unit equivalent, and incorre
 });
 
 
+test("answer grading awards scale-equivalence partial credit across physical dimensions", () => {
+  const cases = [
+    { value: 100, candidate: "cm", target: "m", dimension: DIMENSIONS.LENGTH },
+    { value: 1, candidate: "bar", target: "kPa", dimension: DIMENSIONS.PRESSURE },
+    { value: 1, candidate: "lbm", target: "kg", dimension: DIMENSIONS.MASS }
+  ];
+  for (const item of cases) {
+    const expected = convertUnitValue(item.value, item.candidate, item.target, item.dimension);
+    assert.notEqual(expected, item.value, `${item.candidate} and ${item.target} must exercise a scale difference`);
+    assert.equal(
+      classifyAnswer(item.value, expected, 1e-5, item.target, item.dimension),
+      "equivalent-unit",
+      `${item.value} ${item.candidate} should earn partial credit against ${expected} ${item.target}`
+    );
+    assert.equal(
+      classifyAnswer(item.value, expected * 1.1, 1e-5, item.target, item.dimension),
+      "incorrect",
+      "same-dimensionality alone must not award credit when the converted value is wrong"
+    );
+  }
+});
+
 test("answer input accepts explicit compound units without leaking the matched unit", () => {
   assert.deepEqual(parseAnswerInput("7,000 gr/lbm"), { value: 7000, unit: "gr/lbm" });
   assert.deepEqual(parseAnswerInput("1 000 N"), { value: 1000, unit: "N" });
