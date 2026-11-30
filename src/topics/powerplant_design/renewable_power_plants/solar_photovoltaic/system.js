@@ -7,9 +7,11 @@ import { projectPowerplantSystem } from "../../common/system_utils.js";
 import { createSolarPvVarsDb } from "./schema.js";
 
 function defaultProfile(count) {
+  // Sample the daylight interval at interior points so every default sample
+  // has positive irradiance and each indexed conversion equation is invertible.
   return Array.from({ length: count + 1 }, (_, index) => {
-    const phase = Math.PI * index / count;
-    return 0.8 * Math.max(0, Math.sin(phase)) ** 1.35;
+    const phase = Math.PI * (index + 1) / (count + 2);
+    return 0.8 * Math.sin(phase) ** 1.35;
   });
 }
 
