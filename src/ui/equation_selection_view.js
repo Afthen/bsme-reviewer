@@ -40,14 +40,14 @@ function appendText(parent, tag, className, text) {
   return element;
 }
 
-function renderSelected(root, selectedIds, relationById) {
+function renderSelected(root, selectedIds, relationById, systemMode) {
   const list = document.createElement("ol");
   list.className = "equation-selection-chosen";
   selectedIds.forEach(id => {
     const relation = relationById.get(id);
     const item = document.createElement("li");
     const formula = document.createElement("span");
-    setMathText(formula, relationFormula(relation, null) || id);
+    setMathText(formula, relationFormula(relation, systemMode) || id);
     item.appendChild(formula);
     list.appendChild(item);
   });
@@ -122,7 +122,7 @@ export function renderEquationSelectionView(root, exercise, {
   const eventId = (equationId, attempt) => `${activityId}:${equationId}:${attempt}`;
   const renderChosen = () => {
     chosen.replaceChildren();
-    renderSelected(chosen, selectedIds, relationById);
+    renderSelected(chosen, selectedIds, relationById, exercise.systemMode);
     undo.disabled = selectedIds.length === 0 || complete;
     progress.textContent = `${selectedIds.length} equation${selectedIds.length === 1 ? "" : "s"} selected · ${exercise.targets.length} target${exercise.targets.length === 1 ? "" : "s"}`;
     typeset(chosen);
