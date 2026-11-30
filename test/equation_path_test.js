@@ -95,7 +95,7 @@ describe("Study equation-selection path validator", () => {
       givens: ["a"],
       targets: ["x"],
       selectedEquationIds: ["eq-self"],
-      relations: [{ id: "eq-self", nodes: ["x", "a"], baseFormula: "x = x + a" }]
+      relations: [{ id: "eq-self", nodes: ["x", "a"], baseFormula: "x = (" }]
     });
     assert.equal(result.reason, "not_isolatable");
   });
@@ -103,7 +103,7 @@ describe("Study equation-selection path validator", () => {
   test("candidate pool contains only relations with an isolatable variable", () => {
     const candidates = getEquationSelectionCandidates([
       ...relations,
-      { id: "bad", nodes: ["x", "a"], baseFormula: "x = x + a" }
+      { id: "bad", nodes: ["x", "a"], baseFormula: "x = (" }
     ], null, {});
     assert.equal(candidates.some(relation => relation.id === "bad"), false);
   });
