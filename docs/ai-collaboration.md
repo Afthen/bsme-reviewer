@@ -12,10 +12,10 @@ The parallel agent is a contributor, not a second integration lead. It must not 
 
 ## Mandatory conversation-log continuity
 
-- The `conversation/continuous-improvement` branch is the durable session log. Updating its sole tracked file, `conversation.md`, is **mandatory for every substantive engineering session**; it is not optional and cannot be replaced by PR descriptions, commits, or model memory.
+- The `conversation/continuous-improvement` branch contains the durable session log (`conversation.md`) and shared task board (`TASKS.md`), and no other project files. Updating `conversation.md` is **mandatory for every substantive engineering session**; the maintainer keeps `TASKS.md` current for intake, user answers, priorities, statuses, and blockers. Neither file can be replaced by PR descriptions, commits, or model memory.
 - The primary maintainer / integration lead is accountable for writing and maintaining the log. A parallel agent must provide complete handoff facts (decisions, rationale, findings, files, branches, PRs, exact SHAs, tests/audits, CI run IDs/statuses, risks, blockers) so the maintainer can record them.
 - Keep the log current during work, especially before switching objectives, handing off, asking the user a non-trivial question, or pausing. Record material decisions, progress, validation, merges, and next steps.
-- Never add source code or general documentation to the archive branch; its only tracked project file remains `conversation.md`. Never merge that branch. Do not independently write to it unless explicitly assigned; send the handoff to the maintainer for logging.
+- Never add source code or general documentation to the archive/task-board branch; its only tracked project files are `conversation.md` and `TASKS.md`. Never merge that branch. Parallel agents do not independently write to it unless explicitly assigned; send handoff facts to the maintainer for logging/task-board updates.
 - A substantive session is not considered handed off until its conversation-log entry is committed.
 
 ## Before starting any task
@@ -23,7 +23,7 @@ The parallel agent is a contributor, not a second integration lead. It must not 
 1. Fetch the latest `main` and inspect the current repository state.
 2. Inspect all open pull requests, their head/base branches, changed files, dependency stacks, and latest CI status. Read relevant PR descriptions and diffs; do not rely on branch names alone.
 3. Inspect `docs/continuous-improvement-protocol.md`, `docs/engineering-philosophy.md`, `docs/architecture.md`, `docs/development.md`, and the affected subsystem documentation.
-4. Check the conversation archive branch `conversation/continuous-improvement` for current priorities and decisions. It is an archive only: never commit to it or merge it. Its only tracked project file must remain `conversation.md`.
+4. Check the archive/task-board branch `conversation/continuous-improvement` for current priorities and decisions. Parallel agents must not commit to it or merge it. Its only tracked project files are `conversation.md` and `TASKS.md`; the maintainer owns updates to both.
 5. Check whether the proposed objective is already implemented, in progress, covered by an open PR, or dependent on an unmerged stack. Do not duplicate active work.
 
 If an objective overlaps an active PR, do not edit the same files or build a competing implementation. Choose a genuinely independent objective or perform a read-only audit that helps the maintainer.
