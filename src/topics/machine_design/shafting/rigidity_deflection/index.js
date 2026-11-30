@@ -14,5 +14,9 @@ export const shaftRigidityDeflectionTopic = Object.freeze({
   noun: "stiffness-critical transmission shaft",
   varsDb: SHAFT_RIGIDITY_DEFLECTION_VARS_DB,
   equations: SHAFT_RIGIDITY_DEFLECTION_RELATIONS,
+  constraints: Object.freeze([
+    { left: "a", operator: "<", rightVariable: "L" },
+    { left: "b", operator: "<", rightVariable: "L" }
+  ]),
   createSystem: createShaftRigidityDeflectionSystem
 });
