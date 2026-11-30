@@ -285,9 +285,11 @@ function compoundRatioCandidates(targetUnit, references) {
 /** Parse a numeric answer with an optional unit expression. */
 export function parseAnswerInput(raw) {
   const normalized = String(raw ?? "").trim().replace(/(\d)\s+(?=\d)/g, "$1");
-  const number = String.raw`([+-]?(?:\d+(?:,\d{3})*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)`;
-  const variableMatch = normalized.match(new RegExp("^([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|:)\s*" + number + "\s*(.*?)$"));
-  const match = variableMatch || normalized.match(new RegExp("^" + number + "\s*(.*?)$"));
+  const numberPattern = String.raw`([+-]?(?:\d+(?:,\d{3})*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)`;
+  const variablePattern = new RegExp("^([A-Za-z_][A-Za-z0-9_]*)\\s*(?:=|:)\\s*" + numberPattern + "\\s*(.*?)$");
+  const numericPattern = new RegExp("^" + numberPattern + "\\s*(.*?)$");
+  const variableMatch = normalized.match(variablePattern);
+  const match = variableMatch || normalized.match(numericPattern);
   if (!match) return null;
   const valueIndex = variableMatch ? 2 : 1;
   const unitIndex = variableMatch ? 3 : 2;
@@ -295,7 +297,7 @@ export function parseAnswerInput(raw) {
   if (!Number.isFinite(value)) return null;
   return {
     value,
-    unit: match[unitIndex].trim().replace(/s+/g, ""),
+    unit: match[unitIndex].trim().replace(/\s+/g, ""),
     ...(variableMatch ? { variable: variableMatch[1] } : {})
   };
 }
