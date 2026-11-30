@@ -490,3 +490,9 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - Normalizes the separate SI/US rotor masses, radii, shear modulus, shaft diameters, and segment lengths to SI before the shared inertia, stiffness, natural-frequency, nodal-position, and torsional-stress calculations.
 - Projects the completed state to US units through `projectTopicSystem` and adds input/derived-result contract checks.
 - Final-head targeted workflow run 46369166560 is queued; no result is claimed yet.
+
+
+#### PR #60 final-head targeted validation
+
+- Final-head targeted run 46369166560 passed: 7 passed / 0 failed.
+- Final-head full verification run 46369297428 is in progress.
