@@ -255,8 +255,8 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
     const now = performance.now();
     if (!wheelAxis || now > wheelAxisUntil) wheelAxis = Math.abs(dx) > Math.abs(dy) ? "h" : "v";
     wheelAxisUntil = now + 220;
-    if (wheelAxis === "h") model.strip(model.focus().row, model.focus().index)?.model.wheel(dx / OPTION_GAP, 0);
-    else model.vertical.wheel(0, dy / FORM_GAP);
+    if (wheelAxis === "h") model.strip(model.focus().row, model.focus().index)?.model.wheel(dx / optionGap, 0);
+    else model.vertical.wheel(0, dy / formGap);
     holdOpen = false;
     touch();
   }
