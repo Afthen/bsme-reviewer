@@ -22,12 +22,12 @@ _Empty — latest batch processed 2026-12-01._
 | 2a | CI-018 — Constraint-aware neatification | DONE | PRs #98/#99/#101 merged; final main CI #46525352865 and Pages #46525352898 passed |
 | 2b | CI-019 — XMB constellation UI | DONE | PR #100 merged as `a4a4fb47`; exact full CI #46524322842, main CI #46524618258, Pages #46524618219 passed |
 | 2c | CI-020 — Fathom unit registry | DONE | PR #102 merged as `b31e86d8`; exact full CI #46525007258, main CI #46525352865, Pages #46525352898 passed |
-| 1a | CI-021 — Classroom readiness: UI/UX, performance, Machine Design correctness | WAITING | PR #104 squash-merged as `8a5e323f`; exact PR full #46531440649 (835 tests + 16 matrix shards) green, targeted #46531225219 (480/0), browser #46531749103 green; post-merge main full #46531969821 (835/0 + 16 shards) and browser #46531969756 green; Pages #46531969799 still building |
+| 1a | CI-021 — Classroom readiness: UI/UX, performance, Machine Design correctness | DONE | PR #104 `8a5e323f`; exact PR full #46531440649, post-merge main full #46531969821 (835 tests + 16 shards), browser #46531969756, and Pages #46531969799 all green |
 | 5 | CI-003 — Unified Study experience | DONE | PR #91 merged; exact full CI and post-merge main CI/Pages passed |
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
 | 5c | CI-013 — Unit-conversion activity | DONE | PR #92 merged; exact-head full CI #46481190296 and main CI #46481760331 passed; Pages #46481759873 passed |
-| 4 | CI-004 — Whole-app performance | IN PROGRESS | PRs #95/#97/#103 merged; PR #104 adds generated-registry startup/sidebar improvements and classroom UI polish; exact-head full CI pending |
+| 4 | CI-004 — Whole-app performance | IN PROGRESS | PR #104 merged; generated registry + deferred KaTeX reduced measured app-ready to 536/593 ms and sidebar-ready to 103/88 ms (desktop/mobile, 4× CPU). Further interaction-level profiling remains |
 | 4a | CI-015 — System-aware theme and contrast audit | DONE | PR #94 `e51874d`; exact full CI #46512393081, main CI #46513454302, and Pages #46513454173 passed |
 | 4b | CI-016 — Unit conversion pair discovery | DONE | PR #97 `eadcc45d`; exact full CI #46519030123, main CI #46519323581, and Pages #46519323836 passed |
 | 4c | CI-017 — Browser startup and sidebar profile | DONE | PR #103 merged as `39a88aa6`; initial browser baseline green. PR #104 further improves generated-registry startup/sidebar and records before/after metrics |
@@ -40,6 +40,7 @@ _Empty — latest batch processed 2026-12-01._
 - None.
 
 ## Done
+- **CI-021:** PR #104 `8a5e323f` delivered classroom UI polish, generated-registry startup/sidebar performance, and Machine Design formula/domain checks. Exact PR full #46531440649 (835 passed, 0 failed; all 16 matrix shards and audits green), targeted #46531225219 (480/0), PR browser #46531749103, post-merge main full #46531969821 (835/0; all 16 shards), main browser #46531969756, and Pages deployment #46531969799 all passed.
 - **CI-001:** retained branch audit completed; stale branches were not revived.
 - **CI-002:** PR #82 `359f282b`; main full CI #46415407912 and Pages #46415409219 passed.
 - **CI-003:** PR #91 `bb9bb248` unified Study mode, presets, mixed activity queue, progress/skip/end, summaries, and resume. Exact full PR CI #46473277973 passed; post-merge main full CI #46474371388 and Pages #46474371454 passed.
