@@ -1,5 +1,5 @@
 /**
- * ASME B17c-1927 transmission shafting ground truth.
+ * Historical ASA B17C-1927 transmission shafting ground truth.
  *
  * Both requested output systems use the same SI calculation path. The selected
  * scenario retains its own material and loading inputs; US inputs are converted
