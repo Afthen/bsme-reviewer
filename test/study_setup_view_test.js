@@ -85,3 +85,19 @@ test("Study setup prevents starting a recipe without its required source scope",
   assert.equal(started, false);
   assert.match(root.children.find(child => child.className === "study-scope-summary").textContent, /Select at least one topic/);
 });
+
+test("Study setup exposes resume only when an interrupted session exists", t => {
+  setupDom(t);
+  const root = new FakeElement();
+  let resumed = false;
+  renderStudySetupView(root, {
+    topicCount: 1,
+    mcqBankCount: 0,
+    resumeAvailable: true,
+    onResume: () => { resumed = true; }
+  });
+  const button = root.children.find(child => child.className === "study-resume-button");
+  assert.ok(button);
+  button.click();
+  assert.equal(resumed, true);
+});
