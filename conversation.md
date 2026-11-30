@@ -502,3 +502,49 @@ This correction aligns the workflow with the existing policy of focused iteratio
 
 - PR #50 still changes exactly one file: `conversation.md`.
 - `pending-aggregates-quiz-bee` still compares to `main` as 35 added files, and all 35 are PDFs. No other files or folders are changed on that branch.
+
+## New feature and performance track — 2026-11-30
+
+The user authorized adding the following work alongside all current engineering PRs. Do not discard, replace, close, or merge the existing work as a side effect.
+
+### Portable, mergeable mastery
+
+- Keep mastery entirely on-device; no accounts, hosted database, or synchronization service.
+- Retain manual JSON export/import, but change import from replacement to an idempotent merge.
+- Merge across devices, append independent progress, deduplicate repeated imports and overlapping snapshots, and preserve the existing mastery model/decay semantics.
+- Protect the current local profile from malformed or partially valid imports; validate before committing any changes.
+- Audit the current payload because it contains generated-problem mastery and a separate MCQ mastery store. Preserve their architectural separation.
+
+### Alien conversion-factor exclusions and alternate derivations
+
+- Allow students to flag individual conversion factors/constants in a solution derivation as alien; allow multiple exclusions per step.
+- Persist exclusions in mastery/profile data and expose a dedicated UI to review and unflag them.
+- Add an opt-in “find different solution” / retry action for the current step.
+- Search for a valid alternative derivation that avoids every flagged factor, minimizing path length (fewest conversion operations first, with deterministic tie-breaking).
+- If all valid paths are excluded, report that no alternative exists; never silently reuse a flagged factor.
+- Treat unit conversion as a graph/representation problem; preserve exact dimensional, quantity-kind, affine-temperature, and unit-registry contracts. Constant-ratio paths (for example, via an intermediate pressure reference) may be candidates only when dimensionally and numerically exact and represented in the registry/shared conversion model, not as topic-specific hardcoded formula constants.
+
+### Constant classification and mastery fading
+
+- Audit and document the current behavior before changing it.
+- Current code inspection shows problem_gen.js filters a path.givens constant out of statementGivens when its const_ mastery reaches FADING_THRESHOLD. problem_view.js records mastery evidence for constants referenced by solution steps. Add regression tests proving this behavior.
+- Distinguish exact/defining physical constants from variable physical parameters (also described as empirical/material-property parameters). Gravity is a local environmental parameter, not a universal physical constant; specific heats are condition-dependent material properties.
+- Only variable/empirical parameters may be eligible as generated deliverables. Exact defining constants must never be chosen as answer goals.
+- Before making a parameter goal-eligible, verify that the topic/system generator samples it and recomputes dependent state consistently; do not merely relabel a fixed registry value.
+
+### Performance track
+
+- Profile before optimizing; measure problem generation, derivation analysis, KaTeX/DOM rendering, animation/frame pacing, startup/lazy loading, and test runtime separately.
+- Add repeatable benchmarks with median/p95 measurements and fixed seeds/cases.
+- Evaluate constrained-device simulation (prefer Chromium DevTools CPU throttling where available; otherwise document a reproducible single-core/CPU-quota method). Keep correctness tests intact; do not trade coverage or numerical correctness for speed.
+- Prioritize mobile frame pacing and avoid expensive layout/paint animation patterns; honor reduced-motion preferences.
+- Optimize the full pipeline only where profiling identifies real bottlenecks.
+
+### Sequencing and boundaries
+
+- Preserve the existing unmerged engineering PR stack, including the currently running PR #60 verification.
+- Implement this as separate, reviewable engineering PRs based on the latest validated engineering stack, not in the conversation archive branch.
+- Keep this branch's only changed path as conversation.md.
+- Keep pending-aggregates-quiz-bee read-only and PDF-only.
+- Do not merge any PR without explicit user authorization. A green unmerged PR is validation, not a completion milestone.
+- Continue monitoring CI until tests finish; do not send a closing/status-only response. User-facing turn boundaries are reserved for a genuine non-trivial decision/question or a verified merge + full-test + audit milestone.
