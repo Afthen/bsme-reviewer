@@ -65,6 +65,11 @@
 - The existing `--bg: #0d0d0d` already matches that target; preserve it rather than changing it to pure black or 5% opacity.
 - This resolves the CI-015 color blocker. Contrast audit, white-on-white fixes, and System/Light/Dark theme control continue.
 
+## User handoff — 2026-12-01
+
+- User is temporarily away and requested continued work with only very short chat keepalive updates. Continue independent implementation and verification; do not wait for further input unless a genuine blocker arises.
+- Do not claim work can continue in the background after the active session ends. Keep project state in GitHub and leave a concise handoff if the platform stops execution.
+
 ## Current state — 2026-12-01
 
 - **CI-003 core:** PRs #83 equation-selection, #84 weighted mastery, #85 session core, #86 Study problem-session namespace, and #88 MCQ option projection are merged. Exact-head full runs passed: #46460576741, #46440864700, #46462213642, #46462705859, #46454304894.
