@@ -1,0 +1,105 @@
+# Development Workflow
+
+## Requirements and local setup
+
+- Use Node.js 22 for development and verification.
+- The application uses native browser ES modules; there is no bundler.
+- KaTeX is loaded from a CDN.
+- Generated-problem progress and the active session use browser `localStorage`; imported MCQ banks use `IndexedDB`.
+
+From the repository root:
+
+~~~bash
+npm run gen:registry
+python3 -m http.server
+~~~
+
+Open http://localhost:8000.
+
+## Common commands
+
+| Command | Purpose |
+|---|---|
+| `npm test` | Sanitize MCQ data, regenerate registries, and run the test suites. |
+| `npm run audit` | Run tests, duplicate-code scan, and dead-code scan. |
+| `npm run gen:registry` | Regenerate topic and MCQ registries from source folders. |
+| `npm run clean:mcqs` | Sanitize repository MCQ banks. |
+| `npm run skeleton` | Generate a compact repository map for AI-assisted inspection. |
+| `npm run ctx` | Process repository context requests from `tmp/ctx_req.txt`. |
+| `npm run apply` | Apply a patch bundle from `tmp/patch.txt`. |
+
+Generated registries are derived files. Edit source topic leaves or MCQ sets, then regenerate.
+
+## AI-assisted repository inspection
+
+The deterministic context tool inspects source and runs diagnostics. The generated skeleton is a navigation aid, not source code. Read the actual implementation before proposing or changing it; do not infer behavior from filenames, symbol names, or partial excerpts.
+
+Run `npm run skeleton` to create the compact map. Run `npm run ctx` to process directives in `tmp/ctx_req.txt` and write results to `tmp/ctx_res.txt`. The context cache is a delivery ledger, not a source archive; use `npm run ctx -- --reset` to clear it.
+
+| Directive | Use |
+|---|---|
+| `OUTLINE path` | List JavaScript symbols and source ranges. |
+| `READ path#symbol` or `READ path:a-b` | Read exact symbols or source ranges. |
+| `GREP term @ path` | Find call sites, contracts, and source lines. Supports regex (`-E`) and fuzzy (`-f`) search. |
+| `TOPIC topic` | Inspect a topic's schema, equations, derivations, and solver projection. |
+| `REGISTRY [section]` | Inspect live unit, dimension, constant, palette, or coupled-variable registries. |
+| `GRAPH topic [givens=A,B] [target=X]` | Inspect solver reachability and degrees of freedom. |
+| `DERIVE topic relation target` | Inspect one derivation and its numerical check. |
+| `UNIT expr` / `CONVERT unitA -> unitB` | Inspect unit parsing, dimensions, and conversion. |
+| `SOLVE "formula" target` | Inspect symbolic isolation. |
+| `HYGIENE [topic]` | Run focused schema and topic checks. |
+| `FAILURES [topic]` / `TRACE ...` | Diagnose derivation-matrix failures and trace numeric artifacts. |
+| `AUDIT-LATEX`, `AUDIT-STEP`, `RENDER-STEP`, `STEP-AST` | Inspect derivation structure and rendering. |
+| `PROBLEM-STEPS topic` | Inspect a generated problem progression. |
+
+The command handler in `scripts/fulfill_ctx.js` is authoritative for directive syntax and options. If documentation and implementation disagree, inspect the handler and tests, then correct the documentation.
+
+## Change workflow
+
+1. **Locate and read:** Use the skeleton, `OUTLINE`, or `GREP` to find the relevant implementation, then read the actual source.
+2. **Understand the contract:** Inspect related topic data, shared registries, call sites, and tests. Use specialized diagnostics only when they help distinguish likely causes.
+3. **Design before coding:** Establish the root cause, invariant, affected modules, and regression test. Stay in planning mode until implementation is explicitly authorized.
+4. **Patch the actual source:** Read the exact target before constructing a patch. The context tool inspects; it does not modify files.
+5. **Test proportionally:** Run targeted tests during iteration, then the full test suite and relevant audits before declaring completion.
+6. **Report accurately:** State what changed, which tests and audits ran, their results, and anything not verified.
+
+Partial edits use `DIFF path/to/file` fences with `<<<<`, `====`, and `>>>>` hunks. Full replacements use a `FILE:` header; deletions use `DELETE:`. The patch parser and applier in `scripts/lib/` define the exact format. Do not claim a patch was applied unless it was actually run and verified.
+
+## Tests and audits
+
+Use Node.js 22.
+
+~~~bash
+# Focused regression
+node --test test/<relevant_test>.js
+
+# Full test suite
+npm test
+
+# Full repository verification
+npm run audit
+~~~
+
+Use the narrowest relevant test while iterating. Before completion, run `npm test`; run `npm run audit` when a full repository audit is required. Never hide a failing test by renaming, skipping, weakening, or deleting it. Bug fixes should include regression coverage.
+
+The test suite covers topic/schema hygiene, algebra and solver behavior, unit conversion, numerical ground truth, derivation rendering, mastery, MCQ behavior, repository context tools, and UI models. Test files and the current runner are the authoritative inventory.
+
+## Definition of done
+
+- [ ] The root cause is addressed without violating architecture or data contracts.
+- [ ] New or changed equations, units, schemas, and topic metadata follow the documented rules.
+- [ ] Ground truth remains independent of the solver.
+- [ ] Relevant regression tests are added or updated.
+- [ ] Targeted tests pass; the full test suite passes before completion.
+- [ ] No tests are skipped, weakened, or removed to obtain a green run.
+- [ ] No dead code or avoidable duplication is introduced.
+- [ ] Documentation remains aligned with implementation.
+- [ ] The commit uses Conventional Commits.
+
+## Commit convention
+
+Use `type(scope): short description`.
+
+Common types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`.
+
+Common scopes: `core`, `ui`, `topic:<name>`, `mcq`, `mastery`.

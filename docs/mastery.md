@@ -1,0 +1,22 @@
+# Mastery and Problem Selection
+
+Mastery evidence belongs to canonical equation identities, not to category or subject labels.
+
+## Evidence and aggregation
+
+- Formula evidence belongs to canonical equation/mastery identities.
+- The recursive topic taxonomy organizes formulas and aggregates their material-weighted mastery; it does not fabricate evidence for unassessed formulas.
+- Shared formula identities have one global evidence posterior.
+- Their material is apportioned across owning topic references so aggregation does not double-count them.
+
+## Selection and scaffolding
+
+- Problem selection uses mastery and formula complexity to prioritize weak material.
+- Cognitive fading changes scaffolding as mastery grows.
+- Prerequisite transfer follows explicit ancestors in the solution graph.
+
+## What counts as practice
+
+Mastery exposure advances through learner activity, not elapsed wall-clock time. Generating, refreshing, restoring, or skipping an untouched problem must not create practice evidence.
+
+Keep this system separate from MCQ question-bank mastery and quiz/exam behavior. See [Multiple-Choice Review](multiple-choice.md).
