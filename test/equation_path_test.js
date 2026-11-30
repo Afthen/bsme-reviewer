@@ -1,7 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { buildEquationSelectionExercise, getEquationSelectionCandidates, validateEquationPath } from "../src/core/equation_path.js";
-import { generateAutonomousProblem } from "../src/core/problem_gen.js";
+import { generateAutonomousProblem, generateProblem, ProblemGenerationDepthError } from "../src/core/problem_gen.js";
 
 const relations = [
   { id: "eq-x-sum", masteryId: "x-sum", nodes: ["x", "a", "b"], baseFormula: "x = a + b" },
@@ -146,4 +146,29 @@ describe("Study generation profile", () => {
     );
     assert.equal(result, null);
   });
+});
+
+
+test("generateProblem returns a typed error when no path meets the hard minimum depth", () => {
+  const topic = {
+    id: "single-step-only",
+    title: "Single-step-only fixture",
+    varsDb: {},
+    equations: [],
+    solverRelations: [
+      { id: "single", nodes: ["x", "a", "b"], baseFormula: "x = a + b" }
+    ],
+    createSystem: ({ sys }) => ({ sys, x: 3, a: 1, b: 2 })
+  };
+
+  assert.throws(
+    () => generateProblem(topic, () => 0, {
+      mode: "SI",
+      generationProfile: { minimumSteps: 2, disableFading: true }
+    }),
+    error => error instanceof ProblemGenerationDepthError &&
+      error.code === "MINIMUM_SOLUTION_DEPTH_UNAVAILABLE" &&
+      error.minimumSteps === 2 &&
+      error.attempts === 20
+  );
 });

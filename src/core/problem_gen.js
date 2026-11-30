@@ -634,6 +634,7 @@ export function generateProblem(topic, getMastery = () => 0, options = {}) {
     try {
       const problem = buildProblemOnce(topic, getMastery, options);
       if (problem && problem.solution.length >= minimumSteps) return problem;
+      // A null draw means no path met the requested hard depth (or no eligible path exists).
       if (minimumSteps > 1) depthMisses++;
     } catch (err) {
       lastError = err;
