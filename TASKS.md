@@ -104,6 +104,14 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 - Recognition evidence: keep equation-selection attempts in a distinct recognition ledger, or allow them to contribute a defined fractional amount to formula mastery. Recommendation: separate evidence first; do not conflate formula recognition with numerical problem-solving skill.
 - Session recipes: candidate presets are Balanced Mix, Problem Focus, MCQ Focus, Equation Selection, and a customizable recipe. A lesson preset may arrange activities as recall → equation choice → numerical application; presets must remain optional and editable.
 
+
+
+**MCQ adapter constraints found in source:**
+- `src/ui/mcq_view.js` owns an internal `setup → active → summary` phase machine, a full `sessionItems` batch, answer map, timers, and pause state. `startNewMcqBatch(customItems)` can start a supplied batch, but completion currently always transitions to the MCQ summary view.
+- For mixed sessions, the orchestrator needs an explicit completion boundary/callback/event so MCQ can return control after a one-question or short-block activity instead of trapping the student in its standalone summary screen. Avoid brittle DOM interception.
+- MCQ Study Mode already provides one-question-at-a-time feedback within a batch. Exam Mode is a whole-sheet workflow and is best preserved as a standalone mode initially, rather than interleaved mid-exam.
+- A practical first integration can use short MCQ blocks as activity units, then return to the shared session controller at block completion. Per-question interleaving can be added if the user prefers it and the adapter contract supports it cleanly.
+
 **Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
 
 ## In progress
