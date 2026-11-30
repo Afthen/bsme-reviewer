@@ -54,7 +54,7 @@ export function createWindPowerVarsDb(intervalCount = 12) {
     rho_air: { name: "Ambient Air Density", symbol: "\\rho", dimension: DIMENSIONS.DENSITY, unit: "kg/m^3" },
     P_amb: { name: "Ambient Absolute Pressure", symbol: "P", dimension: DIMENSIONS.PRESSURE, unit: "Pa" },
     T_air: { name: "Ambient Absolute Temperature", symbol: "T", dimension: DIMENSIONS.TEMPERATURE, unit: "K" },
-    R_air: { name: "Specific Gas Constant of Air", symbol: "R", dimension: DIMENSIONS.SPECIFIC_GAS_CONSTANT, unit: "J/(kg*ΔK)", isConstant: true },
+    R_air: { name: "Specific Gas Constant of Air", symbol: "R", dimension: DIMENSIONS.SPECIFIC_GAS_CONSTANT, unit: "J/(kg*ΔK)", isConstant: true, constantClass: "material_property", goalEligibility: "sampled-only" },
     D_rotor: { name: "Rotor Diameter", symbol: "D", dimension: DIMENSIONS.LENGTH, unit: "m" },
     A_rotor: { name: "Rotor Swept Area", symbol: "A", dimension: DIMENSIONS.AREA, unit: "m^2" },
     R_rotor: { name: "Rotor Radius", symbol: "R", dimension: DIMENSIONS.LENGTH, unit: "m" },

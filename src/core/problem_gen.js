@@ -22,6 +22,7 @@ import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dime
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
 import { getSolverRelations, validateEquationDerivations } from "./equation.js";
 import { validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "./physical_constraints.js";
+import { CONSTANTS_DB } from "./constants_registry.js";
 
 /**
  * Snap only independent given values to the shared clean-number grid. Bounds
@@ -32,7 +33,7 @@ export function snapProblemGivens(system, givens = [], varsDb = {}) {
   if (!system || typeof system !== "object") return system;
   const snapped = { ...system };
   for (const key of Array.isArray(givens) ? givens : []) {
-    const meta = varsDb[key] || {};
+    const meta = varsDb[key] || CONSTANTS_DB[key] || {};
     const value = system[key];
     if (!Number.isFinite(value) || meta.isInteger || meta.isConstant ||
         !Array.isArray(meta.typical) || !meta.unit || !meta.dimension) continue;
@@ -61,6 +62,22 @@ export function determineGraphDistance(mastery, maxDepth = Infinity) {
   if (mastery < 1 - phi(-5)) return Math.min(fib(5), maxDepth);
   if (mastery < 1 - phi(-6)) return Math.min(fib(6), maxDepth);
   return Math.min(fib(8), maxDepth);
+}
+
+/**
+ * Exact constants are never deliverables. Material/environmental parameters
+ * remain ineligible until the generator explicitly samples them for this
+ * problem and marks them in the system's sampled-parameter set.
+ */
+export function isGoalEligibleParameter(key, varsDb = {}, system = {}) {
+  const meta = varsDb[key] || CONSTANTS_DB[key] || {};
+  if (meta.goalEligibility === "never") return false;
+  if (meta.goalEligibility === "sampled-only") {
+    return system._sampledParameters instanceof Set &&
+      system._sampledParameters.has(key);
+  }
+  if (meta.isConstant) return false;
+  return true;
 }
 
 function isRelSolvableFor(rel, varKey, varsDb = {}) {
@@ -127,8 +144,7 @@ export function generateAutonomousProblem(
     const candidateGoals = [...targetNode.nodes].sort(() => Math.random() - 0.5);
 
     for (const goalVar of candidateGoals) {
-      const meta = varsDb[goalVar] || CONSTANTS_DB[goalVar] || {};
-      if (meta.isConstant) continue;
+      if (!isGoalEligibleParameter(goalVar, varsDb, S)) continue;
       if (!isRelSolvableFor(targetNode, goalVar, varsDb)) continue;
 
       const problem = buildGraphPath(targetNode, goalVar, sourceRelations, S, mastery, varsDb);
@@ -146,7 +162,8 @@ export function generateAutonomousProblem(
 
   const fallback = orderedNodes[0]?.node;
   if (!fallback) return null;
-  const goalVar = fallback.nodes.find(n => !(varsDb[n] || CONSTANTS_DB[n])?.isConstant) || fallback.nodes[0];
+  const goalVar = fallback.nodes.find(n => isGoalEligibleParameter(n, varsDb, S));
+  if (!goalVar) return null;
   const givens = fallback.nodes.filter(n => n !== goalVar);
   return { goalVar, givens, distractors: [], targetEqId: fallback.id, hopDistance: 0 };
 }

@@ -14,6 +14,8 @@ export const SHAFT_OVERHUNG_VARS_DB = Object.freeze({
     dimension: DIMENSIONS.ACCELERATION,
     unit: "m/s^2",
     isConstant: true,
+    constantClass: "environmental_parameter",
+    goalEligibility: "sampled-only",
     display: 9.81,
     nameAliases: ["Gravitational Acceleration", "Acceleration Due to Gravity"],
     symbolAliases: ["g"],

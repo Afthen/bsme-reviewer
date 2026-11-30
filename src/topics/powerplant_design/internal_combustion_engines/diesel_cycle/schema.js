@@ -39,6 +39,8 @@ export const DIESEL_CYCLE_VARS_DB = Object.freeze({
     dimension: DIMENSIONS.DIMENSIONLESS,
     unit: "dimless",
     isConstant: true,
+    constantClass: "state_dependent_property",
+    goalEligibility: "sampled-only",
     aliases: ["Specific Heat Ratio", "Isentropic Exponent"],
     nameAliases: ["Specific Heat Ratio", "Adiabatic Index", "Isentropic Exponent"],
     symbolAliases: ["k", "\\gamma"]

@@ -13,6 +13,8 @@ export const PERIOD_FREQUENCY_VARS_DB = Object.freeze({
     dimension: DIMENSIONS.ANGLE,
     unit: "rev",
     isConstant: true,
+    constantClass: "counting_convention",
+    goalEligibility: "never",
     display: 1,
     nameAliases: ["Cycles per Oscillation", "One Complete Cycle"],
     symbolAliases: ["n_c"],
