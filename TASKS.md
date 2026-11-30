@@ -141,6 +141,13 @@ Scheduler -----> Problem adapter ------> existing problem generator/view
 
 The scheduler owns ordering and resume; each activity adapter owns its native content and grading. A combined session dashboard may summarize both evidence domains but must not average their mastery percentages as if they were interchangeable.
 
+
+
+**Generated-problem reuse detail:**
+- `buildSingleGraphPath` already chooses and returns a single `goalVar`, but `generateProblem` currently omits that field from its public problem object. A future equation-selection builder should expose the intended terminal target explicitly (rather than guessing it from the last array element), while keeping the reference solution private to grading.
+- Use a zero-mastery/fading-disabled generation policy for the initial equation-selection exercise so the full chain is assessable; then show only the givens and terminal target, not the numerical solution or preselected equation sequence.
+- Keep a reference path for diagnostics/hints, but grade against graph reachability from the givens to the target. Alternate routes that satisfy the same graph rules should pass.
+
 **Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
 
 ## In progress
