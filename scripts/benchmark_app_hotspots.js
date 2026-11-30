@@ -109,15 +109,20 @@ const setStatsAndMasteryTiming = sample(() => {
     mastery += getSetMastery(set);
   }
   return { seen, mastery };
-}, 0, 1);
+}, 0, 3);
 
 const replicas = makeReplicas(questions, EVENTS_PER_QUESTION);
 const flattenTiming = sample(() => flattenMcqReplicas(replicas), 0, ITERATIONS);
-writeMcqMasteryReplicas(replicas);
-const appendTiming = timed(() => {
+const appendSamples = [];
+for (let i = 0; i < ITERATIONS; i++) {
+  writeMcqMasteryReplicas(replicas);
   const first = questions[0];
-  if (first) appendMcqMasteryAttempt(first.setId, first.questionId, true);
-});
+  const result = timed(() => {
+    if (first) appendMcqMasteryAttempt(first.setId, first.questionId, true);
+  });
+  appendSamples.push(result.elapsed);
+}
+const appendTiming = summarize(appendSamples);
 
 const loadedTopics = await timedAsync(() => loadAllTopics());
 const topics = loadedTopics.value;
@@ -147,7 +152,7 @@ const report = {
     all_set_stats_and_mastery: setStatsAndMasteryTiming,
     replica_events_per_question: EVENTS_PER_QUESTION,
     flatten_all_replicas: flattenTiming,
-    append_one_attempt_and_rebuild_projection_ms: Number(appendTiming.elapsed.toFixed(3))
+    append_one_attempt_and_rebuild_projection: appendTiming
   },
   topic_mastery: {
     topic_count: topics.length,
