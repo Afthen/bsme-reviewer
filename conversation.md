@@ -76,6 +76,54 @@ Inspect the actual theme tokens, CSS cascade, component overrides, and test cove
 - No engineering files have been changed in this initial discovery stage.
 - Next: confirm exact Node 24-native action versions from their release manifests; inspect theme implementation and topic leaf patterns; then create a focused engineering PR from `main`.
 
+## Engineering PRs and current status
+
+### PR #50 — Conversation archive (never merge)
+
+- PR: https://github.com/Afthen/bsme-reviewer/pull/50
+- Branch: `conversation/continuous-improvement`
+- Contains this `conversation.md` file.
+- Explicitly marked as a context/archive PR that must remain unmerged.
+- GitHub Actions run 46359707557 completed successfully. This PR changes documentation only; the workflow did not need to run code tests.
+
+### PR #51 — Node 24-native CI and darker theme
+
+- PR: https://github.com/Afthen/bsme-reviewer/pull/51
+- Branch: `maintenance/node24-runtime-and-dark-theme`
+- Base: `main`, initial base SHA `417750540b9c9a0d7e0122d84132232065d57d9a`.
+- Head at creation: `01ff38f914e28d2e20852b33ad4a7d8237de515f`.
+- Files: `.github/workflows/tests.yml`, `.github/workflows/deploy.yml`, `.nvmrc`, `package.json`, `package-lock.json`, `README.md`, `docs/development.md`, and `styles/base.css`.
+- Declared Node requirement is now `>=24`; `.nvmrc` is `24`; setup-node reads the same file.
+- Workflow action versions selected: `actions/checkout@v6`, `actions/setup-node@v7`, `actions/upload-artifact@v6`, and `actions/deploy-pages@v5`.
+- Inspected each selected action's `action.yml`; each declares `runs.using: node24`.
+- The Pages upload composite action was replaced by its equivalent archive + upload sequence using `upload-artifact@v6`, because the composite's nested artifact action was not Node 24-native. This avoids an indirect Node 20 runtime dependency.
+- The main background is now `#0D0D0D`, panel `#141414`, card `#1B1B1B`, border `#2D2D2D`, and subtle border `#242424`. Text and semantic accent tokens were retained.
+- The test workflow's change selector treats docs, runtime declarations, package metadata, and workflow-only changes as not requiring a code test, but CSS changes select sidebar/mastery UI tests.
+- PR workflow run 46359851699 was observed running; targeted job was in progress and full job was skipped by the intended PR-event condition at the time of inspection. No test result is claimed yet.
+- This PR is separate from the handout and conversation branches and targets `main`.
+
+## Handout inventory
+
+The read-only branch currently exposes 35 PDF handouts, including:
+- AggregatES 2023 typewritten Q&A.
+- Seven May 2021 algebra sets.
+- Analytic geometry and differential/integral calculus sets (including solution PDFs).
+- Engineering economics.
+- Plane and spherical trigonometry.
+- Plane and solid geometry.
+- Surveying (four parts).
+- Transportation engineering.
+
+Do not copy these PDFs into the production branch unless a later, explicit curriculum-content task requires it.
+
+## Next actions
+
+1. Observe PR #51's targeted CI result; inspect failed job steps/logs if needed.
+2. Validate the Pages archive structure and deployment compatibility against the official Pages deployment contract.
+3. Perform a broad duplication inventory, beginning with the repeated topic leaf modules. Classify repetition into shared structural boilerplate, repeated logic, and legitimately independent topic content before changing architecture.
+4. Inspect theme usage outside the root tokens, including hard-coded colors in all stylesheets, for contrast and consistency.
+5. Continue updating this log with code evidence, PR links, tests, audit outcomes, decisions, and unresolved questions.
+
 ## Decisions and questions
 
 No blocking questions have been identified yet. Decisions will be added here as they arise, with the relevant code evidence and trade-offs.
