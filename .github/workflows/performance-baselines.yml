@@ -2,7 +2,7 @@ name: App Performance Baselines
 
 on:
   push:
-    branches: ["perf/app-hotspot-baselines"]
+    branches: ["perf/**"]
   workflow_dispatch:
 
 permissions:

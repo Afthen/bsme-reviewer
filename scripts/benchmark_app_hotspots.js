@@ -10,7 +10,7 @@
 import os from "node:os";
 import { performance } from "node:perf_hooks";
 import { MCQ_MANIFEST, loadMcqSets } from "../src/mcq/index.js";
-import { selectBatch, getSetStats, getSetMastery } from "../src/mcq/engine.js";
+import { selectBatch, getSetStats, getSetMastery, getSetsReviewSummary } from "../src/mcq/engine.js";
 import {
   writeMcqMasteryStore, writeMcqMasteryReplicas,
   flattenMcqReplicas, appendMcqMasteryAttempt
@@ -110,6 +110,7 @@ const setStatsAndMasteryTiming = sample(() => {
   }
   return { seen, mastery };
 }, 0, 3);
+const setSummarySnapshotTiming = sample(() => getSetsReviewSummary(sets));
 
 const replicas = makeReplicas(questions, EVENTS_PER_QUESTION);
 const flattenTiming = sample(() => flattenMcqReplicas(replicas), 0, ITERATIONS);
@@ -149,7 +150,8 @@ const report = {
     synthetic_attempts_per_question: 8,
     load_all_sets_ms: Number(loadedMcq.elapsed.toFixed(3)),
     select_batch_25: selectBatchTiming,
-    all_set_stats_and_mastery: setStatsAndMasteryTiming,
+    all_set_stats_and_mastery_wrappers: setStatsAndMasteryTiming,
+    all_set_summary_snapshot: setSummarySnapshotTiming,
     replica_events_per_question: EVENTS_PER_QUESTION,
     flatten_all_replicas: flattenTiming,
     append_one_attempt_and_rebuild_projection: appendTiming
