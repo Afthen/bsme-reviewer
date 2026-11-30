@@ -441,30 +441,4 @@ export function restoreSessionItems(packedList = [], savedProjections = []) {
     return buildSessionItem(entry, projection.displayedOptionIndices);
   });
 }
-  return packedList.map(entry => {
-    const item = entry.item;
-    const imageSrc = resolveQuestionImage(item, entry.baseUrl);
-    const imageAlt = typeof item.image === "object" ? (item.image?.alt || "") : (item.imageAlt || "");
 
-    const rawOpts = (item.options || []).map(o => String(o).trim());
-    const correctOrigIdx = resolveCorrectIndex(item, rawOpts);
-    const entries = rawOpts.map((text, idx) => ({
-      text,
-      isCorrect: idx === correctOrigIdx
-    }));
-
-    const finalEntries = applyShufflePartition(entries, item.shuffle);
-    const correctIdx = finalEntries.findIndex(c => c.isCorrect);
-    const options = finalEntries.map(c => c.text);
-
-    return {
-      ...entry,
-      q: item.q,
-      imageSrc,
-      imageAlt,
-      options,
-      answer: LETTERS[correctIdx >= 0 ? correctIdx : 0] || "A",
-      gridClass: classifyOptionsGrid(options)
-    };
-  });
-}
