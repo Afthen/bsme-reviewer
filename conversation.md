@@ -208,3 +208,33 @@ No blocking questions have been identified yet. Decisions will be added here as 
 - PR #52's workflow-only pull-request run 46362444875 passed its targeted checks: 423 passed / 0 failed.
 - A push-triggered full verification run 46362436517 is still in progress against PR #52's workflow-filter update. The earlier full verification run 46360946116 already passed 722 / 0.
 - PR #53 was moved to an independent main-based commit to ensure it receives the repository's default-branch CI workflow. Its full verification run 46362659910 is in progress. Do not merge either PR until it finishes and the dependency/duplicate-projector sequencing is reviewed.
+
+
+### 2026-11-30 — Continuous-work instruction and PR #53 verification
+
+#### Standing instruction from the user
+
+The work must remain continuous; do not end a turn with a routine progress/closing response simply because tests or a subtask finished. Continue monitoring CI until terminal, inspect logs, fix failures, rerun as appropriate, and proceed with the next agreed priority. User-facing interruption is reserved for a genuine non-trivial question requiring a decision or a verified milestone where a PR has been merged and the resulting repository state has passed full tests and audit. A green run on an unmerged PR is validation evidence, not a completion milestone. Do not merge without explicit authorization.
+
+This is now formalized in `docs/continuous-improvement-protocol.md`, proposed in [PR #54](https://github.com/Afthen/bsme-reviewer/pull/54). PR #54 is a separate documentation-only PR. The conversation archive remains limited to `conversation.md`; the handout branch remains read-only and PDF-only.
+
+#### PR #53 final verification
+
+- Workflow run: 46362659910 — **success**.
+- Full test result: **721 passed, 0 failed** (222.24s).
+- Duplication audit: 323 files; 62 clone pairs; 654 duplicated lines (1.78%).
+- Dead-code audit: Knip step completed successfully.
+- CI warning: this PR's main-based workflow still uses checkout/setup-node v4 from main and emits the Node 20 deprecation warning. PR #51 contains the Node 24-native action upgrades. This is an expected base-branch warning, not a test failure.
+- PR #53 remains open and unmerged. The passing run does not authorize merging or constitute the user's defined milestone.
+
+#### Current open PRs
+
+- #50 — conversation archive only; do not merge.
+- #51 — Node 24 CI and dark theme.
+- #52 — shared topic-system projection and seven SI/US contract repairs; full verification run 46360946116 passed 722 / 0; later workflow-only update run 46362436517 also passed.
+- #53 — thin-walled pressure-vessel SI projection; full verification run 46362659910 passed 721 / 0.
+- #54 — continuous-work and branch-isolation protocol documentation; documentation-only; currently draft.
+
+#### Next work
+
+Continue the remaining duplicate audit families. The latest PR #53 jscpd output confirms repeated SI/US blocks across shafting topics and also reports Brayton relation overlap. Inspect shafting families first, preserving their distinct input distributions and physical assumptions; use shared projection only when dimensional and physical equivalence is proven. Then compare Brayton relation IDs, units, assumptions, and solver dependencies before extracting common inventories. Keep UI clone refactoring separate.
