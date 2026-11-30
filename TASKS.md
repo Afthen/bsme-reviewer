@@ -24,7 +24,7 @@ Blocker - recommendation accepted
 | 5 | CI-003 — Unified Study experience | DONE | PR #91 merged; exact full CI and post-merge main CI/Pages passed |
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Validator, terminal goal, and weighted mastery API exist; UI/adapter and end-to-end assessment remain |
-| 5c | CI-013 — Unit-conversion activity | IN PROGRESS | New Study activity using the registered unit/quantity model; define grading and mastery evidence |
+| 5c | CI-013 — Unit-conversion activity | IN PROGRESS | Separate unit-conversion mastery ledger approved; implement independently of formula and MCQ mastery | New Study activity using the registered unit/quantity model; define grading and mastery evidence |
 | 4 | CI-004 — Whole-app performance | WAITING | Begin after all priority-5 Study activities, including unit conversion, are complete |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
@@ -33,13 +33,14 @@ Blocker - recommendation accepted
 - None currently recorded. Verify latest main full CI and Pages status before closing CI-003.
 
 ## Blocked
-- **CI-013 mastery policy:** should unit-conversion attempts build a separate unit-conversion mastery ledger, or contribute to formula mastery? Recommendation: separate unit-conversion evidence; conversion practice is not formula recognition or numerical problem solving. Alternative: session-only progress until a dedicated ledger is approved. See `conversation.md` current Study work.
+- None.
 
 ## Done
 - **CI-001:** retained branch audit completed; stale branches were not revived.
 - **CI-002:** PR #82 `359f282b`; main full CI #46415407912 and Pages #46415409219 passed.
 - **CI-003:** PR #91 `bb9bb248` unified Study mode, presets, mixed activity queue, progress/skip/end, summaries, and resume. Exact full PR CI #46473277973 passed; post-merge main full CI #46474371388 and Pages #46474371454 passed.
 - **CI-011/012:** learner-facing Study flow and equation-identification activity are DONE. Equation identification uses `phi(-2)` evidence/work exposure; numerical problem-solving weight 1; MCQ mastery separate.
+- **CI-013 mastery decision:** user accepted the recommendation for a distinct unit-conversion mastery ledger. Do not contribute unit-conversion evidence to formula mastery or MCQ mastery.
 - **CI-006/007:** app baselines and MCQ snapshot optimization merged.
 - **CI-009:** PR #89 `53bc2172`; exact full CI #46456686360 and main full CI #46457207919 passed; matrix sharding reduced wall time 65%.
 - **CI-010:** US liquid quart `qt` added (¼ US liquid gallon); PR #90 `ff209ce1`; exact full CI #46458741524 passed; main CI #46461041738 and Pages #46461041790 passed.
