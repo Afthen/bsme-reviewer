@@ -750,3 +750,14 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #70 (preserve independent US pressure-vessel source scenarios) is stacked on #53, branch `fix/pressure-vessel-preserve-us-scenarios`, head `403e073d108fbaaedd830ab6c6dbba0aec78b878`. Preserve its dependency ancestry; do not merge independently of its base.
 - PR #58 (centralize SI/US relation unit variants) is open on `refactor/relation-system-units`, latest inspected head `c9c250578410f610b6cf2cbdc72cc51f0df49d05`. An earlier run failed because the required `systemUnitVariants` export was missing at that run's SHA; subsequent targeted run #46388723547 passed while full verification was still in progress. Inspect the latest source and exact-SHA CI before proceeding; do not infer that the full job passed.
 - PR #50 remains the conversation archive PR. Continue committing only `conversation.md` to its branch; do not merge it.
+
+
+## Mandatory logging rule — implementation handoff — 2026-11-30
+
+- User correction acknowledged: `conversation.md` updates are mandatory, not optional. The requirement is now recorded in this archive itself.
+- Archive commit: `6b1142d06ca9cce6c779ef5d53b8464e0335e993`; PR #50's changed-file inventory was checked and still contains only `conversation.md`.
+- PR #54 (continuous-improvement protocol) is already merged. A dedicated documentation branch `docs/mandatory-conversation-log` was created from main `5c61d340eccf8b653cbcea1933b3405c2a52a9d7`.
+- PR #72: https://github.com/Afthen/bsme-reviewer/pull/72 — adds the mandatory logging rule to `docs/continuous-improvement-protocol.md`, `docs/development.md`, and `docs/ai-collaboration.md`. Latest branch head at this log update: `f7a17e137afafa07eca5462976162bfec8330d01`; compare against main: 3 commits ahead / 0 behind; changed files: docs/ai-collaboration.md, docs/continuous-improvement-protocol.md, docs/development.md. CI runs currently reported: #46389940185 in_progress/pending.
+- PR #67 (parallel-agent collaboration guide) was merged at `0f6ac65e0c226d8b4313cc2a7935534b74ac8a63`. Its original CI had targeted success and full job skipped. Subsequent mandatory-log wording added after merge is included in PR #72 so main receives the updated collaboration guide as well.
+- This documentation-only PR changes no application code; no code tests were run. CI must be observed to terminal before calling it validated.
+- Next: monitor PR #72 CI to completion, review the final diff, then continue independent engineering work. Keep Claude's task allocation separate from the ongoing pressure-vessel and relation-unit PRs; require Claude's handoff facts to be entered here before treating its session as handed off.
