@@ -1,83 +1,28 @@
 # BSME Reviewer — Continuous Improvement Log
 
-> This branch is the durable project archive and task board. It is intentionally separate from production and must never be merged into `main`.
+> Durable project archive for the BSME Reviewer repository. This branch is intentionally separate from production and must never be merged.
 
 ## Operating model
 
-- Repository: [Afthen/bsme-reviewer](https://github.com/Afthen/bsme-reviewer)
-- Production integration target: `main`.
-- Quiz-bee handout source: `pending-aggregates-quiz-bee`.
-- The handout branch is read-only for engineering work. Read and reference its files, but do not commit to it, alter its history, or merge it.
-- Engineering work happens on dedicated branches and is proposed through separate PRs targeting `main`.
-- This branch contains exactly two project files: `conversation.md` (durable findings, decisions, engineering log, and handoffs) and `TASKS.md` (task intake, priorities, statuses, blockers, and user answers). Do not add source code or other general documentation here; never merge the branch.
-- Keep all substantive project communication in these two files. The user wants concise, minimal chat updates to keep active work visible and the conversation active; use chat only for brief keepalive pointers and to direct the user to a newly committed Blocked question. Do not flood the chat with per-microtask narration.
-- Treat the work as a long-horizon maintenance programme. Make incremental, reviewable changes; do not perform broad speculative rewrites.
-- During implementation, run only relevant targeted tests. Run full tests and repository-wide audits at meaningful completion points.
-- Keep plans and logs lean: capture durable decisions, constraints, material findings, implementation changes, and verification only. Avoid repeated status narration and elaborate plans for routine micro-tasks; prioritize implementation and tests.
-- Preserve independent topic definitions where their engineering assumptions or physical regimes genuinely differ. Refactor avoidable repeated scaffolding and common behavior.
+- Production integration target: `main`; engineering changes use isolated branches and reviewable PRs.
+- Quiz-bee source branch `pending-aggregates-quiz-bee` is read-only. Use it only when higher-priority work is waiting on verification.
+- This branch contains only `conversation.md` and `TASKS.md`. The task board is the concise live queue; this file stores durable decisions, findings, verification, and handoffs.
+- Route substantive user/project updates into this archive. Keep chat updates minimal; use chat for concise keepalives or to point to a newly committed blocking question.
+- Work incrementally. Run targeted tests during implementation and exact-head full verification before merging; verify main and Pages after merges.
+- Preserve genuine topic/physics distinctions. Prefer shared invariants and data-driven behavior over topic-specific patches or broad speculative rewrites.
+- At every resumed session and immediately after each micro-task, inspect `## User task inbox`. A `QUEUE: SYNC` commit means process it at the next micro-task boundary, without waiting for tests or larger tasks.
+- Standardize blocking-question commits as `QUESTION: <TASK-ID> — <short decision>`. Record questions under **Blocked**, continue independent work, and ask only when all remaining work is blocked.
+- Do not imply that GitHub commits can wake this chat or that work continues after the active session ends. Keep durable progress in GitHub.
 
-## User task batch — 2026-12-01
+## Current snapshot — 2026-12-01
 
-- User clarified the desired Study UX: a Duolingo-like continuous learning flow, not isolated Problems/MCQ modes. Treat activity type selection like the existing unified topic selector: a learner chooses a Study mode/recipe, then the session interleaves problem sets, MCQ questions, and equation identification. Preserve quick presets and meaningful learner control; exact sidebar/button styling remains open to design.
-- **Equation identification status:** the symbolic path validator, explicit terminal-goal exposure, candidate filtering, and weighted mastery API (`phi(-2)`) are merged. The learner-facing activity UI, adapter integration, and end-to-end flow are not yet implemented. Avoid describing the mode as complete.
-- Add a **unit-conversion activity** as another Study activity type. Reuse the canonical unit/quantity registry and conversion engine; do not build a parallel conversion system or hardcode factors. Design its exercise generation, answer validation, feedback, and mastery evidence as part of the Study activity architecture.
-- Add **geometric variation** to generated engineering problems. Geometry can change applicable equations, dependency paths, and required givens. Scope includes SVG diagrams/free-body diagrams, slopes, gears, HVAC schematics, and potentially interactive or animated diagrams. Treat this as a separate architecture workstream: model geometry/constraints and diagram semantics generically, derive equation applicability from the model, and avoid hand-authored topic-specific branches. Keep the first milestone narrow and prove the abstraction before expanding visual types.
-- Processed these requests into CI-011 through CI-014 in `TASKS.md`; inbox cleared. CI-003 remains active; CI-004 follows it; geometry is a later workstream. No new blocking decision is required yet.
-
-## Equation identification UI milestone — 2026-12-01
-
-- Created PR #91 on `feat/study-duolingo-flow` (head `b45ba933`): `src/ui/equation_selection_view.js`, responsive `styles/study.css`, stylesheet registration, and `test/equation_selection_view_test.js`.
-- The view presents givens, targets, and eligible equations; validates the ordered dependency path on each selection; reports inapplicable/irrelevant choices; supports undo; and reports weighted mastery attempt events via an adapter callback. It never receives or renders numeric solution values.
-- Targeted CI #46468889377 passed for the initial test-bearing head `02b02342`; the stylesheet-only follow-up run #46469005556 was queued at the time of this note.
-- This is the learner-facing component, not a completed Study mode: app/session wiring, cross-activity progression, and end-to-end persistence remain outstanding.
-
-## Unit-conversion activity — design checkpoint (2026-12-01)
-
-- The canonical registry already exposes selectable registered units, dimensions, quantity kinds, affine temperature semantics, and `buildConversion(fromUnit, toUnit, value)`. The activity should generate only pairs accepted by those contracts and use `convertUnitValue` for ground truth; no second unit catalog or embedded conversion constants.
-- Planned interaction: present a source quantity and target unit, require a numeric conversion answer, then give conversion-path feedback using existing formatting/LaTeX utilities. Include point-vs-delta temperature constraints and compound units.
-- **Blocking mastery decision:** should unit-conversion attempts create a separate unit-conversion mastery ledger, contribute to formula mastery, or remain session-only initially? Recommendation: separate unit-conversion evidence; it is a different skill domain. The question is in `TASKS.md` under Blocked with standardized commit `QUESTION: CI-013 — Unit conversion mastery policy`. Core activity generation/UI can proceed independently.
-
-## Unified Study integration merged — 2026-12-01
-
-- PR #91 merged as `bb9bb248`: Study mode presets and mixed queue, learner-facing equation identification, activity progress/skip/end, session summaries, and resumable problem/MCQ/equation state.
-- Exact-head full CI #46473277973 passed. Post-merge main full CI #46474371388 passed; Pages build/deploy #46474371454 passed.
-- Canonical docs updated directly on main: README `d446271c`, architecture `59995d0b`, MCQ `746e68f2`, mastery `ab8d4cef`. Docs-only commits intentionally skipped CI.
-- PR #92 on `feat/study-unit-conversion` extends the Study queue with a registry-backed unit-conversion activity. Core generator, view, tests, and queue integration are implemented; targeted CI #46475770168 was running at this checkpoint.
-- Unit conversion uses registered unit choices and canonical conversion semantics, including affine temperatures; no conversion factors are hardcoded. Session attempts are persisted, but no mastery ledger is written until the user answers the CI-013 policy question.
-- Blocking question is in `TASKS.md`: separate unit-conversion mastery ledger (recommended), contribution to formula mastery, or session-only evidence.
-
-## CI-013 mastery policy decision — 2026-12-01
-
-- User accepted the recommendation: unit-conversion attempts use a **separate unit-conversion mastery ledger**.
-- Keep this evidence independent from canonical formula mastery and MCQ question mastery. The unit skill identity is based on physical dimension and quantity kind; avoid unit-pair-specific identities that fragment equivalent skills.
-- Implement an append-only attempt record with correct/incorrect evidence and exposure, then derive mastery from that ledger. Persist/export/import it through the existing mastery data boundary only after inspecting its versioned merge semantics.
-- The blocking question was removed from `TASKS.md`; CI-013 can proceed without further product clarification.
-
-## UI contrast and theme request — 2026-12-01
-
-- User requested an automated UI contrast checker, correction of white text on white Study buttons, a visible dark-mode control, and clarification whether theme follows the device setting automatically.
-- Implement expected theme behavior as **System by default**, tracking OS/browser color-scheme changes while in System mode, with explicit Light/Dark overrides and a visible cycle/reset control.
-- Blocking ambiguity: exact meaning of “make the black 5%”. Alternatives are 5% black tint/overlay, black text at 5% opacity, or another color-token target. Question committed to `TASKS.md` as `QUESTION: CI-015 — Clarify black 5% color target`. Contrast and theme work can continue independently.
-
-## CI-015 color clarification — 2026-12-01
-
-- User clarified the black-to-white scale: 0% = black, 100% = white. The dark background target is 5% white, i.e. RGB(13,13,13) / `#0D0D0D`.
-- The existing `--bg: #0d0d0d` already matches that target; preserve it rather than changing it to pure black or 5% opacity.
-- This resolves the CI-015 color blocker. Contrast audit, white-on-white fixes, and System/Light/Dark theme control continue.
-
-## User handoff — 2026-12-01
-
-- User is temporarily away and requested continued work with only very short chat keepalive updates. Continue independent implementation and verification; do not wait for further input unless a genuine blocker arises.
-- Do not claim work can continue in the background after the active session ends. Keep project state in GitHub and leave a concise handoff if the platform stops execution.
-
-## Current state — 2026-12-01
-
-- **CI-003 core:** PRs #83 equation-selection, #84 weighted mastery, #85 session core, #86 Study problem-session namespace, and #88 MCQ option projection are merged. Exact-head full runs passed: #46460576741, #46440864700, #46462213642, #46462705859, #46454304894.
-- **Remaining CI-003 work:** app-shell integration, activity adapters, and student-facing setup/flow; see the architecture sections below.
-- **Quart request:** PR #90 merged as `ff209ce1`; exact full CI passed (763/0); main verification and Pages passed.
-- **Mastery policy:** equation selection contributes `phi(-2)` to success/failure evidence and work exposure; numerical problem-solving remains weight 1; MCQ mastery stays separate.
-- **Current verification:** main full CI #46463911468 is running after PR #86; Pages #46463911577 is pending.
-- **Working style:** keep TASKS.md short and high-level; link its tasks to exact archive anchors. Use concise bullets/tables here for technical findings and verification; avoid repeated narration and paragraph walls.
+- **CI-003 / unified Study:** PR #91 merged as `bb9bb248`. Study presets, mixed activity queue, equation identification, progress/skip/end, summaries, and resumable problem/MCQ/equation state are integrated. Exact PR full CI #46473277973, post-merge main CI #46474371388, and Pages #46474371454 passed.
+- **CI-013 / unit conversion:** PR #92 merged. Unit conversion uses the canonical unit registry/conversion engine and a separate append-only mastery ledger keyed by physical dimension and quantity kind; it does not contaminate formula or MCQ mastery. Exact-head full CI #46481190296, post-merge main CI #46481760331, and Pages #46481759873 passed.
+- **CI-015 / theme and contrast:** user clarified 5% white on the black-to-white scale, so dark `--bg` remains `#0D0D0D`. The clean theme-only PR #94 targets current `main` and adds System-by-default OS-following behavior, persistent Light/Dark overrides, semantic palettes/status surfaces, white-on-white fixes, WCAG AA contrast checks, and regression tests. Exact-head verification run #46511794446 is pending. Obsolete PR #93 was closed because it carried the already-merged unit-conversion ancestry.
+- **CI-004 / whole-app performance:** READY now that all priority-5 Study activities are complete. Continue with measured profiling and isolated optimization; do not guess at hotspots.
+- **CI-005 / quiz-bee:** DEFERRED to eligible verification waits only.
+- **CI-014 / geometric variation and SVG models:** READY as a later architecture workstream; start with a generic geometry/constraint model and a narrow proof before expanding visual types.
+- **Blocking questions:** none. The task inbox is empty.
 
 ## User's standing requirements
 
