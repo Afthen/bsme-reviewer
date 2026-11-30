@@ -20,3 +20,8 @@ Mastery evidence belongs to canonical equation identities, not to category or su
 Mastery exposure advances through learner activity, not elapsed wall-clock time. Generating, refreshing, restoring, or skipping an untouched problem must not create practice evidence.
 
 Keep this system separate from MCQ question-bank mastery and quiz/exam behavior. See [Multiple-Choice Review](multiple-choice.md).
+
+
+## Mastery hierarchy display
+
+The mastery sidebar uses a recursive, material-weighted descendant percentage for each subject, category, and topic. Each canonical formula identity contributes its material weight to the denominator; assessed identities contribute their current internal mastery to the numerator, while unassessed identities contribute zero. Evidence coverage is shown separately as assessed/total. This is a display projection only: it does not modify stored mastery, posterior evidence, learning, or forgetting calculations.

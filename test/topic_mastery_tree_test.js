@@ -238,7 +238,7 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
 
     const machine = findNode(host, "subject", "Machine Design");
     const air = findNode(host, "subject", "Air Conditioning");
-    assert.equal(percentageFor(machine), "67% · 3/4");
+    assert.equal(percentageFor(machine), "50% · 3/4");
     assert.equal(percentageFor(air), "—");
     assert.equal(childTreeNodes(machine).length, 0, "subjects are collapsed on first render");
 
@@ -249,8 +249,8 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
     const shaftConnections = findNode(host, "category", "Shaft Connections");
     disclosureFor(shaftConnections).click();
     const keyTopic = findNode(host, "topic", "Shaft Keys");
-    assert.equal(percentageFor(keys), "60% · 2/3");
-    assert.equal(percentageFor(shaftConnections), "60% · 2/3");
+    assert.equal(percentageFor(keys), "40% · 2/3");
+    assert.equal(percentageFor(shaftConnections), "40% · 2/3");
     assert.equal(percentageFor(keyTopic), "60% · 2/2");
     assert.ok(checkboxFor(machine));
     assert.ok(checkboxFor(keys));

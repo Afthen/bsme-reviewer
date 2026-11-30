@@ -148,12 +148,26 @@ export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
  * the canonical manifest, source inventories, and problem-selection policy are
  * left untouched. Equal scores use stable label/id tie-breaks.
  */
+function recursiveDisplayScore(summary) {
+  const contributions = summary?.contributions;
+  if (!(contributions instanceof Map)) return 0;
+
+  let scoreSum = 0;
+  let materialWeight = 0;
+  for (const contribution of contributions.values()) {
+    const weight = Number.isFinite(contribution?.weight)
+      ? Math.max(0, contribution.weight)
+      : 0;
+    materialWeight += weight;
+    if (contribution?.hasEvidence && Number.isFinite(contribution.score)) {
+      scoreSum += weight * Math.max(0, Math.min(1, contribution.score));
+    }
+  }
+  return materialWeight > 0 ? scoreSum / materialWeight : 0;
+}
+
 export function sortTopicMasteryTree(tree = [], summaries = new Map()) {
-  const scoreOf = node => {
-    const summary = summaries.get(node.id);
-    const score = summary?.hasEvidence ? summary.observedScore : 0;
-    return Number.isFinite(score) ? score : 0;
-  };
+  const scoreOf = node => recursiveDisplayScore(summaries.get(node.id));
   const compareText = (left, right) => {
     const a = String(left ?? "");
     const b = String(right ?? "");
@@ -288,15 +302,17 @@ export function renderTopicMasteryTree(container, options = {}) {
 
     const percentage = document.createElement("span");
     percentage.className = "topic-mastery-percentage";
-    const displayScore = summary.hasEvidence ? summary.observedScore : null;
-    percentage.textContent = displayScore === null
-      ? (node.type === "formula" ? "—" : (summary.total > 0 ? `— · 0/${summary.total}` : "—"))
-      : (node.type === "formula"
-        ? `${Math.round(displayScore * 100)}%`
-        : `${Math.round(displayScore * 100)}% · ${summary.observed}/${summary.total}`);
-    percentage.title = displayScore === null
-      ? "No retained answer evidence yet"
-      : `Evidence-backed mastery: ${Math.round(displayScore * 100)}%, weighted across ${summary.observed} of ${summary.total} assessed formula identities. Unassessed formulas are not treated as demonstrated mastery.`;
+    const displayScore = recursiveDisplayScore(summary);
+    percentage.textContent = node.type === "formula"
+      ? (summary.hasEvidence ? `${Math.round(displayScore * 100)}%` : "—")
+      : (summary.total > 0
+        ? `${Math.round(displayScore * 100)}% · ${summary.observed}/${summary.total}`
+        : "—");
+    percentage.title = node.type === "formula"
+      ? (summary.hasEvidence ? `${Math.round(displayScore * 100)}% mastery from ${summary.attempts ?? "some"} observations` : "Not yet assessed")
+      : (summary.total > 0
+        ? `${summary.observed} of ${summary.total} formulas assessed; unassessed material contributes 0% to aggregate mastery`
+        : "No formula material");
     row.appendChild(percentage);
     wrapper.appendChild(row);
 
@@ -306,7 +322,7 @@ export function renderTopicMasteryTree(container, options = {}) {
       bar.style.marginLeft = `${(depth + 1) * 0.62 + 1.35}rem`;
       const fill = document.createElement("div");
       fill.className = "topic-mastery-bar-fill";
-      const displayScore = summary.hasEvidence ? summary.observedScore : 0;
+      const displayScore = recursiveDisplayScore(summary);
       fill.style.width = `${displayScore * 100}%`;
       fill.style.background = summary.hasEvidence
         ? getOklabMasteryColor(displayScore)
@@ -317,7 +333,7 @@ export function renderTopicMasteryTree(container, options = {}) {
 
     if (node.type === "formula") {
       row.title = summary.hasEvidence
-        ? `${node.label} — ${Math.round(summary.score * 100)}% estimated mastery, ${summary.attempts ?? "some"} observations`
+        ? `${node.label} — ${Math.round(recursiveDisplayScore(summary) * 100)}% mastery, ${summary.attempts ?? "some"} observations`
         : `${node.label} — not yet assessed`;
     } else if (isBranch && isExpanded) {
       const children = document.createElement("div");
