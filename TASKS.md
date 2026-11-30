@@ -209,6 +209,17 @@ This keeps the default setup to scope → recipe → length → start, with adva
 
 ### Activity adapter, application-shell, and resume contract — source-audited
 
+**Study setup and active-session UI contract**
+- Top-level navigation becomes **Problems | Study | MCQ**. Study has a dedicated setup/resume view; active activities reuse the existing Problem/MCQ panels plus a new Equation Selection panel. Keep the shared Study progress/control bar outside the activity panels so it persists across transitions.
+- Setup view shows a compact summary of current selected topic leaves and MCQ banks, one-tap recipe cards, and a 1–4 rounds control. Start is one action after scope/recipe/length are already selected. Advanced settings are one tap deeper and expose activity counts/ratios, fixed sequence vs mastery-informed ordering, MCQ block size, and activity-specific timer/feedback.
+- Remember the last setup configuration separately from the active session. A paused session shows Resume and End; it must not be replaced by Start without explicit confirmation.
+- Presets requiring an unavailable source are disabled with a concise reason rather than silently dropping that activity. If no topics are selected, Problem/Equation Selection recipes are unavailable; if no MCQ banks are selected, MCQ recipes are unavailable. The user can still start a single-domain recipe using the available scope.
+- Active Study progress bar shows overall activity index/count and current activity type. Controls: Pause/Resume, Skip current activity, Finish session. Skip and Finish early use the non-punitive evidence rules; no hidden automatic advancement.
+- The Problem panel's Generate Next control becomes Next Activity only while Study owns it; MCQ's per-block question progress remains visible beneath the shared session progress. Standalone controls/labels remain unchanged.
+- Equation Selection panel: prompt with visible givens and terminal target; searchable/grouped candidate-equation list; ordered selected-equation tray; tap-to-add/remove and explicit Up/Down reorder controls (never drag-only); immediate typed applicability feedback; one-step undo; clear complete/incomplete/irrelevant status. Do not reveal the private reference path or numeric solution.
+- Session summary groups native metrics into Problems, Equation Selection, and MCQ sections, reports skipped/unfinished activities and elapsed active time, and links to each mastery view. No single combined accuracy or mastery percentage.
+- Accessibility: keyboard-operable equation add/remove/reorder, visible focus, labelled controls, status announcements for applicability/completion, and no interaction that depends only on color or drag gestures.
+
 **Top-level UX integration**
 - Add a third top-level **Study** mode while preserving direct **Problems** and **MCQ** modes. Study setup is additive; standalone entry points remain unchanged.
 - `loadAppMode()` currently recognizes only `mcq` and falls back to `problems`; `applyAppMode()` also treats every non-MCQ mode as Problems. Add explicit Study-mode restore/setup/resume handling rather than letting the persisted `study` value fall through.
