@@ -203,23 +203,48 @@
 .uc-warn { color: var(--warning); font-size: .85rem; }
 .uc-tip { color: var(--text-dim); font-size: .73rem; text-align: center; }
 
-/* In-place unit dial: the dim layer and selector are independent of page theme. */
+/* Centered XMB unit constellation on a theme-independent near-black canvas. */
 .ud-root {
   position: fixed; inset: 0; z-index: 1004; overflow: hidden;
-  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grabbing;
+  --text: #f4f6fb;
+  --text-muted: rgba(232, 237, 247, .24);
+  --panel: #0d1119;
+  --card: #0d1119;
+  --border: rgba(232, 237, 247, .2);
+  --accent-math: rgba(174, 198, 255, .64);
+  background: #020304; touch-action: none; user-select: none; -webkit-user-select: none;
+  cursor: grab;
 }
-.ud-scrim { position: absolute; inset: 0; background: #050608; opacity: 0; pointer-events: none; }
+.ud-root:active { cursor: grabbing; }
+.ud-scrim { position: absolute; inset: 0; background: #020304; opacity: 0; pointer-events: none; }
 .ud-stage { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .ud-form { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
-.ud-form .uc-slot { cursor: grabbing; touch-action: none; }
-.ud-form:not(.ud-current) .uc-slot { background: color-mix(in srgb, var(--panel) 78%, transparent); border-color: transparent; color: var(--text-muted); }
-.ud-current .uc-slot { background: var(--card); border-color: var(--border); color: var(--text); }
-.ud-current .uc-slot.ud-focus { border-color: var(--accent-math); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-math) 18%, transparent); }
+.ud-form .uc-slot { cursor: grab; touch-action: none; }
+.ud-form:not(.ud-current) .uc-slot {
+  background: transparent; border-color: transparent; color: var(--text-muted);
+}
+.ud-form:not(.ud-current) .uc-bar { background: rgba(232, 237, 247, .12); }
+.ud-current .uc-slot {
+  background: var(--card); border-color: var(--border); color: var(--text);
+}
+.ud-current .uc-bar { background: rgba(232, 237, 247, .58); }
+.ud-current .uc-slot.ud-focus {
+  border-color: var(--accent-math);
+  box-shadow: 0 0 0 2px rgba(174, 198, 255, .12);
+  color: var(--text); font-weight: 650; transform: scale(1.08);
+}
 .ud-sizer { visibility: hidden; white-space: nowrap; }
 .ud-opt { position: absolute; left: 50%; top: 50%; white-space: nowrap; pointer-events: none; will-change: transform, opacity; }
-.ud-hint { position: absolute; left: 0; right: 0; bottom: max(1rem, env(safe-area-inset-bottom)); text-align: center; font-size: .75rem; color: #d1d5db; opacity: 0; pointer-events: none; padding: 0 .75rem; }
+.ud-hint {
+  position: absolute; left: 0; right: 0; bottom: max(1.15rem, env(safe-area-inset-bottom));
+  text-align: center; font-size: .68rem; letter-spacing: .025em;
+  color: var(--text-muted); opacity: 0; pointer-events: none; padding: 0 .75rem;
+}
 
 @media (max-width: 560px) {
+  .ud-hint { font-size: .62rem; bottom: max(.8rem, env(safe-area-inset-bottom)); }
+  .ud-current .uc-slot.ud-focus { box-shadow: 0 0 0 1px rgba(174, 198, 255, .14); }
+
   #view-unit-card { padding: .65rem; align-items: flex-end; }
   .uc-wrap { gap: .45rem; }
   .uc-card { border-radius: 16px 16px 12px 12px; padding: .9rem .65rem; gap: .9rem; }

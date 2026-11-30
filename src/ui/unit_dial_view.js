@@ -1,11 +1,11 @@
 /**
- * In-place unit dial. It overlays the fraction being edited, not a full-screen
- * category picker. Input is delegated to the pure dial model.
+ * Full-screen XMB-style unit constellation. The pure dial model owns selection;
+ * this view owns the centered presentation and input surface.
  */
 import { createDialModel } from "./unit_dial_model.js";
 import { chipText } from "../core/unit_forms.js";
 
-const FORM_GAP = 92, OPTION_GAP = 58, TAP_PX = 6, CLOSE_DELAY = 360;
+const TAP_PX = 6, CLOSE_DELAY = 360;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const el = (tag, cls = "") => {
@@ -35,6 +35,8 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
   activeDialDestroy?.();
   const reduced = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const model = createDialModel({ side, requiredContract, focus, reducedMotion: reduced });
+  const formGap = Math.min(92, Math.max(64, window.innerHeight * 0.11));
+  const optionGap = Math.min(58, Math.max(34, window.innerWidth * 0.13));
 
   const root = el("div", "ud-root");
   root.id = "view-unit-dial";
@@ -45,13 +47,15 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
   const scrim = el("div", "ud-scrim");
   const stage = el("div", "ud-stage");
   const hint = el("div", "ud-hint");
-  hint.textContent = "Scroll vertically for equivalent forms · Shift+scroll or swipe sideways for variants · Enter to apply";
+  hint.textContent = "↑↓ Forms · ←→ Unit variants · Enter Apply · Esc Close";
   root.append(scrim, stage, hint);
 
-  let anchorVisibility = anchor.style.visibility;
-  const rect = anchor.getBoundingClientRect();
-  stage.style.transform = `translate(${rect.left + rect.width / 2}px, ${rect.top + rect.height / 2}px)`;
+  const previousFocus = document.activeElement;
+  const previousBodyOverflow = document.body.style.overflow;
+  const anchorVisibility = anchor.style.visibility;
+  stage.style.transform = `translate(${window.innerWidth / 2}px, ${window.innerHeight / 2}px)`;
   anchor.style.visibility = "hidden";
+  document.body.style.overflow = "hidden";
   document.body.appendChild(root);
   root.focus({ preventScroll: true });
 
@@ -59,7 +63,6 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
   let reveal = 0, revealTarget = 1, raf = 0, lastFrame = 0;
   let lastInput = performance.now(), holdOpen = sticky, closing = false, destroyed = false;
   let pointer = null, wheelAxis = null, wheelAxisUntil = 0;
-  const previousFocus = document.activeElement;
 
   function buildForms() {
     stage.replaceChildren();
@@ -112,10 +115,10 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
     const y = model.formPosition;
     formEls.forEach((fraction, index) => {
       const d = index - y, distance = Math.abs(d);
-      fraction.style.display = distance > 2.5 ? "none" : "";
-      if (distance <= 2.5) {
-        fraction.style.transform = `translate(-50%, -50%) translateY(${d * FORM_GAP}px) scale(${1 - .09 * Math.min(distance, 1)})`;
-        fraction.style.opacity = String(lerp(reveal, 1, clamp(1 - distance, 0, 1)) * clamp(1 - .68 * distance, 0, 1));
+      fraction.style.display = distance > 1.25 ? "none" : "";
+      if (distance <= 1.25) {
+        fraction.style.transform = `translate(-50%, -50%) translateY(${d * formGap}px) scale(${1 - .12 * Math.min(distance, 1)})`;
+        fraction.style.opacity = String(lerp(reveal, 1, clamp(1 - distance, 0, 1)) * clamp(1 - .78 * distance, 0, 1));
       }
     });
     const active = model.focus();
@@ -125,14 +128,14 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
       slotEls.get(key)?.classList.toggle("ud-focus", strip.row === active.row && strip.index === active.index);
       options.forEach((option, index) => {
         const offset = index - strip.model.x, near = clamp(1 - Math.abs(offset), 0, 1);
-        option.style.display = Math.abs(offset) > 2.5 ? "none" : "";
-        if (Math.abs(offset) <= 2.5) {
-          option.style.transform = `translate(-50%, -50%) translateX(${offset * OPTION_GAP}px) scale(${.82 + .18 * near})`;
-          option.style.opacity = String(lerp(reveal, 1, near) * clamp(1 - .32 * Math.abs(offset), 0, 1));
+        option.style.display = Math.abs(offset) > 1.75 ? "none" : "";
+        if (Math.abs(offset) <= 1.75) {
+          option.style.transform = `translate(-50%, -50%) translateX(${offset * optionGap}px) scale(${.82 + .18 * near})`;
+          option.style.opacity = String(lerp(reveal, 1, near) * clamp(1 - .78 * Math.abs(offset), 0, 1));
         }
       });
     }
-    scrim.style.opacity = String(reveal * .92);
+    scrim.style.opacity = String(reveal * .98);
     hint.style.opacity = String(reveal * .9);
   }
 
@@ -144,6 +147,7 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
     window.removeEventListener("resize", close);
     root.remove();
     anchor.style.visibility = anchorVisibility;
+    document.body.style.overflow = previousBodyOverflow;
     if (activeDialDestroy === destroy) activeDialDestroy = null;
     if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
   }
@@ -216,8 +220,8 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
         pointer.strip = pointer.axis === "h" ? model.strip(model.focus().row, model.focus().index) : null;
         pointer.x = pointer.sx; pointer.y = pointer.sy; holdOpen = false;
       }
-      if (pointer.axis === "v") model.vertical.move(0, -(item.clientY - pointer.y) / FORM_GAP, item.timeStamp);
-      else if (pointer.strip) pointer.strip.model.move(-(item.clientX - pointer.x) / OPTION_GAP, 0, item.timeStamp);
+      if (pointer.axis === "v") model.vertical.move(0, -(item.clientY - pointer.y) / formGap, item.timeStamp);
+      else if (pointer.strip) pointer.strip.model.move(-(item.clientX - pointer.x) / optionGap, 0, item.timeStamp);
       pointer.x = item.clientX; pointer.y = item.clientY;
     }
     touch();
@@ -251,8 +255,8 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
     const now = performance.now();
     if (!wheelAxis || now > wheelAxisUntil) wheelAxis = Math.abs(dx) > Math.abs(dy) ? "h" : "v";
     wheelAxisUntil = now + 220;
-    if (wheelAxis === "h") model.strip(model.focus().row, model.focus().index)?.model.wheel(dx / OPTION_GAP, 0);
-    else model.vertical.wheel(0, dy / FORM_GAP);
+    if (wheelAxis === "h") model.strip(model.focus().row, model.focus().index)?.model.wheel(dx / optionGap, 0);
+    else model.vertical.wheel(0, dy / formGap);
     holdOpen = false;
     touch();
   }
