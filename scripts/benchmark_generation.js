@@ -49,8 +49,9 @@ function timed(fn) {
   return { value, elapsed: performance.now() - start };
 }
 
-const startup = timed(() => loadTopics(TOPIC_MANIFEST.slice(0, TOPIC_COUNT).map(topic => topic.id)));
-const topics = await startup.value;
+const startupStart = performance.now();
+const topics = await loadTopics(TOPIC_MANIFEST.slice(0, TOPIC_COUNT).map(topic => topic.id));
+const startupElapsed = performance.now() - startupStart;
 if (!topics.length) throw new Error("No benchmark topics loaded");
 
 const generation = [];
@@ -90,7 +91,7 @@ const report = {
   warmup_per_topic: WARMUP,
   measured_iterations_per_topic: ITERATIONS,
   topic_ids: topics.map(topic => topic.id),
-  startup_topic_load_ms: Number(startup.elapsed.toFixed(3)),
+  startup_topic_load_ms: Number(startupElapsed.toFixed(3)),
   generated_problems_including_warmup: generatedProblems,
   derived_steps_including_warmup: derivedSteps,
   generation: summarize(generation),
