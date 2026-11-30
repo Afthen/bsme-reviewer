@@ -35,6 +35,7 @@ import {
   formulaComplexity
 } from "../src/mastery/material.js";
 import { phi } from "../src/mastery/constants.js";
+import { recordQuestionAttempt, getQuestionRecord } from "../src/mcq/engine.js";
 import {
   STORAGE_KEY_MASTERY,
   STORAGE_KEY_MASTERY_WORK,
@@ -465,7 +466,7 @@ test("versioned export/import preserves sufficient statistics and rejects tick-h
 
   const expected = getMasteryDetails(easy, topic);
   const payload = exportMasteryJSON();
-  assert.equal(JSON.parse(payload).version, 4);
+  assert.equal(JSON.parse(payload).version, 5);
 
   localStorage.clear();
   loadMastery();
@@ -479,6 +480,36 @@ test("versioned export/import preserves sufficient statistics and rejects tick-h
   assert.equal(importMasteryJSON(JSON.stringify({ version: 3, masteryState: {} })).success, false);
 });
 
+
+test("portable mastery imports merge idempotently across devices, including MCQ", () => {
+  const topic = { id: "portable_merge_topic", equations: [easy] };
+  reset([topic]);
+  recordAttempt(easy, true, topic.id);
+  recordQuestionAttempt("portable-set", "q1", true);
+  const firstDeviceExport = exportMasteryJSON();
+
+  // Device B imports A, adds independent work, and exports the combined profile.
+  localStorage.clear();
+  loadMastery();
+  assert.equal(importMasteryJSON(firstDeviceExport).success, true);
+  assert.equal(importMasteryJSON(firstDeviceExport).success, true);
+  assert.equal(getMasteryDetails(easy, topic).attempts, 1,
+    "re-importing the same source snapshot must not double-count formula evidence");
+  recordAttempt(easy, false, topic.id);
+  recordQuestionAttempt("portable-set", "q1", false);
+  const secondDeviceExport = exportMasteryJSON();
+
+  // Device C receives B's merged snapshot more than once.
+  localStorage.clear();
+  loadMastery();
+  assert.equal(importMasteryJSON(secondDeviceExport).success, true);
+  assert.equal(importMasteryJSON(secondDeviceExport).success, true);
+  assert.equal(getMasteryDetails(easy, topic).attempts, 2);
+  assert.equal(getMasteryDetails(easy, topic).successes, 1);
+  assert.equal(getMasteryDetails(easy, topic).failures, 1);
+  assert.deepEqual(getQuestionRecord("portable-set", "q1").attempts, [true, false]);
+  assert.equal(getQuestionRecord("portable-set", "q1").seen, 2);
+});
 
 test("equivalent-unit mistakes count as attempts with half failure evidence and normal exposure decay", () => {
   const topic = { id: "partial_work_clock_topic", equations: [easy, hard] };
