@@ -214,6 +214,35 @@ function renderStudySessionBar() {
   }
 }
 
+function renderStudyActivityError(error, retry = renderCurrentStudyActivity) {
+  const root = document.getElementById("view-study");
+  if (!root) return;
+  root.replaceChildren();
+  root.classList.remove("study-setup", "equation-selection-activity", "study-summary");
+  root.classList.add("study-activity-error");
+  const title = document.createElement("h2");
+  title.textContent = "This activity could not be prepared";
+  const message = document.createElement("p");
+  message.textContent = error?.message || "An unexpected error occurred while preparing this activity.";
+  const actions = document.createElement("div");
+  actions.className = "study-activity-error-actions";
+  const retryButton = document.createElement("button");
+  retryButton.type = "button";
+  retryButton.className = "btn";
+  retryButton.textContent = "Retry activity";
+  retryButton.addEventListener("click", retry);
+  const skipButton = document.createElement("button");
+  skipButton.type = "button";
+  skipButton.className = "btn";
+  skipButton.textContent = "Skip activity";
+  skipButton.addEventListener("click", () => completeCurrentStudyActivity("skipped", { reason: "activity-preparation-failed" }));
+  actions.append(retryButton, skipButton);
+  root.append(title, message, actions);
+  studyActivePanel = "view-study";
+  setActivePanel("view-study");
+  renderStudySessionBar();
+}
+
 function persistStudyState() {
   if (studyState) saveStudySession(studyState);
 }
@@ -245,21 +274,7 @@ async function startStudySession(selection) {
     persistStudyState();
     await renderCurrentStudyActivity();
   } catch (error) {
-    const root = document.getElementById("view-study");
-    if (root) {
-      root.replaceChildren();
-      const message = document.createElement("p");
-      message.className = "study-setup-error";
-      message.textContent = error.message;
-      root.appendChild(message);
-      const back = document.createElement("button");
-      back.type = "button";
-      back.className = "btn";
-      back.textContent = "Back to setup";
-      back.addEventListener("click", renderStudySetup);
-      root.appendChild(back);
-      setActivePanel("view-study");
-    }
+    renderStudyActivityError(error, renderStudySetup);
   }
 }
 
@@ -355,8 +370,8 @@ async function renderCurrentStudyActivity() {
   if (activity.type === "mcq") {
     const sets = await getSelectedMcqSets();
     const bank = sets.find(set => set.id === activity.bankId);
-    if (!bank) {
-      completeCurrentStudyActivity("skipped", { reason: "missing-mcq-bank" });
+    if (!bank || !Array.isArray(bank.questions) || bank.questions.length === 0) {
+      completeCurrentStudyActivity("skipped", { reason: "missing-or-empty-mcq-bank" });
       return;
     }
     studyActivePanel = "view-mcq";
@@ -367,8 +382,18 @@ async function renderCurrentStudyActivity() {
     const savedSnapshot = studyState.currentActivityState?.activityId === activity.activityId
       ? studyState.currentActivityState.mcq
       : null;
-    if (savedSnapshot) restoreMcqStudyActivity([bank], savedSnapshot, onComplete);
-    else startMcqStudyActivity([bank], activity.blockSize, onComplete);
+    if (savedSnapshot) {
+      try {
+        restoreMcqStudyActivity([bank], savedSnapshot, onComplete);
+      } catch (error) {
+        renderStudyActivityError(error, () => {
+          const checkpoint = checkpointStudyActivity(studyState, null);
+          if (checkpoint.success) studyState = checkpoint.state;
+          persistStudyState();
+          startMcqStudyActivity([bank], activity.blockSize, onComplete);
+        });
+      }
+    } else startMcqStudyActivity([bank], activity.blockSize, onComplete);
     return;
   }
 
@@ -382,9 +407,14 @@ async function renderCurrentStudyActivity() {
   const restoredProblem = hasMatchingCheckpoint
     ? restoreProblemSession([currentTopic], [activity.topicId], undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY)
     : null;
-  currentProblem = restoredProblem?.problem || generateProblem(currentTopic, masteryFor(currentTopic), {
-    generationProfile: studyState.plan.generationProfile
-  });
+  try {
+    currentProblem = restoredProblem?.problem || generateProblem(currentTopic, masteryFor(currentTopic), {
+      generationProfile: studyState.plan.generationProfile
+    });
+  } catch (error) {
+    renderStudyActivityError(error);
+    return;
+  }
   if (!restoredProblem) {
     saveProblemSession(currentTopic.id, currentProblem, undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY);
   }
