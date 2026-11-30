@@ -1462,3 +1462,17 @@ Continue the unified-study architecture design before the whole-app optimization
 - Re-read all three canonical docs and the task board after writing; recursive planning, zero-idle parallelization, task statuses, and queue signal are present.
 - PR #82 was squash-merged as `359f282ba4faa851f7314dcff9760a22e61b23d9`; exact PR-head targeted and full tests passed, and exact-head performance workflow passed. Post-merge main tests #46415407912 and Pages deployment #46415409219 were still in progress at last check.
 - Existing priority rule retained: complete the other outstanding branches in user order 1, 2, 5, 4, 3; quiz-bee content is permitted only as genuine idle-time work while all other active branches/PRs are waiting for verification.
+
+
+### Priority-ordered branch audit refresh
+
+- Re-read the exact priority sequence from the prior continuation record: **1 → 2 → 5 → 4 → 3** = (1) outstanding branch audit, (2) integration/full audit/docs alignment, (5) unified study-mode architecture, (4) whole-app performance, (3) quiz-bee material only during verification waits.
+- Current open PR inventory: zero.
+- Re-compared the four retained unmerged/unproven refs against current main:
+  - `feat/alien-factor-exclusions`: 0 commits ahead / 81 behind; no unique diff.
+  - `feat/constant-parameter-classification`: 21 ahead / 103 behind, but the constants registry and classification document blobs are already identical on main. Remaining diff is stale generator/schema/test ancestry, not a clean unique feature to merge; main's current generator/test coverage has moved on. Do not merge this divergent branch.
+  - `perf/reproducible-baseline-benchmarks`: 6 ahead / 73 behind; generation benchmark script is already byte-identical on main, while benchmark docs/package additions were superseded by the integrated app benchmark and performance docs. Do not merge.
+  - `refactor/shafting-canonical-si`: 2 ahead / 152 behind; ASME shafting system implementation is byte-identical on main, and the branch contract-test file is an older subset of main's more extensive contract tests. Do not merge.
+- No outstanding unique implementation remains in those four refs. This completes priority 1's retained-branch audit without reviving stale branches. Actual branch-ref deletion remains unavailable through the connected GitHub actions and must not be faked.
+- Updated `TASKS.md` to reflect the exact priority sequence and branch audit findings; moved CI-001 to DONE and CI-002 integration verification to IN PROGRESS. Task board commit: `b4c89abf92418a91c6477dcbf81b5e1e63c3a3c4`.
+- Next: complete priority 2 by waiting for main post-merge CI/deploy to terminal state and auditing docs/source alignment; then move to priority 5 study-mode architecture. Quiz-bee remains paused except for eligible verification waits.
