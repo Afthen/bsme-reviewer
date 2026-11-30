@@ -11,6 +11,7 @@ import { validatePhysicalState, validateTopicConstraints } from "../src/core/phy
 import { evaluatePhysicalAST } from "../src/cas/units/index.js";
 import { parseMathAST } from "../src/cas/ast.js";
 import { withSeededRandom } from "./matrix_helpers.js";
+import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../src/topics/machine_design/common/gear_form_factors.js";
 
 
 const TOPIC_PATHS = {
@@ -278,6 +279,37 @@ test("Spur and helical Buckingham dynamic-load factors use force-per-length unit
       const denominator = k * s.V_m + Math.sqrt(s.W_t + factor);
       const expected = s.W_t + numerator / denominator;
       close(s.F_D, expected, id + " " + sys + " Buckingham dynamic load");
+    }
+  }
+});
+
+
+test("Lewis form factors use pressure angle and helical formative teeth", async () => {
+  // Reference values from the 14.5° / 20° Lewis tables.
+  close(lookupLewisFormFactor(14.5, 16), 0.255, "14.5° Lewis Y at 16 teeth");
+  close(lookupLewisFormFactor(14.5, 20), 0.283, "14.5° Lewis Y at 20 teeth");
+  close(lookupLewisFormFactor(20, 16), 0.295, "20° Lewis Y at 16 teeth");
+  close(lookupLewisFormFactor(20, 20), 0.320, "20° Lewis Y at 20 teeth");
+  assert.equal(minimumFullDepthPinionTeeth(20), 18);
+  assert.equal(minimumFullDepthPinionTeeth(14.5), 32);
+
+  for (const [id, pressureAngleKey] of [
+    ["spur_gears", "phi"],
+    ["helical_gears", "phi_n"]
+  ]) {
+    const topic = await loadTopic(id);
+    for (const seed of Array.from({ length: 48 }, (_, index) => 1000 + index)) {
+      const system = withSeededRandom(seed, () => topic.createSystem({ sys: "SI" }));
+      const formativeTeeth = id === "helical_gears" ? system.T_v : system.T_1;
+      assert.ok(
+        formativeTeeth >= minimumFullDepthPinionTeeth(system[pressureAngleKey]),
+        `${id} seed=${seed} must avoid standard full-depth pinion undercut`
+      );
+      close(
+        system.Y,
+        lookupLewisFormFactor(system[pressureAngleKey], formativeTeeth),
+        `${id} seed=${seed} Lewis factor`
+      );
     }
   }
 });
