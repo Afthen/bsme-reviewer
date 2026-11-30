@@ -368,8 +368,7 @@ async function renderCurrentStudyActivity() {
   renderStudySessionBar();
 
   if (activity.type === "mcq") {
-    const sets = await getSelectedMcqSets();
-    const bank = sets.find(set => set.id === activity.bankId);
+    const bank = await getMcqSetById(activity.bankId);
     if (!bank || !Array.isArray(bank.questions) || bank.questions.length === 0) {
       completeCurrentStudyActivity("skipped", { reason: "missing-or-empty-mcq-bank" });
       return;
@@ -468,6 +467,17 @@ async function renderCurrentStudyActivity() {
   });
   studyActivePanel = "view-study";
   setActivePanel("view-study");
+}
+
+async function getMcqSetById(id) {
+  if (hasMcqSet(id)) {
+    const [set] = await loadMcqSets([id]);
+    return set || null;
+  }
+  if (customMcqManifests.some(manifest => manifest.id === id)) {
+    return await loadCustomSet(id);
+  }
+  return null;
 }
 
 async function getSelectedMcqSets() {
