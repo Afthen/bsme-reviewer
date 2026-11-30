@@ -3,7 +3,7 @@
  * The simplified heater is steady, adiabatic to surroundings, and has no leakage.
  */
 import { CLOSED_FEEDWATER_VARS_DB } from "./schema.js";
-import { projectPowerplantSystem } from "../../../common/system_utils.js";
+import { projectTopicSystem } from "../../../../../core/topic_system_projection.js";
 export function createClosedFeedwaterSystem({sys="SI"}={}) {
   const m_flow=10,h_in=500,h_out=800;
   const Q_flow=m_flow*(h_out-h_in);
@@ -14,5 +14,5 @@ export function createClosedFeedwaterSystem({sys="SI"}={}) {
   const values={m_flow,h_in,h_out,Q_flow,m_bleed,m_drain,h_bleed,h_drain,extraction_ratio};
   const usUnits={m_flow:"lb_m/s",m_bleed:"lb_m/s",m_drain:"lb_m/s",
     h_in:"Btu/lb_m",h_out:"Btu/lb_m",h_bleed:"Btu/lb_m",h_drain:"Btu/lb_m",Q_flow:"Btu/s"};
-  return projectPowerplantSystem(CLOSED_FEEDWATER_VARS_DB,values,sys,usUnits);
+  return projectTopicSystem(CLOSED_FEEDWATER_VARS_DB,values,sys,usUnits);
 }
