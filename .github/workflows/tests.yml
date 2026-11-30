@@ -74,6 +74,8 @@ jobs:
               src/ui/sidebar_view.js|index.html|styles/*)
                 selected["test/sidebar_view_test.js"]=1
                 selected["test/topic_mastery_tree_test.js"]=1 ;;
+              src/core/topic_system_projection.js|src/topics/*/system.js|test/validator.js|test/topic_system_contract_test.js)
+                selected["test/topic_system_contract_test.js"]=1 ;;
               test/*.js)
                 selected["$file"]=1 ;;
               docs/*|README.md)
