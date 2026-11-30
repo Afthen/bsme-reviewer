@@ -6,6 +6,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { TOPIC_MANIFEST, loadTopic } from "../src/topics/index.js";
 import { validateTopic } from "./validator.js";
+import { generateProblem } from "../src/core/problem_gen.js";
+import { validatePhysicalState, validateTopicConstraints } from "../src/core/physical_constraints.js";
+import { evaluatePhysicalAST } from "../src/cas/units/index.js";
+import { parseMathAST } from "../src/cas/ast.js";
+import { withSeededRandom } from "./matrix_helpers.js";
+
 
 const TOPIC_PATHS = {
   keys_shaft_keys: ["Keys"],
@@ -189,6 +195,57 @@ test("Helical coil graph retains the core design coverage and systems remain var
         if (variant.varsDb[key].isAbstract) continue;
         assert.ok(Number.isFinite(system[key]), id + "[" + count + "]." + key + " must be numeric");
         assert.ok(system._u[key], id + "[" + count + "]._u." + key + " must be declared");
+      }
+    }
+  }
+});
+
+
+test("Every Machine Design topic generates physically valid, equation-consistent SI, US, and mixed problems", async () => {
+  const machineDesign = TOPIC_MANIFEST.filter(entry => entry.subject === "Machine Design");
+  assert.equal(machineDesign.length, 39, "Machine Design coverage must include every registered leaf topic");
+
+  for (const entry of machineDesign) {
+    const topic = await loadTopic(entry.id);
+    assert.ok(topic, `Missing Machine Design topic ${entry.id}`);
+
+    for (const mode of ["SI", "US", "MIXED"]) {
+      for (const seed of [31415, 27182]) {
+        const problem = withSeededRandom(seed, () =>
+          generateProblem(topic, () => 0.5, { mode })
+        );
+        const label = `${entry.id} ${mode} seed=${seed}`;
+
+        assert.ok(problem.solution.length > 0, `${label} must produce a solvable problem`);
+        assert.ok(problem.givens.length > 0, `${label} must expose givens`);
+        validatePhysicalState(problem.system, problem.varsDb, problem.givens);
+        validateTopicConstraints(problem.system, topic, problem.varsDb);
+
+        const produced = new Set(problem.solution.map(step => step.targetVar));
+        for (const given of problem.givens) {
+          assert.ok(!produced.has(given), `${label}: given ${given} is also a derived answer`);
+          assert.ok(Number.isFinite(problem.system[given]), `${label}: given ${given} must be finite`);
+        }
+
+        for (const step of problem.solution) {
+          const { value } = evaluatePhysicalAST(
+            parseMathAST(step.rhsExpr),
+            problem.system,
+            step.targetVar,
+            problem.varsDb,
+            step.requiredUnits
+          );
+          const relativeError = Math.abs(value - step.expectedVal) / (Math.abs(step.expectedVal) || 1);
+          assert.ok(
+            Number.isFinite(value) && relativeError <= 1e-3,
+            `${label}: ${step.targetVar} equation mismatch; expected ${step.expectedVal}, got ${value}`
+          );
+          assert.equal(
+            problem.system[step.targetVar],
+            step.expectedVal,
+            `${label}: solved ${step.targetVar} must match independent ground truth`
+          );
+        }
       }
     }
   }
