@@ -346,23 +346,20 @@ test("every taxonomy level is recursively sorted from lowest to highest mastery"
     const machineInitial = subjects.find(node => treeNodeLabel(node) === "Machine Design");
     assert.equal(childTreeNodes(machineInitial).length, 0);
     disclosureFor(machineInitial).click();
-    const machine = host.querySelectorAll(".topic-mastery-subject")
-      .find(node => node.dataset.nodeId === "subject:Machine Design");
+    const machine = findNode(host, "subject", "Machine Design");
     const categories = childTreeNodes(machine);
     assert.deepEqual(categories.map(treeNodeLabel), ["Keys", "Springs"]);
 
     const keysInitial = categories.find(node => treeNodeLabel(node) === "Keys");
     assert.equal(childTreeNodes(keysInitial).length, 0);
     disclosureFor(keysInitial).click();
-    const keys = host.querySelectorAll(".topic-mastery-category")
-      .find(node => node.dataset.nodeId === "category:Machine Design/Keys");
+    const keys = findNode(host, "category", "Keys");
     const nestedCategories = childTreeNodes(keys);
     assert.deepEqual(nestedCategories.map(treeNodeLabel), ["Shaft Connections"]);
 
     const shaftInitial = nestedCategories[0];
     disclosureFor(shaftInitial).click();
-    const shaftConnections = host.querySelectorAll(".topic-mastery-category")
-      .find(node => node.dataset.nodeId === shaftInitial.dataset.nodeId);
+    const shaftConnections = findNode(host, "category", "Shaft Connections");
     const topicNodes = childTreeNodes(shaftConnections);
     assert.deepEqual(topicNodes.map(treeNodeLabel), [
       "Woodruff Keys", "Shaft Keys"
@@ -372,8 +369,7 @@ test("every taxonomy level is recursively sorted from lowest to highest mastery"
     const shaftKeys = topicNodes.find(node => treeNodeLabel(node) === "Shaft Keys");
     // Expansion state is shared across renders, so only open this node when needed.
     if (childTreeNodes(shaftKeys).length === 0) disclosureFor(shaftKeys).click();
-    const expandedShaftKeys = host.querySelectorAll(".topic-mastery-topic")
-      .find(node => node.dataset.nodeId === "topic:keys_shaft_keys");
+    const expandedShaftKeys = findNode(host, "topic", "Shaft Keys");
     assert.deepEqual(childTreeNodes(expandedShaftKeys).map(treeNodeLabel), [
       "Key bearing stress", "Key shear stress"
     ]);
@@ -408,6 +404,11 @@ test("Topic, category, and subject checkboxes update one selected-topic set", ()
       }
     };
     renderTopicMasteryTree(host, options);
+
+    disclosureFor(findNode(host, "subject", "Machine Design")).click();
+    disclosureFor(findNode(host, "category", "Keys")).click();
+    disclosureFor(findNode(host, "category", "Shaft Connections")).click();
+    disclosureFor(findNode(host, "category", "Springs")).click();
 
     checkboxFor(findNode(host, "topic", "Shaft Keys")).checked = true;
     checkboxFor(findNode(host, "topic", "Shaft Keys")).change();

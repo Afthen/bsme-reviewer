@@ -362,7 +362,7 @@ test("one formula attempt advances the scalar exposure coordinate by its pool-no
   assert.equal(getMasteryWorkClock(), expectedExposure);
   const record = readMasteryStore().eq_easy;
   assert.deepEqual(Object.keys(record).sort(), [
-    "attempts", "failures", "lastWork", "successes"
+    "attempts", "failures", "lastWork", "partialAttempts", "successes"
   ]);
   assert.equal(readMasteryWorkClock(), getMasteryWorkClock());
   assert.equal("timestamp" in record, false);
@@ -477,4 +477,24 @@ test("versioned export/import preserves sufficient statistics and rejects tick-h
   assert.equal(restored.successes, expected.successes);
   assert.equal(restored.failures, expected.failures);
   assert.equal(importMasteryJSON(JSON.stringify({ version: 3, masteryState: {} })).success, false);
+});
+
+
+test("equivalent-unit mistakes count as attempts with half failure evidence and normal exposure decay", () => {
+  const topic = { id: "partial_work_clock_topic", equations: [easy, hard] };
+  configureMasteryModel([topic]);
+  const scale = configureMasteryPool([topic]);
+  localStorage.clear();
+  loadMastery();
+
+  recordAttempt(easy, false, topic.id, { partial: true });
+  const record = readMasteryStore().eq_easy;
+  const expectedExposure = formulaComplexity(easy) /
+    (scale.materialMass * scale.meanComplexity);
+  assert.equal(record.attempts, 1);
+  assert.equal(record.partialAttempts, 1);
+  assert.equal(record.failures, 0.5);
+  assert.equal(record.successes, 0);
+  assert.equal(getMasteryWorkClock(), expectedExposure,
+    "partial credit still advances the full practice-work exposure clock");
 });
