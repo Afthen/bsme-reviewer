@@ -1547,3 +1547,9 @@ Continue the unified-study architecture design before the whole-app optimization
 
 - Added a proposed quick-start UX flow to `TASKS.md`: current selected scopes → one-tap recipe → session length → start; optional Customize one tap deeper; shared progress header; scheduler-controlled transitions; per-type session summary; preserve direct Problems/MCQ modes and standalone MCQ Exam Mode.
 - This additive approach reuses existing controls and avoids forcing all students into a mixed workflow. No implementation changes.
+
+
+### Study-session verification plan prepared
+
+- Added future test strategy to `TASKS.md`: graph validator alternate-path and invalid-sequence cases; scheduler counts/order/starvation/resume; versioned persistence and custom-bank deletion; MCQ adapter completion without summary trapping; standalone-mode regression; keyboard/touch/reduced-motion/mobile UI acceptance; and desktop/mobile performance profiling.
+- No implementation or test execution started because the design's remaining product choices have not been approved. This keeps the next engineering micro-tasks ready once the blocking decisions are answered.
