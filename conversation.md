@@ -884,3 +884,10 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #66 remains stacked on #60; do not retarget or merge until its dependencies #55/#56/#57/#59/#60 are integrated and its branch is reconciled with the current main tree.
 - PR #56 exact head `83a7f587d878734a2cd324e9bd63037f150abfda` targeted job passed; full audit in #46393599875 remains in progress.
 - Main post-#55 verification: build/deploy #46393403068 and full audit #46393403058 remained in progress.
+
+
+## Main and constant-classification audit checkpoint — 2026-11-30
+
+- Main at `e19317adfa5e8f2ae3d1ecf18eb7dc670b5f7f4d` completed its post-#55 full repository audit successfully in #46393403058. The separate Pages build/deploy workflow #46393403068 still had its `npm test` step in progress; monitor it to terminal.
+- PR #66 exact head `24e9e1802f61da462f8851d0ce1fb4d1fc6ce0d0` completed full verification successfully in #46393202812; the run was triggered through ready_for_review because its inherited workflow only runs full verification on that event. Targeted verification also passed.
+- PR #56 exact head `83a7f587d878734a2cd324e9bd63037f150abfda` targeted tests passed; full verification #46393599875 remained in progress.
