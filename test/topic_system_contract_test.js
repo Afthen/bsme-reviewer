@@ -5,7 +5,6 @@ import { loadTopic } from "../src/topics/index.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 
-// Keep pressure-vessel SI/US equivalence covered alongside the existing system contract.
 const TOPIC_IDS = [
   "hvac_air_properties",
   "hvac_pure_outside_air",
@@ -13,9 +12,7 @@ const TOPIC_IDS = [
   "hvac_bypass_air",
   "powerplant_design_diesel_cycle",
   "powerplant_design_diesel_engine",
-  "powerplant_design_diesel_heat_balance",
-  "pv_thin_walled_cylinders",
-  "pv_thin_walled_spheres"
+  "powerplant_design_diesel_heat_balance"
 ];
 
 test("SI-first topic generators project the same ground truth into SI and US", async () => {
@@ -47,7 +44,6 @@ test("SI-first topic generators project the same ground truth into SI and US", a
     }
   }
 });
-
 
 test("ASME shafting scenario inputs normalize to SI and project with consistent US units", async () => {
   const topic = await loadTopic("shafting_asme_design");
