@@ -136,3 +136,16 @@ Treat every user instruction as a candidate durable project requirement. Wheneve
 5. Record the documentation/branch propagation status in the conversation log. Do not claim the rule is institutionalized until the canonical docs and affected workstreams have actually been updated.
 
 This applies to one-time instructions as well as repeated instructions. Do not make the user repeat themselves to obtain durable compliance. Documentation-only changes require no tests; any accompanying executable-code changes retain normal test requirements.
+
+
+## Recursive planning and zero-idle execution
+
+This is a long-horizon project. Maintain a recursive, fractal plan at four levels: portfolio → workstream → milestone → task → micro-task. Every level must identify its objective, deliverables, dependencies, risks/decision points, current status, and measurable completion condition. Keep the next micro-task ready before the current one finishes, and re-plan after material discoveries, scope changes, completed milestones, or new user instructions.
+
+Always seek safe parallelism and staggered execution. While targeted or full tests, CI, reviews, or deployments are running, advance independent work: inspect other branches, audit source and documentation, plan dependent milestones, analyze benchmark results, or work on non-conflicting files/branches. Avoid idle waiting, but never violate dependency ordering or create conflicting concurrent edits.
+
+At the start of each resumed work session, inspect the user task board at `conversation/continuous-improvement:TASKS.md`, then check branch/PR/CI state before choosing the next micro-task. The board is the shared source of truth for user-submitted work, priorities, statuses, dependencies, and completion evidence. Keep it current as work moves through INBOX, READY, IN PROGRESS, WAITING / VERIFYING, BLOCKED, DONE, or DEFERRED.
+
+The user may commit task-board changes with the exact subject `QUEUE: SYNC`. Treat this as an explicit request to re-read and incorporate the latest board at the next available work-cycle boundary. Also inspect the board whenever resuming work even without that subject. GitHub commits do not wake this chat agent: no continuous background polling or immediate between-turn reaction is available, so process the signal when the next work cycle becomes active.
+
+A task is DONE only when its stated completion criteria and required verification are satisfied. Record exact commits/PRs, test outcomes, benchmark evidence, and deployment status as applicable. Preserve completed task history rather than deleting it.
