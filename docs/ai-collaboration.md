@@ -10,6 +10,14 @@ This document defines how an external AI coding agent (including Claude) collabo
 
 The parallel agent is a contributor, not a second integration lead. It must not silently redefine project direction or merge its own work.
 
+## Mandatory conversation-log continuity
+
+- The `conversation/continuous-improvement` branch is the durable session log. Updating its sole tracked file, `conversation.md`, is **mandatory for every substantive engineering session**; it is not optional and cannot be replaced by PR descriptions, commits, or model memory.
+- The primary maintainer / integration lead is accountable for writing and maintaining the log. A parallel agent must provide complete handoff facts (decisions, rationale, findings, files, branches, PRs, exact SHAs, tests/audits, CI run IDs/statuses, risks, blockers) so the maintainer can record them.
+- Keep the log current during work, especially before switching objectives, handing off, asking the user a non-trivial question, or pausing. Record material decisions, progress, validation, merges, and next steps.
+- Never add source code or general documentation to the archive branch; its only tracked project file remains `conversation.md`. Never merge that branch. Do not independently write to it unless explicitly assigned; send the handoff to the maintainer for logging.
+- A substantive session is not considered handed off until its conversation-log entry is committed.
+
 ## Before starting any task
 
 1. Fetch the latest `main` and inspect the current repository state.
