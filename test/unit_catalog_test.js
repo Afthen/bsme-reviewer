@@ -174,7 +174,7 @@ test("Percentage answers expressed as unitless ratios receive partial credit", (
   assert.equal(classifyAnswer(0.65, 65, tolerance, "%", null), "equivalent-unit");
   assert.equal(classifyAnswer(65, 65, tolerance, "%", null), "correct");
   assert.equal(classifyAnswer(0.64, 65, tolerance, "%", null), "incorrect");
-  assert.equal(classifyAnswer(0.65, 65, tolerance, "kPa", DIMENSIONS.PRESSURE), "incorrect");
+  assert.equal(classifyAnswer(0.65, 65, tolerance, "N", DIMENSIONS.FORCE), "incorrect");
   assert.equal(classifyAnswer(0.65, 65, tolerance, "%", null, "ratio"), "equivalent-unit");
   assert.equal(classifyAnswer(65, 0.65, tolerance, "ratio", null, "%"), "equivalent-unit");
 });
