@@ -2,12 +2,11 @@
   "$schema": "https://unpkg.com/knip@5/overview/configuration-schema.json",
   "entry": [
     "app.js",
-    "test/**/*.js"
+    "test/**/*.js",
+    "scripts/**/*.js"
   ],
   "project": [
     "src/**/*.js"
   ],
-  "ignoreDependencies": [
-    "katex"
-  ]
+  "ignoreDependencies": []
 }
