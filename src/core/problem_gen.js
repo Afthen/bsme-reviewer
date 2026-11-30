@@ -93,6 +93,7 @@ function givensConstraintsHold(state, varsDb, topic, relations, givenKeys) {
 export function snapProblemGivens(system, givens = [], varsDb = {}, topic = null, relations = []) {
   if (!system || typeof system !== "object") return system;
   const snapped = { ...system };
+  const givenKeys = new Set(Array.isArray(givens) ? givens : []);
   const pending = [];
   for (const key of Array.isArray(givens) ? givens : []) {
     const meta = varsDb[key] || CONSTANTS_DB[key] || {};
@@ -117,7 +118,7 @@ export function snapProblemGivens(system, givens = [], varsDb = {}, topic = null
       if (snapped[item.key] !== system[item.key]) continue;
       for (const candidate of item.candidates) {
         const trial = { ...snapped, [item.key]: candidate };
-        if (!givensConstraintsHold(trial, varsDb, topic, relations, new Set(givens))) continue;
+        if (!givensConstraintsHold(trial, varsDb, topic, relations, givenKeys)) continue;
         snapped[item.key] = candidate;
         changed = true;
         break;
