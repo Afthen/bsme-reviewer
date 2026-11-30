@@ -886,6 +886,41 @@ test("Wind profile energy uses every supported quadrature rule and respects the 
   }
 });
 
+test("Wind calm profiles remain valid zero-energy operating periods", async () => {
+  const topic = await loadTopic("powerplant_design_wind_powerplant");
+  const count = commonQuadratureIntervalMultiple();
+  const calm = topic.instantiate(count).createSystem({
+    sys: "SI",
+    windSpeedSamples: Array(count + 1).fill(0),
+    timeStep: 600
+  });
+
+  assert.equal(calm.V_wind, 0);
+  assert.equal(calm.V_bar, 0);
+  assert.equal(calm.lambda_tip, 0, "calm-profile convention keeps tip-speed ratio finite");
+  assert.equal(calm.P_wind, 0);
+  assert.equal(calm.P_shaft, 0);
+  assert.equal(calm.P_electric, 0);
+  assert.equal(calm.P_output, 0);
+  assert.equal(calm.E_gen, 0);
+  assert.equal(calm.P_avg, 0);
+  assert.equal(calm.CF, 0);
+  for (let i = 1; i <= count + 1; i++) {
+    assert.equal(calm["P_output_" + i], 0);
+    assert.equal(calm["f_operating_" + i], 0);
+  }
+
+  const intermittent = topic.instantiate(count).createSystem({
+    sys: "US",
+    windSpeedSamples: Array.from({ length: count + 1 }, (_, index) => index === 0 ? 0 : 8),
+    timeStep: 600
+  });
+  assert.equal(intermittent.P_wind_1, 0);
+  assert.equal(intermittent.P_output_1, 0);
+  assert.ok(intermittent.E_gen > 0);
+  assert.ok(Number.isFinite(intermittent.lambda_tip));
+});
+
 test("Wind rejects impossible efficiency, inconsistent ideal-gas data, and invalid operating-speed order", async () => {
   const topic = await loadTopic("powerplant_design_wind_powerplant");
   assert.throws(() => topic.createSystem({ inputs: { C_p: 0.7 } }), /Betz limit/);
