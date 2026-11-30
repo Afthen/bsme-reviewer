@@ -666,3 +666,11 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - v4 exports lack device identity. Their import path deliberately uses conservative per-key maxima rather than additive counters; this avoids duplicate inflation but cannot perfectly combine two independent old v4 device snapshots. v5 exports solve this going forward.
 - Validation run 46373421672 passed: **261 passed / 0 failed** in 5.03s, including cross-device A→B→C import, repeated import, stale snapshot ordering, malformed-import atomicity, and MCQ mastery merging.
 - PR #62 remains open and unmerged, stacked on PR #61. Full test suite and repository audits remain pending for the combined feature milestone.
+
+
+#### PR #63 mastery transfer UI — targeted validation
+
+- PR #63 (`ux/mastery-transfer-dialog`) adds a preview/confirmation dialog, pre-validates JSON, displays formula and MCQ record counts, explains merge-not-replace behavior, provides inline status/error feedback, enforces a 10 MB limit, and exports via a dated JSON Blob download.
+- Sidebar copy now explains that data remains local and JSON is the user-mediated transfer mechanism.
+- Targeted run 46373804018 passed: **200 passed / 0 failed** in 0.36s. Browser/mobile visual and keyboard interaction audit remains pending.
+- PR #63 remains open and unmerged, stacked on PR #62.
