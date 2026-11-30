@@ -6,6 +6,10 @@
 
 export const STORAGE_KEY_MASTERY = "me_mastery_evidence_v4";
 export const STORAGE_KEY_MASTERY_WORK = "me_mastery_work_v4";
+export const STORAGE_KEY_MASTERY_REPLICAS = "me_mastery_replicas_v5";
+export const STORAGE_KEY_MASTERY_VECTOR = "me_mastery_work_vector_v5";
+export const STORAGE_KEY_MASTERY_DEVICE = "me_mastery_device_v5";
+export const STORAGE_KEY_MCQ_REPLICAS = "me_mcq_replicas_v5";
 export const STORAGE_KEY_MCQ_MASTERY = "me_mcq_mastery";
 export const STORAGE_KEY_LEGACY_MASTERY = "me_mastery_global";
 export const STORAGE_KEY_LEGACY_MASTERY_MIGRATION = "me_mastery_legacy_v4_migrated";
@@ -43,6 +47,170 @@ export function writeMcqMasteryStore(mcqMastery) {
   getStorage().setItem(STORAGE_KEY_MCQ_MASTERY, JSON.stringify(mcqMastery || {}));
 }
 
+export function getMasteryDeviceId() {
+  const storage = getStorage();
+  let id = storage.getItem(STORAGE_KEY_MASTERY_DEVICE);
+  if (!id || !/^[a-z0-9-]{12,100}$/i.test(id)) {
+    const random = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+    id = `device-${random}`;
+    storage.setItem(STORAGE_KEY_MASTERY_DEVICE, id);
+  }
+  return id;
+}
+
+export function readMasteryReplicas() {
+  return readObject(STORAGE_KEY_MASTERY_REPLICAS);
+}
+export function writeMasteryReplicas(value) {
+  getStorage().setItem(STORAGE_KEY_MASTERY_REPLICAS, JSON.stringify(value || {}));
+}
+export function readMasteryWorkVector() {
+  return readObject(STORAGE_KEY_MASTERY_VECTOR);
+}
+export function writeMasteryWorkVector(value) {
+  getStorage().setItem(STORAGE_KEY_MASTERY_VECTOR, JSON.stringify(value || {}));
+}
+export function readMcqMasteryReplicas() {
+  return readObject(STORAGE_KEY_MCQ_REPLICAS);
+}
+export function writeMcqMasteryReplicas(value) {
+  getStorage().setItem(STORAGE_KEY_MCQ_REPLICAS, JSON.stringify(value || {}));
+}
+
+function validCounter(value) {
+  return Number.isFinite(value) && value >= 0;
+}
+function validReplicaMap(value, validateShard) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  return Object.entries(value).every(([id, shard]) =>
+    typeof id === "string" && id.length > 0 && validateShard(shard)
+  );
+}
+export function validateMasteryReplicas(replicas) {
+  return validReplicaMap(replicas, shard =>
+    shard && Number.isSafeInteger(shard.revision) && shard.revision >= 0 &&
+    shard.records && typeof shard.records === "object" && !Array.isArray(shard.records) &&
+    Object.values(shard.records).every(record =>
+      record && validCounter(record.successes) && validCounter(record.failures) &&
+      validCounter(record.attempts) && validCounter(record.partialAttempts) &&
+      record.lastWorkVector && typeof record.lastWorkVector === "object" &&
+      !Array.isArray(record.lastWorkVector) &&
+      Object.values(record.lastWorkVector).every(validCounter)
+    )
+  );
+}
+export function validateMcqReplicas(replicas) {
+  return validReplicaMap(replicas, shard =>
+    shard && Number.isSafeInteger(shard.revision) && shard.revision >= 0 &&
+    shard.questions && typeof shard.questions === "object" && !Array.isArray(shard.questions) &&
+    Object.values(shard.questions).every(record =>
+      record && validCounter(record.seenBase || 0) && Array.isArray(record.events) &&
+      record.events.every(event =>
+        event && typeof event.id === "string" && event.id.length > 0 &&
+        typeof event.success === "boolean" && validCounter(event.timestamp)
+      )
+    )
+  );
+}
+
+/** Merge source snapshots by revision, never by adding their aggregate counters. */
+export function mergeReplicaSnapshots(current = {}, incoming = {}) {
+  const merged = { ...current };
+  for (const [deviceId, shard] of Object.entries(incoming)) {
+    const prior = merged[deviceId];
+    if (!prior || shard.revision > prior.revision) {
+      merged[deviceId] = shard;
+    } else if (shard.revision === prior.revision &&
+        JSON.stringify(shard) !== JSON.stringify(prior)) {
+      return { success: false, reason: `Conflicting snapshots for device ${deviceId}` };
+    }
+  }
+  return { success: true, value: merged };
+}
+export function mergeWorkVectors(current = {}, incoming = {}) {
+  const merged = { ...current };
+  for (const [deviceId, value] of Object.entries(incoming)) {
+    if (!validCounter(value)) return null;
+    merged[deviceId] = Math.max(merged[deviceId] || 0, value);
+  }
+  return merged;
+}
+
+export function flattenMcqReplicas(replicas = {}) {
+  const byQuestion = new Map();
+  for (const shard of Object.values(replicas)) {
+    for (const [key, record] of Object.entries(shard.questions || {})) {
+      if (!byQuestion.has(key)) byQuestion.set(key, { seenBase: 0, events: new Map() });
+      const target = byQuestion.get(key);
+      target.seenBase += Number(record.seenBase) || 0;
+      for (const event of record.events || []) {
+        const prior = target.events.get(event.id);
+        if (!prior || event.timestamp > prior.timestamp) target.events.set(event.id, event);
+      }
+    }
+  }
+  const result = {};
+  for (const [key, record] of byQuestion) {
+    const events = [...record.events.values()].sort((a, b) =>
+      a.timestamp - b.timestamp || a.id.localeCompare(b.id)
+    );
+    result[key] = {
+      attempts: events.slice(-10).map(event => event.success),
+      seen: record.seenBase + events.length
+    };
+  }
+  return result;
+}
+
+function migrateFlatMcqStore(store, sourceId = "legacy-mcq") {
+  const questions = {};
+  for (const [key, record] of Object.entries(store || {})) {
+    const attempts = Array.isArray(record?.attempts)
+      ? record.attempts.filter(value => typeof value === "boolean")
+      : [];
+    if (!attempts.length && !(Number(record?.seen) > 0)) continue;
+    questions[key] = {
+      seenBase: Math.max(0, (Number(record?.seen) || 0) - attempts.length),
+      events: attempts.map((success, index) => ({
+        id: `${sourceId}:${key}:${index}`,
+        success,
+        timestamp: index
+      }))
+    };
+  }
+  return { [sourceId]: { revision: 1, questions } };
+}
+
+export function appendMcqMasteryAttempt(setId, questionId, success) {
+  let replicas = readMcqMasteryReplicas();
+  if (Object.keys(replicas).length === 0) {
+    replicas = migrateFlatMcqStore(readMcqMasteryStore());
+  }
+  const deviceId = getMasteryDeviceId();
+  const shard = replicas[deviceId] || { revision: 0, questions: {} };
+  const key = `${setId}::${questionId}`;
+  const record = shard.questions[key] || { seenBase: 0, events: [] };
+  const revision = shard.revision + 1;
+  record.events = [...record.events, {
+    id: `${deviceId}:${revision}`,
+    success: Boolean(success),
+    timestamp: Date.now() + revision / 1e6
+  }];
+  shard.questions[key] = record;
+  shard.revision = revision;
+  replicas[deviceId] = shard;
+  writeMcqMasteryReplicas(replicas);
+  writeMcqMasteryStore(flattenMcqReplicas(replicas));
+  return true;
+}
+
+function validateWorkVector(vector) {
+  return vector && typeof vector === "object" && !Array.isArray(vector) &&
+    Object.values(vector).every(validCounter);
+}
+
 export function readMasteryStore() {
   return readObject(STORAGE_KEY_MASTERY);
 }
@@ -78,14 +246,18 @@ export function writeMasteryWorkClock(work) {
   return value;
 }
 
-/** Version 4 is the discounted-evidence model; older tick histories are not compatible. */
-export function serializeMasteryPayload(masteryState, masteryWork = 0) {
+/** Version 5 adds source-attributed snapshots for idempotent offline merging. */
+export function serializeMasteryPayload(masteryState, masteryWork = 0, extras = {}) {
   return JSON.stringify({
-    version: 4,
+    version: 5,
     exportedAt: new Date().toISOString(),
+    deviceId: extras.deviceId || getMasteryDeviceId(),
     masteryWork,
     masteryState,
-    mcqMastery: readMcqMasteryStore()
+    masteryReplicas: extras.masteryReplicas || readMasteryReplicas(),
+    masteryWorkVector: extras.masteryWorkVector || readMasteryWorkVector(),
+    mcqReplicas: extras.mcqReplicas || readMcqMasteryReplicas(),
+    mcqMastery: flattenMcqReplicas(extras.mcqReplicas || readMcqMasteryReplicas())
   }, null, 2);
 }
 
@@ -95,55 +267,62 @@ export function parseMasteryPayload(jsonStr) {
     if (!data || typeof data !== "object" || Array.isArray(data)) {
       return { success: false, reason: "Malformed mastery payload" };
     }
-    if (data.version !== 4) {
+
+    if (data.version === 4) {
+      const source = data.masteryState;
+      const newState = {};
+      let validRecords = 0;
+      if (source && typeof source === "object" && !Array.isArray(source)) {
+        for (const [key, record] of Object.entries(source)) {
+          if (!record || typeof record !== "object" ||
+              !validCounter(record.successes) || !validCounter(record.failures) ||
+              !validCounter(record.lastWork)) continue;
+          newState[key] = {
+            successes: record.successes,
+            failures: record.failures,
+            attempts: validCounter(record.attempts) ? Math.trunc(record.attempts) : 0,
+            partialAttempts: validCounter(record.partialAttempts) ? Math.trunc(record.partialAttempts) : 0,
+            lastWork: record.lastWork
+          };
+          validRecords++;
+        }
+      }
+      const masteryWork = Number(data.masteryWork);
+      if (!validCounter(masteryWork)) {
+        return { success: false, reason: "Invalid cumulative mastery-work clock" };
+      }
+      for (const record of Object.values(newState)) {
+        record.lastWork = Math.min(record.lastWork, masteryWork);
+      }
+      const mcqMastery = data.mcqMastery &&
+        typeof data.mcqMastery === "object" && !Array.isArray(data.mcqMastery)
+        ? data.mcqMastery : null;
+      if (validRecords === 0 && !mcqMastery) {
+        return { success: false, reason: "No valid mastery records found in file" };
+      }
+      return { success: true, version: 4, newState, masteryWork, mcqMastery };
+    }
+
+    if (data.version !== 5) {
       return { success: false, reason: "Unsupported mastery model version" };
     }
-
-    const source = data.masteryState;
-    const newState = {};
-    let validRecords = 0;
-    if (source && typeof source === "object" && !Array.isArray(source)) {
-      for (const [key, record] of Object.entries(source)) {
-        if (!record || typeof record !== "object" ||
-            !Number.isFinite(record.successes) || record.successes < 0 ||
-            !Number.isFinite(record.failures) || record.failures < 0 ||
-            !Number.isFinite(record.lastWork) || record.lastWork < 0) {
-          continue;
-        }
-        newState[key] = {
-          successes: record.successes,
-          failures: record.failures,
-          attempts: Number.isFinite(record.attempts)
-            ? Math.max(0, Math.trunc(record.attempts))
-            : 0,
-          partialAttempts: Number.isFinite(record.partialAttempts)
-            ? Math.max(0, Math.trunc(record.partialAttempts))
-            : 0,
-          lastWork: record.lastWork
-        };
-        validRecords++;
-      }
+    if (!validateMasteryReplicas(data.masteryReplicas) ||
+        !validateMcqReplicas(data.mcqReplicas) ||
+        !validateWorkVector(data.masteryWorkVector) ||
+        typeof data.deviceId !== "string" || !data.deviceId.trim()) {
+      return { success: false, reason: "Invalid or incomplete mergeable mastery data" };
     }
-
-    const masteryWork = Number(data.masteryWork);
-    if (!Number.isFinite(masteryWork) || masteryWork < 0) {
-      return { success: false, reason: "Invalid cumulative mastery-work clock" };
+    const vectorTotal = Object.values(data.masteryWorkVector).reduce((sum, value) => sum + value, 0);
+    if (!Number.isFinite(vectorTotal) || vectorTotal < 0) {
+      return { success: false, reason: "Invalid cumulative mastery-work vector" };
     }
-    for (const record of Object.values(newState)) {
-      record.lastWork = Math.min(record.lastWork, masteryWork);
-    }
-
-    const mcqMastery = data.mcqMastery &&
-      typeof data.mcqMastery === "object" &&
-      !Array.isArray(data.mcqMastery)
-      ? data.mcqMastery
-      : null;
-
-    if (validRecords === 0 && !mcqMastery) {
-      return { success: false, reason: "No valid mastery records found in file" };
-    }
-
-    return { success: true, newState, masteryWork, mcqMastery };
+    return {
+      success: true,
+      version: 5,
+      masteryReplicas: data.masteryReplicas,
+      masteryWorkVector: data.masteryWorkVector,
+      mcqReplicas: data.mcqReplicas
+    };
   } catch (error) {
     return { success: false, reason: error.message };
   }
