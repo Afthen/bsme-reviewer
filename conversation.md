@@ -22,7 +22,17 @@
 - **CI-004 / whole-app performance:** IN PROGRESS. PR #95 `f88aa785` merged after exact-head full CI #46517884958 passed (819 tests, 0 failures). Formula save is 0.005 ms versus 13.98 ms baseline; append after formula save is 6.945 ms versus 27.164 ms; steady incremental append is 7.176 ms. Main CI #46518382077 and Pages #46518382041 passed. PR #97 `eadcc45d` merged after exact-head full CI #46519030123 passed (820 tests, 0 failures); post-merge main CI #46519323581 and Pages #46519323836 passed. Browser/mobile profiling is now underway.
 - **CI-005 / quiz-bee:** DEFERRED to eligible verification waits only.
 - **CI-014 / geometric variation and SVG models:** READY as a later architecture workstream; start with a generic geometry/constraint model and a narrow proof before expanding visual types.
+- **CI-018 / constraint-aware neatification:** PR #98 [Fix constraint-aware problem neatification](https://github.com/Afthen/bsme-reviewer/pull/98), branch `fix/constraint-aware-neatification`, exact head `43d912c73d592dbcc8f9e28f256e56c63d5f05cc`. Full verification run #46520984364 is active (16 matrix shards plus the remaining audit); do not merge until every required job is green. The task inbox remains empty.
 - **Blocking questions:** none. The task inbox is empty.
+
+## Constraint-aware neatification — 2026-12-01
+
+- User asked to finish Claude's unfinished clean-number/physical-constraint work because generated givens remain un-neat. No Claude-prefixed branch or active neatification PR was present; the older `fix/physical-domain-constraints` branch is retained separately and was not reused.
+- Re-read current `main` implementation. `snapProblemGivens` skipped every variable lacking all three of `typical`, `unit`, and `dimension`; the central clean-number test also treated unchanged raw values as acceptable. Existing physical-domain validation already handles canonical-unit bounds and topic/equation constraints.
+- Implemented on `fix/constraint-aware-neatification` from main after PR #97 (`eadcc45d079ac6c7744c7635ebb0e20d9cf35cad`): nearest clean-grid candidates no longer require `typical`; declared typical ranges remain candidate bounds; physical domains are checked in canonical units; topic-level and applicable equation constraints are rechecked for each candidate; blocked givens are revisited in bounded fixed-point passes. The existing generation pipeline recomputes dependent answers from snapped givens, so the answer absorbs the rounding difference.
+- Added regressions in `test/run_test.js` for a domain-only variable, nearest candidate within a typical bound, and a cross-variable inequality that requires selecting the next feasible clean value. Updated architecture and topic-authoring guidance.
+- PR #98 changes four files (123 additions, 18 deletions), head `43d912c73d592dbcc8f9e28f256e56c63d5f05cc`. Full workflow #46520984364 is active; all matrix shards verified the exact checkout SHA, the remaining audit is running, and the targeted job was skipped by workflow policy for non-draft PR opening. No local test execution was available in this session. Re-review CI and inspect failures before making further changes.
+- No merge performed. The repository protocol requires explicit merge authorization; exact-head full verification is still pending.
 
 ## Claude parallel-agent onboarding and handoff — 2026-12-01
 
