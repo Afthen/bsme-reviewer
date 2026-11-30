@@ -28,7 +28,10 @@ import {
   readMcqMasteryStore, writeMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas,
   readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId,
   readMcqMasteryReplicas, writeMcqMasteryReplicas, flattenMcqReplicas,
-  migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors
+  migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors,
+  readUnitConversionReplicas, writeUnitConversionReplicas,
+  writeUnitConversionMasteryStore, flattenUnitConversionReplicas,
+  mergeUnitConversionReplicas
 } from "./storage.js";
 
 let masteryState = {};
@@ -484,9 +487,16 @@ export function importMasteryJSON(jsonStr) {
     if (!mcqMerge.success) return mcqMerge;
     const vector = mergeWorkVectors(masteryWorkVector, result.masteryWorkVector);
     if (!vector) return { success: false, reason: "Invalid mastery work vector" };
+    const unitMerge = mergeUnitConversionReplicas(
+      readUnitConversionReplicas(),
+      result.unitConversionReplicas || {}
+    );
+    if (!unitMerge.success) return unitMerge;
     masteryReplicas = masteryMerge.value;
     mcqReplicas = mcqMerge.value;
     masteryWorkVector = vector;
+    writeUnitConversionReplicas(unitMerge.value);
+    writeUnitConversionMasteryStore(flattenUnitConversionReplicas(unitMerge.value));
   }
   masteryWork = totalWork();
   refreshAggregateState();
