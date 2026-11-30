@@ -351,11 +351,10 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 
 ## In progress
 
-- **CI-010 — Add US liquid quart.** User requested `add quarts unit` in the inbox. Existing `gal` is a US liquid gallon (`0.003785411784 m^3`), so implement the matching US liquid quart (`qt = gal / 4 = 0.000946352946 m^3`), register its aliases and expose it in the US volume picker. Add dimensional, exact-scale, alias, conversion, and picker regression tests. Source audit complete; implementation pending on `feat/us-liquid-quart`.
 
 
-- **CI-009 — Test-throughput optimization.** PR #89 was squash-merged as `53bc21721665f830e964c59571ccc41014bb999f`. Exact-head full CI #46456686360 passed: 758 remaining-suite tests + 16 matrix shards = 774 passed / 0 failed; duplicate-code and dead-code audits passed; all 197,631 matrix cases and 40,550 expected sig-fig skips were preserved. Wall time 79 s vs 225.60 s baseline (65.0% faster); longest shard 61.26 s. Main post-merge verification #46457207919 and Pages deployment #46457207616 are running. After both complete, proceed with fully verified PR #88 and then re-audit remaining CI-003 branches.
-- **CI-003 — Unified study experience implementation.** Design decisions are approved; phased implementation is active. Equation-selection mastery uses `phi(-2)` evidence and work exposure; MCQ mastery remains separate. Phase 1 PR #83 (`feat/study-equation-exercise`, head `2174e316703adcaf7b1df6f506b82a929ccbf862`) has exact-head full CI #46440757927 green (764/0, 245.79 s); review thread resolved; still open. Phase 2 PR #84 (`feat/study-weighted-mastery`, head `3d7213e49b11968e8ca86845f9c63ca8f8e2131f`) was squash-merged as `11af380eb01023c824a6e9d33c0a1ede99a9e734` after exact-head full CI #46440864700 passed (757/0, 336.07 s); review thread resolved. Phase 3 PR #85 (`feat/study-session-core`, head `3189703c42b207482ec4cd949f2854e679c1af21`) has exact-head full CI #46441112192 green (765/0, 243.52 s); review threads resolved; still open. Phase 4: PR #86 (`feat/study-problem-session-namespace`, head `10bfddc32aecb9c96b69210d603c50a3eabae332`) targeted CI #46442560347 passed, but no full verification yet. PR #88 (`feat/study-mcq-option-projection`, head `e226750d109ba33bcc8a2520f9d75b236e14884a`) was squash-merged as `9ef0d6ef8b0c5c53eaaa948231f04c15b1c9ce0d`; exact-head full CI #46454304894 passed (754/0, 179.24 s), duplicate-code and dead-code audits passed, and no review threads remained. These branches were based on main before CI-009; compare/reconcile changed-file overlap before further integration. PRs #83/#85 touch `scripts/run_tests.js`, which changed on main during CI-009; preserve the new sharding/file-selection behavior when reconciling. Continue exact-head full verification and merge only when each integration is safe.
+- **CI-009 — Test-throughput optimization.** PR #89 was squash-merged as `53bc21721665f830e964c59571ccc41014bb999f`. Exact-head full CI #46456686360 passed: 758 remaining-suite tests + 16 matrix shards = 774 passed / 0 failed; duplicate-code and dead-code audits passed; all 197,631 matrix cases and 40,550 expected sig-fig skips were preserved. Wall time 79 s vs 225.60 s baseline (65.0% faster); longest shard 61.26 s. Main post-merge full verification #46457207919 passed; the associated Pages deployment was cancelled by a later deployment run.
+- **CI-003 — Unified study experience.** Approved `phi(-2)` equation-selection evidence/exposure; MCQ mastery remains separate. Merged: #84 weighted mastery (`11af380e`), #88 MCQ option projection (`9ef0d6ef`), #83 equation-selection core (`2925f3c7`; exact full #46460576741; main full #46461041738 and Pages #46461041790 green), and #85 session orchestrator (`6ff1e078`; exact full #46462213642 green). PR #86 problem-session namespace is rebased onto current main; exact head `5f7e1494`; full CI #46462705859 is running.
 ## Ready / next
 
 - **CI-004 — Whole-app performance program.** Start only after CI-003 implementation and integration reach its exit criteria. Use profiling and browser/mobile measurements, not assumption-driven cleanup.
@@ -364,7 +363,7 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 
 ## Waiting / verifying
 
-_No outstanding verification from PR #82; its post-merge main verification and deployment are both green._
+PR #86 exact-head full CI #46462705859 is running. Main verification and deployment after PR #83 are green (#46461041738 and #46461041790); the latest main run after PR #85 will be checked after the queue drains.
 
 ## Blocked
 
@@ -372,6 +371,8 @@ _No outstanding verification from PR #82; its post-merge main verification and d
 
 
 ## Done
+
+- **CI-010 — US liquid quart.** Added `qt` = ¼ US liquid gallon (`0.000946352946 m³`), `quart`/`quarts` aliases, US volume picker support, and regression tests. PR #90 merged as `ff209ce1`; exact-head full CI #46458741524 passed (763/0); main full verification #46461041738 and Pages deployment #46461041790 passed. Semantics documented in `docs/units-and-formulas.md` (`e15a76fe`).
 
 - **CI-009 policy decision (2026-11-30).** User approved recommendation A: targeted tests on each PR update; full verification on main pushes and an explicit blank-input workflow dispatch against the final exact PR head. This preserves the full final gate while avoiding repeated full runs on intermediate commits.
 
