@@ -105,6 +105,7 @@ test("psychrometric domains reject impossible absolute temperatures and negative
   assert.equal(inspectPhysicalDomain(-273.16, HVAC_BASE_VARS.t_db, "°C").reason, "below-minimum");
   assert.equal(inspectPhysicalDomain(-0.001, HVAC_BASE_VARS.W, "dimless").reason, "below-minimum");
   assert.equal(inspectPhysicalDomain(0, HVAC_BASE_VARS.W, "dimless"), null);
+  assert.equal(inspectPhysicalDomain(0, HVAC_BASE_VARS.P_v, "kPa"), null);
 });
 
 test("equation-level cross-variable inequalities compare mixed units canonically", () => {
