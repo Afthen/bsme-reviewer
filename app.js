@@ -15,16 +15,24 @@ import { pickWeakestTopic } from "./src/core/topic_mix.js";
 import {
   loadMastery, configureMasteryModel, configureMasteryPool,
   buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails,
-  exportMasteryJSON, importMasteryJSON, parseMasteryPayload
+  exportMasteryJSON, importMasteryJSON, parseMasteryPayload, recordEquationSelectionAttempt
 } from "./src/mastery/index.js";
 import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/problem_view.js";
 import {
   saveProblemSession, restoreProblemSession, clearProblemSession
 } from "./src/core/problem_session.js";
-import { renderMcqSets, getCurrentMcqSetId } from "./src/ui/mcq_view.js";
+import { renderMcqSets, getCurrentMcqSetId, startMcqStudyActivity } from "./src/ui/mcq_view.js";
 import { initSidebarView } from "./src/ui/sidebar_view.js";
 import { updateMcqMasterySidebar } from "./src/ui/mcq_mastery_sidebar.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
+import {
+  createStudyPlan, materializeStudyQueue, createStudySessionState,
+  getCurrentStudyActivity, completeStudyActivity, finishStudySession,
+  saveStudySession
+} from "./src/core/study_session.js";
+import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
+import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
+import { renderStudySetupView } from "./src/ui/study_setup_view.js";
 import {
   initTopicMasteryTree, updateTopicMasteryTree, openTopicMasteryTree
 } from "./src/ui/topic_mastery_tree.js";
@@ -101,9 +109,10 @@ function loadSelectedMcqIds() {
 
 function loadAppMode() {
   try {
-    return localStorage.getItem(APP_MODE_KEY) === "mcq" ? "mcq" : "problems";
+    const saved = localStorage.getItem(APP_MODE_KEY);
+    return ["study", "problems", "mcq"].includes(saved) ? saved : "study";
   } catch (_) {
-    return "problems";
+    return "study";
   }
 }
 
@@ -115,6 +124,10 @@ const liveMcqCounts = new Map();
 let currentTopic = null;
 let currentProblem = null;
 let selectionSeq = 0;
+let studyState = null;
+let studyCurrentActivity = null;
+let studyActivePanel = null;
+let studySetupSelection = { recipe: "balanced-mix", rounds: 1 };
 
 export { TOPIC_MANIFEST, loadTopic };
 
@@ -147,6 +160,234 @@ function setMcqSelected(id, on) {
 
 function getAllMcqManifests() {
   return [...MCQ_MANIFEST, ...customMcqManifests];
+}
+
+function setActivePanel(id) {
+  document.querySelectorAll("main > .panel-view").forEach(view => view.classList.remove("active"));
+  document.getElementById(id)?.classList.add("active");
+}
+
+function renderStudySetup() {
+  const root = document.getElementById("view-study");
+  if (!root) return;
+  renderStudySetupView(root, {
+    topicCount: selectedTopicIds.length,
+    mcqBankCount: selectedMcqIds.length,
+    initialRecipe: studySetupSelection.recipe,
+    initialRounds: studySetupSelection.rounds,
+    onStart: startStudySession
+  });
+  studyActivePanel = "view-study";
+  setActivePanel("view-study");
+}
+
+function renderStudySessionBar() {
+  const bar = document.getElementById("study-session-bar");
+  if (!bar || !studyState) return;
+  bar.hidden = false;
+  bar.replaceChildren();
+  const current = getCurrentStudyActivity(studyState);
+  const left = document.createElement("div");
+  left.className = "study-session-progress";
+  const label = current
+    ? ({ problem: "Problem solving", mcq: "Question review", "equation-selection": "Equation identification" }[current.type] || current.type)
+    : "Session complete";
+  left.textContent = current
+    ? `Activity ${studyState.cursor + 1} / ${studyState.queue.length} · ${label}`
+    : `Completed ${studyState.outcomes.length} activities`;
+  bar.appendChild(left);
+
+  if (current) {
+    const skip = document.createElement("button");
+    skip.type = "button";
+    skip.className = "btn";
+    skip.textContent = "Skip";
+    skip.addEventListener("click", () => completeCurrentStudyActivity("skipped"));
+    const end = document.createElement("button");
+    end.type = "button";
+    end.className = "btn";
+    end.textContent = "End session";
+    end.addEventListener("click", endStudySessionEarly);
+    bar.append(skip, end);
+  }
+}
+
+function persistStudyState() {
+  if (studyState) saveStudySession(studyState);
+}
+
+async function startStudySession(selection) {
+  studySetupSelection = { ...selection };
+  const sessionId = `study-${Date.now().toString(36)}`;
+  try {
+    const plan = createStudyPlan({
+      sessionId,
+      topicIds: selectedTopicIds,
+      mcqBankIds: selectedMcqIds,
+      recipe: selection.recipe,
+      rounds: selection.rounds,
+      seed: sessionId
+    });
+    const queue = materializeStudyQueue(plan);
+    studyState = createStudySessionState(plan, queue);
+    studyCurrentActivity = null;
+    persistStudyState();
+    await renderCurrentStudyActivity();
+  } catch (error) {
+    const root = document.getElementById("view-study");
+    if (root) {
+      root.replaceChildren();
+      const message = document.createElement("p");
+      message.className = "study-setup-error";
+      message.textContent = error.message;
+      root.appendChild(message);
+      const back = document.createElement("button");
+      back.type = "button";
+      back.className = "btn";
+      back.textContent = "Back to setup";
+      back.addEventListener("click", renderStudySetup);
+      root.appendChild(back);
+      setActivePanel("view-study");
+    }
+  }
+}
+
+function completeCurrentStudyActivity(status = "completed", details = {}) {
+  const current = getCurrentStudyActivity(studyState);
+  if (!current) return;
+  const transition = completeStudyActivity(studyState, {
+    activityId: current.activityId,
+    type: current.type,
+    status,
+    ...details
+  });
+  if (!transition.success) return;
+  studyState = transition.state;
+  studyCurrentActivity = null;
+  persistStudyState();
+  if (studyState.status === "ended") renderStudySummary();
+  else renderCurrentStudyActivity();
+}
+
+function endStudySessionEarly() {
+  if (!studyState) return;
+  const transition = finishStudySession(studyState);
+  if (!transition.success) return;
+  studyState = transition.state;
+  persistStudyState();
+  renderStudySummary();
+}
+
+function renderStudySummary() {
+  const root = document.getElementById("view-study");
+  if (!root || !studyState) return;
+  root.replaceChildren();
+  root.className = "study-summary";
+  const completed = studyState.outcomes.filter(outcome => outcome.status === "completed").length;
+  const skipped = studyState.outcomes.filter(outcome => outcome.status === "skipped").length;
+  const heading = document.createElement("h1");
+  heading.textContent = "Study session complete";
+  const summary = document.createElement("p");
+  summary.textContent = `${completed} activities completed · ${skipped} skipped · ${studyState.outcomes.length} of ${studyState.queue.length} attempted`;
+  root.append(heading, summary);
+  const breakdown = document.createElement("ul");
+  for (const type of ["problem", "equation-selection", "mcq"]) {
+    const total = studyState.outcomes.filter(outcome => outcome.type === type).length;
+    if (!total) continue;
+    const item = document.createElement("li");
+    const label = type === "problem" ? "Problem solving" : type === "mcq" ? "MCQ review" : "Equation identification";
+    item.textContent = `${label}: ${total}`;
+    breakdown.appendChild(item);
+  }
+  root.appendChild(breakdown);
+  const again = document.createElement("button");
+  again.type = "button";
+  again.className = "btn-generate-next";
+  again.textContent = "Build another session";
+  again.addEventListener("click", () => {
+    studyState = null;
+    studyCurrentActivity = null;
+    const bar = document.getElementById("study-session-bar");
+    if (bar) { bar.hidden = true; bar.replaceChildren(); }
+    renderStudySetup();
+  });
+  root.appendChild(again);
+  setActivePanel("view-study");
+  studyActivePanel = "view-study";
+  renderStudySessionBar();
+}
+
+function updateProblemContinueButton() {
+  if (appMode !== "study" || studyCurrentActivity?.type !== "problem") return;
+  const button = document.getElementById("btn-generate-next");
+  if (!button || !currentProblem) return;
+  const steps = currentProblem.solution.filter(step => !step.isFaded);
+  const complete = steps.length > 0 && steps.every(step => step.isAnswered);
+  button.textContent = "Continue to next activity";
+  button.disabled = !complete;
+  button.title = complete ? "Continue your Study session" : "Complete the visible solution steps, or use Skip";
+}
+
+async function renderCurrentStudyActivity() {
+  const activity = getCurrentStudyActivity(studyState);
+  if (!activity) {
+    renderStudySummary();
+    return;
+  }
+  studyCurrentActivity = activity;
+  renderStudySessionBar();
+
+  if (activity.type === "mcq") {
+    const sets = await getSelectedMcqSets();
+    const bank = sets.find(set => set.id === activity.bankId);
+    if (!bank) {
+      completeCurrentStudyActivity("skipped", { reason: "missing-mcq-bank" });
+      return;
+    }
+    studyActivePanel = "view-mcq";
+    setActivePanel("view-mcq");
+    startMcqStudyActivity([bank], activity.blockSize, result => {
+      completeCurrentStudyActivity(result.status === "skipped" ? "skipped" : "completed", result);
+    });
+    return;
+  }
+
+  const topics = await loadTopics([activity.topicId]);
+  currentTopic = topics[0] || null;
+  if (!currentTopic) {
+    completeCurrentStudyActivity("skipped", { reason: "missing-topic" });
+    return;
+  }
+  currentProblem = generateProblem(currentTopic, masteryFor(currentTopic), {
+    generationProfile: studyState.plan.generationProfile
+  });
+
+  if (activity.type === "problem") {
+    studyActivePanel = "view-problem";
+    setActivePanel("view-problem");
+    renderCurrentProblem();
+    updateProblemContinueButton();
+    return;
+  }
+
+  const exercise = buildEquationSelectionExercise(currentProblem);
+  const root = document.getElementById("view-study");
+  renderEquationSelectionView(root, exercise, {
+    activityId: activity.activityId,
+    onAttempt: ({ masteryId, success, eventId }) => {
+      recordEquationSelectionAttempt(masteryId, success, { eventId });
+    },
+    onComplete: () => {
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "btn-generate-next";
+      next.textContent = "Continue to next activity";
+      next.addEventListener("click", () => completeCurrentStudyActivity("completed"));
+      root.appendChild(next);
+    }
+  });
+  studyActivePanel = "view-study";
+  setActivePanel("view-study");
 }
 
 async function getSelectedMcqSets() {
