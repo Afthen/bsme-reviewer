@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn, execFileSync } from "node:child_process";
+import { selectTestFiles } from "./test_file_selection.js";
 
 const ROOT = process.cwd();
 const TMP_DIR = path.join(ROOT, "tmp");
@@ -66,17 +67,15 @@ const availableTestFiles = [
   "test/reporter_test.js"
 ].filter(f => fs.existsSync(path.join(ROOT, f)));
 
-const requestedTestFiles = process.env.BSME_TEST_FILES
-  ? process.env.BSME_TEST_FILES.split(/[\s,]+/).filter(Boolean)
-  : null;
-const testFiles = requestedTestFiles ? [...new Set(requestedTestFiles)] : availableTestFiles;
-const unknownTestFiles = testFiles.filter(file => !availableTestFiles.includes(file));
-if (unknownTestFiles.length > 0) {
-  throw new Error(`Unknown or unavailable targeted test files: ${unknownTestFiles.join(", ")}`);
-}
-if (testFiles.length === 0) {
-  throw new Error("No test files selected. Set BSME_TEST_FILES or run the full suite.");
-}
+const parseTestFileList = value => value
+  ? value.split(/[\s,]+/).filter(Boolean)
+  : [];
+const requestedTestFiles = parseTestFileList(process.env.BSME_TEST_FILES);
+const excludedTestFiles = parseTestFileList(process.env.BSME_EXCLUDE_TEST_FILES);
+const testFiles = selectTestFiles(availableTestFiles, {
+  requestedTestFiles: requestedTestFiles.length > 0 ? requestedTestFiles : null,
+  excludedTestFiles
+});
 
 const extraArgs = process.argv.slice(2);
 const reporterPath = "./scripts/quiet_reporter.js";

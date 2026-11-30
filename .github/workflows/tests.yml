@@ -121,7 +121,59 @@ jobs:
           path: tmp/test_out.txt
           if-no-files-found: ignore
 
-  full:
+  matrix:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && (
+        github.event.action == 'ready_for_review' ||
+        ((github.event.action == 'opened' || github.event.action == 'reopened') && github.event.pull_request.draft == false)
+      )) ||
+      (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact verification head
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify checked-out SHA
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          echo "Expected full verification SHA: $EXPECTED_SHA"
+          echo "Checked out SHA: $actual_sha"
+          test "$actual_sha" = "$EXPECTED_SHA"
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Prepare tmp directory
+        run: mkdir -p tmp
+      - name: Run derivation matrix shard
+        env:
+          BSME_TEST_FILES: test/derivation_matrix_test.js
+          MATRIX_SHARD_INDEX: ${{ matrix.shard }}
+          MATRIX_SHARD_TOTAL: ${{ strategy.job-total }}
+          BSME_TEST_TIMINGS: "1"
+        run: npm test
+      - name: Upload matrix test log on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: matrix-test-output-${{ matrix.shard }}
+          path: tmp/test_out.txt
+          if-no-files-found: ignore
+
+  rest:
     if: >-
       github.event_name == 'push' ||
       (github.event_name == 'pull_request' && (
@@ -153,14 +205,39 @@ jobs:
         run: npm ci
       - name: Prepare tmp directory
         run: mkdir -p tmp
-      - name: Run full verification
+      - name: Run full audit excluding the separately sharded matrix
         env:
+          BSME_EXCLUDE_TEST_FILES: test/derivation_matrix_test.js
           BSME_TEST_TIMINGS: "1"
         run: npm run audit
-      - name: Upload test log on failure
+      - name: Upload remaining test log on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: full-test-output
+          name: remaining-test-output
           path: tmp/test_out.txt
           if-no-files-found: ignore
+
+  full:
+    if: >-
+      always() &&
+      (
+        github.event_name == 'push' ||
+        (github.event_name == 'pull_request' && (
+          github.event.action == 'ready_for_review' ||
+          ((github.event.action == 'opened' || github.event.action == 'reopened') && github.event.pull_request.draft == false)
+        )) ||
+        (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
+      )
+    needs: [matrix, rest]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every matrix shard and the remaining audit to pass
+        env:
+          MATRIX_RESULT: ${{ needs.matrix.result }}
+          REST_RESULT: ${{ needs.rest.result }}
+        run: |
+          echo "Derivation matrix result: $MATRIX_RESULT"
+          echo "Remaining tests and audits result: $REST_RESULT"
+          test "$MATRIX_RESULT" = "success"
+          test "$REST_RESULT" = "success"

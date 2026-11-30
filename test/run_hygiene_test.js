@@ -14,6 +14,8 @@ import { CONSTANTS_DB } from "../src/core/constants_registry.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.js";
 import { isReservedMathToken } from "../src/cas/algebra.js";
+import { selectTestFiles } from "../scripts/test_file_selection.js";
+import { selectMatrixTopicShard } from "../scripts/test_matrix_sharding.js";
 
 const ALL_TOPICS = await loadAllTopics();
 
@@ -293,5 +295,64 @@ describe("Hygiene: Strict Δ Compound Units & Registry Integrity", () => {
         }
       }
     }
+  });
+});
+
+// ============================================================================
+// CI TEST PARTITION CONTRACTS
+// ============================================================================
+describe("CI test partition contracts", () => {
+  test("test-file selection preserves explicit scope and supports exclusions", () => {
+    const available = ["test/a.js", "test/b.js", "test/c.js"];
+    assert.deepEqual(
+      selectTestFiles(available, { requestedTestFiles: ["test/c.js", "test/a.js", "test/c.js"] }),
+      ["test/c.js", "test/a.js"]
+    );
+    assert.deepEqual(
+      selectTestFiles(available, { excludedTestFiles: ["test/b.js"] }),
+      ["test/a.js", "test/c.js"]
+    );
+    assert.deepEqual(
+      selectTestFiles(available, {
+        requestedTestFiles: ["test/c.js", "test/a.js"],
+        excludedTestFiles: ["test/a.js"]
+      }),
+      ["test/c.js"]
+    );
+    assert.throws(
+      () => selectTestFiles(available, { requestedTestFiles: ["test/missing.js"] }),
+      /Unknown or unavailable test files/
+    );
+    assert.throws(
+      () => selectTestFiles(available, { excludedTestFiles: ["test/missing.js"] }),
+      /Unknown or unavailable test files/
+    );
+    assert.throws(
+      () => selectTestFiles(available, { requestedTestFiles: ["test/a.js"], excludedTestFiles: ["test/a.js"] }),
+      /No test files selected/
+    );
+  });
+
+  test("matrix topic shards partition every topic exactly once", () => {
+    const topicIds = Array.from({ length: 37 }, (_, index) => `topic-${index}`);
+    for (const shardTotal of [1, 2, 4, 8]) {
+      const shards = Array.from(
+        { length: shardTotal },
+        (_, shardIndex) => selectMatrixTopicShard(topicIds, shardIndex, shardTotal)
+      );
+      const assigned = shards.flat();
+      assert.equal(assigned.length, topicIds.length);
+      assert.equal(new Set(assigned).size, topicIds.length);
+      assert.deepEqual([...assigned].sort(), [...topicIds].sort());
+      assert.ok(shards.every(shard => shard.length > 0));
+    }
+  });
+
+  test("matrix topic sharding rejects invalid and empty shards", () => {
+    const topicIds = ["topic-a", "topic-b"];
+    assert.throws(() => selectMatrixTopicShard(topicIds, -1, 2), /shard index/);
+    assert.throws(() => selectMatrixTopicShard(topicIds, 0, 0), /shard total/);
+    assert.throws(() => selectMatrixTopicShard(topicIds, 2, 2), /shard index/);
+    assert.throws(() => selectMatrixTopicShard(["topic-a"], 1, 2), /contains no topics/);
   });
 });
