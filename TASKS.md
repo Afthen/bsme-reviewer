@@ -22,19 +22,20 @@ _Empty — latest batch processed 2026-12-01._
 | 2a | CI-018 — Constraint-aware neatification | DONE | PRs #98/#99/#101 merged; final main CI #46525352865 and Pages #46525352898 passed |
 | 2b | CI-019 — XMB constellation UI | DONE | PR #100 merged as `a4a4fb47`; exact full CI #46524322842, main CI #46524618258, Pages #46524618219 passed |
 | 2c | CI-020 — Fathom unit registry | DONE | PR #102 merged as `b31e86d8`; exact full CI #46525007258, main CI #46525352865, Pages #46525352898 passed |
+| 1a | CI-021 — Classroom readiness: UI/UX, performance, Machine Design correctness | WAITING | PR #104 exact head `951dc599`; targeted #46530528487 (476 passed) and browser #46530528310 green; final full suite #46530726251 running |
 | 5 | CI-003 — Unified Study experience | DONE | PR #91 merged; exact full CI and post-merge main CI/Pages passed |
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
 | 5c | CI-013 — Unit-conversion activity | DONE | PR #92 merged; exact-head full CI #46481190296 and main CI #46481760331 passed; Pages #46481759873 passed |
-| 4 | CI-004 — Whole-app performance | IN PROGRESS | PR #95 `f88aa785` and PR #97 `eadcc45d` merged and fully verified. CPU hotspots addressed; browser/mobile startup and rendering profile now running |
+| 4 | CI-004 — Whole-app performance | IN PROGRESS | PRs #95/#97/#103 merged; PR #104 adds generated-registry startup/sidebar improvements and classroom UI polish; exact-head full CI pending |
 | 4a | CI-015 — System-aware theme and contrast audit | DONE | PR #94 `e51874d`; exact full CI #46512393081, main CI #46513454302, and Pages #46513454173 passed |
 | 4b | CI-016 — Unit conversion pair discovery | DONE | PR #97 `eadcc45d`; exact full CI #46519030123, main CI #46519323581, and Pages #46519323836 passed |
-| 4c | CI-017 — Browser startup and sidebar profile | DONE | PR #103 merged as `39a88aa6`; exact full CI #46527686618, browser baseline #46527530038, main CI #46527986710, main browser #46527986972, Pages #46527986849 all green |
+| 4c | CI-017 — Browser startup and sidebar profile | DONE | PR #103 merged as `39a88aa6`; initial browser baseline green. PR #104 further improves generated-registry startup/sidebar and records before/after metrics |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
 ## Waiting
-- None.
+- **CI-021:** PR #104 `classroom/ui-performance`, exact head `951dc599`; targeted suite #46530528487 passed (476/0), browser benchmark #46530528310 passed, exact-head distributed full verification #46530726251 running. Post-merge main CI and Pages deployment remain required.
 ## Blocked
 - None.
 
