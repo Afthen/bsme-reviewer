@@ -149,7 +149,7 @@ The scheduler owns ordering and resume; each activity adapter owns its native co
 
 **Generated-problem reuse detail:**
 - `buildSingleGraphPath` already chooses and returns a single `goalVar`, but `generateProblem` currently omits that field from its public problem object. A future equation-selection builder should expose the intended terminal target explicitly (rather than guessing it from the last array element), while keeping the reference solution private to grading.
-- Do not use a zero-mastery callback as a proxy for a deep, fully visible exercise: source audit found that the same mastery callback currently controls both path depth and cognitive fading, and zero mastery selects the shallowest (one-hop) path. Decouple these concerns with an explicit generation profile (requested/minimum path depth independent of mastery; fading disabled independently) rather than falsifying mastery. The exercise statement must expose only givens and the terminal target, not every intermediate variable, and the public generated-problem object must expose `goalVar` explicitly. Keep numeric ground truth and the reference solution private from the learner.
+- Do not use a zero-mastery callback as a proxy for a deep, fully visible exercise: source audit found that the same mastery callback currently controls both path depth and cognitive fading, and zero mastery selects the shallowest (one-hop) path. Decouple these concerns with an explicit generation profile (minimum equation-step count independent of mastery; fading disabled independently) rather than falsifying mastery. The exercise statement must expose only givens and the terminal target, not every intermediate variable, and the public generated-problem object must expose `goalVar` explicitly. Keep numeric ground truth and the reference solution private from the learner.
 - Keep a reference path for diagnostics/hints, but grade against graph reachability from the givens to the target. Alternate routes that satisfy the same graph rules should pass.
 
 
@@ -239,7 +239,7 @@ This keeps the default setup to scope → recipe → length → start, with adva
 - Other recipes may use independent problem instances; sharing a bundle is an explicit recipe property, not an implicit assumption for every mixed session. Do not place the numeric solution in learner-facing equation-selection state.
 
 **StudyPlan and scheduler contract — proposed concrete shape**
-- `StudyPlan`: schema version, session ID, immutable scope snapshot (`topicIds`, `mcqBankIds`), recipe ID, rounds/session length, per-activity counts, MCQ block size, fixed/adaptive strategy, optional activity-specific timers/feedback, and deterministic seed.
+- `StudyPlan`: schema version, session ID, immutable scope snapshot (`topicIds`, `mcqBankIds`), recipe ID, rounds/session length, per-activity counts, MCQ block size, fixed/adaptive strategy, generation profile/difficulty settings (including minimum equation-step count for linked bundles), optional activity-specific timers/feedback, and deterministic seed.
 - Use **recipe rounds** as the quick session-length unit initially (for example 1–4 rounds), rather than promise an inaccurate minute estimate across activities with very different durations. A round repeats the chosen recipe; display its activity makeup before Start. The user can customize counts/order one level deeper.
 - Example editable recipes:
   - **Balanced Mix:** one Problem → one Equation Selection → one MCQ block (default block size 5).
