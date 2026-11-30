@@ -17,3 +17,27 @@ export function selectMatrixTopicShard(topicIds, shardIndex, shardTotal) {
   }
   return selected;
 }
+
+/**
+ * Resolve local single-topic diagnostics or a CI shard from environment-shaped
+ * inputs. Full local runs retain the complete topic inventory by default.
+ */
+export function selectMatrixTopics(topicIds, {
+  topicFilter = "",
+  shardIndex,
+  shardTotal
+} = {}) {
+  if (!Array.isArray(topicIds)) throw new TypeError("Matrix topic IDs must be an array.");
+  if (topicFilter) {
+    if (shardIndex !== undefined || shardTotal !== undefined) {
+      throw new Error("MATRIX_TOPIC cannot be combined with matrix shard settings.");
+    }
+    if (!topicIds.includes(topicFilter)) throw new Error(`Unknown MATRIX_TOPIC: ${topicFilter}`);
+    return [topicFilter];
+  }
+  if (shardIndex === undefined && shardTotal === undefined) return [...topicIds];
+  if (shardIndex === undefined || shardTotal === undefined) {
+    throw new Error("Matrix shard index and total must be provided together.");
+  }
+  return selectMatrixTopicShard(topicIds, Number(shardIndex), Number(shardTotal));
+}

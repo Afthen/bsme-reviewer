@@ -13,7 +13,7 @@ import os from "node:os";
 import { Worker } from "node:worker_threads";
 import { TOPIC_MANIFEST } from "../src/topics/index.js";
 import { runMatrixForTopicIds } from "./matrix_worker.js";
-import { selectMatrixTopicShard } from "../scripts/test_matrix_sharding.js";
+import { selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
 
 function runWorker(topicIds) {
   return new Promise((resolve, reject) => {
@@ -29,23 +29,11 @@ function runWorker(topicIds) {
 }
 
 test("Derivation matrix: pairwise step coverage and seeded problem-generator invariants", async () => {
-  const filter = process.env.MATRIX_TOPIC?.trim();
-  const shardIndex = process.env.MATRIX_SHARD_INDEX;
-  const shardTotal = process.env.MATRIX_SHARD_TOTAL;
-  let topicIds = TOPIC_MANIFEST.map(m => m.id);
-
-  if (filter) {
-    if (shardIndex !== undefined || shardTotal !== undefined) {
-      throw new Error("MATRIX_TOPIC cannot be combined with MATRIX_SHARD_INDEX / MATRIX_SHARD_TOTAL.");
-    }
-    if (!topicIds.includes(filter)) throw new Error(`Unknown MATRIX_TOPIC: ${filter}`);
-    topicIds = [filter];
-  } else if (shardIndex !== undefined || shardTotal !== undefined) {
-    if (shardIndex === undefined || shardTotal === undefined) {
-      throw new Error("MATRIX_SHARD_INDEX and MATRIX_SHARD_TOTAL must be provided together.");
-    }
-    topicIds = selectMatrixTopicShard(topicIds, Number(shardIndex), Number(shardTotal));
-  }
+  const topicIds = selectMatrixTopics(TOPIC_MANIFEST.map(m => m.id), {
+    topicFilter: process.env.MATRIX_TOPIC?.trim(),
+    shardIndex: process.env.MATRIX_SHARD_INDEX,
+    shardTotal: process.env.MATRIX_SHARD_TOTAL
+  });
 
   const workerCount = Math.min(topicIds.length, Math.max(1, os.availableParallelism?.() ?? os.cpus().length));
   let results;

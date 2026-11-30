@@ -15,7 +15,7 @@ import { DIMENSIONS } from "../src/core/dimensions.js";
 import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.js";
 import { isReservedMathToken } from "../src/cas/algebra.js";
 import { selectTestFiles } from "../scripts/test_file_selection.js";
-import { selectMatrixTopicShard } from "../scripts/test_matrix_sharding.js";
+import { selectMatrixTopicShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
 
 const ALL_TOPICS = await loadAllTopics();
 
@@ -346,6 +346,22 @@ describe("CI test partition contracts", () => {
       assert.deepEqual([...assigned].sort(), [...topicIds].sort());
       assert.ok(shards.every(shard => shard.length > 0));
     }
+  });
+
+  test("matrix topic selection resolves full, single-topic, and shard scopes", () => {
+    const topicIds = ["topic-a", "topic-b", "topic-c", "topic-d"];
+    assert.deepEqual(selectMatrixTopics(topicIds), topicIds);
+    assert.deepEqual(selectMatrixTopics(topicIds, { topicFilter: "topic-c" }), ["topic-c"]);
+    assert.deepEqual(
+      selectMatrixTopics(topicIds, { shardIndex: "1", shardTotal: "2" }),
+      ["topic-b", "topic-d"]
+    );
+    assert.throws(() => selectMatrixTopics(topicIds, { topicFilter: "missing" }), /Unknown MATRIX_TOPIC/);
+    assert.throws(
+      () => selectMatrixTopics(topicIds, { topicFilter: "topic-a", shardIndex: "0", shardTotal: "2" }),
+      /cannot be combined/
+    );
+    assert.throws(() => selectMatrixTopics(topicIds, { shardIndex: "0" }), /provided together/);
   });
 
   test("matrix topic sharding rejects invalid and empty shards", () => {
