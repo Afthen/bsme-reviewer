@@ -148,7 +148,7 @@ The scheduler owns ordering and resume; each activity adapter owns its native co
 
 **Generated-problem reuse detail:**
 - `buildSingleGraphPath` already chooses and returns a single `goalVar`, but `generateProblem` currently omits that field from its public problem object. A future equation-selection builder should expose the intended terminal target explicitly (rather than guessing it from the last array element), while keeping the reference solution private to grading.
-- Use a zero-mastery/fading-disabled generation policy for the initial equation-selection exercise so the full chain is assessable; then show only the givens and terminal target, not the numerical solution or preselected equation sequence.
+- Do not use a zero-mastery callback as a proxy for a deep, fully visible exercise: source audit found that the same mastery callback currently controls both path depth and cognitive fading, and zero mastery selects the shallowest (one-hop) path. Decouple these concerns with an explicit generation profile (requested/minimum path depth independent of mastery; fading disabled independently) rather than falsifying mastery. The exercise statement must expose only givens and the terminal target, not every intermediate variable, and the public generated-problem object must expose `goalVar` explicitly. Keep numeric ground truth and the reference solution private from the learner.
 - Keep a reference path for diagnostics/hints, but grade against graph reachability from the givens to the target. Alternate routes that satisfy the same graph rules should pass.
 
 
@@ -174,6 +174,15 @@ This keeps the default setup to scope → recipe → length → start, with adva
 - **Performance acceptance:** profile after correctness is established; measure session setup, activity transition, and resume on desktop and a constrained mobile viewport. Do not optimize by removing correctness checks or persistence guarantees.
 
 **Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
+
+### Equation-selection problem-generation contract — important coupling discovered
+
+- `generateProblem` currently omits the `goalVar` returned by `generateAutonomousProblem` from its public object. Expose the target explicitly as an additive field; never infer it from array order.
+- The same mastery callback currently controls both requested graph depth (`determineGraphDistance`) and cognitive fading (`pruneSolutionPath`). Zero mastery yields a one-hop path; using it to disable fading would defeat the required multi-step exercise. Do not fake mastery values as a workaround.
+- Add an explicit generation profile that separates path depth from mastery/fading (for example, a requested/minimum hop depth and an independent fading policy). Preserve existing default behavior for ordinary generated problems.
+- The current statement builder receives every non-faded solution target. With fading disabled, that would expose intermediate target variables as requested deliverables. Equation-selection must present only givens and the terminal goal; provide a terminal-only statement-goal policy rather than reusing the normal visible-step list.
+- Keep the generated system's numeric values and reference solution private to grading/diagnostics. The learner sees the generated givens and terminal target only.
+- Test generation profiles for actual multi-step paths, no faded required relations, terminal-only statement text, explicit goal identity, and unchanged default problem-generation behavior.
 
 ### Activity adapter, application-shell, and resume contract — source-audited
 
