@@ -302,7 +302,7 @@ export function classifyAnswer(value, expected, tolerance, targetUnit, dimension
   // Percent is a scaled dimensionless ratio: 1 = 100%. The unit registry
   // keeps "%" visibly distinct for presentation, so bridge it explicitly here
   // rather than treating it as a physically independent dimension.
-  const isPercentUnit = unit => unit === "%" || unit === "\\\\%";
+  const isPercentUnit = unit => unit === "%" || unit === "\\%";
   const isRatioUnit = unit => !unit || unit === "dimless" || unit === "ratio";
   const targetIsPercent = isPercentUnit(targetUnit);
 
