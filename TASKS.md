@@ -18,7 +18,7 @@ This file is the user-facing task inbox and shared execution board for long-hori
 
 <!-- Add new tasks or answers to Blocked here. Read at every resumed session. After applying an answer or completing a task, remove its line and preserve the decision/completion under Done or the relevant design section. Use QUEUE: SYNC for user-authored task-board updates. -->
 
-For the blocking question, I approve of the recommendation. Proceed
+
 
 ## Priority-ordered portfolio
 
@@ -344,11 +344,11 @@ _No outstanding verification from PR #82; its post-merge main verification and d
 
 ## Blocked
 
-- **CI-003 decision — Equation-selection material-work exposure.** The user chose **B: weighted contribution to formula mastery** and specified the evidence weight as **phi(-2) = 1 / phi(2) ≈ 0.38196601125**. The remaining blocking decision is whether the activity's material-work exposure should also be scaled by phi(-2) or remain at full weight 1. Recommendation: scale exposure by the same phi(-2) factor, keeping learning evidence and forgetting exposure proportional so recognition practice neither behaves like full numerical solving nor causes full-strength decay. Keep activity type visible in evidence/audit records.
+
 
 ## Done
 
-- **CI-003 evidence-weight decision (2026-11-30).** User selected the fractional formula evidence weight `phi(-2) = 1 / phi(2) ≈ 0.38196601125`. The remaining question is whether material-work exposure uses the same factor; task-board question commit: `323096f7280e2155a28f9e6b890a1200d9cfd33e`.
+- **CI-003 weighted mastery policy decision (2026-11-30).** User approved the recommendation to apply `phi(-2) = 1 / phi(2) ≈ 0.38196601125` to both equation-selection evidence mass and material-work exposure. The named equation-selection mastery API owns this policy; apply the factor to both success and failure evidence, and to the corresponding work/decay exposure. Keep activity type visible in evidence/audit records; direct numerical problem-solving evidence remains weight 1. Use the symbolic helper from `src/mastery/constants.js`, not a duplicated decimal.
 - **Inbox response and communication rules (2026-11-30).** User designated the inbox as the place to answer Blocked questions, requested that project communications be routed to `conversation.md`/`TASKS.md` rather than chat, and changed `QUEUE: SYNC` handling to switch immediately after the current micro-task. These rules are now active; processed inbox lines were removed.
 - **Inbox maintenance rules (2026-11-30).** Added routine conversation-archive condensation/aggregation and clean-inbox completion handling. Removed both completed instructions from the intake area and preserved them as permanent process rules.
 - **CI-002 — Complete integration, full-repository audit, and documentation alignment.** PR #82 merge commit `359f282ba4faa851f7314dcff9760a22e61b23d9` passed post-merge main full verification #46415407912 (753 passed / 0 failed in 318.97 s; duplicate scan and dead-code audit succeeded) and Pages deployment #46415409219 succeeded.
