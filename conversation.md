@@ -1057,3 +1057,11 @@ Actual branch-ref deletion is not exposed by the connected GitHub tools. The lis
 - These merges were performed without waiting for main's previous full workflows, following the user's new cadence.
 - Current main: `39e3734c551613397c0d88ff1c1a8703c70a3d71`. Latest workflows: #46406424999 main/push queued/pending; #46406424933 main/push queued/pending; #46406361649 main/push completed/cancelled; #46406361571 main/push completed/cancelled; #46406167569 main/push completed/cancelled; #46406167555 main/push completed/cancelled; #46406088722 main/push completed/cancelled; #46406088702 main/push completed/cancelled; #46405828223 docs/parallel-pr-verification-cadence/pull_request in_progress/pending; #46405468000 ux/mastery-transfer-dialog/pull_request completed/success.
 - The only open PR currently expected is #78, documentation of the new cadence; its exact-head full audit #46405828223 was still in progress at last inspection.
+
+
+## PR queue drained; cadence policy merged — 2026-11-30
+
+- PR #78 exact head `2b69a5451a18fcda0b42ce9274c424b95a80f005` passed both full and targeted jobs in #46405828223. It was mergeable/clean and merged to main as `bbeb08450cb257d2ea568b2509dcab6daf95a8c3`.
+- The new per-PR verification / non-blocking main-run cadence is now on main in `docs/development.md`, `docs/continuous-improvement-protocol.md`, and `docs/ai-collaboration.md`.
+- Open PR queue is empty. Main is `bbeb08450cb257d2ea568b2509dcab6daf95a8c3`. Its final full audit and Pages build/test workflows #46406545519 and #46406545444 were pending immediately after the final merge; with the queue drained, allow both to complete and verify the full audit green.
+- All currently merged PRs are closed. PR #50 was closed explicitly without merging because the conversation archive is protected. Twenty merged source branch refs are safe to prune (inventory recorded above), but the connected GitHub action set does not expose a delete-ref operation; no branch was falsely reported as deleted.
