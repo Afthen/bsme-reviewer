@@ -377,5 +377,12 @@ test("constant classification separates exact constants from sampled physical pa
   assert.equal(isGoalEligibleParameter("g", {}, { _sampledParameters: new Set(["g"]) }), true);
   assert.equal(isGoalEligibleParameter("c_pa", {}, {}), false);
   assert.equal(isGoalEligibleParameter("c_pa", {}, { _sampledParameters: new Set(["c_pa"]) }), true);
+  // Eligibility policy is independent of the legacy rendering flag.
+  assert.equal(isGoalEligibleParameter("ambient", {
+    ambient: { isConstant: false, goalEligibility: "sampled-only" }
+  }, {}), false);
+  assert.equal(isGoalEligibleParameter("ambient", {
+    ambient: { isConstant: false, goalEligibility: "sampled-only" }
+  }, { _sampledParameters: new Set(["ambient"]) }), true);
 });
 
