@@ -1,6 +1,6 @@
 /**
- * Physical and hierarchy regressions for Mechanical Keys, Threaded Members,
- * and the Machine Design spring family.
+ * Independent formula, physical-domain, generation, and hierarchy regressions
+ * across Machine Design topics.
  */
 import test from "node:test";
 import assert from "node:assert/strict";
