@@ -1069,6 +1069,50 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     }
   });
 
+  test("Neatification snaps variables without typical ranges using physical domains", () => {
+    const varsDb = {
+      x: { unit: "mm", dimension: "Length", domain: { min: 0, minInclusive: false } }
+    };
+    const state = { x: 123.456, _u: { x: "mm" } };
+    const result = snapProblemGivens(state, ["x"], varsDb);
+    assert.equal(result.x, snapClean(state.x));
+    assert.notEqual(result.x, state.x);
+    assert.ok(result.x > 0);
+  });
+
+  test("Neatification selects the nearest clean value inside typical bounds", () => {
+    const varsDb = {
+      x: {
+        unit: "mm",
+        dimension: "Length",
+        typical: [1, 124],
+        domain: { min: 0, minInclusive: false }
+      }
+    };
+    const state = { x: 123.456, _u: { x: "mm" } };
+    const result = snapProblemGivens(state, ["x"], varsDb);
+    assert.equal(result.x, 120);
+    assert.ok(result.x >= 1 && result.x <= 124);
+  });
+
+  test("Neatification rechecks cross-variable constraints and chooses a clean feasible value", () => {
+    const varsDb = {
+      L: { unit: "mm", dimension: "Length", domain: { min: 0, minInclusive: false } },
+      b: { unit: "mm", dimension: "Length", domain: { min: 0, minInclusive: false } }
+    };
+    const topic = {
+      id: "neatification-ordering",
+      constraints: [{ left: "b", operator: "<", rightVariable: "L" }]
+    };
+    const state = { L: 239.747, b: 239.6, _u: { L: "mm", b: "mm" } };
+    const result = snapProblemGivens(state, ["L", "b"], varsDb, topic);
+    assert.equal(result.L, 240);
+    assert.equal(result.b, 235);
+    assert.ok(result.b < result.L);
+    assert.equal(result._u.L, "mm");
+    assert.equal(result._u.b, "mm");
+  });
+
   test("Regression: cooling tower rho_w = m_w / V_w converts gpm -> ft^3 and evaluates to boxed answer", () => {
     const varsDb = TOPICS.hvac_cooling_tower.varsDb;
     const S = {
