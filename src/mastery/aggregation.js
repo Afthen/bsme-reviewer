@@ -75,6 +75,7 @@ function finalizeContributions(contributions = new Map()) {
   let materialWeight = 0;
   let observed = 0;
   let observedMaterialWeight = 0;
+  let observedScoreSum = 0;
   let varianceMass = 0;
   let weaknessMass = 0;
 
@@ -87,6 +88,7 @@ function finalizeContributions(contributions = new Map()) {
     if (contribution.hasEvidence) {
       observed++;
       observedMaterialWeight += weight;
+      observedScoreSum += weight * contribution.score;
     }
   }
 
@@ -99,6 +101,10 @@ function finalizeContributions(contributions = new Map()) {
   return {
     score,
     scoreSum,
+    observedScore: observedMaterialWeight > 0
+      ? observedScoreSum / observedMaterialWeight
+      : null,
+    observedScoreSum,
     materialWeight,
     weaknessMass,
     observedMaterialWeight,
