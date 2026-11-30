@@ -265,3 +265,52 @@ test("overhung shaft scenarios normalize to SI before strength, rigidity, and dy
   close(convertUnitValue(us.I, "in^4", "mm^4"), I, "US projected area moment of inertia");
   close(convertUnitValue(us.delta_tip, "in", "mm"), expectedTipDeflection, "US projected tip deflection");
 });
+
+
+test("torsional vibration scenarios normalize to SI before inertia and frequency calculations", async () => {
+  const topic = await loadTopic("shafting_torsional_vibration");
+  assert.ok(topic, "Missing torsional vibration topic");
+  const si = topic.createSystem({ sys: "SI" });
+  const us = topic.createSystem({ sys: "US" });
+
+  for (const [key, meta] of Object.entries(topic.varsDb)) {
+    assert.equal(si._u[key], meta.unit, `SI unit mismatch for ${key}`);
+    assert.ok(us._u[key], `Missing US unit for ${key}`);
+  }
+
+  const expectedUSUnits = {
+    m_1: "lb_m", m_2: "lb_m", R_1: "ft", R_2: "ft",
+    I_m1: "lb_m*ft^2", I_m2: "lb_m*ft^2", I_eq: "lb_m*ft^2",
+    G: "ksi", d_1: "in", d_2: "in",
+    L_1: "in", L_2: "in", L_tot: "in",
+    J_1: "in^4", J_2: "in^4", L_eq: "in",
+    k_t1: "lb_f-in/rad", k_t2: "lb_f-in/rad", k_teq: "lb_f-in/rad",
+    f_nt: "Hz", omega_nt: "rad/s", n_ct: "rpm",
+    L_n1: "in", L_n2: "in", theta_osc: "rad",
+    T_osc: "lb_f-in", tau_osc: "psi"
+  };
+  for (const [key, unit] of Object.entries(expectedUSUnits)) {
+    assert.equal(us._u[key], unit, `US unit mismatch for ${key}`);
+  }
+
+  const close = (actual, expected, label) => {
+    const tolerance = Math.max(1e-9, Math.abs(expected) * 1e-9);
+    assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: expected ${expected}, received ${actual}`);
+  };
+
+  const m1 = convertUnitValue(us.m_1, "lb_m", "kg");
+  const r1 = convertUnitValue(us.R_1, "ft", "m");
+  const g = convertUnitValue(us.G, "ksi", "GPa");
+  const d1 = convertUnitValue(us.d_1, "in", "mm");
+  const l1 = convertUnitValue(us.L_1, "in", "mm");
+  const inertia1 = 0.5 * m1 * r1 * r1;
+  const j1 = (Math.PI * Math.pow(d1, 4)) / 32;
+  const gMpa = convertUnitValue(g, "GPa", "MPa");
+  const stiffness1 = convertUnitValue((gMpa * j1) / l1, "N*mm/rad", "N-m/rad");
+
+  close(m1, convertUnitValue(130, "lb_m", "kg"), "US rotor 1 mass input");
+  close(r1, convertUnitValue(0.85, "ft", "m"), "US rotor 1 radius input");
+  close(convertUnitValue(us.I_m1, "lb_m*ft^2", "kg*m^2"), inertia1, "US projected rotor inertia");
+  close(convertUnitValue(us.J_1, "in^4", "mm^4"), j1, "US projected shaft polar moment");
+  close(convertUnitValue(us.k_t1, "lb_f-in/rad", "N-m/rad"), stiffness1, "US projected segment stiffness");
+});
