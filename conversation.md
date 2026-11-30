@@ -599,3 +599,17 @@ The read-only `pending-aggregates-quiz-bee` branch remains separate with 35 PDF 
 #### Merge sequencing note
 
 If the user authorizes merging, PR #51 and PR #54 can be considered independently; merge PR #52 only after deciding how to incorporate PR #51's Node 24 workflow changes, then merge the stacked chain in dependency order (#53, #55, #56, #57, #59, #60). PR #58 can follow #52 independently. PR #50 and the handout branch remain excluded. After each authorized merge, run full tests and repository audit on the resulting target branch before reporting that PR as a completed milestone.
+
+
+#### PR #60 final verification
+
+- Final-head full verification run 46369297428 passed: 728 passed / 0 failed in 318.31s.
+- jscpd: 322 files, 53 clone pairs, 558 duplicated lines (1.53%).
+- Knip completed successfully.
+- PR #60 remains open and unmerged; it is the current top of the engineering stack.
+
+#### Constant-hiding behavior audit
+
+- Verified in `src/core/problem_gen.js`: mastered constants in `path.givens` are omitted from `statementGivens` when `getMastery({ id: \`const_\${g}\` }) >= FADING_THRESHOLD`.
+- Verified in `src/ui/problem_view.js`: constant mastery evidence is recorded when a solution step is answered or revealed.
+- Existing regression test in `test/run_test.js` (“Recall mode: isConstant givens are recorded and omitted from statement at high mastery”) exercises this behavior. Add more focused edge-case tests as part of the constant-classification work.
