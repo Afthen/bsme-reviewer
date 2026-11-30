@@ -91,15 +91,17 @@ Inspect the actual theme tokens, CSS cascade, component overrides, and test cove
 - PR: https://github.com/Afthen/bsme-reviewer/pull/51
 - Branch: `maintenance/node24-runtime-and-dark-theme`
 - Base: `main`, initial base SHA `417750540b9c9a0d7e0122d84132232065d57d9a`.
-- Head at creation: `01ff38f914e28d2e20852b33ad4a7d8237de515f`.
-- Files: `.github/workflows/tests.yml`, `.github/workflows/deploy.yml`, `.nvmrc`, `package.json`, `package-lock.json`, `README.md`, `docs/development.md`, and `styles/base.css`.
+- Initial head: `01ff38f914e28d2e20852b33ad4a7d8237de515f`; current head after theme-surface follow-up: `ca490810aa93f7ed7912ceba40b65039a4354038`.
+- Files: `.github/workflows/tests.yml`, `.github/workflows/deploy.yml`, `.nvmrc`, `package.json`, `package-lock.json`, `README.md`, `docs/development.md`, `styles/base.css`, `styles/problem.css`, `styles/modals.css`, and `styles/mcq.css`.
 - Declared Node requirement is now `>=24`; `.nvmrc` is `24`; setup-node reads the same file.
 - Workflow action versions selected: `actions/checkout@v6`, `actions/setup-node@v7`, `actions/upload-artifact@v6`, and `actions/deploy-pages@v5`.
 - Inspected each selected action's `action.yml`; each declares `runs.using: node24`.
 - The Pages upload composite action was replaced by its equivalent archive + upload sequence using `upload-artifact@v6`, because the composite's nested artifact action was not Node 24-native. This avoids an indirect Node 20 runtime dependency.
-- The main background is now `#0D0D0D`, panel `#141414`, card `#1B1B1B`, border `#2D2D2D`, and subtle border `#242424`. Text and semantic accent tokens were retained.
+- The main background is now `#0D0D0D`, panel `#141414`, card `#1B1B1B`, hover card `#252525`, border `#2D2D2D`, and subtle border `#242424`. Text and semantic accent tokens were retained. Follow-up normalized the hard-coded surface colors in problem, modal, and MCQ stylesheets to the shared theme tokens.
 - The test workflow's change selector treats docs, runtime declarations, package metadata, and workflow-only changes as not requiring a code test, but CSS changes select sidebar/mastery UI tests.
-- PR workflow run 46359851699 was observed running; targeted job was in progress and full job was skipped by the intended PR-event condition at the time of inspection. No test result is claimed yet.
+- PR workflow run 46359851699 completed successfully: Node 24.22.3, `npm ci` succeeded, and the selected `test/sidebar_view_test.js` plus `test/topic_mastery_tree_test.js` completed with 12 passed and 0 failed. The full job was skipped on the ordinary PR-open event as designed.
+- The Pages archive step now mirrors the official composite action's default hidden-file exclusion (`--exclude=.[^/]*`) while retaining a Node 24-native artifact upload. This avoids accidentally publishing dotfiles.
+- A full `npm run audit` was triggered via the ready-for-review event (run 46359920950); it was still in progress at the last check. Follow-up theme CSS commits triggered additional targeted workflow runs (latest run 46360047232 was still in progress at the last check).
 - This PR is separate from the handout and conversation branches and targets `main`.
 
 ## Handout inventory
@@ -119,10 +121,11 @@ Do not copy these PDFs into the production branch unless a later, explicit curri
 ## Next actions
 
 1. Observe PR #51's targeted CI result; inspect failed job steps/logs if needed.
-2. Validate the Pages archive structure and deployment compatibility against the official Pages deployment contract.
-3. Perform a broad duplication inventory, beginning with the repeated topic leaf modules. Classify repetition into shared structural boilerplate, repeated logic, and legitimately independent topic content before changing architecture.
-4. Inspect theme usage outside the root tokens, including hard-coded colors in all stylesheets, for contrast and consistency.
-5. Continue updating this log with code evidence, PR links, tests, audit outcomes, decisions, and unresolved questions.
+2. Complete the current full audit and latest targeted CI run; repeat full verification on the final theme branch head if required.
+3. Validate the Pages archive structure and deployment compatibility against the official Pages deployment contract.
+4. Perform a broad duplication inventory, beginning with the repeated topic leaf modules. Classify repetition into shared structural boilerplate, repeated logic, and legitimately independent topic content before changing architecture.
+5. Inspect theme usage outside the root tokens, including hard-coded colors in all stylesheets, for contrast and consistency.
+6. Continue updating this log with code evidence, PR links, tests, audit outcomes, decisions, and unresolved questions.
 
 ## Decisions and questions
 
