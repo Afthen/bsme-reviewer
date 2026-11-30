@@ -10,7 +10,7 @@
 - The handout branch is read-only for engineering work. Read and reference its files, but do not commit to it, alter its history, or merge it.
 - Engineering work happens on dedicated branches and is proposed through separate PRs targeting `main`.
 - This branch contains exactly two project files: `conversation.md` (durable findings, decisions, engineering log, and handoffs) and `TASKS.md` (task intake, priorities, statuses, blockers, and user answers). Do not add source code or other general documentation here; never merge the branch.
-- Route all project communications through these two files. Do not use the ChatGPT chat interface for progress, status, milestone, decision, or blocking-question messages.
+- Keep all substantive project communication in these two files. The user wants concise, minimal chat updates to keep active work visible and the conversation active; use chat only for brief keepalive pointers and to direct the user to a newly committed Blocked question. Do not flood the chat with per-microtask narration.
 - Treat the work as a long-horizon maintenance programme. Make incremental, reviewable changes; do not perform broad speculative rewrites.
 - During implementation, run only relevant targeted tests. Run full tests and repository-wide audits at meaningful completion points.
 - Preserve independent topic definitions where their engineering assumptions or physical regimes genuinely differ. Refactor avoidable repeated scaffolding and common behavior.
@@ -1207,3 +1207,9 @@ Continue the unified-study architecture design before the whole-app optimization
 - Initial targeted run #736 passed. Subsequent hardening made queue validation linear-time, requires contiguous linked groups, preserves final-activity duplicate callback idempotency after the session is ended, and validates queue-to-plan scope/slot integrity. Latest run #744 is in progress.
 
 - Latest task-board checkpoint: `cbbbe99ced5b01e542c602d34c1d296f67bc0048`. The archive inbox was checked immediately after the task-board update and was empty.
+
+### Chat keepalive preference updated (2026-11-30)
+
+- User clarified that minimal chat messages are useful/needed to keep work moving and the active conversation alive. Send extremely brief progress pointers occasionally; when a blocking question is committed, simply direct the user to check `TASKS.md` → `Blocked`. Do not send long progress reports or per-microtask narration in chat.
+- Durable records still belong in `conversation.md` and `TASKS.md`; chat is a minimal keepalive/pointer only.
+- Updated canonical docs on `main`: `docs/development.md` commit `da210db2ae143b36ea06c6262f28684bfc297bab`; `docs/continuous-improvement-protocol.md` commit `0a4cbeb8a5c1846a493bc1667216fbb7ab609f9d`. Updated task-board policy in commit `462b69969ac744b5c15da93f4ef02ca3ca074565`. No tests required for documentation-only changes.
