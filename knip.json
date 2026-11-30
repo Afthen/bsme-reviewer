@@ -10,6 +10,6 @@
   "project": [
     "src/**/*.js"
   ],
-  "ignoreDependencies": [],
+  "ignoreDependencies": ["playwright"],
   "ignoreExportsUsedInFile": true
 }
