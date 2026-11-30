@@ -1137,3 +1137,55 @@ Retain `main`, `conversation/continuous-improvement`, and `pending-aggregates-qu
 - Pages workflow #46407495439 completed successfully after the build job's `npm test` succeeded (753 passed, 0 failed); deploy job also succeeded.
 - Final main commit `91fdcc48110501a76f20572ed9ae84065c1d5445` is verified: full audit #46407495417 success; Pages build/deploy #46407495439 success. The PR queue is empty.
 - Remaining cleanup is strictly branch refs. Safe 26-branch deletion inventory is recorded above. Do not delete PR records or protected archive/handout branches.
+
+
+## Session continuation — corrected priority and retained-branch audit (2026-11-30)
+
+### User's corrected work order
+
+The user's intended priority is **1 → 2 → 5 → 4 → 3**, with staggered/parallel work allowed:
+
+1. Finish remaining unmerged or unproven engineering branches/PRs.
+2. Complete integration, audits, and documentation alignment.
+5. Develop the unified study experience design (MCQ + generated problems + equation-selection-only mode).
+4. Optimize whole-app performance across startup, loading, interaction, rendering, generation, and mobile behavior.
+3. Process quiz-bee handouts only during otherwise idle time while every higher-priority branch/PR test (targeted or full) is pending. Immediately return to higher-priority work when any such verification needs attention.
+
+Quiz-bee material is not a concurrent workstream while active branch verification is underway; it is opportunistic waiting-time work only.
+
+### Current repository state
+
+- Main HEAD at inspection: `91fdcc48110501a76f20572ed9ae84065c1d5445`.
+- Open PRs: zero (`GET /pulls?state=open` returned an empty list).
+- Final integrated main full audit: workflow #46407495417 succeeded, 753 passed / 0 failed; duplicate scan 46 clones / 1.34%; dead-code audit succeeded.
+- Final Pages build/deploy: workflow #46407495439 succeeded.
+- README, Development Workflow, Engineering Philosophy, Architecture, Performance Benchmarking, AI Collaboration, Multiple-Choice Review, Mastery, and Topic Authoring were re-read for this continuation.
+
+### Retained branch audit
+
+Four retained branches were listed as unmerged/unproven. Inspection shows they are stale or superseded rather than four outstanding implementation tasks:
+
+- `feat/alien-factor-exclusions`: compare against current main reports 0 commits ahead / 69 behind and no changed files. Its head is an ancestor of main. No unique work remains.
+- `feat/constant-parameter-classification`: PR #66 was explicitly closed unmerged because its stacked ancestry depended on unfinished torsional-vibration work; its body says it is superseded by clean main-based PR #77. The old exact head `24e9e1802f61da462f8851d0ce1fb4d1fc6ce0d0` had full workflow #46393202812 success (targeted skipped on that run; earlier workflow #46392727883 also succeeded). PR #77's clean implementation was merged and included in the final main verification. Do not merge the old stacked branch.
+- `perf/reproducible-baseline-benchmarks`: PR #65 was explicitly closed unmerged and says it is superseded by clean main-based PR #76 because the old branch included unrelated unfinished torsional-vibration ancestry. Its exact head `4b1a6463bf77d8d8dead50158b5c3e6ac49da7cd` had workflow #46402573208 with both targeted and full jobs successful. The benchmark docs/script/package change was ported to PR #76 and merged as commit `1e86edcc498bda833bee34968e6ba67a4144f7c1`; do not merge the old branch.
+- `refactor/shafting-canonical-si`: compare against main shows only two old commits ahead, with changes limited to the ASME shafting system file and contract test. The ASME `system.js` content is byte-for-byte identical to main. Its old contract test is a subset of the expanded current main test (main has additional pressure-vessel checks). Thus the implementation and stronger test coverage are already present on main; the old branch has no unique deliverable. Its head `f3724ddb8d31ca32ec8344e4a7a7857f77bead94` has no associated workflow runs, but no unique code remains to validate.
+
+No retained branch should be merged or revived merely to make its PR status green. These four are classified as superseded/ancestral; actual branch deletion is still not available through the connected GitHub action set and is not being claimed.
+
+### Unified study experience — initial architectural observation
+
+The current app has two top-level modes, `problems` and `mcq`, selected through `app.js` / `index.html`. They have separate views, session flows, and evidence engines. Generated problems use the equation graph and formula mastery; MCQ uses independent question banks and question/set mastery. Current docs explicitly require that these mastery systems remain separate.
+
+A cohesive student experience should therefore unify **session orchestration and learner choice**, not collapse the domain models or merge incompatible mastery evidence. Candidate activity types:
+- MCQ recall/application from curated or imported banks;
+- multi-step generated numerical problems;
+- multi-step equation-selection exercises that reuse the generated problem graph/step sequence but ask the learner to identify the applicable relation, without requiring numerical solving.
+
+A future design should support a quick mixed-session preset and an optional detailed setup, preserve direct access to each mode, and let the learner control activity mix, subject/topic/set scope, length, difficulty/mastery targeting, and pacing. The precise mapping between MCQ bank content and the generated topic taxonomy remains to be assessed; do not invent semantic links from bank folder names.
+
+### Current next steps
+
+1. Complete the cross-system architecture proposal for unified sessions and equation-selection mode, respecting the existing mastery separation.
+2. Audit the current performance baseline and profile actual bottlenecks before implementing optimization.
+3. Keep quiz-bee processing strictly opportunistic during waits for targeted/full verification on higher-priority work.
+4. Before any code commit, re-read README, Engineering Philosophy, Development Workflow, and every affected subsystem guide. Documentation-only commits require no tests; code changes retain targeted and final full-verification requirements.
