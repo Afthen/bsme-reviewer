@@ -29,7 +29,7 @@ export function renderStudySetupView(root, {
   if (!STUDY_RECIPES[initialRecipe]) initialRecipe = "balanced-mix";
 
   root.replaceChildren();
-  root.classList.remove("equation-selection-activity", "study-summary");
+  root.classList.remove("equation-selection-activity", "unit-conversion-activity", "study-summary");
   root.classList.add("study-setup");
 
   const header = element("header", "study-setup-header");
