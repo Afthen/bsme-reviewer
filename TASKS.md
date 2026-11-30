@@ -148,6 +148,18 @@ The scheduler owns ordering and resume; each activity adapter owns its native co
 - Use a zero-mastery/fading-disabled generation policy for the initial equation-selection exercise so the full chain is assessable; then show only the givens and terminal target, not the numerical solution or preselected equation sequence.
 - Keep a reference path for diagnostics/hints, but grade against graph reachability from the givens to the target. Alternate routes that satisfy the same graph rules should pass.
 
+
+
+**Proposed interaction flow:**
+1. **Start:** keep the current topic and MCQ-bank selections as the default scope; show a few one-tap recipe cards and a session-length control.
+2. **Customize (optional):** expand to include/exclude activity types, set counts or ratios, choose MCQ block size, set timers/feedback, and choose fixed vs adaptive ordering. Remember the last configuration.
+3. **Study:** one shared progress header shows activity type and overall session progress. Pause, skip, or exit are session-level actions; each activity retains its familiar native interaction.
+4. **Transition:** after an activity completes, the scheduler selects the next item and displays a brief transition label. Avoid forcing a full summary screen between every activity.
+5. **Finish:** show total time and completed/accurate counts by activity type, plus links to the existing separate formula and MCQ mastery views. Never imply one blended mastery percentage.
+6. **Direct access:** preserve the existing Problems and MCQ standalone entry points; the new mixed-session experience is additive, not a forced replacement. MCQ Exam Mode remains a standalone exam workflow.
+
+This keeps the default setup to scope → recipe → length → start, with advanced controls one tap deeper.
+
 **Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
 
 ## In progress
