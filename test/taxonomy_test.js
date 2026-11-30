@@ -505,7 +505,9 @@ test("portable mastery imports merge idempotently across devices, including MCQ"
   assert.equal(importMasteryJSON(secondDeviceExport).success, true);
   assert.equal(importMasteryJSON(secondDeviceExport).success, true);
   assert.equal(getMasteryDetails(easy, topic).attempts, 2);
-  assert.equal(getMasteryDetails(easy, topic).successes, 1);
+  const expectedRetention = Math.exp(-formulaComplexity(easy) * getMasteryWorkClock() / 2);
+  assert.ok(Math.abs(getMasteryDetails(easy, topic).successes - expectedRetention) < 1e-12,
+    "A's evidence is decayed by B's independent practice work");
   assert.equal(getMasteryDetails(easy, topic).failures, 1);
   assert.deepEqual(getQuestionRecord("portable-set", "q1").attempts, [true, false]);
   assert.equal(getQuestionRecord("portable-set", "q1").seen, 2);
