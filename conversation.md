@@ -692,3 +692,44 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - Collect unresolved questions as work proceeds. Ask the user only when absolutely every remaining branch/objective is blocked; group all questions by topic in one concise, easy-to-answer message with evidence, options, consequences, and a recommendation.
 - Resolve questions from repository evidence and established decisions wherever possible; do not ask the user to repeat decisions already made.
 - This rule is now added to `docs/continuous-improvement-protocol.md` on PR #54 and applies to all active and future engineering branches. The archive branch remains `conversation.md`-only.
+
+
+## Continued engineering progress — 2026-11-30
+
+### Partial-credit grading expansion
+
+- PR #61 (percentage-answer-partial-credit) now includes cross-dimension regression cases for length, pressure, and mass scale conversions, in addition to percentage/ratio conversion. The test cases derive expected values through the unit registry and assert that same dimensionality alone does not award credit when the converted value is still wrong.
+- PR #64 (variable-aware-partial-credit) builds on #61. It parses explicitly labeled answers such as P = 65 kPa and x: 0.65, and awards role-scaled partial credit only when the named variable exists in the current problem, is connected to the target through the solver DAG, and the value/unit matches that variable.
+- Wrong-variable roles: another required output, a supplied given, or a DAG-connected variable not instantiated as a given/required output. Unconnected variables and accidental numerical matches are rejected.
+- Scoring uses the existing phi convention: another required variable receives phi^-2 (correct unit) or phi^-3 (compatible wrong unit); a given scales that base by phi^-1; a DAG-only variable scales it by phi^-2. Correct target with a compatible alternate unit receives phi^-1.
+- The answer input now explains variable-label syntax, partial-credit amount, and both variable/unit mismatches. Feedback uses status/live-region semantics and responsive styling; reduced-motion disables the shake animation.
+- Latest PR #64 head is 36883e64e7a0d2ad1cfd64864371e95b691840e0; CI was triggered and needs final-state inspection. The previous targeted run on e6192c45... passed, but the full job was skipped.
+
+### Performance baseline
+
+- PR #65 (reproducible-baseline-benchmarks) adds deterministic seeded measurements for topic loading, problem generation, and aligned derivation, reporting median/p95 JSON and runtime/platform metadata.
+- docs/performance-benchmarking.md specifies Node CPU profiles, one-CPU container runs, Chrome DevTools 4x/6x throttling, mobile viewport scenarios, reduced-motion checks, and physical low-end Android confirmation.
+- No speculative optimization has been made; baseline script must be executed and its result recorded before changing hot paths. PR #65 CI currently needs full-suite/audit validation.
+
+### Constant classification
+
+- PR #66 (constant-parameter-classification) adds explicit classes: material property, state-dependent property, environmental parameter, reference property, defining constant, and counting convention.
+- Legacy isConstant behavior remains intact for display, unit sampling, and mastery fading. Exact constants are never goals; sampled-only parameters require an explicit _sampledParameters marker before goal selection or fallback.
+- Shared specific heats and gravity, selected spring moduli, selected HVAC/combustion properties, atomic/molar reference masses, sigma, and one-cycle convention have classifications.
+- This PR deliberately does not claim fixed values are now variable: a physical sampler and dependent-state recomputation remain necessary before any parameter can be marked sampled/goal-eligible.
+
+### Verification and merge gate correction
+
+- Re-auditing earlier PRs revealed that PR #51, #52, and the updated #54 had targeted jobs green but full jobs skipped. These are not merge-ready under the repository protocol.
+- To force the workflow's full verification path, PRs #51, #52, #54, #61, #64, and #65 were toggled draft -> ready, triggering ready_for_review full jobs. Monitor the newest run for each exact head SHA.
+- PR #53 and #55 each have successful full jobs on their recorded heads; they are stacked, so preserve ancestry and validate the full combined stack before merging or retargeting.
+- User explicitly authorized merging only genuinely finished PRs. Do not merge any PR until full verification, duplication/dead-code audits, and dependency/ancestry implications are checked. After any merge, rerun full verification on main.
+
+### Active branches and PRs
+
+- #61 percentage/scale partial credit (base #60)
+- #64 variable-aware partial credit and accessible feedback (base #61)
+- #65 reproducible performance baselines (base #60)
+- #66 constant classification and goal-eligibility gate (base #60)
+- #54 continuous-improvement protocol updated with the continue-past-blockers rule
+- Continue the outstanding portable mastery JSON merge, alien conversion-factor exclusion/alternate path planner, and full physical parameter sampling work. Keep each objective in its own focused PR.
