@@ -3,7 +3,7 @@
  * Inverter clipping is enforced at each sample before AC energy integration.
  */
 import { integrateUniform, DEFAULT_QUADRATURE_METHOD } from "../../../../core/numerical_quadrature.js";
-import { projectPowerplantSystem } from "../../common/system_utils.js";
+import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 import { createSolarPvVarsDb } from "./schema.js";
 
 function defaultProfile(count) {
@@ -115,7 +115,7 @@ export function createSolarPvSystem({
     usUnits["P_ac_unclipped_" + i] = "Btu/h";
     usUnits["P_ac_" + i] = "Btu/h";
   }
-  const state = projectPowerplantSystem(createSolarPvVarsDb(count), values, sys, usUnits);
+  const state = projectTopicSystem(createSolarPvVarsDb(count), values, sys, usUnits);
   // Preserve the defining peak-power identity after independent unit projections;
   // the recomputation only removes floating-point drift between equivalent conversions.
   state.P_dc = state.G_solar * state.A_array * state.eta_module;
