@@ -1079,3 +1079,46 @@ Actual branch-ref deletion is not exposed by the connected GitHub tools. The lis
 - The test phase reported 753 passed, 0 failed (186.63 s). Duplicate scan analyzed 323 files / 37,178 lines and reported 46 clones (498 duplicated lines, 1.34%); it exited successfully under the configured threshold. Dead-code audit completed successfully as part of the green job.
 - Main Pages build workflow #46406545519 was still running `npm test` at last inspection.
 - PR #79 README index exact head `ed46a625692d807539f5bb9a88a18385871b36fb` full verification #46406724912 was still running; merge only after it reaches terminal success.
+
+
+## README index merged; final main verification queued — 2026-11-30
+
+- PR #79 exact head `ed46a625692d807539f5bb9a88a18385871b36fb` passed full verification in #46406724912 (753 passed, 0 failed; duplicate scan within threshold; audit job success). The diff was exactly README.md (+2 documentation links), mergeable/clean, and merged to main as `91fdcc48110501a76f20572ed9ae84065c1d5445`.
+- The previous main full audit #46406545444 passed: 753 passed, 0 failed; 46 clones / 1.34% duplicated lines under the configured threshold; dead-code audit job green. The Pages build/test #46406545519 passed 753/0 and deployment succeeded.
+- No open PRs remain. Current main is `91fdcc48110501a76f20572ed9ae84065c1d5445`. Final post-PR79 main full audit and Pages build/test are queued as #46407495439 and #46407495417; allow both to reach terminal status now that the queue is drained.
+- README now indexes both `docs/constant-classification.md` and `docs/performance-benchmarking.md`.
+
+### Final safe branch-pruning list
+
+No open PR or stacked dependency references these merged PR head branches. They can be deleted after final confirmation:
+
+```text
+docs/branch-hygiene
+docs/continuous-improvement-protocol
+docs/index-new-engineering-guides
+docs/mandatory-conversation-log
+docs/parallel-agent-collaboration
+docs/parallel-pr-verification-cadence
+feat/constant-classification-main
+feat/portable-mastery-merge
+feat/variable-aware-partial-credit
+fix/percentage-answer-partial-credit
+fix/physical-domain-constraints
+fix/pressure-vessel-preserve-us-scenarios
+maintenance/node24-runtime-and-dark-theme
+perf/benchmark-baseline-main
+refactor/hvac-dryers-canonical-si
+refactor/pressure-vessel-si-projection
+refactor/pressure-vessel-si-systems
+refactor/relation-system-units
+refactor/shafting-fatigue-si
+refactor/shafting-overhung-si
+refactor/shafting-rigidity-strength-si
+refactor/shafting-si-projection
+refactor/shafting-torsional-vibration-si
+refactor/topic-system-projection
+test/physical-domain-generation-regression
+ux/mastery-transfer-dialog
+```
+
+Retain `main`, `conversation/continuous-improvement`, and `pending-aggregates-quiz-bee`. Keep the unmerged/unproven branches `feat/alien-factor-exclusions`, `feat/constant-parameter-classification`, `perf/reproducible-baseline-benchmarks`, and `refactor/shafting-canonical-si` for now. The connected GitHub toolset has no branch-ref deletion action; actual pruning still requires Git CLI or GitHub UI. No branch deletion has been claimed.
