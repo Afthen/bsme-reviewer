@@ -29,7 +29,7 @@ _Empty — latest batch processed 2026-12-01._
 | 4 | CI-004 — Whole-app performance | IN PROGRESS | PR #95 `f88aa785` and PR #97 `eadcc45d` merged and fully verified. CPU hotspots addressed; browser/mobile startup and rendering profile now running |
 | 4a | CI-015 — System-aware theme and contrast audit | DONE | PR #94 `e51874d`; exact full CI #46512393081, main CI #46513454302, and Pages #46513454173 passed |
 | 4b | CI-016 — Unit conversion pair discovery | DONE | PR #97 `eadcc45d`; exact full CI #46519030123, main CI #46519323581, and Pages #46519323836 passed |
-| 4c | CI-017 — Browser startup and sidebar profile | WAITING | Diagnostic run #46526149537 succeeded; baseline documented; PR #103 exact head `f10029817` awaiting full CI |
+| 4c | CI-017 — Browser startup and sidebar profile | WAITING | Diagnostic run #46526149537 and PR browser run #46526674226 succeeded; PR #103 exact head `b16be5e5`; targeted #46527530375, browser #46527530038, app #46527525858 running |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
