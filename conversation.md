@@ -1496,3 +1496,13 @@ Continue the unified-study architecture design before the whole-app optimization
 
 - Added the recursive/fractal planning, zero-idle parallel execution, task-board lifecycle, session-start board inspection, and `QUEUE: SYNC` signal to `docs/continuous-improvement-protocol.md` directly on main (commit `18d92da90dd799bc7dc916b68bb2b6482afcdea0`).
 - Re-read the protocol, development guide, AI collaboration guide, README, and task board after the edit. The rules and task-board pointer are present and consistent. Documentation-only; no tests run or required.
+
+
+### Priority 2 complete — post-merge verification green
+
+- Main full verification run #46415407912 completed successfully on merge commit `359f282ba4faa851f7314dcff9760a22e61b23d9`.
+- Canonical test result: **753 passed, 0 failed** in 318.97 seconds.
+- Duplicate-code scan and dead-code audit completed successfully; the workflow concluded green.
+- GitHub Pages deployment run #46415409219 also completed successfully.
+- Updated `TASKS.md`: CI-002 moved to DONE; CI-003 unified study experience architecture moved to IN PROGRESS; CI-004 whole-app performance is next after the study-mode design/decision exit criteria; CI-005 quiz-bee remains deferred to eligible idle windows only.
+- Priority 1 and 2 are now complete. Continue priority 5 design work; do not start whole-app optimization ahead of it.
