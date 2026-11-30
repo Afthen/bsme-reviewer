@@ -58,6 +58,10 @@ The command handler in `scripts/fulfill_ctx.js` is authoritative for directive s
 
 For long-running repository maintenance, use the [continuous improvement and branch protocol](./continuous-improvement-protocol.md). It defines how to keep work continuous across branches, monitor CI to completion, distinguish validation from a merged-and-audited milestone, and preserve the conversation archive and handout branches as isolated references. For parallel work with Claude or another AI coding agent, also follow the [parallel AI collaboration protocol](./ai-collaboration.md).
 
+## Mandatory conversation continuity
+
+Every substantive engineering session must update `conversation.md` on the `conversation/continuous-improvement` branch. This is a required project artifact, not an optional summary. Record decisions, rationale, progress, branch/PR/commit references, exact test and audit results, CI run IDs/statuses, merges, blockers, and handoffs. Keep it current during the work, especially before changing objectives, handing work to another agent, asking the user for a decision, or pausing. The archive branch must contain only `conversation.md`; do not place code or general documentation there and do not merge it. See the [continuous improvement protocol](./continuous-improvement-protocol.md).
+
 ## Change workflow
 
 1. **Locate and read:** Use the skeleton, `OUTLINE`, or `GREP` to find the relevant implementation, then read the actual source.
