@@ -13,7 +13,7 @@ Keep this board short and scannable. Detailed design, investigation, and history
 
 ## User task inbox
 <!-- Read at every resumed session and immediately after every micro-task. Process entries, then remove them and preserve the result below. -->
-Signing off for a while. Be sure to not do anything that will end the chat turn. Momentarily send messages to the chat interface, but keep it short. Its purpose is to not trigger the automatic chat turn ending. Continue working until I get back.
+_Empty — latest batch processed 2026-12-01._
 
 ## Priority order
 
