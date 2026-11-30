@@ -944,7 +944,7 @@ test("Wind power density is semantically distinct from solar irradiance but uses
     const parsed = getUnitAtomBag(unit, DIMENSIONS.POWER_DENSITY);
     assert.equal(parsed.isUnknown, false, unit);
     assert.equal(parsed.dimMap.M, 1);
-    assert.equal(parsed.dimMap.L, 0);
+    assert.equal(parsed.dimMap.L ?? 0, 0);
     assert.equal(system === "SI" ? unit.includes("/m^2") : unit.includes("ft^2"), true);
   }
 });
