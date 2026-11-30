@@ -293,6 +293,7 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 - If localStorage is unavailable, quota-exceeded, or a checkpoint write fails, do not silently claim the session is resumable. Before Start, either block resumable Study startup with a clear storage error or offer an explicitly labeled non-resumable session. During an active session, checkpoint failure must surface immediately and preserve the last known good snapshot; never overwrite it with partial/corrupt state.
 - Plan scopes are immutable snapshots. Missing source material should produce a recoverable unavailable activity, not a silently mutated plan.
 - Persist at meaningful state transitions and answer checkpoints. For any evidence-bearing activity that can be replayed after interruption, use idempotent evidence event IDs so persistence ordering cannot duplicate or lose evidence.
+- For every evidence-bearing action, checkpoint a pending evidence event (stable ID + payload) before applying mastery; apply it through the idempotent API; then mark it applied in the activity snapshot. On restore, replay pending events with the same IDs. Completion result and cursor advancement should be one atomic session-envelope write; duplicate adapter completion callbacks are ignored by activity ID.
 
 ### CI-003 implementation phase map (planning only; do not start code until design decision/authorization is complete)
 
