@@ -123,3 +123,16 @@ Common scopes: `core`, `ui`, `topic:<name>`, `mcq`, `mastery`.
 ## Merged-branch cleanup
 
 After merging, prune the source branch when the merge is confirmed on the intended target and no open PR or stacked branch depends on it. Confirm actual merge target and ancestry first; closed PR status alone does not authorize deletion. Retain protected archive/handout and designated long-lived branches. If ref deletion is unavailable through connected tooling, report the exact safe-to-delete branch list for manual cleanup.
+
+
+## User-instruction continuity (mandatory)
+
+Treat every user instruction as a candidate durable project requirement. Whenever the user gives an instruction, changes a priority/order, grants or removes authorization, adds an exception, clarifies an ambiguity, or repeats an existing requirement:
+
+1. Capture the instruction's intent and scope in `conversation.md` on the `conversation/continuous-improvement` archive branch during the same work session. Repetition is a signal that the existing documentation or operating procedure was insufficient; do not merely acknowledge it in chat.
+2. Update the canonical document(s) governing the affected behavior **directly on `main`**. Do not create a separate branch or PR for documentation-only changes.
+3. Propagate the applicable rule into the handoff/task notes of every affected active engineering branch or PR so parallel work cannot silently violate it. Do not rewrite another agent's implementation branch or create conflicting edits; use an explicit handoff or PR comment where needed.
+4. Re-read the changed documentation and verify that the wording is consistent, actionable, and does not contradict a higher-level invariant. If the requested instruction conflicts with existing documentation or architecture, record the conflict and ask only when it cannot be resolved from established project intent.
+5. Record the documentation/branch propagation status in the conversation log. Do not claim the rule is institutionalized until the canonical docs and affected workstreams have actually been updated.
+
+This applies to one-time instructions as well as repeated instructions. Do not make the user repeat themselves to obtain durable compliance. Documentation-only changes require no tests; any accompanying executable-code changes retain normal test requirements.
