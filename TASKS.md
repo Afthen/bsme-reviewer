@@ -32,7 +32,19 @@ _Empty — latest batch processed 2026-12-01._
 | 4b | CI-016 — Unit conversion pair discovery | DONE | PR #97 `eadcc45d`; exact full CI #46519030123, main CI #46519323581, and Pages #46519323836 passed |
 | 4c | CI-017 — Browser startup and sidebar profile | DONE | PR #103 merged as `39a88aa6`; initial browser baseline green. PR #104 further improves generated-registry startup/sidebar and records before/after metrics |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
-| 1b | CI-014 — Geometric variation and 2D spatial models | IN PROGRESS | User deadline 2026-12-01 09:00 PHT; visual-first acceptance, coherent planar geometry, generic model/constraint/projection/renderer, browser screenshot review; branch `feat/ci-014-spatial-geometry` |
+| 1b | CI-014 — Geometric variation and 2D spatial models | IN PROGRESS | PR #105; deadline 09:00 PHT; core model, shaft + randomized spur-gear adapters integrated; desktop/mobile fixture + real-app screenshots reviewed; final aspect-aware sizing, exact-head full CI and final visual inspection pending |
+
+## CI-014 recursive execution tree
+
+- **CI-014 / physical 2D spatial diagrams** — parent IN PROGRESS; exit only after exact-head full suite, visual screenshot review, and problem-generation integration checks.
+  - **014-A / domain model and constraints** — DONE: points, segments, arrows, polygons, circles, dimensions, labels; finite/reference validation; polygon self-intersection checks; deterministic coordinate propagation; explicit failure for underdetermined geometry; SI/US canonical conversion.
+  - **014-B / projection and renderer** — IN PROGRESS: high-level model to accessible SVG; uniform x/y scale; collision-aware labels; responsive model-aspect sizing; final screenshots pending.
+  - **014-C / topic adapters** — DONE: shaft bearing span (L=a+b) and randomized spur-gear pitch mesh (C=r1+r2) both integrated into generated problems.
+  - **014-D / visual verification** — IN PROGRESS: 6-model desktop/mobile fixture and real app shaft/gear desktop/mobile screenshots are available and were visually inspected. Gear label overlap was found and fixed with a common-tangent pitch-point leader; final responsive aspect-ratio revision awaits screenshot inspection.
+  - **014-E / integration and evidence** — IN PROGRESS: docs updated on main (a4aeedbb) and merged into feature branch; exact-head full suite, final browser screenshots, and final task-board evidence remain.
+  - **014-F / additional topic adapters** — READY after the first two adapters are accepted; add each family only when its physical geometry and assumptions are unambiguous.
+
+Dependencies: 014-A establishes the stable scene contract; 014-B and 014-C can proceed independently against it; 014-D depends on both; 014-E depends on the visual and full-suite acceptance evidence. Independent CI test shards, browser performance, and visual verification run concurrently. Each workstream is recursively decomposed into reviewable milestones/tasks/microtasks; a parent is never DONE while a required child is open.
 
 ## Waiting
 - None.
