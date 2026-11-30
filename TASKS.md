@@ -211,6 +211,19 @@ This keeps the default setup to scope → recipe → length → start, with adva
 - Initial integration should let the orchestrator activate the existing panel appropriate to the current activity, while adding shared Study-mode setup/progress chrome. A later component-root refactor is not a prerequisite unless the fixed-panel approach proves insufficient.
 - In Study mode, selected topics and selected MCQ banks are snapshotted into the plan. Changing global selections later must not mutate an already-started session.
 
+**StudyPlan and scheduler contract — proposed concrete shape**
+- `StudyPlan`: schema version, session ID, immutable scope snapshot (`topicIds`, `mcqBankIds`), recipe ID, rounds/session length, per-activity counts, MCQ block size, fixed/adaptive strategy, optional activity-specific timers/feedback, and deterministic seed.
+- Use **recipe rounds** as the quick session-length unit initially (for example 1–4 rounds), rather than promise an inaccurate minute estimate across activities with very different durations. A round repeats the chosen recipe; display its activity makeup before Start. The user can customize counts/order one level deeper.
+- Example editable recipes:
+  - **Balanced Mix:** one Problem → one Equation Selection → one MCQ block (default block size 5).
+  - **Recall → Choose → Apply:** one MCQ block → one Equation Selection → one Problem.
+  - **Problem Focus / MCQ Focus / Equation Selection:** repeat only the selected activity type, respecting the selected scope.
+- Fixed sequence is default. Adaptive mode may reorder only the materialized activity tokens allowed by the user's recipe/counts; it must not alter totals, starve an enabled activity, or override a fixed user sequence. Seeded scheduling is materialized once and persisted.
+- `StudySessionState`: plan snapshot, materialized queue with stable activity IDs/source IDs, cursor, current adapter snapshot, completed/skipped outcomes, status (`active|paused|ended`), and timestamps. The queue is authoritative on resume.
+- Normalized activity result: `activityId`, `type`, `status`, `startedAt`, `completedAt`, `activeDurationMs`, and native metrics. Examples: problem steps answered/revealed; MCQ questions answered/correct; equation path complete/selected. Summary groups metrics by activity type and never averages across types.
+- Skip/early-end semantics are explicit and non-punitive for untouched material. A problem's already submitted steps retain their existing evidence; untouched steps gain none. MCQ answers already selected retain their immediate MCQ evidence; unanswered items are ignored. Equation-selection provisional picks create no evidence until submitted. Early end preserves the partial summary and does not silently mark remaining activities complete.
+- Session-wide pause preserves current activity and cursor. Resume starts paused; an explicit user action resumes. Finish-early ends the session with remaining queue items unattempted; it does not generate mastery penalties.
+
 **Adapter lifecycle contract**
 Each adapter should implement a narrow lifecycle, independent of the other activity engines:
 - `prepare(planEntry, context) -> materializedActivity`: resolve stable source identities and content.
