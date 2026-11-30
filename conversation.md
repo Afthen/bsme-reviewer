@@ -274,3 +274,23 @@ Continue the remaining duplicate audit families. The latest PR #53 jscpd output 
 - Projects the resulting SI state into US units through `projectTopicSystem`.
 - Adds checks for schema/SI units, US units, preserved source inputs, and projected shaft sizing.
 - Latest final-head full workflow run: 46364209020 (currently in progress). Earlier push-triggered runs were also started while creating the branch; validate only the final head run and inspect its logs.
+
+
+### 2026-11-30 — CI iteration policy correction
+
+A workflow review found that the previous branch-filter update had broadened only the `push` trigger, while `pull_request.branches` still targeted `main`. That meant stacked PRs targeting PR #52 did not receive their intended targeted PR-event workflow; they instead received full audits from every feature-branch push.
+
+Corrected `.github/workflows/tests.yml` on PR #52:
+- `push` full verification is limited to `main`, so intermediate feature-branch pushes do not each launch full audits.
+- `pull_request` now targets all base branches, so stacked PRs receive targeted checks on open/synchronize/reopen events.
+- Full verification runs when a PR is marked ready for review and on pushes to `main`.
+- Added a branch-scoped concurrency group with `cancel-in-progress: true` to supersede stale runs on the same branch.
+- The new workflow update triggered targeted workflow run 46364482414 for PR #52; inspect its result.
+
+This correction aligns the workflow with the existing policy of focused iteration tests followed by full verification at review/merge milestones. It also reduces unnecessary full-suite executions on every intermediate push.
+
+#### Current in-progress full runs
+
+- PR #55 final-head run 46363889625 remains in progress.
+- PR #56 final-head run 46364209020 remains in progress.
+- Earlier push runs on those same branches are stale intermediate commits and are not substitutes for the final-head runs.
