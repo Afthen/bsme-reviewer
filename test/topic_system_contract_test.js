@@ -33,7 +33,9 @@ test("SI-first topic generators project the same ground truth into SI and US", a
       const usUnit = us._u?.[key] || meta.unit;
       assert.ok(siUnit && usUnit, `${topicId}.${key} must expose both system units`);
 
-      const usConvertedToSi = convertUnitValue(us[key], usUnit, siUnit, meta.dimension);
+      const usConvertedToSi = usUnit === siUnit
+        ? us[key]
+        : convertUnitValue(us[key], usUnit, siUnit, meta.dimension);
       const tolerance = Math.max(1e-9, Math.abs(si[key]) * 1e-9);
       assert.ok(
         Math.abs(usConvertedToSi - si[key]) <= tolerance,
