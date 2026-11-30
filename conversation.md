@@ -53,6 +53,12 @@
 - Implement an append-only attempt record with correct/incorrect evidence and exposure, then derive mastery from that ledger. Persist/export/import it through the existing mastery data boundary only after inspecting its versioned merge semantics.
 - The blocking question was removed from `TASKS.md`; CI-013 can proceed without further product clarification.
 
+## UI contrast and theme request — 2026-12-01
+
+- User requested an automated UI contrast checker, correction of white text on white Study buttons, a visible dark-mode control, and clarification whether theme follows the device setting automatically.
+- Implement expected theme behavior as **System by default**, tracking OS/browser color-scheme changes while in System mode, with explicit Light/Dark overrides and a visible cycle/reset control.
+- Blocking ambiguity: exact meaning of “make the black 5%”. Alternatives are 5% black tint/overlay, black text at 5% opacity, or another color-token target. Question committed to `TASKS.md` as `QUESTION: CI-015 — Clarify black 5% color target`. Contrast and theme work can continue independently.
+
 ## Current state — 2026-12-01
 
 - **CI-003 core:** PRs #83 equation-selection, #84 weighted mastery, #85 session core, #86 Study problem-session namespace, and #88 MCQ option projection are merged. Exact-head full runs passed: #46460576741, #46440864700, #46462213642, #46462705859, #46454304894.
