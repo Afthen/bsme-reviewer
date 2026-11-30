@@ -829,6 +829,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     manifest: TOPIC_MANIFEST,
     topics: equationManifest,
     selectedTopicIds,
+    initialExpandedNodeIds: ["subject:Machine Design"],
     getMastery: (relation, topic) => getMasteryDetails(relation, topic),
     onSelectionChange: onTopicSelectionChange
   });
