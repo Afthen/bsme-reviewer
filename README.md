@@ -11,7 +11,7 @@ The application uses native browser ES modules. It is a local browser applicatio
 
 ## Quick start
 
-Requires Node.js 22.
+Requires Node.js 24.
 
 ~~~bash
 npm run gen:registry
