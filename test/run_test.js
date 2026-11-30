@@ -1066,11 +1066,13 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
           neatified[key],
           `${key} must land on the clean-number grid`
         );
-        assert.notEqual(
-          neatified[key],
-          S[key],
-          `${key} must not silently fall back to its raw value when a feasible clean value exists`
-        );
+        if (snapClean(S[key]) !== S[key]) {
+          assert.notEqual(
+            neatified[key],
+            S[key],
+            `${key} must not silently fall back to its raw value when a feasible clean value exists`
+          );
+        }
       }
     }
   });
