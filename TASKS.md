@@ -32,7 +32,7 @@ _Empty — latest batch processed 2026-12-01._
 | 4b | CI-016 — Unit conversion pair discovery | DONE | PR #97 `eadcc45d`; exact full CI #46519030123, main CI #46519323581, and Pages #46519323836 passed |
 | 4c | CI-017 — Browser startup and sidebar profile | DONE | PR #103 merged as `39a88aa6`; initial browser baseline green. PR #104 further improves generated-registry startup/sidebar and records before/after metrics |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
-| 1b | CI-014 — Geometric variation and 2D spatial models | DONE | PR #105 head d358f4e; exact full suite #46537437658 green; visual #46537367270 and browser #46537367375 green; three topic adapters and actual desktop/mobile screenshots reviewed; PR intentionally unmerged pending user authorization |
+| 1b | CI-014 — Geometric variation, 2D spatial models, and adversarial hardening | IN PROGRESS | PR #105 head d358f4e; exact full suite #46537437658 green; visual #46537367270 and browser #46537367375 green; three topic adapters and actual desktop/mobile screenshots reviewed; PR intentionally unmerged pending user authorization |
 
 ## CI-014 recursive execution tree
 
@@ -81,3 +81,13 @@ Dependencies: 014-A establishes the stable scene contract; 014-B and 014-C can p
 - Parallel agents must introduce themselves in their first response with task ID, scope, base branch/SHA, and working branch. They must not directly edit `conversation.md` or `TASKS.md`; they hand off through their own PR description/comment, and the integration lead records the result in these files.
 - Put blocking questions under **Blocked**. Commit with `QUESTION: <TASK-ID> — <short decision>`. Continue independent work; ask only when all remaining work is blocked.
 - Keep plans, docs, and chat updates brief. No repeated narration or elaborate plans for routine tasks.
+
+
+## CI-014 adversarial hardening — 2026-12-01
+
+- User added the governing rule: always attempt to break the system; survival of deliberate attacks increases confidence, but finite tests do not prove absolute robustness. Attacks must be broad, independent of implementation assumptions, and failures must become root-cause fixes plus regression cases.
+- Canonical documentation updated directly on main: Engineering Philosophy commit `fc0f00754cc9d55b2e66d361af72a59038530bb8`; Spatial Models commit `ca9d3913323097a9ab22cfe2e28a41bf19a6eec9`.
+- PR #105 was reviewed adversarially. The polygon validator's strict proper-crossing predicate missed non-adjacent endpoint touches/collinear overlaps and did not reject repeated consecutive vertices (zero-length edges).
+- Added regression coverage for non-adjacent vertex-on-edge contact, collinear overlapping edges, and zero-length polygon edges; updated the shared polygon validator with inclusive segment intersection checks, zero-edge rejection, translated area calculation, and non-finite area rejection.
+- Feature branch: `feat/ci-014-spatial-geometry`; test commit `0622f3f274ecbcd3d011629ef27504c0672bce8d`; validator commit `04051aad901f7e4a3ab7c660c007d20145f25d64`. Confirmed both edits are present on the branch. Exact-head targeted/full/visual verification remains pending; do not claim the correction is verified yet.
+- Posted the new adversarial acceptance requirement and finding to PR #105 (comment ID 7295340569). No merge authorization was given.
