@@ -142,3 +142,75 @@ test("shaft fatigue scenario inputs normalize to SI and project with consistent 
   const d_mm = convertUnitValue(us.d, "in", "mm");
   close(d_mm, Math.cbrt((16 * z_p_mm3) / Math.PI), "US projected shaft diameter");
 });
+
+test("ASME shells and heads normalize US inputs to SI before projection", async () => {
+  const topic = await loadTopic("pv_asme_shells_and_heads");
+  assert.ok(topic, "Missing ASME shells and heads topic");
+  const si = topic.createSystem({ sys: "SI" });
+  const us = topic.createSystem({ sys: "US" });
+
+  for (const [key, meta] of Object.entries(topic.varsDb)) {
+    assert.equal(si._u[key], meta.unit, `SI unit mismatch for ${key}`);
+    assert.ok(us._u[key], `Missing US unit for ${key}`);
+  }
+
+  const expectedUSUnits = {
+    P_des: "psi", S_allow: "psi", D_i: "in", r_i: "in", c_a: "in",
+    t_nom: "in", t_cyl_h: "in", t_cyl_L: "in", t_hemi: "in",
+    t_ellip: "in", t_tori: "in", L_c: "in", t_cone: "in",
+    alpha: "°", t_flat: "in", d_c: "in"
+  };
+  for (const [key, unit] of Object.entries(expectedUSUnits)) {
+    assert.equal(us._u[key], unit, `US unit mismatch for ${key}`);
+  }
+
+  const close = (actual, expected, label) => {
+    const tolerance = Math.max(1e-9, Math.abs(expected) * 1e-9);
+    assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: expected ${expected}, received ${actual}`);
+  };
+  const p = convertUnitValue(us.P_des, "psi", "MPa");
+  const allowable = convertUnitValue(us.S_allow, "psi", "MPa");
+  const ri = convertUnitValue(us.r_i, "in", "mm");
+  const di = convertUnitValue(us.D_i, "in", "mm");
+  const se = allowable * us.E_w;
+
+  close(p, convertUnitValue(300, "psi", "MPa"), "US design pressure input");
+  close(di, convertUnitValue(48, "in", "mm"), "US vessel diameter input");
+  close(convertUnitValue(us.t_cyl_h, "in", "mm"), (p * ri) / (se - 0.6 * p), "US hoop thickness projection");
+});
+
+test("thick-walled cylinder scenario inputs normalize to SI before Lamé calculations", async () => {
+  const topic = await loadTopic("pv_thick_walled_cylinders");
+  assert.ok(topic, "Missing thick-walled cylinders topic");
+  const si = topic.createSystem({ sys: "SI" });
+  const us = topic.createSystem({ sys: "US" });
+
+  for (const [key, meta] of Object.entries(topic.varsDb)) {
+    assert.equal(si._u[key], meta.unit, `SI unit mismatch for ${key}`);
+    assert.ok(us._u[key], `Missing US unit for ${key}`);
+  }
+
+  const expectedUSUnits = {
+    D_i: "in", D_o: "in", r_i: "in", r_o: "in", t: "in",
+    p_i: "psi", sigma_t_i: "psi", sigma_t_o: "psi",
+    sigma_r_i: "psi", sigma_L: "psi", tau_max_i: "psi",
+    E: "ksi", u_o: "in", delta_D_o: "in",
+    S_y: "ksi", n_s: "dimless", sigma_allow: "ksi"
+  };
+  for (const [key, unit] of Object.entries(expectedUSUnits)) {
+    assert.equal(us._u[key], unit, `US unit mismatch for ${key}`);
+  }
+
+  const close = (actual, expected, label) => {
+    const tolerance = Math.max(1e-9, Math.abs(expected) * 1e-9);
+    assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: expected ${expected}, received ${actual}`);
+  };
+  const ri = convertUnitValue(us.r_i, "in", "mm");
+  const ro = convertUnitValue(us.r_o, "in", "mm");
+  const pressure = convertUnitValue(us.p_i, "psi", "MPa");
+  const expectedInnerHoop = (pressure * (ro ** 2 + ri ** 2)) / (ro ** 2 - ri ** 2);
+
+  close(ri, convertUnitValue(4, "in", "mm"), "US inner radius input");
+  close(pressure, convertUnitValue(10000, "psi", "MPa"), "US internal pressure input");
+  close(convertUnitValue(us.sigma_t_i, "psi", "MPa"), expectedInnerHoop, "US inner hoop stress projection");
+});
