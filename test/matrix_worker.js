@@ -5,6 +5,7 @@
  */
 
 import { parentPort, workerData } from "node:worker_threads";
+import { buildMatrixWorkItems } from "../scripts/test_matrix_sharding.js";
 import assert from "node:assert/strict";
 import { loadTopics } from "../src/topics/index.js";
 import { parseMathAST } from "../src/cas/ast.js";
@@ -51,8 +52,23 @@ function sameSystemState(a, b) {
   return true;
 }
 
-export async function runMatrixForTopicIds(topicIds) {
+async function runMatrixWorkItemsLocal(workItems) {
+  if (!Array.isArray(workItems) || workItems.length === 0) {
+    throw new Error("Derivation matrix worker requires at least one work item.");
+  }
+  const topicIds = [...new Set(workItems.map(item => item.topicId))];
   const topics = await loadTopics(topicIds);
+  const topicsById = new Map(topics.map(topic => [topic.id, topic]));
+  for (const item of workItems) {
+    if (!topicsById.has(item.topicId)) throw new Error(`Unknown matrix topic in work item: ${item.topicId}`);
+    if (item.layer === "steps") {
+      if (item.system !== "SI" && item.system !== "US") throw new Error(`Invalid step-system work item: ${item.system}`);
+    } else if (item.layer === "generator") {
+      if (!["SI", "US", "MIXED"].includes(item.mode)) throw new Error(`Invalid generator-mode work item: ${item.mode}`);
+    } else {
+      throw new Error(`Unknown derivation matrix work-item layer: ${item.layer}`);
+    }
+  }
   const seenLatexTemplates = new Set();
   const validateLatexFast = (derivLatex) => {
     const tpl = normalizeLatexStructure(derivLatex);
@@ -73,9 +89,11 @@ export async function runMatrixForTopicIds(topicIds) {
   let cases = 0;
 
   // Layer 1: Pairwise step-level covering matrix
-  for (const topic of topics) {
-    for (const sys of ["SI", "US"]) {
-      let firstSeedState = null;
+  for (const item of workItems) {
+    if (item.layer !== "steps") continue;
+    const topic = topicsById.get(item.topicId);
+    const sys = item.system;
+    let firstSeedState = null;
       for (const seed of SEEDS) {
         let S;
         try { S = withSeededRandom(seed, () => topic.createSystem({ sys })); }
@@ -124,13 +142,14 @@ export async function runMatrixForTopicIds(topicIds) {
           }
         }
       }
-    }
   }
 
   // Layer 2: Seeded problem-generator matrix (SI, US, MIXED across low/mid/high mastery)
-  for (const topic of topics) {
-    for (const mode of ["SI", "US", "MIXED"]) {
-      for (const seed of GEN_SEEDS) {
+  for (const item of workItems) {
+    if (item.layer !== "generator") continue;
+    const topic = topicsById.get(item.topicId);
+    const mode = item.mode;
+    for (const seed of GEN_SEEDS) {
         const mastery = seed % 3 === 0 ? 0 : (seed % 3 === 1 ? 0.5 : 0.9);
         const genWhere = `${topic.id}[gen:${mode}] seed=${seed}`;
         let problem;
@@ -199,14 +218,21 @@ export async function runMatrixForTopicIds(topicIds) {
           failures.push(...res.failures);
         }
       }
-    }
   }
 
   return { failures, cases, skipped: levelStats.skipped };
 }
 
+export async function runMatrixForWorkItems(workItems) {
+  return runMatrixWorkItemsLocal(workItems);
+}
+
+export async function runMatrixForTopicIds(topicIds) {
+  return runMatrixForWorkItems(buildMatrixWorkItems(topicIds));
+}
+
 if (parentPort && workerData) {
-  runMatrixForTopicIds(workerData.topicIds)
+  runMatrixForWorkItems(workerData.workItems)
     .then(res => parentPort.postMessage(res))
     .catch(err => { throw err; });
 }

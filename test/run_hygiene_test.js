@@ -15,7 +15,7 @@ import { DIMENSIONS } from "../src/core/dimensions.js";
 import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.js";
 import { isReservedMathToken } from "../src/cas/algebra.js";
 import { selectTestFiles } from "../scripts/test_file_selection.js";
-import { selectMatrixTopicShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
+import { buildMatrixWorkItems, selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
 
 const ALL_TOPICS = await loadAllTopics();
 
@@ -333,42 +333,49 @@ describe("CI test partition contracts", () => {
     );
   });
 
-  test("matrix topic shards partition every topic exactly once", () => {
+  test("matrix work-item builder covers each topic's two systems and three generator modes", () => {
     const topicIds = Array.from({ length: 37 }, (_, index) => `topic-${index}`);
+    const workItems = buildMatrixWorkItems(topicIds);
+    assert.equal(workItems.length, topicIds.length * 5);
+    const keys = workItems.map(item => `${item.topicId}|${item.layer}|${item.system || item.mode}`);
+    assert.equal(new Set(keys).size, workItems.length);
+    for (const topicId of topicIds) {
+      const topicItems = workItems.filter(item => item.topicId === topicId);
+      assert.deepEqual(topicItems.filter(item => item.layer === "steps").map(item => item.system), ["SI", "US"]);
+      assert.deepEqual(topicItems.filter(item => item.layer === "generator").map(item => item.mode), ["SI", "US", "MIXED"]);
+    }
+    assert.throws(() => buildMatrixWorkItems([]), /non-empty array/);
+    assert.throws(() => buildMatrixWorkItems(["topic-a", "topic-a"]), /unique/);
+  });
+
+  test("matrix work-item shards partition every work item exactly once", () => {
+    const workItems = buildMatrixWorkItems(Array.from({ length: 37 }, (_, index) => `topic-${index}`));
     for (const shardTotal of [1, 2, 4, 8, 16]) {
       const shards = Array.from(
         { length: shardTotal },
-        (_, shardIndex) => selectMatrixTopicShard(topicIds, shardIndex, shardTotal)
+        (_, shardIndex) => selectMatrixWorkShard(workItems, shardIndex, shardTotal)
       );
       const assigned = shards.flat();
-      assert.equal(assigned.length, topicIds.length);
-      assert.equal(new Set(assigned).size, topicIds.length);
-      assert.deepEqual([...assigned].sort(), [...topicIds].sort());
+      assert.equal(assigned.length, workItems.length);
+      const key = item => `${item.topicId}|${item.layer}|${item.system || item.mode}`;
+      assert.equal(new Set(assigned.map(key)).size, workItems.length);
+      assert.deepEqual(assigned.map(key).sort(), workItems.map(key).sort());
       assert.ok(shards.every(shard => shard.length > 0));
     }
   });
 
-  test("matrix topic selection resolves full, single-topic, and shard scopes", () => {
+  test("matrix topic selection resolves full and single-topic diagnostic scopes", () => {
     const topicIds = ["topic-a", "topic-b", "topic-c", "topic-d"];
     assert.deepEqual(selectMatrixTopics(topicIds), topicIds);
     assert.deepEqual(selectMatrixTopics(topicIds, { topicFilter: "topic-c" }), ["topic-c"]);
-    assert.deepEqual(
-      selectMatrixTopics(topicIds, { shardIndex: "1", shardTotal: "2" }),
-      ["topic-b", "topic-d"]
-    );
     assert.throws(() => selectMatrixTopics(topicIds, { topicFilter: "missing" }), /Unknown MATRIX_TOPIC/);
-    assert.throws(
-      () => selectMatrixTopics(topicIds, { topicFilter: "topic-a", shardIndex: "0", shardTotal: "2" }),
-      /cannot be combined/
-    );
-    assert.throws(() => selectMatrixTopics(topicIds, { shardIndex: "0" }), /provided together/);
   });
 
-  test("matrix topic sharding rejects invalid and empty shards", () => {
-    const topicIds = ["topic-a", "topic-b"];
-    assert.throws(() => selectMatrixTopicShard(topicIds, -1, 2), /shard index/);
-    assert.throws(() => selectMatrixTopicShard(topicIds, 0, 0), /shard total/);
-    assert.throws(() => selectMatrixTopicShard(topicIds, 2, 2), /shard index/);
-    assert.throws(() => selectMatrixTopicShard(["topic-a"], 1, 2), /contains no topics/);
+  test("matrix work-item sharding rejects invalid and empty shards", () => {
+    const workItems = buildMatrixWorkItems(["topic-a"]);
+    assert.throws(() => selectMatrixWorkShard(workItems, -1, 2), /shard index/);
+    assert.throws(() => selectMatrixWorkShard(workItems, 0, 0), /shard total/);
+    assert.throws(() => selectMatrixWorkShard(workItems, 2, 2), /shard index/);
+    assert.throws(() => selectMatrixWorkShard([workItems[0]], 1, 2), /contains no work items/);
   });
 });
