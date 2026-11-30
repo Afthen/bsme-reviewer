@@ -40,9 +40,23 @@
       </div>
     </div>
     
-    <input type="file" id="mastery-file-input" style="display: none" accept=".json">
-    <input type="file" id="mcq-file-input" style="display: none" accept=".json,.zip">
+    <input type="file" id="mastery-file-input" class="visually-hidden" accept=".json,application/json">
+    <input type="file" id="mcq-file-input" class="visually-hidden" accept=".json,.zip">
   </header>
+
+
+  <dialog id="mastery-import-dialog" class="mastery-transfer-dialog" aria-labelledby="mastery-import-title" aria-describedby="mastery-import-summary">
+    <div class="mastery-dialog-content">
+      <div class="mastery-dialog-eyebrow">PORTABLE MASTERY</div>
+      <h2 id="mastery-import-title">Merge progress from this file?</h2>
+      <p id="mastery-import-summary" class="mastery-dialog-summary"></p>
+      <p class="mastery-dialog-note">Your current progress will not be replaced. Progress already present in both places is recognized as the same source and will not be counted twice.</p>
+      <div class="mastery-dialog-actions">
+        <button class="btn" id="btn-cancel-mastery-merge" type="button">Cancel</button>
+        <button class="btn btn-primary" id="btn-confirm-mastery-merge" type="button">Merge progress</button>
+      </div>
+    </div>
+  </dialog>
 
   <div id="sidebar-overlay"></div>
 
@@ -55,10 +69,12 @@
       <div class="sidebar-section" style="flex: 1;">
         <div class="weight-bars" id="weight-bars-el"></div>
       </div>
+      <div class="mastery-transfer-help">Your progress stays on this device. Export a JSON backup to carry it elsewhere, then merge it with progress on another device.</div>
       <div class="sidebar-footer-actions">
-        <button class="btn" id="btn-export">💾 Export Mastery</button>
-        <button class="btn" id="btn-import">📥 Import Mastery</button>
+        <button class="btn" id="btn-export" type="button">Export data</button>
+        <button class="btn" id="btn-import" type="button">Import data</button>
       </div>
+      <p id="mastery-transfer-status" class="mastery-transfer-status" role="status" aria-live="polite"></p>
     </aside>
 
     <main>
