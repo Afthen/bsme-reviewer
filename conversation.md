@@ -1048,3 +1048,12 @@ Actual branch-ref deletion is not exposed by the connected GitHub tools. The lis
 - PR #62 portable mastery merge exact head `474f10fe27a65c13e627b0feb17f39d96c69758f`: targeted passed, full audit #46405382688 still running. Diff remains four intended files. It was not merged.
 - PR #78 cadence docs sync head `2b69a5451a18fcda0b42ce9274c424b95a80f005`: targeted passed, full audit #46405828223 still running. Its previous pre-sync head had a green full run, but only the current head will qualify for merge.
 - Current main: `9920bcf1ab8d5f47318b06157df14bbea1fb5ad7`. After #76, the main full/build workflows #46406088702/#46406088722 were in progress; after #64, new main runs #46406167555/#46406167569 were pending/in progress. They do not gate the PR merges.
+
+
+## Portable mastery and transfer UI integrated — 2026-11-30
+
+- PR #62 portable mastery snapshots: exact head `474f10fe27a65c13e627b0feb17f39d96c69758f`, targeted and full jobs passed in #46405382688. Mergeable/clean; diff exactly four files. Merged to main as `095123881a945a18ce5323f9602f726f86d4f381`.
+- PR #63 mastery transfer UI: exact head `20a9b57b4563bf7b2b027e9914e41ab76621adcf`, targeted and full jobs passed in #46405468000. Retargeted to main after #62 merged; verified diff exactly app.js, index.html, styles/modals.css; mergeable true. Merged to main as `39e3734c551613397c0d88ff1c1a8703c70a3d71`.
+- These merges were performed without waiting for main's previous full workflows, following the user's new cadence.
+- Current main: `39e3734c551613397c0d88ff1c1a8703c70a3d71`. Latest workflows: #46406424999 main/push queued/pending; #46406424933 main/push queued/pending; #46406361649 main/push completed/cancelled; #46406361571 main/push completed/cancelled; #46406167569 main/push completed/cancelled; #46406167555 main/push completed/cancelled; #46406088722 main/push completed/cancelled; #46406088702 main/push completed/cancelled; #46405828223 docs/parallel-pr-verification-cadence/pull_request in_progress/pending; #46405468000 ux/mastery-transfer-dialog/pull_request completed/success.
+- The only open PR currently expected is #78, documentation of the new cadence; its exact-head full audit #46405828223 was still in progress at last inspection.
