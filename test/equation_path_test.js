@@ -103,9 +103,13 @@ describe("Study equation-selection path validator", () => {
   test("candidate pool contains only relations with an isolatable variable", () => {
     const candidates = getEquationSelectionCandidates([
       ...relations,
-      { id: "bad", nodes: ["r_c", "k"], baseFormula: "e_th = 1 - (1 / (r_k^(k - 1))) * ((r_c^k - 1) / (k * (r_c - 1)))" }
+      { id: "bad", nodes: ["r_c", "k"], baseFormula: "e_th = 1 - (1 / (r_k^(k - 1))) * ((r_c^k - 1) / (k * (r_c - 1)))" },
+      { id: "derivation-only", solverCapable: false, nodes: ["x", "a"], baseFormula: "x = a" },
+      { id: "not-assessed", mastery: false, nodes: ["x", "a"], baseFormula: "x = a" }
     ], null, {});
     assert.equal(candidates.some(relation => relation.id === "bad"), false);
+    assert.equal(candidates.some(relation => relation.id === "derivation-only"), false);
+    assert.equal(candidates.some(relation => relation.id === "not-assessed"), false);
   });
 });
 
