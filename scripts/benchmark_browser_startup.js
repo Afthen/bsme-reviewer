@@ -14,9 +14,12 @@ function percentile(values, p) {
 }
 
 function summarize(values) {
+  if (!values.length) {
+    return { median_ms: null, p95_ms: null, min_ms: null, max_ms: null };
+  }
   return {
-    median_ms: Number(percentile(values, 0.5)?.toFixed(2) ?? 0),
-    p95_ms: Number(percentile(values, 0.95)?.toFixed(2) ?? 0),
+    median_ms: Number(percentile(values, 0.5).toFixed(2)),
+    p95_ms: Number(percentile(values, 0.95).toFixed(2)),
     min_ms: Number(Math.min(...values).toFixed(2)),
     max_ms: Number(Math.max(...values).toFixed(2))
   };
