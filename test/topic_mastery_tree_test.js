@@ -487,9 +487,9 @@ test("evidence-backed mastery excludes unassessed neutral priors and preserves m
     eq_unseen: { score: 0, hasEvidence: false }
   })[equation.id]).get("weighted-category");
 
-  assert.equal(summary.score, 0.6,
+  assert.ok(Math.abs(summary.score - 0.6) < 1e-12,
     "estimated mastery includes the unseen formula 50% neutral prior");
-  assert.equal(summary.observedScore, 0.65,
+  assert.ok(Math.abs(summary.observedScore - 0.65) < 1e-12,
     "observed mastery uses only assessed material, weighted 3:1");
   assert.equal(summary.observed, 2);
   assert.equal(summary.total, 3);
