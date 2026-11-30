@@ -1093,3 +1093,14 @@ Continue the unified-study architecture design before the whole-app optimization
 - Main Pages workflow #46537336032 is still running for the docs-only main commit; it is tracked separately and does not block feature acceptance.
 - PR #105 remains OPEN and UNMERGED. No merge authorization was provided.
 - CI-022 (additional topic-family adapters) is a separate future workstream, not a requirement for CI-014 acceptance.
+
+
+## Adversarial robustness rule and CI-014 hardening — 2026-12-01
+
+- User instruction: “Always try to break the system, always try to make it falls. If you can't, then that means the system is robust.”
+- Institutionalized the intent in canonical `docs/engineering-philosophy.md` on main commit `fc0f00754cc9d55b2e66d361af72a59038530bb8` and `docs/spatial-models.md` on main commit `ca9d3913323097a9ab22cfe2e28a41bf19a6eec9`. The rule requires deliberate attacks on assumptions/invariants, boundary and malformed inputs, independent or metamorphic oracles, root-cause fixes, regression preservation, and explicit residual-risk notes. It also states that passing a finite test set is evidence, not mathematical proof of robustness.
+- Applied the rule immediately to PR #105. Review of `src/core/spatial_model.js` found that polygon edge detection only recognized proper crossings. It did not recognize non-adjacent endpoint touches or collinear overlaps, and repeated consecutive vertices could produce zero-length edges.
+- Added adversarial regression cases to `test/spatial_model_test.js` for vertex-on-edge contact, collinear overlap, and repeated consecutive vertices. Updated polygon validation to detect inclusive segment intersections, reject zero-length edges, calculate area relative to a local origin, and reject non-finite area.
+- Feature branch `feat/ci-014-spatial-geometry`: test commit `0622f3f274ecbcd3d011629ef27504c0672bce8d`; implementation commit `04051aad901f7e4a3ab7c660c007d20145f25d64`. Both changes were confirmed present on the branch. No test execution result has yet been observed for these new changes; exact-head verification is pending.
+- Posted the new acceptance rule and discovered gap to PR #105 in comment 7295340569. PR #105 remains open/unmerged; no merge authorization.
+- CI-014 has been reopened as an adversarial hardening workstream. Next attacks: constraint propagation order/conflicts/unsupported constraints, numerical scale and translation extremes, unit conversion boundaries, geometric metamorphic invariance, label collision/clipping under pathological text/viewports, and renderer behavior on malformed models. CI-022 additional topic adapters are sequenced after this shared-contract audit.
