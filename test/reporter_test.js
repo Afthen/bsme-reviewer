@@ -66,20 +66,22 @@ describe("quiet_reporter", () => {
   });
 });
 
- 
-test("emits per-file and slow-test timing diagnostics when enabled", () => {
-  const res = runWithQuietReporter([
-    'import { test } from "node:test";',
-    'import assert from "node:assert/strict";',
-    'test("timed sample", async () => {',
-    '  await new Promise(resolve => setTimeout(resolve, 25));',
-    '  assert.ok(true);',
-    '});'
-  ].join("\n"), { timings: true });
 
-  assert.equal(res.status, 0, res.stderr);
-  assert.match(res.stdout, /slowest files/);
-  assert.match(res.stdout, /sample_test\.js/);
-  assert.match(res.stdout, /slowest tests/);
-  assert.match(res.stdout, /timed sample/);
+describe("quiet_reporter timing diagnostics", () => {
+  test("emits per-file and slow-test timing diagnostics when enabled", () => {
+    const res = runWithQuietReporter([
+      'import { test } from "node:test";',
+      'import assert from "node:assert/strict";',
+      'test("timed sample", async () => {',
+      '  await new Promise(resolve => setTimeout(resolve, 25));',
+      '  assert.ok(true);',
+      '});'
+    ].join("\n"), { timings: true });
+  
+    assert.equal(res.status, 0, res.stderr);
+    assert.match(res.stdout, /slowest files/);
+    assert.match(res.stdout, /sample_test\.js/);
+    assert.match(res.stdout, /slowest tests/);
+    assert.match(res.stdout, /timed sample/);
+  });
 });

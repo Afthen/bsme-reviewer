@@ -1,7 +1,7 @@
 /**
  * scripts/quiet_reporter.js
- * Node --test custom reporter that suppresses passing tests and prints only
- * leaf failures plus a single summary line.
+ * Node --test custom reporter that suppresses passing tests, prints leaf failures,
+ * and optionally emits per-file/per-test timing diagnostics.
  */
 
 import path from "node:path";
@@ -78,20 +78,20 @@ export default async function* quietReporter(source) {
     const slowFiles = [...fileTimings].sort((a, b) => b.duration_ms - a.duration_ms).slice(0, 10);
     const slowTests = [...testTimings].sort((a, b) => b.duration_ms - a.duration_ms).slice(0, 10);
     if (slowFiles.length) {
-      yield "[test] slowest files (per-file duration):\\n";
+      yield "[test] slowest files (per-file duration):\n";
       for (const item of slowFiles) {
-        yield `  ${item.file}: ${(item.duration_ms / 1000).toFixed(2)}s (${item.tests} tests)\\n`;
+        yield `  ${item.file}: ${(item.duration_ms / 1000).toFixed(2)}s (${item.tests} tests)\n`;
       }
     }
     if (slowTests.length) {
-      yield "[test] slowest tests:\\n";
+      yield "[test] slowest tests:\n";
       for (const item of slowTests) {
         const location = item.file ? `${item.file}${item.line ? `:${item.line}` : ""} ` : "";
-        yield `  ${location}${item.name}: ${item.duration_ms.toFixed(1)}ms\\n`;
+        yield `  ${location}${item.name}: ${item.duration_ms.toFixed(1)}ms\n`;
       }
     }
   }
 
   const elapsed = ((Date.now() - startedAt) / 1000).toFixed(2);
-  yield `[test] ${passed} passed, ${failed} failed (${elapsed}s)\\n`;
+  yield `[test] ${passed} passed, ${failed} failed (${elapsed}s)\n`;
 }
