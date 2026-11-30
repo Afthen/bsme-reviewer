@@ -47,6 +47,20 @@ async function measureViewport(browser, device) {
       hasTouch: device.hasTouch
     });
     const page = await context.newPage();
+    const pageErrors = [];
+    const consoleErrors = [];
+    const failedRequests = [];
+    const httpErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.stack || error.message));
+    page.on("console", message => {
+      if (message.type() === "error") consoleErrors.push(message.text());
+    });
+    page.on("requestfailed", request => {
+      failedRequests.push({ url: request.url(), error: request.failure()?.errorText || "unknown" });
+    });
+    page.on("response", response => {
+      if (response.status() >= 400) httpErrors.push({ url: response.url(), status: response.status() });
+    });
     const client = await context.newCDPSession(page);
     await client.send("Emulation.setCPUThrottlingRate", { rate: CPU_THROTTLE });
     await page.addInitScript(() => {
@@ -65,11 +79,40 @@ async function measureViewport(browser, device) {
     });
 
     await page.goto(URL, { waitUntil: "load", timeout: 60000 });
-    await page.waitForFunction(
-      () => performance.getEntriesByName("bsme:app-ready").length > 0,
-      null,
-      { timeout: 60000 }
-    );
+    try {
+      await page.waitForFunction(
+        () => performance.getEntriesByName("bsme:app-ready").length > 0,
+        null,
+        { timeout: 60000 }
+      );
+    } catch (error) {
+      let pageState = null;
+      try {
+        pageState = await page.evaluate(() => ({
+          readyState: document.readyState,
+          title: document.title,
+          marks: performance.getEntriesByType("mark").map(entry => entry.name),
+          navigation: (() => {
+            const nav = performance.getEntriesByType("navigation")[0];
+            return nav ? {
+              domContentLoadedEventEnd: nav.domContentLoadedEventEnd,
+              loadEventEnd: nav.loadEventEnd
+            } : null;
+          })(),
+          scripts: [...document.scripts].map(script => script.src || script.type || "inline")
+        }));
+      } catch (diagnosticError) {
+        pageState = { diagnosticError: diagnosticError.message };
+      }
+      throw new Error([
+        `Timed out waiting for bsme:app-ready on ${device.name}, iteration ${iteration + 1}: ${error.message}`,
+        `pageState=${JSON.stringify(pageState)}`,
+        `pageErrors=${JSON.stringify(pageErrors)}`,
+        `consoleErrors=${JSON.stringify(consoleErrors)}`,
+        `failedRequests=${JSON.stringify(failedRequests)}`,
+        `httpErrors=${JSON.stringify(httpErrors)}`
+      ].join("\\n"));
+    }
 
     const navigation = await page.evaluate(() => {
       const nav = performance.getEntriesByType("navigation")[0];
