@@ -905,3 +905,12 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 
 - Main after PR #56 merge (`eecc7d74909d2dff77c166fe48c6da94a8c04872`) completed its full repository audit successfully in #46394541588. The separate Pages build workflow #46394541681 remained in progress at last check.
 - PR #57 exact head `572fe15c7372d26597470e60ed1ad0374ec0f6fe` has targeted success; full audit #46394666714 remained in progress.
+
+
+## Integration-target correction for PR #57 — 2026-11-30
+
+- Rechecked GitHub PR metadata after merging PR #57. Its original base was still `refactor/shafting-fatigue-si`, not `main`; therefore the merge commit `e008692ea30c7f956c69a3045cf0471bc5f2c78d` advanced that stacked base branch rather than main. PR #57 is closed as merged into its dependency branch, but its code is not yet integrated into main. Do not report it as a main merge.
+- The stacked branch `refactor/shafting-fatigue-si` now points to the PR #57 merge commit and contains main `eecc7d74909d2dff77c166fe48c6da94a8c04872` plus the PR #57 pressure-vessel changes. It is expected to compare to main as only the two PR #57 system files plus `test/topic_system_contract_test.js`.
+- PR #59 branch `refactor/shafting-overhung-si` was synced using `e008692...` as its parent, so it currently contains both PR #57 and PR #59 changes. Its intended dependency base is `refactor/shafting-fatigue-si`; retarget PR #59 there to restore a focused overhung-only diff.
+- Recovery plan: open a new PR from `refactor/shafting-fatigue-si` to `main` for PR #57's three-file change; retarget PR #59 to `refactor/shafting-fatigue-si` so its diff is only overhung shaft system + test. After the new #57 integration PR merges with ancestry preserved, retarget #59 to main and revalidate its exact head.
+- This is a branch-targeting correction, not lost work. PR #57 exact head `572fe15c7372d26597470e60ed1ad0374ec0f6fe` passed targeted and full CI in #46394666714; PR #59 current branch head `1aa7506dad16564d868d1efec8bc0bd328711603` contains the combined tree and its workflow #46395515918 was in progress at last inspection.
