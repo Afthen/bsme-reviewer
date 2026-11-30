@@ -4,3 +4,4 @@ migrate_relations.js
 tmp/
 tmp/
 *.cpuprofile
+node_modules/
