@@ -512,3 +512,19 @@ test("evidence-backed mastery excludes unassessed neutral priors and preserves m
   assert.equal(summary.total, 3);
   assert.equal(summary.observedMaterialWeight, 4);
 });
+
+
+test("the classroom review tree can open the selected subject without changing the generic collapsed default", () => {
+  withMockDocument(() => {
+    const host = new MockElement();
+    renderTopicMasteryTree(host, {
+      manifest,
+      topics,
+      initialExpandedNodeIds: ["subject:Machine Design"]
+    });
+    const machine = findNode(host, "subject", "Machine Design");
+    const air = findNode(host, "subject", "Air Conditioning");
+    assert.equal(childTreeNodes(machine).length, 1, "Machine Design categories are visible on first render");
+    assert.equal(childTreeNodes(air).length, 0, "other subjects remain collapsed");
+  });
+});
