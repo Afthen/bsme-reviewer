@@ -19,7 +19,9 @@ Mastery evidence belongs to canonical equation identities, not to category or su
 
 Mastery exposure advances through learner activity, not elapsed wall-clock time. Generating, refreshing, restoring, or skipping an untouched problem must not create practice evidence.
 
-Keep this system separate from MCQ question-bank mastery and quiz/exam behavior. See [Multiple-Choice Review](multiple-choice.md).
+Equation identification is a separate evidence source for canonical formulas: successful and failed equation-path choices, plus work exposure, use the approved `phi(-2)` weight relative to direct numerical problem solving (weight 1). This lets recognition practice inform formula mastery without equating it to full numerical problem-solving evidence.
+
+Keep MCQ question-bank mastery separate from formula mastery. The Study session summary must not average these unlike domains. See [Multiple-Choice Review](multiple-choice.md).
 
 
 ## Mastery hierarchy display
