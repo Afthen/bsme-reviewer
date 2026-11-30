@@ -164,7 +164,7 @@ export function flattenMcqReplicas(replicas = {}) {
   return result;
 }
 
-function migrateFlatMcqStore(store, sourceId = "legacy-mcq") {
+export function migrateFlatMcqStore(store, sourceId = "legacy-mcq") {
   const questions = {};
   for (const [key, record] of Object.entries(store || {})) {
     const attempts = Array.isArray(record?.attempts)
