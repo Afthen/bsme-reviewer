@@ -1,13 +1,45 @@
 import test from "node:test";
+import {
+  loadMastery, saveMastery, exportMasteryJSON, importMasteryJSON
+} from "../src/mastery/engine.js";
 import assert from "node:assert/strict";
 import {
   appendMcqMasteryAttempt,
+  STORAGE_KEY_MCQ_REPLICAS,
+  STORAGE_KEY_MCQ_MASTERY,
   flattenMcqReplicas,
   readMcqMasteryReplicas,
   readMcqMasteryStore,
   writeMcqMasteryReplicas,
   writeMcqMasteryStore
 } from "../src/mastery/storage.js";
+
+const originalStorageDescriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+const storageValues = new Map();
+const storageWrites = [];
+const storageRemovals = [];
+Object.defineProperty(globalThis, "localStorage", {
+  configurable: true,
+  value: {
+    getItem(key) { return storageValues.get(key) ?? null; },
+    setItem(key, value) {
+      storageWrites.push(key);
+      storageValues.set(key, String(value));
+    },
+    removeItem(key) {
+      storageRemovals.push(key);
+      storageValues.delete(key);
+    },
+    clear() { storageValues.clear(); }
+  }
+});
+test.after(() => {
+  if (originalStorageDescriptor) {
+    Object.defineProperty(globalThis, "localStorage", originalStorageDescriptor);
+  } else {
+    delete globalThis.localStorage;
+  }
+});
 
 function reset() {
   writeMcqMasteryReplicas({});
@@ -83,4 +115,53 @@ test("writing or clearing the flat projection invalidates its replica checkpoint
 
   assert.deepEqual(readMcqMasteryStore(), flattenMcqReplicas(readMcqMasteryReplicas()));
   assert.deepEqual(Object.keys(readMcqMasteryStore()).sort(), ["bank::q1", "bank::q2"]);
+});
+
+test("formula mastery saves do not rewrite or invalidate MCQ projection state", () => {
+  reset();
+  loadMastery();
+  appendMcqMasteryAttempt("bank", "q1", true);
+  const beforeReplicas = readMcqMasteryReplicas();
+  const beforeProjection = readMcqMasteryStore();
+
+  storageWrites.length = 0;
+  storageRemovals.length = 0;
+  saveMastery();
+
+  assert.deepEqual(storageWrites.filter(key =>
+    key === STORAGE_KEY_MCQ_REPLICAS || key === STORAGE_KEY_MCQ_MASTERY
+  ), []);
+  assert.deepEqual(storageRemovals.filter(key => key.startsWith("me_mcq_")), []);
+  assert.deepEqual(readMcqMasteryReplicas(), beforeReplicas);
+  assert.deepEqual(readMcqMasteryStore(), beforeProjection);
+
+  appendMcqMasteryAttempt("bank", "q1", false);
+  assert.deepEqual(readMcqMasteryStore(), flattenMcqReplicas(readMcqMasteryReplicas()));
+});
+
+test("mastery import explicitly persists merged MCQ replicas and projection", () => {
+  reset();
+  loadMastery();
+  const payload = JSON.parse(exportMasteryJSON());
+  payload.mcqReplicas = {
+    "import-device": {
+      revision: 1,
+      questions: {
+        "bank::imported-question": {
+          seenBase: 2,
+          events: [
+            makeEvent("import-device:1", "import-device", 1, {}, true, 1)
+          ]
+        }
+      }
+    }
+  };
+
+  const result = importMasteryJSON(JSON.stringify(payload));
+  assert.equal(result.success, true);
+  assert.deepEqual(
+    readMcqMasteryReplicas()["import-device"],
+    payload.mcqReplicas["import-device"]
+  );
+  assert.deepEqual(readMcqMasteryStore(), flattenMcqReplicas(readMcqMasteryReplicas()));
 });
