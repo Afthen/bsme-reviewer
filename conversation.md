@@ -1132,3 +1132,11 @@ Both inbox lines were removed after their rules were propagated to `TASKS.md` an
 - Keep the generated numeric system and reference solution private; they may support internal validation/diagnostics, but the learner should see no hidden numeric solution or preselected equation chain.
 - Task-board commit for this correction and explicit generation contract: `bac90088a564db8a06394426fafd4325b16390f8`.
 - This is a source/design correction only. No source files or tests were changed.
+
+### Equation-path validator contract — design work continued
+
+- Specified a pure `validateEquationPath` contract in `TASKS.md`. It resolves active SI/US relation variants the same way as `solveDAG`, starts only from explicit givens, uses AST `isolateVariable` to verify algebraic isolatability without numeric evaluation, and accepts any ordered dependency-valid path to the target.
+- Each accepted relation produces exactly one previously unknown variable. The validator records producer/input dependencies, then walks backward from target(s) and rejects any selected relation outside the target dependency closure. This handles alternate valid paths while preventing irrelevant or redundant selections.
+- The validator is isolated from DOM and mastery storage. UI toggles/reorders are provisional; evidence is committed once per submitted attempt and attributed to canonical mastery identity. The submitted-invalid/incomplete-path evidence classification still needs a deterministic policy and tests; do not infer it ad hoc during implementation.
+- Added typed failure categories and a validator test matrix covering one/multi-step, alternate path, system variants, wrong order, duplicate/unknown IDs, zero/multiple unknowns, non-isolatable equations, target already given, unreachable target, irrelevant/redundant relations, multiple targets, and independence from hidden numeric values.
+- Task-board commit: `688070e818033bc695f07335e78b0177a061255a`.
