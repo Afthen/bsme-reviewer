@@ -1,0 +1,124 @@
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { getEquationSelectionCandidates, validateEquationPath } from "../src/core/equation_path.js";
+import { generateAutonomousProblem } from "../src/core/problem_gen.js";
+
+const relations = [
+  { id: "eq-x-sum", masteryId: "x-sum", nodes: ["x", "a", "b"], baseFormula: "x = a + b" },
+  { id: "eq-y-product", masteryId: "y-product", nodes: ["y", "x", "c"], baseFormula: "y = x * c" },
+  { id: "eq-z-sum", masteryId: "z-sum", nodes: ["z", "a", "b"], baseFormula: "z = a + b" },
+  { id: "eq-x-alt", masteryId: "x-alt", nodes: ["x", "a", "b"], baseFormula: "x = a - b" }
+];
+
+describe("Study equation-selection path validator", () => {
+  test("accepts a complete multi-step dependency path", () => {
+    const result = validateEquationPath({
+      givens: ["a", "b", "c"],
+      targets: ["y"],
+      selectedEquationIds: ["eq-x-sum", "eq-y-product"],
+      relations
+    });
+    assert.equal(result.valid, true);
+    assert.deepEqual(result.contributingMasteryIds, ["x-sum", "y-product"]);
+  });
+
+  test("accepts an alternate valid route rather than requiring a reference chain", () => {
+    const result = validateEquationPath({
+      givens: ["a", "b", "c"],
+      targets: ["y"],
+      selectedEquationIds: ["eq-x-alt", "eq-y-product"],
+      relations
+    });
+    assert.equal(result.valid, true);
+    assert.deepEqual(result.contributingEquationIds, ["eq-x-alt", "eq-y-product"]);
+  });
+
+  test("rejects a relation selected before its dependencies are known", () => {
+    const result = validateEquationPath({
+      givens: ["a", "b", "c"],
+      targets: ["y"],
+      selectedEquationIds: ["eq-y-product", "eq-x-sum"],
+      relations
+    });
+    assert.equal(result.reason, "not_yet_applicable");
+  });
+
+  test("rejects duplicate, unknown, redundant, and irrelevant relations", () => {
+    const base = { givens: ["a", "b", "c"], targets: ["y"], relations };
+    assert.equal(validateEquationPath({ ...base, selectedEquationIds: ["eq-x-sum", "eq-x-sum"] }).reason, "duplicate_equation");
+    assert.equal(validateEquationPath({ ...base, selectedEquationIds: ["missing"] }).reason, "unknown_equation");
+    assert.equal(validateEquationPath({ ...base, selectedEquationIds: ["eq-x-sum", "eq-x-alt"] }).reason, "redundant_equation");
+    assert.equal(
+      validateEquationPath({ ...base, selectedEquationIds: ["eq-x-sum", "eq-y-product", "eq-z-sum"] }).reason,
+      "irrelevant_equation"
+    );
+  });
+
+  test("reports an unreachable target as incomplete", () => {
+    const result = validateEquationPath({
+      givens: ["a", "b"],
+      targets: ["y"],
+      selectedEquationIds: ["eq-x-sum"],
+      relations
+    });
+    assert.equal(result.status, "incomplete");
+    assert.deepEqual(result.missingTargets, ["y"]);
+  });
+
+  test("supports multiple targets and resolves the active system variant", () => {
+    const multi = validateEquationPath({
+      givens: ["a", "b", "c"],
+      targets: ["x", "y"],
+      selectedEquationIds: ["eq-x-sum", "eq-y-product"],
+      relations
+    });
+    assert.equal(multi.valid, true);
+
+    const variant = validateEquationPath({
+      givens: ["c"],
+      targets: ["x"],
+      selectedEquationIds: ["eq-variant"],
+      systemMode: "US",
+      varsDb: {},
+      relations: [{
+        id: "eq-variant",
+        nodes: ["x", "a"],
+        baseFormula: "x = a + 1",
+        variants: { US: { nodes: ["x", "c"], baseFormula: "x = 2 * c" } }
+      }]
+    });
+    assert.equal(variant.valid, true);
+  });
+
+  test("rejects relations that cannot isolate the newly derived variable", () => {
+    const result = validateEquationPath({
+      givens: ["a"],
+      targets: ["x"],
+      selectedEquationIds: ["eq-self"],
+      relations: [{ id: "eq-self", nodes: ["x", "a"], baseFormula: "x = x + a" }]
+    });
+    assert.equal(result.reason, "not_isolatable");
+  });
+
+  test("candidate pool contains only relations with an isolatable variable", () => {
+    const candidates = getEquationSelectionCandidates([
+      ...relations,
+      { id: "bad", nodes: ["x", "a"], baseFormula: "x = x + a" }
+    ], null, {});
+    assert.equal(candidates.some(relation => relation.id === "bad"), false);
+  });
+});
+
+describe("Study generation profile", () => {
+  test("minimum solution depth is a hard constraint in autonomous graph generation", () => {
+    const result = generateAutonomousProblem(
+      [{ id: "single", nodes: ["x", "a", "b"], baseFormula: "x = a + b" }],
+      { x: 3, a: 1, b: 2 },
+      {},
+      () => 0,
+      null,
+      { minimumSteps: 2 }
+    );
+    assert.equal(result, null);
+  });
+});
