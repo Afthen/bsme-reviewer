@@ -6,20 +6,6 @@ import { defineRelation, compileRelations } from "../../../../core/relation_buil
 import { defineEquation } from "../../../../core/equation.js";
 import { uniformQuadratureFormula } from "../../../../core/numerical_quadrature.js";
 
-function systemUnits(formula, si, us, usFormula = formula, usCanonicalTex = null) {
-  return {
-    requiredUnits: si,
-    variants: {
-      SI: { formula, requiredUnits: si },
-      US: {
-        formula: usFormula,
-        requiredUnits: us,
-        ...(usCanonicalTex ? { canonicalTex: usCanonicalTex } : {})
-      }
-    }
-  };
-}
-
 export function createWindPowerRelations(intervalCount = 12, method = "simpson_1_3") {
   if (!Number.isSafeInteger(intervalCount) || intervalCount < 1) {
     throw new RangeError("A wind profile requires a positive safe-integer interval count.");
@@ -33,7 +19,7 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
       name: "Air Density from the Ideal Gas Law",
       formula: "rho_air = P_amb / (R_air * T_air)",
       canonicalTex: "\\rho=\\frac{P}{RT}",
-      ...systemUnits(
+      ...systemUnitVariants(
         "rho_air = P_amb / (R_air * T_air)",
         { P_amb: "Pa", R_air: "J/(kg*ΔK)", T_air: "K", rho_air: "kg/m^3" },
         { P_amb: "psf", R_air: "ft*lb_f/(lb_m*Δ°R)", T_air: "°R", rho_air: "lb_m/ft^3" }
@@ -50,7 +36,7 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
       name: "Volume Flow Rate through Rotor Swept Area",
       formula: "Q_vol = A_rotor * V_wind",
       canonicalTex: "\\dot Q=AV",
-      ...systemUnits(
+      ...systemUnitVariants(
         "Q_vol = A_rotor * V_wind",
         { Q_vol: "m^3/s", A_rotor: "m^2", V_wind: "m/s" },
         { Q_vol: "ft^3/s", A_rotor: "ft^2", V_wind: "ft/s" }
@@ -78,7 +64,7 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
       // dominates V^2/2 and gz, making V_1 and z_1 ill-conditioned at the lecture givens.
       solverCapable: false,
       mastery: false,
-      ...systemUnits(
+      ...systemUnitVariants(
         "P_mech_rate = m_dot * (P_amb / rho_air + (V_1^2) / 2 + g * z_1)",
         { P_mech_rate: "W", m_dot: "kg/s", P_amb: "Pa", rho_air: "kg/m^3", V_1: "m/s", g: "m/s^2", z_1: "m" },
         { P_mech_rate: "ft-lb_f/s", m_dot: "lb_m/s", P_amb: "psf", rho_air: "lb_m/ft^3", V_1: "ft/s", g: "ft/s^2", z_1: "ft", g_c: "lb_m*ft/(lb_f*s^2)" },
@@ -343,7 +329,7 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
       name: "Turbine Kinetic-Energy Balance",
       formula: "m_dot * (V_1^2) / 2 = P_shaft + m_dot * (V_2^2) / 2",
       canonicalTex: "\\dot m\\frac{V_1^2}{2}=\\dot W_{shaft}+\\dot m\\frac{V_2^2}{2}",
-      ...systemUnits(
+      ...systemUnitVariants(
         "m_dot * (V_1^2) / 2 = P_shaft + m_dot * (V_2^2) / 2",
         { m_dot: "kg/s", V_1: "m/s", P_shaft: "W", V_2: "m/s" },
         { m_dot: "lb_m/s", V_1: "ft/s", P_shaft: "ft-lb_f/s", V_2: "ft/s", g_c: "lb_m*ft/(lb_f*s^2)" },
