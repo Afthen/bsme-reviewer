@@ -78,6 +78,7 @@ const RAW_BASE_UNITS = {
   "slug":           { baseScale: 14.59390294, symbol: "slug", dimMap: { M: 1 } },
   "inch":           { baseScale: 0.0254, symbol: "in", prefixes: "u", dimMap: { L: 1 } },
   "foot":           { baseScale: 0.3048, symbol: "ft", dimMap: { L: 1 } },
+  "fathom":         { baseScale: 1.8288, symbol: "ftm", aliases: ["fathom", "fathoms"], dimMap: { L: 1 } },
   "yard":           { baseScale: 0.9144, symbol: "yd", dimMap: { L: 1 } },
   "horsepower":     { baseScale: 745.6998715822702, symbol: "hp", dimMap: { M: 1, L: 2, T: -3 }, decompositions: [
     { unit: "Btu/min", when: { peerHasAnyBase: ["Btu"] }, rank: 10 },
@@ -442,7 +443,8 @@ const UNIT_FORM_PROFILES = Object.freeze([
     units: Object.freeze([
       { unit: "in", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "ft", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
-      { unit: "yd", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+      { unit: "yd", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "ftm", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
     ])
   }),
   Object.freeze({

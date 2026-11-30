@@ -83,6 +83,28 @@ test("Registry vectors and scales equal what the engine resolves from each unit 
   }
 });
 
+test("Fathom is a registered US length unit with exact international-foot conversions", () => {
+  assert.equal(BASE_UNITS.fathom.baseScale, 1.8288);
+  assert.equal(BASE_UNITS.fathom.symbol, "ftm");
+
+  const symbol = getUnitAtomBag("ftm");
+  const singular = getUnitAtomBag("fathom");
+  const plural = getUnitAtomBag("fathoms");
+  for (const bag of [symbol, singular, plural]) {
+    assert.equal(bag.isUnknown, false);
+    assert.ok(isDimEqual(bag.dimMap, getUnitAtomBag("m").dimMap));
+    assert.equal(bag.scale, 1.8288);
+  }
+
+  near(convertUnitValue(1, "ftm", "m"), 1.8288);
+  near(convertUnitValue(1, "ftm", "ft"), 6);
+  near(convertUnitValue(1, "ftm", "yd"), 2);
+
+  const form = UNIT_FORM_REGISTRY.find(entry => entry.system === "US" && entry.unit === "ftm");
+  assert.ok(form, "fathom must be available in the US length unit profile");
+  assert.deepEqual(form.roles, ["picker", "sampler", "scale", "factor"]);
+});
+
 test("Boiler horsepower stays explicit and renders as valid TeX instead of becoming a sampled power unit", () => {
   const forms = UNIT_FORM_REGISTRY.filter(form => form.unit === "boiler_hp");
   assert.deepEqual(forms.map(form => form.system).sort(), ["SI", "US"]);
