@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { getEquationSelectionCandidates, validateEquationPath } from "../src/core/equation_path.js";
+import { buildEquationSelectionExercise, getEquationSelectionCandidates, validateEquationPath } from "../src/core/equation_path.js";
 import { generateAutonomousProblem } from "../src/core/problem_gen.js";
 
 const relations = [
@@ -11,6 +11,27 @@ const relations = [
 ];
 
 describe("Study equation-selection path validator", () => {
+  test("exercise builder exposes givens and terminal goal but withholds numerical solution state", () => {
+    const exercise = buildEquationSelectionExercise({
+      topicId: "topic-a",
+      givens: ["a", "b", "c"],
+      goalVar: "y",
+      targets: ["y"],
+      system: { sys: "SI", x: 999, y: 123 },
+      varsDb: {},
+      solverRelations: relations,
+      solution: [{ targetVar: "y", expectedVal: 123 }],
+      allSteps: [{ targetVar: "x", expectedVal: 456 }]
+    });
+    assert.deepEqual(exercise.givens, ["a", "b", "c"]);
+    assert.deepEqual(exercise.targets, ["y"]);
+    assert.equal(exercise.systemMode, "SI");
+    assert.equal("system" in exercise, false);
+    assert.equal("solution" in exercise, false);
+    assert.equal("allSteps" in exercise, false);
+    assert.equal(JSON.stringify(exercise).includes("123"), false);
+  });
+
   test("accepts a complete multi-step dependency path", () => {
     const result = validateEquationPath({
       givens: ["a", "b", "c"],
