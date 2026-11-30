@@ -15,7 +15,7 @@ import { pickWeakestTopic } from "./src/core/topic_mix.js";
 import {
   loadMastery, configureMasteryModel, configureMasteryPool,
   buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails,
-  exportMasteryJSON, importMasteryJSON
+  exportMasteryJSON, importMasteryJSON, parseMasteryPayload
 } from "./src/mastery/index.js";
 import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/problem_view.js";
 import {
@@ -505,42 +505,120 @@ function setupMcqSelector() {
 }
 
 function setupHeaderActions() {
+  const status = document.getElementById("mastery-transfer-status");
+  const announce = (message, kind = "info") => {
+    if (!status) return;
+    status.textContent = message;
+    status.dataset.state = kind;
+  };
+
   const exportBtn = document.getElementById("btn-export");
   if (exportBtn) {
     exportBtn.addEventListener("click", () => {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(exportMasteryJSON());
-      const dl = document.createElement("a");
-      dl.setAttribute("href", dataStr);
-      dl.setAttribute("download", `mastery_global.json`);
-      dl.click();
+      try {
+        const blob = new Blob([exportMasteryJSON()], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `bsme-mastery-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        announce("Mastery data exported. Keep the JSON file somewhere safe to transfer it to another device.", "success");
+      } catch (error) {
+        announce(`Export failed: ${error.message}`, "error");
+      }
     });
   }
 
   const importBtn = document.getElementById("btn-import");
   const fileInput = document.getElementById("mastery-file-input");
-  if (importBtn && fileInput) {
+  const dialog = document.getElementById("mastery-import-dialog");
+  const summary = document.getElementById("mastery-import-summary");
+  const mergeBtn = document.getElementById("btn-confirm-mastery-merge");
+  const cancelBtn = document.getElementById("btn-cancel-mastery-merge");
+  let pendingPayload = null;
+
+  const closeImportDialog = () => {
+    pendingPayload = null;
+    if (dialog?.open) dialog.close();
+    if (fileInput) fileInput.value = "";
+  };
+
+  if (importBtn && fileInput && dialog && summary && mergeBtn && cancelBtn) {
     importBtn.addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async ev => {
-        const res = importMasteryJSON(ev.target.result);
-        if (res.success) {
-          alert("Global Mastery profile imported successfully!");
-          updateTopicMasteryTree({
-            manifest: TOPIC_MANIFEST,
-            topics: equationManifest,
-            selectedTopicIds,
-            getMastery: (relation, topic) => getMasteryDetails(relation, topic)
-          });
-          if (appMode === "mcq") {
-            const sets = await getSelectedMcqSets();
-            updateMcqSidebar(sets);
-          }
-        } else {
-          alert(`Import failed: ${res.reason}`);
+    cancelBtn.addEventListener("click", closeImportDialog);
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) closeImportDialog();
+    });
+    dialog.addEventListener("close", () => {
+      pendingPayload = null;
+      fileInput.value = "";
+    });
+
+    mergeBtn.addEventListener("click", async () => {
+      if (!pendingPayload) return;
+      mergeBtn.disabled = true;
+      try {
+        const result = importMasteryJSON(pendingPayload);
+        if (!result.success) {
+          announce(`Import failed: ${result.reason}`, "error");
+          closeImportDialog();
+          return;
         }
+        closeImportDialog();
+        announce("Progress merged. Existing local progress was preserved; repeated imports of the same file will not add it again.", "success");
+        updateTopicMasteryTree({
+          manifest: TOPIC_MANIFEST,
+          topics: equationManifest,
+          selectedTopicIds,
+          getMastery: (relation, topic) => getMasteryDetails(relation, topic)
+        });
+        if (appMode === "mcq") {
+          const sets = await getSelectedMcqSets();
+          updateMcqSidebar(sets);
+        }
+        document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
+      } catch (error) {
+        announce(`Import failed: ${error.message}`, "error");
+        closeImportDialog();
+      } finally {
+        mergeBtn.disabled = false;
+      }
+    });
+
+    fileInput.addEventListener("change", event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        announce("This file is larger than the 10 MB import limit.", "error");
+        fileInput.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => {
+        announce("The selected file could not be read. Try exporting it again.", "error");
+        fileInput.value = "";
+      };
+      reader.onload = () => {
+        const payload = String(reader.result || "");
+        const parsed = parseMasteryPayload(payload);
+        if (!parsed.success) {
+          announce(`This file could not be imported: ${parsed.reason}`, "error");
+          fileInput.value = "";
+          return;
+        }
+        pendingPayload = payload;
+        const formulaCount = parsed.version === 4
+          ? Object.keys(parsed.newState).length
+          : Object.values(parsed.masteryReplicas).reduce((sum, shard) => sum + Object.keys(shard.records || {}).length, 0);
+        const mcqCount = parsed.version === 4
+          ? Object.keys(parsed.mcqMastery || {}).length
+          : Object.values(parsed.mcqReplicas).reduce((sum, shard) => sum + Object.keys(shard.questions || {}).length, 0);
+        summary.textContent = `${file.name} · ${formulaCount} formula mastery records · ${mcqCount} MCQ records. Your current progress will be kept and merged with this file.`;
+        dialog.showModal();
+        mergeBtn.focus();
       };
       reader.readAsText(file);
     });
