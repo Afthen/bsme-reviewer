@@ -175,6 +175,60 @@ This keeps the default setup to scope → recipe → length → start, with adva
 
 **Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
 
+### Activity adapter, application-shell, and resume contract — source-audited
+
+**Top-level UX integration**
+- Add a third top-level **Study** mode while preserving direct **Problems** and **MCQ** modes. Study setup is additive; standalone entry points remain unchanged.
+- The current shell has fixed `#view-problem` and `#view-mcq` panels. Problem rendering depends on fixed IDs inside `#view-problem`; MCQ rendering depends on `#view-mcq` and its internal `#mcq-stage`. Do not assume either renderer can currently mount into an arbitrary component root.
+- Initial integration should let the orchestrator activate the existing panel appropriate to the current activity, while adding shared Study-mode setup/progress chrome. A later component-root refactor is not a prerequisite unless the fixed-panel approach proves insufficient.
+- In Study mode, selected topics and selected MCQ banks are snapshotted into the plan. Changing global selections later must not mutate an already-started session.
+
+**Adapter lifecycle contract**
+Each adapter should implement a narrow lifecycle, independent of the other activity engines:
+- `prepare(planEntry, context) -> materializedActivity`: resolve stable source identities and content.
+- `mount(materializedActivity, savedState, callbacks)`: render/restore the activity using its existing view.
+- `snapshot() -> serializableState`: return only state needed to resume.
+- `pause()`, `resume()`, and `dispose(reason)`: control activity-local resources without deciding the next activity.
+- Callbacks: `onProgress(snapshot)`, `onComplete(result)`, and `onSkip(reason)`. Completion/skip must be idempotent at the adapter boundary; the orchestrator owns queue advancement.
+- Normalized result fields: activity ID/type, terminal status (completed/skipped/abandoned), timestamps/active duration, and activity-native metrics. Keep metric dimensions distinct by activity type; never average their scores into one synthetic mastery/accuracy value.
+
+**Problem adapter**
+- Reuse the existing generated problem and `problem_session.js` persistence. The problem view is tied to fixed DOM IDs and emits `bsme:problem-session-changed` on input/answer/reveal changes; the app currently persists the active problem in response.
+- Completion can be derived from every non-faded solution step having `isAnswered` true. Revealing a solution step is currently an answered/failed mastery event, so the activity may complete with a reveal; this must remain explicit in the result metrics.
+- Skipping or abandoning a problem must not synthesize failures for untouched steps. Existing generation/refresh/skip behavior must remain free of mastery work.
+- The current Generate Next Problem button is app-owned and always generates a new problem. In Study mode its action must be intercepted through an explicit callback/adapter contract to advance the session, while standalone Problems mode keeps its existing behavior.
+- Persist the current problem using its existing session record and link it to the current Study activity ID in the orchestrator envelope. Do not duplicate the full problem graph in the Study queue.
+
+**MCQ block adapter**
+- Use Study Mode only for initial mixed sessions; preserve Exam Mode as standalone.
+- The current MCQ view already accepts supplied materialized items via `startNewMcqBatch(customItems)`, but it has no completion callback and always enters the standalone summary. Add an explicit mixed-session completion hook; do not intercept DOM or infer completion from rendered text.
+- MCQ Study records question mastery immediately when an option is selected, while advancing/finishing is a separate user action. A block adapter must preserve this timing and must not record a second attempt when restoring an answered question.
+- A short block is one activity. On its final Next/Finish action, the adapter returns a normalized block result to the orchestrator without trapping the student in the standalone summary. Standalone completion continues to render the existing summary/retry workflow.
+- Materialized MCQ items currently include shuffled option text and the correct letter. For compact resume, persist stable `setId/questionId` references plus the option permutation and answer/progress state, then reconstruct question content from repository/IndexedDB banks. Do not copy entire custom banks into the Study session.
+- If a referenced custom bank/question is deleted or unavailable on resume, preserve the session record and present an explicit unavailable-activity recovery choice; do not silently discard the queue or fabricate question content.
+- Current MCQ mastery append events have generated device/revision IDs but no caller-supplied idempotency key. A crash between mastery recording and session checkpoint can cause a duplicate or lost attempt on recovery. Before promising exactly-once resume, add a stable attempt event ID (derived from session/activity/question identity) and deduplicate it in the MCQ event store. Keep ordinary standalone attempts working with generated IDs.
+
+**Equation-selection adapter**
+- Use the same generated problem's topic, physical system, givens, goal variable, and solver relation projection. The goal must be explicit in the materialized activity; do not infer it from array ordering.
+- The adapter owns the ordered selected equation IDs and current known-variable set; the validator is a pure graph/algebra function and has no DOM or mastery side effects.
+- Separate local applicability feedback from final evidence emission. A learner may reorder/remove selections while constructing a path; do not create repeated mastery attempts for every UI toggle. Commit evidence once per submitted/completed attempt using a stable activity/attempt identity.
+- Accept any complete valid dependency path; reject unknown/duplicate/non-applicable/redundant/irrelevant equations and incomplete paths. Candidate relations are solver-capable relations for the generated topic/system; derivation-only canonical equations remain excluded until separately justified.
+- A submitted attempt's per-formula evidence classification (which selected equations receive success/failure evidence) must be deterministic and tested, especially for a partly correct but incomplete chain and wrong-order selections. This classification is separate from the still-blocked fractional evidence/exposure weight.
+
+**Study session persistence and recovery**
+- Use a dedicated versioned `localStorage` envelope, separate from the existing problem session and MCQ bank IndexedDB. It stores a frozen plan snapshot, materialized queue/order, cursor, activity statuses/outcomes, current activity ID, adapter snapshot, and checkpoint timestamp.
+- Materialize the queue once at session start and persist it. Do not reshuffle/recompute it after refresh. Store a reproducible seed for diagnostics, but the persisted queue is authoritative.
+- MCQ resume stores IDs and option permutation rather than bank contents. Problem resume links to the existing problem-session record. Equation-selection resume stores selected IDs/order and validator progress, not numeric solution values.
+- Restore an interrupted session as paused and require an explicit Resume / End choice. Timer state should restore without silently counting wall-clock time as mastery exposure. Elapsed-time accounting may use timestamps, but the mastery work clock remains learner-activity-based.
+- A corrupt/unsupported session envelope must be preserved for diagnostics or safely quarantined; never silently overwrite it with a fresh session. Provide an explicit discard/restart path.
+- Plan scopes are immutable snapshots. Missing source material should produce a recoverable unavailable activity, not a silently mutated plan.
+- Persist at meaningful state transitions and answer checkpoints. For any evidence-bearing activity that can be replayed after interruption, use idempotent evidence event IDs so persistence ordering cannot duplicate or lose evidence.
+
+**Design exit additions**
+- Prove exactly-once or explicitly documented at-most-once evidence behavior across refresh/crash boundaries for MCQ and equation-selection activities.
+- Test that standalone Problems/MCQ/Exam flows are unchanged, mixed MCQ completion returns to Study scheduler exactly once, and missing/deleted source recovery preserves the session queue.
+- Confirm problem completion/reveal/skip semantics and equation-selection partial-path evidence classification before implementation.
+
 ### Weighted formula-mastery integration — design note
 
 - Preserve existing direct problem attempts at weight 1.
