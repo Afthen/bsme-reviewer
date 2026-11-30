@@ -677,6 +677,8 @@ test("PV arbitrary irradiance profiles integrate with every supported quadrature
   );
   for (const method of Object.keys(QUADRATURE_RULES)) {
     const instance = topic.instantiate(count, method);
+    assert.equal(instance.equations.filter(equation => equation.id.startsWith("eq_solar_pv_dc_power_sample__")).length, count);
+    assert.ok(instance.equations.some(equation => equation.id === "eq_solar_pv_dc_power_sample__" + (count + 1)));
     for (const sys of ["SI", "US"]) {
       const state = instance.createSystem({
         sys,
@@ -692,6 +694,7 @@ test("PV arbitrary irradiance profiles integrate with every supported quadrature
       const irradiance = Array.from({ length: count + 1 }, (_, i) => state["G_" + (i + 1)]);
       assert.ok(Math.abs(state.E_gen - integrateUniform(ac, state.dt, method)) < Math.abs(state.E_gen) * 1e-10);
       assert.ok(Math.abs(state.H_solar - integrateUniform(irradiance, state.dt, method)) < Math.abs(state.H_solar) * 1e-10);
+      assert.ok(Math.abs(convertUnitValue(state.H_solar, state._u.H_solar, "kWh/m^2", DIMENSIONS.ENERGY_PER_AREA) - integrateUniform(samples, 0.25, method)) < 1e-9);
       assert.ok(Math.abs(state.E_gen - state.P_avg * state.t_sun) < Math.abs(state.E_gen) * 1e-10);
       assert.ok(Math.abs(state.E_rated - state.P_ac_rated * state.t_sun) < Math.abs(state.E_rated) * 1e-10);
       assert.ok(state.CF > 0 && state.CF <= 1);
