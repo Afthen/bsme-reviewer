@@ -169,6 +169,16 @@ test("Closed stress families align before derived decomposition across registere
   assert.deepEqual(result.failures, [], JSON.stringify(result.failures));
 });
 
+test("Percentage answers expressed as unitless ratios receive partial credit", () => {
+  const tolerance = 1e-4;
+  assert.equal(classifyAnswer(0.65, 65, tolerance, "%", null), "equivalent-unit");
+  assert.equal(classifyAnswer(65, 65, tolerance, "%", null), "correct");
+  assert.equal(classifyAnswer(0.64, 65, tolerance, "%", null), "incorrect");
+  assert.equal(classifyAnswer(0.65, 65, tolerance, "N", DIMENSIONS.FORCE), "incorrect");
+  assert.equal(classifyAnswer(0.65, 65, tolerance, "%", null, "ratio"), "equivalent-unit");
+  assert.equal(classifyAnswer(65, 0.65, tolerance, "ratio", null, "%"), "equivalent-unit");
+});
+
 test("Strict answer units reject numerically equivalent values entered in another unit", () => {
   const expectedKelvin = convertUnitValue(25, "°C", "K");
   const expectedAngularSpeed = convertUnitValue(1200, "rpm", "rad/s");
@@ -345,6 +355,28 @@ test("answer grading distinguishes exact, alternate-unit equivalent, and incorre
   assert.equal(classifyAnswer(1, 9.80665, 1e-6, "N", DIMENSIONS.FORCE), "equivalent-unit");
 });
 
+
+test("answer grading awards scale-equivalence partial credit across physical dimensions", () => {
+  const cases = [
+    { value: 100, candidate: "cm", target: "m", dimension: DIMENSIONS.LENGTH },
+    { value: 1, candidate: "bar", target: "kPa", dimension: DIMENSIONS.PRESSURE },
+    { value: 1, candidate: "lbm", target: "kg", dimension: DIMENSIONS.MASS }
+  ];
+  for (const item of cases) {
+    const expected = convertUnitValue(item.value, item.candidate, item.target, item.dimension);
+    assert.notEqual(expected, item.value, `${item.candidate} and ${item.target} must exercise a scale difference`);
+    assert.equal(
+      classifyAnswer(item.value, expected, 1e-5, item.target, item.dimension),
+      "equivalent-unit",
+      `${item.value} ${item.candidate} should earn partial credit against ${expected} ${item.target}`
+    );
+    assert.equal(
+      classifyAnswer(item.value, expected * 1.1, 1e-5, item.target, item.dimension),
+      "incorrect",
+      "same-dimensionality alone must not award credit when the converted value is wrong"
+    );
+  }
+});
 
 test("answer input accepts explicit compound units without leaking the matched unit", () => {
   assert.deepEqual(parseAnswerInput("7,000 gr/lbm"), { value: 7000, unit: "gr/lbm" });
