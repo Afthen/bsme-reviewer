@@ -780,3 +780,12 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #70 was retargeted from `refactor/pressure-vessel-si-projection` to `main`. Its exact head remains `403e073d108fbaaedd830ab6c6dbba0aec78b878`; current comparison to main is three files (cylinder system, sphere system, system contract tests). Its earlier targeted/full CI runs #46383474097 and #46383286449 were successful on the stacked base. Retargeted-base CI must be checked again before merge.
 - The reason for preserving #70: #53's canonical-SI projection by itself would collapse previously distinct US source cases into SI source values. #70 explicitly restores independent US source dimensions, pressures, and material inputs while calculating each case in canonical SI. The combined result, not #53 alone, preserves the intended physical scenarios.
 - Main is now at `6c70ee90729213e1d19978d90ad9d15e6b787689`. Post-merge CI for the preceding #58 integration was still running at last check; the #53 merge also requires exact-main full verification.
+
+
+## PR #70 retarget verification — 2026-11-30
+
+- PR #53 is merged; PR #70 is now based on `main` at `6c70ee90729213e1d19978d90ad9d15e6b787689`. Its diff remains exactly the three intended files: cylinder system, sphere system, and topic system contract tests. The updated PR metadata reports mergeable.
+- The previous #70 head's tests passed on its stacked base, but base retargeting required fresh exact-head validation. To trigger the repository's synchronize CI path without changing source content, an empty verification commit was added: `5ab3ee2afb6a48e46f5e256118bdc10d53f43f65` (parent `403e073d108fbaaedd830ab6c6dbba0aec78b878`, same tree). No source files changed.
+- PR #72 mandatory logging documentation CI run #46389940185 completed successfully (targeted success; full success). The latest archive update triggered an archive PR run, which is not a merge target; archive branch remains one-file-only.
+- Main CI for #58's merge was cancelled when #53 was merged; new exact-main runs #46390624821 and #46390625951 were in progress for main SHA `6c70ee90729213e1d19978d90ad9d15e6b787689`. Continue monitoring them.
+- PR #70's fresh CI run for head `5ab3ee2afb6a48e46f5e256118bdc10d53f43f65` had not appeared immediately after the push; poll Actions and do not merge until the exact-head full/targeted checks are terminal green.
