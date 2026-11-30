@@ -24,6 +24,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Generate topic and equation registries
+        run: npm run gen:registry
       - run: npm test
       - name: Remove build-only dependencies and temporary test output
         run: rm -rf node_modules tmp
