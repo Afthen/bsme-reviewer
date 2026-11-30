@@ -961,3 +961,34 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #65's original stacked branch included unfinished torsional ancestry, so it was closed as superseded and must not be merged. Its benchmark deliverables were recreated on clean main-based PR #76, branch `perf/benchmark-baseline-main`, head `493afede65eccc7c315dc2626ef43106d1125281`. It preserves Node >=24 and adds only benchmark docs, package script, and benchmark script. Exact-head full workflow #46403560337 was in progress.
 - PR #66's original stacked branch also depended on unfinished torsional ancestry, so it was closed as superseded. Its constant-classification deliverables were recreated on clean main-based PR #77, branch `feat/constant-classification-main`, head `6fbd344396eb4f596cfc1c825585503107d748bd`. The generator patch was layered onto current main so physical-domain checks remain intact; schema metadata and tests were ported. Targeted run #46403477462 passed; exact-head full run #46403660386 was in progress.
 - Do not merge the old PR #65/#66 branches. The new clean PRs #76/#77 are the intended integrations.
+
+
+## Parallel PR verification cadence and aggregates handout status — 2026-11-30
+
+### User's updated merge protocol
+
+- Each completed PR must receive its own final full repository verification on the exact head SHA; the PR full CI job is `npm run audit`. Merge only after that run reaches terminal success.
+- Independent PRs may run their full suites concurrently. After a merge, allow the normal main-branch full verification to run, but do not wait for it before merging another dependency-ready PR whose own exact-head full run is green.
+- Monitor main runs; if one later fails and indicates an integration regression/shared failure, pause affected merges and fix the root cause. Once the PR queue is drained, let the latest main full verification finish and confirm green.
+- This rule was documented in PR #78, branch `docs/parallel-pr-verification-cadence`, head `e87e02ff48d65cbb9cf4cd082ea30318039cdf1f`; its full CI #46404945179 was in progress at last inspection.
+- User also reiterated that merged source branches should be pruned. Safe deletion requires confirming the actual merge target and checking that no open PR or stacked branch uses the branch. The connected GitHub tools expose no delete-ref action; do not fake deletion by moving refs. Use Git CLI/manual GitHub branch deletion for verified candidates.
+
+### Aggregates quiz-bee handout status
+
+- `pending-aggregates-quiz-bee` remains protected/read-only. Compared with current main `d2f8dc8fdb340d4b5001a12deba7632cbcb2d97d`, its only diff is exactly 35 added PDF files under `pending aggregates quiz bee/`; it changes no application, documentation, or workflow files. The other code/docs visible in its tree are inherited from its parent snapshot, not new handout-branch changes.
+- The 35 PDFs cover Algebra (7), AggregatES 2023 typewritten Q&A, Analytic Geometry (3), Differential Calculus sets and solutions, Integral Calculus sets, Engineering Economics (3), plane/spherical trigonometry, plane/solid geometry, Surveying (4), and Transportation Engineering.
+- There is no recorded extraction, deduplication, topic mapping, solution verification, or curriculum integration yet. It is a source archive, not an in-progress topic implementation. Do not merge or modify this branch.
+
+### PR verification and integrations
+
+- PR #61 ratio-to-percent partial credit: exact head `ccae154906b00f6d7c52a72b8efa05f02b34ff40`, full and targeted jobs passed in #46403820540; merged to main as `691941cf38a614ef9aaf6d18700eb4c641793942` without waiting for main's post-merge workflow.
+- PR #77 constant/sampled-parameter classification: exact head `6fbd344396eb4f596cfc1c825585503107d748bd`, full job passed in #46403660386; merged to main as `d2f8dc8fdb340d4b5001a12deba7632cbcb2d97d` without waiting for main's post-merge workflow.
+- PR #76 benchmark baseline: exact prior head `493afede65eccc7c315dc2626ef43106d1125281` had full CI #46403560337 success. It was reconciled with the current main tree; new head `b92c69b8386c3447b850331c67056d0b713fa0fa`, 2 commits ahead / 0 behind main, only three intended files. A fresh exact-head full verification is required before merge.
+- PR #64 variable-aware partial credit: exact head `66b5ccfcd4c5897620859cddf35a06235b39af62`, targeted and full jobs passed in #46404092280; it is still stacked on the now-merged PR #61 and must be retargeted to main and rechecked for a focused diff before merge.
+- PR #62 portable mastery merge full run #46404609105 was in progress. PR #63 mastery transfer UI full run #46404169208 was in progress; #63 remains stacked on #62.
+- Current main: `d2f8dc8fdb340d4b5001a12deba7632cbcb2d97d`. Recent workflow snapshot: #46405147641 perf/benchmark-baseline-main/pull_request in_progress/pending; #46405078979 main/push in_progress/pending; #46405078838 main/push in_progress/pending; #46405059579 main/push completed/cancelled; #46405059557 main/push completed/cancelled; #46404945179 docs/parallel-pr-verification-cadence/pull_request in_progress/pending; #46404927030 docs/parallel-pr-verification-cadence/pull_request completed/cancelled; #46404609105 feat/portable-mastery-merge/pull_request in_progress/pending; #46404219334 conversation/continuous-improvement/pull_request completed/success; #46404169208 ux/mastery-transfer-dialog/pull_request completed/success.
+
+### Branch cleanup
+
+- Protected: `main`, `conversation/continuous-improvement`, `pending-aggregates-quiz-bee`, and all active PR head/base branches.
+- Delete only after a PR is merged into the intended target and no active stack depends on the branch. The branch delete operation is unavailable in the connected GitHub toolset; safe candidates must be pruned through Git CLI/GitHub UI and confirmed absent afterward.
