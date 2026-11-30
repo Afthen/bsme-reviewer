@@ -95,6 +95,15 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 - Keep activity adapters thin; each activity serializes only its resumable state and reports a normalized completion result. MCQ state should persist question IDs/answers rather than duplicate whole imported banks; custom bank content remains in IndexedDB. Keep generated problem state in its existing versioned problem-session format and link it from the orchestrator.
 - Session summary reports completed activities and accuracy by type; formula mastery and MCQ mastery remain separately calculated. Equation-selection evidence needs an explicit policy and must not silently be counted as full numeric problem-solving mastery.
 
+
+
+**Remaining UX/scheduler decisions to resolve before implementation:**
+- Granularity of mixed practice: alternate after every MCQ question, or after short MCQ blocks? Existing MCQ Study Mode is question-at-a-time inside a batch, while problem generation is naturally one multi-step problem per activity. A short block may avoid excessive context switching; per-question interleaving is more cohesive but requires a deeper MCQ adapter.
+- Equation-selection interaction: choose equations in order (recommended because the learner must understand prerequisites), or choose an unordered set and let the app order it. Mobile interaction should use tap-to-add/remove and simple reorder controls rather than relying on drag-only gestures.
+- Feedback timing: immediate validation after each selected equation versus submit-the-whole-chain. A useful compromise is immediate applicability feedback with optional hints, but defer revealing the full solution until the student requests it or finishes.
+- Recognition evidence: keep equation-selection attempts in a distinct recognition ledger, or allow them to contribute a defined fractional amount to formula mastery. Recommendation: separate evidence first; do not conflate formula recognition with numerical problem-solving skill.
+- Session recipes: candidate presets are Balanced Mix, Problem Focus, MCQ Focus, Equation Selection, and a customizable recipe. A lesson preset may arrange activities as recall → equation choice → numerical application; presets must remain optional and editable.
+
 **Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
 
 ## In progress
