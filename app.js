@@ -49,6 +49,12 @@ const masteryFor = _topic => {
   return lookup;
 };
 const topicMasteryDetailsFor = _topic => equation => getMasteryDetails(equation);
+function markAppPerformance(name) {
+  if (typeof performance !== "undefined" && typeof performance.mark === "function") {
+    performance.mark(`bsme:${name}`);
+  }
+}
+
 let equationManifest = TOPIC_EQUATION_MANIFEST;
 let equationManifestPromise = null;
 let masteryModelHasFullInventory = equationManifest.length > 0;
@@ -59,6 +65,8 @@ async function ensureEquationManifest() {
   if (equationManifest.length > 0) {
     configureMasteryModel(equationManifest);
     masteryModelHasFullInventory = true;
+    markAppPerformance("equation-manifest-ready");
+    markAppPerformance("topic-tree-ready");
     return equationManifest;
   }
   if (!equationManifestPromise) {
@@ -72,6 +80,8 @@ async function ensureEquationManifest() {
         selectedTopicIds,
         getMastery: equation => getMasteryDetails(equation)
       });
+      markAppPerformance("equation-manifest-ready");
+      markAppPerformance("topic-tree-ready");
       return equationManifest;
     }).finally(() => {
       equationManifestPromise = null;
@@ -799,6 +809,7 @@ function applyAppMode(mode) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  markAppPerformance("app-init-start");
   const themeToggle = document.getElementById("theme-toggle");
   if (themeToggle) initializeThemeController({ button: themeToggle });
   if (masteryModelHasFullInventory) configureMasteryModel(equationManifest);
@@ -806,6 +817,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const savedStudy = loadStudySession();
   if (savedStudy.success && savedStudy.state.status === "paused") studyState = savedStudy.state;
   customMcqManifests = await listCustomManifests();
+  markAppPerformance("custom-mcq-manifests-ready");
   initDropdownShell();
   initSidebarView([], () => 0, []);
   document.addEventListener("bsme:sidebar-opened", () => {
@@ -820,6 +832,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     getMastery: (relation, topic) => getMasteryDetails(relation, topic),
     onSelectionChange: onTopicSelectionChange
   });
+  markAppPerformance("topic-tree-initialized");
   setupHeaderActions();
 
   document.querySelectorAll("#app-mode-switch .mode-switch-btn").forEach(btn => {
@@ -882,6 +895,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   applyAppMode(appMode);
+  markAppPerformance("app-ready");
+  document.dispatchEvent(new Event("bsme:app-ready"));
 });
 
 async function onTopicSelectionChange(ids = []) {
