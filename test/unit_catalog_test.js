@@ -92,7 +92,7 @@ test("Fathom is a registered US length unit with exact international-foot conver
   const plural = getUnitAtomBag("fathoms");
   for (const bag of [symbol, singular, plural]) {
     assert.equal(bag.isUnknown, false);
-    assert.ok(isDimEqual(bag.dimMap, DIMENSIONS.LENGTH));
+    assert.ok(isDimEqual(bag.dimMap, getUnitAtomBag("m").dimMap));
     assert.equal(bag.scale, 1.8288);
   }
 
