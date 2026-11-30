@@ -5,6 +5,7 @@ import { renderStudySetupView } from "../src/ui/study_setup_view.js";
 class FakeClassList {
   constructor() { this.values = new Set(); }
   add(value) { this.values.add(value); }
+  remove(value) { this.values.delete(value); }
   toggle(value, force) {
     const active = force === undefined ? !this.values.has(value) : Boolean(force);
     if (active) this.values.add(value);
