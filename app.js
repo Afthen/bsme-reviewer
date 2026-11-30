@@ -19,16 +19,16 @@ import {
 } from "./src/mastery/index.js";
 import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/problem_view.js";
 import {
-  saveProblemSession, restoreProblemSession, clearProblemSession
+  saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY
 } from "./src/core/problem_session.js";
-import { renderMcqSets, getCurrentMcqSetId, startMcqStudyActivity, cancelMcqStudyActivity } from "./src/ui/mcq_view.js";
+import { renderMcqSets, getCurrentMcqSetId, startMcqStudyActivity, cancelMcqStudyActivity, getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT } from "./src/ui/mcq_view.js";
 import { initSidebarView } from "./src/ui/sidebar_view.js";
 import { updateMcqMasterySidebar } from "./src/ui/mcq_mastery_sidebar.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState,
   getCurrentStudyActivity, completeStudyActivity, finishStudySession,
-  saveStudySession
+  checkpointStudyActivity, loadStudySession, resumeStudySession, saveStudySession
 } from "./src/core/study_session.js";
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
@@ -348,9 +348,14 @@ async function renderCurrentStudyActivity() {
     }
     studyActivePanel = "view-mcq";
     setActivePanel("view-mcq");
-    startMcqStudyActivity([bank], activity.blockSize, result => {
+    const onComplete = result => {
       completeCurrentStudyActivity(result.status === "skipped" ? "skipped" : "completed", result);
-    });
+    };
+    const savedSnapshot = studyState.currentActivityState?.activityId === activity.activityId
+      ? studyState.currentActivityState.mcq
+      : null;
+    if (savedSnapshot) restoreMcqStudyActivity([bank], savedSnapshot, onComplete);
+    else startMcqStudyActivity([bank], activity.blockSize, onComplete);
     return;
   }
 
@@ -360,9 +365,26 @@ async function renderCurrentStudyActivity() {
     completeCurrentStudyActivity("skipped", { reason: "missing-topic" });
     return;
   }
-  currentProblem = generateProblem(currentTopic, masteryFor(currentTopic), {
+  const hasMatchingCheckpoint = studyState.currentActivityState?.activityId === activity.activityId;
+  const restoredProblem = hasMatchingCheckpoint
+    ? restoreProblemSession([currentTopic], [activity.topicId], undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY)
+    : null;
+  currentProblem = restoredProblem?.problem || generateProblem(currentTopic, masteryFor(currentTopic), {
     generationProfile: studyState.plan.generationProfile
   });
+  if (!restoredProblem) {
+    saveProblemSession(currentTopic.id, currentProblem, undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY);
+  }
+  const checkpoint = checkpointStudyActivity(studyState, {
+    activityId: activity.activityId,
+    topicId: currentTopic.id,
+    hasProblemSnapshot: true,
+    selectedEquationIds: hasMatchingCheckpoint
+      ? (studyState.currentActivityState?.selectedEquationIds || [])
+      : []
+  });
+  if (checkpoint.success) studyState = checkpoint.state;
+  persistStudyState();
 
   if (activity.type === "problem") {
     studyActivePanel = "view-problem";
@@ -635,6 +657,8 @@ function applyAppMode(mode) {
 document.addEventListener("DOMContentLoaded", async () => {
   if (masteryModelHasFullInventory) configureMasteryModel(equationManifest);
   loadMastery();
+  const savedStudy = loadStudySession();
+  if (savedStudy.success && savedStudy.state.status === "paused") studyState = savedStudy.state;
   customMcqManifests = await listCustomManifests();
   initDropdownShell();
   initSidebarView([], () => 0, []);
@@ -663,9 +687,30 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.addEventListener(PROBLEM_SESSION_CHANGED_EVENT, () => {
     if (appMode === "problems" && currentTopic && currentProblem) {
       saveProblemSession(currentTopic.id, currentProblem);
-    } else if (appMode === "study" && studyCurrentActivity?.type === "problem" && currentProblem) {
+    } else if (appMode === "study" && studyCurrentActivity &&
+        ["problem", "equation-selection"].includes(studyCurrentActivity.type) && currentTopic && currentProblem) {
+      saveProblemSession(currentTopic.id, currentProblem, undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY);
+      const checkpoint = checkpointStudyActivity(studyState, {
+        activityId: studyCurrentActivity.activityId,
+        topicId: currentTopic.id,
+        hasProblemSnapshot: true
+      });
+      if (checkpoint.success) studyState = checkpoint.state;
+      persistStudyState();
       updateProblemContinueButton();
     }
+  });
+
+  document.addEventListener(MCQ_STUDY_STATE_CHANGED_EVENT, () => {
+    if (appMode !== "study" || studyCurrentActivity?.type !== "mcq" || !studyState) return;
+    const snapshot = getMcqStudySnapshot();
+    if (!snapshot) return;
+    const checkpoint = checkpointStudyActivity(studyState, {
+      activityId: studyCurrentActivity.activityId,
+      mcq: snapshot
+    });
+    if (checkpoint.success) studyState = checkpoint.state;
+    persistStudyState();
   });
 
   document.addEventListener(MASTERY_CHANGED_EVENT, async () => {
