@@ -16,7 +16,12 @@ const CONTRAST_PAIRS = Object.freeze([
   ["--button-primary-text", "--button-primary-bg", 4.5],
   ["--danger-contrast-text", "--danger", 4.5],
   ["--text", "--success-surface", 4.5],
-  ["--text", "--danger-surface", 4.5]
+  ["--text", "--danger-surface", 4.5],
+  ["--text", "--warning-surface", 4.5],
+  ["--accent-math", "--accent-surface", 4.5],
+  ["--success", "--success-surface", 4.5],
+  ["--danger", "--danger-surface", 4.5],
+  ["--warning", "--warning-surface", 4.5]
 ]);
 
 export function parseHexColor(value) {
