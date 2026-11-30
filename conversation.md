@@ -1241,3 +1241,9 @@ Continue the unified-study architecture design before the whole-app optimization
 - Node.js v24 test runner: process isolation, per-file concurrency, and per-file/per-test timing events: https://nodejs.org/download/release/v24.22.1/docs/api/test.html
 - GitHub Actions concurrency and cancellation semantics: https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
 - GitHub-hosted runner specifications: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+
+### CI-003 PR #83 review finding — typed minimum-depth failure (2026-11-30)
+
+- PR #83 (`feat/study-equation-exercise`, head `37f3f5faa987e0e020e3d8b9fc5e1e21cf42db0f`) passed its current full workflow (#46433379934: 763 passed / 0 failed), but source review found a missing regression in the new hard-depth failure contract.
+- `generateAutonomousProblem()` returns `null` when it cannot find a path satisfying `minimumSteps`; `buildProblemOnce()` propagates that `null`. In `generateProblem()`, `depthMisses` increments only when a non-null problem has too few solution steps. Therefore the normal no-eligible-path case leaves `depthMisses === 0` and falls through to a generic error instead of the documented `ProblemGenerationDepthError` after the bounded draw budget.
+- Posted a PR review comment anchored at `src/core/problem_gen.js:637` (review ID `6114043789`). Requested a `generateProblem()`-level regression for a topic unable to satisfy the requested depth and typed failure after the bounded retry budget. PR remains draft; do not merge until fixed and reverified.
