@@ -22,7 +22,7 @@ _Empty — latest batch processed 2026-12-01._
 | 2a | CI-018 — Constraint-aware neatification | DONE | PRs #98/#99/#101 merged; final main CI #46525352865 and Pages #46525352898 passed |
 | 2b | CI-019 — XMB constellation UI | DONE | PR #100 merged as `a4a4fb47`; exact full CI #46524322842, main CI #46524618258, Pages #46524618219 passed |
 | 2c | CI-020 — Fathom unit registry | DONE | PR #102 merged as `b31e86d8`; exact full CI #46525007258, main CI #46525352865, Pages #46525352898 passed |
-| 1a | CI-021 — Classroom readiness: UI/UX, performance, Machine Design correctness | WAITING | PR #104 exact head `953bc7b2`; targeted #46531225219 (480 passed) and browser #46531225252 green; final full suite #46531440649 running |
+| 1a | CI-021 — Classroom readiness: UI/UX, performance, Machine Design correctness | WAITING | PR #104 squash-merged as `8a5e323f`; exact PR full #46531440649 (835 tests + 16 matrix shards) green, targeted #46531225219 (480/0), browser #46531749103 green; post-merge main full #46531969821, Pages #46531969799, and browser #46531969756 running |
 | 5 | CI-003 — Unified Study experience | DONE | PR #91 merged; exact full CI and post-merge main CI/Pages passed |
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
