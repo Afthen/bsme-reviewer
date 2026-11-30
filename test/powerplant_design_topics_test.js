@@ -92,7 +92,8 @@ test("The unit model distinguishes molar amount, molar flow, molar mass, and spe
   assert.equal(molarMass.dimMap.N, -1);
   for (const unit of [
     "kJ/(kg*ΔK)", "Btu/(lb_m*Δ°R)", "J/(kg*ΔK)",
-    "ft^2/(s^2*Δ°R)", "Btu/(h*ft^2)", "slug/ft^3", "slug/s", "boiler_hp"
+    "ft^2/(s^2*Δ°R)", "Btu/(h*ft^2)", "W/(m^2*K^4)",
+    "Btu/(h*ft^2*°R^4)", "slug/ft^3", "slug/s", "boiler_hp"
   ]) {
     assert.equal(getUnitAtomBag(unit).isUnknown, false, unit);
   }
