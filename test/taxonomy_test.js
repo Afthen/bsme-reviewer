@@ -20,6 +20,7 @@ import {
   configureMasteryModel,
   configureMasteryPool,
   recordAttempt,
+  recordEquationSelectionAttempt,
   getDecayedMastery,
   getMasteryDetails,
   loadMastery,
@@ -587,4 +588,58 @@ test("partial-attempt classification survives mastery export and import", () => 
   assert.equal(restored.attempts, 1);
   assert.equal(restored.partialAttempts, 1);
   assert.equal(restored.failures, 0.5);
+});
+
+
+test("equation-selection evidence and material-work exposure both use phi(-2)", () => {
+  const topic = { id: "equation_selection_weight_topic", equations: [easy, hard] };
+  configureMasteryModel([topic]);
+  const scale = configureMasteryPool([topic]);
+  localStorage.clear();
+  loadMastery();
+
+  const expectedFullExposure = formulaComplexity(easy) /
+    (scale.materialMass * scale.meanComplexity);
+  const before = getMasteryWorkClock();
+  assert.equal(recordEquationSelectionAttempt(easy, true, { eventId: "study:s1:a1:attempt1:eq_easy" }), true);
+
+  const details = getMasteryDetails(easy, topic);
+  assert.equal(details.attempts, 1);
+  assert.equal(details.successes, phi(-2));
+  assert.equal(details.failures, 0);
+  assert.equal(details.equationSelectionAttempts, 1);
+  assert.equal(details.equationSelectionSuccesses, 1);
+  assert.equal(details.equationSelectionFailures, 0);
+  assert.ok(Math.abs(getMasteryWorkClock() - before - expectedFullExposure * phi(-2)) < 1e-12);
+
+  const afterFirst = getMasteryWorkClock();
+  assert.equal(recordEquationSelectionAttempt(easy, true, { eventId: "study:s1:a1:attempt1:eq_easy" }), false);
+  assert.equal(getMasteryWorkClock(), afterFirst, "replayed evidence must not advance work a second time");
+  assert.equal(getMasteryDetails(easy, topic).attempts, 1);
+});
+
+test("equation-selection failures add phi(-2) failure mass and source attribution", () => {
+  const topic = { id: "equation_selection_failure_topic", equations: [easy, hard] };
+  reset([topic]);
+
+  assert.equal(recordEquationSelectionAttempt(easy, false, { eventId: "study:s2:a1:attempt1:eq_easy" }), true);
+  const details = getMasteryDetails(easy, topic);
+  assert.equal(details.attempts, 1);
+  assert.equal(details.successes, 0);
+  assert.equal(details.failures, phi(-2));
+  assert.equal(details.equationSelectionAttempts, 1);
+  assert.equal(details.equationSelectionSuccesses, 0);
+  assert.equal(details.equationSelectionFailures, 1);
+});
+
+test("equation-selection event IDs survive version-5 export/import and remain idempotent", () => {
+  const topic = { id: "equation_selection_export_topic", equations: [easy] };
+  reset([topic]);
+
+  const eventId = "study:s3:a2:attempt1:eq_easy";
+  assert.equal(recordEquationSelectionAttempt(easy, true, { eventId }), true);
+  const exported = exportMasteryJSON();
+  assert.equal(importMasteryJSON(exported).success, true);
+  assert.equal(recordEquationSelectionAttempt(easy, true, { eventId }), false);
+  assert.equal(getMasteryDetails(easy, topic).attempts, 1);
 });
