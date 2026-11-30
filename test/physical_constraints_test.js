@@ -78,3 +78,31 @@ test("domain inspection rejects non-finite values and respects inclusive bounds"
   assert.equal(inspectPhysicalDomain(-0.001, meta, "mm").reason, "below-minimum");
   assert.equal(inspectPhysicalDomain(Infinity, meta, "mm").reason, "not-finite");
 });
+
+test("shared mechanics schemas enforce positive material properties and section geometry", async () => {
+  const { STRESS_BASE_VARS } = await import("../src/topics/machine_design/common/stress_base_schema.js");
+  for (const key of ["A", "E", "G", "I", "J", "c", "Z", "S_y", "S_ut", "S_e", "sigma_allow", "n_s"]) {
+    assert.ok(STRESS_BASE_VARS[key].domain, `${key} must declare its physical domain`);
+    assert.equal(STRESS_BASE_VARS[key].domain.minInclusive, false);
+  }
+  assert.equal(inspectPhysicalDomain(-1, STRESS_BASE_VARS.E, "GPa").reason, "below-minimum");
+  assert.equal(inspectPhysicalDomain(0.3, STRESS_BASE_VARS.nu, "dimless"), null);
+  assert.equal(inspectPhysicalDomain(0.5, STRESS_BASE_VARS.nu, "dimless").reason, "above-maximum");
+});
+
+test("shared gear and vessel schemas reject nonphysical dimensions and tooth counts", async () => {
+  const { BASE_GEAR_VARS } = await import("../src/topics/machine_design/common/gear_base_schema.js");
+  const { PRESSURE_VESSEL_BASE_VARS } = await import("../src/topics/machine_design/common/pressure_vessel_base_schema.js");
+  assert.equal(inspectPhysicalDomain(24, BASE_GEAR_VARS.T_1, "teeth"), null);
+  assert.equal(inspectPhysicalDomain(24.5, BASE_GEAR_VARS.T_1, "teeth").reason, "must-be-integer");
+  assert.equal(inspectPhysicalDomain(0, PRESSURE_VESSEL_BASE_VARS.t, "mm").reason, "below-minimum");
+  assert.equal(inspectPhysicalDomain(0, PRESSURE_VESSEL_BASE_VARS.c_a, "mm"), null);
+});
+
+test("psychrometric domains reject impossible absolute temperatures and negative humidity ratios", async () => {
+  const { HVAC_BASE_VARS } = await import("../src/topics/hvac/common/hvac_base_schema.js");
+  assert.equal(inspectPhysicalDomain(-273, HVAC_BASE_VARS.t_db, "°C"), null);
+  assert.equal(inspectPhysicalDomain(-273.16, HVAC_BASE_VARS.t_db, "°C").reason, "below-minimum");
+  assert.equal(inspectPhysicalDomain(-0.001, HVAC_BASE_VARS.W, "dimless").reason, "below-minimum");
+  assert.equal(inspectPhysicalDomain(0, HVAC_BASE_VARS.W, "dimless"), null);
+});
