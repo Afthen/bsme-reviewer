@@ -1187,3 +1187,23 @@ Continue the unified-study architecture design before the whole-app optimization
 - Pure scheduler/state can be isolated from UI. Phase 3 will implement a versioned, deterministic, immutable materialized queue and state transitions in a new core module, with no `app.js` edits until adapters are ready.
 - Created three independent branches from main `3aa4c50116dbe08563d9302ef9e932da62f39b88`: `feat/study-equation-exercise`, `feat/study-weighted-mastery`, and `feat/study-session-core`. Task-board commit recording branch ownership: `29cf3053887ea51e4f57b834e64835a5da2f42fc`.
 - The existing test runner explicitly enumerates accepted test files in `scripts/run_tests.js`; new tests must be added to that list. The large graph/property suite lives in `test/run_test.js`, while focused mastery tests are in `test/mastery_selection_test.js` and `test/taxonomy_test.js`.
+
+### CI-003 phased implementation progress — PRs #83–#85 (2026-11-30)
+
+**Phase 1 — Equation-selection core (`feat/study-equation-exercise`, draft PR #83)**
+- Added `src/core/equation_path.js`: pure ordered relation-path validation, active-variant resolution, AST isolation checks, alternate-path acceptance, target dependency closure, and solver/assessability filtering. Added tests for multi-step and alternate paths, wrong order, duplicates, unknown/redundant/irrelevant equations, unreachable targets, multiple targets, variants, and non-isolatable relations.
+- Extended `generateProblem` with `generationProfile.minimumSteps` and `disableFading`; minimum depth is hard, bounded by the existing draw budget, and returns `ProblemGenerationDepthError` instead of silently downgrading. Public problem objects now expose `goalVar` and `targets`.
+- Early targeted CI found the original self-referential fixture was in fact isolatable under the CAS contract. Replaced it with the known non-invertible relation shape already used by `test/run_test.js`. Latest PR head `e11147c8654877c6524ac27fee587662595f990b`; latest run #748 is queued. Previous #737 and earlier heads failed only the obsolete fixture assertions; do not mark phase complete until latest targeted run is green.
+
+**Phase 2 — Weighted mastery (`feat/study-weighted-mastery`, draft PR #84)**
+- Added `recordEquationSelectionAttempt(target, success, { eventId })`; the fixed policy is private to the named API: `phi(-2)` success/failure evidence and `phi(-2)` work exposure. Direct `recordAttempt` remains full weight 1.
+- Added optional source-attribution counters and processed event IDs to v5 replica records, with additive validation and idempotent replay. `getMasteryDetails` exposes source totals. Preserved the exact five-key legacy flat mastery projection; the first targeted run caught that aggregate source fields had leaked into it, and this was corrected.
+- Follow-up audit found legacy migration and prerequisite evidence writes could overwrite optional source metadata; they now preserve counters and event IDs. A regression asserts ancestor evidence cannot erase the source counters or dedupe ledger. We also encapsulated the fixed factor so unrelated callers cannot supply arbitrary evidence/work weights.
+- Latest branch head `6c462c7ac32ec51c3a0b7db56b456b99737e7d3c`; run #741 pending. Run #739 is in progress on the preceding head; run #735 failed only the legacy flat-record exact-key assertion before the compatibility fix. Latest regression commit `a3faacb31a2a44661ce43f8ccd1f526adfc9702f` has run #740 superseded/cancelled; #741 currently targets `6c462c7`, so a new run for the newest commit is expected.
+
+**Phase 3 — Session core (`feat/study-session-core`, draft PR #85)**
+- Added `src/core/study_session.js`: Study plan and recipes, source-scoped deterministic queue materialization, linked bundle IDs, grouped adaptive ordering, immutable queue snapshots, pause/resume/checkpoint/complete/skip/early-end transitions, versioned localStorage persistence, paused restore, and explicit storage errors.
+- Added tests for exact recipe quotas, stable IDs, same-topic linked bundles, deterministic adaptive ordering, pause/resume, exactly-once completion, early end, corrupt queue edits, and last-known-good storage preservation.
+- Initial targeted run #736 passed. Subsequent hardening made queue validation linear-time, requires contiguous linked groups, preserves final-activity duplicate callback idempotency after the session is ended, and validates queue-to-plan scope/slot integrity. Latest run #744 is in progress.
+
+- Latest task-board checkpoint: `cbbbe99ced5b01e542c602d34c1d296f67bc0048`. The archive inbox was checked immediately after the task-board update and was empty.
