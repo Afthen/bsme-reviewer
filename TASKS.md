@@ -13,7 +13,7 @@ Keep this board short and scannable. Detailed design, investigation, and history
 
 ## User task inbox
 <!-- Read at every resumed session and immediately after every micro-task. Process entries, then remove them and preserve the result below. -->
-Blocker - recommendation accepted
+_Empty — latest batch processed 2026-12-01._
 
 ## Priority order
 
@@ -23,14 +23,14 @@ Blocker - recommendation accepted
 | 2 | CI-002 — Integration, repo audit, docs alignment | DONE | [Verification](conversation.md#priority-2-complete--post-merge-verification-green) |
 | 5 | CI-003 — Unified Study experience | DONE | PR #91 merged; exact full CI and post-merge main CI/Pages passed |
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
-| 5b | CI-012 — Equation-selection learner activity | DONE | Validator, terminal goal, and weighted mastery API exist; UI/adapter and end-to-end assessment remain |
-| 5c | CI-013 — Unit-conversion activity | IN PROGRESS | Separate unit-conversion mastery ledger approved; implement independently of formula and MCQ mastery | New Study activity using the registered unit/quantity model; define grading and mastery evidence |
+| 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
+| 5c | CI-013 — Unit-conversion activity | IN PROGRESS | PR #92; separate mastery ledger approved; implement ledger and complete Study integration |
 | 4 | CI-004 — Whole-app performance | WAITING | Begin after all priority-5 Study activities, including unit conversion, are complete |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
 ## Waiting
-- None currently recorded. Verify latest main full CI and Pages status before closing CI-003.
+- PR #92 exact-head full CI is pending after ready-for-review; targeted CI #46475770168 passed.
 
 ## Blocked
 - None.
