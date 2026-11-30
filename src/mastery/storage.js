@@ -11,6 +11,8 @@ export const STORAGE_KEY_MASTERY_VECTOR = "me_mastery_work_vector_v5";
 export const STORAGE_KEY_MASTERY_DEVICE = "me_mastery_device_v5";
 export const STORAGE_KEY_MCQ_REPLICAS = "me_mcq_replicas_v5";
 export const STORAGE_KEY_MCQ_MASTERY = "me_mcq_mastery";
+export const STORAGE_KEY_UNIT_CONVERSION_REPLICAS = "me_unit_conversion_replicas_v1";
+export const STORAGE_KEY_UNIT_CONVERSION_MASTERY = "me_unit_conversion_mastery_v1";
 export const STORAGE_KEY_LEGACY_MASTERY = "me_mastery_global";
 export const STORAGE_KEY_LEGACY_MASTERY_MIGRATION = "me_mastery_legacy_v4_migrated";
 
@@ -78,6 +80,18 @@ export function readMcqMasteryReplicas() {
 export function writeMcqMasteryReplicas(value) {
   getStorage().setItem(STORAGE_KEY_MCQ_REPLICAS, JSON.stringify(value || {}));
 }
+export function readUnitConversionReplicas() {
+  return readObject(STORAGE_KEY_UNIT_CONVERSION_REPLICAS);
+}
+export function writeUnitConversionReplicas(value) {
+  getStorage().setItem(STORAGE_KEY_UNIT_CONVERSION_REPLICAS, JSON.stringify(value || {}));
+}
+export function readUnitConversionMasteryStore() {
+  return readObject(STORAGE_KEY_UNIT_CONVERSION_MASTERY);
+}
+export function writeUnitConversionMasteryStore(value) {
+  getStorage().setItem(STORAGE_KEY_UNIT_CONVERSION_MASTERY, JSON.stringify(value || {}));
+}
 
 function validCounter(value) {
   return Number.isFinite(value) && value >= 0;
@@ -136,6 +150,100 @@ export function mergeReplicaSnapshots(current = {}, incoming = {}) {
   }
   return { success: true, value: merged };
 }
+export function validateUnitConversionReplicas(replicas) {
+  const externalIds = new Set();
+  return validReplicaMap(replicas, shard =>
+    shard && Number.isSafeInteger(shard.revision) && shard.revision >= 0 &&
+    shard.skills && typeof shard.skills === "object" && !Array.isArray(shard.skills) &&
+    Object.values(shard.skills).every(record =>
+      record && Array.isArray(record.events) &&
+      record.events.every(event => {
+        if (!event || typeof event.id !== "string" || !event.id ||
+            typeof event.deviceId !== "string" || !Number.isSafeInteger(event.revision) ||
+            event.revision < 1 || typeof event.success !== "boolean" ||
+            !validCounter(event.timestamp) || !validateWorkVector(event.causal) ||
+            typeof event.externalEventId !== "string" || !event.externalEventId ||
+            externalIds.has(event.externalEventId)) return false;
+        externalIds.add(event.externalEventId);
+        return true;
+      })
+    )
+  );
+}
+
+export function flattenUnitConversionReplicas(replicas = {}) {
+  const bySkill = new Map();
+  for (const shard of Object.values(replicas)) {
+    for (const [skillId, record] of Object.entries(shard.skills || {})) {
+      if (!bySkill.has(skillId)) bySkill.set(skillId, new Map());
+      const events = bySkill.get(skillId);
+      for (const event of record.events || []) {
+        const prior = events.get(event.id);
+        if (!prior || event.timestamp > prior.timestamp || (!prior.causal && event.causal)) {
+          events.set(event.id, event);
+        }
+      }
+    }
+  }
+  const result = {};
+  for (const [skillId, eventMap] of bySkill) {
+    const events = orderMcqEvents([...eventMap.values()]);
+    const successes = events.filter(event => event.success).length;
+    const failures = events.length - successes;
+    result[skillId] = {
+      attempts: events.length,
+      successes,
+      failures,
+      mastery: (successes + 1) / (events.length + 2),
+      lastAttemptAt: events.length ? events[events.length - 1].timestamp : 0
+    };
+  }
+  return result;
+}
+
+export function mergeUnitConversionReplicas(current = {}, incoming = {}) {
+  if (!validateUnitConversionReplicas(current) || !validateUnitConversionReplicas(incoming)) {
+    return { success: false, reason: "Invalid unit-conversion mastery replica snapshot" };
+  }
+  return mergeReplicaSnapshots(current, incoming);
+}
+
+export function appendUnitConversionMasteryAttempt(skillId, success, externalEventId) {
+  if (typeof skillId !== "string" || !skillId.trim() || typeof success !== "boolean") return false;
+  const replicas = readUnitConversionReplicas();
+  const eventKey = typeof externalEventId === "string" && externalEventId.trim()
+    ? externalEventId
+    : null;
+  if (eventKey && Object.values(replicas).some(shard =>
+    Object.values(shard.skills || {}).some(record =>
+      record.events.some(event => event.externalEventId === eventKey)
+    )
+  )) return { success: true, duplicate: true };
+
+  const deviceId = getMasteryDeviceId();
+  const shard = replicas[deviceId] || { revision: 0, skills: {} };
+  const record = shard.skills[skillId] || { events: [] };
+  const revision = shard.revision + 1;
+  const id = deviceId + ":" + revision;
+  const event = {
+    id,
+    deviceId,
+    revision,
+    causal: Object.fromEntries(
+      Object.entries(replicas).map(([sourceId, existing]) => [sourceId, existing.revision])
+    ),
+    externalEventId: eventKey || id,
+    success,
+    timestamp: Date.now() + revision / 1e6
+  };
+  shard.skills[skillId] = { events: [...record.events, event] };
+  shard.revision = revision;
+  replicas[deviceId] = shard;
+  writeUnitConversionReplicas(replicas);
+  writeUnitConversionMasteryStore(flattenUnitConversionReplicas(replicas));
+  return { success: true, duplicate: false, event };
+}
+
 export function mergeWorkVectors(current = {}, incoming = {}) {
   const merged = { ...current };
   for (const [deviceId, value] of Object.entries(incoming)) {
@@ -300,10 +408,10 @@ export function writeMasteryWorkClock(work) {
   return value;
 }
 
-/** Version 5 adds source-attributed snapshots for idempotent offline merging. */
+/** Version 6 adds an independent, source-attributed unit-conversion mastery ledger. */
 export function serializeMasteryPayload(masteryState, masteryWork = 0, extras = {}) {
   return JSON.stringify({
-    version: 5,
+    version: 6,
     exportedAt: new Date().toISOString(),
     deviceId: extras.deviceId || getMasteryDeviceId(),
     masteryWork,
@@ -311,7 +419,11 @@ export function serializeMasteryPayload(masteryState, masteryWork = 0, extras = 
     masteryReplicas: extras.masteryReplicas || readMasteryReplicas(),
     masteryWorkVector: extras.masteryWorkVector || readMasteryWorkVector(),
     mcqReplicas: extras.mcqReplicas || readMcqMasteryReplicas(),
-    mcqMastery: flattenMcqReplicas(extras.mcqReplicas || readMcqMasteryReplicas())
+    mcqMastery: flattenMcqReplicas(extras.mcqReplicas || readMcqMasteryReplicas()),
+    unitConversionReplicas: extras.unitConversionReplicas || readUnitConversionReplicas(),
+    unitConversionMastery: flattenUnitConversionReplicas(
+      extras.unitConversionReplicas || readUnitConversionReplicas()
+    )
   }, null, 2);
 }
 
@@ -357,12 +469,14 @@ export function parseMasteryPayload(jsonStr) {
       return { success: true, version: 4, newState, masteryWork, mcqMastery };
     }
 
-    if (data.version !== 5) {
+    if (data.version !== 5 && data.version !== 6) {
       return { success: false, reason: "Unsupported mastery model version" };
     }
+    const unitConversionReplicas = data.version === 6 ? data.unitConversionReplicas : {};
     if (!validateMasteryReplicas(data.masteryReplicas) ||
         !validateMcqReplicas(data.mcqReplicas) ||
         !validateWorkVector(data.masteryWorkVector) ||
+        !validateUnitConversionReplicas(unitConversionReplicas) ||
         typeof data.deviceId !== "string" || !data.deviceId.trim()) {
       return { success: false, reason: "Invalid or incomplete mergeable mastery data" };
     }
@@ -382,10 +496,11 @@ export function parseMasteryPayload(jsonStr) {
     }
     return {
       success: true,
-      version: 5,
+      version: data.version,
       masteryReplicas: data.masteryReplicas,
       masteryWorkVector: data.masteryWorkVector,
-      mcqReplicas: data.mcqReplicas
+      mcqReplicas: data.mcqReplicas,
+      unitConversionReplicas
     };
   } catch (error) {
     return { success: false, reason: error.message };
