@@ -16,14 +16,7 @@ This file is the user-facing task inbox and shared execution board for long-hori
 
 ## User task inbox
 
-<!-- Add new tasks below. Use stable IDs such as CI-001. Remove completed inbox lines and preserve their completion record under Done. -->
-Ill treat the `## User task inbox` as the place where I answer the questions written in `## Blocked`, as well as using `QUEUE: SYNC` as the commit message.
-
-For the fractional evidence weight, we can use phi^-2.
-
-Also, as I've said. Absolutely no messages should be written in the chat interface on chatgpt.com, only here.
-
-Change the rule such that whenever you see a `QUEUE: SYNC` commit, immediately switch to it after finishing the current micro task at hand
+<!-- Add new tasks or answers to Blocked here. Read at every resumed session. After applying an answer or completing a task, remove its line and preserve the decision/completion under Done or the relevant design section. Use QUEUE: SYNC for user-authored task-board updates. -->
 
 ## Priority-ordered portfolio
 
@@ -319,6 +312,8 @@ _No outstanding verification from PR #82; its post-merge main verification and d
 
 ## Done
 
+- **CI-003 evidence-weight decision (2026-11-30).** User selected the fractional formula evidence weight `phi(-2) = 1 / phi(2) ≈ 0.38196601125`. The remaining question is whether material-work exposure uses the same factor; task-board question commit: `323096f7280e2155a28f9e6b890a1200d9cfd33e`.
+- **Inbox response and communication rules (2026-11-30).** User designated the inbox as the place to answer Blocked questions, requested that project communications be routed to `conversation.md`/`TASKS.md` rather than chat, and changed `QUEUE: SYNC` handling to switch immediately after the current micro-task. These rules are now active; processed inbox lines were removed.
 - **Inbox maintenance rules (2026-11-30).** Added routine conversation-archive condensation/aggregation and clean-inbox completion handling. Removed both completed instructions from the intake area and preserved them as permanent process rules.
 - **CI-002 — Complete integration, full-repository audit, and documentation alignment.** PR #82 merge commit `359f282ba4faa851f7314dcff9760a22e61b23d9` passed post-merge main full verification #46415407912 (753 passed / 0 failed in 318.97 s; duplicate scan and dead-code audit succeeded) and Pages deployment #46415409219 succeeded.
 - **CI-001 — Audit retained unmerged/unproven branches.** Current main has no open PRs. `feat/alien-factor-exclusions` is fully behind main (0 unique commits); `feat/constant-parameter-classification` has no unique constants-registry/docs deliverable (those blobs are already on main; remaining branch differences are stale generator/test ancestry); `perf/reproducible-baseline-benchmarks` has its benchmark deliverables already integrated through PR #76/#81; `refactor/shafting-canonical-si` has its ASME shaft system already on main and its test file is an older subset of main's stronger contract coverage. None should be revived or merged. Preserve refs until safe branch cleanup is available.
@@ -353,7 +348,7 @@ When the user commits task-board changes, use this exact commit subject:
 
 `QUEUE: SYNC`
 
-Treat that commit subject as an explicit signal to re-read the latest task board and incorporate its changes at the next available work-cycle boundary. Also inspect the task board at the start of each resumed work session, even if that subject was not used.
+Treat that commit subject as an explicit signal to re-read the latest task board and switch to its updated tasks immediately after finishing the current micro-task at hand. Do not wait for a later work-cycle boundary. Also inspect the task board at the start of each resumed work session, even if that subject was not used.
 
 **Execution limitation:** GitHub commits do not independently wake or notify this chat agent. I can inspect and act on the commit when a conversation/work cycle is active; I cannot promise continuous background polling or immediate reaction between turns. The signal makes the intended handoff unambiguous once the next work cycle begins.
 
@@ -368,4 +363,4 @@ Use the same prefix and task ID for every blocking-question commit. The correspo
 
 ## Conversation continuity rule
 
-All substantive progress reports, findings, decisions, handoffs, and engineering-session messages are recorded in `conversation.md` on this branch. Keep chat updates to concise pointers or material user-facing decisions; do not rely on chat history as the project record. Do not voluntarily close an active work cycle while actionable repository work remains. When no safe action can proceed without user input, record the blocker in **Blocked**, continue independent work, and wait for the next user interaction. GitHub commits cannot run or wake this chat agent between active conversation turns.
+All substantive progress reports, findings, decisions, handoffs, and engineering-session messages are recorded in `conversation.md` on this branch. The user explicitly requests no progress/status/decision messages in the ChatGPT chat interface; route project communication through `conversation.md` and `TASKS.md`, and do not rely on chat history as the project record. Do not voluntarily close an active work cycle while actionable repository work remains. When no safe action can proceed without user input, record the blocker in **Blocked**, continue independent work, and wait for the next user interaction. GitHub commits cannot run or wake this chat agent between active conversation turns.
