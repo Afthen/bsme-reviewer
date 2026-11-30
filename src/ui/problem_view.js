@@ -450,8 +450,9 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
 
   const targetUnit = activeProblem.system._u?.[step.targetVar] || meta.unit || "";
   const answerClass = classifyAnswer(val, expected, tol, targetUnit, meta.dimension, submittedUnit);
-  const isCorrect = answerClass === "correct";
-  const isEquivalentUnit = answerClass === "equivalent-unit";
+  const variableResult = classifyVariableAnswer(parsedAnswer, step, activeProblem, tol);
+  const isCorrect = answerClass === "correct" && !parsedAnswer.variable;
+  const isEquivalentUnit = answerClass === "equivalent-unit" || Boolean(variableResult);
   inputEl.classList.remove("state-correct", "state-wrong", "state-partial", "shake-trigger");
 
   if (isCorrect) {
@@ -487,6 +488,26 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     step.draftValue = raw;
     step.partialAttempts = (step.partialAttempts || 0) + 1;
     inputEl.classList.add("state-partial");
+    if (variableResult) {
+      step.partialCredit = variableResult.credit;
+      const otherMeta = resolveMeta(variableResult.variable, activeProblem.varsDb);
+      const roleLabel = variableResult.role === "another-required" ? "another required variable"
+        : variableResult.role === "given" ? "a given in this problem"
+        : "a related variable not used in this problem";
+      const feedback = document.createElement("span");
+      feedback.className = "answer-feedback answer-feedback-partial";
+      feedback.textContent = `That value matches ${otherMeta.name || variableResult.variable} (${roleLabel}), not ${meta.name || step.targetVar}. Partial credit: ${(variableResult.credit * 100).toFixed(1)}%.`;
+      inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
+      inputEl.insertAdjacentElement("afterend", feedback);
+      inputEl.setAttribute("aria-describedby", feedback.id || "");
+    } else {
+      step.partialCredit = phi(-1);
+      inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
+      const feedback = document.createElement("span");
+      feedback.className = "answer-feedback answer-feedback-partial";
+      feedback.textContent = "The value is equivalent, but its unit scale differs from the requested unit.";
+      inputEl.insertAdjacentElement("afterend", feedback);
+    }
     if (step.systemEqIds) {
       step.systemEqIds.forEach(id => recordAttempt(id, false, topicScope, { partial: true }));
     } else {
