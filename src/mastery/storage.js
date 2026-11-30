@@ -316,6 +316,16 @@ export function parseMasteryPayload(jsonStr) {
     if (!Number.isFinite(vectorTotal) || vectorTotal < 0) {
       return { success: false, reason: "Invalid cumulative mastery-work vector" };
     }
+    for (const shard of Object.values(data.masteryReplicas)) {
+      for (const record of Object.values(shard.records)) {
+        for (const [sourceId, work] of Object.entries(record.lastWorkVector)) {
+          if (!Object.prototype.hasOwnProperty.call(data.masteryWorkVector, sourceId) ||
+              work > data.masteryWorkVector[sourceId]) {
+            return { success: false, reason: "Mastery evidence references an invalid work-clock snapshot" };
+          }
+        }
+      }
+    }
     return {
       success: true,
       version: 5,
