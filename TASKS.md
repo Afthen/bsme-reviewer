@@ -174,7 +174,7 @@ This keeps the default setup to scope → recipe → length → start, with adva
 
 ## In progress
 
-- **CI-003 — Unified study experience architecture.** Source audit and initial architecture decomposition are complete; continue the graph-path validator design, session state model, setup UX, and decision analysis before asking the user or implementing.
+- **CI-003 — Unified study experience architecture.** Source audit, activity/session model, graph-path validator, quick-start UX, and verification plan are prepared. Awaiting one product decision on how equation-selection evidence should affect mastery.
 
 ## Ready / next
 
@@ -187,7 +187,7 @@ _No outstanding verification from PR #82; its post-merge main verification and d
 
 ## Blocked
 
-_None currently recorded._
+- **CI-003 decision — Equation-selection mastery evidence.** Should selecting the correct equations/order contribute to formula mastery, or should it maintain a distinct equation-recognition mastery record? Recommendation: keep recognition evidence separate initially, then optionally use it as a secondary signal for adaptive session selection. Do not count equation recognition as full numerical problem-solving mastery without an explicit policy.
 
 ## Done
 
