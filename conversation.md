@@ -1082,3 +1082,12 @@ These choices close the other preliminary product questions without requiring a 
 - Canonical main protocol update: `1b0b27df6e9bcad95df3955c574128d822e86e10` (documentation-only; no tests run or required).
 - Re-read `TASKS.md`, `conversation.md`, and `docs/continuous-improvement-protocol.md` after changes. Confirmed the B decision, remaining 0.5-weight/exposure question, design defaults, archive-routing rule, no-voluntary-stop rule, and standardized `QUESTION: <TASK-ID> — <short decision>` convention are present.
 - CI-003 remains in progress with one explicit user decision under **Blocked**. No executable code or tests were changed. Next work can continue on the non-blocked activity/session adapter and persistence contract while awaiting the exact evidence/exposure fraction.
+
+## User task inbox processing — archive and intake maintenance (2026-11-30)
+
+Processed both entries from `## User task inbox`:
+
+1. **Routine conversation archive condensation:** established a recurring maintenance rule. Review the archive at every resumed session; consolidate after approximately 10 substantive new entries or 10,000 net new characters, whichever occurs first, and sooner if repetition harms navigation. Preserve active decisions, blockers, architecture invariants, unique findings, and exact verification evidence. Keep a concise current-state summary near the top and dated milestone detail below.
+2. **Remove completed inbox lines:** established inbox hygiene. Completed entries are removed from the intake area and preserved under `Done` with action/evidence; partially complete items stay visible or are promoted to tracked task sections.
+
+Both inbox lines were removed after their rules were propagated to `TASKS.md` and canonical `docs/continuous-improvement-protocol.md` on main. Task-board commit: `6e75ac76bbdbf82cc50b056a54754032ec14f03a`. Main protocol commit: `70b7e18faa8344d4d66b54cd4bd4dbddc4248a93`. These are documentation-only changes; no tests were run or required.
