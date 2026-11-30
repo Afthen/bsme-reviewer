@@ -1091,3 +1091,34 @@ Processed both entries from `## User task inbox`:
 2. **Remove completed inbox lines:** established inbox hygiene. Completed entries are removed from the intake area and preserved under `Done` with action/evidence; partially complete items stay visible or are promoted to tracked task sections.
 
 Both inbox lines were removed after their rules were propagated to `TASKS.md` and canonical `docs/continuous-improvement-protocol.md` on main. Task-board commit: `6e75ac76bbdbf82cc50b056a54754032ec14f03a`. Main protocol commit: `70b7e18faa8344d4d66b54cd4bd4dbddc4248a93`. These are documentation-only changes; no tests were run or required.
+
+## Study activity integration contract — source audit (2026-11-30, continued)
+
+### Source facts confirmed
+
+- The app shell currently has two persisted top-level modes (`problems` and `mcq`) and two fixed activity panels (`#view-problem`, `#view-mcq`). `problem_view.js` binds to fixed IDs within the problem panel; `mcq_view.js` renders its own `#mcq-stage` inside the MCQ panel. Neither renderer currently exposes a generic mount-root contract. This supports an additive Study mode that activates the existing panels through adapters before considering a broader renderer rewrite.
+- The problem view dispatches `bsme:problem-session-changed` on draft input, accepted answers, and revealed steps. `app.js` persists the active generated problem from that event. Non-faded solution steps expose `isAnswered`; reveals also mark a step answered and currently record failure evidence. The Study adapter can detect completion when every non-faded step is answered, but must report reveals distinctly and never convert skip/abandon into failure evidence.
+- The existing Generate Next Problem button is bound by `app.js` to `generateNewProblem()`. In Study mode that action needs an explicit activity callback to advance the orchestrator; standalone Problems mode must keep its existing action.
+- MCQ Study mode can start pre-materialized blocks through `startNewMcqBatch(customItems)`. Its last Next action calls `finishSession()`, which unconditionally renders the standalone MCQ summary. There is no completion callback. Add an explicit mixed-session completion hook while preserving the standalone summary/retry flow.
+- MCQ Study records question mastery immediately on option selection (`recordQuestionAttempt`), not when the block summary is shown. The mixed adapter must preserve that timing and avoid replaying mastery when restoring an answered question. Exam mode remains standalone in the first integration.
+- `buildSessionItems` shuffles option order while deriving the correct letter. A compact resumable block should persist stable bank/question IDs plus the option permutation and answer state, then reconstruct content from repository/IndexedDB. It should not duplicate imported bank contents.
+- MCQ event IDs are currently generated from device/revision, with no caller-provided idempotency key. A crash between mastery write and session checkpoint could lose or duplicate an attempt during recovery. A robust resume guarantee needs stable activity/question attempt IDs accepted by the MCQ storage append path and deduplicated across retries.
+- `problem_session.js` is versioned and persists the full current problem including solution progress; Study state should reference this existing record rather than copy the graph into its own queue. The Study envelope needs its own version, immutable plan/scope snapshot, materialized queue, cursor, outcomes, current adapter snapshot, and recoverable status.
+- A session queue must be materialized once and treated as authoritative after refresh. Store stable source identities and activity IDs; don't reshuffle/recompute the queue on resume. Restore interrupted sessions paused and require explicit Resume / End. Missing/deleted custom banks must produce an explicit recovery path without silently deleting the activity.
+
+### Adapter contract now captured in TASKS.md
+
+- Lifecycle: `prepare`, `mount`, `snapshot`, `pause`, `resume`, `dispose`; callbacks `onProgress`, `onComplete`, `onSkip`. The orchestrator alone advances the queue; adapter completion must be idempotent.
+- Normalized outcomes retain activity type and native metrics. Do not average problem-step, MCQ-question, and equation-path scores into one synthetic percentage.
+- Problem adapter links to existing problem persistence and completion state; MCQ adapter wraps short Study blocks with a completion callback and ID-based restore; equation-selection adapter owns ordered picks and pure graph validation.
+- The dedicated Study session envelope is separate from problem localStorage state and MCQ IndexedDB banks. Evidence-bearing activities need idempotent event IDs before the product can promise exact recovery semantics.
+- The equation validator should reuse the solver's active SI/US variant resolution and AST `isolateVariable` contract, but should be a pure function without DOM or mastery side effects. Reverse dependency closure is needed to reject selected equations that do not contribute to the requested target.
+
+### Task-board and protocol updates
+
+- Processed both user inbox entries: archive condensation is now routine (review every resumed session; consolidate at ~10 substantive entries or 10,000 net new characters, whichever first, or sooner if needed); completed inbox lines are removed and preserved under Done.
+- Task board commit for inbox rules: `6e75ac76bbdbf82cc50b056a54754032ec14f03a`.
+- Canonical main protocol commit: `70b7e18faa8344d4d66b54cd4bd4dbddc4248a93`.
+- Replaced the stale exploratory UX decision list in `TASKS.md` with the settled defaults: short MCQ blocks, ordered equation selection, fixed recipes by default, optional bounded adaptive scheduling, separate MCQ mastery, and optional editable presets.
+- Task board commit for adapter/persistence contract: `00b4a5020950057d17b167b528a2e0bc2e1d819f`.
+- No executable code or tests changed. CI-003 remains design-only pending its remaining weighted formula-evidence/exposure policy decision and completion of the graph/evidence and resume design contracts.
