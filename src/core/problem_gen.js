@@ -21,34 +21,94 @@ import {
 import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dimensions.js";
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
 import { getSolverRelations, validateEquationDerivations } from "./equation.js";
-import { validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "./physical_constraints.js";
+import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "./physical_constraints.js";
 import { CONSTANTS_DB } from "./constants_registry.js";
 
 /**
- * Snap only independent given values to the shared clean-number grid. Bounds
- * are converted from each variable's canonical unit into the problem's chosen
- * display unit. Derived values are always recalculated from these givens.
+ * Generate nearby points on the shared clean-number grid, ordered by distance.
+ * Typical ranges are preferred bounds when declared; physical domains remain
+ * authoritative and are checked in canonical units by inspectPhysicalDomain.
  */
-export function snapProblemGivens(system, givens = [], varsDb = {}) {
+function cleanGridCandidates(value, meta = {}, displayUnit = meta.unit) {
+  if (!Number.isFinite(value) || value === 0) return [];
+  const magnitude = 10 ** Math.floor(Math.log10(Math.abs(value)));
+  const step = magnitude / 20;
+  const center = Math.round(value / step);
+  const typicalBounds = Array.isArray(meta.typical) && meta.unit && meta.dimension
+    ? meta.typical.map(bound => convertUnitValue(bound, meta.unit, displayUnit, meta.dimension))
+      .sort((a, b) => a - b)
+    : null;
+  const candidates = [];
+  for (let offset = -8; offset <= 8; offset++) {
+    const candidate = Number(((center + offset) * step).toPrecision(3));
+    if (!Number.isFinite(candidate) || candidate === 0 ||
+        Math.sign(candidate) !== Math.sign(value)) continue;
+    if (typicalBounds && (candidate < typicalBounds[0] || candidate > typicalBounds[1])) continue;
+    if (meta.domain && inspectPhysicalDomain(candidate, meta, displayUnit)) continue;
+    candidates.push(candidate);
+  }
+  return [...new Set(candidates)].sort((a, b) =>
+    Math.abs(a - value) - Math.abs(b - value) || Math.abs(a) - Math.abs(b)
+  );
+}
+
+function givensConstraintsHold(state, varsDb, topic, relations) {
+  try {
+    validatePhysicalState(state, varsDb);
+    if (topic) validateTopicConstraints(state, topic, varsDb);
+    for (const relation of relations || []) {
+      if (!relation?.constraints?.length) continue;
+      if ((relation.nodes || []).every(key => Number.isFinite(state[key]))) {
+        validateRelationConstraints(state, relation, varsDb);
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Snap independent givens to clean values while preserving the complete
+ * physical model. Typical ranges narrow candidates when present, but are not
+ * a prerequisite: declared physical domains are enforced even without them.
+ * Cross-variable constraints are rechecked after every proposed snap. A
+ * bounded fixed-point pass revisits values that were initially blocked by
+ * another unsnapped given. Dependent answers are recomputed downstream.
+ */
+export function snapProblemGivens(system, givens = [], varsDb = {}, topic = null, relations = []) {
   if (!system || typeof system !== "object") return system;
   const snapped = { ...system };
+  const pending = [];
   for (const key of Array.isArray(givens) ? givens : []) {
     const meta = varsDb[key] || CONSTANTS_DB[key] || {};
     const value = system[key];
-    if (!Number.isFinite(value) || meta.isInteger || meta.isConstant ||
-        !Array.isArray(meta.typical) || !meta.unit || !meta.dimension) continue;
+    if (!Number.isFinite(value) || meta.isInteger || meta.isConstant) continue;
     const displayUnit = system._u?.[key] || meta.unit;
+    if (meta.typical && (!meta.unit || !meta.dimension)) continue;
     try {
-      const bounds = meta.typical.map(bound =>
-        convertUnitValue(bound, meta.unit, displayUnit, meta.dimension)
-      ).sort((a, b) => a - b);
-      const candidate = snapClean(value);
-      if (Number.isFinite(candidate) && candidate >= bounds[0] && candidate <= bounds[1]) {
-        snapped[key] = candidate;
-      }
+      const candidates = cleanGridCandidates(value, meta, displayUnit);
+      if (candidates.length) pending.push({ key, candidates });
     } catch {
-      // Unknown or semantically incompatible units are left unchanged.
+      // Unknown or semantically incompatible unit metadata leaves the value intact.
     }
+  }
+
+  // Each accepted move preserves all declared constraints. Revisit blocked
+  // givens after other values move, stopping at a fixed point.
+  for (let pass = 0; pass < pending.length; pass++) {
+    let changed = false;
+    for (const item of pending) {
+      if (snapped[item.key] !== system[item.key]) continue;
+      for (const candidate of item.candidates) {
+        const trial = { ...snapped, [item.key]: candidate };
+        if (!givensConstraintsHold(trial, varsDb, topic, relations)) continue;
+        snapped[item.key] = candidate;
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) break;
   }
   return snapped;
 }
@@ -690,7 +750,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   if (!path || path.hopDistance + 1 < minimumSteps) return null;
   // Snap the independent givens, then let the normal solver rebuild every
   // dependent value so no displayed rounding can violate an equation.
-  S_truth = snapProblemGivens(S_truth, path.givens, varsDb);
+  S_truth = snapProblemGivens(S_truth, path.givens, varsDb, topic, relations);
   // Rounding a given must never move it outside its declared physical domain.
   validatePhysicalState(S_truth, varsDb);
   validateTopicConstraints(S_truth, topic, varsDb);
