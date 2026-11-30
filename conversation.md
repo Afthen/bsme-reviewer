@@ -473,3 +473,11 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - Knip completed successfully.
 - Compared with PR #52 baseline, this is 2 fewer clone pairs and 22 fewer duplicated lines.
 - PR #58 remains open and unmerged.
+
+
+#### PR #59 final verification
+
+- Final full verification run 46368162106 passed: 727 passed / 0 failed in 367.49s.
+- jscpd: 322 files, 55 clone pairs, 575 duplicated lines (1.58%).
+- Knip completed successfully.
+- PR #59 remains open and unmerged; its overhung-shaft refactor is fully validated on the current head.
