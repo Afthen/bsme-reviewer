@@ -1064,3 +1064,12 @@ These choices close the other preliminary product questions without requiring a 
 1. Continue CI-003 architecture completion and assess the smallest backward-compatible mastery API/storage evolution.
 2. Keep the single remaining decision under **Blocked** in `TASKS.md`; any commit that raises a user decision must use `QUESTION: CI-003 — <short decision>`.
 3. Do not begin implementation of weighted evidence until the user approves the exact weight and exposure semantics. Independent design and integration-contract work can continue.
+
+### Weighted-evidence API and replica-compatibility design note
+
+- The current mastery replica record is an aggregate snapshot per canonical formula and device, not an append-only event stream. `validateMasteryReplicas` requires the current core counters and `lastWorkVector`; unknown optional fields are currently tolerated by the validator.
+- A minimal additive design is therefore possible without immediately changing the portable payload version: add optional source counters (for example equation-selection attempts/successes/failures) to each formula record, default them to zero when reading older records, validate them as non-negative safe integers when present, and sum them across device shards in `aggregateRecord`.
+- Introduce an explicit weighted-attempt API rather than making all callers pass arbitrary weights. It should require a named evidence source, validate the configured weight, increment ordinary attempts once, add `weight` to success/failure evidence (or the existing partial-credit fraction multiplied by `weight`), and scale the material-work increment by the approved exposure factor.
+- Existing direct problem attempts retain weight 1 and current behavior. Equation-selection records use the approved fractional weight. MCQ remains in its existing separate store and is never routed through formula evidence.
+- Because replica snapshots replace a device's prior revision rather than summing same-device imports, source counters remain naturally idempotent under the current merge model. Older v5 snapshots lacking the optional counters can be normalized to zero.
+- This is a proposed compatibility shape, not an approved implementation. The exact evidence and exposure weights remain the only policy blocker. Confirm tests around strict record shape, replica validation, legacy migration, import/export round trips, and cross-device aggregation before implementation.
