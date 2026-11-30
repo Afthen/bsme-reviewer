@@ -26,7 +26,7 @@ export function renderStudySetupView(root, {
   if (!STUDY_RECIPES[initialRecipe]) initialRecipe = "balanced-mix";
 
   root.replaceChildren();
-  root.className = "study-setup";
+  root.classList.add("study-setup");
 
   const header = element("header", "study-setup-header");
   header.append(
