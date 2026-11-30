@@ -335,7 +335,7 @@ describe("CI test partition contracts", () => {
 
   test("matrix topic shards partition every topic exactly once", () => {
     const topicIds = Array.from({ length: 37 }, (_, index) => `topic-${index}`);
-    for (const shardTotal of [1, 2, 4, 8]) {
+    for (const shardTotal of [1, 2, 4, 8, 16]) {
       const shards = Array.from(
         { length: shardTotal },
         (_, shardIndex) => selectMatrixTopicShard(topicIds, shardIndex, shardTotal)
