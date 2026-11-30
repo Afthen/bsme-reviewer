@@ -177,9 +177,11 @@ export async function runMcqTests() {
 
     const summary = getSetsReviewSummary([set])[0];
     assert.deepEqual(summary, {
-      id: setId, total: 2, seen: 1, weak: 0, mastery: oneCorrect
+      id: setId, total: 2, seen: 1, weak: 1, mastery: oneCorrect
     });
-    assert.deepEqual(getSetStats(set), { total: 2, seen: 1, weak: 0 });
+    assert.deepEqual(getSetStats(set), { total: 2, seen: 1, weak: 1 });
+    assert.equal(getSetMastery(null), 0);
+    assert.deepEqual(getSetStats(null), { total: 0, seen: 0, weak: 0 });
 
     const batch = selectBatch([set], 0);
     assert.equal(batch.length, 2);

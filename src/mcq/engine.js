@@ -239,7 +239,7 @@ export function getSetsReviewSummary(setObjects = []) {
     }
 
     return {
-      id: setObj.id,
+      id: setObj?.id,
       total: questions.length,
       seen,
       weak,
