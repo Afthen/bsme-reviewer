@@ -299,6 +299,28 @@ export function parseAnswerInput(raw) {
 export function classifyAnswer(value, expected, tolerance, targetUnit, dimension, submittedUnit = "") {
   if (!Number.isFinite(value) || !targetUnit) return "incorrect";
 
+  // Percent is a scaled dimensionless ratio: 1 = 100%. The unit registry
+  // keeps "%" visibly distinct for presentation, so bridge it explicitly here
+  // rather than treating it as a physically independent dimension.
+  const isPercentUnit = unit => unit === "%" || unit === "\\%";
+  const isRatioUnit = unit => !unit || unit === "dimless" || unit === "ratio";
+  const targetIsPercent = isPercentUnit(targetUnit);
+
+  if (submittedUnit) {
+    if (targetIsPercent && isRatioUnit(submittedUnit)) {
+      return isAnswerCorrect(value * 100, expected, tolerance)
+        ? "equivalent-unit"
+        : "incorrect";
+    }
+    if (isRatioUnit(targetUnit) && isPercentUnit(submittedUnit)) {
+      return isAnswerCorrect(value / 100, expected, tolerance)
+        ? "equivalent-unit"
+        : "incorrect";
+    }
+  } else if (targetIsPercent && !isAnswerCorrect(value, expected, tolerance)) {
+    if (isAnswerCorrect(value * 100, expected, tolerance)) return "equivalent-unit";
+  }
+
   if (submittedUnit) {
     try {
       const converted = convertUnitValue(value, submittedUnit, targetUnit, dimension);
@@ -318,6 +340,8 @@ export function classifyAnswer(value, expected, tolerance, targetUnit, dimension
   for (const reference of references) {
     const candidateUnit = reference?.unit;
     if (!candidateUnit || candidateUnit === targetUnit || candidateUnit.includes("/")) continue;
+    if (targetIsPercent && !isPercentUnit(candidateUnit)) continue;
+    if (isPercentUnit(candidateUnit) && !targetIsPercent && !isRatioUnit(targetUnit)) continue;
     if (dimension && reference.dimension && reference.dimension !== dimension) continue;
     candidates.add(candidateUnit);
   }
