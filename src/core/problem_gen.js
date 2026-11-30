@@ -21,6 +21,7 @@ import {
 import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dimensions.js";
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
 import { getSolverRelations, validateEquationDerivations } from "./equation.js";
+import { validatePhysicalState, validateRelationConstraints } from "./physical_constraints.js";
 
 /**
  * Snap only independent given values to the shared clean-number grid. Bounds
@@ -347,6 +348,12 @@ function recomputeSolutionState(S_input, path, allStepsTemplate, relations, vars
       return { ok: false };
     }
     S_truth[step.targetVar] = value;
+    try {
+      validatePhysicalState(S_truth, varsDb, [step.targetVar]);
+      validateRelationConstraints(S_truth, step, varsDb);
+    } catch (error) {
+      return { ok: false, invalidReason: error.message };
+    }
     step.expectedVal = value;
   }
 
@@ -626,11 +633,15 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   const unitPlan = planProblemUnits(varsDb, targetMode);
   let S_truth = createSystem({ sys: targetMode === "MIXED" ? "SI" : targetMode, unitPlan });
   S_truth = applyProblemUnitSampling(S_truth, varsDb, targetMode, unitPlan);
+  // Reject physically impossible source states before they can become givens.
+  validatePhysicalState(S_truth, varsDb);
 
   const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic);
   // Snap the independent givens, then let the normal solver rebuild every
   // dependent value so no displayed rounding can violate an equation.
   S_truth = snapProblemGivens(S_truth, path.givens, varsDb);
+  // Rounding a given must never move it outside its declared physical domain.
+  validatePhysicalState(S_truth, varsDb);
   const targetRel = relations.find(r => r.id === path.targetEqId) || relations[relations.length - 1];
   const problemTitle = targetRel ? targetRel.name : `${title} Problem`;
 
