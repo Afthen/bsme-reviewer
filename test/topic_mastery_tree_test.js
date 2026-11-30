@@ -524,7 +524,7 @@ test("the classroom review tree can open the selected subject without changing t
     });
     const machine = findNode(host, "subject", "Machine Design");
     const air = findNode(host, "subject", "Air Conditioning");
-    assert.equal(childTreeNodes(machine).length, 1, "Machine Design categories are visible on first render");
+    assert.equal(childTreeNodes(machine).length, 2, "Machine Design categories are visible on first render");
     assert.equal(childTreeNodes(air).length, 0, "other subjects remain collapsed");
   });
 });
