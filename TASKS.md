@@ -13,7 +13,11 @@ Keep this board short and scannable. Detailed design, investigation, and history
 
 ## User task inbox
 <!-- Read at every resumed session and immediately after every micro-task. Process entries, then remove them and preserve the result below. -->
-Tasks that are "done" done should be removed from here. 
+Tasks that are "done" done should be removed from here.
+Are you stuck with how to structure the UI for the combined MCQ and problem sets? Well, I have a suggestion, but its more so for the flow rather than how the sidebar and button UI is structured. Basically it's like Duolingo. It's now just problem sets after problems sets. The problem set and the mcq question shoundlt be siloed modes, but rather similar to how we merged the mastery sidebar and the topic selector. So it's like the topic selector, but instead of a topic, it's a new mode.
+Hows that other mode coming along? The formula identification one. 
+Lets add a unit conversion mode as well. 
+And this might be a different and harder one, but let's add geometrical variation for the problems. Different geometry changes how the equations fit together, and what to use in the first palce. We would even add a graph/diagram/freebody/boxes on slopes/gears/schematic for hvac/etc. And they would be in svg. They could be interactable in real time, or just animated. This is a very different feature request, but I know you can handle it. Just always apply the philosophy to not get lost in the weeds. 
 
 ## Priority order
 
