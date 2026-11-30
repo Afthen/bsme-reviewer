@@ -14,7 +14,8 @@ import {
   isRegisteredUnitChoice, canComposeUnit, getCategoriesForComposition, getAllowedPowersForChip
 } from "../src/core/unit_catalog.js";
 import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE, targetLabel, DIMENSIONS } from "../src/core/dimensions.js";
-import { generateProblem, snapProblemGivens } from "../src/core/problem_gen.js";
+import { generateProblem, snapProblemGivens, isGoalEligibleParameter } from "../src/core/problem_gen.js";
+import { CONSTANTS_DB } from "../src/core/constants_registry.js";
 import { loadAllTopics } from "../src/topics/index.js";
 import { evalLatexMathToNumber, validateStatementLatex } from "./latex_oracle.js";
 import { auditEquationDimensions } from "../src/cas/units/dimensional_analysis.js";
@@ -355,3 +356,20 @@ test("answer input accepts explicit compound units without leaking the matched u
   assert.equal(classifyAnswer(1, 1000, 1e-6, "N", DIMENSIONS.FORCE, "kN"), "equivalent-unit");
   assert.equal(classifyAnswer(1, 1, 1e-6, "N", DIMENSIONS.FORCE, "kN"), "incorrect");
 });
+
+test("constant classification separates exact constants from sampled physical parameters", () => {
+  assert.equal(CONSTANTS_DB.g.constantClass, "environmental_parameter");
+  assert.equal(CONSTANTS_DB.c_pa.constantClass, "material_property");
+  assert.equal(CONSTANTS_DB.g.goalEligibility, "sampled-only");
+  assert.equal(isGoalEligibleParameter("ordinary", { ordinary: {} }, {}), true);
+  assert.equal(isGoalEligibleParameter("sigma", {
+    sigma: { isConstant: true, constantClass: "defining_constant", goalEligibility: "never" }
+  }, { _sampledParameters: new Set(["sigma"]) }), false);
+  assert.equal(isGoalEligibleParameter("g", {
+    g: { isConstant: true, constantClass: "environmental_parameter", goalEligibility: "sampled-only" }
+  }, {}), false);
+  assert.equal(isGoalEligibleParameter("g", {
+    g: { isConstant: true, constantClass: "environmental_parameter", goalEligibility: "sampled-only" }
+  }, { _sampledParameters: new Set(["g"]) }), true);
+});
+
