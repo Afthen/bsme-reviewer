@@ -283,9 +283,11 @@ function completeCurrentStudyActivity(status = "completed", details = {}) {
 
 function endStudySessionEarly() {
   if (!studyState) return;
+  if (getCurrentStudyActivity(studyState)?.type === "mcq") cancelMcqStudyActivity();
   const transition = finishStudySession(studyState);
   if (!transition.success) return;
   studyState = transition.state;
+  studyCurrentActivity = null;
   persistStudyState();
   renderStudySummary();
 }
