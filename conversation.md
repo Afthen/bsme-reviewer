@@ -1356,3 +1356,34 @@ Continue the unified-study architecture design before the whole-app optimization
 3. Use measured baseline to prioritize runtime optimizations. Do not treat static complexity findings as measured wins.
 4. Continue whole-app audit across startup/network, generation/solver, MCQ selection/persistence, mastery calculations, DOM rendering, and mobile layout/animation.
 5. Keep quiz-bee work paused unless all other higher-priority work is waiting on targeted/full verification.
+
+
+### Baseline results and first measured optimization
+
+- Performance workflow #46412162727 succeeded for the baseline script's initial run.
+- A stabilized repeat on exact benchmark head `08a05cfe953e895f70e07fa037f6f9d47ccd765e`, run #46412372231, measured on Node v24.22.3 / Linux x64 / 4 CPUs / 56 banks / 1,855 questions:
+  - `selectBatch(25)`: median 2,080.858 ms, p95 2,125.329 ms.
+  - All-bank `getSetStats` + `getSetMastery`: median 2,142.630 ms, p95 2,155.872 ms.
+  - Flatten all replica histories (6 events/question): median 7.780 ms, p95 11.619 ms.
+  - Append one attempt + rebuild projection: median 17.861 ms, p95 30.019 ms.
+  - Load all 59 topics / 962 equations: 84.275 ms.
+  - Build/summarize/sort mastery tree: median 6.409 ms, p95 7.581 ms.
+  - Existing generation benchmark on the same runner: generation median 1.01 ms / p95 4.431 ms; derivation median 0.164 ms / p95 0.479 ms.
+- These Node timings are reproducible CPU baselines, not mobile/browser frame timings. The browser/mobile scenarios in `docs/performance-benchmarking.md` remain unmeasured.
+
+### MCQ snapshot optimization PR
+
+- Created `perf/mcq-mastery-snapshot`; PR [#82](https://github.com/Afthen/bsme-reviewer/pull/82).
+- Implementation commit `674b9a1f899501e2ef4572d8b94c686dc91efd45` extracts a pure per-record mastery calculation, reads the flat store once per batch, adds `getSetsReviewSummary` to calculate all selected-bank stats/mastery from one snapshot, and updates the sidebar to use one combined read.
+- Added regression assertions for bulk summaries, set stats, batch seen/mastery values, and unseen-question behavior.
+- The first targeted run #46412750592 failed before executing tests because the CI changed-file mapper tried to run `test/mcq_test.js` as a standalone test file, but the canonical runner only executes it through `test/run_test.js`. This is a test-routing defect, not a failing assertion.
+- Fixed the mapping in `.github/workflows/tests.yml` in commit `f54a1d5d793af0721b47a72caa3d27f122b13461`, mapping changes to `test/mcq_test.js` onto `test/run_test.js`. PR #82 exact-head workflow #46412889409 was observed in progress with full and targeted jobs; await terminal results.
+- PR #81's exact-head full verification #46412381450 was still in progress at last inspection. Main verification #46411562133 succeeded; Pages deployment #46411562124 remained in progress.
+- Do not merge PR #81 or #82 until their own exact-head full verification is green and the benchmark comparison has been completed.
+
+### Next
+
+1. Inspect PR #82 targeted/full results and fix any actual assertion failures through targeted iteration.
+2. Obtain a post-change benchmark using identical runner and synthetic workload. If necessary, use a temporary isolated benchmark branch rather than coupling PR #81's instrumentation and PR #82's runtime change.
+3. Continue whole-app audit: startup module loading, IndexedDB wait, topic inventory, storage/replica growth, DOM rendering, and mobile browser frame pacing.
+4. Maintain user priority order; no quiz-bee work unless all other workstreams are waiting for verification.
