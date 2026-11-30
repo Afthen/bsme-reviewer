@@ -25,7 +25,7 @@ _Empty — latest batch processed 2026-12-01._
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
 | 5c | CI-013 — Unit-conversion activity | DONE | PR #92 merged; exact-head full CI #46481190296 and main CI #46481760331 passed; Pages #46481759873 passed |
-| 4 | CI-004 — Whole-app performance | IN PROGRESS | Extended benchmark on `perf/ci-004-study-baseline`; workflow #46512923455 passed. Next: browser/mobile startup and rendering profile, then optimize measured hotspots |
+| 4 | CI-004 — Whole-app performance | IN PROGRESS | PR #95 incremental MCQ projection; targeted tests #46515511715 and benchmark #46515499471 passed; exact-head full CI #46515990468 running |
 | 4a | CI-015 — System-aware theme and contrast audit | DONE | PR #94 `e51874d`; exact full CI #46512393081, main CI #46513454302, and Pages #46513454173 passed |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
@@ -44,6 +44,7 @@ _Empty — latest batch processed 2026-12-01._
 - **CI-013:** PR #92 merged. Separate unit-conversion mastery ledger is persisted independently from formula and MCQ mastery; exact PR full CI and post-merge main/Pages checks passed.
 - **CI-015:** PR #94 `e51874d` adds System/Light/Dark themes, OS-following System mode, persistent overrides, semantic contrast-safe palettes, and WCAG AA regression coverage. Exact full CI #46512393081 (814 tests, all matrix shards green), main CI #46513454302, and Pages #46513454173 passed.
 - **CI-004 baseline extension:** `perf/ci-004-study-baseline` commit `782b8c0`; workflow #46512923455 passed. Cold unit-pair discovery 125 ms; cached exercise generation 0.122 ms; 200-activity Study queue materialization 0.401 ms; save/load under 0.7 ms. Browser/mobile profiling remains outstanding.
+- **CI-004 phase 1:** PR #95 isolates MCQ projection work. Formula mastery save fell from 13.98 ms to 0.007 ms; append after formula save fell from 27.164 ms to 14.305 ms. Targeted tests and performance workflow passed; full CI pending.
 - **CI-006/007:** app baselines and MCQ snapshot optimization merged.
 - **CI-009:** PR #89 `53bc2172`; exact full CI #46456686360 and main full CI #46457207919 passed; matrix sharding reduced wall time 65%.
 - **CI-010:** US liquid quart `qt` added (¼ US liquid gallon); PR #90 `ff209ce1`; exact full CI #46458741524 passed; main CI #46461041738 and Pages #46461041790 passed.
