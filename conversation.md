@@ -1135,3 +1135,10 @@ Continue the unified-study architecture design before the whole-app optimization
 
 - Propagated the user's inbox-answer and no-chat communication rules to README, Development Workflow, and AI Collaboration docs. README now explains that the inbox is also the Blocked-answer channel; development docs specify answer application/removal and immediate `QUEUE: SYNC` switching; AI-collaboration docs route agent handoffs through `conversation.md`/`TASKS.md`.
 - Main documentation commits: README `08ac3e70da1f51e9626dc6f7261961423c06a39b`; development `8ce0ecd68932785811ab0562c0e350c259b49316`; AI collaboration `7888308b2658e1d762c982086bea276557f52d33`. Documentation-only; no tests required.
+
+### CI-003 blocker answer applied — work exposure uses phi(-2) (2026-11-30)
+
+- Read `## User task inbox` immediately at this resumed work boundary. The user answered the remaining CI-003 question: **approve the recommendation** to scale material-work exposure by the same `phi(-2)` factor as equation-selection evidence.
+- CI-003 policy is now fully decided: equation-selection success and failure add fractional formula evidence `phi(-2)`; the associated material-work/decay exposure is also scaled by `phi(-2)`. Direct numerical problem-solving remains full weight `1`. Keep activity type visible in evidence/audit records and reference the symbolic helper in `src/mastery/constants.js` rather than duplicating its decimal.
+- Removed the processed inbox line and blocker; preserved the decision under `Done` and the implementation contract in the CI-003 design section. Task-board commit: `ad76c437f6414b65c5db3a9f1059bf52b0e2aa3f`.
+- CI-003 no longer has this policy blocker. Proceed with the next authorized design/implementation work under the task-board priority order and phase gates.
