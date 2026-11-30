@@ -55,7 +55,7 @@ export function createSolarPvSystem({
   if (irradiance.some(value => !Number.isFinite(value) || value < 0)) {
     throw new RangeError("PV irradiance samples must be finite and non-negative.");
   }
-  const G_solar = Math.max(...irradiance);
+  const G_solar = irradiance.reduce((maximum, value) => Math.max(maximum, value), 0);
   if (G_solar <= 0) throw new RangeError("A PV irradiance profile must contain a positive sample.");
 
   const dcSamples = irradiance.map(G => G * arrayArea * moduleEfficiency);
