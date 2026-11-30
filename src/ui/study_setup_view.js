@@ -1,7 +1,7 @@
 import { STUDY_RECIPES } from "../core/study_session.js";
 
 const PRESETS = Object.freeze([
-  { id: "balanced-mix", title: "Balanced", detail: "Problem → equation choice → MCQ" },
+  { id: "balanced-mix", title: "Balanced", detail: "Problem → equation choice → unit conversion → MCQ" },
   { id: "recall-choose-apply", title: "Recall → Choose → Apply", detail: "MCQ recall, then choose equations, then solve" },
   { id: "problem-focus", title: "Problem focus", detail: "Work through generated engineering problems" },
   { id: "equation-selection", title: "Equation identification", detail: "Build the correct equation path without calculating" },
