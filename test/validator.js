@@ -95,6 +95,10 @@ export function validateTopic(topic) {
       continue;
     }
 
+    if (S.sys !== sys) {
+      report.errors.push(`[${sys}] createSystem returned sys "${S.sys ?? "undefined"}" instead of the requested system.`);
+    }
+
     for (const [k, meta] of Object.entries(varsDb)) {
       if (meta.isAbstract) continue;
       if (S[k] === undefined && !k.startsWith("_")) {

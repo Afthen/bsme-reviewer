@@ -4,7 +4,7 @@
  * at the input boundary, never used in fourth-power radiation calculations.
  */
 import { FLAT_PLATE_SOLAR_VARS_DB } from "./schema.js";
-import { projectPowerplantSystem } from "../../common/system_utils.js";
+import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 
 export function createFlatPlateSolarSystem({ sys = "SI" } = {}) {
   const tau_g = 0.90;
@@ -87,5 +87,5 @@ export function createFlatPlateSolarSystem({ sys = "SI" } = {}) {
     G_reflected: "Btu/(h*ft^2)"
   };
 
-  return projectPowerplantSystem(FLAT_PLATE_SOLAR_VARS_DB, values, sys, usUnits);
+  return projectTopicSystem(FLAT_PLATE_SOLAR_VARS_DB, values, sys, usUnits);
 }

@@ -7,7 +7,7 @@ import {
   DEFAULT_QUADRATURE_METHOD,
   integrateUniform
 } from "../../../../core/numerical_quadrature.js";
-import { projectPowerplantSystem } from "../../common/system_utils.js";
+import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
 import { createDemandHierarchySystem } from "./demand_hierarchy/system.js";
 import { createVariableLoadsVarsDb } from "./schema.js";
@@ -130,5 +130,5 @@ export function createVariableLoadsSystem({
     }
   }
 
-  return projectPowerplantSystem(varsDb, values, sys, usUnits);
+  return projectTopicSystem(varsDb, values, sys, usUnits);
 }

@@ -8,7 +8,7 @@
  * solves the unmeasured residual loss rather than normalizing arbitrary energy shares.
  */
 import { POWERPLANT_ENERGY_BALANCE_VARS_DB } from "./schema.js";
-import { projectPowerplantSystem } from "../../common/system_utils.js";
+import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 import { closeEnergyRateBalance } from "../../common/energy_rate_balance.js";
 
 const randomBetween = (min, max) => min + Math.random() * (max - min);
@@ -91,5 +91,5 @@ export function createPowerplantEnergyBalanceSystem({ sys = "SI", inputs } = {})
     Q_stack: "Btu/s",
     Q_other: "Btu/s"
   };
-  return projectPowerplantSystem(POWERPLANT_ENERGY_BALANCE_VARS_DB, values, sys, usUnits);
+  return projectTopicSystem(POWERPLANT_ENERGY_BALANCE_VARS_DB, values, sys, usUnits);
 }

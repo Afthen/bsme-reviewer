@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: ["**"]
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
@@ -16,6 +16,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 
 jobs:
   targeted:
@@ -74,6 +78,8 @@ jobs:
               src/ui/sidebar_view.js|index.html|styles/*)
                 selected["test/sidebar_view_test.js"]=1
                 selected["test/topic_mastery_tree_test.js"]=1 ;;
+              src/core/topic_system_projection.js|src/topics/*/system.js|test/validator.js|test/topic_system_contract_test.js)
+                selected["test/topic_system_contract_test.js"]=1 ;;
               test/*.js)
                 selected["$file"]=1 ;;
               docs/*|README.md|package.json|package-lock.json|.nvmrc|.github/workflows/*)

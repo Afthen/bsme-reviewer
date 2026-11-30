@@ -3,7 +3,7 @@
  * Enthalpies are supplied as steam-table state data at the heater pressure.
  */
 import { OPEN_FEEDWATER_VARS_DB } from "./schema.js";
-import { projectPowerplantSystem } from "../../../common/system_utils.js";
+import { projectTopicSystem } from "../../../../../core/topic_system_projection.js";
 export function createOpenFeedwaterSystem({sys="SI"}={}) {
   const m_fw=10,m_bleed=0.8,m_out=m_fw+m_bleed;
   const h_fw_in=600,h_bleed=2900;
@@ -12,5 +12,5 @@ export function createOpenFeedwaterSystem({sys="SI"}={}) {
   const values={m_fw,m_bleed,m_out,h_fw_in,h_bleed,h_out,y};
   const usUnits={m_fw:"lb_m/s",m_bleed:"lb_m/s",m_out:"lb_m/s",
     h_fw_in:"Btu/lb_m",h_bleed:"Btu/lb_m",h_out:"Btu/lb_m"};
-  return projectPowerplantSystem(OPEN_FEEDWATER_VARS_DB,values,sys,usUnits);
+  return projectTopicSystem(OPEN_FEEDWATER_VARS_DB,values,sys,usUnits);
 }
