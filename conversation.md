@@ -656,3 +656,13 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - Existing unit converter card already has keyboard controls, accessible labels, modal semantics, focus restoration, and a responsive max-width layout.
 - The problem-step CSS still uses broad `transition: all` patterns and legacy small radii in some base rules, while the newer unit card uses more coherent spacing/radii. Consolidate these patterns as part of the alien-factor interaction UI rather than styling it as a disconnected widget.
 - Existing `.interactive-unit` spans are clickable but need stronger focus-visible and keyboard affordances; the new factor controls should be real buttons with clear labels and accessible states.
+
+
+#### PR #62 portable mastery implementation — current validation
+
+- PR #62 (`feat/portable-mastery-merge`) adds v5 source-attributed mastery replicas, per-device revision replacement, vector-clocked work exposure, and idempotent MCQ attempt events.
+- Formula mastery records retain source attribution so a device's imported progress is not re-added when the merged export returns to its origin. Work performed on other devices still advances the global exposure vector and decays earlier evidence consistently with the existing model.
+- MCQ events use stable device/revision IDs; flattened histories are reconstructed from deduplicated events.
+- v4 exports lack device identity. Their import path deliberately uses conservative per-key maxima rather than additive counters; this avoids duplicate inflation but cannot perfectly combine two independent old v4 device snapshots. v5 exports solve this going forward.
+- Validation run 46373421672 passed: **261 passed / 0 failed** in 5.03s, including cross-device A→B→C import, repeated import, stale snapshot ordering, malformed-import atomicity, and MCQ mastery merging.
+- PR #62 remains open and unmerged, stacked on PR #61. Full test suite and repository audits remain pending for the combined feature milestone.
