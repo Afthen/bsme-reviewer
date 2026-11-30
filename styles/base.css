@@ -164,3 +164,26 @@ main { max-width: 1040px; padding: 2rem clamp(1rem, 3vw, 2.25rem) 3rem; }
   display: inline-grid; place-items: center; padding: 0;
   border-radius: .65rem; color: var(--text-muted);
 }
+
+.theme-toggle {
+  min-height: 2.35rem;
+  padding: 0.38rem 0.72rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--panel);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.theme-toggle:hover {
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+@media (max-width: 768px) {
+  .header-actions {
+    justify-content: flex-end;
+  }
+}
