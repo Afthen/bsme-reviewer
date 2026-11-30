@@ -126,6 +126,7 @@ function isNormalizedRecipe(recipe) {
       if (value !== null && (typeof value !== "string" || !value.trim())) return false;
     }
     if (entry.bundleRole !== null && entry.bundle === null) return false;
+    if (entry.bundle !== null && !["problem", "equation-selection"].includes(entry.type)) return false;
 
     const group = entry.sequenceGroup
       ? `sequence:${entry.sequenceGroup}`
@@ -445,7 +446,7 @@ function validateMaterializedQueue(plan, queue) {
         item.bundleRole !== recipeEntry.bundleRole ||
         item.sequenceGroup !== recipeEntry.sequenceGroup) return false;
 
-    const expectedBundleId = recipeEntry.bundle && item.type !== "mcq"
+    const expectedBundleId = recipeEntry.bundle && ["problem", "equation-selection"].includes(item.type)
       ? `${plan.sessionId}:round:${item.round}:bundle:${recipeEntry.bundle}`
       : null;
     if (item.bundleId !== expectedBundleId) return false;
