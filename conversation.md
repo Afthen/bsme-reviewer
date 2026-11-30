@@ -1352,3 +1352,9 @@ Continue the unified-study architecture design before the whole-app optimization
 - Workflow wall time was about 138 s (15:42:04Z start to 15:44:22Z terminal update), compared with the 225.60 s monolithic baseline: approximately 38.8% faster. However, modulo grouping is strongly imbalanced: shards 2 and 3 took ~119–121 s, shard 1 took 50.56 s, while the others took 11–22 s.
 - Next optimization: increase to 16 shards. Since modulo-16 partitioning splits each current modulo-8 group into two deterministic subgroups, it should split the heavy shards 2 and 3 while retaining exact-once topic assignment. Add 16 to partition-contract tests, set workflow matrix indices 0–15 and targeted shard total 16, then rerun exact-head verification. Compare total cases/skips and longest shard; no test/coverage reductions.
 - Task-board commit with current benchmark and next step: `ca2965552741d4ffbe42163a85be42d65c147e2e`.
+
+### PR #88 reporter-test failure diagnosis and repair (2026-11-30)
+
+- Updated-head full run #46452338215 failed only in `test/reporter_test.js`. The PR #88 branch had merged PR #87's `quiet_reporter.js` and workflow but omitted PR #87's third changed file, `test/reporter_test.js`. The old test helper inherited `BSME_TEST_TIMINGS=1` from the full CI step into its nested sample process, so the reporter emitted timing diagnostics where the regression expected a single quiet summary. This is a real test-harness integration failure, not an MCQ implementation failure.
+- Synced the exact current-main `test/reporter_test.js` into PR #88 in commit `e226750d109ba33bcc8a2520f9d75b236e14884a`; the updated helper explicitly removes `BSME_TEST_TIMINGS` unless the timing-specific case requests it. Targeted CI #46453826266 passed; exact-head full CI #46454304894 is running.
+- Task-board update: `2fb9e0e12da1374fa047b32741ef7a5aa64bd1e8`.
