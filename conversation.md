@@ -1516,3 +1516,10 @@ Continue the unified-study architecture design before the whole-app optimization
 - Proposed session state separates a versioned plan from resumable activity state and a materialized activity queue. Preserve current problem persistence and IndexedDB custom MCQ banks; persist MCQ question IDs/answers rather than duplicating bank payloads.
 - Session summaries can report completion/accuracy per activity while keeping formula and MCQ mastery measures separate. Equation-selection evidence must not silently count as full numerical problem-solving mastery.
 - This remains design/planning only. No executable changes, no tests needed.
+
+
+### Study UX decision preparation
+
+- Added remaining design decisions to `TASKS.md`: mixed-session interleaving granularity (per MCQ question vs short blocks), ordered vs unordered equation selection, immediate vs end-of-chain feedback, separate recognition evidence vs fractional formula mastery, and optional lesson/session recipes.
+- Current recommendations: short configurable MCQ blocks as the low-disruption default with per-question interleaving available; ordered tap-to-add equation selection with simple mobile reorder controls; immediate applicability feedback but defer full answer reveal; separate recognition evidence initially; optional editable presets such as Balanced Mix, Problem Focus, MCQ Focus, Equation Selection, and Recall → Equation Choice → Numerical Application.
+- These are proposed defaults, not user-approved product decisions. Keep design analysis moving before asking a grouped set of genuinely blocking questions.
