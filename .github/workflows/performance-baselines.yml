@@ -1,0 +1,40 @@
+name: App Performance Baselines
+
+on:
+  push:
+    branches: ["perf/app-hotspot-baselines"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Benchmark generation and derivation
+        run: npm run bench:baseline | tee generation-baseline.json
+      - name: Benchmark MCQ, persistence, and mastery-tree hot paths
+        env:
+          BENCH_WARMUP: 1
+          BENCH_ITERATIONS: 3
+          BENCH_EVENTS_PER_QUESTION: 6
+        run: npm run bench:app | tee app-hotspots-baseline.json
+      - name: Upload baseline reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-performance-baselines
+          path: |
+            generation-baseline.json
+            app-hotspots-baseline.json
+          if-no-files-found: error
