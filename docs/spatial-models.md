@@ -109,3 +109,23 @@ A spatial feature is not complete until the actual browser-rendered result has b
 - [ ] Remaining untested geometry/renderer risks are documented.
 
 The browser visual regression workflow is `.github/workflows/spatial-visual.yml`; its screenshot artifacts are the review evidence. Tests live in `test/spatial_model_test.js` and `test/spatial_visual.html`.
+
+
+## CI-014 adversarial verification record
+
+The current adversarial regression set attacks these failure classes:
+
+- **Input structure:** empty scenes, duplicate identifiers, dangling point references, cyclic object graphs, malformed constraint containers, invalid entity types, non-finite coordinates, invalid tolerances, zero-length primitives, and negative circle radii.
+- **Constraint integrity:** underdetermined systems, contradictions exposed only after propagation, redundant and reordered constraints, directed-distance angle mismatch, zero-length parallel/perpendicular directions, and axis-specific tolerances at very large unrelated coordinate spans.
+- **Numeric scale:** tiny geometry (down to 1e-12 model units), large finite geometry (through 1e150), overflow rejection, mixed-unit shaft dimensions, SI/US gear and vessel dimensions, near-tangent and coincident circles, and a 1e24 circle-radius ratio.
+- **Topology:** reversed polygon winding, non-adjacent edge touches, collinear overlaps, self-intersections, near-degenerate polygons, thin large-span polygons, and translated polygons.
+- **Metamorphic invariants:** translation, rotation, reflection, and uniform scaling preserve independently calculated distances/areas and normalized projections. Seeded spur-gear generation repeats exactly for seeds 1, 2, 7, 42, and 2026.
+- **Rendered output:** nine fixture scenes include multilingual CJK/Arabic/Latin labels at frame edges and forced label collisions with visible leaders. Browser checks cover 320×720 and 390×844 at DPR 2, 768×1024, 900×500, 1440×1000, and 2560×1440. Real generated-problem views are checked at desktop/mobile for shaft, spur gears, and thick-walled cylinders. Assertions inspect actual browser text boxes, clipping, SVG marker-ID uniqueness, opaque default polygon fills, and horizontal overflow—not just SVG source strings.
+
+### Remaining blind spots
+
+- The engine is intentionally 2D and supports deterministic propagation of explicit constraints, not a general nonlinear/geometric solver. Underdetermined systems fail instead of being guessed.
+- Generic intersection/collision detection is not implemented for every primitive pair. Topic adapters must state and validate relationships such as gear pitch-circle tangency; polygon self-intersection is checked separately.
+- Text-width estimation is an approximation. Browser-level overlap and clipping checks cover selected CJK, Arabic, and Latin samples, not every script, font fallback, or shaping engine.
+- The viewport suite is representative rather than exhaustive. It does not cover every browser, device-pixel ratio, zoom level, or operating-system font configuration.
+- Arithmetic beyond the finite floating-point envelope is rejected explicitly; arbitrary-precision geometry is not supported.
