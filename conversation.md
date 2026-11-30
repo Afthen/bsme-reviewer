@@ -1038,3 +1038,13 @@ test/physical-domain-generation-regression
 Retain `main`, `conversation/continuous-improvement`, `pending-aggregates-quiz-bee`, and every active PR head/base branch. Do not delete unmerged/superseded-but-unmerged branches such as `feat/constant-parameter-classification`, `perf/reproducible-baseline-benchmarks`, `feat/alien-factor-exclusions`, or `refactor/shafting-canonical-si` under the user's current merged-branch-only cleanup rule.
 
 Actual branch-ref deletion is not exposed by the connected GitHub tools. The list above is verified and ready for Git CLI/GitHub UI cleanup; no refs have been falsely reported as deleted.
+
+
+## Additional green PR integrations under parallel cadence — 2026-11-30
+
+- PR #76 benchmark baseline exact head `b92c69b8386c3447b850331c67056d0b713fa0fa` passed both full and targeted jobs in #46405147641. Its diff was exactly three intended files (benchmark documentation, package.json, benchmark script); mergeable/clean. Merged to main as `1e86edcc498bda833bee34968e6ba67a4144f7c1` while the prior main run was still running.
+- PR #64 variable-aware partial credit exact head `0437263d3726fedb30607c1c09a3c44706167e7b` passed full and targeted jobs in #46405410709. Its reconciled diff was exactly problem_view.js, problem.css, and unit_catalog_test.js; the latter preserved PR #77's constant-classification tests. Merged to main as `9920bcf1ab8d5f47318b06157df14bbea1fb5ad7` while main runs continued.
+- PR #63 mastery transfer UI exact head `20a9b57b4563bf7b2b027e9914e41ab76621adcf` passed full and targeted jobs in #46405468000. It remains stacked on PR #62 and cannot merge until #62 is integrated; its diff is exactly app.js, index.html, and styles/modals.css.
+- PR #62 portable mastery merge exact head `474f10fe27a65c13e627b0feb17f39d96c69758f`: targeted passed, full audit #46405382688 still running. Diff remains four intended files. It was not merged.
+- PR #78 cadence docs sync head `2b69a5451a18fcda0b42ce9274c424b95a80f005`: targeted passed, full audit #46405828223 still running. Its previous pre-sync head had a green full run, but only the current head will qualify for merge.
+- Current main: `9920bcf1ab8d5f47318b06157df14bbea1fb5ad7`. After #76, the main full/build workflows #46406088702/#46406088722 were in progress; after #64, new main runs #46406167555/#46406167569 were pending/in progress. They do not gate the PR merges.
