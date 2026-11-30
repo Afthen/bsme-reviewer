@@ -95,7 +95,7 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 **Proposed session state model:**
 - `StudyPlan`: version, selected topic IDs, selected MCQ bank IDs, session strategy, activity recipe/counts, timer/feedback options, and a reproducible seed.
 - `StudySessionState`: plan reference, materialized activity queue, cursor, current activity state, per-activity outcomes, pause/status, and updated timestamp.
-- Keep activity adapters thin; each activity serializes only its resumable state and reports a normalized completion result. MCQ state should persist question IDs/answers rather than duplicate whole imported banks; custom bank content remains in IndexedDB. Keep generated problem state in its existing versioned problem-session format and link it from the orchestrator.
+- Keep activity adapters thin; each activity serializes only its resumable state and reports a normalized completion result. MCQ state should persist question IDs/answers rather than duplicate whole imported banks; custom bank content remains in IndexedDB. Keep generated problem state in its existing versioned problem-session format, but add a separate Study namespace/key so a Study activity never overwrites the user's standalone active problem. The orchestrator references the Study problem-session record.
 - Session summary reports completed activities and accuracy by type; formula mastery and MCQ mastery remain separately calculated. Equation-selection evidence needs an explicit policy and must not silently be counted as full numeric problem-solving mastery.
 
 
@@ -217,6 +217,11 @@ This keeps the default setup to scope → recipe → length → start, with adva
 - Initial integration should let the orchestrator activate the existing panel appropriate to the current activity, while adding shared Study-mode setup/progress chrome. A later component-root refactor is not a prerequisite unless the fixed-panel approach proves insufficient.
 - In Study mode, selected topics and selected MCQ banks are snapshotted into the plan. Changing global selections later must not mutate an already-started session.
 
+**Linked lesson bundles**
+- Support an optional bundle ID shared by related activities. In the **Recall → Choose → Apply** recipe, materialize one generated problem once; the queue references it as MCQ recall block → Equation Selection → numerical Problem. Equation Selection shows only the givens/terminal target; the following Problem activity mounts the same underlying problem instance for numerical work.
+- Store the shared problem instance in the Study-specific problem-session namespace. Equation-selection picks/validator state stay in the Study adapter snapshot. This avoids regenerating a different physical scenario between recognition and application and preserves the private reference solution.
+- Other recipes may use independent problem instances; sharing a bundle is an explicit recipe property, not an implicit assumption for every mixed session. Do not place the numeric solution in learner-facing equation-selection state.
+
 **StudyPlan and scheduler contract — proposed concrete shape**
 - `StudyPlan`: schema version, session ID, immutable scope snapshot (`topicIds`, `mcqBankIds`), recipe ID, rounds/session length, per-activity counts, MCQ block size, fixed/adaptive strategy, optional activity-specific timers/feedback, and deterministic seed.
 - Use **recipe rounds** as the quick session-length unit initially (for example 1–4 rounds), rather than promise an inaccurate minute estimate across activities with very different durations. A round repeats the chosen recipe; display its activity makeup before Start. The user can customize counts/order one level deeper.
@@ -241,6 +246,8 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 
 **Problem adapter**
 - Reuse the existing generated problem and `problem_session.js` persistence. The problem view is tied to fixed DOM IDs and emits `bsme:problem-session-changed` on input/answer/reveal changes; the app currently persists the active problem in response.
+- The existing problem-session module uses one fixed key, `bsme.currentProblemSession`. Reuse its versioned serialization/validation but add a namespace/key parameter; keep the current key as the standalone default and use a separate Study key. This prevents Study generation from overwriting a partially completed standalone problem.
+- The problem-session change event listener must persist to the key for the active app context. On mode switches, load the corresponding standalone or Study problem into the shared fixed problem view; the Study restore path resolves the topic from the plan snapshot, not global selection.
 - The current `app.js` persistence listener saves the problem only when `appMode === "problems"`. Study mode must extend that path for an active ProblemActivity; otherwise mixed-session answer progress will not persist. Resume must load the topic/problem referenced by the immutable session plan, not regenerate from the mutable global selection.
 - `getSelectedTopics()` also reconfigures the active formula-mastery material pool from global `selectedTopicIds`. A running Study session must configure the pool from its snapshotted topic scope and prevent global selection changes from mutating the active session's pool/queue. Disable or defer topic/bank selector changes during an active session; when leaving/ending Study mode, restore the standalone selected-scope pool.
 - The Study session plan is the authority for source IDs. Do not use the current global selection as a substitute when restoring an activity. Missing plan sources require explicit recovery.
