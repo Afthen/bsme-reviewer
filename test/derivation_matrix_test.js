@@ -29,10 +29,13 @@ function runWorker(topicIds) {
 }
 
 test("Derivation matrix: pairwise step coverage and seeded problem-generator invariants", async () => {
+  const filter = process.env.MATRIX_TOPIC?.trim();
+  const shardIndex = process.env.MATRIX_SHARD_INDEX;
+  const shardTotal = process.env.MATRIX_SHARD_TOTAL;
   const topicIds = selectMatrixTopics(TOPIC_MANIFEST.map(m => m.id), {
-    topicFilter: process.env.MATRIX_TOPIC?.trim(),
-    shardIndex: process.env.MATRIX_SHARD_INDEX,
-    shardTotal: process.env.MATRIX_SHARD_TOTAL
+    topicFilter: filter,
+    shardIndex,
+    shardTotal
   });
 
   const workerCount = Math.min(topicIds.length, Math.max(1, os.availableParallelism?.() ?? os.cpus().length));
