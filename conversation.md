@@ -899,3 +899,9 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #57 (ASME shells/heads and thick-walled cylinders) was retargeted from merged #56 to main. Its shared test file was reconciled by preserving current main's thin-wall, ASME shaft, and fatigue regression tests, then appending only the two PR57 tests. The two pressure-vessel system implementations were preserved from its branch.
 - PR #57 sync commit/head: `572fe15c7372d26597470e60ed1ad0374ec0f6fe`. Comparison to main: 5 commits ahead, 0 behind, only three intended files (two system files and contract tests); raw GitHub API reports mergeable true. Fresh exact-head workflow #46394666714 is in progress.
 - Main is now `eecc7d74909d2dff77c166fe48c6da94a8c04872`; post-#56 workflow runs: #46394541588 in_progress/pending; #46394541681 in_progress/pending.
+
+
+## Post-fatigue merge verification — 2026-11-30
+
+- Main after PR #56 merge (`eecc7d74909d2dff77c166fe48c6da94a8c04872`) completed its full repository audit successfully in #46394541588. The separate Pages build workflow #46394541681 remained in progress at last check.
+- PR #57 exact head `572fe15c7372d26597470e60ed1ad0374ec0f6fe` has targeted success; full audit #46394666714 remained in progress.
