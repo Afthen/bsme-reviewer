@@ -17,7 +17,7 @@ This file is the user-facing task inbox and shared execution board for long-hori
 ## User task inbox
 
 <!-- Add new tasks or answers to Blocked here. Read at every resumed session. After applying an answer or completing a task, remove its line and preserve the decision/completion under Done or the relevant design section. Use QUEUE: SYNC for user-authored task-board updates. -->
-Answer to the blocking question: I accept recommendation A
+
 
 
 ## Priority-ordered portfolio
@@ -350,6 +350,7 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 
 ## In progress
 
+- **CI-009 — Test-throughput optimization.** User approved recommendation A: PR updates run targeted tests; full `npm run audit` runs on `main` pushes and via explicit blank-input `workflow_dispatch` against the final exact PR head. Implement this policy with safeguards, then add per-file/per-test timing and benchmark balanced Node test shards across multiple runners. Preserve every test, assertion, audit, and process isolation.
 - **CI-003 — Unified study experience implementation.** Design decisions and architecture are complete enough to begin phased implementation. The user authorized proceeding and approved `phi(-2)` for both equation-selection evidence and associated work/decay exposure. Active isolated branches: Phase 1 `feat/study-equation-exercise` (draft PR #83; latest CI #748 queued after replacing the bad fixture with a known non-invertible algebra case and excluding non-assessable/derivation-only candidates); Phase 2 `feat/study-weighted-mastery` (draft PR #84; latest CI #741 pending after encapsulating the fixed policy and preserving source metadata across ancestor/legacy writes; #739 still in progress on an earlier head); Phase 3 `feat/study-session-core` (draft PR #85; #736 targeted tests passed; #744 in progress after linear-time queue validation, contiguous linked groups, and final-callback idempotency hardening). All branches start from main `3aa4c50116dbe08563d9302ef9e932da62f39b88`; keep file ownership isolated and run only targeted tests during iteration. Phase 1 PR #83 commit `2174e316703adcaf7b1df6f506b82a929ccbf862`: targeted + full CI #46440757927 green (**764 passed / 0 failed, 245.79 s**); review thread #611404 resolved. Phase 2 PR #84 commit `3d7213e49b11968e8ca86845f9c63ca8f8e2131f`: legacy-v5 compatibility regression added; targeted + full CI #46440864700 green (**757 passed / 0 failed, 336.07 s**); review thread #611407 resolved. Phase 3 PR #85 commit `3189703c42b207482ec4cd949f2854e679c1af21`: generation-profile and queue/recipe integrity validation plus tampering tests added; targeted + full CI #46441112192 green (**765 passed / 0 failed, 243.52 s**); review threads #611409 resolved. All three exact heads are fully verified and all review threads are resolved; PRs remain draft pending final readiness/integration cadence.
 
 ## Ready / next
@@ -364,10 +365,12 @@ _No outstanding verification from PR #82; its post-merge main verification and d
 
 ## Blocked
 
-- **CI-009 — Test-throughput implementation policy.** Research is complete (details in `conversation.md`). Do you approve the recommended approach: (A) keep targeted tests on every PR update, but run the full audit only on `main` pushes and an explicit blank-input `workflow_dispatch` at the final exact PR head; then add per-file/per-test timing and benchmark balanced multi-runner test shards, preserving every test and audit. This avoids repeatedly launching/cancelling a ~302-second full suite on intermediate commits, but makes final PR verification an explicit dispatch. Alternative (B): keep full verification automatic on every PR synchronize and optimize only through timing/sharding. Recommendation: A, because the existing workflow already supports manual full verification and the project protocol requires one final full run on the exact PR head. No workflow behavior changes until the user chooses.
+
 
 
 ## Done
+
+- **CI-009 policy decision (2026-11-30).** User approved recommendation A: targeted tests on each PR update; full verification on main pushes and an explicit blank-input workflow dispatch against the final exact PR head. This preserves the full final gate while avoiding repeated full runs on intermediate commits.
 
 - **CI-003 weighted mastery policy decision (2026-11-30).** User approved the recommendation to apply `phi(-2) = 1 / phi(2) ≈ 0.38196601125` to both equation-selection evidence mass and material-work exposure. The named equation-selection mastery API owns this policy; apply the factor to both success and failure evidence, and to the corresponding work/decay exposure. Keep activity type visible in evidence/audit records; direct numerical problem-solving evidence remains weight 1. Use the symbolic helper from `src/mastery/constants.js`, not a duplicated decimal.
 - **Inbox response and communication rules (2026-11-30).** User designated the inbox as the place to answer Blocked questions, requested that project communications be routed to `conversation.md`/`TASKS.md` rather than chat, and changed `QUEUE: SYNC` handling to switch immediately after the current micro-task. These rules are now active; processed inbox lines were removed.
