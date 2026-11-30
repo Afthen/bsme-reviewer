@@ -16,6 +16,8 @@ import {
   flattenMcqReplicas, appendMcqMasteryAttempt
 } from "../src/mastery/storage.js";
 import { TOPIC_MANIFEST, loadAllTopics } from "../src/topics/index.js";
+import { getCategories, isRegisteredUnitChoice, buildConversion } from "../src/core/unit_catalog.js";
+import { getUnitAtomBag, areQuantityKindsCompatible } from "../src/cas/units/index.js";
 import { loadMastery, saveMastery } from "../src/mastery/engine.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState,
@@ -52,6 +54,42 @@ function summarize(values) {
     max_ms: Number(Math.max(...values).toFixed(3))
   };
 }
+function discoverUnitPairsWithPrecomputedBags() {
+  const units = new Set();
+  for (const category of getCategories()) {
+    for (const entry of category.entries || []) {
+      if (entry?.unit && isRegisteredUnitChoice(entry.unit)) units.add(entry.unit);
+    }
+  }
+  const descriptors = [...units]
+    .map(unit => ({ unit, bag: getUnitAtomBag(unit) }))
+    .filter(item => !item.bag.isUnknown);
+  const pairs = [];
+  for (const from of descriptors) {
+    for (const to of descriptors) {
+      if (from.unit === to.unit) continue;
+      const a = from.bag, b = to.bag;
+      if (a.kind !== b.kind ||
+          !areQuantityKindsCompatible(a.quantityKind, b.quantityKind) ||
+          Object.keys(a.dimMap).length !== Object.keys(b.dimMap).length ||
+          Object.entries(a.dimMap).some(([dimension, power]) => b.dimMap[dimension] !== power) ||
+          (Math.abs(a.scale - b.scale) <= 1e-12 && Math.abs(a.offset - b.offset) <= 1e-12)) {
+        continue;
+      }
+      const conversion = buildConversion(from.unit, to.unit, 1);
+      if (!conversion.ok || conversion.canonical !== true) continue;
+      pairs.push({
+        fromUnit: from.unit,
+        toUnit: to.unit,
+        dimension: a.dimMap,
+        quantityKind: a.quantityKind,
+        conversionKind: conversion.kind
+      });
+    }
+  }
+  return { unitCount: descriptors.length, pairs };
+}
+
 function timed(fn) {
   const start = performance.now();
   const value = fn();
@@ -187,6 +225,9 @@ const treeTiming = sample(() => {
 
 const unitPairDiscovery = timed(() => getUnitConversionPairs());
 const unitPairs = unitPairDiscovery.value;
+const precomputedPairDiscovery = timed(() => discoverUnitPairsWithPrecomputedBags());
+const precomputedPairResult = precomputedPairDiscovery.value;
+const precomputedPairsEquivalent = JSON.stringify(precomputedPairResult.pairs) === JSON.stringify(unitPairs);
 let exerciseSeed = 0;
 const unitExerciseGeneration = sample(() =>
   generateUnitConversionExercise({ seed: `benchmark-unit-${exerciseSeed++}` })
@@ -263,6 +304,9 @@ const report = {
   unit_conversion: {
     compatible_pair_count: unitPairs.length,
     cold_pair_discovery_ms: Number(unitPairDiscovery.elapsed.toFixed(3)),
+    registered_unit_count: precomputedPairResult.unitCount,
+    precomputed_bag_discovery_ms: Number(precomputedPairDiscovery.elapsed.toFixed(3)),
+    precomputed_pairs_equivalent: precomputedPairsEquivalent,
     pair_list_clone: sample(() => getUnitConversionPairs()),
     exercise_generation: unitExerciseGeneration,
     answer_grading: unitAnswerGrading,

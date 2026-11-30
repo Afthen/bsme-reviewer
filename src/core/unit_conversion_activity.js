@@ -44,31 +44,30 @@ function registeredUnits() {
 
 export function getUnitConversionPairs() {
   if (cachedPairs) return cachedPairs.map(pair => ({ ...pair }));
-  const units = registeredUnits();
+  const descriptors = registeredUnits()
+    .map(unit => ({ unit, bag: getUnitAtomBag(unit) }))
+    .filter(({ bag }) => !bag.isUnknown);
   const pairs = [];
 
-  for (const fromUnit of units) {
-    const from = getUnitAtomBag(fromUnit);
-    if (from.isUnknown) continue;
-    for (const toUnit of units) {
-      if (fromUnit === toUnit) continue;
-      const to = getUnitAtomBag(toUnit);
-      if (to.isUnknown ||
-          from.kind !== to.kind ||
-          !areQuantityKindsCompatible(from.quantityKind, to.quantityKind) ||
-          Object.keys(from.dimMap).length !== Object.keys(to.dimMap).length ||
-          Object.entries(from.dimMap).some(([dimension, power]) => to.dimMap[dimension] !== power) ||
-          (Math.abs(from.scale - to.scale) <= 1e-12 && Math.abs(from.offset - to.offset) <= 1e-12)) {
+  for (const from of descriptors) {
+    for (const to of descriptors) {
+      if (from.unit === to.unit) continue;
+      const a = from.bag, b = to.bag;
+      if (a.kind !== b.kind ||
+          !areQuantityKindsCompatible(a.quantityKind, b.quantityKind) ||
+          Object.keys(a.dimMap).length !== Object.keys(b.dimMap).length ||
+          Object.entries(a.dimMap).some(([dimension, power]) => b.dimMap[dimension] !== power) ||
+          (Math.abs(a.scale - b.scale) <= 1e-12 && Math.abs(a.offset - b.offset) <= 1e-12)) {
         continue;
       }
 
-      const conversion = buildConversion(fromUnit, toUnit, 1);
+      const conversion = buildConversion(from.unit, to.unit, 1);
       if (!conversion.ok || conversion.canonical !== true) continue;
       pairs.push({
-        fromUnit,
-        toUnit,
-        dimension: from.dimMap,
-        quantityKind: from.quantityKind,
+        fromUnit: from.unit,
+        toUnit: to.unit,
+        dimension: a.dimMap,
+        quantityKind: a.quantityKind,
         conversionKind: conversion.kind
       });
     }
