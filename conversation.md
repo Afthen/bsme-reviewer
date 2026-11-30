@@ -914,3 +914,11 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #59 branch `refactor/shafting-overhung-si` was synced using `e008692...` as its parent, so it currently contains both PR #57 and PR #59 changes. Its intended dependency base is `refactor/shafting-fatigue-si`; retarget PR #59 there to restore a focused overhung-only diff.
 - Recovery plan: open a new PR from `refactor/shafting-fatigue-si` to `main` for PR #57's three-file change; retarget PR #59 to `refactor/shafting-fatigue-si` so its diff is only overhung shaft system + test. After the new #57 integration PR merges with ancestry preserved, retarget #59 to main and revalidate its exact head.
 - This is a branch-targeting correction, not lost work. PR #57 exact head `572fe15c7372d26597470e60ed1ad0374ec0f6fe` passed targeted and full CI in #46394666714; PR #59 current branch head `1aa7506dad16564d868d1efec8bc0bd328711603` contains the combined tree and its workflow #46395515918 was in progress at last inspection.
+
+
+## Pressure-vessel integration corrected and overhung PR retargeted — 2026-11-30
+
+- PR #73 (integration of the previously stacked PR #57 pressure-vessel SI work) was validated on exact head `0221ba846c095b365414d4489d6b623f85364caf`: full + targeted workflows in #46396016877 both succeeded. It was marked ready and merged to main with merge commit `b90bec3e0c4c1260d0f4d959423e23c31e6de49a`.
+- Main is now `b90bec3e0c4c1260d0f4d959423e23c31e6de49a`. Post-merge main full audit #46399259292 and build #46399259321 were in progress at last inspection.
+- PR #59 (overhung shaft SI) has now been retargeted to main and synchronized to main's exact current ancestry with merge commit `ca3cdf96869541560abe54909356278cdc64b389`. Its diff against main is focused to exactly two files: overhung system implementation and topic-system contract tests. GitHub reports mergeable clean; fresh exact-head run #46399341069 was queued at last inspection.
+- PR #59 body updated to reflect the corrected dependency and exact head. PR #60 and PR #66/#65/#61 remain downstream of the torsional-vibration stack; preserve their ancestry while finishing #59.
