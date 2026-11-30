@@ -46,7 +46,7 @@ export function contrastRatio(foreground, background) {
 
 function extractTokens(css, selector) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const match = String(css).match(new RegExp(escaped + "\s*\\{([^}]*)\\}"));
+  const match = String(css).match(new RegExp(escaped + "\\s*\\{([^}]*)\\}"));
   if (!match) return null;
   const tokens = {};
   for (const declaration of match[1].split(";")) {
