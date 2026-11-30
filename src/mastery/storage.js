@@ -11,6 +11,7 @@ export const STORAGE_KEY_MASTERY_VECTOR = "me_mastery_work_vector_v5";
 export const STORAGE_KEY_MASTERY_DEVICE = "me_mastery_device_v5";
 export const STORAGE_KEY_MCQ_REPLICAS = "me_mcq_replicas_v5";
 export const STORAGE_KEY_MCQ_MASTERY = "me_mcq_mastery";
+export const STORAGE_KEY_MCQ_PROJECTION_SIGNATURE = "me_mcq_projection_signature_v1";
 export const STORAGE_KEY_UNIT_CONVERSION_REPLICAS = "me_unit_conversion_replicas_v1";
 export const STORAGE_KEY_UNIT_CONVERSION_MASTERY = "me_unit_conversion_mastery_v1";
 export const STORAGE_KEY_LEGACY_MASTERY = "me_mastery_global";
@@ -46,7 +47,9 @@ export function readMcqMasteryStore() {
 }
 
 export function writeMcqMasteryStore(mcqMastery) {
-  getStorage().setItem(STORAGE_KEY_MCQ_MASTERY, JSON.stringify(mcqMastery || {}));
+  const storage = getStorage();
+  storage.setItem(STORAGE_KEY_MCQ_MASTERY, JSON.stringify(mcqMastery || {}));
+  storage.removeItem(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE);
 }
 
 export function getMasteryDeviceId() {
@@ -78,7 +81,9 @@ export function readMcqMasteryReplicas() {
   return readObject(STORAGE_KEY_MCQ_REPLICAS);
 }
 export function writeMcqMasteryReplicas(value) {
-  getStorage().setItem(STORAGE_KEY_MCQ_REPLICAS, JSON.stringify(value || {}));
+  const storage = getStorage();
+  storage.setItem(STORAGE_KEY_MCQ_REPLICAS, JSON.stringify(value || {}));
+  storage.removeItem(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE);
 }
 export function readUnitConversionReplicas() {
   return readObject(STORAGE_KEY_UNIT_CONVERSION_REPLICAS);
@@ -296,6 +301,47 @@ function orderMcqEvents(events) {
   return ordered.length === events.length ? ordered : [...events].sort(compareConcurrent);
 }
 
+function mcqReplicaRevisionSignature(replicas) {
+  return JSON.stringify(
+    Object.entries(replicas)
+      .map(([deviceId, shard]) => [deviceId, Number(shard.revision) || 0])
+      .sort(([a], [b]) => a.localeCompare(b))
+  );
+}
+
+function flattenMcqQuestion(replicas, key) {
+  let seenBase = 0;
+  const eventsById = new Map();
+  for (const shard of Object.values(replicas)) {
+    const record = shard.questions?.[key];
+    if (!record) continue;
+    seenBase += Number(record.seenBase) || 0;
+    for (const event of record.events || []) {
+      const prior = eventsById.get(event.id);
+      if (!prior || event.timestamp > prior.timestamp || (!prior.causal && event.causal)) {
+        eventsById.set(event.id, event);
+      }
+    }
+  }
+  const events = orderMcqEvents([...eventsById.values()]);
+  return {
+    attempts: events.slice(-10).map(event => event.success),
+    seen: seenBase + events.length
+  };
+}
+
+export function writeMcqMasterySnapshot(replicas = {}) {
+  const snapshot = replicas && typeof replicas === "object" ? replicas : {};
+  writeMcqMasteryReplicas(snapshot);
+  const projection = flattenMcqReplicas(snapshot);
+  writeMcqMasteryStore(projection);
+  getStorage().setItem(
+    STORAGE_KEY_MCQ_PROJECTION_SIGNATURE,
+    mcqReplicaRevisionSignature(snapshot)
+  );
+  return projection;
+}
+
 export function flattenMcqReplicas(replicas = {}) {
   const byQuestion = new Map();
   for (const shard of Object.values(replicas)) {
@@ -346,6 +392,11 @@ export function appendMcqMasteryAttempt(setId, questionId, success) {
   if (Object.keys(replicas).length === 0) {
     replicas = migrateFlatMcqStore(readMcqMasteryStore());
   }
+  const storage = getStorage();
+  const previousSignature = storage.getItem(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE);
+  const canUpdateProjectionIncrementally =
+    previousSignature === mcqReplicaRevisionSignature(replicas);
+
   const deviceId = getMasteryDeviceId();
   const shard = replicas[deviceId] || { revision: 0, questions: {} };
   const key = `${setId}::${questionId}`;
@@ -366,7 +417,15 @@ export function appendMcqMasteryAttempt(setId, questionId, success) {
   shard.revision = revision;
   replicas[deviceId] = shard;
   writeMcqMasteryReplicas(replicas);
-  writeMcqMasteryStore(flattenMcqReplicas(replicas));
+
+  if (canUpdateProjectionIncrementally) {
+    const projection = readMcqMasteryStore();
+    projection[key] = flattenMcqQuestion(replicas, key);
+    writeMcqMasteryStore(projection);
+  } else {
+    writeMcqMasteryStore(flattenMcqReplicas(replicas));
+  }
+  storage.setItem(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE, mcqReplicaRevisionSignature(replicas));
   return true;
 }
 

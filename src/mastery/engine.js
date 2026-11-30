@@ -25,9 +25,9 @@ import {
   writeMasteryWorkClock,
   serializeMasteryPayload,
   parseMasteryPayload,
-  readMcqMasteryStore, writeMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas,
+  readMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas,
   readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId,
-  readMcqMasteryReplicas, writeMcqMasteryReplicas, flattenMcqReplicas,
+  readMcqMasteryReplicas, writeMcqMasterySnapshot,
   migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors,
   readUnitConversionReplicas, writeUnitConversionReplicas,
   writeUnitConversionMasteryStore, flattenUnitConversionReplicas,
@@ -398,8 +398,7 @@ export function loadMastery() {
   }
   masteryWork = totalWork();
   refreshAggregateState();
-  writeMcqMasteryReplicas(mcqReplicas);
-  writeMcqMasteryStore(flattenMcqReplicas(mcqReplicas));
+  writeMcqMasterySnapshot(mcqReplicas);
   saveMastery();
   migrateLegacyMasteryEvidence();
   return masteryState;
@@ -412,8 +411,6 @@ export function saveMastery() {
   writeMasteryWorkClock(masteryWork);
   writeMasteryReplicas(masteryReplicas);
   writeMasteryWorkVector(masteryWorkVector);
-  writeMcqMasteryReplicas(mcqReplicas);
-  writeMcqMasteryStore(flattenMcqReplicas(mcqReplicas));
 }
 
 export function exportMasteryJSON() {
@@ -498,6 +495,10 @@ export function importMasteryJSON(jsonStr) {
     writeUnitConversionReplicas(unitMerge.value);
     writeUnitConversionMasteryStore(flattenUnitConversionReplicas(unitMerge.value));
   }
+  // MCQ evidence changes only through import/MCQ activity, not formula saves.
+  // Persist merged MCQ replicas here so routine formula attempts never rewrite
+  // the entire MCQ event history or invalidate its incremental projection.
+  writeMcqMasterySnapshot(mcqReplicas);
   masteryWork = totalWork();
   refreshAggregateState();
   saveMastery();
