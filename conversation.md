@@ -1395,3 +1395,13 @@ Continue the unified-study architecture design before the whole-app optimization
 - The sole failure was a newly authored expected value, not an implementation defect: one correct attempt produced mastery 0.5714, below the existing `phi(-1)` weak threshold (~0.618), so `weak: 1` is correct. The test expected 0.
 - Corrected that expectation, added null/empty set regression assertions, and made the summary's `id` optional-safe. Commit: `3d0b86fd7a0ee733eecad5a90e7a62483a2c4e97`.
 - PR #82 exact-head workflow #46413106686 is pending; prior full run #46412889409 is still in progress/canceling at last check. Await the latest head's targeted and full results.
+
+
+### Baseline tooling integrated
+
+- PR #81 was squash-merged successfully as main commit `31496e2f33179052b74e71154bb35f89dfcaeb4b`.
+- Exact-head PR verification #46412381450: targeted and full jobs succeeded.
+- Exact-head performance workflow #46412372231: succeeded; JSON artifacts uploaded.
+- The benchmark tooling is now on `main`: `npm run bench:app`, `scripts/benchmark_app_hotspots.js`, and `.github/workflows/performance-baselines.yml`.
+- Main push verification #46413377776 and Pages deployment #46413377781 were in progress immediately after merge; monitor them to terminal.
+- PR #82 remains open on `perf/mcq-mastery-snapshot`; exact-head targeted job in #46413106686 succeeded; its full job remains in progress.
