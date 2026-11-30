@@ -49,7 +49,7 @@
 - Added `fathom` to the single-source unit registry with canonical symbol `ftm`, aliases `fathom` and `fathoms`, length dimension, and exact base scale `1.8288 m`. Added it to the US length profile for picker, sampler, scale, and factor roles.
 - Added regression coverage for symbol/aliases and exact conversions: 1 fathom = 6 ft = 2 yd = 1.8288 m.
 - Source: NIST Handbook 44 (2026), Appendix C: https://www.nist.gov/system/files/documents/2025/12/30/appc-26-HB44-20251222.pdf
-- PR #102 [Add fathom to the unit registry](https://github.com/Afthen/bsme-reviewer/pull/102), branch `feat/fathom-unit`, exact head `9e870a45a2b2e81a5ac796aeaa51125a972365d2`; full verification pending. No merge yet.
+- PR #102 [Add fathom to the unit registry](https://github.com/Afthen/bsme-reviewer/pull/102), branch `feat/fathom-unit`. Initial full run found a test assertion comparing the dimension vector to the dimension identifier; the test now compares against the registered meter vector. Updated exact head `e45be9e6552d9ba656d6c9b2e41edb02fb820b1e`; final full verification #46525007258 is pending. No merge yet.
 
 ## Claude parallel-agent onboarding and handoff — 2026-12-01
 
