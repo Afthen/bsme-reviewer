@@ -43,6 +43,35 @@ export function getEquationSelectionCandidates(relations = [], systemMode, varsD
  * additionally requires every selected relation to belong to the reverse
  * dependency closure of the requested target(s).
  */
+/**
+ * Build the learner-facing equation-selection payload from a generated problem.
+ * Numeric system values, reference solution steps, and answer values are
+ * deliberately omitted; only explicit givens, terminal goals, and eligible
+ * symbolic relations are returned.
+ */
+export function buildEquationSelectionExercise(problem) {
+  if (!problem || typeof problem.topicId !== "string" ||
+      !Array.isArray(problem.givens) || !problem.varsDb ||
+      !Array.isArray(problem.solverRelations)) {
+    throw new TypeError("A complete generated problem is required for equation selection.");
+  }
+  const targets = Array.isArray(problem.targets)
+    ? [...problem.targets]
+    : (typeof problem.goalVar === "string" ? [problem.goalVar] : []);
+  if (targets.length === 0 || targets.some(target => problem.givens.includes(target))) {
+    throw new TypeError("The generated problem must expose an explicit terminal goal outside its givens.");
+  }
+  const systemMode = problem.system?.sys || null;
+  return {
+    topicId: problem.topicId,
+    systemMode,
+    givens: [...problem.givens],
+    targets,
+    relations: getEquationSelectionCandidates(problem.solverRelations, systemMode, problem.varsDb),
+    varsDb: problem.varsDb
+  };
+}
+
 export function validateEquationPath({
   givens = [],
   targets = [],
