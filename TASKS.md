@@ -51,7 +51,7 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 - Build a problem graph from the same topic schema/equation inventory and reachable target selection as problem generation.
 - Present givens + required target(s), then ask the student to choose and order equations/relations needed to reach the target; no numeric solving is required.
 - Validate applicability and dependency order against graph reachability, not a hardcoded answer list. Investigate how to accept multiple mathematically valid paths without rewarding irrelevant/redundant equations.
-- The user selected weighted contribution to formula mastery (option B). Equation-selection outcomes must contribute fractional evidence to the existing canonical formula identities; the exact weight and corresponding learning/decay exposure policy remain an explicit decision.
+- The user selected weighted contribution to formula mastery (option B). Equation-selection outcomes must contribute fractional evidence to the existing canonical formula identities; the evidence weight is now set to phi(-2); the proportional material-work exposure factor remains to be confirmed.
 
 **Workstream C — Fast student configuration**
 - Keep the first-run path to a few taps: choose scope, choose a session style/preset, choose length, start.
@@ -61,7 +61,7 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 **Design defaults resolved from existing product direction (no user question needed):**
 1. Scheduling: support both fixed user-selected recipes and adaptive ordering; fixed/preset ordering is the default, adaptive sequencing is opt-in and bounded by the user's selected activity weights.
 2. Equation-selection grading: accept any valid dependency-correct graph path that reaches the target; reject irrelevant/redundant equations. Do not grade against only the solver's deterministic reference chain.
-3. Mastery domains: keep MCQ mastery separate from formula mastery. The user selected weighted formula-mastery contribution for equation selection (B); its exact evidence/exposure weight is the one remaining blocker.
+3. Mastery domains: keep MCQ mastery separate from formula mastery. The user selected weighted formula-mastery contribution for equation selection (B); its evidence weight is phi(-2); whether its material-work exposure uses the same factor is the remaining blocker.
 4. Scope: default to the already-selected topic leaves and MCQ banks, with fast per-activity include/exclude controls.
 5. MCQ granularity: short MCQ blocks are the initial mixed-session unit; per-question interleaving can be added later without changing the session contract.
 6. Equation-selection UX: ordered tap-to-add/remove with simple reorder controls; immediate applicability feedback; defer full solution reveal until request/completion.
@@ -298,11 +298,11 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 - The approved evidence fraction should also determine its material-work exposure fraction unless the user explicitly chooses otherwise.
 - Keep raw equation-selection attempt/success/failure counters as optional source-attribution fields on canonical formula records; normalize absent fields to zero for older v5 replica snapshots and preserve cross-device idempotence.
 - Keep MCQ evidence in its existing independent store.
-- Before implementation, verify replica validation, legacy migration, export/import compatibility, and aggregation tests. The exact fraction remains blocked.
+- Before implementation, verify replica validation, legacy migration, export/import compatibility, and aggregation tests. The evidence fraction is phi(-2); only the material-work exposure factor remains blocked.
 
 ## In progress
 
-- **CI-003 — Unified study experience architecture.** Source audit, activity/session model, graph-path validator, quick-start UX, and verification plan are prepared. User selected weighted contribution to formula mastery (option B); define the evidence weight and proportional practice-work/decay policy before implementation.
+- **CI-003 — Unified study experience architecture.** Source audit, activity/session model, graph-path validator, quick-start UX, and verification plan are prepared. User selected weighted contribution to formula mastery (option B) and set its evidence weight to phi(-2); confirm the associated material-work exposure factor before implementation.
 
 ## Ready / next
 
@@ -315,7 +315,7 @@ _No outstanding verification from PR #82; its post-merge main verification and d
 
 ## Blocked
 
-- **CI-003 decision — Equation-selection evidence weight and exposure semantics.** The user chose **B: weighted contribution to formula mastery**. The remaining blocking decision is the fractional evidence weight for a correct/incorrect equation-selection attempt and whether its practice-work/decay exposure should be scaled by the same factor. Recommendation to evaluate: begin with a transparent fractional weight (candidate 0.5, not yet approved), apply the same fraction to the activity's material-work cost so recognition practice does not trigger full numerical-solving decay, and keep the activity type visible in evidence/audit records. Do not silently treat recognition as a full-strength numerical attempt. Record the user's answer here before implementation.
+- **CI-003 decision — Equation-selection material-work exposure.** The user chose **B: weighted contribution to formula mastery** and specified the evidence weight as **phi(-2) = 1 / phi(2) ≈ 0.38196601125**. The remaining blocking decision is whether the activity's material-work exposure should also be scaled by phi(-2) or remain at full weight 1. Recommendation: scale exposure by the same phi(-2) factor, keeping learning evidence and forgetting exposure proportional so recognition practice neither behaves like full numerical solving nor causes full-strength decay. Keep activity type visible in evidence/audit records.
 
 ## Done
 
