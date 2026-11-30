@@ -97,7 +97,14 @@ export function validateMasteryReplicas(replicas) {
       validCounter(record.attempts) && validCounter(record.partialAttempts) &&
       record.lastWorkVector && typeof record.lastWorkVector === "object" &&
       !Array.isArray(record.lastWorkVector) &&
-      Object.values(record.lastWorkVector).every(validCounter)
+      Object.values(record.lastWorkVector).every(validCounter) &&
+      ["equationSelectionAttempts", "equationSelectionSuccesses", "equationSelectionFailures"]
+        .every(key => record[key] === undefined ||
+          (Number.isSafeInteger(record[key]) && record[key] >= 0)) &&
+      (record.processedEventIds === undefined ||
+        (Array.isArray(record.processedEventIds) &&
+          record.processedEventIds.every(id => typeof id === "string" && id.length > 0) &&
+          new Set(record.processedEventIds).size === record.processedEventIds.length))
     )
   );
 }
