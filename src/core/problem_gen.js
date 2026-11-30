@@ -585,7 +585,8 @@ function liftTargetAboveFloor(currVal, meta = {}) {
 
 function backsolveVariableToGiven(S_work, targetKey, targetVal, path, allSteps, varsDb, activeChain) {
   const meta = varsDb[targetKey] || CONSTANTS_DB[targetKey] || {};
-  if (meta.isConstant) return null;
+  // Backsolving must not turn a discrete count into a fractional value.
+  if (meta.isConstant || meta.isInteger || meta.domain?.integer) return null;
   if (!Number.isFinite(targetVal)) return null;
   const oldVal = S_work[targetKey];
   if (typeof oldVal === "number" && oldVal !== 0 && (oldVal > 0) !== (targetVal > 0)) return null;
@@ -607,7 +608,7 @@ function backsolveVariableToGiven(S_work, targetKey, targetVal, path, allSteps, 
 
   for (const inp of candidates) {
     const inpMeta = varsDb[inp] || CONSTANTS_DB[inp] || {};
-    if (inpMeta.isConstant) continue;
+    if (inpMeta.isConstant || inpMeta.isInteger || inpMeta.domain?.integer) continue;
     const iso = isolateVariable(step.baseFormula, inp, varsDb);
     if (!iso.success) continue;
 
@@ -631,7 +632,8 @@ function backsolveVariableToGiven(S_work, targetKey, targetVal, path, allSteps, 
 
 function tryBacksolve(state, item, path, relations, varsDb, getMastery) {
   const { key, val, isGiven, meta } = item;
-  if (isGiven || meta.isConstant || val === 0 || !Number.isFinite(val)) return null;
+  if (isGiven || meta.isConstant || meta.isInteger || meta.domain?.integer ||
+      val === 0 || !Number.isFinite(val)) return null;
 
   const targetVal = Math.abs(val) > 9.99e6
     ? (val < 0 ? -1 : 1) * snapClean(Math.min(Math.abs(val), 1e5))
