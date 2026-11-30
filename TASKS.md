@@ -13,7 +13,6 @@ Keep this board short and scannable. Detailed design, investigation, and history
 
 ## User task inbox
 <!-- Read at every resumed session and immediately after every micro-task. Process entries, then remove them and preserve the result below. -->
-And in here, you can probably link to the exact part of the conversation.md its referring, to keep things here short and concise. These are high level, while conversation.md is low level. So even in here, hierarchy can be applied.
 
 ## Priority order
 
@@ -42,7 +41,7 @@ And in here, you can probably link to the exact part of the conversation.md its 
 - **CI-010:** US liquid quart `qt` added (¼ US liquid gallon), aliases and picker support; PR #90 `ff209ce1`; exact full CI #46458741524 passed; main CI #46461041738 and Pages #46461041790 passed.
 
 ## Operating rules
-- Keep this board concise; put technical detail and dated milestones in `conversation.md`.
+- Keep this board concise; link each high-level task to its exact `conversation.md` detail section.
 - Archive/task-board branch: `conversation/continuous-improvement`; never merge it. Maintain only `conversation.md` and `TASKS.md` here.
 - `pending-aggregates-quiz-bee` is read-only. All code work uses isolated branches and PRs to `main`.
 - Canonical documentation changes go directly to `main`; docs-only changes need no tests.
