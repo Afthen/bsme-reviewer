@@ -49,6 +49,7 @@ let examSubmitted = false;
 let unansweredPromptOpen = false;
 let keyHandlerBound = false;
 let lastActiveSetId = null;
+let studyCompletionHandler = null;
 
 const mcqTimer = createMcqTimer({
   getPhase: () => phase,
@@ -203,6 +204,15 @@ export function renderMcqSets(sets = []) {
   renderMcqShell();
 }
 
+export function startMcqStudyActivity(sets, count, onComplete) {
+  activeSets = Array.isArray(sets) ? sets : [];
+  mcqMode = "study";
+  studyBatchSize = Math.max(1, Math.min(Math.trunc(Number(count) || 1), getTotalAvailableQuestions()));
+  studyCompletionHandler = typeof onComplete === "function" ? onComplete : null;
+  syncBatchCounts();
+  startNewMcqBatch();
+}
+
 export function startNewMcqBatch(customItems = null) {
   const view = document.getElementById("view-mcq");
   if (!view) return;
@@ -280,6 +290,7 @@ function handleExamTimerExpire() {
 }
 
 function returnToSetup() {
+  studyCompletionHandler = null;
   stopTimer();
   phase = "setup";
   mcqTimer.setLocked(false);
@@ -597,6 +608,11 @@ function renderSummaryView(stage) {
     },
     onBatchCountChange: () => {},
     missedCount: missed.length,
+    onContinueStudy: studyCompletionHandler ? () => {
+      const callback = studyCompletionHandler;
+      studyCompletionHandler = null;
+      callback({ correct, total, answered, unanswered, percent: total > 0 ? Math.round((correct / total) * 100) : 0 });
+    } : null,
     onRetryMissed: () => startNewMcqBatch(buildSessionItems(missed)),
     onBackToSetup: returnToSetup,
     onNewBatch: () => startNewMcqBatch(),
