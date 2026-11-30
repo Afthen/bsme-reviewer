@@ -6,12 +6,12 @@ import { defineRelation, compileRelations } from "../../../../core/relation_buil
 import { defineEquation } from "../../../../core/equation.js";
 import { uniformQuadratureFormula } from "../../../../core/numerical_quadrature.js";
 
-function systemUnits(formula, si, us) {
+function systemUnits(formula, si, us, usFormula = formula) {
   return {
     requiredUnits: si,
     variants: {
-      SI: { formula: formula, requiredUnits: si },
-      US: { formula: formula, requiredUnits: us }
+      SI: { formula, requiredUnits: si },
+      US: { formula: usFormula, requiredUnits: us }
     }
   };
 }
@@ -73,7 +73,8 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
       ...systemUnits(
         "P_mech_rate = m_dot * (P_amb / rho_air + (V_1^2) / 2 + g * z_1)",
         { P_mech_rate: "W", m_dot: "kg/s", P_amb: "Pa", rho_air: "kg/m^3", V_1: "m/s", g: "m/s^2", z_1: "m" },
-        { P_mech_rate: "ft-lb_f/s", m_dot: "lb_m/s", P_amb: "psf", rho_air: "lb_m/ft^3", V_1: "ft/s", g: "ft/s^2", z_1: "ft" }
+        { P_mech_rate: "ft-lb_f/s", m_dot: "lb_m/s", P_amb: "psf", rho_air: "lb_m/ft^3", V_1: "ft/s", g: "ft/s^2", z_1: "ft", g_c: "lb_m*ft/(lb_f*s^2)" },
+        "P_mech_rate = m_dot * (P_amb / rho_air + (V_1^2) / (2*g_c) + (g*z_1)/g_c)"
       )
     }),
     defineRelation({
@@ -336,7 +337,8 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
       ...systemUnits(
         "m_dot * (V_1^2) / 2 = P_shaft + m_dot * (V_2^2) / 2",
         { m_dot: "kg/s", V_1: "m/s", P_shaft: "W", V_2: "m/s" },
-        { m_dot: "lb_m/s", V_1: "ft/s", P_shaft: "ft-lb_f/s", V_2: "ft/s" }
+        { m_dot: "lb_m/s", V_1: "ft/s", P_shaft: "ft-lb_f/s", V_2: "ft/s", g_c: "lb_m*ft/(lb_f*s^2)" },
+        "m_dot * (V_1^2) / (2*g_c) = P_shaft + m_dot * (V_2^2) / (2*g_c)"
       )
     }),
     defineRelation({
