@@ -21,7 +21,7 @@ import {
 import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dimensions.js";
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
 import { getSolverRelations, validateEquationDerivations } from "./equation.js";
-import { validatePhysicalState, validateRelationConstraints } from "./physical_constraints.js";
+import { validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "./physical_constraints.js";
 
 /**
  * Snap only independent given values to the shared clean-number grid. Bounds
@@ -635,6 +635,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   S_truth = applyProblemUnitSampling(S_truth, varsDb, targetMode, unitPlan);
   // Reject physically impossible source states before they can become givens.
   validatePhysicalState(S_truth, varsDb);
+  validateTopicConstraints(S_truth, topic, varsDb);
 
   const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic);
   // Snap the independent givens, then let the normal solver rebuild every
@@ -642,6 +643,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   S_truth = snapProblemGivens(S_truth, path.givens, varsDb);
   // Rounding a given must never move it outside its declared physical domain.
   validatePhysicalState(S_truth, varsDb);
+  validateTopicConstraints(S_truth, topic, varsDb);
   const targetRel = relations.find(r => r.id === path.targetEqId) || relations[relations.length - 1];
   const problemTitle = targetRel ? targetRel.name : `${title} Problem`;
 
@@ -651,6 +653,8 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
 
   // Hierarchical & recursive display floor resolution (Tier 1 -> Tier 2 -> recursive Tier 1 -> Tier 3).
   const resolved = resolveDisplayFloor(initialState, path, relations, varsDb, getMastery, targetMode);
+  validatePhysicalState(resolved.S_truth, varsDb);
+  validateTopicConstraints(resolved.S_truth, topic, varsDb);
 
   // Tier 3: collect all remaining failing numbers (across givens and steps) and switch to scientific notation.
   const sciVars = new Set(
