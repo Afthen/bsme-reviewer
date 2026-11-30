@@ -30,6 +30,37 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 4. **CI-004 — Whole-app performance program.** After priorities 1, 2, and 5, profile and optimize startup, loading, generation/derivation, storage, rendering, and mobile interaction. Measure before/after; do not treat Node CPU timing as browser/mobile performance.
 3. **CI-005 — Quiz-bee material.** Strictly opportunistic: process source material only while every other active branch/PR is waiting for targeted or full verification. Stop immediately when any higher-priority work requires attention. Content can become MCQ and, after CI-003 defines the integration, problem-generation material.
 
+
+
+### CI-003 architecture decomposition (planning only; no implementation authorized yet)
+
+**Portfolio objective:** one cohesive student-facing study experience that can interleave generated numerical problems, MCQ, and equation-selection exercises without collapsing their domain-specific engines or mastery evidence.
+
+**Workstream A — Study-session orchestration**
+- Define a small activity contract for `problem`, `mcq`, and `equation-selection` activities: identity/source, setup, render/interaction adapter, completion result, skip/feedback semantics, persistence, and summary.
+- Keep current problem and MCQ engines as adapters; avoid rewriting either engine merely to share navigation/session flow.
+- Introduce a session plan that supports single-mode sessions, mixed sessions, and user-defined sequences/weights. Persist session plan and progress locally; recover safely after refresh.
+- Scheduler advances only at activity boundaries, respects user-selected scope and counts, and can optionally use mastery signals without silently overriding user choices.
+
+**Workstream B — Equation-selection exercise**
+- Build a problem graph from the same topic schema/equation inventory and reachable target selection as problem generation.
+- Present givens + required target(s), then ask the student to choose and order equations/relations needed to reach the target; no numeric solving is required.
+- Validate applicability and dependency order against graph reachability, not a hardcoded answer list. Investigate how to accept multiple mathematically valid paths without rewarding irrelevant/redundant equations.
+- Track equation-selection evidence separately until an explicit mastery policy is approved.
+
+**Workstream C — Fast student configuration**
+- Keep the first-run path to a few taps: choose scope, choose a session style/preset, choose length, start.
+- Progressive disclosure for detailed ratios, order, timers, feedback, and adaptive behavior; remember the student's last setup without making it difficult to change.
+- Offer varied lesson/session presets as optional starting points, never as forced curriculum.
+
+**Likely blocking decisions to prepare (do not ask until independent analysis is complete):**
+1. Mixed-session scheduling: fixed user-selected ratio/sequence, adaptive interleaving, or both? Working recommendation: quick presets + optional custom ratio/sequence; adaptive ordering is opt-in.
+2. Equation-selection grading: exact canonical chain only, or any valid graph path? Working recommendation: accept any valid dependency-correct path and reject irrelevant/redundant equations.
+3. Mastery semantics: merge MCQ and formula mastery, or unify the study experience while retaining separate evidence ledgers? Existing architecture explicitly separates these domains; working recommendation is separate evidence with a combined session dashboard, unless the user deliberately changes that invariant.
+4. Scope: should a mixed session draw from both selected topic leaves and selected MCQ banks by default, or require an explicit per-session source selection? Working recommendation: use the student's already-selected scopes and make inclusion/exclusion a quick toggle.
+
+**Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
+
 ## In progress
 
 - **CI-002 — Post-merge integration verification.** PR #82 merged as `359f282ba4faa851f7314dcff9760a22e61b23d9`; exact PR-head targeted/full tests and performance workflow passed. Main post-merge CI and Pages deployment are still running.
