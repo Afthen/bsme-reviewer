@@ -1,9 +1,9 @@
 /**
  * src/topics/machine_design/shafting/asme_design/relations.js
- * ASME Code for Design of Transmission Shafting (ASA B17c-1927, withdrawn 1954;
+ * Historical ASA B17C Code for Design of Transmission Shafting (1927, withdrawn 1954;
  * superseded by ANSI/ASME B106.1M-1985).
  *
- * Original Code Basis & Assumptions:
+ * Historical code basis & assumptions:
  * - Uses Maximum Shear Stress (Guest/Tresca) theory with prescribed shock/fatigue
  *   factors C_m (1.0-3.0) and C_t (1.0-3.0) applied to nominal M and T.
  * - Unkeyed allowable shear stress S_s0 = min(0.30 S_y, 0.18 S_ut); for cold-drawn
@@ -31,19 +31,19 @@ export const SHAFT_ASME_RELATIONS = compileRelations([
 
   defineRelation({
     id: "eq_shaft_asme_ss_yield",
-    name: "ASME B17c Yield Shear Bound (0.30 Sy)",
+    name: "ASA B17C Yield Shear Bound (0.30 Sy)",
     canonicalTex: "S_{s,y} = 0.30 S_y",
     formula: "S_sy_lim = 0.30 * S_y"
   }),
   defineRelation({
     id: "eq_shaft_asme_ss_base",
-    name: "ASME B17c Governing Unkeyed Shear Stress (0.18 Sut)",
+    name: "ASA B17C Governing Unkeyed Shear Stress (0.18 Sut)",
     canonicalTex: "S_{s0} = 0.18 S_{ut}",
     formula: "S_s0 = 0.18 * S_ut"
   }),
   defineRelation({
     id: "eq_shaft_asme_ss_key",
-    name: "ASME B17c Keyway-Adjusted Allowable Shear Stress",
+    name: "ASA B17C Keyway-Adjusted Allowable Shear Stress",
     canonicalTex: "S_s = k_{key} S_{s0}",
     formula: "S_s = k_key * S_s0"
   }),
@@ -73,13 +73,13 @@ export const SHAFT_ASME_RELATIONS = compileRelations([
   }),
   defineRelation({
     id: "eq_shaft_asme_zp_req",
-    name: "ASME B17c Required Polar Section Modulus",
+    name: "ASA B17C Required Polar Section Modulus",
     canonicalTex: "Z_p = \\frac{T_e}{S_s}",
     formula: "Z_p = T_e / S_s"
   }),
   defineRelation({
     id: "eq_shaft_asme_hollow_do",
-    name: "ASME B17c Hollow Shaft Outer Diameter",
+    name: "ASA B17C Hollow Shaft Outer Diameter",
     canonicalTex: "d_o = \\frac{d}{(1 - K^4)^{1/3}}",
     formula: "d_o = d / ((1 - (k_d^4)) ^ (1 / 3))"
   }),
