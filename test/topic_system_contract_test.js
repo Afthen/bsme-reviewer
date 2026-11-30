@@ -265,9 +265,9 @@ test("shaft fatigue scenario inputs normalize to SI and project with consistent 
   close(d_mm, Math.cbrt((16 * z_p_mm3) / Math.PI), "US projected shaft diameter");
 });
 
-test("ASME shells and heads normalize US inputs to SI before projection", async () => {
-  const topic = await loadTopic("pv_asme_shells_and_heads");
-  assert.ok(topic, "Missing ASME shells and heads topic");
+test("overhung shaft scenarios normalize to SI before strength, rigidity, and dynamic checks", async () => {
+  const topic = await loadTopic("shafting_overhung_design");
+  assert.ok(topic, "Missing overhung shaft topic");
   const si = topic.createSystem({ sys: "SI" });
   const us = topic.createSystem({ sys: "US" });
 
@@ -277,10 +277,16 @@ test("ASME shells and heads normalize US inputs to SI before projection", async 
   }
 
   const expectedUSUnits = {
-    P_des: "psi", S_allow: "psi", D_i: "in", r_i: "in", c_a: "in",
-    t_nom: "in", t_cyl_h: "in", t_cyl_L: "in", t_hemi: "in",
-    t_ellip: "in", t_tori: "in", L_c: "in", t_cone: "in",
-    alpha: "°", t_flat: "in", d_c: "in"
+    g: "ft/s^2", m: "lb_m", W: "lb_f", L: "in", a: "in", L_tot: "in",
+    R_A: "lb_f", R_B: "lb_f", M_B: "lb_f-in",
+    d: "in", I: "in^4", Z: "in^3", Z_p: "in^3",
+    E: "ksi", S_y: "psi", n_op: "rpm", omega: "rad/s",
+    P: "hp", T: "lb_f-in", sigma_b: "psi", tau: "psi",
+    sigma_vm: "psi", n_DE: "dimless",
+    delta_tip: "in", theta_B: "rad", theta_tip: "rad",
+    delta_allow: "in", theta_allow: "rad",
+    n_delta: "dimless", n_theta: "dimless",
+    f_cr: "Hz", omega_cr: "rad/s", n_cr: "rpm", r_cr: "dimless"
   };
   for (const [key, unit] of Object.entries(expectedUSUnits)) {
     assert.equal(us._u[key], unit, `US unit mismatch for ${key}`);
@@ -290,49 +296,21 @@ test("ASME shells and heads normalize US inputs to SI before projection", async 
     const tolerance = Math.max(1e-9, Math.abs(expected) * 1e-9);
     assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: expected ${expected}, received ${actual}`);
   };
-  const p = convertUnitValue(us.P_des, "psi", "MPa");
-  const allowable = convertUnitValue(us.S_allow, "psi", "MPa");
-  const ri = convertUnitValue(us.r_i, "in", "mm");
-  const di = convertUnitValue(us.D_i, "in", "mm");
-  const se = allowable * us.E_w;
+  close(convertUnitValue(us.m, "lb_m", "kg"), convertUnitValue(260, "lb_m", "kg"), "US rotor mass input");
+  close(convertUnitValue(us.L, "in", "mm"), convertUnitValue(20, "in", "mm"), "US bearing span input");
+  close(convertUnitValue(us.T, "lb_f-in", "N-m"), convertUnitValue(3500, "lb_f-in", "N-m"), "US torque input");
 
-  close(p, convertUnitValue(300, "psi", "MPa"), "US design pressure input");
-  close(di, convertUnitValue(48, "in", "mm"), "US vessel diameter input");
-  close(convertUnitValue(us.t_cyl_h, "in", "mm"), (p * ri) / (se - 0.6 * p), "US hoop thickness projection");
-});
-
-test("thick-walled cylinder scenario inputs normalize to SI before Lamé calculations", async () => {
-  const topic = await loadTopic("pv_thick_walled_cylinders");
-  assert.ok(topic, "Missing thick-walled cylinders topic");
-  const si = topic.createSystem({ sys: "SI" });
-  const us = topic.createSystem({ sys: "US" });
-
-  for (const [key, meta] of Object.entries(topic.varsDb)) {
-    assert.equal(si._u[key], meta.unit, `SI unit mismatch for ${key}`);
-    assert.ok(us._u[key], `Missing US unit for ${key}`);
-  }
-
-  const expectedUSUnits = {
-    D_i: "in", D_o: "in", r_i: "in", r_o: "in", t: "in",
-    p_i: "psi", sigma_t_i: "psi", sigma_t_o: "psi",
-    sigma_r_i: "psi", sigma_L: "psi", tau_max_i: "psi",
-    E: "ksi", u_o: "in", delta_D_o: "in",
-    S_y: "ksi", n_s: "dimless", sigma_allow: "ksi"
-  };
-  for (const [key, unit] of Object.entries(expectedUSUnits)) {
-    assert.equal(us._u[key], unit, `US unit mismatch for ${key}`);
-  }
-
-  const close = (actual, expected, label) => {
-    const tolerance = Math.max(1e-9, Math.abs(expected) * 1e-9);
-    assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: expected ${expected}, received ${actual}`);
-  };
-  const ri = convertUnitValue(us.r_i, "in", "mm");
-  const ro = convertUnitValue(us.r_o, "in", "mm");
-  const pressure = convertUnitValue(us.p_i, "psi", "MPa");
-  const expectedInnerHoop = (pressure * (ro ** 2 + ri ** 2)) / (ro ** 2 - ri ** 2);
-
-  close(ri, convertUnitValue(4, "in", "mm"), "US inner radius input");
-  close(pressure, convertUnitValue(10000, "psi", "MPa"), "US internal pressure input");
-  close(convertUnitValue(us.sigma_t_i, "psi", "MPa"), expectedInnerHoop, "US inner hoop stress projection");
+  const g = convertUnitValue(us.g, "ft/s^2", "m/s^2");
+  const m = convertUnitValue(us.m, "lb_m", "kg");
+  const L = convertUnitValue(us.L, "in", "mm");
+  const a = convertUnitValue(us.a, "in", "mm");
+  const d = convertUnitValue(us.d, "in", "mm");
+  const E = convertUnitValue(us.E, "ksi", "GPa");
+  const W = m * g;
+  const I = (Math.PI * Math.pow(d, 4)) / 64;
+  const E_MPa = convertUnitValue(E, "GPa", "MPa");
+  const expectedTipDeflection = (W * a * a * (L + a)) / (3 * E_MPa * I);
+  close(convertUnitValue(us.W, "lb_f", "N"), W, "US projected rotor weight");
+  close(convertUnitValue(us.I, "in^4", "mm^4"), I, "US projected area moment of inertia");
+  close(convertUnitValue(us.delta_tip, "in", "mm"), expectedTipDeflection, "US projected tip deflection");
 });
