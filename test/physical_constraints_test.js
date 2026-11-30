@@ -26,11 +26,11 @@ test("domain bounds are checked in canonical units when givens use sampled units
     b: 23.9747,
     _u: { L: "mm", a: "mm", b: "cm" }
   };
-  assert.equal(validatePhysicalState(state, SHAFT_RIGIDITY_DEFLECTION_VARS_DB), true);
+  assert.equal(validatePhysicalState(state, SHAFT_RIGIDITY_DEFLECTION_VARS_DB, ["L", "a", "b"]), true);
 
   const invalid = { ...state, a: -1797.47 };
   assert.throws(
-    () => validatePhysicalState(invalid, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
+    () => validatePhysicalState(invalid, SHAFT_RIGIDITY_DEFLECTION_VARS_DB, ["L", "a", "b"]),
     error => error instanceof PhysicalDomainError &&
       error.details.variable === "a" &&
       error.details.reason === "below-minimum"
@@ -45,7 +45,7 @@ test("the reported L=600 mm, b=239.747 cm configuration is rejected", () => {
     _u: { L: "mm", a: "mm", b: "cm" }
   };
   assert.throws(
-    () => validatePhysicalState(invalidState, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
+    () => validatePhysicalState(invalidState, SHAFT_RIGIDITY_DEFLECTION_VARS_DB, ["L", "a", "b"]),
     /Physical domain violation for a/
   );
   assert.throws(
