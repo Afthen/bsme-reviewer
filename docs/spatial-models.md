@@ -56,6 +56,17 @@ The spur-gear topic creates two external pitch circles from the randomized gear 
 
 The diagram intentionally omits involute tooth profiles. It must be captioned as a pitch-circle schematic, not presented as a complete tooth-contact drawing.
 
+### Thick-walled cylinder radial section
+
+The Lamé thick-walled cylinder topic creates a concentric radial cross-section from the resolved system:
+
+- Inner radius is r_i and outer radius is r_o.
+- Radial wall thickness is t = r_o - r_i.
+- Both circles share one center point, so concentricity is structural rather than inferred from SVG.
+- The inner bore, wall annulus, and radius/thickness dimensions are all projected at the same physical scale.
+
+The model shows only the radial cross-section. Vessel length and end closures are explicitly excluded from the diagram.
+
 ## Rendering contract
 
 The renderer:
