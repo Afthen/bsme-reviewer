@@ -64,6 +64,22 @@ export function determineGraphDistance(mastery, maxDepth = Infinity) {
   return Math.min(fib(8), maxDepth);
 }
 
+/**
+ * Exact constants are never deliverables. Material/environmental parameters
+ * remain ineligible until the generator explicitly samples them for this
+ * problem and marks them in the system's sampled-parameter set.
+ */
+export function isGoalEligibleParameter(key, varsDb = {}, system = {}) {
+  const meta = varsDb[key] || {};
+  if (meta.goalEligibility === "never") return false;
+  if (meta.isConstant) {
+    return meta.goalEligibility === "sampled-only" &&
+      system._sampledParameters instanceof Set &&
+      system._sampledParameters.has(key);
+  }
+  return true;
+}
+
 function isRelSolvableFor(rel, varKey, varsDb = {}) {
   const bf = rel.baseFormula || (rel.canonical ? `${rel.canonical.lhs} = ${rel.canonical.rhs}` : "");
   return isolateVariable(bf, varKey, varsDb).success;
@@ -129,7 +145,7 @@ export function generateAutonomousProblem(
 
     for (const goalVar of candidateGoals) {
       const meta = varsDb[goalVar] || CONSTANTS_DB[goalVar] || {};
-      if (meta.isConstant) continue;
+      if (!isGoalEligibleParameter(goalVar, varsDb, S)) continue;
       if (!isRelSolvableFor(targetNode, goalVar, varsDb)) continue;
 
       const problem = buildGraphPath(targetNode, goalVar, sourceRelations, S, mastery, varsDb);
@@ -147,7 +163,8 @@ export function generateAutonomousProblem(
 
   const fallback = orderedNodes[0]?.node;
   if (!fallback) return null;
-  const goalVar = fallback.nodes.find(n => !(varsDb[n] || CONSTANTS_DB[n])?.isConstant) || fallback.nodes[0];
+  const goalVar = fallback.nodes.find(n => isGoalEligibleParameter(n, varsDb, S));
+  if (!goalVar) return null;
   const givens = fallback.nodes.filter(n => n !== goalVar);
   return { goalVar, givens, distractors: [], targetEqId: fallback.id, hopDistance: 0 };
 }
