@@ -59,6 +59,17 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 3. Mastery semantics: merge MCQ and formula mastery, or unify the study experience while retaining separate evidence ledgers? Existing architecture explicitly separates these domains; working recommendation is separate evidence with a combined session dashboard, unless the user deliberately changes that invariant.
 4. Scope: should a mixed session draw from both selected topic leaves and selected MCQ banks by default, or require an explicit per-session source selection? Working recommendation: use the student's already-selected scopes and make inclusion/exclusion a quick toggle.
 
+
+
+**Current source findings (design implications):**
+- `app.js` currently exposes two top-level modes (`problems` / `mcq`) and swaps separate views; there is no cross-mode session scheduler.
+- Generated problems already expose a multi-step solution DAG via `solveDAG` / `pruneSolutionPath`. Each step identifies a canonical equation and its input/target variables, making it a plausible foundation for equation-selection activities.
+- The current graph solver selects one deterministic solution path. A robust equation-selection exercise must validate learner-selected dependency paths and decide how to accept alternate valid paths; do not hardcode a single displayed answer sequence.
+- The equation inventory distinguishes solver-capable relations from derivation-only canonical equations. Define which inventory classes are selectable and why; do not silently discard derivation-only equations if they are pedagogically relevant.
+- Problem session persistence currently saves one active problem in `localStorage`; MCQ session phase/items/answers are held in module memory. A unified session needs its own versioned session-plan/progress record and safe resume semantics, without breaking existing problem or MCQ persistence.
+- Formula mastery and MCQ mastery remain separate evidence domains today (including separate scoring APIs), even though the mastery export/import format carries both. A shared activity/session layer can unify navigation and reporting without merging evidence.
+- Existing setup affordances include topic selection, MCQ-bank selection, MCQ study/exam modes, batch counts, and timers. The design should reuse these controls and add progressive disclosure rather than create a long configuration form.
+
 **Exit criteria for design phase:** data-flow diagram, activity contract, session persistence/state model, scheduler rules, equation-path validation strategy, UI setup flow, migration impact, test plan, and a short decision list containing only choices that cannot be inferred from established architecture.
 
 ## In progress
