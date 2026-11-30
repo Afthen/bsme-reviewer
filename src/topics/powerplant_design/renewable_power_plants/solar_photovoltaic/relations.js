@@ -3,7 +3,7 @@
  * The numerical clipping constraint is enforced by the ground-truth model; f_clip
  * exposes its realized limiting factor as a normal dimensionless equation variable.
  */
-import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
+import { defineRelation, compileRelations, systemUnitVariants } from "../../../../core/relation_builder.js";
 import { DEFAULT_QUADRATURE_METHOD } from "../../../../core/numerical_quadrature.js";
 import { uniformQuadratureFormula } from "../../../../core/numerical_quadrature.js";
 
