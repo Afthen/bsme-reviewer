@@ -815,3 +815,12 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #66 constant-classification correction: latest code/test head `e773ad04da64da49a748f1723b63887098fc1e4c` passed targeted and full verification in run #46391759254. A subsequent docs-only commit `e93db715afd2892b3cbf8a3efc7af04348e31ef8` had targeted success and full skipped in #46391816055. The code/test changes are covered by the successful full run; no source change occurred after that run.
 - PR #55 latest exact head `158d15279da52f7df322a97e0169c0135c74d1e4`: targeted success, full job #46391406146 still in progress. Main after #70 merge is `341290194d889d6a470344d670e3527abc7371ca`; post-merge build/full verification run #46391883792 was still in progress.
 - PR #70 exact head `5ab3ee2afb6a48e46f5e256118bdc10d53f43f65` had both targeted and full success (#46390832108) and was merged as `341290194d889d6a470344d670e3527abc7371ca`.
+
+
+## ASME shaft stack conflict resolution — 2026-11-30
+
+- PR #55's initial retargeted head `158d15279da52f7df322a97e0169c0135c74d1e4` passed targeted and full CI (#46391406146), but GitHub reported the PR as dirty after #70 had merged because both branches touched `test/topic_system_contract_test.js`.
+- Resolved the overlap by retaining the current main version of the shared contract test file (including #70's independent US vessel cases) and appending the ASME shaft regression block. Then explicitly merged current main into the PR branch while preserving both histories.
+- New sync commit/head: `1f69db99b92c20d50e4c38dcbf48e282596d7eae`; merge base now equals current main `341290194d889d6a470344d670e3527abc7371ca`; comparison shows 8 commits ahead, 0 behind, only two changed files; PR #55 now reports mergeable true.
+- Fresh exact-head workflow #46392464586 was in progress at last check. The earlier green run does not replace validation of this merged-main tree.
+- Main post-#70 run #46391883792 and full verification #46391883854 were still in progress at last inspection; keep monitoring.
