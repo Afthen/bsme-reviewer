@@ -16,6 +16,14 @@
 - Keep plans and logs lean: capture durable decisions, constraints, material findings, implementation changes, and verification only. Avoid repeated status narration and elaborate plans for routine micro-tasks; prioritize implementation and tests.
 - Preserve independent topic definitions where their engineering assumptions or physical regimes genuinely differ. Refactor avoidable repeated scaffolding and common behavior.
 
+## User task batch — 2026-12-01
+
+- User clarified the desired Study UX: a Duolingo-like continuous learning flow, not isolated Problems/MCQ modes. Treat activity type selection like the existing unified topic selector: a learner chooses a Study mode/recipe, then the session interleaves problem sets, MCQ questions, and equation identification. Preserve quick presets and meaningful learner control; exact sidebar/button styling remains open to design.
+- **Equation identification status:** the symbolic path validator, explicit terminal-goal exposure, candidate filtering, and weighted mastery API (`phi(-2)`) are merged. The learner-facing activity UI, adapter integration, and end-to-end flow are not yet implemented. Avoid describing the mode as complete.
+- Add a **unit-conversion activity** as another Study activity type. Reuse the canonical unit/quantity registry and conversion engine; do not build a parallel conversion system or hardcode factors. Design its exercise generation, answer validation, feedback, and mastery evidence as part of the Study activity architecture.
+- Add **geometric variation** to generated engineering problems. Geometry can change applicable equations, dependency paths, and required givens. Scope includes SVG diagrams/free-body diagrams, slopes, gears, HVAC schematics, and potentially interactive or animated diagrams. Treat this as a separate architecture workstream: model geometry/constraints and diagram semantics generically, derive equation applicability from the model, and avoid hand-authored topic-specific branches. Keep the first milestone narrow and prove the abstraction before expanding visual types.
+- Processed these requests into CI-011 through CI-014 in `TASKS.md`; inbox cleared. CI-003 remains active; CI-004 follows it; geometry is a later workstream. No new blocking decision is required yet.
+
 ## Current state — 2026-12-01
 
 - **CI-003 core:** PRs #83 equation-selection, #84 weighted mastery, #85 session core, #86 Study problem-session namespace, and #88 MCQ option projection are merged. Exact-head full runs passed: #46460576741, #46440864700, #46462213642, #46462705859, #46454304894.
