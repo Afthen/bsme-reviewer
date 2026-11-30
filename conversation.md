@@ -1075,3 +1075,21 @@ Continue the unified-study architecture design before the whole-app optimization
 - Updated canonical docs directly on main in commit 725e1c907d2ca0748a6a5f16b0ef3614c1265118; merged those docs into the feature branch with merge commit d358f4e34617fe6d498c2cc225aa8f800bf88478. The PR description now documents all three adapters and verification requirements.
 - A prior exact-head full verification attempt #46536861301 was not a code/test failure: the workflow's final aggregation job failed because three matrix shards were cancelled by subsequent pushes while implementation was still changing. All completed matrix shards and the rest audit passed. A fresh full run must be triggered only after the final head is frozen.
 - PR #105 remains open and unmerged. The current branch head after docs synchronization is d358f4e34617fe6d498c2cc225aa8f800bf88478. Exact-head full suite and main Pages result are the remaining verification gates.
+
+
+## CI-014 — final acceptance — 2026-12-01
+
+- CI-014 is functionally complete on PR #105, branch head d358f4e34617fe6d498c2cc225aa8f800bf88478.
+- Exact-head full verification: workflow #46537437658 SUCCESS. All 16 derivation-matrix shards and the remaining audit passed; final aggregation job passed.
+- Exact-head visual verification: workflow #46537367270 SUCCESS. Seven independent rendered fixtures and real application scenarios for shaft, spur gears, and thick-walled cylinder passed at desktop and mobile sizes. The visual artifacts were inspected, including individual diagram screenshots. No overlap warnings, clipped labels, horizontal overflow, or incorrect model IDs were reported.
+- Exact-head browser performance baseline: workflow #46537367375 SUCCESS.
+- Earlier targeted tests on code head c992114240f74e64ccea8c12356e227e258a129a passed (#46537101920). Main full test on canonical docs commit 725e1c907d2ca0748a6a5f16b0ef3614c1265118 passed (#46537336125).
+- Visual review confirmed:
+  - Shaft: actual mixed-unit statement values produce the proportional load location and L=a+b span.
+  - Spur gears: randomized SI/US pitch circles remain externally tangent, with C=r1+r2 and a visible common-tangent leader to the pitch point.
+  - Thick-walled cylinder: concentric circles, bore, wall, radii, and thickness remain true-scale with t=r_o-r_i.
+  - Captions explicitly identify schematic conventions and omitted geometry.
+- Canonical docs now describe all three adapters, high-level geometry source-of-truth, constraints, uniform projection, visual acceptance, and recursive parallel planning. Main docs commit 725e1c90 was merged into the PR branch via d358f4e3.
+- Main Pages workflow #46537336032 is still running for the docs-only main commit; it is tracked separately and does not block feature acceptance.
+- PR #105 remains OPEN and UNMERGED. No merge authorization was provided.
+- CI-022 (additional topic-family adapters) is a separate future workstream, not a requirement for CI-014 acceptance.
