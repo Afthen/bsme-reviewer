@@ -16,6 +16,8 @@ export const CONSTANTS_DB = Object.freeze({
     unitSI: "kJ/kg-ΔK",
     unitUS: "Btu/(lb_m*Δ°R)",
     isConstant: true,
+    constantClass: "material_property",
+    goalEligibility: "sampled-only",
     aliases: ["Specific Heat of Water", "Water Specific Heat", "c_{pw}"]
   },
   "cp_w": {
@@ -28,6 +30,8 @@ export const CONSTANTS_DB = Object.freeze({
     unitSI: "kJ/kg-ΔK",
     unitUS: "Btu/(lb_m*Δ°R)",
     isConstant: true,
+    constantClass: "material_property",
+    goalEligibility: "sampled-only",
     aliases: ["Specific Heat of Water", "Water Specific Heat", "c_{p,w}"]
   },
   "c_pa": {
@@ -40,6 +44,8 @@ export const CONSTANTS_DB = Object.freeze({
     unitSI: "kJ/kg-ΔK",
     unitUS: "Btu/(lb_m*Δ°R)",
     isConstant: true,
+    constantClass: "material_property",
+    goalEligibility: "sampled-only",
     aliases: ["Specific Heat of Air", "Air Specific Heat", "c_{pa}"]
   },
   "c_p": {
@@ -52,6 +58,8 @@ export const CONSTANTS_DB = Object.freeze({
     unitSI: "kJ/kg-ΔK",
     unitUS: "Btu/(lb_m*Δ°R)",
     isConstant: true,
+    constantClass: "material_property",
+    goalEligibility: "sampled-only",
     aliases: ["Specific Heat at Constant Pressure", "c_p"]
   },
   "c_v": {
@@ -64,6 +72,8 @@ export const CONSTANTS_DB = Object.freeze({
     unitSI: "kJ/kg-ΔK",
     unitUS: "Btu/(lb_m*Δ°R)",
     isConstant: true,
+    constantClass: "material_property",
+    goalEligibility: "sampled-only",
     aliases: ["Specific Heat at Constant Volume", "c_v"]
   },
   "g": {
@@ -76,6 +86,8 @@ export const CONSTANTS_DB = Object.freeze({
     unitSI: "m/s^2",
     unitUS: "ft/s^2",
     isConstant: true,
+    constantClass: "environmental_parameter",
+    goalEligibility: "sampled-only",
     aliases: ["Gravity", "Acceleration Due to Gravity", "g"]
   }
 });
