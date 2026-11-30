@@ -295,6 +295,7 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 - Keep raw equation-selection attempt/success/failure counters as optional source-attribution fields on canonical formula records; normalize absent fields to zero for older v5 replica snapshots and preserve cross-device idempotence.
 - Keep MCQ evidence in its existing independent store.
 - Before implementation, verify replica validation, legacy migration, export/import compatibility, and aggregation tests. The evidence fraction is phi(-2); only the material-work exposure factor remains blocked.
+- Add focused regression cases: old v5 payloads without new optional metadata still import; new source counters/event IDs survive v5 round-trip; duplicate formula event IDs do not increment attempts/evidence or advance work; duplicate MCQ event IDs do not append or increment device revision; direct problem attempts retain weight 1; equation-selection successes and failures each add exactly `phi(-2)` evidence; and the chosen exposure factor advances the work clock exactly once. Preserve the legacy flat-record exact-key assertion by keeping new metadata in replica records and the details projection.
 
 ## In progress
 
