@@ -1,40 +1,45 @@
 /**
- * Dynamic load-interval variables plus the shared plant-economics quantities.
+ * Sampled load-profile variables and topology-derived demand hierarchy quantities.
  */
 import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { commonQuadratureIntervalMultiple } from "../../../../core/numerical_quadrature.js";
 import { PLANT_ECONOMICS_VARS } from "../../common/plant_economics_schema.js";
+import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
+import { createDemandHierarchyVarsDb } from "./demand_hierarchy/schema.js";
 
-const ECONOMICS_KEYS = Object.freeze(Object.keys(PLANT_ECONOMICS_VARS));
-
-export function createVariableLoadsVarsDb(count = 3) {
+export function createVariableLoadsVarsDb(count = commonQuadratureIntervalMultiple(), hierarchy = DEFAULT_DEMAND_HIERARCHY) {
   if (!Number.isSafeInteger(count) || count < 1) {
-    throw new RangeError("A load curve requires a positive safe-integer interval count.");
+    throw new RangeError("A sampled load profile requires a positive safe-integer interval count.");
   }
-  const intervals = {};
-  for (let i = 1; i <= count; i++) {
-    intervals["P_" + i] = {
-      name: "Load in Operating Interval " + i,
-      symbol: "P_" + i,
+
+  const samples = {};
+  for (let i = 0; i <= count; i++) {
+    samples["P_" + i] = {
+      name: "Measured Load at Sample Point " + i,
+      symbol: "P_{" + i + "}",
       dimension: DIMENSIONS.POWER,
       unit: "kW"
     };
-    intervals["t_" + i] = {
-      name: "Operating Duration in Interval " + i,
-      symbol: "t_" + i,
+  }
+
+  return Object.freeze({
+    ...samples,
+    dt: {
+      name: "Uniform Time Between Load Samples",
+      symbol: "\\Delta t",
       dimension: DIMENSIONS.TIME,
       unit: "h"
-    };
-    intervals["E_" + i] = {
-      name: "Energy Generated in Interval " + i,
-      symbol: "E_" + i,
-      dimension: DIMENSIONS.ENERGY,
-      unit: "kWh"
-    };
-  }
-  const economics = Object.fromEntries(
-    ECONOMICS_KEYS.map(key => [key, PLANT_ECONOMICS_VARS[key]])
-  );
-  return Object.freeze({ ...intervals, ...economics });
+    },
+    N_intervals: {
+      name: "Number of Load-Profile Intervals",
+      symbol: "n",
+      dimension: DIMENSIONS.DIMENSIONLESS,
+      unit: "dimless",
+      isInteger: true
+    },
+    ...PLANT_ECONOMICS_VARS,
+    ...createDemandHierarchyVarsDb(hierarchy)
+  });
 }
 
-export const VARIABLE_LOADS_VARS_DB = createVariableLoadsVarsDb(3);
+export const VARIABLE_LOADS_VARS_DB = createVariableLoadsVarsDb(commonQuadratureIntervalMultiple());

@@ -1,0 +1,140 @@
+/**
+ * src/core/numerical_quadrature.js
+ * Descriptor-driven composite quadrature for uniformly spaced numerical samples.
+ */
+
+export const QUADRATURE_RULES = Object.freeze({
+  simpson_1_3: Object.freeze({
+    id: "simpson_1_3",
+    name: "Composite Simpson's 1/3 Rule",
+    minimumIntervals: 2,
+    intervalMultiple: 2,
+    scaleNumerator: 1,
+    scaleDenominator: 3,
+    panelWeights: Object.freeze([1, 4, 1])
+  }),
+  trapezoidal: Object.freeze({
+    id: "trapezoidal",
+    name: "Composite Trapezoidal Rule",
+    minimumIntervals: 1,
+    intervalMultiple: 1,
+    scaleNumerator: 1,
+    scaleDenominator: 1,
+    panelWeights: Object.freeze([0.5, 0.5])
+  }),
+  simpson_3_8: Object.freeze({
+    id: "simpson_3_8",
+    name: "Composite Simpson's 3/8 Rule",
+    minimumIntervals: 3,
+    intervalMultiple: 3,
+    scaleNumerator: 3,
+    scaleDenominator: 8,
+    panelWeights: Object.freeze([1, 3, 3, 1])
+  }),
+  boole: Object.freeze({
+    id: "boole",
+    name: "Composite Boole's Rule",
+    minimumIntervals: 4,
+    intervalMultiple: 4,
+    scaleNumerator: 2,
+    scaleDenominator: 45,
+    panelWeights: Object.freeze([7, 32, 12, 32, 7])
+  })
+});
+
+function greatestCommonDivisor(a, b) {
+  let left = a;
+  let right = b;
+  while (right !== 0) {
+    const remainder = left % right;
+    left = right;
+    right = remainder;
+  }
+  return left;
+}
+
+function leastCommonMultiple(a, b) {
+  const result = a / greatestCommonDivisor(a, b) * b;
+  if (!Number.isSafeInteger(result)) {
+    throw new RangeError("The combined quadrature interval multiple exceeds safe integer precision.");
+  }
+  return result;
+}
+
+export const DEFAULT_QUADRATURE_METHOD = Object.keys(QUADRATURE_RULES)[0];
+
+export function commonQuadratureIntervalMultiple() {
+  return Object.values(QUADRATURE_RULES).reduce((multiple, rule) => {
+    return leastCommonMultiple(
+      leastCommonMultiple(multiple, rule.intervalMultiple),
+      rule.minimumIntervals
+    );
+  }, 1);
+}
+
+function resolveRule(method) {
+  const rule = QUADRATURE_RULES[method];
+  if (!rule) {
+    throw new RangeError("Unknown quadrature method [" + method + "].");
+  }
+  return rule;
+}
+
+export function quadratureCoefficients(method, intervalCount) {
+  const rule = resolveRule(method);
+  if (!Number.isSafeInteger(intervalCount) || intervalCount < rule.minimumIntervals) {
+    throw new RangeError(
+      rule.name + " requires at least " + rule.minimumIntervals + " intervals."
+    );
+  }
+  if (intervalCount % rule.intervalMultiple !== 0) {
+    throw new RangeError(
+      rule.name + " requires an interval count divisible by " + rule.intervalMultiple + "."
+    );
+  }
+  if (!Number.isSafeInteger(rule.intervalMultiple) || rule.intervalMultiple < 1 ||
+      !Number.isSafeInteger(rule.minimumIntervals) || rule.minimumIntervals < 1 ||
+      !Number.isFinite(rule.scaleNumerator) || rule.scaleNumerator <= 0 ||
+      !Number.isFinite(rule.scaleDenominator) || rule.scaleDenominator <= 0 ||
+      !Array.isArray(rule.panelWeights) ||
+      rule.panelWeights.length !== rule.intervalMultiple + 1 ||
+      rule.panelWeights.some(weight => !Number.isFinite(weight))) {
+    throw new TypeError("Quadrature rule [" + method + "] has an invalid panel-weight descriptor.");
+  }
+
+  const coefficients = Array(intervalCount + 1).fill(0);
+  for (let start = 0; start < intervalCount; start += rule.intervalMultiple) {
+    for (let offset = 0; offset < rule.panelWeights.length; offset++) {
+      coefficients[start + offset] += rule.panelWeights[offset];
+    }
+  }
+
+  return Object.freeze({
+    method,
+    intervalCount,
+    scaleNumerator: rule.scaleNumerator,
+    scaleDenominator: rule.scaleDenominator,
+    coefficients: Object.freeze(coefficients)
+  });
+}
+
+export function integrateUniform(values, step, method) {
+  if (!Array.isArray(values) || values.length < 2) {
+    throw new TypeError("Numerical integration requires at least two sample values.");
+  }
+  if (!Number.isFinite(step) || step <= 0) {
+    throw new RangeError("Uniform sample spacing must be a positive finite number.");
+  }
+  for (let i = 0; i < values.length; i++) {
+    if (!Number.isFinite(values[i])) {
+      throw new TypeError("Sample " + i + " must be a finite number.");
+    }
+  }
+
+  const rule = quadratureCoefficients(method, values.length - 1);
+  let weightedSum = 0;
+  for (let i = 0; i < values.length; i++) {
+    weightedSum += rule.coefficients[i] * values[i];
+  }
+  return step * rule.scaleNumerator / rule.scaleDenominator * weightedSum;
+}

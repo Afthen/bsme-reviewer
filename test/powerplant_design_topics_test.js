@@ -9,6 +9,13 @@ import { auditEquationEntity } from "../src/cas/units/dimensional_analysis.js";
 import { getUnitAtomBag, convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { PLANT_ECONOMICS_RELATIONS } from "../src/topics/powerplant_design/common/plant_economics_relations.js";
+import { integrateUniform, QUADRATURE_RULES, commonQuadratureIntervalMultiple } from "../src/core/numerical_quadrature.js";
+import { BOARD_DEMAND_HIERARCHY } from "./fixtures/powerplant_board_demand_hierarchy.js";
+import { flattenDemandHierarchy } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
+import { createDemandHierarchySystem } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/system.js";
+import { createDemandHierarchyRelations } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/relations.js";
+import { createDemandHierarchyVarsDb } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/schema.js";
+import { closeEnergyRateBalance } from "../src/topics/powerplant_design/common/energy_rate_balance.js";
 
 const IDS = [
   "powerplant_design_combustion",
@@ -23,6 +30,18 @@ const IDS = [
   "powerplant_design_solar_photovoltaic",
   "powerplant_design_wind_powerplant"
 ];
+
+
+function createIrregularLoadSamples(intervalCount, peakLoad = 12000) {
+  const shape = Array.from({ length: intervalCount + 1 }, (_, index) => {
+    const x = index / intervalCount;
+    return 1.2 + 0.2 * Math.cos(2 * Math.PI * x) +
+      0.1 * Math.cos(4 * Math.PI * x) + 0.5 * x ** 6;
+  });
+  const peak = shape.reduce((maximum, value) => Math.max(maximum, value), 0);
+  return shape.map(value => peakLoad * value / peak);
+}
+
 
 test("Powerplant Design expands into physical leaves, not a PPD Finals umbrella topic", () => {
   for (const id of IDS) assert.ok(TOPIC_MANIFEST.some(entry => entry.id === id), id);
@@ -148,46 +167,321 @@ test("Combustion ground truth closes C/H/O/S balances and dry-product mole fract
 test("Load curves instantiate arbitrary interval counts without a fixed three-period schema", async () => {
   const topic = await loadTopic("powerplant_design_variable_loads");
   assert.equal(typeof topic.countRange, "function");
-  for (const count of [2, 4, 9, 16]) {
-    const instance = topic.instantiate(count);
-    assert.equal(Object.keys(instance.varsDb).filter(key => key.startsWith("P_") && Number.isSafeInteger(Number(key.slice(2)))).length, count);
-    assert.equal(instance.equations.filter(equation => equation.id.startsWith("eq_load_interval_energy__")).length, count);
-    const s = instance.createSystem({ sys: "SI" });
-    let expectedEnergy = 0;
-    let expectedTime = 0;
-    for (let i = 1; i <= count; i++) {
-      const p = "P_" + i, t = "t_" + i, e = "E_" + i;
-      assert.ok(Number.isFinite(s[p]));
-      assert.ok(Number.isFinite(s[t]));
-      assert.ok(Number.isFinite(s[e]));
-      assert.equal(s[e], s[p] * s[t]);
-      expectedEnergy += s[e];
-      expectedTime += s[t];
+  for (let sample = 0; sample < 24; sample++) {
+    const count = topic.countRange();
+    assert.ok(count >= commonQuadratureIntervalMultiple());
+    assert.equal(
+      count % commonQuadratureIntervalMultiple(),
+      0,
+      "sample grids must admit every registered composite rule"
+    );
+  }
+
+  for (const method of Object.keys(QUADRATURE_RULES)) {
+    const quantum = commonQuadratureIntervalMultiple();
+    for (const count of [quantum, 2 * quantum, 3 * quantum]) {
+      const instance = topic.instantiate(count, method);
+      assert.equal(instance.intervalCount, count);
+      assert.equal(instance.quadratureMethod, method);
+      assert.equal(Object.keys(instance.varsDb).filter(key => /^P_\d+$/.test(key)).length, count + 1);
+      assert.ok(instance.equations.some(equation => equation.id === "eq_load_quadrature_" + method));
+      assert.equal(instance.equations.filter(equation => equation.id.startsWith("eq_load_quadrature_")).length, 1);
+
+      for (const sys of ["SI", "US"]) {
+        const state = instance.createSystem({ sys });
+        const samples = Array.from({ length: count + 1 }, (_, index) => state["P_" + index]);
+        const expectedEnergy = integrateUniform(samples, state.dt, method);
+        assert.ok(Math.abs(state.E_total - expectedEnergy) <= Math.abs(expectedEnergy) * 1e-10);
+        assert.equal(state.N_intervals, count);
+        assert.equal(state.Hours_Period, count * state.dt);
+        assert.equal(samples.reduce((peak, value) => Math.max(peak, value), 0), state.Max_Load);
+        assert.ok(state.Avg_Load > 0 && state.Avg_Load < state.Max_Load);
+        assert.ok(state.Rated_Cap > state.Max_Load);
+        assert.ok(state.E_max > state.E_total);
+        assert.ok(Math.abs(state.Avg_Load - state.E_total / state.Hours_Period) <= Math.abs(state.Avg_Load) * 1e-10);
+        assert.ok(Math.abs(state.CF - state.E_total / state.E_max) < 1e-12);
+        assert.ok(Math.abs(state.CF - state.Avg_Load / state.Rated_Cap) < 1e-12);
+        assert.ok(Math.abs(state.LF - state.Avg_Load / state.Max_Load) < 1e-12);
+        assert.ok(Math.abs(state.ROP - (state.Rated_Cap - state.Max_Load)) <= Math.abs(state.ROP) * 1e-10);
+        assert.ok(Math.abs(state.Reserve_Margin - state.ROP / state.Max_Load) < 1e-12);
+      }
     }
-    assert.equal(s.E_total, expectedEnergy);
-    assert.equal(s.Hours_Op, expectedTime);
-    assert.ok(s.Hours_Period > s.Hours_Op);
-    assert.equal(s.Avg_Load, expectedEnergy / s.Hours_Period);
   }
 });
-test("Load curve energy, average load, reserve, and operating factors reconcile", async () => {
-  const s=(await loadTopic("powerplant_design_variable_loads")).createSystem({sys:"SI"});
-  assert.equal(s.E_total,s.E_1+s.E_2+s.E_3);
-  assert.equal(s.Hours_Op,s.t_1+s.t_2+s.t_3);
-  assert.ok(s.Hours_Period>s.Hours_Op);
-  assert.equal(s.Avg_Load,s.E_total/s.Hours_Period);
-  assert.equal(s.Max_Load,Math.max(s.P_1,s.P_2,s.P_3));
-  assert.equal(s.Reserve_Cap,s.Rated_Cap-s.Max_Load);
-  assert.equal(s.Reserve_Factor,s.Rated_Cap/s.Max_Load);
-  assert.equal(s.Reserve_Margin,s.Reserve_Cap/s.Max_Load);
-  assert.equal(s.Use_Factor,s.E_total/(s.Rated_Cap*s.Hours_Op));
-  assert.ok(s.LF>=0 && s.LF<=1);
-  assert.ok(s.CF>=0 && s.CF<=1);
-  assert.ok(s.Use_Factor>=s.CF && s.Use_Factor<=1);
-  assert.ok(s.Demand_Factor<=1);
-  assert.ok(s.DF>=1);
+
+test("Load-curve equations expose all four methods and their required sampling rules", async () => {
+  const topic = await loadTopic("powerplant_design_variable_loads");
+  const allMethods = topic.instantiate(
+    commonQuadratureIntervalMultiple(),
+    "all"
+  );
+  assert.equal(
+    allMethods.equations.filter(item => item.id.startsWith("eq_load_quadrature_")).length,
+    Object.keys(QUADRATURE_RULES).length
+  );
+  assert.ok(Number.isFinite(allMethods.createSystem({sys:"SI"}).E_total));
+  for (const method of Object.keys(QUADRATURE_RULES)) {
+    const equation = topic.equations.find(item => item.id === "eq_load_quadrature_" + method);
+    assert.ok(equation, method);
+    assert.ok(equation.canonicalTex.includes("E_{actual}"));
+    assert.ok(equation.baseFormula.startsWith("E_total = "));
+  }
+  const energy = topic.equations.find(item => item.id === "eq_load_energy_integral");
+  const period = topic.equations.find(item => item.id === "eq_load_period_duration");
+  const average = topic.equations.find(item => item.id === "eq_pe_avg");
+  const cfEnergy = topic.equations.find(item => item.id === "eq_pe_cf_energy");
+  const cfAverage = topic.equations.find(item => item.id === "eq_pe_cf_average");
+  const reserve = topic.equations.find(item => item.id === "eq_pe_rop");
+  assert.equal(topic.equations.some(item => item.id === "eq_load_peak_sample"), false);
+  assert.equal(energy.canonicalTex, "E_{actual}=\\int_{t_0}^{t_1}P(t)\\,dt=P_{avg}T");
+  assert.equal(period.baseFormula, "Hours_Period = N_intervals * dt");
+  assert.equal(average.baseFormula, "Avg_Load = E_total / Hours_Period");
+  assert.equal(cfEnergy.baseFormula, "CF = E_total / E_max");
+  assert.equal(cfAverage.baseFormula, "CF = Avg_Load / Rated_Cap");
+  assert.equal(cfEnergy.masteryId, cfAverage.masteryId);
+  assert.equal(reserve.baseFormula, "ROP = Rated_Cap - Max_Load");
 });
 
+test("The board's reserve-over-peak example gives 5,000 kW", async () => {
+  const topic = await loadTopic("powerplant_design_variable_loads");
+  const peakEquation = topic.equations.find(item => item.id === "eq_pe_peak_from_lf");
+  const reserveEquation = topic.equations.find(item => item.id === "eq_pe_rop");
+  assert.equal(peakEquation.baseFormula, "Max_Load = Avg_Load / LF");
+  assert.equal(reserveEquation.baseFormula, "ROP = Rated_Cap - Max_Load");
+
+  const averageLoad = 31500;
+  const loadFactor = 0.70;
+  const plantCapacity = 50000;
+  const peakLoad = averageLoad / loadFactor;
+  const reserveOverPeak = plantCapacity - peakLoad;
+  assert.equal(peakLoad, 45000);
+  assert.equal(reserveOverPeak, 5000);
+});
+
+test("Diversity factors recurse through feeder, substation, and station levels", async () => {
+  const data = createDemandHierarchySystem(BOARD_DEMAND_HIERARCHY, () => 0.8);
+  const values = data.values;
+  assert.equal(data.rootPeak, 12000);
+
+  const diversityA = values.DF_n1;
+  const diversityB = values.DF_n6;
+  const stationDiversity = values.Sum_Max_Loads / data.rootPeak;
+
+  assert.equal(values.P_sum_n1, 6900);
+  assert.ok(Math.abs(diversityA - 1.15) < 1e-12);
+  assert.equal(values.P_sum_n6, 11220);
+  assert.ok(Math.abs(diversityB - 11220 / 9000) < 1e-12);
+  assert.equal(values.Sum_Max_Loads, 15000);
+  assert.equal(stationDiversity, 1.25);
+  assert.equal(values.DF, 1.25);
+
+  const integrated = (await loadTopic("powerplant_design_variable_loads"))
+    .instantiate(commonQuadratureIntervalMultiple(), "trapezoidal", BOARD_DEMAND_HIERARCHY)
+    .createSystem({sys:"SI"});
+  assert.equal(integrated.Max_Load, 12000);
+  assert.equal(integrated.P_peak_n1, 6000);
+  assert.equal(integrated.P_peak_n6, 9000);
+  assert.equal(integrated.DF_n1, 1.15);
+  assert.ok(Math.abs(integrated.DF_n6 - 11220 / 9000) < 1e-12);
+  assert.equal(integrated.DF, 1.25);
+});
+
+test("Measured load profiles remain independent of the synthetic profile generator", async () => {
+  const topic = await loadTopic("powerplant_design_variable_loads");
+  const count = commonQuadratureIntervalMultiple();
+  const samples = createIrregularLoadSamples(count);
+  const energies = new Map();
+
+  for (const method of Object.keys(QUADRATURE_RULES)) {
+    const instance = topic.instantiate(count, method, BOARD_DEMAND_HIERARCHY);
+    for (const sys of ["SI", "US"]) {
+      const state = instance.createSystem({
+        sys,
+        loadSamples: samples,
+        timeStep: 0.5,
+        ratedCapacity: 50000
+      });
+      const projectedSamples = Array.from(
+        { length: samples.length },
+        (_, index) => state["P_" + index]
+      );
+      const expected = integrateUniform(projectedSamples, state.dt, method);
+      const unit = sys === "SI" ? "kW" : "Btu/h";
+      const expectedPeak = convertUnitValue(12000, "kW", unit, DIMENSIONS.POWER);
+      const expectedCapacity = convertUnitValue(50000, "kW", unit, DIMENSIONS.POWER);
+      assert.ok(Math.abs(state.E_total - expected) <= Math.abs(expected) * 1e-10);
+      assert.ok(Math.abs(state.Max_Load - expectedPeak) <= Math.abs(expectedPeak) * 1e-10);
+      assert.equal(state.Hours_Period, count * 0.5);
+      assert.ok(Math.abs(state.Rated_Cap - expectedCapacity) <= Math.abs(expectedCapacity) * 1e-10);
+      assert.ok(Math.abs(state.Avg_Load - state.E_total / state.Hours_Period) <= Math.abs(state.Avg_Load) * 1e-10);
+      assert.ok(Math.abs(state.CF - state.E_total / state.E_max) < 1e-12);
+      assert.ok(Math.abs(state.CF - state.Avg_Load / state.Rated_Cap) < 1e-12);
+      if (sys === "SI") energies.set(method, state.E_total);
+    }
+  }
+
+  assert.notEqual(energies.get("trapezoidal"), energies.get("simpson_1_3"));
+  assert.notEqual(energies.get("simpson_1_3"), energies.get("simpson_3_8"));
+  assert.notEqual(energies.get("simpson_3_8"), energies.get("boole"));
+});
+
+test("Measured load profiles reject invalid samples, grid sizes, and plant capacities", async () => {
+  const topic = await loadTopic("powerplant_design_variable_loads");
+  const count = commonQuadratureIntervalMultiple();
+  const instance = topic.instantiate(count, "trapezoidal", BOARD_DEMAND_HIERARCHY);
+  const valid = createIrregularLoadSamples(count);
+  assert.throws(() => instance.createSystem({
+    loadSamples: valid.slice(1), timeStep: 0.5, ratedCapacity: 50000
+  }), TypeError);
+  assert.throws(() => instance.createSystem({
+    loadSamples: valid.map((value, index) => index === 1 ? -value : value),
+    timeStep: 0.5, ratedCapacity: 50000
+  }), RangeError);
+  assert.throws(() => instance.createSystem({
+    loadSamples: valid.map(() => 0), timeStep: 0.5, ratedCapacity: 50000
+  }), RangeError);
+  assert.throws(() => instance.createSystem({
+    loadSamples: valid, timeStep: 0, ratedCapacity: 50000
+  }), RangeError);
+  assert.throws(() => instance.createSystem({
+    loadSamples: valid, timeStep: 0.5, ratedCapacity: 12000
+  }), RangeError);
+  const mismatchedHierarchy = {
+    ...BOARD_DEMAND_HIERARCHY,
+    peakLoad: 11000
+  };
+  const mismatchedInstance = topic.instantiate(
+    count,
+    "trapezoidal",
+    mismatchedHierarchy
+  );
+  assert.throws(() => mismatchedInstance.createSystem({
+    loadSamples: valid,
+    timeStep: 0.5,
+    ratedCapacity: 50000
+  }), RangeError);
+});
+
+test("Demand hierarchy schema and equations support additional levels and branching shapes", () => {
+  const hierarchy = {
+    id: "central",
+    name: "Central System",
+    peakLoad: 400,
+    children: [
+      {
+        id: "region_a",
+        name: "Region A",
+        peakLoad: 280,
+        children: [
+          {
+            id: "station_a",
+            name: "Station A",
+            peakLoad: 150,
+            children: [
+              { id: "a1", name: "A1", peakLoad: 70 },
+              { id: "a2", name: "A2", peakLoad: 60 },
+              { id: "a3", name: "A3", peakLoad: 50 }
+            ]
+          },
+          {
+            id: "station_b",
+            name: "Station B",
+            peakLoad: 200,
+            children: [
+              { id: "b1", name: "B1", peakLoad: 120 },
+              { id: "b2", name: "B2", peakLoad: 100 }
+            ]
+          }
+        ]
+      },
+      {
+        id: "region_b",
+        name: "Region B",
+        peakLoad: 220,
+        children: [
+          { id: "c1", name: "C1", peakLoad: 130 },
+          { id: "c2", name: "C2", peakLoad: 120 }
+        ]
+      }
+    ]
+  };
+  const flat = flattenDemandHierarchy(hierarchy);
+  const vars = createDemandHierarchyVarsDb(hierarchy);
+  const equations = createDemandHierarchyRelations(hierarchy);
+  assert.equal(flat.nodes.length, 12);
+  assert.ok(vars.P_peak_n1 && vars.P_peak_n2 && vars.P_peak_n5);
+  assert.ok(vars.P_sum_n1 && vars.DF_n1);
+  assert.ok(equations.some(item => item.id === "eq_load_demand_sum__node6"));
+  assert.ok(equations.some(item => item.id === "eq_load_demand_diversity__node6"));
+  const data = createDemandHierarchySystem(hierarchy, () => 0.8);
+  assert.equal(data.rootPeak, 400);
+  assert.equal(data.values.Max_Load, 400);
+  assert.equal(data.values.DF, 1.25);
+  assert.equal(data.values.P_sum_n1, 350);
+  assert.equal(data.values.P_sum_n2, 180);
+  assert.equal(data.values.DF_n2, 1.2);
+  assert.equal(data.values.P_sum_n9, 250);
+  assert.ok(Math.abs(data.values.DF_n9 - 250 / 220) < 1e-12);
+});
+
+test("Demand hierarchy traversal is depth-independent and rejects invalid topology", () => {
+  let root = { id: "leaf", name: "Leaf", peakLoad: 1000 };
+  const depth = 3000;
+  for (let index = depth - 1; index >= 0; index--) {
+    root = {
+      id: "node_" + index,
+      name: "Node " + index,
+      peakLoad: 1000,
+      children: [root]
+    };
+  }
+  const flattened = flattenDemandHierarchy(root);
+  assert.equal(flattened.nodes.length, depth + 1);
+  const result = createDemandHierarchySystem(root, () => 0.8);
+  assert.equal(result.rootPeak, 1000);
+  assert.equal(result.values.Sum_Max_Loads, 1000);
+  assert.equal(result.values.DF, 1);
+
+  const cyclic = { id: "cycle", name: "Cycle", children: [] };
+  cyclic.children.push(cyclic);
+  assert.throws(() => flattenDemandHierarchy(cyclic), TypeError);
+
+  const shared = { id: "shared", name: "Shared" };
+  assert.throws(() => flattenDemandHierarchy({
+    id: "root", name: "Root",
+    children: [
+      { id: "left", name: "Left", children: [shared] },
+      { id: "right", name: "Right", children: [shared] }
+    ]
+  }), TypeError);
+
+  assert.throws(() => flattenDemandHierarchy({
+    id: "root", name: "Root",
+    children: [
+      { id: "duplicate", name: "One" },
+      { id: "duplicate", name: "Two" }
+    ]
+  }), TypeError);
+});
+
+test("Load curve energy, average load, reserve, and operating factors reconcile", async () => {
+  const state = (await loadTopic("powerplant_design_variable_loads")).createSystem({sys:"SI"});
+  const count = state.N_intervals;
+  const samples = Array.from({ length: count + 1 }, (_, index) => state["P_" + index]);
+  assert.ok(Math.abs(state.E_total - integrateUniform(samples, state.dt, "simpson_1_3")) < 1e-9);
+  assert.equal(state.Hours_Period, count * state.dt);
+  assert.ok(Math.abs(state.Avg_Load - state.E_total / state.Hours_Period) <= Math.abs(state.Avg_Load) * 1e-10);
+  assert.equal(state.Max_Load, Math.max(...samples));
+  assert.ok(Math.abs(state.LF - state.Avg_Load / state.Max_Load) < 1e-12);
+  assert.ok(Math.abs(state.E_max - state.Rated_Cap * state.Hours_Period) < 1e-8);
+  assert.ok(Math.abs(state.CF - state.E_total / state.E_max) < 1e-12);
+  assert.ok(Math.abs(state.CF - state.Avg_Load / state.Rated_Cap) < 1e-12);
+  assert.equal(state.ROP, state.Rated_Cap - state.Max_Load);
+  assert.equal(state.Reserve_Margin, state.ROP / state.Max_Load);
+  assert.equal(state.P_total_max, state.Max_Load);
+  assert.equal(state.DF, state.Sum_Max_Loads / state.P_total_max);
+  assert.ok(state.DF >= 1);
+});
 test("Boiler steam-duty, equivalent evaporation, and fuel efficiency reconcile", async () => {
   const topic=await loadTopic("powerplant_design_boiler");
   const bhpEquation=topic.equations.find(equation=>equation.id==="eq_boiler_horsepower");
@@ -247,11 +541,104 @@ test("Open and closed feedwater heaters preserve distinct control-volume balance
 });
 
 test("Whole-plant energy balance separates gross output, auxiliary power, and net export", async () => {
-  const s=(await loadTopic("powerplant_design_energy_balance")).createSystem({sys:"SI"});
-  assert.ok(Math.abs(s.Q_f-s.P_gross-s.Q_cond-s.Q_stack-s.Q_other)<1e-9);
-  assert.equal(s.P_net,s.P_gross-s.P_aux);
-  assert.ok(s.eta_net<s.eta_gross);
-  assert.ok(s.P_net>0 && s.Q_other>=0);
+  const topic=await loadTopic("powerplant_design_energy_balance");
+  for (const sys of ["SI","US"]) {
+    for (let sample=0; sample<12; sample++) {
+      const s=topic.createSystem({sys});
+      const accounted=s.P_gross+s.Q_cond+s.Q_stack+s.Q_other;
+      assert.ok(Math.abs(s.Q_f-accounted)<=Math.abs(s.Q_f)*1e-10);
+      assert.ok(s.P_gross>0 && s.Q_cond>0 && s.Q_stack>0 && s.Q_other>0);
+      assert.ok(s.P_aux>0 && s.P_aux<s.P_gross);
+      assert.ok(Math.abs(s.P_net-(s.P_gross-s.P_aux))<=Math.abs(s.P_gross)*1e-12);
+      assert.ok(Math.abs(s.eta_gross-s.P_gross/s.Q_f)<1e-12);
+      assert.ok(Math.abs(s.eta_net-s.P_net/s.Q_f)<1e-12);
+      assert.ok(s.eta_net<s.eta_gross && s.eta_gross>0 && s.eta_gross<1);
+    }
+  }
+});
+
+test("Control-volume energy-rate closure solves one unknown term without normalizing the known flows", () => {
+  const solvedOutput = closeEnergyRateBalance({
+    terms: [
+      { id: "fuel", direction: "in", rate: 100 },
+      { id: "shaft", direction: "out", rate: 35 },
+      { id: "condenser", direction: "out", rate: 45 },
+      { id: "stack", direction: "out", rate: 12 },
+      { id: "other", direction: "out", rate: null }
+    ]
+  });
+  assert.equal(solvedOutput.terms.find(term => term.id === "other").rate, 8);
+  assert.equal(solvedOutput.residual, 0);
+
+  const transient = closeEnergyRateBalance({
+    accumulationRate: 10,
+    terms: [
+      { id: "fuel", direction: "in", rate: 100 },
+      { id: "shaft", direction: "out", rate: 35 },
+      { id: "heat", direction: "out", rate: null }
+    ]
+  });
+  assert.equal(transient.terms.find(term => term.id === "heat").rate, 55);
+  assert.equal(transient.residual, 0);
+
+  assert.throws(() => closeEnergyRateBalance({
+    terms: [
+      { id: "fuel", direction: "in", rate: 100 },
+      { id: "shaft", direction: "out", rate: null },
+      { id: "heat", direction: "out", rate: null }
+    ]
+  }), /Only one energy-rate term may be unknown/);
+  assert.throws(() => closeEnergyRateBalance({
+    terms: [
+      { id: "fuel", direction: "in", rate: 100 },
+      { id: "shaft", direction: "out", rate: 80 }
+    ]
+  }), /does not close/);
+});
+
+test("Whole-plant energy balance accepts independent SI rates and solves exactly one missing exit", async () => {
+  const topic = await loadTopic("powerplant_design_energy_balance");
+  const complete = {
+    m_f: 1,
+    HV: 45000,
+    P_gross: 15000,
+    P_aux: 500,
+    Q_cond: 22000,
+    Q_stack: 4000,
+    Q_other: 4000
+  };
+
+  for (const key of ["P_gross", "Q_cond", "Q_stack", "Q_other"]) {
+    const inputs = { ...complete };
+    delete inputs[key];
+    const solved = topic.createSystem({ sys: "SI", inputs });
+    assert.ok(Math.abs(solved[key] - complete[key]) < 1e-10, key + " must be solved from the first law");
+  }
+
+  const measured = topic.createSystem({ sys: "SI", inputs: complete });
+  assert.equal(measured.Q_f, 45000);
+  assert.equal(measured.P_net, 14500);
+  assert.equal(measured.Q_other, 4000);
+  assert.ok(Math.abs(measured.eta_gross - 15000 / 45000) < 1e-12);
+
+  const us = topic.createSystem({ sys: "US", inputs: complete });
+  assert.equal(us._u.Q_f, "Btu/s");
+  assert.ok(Math.abs(
+    convertUnitValue(us.Q_f, us._u.Q_f, "kW", DIMENSIONS.POWER) - measured.Q_f
+  ) < 1e-8);
+
+  assert.throws(() => topic.createSystem({
+    sys: "SI",
+    inputs: { ...complete, Q_other: 5000 }
+  }), /does not close/);
+  assert.throws(() => topic.createSystem({
+    sys: "SI",
+    inputs: { ...complete, Q_other: undefined, Q_stack: undefined }
+  }), /Only one energy-rate term may be unknown/);
+  assert.throws(() => topic.createSystem({
+    sys: "SI",
+    inputs: { ...complete, P_aux: 16000 }
+  }), /Auxiliary power must be less/);
 });
 
 test("PV and wind outputs respect their physical conversion bounds", async () => {
