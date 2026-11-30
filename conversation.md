@@ -1073,3 +1073,12 @@ These choices close the other preliminary product questions without requiring a 
 - Existing direct problem attempts retain weight 1 and current behavior. Equation-selection records use the approved fractional weight. MCQ remains in its existing separate store and is never routed through formula evidence.
 - Because replica snapshots replace a device's prior revision rather than summing same-device imports, source counters remain naturally idempotent under the current merge model. Older v5 snapshots lacking the optional counters can be normalized to zero.
 - This is a proposed compatibility shape, not an approved implementation. The exact evidence and exposure weights remain the only policy blocker. Confirm tests around strict record shape, replica validation, legacy migration, import/export round trips, and cross-device aggregation before implementation.
+
+## Archive and task-board handoff verification (2026-11-30)
+
+- Condensed the initial repository/early engineering history into a single executive historical summary near the top of this file, retaining detailed later milestone records. This reduced the archive from 161,548 to 123,529 characters at the condensation commit (38,019 characters removed); subsequent current-session notes are retained at the end.
+- Task-board updates: initial decision/question commit `2b2a34be5770e41b0ae04d872e84afd067d3856e`; design-default commit `c03003ed0a4e251da30bfe329194cb241931d9fe`; weighted-mastery contract note commit `de1befe89bce0ec2a3b2c70260c604b505efaa4c3`.
+- Conversation archive commits: condensation/decision `9ea6b04e0a4835b350c36b8cf77976966a9211ee`; study-session defaults/mastery audit `c9f6cb6b2b6443c8f8b681846cfd247884d097d9`; compatibility design `b54b3bfc309dfae016168c8bc2fecb5ef6ee4eba`.
+- Canonical main protocol update: `1b0b27df6e9bcad95df3955c574128d822e86e10` (documentation-only; no tests run or required).
+- Re-read `TASKS.md`, `conversation.md`, and `docs/continuous-improvement-protocol.md` after changes. Confirmed the B decision, remaining 0.5-weight/exposure question, design defaults, archive-routing rule, no-voluntary-stop rule, and standardized `QUESTION: <TASK-ID> — <short decision>` convention are present.
+- CI-003 remains in progress with one explicit user decision under **Blocked**. No executable code or tests were changed. Next work can continue on the non-blocked activity/session adapter and persistence contract while awaiting the exact evidence/exposure fraction.
