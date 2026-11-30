@@ -12,7 +12,8 @@ Keep this board short and scannable. Detailed design, investigation, and history
 - **DEFERRED** intentionally postponed
 
 ## User task inbox
-_Empty — latest batch processed 2026-12-01._
+Add fathoms unit
+
 ## Priority order
 
 | Priority | Task | Status | Current note |
