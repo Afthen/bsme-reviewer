@@ -583,6 +583,7 @@ function updateMcqSidebar(sets) {
 }
 
 function applyAppMode(mode) {
+  if (studyState?.status === "active" && appMode === "study" && mode !== "study") return;
   appMode = mode;
   try { localStorage.setItem(APP_MODE_KEY, mode); } catch (_) {}
 
@@ -698,8 +699,8 @@ async function onTopicSelectionChange(ids = []) {
 
   updateTopicMasteryTree({ selectedTopicIds });
 
-  if (appMode === "study" && !studyState) {
-    renderStudySetup();
+  if (appMode === "study") {
+    if (!studyState || studyState.status !== "active") renderStudySetup();
     return;
   }
 
@@ -753,8 +754,9 @@ function setupMcqSelector() {
           setMcqSelected(m.id, false);
           customMcqManifests = await listCustomManifests();
           setupMcqSelector();
-          if (appMode === "study") renderStudySetup();
-          else refreshMcqMode();
+          if (appMode === "study") {
+            if (!studyState || studyState.status !== "active") renderStudySetup();
+          } else refreshMcqMode();
         });
         leaf.appendChild(del);
       }
@@ -769,8 +771,9 @@ function setupMcqSelector() {
       }
     ],
     onCommit: async () => {
-      if (appMode === "study") renderStudySetup();
-      else refreshMcqMode();
+      if (appMode === "study") {
+        if (!studyState || studyState.status !== "active") renderStudySetup();
+      } else refreshMcqMode();
     }
   });
 }
