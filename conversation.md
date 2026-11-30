@@ -1130,3 +1130,10 @@ Retain `main`, `conversation/continuous-improvement`, and `pending-aggregates-qu
 - Test phase: 753 passed, 0 failed (212.36 s). Duplicate scan: 46 clones, within threshold. Dead-code audit ran successfully; registry generation reported 60 topics and 56 MCQ sets.
 - The separate Pages build workflow #46407495439 was still running its `npm test` step at last inspection; full audit is already green. Wait for deployment workflow terminal status as final site-delivery confirmation.
 - No open PRs remain. All intended changes are on main; only remote branch pruning remains as manual GitHub UI/CLI action because connected tools do not expose ref deletion.
+
+
+## Final deployment confirmation — 2026-11-30
+
+- Pages workflow #46407495439 completed successfully after the build job's `npm test` succeeded (753 passed, 0 failed); deploy job also succeeded.
+- Final main commit `91fdcc48110501a76f20572ed9ae84065c1d5445` is verified: full audit #46407495417 success; Pages build/deploy #46407495439 success. The PR queue is empty.
+- Remaining cleanup is strictly branch refs. Safe 26-branch deletion inventory is recorded above. Do not delete PR records or protected archive/handout branches.
