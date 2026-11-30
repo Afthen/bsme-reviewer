@@ -32,13 +32,18 @@ This document defines the working protocol for long-running repository maintenan
 - Do not merge the conversation archive branch or the aggregates handout branch.
 - Keep PR scopes focused. Do not mix unrelated refactors, CI changes, or documentation work merely to reduce the number of PRs.
 
-## Testing and audit discipline
+## Testing, parallel verification, and merge cadence
 
-- Run focused tests during iteration, then the full repository verification at appropriate PR milestones.
-- A PR is not considered fully validated until its applicable tests pass and the repository-wide audit (including duplication and unused-code checks where configured) has completed successfully.
-- After merging (only with explicit authorization), rerun full verification and audit on the merged target branch before calling it a completed milestone.
+- Run focused tests during implementation; do not spend iteration time repeatedly running the full suite.
+- Before merging, every PR must receive a final full repository verification on its exact head SHA. The full CI job runs `npm run audit`, which is the merge gate; wait for that PR run to reach a terminal green result.
+- Independent PR branches may run their final full verification concurrently. Their runs are isolated by branch and must not be serialized behind one another.
+- Merge a dependency-ready PR as soon as its own exact-head full verification is green. Preserve dependency order and re-check the remaining PRs' base/head diffs after each merge.
+- Every merge triggers the normal full verification on `main`. Start/allow that run, but do not wait for it to finish before merging another independently verified PR. A pending main run is not a gate for a green PR.
+- Monitor main-branch runs while the PR queue is being drained. If a main run reaches failure and indicates an integration regression or shared failure, pause affected merges and fix the root cause. Do not conceal or ignore failures.
+- Once no more PRs remain to integrate, let the latest main full verification finish and confirm the final integrated state is green.
+- After merging (only with explicit authorization), retain the main run as post-merge verification evidence; its completion is not a prerequisite for the next already-green PR.
 - Preserve independent topic definitions and physical models. Share generic infrastructure only when behavior, units, assumptions, and contracts are demonstrably compatible.
-- Record exact workflow run IDs, commit SHAs, test counts, audit summaries, and unresolved risks in `conversation.md`.
+- Record exact workflow run IDs, exact head SHAs, test counts, audit summaries, main-run status, and unresolved risks in `conversation.md`.
 
 ## Current reference branches
 

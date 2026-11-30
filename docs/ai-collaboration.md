@@ -63,12 +63,15 @@ Design and investigate before coding. Follow any task-specific authorization and
 
 1. During implementation, run only the narrowest relevant tests. Do not repeatedly run the full suite while iterating.
 2. Add regression tests for the root cause and affected contracts.
-3. When implementation is believed complete, run the full test suite and required repository audits appropriate to the change. The standard commands are documented in `docs/development.md`; `npm test` and `npm run audit` are not interchangeable.
-4. If full verification fails, return to targeted iteration, fix the root cause, and rerun full verification after the fixes.
-5. Inspect the final diff for accidental changes, generated artifacts, unrelated edits, and documentation drift.
-6. Re-read the README, Engineering Philosophy, Development Workflow, and affected subsystem documentation immediately before committing.
-7. Inspect CI for the exact final head SHA. Continue monitoring in-progress workflows until terminal; do not report pending checks as passed.
-8. A green CI run on an unmerged PR is validation of that branch, not a completed integration milestone.
+3. When implementation is believed complete, run the full repository verification on that PR's exact head SHA. The standard PR full job runs `npm run audit`; wait until it reaches a terminal green state before merging.
+4. Independent PR branches may run full verification simultaneously. Do not wait for a `main` full-verification run to finish before merging another PR whose own exact-head full run is green.
+5. Merge each dependency-ready green PR promptly, preserving stack ancestry and re-checking all remaining PR diffs after each merge. Each merge starts the normal `main` full-verification workflow; monitor it, but pending status does not block another independently green PR.
+6. If a main run later fails and indicates a regression or shared failure, pause affected merges and investigate. Once the PR queue is drained, let the latest main verification finish and confirm the integrated state is green.
+7. If a PR's full verification fails, return to targeted iteration, fix the root cause, and rerun full verification after the fixes.
+8. Inspect the final diff for accidental changes, generated artifacts, unrelated edits, and documentation drift.
+9. Re-read the README, Engineering Philosophy, Development Workflow, and affected subsystem documentation immediately before committing.
+10. Inspect CI for the exact final head SHA. Continue monitoring in-progress workflows until terminal; do not report pending checks as passed.
+11. A green CI run on an unmerged PR validates that branch; the integration queue can continue without waiting for prior main runs, but final main verification remains required after the queue is drained.
 
 Use Node.js 24 or the version required by the current repository configuration. Do not assume an old local environment matches CI.
 
