@@ -24,11 +24,28 @@ import {
   writeMasteryWorkClock,
   serializeMasteryPayload,
   parseMasteryPayload,
-  writeMcqMasteryStore
+  writeMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas,
+  readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId,
+  readMcqMasteryReplicas, writeMcqMasteryReplicas, flattenMcqReplicas,
+  migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors
 } from "./storage.js";
 
 let masteryState = {};
 let masteryWork = 0;
+let masteryReplicas = {};
+let masteryWorkVector = {};
+let masteryDeviceId = "";
+let mcqReplicas = {};
+
+function totalWork(vector = masteryWorkVector) {
+  return Object.values(vector).reduce((sum, value) => sum + (Number(value) || 0), 0);
+}
+function localShard() {
+  if (!masteryReplicas[masteryDeviceId]) masteryReplicas[masteryDeviceId] = { revision: 0, records: {} };
+  return masteryReplicas[masteryDeviceId];
+}
+function touchLocalShard() { localShard().revision++; }
+
 
 export function configureMasteryModel(materialManifest = []) {
   return configureMasteryMaterialModel(materialManifest);
@@ -60,15 +77,17 @@ function masteryKey(target) {
   return raw ? (resolveMasteryKey(raw) || raw) : null;
 }
 
-function evidenceAt(record, complexity, workNow) {
-  if (!record) {
-    return { successes: 0, failures: 0, attempts: 0, partialAttempts: 0, retention: 1 };
+function evidenceAt(record, complexity, workNow, workVector = null) {
+  if (!record) return { successes: 0, failures: 0, attempts: 0, partialAttempts: 0, retention: 1 };
+  let elapsedExposure = 0;
+  if (record.lastWorkVector && workVector) {
+    for (const [id, current] of Object.entries(workVector)) {
+      elapsedExposure += Math.max(0, current - (record.lastWorkVector[id] || 0));
+    }
+  } else {
+    elapsedExposure = Math.max(0, workNow - (Number.isFinite(record.lastWork) ? record.lastWork : workNow));
   }
-
-  const lastWork = Number.isFinite(record.lastWork) ? record.lastWork : workNow;
-  const elapsedExposure = Math.max(0, workNow - lastWork);
   const retention = Math.exp(-complexity * elapsedExposure);
-
   return {
     successes: Math.max(0, Number(record.successes) || 0) * retention,
     failures: Math.max(0, Number(record.failures) || 0) * retention,
@@ -76,6 +95,32 @@ function evidenceAt(record, complexity, workNow) {
     partialAttempts: Math.max(0, Math.trunc(Number(record.partialAttempts) || 0)),
     retention
   };
+}
+function aggregateRecord(key, complexity) {
+  let successes = 0, failures = 0, attempts = 0, partialAttempts = 0, weightedRetention = 0, mass = 0;
+  for (const shard of Object.values(masteryReplicas)) {
+    const record = shard.records?.[key];
+    if (!record) continue;
+    const evidence = evidenceAt(record, complexity, masteryWork, masteryWorkVector);
+    successes += evidence.successes; failures += evidence.failures;
+    attempts += evidence.attempts; partialAttempts += evidence.partialAttempts;
+    const evidenceMass = evidence.successes + evidence.failures;
+    weightedRetention += evidence.retention * evidenceMass; mass += evidenceMass;
+  }
+  if (!attempts && !successes && !failures) return null;
+  return { successes, failures, attempts, partialAttempts, lastWork: masteryWork,
+    retention: mass ? weightedRetention / mass : 1 };
+}
+function refreshAggregateState() {
+  const keys = new Set();
+  for (const shard of Object.values(masteryReplicas)) {
+    for (const key of Object.keys(shard.records || {})) keys.add(key);
+  }
+  masteryState = {};
+  for (const key of keys) {
+    const record = aggregateRecord(key, getFormulaComplexity({ id: key }, key));
+    if (record) masteryState[key] = record;
+  }
 }
 
 /**
@@ -87,40 +132,29 @@ function evidenceAt(record, complexity, workNow) {
  */
 function migrateLegacyMasteryEvidence() {
   if (hasLegacyMasteryMigrationRun()) return 0;
-
-  const legacyState = readLegacyMasteryStore();
+  const shard = localShard();
   let migratedRecords = 0;
-
-  for (const [legacyKey, record] of Object.entries(legacyState)) {
+  for (const [legacyKey, record] of Object.entries(readLegacyMasteryStore())) {
     if (!Array.isArray(record?.attempts)) continue;
     const history = record.attempts.filter(value => typeof value === "boolean");
-    if (history.length === 0) continue;
-
+    if (!history.length) continue;
     const key = masteryKey(legacyKey);
     if (!key) continue;
-
-    const complexity = getFormulaComplexity(
-      { id: legacyKey, masteryId: key },
-      key
-    );
-    const current = evidenceAt(masteryState[key], complexity, masteryWork);
-    const legacyRetention = Math.exp(-complexity * masteryWork);
-    const legacySuccesses = history.filter(Boolean).length * legacyRetention;
-    const legacyFailures = history.length * legacyRetention - legacySuccesses;
-
-    masteryState[key] = {
-      successes: current.successes + legacySuccesses,
-      failures: current.failures + legacyFailures,
-      attempts: current.attempts + history.length,
-      partialAttempts: current.partialAttempts,
-      lastWork: masteryWork
+    const complexity = getFormulaComplexity({ id: legacyKey, masteryId: key }, key);
+    const old = evidenceAt(shard.records[key], complexity, masteryWork, masteryWorkVector);
+    const retention = Math.exp(-complexity * masteryWork);
+    const successes = history.filter(Boolean).length * retention;
+    shard.records[key] = {
+      successes: old.successes + successes,
+      failures: old.failures + history.length * retention - successes,
+      attempts: old.attempts + history.length,
+      partialAttempts: old.partialAttempts,
+      lastWorkVector: { ...masteryWorkVector }
     };
     migratedRecords++;
   }
-
-  if (migratedRecords > 0) {
-    writeMasteryStore(masteryState);
-    writeMasteryWorkClock(masteryWork);
+  if (migratedRecords) {
+    touchLocalShard(); refreshAggregateState(); saveMastery();
   }
   markLegacyMasteryMigrationRun();
   return migratedRecords;
@@ -134,7 +168,7 @@ export function getMasteryDetails(equation, _topic = null) {
   const key = masteryKey(equation);
   const complexity = getFormulaComplexity(equation, key);
   const priorStrength = complexity;
-  const record = key ? masteryState[key] : null;
+  const record = key ? aggregateRecord(key, complexity) : null;
   const evidence = evidenceAt(record, complexity, masteryWork);
 
   const alpha = priorStrength / 2 + evidence.successes;
@@ -174,26 +208,22 @@ export function getDecayedMastery(equation, topic = null, options = {}) {
 
 function decayAndRecord(key, target, success, onlyExisting = false, evidenceOptions = {}) {
   if (onlyExisting && !masteryState[key]) return false;
-
   const complexity = getFormulaComplexity(target, key);
-  const workBefore = masteryWork;
   const scale = getMasteryMaterialScale(complexity);
   const workDelta = complexity / (scale.materialMass * scale.meanComplexity);
-  const workAfter = workBefore + workDelta;
-  // The event advances integrated exposure for the active review pool.
-  // Its own observation is recorded at the end of that exposure, so it does
-  // not age itself; the same work ages every other formula.
-  const old = evidenceAt(masteryState[key], complexity, workBefore);
-
+  const shard = localShard();
+  const old = evidenceAt(shard.records[key], complexity, masteryWork, masteryWorkVector);
+  masteryWorkVector[masteryDeviceId] = (masteryWorkVector[masteryDeviceId] || 0) + workDelta;
+  masteryWork = totalWork();
   const partial = !success && evidenceOptions.partial === true;
-  masteryState[key] = {
+  shard.records[key] = {
     successes: old.successes + (success ? 1 : 0),
     failures: old.failures + (success ? 0 : (partial ? 0.5 : 1)),
     attempts: old.attempts + 1,
     partialAttempts: old.partialAttempts + (partial ? 1 : 0),
-    lastWork: workAfter
+    lastWorkVector: { ...masteryWorkVector }
   };
-  masteryWork = workAfter;
+  touchLocalShard(); refreshAggregateState();
   return true;
 }
 
@@ -206,16 +236,17 @@ function recordRelatedEvidence(key, target, success, weight = 1, onlyExisting = 
   if (onlyExisting && !masteryState[key]) return false;
   const amount = Number.isFinite(weight) ? Math.max(0, weight) : 0;
   if (!(amount > 0)) return false;
-
   const complexity = getFormulaComplexity(target, key);
-  const old = evidenceAt(masteryState[key], complexity, masteryWork);
-  masteryState[key] = {
+  const shard = localShard();
+  const old = evidenceAt(shard.records[key], complexity, masteryWork, masteryWorkVector);
+  shard.records[key] = {
     successes: old.successes + (success ? amount : 0),
     failures: old.failures + (success ? 0 : amount),
     attempts: old.attempts + 1,
     partialAttempts: old.partialAttempts,
-    lastWork: masteryWork
+    lastWorkVector: { ...masteryWorkVector }
   };
+  touchLocalShard(); refreshAggregateState();
   return true;
 }
 
@@ -267,33 +298,108 @@ export function reinforceAncestors(ancestorIds = [], _topic = null) {
   return applyAncestorEvidence(ancestorIds, true, true);
 }
 
-export function getMasteryWorkClock() {
-  return masteryWork;
-}
+export function getMasteryWorkClock() { return totalWork(); }
 
 export function loadMastery() {
-  masteryState = readMasteryStore();
-  masteryWork = readMasteryWorkClock();
+  masteryDeviceId = getMasteryDeviceId();
+  masteryReplicas = readMasteryReplicas();
+  masteryWorkVector = readMasteryWorkVector();
+  masteryWork = totalWork();
+  mcqReplicas = readMcqMasteryReplicas();
+
+  if (Object.keys(masteryReplicas).length === 0) {
+    const legacy = readMasteryStore(), oldWork = readMasteryWorkClock();
+    const records = {};
+    for (const [key, record] of Object.entries(legacy)) {
+      if (!record || !Number.isFinite(record.successes) || !Number.isFinite(record.failures)) continue;
+      records[key] = {
+        successes: record.successes, failures: record.failures,
+        attempts: Math.max(0, Math.trunc(Number(record.attempts) || 0)),
+        partialAttempts: Math.max(0, Math.trunc(Number(record.partialAttempts) || 0)),
+        lastWorkVector: { "legacy-v4-local": Math.max(0, Math.min(oldWork, Number(record.lastWork) || 0)) }
+      };
+    }
+    if (Object.keys(records).length) {
+      masteryReplicas["legacy-v4-local"] = { revision: 1, records };
+      masteryWorkVector["legacy-v4-local"] = oldWork;
+    }
+  }
+  if (Object.keys(mcqReplicas).length === 0) {
+    const legacyMcq = readMcqMasteryStore();
+    if (Object.keys(legacyMcq).length) mcqReplicas = migrateFlatMcqStore(legacyMcq);
+  }
+  masteryWork = totalWork();
+  refreshAggregateState();
+  writeMcqMasteryReplicas(mcqReplicas);
+  writeMcqMasteryStore(flattenMcqReplicas(mcqReplicas));
+  saveMastery();
   migrateLegacyMasteryEvidence();
   return masteryState;
 }
 
 export function saveMastery() {
+  masteryWork = totalWork();
+  refreshAggregateState();
   writeMasteryStore(masteryState);
   writeMasteryWorkClock(masteryWork);
+  writeMasteryReplicas(masteryReplicas);
+  writeMasteryWorkVector(masteryWorkVector);
+  writeMcqMasteryReplicas(mcqReplicas);
+  writeMcqMasteryStore(flattenMcqReplicas(mcqReplicas));
 }
 
 export function exportMasteryJSON() {
-  return serializeMasteryPayload(masteryState, masteryWork);
+  return serializeMasteryPayload(masteryState, masteryWork, {
+    deviceId: masteryDeviceId || getMasteryDeviceId(),
+    masteryReplicas, masteryWorkVector, mcqReplicas
+  });
+}
+
+function mergeLegacyV4Payload(result) {
+  const sourceId = "legacy-v4-import";
+  const current = masteryReplicas[sourceId] || { revision: 0, records: {} };
+  const records = { ...current.records };
+  for (const [key, record] of Object.entries(result.newState)) {
+    const prior = records[key];
+    records[key] = prior ? {
+      successes: Math.max(prior.successes, record.successes),
+      failures: Math.max(prior.failures, record.failures),
+      attempts: Math.max(prior.attempts, record.attempts),
+      partialAttempts: Math.max(prior.partialAttempts, record.partialAttempts),
+      lastWorkVector: { [sourceId]: Math.max(prior.lastWorkVector?.[sourceId] || 0, record.lastWork) }
+    } : {
+      successes: record.successes, failures: record.failures,
+      attempts: record.attempts, partialAttempts: record.partialAttempts,
+      lastWorkVector: { [sourceId]: record.lastWork }
+    };
+  }
+  masteryReplicas[sourceId] = { revision: current.revision + 1, records };
+  masteryWorkVector[sourceId] = Math.max(masteryWorkVector[sourceId] || 0, result.masteryWork);
+  if (result.mcqMastery) {
+    const legacy = migrateFlatMcqStore(result.mcqMastery, "legacy-v4-mcq");
+    const merged = mergeReplicaSnapshots(mcqReplicas, legacy);
+    if (merged.success) mcqReplicas = merged.value;
+  }
 }
 
 export function importMasteryJSON(jsonStr) {
   const result = parseMasteryPayload(jsonStr);
   if (!result.success) return result;
-
-  masteryState = result.newState;
-  masteryWork = result.masteryWork;
-  if (result.mcqMastery) writeMcqMasteryStore(result.mcqMastery);
+  if (result.version === 4) {
+    mergeLegacyV4Payload(result);
+  } else {
+    const masteryMerge = mergeReplicaSnapshots(masteryReplicas, result.masteryReplicas);
+    if (!masteryMerge.success) return masteryMerge;
+    const mcqMerge = mergeReplicaSnapshots(mcqReplicas, result.mcqReplicas);
+    if (!mcqMerge.success) return mcqMerge;
+    const vector = mergeWorkVectors(masteryWorkVector, result.masteryWorkVector);
+    if (!vector) return { success: false, reason: "Invalid mastery work vector" };
+    masteryReplicas = masteryMerge.value;
+    mcqReplicas = mcqMerge.value;
+    masteryWorkVector = vector;
+  }
+  masteryWork = totalWork();
+  refreshAggregateState();
   saveMastery();
   return { success: true };
 }
