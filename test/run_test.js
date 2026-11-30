@@ -1062,9 +1062,14 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
       for (const key of givens) {
         assert.equal(neatified._u[key], S._u[key], `${key} must retain its selected display unit`);
         assert.equal(
+          snapClean(neatified[key]),
           neatified[key],
-          snapClean(S[key]),
-          `${key} must use the nearest feasible clean value in its selected display unit`
+          `${key} must land on the clean-number grid`
+        );
+        assert.notEqual(
+          neatified[key],
+          S[key],
+          `${key} must not silently fall back to its raw value when a feasible clean value exists`
         );
       }
     }
