@@ -1119,3 +1119,10 @@ Continue the unified-study architecture design before the whole-app optimization
 - This prevents a different random scenario being generated between recognition and numerical application and preserves standalone problem progress. Task-board commit: `e509b6f0a091093a39e906d5d467e80eb263a91e`.
 
 - Generation-depth acceptance refinement: requested minimum solution depth must be a hard constraint, not silently downgraded. Retry within a bounded documented draw budget; if no eligible path exists, return a typed unavailable result and let Study offer another selected topic or an explicit lower-depth preset. Never silently turn a multi-step equation-selection exercise into a one-step problem. Task-board commit: `f5f0cce0990869d5d27be6ea194875004e2df860`.
+
+### CI-003 implementation phase map prepared (still planning-only)
+
+- Added a dependency/exit-gated six-phase implementation map to `TASKS.md`: (1) equation exercise generation + pure validator, (2) weighted mastery API, (3) pure session scheduler/state, (4) problem/MCQ/equation adapters, (5) Study shell/UX, (6) integration hardening.
+- Identified safe future parallelism: phases 1, 2, and 3 can be isolated on separate branches after the remaining work-exposure policy is answered; MCQ vs problem/equation adapters can be split by file ownership; app shell integration waits for adapter contracts. No code is authorized or changed during this design phase.
+- Each phase has a measurable exit gate; final PR verification follows the repository protocol, with independent PR full suites allowed concurrently and merge order based on dependencies.
+- Task-board commit: `7c2666dc3ad85cafff5ce760e2c2b4b5c36a9f4c`.
