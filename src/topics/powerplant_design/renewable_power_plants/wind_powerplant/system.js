@@ -119,9 +119,6 @@ export function createWindPowerSystem({
       throw new TypeError("Supply either windSpeedSamples or inputs.V_wind, not both.");
     }
     speeds = windSpeedSamples.map((value, index) => nonNegativeFinite(value, "Wind-speed sample " + (index + 1)));
-    if (speeds.reduce((sum, value) => sum + value, 0) <= 0) {
-      throw new RangeError("A wind-speed profile must contain a positive wind-speed sample.");
-    }
   }
   const V_bar = speeds.reduce((sum, value) => sum + value, 0) / speeds.length;
   const V_wind = V_bar;
@@ -153,7 +150,9 @@ export function createWindPowerSystem({
   const V_2 = V_1 * Math.sqrt(1 - eta_wt);
 
   const omega = positiveFinite(merged.omega, "Rotor angular speed");
-  const lambda_tip = omega * R_rotor / V_wind;
+  // Tip-speed ratio is undefined at zero freestream speed; use zero as the calm-profile
+  // convention so an all-calm interval can still produce a finite zero-energy result.
+  const lambda_tip = V_wind > 0 ? omega * R_rotor / V_wind : 0;
 
   const ratedSpeedProvided = hasOwn(inputs, "V_rated");
   const ratedPowerProvided = hasOwn(inputs, "P_rated");
