@@ -90,6 +90,7 @@ Inspect the actual theme tokens, CSS cascade, component overrides, and test cove
 
 - PR: https://github.com/Afthen/bsme-reviewer/pull/51
 - Branch: `maintenance/node24-runtime-and-dark-theme`
+- Current PR head: `2bdb9d694bae3efd4fcc11a5417407e99b15e0fb`; latest workflow-only sync run 46361096627 succeeded.
 - Base: `main`, initial base SHA `417750540b9c9a0d7e0122d84132232065d57d9a`.
 - Initial head: `01ff38f914e28d2e20852b33ad4a7d8237de515f`; current head after theme-surface follow-up: `ca490810aa93f7ed7912ceba40b65039a4354038`.
 - Files: `.github/workflows/tests.yml`, `.github/workflows/deploy.yml`, `.nvmrc`, `package.json`, `package-lock.json`, `README.md`, `docs/development.md`, `styles/base.css`, `styles/problem.css`, `styles/modals.css`, and `styles/mcq.css`.
@@ -115,7 +116,7 @@ Inspect the actual theme tokens, CSS cascade, component overrides, and test cove
 - Added explicit US unit maps for each repaired topic, a focused SI/US round-trip test, and a validator assertion that every topic returns the requested system.
 - Updated the targeted workflow to select the contract test for topic system changes and documented the canonical-SI projection policy in `docs/topic-authoring.md`.
 - Latest targeted run 46360875445 succeeded: `test/run_hygiene_test.js`, `test/run_test.js`, and `test/topic_system_contract_test.js` produced 423 passed / 0 failed. This exercised the strengthened validator across all 60 topics in both SI and US.
-- Full verification run 46360946116 was queued after marking the PR ready for review; result pending at the last check. The targeted run passed 423 / 0 on the prior head, and the latest target-only test optimization does not change implementation behavior.
+- Full verification run 46360946116 was still in progress at the last check. Targeted run 46360875445 passed 423 / 0; the latest follow-up only avoids redundant same-unit conversion in the test and does not alter implementation behavior.
 
 ## Handout inventory
 
