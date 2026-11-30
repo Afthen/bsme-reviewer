@@ -16,6 +16,7 @@ import {
   flattenMcqReplicas, appendMcqMasteryAttempt
 } from "../src/mastery/storage.js";
 import { TOPIC_MANIFEST, loadAllTopics } from "../src/topics/index.js";
+import { loadMastery, saveMastery } from "../src/mastery/engine.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState,
   validateStudySessionState, saveStudySession, loadStudySession
@@ -152,6 +153,10 @@ const setSummarySnapshotTiming = sample(() => getSetsReviewSummary(sets));
 
 const replicas = makeReplicas(questions, EVENTS_PER_QUESTION);
 const flattenTiming = sample(() => flattenMcqReplicas(replicas), 0, ITERATIONS);
+writeMcqMasteryReplicas(replicas);
+writeMcqMasteryStore(flattenMcqReplicas(replicas));
+loadMastery();
+const formulaMasterySaveTiming = sample(() => saveMastery(), 0, ITERATIONS);
 const firstQuestion = questions[0];
 writeMcqMasteryReplicas(replicas);
 const appendColdProjection = timed(() => {
@@ -242,7 +247,8 @@ const report = {
     replica_events_per_question: EVENTS_PER_QUESTION,
     flatten_all_replicas: flattenTiming,
     append_cold_full_projection_rebuild: Number(appendColdProjection.elapsed.toFixed(3)),
-    append_incremental_question_projection: appendIncrementalProjection
+    append_incremental_question_projection: appendIncrementalProjection,
+    formula_mastery_save_with_mcq_projection: formulaMasterySaveTiming
   },
   unit_conversion: {
     compatible_pair_count: unitPairs.length,
