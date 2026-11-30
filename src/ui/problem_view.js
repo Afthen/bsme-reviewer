@@ -103,8 +103,9 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     const inputWrap = document.createElement("div");
     inputWrap.className = "step-input-wrap";
     const input = document.createElement("input");
-    input.type = "number";
+    input.type = "text";
     input.inputMode = "decimal";
+    input.autocomplete = "off";
     input.className = "step-ans-input";
     input.placeholder = "Enter value...";
 
@@ -284,11 +285,19 @@ function compoundRatioCandidates(targetUnit, references) {
 /** Parse a numeric answer with an optional unit expression. */
 export function parseAnswerInput(raw) {
   const normalized = String(raw ?? "").trim().replace(/(\d)\s+(?=\d)/g, "$1");
-  const match = normalized.match(/^([+-]?(?:\d+(?:,\d{3})*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(.*?)$/);
+  const number = String.raw`([+-]?(?:\d+(?:,\d{3})*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)`;
+  const variableMatch = normalized.match(new RegExp("^([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|:)\s*" + number + "\s*(.*?)$"));
+  const match = variableMatch || normalized.match(new RegExp("^" + number + "\s*(.*?)$"));
   if (!match) return null;
-  const value = Number(match[1].replace(/,/g, ""));
+  const valueIndex = variableMatch ? 2 : 1;
+  const unitIndex = variableMatch ? 3 : 2;
+  const value = Number(match[valueIndex].replace(/,/g, ""));
   if (!Number.isFinite(value)) return null;
-  return { value, unit: match[2].trim().replace(/\s+/g, "") };
+  return {
+    value,
+    unit: match[unitIndex].trim().replace(/s+/g, ""),
+    ...(variableMatch ? { variable: variableMatch[1] } : {})
+  };
 }
 
 /**
@@ -358,6 +367,44 @@ export function classifyAnswer(value, expected, tolerance, targetUnit, dimension
     }
   }
   return "incorrect";
+}
+
+/**
+ * Grade an explicitly named alternate variable without rewarding numerical
+ * coincidence. The named variable must exist in this generated problem and
+ * the submitted value/unit must match that variable's actual solved value.
+ */
+export function classifyVariableAnswer(parsed, step, problem, tolerance) {
+  if (!parsed?.variable) return null;
+  const token = parsed.variable.toLocaleLowerCase();
+  const matches = Object.keys(problem.varsDb || {}).filter(key => {
+    const meta = problem.varsDb[key] || {};
+    const aliases = [key, meta.symbol, meta.name,
+      problem.system._displaySymbols?.[key], problem.system._displayNames?.[key]
+    ].filter(Boolean);
+    return aliases.some(alias => String(alias).toLocaleLowerCase() === token);
+  });
+  if (matches.length !== 1 || matches[0] === step.targetVar) return null;
+
+  const variable = matches[0];
+  const meta = problem.varsDb[variable] || {};
+  const expectedValue = problem.system?.[variable];
+  if (!Number.isFinite(expectedValue)) return null;
+  const variableUnit = problem.system._u?.[variable] || meta.unit || "";
+  const unitClass = classifyAnswer(
+    parsed.value, expectedValue, tolerance,
+    variableUnit || "dimless", meta.dimension, parsed.unit || ""
+  );
+  if (unitClass === "incorrect") return null;
+
+  const required = new Set((problem.solution || []).map(item => item.targetVar));
+  const given = new Set(problem.givens || []);
+  const role = required.has(variable) ? "another-required"
+    : given.has(variable) ? "given" : "dag-connected";
+  const base = unitClass === "correct" ? phi(-2) : phi(-3);
+  const roleScale = role === "another-required" ? 1
+    : role === "given" ? phi(-1) : phi(-2);
+  return { status: "wrong-variable", variable, role, unitClass, credit: base * roleScale };
 }
 
 /** Close only application-opened solution steps; preserve student intent. */
