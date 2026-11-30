@@ -54,6 +54,10 @@ Run `npm run skeleton` to create the compact map. Run `npm run ctx` to process d
 
 The command handler in `scripts/fulfill_ctx.js` is authoritative for directive syntax and options. If documentation and implementation disagree, inspect the handler and tests, then correct the documentation.
 
+## Continuous improvement and branch isolation
+
+For long-running repository maintenance, use the [continuous improvement and branch protocol](./continuous-improvement-protocol.md). It defines how to keep work continuous across branches, monitor CI to completion, distinguish validation from a merged-and-audited milestone, and preserve the conversation archive and handout branches as isolated references.
+
 ## Change workflow
 
 1. **Locate and read:** Use the skeleton, `OUTLINE`, or `GREP` to find the relevant implementation, then read the actual source.
