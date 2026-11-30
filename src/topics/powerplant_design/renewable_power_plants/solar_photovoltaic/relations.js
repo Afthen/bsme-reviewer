@@ -22,18 +22,6 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
     throw new RangeError("A PV irradiance profile requires a positive safe-integer interval count.");
   }
   const sampleCount = count + 1;
-  const siSamples = {};
-  const usSamples = {};
-  for (let i = 1; i <= sampleCount; i++) {
-    siSamples["G_" + i] = "kW/m^2";
-    siSamples["P_dc_" + i] = "kW";
-    siSamples["P_ac_unclipped_" + i] = "kW";
-    siSamples["P_ac_" + i] = "kW";
-    usSamples["G_" + i] = "Btu/(h*ft^2)";
-    usSamples["P_dc_" + i] = "Btu/h";
-    usSamples["P_ac_unclipped_" + i] = "Btu/h";
-    usSamples["P_ac_" + i] = "Btu/h";
-  }
   const sampleRelations = [
     defineRelation({
       id: "eq_solar_pv_dc_power_sample",
@@ -41,11 +29,7 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
       formula: "P_dc_i = G_i * A_array * eta_module",
       canonicalTex: "P_{DC,i}=G_iA\\eta_{module}",
       indexed: true,
-      ...systemUnits(
-        "P_dc_i = G_i * A_array * eta_module",
-        { ...siSamples, A_array: "m^2", eta_module: "dimless" },
-        { ...usSamples, A_array: "ft^2", eta_module: "dimless" }
-      )
+
     }, { count: sampleCount }),
     defineRelation({
       id: "eq_solar_pv_unclipped_ac_sample",
@@ -53,11 +37,7 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
       formula: "P_ac_unclipped_i = P_dc_i * eta_inverter * eta_derate",
       canonicalTex: "P_{AC,u,i}=P_{DC,i}\\eta_{inv}f_{derate}",
       indexed: true,
-      ...systemUnits(
-        "P_ac_unclipped_i = P_dc_i * eta_inverter * eta_derate",
-        { ...siSamples, eta_inverter: "dimless", eta_derate: "dimless" },
-        { ...usSamples, eta_inverter: "dimless", eta_derate: "dimless" }
-      )
+
     }, { count: sampleCount }),
     defineRelation({
       id: "eq_solar_pv_clipped_ac_sample",
@@ -65,11 +45,7 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
       formula: "P_ac_i = P_ac_unclipped_i * f_clip_i",
       canonicalTex: "P_{AC,i}=P_{AC,u,i}f_{clip,i}",
       indexed: true,
-      ...systemUnits(
-        "P_ac_i = P_ac_unclipped_i * f_clip_i",
-        { ...siSamples, f_clip_i: "dimless" },
-        { ...usSamples, f_clip_i: "dimless" }
-      )
+
     }, { count: sampleCount }),
     defineRelation({
       id: "eq_solar_pv_dc_power",
