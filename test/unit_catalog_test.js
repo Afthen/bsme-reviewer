@@ -386,7 +386,8 @@ test("variable-aware partial credit distinguishes required, given, and DAG-only 
       _displaySymbols: { target: "x", required: "y", given: "g", related: "z" }
     },
     solution: [{ targetVar: "target" }, { targetVar: "required" }],
-    givens: ["given"]
+    givens: ["given"],
+    solverRelations: [{ nodes: ["target", "required", "given", "related"] }]
   };
   const step = { targetVar: "target" };
   const tol = 1e-6;
@@ -402,5 +403,10 @@ test("variable-aware partial credit distinguishes required, given, and DAG-only 
   assert.ok(converted.credit < required.credit);
   assert.equal(classifyVariableAnswer({ variable: "missing", value: 65, unit: "m" }, step, problem, tol), null);
   assert.equal(classifyVariableAnswer({ variable: "y", value: 64, unit: "m" }, step, problem, tol), null);
+  problem.varsDb.disconnected = { symbol: "q", name: "Unconnected length", unit: "m", dimension: DIMENSIONS.LENGTH };
+  problem.system.disconnected = 65;
+  problem.system._u.disconnected = "m";
+  problem.system._displaySymbols.disconnected = "q";
+  assert.equal(classifyVariableAnswer({ variable: "q", value: 65, unit: "m" }, step, problem, tol), null);
   assert.equal(classifyVariableAnswer({ variable: "x", value: 0.65, unit: "m" }, step, problem, tol).status, "correct-variable");
 });
