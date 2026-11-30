@@ -1,17 +1,7 @@
 /**
  * Canonical collector heat-balance, absorber-flux, and radiative-property equations.
  */
-import { defineRelation } from "../../../../core/relation_builder.js";
-
-function systemUnits(formula, si, us) {
-  return {
-    requiredUnits: si,
-    variants: {
-      SI: { formula, requiredUnits: si },
-      US: { formula, requiredUnits: us }
-    }
-  };
-}
+import { defineRelation, systemUnitVariants } from "../../../../core/relation_builder.js";
 
 export const FLAT_PLATE_SOLAR_RELATIONS = Object.freeze([
   defineRelation({
@@ -81,7 +71,7 @@ export const FLAT_PLATE_SOLAR_RELATIONS = Object.freeze([
     name: "Net Radiative Heat-Loss Flux",
     canonicalTex: "\\dot{q}_{rad}=\\varepsilon\\sigma(T_s^4-T_{sky}^4)",
     formula: "q_rad = epsilon_s * sigma * (T_s^(4) - T_sky^(4))",
-    ...systemUnits(
+    ...systemUnitVariants(
       "q_rad = epsilon_s * sigma * (T_s^(4) - T_sky^(4))",
       { q_rad: "W/m^2", epsilon_s: "dimless", sigma: "W/(m^2*ΔK^4)", T_s: "K", T_sky: "K" },
       { q_rad: "Btu/(h*ft^2)", epsilon_s: "dimless", sigma: "Btu/(h*ft^2*Δ°R^4)", T_s: "°R", T_sky: "°R" }
@@ -127,7 +117,7 @@ export const FLAT_PLATE_SOLAR_RELATIONS = Object.freeze([
     name: "Blackbody Emissive Power",
     canonicalTex: "E_B=\\sigma T_s^4",
     formula: "E_B = sigma * T_plate^(4)",
-    ...systemUnits(
+    ...systemUnitVariants(
       "E_B = sigma * T_plate^(4)",
       { E_B: "W/m^2", sigma: "W/(m^2*ΔK^4)", T_plate: "K" },
       { E_B: "Btu/(h*ft^2)", sigma: "Btu/(h*ft^2*Δ°R^4)", T_plate: "°R" }
