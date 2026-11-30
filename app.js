@@ -329,6 +329,16 @@ function renderStudySummary() {
     item.textContent = `${label}: ${total}`;
     breakdown.appendChild(item);
   }
+  const mcqOutcomes = studyState.outcomes.filter(outcome =>
+    outcome.type === "mcq" && Number.isFinite(outcome.correct) && Number.isFinite(outcome.total)
+  );
+  if (mcqOutcomes.length) {
+    const correct = mcqOutcomes.reduce((sum, outcome) => sum + outcome.correct, 0);
+    const total = mcqOutcomes.reduce((sum, outcome) => sum + outcome.total, 0);
+    const score = document.createElement("li");
+    score.textContent = `MCQ answers correct: ${correct} / ${total} (${total ? Math.round(correct / total * 100) : 0}%)`;
+    breakdown.appendChild(score);
+  }
   root.appendChild(breakdown);
   const again = document.createElement("button");
   again.type = "button";
