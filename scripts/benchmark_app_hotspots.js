@@ -17,6 +17,20 @@ import {
 } from "../src/mastery/storage.js";
 import { TOPIC_MANIFEST, loadAllTopics } from "../src/topics/index.js";
 import {
+  createStudyPlan, materializeStudyQueue, createStudySessionState,
+  validateStudySessionState, saveStudySession, loadStudySession
+} from "../src/core/study_session.js";
+import {
+  getUnitConversionPairs, generateUnitConversionExercise, gradeUnitConversionAnswer
+} from "../src/core/unit_conversion_activity.js";
+import {
+  writeUnitConversionReplicas, flattenUnitConversionReplicas,
+  appendUnitConversionMasteryAttempt
+} from "../src/mastery/storage.js";
+import {
+  loadUnitConversionMastery, getUnitConversionMastery
+} from "../src/mastery/unit_conversion.js";
+import {
   buildTopicMasteryTree, summarizeTopicMasteryTree, sortTopicMasteryTree
 } from "../src/ui/topic_mastery_tree.js";
 
@@ -42,6 +56,30 @@ function timed(fn) {
   const value = fn();
   return { value, elapsed: performance.now() - start };
 }
+function makeUnitConversionReplicas(skillCount, eventsPerSkill) {
+  const deviceId = "benchmark-unit-device";
+  const skills = {};
+  let revision = 0;
+  for (let skillIndex = 0; skillIndex < skillCount; skillIndex++) {
+    const skillId = `dimension-${skillIndex}::linear`;
+    const events = [];
+    for (let index = 0; index < eventsPerSkill; index++) {
+      revision++;
+      events.push({
+        id: `${deviceId}:${revision}`,
+        deviceId,
+        revision,
+        causal: revision === 1 ? {} : { [deviceId]: revision - 1 },
+        externalEventId: `${deviceId}:event:${revision}`,
+        success: index % 3 !== 0,
+        timestamp: revision
+      });
+    }
+    skills[skillId] = { events };
+  }
+  return { [deviceId]: { revision, skills } };
+}
+
 async function timedAsync(fn) {
   const start = performance.now();
   const value = await fn();
@@ -137,6 +175,57 @@ const treeTiming = sample(() => {
   return tree;
 });
 
+const unitPairDiscovery = timed(() => getUnitConversionPairs());
+const unitPairs = unitPairDiscovery.value;
+let exerciseSeed = 0;
+const unitExerciseGeneration = sample(() =>
+  generateUnitConversionExercise({ seed: `benchmark-unit-${exerciseSeed++}` })
+);
+const sampleExercise = generateUnitConversionExercise({ seed: "benchmark-grade" });
+const unitAnswerGrading = sample(() =>
+  gradeUnitConversionAnswer(sampleExercise, sampleExercise.expectedValue)
+);
+
+const UNIT_SKILLS = Math.max(1, Number(process.env.BENCH_UNIT_SKILLS || 24));
+const UNIT_EVENTS_PER_SKILL = Math.max(1, Number(process.env.BENCH_UNIT_EVENTS_PER_SKILL || 12));
+const unitReplicas = makeUnitConversionReplicas(UNIT_SKILLS, UNIT_EVENTS_PER_SKILL);
+writeUnitConversionReplicas(unitReplicas);
+const unitFlattenTiming = sample(() => flattenUnitConversionReplicas(unitReplicas), 0, ITERATIONS);
+const unitLoadTiming = sample(() => loadUnitConversionMastery(), 0, ITERATIONS);
+const unitMasteryLookupTiming = sample(() => getUnitConversionMastery("dimension-0::linear"), 0, ITERATIONS);
+const unitAppendSamples = [];
+for (let i = 0; i < ITERATIONS; i++) {
+  writeUnitConversionReplicas(unitReplicas);
+  const result = timed(() =>
+    appendUnitConversionMasteryAttempt("dimension-0::linear", true, `benchmark-append-${i}`)
+  );
+  unitAppendSamples.push(result.elapsed);
+}
+const unitAppendTiming = summarize(unitAppendSamples);
+
+const studyRounds = Math.max(1, Number(process.env.BENCH_STUDY_ROUNDS || 50));
+const studyPlan = createStudyPlan({
+  sessionId: "benchmark-study-session",
+  topicIds: TOPIC_MANIFEST.map(topic => topic.id),
+  mcqBankIds: MCQ_MANIFEST.map(bank => bank.id),
+  recipe: "balanced-mix",
+  rounds: studyRounds,
+  seed: "benchmark-study-seed"
+});
+const studyQueueTiming = sample(() => materializeStudyQueue(studyPlan));
+const studyQueue = materializeStudyQueue(studyPlan);
+const studyState = createStudySessionState(studyPlan, studyQueue, 1);
+const studyValidationTiming = sample(() => validateStudySessionState(studyState));
+const memoryStorage = {
+  value: null,
+  setItem(_key, value) { this.value = value; },
+  getItem() { return this.value; },
+  removeItem() { this.value = null; }
+};
+const studySaveTiming = sample(() => saveStudySession(studyState, memoryStorage), 0, ITERATIONS);
+const studyLoadTiming = sample(() => loadStudySession(memoryStorage), 0, ITERATIONS);
+const studyStateBytes = Buffer.byteLength(JSON.stringify(studyState));
+
 const report = {
   benchmark: "bsme-app-hotspots-v1",
   node: process.version,
@@ -155,6 +244,31 @@ const report = {
     replica_events_per_question: EVENTS_PER_QUESTION,
     flatten_all_replicas: flattenTiming,
     append_one_attempt_and_rebuild_projection: appendTiming
+  },
+  unit_conversion: {
+    compatible_pair_count: unitPairs.length,
+    cold_pair_discovery_ms: Number(unitPairDiscovery.elapsed.toFixed(3)),
+    pair_list_clone: sample(() => getUnitConversionPairs()),
+    exercise_generation: unitExerciseGeneration,
+    answer_grading: unitAnswerGrading,
+    synthetic_skill_count: UNIT_SKILLS,
+    synthetic_events_per_skill: UNIT_EVENTS_PER_SKILL,
+    flatten_replicas: unitFlattenTiming,
+    load_and_project_mastery: unitLoadTiming,
+    get_one_skill_mastery: unitMasteryLookupTiming,
+    append_attempt_and_rebuild_projection: unitAppendTiming
+  },
+  study_session: {
+    recipe: "balanced-mix",
+    rounds: studyRounds,
+    topic_scope_count: studyPlan.scope.topicIds.length,
+    mcq_scope_count: studyPlan.scope.mcqBankIds.length,
+    queue_length: studyQueue.length,
+    serialized_state_bytes: studyStateBytes,
+    materialize_queue: studyQueueTiming,
+    validate_state: studyValidationTiming,
+    save_state: studySaveTiming,
+    load_state: studyLoadTiming
   },
   topic_mastery: {
     topic_count: topics.length,
