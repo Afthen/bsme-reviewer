@@ -76,6 +76,7 @@ export function renderEquationSelectionView(root, exercise, {
   let complete = false;
 
   root.replaceChildren();
+  root.classList?.remove("study-setup", "study-summary");
   root.classList?.add("equation-selection-activity");
 
   const header = document.createElement("div");
