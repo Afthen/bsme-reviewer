@@ -10,12 +10,24 @@ This document defines how an external AI coding agent (including Claude) collabo
 
 The parallel agent is a contributor, not a second integration lead. It must not silently redefine project direction or merge its own work.
 
+## First-contact protocol
+
+At the start of its own work session, the parallel agent must introduce itself in its first user-visible response as an external parallel coding agent (for example, “Claude — BSME Reviewer parallel agent”). It must state:
+
+- The assigned task ID and bounded scope.
+- The exact base branch and base SHA it inspected.
+- The dedicated working branch it created or will use.
+- The intended deliverable and how it will report verification and blockers.
+
+Do not treat a greeting in a separate AI chat as a handoff to the integration lead. The durable handoff is the agent's PR description or concise PR comment, containing the branch, SHAs, changed files, decisions, test/audit results, CI run IDs, risks, and blockers.
+
+
 ## Mandatory conversation-log continuity
 
 - The `conversation/continuous-improvement` branch is the durable session log/task-board branch. It may retain inherited repository files/history from its original base, but new archive/task-board changes are limited to `conversation.md` and `TASKS.md`. Updating `conversation.md` is **mandatory for every substantive engineering session**; the maintainer keeps `TASKS.md` current for intake, user answers to Blocked questions, priorities, statuses, and blockers. The user requests project communication be routed through these files rather than the ChatGPT chat interface. Neither file can be replaced by PR descriptions, commits, or model memory.
 - The primary maintainer / integration lead is accountable for writing and maintaining the log. A parallel agent must provide complete handoff facts (decisions, rationale, findings, files, branches, PRs, exact SHAs, tests/audits, CI run IDs/statuses, risks, blockers) so the maintainer can record them in `conversation.md` and update `TASKS.md` as appropriate.
 - Keep the log current during work, especially before switching objectives, handing off, asking the user a non-trivial question, or pausing. Record material decisions, progress, validation, merges, and next steps.
-- Never add source code or general documentation to the archive/task-board branch; its archive-maintained files are `conversation.md` and `TASKS.md`; inherited repository files may remain from its historical base. Never merge that branch. Parallel agents do not independently write to it unless explicitly assigned; send handoff facts to the maintainer for logging/task-board updates.
+- Never add source code or general documentation to the archive/task-board branch; its archive-maintained files are `conversation.md` and `TASKS.md`; inherited repository files may remain from its historical base. Never merge that branch. The integration lead is the sole routine writer to both files: parallel agents must not independently edit or commit to them. Agents report handoff facts in their own PR description/comment; the integration lead records them in `conversation.md` and updates `TASKS.md`. Only write to the archive/task-board branch if the user explicitly assigns that action.
 - A substantive session is not considered handed off until its conversation-log entry is committed.
 
 ## Before starting any task
