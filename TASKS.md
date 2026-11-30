@@ -19,22 +19,22 @@ And in here, you can probably link to the exact part of the conversation.md its 
 
 | Priority | Task | Status | Current note |
 |---|---|---|---|
-| 1 | CI-001 — Audit retained branches | DONE | No unique work remains in the four audited stale refs; see archive |
-| 2 | CI-002 — Integration, repo audit, docs alignment | DONE | PR #82 merged; full CI and Pages passed |
-| 5 | CI-003 — Unified study experience | IN PROGRESS | PRs #83, #84, #85, #88 merged; #86 full verification running |
-| 4 | CI-004 — Whole-app performance | READY | Start after CI-003 integration is complete |
-| 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
+| 1 | CI-001 — Audit retained branches | DONE | [Audit details](conversation.md#priority-ordered-branch-audit-refresh) |
+| 2 | CI-002 — Integration, repo audit, docs alignment | DONE | [Verification](conversation.md#priority-2-complete--post-merge-verification-green) |
+| 5 | CI-003 — Unified study experience | IN PROGRESS | PRs #83, #84, #85, #88 merged; #86 full green; [design and implementation](conversation.md#ci-003-implementation-authorized-and-parallel-phase-branches-opened-2026-11-30) |
+| 4 | CI-004 — Whole-app performance | READY | [Baseline](conversation.md#performance-audit--baseline-instrumentation-started-2026-11-30); start after CI-003 |
+| 3 | CI-005 — Quiz-bee material | DEFERRED | [Source and sequencing](conversation.md#early-maintenance-and-architecture-work--aggregated) |
 
 ## Waiting
-- PR #86, head `5f7e1494`: full CI #46462705859 running.
-- Post-merge main verification after PR #85 is pending.
+- PR #86, head `5f7e1494`: full CI #46462705859 passed; merge readiness pending.
+- Main verification after PR #85 merge: check latest push run before closing CI-003.
 
 ## Blocked
 - None.
 
 ## Done
 - **CI-001:** retained branch audit completed; stale branches were not revived.
-- **CI-002:** PR #82 `359f282b`; main full CI #46415407912 and Pages #46415409219 passed.
+- **CI-002:** PR #82 `359f282b`; main full CI #46415407912 and Pages #46415409219 passed ([details](conversation.md#priority-2-complete--post-merge-verification-green)).
 - **CI-003 policy:** user chose weighted equation-selection mastery (B). Apply `phi(-2)` to both success/failure evidence and work exposure; direct numerical problem solving remains weight 1; MCQ mastery stays separate.
 - **CI-003 integrations:** PR #84 `11af380e` (weighted mastery), #88 `9ef0d6ef` (MCQ projection), #83 `2925f3c7` (equation-selection core), and #85 `6ff1e078` (session orchestrator) merged after exact-head full verification.
 - **CI-006/007:** app baselines and MCQ snapshot optimization merged; benchmark details are in the archive.
