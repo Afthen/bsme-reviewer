@@ -340,6 +340,8 @@ export function classifyAnswer(value, expected, tolerance, targetUnit, dimension
   for (const reference of references) {
     const candidateUnit = reference?.unit;
     if (!candidateUnit || candidateUnit === targetUnit || candidateUnit.includes("/")) continue;
+    if (targetIsPercent && !isPercentUnit(candidateUnit)) continue;
+    if (isPercentUnit(candidateUnit) && !targetIsPercent && !isRatioUnit(targetUnit)) continue;
     if (dimension && reference.dimension && reference.dimension !== dimension) continue;
     candidates.add(candidateUnit);
   }
