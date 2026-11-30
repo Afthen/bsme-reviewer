@@ -31,8 +31,8 @@ test("interactive Study and navigation surfaces use semantic foreground/backgrou
   const components = fs.readFileSync(new URL("../styles/components.css", import.meta.url), "utf8");
   const problem = fs.readFileSync(new URL("../styles/problem.css", import.meta.url), "utf8");
   assert.match(components, /\.dropdown-toggle\s*\{[^}]*background:\s*var\(--card\)[^}]*color:\s*var\(--text\)/s);
-  assert.match(study, /\.study-preset-card\s*\{[^}]*background:\s*var\(--surface(?:,\\s*[^)]*)?\)[^}]*color:\s*inherit/s);
-  assert.match(study, /\.equation-selection-option\s*\{[^}]*background:\s*var\(--surface(?:,\\s*[^)]*)?\)[^}]*color:\s*inherit/s);
-  assert.match(study, /\.unit-conversion-answer-input\s*\{[^}]*background:\s*var\(--surface(?:,\\s*[^)]*)?\)[^}]*color:\s*inherit/s);
+  assert.match(study, /\.study-preset-card\s*\{[^}]*background:\s*var\(--surface(?:,\s*[^)]*)?\)[^}]*color:\s*inherit/s);
+  assert.match(study, /\.equation-selection-option\s*\{[^}]*background:\s*var\(--surface(?:,\s*[^)]*)?\)[^}]*color:\s*inherit/s);
+  assert.match(study, /\.unit-conversion-answer-input\s*\{[^}]*background:\s*var\(--surface(?:,\s*[^)]*)?\)[^}]*color:\s*inherit/s);
   assert.match(problem, /\.btn-generate-next\s*\{[^}]*background:\s*var\(--button-primary-bg\)[^}]*color:\s*var\(--button-primary-text\)/s);
 });
