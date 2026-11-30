@@ -106,4 +106,3 @@ export function auditThemeContrast(css) {
   return { success: issues.length === 0, issues, reports };
 }
 
-export const WCAG_NORMAL_TEXT_MINIMUM = 4.5;
