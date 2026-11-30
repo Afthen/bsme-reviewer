@@ -97,7 +97,7 @@ jobs:
         run: echo "No code or test files changed; targeted test run is not required."
       - name: Upload test log on failure
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: targeted-test-output
           path: tmp/test_out.txt
@@ -126,7 +126,7 @@ jobs:
         run: npm run audit
       - name: Upload test log on failure
         if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: full-test-output
           path: tmp/test_out.txt
