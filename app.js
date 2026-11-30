@@ -282,6 +282,7 @@ function renderStudySummary() {
   const root = document.getElementById("view-study");
   if (!root || !studyState) return;
   root.replaceChildren();
+  root.classList.remove("study-setup", "equation-selection-activity");
   root.classList.add("study-summary");
   const completed = studyState.outcomes.filter(outcome => outcome.status === "completed").length;
   const skipped = studyState.outcomes.filter(outcome => outcome.status === "skipped").length;
