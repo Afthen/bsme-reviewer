@@ -1189,3 +1189,54 @@ A future design should support a quick mixed-session preset and an optional deta
 2. Audit the current performance baseline and profile actual bottlenecks before implementing optimization.
 3. Keep quiz-bee processing strictly opportunistic during waits for targeted/full verification on higher-priority work.
 4. Before any code commit, re-read README, Engineering Philosophy, Development Workflow, and every affected subsystem guide. Documentation-only commits require no tests; code changes retain targeted and final full-verification requirements.
+
+
+## Mandatory user-instruction continuity rule (2026-11-30)
+
+### User direction
+
+The user explicitly reiterated that `conversation.md` on the conversation archive branch must not be forgotten. They also established a general rule: whenever they give instructions (including corrections, priority changes, exceptions, authorizations, clarifications, or repeated reminders), capture them in the relevant durable project locations so they do not have to repeat themselves.
+
+### Canonical rule now established
+
+- Every user instruction that affects project work is durable project input, not disposable chat context.
+- During the same session, record it in this `conversation.md` archive.
+- Update the relevant canonical documentation on an appropriate engineering/documentation branch. Use the narrowest authoritative guide and cross-link rather than duplicating the entire rule everywhere.
+- Propagate applicable requirements to every affected active branch/PR through its task brief, handoff, or PR description/comment. Respect branch ownership; do not silently modify another agent's implementation branch.
+- Record which docs/workstreams were updated and which remain pending. A rule is not institutionalized merely because it was acknowledged in chat or written in one location.
+- Repetition means the previous documentation or propagation process failed; repair that failure rather than merely acknowledging the reminder.
+- Documentation-only changes require no tests. Executable-code changes retain normal targeted and final verification requirements.
+- If an instruction genuinely conflicts with an established invariant or current authoritative documentation, investigate history and implementation first. Ask only if a real product/architecture decision remains unresolved.
+
+### Branch-name clarification
+
+The repository's actual existing archive branch is `conversation/continuous-improvement` (singular), confirmed in the GitHub branch list. The user's message used `conversations/continuous-improvement` (plural); no branch with that plural name exists. Continue using the existing singular archive branch unless the user explicitly requests a branch rename/new archive.
+
+### Documentation propagation started
+
+A documentation-only branch `docs/instruction-continuity-rule` was created from current `main`. The rule was added to:
+- `README.md`
+- `docs/development.md`
+- `docs/continuous-improvement-protocol.md` (canonical operational procedure)
+- `docs/ai-collaboration.md`
+- `docs/engineering-philosophy.md`
+
+Commits were made sequentially per file; latest documentation branch commit: `ebcd21765b147770fd9a9780ea9b2c9f15762282`. No tests are required because these changes are documentation-only. The documentation branch still needs a final read-back/diff audit and PR creation. Active implementation branches must receive the applicable instruction through explicit task handoffs/PR notes before further parallel implementation; do not overwrite branch owners' work.
+
+### Other active project priorities remain unchanged
+
+The user's corrected work order is 1 → 2 → 5 → 4 → 3, with staggered/parallel execution:
+1. Finish remaining unmerged/unproven engineering branches.
+2. Integration, audits, and documentation alignment.
+5. Unified study experience design (MCQ + generated numerical problems + equation-selection mode).
+4. Whole-app performance optimization.
+3. Quiz-bee material only during idle periods while all higher-priority branch/PR targeted or full verification is pending. Stop quiz-bee work whenever another higher-priority verification or engineering task needs attention.
+
+The retained-branch audit already found four old branches superseded/ancestral rather than merge-ready; see the preceding session audit notes and verify current main/PR state before taking further action.
+
+### Next actions
+
+1. Re-read the five changed documents on `docs/instruction-continuity-rule`, inspect their diff against `main`, and create a documentation-only PR. No tests.
+2. Check open implementation PRs/branches and propagate the new instruction rule to their owners via appropriate handoff/PR notes without editing their code branches.
+3. Continue the unified study experience architecture work, then performance audit/optimization, maintaining the user's priority order.
+4. Resume quiz-bee processing only during qualifying idle time.
