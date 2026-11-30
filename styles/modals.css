@@ -1,8 +1,8 @@
 /* Tooltip */
 #tooltip {
   position: fixed;
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: #1b1c20;
+  border: 1px solid #383a42;
   border-radius: 6px;
   padding: 0.75rem 0.9rem;
   font-size: 0.75rem;
@@ -21,7 +21,7 @@
   gap: 0.5rem;
   margin-bottom: 0.25rem;
 }
-.tt-name { font-weight: 700; color: var(--text); font-size: 0.85rem; }
+.tt-name { font-weight: 700; color: #fff; font-size: 0.85rem; }
 .tt-dim {
   background: rgba(147, 197, 253, 0.12);
   color: var(--accent-math);
@@ -49,7 +49,7 @@
   font-weight: 600;
 }
 .tt-formula-box {
-  background: var(--panel);
+  background: #141517;
   border: 1px solid var(--border-subtle);
   border-radius: 4px;
   padding: 0.4rem 0.5rem;
@@ -142,7 +142,7 @@
   display: inline-flex;
   align-items: center;
 }
-.var-pill:hover:not(:disabled) { border-color: var(--accent-math); color: var(--text); }
+.var-pill:hover:not(:disabled) { border-color: var(--accent-math); color: #fff; }
 .var-pill.active {
   background: rgba(147, 197, 253, 0.15);
   border-color: var(--accent-math);
@@ -154,7 +154,7 @@
 .carousel-nav-btn { background: transparent; border: 1px solid var(--border); color: var(--text); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; }
 .carousel-dots { display: flex; gap: 0.3rem; }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
-.dot.active { background: var(--text); width: 14px; border-radius: 3px; }
+.dot.active { background: #fff; width: 14px; border-radius: 3px; }
 
 /* Interactive unit converter */
 .interactive-unit { cursor: pointer; border-bottom: 1px dotted var(--text-dim); }
@@ -208,7 +208,7 @@
   position: fixed; inset: 0; z-index: 1004; overflow: hidden;
   touch-action: none; user-select: none; -webkit-user-select: none; cursor: grabbing;
 }
-.ud-scrim { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; }
+.ud-scrim { position: absolute; inset: 0; background: #050608; opacity: 0; pointer-events: none; }
 .ud-stage { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .ud-form { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
 .ud-form .uc-slot { cursor: grabbing; touch-action: none; }
@@ -217,7 +217,7 @@
 .ud-current .uc-slot.ud-focus { border-color: var(--accent-math); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-math) 18%, transparent); }
 .ud-sizer { visibility: hidden; white-space: nowrap; }
 .ud-opt { position: absolute; left: 50%; top: 50%; white-space: nowrap; pointer-events: none; will-change: transform, opacity; }
-.ud-hint { position: absolute; left: 0; right: 0; bottom: max(1rem, env(safe-area-inset-bottom)); text-align: center; font-size: .75rem; color: var(--text-muted); opacity: 0; pointer-events: none; padding: 0 .75rem; }
+.ud-hint { position: absolute; left: 0; right: 0; bottom: max(1rem, env(safe-area-inset-bottom)); text-align: center; font-size: .75rem; color: #d1d5db; opacity: 0; pointer-events: none; padding: 0 .75rem; }
 
 @media (max-width: 560px) {
   #view-unit-card { padding: .65rem; align-items: flex-end; }
@@ -231,4 +231,106 @@
 @media (prefers-reduced-motion: reduce) {
   .uc-slot { transition: none; }
   #view-unit-card { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+
+/* Portable mastery transfer */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.mastery-transfer-help {
+  color: var(--text-muted);
+  font-size: .76rem;
+  line-height: 1.55;
+  padding: .65rem .75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+}
+.mastery-transfer-status {
+  min-height: 1.2rem;
+  margin: -.45rem 0 0;
+  color: var(--text-muted);
+  font-size: .72rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.mastery-transfer-status[data-state="success"] { color: var(--success); }
+.mastery-transfer-status[data-state="error"] { color: var(--danger); }
+
+.mastery-transfer-dialog {
+  width: min(92vw, 34rem);
+  max-width: 34rem;
+  padding: 0;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .48);
+}
+.mastery-transfer-dialog::backdrop {
+  background: rgba(7, 9, 13, .68);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.mastery-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+  padding: clamp(1.2rem, 4vw, 1.8rem);
+}
+.mastery-dialog-eyebrow {
+  color: var(--accent-math);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.mastery-dialog-content h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.2rem;
+  line-height: 1.3;
+  font-weight: 650;
+}
+.mastery-dialog-summary,
+.mastery-dialog-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: .86rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.mastery-dialog-note {
+  padding: .8rem .9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.mastery-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .55rem;
+  padding-top: .25rem;
+}
+#btn-confirm-mastery-merge {
+  color: #fff;
+  background: var(--accent-math);
+  border-color: var(--accent-math);
+}
+#btn-confirm-mastery-merge:disabled {
+  opacity: .6;
+  cursor: progress;
+}
+@media (max-width: 480px) {
+  .mastery-dialog-actions { flex-direction: column-reverse; }
+  .mastery-dialog-actions .btn { width: 100%; min-height: 2.7rem; }
 }
