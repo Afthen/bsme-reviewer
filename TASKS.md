@@ -75,7 +75,7 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 
 
 
-**Candidate architecture shape (to validate, not yet an implementation decision):**
+**Approved architecture contract (implementation authorized):**
 - A thin `StudySession` orchestrator owns session plan, activity order, current index, pause/skip/finish, resume, and session summary.
 - Activity adapters wrap the existing generators/views: `ProblemActivity`, `McqActivity`, and `EquationSelectionActivity`. Each activity owns its native answer/feedback semantics and reports a normalized completion event to the orchestrator.
 - A mixed plan is an ordered list or weighted recipe of activity types and counts. A quick preset can instantiate it; an advanced panel can expose per-type counts/ratios, ordering, timers, and adaptive selection. Users can still launch a single mode directly.
@@ -106,7 +106,7 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 - Session scheduling: fixed recipes/user sequences by default; optional adaptive ordering constrained by the user's chosen activity weights.
 - Mastery: MCQ remains separate; equation-selection contributes fractional formula evidence and proportional work/decay exposure at `phi(-2)` under the user's B decision.
 - Presets: Balanced Mix, Problem Focus, MCQ Focus, Equation Selection, and customizable recipe are candidates. A recall → equation choice → numerical application lesson sequence may be offered as an optional editable preset, not a mandatory learning path.
-- No further user decision is needed on these UX defaults before implementation; implementation still awaits the explicit mastery-weight decision and completion of the design exit criteria.
+- The user has authorized phased implementation. Both equation-selection evidence and work/decay exposure use `phi(-2)`; no further product decision currently blocks Phases 1–3.
 
 
 
@@ -193,7 +193,7 @@ This keeps the default setup to scope → recipe → length → start, with adva
 
 **Result shape:** `{ validPrefix, complete, acceptedSteps, knownVariables, missingTargets, invalidSelection, irrelevantEquationIds, dependencyEquationIds }`. Keep failure reasons typed (unknown, duplicate, no-new-variable, multiple-unknowns, non-isolatable, incomplete, irrelevant).
 
-**Evidence boundary:** selection toggles/reorders and immediate applicability feedback are provisional UI state only. Commit evidence once per submitted attempt. Formula evidence should be attributed to the selected equation's canonical `masteryId`; never count the same canonical identity twice in one activity. The policy for incomplete-but-locally-valid prefixes and the exact success/failure classification of a submitted invalid chain still needs deterministic design and tests; don't invent a private rule during implementation.
+**Evidence boundary:** selection toggles/reorders and immediate applicability feedback are provisional UI state only. Commit evidence once per submitted attempt. Formula evidence should be attributed to the selected equation's canonical `masteryId`; never count the same canonical identity twice in one activity. Use the approved evidence classification in the Activity adapter contract: reject non-applicable/wrong-order picks without mastery evidence; incomplete/abandoned paths emit none; after target reachability, dependency-contributing equations receive success evidence and applicable-but-irrelevant extras receive failure evidence.
 
 **Validator tests:** one-step target; multi-step chain; alternate valid route; SI/US active variant; wrong order; duplicate relation IDs, duplicate canonical mastery IDs, and unknown IDs; zero unknowns; multiple unknowns; non-isolatable equation; target already given; unreachable target; irrelevant extra branch; redundant equation; multiple targets; and proof that the validator does not depend on hidden numeric values.
 
@@ -325,14 +325,14 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 **Design exit additions**
 - Prove exactly-once or explicitly documented at-most-once evidence behavior across refresh/crash boundaries for MCQ and equation-selection activities.
 - Test that standalone Problems/MCQ/Exam flows are unchanged, mixed MCQ completion returns to Study scheduler exactly once, and missing/deleted source recovery preserves the session queue.
-- Confirm problem completion/reveal/skip semantics and equation-selection partial-path evidence classification before implementation.
+- Regression-test the settled problem completion/reveal/skip semantics and equation-selection partial-path evidence classification during implementation.
 
 ### Weighted formula-mastery integration — design note
 
 - Preserve existing direct problem attempts at weight 1.
 - Add a named, explicit weighted-attempt API for equation-selection evidence; do not expose arbitrary weights to unrelated callers.
-- The user-approved evidence factor is `phi(-2)` from `src/mastery/constants.js` (approximately `0.3819660112501051`); reference the symbolic helper rather than hardcoding the decimal. Apply it to both success and failure evidence. Each formula event increments the raw attempt/source counters once while adding fractional Beta evidence. The material-work multiplier is still awaiting confirmation.
-- The proposed API is a named `recordEquationSelectionAttempt(target, success, { eventId })` wrapper with policy-owned weights, not a public arbitrary-weight argument. Once the exposure decision is resolved, its internal work multiplier is either `phi(-2)` or `1`, as decided.
+- The user-approved evidence factor is `phi(-2)` from `src/mastery/constants.js` (approximately `0.3819660112501051`); reference the symbolic helper rather than hardcoding the decimal. Apply it to both success and failure evidence. Each formula event increments the raw attempt/source counters once while adding fractional Beta evidence. The approved material-work multiplier is `phi(-2)`, matching the evidence factor.
+- The proposed API is a named `recordEquationSelectionAttempt(target, success, { eventId })` wrapper with policy-owned weights, not a public arbitrary-weight argument. Its internal work multiplier is `phi(-2)`; direct numerical problem-solving remains weight 1.
 - The existing MCQ append path already stores event IDs in its per-device event list; extend its API to accept a caller-supplied stable idempotency ID and return without appending when that ID already exists. Use a device-scoped ID derived from session/activity/question so refresh retries are safe; standalone calls continue generating IDs automatically.
 - Formula mastery is aggregate-counter based rather than event-log based. For equation-selection and resumable Study problem attempts, add an optional per-record processed-event-ID ledger in the device replica, check it before advancing the work clock, and preserve it through replica export/import. Session state is local-only, so device-scoped IDs avoid cross-device session collisions. Keep the ledger additive for older v5 snapshots and validate its shape.
 - The current taxonomy test asserts an exact key set for the legacy flat `readMasteryStore()` record (`attempts/failures/lastWork/partialAttempts/successes`). Preserve that compatibility projection: keep event IDs and equation-selection source counters in the v5 replica records, expose source totals through `getMasteryDetails`, and do not add them to the legacy flat record unless the test/contract is deliberately revised.
