@@ -1275,3 +1275,12 @@ The user explicitly instructed: do not create a separate branch for documentatio
 ### Follow-up verification
 
 Re-read the five updated files from `main` and confirm each contains the direct-to-main rule. Update this archive entry with the read-back result and close PR #80 without merging.
+
+
+### Direct-to-main documentation rule: read-back complete
+
+- Re-read all five canonical files from `main` after applying the rule; all five contain it.
+- Clarified `docs/ai-collaboration.md` to resolve an apparent conflict: the integration lead's direct-to-main documentation edits are the explicit exception to the general prohibition on agents working directly on main. Parallel implementation agents remain isolated on their own branches and send doc corrections to the integration lead.
+- Final read-back SHAs: README `5dc2c94bcc4b35626cbcda1e6ee57c913d0fe361`; development `18ff8d8e88862582165a6c540f65185da2a6f9af`; continuous-improvement protocol `f2fd848f273db35b8ea313a870382efef1286f03`; AI collaboration `36918a1fd86cc420df75bee52573f98dfbffd3db`; engineering philosophy `9391b0893b4a07fd4400817d5f6df680256b536e`.
+- PR #80 is closed unmerged; its content was applied directly to main. Do not create a replacement documentation PR.
+- No tests were run or needed because every change in this operation was documentation-only.
