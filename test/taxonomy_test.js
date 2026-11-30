@@ -482,11 +482,18 @@ test("versioned export/import preserves sufficient statistics and rejects tick-h
 });
 
 
+function recordQuestionAttemptAtFixedTime(setId, questionId, success) {
+  const originalNow = Date.now;
+  Date.now = () => 1_700_000_000_000;
+  try { recordQuestionAttempt(setId, questionId, success); }
+  finally { Date.now = originalNow; }
+}
+
 test("portable mastery imports merge idempotently across devices, including MCQ", () => {
   const topic = { id: "portable_merge_topic", equations: [easy] };
   reset([topic]);
   recordAttempt(easy, true, topic.id);
-  recordQuestionAttempt("portable-set", "q1", true);
+  recordQuestionAttemptAtFixedTime("portable-set", "q1", true);
   const firstDeviceExport = exportMasteryJSON();
 
   // Device B imports A, adds independent work, and exports the combined profile.
@@ -497,7 +504,7 @@ test("portable mastery imports merge idempotently across devices, including MCQ"
   assert.equal(getMasteryDetails(easy, topic).attempts, 1,
     "re-importing the same source snapshot must not double-count formula evidence");
   recordAttempt(easy, false, topic.id);
-  recordQuestionAttempt("portable-set", "q1", false);
+  recordQuestionAttemptAtFixedTime("portable-set", "q1", false);
   const secondDeviceExport = exportMasteryJSON();
 
   // Device C receives B's merged snapshot more than once.

@@ -138,6 +138,47 @@ export function mergeWorkVectors(current = {}, incoming = {}) {
   return merged;
 }
 
+function eventKnowsOf(event, prior) {
+  return typeof prior.deviceId === "string" &&
+    Number.isSafeInteger(prior.revision) &&
+    Number(event.causal?.[prior.deviceId] || 0) >= prior.revision;
+}
+
+function orderMcqEvents(events) {
+  const outgoing = new Map(events.map(event => [event.id, []]));
+  const indegree = new Map(events.map(event => [event.id, 0]));
+  for (let i = 0; i < events.length; i++) {
+    for (let j = i + 1; j < events.length; j++) {
+      const a = events[i], b = events[j];
+      const aBeforeB = eventKnowsOf(b, a);
+      const bBeforeA = eventKnowsOf(a, b);
+      if (aBeforeB && !bBeforeA) {
+        outgoing.get(a.id).push(b.id);
+        indegree.set(b.id, indegree.get(b.id) + 1);
+      } else if (bBeforeA && !aBeforeB) {
+        outgoing.get(b.id).push(a.id);
+        indegree.set(a.id, indegree.get(a.id) + 1);
+      }
+    }
+  }
+  const compareConcurrent = (a, b) => a.timestamp - b.timestamp || a.id.localeCompare(b.id);
+  const byId = new Map(events.map(event => [event.id, event]));
+  const ready = events.filter(event => indegree.get(event.id) === 0).sort(compareConcurrent);
+  const ordered = [];
+  while (ready.length) {
+    const event = ready.shift();
+    ordered.push(event);
+    for (const nextId of outgoing.get(event.id)) {
+      indegree.set(nextId, indegree.get(nextId) - 1);
+      if (indegree.get(nextId) === 0) {
+        ready.push(byId.get(nextId));
+        ready.sort(compareConcurrent);
+      }
+    }
+  }
+  return ordered.length === events.length ? ordered : [...events].sort(compareConcurrent);
+}
+
 export function flattenMcqReplicas(replicas = {}) {
   const byQuestion = new Map();
   for (const shard of Object.values(replicas)) {
@@ -147,15 +188,15 @@ export function flattenMcqReplicas(replicas = {}) {
       target.seenBase += Number(record.seenBase) || 0;
       for (const event of record.events || []) {
         const prior = target.events.get(event.id);
-        if (!prior || event.timestamp > prior.timestamp) target.events.set(event.id, event);
+        if (!prior || event.timestamp > prior.timestamp || (!prior.causal && event.causal)) {
+          target.events.set(event.id, event);
+        }
       }
     }
   }
   const result = {};
   for (const [key, record] of byQuestion) {
-    const events = [...record.events.values()].sort((a, b) =>
-      a.timestamp - b.timestamp || a.id.localeCompare(b.id)
-    );
+    const events = orderMcqEvents([...record.events.values()]);
     result[key] = {
       attempts: events.slice(-10).map(event => event.success),
       seen: record.seenBase + events.length
@@ -192,9 +233,15 @@ export function appendMcqMasteryAttempt(setId, questionId, success) {
   const shard = replicas[deviceId] || { revision: 0, questions: {} };
   const key = `${setId}::${questionId}`;
   const record = shard.questions[key] || { seenBase: 0, events: [] };
+  const causal = Object.fromEntries(
+    Object.entries(replicas).map(([id, existing]) => [id, existing.revision])
+  );
   const revision = shard.revision + 1;
   record.events = [...record.events, {
     id: `${deviceId}:${revision}`,
+    deviceId,
+    revision,
+    causal,
     success: Boolean(success),
     timestamp: Date.now() + revision / 1e6
   }];
