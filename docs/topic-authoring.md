@@ -32,6 +32,7 @@ Topic source folders are the canonical curriculum structure. Generated registrie
 - Declare physically admissible ranges on variable metadata with `domain`, for example `domain: { min: 0, minInclusive: false }` for a strictly positive length or modulus.
 - Domain bounds are expressed in the variable schema's canonical `unit`, never in a sampled/display unit.
 - Use equation-level `constraints: [{ variable: "x", domain: { min: 0 } }]` when an admissibility rule belongs to a particular equation or physical model rather than every use of that variable.
+- Equation constraints may also express cross-variable inequalities, e.g. `{ left: "b", operator: "<", rightVariable: "L" }`. Both sides are converted to the left variable's canonical unit before comparison.
 - The shared problem generator converts values back to canonical units and validates source states, givens after rounding, and every solved output. An invalid physical state rejects the draw; it must never be presented as a valid answer.
 - Do not impose blanket positivity on signed quantities (forces, moments, stresses, coordinates, or temperatures with a datum). Choose domains from the actual physical definition and sign convention.
 - Add tests for boundary values, invalid values, and mixed-unit inputs whenever domains are introduced.
