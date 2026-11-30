@@ -286,6 +286,19 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 - Plan scopes are immutable snapshots. Missing source material should produce a recoverable unavailable activity, not a silently mutated plan.
 - Persist at meaningful state transitions and answer checkpoints. For any evidence-bearing activity that can be replayed after interruption, use idempotent evidence event IDs so persistence ordering cannot duplicate or lose evidence.
 
+### CI-003 implementation phase map (planning only; do not start code until design decision/authorization is complete)
+
+| Phase | Deliverable | Dependencies | Exit gate |
+|---|---|---|---|
+| 1. Equation exercise core | Generation profile, public terminal goal, terminal-only prompt, pure alternate-path validator | Topic/problem generator contracts | Targeted graph/generation tests prove minimum depth, no fading, exact visible givens, alternate valid paths |
+| 2. Weighted mastery | Named equation-selection evidence API, phi(-2) success/failure mass, approved work factor, source attribution, idempotency | User's work-exposure answer | Targeted mastery/replica/import tests prove weighted evidence, work clock, dedupe, v5 compatibility |
+| 3. Session core | Pure plan/recipe materializer, seeded queue, cursor transitions, versioned persistence/recovery | Adapter/result contracts | Deterministic scheduler, exact quotas, pause/resume/skip/early-end, corrupt/missing state tests |
+| 4. Activity adapters | Problem namespace + bundle reuse; MCQ block callback/state restore/fingerprints; equation-selection state adapter | Phases 1–3 interfaces | Adapter lifecycle, exactly-once completion/evidence, no standalone regressions |
+| 5. Study shell and UX | Third Study mode, setup/presets/rounds, progress/transition/summary, selector/pool scope management | Phase 4 adapters | Mobile/keyboard acceptance, few-tap setup, correct mode restore, separate mastery summaries |
+| 6. Integration hardening | Cross-activity resume, deleted-source recovery, full standalone regression, docs alignment | Phase 5 | Full repository audit on exact PR head; then normal PR/main verification protocol |
+
+**Parallelization opportunity after authorization:** Phase 1 equation graph/generation work, Phase 3 pure scheduler/state work, and Phase 2 mastery work can be isolated on separate branches once the exposure policy is decided. Phase 4 adapters can be split by MCQ vs problem/equation files; avoid concurrent edits to `app.js`/shared shell. Phase 5 integrates after adapter contracts stabilize. Each PR gets its own final full verification; independent PR verifications may run concurrently, and merges follow the documented exact-head green rule.
+
 **Design exit additions**
 - Prove exactly-once or explicitly documented at-most-once evidence behavior across refresh/crash boundaries for MCQ and equation-selection activities.
 - Test that standalone Problems/MCQ/Exam flows are unchanged, mixed MCQ completion returns to Study scheduler exactly once, and missing/deleted source recovery preserves the session queue.
