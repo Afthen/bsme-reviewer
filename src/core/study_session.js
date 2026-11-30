@@ -11,13 +11,15 @@ export const STUDY_SESSION_STORAGE_KEY = "bsme.studySession.v1";
 export const STUDY_ACTIVITY_TYPES = Object.freeze([
   "problem",
   "mcq",
-  "equation-selection"
+  "equation-selection",
+  "unit-conversion"
 ]);
 
 export const STUDY_RECIPES = Object.freeze({
   "balanced-mix": Object.freeze([
     Object.freeze({ type: "problem" }),
     Object.freeze({ type: "equation-selection" }),
+    Object.freeze({ type: "unit-conversion" }),
     Object.freeze({ type: "mcq", blockSize: 5 })
   ]),
   "recall-choose-apply": Object.freeze([
@@ -27,7 +29,8 @@ export const STUDY_RECIPES = Object.freeze({
   ]),
   "problem-focus": Object.freeze([{ type: "problem" }]),
   "mcq-focus": Object.freeze([{ type: "mcq", blockSize: 5 }]),
-  "equation-selection": Object.freeze([{ type: "equation-selection" }])
+  "equation-selection": Object.freeze([{ type: "equation-selection" }]),
+  "unit-conversion": Object.freeze([{ type: "unit-conversion" }])
 });
 
 function isIdList(value) {
@@ -164,7 +167,7 @@ export function createStudyPlan({
   }
 
   const normalizedRecipe = normalizeRecipe(recipe);
-  if (normalizedRecipe.some(entry => entry.type !== "mcq") && topicIds.length === 0) {
+  if (normalizedRecipe.some(entry => ["problem", "equation-selection"].includes(entry.type)) && topicIds.length === 0) {
     throw new TypeError("Problem and equation-selection activities require at least one selected topic.");
   }
   if (normalizedRecipe.some(entry => entry.type === "mcq") && mcqBankIds.length === 0) {
@@ -217,7 +220,7 @@ export function validateStudyPlan(plan) {
     typeof plan.sessionId === "string" && plan.sessionId.trim().length > 0 &&
     plan.scope && isIdList(plan.scope.topicIds) && isIdList(plan.scope.mcqBankIds) &&
     isNormalizedRecipe(plan.recipe) &&
-    (plan.recipe.every(entry => entry.type === "mcq") || plan.scope.topicIds.length > 0) &&
+    (plan.recipe.every(entry => !["problem", "equation-selection"].includes(entry.type)) || plan.scope.topicIds.length > 0) &&
     (plan.recipe.every(entry => entry.type !== "mcq") || plan.scope.mcqBankIds.length > 0) &&
     Number.isSafeInteger(plan.rounds) && plan.rounds > 0 &&
     ["fixed", "adaptive"].includes(plan.strategy) &&
@@ -260,7 +263,7 @@ export function materializeStudyQueue(plan, { masteryScores = {} } = {}) {
         } else {
           topicId = plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
         }
-      } else {
+      } else if (entry.type === "mcq") {
         bankId = plan.scope.mcqBankIds[Math.floor(random() * plan.scope.mcqBankIds.length)];
       }
 
@@ -458,8 +461,10 @@ function validateMaterializedQueue(plan, queue) {
 
     if (item.type === "mcq") {
       if (!plan.scope.mcqBankIds.includes(item.bankId) || item.topicId !== null) return false;
-    } else {
+    } else if (item.type === "problem" || item.type === "equation-selection") {
       if (!plan.scope.topicIds.includes(item.topicId) || item.bankId !== null) return false;
+    } else if (item.type === "unit-conversion") {
+      if (item.topicId !== null || item.bankId !== null) return false;
     }
 
     if (item.bundleId) {
