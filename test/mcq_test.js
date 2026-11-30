@@ -9,7 +9,8 @@ import { deflateRawSync } from "node:zlib";
 import { MCQ_MANIFEST, loadMcqSet } from "../src/mcq/index.js";
 import {
   buildSessionItems, classifyOptionsGrid, getQuestionMastery,
-  recordQuestionAttempt, getSetMastery
+  recordQuestionAttempt, getSetMastery, getSetStats,
+  getSetsReviewSummary, selectBatch
 } from "../src/mcq/engine.js";
 import { readMcqMasteryStore, writeMcqMasteryStore } from "../src/mastery/storage.js";
 import { parseZipArchive } from "../src/mcq/zip_reader.js";
@@ -171,8 +172,23 @@ export async function runMcqTests() {
     const oneCorrect = getQuestionMastery(setId, 1);
     assert.ok(oneCorrect > 0.5 && oneCorrect < 0.7, `One correct answer should remain uncertain (got ${oneCorrect})`);
 
-    const set = { id: setId, questions: [{ id: 1 }, { id: 2 }] };
+    const set = { id: setId, title: "Calibration", questions: [{ id: 1 }, { id: 2 }] };
     assert.equal(getSetMastery(set), oneCorrect, "Unseen questions must not dilute the practiced-question average");
+
+    const summary = getSetsReviewSummary([set])[0];
+    assert.deepEqual(summary, {
+      id: setId, total: 2, seen: 1, weak: 0, mastery: oneCorrect
+    });
+    assert.deepEqual(getSetStats(set), { total: 2, seen: 1, weak: 0 });
+
+    const batch = selectBatch([set], 0);
+    assert.equal(batch.length, 2);
+    const practiced = batch.find(entry => entry.item.id === 1);
+    const fresh = batch.find(entry => entry.item.id === 2);
+    assert.equal(practiced.seen, 1);
+    assert.equal(practiced.mastery, oneCorrect);
+    assert.equal(fresh.seen, 0);
+    assert.equal(fresh.mastery, 0);
 
     recordQuestionAttempt(setId, 1, false);
     assert.ok(getQuestionMastery(setId, 1) < oneCorrect, "A wrong response should lower the estimate");
