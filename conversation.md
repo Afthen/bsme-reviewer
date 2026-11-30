@@ -1122,3 +1122,11 @@ ux/mastery-transfer-dialog
 ```
 
 Retain `main`, `conversation/continuous-improvement`, and `pending-aggregates-quiz-bee`. Keep the unmerged/unproven branches `feat/alien-factor-exclusions`, `feat/constant-parameter-classification`, `perf/reproducible-baseline-benchmarks`, and `refactor/shafting-canonical-si` for now. The connected GitHub toolset has no branch-ref deletion action; actual pruning still requires Git CLI or GitHub UI. No branch deletion has been claimed.
+
+
+## Final main full audit after all PRs — 2026-11-30
+
+- Final integrated main commit `91fdcc48110501a76f20572ed9ae84065c1d5445` full repository audit #46407495417 completed successfully.
+- Test phase: 753 passed, 0 failed (212.36 s). Duplicate scan: 46 clones, within threshold. Dead-code audit ran successfully; registry generation reported 60 topics and 56 MCQ sets.
+- The separate Pages build workflow #46407495439 was still running its `npm test` step at last inspection; full audit is already green. Wait for deployment workflow terminal status as final site-delivery confirmation.
+- No open PRs remain. All intended changes are on main; only remote branch pruning remains as manual GitHub UI/CLI action because connected tools do not expose ref deletion.
