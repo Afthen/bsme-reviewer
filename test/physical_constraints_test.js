@@ -55,7 +55,7 @@ test("the reported L=600 mm, b=239.747 cm configuration is rejected", () => {
 });
 
 test("bearing-span constraints survive relation compilation and enter solver steps", () => {
-  assert.equal(spanRelation.constraints.length, 3);
+  assert.equal(spanRelation.constraints.length, 5);
   const state = {
     L: 600,
     a: -1797.47,
@@ -65,7 +65,7 @@ test("bearing-span constraints survive relation compilation and enter solver ste
   const steps = solveDAG(["L", "b"], state, SHAFT_RIGIDITY_DEFLECTION_RELATIONS, SHAFT_RIGIDITY_DEFLECTION_VARS_DB);
   const step = steps.find(item => item.targetVar === "a");
   assert.ok(step, "span partition must solve for a");
-  assert.equal(step.constraints.length, 3);
+  assert.equal(step.constraints.length, 5);
   assert.throws(
     () => validateRelationConstraints(state, step, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
     PhysicalDomainError
@@ -105,4 +105,28 @@ test("psychrometric domains reject impossible absolute temperatures and negative
   assert.equal(inspectPhysicalDomain(-273.16, HVAC_BASE_VARS.t_db, "°C").reason, "below-minimum");
   assert.equal(inspectPhysicalDomain(-0.001, HVAC_BASE_VARS.W, "dimless").reason, "below-minimum");
   assert.equal(inspectPhysicalDomain(0, HVAC_BASE_VARS.W, "dimless"), null);
+});
+
+test("equation-level cross-variable inequalities compare mixed units canonically", () => {
+  const valid = {
+    L: 600,
+    a: 360,
+    b: 23.9747,
+    _u: { L: "mm", a: "mm", b: "cm" }
+  };
+  assert.equal(validateRelationConstraints(valid, spanRelation, SHAFT_RIGIDITY_DEFLECTION_VARS_DB), true);
+
+  const invalid = {
+    L: 600,
+    a: 100,
+    b: 239.747,
+    _u: { L: "mm", a: "mm", b: "cm" }
+  };
+  assert.throws(
+    () => validateRelationConstraints(invalid, spanRelation, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
+    error => error instanceof PhysicalDomainError &&
+      error.details.left === "b" &&
+      error.details.operator === "<" &&
+      error.details.rightVariable === "L"
+  );
 });
