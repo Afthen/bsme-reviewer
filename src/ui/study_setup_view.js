@@ -1,10 +1,11 @@
 import { STUDY_RECIPES } from "../core/study_session.js";
 
 const PRESETS = Object.freeze([
-  { id: "balanced-mix", title: "Balanced", detail: "Problem → equation choice → MCQ" },
+  { id: "balanced-mix", title: "Balanced", detail: "Problem → equation choice → unit conversion → MCQ" },
   { id: "recall-choose-apply", title: "Recall → Choose → Apply", detail: "MCQ recall, then choose equations, then solve" },
   { id: "problem-focus", title: "Problem focus", detail: "Work through generated engineering problems" },
   { id: "equation-selection", title: "Equation identification", detail: "Build the correct equation path without calculating" },
+  { id: "unit-conversion", title: "Unit conversion", detail: "Practice registered units, scales, and temperature offsets" },
   { id: "mcq-focus", title: "MCQ focus", detail: "Review selected question banks" }
 ]);
 
@@ -28,7 +29,7 @@ export function renderStudySetupView(root, {
   if (!STUDY_RECIPES[initialRecipe]) initialRecipe = "balanced-mix";
 
   root.replaceChildren();
-  root.classList.remove("equation-selection-activity", "study-summary");
+  root.classList.remove("equation-selection-activity", "unit-conversion-activity", "study-summary");
   root.classList.add("study-setup");
 
   const header = element("header", "study-setup-header");
@@ -99,7 +100,7 @@ export function renderStudySetupView(root, {
   start.type = "button";
   start.addEventListener("click", () => {
     const recipe = STUDY_RECIPES[selectedRecipe];
-    const requiresTopics = recipe.some(item => item.type !== "mcq");
+    const requiresTopics = recipe.some(item => ["problem", "equation-selection"].includes(item.type));
     const requiresBanks = recipe.some(item => item.type === "mcq");
     if (requiresTopics && topicCount === 0) {
       scope.textContent = "Select at least one topic in the Topics & Mastery sidebar first.";

@@ -101,3 +101,19 @@ test("Study setup exposes resume only when an interrupted session exists", t => 
   button.click();
   assert.equal(resumed, true);
 });
+
+test("unit conversion preset starts without topic or MCQ-bank scope", t => {
+  setupDom(t);
+  const root = new FakeElement();
+  const starts = [];
+  const view = renderStudySetupView(root, {
+    topicCount: 0,
+    mcqBankCount: 0,
+    initialRecipe: "unit-conversion",
+    onStart: selection => starts.push(selection)
+  });
+  const start = root.children.find(child => child.className === "btn-generate-next study-start");
+  start.click();
+  assert.deepEqual(view.getSelection(), { recipe: "unit-conversion", rounds: 1 });
+  assert.deepEqual(starts, [{ recipe: "unit-conversion", rounds: 1 }]);
+});

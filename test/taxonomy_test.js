@@ -29,7 +29,9 @@ import {
   penalizeAncestors,
   reinforceAncestors,
   exportMasteryJSON,
-  importMasteryJSON
+  importMasteryJSON,
+  recordUnitConversionAttempt,
+  getUnitConversionMastery
 } from "../src/mastery/index.js";
 import {
   buildEquationMaterialProjection,
@@ -468,7 +470,7 @@ test("versioned export/import preserves sufficient statistics and rejects tick-h
 
   const expected = getMasteryDetails(easy, topic);
   const payload = exportMasteryJSON();
-  assert.equal(JSON.parse(payload).version, 5);
+  assert.equal(JSON.parse(payload).version, 6);
 
   localStorage.clear();
   loadMastery();
@@ -543,6 +545,9 @@ test("pre-equation-selection version-5 snapshots import without optional source 
   recordAttempt(easy, true, topic.id);
   const expected = getMasteryDetails(easy, topic);
   const legacyV5 = JSON.parse(exportMasteryJSON());
+  legacyV5.version = 5;
+  delete legacyV5.unitConversionReplicas;
+  delete legacyV5.unitConversionMastery;
 
   // Reproduce a v5 snapshot written before equation-selection metadata existed.
   for (const shard of Object.values(legacyV5.masteryReplicas)) {
@@ -683,4 +688,92 @@ test("equation-selection event IDs survive version-5 export/import and remain id
   assert.equal(importMasteryJSON(exported).success, true);
   assert.equal(recordEquationSelectionAttempt(easy, true, { eventId }), false);
   assert.equal(getMasteryDetails(easy, topic).attempts, 1);
+});
+
+test("unit conversion mastery is independent, idempotent, and portable", () => {
+  const topic = { id: "unit_ledger_independence_topic", equations: [easy] };
+  reset([topic]);
+  recordAttempt(easy, true, topic.id);
+  const formulaBefore = getMasteryDetails(easy, topic);
+  const skillId = "unit-conversion:L1:linear";
+
+  assert.equal(recordUnitConversionAttempt(skillId, true, { eventId: "unit-ledger:event-1" }).success, true);
+  assert.equal(recordUnitConversionAttempt(skillId, false, { eventId: "unit-ledger:event-2" }).success, true);
+  const unitMastery = getUnitConversionMastery(skillId);
+  assert.equal(unitMastery.attempts, 2);
+  assert.equal(unitMastery.successes, 1);
+  assert.equal(unitMastery.failures, 1);
+  assert.equal(unitMastery.mastery, 0.5);
+  assert.equal(getMasteryDetails(easy, topic).score, formulaBefore.score,
+    "unit conversion attempts must not age or update formula mastery");
+
+  const exported = JSON.parse(exportMasteryJSON());
+  assert.equal(exported.version, 6);
+  assert.ok(exported.unitConversionReplicas);
+  assert.equal(exported.unitConversionMastery[skillId].attempts, 2);
+
+  localStorage.clear();
+  loadMastery();
+  assert.equal(importMasteryJSON(JSON.stringify(exported)).success, true);
+  assert.equal(getUnitConversionMastery(skillId).attempts, 2);
+  assert.equal(recordUnitConversionAttempt(skillId, true, { eventId: "unit-ledger:event-1" }).duplicate, true);
+  assert.equal(getUnitConversionMastery(skillId).attempts, 2);
+});
+
+test("unit conversion mastery replica snapshots merge idempotently across devices", () => {
+  const skillId = "unit-conversion:M1:linear";
+  reset([]);
+  recordUnitConversionAttempt(skillId, true, { eventId: "unit-sync:event-a" });
+  const first = exportMasteryJSON();
+
+  localStorage.clear();
+  loadMastery();
+  assert.equal(importMasteryJSON(first).success, true);
+  recordUnitConversionAttempt(skillId, false, { eventId: "unit-sync:event-b" });
+  const second = exportMasteryJSON();
+
+  localStorage.clear();
+  loadMastery();
+  assert.equal(importMasteryJSON(second).success, true);
+  assert.equal(importMasteryJSON(first).success, true);
+  assert.equal(getUnitConversionMastery(skillId).attempts, 2);
+  assert.equal(getUnitConversionMastery(skillId).successes, 1);
+  assert.equal(getUnitConversionMastery(skillId).failures, 1);
+});
+
+test("malformed version-6 unit mastery is rejected atomically", () => {
+  const topic = { id: "unit_v6_atomic_import_topic", equations: [easy] };
+  reset([topic]);
+  recordAttempt(easy, true, topic.id);
+  const before = getMasteryDetails(easy, topic);
+  const malformed = JSON.parse(exportMasteryJSON());
+  malformed.unitConversionReplicas = {
+    "device-invalid-unit-ledger": {
+      revision: 1,
+      skills: {
+        "unit-conversion:L1:linear": {
+          events: [{
+            id: "event-invalid",
+            deviceId: "device-invalid-unit-ledger",
+            revision: 1,
+            causal: {},
+            externalEventId: "duplicate-event",
+            success: true,
+            timestamp: 1
+          }, {
+            id: "event-invalid-2",
+            deviceId: "device-invalid-unit-ledger",
+            revision: 1,
+            causal: {},
+            externalEventId: "duplicate-event",
+            success: false,
+            timestamp: 2
+          }]
+        }
+      }
+    }
+  };
+  assert.equal(importMasteryJSON(JSON.stringify(malformed)).success, false);
+  assert.equal(getMasteryDetails(easy, topic).attempts, before.attempts);
+  assert.equal(getMasteryDetails(easy, topic).score, before.score);
 });
