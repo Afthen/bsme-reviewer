@@ -71,7 +71,9 @@ export function determineGraphDistance(mastery, maxDepth = Infinity) {
  * problem and marks them in the system's sampled-parameter set.
  */
 export function isGoalEligibleParameter(key, varsDb = {}, system = {}) {
-  const meta = varsDb[key] || {};
+  // Shared constants may not be repeated in a topic's local varsDb. Resolve
+  // their canonical metadata here as well as at candidate enumeration.
+  const meta = varsDb[key] || CONSTANTS_DB[key] || {};
   if (meta.goalEligibility === "never") return false;
   if (meta.isConstant) {
     return meta.goalEligibility === "sampled-only" &&
