@@ -82,8 +82,8 @@ test("problem generation rejects impossible bearing geometry before exposing a n
       ...validSource,
       L: 600,
       a: 100,
-      b: 2397.47,
-      _u: { ...validSource._u, L: "mm", a: "mm", b: "mm" }
+      b: 239.747,
+      _u: { ...validSource._u, L: "mm", a: "mm", b: "cm" }
     })
   };
 
