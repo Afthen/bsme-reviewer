@@ -87,6 +87,12 @@ async function measureViewport(browser, device) {
       };
     });
 
+    await page.evaluate(() => {
+      const drawer = document.getElementById("sidebar-drawer");
+      if (!drawer) return;
+      if (window.matchMedia("(min-width: 769px)").matches) drawer.classList.add("collapsed");
+      else drawer.classList.remove("open");
+    });
     const previousTreeMarks = await page.evaluate(
       () => performance.getEntriesByName("bsme:topic-tree-ready").length
     );
