@@ -1085,3 +1085,23 @@ Continue the unified-study architecture design before the whole-app optimization
 - Conversation commits: `9ea6b04e0a4835b350c36b8cf77976966a9211ee`, `c9f6cb6b2b6443c8f8b681846cfd247884d097d9`, `b54b3bfc309dfae016168c8bc2fecb5ef6ee4eba`, `aa28d5c36181d59cdb287c6166d1ab6de8eed8de`, `72e0d8dfe8b151efbad4074bb27fe55888fe111f`, `eb8803b771ce498197fe78ad01b20a396a011568`, `616b12a08ee32b978dda1764bb67e3fce847f006`, `64681eb7278324c25a843fa0f60cf8145a8bc552`, `9dac2342379197c20f03cdf8542957a18292962a`, `0fe198e55bbe5b9ab33bb9752534025617eeb696`, `977abd7162018a26c5918e25fc1711b7e31a4080`, `1c9269f71676b24aab6d31b82b7e50991e986177`, `91c6dab960a18ba334145ecf4262a4b859650712`, `3aa046f2f81b23ca68040dd4f980c72507fcaf7d`, `5ddb84e297158abf58a650b4b415ba5d43cfe001`.
 - Canonical main protocol commits: `1b0b27df6e9bcad95df3955c574128d822e86e10` and `70b7e18faa8344d4d66b54cd4bd4dbddc4248a93`.
 - No executable code or tests changed during this design/audit cycle. Documentation-only changes required no tests. CI-003 remains design-only; exact equation-selection evidence and work-exposure weight remains the sole user decision blocker.
+
+## User task inbox response — phi weight and communication protocol (2026-11-30)
+
+### Applied user answers/instructions
+
+- The user designated `## User task inbox` as the channel for answering questions listed under `## Blocked`, in addition to submitting new tasks. At each resumed session, read the inbox, match answers to blockers, apply them to the task/design record, remove processed lines, and preserve the answer under Done or the relevant decision history.
+- Equation-selection formula evidence weight is now explicitly **phi(-2) = 1 / phi(2) ≈ 0.3819660112501051**. This resolves the evidence-weight portion of CI-003.
+- The user reiterated that no project progress/status/decision/question messages should be written in the ChatGPT chat interface; all project communication belongs in `conversation.md` and `TASKS.md`. This is now recorded as the project communication rule.
+- The `QUEUE: SYNC` rule is changed: after detecting such a commit, finish the current micro-task and immediately re-read/switch to the updated task board. Do not defer until a later work-cycle boundary.
+
+### Remaining CI-003 blocker
+
+- The original blocker also asked whether practice-work/decay exposure should scale by the same fraction. The user specified the evidence weight but did not explicitly specify work exposure. The recommendation remains to use the same phi(-2) factor for exposure, preserving proportional learning and forgetting. The task board now asks only this remaining exposure question.
+- Standardized question commit: `QUESTION: CI-003 — Equation-selection work exposure` — `323096f7280e2155a28f9e6b890a1200d9cfd33e`.
+
+### Propagation
+
+- Task-board answer/rule application commit: `b7135407e3cdd424910274f970cf7b277c96aa1d` (processed inbox lines removed; answer retained in Done/design status; inbox returned to empty).
+- Canonical protocol update on main: `8d123e0a1ee15f9fd8809255e82002c0a16bc776` (documentation-only; no tests required).
+- The task board now states that the user inbox is both new-task intake and the answer channel for Blocked questions. Project communication is routed through the archive/task board rather than chat.
