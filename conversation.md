@@ -1071,3 +1071,11 @@ Actual branch-ref deletion is not exposed by the connected GitHub tools. The lis
 
 - Post-merge audit found two newly added engineering guides were missing from the README documentation index: `docs/constant-classification.md` (PR #77) and `docs/performance-benchmarking.md` (PR #76).
 - Created PR #79, branch `docs/index-new-engineering-guides`, exact head `ed46a625692d807539f5bb9a88a18385871b36fb`, adding both links to the README table. It is documentation-only; ready for review and awaiting exact-head full verification.
+
+
+## Main full audit result before README-index PR — 2026-11-30
+
+- Main commit `bbeb08450cb257d2ea568b2509dcab6daf95a8c3` completed full repository verification successfully in workflow #46406545444.
+- The test phase reported 753 passed, 0 failed (186.63 s). Duplicate scan analyzed 323 files / 37,178 lines and reported 46 clones (498 duplicated lines, 1.34%); it exited successfully under the configured threshold. Dead-code audit completed successfully as part of the green job.
+- Main Pages build workflow #46406545519 was still running `npm test` at last inspection.
+- PR #79 README index exact head `ed46a625692d807539f5bb9a88a18385871b36fb` full verification #46406724912 was still running; merge only after it reaches terminal success.
