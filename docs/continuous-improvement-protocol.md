@@ -62,3 +62,15 @@ This document defines the working protocol for long-running repository maintenan
 - Keep a propagation checklist in the conversation log until all affected documentation and active workstreams are accounted for. A rule is not considered institutionalized merely because it appears in chat or one location.
 - **Documentation-only changes require no tests.** If a change also modifies executable code, test the code according to the normal targeted and final verification workflow.
 
+
+## Recursive planning, task intake, and parallel execution
+
+BSME Reviewer is a long-horizon project. Maintain a recursive/fractal plan at portfolio → workstream → milestone → task → micro-task levels. At every level, record the objective, deliverables, dependencies, status/owner, risks or unresolved decisions, and measurable exit criteria. Keep the next micro-task ready before finishing the current one; re-plan after material discoveries, completed milestones, scope changes, or new user instructions.
+
+Always seek safe parallelism and staggered execution to avoid idle time. While targeted/full tests, PR verification, reviews, or deployments run, advance independent audits, source inspection, planning, benchmark analysis, documentation, or work on non-conflicting branches. Never violate the user's priority order, dependency graph, branch ownership, or file-level isolation. When verification completes, immediately re-evaluate the queue and return to the highest-priority actionable work.
+
+The shared user task board is `TASKS.md` on `conversation/continuous-improvement`. At the start of every resumed work session, inspect this board and current branch/PR/CI state. Keep user requests, priority, statuses, blockers, dependencies, and completion evidence current. Use the board's status vocabulary (INBOX, READY, IN PROGRESS, WAITING / VERIFYING, BLOCKED, DONE, DEFERRED); preserve completed history.
+
+The user may commit task-board updates with the exact commit subject `QUEUE: SYNC`. Treat it as an explicit queue-refresh signal: re-read the latest board and incorporate the changes at the next available work-cycle boundary. Also inspect the board on every resumed session regardless of commit subject. GitHub commits cannot wake this chat agent or enable continuous background polling; do not promise an immediate between-turn response. Process the signal when the next work cycle is active.
+
+A task is not complete merely because code was written or a PR was opened. Record exact commit/PR and required targeted/full verification, benchmark, audit, and deployment evidence. Keep completed tasks visible on the board rather than deleting them.
