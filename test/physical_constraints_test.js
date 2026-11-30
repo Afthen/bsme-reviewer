@@ -6,6 +6,7 @@ import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "../src/topics/machine_design/
 import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "../src/topics/machine_design/shafting/rigidity_deflection/relations.js";
 import { solveDAG } from "../src/core/graph_solver.js";
 import { shaftRigidityDeflectionTopic } from "../src/topics/machine_design/shafting/rigidity_deflection/index.js";
+import { generateProblem } from "../src/core/problem_gen.js";
 
 const spanRelation = SHAFT_RIGIDITY_DEFLECTION_RELATIONS.find(
   relation => relation.id === "eq_shaft_rdef_span"
@@ -70,6 +71,28 @@ test("bearing-span constraints survive relation compilation and enter solver ste
   assert.throws(
     () => validateRelationConstraints(state, step, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
     PhysicalDomainError
+  );
+});
+
+test("problem generation rejects impossible bearing geometry before exposing a negative span", () => {
+  const validSource = shaftRigidityDeflectionTopic.createSystem({ sys: "SI" });
+  const invalidTopic = {
+    ...shaftRigidityDeflectionTopic,
+    createSystem: () => ({
+      ...validSource,
+      L: 600,
+      a: 100,
+      b: 2397.47,
+      _u: { ...validSource._u, L: "mm", a: "mm", b: "mm" }
+    })
+  };
+
+  assert.throws(
+    () => generateProblem(invalidTopic, () => 0, { mode: "SI" }),
+    error => error instanceof PhysicalDomainError &&
+      error.details.left === "b" &&
+      error.details.operator === "<" &&
+      error.details.rightVariable === "L"
   );
 });
 
