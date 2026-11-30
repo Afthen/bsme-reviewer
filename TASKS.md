@@ -34,7 +34,7 @@ _Empty — latest batch processed 2026-12-01._
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
 ## Waiting
-- PR #98 final exact-head full verification #46522446281 (head `915668e8b2e13cfad3fe2a351ec894a1ac7b50e7`): 16 matrix shards and remaining audit pending. Earlier runs #46520984364, #46521283194, #46521549218, #46521693126, #46521937836, #46522057817, and #46522191023 are superseded.
+- PR #98 exact-head full verification #46522459170 passed (16 matrix shards + remaining audit). Squash merge `dd1862937247d364650ef12329ea7357397a9c5e`; post-merge main CI #46522779634 and Pages #46522779849 running. Earlier PR runs superseded.
 
 ## Blocked
 - None.
