@@ -2,7 +2,7 @@
  * Canonical Wind Powerplant equations.
  * Lecture equations are distinguished from the explicitly idealized operating-curve extension.
  */
-import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
+import { defineRelation, compileRelations, systemUnitVariants } from "../../../../core/relation_builder.js";
 import { defineEquation } from "../../../../core/equation.js";
 import { uniformQuadratureFormula } from "../../../../core/numerical_quadrature.js";
 
