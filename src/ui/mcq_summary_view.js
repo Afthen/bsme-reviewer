@@ -11,7 +11,7 @@ export function renderMcqSummaryView(stage, context) {
   const {
     mode, correct, total, percent, answered, unanswered, elapsedTime,
     selectedQuestionCount, getSelectedQuestionCount, batchCountContext, onBatchCountChange,
-    missedCount, onRetryMissed, onBackToSetup, onNewBatch,
+    missedCount, onRetryMissed, onBackToSetup, onNewBatch, onContinueStudy,
     examListContext, onTypeset
   } = context;
   stage.innerHTML = "";
@@ -66,10 +66,19 @@ export function renderMcqSummaryView(stage, context) {
     actions.appendChild(retry);
   }
 
+  if (typeof onContinueStudy === "function") {
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "btn-generate-next";
+    next.textContent = "Continue Study";
+    next.addEventListener("click", onContinueStudy);
+    actions.appendChild(next);
+  }
+
   const back = document.createElement("button");
   back.type = "button";
   back.className = "btn";
-  back.textContent = "Back to Setup";
+  back.textContent = typeof onContinueStudy === "function" ? "Skip this activity" : "Back to Setup";
   back.addEventListener("click", onBackToSetup);
 
   const fresh = document.createElement("button");
@@ -77,7 +86,8 @@ export function renderMcqSummaryView(stage, context) {
   fresh.className = "btn-generate-next";
   fresh.textContent = "New Batch";
   fresh.addEventListener("click", onNewBatch);
-  actions.append(back, fresh);
+  actions.appendChild(back);
+  if (typeof onContinueStudy !== "function") actions.appendChild(fresh);
   card.appendChild(actions);
   stage.appendChild(card);
 

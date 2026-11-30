@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="styles/components.css">
   <link rel="stylesheet" href="styles/problem.css">
   <link rel="stylesheet" href="styles/mcq.css">
+  <link rel="stylesheet" href="styles/study.css">
   <link rel="stylesheet" href="styles/modals.css">
 </head>
 <body>
@@ -26,7 +27,8 @@
       <span class="app-brand">BSME Reviewer</span>
 
       <div class="mode-switch" id="app-mode-switch" role="tablist" aria-label="Study mode">
-        <button type="button" class="mode-switch-btn active" data-mode="problems">Problems</button>
+        <button type="button" class="mode-switch-btn active" data-mode="study">Study</button>
+        <button type="button" class="mode-switch-btn" data-mode="problems">Problems</button>
         <button type="button" class="mode-switch-btn" data-mode="mcq">MCQ</button>
       </div>
 
@@ -78,6 +80,8 @@
     </aside>
 
     <main>
+      <div id="study-session-bar" class="study-session-bar" hidden aria-live="polite"></div>
+      <section id="view-study" class="panel-view active"></section>
       <section id="view-problem" class="panel-view active">
         <div class="article-container">
           <div class="problem-header">

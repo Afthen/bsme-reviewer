@@ -111,3 +111,10 @@ test("leaving the MCQ view stops the countdown without expiring it", () => {
     else globalThis.document = original.document;
   }
 });
+
+test("elapsed MCQ session time can be restored from a persisted Study snapshot", () => {
+  const timer = createMcqTimer();
+  timer.beginSession();
+  timer.setElapsedSeconds(73);
+  assert.equal(timer.getElapsedSeconds(), 73);
+});
