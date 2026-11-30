@@ -34,6 +34,7 @@ See [Development Workflow](docs/development.md) for commands, tests, repository 
 | [Mastery](docs/mastery.md) | Formula evidence, material-weighted aggregation, problem selection, and practice exposure. |
 | [Multiple-Choice Review](docs/multiple-choice.md) | MCQ bank layout, imports, persistence, and separation from generated-problem mastery. |
 | [Development Workflow](docs/development.md) | Local setup, commands, AI-assisted inspection, testing, audits, and definition of done. |
+| [Continuous Improvement and Branch Protocol](docs/continuous-improvement-protocol.md) | Session continuity, mandatory conversation logging, branch isolation, CI monitoring, and integration rules. |
 | [Parallel AI Collaboration](docs/ai-collaboration.md) | Branch isolation, task ownership, testing, handoffs, and integration rules for parallel coding agents. |
 
 ## Unit converter
