@@ -1122,3 +1122,13 @@ Both inbox lines were removed after their rules were propagated to `TASKS.md` an
 - Replaced the stale exploratory UX decision list in `TASKS.md` with the settled defaults: short MCQ blocks, ordered equation selection, fixed recipes by default, optional bounded adaptive scheduling, separate MCQ mastery, and optional editable presets.
 - Task board commit for adapter/persistence contract: `00b4a5020950057d17b167b528a2e0bc2e1d819f`.
 - No executable code or tests changed. CI-003 remains design-only pending its remaining weighted formula-evidence/exposure policy decision and completion of the graph/evidence and resume design contracts.
+
+### Equation-selection generation coupling discovered (corrects an earlier proposal)
+
+- A deeper read of `problem_gen.js` exposed a critical coupling: the same mastery callback drives both requested path depth (`determineGraphDistance`) and cognitive fading (`pruneSolutionPath`). At zero mastery the requested path depth is one hop. Therefore the earlier suggestion to use a zero-mastery/fading-disabled policy was incorrect and has been replaced in `TASKS.md`; do not implement that approach.
+- Correct architecture: add an explicit generation profile that controls requested/minimum graph depth independently from mastery-based selection and fading. Fading must be independently disableable for equation-selection without spoofing a student's mastery. Preserve ordinary problem generation's current default behavior.
+- `generateAutonomousProblem` returns `goalVar`, but `buildProblemOnce` omits it from the public problem object. Add it explicitly as a stable target field.
+- The current statement builder receives all non-faded solution target variables. If fading is disabled, that would reveal intermediate deliverables. Equation-selection needs a terminal-only statement-goal policy: show the generated givens and only the terminal goal variable.
+- Keep the generated numeric system and reference solution private; they may support internal validation/diagnostics, but the learner should see no hidden numeric solution or preselected equation chain.
+- Task-board commit for this correction and explicit generation contract: `bac90088a564db8a06394426fafd4325b16390f8`.
+- This is a source/design correction only. No source files or tests were changed.
