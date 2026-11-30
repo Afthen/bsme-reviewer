@@ -118,13 +118,22 @@ The read-only branch currently exposes 35 PDF handouts, including:
 
 Do not copy these PDFs into the production branch unless a later, explicit curriculum-content task requires it.
 
+## Preliminary structural audit findings
+
+- The recursive source tree contains 60 actual topic `index.js` modules, 64 `schema.js` files, 64 `relations.js` files, and 61 `system.js` files. Additional `common/` helpers exist within HVAC, Machine Design, and Powerplant Design.
+- Most topic entry modules follow the same metadata-object structure, with optional `categoryPath` and occasional null/missing categories. This is a possible abstraction seam, but the value of a factory must be weighed against obscuring clear, independent topic metadata.
+- Existing reuse patterns are meaningful: coupling topics share base schema/relations/system state; Powerplant Design uses common flow/energy schemas, physical relations, and a system projection helper. Avoid replacing these domain-specific abstractions with a generic abstraction without checking their semantics.
+- A concrete contract defect is visible in seven topic system generators: four HVAC topics (`air_properties`, `pure_outside_air`, `outside_air_with_return`, `outside_air_with_return_and_bypass`) and three diesel-engine topics (`diesel_cycle`, `diesel_engine`, `diesel_heat_balance`) accept `{ sys = "SI" }` but return `sys: "SI"` and SI units regardless of the requested system. The affected functions do not use the `sys` argument. This conflicts with the Topic Authoring contract that `createSystem({ sys })` returns the selected system and its unit map.
+- `test/validator.js` calls each topic with both SI and US, but does not assert that the returned `S.sys` matches the requested system. The validator can therefore miss this contract violation. Add a focused regression assertion before repairing the generators.
+- Treat this as a correctness and shared-system-projection workstream, separate from the CI/theme PR. The fix must preserve independent physical ground truth and explicitly convert only at the state projection boundary.
+
 ## Next actions
 
-1. Observe PR #51's targeted CI result; inspect failed job steps/logs if needed.
-2. Complete the current full audit and latest targeted CI run; repeat full verification on the final theme branch head if required.
-3. Validate the Pages archive structure and deployment compatibility against the official Pages deployment contract.
-4. Perform a broad duplication inventory, beginning with the repeated topic leaf modules. Classify repetition into shared structural boilerplate, repeated logic, and legitimately independent topic content before changing architecture.
-5. Inspect theme usage outside the root tokens, including hard-coded colors in all stylesheets, for contrast and consistency.
+1. Complete the current full audit and latest targeted CI run; repeat full verification on the final theme branch head if required.
+2. Validate the Pages archive structure and deployment compatibility against the official Pages deployment contract.
+3. Perform a broad duplication inventory, beginning with the repeated topic leaf modules. Classify repetition into shared structural boilerplate, repeated logic, and legitimately independent topic content before changing architecture.
+4. Inspect theme usage outside the root tokens, including hard-coded colors in all stylesheets, for contrast and consistency.
+5. Start a separate dual-system contract repair workstream for the seven confirmed SI-only generators, with validator regression coverage.
 6. Continue updating this log with code evidence, PR links, tests, audit outcomes, decisions, and unresolved questions.
 
 ## Decisions and questions
