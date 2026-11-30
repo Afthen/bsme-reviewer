@@ -41,3 +41,19 @@ For real-device confirmation, repeat the same scenario on a low-end Android devi
 - Respect reduced-motion preferences.
 - Keep functional tests and mathematical/unit invariants unchanged. Performance improvements must not weaken correctness or test coverage.
 - Report before/after median and p95 under identical conditions, including the exact commit SHA and benchmark configuration.
+
+
+## Application CPU baseline
+
+Run `npm run bench:app` to measure the application hot paths that are not covered by `npm run bench:baseline`:
+
+- loading all repository MCQ banks;
+- selecting a 25-question batch across the full bank inventory;
+- legacy per-set statistics/mastery wrappers versus one-snapshot summaries;
+- flattening MCQ mastery replica histories and appending one attempt;
+- loading the topic inventory; and
+- building, summarizing, and sorting the mastery tree.
+
+The benchmark uses synthetic mastery data in Node's in-memory storage fallback. It does not access browser localStorage or a user's saved progress. The dedicated `App Performance Baselines` workflow runs on `perf/**` branches and uploads the generation and application JSON reports as artifacts.
+
+These CPU timings do not measure browser startup, CDN/network delay, layout, paint, animation, or mobile frame pacing. Those require browser profiling at desktop and mobile viewports. Report before/after median and p95 on the same runner, Node version, data volume, and benchmark configuration.
