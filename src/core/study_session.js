@@ -1,0 +1,539 @@
+/**
+ * Pure Study-session planning, scheduling, state transitions, and persistence.
+ *
+ * Activity engines remain separate. This module materializes a stable queue
+ * and coordinates lifecycle state without importing UI or mastery engines.
+ */
+
+export const STUDY_SESSION_VERSION = 1;
+export const STUDY_SESSION_STORAGE_KEY = "bsme.studySession.v1";
+
+export const STUDY_ACTIVITY_TYPES = Object.freeze([
+  "problem",
+  "mcq",
+  "equation-selection"
+]);
+
+export const STUDY_RECIPES = Object.freeze({
+  "balanced-mix": Object.freeze([
+    Object.freeze({ type: "problem" }),
+    Object.freeze({ type: "equation-selection" }),
+    Object.freeze({ type: "mcq", blockSize: 5 })
+  ]),
+  "recall-choose-apply": Object.freeze([
+    Object.freeze({ type: "mcq", blockSize: 5, sequenceGroup: "lesson" }),
+    Object.freeze({ type: "equation-selection", bundle: "scenario", bundleRole: "choose", sequenceGroup: "lesson" }),
+    Object.freeze({ type: "problem", bundle: "scenario", bundleRole: "apply", sequenceGroup: "lesson" })
+  ]),
+  "problem-focus": Object.freeze([{ type: "problem" }]),
+  "mcq-focus": Object.freeze([{ type: "mcq", blockSize: 5 }]),
+  "equation-selection": Object.freeze([{ type: "equation-selection" }])
+});
+
+function isIdList(value) {
+  return Array.isArray(value) &&
+    value.every(id => typeof id === "string" && id.trim().length > 0);
+}
+
+function hashSeed(value) {
+  let hash = 2166136261;
+  for (const char of String(value)) {
+    hash ^= char.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function createRandom(seed) {
+  let state = hashSeed(seed);
+  return () => {
+    state += 0x6D2B79F5;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function deepFreeze(value) {
+  if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
+  Object.freeze(value);
+  for (const child of Object.values(value)) deepFreeze(child);
+  return value;
+}
+
+function normalizeRecipe(recipe) {
+  const source = typeof recipe === "string" ? STUDY_RECIPES[recipe] : recipe;
+  if (!Array.isArray(source) || source.length === 0) {
+    throw new TypeError("A Study recipe must contain at least one activity.");
+  }
+  const normalized = source.map((entry, index) => {
+    if (!entry || !STUDY_ACTIVITY_TYPES.includes(entry.type)) {
+      throw new TypeError(`Unsupported Study activity at recipe index ${index}.`);
+    }
+    return {
+      type: entry.type,
+      blockSize: entry.type === "mcq"
+        ? Math.max(1, Math.trunc(Number(entry.blockSize) || 5))
+        : null,
+      bundle: typeof entry.bundle === "string" && entry.bundle ? entry.bundle : null,
+      bundleRole: typeof entry.bundleRole === "string" && entry.bundleRole ? entry.bundleRole : null,
+      sequenceGroup: typeof entry.sequenceGroup === "string" && entry.sequenceGroup
+        ? entry.sequenceGroup
+        : null
+    };
+  });
+  const closedGroups = new Set();
+  let priorGroup = null;
+  for (const entry of normalized) {
+    const group = entry.sequenceGroup
+      ? `sequence:${entry.sequenceGroup}`
+      : (entry.bundle ? `bundle:${entry.bundle}` : null);
+    if (group !== priorGroup) {
+      if (priorGroup) closedGroups.add(priorGroup);
+      if (group && closedGroups.has(group)) {
+        throw new TypeError("Linked recipe groups must be contiguous to preserve their declared order.");
+      }
+      priorGroup = group;
+    }
+  }
+  return normalized;
+}
+
+function recipeGroupKey(entry, index) {
+  return entry.sequenceGroup
+    ? `sequence:${entry.sequenceGroup}`
+    : (entry.bundle ? `bundle:${entry.bundle}` : `activity:${index}`);
+}
+
+function isNormalizedRecipe(recipe) {
+  if (!Array.isArray(recipe) || recipe.length === 0) return false;
+  const closedGroups = new Set();
+  let priorGroup = null;
+
+  for (const [index, entry] of recipe.entries()) {
+    if (!entry || !STUDY_ACTIVITY_TYPES.includes(entry.type)) return false;
+    if (entry.type === "mcq") {
+      if (!Number.isSafeInteger(entry.blockSize) || entry.blockSize < 1 || entry.bundle !== null) return false;
+    } else if (entry.blockSize !== null) {
+      return false;
+    }
+
+    for (const value of [entry.bundle, entry.bundleRole, entry.sequenceGroup]) {
+      if (value !== null && (typeof value !== "string" || !value.trim())) return false;
+    }
+    if (entry.bundleRole !== null && entry.bundle === null) return false;
+
+    const group = entry.sequenceGroup
+      ? `sequence:${entry.sequenceGroup}`
+      : (entry.bundle ? `bundle:${entry.bundle}` : null);
+    if (group !== priorGroup) {
+      if (priorGroup) closedGroups.add(priorGroup);
+      if (group && closedGroups.has(group)) return false;
+      priorGroup = group;
+    }
+  }
+  return true;
+}
+
+export function createStudyPlan({
+  sessionId,
+  topicIds = [],
+  mcqBankIds = [],
+  recipe = "balanced-mix",
+  rounds = 1,
+  strategy = "fixed",
+  seed = sessionId,
+  minimumEquationSteps = 2,
+  options = {}
+} = {}) {
+  if (typeof sessionId !== "string" || !sessionId.trim()) {
+    throw new TypeError("Study plan requires a stable sessionId.");
+  }
+  if (!isIdList(topicIds) || !isIdList(mcqBankIds)) {
+    throw new TypeError("Study scope IDs must be arrays of non-empty strings.");
+  }
+  if (!Number.isSafeInteger(rounds) || rounds < 1) {
+    throw new RangeError("Study rounds must be a positive integer.");
+  }
+  if (!["fixed", "adaptive"].includes(strategy)) {
+    throw new TypeError("Study strategy must be fixed or adaptive.");
+  }
+  if (!Number.isSafeInteger(minimumEquationSteps) || minimumEquationSteps < 1) {
+    throw new RangeError("minimumEquationSteps must be a positive integer.");
+  }
+
+  const normalizedRecipe = normalizeRecipe(recipe);
+  if (normalizedRecipe.some(entry => entry.type !== "mcq") && topicIds.length === 0) {
+    throw new TypeError("Problem and equation-selection activities require at least one selected topic.");
+  }
+  if (normalizedRecipe.some(entry => entry.type === "mcq") && mcqBankIds.length === 0) {
+    throw new TypeError("MCQ activities require at least one selected bank.");
+  }
+
+  return deepFreeze({
+    version: STUDY_SESSION_VERSION,
+    sessionId: sessionId.trim(),
+    scope: {
+      topicIds: [...new Set(topicIds)],
+      mcqBankIds: [...new Set(mcqBankIds)]
+    },
+    recipeId: typeof recipe === "string" ? recipe : "custom",
+    recipe: normalizedRecipe,
+    rounds,
+    strategy,
+    seed: String(seed ?? sessionId),
+    generationProfile: { minimumSteps: minimumEquationSteps, disableFading: true },
+    options: { ...options }
+  });
+}
+
+function weightedPriority(random, masteryScore) {
+  const score = Number.isFinite(masteryScore)
+    ? Math.max(0, Math.min(1, masteryScore))
+    : 0.5;
+  const weight = Math.max(Number.EPSILON, 1 - score);
+  return -Math.log(Math.max(Number.MIN_VALUE, random())) / weight;
+}
+
+function reorderGroups(groups, masteryScores, seed) {
+  const random = createRandom(seed);
+  return groups
+    .map((group, index) => {
+      const score = group.items.reduce((sum, item) => {
+        const value = masteryScores?.[item.type];
+        return sum + (Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0.5);
+      }, 0) / group.items.length;
+      return { group, index, priority: weightedPriority(random, score) };
+    })
+    .sort((a, b) => a.priority - b.priority || a.index - b.index)
+    .map(entry => entry.group);
+}
+
+export function validateStudyPlan(plan) {
+  const generationProfile = plan?.generationProfile;
+  return Boolean(
+    plan && plan.version === STUDY_SESSION_VERSION &&
+    typeof plan.sessionId === "string" && plan.sessionId.trim().length > 0 &&
+    plan.scope && isIdList(plan.scope.topicIds) && isIdList(plan.scope.mcqBankIds) &&
+    isNormalizedRecipe(plan.recipe) &&
+    (plan.recipe.every(entry => entry.type === "mcq") || plan.scope.topicIds.length > 0) &&
+    (plan.recipe.every(entry => entry.type !== "mcq") || plan.scope.mcqBankIds.length > 0) &&
+    Number.isSafeInteger(plan.rounds) && plan.rounds > 0 &&
+    ["fixed", "adaptive"].includes(plan.strategy) &&
+    typeof plan.seed === "string" &&
+    generationProfile && Number.isSafeInteger(generationProfile.minimumSteps) &&
+    generationProfile.minimumSteps >= 1 && generationProfile.disableFading === true
+  );
+}
+
+export function materializeStudyQueue(plan, { masteryScores = {} } = {}) {
+  if (!validateStudyPlan(plan)) {
+    throw new TypeError("Unsupported Study plan.");
+  }
+  const random = createRandom(plan.seed);
+  const queue = [];
+  for (let round = 0; round < plan.rounds; round++) {
+    const bundleTopics = new Map();
+    const groups = [];
+    const groupById = new Map();
+
+    plan.recipe.forEach((entry, index) => {
+      const groupKey = recipeGroupKey(entry, index);
+      let group = groupById.get(groupKey);
+      if (!group) {
+        group = { id: groupKey, items: [], firstIndex: index };
+        groupById.set(groupKey, group);
+        groups.push(group);
+      }
+
+      let topicId = null;
+      let bankId = null;
+      let bundleId = null;
+      if (entry.type === "problem" || entry.type === "equation-selection") {
+        if (entry.bundle) {
+          bundleId = `${plan.sessionId}:round:${round + 1}:bundle:${entry.bundle}`;
+          if (!bundleTopics.has(bundleId)) {
+            bundleTopics.set(bundleId, plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)]);
+          }
+          topicId = bundleTopics.get(bundleId);
+        } else {
+          topicId = plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
+        }
+      } else {
+        bankId = plan.scope.mcqBankIds[Math.floor(random() * plan.scope.mcqBankIds.length)];
+      }
+
+      group.items.push({
+        activityId: `${plan.sessionId}:r${round + 1}:a${index + 1}`,
+        type: entry.type,
+        round: round + 1,
+        recipeIndex: index,
+        topicId,
+        bankId,
+        blockSize: entry.blockSize,
+        bundleId,
+        bundleRole: entry.bundleRole,
+        sequenceGroup: entry.sequenceGroup
+      });
+    });
+
+    const orderedGroups = plan.strategy === "adaptive"
+      ? reorderGroups(groups, masteryScores, `${plan.seed}:round:${round + 1}`)
+      : groups;
+    for (const group of orderedGroups) queue.push(...group.items);
+  }
+
+  return deepFreeze(queue);
+}
+
+export function createStudySessionState(plan, queue = materializeStudyQueue(plan), now = Date.now()) {
+  if (!Array.isArray(queue) || queue.length === 0) {
+    throw new TypeError("A Study session requires a non-empty materialized queue.");
+  }
+  const frozenQueue = deepFreeze(queue.map(item => ({ ...item })));
+  return {
+    version: STUDY_SESSION_VERSION,
+    plan,
+    queue: frozenQueue,
+    cursor: 0,
+    currentActivityState: null,
+    outcomes: [],
+    status: "active",
+    endReason: null,
+    createdAt: now,
+    updatedAt: now,
+    pausedAt: null,
+    endedAt: null
+  };
+}
+
+export function getCurrentStudyActivity(state) {
+  if (!state || state.status !== "active") return null;
+  return state.queue[state.cursor] || null;
+}
+
+export function checkpointStudyActivity(state, snapshot, now = Date.now()) {
+  if (!state || state.status !== "active") {
+    return { success: false, reason: "session_not_active", state };
+  }
+  return {
+    success: true,
+    state: { ...state, currentActivityState: snapshot ?? null, updatedAt: now }
+  };
+}
+
+export function pauseStudySession(state, now = Date.now()) {
+  if (!state || state.status !== "active") return { success: false, reason: "session_not_active", state };
+  return {
+    success: true,
+    state: { ...state, status: "paused", pausedAt: now, updatedAt: now }
+  };
+}
+
+export function resumeStudySession(state, now = Date.now()) {
+  if (!state || state.status !== "paused") return { success: false, reason: "session_not_paused", state };
+  return {
+    success: true,
+    state: { ...state, status: "active", pausedAt: null, updatedAt: now }
+  };
+}
+
+export function completeStudyActivity(state, result, now = Date.now()) {
+  if (!state || !result || !["completed", "skipped", "abandoned"].includes(result.status)) {
+    return { success: false, reason: "invalid_result", state };
+  }
+  if (state.outcomes.some(outcome => outcome.activityId === result.activityId)) {
+    return { success: true, duplicate: true, state };
+  }
+  if (state.status !== "active") {
+    return { success: false, reason: "session_not_active", state };
+  }
+  const current = state.queue[state.cursor];
+  if (!current) return { success: false, reason: "queue_exhausted", state };
+  if (result.activityId !== current.activityId || result.type !== current.type) {
+    return { success: false, reason: "activity_mismatch", state };
+  }
+
+  const normalized = {
+    ...result,
+    activityId: current.activityId,
+    type: current.type,
+    completedAt: Number.isFinite(result.completedAt) ? result.completedAt : now
+  };
+  const cursor = state.cursor + 1;
+  const finished = cursor >= state.queue.length;
+  return {
+    success: true,
+    duplicate: false,
+    state: {
+      ...state,
+      cursor,
+      currentActivityState: null,
+      outcomes: [...state.outcomes, normalized],
+      status: finished ? "ended" : state.status,
+      endReason: finished ? "completed" : state.endReason,
+      endedAt: finished ? now : null,
+      updatedAt: now
+    }
+  };
+}
+
+export function finishStudySession(state, now = Date.now()) {
+  if (!state || state.status === "ended") return { success: false, reason: "session_already_ended", state };
+  return {
+    success: true,
+    state: { ...state, status: "ended", endReason: "finished-early", endedAt: now, updatedAt: now }
+  };
+}
+
+export function restoreStudySession(state) {
+  if (!validateStudySessionState(state)) return { success: false, reason: "invalid_session" };
+  const restored = {
+    ...state,
+    plan: deepFreeze(state.plan),
+    queue: deepFreeze(state.queue.map(item => ({ ...item }))),
+    status: state.status === "ended" ? "ended" : "paused",
+    pausedAt: state.status === "ended" ? state.pausedAt : (state.pausedAt ?? Date.now())
+  };
+  return { success: true, state: restored };
+}
+
+function validateMaterializedQueue(plan, queue) {
+  const expectedLength = plan.recipe.length * plan.rounds;
+  if (!Array.isArray(queue) || queue.length !== expectedLength) return false;
+
+  const activityIds = new Set();
+  const recipeSlots = new Set();
+  const bundleTopics = new Map();
+  const groupMembers = new Map();
+  plan.recipe.forEach((entry, index) => {
+    const key = recipeGroupKey(entry, index);
+    if (!groupMembers.has(key)) groupMembers.set(key, []);
+    groupMembers.get(key).push(index);
+  });
+
+  let activeBlockKey = null;
+  let activeGroupKey = null;
+  let activeBlockIndices = [];
+  const closedBlocks = new Set();
+  let lastRound = 0;
+  const closeBlock = () => {
+    if (activeBlockKey === null) return true;
+    const expectedIndices = groupMembers.get(activeGroupKey) || [];
+    if (activeBlockIndices.length !== expectedIndices.length ||
+        activeBlockIndices.some((value, index) => value !== expectedIndices[index])) return false;
+    closedBlocks.add(activeBlockKey);
+    return true;
+  };
+
+  for (const [position, item] of queue.entries()) {
+    if (!item || typeof item.activityId !== "string" || activityIds.has(item.activityId) ||
+        !STUDY_ACTIVITY_TYPES.includes(item.type) ||
+        !Number.isSafeInteger(item.round) || item.round < 1 || item.round > plan.rounds ||
+        item.round < lastRound ||
+        !Number.isSafeInteger(item.recipeIndex) || item.recipeIndex < 0 ||
+        item.recipeIndex >= plan.recipe.length) return false;
+
+    const recipeEntry = plan.recipe[item.recipeIndex];
+    if (recipeEntry.type !== item.type ||
+        item.activityId !== `${plan.sessionId}:r${item.round}:a${item.recipeIndex + 1}` ||
+        item.blockSize !== recipeEntry.blockSize ||
+        item.bundleRole !== recipeEntry.bundleRole ||
+        item.sequenceGroup !== recipeEntry.sequenceGroup) return false;
+
+    const expectedBundleId = recipeEntry.bundle && item.type !== "mcq"
+      ? `${plan.sessionId}:round:${item.round}:bundle:${recipeEntry.bundle}`
+      : null;
+    if (item.bundleId !== expectedBundleId) return false;
+
+    if (plan.strategy === "fixed") {
+      const expectedRound = Math.floor(position / plan.recipe.length) + 1;
+      const expectedRecipeIndex = position % plan.recipe.length;
+      if (item.round !== expectedRound || item.recipeIndex !== expectedRecipeIndex) return false;
+    }
+
+    const slot = `${item.round}:${item.recipeIndex}`;
+    if (recipeSlots.has(slot)) return false;
+
+    if (item.type === "mcq") {
+      if (!plan.scope.mcqBankIds.includes(item.bankId) || item.topicId !== null) return false;
+    } else {
+      if (!plan.scope.topicIds.includes(item.topicId) || item.bankId !== null) return false;
+    }
+
+    if (item.bundleId) {
+      if (bundleTopics.has(item.bundleId) && bundleTopics.get(item.bundleId) !== item.topicId) return false;
+      bundleTopics.set(item.bundleId, item.topicId);
+    }
+
+    const groupKey = recipeGroupKey(recipeEntry, item.recipeIndex);
+    const blockKey = `${item.round}:${groupKey}`;
+    if (blockKey !== activeBlockKey) {
+      if (!closeBlock() || closedBlocks.has(blockKey)) return false;
+      activeBlockKey = blockKey;
+      activeGroupKey = groupKey;
+      activeBlockIndices = [];
+    }
+    activeBlockIndices.push(item.recipeIndex);
+
+    if (item.round > lastRound) lastRound = item.round;
+    activityIds.add(item.activityId);
+    recipeSlots.add(slot);
+  }
+
+  return closeBlock() && recipeSlots.size === expectedLength;
+}
+
+export function validateStudySessionState(state) {
+  if (!state || state.version !== STUDY_SESSION_VERSION ||
+      !validateStudyPlan(state.plan) ||
+      !validateMaterializedQueue(state.plan, state.queue) ||
+      !Number.isSafeInteger(state.cursor) || state.cursor < 0 || state.cursor > state.queue.length ||
+      !Array.isArray(state.outcomes) ||
+      !["active", "paused", "ended"].includes(state.status) ||
+      state.outcomes.length !== state.cursor) return false;
+
+  if (state.status === "active" && state.cursor >= state.queue.length) return false;
+  if (state.status === "ended" &&
+      !["completed", "finished-early"].includes(state.endReason)) return false;
+  if (state.status !== "ended" && state.endReason !== null) return false;
+
+  return state.outcomes.every((outcome, index) =>
+    outcome && outcome.activityId === state.queue[index]?.activityId &&
+    outcome.type === state.queue[index]?.type &&
+    ["completed", "skipped", "abandoned"].includes(outcome.status)
+  );
+}
+
+export function saveStudySession(state, storage = globalThis.localStorage) {
+  if (!validateStudySessionState(state)) {
+    return { success: false, reason: "invalid_session" };
+  }
+  try {
+    storage.setItem(STUDY_SESSION_STORAGE_KEY, JSON.stringify(state));
+    return { success: true };
+  } catch (error) {
+    return { success: false, reason: "storage_write_failed", error };
+  }
+}
+
+export function loadStudySession(storage = globalThis.localStorage) {
+  try {
+    const raw = storage.getItem(STUDY_SESSION_STORAGE_KEY);
+    if (!raw) return { success: false, reason: "no_session" };
+    const parsed = JSON.parse(raw);
+    return restoreStudySession(parsed);
+  } catch (error) {
+    return { success: false, reason: "storage_read_failed", error };
+  }
+}
+
+export function clearStudySession(storage = globalThis.localStorage) {
+  try {
+    storage.removeItem(STUDY_SESSION_STORAGE_KEY);
+    return { success: true };
+  } catch (error) {
+    return { success: false, reason: "storage_clear_failed", error };
+  }
+}

@@ -1,0 +1,305 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  createStudyPlan,
+  materializeStudyQueue,
+  createStudySessionState,
+  getCurrentStudyActivity,
+  checkpointStudyActivity,
+  pauseStudySession,
+  resumeStudySession,
+  completeStudyActivity,
+  finishStudySession,
+  restoreStudySession,
+  validateStudySessionState,
+  saveStudySession,
+  loadStudySession,
+  clearStudySession,
+  STUDY_SESSION_STORAGE_KEY
+} from "../src/core/study_session.js";
+
+test("recipe rounds materialize exact counts, stable IDs, and shared linked-bundle sources", () => {
+  const plan = createStudyPlan({
+    sessionId: "session-linked",
+    topicIds: ["topic-a", "topic-b"],
+    mcqBankIds: ["bank-a"],
+    recipe: "recall-choose-apply",
+    rounds: 2,
+    seed: "fixed-seed"
+  });
+  const queue = materializeStudyQueue(plan);
+  assert.equal(queue.length, 6);
+  assert.equal(new Set(queue.map(item => item.activityId)).size, 6);
+  assert.deepEqual(queue.slice(0, 3).map(item => item.type), ["mcq", "equation-selection", "problem"]);
+  assert.equal(queue[1].bundleId, queue[2].bundleId);
+  assert.equal(queue[1].topicId, queue[2].topicId);
+  assert.equal(queue[4].bundleId, queue[5].bundleId);
+  assert.equal(queue[4].topicId, queue[5].topicId);
+  assert.equal(Object.isFrozen(queue), true);
+  assert.equal(Object.isFrozen(queue[0]), true);
+});
+
+test("adaptive ordering is seeded, preserves quotas, and keeps grouped lesson order intact", () => {
+  const plan = createStudyPlan({
+    sessionId: "session-adaptive",
+    topicIds: ["topic-a"],
+    mcqBankIds: ["bank-a"],
+    recipe: [
+      { type: "problem" },
+      { type: "mcq", blockSize: 3 },
+      { type: "equation-selection", bundle: "scenario", bundleRole: "choose" },
+      { type: "problem", bundle: "scenario", bundleRole: "apply" }
+    ],
+    rounds: 4,
+    strategy: "adaptive",
+    seed: "same-seed"
+  });
+  const first = materializeStudyQueue(plan, { masteryScores: { problem: 0.9, mcq: 0.1, "equation-selection": 0.2 } });
+  const second = materializeStudyQueue(plan, { masteryScores: { problem: 0.9, mcq: 0.1, "equation-selection": 0.2 } });
+  assert.deepEqual(first, second);
+  assert.equal(first.length, 16);
+  assert.equal(first.filter(item => item.type === "problem").length, 8);
+  assert.equal(first.filter(item => item.type === "mcq").length, 4);
+  assert.equal(first.filter(item => item.type === "equation-selection").length, 4);
+  for (let index = 0; index < first.length; index++) {
+    const item = first[index];
+    if (item.bundleRole === "choose") {
+      const apply = first.find(candidate => candidate.bundleId === item.bundleId && candidate.bundleRole === "apply");
+      assert.ok(apply);
+      assert.ok(first.indexOf(item) < first.indexOf(apply));
+    }
+  }
+});
+
+test("linked groups cannot be declared non-contiguously", () => {
+  assert.throws(() => createStudyPlan({
+    sessionId: "session-bad-recipe",
+    topicIds: ["topic-a"],
+    mcqBankIds: ["bank-a"],
+    recipe: [
+      { type: "equation-selection", sequenceGroup: "lesson" },
+      { type: "mcq" },
+      { type: "problem", sequenceGroup: "lesson" }
+    ]
+  }), /must be contiguous/);
+});
+
+test("final activity completion callbacks remain idempotent after the session ends", () => {
+  const plan = createStudyPlan({
+    sessionId: "session-final-dedupe",
+    topicIds: ["topic-a"],
+    recipe: "problem-focus"
+  });
+  const state = createStudySessionState(plan);
+  const current = getCurrentStudyActivity(state);
+  const result = { activityId: current.activityId, type: current.type, status: "completed" };
+  const ended = completeStudyActivity(state, result).state;
+  assert.equal(ended.status, "ended");
+  const replay = completeStudyActivity(ended, result);
+  assert.equal(replay.success, true);
+  assert.equal(replay.duplicate, true);
+  assert.equal(replay.state.outcomes.length, 1);
+});
+
+test("snapshot validation rejects queue edits that violate the frozen recipe", () => {
+  const plan = createStudyPlan({
+    sessionId: "session-queue-integrity",
+    topicIds: ["topic-a"],
+    mcqBankIds: ["bank-a"],
+    recipe: "balanced-mix"
+  });
+  const state = createStudySessionState(plan);
+  const tampered = {
+    ...state,
+    queue: state.queue.map((item, index) =>
+      index === 0 ? { ...item, topicId: "not-in-scope" } : item
+    )
+  };
+  assert.equal(validateStudySessionState(tampered), false);
+});
+
+test("pause, checkpoint, restore, and resume preserve the exact current activity", () => {
+  const plan = createStudyPlan({
+    sessionId: "session-resume",
+    topicIds: ["topic-a"],
+    mcqBankIds: ["bank-a"],
+    recipe: "balanced-mix"
+  });
+  const queue = materializeStudyQueue(plan);
+  let state = createStudySessionState(plan, queue, 100);
+  const current = getCurrentStudyActivity(state);
+  assert.equal(current.activityId, queue[0].activityId);
+
+  state = checkpointStudyActivity(state, { answeredStepIds: ["step-1"] }, 110).state;
+  state = pauseStudySession(state, 120).state;
+  const restored = restoreStudySession(state);
+  assert.equal(restored.success, true);
+  assert.equal(restored.state.status, "paused");
+  assert.deepEqual(restored.state.currentActivityState, { answeredStepIds: ["step-1"] });
+  assert.equal(getCurrentStudyActivity(restored.state), null);
+
+  const resumed = resumeStudySession(restored.state, 130);
+  assert.equal(resumed.success, true);
+  assert.equal(getCurrentStudyActivity(resumed.state).activityId, current.activityId);
+});
+
+test("activity completion is idempotent and cursor advancement is ordered", () => {
+  const plan = createStudyPlan({
+    sessionId: "session-complete",
+    topicIds: ["topic-a"],
+    mcqBankIds: ["bank-a"],
+    recipe: "problem-focus",
+    rounds: 2
+  });
+  let state = createStudySessionState(plan);
+  const first = getCurrentStudyActivity(state);
+  const result = { activityId: first.activityId, type: first.type, status: "completed", metrics: { answered: 2 } };
+  const completed = completeStudyActivity(state, result, 200);
+  assert.equal(completed.success, true);
+  state = completed.state;
+  assert.equal(state.cursor, 1);
+  assert.equal(completeStudyActivity(state, result, 210).duplicate, true);
+  assert.equal(state.outcomes.length, 1);
+
+  const second = getCurrentStudyActivity(state);
+  state = completeStudyActivity(state, {
+    activityId: second.activityId,
+    type: second.type,
+    status: "skipped"
+  }, 220).state;
+  assert.equal(state.status, "ended");
+  assert.equal(state.endReason, "completed");
+  assert.equal(state.outcomes[1].status, "skipped");
+  assert.equal(validateStudySessionState(state), true);
+});
+
+test("early finish preserves partial outcomes and leaves remaining queue untouched", () => {
+  const plan = createStudyPlan({
+    sessionId: "session-early-end",
+    topicIds: ["topic-a"],
+    mcqBankIds: ["bank-a"],
+    recipe: "balanced-mix"
+  });
+  let state = createStudySessionState(plan);
+  const current = getCurrentStudyActivity(state);
+  state = completeStudyActivity(state, {
+    activityId: current.activityId,
+    type: current.type,
+    status: "abandoned"
+  }).state;
+  state = finishStudySession(state, 300).state;
+  assert.equal(state.status, "ended");
+  assert.equal(state.endReason, "finished-early");
+  assert.equal(state.cursor, 1);
+  assert.equal(state.outcomes.length, 1);
+  assert.equal(state.queue.length - state.cursor, 2);
+});
+
+test("storage round-trip restores paused and preserves a last-known-good snapshot on write failure", () => {
+  const plan = createStudyPlan({
+    sessionId: "session-storage",
+    topicIds: ["topic-a"],
+    mcqBankIds: ["bank-a"],
+    recipe: "problem-focus"
+  });
+  const state = createStudySessionState(plan);
+  const values = new Map();
+  const storage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: key => values.delete(key)
+  };
+  assert.equal(saveStudySession(state, storage).success, true);
+  const raw = values.get(STUDY_SESSION_STORAGE_KEY);
+  const loaded = loadStudySession(storage);
+  assert.equal(loaded.success, true);
+  assert.equal(loaded.state.status, "paused");
+
+  const failingStorage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: () => { throw new Error("quota exceeded"); },
+    removeItem: key => values.delete(key)
+  };
+  const failed = saveStudySession({ ...state, updatedAt: 999 }, failingStorage);
+  assert.equal(failed.success, false);
+  assert.equal(values.get(STUDY_SESSION_STORAGE_KEY), raw);
+  assert.equal(clearStudySession(storage).success, true);
+  assert.equal(loadStudySession(storage).reason, "no_session");
+});
+
+
+test("plan restoration rejects a missing or invalid hard generation profile", () => {
+  const plan = createStudyPlan({
+    sessionId: "session-generation-profile",
+    topicIds: ["topic-a"],
+    recipe: "equation-selection",
+    minimumEquationSteps: 3
+  });
+  const state = createStudySessionState(plan);
+  assert.equal(validateStudySessionState(state), true);
+  for (const generationProfile of [
+    undefined,
+    { minimumSteps: 0, disableFading: true },
+    { minimumSteps: 3, disableFading: false }
+  ]) {
+    const tampered = {
+      ...state,
+      plan: { ...state.plan, generationProfile }
+    };
+    assert.equal(validateStudySessionState(tampered), false);
+  }
+});
+
+test("fixed queue restoration preserves exact recipe order and linked bundle projection", () => {
+  const plan = createStudyPlan({
+    sessionId: "session-fixed-queue-integrity",
+    topicIds: ["topic-a", "topic-b"],
+    mcqBankIds: ["bank-a"],
+    recipe: "recall-choose-apply"
+  });
+  const state = createStudySessionState(plan);
+  assert.equal(validateStudySessionState(state), true);
+
+  const missingBundle = {
+    ...state,
+    queue: state.queue.map((item, index) =>
+      index === 1 ? { ...item, bundleId: null } : item
+    )
+  };
+  assert.equal(validateStudySessionState(missingBundle), false);
+
+  const alteredRole = {
+    ...state,
+    queue: state.queue.map((item, index) =>
+      index === 1 ? { ...item, bundleRole: "apply" } : item
+    )
+  };
+  assert.equal(validateStudySessionState(alteredRole), false);
+
+  const reordered = {
+    ...state,
+    queue: [state.queue[1], state.queue[0], ...state.queue.slice(2)]
+  };
+  assert.equal(validateStudySessionState(reordered), false);
+});
+
+test("adaptive queue restoration rejects a split linked lesson group", () => {
+  const plan = createStudyPlan({
+    sessionId: "session-adaptive-group-integrity",
+    topicIds: ["topic-a"],
+    mcqBankIds: ["bank-a"],
+    strategy: "adaptive",
+    recipe: [
+      { type: "mcq", blockSize: 2, sequenceGroup: "lesson" },
+      { type: "equation-selection", bundle: "scenario", bundleRole: "choose", sequenceGroup: "lesson" },
+      { type: "problem", bundle: "scenario", bundleRole: "apply", sequenceGroup: "lesson" },
+      { type: "problem" }
+    ]
+  });
+  const state = createStudySessionState(plan);
+  const linked = state.queue.filter(item => item.sequenceGroup === "lesson");
+  const independent = state.queue.find(item => item.sequenceGroup === null);
+  const splitQueue = [linked[0], independent, ...linked.slice(1)];
+  assert.equal(validateStudySessionState(state), true);
+  assert.equal(validateStudySessionState({ ...state, queue: splitQueue }), false);
+});
