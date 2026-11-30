@@ -235,6 +235,7 @@ export function getMcqStudySnapshot() {
     studyBatchSize,
     studyTimerSeconds,
     remainingSeconds: mcqTimer.getRemainingSeconds(),
+    elapsedSeconds: mcqTimer.getElapsedSeconds(),
     sessionItems: sessionItems.map(item => ({
       setId: item.setId,
       questionId: item.item?.id,
@@ -283,6 +284,7 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete) {
     resumeTimerOnUnpause = isTimerEnabled();
   }
   mcqTimer.beginSession();
+  mcqTimer.setElapsedSeconds(snapshot.elapsedSeconds);
   renderMcqShell();
   document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
 }
