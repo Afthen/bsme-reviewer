@@ -537,6 +537,40 @@ test("newer device snapshots supersede stale imports without losing newer progre
   assert.equal(getMasteryDetails(easy, topic).attempts, 2);
 });
 
+test("pre-equation-selection version-5 snapshots import without optional source metadata", () => {
+  const topic = { id: "legacy_v5_equation_selection_topic", equations: [easy] };
+  reset([topic]);
+  recordAttempt(easy, true, topic.id);
+  const expected = getMasteryDetails(easy, topic);
+  const legacyV5 = JSON.parse(exportMasteryJSON());
+
+  // Reproduce a v5 snapshot written before equation-selection metadata existed.
+  for (const shard of Object.values(legacyV5.masteryReplicas)) {
+    for (const record of Object.values(shard.records)) {
+      delete record.equationSelectionAttempts;
+      delete record.equationSelectionSuccesses;
+      delete record.equationSelectionFailures;
+      delete record.processedEventIds;
+    }
+  }
+
+  localStorage.clear();
+  loadMastery();
+  assert.equal(importMasteryJSON(JSON.stringify(legacyV5)).success, true);
+  const restored = getMasteryDetails(easy, topic);
+  assert.equal(restored.attempts, expected.attempts);
+  assert.equal(restored.score, expected.score);
+  assert.equal(restored.equationSelectionAttempts, 0);
+
+  assert.equal(recordEquationSelectionAttempt(easy, true, {
+    eventId: "study:legacy-v5-compat:activity-1:attempt-1:eq_easy"
+  }), true);
+  const afterNewEvidence = getMasteryDetails(easy, topic);
+  assert.equal(afterNewEvidence.attempts, expected.attempts + 1);
+  assert.equal(afterNewEvidence.equationSelectionAttempts, 1);
+  assert.equal(afterNewEvidence.equationSelectionSuccesses, 1);
+});
+
 test("malformed version-5 imports are rejected without mutating local mastery", () => {
   const topic = { id: "portable_atomic_topic", equations: [easy] };
   reset([topic]);
