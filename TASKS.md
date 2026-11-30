@@ -13,7 +13,7 @@ Keep this board short and scannable. Detailed design, investigation, and history
 
 ## User task inbox
 <!-- Read at every resumed session and immediately after every micro-task. Process entries, then remove them and preserve the result below. -->
-Add a UI contrast checker. Because the buttons for the study mode is white and the text is also white. Also the dark mode setting/button is not present. Is it automatic for when the device dark mode setting changes? I think there should be a button somewhere. Also let's make the black 5%. 
+_Empty — latest batch processed 2026-12-01._ 
 
 ## Priority order
 
@@ -24,7 +24,7 @@ Add a UI contrast checker. Because the buttons for the study mode is white and t
 | 5 | CI-003 — Unified Study experience | DONE | PR #91 merged; exact full CI and post-merge main CI/Pages passed |
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
-| 5c | CI-013 — Unit-conversion activity | IN PROGRESS | PR #92; separate mastery ledger approved; implement ledger and complete Study integration |
+| 5c | CI-013 — Unit-conversion activity | IN PROGRESS | PR #92; separate mastery ledger implemented; exact-head full verification pending |
 | 4 | CI-004 — Whole-app performance | WAITING | Begin after all priority-5 Study activities, including unit conversion, are complete |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
@@ -33,7 +33,7 @@ Add a UI contrast checker. Because the buttons for the study mode is white and t
 - PR #92 exact-head full CI is pending after ready-for-review; targeted CI #46475770168 passed.
 
 ## Blocked
-- None.
+- **CI-015 color target:** what does “make the black 5%” mean: use 5% black as a tint/overlay, set black text to 5% opacity, or something else? UI contrast checker and system-aware theme control can proceed independently.
 
 ## Done
 - **CI-001:** retained branch audit completed; stale branches were not revived.
