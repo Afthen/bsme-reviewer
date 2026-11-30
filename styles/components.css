@@ -485,3 +485,14 @@ aside.open { transform: translateX(0); }
   font-size: 0.7rem;
 }
 .topic-mastery-actions { display: flex; align-items: center; gap: 0.35rem; }
+
+
+/* Quiet, rounded interaction surfaces inspired by ChatGPT. */
+.btn, .dropdown-toggle, .menu-mini-btn, .solution-toggle-all, .btn-generate-next, .carousel-nav-btn {
+  border-radius: .7rem;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.btn { padding: .42rem .78rem; border-color: transparent; }
+.btn:hover { background: var(--card); color: var(--text); }
+.dropdown-toggle { background: var(--panel); border-color: var(--border-subtle); font-weight: 500; }
+aside { background: var(--panel); border-right-color: var(--border-subtle); box-shadow: 8px 0 28px rgba(0,0,0,.18); }

@@ -33,6 +33,7 @@ const RAW_BASE_UNITS = {
   "gram_force":     { baseScale: 0.001 * 9.80665, symbol: "g_f", aliases: ["gf"], texRender: { mode: "subscript-text", symbol: "g", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", forceBridge: { lengthUnit: "meter" } },
   "pound_mass":     { baseScale: 0.45359237, symbol: "lb_m", aliases: [{ token: "lb", dimensions: [DIMENSIONS.MASS, DIMENSIONS.MASS_FLOW, DIMENSIONS.DENSITY, DIMENSIONS.SPECIFIC_ENERGY, DIMENSIONS.SPECIFIC_CONSUMPTION] }, "lbm", { token: "klbm", prefix: "kilo" }, { token: "klb_m", prefix: "kilo" }], prefixes: "k", texRender: { mode: "subscript-text", symbol: "lb", subscript: "m" }, dimMap: { M: 1 }, forceCompanion: "pound_force" },
   "pound_force":    { baseScale: 0.45359237 * 9.80665, symbol: "lb_f", aliases: ["lb", "lbf", { token: "kip", prefix: "kilo" }, { token: "kips", prefix: "kilo" }, { token: "klb", prefix: "kilo" }, { token: "klbf", prefix: "kilo" }, { token: "klb_f", prefix: "kilo" }], prefixes: "k", texRender: { mode: "subscript-text", symbol: "lb", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "pound_mass", forceBridge: { lengthUnit: "foot", alternateLengthUnits: ["inch"] } },
+  "grain":          { baseScale: 0.45359237 / 7000, symbol: "gr", aliases: ["grain", "grn"], dimMap: { M: 1 } },
   "kilogram_force": { baseScale: 9.80665, symbol: "kg_f", aliases: ["kgf"], texRender: { mode: "subscript-text", symbol: "kg", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", massCompanionPrefix: "kilo", forceBridge: { lengthUnit: "meter" } },
   "newton":         { baseScale: 1.0, symbol: "N", prefixes: "mkMG", dimMap: { M: 1, L: 1, T: -2 }, decompositions: [{ unit: "kg*m/s^2", rank: 3 }] },
   "meter":          { baseScale: 1.0, symbol: "m", prefixes: "pnumckdMG", dimMap: { L: 1 } },
@@ -481,7 +482,8 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "lb_f/in^2", tokens: 2 },
       { unit: "psf", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "lb_f/ft^2"  },
       { unit: "lb_f/ft^2", tokens: 2 },
-      { unit: "ksi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "kip/in^2"  }
+      { unit: "ksi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "kip/in^2"  },
+      { unit: "ksf", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "kip/ft^2" }
     ])
   }),
   Object.freeze({
@@ -490,7 +492,8 @@ const UNIT_FORM_PROFILES = Object.freeze([
     units: Object.freeze([
       { unit: "psi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "lb_f/in^2", tokens: 2 },
-      { unit: "ksi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+      { unit: "ksi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "ksf", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "kip/ft^2" }
     ])
   }),
   Object.freeze({
@@ -540,7 +543,8 @@ const UNIT_FORM_PROFILES = Object.freeze([
     system: "US",
     dimension: DIMENSIONS.MASS,
     units: Object.freeze([
-      { unit: "lb_m", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+      { unit: "lb_m", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "gr", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
     ])
   }),
   Object.freeze({

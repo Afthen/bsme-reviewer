@@ -13,7 +13,7 @@ import {
   getCategories, ENTRY_BY_ID, composeUnit, chipsFromUnit, buildConversion,
   isRegisteredUnitChoice, canComposeUnit, getCategoriesForComposition, getAllowedPowersForChip
 } from "../src/core/unit_catalog.js";
-import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE, targetLabel } from "../src/core/dimensions.js";
+import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE, targetLabel, DIMENSIONS } from "../src/core/dimensions.js";
 import { generateProblem } from "../src/core/problem_gen.js";
 import { loadAllTopics } from "../src/topics/index.js";
 import { evalLatexMathToNumber, validateStatementLatex } from "./latex_oracle.js";
@@ -312,4 +312,15 @@ test("Identity conversions do not bypass the registered target-choice boundary",
   assert.equal(result.reason, "Target is not a registered unit choice");
   assert.equal(buildConversion("N", "N", 1).ok, true,
     "registered identity conversions remain valid");
+});
+
+
+test("US customary standards and mixed-unit ratios resolve through the shared registry", () => {
+  assert.ok(Math.abs(convertUnitValue(7000, "gr", "lb_m", DIMENSIONS.MASS) - 1) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "ksi", "kip/in^2", DIMENSIONS.PRESSURE) - 1) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "ksf", "kip/ft^2", DIMENSIONS.PRESSURE) - 1) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "kg/kg", "gr/lbm") - 7000) < 1e-8);
+  assert.ok(isDimEqual(getUnitAtomBag("klbm", DIMENSIONS.MASS).dimMap, getUnitAtomBag("lb_m", DIMENSIONS.MASS).dimMap));
+  assert.ok(!isDimEqual(getUnitAtomBag("klbm", DIMENSIONS.MASS).dimMap, getUnitAtomBag("kip", DIMENSIONS.FORCE).dimMap),
+    "klbm is mass and kip is force; the registry must not conflate them");
 });

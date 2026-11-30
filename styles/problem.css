@@ -213,3 +213,15 @@ input[type="number"]::-webkit-inner-spin-button {
   padding-top: 0.45rem;
   border-top: 1px solid var(--border-subtle);
 }
+
+
+.step-ans-input.state-partial {
+  border-color: var(--warning) !important;
+  color: var(--warning) !important;
+  background: rgba(229, 169, 79, .10);
+  box-shadow: 0 0 0 1px rgba(229, 169, 79, .12);
+}
+.solution-item { border-radius: .75rem; border-color: var(--border-subtle); }
+.solution-summary { padding: .72rem .95rem; }
+.solution-body { background: var(--panel); }
+.solution-math-display { border-radius: .55rem; }

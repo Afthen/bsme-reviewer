@@ -1,16 +1,16 @@
 :root {
-  --bg: #141517;
-  --panel: #1a1b1e;
-  --card: #202124;
-  --border: #2e3035;
-  --border-subtle: #25262a;
-  --text: #e4e5e7;
-  --text-muted: #909296;
-  --text-dim: #606266;
-  --accent-math: #93c5fd;
-  --success: #22c55e;
-  --danger: #ef4444;
-  --warning: #f59e0b;
+  --bg: #212121;
+  --panel: #171717;
+  --card: #2f2f2f;
+  --border: #414141;
+  --border-subtle: #343434;
+  --text: #ececec;
+  --text-muted: #b4b4b4;
+  --text-dim: #8e8e8e;
+  --accent-math: #a7c7ff;
+  --success: #62b58a;
+  --danger: #f47777;
+  --warning: #e5a94f;
   --font-base: 0.95rem;
 }
 
@@ -77,3 +77,13 @@ main {
   .header-actions { justify-content: center; flex-wrap: wrap; gap: 0.35rem; }
   main { padding: 1.25rem 0.75rem 3rem; }
 }
+
+
+/* ChatGPT-inspired shell; mastery temperature colors remain independent. */
+header { min-height: 3.5rem; padding: .55rem 1rem; background: var(--bg); border-bottom-color: transparent; }
+.workspace { min-height: 0; }
+main { max-width: 1040px; padding: 2rem clamp(1rem, 3vw, 2.25rem) 3rem; }
+.article-container { max-width: 820px; gap: 1.6rem; }
+.panel-view.active { animation: reviewer-view-in 160ms ease-out; }
+@keyframes reviewer-view-in { from { opacity: .88; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent-math) 75%, transparent); outline-offset: 2px; }
