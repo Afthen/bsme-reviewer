@@ -53,6 +53,5 @@ export function lookupLewisFormFactor(pressureAngleDeg, formativeTeeth) {
   }
 
   // Beyond the final finite entry, use the tabulated rack limit.
-  const last = table[table.length - 1][1];
-  return pressureAngleDeg === 14.5 ? 0.390 : 0.484;
+  return Number(pressureAngleDeg) === 14.5 ? 0.390 : 0.484;
 }
