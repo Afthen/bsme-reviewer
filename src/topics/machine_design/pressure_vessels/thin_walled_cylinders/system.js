@@ -1,6 +1,9 @@
 /**
- * Thin-walled cylindrical vessel ground truth, calculated canonically in SI.
- * US output is a representation projection; the physical model is shared.
+ * Thin-walled cylindrical vessel ground truth.
+ *
+ * The SI and US cases retain their own source dimensions, pressure, and
+ * material inputs. US inputs are normalized at the boundary; the shared
+ * cylinder model is evaluated in canonical SI before output projection.
  */
 import { THIN_WALLED_CYLINDERS_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
@@ -16,15 +19,30 @@ const US_UNITS = Object.freeze({
 });
 
 export function createThinWalledCylindersSystem({ sys = "SI" } = {}) {
-  const E = 200.0; // GPa, ASTM A516 Grade 70
-  const nu = 0.30;
-  const S_y = 260.0; // MPa
-  const D_i = 2000.0; // mm
-  const t = 12.0; // mm
-  const c_a = 3.0; // mm
-  const L = 6000.0; // mm
-  const p_i = 1.8; // MPa
+  const isUS = sys === "US";
+  const source = isUS
+    ? {
+        E: convertUnitValue(29000, "ksi", "GPa"),
+        nu: 0.30,
+        S_y: convertUnitValue(38, "ksi", "MPa"),
+        D_i: convertUnitValue(72, "in", "mm"),
+        t: convertUnitValue(0.50, "in", "mm"),
+        c_a: convertUnitValue(0.125, "in", "mm"),
+        L: convertUnitValue(240, "in", "mm"),
+        p_i: convertUnitValue(300, "psi", "MPa")
+      }
+    : {
+        E: 200,
+        nu: 0.30,
+        S_y: 260,
+        D_i: 2000,
+        t: 12,
+        c_a: 3,
+        L: 6000,
+        p_i: 1.8
+      };
 
+  const { E, nu, S_y, D_i, t, c_a, L, p_i } = source;
   const r_i = D_i / 2;
   const r_o = r_i + t;
   const D_o = 2 * r_o;
@@ -35,7 +53,7 @@ export function createThinWalledCylindersSystem({ sys = "SI" } = {}) {
   const sigma_L = (p_i * r_i) / (2 * t);
   const tau_max_in = (sigma_h - sigma_L) / 2;
   const tau_max = sigma_h / 2;
-  const F_L = convertUnitValue(p_i * Math.PI * (r_i ** 2), "N", "kN");
+  const F_L = convertUnitValue(p_i * Math.PI * r_i ** 2, "N", "kN");
 
   const E_MPa = convertUnitValue(E, "GPa", "MPa");
   const delta_D = (D_i * (sigma_h - nu * sigma_L)) / E_MPa;
@@ -43,9 +61,11 @@ export function createThinWalledCylindersSystem({ sys = "SI" } = {}) {
   const n_s = S_y / sigma_h;
   const sigma_allow = S_y / n_s;
 
-  return projectTopicSystem(THIN_WALLED_CYLINDERS_VARS_DB, {
+  const values = {
     D_i, D_o, D_m, r_i, r_o, t, L, c_a, t_nom, p_i,
     sigma_h, sigma_L, tau_max_in, tau_max, F_L,
     E, nu, delta_D, delta_L, S_y, n_s, sigma_allow
-  }, sys, US_UNITS);
+  };
+
+  return projectTopicSystem(THIN_WALLED_CYLINDERS_VARS_DB, values, sys, US_UNITS);
 }
