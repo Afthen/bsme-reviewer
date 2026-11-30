@@ -29,14 +29,15 @@ The generated-problem curriculum focuses on Mechanical Engineering subjects, inc
 
 ## Unified Study session
 
-- The top-level Study mode offers quick learning-path presets: Balanced, Recall → Choose → Apply, Problem Focus, Equation Identification, and MCQ Focus.
+- The top-level Study mode offers quick learning-path presets: Balanced, Recall → Choose → Apply, Problem Focus, Equation Identification, Unit Conversion, and MCQ Focus.
 - A versioned Study plan captures selected topic IDs, MCQ bank IDs, recipe, round count, and deterministic seed. The materialized activity queue and cursor are persisted separately from activity data.
 - Activity adapters dispatch to the existing problem view, MCQ Study workflow, and symbolic equation-path validator. The standalone Problems and MCQ modes remain available.
 - Problem-solving completion requires all visible solution steps to be answered; a learner may explicitly skip an activity or end the session.
 - Equation identification presents givens, targets, and candidate relations in dependency order. The symbolic validator accepts any valid path, rejects inapplicable/redundant choices, and never needs the numeric solution to assess the path.
 - Equation-identification success/failure evidence and work exposure use the approved `phi(-2)` weight. Numerical problem-solving remains full weight. MCQ question mastery remains independent.
+- Unit conversion uses only registered unit choices and canonical conversion semantics, including affine temperature point/delta rules. Its mastery ledger is keyed by physical dimension and quantity kind and remains independent of formula and MCQ mastery.
 - The session summary reports activity counts and MCQ accuracy without averaging unlike mastery domains.
-- Interrupted sessions preserve problem state, equation-path selections, and MCQ question projections/answers. MCQ restoration revalidates source fingerprints against the current bank.
+- Interrupted sessions preserve problem state, equation-path selections, unit-conversion answer/attempt state, and MCQ question projections/answers. MCQ restoration revalidates source fingerprints against the current bank.
 
 ## Data flow and persistence
 
