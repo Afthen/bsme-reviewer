@@ -103,10 +103,13 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     const inputWrap = document.createElement("div");
     inputWrap.className = "step-input-wrap";
     const input = document.createElement("input");
-    input.type = "number";
+    input.type = "text";
     input.inputMode = "decimal";
+    input.autocomplete = "off";
     input.className = "step-ans-input";
     input.placeholder = "Enter value...";
+    input.title = "To label a different quantity, enter its symbol followed by = and the value.";
+    input.setAttribute("aria-label", "Answer for " + (activeProblem.system._displayNames?.[step.targetVar] || meta.name || step.targetVar));
 
     const isSciStep = Boolean(
       activeProblem.sciVars?.has(step.targetVar) ||
@@ -284,11 +287,21 @@ function compoundRatioCandidates(targetUnit, references) {
 /** Parse a numeric answer with an optional unit expression. */
 export function parseAnswerInput(raw) {
   const normalized = String(raw ?? "").trim().replace(/(\d)\s+(?=\d)/g, "$1");
-  const match = normalized.match(/^([+-]?(?:\d+(?:,\d{3})*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(.*?)$/);
+  const numberPattern = String.raw`([+-]?(?:\d+(?:,\d{3})*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)`;
+  const variablePattern = new RegExp("^([A-Za-z_][A-Za-z0-9_]*)\\s*(?:=|:)\\s*" + numberPattern + "\\s*(.*?)$");
+  const numericPattern = new RegExp("^" + numberPattern + "\\s*(.*?)$");
+  const variableMatch = normalized.match(variablePattern);
+  const match = variableMatch || normalized.match(numericPattern);
   if (!match) return null;
-  const value = Number(match[1].replace(/,/g, ""));
+  const valueIndex = variableMatch ? 2 : 1;
+  const unitIndex = variableMatch ? 3 : 2;
+  const value = Number(match[valueIndex].replace(/,/g, ""));
   if (!Number.isFinite(value)) return null;
-  return { value, unit: match[2].trim().replace(/\s+/g, "") };
+  return {
+    value,
+    unit: match[unitIndex].trim().replace(/\s+/g, ""),
+    ...(variableMatch ? { variable: variableMatch[1] } : {})
+  };
 }
 
 /**
@@ -360,6 +373,71 @@ export function classifyAnswer(value, expected, tolerance, targetUnit, dimension
   return "incorrect";
 }
 
+/**
+ * Grade an explicitly named alternate variable without rewarding numerical
+ * coincidence. The named variable must exist in this generated problem and
+ * the submitted value/unit must match that variable's actual solved value.
+ */
+export function classifyVariableAnswer(parsed, step, problem, tolerance) {
+  if (!parsed?.variable) return null;
+  const token = parsed.variable.toLocaleLowerCase();
+  const matches = Object.keys(problem.varsDb || {}).filter(key => {
+    const meta = problem.varsDb[key] || {};
+    const aliases = [key, meta.symbol, meta.name,
+      problem.system._displaySymbols?.[key], problem.system._displayNames?.[key]
+    ].filter(Boolean);
+    return aliases.some(alias => String(alias).toLocaleLowerCase() === token);
+  });
+  if (matches.length !== 1) return null;
+  if (matches[0] === step.targetVar) return { status: "correct-variable", variable: matches[0] };
+
+  const variable = matches[0];
+  const meta = problem.varsDb[variable] || {};
+  const expectedValue = problem.system?.[variable];
+  if (!Number.isFinite(expectedValue)) return null;
+
+  // Only variables in the target's actual solver-DAG component are eligible.
+  const connected = new Set([step.targetVar]);
+  const relations = problem.solverRelations || [];
+  let expanded = true;
+  while (expanded) {
+    expanded = false;
+    for (const relation of relations) {
+      const nodes = relation.nodes || [];
+      if (!nodes.some(node => connected.has(node))) continue;
+      for (const node of nodes) {
+        if (!connected.has(node)) {
+          connected.add(node);
+          expanded = true;
+        }
+      }
+    }
+  }
+  if (!connected.has(variable)) return null;
+  const variableUnit = problem.system._u?.[variable] || meta.unit || "";
+  const variableTolerance = meta.isInteger
+    ? 0.5
+    : typeof meta.tolerance === "number"
+      ? meta.tolerance
+      : expectedValue !== 0 && !displayFloorOk(expectedValue)
+        ? phi(-10) * Math.abs(expectedValue)
+        : Math.max(phi(-10) * Math.abs(expectedValue), 1e-4);
+  const unitClass = classifyAnswer(
+    parsed.value, expectedValue, variableTolerance,
+    variableUnit || "dimless", meta.dimension, parsed.unit || ""
+  );
+  if (unitClass === "incorrect") return null;
+
+  const required = new Set((problem.solution || []).map(item => item.targetVar));
+  const given = new Set(problem.givens || []);
+  const role = required.has(variable) ? "another-required"
+    : given.has(variable) ? "given" : "dag-connected";
+  const base = unitClass === "correct" ? phi(-2) : phi(-3);
+  const roleScale = role === "another-required" ? 1
+    : role === "given" ? phi(-1) : phi(-2);
+  return { status: "wrong-variable", variable, role, unitClass, credit: base * roleScale };
+}
+
 /** Close only application-opened solution steps; preserve student intent. */
 export function closeAutomaticSolutionSteps(steps = [], preserveIndex = -1) {
   const closed = [];
@@ -401,8 +479,9 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
 
   const targetUnit = activeProblem.system._u?.[step.targetVar] || meta.unit || "";
   const answerClass = classifyAnswer(val, expected, tol, targetUnit, meta.dimension, submittedUnit);
-  const isCorrect = answerClass === "correct";
-  const isEquivalentUnit = answerClass === "equivalent-unit";
+  const variableResult = classifyVariableAnswer(parsedAnswer, step, activeProblem, tol);
+  const isCorrect = answerClass === "correct" && (!parsedAnswer.variable || variableResult?.status === "correct-variable");
+  const isEquivalentUnit = answerClass === "equivalent-unit" || variableResult?.status === "wrong-variable";
   inputEl.classList.remove("state-correct", "state-wrong", "state-partial", "shake-trigger");
 
   if (isCorrect) {
@@ -438,6 +517,30 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     step.draftValue = raw;
     step.partialAttempts = (step.partialAttempts || 0) + 1;
     inputEl.classList.add("state-partial");
+    if (variableResult) {
+      step.partialCredit = variableResult.credit;
+      const otherMeta = resolveMeta(variableResult.variable, activeProblem.varsDb);
+      const roleLabel = variableResult.role === "another-required" ? "another required variable"
+        : variableResult.role === "given" ? "a given in this problem"
+        : "a related variable not used in this problem";
+      const feedback = document.createElement("span");
+      feedback.className = "answer-feedback answer-feedback-partial";
+      feedback.id = `answer-feedback-${idx}`;
+      feedback.setAttribute("role", "status");
+      feedback.setAttribute("aria-live", "polite");
+      const unitNote = variableResult.unitClass === "equivalent-unit" ? " It also uses a different but compatible unit scale." : "";
+      feedback.textContent = `That value matches ${otherMeta.name || variableResult.variable} (${roleLabel}), not ${meta.name || step.targetVar}.${unitNote} Partial credit: ${(variableResult.credit * 100).toFixed(1)}%.`;
+      inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
+      inputEl.insertAdjacentElement("afterend", feedback);
+      inputEl.setAttribute("aria-describedby", feedback.id);
+    } else {
+      step.partialCredit = phi(-1);
+      inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
+      const feedback = document.createElement("span");
+      feedback.className = "answer-feedback answer-feedback-partial";
+      feedback.textContent = `The value is correct after unit conversion, but the submitted unit scale differs from the requested unit. Partial credit: ${(phi(-1) * 100).toFixed(1)}%.`;
+      inputEl.insertAdjacentElement("afterend", feedback);
+    }
     if (step.systemEqIds) {
       step.systemEqIds.forEach(id => recordAttempt(id, false, topicScope, { partial: true }));
     } else {
