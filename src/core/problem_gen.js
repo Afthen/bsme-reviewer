@@ -625,6 +625,7 @@ export class ProblemGenerationDepthError extends Error {
 
 export function generateProblem(topic, getMastery = () => 0, options = {}) {
   let lastError = null;
+  let depthMisses = 0;
   const profile = options?.generationProfile || {};
   const minimumSteps = Number.isSafeInteger(profile.minimumSteps)
     ? Math.max(1, profile.minimumSteps)
@@ -633,11 +634,14 @@ export function generateProblem(topic, getMastery = () => 0, options = {}) {
     try {
       const problem = buildProblemOnce(topic, getMastery, options);
       if (problem && problem.solution.length >= minimumSteps) return problem;
+      if (minimumSteps > 1) depthMisses++;
     } catch (err) {
       lastError = err;
     }
   }
-  if (minimumSteps > 1) throw new ProblemGenerationDepthError(topic?.id || "unknown", minimumSteps);
+  if (minimumSteps > 1 && depthMisses > 0) {
+    throw new ProblemGenerationDepthError(topic?.id || "unknown", minimumSteps);
+  }
   throw lastError || new Error(`Failed to generate valid problem after ${MAX_DRAW_ATTEMPTS} draws (${topic.id})`);
 }
 
