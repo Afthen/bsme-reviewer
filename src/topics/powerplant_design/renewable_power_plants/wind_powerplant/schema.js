@@ -69,6 +69,8 @@ export function createWindPowerVarsDb(intervalCount = 12) {
     m_dot: { name: "Air Mass Flow Rate", symbol: "\\dot m", dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s" },
     Q_vol: { name: "Air Volume Flow Rate", symbol: "\\dot Q", dimension: DIMENSIONS.VOLUME_FLOW, unit: "m^3/s" },
     g: { name: "Acceleration Due to Gravity", symbol: "g", dimension: DIMENSIONS.ACCELERATION, unit: "m/s^2", isConstant: true },
+    // Defined by the pound-force relation in U.S. engineering units: 1 lbf = 32.174 lbm·ft/s².
+    g_c: { name: "U.S. Engineering Force-Mass Conversion Constant", symbol: "g_c", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", isConstant: true, display: "1" },
     z_1: { name: "Inlet Elevation above Datum", symbol: "z_1", dimension: DIMENSIONS.LENGTH, unit: "m" },
     P_mech_rate: { name: "Mechanical Energy Rate of Flowing Air", symbol: "\\dot E_{mech}", dimension: DIMENSIONS.POWER, unit: "W" },
     P_wind: { name: "Available Wind Kinetic Power", symbol: "\\dot W_{available}", dimension: DIMENSIONS.POWER, unit: "W" },
