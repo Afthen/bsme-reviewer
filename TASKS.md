@@ -13,7 +13,7 @@ Keep this board short and scannable. Detailed design, investigation, and history
 
 ## User task inbox
 <!-- Read at every resumed session and immediately after every micro-task. Process entries, then remove them and preserve the result below. -->
-_Empty — latest batch processed 2026-12-01._
+Blocker - recommendation accepted
 
 ## Priority order
 
