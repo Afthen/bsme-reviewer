@@ -350,7 +350,7 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 ## Ready / next
 
 - **CI-004 — Whole-app performance program.** Start only after CI-003 implementation and integration reach its exit criteria. Use profiling and browser/mobile measurements, not assumption-driven cleanup.
-- **CI-006 — Test-suite throughput research.** Identify safe ways to reduce elapsed test/CI time without reducing test coverage, assertion strength, determinism, or audit scope. Inspect runner, workflows, test durations, and parallelism opportunities; produce a measured recommendation before implementation.
+
 - **CI-005 — Quiz-bee material.** Deferred to verification-only idle windows; do not displace CI-003 or CI-004.
 
 ## Waiting / verifying
@@ -359,6 +359,7 @@ _No outstanding verification from PR #82; its post-merge main verification and d
 
 ## Blocked
 
+- **CI-009 — Test-throughput implementation policy.** Research is complete (details in `conversation.md`). Do you approve the recommended approach: (A) keep targeted tests on every PR update, but run the full audit only on `main` pushes and an explicit blank-input `workflow_dispatch` at the final exact PR head; then add per-file/per-test timing and benchmark balanced multi-runner test shards, preserving every test and audit. This avoids repeatedly launching/cancelling a ~302-second full suite on intermediate commits, but makes final PR verification an explicit dispatch. Alternative (B): keep full verification automatic on every PR synchronize and optimize only through timing/sharding. Recommendation: A, because the existing workflow already supports manual full verification and the project protocol requires one final full run on the exact PR head. No workflow behavior changes until the user chooses.
 
 
 ## Done
@@ -370,6 +371,7 @@ _No outstanding verification from PR #82; its post-merge main verification and d
 - **CI-001 — Audit retained unmerged/unproven branches.** Current main has no open PRs. `feat/alien-factor-exclusions` is fully behind main (0 unique commits); `feat/constant-parameter-classification` has no unique constants-registry/docs deliverable (those blobs are already on main; remaining branch differences are stale generator/test ancestry); `perf/reproducible-baseline-benchmarks` has its benchmark deliverables already integrated through PR #76/#81; `refactor/shafting-canonical-si` has its ASME shaft system already on main and its test file is an older subset of main's stronger contract coverage. None should be revived or merged. Preserve refs until safe branch cleanup is available.
 - **CI-006 — Establish application CPU baselines.** PR #81 merged as `31496e2f33179052b74e71154bb35f89dfcaeb4b`; exact-head targeted/full and performance workflows passed.
 - **CI-007 — MCQ batch mastery snapshot optimization.** PR #82 merged as `359f282ba4faa851f7314dcff9760a22e61b23d9`. On the 56-bank / 1,855-question synthetic benchmark, batch selection improved from ~2,081 ms to ~3.45 ms; combined all-bank summary from ~2,143 ms to ~1.63 ms. Exact-head targeted/full verification and performance workflow passed before merge.
+- **CI-008 — Test-suite throughput research (2026-11-30).** Latest successful full run #46433379934: 763 passed / 0 failed; tests consumed 302.02 s of a 5m14s job. `npm ci` took ~0.63 s; duplicate/dead-code audits plus redundant registry generation took ~2.6 s, so the test suite is the dominant cost. Current public `ubuntu-latest` runner has 4 CPUs/16 GB; Node 24's CLI defaults to `availableParallelism() - 1` test-file workers (3 here), with process isolation. Recent sample: 9 cancelled of 12 workflow runs; six cancelled full-verification steps had already consumed a combined 345 s. The workflow currently runs both targeted and full jobs on PR `synchronize`, then workflow-level `cancel-in-progress: true` cancels earlier commits. Large suites include `test/run_test.js` (73.6 KB; repeated all-topic validation/generation/derivation loops) and `test/powerplant_design_topics_test.js` (44.2 KB). Recommended next: add per-file/per-test timing via Node `test:summary`/`test:complete` reporter events; use Node 24 `--test-shard` across multiple runners with measured balanced file groups; split the monolithic suite only if timings show it dominates. Preserve process isolation, all 763 tests, and all audits. Cached `npm ci` and static audits are not worthwhile first targets.
 
 ## Conversation archive maintenance
 
