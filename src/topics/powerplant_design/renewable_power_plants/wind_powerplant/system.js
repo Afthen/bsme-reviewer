@@ -23,7 +23,7 @@ const DEFAULT_INPUTS = Object.freeze({
   R_air: convertUnitValue(53.34, "ft*lb_f/(lb_m*Δ°R)", "J/(kg*ΔK)", DIMENSIONS.SPECIFIC_GAS_CONSTANT),
   D_rotor: convertUnitValue(90, "ft", "m", DIMENSIONS.LENGTH),
   V_wind: convertUnitValue(20, "ft/s", "m/s", DIMENSIONS.VELOCITY),
-  z_1: 0, // Datum elevation selected for the lecture's mechanical-energy-rate expression.
+  z_1: 1, // Illustrative nonzero elevation above datum keeps the mechanical-energy equation invertible for g.
   // Video 5 identifies 30–40% as typical; 0.36 is an illustrative value within that lecture range.
   C_p: 0.36,
   // Generator, rotor-speed, and operating limits below are synthetic exercise assumptions.
