@@ -5,8 +5,44 @@ import {
   generateUnitConversionExercise,
   gradeUnitConversionAnswer
 } from "../src/core/unit_conversion_activity.js";
-import { convertUnitValue } from "../src/cas/units/index.js";
-import { buildConversion } from "../src/core/unit_catalog.js";
+import { convertUnitValue, getUnitAtomBag, areQuantityKindsCompatible } from "../src/cas/units/index.js";
+import { buildConversion, getCategories, isRegisteredUnitChoice } from "../src/core/unit_catalog.js";
+
+test("precomputed unit descriptors preserve the exhaustive canonical pair inventory", () => {
+  const units = new Set();
+  for (const category of getCategories()) {
+    for (const entry of category.entries || []) {
+      if (entry?.unit && isRegisteredUnitChoice(entry.unit)) units.add(entry.unit);
+    }
+  }
+  const expected = [];
+  for (const fromUnit of units) {
+    const from = getUnitAtomBag(fromUnit);
+    if (from.isUnknown) continue;
+    for (const toUnit of units) {
+      if (fromUnit === toUnit) continue;
+      const to = getUnitAtomBag(toUnit);
+      if (to.isUnknown ||
+          from.kind !== to.kind ||
+          !areQuantityKindsCompatible(from.quantityKind, to.quantityKind) ||
+          Object.keys(from.dimMap).length !== Object.keys(to.dimMap).length ||
+          Object.entries(from.dimMap).some(([dimension, power]) => to.dimMap[dimension] !== power) ||
+          (Math.abs(from.scale - to.scale) <= 1e-12 && Math.abs(from.offset - to.offset) <= 1e-12)) {
+        continue;
+      }
+      const conversion = buildConversion(fromUnit, toUnit, 1);
+      if (!conversion.ok || conversion.canonical !== true) continue;
+      expected.push({
+        fromUnit,
+        toUnit,
+        dimension: from.dimMap,
+        quantityKind: from.quantityKind,
+        conversionKind: conversion.kind
+      });
+    }
+  }
+  assert.deepEqual(getUnitConversionPairs(), expected);
+});
 
 test("unit conversion pairs come from compatible registered units", () => {
   const pairs = getUnitConversionPairs();
