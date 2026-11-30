@@ -52,14 +52,28 @@ function cleanGridCandidates(value, meta = {}, displayUnit = meta.unit) {
   );
 }
 
-function givensConstraintsHold(state, varsDb, topic, relations) {
+function constraintAppliesOnlyToGivens(constraint, givenKeys) {
+  if (constraint?.variable) return givenKeys.has(constraint.variable);
+  if (constraint?.left) {
+    return givenKeys.has(constraint.left) &&
+      (!constraint.rightVariable || givenKeys.has(constraint.rightVariable));
+  }
+  return false;
+}
+
+function givensConstraintsHold(state, varsDb, topic, relations, givenKeys) {
   try {
-    validatePhysicalState(state, varsDb);
-    if (topic) validateTopicConstraints(state, topic, varsDb);
+    validatePhysicalState(state, varsDb, [...givenKeys]);
+    const topicConstraints = (topic?.constraints || [])
+      .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys));
+    if (topicConstraints.length) {
+      validateRelationConstraints(state, { id: topic.id || "topic", name: topic.title || topic.id, constraints: topicConstraints }, varsDb);
+    }
     for (const relation of relations || []) {
-      if (!relation?.constraints?.length) continue;
-      if ((relation.nodes || []).every(key => Number.isFinite(state[key]))) {
-        validateRelationConstraints(state, relation, varsDb);
+      const applicable = (relation?.constraints || [])
+        .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys));
+      if (applicable.length) {
+        validateRelationConstraints(state, { ...relation, constraints: applicable }, varsDb);
       }
     }
     return true;
@@ -103,7 +117,7 @@ export function snapProblemGivens(system, givens = [], varsDb = {}, topic = null
       if (snapped[item.key] !== system[item.key]) continue;
       for (const candidate of item.candidates) {
         const trial = { ...snapped, [item.key]: candidate };
-        if (!givensConstraintsHold(trial, varsDb, topic, relations)) continue;
+        if (!givensConstraintsHold(trial, varsDb, topic, relations, new Set(givens))) continue;
         snapped[item.key] = candidate;
         changed = true;
         break;
