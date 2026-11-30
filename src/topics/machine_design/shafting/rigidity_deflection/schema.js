@@ -10,6 +10,7 @@ import { SHAFT_BASE_VARS } from "../../common/shaft_base_schema.js";
 export const SHAFT_RIGIDITY_DEFLECTION_VARS_DB = Object.freeze({
   "L": SHAFT_BASE_VARS.L,
   "a": {
+    domain: { min: 0, minInclusive: false },
     name: "Load Distance from Bearing A",
     symbol: "a",
     dimension: DIMENSIONS.LENGTH,
@@ -19,6 +20,7 @@ export const SHAFT_RIGIDITY_DEFLECTION_VARS_DB = Object.freeze({
     aliases: ["Load Distance from Bearing A", "Left Span Segment"]
   },
   "b": {
+    domain: { min: 0, minInclusive: false },
     name: "Load Distance from Bearing B",
     symbol: "b",
     dimension: DIMENSIONS.LENGTH,

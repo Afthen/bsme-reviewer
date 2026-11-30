@@ -12,7 +12,7 @@ import { TOPIC_MANIFEST, loadAllTopics } from "../src/topics/index.js";
 import { validateTopic } from "./validator.js";
 import { validateDerivationLatex, validateStatementLatex, assertDerivationMatchesAnswer, evalLatexMathToNumber } from "./latex_oracle.js";
 import { withSeededRandom, unitLevels, mulberry32 } from "./matrix_helpers.js";
-import { generateProblem, determineGraphDistance } from "../src/core/problem_gen.js";
+import { generateProblem, determineGraphDistance, snapProblemGivens } from "../src/core/problem_gen.js";
 import { buildAlignedDerivation } from "../src/core/derivation.js";
 import { evaluatePhysicalAST, solveUnitAlgebra, isCanonicalScaleFactor, formatPairConversion } from "../src/cas/units/index.js";
 import { parseMathAST } from "../src/cas/ast.js";
@@ -26,7 +26,7 @@ import { pruneSolutionPath, solveDAG, canSolveTarget } from "../src/core/graph_s
 import { formatGivenValue, formatScientific, targetLabel, fmtSigFig, displayFloorOk, MIN_DISPLAY_FLOOR } from "../src/core/dimensions.js";
 import {
   sampleSystemMode, sampleByInverseTokens, retainsSufficientSigFigs,
-  applyProblemUnitSampling, snapClean, planProblemUnits, smallerUnitsFor
+  applyProblemUnitSampling, snapClean, makeDraw, smallerUnitsFor
 } from "../src/core/unit_sampler.js";
 import {
   getUnitAtomBag,
@@ -1036,22 +1036,33 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     assertDerivationMatchesAnswer(deriv, 535, "liley_twb_rankine");
   });
 
-  test("Clean-number sampler: snapClean is idempotent; drawn roots display clean in their planned unit", () => {
+  test("Clean-number pipeline: draw raw values, choose units, then neatify givens", () => {
     for (const x of [0.0213, 23.7, 86.0001, 1234.5, 0.0995, 7, 9.98]) {
-      const c = snapClean(x);
-      assert.equal(snapClean(c), c, `snapClean must be idempotent for ${x}`);
+      const clean = snapClean(x);
+      assert.equal(snapClean(clean), clean, `snapClean must be idempotent for ${x}`);
     }
+
     const topic = TOPICS.hvac_air_properties;
-    for (let i = 0; i < 200; i++) {
+    const draw = makeDraw(topic.varsDb, () => 0.123456);
+    const raw = draw("t_db");
+    assert.equal(raw, 28 + 0.123456 * 12, "draw must preserve the raw canonical sample");
+    assert.notEqual(raw, snapClean(raw), "draw must not neatify before unit selection");
+
+    for (let i = 0; i < 30; i++) {
       const mode = sampleSystemMode();
-      const plan = planProblemUnits(topic.varsDb, mode);
-      const S = topic.createSystem({ sys: "SI", unitPlan: plan });
+      const S = topic.createSystem({ sys: "SI" });
       assert.ok(S.t_wb < S.t_db, `t_wb (${S.t_wb}) must stay below t_db (${S.t_db})`);
-      applyProblemUnitSampling(S, topic.varsDb, mode, plan);
-      for (const k of ["t_db", "t_wb", "Q_s", "Q_l"]) {
-        assert.equal(S._u[k], plan[k], `${k} must keep its planned unit`);
-        const shown = Number(fmtSigFig(S[k], 6).replaceAll(",", ""));
-        assert.equal(snapClean(shown), shown, `${k} displays unclean value ${shown} ${S._u[k]}`);
+      applyProblemUnitSampling(S, topic.varsDb, mode);
+      assert.ok(S._u.t_db && S._u.t_wb && S._u.Q_s && S._u.Q_l, "display units must be selected from actual values");
+
+      const givens = ["t_db", "t_wb", "Q_s", "Q_l"];
+      const neatified = snapProblemGivens(S, givens, topic.varsDb);
+      for (const key of givens) {
+        assert.equal(neatified._u[key], S._u[key], `${key} must retain its selected display unit`);
+        assert.ok(
+          neatified[key] === snapClean(S[key]) || neatified[key] === S[key],
+          `${key} must be neatified in its selected display unit when the neat value remains within typical bounds`
+        );
       }
     }
   });

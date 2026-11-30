@@ -24,6 +24,7 @@ export const SHAFT_BASE_VARS = Object.freeze({
     aliases: ["Transmitted Torque", "Applied Shaft Torque", "Shaft Torque"]
   },
   "n_op": {
+    domain: { min: 0, minInclusive: false },
     name: "Shaft Speed",
     symbol: "n",
     dimension: DIMENSIONS.ROT_SPEED,
@@ -42,6 +43,7 @@ export const SHAFT_BASE_VARS = Object.freeze({
     aliases: ["Shaft Angular Velocity", "Angular Speed", "Angular Velocity"]
   },
   "d": {
+    domain: { min: 0, minInclusive: false },
     name: "Shaft Diameter",
     symbol: "d",
     dimension: DIMENSIONS.LENGTH,
@@ -51,6 +53,7 @@ export const SHAFT_BASE_VARS = Object.freeze({
     aliases: ["Shaft Diameter", "Solid Shaft Diameter", "Section Diameter"]
   },
   "d_o": {
+    domain: { min: 0, minInclusive: false },
     name: "Hollow Shaft Outer Diameter",
     symbol: "d_o",
     dimension: DIMENSIONS.LENGTH,
@@ -60,6 +63,7 @@ export const SHAFT_BASE_VARS = Object.freeze({
     aliases: ["Hollow Shaft Outer Diameter", "Outer Shaft Diameter", "Outside Diameter"]
   },
   "d_i": {
+    domain: { min: 0, minInclusive: false },
     name: "Hollow Shaft Inner Diameter",
     symbol: "d_i",
     dimension: DIMENSIONS.LENGTH,
@@ -69,6 +73,7 @@ export const SHAFT_BASE_VARS = Object.freeze({
     aliases: ["Hollow Shaft Inner Diameter", "Inner Bore Diameter", "Inside Diameter"]
   },
   "k_d": {
+    domain: { min: 0, max: 1, minInclusive: false, maxInclusive: false },
     name: "Hollow Diameter Ratio",
     symbol: "K",
     dimension: DIMENSIONS.DIMENSIONLESS,
@@ -78,6 +83,7 @@ export const SHAFT_BASE_VARS = Object.freeze({
     aliases: ["Hollow Diameter Ratio", "Bore-to-Outer Diameter Ratio", "Diameter Ratio"]
   },
   "L": {
+    domain: { min: 0, minInclusive: false },
     name: "Bearing Span",
     symbol: "L",
     dimension: DIMENSIONS.LENGTH,

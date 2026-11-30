@@ -15,12 +15,13 @@ import { phi, fib, FADING_THRESHOLD } from "../mastery/index.js";
 import { buildProblemStatement } from "./problem_statement.js";
 export { buildProblemStatement };
 import {
-  applyProblemUnitSampling, planProblemUnits, sampleSystemMode,
+  applyProblemUnitSampling, sampleSystemMode,
   findCoupledGroup, smallerUnitsFor, largerUnitsFor, retainsSufficientSigFigs, snapClean
 } from "./unit_sampler.js";
 import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dimensions.js";
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
 import { getSolverRelations, validateEquationDerivations } from "./equation.js";
+import { validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "./physical_constraints.js";
 
 /**
  * Snap only independent given values to the shared clean-number grid. Bounds
@@ -41,9 +42,7 @@ export function snapProblemGivens(system, givens = [], varsDb = {}) {
         convertUnitValue(bound, meta.unit, displayUnit, meta.dimension)
       ).sort((a, b) => a - b);
       const candidate = snapClean(value);
-      const relativeChange = Math.abs(candidate - value) / Math.max(Math.abs(value), Number.EPSILON);
-      if (Number.isFinite(candidate) && candidate >= bounds[0] && candidate <= bounds[1] &&
-          relativeChange <= 0.025) {
+      if (Number.isFinite(candidate) && candidate >= bounds[0] && candidate <= bounds[1]) {
         snapped[key] = candidate;
       }
     } catch {
@@ -347,6 +346,12 @@ function recomputeSolutionState(S_input, path, allStepsTemplate, relations, vars
       return { ok: false };
     }
     S_truth[step.targetVar] = value;
+    try {
+      validatePhysicalState(S_truth, varsDb, [step.targetVar]);
+      validateRelationConstraints(S_truth, step, varsDb);
+    } catch (error) {
+      return { ok: false, invalidReason: error.message };
+    }
     step.expectedVal = value;
   }
 
@@ -623,23 +628,32 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   }
 
   const targetMode = sampleSystemMode(options?.mode ?? null);
-  const unitPlan = planProblemUnits(varsDb, targetMode);
-  let S_truth = createSystem({ sys: targetMode === "MIXED" ? "SI" : targetMode, unitPlan });
-  S_truth = applyProblemUnitSampling(S_truth, varsDb, targetMode, unitPlan);
+  // Build the physical scenario first. Display units are sampled only after
+  // every source value and dependent quantity has been calculated.
+  let S_truth = createSystem({ sys: targetMode === "MIXED" ? "SI" : targetMode });
+  S_truth = applyProblemUnitSampling(S_truth, varsDb, targetMode);
+  // Reject physically impossible source states before they can become givens.
+  validatePhysicalState(S_truth, varsDb);
+  validateTopicConstraints(S_truth, topic, varsDb);
 
   const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic);
   // Snap the independent givens, then let the normal solver rebuild every
   // dependent value so no displayed rounding can violate an equation.
   S_truth = snapProblemGivens(S_truth, path.givens, varsDb);
+  // Rounding a given must never move it outside its declared physical domain.
+  validatePhysicalState(S_truth, varsDb);
+  validateTopicConstraints(S_truth, topic, varsDb);
   const targetRel = relations.find(r => r.id === path.targetEqId) || relations[relations.length - 1];
   const problemTitle = targetRel ? targetRel.name : `${title} Problem`;
 
   const initialSteps = solveDAG(path.givens, S_truth, relations, varsDb, () => 0);
   const initialState = recomputeSolutionState(S_truth, path, initialSteps, relations, varsDb, getMastery);
-  if (!initialState.ok) throw new Error(`Non-finite evaluation in ${topic.id}`);
+  if (!initialState.ok) throw new Error(initialState.invalidReason || `Non-finite evaluation in ${topic.id}`);
 
   // Hierarchical & recursive display floor resolution (Tier 1 -> Tier 2 -> recursive Tier 1 -> Tier 3).
   const resolved = resolveDisplayFloor(initialState, path, relations, varsDb, getMastery, targetMode);
+  validatePhysicalState(resolved.S_truth, varsDb);
+  validateTopicConstraints(resolved.S_truth, topic, varsDb);
 
   // Tier 3: collect all remaining failing numbers (across givens and steps) and switch to scientific notation.
   const sciVars = new Set(

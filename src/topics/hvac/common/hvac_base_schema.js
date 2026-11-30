@@ -8,6 +8,7 @@ import { DIMENSIONS } from "../../../core/dimensions.js";
 export const HVAC_BASE_VARS = Object.freeze({
   // --- Pressures ---
   "P_v": {
+    domain: { min: 0, minInclusive: true },
     name: "Actual Vapor Pressure",
     symbol: "P_v",
     nameAliases: ["Actual Vapor Pressure", "Vapor Pressure", "Partial Pressure of Water Vapor"],
@@ -17,6 +18,7 @@ export const HVAC_BASE_VARS = Object.freeze({
     unit: "kPa"
   },
   "P_sat": {
+    domain: { min: 0, minInclusive: false },
     name: "Saturation Vapor Pressure",
     symbol: "P_{sat}",
     nameAliases: ["Saturation Vapor Pressure", "Saturation Pressure at Dry Bulb"],
@@ -26,6 +28,7 @@ export const HVAC_BASE_VARS = Object.freeze({
     unit: "kPa"
   },
   "P_wb": {
+    domain: { min: 0, minInclusive: false },
     name: "Saturation Pressure at Wet Bulb",
     symbol: "P_{wb}",
     nameAliases: ["Saturation Pressure at Wet Bulb", "Wet Bulb Saturation Pressure"],
@@ -35,6 +38,7 @@ export const HVAC_BASE_VARS = Object.freeze({
     unit: "kPa"
   },
   "P_t": {
+    domain: { min: 0, minInclusive: false },
     name: "Barometric Pressure",
     symbol: "P_t",
     nameAliases: ["Barometric Pressure", "Total Atmospheric Pressure", "Atmospheric Pressure"],
@@ -44,6 +48,7 @@ export const HVAC_BASE_VARS = Object.freeze({
     unit: "kPa"
   },
   "P_a": {
+    domain: { min: 0, minInclusive: false },
     name: "Partial Pressure of Dry Air",
     symbol: "P_a",
     nameAliases: ["Partial Pressure of Dry Air", "Dry Air Pressure"],
@@ -55,6 +60,7 @@ export const HVAC_BASE_VARS = Object.freeze({
 
   // --- Temperatures ---
   "t_db": {
+    domain: { min: -273.15, minInclusive: false },
     name: "Dry-Bulb Temperature",
     symbol: "t_{db}",
     nameAliases: ["Dry-Bulb Temperature", "Dry Bulb Temp"],
@@ -64,6 +70,7 @@ export const HVAC_BASE_VARS = Object.freeze({
     unit: "°C"
   },
   "t_wb": {
+    domain: { min: -273.15, minInclusive: false },
     name: "Wet-Bulb Temperature",
     symbol: "t_{wb}",
     nameAliases: ["Wet-Bulb Temperature", "Wet Bulb Temp"],
@@ -73,6 +80,7 @@ export const HVAC_BASE_VARS = Object.freeze({
     unit: "°C"
   },
   "t_dp": {
+    domain: { min: -273.15, minInclusive: false },
     name: "Dew Point Temperature",
     symbol: "t_{dp}",
     nameAliases: ["Dew Point Temperature", "Dew Point Temp"],
@@ -84,6 +92,7 @@ export const HVAC_BASE_VARS = Object.freeze({
 
   // --- Psychrometric Properties ---
   "W": {
+    domain: { min: 0, minInclusive: true },
     name: "Humidity Ratio",
     symbol: "W",
     nameAliases: ["Humidity Ratio", "Specific Humidity", "Moisture Content", "Mixing Ratio"],

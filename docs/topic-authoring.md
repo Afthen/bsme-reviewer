@@ -24,11 +24,23 @@ Topic source folders are the canonical curriculum structure. Generated registrie
 - It may use the unit converter at input/output representation boundaries, but must not call the solver to calculate the physical result.
 - `createSystem({ sys })` accepts `"SI"` or `"US"` and returns the selected system, unit map (`_u`), display names (`_names`), and values for every non-abstract schema variable.
 - Prefer computing one canonical SI ground-truth state and projecting it at the representation boundary with `projectTopicSystem(varsDb, values, sys, usUnits)` when SI and US are the same physical model expressed in different units. This avoids maintaining duplicated SI/US equations.
+- Random source draws must remain raw canonical physical values. Do not choose a display unit or apply `snapClean` inside `makeDraw`; the shared generator selects units from the completed physical values, then neatifies independent givens in those selected units, and finally recomputes dependent values. This order applies to SI, US, and mixed-unit problems.
 - Keep separate system-specific calculations only when the underlying physical assumptions or operating regimes genuinely differ; do not force distinct models through a generic projection.
 - The shared projection helper validates the requested system, requires every schema variable to be present, and converts values using the declared schema unit and explicit US target-unit map.
 
+## Physical-domain constraints
+
+- Declare physically admissible ranges on variable metadata with `domain`, for example `domain: { min: 0, minInclusive: false }` for a strictly positive length or modulus.
+- Domain bounds are expressed in the variable schema's canonical `unit`, never in a sampled/display unit.
+- Use equation-level `constraints: [{ variable: "x", domain: { min: 0 } }]` when an admissibility rule belongs to a particular equation or physical model rather than every use of that variable.
+- Equation constraints may also express cross-variable inequalities, e.g. `{ left: "b", operator: "<", rightVariable: "L" }`. Both sides are converted to the left variable's canonical unit before comparison.
+- Topic-level `constraints` apply to every generated configuration, including when the constrained equation is not selected in the learner's solution path. Use these for whole-model geometric or operating-envelope invariants.
+- The shared problem generator converts values back to canonical units and validates source states, givens after rounding, and every solved output. An invalid physical state rejects the draw; it must never be presented as a valid answer.
+- Do not impose blanket positivity on signed quantities (forces, moments, stresses, coordinates, or temperatures with a datum). Choose domains from the actual physical definition and sign convention.
+- Add tests for boundary values, invalid values, and mixed-unit inputs whenever domains are introduced.
+
 ## Validation
 
-Check topic/schema hygiene, equation coverage, solver reachability, numerical ground truth, and both SI and US behavior where applicable. Add regression coverage for changed topic data or behavior.
+Check topic/schema hygiene, equation coverage, solver reachability, numerical ground truth, physical domains, and both SI and US behavior where applicable. Add regression coverage for changed topic data or behavior.
 
 Use the repository diagnostics described in [Development Workflow](development.md).
