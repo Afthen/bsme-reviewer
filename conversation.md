@@ -1240,3 +1240,12 @@ The retained-branch audit already found four old branches superseded/ancestral r
 2. Check open implementation PRs/branches and propagate the new instruction rule to their owners via appropriate handoff/PR notes without editing their code branches.
 3. Continue the unified study experience architecture work, then performance audit/optimization, maintaining the user's priority order.
 4. Resume quiz-bee processing only during qualifying idle time.
+
+
+### Follow-up: documentation PR opened
+
+- Re-read all five changed documents on `docs/instruction-continuity-rule` after the edits. The new rule is present and the changes are documentation-only.
+- Compared the branch with `main`: 5 commits ahead, 0 behind; five intended documentation files only.
+- Opened documentation-only PR [#80](https://github.com/Afthen/bsme-reviewer/pull/80), head SHA `ebcd21765b147770fd9a9780ea9b2c9f15762282`. No tests were run or required.
+- The user typed `conversations/continuous-improvement`; repository branch inventory confirms the canonical archive is singular: `conversation/continuous-improvement`. This existing branch was updated with the instruction record.
+- Current open PR inventory was empty immediately before PR #80. Other existing engineering branches still require a fresh full inventory/comparison to determine which represent active unproven work. Do not claim propagation to all active branches until that inventory and handoff propagation are complete.
