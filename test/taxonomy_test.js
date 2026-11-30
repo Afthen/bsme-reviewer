@@ -20,6 +20,7 @@ import {
   configureMasteryModel,
   configureMasteryPool,
   recordAttempt,
+  recordEquationSelectionAttempt,
   getDecayedMastery,
   getMasteryDetails,
   loadMastery,
@@ -536,6 +537,40 @@ test("newer device snapshots supersede stale imports without losing newer progre
   assert.equal(getMasteryDetails(easy, topic).attempts, 2);
 });
 
+test("pre-equation-selection version-5 snapshots import without optional source metadata", () => {
+  const topic = { id: "legacy_v5_equation_selection_topic", equations: [easy] };
+  reset([topic]);
+  recordAttempt(easy, true, topic.id);
+  const expected = getMasteryDetails(easy, topic);
+  const legacyV5 = JSON.parse(exportMasteryJSON());
+
+  // Reproduce a v5 snapshot written before equation-selection metadata existed.
+  for (const shard of Object.values(legacyV5.masteryReplicas)) {
+    for (const record of Object.values(shard.records)) {
+      delete record.equationSelectionAttempts;
+      delete record.equationSelectionSuccesses;
+      delete record.equationSelectionFailures;
+      delete record.processedEventIds;
+    }
+  }
+
+  localStorage.clear();
+  loadMastery();
+  assert.equal(importMasteryJSON(JSON.stringify(legacyV5)).success, true);
+  const restored = getMasteryDetails(easy, topic);
+  assert.equal(restored.attempts, expected.attempts);
+  assert.equal(restored.score, expected.score);
+  assert.equal(restored.equationSelectionAttempts, 0);
+
+  assert.equal(recordEquationSelectionAttempt(easy, true, {
+    eventId: "study:legacy-v5-compat:activity-1:attempt-1:eq_easy"
+  }), true);
+  const afterNewEvidence = getMasteryDetails(easy, topic);
+  assert.equal(afterNewEvidence.attempts, expected.attempts + 1);
+  assert.equal(afterNewEvidence.equationSelectionAttempts, 1);
+  assert.equal(afterNewEvidence.equationSelectionSuccesses, 1);
+});
+
 test("malformed version-5 imports are rejected without mutating local mastery", () => {
   const topic = { id: "portable_atomic_topic", equations: [easy] };
   reset([topic]);
@@ -587,4 +622,65 @@ test("partial-attempt classification survives mastery export and import", () => 
   assert.equal(restored.attempts, 1);
   assert.equal(restored.partialAttempts, 1);
   assert.equal(restored.failures, 0.5);
+});
+
+
+test("equation-selection evidence and material-work exposure both use phi(-2)", () => {
+  const topic = { id: "equation_selection_weight_topic", equations: [easy, hard] };
+  configureMasteryModel([topic]);
+  const scale = configureMasteryPool([topic]);
+  localStorage.clear();
+  loadMastery();
+
+  const expectedFullExposure = formulaComplexity(easy) /
+    (scale.materialMass * scale.meanComplexity);
+  const before = getMasteryWorkClock();
+  assert.equal(recordEquationSelectionAttempt(easy, true, { eventId: "study:s1:a1:attempt1:eq_easy" }), true);
+
+  const details = getMasteryDetails(easy, topic);
+  assert.equal(details.attempts, 1);
+  assert.equal(details.successes, phi(-2));
+  assert.equal(details.failures, 0);
+  assert.equal(details.equationSelectionAttempts, 1);
+  assert.equal(details.equationSelectionSuccesses, 1);
+  assert.equal(details.equationSelectionFailures, 0);
+  assert.ok(Math.abs(getMasteryWorkClock() - before - expectedFullExposure * phi(-2)) < 1e-12);
+
+  const afterFirst = getMasteryWorkClock();
+  assert.equal(recordEquationSelectionAttempt(easy, true, { eventId: "study:s1:a1:attempt1:eq_easy" }), false);
+  assert.equal(getMasteryWorkClock(), afterFirst, "replayed evidence must not advance work a second time");
+  assert.equal(getMasteryDetails(easy, topic).attempts, 1);
+
+  penalizeAncestors([{ id: easy.id, weight: phi(-2) }], topic);
+  const afterRelatedEvidence = getMasteryDetails(easy, topic);
+  assert.equal(afterRelatedEvidence.equationSelectionAttempts, 1,
+    "unrelated prerequisite evidence must preserve equation-selection source counters");
+  assert.equal(recordEquationSelectionAttempt(easy, true, { eventId: "study:s1:a1:attempt1:eq_easy" }), false,
+    "other evidence writes must preserve the processed-event ledger");
+});
+
+test("equation-selection failures add phi(-2) failure mass and source attribution", () => {
+  const topic = { id: "equation_selection_failure_topic", equations: [easy, hard] };
+  reset([topic]);
+
+  assert.equal(recordEquationSelectionAttempt(easy, false, { eventId: "study:s2:a1:attempt1:eq_easy" }), true);
+  const details = getMasteryDetails(easy, topic);
+  assert.equal(details.attempts, 1);
+  assert.equal(details.successes, 0);
+  assert.equal(details.failures, phi(-2));
+  assert.equal(details.equationSelectionAttempts, 1);
+  assert.equal(details.equationSelectionSuccesses, 0);
+  assert.equal(details.equationSelectionFailures, 1);
+});
+
+test("equation-selection event IDs survive version-5 export/import and remain idempotent", () => {
+  const topic = { id: "equation_selection_export_topic", equations: [easy] };
+  reset([topic]);
+
+  const eventId = "study:s3:a2:attempt1:eq_easy";
+  assert.equal(recordEquationSelectionAttempt(easy, true, { eventId }), true);
+  const exported = exportMasteryJSON();
+  assert.equal(importMasteryJSON(exported).success, true);
+  assert.equal(recordEquationSelectionAttempt(easy, true, { eventId }), false);
+  assert.equal(getMasteryDetails(easy, topic).attempts, 1);
 });
