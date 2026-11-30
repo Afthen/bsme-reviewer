@@ -99,7 +99,7 @@ function validCounter(value) {
 function validReplicaMap(value, validateShard) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   return Object.entries(value).every(([id, shard]) =>
-    typeof id === "string" && id.length > 0 && validateShard(shard)
+    typeof id === "string" && id.length > 0 && validateShard(shard, id)
   );
 }
 export function validateMasteryReplicas(replicas) {
@@ -152,15 +152,15 @@ export function mergeReplicaSnapshots(current = {}, incoming = {}) {
 }
 export function validateUnitConversionReplicas(replicas) {
   const externalIds = new Set();
-  return validReplicaMap(replicas, shard =>
+  return validReplicaMap(replicas, (shard, shardId) =>
     shard && Number.isSafeInteger(shard.revision) && shard.revision >= 0 &&
     shard.skills && typeof shard.skills === "object" && !Array.isArray(shard.skills) &&
     Object.values(shard.skills).every(record =>
       record && Array.isArray(record.events) &&
       record.events.every(event => {
         if (!event || typeof event.id !== "string" || !event.id ||
-            typeof event.deviceId !== "string" || !Number.isSafeInteger(event.revision) ||
-            event.revision < 1 || typeof event.success !== "boolean" ||
+            event.deviceId !== shardId || !Number.isSafeInteger(event.revision) ||
+            event.revision < 1 || event.revision > shard.revision || typeof event.success !== "boolean" ||
             !validCounter(event.timestamp) || !validateWorkVector(event.causal) ||
             typeof event.externalEventId !== "string" || !event.externalEventId ||
             externalIds.has(event.externalEventId)) return false;
