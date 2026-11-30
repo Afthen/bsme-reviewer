@@ -13,7 +13,7 @@ Keep this board short and scannable. Detailed design, investigation, and history
 
 ## User task inbox
 <!-- Read at every resumed session and immediately after every micro-task. Process entries, then remove them and preserve the result below. -->
-_Empty — latest batch processed 2026-12-01._
+Add a UI contrast checker. Because the buttons for the study mode is white and the text is also white. Also the dark mode setting/button is not present. Is it automatic for when the device dark mode setting changes? I think there should be a button somewhere. Also let's make the black 5%. 
 
 ## Priority order
 
