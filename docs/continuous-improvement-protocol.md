@@ -49,3 +49,16 @@ This document defines the working protocol for long-running repository maintenan
 
 - Conversation archive: [PR #50](https://github.com/Afthen/bsme-reviewer/pull/50), branch `conversation/continuous-improvement`.
 - Read-only handouts: branch `pending-aggregates-quiz-bee`; no PR is to be merged from it.
+
+
+## User instructions are durable project input
+
+- **Every user instruction must be captured, not just acknowledged.** This includes new requirements, corrections, priorities, ordering, exceptions, authorizations, constraints, preferences that affect product behavior, and repeated reminders.
+- When the user repeats an instruction, treat that as evidence that the prior documentation or handoff failed. Correct the canonical source of truth and propagate the requirement; do not simply append another chat acknowledgement.
+- During the same session, update `conversation.md` on the `conversation/continuous-improvement` archive branch with the instruction, rationale/context, scope, and affected workstreams.
+- Update the relevant canonical documentation on an appropriate documentation/engineering branch. Choose the narrowest authoritative location; add cross-links rather than copying the entire rule into every guide.
+- Propagate applicable instructions to every affected active branch/PR through its task notes, handoff, or PR description/comment. Respect branch ownership and isolation: do not silently modify another agent's implementation branch. Coordinate a documentation-only follow-up or provide the owner an explicit handoff.
+- Re-read the changed documents and check for conflicts with existing invariants. If the user's instruction and a canonical document conflict, do not silently choose one: determine whether the document is stale from verified implementation and project history; if a genuine product/architecture decision remains, record a blocking question and continue independent work.
+- Keep a propagation checklist in the conversation log until all affected documentation and active workstreams are accounted for. A rule is not considered institutionalized merely because it appears in chat or one branch.
+- **Documentation-only changes require no tests.** If a change also modifies executable code, test the code according to the normal targeted and final verification workflow.
+
