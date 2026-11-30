@@ -1541,3 +1541,9 @@ Continue the unified-study architecture design before the whole-app optimization
 - Initial equation-selection generation can use a no-fading policy so the entire selected chain is assessable, while the exercise itself reveals no numerical solution.
 - The grader should use graph reachability from givens to the explicit target, not compare only with the single deterministic reference chain.
 - Recorded this as a design requirement on `TASKS.md`; no code changes.
+
+
+### Study-session UX flow
+
+- Added a proposed quick-start UX flow to `TASKS.md`: current selected scopes → one-tap recipe → session length → start; optional Customize one tap deeper; shared progress header; scheduler-controlled transitions; per-type session summary; preserve direct Problems/MCQ modes and standalone MCQ Exam Mode.
+- This additive approach reuses existing controls and avoids forcing all students into a mixed workflow. No implementation changes.
