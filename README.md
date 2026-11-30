@@ -62,4 +62,4 @@ User instructions are durable project requirements, not disposable chat context.
 
 ## Long-horizon task board
 
-User-submitted tasks, priorities, statuses, and completion evidence are maintained in [`TASKS.md` on the `conversation/continuous-improvement` branch](https://github.com/Afthen/bsme-reviewer/blob/conversation/continuous-improvement/TASKS.md). See the development guide for recursive planning, parallel execution, and the `QUEUE: SYNC` handoff signal.
+User-submitted tasks, priorities, statuses, and completion evidence are maintained in [`TASKS.md` on the `conversation/continuous-improvement` branch](https://github.com/Afthen/bsme-reviewer/blob/conversation/continuous-improvement/TASKS.md). The `## User task inbox` is also where the user answers questions under `Blocked`; processed lines are removed and preserved in the decision/completion history. See the development guide for recursive planning, parallel execution, and the immediate `QUEUE: SYNC` handoff signal.
