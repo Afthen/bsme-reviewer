@@ -1151,3 +1151,10 @@ Continue the unified-study architecture design before the whole-app optimization
 - Crash-safe evidence ordering: the Study adapter must checkpoint a pending evidence event (stable ID + payload) before applying mastery, apply it through the idempotent API, then mark it applied in the activity snapshot. Resume replays pending events with the same IDs. Completion result and cursor advancement should be committed in one session-envelope write; duplicate completion callbacks are ignored by activity ID. Task-board commit: `2a4eb128297465d8136fa2584fa81dbcb176a19e`.
 
 - Propagated the immediate `QUEUE: SYNC` behavior into `docs/development.md` as well as the protocol: finish the current micro-task, then immediately reread/switch to the updated board, without waiting for a later work-cycle boundary. Main documentation commit: `7454fe34e840610b5667d537fcb900e57faccb93`. Documentation-only; no tests required.
+
+### Archive branch inheritance clarified after Git-tree audit
+
+- A Git-tree comparison exposed that the archive branch inherits a full historical repository tree; it is not literally a two-file repository. Its current tree contains the full source/docs inherited from its original base. Comparing it to current `main` shows many stale source differences because `main` has advanced; the branch is not a source-of-truth or merge candidate.
+- The branch history from base `fdf9a8831d2ea45154a05d9dc716523ce8d6c30e` contains 200 commits. The current archival/task-board maintenance is confined to `conversation.md` and `TASKS.md`; no source-code work should be added there. Do not merge or rebase the branch as part of this task-board workflow.
+- Corrected wording in canonical docs to say the branch may retain inherited repository files/history, but new archive/task-board changes are limited to `conversation.md` and `TASKS.md`. This avoids falsely claiming that the Git tree contains only two files.
+- Main documentation commits: protocol `c873cfde9b51ae6ce07b75329cd6951babe9be93`; development `50d520d10d4e6a996dcb9740fef7c6e59011156a`; AI collaboration `2c75c4dae4375f21f9f65a96e8c741b152e8f800`. Documentation-only; no tests required.
