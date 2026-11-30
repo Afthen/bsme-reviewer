@@ -15,6 +15,15 @@ This document defines the working protocol for long-running repository maintenan
 
 - **Blocking-question discipline:** Do not stop the workstream when one branch or objective encounters a question. Continue all independent branches/objectives that can proceed safely. Gather unresolved decisions while working; ask the user only when every remaining branch/objective is blocked. Group all necessary questions into one concise, clearly categorized message with the evidence, options, consequences, and recommendation for each. Do not ask questions whose answers are already established by project decisions or can be resolved by repository inspection.
 
+## Mandatory conversation log
+
+- Updating `conversation.md` on `conversation/continuous-improvement` is **mandatory for every substantive engineering session**. It is not optional, and PR descriptions, commit history, tool traces, or model memory do not replace it.
+- Log material decisions and their rationale; current priorities and ownership; investigations and findings; implementation progress; branches, PRs, commits, and exact SHAs; targeted/full test commands and observed results; audit summaries; CI run IDs and terminal statuses; merges and post-merge verification; blockers, alternatives, and handoffs.
+- Keep the log current throughout the session. Update it before switching to another objective/branch, handing work to Claude or another agent, asking the user a non-trivial question, or reporting a material milestone. Add a concise end-of-session handoff before pausing.
+- The primary maintainer is responsible for ensuring the log is updated even when a parallel agent performs implementation. Parallel agents must provide sufficient handoff facts for the maintainer to record; they must not write to the archive branch unless explicitly assigned that task.
+- The archive branch remains isolated: its only tracked project file is `conversation.md`. Never add application code or general documentation there, and never merge the archive branch.
+- If a session has no material project changes or decisions, no entry is needed; otherwise, a session is not considered properly handed off until the log is updated.
+
 ## Branch isolation
 
 - `conversation/continuous-improvement` is an archive branch. Its only changed/tracked project file must be `conversation.md`. Put detailed findings, test results, decisions, PR links, and handoff notes there. Do not put source code or general documentation on this branch.
