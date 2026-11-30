@@ -63,7 +63,7 @@ Design and investigate before coding. Follow any task-specific authorization and
 
 1. During implementation, run only the narrowest relevant tests. Do not repeatedly run the full suite while iterating.
 2. Add regression tests for the root cause and affected contracts.
-3. When implementation is believed complete, run the full repository verification on that PR's exact head SHA. The standard PR full job runs `npm run audit`; wait until it reaches a terminal green state before merging.
+3. Targeted tests run on every PR update. Full verification runs on `main` pushes, non-draft PR opened/reopened or ready-for-review events, and explicit blank-input `workflow_dispatch`. After the final PR commit, dispatch **BSME Reviewer Tests** on that branch with `test_files` blank, verify its head SHA exactly matches the PR head, and wait for `npm run audit` plus all audits to pass. If another commit follows, dispatch full verification again before merging.
 4. Independent PR branches may run full verification simultaneously. Do not wait for a `main` full-verification run to finish before merging another PR whose own exact-head full run is green.
 5. Merge each dependency-ready green PR promptly, preserving stack ancestry and re-checking all remaining PR diffs after each merge. Each merge starts the normal `main` full-verification workflow; monitor it, but pending status does not block another independently green PR.
 6. If a main run later fails and indicates a regression or shared failure, pause affected merges and investigate. Once the PR queue is drained, let the latest main verification finish and confirm the integrated state is green.
