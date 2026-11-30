@@ -7,16 +7,6 @@ import { defineRelation, compileRelations } from "../../../../core/relation_buil
 import { DEFAULT_QUADRATURE_METHOD } from "../../../../core/numerical_quadrature.js";
 import { uniformQuadratureFormula } from "../../../../core/numerical_quadrature.js";
 
-function systemUnits(formula, si, us) {
-  return {
-    requiredUnits: si,
-    variants: {
-      SI: { formula, requiredUnits: si },
-      US: { formula, requiredUnits: us }
-    }
-  };
-}
-
 export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_METHOD) {
   if (!Number.isSafeInteger(count) || count < 1) {
     throw new RangeError("A PV irradiance profile requires a positive safe-integer interval count.");
@@ -92,7 +82,7 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
       name: "Plane-of-Array Irradiation from Irradiance Profile",
       formula: uniformQuadratureFormula(Array.from({ length: count + 1 }, (_, i) => "G_" + (i + 1)), "dt", method, "H_solar"),
       canonicalTex: "H_{solar}=\\int_{t_0}^{t_1}G(t)\\,dt",
-      ...systemUnits(
+      ...systemUnitVariants(
         uniformQuadratureFormula(Array.from({ length: count + 1 }, (_, i) => "G_" + (i + 1)), "dt", method, "H_solar"),
         { H_solar: "kWh/m^2", dt: "h", ...Object.fromEntries(Array.from({ length: count + 1 }, (_, i) => ["G_" + (i + 1), "kW/m^2"])) },
         { H_solar: "Btu/ft^2", dt: "h", ...Object.fromEntries(Array.from({ length: count + 1 }, (_, i) => ["G_" + (i + 1), "Btu/(h*ft^2)"])) }
@@ -109,7 +99,7 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
       name: "Electrical Energy Yield from AC Power Profile",
       formula: uniformQuadratureFormula(Array.from({ length: count + 1 }, (_, i) => "P_ac_" + (i + 1)), "dt", method, "E_gen"),
       canonicalTex: "E_{gen}=\\int_{t_0}^{t_1}P_{AC}(t)\\,dt",
-      ...systemUnits(
+      ...systemUnitVariants(
         uniformQuadratureFormula(Array.from({ length: count + 1 }, (_, i) => "P_ac_" + (i + 1)), "dt", method, "E_gen"),
         { E_gen: "kWh", dt: "h", ...Object.fromEntries(Array.from({ length: count + 1 }, (_, i) => ["P_ac_" + (i + 1), "kW"])) },
         { E_gen: "Btu", dt: "h", ...Object.fromEntries(Array.from({ length: count + 1 }, (_, i) => ["P_ac_" + (i + 1), "Btu/h"])) }
