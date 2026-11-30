@@ -238,3 +238,28 @@ This is now formalized in `docs/continuous-improvement-protocol.md`, proposed in
 #### Next work
 
 Continue the remaining duplicate audit families. The latest PR #53 jscpd output confirms repeated SI/US blocks across shafting topics and also reports Brayton relation overlap. Inspect shafting families first, preserving their distinct input distributions and physical assumptions; use shared projection only when dimensional and physical equivalence is proven. Then compare Brayton relation IDs, units, assumptions, and solver dependencies before extracting common inventories. Keep UI clone refactoring separate.
+
+
+### 2026-11-30 — PR #55 shafting refactor started
+
+#### PR #54 documentation protocol
+
+- Added `docs/continuous-improvement-protocol.md` in documentation-only [PR #54](https://github.com/Afthen/bsme-reviewer/pull/54).
+- Its CI run 46363476931 completed successfully.
+- Updated PR descriptions #50–#53 to link to the standing continuous-work protocol and clarify that green checks on unmerged PRs are validation evidence, not completion milestones.
+- Updated this archive with the exact user instruction. This branch still changes only `conversation.md`; the handout branch remains untouched and PDF-only.
+
+#### PR #55 — Canonical SI for ASME shaft design
+
+- PR: https://github.com/Afthen/bsme-reviewer/pull/55
+- Branch: `refactor/shafting-si-projection`
+- Base: `refactor/topic-system-projection` (PR #52).
+- Refactors the ASME B17c transmission shaft generator so SI and US scenario-specific inputs are normalized to SI before evaluating the same equations. The original SI and US material/loading inputs are preserved as separate scenario data; US output is projected only at the representation boundary.
+- Adds targeted coverage for the declared SI/US units, US input normalization, and derived US projection checks.
+- Latest full workflow run 46363889625 is still in progress. Two earlier push runs were also triggered while constructing the branch; only the latest head run should be treated as validation for the final PR head.
+- Do not report PR #55 tests as passed until run 46363889625 reaches success and its logs are inspected.
+
+#### Shafting audit notes
+
+- The nine shafting generators contain multiple repeated SI/US calculation blocks, but their input scenarios and material/load cases are not all identical. Refactoring must retain each scenario's existing source inputs and convert them into canonical SI before shared calculations; do not replace US scenario inputs with SI scenario values merely to force equal outputs.
+- PR #55 establishes this pattern on ASME B17c. Next candidates for individual inspection are fatigue design, overhung design, torsional vibration, and rigidity checks. Preserve each method's own code criteria, geometry, material, load, and dynamic assumptions.
