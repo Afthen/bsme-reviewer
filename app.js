@@ -35,6 +35,7 @@ import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js
 import { renderStudySetupView } from "./src/ui/study_setup_view.js";
 import { generateUnitConversionExercise } from "./src/core/unit_conversion_activity.js";
 import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
+import { initializeThemeController } from "./src/ui/theme_controller.js";
 import {
   initTopicMasteryTree, updateTopicMasteryTree, openTopicMasteryTree
 } from "./src/ui/topic_mastery_tree.js";
@@ -798,6 +799,8 @@ function applyAppMode(mode) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  const themeToggle = document.getElementById("theme-toggle");
+  if (themeToggle) initializeThemeController({ button: themeToggle });
   if (masteryModelHasFullInventory) configureMasteryModel(equationManifest);
   loadMastery();
   const savedStudy = loadStudySession();
