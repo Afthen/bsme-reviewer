@@ -79,6 +79,15 @@ function masteryKey(target) {
   return raw ? (resolveMasteryKey(raw) || raw) : null;
 }
 
+function preservedEquationSelectionMetadata(record = {}) {
+  return {
+    equationSelectionAttempts: Math.max(0, Math.trunc(Number(record.equationSelectionAttempts) || 0)),
+    equationSelectionSuccesses: Math.max(0, Math.trunc(Number(record.equationSelectionSuccesses) || 0)),
+    equationSelectionFailures: Math.max(0, Math.trunc(Number(record.equationSelectionFailures) || 0)),
+    processedEventIds: Array.isArray(record.processedEventIds) ? [...record.processedEventIds] : []
+  };
+}
+
 function evidenceAt(record, complexity, workNow, workVector = null) {
   if (!record) return { successes: 0, failures: 0, attempts: 0, partialAttempts: 0, equationSelectionAttempts: 0, equationSelectionSuccesses: 0, equationSelectionFailures: 0, retention: 1 };
   let elapsedExposure = 0;
@@ -166,6 +175,7 @@ function migrateLegacyMasteryEvidence() {
     const retention = Math.exp(-complexity * masteryWork);
     const successes = history.filter(Boolean).length * retention;
     shard.records[key] = {
+      ...preservedEquationSelectionMetadata(shard.records[key]),
       successes: old.successes + successes,
       failures: old.failures + history.length * retention - successes,
       attempts: old.attempts + history.length,
@@ -284,6 +294,7 @@ function recordRelatedEvidence(key, target, success, weight = 1, onlyExisting = 
   const shard = localShard();
   const old = evidenceAt(shard.records[key], complexity, masteryWork, masteryWorkVector);
   shard.records[key] = {
+    ...preservedEquationSelectionMetadata(shard.records[key]),
     successes: old.successes + (success ? amount : 0),
     failures: old.failures + (success ? 0 : amount),
     attempts: old.attempts + 1,
@@ -430,6 +441,7 @@ function mergeLegacyV4Payload(result) {
   for (const [key, record] of Object.entries(result.newState)) {
     const prior = records[key];
     const next = prior ? {
+      ...prior,
       successes: Math.max(prior.successes, record.successes),
       failures: Math.max(prior.failures, record.failures),
       attempts: Math.max(prior.attempts, record.attempts),
