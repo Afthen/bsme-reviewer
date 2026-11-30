@@ -11,7 +11,7 @@
 import { buildAlignedDerivation } from "../core/derivation.js";
 import { renderEquationDerivation } from "./equation_derivation_view.js";
 import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
-import { unitToTex } from "../cas/units/index.js";
+import { unitToTex, getRegisteredUnitReferences, getUnitAtomBag, convertUnitValue } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
 import {
   recordAttempt, penalizeAncestors, reinforceAncestors, phi
@@ -32,7 +32,7 @@ function resolveMeta(varKey, varsDb = {}) {
 
 // A faded prerequisite can support a real transfer-of-learning observation,
 // but it should only be counted once within a generated problem.
-function applyAncestorFeedback(activeProblem, ancestorFeedback, success, topicScope) {
+function applyAncestorFeedback(activeProblem, ancestorFeedback, success, topicScope, evidenceScale = 1) {
   if (!Array.isArray(ancestorFeedback) || ancestorFeedback.length === 0) return;
   if (!(activeProblem._masteryFeedbackIds instanceof Set)) {
     activeProblem._masteryFeedbackIds = new Set();
@@ -42,9 +42,10 @@ function applyAncestorFeedback(activeProblem, ancestorFeedback, success, topicSc
   for (const entry of ancestorFeedback) {
     const id = typeof entry === "string" ? entry : (entry?.id || entry?.masteryId);
     if (!id) continue;
-    const weight = typeof entry === "string"
+    const baseWeight = typeof entry === "string"
       ? 1
       : (Number.isFinite(entry.weight) ? Math.max(0, entry.weight) : 1);
+    const weight = baseWeight * (success ? 1 : Math.max(0, evidenceScale));
     const prior = byId.get(id);
     if (!prior || weight > prior.weight) byId.set(id, { id, weight });
   }
@@ -117,13 +118,14 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
         : fmtSigFig(step.expectedVal, 6, false, { scientific: isSciStep });
       input.classList.add(step.isRevealed ? "state-revealed" : "state-correct");
       input.disabled = true;
-      item.classList.add("open");
+      if (step.openedBy) item.classList.add("open");
     } else if (step.draftValue !== undefined) {
       input.value = String(step.draftValue);
     }
 
     input.addEventListener("input", () => {
       step.draftValue = input.value;
+      input.classList.remove("state-partial", "state-wrong", "shake-trigger");
       notifyProblemSessionChanged();
     });
 
@@ -133,10 +135,14 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
 
     summary.addEventListener("click", e => {
       if (e.target === input || e.target.closest(".interactive-var, .interactive-unit")) return;
-      if (!item.classList.contains("open") && !step.isAnswered) {
-        revealStepAnswer(idx, input, activeProblem, relations);
+      if (item.classList.contains("open")) {
+        item.classList.remove("open");
+        delete step.openedBy;
+      } else if (!step.isAnswered) {
+        revealStepAnswer(idx, input, activeProblem, relations, "manual");
       } else {
-        item.classList.toggle("open");
+        item.classList.add("open");
+        step.openedBy = "manual";
         refreshStepDerivations(activeProblem, relations);
       }
       updateToggleAllButton(activeProblem);
@@ -230,6 +236,117 @@ export function isAnswerCorrect(value, expected, tolerance) {
     Math.abs(value - expected) <= tolerance;
 }
 
+/**
+ * Detect registered alternate-unit representations without exposing which
+ * representation matched. Quantity-kind and dimensional checks stay in the
+ * canonical unit converter.
+ */
+function sameDimensionMap(a = {}, b = {}) {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  return [...keys].every(key => Math.abs((a[key] || 0) - (b[key] || 0)) < 1e-12);
+}
+
+function compoundRatioCandidates(targetUnit, references) {
+  const parts = String(targetUnit).split("/");
+  if (parts.length !== 2) return [];
+  let numeratorDimension, denominatorDimension;
+  try {
+    numeratorDimension = getUnitAtomBag(parts[0]).dimMap;
+    denominatorDimension = getUnitAtomBag(parts[1]).dimMap;
+  } catch {
+    return [];
+  }
+
+  const matchingUnits = dimensionMap => references.filter(reference => {
+    if (!reference?.unit || reference.unit.includes("/")) return false;
+    try {
+      return sameDimensionMap(
+        getUnitAtomBag(reference.unit, reference.dimension || undefined).dimMap,
+        dimensionMap
+      );
+    } catch {
+      return false;
+    }
+  });
+
+  const numerators = matchingUnits(numeratorDimension);
+  const denominators = matchingUnits(denominatorDimension);
+  const candidates = new Set();
+  for (const numerator of numerators) {
+    for (const denominator of denominators) {
+      candidates.add(numerator.unit + "/" + denominator.unit);
+      if (candidates.size >= 512) return [...candidates];
+    }
+  }
+  return [...candidates];
+}
+
+/** Parse a numeric answer with an optional unit expression. */
+export function parseAnswerInput(raw) {
+  const normalized = String(raw ?? "").trim().replace(/(\d)\s+(?=\d)/g, "$1");
+  const match = normalized.match(/^([+-]?(?:\d+(?:,\d{3})*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(.*?)$/);
+  if (!match) return null;
+  const value = Number(match[1].replace(/,/g, ""));
+  if (!Number.isFinite(value)) return null;
+  return { value, unit: match[2].trim().replace(/\s+/g, "") };
+}
+
+/**
+ * Classify numeric input against the required unit. Explicit input units are
+ * converted directly; unitless input also checks registered alternate units
+ * and mixed-unit numerator/denominator ratios. No matched unit is disclosed.
+ */
+export function classifyAnswer(value, expected, tolerance, targetUnit, dimension, submittedUnit = "") {
+  if (!Number.isFinite(value) || !targetUnit) return "incorrect";
+
+  if (submittedUnit) {
+    try {
+      const converted = convertUnitValue(value, submittedUnit, targetUnit, dimension);
+      if (!isAnswerCorrect(converted, expected, tolerance)) return "incorrect";
+      const zero = convertUnitValue(0, submittedUnit, targetUnit, dimension);
+      const one = convertUnitValue(1, submittedUnit, targetUnit, dimension);
+      const sameRepresentation = Math.abs(zero) <= 1e-12 && Math.abs(one - 1) <= 1e-12;
+      return sameRepresentation ? "correct" : "equivalent-unit";
+    } catch {
+      return "incorrect";
+    }
+  }
+
+  if (isAnswerCorrect(value, expected, tolerance)) return "correct";
+  const references = getRegisteredUnitReferences();
+  const candidates = new Set();
+  for (const reference of references) {
+    const candidateUnit = reference?.unit;
+    if (!candidateUnit || candidateUnit === targetUnit || candidateUnit.includes("/")) continue;
+    if (dimension && reference.dimension && reference.dimension !== dimension) continue;
+    candidates.add(candidateUnit);
+  }
+  for (const candidate of compoundRatioCandidates(targetUnit, references)) {
+    candidates.add(candidate);
+  }
+
+  for (const candidateUnit of candidates) {
+    try {
+      const converted = convertUnitValue(value, candidateUnit, targetUnit, dimension);
+      if (isAnswerCorrect(converted, expected, tolerance)) return "equivalent-unit";
+    } catch {
+      // The converter rejects dimensionally or semantically incompatible candidates.
+    }
+  }
+  return "incorrect";
+}
+
+/** Close only application-opened solution steps; preserve student intent. */
+export function closeAutomaticSolutionSteps(steps = [], preserveIndex = -1) {
+  const closed = [];
+  steps.forEach((step, index) => {
+    if (index === preserveIndex || step?.openedBy !== "automatic") return;
+    delete step.openedBy;
+    closed.push(index);
+  });
+  return closed;
+}
+
 function checkStepAnswer(idx, inputEl, activeProblem, relations) {
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
   const step = activeSteps[idx];
@@ -240,10 +357,9 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
 
   const topicScope = activeProblem.topicId || "common";
 
-  // Sanitize: strip commas (5,000 -> 5000) and whitespace ("5 000" -> 5000)
-  const sanitized = raw.replace(/,/g, "").replace(/\s+/g, "");
-  const val = parseFloat(sanitized);
-  if (!Number.isFinite(val)) return;
+  const parsedAnswer = parseAnswerInput(raw);
+  if (!parsedAnswer) return;
+  const { value: val, unit: submittedUnit } = parsedAnswer;
 
   const meta = resolveMeta(step.targetVar, activeProblem.varsDb);
   const expected = step.expectedVal;
@@ -259,8 +375,11 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     tol = Math.max(phi(-10) * Math.abs(expected), 1e-4);
   }
 
-  const isCorrect = isAnswerCorrect(val, expected, tol);
-  inputEl.classList.remove("state-correct", "state-wrong", "shake-trigger");
+  const targetUnit = activeProblem.system._u?.[step.targetVar] || meta.unit || "";
+  const answerClass = classifyAnswer(val, expected, tol, targetUnit, meta.dimension, submittedUnit);
+  const isCorrect = answerClass === "correct";
+  const isEquivalentUnit = answerClass === "equivalent-unit";
+  inputEl.classList.remove("state-correct", "state-wrong", "state-partial", "shake-trigger");
 
   if (isCorrect) {
     inputEl.classList.add("state-correct");
@@ -283,7 +402,36 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     });
 
     applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], true, topicScope);
-    document.getElementById(`step-item-${idx}`).classList.add("open");
+    const item = document.getElementById(`step-item-${idx}`);
+    if (step.openedBy !== "manual") {
+      step.openedBy = "automatic";
+      item.classList.add("open");
+    }
+    for (const candidateIdx of closeAutomaticSolutionSteps(activeSteps, idx)) {
+      document.getElementById(`step-item-${candidateIdx}`)?.classList.remove("open");
+    }
+  } else if (isEquivalentUnit) {
+    step.draftValue = raw;
+    step.partialAttempts = (step.partialAttempts || 0) + 1;
+    inputEl.classList.add("state-partial");
+    if (step.systemEqIds) {
+      step.systemEqIds.forEach(id => recordAttempt(id, false, topicScope, { partial: true }));
+    } else {
+      recordAttempt(step, false, topicScope, { partial: true });
+    }
+    (step.nodes || []).forEach(nodeKey => {
+      const vMeta = activeProblem.varsDb[nodeKey] || CONSTANTS_DB[nodeKey];
+      if (vMeta?.isConstant) {
+        recordAttempt(`const_${nodeKey}`, false, topicScope, { partial: true });
+      }
+    });
+    applyAncestorFeedback(
+      activeProblem,
+      step.fadedAncestorFeedback || step.fadedAncestorEqIds || [],
+      false,
+      topicScope,
+      0.5
+    );
   } else {
     step.draftValue = raw;
     inputEl.classList.add("state-wrong", "shake-trigger");
@@ -312,13 +460,14 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
   updateToggleAllButton(activeProblem);
 }
 
-function revealStepAnswer(idx, inputEl, activeProblem, relations) {
+function revealStepAnswer(idx, inputEl, activeProblem, relations, openedBy = "automatic") {
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
   const step = activeSteps[idx];
   if (!step) return;
 
   step.isAnswered = true;
   step.isRevealed = true;
+  step.openedBy = openedBy;
   step.userVal = step.expectedVal;
   delete step.draftValue;
   const topicScope = activeProblem.topicId || "common";

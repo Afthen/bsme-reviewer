@@ -17,7 +17,8 @@ function resolveStorage(storage) {
   }
 }
 
-function sessionReplacer(_key, value) {
+function sessionReplacer(key, value) {
+  if (key === "openedBy") return undefined;
   if (value instanceof Set) {
     return { [SET_TAG]: "Set", values: [...value] };
   }

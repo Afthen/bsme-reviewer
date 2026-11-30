@@ -145,13 +145,13 @@
 aside {
   position: fixed;
   top: 0; left: 0; bottom: 0;
-  width: 410px; max-width: 90vw;
+  width: 292px; max-width: 90vw;
   background: var(--panel);
   border-right: 1px solid var(--border);
-  padding: 1.25rem 1rem;
+  padding: 1rem 0.8rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
   overflow-y: auto;
   z-index: 1001;
   transform: translateX(-100%);
@@ -485,3 +485,14 @@ aside.open { transform: translateX(0); }
   font-size: 0.7rem;
 }
 .topic-mastery-actions { display: flex; align-items: center; gap: 0.35rem; }
+
+
+/* Quiet, rounded interaction surfaces inspired by ChatGPT. */
+.btn, .dropdown-toggle, .menu-mini-btn, .solution-toggle-all, .btn-generate-next, .carousel-nav-btn {
+  border-radius: .7rem;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.btn { padding: .42rem .78rem; border-color: transparent; }
+.btn:hover { background: var(--card); color: var(--text); }
+.dropdown-toggle { background: var(--panel); border-color: var(--border-subtle); font-weight: 500; }
+aside { background: var(--panel); border-right-color: var(--border-subtle); box-shadow: 8px 0 28px rgba(0,0,0,.18); }

@@ -1,10 +1,14 @@
 /**
- * Sidebar drawer shell.
- *
- * It owns visibility and event wiring only. Topic mastery and MCQ set mastery
- * are separate presentation domains and deliberately live elsewhere.
+ * Responsive sidebar shell.
+ * Desktop uses a persistent, collapsible navigation rail; narrow screens use
+ * the same sidebar as an overlay drawer. This module owns visibility only.
  */
 let initialized = false;
+
+function isDesktopLayout() {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia?.("(min-width: 769px)").matches ?? window.innerWidth >= 769;
+}
 
 export function initSidebarView() {
   if (initialized) return;
@@ -13,10 +17,19 @@ export function initSidebarView() {
   if (!drawer || !overlay) return;
 
   const close = () => {
-    drawer.classList.remove("open");
+    if (isDesktopLayout()) drawer.classList.add("collapsed");
+    else drawer.classList.remove("open");
     overlay.classList.remove("active");
   };
+
   const toggle = () => {
+    if (isDesktopLayout()) {
+      const opening = drawer.classList.contains("collapsed");
+      drawer.classList.toggle("collapsed", !opening);
+      overlay.classList.remove("active");
+      if (opening) document.dispatchEvent(new CustomEvent("bsme:sidebar-opened"));
+      return;
+    }
     const opening = !drawer.classList.contains("open");
     drawer.classList.toggle("open", opening);
     overlay.classList.toggle("active", opening);
@@ -30,7 +43,15 @@ export function initSidebarView() {
 }
 
 export function openSidebar() {
-  document.getElementById("sidebar-drawer")?.classList.add("open");
-  document.getElementById("sidebar-overlay")?.classList.add("active");
+  const drawer = document.getElementById("sidebar-drawer");
+  const overlay = document.getElementById("sidebar-overlay");
+  if (!drawer) return;
+  if (isDesktopLayout()) {
+    drawer.classList.remove("collapsed");
+    overlay?.classList.remove("active");
+  } else {
+    drawer.classList.add("open");
+    overlay?.classList.add("active");
+  }
   document.dispatchEvent(new CustomEvent("bsme:sidebar-opened"));
 }

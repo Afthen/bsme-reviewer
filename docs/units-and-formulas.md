@@ -30,3 +30,24 @@ Empirical correlations must be explicitly classified. A strict unit requirement 
 Every engineering constant, table value, and coefficient needs a traceable source comment. Do not invent references or course data.
 
 See [Topic Authoring](topic-authoring.md) for how equations and variables are organized in topic leaves.
+
+
+## US customary mass and force semantics
+
+- (1\,\mathrm{lbm}=7000\,\mathrm{gr}); grain is registered as a mass unit.
+- (\mathrm{klbm}) denotes 1,000 pounds-mass, while (\mathrm{kip}) denotes 1,000 pounds-force. They are not aliases for one another: mass and force are different physical quantities. A conversion between them requires an explicitly defined force/mass relationship such as local gravitational acceleration.
+- (\mathrm{ksi}=\mathrm{kip}/\mathrm{in}^2) and (\mathrm{ksf}=\mathrm{kip}/\mathrm{ft}^2). The registry resolves these through compound-unit expressions.
+- Compound ratios are unit expressions, not fixed string pairs. For example, a mass ratio may be represented as (\mathrm{kg}/\mathrm{kg}) or (\mathrm{gr}/\mathrm{lbm}); conversion acts independently on the numerator and denominator while preserving the quantity's semantics.
+
+
+Student numeric answers may include an optional unit expression (for example, `1 kN` or `7000 gr/lbm`). Explicit units are converted through the canonical unit algebra. Unitless input retains the numeric workflow and is also checked against registered equivalent units, including alternate numerator/denominator pairs for simple ratios. The classification never discloses which alternate unit matched.
+
+## In-place unit dial
+
+The converter UI is a projection of the unit registry, not a second unit catalog.
+
+- The vertical form ladder follows `SUBSTITUTION_GRAPH` decomposition edges. Each step must preserve the exact physical scale, satisfy the current quantity-kind contract, and remain a legal catalog composition.
+- The horizontal slot strip is generated from registered base units, permitted prefixes, and registered whole-side presets. Candidates must preserve the focused chip's dimension and pass the full side-composition contract.
+- The dial may not invent prefixes, suffixes, compound expressions, or dimensionally coincident substitutes. Register a selectable form in `UNIT_FORM_REGISTRY` before exposing it as a converter choice.
+- The existing spring/gesture model supplies motion; the dial model owns selection and commits a new side only after the motion settles.
+- UI labels and ordering are derived from registry metadata. Do not add unit-name switch statements to the dial.

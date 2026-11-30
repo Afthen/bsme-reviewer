@@ -1,16 +1,16 @@
 :root {
-  --bg: #141517;
-  --panel: #1a1b1e;
-  --card: #202124;
-  --border: #2e3035;
-  --border-subtle: #25262a;
-  --text: #e4e5e7;
-  --text-muted: #909296;
-  --text-dim: #606266;
-  --accent-math: #93c5fd;
-  --success: #22c55e;
-  --danger: #ef4444;
-  --warning: #f59e0b;
+  --bg: #212121;
+  --panel: #171717;
+  --card: #2f2f2f;
+  --border: #414141;
+  --border-subtle: #343434;
+  --text: #ececec;
+  --text-muted: #b4b4b4;
+  --text-dim: #8e8e8e;
+  --accent-math: #a7c7ff;
+  --success: #62b58a;
+  --danger: #f47777;
+  --warning: #e5a94f;
   --font-base: 0.95rem;
 }
 
@@ -76,4 +76,48 @@ main {
   header { padding: 0.5rem 0.75rem; flex-direction: column; gap: 0.5rem; align-items: stretch; }
   .header-actions { justify-content: center; flex-wrap: wrap; gap: 0.35rem; }
   main { padding: 1.25rem 0.75rem 3rem; }
+}
+
+
+/* ChatGPT-inspired shell; mastery temperature colors remain independent. */
+header { min-height: 3.5rem; padding: .55rem 1rem; background: var(--bg); border-bottom-color: transparent; }
+.workspace { min-height: 0; }
+main { max-width: 1040px; padding: 2rem clamp(1rem, 3vw, 2.25rem) 3rem; }
+.article-container { max-width: 820px; gap: 1.6rem; }
+.panel-view.active { animation: reviewer-view-in 160ms ease-out; }
+@keyframes reviewer-view-in { from { opacity: .88; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent-math) 75%, transparent); outline-offset: 2px; }
+
+
+@media (min-width: 769px) {
+  .workspace { display: flex; min-height: 0; overflow: hidden; }
+  .workspace > aside {
+    position: relative; inset: auto; width: 292px; max-width: 292px;
+    min-width: 0; height: 100%; flex: 0 0 292px; transform: none;
+    box-shadow: none; border-right: 1px solid var(--border-subtle);
+    transition: width 180ms ease, flex-basis 180ms ease, padding 180ms ease;
+  }
+  .workspace > aside.open { transform: none; }
+  .workspace > aside.collapsed {
+    width: 0; max-width: 0; flex-basis: 0; padding-left: 0; padding-right: 0;
+    border-right-width: 0; overflow: hidden;
+  }
+  #sidebar-overlay { display: none !important; }
+  .workspace > main {
+    flex: 1 1 auto; width: auto; min-width: 0; max-width: none;
+    margin: 0; overflow-y: auto;
+  }
+}
+@media (max-width: 768px) {
+  .workspace { display: block; overflow-y: auto; }
+  .app-brand { display: none; }
+}
+.app-brand {
+  color: var(--text); font-size: .94rem; font-weight: 650;
+  letter-spacing: -.02em; white-space: nowrap;
+}
+.app-sidebar-toggle {
+  width: 2.35rem; min-width: 2.35rem; height: 2.35rem;
+  display: inline-grid; place-items: center; padding: 0;
+  border-radius: .65rem; color: var(--text-muted);
 }

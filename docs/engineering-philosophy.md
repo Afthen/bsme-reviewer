@@ -20,3 +20,21 @@ The project is built around reusable mathematical and software invariants. These
 - Changes that hide a defect instead of correcting the shared contract.
 
 These rules are architectural constraints, not optional style preferences.
+
+
+## Forward scaling and architectural evolution
+
+7. **Design for unbounded forward expansion.** New topics, equations, unit systems, problem families, and learner workflows must fit general-purpose domain models. Do not optimize an abstraction only for the current inventory or add a special case for each new item.
+8. **No backwards-compatibility constraint.** Do not retain obsolete interfaces, data shapes, or abstractions solely to preserve compatibility. Replace inadequate architecture at its source. Perform deliberate data migrations where persisted data needs transformation, but compatibility must never dictate the target architecture.
+9. **Generalize at the correct boundary.** Shared behavior belongs in the shared domain engine or canonical registry, not duplicated in UI components or topic modules.
+10. **Preserve physical semantics.** Dimensional equality is necessary but not sufficient for quantity equivalence. Force and mass, absolute temperature and temperature interval, and other semantically distinct quantities must remain distinct.
+11. **Deterministic, reproducible generation.** Randomized problem construction must be seedable and testable. Numeric presentation must not silently change physical ground truth.
+
+## Mandatory documentation, testing, and commit workflow
+
+- Before implementation, read the README and all documentation relevant to the affected systems.
+- During iteration, run only targeted tests. Do not repeatedly run the full suite while actively debugging.
+- Once implementation is believed complete, run the full test suite and required repository audits.
+- If full verification fails, return to targeted tests, diagnose and fix the root cause, then rerun full verification. Repeat until all required checks are green.
+- Immediately before every commit, re-read the README, Engineering Philosophy, Development Workflow, and all affected subsystem documentation. Verify the final diff against those rules.
+- Never weaken, skip, rename, or delete a meaningful test merely to obtain a green result. Never claim a check passed unless its result was observed.

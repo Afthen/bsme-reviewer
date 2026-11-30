@@ -35,6 +35,10 @@ See [Development Workflow](docs/development.md) for commands, tests, repository 
 | [Multiple-Choice Review](docs/multiple-choice.md) | MCQ bank layout, imports, persistence, and separation from generated-problem mastery. |
 | [Development Workflow](docs/development.md) | Local setup, commands, AI-assisted inspection, testing, audits, and definition of done. |
 
+## Unit converter
+
+Interactive unit conversion uses an in-place dial over the fraction slot being edited. Vertical navigation follows equivalent forms declared by the unit decomposition registry; horizontal navigation selects registered variants for the focused slot. The dial does not create prefixes or compound expressions outside the unit catalog contract. The converter card presents the value, source unit, converted result, target unit, and factor-label derivation together.
+
 ## Project invariants
 
 - Fix root causes rather than symptoms.

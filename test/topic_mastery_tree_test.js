@@ -237,16 +237,21 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
     });
 
     const machine = findNode(host, "subject", "Machine Design");
-    const keys = findNode(host, "category", "Keys");
-    const shaftConnections = findNode(host, "category", "Shaft Connections");
-    const keyTopic = findNode(host, "topic", "Shaft Keys");
     const air = findNode(host, "subject", "Air Conditioning");
-
-    assert.equal(percentageFor(machine), "63% est / 67% obs · 3/4");
-    assert.equal(percentageFor(keys), "57% est / 60% obs · 2/3");
-    assert.equal(percentageFor(shaftConnections), "57% est / 60% obs · 2/3");
-    assert.equal(percentageFor(keyTopic), "60% est / 60% obs · 2/2");
+    assert.equal(percentageFor(machine), "50% · 3/4");
     assert.equal(percentageFor(air), "—");
+    assert.equal(childTreeNodes(machine).length, 0, "subjects are collapsed on first render");
+
+    disclosureFor(machine).click();
+    const keys = findNode(host, "category", "Keys");
+    assert.equal(childTreeNodes(keys).length, 0, "nested categories are also collapsed");
+    disclosureFor(keys).click();
+    const shaftConnections = findNode(host, "category", "Shaft Connections");
+    disclosureFor(shaftConnections).click();
+    const keyTopic = findNode(host, "topic", "Shaft Keys");
+    assert.equal(percentageFor(keys), "40% · 2/3");
+    assert.equal(percentageFor(shaftConnections), "40% · 2/3");
+    assert.equal(percentageFor(keyTopic), "60% · 2/2");
     assert.ok(checkboxFor(machine));
     assert.ok(checkboxFor(keys));
     assert.ok(checkboxFor(keyTopic));
@@ -338,15 +343,23 @@ test("every taxonomy level is recursively sorted from lowest to highest mastery"
       "Air Conditioning", "Machine Design"
     ]);
 
-    const machine = subjects.find(node => treeNodeLabel(node) === "Machine Design");
+    const machineInitial = subjects.find(node => treeNodeLabel(node) === "Machine Design");
+    assert.equal(childTreeNodes(machineInitial).length, 0);
+    disclosureFor(machineInitial).click();
+    const machine = findNode(host, "subject", "Machine Design");
     const categories = childTreeNodes(machine);
     assert.deepEqual(categories.map(treeNodeLabel), ["Keys", "Springs"]);
 
-    const keys = categories.find(node => treeNodeLabel(node) === "Keys");
+    const keysInitial = categories.find(node => treeNodeLabel(node) === "Keys");
+    assert.equal(childTreeNodes(keysInitial).length, 0);
+    disclosureFor(keysInitial).click();
+    const keys = findNode(host, "category", "Keys");
     const nestedCategories = childTreeNodes(keys);
     assert.deepEqual(nestedCategories.map(treeNodeLabel), ["Shaft Connections"]);
 
-    const shaftConnections = nestedCategories[0];
+    const shaftInitial = nestedCategories[0];
+    disclosureFor(shaftInitial).click();
+    const shaftConnections = findNode(host, "category", "Shaft Connections");
     const topicNodes = childTreeNodes(shaftConnections);
     assert.deepEqual(topicNodes.map(treeNodeLabel), [
       "Woodruff Keys", "Shaft Keys"
@@ -356,8 +369,7 @@ test("every taxonomy level is recursively sorted from lowest to highest mastery"
     const shaftKeys = topicNodes.find(node => treeNodeLabel(node) === "Shaft Keys");
     // Expansion state is shared across renders, so only open this node when needed.
     if (childTreeNodes(shaftKeys).length === 0) disclosureFor(shaftKeys).click();
-    const expandedShaftKeys = host.querySelectorAll(".topic-mastery-topic")
-      .find(node => node.dataset.nodeId === "topic:keys_shaft_keys");
+    const expandedShaftKeys = findNode(host, "topic", "Shaft Keys");
     assert.deepEqual(childTreeNodes(expandedShaftKeys).map(treeNodeLabel), [
       "Key bearing stress", "Key shear stress"
     ]);
@@ -392,6 +404,11 @@ test("Topic, category, and subject checkboxes update one selected-topic set", ()
       }
     };
     renderTopicMasteryTree(host, options);
+
+    disclosureFor(findNode(host, "subject", "Machine Design")).click();
+    disclosureFor(findNode(host, "category", "Keys")).click();
+    disclosureFor(findNode(host, "category", "Shaft Connections")).click();
+    disclosureFor(findNode(host, "category", "Springs")).click();
 
     checkboxFor(findNode(host, "topic", "Shaft Keys")).checked = true;
     checkboxFor(findNode(host, "topic", "Shaft Keys")).change();

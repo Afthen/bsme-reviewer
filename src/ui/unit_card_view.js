@@ -1,180 +1,155 @@
 /**
- * src/ui/unit_card_view.js
- * Interactive unit converter card: fraction boxes of unit chips, each opened with the XMB picker,
- * and a factor-label conversion train rendered below once the dimensions match.
+ * Converter card: [value] [from] = [result] [to], with a factor-label train.
+ * Fraction slots open the in-place unit dial.
  */
-
 import { getUnitAtomBag } from "../cas/units/index.js";
-import {
-  getCategories, getCategoriesForComposition, getAllowedPowersForChip,
-  ENTRY_BY_ID, categoryIndexOf, composeUnit, chipsFromUnit, buildConversion, dimKeyOf
-} from "../core/unit_catalog.js";
-import { openXmbPicker } from "./xmb_picker_view.js";
+import { ENTRY_BY_ID, chipsFromUnit, composeUnit, buildConversion } from "../core/unit_catalog.js";
+import { chipText } from "../core/unit_forms.js";
+import { openUnitDial } from "./unit_dial_view.js";
 
-const el = (tag, cls, text) => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
+const el = (tag, cls = "", text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
 };
-const cloneSide = s => ({ num: s.num.map(c => ({ ...c })), den: s.den.map(c => ({ ...c })) });
+const cloneSide = side => ({ num: side.num.map(c => ({ ...c })), den: side.den.map(c => ({ ...c })) });
+const KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", " "]);
+function formatResult(value) {
+  if (!Number.isFinite(value)) return "#";
+  if (value === 0) return "0";
+  const abs = Math.abs(value);
+  if (abs >= 1e6 || abs < 1e-3) return value.toExponential(5).replace(/\.?0+e/, "e").replace("e+", "e");
+  return String(Number(value.toPrecision(6)));
+}
 
 export function openUnitCard({ varKey = "", title = "", value = 1, unit = "", dimension = null } = {}) {
   document.getElementById("view-unit-card")?.remove?.();
-  const cats = getCategories();
   const initial = chipsFromUnit(unit, dimension) || { num: [], den: [] };
   const state = { from: cloneSide(initial), to: cloneSide(initial), value: Number.isFinite(value) ? value : 1 };
-  const bagOf = side => { const u = composeUnit(side); return u === "dimless" ? null : getUnitAtomBag(u); };
-  const refBag = bagOf(initial);
-  const refDim = refBag && !refBag.isUnknown ? dimKeyOf(refBag.dimMap) : null;
+  const bagOf = side => {
+    const composed = composeUnit(side);
+    return composed === "dimless" ? null : getUnitAtomBag(composed);
+  };
+  const referenceBag = bagOf(initial);
+  const contractFor = side => side === "from"
+    ? referenceBag
+    : (bagOf(state.from)?.isUnknown ? null : bagOf(state.from));
 
   const overlay = el("div");
   overlay.id = "view-unit-card";
-  const card = el("div", "uc-card");
-  const head = el("div", "uc-head");
-  head.appendChild(el("span", "uc-title", title || "Unit converter"));
-  if (varKey) head.appendChild(el("span", "uc-var", varKey));
-  const closeBtn = el("button", "btn", "✕");
-  head.appendChild(closeBtn);
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "Unit converter");
+  const wrap = el("div", "uc-wrap"), top = el("div", "uc-top");
+  const back = el("button", "btn uc-back", "← Back to Problem");
+  back.type = "button";
+  const heading = el("div", "uc-heading");
+  heading.append(el("span", "uc-title", title || "Unit converter"));
+  if (varKey) heading.append(el("span", "uc-var", varKey));
+  top.append(back, heading);
 
-  const valueRow = el("div", "uc-value-row");
-  const valueInput = el("input", "uc-value");
-  valueInput.type = "number";
-  valueInput.step = "any";
-  valueInput.value = String(state.value);
-  valueRow.appendChild(el("span", "uc-label", "Value"));
-  valueRow.appendChild(valueInput);
-
-  const sidesEl = el("div", "uc-sides");
-  const trainEl = el("div", "uc-train-wrap");
-  const swapBtn = el("button", "btn uc-swap", "⇄ Swap");
-  card.appendChild(head);
-  card.appendChild(valueRow);
-  card.appendChild(sidesEl);
-  card.appendChild(swapBtn);
-  card.appendChild(trainEl);
-  overlay.appendChild(card);
+  const card = el("div", "uc-card"), chain = el("div", "uc-chain");
+  const valueInput = el("input", "uc-box uc-value");
+  valueInput.type = "number"; valueInput.step = "any"; valueInput.value = String(state.value);
+  valueInput.setAttribute("aria-label", "Value to convert");
+  const fromEl = el("div", "uc-frac"), equals = el("span", "uc-eq", "=");
+  const resultEl = el("output", "uc-box uc-result", "#");
+  resultEl.setAttribute("aria-live", "polite");
+  const toEl = el("div", "uc-frac"), swap = el("button", "btn uc-swap", "⇄");
+  swap.type = "button"; swap.title = "Swap units"; swap.setAttribute("aria-label", "Swap source and target units");
+  chain.append(valueInput, fromEl, equals, resultEl, toEl, swap);
+  const train = el("div", "uc-train-wrap");
+  const tip = el("div", "uc-tip", "Scroll a unit for equivalent forms · Shift+scroll or swipe sideways for variants");
+  card.append(chain, train, tip); wrap.append(top, card); overlay.appendChild(wrap);
   document.body.appendChild(overlay);
 
+  let dial = null, closed = false;
+  const previousFocus = document.activeElement;
   function close() {
+    if (closed) return;
+    closed = true; dial?.close();
     document.removeEventListener("keydown", onKey);
-    overlay.remove?.();
+    overlay.remove();
+    if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
   }
-  function onKey(e) {
-    if (e.key === "Escape" && !document.getElementById("view-xmb")) close();
+  function onKey(event) {
+    if (event.key === "Escape" && !document.getElementById("view-unit-dial")) close();
   }
   document.addEventListener("keydown", onKey);
-  overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
-  closeBtn.addEventListener("click", close);
+  overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+  back.addEventListener("click", close);
 
-  function openPicker(side, row, index) {
-    const chips = state[side];
-    const total = chips.num.length + chips.den.length;
-    const fromBag = bagOf(state.from);
-    const requiredContract = side === "to"
-      ? (fromBag && !fromBag.isUnknown ? fromBag : null)
-      : refBag;
-    const current = index === null ? null : chips[row][index];
-    const pickerCategories = getCategoriesForComposition({
-      sideState: chips, row, index, requiredContract
-    });
-    const originalCategory = current ? cats[categoryIndexOf(current.entryId)]?.id : null;
-    let startCategory = pickerCategories.findIndex(c => c.id === originalCategory);
-    if (startCategory < 0) startCategory = 0;
-    const startEntry = current
-      ? Math.max(0, pickerCategories[startCategory]?.entries.findIndex(e => e.id === current.entryId) ?? 0)
-      : 0;
-    openXmbPicker({
-      categories: pickerCategories, startCategory, startEntry,
-      onPick: ({ entry, prefix }) => {
-        if (entry.kind === "preset") {
-          state[side] = chipsFromUnit(entry.unit) || state[side];
-        } else {
-          const chip = { entryId: entry.id, prefix, power: 1 };
-          if (index === null) chips[row].push(chip); else chips[row][index] = chip;
-        }
-        update();
-      }
-    });
+  function conversion() {
+    const from = composeUnit(state.from), to = composeUnit(state.to);
+    if (from === "dimless" || to === "dimless") return { ok: false, reason: "Choose a unit in both boxes." };
+    return buildConversion(from, to, state.value);
   }
-
-  function renderRow(side, row) {
-    const rowEl = el("div", "uc-row");
-    state[side][row].forEach((chip, idx) => {
-      const wrap = el("span", "uc-chip");
-      const main = el("button", "uc-chip-main", `${chip.prefix || ""}${ENTRY_BY_ID.get(chip.entryId)?.unit ?? chip.entryId}`);
-      if (chip.power !== 1) main.appendChild(el("sup", "", String(chip.power)));
-      main.addEventListener("click", () => openPicker(side, row, idx));
-      const pow = el("button", "uc-chip-mini", "^");
-      pow.title = "Change exponent";
-      const fromBag = bagOf(state.from);
-      const requiredContract = side === "to"
-        ? (fromBag && !fromBag.isUnknown ? fromBag : null)
-        : refBag;
-      const powers = getAllowedPowersForChip(state[side], row, idx, requiredContract);
-      pow.disabled = powers.length < 2;
-      pow.addEventListener("click", () => {
-        if (powers.length < 2) return;
-        const currentPower = powers.indexOf(chip.power);
-        chip.power = powers[(currentPower + 1) % powers.length];
-        update();
-      });
-      const rm = el("button", "uc-chip-mini", "×");
-      rm.title = "Remove";
-      rm.addEventListener("click", () => { state[side][row].splice(idx, 1); update(); });
-      wrap.appendChild(main);
-      wrap.appendChild(pow);
-      wrap.appendChild(rm);
-      rowEl.appendChild(wrap);
-    });
-    const add = el("button", "uc-add", "+ unit");
-    add.addEventListener("click", () => openPicker(side, row, null));
-    rowEl.appendChild(add);
-    return rowEl;
-  }
-
-  function renderSides() {
-    sidesEl.innerHTML = "";
-    for (const side of ["from", "to"]) {
-      const box = el("div", "uc-side");
-      box.appendChild(el("span", "uc-label", side === "from" ? "From" : "To"));
-      const frac = el("div", "uc-frac");
-      frac.appendChild(renderRow(side, "num"));
-      frac.appendChild(el("div", "uc-bar"));
-      frac.appendChild(renderRow(side, "den"));
-      box.appendChild(frac);
-      sidesEl.appendChild(box);
-    }
-  }
-
-  function renderTrain() {
-    trainEl.innerHTML = "";
-    const f = composeUnit(state.from), t = composeUnit(state.to);
-    if (f === "dimless" || t === "dimless") {
-      trainEl.appendChild(el("div", "uc-warn", "Pick a unit in both boxes."));
-      return;
-    }
-    const res = buildConversion(f, t, state.value);
-    if (!res.ok) {
-      trainEl.appendChild(el("div", "uc-warn", res.reason));
-      return;
-    }
+  function renderResult() {
+    const result = conversion();
+    resultEl.textContent = result.ok ? formatResult(result.result) : "#";
+    resultEl.classList.toggle("uc-invalid", !result.ok);
+    train.replaceChildren();
+    if (!result.ok) { train.appendChild(el("div", "uc-warn", result.reason)); return; }
     const math = el("div", "uc-train");
-    math.innerHTML = `$$${res.lhsTex} = ${res.resultTex} \\, ${res.toTex}$$`;
-    trainEl.appendChild(math);
-    if (!res.canonical) trainEl.appendChild(el("div", "uc-warn", "This conversion uses a non-standard factor."));
-    if (window.renderMathInElement) {
-      window.renderMathInElement(trainEl, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }] });
+    math.innerHTML = `$$${result.lhsTex} = ${result.resultTex} \\, ${result.toTex}$$`;
+    train.appendChild(math);
+    if (!result.canonical) train.appendChild(el("div", "uc-warn", "This conversion uses a non-standard factor."));
+    if (window.renderMathInElement) window.renderMathInElement(train, {
+      delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }]
+    });
+  }
+  function openDial(side, row, index, sticky = false) {
+    if (dial || closed) return dial;
+    const anchor = side === "from" ? fromEl : toEl;
+    dial = openUnitDial({
+      anchor, side: state[side], requiredContract: contractFor(side),
+      focus: { row, index: index ?? 0 }, sticky,
+      onChange: next => { state[side] = next; renderResult(); },
+      onClose: () => { dial = null; }
+    });
+    return dial;
+  }
+  function renderSide(side) {
+    const host = side === "from" ? fromEl : toEl;
+    host.replaceChildren();
+    const form = state[side], empty = !form.num.length && !form.den.length;
+    const makeSlot = (row, index, chip) => {
+      const slot = el("button", `uc-slot${empty ? " uc-empty" : ""}`, empty ? "+" : chipText(chip));
+      slot.type = "button"; slot.dataset.row = row; slot.dataset.index = empty ? "add" : String(index);
+      slot.setAttribute("aria-label", empty ? "Choose a unit" : `Change ${ENTRY_BY_ID.get(chip.entryId)?.subtitle || chipText(chip)}`);
+      if (!empty && chip.power > 1) slot.appendChild(el("sup", "", String(chip.power)));
+      slot.addEventListener("pointerdown", event => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        event.preventDefault();
+        openDial(side, row, index).pointerDown(event, { row, index });
+      });
+      slot.addEventListener("wheel", event => openDial(side, row, index).wheel(event, { row, index }), { passive: false });
+      slot.addEventListener("keydown", event => {
+        if (!KEYS.has(event.key)) return;
+        event.preventDefault(); event.stopPropagation();
+        const active = openDial(side, row, index, true);
+        if (event.key !== "Enter" && event.key !== " ") active?.key(event);
+      });
+      return slot;
+    };
+    const num = el("div", "uc-row"); num.dataset.row = "num";
+    if (empty) num.appendChild(makeSlot("num", 0, null));
+    else if (!form.num.length) num.appendChild(el("div", "uc-slot uc-static", "1"));
+    else form.num.forEach((chip, index) => num.appendChild(makeSlot("num", index, chip)));
+    host.appendChild(num);
+    if (form.den.length) {
+      host.appendChild(el("div", "uc-bar"));
+      const den = el("div", "uc-row"); den.dataset.row = "den";
+      form.den.forEach((chip, index) => den.appendChild(makeSlot("den", index, chip)));
+      host.appendChild(den);
     }
   }
-
-  function update() { renderSides(); renderTrain(); }
-
+  function update() { renderSide("from"); renderSide("to"); renderResult(); }
   valueInput.addEventListener("input", () => {
-    const v = parseFloat(valueInput.value);
-    if (Number.isFinite(v)) { state.value = v; renderTrain(); }
+    const number = Number(valueInput.value);
+    if (valueInput.value.trim() !== "" && Number.isFinite(number)) { state.value = number; renderResult(); }
   });
-  swapBtn.addEventListener("click", () => { [state.from, state.to] = [state.to, state.from]; update(); });
-
+  swap.addEventListener("click", () => { [state.from, state.to] = [state.to, state.from]; update(); });
   update();
 }

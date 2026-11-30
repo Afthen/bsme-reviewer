@@ -27,12 +27,13 @@ if (fs.existsSync(genReg)) {
 }
 
 // 2. Build test file suite
-const testFiles = [
+const availableTestFiles = [
   "test/mastery_selection_test.js",
   "test/run_test.js",
   "test/sidebar_view_test.js",
   "test/mcq_timer_test.js",
   "test/mcq_setup_view_test.js",
+  "test/problem_session_test.js",
   "test/topic_mastery_tree_test.js",
   "test/architecture_invariants_test.js",
   "test/powerplant_design_topics_test.js",
@@ -54,11 +55,24 @@ const testFiles = [
   "test/memo_equivalence_test.js",
   "test/unit_catalog_test.js",
   "test/xmb_model_test.js",
+  "test/unit_forms_test.js",
   "test/patch_format_test.js",
   "test/prefix_policy_test.js",
   "test/ctx_test.js",
   "test/reporter_test.js"
 ].filter(f => fs.existsSync(path.join(ROOT, f)));
+
+const requestedTestFiles = process.env.BSME_TEST_FILES
+  ? process.env.BSME_TEST_FILES.split(/[\s,]+/).filter(Boolean)
+  : null;
+const testFiles = requestedTestFiles ? [...new Set(requestedTestFiles)] : availableTestFiles;
+const unknownTestFiles = testFiles.filter(file => !availableTestFiles.includes(file));
+if (unknownTestFiles.length > 0) {
+  throw new Error(`Unknown or unavailable targeted test files: ${unknownTestFiles.join(", ")}`);
+}
+if (testFiles.length === 0) {
+  throw new Error("No test files selected. Set BSME_TEST_FILES or run the full suite.");
+}
 
 const extraArgs = process.argv.slice(2);
 const reporterPath = "./scripts/quiet_reporter.js";

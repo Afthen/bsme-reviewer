@@ -62,7 +62,7 @@ function masteryKey(target) {
 
 function evidenceAt(record, complexity, workNow) {
   if (!record) {
-    return { successes: 0, failures: 0, attempts: 0, retention: 1 };
+    return { successes: 0, failures: 0, attempts: 0, partialAttempts: 0, retention: 1 };
   }
 
   const lastWork = Number.isFinite(record.lastWork) ? record.lastWork : workNow;
@@ -73,6 +73,7 @@ function evidenceAt(record, complexity, workNow) {
     successes: Math.max(0, Number(record.successes) || 0) * retention,
     failures: Math.max(0, Number(record.failures) || 0) * retention,
     attempts: Math.max(0, Math.trunc(Number(record.attempts) || 0)),
+    partialAttempts: Math.max(0, Math.trunc(Number(record.partialAttempts) || 0)),
     retention
   };
 }
@@ -111,6 +112,7 @@ function migrateLegacyMasteryEvidence() {
       successes: current.successes + legacySuccesses,
       failures: current.failures + legacyFailures,
       attempts: current.attempts + history.length,
+      partialAttempts: current.partialAttempts,
       lastWork: masteryWork
     };
     migratedRecords++;
@@ -148,6 +150,7 @@ export function getMasteryDetails(equation, _topic = null) {
     hasAttempts: evidence.attempts > 0,
     hasEvidence,
     attempts: evidence.attempts,
+    partialAttempts: evidence.partialAttempts,
     successes: evidence.successes,
     failures: evidence.failures,
     observedMastery: evidenceMass > 0
@@ -169,7 +172,7 @@ export function getDecayedMastery(equation, topic = null, options = {}) {
   return options?.details ? details : details.score;
 }
 
-function decayAndRecord(key, target, success, onlyExisting = false) {
+function decayAndRecord(key, target, success, onlyExisting = false, evidenceOptions = {}) {
   if (onlyExisting && !masteryState[key]) return false;
 
   const complexity = getFormulaComplexity(target, key);
@@ -182,10 +185,12 @@ function decayAndRecord(key, target, success, onlyExisting = false) {
   // not age itself; the same work ages every other formula.
   const old = evidenceAt(masteryState[key], complexity, workBefore);
 
+  const partial = !success && evidenceOptions.partial === true;
   masteryState[key] = {
     successes: old.successes + (success ? 1 : 0),
-    failures: old.failures + (success ? 0 : 1),
+    failures: old.failures + (success ? 0 : (partial ? 0.5 : 1)),
     attempts: old.attempts + 1,
+    partialAttempts: old.partialAttempts + (partial ? 1 : 0),
     lastWork: workAfter
   };
   masteryWork = workAfter;
@@ -208,6 +213,7 @@ function recordRelatedEvidence(key, target, success, weight = 1, onlyExisting = 
     successes: old.successes + (success ? amount : 0),
     failures: old.failures + (success ? 0 : amount),
     attempts: old.attempts + 1,
+    partialAttempts: old.partialAttempts,
     lastWork: masteryWork
   };
   return true;
@@ -245,10 +251,10 @@ function applyAncestorEvidence(entries = [], success, onlyExisting = false) {
  * One submitted or revealed answer is one evidence event. Its work cost is the
  * active-pool-normalized material cost of the exercised formula.
  */
-export function recordAttempt(target, success, _topic = null) {
+export function recordAttempt(target, success, _topic = null, evidenceOptions = {}) {
   const key = masteryKey(target);
   if (!key || !isMasteryEligible(target)) return false;
-  decayAndRecord(key, target, Boolean(success));
+  decayAndRecord(key, target, Boolean(success), false, evidenceOptions);
   saveMastery();
   return true;
 }

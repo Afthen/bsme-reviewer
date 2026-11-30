@@ -11,9 +11,6 @@ import {
  * mastery view. The generated TOPIC_MANIFEST is the sole source of folder
  * hierarchy; each loaded topic's canonical equation inventory contributes leaves.
  */
-const collapsedNodes = new Set();
-const expandedNodes = new Set();
-
 function makeNode(id, label, type, extra = {}) {
   return { id, label, type, children: [], topicIds: [], ...extra, _childMap: new Map() };
 }
@@ -151,11 +148,26 @@ export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
  * the canonical manifest, source inventories, and problem-selection policy are
  * left untouched. Equal scores use stable label/id tie-breaks.
  */
+function recursiveDisplayScore(summary) {
+  const contributions = summary?.contributions;
+  if (!(contributions instanceof Map)) return 0;
+
+  let scoreSum = 0;
+  let materialWeight = 0;
+  for (const contribution of contributions.values()) {
+    const weight = Number.isFinite(contribution?.weight)
+      ? Math.max(0, contribution.weight)
+      : 0;
+    materialWeight += weight;
+    if (contribution?.hasEvidence && Number.isFinite(contribution.score)) {
+      scoreSum += weight * Math.max(0, Math.min(1, contribution.score));
+    }
+  }
+  return materialWeight > 0 ? scoreSum / materialWeight : 0;
+}
+
 export function sortTopicMasteryTree(tree = [], summaries = new Map()) {
-  const scoreOf = node => {
-    const score = summaries.get(node.id)?.score;
-    return Number.isFinite(score) ? score : 0;
-  };
+  const scoreOf = node => recursiveDisplayScore(summaries.get(node.id));
   const compareText = (left, right) => {
     const a = String(left ?? "");
     const b = String(right ?? "");
@@ -179,19 +191,17 @@ export function sortTopicMasteryTree(tree = [], summaries = new Map()) {
   return tree;
 }
 
-function nodeIsExpanded(node) {
-  if (expandedNodes.has(node.id)) return true;
-  if (collapsedNodes.has(node.id)) return false;
-  return node.type !== "topic";
+function nodeIsExpanded(node, state) {
+  return state.expanded.has(node.id) && !state.collapsed.has(node.id);
 }
 
-function setNodeExpanded(node, expanded) {
+function setNodeExpanded(node, expanded, state) {
   if (expanded) {
-    collapsedNodes.delete(node.id);
-    expandedNodes.add(node.id);
+    state.collapsed.delete(node.id);
+    state.expanded.add(node.id);
   } else {
-    expandedNodes.delete(node.id);
-    collapsedNodes.add(node.id);
+    state.expanded.delete(node.id);
+    state.collapsed.add(node.id);
   }
 }
 
@@ -202,6 +212,11 @@ function setNodeExpanded(node, expanded) {
 export function renderTopicMasteryTree(container, options = {}) {
   if (!container) return;
   container.__topicMasteryOptions = options;
+  const expansionState = container.__topicMasteryExpansion || {
+    expanded: new Set(),
+    collapsed: new Set()
+  };
+  container.__topicMasteryExpansion = expansionState;
   const {
     manifest = [],
     topics = [],
@@ -226,7 +241,7 @@ export function renderTopicMasteryTree(container, options = {}) {
   function renderNode(node, depth = 0) {
     const summary = summaries.get(node.id);
     const isBranch = node.children.length > 0;
-    const isExpanded = isBranch && nodeIsExpanded(node);
+    const isExpanded = isBranch && nodeIsExpanded(node, expansionState);
     const wrapper = document.createElement("div");
     wrapper.className = `topic-mastery-node topic-mastery-${node.type}`;
     wrapper.dataset.nodeId = node.id;
@@ -244,7 +259,7 @@ export function renderTopicMasteryTree(container, options = {}) {
       disclosure.setAttribute("aria-expanded", String(isExpanded));
       disclosure.addEventListener("click", event => {
         event.stopPropagation();
-        setNodeExpanded(node, !isExpanded);
+        setNodeExpanded(node, !isExpanded, expansionState);
         renderTopicMasteryTree(container, options);
       });
       row.appendChild(disclosure);
@@ -287,19 +302,16 @@ export function renderTopicMasteryTree(container, options = {}) {
 
     const percentage = document.createElement("span");
     percentage.className = "topic-mastery-percentage";
+    const displayScore = recursiveDisplayScore(summary);
     percentage.textContent = node.type === "formula"
-      ? (summary.hasEvidence ? `${Math.round(summary.score * 100)}%` : "—")
+      ? (summary.hasEvidence ? `${Math.round(displayScore * 100)}%` : "—")
       : (summary.total > 0
-        ? (summary.hasEvidence
-          ? `${Math.round(summary.score * 100)}% est / ${Math.round(summary.observedScore * 100)}% obs · ${summary.observed}/${summary.total}`
-          : `— · 0/${summary.total}`)
+        ? `${Math.round(displayScore * 100)}% · ${summary.observed}/${summary.total}`
         : "—");
     percentage.title = node.type === "formula"
-      ? (summary.hasEvidence
-        ? `${Math.round(summary.score * 100)}% posterior estimate from ${summary.attempts ?? "some"} retained observations`
-        : "Not yet assessed; neutral prior is not shown as demonstrated mastery")
+      ? (summary.hasEvidence ? `${Math.round(displayScore * 100)}% mastery from ${summary.attempts ?? "some"} observations` : "Not yet assessed")
       : (summary.total > 0
-        ? `Estimated mastery: ${Math.round(summary.score * 100)}%. Evidence-backed mastery: ${summary.hasEvidence ? `${Math.round(summary.observedScore * 100)}%` : "not yet assessed"}. ${summary.observed} of ${summary.total} formulas have retained evidence. The estimate includes neutral priors for unassessed formulas.`
+        ? `${summary.observed} of ${summary.total} formulas assessed; unassessed material contributes 0% to aggregate mastery`
         : "No formula material");
     row.appendChild(percentage);
     wrapper.appendChild(row);
@@ -310,9 +322,10 @@ export function renderTopicMasteryTree(container, options = {}) {
       bar.style.marginLeft = `${(depth + 1) * 0.62 + 1.35}rem`;
       const fill = document.createElement("div");
       fill.className = "topic-mastery-bar-fill";
-      fill.style.width = `${summary.score * 100}%`;
+      const displayScore = recursiveDisplayScore(summary);
+      fill.style.width = `${displayScore * 100}%`;
       fill.style.background = summary.hasEvidence
-        ? getOklabMasteryColor(summary.score)
+        ? getOklabMasteryColor(displayScore)
         : "var(--border-subtle)";
       bar.appendChild(fill);
       wrapper.appendChild(bar);
@@ -320,7 +333,7 @@ export function renderTopicMasteryTree(container, options = {}) {
 
     if (node.type === "formula") {
       row.title = summary.hasEvidence
-        ? `${node.label} — ${Math.round(summary.score * 100)}% estimated mastery, ${summary.attempts ?? "some"} observations`
+        ? `${node.label} — ${Math.round(recursiveDisplayScore(summary) * 100)}% mastery, ${summary.attempts ?? "some"} observations`
         : `${node.label} — not yet assessed`;
     } else if (isBranch && isExpanded) {
       const children = document.createElement("div");
