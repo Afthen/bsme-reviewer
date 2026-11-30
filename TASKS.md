@@ -17,7 +17,7 @@ This file is the user-facing task inbox and shared execution board for long-hori
 ## User task inbox
 
 <!-- Add new tasks or answers to Blocked here. Read at every resumed session. After applying an answer or completing a task, remove its line and preserve the decision/completion under Done or the relevant design section. Use QUEUE: SYNC for user-authored task-board updates. -->
-
+The frequency and volume at which you write documentation, as well as planning might be too much, hence why the development is slow. Be concise and efficient and brevity
 
 ## Priority-ordered portfolio
 
