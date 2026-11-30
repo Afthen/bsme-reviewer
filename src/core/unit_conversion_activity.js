@@ -125,7 +125,7 @@ export function gradeUnitConversionAnswer(exercise, submittedValue) {
   if (!exercise || !Number.isFinite(exercise.expectedValue) || !Number.isFinite(submittedValue)) {
     return { status: "invalid", correct: false };
   }
-  const tolerance = Math.max(1e-9, Math.abs(exercise.expectedValue) * 1e-6);
+  const tolerance = Math.max(1e-9, Math.abs(exercise.expectedValue) * 1e-3);
   const correct = Math.abs(submittedValue - exercise.expectedValue) <= tolerance;
   return {
     status: correct ? "correct" : "incorrect",
