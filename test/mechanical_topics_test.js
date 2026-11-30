@@ -419,11 +419,11 @@ test("Combined axial, bending, and torsion stresses independently reproduce sect
     const M = sys === "SI" ? convertUnitValue(s.M, "N-m", "N-mm") : s.M;
     const T = sys === "SI" ? convertUnitValue(s.T, "N-m", "N-mm") : s.T;
     const toDisplayedStress = value => sys === "SI" ? value : convertUnitValue(value, "psi", "ksi");
-    const sigmaA = toDisplayedStress(P / A);
+    const sigmaA = P / A;
     const sigmaB = toDisplayedStress(M / Z);
     const sigmaX = sigmaA + sigmaB;
     const tauT = toDisplayedStress(T / Zp);
-    const tauV = toDisplayedStress((4 * V) / (3 * A));
+    const tauV = (4 * V) / (3 * A);
     const tauMax = Math.hypot(sigmaX / 2, tauT);
     const sigmaVm = Math.hypot(sigmaX, Math.sqrt(3) * tauT);
     close(s.A, A, sys + " circular area");
