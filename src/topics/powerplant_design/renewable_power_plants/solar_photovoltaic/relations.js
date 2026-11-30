@@ -11,6 +11,7 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
   if (!Number.isSafeInteger(count) || count < 1) {
     throw new RangeError("A PV irradiance profile requires a positive safe-integer interval count.");
   }
+  const sampleCount = count + 1;
   const sampleRelations = [
     defineRelation({
       id: "eq_solar_pv_dc_power_sample",
@@ -18,21 +19,21 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
       formula: "P_dc_i = G_i * A_array * eta_module",
       canonicalTex: "P_{DC,i}=G_iA\\eta_{module}",
       indexed: true
-    }, { count }),
+    }, { count: sampleCount }),
     defineRelation({
       id: "eq_solar_pv_unclipped_ac_sample",
       name: "Unclipped AC Power after Inverter and System Losses",
       formula: "P_ac_unclipped_i = P_dc_i * eta_inverter * eta_derate",
       canonicalTex: "P_{AC,u,i}=P_{DC,i}\\eta_{inv}f_{derate}",
       indexed: true
-    }, { count }),
+    }, { count: sampleCount }),
     defineRelation({
       id: "eq_solar_pv_clipped_ac_sample",
       name: "Delivered AC Power after Inverter Rating Limit",
       formula: "P_ac_i = P_ac_unclipped_i * f_clip_i",
       canonicalTex: "P_{AC,i}=P_{AC,u,i}f_{clip,i}",
       indexed: true
-    }, { count }),
+    }, { count: sampleCount }),
     defineRelation({
       id: "eq_solar_pv_dc_power",
       name: "Peak PV DC Power",
