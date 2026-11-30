@@ -1140,3 +1140,12 @@ Both inbox lines were removed after their rules were propagated to `TASKS.md` an
 - The validator is isolated from DOM and mastery storage. UI toggles/reorders are provisional; evidence is committed once per submitted attempt and attributed to canonical mastery identity. The submitted-invalid/incomplete-path evidence classification still needs a deterministic policy and tests; do not infer it ad hoc during implementation.
 - Added typed failure categories and a validator test matrix covering one/multi-step, alternate path, system variants, wrong order, duplicate/unknown IDs, zero/multiple unknowns, non-isolatable equations, target already given, unreachable target, irrelevant/redundant relations, multiple targets, and independence from hidden numeric values.
 - Task-board commit: `688070e818033bc695f07335e78b0177a061255a`.
+
+### Study plan, recipes, and scheduler semantics
+
+- Refined the quick-start length control to use recipe rounds initially rather than promise an inaccurate minute estimate across problem/MCQ/equation activities. The user sees the recipe makeup and chooses 1–4 rounds; detailed counts/order remain one level deeper.
+- Proposed editable recipes: Balanced Mix (Problem → Equation Selection → MCQ block); Recall → Choose → Apply (MCQ block → Equation Selection → Problem); and single-type focus recipes. Default MCQ block size is 5 as a starting point, editable in advanced controls.
+- Fixed order is default. Optional adaptive mode may only reorder the exact materialized activity tokens permitted by user-selected counts; it cannot change quotas, starve a type, or override an explicitly fixed sequence. Materialize and persist the queue once with a seed; on resume, the persisted queue is authoritative.
+- Defined the session envelope around an immutable plan/scope snapshot, stable activity IDs, materialized queue, cursor, adapter snapshot, outcomes, status, and timestamps. Session summary reports native metrics by type and does not blend incomparable scores.
+- Skip/early-end semantics preserve existing evidence without inventing penalties: answered problem steps and MCQ answers retain their own evidence; untouched steps/questions receive none; equation-selection picks remain provisional until submission. Finish-early leaves remaining queue entries unattempted.
+- Task-board commit: `6045df6cba1db8b94db90e4fea070e28ac8c4c8b`.
