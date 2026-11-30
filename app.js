@@ -65,9 +65,9 @@ async function ensureEquationManifest() {
   if (equationManifest.length > 0) {
     configureMasteryModel(equationManifest);
     masteryModelHasFullInventory = true;
-    return equationManifest;
     markAppPerformance("equation-manifest-ready");
     markAppPerformance("topic-tree-ready");
+    return equationManifest;
   }
   if (!equationManifestPromise) {
     equationManifestPromise = loadEquationManifest().then(manifest => {
