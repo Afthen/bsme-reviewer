@@ -10,8 +10,8 @@
     "ctx": "node scripts/fulfill_ctx.js",
     "clean:mcqs": "node scripts/clean_mcqs.js",
     "test": "node scripts/run_tests.js",
-    "audit:duplicates": "npx jscpd src/ styles/",
-    "audit:dead-code": "npx knip",
+    "audit:duplicates": "npx jscpd@5.4.3 src/ styles/",
+    "audit:dead-code": "npm run gen:registry && npx knip@6.49.0",
     "audit": "npm test && npm run audit:duplicates && npm run audit:dead-code"
   },
   "devDependencies": {

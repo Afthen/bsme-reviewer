@@ -1,13 +1,15 @@
 {
-  "$schema": "https://unpkg.com/knip@5/overview/configuration-schema.json",
+  "$schema": "https://unpkg.com/knip@6.49.0/schema.json",
   "entry": [
     "app.js",
-    "test/**/*.js"
+    "test/**/*.js",
+    "scripts/**/*.js",
+    "src/topics/**/index.js",
+    "src/mastery/index.js"
   ],
   "project": [
     "src/**/*.js"
   ],
-  "ignoreDependencies": [
-    "katex"
-  ]
+  "ignoreDependencies": [],
+  "ignoreExportsUsedInFile": true
 }

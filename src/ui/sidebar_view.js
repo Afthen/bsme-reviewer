@@ -34,8 +34,3 @@ export function openSidebar() {
   document.getElementById("sidebar-overlay")?.classList.add("active");
   document.dispatchEvent(new CustomEvent("bsme:sidebar-opened"));
 }
-
-export function closeSidebar() {
-  document.getElementById("sidebar-drawer")?.classList.remove("open");
-  document.getElementById("sidebar-overlay")?.classList.remove("active");
-}

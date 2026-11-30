@@ -32,7 +32,7 @@ jobs:
         run: mkdir -p tmp
 
       - name: Run tests
-        run: npm test
+        run: npm run audit
 
       - name: Upload test log on failure
         if: failure()

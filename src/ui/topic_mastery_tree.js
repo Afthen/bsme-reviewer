@@ -3,7 +3,6 @@ import {
   summarizeMasteryMaterial,
   combineMasterySummaries
 } from "../mastery/aggregation.js";
-export { getOklabMasteryColor } from "./mastery_colors.js";
 
 /**
  * src/ui/topic_mastery_tree.js
@@ -292,13 +291,15 @@ export function renderTopicMasteryTree(container, options = {}) {
       ? (summary.hasEvidence ? `${Math.round(summary.score * 100)}%` : "—")
       : (summary.total > 0
         ? (summary.hasEvidence
-          ? `${Math.round(summary.score * 100)}% · ${summary.observed}/${summary.total}`
+          ? `${Math.round(summary.score * 100)}% est / ${Math.round(summary.observedScore * 100)}% obs · ${summary.observed}/${summary.total}`
           : `— · 0/${summary.total}`)
         : "—");
     percentage.title = node.type === "formula"
-      ? (summary.hasEvidence ? `${summary.attempts ?? "Some"} observations` : "Not yet assessed")
+      ? (summary.hasEvidence
+        ? `${Math.round(summary.score * 100)}% posterior estimate from ${summary.attempts ?? "some"} retained observations`
+        : "Not yet assessed; neutral prior is not shown as demonstrated mastery")
       : (summary.total > 0
-        ? `${summary.observed} of ${summary.total} formulas assessed; unassessed formulas retain their neutral prior estimate`
+        ? `Estimated mastery: ${Math.round(summary.score * 100)}%. Evidence-backed mastery: ${summary.hasEvidence ? `${Math.round(summary.observedScore * 100)}%` : "not yet assessed"}. ${summary.observed} of ${summary.total} formulas have retained evidence. The estimate includes neutral priors for unassessed formulas.`
         : "No formula material");
     row.appendChild(percentage);
     wrapper.appendChild(row);
@@ -378,9 +379,4 @@ export function updateTopicMasteryTree(options = {}) {
 export function openTopicMasteryTree() {
   document.getElementById("sidebar-drawer")?.classList.add("open");
   document.getElementById("sidebar-overlay")?.classList.add("active");
-}
-
-export function closeTopicMasteryTree() {
-  document.getElementById("sidebar-drawer")?.classList.remove("open");
-  document.getElementById("sidebar-overlay")?.classList.remove("active");
 }

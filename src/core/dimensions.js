@@ -119,10 +119,6 @@ export function fmtSigFig(n, sigFigs = 6, isLatex = false, opts = {}) {
   return addSeparators(trimmed, isLatex);
 }
 
-export function fmt(n) {
-  return fmtSigFig(n, 6);
-}
-
 /**
  * Given-value formatter. Measured givens round to 6 s.f.; constants bypass
  * rounding entirely and print their tabulated academic form (meta.display),

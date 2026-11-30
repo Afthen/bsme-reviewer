@@ -242,10 +242,10 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
     const keyTopic = findNode(host, "topic", "Shaft Keys");
     const air = findNode(host, "subject", "Air Conditioning");
 
-    assert.equal(percentageFor(machine), "63% · 3/4");
-    assert.equal(percentageFor(keys), "57% · 2/3");
-    assert.equal(percentageFor(shaftConnections), "57% · 2/3");
-    assert.equal(percentageFor(keyTopic), "60% · 2/2");
+    assert.equal(percentageFor(machine), "63% est / 67% obs · 3/4");
+    assert.equal(percentageFor(keys), "57% est / 60% obs · 2/3");
+    assert.equal(percentageFor(shaftConnections), "57% est / 60% obs · 2/3");
+    assert.equal(percentageFor(keyTopic), "60% est / 60% obs · 2/2");
     assert.equal(percentageFor(air), "—");
     assert.ok(checkboxFor(machine));
     assert.ok(checkboxFor(keys));
@@ -454,6 +454,8 @@ test("sidebar and selector share one material-weighted score, including unassess
   assert.ok(Math.abs(categorySummary.score - expected) < 1e-12);
   assert.equal(categorySummary.observed, 2);
   assert.equal(categorySummary.total, 3);
+  assert.equal(categorySummary.observedScore, 0.5,
+    "the evidence-backed score excludes the unseen formula neutral prior");
 });
 
 test("mastery is evaluated once per formula in a single post-order aggregation", () => {
@@ -467,4 +469,29 @@ test("mastery is evaluated once per formula in a single post-order aggregation",
   const machine = summaries.get("subject:Machine Design");
   assert.equal(machine.observed, 4);
   assert.equal(machine.score, 0.5);
+  assert.equal(machine.observedScore, 0.5);
+});
+
+test("evidence-backed mastery excludes unassessed neutral priors and preserves material weighting", () => {
+  const summary = summarizeTopicMasteryTree([{
+    id: "weighted-category",
+    type: "category",
+    children: [
+      { id: "formula:heavy", type: "formula", equation: { id: "eq_heavy" }, materialWeight: 3, children: [] },
+      { id: "formula:light", type: "formula", equation: { id: "eq_light" }, materialWeight: 1, children: [] },
+      { id: "formula:unseen", type: "formula", equation: { id: "eq_unseen" }, materialWeight: 2, children: [] }
+    ]
+  }], equation => ({
+    eq_heavy: { score: 0.8, hasEvidence: true },
+    eq_light: { score: 0.2, hasEvidence: true },
+    eq_unseen: { score: 0, hasEvidence: false }
+  })[equation.id]).get("weighted-category");
+
+  assert.ok(Math.abs(summary.score - 0.6) < 1e-12,
+    "estimated mastery includes the unseen formula 50% neutral prior");
+  assert.ok(Math.abs(summary.observedScore - 0.65) < 1e-12,
+    "observed mastery uses only assessed material, weighted 3:1");
+  assert.equal(summary.observed, 2);
+  assert.equal(summary.total, 3);
+  assert.equal(summary.observedMaterialWeight, 4);
 });

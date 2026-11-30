@@ -22,7 +22,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+      - run: npm ci
       - run: npm test
+      - name: Remove build-only dependencies and temporary test output
+        run: rm -rf node_modules tmp
       - uses: actions/upload-pages-artifact@v3
         with:
           path: "."
