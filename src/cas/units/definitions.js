@@ -89,6 +89,8 @@ const RAW_BASE_UNITS = {
   "bar":            { baseScale: 100000.0, symbol: "bar", prefixes: "mk", dimMap: { M: 1, L: -1, T: -2 }, decompositions: [{ unit: "kN/m^2", rank: 4 }] },
   "litre":          { baseScale: 0.001, symbol: "L", prefixes: "mcd", dimMap: { L: 3 } },
   "gallon":         { baseScale: 0.003785411784, symbol: "gal", dimMap: { L: 3 } },
+  // US liquid quart: exactly one quarter of the registered US liquid gallon.
+  "quart":           { baseScale: 0.003785411784 / 4, symbol: "qt", aliases: ["quart", "quarts"], dimMap: { L: 3 } },
   "rpm":            { baseScale: (2 * Math.PI) / 60, symbol: "rpm", dimMap: { T: -1 }, quantityKind: "cyclic-frequency", reciprocalBridge: { partnerDimension: { T: 1 } }, decompositions: [{ unit: "rev/min", rank: 3 }] },
   "hertz":          { baseScale: 2 * Math.PI, symbol: "Hz", prefixes: "kMG", dimMap: { T: -1 }, quantityKind: "cyclic-frequency", reciprocalBridge: { partnerDimension: { T: 1 } } },
   "cfm":            { baseScale: 0.3048**3 / 60, symbol: "cfm", dimMap: { L: 3, T: -1 }, decompositions: [{ unit: "ft^3/min", rank: 3 }] },
@@ -605,7 +607,8 @@ const UNIT_FORM_PROFILES = Object.freeze([
     system: "US",
     dimension: DIMENSIONS.VOLUME,
     units: Object.freeze([
-      { unit: "ft^3", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
+      { unit: "ft^3", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "qt", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
     ])
   }),
   Object.freeze({
