@@ -1064,3 +1064,14 @@ Continue the unified-study architecture design before the whole-app optimization
 - PR #105 remains open and unmerged. No merge authorization was given.
 - Current exact-head test/visual evidence must be refreshed after the final renderer/script commits. Latest observed runs: #46536648449 test workflow pending; #46536648355 visual workflow in progress; #46536648326 browser baseline in progress. Earlier targeted test #46536076900 passed at c3516616; visual run #46536209581 passed at cb9eebac; browser baseline #46536456180 passed at c28cd434.
 - Recursive plan is recorded in TASKS.md: 014-A model/constraints DONE; 014-B renderer IN PROGRESS; 014-C shaft and gear adapters DONE; 014-D visual QA IN PROGRESS; 014-E integration/full verification IN PROGRESS; 014-F further topic adapters READY.
+
+
+## CI-014 — third adapter and visual acceptance — 2026-12-01
+
+- Added the thick-walled cylinder radial cross-section adapter. It uses concentric inner/outer circles and explicit constraints r_o = r_i + t; the caption states that vessel length and end closures are not represented. SI and US dimensions normalize to millimetres.
+- The current visual fixture covers seven rendered scenes (three shaft load positions, three randomized spur-gear pairs, one thick-cylinder section). The real application browser scenarios cover shaft, spur gears, and thick-walled cylinders at desktop and mobile sizes.
+- Visual artifact #15435247163 from workflow #46537101750 (head c9921142) was reviewed. Shaft, gear, and pressure-vessel diagrams preserve physical proportions; the pitch-point leader is visible; no label overlap/clipping or horizontal overflow is reported. The pressure-vessel diagram clearly distinguishes bore, wall, r_i, r_o, and t; its caption limits the drawing to a radial cross-section.
+- Targeted test workflow #46537101920 passed on c9921142. Visual workflow #46537101750 passed; browser performance #46537101882 passed. These checks include all three topic integrations.
+- Updated canonical docs directly on main in commit 725e1c907d2ca0748a6a5f16b0ef3614c1265118; merged those docs into the feature branch with merge commit d358f4e34617fe6d498c2cc225aa8f800bf88478. The PR description now documents all three adapters and verification requirements.
+- A prior exact-head full verification attempt #46536861301 was not a code/test failure: the workflow's final aggregation job failed because three matrix shards were cancelled by subsequent pushes while implementation was still changing. All completed matrix shards and the rest audit passed. A fresh full run must be triggered only after the final head is frozen.
+- PR #105 remains open and unmerged. The current branch head after docs synchronization is d358f4e34617fe6d498c2cc225aa8f800bf88478. Exact-head full suite and main Pages result are the remaining verification gates.
