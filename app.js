@@ -409,6 +409,19 @@ async function renderCurrentStudyActivity() {
   const root = document.getElementById("view-study");
   renderEquationSelectionView(root, exercise, {
     activityId: activity.activityId,
+    initialSelectedEquationIds: hasMatchingCheckpoint
+      ? (studyState.currentActivityState?.selectedEquationIds || [])
+      : [],
+    onSnapshot: selectedEquationIds => {
+      const checkpoint = checkpointStudyActivity(studyState, {
+        activityId: activity.activityId,
+        topicId: currentTopic.id,
+        hasProblemSnapshot: true,
+        selectedEquationIds
+      });
+      if (checkpoint.success) studyState = checkpoint.state;
+      persistStudyState();
+    },
     onAttempt: ({ masteryId, success, eventId }) => {
       recordEquationSelectionAttempt(masteryId, success, { eventId });
     },
