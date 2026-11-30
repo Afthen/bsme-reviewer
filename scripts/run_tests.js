@@ -67,6 +67,8 @@ const availableTestFiles = [
   "test/unit_forms_test.js",
   "test/unit_conversion_view_test.js",
   "test/unit_conversion_activity_test.js",
+  "test/theme_contrast_test.js",
+  "test/theme_controller_test.js",
   "test/patch_format_test.js",
   "test/prefix_policy_test.js",
   "test/ctx_test.js",

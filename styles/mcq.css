@@ -81,7 +81,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--accent-math);
-  background: rgba(147, 197, 253, 0.1);
+  background: var(--accent-surface);
   border: 1px solid rgba(147, 197, 253, 0.25);
   border-radius: 4px;
   padding: 0.2rem 0.55rem;
@@ -106,15 +106,15 @@
 }
 
 .mcq-timer-pill.is-low {
-  color: #fde68a;
+  color: var(--warning);
   border-color: rgba(245, 158, 11, 0.5);
-  background: rgba(245, 158, 11, 0.12);
+  background: var(--warning-surface);
 }
 
 .mcq-timer-pill.is-locked {
-  color: #fecaca;
+  color: var(--danger);
   border-color: rgba(239, 68, 68, 0.55);
-  background: rgba(239, 68, 68, 0.15);
+  background: var(--danger-surface);
 }
 
 #mcq-stage.is-paused .mcq-pausable {
@@ -211,7 +211,7 @@
 
 .mcq-mode-card.active {
   border-color: var(--accent-math);
-  background: rgba(147, 197, 253, 0.08);
+  background: var(--accent-surface);
 }
 
 .mcq-mode-card-title {
@@ -377,7 +377,7 @@
   font-size: 0.75rem;
   font-family: monospace;
   color: var(--success);
-  background: rgba(34, 197, 94, 0.08);
+  background: var(--success-surface);
   border: 1px solid rgba(34, 197, 94, 0.25);
   border-radius: 999px;
   padding: 0.12rem 0.55rem;
@@ -450,19 +450,19 @@
 
 .mcq-option-btn.selected {
   border-color: var(--accent-math);
-  background: rgba(147, 197, 253, 0.1);
+  background: var(--accent-surface);
 }
 
 .mcq-option-btn.correct {
   border-color: var(--success) !important;
-  background: rgba(34, 197, 94, 0.1) !important;
-  color: #bbf7d0;
+  background: var(--success-surface) !important;
+  color: var(--success);
 }
 
 .mcq-option-btn.wrong {
   border-color: var(--danger) !important;
-  background: rgba(239, 68, 68, 0.1) !important;
-  color: #fecaca;
+  background: var(--danger-surface) !important;
+  color: var(--danger);
 }
 
 .mcq-option-key {
@@ -494,7 +494,7 @@
 .mcq-option-btn.wrong .mcq-option-key {
   background: var(--danger);
   border-color: var(--danger);
-  color: #fff;
+  color: var(--danger-contrast-text);
 }
 
 .mcq-option-text {
@@ -585,7 +585,7 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  background: rgba(245, 158, 11, 0.08);
+  background: var(--warning-surface);
   border: 1px solid rgba(245, 158, 11, 0.35);
   border-radius: 5px;
 }
@@ -603,7 +603,7 @@
 }
 
 @keyframes mcqFlash {
-  0% { background: rgba(245, 158, 11, 0.16); }
+  0% { background: var(--warning-surface); }
   100% { background: transparent; }
 }
 

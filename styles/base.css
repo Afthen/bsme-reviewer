@@ -12,7 +12,51 @@
   --success: #62b58a;
   --danger: #f47777;
   --warning: #e5a94f;
+  --surface: var(--card);
+  --border-color: var(--border);
+  --accent-color: var(--accent-math);
+  --success-color: var(--success);
+  --danger-color: var(--danger);
+  --warning-color: var(--warning);
+  --success-surface: #163325;
+  --warning-surface: #3b301b;
+  --danger-surface: #3b2020;
+  --accent-surface: #243246;
+  --button-primary-bg: #a7c7ff;
+  --button-primary-text: #0d0d0d;
+  --danger-contrast-text: #0d0d0d;
   --font-base: 0.95rem;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --card: #eef1f5;
+  --card-hover: #e4e8ee;
+  --border: #cfd5de;
+  --border-subtle: #e1e5eb;
+  --text: #20242a;
+  --text-muted: #475467;
+  --text-dim: #667085;
+  --accent-math: #2456a6;
+  --success: #157347;
+  --danger: #b42318;
+  --warning: #8a4b00;
+  --surface: var(--card);
+  --border-color: var(--border);
+  --accent-color: var(--accent-math);
+  --success-color: var(--success);
+  --danger-color: var(--danger);
+  --warning-color: var(--warning);
+  --success-surface: #eaf6ef;
+  --warning-surface: #fff4df;
+  --danger-surface: #fef3f2;
+  --accent-surface: #eaf1fb;
+  --button-primary-bg: #2456a6;
+  --button-primary-text: #ffffff;
+  --danger-contrast-text: #ffffff;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -121,4 +165,27 @@ main { max-width: 1040px; padding: 2rem clamp(1rem, 3vw, 2.25rem) 3rem; }
   width: 2.35rem; min-width: 2.35rem; height: 2.35rem;
   display: inline-grid; place-items: center; padding: 0;
   border-radius: .65rem; color: var(--text-muted);
+}
+
+.theme-toggle {
+  min-height: 2.35rem;
+  padding: 0.38rem 0.72rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--panel);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.theme-toggle:hover {
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+@media (max-width: 768px) {
+  .header-actions {
+    justify-content: flex-end;
+  }
 }
