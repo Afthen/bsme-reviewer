@@ -6,11 +6,6 @@ import { integrateUniform, DEFAULT_QUADRATURE_METHOD } from "../../../../core/nu
 import { projectPowerplantSystem } from "../../common/system_utils.js";
 import { createSolarPvVarsDb } from "./schema.js";
 
-const DEFAULT_IRRADIANCE_PROFILE = Object.freeze([
-  0, 0.10, 0.25, 0.45, 0.65, 0.78, 0.80,
-  0.75, 0.60, 0.40, 0.20, 0.05, 0
-]);
-
 function defaultProfile(count) {
   return Array.from({ length: count + 1 }, (_, index) => {
     const phase = Math.PI * index / count;
