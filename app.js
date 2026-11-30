@@ -15,7 +15,7 @@ import { pickWeakestTopic } from "./src/core/topic_mix.js";
 import {
   loadMastery, configureMasteryModel, configureMasteryPool,
   buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails,
-  exportMasteryJSON, importMasteryJSON, parseMasteryPayload, recordEquationSelectionAttempt
+  exportMasteryJSON, importMasteryJSON, parseMasteryPayload, recordEquationSelectionAttempt, recordUnitConversionAttempt
 } from "./src/mastery/index.js";
 import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/problem_view.js";
 import {
@@ -414,6 +414,7 @@ async function renderCurrentStudyActivity() {
       activityId: activity.activityId,
       initialSnapshot: savedSnapshot,
       onAttempt: attempt => {
+        recordUnitConversionAttempt(attempt.skillId, attempt.success, { eventId: attempt.eventId });
         attempts.push(attempt);
         const checkpoint = checkpointStudyActivity(studyState, {
           activityId: activity.activityId,
