@@ -22,6 +22,35 @@ import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dime
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
 import { getSolverRelations, validateEquationDerivations } from "./equation.js";
 
+/**
+ * Snap only independent given values to the shared clean-number grid. Bounds
+ * are converted from each variable's canonical unit into the problem's chosen
+ * display unit. Derived values are always recalculated from these givens.
+ */
+export function snapProblemGivens(system, givens = [], varsDb = {}) {
+  if (!system || typeof system !== "object") return system;
+  const snapped = { ...system };
+  for (const key of Array.isArray(givens) ? givens : []) {
+    const meta = varsDb[key] || {};
+    const value = system[key];
+    if (!Number.isFinite(value) || meta.isInteger || meta.isConstant ||
+        !Array.isArray(meta.typical) || !meta.unit || !meta.dimension) continue;
+    const displayUnit = system._u?.[key] || meta.unit;
+    try {
+      const bounds = meta.typical.map(bound =>
+        convertUnitValue(bound, meta.unit, displayUnit, meta.dimension)
+      ).sort((a, b) => a - b);
+      const candidate = snapClean(value);
+      if (Number.isFinite(candidate) && candidate >= bounds[0] && candidate <= bounds[1]) {
+        snapped[key] = candidate;
+      }
+    } catch {
+      // Unknown or semantically incompatible units are left unchanged.
+    }
+  }
+  return snapped;
+}
+
 export function determineGraphDistance(mastery, maxDepth = Infinity) {
   // Baseline floor of 1 hop ensures beginners encounter scaffolded multi-step problems (Option A)
   if (mastery < phi(-2)) return Math.min(1, maxDepth);
@@ -597,6 +626,9 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   S_truth = applyProblemUnitSampling(S_truth, varsDb, targetMode, unitPlan);
 
   const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic);
+  // Snap the independent givens, then let the normal solver rebuild every
+  // dependent value so no displayed rounding can violate an equation.
+  S_truth = snapProblemGivens(S_truth, path.givens, varsDb);
   const targetRel = relations.find(r => r.id === path.targetEqId) || relations[relations.length - 1];
   const problemTitle = targetRel ? targetRel.name : `${title} Problem`;
 

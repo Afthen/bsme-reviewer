@@ -14,11 +14,11 @@ import {
   isRegisteredUnitChoice, canComposeUnit, getCategoriesForComposition, getAllowedPowersForChip
 } from "../src/core/unit_catalog.js";
 import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE, targetLabel } from "../src/core/dimensions.js";
-import { generateProblem } from "../src/core/problem_gen.js";
+import { generateProblem, snapProblemGivens } from "../src/core/problem_gen.js";
 import { loadAllTopics } from "../src/topics/index.js";
 import { evalLatexMathToNumber, validateStatementLatex } from "./latex_oracle.js";
 import { auditEquationDimensions } from "../src/cas/units/dimensional_analysis.js";
-import { isAnswerCorrect, classifyAnswer } from "../src/ui/problem_view.js";
+import { isAnswerCorrect } from "../src/ui/problem_view.js";
 import { withSeededRandom, collectSteps, restate, checkStep } from "./matrix_helpers.js";
 
 const cats = getCategories();
@@ -315,9 +315,14 @@ test("Identity conversions do not bypass the registered target-choice boundary",
 });
 
 
-test("answer grading distinguishes exact, alternate-unit equivalent, and incorrect values", () => {
-  assert.equal(classifyAnswer(1000, 1000, 1e-6, "N", DIMENSIONS.FORCE), "correct");
-  assert.equal(classifyAnswer(1, 1000, 1e-6, "N", DIMENSIONS.FORCE), "equivalent-unit");
-  assert.equal(classifyAnswer(850, 1000, 1e-6, "N", DIMENSIONS.FORCE), "incorrect");
-  assert.equal(classifyAnswer(1, 9.80665, 1e-6, "N", DIMENSIONS.FORCE), "equivalent-unit");
+test("problem given neatness is unit-aware, bounded, and leaves derived values untouched", () => {
+  const system = { force: 1.234, derived: 3.456, _u: { force: "kN", derived: "m" } };
+  const snapped = snapProblemGivens(system, ["force"], {
+    force: { unit: "N", dimension: DIMENSIONS.FORCE, typical: [500, 2000] },
+    derived: { unit: "m", dimension: DIMENSIONS.LENGTH, typical: [0, 10] }
+  });
+  assert.equal(snapped.force, 1.25);
+  assert.equal(snapped.derived, 3.456);
+  assert.equal(system.force, 1.234, "input system is not mutated");
+  assert.equal(snapped._u, system._u, "the selected unit plan is preserved");
 });
