@@ -32,7 +32,7 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
       ...systemUnits(
         "rho_air = P_amb / (R_air * T_air)",
         { P_amb: "Pa", R_air: "J/(kg*ΔK)", T_air: "K", rho_air: "kg/m^3" },
-        { P_amb: "psi", R_air: "ft^2/(s^2*Δ°R)", T_air: "°R", rho_air: "slug/ft^3" }
+        { P_amb: "psi", R_air: "ft*lb_f/(lb_m*Δ°R)", T_air: "°R", rho_air: "lb_m/ft^3" }
       )
     }),
     defineRelation({

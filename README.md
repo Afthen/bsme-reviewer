@@ -1040,6 +1040,8 @@ and the cut-out region produces zero power. The cut-in/cut-out defaults and rate
 capacity are illustrative exercise assumptions, not lecture givens, measured turbine
 data, or an empirical performance curve. The 30–40% typical rotor-efficiency range and
 16/27 Betz maximum are retained as lecture-referenced constraints. The ideal-gas
-Problem 1 default uses the lecture's air-gas-constant value converted to SI; all
-ground-truth calculations remain SI-first and U.S. units are projected only at the
-output boundary.
+Problem 1 default converts the lecture's $R=53.34\\,\\text{ft}\\cdot\\text{lbf}/(\\text{lbm}\\cdot\\text{°R})$
+to SI at the input boundary. Its U.S. answer frame retains the lecture's
+$\\text{lbm}/\\text{ft}^3$ density and $\\text{lbm}/\\text{s}$ mass-flow units;
+all ground-truth calculations remain SI-first and U.S. units are projected only at
+the output boundary.

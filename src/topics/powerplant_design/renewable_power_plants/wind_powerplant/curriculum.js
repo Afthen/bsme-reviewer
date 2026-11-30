@@ -77,7 +77,7 @@ export const WIND_POWERPLANT_CURRICULUM = Object.freeze({
       windSpeed: 20, windSpeedUnit: "ft/s",
       ambientTemperature: 75, temperatureUnit: "°F",
       ambientPressure: 14.5, pressureUnit: "psia",
-      specificGasConstant: 53.34, gasConstantUnit: "ft^2/(s^2*Δ°R)",
+      specificGasConstant: 53.34, gasConstantUnit: "ft*lb_f/(lb_m*Δ°R)",
       expectedAirDensity: 0.07317, densityUnit: "lb_m/ft^3",
       expectedSweptArea: 6362, areaUnit: "ft^2",
       expectedMassFlow: 9310, massFlowUnit: "lb_m/s",

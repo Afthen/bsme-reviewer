@@ -10,20 +10,22 @@ import {
   integrateUniform
 } from "../../../../core/numerical_quadrature.js";
 import { getConstantValue } from "../../../../core/constants_registry.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
+import { DIMENSIONS } from "../../../../core/dimensions.js";
 import { projectPowerplantSystem } from "../../common/system_utils.js";
 import { createWindPowerVarsDb } from "./schema.js";
 
 const DEFAULT_INPUTS = Object.freeze({
-  // Lecture Problem 1 converted to SI using the unit registry's definitions.
-  P_amb: 99973.980750936,
-  T_air: 297.03888888888895,
-  R_air: 287.05,
-  D_rotor: 27.432,
-  V_wind: 6.096,
-  z_1: 0,
-  // The lecture gives typical rotor efficiency / Cp as 30–40%; 0.36 is an illustrative value.
+  // Video 2 Problem 1 givens are converted from their stated U.S. units at the input boundary.
+  P_amb: convertUnitValue(14.5, "psi", "Pa", DIMENSIONS.PRESSURE),
+  T_air: convertUnitValue(75, "°F", "K", DIMENSIONS.TEMPERATURE),
+  R_air: convertUnitValue(53.34, "ft*lb_f/(lb_m*Δ°R)", "J/(kg*ΔK)", DIMENSIONS.SPECIFIC_GAS_CONSTANT),
+  D_rotor: convertUnitValue(90, "ft", "m", DIMENSIONS.LENGTH),
+  V_wind: convertUnitValue(20, "ft/s", "m/s", DIMENSIONS.VELOCITY),
+  z_1: 0, // Datum elevation selected for the lecture's mechanical-energy-rate expression.
+  // Video 5 identifies 30–40% as typical; 0.36 is an illustrative value within that lecture range.
   C_p: 0.36,
-  // Illustrative exercise assumptions; no measured turbine power curve was provided.
+  // Generator, rotor-speed, and operating limits below are synthetic exercise assumptions.
   eta_gearbox_generator: 0.94,
   omega: 1.5,
   P_rated: 300000,
@@ -222,14 +224,14 @@ export function createWindPowerSystem({
     eta_gearbox_generator, P_electric, eta_overall, omega, lambda_tip, eta_betz_max,
     V_cut_in, V_rated, V_cut_out, V_margin_in, V_margin_out, P_rated, f_operating,
     P_output, dt, N_intervals, N_samples, t_period, E_gen, E_rated, P_avg, CF,
-    WPD_A, WPD_B, D_A, D_B, A_A, A_B, P_A, P_B, power_ratio_A_B
+    WPD_A, WPD_B, D_A, D_B, A_A, A_B, V_bar_A, V_bar_B, P_A, P_B, power_ratio_A_B
   };
 
   const usUnits = {
-    rho_air: "slug/ft^3",
+    rho_air: "lb_m/ft^3",
     P_amb: "psi",
     T_air: "°R",
-    R_air: "ft^2/(s^2*Δ°R)",
+    R_air: "ft*lb_f/(lb_m*Δ°R)",
     D_rotor: "ft",
     A_rotor: "ft^2",
     R_rotor: "ft",
@@ -239,7 +241,7 @@ export function createWindPowerSystem({
     V_2: "ft/s",
     V_bar_A: "ft/s",
     V_bar_B: "ft/s",
-    m_dot: "slug/s",
+    m_dot: "lb_m/s",
     Q_vol: "ft^3/s",
     g: "ft/s^2",
     z_1: "ft",

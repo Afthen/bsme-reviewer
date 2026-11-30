@@ -92,8 +92,8 @@ test("The unit model distinguishes molar amount, molar flow, molar mass, and spe
   assert.equal(molarMass.dimMap.N, -1);
   for (const unit of [
     "kJ/(kg*ΔK)", "Btu/(lb_m*Δ°R)", "J/(kg*ΔK)",
-    "ft^2/(s^2*Δ°R)", "Btu/(h*ft^2)", "W/(m^2*K^4)",
-    "Btu/(h*ft^2*°R^4)", "slug/ft^3", "slug/s", "boiler_hp"
+    "ft^2/(s^2*Δ°R)", "ft*lb_f/(lb_m*Δ°R)", "Btu/(h*ft^2)", "W/(m^2*K^4)",
+    "Btu/(h*ft^2*°R^4)", "slug/ft^3", "slug/s", "lb_m/ft^3", "lb_m/s", "boiler_hp"
   ]) {
     assert.equal(getUnitAtomBag(unit).isUnknown, false, unit);
   }
@@ -803,7 +803,7 @@ test("Wind Problem 1 reproduces the lecture wind-potential example from SI groun
   const input = {
     P_amb: convertUnitValue(14.5, "psi", "Pa", DIMENSIONS.PRESSURE),
     T_air: convertUnitValue(75, "°F", "K", DIMENSIONS.TEMPERATURE),
-    R_air: convertUnitValue(53.34, "ft^2/(s^2*Δ°R)", "J/(kg*ΔK)", DIMENSIONS.SPECIFIC_GAS_CONSTANT),
+    R_air: convertUnitValue(53.34, "ft*lb_f/(lb_m*Δ°R)", "J/(kg*ΔK)", DIMENSIONS.SPECIFIC_GAS_CONSTANT),
     D_rotor: convertUnitValue(90, "ft", "m", DIMENSIONS.LENGTH),
     V_wind: convertUnitValue(20, "ft/s", "m/s", DIMENSIONS.VELOCITY)
   };
@@ -813,6 +813,11 @@ test("Wind Problem 1 reproduces the lecture wind-potential example from SI groun
   assert.ok(Math.abs(si.rho_air - 1.1728) < 0.0002);
   assert.ok(Math.abs(convertUnitValue(si.A_rotor, "m^2", "ft^2", DIMENSIONS.AREA) - 6362) < 1);
   assert.ok(Math.abs(convertUnitValue(si.m_dot, "kg/s", "lb_m/s", DIMENSIONS.MASS_FLOW) - 9310) < 3);
+  assert.ok(Math.abs(convertUnitValue(si.rho_air, "kg/m^3", "lb_m/ft^3", DIMENSIONS.DENSITY) - 0.07317) < 0.00002);
+  assert.equal(us._u.rho_air, "lb_m/ft^3");
+  assert.equal(us._u.m_dot, "lb_m/s");
+  assert.equal(us._u.R_air, "ft*lb_f/(lb_m*Δ°R)");
+  assert.ok(Math.abs(us.R_air - 53.34) < 0.01);
   assert.ok(Math.abs(convertUnitValue(si.P_wind, "W", "kW", DIMENSIONS.POWER) - 78.5) < 0.15);
   assert.ok(Math.abs(convertUnitValue(us.P_wind, us._u.P_wind, "kW", DIMENSIONS.POWER) -
     convertUnitValue(si.P_wind, "W", "kW", DIMENSIONS.POWER)) < 1e-8);
@@ -834,6 +839,7 @@ test("Wind Problem 2 reproduces lecture WPD speeds and site power-potential rati
   });
   assert.ok(Math.abs(state.V_bar_A - 7.51) < 0.01);
   assert.ok(Math.abs(state.V_bar_B - 9.46) < 0.01);
+  assert.ok(Number.isFinite(state.V_bar_A) && Number.isFinite(state.V_bar_B));
   assert.ok(Math.abs(state.power_ratio_A_B - 2) < 1e-12);
   assert.ok(Math.abs(state.P_A / state.P_B - 2) < 1e-12);
 });
@@ -862,7 +868,8 @@ test("Wind profile energy uses every supported quadrature rule and respects the 
       assert.ok(Math.abs(state.E_gen - integrated) <= Math.max(1, Math.abs(integrated)) * 1e-10);
       assert.equal(state.P_output_1, 0, "below cut-in speed produces no output");
       assert.ok(state.P_output_2 > 0, "between cut-in and rated speed produces power");
-      assert.equal(state.P_output_3, state.P_rated, "rated region is power limited");
+      assert.ok(Math.abs(state.P_output_3 - state.P_rated) <= Math.max(1, state.P_rated) * 1e-12,
+        "rated region is power limited");
       assert.equal(state.P_output_4, 0, "at or above cut-out speed produces no output");
       assert.ok(state.CF >= 0 && state.CF <= 1);
       assert.equal(state.N_samples, count + 1);
