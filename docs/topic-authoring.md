@@ -23,6 +23,9 @@ Topic source folders are the canonical curriculum structure. Generated registrie
 - `system.js` computes physical ground truth independently of the solver.
 - It may use the unit converter at input/output representation boundaries, but must not call the solver to calculate the physical result.
 - `createSystem({ sys })` accepts `"SI"` or `"US"` and returns the selected system, unit map (`_u`), display names (`_names`), and values for every non-abstract schema variable.
+- Prefer computing one canonical SI ground-truth state and projecting it at the representation boundary with `projectTopicSystem(varsDb, values, sys, usUnits)` when SI and US are the same physical model expressed in different units. This avoids maintaining duplicated SI/US equations.
+- Keep separate system-specific calculations only when the underlying physical assumptions or operating regimes genuinely differ; do not force distinct models through a generic projection.
+- The shared projection helper validates the requested system, requires every schema variable to be present, and converts values using the declared schema unit and explicit US target-unit map.
 
 ## Validation
 
