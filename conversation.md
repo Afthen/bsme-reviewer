@@ -24,6 +24,13 @@
 - Add **geometric variation** to generated engineering problems. Geometry can change applicable equations, dependency paths, and required givens. Scope includes SVG diagrams/free-body diagrams, slopes, gears, HVAC schematics, and potentially interactive or animated diagrams. Treat this as a separate architecture workstream: model geometry/constraints and diagram semantics generically, derive equation applicability from the model, and avoid hand-authored topic-specific branches. Keep the first milestone narrow and prove the abstraction before expanding visual types.
 - Processed these requests into CI-011 through CI-014 in `TASKS.md`; inbox cleared. CI-003 remains active; CI-004 follows it; geometry is a later workstream. No new blocking decision is required yet.
 
+## Equation identification UI milestone — 2026-12-01
+
+- Created PR #91 on `feat/study-duolingo-flow` (head `b45ba933`): `src/ui/equation_selection_view.js`, responsive `styles/study.css`, stylesheet registration, and `test/equation_selection_view_test.js`.
+- The view presents givens, targets, and eligible equations; validates the ordered dependency path on each selection; reports inapplicable/irrelevant choices; supports undo; and reports weighted mastery attempt events via an adapter callback. It never receives or renders numeric solution values.
+- Targeted CI #46468889377 passed for the initial test-bearing head `02b02342`; the stylesheet-only follow-up run #46469005556 was queued at the time of this note.
+- This is the learner-facing component, not a completed Study mode: app/session wiring, cross-activity progression, and end-to-end persistence remain outstanding.
+
 ## Current state — 2026-12-01
 
 - **CI-003 core:** PRs #83 equation-selection, #84 weighted mastery, #85 session core, #86 Study problem-session namespace, and #88 MCQ option projection are merged. Exact-head full runs passed: #46460576741, #46440864700, #46462213642, #46462705859, #46454304894.
