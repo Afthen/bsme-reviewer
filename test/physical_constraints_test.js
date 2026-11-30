@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, PhysicalDomainError } from "../src/core/physical_constraints.js";
+import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "../src/topics/machine_design/shafting/rigidity_deflection/schema.js";
+import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "../src/topics/machine_design/shafting/rigidity_deflection/relations.js";
+import { solveDAG } from "../src/core/graph_solver.js";
+
+const spanRelation = SHAFT_RIGIDITY_DEFLECTION_RELATIONS.find(
+  relation => relation.id === "eq_shaft_rdef_span"
+);
+
+test("bearing-span variables declare strictly positive physical domains", () => {
+  for (const key of ["L", "a", "b"]) {
+    assert.deepEqual(SHAFT_RIGIDITY_DEFLECTION_VARS_DB[key].domain, {
+      min: 0,
+      minInclusive: false
+    });
+  }
+});
+
+test("domain bounds are checked in canonical units when givens use sampled units", () => {
+  const state = {
+    L: 600,
+    a: 360,
+    b: 23.9747,
+    _u: { L: "mm", a: "mm", b: "cm" }
+  };
+  assert.equal(validatePhysicalState(state, SHAFT_RIGIDITY_DEFLECTION_VARS_DB), true);
+
+  const invalid = { ...state, a: -1797.47 };
+  assert.throws(
+    () => validatePhysicalState(invalid, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
+    error => error instanceof PhysicalDomainError &&
+      error.details.variable === "a" &&
+      error.details.reason === "below-minimum"
+  );
+});
+
+test("the reported L=600 mm, b=239.747 cm configuration is rejected", () => {
+  const invalidState = {
+    L: 600,
+    a: -1797.47,
+    b: 239.747,
+    _u: { L: "mm", a: "mm", b: "cm" }
+  };
+  assert.throws(
+    () => validatePhysicalState(invalidState, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
+    /Physical domain violation for a/
+  );
+  assert.throws(
+    () => validateRelationConstraints(invalidState, spanRelation, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
+    /violates the physical domain of a/
+  );
+});
+
+test("bearing-span constraints survive relation compilation and enter solver steps", () => {
+  assert.equal(spanRelation.constraints.length, 3);
+  const state = {
+    L: 600,
+    a: -1797.47,
+    b: 2397.47,
+    _u: { L: "mm", a: "mm", b: "mm" }
+  };
+  const steps = solveDAG(["L", "b"], state, SHAFT_RIGIDITY_DEFLECTION_RELATIONS, SHAFT_RIGIDITY_DEFLECTION_VARS_DB);
+  const step = steps.find(item => item.targetVar === "a");
+  assert.ok(step, "span partition must solve for a");
+  assert.equal(step.constraints.length, 3);
+  assert.throws(
+    () => validateRelationConstraints(state, step, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
+    PhysicalDomainError
+  );
+});
+
+test("domain inspection rejects non-finite values and respects inclusive bounds", () => {
+  const meta = { unit: "mm", domain: { min: 0, minInclusive: true } };
+  assert.equal(inspectPhysicalDomain(0, meta, "mm"), null);
+  assert.equal(inspectPhysicalDomain(-0.001, meta, "mm").reason, "below-minimum");
+  assert.equal(inspectPhysicalDomain(Infinity, meta, "mm").reason, "not-finite");
+});
