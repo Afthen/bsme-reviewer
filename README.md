@@ -6,7 +6,7 @@ The project has two independent learning engines coordinated by a unified Study 
 
 - **Generated Problems** — multi-step engineering problems built from topic equation inventories, shared algebra and unit engines, and independent numerical ground truth.
 - **Multiple-Choice Review** — repository and user-imported question banks with separate study and exam workflows.
-- **Study sessions** — a session orchestrator that interleaves problem solving, equation identification, and MCQ review without merging their underlying engines or mastery ledgers.
+- **Study sessions** — a session orchestrator that interleaves problem solving, equation identification, unit conversion, and MCQ review without merging their underlying engines or mastery ledgers.
 
 The application uses native browser ES modules. It is a local browser application; generated-problem progress is stored in `localStorage`, while imported MCQ banks use `IndexedDB`.
 
@@ -28,7 +28,7 @@ See [Development Workflow](docs/development.md) for commands, tests, repository 
 | Guide | What it covers |
 |---|---|
 | [Engineering Philosophy](docs/engineering-philosophy.md) | The project's governing principles: root-cause fixes, reusable representations, source-of-truth discipline, and validation. |
-| [Architecture](docs/architecture.md) | The two study systems, generated-problem pipeline, topic taxonomy, and persistence boundaries. |
+| [Architecture](docs/architecture.md) | The two learning engines, Study orchestration, generated-problem pipeline, topic taxonomy, and persistence boundaries. |
 | [Topic Authoring](docs/topic-authoring.md) | Topic leaf structure, equation inventories, schemas, ground truth, and curriculum taxonomy. |
 | [Units and Formulas](docs/units-and-formulas.md) | Unit registry rules, quantity kinds, formula syntax, empirical relations, and source traceability. |
 | [Derivations and Display](docs/derivations-and-display.md) | First-principles derivation graphs and textbook-style mathematical rendering conventions. |
@@ -50,7 +50,7 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Keep physical equations free of unit-conversion logic.
 - Maintain one canonical source for topics, equations, and unit metadata.
 - Keep generated-problem ground truth independent of the solver.
-- Keep MCQ question-bank behavior separate from generated-problem formula mastery.
+- Keep MCQ question-bank mastery and unit-conversion mastery separate from generated-problem formula mastery.
 - Keep Study session orchestration thin; activity engines retain their own scoring and persistence contracts.
 - Test the shared contracts affected by every change.
 
