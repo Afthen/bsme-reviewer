@@ -204,6 +204,15 @@ export function renderMcqSets(sets = []) {
   renderMcqShell();
 }
 
+export function cancelMcqStudyActivity() {
+  stopTimer();
+  studyCompletionHandler = null;
+  phase = "setup";
+  mcqTimer.setLocked(false);
+  isPaused = false;
+  unansweredPromptOpen = false;
+}
+
 export function startMcqStudyActivity(sets, count, onComplete) {
   activeSets = Array.isArray(sets) ? sets : [];
   mcqMode = "study";
