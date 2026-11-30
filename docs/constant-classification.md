@@ -15,7 +15,7 @@ The legacy isConstant flag remains a behavioral compatibility flag: it controls 
 
 - goalEligibility = never is an unconditional exclusion.
 - goalEligibility = sampled-only is eligible only when the current generated system carries the key in its _sampledParameters Set.
-- isGoalEligibleParameter enforces this contract in both normal goal selection and fallback selection.
+- isGoalEligibleParameter enforces this contract in both normal goal selection and fallback selection. It resolves metadata from the topic's local `varsDb` first and then the shared `CONSTANTS_DB`, so shared constants remain ineligible even when a topic does not duplicate their metadata.
 - A fixed display value is not evidence that a parameter was sampled. Do not set the sampled marker merely to make a variable selectable.
 - A future parameter sampler must sample within documented physical bounds and recompute every dependent state through the solver before exposing any dependent value as a given or deliverable.
 
