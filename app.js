@@ -21,7 +21,7 @@ import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/probl
 import {
   saveProblemSession, restoreProblemSession, clearProblemSession
 } from "./src/core/problem_session.js";
-import { renderMcqSets, getCurrentMcqSetId, startMcqStudyActivity } from "./src/ui/mcq_view.js";
+import { renderMcqSets, getCurrentMcqSetId, startMcqStudyActivity, cancelMcqStudyActivity } from "./src/ui/mcq_view.js";
 import { initSidebarView } from "./src/ui/sidebar_view.js";
 import { updateMcqMasterySidebar } from "./src/ui/mcq_mastery_sidebar.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
@@ -255,6 +255,7 @@ async function startStudySession(selection) {
 function completeCurrentStudyActivity(status = "completed", details = {}) {
   const current = getCurrentStudyActivity(studyState);
   if (!current) return;
+  if (current.type === "mcq") cancelMcqStudyActivity();
   const transition = completeStudyActivity(studyState, {
     activityId: current.activityId,
     type: current.type,
