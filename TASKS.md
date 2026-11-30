@@ -24,7 +24,7 @@ _Empty — latest batch processed 2026-12-01._
 | 5 | CI-003 — Unified Study experience | IN PROGRESS | Core/session foundations merged; implement learner-facing integrated flow and equation-selection activity |
 | 5a | CI-011 — Duolingo-style Study flow | IN PROGRESS | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | IN PROGRESS | Validator, terminal goal, and weighted mastery API exist; UI/adapter and end-to-end assessment remain |
-| 5c | CI-013 — Unit-conversion activity | READY | New Study activity using the registered unit/quantity model; define grading and mastery evidence |
+| 5c | CI-013 — Unit-conversion activity | IN PROGRESS | New Study activity using the registered unit/quantity model; define grading and mastery evidence |
 | 4 | CI-004 — Whole-app performance | READY | Begin after CI-003 UX integration; browser/mobile profiling still needed |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
@@ -33,7 +33,7 @@ _Empty — latest batch processed 2026-12-01._
 - None currently recorded. Verify latest main full CI and Pages status before closing CI-003.
 
 ## Blocked
-- None.
+- **CI-013 mastery policy:** should unit-conversion attempts build a separate unit-conversion mastery ledger, or contribute to formula mastery? Recommendation: separate unit-conversion evidence; conversion practice is not formula recognition or numerical problem solving. Alternative: session-only progress until a dedicated ledger is approved. See `conversation.md` current Study work.
 
 ## Done
 - **CI-001:** retained branch audit completed; stale branches were not revived.
