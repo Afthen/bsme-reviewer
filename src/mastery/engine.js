@@ -120,7 +120,10 @@ function refreshAggregateState() {
   masteryState = {};
   for (const key of keys) {
     const record = aggregateRecord(key, getFormulaComplexity({ id: key }, key));
-    if (record) masteryState[key] = record;
+    if (record) {
+      const { retention: _retention, ...storedRecord } = record;
+      masteryState[key] = storedRecord;
+    }
   }
 }
 
@@ -171,6 +174,7 @@ export function getMasteryDetails(equation, _topic = null) {
   const priorStrength = complexity;
   const record = key ? aggregateRecord(key, complexity) : null;
   const evidence = evidenceAt(record, complexity, masteryWork);
+  if (record && Number.isFinite(record.retention)) evidence.retention = record.retention;
 
   const alpha = priorStrength / 2 + evidence.successes;
   const beta = priorStrength / 2 + evidence.failures;
