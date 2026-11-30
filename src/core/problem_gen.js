@@ -61,7 +61,7 @@ function constraintAppliesOnlyToGivens(constraint, givenKeys) {
   return false;
 }
 
-function givensConstraintsHold(state, varsDb, topic, relations, givenKeys) {
+function givensConstraintsHold(state, varsDb, topic, relations, givenKeys, path) {
   try {
     validatePhysicalState(state, varsDb, [...givenKeys]);
     const topicConstraints = (topic?.constraints || [])
@@ -74,6 +74,24 @@ function givensConstraintsHold(state, varsDb, topic, relations, givenKeys) {
         .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys));
       if (applicable.length) {
         validateRelationConstraints(state, { ...relation, constraints: applicable }, varsDb);
+      }
+    }
+
+    // A neat given can still make a derived discrete answer fractional (for
+    // example, snapping a gear ratio while the tooth count is solved). Check
+    // the actual solution path for integer-domain outputs before accepting it.
+    if (path) {
+      const discreteKeys = new Set(Object.entries(varsDb)
+        .filter(([key, meta]) => !givenKeys.has(key) && (meta.isInteger || meta.domain?.integer))
+        .map(([key]) => key));
+      if (discreteKeys.size) {
+        const steps = solveDAG(path.givens, state, relations, varsDb, () => 0);
+        if (steps.some(step => discreteKeys.has(step.targetVar))) {
+          const recomputed = recomputeSolutionState(state, path, steps, relations, varsDb, () => 0);
+          if (!recomputed.ok) return false;
+          validatePhysicalState(recomputed.S_truth, varsDb);
+          if (topic) validateTopicConstraints(recomputed.S_truth, topic, varsDb);
+        }
       }
     }
     return true;
@@ -90,7 +108,7 @@ function givensConstraintsHold(state, varsDb, topic, relations, givenKeys) {
  * bounded fixed-point pass revisits values that were initially blocked by
  * another unsnapped given. Dependent answers are recomputed downstream.
  */
-export function snapProblemGivens(system, givens = [], varsDb = {}, topic = null, relations = []) {
+export function snapProblemGivens(system, givens = [], varsDb = {}, topic = null, relations = [], path = null) {
   if (!system || typeof system !== "object") return system;
   const snapped = { ...system };
   const givenKeys = new Set(Array.isArray(givens) ? givens : []);
@@ -118,7 +136,7 @@ export function snapProblemGivens(system, givens = [], varsDb = {}, topic = null
       if (snapped[item.key] !== system[item.key]) continue;
       for (const candidate of item.candidates) {
         const trial = { ...snapped, [item.key]: candidate };
-        if (!givensConstraintsHold(trial, varsDb, topic, relations, givenKeys)) continue;
+        if (!givensConstraintsHold(trial, varsDb, topic, relations, givenKeys, path)) continue;
         snapped[item.key] = candidate;
         changed = true;
         break;
@@ -775,7 +793,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   if (!path || path.hopDistance + 1 < minimumSteps) return null;
   // Snap the independent givens, then let the normal solver rebuild every
   // dependent value so no displayed rounding can violate an equation.
-  S_truth = snapProblemGivens(S_truth, path.givens, varsDb, topic, relations);
+  S_truth = snapProblemGivens(S_truth, path.givens, varsDb, topic, relations, path);
   // Rounding a given must never move it outside its declared physical domain.
   validatePhysicalState(S_truth, varsDb);
   validateTopicConstraints(S_truth, topic, varsDb);
