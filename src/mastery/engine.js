@@ -362,12 +362,16 @@ export function exportMasteryJSON() {
 }
 
 function mergeLegacyV4Payload(result) {
+  // v4 had no device identity. Merge it conservatively into one legacy source:
+  // retain the strongest observed per-key snapshot rather than double-counting
+  // overlapping exports that may be copies of the same device.
   const sourceId = "legacy-v4-import";
   const current = masteryReplicas[sourceId] || { revision: 0, records: {} };
   const records = { ...current.records };
+  let changed = false;
   for (const [key, record] of Object.entries(result.newState)) {
     const prior = records[key];
-    records[key] = prior ? {
+    const next = prior ? {
       successes: Math.max(prior.successes, record.successes),
       failures: Math.max(prior.failures, record.failures),
       attempts: Math.max(prior.attempts, record.attempts),
@@ -378,13 +382,32 @@ function mergeLegacyV4Payload(result) {
       attempts: record.attempts, partialAttempts: record.partialAttempts,
       lastWorkVector: { [sourceId]: record.lastWork }
     };
+    if (JSON.stringify(next) !== JSON.stringify(prior)) {
+      records[key] = next;
+      changed = true;
+    }
   }
-  masteryReplicas[sourceId] = { revision: current.revision + 1, records };
+  if (changed) masteryReplicas[sourceId] = { revision: current.revision + 1, records };
   masteryWorkVector[sourceId] = Math.max(masteryWorkVector[sourceId] || 0, result.masteryWork);
+
   if (result.mcqMastery) {
-    const legacy = migrateFlatMcqStore(result.mcqMastery, "legacy-v4-mcq");
-    const merged = mergeReplicaSnapshots(mcqReplicas, legacy);
-    if (merged.success) mcqReplicas = merged.value;
+    const mcqSourceId = "legacy-v4-mcq";
+    const priorShard = mcqReplicas[mcqSourceId] || { revision: 0, questions: {} };
+    const incomingShard = migrateFlatMcqStore(result.mcqMastery, mcqSourceId)[mcqSourceId];
+    const questions = { ...priorShard.questions };
+    let mcqChanged = false;
+    for (const [key, incoming] of Object.entries(incomingShard.questions)) {
+      const prior = questions[key];
+      const priorCount = prior ? (prior.seenBase || 0) + prior.events.length : -1;
+      const incomingCount = (incoming.seenBase || 0) + incoming.events.length;
+      if (!prior || incomingCount > priorCount) {
+        questions[key] = incoming;
+        mcqChanged = true;
+      }
+    }
+    if (mcqChanged) {
+      mcqReplicas[mcqSourceId] = { revision: priorShard.revision + 1, questions };
+    }
   }
 }
 
