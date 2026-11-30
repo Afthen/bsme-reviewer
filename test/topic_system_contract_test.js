@@ -299,6 +299,25 @@ test("ASME shells and heads normalize US inputs to SI before projection", async 
   close(p, convertUnitValue(300, "psi", "MPa"), "US design pressure input");
   close(di, convertUnitValue(48, "in", "mm"), "US vessel diameter input");
   close(convertUnitValue(us.t_cyl_h, "in", "mm"), (p * ri) / (se - 0.6 * p), "US hoop thickness projection");
+
+  const alphaRad = convertUnitValue(us.alpha, "°", "rad");
+  const cA = convertUnitValue(us.c_a, "in", "mm");
+  const tHoop = (p * ri) / (se - 0.6 * p);
+  close(convertUnitValue(us.t_cyl_L, "in", "mm"), (p * ri) / (2 * se + 0.4 * p), "UG-27 longitudinal shell thickness");
+  close(convertUnitValue(us.t_hemi, "in", "mm"), (p * ri) / (2 * se - 0.2 * p), "UG-32 hemispherical head thickness");
+  close(convertUnitValue(us.t_ellip, "in", "mm"), (p * di) / (2 * se - 0.2 * p), "UG-32 2:1 ellipsoidal head thickness");
+  close(convertUnitValue(us.t_tori, "in", "mm"), (0.885 * p * di) / (se - 0.1 * p), "UG-32 standard torispherical head thickness");
+  close(
+    convertUnitValue(us.t_cone, "in", "mm"),
+    (p * di) / (2 * Math.cos(alphaRad) * (se - 0.6 * p)),
+    "UG-32 conical head thickness"
+  );
+  close(
+    convertUnitValue(us.t_flat, "in", "mm"),
+    di * Math.sqrt((us.C_fac * p) / se),
+    "UG-34 flat cover thickness"
+  );
+  close(convertUnitValue(us.t_nom, "in", "mm"), tHoop + cA, "shell nominal thickness with corrosion allowance");
 });
 
 test("thick-walled cylinder scenario inputs normalize to SI before Lamé calculations", async () => {
