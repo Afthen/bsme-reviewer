@@ -21,11 +21,11 @@ _Empty — latest batch processed 2026-12-01._
 |---|---|---|---|
 | 1 | CI-001 — Audit retained branches | DONE | [Audit](conversation.md#priority-ordered-branch-audit-refresh) |
 | 2 | CI-002 — Integration, repo audit, docs alignment | DONE | [Verification](conversation.md#priority-2-complete--post-merge-verification-green) |
-| 5 | CI-003 — Unified Study experience | IN PROGRESS | Core/session foundations merged; implement learner-facing integrated flow and equation-selection activity |
-| 5a | CI-011 — Duolingo-style Study flow | IN PROGRESS | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
-| 5b | CI-012 — Equation-selection learner activity | IN PROGRESS | Validator, terminal goal, and weighted mastery API exist; UI/adapter and end-to-end assessment remain |
+| 5 | CI-003 — Unified Study experience | DONE | PR #91 merged; exact full CI and post-merge main CI/Pages passed |
+| 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
+| 5b | CI-012 — Equation-selection learner activity | DONE | Validator, terminal goal, and weighted mastery API exist; UI/adapter and end-to-end assessment remain |
 | 5c | CI-013 — Unit-conversion activity | IN PROGRESS | New Study activity using the registered unit/quantity model; define grading and mastery evidence |
-| 4 | CI-004 — Whole-app performance | READY | Begin after CI-003 UX integration; browser/mobile profiling still needed |
+| 4 | CI-004 — Whole-app performance | WAITING | Begin after all priority-5 Study activities, including unit conversion, are complete |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
@@ -38,7 +38,8 @@ _Empty — latest batch processed 2026-12-01._
 ## Done
 - **CI-001:** retained branch audit completed; stale branches were not revived.
 - **CI-002:** PR #82 `359f282b`; main full CI #46415407912 and Pages #46415409219 passed.
-- **CI-003 foundations:** user chose weighted equation-selection mastery (B): `phi(-2)` evidence/work exposure; numerical problem-solving weight 1; MCQ mastery separate. PRs #83, #84, #85, #86, and #88 merged. Session core supports problem, MCQ, and equation-selection queue entries; no learner-facing unified Study UI is merged yet.
+- **CI-003:** PR #91 `bb9bb248` unified Study mode, presets, mixed activity queue, progress/skip/end, summaries, and resume. Exact full PR CI #46473277973 passed; post-merge main full CI #46474371388 and Pages #46474371454 passed.
+- **CI-011/012:** learner-facing Study flow and equation-identification activity are DONE. Equation identification uses `phi(-2)` evidence/work exposure; numerical problem-solving weight 1; MCQ mastery separate.
 - **CI-006/007:** app baselines and MCQ snapshot optimization merged.
 - **CI-009:** PR #89 `53bc2172`; exact full CI #46456686360 and main full CI #46457207919 passed; matrix sharding reduced wall time 65%.
 - **CI-010:** US liquid quart `qt` added (¼ US liquid gallon); PR #90 `ff209ce1`; exact full CI #46458741524 passed; main CI #46461041738 and Pages #46461041790 passed.
