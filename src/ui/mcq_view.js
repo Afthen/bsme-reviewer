@@ -290,12 +290,17 @@ function handleExamTimerExpire() {
 }
 
 function returnToSetup() {
-  studyCompletionHandler = null;
   stopTimer();
   phase = "setup";
   mcqTimer.setLocked(false);
   isPaused = false;
   unansweredPromptOpen = false;
+  if (studyCompletionHandler) {
+    const callback = studyCompletionHandler;
+    studyCompletionHandler = null;
+    callback({ status: "skipped", reason: "activity-quit" });
+    return;
+  }
   renderMcqShell();
 }
 
