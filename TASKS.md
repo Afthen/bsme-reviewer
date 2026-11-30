@@ -17,7 +17,11 @@ This file is the user-facing task inbox and shared execution board for long-hori
 ## User task inbox
 
 <!-- Add new tasks below. Use stable IDs such as CI-001. Remove completed inbox lines and preserve their completion record under Done. -->
+Ill treat the `## User task inbox` as the place where I answer the questions written in `## Blocked`, as well as using `QUEUE: SYNC` as the commit message.
 
+For the fractional evidence weight, we can use phi^-2.
+
+Also, as I've said. Absolutely no messages should be written in the chat interface on chatgpt.com, only here.
 
 ## Priority-ordered portfolio
 
