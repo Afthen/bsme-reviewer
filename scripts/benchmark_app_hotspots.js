@@ -52,7 +52,11 @@ function summarize(values) {
   };
 }
 function timed(fn) {
-  function makeUnitConversionReplicas(skillCount, eventsPerSkill) {
+  const start = performance.now();
+  const value = fn();
+  return { value, elapsed: performance.now() - start };
+}
+function makeUnitConversionReplicas(skillCount, eventsPerSkill) {
   const deviceId = "benchmark-unit-device";
   const skills = {};
   let revision = 0;
@@ -65,7 +69,7 @@ function timed(fn) {
         id: `${deviceId}:${revision}`,
         deviceId,
         revision,
-        causal: index === 0 && skillIndex === 0 ? {} : { [deviceId]: revision - 1 },
+        causal: revision === 1 ? {} : { [deviceId]: revision - 1 },
         externalEventId: `${deviceId}:event:${revision}`,
         success: index % 3 !== 0,
         timestamp: revision
@@ -76,10 +80,6 @@ function timed(fn) {
   return { [deviceId]: { revision, skills } };
 }
 
-const start = performance.now();
-  const value = fn();
-  return { value, elapsed: performance.now() - start };
-}
 async function timedAsync(fn) {
   const start = performance.now();
   const value = await fn();
