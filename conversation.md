@@ -1446,3 +1446,19 @@ Continue the unified-study architecture design before the whole-app optimization
   - Combined snapshot summary used by both setup/sidebar: median 1.631 ms / p95 1.940 ms.
   - Replica flatten/append: median 21.818 / 32.502 ms; still a separate follow-up.
 - Latest exact-head PR test workflow #46414060389: targeted passed; full suite still in progress at last check.
+
+
+### Recursive planning, zero-idle execution, and user task board
+
+- New user requirement: treat BSME Reviewer as a very long-horizon project and use recursive/fractal planning. Maintain portfolio → workstream → milestone → task → micro-task decomposition, with dependencies, measurable exit criteria, risks/decisions, status, and a ready next action. Re-plan at meaningful milestones and after new instructions.
+- New user requirement: always plan parallel/staggered work to avoid idle time. While any targeted/full test or PR verification runs, advance independent audits, planning, documentation, benchmark analysis, or non-conflicting branch work. Never violate dependency order or create conflicting edits.
+- Created `TASKS.md` on this archive branch as the user-facing task inbox and shared status board. It includes status definitions, a starter backlog reflecting existing priorities, completion evidence, and the execution rules. Users can add/reprioritize tasks there without interrupting active work.
+- Task-board handoff signal: user should commit task-board edits with exact subject `QUEUE: SYNC`. At the next available work-cycle boundary, re-read the latest board and incorporate the changes. Also inspect the board at the start of every resumed session.
+- Important capability limit documented in the board: a GitHub commit cannot wake this chat agent or cause continuous background polling. The signal is actionable when the next conversation/work cycle is active; do not promise instant between-turn execution.
+- Canonical rules added directly to `main` (documentation-only; no tests run/required):
+  - `docs/development.md` commit `2da329e77537ecf22bcb58aaa14febf194385c7c`.
+  - `docs/ai-collaboration.md` commit `b50987846524764c45708dfb6e9dcb77319c8393`.
+  - `README.md` task-board pointer commit `586c80390d0100c71aa85d936dc0a9e6c5b8b0e4`.
+- Re-read all three canonical docs and the task board after writing; recursive planning, zero-idle parallelization, task statuses, and queue signal are present.
+- PR #82 was squash-merged as `359f282ba4faa851f7314dcff9760a22e61b23d9`; exact PR-head targeted and full tests passed, and exact-head performance workflow passed. Post-merge main tests #46415407912 and Pages deployment #46415409219 were still in progress at last check.
+- Existing priority rule retained: complete the other outstanding branches in user order 1, 2, 5, 4, 3; quiz-bee content is permitted only as genuine idle-time work while all other active branches/PRs are waiting for verification.
