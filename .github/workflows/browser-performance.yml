@@ -1,0 +1,60 @@
+name: Browser Performance Baseline
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "index.html"
+      - "src/ui/**"
+      - "src/core/**"
+      - "styles/**"
+      - "scripts/benchmark_browser_startup.js"
+      - ".github/workflows/browser-performance.yml"
+  push:
+    branches:
+      - main
+      - "perf/browser-*"
+    paths:
+      - "app.js"
+      - "index.html"
+      - "src/ui/**"
+      - "src/core/**"
+      - "styles/**"
+      - "scripts/benchmark_browser_startup.js"
+      - ".github/workflows/browser-performance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install project dependencies
+        run: npm ci
+      - name: Install pinned browser benchmark tooling
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Run desktop and mobile startup benchmarks
+        run: |
+          set -o pipefail
+          node scripts/benchmark_browser_startup.js | tee browser-performance.log
+      - name: Upload browser performance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-performance-baseline
+          path: |
+            browser-performance.json
+            browser-performance.log
+          if-no-files-found: warn
+          retention-days: 30
