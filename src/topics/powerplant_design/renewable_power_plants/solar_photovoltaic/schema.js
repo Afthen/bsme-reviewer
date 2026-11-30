@@ -39,5 +39,3 @@ export function createSolarPvVarsDb(count = 12) {
     eta_yield: { name: "Array-to-AC Energy Yield Ratio", symbol: "\\eta_{yield}", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless" }
   });
 }
-
-export const SOLAR_PV_VARS_DB = createSolarPvVarsDb();

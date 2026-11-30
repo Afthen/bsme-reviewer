@@ -43,13 +43,6 @@ export const EQ_BASE_SHAFT_SOLID_I = defineRelation({
   formula: "I = (pi * (d^4)) / 64"
 });
 
-export const EQ_BASE_SHAFT_SOLID_J = defineRelation({
-  id: "eq_base_shaft_solid_j",
-  name: "Solid Circular Polar Moment of Inertia",
-  canonicalTex: "J = \\frac{\\pi d^4}{32}",
-  formula: "J = (pi * (d^4)) / 32"
-});
-
 export const EQ_BASE_SHAFT_SOLID_Z = defineRelation({
   id: "eq_base_shaft_solid_z",
   name: "Solid Circular Flexural Section Modulus",

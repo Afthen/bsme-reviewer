@@ -85,9 +85,3 @@ export function getConstantValue(constKey, sys = "SI") {
   if (!meta) return 0;
   return sys === "US" ? meta.valueUS : meta.valueSI;
 }
-
-export function getConstantUnit(constKey, sys = "SI") {
-  const meta = CONSTANTS_DB[constKey];
-  if (!meta) return "";
-  return sys === "US" ? meta.unitUS : meta.unitSI;
-}

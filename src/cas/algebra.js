@@ -442,30 +442,3 @@ export function isolateVariableUncached(eqStr, targetVar, varsDb = {}) {
   return { targetVar, isolatedRhs: rawRhs, isolatedAST: rhsAst, success: false };
 }
 
-export function astSubstitute(node, subsObj = {}, varsDb = {}) {
-  if (!node) return null;
-  if (node.type === "id") {
-    const k = resolveCanonicalKey(node.name, varsDb);
-    const repl = subsObj[node.name] || subsObj[k];
-    if (repl !== undefined) {
-      const subAst = parseMathAST(repl);
-      if (!subAst) return node;
-      if (subAst.type === "binary" && (subAst.op === "+" || subAst.op === "-")) {
-        return { type: "group", expr: subAst };
-      }
-      return subAst;
-    }
-    return node;
-  }
-  if (node.type === "group") return { type: "group", expr: astSubstitute(node.expr, subsObj, varsDb) };
-  if (node.type === "call") return { type: "call", fn: node.fn, arg: astSubstitute(node.arg, subsObj, varsDb) };
-  if (node.type === "binary") return { type: "binary", op: node.op, left: astSubstitute(node.left, subsObj, varsDb), right: astSubstitute(node.right, subsObj, varsDb) };
-  return node;
-}
-
-export function substituteExpression(exprStr, subsObj = {}, varsDb = {}) {
-  const ast = parseMathAST(exprStr);
-  return ast ? astToExprStr(astSubstitute(ast, subsObj, varsDb)) : exprStr;
-}
-
-export function simplifyExpression(exprStr) { return exprStr || ""; }

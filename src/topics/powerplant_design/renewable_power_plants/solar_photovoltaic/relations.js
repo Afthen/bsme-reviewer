@@ -154,5 +154,3 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
   ];
   return compileRelations(sampleRelations);
 }
-
-export const SOLAR_PV_RELATIONS = createSolarPvRelations();
