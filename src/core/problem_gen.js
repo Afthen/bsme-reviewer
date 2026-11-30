@@ -142,6 +142,36 @@ export function snapProblemGivens(system, givens = [], varsDb = {}, topic = null
         break;
       }
     }
+
+    // If one snap blocks another, try changing the already-snapped given and
+    // the blocked given together. This handles coupled inequalities such as
+    // wet-bulb temperature < dry-bulb temperature without leaving either raw.
+    for (const blocked of pending) {
+      if (snapped[blocked.key] !== system[blocked.key]) continue;
+      let paired = false;
+      for (const accepted of pending) {
+        if (accepted === blocked || snapped[accepted.key] === system[accepted.key]) continue;
+        for (const acceptedAlternative of accepted.candidates) {
+          if (acceptedAlternative === snapped[accepted.key]) continue;
+          for (const blockedCandidate of blocked.candidates) {
+            const trial = {
+              ...snapped,
+              [accepted.key]: acceptedAlternative,
+              [blocked.key]: blockedCandidate
+            };
+            if (!givensConstraintsHold(trial, varsDb, topic, relations, givenKeys, path)) continue;
+            snapped[accepted.key] = acceptedAlternative;
+            snapped[blocked.key] = blockedCandidate;
+            changed = true;
+            paired = true;
+            break;
+          }
+          if (paired) break;
+        }
+        if (paired) break;
+      }
+    }
+
     if (!changed) break;
   }
   return snapped;
