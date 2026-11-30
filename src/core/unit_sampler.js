@@ -198,27 +198,6 @@ export function largerUnitsFor(currUnit, dimension, sysMode = "SI") {
   return collectOrderedScaleUnits(currUnit, dimension, sysMode, "larger");
 }
 
-export function planProblemUnits(varsDb = {}, forcedMode = null) {
-  const mode = sampleSystemMode(forcedMode);
-  const roots = Object.keys(varsDb).filter(k => {
-    const m = varsDb[k] || {};
-    return Array.isArray(m.typical) && m.unit && m.dimension &&
-      m.dimension !== DIMENSIONS.DIMENSIONLESS && !m.isAbstract;
-  });
-  const shuffled = [...roots].sort(() => Math.random() - 0.5);
-  const usCount = mode === "US" ? shuffled.length
-    : mode === "MIXED" ? shuffled.length - Math.floor(shuffled.length / 2) : 0;
-  const plan = {};
-  shuffled.forEach((k, i) => {
-    const meta = varsDb[k];
-    const mid = valueToCoherentBase((meta.typical[0] + meta.typical[1]) / 2, meta.unit, meta.dimension);
-    const candidates = candidateUnitsFor(i < usCount ? "US" : "SI", meta.dimension, meta.unit);
-    const chosen = weightedCandidateOrder(candidates)
-      .find(p => retainsSufficientSigFigs(formatValueInUnit(mid, p.unit, meta.dimension)));
-    plan[k] = chosen ? chosen.unit : meta.unit;
-  });
-  return plan;
-}
 
 /**
  * Draws raw physical values in canonical schema units. Unit selection and
