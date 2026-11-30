@@ -1031,3 +1031,36 @@ Continue the unified-study architecture design before the whole-app optimization
 - `TASKS.md` now records option B, the remaining weighted-evidence/exposure decision, and the required blocking-question commit convention.
 - The task board now explicitly states that substantive progress reports, findings, decisions, handoffs, and engineering-session messages belong in this archive. Chat updates should be concise pointers or material decisions.
 - The canonical protocol on `main` must be updated to reflect the same operating rules; documentation-only changes require no tests.
+
+## Unified study-session design defaults and weighted-mastery engine audit (2026-11-30)
+
+### Decisions resolved from existing direction
+
+The task board now treats the following as settled design defaults rather than blockers:
+
+- Fixed user-selected recipes and optional adaptive ordering are both supported; fixed/preset order is the default, adaptive selection is opt-in and bounded by user-selected activity weights.
+- Equation-selection grading accepts any valid dependency-correct path to the target, not only the deterministic reference chain. Irrelevant/redundant equations are rejected.
+- MCQ mastery remains a separate evidence domain. Equation-selection outcomes contribute weighted evidence to formula mastery, as the user selected.
+- Mixed sessions default to already-selected topic leaves and MCQ banks, with quick per-activity include/exclude controls.
+- Short MCQ blocks are the initial mixed-session unit. Per-question interleaving is a possible later enhancement.
+- Equation selection is ordered, mobile-friendly tap-to-add/remove with simple reorder controls; give immediate applicability feedback and defer full solution reveal until requested or completed.
+- Quick start remains selected scope → one-tap recipe → session length → start; advanced settings are progressively disclosed.
+
+These choices close the other preliminary product questions without requiring a user interruption. Only the exact weighted evidence/exposure policy remains blocked.
+
+### Formula mastery implementation audit
+
+- `src/mastery/engine.js` currently implements complexity-derived Beta evidence with lazy exponential discounting against a cumulative material-work clock.
+- A full direct attempt advances the work vector by `complexity / (materialMass * meanComplexity)` for the active material pool and adds one success or failure evidence unit.
+- Existing partial-credit failures add `0.5` failure evidence while still counting one attempt and advancing the full normal work exposure. This is a precedent for fractional evidence, but not necessarily the correct policy for a distinct activity type.
+- `recordRelatedEvidence` already accepts fractional evidence weights, but it does not advance the work clock and is designed for prerequisite transfer, not a learner activity. Reusing it alone would therefore create a mismatch between learning evidence and retention/decay exposure.
+- Mastery records currently aggregate successes, failures, attempts, partialAttempts, and last-work coordinates. Replica validation and portable import/export must remain compatible if activity-attributed counters or weighted event semantics are added.
+- A weighted equation-selection API should validate a finite weight in a documented range, apply the policy consistently to success/failure evidence and material-work exposure, and preserve source attribution (at least equation-selection attempt/success counters) without turning MCQ into formula evidence.
+- Candidate starting point: 0.5 evidence weight and 0.5 material-work cost. This is grounded in the existing partial-credit fraction, but remains a recommendation only; user approval is required before it becomes a product rule.
+- No source code or tests changed during this audit.
+
+### Next actionable work
+
+1. Continue CI-003 architecture completion and assess the smallest backward-compatible mastery API/storage evolution.
+2. Keep the single remaining decision under **Blocked** in `TASKS.md`; any commit that raises a user decision must use `QUESTION: CI-003 — <short decision>`.
+3. Do not begin implementation of weighted evidence until the user approves the exact weight and exposure semantics. Independent design and integration-contract work can continue.
