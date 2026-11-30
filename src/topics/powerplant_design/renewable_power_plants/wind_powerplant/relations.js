@@ -45,7 +45,12 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
       id: "eq_wind_volume_flow",
       name: "Volume Flow Rate through Rotor Swept Area",
       formula: "Q_vol = A_rotor * V_wind",
-      canonicalTex: "\\dot Q=AV"
+      canonicalTex: "\\dot Q=AV",
+      ...systemUnits(
+        "Q_vol = A_rotor * V_wind",
+        { Q_vol: "m^3/s", A_rotor: "m^2", V_wind: "m/s" },
+        { Q_vol: "ft^3/s", A_rotor: "ft^2", V_wind: "ft/s" }
+      )
     }),
     defineRelation({
       id: "eq_wind_mass_flow_area",
@@ -64,7 +69,12 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
       id: "eq_wind_mechanical_energy_rate",
       name: "Mechanical Energy Rate of Flowing Air",
       formula: "P_mech_rate = m_dot * (P_amb / rho_air + (V_1^2) / 2 + g * z_1)",
-      canonicalTex: "\\dot E_{mech}=\\dot m\\left(\\frac{P}{\\rho}+\\frac{V^2}{2}+gz\\right)"
+      canonicalTex: "\\dot E_{mech}=\\dot m\\left(\\frac{P}{\\rho}+\\frac{V^2}{2}+gz\\right)",
+      ...systemUnits(
+        "P_mech_rate = m_dot * (P_amb / rho_air + (V_1^2) / 2 + g * z_1)",
+        { P_mech_rate: "W", m_dot: "kg/s", P_amb: "Pa", rho_air: "kg/m^3", V_1: "m/s", g: "m/s^2", z_1: "m" },
+        { P_mech_rate: "ft-lb_f/s", m_dot: "lb_m/s", P_amb: "psf", rho_air: "lb_m/ft^3", V_1: "ft/s", g: "ft/s^2", z_1: "ft" }
+      )
     }),
     defineRelation({
       id: "eq_wind_available_power_mass_flow",
@@ -322,7 +332,12 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
       id: "eq_wind_turbine_energy_balance",
       name: "Turbine Kinetic-Energy Balance",
       formula: "m_dot * (V_1^2) / 2 = P_shaft + m_dot * (V_2^2) / 2",
-      canonicalTex: "\\dot m\\frac{V_1^2}{2}=\\dot W_{shaft}+\\dot m\\frac{V_2^2}{2}"
+      canonicalTex: "\\dot m\\frac{V_1^2}{2}=\\dot W_{shaft}+\\dot m\\frac{V_2^2}{2}",
+      ...systemUnits(
+        "m_dot * (V_1^2) / 2 = P_shaft + m_dot * (V_2^2) / 2",
+        { m_dot: "kg/s", V_1: "m/s", P_shaft: "W", V_2: "m/s" },
+        { m_dot: "lb_m/s", V_1: "ft/s", P_shaft: "ft-lb_f/s", V_2: "ft/s" }
+      )
     }),
     defineRelation({
       id: "eq_wind_exit_velocity",
