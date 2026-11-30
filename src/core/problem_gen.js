@@ -83,7 +83,7 @@ export function snapProblemGivens(system, givens = [], varsDb = {}, topic = null
   for (const key of Array.isArray(givens) ? givens : []) {
     const meta = varsDb[key] || CONSTANTS_DB[key] || {};
     const value = system[key];
-    if (!Number.isFinite(value) || meta.isInteger || meta.isConstant) continue;
+    if (!Number.isFinite(value) || meta.isInteger || meta.domain?.integer || meta.isConstant) continue;
     const displayUnit = system._u?.[key] || meta.unit;
     if (meta.typical && (!meta.unit || !meta.dimension)) continue;
     try {
