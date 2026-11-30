@@ -303,3 +303,16 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - Corrected PR #55's test file to start from PR #52's own contract test and append only the ASME-specific test.
 - Also synchronized PR #55's workflow file with the latest PR #52 workflow so the branch no longer runs full audits on every push and receives targeted PR-event validation.
 - Final-head targeted workflow run 46364691331 is queued; intermediate push run 46364679063 was triggered before the workflow sync. Inspect the final-head targeted result, then trigger a full run on the corrected head.
+
+
+#### PR #55 corrected-head targeted validation
+
+- Final-head targeted run 46364691331 succeeded: **2 test cases passed, 0 failed** (the contract test loops through all seven base topics and checks the ASME scenario).
+- Re-marked PR #55 ready for review to launch a full verification on corrected head `76e4fa3c91e7fd1cfaf1e299806a7fcb16065cd0`.
+- Full verification run 46364790675 is in progress. The previous failed full run is superseded by the corrected test scope and must not be treated as the final result.
+
+#### PR #56 current validation
+
+- Final-head full run 46364209020 remains in progress on `091e0d35e2fec42214d2922a514f785d8b9d472d`.
+- Its earlier intermediate run 46364182413 completed successfully, but only the final-head run can validate the current PR.
+- Once the final-head run completes, inspect the test output and jscpd/Knip audit results before considering the refactor validated.
