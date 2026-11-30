@@ -92,10 +92,10 @@ describe("Study equation-selection path validator", () => {
 
   test("rejects relations that cannot isolate the newly derived variable", () => {
     const result = validateEquationPath({
-      givens: ["a"],
-      targets: ["x"],
+      givens: ["k"],
+      targets: ["r_c"],
       selectedEquationIds: ["eq-self"],
-      relations: [{ id: "eq-self", nodes: ["x", "a"], baseFormula: "x = x" }]
+      relations: [{ id: "eq-self", nodes: ["r_c", "k"], baseFormula: "e_th = 1 - (1 / (r_k^(k - 1))) * ((r_c^k - 1) / (k * (r_c - 1)))" }]
     });
     assert.equal(result.reason, "not_isolatable");
   });
@@ -103,7 +103,7 @@ describe("Study equation-selection path validator", () => {
   test("candidate pool contains only relations with an isolatable variable", () => {
     const candidates = getEquationSelectionCandidates([
       ...relations,
-      { id: "bad", nodes: ["x", "a"], baseFormula: "x = x" }
+      { id: "bad", nodes: ["r_c", "k"], baseFormula: "e_th = 1 - (1 / (r_k^(k - 1))) * ((r_c^k - 1) / (k * (r_c - 1)))" }
     ], null, {});
     assert.equal(candidates.some(relation => relation.id === "bad"), false);
   });
