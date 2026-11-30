@@ -118,6 +118,14 @@ npm run audit
 
 Use the narrowest relevant test while iterating. Before completion, run `npm test`; run `npm run audit` when a full repository audit is required. Never hide a failing test by renaming, skipping, weakening, or deleting it. Bug fixes should include regression coverage.
 
+## Adversarial verification (mandatory)
+
+Do not stop at the happy path or at tests that mirror the implementation. For every changed subsystem, identify its assumptions and actively try to make them fail. Choose attacks appropriate to the domain: boundary and extreme values, zero/near-zero values, sign reversals, precision and overflow limits, malformed/missing/duplicated data, contradictory or underdetermined states, reordered operations, repeated calls, interrupted workflows, concurrency, and recovery after partial failure.
+
+Use an independent oracle wherever possible: domain equations, dimensional analysis, independently calculated expected values, metamorphic properties (translation/rotation/reflection/scale invariance), or a separately implemented reference. A test that only repeats the implementation's own algorithm is weak evidence. Include both invalid cases that must be rejected and unusual but valid cases that must remain accepted; adversarial testing must not turn into over-restrictive validation.
+
+When an attack succeeds, preserve the exact failing input/sequence, fix the shared invariant or architectural boundary, and add a regression test. Do not patch only the triggering example or relax the test to get a green result. Record which attack classes were attempted, their outcomes, and meaningful blind spots. Surviving a documented attack set increases confidence; no finite test set proves absolute robustness.
+
 The test suite covers topic/schema hygiene, algebra and solver behavior, registry-backed unit-conversion activities and mastery, numerical ground truth, derivation rendering, formula and MCQ mastery, repository context tools, and Study UI/session models. Test files and the current runner are the authoritative inventory.
 
 ## Definition of done
