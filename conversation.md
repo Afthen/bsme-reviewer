@@ -18,10 +18,11 @@
 
 ## Current state — 2026-12-01
 
-- **CI-003:** PR #83 equation-selection, #84 weighted mastery, #85 session orchestration, and #88 MCQ projection are merged. PR #86 session-storage isolation is the remaining integration item; exact-head full CI #46462705859 is running.
+- **CI-003 core:** PRs #83 equation-selection, #84 weighted mastery, #85 session core, #86 Study problem-session namespace, and #88 MCQ option projection are merged. Exact-head full runs passed: #46460576741, #46440864700, #46462213642, #46462705859, #46454304894.
+- **Remaining CI-003 work:** app-shell integration, activity adapters, and student-facing setup/flow; see the architecture sections below.
 - **Quart request:** PR #90 merged as `ff209ce1`; exact full CI passed (763/0); main verification and Pages passed.
-- **Mastery policy:** equation selection contributes `phi(-2)) to success/failure evidence and work exposure; numerical problem-solving remains weight 1; MCQ mastery stays separate.
-- **Next:** finish PR #86 verification and main integration check; then resume CI-003 audit. CI-004 performance follows CI-003.
+- **Mastery policy:** equation selection contributes `phi(-2)` to success/failure evidence and work exposure; numerical problem-solving remains weight 1; MCQ mastery stays separate.
+- **Current verification:** main full CI #46463911468 is running after PR #86; Pages #46463911577 is pending.
 - **Working style:** keep TASKS.md short and high-level; link its tasks to exact archive anchors. Use concise bullets/tables here for technical findings and verification; avoid repeated narration and paragraph walls.
 
 ## User's standing requirements
