@@ -442,9 +442,16 @@ function recomputeSolutionState(S_input, path, allStepsTemplate, relations, vars
       S_truth._u[step.targetVar] = requiredOutputUnit;
       S_truth._u[canonicalTarget] = requiredOutputUnit;
     }
-    const { value } = evaluatePhysicalAST(ast, S_truth, step.targetVar, varsDb, step.requiredUnits);
+    const evaluated = evaluatePhysicalAST(ast, S_truth, step.targetVar, varsDb, step.requiredUnits);
+    let value = evaluated.value;
     if (typeof value !== "number" || !Number.isFinite(value)) {
       return { ok: false };
+    }
+    const targetMeta = varsDb[step.targetVar] || {};
+    if (targetMeta.isInteger || targetMeta.domain?.integer) {
+      const nearestInteger = Math.round(value);
+      const tolerance = Number.EPSILON * Math.max(1, Math.abs(value)) * 32;
+      if (Math.abs(value - nearestInteger) <= tolerance) value = nearestInteger;
     }
     S_truth[step.targetVar] = value;
     try {
