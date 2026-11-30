@@ -935,7 +935,16 @@ regime. "PPD Finals" is a curriculum/review scope, not a generated-problem topic
 Current generated leaves cover complete C-H-O-S combustion and dry flue-gas analysis,
 piecewise load curves and plant operating factors, boiler performance, ideal and actual
 air-standard Brayton cycles, chimney natural draft, open and closed feedwater heaters,
-a bounded fuel-fired plant energy balance, photovoltaic output, and wind-turbine power.
+a bounded fuel-fired plant energy balance, flat-plate solar-thermal collection and absorber radiation, photovoltaic output, and wind-turbine power.
+The flat-plate solar-thermal leaf keeps collector-level heat balance separate from
+absorber-surface radiative/convective flux balance. It models glazing transmissivity,
+absorber absorptivity, overall heat loss, water-side heat gain, collector efficiency,
+blackbody emissive power, emissivity, reflectivity, and opaque-surface absorptivity.
+Its independent SI ground truth includes the lecture's 70 °C absorber-flux example
+(converted to absolute Kelvin before fourth-power radiation) and the 700 K opaque-plate
+emissivity/absorptivity example. Thermosyphon and active closed-loop water heating,
+glazing levels, Trombe walls, window gains, and heliothermal/helioelectrical context are
+documented as concepts rather than fabricated calculation models.
 Variable Loads represents a sampled time-varying demand curve with equally spaced
 load measurements. Its actual energy is evaluated through reusable composite
 Trapezoidal, Simpson's 1/3, Simpson's 3/8, or Boole quadrature. Grid admissibility is
