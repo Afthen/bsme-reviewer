@@ -935,7 +935,7 @@ regime. "PPD Finals" is a curriculum/review scope, not a generated-problem topic
 Current generated leaves cover complete C-H-O-S combustion and dry flue-gas analysis,
 piecewise load curves and plant operating factors, boiler performance, ideal and actual
 air-standard Brayton cycles, chimney natural draft, open and closed feedwater heaters,
-a bounded fuel-fired plant energy balance, flat-plate solar-thermal collection and absorber radiation, photovoltaic output, and wind-turbine power.
+a bounded fuel-fired plant energy balance, flat-plate solar-thermal collection and absorber radiation, time-varying photovoltaic generation, and wind-turbine power.
 The flat-plate solar-thermal leaf keeps collector-level heat balance separate from
 absorber-surface radiative/convective flux balance. It models glazing transmissivity,
 absorber absorptivity, overall heat loss, water-side heat gain, collector efficiency,
@@ -945,6 +945,18 @@ Its independent SI ground truth includes the lecture's 70 °C absorber-flux exam
 emissivity/absorptivity example. Thermosyphon and active closed-loop water heating,
 glazing levels, Trombe walls, window gains, and heliothermal/helioelectrical context are
 documented as concepts rather than fabricated calculation models.
+The photovoltaic leaf uses plane-of-array irradiance samples as a time-varying resource
+profile. It keeps irradiance (power per area) distinct from irradiation (integrated
+energy per area), calculates DC array output and unclipped AC output, applies inverter
+efficiency and balance-of-system derating, and enforces the inverter's rated AC power
+limit at each sample. AC generation and incident solar irradiation are integrated with
+the shared composite quadrature rules. Average AC power, rated-energy reference,
+capacity factor, and array-to-AC energy yield follow from those profiles. Sample counts
+are composable and unbounded; the profile grid must satisfy the selected quadrature
+rule's panel constraints. The default synthetic profile is illustrative ground truth,
+not measured weather data or an empirical plant-performance claim. Detailed incidence
+geometry, temperature-dependent module behavior, and empirical power curves are not
+assumed without supporting course inputs.
 Variable Loads represents a sampled time-varying demand curve with equally spaced
 load measurements. Its actual energy is evaluated through reusable composite
 Trapezoidal, Simpson's 1/3, Simpson's 3/8, or Boole quadrature. Grid admissibility is
