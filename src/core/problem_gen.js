@@ -87,7 +87,8 @@ export function snapProblemGivens(system, givens = [], varsDb = {}, topic = null
     const displayUnit = system._u?.[key] || meta.unit;
     if (meta.typical && (!meta.unit || !meta.dimension)) continue;
     try {
-      const candidates = cleanGridCandidates(value, meta, displayUnit);
+      const candidates = cleanGridCandidates(value, meta, displayUnit)
+        .filter(candidate => candidate !== value);
       if (candidates.length) pending.push({ key, candidates });
     } catch {
       // Unknown or semantically incompatible unit metadata leaves the value intact.
