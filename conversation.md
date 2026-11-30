@@ -875,3 +875,12 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #56 now compares to main with only two intended files (fatigue system and topic-system contract tests), 4 commits ahead / 0 behind; raw GitHub API reports mergeable true, mergeable_state unstable pending checks. Fresh CI was not yet visible immediately after the branch push.
 - Main post-#55 commit `e19317adfa5e8f2ae3d1ecf18eb7dc670b5f7f4d` has post-merge workflows #46393403058 and #46393403068 pending/in progress at last inspection.
 - PR #66 latest head `24e9e1802f61da462f8851d0ce1fb4d1fc6ce0d0` full verification run #46393202812 was in progress after ready_for_review trigger.
+
+
+## Constant classification verification — 2026-11-30
+
+- PR #66 corrected goal eligibility to resolve metadata from local topic varsDb or shared CONSTANTS_DB and to enforce `sampled-only` independent of legacy `isConstant`.
+- Exact head `24e9e1802f61da462f8851d0ce1fb4d1fc6ce0d0` passed its full audit in workflow #46393202812 after ready_for_review trigger. The earlier targeted run #46392727883 also passed. This verifies the shared-registry and policy-independence regression tests.
+- PR #66 remains stacked on #60; do not retarget or merge until its dependencies #55/#56/#57/#59/#60 are integrated and its branch is reconciled with the current main tree.
+- PR #56 exact head `83a7f587d878734a2cd324e9bd63037f150abfda` targeted job passed; full audit in #46393599875 remains in progress.
+- Main post-#55 verification: build/deploy #46393403068 and full audit #46393403058 remained in progress.
