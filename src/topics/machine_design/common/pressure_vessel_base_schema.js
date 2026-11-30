@@ -27,6 +27,7 @@ export const PRESSURE_VESSEL_BASE_VARS = Object.freeze({
     aliases: ["External Pressure", "Outer Pressure", "External Operating Pressure"]
   },
   "D_i": {
+    domain: { min: 0, minInclusive: false },
     name: "Inner Diameter",
     symbol: "D_i",
     dimension: DIMENSIONS.LENGTH,
@@ -36,6 +37,7 @@ export const PRESSURE_VESSEL_BASE_VARS = Object.freeze({
     aliases: ["Inner Diameter", "Inside Diameter", "Internal Diameter"]
   },
   "D_o": {
+    domain: { min: 0, minInclusive: false },
     name: "Outer Diameter",
     symbol: "D_o",
     dimension: DIMENSIONS.LENGTH,
@@ -45,6 +47,7 @@ export const PRESSURE_VESSEL_BASE_VARS = Object.freeze({
     aliases: ["Outer Diameter", "Outside Diameter", "External Diameter"]
   },
   "D_m": {
+    domain: { min: 0, minInclusive: false },
     name: "Mean Diameter",
     symbol: "D_m",
     dimension: DIMENSIONS.LENGTH,
@@ -54,6 +57,7 @@ export const PRESSURE_VESSEL_BASE_VARS = Object.freeze({
     aliases: ["Mean Diameter", "Average Diameter", "Mid-Wall Diameter"]
   },
   "r_i": {
+    domain: { min: 0, minInclusive: false },
     name: "Inner Radius",
     symbol: "r_i",
     dimension: DIMENSIONS.LENGTH,
@@ -63,6 +67,7 @@ export const PRESSURE_VESSEL_BASE_VARS = Object.freeze({
     aliases: ["Inner Radius", "Inside Radius", "Internal Radius"]
   },
   "r_o": {
+    domain: { min: 0, minInclusive: false },
     name: "Outer Radius",
     symbol: "r_o",
     dimension: DIMENSIONS.LENGTH,
@@ -72,6 +77,7 @@ export const PRESSURE_VESSEL_BASE_VARS = Object.freeze({
     aliases: ["Outer Radius", "Outside Radius", "External Radius"]
   },
   "r_m": {
+    domain: { min: 0, minInclusive: false },
     name: "Mean Radius",
     symbol: "r_m",
     dimension: DIMENSIONS.LENGTH,
@@ -81,6 +87,7 @@ export const PRESSURE_VESSEL_BASE_VARS = Object.freeze({
     aliases: ["Mean Radius", "Average Radius", "Mid-Wall Radius"]
   },
   "t": {
+    domain: { min: 0, minInclusive: false },
     name: "Wall Thickness",
     symbol: "t",
     dimension: DIMENSIONS.LENGTH,
@@ -90,6 +97,7 @@ export const PRESSURE_VESSEL_BASE_VARS = Object.freeze({
     aliases: ["Wall Thickness", "Shell Thickness", "Minimum Wall Thickness"]
   },
   "c_a": {
+    domain: { min: 0, minInclusive: true },
     name: "Corrosion Allowance",
     symbol: "c_a",
     dimension: DIMENSIONS.LENGTH,
@@ -99,6 +107,7 @@ export const PRESSURE_VESSEL_BASE_VARS = Object.freeze({
     aliases: ["Corrosion Allowance", "Corrosion Margin"]
   },
   "t_nom": {
+    domain: { min: 0, minInclusive: false },
     name: "Nominal Wall Thickness",
     symbol: "t_{nom}",
     dimension: DIMENSIONS.LENGTH,
@@ -108,6 +117,7 @@ export const PRESSURE_VESSEL_BASE_VARS = Object.freeze({
     aliases: ["Nominal Wall Thickness", "Gross Plate Thickness", "Total Shell Thickness"]
   },
   "L": {
+    domain: { min: 0, minInclusive: false },
     name: "Cylinder Length",
     symbol: "L",
     dimension: DIMENSIONS.LENGTH,
