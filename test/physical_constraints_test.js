@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, PhysicalDomainError } from "../src/core/physical_constraints.js";
+import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, validateTopicConstraints, PhysicalDomainError } from "../src/core/physical_constraints.js";
 import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "../src/topics/machine_design/shafting/rigidity_deflection/schema.js";
 import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "../src/topics/machine_design/shafting/rigidity_deflection/relations.js";
 import { solveDAG } from "../src/core/graph_solver.js";
+import { shaftRigidityDeflectionTopic } from "../src/topics/machine_design/shafting/rigidity_deflection/index.js";
 
 const spanRelation = SHAFT_RIGIDITY_DEFLECTION_RELATIONS.find(
   relation => relation.id === "eq_shaft_rdef_span"
@@ -129,5 +130,26 @@ test("equation-level cross-variable inequalities compare mixed units canonically
       error.details.left === "b" &&
       error.details.operator === "<" &&
       error.details.rightVariable === "L"
+  );
+});
+
+test("topic-wide bearing constraints reject impossible givens even outside the span equation path", () => {
+  const valid = {
+    L: 600,
+    a: 360,
+    b: 23.9747,
+    _u: { L: "mm", a: "mm", b: "cm" }
+  };
+  assert.equal(validateTopicConstraints(valid, shaftRigidityDeflectionTopic, SHAFT_RIGIDITY_DEFLECTION_VARS_DB), true);
+
+  const invalid = {
+    L: 600,
+    a: 100,
+    b: 239.747,
+    _u: { L: "mm", a: "mm", b: "cm" }
+  };
+  assert.throws(
+    () => validateTopicConstraints(invalid, shaftRigidityDeflectionTopic, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
+    error => error instanceof PhysicalDomainError && error.details.left === "b"
   );
 });
