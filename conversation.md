@@ -481,3 +481,12 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - jscpd: 322 files, 55 clone pairs, 575 duplicated lines (1.58%).
 - Knip completed successfully.
 - PR #59 remains open and unmerged; its overhung-shaft refactor is fully validated on the current head.
+
+
+### PR #60 — Torsional vibration canonical SI projection
+
+- PR: https://github.com/Afthen/bsme-reviewer/pull/60
+- Branch: `refactor/shafting-torsional-vibration-si`, stacked on PR #59.
+- Normalizes the separate SI/US rotor masses, radii, shear modulus, shaft diameters, and segment lengths to SI before the shared inertia, stiffness, natural-frequency, nodal-position, and torsional-stress calculations.
+- Projects the completed state to US units through `projectTopicSystem` and adds input/derived-result contract checks.
+- Final-head targeted workflow run 46369166560 is queued; no result is claimed yet.
