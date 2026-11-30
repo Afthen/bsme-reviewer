@@ -824,3 +824,13 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - New sync commit/head: `1f69db99b92c20d50e4c38dcbf48e282596d7eae`; merge base now equals current main `341290194d889d6a470344d670e3527abc7371ca`; comparison shows 8 commits ahead, 0 behind, only two changed files; PR #55 now reports mergeable true.
 - Fresh exact-head workflow #46392464586 was in progress at last check. The earlier green run does not replace validation of this merged-main tree.
 - Main post-#70 run #46391883792 and full verification #46391883854 were still in progress at last inspection; keep monitoring.
+
+
+## Constant goal-eligibility follow-up — 2026-11-30
+
+- Continued the PR #66 audit after identifying the shared-registry fallback bug. A second architectural gap was found: the existing gate only applied `sampled-only` when legacy `isConstant` was true, even though the project intentionally separates behavioral compatibility from scientific classification.
+- Corrected `isGoalEligibleParameter` so `goalEligibility: "never"` always rejects, `goalEligibility: "sampled-only"` always requires the current system's `_sampledParameters` Set (regardless of `isConstant`), and legacy `isConstant` values without an explicit opt-in remain excluded.
+- Added regression coverage for shared registry-only `g` and `c_pa` plus a non-constant `ambient` parameter marked sampled-only. Updated `docs/constant-classification.md` to state that the goal policy is independent of `isConstant`.
+- PR #66 latest head: `24e9e1802f61da462f8851d0ce1fb4d1fc6ce0d0`; fresh workflow #46392727883 was pending at last inspection. Earlier code/test head `e773ad04da64da49a748f1723b63887098fc1e4c` passed full and targeted CI (#46391759254), but the second logic correction requires its own targeted and full validation.
+- PR #55 exact head `1f69db99b92c20d50e4c38dcbf48e282596d7eae` has targeted success and full job still running (#46392464586); mergeability now true after explicitly syncing current main and reconciling the shared topic test file.
+- PR #72 latest README-indexed docs head `7432e8cd5541ac393e76745e0c65b9a4e949a362` reports mergeable true; full verification run #46392092772 remained in progress.
