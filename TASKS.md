@@ -83,12 +83,16 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 
 ## In progress
 
-- **CI-002 — Post-merge integration verification.** PR #82 merged as `359f282ba4faa851f7314dcff9760a22e61b23d9`; exact PR-head targeted/full tests and performance workflow passed. Main post-merge CI and Pages deployment are still running.
+- **CI-003 — Unified study experience architecture.** Source audit and initial architecture decomposition are complete; continue the graph-path validator design, session state model, setup UX, and decision analysis before asking the user or implementing.
+
+## Ready / next
+
+- **CI-004 — Whole-app performance program.** Start only after CI-003 design/decision phase reaches its exit criteria. Use profiling and browser/mobile measurements, not assumption-driven cleanup.
+- **CI-005 — Quiz-bee material.** Deferred to verification-only idle windows; do not displace CI-003 or CI-004.
 
 ## Waiting / verifying
 
-- Main full verification #46415407912 and Pages deployment #46415409219 for `359f282ba4faa851f7314dcff9760a22e61b23d9`.
-- CI-001 branch audit: four retained refs checked against current main; conclusions recorded below and in `conversation.md`.
+_No outstanding verification from PR #82; its post-merge main verification and deployment are both green._
 
 ## Blocked
 
@@ -96,6 +100,7 @@ _None currently recorded._
 
 ## Done
 
+- **CI-002 — Complete integration, full-repository audit, and documentation alignment.** PR #82 merge commit `359f282ba4faa851f7314dcff9760a22e61b23d9` passed post-merge main full verification #46415407912 (753 passed / 0 failed in 318.97 s; duplicate scan and dead-code audit succeeded) and Pages deployment #46415409219 succeeded.
 - **CI-001 — Audit retained unmerged/unproven branches.** Current main has no open PRs. `feat/alien-factor-exclusions` is fully behind main (0 unique commits); `feat/constant-parameter-classification` has no unique constants-registry/docs deliverable (those blobs are already on main; remaining branch differences are stale generator/test ancestry); `perf/reproducible-baseline-benchmarks` has its benchmark deliverables already integrated through PR #76/#81; `refactor/shafting-canonical-si` has its ASME shaft system already on main and its test file is an older subset of main's stronger contract coverage. None should be revived or merged. Preserve refs until safe branch cleanup is available.
 - **CI-006 — Establish application CPU baselines.** PR #81 merged as `31496e2f33179052b74e71154bb35f89dfcaeb4b`; exact-head targeted/full and performance workflows passed.
 - **CI-007 — MCQ batch mastery snapshot optimization.** PR #82 merged as `359f282ba4faa851f7314dcff9760a22e61b23d9`. On the 56-bank / 1,855-question synthetic benchmark, batch selection improved from ~2,081 ms to ~3.45 ms; combined all-bank summary from ~2,143 ms to ~1.63 ms. Exact-head targeted/full verification and performance workflow passed before merge.
