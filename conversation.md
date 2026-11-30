@@ -397,3 +397,11 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - PR #56's diff is now limited to the fatigue-design system and its fatigue-specific contract test addition.
 - Final-head targeted run 46366704767 passed: 3 passed / 0 failed.
 - Full verification is now running on final head `01124fa1d4c4913d54473a680dbf2d1dbe7397f4`.
+
+
+#### PR #57 dependency alignment
+
+- Stacked PR #57 on PR #56 and rebuilt its branch history so it inherits the thin-wall, ASME shaft, and fatigue changes. This serializes additions to `test/topic_system_contract_test.js` and keeps each PR diff focused.
+- PR #57's diff is limited to the ASME shell/head system, thick-walled cylinder system, and their two contract test additions.
+- Final-head targeted run 46366910332 is in progress.
+- PR #56 final-head full verification run 46366802147 is also in progress.
