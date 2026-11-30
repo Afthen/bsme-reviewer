@@ -405,3 +405,14 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - PR #57's diff is limited to the ASME shell/head system, thick-walled cylinder system, and their two contract test additions.
 - Final-head targeted run 46366910332 is in progress.
 - PR #56 final-head full verification run 46366802147 is also in progress.
+
+
+### PR #58 — Shared SI/US relation-unit helper
+
+- PR: https://github.com/Afthen/bsme-reviewer/pull/58
+- Branch: `refactor/relation-system-units`, based on PR #52.
+- Extracted the repeated SI/US required-unit and formula-variant object into `systemUnitVariants` in `src/core/relation_builder.js`.
+- Replaced six local helper implementations in actual/ideal Brayton, chimney, flat-plate solar, solar PV, and wind relations. The wind-specific US formula and canonical-TeX overrides remain supported.
+- Added `equation_model_test.js` coverage for standard and custom US variants.
+- Initial targeted run 46367242730 failed during registry generation because the PV and wind relation files had an additional `compileRelations` import shape; the shared helper imports were missed. Corrected both imports.
+- Final-head targeted run 46367307890 is in progress; inspect its result before considering the helper refactor validated.
