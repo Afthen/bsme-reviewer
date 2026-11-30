@@ -43,6 +43,14 @@
 
 - Separately, PR #99 (paired neatification backtracking) merged as `bcdda4c37ab591d0a339b43e219889a0f783988d`; post-merge main full verification #46523496123 is running. Pages build/deploy #46522779849 remains running.
 
+## Fathom unit registry — 2026-12-01
+
+- Processed the task-inbox request: “Add fathoms unit”.
+- Added `fathom` to the single-source unit registry with canonical symbol `ftm`, aliases `fathom` and `fathoms`, length dimension, and exact base scale `1.8288 m`. Added it to the US length profile for picker, sampler, scale, and factor roles.
+- Added regression coverage for symbol/aliases and exact conversions: 1 fathom = 6 ft = 2 yd = 1.8288 m.
+- Source: NIST Handbook 44 (2026), Appendix C: https://www.nist.gov/system/files/documents/2025/12/30/appc-26-HB44-20251222.pdf
+- PR #102 [Add fathom to the unit registry](https://github.com/Afthen/bsme-reviewer/pull/102), branch `feat/fathom-unit`, exact head `9e870a45a2b2e81a5ac796aeaa51125a972365d2`; full verification pending. No merge yet.
+
 ## Claude parallel-agent onboarding and handoff — 2026-12-01
 
 - User sent the previously prepared BSME Reviewer parallel-agent prompt to Claude and asked whether Claude had introduced itself and whether it should edit this archive/task board.
