@@ -1490,3 +1490,9 @@ Continue the unified-study architecture design before the whole-app optimization
 - Equation-selection validation should likely accept any dependency-correct path that reaches the requested target, while rejecting irrelevant/redundant equations. This needs a graph-validation design beyond the current solver's single chosen path.
 - Added these findings and a recursive workstream breakdown to `TASKS.md` on the archive branch. No implementation changes made; no user decisions requested yet.
 - Priority 2 remains in verification: main post-merge full run #46415407912 and Pages deployment #46415409219 were still in progress at last check. While they run, source/design analysis is being advanced without changing runtime code.
+
+
+### Authoritative protocol update
+
+- Added the recursive/fractal planning, zero-idle parallel execution, task-board lifecycle, session-start board inspection, and `QUEUE: SYNC` signal to `docs/continuous-improvement-protocol.md` directly on main (commit `18d92da90dd799bc7dc916b68bb2b6482afcdea0`).
+- Re-read the protocol, development guide, AI collaboration guide, README, and task board after the edit. The rules and task-board pointer are present and consistent. Documentation-only; no tests run or required.
