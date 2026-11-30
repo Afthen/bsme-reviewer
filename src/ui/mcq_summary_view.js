@@ -78,7 +78,7 @@ export function renderMcqSummaryView(stage, context) {
   const back = document.createElement("button");
   back.type = "button";
   back.className = "btn";
-  back.textContent = "Back to Setup";
+  back.textContent = typeof onContinueStudy === "function" ? "Skip this activity" : "Back to Setup";
   back.addEventListener("click", onBackToSetup);
 
   const fresh = document.createElement("button");
