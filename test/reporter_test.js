@@ -14,10 +14,12 @@ import { spawnSync } from "node:child_process";
 
 const REPORTER = pathToFileURL(path.resolve("scripts/quiet_reporter.js")).href;
 
-function runWithQuietReporter(testCode) {
+function runWithQuietReporter(testCode, { timings = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "qrep-"));
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
+  if (timings) env.BSME_TEST_TIMINGS = "1";
+  else delete env.BSME_TEST_TIMINGS;
   try {
     const testFile = path.join(dir, "sample_test.js");
     fs.writeFileSync(testFile, testCode, "utf8");
@@ -62,4 +64,22 @@ describe("quiet_reporter", () => {
     assert.match(res.stdout, /✖ .*broken leaf test/);
     assert.match(res.stdout, /\[test\] 1 passed, 1 failed \(\d+\.\d+s\)/);
   });
+});
+
+ 
+test("emits per-file and slow-test timing diagnostics when enabled", () => {
+  const res = runWithQuietReporter([
+    'import { test } from "node:test";',
+    'import assert from "node:assert/strict";',
+    'test("timed sample", async () => {',
+    '  await new Promise(resolve => setTimeout(resolve, 25));',
+    '  assert.ok(true);',
+    '});'
+  ].join("\n"), { timings: true });
+
+  assert.equal(res.status, 0, res.stderr);
+  assert.match(res.stdout, /slowest files/);
+  assert.match(res.stdout, /sample_test\.js/);
+  assert.match(res.stdout, /slowest tests/);
+  assert.match(res.stdout, /timed sample/);
 });
