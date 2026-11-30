@@ -221,6 +221,7 @@ This keeps the default setup to scope → recipe → length → start, with adva
 **Linked lesson bundles**
 - Support an optional bundle ID shared by related activities. In the **Recall → Choose → Apply** recipe, materialize one generated problem once; the queue references it as MCQ recall block → Equation Selection → numerical Problem. Equation Selection shows only the givens/terminal target; the following Problem activity mounts the same underlying problem instance for numerical work.
 - Store the shared problem instance in the Study-specific problem-session namespace. Equation-selection picks/validator state stay in the Study adapter snapshot. This avoids regenerating a different physical scenario between recognition and application and preserves the private reference solution.
+- Generate a linked bundle lazily when its first activity becomes current, then retain it in the Study problem-session namespace until the bundle's final linked activity completes. Queue entries store only bundle IDs/roles, not a pre-generated graph for every future round. This keeps one resumable active problem while supporting multiple rounds/bundles.
 - Other recipes may use independent problem instances; sharing a bundle is an explicit recipe property, not an implicit assumption for every mixed session. Do not place the numeric solution in learner-facing equation-selection state.
 
 **StudyPlan and scheduler contract — proposed concrete shape**
