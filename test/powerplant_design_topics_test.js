@@ -664,7 +664,7 @@ test("PV profile conversion, inverter clipping, and energy yield reconcile", asy
   }
 
   const wind = (await loadTopic("powerplant_design_wind_powerplant")).createSystem({ sys: "SI" });
-  assert.ok(wind.P_wind > wind.P_shaft && wind.P_shaft > wind.P_e);
+  assert.ok(wind.P_wind > wind.P_shaft && wind.P_shaft > wind.P_electric);
   assert.ok(wind.C_p <= 16 / 27);
   assert.ok(wind.CF > 0 && wind.CF < 1);
   assert.ok(Math.abs(wind.P_wind - 0.5 * wind.rho_air * wind.A_rotor * wind.V_wind ** 3) < 1e-8);
