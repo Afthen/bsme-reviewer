@@ -108,7 +108,6 @@ export function buildAlignedDerivationWithAnalysis(
   const factoredInfo = {};
   const sciVars = S._sciVars instanceof Set ? S._sciVars : null;
   const sciOptsFor = (key, val, meta = {}) => {
-    if (meta.isConstant) return {};
     const useSci = (sciVars && sciVars.has(key)) ||
       (typeof val === "number" && val !== 0 && (!displayFloorOk(val) || Math.abs(val) > 9.99e6));
     return useSci ? { scientific: true } : {};
