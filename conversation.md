@@ -1126,3 +1126,10 @@ Continue the unified-study architecture design before the whole-app optimization
 - Identified safe future parallelism: phases 1, 2, and 3 can be isolated on separate branches after the remaining work-exposure policy is answered; MCQ vs problem/equation adapters can be split by file ownership; app shell integration waits for adapter contracts. No code is authorized or changed during this design phase.
 - Each phase has a measurable exit gate; final PR verification follows the repository protocol, with independent PR full suites allowed concurrently and merge order based on dependencies.
 - Task-board commit: `7c2666dc3ad85cafff5ce760e2c2b4b5c36a9f4c`.
+
+### Archive-branch file-contract alignment
+
+- Source-of-truth review found canonical documentation still said `conversation/continuous-improvement` must contain only `conversation.md`, contradicting the user's explicit shared `TASKS.md` board on that same branch and the README's task-board link.
+- Updated `docs/continuous-improvement-protocol.md`, `docs/development.md`, and `docs/ai-collaboration.md` directly on `main`: the archive/task-board branch is now explicitly limited to exactly `conversation.md` and `TASKS.md`; no source code or other general documentation belongs there. The maintainer owns updates; parallel agents do not write there unless assigned.
+- Main documentation commits: protocol `4b655d5d6e5367481f61ffdcf447948d791a4caf`; development `c46277674d96141704f40244f7963a78e9c4a624`; AI collaboration `39d859b4354090896ff4306aaa900a5b5beb8c54`. Documentation-only; no tests required.
+- This resolves a genuine documentation invariant conflict without changing the user's established task-board location.
