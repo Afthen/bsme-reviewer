@@ -5,6 +5,7 @@ const PRESETS = Object.freeze([
   { id: "recall-choose-apply", title: "Recall → Choose → Apply", detail: "MCQ recall, then choose equations, then solve" },
   { id: "problem-focus", title: "Problem focus", detail: "Work through generated engineering problems" },
   { id: "equation-selection", title: "Equation identification", detail: "Build the correct equation path without calculating" },
+  { id: "unit-conversion", title: "Unit conversion", detail: "Practice registered units, scales, and temperature offsets" },
   { id: "mcq-focus", title: "MCQ focus", detail: "Review selected question banks" }
 ]);
 
@@ -99,7 +100,7 @@ export function renderStudySetupView(root, {
   start.type = "button";
   start.addEventListener("click", () => {
     const recipe = STUDY_RECIPES[selectedRecipe];
-    const requiresTopics = recipe.some(item => item.type !== "mcq");
+    const requiresTopics = recipe.some(item => ["problem", "equation-selection"].includes(item.type));
     const requiresBanks = recipe.some(item => item.type === "mcq");
     if (requiresTopics && topicCount === 0) {
       scope.textContent = "Select at least one topic in the Topics & Mastery sidebar first.";
