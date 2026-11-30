@@ -120,7 +120,7 @@ Inspect the actual theme tokens, CSS cascade, component overrides, and test cove
 
 ## Handout inventory
 
-The read-only branch currently exposes 34 PDF handouts, including:
+The read-only branch currently exposes 35 PDF handouts, including:
 - AggregatES 2023 typewritten Q&A.
 - Seven May 2021 algebra sets.
 - Analytic geometry and differential/integral calculus sets (including solution PDFs).
@@ -170,7 +170,7 @@ No blocking questions have been identified yet. Decisions will be added here as 
 #### Branch scope verification
 
 - PR #50 changed-file comparison against `main` returns exactly one path: `conversation.md`. Its branch snapshot necessarily inherits the repository's base tree; the PR's proposed change set is only this archive file.
-- `pending-aggregates-quiz-bee` compares against `main` as 34 added files, all PDFs under `pending aggregates quiz bee/`; no application, documentation, or workflow files are changed. This branch remains untouched and read-only.
+- `pending-aggregates-quiz-bee` compares against `main` as 35 added files, all PDFs under `pending aggregates quiz bee/`; no application, documentation, or workflow files are changed. This branch remains untouched and read-only.
 - Neither reference branch is to be merged. No PR has been merged during this work.
 
 #### PR #52 final verification
