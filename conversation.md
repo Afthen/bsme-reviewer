@@ -771,3 +771,12 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #53 exact head `817f648a1feb3f4b3a06a9248e174f6f0aedec44` has targeted and full jobs successful in run #46388580483. Its current diff against main is three files (thin-walled cylinder/sphere SI-first projection and system contract test). PR #70 remains stacked on the earlier #53 head and needs dependency review/revalidation after #53 merges.
 - PR #58's previous missing-export failure was on an earlier SHA; current head includes `export function systemUnitVariants` and the final exact-SHA full and targeted jobs passed.
 - PR #72 mandatory-conversation-log docs PR has head `f7a17e137afafa07eca5462976162bfec8330d01`; CI run #46389940185 was in progress at last inspection. It now includes the AI collaboration guide in addition to the protocol and development workflow.
+
+
+## Thin-walled pressure-vessel stack integration — 2026-11-30
+
+- PR #53 passed targeted and full verification on exact head `817f648a1feb3f4b3a06a9248e174f6f0aedec44` (run #46388580483). Review confirmed it introduces canonical-SI calculation/projection for the two thin-walled vessel systems and restores SI/US projection coverage.
+- PR #53 was merged using a merge commit (not squash) to preserve the stacked dependency ancestry required by PR #70. Merge commit: `6c70ee90729213e1d19978d90ad9d15e6b787689`.
+- PR #70 was retargeted from `refactor/pressure-vessel-si-projection` to `main`. Its exact head remains `403e073d108fbaaedd830ab6c6dbba0aec78b878`; current comparison to main is three files (cylinder system, sphere system, system contract tests). Its earlier targeted/full CI runs #46383474097 and #46383286449 were successful on the stacked base. Retargeted-base CI must be checked again before merge.
+- The reason for preserving #70: #53's canonical-SI projection by itself would collapse previously distinct US source cases into SI source values. #70 explicitly restores independent US source dimensions, pressures, and material inputs while calculating each case in canonical SI. The combined result, not #53 alone, preserves the intended physical scenarios.
+- Main is now at `6c70ee90729213e1d19978d90ad9d15e6b787689`. Post-merge CI for the preceding #58 integration was still running at last check; the #53 merge also requires exact-main full verification.
