@@ -19,6 +19,19 @@ The generated-problem curriculum focuses on Mechanical Engineering subjects, inc
 - Generation order is physical values first, display-unit selection second, and neatification last. Source draws use canonical schema units without rounding; the completed state is projected into SI/US or mixed display units using the actual sampled magnitudes. Independent givens are then snapped to the nearest feasible clean-grid values in their selected units. `typical` ranges narrow candidates when present but are not required; declared physical domains and cross-variable topic/equation constraints are rechecked after each proposed snap, with bounded fixed-point retries for values initially blocked by another given. Dependent answers are recomputed from the snapped givens, absorbing the rounding difference without breaking the governing equations.
 - Physical-domain constraints are declared in variable schemas (`domain`), on equations (`constraints`), or at topic level for whole-model invariants. Bounds are expressed in canonical schema units and enforced after converting sampled/display values back to those units. Generated source states, givens after snapping, and solved outputs outside a declared domain are rejected and the problem draw is retried.
 
+## Physical 2D spatial models
+
+Generated problems may carry an optional `spatialModel` alongside their text statement. The model is built from the same resolved physical state and does not participate in equation solving, scoring, or mastery.
+
+- `src/core/spatial_model.js` owns the high-level planar representation, entity references, constraint validation, deterministic coordinate propagation, topology checks, world bounds, and uniform-scale projection.
+- `src/ui/spatial_scene_view.js` projects that model into accessible SVG. SVG is a terminal rendering format; never infer engineering geometry by inspecting or editing SVG strings.
+- Topic adapters live beside their topic systems. They convert the generated SI/US state into one canonical geometry unit and declare the actual spatial relationships.
+- The shaft-span adapter enforces `L = a + b`; the spur-gear adapter enforces tangent pitch circles and center distance `C = r_1 + r_2`. Both models carry captions that distinguish proportional physical geometry from conventional schematic symbols or omitted profiles.
+- The generic model supports points, segments, arrows, polygons, circles, dimensions, and labels. Constraints include horizontal/vertical alignment, coincidence, distance, ordering, offsets, parallelism, and perpendicularity. The propagation solver resolves only explicitly determined coordinate relationships; underdetermined geometry must fail rather than be guessed.
+- Projection uses one scale factor for both planar axes. Label placement is collision-aware, and desktop/mobile browser screenshots are required to verify the rendered result. A passing SVG parse or source-code review is not visual acceptance.
+
+See [Spatial Models](spatial-models.md) for the model contract and visual acceptance checklist.
+
 ## Topics and taxonomy
 
 - Topic source folders are the canonical curriculum structure. `scripts/gen_registry.js` generates runtime manifests. The Pages build and browser-performance workflow run it before serving/publishing, so the generated equation-material manifest is available at startup and the mastery sidebar does not need to dynamically import every topic leaf.

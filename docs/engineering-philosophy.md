@@ -30,6 +30,14 @@ These rules are architectural constraints, not optional style preferences.
 10. **Preserve physical semantics.** Dimensional equality is necessary but not sufficient for quantity equivalence. Force and mass, absolute temperature and temperature interval, and other semantically distinct quantities must remain distinct.
 11. **Deterministic, reproducible generation.** Randomized problem construction must be seedable and testable. Numeric presentation must not silently change physical ground truth.
 
+## Visual truth and spatial coherence
+
+12. **The domain model is the drawing's source of truth.** Engineering diagrams originate from high-level physical geometry, units, and constraints. SVG markup is only a rendering projection; never treat hand-authored SVG coordinates as the physical model.
+13. **Preserve 2D geometry.** Use a single uniform world-to-screen scale so angles, circles, lengths, and relative positions are not distorted. Validate references, finite dimensions, topology, and declared geometric relationships before rendering.
+14. **Fail visibly on ambiguity.** Contradictory or underdetermined constraints must be rejected. Never guess coordinates merely to make a diagram look plausible.
+15. **Make schematic conventions explicit.** If bearings, supports, loads, tooth profiles, or other symbols are not drawn to physical scale, label them as schematic and identify which dimensions remain proportional.
+16. **Verify the rendered visual.** Inspect actual browser-rendered diagrams at desktop and mobile sizes. Check spatial relationships, proportions, label collisions, clipping, readability, and overflow. Unit tests and SVG source inspection are necessary but insufficient.
+
 ## Mandatory documentation, testing, and commit workflow
 
 - Before implementation, read the README and all documentation relevant to the affected systems.

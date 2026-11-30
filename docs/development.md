@@ -54,6 +54,28 @@ Run `npm run skeleton` to create the compact map. Run `npm run ctx` to process d
 
 The command handler in `scripts/fulfill_ctx.js` is authoritative for directive syntax and options. If documentation and implementation disagree, inspect the handler and tests, then correct the documentation.
 
+## Recursive planning and parallel execution
+
+Long-horizon work is planned as a recursively decomposed hierarchy:
+
+- **Portfolio / parent objective:** user-visible outcome, deadline, scope boundary, and final acceptance criteria.
+- **Workstreams:** independently owned architecture, domain-model, integration, verification, or documentation areas.
+- **Milestones:** reviewable deliverables with explicit dependencies and exit criteria.
+- **Tasks:** bounded changes that can be tested and committed independently.
+- **Microtasks:** the smallest safe implementation or verification unit; finish one, inspect the task inbox, and re-plan before starting another.
+
+Every active node records status, owner, dependencies, acceptance evidence, risk, and next action. A parent cannot be marked DONE while any required child remains open or unverified. If a task reveals a deeper architectural issue, recursively decompose that issue rather than adding a local patch.
+
+**Parallelization rules:**
+- Run independent workstreams concurrently only when their writable file ownership does not overlap.
+- Define shared contracts first; downstream topic adapters can then be developed independently against the same spatial-model API.
+- Run targeted tests and browser visual checks in parallel with independent code review or documentation work.
+- Use CI matrix shards for independent test domains; reserve full-suite verification for the exact final PR head.
+- Keep integration and dependency-sensitive work serialized. Do not parallelize by creating conflicting edits to the same files.
+- While CI is running, advance an independent ready task; do not wait idle. Re-check the inbox after every completed microtask, even if CI is still running.
+
+For visual work, split domain-model invariants, topic-specific model adapters, rendering, and browser visual verification into distinct workstreams. The rendered screenshots—not source markup—are the high-level acceptance evidence.
+
 ## Continuous improvement and branch isolation
 
 For long-running repository maintenance, use the [continuous improvement and branch protocol](./continuous-improvement-protocol.md). It defines how to keep work continuous across branches, monitor CI to completion, distinguish validation from a merged-and-audited milestone, and preserve the conversation archive and handout branches as isolated references. For parallel work with Claude or another AI coding agent, also follow the [parallel AI collaboration protocol](./ai-collaboration.md).
