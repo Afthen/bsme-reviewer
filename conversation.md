@@ -1476,3 +1476,17 @@ Continue the unified-study architecture design before the whole-app optimization
 - No outstanding unique implementation remains in those four refs. This completes priority 1's retained-branch audit without reviving stale branches. Actual branch-ref deletion remains unavailable through the connected GitHub actions and must not be faked.
 - Updated `TASKS.md` to reflect the exact priority sequence and branch audit findings; moved CI-001 to DONE and CI-002 integration verification to IN PROGRESS. Task board commit: `b4c89abf92418a91c6477dcbf81b5e1e63c3a3c4`.
 - Next: complete priority 2 by waiting for main post-merge CI/deploy to terminal state and auditing docs/source alignment; then move to priority 5 study-mode architecture. Quiz-bee remains paused except for eligible verification waits.
+
+
+### Unified study-mode source audit and preliminary design
+
+- Re-read `README.md`, `docs/architecture.md`, `docs/multiple-choice.md`, `docs/mastery.md`, `docs/development.md`, and the relevant app/UI/core modules before design work.
+- Current UI is a top-level Problems/MCQ switch in `index.html` and `app.js`; these are separate views, not a unified study-session scheduler.
+- Current generated problem engine already provides a multi-step equation DAG (`solveDAG`, `pruneSolutionPath`) with canonical equation IDs, input variables, target variables, and dependency ancestry. It chooses one deterministic path today.
+- The topic equation inventory includes both solver-capable and derivation-only equations. Equation-selection design must explicitly define eligible equation kinds and must not hardcode a fixed answer sequence.
+- Existing problem persistence stores one current problem in localStorage (`src/core/problem_session.js`). MCQ batch phase, item list, and answer state live in module memory. A cross-mode session needs a versioned orchestrator record and resume rules without destabilizing either existing subsystem.
+- Formula mastery and MCQ mastery have separate evidence/scoring APIs. The existing mastery export/import includes both domains, but this does not imply that their scores are interchangeable. Preliminary recommendation: unify the session/activity UX and session-level reporting while retaining separate mastery ledgers.
+- Preliminary setup design: reuse selected topic leaves and MCQ banks; quick-start presets (problem focus, MCQ focus, balanced mixed, equation selection) plus progressive disclosure for counts, ratios/order, timers, and adaptive sequencing. Student choices remain authoritative; adaptive scheduling should be opt-in.
+- Equation-selection validation should likely accept any dependency-correct path that reaches the requested target, while rejecting irrelevant/redundant equations. This needs a graph-validation design beyond the current solver's single chosen path.
+- Added these findings and a recursive workstream breakdown to `TASKS.md` on the archive branch. No implementation changes made; no user decisions requested yet.
+- Priority 2 remains in verification: main post-merge full run #46415407912 and Pages deployment #46415409219 were still in progress at last check. While they run, source/design analysis is being advanced without changing runtime code.
