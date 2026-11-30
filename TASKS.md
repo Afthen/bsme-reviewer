@@ -23,6 +23,8 @@ For the fractional evidence weight, we can use phi^-2.
 
 Also, as I've said. Absolutely no messages should be written in the chat interface on chatgpt.com, only here.
 
+Change the rule such that whenever you see a `QUEUE: SYNC` commit, immediately switch to it after finishing the current micro task at hand
+
 ## Priority-ordered portfolio
 
 The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this order while staggering independent micro-tasks:
