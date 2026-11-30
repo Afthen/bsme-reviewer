@@ -75,11 +75,13 @@ export function isGoalEligibleParameter(key, varsDb = {}, system = {}) {
   // their canonical metadata here as well as at candidate enumeration.
   const meta = varsDb[key] || CONSTANTS_DB[key] || {};
   if (meta.goalEligibility === "never") return false;
-  if (meta.isConstant) {
-    return meta.goalEligibility === "sampled-only" &&
-      system._sampledParameters instanceof Set &&
+  if (meta.goalEligibility === "sampled-only") {
+    return system._sampledParameters instanceof Set &&
       system._sampledParameters.has(key);
   }
+  // Legacy constants remain excluded unless an explicit goal policy opts them
+  // into sampled-only eligibility.
+  if (meta.isConstant) return false;
   return true;
 }
 
