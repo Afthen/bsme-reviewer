@@ -13,6 +13,8 @@ This document defines the working protocol for long-running repository maintenan
 - Do not merge PRs unless the user has explicitly authorized the merge. If merge authorization is absent, keep PRs open, continue the work, and ask a concrete question only when a meaningful decision cannot be made safely without the user.
 - When a non-trivial question is necessary, update `conversation.md` first with the evidence, alternatives, consequences, and a clear recommendation.
 
+- **Blocking-question discipline:** Do not stop the workstream when one branch or objective encounters a question. Continue all independent branches/objectives that can proceed safely. Gather unresolved decisions while working; ask the user only when every remaining branch/objective is blocked. Group all necessary questions into one concise, clearly categorized message with the evidence, options, consequences, and recommendation for each. Do not ask questions whose answers are already established by project decisions or can be resolved by repository inspection.
+
 ## Branch isolation
 
 - `conversation/continuous-improvement` is an archive branch. Its only changed/tracked project file must be `conversation.md`. Put detailed findings, test results, decisions, PR links, and handoff notes there. Do not put source code or general documentation on this branch.
