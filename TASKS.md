@@ -53,11 +53,14 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 - Progressive disclosure for detailed ratios, order, timers, feedback, and adaptive behavior; remember the student's last setup without making it difficult to change.
 - Offer varied lesson/session presets as optional starting points, never as forced curriculum.
 
-**Likely blocking decisions to prepare (do not ask until independent analysis is complete):**
-1. Mixed-session scheduling: fixed user-selected ratio/sequence, adaptive interleaving, or both? Working recommendation: quick presets + optional custom ratio/sequence; adaptive ordering is opt-in.
-2. Equation-selection grading: exact canonical chain only, or any valid graph path? Working recommendation: accept any valid dependency-correct path and reject irrelevant/redundant equations.
-3. Mastery semantics: merge MCQ and formula mastery, or unify the study experience while retaining separate evidence ledgers? Existing architecture explicitly separates these domains; working recommendation is separate evidence with a combined session dashboard, unless the user deliberately changes that invariant.
-4. Scope: should a mixed session draw from both selected topic leaves and selected MCQ banks by default, or require an explicit per-session source selection? Working recommendation: use the student's already-selected scopes and make inclusion/exclusion a quick toggle.
+**Design defaults resolved from existing product direction (no user question needed):**
+1. Scheduling: support both fixed user-selected recipes and adaptive ordering; fixed/preset ordering is the default, adaptive sequencing is opt-in and bounded by the user's selected activity weights.
+2. Equation-selection grading: accept any valid dependency-correct graph path that reaches the target; reject irrelevant/redundant equations. Do not grade against only the solver's deterministic reference chain.
+3. Mastery domains: keep MCQ mastery separate from formula mastery. The user selected weighted formula-mastery contribution for equation selection (B); its exact evidence/exposure weight is the one remaining blocker.
+4. Scope: default to the already-selected topic leaves and MCQ banks, with fast per-activity include/exclude controls.
+5. MCQ granularity: short MCQ blocks are the initial mixed-session unit; per-question interleaving can be added later without changing the session contract.
+6. Equation-selection UX: ordered tap-to-add/remove with simple reorder controls; immediate applicability feedback; defer full solution reveal until request/completion.
+7. Quick start: selected scope → one-tap recipe → session length → start; advanced configuration remains one tap deeper.
 
 
 
