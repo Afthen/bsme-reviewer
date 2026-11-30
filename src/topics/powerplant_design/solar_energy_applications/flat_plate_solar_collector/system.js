@@ -65,7 +65,7 @@ export function createFlatPlateSolarSystem({ sys = "SI" } = {}) {
     Q_abs: "Btu/h",
     Q_loss: "Btu/h",
     Q_useful: "Btu/h",
-    m_dot: "lb_m/s",
+    m_dot: "lb_m/h",
     c_p: "Btu/(lb_m*Δ°R)",
     T_w_in: "°R",
     T_w_out: "°R",
