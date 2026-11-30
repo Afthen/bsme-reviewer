@@ -179,6 +179,7 @@ This keeps the default setup to scope → recipe → length → start, with adva
 ### Pure equation-path validator contract — proposed API
 
 `validateEquationPath({ givens, targets, selectedEquationIds, relations, systemMode, varsDb })` should return structured validation data and never touch DOM, numeric system values, or mastery storage.
+- Equation-selection adapter call site is explicitly `validateEquationPath({ givens: problem.visibleGivens, targets: [problem.goalVar], selectedEquationIds, relations: problem.solverRelations, systemMode: problem.system.sys, varsDb: problem.varsDb })`. Pass only the system mode string, never the numeric `problem.system` object.
 
 1. Validate inputs and build a unique relation lookup by equation ID. Resolve each relation's active variant using `systemMode`, matching `solveDAG`'s variant rule (`variant.nodes` and `variant.baseFormula` fall back to the base relation).
 2. Initialize `known` from the explicit generated givens. Do not treat every variable present in the hidden system object as known; that would leak the answer. Reject a target already included in givens.
