@@ -733,3 +733,20 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - #66 constant classification and goal-eligibility gate (base #60)
 - #54 continuous-improvement protocol updated with the continue-past-blockers rule
 - Continue the outstanding portable mastery JSON merge, alien conversion-factor exclusion/alternate path planner, and full physical parameter sampling work. Keep each objective in its own focused PR.
+
+
+## Mandatory conversation-log continuity — 2026-11-30
+
+- User explicitly corrected the workflow: updating `conversation.md` is **mandatory, not optional**. This applies to every substantive development session and must not be skipped in favor of relying only on PR descriptions, GitHub commits, or assistant memory.
+- Record decisions, design reasoning, active priorities, implementation progress, changed branches/PRs, commit and head SHAs, targeted/full test results, audit results, CI run IDs/status, merges, blockers, and handoffs. Keep entries concise but sufficient for another agent/session to resume without reconstructing the entire chat.
+- Update the archive during the work, not merely at the end of a long task; before handing work to another agent, switching branches/objectives, or reporting a material milestone, ensure the log reflects the current state.
+- The archive branch remains strictly isolated: its only tracked project file is `conversation.md`; never add source code or general documentation there, and never merge the archive branch.
+- This rule supersedes any wording that could be interpreted as making conversation logging discretionary. It must be explicit in the continuous-improvement protocol, development workflow, and parallel-agent collaboration guide, and applies to ChatGPT, Claude, and all future contributors.
+
+### Current engineering state at time of correction
+
+- Urgent physical-domain/value-first generation fix PR #71 was merged to `main` as `5c61d340eccf8b653cbcea1933b3405c2a52a9d7`. Its exact PR-head full verification/audit and targeted tests passed; post-merge main runs #46387789893 and #46387789942 were observed successful.
+- PR #53 (thin-walled pressure-vessel canonical-SI projection) is open on `refactor/pressure-vessel-si-projection`, head `817f648a1feb3f4b3a06a9248e174f6f0aedec44`; targeted CI passed and full verification run #46388580483 was still in progress at last inspection.
+- PR #70 (preserve independent US pressure-vessel source scenarios) is stacked on #53, branch `fix/pressure-vessel-preserve-us-scenarios`, head `403e073d108fbaaedd830ab6c6dbba0aec78b878`. Preserve its dependency ancestry; do not merge independently of its base.
+- PR #58 (centralize SI/US relation unit variants) is open on `refactor/relation-system-units`, latest inspected head `c9c250578410f610b6cf2cbdc72cc51f0df49d05`. An earlier run failed because the required `systemUnitVariants` export was missing at that run's SHA; subsequent targeted run #46388723547 passed while full verification was still in progress. Inspect the latest source and exact-SHA CI before proceeding; do not infer that the full job passed.
+- PR #50 remains the conversation archive PR. Continue committing only `conversation.md` to its branch; do not merge it.
