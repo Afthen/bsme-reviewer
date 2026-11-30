@@ -318,3 +318,13 @@ test("unit conversion is a source-independent Study activity", () => {
   ));
   assert.equal(validateStudySessionState(createStudySessionState(plan, queue)), true);
 });
+
+test("unit conversion cannot be attached to a problem scenario bundle", () => {
+  assert.throws(() => createStudyPlan({
+    sessionId: "session-invalid-unit-bundle",
+    topicIds: ["topic-a"],
+    recipe: [
+      { type: "unit-conversion", bundle: "scenario", bundleRole: "choose" }
+    ]
+  }), /Only problem and equation-selection activities/);
+});
