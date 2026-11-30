@@ -11,6 +11,34 @@ import { astToLatex } from "../cas/latex.js";
 
 const DEFAULT_COUNT = 3;
 
+/**
+ * Build the standard SI/US unit contract for a relation.
+ *
+ * The SI formula is the canonical relation formula. A US formula and canonical
+ * TeX override may be supplied when the customary-unit expression differs.
+ */
+export function systemUnitVariants(
+  formula,
+  siUnits,
+  usUnits,
+  usFormula = formula,
+  usCanonicalTex = null
+) {
+  const usVariant = {
+    formula: usFormula,
+    requiredUnits: usUnits,
+    ...(usCanonicalTex ? { canonicalTex: usCanonicalTex } : {})
+  };
+
+  return {
+    requiredUnits: siUnits,
+    variants: {
+      SI: { formula, requiredUnits: siUnits },
+      US: usVariant
+    }
+  };
+}
+
 function instantiateIdName(name, idx) {
   if (name.endsWith("_i")) {
     return `${name.slice(0, -1)}${idx}`;
