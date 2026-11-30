@@ -32,28 +32,29 @@ _Empty — latest batch processed 2026-12-01._
 | 4b | CI-016 — Unit conversion pair discovery | DONE | PR #97 `eadcc45d`; exact full CI #46519030123, main CI #46519323581, and Pages #46519323836 passed |
 | 4c | CI-017 — Browser startup and sidebar profile | DONE | PR #103 merged as `39a88aa6`; initial browser baseline green. PR #104 further improves generated-registry startup/sidebar and records before/after metrics |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
-| 1b | CI-014 — Geometric variation, 2D spatial models, and adversarial hardening | IN PROGRESS | PR #105 head d358f4e; exact full suite #46537437658 green; visual #46537367270 and browser #46537367375 green; three topic adapters and actual desktop/mobile screenshots reviewed; PR intentionally unmerged pending user authorization |
+| 1b | CI-014 — Geometric variation, 2D spatial models, and adversarial hardening | WAITING | PR #105 head `65ca6fe`; exact full #46540743309 (16 shards + rest audit), visual #46540711458, browser #46540711481 all passed; nine diagrams/six viewport profiles and actual app screenshots reviewed. Engineering acceptance complete; PR remains unmerged pending user authorization |
 
 ## CI-014 recursive execution tree
 
-- **CI-014 / physical 2D spatial diagrams** — parent IN PROGRESS; exit only after exact-head full suite, visual screenshot review, and problem-generation integration checks.
+- **CI-014 / physical 2D spatial diagrams** — parent WAITING only for user merge authorization; all engineering acceptance criteria and exact-head verification are complete.
   - **014-A / domain model and constraints** — DONE: points, segments, arrows, polygons, circles, dimensions, labels; finite/reference validation; polygon self-intersection checks; deterministic coordinate propagation; explicit failure for underdetermined geometry; SI/US canonical conversion.
   - **014-B / projection and renderer** — DONE: high-level model to accessible SVG; uniform x/y scale; collision-aware labels; responsive model-aspect sizing; desktop/mobile screenshot review passed.
   - **014-C / topic adapters** — DONE: shaft bearing span (L=a+b), randomized spur-gear pitch mesh (C=r1+r2), and thick-walled cylinder section (t=r_o-r_i) integrated into generated problems.
   - **014-D / visual verification** — DONE: 7-model desktop/mobile fixture and actual app shaft/gear/thick-cylinder desktop/mobile screenshots passed Playwright checks and were visually inspected. Gear label overlap was fixed with a common-tangent pitch-point leader; aspect-aware sizing fixed mobile shaft whitespace.
-  - **014-E / integration and evidence** — IN PROGRESS: canonical docs and adversarial requirements from main (a4aeedbb, 725e1c90, fc0f0075, ca9d3913) synchronized into feature branch; representative exact-head full suite passed at d358, but new adversarial cases and a final full run remain.
-  - **014-G / adversarial geometry verification** — IN PROGRESS: attack tolerance boundaries, malformed references, degenerate geometry, propagation contradictions, transformations, mixed units, and viewport extremes; use independent geometric oracles and preserve counterexamples.
+  - **014-E / integration and evidence** — DONE: generated-problem integration and exact-head full suite #46540743309 passed (16/16 matrix shards + rest audit); visual #46540711458 and browser #46540711481 passed.
+  - **014-G / adversarial geometry verification** — DONE: polygon topology, numeric extremes, malformed/cyclic inputs, contradictory/underdetermined constraints, metamorphic invariance, mixed units, seeded reproducibility, multilingual label collision/clipping, marker IDs, generic polygon fill, six viewport profiles, and actual app overflow were attacked; all retained regression/visual checks passed.
+
   - **CI-022 / additional topic adapters** — READY as a separate follow-up; add each family only when its physical geometry and assumptions are unambiguous. Not a blocker for CI-014.
 
 Dependencies: 014-A establishes the stable scene contract; 014-B and 014-C can proceed independently against it; 014-D depends on both; 014-E depends on the visual and full-suite acceptance evidence. Independent CI test shards, browser performance, and visual verification run concurrently. Each workstream is recursively decomposed into reviewable milestones/tasks/microtasks; a parent is never DONE while a required child is open.
 
 ## Waiting
-- Final adversarial verification and exact-head full suite for PR #105; the latest representative full run is being superseded by the new adversarial requirement.
+- PR #105 is fully verified at `65ca6fe276f2308e09523782cd8664642f56086c` and awaits user merge authorization. No engineering blocker remains.
 ## Blocked
 - None.
 
 ## Done
-- **CI-014:** PR #105 head `d358f4e34617fe6d498c2cc225aa8f800bf88478`; exact full verification #46537437658 passed (all 16 matrix shards + rest audit), rendered visual verification #46537367270 passed (7 fixture diagrams and actual app shaft/spur/thick-cylinder scenarios at desktop/mobile), browser performance #46537367375 passed. Three adapters: shaft span, randomized spur gear pitch circles, thick-cylinder radial section. Actual screenshot artifact from visual run #46537101750 was reviewed. PR intentionally remains open/unmerged until user authorizes merge.
+- **CI-014 engineering acceptance:** PR #105 head `65ca6fe276f2308e09523782cd8664642f56086c`; exact full verification #46540743309 passed (all 16 matrix shards + rest audit), rendered visual verification #46540711458 passed (nine diagrams, six viewport profiles, actual app shaft/spur/thick-cylinder desktop/mobile), and browser baseline #46540711481 passed. Screenshots were downloaded and manually inspected, including the corrected generic polygon fill and multilingual label/leader stress. Three adapters: shaft span, randomized spur gear pitch circles, thick-cylinder radial section. PR intentionally remains open/unmerged pending user authorization.
 - **CI-021:** PR #104 `8a5e323f` delivered classroom UI polish, generated-registry startup/sidebar performance, and Machine Design formula/domain checks. Exact PR full #46531440649 (835 passed, 0 failed; all 16 matrix shards and audits green), targeted #46531225219 (480/0), PR browser #46531749103, post-merge main full #46531969821 (835/0; all 16 shards), main browser #46531969756, and Pages deployment #46531969799 all passed.
 - **CI-001:** retained branch audit completed; stale branches were not revived.
 - **CI-002:** PR #82 `359f282b`; main full CI #46415407912 and Pages #46415409219 passed.
