@@ -11,9 +11,6 @@ import {
  * mastery view. The generated TOPIC_MANIFEST is the sole source of folder
  * hierarchy; each loaded topic's canonical equation inventory contributes leaves.
  */
-const collapsedNodes = new Set();
-const expandedNodes = new Set();
-
 function makeNode(id, label, type, extra = {}) {
   return { id, label, type, children: [], topicIds: [], ...extra, _childMap: new Map() };
 }
@@ -180,18 +177,17 @@ export function sortTopicMasteryTree(tree = [], summaries = new Map()) {
   return tree;
 }
 
-function nodeIsExpanded(node) {
-  if (collapsedNodes.has(node.id)) return false;
-  return expandedNodes.has(node.id);
+function nodeIsExpanded(node, state) {
+  return state.expanded.has(node.id) && !state.collapsed.has(node.id);
 }
 
-function setNodeExpanded(node, expanded) {
+function setNodeExpanded(node, expanded, state) {
   if (expanded) {
-    collapsedNodes.delete(node.id);
-    expandedNodes.add(node.id);
+    state.collapsed.delete(node.id);
+    state.expanded.add(node.id);
   } else {
-    expandedNodes.delete(node.id);
-    collapsedNodes.add(node.id);
+    state.expanded.delete(node.id);
+    state.collapsed.add(node.id);
   }
 }
 
@@ -202,6 +198,11 @@ function setNodeExpanded(node, expanded) {
 export function renderTopicMasteryTree(container, options = {}) {
   if (!container) return;
   container.__topicMasteryOptions = options;
+  const expansionState = container.__topicMasteryExpansion || {
+    expanded: new Set(),
+    collapsed: new Set()
+  };
+  container.__topicMasteryExpansion = expansionState;
   const {
     manifest = [],
     topics = [],
@@ -226,7 +227,7 @@ export function renderTopicMasteryTree(container, options = {}) {
   function renderNode(node, depth = 0) {
     const summary = summaries.get(node.id);
     const isBranch = node.children.length > 0;
-    const isExpanded = isBranch && nodeIsExpanded(node);
+    const isExpanded = isBranch && nodeIsExpanded(node, expansionState);
     const wrapper = document.createElement("div");
     wrapper.className = `topic-mastery-node topic-mastery-${node.type}`;
     wrapper.dataset.nodeId = node.id;
@@ -244,7 +245,7 @@ export function renderTopicMasteryTree(container, options = {}) {
       disclosure.setAttribute("aria-expanded", String(isExpanded));
       disclosure.addEventListener("click", event => {
         event.stopPropagation();
-        setNodeExpanded(node, !isExpanded);
+        setNodeExpanded(node, !isExpanded, expansionState);
         renderTopicMasteryTree(container, options);
       });
       row.appendChild(disclosure);

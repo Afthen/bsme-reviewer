@@ -145,13 +145,13 @@
 aside {
   position: fixed;
   top: 0; left: 0; bottom: 0;
-  width: 410px; max-width: 90vw;
+  width: 292px; max-width: 90vw;
   background: var(--panel);
   border-right: 1px solid var(--border);
-  padding: 1.25rem 1rem;
+  padding: 1rem 0.8rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
   overflow-y: auto;
   z-index: 1001;
   transform: translateX(-100%);

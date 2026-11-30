@@ -87,3 +87,37 @@ main { max-width: 1040px; padding: 2rem clamp(1rem, 3vw, 2.25rem) 3rem; }
 .panel-view.active { animation: reviewer-view-in 160ms ease-out; }
 @keyframes reviewer-view-in { from { opacity: .88; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 :focus-visible { outline: 2px solid color-mix(in srgb, var(--accent-math) 75%, transparent); outline-offset: 2px; }
+
+
+@media (min-width: 769px) {
+  .workspace { display: flex; min-height: 0; overflow: hidden; }
+  .workspace > aside {
+    position: relative; inset: auto; width: 292px; max-width: 292px;
+    min-width: 0; height: 100%; flex: 0 0 292px; transform: none;
+    box-shadow: none; border-right: 1px solid var(--border-subtle);
+    transition: width 180ms ease, flex-basis 180ms ease, padding 180ms ease;
+  }
+  .workspace > aside.open { transform: none; }
+  .workspace > aside.collapsed {
+    width: 0; max-width: 0; flex-basis: 0; padding-left: 0; padding-right: 0;
+    border-right-width: 0; overflow: hidden;
+  }
+  #sidebar-overlay { display: none !important; }
+  .workspace > main {
+    flex: 1 1 auto; width: auto; min-width: 0; max-width: none;
+    margin: 0; overflow-y: auto;
+  }
+}
+@media (max-width: 768px) {
+  .workspace { display: block; overflow-y: auto; }
+  .app-brand { display: none; }
+}
+.app-brand {
+  color: var(--text); font-size: .94rem; font-weight: 650;
+  letter-spacing: -.02em; white-space: nowrap;
+}
+.app-sidebar-toggle {
+  width: 2.35rem; min-width: 2.35rem; height: 2.35rem;
+  display: inline-grid; place-items: center; padding: 0;
+  border-radius: .65rem; color: var(--text-muted);
+}

@@ -21,11 +21,13 @@
 
   <header>
     <div class="header-left">
-      <button class="btn" id="btn-hamburger">☰ Topics & Mastery</button>
+      <button class="btn app-sidebar-toggle" id="btn-hamburger" type="button"
+        aria-label="Toggle topics and mastery sidebar" title="Toggle sidebar">☰</button>
+      <span class="app-brand">BSME Reviewer</span>
 
       <div class="mode-switch" id="app-mode-switch" role="tablist" aria-label="Study mode">
-        <button type="button" class="mode-switch-btn active" data-mode="problems">📐 Problems</button>
-        <button type="button" class="mode-switch-btn" data-mode="mcq">☑ Quiz (MCQ)</button>
+        <button type="button" class="mode-switch-btn active" data-mode="problems">Problems</button>
+        <button type="button" class="mode-switch-btn" data-mode="mcq">MCQ</button>
       </div>
 
       <!-- MCQ quiz-bank selector; problem topics live in the unified sidebar tree. -->
