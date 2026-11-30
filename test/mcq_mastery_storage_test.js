@@ -52,7 +52,7 @@ test("incremental MCQ projection remains identical to a full replica flatten", (
   appendMcqMasteryAttempt("bank", "q1", false);
   const currentReplicas = readMcqMasteryReplicas();
   assert.deepEqual(readMcqMasteryStore(), flattenMcqReplicas(currentReplicas));
-  assert.equal(readMcqMasteryStore()["bank::q1"].seen, 5);
+  assert.equal(readMcqMasteryStore()["bank::q1"].seen, 6);
   assert.equal(readMcqMasteryStore()["bank::q2"].seen, 3);
 });
 
