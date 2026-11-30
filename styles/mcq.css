@@ -488,7 +488,7 @@
 .mcq-option-btn.correct .mcq-option-key {
   background: var(--success);
   border-color: var(--success);
-  color: #0b0f12;
+  color: var(--bg);
 }
 
 .mcq-option-btn.wrong .mcq-option-key {
@@ -556,7 +556,7 @@
 .mcq-exam-list .mcq-option-btn.selected .mcq-option-key {
   background: var(--accent-math);
   border-color: var(--accent-math);
-  color: #0b0f12;
+  color: var(--bg);
 }
 
 .mcq-exam-list .mcq-option-btn.correct {
