@@ -59,6 +59,12 @@
 - Implement expected theme behavior as **System by default**, tracking OS/browser color-scheme changes while in System mode, with explicit Light/Dark overrides and a visible cycle/reset control.
 - Blocking ambiguity: exact meaning of “make the black 5%”. Alternatives are 5% black tint/overlay, black text at 5% opacity, or another color-token target. Question committed to `TASKS.md` as `QUESTION: CI-015 — Clarify black 5% color target`. Contrast and theme work can continue independently.
 
+## CI-015 color clarification — 2026-12-01
+
+- User clarified the black-to-white scale: 0% = black, 100% = white. The dark background target is 5% white, i.e. RGB(13,13,13) / `#0D0D0D`.
+- The existing `--bg: #0d0d0d` already matches that target; preserve it rather than changing it to pure black or 5% opacity.
+- This resolves the CI-015 color blocker. Contrast audit, white-on-white fixes, and System/Light/Dark theme control continue.
+
 ## Current state — 2026-12-01
 
 - **CI-003 core:** PRs #83 equation-selection, #84 weighted mastery, #85 session core, #86 Study problem-session namespace, and #88 MCQ option projection are merged. Exact-head full runs passed: #46460576741, #46440864700, #46462213642, #46462705859, #46454304894.
