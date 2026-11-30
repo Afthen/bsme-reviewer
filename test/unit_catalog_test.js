@@ -371,5 +371,11 @@ test("constant classification separates exact constants from sampled physical pa
   assert.equal(isGoalEligibleParameter("g", {
     g: { isConstant: true, constantClass: "environmental_parameter", goalEligibility: "sampled-only" }
   }, { _sampledParameters: new Set(["g"]) }), true);
+  // Shared registry entries must remain ineligible until sampled, even when
+  // the topic does not duplicate them in its local varsDb.
+  assert.equal(isGoalEligibleParameter("g", {}, {}), false);
+  assert.equal(isGoalEligibleParameter("g", {}, { _sampledParameters: new Set(["g"]) }), true);
+  assert.equal(isGoalEligibleParameter("c_pa", {}, {}), false);
+  assert.equal(isGoalEligibleParameter("c_pa", {}, { _sampledParameters: new Set(["c_pa"]) }), true);
 });
 
