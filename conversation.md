@@ -22,7 +22,7 @@
 - **Quart request:** PR #90 merged as `ff209ce1`; exact full CI passed (763/0); main verification and Pages passed.
 - **Mastery policy:** equation selection contributes `phi(-2)) to success/failure evidence and work exposure; numerical problem-solving remains weight 1; MCQ mastery stays separate.
 - **Next:** finish PR #86 verification and main integration check; then resume CI-003 audit. CI-004 performance follows CI-003.
-- **Working style:** keep TASKS.md short; use concise bullets/tables here for decisions, technical findings, and verification. Avoid repeated narration and paragraph walls.
+- **Working style:** keep TASKS.md short and high-level; link its tasks to exact archive anchors. Use concise bullets/tables here for technical findings and verification; avoid repeated narration and paragraph walls.
 
 ## User's standing requirements
 
