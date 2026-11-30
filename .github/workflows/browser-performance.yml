@@ -40,6 +40,8 @@ jobs:
           cache: npm
       - name: Install project dependencies
         run: npm ci
+      - name: Generate topic and equation registries
+        run: npm run gen:registry
       - name: Install pinned browser benchmark tooling
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1
