@@ -46,7 +46,7 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 - Build a problem graph from the same topic schema/equation inventory and reachable target selection as problem generation.
 - Present givens + required target(s), then ask the student to choose and order equations/relations needed to reach the target; no numeric solving is required.
 - Validate applicability and dependency order against graph reachability, not a hardcoded answer list. Investigate how to accept multiple mathematically valid paths without rewarding irrelevant/redundant equations.
-- Track equation-selection evidence separately until an explicit mastery policy is approved.
+- The user selected weighted contribution to formula mastery (option B). Equation-selection outcomes must contribute fractional evidence to the existing canonical formula identities; the exact weight and corresponding learning/decay exposure policy remain an explicit decision.
 
 **Workstream C — Fast student configuration**
 - Keep the first-run path to a few taps: choose scope, choose a session style/preset, choose length, start.
@@ -174,7 +174,7 @@ This keeps the default setup to scope → recipe → length → start, with adva
 
 ## In progress
 
-- **CI-003 — Unified study experience architecture.** Source audit, activity/session model, graph-path validator, quick-start UX, and verification plan are prepared. Awaiting one product decision on how equation-selection evidence should affect mastery.
+- **CI-003 — Unified study experience architecture.** Source audit, activity/session model, graph-path validator, quick-start UX, and verification plan are prepared. User selected weighted contribution to formula mastery (option B); define the evidence weight and proportional practice-work/decay policy before implementation.
 
 ## Ready / next
 
@@ -187,7 +187,7 @@ _No outstanding verification from PR #82; its post-merge main verification and d
 
 ## Blocked
 
-- **CI-003 decision — Equation-selection mastery evidence.** Should selecting the correct equations/order contribute to formula mastery, or should it maintain a distinct equation-recognition mastery record? Recommendation: keep recognition evidence separate initially, then optionally use it as a secondary signal for adaptive session selection. Do not count equation recognition as full numerical problem-solving mastery without an explicit policy.
+- **CI-003 decision — Equation-selection evidence weight and exposure semantics.** The user chose **B: weighted contribution to formula mastery**. The remaining blocking decision is the fractional evidence weight for a correct/incorrect equation-selection attempt and whether its practice-work/decay exposure should be scaled by the same factor. Recommendation to evaluate: begin with a transparent fractional weight (candidate 0.5, not yet approved), apply the same fraction to the activity's material-work cost so recognition practice does not trigger full numerical-solving decay, and keep the activity type visible in evidence/audit records. Do not silently treat recognition as a full-strength numerical attempt. Record the user's answer here before implementation.
 
 ## Done
 
@@ -216,3 +216,16 @@ When the user commits task-board changes, use this exact commit subject:
 Treat that commit subject as an explicit signal to re-read the latest task board and incorporate its changes at the next available work-cycle boundary. Also inspect the task board at the start of each resumed work session, even if that subject was not used.
 
 **Execution limitation:** GitHub commits do not independently wake or notify this chat agent. I can inspect and act on the commit when a conversation/work cycle is active; I cannot promise continuous background polling or immediate reaction between turns. The signal makes the intended handoff unambiguous once the next work cycle begins.
+
+
+## Blocking-question commit convention
+
+Whenever a decision genuinely requires user input, add or update its entry under **Blocked** and commit the task-board change with this exact subject format:
+
+`QUESTION: <TASK-ID> — <short decision>`
+
+Use the same prefix and task ID for every blocking-question commit. The corresponding `conversation.md` entry must contain the evidence, alternatives, consequences, recommendation, and link to the task-board question. Do not use this convention for ordinary progress or queue refreshes (`QUEUE: SYNC` remains reserved for user-submitted task-board updates).
+
+## Conversation continuity rule
+
+All substantive progress reports, findings, decisions, handoffs, and engineering-session messages are recorded in `conversation.md` on this branch. Keep chat updates to concise pointers or material user-facing decisions; do not rely on chat history as the project record. Do not voluntarily close an active work cycle while actionable repository work remains. When no safe action can proceed without user input, record the blocker in **Blocked**, continue independent work, and wait for the next user interaction. GitHub commits cannot run or wake this chat agent between active conversation turns.
