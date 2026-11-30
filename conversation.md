@@ -849,3 +849,11 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #72 passed targeted and full CI on exact head `7432e8cd5541ac393e76745e0c65b9a4e949a362` (run #46392092772) and was squash-merged as `cf433f19d3dad383d75204d82aff02ca8b17f9da`.
 - The mandatory conversation-log rule is now on main in `docs/continuous-improvement-protocol.md`, `docs/development.md`, and `docs/ai-collaboration.md`; README indexes the protocol. It requires updates to this archive for every substantive engineering session, with the maintainer accountable and parallel agents supplying handoff facts.
 - Main is now `cf433f19d3dad383d75204d82aff02ca8b17f9da`. Post-merge workflow runs: #46393112818 in_progress/pending; #46393112728 in_progress/pending; continue monitoring to terminal.
+
+
+## Current verification checkpoint — 2026-11-30
+
+- PR #72 has been merged; main commit `cf433f19d3dad383d75204d82aff02ca8b17f9da`. Post-merge main runs #46393112818 (full) and #46393112728 (build) were still in progress at last inspection.
+- PR #55 full job #46392464586: npm test completed with **737 passed / 0 failed** in 243.95s. jscpd completed over 323 files with 53 clone pairs / 582 duplicated lines (1.59%); the audit then invoked Knip. Workflow API still reported the full job in progress, so do not claim full audit success until terminal completion is observed. Targeted job passed.
+- PR #66 latest head `24e9e1802f61da462f8851d0ce1fb4d1fc6ce0d0` targeted job passed in #46392727883; full was skipped because its inherited workflow only runs full verification on ready_for_review. Toggled draft -> ready_for_review to trigger exact-head full run #46393202812 (queued at last check).
+- PR #55's source/test changes have not yet been merged; its explicit current-main sync head is `1f69db99b92c20d50e4c38dcbf48e282596d7eae` and PR reports mergeable true. Merge only after full audit terminal success.
