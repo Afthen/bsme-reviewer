@@ -316,3 +316,10 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - Final-head full run 46364209020 remains in progress on `091e0d35e2fec42214d2922a514f785d8b9d472d`.
 - Its earlier intermediate run 46364182413 completed successfully, but only the final-head run can validate the current PR.
 - Once the final-head run completes, inspect the test output and jscpd/Knip audit results before considering the refactor validated.
+
+
+#### PR #53 dependency alignment
+
+- Retargeted PR #53 from `main` to `refactor/topic-system-projection` (PR #52), its actual dependency.
+- The shared `projectTopicSystem` helper is now inherited from the base branch instead of being duplicated in the PR #53 change set.
+- The earlier main-based full verification run 46362659910 passed, but the new stacked diff/base must be revalidated. The current workflow trigger does not include GitHub's base-branch-edited event; trigger validation by re-marking the PR ready for review after current CI work settles.
