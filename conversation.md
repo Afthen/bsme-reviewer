@@ -797,3 +797,13 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #55 (ASME shaft design canonical-SI projection) was also retargeted from the now-merged #53 branch to main. Its exact source diff is two files: ASME shaft system and topic-system contract tests. New validation commit: `158d15279da52f7df322a97e0169c0135c74d1e4`. Earlier stack-base runs #46366087225 and #46365634191 passed; fresh exact-head workflow was not yet visible at this log update. Preserve its ancestry for downstream #56, #57, #59, and #60.
 - Main build/deploy run #46390624821 completed successfully at main SHA `6c70ee90729213e1d19978d90ad9d15e6b787689`. Main full verification run #46390625951 was still in progress.
 - PR #72 exact head `f7a17e137afafa07eca5462976162bfec8330d01` passed full and targeted CI in run #46389940185; merge remains pending while main verification and the integration batch are monitored.
+
+
+## Independent US pressure-vessel source scenarios merged — 2026-11-30
+
+- PR #70 passed both targeted and full verification on its exact retargeted head `5ab3ee2afb6a48e46f5e256118bdc10d53f43f65` (run #46390832108), and was mergeable against main.
+- PR #70 was squash-merged as `341290194d889d6a470344d670e3527abc7371ca`. This completes the #53/#70 pressure-vessel stack: SI and US retain distinct source inputs, each system's calculations run in canonical SI, and outputs project to the requested unit system.
+- Main is now `341290194d889d6a470344d670e3527abc7371ca`; post-merge push verification run #46391883792 was in progress at last inspection.
+- PR #55 retargeted branch head `158d15279da52f7df322a97e0169c0135c74d1e4` has targeted CI passed and full CI #46391406146 still in progress. It remains the first PR in the downstream shafting stack.
+- Independent review of PR #66 found a root-cause eligibility bug: `isGoalEligibleParameter` looked only in topic-local `varsDb`, while shared constants may exist only in `CONSTANTS_DB`. This allowed shared exact/sampled-only constants to appear eligible when the topic omitted duplicate metadata. Fixed by resolving local metadata first, then shared registry metadata; added regressions for shared `g` and `c_pa` with and without per-problem sampling markers. Commits: `1500d61e04900cde26756ad330b6a4f15d0ed5bd` (source), `e773ad04da64da49a748f1723b63887098fc1e4c` (tests), `e93db715afd2892b3cbf8a3efc7af04348e31ef8` (documentation). The exact latest head's CI run #46391816055 was in progress; preceding head #e773ad0... targeted/full CI run #46391759254 passed.
+- PR #72 mandatory conversation-log documentation remains open and exact-head CI passed in #46389940185. Merge is still pending.
