@@ -60,7 +60,7 @@ For long-running repository maintenance, use the [continuous improvement and bra
 
 ## Mandatory conversation continuity
 
-Every substantive engineering session must update `conversation.md` on the `conversation/continuous-improvement` branch. This is a required project artifact, not an optional summary. Record decisions, rationale, progress, branch/PR/commit references, exact test and audit results, CI run IDs/statuses, merges, blockers, and handoffs. Keep it current during the work, especially before changing objectives, handing work to another agent, asking the user for a decision, or pausing. The archive branch must contain only `conversation.md`; do not place code or general documentation there and do not merge it. See the [continuous improvement protocol](./continuous-improvement-protocol.md).
+Every substantive engineering session must update `conversation.md` on the `conversation/continuous-improvement` branch. This is a required project artifact, not an optional summary. Record decisions, rationale, progress, branch/PR/commit references, exact test and audit results, CI run IDs/statuses, merges, blockers, and handoffs. Keep it current during the work, especially before changing objectives, handing work to another agent, asking the user for a decision, or pausing. The archive/task-board branch must contain only `conversation.md` and `TASKS.md`; do not place code or other general documentation there and do not merge it. See the [continuous improvement protocol](./continuous-improvement-protocol.md).
 
 ## Change workflow
 
