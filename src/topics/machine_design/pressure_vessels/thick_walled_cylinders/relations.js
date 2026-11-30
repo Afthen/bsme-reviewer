@@ -70,8 +70,8 @@ export const THICK_WALLED_CYLINDERS_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_pv_thk_u_o",
     name: "Outer Surface Radial Displacement",
-    canonicalTex: "u_o = \\frac{r_o \\sigma_{t,o}}{E}",
-    formula: "u_o = (r_o * sigma_t_o) / E"
+    canonicalTex: "u_o = \\frac{r_o \\sigma_{t,o}(2-\\nu)}{2E}",
+    formula: "u_o = (r_o * sigma_t_o * (2 - nu)) / (2 * E)"
   }),
   defineRelation({
     id: "eq_pv_thk_delta_D_o",
@@ -81,7 +81,7 @@ export const THICK_WALLED_CYLINDERS_RELATIONS = compileRelations([
   }),
   defineRelation({
     id: "eq_pv_thk_safety_factor",
-    name: "Inner Bore Yield Factor of Safety",
+    name: "Inner-Bore Maximum-Principal-Stress Yield Factor (Rankine)",
     canonicalTex: "n = \\frac{S_y}{\\sigma_{t,i}}",
     formula: "n_s = S_y / sigma_t_i"
   }),
