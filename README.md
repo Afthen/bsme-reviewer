@@ -2,10 +2,11 @@
 
 A browser-based study tool for engineering problem solving and multiple-choice review.
 
-The project has two independent systems:
+The project has two independent learning engines coordinated by a unified Study experience:
 
 - **Generated Problems** — multi-step engineering problems built from topic equation inventories, shared algebra and unit engines, and independent numerical ground truth.
-- **Multiple-Choice Review** — repository and user-imported question banks with separate quiz and exam workflows.
+- **Multiple-Choice Review** — repository and user-imported question banks with separate study and exam workflows.
+- **Study sessions** — a session orchestrator that interleaves problem solving, equation identification, and MCQ review without merging their underlying engines or mastery ledgers.
 
 The application uses native browser ES modules. It is a local browser application; generated-problem progress is stored in `localStorage`, while imported MCQ banks use `IndexedDB`.
 
@@ -50,6 +51,7 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Maintain one canonical source for topics, equations, and unit metadata.
 - Keep generated-problem ground truth independent of the solver.
 - Keep MCQ question-bank behavior separate from generated-problem formula mastery.
+- Keep Study session orchestration thin; activity engines retain their own scoring and persistence contracts.
 - Test the shared contracts affected by every change.
 
 The detailed rules and rationale live in the guides above. When documentation and implementation disagree, inspect the source code and tests, then update the documentation to match verified behavior.
