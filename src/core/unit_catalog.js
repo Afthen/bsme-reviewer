@@ -124,7 +124,7 @@ function isSignatureSubset(partial, complete) {
   }
   return true;
 }
-function choiceMatchesContract(choiceBag, requiredContract) {
+export function choiceMatchesContract(choiceBag, requiredContract) {
   if (!requiredContract) return true;
   if (!isDimEqual(choiceBag.dimMap, requiredContract.dimMap)) return false;
   if ((choiceBag.kind === "point" && requiredContract.kind === "delta") ||
