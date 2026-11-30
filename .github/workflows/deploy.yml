@@ -27,22 +27,9 @@ jobs:
       - run: npm test
       - name: Remove build-only dependencies and temporary test output
         run: rm -rf node_modules tmp
-      - name: Archive GitHub Pages artifact
-        run: |
-          tar --dereference --hard-dereference \
-            --directory "$GITHUB_WORKSPACE" \
-            -cvf "$RUNNER_TEMP/artifact.tar" \
-            --exclude=.git \
-            --exclude=.github \
-            --exclude=.[^/]* \
-            .
-      - name: Upload GitHub Pages artifact
-        uses: actions/upload-artifact@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
-          name: github-pages
-          path: ${{ runner.temp }}/artifact.tar
-          retention-days: 1
-          if-no-files-found: error
+          path: "."
 
   deploy:
     needs: build
