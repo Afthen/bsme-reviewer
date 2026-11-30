@@ -175,6 +175,8 @@ function renderStudySetup() {
     mcqBankCount: selectedMcqIds.length,
     initialRecipe: studySetupSelection.recipe,
     initialRounds: studySetupSelection.rounds,
+    resumeAvailable: studyState?.status === "paused",
+    onResume: resumeStudySessionFromStorage,
     onStart: startStudySession
   });
   studyActivePanel = "view-study";
@@ -214,6 +216,15 @@ function renderStudySessionBar() {
 
 function persistStudyState() {
   if (studyState) saveStudySession(studyState);
+}
+
+function resumeStudySessionFromStorage() {
+  if (!studyState || studyState.status !== "paused") return;
+  const transition = resumeStudySession(studyState);
+  if (!transition.success) return;
+  studyState = transition.state;
+  persistStudyState();
+  renderCurrentStudyActivity();
 }
 
 async function startStudySession(selection) {
