@@ -185,9 +185,8 @@ export function getQuestionRecord(setId, qId) {
   return store[getMcqKey(setId, qId)] || { attempts: [], seen: 0 };
 }
 
-export function getQuestionMastery(setId, qId) {
-  const rec = getQuestionRecord(setId, qId);
-  const history = Array.isArray(rec.attempts) ? rec.attempts : [];
+function questionMasteryFromRecord(record) {
+  const history = Array.isArray(record?.attempts) ? record.attempts : [];
   if (history.length === 0) return 0;
 
   const attempts = history.slice(-MCQ_WINDOW);
@@ -204,39 +203,61 @@ export function getQuestionMastery(setId, qId) {
   return MASTERY_PRIOR_MEAN + confidence * (observedMastery - MASTERY_PRIOR_MEAN);
 }
 
+export function getQuestionMastery(setId, qId) {
+  return questionMasteryFromRecord(getQuestionRecord(setId, qId));
+}
+
 export function recordQuestionAttempt(setId, qId, success) {
   appendMcqMasteryAttempt(setId, qId, success);
 }
 
-export function getSetMastery(setObj) {
-  const qs = setObj?.questions || [];
-  if (qs.length === 0) return 0;
-
-  // Unseen questions are coverage gaps, not zero-mastery observations.
+/**
+ * Summarize multiple banks from one mastery-store snapshot. Bulk callers must
+ * not reparse the full localStorage projection once per question or statistic.
+ */
+export function getSetsReviewSummary(setObjects = []) {
+  if (!Array.isArray(setObjects) || setObjects.length === 0) return [];
   const store = readMcqMasteryStore();
-  const practiced = qs.filter(q => {
-    const rec = store[getMcqKey(setObj.id, q.id)];
-    return Array.isArray(rec?.attempts) && rec.attempts.length > 0;
-  });
-  if (practiced.length === 0) return 0;
+  return setObjects.map(setObj => {
+    const questions = setObj?.questions || [];
+    let seen = 0;
+    let weak = 0;
+    let practiced = 0;
+    let masterySum = 0;
 
-  const sum = practiced.reduce((total, q) => total + getQuestionMastery(setObj.id, q.id), 0);
-  return sum / practiced.length;
+    for (const question of questions) {
+      const record = store[getMcqKey(setObj.id, question.id)];
+      const mastery = questionMasteryFromRecord(record);
+
+      if (record?.seen > 0) {
+        seen++;
+        if (mastery < phi(-1)) weak++;
+      }
+      if (Array.isArray(record?.attempts) && record.attempts.length > 0) {
+        practiced++;
+        masterySum += mastery;
+      }
+    }
+
+    return {
+      id: setObj?.id,
+      total: questions.length,
+      seen,
+      weak,
+      mastery: practiced > 0 ? masterySum / practiced : 0
+    };
+  });
+}
+
+export function getSetMastery(setObj) {
+  return getSetsReviewSummary([setObj])[0]?.mastery ?? 0;
 }
 
 export function getSetStats(setObj) {
-  const store = readMcqMasteryStore();
-  const qs = setObj?.questions || [];
-  let seen = 0;
-  let weak = 0;
-  for (const q of qs) {
-    const rec = store[getMcqKey(setObj.id, q.id)];
-    if (rec && rec.seen > 0) {
-      seen++;
-      if (getQuestionMastery(setObj.id, q.id) < phi(-1)) weak++;
-    }
-  }
-  return { total: qs.length, seen, weak };
+  const summary = getSetsReviewSummary([setObj])[0];
+  return summary
+    ? { total: summary.total, seen: summary.seen, weak: summary.weak }
+    : { total: 0, seen: 0, weak: 0 };
 }
 
 export function resolveQuestionImage(item, setBaseUrl = null) {
@@ -268,11 +289,12 @@ export function classifyOptionsGrid(options = []) {
 }
 
 export function selectBatch(sets = [], size = 25) {
+  const store = readMcqMasteryStore();
   const pool = [];
   for (const setObj of sets) {
     for (const q of setObj.questions || []) {
-      const rec = getQuestionRecord(setObj.id, q.id);
-      const mastery = getQuestionMastery(setObj.id, q.id);
+      const rec = store[getMcqKey(setObj.id, q.id)] || { attempts: [], seen: 0 };
+      const mastery = questionMasteryFromRecord(rec);
       pool.push({
         setId: setObj.id,
         setTitle: setObj.title,

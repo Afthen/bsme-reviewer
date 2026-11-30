@@ -8,7 +8,7 @@ import { MCQ_MANIFEST, hasMcqSet, loadMcqSets } from "./src/mcq/index.js";
 import {
   listCustomManifests, loadCustomSet, saveCustomSetFromFile, deleteCustomSet
 } from "./src/mcq/custom_store.js";
-import { getSetMastery, getSetStats } from "./src/mcq/engine.js";
+import { getSetsReviewSummary } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
 import { setupTreeDropdown } from "./src/ui/tree_dropdown.js";
 import { pickWeakestTopic } from "./src/core/topic_mix.js";
@@ -309,15 +309,22 @@ function updateMcqSidebar(sets) {
   const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
   if (sidebarTitle) sidebarTitle.textContent = "Quiz Set Mastery";
 
+  const summaries = new Map(
+    getSetsReviewSummary(sets).map(summary => [summary.id, summary])
+  );
   const allEntries = sets
     .map(s => {
-      const stats = getSetStats(s);
+      const summary = summaries.get(s.id) || {
+        total: s.questions?.length ?? s.count ?? 0,
+        seen: 0,
+        mastery: 0
+      };
       return {
         id: s.id,
-        name: `${s.title} (${stats.seen}/${stats.total})`,
+        name: `${s.title} (${summary.seen}/${summary.total})`,
         mastery: {
-          score: getSetMastery(s),
-          hasAttempts: stats.seen > 0
+          score: summary.mastery,
+          hasAttempts: summary.seen > 0
         }
       };
     })
