@@ -1,7 +1,7 @@
 /**
  * src/topics/machine_design/shafting/asme_design/schema.js
- * Schema for ASME Code for Design of Transmission Shafting (ASA B17c-1927).
- * Distinct from modern Distortion-Energy fatigue criteria (ANSI/ASME B106.1M-1985).
+ * Schema for the historical ASA B17C-1927 Code for Design of Transmission Shafting.
+ * Withdrawn in 1954 and superseded by ANSI/ASME B106.1M-1985; keep this legacy method distinct from modern fatigue criteria.
  */
 
 import { DIMENSIONS } from "../../../../core/dimensions.js";
