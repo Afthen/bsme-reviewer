@@ -18,7 +18,8 @@ This file is the user-facing task inbox and shared execution board for long-hori
 
 <!-- Add new tasks below. Use stable IDs such as CI-001. Do not delete completed entries; move them to the appropriate section. -->
 
-_No new user-submitted tasks._
+- Routinely condense/aggregate conversation.md. make this a rule.
+- also, when you finish or accomplish tasks given here in `## User task inbox`, remove that line. maybe put it somewhere else. what you do afterwards is up to you, but I want a clean typing area.
 
 ## Priority-ordered portfolio
 
