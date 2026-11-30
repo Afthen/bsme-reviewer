@@ -25,3 +25,6 @@ Keep this system separate from MCQ question-bank mastery and quiz/exam behavior.
 ## Mastery hierarchy display
 
 The mastery sidebar uses a recursive, material-weighted descendant percentage for each subject, category, and topic. Each canonical formula identity contributes its material weight to the denominator; assessed identities contribute their current internal mastery to the numerator, while unassessed identities contribute zero. Evidence coverage is shown separately as assessed/total. This is a display projection only: it does not modify stored mastery, posterior evidence, learning, or forgetting calculations.
+
+
+Partial-credit attempts remain in the ordinary attempt count and are tracked separately by a cumulative partial-attempt count. Their failure evidence is weighted at one half, while the normal practice-work exposure clock still advances. This classification survives mastery export/import.

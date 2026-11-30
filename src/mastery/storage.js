@@ -116,6 +116,9 @@ export function parseMasteryPayload(jsonStr) {
           attempts: Number.isFinite(record.attempts)
             ? Math.max(0, Math.trunc(record.attempts))
             : 0,
+          partialAttempts: Number.isFinite(record.partialAttempts)
+            ? Math.max(0, Math.trunc(record.partialAttempts))
+            : 0,
           lastWork: record.lastWork
         };
         validRecords++;
