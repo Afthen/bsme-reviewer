@@ -92,3 +92,53 @@ test("ASME shafting scenario inputs normalize to SI and project with consistent 
   const tau_expected = convertUnitValue(tau_psi, "N-m", "N-mm") / z_p_mm3;
   close(convertUnitValue(us.tau_nom, "psi", "MPa"), tau_expected, "US projected nominal shear stress");
 });
+
+test("shaft fatigue scenario inputs normalize to SI and project with consistent US units", async () => {
+  const topic = await loadTopic("shafting_fatigue_design");
+  assert.ok(topic, "Missing shaft fatigue topic");
+
+  const si = topic.createSystem({ sys: "SI" });
+  const us = topic.createSystem({ sys: "US" });
+  assert.equal(si.sys, "SI");
+  assert.equal(us.sys, "US");
+
+  for (const [key, meta] of Object.entries(topic.varsDb)) {
+    assert.equal(si._u[key], meta.unit, `SI unit mismatch for ${key}`);
+    assert.ok(us._u[key], `Missing US unit for ${key}`);
+  }
+
+  const expectedUSUnits = {
+    D_maj: "in", d: "in", r_f: "in",
+    S_ut: "psi", S_y: "psi", S_ep: "psi", S_e: "psi",
+    M_a: "lb_f-in", M_m: "lb_f-in", T_a: "lb_f-in", T_m: "lb_f-in",
+    sigma_a: "psi", sigma_m: "psi", tau_a: "psi", tau_m: "psi",
+    sigma_vm_a: "psi", sigma_vm_m: "psi",
+    A_eq: "lb_f-in", B_eq: "lb_f-in", Z_p: "in^3"
+  };
+  for (const [key, unit] of Object.entries(expectedUSUnits)) {
+    assert.equal(us._u[key], unit, `US unit mismatch for ${key}`);
+  }
+
+  const close = (actual, expected, label) => {
+    const tolerance = Math.max(1e-9, Math.abs(expected) * 1e-9);
+    assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: expected ${expected}, received ${actual}`);
+  };
+
+  close(convertUnitValue(us.S_ut, "psi", "MPa"), convertUnitValue(100000, "psi", "MPa"), "US ultimate strength input");
+  close(convertUnitValue(us.S_y, "psi", "MPa"), convertUnitValue(84000, "psi", "MPa"), "US yield strength input");
+  close(convertUnitValue(us.M_a, "lb_f-in", "N-m"), convertUnitValue(3200, "lb_f-in", "N-m"), "US alternating moment input");
+
+  const z_p_mm3 = convertUnitValue(us.Z_p, "in^3", "mm^3");
+  const a_eq_nm = convertUnitValue(us.A_eq, "lb_f-in", "N-m");
+  const b_eq_nm = convertUnitValue(us.B_eq, "lb_f-in", "N-m");
+  const s_e_mpa = convertUnitValue(us.S_e, "psi", "MPa");
+  const s_ut_mpa = convertUnitValue(us.S_ut, "psi", "MPa");
+  close(
+    z_p_mm3,
+    convertUnitValue(2 * (a_eq_nm / s_e_mpa + b_eq_nm / s_ut_mpa), "N-m/MPa", "mm^3"),
+    "US projected polar section modulus"
+  );
+
+  const d_mm = convertUnitValue(us.d, "in", "mm");
+  close(d_mm, Math.cbrt((16 * z_p_mm3) / Math.PI), "US projected shaft diameter");
+});
