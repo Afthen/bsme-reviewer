@@ -451,8 +451,8 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
   const targetUnit = activeProblem.system._u?.[step.targetVar] || meta.unit || "";
   const answerClass = classifyAnswer(val, expected, tol, targetUnit, meta.dimension, submittedUnit);
   const variableResult = classifyVariableAnswer(parsedAnswer, step, activeProblem, tol);
-  const isCorrect = answerClass === "correct" && !parsedAnswer.variable;
-  const isEquivalentUnit = answerClass === "equivalent-unit" || Boolean(variableResult);
+  const isCorrect = answerClass === "correct" && (!parsedAnswer.variable || variableResult?.status === "correct-variable");
+  const isEquivalentUnit = answerClass === "equivalent-unit" || variableResult?.status === "wrong-variable";
   inputEl.classList.remove("state-correct", "state-wrong", "state-partial", "shake-trigger");
 
   if (isCorrect) {
