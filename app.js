@@ -340,6 +340,14 @@ function renderStudySummary() {
     item.textContent = `${label}: ${total}`;
     breakdown.appendChild(item);
   }
+  const unitOutcomes = studyState.outcomes.filter(outcome => outcome.type === "unit-conversion");
+  if (unitOutcomes.length) {
+    const completedConversions = unitOutcomes.filter(outcome => outcome.status === "completed").length;
+    const conversionAttempts = unitOutcomes.reduce((sum, outcome) => sum + (Number(outcome.attempts) || 0), 0);
+    const unitSummary = document.createElement("li");
+    unitSummary.textContent = `Unit conversions completed: ${completedConversions} / ${unitOutcomes.length} · ${conversionAttempts} answer attempts`;
+    breakdown.appendChild(unitSummary);
+  }
   const mcqOutcomes = studyState.outcomes.filter(outcome =>
     outcome.type === "mcq" && Number.isFinite(outcome.correct) && Number.isFinite(outcome.total)
   );
