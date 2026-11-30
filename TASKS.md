@@ -41,13 +41,14 @@ _Empty — latest batch processed 2026-12-01._
   - **014-B / projection and renderer** — DONE: high-level model to accessible SVG; uniform x/y scale; collision-aware labels; responsive model-aspect sizing; desktop/mobile screenshot review passed.
   - **014-C / topic adapters** — DONE: shaft bearing span (L=a+b), randomized spur-gear pitch mesh (C=r1+r2), and thick-walled cylinder section (t=r_o-r_i) integrated into generated problems.
   - **014-D / visual verification** — DONE: 7-model desktop/mobile fixture and actual app shaft/gear/thick-cylinder desktop/mobile screenshots passed Playwright checks and were visually inspected. Gear label overlap was fixed with a common-tangent pitch-point leader; aspect-aware sizing fixed mobile shaft whitespace.
-  - **014-E / integration and evidence** — DONE: canonical docs updated on main (a4aeedbb, 725e1c90) and synchronized to feature branch; exact-head full suite #46537437658 passed all 16 shards + rest audit; visual #46537367270 and browser baseline #46537367375 passed. Main Pages deployment #46537336032 is still in progress but does not block the unmerged feature PR.
+  - **014-E / integration and evidence** — IN PROGRESS: canonical docs and adversarial requirements from main (a4aeedbb, 725e1c90, fc0f0075, ca9d3913) synchronized into feature branch; representative exact-head full suite passed at d358, but new adversarial cases and a final full run remain.
+  - **014-G / adversarial geometry verification** — IN PROGRESS: attack tolerance boundaries, malformed references, degenerate geometry, propagation contradictions, transformations, mixed units, and viewport extremes; use independent geometric oracles and preserve counterexamples.
   - **CI-022 / additional topic adapters** — READY as a separate follow-up; add each family only when its physical geometry and assumptions are unambiguous. Not a blocker for CI-014.
 
 Dependencies: 014-A establishes the stable scene contract; 014-B and 014-C can proceed independently against it; 014-D depends on both; 014-E depends on the visual and full-suite acceptance evidence. Independent CI test shards, browser performance, and visual verification run concurrently. Each workstream is recursively decomposed into reviewable milestones/tasks/microtasks; a parent is never DONE while a required child is open.
 
 ## Waiting
-- Main Pages deployment for canonical documentation commit 725e1c907d2ca0748a6a5f16b0ef3614c1265118: workflow #46537336032 still running; not a blocker for PR #105 feature acceptance.
+- Final adversarial verification and exact-head full suite for PR #105; the latest representative full run is being superseded by the new adversarial requirement.
 ## Blocked
 - None.
 
