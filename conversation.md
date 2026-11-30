@@ -184,12 +184,13 @@ No blocking questions have been identified yet. Decisions will be added here as 
 
 - PR: https://github.com/Afthen/bsme-reviewer/pull/53
 - Branch: `refactor/pressure-vessel-si-projection`
-- Base: `refactor/topic-system-projection` (stacked on PR #52 because it imports `src/core/topic_system_projection.js`).
+- Base: `main` (independent PR so CI can validate before PR #52 is merged).
 - Converts the thin-walled cylindrical and spherical vessel generators to canonical SI calculations and uses the shared projector for US representation.
 - Each vessel retains its own independent physical model and equations; only unit projection is shared.
 - Extends `test/topic_system_contract_test.js` with `pv_thin_walled_cylinders` and `pv_thin_walled_spheres`.
-- PR is currently draft. Its base branch is not `main`, and the current workflow trigger is restricted to PRs targeting `main`; therefore no automatic CI run is expected for this stacked PR. Do not claim tests passed until a valid targeted and full verification path has run.
-- Review point: confirm all mapped schema units and unit conversions (especially GPa to ksi and kN to kip) under executable tests before marking ready.
+- PR is ready for review, but its full verification is still running in workflow run 46362659910. Do not claim tests passed until the run completes successfully.
+- The branch is independently based on `main` and includes a byte-identical copy of the projector proposed in PR #52 so it can be tested without merging or stacking. Once PR #52 is merged, the duplicate projector addition should disappear from the effective diff if the file content remains identical.
+- Review point: confirm all mapped schema units and unit conversions (especially GPa to ksi and kN to kip) under executable tests.
 
 #### Updated next priorities
 
@@ -199,3 +200,11 @@ No blocking questions have been identified yet. Decisions will be added here as 
 4. Refactor the duplicated Brayton relation inventory only after comparing relation IDs, symbols, units, assumptions, and solver dependencies.
 5. Address UI clone families (MCQ exam/study, timer, problem view, unit card/dial) as a separate UI-focused PR with behavior tests.
 6. Revisit CAS AST duplication only after proving the two AST grammars can share traversal primitives without coupling their semantic contracts.
+
+
+#### Follow-up CI infrastructure
+
+- Updated PR #52's `.github/workflows/tests.yml` pull-request target filter from `main` to `**` so future stacked/feature PRs can be validated when their base branch is not main.
+- PR #52's workflow-only pull-request run 46362444875 passed its targeted checks: 423 passed / 0 failed.
+- A push-triggered full verification run 46362436517 is still in progress against PR #52's workflow-filter update. The earlier full verification run 46360946116 already passed 722 / 0.
+- PR #53 was moved to an independent main-based commit to ensure it receives the repository's default-branch CI workflow. Its full verification run 46362659910 is in progress. Do not merge either PR until it finishes and the dependency/duplicate-projector sequencing is reviewed.
