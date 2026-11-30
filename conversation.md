@@ -31,6 +31,12 @@
 - Targeted CI #46468889377 passed for the initial test-bearing head `02b02342`; the stylesheet-only follow-up run #46469005556 was queued at the time of this note.
 - This is the learner-facing component, not a completed Study mode: app/session wiring, cross-activity progression, and end-to-end persistence remain outstanding.
 
+## Unit-conversion activity — design checkpoint (2026-12-01)
+
+- The canonical registry already exposes selectable registered units, dimensions, quantity kinds, affine temperature semantics, and `buildConversion(fromUnit, toUnit, value)`. The activity should generate only pairs accepted by those contracts and use `convertUnitValue` for ground truth; no second unit catalog or embedded conversion constants.
+- Planned interaction: present a source quantity and target unit, require a numeric conversion answer, then give conversion-path feedback using existing formatting/LaTeX utilities. Include point-vs-delta temperature constraints and compound units.
+- **Blocking mastery decision:** should unit-conversion attempts create a separate unit-conversion mastery ledger, contribute to formula mastery, or remain session-only initially? Recommendation: separate unit-conversion evidence; it is a different skill domain. The question is in `TASKS.md` under Blocked with standardized commit `QUESTION: CI-013 — Unit conversion mastery policy`. Core activity generation/UI can proceed independently.
+
 ## Current state — 2026-12-01
 
 - **CI-003 core:** PRs #83 equation-selection, #84 weighted mastery, #85 session core, #86 Study problem-session namespace, and #88 MCQ option projection are merged. Exact-head full runs passed: #46460576741, #46440864700, #46462213642, #46462705859, #46454304894.
