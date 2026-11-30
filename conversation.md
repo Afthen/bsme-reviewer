@@ -55,6 +55,15 @@
 
 - CI-017 workflow #46520448118 did not complete a baseline: Playwright timed out waiting up to 60 seconds for the `bsme:app-ready` performance mark under 4× CPU throttling. Added page-error, console-error, failed-request, HTTP-error, and page-state capture to the benchmark; diagnostic rerun #46526149537 is in progress. Keep this independent from the XMB UI merge.
 
+## Browser startup baseline — 2026-12-01
+
+- Diagnostic rerun #46526149537 succeeded after adding page-error, console-error, failed-request, HTTP-error, and page-state capture. The previous #46520448118 timeout was not reproduced.
+- Environment: GitHub Actions Linux runner, Chromium, 4× CPU throttling, five repetitions per viewport.
+- Desktop 1365×900 medians: app-ready 716.6 ms; sidebar tree ready 1,343.7 ms; FCP 216 ms; LCP 228 ms; long-task max 204 ms; heap 6.15 MB.
+- Mobile 390×844 medians: app-ready 718.3 ms; sidebar tree ready 1,250.1 ms; FCP 192 ms; LCP 192 ms; long-task max 241 ms; heap 5.23 MB.
+- P95 highlights: desktop app-ready 1,799.5 ms / sidebar 1,912 ms / FCP 244 ms / long-task max 231 ms; mobile app-ready 1,632.3 ms / sidebar 1,561.6 ms / FCP 232 ms / long-task max 329 ms. Full per-run values are in the 30-day GitHub Actions artifact.
+- Added app performance marks, Playwright desktop/mobile benchmark script, diagnostic capture, path-filtered workflow, and `docs/performance/browser-startup-baseline.md` on PR #103 [Add browser startup and sidebar performance baseline](https://github.com/Afthen/bsme-reviewer/pull/103), exact head `f10029817cf1cb400cd24df9ebfd000918c6b194`. Full CI pending. This is a CI baseline under CPU throttling, not a measurement of the user's own hardware.
+
 ## Claude parallel-agent onboarding and handoff — 2026-12-01
 
 - User sent the previously prepared BSME Reviewer parallel-agent prompt to Claude and asked whether Claude had introduced itself and whether it should edit this archive/task board.
