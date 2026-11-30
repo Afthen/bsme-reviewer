@@ -169,6 +169,16 @@ test("Closed stress families align before derived decomposition across registere
   assert.deepEqual(result.failures, [], JSON.stringify(result.failures));
 });
 
+test("Percentage answers expressed as unitless ratios receive partial credit", () => {
+  const tolerance = 1e-4;
+  assert.equal(classifyAnswer(0.65, 65, tolerance, "%", null), "equivalent-unit");
+  assert.equal(classifyAnswer(65, 65, tolerance, "%", null), "correct");
+  assert.equal(classifyAnswer(0.64, 65, tolerance, "%", null), "incorrect");
+  assert.equal(classifyAnswer(0.65, 65, tolerance, "kPa", DIMENSIONS.PRESSURE), "incorrect");
+  assert.equal(classifyAnswer(0.65, 65, tolerance, "%", null, "ratio"), "equivalent-unit");
+  assert.equal(classifyAnswer(65, 0.65, tolerance, "ratio", null, "%"), "equivalent-unit");
+});
+
 test("Strict answer units reject numerically equivalent values entered in another unit", () => {
   const expectedKelvin = convertUnitValue(25, "°C", "K");
   const expectedAngularSpeed = convertUnitValue(1200, "rpm", "rad/s");
