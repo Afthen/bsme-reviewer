@@ -213,7 +213,9 @@ export function renderTopicMasteryTree(container, options = {}) {
   if (!container) return;
   container.__topicMasteryOptions = options;
   const expansionState = container.__topicMasteryExpansion || {
-    expanded: new Set(),
+    // Machine Design is the default classroom review scope; other subjects
+    // remain one click away and the user's later expansion choices persist.
+    expanded: new Set(["subject:Machine Design"]),
     collapsed: new Set()
   };
   container.__topicMasteryExpansion = expansionState;
