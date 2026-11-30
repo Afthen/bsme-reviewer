@@ -422,6 +422,7 @@ function renderMcqShell() {
   } else {
     renderSummaryView(stage);
   }
+  document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
 }
 
 function renderActiveToolbar() {
