@@ -682,6 +682,9 @@ function applyAppMode(mode) {
 
   if (mode === "study") {
     setupMcqSelector();
+    document.getElementById("sidebar-scope-toggle-bar")?.remove();
+    const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
+    if (sidebarTitle) sidebarTitle.textContent = "Topics & Mastery";
     if (studyState && studyState.status === "active" && studyCurrentActivity && studyActivePanel) {
       setActivePanel(studyActivePanel);
       renderStudySessionBar();
