@@ -18,7 +18,12 @@ export const SHAFT_RIGIDITY_DEFLECTION_RELATIONS = compileRelations([
     id: "eq_shaft_rdef_span",
     name: "Shaft Bearing Span Partition",
     canonicalTex: "L = a + b",
-    formula: "L = a + b"
+    formula: "L = a + b",
+    constraints: [
+      { variable: "L", domain: { min: 0, minInclusive: false } },
+      { variable: "a", domain: { min: 0, minInclusive: false } },
+      { variable: "b", domain: { min: 0, minInclusive: false } }
+    ]
   }),
   defineRelation({
     id: "eq_shaft_rdef_force_res",
