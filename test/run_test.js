@@ -1097,6 +1097,26 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     assert.equal(result.teeth, 23);
   });
 
+  test("Spur-gear tooth counts remain integral after snapping and recomputation", () => {
+    for (const [mode, seed] of [["SI", 5], ["MIXED", 2], ["MIXED", 5]]) {
+      const mastery = seed % 3 === 0 ? 0 : seed % 3 === 1 ? 0.5 : 0.9;
+      const problem = withSeededRandom(seed, () =>
+        generateProblem(TOPICS.spur_gears, () => mastery, { mode })
+      );
+      assert.ok(problem, `Expected spur-gear problem for ${mode}, seed ${seed}`);
+      for (const key of ["T_1", "T_2"]) {
+        if (Number.isFinite(problem.system[key])) {
+          assert.ok(Number.isInteger(problem.system[key]), `${key} must remain an integer for ${mode}, seed ${seed}`);
+        }
+      }
+      for (const step of problem.solution) {
+        if (["T_1", "T_2"].includes(step.targetVar)) {
+          assert.ok(Number.isInteger(step.expectedVal), `${step.targetVar} solution must remain integral for ${mode}, seed ${seed}`);
+        }
+      }
+    }
+  });
+
   test("Neatification selects the nearest clean value inside typical bounds", () => {
     const varsDb = {
       x: {
