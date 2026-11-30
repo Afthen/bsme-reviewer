@@ -95,19 +95,68 @@ export function validatePhysicalState(state, varsDb = {}, keys = Object.keys(var
  */
 export function validateRelationConstraints(state, relation, varsDb = {}) {
   for (const constraint of relation?.constraints || []) {
-    const key = constraint.variable;
-    if (!key) throw new TypeError(`Relation [${relation.id}] has a constraint without a variable.`);
-    const meta = varsDb[key] || {};
-    const violation = inspectPhysicalDomain(
-      state?.[key],
-      { ...meta, domain: constraint.domain || constraint },
-      state?._u?.[key] || meta.unit,
-      { variable: key, relationId: relation.id, relationName: relation.name }
-    );
-    if (violation) {
+    if (constraint.variable) {
+      const key = constraint.variable;
+      const meta = varsDb[key] || {};
+      const violation = inspectPhysicalDomain(
+        state?.[key],
+        { ...meta, domain: constraint.domain || constraint },
+        state?._u?.[key] || meta.unit,
+        { variable: key, relationId: relation.id, relationName: relation.name }
+      );
+      if (violation) {
+        throw new PhysicalDomainError(
+          `Equation [${relation.name || relation.id}] violates the physical domain of ${key}: ${violation.reason}.`,
+          violation
+        );
+      }
+      continue;
+    }
+
+    // Relational constraints compare two quantities in the left variable's
+    // canonical unit: { left: "b", operator: "<", rightVariable: "L" }.
+    const { left, operator, rightVariable } = constraint;
+    if (!left || !["<", "<=", ">", ">=", "==", "!="].includes(operator)) {
+      throw new TypeError(`Relation [${relation.id}] has an invalid physical constraint.`);
+    }
+    const leftMeta = varsDb[left] || {};
+    const leftValue = state?.[left];
+    let rightValue = constraint.right;
+    if (rightVariable) {
+      const rightMeta = varsDb[rightVariable] || {};
+      rightValue = state?.[rightVariable];
+      if (leftMeta.dimension && rightMeta.dimension && leftMeta.dimension !== rightMeta.dimension) {
+        throw new TypeError(`Relation [${relation.id}] compares incompatible dimensions for ${left} and ${rightVariable}.`);
+      }
+      const fromUnit = state?._u?.[rightVariable] || rightMeta.unit;
+      const toUnit = state?._u?.[left] || leftMeta.unit;
+      if (fromUnit && toUnit && fromUnit !== toUnit) {
+        rightValue = convertUnitValue(rightValue, fromUnit, toUnit, leftMeta.dimension);
+      }
+    }
+    const validNumbers = Number.isFinite(leftValue) && Number.isFinite(rightValue);
+    const valid = validNumbers && ({
+      "<": leftValue < rightValue,
+      "<=": leftValue <= rightValue,
+      ">": leftValue > rightValue,
+      ">=": leftValue >= rightValue,
+      "==": Math.abs(leftValue - rightValue) <= Math.max(1, Math.abs(leftValue), Math.abs(rightValue)) * 1e-12,
+      "!=": leftValue !== rightValue
+    })[operator];
+    if (!valid) {
+      const details = {
+        relationId: relation.id,
+        relationName: relation.name,
+        left,
+        leftValue,
+        operator,
+        rightVariable: rightVariable || null,
+        rightValue,
+        unit: state?._u?.[left] || leftMeta.unit
+      };
       throw new PhysicalDomainError(
-        `Equation [${relation.name || relation.id}] violates the physical domain of ${key}: ${violation.reason}.`,
-        violation
+        `Equation [${relation.name || relation.id}] physical constraint failed: ${left} ${operator} ${rightVariable || constraint.right}.`,
+        details
       );
     }
   }
