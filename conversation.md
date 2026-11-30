@@ -684,3 +684,11 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - Proposed base point tiers follow the existing golden-ratio convention: wrong variable + wrong compatible unit = phi^-3 (~23.6%); wrong variable + correct unit = phi^-2 (~38.2%); correct variable + wrong compatible unit = phi^-1 (~61.8%); correct variable + correct unit = 100%. Wrong-variable role (other required output / given / DAG-connected but not instantiated) may scale these down further; exact calibration must be tested and documented.
 - Preserve the existing percentage/ratio equivalence behavior and reject incompatible dimensions. The answer input currently parses numeric values and optional units; inspect how to identify a variable mismatch without giving credit for accidental numeric collisions.
 - PR #61 (`fix/percentage-answer-partial-credit`) passes its targeted CI job on head `87b91932ee9db48bb8e04279ffb07cd6a7f4a8ab`; the workflow's full job was skipped because only targeted tests were selected. Do not describe this as a full-suite pass.
+
+
+## Working rule clarification — 2026-11-30
+
+- Do not stop a turn or the engineering workstream because one branch/objective has a blocking question. Continue all other independent branches/objectives that can safely progress.
+- Collect unresolved questions as work proceeds. Ask the user only when absolutely every remaining branch/objective is blocked; group all questions by topic in one concise, easy-to-answer message with evidence, options, consequences, and a recommendation.
+- Resolve questions from repository evidence and established decisions wherever possible; do not ask the user to repeat decisions already made.
+- This rule is now added to `docs/continuous-improvement-protocol.md` on PR #54 and applies to all active and future engineering branches. The archive branch remains `conversation.md`-only.
