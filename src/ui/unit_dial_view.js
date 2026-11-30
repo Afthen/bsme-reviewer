@@ -37,6 +37,7 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
   root.setAttribute("role", "dialog");
   root.setAttribute("aria-modal", "true");
   root.setAttribute("aria-label", "Choose a unit form");
+  root.tabIndex = -1;
   const scrim = el("div", "ud-scrim");
   const stage = el("div", "ud-stage");
   const hint = el("div", "ud-hint");
@@ -48,6 +49,7 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
   stage.style.transform = `translate(${rect.left + rect.width / 2}px, ${rect.top + rect.height / 2}px)`;
   anchor.style.visibility = "hidden";
   document.body.appendChild(root);
+  root.focus({ preventScroll: true });
 
   let formEls = [], optionEls = new Map(), slotEls = new Map();
   let reveal = 0, revealTarget = 1, raf = 0, lastFrame = 0;
