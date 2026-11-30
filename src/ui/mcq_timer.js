@@ -153,6 +153,10 @@ export function createMcqTimer({
     beginSession,
     finishSession,
     getElapsedSeconds: () => elapsedSeconds,
+    setElapsedSeconds(value) {
+      elapsedSeconds = Math.max(0, Math.floor(Number(value) || 0));
+      sessionStartMs = elapsedSeconds > 0 ? Date.now() - elapsedSeconds * 1000 : 0;
+    },
     getRemainingSeconds: () => remainingSeconds,
     setRemainingSeconds(value) { remainingSeconds = Math.max(0, Math.floor(value)); },
     isLocked: () => locked,
