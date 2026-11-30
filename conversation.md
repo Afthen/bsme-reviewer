@@ -332,3 +332,10 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - jscpd: 322 files, 58 clone pairs, 631 duplicated lines (1.72%).
 - Knip completed successfully.
 - PR #56 remains open and unmerged; this is branch validation, not a merged-project milestone.
+
+
+#### PR #53 branch history alignment
+
+- Rebuilt the PR #53 head as a merge commit with PR #52's current head as first parent and the prior PR #53 head as second parent.
+- The resulting PR #53 diff is now limited to the two thin-walled vessel system files and `test/topic_system_contract_test.js`; the shared projector and workflow are inherited from PR #52 rather than duplicated.
+- New stacked-head targeted run 46365277082 is in progress. Full verification must follow after targeted checks pass.
