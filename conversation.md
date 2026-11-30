@@ -1315,3 +1315,9 @@ Continue the unified-study architecture design before the whole-app optimization
 - Per-file timings: `test/derivation_matrix_test.js` 225.38 s (one test); `test/unit_catalog_test.js` 18.25 s (29 tests); `test/run_test.js` 16.76 s (234 tests); `test/ctx_test.js` 3.38 s; `test/powerplant_design_topics_test.js` 0.53 s. The matrix file is effectively the entire wall-clock bottleneck; do not prioritize the large source files by byte size.
 - The matrix's 225.38 s is its own wall-clock duration, not an additive sum with other file times. The next largest tests overlap while it runs. This confirms the matrix should be the optimization target.
 - Task board updated with exact run and timing evidence: commit `3ce54b6896271e8752a3767197796dd71283ce37`. Next step is to merge the fully verified CI/timing PR, then prototype topic-group distribution of the existing matrix checks across multiple public 4-vCPU runners. Keep all topic/system/seed/step combinations and validation assertions; measure the full wall-clock gate.
+
+### PR #87 merged — CI final-head policy and timing diagnostics (2026-11-30)
+
+- PR #87 `ci(tests): reduce redundant full runs and report timings` was squash-merged after targeted CI #46443624568 and exact-head full CI #46449743992 both passed. Merge commit: `dd12dd23fc09123e0eba19f7f11329ccc1a1117b`.
+- The full workflow now runs targeted tests on PR updates and retains full verification on main pushes, non-draft PR open/reopen/ready events, and explicit blank-input `workflow_dispatch` against the exact final PR head. It asserts the checked-out SHA and reports per-file/per-test timings. This avoids redundant full runs on intermediate commits without weakening the final gate.
+- Main post-merge verification #46450815564 and Pages deployment #46450815283 were triggered and are in progress. Task-board update commit: `7b9e4fbe51cc8f21bec46e2a6685706d7dc1b982`.
