@@ -256,6 +256,7 @@ test("the same correct observation moves an easy formula more than a hard formul
 
 test("hard formulas lose retained evidence faster under identical curriculum work", () => {
   const topic = { id: "forgetting_topic", equations: [easy, hard] };
+  localStorage.clear();
   configureMasteryModel([topic]);
   const scale = configureMasteryPool([topic]);
   localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify({
