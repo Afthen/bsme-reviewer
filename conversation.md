@@ -263,3 +263,14 @@ Continue the remaining duplicate audit families. The latest PR #53 jscpd output 
 
 - The nine shafting generators contain multiple repeated SI/US calculation blocks, but their input scenarios and material/load cases are not all identical. Refactoring must retain each scenario's existing source inputs and convert them into canonical SI before shared calculations; do not replace US scenario inputs with SI scenario values merely to force equal outputs.
 - PR #55 establishes this pattern on ASME B17c. Next candidates for individual inspection are fatigue design, overhung design, torsional vibration, and rigidity checks. Preserve each method's own code criteria, geometry, material, load, and dynamic assumptions.
+
+
+### 2026-11-30 — PR #56 shaft fatigue refactor started
+
+- PR: https://github.com/Afthen/bsme-reviewer/pull/56
+- Branch: `refactor/shafting-fatigue-si`, based on PR #52's shared projector branch.
+- Converts the existing US fatigue-design material strengths and alternating/mean moments/torques to SI before running one shared set of fatigue equations.
+- Retains the US and SI scenario inputs as separate values; it does not force their numerical results to match by replacing one scenario's inputs.
+- Projects the resulting SI state into US units through `projectTopicSystem`.
+- Adds checks for schema/SI units, US units, preserved source inputs, and projected shaft sizing.
+- Latest final-head full workflow run: 46364209020 (currently in progress). Earlier push-triggered runs were also started while creating the branch; validate only the final head run and inspect its logs.
