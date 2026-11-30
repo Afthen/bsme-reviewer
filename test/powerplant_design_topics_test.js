@@ -802,7 +802,7 @@ test("Wind Problem 1 reproduces the lecture wind-potential example from SI groun
   const topic = await loadTopic("powerplant_design_wind_powerplant");
   const input = {
     P_amb: convertUnitValue(14.5, "psi", "Pa", DIMENSIONS.PRESSURE),
-    T_air: convertUnitValue(75, "°F", "K", DIMENSIONS.TEMPERATURE),
+    T_air: convertUnitValue(535, "°R", "K", DIMENSIONS.TEMPERATURE),
     R_air: convertUnitValue(53.34, "ft*lb_f/(lb_m*Δ°R)", "J/(kg*ΔK)", DIMENSIONS.SPECIFIC_GAS_CONSTANT),
     D_rotor: convertUnitValue(90, "ft", "m", DIMENSIONS.LENGTH),
     V_wind: convertUnitValue(20, "ft/s", "m/s", DIMENSIONS.VELOCITY)
@@ -810,7 +810,8 @@ test("Wind Problem 1 reproduces the lecture wind-potential example from SI groun
   const si = topic.createSystem({ sys: "SI", inputs: input });
   const us = topic.createSystem({ sys: "US", inputs: input });
 
-  assert.ok(Math.abs(si.rho_air - 1.1728) < 0.0002);
+  assert.ok(Math.abs(si.rho_air - 1.17205) < 0.0001);
+  assert.ok(Math.abs(us.T_air - 535) < 1e-10, "lecture uses 75°F + 460 = 535°R");
   assert.ok(Math.abs(convertUnitValue(si.A_rotor, "m^2", "ft^2", DIMENSIONS.AREA) - 6362) < 1);
   assert.ok(Math.abs(convertUnitValue(si.m_dot, "kg/s", "lb_m/s", DIMENSIONS.MASS_FLOW) - 9310) < 3);
   assert.ok(Math.abs(convertUnitValue(si.rho_air, "kg/m^3", "lb_m/ft^3", DIMENSIONS.DENSITY) - 0.07317) < 0.00002);

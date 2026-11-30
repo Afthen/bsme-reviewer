@@ -18,7 +18,8 @@ import { createWindPowerVarsDb } from "./schema.js";
 const DEFAULT_INPUTS = Object.freeze({
   // Video 2 Problem 1 givens are converted from their stated U.S. units at the input boundary.
   P_amb: convertUnitValue(14.5, "psi", "Pa", DIMENSIONS.PRESSURE),
-  T_air: convertUnitValue(75, "°F", "K", DIMENSIONS.TEMPERATURE),
+  // Video 2 uses T(°R) = T(°F) + 460, so its 75°F datum is 535°R.
+  T_air: convertUnitValue(535, "°R", "K", DIMENSIONS.TEMPERATURE),
   R_air: convertUnitValue(53.34, "ft*lb_f/(lb_m*Δ°R)", "J/(kg*ΔK)", DIMENSIONS.SPECIFIC_GAS_CONSTANT),
   D_rotor: convertUnitValue(90, "ft", "m", DIMENSIONS.LENGTH),
   V_wind: convertUnitValue(20, "ft/s", "m/s", DIMENSIONS.VELOCITY),
