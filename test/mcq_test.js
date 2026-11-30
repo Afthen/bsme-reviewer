@@ -144,7 +144,7 @@ export async function runMcqTests() {
   assert.equal(sample[2].options[3], "All of the above");
   assert.equal(sample[2].answer, "D");
   assert.equal(sample[3].options.length, 4);
-  assert.equal(sample[3].displayedOptionIndices[5], undefined);
+  assert.equal(sample[3].displayedOptionIndices[3], 5);
   assert.ok(sample[3].displayedOptionIndices.includes(0));
 
   const projectionSource = {
