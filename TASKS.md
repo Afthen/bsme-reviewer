@@ -12,9 +12,7 @@ Keep this board short and scannable. Detailed design, investigation, and history
 - **DEFERRED** intentionally postponed
 
 ## User task inbox
-<!-- Read at every resumed session and immediately after every micro-task. Process entries, then remove them and preserve the result below. -->
-push the fix to the UI problem will ya
-
+_Empty — latest batch processed 2026-12-01._
 ## Priority order
 
 | Priority | Task | Status | Current note |
@@ -22,6 +20,7 @@ push the fix to the UI problem will ya
 | 1 | CI-001 — Audit retained branches | DONE | [Audit](conversation.md#priority-ordered-branch-audit-refresh) |
 | 2 | CI-002 — Integration, repo audit, docs alignment | DONE | [Verification](conversation.md#priority-2-complete--post-merge-verification-green) |
 | 2a | CI-018 — Constraint-aware neatification | WAITING | PR #98; final exact-head full CI #46522446281 pending on `915668e8` |
+| 2b | CI-019 — XMB constellation UI | WAITING | PR #100; exact-head full CI #46523454947 running |
 | 5 | CI-003 — Unified Study experience | DONE | PR #91 merged; exact full CI and post-merge main CI/Pages passed |
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
