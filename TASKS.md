@@ -13,7 +13,7 @@ Keep this board short and scannable. Detailed design, investigation, and history
 
 ## User task inbox
 <!-- Read at every resumed session and immediately after every micro-task. Process entries, then remove them and preserve the result below. -->
-Blocker - 0% is blsck, 100% is white. 
+_Empty — latest batch processed 2026-12-01._ 
 
 ## Priority order
 
@@ -33,7 +33,7 @@ Blocker - 0% is blsck, 100% is white.
 - PR #92 exact-head full CI is pending after ready-for-review; targeted CI #46475770168 passed.
 
 ## Blocked
-- **CI-015 color target:** what does “make the black 5%” mean: use 5% black as a tint/overlay, set black text to 5% opacity, or something else? UI contrast checker and system-aware theme control can proceed independently.
+- None.
 
 ## Done
 - **CI-001:** retained branch audit completed; stale branches were not revived.
