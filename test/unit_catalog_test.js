@@ -18,7 +18,7 @@ import { generateProblem, snapProblemGivens } from "../src/core/problem_gen.js";
 import { loadAllTopics } from "../src/topics/index.js";
 import { evalLatexMathToNumber, validateStatementLatex } from "./latex_oracle.js";
 import { auditEquationDimensions } from "../src/cas/units/dimensional_analysis.js";
-import { isAnswerCorrect, classifyAnswer } from "../src/ui/problem_view.js";
+import { isAnswerCorrect, classifyAnswer, parseAnswerInput } from "../src/ui/problem_view.js";
 import { withSeededRandom, collectSteps, restate, checkStep } from "./matrix_helpers.js";
 
 const cats = getCategories();
@@ -343,4 +343,15 @@ test("answer grading distinguishes exact, alternate-unit equivalent, and incorre
   assert.equal(classifyAnswer(1, 1000, 1e-6, "N", DIMENSIONS.FORCE), "equivalent-unit");
   assert.equal(classifyAnswer(850, 1000, 1e-6, "N", DIMENSIONS.FORCE), "incorrect");
   assert.equal(classifyAnswer(1, 9.80665, 1e-6, "N", DIMENSIONS.FORCE), "equivalent-unit");
+});
+
+
+test("answer input accepts explicit compound units without leaking the matched unit", () => {
+  assert.deepEqual(parseAnswerInput("7,000 gr/lbm"), { value: 7000, unit: "gr/lbm" });
+  assert.deepEqual(parseAnswerInput("1 000 N"), { value: 1000, unit: "N" });
+  assert.equal(classifyAnswer(7000, 1, 1e-6, "kg/kg", null, "gr/lbm"), "equivalent-unit");
+  assert.equal(classifyAnswer(7000, 1, 1e-6, "kg/kg", null), "equivalent-unit");
+  assert.equal(classifyAnswer(1000, 1000, 1e-6, "N", DIMENSIONS.FORCE, "N"), "correct");
+  assert.equal(classifyAnswer(1, 1000, 1e-6, "N", DIMENSIONS.FORCE, "kN"), "equivalent-unit");
+  assert.equal(classifyAnswer(1, 1, 1e-6, "N", DIMENSIONS.FORCE, "kN"), "incorrect");
 });

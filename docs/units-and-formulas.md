@@ -38,3 +38,6 @@ See [Topic Authoring](topic-authoring.md) for how equations and variables are or
 - (\mathrm{klbm}) denotes 1,000 pounds-mass, while (\mathrm{kip}) denotes 1,000 pounds-force. They are not aliases for one another: mass and force are different physical quantities. A conversion between them requires an explicitly defined force/mass relationship such as local gravitational acceleration.
 - (\mathrm{ksi}=\mathrm{kip}/\mathrm{in}^2) and (\mathrm{ksf}=\mathrm{kip}/\mathrm{ft}^2). The registry resolves these through compound-unit expressions.
 - Compound ratios are unit expressions, not fixed string pairs. For example, a mass ratio may be represented as (\mathrm{kg}/\mathrm{kg}) or (\mathrm{gr}/\mathrm{lbm}); conversion acts independently on the numerator and denominator while preserving the quantity's semantics.
+
+
+Student numeric answers may include an optional unit expression (for example, `1 kN` or `7000 gr/lbm`). Explicit units are converted through the canonical unit algebra. Unitless input retains the numeric workflow and is also checked against registered equivalent units, including alternate numerator/denominator pairs for simple ratios. The classification never discloses which alternate unit matched.

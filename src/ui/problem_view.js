@@ -11,7 +11,7 @@
 import { buildAlignedDerivation } from "../core/derivation.js";
 import { renderEquationDerivation } from "./equation_derivation_view.js";
 import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
-import { unitToTex, getRegisteredUnitReferences, convertUnitValue } from "../cas/units/index.js";
+import { unitToTex, getRegisteredUnitReferences, getUnitAtomBag, convertUnitValue } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
 import {
   recordAttempt, penalizeAncestors, reinforceAncestors, phi
@@ -241,18 +241,91 @@ export function isAnswerCorrect(value, expected, tolerance) {
  * representation matched. Quantity-kind and dimensional checks stay in the
  * canonical unit converter.
  */
-export function classifyAnswer(value, expected, tolerance, targetUnit, dimension) {
-  if (isAnswerCorrect(value, expected, tolerance)) return "correct";
-  if (!Number.isFinite(value) || !targetUnit || !dimension) return "incorrect";
+function sameDimensionMap(a = {}, b = {}) {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  return [...keys].every(key => Math.abs((a[key] || 0) - (b[key] || 0)) < 1e-12);
+}
 
-  const seen = new Set();
-  for (const reference of getRegisteredUnitReferences()) {
+function compoundRatioCandidates(targetUnit, references) {
+  const parts = String(targetUnit).split("/");
+  if (parts.length !== 2) return [];
+  let numeratorDimension, denominatorDimension;
+  try {
+    numeratorDimension = getUnitAtomBag(parts[0]).dimMap;
+    denominatorDimension = getUnitAtomBag(parts[1]).dimMap;
+  } catch {
+    return [];
+  }
+
+  const matchingUnits = dimensionMap => references.filter(reference => {
+    if (!reference?.unit || reference.unit.includes("/")) return false;
+    try {
+      return sameDimensionMap(
+        getUnitAtomBag(reference.unit, reference.dimension || undefined).dimMap,
+        dimensionMap
+      );
+    } catch {
+      return false;
+    }
+  });
+
+  const numerators = matchingUnits(numeratorDimension);
+  const denominators = matchingUnits(denominatorDimension);
+  const candidates = new Set();
+  for (const numerator of numerators) {
+    for (const denominator of denominators) {
+      candidates.add(numerator.unit + "/" + denominator.unit);
+      if (candidates.size >= 512) return [...candidates];
+    }
+  }
+  return [...candidates];
+}
+
+/** Parse a numeric answer with an optional unit expression. */
+export function parseAnswerInput(raw) {
+  const normalized = String(raw ?? "").trim().replace(/(\d)\s+(?=\d)/g, "$1");
+  const match = normalized.match(/^([+-]?(?:\d+(?:,\d{3})*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(.*?)$/);
+  if (!match) return null;
+  const value = Number(match[1].replace(/,/g, ""));
+  if (!Number.isFinite(value)) return null;
+  return { value, unit: match[2].trim().replace(/\s+/g, "") };
+}
+
+/**
+ * Classify numeric input against the required unit. Explicit input units are
+ * converted directly; unitless input also checks registered alternate units
+ * and mixed-unit numerator/denominator ratios. No matched unit is disclosed.
+ */
+export function classifyAnswer(value, expected, tolerance, targetUnit, dimension, submittedUnit = "") {
+  if (!Number.isFinite(value) || !targetUnit) return "incorrect";
+
+  if (submittedUnit) {
+    try {
+      const converted = convertUnitValue(value, submittedUnit, targetUnit, dimension);
+      if (!isAnswerCorrect(converted, expected, tolerance)) return "incorrect";
+      const zero = convertUnitValue(0, submittedUnit, targetUnit, dimension);
+      const one = convertUnitValue(1, submittedUnit, targetUnit, dimension);
+      const sameRepresentation = Math.abs(zero) <= 1e-12 && Math.abs(one - 1) <= 1e-12;
+      return sameRepresentation ? "correct" : "equivalent-unit";
+    } catch {
+      return "incorrect";
+    }
+  }
+
+  if (isAnswerCorrect(value, expected, tolerance)) return "correct";
+  const references = getRegisteredUnitReferences();
+  const candidates = new Set();
+  for (const reference of references) {
     const candidateUnit = reference?.unit;
-    if (!candidateUnit || candidateUnit === targetUnit) continue;
-    if (reference.dimension && reference.dimension !== dimension) continue;
-    const key = `${candidateUnit}|${reference.dimension || ""}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
+    if (!candidateUnit || candidateUnit === targetUnit || candidateUnit.includes("/")) continue;
+    if (dimension && reference.dimension && reference.dimension !== dimension) continue;
+    candidates.add(candidateUnit);
+  }
+  for (const candidate of compoundRatioCandidates(targetUnit, references)) {
+    candidates.add(candidate);
+  }
+
+  for (const candidateUnit of candidates) {
     try {
       const converted = convertUnitValue(value, candidateUnit, targetUnit, dimension);
       if (isAnswerCorrect(converted, expected, tolerance)) return "equivalent-unit";
@@ -284,10 +357,9 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
 
   const topicScope = activeProblem.topicId || "common";
 
-  // Sanitize: strip commas (5,000 -> 5000) and whitespace ("5 000" -> 5000)
-  const sanitized = raw.replace(/,/g, "").replace(/\s+/g, "");
-  const val = parseFloat(sanitized);
-  if (!Number.isFinite(val)) return;
+  const parsedAnswer = parseAnswerInput(raw);
+  if (!parsedAnswer) return;
+  const { value: val, unit: submittedUnit } = parsedAnswer;
 
   const meta = resolveMeta(step.targetVar, activeProblem.varsDb);
   const expected = step.expectedVal;
@@ -304,7 +376,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
   }
 
   const targetUnit = activeProblem.system._u?.[step.targetVar] || meta.unit || "";
-  const answerClass = classifyAnswer(val, expected, tol, targetUnit, meta.dimension);
+  const answerClass = classifyAnswer(val, expected, tol, targetUnit, meta.dimension, submittedUnit);
   const isCorrect = answerClass === "correct";
   const isEquivalentUnit = answerClass === "equivalent-unit";
   inputEl.classList.remove("state-correct", "state-wrong", "state-partial", "shake-trigger");
