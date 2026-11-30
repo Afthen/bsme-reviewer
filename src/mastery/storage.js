@@ -11,7 +11,7 @@ export const STORAGE_KEY_MASTERY_VECTOR = "me_mastery_work_vector_v5";
 export const STORAGE_KEY_MASTERY_DEVICE = "me_mastery_device_v5";
 export const STORAGE_KEY_MCQ_REPLICAS = "me_mcq_replicas_v5";
 export const STORAGE_KEY_MCQ_MASTERY = "me_mcq_mastery";
-const STORAGE_KEY_MCQ_PROJECTION_SIGNATURE = "me_mcq_projection_signature_v1";
+export const STORAGE_KEY_MCQ_PROJECTION_SIGNATURE = "me_mcq_projection_signature_v1";
 export const STORAGE_KEY_UNIT_CONVERSION_REPLICAS = "me_unit_conversion_replicas_v1";
 export const STORAGE_KEY_UNIT_CONVERSION_MASTERY = "me_unit_conversion_mastery_v1";
 export const STORAGE_KEY_LEGACY_MASTERY = "me_mastery_global";
@@ -328,6 +328,18 @@ function flattenMcqQuestion(replicas, key) {
     attempts: events.slice(-10).map(event => event.success),
     seen: seenBase + events.length
   };
+}
+
+export function writeMcqMasterySnapshot(replicas = {}) {
+  const snapshot = replicas && typeof replicas === "object" ? replicas : {};
+  writeMcqMasteryReplicas(snapshot);
+  const projection = flattenMcqReplicas(snapshot);
+  writeMcqMasteryStore(projection);
+  getStorage().setItem(
+    STORAGE_KEY_MCQ_PROJECTION_SIGNATURE,
+    mcqReplicaRevisionSignature(snapshot)
+  );
+  return projection;
 }
 
 export function flattenMcqReplicas(replicas = {}) {
