@@ -98,6 +98,8 @@ export const CANTILEVER_LEAF_VARS_DB = Object.freeze({
     dimension: DIMENSIONS.MODULUS,
     unit: "GPa",
     isConstant: true,
+    constantClass: "material_property",
+    goalEligibility: "sampled-only",
     display: 207,
     nameAliases: ["Modulus of Elasticity", "Young's Modulus"],
     symbolAliases: ["E"],
