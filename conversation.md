@@ -46,6 +46,13 @@
 - Unit conversion uses registered unit choices and canonical conversion semantics, including affine temperatures; no conversion factors are hardcoded. Session attempts are persisted, but no mastery ledger is written until the user answers the CI-013 policy question.
 - Blocking question is in `TASKS.md`: separate unit-conversion mastery ledger (recommended), contribution to formula mastery, or session-only evidence.
 
+## CI-013 mastery policy decision — 2026-12-01
+
+- User accepted the recommendation: unit-conversion attempts use a **separate unit-conversion mastery ledger**.
+- Keep this evidence independent from canonical formula mastery and MCQ question mastery. The unit skill identity is based on physical dimension and quantity kind; avoid unit-pair-specific identities that fragment equivalent skills.
+- Implement an append-only attempt record with correct/incorrect evidence and exposure, then derive mastery from that ledger. Persist/export/import it through the existing mastery data boundary only after inspecting its versioned merge semantics.
+- The blocking question was removed from `TASKS.md`; CI-013 can proceed without further product clarification.
+
 ## Current state — 2026-12-01
 
 - **CI-003 core:** PRs #83 equation-selection, #84 weighted mastery, #85 session core, #86 Study problem-session namespace, and #88 MCQ option projection are merged. Exact-head full runs passed: #46460576741, #46440864700, #46462213642, #46462705859, #46454304894.
