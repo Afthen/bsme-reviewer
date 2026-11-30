@@ -21,7 +21,9 @@ Mastery exposure advances through learner activity, not elapsed wall-clock time.
 
 Equation identification is a separate evidence source for canonical formulas: successful and failed equation-path choices, plus work exposure, use the approved `phi(-2)` weight relative to direct numerical problem solving (weight 1). This lets recognition practice inform formula mastery without equating it to full numerical problem-solving evidence.
 
-Keep MCQ question-bank mastery separate from formula mastery. The Study session summary must not average these unlike domains. See [Multiple-Choice Review](multiple-choice.md).
+Unit-conversion practice has its own ledger keyed by physical dimension and quantity kind. It records idempotent, source-attributed success/failure events and derives a neutral-prior Beta estimate `(successes + 1) / (attempts + 2)`. It does not advance formula work exposure or alter formula evidence. The portable mastery payload is version 6; version-5 payloads remain importable and contribute no unit-conversion events.
+
+Keep MCQ question-bank mastery separate from formula mastery and unit-conversion mastery. The Study session summary must not average these unlike domains. See [Multiple-Choice Review](multiple-choice.md).
 
 
 ## Mastery hierarchy display
