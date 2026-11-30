@@ -19,7 +19,7 @@ import { CONSTANTS_DB } from "../src/core/constants_registry.js";
 import { loadAllTopics } from "../src/topics/index.js";
 import { evalLatexMathToNumber, validateStatementLatex } from "./latex_oracle.js";
 import { auditEquationDimensions } from "../src/cas/units/dimensional_analysis.js";
-import { isAnswerCorrect, classifyAnswer, parseAnswerInput } from "../src/ui/problem_view.js";
+import { isAnswerCorrect, classifyAnswer, parseAnswerInput, classifyVariableAnswer } from "../src/ui/problem_view.js";
 import { withSeededRandom, collectSteps, restate, checkStep } from "./matrix_helpers.js";
 
 const cats = getCategories();
@@ -416,4 +416,49 @@ test("constant classification separates exact constants from sampled physical pa
   assert.equal(isGoalEligibleParameter("ambient", {
     ambient: { isConstant: false, goalEligibility: "sampled-only" }
   }, { _sampledParameters: new Set(["ambient"]) }), true);
+});
+
+test("answer input accepts explicit variable labels without changing ordinary numeric parsing", () => {
+  assert.deepEqual(parseAnswerInput("P=65 kPa"), { value: 65, unit: "kPa", variable: "P" });
+  assert.deepEqual(parseAnswerInput("x: 0.65"), { value: 0.65, unit: "", variable: "x" });
+  assert.deepEqual(parseAnswerInput("65 cm"), { value: 65, unit: "cm" });
+});
+
+test("variable-aware partial credit distinguishes required, given, and DAG-only variables", () => {
+  const problem = {
+    varsDb: {
+      target: { symbol: "x", name: "Target length", unit: "m", dimension: DIMENSIONS.LENGTH },
+      required: { symbol: "y", name: "Other required length", unit: "m", dimension: DIMENSIONS.LENGTH },
+      given: { symbol: "g", name: "Given length", unit: "m", dimension: DIMENSIONS.LENGTH },
+      related: { symbol: "z", name: "Related length", unit: "m", dimension: DIMENSIONS.LENGTH }
+    },
+    system: {
+      target: 0.65, required: 65, given: 65, related: 65,
+      _u: { target: "m", required: "m", given: "m", related: "m" },
+      _displaySymbols: { target: "x", required: "y", given: "g", related: "z" }
+    },
+    solution: [{ targetVar: "target" }, { targetVar: "required" }],
+    givens: ["given"],
+    solverRelations: [{ nodes: ["target", "required", "given", "related"] }]
+  };
+  const step = { targetVar: "target" };
+  const tol = 1e-6;
+  const required = classifyVariableAnswer({ variable: "y", value: 65, unit: "m" }, step, problem, tol);
+  const given = classifyVariableAnswer({ variable: "g", value: 65, unit: "m" }, step, problem, tol);
+  const related = classifyVariableAnswer({ variable: "z", value: 65, unit: "m" }, step, problem, tol);
+  const converted = classifyVariableAnswer({ variable: "y", value: 6500, unit: "cm" }, step, problem, tol);
+  assert.equal(required.role, "another-required");
+  assert.equal(given.role, "given");
+  assert.equal(related.role, "dag-connected");
+  assert.ok(required.credit > given.credit && given.credit > related.credit);
+  assert.equal(converted.unitClass, "equivalent-unit");
+  assert.ok(converted.credit < required.credit);
+  assert.equal(classifyVariableAnswer({ variable: "missing", value: 65, unit: "m" }, step, problem, tol), null);
+  assert.equal(classifyVariableAnswer({ variable: "y", value: 64, unit: "m" }, step, problem, tol), null);
+  problem.varsDb.disconnected = { symbol: "q", name: "Unconnected length", unit: "m", dimension: DIMENSIONS.LENGTH };
+  problem.system.disconnected = 65;
+  problem.system._u.disconnected = "m";
+  problem.system._displaySymbols.disconnected = "q";
+  assert.equal(classifyVariableAnswer({ variable: "q", value: 65, unit: "m" }, step, problem, tol), null);
+  assert.equal(classifyVariableAnswer({ variable: "x", value: 0.65, unit: "m" }, step, problem, tol).status, "correct-variable");
 });
