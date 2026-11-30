@@ -211,6 +211,7 @@ export function mergeUnitConversionReplicas(current = {}, incoming = {}) {
 export function appendUnitConversionMasteryAttempt(skillId, success, externalEventId) {
   if (typeof skillId !== "string" || !skillId.trim() || typeof success !== "boolean") return false;
   const replicas = readUnitConversionReplicas();
+  if (!validateUnitConversionReplicas(replicas)) return false;
   const eventKey = typeof externalEventId === "string" && externalEventId.trim()
     ? externalEventId
     : null;
