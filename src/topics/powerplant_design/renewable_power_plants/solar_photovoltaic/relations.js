@@ -37,15 +37,7 @@ export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_M
       name: "Unclipped AC Power after Inverter and System Losses",
       formula: "P_ac_unclipped_i = P_dc_i * eta_inverter * eta_derate",
       canonicalTex: "P_{AC,u,i}=P_{DC,i}\\eta_{inv}f_{derate}",
-      indexed: true,
-      derivation: {
-        title: "Convert the DC array output through the inverter and balance-of-system losses",
-        nodes: [
-          { id: "dc", equationId: "eq_solar_pv_dc_power_sample" },
-          { id: "unclipped", equationId: "eq_solar_pv_unclipped_ac_sample" }
-        ],
-        edges: [{ from: "dc", to: "unclipped", operation: "apply inverter efficiency and balance-of-system derating" }]
-      }
+      indexed: true
     }, { count }),
     defineRelation({
       id: "eq_solar_pv_clipped_ac_sample",
