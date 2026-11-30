@@ -8,7 +8,7 @@ import fs from "node:fs";
 import { deflateRawSync } from "node:zlib";
 import { MCQ_MANIFEST, loadMcqSet } from "../src/mcq/index.js";
 import {
-  buildSessionItems, classifyOptionsGrid, getQuestionMastery,
+  buildSessionItems, restoreSessionItems, McqSourceChangedError, classifyOptionsGrid, getQuestionMastery,
   recordQuestionAttempt, getSetMastery, getSetStats,
   getSetsReviewSummary, selectBatch
 } from "../src/mcq/engine.js";
@@ -135,12 +135,55 @@ export async function runMcqTests() {
   ]);
 
   assert.deepEqual(sample[0].options, ["First", "Second", "A and B", "None"]);
+  assert.deepEqual(sample[0].displayedOptionIndices, [0, 1, 2, 3]);
+  assert.equal(sample[2].displayedOptionIndices[3], 3);
+  assert.equal(typeof sample[1].sourceFingerprint, "string");
   assert.equal(sample[0].answer, "C");
   assert.equal(sample[1].options.length, 4);
   assert.ok(sample[1].options.includes("Correct"));
   assert.equal(sample[2].options[3], "All of the above");
   assert.equal(sample[2].answer, "D");
   assert.equal(sample[3].options.length, 4);
+  assert.equal(sample[3].displayedOptionIndices[3], 5);
+  assert.ok(sample[3].displayedOptionIndices.includes(0));
+
+  const projectionSource = {
+    setId: "projection-test",
+    setTitle: "Projection test",
+    baseUrl: null,
+    item: {
+      id: "q-1",
+      q: "Which option is correct?",
+      options: ["Correct", "Distractor 1", "Distractor 2", "Distractor 3", "Distractor 4", "Distractor 5"],
+      answer: "A"
+    }
+  };
+  const [builtProjectionItem] = buildSessionItems([projectionSource]);
+  const savedProjection = {
+    setId: projectionSource.setId,
+    questionId: projectionSource.item.id,
+    displayedOptionIndices: builtProjectionItem.displayedOptionIndices,
+    sourceFingerprint: builtProjectionItem.sourceFingerprint
+  };
+  const [restoredProjectionItem] = restoreSessionItems([projectionSource], [savedProjection]);
+  assert.deepEqual(restoredProjectionItem.options, builtProjectionItem.options);
+  assert.deepEqual(restoredProjectionItem.displayedOptionIndices, builtProjectionItem.displayedOptionIndices);
+  assert.equal(restoredProjectionItem.answer, builtProjectionItem.answer);
+
+  assert.throws(
+    () => restoreSessionItems([{
+      ...projectionSource,
+      item: { ...projectionSource.item, q: "Changed source question" }
+    }], [savedProjection]),
+    McqSourceChangedError
+  );
+  assert.throws(
+    () => restoreSessionItems([projectionSource], [{
+      ...savedProjection,
+      displayedOptionIndices: [0, 0, 2, 3]
+    }]),
+    TypeError
+  );
   assert.equal(sample[3].options[3], "None of the above");
   assert.ok(sample[3].options.includes("Correct"));
 
