@@ -12,8 +12,7 @@ import {
   buildSessionItems,
   recordQuestionAttempt,
   getQuestionMastery,
-  getSetStats,
-  getSetMastery,
+  getSetsReviewSummary,
   shuffleArray
 } from "../mcq/engine.js";
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
@@ -382,10 +381,12 @@ function renderSetupView(stage) {
   const totalAvail = getTotalAvailableQuestions();
   let totalSeen = 0;
   let weightedMastery = 0;
-  for (const set of activeSets) {
-    const stats = getSetStats(set);
-    totalSeen += stats.seen;
-    weightedMastery += getSetMastery(set) * getSetMax(set);
+  const summaries = getSetsReviewSummary(activeSets);
+  for (let index = 0; index < activeSets.length; index++) {
+    const set = activeSets[index];
+    const summary = summaries[index];
+    totalSeen += summary.seen;
+    weightedMastery += summary.mastery * getSetMax(set);
   }
 
   renderMcqSetupView(stage, {

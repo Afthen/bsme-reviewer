@@ -17,7 +17,8 @@
     "audit:duplicates": "npx jscpd@5.4.3 src/ styles/",
     "audit:dead-code": "npm run gen:registry && npx knip@6.49.0",
     "audit": "npm test && npm run audit:duplicates && npm run audit:dead-code",
-    "bench:baseline": "node scripts/benchmark_generation.js"
+    "bench:baseline": "node scripts/benchmark_generation.js",
+    "bench:app": "node scripts/benchmark_app_hotspots.js"
   },
   "devDependencies": {
     "katex": "0.19.1"

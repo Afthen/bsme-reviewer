@@ -216,6 +216,7 @@ export function recordQuestionAttempt(setId, qId, success) {
  * not reparse the full localStorage projection once per question or statistic.
  */
 export function getSetsReviewSummary(setObjects = []) {
+  if (!Array.isArray(setObjects) || setObjects.length === 0) return [];
   const store = readMcqMasteryStore();
   return setObjects.map(setObj => {
     const questions = setObj?.questions || [];

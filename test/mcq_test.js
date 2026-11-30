@@ -175,6 +175,7 @@ export async function runMcqTests() {
     const set = { id: setId, title: "Calibration", questions: [{ id: 1 }, { id: 2 }] };
     assert.equal(getSetMastery(set), oneCorrect, "Unseen questions must not dilute the practiced-question average");
 
+    assert.deepEqual(getSetsReviewSummary([]), []);
     const summary = getSetsReviewSummary([set])[0];
     assert.deepEqual(summary, {
       id: setId, total: 2, seen: 1, weak: 1, mastery: oneCorrect
