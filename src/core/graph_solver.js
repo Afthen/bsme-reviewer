@@ -77,6 +77,7 @@ export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery
           baseFormula,
           canonicalTex,
           requiredUnits,
+          constraints: activeVariant?.constraints || eq.constraints || [],
           equationTex: isolated.texEquation,
           rhsExpr: isolated.isolatedRhs,
           expectedVal,
