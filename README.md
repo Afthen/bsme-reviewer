@@ -32,6 +32,8 @@ See [Development Workflow](docs/development.md) for commands, tests, repository 
 | [Units and Formulas](docs/units-and-formulas.md) | Unit registry rules, quantity kinds, formula syntax, empirical relations, and source traceability. |
 | [Derivations and Display](docs/derivations-and-display.md) | First-principles derivation graphs and textbook-style mathematical rendering conventions. |
 | [Mastery](docs/mastery.md) | Formula evidence, material-weighted aggregation, problem selection, and practice exposure. |
+| [Constant Classification](docs/constant-classification.md) | Scientific parameter classes, goal eligibility, and sampled physical values. |
+| [Performance Benchmarking](docs/performance-benchmarking.md) | Reproducible CPU benchmarks, profiling procedure, and optimization acceptance. |
 | [Multiple-Choice Review](docs/multiple-choice.md) | MCQ bank layout, imports, persistence, and separation from generated-problem mastery. |
 | [Development Workflow](docs/development.md) | Local setup, commands, AI-assisted inspection, testing, audits, and definition of done. |
 | [Continuous Improvement and Branch Protocol](docs/continuous-improvement-protocol.md) | Session continuity, mandatory conversation logging, branch isolation, CI monitoring, and integration rules. |
