@@ -7,7 +7,7 @@ A browser-based engineering study application with two independent modes:
 
 The generated-problem curriculum focuses on Mechanical Engineering subjects, including Machine Design, HVAC/Air Conditioning, and Powerplant Design. MCQ banks are independent of that topic catalog.
 
-## Quick start
+## 0. Quick start
 
 - **Runtime:** Native browser ES modules; no bundler. KaTeX is loaded from a CDN.
 - **Persistence:** Generated-problem progress and the active session use browser <code>localStorage</code>. Imported MCQ banks use <code>IndexedDB</code>. This is a local browser application, not a server-backed multi-user service.
@@ -36,7 +36,7 @@ Generated registries are derived files. Edit topic leaves or MCQ sets, then rege
 
 ---
 
-## Engineering philosophy
+## 1. Engineering philosophy
 
 The project is built around reusable mathematical and software invariants.
 
@@ -49,7 +49,7 @@ The project is built around reusable mathematical and software invariants.
 
 Avoid hardcoded conversion factors in physical equations, unit-string conditionals, topic-specific solvers for shared algebra problems, and regex checks where AST or rendered-math validation is required.
 
-## Core architecture
+## 2. Core architecture
 
 ### Generated problems
 
@@ -100,7 +100,7 @@ Do not merge MCQ question-bank mastery or architecture into generated-problem fo
 
 ---
 
-## Working with the repository
+## 3. Working with the repository
 
 ### AI-assisted inspection
 
@@ -137,7 +137,7 @@ The command handler in <code>scripts/fulfill_ctx.js</code> is authoritative for 
 
 Partial edits use <code>DIFF path/to/file</code> fences with <code>&lt;&lt;&lt;&lt;</code>, <code>====</code>, and <code>&gt;&gt;&gt;&gt;</code> hunks. Full replacements use a <code>FILE:</code> header; deletions use <code>DELETE:</code>. The patch parser and applier in <code>scripts/lib/</code> define the exact format. Do not claim a patch was applied unless it was actually run and verified.
 
-### Testing and audits
+## 10. Testing and audits
 
 Use Node.js 22.
 
@@ -156,7 +156,7 @@ Use the narrowest relevant test while iterating. Before completion, run <code>np
 
 The test suite covers topic/schema hygiene, algebra and solver behavior, unit conversion, numerical ground truth, derivation rendering, mastery, MCQ behavior, repository context tools, and UI models. The test files and current runner are the authoritative inventory.
 
-## Definition of done
+## 11. Definition of done
 
 Before submitting a change:
 
@@ -170,7 +170,7 @@ Before submitting a change:
 - [ ] README guidance is kept aligned with the implementation.
 - [ ] The commit uses Conventional Commits.
 
-## Commit convention
+## 12. Commit convention
 
 Use <code>type(scope): short description</code>.
 
