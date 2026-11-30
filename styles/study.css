@@ -372,3 +372,117 @@
   flex-wrap: wrap;
   gap: 0.6rem;
 }
+
+.unit-conversion-activity {
+  display: flex;
+  max-width: 48rem;
+  flex-direction: column;
+  gap: 1.2rem;
+  margin: 0 auto;
+}
+
+.unit-conversion-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.unit-conversion-header .activity-eyebrow {
+  margin: 0;
+  color: var(--text-muted, #777);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.unit-conversion-header .activity-title,
+.unit-conversion-header .unit-conversion-instructions {
+  margin: 0;
+}
+
+.unit-conversion-instructions {
+  color: var(--text-muted, #777);
+  line-height: 1.5;
+}
+
+.unit-conversion-prompt {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 1.4rem 1rem;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 0.85rem;
+  background: var(--surface, #fff);
+  font-size: clamp(1.35rem, 4vw, 2rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit-conversion-arrow {
+  padding: 0 0.35rem;
+  color: var(--text-muted, #777);
+}
+
+.unit-conversion-answer-form {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.unit-conversion-answer-label {
+  display: flex;
+  min-width: min(100%, 14rem);
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.unit-conversion-answer-input {
+  min-height: 3rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border-color, #bbb);
+  border-radius: 0.6rem;
+  background: var(--surface, #fff);
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit-conversion-check {
+  min-height: 3rem;
+}
+
+.unit-conversion-feedback {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.unit-conversion-feedback.is-correct {
+  color: var(--success-color, #39845b);
+  font-weight: 600;
+}
+
+.unit-conversion-solution {
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 0.7rem;
+  background: var(--surface, #fff);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .unit-conversion-answer-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .unit-conversion-check {
+    width: 100%;
+  }
+}
