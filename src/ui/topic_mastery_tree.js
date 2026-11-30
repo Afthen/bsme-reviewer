@@ -153,7 +153,8 @@ export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
  */
 export function sortTopicMasteryTree(tree = [], summaries = new Map()) {
   const scoreOf = node => {
-    const score = summaries.get(node.id)?.score;
+    const summary = summaries.get(node.id);
+    const score = summary?.hasEvidence ? summary.observedScore : 0;
     return Number.isFinite(score) ? score : 0;
   };
   const compareText = (left, right) => {
@@ -180,9 +181,8 @@ export function sortTopicMasteryTree(tree = [], summaries = new Map()) {
 }
 
 function nodeIsExpanded(node) {
-  if (expandedNodes.has(node.id)) return true;
   if (collapsedNodes.has(node.id)) return false;
-  return node.type !== "topic";
+  return expandedNodes.has(node.id);
 }
 
 function setNodeExpanded(node, expanded) {
@@ -287,20 +287,15 @@ export function renderTopicMasteryTree(container, options = {}) {
 
     const percentage = document.createElement("span");
     percentage.className = "topic-mastery-percentage";
-    percentage.textContent = node.type === "formula"
-      ? (summary.hasEvidence ? `${Math.round(summary.score * 100)}%` : "—")
-      : (summary.total > 0
-        ? (summary.hasEvidence
-          ? `${Math.round(summary.score * 100)}% est / ${Math.round(summary.observedScore * 100)}% obs · ${summary.observed}/${summary.total}`
-          : `— · 0/${summary.total}`)
-        : "—");
-    percentage.title = node.type === "formula"
-      ? (summary.hasEvidence
-        ? `${Math.round(summary.score * 100)}% posterior estimate from ${summary.attempts ?? "some"} retained observations`
-        : "Not yet assessed; neutral prior is not shown as demonstrated mastery")
-      : (summary.total > 0
-        ? `Estimated mastery: ${Math.round(summary.score * 100)}%. Evidence-backed mastery: ${summary.hasEvidence ? `${Math.round(summary.observedScore * 100)}%` : "not yet assessed"}. ${summary.observed} of ${summary.total} formulas have retained evidence. The estimate includes neutral priors for unassessed formulas.`
-        : "No formula material");
+    const displayScore = summary.hasEvidence ? summary.observedScore : null;
+    percentage.textContent = displayScore === null
+      ? (node.type === "formula" ? "—" : (summary.total > 0 ? `— · 0/${summary.total}` : "—"))
+      : (node.type === "formula"
+        ? `${Math.round(displayScore * 100)}%`
+        : `${Math.round(displayScore * 100)}% · ${summary.observed}/${summary.total}`);
+    percentage.title = displayScore === null
+      ? "No retained answer evidence yet"
+      : `Evidence-backed mastery: ${Math.round(displayScore * 100)}%, weighted across ${summary.observed} of ${summary.total} assessed formula identities. Unassessed formulas are not treated as demonstrated mastery.`;
     row.appendChild(percentage);
     wrapper.appendChild(row);
 
@@ -310,9 +305,10 @@ export function renderTopicMasteryTree(container, options = {}) {
       bar.style.marginLeft = `${(depth + 1) * 0.62 + 1.35}rem`;
       const fill = document.createElement("div");
       fill.className = "topic-mastery-bar-fill";
-      fill.style.width = `${summary.score * 100}%`;
+      const displayScore = summary.hasEvidence ? summary.observedScore : 0;
+      fill.style.width = `${displayScore * 100}%`;
       fill.style.background = summary.hasEvidence
-        ? getOklabMasteryColor(summary.score)
+        ? getOklabMasteryColor(displayScore)
         : "var(--border-subtle)";
       bar.appendChild(fill);
       wrapper.appendChild(bar);

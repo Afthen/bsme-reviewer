@@ -60,8 +60,11 @@ The command handler in `scripts/fulfill_ctx.js` is authoritative for directive s
 2. **Understand the contract:** Inspect related topic data, shared registries, call sites, and tests. Use specialized diagnostics only when they help distinguish likely causes.
 3. **Design before coding:** Establish the root cause, invariant, affected modules, and regression test. Stay in planning mode until implementation is explicitly authorized.
 4. **Patch the actual source:** Read the exact target before constructing a patch. The context tool inspects; it does not modify files.
-5. **Test proportionally:** Run targeted tests during iteration, then the full test suite and relevant audits before declaring completion.
-6. **Report accurately:** State what changed, which tests and audits ran, their results, and anything not verified.
+5. **Iterate with targeted tests only:** While implementation is in progress, run only the narrowest relevant tests. Do not run the full suite during ordinary iteration.
+6. **Full verification only at completion:** Once implementation is believed complete, run the full test suite and required repository audits.
+7. **Return to targeted iteration on failure:** If full verification fails, diagnose with targeted tests, fix the root cause, and rerun full verification only after the fixes are complete. Repeat until all required checks are green.
+8. **Re-read documentation before every commit:** Immediately before committing, re-read the README, Engineering Philosophy, Development Workflow, and all affected subsystem documentation. Check the final diff against those rules.
+9. **Report accurately:** State what changed, which tests and audits ran, their results, and anything not verified.
 
 Partial edits use `DIFF path/to/file` fences with `<<<<`, `====`, and `>>>>` hunks. Full replacements use a `FILE:` header; deletions use `DELETE:`. The patch parser and applier in `scripts/lib/` define the exact format. Do not claim a patch was applied unless it was actually run and verified.
 
@@ -90,7 +93,9 @@ The test suite covers topic/schema hygiene, algebra and solver behavior, unit co
 - [ ] New or changed equations, units, schemas, and topic metadata follow the documented rules.
 - [ ] Ground truth remains independent of the solver.
 - [ ] Relevant regression tests are added or updated.
-- [ ] Targeted tests pass; the full test suite passes before completion.
+- [ ] Targeted tests pass during iteration; full verification passes after implementation is complete.
+- [ ] If full verification failed, targeted iteration resumed before the final full run.
+- [ ] The README and relevant documentation were re-read immediately before each commit.
 - [ ] No tests are skipped, weakened, or removed to obtain a green run.
 - [ ] No dead code or avoidable duplication is introduced.
 - [ ] Documentation remains aligned with implementation.
