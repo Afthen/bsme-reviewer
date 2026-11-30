@@ -1,10 +1,10 @@
-.problem-header h2 { font-size: 1.35rem; font-weight: 600; margin-bottom: 0.75rem; color: #fff; }
+.problem-header h2 { font-size: 1.35rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--text); }
 
 .problem-statement,
 .solution-text,
 .solution-summary {
   font-size: var(--font-base);
-  color: #d1d2d5;
+  color: var(--text-muted);
   line-height: 1.7;
 }
 
@@ -46,9 +46,9 @@
 
 .step-input-wrap { display: flex; align-items: center; padding: 2px; }
 .step-ans-input {
-  background: #141517;
+  background: var(--panel);
   border: 1.5px solid var(--border);
-  color: #fff;
+  color: var(--text);
   font-size: var(--font-base);
   font-weight: 500;
   padding: 0.35rem 0.8rem;
@@ -100,7 +100,7 @@ input[type="number"]::-webkit-inner-spin-button {
   display: none;
   flex-direction: column;
   gap: 0.6rem;
-  background: #17181a;
+  background: var(--panel);
 }
 .solution-item.open .solution-body { display: flex; }
 .solution-math-display {
@@ -132,17 +132,17 @@ input[type="number"]::-webkit-inner-spin-button {
   margin-top: 0.5rem;
 }
 .btn-generate-next {
-  background: #25272c;
-  border: 1px solid #3b3e45;
+  background: var(--card);
+  border: 1px solid var(--border);
   padding: 0.5rem 1.1rem;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--text);
   border-radius: 4px;
   cursor: pointer;
   transition: background 0.15s;
 }
-.btn-generate-next:hover { background: #33363d; border-color: #4b505a; }
+.btn-generate-next:hover { background: var(--card-hover); border-color: var(--border); }
 
 .interactive-var {
   display: inline-block;
