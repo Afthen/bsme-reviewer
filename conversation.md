@@ -857,3 +857,12 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - PR #55 full job #46392464586: npm test completed with **737 passed / 0 failed** in 243.95s. jscpd completed over 323 files with 53 clone pairs / 582 duplicated lines (1.59%); the audit then invoked Knip. Workflow API still reported the full job in progress, so do not claim full audit success until terminal completion is observed. Targeted job passed.
 - PR #66 latest head `24e9e1802f61da462f8851d0ce1fb4d1fc6ce0d0` targeted job passed in #46392727883; full was skipped because its inherited workflow only runs full verification on ready_for_review. Toggled draft -> ready_for_review to trigger exact-head full run #46393202812 (queued at last check).
 - PR #55's source/test changes have not yet been merged; its explicit current-main sync head is `1f69db99b92c20d50e4c38dcbf48e282596d7eae` and PR reports mergeable true. Merge only after full audit terminal success.
+
+
+## ASME shaft design stack merged — 2026-11-30
+
+- PR #55 exact head `1f69db99b92c20d50e4c38dcbf48e282596d7eae` passed targeted and full verification in #46392464586. Full audit reported 737 tests passed / 0 failed, jscpd 323 files with 53 clones / 582 duplicated lines (1.59%), and the audit job completed successfully (including Knip).
+- PR #55 was merged with a merge commit to preserve downstream stack ancestry: `e19317adfa5e8f2ae3d1ecf18eb7dc670b5f7f4d`.
+- Main is now `e19317adfa5e8f2ae3d1ecf18eb7dc670b5f7f4d`; post-merge workflows: #46393403058 pending/pending; #46393403068 pending/pending.
+- Next dependency in the shaft stack is PR #56 (shaft fatigue canonical-SI). Retarget it to main, explicitly reconcile shared tests with current main if needed, trigger fresh exact-head validation, and preserve ancestry for PR #57 and later #59/#60.
+- PR #66 exact-head full workflow #46393202812 was in progress at last check after ready_for_review trigger; continue monitoring its full audit.
