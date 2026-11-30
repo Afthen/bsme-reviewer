@@ -53,6 +53,15 @@ export const THICK_WALLED_CYLINDERS_VARS_DB = Object.freeze({
     aliases: ["Inner Bore Maximum Shear Stress", "Maximum Shear Stress at Bore"]
   },
   "E": STRESS_BASE_VARS.E,
+  "nu": {
+    name: "Poisson's Ratio",
+    symbol: "\\nu",
+    dimension: DIMENSIONS.DIMENSIONLESS,
+    unit: "dimless",
+    nameAliases: ["Poisson's Ratio"],
+    symbolAliases: ["\\nu"],
+    aliases: ["Poisson's Ratio"]
+  },
   "u_o": {
     name: "Outer Surface Radial Displacement",
     symbol: "u_o",
