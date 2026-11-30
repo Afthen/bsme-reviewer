@@ -643,17 +643,78 @@ test("Whole-plant energy balance accepts independent SI rates and solves exactly
   }), /Auxiliary power must be less/);
 });
 
-test("PV and wind outputs respect their physical conversion bounds", async () => {
-  const solar=(await loadTopic("powerplant_design_solar_photovoltaic")).createSystem({sys:"SI"});
-  assert.ok(solar.P_dc>solar.P_ac && solar.P_ac>0);
-  assert.ok(Math.abs(solar.P_dc-solar.G_solar*solar.A_array*solar.eta_module)<1e-12);
-  assert.ok(Math.abs(solar.E_gen-solar.P_ac*solar.t_sun)<1e-12);
+test("PV profile conversion, inverter clipping, and energy yield reconcile", async () => {
+  const topic = await loadTopic("powerplant_design_solar_photovoltaic");
+  for (const sys of ["SI", "US"]) {
+    const state = topic.createSystem({ sys });
+    assert.ok(state.P_dc > state.P_ac && state.P_ac > 0);
+    assert.ok(Math.abs(state.P_dc - state.G_solar * state.A_array * state.eta_module) < 1e-12);
+    assert.ok(state.P_ac <= state.P_ac_rated + 1e-10);
+    assert.ok(state.P_avg > 0 && state.CF > 0 && state.CF <= 1);
+    assert.ok(state.H_solar > 0 && state.E_solar_incident > state.E_gen);
+    const profile = Array.from({ length: state.N_intervals + 1 }, (_, i) => state["P_ac_" + (i + 1)]);
+    assert.ok(Math.abs(state.E_gen - integrateUniform(profile, state.dt, "simpson_1_3")) < Math.abs(state.E_gen) * 1e-10);
+    assert.ok(Math.abs(state.P_avg - state.E_gen / state.t_sun) < 1e-12);
+    assert.ok(Math.abs(state.CF - state.E_gen / state.E_rated) < 1e-12);
+    for (let i = 1; i <= state.N_intervals + 1; i++) {
+      assert.ok(state["P_ac_" + i] <= state.P_ac_rated + 1e-10);
+      assert.ok(state["f_clip_" + i] > 0 && state["f_clip_" + i] <= 1);
+    }
+  }
 
-  const wind=(await loadTopic("powerplant_design_wind_powerplant")).createSystem({sys:"SI"});
-  assert.ok(wind.P_wind>wind.P_shaft && wind.P_shaft>wind.P_e);
-  assert.ok(wind.C_p<=16/27);
-  assert.ok(wind.CF>0 && wind.CF<1);
-  assert.ok(Math.abs(wind.P_wind-0.5*wind.rho_air*wind.A_rotor*wind.V_wind**3)<1e-8);
+  const wind = (await loadTopic("powerplant_design_wind_powerplant")).createSystem({ sys: "SI" });
+  assert.ok(wind.P_wind > wind.P_shaft && wind.P_shaft > wind.P_e);
+  assert.ok(wind.C_p <= 16 / 27);
+  assert.ok(wind.CF > 0 && wind.CF < 1);
+  assert.ok(Math.abs(wind.P_wind - 0.5 * wind.rho_air * wind.A_rotor * wind.V_wind ** 3) < 1e-8);
+});
+
+test("PV arbitrary irradiance profiles integrate with every supported quadrature rule", async () => {
+  const topic = await loadTopic("powerplant_design_solar_photovoltaic");
+  const count = commonQuadratureIntervalMultiple();
+  const samples = Array.from({ length: count + 1 }, (_, i) =>
+    Math.max(0, 0.9 * Math.sin(Math.PI * i / count)) ** 1.2
+  );
+  for (const method of Object.keys(QUADRATURE_RULES)) {
+    const instance = topic.instantiate(count, method);
+    for (const sys of ["SI", "US"]) {
+      const state = instance.createSystem({
+        sys,
+        irradianceSamples: samples,
+        timeStep: 0.25,
+        arrayArea: 125,
+        moduleEfficiency: 0.21,
+        inverterEfficiency: 0.96,
+        derateFactor: 0.93,
+        inverterRatedPower: 15
+      });
+      const ac = Array.from({ length: count + 1 }, (_, i) => state["P_ac_" + (i + 1)]);
+      const irradiance = Array.from({ length: count + 1 }, (_, i) => state["G_" + (i + 1)]);
+      assert.ok(Math.abs(state.E_gen - integrateUniform(ac, state.dt, method)) < Math.abs(state.E_gen) * 1e-10);
+      assert.ok(Math.abs(state.H_solar - integrateUniform(irradiance, state.dt, method)) < Math.abs(state.H_solar) * 1e-10);
+      assert.ok(Math.abs(state.E_gen - state.P_avg * state.t_sun) < Math.abs(state.E_gen) * 1e-10);
+      assert.ok(Math.abs(state.E_rated - state.P_ac_rated * state.t_sun) < Math.abs(state.E_rated) * 1e-10);
+      assert.ok(state.CF > 0 && state.CF <= 1);
+      for (let i = 1; i <= count + 1; i++) {
+        assert.ok(state["P_ac_" + i] <= state.P_ac_rated + 1e-9);
+        assert.ok(state["f_clip_" + i] > 0 && state["f_clip_" + i] <= 1);
+      }
+    }
+  }
+});
+
+test("PV rejects malformed irradiance profiles and nonphysical system inputs", async () => {
+  const topic = await loadTopic("powerplant_design_solar_photovoltaic");
+  const create = options => topic.createSystem({ sys: "SI", ...options });
+  assert.throws(() => create({ irradianceSamples: [0, 0.2] }), TypeError);
+  assert.throws(() => create({ irradianceSamples: Array(13).fill(-0.1) }), RangeError);
+  assert.throws(() => create({ irradianceSamples: Array(13).fill(0) }), RangeError);
+  assert.throws(() => create({ timeStep: 0 }), RangeError);
+  assert.throws(() => create({ arrayArea: 0 }), RangeError);
+  assert.throws(() => create({ moduleEfficiency: 1.1 }), RangeError);
+  assert.throws(() => create({ inverterEfficiency: 0 }), RangeError);
+  assert.throws(() => create({ derateFactor: 1.2 }), RangeError);
+  assert.throws(() => create({ inverterRatedPower: -1 }), RangeError);
 });
 
 test("Flat-plate solar collector heat balance and lecture radiation examples reconcile", async () => {
