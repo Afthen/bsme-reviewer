@@ -247,7 +247,7 @@ test("overhung shaft scenarios normalize to SI before strength, rigidity, and dy
     const tolerance = Math.max(1e-9, Math.abs(expected) * 1e-9);
     assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: expected ${expected}, received ${actual}`);
   };
-  close(convertUnitValue(us.m, "lb_m", "kg"), 260, "US rotor mass input");
+  close(convertUnitValue(us.m, "lb_m", "kg"), convertUnitValue(260, "lb_m", "kg"), "US rotor mass input");
   close(convertUnitValue(us.L, "in", "mm"), convertUnitValue(20, "in", "mm"), "US bearing span input");
   close(convertUnitValue(us.T, "lb_f-in", "N-m"), convertUnitValue(3500, "lb_f-in", "N-m"), "US torque input");
 
