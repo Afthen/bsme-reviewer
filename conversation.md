@@ -9,8 +9,8 @@
 - Quiz-bee handout source: `pending-aggregates-quiz-bee`.
 - The handout branch is read-only for engineering work. Read and reference its files, but do not commit to it, alter its history, or merge it.
 - Engineering work happens on dedicated branches and is proposed through separate PRs targeting `main`.
-- This conversation branch contains this file only as the ongoing report, decision, and handoff archive. Do not merge it.
-- Keep reports here detailed; chat responses should be concise summaries, completed non-question items, and a notification/link that this file was updated.
+- This branch contains exactly two project files: `conversation.md` (durable findings, decisions, engineering log, and handoffs) and `TASKS.md` (task intake, priorities, statuses, blockers, and user answers). Do not add source code or other general documentation here; never merge the branch.
+- Route all project communications through these two files. Do not use the ChatGPT chat interface for progress, status, milestone, decision, or blocking-question messages.
 - Treat the work as a long-horizon maintenance programme. Make incremental, reviewable changes; do not perform broad speculative rewrites.
 - During implementation, run only relevant targeted tests. Run full tests and repository-wide audits at meaningful completion points.
 - Preserve independent topic definitions where their engineering assumptions or physical regimes genuinely differ. Refactor avoidable repeated scaffolding and common behavior.
@@ -21,7 +21,7 @@
 2. Modernize GitHub Actions to action releases that natively use/support Node.js 24. Do not rely on GitHub's forced runtime transition as the compatibility plan.
 3. Dark mode should be substantially darker: target a near-black main background around 5–10% luminance (initial palette exploration: `#0D0D0D` to `#1A1A1A`), with clearly differentiated surfaces and readable contrast.
 4. Use `pending-aggregates-quiz-bee` as a read-only source for quiz-bee handouts; it may be consulted when curriculum coverage is relevant. Do not merge this branch.
-5. Keep this conversation branch and its PR unmerged.
+5. Keep this archive/task-board branch and its PR unmerged; it must contain only `conversation.md` and `TASKS.md`.
 
 ## Consolidated repository and early engineering history (2026-11-30)
 
@@ -1150,3 +1150,11 @@ Continue the unified-study architecture design before the whole-app optimization
 - Active session controls are Pause/Resume, Skip, Finish. Equation Selection uses a searchable/grouped candidate list, ordered selection tray, tap-to-add/remove, Up/Down reorder, immediate typed applicability feedback, undo, and clear complete/incomplete/irrelevant state. No drag-only interaction or reference-solution/numeric leakage.
 - Session summary groups metrics by activity type, shows skipped/unfinished activities and active duration, links to separate mastery views, and never creates a combined accuracy/mastery percentage. Added keyboard/accessibility requirements.
 - Task-board commit: `b42b0c63db55fe453fb82070674fc4bfb33a6b78`.
+
+## Process correction — immediate inbox polling at every task boundary (2026-11-30)
+
+- The user reiterated that `QUEUE: SYNC` must trigger an inbox check immediately after the currently executing micro-task, not after its parent task, phase, test, or CI run. More generally, check `## User task inbox` after every completed micro-task or task, whether or not a `QUEUE: SYNC` commit was observed.
+- If tests/CI are running when a micro-task ends, leave them running and inspect/process the inbox immediately; continue with independent queued work when safe. Never wait for verification completion before checking the inbox. Do not start another micro-task before processing a `QUEUE: SYNC` signal.
+- Updated canonical rules on `main`: `docs/continuous-improvement-protocol.md` commit `4d6429a185990184ebdef64e55967fee5069753f`; `docs/development.md` commit `3aa4c50116dbe08563d9302ef9e932da62f39b88`. Documentation-only; no tests required.
+- Re-read `## User task inbox` after applying the current CI-003 answer and process changes; it is empty as of the latest check.
+- Condensation pass: corrected this archive's opening operating model to identify both allowed files (`conversation.md`, `TASKS.md`) and to route project communications exclusively through them. The early repository/PR history is already aggregated in the opening consolidated-history section; preserve later milestone-specific verification details rather than flattening evidence needed for audit.
