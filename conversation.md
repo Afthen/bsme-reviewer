@@ -434,3 +434,13 @@ This correction aligns the workflow with the existing policy of focused iteratio
 #### PR #57 full verification
 
 - Final stacked-head full verification run 46367497435 is in progress after the successful targeted run 46366910332 (5 passed / 0 failed).
+
+
+### PR #59 — Overhung shaft canonical SI projection
+
+- PR: https://github.com/Afthen/bsme-reviewer/pull/59
+- Branch: `refactor/shafting-overhung-si`, stacked on PR #57.
+- Normalizes each scenario's own mass, geometry, gravity, material, torque, and allowable-deflection inputs to SI before evaluating the strength, rigidity, and critical-speed equations.
+- Projects the completed state to SI/US output with `projectTopicSystem`.
+- Adds contract checks for source inputs, unit maps, projected weight, section properties, and tip deflection.
+- Final-head targeted workflow run 46367907342 is queued/in progress; no result is claimed yet.
