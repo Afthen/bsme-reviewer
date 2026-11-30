@@ -556,3 +556,46 @@ The user authorized adding the following work alongside all current engineering 
 - jscpd: 322 files, 53 clone pairs, 558 duplicated lines (1.53%).
 - Knip completed successfully.
 - PR #60 remains open and unmerged; the torsional-vibration canonical SI refactor is fully validated on the current head.
+
+
+### Validated PR dependency graph and next decision
+
+All current PRs remain open and unmerged. Current dependency chain:
+
+- PR #51 — Node 24-native CI and dark theme (main-based).
+- PR #54 — continuous-work and branch-isolation documentation (main-based).
+- PR #52 — shared topic system projection and seven SI/US repairs (main-based; CI trigger/concurrency policy included).
+- PR #53 — thin-walled pressure vessels (based on #52).
+- PR #55 — ASME shaft design (based on #53).
+- PR #56 — shaft fatigue design (based on #55).
+- PR #57 — ASME shells/heads and thick-walled cylinders (based on #56).
+- PR #59 — overhung shaft design (based on #57).
+- PR #60 — torsional vibration (based on #59).
+- PR #58 — shared SI/US relation-unit helper (based on #52; independent of the pressure-vessel/shafting stack).
+- PR #50 — conversation archive only; must remain unmerged.
+
+The read-only `pending-aggregates-quiz-bee` branch remains separate with 35 PDF files only and must not be merged or modified.
+
+#### Validation state
+
+- PR #51: full verification passed (721 / 0); action manifests checked for native Node 24.
+- PR #52: full verification passed (722 / 0); Knip and duplication audit passed.
+- PR #53: final stacked full verification passed (722 / 0).
+- PR #55: final stacked full verification passed (723 / 0).
+- PR #56: final stacked full verification passed (724 / 0).
+- PR #57: final stacked full verification passed (726 / 0).
+- PR #58: full verification passed (723 / 0); duplication audit improved against PR #52 baseline.
+- PR #59: final stacked full verification passed (727 / 0).
+- PR #60: final stacked full verification passed (728 / 0).
+- PR #54: documentation-only workflow succeeded; PR #50 archive updates also pass their workflow.
+
+#### Remaining refactor candidates
+
+- Shafting rigidity/deflection and static combined-strength modules.
+- Remaining cooling tower/dryer and helical-gear SI/US branches where input assumptions can be normalized without changing their intended scenarios.
+- UI duplication families (MCQ exam/study, timer, problem view, unit card/dial).
+- CAS AST overlap only after proving the grammars can safely share traversal primitives.
+
+#### Merge sequencing note
+
+If the user authorizes merging, PR #51 and PR #54 can be considered independently; merge PR #52 only after deciding how to incorporate PR #51's Node 24 workflow changes, then merge the stacked chain in dependency order (#53, #55, #56, #57, #59, #60). PR #58 can follow #52 independently. PR #50 and the handout branch remain excluded. After each authorized merge, run full tests and repository audit on the resulting target branch before reporting that PR as a completed milestone.
