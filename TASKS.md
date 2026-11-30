@@ -35,7 +35,7 @@ _Empty — latest batch processed 2026-12-01._
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
 ## Waiting
-- **CI-021:** PR #104 `classroom/ui-performance`, exact head `951dc599`; targeted suite #46530528487 passed (476/0), browser benchmark #46530528310 passed, exact-head distributed full verification #46530726251 running. Post-merge main CI and Pages deployment remain required.
+- None.
 ## Blocked
 - None.
 
