@@ -94,6 +94,30 @@ function discoverUnitPairsWithPrecomputedBags() {
   return { unitCount: descriptors.length, pairs };
 }
 
+function makeUnitConversionReplicas(skillCount, eventsPerSkill) {
+  const deviceId = "benchmark-unit-device";
+  const skills = {};
+  let revision = 0;
+  for (let skillIndex = 0; skillIndex < skillCount; skillIndex++) {
+    const skillId = `dimension-${skillIndex}::linear`;
+    const events = [];
+    for (let index = 0; index < eventsPerSkill; index++) {
+      revision++;
+      events.push({
+        id: `${deviceId}:${revision}`,
+        deviceId,
+        revision,
+        causal: revision === 1 ? {} : { [deviceId]: revision - 1 },
+        externalEventId: `${deviceId}:event:${revision}`,
+        success: index % 3 !== 0,
+        timestamp: revision
+      });
+    }
+    skills[skillId] = { events };
+  }
+  return { [deviceId]: { revision, skills } };
+}
+
 async function timedAsync(fn) {
   const start = performance.now();
   const value = await fn();
