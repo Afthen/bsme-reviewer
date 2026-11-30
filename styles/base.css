@@ -23,6 +23,7 @@
   --accent-surface: rgba(167, 199, 255, 0.12);
   --button-primary-bg: #a7c7ff;
   --button-primary-text: #0d0d0d;
+  --danger-contrast-text: #0d0d0d;
   --font-base: 0.95rem;
   color-scheme: dark;
 }
@@ -52,6 +53,7 @@
   --accent-surface: #eaf1fb;
   --button-primary-bg: #2456a6;
   --button-primary-text: #ffffff;
+  --danger-contrast-text: #ffffff;
   color-scheme: light;
 }
 
