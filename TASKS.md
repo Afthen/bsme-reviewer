@@ -32,7 +32,7 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 
 
 
-### CI-003 architecture decomposition (planning only; no implementation authorized yet)
+### CI-003 architecture decomposition (implementation authorized; 2026-11-30)
 
 **Portfolio objective:** one cohesive student-facing study experience that can interleave generated numerical problems, MCQ, and equation-selection exercises without collapsing their domain-specific engines or mastery evidence.
 
@@ -46,7 +46,7 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 - Build a problem graph from the same topic schema/equation inventory and reachable target selection as problem generation.
 - Present givens + required target(s), then ask the student to choose and order equations/relations needed to reach the target; no numeric solving is required.
 - Validate applicability and dependency order against graph reachability, not a hardcoded answer list. Investigate how to accept multiple mathematically valid paths without rewarding irrelevant/redundant equations.
-- The user selected weighted contribution to formula mastery (option B). Equation-selection outcomes must contribute fractional evidence to the existing canonical formula identities; the evidence weight is now set to phi(-2); the proportional material-work exposure factor remains to be confirmed.
+- The user selected weighted contribution to formula mastery (option B). Equation-selection outcomes contribute fractional evidence to canonical formula identities at `phi(-2)`; the associated material-work/decay exposure is also `phi(-2)`. Direct numerical problem-solving remains weight 1.
 
 **Workstream C — Fast student configuration**
 - Keep the first-run path to a few taps: choose scope, choose a session style/preset, choose length, start.
@@ -56,7 +56,7 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 **Design defaults resolved from existing product direction (no user question needed):**
 1. Scheduling: support both fixed user-selected recipes and adaptive ordering; fixed/preset ordering is the default, adaptive sequencing is opt-in and bounded by the user's selected activity weights.
 2. Equation-selection grading: accept any valid dependency-correct graph path that reaches the target; reject irrelevant/redundant equations. Do not grade against only the solver's deterministic reference chain.
-3. Mastery domains: keep MCQ mastery separate from formula mastery. The user selected weighted formula-mastery contribution for equation selection (B); its evidence weight is phi(-2); whether its material-work exposure uses the same factor is the remaining blocker.
+3. Mastery domains: keep MCQ mastery separate from formula mastery. The user selected weighted formula-mastery contribution for equation selection (B); both evidence and material-work/decay exposure use `phi(-2)`, while direct numerical problem solving remains weight 1.
 4. Scope: default to the already-selected topic leaves and MCQ banks, with fast per-activity include/exclude controls.
 5. MCQ granularity: short MCQ blocks are the initial mixed-session unit; per-question interleaving can be added later without changing the session contract.
 6. Equation-selection UX: ordered tap-to-add/remove with simple reorder controls; immediate applicability feedback; defer full solution reveal until request/completion.
@@ -104,7 +104,7 @@ The user's explicit sequence is **1 → 2 → 5 → 4 → 3**. Preserve this ord
 - Mixed-practice granularity: short MCQ blocks are the initial activity unit; per-question interleaving is deferred.
 - Equation-selection interaction: ordered tap-to-add/remove with simple reorder controls, not drag-only; immediate applicability feedback, with full solution withheld until requested/completion.
 - Session scheduling: fixed recipes/user sequences by default; optional adaptive ordering constrained by the user's chosen activity weights.
-- Mastery: MCQ remains separate; equation-selection contributes fractional evidence to formula mastery under the user's B decision. The precise evidence/exposure fraction remains blocked.
+- Mastery: MCQ remains separate; equation-selection contributes fractional formula evidence and proportional work/decay exposure at `phi(-2)` under the user's B decision.
 - Presets: Balanced Mix, Problem Focus, MCQ Focus, Equation Selection, and customizable recipe are candidates. A recall → equation choice → numerical application lesson sequence may be offered as an optional editable preset, not a mandatory learning path.
 - No further user decision is needed on these UX defaults before implementation; implementation still awaits the explicit mastery-weight decision and completion of the design exit criteria.
 
@@ -309,18 +309,18 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 - Persist at meaningful state transitions and answer checkpoints. For any evidence-bearing activity that can be replayed after interruption, use idempotent evidence event IDs so persistence ordering cannot duplicate or lose evidence.
 - For every evidence-bearing action, checkpoint a pending evidence event (stable ID + payload) before applying mastery; apply it through the idempotent API; then mark it applied in the activity snapshot. On restore, replay pending events with the same IDs. Completion result and cursor advancement should be one atomic session-envelope write; duplicate adapter completion callbacks are ignored by activity ID.
 
-### CI-003 implementation phase map (planning only; do not start code until design decision/authorization is complete)
+### CI-003 implementation phase map (authorized; implementation sequencing and exit gates)
 
 | Phase | Deliverable | Dependencies | Exit gate |
 |---|---|---|---|
 | 1. Equation exercise core | Generation profile, public terminal goal, terminal-only prompt, pure alternate-path validator | Topic/problem generator contracts | Targeted graph/generation tests prove minimum depth, no fading, exact visible givens, alternate valid paths |
-| 2. Weighted mastery | Named equation-selection evidence API, phi(-2) success/failure mass, approved work factor, source attribution, idempotency | User's work-exposure answer | Targeted mastery/replica/import tests prove weighted evidence, work clock, dedupe, v5 compatibility |
+| 2. Weighted mastery | Named equation-selection evidence API, phi(-2) success/failure mass and work exposure, source attribution, idempotency | Approved policy (complete) | Targeted mastery/replica/import tests prove weighted evidence, work clock, dedupe, v5 compatibility |
 | 3. Session core | Pure plan/recipe materializer, seeded queue, cursor transitions, versioned persistence/recovery | Adapter/result contracts | Deterministic scheduler, exact quotas, pause/resume/skip/early-end, corrupt/missing state tests |
 | 4. Activity adapters | Problem namespace + bundle reuse; MCQ block callback/state restore/fingerprints; equation-selection state adapter | Phases 1–3 interfaces | Adapter lifecycle, exactly-once completion/evidence, no standalone regressions |
 | 5. Study shell and UX | Third Study mode, setup/presets/rounds, progress/transition/summary, selector/pool scope management | Phase 4 adapters | Mobile/keyboard acceptance, few-tap setup, correct mode restore, separate mastery summaries |
 | 6. Integration hardening | Cross-activity resume, deleted-source recovery, full standalone regression, docs alignment | Phase 5 | Full repository audit on exact PR head; then normal PR/main verification protocol |
 
-**Parallelization opportunity after authorization:** Phase 1 equation graph/generation work, Phase 3 pure scheduler/state work, and Phase 2 mastery work can be isolated on separate branches once the exposure policy is decided. Phase 4 adapters can be split by MCQ vs problem/equation files; avoid concurrent edits to `app.js`/shared shell. Phase 5 integrates after adapter contracts stabilize. Each PR gets its own final full verification; independent PR verifications may run concurrently, and merges follow the documented exact-head green rule.
+**Parallelization opportunity:** Phase 1 equation graph/generation work, Phase 3 pure scheduler/state work, and Phase 2 mastery work can be isolated on separate branches now that the exposure policy is decided. Phase 4 adapters can be split by MCQ vs problem/equation files; avoid concurrent edits to `app.js`/shared shell. Phase 5 integrates after adapter contracts stabilize. Each PR gets its own final full verification; independent PR verifications may run concurrently, and merges follow the documented exact-head green rule.
 
 **Design exit additions**
 - Prove exactly-once or explicitly documented at-most-once evidence behavior across refresh/crash boundaries for MCQ and equation-selection activities.
@@ -337,19 +337,19 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 - Formula mastery is aggregate-counter based rather than event-log based. For equation-selection and resumable Study problem attempts, add an optional per-record processed-event-ID ledger in the device replica, check it before advancing the work clock, and preserve it through replica export/import. Session state is local-only, so device-scoped IDs avoid cross-device session collisions. Keep the ledger additive for older v5 snapshots and validate its shape.
 - The current taxonomy test asserts an exact key set for the legacy flat `readMasteryStore()` record (`attempts/failures/lastWork/partialAttempts/successes`). Preserve that compatibility projection: keep event IDs and equation-selection source counters in the v5 replica records, expose source totals through `getMasteryDetails`, and do not add them to the legacy flat record unless the test/contract is deliberately revised.
 - Do not deduplicate by activity ID alone if the same formula can be attempted more than once within a single activity; include a submission-attempt identity and canonical formula key in the event ID. A retry after correction is a new attempt; a refresh replay of the same submitted attempt reuses the original ID.
-- The approved evidence fraction should also determine its material-work exposure fraction unless the user explicitly chooses otherwise.
+- The approved evidence fraction also determines its material-work exposure fraction: `phi(-2)` for equation-selection; direct problem-solving exposure remains `1`.
 - Keep raw equation-selection attempt/success/failure counters as optional source-attribution fields on canonical formula records; normalize absent fields to zero for older v5 replica snapshots and preserve cross-device idempotence.
 - Keep MCQ evidence in its existing independent store.
-- Before implementation, verify replica validation, legacy migration, export/import compatibility, and aggregation tests. The evidence fraction is phi(-2); only the material-work exposure factor remains blocked.
+- Before implementation, verify replica validation, legacy migration, export/import compatibility, and aggregation tests. Both the evidence and work-exposure factors are approved as `phi(-2)`. 
 - Add focused regression cases: old v5 payloads without new optional metadata still import; new source counters/event IDs survive v5 round-trip; duplicate formula event IDs do not increment attempts/evidence or advance work; duplicate MCQ event IDs do not append or increment device revision; direct problem attempts retain weight 1; equation-selection successes and failures each add exactly `phi(-2)` evidence; and the chosen exposure factor advances the work clock exactly once. Preserve the legacy flat-record exact-key assertion by keeping new metadata in replica records and the details projection.
 
 ## In progress
 
-- **CI-003 — Unified study experience architecture.** Source audit, activity/session model, graph-path validator, quick-start UX, and verification plan are prepared. User selected weighted contribution to formula mastery (option B) and set its evidence weight to phi(-2); confirm the associated material-work exposure factor before implementation.
+- **CI-003 — Unified study experience implementation.** Design decisions and architecture are complete enough to begin phased implementation. The user authorized proceeding and approved `phi(-2)` for both equation-selection evidence and associated work/decay exposure. Phase 1 (equation exercise core), Phase 2 (weighted mastery), and Phase 3 (pure session scheduler/state) are independent workstreams; begin with isolated branch/file ownership and targeted tests.
 
 ## Ready / next
 
-- **CI-004 — Whole-app performance program.** Start only after CI-003 design/decision phase reaches its exit criteria. Use profiling and browser/mobile measurements, not assumption-driven cleanup.
+- **CI-004 — Whole-app performance program.** Start only after CI-003 implementation and integration reach its exit criteria. Use profiling and browser/mobile measurements, not assumption-driven cleanup.
 - **CI-005 — Quiz-bee material.** Deferred to verification-only idle windows; do not displace CI-003 or CI-004.
 
 ## Waiting / verifying
