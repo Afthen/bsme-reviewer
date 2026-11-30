@@ -1061,12 +1061,93 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
       const neatified = snapProblemGivens(S, givens, topic.varsDb);
       for (const key of givens) {
         assert.equal(neatified._u[key], S._u[key], `${key} must retain its selected display unit`);
-        assert.ok(
-          neatified[key] === snapClean(S[key]) || neatified[key] === S[key],
-          `${key} must be neatified in its selected display unit when the neat value remains within typical bounds`
+        assert.equal(
+          snapClean(neatified[key]),
+          neatified[key],
+          `${key} must land on the clean-number grid`
         );
+        if (snapClean(S[key]) !== S[key]) {
+          assert.notEqual(
+            neatified[key],
+            S[key],
+            `${key} must not silently fall back to its raw value when a feasible clean value exists`
+          );
+        }
       }
     }
+  });
+
+  test("Neatification snaps variables without typical ranges using physical domains", () => {
+    const varsDb = {
+      x: { unit: "mm", dimension: "Length", domain: { min: 0, minInclusive: false } }
+    };
+    const state = { x: 123.456, _u: { x: "mm" } };
+    const result = snapProblemGivens(state, ["x"], varsDb);
+    assert.equal(result.x, snapClean(state.x));
+    assert.notEqual(result.x, state.x);
+    assert.ok(result.x > 0);
+  });
+
+  test("Neatification leaves integer-domain quantities discrete", () => {
+    const varsDb = {
+      teeth: { unit: "teeth", dimension: "Dimensionless", domain: { integer: true, min: 1 } }
+    };
+    const state = { teeth: 23, _u: { teeth: "teeth" } };
+    const result = snapProblemGivens(state, ["teeth"], varsDb);
+    assert.equal(result.teeth, 23);
+  });
+
+  test("Spur-gear tooth counts remain integral after snapping and recomputation", () => {
+    for (const [mode, seed] of [["SI", 5], ["MIXED", 2], ["MIXED", 5]]) {
+      const mastery = seed % 3 === 0 ? 0 : seed % 3 === 1 ? 0.5 : 0.9;
+      const problem = withSeededRandom(seed, () =>
+        generateProblem(TOPICS.spur_gears, () => mastery, { mode })
+      );
+      assert.ok(problem, `Expected spur-gear problem for ${mode}, seed ${seed}`);
+      for (const key of ["T_1", "T_2"]) {
+        if (Number.isFinite(problem.system[key])) {
+          assert.ok(Number.isInteger(problem.system[key]), `${key} must remain an integer for ${mode}, seed ${seed}`);
+        }
+      }
+      for (const step of problem.solution) {
+        if (["T_1", "T_2"].includes(step.targetVar)) {
+          assert.ok(Number.isInteger(step.expectedVal), `${step.targetVar} solution must remain integral for ${mode}, seed ${seed}`);
+        }
+      }
+    }
+  });
+
+  test("Neatification selects the nearest clean value inside typical bounds", () => {
+    const varsDb = {
+      x: {
+        unit: "mm",
+        dimension: "Length",
+        typical: [1, 124],
+        domain: { min: 0, minInclusive: false }
+      }
+    };
+    const state = { x: 123.456, _u: { x: "mm" } };
+    const result = snapProblemGivens(state, ["x"], varsDb);
+    assert.equal(result.x, 120);
+    assert.ok(result.x >= 1 && result.x <= 124);
+  });
+
+  test("Neatification rechecks cross-variable constraints and chooses a clean feasible value", () => {
+    const varsDb = {
+      L: { unit: "mm", dimension: "Length", domain: { min: 0, minInclusive: false } },
+      b: { unit: "mm", dimension: "Length", domain: { min: 0, minInclusive: false } }
+    };
+    const topic = {
+      id: "neatification-ordering",
+      constraints: [{ left: "b", operator: "<", rightVariable: "L" }]
+    };
+    const state = { L: 239.747, b: 239.6, _u: { L: "mm", b: "mm" } };
+    const result = snapProblemGivens(state, ["L", "b"], varsDb, topic);
+    assert.equal(result.L, 240);
+    assert.equal(result.b, 235);
+    assert.ok(result.b < result.L);
+    assert.equal(result._u.L, "mm");
+    assert.equal(result._u.b, "mm");
   });
 
   test("Regression: cooling tower rho_w = m_w / V_w converts gpm -> ft^3 and evaluates to boxed answer", () => {

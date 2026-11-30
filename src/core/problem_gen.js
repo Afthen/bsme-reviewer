@@ -21,34 +21,128 @@ import {
 import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dimensions.js";
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
 import { getSolverRelations, validateEquationDerivations } from "./equation.js";
-import { validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "./physical_constraints.js";
+import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "./physical_constraints.js";
 import { CONSTANTS_DB } from "./constants_registry.js";
 
 /**
- * Snap only independent given values to the shared clean-number grid. Bounds
- * are converted from each variable's canonical unit into the problem's chosen
- * display unit. Derived values are always recalculated from these givens.
+ * Generate nearby points on the shared clean-number grid, ordered by distance.
+ * Typical ranges are preferred bounds when declared; physical domains remain
+ * authoritative and are checked in canonical units by inspectPhysicalDomain.
  */
-export function snapProblemGivens(system, givens = [], varsDb = {}) {
+function cleanGridCandidates(value, meta = {}, displayUnit = meta.unit) {
+  if (!Number.isFinite(value) || value === 0) return [];
+  const magnitude = 10 ** Math.floor(Math.log10(Math.abs(value)));
+  const step = magnitude / 20;
+  const center = Math.round(value / step);
+  const typicalBounds = Array.isArray(meta.typical) && meta.unit && meta.dimension
+    ? meta.typical.map(bound => convertUnitValue(bound, meta.unit, displayUnit, meta.dimension))
+      .sort((a, b) => a - b)
+    : null;
+  const candidates = [];
+  for (let offset = -8; offset <= 8; offset++) {
+    const candidate = Number(((center + offset) * step).toPrecision(3));
+    if (!Number.isFinite(candidate) || candidate === 0 ||
+        Math.sign(candidate) !== Math.sign(value)) continue;
+    if (typicalBounds && (candidate < typicalBounds[0] || candidate > typicalBounds[1])) continue;
+    if (meta.domain && inspectPhysicalDomain(candidate, meta, displayUnit)) continue;
+    candidates.push(candidate);
+  }
+  return [...new Set(candidates)].sort((a, b) =>
+    Math.abs(a - value) - Math.abs(b - value) || Math.abs(a) - Math.abs(b)
+  );
+}
+
+function constraintAppliesOnlyToGivens(constraint, givenKeys) {
+  if (constraint?.variable) return givenKeys.has(constraint.variable);
+  if (constraint?.left) {
+    return givenKeys.has(constraint.left) &&
+      (!constraint.rightVariable || givenKeys.has(constraint.rightVariable));
+  }
+  return false;
+}
+
+function givensConstraintsHold(state, varsDb, topic, relations, givenKeys, path) {
+  try {
+    validatePhysicalState(state, varsDb, [...givenKeys]);
+    const topicConstraints = (topic?.constraints || [])
+      .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys));
+    if (topicConstraints.length) {
+      validateRelationConstraints(state, { id: topic.id || "topic", name: topic.title || topic.id, constraints: topicConstraints }, varsDb);
+    }
+    for (const relation of relations || []) {
+      const applicable = (relation?.constraints || [])
+        .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys));
+      if (applicable.length) {
+        validateRelationConstraints(state, { ...relation, constraints: applicable }, varsDb);
+      }
+    }
+
+    // A neat given can still make a derived discrete answer fractional (for
+    // example, snapping a gear ratio while the tooth count is solved). Check
+    // the actual solution path for integer-domain outputs before accepting it.
+    if (path) {
+      const discreteKeys = new Set(Object.entries(varsDb)
+        .filter(([key, meta]) => !givenKeys.has(key) && (meta.isInteger || meta.domain?.integer))
+        .map(([key]) => key));
+      if (discreteKeys.size) {
+        const steps = solveDAG(path.givens, state, relations, varsDb, () => 0);
+        if (steps.some(step => discreteKeys.has(step.targetVar))) {
+          const recomputed = recomputeSolutionState(state, path, steps, relations, varsDb, () => 0);
+          if (!recomputed.ok) return false;
+          validatePhysicalState(recomputed.S_truth, varsDb);
+          if (topic) validateTopicConstraints(recomputed.S_truth, topic, varsDb);
+        }
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Snap independent givens to clean values while preserving the complete
+ * physical model. Typical ranges narrow candidates when present, but are not
+ * a prerequisite: declared physical domains are enforced even without them.
+ * Cross-variable constraints are rechecked after every proposed snap. A
+ * bounded fixed-point pass revisits values that were initially blocked by
+ * another unsnapped given. Dependent answers are recomputed downstream.
+ */
+export function snapProblemGivens(system, givens = [], varsDb = {}, topic = null, relations = [], path = null) {
   if (!system || typeof system !== "object") return system;
   const snapped = { ...system };
+  const givenKeys = new Set(Array.isArray(givens) ? givens : []);
+  const pending = [];
   for (const key of Array.isArray(givens) ? givens : []) {
     const meta = varsDb[key] || CONSTANTS_DB[key] || {};
     const value = system[key];
-    if (!Number.isFinite(value) || meta.isInteger || meta.isConstant ||
-        !Array.isArray(meta.typical) || !meta.unit || !meta.dimension) continue;
+    if (!Number.isFinite(value) || meta.isInteger || meta.domain?.integer || meta.isConstant) continue;
     const displayUnit = system._u?.[key] || meta.unit;
+    if (meta.typical && (!meta.unit || !meta.dimension)) continue;
     try {
-      const bounds = meta.typical.map(bound =>
-        convertUnitValue(bound, meta.unit, displayUnit, meta.dimension)
-      ).sort((a, b) => a - b);
-      const candidate = snapClean(value);
-      if (Number.isFinite(candidate) && candidate >= bounds[0] && candidate <= bounds[1]) {
-        snapped[key] = candidate;
-      }
+      const candidates = cleanGridCandidates(value, meta, displayUnit)
+        .filter(candidate => candidate !== value);
+      if (candidates.length) pending.push({ key, candidates });
     } catch {
-      // Unknown or semantically incompatible units are left unchanged.
+      // Unknown or semantically incompatible unit metadata leaves the value intact.
     }
+  }
+
+  // Each accepted move preserves all declared constraints. Revisit blocked
+  // givens after other values move, stopping at a fixed point.
+  for (let pass = 0; pass < pending.length; pass++) {
+    let changed = false;
+    for (const item of pending) {
+      if (snapped[item.key] !== system[item.key]) continue;
+      for (const candidate of item.candidates) {
+        const trial = { ...snapped, [item.key]: candidate };
+        if (!givensConstraintsHold(trial, varsDb, topic, relations, givenKeys, path)) continue;
+        snapped[item.key] = candidate;
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) break;
   }
   return snapped;
 }
@@ -366,9 +460,16 @@ function recomputeSolutionState(S_input, path, allStepsTemplate, relations, vars
       S_truth._u[step.targetVar] = requiredOutputUnit;
       S_truth._u[canonicalTarget] = requiredOutputUnit;
     }
-    const { value } = evaluatePhysicalAST(ast, S_truth, step.targetVar, varsDb, step.requiredUnits);
+    const evaluated = evaluatePhysicalAST(ast, S_truth, step.targetVar, varsDb, step.requiredUnits);
+    let value = evaluated.value;
     if (typeof value !== "number" || !Number.isFinite(value)) {
       return { ok: false };
+    }
+    const targetMeta = varsDb[step.targetVar] || {};
+    if (targetMeta.isInteger || targetMeta.domain?.integer) {
+      const nearestInteger = Math.round(value);
+      const tolerance = Number.EPSILON * Math.max(1, Math.abs(value)) * 32;
+      if (Math.abs(value - nearestInteger) <= tolerance) value = nearestInteger;
     }
     S_truth[step.targetVar] = value;
     try {
@@ -509,7 +610,8 @@ function liftTargetAboveFloor(currVal, meta = {}) {
 
 function backsolveVariableToGiven(S_work, targetKey, targetVal, path, allSteps, varsDb, activeChain) {
   const meta = varsDb[targetKey] || CONSTANTS_DB[targetKey] || {};
-  if (meta.isConstant) return null;
+  // Backsolving must not turn a discrete count into a fractional value.
+  if (meta.isConstant || meta.isInteger || meta.domain?.integer) return null;
   if (!Number.isFinite(targetVal)) return null;
   const oldVal = S_work[targetKey];
   if (typeof oldVal === "number" && oldVal !== 0 && (oldVal > 0) !== (targetVal > 0)) return null;
@@ -531,7 +633,7 @@ function backsolveVariableToGiven(S_work, targetKey, targetVal, path, allSteps, 
 
   for (const inp of candidates) {
     const inpMeta = varsDb[inp] || CONSTANTS_DB[inp] || {};
-    if (inpMeta.isConstant) continue;
+    if (inpMeta.isConstant || inpMeta.isInteger || inpMeta.domain?.integer) continue;
     const iso = isolateVariable(step.baseFormula, inp, varsDb);
     if (!iso.success) continue;
 
@@ -555,7 +657,8 @@ function backsolveVariableToGiven(S_work, targetKey, targetVal, path, allSteps, 
 
 function tryBacksolve(state, item, path, relations, varsDb, getMastery) {
   const { key, val, isGiven, meta } = item;
-  if (isGiven || meta.isConstant || val === 0 || !Number.isFinite(val)) return null;
+  if (isGiven || meta.isConstant || meta.isInteger || meta.domain?.integer ||
+      val === 0 || !Number.isFinite(val)) return null;
 
   const targetVal = Math.abs(val) > 9.99e6
     ? (val < 0 ? -1 : 1) * snapClean(Math.min(Math.abs(val), 1e5))
@@ -690,7 +793,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   if (!path || path.hopDistance + 1 < minimumSteps) return null;
   // Snap the independent givens, then let the normal solver rebuild every
   // dependent value so no displayed rounding can violate an equation.
-  S_truth = snapProblemGivens(S_truth, path.givens, varsDb);
+  S_truth = snapProblemGivens(S_truth, path.givens, varsDb, topic, relations, path);
   // Rounding a given must never move it outside its declared physical domain.
   validatePhysicalState(S_truth, varsDb);
   validateTopicConstraints(S_truth, topic, varsDb);

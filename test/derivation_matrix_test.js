@@ -101,7 +101,7 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
     for (const [k, g] of groups) {
       const ex = g.example.where;
       const brace = ex.indexOf(" {");
-      console.log(`  ${k} x${g.n} | ${brace >= 0 ? ex.slice(brace + 1) : ""} | ${g.example.msg.split(" (")[0]}`);
+      console.log(`  ${k} x${g.n} | ${brace >= 0 ? ex.slice(brace + 1) : ""} | ${g.example.msg}`);
     }
   }
 
