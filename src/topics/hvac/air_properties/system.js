@@ -7,8 +7,8 @@ import { makeDraw } from "../../../core/unit_sampler.js";
 import { convertUnitValue } from "../../../cas/units/index.js";
 import { projectTopicSystem } from "../../../core/topic_system_projection.js";
 
-export function createAirPropertiesSystem({ sys = "SI", unitPlan = {} } = {}) {
-  const draw = makeDraw(unitPlan, AIR_PROPERTIES_VARS_DB);
+export function createAirPropertiesSystem({ sys = "SI" } = {}) {
+  const draw = makeDraw(AIR_PROPERTIES_VARS_DB);
   const t_db = draw("t_db");
   const t_wb = draw("t_wb", { hi: t_db - 3 });
   const P_t = 101.325;
