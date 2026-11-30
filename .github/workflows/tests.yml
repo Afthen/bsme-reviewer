@@ -64,7 +64,8 @@ jobs:
                 selected["test/unit_catalog_test.js"]=1
                 selected["test/unit_frame_coherence_test.js"]=1
                 selected["test/prefix_policy_test.js"]=1 ;;
-              src/ui/problem_view.js)
+              src/ui/problem_view.js|src/core/problem_session.js)
+                selected["test/problem_session_test.js"]=1
                 selected["test/unit_catalog_test.js"]=1
                 selected["test/run_test.js"]=1 ;;
               src/core/problem_gen.js)

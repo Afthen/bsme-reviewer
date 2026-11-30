@@ -263,6 +263,17 @@ export function classifyAnswer(value, expected, tolerance, targetUnit, dimension
   return "incorrect";
 }
 
+/** Close only application-opened solution steps; preserve student intent. */
+export function closeAutomaticSolutionSteps(steps = []) {
+  const closed = [];
+  steps.forEach((step, index) => {
+    if (step?.openedBy !== "automatic") return;
+    delete step.openedBy;
+    closed.push(index);
+  });
+  return closed;
+}
+
 function checkStepAnswer(idx, inputEl, activeProblem, relations) {
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
   const step = activeSteps[idx];
@@ -321,14 +332,12 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], true, topicScope);
     const item = document.getElementById(`step-item-${idx}`);
     if (step.openedBy !== "manual") {
-      step.openedBy = openedBy;
+      step.openedBy = "automatic";
       item.classList.add("open");
     }
-    activeSteps.forEach((candidate, candidateIdx) => {
-      if (candidate.openedBy !== "automatic") return;
+    for (const candidateIdx of closeAutomaticSolutionSteps(activeSteps)) {
       document.getElementById(`step-item-${candidateIdx}`)?.classList.remove("open");
-      delete candidate.openedBy;
-    });
+    }
   } else if (isEquivalentUnit) {
     step.draftValue = raw;
     step.partialAttempts = (step.partialAttempts || 0) + 1;
@@ -386,7 +395,7 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations, openedBy = "au
 
   step.isAnswered = true;
   step.isRevealed = true;
-  step.openedBy = "automatic";
+  step.openedBy = openedBy;
   step.userVal = step.expectedVal;
   delete step.draftValue;
   const topicScope = activeProblem.topicId || "common";
