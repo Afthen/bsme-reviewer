@@ -53,6 +53,7 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Keep MCQ question-bank mastery and unit-conversion mastery separate from generated-problem formula mastery.
 - Keep Study session orchestration thin; activity engines retain their own scoring and persistence contracts.
 - Test the shared contracts affected by every change.
+- Deliberately attack every changed system's assumptions and invariants; preserve discovered failures as root-cause fixes and regression tests.
 
 The detailed rules and rationale live in the guides above. When documentation and implementation disagree, inspect the source code and tests, then update the documentation to match verified behavior.
 
