@@ -992,3 +992,15 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 
 - Protected: `main`, `conversation/continuous-improvement`, `pending-aggregates-quiz-bee`, and all active PR head/base branches.
 - Delete only after a PR is merged into the intended target and no active stack depends on the branch. The branch delete operation is unavailable in the connected GitHub toolset; safe candidates must be pruned through Git CLI/GitHub UI and confirmed absent afterward.
+
+
+## Current PR stack reconciliation and archive PR cleanup — 2026-11-30
+
+- Closed PR #50 without merging. Its purpose explicitly prohibited merging the archive branch; the durable `conversation/continuous-improvement` branch remains protected and continues to contain only `conversation.md`.
+- PR #62 retargeted to main after PR #61 merged. Its branch was reconciled against main `d2f8dc8fdb340d4b5001a12deba7632cbcb2d97d`; new head `474f10fe27a65c13e627b0feb17f39d96c69758f`, 17 commits ahead / 0 behind, exactly four intended files. Targeted job passed; full run #46405382688 in progress.
+- PR #64 retargeted to main after PR #61 merged. Reconciled its shared `test/unit_catalog_test.js` with main's constant-classification tests from PR #77, preserving both test blocks and adding the variable-classifier import. New head `0437263d3726fedb30607c1c09a3c44706167e7b`, 14 commits ahead / 0 behind, exactly three intended files. Targeted job passed; full run #46405410709 in progress.
+- PR #63 remains stacked on PR #62. Its UI branch was reconciled onto the new PR #62 head `474f10fe27a65c13e627b0feb17f39d96c69758f`, preserving only app.js, index.html, and modal CSS. New head `20a9b57b4563bf7b2b027e9914e41ab76621adcf`, 5 commits ahead / 0 behind its base; targeted passed and full run #46405468000 queued.
+- PR #76 benchmark branch was synced to current main after PR #61/#77 merges. New head `b92c69b8386c3447b850331c67056d0b713fa0fa`, 2 commits ahead / 0 behind main, exactly docs/performance-benchmarking.md, package.json, and scripts/benchmark_generation.js. Targeted skipped (docs/metadata and script addition); full run #46405147641 in progress.
+- PR #78 parallel-verification policy documentation is ready for review; exact-head full run #46404945179 in progress.
+- Main after PR #77 is `d2f8dc8fdb340d4b5001a12deba7632cbcb2d97d`; full audit #46405078979 and Pages build/test #46405078838 in progress. Their pending state does not block the above PR runs.
+- PR #61 and #77 were merged as soon as their own exact-head full audits passed; main workflows were allowed to continue concurrently per the user's new rule.
