@@ -412,8 +412,6 @@ export function saveMastery() {
   writeMasteryWorkClock(masteryWork);
   writeMasteryReplicas(masteryReplicas);
   writeMasteryWorkVector(masteryWorkVector);
-  writeMcqMasteryReplicas(mcqReplicas);
-  writeMcqMasteryStore(flattenMcqReplicas(mcqReplicas));
 }
 
 export function exportMasteryJSON() {
@@ -498,6 +496,11 @@ export function importMasteryJSON(jsonStr) {
     writeUnitConversionReplicas(unitMerge.value);
     writeUnitConversionMasteryStore(flattenUnitConversionReplicas(unitMerge.value));
   }
+  // MCQ evidence changes only through import/MCQ activity, not formula saves.
+  // Persist merged MCQ replicas here so routine formula attempts never rewrite
+  // the entire MCQ event history or invalidate its incremental projection.
+  writeMcqMasteryReplicas(mcqReplicas);
+  writeMcqMasteryStore(flattenMcqReplicas(mcqReplicas));
   masteryWork = totalWork();
   refreshAggregateState();
   saveMastery();
