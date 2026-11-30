@@ -27,7 +27,7 @@ import {
   parseMasteryPayload,
   readMcqMasteryStore, writeMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas,
   readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId,
-  readMcqMasteryReplicas, writeMcqMasteryReplicas, flattenMcqReplicas,
+  readMcqMasteryReplicas, writeMcqMasterySnapshot,
   migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors,
   readUnitConversionReplicas, writeUnitConversionReplicas,
   writeUnitConversionMasteryStore, flattenUnitConversionReplicas,
@@ -398,8 +398,7 @@ export function loadMastery() {
   }
   masteryWork = totalWork();
   refreshAggregateState();
-  writeMcqMasteryReplicas(mcqReplicas);
-  writeMcqMasteryStore(flattenMcqReplicas(mcqReplicas));
+  writeMcqMasterySnapshot(mcqReplicas);
   saveMastery();
   migrateLegacyMasteryEvidence();
   return masteryState;
