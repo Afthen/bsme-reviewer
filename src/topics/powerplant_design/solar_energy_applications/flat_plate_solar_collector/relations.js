@@ -45,7 +45,19 @@ export const FLAT_PLATE_SOLAR_RELATIONS = Object.freeze([
     id: "eq_solar_collector_efficiency",
     name: "Flat-Plate Solar Collector Efficiency",
     canonicalTex: "\\eta_c=\\frac{\\dot{Q}_{useful}}{AG}=\\tau\\alpha-U\\frac{T_c-T_a}{G}",
-    formula: "eta_c = Q_useful / (A_c * G)"
+    formula: "eta_c = Q_useful / (A_c * G)",
+    derivation: {
+      title: "Divide useful collector heat by incident solar power over the collector area",
+      nodes: [
+        { id: "useful", equationId: "eq_solar_collector_useful_heat" },
+        { id: "efficiency", equationId: "eq_solar_collector_efficiency" }
+      ],
+      edges: [{
+        from: "useful",
+        to: "efficiency",
+        operation: "divide useful heat rate by incident solar power A times G"
+      }]
+    }
   }),
 
   defineRelation({
@@ -105,7 +117,19 @@ export const FLAT_PLATE_SOLAR_RELATIONS = Object.freeze([
     id: "eq_solar_total_emissivity",
     name: "Total Surface Emissivity",
     canonicalTex: "\\varepsilon=\\frac{E}{E_B}",
-    formula: "epsilon_plate = E_plate / E_B"
+    formula: "epsilon_plate = E_plate / E_B",
+    derivation: {
+      title: "Compare the plate's emissive power with blackbody emissive power at the same absolute temperature",
+      nodes: [
+        { id: "blackbody", equationId: "eq_solar_blackbody_emissive_power" },
+        { id: "emissivity", equationId: "eq_solar_total_emissivity" }
+      ],
+      edges: [{
+        from: "blackbody",
+        to: "emissivity",
+        operation: "supply blackbody emissive power at the plate temperature"
+      }]
+    }
   }),
   defineRelation({
     id: "eq_solar_plate_reflectivity",
@@ -123,6 +147,18 @@ export const FLAT_PLATE_SOLAR_RELATIONS = Object.freeze([
     id: "eq_solar_opaque_plate_absorptivity",
     name: "Absorptivity of an Opaque Plate",
     canonicalTex: "\\alpha=1-\\rho",
-    formula: "alpha_plate = 1 - rho_plate"
+    formula: "alpha_plate = 1 - rho_plate",
+    derivation: {
+      title: "Apply irradiation conservation to an opaque surface with zero transmissivity",
+      nodes: [
+        { id: "conservation", equationId: "eq_solar_radiative_property_conservation" },
+        { id: "opaque", equationId: "eq_solar_opaque_plate_absorptivity" }
+      ],
+      edges: [{
+        from: "conservation",
+        to: "opaque",
+        operation: "set surface transmissivity to zero for an opaque plate"
+      }]
+    }
   })
 ]);
