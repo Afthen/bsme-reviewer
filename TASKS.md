@@ -205,6 +205,7 @@ This keeps the default setup to scope → recipe → length → start, with adva
 - Keep the existing `options.mode` system-unit choice independent from a named exercise/generation profile. The profile should express path-depth requirements, fading policy, statement-goal presentation, and given visibility as separate concerns; avoid adding unrelated boolean flags with ambiguous interactions.
 - Keep the generated system's numeric values and reference solution private to grading/diagnostics. The learner sees the generated givens and terminal target only.
 - Test generation profiles for actual multi-step paths, no faded required relations, terminal-only statement text, explicit goal identity, and unchanged default problem-generation behavior.
+- A requested minimum step depth is a real constraint, not a preference: retry generation within a bounded, documented draw budget and return a typed "no eligible path at requested depth" result if unavailable. Never silently downgrade an equation-selection exercise to a one-step problem. The Study setup can offer another selected topic or a lower-depth preset explicitly.
 
 ### Activity adapter, application-shell, and resume contract — source-audited
 
