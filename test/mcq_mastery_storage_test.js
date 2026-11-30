@@ -7,6 +7,7 @@ import {
   appendMcqMasteryAttempt,
   STORAGE_KEY_MCQ_REPLICAS,
   STORAGE_KEY_MCQ_MASTERY,
+  STORAGE_KEY_MCQ_PROJECTION_SIGNATURE,
   flattenMcqReplicas,
   readMcqMasteryReplicas,
   readMcqMasteryStore,
@@ -102,15 +103,18 @@ test("external replica writes invalidate the incremental projection checkpoint",
     }
   };
   writeMcqMasteryReplicas(replicas);
+  assert.equal(storageValues.has(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE), false);
 
   appendMcqMasteryAttempt("bank", "q3", false);
   assert.deepEqual(readMcqMasteryStore(), flattenMcqReplicas(readMcqMasteryReplicas()));
+  assert.ok(storageValues.get(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE));
 });
 
 test("writing or clearing the flat projection invalidates its replica checkpoint", () => {
   reset();
   appendMcqMasteryAttempt("bank", "q1", true);
   writeMcqMasteryStore({});
+  assert.equal(storageValues.has(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE), false);
   appendMcqMasteryAttempt("bank", "q2", false);
 
   assert.deepEqual(readMcqMasteryStore(), flattenMcqReplicas(readMcqMasteryReplicas()));
@@ -120,9 +124,11 @@ test("writing or clearing the flat projection invalidates its replica checkpoint
 test("formula mastery saves do not rewrite or invalidate MCQ projection state", () => {
   reset();
   loadMastery();
+  assert.ok(storageValues.get(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE));
   appendMcqMasteryAttempt("bank", "q1", true);
   const beforeReplicas = readMcqMasteryReplicas();
   const beforeProjection = readMcqMasteryStore();
+  const beforeCheckpoint = storageValues.get(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE);
 
   storageWrites.length = 0;
   storageRemovals.length = 0;
@@ -132,6 +138,7 @@ test("formula mastery saves do not rewrite or invalidate MCQ projection state", 
     key === STORAGE_KEY_MCQ_REPLICAS || key === STORAGE_KEY_MCQ_MASTERY
   ), []);
   assert.deepEqual(storageRemovals.filter(key => key.startsWith("me_mcq_")), []);
+  assert.equal(storageValues.get(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE), beforeCheckpoint);
   assert.deepEqual(readMcqMasteryReplicas(), beforeReplicas);
   assert.deepEqual(readMcqMasteryStore(), beforeProjection);
 
