@@ -1,9 +1,10 @@
 :root {
-  --bg: #212121;
-  --panel: #171717;
-  --card: #2f2f2f;
-  --border: #414141;
-  --border-subtle: #343434;
+  --bg: #0d0d0d;
+  --panel: #141414;
+  --card: #1b1b1b;
+  --card-hover: #252525;
+  --border: #2d2d2d;
+  --border-subtle: #242424;
   --text: #ececec;
   --text-muted: #b4b4b4;
   --text-dim: #8e8e8e;

@@ -26,13 +26,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - name: Install dependencies
         run: npm ci
@@ -76,7 +76,7 @@ jobs:
                 selected["test/topic_mastery_tree_test.js"]=1 ;;
               test/*.js)
                 selected["$file"]=1 ;;
-              docs/*|README.md)
+              docs/*|README.md|package.json|package-lock.json|.nvmrc|.github/workflows/*)
                 ;;
               src/*)
                 selected["test/run_test.js"]=1 ;;
@@ -97,7 +97,7 @@ jobs:
         run: echo "No code or test files changed; targeted test run is not required."
       - name: Upload test log on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: targeted-test-output
           path: tmp/test_out.txt
@@ -112,11 +112,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - name: Install dependencies
         run: npm ci
@@ -126,7 +126,7 @@ jobs:
         run: npm run audit
       - name: Upload test log on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: full-test-output
           path: tmp/test_out.txt
