@@ -29,7 +29,7 @@ _Empty — latest batch processed 2026-12-01._
 | 4 | CI-004 — Whole-app performance | IN PROGRESS | PR #95 `f88aa785` and PR #97 `eadcc45d` merged and fully verified. CPU hotspots addressed; browser/mobile startup and rendering profile now running |
 | 4a | CI-015 — System-aware theme and contrast audit | DONE | PR #94 `e51874d`; exact full CI #46512393081, main CI #46513454302, and Pages #46513454173 passed |
 | 4b | CI-016 — Unit conversion pair discovery | DONE | PR #97 `eadcc45d`; exact full CI #46519030123, main CI #46519323581, and Pages #46519323836 passed |
-| 4c | CI-017 — Browser startup and sidebar profile | WAITING | Diagnostic run #46526149537 and PR browser run #46526674226 succeeded; PR #103 merged as `39a88aa6`; exact full CI #46527686618 and browser #46527530038 green. Post-merge main CI #46527986710, Pages #46527986849, browser #46527986972 running |
+| 4c | CI-017 — Browser startup and sidebar profile | DONE | PR #103 merged as `39a88aa6`; exact full CI #46527686618, browser baseline #46527530038, main CI #46527986710, main browser #46527986972, Pages #46527986849 all green |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
@@ -54,6 +54,7 @@ _Empty — latest batch processed 2026-12-01._
 - **CI-018:** Constraint-aware neatification merged through PRs #98, #99, and #101; final main full CI #46525352865 and Pages #46525352898 passed.
 - **CI-019:** XMB constellation UI merged as PR #100 `a4a4fb47`; exact PR full CI #46524322842, main CI #46524618258, and Pages #46524618219 passed.
 - **CI-020:** Fathom (`ftm`, aliases `fathom`/`fathoms`) merged as PR #102 `b31e86d8`; exact PR full CI #46525007258, main CI #46525352865, and Pages #46525352898 passed.
+- **CI-017:** Browser startup/sidebar baseline merged as PR #103 `39a88aa6`; exact PR full CI #46527686618, browser baseline #46527530038, main full CI #46527986710, main browser #46527986972, and Pages deployment #46527986849 passed.
 
 ## Operating rules
 - Keep this board concise; link each high-level task to its exact `conversation.md` detail section.
