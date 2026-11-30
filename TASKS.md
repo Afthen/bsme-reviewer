@@ -23,7 +23,7 @@ _Empty — latest batch processed 2026-12-01._
 | 2 | CI-002 — Integration, repo audit, docs alignment | DONE | [Verification](conversation.md#priority-2-complete--post-merge-verification-green) |
 | 5 | CI-003 — Unified Study experience | IN PROGRESS | Core/session foundations merged; implement learner-facing integrated flow and equation-selection activity |
 | 5a | CI-011 — Duolingo-style Study flow | IN PROGRESS | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
-| 5b | CI-012 — Equation-selection learner activity | READY | Validator, terminal goal, and weighted mastery API exist; UI/adapter and end-to-end assessment remain |
+| 5b | CI-012 — Equation-selection learner activity | IN PROGRESS | Validator, terminal goal, and weighted mastery API exist; UI/adapter and end-to-end assessment remain |
 | 5c | CI-013 — Unit-conversion activity | READY | New Study activity using the registered unit/quantity model; define grading and mastery evidence |
 | 4 | CI-004 — Whole-app performance | READY | Begin after CI-003 UX integration; browser/mobile profiling still needed |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
