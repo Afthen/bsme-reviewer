@@ -41,6 +41,7 @@ function totalWork(vector = masteryWorkVector) {
   return Object.values(vector).reduce((sum, value) => sum + (Number(value) || 0), 0);
 }
 function localShard() {
+  if (!masteryDeviceId) masteryDeviceId = getMasteryDeviceId();
   if (!masteryReplicas[masteryDeviceId]) masteryReplicas[masteryDeviceId] = { revision: 0, records: {} };
   return masteryReplicas[masteryDeviceId];
 }
