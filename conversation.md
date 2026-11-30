@@ -294,3 +294,12 @@ This correction aligns the workflow with the existing policy of focused iteratio
 - PR #55 final-head run 46363889625 remains in progress.
 - PR #56 final-head run 46364209020 remains in progress.
 - Earlier push runs on those same branches are stale intermediate commits and are not substitutes for the final-head runs.
+
+
+### 2026-11-30 — PR #55 first verification failure and correction
+
+- Initial full run 46363889625 failed with 722 passed / 1 failed. The sole failure was `pv_thin_walled_cylinders.D_i`: the PR #55 test file had accidentally carried over PR #53's pressure-vessel contract cases even though PR #55 is based on PR #52 and does not include PR #53's thin-wall implementation.
+- The ASME shafting contract test itself passed in that run; the failure was an invalid test-scope overlap, not an ASME calculation failure.
+- Corrected PR #55's test file to start from PR #52's own contract test and append only the ASME-specific test.
+- Also synchronized PR #55's workflow file with the latest PR #52 workflow so the branch no longer runs full audits on every push and receives targeted PR-event validation.
+- Final-head targeted workflow run 46364691331 is queued; intermediate push run 46364679063 was triggered before the workflow sync. Inspect the final-head targeted result, then trigger a full run on the corrected head.
