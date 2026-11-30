@@ -26,6 +26,7 @@ export const STRESS_BASE_VARS = Object.freeze({
     aliases: ["Transverse Shear Force", "Internal Shear Force", "Beam Shear Load"]
   },
   "A": {
+    domain: { min: 0, minInclusive: false },
     name: "Cross-Sectional Area",
     symbol: "A",
     dimension: DIMENSIONS.AREA,
@@ -71,6 +72,7 @@ export const STRESS_BASE_VARS = Object.freeze({
     aliases: ["Bending Stress", "Flexural Stress", "Maximum Flexure Stress"]
   },
   "E": {
+    domain: { min: 0, minInclusive: false },
     name: "Modulus of Elasticity",
     symbol: "E",
     dimension: DIMENSIONS.MODULUS,
@@ -80,6 +82,7 @@ export const STRESS_BASE_VARS = Object.freeze({
     aliases: ["Modulus of Elasticity", "Young's Modulus", "Tensile Elastic Modulus"]
   },
   "G": {
+    domain: { min: 0, minInclusive: false },
     name: "Modulus of Rigidity",
     symbol: "G",
     dimension: DIMENSIONS.MODULUS,
@@ -89,6 +92,7 @@ export const STRESS_BASE_VARS = Object.freeze({
     aliases: ["Modulus of Rigidity", "Shear Modulus", "Torsional Modulus"]
   },
   "nu": {
+    domain: { min: -1, max: 0.5, minInclusive: false, maxInclusive: false },
     name: "Poisson's Ratio",
     symbol: "\\nu",
     dimension: DIMENSIONS.DIMENSIONLESS,
@@ -116,6 +120,7 @@ export const STRESS_BASE_VARS = Object.freeze({
     aliases: ["Shear Strain", "Angular Shear Distortion"]
   },
   "S_y": {
+    domain: { min: 0, minInclusive: false },
     name: "Yield Strength",
     symbol: "S_y",
     dimension: DIMENSIONS.STRESS,
@@ -125,6 +130,7 @@ export const STRESS_BASE_VARS = Object.freeze({
     aliases: ["Yield Strength", "Tensile Yield Strength", "Yield Point Stress"]
   },
   "S_ut": {
+    domain: { min: 0, minInclusive: false },
     name: "Ultimate Tensile Strength",
     symbol: "S_{ut}",
     dimension: DIMENSIONS.STRESS,
@@ -134,6 +140,7 @@ export const STRESS_BASE_VARS = Object.freeze({
     aliases: ["Ultimate Tensile Strength", "Tensile Ultimate Strength", "Ultimate Strength"]
   },
   "n_s": {
+    domain: { min: 0, minInclusive: false },
     name: "Factor of Safety",
     symbol: "n",
     dimension: DIMENSIONS.DIMENSIONLESS,
@@ -143,6 +150,7 @@ export const STRESS_BASE_VARS = Object.freeze({
     aliases: ["Factor of Safety", "Safety Factor", "Design Factor"]
   },
   "sigma_allow": {
+    domain: { min: 0, minInclusive: false },
     name: "Allowable Normal Stress",
     symbol: "\\sigma_{allow}",
     dimension: DIMENSIONS.STRESS,
@@ -161,6 +169,7 @@ export const STRESS_BASE_VARS = Object.freeze({
     aliases: ["Bending Moment", "Internal Bending Moment", "Flexural Moment"]
   },
   "I": {
+    domain: { min: 0, minInclusive: false },
     name: "Moment of Inertia",
     symbol: "I",
     dimension: DIMENSIONS.SECOND_MOMENT_OF_AREA,
@@ -170,6 +179,7 @@ export const STRESS_BASE_VARS = Object.freeze({
     aliases: ["Moment of Inertia", "Second Moment of Area", "Area Moment of Inertia"]
   },
   "c": {
+    domain: { min: 0, minInclusive: false },
     name: "Extreme Fiber Distance",
     symbol: "c",
     dimension: DIMENSIONS.LENGTH,
@@ -179,6 +189,7 @@ export const STRESS_BASE_VARS = Object.freeze({
     aliases: ["Extreme Fiber Distance", "Outer Fiber Distance", "Neutral-Axis Distance"]
   },
   "Z": {
+    domain: { min: 0, minInclusive: false },
     name: "Section Modulus",
     symbol: "Z",
     dimension: DIMENSIONS.SECTION_MODULUS,
@@ -197,6 +208,7 @@ export const STRESS_BASE_VARS = Object.freeze({
     aliases: ["Applied Torque", "Twisting Moment", "Torsional Moment"]
   },
   "J": {
+    domain: { min: 0, minInclusive: false },
     name: "Polar Moment of Inertia",
     symbol: "J",
     dimension: DIMENSIONS.SECOND_MOMENT_OF_AREA,
@@ -233,6 +245,7 @@ export const STRESS_BASE_VARS = Object.freeze({
     aliases: ["von Mises Stress", "Equivalent von Mises Stress", "Distortion Energy Stress"]
   },
   "S_e": {
+    domain: { min: 0, minInclusive: false },
     name: "Corrected Endurance Limit",
     symbol: "S_e",
     dimension: DIMENSIONS.STRESS,
