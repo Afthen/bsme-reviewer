@@ -78,6 +78,7 @@ export const SHAFT_BASE_VARS = Object.freeze({
     aliases: ["Hollow Diameter Ratio", "Bore-to-Outer Diameter Ratio", "Diameter Ratio"]
   },
   "L": {
+    domain: { min: 0, minInclusive: false },
     name: "Bearing Span",
     symbol: "L",
     dimension: DIMENSIONS.LENGTH,
