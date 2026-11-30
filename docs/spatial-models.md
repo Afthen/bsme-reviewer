@@ -77,6 +77,20 @@ The renderer:
 - Uses semantic styles for beams, supports, loads, dimensions, centerlines, and pitch circles.
 - Keeps notes/captions visible so symbolic conventions are not mistaken for true dimensions.
 
+## Adversarial geometry verification
+
+Do not test only the curated shaft, gear, and cylinder examples. Deliberately attack the spatial contract with:
+
+- Zero, negative, near-zero, extremely large, and non-finite dimensions/coordinates.
+- Missing, duplicated, dangling, or cyclic references; invalid entity types; empty and degenerate scenes.
+- Contradictory, redundant, reordered, and underdetermined constraints, including constraints that become contradictory only after propagation.
+- Reversed point order, mirrored layouts, near-tangent circles, coincident circles, tiny/huge radius ratios, and nearly degenerate polygons.
+- SI/US conversion boundaries, mixed-unit source values, floating-point precision limits, and scale extremes.
+- Dense labels, long localized text, narrow/tall/wide viewports, high device-pixel ratios, and content near every viewport edge.
+- Deterministic repeatability across seeds and invariance under translation, rotation, reflection, and uniform scaling where the model contract says those transformations should preserve relationships.
+
+Use independent geometric calculations and metamorphic tests rather than only asserting values returned by the same propagation/projection implementation. Preserve every discovered counterexample as a regression fixture. Record tested attack classes and remaining blind spots; passing the normal fixture set alone is not sufficient evidence of robustness.
+
 ## Visual acceptance checklist
 
 A spatial feature is not complete until the actual browser-rendered result has been inspected at desktop and mobile sizes.
@@ -91,5 +105,7 @@ A spatial feature is not complete until the actual browser-rendered result has b
 - [ ] No horizontal page overflow occurs.
 - [ ] Any non-scale symbol or omitted geometry is explicitly identified in the caption.
 - [ ] Desktop and mobile screenshots have been reviewed; automated screenshot assertions alone do not replace visual inspection.
+- [ ] Adversarial geometry cases have been attempted, failures fixed at the invariant boundary, and regression fixtures added.
+- [ ] Remaining untested geometry/renderer risks are documented.
 
 The browser visual regression workflow is `.github/workflows/spatial-visual.yml`; its screenshot artifacts are the review evidence. Tests live in `test/spatial_model_test.js` and `test/spatial_visual.html`.
