@@ -866,3 +866,12 @@ If the user authorizes merging, PR #51 and PR #54 can be considered independentl
 - Main is now `e19317adfa5e8f2ae3d1ecf18eb7dc670b5f7f4d`; post-merge workflows: #46393403058 pending/pending; #46393403068 pending/pending.
 - Next dependency in the shaft stack is PR #56 (shaft fatigue canonical-SI). Retarget it to main, explicitly reconcile shared tests with current main if needed, trigger fresh exact-head validation, and preserve ancestry for PR #57 and later #59/#60.
 - PR #66 exact-head full workflow #46393202812 was in progress at last check after ready_for_review trigger; continue monitoring its full audit.
+
+
+## Shaft fatigue branch retarget and reconciliation — 2026-11-30
+
+- PR #56 (shaft fatigue canonical-SI projection) was retargeted from merged PR #55 to main. Its original branch head `01124fa1d4c4913d54473a680dbf2d1dbe7397f4` was based on #55's earlier head and its shared topic-system contract test file lacked the subsequent #70/#55 tests.
+- Reconciled by preserving current main's `test/topic_system_contract_test.js` (including vessel and ASME regression coverage), appending only the shaft-fatigue regression block, and retaining the branch's fatigue system implementation. Explicitly merged current main into the branch with commit `83a7f587d878734a2cd324e9bd63037f150abfda`.
+- PR #56 now compares to main with only two intended files (fatigue system and topic-system contract tests), 4 commits ahead / 0 behind; raw GitHub API reports mergeable true, mergeable_state unstable pending checks. Fresh CI was not yet visible immediately after the branch push.
+- Main post-#55 commit `e19317adfa5e8f2ae3d1ecf18eb7dc670b5f7f4d` has post-merge workflows #46393403058 and #46393403068 pending/in progress at last inspection.
+- PR #66 latest head `24e9e1802f61da462f8851d0ce1fb4d1fc6ce0d0` full verification run #46393202812 was in progress after ready_for_review trigger.
