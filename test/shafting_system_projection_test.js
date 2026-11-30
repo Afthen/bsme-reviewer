@@ -1,0 +1,181 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { loadTopic } from "../src/topics/index.js";
+import { convertUnitValue } from "../src/cas/units/index.js";
+
+function close(actual, expected, label) {
+  const tolerance = Math.max(1e-9, Math.abs(expected) * 1e-8);
+  assert.ok(
+    Number.isFinite(actual) && Math.abs(actual - expected) <= tolerance,
+    `${label}: expected ${expected}, received ${actual} (tolerance ${tolerance})`
+  );
+}
+
+function inUnit(system, key, unit) {
+  return convertUnitValue(system[key], system._u[key], unit);
+}
+
+function verifyRigidityGroundTruth(system) {
+  const L = inUnit(system, "L", "mm");
+  const a = inUnit(system, "a", "mm");
+  const b = inUnit(system, "b", "mm");
+  const Fv = inUnit(system, "F_v", "N");
+  const Fh = inUnit(system, "F_h", "N");
+  const F = Math.hypot(Fv, Fh);
+  const d = inUnit(system, "d", "mm");
+  const E = convertUnitValue(inUnit(system, "E", "GPa"), "GPa", "MPa");
+  const sigmaAllow = inUnit(system, "sigma_allow", "MPa");
+  const deltaAllow = inUnit(system, "delta_allow", "mm");
+  const thetaAllow = inUnit(system, "theta_allow", "rad");
+
+  const I = Math.PI * d ** 4 / 64;
+  const Z = Math.PI * d ** 3 / 32;
+  const deltaV = Fv * a ** 2 * b ** 2 / (3 * E * I * L);
+  const deltaH = Fh * a ** 2 * b ** 2 / (3 * E * I * L);
+  const delta = Math.hypot(deltaV, deltaH);
+  const thetaA = F * a * b * (L + b) / (6 * E * I * L);
+  const thetaB = F * a * b * (L + a) / (6 * E * I * L);
+  const energy = convertUnitValue(0.5 * F * delta, "N*mm", "J");
+  const momentNmm = F * a * b / L;
+  const moment = convertUnitValue(momentNmm, "N*mm", "N-m");
+  const sigmaB = momentNmm / Z;
+  const Zstr = momentNmm / sigmaAllow;
+  const dstr = Math.cbrt(32 * Zstr / Math.PI);
+  const Irig = F * a ** 2 * b ** 2 / (3 * E * L * deltaAllow);
+  const drig = (64 * Irig / Math.PI) ** 0.25;
+  const Islope = F * a * b * (L + a) / (6 * E * L * thetaAllow);
+
+  close(inUnit(system, "F", "N"), F, "resultant load");
+  close(inUnit(system, "I", "mm^4"), I, "area moment of inertia");
+  close(inUnit(system, "Z", "mm^3"), Z, "section modulus");
+  close(inUnit(system, "delta_v", "mm"), deltaV, "vertical deflection");
+  close(inUnit(system, "delta_h", "mm"), deltaH, "horizontal deflection");
+  close(inUnit(system, "delta", "mm"), delta, "resultant deflection");
+  close(inUnit(system, "theta_A", "rad"), thetaA, "bearing A slope");
+  close(inUnit(system, "theta_B", "rad"), thetaB, "bearing B slope");
+  close(inUnit(system, "U_b", "J"), energy, "bending strain energy");
+  close(inUnit(system, "M", "N-m"), moment, "peak bending moment");
+  close(inUnit(system, "sigma_b", "MPa"), sigmaB, "bending stress");
+  close(inUnit(system, "Z_str", "mm^3"), Zstr, "strength section modulus");
+  close(inUnit(system, "d_str", "mm"), dstr, "strength-governed diameter");
+  close(inUnit(system, "I_rig", "mm^4"), Irig, "deflection-required inertia");
+  close(inUnit(system, "d_rig", "mm"), drig, "deflection-governed diameter");
+  close(inUnit(system, "I_slope", "mm^4"), Islope, "slope-required inertia");
+  close(inUnit(system, "n_delta", "dimless"), deltaAllow / delta, "deflection margin");
+  close(inUnit(system, "n_theta", "dimless"), thetaAllow / thetaB, "bearing slope margin");
+  close(inUnit(system, "n_str", "dimless"), sigmaAllow / sigmaB, "strength margin");
+}
+
+function verifyStaticStrengthGroundTruth(system) {
+  const nOp = inUnit(system, "n_op", "rpm");
+  const omega = convertUnitValue(nOp, "rpm", "rad/s");
+  const Mh = inUnit(system, "M_h", "N-m");
+  const Mv = inUnit(system, "M_v", "N-m");
+  const M = Math.hypot(Mh, Mv);
+  const T = inUnit(system, "T", "N-m");
+  const Sy = inUnit(system, "S_y", "MPa");
+  const Fa = inUnit(system, "F_a", "N");
+  const nDE = inUnit(system, "n_DE", "dimless");
+  const kd = inUnit(system, "k_d", "dimless");
+
+  const P = convertUnitValue(T * omega, "N-m/s", "kW");
+  const Zp = convertUnitValue(
+    nDE * Math.sqrt(4 * M ** 2 + 3 * T ** 2) / Sy,
+    "N-m/MPa",
+    "mm^3"
+  );
+  const d = Math.cbrt(16 * Zp / Math.PI);
+  const A = Math.PI * d ** 2 / 4;
+  const Z = Math.PI * d ** 3 / 32;
+  const sigmaB = convertUnitValue(M, "N-m", "N-mm") / Z;
+  const tau = convertUnitValue(T, "N-m", "N-mm") / Zp;
+  const Te = Math.hypot(M, T);
+  const Me = 0.5 * (M + Te);
+  const tauMax = convertUnitValue(Te, "N-m", "N-mm") / Zp;
+  const Ssy = 0.5 * Sy;
+  const nMSS = Ssy / tauMax;
+  const sigmaVm = Math.hypot(sigmaB, Math.sqrt(3) * tau);
+  const outer = d / Math.cbrt(1 - kd ** 4);
+  const inner = kd * outer;
+  const hollowArea = Math.PI * (outer ** 2 - inner ** 2) / 4;
+  const weightSavings = (A - hollowArea) / A * 100;
+  const sigmaA = Fa / A;
+  const sigmaX = sigmaA + sigmaB;
+  const sigmaCombined = Math.hypot(sigmaX, Math.sqrt(3) * tau);
+  const nCombined = Sy / sigmaCombined;
+
+  close(inUnit(system, "omega", "rad/s"), omega, "angular velocity");
+  close(inUnit(system, "P", "kW"), P, "transmitted power");
+  close(inUnit(system, "M", "N-m"), M, "resultant bending moment");
+  close(inUnit(system, "Z_p", "mm^3"), Zp, "polar section modulus");
+  close(inUnit(system, "d", "mm"), d, "solid shaft diameter");
+  close(inUnit(system, "A", "mm^2"), A, "solid shaft area");
+  close(inUnit(system, "Z", "mm^3"), Z, "flexural section modulus");
+  close(inUnit(system, "sigma_b", "MPa"), sigmaB, "bending stress");
+  close(inUnit(system, "tau", "MPa"), tau, "torsional shear stress");
+  close(inUnit(system, "T_e", "N-m"), Te, "equivalent twisting moment");
+  close(inUnit(system, "M_e", "N-m"), Me, "equivalent bending moment");
+  close(inUnit(system, "tau_max", "MPa"), tauMax, "maximum shear stress");
+  close(inUnit(system, "S_sy", "MPa"), Ssy, "Tresca shear yield strength");
+  close(inUnit(system, "n_MSS", "dimless"), nMSS, "Tresca factor of safety");
+  close(inUnit(system, "sigma_vm", "MPa"), sigmaVm, "von Mises stress");
+  close(inUnit(system, "d_o", "mm"), outer, "hollow outer diameter");
+  close(inUnit(system, "d_i", "mm"), inner, "hollow inner diameter");
+  close(inUnit(system, "A_hol", "mm^2"), hollowArea, "hollow shaft area");
+  close(inUnit(system, "eta_wt", "%"), weightSavings, "material weight savings");
+  close(inUnit(system, "sigma_a", "MPa"), sigmaA, "direct axial stress");
+  close(inUnit(system, "sigma_x", "MPa"), sigmaX, "combined normal stress");
+  close(inUnit(system, "sigma_comb", "MPa"), sigmaCombined, "combined von Mises stress");
+  close(inUnit(system, "n_comb", "dimless"), nCombined, "combined factor of safety");
+}
+
+test("shaft rigidity/deflection preserves both source scenarios and calculates in SI", async () => {
+  const topic = await loadTopic("shafting_rigidity_deflection");
+  assert.ok(topic, "rigidity/deflection topic must be registered");
+
+  const si = topic.createSystem({ sys: "SI" });
+  const us = topic.createSystem({ sys: "US" });
+
+  assert.equal(si.sys, "SI");
+  assert.equal(us.sys, "US");
+  close(si.L, 600, "SI source bearing span");
+  close(us.L, 24, "US source bearing span");
+  close(si.E, 200, "SI source modulus");
+  close(us.E, 29000, "US source modulus");
+  close(si.F_v, 4000, "SI source vertical load");
+  close(us.F_v, 900, "US source vertical load");
+  assert.equal(si._u.E, "GPa");
+  assert.equal(us._u.E, "ksi");
+  assert.equal(si._u.delta, "mm");
+  assert.equal(us._u.delta, "in");
+
+  verifyRigidityGroundTruth(si);
+  verifyRigidityGroundTruth(us);
+  assert.throws(() => topic.createSystem({ sys: "metric" }), RangeError);
+});
+
+test("static combined shaft strength preserves both source scenarios and calculates in SI", async () => {
+  const topic = await loadTopic("shafting_static_combined_strength");
+  assert.ok(topic, "static combined strength topic must be registered");
+
+  const si = topic.createSystem({ sys: "SI" });
+  const us = topic.createSystem({ sys: "US" });
+
+  assert.equal(si.sys, "SI");
+  assert.equal(us.sys, "US");
+  close(si.M_h, 300, "SI source horizontal moment");
+  close(us.M_h, 2700, "US source horizontal moment");
+  close(si.T, 600, "SI source torque");
+  close(us.T, 5400, "US source torque");
+  close(si.S_y, 350, "SI source yield strength");
+  close(us.S_y, 50000, "US source yield strength");
+  assert.equal(si._u.S_y, "MPa");
+  assert.equal(us._u.S_y, "psi");
+  assert.equal(si._u.d, "mm");
+  assert.equal(us._u.d, "in");
+
+  verifyStaticStrengthGroundTruth(si);
+  verifyStaticStrengthGroundTruth(us);
+  assert.throws(() => topic.createSystem({ sys: "metric" }), RangeError);
+});
