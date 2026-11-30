@@ -21,7 +21,7 @@ _Empty — latest batch processed 2026-12-01._
 |---|---|---|---|
 | 1 | CI-001 — Audit retained branches | DONE | [Audit](conversation.md#priority-ordered-branch-audit-refresh) |
 | 2 | CI-002 — Integration, repo audit, docs alignment | DONE | [Verification](conversation.md#priority-2-complete--post-merge-verification-green) |
-| 2a | CI-018 — Constraint-aware neatification | WAITING | PR #98; final exact-head full CI #46522057817 pending on `4532a8d0` |
+| 2a | CI-018 — Constraint-aware neatification | WAITING | PR #98; final exact-head full CI #46522180807 pending on `404b955f` |
 | 5 | CI-003 — Unified Study experience | DONE | PR #91 merged; exact full CI and post-merge main CI/Pages passed |
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
@@ -34,7 +34,7 @@ _Empty — latest batch processed 2026-12-01._
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
 ## Waiting
-- PR #98 final exact-head full verification #46522057817 (head `4532a8d00b1a685a9de68f672af8e2fddaeacdf4`): 16 matrix shards and remaining audit pending. Earlier runs #46520984364, #46521283194, #46521549218, #46521693126, and #46521937836 are superseded.
+- PR #98 final exact-head full verification #46522180807 (head `404b955fad90b99651dd10f49a52eea4afd11184`): 16 matrix shards and remaining audit pending. Earlier runs #46520984364, #46521283194, #46521549218, #46521693126, #46521937836, and #46522057817 are superseded.
 
 ## Blocked
 - None.
