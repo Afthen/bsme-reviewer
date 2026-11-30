@@ -17,7 +17,7 @@ This file is the user-facing task inbox and shared execution board for long-hori
 ## User task inbox
 
 <!-- Add new tasks or answers to Blocked here. Read at every resumed session. After applying an answer or completing a task, remove its line and preserve the decision/completion under Done or the relevant design section. Use QUEUE: SYNC for user-authored task-board updates. -->
-Research ways on how to shorten the time it takes for tests to finish, without sacrificing anything.
+
 
 
 ## Priority-ordered portfolio
@@ -350,6 +350,7 @@ Each adapter should implement a narrow lifecycle, independent of the other activ
 ## Ready / next
 
 - **CI-004 — Whole-app performance program.** Start only after CI-003 implementation and integration reach its exit criteria. Use profiling and browser/mobile measurements, not assumption-driven cleanup.
+- **CI-006 — Test-suite throughput research.** Identify safe ways to reduce elapsed test/CI time without reducing test coverage, assertion strength, determinism, or audit scope. Inspect runner, workflows, test durations, and parallelism opportunities; produce a measured recommendation before implementation.
 - **CI-005 — Quiz-bee material.** Deferred to verification-only idle windows; do not displace CI-003 or CI-004.
 
 ## Waiting / verifying
