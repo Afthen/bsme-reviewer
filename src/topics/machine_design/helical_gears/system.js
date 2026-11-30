@@ -6,30 +6,43 @@
 
 import { HELICAL_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "../../../cas/units/index.js";
-
-const Y_TABLE = Object.freeze({
-  15: 0.245, 17: 0.264, 19: 0.277, 21: 0.289, 23: 0.300
-});
+import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../common/gear_form_factors.js";
 
 export function createGroundTruthHelicalSystem({ sys = null } = {}) {
   const selectedSys = sys || (Math.random() < 0.5 ? "SI" : "US");
   const isSI = selectedSys === "SI";
   const currentSys = selectedSys;
 
-  const psi = [15, 20, 25, 30][Math.floor(Math.random() * 4)];
-  const phi_n = [14.5, 20][Math.floor(Math.random() * 2)];
+  const gearCandidates = [];
+  for (const candidatePsi of [15, 20, 25, 30]) {
+    const candidatePsiRad = convertUnitValue(candidatePsi, "°", "rad");
+    for (const candidatePressureAngle of [14.5, 20]) {
+      const minimumFormativeTeeth = minimumFullDepthPinionTeeth(candidatePressureAngle);
+      for (const candidateTeeth of [15, 17, 19, 21, 23]) {
+        const formativeTeeth = candidateTeeth / Math.pow(Math.cos(candidatePsiRad), 3);
+        if (formativeTeeth >= minimumFormativeTeeth) {
+          gearCandidates.push({
+            psi: candidatePsi,
+            phi_n: candidatePressureAngle,
+            T_1: candidateTeeth,
+            T_v: formativeTeeth
+          });
+        }
+      }
+    }
+  }
+  const chosenGear = gearCandidates[Math.floor(Math.random() * gearCandidates.length)];
+  const { psi, phi_n, T_1, T_v } = chosenGear;
   const psiRad = convertUnitValue(psi, "°", "rad");
   const phinRad = convertUnitValue(phi_n, "°", "rad");
 
   const tanPhi = Math.tan(phinRad) / Math.cos(psiRad);
   const phi = convertUnitValue(Math.atan(tanPhi), "rad", "°");
 
-  const T_1 = [15, 17, 19, 21, 23][Math.floor(Math.random() * 5)];
   const VR_target = [2, 2.5, 3, 4][Math.floor(Math.random() * 4)];
   const T_2 = Math.round(T_1 * VR_target);
   const VR = T_2 / T_1;
-  const T_v = T_1 / Math.pow(Math.cos(psiRad), 3);
-  const Y = Y_TABLE[T_1] || 0.280;
+  const Y = lookupLewisFormFactor(phi_n, T_v);
   const k_f = 1.45;
   const Q = (2 * T_2) / (T_1 + T_2);
 
@@ -82,7 +95,7 @@ export function createGroundTruthHelicalSystem({ sys = null } = {}) {
     const _u = {
       D_P1: "mm", D_P2: "mm", C: "mm", P_c: "mm", P_cn: "mm", P_a: "mm", L_lead: "mm", b: "mm",
       m: "mm", m_n: "mm", V_m: "m/s", P: "kW", M_t: "N-m", W_t: "N", W_r: "N", F_a: "N", W: "N",
-      s: "MPa", F_s: "N", F_D: "N", C_d: "N", F_w: "N", K_w: "MPa",
+      s: "MPa", F_s: "N", F_D: "N", C_d: "N/mm", F_w: "N", K_w: "MPa",
       phi: "°", phi_n: "°", psi: "°", n_1: "rpm", n_2: "rpm", P_d: "teeth/in", P_dn: "teeth/in",
       T_1: "teeth", T_2: "teeth", T: "teeth", T_v: "teeth",
       VR: "dimless", Y: "dimless", m_F: "dimless", k_f: "dimless", Q: "dimless"
@@ -135,7 +148,7 @@ export function createGroundTruthHelicalSystem({ sys = null } = {}) {
     const _u = {
       D_P1: "in", D_P2: "in", C: "in", P_c: "in", P_cn: "in", P_a: "in", L_lead: "in", b: "in",
       m: "mm", m_n: "mm", P_d: "teeth/in", P_dn: "teeth/in", V_m: "ft/min", P: "hp", M_t: "lb-in",
-      W_t: "lb", W_r: "lb", F_a: "lb", W: "lb", s: "psi", F_s: "lb", F_D: "lb", C_d: "lb", F_w: "lb", K_w: "psi",
+      W_t: "lb", W_r: "lb", F_a: "lb", W: "lb", s: "psi", F_s: "lb", F_D: "lb", C_d: "lb_f/in", F_w: "lb", K_w: "psi",
       phi: "°", phi_n: "°", psi: "°", n_1: "rpm", n_2: "rpm",
       T_1: "teeth", T_2: "teeth", T: "teeth", T_v: "teeth",
       VR: "dimless", Y: "dimless", m_F: "dimless", k_f: "dimless", Q: "dimless"

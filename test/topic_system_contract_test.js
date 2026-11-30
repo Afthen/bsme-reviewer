@@ -299,6 +299,25 @@ test("ASME shells and heads normalize US inputs to SI before projection", async 
   close(p, convertUnitValue(300, "psi", "MPa"), "US design pressure input");
   close(di, convertUnitValue(48, "in", "mm"), "US vessel diameter input");
   close(convertUnitValue(us.t_cyl_h, "in", "mm"), (p * ri) / (se - 0.6 * p), "US hoop thickness projection");
+
+  const alphaRad = convertUnitValue(us.alpha, "°", "rad");
+  const cA = convertUnitValue(us.c_a, "in", "mm");
+  const tHoop = (p * ri) / (se - 0.6 * p);
+  close(convertUnitValue(us.t_cyl_L, "in", "mm"), (p * ri) / (2 * se + 0.4 * p), "UG-27 longitudinal shell thickness");
+  close(convertUnitValue(us.t_hemi, "in", "mm"), (p * ri) / (2 * se - 0.2 * p), "UG-32 hemispherical head thickness");
+  close(convertUnitValue(us.t_ellip, "in", "mm"), (p * di) / (2 * se - 0.2 * p), "UG-32 2:1 ellipsoidal head thickness");
+  close(convertUnitValue(us.t_tori, "in", "mm"), (0.885 * p * di) / (se - 0.1 * p), "UG-32 standard torispherical head thickness");
+  close(
+    convertUnitValue(us.t_cone, "in", "mm"),
+    (p * di) / (2 * Math.cos(alphaRad) * (se - 0.6 * p)),
+    "UG-32 conical head thickness"
+  );
+  close(
+    convertUnitValue(us.t_flat, "in", "mm"),
+    di * Math.sqrt((us.C_fac * p) / se),
+    "UG-34 flat cover thickness"
+  );
+  close(convertUnitValue(us.t_nom, "in", "mm"), tHoop + cA, "shell nominal thickness with corrosion allowance");
 });
 
 test("thick-walled cylinder scenario inputs normalize to SI before Lamé calculations", async () => {
@@ -316,7 +335,7 @@ test("thick-walled cylinder scenario inputs normalize to SI before Lamé calcula
     D_i: "in", D_o: "in", r_i: "in", r_o: "in", t: "in",
     p_i: "psi", sigma_t_i: "psi", sigma_t_o: "psi",
     sigma_r_i: "psi", sigma_L: "psi", tau_max_i: "psi",
-    E: "ksi", u_o: "in", delta_D_o: "in",
+    E: "ksi", nu: "dimless", u_o: "in", delta_D_o: "in",
     S_y: "ksi", n_s: "dimless", sigma_allow: "ksi"
   };
   for (const [key, unit] of Object.entries(expectedUSUnits)) {
@@ -335,6 +354,21 @@ test("thick-walled cylinder scenario inputs normalize to SI before Lamé calcula
   close(ri, convertUnitValue(4, "in", "mm"), "US inner radius input");
   close(pressure, convertUnitValue(10000, "psi", "MPa"), "US internal pressure input");
   close(convertUnitValue(us.sigma_t_i, "psi", "MPa"), expectedInnerHoop, "US inner hoop stress projection");
+
+  for (const system of [si, us]) {
+    const riValue = inUnit(system, "r_i", "mm");
+    const roValue = inUnit(system, "r_o", "mm");
+    const pValue = inUnit(system, "p_i", "MPa");
+    const eValue = inUnit(system, "E", "MPa");
+    const lameA = (pValue * riValue ** 2) / (roValue ** 2 - riValue ** 2);
+    close(inUnit(system, "sigma_L", "MPa"), lameA, "closed-end longitudinal stress");
+    close(inUnit(system, "sigma_t_o", "MPa"), 2 * lameA, "outer hoop stress");
+    close(
+      inUnit(system, "u_o", "mm"),
+      (lameA * roValue * (2 - system.nu)) / eValue,
+      "closed-end outer radial displacement"
+    );
+  }
 });
 
 test("overhung shaft scenarios normalize to SI before strength, rigidity, and dynamic checks", async () => {

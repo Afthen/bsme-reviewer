@@ -30,5 +30,5 @@ export const BASE_GEAR_VARS = Object.freeze({
   "s":    { name: "Bending Stress", symbol: "s", dimension: DIMENSIONS.STRESS, baseVar: "s", aliases: ["Bending Stress", "Lewis Stress"], nameAliases: ["Lewis Bending Stress", "Tooth Root Stress"], symbolAliases: ["s", "\\sigma_b"] },
   "Y":    { name: "Lewis Form Factor", symbol: "Y", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", baseVar: "Y", aliases: ["Form Factor", "Y"], nameAliases: ["Lewis Form Factor", "Tooth Form Factor"], symbolAliases: ["Y"] },
   "F_D":  { name: "Dynamic Load", symbol: "F_D", dimension: DIMENSIONS.FORCE, baseVar: "F_D", aliases: ["Dynamic Load", "Buckingham Dynamic Load", "F_d"], nameAliases: ["Buckingham Dynamic Load", "Total Dynamic Tooth Load"], symbolAliases: ["F_D", "W_d"] },
-  "C_d":  { name: "Dynamic Deformation Factor", symbol: "C_d", dimension: DIMENSIONS.FORCE, baseVar: "C_d", aliases: ["Deformation Factor", "C"], nameAliases: ["Deformation Factor", "Tooth Error Factor"], symbolAliases: ["C_d", "C"] }
+  "C_d":  { name: "Dynamic Deformation Factor", symbol: "C_d", dimension: DIMENSIONS.STIFFNESS, unit: "N/mm", baseVar: "C_d", aliases: ["Deformation Factor", "C"], nameAliases: ["Deformation Factor", "Tooth Error Factor"], symbolAliases: ["C_d", "C"] }
 });

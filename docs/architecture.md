@@ -21,7 +21,7 @@ The generated-problem curriculum focuses on Mechanical Engineering subjects, inc
 
 ## Topics and taxonomy
 
-- Topic source folders are the canonical curriculum structure. `scripts/gen_registry.js` generates runtime manifests.
+- Topic source folders are the canonical curriculum structure. `scripts/gen_registry.js` generates runtime manifests. The Pages build and browser-performance workflow run it before serving/publishing, so the generated equation-material manifest is available at startup and the mastery sidebar does not need to dynamically import every topic leaf.
 - Topic leaves are the only places for topic `index.js` files. Do not add subject/category barrel files or edit generated indexes manually.
 - When `categoryPath` is declared, it must match the actual directory hierarchy.
 - Shared equations retain one canonical identity and remain topic-agnostic. Taxonomy metadata belongs to the generated topic manifest, not to equation objects.

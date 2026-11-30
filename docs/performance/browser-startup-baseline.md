@@ -2,29 +2,41 @@
 
 Measured on 2026-12-01 using GitHub Actions Linux + Chromium with 4× CPU throttling, five repetitions per viewport. These are CI baselines, not direct measurements of the user's laptop or phone.
 
+## Generated-registry build
+
+The benchmark runs `npm run gen:registry` before serving the application, matching the Pages build. The generated equation manifest is available immediately; opening the mastery sidebar no longer has to fetch and normalize all 59 topic modules.
+
 | Metric | Desktop 1365×900 median | Desktop p95 | Mobile 390×844 median | Mobile p95 |
 |---|---:|---:|---:|---:|
-| DOMContentLoaded | 825 ms | 1,892 ms | 959 ms | 1,820 ms |
-| Load event | 831 ms | 1,899 ms | 967 ms | 1,826 ms |
-| App ready | 880 ms | 2,162 ms | 1,069 ms | 1,932 ms |
-| Custom MCQ manifests ready | 850 ms | 2,102 ms | 1,035 ms | 1,902 ms |
-| Topic tree initialized | 862 ms | 2,127 ms | 1,045 ms | 1,913 ms |
-| First contentful paint | 304 ms | 388 ms | 316 ms | 340 ms |
-| Largest contentful paint | 388 ms | 960 ms | 316 ms | 340 ms |
-| Sidebar tree ready | 1,734 ms | 1,758 ms | 1,679 ms | 2,147 ms |
-| Long-task total | 749 ms | 856 ms | 855 ms | 909 ms |
-| Long-task maximum | 291 ms | 352 ms | 360 ms | 390 ms |
-| JS heap used | 6.07 MB | 6.34 MB | 6.28 MB | 6.68 MB |
+| DOMContentLoaded | 438 ms | 557 ms | 492 ms | 1,418 ms |
+| Load event | 444 ms | 563 ms | 497 ms | 1,424 ms |
+| App ready | 536 ms | 679 ms | 593 ms | 1,533 ms |
+| Custom MCQ manifests ready | 480 ms | 612 ms | 534 ms | 1,469 ms |
+| Topic tree initialized | 513 ms | 649 ms | 570 ms | 1,504 ms |
+| First contentful paint | 160 ms | 228 ms | 156 ms | 192 ms |
+| Largest contentful paint | 160 ms | 228 ms | 156 ms | 192 ms |
+| Sidebar tree ready after opening | 103 ms | 111 ms | 88 ms | 94 ms |
+| Long-task total | 284 ms | 398 ms | 327 ms | 411 ms |
+| Long-task maximum | 188 ms | 228 ms | 190 ms | 224 ms |
+| Long-task count | 2 | 4 | 3 | 4 |
+| JS heap used | 9.69 MB | 10.35 MB | 8.35 MB | 9.80 MB |
 
+Source: exact-head PR #104 browser run #46531225252 on `953bc7b2`.
 
-The table above is from PR verification run #46526674226. The earlier diagnostic run #46526149537 measured app-ready medians of 717 ms desktop / 718 ms mobile and sidebar-ready medians of 1,344 ms / 1,250 ms. The difference between five-run samples is material, so use repeated workflow distributions and avoid fixed pass/fail thresholds until runner variance is better characterized.
+## Before/after comparison
 
-## Interpretation
+The pre-change main baseline was run #46527986972, also with five repetitions and 4× CPU throttling.
 
-- App initialization is typically ready in about 0.72 s under 4× CPU throttling.
-- The sidebar tree is the later milestone at roughly 1.25–1.34 s median.
-- FCP is consistently below 250 ms at p95; LCP has a single-run outlier around 1.68 s.
-- Long tasks reach 329 ms at the mobile p95, making the sidebar/topic-tree path a useful next optimization target.
-- Keep the five-run distributions and artifact JSON as the source of truth; do not convert these measurements into hard-coded CI pass/fail thresholds until repeated baselines establish stable variance.
+| Metric | Previous desktop | Final desktop | Previous mobile | Final mobile |
+|---|---:|---:|---:|---:|
+| App ready median | 1,433 ms | 536 ms | 1,522 ms | 593 ms |
+| Sidebar ready median | 1,403 ms | 103 ms | 1,491 ms | 88 ms |
 
-The benchmark workflow uploads the full per-run JSON and log as a 30-day artifact. It records page errors, console errors, failed requests, and HTTP failures when the app-ready mark times out.
+The latest sample is approximately 63% faster for desktop app-ready and 61% faster for mobile app-ready; sidebar-ready is approximately 93% / 94% faster. A prior generated-registry sample #46529011033 measured app-ready at 934 / 969 ms and sidebar-ready at 163 / 121 ms, so CI run-to-run variance is material. Use these as directional comparisons, not guaranteed real-device gains.
+
+## Interpretation and limits
+
+- The final mobile app-ready p95 is 1.53 s despite a 593 ms median. This outlier warrants continued profiling; do not infer every mobile session will meet the median.
+- Long-task maximum is now about 190 ms median in both viewports, but mobile p95 total long-task time remains 411 ms. The benchmark does not yet attribute each long task to a specific script or interaction.
+- The workflow captures page errors, console errors, failed requests, HTTP failures, and page state if the app-ready mark times out.
+- Keep the five-run distributions and artifact JSON as the source of truth. Do not add fixed pass/fail thresholds until repeated baselines establish stable variance.

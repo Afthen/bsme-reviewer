@@ -1,11 +1,18 @@
 /**
- * Physical and hierarchy regressions for Mechanical Keys, Threaded Members,
- * and the Machine Design spring family.
+ * Independent formula, physical-domain, generation, and hierarchy regressions
+ * across Machine Design topics.
  */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { TOPIC_MANIFEST, loadTopic } from "../src/topics/index.js";
 import { validateTopic } from "./validator.js";
+import { generateProblem } from "../src/core/problem_gen.js";
+import { validatePhysicalState, validateTopicConstraints } from "../src/core/physical_constraints.js";
+import { evaluatePhysicalAST, convertUnitValue } from "../src/cas/units/index.js";
+import { parseMathAST } from "../src/cas/ast.js";
+import { withSeededRandom } from "./matrix_helpers.js";
+import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../src/topics/machine_design/common/gear_form_factors.js";
+
 
 const TOPIC_PATHS = {
   keys_shaft_keys: ["Keys"],
@@ -191,5 +198,247 @@ test("Helical coil graph retains the core design coverage and systems remain var
         assert.ok(system._u[key], id + "[" + count + "]._u." + key + " must be declared");
       }
     }
+  }
+});
+
+
+test("Every Machine Design topic generates physically valid, equation-consistent SI, US, and mixed problems", async () => {
+  const machineDesign = TOPIC_MANIFEST.filter(entry => entry.subject === "Machine Design");
+  assert.ok(machineDesign.length > 0, "Machine Design must expose registered leaf topics");
+
+  for (const entry of machineDesign) {
+    const topic = await loadTopic(entry.id);
+    assert.ok(topic, `Missing Machine Design topic ${entry.id}`);
+
+    for (const mode of ["SI", "US", "MIXED"]) {
+      for (const seed of [31415, 27182]) {
+        const problem = withSeededRandom(seed, () =>
+          generateProblem(topic, () => 0.5, { mode })
+        );
+        const label = `${entry.id} ${mode} seed=${seed}`;
+
+        assert.ok(problem.solution.length > 0, `${label} must produce a solvable problem`);
+        assert.ok(problem.givens.length > 0, `${label} must expose givens`);
+        validatePhysicalState(problem.system, problem.varsDb, problem.givens);
+        validateTopicConstraints(problem.system, topic, problem.varsDb);
+
+        const produced = new Set(problem.solution.map(step => step.targetVar));
+        for (const given of problem.givens) {
+          assert.ok(!produced.has(given), `${label}: given ${given} is also a derived answer`);
+          assert.ok(Number.isFinite(problem.system[given]), `${label}: given ${given} must be finite`);
+        }
+
+        for (const step of problem.solution) {
+          const { value } = evaluatePhysicalAST(
+            parseMathAST(step.rhsExpr),
+            problem.system,
+            step.targetVar,
+            problem.varsDb,
+            step.requiredUnits
+          );
+          const relativeError = Math.abs(value - step.expectedVal) / (Math.abs(step.expectedVal) || 1);
+          assert.ok(
+            Number.isFinite(value) && relativeError <= 1e-3,
+            `${label}: ${step.targetVar} equation mismatch; expected ${step.expectedVal}, got ${value}`
+          );
+          assert.equal(
+            problem.system[step.targetVar],
+            step.expectedVal,
+            `${label}: solved ${step.targetVar} must match independent ground truth`
+          );
+        }
+      }
+    }
+  }
+});
+
+
+test("Spur and helical Buckingham dynamic-load factors use force-per-length units", async () => {
+  for (const [id, expectedUnits] of [
+    ["spur_gears", { SI: "N/mm", US: "lb_f/in" }],
+    ["helical_gears", { SI: "N/mm", US: "lb_f/in" }]
+  ]) {
+    const topic = await loadTopic(id);
+    assert.equal(topic.varsDb.C_d.dimension, "Spring Rate / Stiffness");
+    assert.equal(topic.varsDb.C_d.unit, "N/mm");
+
+    for (const sys of ["SI", "US"]) {
+      const s = topic.createSystem({ sys });
+      assert.equal(s._u.C_d, expectedUnits[sys], id + " " + sys + " deformation-factor unit");
+      const psi = sys === "SI" || id === "helical_gears"
+        ? s.psi
+        : null;
+      const angle = id === "helical_gears"
+        ? (psi * Math.PI) / 180
+        : null;
+      const k = sys === "SI" ? 21 : 0.05;
+      const b = s.b;
+      const factor = b * s.C_d * (id === "helical_gears" ? Math.cos(angle) ** 2 : 1);
+      const numerator = k * s.V_m * (s.W_t + factor) *
+        (id === "helical_gears" ? Math.cos(angle) : 1);
+      const denominator = k * s.V_m + Math.sqrt(s.W_t + factor);
+      const expected = s.W_t + numerator / denominator;
+      close(s.F_D, expected, id + " " + sys + " Buckingham dynamic load");
+    }
+  }
+});
+
+
+test("Lewis form factors use pressure angle and helical formative teeth", async () => {
+  // Reference values from the 14.5° / 20° Lewis tables.
+  close(lookupLewisFormFactor(14.5, 16), 0.255, "14.5° Lewis Y at 16 teeth");
+  close(lookupLewisFormFactor(14.5, 20), 0.283, "14.5° Lewis Y at 20 teeth");
+  close(lookupLewisFormFactor(20, 16), 0.295, "20° Lewis Y at 16 teeth");
+  close(lookupLewisFormFactor(20, 20), 0.320, "20° Lewis Y at 20 teeth");
+  assert.equal(minimumFullDepthPinionTeeth(20), 18);
+  assert.equal(minimumFullDepthPinionTeeth(14.5), 32);
+
+  for (const [id, pressureAngleKey] of [
+    ["spur_gears", "phi"],
+    ["helical_gears", "phi_n"]
+  ]) {
+    const topic = await loadTopic(id);
+    for (const seed of Array.from({ length: 48 }, (_, index) => 1000 + index)) {
+      const system = withSeededRandom(seed, () => topic.createSystem({ sys: "SI" }));
+      const formativeTeeth = id === "helical_gears" ? system.T_v : system.T_1;
+      assert.ok(
+        formativeTeeth >= minimumFullDepthPinionTeeth(system[pressureAngleKey]),
+        `${id} seed=${seed} must avoid standard full-depth pinion undercut`
+      );
+      close(
+        system.Y,
+        lookupLewisFormFactor(system[pressureAngleKey], formativeTeeth),
+        `${id} seed=${seed} Lewis factor`
+      );
+    }
+  }
+});
+
+
+test("Static failure theories independently reproduce the selected fourth-quadrant criteria", async () => {
+  const topic = await loadTopic("stress_static_failure");
+  for (const sys of ["SI", "US"]) {
+    const s = topic.createSystem({ sys });
+    const tauMax = (s.sigma_1 - s.sigma_2) / 2;
+    const sigmaVm = Math.sqrt(s.sigma_1 ** 2 - s.sigma_1 * s.sigma_2 + s.sigma_2 ** 2);
+    const sigmaSV = s.nu * s.sigma_1 - s.sigma_2;
+    const sigmaBH = Math.sqrt(
+      s.sigma_1 ** 2 - 2 * s.nu * s.sigma_1 * s.sigma_2 + s.sigma_2 ** 2
+    );
+    close(s.tau_max, tauMax, sys + " Tresca maximum shear");
+    close(s.n_MSS, s.S_y / (2 * tauMax), sys + " Tresca safety factor");
+    close(s.sigma_vm, sigmaVm, sys + " plane-stress von Mises equivalent");
+    close(s.n_DE, s.S_y / sigmaVm, sys + " von Mises safety factor");
+    close(s.sigma_SV, sigmaSV, sys + " governing absolute principal-strain equivalent");
+    close(s.sigma_BH, sigmaBH, sys + " Beltrami-Haigh equivalent stress");
+    close(s.n_BH, s.S_y / sigmaBH, sys + " Beltrami-Haigh safety factor");
+    close(s.n_MPS, s.S_ut / s.sigma_1, sys + " Rankine tensile safety factor");
+    close(s.n_CM, 1 / (s.sigma_1 / s.S_ut - s.sigma_2 / s.S_uc), sys + " Coulomb-Mohr safety factor");
+    close(s.n_MM, 1 / (s.sigma_1 / s.S_ut - (s.sigma_1 + s.sigma_2) / s.S_uc), sys + " modified-Mohr second branch");
+    close(s.A_req, (sys === "SI" ? convertUnitValue(s.F, "kN", "N") : s.F) / s.sigma_allow,
+      sys + " required area");
+  }
+});
+
+test("Fatigue criteria independently reproduce Marin, Basquin, and mean-stress safety factors", async () => {
+  const topic = await loadTopic("stress_fatigue");
+  for (const sys of ["SI", "US"]) {
+    const s = topic.createSystem({ sys });
+    const Kf = 1 + s.q * (s.K_t - 1);
+    const sigmaA = Kf * s.sigma_a0;
+    const sigmaM = Kf * s.sigma_m0;
+    const SePrime = 0.5 * s.S_ut;
+    const Se = s.k_a * s.k_b * s.k_c * s.k_d * s.k_e * s.k_f_misc * SePrime;
+    const basquinA = (s.f_fat * s.S_ut) ** 2 / Se;
+    const basquinB = -Math.log((s.f_fat * s.S_ut) / Se) / (3 * Math.log(10));
+    const gerberA = sigmaA / Se;
+    const gerberB = (sigmaM / s.S_ut) ** 2;
+    const gerberN = (-gerberA + Math.sqrt(gerberA ** 2 + 4 * gerberB)) / (2 * gerberB);
+
+    close(s.K_f, Kf, sys + " fatigue notch factor");
+    close(s.sigma_a, sigmaA, sys + " local alternating stress");
+    close(s.sigma_m, sigmaM, sys + " local mean stress");
+    close(s.S_ep, SePrime, sys + " uncorrected endurance limit");
+    close(s.S_e, Se, sys + " Marin endurance limit");
+    close(s.a_f, basquinA, sys + " Basquin coefficient");
+    close(s.b_f, basquinB, sys + " Basquin exponent");
+    close(s.S_f, basquinA * s.N_c ** basquinB, sys + " finite-life fatigue strength");
+    close(s.n_G, 1 / (sigmaA / Se + sigmaM / s.S_ut), sys + " Goodman factor");
+    close(s.n_S, 1 / (sigmaA / Se + sigmaM / s.S_y), sys + " Soderberg factor");
+    close(s.n_AE, 1 / Math.hypot(sigmaA / Se, sigmaM / s.S_y), sys + " ASME elliptic factor");
+    close(s.n_Gb, gerberN, sys + " Gerber factor");
+    close(s.n_y, s.S_y / (sigmaA + sigmaM), sys + " Langer first-cycle yield factor");
+  }
+});
+
+test("Mohr-circle transformation independently reproduces 2D and 3D stress invariants", async () => {
+  const topic = await loadTopic("stress_transformation_mohr");
+  for (const sys of ["SI", "US"]) {
+    const s = topic.createSystem({ sys });
+    const average = (s.sigma_x + s.sigma_y) / 2;
+    const halfDifference = (s.sigma_x - s.sigma_y) / 2;
+    const radius = Math.hypot(halfDifference, s.tau_xy);
+    const theta2 = convertUnitValue(2 * s.theta, "°", "rad");
+    const sigma1 = average + radius;
+    const sigma2 = average - radius;
+    const vm3d = Math.sqrt(
+      ((sigma1 - sigma2) ** 2 + (sigma2 - s.sigma_3) ** 2 + (s.sigma_3 - sigma1) ** 2) / 2
+    );
+    close(s.sigma_avg, average, sys + " Mohr center");
+    close(s.sigma_diff, halfDifference, sys + " Mohr half-difference");
+    close(s.R_c, radius, sys + " Mohr radius");
+    close(s.sigma_1, sigma1, sys + " major principal stress");
+    close(s.sigma_2, sigma2, sys + " minor principal stress");
+    close(s.tau_max_in, radius, sys + " maximum in-plane shear");
+    close(s.sigma_xp, average + halfDifference * Math.cos(theta2) + s.tau_xy * Math.sin(theta2),
+      sys + " transformed normal stress");
+    close(s.sigma_yp, average - halfDifference * Math.cos(theta2) - s.tau_xy * Math.sin(theta2),
+      sys + " transformed orthogonal normal stress");
+    close(s.tau_xyp, -halfDifference * Math.sin(theta2) + s.tau_xy * Math.cos(theta2),
+      sys + " transformed shear stress");
+    close(s.sigma_m3d, (sigma1 + sigma2 + s.sigma_3) / 3, sys + " 3D hydrostatic mean");
+    close(s.sigma_vm3d, vm3d, sys + " 3D von Mises stress");
+    const E = sys === "SI" ? convertUnitValue(s.E, "GPa", "MPa") : s.E;
+    close(s.eps_1, (sigma1 - s.nu * (sigma2 + s.sigma_3)) / E, sys + " 3D principal strain");
+  }
+});
+
+test("Combined axial, bending, and torsion stresses independently reproduce section mechanics", async () => {
+  const topic = await loadTopic("stress_combined_loading");
+  for (const sys of ["SI", "US"]) {
+    const s = topic.createSystem({ sys });
+    const d = s.d;
+    const A = Math.PI * d ** 2 / 4;
+    const c = d / 2;
+    const I = Math.PI * d ** 4 / 64;
+    const Z = I / c;
+    const J = Math.PI * d ** 4 / 32;
+    const Zp = Math.PI * d ** 3 / 16;
+    const P = sys === "SI" ? convertUnitValue(s.P, "kN", "N") : s.P;
+    const V = sys === "SI" ? convertUnitValue(s.V, "kN", "N") : s.V;
+    const M = sys === "SI" ? convertUnitValue(s.M, "N-m", "N-mm") : s.M;
+    const T = sys === "SI" ? convertUnitValue(s.T, "N-m", "N-mm") : s.T;
+    const toDisplayedStress = value => sys === "SI" ? value : convertUnitValue(value, "psi", "ksi");
+    const sigmaA = P / A;
+    const sigmaB = toDisplayedStress(M / Z);
+    const sigmaX = sigmaA + sigmaB;
+    const tauT = toDisplayedStress(T / Zp);
+    const tauV = (4 * V) / (3 * A);
+    const tauMax = Math.hypot(sigmaX / 2, tauT);
+    const sigmaVm = Math.hypot(sigmaX, Math.sqrt(3) * tauT);
+    close(s.A, A, sys + " circular area");
+    close(s.I, I, sys + " area moment");
+    close(s.J, J, sys + " polar moment");
+    close(s.Z, Z, sys + " section modulus");
+    close(s.Z_p, Zp, sys + " polar section modulus");
+    close(s.sigma_a, sigmaA, sys + " direct axial stress");
+    close(s.sigma_b, sigmaB, sys + " bending stress");
+    close(s.sigma_x, sigmaX, sys + " superposed normal stress");
+    close(s.tau_t, tauT, sys + " torsional shear");
+    close(s.tau_v, tauV, sys + " transverse shear");
+    close(s.tau_max, tauMax, sys + " maximum in-plane shear");
+    close(s.sigma_vm, sigmaVm, sys + " von Mises stress");
+    close(s.n_DE, s.S_y / sigmaVm, sys + " distortion-energy safety factor");
+    close(s.n_MSS, s.S_y / (2 * tauMax), sys + " Tresca safety factor");
   }
 });

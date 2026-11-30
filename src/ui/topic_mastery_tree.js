@@ -213,7 +213,7 @@ export function renderTopicMasteryTree(container, options = {}) {
   if (!container) return;
   container.__topicMasteryOptions = options;
   const expansionState = container.__topicMasteryExpansion || {
-    expanded: new Set(),
+    expanded: new Set(options.initialExpandedNodeIds || []),
     collapsed: new Set()
   };
   container.__topicMasteryExpansion = expansionState;
