@@ -11,7 +11,7 @@
     "clean:mcqs": "node scripts/clean_mcqs.js",
     "test": "node scripts/run_tests.js",
     "audit:duplicates": "npx jscpd src/ styles/",
-    "audit:dead-code": "npx knip",
+    "audit:dead-code": "npm run gen:registry && npx knip",
     "audit": "npm test && npm run audit:duplicates && npm run audit:dead-code"
   },
   "devDependencies": {

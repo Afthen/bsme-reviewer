@@ -3,7 +3,8 @@
   "entry": [
     "app.js",
     "test/**/*.js",
-    "scripts/**/*.js"
+    "scripts/**/*.js",
+    "src/topics/**/index.js"
   ],
   "project": [
     "src/**/*.js"
