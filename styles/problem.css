@@ -225,3 +225,40 @@ input[type="number"]::-webkit-inner-spin-button {
 .solution-summary { padding: .72rem .95rem; }
 .solution-body { background: var(--panel); }
 .solution-math-display { border-radius: .55rem; }
+
+
+/* Clear, accessible feedback for equivalent-unit and wrong-variable answers. */
+.answer-feedback {
+  display: block;
+  margin: 0.45rem 0.25rem 0.15rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--warning);
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--warning) 8%, var(--panel));
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.answer-feedback-partial { border-left-color: var(--warning); }
+.step-input-wrap { min-width: 0; }
+.step-ans-input { min-width: 0; }
+
+@media (max-width: 480px) {
+  .solution-summary { align-items: flex-start; }
+  .step-label-wrap { min-width: 0; }
+  .step-input-wrap { flex: 0 0 auto; }
+  .step-ans-input { width: min(34vw, 124px); }
+  .answer-feedback { margin-left: 0; margin-right: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake-trigger { animation: none !important; }
+  .solution-item, .step-ans-input, .chevron {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
