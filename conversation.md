@@ -1284,3 +1284,44 @@ Re-read the five updated files from `main` and confirm each contains the direct-
 - Final read-back SHAs: README `5dc2c94bcc4b35626cbcda1e6ee57c913d0fe361`; development `18ff8d8e88862582165a6c540f65185da2a6f9af`; continuous-improvement protocol `f2fd848f273db35b8ea313a870382efef1286f03`; AI collaboration `36918a1fd86cc420df75bee52573f98dfbffd3db`; engineering philosophy `9391b0893b4a07fd4400817d5f6df680256b536e`.
 - PR #80 is closed unmerged; its content was applied directly to main. Do not create a replacement documentation PR.
 - No tests were run or needed because every change in this operation was documentation-only.
+
+
+## Unified study experience — architecture findings (2026-11-30)
+
+### User's requested direction
+
+The user wants students to cohesively combine MCQ and generated numerical problem practice, with learner-controlled activity selection and quick setup. They also proposed a new multi-step mode where the student selects the correct equations to use without carrying out numerical calculations. Varied activity/lesson types should be available without forcing students into one fixed sequence.
+
+### Verified current architecture
+
+- The app currently has two top-level modes in `index.html` and `app.js`: `problems` and `mcq`.
+- Generated numerical problems are built from topic equation graphs and use the formula mastery engine. The current problem session is serialized to localStorage and restored when the selected topics still include its topic.
+- MCQ uses independent curated/imported question banks, an MCQ-specific session engine and study/exam phases, and separate MCQ mastery storage. The MCQ session currently lives in `src/ui/mcq_view.js`; it is not persisted as a resumable cross-mode session.
+- The architecture and mastery docs explicitly require MCQ bank mastery to remain separate from generated-problem formula mastery. The combined experience must preserve this separation.
+- MCQ bank manifests identify subject/category/set, but no verified general mapping exists between MCQ questions and generated topic/equation identities. Do not infer links from overlapping subject names or bank titles.
+- Graph-solver steps expose `id`/`eqId`, `targetVar`, `nodes`, `parentIndices`, `derivation`, and equation data. Each step identifies the equation used to derive one unknown from the then-known variable set. This is a grounded basis for multi-step equation-selection exercises.
+- The current benchmark protocol measures Node-side topic loading, problem generation, and derivation; it explicitly does not measure browser rendering or mobile frame pacing.
+
+### Proposed architecture (not yet an approved implementation contract)
+
+Use a **session coordinator with independent activity adapters**, rather than merging the existing MCQ and formula-mastery engines:
+
+1. **MCQ activity adapter** — reuses the existing question-bank loader, MCQ study presentation, grading, timers, and MCQ mastery. Mixed sessions should initially use MCQ Study behavior (instant feedback); the standalone MCQ Exam flow remains available and separate because its full-sheet deferred grading/timer semantics do not naturally interleave with other activities.
+2. **Numerical problem adapter** — reuses topic selection, generated problem instances, current multi-step numerical solver UI, and formula mastery.
+3. **Equation-selection adapter** — uses the generated problem's scenario/givens and solution DAG. At each step it asks which relation can derive the requested target from the variables currently known. The learner selects an equation and does not enter a numerical answer. On success, the target becomes known for the next step. Candidate validation must be based on relation nodes, active SI/US variant, target variable, and known-variable preconditions—not just matching the solver's preferred equation ID. If multiple equations are legitimately applicable, accept all valid alternatives or phrase the task to avoid a false single-answer assumption. Derivation/explanation can be revealed after submission.
+4. **Session coordinator** — owns activity sequencing, shared progress, session pacing, pause/resume, and configuration. It delegates content, rendering, grading, and evidence recording to adapters. Each activity retains its own domain model and mastery evidence.
+5. **Quick setup** — one-tap presets (e.g. balanced mixed practice, weak-area practice, recall-focused, problem-solving-focused) plus an optional compact custom setup. Learners can enable/disable activity types, set mix/weights or counts, choose topic scope and MCQ set scope independently, and configure length/timing. Preserve direct launch into existing standalone modes.
+6. **Progress display** — show total session completion while retaining per-activity score/mastery summaries; do not collapse unlike evidence into one misleading mastery percentage.
+7. **Persistence** — a versioned session record should preserve the queue, current activity, progress, and resumable adapter state. Existing problem and MCQ persistence should be migrated carefully rather than silently discarded.
+
+### Design risks / decisions to resolve before implementation
+
+- Whether equation-selection success should contribute to the existing formula mastery posterior, or whether equation recognition and numerical execution need distinct evidence dimensions sharing canonical formula identity. Combining them naively could overstate numerical competence; making them entirely separate could duplicate too much mastery state.
+- Whether a mixed-session user should choose a fixed ratio/count or let the scheduler adapt proportions using activity-specific weakness. A compact preset plus advanced custom control is the current recommendation.
+- Whether equation-selection should allow selecting multiple valid equations where the graph permits equivalent routes, or restrict candidate generation to a single intended equation. The correctness engine should favor accepting all mathematically valid routes.
+- Whether mixed sessions need Exam-style deferred grading. Recommended first scope: mixed sessions use immediate-feedback MCQ Study behavior; standalone MCQ Exam remains unchanged.
+
+### Current priority
+
+Continue the unified-study architecture design before the whole-app optimization work. Do not begin quiz-bee processing unless all higher-priority work is waiting on targeted/full verification, as the user specified.
+
