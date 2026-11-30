@@ -1523,3 +1523,12 @@ Continue the unified-study architecture design before the whole-app optimization
 - Added remaining design decisions to `TASKS.md`: mixed-session interleaving granularity (per MCQ question vs short blocks), ordered vs unordered equation selection, immediate vs end-of-chain feedback, separate recognition evidence vs fractional formula mastery, and optional lesson/session recipes.
 - Current recommendations: short configurable MCQ blocks as the low-disruption default with per-question interleaving available; ordered tap-to-add equation selection with simple mobile reorder controls; immediate applicability feedback but defer full answer reveal; separate recognition evidence initially; optional editable presets such as Balanced Mix, Problem Focus, MCQ Focus, Equation Selection, and Recall → Equation Choice → Numerical Application.
 - These are proposed defaults, not user-approved product decisions. Keep design analysis moving before asking a grouped set of genuinely blocking questions.
+
+
+### MCQ adapter boundary inspection
+
+- Read the MCQ state machine and confirmed `src/ui/mcq_view.js` owns `setup → active → summary`, full batch items, answers, timer, pause, and navigation.
+- Existing `startNewMcqBatch(customItems)` accepts supplied items, but `finishSession()` always enters the standalone summary view. A mixed-session orchestrator therefore needs a deliberate completion callback/event or activity adapter API; do not intercept DOM state.
+- MCQ Study Mode already presents one item at a time inside a batch. Exam Mode is a whole-sheet workflow and should remain standalone initially, rather than being interrupted by a mixed scheduler.
+- This supports short MCQ blocks as a low-risk first mixed activity boundary, with per-question interleaving left as a deliberate product choice.
+- Added these constraints to the study-mode section of `TASKS.md`. No runtime changes made.
