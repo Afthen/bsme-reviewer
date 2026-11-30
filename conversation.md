@@ -1038,3 +1038,14 @@ Continue the unified-study architecture design before the whole-app optimization
 - Main post-merge full verification #46457207919 and GitHub Pages deployment #46457207616 were triggered and are in progress. Task-board update: `e3ee2ebe54f3f316950fc476b41c34d305c83fca`.
 
 - Final delivery status: PR #104 is merged and Pages deployment is green. The app is deployed at https://afthen.github.io/bsme-reviewer/. CI-021 is DONE. CI-004 remains IN PROGRESS only for further interaction-level performance profiling; no outstanding classroom-readiness blocker remains.
+
+
+## CI-014 — geometric variation and 2D spatial models — 2026-12-01
+
+- User elevated CI-014 to the immediate top priority with a requested completion target of 09:00 PHT. Required acceptance: genuine 2D spatial coherence and visual-first verification. SVG source inspection alone is explicitly insufficient; review rendered diagrams at desktop and mobile sizes.
+- Main base inspected: `8a5e323f96d1a57ed7bc94eff3998fb0960a549a` (PR #104 integration). No open PRs; task inbox empty.
+- Created isolated implementation branch `feat/ci-014-spatial-geometry` from `main`.
+- Initial architecture boundary: generic spatial model and constraints, world-coordinate projection preserving aspect ratio, SVG rendering as a final projection only, and browser-rendered screenshot verification. First proof target is a simply-supported shaft span with a point load: positions and dimension segments must derive from the actual sampled `L=a+b` state rather than decorative SVG coordinates.
+- Verification requirement: test geometry invariants and renderer structure, then capture and inspect actual desktop/mobile screenshots. A syntactically valid SVG or unit-test-only pass is not completion.
+- Parallelization: split independent work into core geometry/model validation, scene rendering/visual regression, and shaft-topic integration; keep exact dependencies explicit. This chat has no background polling, so work proceeds during active turns and must not be represented as continuing after a turn ends.
+- Status at entry: implementation not yet committed; no tests or screenshots claimed.
