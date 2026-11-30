@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { defineEquation, getSolverRelations, validateEquationDerivations, getDerivationGraph } from "../src/core/equation.js";
-import { defineRelation } from "../src/core/relation_builder.js";
+import { defineRelation, systemUnitVariants } from "../src/core/relation_builder.js";
 import { solveDAG } from "../src/core/graph_solver.js";
 import { summarizeMasteryMaterial } from "../src/mastery/aggregation.js";
 import { torsionTopic } from "../src/topics/machine_design/stress/torsion/index.js";
@@ -355,4 +355,29 @@ test("equation identity validation rejects duplicates, missing references, and c
   });
   const b = defineEquation({ id: "eq_cycle_b", name: "B", canonicalTex: "b=c" });
   assert.throws(() => validateEquationDerivations([a, b]), /contains a cycle/);
+});
+
+
+test("shared system unit variants preserve SI and US formula contracts", () => {
+  const siUnits = { P: "kPa", r: "dimless", T: "K" };
+  const usUnits = { P: "psi", r: "dimless", T: "°R" };
+  const relation = defineRelation({
+    id: "eq_shared_system_unit_variant",
+    name: "Shared system unit variant",
+    formula: "T = P * r",
+    ...systemUnitVariants(
+      "T = P * r",
+      siUnits,
+      usUnits,
+      "T = 2 * P * r",
+      "T=2Pr"
+    )
+  });
+
+  assert.deepEqual(relation.requiredUnits, siUnits);
+  assert.deepEqual(relation.variants.SI.requiredUnits, siUnits);
+  assert.equal(relation.variants.SI.baseFormula, "T = P * r");
+  assert.deepEqual(relation.variants.US.requiredUnits, usUnits);
+  assert.equal(relation.variants.US.baseFormula, "T = 2 * P * r");
+  assert.equal(relation.variants.US.canonicalTex, "T=2Pr");
 });

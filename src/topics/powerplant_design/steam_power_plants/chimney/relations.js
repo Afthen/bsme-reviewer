@@ -3,15 +3,7 @@
  * Absolute gas temperatures are pinned to K (SI) or °R (US); Celsius is not
  * a valid ideal-gas state-temperature frame for these equations.
  */
-import { defineRelation } from "../../../../core/relation_builder.js";
-
-const systemUnits = (formula, si, us) => ({
-  requiredUnits: si,
-  variants: {
-    SI: { formula, requiredUnits: si },
-    US: { formula, requiredUnits: us }
-  }
-});
+import { defineRelation, systemUnitVariants } from "../../../../core/relation_builder.js";
 
 export const CHIMNEY_RELATIONS = Object.freeze([
   defineRelation({
@@ -19,7 +11,7 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     name:"Flue-Gas Density",
     canonicalTex:"\\rho_g=\\frac{P_{atm}}{R_gT_g}",
     formula:"rho_gas = P_atm / (R_g * T_gas)",
-    ...systemUnits("rho_gas = P_atm / (R_g * T_gas)",
+    ...systemUnitVariants("rho_gas = P_atm / (R_g * T_gas)",
       {P_atm:"Pa",R_g:"J/(kg*ΔK)",T_gas:"K",rho_gas:"kg/m^3"},
       {P_atm:"psf",R_g:"ft^2/(s^2*Δ°R)",T_gas:"°R",rho_gas:"slug/ft^3"})
   }),
@@ -28,7 +20,7 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     name:"Ambient-Air Density",
     canonicalTex:"\\rho_a=\\frac{P_{atm}}{R_aT_a}",
     formula:"rho_air = P_atm / (R_air * T_air)",
-    ...systemUnits("rho_air = P_atm / (R_air * T_air)",
+    ...systemUnitVariants("rho_air = P_atm / (R_air * T_air)",
       {P_atm:"Pa",R_air:"J/(kg*ΔK)",T_air:"K",rho_air:"kg/m^3"},
       {P_atm:"psf",R_air:"ft^2/(s^2*Δ°R)",T_air:"°R",rho_air:"slug/ft^3"})
   }),
@@ -37,7 +29,7 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     name:"Chimney Flow Area",
     canonicalTex:"A=\\frac{\\pi D^2}{4}",
     formula:"A_chimney = pi * (d_chimney^2) / 4",
-    ...systemUnits("A_chimney = pi * (d_chimney^2) / 4",
+    ...systemUnitVariants("A_chimney = pi * (d_chimney^2) / 4",
       {d_chimney:"m",A_chimney:"m^2"},
       {d_chimney:"ft",A_chimney:"ft^2"})
   }),
@@ -46,7 +38,7 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     name:"Flue-Gas Mean Velocity",
     canonicalTex:"V_g=\\frac{\\dot m_g}{\\rho_gA}",
     formula:"V_gas = m_gas / (rho_gas * A_chimney)",
-    ...systemUnits("V_gas = m_gas / (rho_gas * A_chimney)",
+    ...systemUnitVariants("V_gas = m_gas / (rho_gas * A_chimney)",
       {m_gas:"kg/s",rho_gas:"kg/m^3",A_chimney:"m^2",V_gas:"m/s"},
       {m_gas:"slug/s",rho_gas:"slug/ft^3",A_chimney:"ft^2",V_gas:"ft/s"})
   }),
@@ -55,7 +47,7 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     name:"Theoretical Natural Draft",
     canonicalTex:"P_{draft}=gH(\\rho_a-\\rho_g)",
     formula:"P_draft = g * h_chimney * (rho_air - rho_gas)",
-    ...systemUnits(
+    ...systemUnitVariants(
       "P_draft = g * h_chimney * (rho_air - rho_gas)",
       {g:"m/s^2",h_chimney:"m",rho_air:"kg/m^3",rho_gas:"kg/m^3",P_draft:"Pa"},
       {g:"ft/s^2",h_chimney:"ft",P_atm:"psf",R_air:"ft^2/(s^2*Δ°R)",T_air:"°R",R_g:"ft^2/(s^2*Δ°R)",T_gas:"°R",P_draft:"psf"}),
@@ -90,7 +82,7 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     name:"Friction and Minor-Loss Pressure Drop",
     canonicalTex:"\\Delta P_{loss}=\\left(f\\frac{L}{D}+K\\right)\\frac{\\rho_gV_g^2}{2}",
     formula:"P_loss = (f * L_chimney / d_chimney + K_total) * rho_gas * (V_gas^2) / 2",
-    ...systemUnits(
+    ...systemUnitVariants(
       "P_loss = (f * L_chimney / d_chimney + K_total) * rho_gas * (V_gas^2) / 2",
       {f:"dimless",L_chimney:"m",d_chimney:"m",K_total:"dimless",rho_gas:"kg/m^3",V_gas:"m/s",P_loss:"Pa"},
       {f:"dimless",L_chimney:"ft",d_chimney:"ft",K_total:"dimless",rho_gas:"slug/ft^3",V_gas:"ft/s",P_loss:"psf"}),
@@ -112,7 +104,7 @@ export const CHIMNEY_RELATIONS = Object.freeze([
     name:"Available Draft",
     canonicalTex:"P_{available}=P_{draft}-\\Delta P_{loss}",
     formula:"P_available = P_draft - P_loss",
-    ...systemUnits("P_available = P_draft - P_loss",
+    ...systemUnitVariants("P_available = P_draft - P_loss",
       {P_draft:"Pa",P_loss:"Pa",P_available:"Pa"},
       {P_draft:"psf",P_loss:"psf",P_available:"psf"}),
     derivation:{
