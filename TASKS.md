@@ -26,12 +26,12 @@ _Empty — latest batch processed 2026-12-01._
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
 | 5c | CI-013 — Unit-conversion activity | DONE | PR #92 merged; exact-head full CI #46481190296 and main CI #46481760331 passed; Pages #46481759873 passed |
 | 4 | CI-004 — Whole-app performance | IN PROGRESS | Extended benchmark on `perf/ci-004-study-baseline`; workflow #46512923455 passed. Next: browser/mobile startup and rendering profile, then optimize measured hotspots |
-| 4a | CI-015 — System-aware theme and contrast audit | WAITING | PR #94 merged as `e51874d`; exact PR CI #46512393081 passed; post-merge main CI/Pages are running |
+| 4a | CI-015 — System-aware theme and contrast audit | DONE | PR #94 `e51874d`; exact full CI #46512393081, main CI #46513454302, and Pages #46513454173 passed |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
 ## Waiting
-- CI-015: PR #94 merged as `e51874d` after exact-head full CI #46512393081 passed. Main verification #46513454302 and Pages #46513245153 / #46513454173 are running. PR #93 was closed as an obsolete stacked duplicate.
+- None.
 
 ## Blocked
 - None.
@@ -42,6 +42,7 @@ _Empty — latest batch processed 2026-12-01._
 - **CI-003:** PR #91 `bb9bb248` unified Study mode, presets, mixed activity queue, progress/skip/end, summaries, and resume. Exact full PR CI #46473277973 passed; post-merge main full CI #46474371388 and Pages #46474371454 passed.
 - **CI-011/012:** learner-facing Study flow and equation-identification activity are DONE. Equation identification uses `phi(-2)` evidence/work exposure; numerical problem-solving weight 1; MCQ mastery separate.
 - **CI-013:** PR #92 merged. Separate unit-conversion mastery ledger is persisted independently from formula and MCQ mastery; exact PR full CI and post-merge main/Pages checks passed.
+- **CI-015:** PR #94 `e51874d` adds System/Light/Dark themes, OS-following System mode, persistent overrides, semantic contrast-safe palettes, and WCAG AA regression coverage. Exact full CI #46512393081 (814 tests, all matrix shards green), main CI #46513454302, and Pages #46513454173 passed.
 - **CI-004 baseline extension:** `perf/ci-004-study-baseline` commit `782b8c0`; workflow #46512923455 passed. Cold unit-pair discovery 125 ms; cached exercise generation 0.122 ms; 200-activity Study queue materialization 0.401 ms; save/load under 0.7 ms. Browser/mobile profiling remains outstanding.
 - **CI-006/007:** app baselines and MCQ snapshot optimization merged.
 - **CI-009:** PR #89 `53bc2172`; exact full CI #46456686360 and main full CI #46457207919 passed; matrix sharding reduced wall time 65%.
