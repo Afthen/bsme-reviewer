@@ -6,7 +6,7 @@
 import {
   phi, fib, MASTERY_PRIOR_MEAN, MASTERY_PRIOR_STRENGTH
 } from "../mastery/constants.js";
-import { readMcqMasteryStore, writeMcqMasteryStore } from "../mastery/storage.js";
+import { readMcqMasteryStore, appendMcqMasteryAttempt } from "../mastery/storage.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const MCQ_WINDOW = fib(5); // 5-attempt window
@@ -205,13 +205,7 @@ export function getQuestionMastery(setId, qId) {
 }
 
 export function recordQuestionAttempt(setId, qId, success) {
-  const store = readMcqMasteryStore();
-  const key = getMcqKey(setId, qId);
-  const rec = store[key] || { attempts: [], seen: 0 };
-  rec.attempts = [...(rec.attempts || []), !!success].slice(-MCQ_WINDOW * 2);
-  rec.seen = (rec.seen || 0) + 1;
-  store[key] = rec;
-  writeMcqMasteryStore(store);
+  appendMcqMasteryAttempt(setId, qId, success);
 }
 
 export function getSetMastery(setObj) {

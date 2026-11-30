@@ -35,6 +35,7 @@ import {
   formulaComplexity
 } from "../src/mastery/material.js";
 import { phi } from "../src/mastery/constants.js";
+import { recordQuestionAttempt, getQuestionRecord } from "../src/mcq/engine.js";
 import {
   STORAGE_KEY_MASTERY,
   STORAGE_KEY_MASTERY_WORK,
@@ -255,6 +256,7 @@ test("the same correct observation moves an easy formula more than a hard formul
 
 test("hard formulas lose retained evidence faster under identical curriculum work", () => {
   const topic = { id: "forgetting_topic", equations: [easy, hard] };
+  localStorage.clear();
   configureMasteryModel([topic]);
   const scale = configureMasteryPool([topic]);
   localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify({
@@ -465,7 +467,7 @@ test("versioned export/import preserves sufficient statistics and rejects tick-h
 
   const expected = getMasteryDetails(easy, topic);
   const payload = exportMasteryJSON();
-  assert.equal(JSON.parse(payload).version, 4);
+  assert.equal(JSON.parse(payload).version, 5);
 
   localStorage.clear();
   loadMastery();
@@ -479,6 +481,74 @@ test("versioned export/import preserves sufficient statistics and rejects tick-h
   assert.equal(importMasteryJSON(JSON.stringify({ version: 3, masteryState: {} })).success, false);
 });
 
+
+function recordQuestionAttemptAtFixedTime(setId, questionId, success) {
+  const originalNow = Date.now;
+  Date.now = () => 1_700_000_000_000;
+  try { recordQuestionAttempt(setId, questionId, success); }
+  finally { Date.now = originalNow; }
+}
+
+test("portable mastery imports merge idempotently across devices, including MCQ", () => {
+  const topic = { id: "portable_merge_topic", equations: [easy] };
+  reset([topic]);
+  recordAttempt(easy, true, topic.id);
+  recordQuestionAttemptAtFixedTime("portable-set", "q1", true);
+  const firstDeviceExport = exportMasteryJSON();
+
+  // Device B imports A, adds independent work, and exports the combined profile.
+  localStorage.clear();
+  loadMastery();
+  assert.equal(importMasteryJSON(firstDeviceExport).success, true);
+  assert.equal(importMasteryJSON(firstDeviceExport).success, true);
+  assert.equal(getMasteryDetails(easy, topic).attempts, 1,
+    "re-importing the same source snapshot must not double-count formula evidence");
+  recordAttempt(easy, false, topic.id);
+  recordQuestionAttemptAtFixedTime("portable-set", "q1", false);
+  const secondDeviceExport = exportMasteryJSON();
+
+  // Device C receives B's merged snapshot more than once.
+  localStorage.clear();
+  loadMastery();
+  assert.equal(importMasteryJSON(secondDeviceExport).success, true);
+  assert.equal(importMasteryJSON(secondDeviceExport).success, true);
+  assert.equal(getMasteryDetails(easy, topic).attempts, 2);
+  const expectedRetention = Math.exp(-formulaComplexity(easy) * getMasteryWorkClock() / 2);
+  assert.ok(Math.abs(getMasteryDetails(easy, topic).successes - expectedRetention) < 1e-12,
+    "A's evidence is decayed by B's independent practice work");
+  assert.equal(getMasteryDetails(easy, topic).failures, 1);
+  assert.deepEqual(getQuestionRecord("portable-set", "q1").attempts, [true, false]);
+  assert.equal(getQuestionRecord("portable-set", "q1").seen, 2);
+});
+
+test("newer device snapshots supersede stale imports without losing newer progress", () => {
+  const topic = { id: "portable_order_topic", equations: [easy] };
+  reset([topic]);
+  recordAttempt(easy, true, topic.id);
+  const older = exportMasteryJSON();
+  recordAttempt(easy, false, topic.id);
+  const newer = exportMasteryJSON();
+
+  localStorage.clear();
+  loadMastery();
+  assert.equal(importMasteryJSON(newer).success, true);
+  assert.equal(importMasteryJSON(older).success, true);
+  assert.equal(getMasteryDetails(easy, topic).attempts, 2);
+});
+
+test("malformed version-5 imports are rejected without mutating local mastery", () => {
+  const topic = { id: "portable_atomic_topic", equations: [easy] };
+  reset([topic]);
+  recordAttempt(easy, true, topic.id);
+  const before = getMasteryDetails(easy, topic);
+  const malformed = JSON.parse(exportMasteryJSON());
+  delete malformed.masteryWorkVector;
+
+  assert.equal(importMasteryJSON(JSON.stringify(malformed)).success, false);
+  const after = getMasteryDetails(easy, topic);
+  assert.equal(after.attempts, before.attempts);
+  assert.equal(after.successes, before.successes);
+});
 
 test("equivalent-unit mistakes count as attempts with half failure evidence and normal exposure decay", () => {
   const topic = { id: "partial_work_clock_topic", equations: [easy, hard] };
