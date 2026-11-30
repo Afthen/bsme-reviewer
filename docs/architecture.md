@@ -15,7 +15,7 @@ The generated-problem curriculum focuses on Mechanical Engineering subjects, inc
 - The graph/problem engine selects reachable targets dynamically. Topics do not hardcode fixed givens, starting points, or goal lists.
 - `system.js` computes physical ground truth independently of the solver. It may use the unit converter at representation boundaries, but must not call the solver to calculate the physical result.
 - `createSystem({ sys })` accepts `"SI"` or `"US"` and returns the selected system, unit map (`_u`), display names (`_names`), and values for every non-abstract schema variable.
-- Physical-domain constraints are declared in variable schemas (`domain`) or on equations (`constraints`). Bounds are expressed in canonical schema units and enforced after converting sampled/display values back to those units. Generated givens and solved outputs outside a declared domain are rejected and the problem draw is retried.
+- Physical-domain constraints are declared in variable schemas (`domain`), on equations (`constraints`), or at topic level for whole-model invariants. Bounds are expressed in canonical schema units and enforced after converting sampled/display values back to those units. Generated source states, givens after snapping, and solved outputs outside a declared domain are rejected and the problem draw is retried.
 
 ## Topics and taxonomy
 
