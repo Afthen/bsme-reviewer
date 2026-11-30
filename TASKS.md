@@ -25,15 +25,14 @@ _Empty — latest batch processed 2026-12-01._
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
 | 5c | CI-013 — Unit-conversion activity | DONE | PR #92 merged; exact-head full CI #46481190296 and main CI #46481760331 passed; Pages #46481759873 passed |
-| 4 | CI-004 — Whole-app performance | IN PROGRESS | PR #95 merged as `f88aa785`; exact full CI #46517884958 passed (819 tests). Main CI #46518382077/Pages #46518382041 pending; PR #96 pair-index optimization is in full CI |
+| 4 | CI-004 — Whole-app performance | IN PROGRESS | PR #95 `f88aa785` passed exact full CI #46517884958, main CI #46518382077, and Pages #46518382041. PR #97 pair-index optimization is in exact full CI |
 | 4a | CI-015 — System-aware theme and contrast audit | DONE | PR #94 `e51874d`; exact full CI #46512393081, main CI #46513454302, and Pages #46513454173 passed |
-| 4b | CI-016 — Unit conversion pair discovery | WAITING | PR #96; exact targeted tests #46517839314 and benchmark #46517780825 passed; exact full CI #46518045372 running |
+| 4b | CI-016 — Unit conversion pair discovery | WAITING | Clean PR #97; targeted tests #46518828435 and benchmark #46518788359 passed; exact full CI #46519030123 running. Obsolete stacked PR #96 closed |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 6 | CI-014 — Geometric problem variation and SVG models | READY | Design general geometry/diagram domain first; then integrate with graph generation, not topic-specific patches |
 
 ## Waiting
-- PR #95 post-merge main CI #46518382077 and Pages #46518382041.
-- PR #96 exact-head full verification #46518045372.
+- PR #97 exact-head full verification #46519030123.
 
 ## Blocked
 - None.
@@ -46,8 +45,8 @@ _Empty — latest batch processed 2026-12-01._
 - **CI-013:** PR #92 merged. Separate unit-conversion mastery ledger is persisted independently from formula and MCQ mastery; exact PR full CI and post-merge main/Pages checks passed.
 - **CI-015:** PR #94 `e51874d` adds System/Light/Dark themes, OS-following System mode, persistent overrides, semantic contrast-safe palettes, and WCAG AA regression coverage. Exact full CI #46512393081 (814 tests, all matrix shards green), main CI #46513454302, and Pages #46513454173 passed.
 - **CI-004 baseline extension:** `perf/ci-004-study-baseline` commit `782b8c0`; workflow #46512923455 passed. Cold unit-pair discovery 125 ms; cached exercise generation 0.122 ms; 200-activity Study queue materialization 0.401 ms; save/load under 0.7 ms. Browser/mobile profiling remains outstanding.
-- **CI-004 phase 1:** PR #95 `f88aa785` merged. Full exact-head CI #46517884958 passed (819 tests, 0 failures). Formula save fell from 13.98 ms to 0.005 ms; append after formula save fell from 27.164 ms to 6.945 ms; incremental append measured 7.176 ms. Full rebuild after external replica writes remains supported and measured 18.522 ms. Main CI/Pages are pending.
-- **CI-016:** precomputed semantic bags reduce cold unit-pair discovery from 76.742 ms to 45.844 ms in current benchmark, with all 796 pairs exactly equivalent. PR #96 targeted tests and benchmark passed; full CI is running.
+- **CI-004 phase 1:** PR #95 `f88aa785` merged. Full exact-head CI #46517884958 passed (819 tests, 0 failures), main CI #46518382077 and Pages #46518382041 passed. Formula save fell from 13.98 ms to 0.005 ms; append after formula save fell from 27.164 ms to 6.945 ms; incremental append measured 7.176 ms. Full rebuild after external replica writes remains supported and measured 18.522 ms.
+- **CI-016:** precomputed semantic bags reduce cold unit-pair discovery from 76.742 ms to 52.13 ms in current runtime benchmark, with all 796 pairs exactly equivalent. Clean PR #97 targeted tests #46518828435 and benchmark #46518788359 passed; exact full CI #46519030123 is running. Stacked PR #96 was closed because PR #95 had already changed the benchmark/workflow files.
 - **CI-006/007:** app baselines and MCQ snapshot optimization merged.
 - **CI-009:** PR #89 `53bc2172`; exact full CI #46456686360 and main full CI #46457207919 passed; matrix sharding reduced wall time 65%.
 - **CI-010:** US liquid quart `qt` added (¼ US liquid gallon); PR #90 `ff209ce1`; exact full CI #46458741524 passed; main CI #46461041738 and Pages #46461041790 passed.
