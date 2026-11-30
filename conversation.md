@@ -1249,3 +1249,29 @@ The retained-branch audit already found four old branches superseded/ancestral r
 - Opened documentation-only PR [#80](https://github.com/Afthen/bsme-reviewer/pull/80), head SHA `ebcd21765b147770fd9a9780ea9b2c9f15762282`. No tests were run or required.
 - The user typed `conversations/continuous-improvement`; repository branch inventory confirms the canonical archive is singular: `conversation/continuous-improvement`. This existing branch was updated with the instruction record.
 - Current open PR inventory was empty immediately before PR #80. Other existing engineering branches still require a fresh full inventory/comparison to determine which represent active unproven work. Do not claim propagation to all active branches until that inventory and handoff propagation are complete.
+
+
+## New rule: documentation changes go directly to main (2026-11-30)
+
+### User instruction
+
+The user explicitly instructed: do not create a separate branch for documentation; put documentation changes directly on `main`.
+
+### Required workflow from now on
+
+- Documentation-only edits are committed directly to `main`, not to a dedicated documentation branch and not through a documentation-only PR.
+- Continue updating this `conversation.md` on `conversation/continuous-improvement` during the same session for durable conversation history.
+- If a user instruction affects active implementation branches/PRs, propagate it through explicit task handoffs or PR comments without silently overwriting another owner's implementation branch.
+- Documentation-only changes require no tests. Mixed code/documentation changes still require appropriate code verification.
+- This direct-to-main rule supersedes the earlier temporary workflow used to open PR #80. Do not repeat that workflow.
+
+### Applied immediately
+
+- Added/updated the direct-to-main instruction-continuity rule in `README.md`, `docs/development.md`, `docs/continuous-improvement-protocol.md`, `docs/ai-collaboration.md`, and `docs/engineering-philosophy.md`, directly on `main`.
+- Main commits (sequential): `eb66284d67f78228d3918f311f9e02fa5a041c6f`, `ef2a97e55ead3a5c73b70875d304c0766fc21b10`, `c73c6dac474252b1c1e853f0ca9b85f28f1beae9`, `97f5a0a4dafbba82d44fa2eb5ea1278b18e13711`, `56504583eadfb342c59c7a60f35cd2ba1bbc0cf5`.
+- PR #80 was opened under the now-superseded workflow. It must be closed without merging because its documentation content has been applied directly to main. Its separate documentation branch is not to be used for future documentation work.
+- No tests were run or required for these documentation-only commits.
+
+### Follow-up verification
+
+Re-read the five updated files from `main` and confirm each contains the direct-to-main rule. Update this archive entry with the read-back result and close PR #80 without merging.
