@@ -214,3 +214,54 @@ test("thick-walled cylinder scenario inputs normalize to SI before Lamé calcula
   close(pressure, convertUnitValue(10000, "psi", "MPa"), "US internal pressure input");
   close(convertUnitValue(us.sigma_t_i, "psi", "MPa"), expectedInnerHoop, "US inner hoop stress projection");
 });
+
+
+test("overhung shaft scenarios normalize to SI before strength, rigidity, and dynamic checks", async () => {
+  const topic = await loadTopic("shafting_overhung_design");
+  assert.ok(topic, "Missing overhung shaft topic");
+  const si = topic.createSystem({ sys: "SI" });
+  const us = topic.createSystem({ sys: "US" });
+
+  for (const [key, meta] of Object.entries(topic.varsDb)) {
+    assert.equal(si._u[key], meta.unit, `SI unit mismatch for ${key}`);
+    assert.ok(us._u[key], `Missing US unit for ${key}`);
+  }
+
+  const expectedUSUnits = {
+    g: "ft/s^2", m: "lb_m", W: "lb_f", L: "in", a: "in", L_tot: "in",
+    R_A: "lb_f", R_B: "lb_f", M_B: "lb_f-in",
+    d: "in", I: "in^4", Z: "in^3", Z_p: "in^3",
+    E: "ksi", S_y: "psi", n_op: "rpm", omega: "rad/s",
+    P: "hp", T: "lb_f-in", sigma_b: "psi", tau: "psi",
+    sigma_vm: "psi", n_DE: "dimless",
+    delta_tip: "in", theta_B: "rad", theta_tip: "rad",
+    delta_allow: "in", theta_allow: "rad",
+    n_delta: "dimless", n_theta: "dimless",
+    f_cr: "Hz", omega_cr: "rad/s", n_cr: "rpm", r_cr: "dimless"
+  };
+  for (const [key, unit] of Object.entries(expectedUSUnits)) {
+    assert.equal(us._u[key], unit, `US unit mismatch for ${key}`);
+  }
+
+  const close = (actual, expected, label) => {
+    const tolerance = Math.max(1e-9, Math.abs(expected) * 1e-9);
+    assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: expected ${expected}, received ${actual}`);
+  };
+  close(convertUnitValue(us.m, "lb_m", "kg"), 260, "US rotor mass input");
+  close(convertUnitValue(us.L, "in", "mm"), convertUnitValue(20, "in", "mm"), "US bearing span input");
+  close(convertUnitValue(us.T, "lb_f-in", "N-m"), convertUnitValue(3500, "lb_f-in", "N-m"), "US torque input");
+
+  const g = convertUnitValue(us.g, "ft/s^2", "m/s^2");
+  const m = convertUnitValue(us.m, "lb_m", "kg");
+  const L = convertUnitValue(us.L, "in", "mm");
+  const a = convertUnitValue(us.a, "in", "mm");
+  const d = convertUnitValue(us.d, "in", "mm");
+  const E = convertUnitValue(us.E, "ksi", "GPa");
+  const W = m * g;
+  const I = (Math.PI * Math.pow(d, 4)) / 64;
+  const E_MPa = convertUnitValue(E, "GPa", "MPa");
+  const expectedTipDeflection = (W * a * a * (L + a)) / (3 * E_MPa * I);
+  close(convertUnitValue(us.W, "lb_f", "N"), W, "US projected rotor weight");
+  close(convertUnitValue(us.I, "in^4", "mm^4"), I, "US projected area moment of inertia");
+  close(convertUnitValue(us.delta_tip, "in", "mm"), expectedTipDeflection, "US projected tip deflection");
+});
