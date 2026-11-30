@@ -1,6 +1,6 @@
 # BSME Reviewer — Continuous Improvement Log
 
-> This branch is a durable conversation and engineering-context archive. It is intentionally separate from production and must never be merged into `main`.
+> This branch is the durable project archive and task board. It is intentionally separate from production and must never be merged into `main`.
 
 ## Operating model
 
