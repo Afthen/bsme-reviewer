@@ -32,6 +32,11 @@ Every engineering constant, table value, and coefficient needs a traceable sourc
 See [Topic Authoring](topic-authoring.md) for how equations and variables are organized in topic leaves.
 
 
+## US liquid volume
+
+- `gal` is the US liquid gallon. `qt` is the US liquid quart, defined here as exactly one quarter of that gallon: (1\,\mathrm{qt}=0.25\,\mathrm{gal}=0.946352946\,\mathrm{L}).
+- The registry intentionally does not treat US dry quarts or Imperial quarts as aliases for `qt`; those are distinct volume units and require separate definitions if added.
+
 ## US customary mass and force semantics
 
 - (1\,\mathrm{lbm}=7000\,\mathrm{gr}); grain is registered as a mass unit.
