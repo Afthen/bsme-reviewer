@@ -137,6 +137,20 @@ test("problem sessions persist the canonical active equation inventory", () => {
   assert.equal(loadProblemSession(storage), null);
 });
 
+test("canonical relations may opt out of solver projection", () => {
+  const reference = defineRelation({
+    id: "eq_synthetic_ill_conditioned_reference",
+    name: "Ill-conditioned reference relation",
+    formula: "y = x",
+    solverCapable: false,
+    mastery: false
+  });
+  assert.equal(reference.baseFormula, "y = x");
+  assert.equal(reference.solverCapable, false);
+  assert.equal(reference.mastery, false);
+  assert.deepEqual(getSolverRelations([reference]), []);
+});
+
 test("equations exist independently from solver capability", () => {
   const definition = defineEquation({
     id: "eq_synthetic_integral_definition",
