@@ -19,6 +19,7 @@ This file is the user-facing task inbox and shared execution board for long-hori
 ## User task inbox
 
 <!-- Add new tasks or answers to Blocked here. Read at every resumed session. After applying an answer or completing a task, remove its line and preserve the decision/completion under Done or the relevant design section. Use QUEUE: SYNC for user-authored task-board updates. -->
+Make TASKS.md short and summarized and easy to skim instead of walls of texts. Those belong to conversation.md. And even there, do not write walls of paragraphs. Bullets and tables are better. 
 
 ## Priority-ordered portfolio
 
