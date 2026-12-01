@@ -155,8 +155,10 @@ try {
         }
       };
     });
-    if (restoredState.value !== "1e100" || !restoredState.stateWrong ||
-        !restoredState.sessionBar?.includes("Problem solving") || errors.length) {
+    if (restoredState.value !== "1e100" ||
+        !restoredState.sessionBar?.includes("Problem solving") ||
+        restoredState.session?.status !== "active" ||
+        restoredState.session?.cursor !== 0 || errors.length) {
       throw new Error(`Problem checkpoint did not survive refresh: ${JSON.stringify({ restoredState, errors })}`);
     }
     console.log(JSON.stringify({ check: "problem-activity-refresh", restoredState }));
