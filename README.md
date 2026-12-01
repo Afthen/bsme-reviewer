@@ -39,7 +39,7 @@ See [Development Workflow](docs/development.md) for commands, tests, repository 
 | [Performance Benchmarking](docs/performance-benchmarking.md) | Reproducible CPU benchmarks, profiling procedure, and optimization acceptance. |
 | [Multiple-Choice Review](docs/multiple-choice.md) | MCQ bank layout, imports, persistence, and separation from generated-problem mastery. |
 | [Development Workflow](docs/development.md) | Local setup, commands, browser testing, audits, and definition of done. |
-| [Continuous Improvement and Branch Protocol](docs/continuous-improvement-protocol.md) | Session continuity, mandatory conversation logging, branch isolation, CI monitoring, and integration rules. |
+| [Engineering Branch, Testing, and Integration Protocol](docs/continuous-improvement-protocol.md) | Engineering branch isolation, exact-head CI verification, integration cadence, and merge workflow. |
 
 ## Unit converter
 
