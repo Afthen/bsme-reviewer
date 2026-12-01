@@ -20,9 +20,10 @@ Keep this file short and scannable. Design details, investigations, decisions, a
 
 - `ai/operating-system` is the sole AI-agent entry point and control plane. It must never be merged, rebased, cherry-picked, or otherwise integrated into `main`.
 - Never open, propose, or approve a PR with `ai/operating-system` as its head or base. All product PRs must originate from an implementation branch created from the exact inspected `origin/main` head and target `main`.
-- Shared engineering contracts on `main` (including `docs/continuous-improvement-protocol.md` and the branching/testing/cleanup workflow in `docs/development.md`) apply to humans and AI equally; preserve and follow them.
-- AI-specific onboarding and coordination remain on this branch. This is an agent operating rule, not a GitHub-enforced ruleset or required status check. Do not claim technical merge protection exists.
-- The branch contains only `AGENTS.md`, AI directives, `TASKS.md`, `conversation.md`, AI decisions, and AI handoffs. Do not add product code, tests, product documentation, build tooling, or deployment files.
+- All repository meta-development playbooks belong on this branch because agents are the repository's developers. This includes development workflow, engineering philosophy, topic-authoring procedure, performance benchmarking, branching, CI, testing, PR review, merge cadence, and branch cleanup.
+- `main` retains product-domain reference docs and executable build/test/CI/deployment machinery; those are product/runtime artifacts, not the canonical source of agent operating procedure.
+- Do not move repository meta-development playbooks back to `main`. This is an agent operating rule, not a GitHub-enforced ruleset or required status check. Do not claim technical merge protection exists.
+- The branch contains `AGENTS.md`, AI directives, repository meta-development playbooks, `TASKS.md`, `conversation.md`, AI decisions, and AI handoffs. Do not add product source code, tests, package/build scripts, executable CI workflows, or deployment infrastructure.
 - Agents must be given this branch as their initial branch and read its entry point, directives, task board, and inbox before substantive work.
 - Create a separate product worktree/branch from the exact current `origin/main` head for all implementation and product-documentation work.
 - Return to this branch only to maintain AI task status, conversation history, decisions, and handoffs.
