@@ -17,7 +17,7 @@ _Empty — latest batch processed 2026-12-01._
 
 | Priority | Task | Status | Current note |
 |---|---|---|---|
-| 1e | CI-026 — Study mode and every activity-type refresh persistence audit | READY | User explicitly requested persistence across refresh. Audit Problems/MCQ/Study mode selection, Study setup selections, active queue/cursor, and in-progress problem/MCQ/equation/unit-conversion checkpoints; add browser-level reload regressions and fix root causes |
+| 1e | CI-026 — Study mode and every activity-type refresh persistence audit | IN PROGRESS | PR #110 head `bc3be11`; targeted #46573441587, browser #46573441557, visual #46573441739 passed. Exact-head full 16-shard matrix + rest audit #46573817021 running. Covers all top-level modes, all Study presets/rounds, and active problem/MCQ/equation/unit-conversion refresh checkpoints; wrong/partial problem feedback now persists as model state |
 | 1 | CI-001 — Audit retained branches | DONE | [Audit](conversation.md#priority-ordered-branch-audit-refresh) |
 | 2 | CI-002 — Integration, repo audit, docs alignment | DONE | [Verification](conversation.md#priority-2-complete--post-merge-verification-green) |
 | 2a | CI-018 — Constraint-aware neatification | DONE | PRs #98/#99/#101 merged; final main CI #46525352865 and Pages #46525352898 passed |
@@ -52,7 +52,7 @@ _Empty — latest batch processed 2026-12-01._
 Dependencies: 014-A establishes the stable scene contract; 014-B and 014-C can proceed independently against it; 014-D depends on both; 014-E depends on the visual and full-suite acceptance evidence. Independent CI test shards, browser performance, and visual verification run concurrently. Each workstream is recursively decomposed into reviewable milestones/tasks/microtasks; a parent is never DONE while a required child is open.
 
 ## Waiting
-- CI-014 is merged; post-merge main full test, browser baseline, and Pages deployment must pass before closing the integration task.
+- CI-026 must finish exact-head full verification and then pass post-merge main CI/browser/Pages before closure.
 - PR #105 is fully verified at `cb0f285e6e9237283e9f051d025163e95fd5cd9e`, but GitHub rejected the merge with conflicts after #107 and #106 advanced main. Integration conflict is now the blocker.
 ## Blocked
 - None.
