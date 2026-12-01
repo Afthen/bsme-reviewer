@@ -88,6 +88,8 @@ Powerplant adapters use the same spatial-model contract but represent process to
 - **Closed feedwater heater:** extraction steam and feedwater follow separate paths across a heat-transfer surface. The schematic must not depict direct mixing.
 - **Combustion:** fuel and actual air enter a C–H–O–S combustor; the wet flue-gas products are shown separately by species. Wet-basis composition must not be confused with dry-basis fractions.
 - **Plant energy balance:** fuel energy input is balanced against gross generation and the stated heat exits at the chosen boundary. Auxiliary power is subtracted from gross generation to obtain net export; it is not counted a second time as an additional boundary loss.
+- **Natural-draft chimney:** hot flue gas rises through the stack; ambient-air and flue-gas density difference drives draft, while flow resistance reduces available draft. The chimney dimensions are labeled from the generated system, but the stack glyph is not to scale.
+- **Wind turbine:** the rotor, drivetrain, generator, and electrical export are represented as a connected energy-conversion chain. Rotor diameter and generated wind/output quantities are sourced from the system; equipment glyph proportions are schematic.
 
 These adapters must read the generated topic system rather than invent independent illustrative flow values. A schematic may omit construction detail, but its caption must identify that omission and the physical boundary it represents.
 
