@@ -4,29 +4,36 @@ Keep this file short and scannable. Design details, investigations, decisions, a
 
 ## Current focus
 
-- **CI-038 — Powerplant Design diagrams** — IN PROGRESS · [PR #138](https://github.com/Afthen/bsme-reviewer/pull/138). Topic-linked boiler, Brayton, Diesel-cycle, feedwater-heater, combustion, plant-energy-balance, wind, and chimney diagrams. Exact-head model tests pass; real-app visual and browser checks are running.
-- **CI-037 — Unified Study activity selector** — READY FOR REVIEW · [PR #137](https://github.com/Afthen/bsme-reviewer/pull/137). Activity modes are multi-select controls in Topics & Mastery; curriculum scope remains in the mastery tree; MCQ banks remain separately selected. Exact-head full matrix and rest audit passed.
+- **Meta-development ownership migration** — IN REVIEW · [PR #143](https://github.com/Afthen/bsme-reviewer/pull/143). Six repository-building guides were copied byte-for-byte into `ai/operating-system/playbooks/`; the corresponding meta-development docs and README links are removed on the product branch. Exact-head full CI run #46654010812 is in progress.
+- **CI-037 — Unified Study activity selector** — WAITING · [PR #137](https://github.com/Afthen/bsme-reviewer/pull/137). Exact-head full audit passed, but rendered app/persistence acceptance is blocked by the composite equation-path browser failure seen on main. Do not merge until the root cause is fixed and real-browser verification is green.
+- **CI-038 — Powerplant Design diagrams** — WAITING · [PR #138](https://github.com/Afthen/bsme-reviewer/pull/138). Exact-head full audit passed, but rendered-visual verification times out and browser persistence hits the same composite equation-path failure.
 - **Powerplant Design curriculum** — IN PROGRESS · prioritize Powerplant Design topics, process diagrams, and adversarial end-to-end study workflows. Machine Design work remains preserved, not active focus.
 
 ## Maintained workstreams
 
-- **CI-033 — Engineering unit catalog** — WAITING · PRs #127 and #132–#136. The shared derivation matrix still has numeric mismatches; keep the volume/capacity work stacked until the result-frame issue is resolved.
-- **CI-035 — Equation identification** — WAITING · the all-valid-path/frontier correction is integrated into #137; preserve the remaining parent/stacked history until dependencies are reconciled.
-- **CI-036 — Shaft application reference** — WAITING · [PR #129](https://github.com/Afthen/bsme-reviewer/pull/129) holds Main / Line / Short reference data; [PR #140](https://github.com/Afthen/bsme-reviewer/pull/140) adds the selectable reference panel. Targeted tests are green; Machine Design is no longer the active curriculum focus.
-- **CI-034 — Mobile Enter behavior** — READY FOR REVIEW · [PR #130](https://github.com/Afthen/bsme-reviewer/pull/130). Automated mobile-browser checks pass; physical-device keyboard verification remains outstanding.
+- **CI-033 — Engineering unit catalog** — WAITING · PRs #127 and #132–#136. Recent exact-head full runs for #127, #132, #134, #135, and #136 failed derivation-matrix shards; #133 has targeted-only success. Preserve stack order and fix the shared derivation mismatches before merging.
+- **CI-035 — Equation identification** — WAITING · PRs #128/#131 remain stacked; #137 carries the all-valid-path/frontier correction. Verify #137 in the real app before closing or deleting the old stack.
+- **CI-036 — Shaft application reference** — WAITING · [PR #129](https://github.com/Afthen/bsme-reviewer/pull/129) full audit and spatial visuals passed, but browser persistence failed at the composite equation path. [PR #140](https://github.com/Afthen/bsme-reviewer/pull/140) remains a draft stacked on #129.
 - **CI-005 — Quiz-bee source extraction** — DEFERRED · source PDFs remain inaccessible through the current connector/runtime path.
+
+## Integration and cleanup
+
+- **Merged this session:** PR #142 (remove temporary AI-only workflow) → `32a6a766`; PR #130 (mobile Enter/Done submission) → `958e111d`.
+- **Current main:** `958e111dd2316fa53d7b7a99d9c79b0e5f9af0de`. Post-merge full tests/audit #46652168371 passed; Pages #46652168542 passed; Browser Performance Baseline #46652168343 failed at the composite equation-path step in `scripts/verify_study_persistence_browser.js:429`. Treat that as a shared blocker for affected browser/visual merges.
+- **Merged branch cleanup:** a point-in-time inventory identified 60 merged-PR branches with matching exact tips and no open PR head/base dependency. See [cleanup handoff](handoffs/2026-12-01-merged-branch-cleanup.md). The connected GitHub tools do not expose branch-ref deletion, so no branch was deleted; never simulate deletion by moving refs.
+- Preserve `main`, `ai/operating-system`, `conversation/continuous-improvement`, and `pending-aggregates-quiz-bee`. Also hold merged branches whose tips differ from merged PR heads until separately audited.
 
 ## Operating rules
 
 - `ai/operating-system` is the sole AI-agent entry point and control plane. It must never be merged, rebased, cherry-picked, or otherwise integrated into `main`.
 - Never open, propose, or approve a PR with `ai/operating-system` as its head or base. All product PRs must originate from an implementation branch created from the exact inspected `origin/main` head and target `main`.
-- All repository meta-development playbooks belong on this branch because agents are the repository's developers. This includes development workflow, engineering philosophy, topic-authoring procedure, performance benchmarking, branching, CI, testing, PR review, merge cadence, and branch cleanup.
+- All repository meta-development playbooks belong on this branch because agents are the repository's developers. This includes development workflow, engineering philosophy for implementation, topic-authoring procedure, performance benchmarking, branching, CI, testing, PR review, merge cadence, and branch cleanup.
 - `main` retains product-domain reference docs and executable build/test/CI/deployment machinery; those are product/runtime artifacts, not the canonical source of agent operating procedure.
 - Do not move repository meta-development playbooks back to `main`. This is an agent operating rule, not a GitHub-enforced ruleset or required status check. Do not claim technical merge protection exists.
 - The branch contains `AGENTS.md`, AI directives, repository meta-development playbooks, `TASKS.md`, `conversation.md`, AI decisions, and AI handoffs. Do not add product source code, tests, package/build scripts, executable CI workflows, or deployment infrastructure.
-- Agents must be given this branch as their initial branch and read its entry point, directives, task board, and inbox before substantive work.
-- Create a separate product worktree/branch from the exact current `origin/main` head for all implementation and product-documentation work.
-- Return to this branch only to maintain AI task status, conversation history, decisions, and handoffs.
+- Agents must be given this branch as their initial branch and read its entry point, directives, playbooks, task board, and inbox before substantive work.
+- Create a separate product worktree/branch from the exact current `origin/main` head for all product implementation, tests, and product-domain documentation changes.
+- Return to this branch to maintain meta-development playbooks, AI task status, conversation history, decisions, and handoffs.
 - Read the User task inbox at every resumed session and every micro-task boundary. Process `QUEUE: SYNC` immediately.
 - Use WAITING for CI, review, or engineering dependencies. Reserve User decision needed for genuine blocking questions that require the user's input.
 - Keep independent branches moving while CI runs. A status checkpoint does not end an active work cycle.
