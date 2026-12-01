@@ -27,7 +27,7 @@ _Empty — latest batch processed 2026-12-01._
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
 | 5c | CI-013 — Unit-conversion activity | DONE | PR #92 merged; exact-head full CI #46481190296 and main CI #46481760331 passed; Pages #46481759873 passed |
-| 4 | CI-004 — Whole-app performance | IN PROGRESS | PR #104 merged; startup/sidebar baselines remain 536/593 ms and 103/88 ms (desktop/mobile, 4× CPU). PR #106 adds 10-repeat end-to-end problem/Study interaction latency measurements; exact full/browser verification pending |
+| 4 | CI-004 — Whole-app performance | IN PROGRESS | PR #104 merged; startup/sidebar baselines remain 536/593 ms and 103/88 ms (desktop/mobile, 4× CPU). PR #106 adds 10-repeat problem generation, answer feedback, solution reveal/collapse, regeneration, Study start/skip timings; full test #46542226725 passed, browser benchmark #46542226623 running |
 | 4a | CI-015 — System-aware theme and contrast audit | DONE | PR #94 `e51874d`; exact full CI #46512393081, main CI #46513454302, and Pages #46513454173 passed |
 | 4b | CI-016 — Unit conversion pair discovery | DONE | PR #97 `eadcc45d`; exact full CI #46519030123, main CI #46519323581, and Pages #46519323836 passed |
 | 4c | CI-017 — Browser startup and sidebar profile | DONE | PR #103 merged as `39a88aa6`; initial browser baseline green. PR #104 further improves generated-registry startup/sidebar and records before/after metrics |
