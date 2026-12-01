@@ -189,5 +189,13 @@ for (const [title,model] of [
   card.append(heading,meta);root.append(card);
   card.append(renderSpatialModel(createChimneySpatialModel(system),{width:sceneWidth(),height:360,padding:34}));
 }
+{
+  const system=createActualBraytonSystem({sys:"SI"});
+  const card=document.createElement("article");card.className="scene-card";
+  const heading=document.createElement("h2");heading.textContent="Actual Brayton gas-turbine process";
+  const meta=document.createElement("div");meta.className="meta";meta.textContent="Powerplant Design · actual gas-turbine cycle";
+  card.append(heading,meta);root.append(card);
+  card.append(renderSpatialModel(createBraytonPlantSpatialModel(system),{width:sceneWidth(),height:300,padding:34}));
+}
 document.documentElement.dataset.spatialReady="true";
 </script></body></html>

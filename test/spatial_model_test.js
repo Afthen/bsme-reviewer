@@ -24,6 +24,8 @@ import { createWindPowerSpatialModel } from "../src/topics/powerplant_design/ren
 import { createWindPowerSystem } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js";
 import { createChimneySpatialModel } from "../src/topics/powerplant_design/steam_power_plants/chimney/diagram.js";
 import { createChimneySystem } from "../src/topics/powerplant_design/steam_power_plants/chimney/system.js";
+import { createActualBraytonSystem } from "../src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/system.js";
+import { actualBraytonTopic } from "../src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/index.js";
 
 test("spatial model validates referenced geometry and immutable source data",()=>{
   const input={id:"line",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
@@ -553,5 +555,17 @@ test("chimney schematic distinguishes boiler flue entry, hot-gas rise, and avail
     assert.ok(model.entities.some(e=>e.id==="draft-name"&&e.type==="label"&&e.text.includes("Available draft")));
     assert.match(model.note,/density difference/);
     assert.ok(projectSpatialModel(model,{width:720,height:360}).scale>0);
+  }
+});
+
+test("actual Brayton topic reuses the canonical gas-turbine component topology", () => {
+  for (const sys of ["SI","US"]) {
+    const system=createActualBraytonSystem({sys});
+    const model=actualBraytonTopic.createSpatialModel(system);
+    assert.equal(validateSpatialModel(model),true);
+    assert.equal(model.id,"brayton-gas-turbine-process");
+    assert.ok(model.entities.some(e=>e.id==="compressor"&&e.type==="polygon"));
+    assert.ok(model.entities.some(e=>e.id==="turbine"&&e.type==="polygon"));
+    assert.ok(model.entities.some(e=>e.id==="power-name"&&e.type==="label"&&e.text.includes("Net power")));
   }
 });

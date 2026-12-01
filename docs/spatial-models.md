@@ -83,6 +83,7 @@ Powerplant adapters use the same spatial-model contract but represent process to
 
 - **Boiler process flow:** fuel and combustion air enter the furnace; feedwater enters the heat-transfer section; steam and flue gas leave through distinct paths. The schematic does not claim to show internal boiler passes, pressure boundaries, or controls.
 - **Ideal Brayton plant:** compressor, combustor, turbine, and shaft-power transfer are represented as a connected gas-turbine process. It is not a T–s plot.
+- **Actual Brayton plant:** reuses the same component-topology adapter; the actual-cycle system supplies the net-power label while compressor/turbine efficiencies and burner pressure loss remain in the thermodynamic model.
 - **Ideal Diesel cycle T–v plot:** state coordinates are generated from the ideal-cycle relations. All absolute temperatures are normalized to kelvin before applying isentropic temperature-volume relations; sampled °C/°F values must never be used directly in absolute-temperature ratios.
 - **Open feedwater heater:** extraction steam and feedwater enter a direct-contact mixer and leave as one mixed stream. The two inlet mass rates and outlet rate are taken from the same generated system.
 - **Closed feedwater heater:** extraction steam and feedwater follow separate paths across a heat-transfer surface. The schematic must not depict direct mixing.
