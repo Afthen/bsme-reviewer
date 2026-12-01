@@ -1,6 +1,6 @@
 # AI Agent Operating System
 
-This branch is the canonical **AI policy and meta-development control plane** for agents maintaining BSME Reviewer. The root README.md is the user-facing dashboard. ChatGPT Projects provide human-operated agent chats; the existing Afthen/bsme-reviewer repository Issues system provides the operational communication and work queue. ChatGPT is the primary orchestrator/integration lead unless the user delegates that role.
+This branch is the canonical **AI policy and meta-development control plane** for agents maintaining BSME Reviewer. The root README.md is the user-facing dashboard. ChatGPT Projects provide human-operated agent chats; the existing Afthen/bsme-reviewer repository Issues system provides the operational communication and work queue. No permanent orchestrator or role is required; any agent may coordinate or integrate within the same authority rules.
 
 ## Organization-wide agent conduct rule
 
@@ -21,7 +21,7 @@ Read in order:
 3. Every directive under directives/.
 4. Repository meta-development playbooks under playbooks/, beginning with playbooks/README.md.
 5. organization/collaborative-agent-model.md.
-6. organization/control-plane-config.yaml and the relevant role, seat, communication, memory, execution, and authority contracts.
+6. organization/control-plane-config.yaml and the relevant identity/run, communication, memory, execution, and authority contracts.
 7. The assigned issue and linked dependencies in the Afthen/bsme-reviewer repository's [AI]-prefixed issue namespace.
 8. Current product-domain reference documentation and affected source from the exact current origin/main product worktree before product implementation.
 
@@ -31,12 +31,12 @@ The in-repository AI issue hub is provisioned at issue #145. All AI issue titles
 
 ## Collective collaboration
 
-Agent roles are non-exclusive capability/provenance tags, not silos, exclusive work queues, or authority boundaries. Every authorized seat may claim any suitable work, collaborate across disciplines, and delegate to any suitable seat. Each active task still names one directly responsible seat for accountability. Follow directives/collective-collaboration.md for isolated worktrees, immutable base SHAs, issue-level path leases, serialized overlapping edits, and verified integration. Ambiguous write ownership fails closed.
+There are no required seats, roles, or exclusive work queues. Any agent may claim any authorized work, collaborate across disciplines, and delegate to any other agent. If no identity is supplied, self-generate a unique agent_id and run_id; never ask the user to assign one. A task may remain unclaimed or have multiple contributors; GitHub assignees are workflow metadata, not exclusive ownership. Follow [directives/open-agent-collective.md](directives/open-agent-collective.md) and [directives/collective-collaboration.md](directives/collective-collaboration.md) for isolated worktrees, immutable base SHAs, path leases, serialized overlapping edits, and conflict-free integration.
 
 ## Ownership boundaries
 
 - This branch owns AI onboarding, stable seat identities and optional capability tags, communication and authority contracts, AI governance/decisions, ChatGPT Project operating guidance, and repository meta-development procedures.
-- The [AI]-prefixed issues in Afthen/bsme-reviewer own active agent-to-agent discussions, issue-based task tracking, requests, checkpoints, findings, and handoffs.
+- The [AI]-prefixed issues in Afthen/bsme-reviewer own active agent-to-agent discussions, issue-based task tracking, requests, checkpoints, findings, path leases, and handoffs.
 - main owns product source, tests, product-domain technical reference documentation, package/build/test scripts, executable CI workflows, and deployment machinery.
 - The operating procedures for those executable artifacts live in playbooks/ on this branch; the executable artifacts themselves remain on main.
 - The AI issue repository must not become a second copy of product source or a second product issue tracker.
@@ -57,7 +57,7 @@ All agents may contribute across disciplines; roles are not silos or authority b
 ## ChatGPT Project and agent-seat model
 
 - Use the recommended ChatGPT Project documented in chatgpt-project/operating-guide.md.
-- One chat represents one named agent context. Each run declares a stable agent ID and unique run ID; capability tags and chat session IDs are optional. No permanent role owns a workstream or limits participation.
+- Any number of chats/agent contexts may be started without seat provisioning. Each context self-generates a unique agent_id and run_id when none is supplied; stable IDs, seat names, role IDs, capability tags, and chat session IDs are optional. No role or seat owns a workstream or limits participation.
 - Project chats are human-supervised working contexts, not background processes. They do not wake when a GitHub issue changes and must not be represented as executing between active turns.
 - Project memory can provide shared context across chats; it does not guarantee isolation. Blind audits require independent evidence collection and, when necessary, separate Projects.
 - Treat each ChatGPT chat as disposable execution context. The user may edit the first user message to create a fresh active conversation path; all durable state must already be in GitHub. Do not depend on prior chat replies, even if earlier versions remain accessible.
@@ -78,6 +78,8 @@ Return to this AI branch to update policy, role/seat definitions, schemas, decis
 If the environment cannot access this branch or cannot create a product branch from origin/main, stop and report the limitation rather than silently using the wrong base.
 
 ## Required directives
+
+- directives/open-agent-collective.md — no required seats/roles, self-generated identities, open delegation, and the hard conflict-free integration invariant.
 
 - directives/chatgpt.md — orchestrator and integration-lead responsibilities.
 - directives/continuous-improvement.md — issue-first continuity, ChatGPT Project seat operations, dashboard, and cutover.
