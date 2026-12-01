@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { buildEquationSelectionExercise, getEquationSelectionCandidates, validateEquationPath } from "../src/core/equation_path.js";
+import { buildEquationSelectionExercise, getEquationSelectionCandidates, getEquationSelectionFrontier, validateEquationPath } from "../src/core/equation_path.js";
 import { generateAutonomousProblem, generateProblem, ProblemGenerationDepthError } from "../src/core/problem_gen.js";
 
 const relations = [
@@ -171,4 +171,31 @@ test("generateProblem returns a typed error when no path meets the hard minimum 
       error.minimumSteps === 2 &&
       error.attempts === 20
   );
+});
+
+
+test("equation-selection frontier exposes parallel valid choices and excludes applicable dead ends", () => {
+  const graph = [
+    { id: "goal", nodes: ["y", "x", "z"], baseFormula: "y = x + z" },
+    { id: "x-route-a", nodes: ["x", "a", "b"], baseFormula: "x = a + b" },
+    { id: "x-route-b", nodes: ["x", "c", "d"], baseFormula: "x = c + d" },
+    { id: "dead-end", nodes: ["q", "a", "b"], baseFormula: "q = a + b" }
+  ];
+  const initial = getEquationSelectionFrontier({
+    givens: ["a", "b", "c", "d", "z"],
+    targets: ["y"],
+    relations: graph
+  });
+  assert.deepEqual(initial.availableEquationIds, ["x-route-a", "x-route-b"]);
+  assert.equal(initial.lockedReasons.goal, "prerequisite_not_determined");
+  assert.equal(initial.lockedReasons["dead-end"], "not_on_target_path");
+
+  const next = getEquationSelectionFrontier({
+    givens: ["a", "b", "c", "d", "z"],
+    targets: ["y"],
+    selectedEquationIds: ["x-route-a"],
+    relations: graph
+  });
+  assert.deepEqual(next.availableEquationIds, ["goal"]);
+  assert.equal(next.lockedReasons["x-route-b"], "no_new_variable");
 });

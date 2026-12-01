@@ -486,3 +486,96 @@
     width: 100%;
   }
 }
+
+
+/* Equation identification: explicit DAG state and accessible locked/available choices. */
+.equation-selection-variables {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.equation-selection-variable {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.8rem;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 0.4rem;
+  background: var(--surface, #fff);
+}
+
+.equation-selection-separator {
+  color: var(--text-muted, #777);
+}
+
+.equation-selection-chosen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.equation-selection-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--success-color, #39845b);
+  border-radius: 0.65rem;
+  background: var(--success-surface, #eef7f0);
+  overflow-x: auto;
+}
+
+.equation-selection-step-label {
+  color: var(--text-muted, #666);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.equation-selection-formula {
+  display: block;
+  min-width: 0;
+  overflow-x: auto;
+  font-size: 1.05rem;
+}
+
+.equation-selection-option {
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.equation-selection-option .equation-selection-formula {
+  flex: 1 1 12rem;
+}
+
+.equation-selection-option-state {
+  flex: 0 0 auto;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 999px;
+  color: var(--text-muted, #777);
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+.equation-selection-option.is-locked {
+  opacity: 0.48;
+  cursor: not-allowed;
+  background: var(--surface-muted, #f4f4f4);
+}
+
+.equation-selection-option.is-selected .equation-selection-option-state {
+  color: var(--success-color, #39845b);
+  border-color: var(--success-color, #39845b);
+}
+
+.equation-selection-math-fallback {
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, monospace;
+}
+
+.equation-selection-progress {
+  font-weight: 600;
+}

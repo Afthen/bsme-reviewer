@@ -1,0 +1,86 @@
+import { spawn } from "node:child_process";
+import { setTimeout as delay } from "node:timers/promises";
+import { chromium } from "playwright";
+
+const port = 4174;
+const url = `http://127.0.0.1:${port}/`;
+const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { stdio: "ignore" });
+let browser;
+
+async function waitForServer() {
+  for (let attempt = 0; attempt < 80; attempt++) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return;
+    } catch {}
+    await delay(100);
+  }
+  throw new Error("Equation-identification browser fixture server did not start.");
+}
+
+try {
+  await waitForServer();
+  browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  for (const viewport of [{ width: 1365, height: 900 }, { width: 390, height: 844 }]) {
+    const page = await browser.newPage({ viewport });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(url, { waitUntil: "load", timeout: 60000 });
+    const result = await page.evaluate(async () => {
+      if (!window.katex || typeof window.katex.render !== "function") {
+        throw new Error("KaTeX did not load before the equation-identification activity.");
+      }
+      const viewModulePath = [".", "src", "ui", "equation_selection_view.js"].join("/");
+      const { renderEquationSelectionView } = await import(viewModulePath);
+      const root = document.createElement("main");
+      root.style.width = "100%";
+      document.body.appendChild(root);
+      const relations = [
+        { id: "eq-x", nodes: ["x", "a", "b"], baseFormula: "x = a + b" },
+        { id: "eq-y", nodes: ["y", "x", "c"], baseFormula: "y = x * c" }
+      ];
+      const exercise = {
+        givens: ["a", "b", "c"],
+        targets: ["y"],
+        relations,
+        varsDb: { a: { symbol: "\\alpha", name: "A" }, b: { symbol: "\\beta", name: "B" }, c: { symbol: "c" } }
+      };
+      let completeCount = 0;
+      const view = renderEquationSelectionView(root, exercise, {
+        onComplete: () => { completeCount += 1; }
+      });
+      const first = root.querySelector('[data-equation-id="eq-x"]');
+      const second = root.querySelector('[data-equation-id="eq-y"]');
+      const initiallyLocked = second.disabled;
+      const renderedMath = root.querySelectorAll(".katex").length;
+      first.click();
+      const unlocked = !second.disabled;
+      root.querySelector(".equation-selection-undo").click();
+      const relocked = second.disabled;
+      first.click();
+      second.click();
+      const complete = view.isComplete() && completeCount === 1;
+      const rawDelimiters = [...root.querySelectorAll(".equation-selection-formula")]
+        .some(node => node.textContent.includes("$"));
+      const horizontalOverflow = root.scrollWidth > root.clientWidth + 1;
+      return {
+        initiallyLocked, unlocked, relocked, complete, renderedMath,
+        katexVersion: window.katex.version || "loaded",
+        rawDelimiters, horizontalOverflow,
+        selected: view.getSelectedEquationIds()
+      };
+    });
+    if (errors.length) throw new Error(`Browser errors: ${JSON.stringify(errors)}`);
+    if (!result.initiallyLocked || !result.unlocked || !result.relocked || !result.complete) {
+      throw new Error(`DAG interaction regression at ${viewport.width}px: ${JSON.stringify(result)}`);
+    }
+    if (result.renderedMath < 5 || result.rawDelimiters || result.horizontalOverflow) {
+      throw new Error(`KaTeX/layout regression at ${viewport.width}px: ${JSON.stringify(result)}`);
+    }
+    console.log(JSON.stringify({ viewport, ...result }));
+    await page.close();
+  }
+} finally {
+  await browser?.close();
+  server.kill("SIGTERM");
+}

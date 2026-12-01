@@ -72,6 +72,98 @@ export function buildEquationSelectionExercise(problem) {
   };
 }
 
+/**
+ * Return the currently selectable frontier of a dependency DAG.
+ *
+ * Reverse dependency closure starts at the requested targets and walks
+ * backward through isolatable relations. The live frontier then contains
+ * only relations that (a) derive exactly one currently unknown variable and
+ * (b) derive a variable in that target closure. This keeps unrelated but
+ * locally applicable equations from becoming dead-end choices.
+ */
+export function getEquationSelectionFrontier({
+  givens = [],
+  targets = [],
+  selectedEquationIds = [],
+  relations = [],
+  systemMode = null,
+  varsDb = {}
+} = {}) {
+  const targetList = Array.isArray(targets) ? targets : (typeof targets === "string" && targets ? [targets] : []);
+  const path = validateEquationPath({
+    givens, targets, selectedEquationIds, relations, systemMode, varsDb
+  });
+  if (path.status !== "incomplete" && path.status !== "complete") {
+    return {
+      validPrefix: false,
+      knownVariables: [...(Array.isArray(givens) ? givens : [])],
+      requiredVariables: [],
+      availableEquationIds: [],
+      lockedReasons: {}
+    };
+  }
+  if (path.complete) {
+    return {
+      validPrefix: true,
+      knownVariables: [...path.knownVariables],
+      requiredVariables: [...new Set(targetList)],
+      availableEquationIds: [],
+      lockedReasons: {}
+    };
+  }
+
+  const known = new Set(path.knownVariables);
+  const needed = new Set(targetList);
+  const relationList = Array.isArray(relations) ? relations : [];
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const relation of relationList) {
+      const active = activeRelation(relation, systemMode);
+      if (!relation?.id || relation.solverCapable === false || relation.mastery === false ||
+          active.nodes.length < 2 || !active.baseFormula) continue;
+      for (const output of active.nodes) {
+        if (known.has(output) || !needed.has(output) ||
+            !canIsolate(active.baseFormula, output, varsDb)) continue;
+        for (const input of active.nodes) {
+          if (input !== output && !needed.has(input)) {
+            needed.add(input);
+            changed = true;
+          }
+        }
+      }
+    }
+  }
+
+  const selected = new Set(selectedEquationIds);
+  const availableEquationIds = [];
+  const lockedReasons = {};
+  for (const relation of relationList) {
+    if (!relation?.id || selected.has(relation.id)) continue;
+    const active = activeRelation(relation, systemMode);
+    const unknown = active.nodes.filter(node => !known.has(node));
+    if (unknown.length === 1 && needed.has(unknown[0]) &&
+        relation.solverCapable !== false && relation.mastery !== false &&
+        canIsolate(active.baseFormula, unknown[0], varsDb)) {
+      availableEquationIds.push(relation.id);
+    } else {
+      lockedReasons[relation.id] = unknown.length > 1
+        ? "prerequisite_not_determined"
+        : unknown.length === 0
+          ? "no_new_variable"
+          : "not_on_target_path";
+    }
+  }
+
+  return {
+    validPrefix: true,
+    knownVariables: [...known],
+    requiredVariables: [...needed],
+    availableEquationIds,
+    lockedReasons
+  };
+}
+
 export function validateEquationPath({
   givens = [],
   targets = [],

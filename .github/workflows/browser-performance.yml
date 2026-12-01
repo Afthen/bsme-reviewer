@@ -46,6 +46,8 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
+      - name: Verify equation-identification KaTeX and DAG interaction
+        run: node scripts/verify_equation_selection_browser.js
       - name: Run desktop and mobile startup benchmarks
         run: |
           set -o pipefail
