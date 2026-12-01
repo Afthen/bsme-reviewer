@@ -29,7 +29,7 @@ The README is the project map, not a substitute for reading the relevant source 
 
 ## 2. Role and responsibility
 
-Read `directives/chatgpt.md` for the primary integration agent's responsibilities and ChatGPT-specific operating contract. Read `directives/parallel-execution.md` before delegating or parallelizing work. Read `directives/adversarial-verification.md` for the expanded failure-oriented verification protocol.
+Read `directives/chatgpt.md` for the primary integration agent's responsibilities and ChatGPT-specific operating contract. Read `directives/continuous-improvement.md` for task intake, session continuity, user-instruction propagation, recursive planning, and branch/CI coordination. Read `directives/parallel-execution.md` before delegating or parallelizing work, `directives/adversarial-verification.md` for failure-oriented verification, and `directives/repository-inspection.md` for deterministic context tooling.
 
 Act as an engineering maintainer, not a code-completion tool.
 
