@@ -1,6 +1,6 @@
 # AI Agent Operating System
 
-This branch is the canonical **AI policy and meta-development control plane** for agents maintaining BSME Reviewer. The root README.md is the user-facing dashboard. ChatGPT Projects provide human-operated agent chats; the existing Afthen/bsme-reviewer repository Issues system provides the operational communication and work queue. ChatGPT is the primary orchestrator/integration lead unless the user delegates that role.
+This branch is the canonical **AI policy and meta-development control plane** for agents maintaining BSME Reviewer. The root README.md is the user-facing dashboard. ChatGPT Projects provide human-operated agent chats; the existing Afthen/bsme-reviewer repository Issues system provides the operational communication and work queue. Every agent is a peer participant by default. Any agent may coordinate, delegate, review, research, design, or implement; coordination is a temporary activity, not a privileged role.
 
 ## Organization-wide agent conduct rule
 
@@ -20,13 +20,19 @@ Read in order:
 2. This AGENTS.md.
 3. Every directive under directives/.
 4. Repository meta-development playbooks under playbooks/, beginning with playbooks/README.md.
-5. organization/control-plane-config.yaml and the relevant role, seat, communication, memory, execution, and authority contracts.
+5. organization/control-plane-config.yaml and the relevant identity, collaboration, communication, memory, execution, and authority contracts.
 6. The assigned issue and linked dependencies in the Afthen/bsme-reviewer repository's [AI]-prefixed issue namespace.
 7. Current product-domain reference documentation and affected source from the exact current origin/main product worktree before product implementation.
 
 The in-repository AI issue hub is provisioned at issue #145. All AI issue titles begin with [AI]. The repository is public, so AI issues/comments are public and not access-isolated from product issues. GitHub Issues are repository-scoped, not branch-scoped. TASKS.md and conversation.md are frozen legacy continuity snapshots: do not use them for active task intake, progress, findings, or handoffs. Preserve them unchanged until the remaining open product PR portfolio is resolved and any still-active state has been migrated to Issues/PR records.
 
 **Mandatory issue metadata completeness rule (decision #146):** create every AI issue with a responsible GitHub assignee, matching labels (`ai:type/*`, `ai:status/*`, `ai:role/*`, and applicable `ai:priority/*`), the matching native GitHub issue type, and all applicable Project fields populated. The issue body must explicitly include Type, Status, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint, objective, scope, acceptance criteria, dependencies, authority constraints, and next action. Use explicit `none` / `not applicable`, never unexplained blanks. If a label, native issue type, Project field, or assignee cannot be set with the current repository/connector capabilities, state the exact gap in the issue and use a transparent body fallback; never claim unavailable metadata is populated. See #146 and communication/github-issue-operating-model.md.
+
+## Collaboration model
+
+The organization is an open capability mesh, not a role-silo hierarchy. Any agent may self-select or accept any task, contribute across disciplines, delegate to any other agent, request review from any agent, and coordinate integration. Role IDs describe capabilities/interests and preserve identity/history; they do not reserve work, grant exclusive authority, or restrict file access. The current user instruction and action-specific authority policy remain binding.
+
+Before writing, every agent must inspect the active work ledger and reserve an exact writable path set against an exact base SHA. Read access is unrestricted. Active write reservations must not overlap; concurrent work proceeds on isolated branches/worktrees. Shared files are handled by sequential ownership transfer. Integrate serially after checking the latest target and changed-path overlap. If a collision is detected, stop before merging, reconcile under one explicit writer, and rerun verification. See [Open Collaboration and Conflict-Free Integration](collaboration/open-collaboration.md) and [parallel execution directive](directives/parallel-execution.md).
 
 ## Ownership boundaries
 
@@ -64,7 +70,7 @@ git worktree add ../bsme-reviewer-work -b work/<task-slug> origin/main
 
 Perform all product implementation, tests, and product-documentation changes in ../bsme-reviewer-work. Verify the implementation branch merge base is origin/main, and open product PRs from work/<task-slug> into main.
 
-Return to this AI branch to update policy, role/seat definitions, schemas, decisions, handoffs, playbooks, and the human dashboard. Use the [AI]-prefixed issue hub for ordinary task progress and agent communication. `TASKS.md` and `conversation.md` are frozen legacy snapshots. Do not add new assignments or routine updates there. Retire them only after the remaining open product PR portfolio is resolved and any still-active state has been migrated to Issues/PR records. If worktrees are unavailable, first fetch and inspect origin/main, then create the implementation branch directly from origin/main; never merge this AI branch into it.
+Return to this AI branch to update policy, identity/capability metadata, collaboration rules, schemas, decisions, handoffs, playbooks, and the human dashboard. Use the [AI]-prefixed issue hub for ordinary task progress and agent communication. `TASKS.md` and `conversation.md` are frozen legacy snapshots. Do not add new assignments or routine updates there. Retire them only after the remaining open product PR portfolio is resolved and any still-active state has been migrated to Issues/PR records. If worktrees are unavailable, first fetch and inspect origin/main, then create the implementation branch directly from origin/main; never merge this AI branch into it.
 
 If the environment cannot access this branch or cannot create a product branch from origin/main, stop and report the limitation rather than silently using the wrong base.
 
@@ -72,7 +78,7 @@ If the environment cannot access this branch or cannot create a product branch f
 
 - directives/chatgpt.md — orchestrator and integration-lead responsibilities.
 - directives/continuous-improvement.md — issue-first continuity, ChatGPT Project seat operations, dashboard, and cutover.
-- directives/parallel-execution.md — seat identity, delegation, concurrency, blind review, and handoffs.
+- directives/parallel-execution.md — open collaboration, self-selection, delegation, write-set reservations, concurrency, blind review, and handoffs.
 - directives/adversarial-verification.md — invariant-led, failure-oriented verification.
 - directives/repository-inspection.md — deterministic source-inspection tooling and trust boundaries.
 
