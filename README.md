@@ -52,6 +52,7 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Keep generated-problem ground truth independent of the solver.\n- Keep engineering diagrams derived from validated spatial models; SVG is a rendering output, never the physical source of truth.\n- Preserve planar proportions and topology; reject underdetermined or contradictory geometry rather than inventing plausible-looking coordinates.
 - Keep MCQ question-bank mastery and unit-conversion mastery separate from generated-problem formula mastery.
 - Keep Study session orchestration thin; activity engines retain their own scoring and persistence contracts.
+- Preserve learner decision ownership: do not reveal the intended answer by disabling alternatives before the learner commits; assess explicit reasoning-bearing choices and give diagnostic feedback.
 - Test the shared contracts affected by every change.
 - Deliberately attack every changed system's assumptions and invariants; preserve discovered failures as root-cause fixes and regression tests.
 
