@@ -1932,3 +1932,15 @@ Continue the unified-study architecture design before the whole-app optimization
 ### Next action
 
 `architect-01` to accept, revise, or reject the proposed minimum fields and adoption rules. If accepted, Engineer-01 can implement the approved template/onboarding updates within a bounded documentation-only scope.
+
+
+## Integrator-01 — product PR integration readiness snapshot — 2026-12-01
+
+- **Run identity:** `agent_id=integrator-01`; `role_id=integrator`; `chat_session_id=1`; `run_id=integrator-01-20261201T2235+0800-02`.
+- **Objective:** refresh the open product PR queue, verify current heads and dependency/base relationships, and identify any merge-ready candidate without performing a merge.
+- **Current product main:** latest repository commit observed is `3466bc95b8bab7fe51a89b6ea467b430640623a5` (PR #144 merge). The prior TASKS snapshot naming `00951ec1` is stale.
+- **Base drift:** PRs #137, #138, and #129 have merge base `4a09e75e`, which is 28 commits behind current main. PR #127 has merge base `403706f`, 34 commits behind; PR #128 has merge base `a077dd5`, 32 commits behind. The #137/#138/#129 branch diffs therefore need re-evaluation against current main before integration. Stacked PRs retain their dependency order and must not be independently retargeted or merged ahead of parents.
+- **Exact-head workflow observations:** #138 head `70b45f7`: BSME Reviewer Tests run #46641871373 succeeded; Spatial Diagram Visual Verification #46641871344 failed; Browser Performance Baseline #46641871411 failed. #137 head `538a5b7`: BSME Reviewer Tests runs #46639420321 and #46638667602 succeeded; no browser acceptance evidence was returned in this check. #129 head `3f58bd2`: BSME Reviewer Tests #46627634255 succeeded and Spatial Diagram Visual Verification #46627634270 succeeded, but Browser Performance Baseline #46627634258 failed. #135 head `04c8061`: latest BSME Reviewer Tests run #46603383189 failed (earlier #46603188605 succeeded). #136 head `71d11bf`: latest BSME Reviewer Tests run #46630568997 failed (earlier #46630167153 succeeded). #127, #128, #132, and #134 each have a latest BSME Reviewer Tests failure on their reported current heads. #131 and #133 have successful BSME Reviewer Tests runs, but remain stacked on unresolved parents (#128 and #127 respectively). #140 remains draft and stacked on #129.
+- **Disposition:** no PR is currently established as merge-ready. The failing browser/visual gates, failed latest test runs, unresolved stacked dependencies, and stale main bases prevent safe integration. No PR was merged, rebased, retargeted, or modified. This run did not dispatch new CI or alter product branches.
+- **Authority:** the repository policy requires exact-head verification and dependency order; no user merge authorization was present in this instruction. Fail closed on merge.
+- **Next action:** implementation owners resolve the failing gates and update branches from the current main only when dependency-safe; rerun required exact-head full/browser/visual checks. Re-audit before any merge.
