@@ -78,7 +78,7 @@ Product code and tests are developed from the exact inspected origin/main revisi
 | Integrator | PR review, exact-head CI, merge readiness, cleanup | integrator-01 |
 | Specialist | Temporary, narrowly scoped expertise | specialist-NN |
 
-A **role** is a capability class. A **seat** is a stable named worker slot. A **chat session** is replaceable working context. A **run** is one bounded execution. A **GitHub issue** is the durable work and communication record. Do not conflate these identities.
+A **role** is a capability class. A **seat** is a stable named worker slot. A **chat** is disposable execution context. A **run** is one bounded execution. A **GitHub issue** is the durable assignment, memory, and communication record. Chat history is not part of the organization's continuity.
 
 See [agent registry](agents/registry.yaml) and [seat model](agents/seat-model.md).
 
@@ -87,12 +87,12 @@ See [agent registry](agents/registry.yaml) and [seat model](agents/seat-model.md
 1. The user creates or reactivates a named agent chat and assigns an issue.
 2. The agent retrieves the latest control-plane instructions and issue state.
 3. The agent acknowledges the task and works within its explicit scope and authority.
-4. It posts findings, challenges, progress, checkpoints, and handoffs to GitHub.
+4. It posts findings, challenges, progress, checkpoints, and handoffs directly to GitHub. It does not need to send status or checkpoint messages to the ChatGPT conversation.
 5. The user periodically inspects issue activity and prompts seats to continue or report.
-6. When a chat becomes too large or stale, the seat checkpoints to its issue and continues in a fresh chat with the same seat ID and a new chat-session/run ID.
+6. When a chat becomes too large or stale, the user edits its first message to create a fresh active conversation path for the same seat, or starts a new chat. The agent reloads state from GitHub and uses a new run ID; no chat-to-chat handoff is needed.
 7. A designated orchestrator or integrator synthesizes results, checks dependencies, and advances integration.
 
-A ChatGPT Project is a workspace, not a background runtime. A chat does not automatically wake when an issue changes or continue executing after its active turn ends. Human supervision remains part of this initial architecture.
+A ChatGPT Project is a workspace, not a background runtime. A chat does not automatically wake when an issue changes or continue executing after its active turn ends. Human supervision remains part of this initial architecture. Editing an earlier message can hide later replies from the active conversation path while preserving earlier versions; the organization does not depend on those replies.
 
 ## Architecture map
 
