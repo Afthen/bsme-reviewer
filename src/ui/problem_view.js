@@ -20,6 +20,12 @@ import { attachTooltips } from "./carousel_view.js";
 import { attachUnitClicks } from "./unit_click_view.js";
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 import { renderSpatialModel } from "./spatial_scene_view.js";
+import {
+  findLearnerAvailableDerivation,
+  getInferablePrerequisiteChain,
+  getLearnerVisibleEquationDerivation,
+  projectLearnerKnowledge
+} from "../core/learner_knowledge.js";
 
 export const PROBLEM_SESSION_CHANGED_EVENT = "bsme:problem-session-changed";
 
@@ -145,7 +151,7 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     });
 
     input.addEventListener("keydown", e => {
-      if (e.key === "Enter") checkStepAnswer(idx, input, activeProblem, relations);
+      if (e.key === "Enter") checkStepAnswer(idx, input, activeProblem, relations, equations);
     });
 
     summary.addEventListener("click", e => {
@@ -154,11 +160,11 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
         item.classList.remove("open");
         delete step.openedBy;
       } else if (!step.isAnswered) {
-        revealStepAnswer(idx, input, activeProblem, relations, "manual");
+        revealStepAnswer(idx, input, activeProblem, relations, "manual", equations);
       } else {
         item.classList.add("open");
         step.openedBy = "manual";
-        refreshStepDerivations(activeProblem, relations);
+        refreshStepDerivations(activeProblem, relations, equations);
       }
       updateToggleAllButton(activeProblem);
     });
@@ -182,8 +188,6 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     const mathDiv = document.createElement("div");
     mathDiv.className = "solution-math-display";
     mathDiv.id = `math-display-${idx}`;
-    const equationDerivation = renderEquationDerivation(step.derivation, equations);
-    if (equationDerivation) body.appendChild(equationDerivation);
     body.appendChild(mathDiv);
 
     item.appendChild(summary);
@@ -191,7 +195,7 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     flowEl.appendChild(item);
   });
 
-  refreshStepDerivations(activeProblem, relations);
+  refreshStepDerivations(activeProblem, relations, equations);
   renderDistractorBanner(activeProblem);
   updateToggleAllButton(activeProblem);
 
@@ -212,11 +216,17 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
   attachUnitClicks(activeProblem);
 }
 
-function refreshStepDerivations(activeProblem, relations) {
+function refreshStepDerivations(activeProblem, relations, equations = relations) {
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
   const answeredVars = new Set(
     activeProblem.solution.filter(s => s.isAnswered).map(s => s.targetVar)
   );
+  const knownVariables = new Set([...(activeProblem.givens || []), ...answeredVars]);
+  const learnerSystem = projectLearnerKnowledge({
+    system: activeProblem.system,
+    varsDb: activeProblem.varsDb,
+    knownVariables
+  });
 
   const userOverrides = {};
   activeProblem.solution.forEach(s => {
@@ -228,9 +238,23 @@ function refreshStepDerivations(activeProblem, relations) {
   activeSteps.forEach((step, idx) => {
     const mathDiv = document.getElementById(`math-display-${idx}`);
     if (mathDiv) {
-      mathDiv.innerHTML = buildAlignedDerivation(
+      const learnerDerivation = findLearnerAvailableDerivation({
         step,
-        activeProblem.system,
+        knownVariables,
+        relations,
+        varsDb: activeProblem.varsDb,
+        system: activeProblem.system
+      });
+      const visibleEquationDerivation = getLearnerVisibleEquationDerivation(step, learnerDerivation);
+      const body = mathDiv.parentElement;
+      body?.querySelector(".equation-derivation")?.remove();
+      if (visibleEquationDerivation && body) {
+        const graph = renderEquationDerivation(visibleEquationDerivation, equations);
+        if (graph) body.insertBefore(graph, mathDiv);
+      }
+      mathDiv.innerHTML = buildAlignedDerivation(
+        learnerDerivation || step,
+        learnerSystem,
         activeProblem.allSteps,
         activeProblem.varsDb,
         relations,
@@ -471,13 +495,58 @@ export function closeAutomaticSolutionSteps(steps = [], preserveIndex = -1) {
   return closed;
 }
 
-function checkStepAnswer(idx, inputEl, activeProblem, relations) {
+function creditInferredPrerequisites(step, activeProblem, relations, topicScope) {
+  const known = new Set([
+    ...(activeProblem.givens || []),
+    ...(activeProblem.solution || []).filter(item => item.isAnswered).map(item => item.targetVar)
+  ]);
+  known.delete(step.targetVar);
+  const inferredAncestors = getInferablePrerequisiteChain({
+    step,
+    allSteps: (activeProblem.solution || []).filter(item => !item.isFaded),
+    knownVariables: known,
+    relations,
+    varsDb: activeProblem.varsDb,
+    system: activeProblem.system
+  });
+  if (!inferredAncestors.length) return [];
+
+  const visibleByIndex = new Map(
+    activeProblem.solution.filter(item => !item.isFaded).map(item => [item.stepIdx, item])
+  );
+  const inferred = inferredAncestors
+    .map(ancestor => visibleByIndex.get(ancestor.stepIdx))
+    .filter(item => item && !item.isAnswered);
+
+  for (const ancestor of inferred) {
+    ancestor.isAnswered = true;
+    ancestor.isInferred = true;
+    ancestor.userVal = ancestor.expectedVal;
+    delete ancestor.draftValue;
+    delete ancestor.draftStatus;
+    delete ancestor.draftFeedback;
+    if (ancestor.systemEqIds) {
+      ancestor.systemEqIds.forEach(id => recordAttempt(id, true, topicScope));
+    } else {
+      recordAttempt(ancestor, true, topicScope);
+    }
+    applyAncestorFeedback(
+      activeProblem,
+      ancestor.fadedAncestorFeedback || ancestor.fadedAncestorEqIds || [],
+      true,
+      topicScope
+    );
+  }
+  return inferred;
+}
+
+function checkStepAnswer(idx, inputEl, activeProblem, relations, equations = relations) {
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
   const step = activeSteps[idx];
   if (!step) return;
 
   const raw = inputEl.value.trim();
-  if (raw === "") return revealStepAnswer(idx, inputEl, activeProblem, relations);
+  if (raw === "") return revealStepAnswer(idx, inputEl, activeProblem, relations, "automatic", equations);
 
   const topicScope = activeProblem.topicId || "common";
 
@@ -529,6 +598,29 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     });
 
     applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], true, topicScope);
+    const inferredPrerequisites = creditInferredPrerequisites(
+      step, activeProblem, relations, topicScope
+    );
+    inferredPrerequisites.forEach(inferred => {
+      const inferredIndex = activeSteps.indexOf(inferred);
+      const inferredInput = document.querySelector(`#step-item-${inferredIndex} .step-ans-input`);
+      if (!inferredInput) return;
+      const isSci = Boolean(activeProblem.sciVars?.has(inferred.targetVar));
+      inferredInput.value = fmtSigFig(inferred.expectedVal, 6, false, { scientific: isSci });
+      inferredInput.disabled = true;
+      inferredInput.classList.remove("state-wrong", "state-partial", "shake-trigger");
+      inferredInput.classList.add("state-correct");
+      inferredInput.removeAttribute("aria-describedby");
+      const feedback = document.createElement("span");
+      feedback.className = "answer-feedback answer-feedback-inferred";
+      feedback.id = `answer-feedback-inferred-${inferredIndex}`;
+      feedback.setAttribute("role", "status");
+      feedback.setAttribute("aria-live", "polite");
+      feedback.textContent = "Correct — this prerequisite is necessarily demonstrated by your result for the dependent step.";
+      inferredInput.parentElement?.querySelector(".answer-feedback")?.remove();
+      inferredInput.insertAdjacentElement("afterend", feedback);
+      inferredInput.setAttribute("aria-describedby", feedback.id);
+    });
     const item = document.getElementById(`step-item-${idx}`);
     if (step.openedBy !== "manual") {
       step.openedBy = "automatic";
@@ -608,14 +700,14 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     setTimeout(() => inputEl.classList.remove("shake-trigger"), 400);
   }
 
-  refreshStepDerivations(activeProblem, relations);
+  refreshStepDerivations(activeProblem, relations, equations);
   renderDistractorBanner(activeProblem);
   notifyProblemSessionChanged();
   document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
   updateToggleAllButton(activeProblem);
 }
 
-function revealStepAnswer(idx, inputEl, activeProblem, relations, openedBy = "automatic") {
+function revealStepAnswer(idx, inputEl, activeProblem, relations, openedBy = "automatic", equations = relations) {
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
   const step = activeSteps[idx];
   if (!step) return;
@@ -653,7 +745,7 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations, openedBy = "au
   applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], false, topicScope);
   document.getElementById(`step-item-${idx}`).classList.add("open");
 
-  refreshStepDerivations(activeProblem, relations);
+  refreshStepDerivations(activeProblem, relations, equations);
   renderDistractorBanner(activeProblem);
   notifyProblemSessionChanged();
   document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));

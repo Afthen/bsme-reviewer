@@ -15,6 +15,7 @@ import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../src/topic
 
 
 const TOPIC_PATHS = {
+  bevel_gears: [],
   keys_shaft_keys: ["Keys"],
   threaded_bolted_joints_preload: ["Threaded Members", "Bolted Joints"],
   threaded_power_screws_square: ["Threaded Members", "Power Screws"],
@@ -37,12 +38,13 @@ test("Mechanical Keys, Threaded Members, and Springs use folder-derived recursiv
     assert.ok(entry, "Missing generated manifest entry " + id);
     assert.equal(entry.subject, "Machine Design");
     assert.deepEqual(entry.categoryPath, expectedPath, id + " taxonomy");
-    assert.equal(entry.category, expectedPath[0]);
+    assert.equal(entry.category, expectedPath[0] ?? null);
   }
 });
 
 test("New topic schemas, SI/US ground truth, and relation graphs validate", async () => {
   for (const id of [
+    "bevel_gears",
     "keys_shaft_keys",
     "threaded_power_screws_square",
     "threaded_bolted_joints_preload",
@@ -201,6 +203,39 @@ test("Helical coil graph retains the core design coverage and systems remain var
   }
 });
 
+
+test("Straight bevel gear geometry, force components, and cone schematic satisfy independent checks", async () => {
+  const topic = await loadTopic("bevel_gears");
+  assert.ok(topic, "Bevel gear topic must be registered");
+  const { createBevelGearSpatialModel } = await import("../src/topics/machine_design/bevel_gears/diagram.js");
+  for (const sys of ["SI", "US"]) {
+    const s = withSeededRandom(8675309, () => topic.createSystem({ sys }));
+    const angle1 = s.delta1 * Math.PI / 180;
+    const angle2 = s.delta2 * Math.PI / 180;
+    close(s.VR, s.T_2 / s.T_1, sys + " teeth ratio");
+    close(s.delta1, Math.atan(s.T_1 / s.T_2) * 180 / Math.PI, sys + " pinion cone angle");
+    close(s.delta2, 90 - s.delta1, sys + " gear cone angle");
+    close(s.delta1 + s.delta2, 90, sys + " shaft-angle closure");
+    close(s.D_P1, sys === "SI" ? s.m * s.T_1 : s.T_1 / s.P_d, sys + " pinion pitch diameter");
+    close(s.D_P2, sys === "SI" ? s.m * s.T_2 : s.T_2 / s.P_d, sys + " gear pitch diameter");
+    close(s.R, s.D_P1 / (2 * Math.sin(angle1)), sys + " cone distance from pinion");
+    close(s.R, s.D_P2 / (2 * Math.sin(angle2)), sys + " cone distance from gear");
+    const meanPinion = s.D_P1 - s.b * Math.sin(angle1);
+    const meanGear = s.D_P2 - s.b * Math.sin(angle2);
+    close(s.D_m1, sys === "SI" ? convertUnitValue(meanPinion, "mm", "m") : meanPinion, sys + " mean pinion diameter");
+    close(s.D_m2, sys === "SI" ? convertUnitValue(meanGear, "mm", "m") : meanGear, sys + " mean gear diameter");
+    assert.equal(s._u.D_m1, sys === "SI" ? "m" : "in", sys + " torque-compatible mean pinion diameter unit");
+    close(s.W_t, 2 * s.M_t / s.D_m1, sys + " tangential load");
+    close(s.W_r, s.W_t * Math.tan(s.phi * Math.PI / 180) * Math.cos(angle1), sys + " radial load");
+    close(s.W_a, s.W_t * Math.tan(s.phi * Math.PI / 180) * Math.sin(angle1), sys + " axial thrust");
+    assert.ok(s.b <= s.R / 3, sys + " face width must remain within the cone-distance guideline");
+    const maxModuleWidth = sys === "SI" ? 8 * s.m : convertUnitValue(8 * s.m, "mm", "in");
+    assert.ok(s.b <= maxModuleWidth, sys + " face width must remain within the module guideline");
+    const model = createBevelGearSpatialModel(s);
+    assert.equal(model.id, "straight-bevel-gear-pitch-cones");
+    assert.ok(model.entities.some(entity => entity.id === "face-width"));
+  }
+});
 
 test("Every Machine Design topic generates physically valid, equation-consistent SI, US, and mixed problems", async () => {
   const machineDesign = TOPIC_MANIFEST.filter(entry => entry.subject === "Machine Design");
@@ -441,4 +476,37 @@ test("Combined axial, bending, and torsion stresses independently reproduce sect
     close(s.n_DE, s.S_y / sigmaVm, sys + " distortion-energy safety factor");
     close(s.n_MSS, s.S_y / (2 * tauMax), sys + " Tresca safety factor");
   }
+});
+
+test("Straight bevel gear generator survives broad deterministic SI/US sampling and rejects impossible cones", async () => {
+  const topic = await loadTopic("bevel_gears");
+  const { createBevelGearSpatialModel } = await import("../src/topics/machine_design/bevel_gears/diagram.js");
+  for (const sys of ["SI", "US"]) {
+    for (let seed = 1; seed <= 64; seed++) {
+      const s = withSeededRandom(seed * 7919, () => topic.createSystem({ sys }));
+      const d1 = s.delta1 * Math.PI / 180;
+      const d2 = s.delta2 * Math.PI / 180;
+      assert.ok(Number.isInteger(s.T_1) && Number.isInteger(s.T_2), sys + " tooth counts are integers");
+      assert.ok(s.T_1 >= 18 && s.T_2 > s.T_1, sys + " pinion/gear tooth domain");
+      assert.ok(s.D_m1 > 0 && s.D_m2 > 0, sys + " mean pitch diameters remain positive");
+      assert.ok(s.W_t > 0 && s.W_r > 0 && s.W_a > 0, sys + " force components remain positive");
+      close(s.D_P2 / s.D_P1, s.T_2 / s.T_1, sys + " pitch diameter/tooth ratio");
+      close(s.n_1 / s.n_2, s.VR, sys + " speed ratio");
+      close(s.Sigma, 90, sys + " shaft angle");
+      close(s.delta1 + s.delta2, s.Sigma, sys + " pitch cone closure");
+      close(s.R, s.D_P1 / (2 * Math.sin(d1)), sys + " pinion cone distance");
+      close(s.R, s.D_P2 / (2 * Math.sin(d2)), sys + " gear cone distance");
+      assert.ok(s.b <= s.R / 3, sys + " cone-distance face-width limit");
+      const maxFaceWidth = sys === "SI" ? 8 * s.m : convertUnitValue(8 * s.m, "mm", "in");
+      assert.ok(s.b <= maxFaceWidth, sys + " module face-width limit");
+      close(Math.hypot(s.W_r, s.W_a), s.W_t * Math.tan(s.phi * Math.PI / 180),
+        sys + " radial/axial force resultant");
+    }
+  }
+
+  const valid = withSeededRandom(8675309, () => topic.createSystem({ sys: "SI" }));
+  assert.throws(() => createBevelGearSpatialModel({ ...valid, b: valid.R / 2 }), /face width/i);
+  assert.throws(() => createBevelGearSpatialModel({ ...valid, R: valid.R * 1.01 }), /cone distance/i);
+  assert.throws(() => createBevelGearSpatialModel({ ...valid, delta2: valid.delta2 + 1 }), /right-angle/i);
+  assert.throws(() => topic.createSystem({ sys: "MIXED" }), /support SI and US/i);
 });

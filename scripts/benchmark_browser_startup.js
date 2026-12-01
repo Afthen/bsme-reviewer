@@ -217,6 +217,7 @@ async function measureInteractions(browser, device) {
     await client.send("Emulation.setCPUThrottlingRate", { rate: CPU_THROTTLE });
     await page.addInitScript(() => {
       localStorage.setItem("bsme.selectedTopicIds", JSON.stringify(["shafting_rigidity_deflection"]));
+      localStorage.setItem("bsme.studyTopicIds", JSON.stringify(["shafting_rigidity_deflection"]));
       localStorage.setItem("bsme.appMode", "study");
     });
     await page.goto(URL, { waitUntil: "load", timeout: 60000 });
