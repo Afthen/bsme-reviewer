@@ -1,7 +1,7 @@
-schema_version: 2
-registry_status: foundational
+schema_version: 3
+registry_status: open_collaboration_mesh
 identity_model:
-  role_id: "Capability and responsibility class, such as auditor."
+  role_id: "Optional capability/provenance descriptor; never an access-control or task-ownership boundary."
   agent_id: "Stable named seat, such as auditor-01. Unique within this organization."
   chat_session_id: "User-visible numbered ChatGPT conversation session for a seat; not the platform chat ID."
   run_id: "Unique bounded execution attempt. Never reuse for retries."
@@ -17,14 +17,32 @@ identity_model:
     - parent_run_id
     - status
 
+collaboration_policy:
+  model: open_peer_mesh
+  role_profiles_are_advisory: true
+  task_selection_is_role_restricted: false
+  cross_role_delegation_allowed: true
+  any_agent_may_coordinate: true
+  any_agent_may_review: true
+  read_access: unrestricted
+  write_access: exclusive_per_path_and_conflict_domain_lease
+  concurrent_work_requires: [isolated_branch_or_worktree, exact_base_sha, disjoint_write_sets, active_reservation]
+  integration: serial_with_latest_target_preflight
+  unresolved_conflict_merge_allowed: false
+  github_issue_comments_are_atomic_locks: false
+  approval_and_security_gates_remain_action_specific: true
+
 seat_policy:
-  naming_pattern: "<role_id>-<zero_padded_sequence>"
+  naming_pattern: "<agent_or_capability_id>-<zero_padded_sequence>"
   examples: [orchestrator-01, architect-01, engineer-01, auditor-01, auditor-02, auditor-03, researcher-01, integrator-01]
   lifecycle: user_managed
   one_active_chat_session_per_seat: true
   replace_chat_without_replacing_seat: true
   chat_replacement_requires_issue_checkpoint: true
-  seats_per_role: unbounded_subject_to_user_supervision
+  seats_per_profile: unbounded_subject_to_resource_budgets
+  any_agent_may_self_select_tasks: true
+  any_agent_may_delegate_to_any_agent: true
+  role_profile_is_non_exclusive: true
   chat_is_durable_memory: false
   project_memory_isolation_guaranteed: false
 
@@ -33,16 +51,19 @@ defaults:
   require_durable_handoff: true
   require_evidence_for_completion: true
   may_spawn_agents: true
+  may_self_select_any_unowned_task: true
+  may_delegate_cross_profile: true
   may_change_governance: false
   may_change_security_settings: false
   may_merge_without_authorization: false
 
 roles:
+  # The following profiles are discovery/provenance metadata only. They are not work silos or permission boundaries.
   - role_id: orchestrator
     lifecycle: persistent
     purpose: Coordinate objectives, dependencies, scheduling, delegation, escalation, and recovery.
     capabilities: [planning, triage, delegation, prioritization, conflict_resolution, status_management]
-    authority_profile: coordinator
+    authority_profile: contributor
     may_spawn_agents: true
 
   - role_id: architect
@@ -70,14 +91,14 @@ roles:
     lifecycle: persistent
     purpose: Independently challenge assumptions, attack failure modes, and verify acceptance criteria.
     capabilities: [adversarial_review, test_design, security_review, verification]
-    authority_profile: reviewer
+    authority_profile: contributor
     may_spawn_agents: true
 
   - role_id: integrator
     lifecycle: persistent
     purpose: Coordinate branch integration, exact-head verification, merge readiness, and cleanup under playbooks.
     capabilities: [pr_review, ci_audit, dependency_ordering, integration]
-    authority_profile: integrator
+    authority_profile: contributor
     may_spawn_agents: true
 
   - role_id: specialist
