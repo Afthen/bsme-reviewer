@@ -1496,3 +1496,8 @@ Continue the unified-study architecture design before the whole-app optimization
 - PR #126 exact head 227d45e482f7223b20ac0347a5fd550d32ee6b66 passed targeted tests (#46582195635) and real Chromium browser baseline (#46582195638). Equation-identification KaTeX/DAG checks and all Study persistence checks passed, including the composite `recall-choose-apply` journey.
 - The browser journey confirmed one identical generated-problem fingerprint across equation-selection and problem-solving, preserved the bundle queue/cursor and accepted equation prefix through refresh, failed closed when the bundle snapshot was deliberately deleted, and removed the snapshot when the session ended. Desktop/mobile startup and interaction benchmarks passed and the report was uploaded.
 - PR #126 is ready and mergeable. Exact-head 16-shard derivation matrix/full audit still required before merge.
+
+
+## Composite scenario fix exact-head full verification started — 2026-12-01
+
+- After targeted #46582195635 and browser #46582195638 passed, PR #126 was cycled draft → ready to trigger exact-head full verification. Run #46582563225 has all 16 matrix shards and the full audit running on 227d45e482f7223b20ac0347a5fd550d32ee6b66. Do not merge until the aggregate gate passes.
