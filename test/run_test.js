@@ -1735,11 +1735,23 @@ x &= a + b \\
 x &= \boxed{10}
 \end{aligned}$$`;
     assert.doesNotThrow(() => assertDerivationMatchesAnswer(
-      derivation, 10, "oracle-valid-conversion-chain"
+      derivation, 10, "oracle-valid-linear-conversion-chain"
     ));
   });
 
-  test("rejects a corrupted conversion-row input even when the final box is correct", () => {
+  test("accepts an affine conversion row whose input is the formula result", () => {
+    const derivation = String.raw`$$\begin{aligned}
+x &= a + b \\
+&= 20 \\
+&= (20 + 273.15) \times 1.8 \\
+x &= \boxed{527.67}
+\end{aligned}$$`;
+    assert.doesNotThrow(() => assertDerivationMatchesAnswer(
+      derivation, 527.67, "oracle-valid-affine-conversion-chain"
+    ));
+  });
+
+  test("rejects a broken intermediate conversion even when the final box matches", () => {
     const derivation = String.raw`$$\begin{aligned}
 x &= a + b \\
 &= 5 \\
@@ -1748,7 +1760,7 @@ x &= \boxed{12}
 \end{aligned}$$`;
     assert.throws(
       () => assertDerivationMatchesAnswer(derivation, 12, "oracle-corrupted-conversion-input"),
-      /Formula row evaluated to 5, but conversion row evaluates to 12/
+      /Formula row evaluated to 5, but conversion row input is 4 and evaluates to 12/
     );
   });
 });
