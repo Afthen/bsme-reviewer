@@ -208,27 +208,26 @@ export function assessEquationChoice({
   }
 
   const known = new Set(frontier.knownVariables);
+  const unknownVariables = active.nodes.filter(variable => !known.has(variable));
+  if (unknownVariables.length === 0) {
+    return { valid: false, reason: "no_unknown_to_isolate", equationId, targetVar };
+  }
+  if (unknownVariables.length === 1 && unknownVariables[0] !== targetVar) {
+    return {
+      valid: false, reason: "output_mismatch", equationId, targetVar,
+      actualUnknownVariable: unknownVariables[0]
+    };
+  }
   if (known.has(targetVar)) {
     return {
       valid: false, reason: "output_already_known", equationId, targetVar,
       knownVariables: [...known]
     };
   }
-
-  const unknownVariables = active.nodes.filter(variable => !known.has(variable));
   if (unknownVariables.length > 1) {
     return {
       valid: false, reason: "prerequisites_not_known", equationId, targetVar,
       unknownVariables, knownVariables: [...known]
-    };
-  }
-  if (unknownVariables.length === 0) {
-    return { valid: false, reason: "no_unknown_to_isolate", equationId, targetVar };
-  }
-  if (unknownVariables[0] !== targetVar) {
-    return {
-      valid: false, reason: "output_mismatch", equationId, targetVar,
-      actualUnknownVariable: unknownVariables[0]
     };
   }
   if (!canIsolate(active.baseFormula, targetVar, varsDb)) {
