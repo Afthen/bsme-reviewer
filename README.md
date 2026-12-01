@@ -76,7 +76,7 @@ Product code and tests are developed from the exact inspected origin/main revisi
 | Researcher | Source-backed research and technical comparisons | researcher-01 |
 | Auditor | Independent adversarial review and verification | auditor-01, auditor-02, auditor-03 |
 | Integrator | PR review, exact-head CI, merge readiness, cleanup | integrator-01 |
-| Specialist | Temporary, narrowly scoped expertise | specialist-<n> |
+| Specialist | Temporary, narrowly scoped expertise | specialist-NN |
 
 A **role** is a capability class. A **seat** is a stable named worker slot. A **chat session** is replaceable working context. A **run** is one bounded execution. A **GitHub issue** is the durable work and communication record. Do not conflate these identities.
 
