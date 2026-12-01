@@ -1,3 +1,5 @@
+> **TRANSITIONAL RECORD — NOT THE TARGET TASK SYSTEM.** This legacy board is preserved during migration to the dedicated AI issue repository. Do not delete or abandon active information until the cutover checklist in README.md is complete. After cutover, GitHub issues become the canonical task/workstream records and this file is retired as a live board.
+
 # BSME Reviewer — Task Board
 
 Keep this file short and scannable. Design details, investigations, decisions, and history belong in [conversation.md](conversation.md).
