@@ -253,6 +253,7 @@ async function measureInteractions(browser, device) {
     }
     const expandable = solutionItems.nth(1);
     const summary = expandable.locator(".solution-summary");
+    if (await expandable.evaluate(element => element.classList.contains("open"))) await summary.click();
     const solutionRevealMs = await measure(
       () => summary.click(),
       () => page.waitForFunction(
@@ -283,12 +284,14 @@ async function measureInteractions(browser, device) {
     await page.locator('#app-mode-switch [data-mode="study"]').click();
     await page.locator("#view-study .study-start").waitFor({ state: "visible", timeout: 60000 });
     await page.locator('#view-study [data-recipe="problem-focus"]').click();
+    const statementBeforeStudy = await page.locator("#p-statement").innerText();
     const studySessionStartMs = await measure(
       () => page.locator("#view-study .study-start").click(),
       () => page.waitForFunction(
-        () => document.querySelectorAll("#p-solution-flow .solution-item").length > 0 &&
-          document.querySelector("#study-session-bar")?.hidden === false,
-        null,
+        previous => document.querySelectorAll("#p-solution-flow .solution-item").length > 0 &&
+          document.querySelector("#study-session-bar")?.hidden === false &&
+          document.querySelector("#p-statement")?.innerText !== previous,
+        statementBeforeStudy,
         { timeout: 60000 }
       )
     );
