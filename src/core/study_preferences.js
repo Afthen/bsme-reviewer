@@ -31,7 +31,11 @@ export function loadAppMode(storage) {
 export function saveAppMode(mode, storage) {
   if (!APP_MODES.includes(mode)) return { success: false, reason: "invalid_mode" };
   try {
-    storageOrDefault(storage)?.setItem(APP_MODE_STORAGE_KEY, mode);
+    const target = storageOrDefault(storage);
+    if (!target || typeof target.setItem !== "function") {
+      return { success: false, reason: "storage_unavailable" };
+    }
+    target.setItem(APP_MODE_STORAGE_KEY, mode);
     return { success: true, value: mode };
   } catch (error) {
     return { success: false, reason: "storage_write_failed", error };
@@ -53,7 +57,11 @@ export function saveStudySetupSelection(selection, storage) {
   const normalized = normalizeStudySetupSelection(selection);
   if (!normalized) return { success: false, reason: "invalid_selection" };
   try {
-    storageOrDefault(storage)?.setItem(STUDY_SETUP_STORAGE_KEY, JSON.stringify(normalized));
+    const target = storageOrDefault(storage);
+    if (!target || typeof target.setItem !== "function") {
+      return { success: false, reason: "storage_unavailable" };
+    }
+    target.setItem(STUDY_SETUP_STORAGE_KEY, JSON.stringify(normalized));
     return { success: true, value: normalized };
   } catch (error) {
     return { success: false, reason: "storage_write_failed", error };
