@@ -12,7 +12,7 @@ Keep this board short and scannable. Detailed design, investigation, and history
 - **DEFERRED** intentionally postponed
 
 ## User task inbox
-
+- you've misunderstood the purpose of the # Blocked. That's is more so for blocking questions. Implementation questions/decisions that needs my input in order to proceed. Remove that, as well as being sure to handle this QUEUE: Sync. Also, clean this md file. I've already specified this as a rule before, but this is for short, bulleted, high level overview of things. For long horizon and low level things, that's what the conversation.md is for. 
 
 ## Priority order
 
