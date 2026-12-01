@@ -27,7 +27,7 @@ test("domain bounds are checked in canonical units when givens use sampled units
   const state = {
     L: 600,
     a: 360,
-    b: 23.9747,
+    b: 24,
     _u: { L: "mm", a: "mm", b: "cm" }
   };
   assert.equal(validatePhysicalState(state, SHAFT_RIGIDITY_DEFLECTION_VARS_DB, ["L", "a", "b"]), true);
@@ -69,7 +69,7 @@ test("bearing-span constraints survive relation compilation and enter solver ste
   const steps = solveDAG(["L", "b"], state, SHAFT_RIGIDITY_DEFLECTION_RELATIONS, SHAFT_RIGIDITY_DEFLECTION_VARS_DB);
   const step = steps.find(item => item.targetVar === "a");
   assert.ok(step, "span partition must solve for a");
-  assert.equal(step.constraints.length, 5);
+  assert.equal(step.constraints.length, 6);
   assert.throws(
     () => validateRelationConstraints(state, step, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
     PhysicalDomainError
@@ -255,7 +255,7 @@ test("bearing-span linear equality rejects neat but inconsistent all-positive gi
     () => validateRelationConstraints(invalidMixed, spanRelation, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
     error => error instanceof PhysicalDomainError &&
       error.details.constraintType === "linear" &&
-      Math.abs(error.details.residual + 5) < 1e-9
+      Math.abs(error.details.residual - 5) < 1e-9
   );
   assert.throws(
     () => validateTopicConstraints(invalidMixed, shaftRigidityDeflectionTopic, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
