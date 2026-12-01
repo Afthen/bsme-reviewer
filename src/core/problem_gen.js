@@ -52,7 +52,13 @@ function cleanGridCandidates(value, meta = {}, displayUnit = meta.unit) {
   );
 }
 
-function constraintAppliesOnlyToGivens(constraint, givenKeys) {
+function constraintAppliesOnlyToGivens(constraint, givenKeys, state) {
+  if (Array.isArray(constraint?.terms)) {
+    // A linear relation is a full-state invariant, not merely a relation
+    // between the current givens. Check it whenever every term is available,
+    // so snapping one given cannot leave unrelated derived values stale.
+    return constraint.terms.every(term => Number.isFinite(state?.[term?.variable]));
+  }
   if (constraint?.variable) return givenKeys.has(constraint.variable);
   if (constraint?.left) {
     return givenKeys.has(constraint.left) &&
@@ -64,34 +70,44 @@ function constraintAppliesOnlyToGivens(constraint, givenKeys) {
 function givensConstraintsHold(state, varsDb, topic, relations, givenKeys, path) {
   try {
     validatePhysicalState(state, varsDb, [...givenKeys]);
+
+    // Candidate givens change the inputs to every dependent equation. Validate
+    // cross-variable invariants against a recomputed state, not stale outputs
+    // left over from before the candidate was snapped.
+    let constraintState = state;
+    let steps = [];
+    if (path) {
+      steps = solveDAG(path.givens, state, relations, varsDb, () => 0);
+      if (steps.length) {
+        const recomputed = recomputeSolutionState(state, path, steps, relations, varsDb, () => 0);
+        if (!recomputed.ok) return false;
+        constraintState = recomputed.S_truth;
+      }
+    }
+
     const topicConstraints = (topic?.constraints || [])
-      .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys));
+      .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState));
     if (topicConstraints.length) {
-      validateRelationConstraints(state, { id: topic.id || "topic", name: topic.title || topic.id, constraints: topicConstraints }, varsDb);
+      validateRelationConstraints(constraintState, { id: topic.id || "topic", name: topic.title || topic.id, constraints: topicConstraints }, varsDb);
     }
     for (const relation of relations || []) {
       const applicable = (relation?.constraints || [])
-        .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys));
+        .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState));
       if (applicable.length) {
-        validateRelationConstraints(state, { ...relation, constraints: applicable }, varsDb);
+        validateRelationConstraints(constraintState, { ...relation, constraints: applicable }, varsDb);
       }
     }
 
     // A neat given can still make a derived discrete answer fractional (for
     // example, snapping a gear ratio while the tooth count is solved). Check
-    // the actual solution path for integer-domain outputs before accepting it.
+    // all recomputed physical domains when the solution path contains one.
     if (path) {
       const discreteKeys = new Set(Object.entries(varsDb)
         .filter(([key, meta]) => !givenKeys.has(key) && (meta.isInteger || meta.domain?.integer))
         .map(([key]) => key));
-      if (discreteKeys.size) {
-        const steps = solveDAG(path.givens, state, relations, varsDb, () => 0);
-        if (steps.some(step => discreteKeys.has(step.targetVar))) {
-          const recomputed = recomputeSolutionState(state, path, steps, relations, varsDb, () => 0);
-          if (!recomputed.ok) return false;
-          validatePhysicalState(recomputed.S_truth, varsDb);
-          if (topic) validateTopicConstraints(recomputed.S_truth, topic, varsDb);
-        }
+      if (steps.some(step => discreteKeys.has(step.targetVar))) {
+        validatePhysicalState(constraintState, varsDb);
+        if (topic) validateTopicConstraints(constraintState, topic, varsDb);
       }
     }
     return true;
@@ -821,12 +837,11 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     : 1;
   const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic, { minimumSteps });
   if (!path || path.hopDistance + 1 < minimumSteps) return null;
-  // Snap the independent givens, then let the normal solver rebuild every
-  // dependent value so no displayed rounding can violate an equation.
+  // Snap only the independent givens first. Derived state still contains the
+  // pre-snap values, so validate givens now and rebuild every dependent value
+  // before checking full-state linear geometry constraints.
   S_truth = snapProblemGivens(S_truth, path.givens, varsDb, topic, relations, path);
-  // Rounding a given must never move it outside its declared physical domain.
-  validatePhysicalState(S_truth, varsDb);
-  validateTopicConstraints(S_truth, topic, varsDb);
+  validatePhysicalState(S_truth, varsDb, path.givens);
   const targetRel = relations.find(r => r.id === path.targetEqId) || relations[relations.length - 1];
   const problemTitle = targetRel ? targetRel.name : `${title} Problem`;
 
@@ -834,6 +849,9 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   const fadingMastery = generationProfile.disableFading === true ? () => 0 : getMastery;
   const initialState = recomputeSolutionState(S_truth, path, initialSteps, relations, varsDb, fadingMastery);
   if (!initialState.ok) throw new Error(initialState.invalidReason || `Non-finite evaluation in ${topic.id}`);
+  S_truth = initialState.S_truth;
+  validatePhysicalState(S_truth, varsDb);
+  validateTopicConstraints(S_truth, topic, varsDb);
 
   // Hierarchical & recursive display floor resolution (Tier 1 -> Tier 2 -> recursive Tier 1 -> Tier 3).
   const resolved = resolveDisplayFloor(initialState, path, relations, varsDb, fadingMastery, targetMode);

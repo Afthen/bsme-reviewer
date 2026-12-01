@@ -15,5 +15,6 @@ export const thickWalledCylindersTopic = Object.freeze({
   noun: "thick-walled cylinder under internal pressure",
   varsDb: THICK_WALLED_CYLINDERS_VARS_DB,
   equations: THICK_WALLED_CYLINDERS_RELATIONS,
+  constraints: Object.freeze(THICK_WALLED_CYLINDERS_RELATIONS.flatMap(relation => relation.constraints || [])),
   createSystem: createThickWalledCylindersSystem
 });

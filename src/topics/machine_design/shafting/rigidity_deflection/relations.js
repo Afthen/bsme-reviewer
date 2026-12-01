@@ -24,7 +24,16 @@ export const SHAFT_RIGIDITY_DEFLECTION_RELATIONS = compileRelations([
       { variable: "a", domain: { min: 0, minInclusive: false } },
       { variable: "b", domain: { min: 0, minInclusive: false } },
       { left: "a", operator: "<", rightVariable: "L" },
-      { left: "b", operator: "<", rightVariable: "L" }
+      { left: "b", operator: "<", rightVariable: "L" },
+      {
+        type: "linear",
+        terms: [
+          { variable: "L", coefficient: 1 },
+          { variable: "a", coefficient: -1 },
+          { variable: "b", coefficient: -1 }
+        ],
+        equals: 0
+      }
     ]
   }),
   defineRelation({

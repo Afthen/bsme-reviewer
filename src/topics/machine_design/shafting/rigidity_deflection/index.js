@@ -14,9 +14,11 @@ export const shaftRigidityDeflectionTopic = Object.freeze({
   noun: "stiffness-critical transmission shaft",
   varsDb: SHAFT_RIGIDITY_DEFLECTION_VARS_DB,
   equations: SHAFT_RIGIDITY_DEFLECTION_RELATIONS,
-  constraints: Object.freeze([
-    { left: "a", operator: "<", rightVariable: "L" },
-    { left: "b", operator: "<", rightVariable: "L" }
-  ]),
+  // Reuse the span relation's canonical constraints so topic-wide validation
+  // and equation-path validation cannot drift apart.
+  constraints: Object.freeze(
+    SHAFT_RIGIDITY_DEFLECTION_RELATIONS.find(relation => relation.id === "eq_shaft_rdef_span")
+      .constraints.filter(constraint => constraint.left || constraint.terms)
+  ),
   createSystem: createShaftRigidityDeflectionSystem
 });

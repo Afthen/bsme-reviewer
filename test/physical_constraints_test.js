@@ -6,7 +6,11 @@ import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "../src/topics/machine_design/
 import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "../src/topics/machine_design/shafting/rigidity_deflection/relations.js";
 import { solveDAG } from "../src/core/graph_solver.js";
 import { shaftRigidityDeflectionTopic } from "../src/topics/machine_design/shafting/rigidity_deflection/index.js";
-import { generateProblem } from "../src/core/problem_gen.js";
+import { generateProblem, snapProblemGivens } from "../src/core/problem_gen.js";
+import { convertUnitValue } from "../src/cas/units/index.js";
+import { withSeededRandom } from "./matrix_helpers.js";
+import { thickWalledCylindersTopic } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/index.js";
+import { shaftOverhungDesignTopic } from "../src/topics/machine_design/shafting/overhung_design/index.js";
 
 const spanRelation = SHAFT_RIGIDITY_DEFLECTION_RELATIONS.find(
   relation => relation.id === "eq_shaft_rdef_span"
@@ -25,7 +29,7 @@ test("domain bounds are checked in canonical units when givens use sampled units
   const state = {
     L: 600,
     a: 360,
-    b: 23.9747,
+    b: 24,
     _u: { L: "mm", a: "mm", b: "cm" }
   };
   assert.equal(validatePhysicalState(state, SHAFT_RIGIDITY_DEFLECTION_VARS_DB, ["L", "a", "b"]), true);
@@ -57,7 +61,7 @@ test("the reported L=600 mm, b=239.747 cm configuration is rejected", () => {
 });
 
 test("bearing-span constraints survive relation compilation and enter solver steps", () => {
-  assert.equal(spanRelation.constraints.length, 5);
+  assert.equal(spanRelation.constraints.length, 6);
   const state = {
     L: 600,
     a: -1797.47,
@@ -67,7 +71,7 @@ test("bearing-span constraints survive relation compilation and enter solver ste
   const steps = solveDAG(["L", "b"], state, SHAFT_RIGIDITY_DEFLECTION_RELATIONS, SHAFT_RIGIDITY_DEFLECTION_VARS_DB);
   const step = steps.find(item => item.targetVar === "a");
   assert.ok(step, "span partition must solve for a");
-  assert.equal(step.constraints.length, 5);
+  assert.equal(step.constraints.length, 6);
   assert.throws(
     () => validateRelationConstraints(state, step, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
     PhysicalDomainError
@@ -136,7 +140,7 @@ test("equation-level cross-variable inequalities compare mixed units canonically
   const valid = {
     L: 600,
     a: 360,
-    b: 23.9747,
+    b: 24,
     _u: { L: "mm", a: "mm", b: "cm" }
   };
   assert.equal(validateRelationConstraints(valid, spanRelation, SHAFT_RIGIDITY_DEFLECTION_VARS_DB), true);
@@ -160,7 +164,7 @@ test("topic-wide bearing constraints reject impossible givens even outside the s
   const valid = {
     L: 600,
     a: 360,
-    b: 23.9747,
+    b: 24,
     _u: { L: "mm", a: "mm", b: "cm" }
   };
   assert.equal(validateTopicConstraints(valid, shaftRigidityDeflectionTopic, SHAFT_RIGIDITY_DEFLECTION_VARS_DB), true);
@@ -175,4 +179,275 @@ test("topic-wide bearing constraints reject impossible givens even outside the s
     () => validateTopicConstraints(invalid, shaftRigidityDeflectionTopic, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
     error => error instanceof PhysicalDomainError && error.details.left === "b"
   );
+});
+
+
+test("bearing-span generation preserves physical geometry across adversarial SI, US, and mixed-unit seeds", () => {
+  const seeds = [
+    ...Array.from({ length: 120 }, (_, index) => index),
+    0x7fffffff, 0x80000000, 0xffffffff, 0xdeadbeef,
+    0x12345678, 0x9e3779b9, 0xabcdef01, 0x31415926
+  ];
+  assert.equal(seeds.length, 128);
+  let generated = 0;
+
+  for (const mode of ["SI", "US", "MIXED"]) {
+    for (const seed of seeds) {
+      const mastery = seed % 3 === 0 ? 0 : seed % 3 === 1 ? 0.5 : 0.9;
+      const problem = withSeededRandom(seed, () =>
+        generateProblem(shaftRigidityDeflectionTopic, () => mastery, { mode })
+      );
+      assert.ok(problem, `seed=${seed} mode=${mode} must produce a problem`);
+
+      const state = problem.system;
+      const toMillimetres = key => {
+        const meta = problem.varsDb[key];
+        const unit = state._u?.[key] || meta.unit;
+        return convertUnitValue(state[key], unit, "mm", meta.dimension);
+      };
+      const L = toMillimetres("L");
+      const a = toMillimetres("a");
+      const b = toMillimetres("b");
+      const tolerance = Math.max(1e-8, Math.abs(L) * 1e-10);
+
+      assert.ok(Number.isFinite(L) && L > 0, `seed=${seed} mode=${mode}: L=${L}`);
+      assert.ok(Number.isFinite(a) && a > 0, `seed=${seed} mode=${mode}: a=${a}`);
+      assert.ok(Number.isFinite(b) && b > 0, `seed=${seed} mode=${mode}: b=${b}`);
+      assert.ok(a < L, `seed=${seed} mode=${mode}: a=${a} must be less than L=${L}`);
+      assert.ok(b < L, `seed=${seed} mode=${mode}: b=${b} must be less than L=${L}`);
+      assert.ok(
+        Math.abs((a + b) - L) <= tolerance,
+        `seed=${seed} mode=${mode}: bearing-span partition failed; a+b=${a + b}, L=${L}`
+      );
+
+      assert.equal(validatePhysicalState(state, problem.varsDb), true,
+        `seed=${seed} mode=${mode}: generated state must satisfy all variable domains`);
+      assert.equal(validateTopicConstraints(state, shaftRigidityDeflectionTopic, problem.varsDb), true,
+        `seed=${seed} mode=${mode}: generated state must satisfy topic constraints`);
+
+      for (const key of problem.givens) {
+        const meta = problem.varsDb[key];
+        if (!meta || !Number.isFinite(state[key])) continue;
+        const unit = state._u?.[key] || meta.unit;
+        const coherent = convertUnitValue(state[key], unit, meta.unit, meta.dimension);
+        assert.ok(Number.isFinite(coherent),
+          `seed=${seed} mode=${mode}: given ${key} must remain finite after unit normalization`);
+      }
+      generated++;
+    }
+  }
+
+  assert.equal(generated, 384);
+});
+
+
+test("bearing-span linear equality rejects neat but inconsistent all-positive givens", () => {
+  const validMixed = {
+    L: 600, a: 35.5, b: 24.5,
+    _u: { L: "mm", a: "cm", b: "cm" }
+  };
+  assert.equal(validateRelationConstraints(validMixed, spanRelation, SHAFT_RIGIDITY_DEFLECTION_VARS_DB), true);
+  assert.equal(validateTopicConstraints(validMixed, shaftRigidityDeflectionTopic, SHAFT_RIGIDITY_DEFLECTION_VARS_DB), true);
+
+  const invalidMixed = {
+    L: 600, a: 35.5, b: 24,
+    _u: { L: "mm", a: "cm", b: "cm" }
+  };
+  assert.throws(
+    () => validateRelationConstraints(invalidMixed, spanRelation, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
+    error => error instanceof PhysicalDomainError &&
+      error.details.constraintType === "linear" &&
+      Math.abs(error.details.residual - 5) < 1e-9
+  );
+  assert.throws(
+    () => validateTopicConstraints(invalidMixed, shaftRigidityDeflectionTopic, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
+    /linear constraint failed/
+  );
+});
+
+test("neatification never breaks the bearing-span equality when related givens are snapped", () => {
+  const source = {
+    L: 600, a: 360, b: 240,
+    _u: { L: "mm", a: "mm", b: "mm" }
+  };
+  for (const givens of [["L", "a", "b"], ["a", "b"], ["L", "b"]]) {
+    const snapped = snapProblemGivens(
+      source,
+      givens,
+      SHAFT_RIGIDITY_DEFLECTION_VARS_DB,
+      shaftRigidityDeflectionTopic,
+      SHAFT_RIGIDITY_DEFLECTION_RELATIONS
+    );
+    const L = convertUnitValue(snapped.L, snapped._u.L, "mm");
+    const a = convertUnitValue(snapped.a, snapped._u.a, "mm");
+    const b = convertUnitValue(snapped.b, snapped._u.b, "mm");
+    assert.ok(Math.abs(a + b - L) <= 1e-7, `givens=${givens.join(",")}: a+b=${a+b}, L=${L}`);
+  }
+});
+
+
+test("multi-variable linear geometry constraints survive seeded pressure-vessel and overhung-shaft generation", () => {
+  const seeds = [
+    ...Array.from({ length: 56 }, (_, index) => 1000 + index),
+    0x7fffffff, 0xffffffff, 0xdeadbeef, 0x12345678,
+    0x9e3779b9, 0xabcdef01, 0x31415926, 0xfeedface
+  ];
+  assert.equal(seeds.length, 64);
+  const topics = [
+    {
+      topic: thickWalledCylindersTopic,
+      verify(problem, seed, mode) {
+        const mm = key => convertUnitValue(
+          problem.system[key],
+          problem.system._u?.[key] || problem.varsDb[key].unit,
+          "mm",
+          problem.varsDb[key].dimension
+        );
+        const ri = mm("r_i"), ro = mm("r_o"), t = mm("t");
+        const Di = mm("D_i"), Do = mm("D_o");
+        const tolerance = Math.max(1e-8, Math.abs(Do) * 1e-10);
+        assert.ok(ri > 0 && ro > ri && t > 0, `seed=${seed} mode=${mode}: invalid cylinder radii/thickness`);
+        for (const [name, residual] of [
+          ["t=ro-ri", t - (ro - ri)],
+          ["Di=2ri", Di - 2 * ri],
+          ["Do=2ro", Do - 2 * ro],
+          ["Do=Di+2t", Do - (Di + 2 * t)]
+        ]) assert.ok(Math.abs(residual) <= tolerance,
+          `seed=${seed} mode=${mode}: ${name} residual=${residual} mm`);
+      }
+    },
+    {
+      topic: shaftOverhungDesignTopic,
+      verify(problem, seed, mode) {
+        const mm = key => convertUnitValue(
+          problem.system[key],
+          problem.system._u?.[key] || problem.varsDb[key].unit,
+          "mm",
+          problem.varsDb[key].dimension
+        );
+        const L = mm("L"), a = mm("a"), Ltot = mm("L_tot");
+        const tolerance = Math.max(1e-8, Math.abs(Ltot) * 1e-10);
+        assert.ok(L > 0 && a > 0 && Ltot > L,
+          `seed=${seed} mode=${mode}: invalid overhung geometry`);
+        assert.ok(Math.abs(Ltot - (L + a)) <= tolerance,
+          `seed=${seed} mode=${mode}: L_tot-L-a=${Ltot - L - a} mm`);
+      }
+    }
+  ];
+
+  let generated = 0;
+  for (const { topic, verify } of topics) {
+    for (const mode of ["SI", "US", "MIXED"]) {
+      for (const seed of seeds) {
+        const mastery = seed % 3 === 0 ? 0 : seed % 3 === 1 ? 0.5 : 0.9;
+        const problem = withSeededRandom(seed, () =>
+          generateProblem(topic, () => mastery, { mode })
+        );
+        assert.ok(problem, `topic=${topic.id} seed=${seed} mode=${mode} must produce a problem`);
+        assert.equal(validatePhysicalState(problem.system, problem.varsDb), true,
+          `topic=${topic.id} seed=${seed} mode=${mode}: invalid variable domain`);
+        assert.equal(validateTopicConstraints(problem.system, topic, problem.varsDb), true,
+          `topic=${topic.id} seed=${seed} mode=${mode}: invalid topic constraint`);
+        verify(problem, seed, mode);
+        generated++;
+      }
+    }
+  }
+  assert.equal(generated, 384);
+});
+
+
+test("linear constraint default tolerance scales with tiny canonical geometry", () => {
+  const varsDb = Object.fromEntries(["L", "a", "b"].map(key => [
+    key,
+    { unit: "mm", dimension: "length" }
+  ]));
+  const relation = {
+    id: "tiny-span",
+    constraints: [{
+      terms: [
+        { variable: "L", coefficient: 1 },
+        { variable: "a", coefficient: -1 },
+        { variable: "b", coefficient: -1 }
+      ],
+      equals: 0
+    }]
+  };
+  const inconsistent = { L: 1e-12, a: 0.5e-12, b: 0.4e-12, _u: {} };
+  assert.throws(
+    () => validateRelationConstraints(inconsistent, relation, varsDb),
+    error => error instanceof PhysicalDomainError &&
+      error.details.constraintType === "linear" &&
+      Math.abs(error.details.residual - 1e-13) < 1e-27 &&
+      error.details.tolerance < Math.abs(error.details.residual)
+  );
+
+  const consistent = { L: 1e-12, a: 0.6e-12, b: 0.4e-12, _u: {} };
+  assert.equal(validateRelationConstraints(consistent, relation, varsDb), true);
+});
+
+
+test("neatification recomputes derived linear geometry before rejecting a given snap", () => {
+  const varsDb = Object.fromEntries(["x", "y", "z"].map(key => [
+    key,
+    { unit: "mm", dimension: "length" }
+  ]));
+  const relation = {
+    id: "eq_x_y_z",
+    name: "Linear geometry",
+    nodes: ["x", "y", "z"],
+    baseFormula: "x = y + z",
+    constraints: [{
+      type: "linear",
+      terms: [
+        { variable: "x", coefficient: 1 },
+        { variable: "y", coefficient: -1 },
+        { variable: "z", coefficient: -1 }
+      ],
+      equals: 0
+    }]
+  };
+  const topic = { id: "linear-geometry", constraints: relation.constraints };
+  const source = { x: 3.12, y: 1.11, z: 2.01, _u: { x: "mm", y: "mm", z: "mm" } };
+  const snapped = snapProblemGivens(
+    source,
+    ["y", "z"],
+    varsDb,
+    topic,
+    [relation],
+    { givens: ["y", "z"], goalVar: "x" }
+  );
+
+  assert.notEqual(snapped.y, source.y, "a stale dependent x must not block snapping y");
+  assert.notEqual(snapped.z, source.z, "a stale dependent x must not block snapping z");
+});
+
+
+test("linear constraint tolerance remains finite under large cancelling terms", () => {
+  const varsDb = Object.fromEntries(["a", "b", "c"].map(key => [
+    key,
+    { unit: "mm", dimension: "length" }
+  ]));
+  const relation = {
+    id: "large-cancellation",
+    constraints: [{
+      terms: [
+        { variable: "a", coefficient: 1 },
+        { variable: "b", coefficient: 1 },
+        { variable: "c", coefficient: 1 }
+      ],
+      equals: 0
+    }]
+  };
+  const inconsistent = { a: 1e308, b: -1e308, c: 1e300, _u: {} };
+  assert.throws(
+    () => validateRelationConstraints(inconsistent, relation, varsDb),
+    error => error instanceof PhysicalDomainError &&
+      error.details.residual === 1e300 &&
+      Number.isFinite(error.details.tolerance) &&
+      error.details.tolerance < Math.abs(error.details.residual)
+  );
+
+  const consistent = { a: 1e308, b: -1e308, c: 0, _u: {} };
+  assert.equal(validateRelationConstraints(consistent, relation, varsDb), true);
 });
