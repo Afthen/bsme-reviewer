@@ -40,6 +40,7 @@ async function createStudyPage() {
   await page.evaluate(({ topicId: topic, bankId: bank }) => {
     localStorage.clear();
     localStorage.setItem("bsme.selectedTopicIds", JSON.stringify([topic]));
+    localStorage.setItem("bsme.studyTopicIds", JSON.stringify([topic]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
     localStorage.setItem("bsme.appMode", "study");
   }, { topicId, bankId: mcqBankId });
@@ -98,8 +99,10 @@ try {
     await waitForApp(page);
     const selected = await page.locator('#view-study .study-preset-card[data-recipe="recall-choose-apply"]').getAttribute("aria-pressed");
     const rounds = await page.locator("#view-study .study-rounds-select").inputValue();
-    if (selected !== "true" || rounds !== "3") {
-      throw new Error(`Study setup preferences were lost: ${JSON.stringify({ selected, rounds })}`);
+    const selectedTopic = await page.locator(`.study-topic-tag[data-topic-id="${topicId}"]`).getAttribute("aria-pressed");
+    const savedStudyTopics = await page.evaluate(() => JSON.parse(localStorage.getItem("bsme.studyTopicIds") || "[]"));
+    if (selected !== "true" || rounds !== "3" || selectedTopic !== "true" || !savedStudyTopics.includes(topicId)) {
+      throw new Error(`Study setup preferences/topic scope were lost: ${JSON.stringify({ selected, rounds, selectedTopic, savedStudyTopics })}`);
     }
     if (errors.length) throw new Error(`Study setup page errors: ${JSON.stringify(errors)}`);
     console.log(JSON.stringify({ check: "study-setup-refresh", selected, rounds }));
