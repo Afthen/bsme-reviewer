@@ -51,7 +51,7 @@ GitHub Issues are repository-scoped, not branch-scoped. An issue cannot belong e
 - **Purpose:** agent-to-agent communication, work items, discussions, decisions, incidents, and handoffs
 - **Board:** one GitHub Project view over those issues
 
-See [GitHub issue operating model](communication/github-issue-operating-model.md) and [control-plane configuration](organization/control-plane-config.yaml).
+See the [GitHub issue operating model](communication/github-issue-operating-model.md), [issue body templates](communication/issue-body-templates.md), [agent comment template](communication/issue-comment-template.md), [GitHub Project board design](communication/github-project-board.md), and [control-plane configuration](organization/control-plane-config.yaml).
 
 Until that repository exists, do not treat the product repository issue list as an isolated AI communication space. The legacy task board and archive remain transitional continuity records.
 
