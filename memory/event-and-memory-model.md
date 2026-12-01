@@ -2,7 +2,7 @@
 
 ## Purpose and implementation status
 
-Preserve organizational continuity across sessions, models, agent seats, and tools. Memory is a layered, provenance-preserving record from which current work state can be reconstructed; it is not a single summary file or a ChatGPT chat history.
+Preserve organizational continuity across sessions, models, agent contexts, and tools. Memory is a layered, provenance-preserving record from which current work state can be reconstructed; it is not a single summary file or a ChatGPT chat history.
 
 **Current implementation:** the existing GitHub Issues system in `Afthen/bsme-reviewer` is the operational source of truth for active assignments, agent messages, findings, checkpoints, decisions, and handoffs. Version-controlled records on `ai/operating-system` hold canonical policy, governance, durable decisions, and handoff artifacts where an issue thread alone is insufficient. The README is a manually refreshed dashboard/read model, not a live source of state. ChatGPT Project memory and chat transcripts are not required for continuity.
 
@@ -12,7 +12,7 @@ Preserve organizational continuity across sessions, models, agent seats, and too
 
 1. **Operational event and message record:** GitHub issue bodies and comments record task transitions, delegations, agent messages, tool outcomes, findings, approvals, and decisions. This is the current collaboration and work history, but GitHub content is mutable/deletable and must not be described as an immutable ledger.
 2. **Conversation threads:** one issue thread per coherent work item or discussion, with comments carrying the communication envelope. Threads may be linked to tasks, PRs, commits, and other threads.
-3. **Work-item state:** the current objective, owner seat, role, dependencies, acceptance criteria, lifecycle status, target revision, and latest checkpoint. The assigned AI issue and its latest relevant comments are authoritative for active task state.
+3. **Work-item state:** the current objective, contributors/claimants (or an explicit unclaimed state), dependencies, acceptance criteria, lifecycle status, target revision, and latest checkpoint. Agent identity and optional capability/provenance metadata may be recorded where useful, but no role, seat, or exclusive owner is required. The assigned AI issue and its latest relevant comments are authoritative for active task state.
 4. **Workstream memory:** compact summaries of related work items, unresolved risks, and current direction. Each summary identifies its as-of checkpoint and links to source issues and records.
 5. **Decision and invariant registry:** authorized decisions, rationale, evidence, scope, and supersession links. Canonical policy and governance documents live on `ai/operating-system`; decision issues record authorization and discussion.
 6. **Run checkpoint and handoff:** concise, durable state written to the assigned GitHub issue or a linked version-controlled handoff when needed for a new run to resume safely. It is not a ChatGPT chat-to-chat message.
@@ -26,7 +26,9 @@ When recording a structured event or message, include the applicable fields:
 - event_id: globally unique immutable logical identifier;
 - event_type: typed event name;
 - occurred_at and recorded_at: source time and durable-record time, when distinct;
-- actor.agent_id (seat), actor.role_id, actor.chat_session_id, and actor.run_id, when known;
+- actor.agent_id: agent-context identity when known; for agent-authored protocol messages, this is the required sender identity;
+- actor.run_id: execution-instance identity when the event belongs to a run; agent protocol messages include the required run_id;
+- actor.role_id, actor.seat_id, and actor.chat_session_id: optional provenance metadata when known; role and seat values do not establish authority, ownership, or required identity;
 - correlation_id and causation_id;
 - work_item_id and thread_id, when applicable;
 - object references and source revisions;
