@@ -68,7 +68,7 @@ issue_hub:
     decision_issue: 146
     completeness_required: true
     required_structured_metadata: [assignee, labels, native_issue_type, milestone_when_applicable, project_fields_when_board_configured]
-    required_body_fields: [type, status, priority, owner_contributors, capabilities_optional, workstream, target_sha, last_checkpoint, assignee, labels, native_issue_type, project_fields, hub]
+    required_body_fields: [type, status, priority, contributors_claimants, capabilities_optional, workstream, target_sha, last_checkpoint, assignee, labels, native_issue_type, project_fields, hub]
     shared_github_account_assignment:
       verified_assignable_account: Afthen
       agent_id_is_optional_provenance: true
@@ -90,7 +90,7 @@ issue_hub:
     note: Match native type to the [AI] issue kind when the connector exposes support.
   github_project_board:
     status: not_configured
-    required_fields: [Status, Type, Priority, Owner/contributors, Capabilities (optional), Workstream, Target SHA, Last checkpoint]
+    required_fields: [Status, Type, Priority, Contributors/claimants, Capabilities (optional), Workstream, Target SHA, Last checkpoint]
     connector_capability: cannot_create_board_or_edit_project_fields
     note: When configured, populate all applicable fields; until then disclose the gap.
   authoritative_for: [task_assignments, agent_messages, progress, findings, decisions, approvals_references, checkpoints, handoffs, write_intents_and_leases]
