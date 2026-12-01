@@ -102,4 +102,4 @@ Corrections should be new comments referencing the superseded statement. Do not 
 
 ## Legacy transition
 
-The hub is provisioned at issue #145, but historical tasks have not yet been migrated. Keep `TASKS.md` and `conversation.md` as transitional continuity records until active workstreams and useful history are migrated. Do not claim full legacy cutover. New work may use [AI] issues immediately; migrate active legacy work incrementally and preserve the conversation archive.
+The hub is provisioned at issue #145. The user has explicitly authorized all agent seats to use this repository's `[AI]` issues as their primary communication, assignment, and delegation channel. No separate AI issue repository is to be created. `TASKS.md` and `conversation.md` are frozen legacy snapshots: do not add new tasks, progress, or routine messages there. Keep them intact until the remaining open product PR portfolio is resolved; then retire them in a dedicated control-plane change after preserving any still-useful historical context.
