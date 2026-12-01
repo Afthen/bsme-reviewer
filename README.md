@@ -87,7 +87,7 @@ Agents operate as peers in an open collaboration mesh. Any agent may self-select
 
 An **agent ID** is a stable identity. A **capability profile** is optional descriptive metadata, not a work restriction. A **chat** is disposable execution context. A **run** is one bounded execution. A **GitHub issue** is the durable work and communication record. Chat history is not part of the organization's continuity.
 
-See [agent registry](agents/registry.yaml) and [seat model](agents/seat-model.md).
+See [agent registry](agents/registry.yaml), [seat model](agents/seat-model.md), and [decision #163](https://github.com/Afthen/bsme-reviewer/issues/163).
 
 ## Operating loop
 
@@ -128,9 +128,11 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 
 ## Current foundation and next milestones
 
+**Current collaboration decision:** [#163 — capability-fluid collaboration and conflict prevention](https://github.com/Afthen/bsme-reviewer/issues/163). The durable decision record is [decisions/2026-12-02-open-collaboration-mesh.md](decisions/2026-12-02-open-collaboration-mesh.md).
+
 **Completed groundwork**
 - Hybrid organizational architecture and autonomous-within-authority policy.
-- Persistent role definitions and dynamic specialist concept.
+- Open peer collaboration with optional capability profiles and conflict-free integration protocol.
 - Structured transport-neutral communication protocol.
 - Authority and approval model.
 - Durable event/memory and recoverable execution lifecycle.
