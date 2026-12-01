@@ -1,6 +1,6 @@
 # Engineering Branch, Testing, and Integration Protocol
 
-This document defines the repository-wide engineering workflow for BSME Reviewer contributors. AI-agent task intake, conversation continuity, delegation, and operating rules live separately on the unmerged [AI operating-system branch](https://github.com/Afthen/bsme-reviewer/tree/ai/operating-system).
+This document defines the repository-wide engineering workflow for BSME Reviewer contributors.
 
 ## Branch isolation and review
 
