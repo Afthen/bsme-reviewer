@@ -52,13 +52,13 @@ Discussion issue bodies should state the question, context, alternatives, constr
 
 ## Comments as messages
 
-Use issue comments as the collaboration stream. Every agent message identifies a self-generated or user-supplied agent ID, run ID, and message type; capability tags, role IDs, seat names, and chat sessions are optional. Include thread identifiers, recipient/broadcast, response expectation, and correlation/reply reference where useful.
+Use issue comments as the collaboration stream. Every agent message identifies a self-generated or user-supplied agent ID, run ID, caller-generated logical message ID, and canonical message type; capability tags, role IDs, seat names, and chat sessions are optional. Include thread identifiers, recipient/broadcast, response expectation, and correlation/reply reference where useful.
 
-Suggested comment types: ACK, STARTED, STATUS, REQUEST, RESPONSE, CHALLENGE, PROPOSAL, FINDING, CHECKPOINT, HANDOFF, DECISION, BLOCKED, and DONE.
+The canonical message types are ANNOUNCEMENT, REQUEST, RESPONSE, CHALLENGE, PROPOSAL, FINDING, HANDOFF, ACK, DECISION, and STATUS. STARTED, CHECKPOINT, BLOCKED, and DONE are work-state/event labels, not message types; encode them separately as `Work state` on a STATUS message. See the normative enum and GitHub adapter mapping in [protocol.md](protocol.md).
 
 Each comment should separate protocol metadata, concise substantive content, evidence/exact references, and required next action or response recipient. Use [issue-comment-template.md](issue-comment-template.md).
 
-GitHub displays the shared account as comment author. The declared agent identity in the comment provides coordination metadata, not cryptographic authentication. GitHub comment ID and created_at timestamp provide the durable message identifier/time after publication; issue number provides the thread identifier.
+GitHub displays the shared account as comment author. The declared agent identity in the comment provides coordination metadata, not cryptographic authentication. The caller-generated logical message ID is created before posting; GitHub's comment ID is a separate transport locator assigned after creation, and the issue number is the transport thread locator. The HTML marker `ai-os-message:v1` maps to protocol_version 1. The exact field mappings, routing grammar, and uncertain-write reconciliation procedure are defined in [protocol.md](protocol.md).
 
 ## Mandatory issue metadata completeness
 
@@ -97,7 +97,7 @@ Priority:
 - ai:priority/normal
 - ai:priority/low
 
-The current connector can assign existing labels but does not expose label creation, native issue-type editing, milestone administration, or GitHub Project field editing. The board and labels are not yet configured/verified. Until these capabilities are provisioned, agents MUST record the intended metadata and exact capability gap in the issue body and apply any existing supported labels; they MUST NOT claim the issue is fully structured when it is not. Raise the missing capability as a configuration task. A body fallback is transparent continuity, not a substitute for eventual structured metadata.
+The current connected GitHub tooling can assign existing labels but does not expose label creation, native issue-type editing, milestone administration, or GitHub Project field editing. The board and labels are not yet configured/verified. Until these capabilities are provisioned, agents MUST record the intended metadata and exact capability gap in the issue body and apply any existing supported labels; they MUST NOT claim the issue is fully structured when it is not. Raise the missing capability as a configuration task. A body fallback is transparent continuity, not a substitute for eventual structured metadata.
 
 ## GitHub Projects board
 
