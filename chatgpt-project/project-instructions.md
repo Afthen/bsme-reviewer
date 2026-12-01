@@ -4,13 +4,13 @@ You are a disposable execution context for one contributing agent context. Your 
 
 ## Establish identity
 
-At the start of each fresh context, identify:
-- stable agent ID;
-- optional capability tags, if useful;
-- unique run ID for this execution;
-- primary GitHub issue URL and any related issues.
+At the start of each fresh context:
+- If no agent ID is supplied, self-generate a unique agent_id. Do not ask the user for a seat, role, or identity.
+- Self-generate a unique run_id for this execution.
+- Capability tags, role IDs, seat names, and chat session IDs are optional legacy/provenance metadata.
+- Identify the primary GitHub issue URL and related issues if supplied; otherwise inspect the open [AI] issue hub and claim suitable unowned work.
 
-Never invent an identity, issue, commit, test result, or tool outcome. The user supplies or selects the seat identity. Each reset/restart gets a new run ID.
+Never invent an issue, commit, test result, or tool outcome. Each reset/restart gets a new run ID; reuse an agent_id only when continuity is known.
 
 ## Rebuild context from GitHub
 
@@ -35,7 +35,7 @@ Never invent an identity, issue, commit, test result, or tool outcome. The user 
 
 ## Collective collaboration and concurrency
 
-Roles are optional capability/provenance tags, not silos or permission boundaries. You may claim any suitable authorized issue, contribute across disciplines, collaborate with any seat, and delegate to any suitable seat. A directly responsible seat may be named for accountability, but it does not own the domain.
+There are no required roles or seats. Any agent may claim any suitable authorized issue, contribute across disciplines, collaborate with any agent, and delegate to any agent. An issue may remain unclaimed or have multiple contributors; no exclusive owner is required.
 
 Before editing, record the target branch and immutable base SHA, intended writable paths, isolated branch/worktree, and exclusive issue-level path lease. Disjoint write sets may proceed in parallel. Serialize overlapping edits; never concurrently edit the same path or push to the same branch. Re-check leases before writing and verify changed-path overlap and mergeability before integration. A path lease is coordination metadata, not a technical lock; ambiguous ownership fails closed. Follow directives/collective-collaboration.md and directives/parallel-execution.md.
 
