@@ -33,6 +33,31 @@ Use a production build or the same served application revision for every compari
 
 For real-device confirmation, repeat the same scenario on a low-end Android device. Emulation is a reproducible approximation, not a substitute for a physical-device measurement.
 
+## Automated interaction baseline
+
+The browser workflow also runs end-to-end interaction profiling through `scripts/benchmark_browser_startup.js`. Its `interaction_devices` report is separate from cold-start/sidebar measurements.
+
+- Desktop: 1365×900; mobile: 390×844.
+- Chromium on a GitHub Actions Linux runner with 4× CPU throttling.
+- Ten fresh browser contexts per viewport, each with a clean session and the fixed topic `shafting_rigidity_deflection`.
+- Measures problem-mode generation, wrong-answer feedback, solution reveal/collapse, problem regeneration, Study-session start, and skip-to-summary transition.
+- Captures long-task count, total duration, and maximum duration during the interaction sequence.
+- Timing starts immediately before the user action and ends only after the expected DOM state is observed. It is not merely event-handler execution time.
+
+Reference run `46542783680` at commit `23e84fa8d09fe97c2580515863ad53140cea1002` (full suite `46542798338`):
+
+| Interaction | Desktop median / p95 | Mobile median / p95 |
+|---|---:|---:|
+| Problem-mode generation | 380.5 / 428.5 ms | 344.9 / 455.1 ms |
+| Answer feedback | 113.3 / 191.6 ms | 113.0 / 150.9 ms |
+| Solution reveal | 153.8 / 174.6 ms | 133.9 / 237.3 ms |
+| Solution collapse | 265.7 / 341.4 ms | 272.2 / 280.6 ms |
+| Problem regeneration | 169.8 / 202.0 ms | 143.6 / 177.9 ms |
+| Study-session start | 155.2 / 205.5 ms | 145.1 / 176.3 ms |
+| Skip to summary | 74.7 / 85.2 ms | 62.7 / 83.1 ms |
+
+These values are a runner-specific reference, not device-independent SLAs. Compare only against runs with the same viewport, CPU throttle, topic, repetition count, browser version, and runner class. A changed measurement scenario requires a new baseline rather than a direct comparison.
+
 ## Optimization acceptance
 
 - Profile first; optimize the measured hot path rather than guessing.
