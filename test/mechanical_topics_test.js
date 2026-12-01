@@ -220,9 +220,12 @@ test("Straight bevel gear geometry, force components, and cone schematic satisfy
     close(s.D_P2, sys === "SI" ? s.m * s.T_2 : s.T_2 / s.P_d, sys + " gear pitch diameter");
     close(s.R, s.D_P1 / (2 * Math.sin(angle1)), sys + " cone distance from pinion");
     close(s.R, s.D_P2 / (2 * Math.sin(angle2)), sys + " cone distance from gear");
-    close(s.D_m1, s.D_P1 - s.b * Math.sin(angle1), sys + " mean pinion diameter");
-    close(s.D_m2, s.D_P2 - s.b * Math.sin(angle2), sys + " mean gear diameter");
-    close(s.W_t, sys === "SI" ? 2 * s.M_t * 1000 / s.D_m1 : 2 * s.M_t / s.D_m1, sys + " tangential load");
+    const meanPinion = s.D_P1 - s.b * Math.sin(angle1);
+    const meanGear = s.D_P2 - s.b * Math.sin(angle2);
+    close(s.D_m1, sys === "SI" ? convertUnitValue(meanPinion, "mm", "m") : meanPinion, sys + " mean pinion diameter");
+    close(s.D_m2, sys === "SI" ? convertUnitValue(meanGear, "mm", "m") : meanGear, sys + " mean gear diameter");
+    assert.equal(s._u.D_m1, sys === "SI" ? "m" : "in", sys + " torque-compatible mean pinion diameter unit");
+    close(s.W_t, 2 * s.M_t / s.D_m1, sys + " tangential load");
     close(s.W_r, s.W_t * Math.tan(s.phi * Math.PI / 180) * Math.cos(angle1), sys + " radial load");
     close(s.W_a, s.W_t * Math.tan(s.phi * Math.PI / 180) * Math.sin(angle1), sys + " axial thrust");
     assert.ok(s.b <= s.R / 3, sys + " face width must remain within the cone-distance guideline");
