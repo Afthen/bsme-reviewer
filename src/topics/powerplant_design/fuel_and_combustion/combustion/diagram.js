@@ -9,9 +9,9 @@ export function createCombustionSpatialModel(system = {}) {
   const flow = key => Number.isFinite(system[key])
     ? `${system[key].toFixed(4)} ${system._u?.[key] || ""}`.trim()
     : null;
-  const products = [
+  const productRows = [
     ["n_CO2","CO₂"],["n_H2O","H₂O"],["n_SO2","SO₂"],["n_N2_act","N₂"],["n_O2_ex","Excess O₂"]
-  ].map(([key,name])=>flow(key) ? name+" "+flow(key) : name).join(" · ");
+  ];
   const points=[
     {id:"fuel-in",type:"point",x:0,y:3.5},
     {id:"air-in",type:"point",x:0,y:0.8},
@@ -23,6 +23,11 @@ export function createCombustionSpatialModel(system = {}) {
     {id:"fuel-label",type:"point",x:0,y:3.5},
     {id:"air-label",type:"point",x:0,y:0.8},
     {id:"products-label",type:"point",x:15,y:3},
+    {id:"product-co2-label",type:"point",x:18,y:5.2},
+    {id:"product-h2o-label",type:"point",x:18,y:4.2},
+    {id:"product-so2-label",type:"point",x:18,y:3.2},
+    {id:"product-n2-label",type:"point",x:18,y:2.2},
+    {id:"product-o2-label",type:"point",x:18,y:1.2},
     {id:"chamber-center",type:"point",x:7,y:3}
   ];
   return createSpatialModel({
@@ -39,7 +44,15 @@ export function createCombustionSpatialModel(system = {}) {
       {id:"fuel-name",type:"label",at:"fuel-label",offset:[-8,-18],text:flow("m_f")?"Fuel · "+flow("m_f"):"Fuel",anchor:"start"},
       {id:"air-name",type:"label",at:"air-label",offset:[-8,30],text:flow("m_air")?"Actual air · "+flow("m_air"):"Actual combustion air",anchor:"start"},
       {id:"products-name",type:"label",at:"products-label",offset:[0,-22],text:"Wet flue gas",anchor:"end"},
-      {id:"products-composition",type:"label",at:"products-label",offset:[0,0],text:products,anchor:"end",fontSize:10},
+      ...productRows.map(([key,name],index)=>({
+        id:"product-"+["co2","h2o","so2","n2","o2"][index]+"-name",
+        type:"label",
+        at:["product-co2-label","product-h2o-label","product-so2-label","product-n2-label","product-o2-label"][index],
+        offset:[0,0],
+        text:flow(key)?name+" · "+flow(key):name,
+        anchor:"end",
+        fontSize:11
+      })),
       {id:"combustor-name",type:"label",at:"chamber-center",offset:[0,0],text:"Combustion chamber",anchor:"middle",fontSize:14}
     ],
     note:"Complete-combustion schematic for the modeled C-H-O-S fuel. The outlet composition is a wet-basis mixture; dry-basis mole fractions are separate quantities and must not be mixed with wet-basis values."
