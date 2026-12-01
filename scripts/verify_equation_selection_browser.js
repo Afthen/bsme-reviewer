@@ -56,15 +56,17 @@ try {
       const initiallyEnabled = !second.disabled;
       const renderedMath = root.querySelectorAll(".katex").length;
       second.click();
+      const outOfOrderFeedback = root.querySelector(".equation-selection-feedback").textContent;
       const diagnosedOutOfOrderChoice =
-        root.querySelector(".equation-selection-feedback").textContent.includes("multiple undetermined quantities") &&
+        outOfOrderFeedback.includes("multiple undetermined quantities") &&
         view.getSelectedEquationIds().length === 0;
+      const noPrerequisiteLeak = !/\\bx\\b/.test(outOfOrderFeedback);
       const wrongA = root.querySelector('[data-equation-id="eq-x"][data-output-variable="a"]');
       const wrongB = root.querySelector('[data-equation-id="eq-x"][data-output-variable="b"]');
       wrongA.click();
       const mismatchFeedback = root.querySelector(".equation-selection-feedback").textContent;
       const noAnswerLeak = !/\bx\b/.test(mismatchFeedback) &&
-        mismatchFeedback.includes("cannot be isolated using the current known quantities");
+        mismatchFeedback.includes("already among the known quantities");
       wrongA.click();
       wrongB.click();
       const distinctHypothesesCounted = attempts.filter(item => !item.success).length === 3 &&
@@ -80,7 +82,7 @@ try {
         .some(node => node.textContent.includes("$"));
       const horizontalOverflow = root.scrollWidth > root.clientWidth + 1;
       return {
-        initiallyEnabled, diagnosedOutOfOrderChoice, noAnswerLeak, distinctHypothesesCounted,
+        initiallyEnabled, diagnosedOutOfOrderChoice, noPrerequisiteLeak, noAnswerLeak, distinctHypothesesCounted,
         downstreamRemainsSelectable, undoRestoresChoices, complete, renderedMath,
         katexVersion: window.katex.version || "loaded",
         rawDelimiters, horizontalOverflow,
@@ -88,7 +90,7 @@ try {
       };
     });
     if (errors.length) throw new Error(`Browser errors: ${JSON.stringify(errors)}`);
-    if (!result.initiallyEnabled || !result.diagnosedOutOfOrderChoice || !result.noAnswerLeak ||
+    if (!result.initiallyEnabled || !result.diagnosedOutOfOrderChoice || !result.noPrerequisiteLeak || !result.noAnswerLeak ||
         !result.distinctHypothesesCounted || !result.downstreamRemainsSelectable ||
         !result.undoRestoresChoices || !result.complete) {
       throw new Error(`Learner-choice regression at ${viewport.width}px: ${JSON.stringify(result)}`);
