@@ -1,43 +1,163 @@
-# AI Operating System — BSME Reviewer
+# BSME Reviewer AI Operating System
 
-This branch is the only AI-agent onboarding, repository meta-development, and coordination surface for the repository. Repository development is performed by agents, so the playbooks that govern how the repository is built and maintained live here.
+> **Human dashboard and agent control-plane landing page**
+>
+> Organizational model: **hybrid** — persistent roles with dynamically numbered agent seats.
+> Operating mode: **autonomous within explicit authority and scope**.
+> Human operating model: one ChatGPT Project, multiple supervised agent chats, and a shared GitHub issue hub.
 
-## Start here
+**Dashboard last manually refreshed:** 2026-12-01  
+**Control-plane branch:** ai/operating-system  
+**Product repository:** Afthen/bsme-reviewer · **Product branch:** main
 
-1. Read [AGENTS.md](AGENTS.md).
-2. Read every required file in [directives/](directives/).
-3. Read the canonical [meta-development playbook index](playbooks/README.md) and the relevant playbooks.
-4. Inspect [TASKS.md](TASKS.md) and the [user task inbox](conversation.md#user-task-inbox).
-5. Create a separate product worktree from the exact current `origin/main` before changing product source, tests, or product-domain reference documentation.
+---
 
-## Ownership boundary
+## At a glance
 
-- This branch owns AI onboarding, task coordination, agent roles, conversation history, decisions, handoffs, and all repository meta-development procedures: development workflow, engineering philosophy for implementation, topic-authoring process, performance benchmarking, branching, CI/testing, verification, PR review, integration, merge cadence, and branch cleanup.
-- `main` owns product source, tests, product-domain technical reference documentation, package/build/test scripts, executable CI workflows, and deployment machinery.
-- The procedures for operating and maintaining those executable artifacts live in this branch; the executable artifacts themselves remain on `main`.
-- Product-specific reference documents remain on `main` so agents inspect them from the exact product revision being changed.
+| Component | State | Meaning |
+|---|---|---|
+| Operating architecture | ESTABLISHED | Hybrid organization and autonomous-within-authority contracts are documented |
+| Agent roles and seat model | ESTABLISHED | Stable role definitions; numbered seats such as auditor-01 and auditor-02 |
+| ChatGPT Project instructions | PREPARED | Project setup and reusable agent chat prompts are ready |
+| Dedicated AI issue hub | NOT PROVISIONED | A separate repository is required for true issue isolation |
+| GitHub Project board | NOT CONFIGURED | Optional dashboard view over the issue hub |
+| Autonomous runtime / event dispatcher | NOT DEPLOYED | Chats are human-activated; GitHub comments do not wake them automatically |
+| Legacy task/history files | TRANSITIONAL | Preserved until issue-hub migration and cutover are complete |
 
-## Separation contract
+**Important:** this page is a manually refreshed dashboard, not a live query. Status claims must be verified against their linked sources before acting.
 
-- Never merge, rebase, cherry-pick, or otherwise integrate this branch into `main`.
-- Never use this branch as the head or base of a product PR.
-- Product implementation branches must originate from the exact inspected `origin/main` head and product PRs must target `main`.
+## Human cockpit
 
-The branch is intentionally not a runnable copy of BSME Reviewer. It is the operating system and meta-development playbook used by agents who build and maintain the product repository.
+### 1. ChatGPT Project
 
-## AI Operating System architecture
+Recommended Project name: **BSME Reviewer — AI Organization**.
 
-The current approved operating model is **hybrid organization + autonomous execution**. Read these foundational contracts before designing agent orchestration or communication automation:
+- [Project operating guide](chatgpt-project/operating-guide.md)
+- [Reusable Project instructions](chatgpt-project/project-instructions.md)
+- [Agent chat starter template](chatgpt-project/agent-chat-starter.md)
 
-- [Operating model](architecture/operating-model.md) — persistent roles, dynamic runs, core services, invariants, lifecycle, and autonomy boundaries.
-- [Agent registry](agents/registry.yaml) — initial logical role definitions and identity limitations.
-- [Communication protocol](communication/protocol.md) — transport-neutral message envelope, message types, routing, delivery, and trust boundaries.
-- [Authority model](governance/authority.md) — autonomous permissions, reserved approvals, delegation, and audit requirements.
+Create one chat per named agent seat. Example: Architect 01, Engineer 01, Auditor 01, Auditor 02, Researcher 01, Integrator 01. Multiple seats of the same role can work in parallel.
 
-These documents establish the architecture's foundation; they do not claim that an automated dispatcher, persistent runtime, or agent-to-agent execution engine is already deployed.
+Use project-only memory as the default organizational boundary when available. It keeps outside conversations out, but chats within the Project may reference one another. Separate Projects are recommended for investigations that require strict blind isolation.
 
-Additional continuity and execution contracts:
+### 2. GitHub issue hub
 
-- [Durable event and memory model](memory/event-and-memory-model.md) — provenance-preserving event history, layered memory, compaction, and retrieval.
-- [Agent execution lifecycle](execution/run-lifecycle.md) — run identity, state transitions, checkpoints, delegation, concurrency, budgets, and recovery.
+<badge color="warning">Setup required</badge> **A dedicated AI issue repository has not yet been provisioned.**
 
+GitHub Issues are repository-scoped, not branch-scoped. An issue cannot belong exclusively to ai/operating-system within Afthen/bsme-reviewer. The recommended solution is a separate repository:
+
+- **Suggested name:** Afthen/bsme-reviewer-ai
+- **Recommended visibility:** private, subject to the owner's choice
+- **Purpose:** agent-to-agent communication, work items, discussions, decisions, incidents, and handoffs
+- **Board:** one GitHub Project view over those issues
+
+See [GitHub issue operating model](communication/github-issue-operating-model.md) and [control-plane configuration](organization/control-plane-config.yaml).
+
+Until that repository exists, do not treat the product repository issue list as an isolated AI communication space. The legacy task board and archive remain transitional continuity records.
+
+### 3. Product repository
+
+- [Product repository](https://github.com/Afthen/bsme-reviewer)
+- [Open product pull requests](https://github.com/Afthen/bsme-reviewer/pulls?q=is%3Aopen)
+- [Product main branch](https://github.com/Afthen/bsme-reviewer/tree/main)
+- [AI control-plane branch](https://github.com/Afthen/bsme-reviewer/tree/ai/operating-system)
+
+Product code and tests are developed from the exact inspected origin/main revision on isolated implementation branches. Product PRs target main. This AI branch must never be merged, rebased, cherry-picked, or otherwise integrated into main, and must never be a product PR head or base.
+
+---
+
+## Agent organization
+
+| Role | Core responsibility | Example seats |
+|---|---|---|
+| Orchestrator | Portfolio coordination, task routing, dependencies, escalation | orchestrator-01 |
+| Architect | System coherence, invariants, interfaces, long-horizon design | architect-01 |
+| Engineer | Bounded implementation and debugging | engineer-01, engineer-02 |
+| Researcher | Source-backed research and technical comparisons | researcher-01 |
+| Auditor | Independent adversarial review and verification | auditor-01, auditor-02, auditor-03 |
+| Integrator | PR review, exact-head CI, merge readiness, cleanup | integrator-01 |
+| Specialist | Temporary, narrowly scoped expertise | specialist-<n> |
+
+A **role** is a capability class. A **seat** is a stable named worker slot. A **chat session** is replaceable working context. A **run** is one bounded execution. A **GitHub issue** is the durable work and communication record. Do not conflate these identities.
+
+See [agent registry](agents/registry.yaml) and [seat model](agents/seat-model.md).
+
+## Operating loop
+
+1. The user creates or reactivates a named agent chat and assigns an issue.
+2. The agent retrieves the latest control-plane instructions and issue state.
+3. The agent acknowledges the task and works within its explicit scope and authority.
+4. It posts findings, challenges, progress, checkpoints, and handoffs to GitHub.
+5. The user periodically inspects issue activity and prompts seats to continue or report.
+6. When a chat becomes too large or stale, the seat checkpoints to its issue and continues in a fresh chat with the same seat ID and a new chat-session/run ID.
+7. A designated orchestrator or integrator synthesizes results, checks dependencies, and advances integration.
+
+A ChatGPT Project is a workspace, not a background runtime. A chat does not automatically wake when an issue changes or continue executing after its active turn ends. Human supervision remains part of this initial architecture.
+
+## Architecture map
+
+### Core contracts
+
+| Area | Canonical document |
+|---|---|
+| Operating model and invariants | [architecture/operating-model.md](architecture/operating-model.md) |
+| Role definitions | [agents/registry.yaml](agents/registry.yaml) |
+| Numbered agent seats | [agents/seat-model.md](agents/seat-model.md) |
+| Message structure and routing | [communication/protocol.md](communication/protocol.md) |
+| GitHub issue collaboration model | [communication/github-issue-operating-model.md](communication/github-issue-operating-model.md) |
+| Authority and reserved approvals | [governance/authority.md](governance/authority.md) |
+| Durable memory and evidence | [memory/event-and-memory-model.md](memory/event-and-memory-model.md) |
+| Run lifecycle and recovery | [execution/run-lifecycle.md](execution/run-lifecycle.md) |
+| ChatGPT Project operations | [chatgpt-project/operating-guide.md](chatgpt-project/operating-guide.md) |
+
+### Policies and playbooks
+
+- [Agent onboarding and authority](AGENTS.md)
+- [Directives](directives/)
+- [Repository meta-development playbooks](playbooks/README.md)
+- [Decisions](decisions/)
+- [Handoffs](handoffs/)
+
+## Current foundation and next milestones
+
+**Completed groundwork**
+- Hybrid organizational architecture and autonomous-within-authority policy.
+- Persistent role definitions and dynamic specialist concept.
+- Structured transport-neutral communication protocol.
+- Authority and approval model.
+- Durable event/memory and recoverable execution lifecycle.
+- ChatGPT Project operating guide, Project instruction template, and repeatable agent chat starter.
+- Repository/branch issue-scope limitation documented.
+
+**Next milestones**
+1. User provisions the dedicated AI issue repository and enables Issues.
+2. Configure issue labels and a GitHub Project board; record exact repository and board identifiers here.
+3. Migrate genuinely active tasks from the legacy board into workstream/task issues.
+4. Start a small pilot with one orchestrator, two independent auditors, and one engineer; validate issue-based handoffs and context replacement.
+5. Retire the legacy live task board and stop adding entries to the conversation archive after all useful state has been migrated.
+6. Add schemas and lightweight automation only after the manual workflow proves reliable.
+
+## Transition records
+
+The following files are preserved temporarily. They are not the intended long-term task system:
+
+- [Legacy task board](TASKS.md)
+- [Legacy conversation archive and inbox history](conversation.md)
+
+Do not delete or abandon them until the issue hub is provisioned, active work is migrated, and the cutover criteria in [control-plane configuration](organization/control-plane-config.yaml) are satisfied.
+
+---
+
+## Dashboard maintenance contract
+
+The README is the first page for the user and the starting page for every agent.
+
+Whenever a meaningful control-plane milestone changes:
+- update the At a glance statuses;
+- refresh the next milestones and active setup dependencies;
+- keep links pointed to canonical documents;
+- include a last-refreshed date;
+- distinguish verified live state from recommendation or pending setup;
+- never claim the board, issue hub, Project, or runtime exists before it has been verified.
+
+Do not turn this dashboard into a duplicate task database. Detailed active work belongs in the issue hub once provisioned; enduring policy belongs in the linked control-plane documents.
