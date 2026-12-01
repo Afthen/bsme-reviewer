@@ -10,7 +10,7 @@ This directive governs autonomous agent-seat behavior across ChatGPT Project cha
 - This branch remains the canonical location for stable operating policies, role definitions, schemas, decisions, and meta-development playbooks.
 - Product code, tests, and product-domain references remain on main and product implementation branches.
 
-The dedicated issue repository is not provisioned yet. Until it exists and the cutover checklist is satisfied, TASKS.md and conversation.md remain transitional continuity records. Do not pretend the product repository Issues are branch-scoped or isolated. Do not abandon the transitional files before useful active state has been migrated.
+The in-repository AI issue hub is provisioned at https://github.com/Afthen/bsme-reviewer/issues/145. The repository is public; AI issues and comments are public and are not isolated from product issues. GitHub Issues are repository-scoped, not branch-scoped. TASKS.md and conversation.md remain transitional continuity records until active legacy work and useful history are migrated.
 
 ## Agent seat and chat continuity
 
