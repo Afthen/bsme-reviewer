@@ -310,8 +310,7 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "kg_f/m^2", tokens: 3, roles: ["picker", "factor"] },
       { unit: "kg_f/mm^2", tokens: 3, roles: ["picker", "factor"] },
       { unit: "g_f/cm^2", tokens: 3, roles: ["picker", "factor"] },
-      { unit: "dyn/cm^2", tokens: 3, roles: ["picker", "factor"] },
-      { unit: "pdl/ft^2", tokens: 3, roles: ["picker", "factor"] }
+      { unit: "dyn/cm^2", tokens: 3, roles: ["picker", "factor"] }
     ])
   }),
   Object.freeze({
@@ -537,7 +536,8 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "psf", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "lb_f/ft^2"  },
       { unit: "lb_f/ft^2", tokens: 2 },
       { unit: "ksi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "kip/in^2"  },
-      { unit: "ksf", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "kip/ft^2" }
+      { unit: "ksf", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "kip/ft^2" },
+      { unit: "pdl/ft^2", tokens: 3, roles: ["picker", "factor"] }
     ])
   }),
   Object.freeze({
