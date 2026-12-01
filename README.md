@@ -136,7 +136,7 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 **Next milestones**
 1. Configure the recommended AI-specific labels in the existing repository; the current connector does not expose label creation.
 2. Optionally create a GitHub Project board filtered to `[AI]` issues; record its verified URL and identifier.
-3. Coordinate the remaining open product PRs through their PR threads and cross-PR `[AI]` workstream/task issues.
+3. Coordinate the remaining open product PRs through [workstream #149](https://github.com/Afthen/bsme-reviewer/issues/149), their PR threads, and linked `[AI][TASK]` issues.
 4. Use issue-based delegation and handoffs immediately across all agent seats; the operating decision is recorded in [#146](https://github.com/Afthen/bsme-reviewer/issues/146).
 5. After all remaining PRs are resolved, migrate any still-active continuity details and retire `TASKS.md` and `conversation.md`, preserving useful history.
 6. Add schemas and lightweight automation only after the manual workflow proves reliable.
