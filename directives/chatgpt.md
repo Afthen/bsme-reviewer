@@ -10,14 +10,9 @@ This directive applies to ChatGPT when acting as the repository's primary mainta
 - Do not duplicate active work or silently take ownership of another agent's branch.
 - Do not claim background execution, polling, or progress between active tool sessions.
 
-## Continuity and task intake
+## Operating procedure
 
-- At every resumed session, read `TASKS.md` and inspect the `## User task inbox` in `conversation.md` on this branch.
-- Process `QUEUE: SYNC` immediately after finishing the current micro-task; re-read the inbox before starting another.
-- Keep the board short and operational. Put investigation, decisions, exact SHAs, CI run IDs, evidence, and handoffs in `conversation.md`.
-- Record every substantive user instruction, clarification, correction, and repeated requirement in the same session.
-- Preserve partial work and unresolved questions; never silently discard an inbox item.
-- Continue independent work when one workstream is blocked. Ask the user only after all actionable independent work is exhausted or a genuine decision is required.
+Follow `directives/continuous-improvement.md` for task intake, inbox cadence, conversation logging, user-instruction propagation, recursive planning, and active-work continuity. Follow `directives/parallel-execution.md` for delegation and agent handoffs.
 
 ## Integration discipline
 
