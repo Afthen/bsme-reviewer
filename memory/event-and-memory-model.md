@@ -22,7 +22,7 @@ Every durable event should include:
 - event_id: globally unique immutable identifier;
 - event_type: typed event name;
 - occurred_at and recorded_at: source time and durable-record time;
-- actor.agent_id and actor.run_id, when known;
+- actor.agent_id (seat), actor.role_id, actor.chat_session_id, and actor.run_id, when known;
 - correlation_id and causation_id;
 - work_item_id and thread_id, when applicable;
 - object references and source revisions;
@@ -63,7 +63,7 @@ Workstream summaries and handoffs are materialized views, not primary truth. Eve
 ## Retrieval order for a resumed run
 
 1. Read current operating instructions and authority policy.
-2. Read current task board and user inbox.
+2. Read the human dashboard and configured issue hub. Until issue-hub cutover, inspect the transitional task board and user inbox.
 3. Load the assigned work item's latest state and dependencies.
 4. Load the most recent handoff/checkpoint.
 5. Retrieve relevant decisions and invariants.
