@@ -32,7 +32,9 @@ Generated registries are derived files. Edit source topic leaves or MCQ sets, th
 
 ### Equation-identification UI verification
 
-Treat equation identification as a live DAG traversal, not an unrestricted list with post-hoc validation. Verify that only currently applicable equations are enabled, downstream choices unlock after prerequisites, undo relocks dependent choices, and alternate valid paths remain accepted. Exercise explicit KaTeX rendering plus renderer-unavailable/delayed fallback, malformed expressions, multiple targets, branching/convergent dependencies, variant-specific relations, persisted partial selections, and narrow mobile layouts. Keep generated numeric values and reference solution steps out of the learner-facing equation-selection payload.
+Treat equation identification as a learner-owned decision, not a DAG gate that reveals the only valid next button. Keep eligible candidates selectable; assess an explicit equation/output-variable proposal and explain missing prerequisites, redundancy, output mismatch, and target irrelevance. Exercise KaTeX fallback, malformed expressions, multiple targets, branching/convergent dependencies, alternate paths, persisted partial selections, and narrow mobile layouts.
+
+For multi-step numerical problems, attack knowledge-state isolation. A derivation may substitute only explicit givens and correctly answered values. If the generated relation uses an unanswered ancestor, find an independent relation that derives the current target from demonstrated knowledge; never substitute the hidden ancestor's ground-truth value. If no independent path exists, a correct downstream answer may infer its necessary visible ancestors, but only after checking the DAG and only when no independent relation is available. Verify both cases, transitive prerequisites, alternate paths, partial answers, undo/refresh persistence, and that the converter starts at 1 with no API accepting the hidden answer.
 
 ## AI-assisted repository inspection
 
