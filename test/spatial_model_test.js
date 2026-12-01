@@ -512,7 +512,7 @@ test("plant energy-balance schematic preserves the first-law boundary and auxili
     assert.deepEqual(model.entities.filter(e=>e.type==="arrow").map(e=>e.id),[
       "fuel-flow","gross-flow","condenser-flow","stack-flow","other-flow"
     ]);
-    assert.ok(model.entities.some(e=>e.id==="auxiliary-note"&&e.type==="label"&&e.text.includes("Auxiliary use")));
+    assert.ok(model.entities.some(e=>e.id==="auxiliary-note"&&e.type==="label"&&e.text.startsWith("Aux ·")));
     assert.match(model.note,/Auxiliary power is not added again/);
     assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
   }
