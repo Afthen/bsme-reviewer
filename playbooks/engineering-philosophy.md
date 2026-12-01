@@ -72,7 +72,7 @@ The operating rule is simple: always try to make the system fall. If it does not
 - During iteration, run targeted tests. Add adversarial cases early, not only after implementation is complete.
 - Once implementation is believed complete, run the full test suite and required repository audits.
 - If full verification fails, return to targeted tests, diagnose and fix the root cause, then rerun full verification. Repeat until all required checks are green.
-- Immediately before every commit, re-read the README, Engineering Philosophy, Development Workflow, and all affected subsystem documentation. Verify the final diff against those rules.
+- Immediately before every commit, re-read the current product README from the product worktree, this philosophy, `playbooks/development.md`, and all affected product-domain reference documentation from the same exact `origin/main` base. Verify the final diff against those rules.
 - Never weaken, skip, rename, or delete a meaningful test merely to obtain a green result. Never claim a check passed unless its result was observed.
 
 
