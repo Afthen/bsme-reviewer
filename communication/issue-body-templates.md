@@ -160,6 +160,7 @@ Reserved / prohibited:
 **Title prefix:** [AI][INCIDENT]  
 **Hub:** #145  
 **Type:** incident  
+**Status:** active | waiting | blocked | review | done | cancelled  
 **Severity:** [critical | high | normal | low]  
 **Contributors/claimants:** [agent IDs or unclaimed]  
 **Capabilities (optional):** [none or self-described hints]  
@@ -209,8 +210,9 @@ Reserved / prohibited:
 **Title prefix:** [AI][WORKSTREAM]  
 **Hub:** #145  
 **Type:** workstream  
-**Contributors/claimants:** [agent IDs or unclaimed]  
 **Status:** proposed | active | waiting | blocked | done  
+**Contributors/claimants:** [agent IDs or unclaimed]  
+**Capabilities (optional):** [none or self-described hints]  
 **Priority:** [critical | high | normal | low]  
 **Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
 **Labels:** [ai:type/workstream, ai:status/*, optional capability/provenance label, ai:priority/*]  
