@@ -331,7 +331,8 @@ test("Percentage answers expressed as unitless ratios receive partial credit", (
   assert.equal(classifyAnswer(0.65, 65, tolerance, "%", null), "equivalent-unit");
   assert.equal(classifyAnswer(65, 65, tolerance, "%", null), "correct");
   assert.equal(classifyAnswer(0.64, 65, tolerance, "%", null), "incorrect");
-  assert.equal(classifyAnswer(0.65, 65, tolerance, "N", DIMENSIONS.FORCE), "incorrect");
+  assert.equal(classifyAnswer(0.65, 65, tolerance, "N", DIMENSIONS.FORCE, "%"), "incorrect", "an explicitly submitted percent unit cannot satisfy a force target");
+  assert.equal(classifyAnswer(0.65, 65, tolerance, "N", DIMENSIONS.FORCE, "hN"), "equivalent-unit", "a registered hectonewton is a valid alternate force unit");
   assert.equal(classifyAnswer(0.65, 65, tolerance, "%", null, "ratio"), "equivalent-unit");
   assert.equal(classifyAnswer(65, 0.65, tolerance, "ratio", null, "%"), "equivalent-unit");
 });
