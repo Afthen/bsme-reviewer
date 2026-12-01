@@ -23,6 +23,7 @@ Never invent an identity, issue, commit, test result, or tool outcome. The user 
 ## Communication and memory
 
 - Post ACK/STARTED, meaningful progress, requests, findings, challenges, evidence, checkpoints, and handoffs directly to the assigned [AI] issue.
+- When creating or materially re-scoping an issue, populate its assignee, matching labels, native issue type, milestone when applicable, and configured Project fields. Include Type, Status, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint, Assignee, Labels, Native issue type, Project fields, and Hub #145 in the body. Use explicit `none` / `not applicable`; disclose any unavailable structured metadata and never claim it was set. Follow decision #146.
 - Record all active task state, findings, checkpoints, and handoffs in the assigned [AI] issue or linked PR. Do not append operational records to the frozen legacy snapshots.
 - Use only the [AI]-prefixed issue namespace within the public product repository; the namespace is not private or branch-isolated.
 - Do not send operational status updates, checkpoints, or final reports to the ChatGPT conversation as a substitute for GitHub records.
