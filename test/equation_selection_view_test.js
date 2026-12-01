@@ -5,7 +5,7 @@ import { renderEquationSelectionView } from "../src/ui/equation_selection_view.j
 class FakeClassList {
   constructor() { this.values = new Set(); }
   add(value) { this.values.add(value); }
-  remove(value) { this.values.delete(value); }
+  remove(...values) { values.forEach(value => this.values.delete(value)); }
   contains(value) { return this.values.has(value); }
   toggle(value, force) {
     const next = force === undefined ? !this.values.has(value) : Boolean(force);
@@ -33,12 +33,20 @@ class FakeElement {
   addEventListener(name, callback) { this.listeners[name] = callback; }
   click() { if (!this.disabled) this.listeners.click?.(); }
   querySelectorAll(selector) {
-    if (selector === "button") return this.children.filter(child => child.tagName === "button");
+    if (selector === "button") {
+      const found = [];
+      const visit = node => {
+        for (const child of node.children || []) {
+          if (child.tagName === "button") found.push(child);
+          visit(child);
+        }
+      };
+      visit(this);
+      return found;
+    }
     return [];
   }
   querySelector(selector) {
-    const match = selector.match(/data-equation-id="([^"]+)"/);
-    if (match) return this.children.find(child => child.dataset.equationId === match[1]) || null;
     if (selector === ".equation-selection-option-state") {
       return this.children.find(child => child.className === "equation-selection-option-state") || null;
     }
@@ -48,7 +56,8 @@ class FakeElement {
 
 const relations = [
   { id: "eq-x", masteryId: "x-sum", nodes: ["x", "a", "b"], baseFormula: "x = a + b" },
-  { id: "eq-y", masteryId: "y-product", nodes: ["y", "x", "c"], baseFormula: "y = x * c" }
+  { id: "eq-y", masteryId: "y-product", nodes: ["y", "x", "c"], baseFormula: "y = x * c" },
+  { id: "eq-z", masteryId: "z-sum", nodes: ["z", "a", "b"], baseFormula: "z = a + b" }
 ];
 
 function setupDom(t) {
@@ -60,25 +69,37 @@ function setupDom(t) {
   });
 }
 
-test("equation identification accepts a valid multi-step path and records weighted evidence callbacks", t => {
+function choice(root, equationId, outputVariable) {
+  return root.querySelectorAll("button").find(button =>
+    button.dataset.equationId === equationId &&
+    button.dataset.outputVariable === outputVariable
+  );
+}
+
+test("equation identification requires a meaningful equation/output pair and records evidence", t => {
   setupDom(t);
   const root = new FakeElement();
   const attempts = [];
   const completions = [];
   const view = renderEquationSelectionView(root, {
-    givens: ["a", "b", "c"],
-    targets: ["y"],
-    relations,
-    varsDb: {}
+    givens: ["a", "b", "c"], targets: ["y"], relations, varsDb: {}
   }, {
     activityId: "session-a:activity-2",
     onAttempt: attempt => attempts.push(attempt),
     onComplete: result => completions.push(result)
   });
 
-  const candidates = root.children.find(child => child.className === "equation-selection-candidates");
-  const first = candidates.children.find(child => child.dataset.equationId === "eq-x");
-  const second = candidates.children.find(child => child.dataset.equationId === "eq-y");
+  const first = choice(root, "eq-x", "x");
+  const second = choice(root, "eq-y", "y");
+  assert.ok(first && second);
+  assert.equal(first.disabled, false);
+  assert.equal(second.disabled, false, "downstream choices remain inspectable and selectable");
+
+  second.click();
+  assert.deepEqual(view.getSelectedEquationIds(), []);
+  assert.match(root.children.find(node => node.className === "equation-selection-feedback").textContent,
+    /multiple undetermined quantities/);
+
   first.click();
   assert.deepEqual(view.getSelectedEquationIds(), ["eq-x"]);
   assert.equal(view.isComplete(), false);
@@ -89,43 +110,36 @@ test("equation identification accepts a valid multi-step path and records weight
   assert.equal(completions.length, 1);
   assert.deepEqual(completions[0].contributingMasteryIds, ["x-sum", "y-product"]);
   assert.deepEqual(attempts.map(item => [item.masteryId, item.success]), [
+    ["y-product", false],
     ["x-sum", true],
     ["y-product", true]
   ]);
   assert.ok(attempts.every(item => item.eventId.startsWith("session-a:activity-2:")));
 });
 
-test("equation identification rejects out-of-order choices and allows undo", t => {
+test("applicable but irrelevant choices receive diagnosis; undo restores learner choice", t => {
   setupDom(t);
   const root = new FakeElement();
-  const attempts = [];
   const view = renderEquationSelectionView(root, {
-    givens: ["a", "b", "c"],
-    targets: ["y"],
-    relations,
-    varsDb: {}
-  }, { onAttempt: attempt => attempts.push(attempt) });
+    givens: ["a", "b", "c"], targets: ["y"], relations, varsDb: {}
+  });
 
-  const candidates = root.children.find(child => child.className === "equation-selection-candidates");
-  const first = candidates.children.find(child => child.dataset.equationId === "eq-x");
-  const second = candidates.children.find(child => child.dataset.equationId === "eq-y");
-  assert.equal(second.disabled, true, "downstream equation is locked before its prerequisite");
-  second.click();
+  const irrelevant = choice(root, "eq-z", "z");
+  assert.equal(irrelevant.disabled, false);
+  irrelevant.click();
   assert.deepEqual(view.getSelectedEquationIds(), []);
-  assert.deepEqual(attempts, []);
+  assert.match(root.children.find(node => node.className === "equation-selection-feedback").textContent,
+    /does not contribute to the requested target/);
 
-  first.click();
+  choice(root, "eq-x", "x").click();
   assert.deepEqual(view.getSelectedEquationIds(), ["eq-x"]);
-  assert.equal(second.disabled, false, "downstream equation unlocks when its DAG prerequisite is selected");
-  const controls = root.children.find(child => child.className === "equation-selection-controls");
-  controls.children[0].click();
+  root.children.find(node => node.className === "equation-selection-controls").children[0].click();
   assert.deepEqual(view.getSelectedEquationIds(), []);
-  assert.equal(first.disabled, false);
-  assert.equal(second.disabled, true, "undo relocks downstream equations");
+  assert.equal(choice(root, "eq-x", "x").disabled, false);
+  assert.equal(choice(root, "eq-y", "y").disabled, false);
 });
 
-
-test("equation formulas use explicit KaTeX rendering when the renderer is available", t => {
+test("equation formulas use explicit KaTeX rendering when available", t => {
   setupDom(t);
   const priorWindow = globalThis.window;
   const rendered = [];
@@ -143,16 +157,12 @@ test("equation formulas use explicit KaTeX rendering when the renderer is availa
   });
   const root = new FakeElement();
   renderEquationSelectionView(root, {
-    givens: ["a", "b", "c"],
-    targets: ["y"],
-    relations,
-    varsDb: {}
+    givens: ["a", "b", "c"], targets: ["y"], relations, varsDb: {}
   });
   assert.ok(rendered.some(item => item.source === "x = a + b"));
   assert.ok(rendered.some(item => item.source === "y = x * c"));
   assert.ok(rendered.every(item => item.options.throwOnError === false));
 });
-
 
 test("equation identification keeps readable math source when KaTeX is unavailable", t => {
   setupDom(t);
@@ -164,51 +174,45 @@ test("equation identification keeps readable math source when KaTeX is unavailab
   });
   const root = new FakeElement();
   renderEquationSelectionView(root, {
-    givens: ["a", "b", "c"],
-    targets: ["y"],
-    relations,
-    varsDb: {}
+    givens: ["a", "b", "c"], targets: ["y"], relations, varsDb: {}
   });
-  const candidates = root.children.find(child => child.className === "equation-selection-candidates");
-  const first = candidates.children.find(child => child.dataset.equationId === "eq-x");
-  const formula = first.children.find(child => child.className === "equation-selection-formula");
-  assert.equal(formula.dataset.mathFallback, "true");
-  assert.equal(formula.textContent, "$x = a + b$");
+  const formula = root.querySelectorAll("button").length > 0;
+  assert.equal(formula, true);
+  const equationCard = root.children.find(node => node.className === "equation-selection-candidates")
+    .children.find(node => node.dataset.equationId === "eq-x");
+  const renderedFormula = equationCard.children.find(node => node.className === "equation-selection-formula");
+  assert.equal(renderedFormula.dataset.mathFallback, "true");
+  assert.equal(renderedFormula.textContent, "$x = a + b$");
 });
 
-
-test("equation IDs are handled as opaque identities rather than interpolated CSS selectors", t => {
+test("equation IDs remain opaque identities in learner choice controls", t => {
   setupDom(t);
   const root = new FakeElement();
   const opaqueId = 'eq-x"] [data-equation-id="eq-y';
   const view = renderEquationSelectionView(root, {
-    givens: ["a", "b", "c"],
-    targets: ["y"],
+    givens: ["a", "b", "c"], targets: ["y"],
     relations: [
       { id: opaqueId, nodes: ["x", "a", "b"], baseFormula: "x = a + b" },
       { id: "eq-y", nodes: ["y", "x", "c"], baseFormula: "y = x * c" }
     ],
     varsDb: {}
   });
-  const candidates = root.children.find(child => child.className === "equation-selection-candidates");
-  const first = candidates.children.find(child => child.dataset.equationId === opaqueId);
-  const second = candidates.children.find(child => child.dataset.equationId === "eq-y");
+  const first = choice(root, opaqueId, "x");
+  const second = choice(root, "eq-y", "y");
   first.click();
   assert.deepEqual(view.getSelectedEquationIds(), [opaqueId]);
   assert.equal(second.disabled, false);
-  root.children.find(child => child.className === "equation-selection-controls").children[0].click();
+  root.children.find(node => node.className === "equation-selection-controls").children[0].click();
   assert.deepEqual(view.getSelectedEquationIds(), []);
   assert.equal(first.disabled, false);
-  assert.equal(second.disabled, true);
+  assert.equal(second.disabled, false);
 });
-
 
 test("equation identification rejects duplicate or malformed relation identities", t => {
   setupDom(t);
   const root = new FakeElement();
   assert.throws(() => renderEquationSelectionView(root, {
-    givens: ["a", "b"],
-    targets: ["x"],
+    givens: ["a", "b"], targets: ["x"],
     relations: [
       { id: "duplicate", nodes: ["x", "a"], baseFormula: "x = a" },
       { id: "duplicate", nodes: ["x", "b"], baseFormula: "x = b" }
@@ -216,8 +220,7 @@ test("equation identification rejects duplicate or malformed relation identities
     varsDb: {}
   }), /unique, non-empty string IDs/);
   assert.throws(() => renderEquationSelectionView(root, {
-    givens: ["a", "b"],
-    targets: ["x"],
+    givens: ["a", "b"], targets: ["x"],
     relations: [{ id: "", nodes: ["x", "a"], baseFormula: "x = a" }],
     varsDb: {}
   }), /unique, non-empty string IDs/);
