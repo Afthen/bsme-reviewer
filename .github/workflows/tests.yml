@@ -118,6 +118,8 @@ jobs:
                 selected["test/physical_constraints_test.js"]=1 ;;
               test/fixtures/*)
                 selected["test/powerplant_design_topics_test.js"]=1 ;;
+              scripts/merged_branch_cleanup.js|test/merged_branch_cleanup_test.js)
+                selected["test/merged_branch_cleanup_test.js"]=1 ;;
               test/*.js)
                 selected["$file"]=1 ;;
               docs/*|README.md|package.json|package-lock.json|.nvmrc|.github/workflows/*)
