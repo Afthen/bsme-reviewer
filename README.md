@@ -2,8 +2,8 @@
 
 > **Human dashboard and agent control-plane landing page**
 >
-> Organizational model: **role-fluid collective** — every authorized seat can contribute across the work lifecycle; role labels are optional capability/provenance metadata, never silos.
-> Operating mode: **autonomous within explicit authority and scope**.
+> Organizational model: **open agent collective** — no required roles, seats, or user-assigned identities; any agent may contribute or delegate across the work lifecycle.
+> Operating mode: **open participation under one shared authority model; conflict-free integration is mandatory**.
 > Human operating model: one ChatGPT Project, multiple supervised agent chats, and a shared GitHub issue hub.
 
 **Dashboard last manually refreshed:** 2026-12-01 23:05:36 +08:00 (Asia/Manila)  
@@ -83,15 +83,15 @@ Product code and tests are developed from the exact inspected origin/main revisi
 | Integrator | PR review, exact-head CI, merge readiness, cleanup | integrator-01 |
 | Specialist | Temporary, narrowly scoped expertise | specialist-NN |
 
-Existing role names are optional capability/provenance tags, not exclusive ownership, work queues, or authority boundaries. A **seat** is a stable named worker identity. A **chat** is disposable execution context. A **run** is one bounded execution. A **GitHub issue** is the durable assignment, memory, and communication record.
+Existing role names are optional capability/provenance tags, not exclusive ownership, work queues, or authority boundaries. An **agent_id** is self-generated when not supplied; a **run_id** identifies one execution. A **chat** is disposable execution context. A **GitHub issue** is the durable work and communication record. Persistent seats and roles are optional legacy conveniences.
 
 See [collaborative agent model](organization/collaborative-agent-model.md), [agent registry](agents/registry.yaml), and [seat model](agents/seat-model.md).
 
-**No-concurrent-write invariant:** each implementation run uses an isolated branch/worktree from a recorded immutable base SHA. Record intended writable paths and an exclusive issue-level path lease before editing. Disjoint paths may run in parallel; overlapping edits are serialized or explicitly partitioned. Never share a mutable worktree or push concurrently to one branch. Verify changed-path overlap and mergeability before integration. Path leases are coordination metadata, not technical locks; ambiguous ownership fails closed. See [collective collaboration policy](directives/collective-collaboration.md).
+**Conflict-free integration invariant:** each implementation run uses an isolated branch/worktree from a recorded immutable base SHA. Record intended writable paths and an exclusive issue-level path lease before editing. Disjoint paths may run in parallel; overlapping edits are serialized or explicitly partitioned. Never share a mutable worktree or push concurrently to one branch. Verify changed-path overlap and mergeability before integration. Path leases are coordination metadata, not technical locks; ambiguous ownership fails closed. A change with an unresolved conflict is never integrated. See [collective collaboration policy](directives/collective-collaboration.md).
 
 ## Operating loop
 
-1. The user creates or reactivates a named agent chat and assigns an issue.
+1. The user may start any number of agent chats/contexts; no named seat or role is needed. An agent without a supplied identity self-generates agent_id and run_id.
 2. The agent retrieves the latest control-plane instructions and issue state.
 3. The agent acknowledges the task and works within its explicit scope and authority.
 4. It posts findings, challenges, progress, checkpoints, and handoffs directly to GitHub. It does not need to send status or checkpoint messages to the ChatGPT conversation.
@@ -129,7 +129,7 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 
 **Completed groundwork**
 - Role-fluid collective architecture and autonomous-within-authority policy.
-- Stable seat identities with non-exclusive capability/provenance tags.
+- Self-generated optional agent identities; no required seat or role assignments.
 - Isolated worktrees, immutable base SHAs, issue-level path leases, serialized overlapping edits, and verified integration.
 - Structured transport-neutral communication protocol.
 - Authority and approval model.
@@ -158,7 +158,7 @@ Do not add new operational entries to these frozen files. Retire them only after
 
 ## Dashboard maintenance contract
 
-The README is the first page for the user and the starting page for every agent.
+The README is the first page for the user and the starting page for every agent. The open-agent model in [directives/open-agent-collective.md](directives/open-agent-collective.md) supersedes older seat/role onboarding examples.
 
 Whenever a meaningful control-plane milestone changes:
 - update the At a glance statuses;
