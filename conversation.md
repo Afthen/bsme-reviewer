@@ -1,3 +1,5 @@
+> **TRANSITIONAL ARCHIVE — NOT THE TARGET COMMUNICATION SYSTEM.** This file preserves historical decisions, findings, and old inbox records while the dedicated AI issue repository is prepared. Do not delete historical evidence. Until issue-hub cutover, use the documented fallback inbox; after cutover, new agent communication and checkpoints belong in GitHub issue threads, not here.
+
 # BSME Reviewer — AI Operating System and Continuous Improvement Log
 
 > Durable project archive for the BSME Reviewer repository. This branch is intentionally separate from production and must never be merged.
