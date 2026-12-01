@@ -1152,3 +1152,17 @@ Continue the unified-study architecture design before the whole-app optimization
 - Remaining blind spots are explicitly documented in docs/spatial-models.md: 2D-only explicit constraint propagation (no general nonlinear solver), no universal primitive-pair collision detection, approximate text metrics with selected script/browser coverage, finite viewport matrix, and floating-point rather than arbitrary precision.
 - Main full test #46540772218 passed for docs commit b1ec6a0f. Main Pages deployment #46540772144 passed for the canonical documentation update.
 - CI-022 (additional topic-family adapters) remains a separate READY follow-up, not a CI-014 acceptance blocker.
+
+
+## CI-004 interaction profiling — 2026-12-01
+
+- Started independent branch `perf/ci-004-interaction-profile` from main and opened draft PR #106 (`perf: profile real browser interactions`), later marked ready for exact verification.
+- Extended `scripts/benchmark_browser_startup.js` while preserving the existing startup/sidebar baseline. Added ten fresh-context repetitions per viewport (desktop 1365×900, mobile 390×844), 4× CPU throttling, a fixed selected topic, and end-to-end timings for problem-mode generation, wrong-answer feedback, solution reveal/collapse, problem regeneration, Study-session start, and skip-to-summary. Also captures interaction long-task count/total/max.
+- First browser attempts intentionally exposed benchmark interaction mistakes: clicking the center of `.solution-summary` hit the answer input (ignored by the app's event handler), and clicking `.step-label-wrap` could hit an interactive variable symbol (also intentionally ignored). Corrected the benchmark to click the disclosure chevron, which is the actual non-interactive disclosure target. The second failure confirmed the click contract; no application code was changed.
+- Applied the same 4× CPU throttle to interaction contexts (the first draft omitted it), isolated long-task collection to the interaction phase, and used a finite, guaranteed-wrong scientific-notation input for answer-feedback timing.
+- Final exact candidate head `23e84fa8d09fe97c2580515863ad53140cea1002`: full test suite #46542798338 passed; browser performance baseline #46542783680 passed.
+- Benchmark results under Chromium/Linux runner, 4× CPU, ten repetitions:
+  - Desktop medians: generation 380.5 ms; answer feedback 113.3 ms; reveal 153.8 ms; collapse 265.7 ms; regeneration 169.8 ms; Study start 155.2 ms; skip transition 74.7 ms.
+  - Mobile medians: generation 344.9 ms; answer feedback 113.0 ms; reveal 133.9 ms; collapse 272.2 ms; regeneration 143.6 ms; Study start 145.1 ms; skip transition 62.7 ms.
+- Downloaded artifact #15436439726 and inspected `browser-performance.json`. Canonical `docs/performance-benchmarking.md` updated directly on main with methodology, exact run/commit, medians, p95, and caveat that these are runner-specific references, not device-independent SLAs (main commit `5e738b806d086295ee27d2c95c4b175980fa1b98`).
+- Task board CI-004 parent moved to WAITING solely for user merge authorization. PR #106 remains open/unmerged; no merge authorization was given.
