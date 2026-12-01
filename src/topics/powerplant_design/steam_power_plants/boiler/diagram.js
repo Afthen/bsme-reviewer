@@ -47,7 +47,7 @@ export function createBoilerProcessSpatialModel(system = {}) {
       {id:"fuel-name",type:"label",at:"fuel-label",offset:[-12,18],text:fuelLabel,anchor:"start"},
       {id:"air-name",type:"label",at:"air-label",offset:[-12,-18],text:"Combustion air",anchor:"start"},
       {id:"water-name",type:"label",at:"feedwater-label",offset:[0,-20],text:"Feedwater",anchor:"middle"},
-      {id:"steam-name",type:"label",at:"steam-label",offset:[8,8],text:steamLabel,anchor:"start"},
+      {id:"steam-name",type:"label",at:"steam-label",offset:[0,34],text:steamLabel,anchor:"end"},
       {id:"flue-name",type:"label",at:"flue-label",offset:[10,0],text:"Flue gas",anchor:"start"},
       {id:"equipment-name",type:"label",at:"equipment-center",offset:[0,0],text:"Furnace / boiler",anchor:"middle",fontSize:15}
     ],
