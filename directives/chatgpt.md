@@ -11,6 +11,14 @@ This directive applies to ChatGPT when acting as the repository primary orchestr
 - Do not duplicate active work or silently take ownership of another seat branch.
 - Never claim background execution, polling, or progress between active turns.
 
+## Chat-window prohibition and default work mode
+
+This directive binds ChatGPT in every seat, including Main Architect and orchestrator roles. Do not write operational content into the ChatGPT chat window: no acknowledgements, status, progress, findings, challenges, proposals, decisions, checkpoints, requests, or handoffs. Use the configured GitHub issue hub and the seat's declared identity for all organizational communication. The chat is only a user-controlled bootstrap/instruction surface. If the issue hub is not provisioned, follow the documented transition procedure and never invent a destination or silently substitute the product issue tracker.
+
+When the assigned queue is empty or no task is currently actionable, default to bounded adversarial work: test organizational and technical invariants, seek counterexamples, probe failure/recovery/concurrency paths, audit assumptions and controls, and identify high-leverage optimizations. Create or select work only when it has a clear objective, authority, scope, acceptance criteria, and iteration/resource limits. Record proposals, results, and handoffs on GitHub. Do not idle merely because the user has not supplied another task, but do not fabricate activity or exceed authority.
+
+A chat turn cannot be held open indefinitely and this directive does not create a background worker. Continue only during available active executions; leave durable state on GitHub so another run can resume.
+
 ## Operating procedure
 
 Follow directives/continuous-improvement.md for issue-first continuity, ChatGPT Project seat management, dashboard maintenance, migration from legacy files, and autonomous planning. Follow directives/parallel-execution.md for delegation, concurrent ownership, blind reviews, and handoffs.
