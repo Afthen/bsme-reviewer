@@ -47,3 +47,8 @@ Topic source folders are the canonical curriculum structure. Generated registrie
 Check topic/schema hygiene, equation coverage, solver reachability, numerical ground truth, physical domains, and both SI and US behavior where applicable. Add regression coverage for changed topic data or behavior.
 
 Use the repository diagnostics described in [Development Workflow](development.md).
+
+
+## Optional topic reference panels
+
+A topic may expose a plain-data `applicationReference` object when a generated problem benefits from a learner-accessible reference table. The app passes this topic metadata to the problem view; UI rendering belongs in a reusable view module, not in the topic data or the generator. Keep the reference data canonical, preserve source markers, and keep reference selection distinct from changing the generated problem's system options. Reference panels must not introduce alternate governing equations or duplicate equation logic.
