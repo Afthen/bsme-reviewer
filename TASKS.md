@@ -85,6 +85,7 @@ Dependencies: 014-A establishes the stable scene contract; 014-B and 014-C can p
 - Parallel agents must introduce themselves in their first response with task ID, scope, base branch/SHA, and working branch. They must not directly edit `conversation.md` or `TASKS.md`; they hand off through their own PR description/comment, and the integration lead records the result in these files.
 - Put blocking questions under **Blocked**. Commit with `QUESTION: <TASK-ID> — <short decision>`. Continue independent work; ask only when all remaining work is blocked.
 - Keep plans, docs, and chat updates brief. No repeated narration or elaborate plans for routine tasks.
+- A status-only reply is a checkpoint, not a reason to end an active conversation turn; continue the next safe micro-task in the same active work cycle. Pause only for a genuine blocker, required user decision, or actual execution boundary; do not imply background execution after the session ends.
 
 
 ## CI-014 adversarial hardening — 2026-12-01
