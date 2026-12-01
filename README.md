@@ -26,7 +26,7 @@ All agent seats, including ChatGPT, MUST NOT author messages in their ChatGPT ch
 | AI issue hub | PROVISIONED | [Issue #145](https://github.com/Afthen/bsme-reviewer/issues/145); [AI issue search](https://github.com/Afthen/bsme-reviewer/issues?q=is%3Aissue+is%3Aopen+%5BAI%5D) in this repository |
 | GitHub Project board | NOT CONFIGURED | Optional same-repository view; not required for issue operations |
 | Autonomous runtime / event dispatcher | NOT DEPLOYED | Chats are human-activated; GitHub comments do not wake them automatically |
-| Legacy task/history files | TRANSITIONAL | Preserved until issue-hub migration and cutover are complete |
+| Legacy task/history files | FROZEN / RETIREMENT PENDING | Read-only snapshots; retained until the open product PR portfolio is resolved |
 
 **Important:** this page is a manually refreshed dashboard, not a live query. Status claims must be verified against their linked sources before acting.
 
@@ -164,4 +164,4 @@ Whenever a meaningful control-plane milestone changes:
 - distinguish verified live state from recommendation or pending setup;
 - never claim the board, issue hub, Project, or runtime exists before it has been verified.
 
-Do not turn this dashboard into a duplicate task database. Detailed active work belongs in the issue hub once provisioned; enduring policy belongs in the linked control-plane documents.
+Do not turn this dashboard into a duplicate task database. Detailed active work belongs in the provisioned issue hub; enduring policy belongs in the linked control-plane documents.
