@@ -442,10 +442,10 @@ test("Diesel-cycle T-v diagram follows the generated cycle state and process con
     assert.equal(model.id, "diesel-cycle-tv-diagram");
     const point = id => model.entities.find(e => e.id === id);
     const states = [
-      ["state-1", system.r_k, system.T_1],
-      ["state-2", 1, system.T_2],
-      ["state-3", system.r_c, system.T_3],
-      ["state-4", system.r_k, system.T_4]
+      ["state-1", system.r_k, convertUnitValue(system.T_1, system._u.T_1, "K", DIMENSIONS.TEMPERATURE)],
+      ["state-2", 1, convertUnitValue(system.T_2, system._u.T_2, "K", DIMENSIONS.TEMPERATURE)],
+      ["state-3", system.r_c, convertUnitValue(system.T_3, system._u.T_3, "K", DIMENSIONS.TEMPERATURE)],
+      ["state-4", system.r_k, convertUnitValue(system.T_4, system._u.T_4, "K", DIMENSIONS.TEMPERATURE)]
     ];
     for (const [id, v, t] of states) {
       const labelId = id === "state-1" ? "compression-0" :

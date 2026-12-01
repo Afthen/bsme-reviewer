@@ -4,9 +4,13 @@
  * isentropic legs are sampled from the same exponent used by the topic system.
  */
 import { createSpatialModel } from "../../../../core/spatial_model.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
+import { DIMENSIONS } from "../../../../core/dimensions.js";
 
 export function createDieselCycleTvSpatialModel(system = {}) {
-  const { r_k, r_c, k, T_1, T_2, T_3, T_4 } = system;
+  const { r_k, r_c, k } = system;
+  const temperature = key => convertUnitValue(system[key], system._u?.[key] || "K", "K", DIMENSIONS.TEMPERATURE);
+  const T_1 = temperature("T_1"), T_2 = temperature("T_2"), T_3 = temperature("T_3"), T_4 = temperature("T_4");
   if (![r_k,r_c,k,T_1,T_2,T_3,T_4].every(Number.isFinite) ||
       r_k <= 1 || r_c <= 1 || r_c >= r_k || k <= 1 ||
       ![T_1,T_2,T_3,T_4].every(t => t > 0)) {
@@ -73,7 +77,7 @@ export function createDieselCycleTvSpatialModel(system = {}) {
     {id:"state-3-label",type:"label",at:"label-state-3",offset:[12,8],text:"3",anchor:"start"},
     {id:"state-4-label",type:"label",at:"label-state-4",offset:[12,12],text:"4",anchor:"start"},
     {id:"volume-axis-label",type:"label",at:"label-volume",offset:[0,0],text:"Specific volume ratio, v/v₂",anchor:"middle"},
-    {id:"temperature-axis-label",type:"label",at:"label-temperature",offset:[12,0],text:"T ("+(system._u?.T_1||"K")+")",anchor:"start"}
+    {id:"temperature-axis-label",type:"label",at:"label-temperature",offset:[12,0],text:"T (K)",anchor:"start"}
   );
   return createSpatialModel({
     id:"diesel-cycle-tv-diagram",
