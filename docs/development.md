@@ -26,9 +26,6 @@ Open http://localhost:8000.
 | `npm run audit` | Run tests, duplicate-code scan, and dead-code scan. |
 | `npm run gen:registry` | Regenerate topic and MCQ registries from source folders. |
 | `npm run clean:mcqs` | Sanitize repository MCQ banks. |
-| `npm run skeleton` | Generate a compact repository map for AI-assisted inspection. |
-| `npm run ctx` | Process repository context requests from `tmp/ctx_req.txt`. |
-| `npm run apply` | Apply a patch bundle from `tmp/patch.txt`. |
 
 Generated registries are derived files. Edit source topic leaves or MCQ sets, then regenerate.
 
@@ -53,62 +50,9 @@ Treat equation identification as a learner-owned decision, not a DAG gate that r
 
 For multi-step numerical problems, attack knowledge-state isolation. Every learner-visible representation of a solution—not only its numeric substitutions—must respect demonstrated knowledge. A derivation may substitute only explicit givens and correctly answered values. If the generated relation uses an unanswered ancestor, find an independent relation that derives the current target from demonstrated knowledge; never substitute the hidden ancestor's ground-truth value or leave the original dependency graph visible when an alternate relation is selected. If no independent path exists, a correct downstream answer may infer its necessary visible ancestors, but only after checking the DAG and only when no independent relation is available. Verify both cases, transitive prerequisites, alternate paths, partial answers, undo/refresh persistence, and that the converter starts at 1 with no API accepting the hidden answer.
 
-## AI-assisted repository inspection
+## Real-app visual acceptance
 
-The deterministic context tool inspects source and runs diagnostics. The generated skeleton is a navigation aid, not source code. Read the actual implementation before proposing or changing it; do not infer behavior from filenames, symbol names, or partial excerpts.
-
-Run `npm run skeleton` to create the compact map. Run `npm run ctx` to process directives in `tmp/ctx_req.txt` and write results to `tmp/ctx_res.txt`. The context cache is a delivery ledger, not a source archive; use `npm run ctx -- --reset` to clear it.
-
-| Directive | Use |
-|---|---|
-| `OUTLINE path` | List JavaScript symbols and source ranges. |
-| `READ path#symbol` or `READ path:a-b` | Read exact symbols or source ranges. |
-| `GREP term @ path` | Find call sites, contracts, and source lines. Supports regex (`-E`) and fuzzy (`-f`) search. |
-| `TOPIC topic` | Inspect a topic's schema, equations, derivations, and solver projection. |
-| `REGISTRY [section]` | Inspect live unit, dimension, constant, palette, or coupled-variable registries. |
-| `GRAPH topic [givens=A,B] [target=X]` | Inspect solver reachability and degrees of freedom. |
-| `DERIVE topic relation target` | Inspect one derivation and its numerical check. |
-| `UNIT expr` / `CONVERT unitA -> unitB` | Inspect unit parsing, dimensions, and conversion. |
-| `SOLVE "formula" target` | Inspect symbolic isolation. |
-| `HYGIENE [topic]` | Run focused schema and topic checks. |
-| `FAILURES [topic]` / `TRACE ...` | Diagnose derivation-matrix failures and trace numeric artifacts. |
-| `AUDIT-LATEX`, `AUDIT-STEP`, `RENDER-STEP`, `STEP-AST` | Inspect derivation structure and rendering. |
-| `PROBLEM-STEPS topic` | Inspect a generated problem progression. |
-
-The command handler in `scripts/fulfill_ctx.js` is authoritative for directive syntax and options. If documentation and implementation disagree, inspect the handler and tests, then correct the documentation.
-
-## Recursive planning and parallel execution
-
-Long-horizon work is planned as a recursively decomposed hierarchy:
-
-- **Portfolio / parent objective:** user-visible outcome, deadline, scope boundary, and final acceptance criteria.
-- **Workstreams:** independently owned architecture, domain-model, integration, verification, or documentation areas.
-- **Milestones:** reviewable deliverables with explicit dependencies and exit criteria.
-- **Tasks:** bounded changes that can be tested and committed independently.
-- **Microtasks:** the smallest safe implementation or verification unit; finish one, inspect the task inbox, and re-plan before starting another.
-
-Every active node records status, owner, dependencies, acceptance evidence, risk, and next action. A parent cannot be marked DONE while any required child remains open or unverified. If a task reveals a deeper architectural issue, recursively decompose that issue rather than adding a local patch.
-
-**Parallelization rules:**
-- Run independent workstreams concurrently only when their writable file ownership does not overlap.
-- Define shared contracts first; downstream topic adapters can then be developed independently against the same spatial-model API.
-- Run targeted tests and browser visual checks in parallel with independent code review or documentation work.
-- Use CI matrix shards for independent test domains; reserve full-suite verification for the exact final PR head.
-- Keep integration and dependency-sensitive work serialized. Do not parallelize by creating conflicting edits to the same files.
-- While CI is running, advance an independent ready task; do not wait idle. Re-check the inbox after every completed microtask, even if CI is still running.
-
-For visual work, split domain-model invariants, topic-specific model adapters, rendering, and browser visual verification into distinct workstreams. The rendered screenshots—not source markup—are the high-level acceptance evidence. **Verify both the isolated fixture and the real application itself.** Open the actual app, exercise the real user workflow that consumes the changed subsystem, generate representative and adversarial states through the app's normal data path, and capture/review the resulting desktop and mobile screenshots. Fixture-only screenshots, static mockups, SVG/source inspection, and automated DOM assertions are insufficient on their own. Check that the app is actually displaying the intended current state (not stale, fallback, or fixture-only content), and inspect layout, geometry, text, clipping, overflow, and interaction state in the rendered pixels. If a defect is found, fix the shared cause and repeat the app-level capture.
-
-## Continuous improvement and branch isolation
-
-For long-running repository maintenance, use the [continuous improvement and branch protocol](./continuous-improvement-protocol.md). It defines how to keep work continuous across branches, monitor CI to completion, distinguish validation from a merged-and-audited milestone, and preserve the conversation archive and handout branches as isolated references.
-
-## Mandatory conversation continuity
-
-A status-only reply is not a reason to end an active conversation turn. Treat user-visible progress messages as checkpoints and continue the next safe, actionable micro-task in the same active work cycle. Pause only for a genuine blocker, a decision that requires the user, or an execution boundary; do not imply background work can continue after the active session ends.
-
-The user wants concise, minimal chat updates so active work remains visible and the conversation stays active. Keep all substantive findings, decisions, progress evidence, and handoffs in `conversation.md` and `TASKS.md`; chat updates are brief pointers, not the project log. When a blocking question is committed to `TASKS.md`, send a minimal chat message directing the user to check the Blocked section. Every substantive engineering session must update `conversation.md` on the `ai/operating-system` branch. This is a required project artifact, not an optional summary. Record decisions, rationale, progress, branch/PR/commit references, exact test and audit results, CI run IDs/statuses, merges, blockers, and handoffs. Keep it current during the work, especially before changing objectives, handing work to another agent, asking the user for a decision, or pausing. The archive/task-board branch may retain inherited repository files/history from its original base. Keep new branch-specific changes limited to `conversation.md` and `TASKS.md`; do not add or modify code or other general documentation there, and do not merge it. See the [continuous improvement protocol](./continuous-improvement-protocol.md).
-
+For visual work, verify both isolated fixtures and the real application. Open the actual app, exercise the real user workflow that consumes the changed subsystem, generate representative and adversarial states through the normal data path, and capture/review desktop and mobile screenshots. Fixture-only screenshots, static mockups, SVG/source inspection, and automated DOM assertions are insufficient on their own. Confirm that the app displays the intended current state (not stale, fallback, or fixture-only content), and inspect layout, geometry, text, clipping, overflow, and interaction state in rendered pixels. If a defect is found, fix the shared cause and repeat the app-level capture.
 ## Change workflow
 
 1. **Locate and read:** Use the skeleton, `OUTLINE`, or `GREP` to find the relevant implementation, then read the actual source.
@@ -193,28 +137,3 @@ Common scopes: `core`, `ui`, `topic:<name>`, `mcq`, `mastery`.
 
 After merging, prune the source branch when the merge is confirmed on the intended target and no open PR or stacked branch depends on it. Confirm actual merge target and ancestry first; closed PR status alone does not authorize deletion. Retain protected archive/handout and designated long-lived branches. If ref deletion is unavailable through connected tooling, report the exact safe-to-delete branch list for manual cleanup.
 
-
-## User-instruction continuity (mandatory)
-
-Treat every user instruction as a candidate durable project requirement. Whenever the user gives an instruction, changes a priority/order, grants or removes authorization, adds an exception, clarifies an ambiguity, or repeats an existing requirement:
-
-1. Capture the instruction's intent and scope in `conversation.md` on the `ai/operating-system` archive branch during the same work session. Repetition is a signal that the existing documentation or operating procedure was insufficient; do not merely acknowledge it in chat.
-2. Update the canonical document(s) governing the affected behavior **directly on `main`**. Do not create a separate branch or PR for documentation-only changes.
-3. Propagate the applicable rule into the handoff/task notes of every affected active engineering branch or PR so parallel work cannot silently violate it. Do not rewrite another agent's implementation branch or create conflicting edits; use an explicit handoff or PR comment where needed.
-4. Re-read the changed documentation and verify that the wording is consistent, actionable, and does not contradict a higher-level invariant. If the requested instruction conflicts with existing documentation or architecture, record the conflict and ask only when it cannot be resolved from established project intent.
-5. Record the documentation/branch propagation status in the conversation log. Do not claim the rule is institutionalized until the canonical docs and affected workstreams have actually been updated.
-
-This applies to one-time instructions as well as repeated instructions. Do not make the user repeat themselves to obtain durable compliance. Documentation-only changes require no tests; any accompanying executable-code changes retain normal test requirements.
-
-
-## Recursive planning and zero-idle execution
-
-This is a long-horizon project. Maintain a recursive, fractal plan at four levels: portfolio → workstream → milestone → task → micro-task. Every level must identify its objective, deliverables, dependencies, risks/decision points, current status, and measurable completion condition. Keep the next micro-task ready before the current one finishes, and re-plan after material discoveries, scope changes, completed milestones, or new user instructions.
-
-Always seek safe parallelism and staggered execution. While targeted or full tests, CI, reviews, or deployments are running, advance independent work: inspect other branches, audit source and documentation, plan dependent milestones, analyze benchmark results, or work on non-conflicting files/branches. Avoid idle waiting, but never violate dependency ordering or create conflicting concurrent edits.
-
-At the start of each resumed work session, inspect the user task board at `ai/operating-system:TASKS.md`, then check branch/PR/CI state before choosing the next micro-task. The board is the shared source of truth for user-submitted work, priorities, statuses, dependencies, and completion evidence. Keep it current as work moves through INBOX, READY, IN PROGRESS, WAITING / VERIFYING, BLOCKED, DONE, or DEFERRED.
-
-The `## User task inbox` also carries the user's answers to questions under `Blocked`. Match each answer to its blocker, apply it to the design/task record, remove the processed inbox line, and preserve the decision under Done or the relevant history. **Inspect the inbox immediately after every completed micro-task or task, regardless of whether its parent task/phase is complete and regardless of any tests/CI still running. Never wait for tests, workflows, PRs, or phase completion before checking it.** A user commit with exact subject `QUEUE: SYNC` requires an inbox check immediately after the currently executing atomic micro-task; do not start another micro-task first. Process any queued item/answer and re-plan before proceeding. Leave running tests in flight and switch to independent queued work when safe. Also inspect the board at every resumed session even without that subject. GitHub commits cannot wake this chat agent or enable background polling between active work cycles.
-
-A task is DONE only when its stated completion criteria and required verification are satisfied. Record exact commits/PRs, test outcomes, benchmark evidence, and deployment status as applicable. Preserve completed task history rather than deleting it.
