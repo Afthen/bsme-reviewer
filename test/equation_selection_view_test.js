@@ -175,3 +175,50 @@ test("equation identification keeps readable math source when KaTeX is unavailab
   assert.equal(formula.dataset.mathFallback, "true");
   assert.equal(formula.textContent, "$x = a + b$");
 });
+
+
+test("equation IDs are handled as opaque identities rather than interpolated CSS selectors", t => {
+  setupDom(t);
+  const root = new FakeElement();
+  const opaqueId = 'eq-x"] [data-equation-id="eq-y';
+  const view = renderEquationSelectionView(root, {
+    givens: ["a", "b", "c"],
+    targets: ["y"],
+    relations: [
+      { id: opaqueId, nodes: ["x", "a", "b"], baseFormula: "x = a + b" },
+      { id: "eq-y", nodes: ["y", "x", "c"], baseFormula: "y = x * c" }
+    ],
+    varsDb: {}
+  });
+  const candidates = root.children.find(child => child.className === "equation-selection-candidates");
+  const first = candidates.children.find(child => child.dataset.equationId === opaqueId);
+  const second = candidates.children.find(child => child.dataset.equationId === "eq-y");
+  first.click();
+  assert.deepEqual(view.getSelectedEquationIds(), [opaqueId]);
+  assert.equal(second.disabled, false);
+  root.children.find(child => child.className === "equation-selection-controls").children[0].click();
+  assert.deepEqual(view.getSelectedEquationIds(), []);
+  assert.equal(first.disabled, false);
+  assert.equal(second.disabled, true);
+});
+
+
+test("equation identification rejects duplicate or malformed relation identities", t => {
+  setupDom(t);
+  const root = new FakeElement();
+  assert.throws(() => renderEquationSelectionView(root, {
+    givens: ["a", "b"],
+    targets: ["x"],
+    relations: [
+      { id: "duplicate", nodes: ["x", "a"], baseFormula: "x = a" },
+      { id: "duplicate", nodes: ["x", "b"], baseFormula: "x = b" }
+    ],
+    varsDb: {}
+  }), /unique, non-empty string IDs/);
+  assert.throws(() => renderEquationSelectionView(root, {
+    givens: ["a", "b"],
+    targets: ["x"],
+    relations: [{ id: "", nodes: ["x", "a"], baseFormula: "x = a" }],
+    varsDb: {}
+  }), /unique, non-empty string IDs/);
+});
