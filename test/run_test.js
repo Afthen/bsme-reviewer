@@ -1727,7 +1727,7 @@ describe("MCQ Mode, Registry, Adaptive Grid & ZIP Unpacker", () => {
 });
 
 describe("LaTeX conversion-chain oracle invariants", () => {
-  test("accepts a conversion row whose leading value matches the formula result", () => {
+  test("accepts a unit-scaled conversion row that preserves the formula result", () => {
     const derivation = String.raw`$\begin{aligned}
 x &= a + b \\
 &= 10 \\
@@ -1747,7 +1747,7 @@ x &= a + b \\
 x &= \boxed{12}
 \end{aligned}$`;
     assert.throws(
-      () => assertDerivationMatchesAnswer(derivation, 10, "oracle-corrupted-conversion-input"),
+      () => assertDerivationMatchesAnswer(derivation, 12, "oracle-corrupted-conversion-input"),
       /Formula row evaluated to 5, but conversion row evaluates to 12/
     );
   });
