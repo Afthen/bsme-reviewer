@@ -30,7 +30,8 @@ try {
       if (!window.katex || typeof window.katex.render !== "function") {
         throw new Error("KaTeX did not load before the equation-identification activity.");
       }
-      const { renderEquationSelectionView } = await import("./src/ui/equation_selection_view.js");
+      const viewModulePath = [".", "src", "ui", "equation_selection_view.js"].join("/");
+      const { renderEquationSelectionView } = await import(viewModulePath);
       const root = document.createElement("main");
       root.style.width = "100%";
       document.body.appendChild(root);
