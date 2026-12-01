@@ -43,7 +43,7 @@ try{
       const opaqueDefaultPolygons=defaultPolygons.filter(p=>getComputedStyle(p).fill==="rgb(0, 0, 0)").length;
       return {figures:figures.length,warnings,clipped,overlappingLabels,duplicateMarkerIds,defaultPolygonCount:defaultPolygons.length,opaqueDefaultPolygons,denseLeaderCount,svgWidths:svgs.map(s=>s.getBoundingClientRect().width),horizontalOverflow:document.documentElement.scrollWidth>innerWidth,devicePixelRatio:devicePixelRatio};
     });
-    if(report.figures!==11)throw new Error(viewport.name+": expected 11 rendered diagrams, got "+report.figures);
+    if(report.figures!==13)throw new Error(viewport.name+": expected 11 rendered diagrams, got "+report.figures);
     if(report.warnings.length)throw new Error(viewport.name+": overlapping labels "+report.warnings.join(", "));
     if(report.clipped.length)throw new Error(viewport.name+": clipped labels "+report.clipped.join(", "));
     if(report.overlappingLabels.length)throw new Error(viewport.name+": actual text boxes overlap "+report.overlappingLabels.join(", "));
@@ -64,7 +64,9 @@ try{
       {name:"shaft",topicId:"shafting_rigidity_deflection",modelId:"shaft-bearing-span"},
       {name:"spur-gears",topicId:"spur_gears",modelId:"spur-gear-pitch-mesh"},
       {name:"bevel-gears",topicId:"bevel_gears",modelId:"straight-bevel-gear-pitch-cones"},
-      {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",modelId:"thick-walled-cylinder-section"}
+      {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",modelId:"thick-walled-cylinder-section"},
+      {name:"boiler",topicId:"powerplant_design_boiler",modelId:"boiler-process-flow"},
+      {name:"brayton",topicId:"powerplant_design_brayton_ideal",modelId:"brayton-gas-turbine-process"}
     ]){
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
       await context.addInitScript(topicId=>{

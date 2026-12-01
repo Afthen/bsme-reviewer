@@ -27,6 +27,10 @@ import {createSpurGearMeshSpatialModel} from "../src/topics/machine_design/spur_
 import {createGroundTruthSystem} from "../src/topics/machine_design/spur_gears/system.js";
 import {createBevelGearSpatialModel} from "../src/topics/machine_design/bevel_gears/diagram.js";
 import {createBevelGearSystem} from "../src/topics/machine_design/bevel_gears/system.js";
+import {createBoilerProcessSpatialModel} from "../src/topics/powerplant_design/steam_power_plants/boiler/diagram.js";
+import {createBoilerSystem} from "../src/topics/powerplant_design/steam_power_plants/boiler/system.js";
+import {createBraytonPlantSpatialModel} from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/diagram.js";
+import {createIdealBraytonSystem} from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/system.js";
 const root=document.getElementById("scenes"),base=createShaftRigidityDeflectionSystem({sys:"SI"});
 const sceneWidth=()=>Math.max(1,root.clientWidth>=936?(root.clientWidth-16)/2-58:root.clientWidth-58);
 const variants=[["Load at 30% span",.3],["Load at midspan",.5],["Load at 72% span",.72]];
@@ -110,6 +114,16 @@ for(const sys of ["SI","US"]){
  const meta=document.createElement("div");meta.className="meta";meta.textContent="T1 = "+system.T_1+" · T2 = "+system.T_2+" · δ1 + δ2 = 90° · b = "+system.b.toFixed(2)+" "+system._u.b;
  card.append(heading,meta);root.append(card);
  card.append(renderSpatialModel(createBevelGearSpatialModel(system),{width:sceneWidth(),height:300,padding:34}));
+}
+for (const [title,model] of [
+  ["Boiler process flow",createBoilerProcessSpatialModel(createBoilerSystem({sys:"SI"}))],
+  ["Brayton gas-turbine process",createBraytonPlantSpatialModel(createIdealBraytonSystem({sys:"SI"}))]
+]) {
+  const card=document.createElement("article");card.className="scene-card";
+  const heading=document.createElement("h2");heading.textContent=title;
+  const meta=document.createElement("div");meta.className="meta";meta.textContent="Powerplant Design · process topology";
+  card.append(heading,meta);root.append(card);
+  card.append(renderSpatialModel(model,{width:sceneWidth(),height:300,padding:34}));
 }
 document.documentElement.dataset.spatialReady="true";
 </script></body></html>
