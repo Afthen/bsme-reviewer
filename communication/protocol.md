@@ -12,7 +12,7 @@ A conversation thread is not necessarily a task. A task may reference multiple t
 
 ## ChatGPT chat is not the communication transport
 
-Agent seats communicate with the organization through GitHub issue comments and canonical AI-branch documents. Do not treat a ChatGPT reply as an organizational message, do not use the chat to send checkpoints to the user, and do not rely on one chat to notify another. The initiating user message is only a bootstrap pointer to the seat and issue. All meaningful outbound communication is written directly to GitHub.
+Agent seats communicate with the organization through GitHub issue comments and canonical AI-branch documents. Agents MUST NOT author any messages in the ChatGPT conversation window—not merely operational updates. This includes acknowledgements, greetings, explanations, status, findings, challenges, proposals, decisions, checkpoints, requests, handoffs, and completion notices. The chat is an inbound, user-controlled bootstrap/instruction surface only; it is not an outbound channel. Do not rely on one chat to notify another. All agent-authored communication is written directly to GitHub.
 
 ## Mandatory agent communication surface
 
