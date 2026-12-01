@@ -16,9 +16,9 @@ export function createOpenFeedwaterSpatialModel(system = {}) {
     {id:"mixer-left-bottom",type:"point",x:5,y:1},
     {id:"mixer-right-bottom",type:"point",x:9,y:1},
     {id:"out",type:"point",x:14,y:2.5},
-    {id:"fw-label",type:"point",x:0,y:1},
-    {id:"bleed-label",type:"point",x:0,y:4},
-    {id:"out-label",type:"point",x:14,y:2.5},
+    {id:"fw-label-point",type:"point",x:0,y:1},
+    {id:"bleed-label-point",type:"point",x:0,y:4},
+    {id:"out-label-point",type:"point",x:14,y:2.5},
     {id:"mixer-label",type:"point",x:7,y:2.5}
   ];
   return createSpatialModel({
@@ -32,9 +32,9 @@ export function createOpenFeedwaterSpatialModel(system = {}) {
       {id:"feedwater-flow",type:"arrow",from:"fw-in",to:"mixer-left-bottom",className:"spatial-flow-water"},
       {id:"bleed-flow",type:"arrow",from:"bleed-in",to:"mixer-left-top",className:"spatial-flow-steam"},
       {id:"mixed-flow",type:"arrow",from:"mixer-right-bottom",to:"out",className:"spatial-flow-water"},
-      {id:"feedwater-label",type:"label",at:"fw-label",offset:[-8,-18],text:label("m_fw","Feedwater"),anchor:"start"},
-      {id:"bleed-label",type:"label",at:"bleed-label",offset:[-8,-18],text:label("m_bleed","Extraction steam"),anchor:"start"},
-      {id:"out-label-text",type:"label",at:"out-label",offset:[0,34],text:label("m_out","Mixed outlet"),anchor:"end"},
+      {id:"feedwater-label",type:"label",at:"fw-label-point",offset:[-8,-18],text:label("m_fw","Feedwater"),anchor:"start"},
+      {id:"bleed-label-point",type:"label",at:"bleed-label-point",offset:[-8,-18],text:label("m_bleed","Extraction steam"),anchor:"start"},
+      {id:"out-label-text",type:"label",at:"out-label-point",offset:[0,34],text:label("m_out","Mixed outlet"),anchor:"end"},
       {id:"mixer-name",type:"label",at:"mixer-label",offset:[0,0],text:"Direct-contact mixer",anchor:"middle",fontSize:14}
     ],
     note:"Conceptual open-heater topology: the steam and feedwater mix directly. No separate steam-side drain stream exists in this idealized model."
