@@ -12,6 +12,10 @@ import { createBraytonPlantSpatialModel } from "../src/topics/powerplant_design/
 import { createIdealBraytonSystem } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/system.js";
 import { createDieselCycleTvSpatialModel } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.js";
 import { createDieselCycleSystem } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.js";
+import { createOpenFeedwaterSpatialModel } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/diagram.js";
+import { createOpenFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
+import { createClosedFeedwaterSpatialModel } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/diagram.js";
+import { createClosedFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/system.js";
 
 test("spatial model validates referenced geometry and immutable source data",()=>{
   const input={id:"line",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
@@ -467,4 +471,27 @@ test("Diesel-cycle diagram fails closed on impossible ratios and state temperatu
   const valid = createDieselCycleSystem({ sys: "SI" });
   assert.throws(() => createDieselCycleTvSpatialModel({ ...valid, r_c: valid.r_k }), RangeError);
   assert.throws(() => createDieselCycleTvSpatialModel({ ...valid, T_2: valid.T_2 * 2 }), RangeError);
+});
+
+test("open feedwater-heater schematic has two inlets and one mixed outlet in SI and US", () => {
+  for (const sys of ["SI","US"]) {
+    const model=createOpenFeedwaterSpatialModel(createOpenFeedwaterSystem({sys}));
+    assert.equal(validateSpatialModel(model),true);
+    assert.equal(model.entities.filter(e=>e.type==="arrow").length,3);
+    assert.ok(model.entities.some(e=>e.id==="mixer"&&e.type==="polygon"));
+    assert.match(model.note,/mix directly/);
+    assert.ok(projectSpatialModel(model,{width:720,height:300}).scale>0);
+  }
+});
+
+test("closed feedwater-heater schematic keeps steam and feedwater on separate paths", () => {
+  for (const sys of ["SI","US"]) {
+    const model=createClosedFeedwaterSpatialModel(createClosedFeedwaterSystem({sys}));
+    assert.equal(validateSpatialModel(model),true);
+    assert.ok(model.entities.some(e=>e.id==="feedwater-flow"&&e.type==="arrow"));
+    assert.ok(model.entities.some(e=>e.id==="bleed-flow"&&e.type==="arrow"));
+    assert.ok(model.entities.some(e=>e.id==="drain-flow"&&e.type==="arrow"));
+    assert.match(model.note,/remain physically separate/);
+    assert.ok(projectSpatialModel(model,{width:720,height:300}).scale>0);
+  }
 });

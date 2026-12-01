@@ -33,6 +33,10 @@ import {createBraytonPlantSpatialModel} from "../src/topics/powerplant_design/ga
 import {createIdealBraytonSystem} from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/system.js";
 import {createDieselCycleTvSpatialModel} from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.js";
 import {createDieselCycleSystem} from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.js";
+import {createOpenFeedwaterSpatialModel} from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/diagram.js";
+import {createOpenFeedwaterSystem} from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
+import {createClosedFeedwaterSpatialModel} from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/diagram.js";
+import {createClosedFeedwaterSystem} from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/system.js";
 const root=document.getElementById("scenes"),base=createShaftRigidityDeflectionSystem({sys:"SI"});
 const sceneWidth=()=>Math.max(1,root.clientWidth>=936?(root.clientWidth-16)/2-58:root.clientWidth-58);
 const variants=[["Load at 30% span",.3],["Load at midspan",.5],["Load at 72% span",.72]];
@@ -134,6 +138,16 @@ for (const [title,model] of [
   const meta=document.createElement("div");meta.className="meta";meta.textContent="r_k = "+system.r_k+" · r_c = "+system.r_c+" · k = "+system.k;
   card.append(heading,meta);root.append(card);
   card.append(renderSpatialModel(createDieselCycleTvSpatialModel(system),{width:sceneWidth(),height:340,padding:42}));
+}
+for (const [title,model] of [
+  ["Open feedwater heater",createOpenFeedwaterSpatialModel(createOpenFeedwaterSystem({sys:"SI"}))],
+  ["Closed feedwater heater",createClosedFeedwaterSpatialModel(createClosedFeedwaterSystem({sys:"SI"}))]
+]) {
+  const card=document.createElement("article");card.className="scene-card";
+  const heading=document.createElement("h2");heading.textContent=title;
+  const meta=document.createElement("div");meta.className="meta";meta.textContent="Powerplant Design · regenerative feedwater";
+  card.append(heading,meta);root.append(card);
+  card.append(renderSpatialModel(model,{width:sceneWidth(),height:300,padding:34}));
 }
 document.documentElement.dataset.spatialReady="true";
 </script></body></html>
