@@ -53,6 +53,9 @@ function cleanGridCandidates(value, meta = {}, displayUnit = meta.unit) {
 }
 
 function constraintAppliesOnlyToGivens(constraint, givenKeys) {
+  if (Array.isArray(constraint?.terms)) {
+    return constraint.terms.every(term => givenKeys.has(term?.variable));
+  }
   if (constraint?.variable) return givenKeys.has(constraint.variable);
   if (constraint?.left) {
     return givenKeys.has(constraint.left) &&
