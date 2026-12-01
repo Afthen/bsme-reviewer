@@ -11,7 +11,7 @@ Apply these sources in this order:
 1. **User direction** — the user's latest explicit instruction or decision governs product direction and authorization.
 2. **Verified implementation and tests** — inspect the actual source and observed behavior; never assume documentation is implemented.
 3. **Engineering Philosophy** — binding architectural, mathematical, learning, robustness, and verification invariants.
-4. **Continuous Improvement and Branch Protocol** — binding operational rules for task intake, continuity, planning, branch/PR/CI workflow, and integration.
+4. **AI operating directives** in `directives/` — binding rules for task intake, continuity, planning, collaboration, and agent verification; **Repository Engineering Protocol** in `docs/continuous-improvement-protocol.md` — general branch, CI, and integration requirements.
 5. **Subsystem documentation** — authoritative domain contracts for the affected subsystem.
 6. **This file** — defines how AI agents discover, interpret, and apply the above consistently.
 
@@ -146,7 +146,12 @@ These documents remain the detailed sources for their respective subjects. This 
 | Document | Authority |
 |---|---|
 | `docs/engineering-philosophy.md` | Architecture, mathematical and learning invariants, adversarial robustness, documentation and testing principles |
-| `docs/continuous-improvement-protocol.md` | Task intake, session continuity, recursive planning, branch/PR ownership, CI, integration and merge workflow |
+| `docs/continuous-improvement-protocol.md` | General engineering branch isolation, exact-head CI verification, integration cadence, and merge workflow |
+| `directives/continuous-improvement.md` | AI task intake, session continuity, user-instruction propagation, recursive planning, and agent coordination |
+| `directives/repository-inspection.md` | AI-assisted source/context inspection commands and trust boundaries |
+| `directives/parallel-execution.md` | Agent delegation, file ownership, parallel execution, and handoff contract |
+| `directives/adversarial-verification.md` | Failure-oriented test design, attack dimensions, and verification honesty |
+| `directives/chatgpt.md` | ChatGPT integration-lead responsibilities and authority boundaries |
 | `docs/development.md` | Setup, commands, context tooling, browser testing and development workflow |
 | `docs/architecture.md` | System boundaries, engines, orchestration, data flow and persistence |
 | `docs/topic-authoring.md` | Topic structure, schemas, equations and ground truth |
