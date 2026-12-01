@@ -403,18 +403,21 @@ try {
     }
 
     // Complete the equation path and advance into the paired problem activity.
+    const continueToProblem = page.locator("#view-study .btn-generate-next").filter({
+      hasText: "Continue to next activity"
+    });
     for (let attempt = 0; attempt < 8; attempt++) {
-      if (await page.locator("#view-study .equation-selection-feedback.is-correct").count()) break;
+      if (await continueToProblem.count()) break;
       const advanced = await page.evaluate(() => {
         const root = document.querySelector("#view-study");
-        const progress = root?.querySelector(".equation-selection-progress");
-        const initial = progress?.textContent || "";
+        const initialSteps = root?.querySelectorAll(".equation-selection-step").length || 0;
         const choices = [...(root?.querySelectorAll(".equation-selection-choice") || [])]
           .filter(button => !button.disabled);
         for (let index = 0; index < choices.length; index++) {
           choices[index].click();
-          if ((progress?.textContent || "") !== initial ||
-              root?.querySelector(".equation-selection-feedback.is-correct")) return true;
+          const currentSteps = root?.querySelectorAll(".equation-selection-step").length || 0;
+          if (currentSteps > initialSteps ||
+              root?.querySelector(".btn-generate-next")) return true;
         }
         return false;
       });
@@ -422,12 +425,8 @@ try {
         throw new Error("Composite equation path could not advance using the available equation inventory.");
       }
     }
-    await page.locator("#view-study .equation-selection-feedback.is-correct").waitFor({
-      state: "visible", timeout: 60000
-    });
-    await page.locator("#view-study .btn-generate-next").filter({
-      hasText: "Continue to next activity"
-    }).click();
+    await continueToProblem.waitFor({ state: "visible", timeout: 60000 });
+    await continueToProblem.click();
     await page.waitForFunction(
       () => document.querySelector("#study-session-bar")?.textContent.includes("Problem solving") &&
         Boolean(document.querySelector("#p-title")?.textContent.trim()),
