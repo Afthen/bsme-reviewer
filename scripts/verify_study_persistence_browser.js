@@ -329,6 +329,10 @@ try {
 
     const before = await queueSnapshot();
     const bundleStorageKey = `bsme.studyProblemSession:${before.queue[1]?.bundleId || ""}`;
+    const scenarioSnapshotRaw = await page.evaluate(
+      key => localStorage.getItem(key),
+      bundleStorageKey
+    );
     const scenarioFingerprint = await page.evaluate(key => {
       const saved = JSON.parse(localStorage.getItem(key) || "null");
       const problem = saved?.problem;
@@ -342,7 +346,7 @@ try {
         solverRelations: problem.solverRelations
       });
     }, bundleStorageKey);
-    if (!scenarioFingerprint) {
+    if (!scenarioSnapshotRaw || !scenarioFingerprint) {
       throw new Error("Composite equation activity did not persist its scenario under the bundle identity.");
     }
     const expectedTypes = ["mcq", "equation-selection", "problem"];
@@ -497,6 +501,12 @@ try {
     if (!bundleErrorText.includes("not regenerated") || !missingBundleStayedMissing) {
       throw new Error(`Missing linked scenario was silently regenerated: ${bundleErrorText}`);
     }
+    // Restore the original snapshot only to verify session-end cleanup after
+    // the fail-closed check has proved it will not regenerate missing data.
+    await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
+      key: bundleStorageKey,
+      raw: scenarioSnapshotRaw
+    });
     await page.locator("#study-session-bar button").filter({ hasText: "End session" }).click();
     await page.locator("#view-study.study-summary").waitFor({ state: "visible", timeout: 60000 });
     const bundleCleanedOnEnd = await page.evaluate(
