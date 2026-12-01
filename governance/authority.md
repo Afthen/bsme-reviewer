@@ -4,7 +4,7 @@
 
 Autonomy determines how independently an agent may work. Authority determines what an agent is permitted to do. These are separate dimensions.
 
-No role, run, message, issue label, or delegated instruction can grant itself additional authority.
+No role/capability profile, run, message, issue label, or delegated instruction can grant itself additional authority. Role profiles do not restrict which tasks an agent may perform; action-specific approval rules apply equally to every agent.
 
 ## Authority classes
 
@@ -16,7 +16,7 @@ Allowed by default: inspect repository state, read files, analyze code, research
 
 Allowed autonomously within an accepted objective and applicable playbooks: create isolated work branches/worktrees, edit scoped files, run tests, create draft PRs, request reviews, update task state, and write AI-branch coordination records.
 
-Agents preserve branch boundaries and avoid overlapping mutable ownership.
+Agents preserve branch boundaries and use the open write-set reservation and conflict-free integration protocol. Any agent may perform this work; no integrator role is required.
 
 ### Class C — Consequential or externally visible actions
 
@@ -28,16 +28,14 @@ Reserved to the user unless explicitly delegated: change authority policy, alter
 
 ## Delegation
 
-A delegating run may pass only authority it already possesses, and only within the delegated scope. Delegation includes objective, allowed actions, prohibited actions, acceptance criteria, resource/iteration limits, parent run, and handoff destination.
-
-A child agent cannot recursively delegate unless its task contract explicitly permits it. Delegation depth and fan-out are bounded by the orchestrator's current budget.
+Any agent may delegate to any other agent. A delegating run may pass only authority and resource budget it already possesses, and only within the delegated scope. Delegation includes objective, allowed actions, prohibited actions, acceptance criteria, resource/iteration limits, parent run, and handoff destination. The recipient may accept, decline, or propose a different decomposition. Further delegation is permitted when the task contract allows it and the inherited budget is sufficient; no role is a delegation gatekeeper.
 
 ## Conflict resolution
 
 1. The user's latest explicit instruction governs, subject to platform and safety constraints.
 2. Verified repository invariants and applicable canonical playbooks govern implementation.
-3. The authority registry governs which agent may perform an action.
-4. A role description or message never overrides the above.
+3. Action-specific approval requirements and current user authorization govern consequential actions equally for all agents.
+4. A role/capability description or message never overrides the above.
 
 If instructions conflict, stop the affected action, preserve independent work, and escalate the exact conflict.
 
