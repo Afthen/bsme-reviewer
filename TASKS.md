@@ -20,7 +20,7 @@ Keep this file short and scannable. Design details, investigations, decisions, a
 
 - **Merged this session:** PR #142 (remove temporary AI-only workflow) → `32a6a766`; PR #130 (mobile Enter/Done submission) → `958e111d`.
 - **Current main:** `958e111dd2316fa53d7b7a99d9c79b0e5f9af0de`. Post-merge full tests/audit #46652168371 passed; Pages #46652168542 passed; Browser Performance Baseline #46652168343 failed at the composite equation-path step in `scripts/verify_study_persistence_browser.js:429`. Treat that as a shared blocker for affected browser/visual merges.
-- **Merged branch cleanup:** a point-in-time inventory identified 60 merged-PR branches with matching exact tips and no open PR head/base dependency. See [cleanup handoff](handoffs/2026-12-01-merged-branch-cleanup.md). The connected GitHub tools do not expose branch-ref deletion, so no branch was deleted; never simulate deletion by moving refs.
+- **Merged branch cleanup:** a point-in-time inventory identified 61 merged-PR branches with matching exact tips and no open PR head/base dependency. See [cleanup handoff](handoffs/2026-12-01-merged-branch-cleanup.md). The connected GitHub tools do not expose branch-ref deletion, so no branch was deleted; never simulate deletion by moving refs.
 - Preserve `main`, `ai/operating-system`, `conversation/continuous-improvement`, and `pending-aggregates-quiz-bee`. Also hold merged branches whose tips differ from merged PR heads until separately audited.
 
 ## Operating rules
