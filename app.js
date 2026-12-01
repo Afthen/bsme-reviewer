@@ -309,12 +309,11 @@ async function startStudySession(selection) {
         const hasScenarioPair = types.includes("equation-selection") && types.includes("problem");
         if (!hasScenarioPair) return types.map(type => ({ type, ...(type === "mcq" ? { blockSize: 5 } : {}) }));
         const firstPairIndex = Math.min(types.indexOf("equation-selection"), types.indexOf("problem"));
-        const withoutPair = types.filter(type => !["equation-selection", "problem"].includes(type));
         const beforePair = types.slice(0, firstPairIndex).filter(type => !["equation-selection", "problem"].includes(type));
         const afterPair = types.slice(firstPairIndex).filter(type => !["equation-selection", "problem"].includes(type));
         const pair = [
-          { type: "equation-selection", bundle: "scenario", bundleRole: "choose", sequenceGroup: "scenario" },
-          { type: "problem", bundle: "scenario", bundleRole: "apply", sequenceGroup: "scenario" }
+          { type: "equation-selection", bundle: "scenario", bundleRole: "choose", sequenceGroup: "lesson" },
+          { type: "problem", bundle: "scenario", bundleRole: "apply", sequenceGroup: "lesson" }
         ];
         return [
           ...beforePair.map(type => ({ type, ...(type === "mcq" ? { blockSize: 5 } : {}) })),
