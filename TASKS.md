@@ -15,6 +15,8 @@ Keep this board short and scannable. Detailed design, investigation, and history
 _Empty — latest batch processed 2026-12-01._
 ## Priority order
 
+| 1e | CI-026 — Study mode and every activity-type refresh persistence audit | READY | User explicitly requested persistence across refresh. Audit Problems/MCQ/Study mode selection, Study setup selections, active queue/cursor, and in-progress problem/MCQ/equation/unit-conversion checkpoints; add browser-level reload regressions and fix root causes |
+
 | Priority | Task | Status | Current note |
 |---|---|---|---|
 | 1 | CI-001 — Audit retained branches | DONE | [Audit](conversation.md#priority-ordered-branch-audit-refresh) |
@@ -32,7 +34,7 @@ _Empty — latest batch processed 2026-12-01._
 | 4b | CI-016 — Unit conversion pair discovery | DONE | PR #97 `eadcc45d`; exact full CI #46519030123, main CI #46519323581, and Pages #46519323836 passed |
 | 4c | CI-017 — Browser startup and sidebar profile | DONE | PR #103 merged as `39a88aa6`; initial browser baseline green. PR #104 further improves generated-registry startup/sidebar and records before/after metrics |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
-| 1b | CI-014 — Geometric variation, 2D spatial models, and adversarial hardening | WAITING | PR #105 head `cb0f285`; exact full #46541023634, visual #46540997625, browser #46540997825 passed. Merge attempt blocked by GitHub merge conflict after main advanced through #107/#106; requires conflict-safe integration and fresh exact-head verification |
+| 1b | CI-014 — Geometric variation, 2D spatial models, and adversarial hardening | WAITING | PR #105 merged as `e21874ac` after rebasing onto current main. Rebased exact head `a91e15d`; targeted #46570191941, full #46570453813 (16 shards + rest audit), browser #46570191949, and visual #46570191955 passed. Post-merge main verification pending |
 | 1c | CI-024 — Machine Design equation-identification DAG UI and KaTeX | DONE | PR #108 merged as `fe777b69`; exact-head targeted #46564182809 and browser #46564182772 passed; latest exact-head full #46564388895 passed (16/16 matrix shards + rest audit + aggregate gate). Post-merge main full CI #46564610599, browser #46564610312, and Pages #46564610589 all passed |
 | 1d | CI-023 — Adversarial problem-generation and physical-constraint audit | DONE | PR #107 merged as `1a82a80`; targeted #46566411780 (288/0), browser #46566411768, exact-head full #46566606907 (16/16 shards; rest audit 842/0) passed |
 
@@ -51,13 +53,14 @@ _Empty — latest batch processed 2026-12-01._
 Dependencies: 014-A establishes the stable scene contract; 014-B and 014-C can proceed independently against it; 014-D depends on both; 014-E depends on the visual and full-suite acceptance evidence. Independent CI test shards, browser performance, and visual verification run concurrently. Each workstream is recursively decomposed into reviewable milestones/tasks/microtasks; a parent is never DONE while a required child is open.
 
 ## Waiting
-- CI-022 spatial topic adapters depend on CI-014's spatial engine PR #105 being merged; resolve the merge conflict without losing the exact-head adversarial work, then rerun full verification.
+- CI-014 is merged; post-merge main full test, browser baseline, and Pages deployment must pass before closing the integration task.
 - PR #105 is fully verified at `cb0f285e6e9237283e9f051d025163e95fd5cd9e`, but GitHub rejected the merge with conflicts after #107 and #106 advanced main. Integration conflict is now the blocker.
 ## Blocked
 - None.
 
 ## Done
-- **CI-025 — learner-owned equation identification (IN PROGRESS):** the existing DAG frontier disabled all but the mathematically correct next equation, converting identification into button confirmation. Governing invariant: preserve the learner's decision; separate candidate visibility, mathematical applicability, and assessment. New branch `feat/equation-identification-cognitive-decision` implements equation + intended output-variable assessment with diagnostic feedback and all eligible candidates selectable. Targeted and browser verification pending PR.
+- **CI-025 — learner-owned equation identification:** PR #109 merged as `891edb1d`. Governing invariant: preserve the learner's decision; separate candidate visibility, mathematical applicability, and assessment. All eligible equations remain selectable; learner proposes equation + output variable; symbolic assessor diagnoses prerequisites, redundant equations, output mismatch, and target irrelevance. Targeted #46570263342, exact-head full #46570351393 (16 shards + rest audit), and browser #46570263323 passed. Post-merge main verification pending.
+- **CI-014 integration:** PR #105 rebased onto current main and merged as `e21874ac`; exact-head targeted #46570191941, full #46570453813 (16 shards + rest audit), browser #46570191949, and visual #46570191955 passed.
 - **Merge authorization update — 2026-12-01:** user clarified that the prior conditional merge authorization applies to all PRs, not only #108. PR #107 merged as `1a82a80`; PR #106 merged as `2c0ca5f`; PR #105 remains open because GitHub reported merge conflicts, not because authorization is missing.
 - **CI-014 engineering acceptance:** PR #105 head `cb0f285e6e9237283e9f051d025163e95fd5cd9e`; exact full verification #46541023634 passed (all 16 matrix shards + rest audit), rendered visual verification #46540997625 passed (nine diagrams, six viewport profiles, actual app shaft/spur/thick-cylinder desktop/mobile), and browser baseline #46540997825 passed. Screenshots were downloaded and manually inspected, including the corrected generic polygon fill and multilingual label/leader stress. Three adapters: shaft span, randomized spur gear pitch circles, thick-cylinder radial section. PR intentionally remains open/unmerged pending user authorization.
 - **CI-021:** PR #104 `8a5e323f` delivered classroom UI polish, generated-registry startup/sidebar performance, and Machine Design formula/domain checks. Exact PR full #46531440649 (835 passed, 0 failed; all 16 matrix shards and audits green), targeted #46531225219 (480/0), PR browser #46531749103, post-merge main full #46531969821 (835/0; all 16 shards), main browser #46531969756, and Pages deployment #46531969799 all passed.
