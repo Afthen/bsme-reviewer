@@ -26,6 +26,8 @@ Read in order:
 
 The in-repository AI issue hub is provisioned at issue #145. All AI issue titles begin with [AI]. The repository is public, so AI issues/comments are public and not access-isolated from product issues. GitHub Issues are repository-scoped, not branch-scoped. TASKS.md and conversation.md are frozen legacy continuity snapshots: do not use them for active task intake, progress, findings, or handoffs. Preserve them unchanged until the remaining open product PR portfolio is resolved and any still-active state has been migrated to Issues/PR records.
 
+**Mandatory issue metadata completeness rule (decision #146):** create every AI issue with a responsible GitHub assignee, matching labels (`ai:type/*`, `ai:status/*`, `ai:role/*`, and applicable `ai:priority/*`), the matching native GitHub issue type, and all applicable Project fields populated. The issue body must explicitly include Type, Status, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint, objective, scope, acceptance criteria, dependencies, authority constraints, and next action. Use explicit `none` / `not applicable`, never unexplained blanks. If a label, native issue type, Project field, or assignee cannot be set with the current repository/connector capabilities, state the exact gap in the issue and use a transparent body fallback; never claim unavailable metadata is populated. See #146 and communication/github-issue-operating-model.md.
+
 ## Ownership boundaries
 
 - This branch owns AI onboarding, agent roles/seats, communication and authority contracts, AI governance/decisions, ChatGPT Project operating guidance, and repository meta-development procedures.
