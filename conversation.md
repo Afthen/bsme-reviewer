@@ -1579,3 +1579,17 @@ Continue the unified-study architecture design before the whole-app optimization
 - Canonical documentation updated directly on main: docs/topic-authoring.md commit 4a09e75e1a05ae232d5e195f479be74ee26781e states that application reference tables may feed existing schema variables and reference-only coefficients must remain outside solver-capable relations.
 - Implementation plan: keep one canonical application-data table in the shaft rigidity/torsion topic system; add a validated application selector to the system factory; map each category's allowable stress into the existing tau_allow variable in US psi or converted SI MPa; preserve source metadata without making k part of the equation inventory; add independent tests for exact category data, conversion equivalence, existing torsional-strength ground truth, invalid selectors, and reference-only k isolation.
 - Portfolio dependency context: CI-035 PR #128 (fix/ci-035-equation-selection-frontier) is active and blocks CI-033 PR #127's browser acceptance. Do not edit either active PR branch or merge without the required exact-head verification/authorization. CI-036 is isolated from those workstreams.
+
+
+## CI-034 — mobile numeric-keyboard answer submission — 2026-12-01
+
+- Promoted CI-034 from READY to IN PROGRESS on isolated branch `fix/ci-034-mobile-enter-submit`; PR #130 is open as a draft.
+- Root-cause hypothesis from source inspection: generated-problem answer fields used `inputmode=decimal` but did not declare a virtual-keyboard action hint; their Enter handler assessed the answer without cancelling the browser's default key action. Unit-conversion answers already used a form submit contract but had no explicit keyboard action hint.
+- Implemented `enterkeyhint=done` for both answer inputs and `preventDefault()` for generated-problem Enter/NumpadEnter before grading. Tab remains unhandled and should retain native focus navigation.
+- Extended the real-app Playwright persistence/browser script with mobile Chromium-emulation checks: Enter must grade in place and preserve focus; Tab must move focus; unit-conversion Enter must submit the form and Tab must focus its Check answer button. Added a unit-view test for the keyboard hint.
+- Exact implementation commit: `c5fecf7685653eff81321ba0f19096d782408e2f`. Targeted and browser verification pending. The browser environment is mobile emulation, not a physical Samsung device; a device-level keyboard check remains a residual validation limitation.
+
+## CI-036 targeted test selection regression — 2026-12-01
+
+- PR #129's first targeted run did not execute the new suite because `scripts/run_tests.js` maintains an explicit `availableTestFiles` inventory. The changed-file selector requested `test/shaft_application_reference_test.js`, but the suite was absent from that inventory; the runner failed closed with `Unknown or unavailable test files`.
+- Registered the new test file in the canonical runner inventory. Follow-up head `a7b1849212dc47f9931a0b10e37f41e122e9a91b`; rerun is pending. This is a test-discovery/runner-registration issue, not a product test failure.
