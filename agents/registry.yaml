@@ -10,7 +10,6 @@ identity_model:
   required_run_fields:
     - run_id
     - agent_id
-    - role_id
     - chat_session_id
     - started_at
     - objective
