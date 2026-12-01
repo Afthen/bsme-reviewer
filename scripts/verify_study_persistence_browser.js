@@ -117,6 +117,21 @@ try {
       null,
       { timeout: 60000 }
     );
+    // Click the actual unit label rendered by the generated problem and
+    // verify the converter never receives the hidden ground-truth answer.
+    const unitControl = page.locator("#view-problem .interactive-unit").first();
+    await unitControl.waitFor({ state: "visible", timeout: 30000 });
+    await unitControl.click();
+    const converter = page.locator("#view-unit-card");
+    await converter.waitFor({ state: "visible", timeout: 30000 });
+    const converterValue = await converter.locator(".uc-value").inputValue();
+    const converterResult = await converter.locator(".uc-result").textContent();
+    if (converterValue !== "1" || converterResult?.trim() !== "1") {
+      throw new Error(`Unit converter exposed a problem answer instead of neutral 1: ${JSON.stringify({ converterValue, converterResult })}`);
+    }
+    await converter.locator(".uc-back").click();
+    await converter.waitFor({ state: "detached", timeout: 30000 });
+
     const answer = page.locator("#p-solution-flow .step-ans-input").first();
     await answer.fill("1e100");
     await answer.press("Enter");
