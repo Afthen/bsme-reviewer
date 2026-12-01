@@ -4,6 +4,8 @@ The unit system and formula language are shared infrastructure. Topic equations 
 
 ## Unit registry
 
+Use the [Engineering Unit Inventory](engineering-unit-inventory.md) as the detailed, source-backed coverage matrix and implementation audit checklist.
+
 Register dimensions, atomic units, scales, aliases, prefixes, quantity kinds, and selectable unit forms in `src/cas/units/definitions.js`.
 
 - Absolute temperatures and temperature intervals are different quantity kinds.
