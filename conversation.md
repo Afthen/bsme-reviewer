@@ -1650,3 +1650,15 @@ Continue the unified-study architecture design before the whole-app optimization
 - Updated `README.md` to expose the single entry point and `docs/development.md` to direct AI agents to it. No tool-specific duplicate instruction files were added.
 - Main commits: `3a9fbab` (create `AGENTS.md`), `35f2152` (README entry), `2e02937` (Development Workflow entry).
 - Verification: fetched `AGENTS.md` and `README.md` from `main`; confirmed the canonical-entry declaration/reference map and README link. Confirmed README has no stale `ai-collaboration` reference. Documentation-only change; no tests run.
+
+
+## 2026-12-01 — Separate AI operating system from product repository
+
+- User approved formalizing AI-specific operating rules, collaboration directives, and continuity records on a dedicated unmerged branch rather than mixing them into product documentation.
+- Created `ai/operating-system` from the existing `conversation/continuous-improvement` branch head, preserving its task board and complete conversation history.
+- Established the branch's canonical `AGENTS.md` and supplemental directives: `directives/chatgpt.md`, `directives/parallel-execution.md`, and `directives/adversarial-verification.md`. The universal entry point routes all agents to the supplemental contracts.
+- Reclassified this branch as the AI control plane: AI instructions, task intake, conversation history, decisions, and handoffs belong here; application code and canonical product-domain documentation remain on `main` and engineering branches. This branch must never be merged into `main`.
+- The repository-root `AGENTS.md` on `main` is being reduced to a bootstrap pointer because agents and coding tools discover it from the checked-out worktree. It directs agents to retrieve the canonical operating system from `ai/operating-system` before substantive work.
+- The GitHub connector supports creating refs but does not expose branch deletion/rename. Therefore the old `conversation/continuous-improvement` ref is retained as a frozen compatibility alias; the new branch is the canonical successor. Do not continue routine writes to the old ref.
+- Main's README, Development Workflow, and Continuous Improvement Protocol are updated only with the bootstrap/retrieval and product-vs-control-plane boundary needed for discovery; detailed AI rules remain exclusively on this branch.
+- Migration verification: new branch created successfully; all original `conversation.md` and `TASKS.md` content preserved at branch creation; new canonical entry point and three directives committed. Full repository/application tests are not applicable to this documentation/control-plane migration.
