@@ -32,10 +32,10 @@ This document defines the working protocol for long-running repository maintenan
 
 ## Branch isolation
 
-- `ai/operating-system` is the canonical AI operating-system/control-plane branch and archive/task-board branch. It must never be merged into `main`. The branch may retain inherited files from its historical base, but new archive/task-board changes are limited to `conversation.md` and `TASKS.md`: use the former for durable progress/findings/decisions/handoffs and the latter for task intake, priorities, status, and Blocked questions/user answers. Do not add new source code or other general documentation to this branch.
+- `ai/operating-system` is the canonical AI operating-system/control-plane branch and archive/task-board branch. It must never be merged into `main`. The branch may retain inherited files from its historical base. Its maintained control-plane files include `AGENTS.md`, `directives/`, `TASKS.md`, `conversation.md`, `decisions/`, and `handoffs/`: use the agent files for operating rules, the task board for intake/priorities/status/user answers, and the conversation archive for durable progress/findings/decisions/handoffs. Do not add product source or canonical product-domain documentation. This branch must never be merged into `main`.
 - `pending-aggregates-quiz-bee` is a read-only handout branch. It must contain only the supplied PDF handouts. Never modify it, add notes, or merge it.
 - All application, workflow, test, and repository documentation changes belong on separate engineering/documentation branches and their own PRs.
-- Do not merge the conversation archive branch or the aggregates handout branch.
+- Do not merge the AI operating-system/control-plane branch or the aggregates handout branch.
 - Keep PR scopes focused. Do not mix unrelated refactors, CI changes, or documentation work merely to reduce the number of PRs.
 
 ## Testing, parallel verification, and merge cadence
@@ -53,7 +53,8 @@ This document defines the working protocol for long-running repository maintenan
 
 ## Current reference branches
 
-- Conversation archive: [PR #50](https://github.com/Afthen/bsme-reviewer/pull/50), branch `ai/operating-system`.
+- Canonical AI operating system and conversation archive: [`ai/operating-system`](https://github.com/Afthen/bsme-reviewer/tree/ai/operating-system); never merge it into `main`.
+- Legacy ref `conversation/continuous-improvement` is a frozen compatibility alias retained because the available repository integration cannot delete/rename refs. Do not use it for new work.
 - Read-only handouts: branch `pending-aggregates-quiz-bee`; no PR is to be merged from it.
 
 
