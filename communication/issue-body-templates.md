@@ -13,7 +13,7 @@ Before publishing an AI issue, populate every available structured field: assign
 **Type:** task  
 **Status:** ready  
 **Contributors/claimants:** [agent IDs or unclaimed]  
-**Seat/role tags (optional):** [none or provenance tags]  
+**Capability/provenance tags (optional):** [none or self-described hints]  
 **Workstream:** [workstream ID or none]  
 **Priority:** [critical | high | normal | low]  
 **Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
@@ -62,7 +62,7 @@ Reserved / prohibited:
 
 ### Handoff
 
-[Required output, recipient seat/queue, and next state.]
+[Required output, recipient agent/queue if applicable, and next state.]
 
 ---
 
