@@ -25,7 +25,7 @@ try{
     await page.waitForFunction(()=>document.documentElement.dataset.spatialReady==="true");
     const report=await page.evaluate(()=>{
       const figures=[...document.querySelectorAll(".spatial-figure")],svgs=figures.map(f=>f.querySelector("svg"));
-      const warnings=[...document.querySelectorAll("[data-overlap-warning='true']")].map(n=>n.dataset.spatialLabel);
+      const warnings=[...document.querySelectorAll("[data-overlap-warning='true']")].map(n=>(n.closest(".spatial-figure")?.dataset.spatialModel||"unknown")+":"+n.dataset.spatialLabel);
       const clipped=[...document.querySelectorAll(".spatial-label")].filter(n=>{const r=n.getBoundingClientRect(),s=n.closest("svg").getBoundingClientRect();return r.left<s.left-1||r.right>s.right+1||r.top<s.top-1||r.bottom>s.bottom+1;}).map(n=>n.textContent);
       const overlappingLabels=[];
       for(const figure of figures){

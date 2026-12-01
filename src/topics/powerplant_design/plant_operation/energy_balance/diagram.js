@@ -46,7 +46,7 @@ export function createPowerplantEnergyBalanceSpatialModel(system = {}) {
       {id:"stack-name",type:"label",at:"stack-label",offset:[0,-18],text:value("Q_stack","Stack loss"),anchor:"end"},
       {id:"other-name",type:"label",at:"other-label",offset:[0,-18],text:value("Q_other","Other losses"),anchor:"end"},
       {id:"plant-name",type:"label",at:"plant-center",offset:[0,0],text:"Plant control volume",anchor:"middle",fontSize:15},
-      {id:"auxiliary-note",type:"label",at:"aux-note",offset:[0,0],text:value("P_aux","Auxiliary use") + "  →  " + value("P_net","Net export = gross − auxiliary"),anchor:"middle",fontSize:12}
+      {id:"auxiliary-note",type:"label",at:"aux-note",offset:[0,0],text:value("P_aux","Aux") + " · " + value("P_net","Net"),anchor:"middle",fontSize:12}
     ],
     note:"Boundary invariant: Q_f = P_gross + Q_cond + Q_stack + Q_other. Auxiliary power is not added again as a boundary loss; P_net = P_gross − P_aux."
   });
