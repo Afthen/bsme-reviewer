@@ -18,7 +18,7 @@ The dedicated issue repository is not provisioned yet. Until it exists and the c
 - Every active seat has a unique seat ID and every bounded execution a unique run ID.
 - ChatGPT Project memory is contextual assistance, not canonical memory. It may reference other chats in the same Project and therefore does not guarantee independent context isolation.
 - When an independent audit must be blind, collect separate reports before exposing peer findings. Use separate Projects when strict context separation is required.
-- When a chat becomes unwieldy, checkpoint to the assigned issue and start a replacement chat for the same seat with a new session number and run ID. Do not rely on editing the first message to compact context.
+- The ChatGPT conversation is disposable and has no continuity obligation. The agent writes checkpoints and all operational communication directly to GitHub, never to the ChatGPT chat as a durable report. The user may edit the first user message to create a fresh active conversation path for the same seat; prior replies may remain accessible in earlier versions but must not be relied on. Rebuild from GitHub and create a new run ID.
 - Never claim a chat is running in the background, monitoring GitHub, or being woken by a comment. User-initiated active turns are required in this operating model.
 
 ## Startup and task intake
