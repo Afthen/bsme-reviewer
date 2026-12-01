@@ -208,27 +208,25 @@ export function assessEquationChoice({
   }
 
   const known = new Set(frontier.knownVariables);
-  const unknownVariables = active.nodes.filter(variable => !known.has(variable));
-  if (unknownVariables.length === 0) {
-    return { valid: false, reason: "no_unknown_to_isolate", equationId, targetVar };
-  }
-  if (unknownVariables.length === 1 && unknownVariables[0] !== targetVar) {
-    return {
-      valid: false, reason: "output_mismatch", equationId, targetVar,
-      actualUnknownVariable: unknownVariables[0]
-    };
-  }
+  // A learner may propose any variable in the equation, but the assessment
+  // result must never expose which other variable is the correct unknown.
   if (known.has(targetVar)) {
     return {
       valid: false, reason: "output_already_known", equationId, targetVar,
       knownVariables: [...known]
     };
   }
+  const unknownVariables = active.nodes.filter(variable => !known.has(variable));
   if (unknownVariables.length > 1) {
     return {
       valid: false, reason: "prerequisites_not_known", equationId, targetVar,
       unknownVariables, knownVariables: [...known]
     };
+  }
+  // targetVar was validated as a member of active.nodes and is not known, so
+  // exactly one unknown must be targetVar. Keep a non-revealing guard anyway.
+  if (unknownVariables.length !== 1 || unknownVariables[0] !== targetVar) {
+    return { valid: false, reason: "invalid_output_variable", equationId, targetVar };
   }
   if (!canIsolate(active.baseFormula, targetVar, varsDb)) {
     return { valid: false, reason: "not_isolatable", equationId, targetVar };
