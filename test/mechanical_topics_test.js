@@ -231,6 +231,11 @@ test("Straight bevel gear geometry, force components, and cone schematic satisfy
     const model = createBevelGearSpatialModel(s);
     assert.equal(model.id, "straight-bevel-gear-pitch-cones");
     assert.ok(model.entities.some(entity => entity.id === "face-width"));
+    const apexLabel = model.entities.find(entity => entity.id === "cone-apex-label");
+    const apexLabelPoint = model.entities.find(entity => entity.id === "apex-label-point");
+    assert.equal(apexLabel?.at, "apex-label-point");
+    assert.ok(apexLabelPoint?.x > 0 && apexLabelPoint?.y > 0,
+      "apex annotation must remain inside the first-quadrant drawing frame");
   }
 });
 
