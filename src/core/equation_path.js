@@ -209,7 +209,8 @@ export function assessEquationChoice({
 
   const known = new Set(frontier.knownVariables);
   // A learner may propose any variable in the equation, but the assessment
-  // result must never expose which other variable is the correct unknown.
+  // boundary must remain categorical: never return the unresolved set or a
+  // correct-output alias, because either would disclose answer data.
   if (known.has(targetVar)) {
     return {
       valid: false, reason: "output_already_known", equationId, targetVar,
