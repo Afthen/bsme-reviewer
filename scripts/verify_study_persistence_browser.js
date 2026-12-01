@@ -300,6 +300,11 @@ try {
       await option.click();
       await page.locator("#mcq-stage .mcq-nav-row .btn-generate-next").click();
     }
+    // The MCQ activity has its own summary checkpoint; explicitly continue
+    // from that summary to advance the enclosing Study recipe.
+    await page.locator("#mcq-stage .btn-generate-next").filter({
+      hasText: "Continue Study"
+    }).click();
     await page.locator("#view-study .equation-selection-choice").first().waitFor({
       state: "visible", timeout: 60000
     });
