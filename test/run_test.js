@@ -1682,7 +1682,7 @@ describe("Hierarchical & Recursive Display Floor Pipeline", () => {
   });
 
   test("Tier 3 collects unresolvable failing numbers into scientific notation and passes the LaTeX oracle", () => {
-    assert.equal(formatScientific(0.0005, 6, true), "5 \times 10^{-4}");
+    assert.equal(formatScientific(0.0005, 6, true), "5 \\times 10^{-4}");
     assert.equal(formatScientific(0.000123456, 6, false), "1.23456e-4");
 
     const sciTopic = Object.freeze({
