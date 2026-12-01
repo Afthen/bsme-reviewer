@@ -64,7 +64,13 @@ try {
     const value = await converter.locator(".uc-value").inputValue();
     if (value !== "1") throw new Error(`Converter did not start neutral at ${viewport.width}px: ${value}`);
 
+    const problemTitle = (await page.locator("#p-title").textContent()).trim();
+    const clickedUnitText = (await pressureUnit.textContent()).trim();
+    const originalSource = (await converter.locator(".uc-frac").first().innerText()).trim();
     const originalTarget = (await converter.locator(".uc-frac").nth(1).innerText()).trim();
+    if (!/(Pa|psi|bar|atm|Torr)/i.test(originalSource)) {
+      throw new Error(`Expected a pressure-unit converter for p_i, received ${JSON.stringify({ problemTitle, clickedUnitText, originalSource, originalTarget })}`);
+    }
     const sourceSlot = converter.locator(".uc-frac").first().locator(".uc-slot").first();
     await sourceSlot.click();
     const dial = page.locator("#view-unit-dial");
@@ -82,7 +88,7 @@ try {
     ];
     const missing = expected.filter(label => !optionLabels.some(option => option.replace(/\s+/g, "") === label.replace(/\s+/g, "")));
     if (missing.length) {
-      throw new Error(`Pressure dial is missing registered forms at ${viewport.width}px: ${JSON.stringify({ missing, optionLabels })}`);
+      throw new Error(`Pressure dial is missing registered forms at ${viewport.width}px: ${JSON.stringify({ missing, optionLabels, problemTitle, clickedUnitText, originalSource, originalTarget })}`);
     }
 
     const targetIndex = optionLabels.findIndex(label => label.replace(/\s+/g, "") === "inH2O");
