@@ -63,11 +63,13 @@ Every child run receives a bounded task contract:
 
 The parent retains responsibility for integration and validation unless authority is explicitly transferred. A child cannot expand its own scope or pass on authority it does not possess.
 
-## Concurrency and isolation
+## Open delegation and conflict-free concurrency
 
-Concurrent runs require disjoint file ownership or isolated worktrees/branches. Shared discussion is allowed; shared mutable working directories are not. Conflicting edits are reconciled through explicit ownership transfer or integration, never last-writer-wins.
+Any agent may self-select work, delegate to any other agent, request review from any agent, or coordinate a task. Role/capability profiles are descriptive, not permission gates. Delegation passes only the authority and resource budget already held by the parent; reserved user approvals and security constraints remain action-specific.
 
-The scheduler tracks leases so abandoned runs can be detected. Expired leases do not imply that work is safe to repeat; inspect the last checkpoint and side effects first.
+Read access is unrestricted. Concurrent writes require isolated branches/worktrees and non-overlapping path/conflict-domain reservations against exact base SHAs. Shared-file changes are serialized through explicit ownership transfer. Before integration, refresh the target and run a changed-path/merge-conflict preflight; integrate serially. If overlap or conflict is detected, stop before merge and assign one explicit reconciler. Never overwrite, force-push, or use last-writer-wins. GitHub issue comments are not an atomic lock, so simultaneous or stale reservations fail closed until reconciled.
+
+The scheduler tracks leases so abandoned runs can be detected. Expired leases do not imply that work is safe to repeat; inspect the last checkpoint and side effects first. See [Open Collaboration and Conflict-Free Integration](../collaboration/open-collaboration.md).
 
 ## Bounded autonomy
 
