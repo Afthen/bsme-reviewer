@@ -328,6 +328,23 @@ try {
     });
 
     const before = await queueSnapshot();
+    const bundleStorageKey = `bsme.studyProblemSession:${before.queue[1]?.bundleId || ""}`;
+    const scenarioFingerprint = await page.evaluate(key => {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      const problem = saved?.problem;
+      if (!problem) return null;
+      return JSON.stringify({
+        topicId: saved.topicId,
+        statement: problem.statement,
+        system: problem.system,
+        solution: problem.solution,
+        equations: problem.equations,
+        solverRelations: problem.solverRelations
+      });
+    }, bundleStorageKey);
+    if (!scenarioFingerprint) {
+      throw new Error("Composite equation activity did not persist its scenario under the bundle identity.");
+    }
     const expectedTypes = ["mcq", "equation-selection", "problem"];
     if (before.cursor !== 1 || before.queue.length !== 3 ||
         before.queue.map(item => item.type).join(",") !== expectedTypes.join(",") ||
@@ -414,11 +431,28 @@ try {
     );
 
     const problemBefore = await queueSnapshot();
+    const problemScenarioFingerprint = await page.evaluate(key => {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      const problem = saved?.problem;
+      if (!problem) return null;
+      return JSON.stringify({
+        topicId: saved.topicId,
+        statement: problem.statement,
+        system: problem.system,
+        solution: problem.solution,
+        equations: problem.equations,
+        solverRelations: problem.solverRelations
+      });
+    }, bundleStorageKey);
     if (problemBefore.cursor !== 2 ||
         problemBefore.queue[2].type !== "problem" ||
         problemBefore.queue[1].bundleId !== problemBefore.queue[2].bundleId ||
-        problemBefore.currentActivityId !== problemBefore.queue[2].activityId) {
-      throw new Error(`Composite sequence did not advance into its paired problem: ${JSON.stringify(problemBefore)}`);
+        problemBefore.currentActivityId !== problemBefore.queue[2].activityId ||
+        problemScenarioFingerprint !== scenarioFingerprint) {
+      throw new Error(`Composite sequence did not reuse its paired scenario: ${JSON.stringify({
+        problemBefore,
+        scenarioChanged: problemScenarioFingerprint !== scenarioFingerprint
+      })}`);
     }
     await resumeAfterRefresh(page);
     await page.waitForFunction(
@@ -428,9 +462,23 @@ try {
       { timeout: 60000 }
     );
     const problemAfter = await queueSnapshot();
+    const problemScenarioAfterRefresh = await page.evaluate(key => {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      const problem = saved?.problem;
+      if (!problem) return null;
+      return JSON.stringify({
+        topicId: saved.topicId,
+        statement: problem.statement,
+        system: problem.system,
+        solution: problem.solution,
+        equations: problem.equations,
+        solverRelations: problem.solverRelations
+      });
+    }, bundleStorageKey);
     if (problemAfter.cursor !== 2 || problemAfter.status !== "active" ||
         problemAfter.currentActivityId !== problemAfter.queue[2].activityId ||
-        JSON.stringify(problemAfter.queue) !== JSON.stringify(problemBefore.queue) || errors.length) {
+        JSON.stringify(problemAfter.queue) !== JSON.stringify(problemBefore.queue) ||
+        problemScenarioAfterRefresh !== scenarioFingerprint || errors.length) {
       throw new Error(`Composite problem activity did not survive refresh: ${JSON.stringify({ problemBefore, problemAfter, errors })}`);
     }
     console.log(JSON.stringify({
