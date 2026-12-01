@@ -9,8 +9,8 @@ organization_model:
   role_based_permissions: false
   role_silos: prohibited
   role_based_work_assignment: false
-  any_seat_may_claim_any_authorized_work: true
-  any_seat_may_delegate_to_any_suitable_seat: true
+  any_agent_may_claim_any_authorized_work: true
+  any_agent_may_delegate_to_any_willing_agent: true
   direct_responsible_seat_required_per_active_task: false
   user_assigned_identity_required: false
   self_generated_agent_id_when_absent: true
@@ -28,7 +28,7 @@ product_repository:
 
 chatgpt_project:
   proposed_name: BSME Reviewer - AI Organization
-  purpose: Human-operated workspace containing disposable execution chats for named agent seats in a role-fluid collective
+  purpose: Human-operated workspace containing disposable execution chats for contributing agent contexts in an open roleless collective
   recommended_memory_mode: project_only
   project_memory_isolation: false
   project_memory_required_for_continuity: false
@@ -40,7 +40,7 @@ chatgpt_project:
   agent_self_generates_identity: true
   reset_methods:
     - edit_first_user_message_to_start_fresh_active_conversation_path
-    - start_new_chat_with_same_seat_id
+    - start_new_chat_with_same_agent_id_if_continuity_is_reliable_else_generate_new_identity
   new_run_id_required_after_reset: true
   chats_are_background_processes: false
   external_issue_event_wakes_chat: false
@@ -71,7 +71,9 @@ issue_hub:
     required_body_fields: [type, status, priority, owner_contributors, capabilities_optional, workstream, target_sha, last_checkpoint, assignee, labels, native_issue_type, project_fields, hub]
     shared_github_account_assignment:
       verified_assignable_account: Afthen
-      logical_seat_must_remain_explicit: true
+      agent_id_is_optional_provenance: true
+      agent_id_is_authentication: false
+      unclaimed_work_is_valid: true
     capability_gaps_must_be_disclosed: true
   labels:
     status: not_configured
