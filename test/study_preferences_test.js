@@ -94,7 +94,8 @@ test("writes fail explicitly when no storage provider exists", () => {
 
 test("multi-select study activity types persist independently in canonical order", () => {
   const storage = createStorage();
-  const saved = saveStudyActivityTypes([...STUDY_ACTIVITY_TYPES].reverse(), storage);
+  const reversed = [...STUDY_ACTIVITY_TYPES].reverse();
+  const saved = saveStudyActivityTypes(reversed, storage);
   assert.equal(saved.success, true);
   assert.deepEqual(saved.value, reversed);
   assert.deepEqual(loadStudyActivityTypes(storage), reversed);
