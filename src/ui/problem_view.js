@@ -22,7 +22,7 @@ import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 import { renderSpatialModel } from "./spatial_scene_view.js";
 import {
   findLearnerAvailableDerivation,
-  getSingleUnansweredParentStep,
+  getInferablePrerequisiteChain,
   projectLearnerKnowledge
 } from "../core/learner_knowledge.js";
 
