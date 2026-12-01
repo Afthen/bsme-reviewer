@@ -2,7 +2,7 @@ schema_version: 4
 status: active_in_repository_issue_hub
 
 organization_model:
-  collaboration: roleless_collective
+  collaboration: open_roleless_collective
   roles_required: false
   capability_tags_optional: true
   role_labels_are_exclusive: false
@@ -11,7 +11,10 @@ organization_model:
   role_based_work_assignment: false
   any_seat_may_claim_any_authorized_work: true
   any_seat_may_delegate_to_any_suitable_seat: true
-  direct_responsible_seat_required_per_active_task: true
+  direct_responsible_seat_required_per_active_task: false
+  user_assigned_identity_required: false
+  self_generated_agent_id_when_absent: true
+  self_generated_run_id_when_absent: true
   authority_source: governance_and_user_instructions
   concurrency_invariant: no_concurrent_writes_to_same_path_or_branch
   write_intent_record: github_issue
@@ -32,7 +35,9 @@ chatgpt_project:
   chat_is_durable_memory: false
   chat_is_communication_transport: false
   chat_outputs_required_for_operational_continuity: false
-  stable_seat_survives_chat_reset: true
+  stable_seat_survives_chat_reset: optional
+  user_must_assign_identity: false
+  agent_self_generates_identity: true
   reset_methods:
     - edit_first_user_message_to_start_fresh_active_conversation_path
     - start_new_chat_with_same_seat_id
