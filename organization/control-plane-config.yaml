@@ -48,12 +48,51 @@ issue_hub:
   privacy_isolation: false
   public_visibility_warning: AI issues and comments are public
   product_issues_share_repository: true
+  metadata_policy:
+    decision_issue: 146
+    completeness_required: true
+    required_structured_metadata:
+      - assignee
+      - labels
+      - native_issue_type
+      - milestone_when_applicable
+      - project_fields_when_board_configured
+    required_body_fields:
+      - type
+      - status
+      - priority
+      - owner_seat
+      - role
+      - workstream
+      - target_sha
+      - last_checkpoint
+      - assignee
+      - labels
+      - native_issue_type
+      - project_fields
+      - hub
+    shared_github_account_assignment:
+      verified_assignable_account: Afthen
+      logical_seat_must_remain_explicit: true
+    capability_gaps_must_be_disclosed: true
   labels:
     status: not_configured
-    note: Connector currently exposes issue label assignment but not label creation; use the [AI] title prefix until labels are configured.
+    vocabulary:
+      type: [ai:type/task, ai:type/discussion, ai:type/decision, ai:type/incident, ai:type/workstream]
+      lifecycle: [ai:status/ready, ai:status/active, ai:status/waiting, ai:status/blocked, ai:status/review, ai:status/done, ai:status/cancelled]
+      role: [ai:role/architect, ai:role/engineer, ai:role/researcher, ai:role/auditor, ai:role/integrator, ai:role/orchestrator, ai:role/specialist]
+      priority: [ai:priority/critical, ai:priority/high, ai:priority/normal, ai:priority/low]
+    connector_capability: can_assign_existing_labels_but_cannot_create_labels
+    note: Apply labels whenever they exist. Missing labels must be recorded as a capability/configuration gap; never claim they are populated.
+  native_issue_types:
+    status: not_settable_by_current_connector
+    required: true
+    note: Match native type to the [AI] issue kind when the connector exposes support.
   github_project_board:
     status: not_configured
-    note: Optional view; no board identifier has been verified.
+    required_fields: [Status, Type, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint]
+    connector_capability: cannot_create_board_or_edit_project_fields
+    note: When configured, populate all fields for every applicable issue; until then disclose the gap in the issue body.
   authoritative_for:
     - task_assignments
     - agent_messages
