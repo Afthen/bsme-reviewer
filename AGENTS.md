@@ -41,7 +41,7 @@ The dedicated AI issue repository is not provisioned yet. Until it exists, has I
 - One chat represents one named agent seat. A seat has a stable ID (such as auditor-01), a role ID, a numbered chat session, and unique run IDs for bounded execution attempts.
 - Project chats are human-supervised working contexts, not background processes. They do not wake when a GitHub issue changes and must not be represented as executing between active turns.
 - Project memory can provide shared context across chats; it does not guarantee isolation. Blind audits require independent evidence collection and, when necessary, separate Projects.
-- Do not use editing the first user message as a context-compaction or continuity mechanism. Checkpoint to the issue and replace an oversized chat with a fresh session for the same seat.
+- Treat each ChatGPT chat as disposable execution context. The user may edit the first user message to create a fresh active conversation path; all durable state must already be in GitHub. Do not depend on prior chat replies, even if earlier versions remain accessible.
 
 ## Required worktree workflow
 
@@ -68,7 +68,7 @@ If the environment cannot access this branch or cannot create a product branch f
 
 ## Session continuity
 
-At every resumed session and every micro-task boundary, inspect the assigned issue and its latest comments/checkpoint, then check the dashboard for changed priorities or setup state. Record progress and handoffs on the issue, not only in chat.
+At every resumed or reset context, rebuild state from the assigned issue and its comments/checkpoints, then check the dashboard for changed priorities or setup state. Post every meaningful progress update and handoff directly to GitHub; the chat is not a durable communication surface.
 
 Until issue-hub cutover, also inspect TASKS.md and the exact User task inbox section in conversation.md. Process QUEUE: SYNC immediately after the current atomic micro-task and before starting another.
 
