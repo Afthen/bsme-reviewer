@@ -881,34 +881,14 @@ export function resolveUnitToken(tokenBody, dimension = null) {
   return hit;
 }
 
-function resolvePrefixedDeltaToken(tokenBody, dimension = null) {
-  const prefixEntries = [
-    ...Object.entries(PREFIXES),
-    ...Object.entries(PREFIX_CODE_ALIASES).map(([alias, canonical]) => [alias, PREFIXES[canonical]])
-  ];
-  for (const [prefixCode, prefixMeta] of prefixEntries) {
-    if (!tokenBody.startsWith(prefixCode)) continue;
-    const rest = tokenBody.slice(prefixCode.length);
-    if (!rest.startsWith("Δ")) continue;
-    const point = resolveBaseStem(rest.slice(1), dimension);
-    if (!point || point.prefix) continue;
-    const pointMeta = BASE_UNITS[point.base];
-    const canonicalCode = PREFIX_CODE_ALIASES[prefixCode] || prefixCode;
-    if (pointMeta?.deltaCompanion && prefixAllowed(point.base, canonicalCode)) {
-      return { prefix: prefixMeta.name, base: pointMeta.deltaCompanion };
-    }
-  }
-  return null;
-}
-
 export function resolveUnitTokenUncached(tokenBody, dimension = null) {
-  const prefixedDelta = resolvePrefixedDeltaToken(tokenBody, dimension);
-  if (prefixedDelta) return prefixedDelta;
   if (tokenBody.startsWith("Δ")) {
+    // Δ is the project's quantity-kind marker; the SI prefix still attaches
+    // to the unit symbol itself (ΔkK), never in front of the marker (kΔK).
     const point = resolveBaseStem(tokenBody.slice(1), dimension);
     const pointMeta = point && BASE_UNITS[point.base];
-    if (pointMeta?.deltaCompanion && !point.prefix) {
-      return { prefix: null, base: pointMeta.deltaCompanion };
+    if (pointMeta?.deltaCompanion) {
+      return { prefix: point.prefix || null, base: pointMeta.deltaCompanion };
     }
     return { prefix: null, base: tokenBody };
   }

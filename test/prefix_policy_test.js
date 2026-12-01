@@ -6,7 +6,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BASE_UNITS, PREFIXES, PREFIX_SYMBOLS, UNIT_FORM_REGISTRY, SUBSTITUTION_GRAPH, getRegisteredUnitReferences, parseUnitToSemanticAST, getUnitAtomBag, isDimEqual, resolveUnitTokenUncached, isCanonicalScaleFactor, buildCompoundTokenConversions, unitToTex, unitToCancelledTex } from "../src/cas/units/index.js";
+import { BASE_UNITS, PREFIXES, PREFIX_SYMBOLS, UNIT_FORM_REGISTRY, SUBSTITUTION_GRAPH, getRegisteredUnitReferences, parseUnitToSemanticAST, getUnitAtomBag, isDimEqual, resolveUnitTokenUncached, isCanonicalScaleFactor, buildCompoundTokenConversions, unitToTex, unitToCancelledTex, convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSION_TOKEN_PALETTES, inferUnitSystem } from "../src/core/unit_sampler.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { canComposeUnit, isRegisteredUnitChoice } from "../src/core/unit_catalog.js";
@@ -372,4 +372,11 @@ test("Unit TeX rendering is projected from registered symbol metadata", () => {
     assert.ok(unitToCancelledTex(meta.symbol).includes("\\cancel{"),
       baseKey + ": registered rendering must support cancellation");
   }
+});
+
+
+test("temperature-interval prefixes attach to the kelvin symbol after the delta marker", () => {
+  assert.equal(getUnitAtomBag("kΔK").isUnknown, true);
+  assert.equal(getUnitAtomBag("ΔkK").isUnknown, false);
+  assert.equal(convertUnitValue(1, "ΔkK", "ΔK"), 1000);
 });
