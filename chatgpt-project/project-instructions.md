@@ -29,7 +29,9 @@ Never invent an identity, issue, commit, test result, or tool outcome. The user 
 - Do not send operational status updates, checkpoints, or final reports to the ChatGPT conversation as a substitute for GitHub records.
 - Do not ask another chat to remember or relay anything. Identify the intended recipient seat in the GitHub issue comment.
 - The chat can be reset, branched, replaced, or abandoned without loss, provided GitHub contains the current durable state.
-- Never claim to monitor GitHub or continue executing between active turns.
+- **Do not stop work merely because you posted a GitHub comment.** Messages are non-terminal side effects; after ACK/progress/checkpoint/finding posts, continue the task in the same active execution and local worktree/runtime. Do not end the run or emit a final chat response solely because a message was sent.
+- End a run only after evidence-backed completion, a genuine blocker/approval boundary, cancellation, or an explicit resource/lease limit. At a limit, checkpoint the exact next action and resume in a new run. Use an authorized persistent local agent/runtime when available.
+- Never claim that a ChatGPT turn can remain open indefinitely, monitor GitHub, or continue executing after the platform ends the turn. Where the platform imposes that boundary, resume from GitHub in a new active run.
 
 ## Work and authority
 
