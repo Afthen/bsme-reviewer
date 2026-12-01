@@ -46,6 +46,7 @@ export function findLearnerAvailableDerivation({
         eqId: relation.id,
         masteryId: relation.masteryId || relation.id,
         targetVar: step.targetVar,
+        expectedVal: step.expectedVal,
         baseFormula,
         canonicalTex: variant.canonicalTex || relation.canonicalTex || baseFormula,
         rhsExpr: isolated.isolatedRhs,
