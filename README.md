@@ -53,6 +53,7 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Keep MCQ question-bank mastery and unit-conversion mastery separate from generated-problem formula mastery.
 - Keep Study session orchestration thin; activity engines retain their own scoring and persistence contracts.
 - Preserve learner decision ownership: do not reveal the intended answer by disabling alternatives before the learner commits; assess explicit reasoning-bearing choices and give diagnostic feedback.
+- Isolate learner knowledge from ground truth: learner-facing derivations and tools may use only givens and demonstrated answers; the unit converter always starts at 1 and cannot receive a hidden problem answer.
 - Test the shared contracts affected by every change.
 - Deliberately attack every changed system's assumptions and invariants; preserve discovered failures as root-cause fixes and regression tests.
 
