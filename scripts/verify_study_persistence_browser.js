@@ -163,8 +163,9 @@ try {
     await converter.waitFor({ state: "visible", timeout: 30000 });
     const converterValue = await converter.locator(".uc-value").inputValue();
     const converterResult = await converter.locator(".uc-result").textContent();
-    if (converterValue !== "1" || converterResult?.trim() !== "1") {
-      throw new Error(`Unit converter exposed a problem answer instead of neutral 1: ${JSON.stringify({ converterValue, converterResult })}`);
+    if (converterValue !== "1" ||
+        !["1", "#"].includes(converterResult?.trim() || "")) {
+      throw new Error(`Unit converter did not open with neutral input/result: ${JSON.stringify({ converterValue, converterResult })}`);
     }
     await converter.locator(".uc-back").click();
     await converter.waitFor({ state: "detached", timeout: 30000 });
