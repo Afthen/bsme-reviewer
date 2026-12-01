@@ -619,3 +619,36 @@ test("variable-aware partial credit distinguishes required, given, and DAG-only 
   assert.equal(classifyVariableAnswer({ variable: "q", value: 65, unit: "m" }, step, problem, tol), null);
   assert.equal(classifyVariableAnswer({ variable: "x", value: 0.65, unit: "m" }, step, problem, tol).status, "correct-variable");
 });
+
+
+test("dynamic and kinematic viscosity have distinct dimensions and source-defined engineering forms", () => {
+  const dynamic = getUnitAtomBag("Pa*s");
+  const kinematic = getUnitAtomBag("m^2/s");
+  assert.ok(isDimEqual(dynamic.dimMap, { M: 1, L: -1, T: -1 }));
+  assert.ok(isDimEqual(kinematic.dimMap, { L: 2, T: -1 }));
+  assert.equal(isDimEqual(dynamic.dimMap, kinematic.dimMap), false);
+
+  const dynamicCategory = cats.find(category => category.label === "Dynamic viscosity");
+  const kinematicCategory = cats.find(category => category.label === "Kinematic viscosity");
+  assert.ok(dynamicCategory, "dynamic viscosity must have its own unit-picker category");
+  assert.ok(kinematicCategory, "kinematic viscosity must have its own unit-picker category");
+
+  const conversions = [
+    ["cP", "mPa*s", 1],
+    ["P", "Pa*s", 0.1],
+    ["cSt", "mm^2/s", 1],
+    ["St", "m^2/s", 1e-4],
+    ["reyn", "Pa*s", 6894.757293168361],
+    ["lb_m/(ft*s)", "Pa*s", 1.4881639435695538],
+    ["lb_f*s/ft^2", "Pa*s", 47.88025898033584],
+    ["ft^2/s", "m^2/s", 0.09290304]
+  ];
+  for (const [from, to, expected] of conversions) {
+    assert.ok(isRegisteredUnitChoice(from), `${from} must be selectable`);
+    const actual = convertUnitValue(1, from, to);
+    assert.ok(Math.abs(actual - expected) <= Math.max(1e-12, Math.abs(expected) * 1e-12),
+      `1 ${from} should convert to ${expected} ${to}, received ${actual}`);
+  }
+
+  assert.throws(() => convertUnitValue(1, "cP", "cSt"), /dimension|unit/i);
+});

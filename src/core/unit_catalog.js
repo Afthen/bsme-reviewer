@@ -23,6 +23,7 @@ const LABELS = [
   [{ L: 3 }, "Volume"], [{ L: 3, T: -1 }, "Volume flow"], [{ T: -1 }, "Frequency"],
   [{ N: 1 }, "Amount of substance"], [{ M: 1, N: -1 }, "Molar mass"],
   [{ N: 1, T: -1 }, "Molar flow"], [{ L: 2, T: -2, Th: -1 }, "Specific heat capacity"],
+  [{ M: 1, L: -1, T: -1 }, "Dynamic viscosity"], [{ L: 2, T: -1 }, "Kinematic viscosity"],
   [{ M: 1, T: -3 }, "Irradiance"],
   [{ L: 2 }, "Area"], [{ L: 4 }, "Second moment of area"], [{ Th: -1 }, "Thermal expansion"],
   [{ Ang: 1 }, "Angle"], [{ Ang: 2 }, "Solid angle"], [{ C: 1 }, "Count"],
