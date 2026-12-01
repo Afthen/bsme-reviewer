@@ -21,9 +21,9 @@ export function tokenizeUnitExpr(str) {
       let num = "";
       while (i < str.length && /[0-9.]/.test(str[i])) num += str[i++];
       tokens.push({ type: "num", val: num });
-    } else if (/[a-zA-Z°%Δµμ]/.test(ch)) {
+    } else if (/[a-zA-Z°%ΔµμΩ]/.test(ch)) {
       let id = "";
-      while (i < str.length && /[a-zA-Z0-9°_%Δµμ]/.test(str[i])) id += str[i++];
+      while (i < str.length && /[a-zA-Z0-9°_%ΔµμΩ]/.test(str[i])) id += str[i++];
       tokens.push({ type: "id", val: id });
     } else {
       throw new Error(`Invalid character '${ch}' in unit expression "${str}"`);
