@@ -6,7 +6,7 @@ A ChatGPT Project is a human-operated workspace that may contain any number of a
 
 The entire durable state of the agent organization lives in GitHub:
 - Issues and issue comments contain assignments, progress, findings, decisions, requests, and handoffs.
-- The AI control-plane branch contains operating policies, role definitions, schemas, decisions, and meta-development playbooks.
+- The AI control-plane branch contains operating policies, optional identity/capability provenance schemas, decisions, and meta-development playbooks.
 - Product branches and pull requests contain implementation and verification artifacts.
 
 A chat does not need to preserve its conversation history. An agent does not need to send a checkpoint or final report to ChatGPT itself. It writes all meaningful operational information directly to the relevant GitHub issue or canonical AI-branch document.
@@ -49,12 +49,14 @@ Historical seat names remain optional provenance hints only. Any agent context m
 2. The agent self-generates agent_id and run_id if none are supplied. Do not ask the user to assign an identity or role.
 3. Optionally give the chat a descriptive title and include the task pointer in the bootstrap message. Use the [AI]-prefixed issue URL in Afthen/bsme-reviewer; issue #145 is the hub/index.
 4. Retrieve the current AI control-plane branch and reconstruct the assignment from its authoritative sources: the assigned [AI] issue and its latest comments, linked dependencies, and the most recent linked handoff/checkpoint. Verify the referenced source revisions before relying on prior findings. If the issue hub is inaccessible, do not fall back to TASKS.md, conversation.md, a ChatGPT chat, or another transport. Stop issue-dependent execution until the authorized GitHub issue channel is available again.
-5. Post ACK/STARTED and all operational messages directly to the assigned [AI] issue, using the generated agent_id and run_id.
+5. Post a STATUS message with `Work state: started` and all operational messages directly to the assigned [AI] issue, using the canonical envelope in `communication/issue-comment-template.md`. Do not use STARTED as a message type.
 6. Record meaningful progress, questions, evidence, proposed decisions, checkpoints, and completion reports on the assigned [AI] issue or linked canonical artifact. TASKS.md and conversation.md are frozen historical snapshots; do not add new assignments or routine updates. Retire them only after the remaining open product PRs are resolved and active state is migrated into GitHub Issues/PR records.
 
 There is no requirement to send status messages, checkpoints, handoffs, or final reports to the ChatGPT conversation. The user can inspect GitHub as the shared operational surface.
 
 ## Resetting a chat by editing its first message
+
+If no primary assignment issue is supplied, use #145 only as an index to discover open [AI] issues. Never treat the hub itself as an assignment. If no suitable task is actionable, create a bounded adversarial-verification issue under `directives/continuous-improvement.md` before implementation. If the issue hub is inaccessible, stop issue-dependent execution; do not use chat history, frozen legacy files, or another transport as a fallback.
 
 The user may reuse an agent chat by editing its first user message to issue a fresh bootstrap instruction, such as:
 
