@@ -355,3 +355,33 @@ test("multi-variable linear geometry constraints survive seeded pressure-vessel 
   }
   assert.equal(generated, 384);
 });
+
+
+test("linear constraint default tolerance scales with tiny canonical geometry", () => {
+  const varsDb = Object.fromEntries(["L", "a", "b"].map(key => [
+    key,
+    { unit: "mm", dimension: "length" }
+  ]));
+  const relation = {
+    id: "tiny-span",
+    constraints: [{
+      terms: [
+        { variable: "L", coefficient: 1 },
+        { variable: "a", coefficient: -1 },
+        { variable: "b", coefficient: -1 }
+      ],
+      equals: 0
+    }]
+  };
+  const inconsistent = { L: 1e-12, a: 0.5e-12, b: 0.4e-12, _u: {} };
+  assert.throws(
+    () => validateRelationConstraints(inconsistent, relation, varsDb),
+    error => error instanceof PhysicalDomainError &&
+      error.details.constraintType === "linear" &&
+      Math.abs(error.details.residual - 1e-13) < 1e-27 &&
+      error.details.tolerance < Math.abs(error.details.residual)
+  );
+
+  const consistent = { L: 1e-12, a: 0.6e-12, b: 0.4e-12, _u: {} };
+  assert.equal(validateRelationConstraints(consistent, relation, varsDb), true);
+});
