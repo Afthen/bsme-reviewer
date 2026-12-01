@@ -32,7 +32,7 @@ Do not duplicate full descriptions, evidence, or decision rationale into Project
 ## Lifecycle semantics
 
 - Ready: objective and acceptance criteria are complete; safe for any suitable authorized agent to claim.
-- Active: one or more contributors are advancing the work; no exclusive seat or role owns it.
+- Active: one or more contributors are advancing the work; no identity label owns it.
 - Waiting: progress depends on CI, review, another task, or external event.
 - Blocked: no safe progress is possible without a user or governance decision.
 - Review: implementation/report is complete and awaits independent verification or acceptance.

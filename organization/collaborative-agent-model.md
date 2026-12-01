@@ -1,6 +1,6 @@
 # Collaborative Agent Model
 
-**Current user-approved direction, 2026-12-02:** open agent collective; no roles, seats, or user-assigned identities are required. Agents collaborate as a shared, capability-fluid pool: any agent may investigate, design, implement, test, review, challenge, coordinate, or delegate within the same authority and safety boundaries. Roles are not job descriptions, permission tiers, exclusive workstreams, or prerequisites for contributing. Capability labels are optional hints, never authority.
+**Current user-approved direction, 2026-12-02:** open agent collective; no user-assigned identities are required. Agents collaborate as a shared, capability-fluid pool: any agent may investigate, design, implement, test, review, challenge, coordinate, or delegate within the same authority and safety boundaries. Capability labels are optional hints, never authority or exclusive workstreams.
 
 ## Conflict-prevention invariant
 
@@ -25,11 +25,11 @@ A conflict-free merge is a hard acceptance condition. Git cannot guarantee that 
 
 ## Identity and authority
 
-No user-provided identity is required. Each new context self-generates a unique `agent_id` and `run_id`; reusing a stable agent_id is optional when continuity is known. Seat names, role_id, chat session, parent/delegation lineage, and capability tags are optional metadata only. Shared GitHub credentials do not cryptographically prove declared agent identity.
+No user-provided identity is required. Each new context self-generates a unique `agent_id` and `run_id`; reusing a stable agent_id is optional when continuity is known. Chat session, parent/delegation lineage, and capability tags are optional metadata only. Shared GitHub credentials do not cryptographically prove declared agent identity.
 
-Authority comes from user instructions and governance policy, never from capability labels, role names, issue assignments, or another agent's delegation. Existing safety rules, branch separation, approval gates, resource bounds, and product verification requirements remain in force.
+Authority comes from user instructions and governance policy, never from capability labels, identity strings, issue assignments, or another agent's delegation. Existing safety rules, branch separation, approval gates, resource bounds, and product verification requirements remain in force.
 
-Every active implementation issue should include objective, scope, acceptance criteria, target/base SHA, dependencies, contributors (or unclaimed), exact writable path claims, current lease holder, branch, claim expiry/release state, verification evidence, and final head SHA. No exclusive owner or seat is required. Disclose unsupported structured metadata.
+Every active implementation issue should include objective, scope, acceptance criteria, target/base SHA, dependencies, contributors (or unclaimed), exact writable path claims, current lease holder, branch, claim expiry/release state, verification evidence, and final head SHA. No exclusive owner is required. Disclose unsupported structured metadata.
 
 ## Operating checklist
 

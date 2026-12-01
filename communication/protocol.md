@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-This transport-neutral contract defines logical messages exchanged by the role-fluid agent collective. It defines message structure and meaning, not permission to act. Authority remains governed by user instructions and `governance/authority.md`.
+This transport-neutral contract defines logical messages exchanged by the open agent collective. It defines message structure and meaning, not permission to act. Authority remains governed by user instructions and `governance/authority.md`.
 
 ## Core principles
 
@@ -33,7 +33,7 @@ Every message carries:
 | `requires_response` | Boolean indicating whether a response is requested. |
 | `correlation_id` | Stable identifier linking a request/delegation chain. |
 
-Optional fields are `from.role_id`, `from.chat_session_id`, `cc`, `in_reply_to`, `parent_message_id`, `priority`, `expires_at`, `idempotency_key`, `work_item_id`, and `supersedes`. Role, seat, and capability metadata are provenance hints only; they never confer ownership, eligibility, or authority.
+Optional fields are `from.capabilities`, `from.chat_session_id`, `cc`, `in_reply_to`, `parent_message_id`, `priority`, `expires_at`, `idempotency_key`, `work_item_id`, and `supersedes`. Capability metadata is a provenance hint only; it never confers ownership, eligibility, or authority.
 
 ## Canonical message-type enum
 
@@ -87,7 +87,7 @@ The canonical comment template at `communication/issue-comment-template.md` seri
 | `thread_id` | `Thread ID` is the GitHub issue number. |
 | `from.agent_id` | `Agent ID`. |
 | `from.run_id` | `Run ID`. |
-| `from.role_id`, `from.chat_session_id` | Optional `Role/capabilities` and `Chat session` provenance fields. |
+| `from.capabilities`, `from.chat_session_id` | Optional `Capabilities` and `Chat session` provenance fields. |
 | `to`, `cc` | `To` and optional `CC`, using the routing grammar above. |
 | `message_type` | `Type`, restricted to the canonical enum. |
 | `created_at` | Caller-generated UTC timestamp in `Created at`; GitHub's native timestamp remains authoritative for transport creation time. |

@@ -10,7 +10,7 @@ This document defines the repository-wide engineering workflow for BSME Reviewer
 - Before editing, record an exclusive issue-level write lease: issue, branch, base SHA, exact writable paths, agent/run ID, start time, and expiry/checkpoint.
 - Never allow two active runs to write the same path on the same branch. Shared paths/interfaces are edited serially by one temporary owner; other agents may inspect, test, review, or submit proposed diffs.
 - Recheck branch head and changed-file overlap before each write and commit. A stale head invalidates the lease; stop, refresh, and coordinate a new lease. Never overwrite or force-push another run's work.
-- Any suitable authorized agent may implement, review, or integrate; historical role labels do not gate participation.
+- Any suitable authorized agent may implement, review, or integrate; capability labels do not gate participation.
 - Preserve stacked-PR ancestry and dependency order. A child PR must not be merged ahead of an unresolved parent.
 - Do not force-push or rewrite another contributor's history without explicit coordination.
 - The `pending-aggregates-quiz-bee` branch is a read-only source-handout branch. Do not modify it or merge it.
@@ -27,7 +27,7 @@ This document defines the repository-wide engineering workflow for BSME Reviewer
 
 ## Integration cadence
 
-- Only one active integration operation may update a given target branch at a time. This is a temporary lease, not a permanent role assignment; any suitable authorized agent may hold it.
+- Only one active integration operation may update a given target branch at a time. This is a temporary lease, not a permanent assignment; any suitable authorized agent may hold it.
 - Integrate dependency-ready PRs only after their own exact-head full verification is green and required review/authorization is present.
 - Immediately before integration, refresh target/source heads, verify ancestry and full changed-file overlap, and confirm the source head is the exact tested SHA. Use expected-head/CAS protection; if the target moved, stop and re-inspect rather than retrying blindly.
 - Preserve dependency order and re-check remaining PR base/head diffs after each merge.

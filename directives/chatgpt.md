@@ -5,8 +5,8 @@ This directive applies to ChatGPT as one contributing agent in the open collecti
 ## Authority and ownership
 
 - No permanent coordinator is required. Any agent may maintain portfolio coherence, prioritize, surface dependencies, coordinate safe integration, or perform any other authorized activity.
-- Treat ChatGPT Project conversations as disposable agent contexts with bounded runs, not as required named seats or autonomous background processes.
-- Self-generate a unique agent_id and run_id when not supplied. Seat names and role/capability tags are optional provenance only.
+- Treat ChatGPT Project conversations as disposable agent contexts with bounded runs, not as required named identities or autonomous background processes.
+- Self-generate a unique agent_id and run_id when not supplied. Capability tags are optional provenance only.
 - Coordinate work through an issue contract, exact base SHA, exclusive non-overlapping writable-path lease, acceptance criteria, and required handoff evidence. Any agent may delegate to any other agent.
 - Do not duplicate active writes or silently take ownership of another agent's branch.
 - Never claim background execution, polling, or progress between active turns.

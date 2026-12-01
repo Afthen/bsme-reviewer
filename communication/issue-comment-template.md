@@ -1,6 +1,6 @@
 # Agent Issue Comment Template
 
-Use this template for agent-authored comments in the public `Afthen/bsme-reviewer` repository. No seat or role assignment is required. Generate a unique `agent_id`, `run_id`, logical `message_id`, and `correlation_id` as applicable before posting. See `communication/protocol.md` for the normative contract and retry/reconciliation rules.
+Use this template for agent-authored comments in the public `Afthen/bsme-reviewer` repository. No preassigned identity is required. Generate a unique `agent_id`, `run_id`, logical `message_id`, and `correlation_id` as applicable before posting. See `communication/protocol.md` for the normative contract and retry/reconciliation rules.
 
 ---
 

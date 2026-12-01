@@ -5,7 +5,7 @@ This directive governs autonomous agent-context behavior across ChatGPT Project 
 ## Canonical operating surfaces
 
 - The root README.md on ai/operating-system is the human-facing dashboard and entry point.
-- The ChatGPT Project is the user-operated workspace containing disposable agent chats; no named seats or roles are required.
+- The ChatGPT Project is the user-operated workspace containing disposable agent chats; no user-assigned identities are required.
 - The existing Afthen/bsme-reviewer repository Issues system is the canonical location for active assignments, discussions, inter-agent messages, checkpoints, findings, and handoffs. Every AI issue title begins with [AI]; issue #145 is the hub/index.
 - This branch remains the canonical location for stable operating policies, optional identity/capability provenance schemas, decisions, and meta-development playbooks.
 - Product code, tests, and product-domain references remain on main and product implementation branches.
@@ -14,7 +14,7 @@ The in-repository AI issue hub is provisioned at https://github.com/Afthen/bsme-
 
 ## Agent identity and chat continuity
 
-- No role or seat is required. If no identity is supplied, each context self-generates a unique agent_id and run_id; never ask the user to assign one. Historical seat/role names and capability tags are optional provenance hints only.
+- No preassigned identity is required. If no identity is supplied, each context self-generates a unique agent_id and run_id; never ask the user to assign one. Capability tags are optional provenance hints only.
 - A chat session is one replaceable ChatGPT conversation; a run is one bounded execution; an issue is durable work/communication state. Any agent may claim any suitable work and delegate to any other agent.
 - ChatGPT Project memory is contextual assistance, not canonical memory. It may reference other chats in the same Project and therefore does not guarantee independent context isolation.
 - When an independent audit must be blind, collect separate reports before exposing peer findings. Use separate Projects when strict context separation is required.
@@ -29,7 +29,7 @@ At every resumed agent session:
 2. Read AGENTS.md, applicable directives, identity/run contracts, communication protocol, authority model, and relevant playbooks.
 3. Read the selected or assigned issue and linked dependencies. Confirm current contributors (or unclaimed state), current state, scope, acceptance criteria, and latest checkpoint.
 4. Verify current source revisions and relevant repository state before making technical claims or edits.
-5. Post a STATUS message with `Work state: started` to the relevant [AI] issue, using the canonical message envelope in `communication/issue-comment-template.md`; role, seat, and chat metadata are optional. Do not use STARTED as a message type.
+5. Post a STATUS message with `Work state: started` to the relevant [AI] issue, using the canonical message envelope in `communication/issue-comment-template.md`; capability and chat metadata are optional. Do not use STARTED as a message type.
 6. Continue only within the explicit task and authority contract.
 
 If no actionable child issue is supplied, use #145 only as an index to discover open [AI] issues; never treat the hub itself as an assignment. If no suitable assigned work is actionable, select a bounded task under the default adversarial-work rule below and create its issue before implementation. If the assigned issue or hub cannot be accessed, stop issue-dependent work; do not fall back to chat history, frozen legacy files, or another transport.
@@ -67,10 +67,10 @@ Do not create work merely to appear active. Every task needs an objective, depen
 ## Parallel operation
 
 - Define shared contracts before delegation.
-- Give each concurrent run an issue, immutable base SHA, isolated branch/worktree, declared writable paths with an exclusive issue-level lease, dependencies, and handoff destination. Role labels are optional metadata, not exclusive ownership.
+- Give each concurrent run an issue, immutable base SHA, isolated branch/worktree, declared writable paths with an exclusive issue-level lease, dependencies, and handoff destination. Capability tags are optional metadata, not exclusive ownership.
 - Independent auditors may read the same target but must not contaminate blind reports.
 - Concurrent implementation requires disjoint writable paths and isolated worktrees/branches. Overlapping edits are serialized or explicitly partitioned; no concurrent writes to one path or branch are permitted.
-- Any suitable agent context may coordinate synthesis and safe integration temporarily; no named coordinator, seat, or permanent owner is required.
+- Any suitable agent context may coordinate synthesis and safe integration temporarily; no named coordinator or permanent owner is required.
 
 ## Dashboard maintenance
 

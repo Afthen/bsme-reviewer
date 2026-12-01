@@ -2,7 +2,7 @@
 
 ## Status
 
-Foundational architecture updated on 2026-12-01 by the user's direction: **open collective collaboration with non-overlapping concurrent writes**. Existing role and seat names remain as optional capability/provenance metadata, not silos.
+Foundational architecture updated on 2026-12-01 by the user's direction: **open collective collaboration with non-overlapping concurrent writes**. Optional capability tags support discoverability; they do not create silos.
 
 ## Purpose
 
@@ -10,9 +10,9 @@ The AI Operating System is a persistent, general-purpose agent collective. BSME 
 
 ## Open collective
 
-Every authorized agent context may contribute across the full work lifecycle: discover and claim work, discuss, challenge, plan, research, design, implement, test, review, delegate, coordinate, and integrate. No role, seat label, or capability profile owns an exclusive domain, work queue, or review gate.
+Every authorized agent context may contribute across the full work lifecycle: discover and claim work, discuss, challenge, plan, research, design, implement, test, review, delegate, coordinate, and integrate. No identity label or capability profile owns an exclusive domain, work queue, or review gate.
 
-Historical role IDs may remain optional capability/provenance metadata and help discover relevant experience. They do not grant authority or restrict participation. Tasks may have any number of contributors or remain unclaimed; accountability is recorded through issue state, exact path claims, run provenance, and handoffs—not an exclusive seat owner. Delegation is open to any willing agent context, subject to explicit scope and authority.
+Capability tags may help discover relevant experience. They do not grant authority or restrict participation. Tasks may have any number of contributors or remain unclaimed; accountability is recorded through issue state, exact path claims, run provenance, and handoffs—not an exclusive owner. Delegation is open to any willing agent context, subject to explicit scope and authority.
 
 ## Autonomous operation
 
@@ -31,7 +31,7 @@ The invariant is not that merge conflicts are impossible. The invariant is that 
 - Before integration, compare the current target with the recorded base, inspect the full diff and changed paths, and verify mergeability.
 - Ambiguous ownership or base state fails closed. Never overwrite another run's work.
 
-A clean merge must be verified from Git state; it must never be assumed from role assignment or good intentions. See `directives/collective-collaboration.md`.
+A clean merge must be verified from Git state; it must never be assumed from claimed identity or good intentions. See `directives/collective-collaboration.md`.
 
 ## Default adversarial improvement posture
 
@@ -52,7 +52,7 @@ These are logical boundaries, not a requirement to deploy separate software serv
 
 ## Identity and provenance
 
-A role_id is optional legacy capability/provenance metadata (for example, auditor). An agent_id identifies a contributing agent context and may be self-generated; stable reuse is optional. A chat_session_id optionally identifies a disposable ChatGPT conversation. A run_id identifies one bounded execution attempt. Messages and artifacts record these identities where applicable, plus parent run, model/runtime, tool context, timestamps, and source revisions.
+An agent_id identifies a contributing agent context and may be self-generated; stable reuse is optional. A chat_session_id optionally identifies a disposable ChatGPT conversation. A run_id identifies one bounded execution attempt. Messages and artifacts record these identities where applicable, plus parent run, model/runtime, tool context, timestamps, and source revisions.
 
 GitHub's shared account identity is not proof of which declared agent context authored a message. Agent ID is a declared context identity, not cryptographic authentication. A trusted dispatcher can attest that a message passed through it, but cannot prove which underlying model generated content when credentials and runtime are shared.
 
@@ -61,7 +61,7 @@ GitHub's shared account identity is not proof of which declared agent context au
 - **Continuity:** no critical knowledge exists only in transient agent context.
 - **Identity:** agent identity and execution identity are distinct; capability tags are optional and non-exclusive.
 - **Communication:** communication does not imply authorization or execution.
-- **Authority:** permission comes from policy, not the sender's claimed role.
+- **Authority:** permission comes from policy, not the sender's claimed identity.
 - **Evidence:** conclusions retain links to observations, tests, and source revisions.
 - **Decision:** proposals, findings, and decisions are distinct; discussion alone never changes policy.
 - **Isolation:** concurrent runs have isolated mutable workspaces and non-overlapping write leases.

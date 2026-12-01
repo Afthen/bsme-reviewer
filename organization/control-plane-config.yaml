@@ -2,13 +2,8 @@ schema_version: 4
 status: active_in_repository_issue_hub
 
 organization_model:
-  collaboration: open_roleless_collective
-  roles_required: false
+  collaboration: open_collective
   capability_tags_optional: true
-  role_labels_are_exclusive: false
-  role_based_permissions: false
-  role_silos: prohibited
-  role_based_work_assignment: false
   any_agent_may_claim_any_authorized_work: true
   any_agent_may_delegate_to_any_willing_agent: true
   exclusive_task_owner_required: false
@@ -28,7 +23,7 @@ product_repository:
 
 chatgpt_project:
   proposed_name: BSME Reviewer - AI Organization
-  purpose: Human-operated workspace containing disposable execution chats for contributing agent contexts in an open roleless collective
+  purpose: Human-operated workspace containing disposable execution chats for contributing agent contexts in an open collective
   recommended_memory_mode: project_only
   project_memory_isolation: false
   project_memory_required_for_continuity: false
@@ -83,7 +78,7 @@ issue_hub:
       capability: optional_non_authoritative_metadata
       priority: [ai:priority/critical, ai:priority/high, ai:priority/normal, ai:priority/low]
     connector_capability: can_assign_existing_labels_but_cannot_create_labels
-    note: Role labels are optional capability metadata, not ownership or permission boundaries. Apply labels when available; disclose missing labels.
+    note: Capability labels are optional metadata, not ownership or permission boundaries. Apply labels when available; disclose missing labels.
   native_issue_types:
     status: not_settable_by_current_connector
     required: true

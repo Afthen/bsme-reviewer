@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define a recoverable lifecycle for autonomous agent runs. A run is one bounded execution by a stable agent identity; it is not the identity itself, a conversation thread, a role, or a task. Agents operate as peers and may work across disciplines.
+Define a recoverable lifecycle for autonomous agent runs. A run is one bounded execution by a stable agent identity; it is not the identity itself, a conversation thread, an optional capability tag, or a task. Agents operate as peers and may work across disciplines.
 
 ## Run identity
 
@@ -47,7 +47,7 @@ Issue comments are a coordination ledger, not an atomic lock service. A path cla
 
 The run performs only work within its task contract. It reports meaningful state changes and records external side effects. It must not claim that a tool action succeeded before receiving the tool result. **Communication is non-terminal:** posting an ACK, status update, progress note, finding, or checkpoint does not complete or pause the run. After each such message, continue the next concrete task action in the same active execution and local worktree/runtime. Stop only on verified completion, a genuine blocker/approval boundary, cancellation, or an explicit resource/lease limit. If the runtime permits persistent local execution, keep working there; if the platform forcibly ends the active execution, checkpoint the exact next action and resume under a new run ID. Never represent a ChatGPT turn as a perpetual background process.
 
-Any agent may self-select an unowned task, collaborate with any other agent, delegate a bounded subtask to any willing agent, request or perform review, and temporarily coordinate or integrate. No permanent role owns these activities. Split concurrent implementation by disjoint writable paths/conflict domains; parallel read, research, review, and testing are unrestricted. Shared-file edits are serialized through explicit ownership transfer.
+Any agent may self-select an unowned task, collaborate with any other agent, delegate a bounded subtask to any willing agent, request or perform review, and temporarily coordinate or integrate. No permanent assignment owns these activities. Split concurrent implementation by disjoint writable paths/conflict domains; parallel read, research, review, and testing are unrestricted. Shared-file edits are serialized through explicit ownership transfer.
 
 ### Checkpointing
 
@@ -65,7 +65,7 @@ Failure records the cause, partial side effects, artifacts left behind, recovery
 
 ## Delegation contract
 
-Any agent may delegate to any other agent, including across historical role/capability profiles. Delegation is optional and peer-to-peer, not a role hierarchy. A child run receives a bounded task contract:
+Any agent may delegate to any other agent, including across disciplines. Delegation is optional and peer-to-peer, not a job-title hierarchy. A child run receives a bounded task contract:
 
 - objective and expected output;
 - included and excluded scope;

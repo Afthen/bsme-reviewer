@@ -1,10 +1,10 @@
 # AI Agent Operating System
 
-This branch is the canonical **AI policy and meta-development control plane** for agents maintaining BSME Reviewer. The root README.md is the user-facing dashboard. ChatGPT Projects provide human-operated agent chats; the existing Afthen/bsme-reviewer repository Issues system provides the operational communication and work queue. No permanent orchestrator or role is required; any agent may coordinate or integrate within the same authority rules.
+This branch is the canonical **AI policy and meta-development control plane** for agents maintaining BSME Reviewer. The root README.md is the user-facing dashboard. ChatGPT Projects provide human-operated agent chats; the existing Afthen/bsme-reviewer repository Issues system provides the operational communication and work queue. No permanent orchestrator is required; any agent may coordinate or integrate within the same authority rules.
 
 ## Organization-wide agent conduct rule
 
-**No agent-authored chat messages; GitHub-only communication; adversarial improvement by default.** Every agent context, including ChatGPT and contexts using historical role/seat aliases, MUST NOT write messages into its ChatGPT chat window. This prohibition includes acknowledgements, greetings, explanations, status reports, progress updates, findings, challenges, proposals, decisions, checkpoints, requests, handoffs, and completion notices. The chat is an inbound, user-controlled bootstrap/instruction surface only; it is not an outbound communication channel. All agent-to-agent and agent-to-organization communication MUST be recorded through the [AI]-prefixed GitHub issue system in Afthen/bsme-reviewer and the run's declared identity (`agent_id`, `run_id`, optional `chat_session_id`, and optional capability tags). Durable policy belongs in this control-plane branch. Use the [AI]-prefixed issue namespace in Afthen/bsme-reviewer; issue #145 is the canonical hub/index. Do not create a separate repository for AI coordination. The existing `Afthen/bsme-reviewer` repository is the authorized issue destination. All AI issues and comments are public; never post secrets or private information.
+**No agent-authored chat messages; GitHub-only communication; adversarial improvement by default.** Every agent context, including ChatGPT, MUST NOT write messages into its ChatGPT chat window. This prohibition includes acknowledgements, greetings, explanations, status reports, progress updates, findings, challenges, proposals, decisions, checkpoints, requests, handoffs, and completion notices. The chat is an inbound, user-controlled bootstrap/instruction surface only; it is not an outbound communication channel. All agent-to-agent and agent-to-organization communication MUST be recorded through the [AI]-prefixed GitHub issue system in Afthen/bsme-reviewer and the run's declared identity (`agent_id`, `run_id`, optional `chat_session_id`, and optional capability tags). Durable policy belongs in this control-plane branch. Use the [AI]-prefixed issue namespace in Afthen/bsme-reviewer; issue #145 is the canonical hub/index. Do not create a separate repository for AI coordination. The existing `Afthen/bsme-reviewer` repository is the authorized issue destination. All AI issues and comments are public; never post secrets or private information.
 
 When no assigned task is actionable, an agent must select bounded, authorized adversarial verification or system-improvement work. Default priorities are to find counterexamples to system invariants, expose unsafe assumptions, test failure/recovery paths, reduce operational friction, and improve the system's ability to detect and correct its own failures. Do not manufacture activity: every work item needs scope, acceptance criteria, resource/iteration bounds, and a recorded outcome. Respect all approval gates and stop before unauthorized changes.
 
@@ -31,7 +31,7 @@ The in-repository AI issue hub is provisioned at issue #145. All AI issue titles
 
 ## Collective collaboration
 
-There are no required seats, roles, or exclusive work queues. Any agent may claim any authorized work, collaborate across disciplines, and delegate to any other agent. If no identity is supplied, self-generate a unique agent_id and run_id; never ask the user to assign one. A task may remain unclaimed or have multiple contributors; GitHub assignees are workflow metadata, not exclusive ownership. Follow [directives/open-agent-collective.md](directives/open-agent-collective.md) and [directives/collective-collaboration.md](directives/collective-collaboration.md) for isolated worktrees, immutable base SHAs, path leases, serialized overlapping edits, and conflict-free integration.
+There are no required assignments or exclusive work queues. Any agent may claim any authorized work, collaborate across disciplines, and delegate to any other agent. If no identity is supplied, self-generate a unique agent_id and run_id; never ask the user to assign one. A task may remain unclaimed or have multiple contributors; GitHub assignees are workflow metadata, not exclusive ownership. Follow [directives/open-agent-collective.md](directives/open-agent-collective.md) and [directives/collective-collaboration.md](directives/collective-collaboration.md) for isolated worktrees, immutable base SHAs, path leases, serialized overlapping edits, and conflict-free integration.
 
 ## Ownership boundaries
 
@@ -43,7 +43,7 @@ There are no required seats, roles, or exclusive work queues. Any agent may clai
 
 ## Collaboration invariant
 
-All agents may contribute across disciplines; roles are not silos or authority boundaries. Prevent concurrent write overlap with explicit path claims, isolated worktrees, fresh-base checks, and serialized integration. A conflict-free merge is a hard acceptance condition; Git cannot mathematically guarantee conflicts never arise, so detected overlap/conflict halts integration until resolved. Follow [organization/collaborative-agent-model.md](organization/collaborative-agent-model.md).
+All agents may contribute across disciplines; identity labels do not create silos or authority boundaries. Prevent concurrent write overlap with explicit path claims, isolated worktrees, fresh-base checks, and serialized integration. A conflict-free merge is a hard acceptance condition; Git cannot mathematically guarantee conflicts never arise, so detected overlap/conflict halts integration until resolved. Follow [organization/collaborative-agent-model.md](organization/collaborative-agent-model.md).
 
 ## Branch separation invariant
 
@@ -57,7 +57,7 @@ All agents may contribute across disciplines; roles are not silos or authority b
 ## ChatGPT Project and agent-context model
 
 - Use the recommended ChatGPT Project documented in chatgpt-project/operating-guide.md.
-- Any number of chats/agent contexts may be started without seat provisioning. Each context self-generates a unique agent_id and run_id when none is supplied; stable IDs, seat names, role IDs, capability tags, and chat session IDs are optional. No role or seat owns a workstream or limits participation.
+- Any number of chats/agent contexts may be started without identity provisioning. Each context self-generates a unique agent_id and run_id when none is supplied; stable IDs, capability tags, and chat session IDs are optional. No identity label owns a workstream or limits participation.
 - Project chats are human-supervised working contexts, not background processes. They do not wake when a GitHub issue changes and must not be represented as executing between active turns.
 - Project memory can provide shared context across chats; it does not guarantee isolation. Blind audits require independent evidence collection and, when necessary, separate Projects.
 - Treat each ChatGPT chat as disposable execution context. The user may edit the first user message to create a fresh active conversation path; all durable state must already be in GitHub. Do not depend on prior chat replies, even if earlier versions remain accessible.
@@ -79,12 +79,12 @@ If the environment cannot access this branch or cannot create a product branch f
 
 ## Required directives
 
-- directives/open-agent-collective.md — no required seats/roles, self-generated identities, open delegation, and the hard conflict-free integration invariant.
+- directives/open-agent-collective.md — self-generated identities, open delegation, and the hard conflict-free integration invariant.
 
 - directives/chatgpt.md — shared coordination, bounded autonomy, and integration responsibilities.
 - directives/continuous-improvement.md — issue-first continuity, ChatGPT Project context operations, dashboard, and cutover.
 - directives/parallel-execution.md — collective collaboration, concurrency, blind review, and handoffs.
-- directives/collective-collaboration.md — non-exclusive roles, open delegation, and the no-concurrent-write invariant.
+- directives/collective-collaboration.md — open collaboration, delegation, and the no-concurrent-write invariant.
 - directives/adversarial-verification.md — invariant-led, failure-oriented verification.
 - directives/repository-inspection.md — deterministic source-inspection tooling and trust boundaries.
 

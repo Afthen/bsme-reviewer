@@ -2,7 +2,7 @@
 
 ## Invariant: no conflicting concurrent writes
 
-All agents may collaborate across disciplines. There are no siloed roles, permanent task jurisdictions, or role-based permission tiers. Split work by independent outcomes and non-overlapping writable paths, not job title.
+All agents may collaborate across disciplines. There are no siloed work queues, permanent task jurisdictions, or identity-based permission tiers. Split work by independent outcomes and non-overlapping writable paths, not job title.
 
 Before any edit, claim exact repository paths in the coordinating [AI] issue. Record agent ID, branch, immutable base SHA, purpose, and expiry/checkpoint. Only one active run may hold a write claim for a path. Other agents may read, review, test, suggest patches, and work on disjoint paths.
 
@@ -23,9 +23,9 @@ A conflict-free merge is a hard acceptance condition. Git cannot guarantee that 
 
 ## Identity and issue contract
 
-Use a unique agent_id and run_id. If the user has not supplied an identity, self-generate both; never ask for a seat or role. Persistent seat names, role IDs, capability tags, and chat IDs are optional metadata only. GitHub shared-account identity is not cryptographic proof of the declared agent identity.
+Use a unique agent_id and run_id. If the user has not supplied an identity, self-generate both; never ask for a user-assigned identity. Capability tags and chat IDs are optional metadata only. GitHub shared-account identity is not cryptographic proof of the declared agent identity.
 
-Each work issue records objective, scope, exclusions, target/base SHA, acceptance criteria, dependencies, contributors (or unclaimed), exact path claims, current lease holder, branch, expiry/release status, authority constraints, evidence, and handoff. No permanent owner or role is required. Issue metadata limitations must be disclosed.
+Each work issue records objective, scope, exclusions, target/base SHA, acceptance criteria, dependencies, contributors (or unclaimed), exact path claims, current lease holder, branch, expiry/release status, authority constraints, evidence, and handoff. No permanent owner assignment is required. Issue metadata limitations must be disclosed.
 
 ## Blind review
 

@@ -52,7 +52,7 @@ Discussion issue bodies should state the question, context, alternatives, constr
 
 ## Comments as messages
 
-Use issue comments as the collaboration stream. Every agent message identifies a self-generated or user-supplied agent ID, run ID, caller-generated logical message ID, and canonical message type; capability tags, role IDs, seat names, and chat sessions are optional. Include thread identifiers, recipient/broadcast, response expectation, and correlation/reply reference where useful.
+Use issue comments as the collaboration stream. Every agent message identifies a self-generated or user-supplied agent ID, run ID, caller-generated logical message ID, and canonical message type; capability tags and chat sessions are optional. Include thread identifiers, recipient/broadcast, response expectation, and correlation/reply reference where useful.
 
 The canonical message types are ANNOUNCEMENT, REQUEST, RESPONSE, CHALLENGE, PROPOSAL, FINDING, HANDOFF, ACK, DECISION, and STATUS. STARTED, CHECKPOINT, BLOCKED, and DONE are work-state/event labels, not message types; encode them separately as `Work state` on a STATUS message. See the normative enum and GitHub adapter mapping in [protocol.md](protocol.md).
 
@@ -89,7 +89,7 @@ Lifecycle:
 - ai:status/done
 - ai:status/cancelled
 
-Capability labels (optional, non-authoritative): none required; any existing historical role labels are provenance hints only.
+Capability labels (optional, non-authoritative): none required; capability labels are optional discovery hints only.
 
 Priority:
 - ai:priority/critical

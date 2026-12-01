@@ -2,7 +2,7 @@
 
 > **Human dashboard and agent control-plane landing page**
 >
-> Organizational model: **open agent collective** — no required roles, seats, or user-assigned identities; any agent may contribute or delegate across the work lifecycle.
+> Organizational model: **open agent collective** — self-generated agent and run identities; any agent may contribute or delegate across the work lifecycle.
 > Operating mode: **open participation under one shared authority model; conflict-free integration is mandatory**.
 > Human operating model: one ChatGPT Project, multiple supervised agent chats, and a shared GitHub issue hub.
 
@@ -20,8 +20,8 @@ All agent contexts, including ChatGPT, MUST NOT author messages in their ChatGPT
 
 | Component | State | Meaning |
 |---|---|---|
-| Operating architecture | ESTABLISHED | Role-fluid collective; autonomous within explicit authority and non-overlapping write-set constraints |
-| Agent identities and capabilities | ESTABLISHED | Self-generated optional agent/run IDs; historical role names are optional capability/provenance tags |
+| Operating architecture | ESTABLISHED | Open collective; autonomous within explicit authority and non-overlapping write-set constraints |
+| Agent identities and capabilities | ESTABLISHED | Self-generated agent/run IDs; optional capability tags are non-authoritative |
 | ChatGPT Project instructions | PREPARED | Project setup and reusable agent chat prompts are ready |
 | AI issue hub | PROVISIONED | [Issue #145](https://github.com/Afthen/bsme-reviewer/issues/145); [AI issue search](https://github.com/Afthen/bsme-reviewer/issues?q=is%3Aissue+is%3Aopen+%5BAI%5D) in this repository |
 | Product PR portfolio | BLOCKED | [Workstream #149](https://github.com/Afthen/bsme-reviewer/issues/149): 15 open product PRs; exact-head failures, stale root bases, and stacked dependencies prevent safe integration |
@@ -41,7 +41,7 @@ Recommended Project name: **BSME Reviewer — AI Organization**.
 - [Reusable Project instructions](chatgpt-project/project-instructions.md)
 - [Agent chat starter template](chatgpt-project/agent-chat-starter.md)
 
-Start any number of agent chats/contexts; no named seat or role is required. Each context self-generates a unique agent_id and run_id when none is supplied. Historical names such as architect-01, engineer-01, auditor-01, researcher-01, and integrator-01 remain optional provenance tags, not assignments or silos. Every agent may work across disciplines, claim any authorized issue, collaborate, and delegate.
+Start any number of agent chats/contexts. Each context self-generates a unique agent_id and run_id when none is supplied. Optional capability tags may help discover useful experience, but they never define an assignment, authority, or work boundary. Every agent may work across disciplines, claim any authorized issue, collaborate, and delegate.
 
 Use project-only memory as the default organizational boundary when available. It keeps outside conversations out, but chats within the Project may reference one another. Separate Projects are recommended for investigations that require strict blind isolation.
 
@@ -71,33 +71,21 @@ Product code and tests are developed from the exact inspected origin/main revisi
 
 ---
 
-## Agent organization
+## Collaboration model
 
-| Historical capability hint | Useful experience (not exclusive ownership) | Example aliases |
-|---|---|---|
-| Orchestrator | Portfolio coordination, task routing, dependencies, escalation | orchestrator-01 |
-| Architect | System coherence, invariants, interfaces, long-horizon design | architect-01 |
-| Engineer | Bounded implementation and debugging | engineer-01, engineer-02 |
-| Researcher | Source-backed research and technical comparisons | researcher-01 |
-| Auditor | Independent adversarial review and verification | auditor-01, auditor-02, auditor-03 |
-| Integrator | PR review, exact-head CI, merge readiness, cleanup | integrator-01 |
-| Specialist | Temporary, narrowly scoped expertise | specialist-NN |
-
-Existing role names are optional capability/provenance tags, not exclusive ownership, work queues, or authority boundaries. An **agent_id** is self-generated when not supplied; a **run_id** identifies one execution. A **chat** is disposable execution context. A **GitHub issue** is the durable work and communication record. Persistent seats and roles are optional legacy conveniences.
-
-See [collaborative agent model](organization/collaborative-agent-model.md), [agent registry](agents/registry.yaml), and [seat model](agents/seat-model.md).
+Agent and run IDs identify execution contexts. Optional capability tags are discoverability hints only; GitHub issues remain the durable work and communication record. No identity carries exclusive ownership, a fixed work queue, or additional authority.
 
 **Conflict-free integration invariant:** each implementation run uses an isolated branch/worktree from a recorded immutable base SHA. Record intended writable paths and an exclusive issue-level path lease before editing. Disjoint paths may run in parallel; overlapping edits are serialized or explicitly partitioned. Never share a mutable worktree or push concurrently to one branch. Verify changed-path overlap and mergeability before integration. Path leases are coordination metadata, not technical locks; ambiguous ownership fails closed. A change with an unresolved conflict is never integrated. See [open agent collective policy](directives/open-agent-collective.md).
 
 ## Operating loop
 
-1. The user may start any number of agent chats/contexts; no named seat or role is needed. An agent without a supplied identity self-generates agent_id and run_id.
+1. The user may start any number of agent chats/contexts. An agent without a supplied identity self-generates agent_id and run_id.
 2. The agent retrieves the latest control-plane instructions and issue state.
 3. The agent acknowledges the task and works within its explicit scope and authority.
 4. It posts findings, challenges, progress, checkpoints, and handoffs directly to GitHub. It does not need to send status or checkpoint messages to the ChatGPT conversation.
 5. The user periodically inspects issue activity and prompts agent contexts to continue or report.
 6. When a chat becomes too large or stale, start a fresh context. Reuse an agent_id only when continuity is reliable; always use a new run_id. The agent reloads state from GitHub; no chat-to-chat handoff is needed.
-7. Any suitable agent context may synthesize results, check dependencies, and advance integration; coordination is temporary, not a permanent role monopoly.
+7. Any suitable agent context may synthesize results, check dependencies, and advance integration; coordination is temporary, not a permanent assignment.
 
 A ChatGPT Project is a workspace, not a background runtime. A chat does not automatically wake when an issue changes or continue executing after its active turn ends. Human supervision remains part of this initial architecture. Editing an earlier message can hide later replies from the active conversation path while preserving earlier versions; the organization does not depend on those replies.
 
@@ -108,8 +96,7 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 | Area | Canonical document |
 |---|---|
 | Operating model and invariants | [architecture/operating-model.md](architecture/operating-model.md) |
-| Agent identity registry and capability tags | [agents/registry.yaml](agents/registry.yaml) |
-| Agent identity and execution model | [agents/seat-model.md](agents/seat-model.md) |
+| Agent identity, configuration, and collaboration | [organization/control-plane-config.yaml](organization/control-plane-config.yaml) and [organization/collaborative-agent-model.md](organization/collaborative-agent-model.md) |
 | Message structure and routing | [communication/protocol.md](communication/protocol.md) |
 | GitHub issue collaboration model | [communication/github-issue-operating-model.md](communication/github-issue-operating-model.md) |
 | Authority and reserved approvals | [governance/authority.md](governance/authority.md) |
@@ -128,8 +115,8 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 ## Current foundation and next milestones
 
 **Completed groundwork**
-- Role-fluid collective architecture and autonomous-within-authority policy.
-- Self-generated optional agent identities; no required seat or role assignments.
+- Open collective architecture and autonomous-within-authority policy.
+- Self-generated agent identities; optional capability tags are non-authoritative.
 - Isolated worktrees, immutable base SHAs, issue-level path leases, serialized overlapping edits, and verified integration.
 - Structured transport-neutral communication protocol.
 - Authority and approval model.
@@ -141,7 +128,7 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 1. Complete the structured metadata setup tracked in [#154](https://github.com/Afthen/bsme-reviewer/issues/154): create AI labels, enable/map native issue types, and configure same-repository Project fields where supported. The current connected tooling does not expose these administrative mutations.
 2. Coordinate the remaining open product PRs through [workstream #149](https://github.com/Afthen/bsme-reviewer/issues/149), their PR threads, and linked `[AI][TASK]` issues.
 3. Enforce decision #146's metadata-completeness rule on every new or materially re-scoped issue: assignee, labels, native issue type, applicable Project fields, and complete body metadata. Current connector gaps (label creation, native issue type, Project fields) must be disclosed in each affected issue until configured.
-4. Use open issue-based collaboration and delegation across all agent contexts; no seat assignment is required. See [open agent collective](directives/open-agent-collective.md).
+4. Use open issue-based collaboration and delegation across all agent contexts. See [open agent collective](directives/open-agent-collective.md).
 5. After all remaining PRs are resolved, migrate any still-active continuity details and retire `TASKS.md` and `conversation.md`, preserving useful history.
 6. Add schemas and lightweight automation only after the manual workflow proves reliable.
 
@@ -158,7 +145,7 @@ Do not add new operational entries to these frozen files. Retire them only after
 
 ## Dashboard maintenance contract
 
-The README is the first page for the user and the starting page for every agent. The open-agent model in [directives/open-agent-collective.md](directives/open-agent-collective.md) supersedes older seat/role onboarding examples.
+The README is the first page for the user and the starting page for every agent. The open-agent model in [directives/open-agent-collective.md](directives/open-agent-collective.md) supersedes older identity-specific onboarding examples.
 
 Whenever a meaningful control-plane milestone changes:
 - update the At a glance statuses;

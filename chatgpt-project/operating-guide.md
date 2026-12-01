@@ -2,7 +2,7 @@
 
 ## Core operating decision
 
-A ChatGPT Project is a human-operated workspace that may contain any number of agent chats. Chats do not require named seats or role assignments. Each chat is a **disposable execution surface**, not an organizational memory store.
+A ChatGPT Project is a human-operated workspace that may contain any number of agent chats. Chats do not require preassigned identities. Each chat is a **disposable execution surface**, not an organizational memory store.
 
 The entire durable state of the agent organization lives in GitHub:
 - Issues and issue comments contain assignments, progress, findings, decisions, requests, and handoffs.
@@ -36,17 +36,16 @@ Enable the GitHub app/connector in the Project chats where available, with permi
 ## Identity hierarchy
 
 - **Agent ID:** unique context identity; self-generated if not supplied.
-- **Role/capability tags and historical seat names:** optional provenance hints only.
+- **Capability tags:** optional discoverability hints only.
 - **Chat:** disposable execution surface.
 - **Run ID:** unique bounded execution attempt, self-generated at startup.
 - **Issue ID:** durable work/communication record.
-
-Historical seat names remain optional provenance hints only. Any agent context may work across disciplines, claim any authorized task, collaborate, review, and delegate. An issue may remain unclaimed or have multiple contributors; no single directly responsible seat is required. A reusable agent_id is optional and is distinct from the conversation ID.
+ Any agent context may work across disciplines, claim any authorized task, collaborate, review, and delegate. An issue may remain unclaimed or have multiple contributors; no single directly responsible agent is required. A reusable agent_id is optional and is distinct from the conversation ID.
 
 ## Starting an agent context
 
-1. Create as many chats as needed; no seat provisioning is required.
-2. The agent self-generates agent_id and run_id if none are supplied. Do not ask the user to assign an identity or role.
+1. Create as many chats as needed; no identity provisioning is required.
+2. The agent self-generates agent_id and run_id if none are supplied. Do not ask the user to assign an identity.
 3. Optionally give the chat a descriptive title and include the task pointer in the bootstrap message. Use the [AI]-prefixed issue URL in Afthen/bsme-reviewer; issue #145 is the hub/index.
 4. Retrieve the current AI control-plane branch and reconstruct the assignment from its authoritative sources: the assigned [AI] issue and its latest comments, linked dependencies, and the most recent linked handoff/checkpoint. Verify the referenced source revisions before relying on prior findings. If the issue hub is inaccessible, do not fall back to TASKS.md, conversation.md, a ChatGPT chat, or another transport. Stop issue-dependent execution until the authorized GitHub issue channel is available again.
 5. Post a STATUS message with `Work state: started` and all operational messages directly to the assigned [AI] issue, using the canonical envelope in `communication/issue-comment-template.md`. Do not use STARTED as a message type.
@@ -84,7 +83,7 @@ For blind parallel audits:
 
 ## Human supervision
 
-The user may start as many agent contexts as desired. Any agent may inspect the [AI]-prefixed issue hub, claim suitable work, collaborate, and delegate; no central seat assignment is needed. A chat does not wake automatically when an issue changes, monitor GitHub, or continue executing between active turns. The current architecture is human-activated, not a background agent runtime.
+The user may start as many agent contexts as desired. Any agent may inspect the [AI]-prefixed issue hub, claim suitable work, collaborate, and delegate; no central assignment is needed. A chat does not wake automatically when an issue changes, monitor GitHub, or continue executing between active turns. The current architecture is human-activated, not a background agent runtime.
 
 The dashboard and issue board—not chat transcripts—are the user's operational cockpit.
 
