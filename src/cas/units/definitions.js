@@ -10,18 +10,33 @@ import { DIMENSIONS } from "../../core/dimensions.js";
 export { DIMENSIONS };
 
 export const PREFIXES = Object.freeze({
-  "p": { name: "pico", scale: 1e-12 },
-  "n": { name: "nano", scale: 1e-9 },
-  "u": { name: "micro", scale: 1e-6 },
-  "m": { name: "milli", scale: 1e-3 },
-  "c": { name: "centi", scale: 1e-2 },
-  "d": { name: "deci", scale: 1e-1 },
-  "k": { name: "kilo", scale: 1e3 },
+  "Q": { name: "quetta", scale: 1e30 },
+  "R": { name: "ronna", scale: 1e27 },
+  "Y": { name: "yotta", scale: 1e24 },
+  "Z": { name: "zetta", scale: 1e21 },
+  "E": { name: "exa", scale: 1e18 },
+  "P": { name: "peta", scale: 1e15 },
+  "T": { name: "tera", scale: 1e12 },
+  "G": { name: "giga", scale: 1e9 },
   "M": { name: "mega", scale: 1e6 },
-  "G": { name: "giga", scale: 1e9 }
+  "k": { name: "kilo", scale: 1e3 },
+  "h": { name: "hecto", scale: 1e2 },
+  "da": { name: "deca", scale: 1e1 },
+  "d": { name: "deci", scale: 1e-1 },
+  "c": { name: "centi", scale: 1e-2 },
+  "m": { name: "milli", scale: 1e-3 },
+  "u": { name: "micro", scale: 1e-6, symbol: "µ" },
+  "n": { name: "nano", scale: 1e-9 },
+  "p": { name: "pico", scale: 1e-12 },
+  "f": { name: "femto", scale: 1e-15 },
+  "a": { name: "atto", scale: 1e-18 },
+  "z": { name: "zepto", scale: 1e-21 },
+  "y": { name: "yocto", scale: 1e-24 },
+  "r": { name: "ronto", scale: 1e-27 },
+  "q": { name: "quecto", scale: 1e-30 }
 });
 export const PREFIX_SYMBOLS = Object.freeze(
-  Object.fromEntries(Object.entries(PREFIXES).map(([symbol, meta]) => [meta.name, symbol]))
+  Object.fromEntries(Object.entries(PREFIXES).map(([symbol, meta]) => [meta.name, meta.symbol || symbol]))
 );
 
 /**
@@ -34,8 +49,10 @@ const RAW_BASE_UNITS = {
   "pound_mass":     { baseScale: 0.45359237, symbol: "lb_m", aliases: [{ token: "lb", dimensions: [DIMENSIONS.MASS, DIMENSIONS.MASS_FLOW, DIMENSIONS.DENSITY, DIMENSIONS.SPECIFIC_ENERGY, DIMENSIONS.SPECIFIC_CONSUMPTION] }, "lbm", { token: "klbm", prefix: "kilo" }, { token: "klb_m", prefix: "kilo" }], prefixes: "k", texRender: { mode: "subscript-text", symbol: "lb", subscript: "m" }, dimMap: { M: 1 }, forceCompanion: "pound_force" },
   "pound_force":    { baseScale: 0.45359237 * 9.80665, symbol: "lb_f", aliases: ["lb", "lbf", { token: "kip", prefix: "kilo" }, { token: "kips", prefix: "kilo" }, { token: "klb", prefix: "kilo" }, { token: "klbf", prefix: "kilo" }, { token: "klb_f", prefix: "kilo" }], prefixes: "k", texRender: { mode: "subscript-text", symbol: "lb", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "pound_mass", forceBridge: { lengthUnit: "foot", alternateLengthUnits: ["inch"] } },
   "grain":          { baseScale: 0.45359237 / 7000, symbol: "gr", aliases: ["grain", "grn"], dimMap: { M: 1 } },
-  "kilogram_force": { baseScale: 9.80665, symbol: "kg_f", aliases: ["kgf"], texRender: { mode: "subscript-text", symbol: "kg", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", massCompanionPrefix: "kilo", forceBridge: { lengthUnit: "meter" } },
+  "kilogram_force": { baseScale: 9.80665, symbol: "kg_f", aliases: ["kgf", "kp"], texRender: { mode: "subscript-text", symbol: "kg", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", massCompanionPrefix: "kilo", forceBridge: { lengthUnit: "meter" } },
   "newton":         { baseScale: 1.0, symbol: "N", prefixes: "mkMG", dimMap: { M: 1, L: 1, T: -2 }, decompositions: [{ unit: "kg*m/s^2", rank: 3 }] },
+  "dyne":           { baseScale: 1e-5, symbol: "dyn", aliases: ["dyne", "dynes"], dimMap: { M: 1, L: 1, T: -2 } },
+  "poundal":        { baseScale: 0.45359237 * 0.3048, symbol: "pdl", aliases: ["poundal", "poundals"], dimMap: { M: 1, L: 1, T: -2 } },
   "meter":          { baseScale: 1.0, symbol: "m", prefixes: "pnumckdMG", dimMap: { L: 1 } },
   "second":         { baseScale: 1.0, symbol: "s", prefixes: "munp", dimMap: { T: 1 } },
   "percent":        { baseScale: 0.01, symbol: "%", texRender: { mode: "escaped-text" }, dimMap: { Pct: 1 } },
@@ -60,7 +77,7 @@ const RAW_BASE_UNITS = {
     { unit: "kJ/s", sourcePrefix: "kilo", rank: 10 },
     { unit: "J/s", fallback: true, rank: 1 }
   ] },
-  "Pascal":         { baseScale: 1.0, symbol: "Pa", prefixes: "mkMG", dimMap: { M: 1, L: -1, T: -2 }, decompositions: [
+  "Pascal":         { baseScale: 1.0, symbol: "Pa", prefixes: ["q", "r", "y", "z", "a", "f", "p", "n", "u", "m", "c", "d", "da", "h", "k", "M", "G", "T", "P", "E", "Z", "Y", "R", "Q"], aliases: [{ token: "hectopascal", prefix: "hecto" }, { token: "hectopascals", prefix: "hecto" }], dimMap: { M: 1, L: -1, T: -2 }, decompositions: [
     { unit: "N/m^2", sourcePrefix: null, rank: 10 },
     { unit: "kN/m^2", sourcePrefix: "kilo", rank: 10 },
     { unit: "N/mm^2", sourcePrefix: "mega", rank: 10 },
@@ -88,6 +105,29 @@ const RAW_BASE_UNITS = {
   "boiler_horsepower": { baseScale: 9810.555444444445, symbol: "boiler_hp", aliases: ["boilerhp"], texRender: { mode: "subscript-text", symbol: "boiler", subscript: "hp" }, dimMap: { M: 1, L: 2, T: -3 } },
   "kWh":            { baseScale: 3600000.0, symbol: "kWh", dimMap: { M: 1, L: 2, T: -2 }, decompositions: [{ unit: "kJ", rank: 3 }] },
   "bar":            { baseScale: 100000.0, symbol: "bar", prefixes: "mk", dimMap: { M: 1, L: -1, T: -2 }, decompositions: [{ unit: "kN/m^2", rank: 4 }] },
+  // NIST SP 811 Appendix B.9 / NIST Handbook 133 pressure standards.
+  // Manometer factors are published conventional values, not exact constants;
+  // the reference temperature is part of the unit identity.
+  "standard_atmosphere": { baseScale: 101325, symbol: "atm", aliases: ["standard_atmosphere"], dimMap: { M: 1, L: -1, T: -2 } },
+  "technical_atmosphere": { baseScale: 98066.5, symbol: "at", aliases: ["technical_atmosphere"], dimMap: { M: 1, L: -1, T: -2 } },
+  "torr":           { baseScale: 101325 / 760, symbol: "Torr", aliases: ["torr"], dimMap: { M: 1, L: -1, T: -2 } },
+  "millimeter_mercury": { baseScale: 133.3224, symbol: "mmHg", aliases: ["mm_Hg", "millimeter_of_mercury"], dimMap: { M: 1, L: -1, T: -2 } },
+  "centimeter_mercury_0C": { baseScale: 1333.22, symbol: "cmHg_0C", aliases: ["cmHg0C"], dimMap: { M: 1, L: -1, T: -2 } },
+  "centimeter_mercury_conventional": { baseScale: 1333.224, symbol: "cmHg", aliases: ["cmHg_conventional"], dimMap: { M: 1, L: -1, T: -2 } },
+  "foot_mercury_conventional": { baseScale: 40636.66, symbol: "ftHg", aliases: ["ftHg_conventional"], dimMap: { M: 1, L: -1, T: -2 } },
+  "inch_mercury_32F": { baseScale: 3386.38, symbol: "inHg_32F", aliases: ["inHg32F"], dimMap: { M: 1, L: -1, T: -2 } },
+  "inch_mercury_60F": { baseScale: 3376.85, symbol: "inHg_60F", aliases: ["inHg60F"], dimMap: { M: 1, L: -1, T: -2 } },
+  "inch_mercury_conventional": { baseScale: 3386.389, symbol: "inHg", aliases: ["inHg_conventional"], dimMap: { M: 1, L: -1, T: -2 } },
+  "millimeter_water_4C": { baseScale: 9.80638, symbol: "mmH2O_4C", aliases: ["mmH2O4C", "mmAq4C"], dimMap: { M: 1, L: -1, T: -2 } },
+  "millimeter_water_conventional": { baseScale: 9.80665, symbol: "mmH2O", aliases: ["mmH2O_conventional", "mmWC", "mmWG", "mmWS", "mmAq"], dimMap: { M: 1, L: -1, T: -2 } },
+  "centimeter_water_4C": { baseScale: 98.0638, symbol: "cmH2O_4C", aliases: ["cmH2O4C", "cmAq4C"], dimMap: { M: 1, L: -1, T: -2 } },
+  "centimeter_water_conventional": { baseScale: 98.0665, symbol: "cmH2O", aliases: ["cmH2O_conventional", "cmWC", "cmWG", "cmWS", "cmAq"], dimMap: { M: 1, L: -1, T: -2 } },
+  "inch_water_39_2F": { baseScale: 249.082, symbol: "inH2O_39_2F", aliases: ["inH2O4C", "inWC4C", "inAq4C"], dimMap: { M: 1, L: -1, T: -2 } },
+  "inch_water_60F": { baseScale: 248.84, symbol: "inH2O_60F", aliases: ["inWC60F", "inAq60F"], dimMap: { M: 1, L: -1, T: -2 } },
+  "inch_water_conventional": { baseScale: 249.0889, symbol: "inH2O", aliases: ["inH2O_conventional", "inWC", "inWG", "inWS", "inAq"], dimMap: { M: 1, L: -1, T: -2 } },
+  "foot_water_39_2F": { baseScale: 2988.98, symbol: "ftH2O_39_2F", aliases: ["ftH2O4C", "ftWC4C"], dimMap: { M: 1, L: -1, T: -2 } },
+  "foot_water_conventional": { baseScale: 2989.067, symbol: "ftH2O", aliases: ["ftH2O_conventional", "ftWC", "ftWG", "ftWS"], dimMap: { M: 1, L: -1, T: -2 } },
+  "meter_water_conventional": { baseScale: 9806.65, symbol: "mH2O", aliases: ["mH2O_conventional", "mWC", "mWG", "mWS", "mAq"], dimMap: { M: 1, L: -1, T: -2 } },
   "litre":          { baseScale: 0.001, symbol: "L", prefixes: "mcd", dimMap: { L: 3 } },
   "gallon":         { baseScale: 0.003785411784, symbol: "gal", dimMap: { L: 3 } },
   // US liquid quart: exactly one quarter of the registered US liquid gallon.
@@ -261,7 +301,13 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "MPa", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "N/mm^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "Pa", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
-      { unit: "N/m^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+      { unit: "N/m^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kg_f/cm^2", tokens: 3, roles: ["picker", "factor"] },
+      { unit: "kg_f/m^2", tokens: 3, roles: ["picker", "factor"] },
+      { unit: "kg_f/mm^2", tokens: 3, roles: ["picker", "factor"] },
+      { unit: "g_f/cm^2", tokens: 3, roles: ["picker", "factor"] },
+      { unit: "dyn/cm^2", tokens: 3, roles: ["picker", "factor"] },
+      { unit: "pdl/ft^2", tokens: 3, roles: ["picker", "factor"] }
     ])
   }),
   Object.freeze({
