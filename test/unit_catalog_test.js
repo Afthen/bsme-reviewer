@@ -655,3 +655,49 @@ test("dynamic and kinematic viscosity have distinct dimensions and source-define
 
   assert.throws(() => convertUnitValue(1, "cP", "cSt"), /dimension|unit/i);
 });
+
+
+test("NIST volume and capacity units preserve U.S., Imperial, dry, liquid, and survey-foot distinctions", () => {
+  const conversions = [
+    ["gal", "L", 3.785411784],
+    ["qt", "L", 0.946352946],
+    ["imp_gal", "L", 4.54609],
+    ["bbl", "m^3", 0.158987294928],
+    ["bu", "m^3", 0.03523907016688],
+    ["cord", "m^3", 3.624556363776],
+    ["in^3", "m^3", 0.000016387064],
+    ["yd^3", "m^3", 0.764554857984],
+    ["mi^3", "m^3", 4168181825.44058],
+    ["cup", "m^3", 0.0002365882365],
+    ["fl_oz", "m^3", 0.0000295735295625],
+    ["imp_fl_oz", "m^3", 0.0000284130625],
+    ["us_gi", "m^3", 0.00011829411825],
+    ["imp_gi", "m^3", 0.0001420653125],
+    ["pk", "m^3", 0.00880976754172],
+    ["dry_pt", "m^3", 0.0005506104713575],
+    ["liq_pt", "m^3", 0.000473176473],
+    ["dry_qt", "m^3", 0.001101220942715],
+    ["st", "m^3", 1],
+    ["tbsp", "m^3", 0.00001478676478125],
+    ["tsp", "m^3", 0.00000492892159375],
+    ["ton_reg", "m^3", 2.8316846592],
+    ["acre_ft", "m^3", 1233.4892384681489],
+    ["acre", "m^2", 4046.8726098742513],
+    ["ftUS", "m", 0.3048006096012192],
+    ["mi", "m", 1609.344],
+    ["nmi", "m", 1852]
+  ];
+  for (const [from, to, expected] of conversions) {
+    assert.ok(isRegisteredUnitChoice(from), `${from} must be selectable`);
+    const actual = convertUnitValue(1, from, to);
+    assert.ok(Math.abs(actual - expected) <= Math.max(1e-10, Math.abs(expected) * 1e-7),
+      `1 ${from} should convert to ${expected} ${to}, received ${actual}`);
+  }
+
+  assert.equal(convertUnitValue(1, "bbl", "gal"), 42);
+  assert.equal(convertUnitValue(1, "cord", "ft^3"), 128);
+  assert.equal(convertUnitValue(1, "bu", "pk"), 4);
+  assert.equal(convertUnitValue(1, "dry_qt", "dry_pt"), 2);
+  assert.equal(convertUnitValue(1, "liq_pt", "qt"), 0.5);
+  assert.ok(Math.abs(convertUnitValue(1, "acre_ft", "acre*ftUS") - 1) < 1e-10);
+});

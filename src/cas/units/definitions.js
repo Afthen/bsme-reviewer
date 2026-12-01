@@ -106,6 +106,10 @@ const RAW_BASE_UNITS = {
   "foot":           { baseScale: 0.3048, symbol: "ft", dimMap: { L: 1 } },
   "fathom":         { baseScale: 1.8288, symbol: "ftm", aliases: ["fathom", "fathoms"], dimMap: { L: 1 } },
   "yard":           { baseScale: 0.9144, symbol: "yd", dimMap: { L: 1 } },
+  "mile":           { baseScale: 1609.344, symbol: "mi", aliases: ["mile"], dimMap: { L: 1 } },
+  "nautical_mile":  { baseScale: 1852, symbol: "nmi", aliases: ["nautical_mile"], dimMap: { L: 1 } },
+  // U.S. survey foot retained for legacy land-area and acre-foot definitions.
+  "survey_foot":    { baseScale: 0.3048006096012192, symbol: "ftUS", aliases: ["survey_foot", "us_survey_foot"], dimMap: { L: 1 } },
   "horsepower":     { baseScale: 745.6998715822702, symbol: "hp", dimMap: { M: 1, L: 2, T: -3 }, decompositions: [
     { unit: "Btu/min", when: { peerHasAnyBase: ["Btu"] }, rank: 10 },
     { unit: "kJ/s", when: { peerHasDimension: { M: 1, L: 2, T: -2 } }, rank: 5 },
@@ -138,9 +142,30 @@ const RAW_BASE_UNITS = {
   "foot_water_conventional": { baseScale: 2989.067, symbol: "ftH2O", aliases: ["ftH2O_conventional", "ftWC", "ftWG", "ftWS"], dimMap: { M: 1, L: -1, T: -2 } },
   "meter_water_conventional": { baseScale: 9806.65, symbol: "mH2O", aliases: ["mH2O_conventional", "mWC", "mWG", "mWS", "mAq"], dimMap: { M: 1, L: -1, T: -2 } },
   "litre":          { baseScale: 0.001, symbol: "L", prefixes: "mcd", dimMap: { L: 3 } },
-  "gallon":         { baseScale: 0.003785411784, symbol: "gal", dimMap: { L: 3 } },
+  "gallon":         { baseScale: 0.003785411784, symbol: "gal", aliases: ["us_gal", "gallon_us"], dimMap: { L: 3 } },
   // US liquid quart: exactly one quarter of the registered US liquid gallon.
-  "quart":           { baseScale: 0.003785411784 / 4, symbol: "qt", aliases: ["quart", "quarts"], dimMap: { L: 3 } },
+  "quart":           { baseScale: 0.003785411784 / 4, symbol: "qt", aliases: ["quart", "quarts", "liq_qt", "qt_liq"], dimMap: { L: 3 } },
+  // NIST SP 811 Appendix B.9, Volume (includes Capacity); ambiguous U.S./Imperial
+  // forms receive distinct symbols so the same bare token cannot silently change scale.
+  "acre":           { baseScale: 4046.8726098742513, symbol: "acre", aliases: ["acre"], dimMap: { L: 2 } },
+  "acre_foot":      { baseScale: 1233.4892384681489, symbol: "acre_ft", aliases: ["acre_foot"], dimMap: { L: 3 } },
+  "petroleum_barrel": { baseScale: 0.158987294928, symbol: "bbl", aliases: ["petroleum_barrel", "barrel_42_us_gal"], dimMap: { L: 3 } },
+  "bushel_us":      { baseScale: 0.03523907016688, symbol: "bu", aliases: ["bushel_us"], dimMap: { L: 3 } },
+  "cord":           { baseScale: 3.624556363776, symbol: "cord", aliases: ["cord"], dimMap: { L: 3 } },
+  "cup_us":         { baseScale: 0.0002365882365, symbol: "cup", aliases: ["cup_us"], dimMap: { L: 3 } },
+  "fluid_ounce_us": { baseScale: 0.0000295735295625, symbol: "fl_oz", aliases: ["us_fl_oz"], dimMap: { L: 3 } },
+  "gallon_imperial": { baseScale: 0.00454609, symbol: "imp_gal", aliases: ["imperial_gallon", "uk_gallon"], dimMap: { L: 3 } },
+  "gill_imperial":  { baseScale: 0.0001420653125, symbol: "imp_gi", aliases: ["imperial_gill", "uk_gill"], dimMap: { L: 3 } },
+  "gill_us":        { baseScale: 0.00011829411825, symbol: "us_gi", aliases: ["us_gill"], dimMap: { L: 3 } },
+  "fluid_ounce_imperial": { baseScale: 0.0000284130625, symbol: "imp_fl_oz", aliases: ["imperial_fl_oz", "uk_fl_oz"], dimMap: { L: 3 } },
+  "peck_us":        { baseScale: 0.00880976754172, symbol: "pk", aliases: ["peck_us"], dimMap: { L: 3 } },
+  "pint_us_dry":    { baseScale: 0.0005506104713575, symbol: "dry_pt", aliases: ["us_dry_pint"], dimMap: { L: 3 } },
+  "pint_us_liquid": { baseScale: 0.000473176473, symbol: "liq_pt", aliases: ["us_liquid_pint"], dimMap: { L: 3 } },
+  "quart_us_dry":   { baseScale: 0.001101220942715, symbol: "dry_qt", aliases: ["us_dry_quart"], dimMap: { L: 3 } },
+  "stere":          { baseScale: 1, symbol: "st", aliases: ["stere"], dimMap: { L: 3 } },
+  "tablespoon":     { baseScale: 0.00001478676478125, symbol: "tbsp", aliases: ["tablespoon"], dimMap: { L: 3 } },
+  "teaspoon":       { baseScale: 0.00000492892159375, symbol: "tsp", aliases: ["teaspoon"], dimMap: { L: 3 } },
+  "ton_register":   { baseScale: 2.8316846592, symbol: "ton_reg", aliases: ["register_ton"], dimMap: { L: 3 } },
   "rpm":            { baseScale: (2 * Math.PI) / 60, symbol: "rpm", dimMap: { T: -1 }, quantityKind: "cyclic-frequency", reciprocalBridge: { partnerDimension: { T: 1 } }, decompositions: [{ unit: "rev/min", rank: 3 }] },
   "hertz":          { baseScale: 2 * Math.PI, symbol: "Hz", prefixes: SI_PREFIX_CODES, dimMap: { T: -1 }, quantityKind: "cyclic-frequency", reciprocalBridge: { partnerDimension: { T: 1 } } },
   // BIPM SI Brochure 9th ed., version 4.01 (June 2026): SI electrical, magnetic, luminous and radiological units.
@@ -460,7 +485,8 @@ const UNIT_FORM_PROFILES = Object.freeze([
     dimension: DIMENSIONS.VOLUME,
     units: Object.freeze([
       { unit: "m^3", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
-      { unit: "L", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+      { unit: "L", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "mL", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
   }),
   Object.freeze({
@@ -517,7 +543,10 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "in", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "ft", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "yd", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
-      { unit: "ftm", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+      { unit: "ftm", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "mi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "nmi", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "ftUS", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
   }),
   Object.freeze({
@@ -525,7 +554,8 @@ const UNIT_FORM_PROFILES = Object.freeze([
     dimension: DIMENSIONS.AREA,
     units: Object.freeze([
       { unit: "in^2", tokens: 1 },
-      { unit: "ft^2", tokens: 1 }
+      { unit: "ft^2", tokens: 1 },
+      { unit: "acre", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
   }),
   Object.freeze({
@@ -684,7 +714,29 @@ const UNIT_FORM_PROFILES = Object.freeze([
     dimension: DIMENSIONS.VOLUME,
     units: Object.freeze([
       { unit: "ft^3", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
-      { unit: "qt", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
+      { unit: "in^3", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "yd^3", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "mi^3", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "gal", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "qt", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "imp_gal", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "bbl", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "bu", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "cord", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "acre_ft", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "ton_reg", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "st", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "cup", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "fl_oz", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "imp_fl_oz", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "us_gi", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "imp_gi", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "pk", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "dry_pt", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "liq_pt", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "dry_qt", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "tbsp", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "tsp", tokens: 1, roles: ["picker", "factor"] }
     ])
   }),
   Object.freeze({
