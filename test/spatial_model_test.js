@@ -8,6 +8,8 @@ import { convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { createBoilerProcessSpatialModel } from "../src/topics/powerplant_design/steam_power_plants/boiler/diagram.js";
 import { createBoilerSystem } from "../src/topics/powerplant_design/steam_power_plants/boiler/system.js";
+import { createBraytonPlantSpatialModel } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/diagram.js";
+import { createIdealBraytonSystem } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/system.js";
 
 test("spatial model validates referenced geometry and immutable source data",()=>{
   const input={id:"line",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
@@ -416,4 +418,16 @@ test("boiler schematic rejects corrupted physical state labels without corruptin
   assert.equal(validateSpatialModel(model), true);
   assert.ok(model.entities.some(entity => entity.id === "fuel-name" && entity.text === "Fuel"));
   assert.ok(model.entities.some(entity => entity.id === "steam-name" && entity.text === "Steam"));
+});
+
+test("Brayton plant schematic preserves compressor, combustor, turbine, and shaft topology", () => {
+  const model = createBraytonPlantSpatialModel(createIdealBraytonSystem({ sys: "SI" }));
+  assert.equal(validateSpatialModel(model), true);
+  assert.ok(model.entities.some(e => e.id === "compressor" && e.type === "polygon"));
+  assert.ok(model.entities.some(e => e.id === "combustor" && e.type === "polygon"));
+  assert.ok(model.entities.some(e => e.id === "turbine" && e.type === "polygon"));
+  assert.ok(model.entities.some(e => e.id === "shaft" && e.type === "segment"));
+  assert.ok(model.entities.some(e => e.id === "power-name" && e.text.includes("Net power")));
+  assert.match(model.note, /not a T–s diagram/);
+  assert.ok(projectSpatialModel(model, { width: 720, height: 360 }).scale > 0);
 });
