@@ -23,6 +23,7 @@ on:
       - "src/core/**"
       - "styles/**"
       - "scripts/benchmark_browser_startup.js"
+      - "scripts/verify_study_persistence_browser.js"
       - ".github/workflows/browser-performance.yml"
   workflow_dispatch:
 
