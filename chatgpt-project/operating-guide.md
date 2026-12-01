@@ -47,10 +47,10 @@ Multiple seats may share a role: auditor-01, auditor-02, auditor-03. A seat can 
 
 1. Create a chat in this Project, or reuse an existing seat chat.
 2. Give it a title containing the stable seat ID and assignment.
-3. Put the seat ID, role, run ID, and primary assignment pointer in the first user message using the chat starter. Use the [AI]-prefixed issue URL in Afthen/bsme-reviewer; issue #145 is the hub/index. During legacy migration, also identify any transitional task/workstream in `TASKS.md` or the current user inbox.
-4. The agent retrieves the current AI control-plane branch and reconstructs the assignment from its authoritative surface: the assigned [AI] issue, or `TASKS.md` plus the `## User task inbox` in `conversation.md` for unmigrated legacy work.
-5. The agent posts ACK/STARTED and all operational messages directly to the assigned [AI] issue. For unmigrated legacy work, it also preserves required continuity updates in `TASKS.md` and `conversation.md`; it must not post operational messages in ChatGPT.
-6. All meaningful progress, questions, evidence, decisions proposed, and completion reports go to the configured [AI]-prefixed GitHub issue hub. Preserve transitional records only for legacy work not yet migrated.
+3. Put the seat ID, role, run ID, and primary assignment pointer in the first user message using the chat starter. Use the [AI]-prefixed issue URL in Afthen/bsme-reviewer; issue #145 is the hub/index. 
+4. The agent retrieves the current AI control-plane branch and reconstructs the assignment from its authoritative surface: the assigned [AI] issue, .
+5. The agent posts ACK/STARTED and all operational messages directly to the assigned [AI] issue. 
+6. All meaningful progress, questions, evidence, decisions proposed, and completion reports go to the configured [AI]-prefixed GitHub issue hub. `TASKS.md` and `conversation.md` are frozen; do not add new assignments or routine updates. Retire them only after the remaining open product PRs are resolved and active state is migrated into GitHub Issues/PR records.
 
 There is no requirement to send status messages, checkpoints, handoffs, or final reports to the ChatGPT conversation. The user can inspect GitHub as the shared operational surface.
 
