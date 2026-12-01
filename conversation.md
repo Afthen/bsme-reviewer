@@ -14,6 +14,12 @@
 - Standardize blocking-question commits as `QUESTION: <TASK-ID> — <short decision>`. Record questions under **Blocked**, continue independent work, and ask only when all remaining work is blocked.
 - Do not imply that GitHub commits can wake this chat or that work continues after the active session ends. Keep durable progress in GitHub.
 
+## User task inbox
+
+<!-- Add new user tasks or answers to blocked questions here. Processed items are removed and preserved in the durable decision/history log. -->
+
+_Inbox empty._
+
 ## Current snapshot — 2026-12-01
 
 - **CI-003 / unified Study:** PR #91 merged as `bb9bb248`. Study presets, mixed activity queue, equation identification, progress/skip/end, summaries, and resumable problem/MCQ/equation state are integrated. Exact PR full CI #46473277973, post-merge main CI #46474371388, and Pages #46474371454 passed.
