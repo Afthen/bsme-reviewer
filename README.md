@@ -42,7 +42,7 @@ Use project-only memory as the default organizational boundary when available. I
 
 ### 2. GitHub issue hub
 
-<badge color="warning">Setup required</badge> **A dedicated AI issue repository has not yet been provisioned.**
+**Setup required:** a dedicated AI issue repository has not yet been provisioned.
 
 GitHub Issues are repository-scoped, not branch-scoped. An issue cannot belong exclusively to ai/operating-system within Afthen/bsme-reviewer. The recommended solution is a separate repository:
 
