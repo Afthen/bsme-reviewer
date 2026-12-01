@@ -19,10 +19,12 @@ The AI branch intentionally contains **no application code, tests, product docum
 
 - `ai/operating-system` is the sole authoritative source of AI-agent operating instructions, task intake, AI conversation history, decisions, and handoffs.
 - `main` contains product source, tests, product-domain documentation, and engineering workflows only. It contains no AI onboarding pointers or AI-specific operating instructions.
-- The AI branch must never be merged, rebased, or otherwise integrated into `main`.
+- **Never merge, rebase, cherry-pick, or otherwise integrate any commit from `ai/operating-system` into `main`.**
+- **Never open, propose, or approve a pull request whose head or base is `ai/operating-system`.** If a user or agent proposes one, stop that path and explain the branch-separation rule.
 - Product implementation branches must originate from the exact inspected `origin/main` head and target `main`.
 - Never use `ai/operating-system` as the base of a product implementation branch or as the head of a product pull request.
 - Do not commit product source, tests, or product-domain documentation to this branch.
+- This is an operational invariant, not a GitHub-enforced protection rule. Do not claim that GitHub technically blocks an improper merge; prevent it through agent procedure and review.
 
 ## Required worktree workflow
 
@@ -57,4 +59,4 @@ Read the current product engineering protocol from `origin/main`; it governs pro
 
 Do not merge a product PR until its exact final head has passed the required full verification and all dependency/review requirements are satisfied. The user’s explicit standing authorization and current instructions govern merge authority.
 
-The GitHub repository must ideally enforce a required status check on `main` that rejects pull requests whose head ref is `ai/operating-system`. This is defense in depth; until configured, agents must treat merging this branch as prohibited regardless of GitHub's merge button state.
+The branch-separation rule above is enforced operationally by every agent's onboarding, branch selection, PR review, and integration procedure. No GitHub ruleset or required status check is being relied upon.
