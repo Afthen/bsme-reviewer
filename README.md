@@ -38,7 +38,7 @@ See [Development Workflow](docs/development.md) for commands, tests, repository 
 | [Constant Classification](docs/constant-classification.md) | Scientific parameter classes, goal eligibility, and sampled physical values. |
 | [Performance Benchmarking](docs/performance-benchmarking.md) | Reproducible CPU benchmarks, profiling procedure, and optimization acceptance. |
 | [Multiple-Choice Review](docs/multiple-choice.md) | MCQ bank layout, imports, persistence, and separation from generated-problem mastery. |
-| [Development Workflow](docs/development.md) | Local setup, commands, AI-assisted inspection, testing, audits, and definition of done. |
+| [Development Workflow](docs/development.md) | Local setup, commands, browser testing, audits, and definition of done. |
 | [Continuous Improvement and Branch Protocol](docs/continuous-improvement-protocol.md) | Session continuity, mandatory conversation logging, branch isolation, CI monitoring, and integration rules. |
 
 ## Unit converter
@@ -66,12 +66,3 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 
 The detailed rules and rationale live in the guides above. When documentation and implementation disagree, inspect the source code and tests, then update the documentation to match verified behavior.
 
-
-## Instruction continuity
-
-User instructions are durable project requirements, not disposable chat context. Whenever the user gives a new instruction, clarifies an existing one, or repeats a requirement, record it in `conversation.md` on the `ai/operating-system` branch and update the relevant canonical documentation directly on `main`. Do not create a separate product-documentation branch or documentation-only PR; the dedicated AI control-plane branch is the sole exception and is never merged into `main`. Carry applicable requirements into the handoff and operating notes of every affected active engineering branch/PR. See [Continuous Improvement and Branch Protocol](docs/continuous-improvement-protocol.md).
-
-
-## Long-horizon task board
-
-User-submitted tasks, priorities, statuses, and completion evidence are maintained in [`TASKS.md` on the `ai/operating-system` branch](https://github.com/Afthen/bsme-reviewer/blob/ai/operating-system/TASKS.md). The `## User task inbox` is also where the user answers questions under `Blocked`; processed lines are removed and preserved in the decision/completion history. See the development guide for recursive planning, parallel execution, and the immediate `QUEUE: SYNC` handoff signal.
