@@ -10,6 +10,10 @@ Messages are logical records. GitHub Issues and comments may serve as an initial
 
 A conversation thread is not necessarily a task. A task may reference multiple threads. Messages are append-oriented: corrections and superseding statements should be new messages referencing earlier messages, not silent rewrites of history.
 
+## ChatGPT chat is not the communication transport
+
+Agent seats communicate with the organization through GitHub issue comments and canonical AI-branch documents. Do not treat a ChatGPT reply as an organizational message, do not use the chat to send checkpoints to the user, and do not rely on one chat to notify another. The initiating user message is only a bootstrap pointer to the seat and issue. All meaningful outbound communication is written directly to GitHub.
+
 ## Required envelope
 
 Every protocol message carries:
