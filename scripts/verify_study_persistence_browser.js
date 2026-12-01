@@ -423,7 +423,24 @@ try {
         return false;
       });
       if (!advanced) {
-        throw new Error("Composite equation path could not advance using the available equation inventory.");
+        const diagnostic = await page.evaluate(() => {
+          const root = document.querySelector("#view-study");
+          const describe = element => ({
+            text: (element.textContent || "").trim(),
+            disabled: Boolean(element.disabled),
+            attributes: Object.fromEntries([...element.attributes].map(attr => [attr.name, attr.value]))
+          });
+          return {
+            sessionBar: document.querySelector("#study-session-bar")?.textContent || "",
+            progress: root?.querySelector(".equation-selection-progress")?.textContent || "",
+            selectedSteps: [...(root?.querySelectorAll(".equation-selection-step") || [])].map(describe),
+            choices: [...(root?.querySelectorAll(".equation-selection-choice") || [])].map(describe),
+            continueButtons: [...(root?.querySelectorAll("button") || [])]
+              .filter(button => button.textContent.includes("Continue to next activity"))
+              .map(describe)
+          };
+        });
+        throw new Error(`Composite equation path could not advance using the available equation inventory: ${JSON.stringify(diagnostic)}`);
       }
     }
     await continueToProblem.waitFor({ state: "visible", timeout: 60000 });
