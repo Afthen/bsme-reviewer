@@ -27,7 +27,7 @@ See [Development Workflow](docs/development.md) for commands, tests, repository 
 
 | Guide | What it covers |
 |---|---|
-| [AI Agent Instructions](AGENTS.md) | The single entry point for ChatGPT, Codex, and other AI agents; defines operating rules and links to authoritative project contracts. |
+| [AI Agent Bootstrap](AGENTS.md) | Minimal discovery pointer to the canonical AI operating system on the unmerged `ai/operating-system` branch. |
 | [Engineering Philosophy](docs/engineering-philosophy.md) | The project's governing principles: root-cause fixes, reusable representations, source-of-truth discipline, and validation. |
 | [Architecture](docs/architecture.md) | The two learning engines, Study orchestration, generated-problem pipeline, topic taxonomy, and persistence boundaries. |
 | [Spatial Models](docs/spatial-models.md) | Physical 2D scene models, constraints, proportional projection, topic adapters, and visual verification. |
@@ -69,9 +69,9 @@ The detailed rules and rationale live in the guides above. When documentation an
 
 ## Instruction continuity
 
-User instructions are durable project requirements, not disposable chat context. Whenever the user gives a new instruction, clarifies an existing one, or repeats a requirement, record it in `conversation.md` on the `conversation/continuous-improvement` archive branch and update the relevant canonical documentation directly on `main`. Do not create a separate documentation branch or documentation-only PR. Carry applicable requirements into the handoff and operating notes of every affected active engineering branch/PR. See [Continuous Improvement and Branch Protocol](docs/continuous-improvement-protocol.md).
+User instructions are durable project requirements, not disposable chat context. Whenever the user gives a new instruction, clarifies an existing one, or repeats a requirement, record it in `conversation.md` on the `ai/operating-system` branch and update the relevant canonical documentation directly on `main`. Do not create a separate documentation branch or documentation-only PR. Carry applicable requirements into the handoff and operating notes of every affected active engineering branch/PR. See [Continuous Improvement and Branch Protocol](docs/continuous-improvement-protocol.md).
 
 
 ## Long-horizon task board
 
-User-submitted tasks, priorities, statuses, and completion evidence are maintained in [`TASKS.md` on the `conversation/continuous-improvement` branch](https://github.com/Afthen/bsme-reviewer/blob/conversation/continuous-improvement/TASKS.md). The `## User task inbox` is also where the user answers questions under `Blocked`; processed lines are removed and preserved in the decision/completion history. See the development guide for recursive planning, parallel execution, and the immediate `QUEUE: SYNC` handoff signal.
+User-submitted tasks, priorities, statuses, and completion evidence are maintained in [`TASKS.md` on the `ai/operating-system` branch](https://github.com/Afthen/bsme-reviewer/blob/ai/operating-system/TASKS.md). The `## User task inbox` is also where the user answers questions under `Blocked`; processed lines are removed and preserved in the decision/completion history. See the development guide for recursive planning, parallel execution, and the immediate `QUEUE: SYNC` handoff signal.
