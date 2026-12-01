@@ -13,7 +13,7 @@ Before publishing an AI issue, populate every available structured field: assign
 **Type:** task  
 **Status:** ready  
 **Owner seat:** [seat ID]  
-**Role:** [role ID]  
+**Role / capability profile:** [optional descriptor or generalist; not an ownership or permission boundary]  
 **Workstream:** [workstream ID or none]  
 **Priority:** [critical | high | normal | low]  
 **Assignee:** [GitHub username; if shared account, use that account and keep seat ID explicit]  
