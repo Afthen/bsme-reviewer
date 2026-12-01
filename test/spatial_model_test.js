@@ -18,6 +18,8 @@ import { createClosedFeedwaterSpatialModel } from "../src/topics/powerplant_desi
 import { createClosedFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/system.js";
 import { createPowerplantEnergyBalanceSpatialModel } from "../src/topics/powerplant_design/plant_operation/energy_balance/diagram.js";
 import { createPowerplantEnergyBalanceSystem } from "../src/topics/powerplant_design/plant_operation/energy_balance/system.js";
+import { createCombustionSpatialModel } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/diagram.js";
+import { createCombustionSystem } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/system.js";
 
 test("spatial model validates referenced geometry and immutable source data",()=>{
   const input={id:"line",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
@@ -508,6 +510,18 @@ test("plant energy-balance schematic preserves the first-law boundary and auxili
     ]);
     assert.ok(model.entities.some(e=>e.id==="auxiliary-note"&&e.type==="label"&&e.text.includes("Auxiliary use")));
     assert.match(model.note,/Auxiliary power is not added again/);
+    assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
+  }
+});
+
+test("combustion schematic exposes fuel, actual air, and wet product streams without mixing dry/wet bases", () => {
+  for (const sys of ["SI","US"]) {
+    const system=createCombustionSystem({sys});
+    const model=createCombustionSpatialModel(system);
+    assert.equal(validateSpatialModel(model),true);
+    assert.deepEqual(model.entities.filter(e=>e.type==="arrow").map(e=>e.id),["fuel-flow","air-flow","products-flow"]);
+    assert.ok(model.entities.some(e=>e.id==="products-composition"&&e.type==="label"&&e.text.includes("H₂O")));
+    assert.match(model.note,/dry-basis mole fractions are separate/);
     assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
   }
 });
