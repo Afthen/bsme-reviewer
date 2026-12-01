@@ -4,6 +4,13 @@
 
 Keep this file short and scannable. Design details, investigations, decisions, and history belong in [conversation.md](conversation.md).
 
+## AI Operating System transition
+
+- **ChatGPT Project agent seats** — PREPARED · Project operating guide, reusable Project instructions, and agent chat starter are documented. User must create the Project and configure it.
+- **Dedicated AI issue hub** — WAITING USER · GitHub Issues are repository-scoped, not branch-scoped. Create a separate repository, suggested name Afthen/bsme-reviewer-ai; private visibility is recommended but remains the user's choice. Enable Issues. The repository does not currently exist in the connected account listing.
+- **Issue-based cutover** — WAITING · After the dedicated repository is provisioned, configure labels/board, migrate genuinely active tasks, then retire TASKS.md as the live queue and preserve conversation.md as historical archive.
+- **Autonomous runtime** — NOT DEPLOYED · This design uses manually activated/supervised Project chats. GitHub issue comments do not wake chats automatically.
+
 ## Current focus
 
 - **Meta-development ownership migration** — COMPLETE · [PR #143](https://github.com/Afthen/bsme-reviewer/pull/143) merged as `00951ec1`. Six repository-building guides now live under `ai/operating-system/playbooks/`; their former product-branch copies and README developer-workflow links are removed. Exact-head full CI run #46654010812 passed (16/16 shards + remaining audit).
