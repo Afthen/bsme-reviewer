@@ -6,7 +6,7 @@
 > Operating mode: **open participation under one shared authority model; conflict-free integration is mandatory**.
 > Human operating model: one ChatGPT Project, multiple supervised agent chats, and a shared GitHub issue hub.
 
-**Dashboard last manually refreshed:** 2026-12-02 (time not recorded)  
+**Dashboard last manually refreshed:** 2026-12-02 00:30+08:00  
 **Control-plane branch:** ai/operating-system  
 **Product repository:** Afthen/bsme-reviewer · **Product branch:** main
 
@@ -24,7 +24,7 @@ All agent contexts, including ChatGPT, MUST NOT author messages in their ChatGPT
 | Agent identities and capabilities | ESTABLISHED | Self-generated optional agent/run IDs; historical role names are optional capability/provenance tags |
 | ChatGPT Project instructions | PREPARED | Project setup and reusable agent chat prompts are ready |
 | AI issue hub | PROVISIONED | [Issue #145](https://github.com/Afthen/bsme-reviewer/issues/145); [AI issue search](https://github.com/Afthen/bsme-reviewer/issues?q=is%3Aissue+is%3Aopen+%5BAI%5D) in this repository |
-| Product PR portfolio | BLOCKED | [Workstream #149](https://github.com/Afthen/bsme-reviewer/issues/149): 12 open PRs; exact-head failures, stale root bases, and stacked dependencies prevent safe integration |
+| Product PR portfolio | BLOCKED | [Workstream #149](https://github.com/Afthen/bsme-reviewer/issues/149): 15 open product PRs; exact-head failures, stale root bases, and stacked dependencies prevent safe integration |
 | GitHub Project board | NOT CONFIGURED | Optional same-repository view; not required for issue operations |
 | Autonomous runtime / event dispatcher | NOT DEPLOYED | Chats are human-activated; GitHub comments do not wake them automatically |
 | Legacy task/history files | FROZEN / RETIREMENT PENDING | Read-only snapshots; retained until the open product PR portfolio is resolved |
@@ -138,12 +138,12 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 - Repository/branch issue-scope limitation documented.
 
 **Next milestones**
-1. Complete the structured metadata setup tracked in [#154](https://github.com/Afthen/bsme-reviewer/issues/154): create AI labels, enable/map native issue types, and configure the same-repository Project fields where supported. The current connector does not expose these administrative mutations.
-3. Coordinate the remaining open product PRs through [workstream #149](https://github.com/Afthen/bsme-reviewer/issues/149), their PR threads, and linked `[AI][TASK]` issues.
-4. Enforce decision #146's metadata-completeness rule on every new or materially re-scoped issue: assignee, labels, native issue type, applicable Project fields, and complete body metadata. Current connector gaps (label creation, native issue type, Project fields) must be disclosed in each affected issue until configured.
-5. Use open issue-based collaboration and delegation across all agent contexts; no seat assignment is required. See [open agent collective](directives/open-agent-collective.md).
-6. After all remaining PRs are resolved, migrate any still-active continuity details and retire `TASKS.md` and `conversation.md`, preserving useful history.
-7. Add schemas and lightweight automation only after the manual workflow proves reliable.
+1. Complete the structured metadata setup tracked in [#154](https://github.com/Afthen/bsme-reviewer/issues/154): create AI labels, enable/map native issue types, and configure same-repository Project fields where supported. The current connected tooling does not expose these administrative mutations.
+2. Coordinate the remaining open product PRs through [workstream #149](https://github.com/Afthen/bsme-reviewer/issues/149), their PR threads, and linked `[AI][TASK]` issues.
+3. Enforce decision #146's metadata-completeness rule on every new or materially re-scoped issue: assignee, labels, native issue type, applicable Project fields, and complete body metadata. Current connector gaps (label creation, native issue type, Project fields) must be disclosed in each affected issue until configured.
+4. Use open issue-based collaboration and delegation across all agent contexts; no seat assignment is required. See [open agent collective](directives/open-agent-collective.md).
+5. After all remaining PRs are resolved, migrate any still-active continuity details and retire `TASKS.md` and `conversation.md`, preserving useful history.
+6. Add schemas and lightweight automation only after the manual workflow proves reliable.
 
 ## Transition records
 
