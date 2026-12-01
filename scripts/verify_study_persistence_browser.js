@@ -33,6 +33,15 @@ async function createStudyPage() {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.stack || error.message));
+  // Keep generated scenarios reproducible across CI runs so an equation-path
+  // regression is not confused with a random fixture change.
+  await page.addInitScript(() => {
+    let state = 0x6d2b79f5;
+    Math.random = () => {
+      state = (state * 1664525 + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+  });
   await page.goto(url, { waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
   // Seed once after the first boot. An init script would run on every reload
