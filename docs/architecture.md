@@ -42,7 +42,7 @@ See [Spatial Models](spatial-models.md) for the model contract and visual accept
 
 ## Unified Study session
 
-- The top-level Study mode offers quick learning-path presets: Balanced, Recall → Choose → Apply, Problem Focus, Equation Identification, Unit Conversion, and MCQ Focus.
+- The top-level Study mode offers quick learning-path presets: Balanced, Recall → Choose → Apply, Problem Focus, Equation Identification, Unit Conversion, and MCQ Focus. Study topic scope is a separate set of individually toggleable tag buttons at the top of the Topics & Mastery sidebar; it persists independently from the taxonomy tree's review-set selection.
 - A versioned Study plan captures selected topic IDs, MCQ bank IDs, recipe, round count, and deterministic seed. The materialized activity queue and cursor are persisted separately from activity data.
 - Activity adapters dispatch to the existing problem view, MCQ Study workflow, and symbolic equation-path validator. The standalone Problems and MCQ modes remain available.
 - Problem-solving completion requires all visible solution steps to be answered; a learner may explicitly skip an activity or end the session.
