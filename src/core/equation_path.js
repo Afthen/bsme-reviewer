@@ -88,10 +88,11 @@ export function buildEquationSelectionExercise(problem) {
  */
 function buildReachableDerivationIndex({ givens = [], relations = [], systemMode = null, varsDb = {} } = {}) {
   const depths = new Map([...new Set(Array.isArray(givens) ? givens : [])].map(variable => [variable, 0]));
-  const producers = new Map();
   const relationList = Array.isArray(relations) ? relations : [];
-  let changed = true;
 
+  // Compute reachability/minimum depth independently from producer retention.
+  // Depth is a reachability aid, not a policy for hiding longer valid routes.
+  let changed = true;
   while (changed) {
     changed = false;
     for (const relation of relationList) {
@@ -106,24 +107,38 @@ function buildReachableDerivationIndex({ givens = [], relations = [], systemMode
 
         const candidateDepth = 1 + Math.max(...inputVariables.map(variable => depths.get(variable)));
         const existingDepth = depths.get(outputVariable);
-        const producer = {
-          equationId: relation.id,
-          outputVariable,
-          inputVariables,
-          depth: candidateDepth
-        };
-
         if (existingDepth === undefined || candidateDepth < existingDepth) {
           depths.set(outputVariable, candidateDepth);
-          producers.set(outputVariable, [producer]);
           changed = true;
-        } else if (candidateDepth === existingDepth) {
-          const alternatives = producers.get(outputVariable) || [];
-          if (!alternatives.some(item => item.equationId === relation.id)) {
-            alternatives.push(producer);
-            producers.set(outputVariable, alternatives);
-          }
         }
+      }
+    }
+  }
+
+  // Retain every producer whose prerequisites are reachable, not only those
+  // tied for minimum depth. A longer acyclic derivation is still a valid
+  // learner route and must not be rejected just because a shorter route exists.
+  const producers = new Map();
+  for (const relation of relationList) {
+    const active = activeRelation(relation, systemMode);
+    if (!relation?.id || relation.solverCapable === false || relation.mastery === false ||
+        active.nodes.length < 2 || !active.baseFormula) continue;
+
+    for (const outputVariable of active.nodes) {
+      if (!canIsolate(active.baseFormula, outputVariable, varsDb)) continue;
+      const inputVariables = active.nodes.filter(variable => variable !== outputVariable);
+      if (!inputVariables.every(variable => depths.has(variable))) continue;
+
+      const producer = {
+        equationId: relation.id,
+        outputVariable,
+        inputVariables,
+        depth: 1 + Math.max(...inputVariables.map(variable => depths.get(variable)))
+      };
+      const alternatives = producers.get(outputVariable) || [];
+      if (!alternatives.some(item => item.equationId === producer.equationId)) {
+        alternatives.push(producer);
+        producers.set(outputVariable, alternatives);
       }
     }
   }
@@ -134,10 +149,10 @@ function buildReachableDerivationIndex({ givens = [], relations = [], systemMode
 /**
  * Return the target-rooted, currently applicable frontier of a derivation DAG.
  *
- * First compute variables that are actually reachable from the current known
- * state. Then trace backward from each requested target through the shortest
- * acyclic producers. This prevents a locally applicable equation from
- * becoming "relevant" merely because it shares a variable with a prerequisite.
+ * Reachability depth only establishes that a variable can be derived. The
+ * reverse trace retains every acyclic producer route, including longer
+ * alternatives, while rejecting circular dependencies that become reachable
+ * only because another route happens to make their outputs available.
  */
 export function getEquationSelectionFrontier({
   givens = [],
@@ -178,30 +193,60 @@ export function getEquationSelectionFrontier({
   });
   const targetReachable = targetList.every(target => derivations.depths.has(target));
   const requiredVariables = new Set();
-  const relevantProducerIds = new Set();
-  const traced = new Set();
+  const relevantProducerKeys = new Set();
+  const traceMemo = new Map();
 
-  const traceRequired = variable => {
-    if (traced.has(variable)) return;
-    traced.add(variable);
+  // Return only producers with a complete acyclic prerequisite trace back to
+  // the current known set. Memoization is path-sensitive so one branch cannot
+  // accidentally hide a valid alternative in another branch.
+  const traceRequired = (variable, ancestors = new Set()) => {
     requiredVariables.add(variable);
-    if (known.has(variable)) return;
-    for (const producer of derivations.producers.get(variable) || []) {
-      relevantProducerIds.add(producer.equationId);
-      producer.inputVariables.forEach(traceRequired);
-    }
-  };
-  targetList.forEach(traceRequired);
+    if (known.has(variable)) return { reachable: true, producerKeys: new Set() };
+    if (ancestors.has(variable)) return { reachable: false, producerKeys: new Set() };
 
+    const ancestorKey = [...ancestors].sort().join("\u0001");
+    const memoKey = variable + "\u0000" + ancestorKey;
+    if (traceMemo.has(memoKey)) return traceMemo.get(memoKey);
+
+    const nextAncestors = new Set(ancestors);
+    nextAncestors.add(variable);
+    const validOptions = [];
+
+    for (const producer of derivations.producers.get(variable) || []) {
+      if (producer.inputVariables.some(input => nextAncestors.has(input))) continue;
+      const inputTraces = producer.inputVariables.map(input => traceRequired(input, nextAncestors));
+      if (!inputTraces.every(trace => trace.reachable)) continue;
+
+      const producerKeys = new Set([
+        producer.equationId + "\u0000" + producer.outputVariable
+      ]);
+      for (const trace of inputTraces) {
+        trace.producerKeys.forEach(key => producerKeys.add(key));
+      }
+      validOptions.push(producerKeys);
+    }
+
+    const producerKeys = new Set();
+    validOptions.forEach(option => option.forEach(key => producerKeys.add(key)));
+    const result = { reachable: validOptions.length > 0, producerKeys };
+    traceMemo.set(memoKey, result);
+    return result;
+  };
+
+  const targetTraces = targetList.map(target => traceRequired(target));
+  const targetHasAcyclicPath = targetTraces.every(trace => trace.reachable);
+  targetTraces.forEach(trace => trace.producerKeys.forEach(key => relevantProducerKeys.add(key)));
+
+  const allProducers = [...derivations.producers.values()].flat();
   const selected = new Set(selectedEquationIds);
   const availableEquationIds = [];
   const lockedReasons = {};
   for (const relation of Array.isArray(relations) ? relations : []) {
     if (!relation?.id || selected.has(relation.id)) continue;
-    const relevantProducers = [...derivations.producers.values()]
-      .flat()
-      .filter(producer => producer.equationId === relation.id &&
-        requiredVariables.has(producer.outputVariable));
+    const relevantProducers = allProducers.filter(producer =>
+      producer.equationId === relation.id &&
+      relevantProducerKeys.has(producer.equationId + "\u0000" + producer.outputVariable)
+    );
     const applicable = relevantProducers.some(producer =>
       !known.has(producer.outputVariable) &&
       producer.inputVariables.every(variable => known.has(variable))
@@ -209,30 +254,29 @@ export function getEquationSelectionFrontier({
 
     if (applicable) {
       availableEquationIds.push(relation.id);
+    } else if (relevantProducers.length > 0) {
+      const unresolvedOutputs = relevantProducers.filter(producer => !known.has(producer.outputVariable));
+      lockedReasons[relation.id] = unresolvedOutputs.length === 0
+        ? "no_new_variable"
+        : "prerequisite_not_determined";
     } else {
-      lockedReasons[relation.id] = relevantProducerIds.has(relation.id)
-        ? "prerequisite_not_determined"
+      const active = activeRelation(relation, systemMode);
+      const unknown = active.nodes.filter(variable => !known.has(variable));
+      lockedReasons[relation.id] = unknown.length === 0
+        ? "no_new_variable"
         : "not_on_target_path";
     }
   }
 
   return {
     validPrefix: true,
-    targetReachable,
+    targetReachable: targetReachable && targetHasAcyclicPath,
     knownVariables: [...known],
     requiredVariables: [...requiredVariables],
     availableEquationIds,
     lockedReasons
   };
 }
-/**
- * Assess one learner-proposed equation/output-variable pair.
- *
- * This is deliberately an assessment API, not a candidate-unlocking API:
- * every eligible relation remains inspectable and selectable in the activity.
- * The learner supplies both the relation and the quantity they intend to
- * isolate; the domain model then explains whether that reasoning is valid.
- */
 export function assessEquationChoice({
   givens = [],
   targets = [],

@@ -313,3 +313,73 @@ test("shaft modulus target remains reachable without accepting unrelated section
     "eq_shaft_rdef_dh"
   ]);
 });
+
+
+test("target frontier retains longer valid derivations alongside shorter alternatives", () => {
+  const graph = [
+    { id: "goal", nodes: ["y", "x", "z"], baseFormula: "y = x + z" },
+    { id: "x-fast", nodes: ["x", "a", "b"], baseFormula: "x = a + b" },
+    { id: "q-from-de", nodes: ["q", "d", "e"], baseFormula: "q = d + e" },
+    { id: "x-long", nodes: ["x", "q", "f"], baseFormula: "x = q + f" }
+  ];
+  const givens = ["a", "b", "d", "e", "f", "z"];
+  const initial = getEquationSelectionFrontier({ givens, targets: ["y"], relations: graph });
+
+  assert.equal(initial.targetReachable, true);
+  assert.ok(initial.availableEquationIds.includes("x-fast"));
+  assert.ok(initial.availableEquationIds.includes("q-from-de"));
+  assert.equal(initial.availableEquationIds.includes("x-long"), false);
+  assert.equal(initial.lockedReasons["x-long"], "prerequisite_not_determined");
+
+  const afterQ = getEquationSelectionFrontier({
+    givens,
+    targets: ["y"],
+    selectedEquationIds: ["q-from-de"],
+    relations: graph
+  });
+  assert.ok(afterQ.availableEquationIds.includes("x-fast"));
+  assert.ok(afterQ.availableEquationIds.includes("x-long"));
+
+  const xChoice = assessEquationChoice({
+    givens,
+    targets: ["y"],
+    selectedEquationIds: ["q-from-de"],
+    equationId: "x-long",
+    targetVar: "x",
+    relations: graph
+  });
+  assert.equal(xChoice.valid, true);
+  assert.equal(xChoice.targetVar, "x");
+
+  const yChoice = assessEquationChoice({
+    givens,
+    targets: ["y"],
+    selectedEquationIds: ["q-from-de", "x-long"],
+    equationId: "goal",
+    targetVar: "y",
+    relations: graph
+  });
+  assert.equal(yChoice.valid, true);
+  assert.equal(yChoice.path.complete, true);
+  assert.deepEqual(yChoice.path.contributingEquationIds, ["q-from-de", "x-long", "goal"]);
+});
+
+test("target frontier rejects circular detours even when their variables become reachable elsewhere", () => {
+  const graph = [
+    { id: "goal", nodes: ["target", "x", "z"], baseFormula: "target = x + z" },
+    { id: "x-base", nodes: ["x", "a", "b"], baseFormula: "x = a + b" },
+    { id: "x-cycle", nodes: ["x", "y", "a"], baseFormula: "x = y + a" },
+    { id: "y-cycle", nodes: ["y", "x", "b"], baseFormula: "y = x + b" }
+  ];
+  const frontier = getEquationSelectionFrontier({
+    givens: ["a", "b", "z"],
+    targets: ["target"],
+    relations: graph
+  });
+
+  assert.equal(frontier.targetReachable, true);
+  assert.deepEqual(frontier.availableEquationIds, ["x-base"]);
+  assert.equal(frontier.requiredVariables.includes("y"), false);
+  assert.equal(frontier.lockedReasons["x-cycle"], "not_on_target_path");
+  assert.equal(frontier.lockedReasons["y-cycle"], "not_on_target_path");
+});
