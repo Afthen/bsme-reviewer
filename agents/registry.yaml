@@ -1,16 +1,32 @@
-schema_version: 1
+schema_version: 2
 registry_status: foundational
 identity_model:
+  role_id: "Capability and responsibility class, such as auditor."
+  agent_id: "Stable named seat, such as auditor-01. Unique within this organization."
+  chat_session_id: "User-visible numbered ChatGPT conversation session for a seat; not the platform chat ID."
+  run_id: "Unique bounded execution attempt. Never reuse for retries."
   logical_identity_is_authentication: false
-  run_identity_required: true
-  shared_github_account_note: "GitHub author identity does not distinguish logical agents sharing credentials. agent_id is declared protocol identity, not cryptographic proof."
+  shared_github_account_note: "GitHub author identity does not distinguish logical agent seats sharing credentials. agent_id is declared seat identity, not cryptographic proof."
   required_run_fields:
     - run_id
     - agent_id
+    - role_id
+    - chat_session_id
     - started_at
     - objective
     - parent_run_id
     - status
+
+seat_policy:
+  naming_pattern: "<role_id>-<zero_padded_sequence>"
+  examples: [orchestrator-01, architect-01, engineer-01, auditor-01, auditor-02, auditor-03, researcher-01, integrator-01]
+  lifecycle: user_managed
+  one_active_chat_session_per_seat: true
+  replace_chat_without_replacing_seat: true
+  chat_replacement_requires_issue_checkpoint: true
+  seats_per_role: unbounded_subject_to_user_supervision
+  chat_is_durable_memory: false
+  project_memory_isolation_guaranteed: false
 
 defaults:
   autonomy: autonomous_within_granted_scope
@@ -22,49 +38,49 @@ defaults:
   may_merge_without_authorization: false
 
 roles:
-  - agent_id: orchestrator
+  - role_id: orchestrator
     lifecycle: persistent
     purpose: Coordinate objectives, dependencies, scheduling, delegation, escalation, and recovery.
     capabilities: [planning, triage, delegation, prioritization, conflict_resolution, status_management]
     authority_profile: coordinator
     may_spawn_agents: true
 
-  - agent_id: architect
+  - role_id: architect
     lifecycle: persistent
-    purpose: Maintain system coherence, invariants, interfaces, and long-horizon architecture.
+    purpose: Maintain system coherence, invariants, interfaces, and long-horizon design.
     capabilities: [architecture, invariant_analysis, interface_design, tradeoff_analysis]
     authority_profile: contributor
     may_spawn_agents: true
 
-  - agent_id: engineer
+  - role_id: engineer
     lifecycle: persistent
     purpose: Implement bounded changes under applicable engineering playbooks.
     capabilities: [implementation, debugging, refactoring, targeted_testing]
     authority_profile: contributor
     may_spawn_agents: true
 
-  - agent_id: researcher
+  - role_id: researcher
     lifecycle: persistent
     purpose: Gather evidence, compare alternatives, and report uncertainty.
     capabilities: [research, source_audit, technical_comparison, evidence_synthesis]
     authority_profile: contributor
     may_spawn_agents: true
 
-  - agent_id: auditor
+  - role_id: auditor
     lifecycle: persistent
     purpose: Independently challenge assumptions, attack failure modes, and verify acceptance criteria.
     capabilities: [adversarial_review, test_design, security_review, verification]
     authority_profile: reviewer
     may_spawn_agents: true
 
-  - agent_id: integrator
+  - role_id: integrator
     lifecycle: persistent
     purpose: Coordinate branch integration, exact-head verification, merge readiness, and cleanup under playbooks.
     capabilities: [pr_review, ci_audit, dependency_ordering, integration]
     authority_profile: integrator
     may_spawn_agents: true
 
-  - agent_id: specialist
+  - role_id: specialist
     lifecycle: ephemeral
     purpose: Execute a narrowly scoped investigation or task requiring specific expertise.
     capabilities: [task_scoped]
