@@ -155,7 +155,7 @@ try {
         }
       };
     });
-    if (restoredState.value !== "1e100" ||
+    if (restoredState.value !== "1e100" || !restoredState.stateWrong ||
         !restoredState.sessionBar?.includes("Problem solving") ||
         restoredState.session?.status !== "active" ||
         restoredState.session?.cursor !== 0 || errors.length) {
