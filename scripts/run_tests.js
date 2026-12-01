@@ -33,6 +33,7 @@ const availableTestFiles = [
   "test/run_test.js",
   "test/topic_system_contract_test.js",
   "test/shafting_system_projection_test.js",
+  "test/shaft_application_reference_test.js",
   "test/physical_constraints_test.js",
   "test/hvac_dryers_projection_test.js",
   "test/sidebar_view_test.js",
