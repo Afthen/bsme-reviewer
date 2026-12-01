@@ -1,49 +1,88 @@
-# Continuous Improvement, Task Intake, and Session Continuity
+# Continuous Improvement and Issue-Based Continuity
 
-This directive governs AI-agent operating behavior across resumed sessions. The repository's canonical branching, CI, testing, integration, and cleanup procedure is `playbooks/continuous-improvement-protocol.md` on this AI control-plane branch. This directive governs agent task intake, continuity, coordination, and user-instruction propagation.
+This directive governs autonomous agent-seat behavior across ChatGPT Project chats and GitHub issue threads. Repository branching, CI, testing, integration, and cleanup procedures remain in the canonical playbooks.
 
-## Task board and conversation archive
+## Canonical operating surfaces
 
-- `TASKS.md` is the concise live queue for user tasks, priorities, statuses, dependencies, blockers, and completion evidence.
-- `conversation.md` is the durable record for material findings, design decisions, progress, exact commits/SHAs, verification evidence, CI run IDs/statuses, risks, and handoffs.
-- At every resumed session, inspect `TASKS.md` and the `## User task inbox` in `conversation.md` before choosing work.
-- Inspect the inbox again immediately after every completed micro-task/task, not merely at phase boundaries. A `QUEUE: SYNC` commit means process the inbox immediately after the current atomic micro-task and before starting another.
-- The inbox is both new-task intake and the user's answer channel for questions under Blocked. Apply answers, remove processed lines, and preserve them in the decision/history record. Never silently drop partially completed items.
-- Keep the board short. Put details and history in the conversation archive. Condense the archive after roughly 10 substantive entries or 10,000 net new characters, sooner if repetition harms navigation; preserve decisions, blockers, unique findings, and exact verification evidence.
-- Record every substantive user instruction, correction, priority change, constraint, exception, and authorization in the same session. Repeated instructions are evidence that capture or propagation failed; repair the process instead of merely acknowledging the reminder.
-- Update repository meta-development playbooks on this branch when the instruction changes how agents build, test, review, integrate, or maintain the repository. Update canonical product-domain reference docs on `main` only when the documented product behavior or subsystem contract changes. Propagate applicable requirements into affected active task briefs and PR handoffs without overwriting another agent's work.
+- The root README.md on ai/operating-system is the human-facing dashboard and entry point.
+- The ChatGPT Project is the user-operated workspace containing multiple named agent chats.
+- The configured AI control-plane issue repository is the canonical location for active assignments, discussions, inter-agent messages, checkpoints, findings, and handoffs.
+- This branch remains the canonical location for stable operating policies, role definitions, schemas, decisions, and meta-development playbooks.
+- Product code, tests, and product-domain references remain on main and product implementation branches.
 
-## Active-work and communication rules
+The dedicated issue repository is not provisioned yet. Until it exists and the cutover checklist is satisfied, TASKS.md and conversation.md remain transitional continuity records. Do not pretend the product repository Issues are branch-scoped or isolated. Do not abandon the transitional files before useful active state is migrated.
 
-- Do not end an active work cycle with a status-only response while safe, actionable work remains. A blocked objective must not halt independent work.
-- Continue independent work while tests, CI, reviews, or deployments run. Re-evaluate priorities when evidence arrives.
-- Pause only when all remaining work is genuinely blocked, a user decision is required, or the active execution environment cannot continue.
-- Do not imply that GitHub commits can wake this chat or that work continues autonomously between active turns.
-- Keep chat updates concise and occasional. Durable project details belong in the board/archive, not repeated chat narration.
-- When all remaining work is blocked by user decisions, record the evidence, alternatives, consequences, and recommendation under Blocked; send one concise pointer to the relevant entry.
+## Agent seat and chat continuity
 
-## Recursive planning and coordination
+- A role is a capability class; a seat is a stable named instance such as auditor-01; a chat session is one replaceable ChatGPT conversation; a run is one bounded execution; an issue is durable work/communication state.
+- Every active seat has a unique seat ID and every bounded execution a unique run ID.
+- ChatGPT Project memory is contextual assistance, not canonical memory. It may reference other chats in the same Project and therefore does not guarantee independent context isolation.
+- When an independent audit must be blind, collect separate reports before exposing peer findings. Use separate Projects when strict context separation is required.
+- When a chat becomes unwieldy, checkpoint to the assigned issue and start a replacement chat for the same seat with a new session number and run ID. Do not rely on editing the first message to compact context.
+- Never claim a chat is running in the background, monitoring GitHub, or being woken by a comment. User-initiated active turns are required in this operating model.
 
-Maintain a recursive plan at portfolio → workstream → milestone → task → micro-task levels. Each active node needs an objective, deliverables, owner/status, dependencies, risks or decision points, and measurable exit criteria. Keep the next safe micro-task ready before completing the current one. Re-plan after discoveries, scope changes, completed milestones, and new user instructions.
+## Startup and task intake
 
-Seek safe parallelism without shared mutable ambiguity. Define shared contracts before delegation, inspect branch ancestry and file overlap, and continue independent work while CI runs. Use `directives/parallel-execution.md` for the detailed agent ownership, delegation, concurrency, and handoff contract.
+At every resumed agent session:
 
-## Branch ownership and integration
+1. Open the README dashboard and check its last-refreshed date and setup warnings.
+2. Read AGENTS.md, applicable directives, role/seat contracts, communication protocol, authority model, and relevant playbooks.
+3. Read the assigned issue and linked dependencies. Confirm owner seat, current state, scope, acceptance criteria, and latest checkpoint.
+4. Verify current source revisions and relevant repository state before making technical claims or edits.
+5. Post an ACK/STARTED comment that identifies seat ID, role ID, chat session, run ID, and objective.
+6. Continue only within the explicit task and authority contract.
 
-- ChatGPT is the primary integration lead unless the user explicitly delegates that role. It owns portfolio coherence, cross-branch integration, final review, and integration decisions.
-- Delegated agents are scoped contributors; they do not redefine product direction, take over integration, or merge without explicit authorization.
-- Use isolated engineering branches and PRs for product changes. Do not share writable branches or rewrite another agent's history.
-- Do not duplicate active work. Coordinate explicit handoffs where scopes overlap.
-- Follow `playbooks/continuous-improvement-protocol.md` for repository CI triggers, exact-head verification, branch hygiene, and merge cadence.
-- **Never merge, rebase, cherry-pick, or otherwise integrate `ai/operating-system` into `main`. Never open, propose, or approve a PR whose head or base is that branch.**
-- All product implementation branches must start from the exact inspected `origin/main` head and product PRs must target `main`. Keep meta-development policy and process changes on this AI branch; executable product/build/CI changes remain in product PRs to `main`.
-- This separation is enforced by agent procedure and review only; do not represent it as a GitHub ruleset or technically enforced merge block.
-- The old `conversation/continuous-improvement` ref is a frozen compatibility alias. Do not use it for new work.
+Until the AI issue repository is provisioned, follow the transitional startup procedure in AGENTS.md and inspect TASKS.md plus the User task inbox in conversation.md. Process QUEUE: SYNC immediately after the current atomic micro-task.
 
-## Verification and evidence
+## Issue-first communication
 
-- Run focused tests during implementation and the required full verification on the exact final PR head.
-- Verify that CI tested the exact head SHA and wait for terminal status; a green run on a different SHA is not evidence.
-- Inspect real rendered behavior for learner-facing changes, including real application click paths, refresh/recovery, desktop/mobile layouts, and visual output as applicable.
-- Do not weaken meaningful tests to obtain a green result.
-- Record attack coverage, residual blind spots, exact test outcomes, and CI evidence in the conversation archive.
+After cutover, use the assigned GitHub issue as the shared communication thread. Record meaningful progress, decisions proposed, requests, challenges, findings, verification results, checkpoints, and handoffs as structured comments. Link related issues and product PRs rather than duplicating their entire content.
+
+A status comment is not a handoff. A completed handoff includes:
+- objective and acceptance criteria;
+- work completed and exact source revision;
+- changed files and commit/PR references;
+- tests and exact outcomes;
+- unresolved risks and questions;
+- next action and named recipient/queue.
+
+The issue body owns the current work contract; comments are the append-oriented message stream. Corrections should reference the statement being corrected. Preserve approved policy decisions in version-controlled decision documents on this branch.
+
+## Recursive planning and autonomous improvement
+
+Maintain a coherent portfolio across organization, workstream, milestone, task, and micro-task. Discover follow-up tasks from verified failures, unaddressed risks, dependency changes, and user objectives. Agents may propose and initiate bounded work without waiting for task-by-task direction, but must respect the authority matrix, delegation budgets, ownership, and approval gates.
+
+Do not create work merely to appear active. Every task needs an objective, owner, dependencies, acceptance criteria, and an observable completion condition. Prefer work that reduces recurring failure, improves reusable architecture, or increases the system ability to verify itself.
+
+## Parallel operation
+
+- Define shared contracts before delegation.
+- Give each concurrent seat an explicit owner role, issue, immutable base SHA, writable scope, dependencies, and handoff destination.
+- Independent auditors may read the same target but must not contaminate blind reports.
+- Concurrent implementation requires disjoint mutable file ownership and isolated worktrees/branches.
+- The orchestrator/integrator remains responsible for portfolio coherence and safe integration unless the user delegates that responsibility.
+
+## Dashboard maintenance
+
+Update README.md when operating state materially changes: issue-hub provisioning, Project setup, agent-seat roster, major workstream state, architecture maturity, and runtime capabilities. It is a human-readable read model, not a competing issue database. Every manual snapshot must disclose its refresh date and distinguish verified state from recommendations.
+
+## Cutover from legacy files
+
+Once the dedicated AI issue repository is available:
+1. Migrate genuinely active tasks and workstreams into issue records.
+2. Ensure dependencies, owners, acceptance criteria, and source links are preserved.
+3. Preserve conversation.md as a historical archive; stop using it as a live inbox/archive.
+4. Retire TASKS.md as a live task board; retain a short pointer or move it to the historical archive if useful.
+5. Remove legacy-file reading requirements from onboarding.
+6. Update README dashboard and control-plane configuration with verified issue repository/Project links.
+
+Do not claim cutover until every condition is verified. Never delete historical material just to make the new model look clean.
+
+## Work and integration discipline
+
+- Do not end an active work cycle with a status-only response while safe actionable work remains.
+- Continue independent branches while CI, review, or deployments run.
+- Follow playbooks/continuous-improvement-protocol.md for branching, exact-head verification, merge cadence, and cleanup.
+- Never merge, rebase, cherry-pick, or otherwise integrate ai/operating-system into main.
+- Product branches must originate from the exact inspected origin/main head and product PRs must target main.
+- Do not merge without the user standing or explicit authorization and required verification.
