@@ -1489,3 +1489,10 @@ Continue the unified-study architecture design before the whole-app optimization
 
 - Browser run #46581998494 confirmed the shared scenario fingerprint and refresh restoration, then failed because the test searched for `.btn-generate-next` while the actual equation-selection completion control is a semantic `button.btn.btn-primary` labelled `Continue to next activity`. The one-step path had already completed; the test failed to recognize the control.
 - Updated the browser test to locate the completion button by its visible semantic label and to detect it directly during the completion loop. Latest PR #126 head 227d45e482f7223b20ac0347a5fd550d32ee6b66; targeted run #46582195635 and browser run #46582195638 running.
+
+
+## Scenario bundle browser regression passed — 2026-12-01
+
+- PR #126 exact head 227d45e482f7223b20ac0347a5fd550d32ee6b66 passed targeted tests (#46582195635) and real Chromium browser baseline (#46582195638). Equation-identification KaTeX/DAG checks and all Study persistence checks passed, including the composite `recall-choose-apply` journey.
+- The browser journey confirmed one identical generated-problem fingerprint across equation-selection and problem-solving, preserved the bundle queue/cursor and accepted equation prefix through refresh, failed closed when the bundle snapshot was deliberately deleted, and removed the snapshot when the session ended. Desktop/mobile startup and interaction benchmarks passed and the report was uploaded.
+- PR #126 is ready and mergeable. Exact-head 16-shard derivation matrix/full audit still required before merge.
