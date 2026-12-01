@@ -30,7 +30,7 @@ test("unit converter ignores any caller-supplied problem answer and starts from 
       const cls = selector.startsWith(".") ? selector.slice(1) : "";
       const result = [];
       const visit = node => node.children.forEach(child => {
-        if (child.className.split(/\\s+/).includes(cls)) result.push(child);
+        if (child.className.split(" ").includes(cls)) result.push(child);
         visit(child);
       });
       visit(this);
