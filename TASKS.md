@@ -2,7 +2,7 @@
 
 # BSME Reviewer — Task Board
 
-Keep this file short and scannable. Design details, investigations, decisions, and history belong in [conversation.md](conversation.md).
+This is a transitional task-board snapshot only. Until the dedicated AI issue repository is provisioned and cutover is complete, use it as a fallback queue and use conversation.md only for continuity/history. After cutover, issues become the canonical task and discussion records.
 
 ## AI Operating System transition
 
