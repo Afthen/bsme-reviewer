@@ -145,18 +145,21 @@ try {
     const { context, page, errors } = await createStudyPage();
     await startRecipe(page, "equation-selection");
     await page.locator("#view-study .equation-selection-choice").first().waitFor({ state: "visible", timeout: 60000 });
-    const choices = page.locator("#view-study .equation-selection-choice");
-    const count = await choices.count();
-    let accepted = false;
-    for (let index = 0; index < count; index++) {
-      await choices.nth(index).click();
-      const progress = await page.locator("#view-study .equation-selection-progress").innerText();
-      if (/1 equation step selected/.test(progress)) {
-        accepted = true;
-        break;
+    const selectionResult = await page.evaluate(() => {
+      const root = document.querySelector("#view-study");
+      const progress = root?.querySelector(".equation-selection-progress");
+      const choices = [...(root?.querySelectorAll(".equation-selection-choice") || [])];
+      for (let index = 0; index < choices.length; index++) {
+        choices[index].click();
+        if (/1 equation step selected/.test(progress?.textContent || "")) {
+          return { accepted: true, index, count: choices.length };
+        }
       }
+      return { accepted: false, count: choices.length };
+    });
+    if (!selectionResult.accepted) {
+      throw new Error(`No valid first equation choice found: ${JSON.stringify(selectionResult)}`);
     }
-    if (!accepted) throw new Error(`No valid first equation choice found among ${count} candidates.`);
     await resumeAfterRefresh(page);
     await page.waitForFunction(
       () => document.querySelectorAll("#view-study .equation-selection-step").length === 1,
