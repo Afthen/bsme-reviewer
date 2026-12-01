@@ -1483,3 +1483,9 @@ Continue the unified-study architecture design before the whole-app optimization
 
 - The browser journey passed the scenario-reuse, queue/cursor, and refresh assertions, then failed because the generated equation path completed after one accepted step. The test had incorrectly assumed a second step was always required and looked only for `.equation-selection-feedback.is-correct`.
 - Updated the completion loop to use the actual `Continue to next activity` control as the authoritative completion signal and to detect progress by the number of rendered equation-selection steps. Latest PR #126 head f6ce1e3ce49ab12229c7c9d631c41ddb0c8aa0b2; targeted run #46581998533 and browser run #46581998494 running.
+
+
+## Composite recipe continuation selector correction — 2026-12-01
+
+- Browser run #46581998494 confirmed the shared scenario fingerprint and refresh restoration, then failed because the test searched for `.btn-generate-next` while the actual equation-selection completion control is a semantic `button.btn.btn-primary` labelled `Continue to next activity`. The one-step path had already completed; the test failed to recognize the control.
+- Updated the browser test to locate the completion button by its visible semantic label and to detect it directly during the completion loop. Latest PR #126 head 227d45e482f7223b20ac0347a5fd550d32ee6b66; targeted run #46582195635 and browser run #46582195638 running.
