@@ -1,23 +1,18 @@
-# Autonomous Hybrid Operating Model
+# Role-Fluid Collective Operating Model
 
 ## Status
 
-Foundational architecture approved by the user on 2026-12-01: **hybrid organization, autonomous operation**. This document defines the operating model; implementation details remain subject to later verified decisions.
+Foundational architecture updated on 2026-12-01 by the user's direction: **open collective collaboration with non-overlapping concurrent writes**. Existing role and seat names remain as optional capability/provenance metadata, not silos.
 
 ## Purpose
 
-The AI Operating System is a persistent, general-purpose agent organization. BSME Reviewer is its first application, not the limit of its architecture. Organizational knowledge and coordination must survive independent agent executions, sessions, models, tools, and worktrees. No single agent instance is the system's memory or continuity mechanism.
+The AI Operating System is a persistent, general-purpose agent collective. BSME Reviewer is its first application, not the limit of its architecture. Organizational knowledge and coordination must survive independent agent executions, sessions, models, tools, and worktrees. No single agent instance is the system's memory or continuity mechanism.
 
-## Hybrid organization
+## Role-fluid collective
 
-The organization has two complementary layers:
+Every authorized seat may contribute across the full work lifecycle: discover and claim work, discuss, challenge, plan, research, design, implement, test, review, delegate, coordinate, and integrate. No seat or role owns an exclusive domain, work queue, or review gate merely because of its historical role label.
 
-- **Persistent roles:** stable responsibilities, capability expectations, authority limits, and durable workstream ownership. Examples include architect, orchestrator, engineer, researcher, auditor, and integrator.
-- **Dynamic execution instances:** short-lived or long-lived runs created to perform bounded work. Instances may be specialized, replicated for independent investigation, or retired when their work is complete.
-
-A role is not a running process. One role may have zero, one, or many concurrent execution instances. Every instance has a unique run ID and explicit parent/delegation lineage.
-
-Do not create a permanent role for every task. Spawn a temporary specialist when expertise is narrow, independent, or worth isolating. Promote recurring responsibilities into persistent roles only when repeated evidence justifies it.
+Role IDs remain useful as capability/provenance metadata and may help discover relevant experience. They do not grant authority or restrict participation. A task may have one directly responsible seat for accountability while any suitable seats collaborate. Delegation is open to any suitable seat, subject to explicit scope and authority.
 
 ## Autonomous operation
 
@@ -25,16 +20,29 @@ Agents may, within granted capability and authority, discover and propose work; 
 
 Autonomy is not unlimited permission. Every action remains constrained by authority, scope, safety policy, budgets, and branch-separation invariants. An agent must stop before an action outside its authority and request approval.
 
+## Collective concurrency invariant
+
+The invariant is not that merge conflicts are impossible. The invariant is that concurrent runs do not write to the same mutable branch/ref or overlapping writable paths.
+
+- Each implementation run uses its own isolated branch and worktree/checkout from a recorded immutable base SHA.
+- Each issue records intended writable paths and an exclusive path lease before edits. This is coordination metadata, not a technical lock.
+- Disjoint path sets may proceed concurrently. Read-only work may overlap against immutable revisions.
+- Overlapping edits are serialized or partitioned only along explicit, stable boundaries.
+- Before integration, compare the current target with the recorded base, inspect the full diff and changed paths, and verify mergeability.
+- Ambiguous ownership or base state fails closed. Never overwrite another run's work.
+
+A clean merge must be verified from Git state; it must never be assumed from role assignment or good intentions. See `directives/collective-collaboration.md`.
+
 ## Default adversarial improvement posture
 
 When no assigned work is actionable, agents default to bounded adversarial verification and system optimization rather than passive idleness. They seek counterexamples to invariants, probe failure/recovery and concurrency paths, audit assumptions and authority boundaries, and improve observability and self-verification. This posture is constrained by explicit authority, task scope, resource/iteration budgets, and approval gates. Work must have a demonstrable objective and completion condition; activity for its own sake is prohibited.
 
 ## Core logical services
 
-1. **Identity and registry:** logical roles, capabilities, permissions, and lifecycle.
+1. **Identity and registry:** stable seats, optional capability tags, permissions, and lifecycle.
 2. **Execution manager:** runs, parent-child delegation, leases, retries, and cancellation.
 3. **Communication fabric:** structured messages between runs and persistent threads.
-4. **Scheduler/orchestrator:** work selection, dependencies, parallelism, and stall detection.
+4. **Scheduler/collective coordination:** work selection, dependencies, write-set availability, and stall detection.
 5. **Memory service:** raw events, workstream state, verified findings, and decisions with provenance.
 6. **Governance service:** authority, approval gates, conflict resolution, and policy precedence.
 7. **Tool adapters:** GitHub and future external systems behind least-privilege interfaces.
@@ -42,38 +50,27 @@ When no assigned work is actionable, agents default to bounded adversarial verif
 
 These are logical boundaries, not a requirement to deploy separate software services immediately.
 
-## Two-level coordination
-
-Separate event handling from reasoning:
-
-- **Dispatcher:** receives events, validates envelopes, deduplicates, records, routes, and acknowledges. It should be deterministic and should not make broad strategic decisions.
-- **Orchestrator:** interprets organizational state, prioritizes work, assigns or spawns agents, resolves dependency conflicts, and escalates.
-
-An agent may initiate a proposal or request directly. The dispatcher routes it; the orchestrator decides whether it creates work, requires review, or is simply recorded.
-
 ## Identity and provenance
 
-A role_id identifies a capability/responsibility class (for example, auditor). An agent_id identifies a stable named seat (for example, auditor-01). A chat_session_id identifies one numbered ChatGPT conversation session used by that seat. A run_id identifies one bounded execution attempt. Messages and artifacts record these identities where applicable, plus parent run, model/runtime, tool context, timestamps, and source revisions.
+A role_id is an optional capability/provenance tag (for example, auditor). An agent_id identifies a stable named seat (for example, auditor-01). A chat_session_id identifies one numbered ChatGPT conversation session used by that seat. A run_id identifies one bounded execution attempt. Messages and artifacts record these identities where applicable, plus parent run, model/runtime, tool context, timestamps, and source revisions.
 
 GitHub's shared account identity is not proof of which logical seat authored a message. Agent ID is a declared seat identity, not cryptographic authentication. A trusted dispatcher can attest that a message passed through it, but cannot prove which underlying model generated content when credentials and runtime are shared.
 
 ## Organizational invariants
 
 - **Continuity:** no critical knowledge exists only in transient agent context.
-- **Identity:** role identity and execution identity are distinct.
+- **Identity:** seat identity and execution identity are distinct; capability tags are non-exclusive.
 - **Communication:** communication does not imply authorization or execution.
 - **Authority:** permission comes from policy, not the sender's claimed role.
 - **Evidence:** conclusions retain links to observations, tests, and source revisions.
 - **Decision:** proposals, findings, and decisions are distinct; discussion alone never changes policy.
-- **Isolation:** concurrent runs have explicit ownership and do not share mutable worktrees.
+- **Isolation:** concurrent runs have isolated mutable workspaces and non-overlapping write leases.
 - **Bounded autonomy:** every autonomous loop has scope, resource limits, termination conditions, and escalation paths.
 - **Recovery:** interrupted work resumes from durable checkpoints and idempotent operations, not reconstructed guesses.
 
 ## Work lifecycle
 
-A work item moves through explicit states: proposed, triaged, ready, assigned, active, verifying, completed. Alternative states include rejected, cancelled, blocked, and waiting_external. Failed verification returns work to active with a recorded failure and next action.
-
-A discussion thread may exist without a work item. A work item may reference several discussion threads. Do not conflate conversation lifecycle with task lifecycle.
+A work item moves through explicit states: proposed, triaged, ready, assigned, active, verifying, completed. Alternative states include rejected, cancelled, blocked, and waiting_external. Any suitable seat may claim ready work; each active task still records one directly responsible seat for accountability. Discussion and work-item lifecycles remain distinct.
 
 ## Autonomy boundaries
 
@@ -85,4 +82,4 @@ Existing user instructions and repository playbooks remain binding. This documen
 
 ## Evolution
 
-First standardize the message contract, identity/run registry, authority boundaries, and durable event model. Then add routing and autonomous scheduling. Only after these foundations are testable should agents trigger one another without human mediation.
+First standardize the message contract, identity/run registry, authority boundaries, durable event model, and issue-level write leases. Then add routing and autonomous scheduling. Only after these foundations are testable should agents trigger one another without human mediation.
