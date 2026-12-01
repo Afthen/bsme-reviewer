@@ -1287,3 +1287,25 @@ Continue the unified-study architecture design before the whole-app optimization
 - Added local instructions to canonical docs/development.md on main (commit fad8b5fb279a5a9cf12e99840ebf5a5df62176e5): Node 24, install pinned Playwright 1.56.1 and Chromium, then run verify_equation_selection_browser.js and verify_study_persistence_browser.js.
 - Avoid duplicating browser harnesses. Extend the existing full-app Playwright script and its workflow. Keep the isolated component browser test for focused diagnostics, but actual app workflows are required for learner-facing UX changes.
 - The separate PR #111 implementation branch was created before PR #110 merged; it now requires safe integration onto current main before exact-head verification. Its scope includes learner-knowledge isolation, neutral converter API, and straight bevel gears.
+
+
+## Knowledge-state isolation, Study topic tags, bevel gears, and persistence merge — 2026-12-01
+
+- User identified a cross-activity anti-cheating invariant: **never leak a solution value across the boundary between what the learner has demonstrated and what the system knows.** The system's complete ground truth is not equivalent to learner knowledge.
+- Formalized as **Knowledge-State Isolation**:
+  - Learner-facing derivations may numerically substitute only problem givens and correctly demonstrated answers.
+  - If an independent equation can derive a requested step from demonstrated inputs, use that equation.
+  - Otherwise leave the unanswered prerequisite symbolic; do not substitute its hidden generated value.
+  - If there is no independent route and exactly one direct DAG parent remains unanswered, a correct downstream result may credit that one parent. Multiple unanswered parents are not inferred from a single result.
+  - A calculation aid must not preload the generated answer. The unit converter now owns its initial value, always starts at 1, and no longer accepts a caller-provided numeric value.
+- This is a general learning-system rule, not a one-off UI patch. Canonical documentation was updated directly on main:
+  - Engineering Philosophy 838d02c0d43efd06e90cb2fc55af44049cf8091e
+  - Architecture fa020c0fcb6eb39ef5163cd6f2c6f7025a5c3715
+  - Spatial Models eeca4cb26f4be60b92bca0cf3afe101868499207
+  - README f6452c2e34288a31072fa9321e4bff0907f85848
+- Implementation branch/PR: feat/knowledge-state-isolation-bevel-gears, PR #111. It adds a core learner-knowledge projection, alternate-equation selection using demonstrated inputs, and one-direct-parent inference. Regression tests cover hidden values, independent paths, no-route cases, multiple parents, malformed parent references, and converter default. The exact current PR head is 5e8bf2b1fea5b4cb0d088de7618aa769a6521c04; targeted/full, browser persistence, and spatial visual workflows are running.
+- Study Mode topic UI redesigned as a separate section at the top of the Topics & Mastery sidebar. Topic leaves are individual pill-like buttons with aria-pressed state, no checkboxes/checkmarks, grouped by subject. Selection persists under bsme.studyTopicIds, independently from bsme.selectedTopicIds. Tag updates are in-place to preserve focus/scroll. Study plans consume only the Study tag selection; standalone Problems continue to use the taxonomy tree selection. Browser reload verification now explicitly tests this separation.
+- Added straight bevel gears as a Machine Design topic: SI module and US diametral-pitch forms, tooth ratio, shaft/pitch-cone angles, outer/mean pitch diameters, cone distance, torque-derived tangential load, radial/axial tooth loads, and a physically constrained right-angle pitch-cone schematic. Existing spatial visual fixtures and app-level desktop/mobile scenarios already include bevel gears; PR #111 registers the topic and provides the adapter/system.
+- PR #110 (fix/Study-refresh-persistence) was independently completed and merged as 2a9489c576028220cb2d7a9dc0118a5fdbc5ef47. It persists app modes, Study preset and round selections, and active problem/MCQ/equation-selection/unit-conversion checkpoints. Exact PR full #46573817021, browser #46573441557, and spatial visual #46573441739 passed. Post-merge main full #46574078206, browser #46574078257, and Pages #46574078158 passed.
+- PR #111 was reconstructed onto current main after PR #110 advanced app.js, problem_view.js, and study_setup_view.js. The merge retained PR #110's partial-answer persistence and Study preference persistence while adding the new learner-knowledge and topic-tag behaviors. No authorization blocker remains; the standing user instruction authorizes merging all PRs when exact-head tests, adversarial verification, and required visual/browser checks pass.
+- Next acceptance focus: verify the knowledge projection on initial and restored renders, prove no hidden derived values appear in unit-conversion or multi-step derivations, test the one-parent credit rule with alternate and multi-parent DAGs, and verify Study tag selection reload behavior on desktop/mobile.
