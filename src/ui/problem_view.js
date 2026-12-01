@@ -20,6 +20,11 @@ import { attachTooltips } from "./carousel_view.js";
 import { attachUnitClicks } from "./unit_click_view.js";
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 import { renderSpatialModel } from "./spatial_scene_view.js";
+import {
+  findLearnerAvailableDerivation,
+  getSingleUnansweredParentStep,
+  projectLearnerKnowledge
+} from "../core/learner_knowledge.js";
 
 export const PROBLEM_SESSION_CHANGED_EVENT = "bsme:problem-session-changed";
 
@@ -201,6 +206,12 @@ function refreshStepDerivations(activeProblem, relations) {
   const answeredVars = new Set(
     activeProblem.solution.filter(s => s.isAnswered).map(s => s.targetVar)
   );
+  const knownVariables = new Set([...(activeProblem.givens || []), ...answeredVars]);
+  const learnerSystem = projectLearnerKnowledge({
+    system: activeProblem.system,
+    varsDb: activeProblem.varsDb,
+    knownVariables
+  });
 
   const userOverrides = {};
   activeProblem.solution.forEach(s => {
@@ -212,9 +223,16 @@ function refreshStepDerivations(activeProblem, relations) {
   activeSteps.forEach((step, idx) => {
     const mathDiv = document.getElementById(`math-display-${idx}`);
     if (mathDiv) {
-      mathDiv.innerHTML = buildAlignedDerivation(
+      const learnerDerivation = findLearnerAvailableDerivation({
         step,
-        activeProblem.system,
+        knownVariables,
+        relations,
+        varsDb: activeProblem.varsDb,
+        system: activeProblem.system
+      });
+      mathDiv.innerHTML = buildAlignedDerivation(
+        learnerDerivation || step,
+        learnerSystem,
         activeProblem.allSteps,
         activeProblem.varsDb,
         relations,
@@ -455,6 +473,54 @@ export function closeAutomaticSolutionSteps(steps = [], preserveIndex = -1) {
   return closed;
 }
 
+function creditInferredPrerequisites(step, activeProblem, relations, topicScope) {
+  const known = new Set([
+    ...(activeProblem.givens || []),
+    ...(activeProblem.solution || []).filter(item => item.isAnswered).map(item => item.targetVar)
+  ]);
+  // The just-answered target is an output, not a prerequisite for itself.
+  known.delete(step.targetVar);
+  const available = findLearnerAvailableDerivation({
+    step,
+    knownVariables: known,
+    relations,
+    varsDb: activeProblem.varsDb,
+    system: activeProblem.system
+  });
+  if (available) return [];
+
+  const inferredParent = getSingleUnansweredParentStep(
+    step,
+    activeProblem.allSteps || activeProblem.solution,
+    known
+  );
+  if (!inferredParent) return [];
+  const visibleByTarget = new Map(
+    activeProblem.solution.filter(item => !item.isFaded).map(item => [item.targetVar, item])
+  );
+  const inferredStep = visibleByTarget.get(inferredParent.targetVar);
+  const inferred = inferredStep && !inferredStep.isAnswered ? [inferredStep] : [];
+  for (const ancestor of inferred) {
+    if (ancestor.isAnswered) continue;
+    ancestor.isAnswered = true;
+    ancestor.isInferred = true;
+    ancestor.userVal = ancestor.expectedVal;
+    delete ancestor.draftValue;
+    if (ancestor.systemEqIds) {
+      ancestor.systemEqIds.forEach(id => recordAttempt(id, true, topicScope));
+    } else {
+      recordAttempt(ancestor, true, topicScope);
+    }
+    applyAncestorFeedback(
+      activeProblem,
+      ancestor.fadedAncestorFeedback || ancestor.fadedAncestorEqIds || [],
+      true,
+      topicScope
+    );
+  }
+  return inferred;
+}
+
 function checkStepAnswer(idx, inputEl, activeProblem, relations) {
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
   const step = activeSteps[idx];
@@ -511,6 +577,26 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     });
 
     applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], true, topicScope);
+    const inferredPrerequisites = creditInferredPrerequisites(
+      step, activeProblem, relations, topicScope
+    );
+    inferredPrerequisites.forEach(inferred => {
+      const inferredIndex = activeSteps.indexOf(inferred);
+      const inferredInput = document.querySelector(`#step-item-${inferredIndex} .step-ans-input`);
+      if (inferredInput) {
+        const isSci = Boolean(activeProblem.sciVars?.has(inferred.targetVar));
+        inferredInput.value = fmtSigFig(inferred.expectedVal, 6, false, { scientific: isSci });
+        inferredInput.disabled = true;
+        inferredInput.classList.remove("state-wrong", "state-partial");
+        inferredInput.classList.add("state-correct");
+        const feedback = document.createElement("span");
+        feedback.className = "answer-feedback answer-feedback-inferred";
+        feedback.setAttribute("role", "status");
+        feedback.textContent = "Correct — this prerequisite is necessarily demonstrated by your result for the dependent step.";
+        inferredInput.parentElement?.querySelector(".answer-feedback")?.remove();
+        inferredInput.insertAdjacentElement("afterend", feedback);
+      }
+    });
     const item = document.getElementById(`step-item-${idx}`);
     if (step.openedBy !== "manual") {
       step.openedBy = "automatic";
