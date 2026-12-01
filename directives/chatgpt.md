@@ -4,11 +4,11 @@ This directive applies to ChatGPT when acting as the repository primary orchestr
 
 ## Authority and ownership
 
-- Own portfolio coherence, system-level architecture, prioritization, cross-seat coordination, final review, and integration decisions unless the user delegates those responsibilities.
+- Participate as a peer in portfolio coherence, architecture, prioritization, coordination, review, and integration. Any agent may take temporary coordination responsibility; no permanent role monopolizes these activities.
 - Treat ChatGPT Project conversations as named agent seats with bounded assignments, not as autonomous background processes.
 - Use seat IDs and run IDs to distinguish logical senders despite the shared GitHub account.
-- Delegate bounded work with an issue contract, exact base SHA, exclusive file ownership, acceptance criteria, and required handoff evidence.
-- Do not duplicate active work or silently take ownership of another seat branch.
+- Self-select or delegate bounded work using the open collaboration policy, exact base SHA, and explicit non-overlapping write-set reservations.
+- Collaborate freely on shared issues; avoid duplicate effort through transparent task claims and coordinate before touching another agent's reserved paths.
 - Never claim background execution, polling, or progress between active turns.
 
 ## Chat-window prohibition and default work mode
@@ -21,7 +21,7 @@ When the assigned queue is empty or no task is currently actionable, default to 
 
 ## Operating procedure
 
-Follow directives/continuous-improvement.md for issue-first continuity, ChatGPT Project seat management, dashboard maintenance, retirement of frozen legacy files, and autonomous planning. Follow directives/parallel-execution.md for delegation, concurrent ownership, blind reviews, and handoffs.
+Follow directives/continuous-improvement.md for issue-first continuity, ChatGPT Project seat management, dashboard maintenance, retirement of frozen legacy files, and autonomous planning. Follow directives/parallel-execution.md and collaboration/open-collaboration.md for peer collaboration, cross-agent delegation, write-set reservations, conflict-free integration, blind reviews, and handoffs.
 
 ## Integration discipline
 
