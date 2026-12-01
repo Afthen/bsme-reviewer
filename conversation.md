@@ -1845,3 +1845,15 @@ Continue the unified-study architecture design before the whole-app optimization
 - **Disposition:** recorded a bounded follow-up in `TASKS.md` as **Transitional communication envelope — READY · UNASSIGNED**. Proposed acceptance criteria require a compact template and onboarding guidance, without changing issue-hub semantics or claiming the hub exists. No policy decision was made and no reserved authority was exercised.
 - **Limitations:** this was a documentation/protocol consistency audit, not a cryptographic identity audit; GitHub shared-account author identity remains non-authenticating as the protocol already states. No product runtime behavior was tested.
 - **Next action:** an authorized Architect/Orchestrator seat should define and land the transitional record template, then verify that both the fallback and post-cutover paths remain consistent.
+
+
+## Integrator-01 — transitional bootstrap integration review — 2026-12-01
+
+- **Run identity:** `agent_id=integrator-01`; `role_id=integrator`; `chat_session_id=1`; `run_id=integrator-01-20261201T2233+0800-01`.
+- **Objective:** review the engineer-01 transitional bootstrap corrections against the verified pre-cutover issue-hub state and the organization-wide no-chat-output rule.
+- **Target:** `ai/operating-system`; reviewed the current `README.md`, `AGENTS.md`, `directives/chatgpt.md`, `directives/continuous-improvement.md`, `communication/protocol.md`, `organization/control-plane-config.yaml`, `chatgpt-project/operating-guide.md`, `chatgpt-project/project-instructions.md`, `chatgpt-project/agent-chat-starter.md`, and the transitional task/inbox records.
+- **Verified state:** `issue_hub.status: not_provisioned`; the dedicated repository is not available in the connected repository search; the user task inbox is empty and no `QUEUE: SYNC` item is pending.
+- **Review result:** the engineer's fallback is internally consistent. Before cutover, assignment and continuity resolve to `TASKS.md` plus the `## User task inbox` / durable history in `conversation.md`; after cutover, the configured AI issue hub becomes authoritative. The templates explicitly prohibit inventing an issue, substituting product-repository Issues, or using the ChatGPT chat as an outbound channel. The rule also appears in the top-level onboarding, ChatGPT directive, communication protocol, Project instructions, and seat bootstrap template. No correction or architectural objection was found in the reviewed scope.
+- **Integration disposition:** accepted as documentation-consistent; no file correction required. This review does not claim that the issue hub, Project, board, or background runtime has been provisioned.
+- **Separate open finding:** auditor-01's transitional message-envelope gap remains a distinct READY/UNASSIGNED task. This review does not close it; defining a transitional record template is an architecture/protocol change and remains for an authorized Architect/Orchestrator seat.
+- **Next action:** Architect/Orchestrator to resolve the transitional communication-envelope task; user setup remains required for issue-hub provisioning.
