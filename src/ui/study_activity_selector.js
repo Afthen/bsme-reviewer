@@ -14,7 +14,7 @@ export function renderStudyActivitySelector(root,{selectedActivityTypes=[],onSel
   heading.append(title,count); root.appendChild(heading);
   root.appendChild(make("p","study-topic-tags-description","Choose one or more activities for your next Study session."));
   const tags=make("div","study-topic-tags"), buttons=new Map();
-  const publish=()=>{count.textContent=selected.size+" selected"; for(const [id,b] of buttons){const active=selected.has(id);b.setAttribute("aria-pressed",String(active));b.classList.toggle("is-selected",active);} onSelectionChange(ACTIVITY_OPTIONS.filter(x=>selected.has(x.id)).map(x=>x.id));};
+  const publish=()=>{count.textContent=selected.size+" selected"; for(const [id,b] of buttons){const active=selected.has(id);b.setAttribute("aria-pressed",String(active));b.classList.toggle("is-selected",active);} onSelectionChange([...selected]);};
   for(const item of ACTIVITY_OPTIONS){
     const b=make("button","study-topic-tag",item.label); b.type="button"; b.dataset.activityType=item.id;
     b.setAttribute("aria-pressed",String(selected.has(item.id))); b.classList.toggle("is-selected",selected.has(item.id));

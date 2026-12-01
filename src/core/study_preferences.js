@@ -2,7 +2,7 @@ import { STUDY_RECIPES, STUDY_ROUND_OPTIONS } from "./study_session.js";
 
 export const APP_MODE_STORAGE_KEY = "bsme.appMode";
 export const STUDY_SETUP_STORAGE_KEY = "bsme.studySetup.v1";
-export const STUDY_ACTIVITY_TYPES = Object.freeze(["problem", "mcq", "equation-selection", "unit-conversion"]);
+export const STUDY_ACTIVITY_TYPES = Object.freeze(["problem", "equation-selection", "unit-conversion", "mcq"]);
 export const STUDY_ACTIVITY_STORAGE_KEY = "bsme.studyActivityTypes.v1";
 export const DEFAULT_STUDY_ACTIVITY_TYPES = Object.freeze([...STUDY_ACTIVITY_TYPES]);
 export const APP_MODES = Object.freeze(["study", "problems", "mcq"]);
@@ -15,7 +15,7 @@ export function normalizeStudyActivityTypes(value) {
   if (!Array.isArray(value)) return null;
   const selected = [...new Set(value)];
   if (selected.some(type => !STUDY_ACTIVITY_TYPES.includes(type))) return null;
-  return STUDY_ACTIVITY_TYPES.filter(type => selected.includes(type));
+  return selected;
 }
 export function loadStudyActivityTypes(storage) {
   try {

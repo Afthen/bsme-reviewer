@@ -55,7 +55,7 @@ async function startRecipe(page, recipe, rounds = 1) {
     "mcq-focus": ["mcq"],
     "equation-selection": ["equation-selection"],
     "unit-conversion": ["unit-conversion"],
-    "recall-choose-apply": ["problem", "mcq", "equation-selection"],
+    "recall-choose-apply": ["mcq", "equation-selection", "problem"],
     "balanced-mix": ["problem", "mcq", "equation-selection", "unit-conversion"]
   };
   const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");

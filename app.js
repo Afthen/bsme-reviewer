@@ -304,7 +304,7 @@ async function startStudySession(selection) {
       sessionId,
       topicIds: selectedTopicIds,
       mcqBankIds: selectedMcqIds,
-      recipe: ["problem", "equation-selection", "unit-conversion", "mcq"].filter(type => selection.activityTypes.includes(type)).map(type => ({ type, ...(type === "mcq" ? { blockSize: 5 } : {}) })),
+      recipe: selection.activityTypes.map(type => ({ type, ...(type === "mcq" ? { blockSize: 5 } : {}) })),
       rounds: selection.rounds,
       seed: sessionId
     });
