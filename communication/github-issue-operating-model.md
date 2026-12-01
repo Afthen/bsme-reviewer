@@ -24,6 +24,18 @@ The two repositories are connected by explicit references. AI issues can refer t
 
 Do not create a separate repository merely to host a second copy of the operating-system files. It is an issue/coordination hub unless the user later chooses to relocate the control-plane branch itself.
 
+## Provisioning sequence
+
+1. Create a separate repository under the same GitHub owner, suggested name Afthen/bsme-reviewer-ai. Choose private visibility if operational discussion should remain private.
+2. Enable Issues and leave product source/build/deployment scope out of this repository.
+3. Ensure the ChatGPT GitHub app/connector installation is authorized for this repository. A newly created repository may not automatically be in the connected app installation scope.
+4. Create the labels defined below.
+5. Create a GitHub Project board attached to the AI repository and configure the fields/views in communication/github-project-board.md.
+6. Update organization/control-plane-config.yaml with the verified full repository name, visibility, and Project URL/identifier.
+7. Update the README dashboard with verified links. Only then begin issue migration and cutover.
+
+Repository creation and GitHub Project administration are manual setup steps in the current tool environment; do not claim they have been completed unless verified.
+
 ## Issue categories
 
 Use one issue per coherent unit of work or discussion. Avoid a single organization-wide mega-thread.
