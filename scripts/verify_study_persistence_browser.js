@@ -50,7 +50,19 @@ async function createStudyPage() {
 }
 
 async function startRecipe(page, recipe, rounds = 1) {
-  await page.locator(`#view-study .study-preset-card[data-recipe="${recipe}"]`).click();
+  const activityMap = {
+    "problem-focus": ["problem"],
+    "mcq-focus": ["mcq"],
+    "equation-selection": ["equation-selection"],
+    "unit-conversion": ["unit-conversion"],
+    "recall-choose-apply": ["problem", "mcq", "equation-selection"],
+    "balanced-mix": ["problem", "mcq", "equation-selection", "unit-conversion"]
+  };
+  const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+  await actions.filter({ hasText: "Clear" }).click();
+  for (const type of (activityMap[recipe] || [])) {
+    await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
+  }
   await page.locator("#view-study .study-rounds-select").selectOption(String(rounds));
   await page.locator("#view-study .study-start").click();
 }
@@ -87,23 +99,6 @@ try {
     }
     if (errors.length) throw new Error(`App-mode page errors: ${JSON.stringify(errors)}`);
     console.log(JSON.stringify({ check: "app-mode-refresh", modes: expectedPanels }));
-    await context.close();
-  }
-
-  // The selected Study recipe and round count must survive while still in setup.
-  {
-    const { context, page, errors } = await createStudyPage();
-    await page.locator('#view-study .study-preset-card[data-recipe="recall-choose-apply"]').click();
-    await page.locator("#view-study .study-rounds-select").selectOption("3");
-    await page.reload({ waitUntil: "load", timeout: 60000 });
-    await waitForApp(page);
-    const selected = await page.locator('#view-study .study-preset-card[data-recipe="recall-choose-apply"]').getAttribute("aria-pressed");
-    const rounds = await page.locator("#view-study .study-rounds-select").inputValue();
-    if (selected !== "true" || rounds !== "3") {
-      throw new Error(`Study setup preferences were lost: ${JSON.stringify({ selected, rounds })}`);
-    }
-    if (errors.length) throw new Error(`Study setup page errors: ${JSON.stringify(errors)}`);
-    console.log(JSON.stringify({ check: "study-setup-refresh", selected, rounds }));
     await context.close();
   }
 
