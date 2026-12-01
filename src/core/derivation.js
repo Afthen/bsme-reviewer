@@ -41,14 +41,17 @@ function countConversionItems(analysis) {
   return count;
 }
 
-function isTempFrameChange(fromUnit, toUnit, dimension = null) {
+function isUnitFrameChange(fromUnit, toUnit, dimension = null) {
   const a = getUnitAtomBag(fromUnit, dimension);
   const b = getUnitAtomBag(toUnit, dimension);
-  if (a.kind === "linear" && b.kind === "linear") return false;
-  return Math.abs(a.scale - b.scale) > 1e-9 || Math.abs(a.offset - b.offset) > 1e-9;
+  if (a.isUnknown || b.isUnknown) return true;
+  return a.kind !== b.kind
+    || !isDimEqual(a.dimMap, b.dimMap)
+    || Math.abs(a.scale - b.scale) > 1e-9
+    || Math.abs(a.offset - b.offset) > 1e-9;
 }
 
-export function buildTempConversionExpr(rawVal, fromUnit, toUnit, dimension = null) {
+function buildUnitFrameConversion(rawVal, fromUnit, toUnit, dimension = null) {
   const fromOff = getUnitOffset(fromUnit, dimension);
   const toOff = getUnitOffset(toUnit, dimension);
   const absFrom = getAbsoluteCompanionUnit(fromUnit);
@@ -56,14 +59,18 @@ export function buildTempConversionExpr(rawVal, fromUnit, toUnit, dimension = nu
   const formattedRaw = fmtSigFig(rawVal, 6, true);
   const scaleConv = absFrom !== absTo
     ? formatPairConversion(absFrom, absTo, dimension, dimension, "whole")
-    : { tex: "" };
+    : { tex: "", scalars: [] };
   const hasScale = Boolean(scaleConv.tex);
   const absFromTex = hasScale
     ? unitToCancelledTex(absFrom, false, dimension, "whole")
     : unitToTex(absFrom, false, dimension);
   const lead = fromOff ? `(${formattedRaw} + ${fromOff}) \\, ${absFromTex}` : `${formattedRaw} \\, ${absFromTex}`;
   const tail = toOff ? ` - ${toOff}` : "";
-  return `${lead}${scaleConv.tex}${tail}`;
+  return { tex: `${lead}${scaleConv.tex}${tail}`, scalars: scaleConv.scalars || [] };
+}
+
+export function buildTempConversionExpr(rawVal, fromUnit, toUnit, dimension = null) {
+  return buildUnitFrameConversion(rawVal, fromUnit, toUnit, dimension).tex;
 }
 
 export function buildAlignedDerivation(
@@ -551,7 +558,7 @@ export function buildAlignedDerivationWithAnalysis(
   const tDim = targetMeta.dimension;
   const needsPostConv = typeof val === "number"
     && rowTargetUnit && targetUnit && rowTargetUnit !== targetUnit
-    && isTempFrameChange(rowTargetUnit, targetUnit, tDim);
+    && isUnitFrameChange(rowTargetUnit, targetUnit, tDim);
 
   const rows = [...prepLines];
   const shouldBreakVertical = prepLines.length > 0
@@ -572,11 +579,14 @@ export function buildAlignedDerivationWithAnalysis(
     rows.push(`${displayCanonical} \\;\\Rightarrow\\; ${targetSymbol} &= ${symRhs}`, `&= ${numTex}`);
   }
 
-  // Whenever the row evaluated in an affine/absolute frame differing from the boxed unit,
-  // append the explicit offset/scale row landing on the boxed unit (R8, R20).
+  // Whenever the row's calculation unit differs in scale or frame from the boxed unit,
+  // append an explicit conversion row before boxing the answer (linear and affine).
+  const postConvScalars = [];
   if (needsPostConv) {
     const rowVal = convertUnitValue(val, targetUnit, rowTargetUnit, tDim);
-    rows.push(`&= ${buildTempConversionExpr(rowVal, rowTargetUnit, targetUnit, tDim)}`);
+    const postConv = buildUnitFrameConversion(rowVal, rowTargetUnit, targetUnit, tDim);
+    rows.push(`&= ${postConv.tex}`);
+    postConvScalars.push(...postConv.scalars);
   }
 
   let unitTex = "";
@@ -596,11 +606,11 @@ export function buildAlignedDerivationWithAnalysis(
 
   rows.push(finalLine);
 
-  const allScalars = [...prepScalars, ...(unitAnalysis?.conversionScalars || [])];
+  const allScalars = [...prepScalars, ...(unitAnalysis?.conversionScalars || []), ...postConvScalars];
   return {
     tex: `$$\\begin{aligned}\n  ${rows.join(" \\\\[6pt]\n  ")}\n\\end{aligned}$$`,
     unitAnalysis,
     conversionScalars: allScalars,
-    hasPrepOrFactor: prepLines.length > 0 || Object.keys(factoredInfo).length > 0
+    hasPrepOrFactor: prepLines.length > 0 || Object.keys(factoredInfo).length > 0 || needsPostConv
   };
 }
