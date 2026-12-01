@@ -63,19 +63,20 @@ test("Study topic tags toggle independently and expose button state without chec
       { id: "hvac", title: "Psychrometrics", subject: "HVAC" }
     ];
     let selection = ["stress"];
-    const render = () => renderStudyTopicTags(root, {
+    renderStudyTopicTags(root, {
       manifest, selectedTopicIds: selection,
-      onSelectionChange: ids => { selection = ids; render(); }
+      onSelectionChange: ids => { selection = ids; }
     });
-    render();
     let tags = root.querySelectorAll(".study-topic-tag");
     assert.equal(tags.length, 3);
     assert.equal(tags[0].type, "button");
     assert.equal(tags[0].attributes["aria-pressed"], "true");
     assert.equal(tags[1].attributes["aria-pressed"], "false");
     assert.equal(root.querySelectorAll("input").length, 0);
+    const originalSecondTag = tags[1];
     tags[1].click();
-    tags = root.querySelectorAll(".study-topic-tag");
+    assert.equal(root.querySelectorAll(".study-topic-tag")[1], originalSecondTag,
+      "selection must update in place without destroying the focused control");
     assert.deepEqual(selection, ["stress", "shafting"]);
     assert.equal(tags[0].attributes["aria-pressed"], "true");
     assert.equal(tags[1].attributes["aria-pressed"], "true");
