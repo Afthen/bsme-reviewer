@@ -9,6 +9,8 @@ import { shaftRigidityDeflectionTopic } from "../src/topics/machine_design/shaft
 import { generateProblem, snapProblemGivens } from "../src/core/problem_gen.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { withSeededRandom } from "./matrix_helpers.js";
+import { thickWalledCylindersTopic } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/index.js";
+import { shaftOverhungDesignTopic } from "../src/topics/machine_design/shafting/overhung_design/index.js";
 
 const spanRelation = SHAFT_RIGIDITY_DEFLECTION_RELATIONS.find(
   relation => relation.id === "eq_shaft_rdef_span"
@@ -281,4 +283,75 @@ test("neatification never breaks the bearing-span equality when related givens a
     const b = convertUnitValue(snapped.b, snapped._u.b, "mm");
     assert.ok(Math.abs(a + b - L) <= 1e-7, `givens=${givens.join(",")}: a+b=${a+b}, L=${L}`);
   }
+});
+
+
+test("multi-variable linear geometry constraints survive seeded pressure-vessel and overhung-shaft generation", () => {
+  const seeds = [
+    ...Array.from({ length: 56 }, (_, index) => 1000 + index),
+    0x7fffffff, 0xffffffff, 0xdeadbeef, 0x12345678,
+    0x9e3779b9, 0xabcdef01, 0x31415926, 0xfeedface
+  ];
+  assert.equal(seeds.length, 64);
+  const topics = [
+    {
+      topic: thickWalledCylindersTopic,
+      verify(problem, seed, mode) {
+        const mm = key => convertUnitValue(
+          problem.system[key],
+          problem.system._u?.[key] || problem.varsDb[key].unit,
+          "mm",
+          problem.varsDb[key].dimension
+        );
+        const ri = mm("r_i"), ro = mm("r_o"), t = mm("t");
+        const Di = mm("D_i"), Do = mm("D_o");
+        const tolerance = Math.max(1e-8, Math.abs(Do) * 1e-10);
+        assert.ok(ri > 0 && ro > ri && t > 0, `seed=${seed} mode=${mode}: invalid cylinder radii/thickness`);
+        for (const [name, residual] of [
+          ["t=ro-ri", t - (ro - ri)],
+          ["Di=2ri", Di - 2 * ri],
+          ["Do=2ro", Do - 2 * ro],
+          ["Do=Di+2t", Do - (Di + 2 * t)]
+        ]) assert.ok(Math.abs(residual) <= tolerance,
+          `seed=${seed} mode=${mode}: ${name} residual=${residual} mm`);
+      }
+    },
+    {
+      topic: shaftOverhungDesignTopic,
+      verify(problem, seed, mode) {
+        const mm = key => convertUnitValue(
+          problem.system[key],
+          problem.system._u?.[key] || problem.varsDb[key].unit,
+          "mm",
+          problem.varsDb[key].dimension
+        );
+        const L = mm("L"), a = mm("a"), Ltot = mm("L_tot");
+        const tolerance = Math.max(1e-8, Math.abs(Ltot) * 1e-10);
+        assert.ok(L > 0 && a > 0 && Ltot > L,
+          `seed=${seed} mode=${mode}: invalid overhung geometry`);
+        assert.ok(Math.abs(Ltot - (L + a)) <= tolerance,
+          `seed=${seed} mode=${mode}: L_tot-L-a=${Ltot - L - a} mm`);
+      }
+    }
+  ];
+
+  let generated = 0;
+  for (const { topic, verify } of topics) {
+    for (const mode of ["SI", "US", "MIXED"]) {
+      for (const seed of seeds) {
+        const mastery = seed % 3 === 0 ? 0 : seed % 3 === 1 ? 0.5 : 0.9;
+        const problem = withSeededRandom(seed, () =>
+          generateProblem(topic, () => mastery, { mode })
+        );
+        assert.ok(problem, `topic=${topic.id} seed=${seed} mode=${mode} must produce a problem`);
+        assert.equal(validatePhysicalState(problem.system, problem.varsDb), true,
+          `topic=${topic.id} seed=${seed} mode=${mode}: invalid variable domain`);
+        assert.equal(validateTopicConstraints(problem.system, topic, problem.varsDb), true,
+          `topic=${topic.id} seed=${seed} mode=${mode}: invalid topic constraint`);
+        verify(problem, seed, mode);
+        generated++;
+      }
+    }
+  }
+  assert.equal(generated, 384);
 });
