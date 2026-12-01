@@ -10,35 +10,17 @@ The project has two independent learning engines coordinated by a unified Study 
 
 The application uses native browser ES modules. It is a local browser application; generated-problem progress is stored in `localStorage`, while imported MCQ banks use `IndexedDB`.
 
-## Quick start
-
-Requires Node.js 24.
-
-~~~bash
-npm run gen:registry
-python3 -m http.server
-~~~
-
-Open http://localhost:8000.
-
-See [Development Workflow](docs/development.md) for commands, tests, repository tools, and contribution workflow.
-
 ## Documentation
 
 | Guide | What it covers |
 |---|---|
-| [Engineering Philosophy](docs/engineering-philosophy.md) | The project's governing principles: root-cause fixes, reusable representations, source-of-truth discipline, and validation. |
 | [Architecture](docs/architecture.md) | The two learning engines, Study orchestration, generated-problem pipeline, topic taxonomy, and persistence boundaries. |
 | [Spatial Models](docs/spatial-models.md) | Physical 2D scene models, constraints, proportional projection, topic adapters, and visual verification. |
-| [Topic Authoring](docs/topic-authoring.md) | Topic leaf structure, equation inventories, schemas, ground truth, and curriculum taxonomy. |
 | [Units and Formulas](docs/units-and-formulas.md) | Engineering-wide unit coverage, SI/US/CGS systems, dimensional and quantity-kind semantics, conversion models, formula syntax, and source traceability. |
 | [Derivations and Display](docs/derivations-and-display.md) | First-principles derivation graphs and textbook-style mathematical rendering conventions. |
 | [Mastery](docs/mastery.md) | Formula evidence, material-weighted aggregation, problem selection, and practice exposure. |
 | [Constant Classification](docs/constant-classification.md) | Scientific parameter classes, goal eligibility, and sampled physical values. |
-| [Performance Benchmarking](docs/performance-benchmarking.md) | Reproducible CPU benchmarks, profiling procedure, and optimization acceptance. |
 | [Multiple-Choice Review](docs/multiple-choice.md) | MCQ bank layout, imports, persistence, and separation from generated-problem mastery. |
-| [Development Workflow](docs/development.md) | Local setup, commands, browser testing, audits, and definition of done. |
-| [Engineering Branch, Testing, and Integration Protocol](docs/continuous-improvement-protocol.md) | Engineering branch isolation, exact-head CI verification, integration cadence, and merge workflow. |
 
 ## Unit converter
 
@@ -60,8 +42,3 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Enforce knowledge-state isolation with allow-listed exercise projections and unique visible prerequisite-chain inference; keep equation-identification candidates selectable, assess only after learner commitment, and reuse one persisted problem snapshot across every activity sharing a Study bundle.
 - Preserve learner decision ownership: do not reveal the intended answer by disabling alternatives before the learner commits; assess explicit reasoning-bearing choices and give diagnostic feedback. Rejection feedback must not disclose the correct output variable or next equation; distinct equation/output hypotheses are separate evidence, while identical retries are idempotent.
 - Isolate learner knowledge from ground truth: learner-facing derivations and tools may use only givens and demonstrated answers; the unit converter always starts at 1 and cannot receive a hidden problem answer.
-- Test the shared contracts affected by every change.
-- Deliberately attack every changed system's assumptions and invariants; preserve discovered failures as root-cause fixes and regression tests.
-
-The detailed rules and rationale live in the guides above. When documentation and implementation disagree, inspect the source code and tests, then update the documentation to match verified behavior.
-
