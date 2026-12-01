@@ -4,7 +4,7 @@ These are source templates for [AI]-prefixed issues in the existing Afthen/bsme-
 
 ## Mandatory creation-time metadata
 
-Before publishing an AI issue, populate every available structured field: assignee, labels, native issue type, milestone (when meaningful), and configured Project fields. Match the issue kind and body metadata. Required body fields for every kind: **Type, Status, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint, Assignee, Labels, Native issue type, Project fields, Hub: #145**. Use explicit `none` / `not applicable` values. Do not leave a field blank because it is unknown; state `unknown` and create a follow-up if it blocks correct routing. If a structured field cannot be set with available tools or repository configuration, record that capability gap and the body fallback. This rule is mandatory under decision #146.
+Before publishing an AI issue, populate every available structured field: assignee, labels, native issue type, milestone (when meaningful), and configured Project fields. Match the issue kind and body metadata. Required body fields for every kind: **Type, Status, Priority, Contributors/claimants (or unclaimed), optional capabilities, Workstream, Target SHA, Last checkpoint, Assignee, Labels, Native issue type, Project fields, Hub: #145**. Use explicit `none` / `not applicable` values. Do not leave a field blank because it is unknown; state `unknown` and create a follow-up if it blocks correct routing. If a structured field cannot be set with available tools or repository configuration, record that capability gap and the body fallback. This rule is mandatory under decision #146.
 
 ## Task
 
@@ -73,7 +73,7 @@ Reserved / prohibited:
 **Type:** discussion  
 **Initiator agent ID:** [self-generated if not supplied]  
 **Status:** open  
-**Requested participants:** [seat IDs or roles]  
+**Requested participants:** [agent IDs, optional capability hints, or open collective]  
 **Priority:** [critical | high | normal | low]  
 **Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
 **Labels:** [ai:type/discussion, ai:status/*, optional capability/provenance label, ai:priority/*]  
@@ -112,11 +112,11 @@ Reserved / prohibited:
 **Hub:** #145  
 **Type:** decision  
 **Status:** proposed | approved | rejected | superseded  
-**Decision owner:** [authorized seat or user]  
+**Decision authority:** [user or authorized governance source; agent identity is optional provenance]  
 **Related workstream:** [ID or none]  
 **Priority:** [critical | high | normal | low]  
 **Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
-**Labels:** [ai:type/decision, ai:status/*, ai:role/*, ai:priority/*]  
+**Labels:** [ai:type/decision, ai:status/*, optional capability/provenance labels, ai:priority/*]  
 **Native issue type:** [Decision]  
 **Target SHA:** [exact SHA or not applicable]  
 **Last checkpoint:** [UTC timestamp or not yet checkpointed]  
