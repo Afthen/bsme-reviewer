@@ -34,14 +34,14 @@ export function createBevelGearSystem({ sys = null } = {}) {
     D_P2 = m * T_2;
     R = D_P1 / (2 * Math.sin(delta1Rad));
     b = Math.min(R / 4, 8 * m);
-    D_m1 = D_P1 - b * Math.sin(delta1Rad);
-    D_m2 = D_P2 - b * Math.sin(delta2Rad);
+    D_m1 = convertUnitValue(D_P1 - b * Math.sin(delta1Rad), "mm", "m");
+    D_m2 = convertUnitValue(D_P2 - b * Math.sin(delta2Rad), "mm", "m");
     M_t = [60, 80, 100, 120, 160][Math.floor(Math.random() * 5)];
-    W_t = (2 * M_t * 1000) / D_m1;
+    W_t = (2 * M_t) / D_m1;
     _u = {
       T_1: "teeth", T_2: "teeth", m: "mm", P_d: "teeth/in", D_P1: "mm", D_P2: "mm",
       Sigma: "deg", delta1: "deg", delta2: "deg", R: "mm", b: "mm",
-      D_m1: "mm", D_m2: "mm", n_1: "rpm", n_2: "rpm",
+      D_m1: "m", D_m2: "m", n_1: "rpm", n_2: "rpm",
       phi: "deg", M_t: "N*m", W_t: "N", W_r: "N", W_a: "N", VR: "dimless"
     };
   } else {
