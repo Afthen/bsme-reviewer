@@ -1682,7 +1682,7 @@ describe("Hierarchical & Recursive Display Floor Pipeline", () => {
   });
 
   test("Tier 3 collects unresolvable failing numbers into scientific notation and passes the LaTeX oracle", () => {
-    assert.equal(formatScientific(0.0005, 6, true), "5 \\times 10^{-4}");
+    assert.equal(formatScientific(0.0005, 6, true), "5 \times 10^{-4}");
     assert.equal(formatScientific(0.000123456, 6, false), "1.23456e-4");
 
     const sciTopic = Object.freeze({
@@ -1728,24 +1728,24 @@ describe("MCQ Mode, Registry, Adaptive Grid & ZIP Unpacker", () => {
 
 describe("LaTeX conversion-chain oracle invariants", () => {
   test("accepts a conversion row whose leading value matches the formula result", () => {
-    const derivation = String.raw`$$\\begin{aligned}
+    const derivation = String.raw`$$\begin{aligned}
 x &= a + b \\
 &= 5 \\
-&= 5 \\times 2 \\
-x &= \\boxed{10}
-\\end{aligned}$$`;
+&= 5 \times 2 \\
+x &= \boxed{10}
+\end{aligned}$$`;
     assert.doesNotThrow(() => assertDerivationMatchesAnswer(
       derivation, 10, "oracle-valid-conversion-chain"
     ));
   });
 
   test("rejects a corrupted conversion-row input even when the final box is correct", () => {
-    const derivation = String.raw`$$\\begin{aligned}
+    const derivation = String.raw`$$\begin{aligned}
 x &= a + b \\
 &= 5 \\
-&= 4 \\times 2.5 \\
-x &= \\boxed{10}
-\\end{aligned}$$`;
+&= 4 \times 2.5 \\
+x &= \boxed{10}
+\end{aligned}$$`;
     assert.throws(
       () => assertDerivationMatchesAnswer(derivation, 10, "oracle-corrupted-conversion-input"),
       /Formula row evaluated to 5, but conversion row starts with 4/
