@@ -109,6 +109,43 @@ export function projectLearnerKnowledge({
  * are deliberately not auto-credited because the result cannot distinguish
  * which intermediate values the learner actually established.
  */
+
+/**
+ * Infer only the unique unanswered prerequisite chain implied by a correct
+ * downstream answer. Stop as soon as an ancestor has an independent route or
+ * the next dependency branches/has ambiguous missing data.
+ */
+export function getInferablePrerequisiteChain({
+  step,
+  allSteps = [],
+  knownVariables = [],
+  relations = [],
+  varsDb = {},
+  system = {}
+} = {}) {
+  const known = new Set(knownVariables);
+  const inferred = [];
+  const visited = new Set();
+  let current = step;
+  while (current) {
+    const independent = findLearnerAvailableDerivation({
+      step: current,
+      knownVariables: known,
+      relations,
+      varsDb,
+      system
+    });
+    if (independent) break;
+    const parent = getSingleUnansweredParentStep(current, allSteps, known);
+    if (!parent || visited.has(parent.stepIdx)) break;
+    visited.add(parent.stepIdx);
+    inferred.push(parent);
+    known.add(parent.targetVar);
+    current = parent;
+  }
+  return inferred;
+}
+
 export function getSingleUnansweredParentStep(step, allSteps = [], knownVariables = []) {
   if (!step || !Array.isArray(step.parentIndices)) return null;
   const known = new Set(knownVariables);
