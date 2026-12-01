@@ -6,7 +6,7 @@ import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "../src/topics/machine_design/
 import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "../src/topics/machine_design/shafting/rigidity_deflection/relations.js";
 import { solveDAG } from "../src/core/graph_solver.js";
 import { shaftRigidityDeflectionTopic } from "../src/topics/machine_design/shafting/rigidity_deflection/index.js";
-import { generateProblem } from "../src/core/problem_gen.js";
+import { generateProblem, snapProblemGivens } from "../src/core/problem_gen.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 
@@ -59,7 +59,7 @@ test("the reported L=600 mm, b=239.747 cm configuration is rejected", () => {
 });
 
 test("bearing-span constraints survive relation compilation and enter solver steps", () => {
-  assert.equal(spanRelation.constraints.length, 5);
+  assert.equal(spanRelation.constraints.length, 6);
   const state = {
     L: 600,
     a: -1797.47,
@@ -236,4 +236,49 @@ test("bearing-span generation preserves physical geometry across adversarial SI,
   }
 
   assert.equal(generated, 384);
+});
+
+
+test("bearing-span linear equality rejects neat but inconsistent all-positive givens", () => {
+  const validMixed = {
+    L: 600, a: 35.5, b: 24.5,
+    _u: { L: "mm", a: "cm", b: "cm" }
+  };
+  assert.equal(validateRelationConstraints(validMixed, spanRelation, SHAFT_RIGIDITY_DEFLECTION_VARS_DB), true);
+  assert.equal(validateTopicConstraints(validMixed, shaftRigidityDeflectionTopic, SHAFT_RIGIDITY_DEFLECTION_VARS_DB), true);
+
+  const invalidMixed = {
+    L: 600, a: 35.5, b: 24,
+    _u: { L: "mm", a: "cm", b: "cm" }
+  };
+  assert.throws(
+    () => validateRelationConstraints(invalidMixed, spanRelation, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
+    error => error instanceof PhysicalDomainError &&
+      error.details.constraintType === "linear" &&
+      Math.abs(error.details.residual + 5) < 1e-9
+  );
+  assert.throws(
+    () => validateTopicConstraints(invalidMixed, shaftRigidityDeflectionTopic, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
+    /linear constraint failed/
+  );
+});
+
+test("neatification never breaks the bearing-span equality when related givens are snapped", () => {
+  const source = {
+    L: 600, a: 360, b: 240,
+    _u: { L: "mm", a: "mm", b: "mm" }
+  };
+  for (const givens of [["L", "a", "b"], ["a", "b"], ["L", "b"]]) {
+    const snapped = snapProblemGivens(
+      source,
+      givens,
+      SHAFT_RIGIDITY_DEFLECTION_VARS_DB,
+      shaftRigidityDeflectionTopic,
+      SHAFT_RIGIDITY_DEFLECTION_RELATIONS
+    );
+    const L = convertUnitValue(snapped.L, snapped._u.L, "mm");
+    const a = convertUnitValue(snapped.a, snapped._u.a, "mm");
+    const b = convertUnitValue(snapped.b, snapped._u.b, "mm");
+    assert.ok(Math.abs(a + b - L) <= 1e-7, `givens=${givens.join(",")}: a+b=${a+b}, L=${L}`);
+  }
 });
