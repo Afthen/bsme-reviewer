@@ -1715,3 +1715,13 @@ Continue the unified-study architecture design before the whole-app optimization
 - `ai/operating-system` supplements those shared rules with AI-specific onboarding, task intake, coordination, role, collaboration, and continuity instructions. AI agents must read and follow both layers.
 - This corrects earlier over-broad language about keeping AI-related procedures off `main`: shared procedures that happen to apply to AI are not AI-specific traces.
 - Integration in this session: PR #142 removed the temporary AI-only source-branch workflow and merged as `32a6a766b341bfe5f976399bc5fdf32a2221e5dc`; PR #130 merged as `958e111dd2316fa53d7b7a99d9c79b0e5f9af0de`. The post-merge main test, browser-baseline, and Pages workflows for the latest main SHA were still running at the time of this entry.
+
+
+## 2026-12-01 — Repository meta-development playbooks moved to AI control plane
+
+- User clarified: “every thing about building the repo itself (meta-development) should be on the AI branch, because development is solely done by agents.” This supersedes the immediately preceding interpretation that shared development/branching policy should remain on `main` merely because AI agents also follow it.
+- Canonical boundary: repository development process and contributor-facing procedures live on `ai/operating-system`. These include development setup/workflow, engineering philosophy for implementation, topic-authoring procedures, performance benchmarking, branching, CI/testing, verification, PR review, integration, merge cadence, and branch cleanup.
+- Copied the canonical playbooks from `main` to `playbooks/` on this branch: `development.md`, `continuous-improvement-protocol.md`, `engineering-philosophy.md`, `topic-authoring.md`, `performance-benchmarking.md`, and `performance/browser-startup-baseline.md`, plus a playbook index.
+- `main` retains product source, tests, product-domain technical reference docs (such as architecture, units/formulas, spatial models, mastery, derivations/display, and MCQ contracts), and the executable scripts/package/CI/deployment machinery that GitHub and the application actually run. The policies and instructions for operating those artifacts live here; executable artifacts do not move to this AI branch.
+- A separate product PR from the exact current `main` will remove the six copied meta-development documents and the README's developer-workflow pointers. Product technical reference docs and runtime/CI machinery are not part of that move.
+- AI agents must read both this branch's directives/playbooks and the current product-domain references from `origin/main`. The previous note claiming the branching and continuous-improvement playbooks must remain on `main` is superseded.
