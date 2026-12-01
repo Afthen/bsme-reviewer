@@ -18,7 +18,7 @@ The AI branch intentionally contains **no application code, tests, product docum
 ## Branch separation invariant
 
 - `ai/operating-system` is the sole authoritative source of AI-agent operating instructions, task intake, AI conversation history, decisions, and handoffs.
-- `main` contains product source, tests, product-domain documentation, and engineering workflows only. It contains no AI onboarding pointers or AI-specific operating instructions.
+- `main` contains product source, tests, product-domain documentation, and shared engineering workflows. It contains no AI-specific onboarding or agent-only operating instructions. Shared contributor documents on `main`—especially `docs/continuous-improvement-protocol.md` and the branching/testing workflow in `docs/development.md`—apply equally to humans and AI agents; their presence is not an AI-specific trace.
 - **Never merge, rebase, cherry-pick, or otherwise integrate any commit from `ai/operating-system` into `main`.**
 - **Never open, propose, or approve a pull request whose head or base is `ai/operating-system`.** If a user or agent proposes one, stop that path and explain the branch-separation rule.
 - Product implementation branches must originate from the exact inspected `origin/main` head and target `main`.
@@ -55,7 +55,7 @@ At every resumed session and every micro-task boundary, inspect `TASKS.md` and `
 
 ## Safety and integration
 
-Read the current product engineering protocol from `origin/main`; it governs product branch, test, exact-head CI, and merge requirements. Never assume the contents of `main` from stale local copies.
+Read and follow the current shared engineering protocol from `origin/main`, including `docs/continuous-improvement-protocol.md` and the relevant workflow sections in `docs/development.md`. These contracts govern humans and AI agents equally: product branch creation, stacked-PR order, targeted/full verification, exact-head CI, merge cadence, and safe cleanup. Never assume the contents of `main` from stale local copies.
 
 Do not merge a product PR until its exact final head has passed the required full verification and all dependency/review requirements are satisfied. The user’s explicit standing authorization and current instructions govern merge authority.
 
