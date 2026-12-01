@@ -49,6 +49,14 @@ Recommended issue kinds:
 
 Every issue has a stable identifier. A workstream may contain child issues and linked pull requests. A discussion may produce one or more tasks. Do not assume every discussion becomes implementation work.
 
+## Blind parallel audits
+
+For independent audits of the same target, use a parent coordination/workstream issue and one separate child issue per auditor seat. For example, create a parent audit issue and child issues for auditor-01 and auditor-02. Each child issue contains the same immutable target revision and acceptance criteria, but only that seat's assignment and report.
+
+Each auditor posts findings to its own child issue and must not inspect peer child issues or peer chat conversations before submitting its initial report. The synthesis seat reads both only after reports are submitted. The parent issue records the synthesis and resolution.
+
+This is a procedural independence boundary, not an access-control boundary: users with access to the private repository can technically read all issues. For especially sensitive or rigorously blind work, use separate Projects and enforce the no-peer-read protocol. Do not claim issue separation cryptographically prevents access by agents sharing credentials.
+
 ## Issue body as contract
 
 A task issue body should state objective and why it matters; desired invariant/outcome; scope included and excluded; exact target revision when applicable; acceptance criteria; owner seat ID and role; allowed and reserved actions; dependencies and related issues/PRs; expected handoff and evidence.
