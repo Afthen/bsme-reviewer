@@ -43,7 +43,7 @@ try{
       const opaqueDefaultPolygons=defaultPolygons.filter(p=>getComputedStyle(p).fill==="rgb(0, 0, 0)").length;
       return {figures:figures.length,warnings,clipped,overlappingLabels,duplicateMarkerIds,defaultPolygonCount:defaultPolygons.length,opaqueDefaultPolygons,denseLeaderCount,svgWidths:svgs.map(s=>s.getBoundingClientRect().width),horizontalOverflow:document.documentElement.scrollWidth>innerWidth,devicePixelRatio:devicePixelRatio};
     });
-    if(report.figures!==20)throw new Error(viewport.name+": expected 20 rendered diagrams, got "+report.figures);
+    if(report.figures!==21)throw new Error(viewport.name+": expected 21 rendered diagrams, got "+report.figures);
     if(report.warnings.length)throw new Error(viewport.name+": overlapping labels "+report.warnings.join(", "));
     if(report.clipped.length)throw new Error(viewport.name+": clipped labels "+report.clipped.join(", "));
     if(report.overlappingLabels.length)throw new Error(viewport.name+": actual text boxes overlap "+report.overlappingLabels.join(", "));
