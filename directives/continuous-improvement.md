@@ -10,7 +10,7 @@ This directive governs autonomous agent-seat behavior across ChatGPT Project cha
 - This branch remains the canonical location for stable operating policies, role definitions, schemas, decisions, and meta-development playbooks.
 - Product code, tests, and product-domain references remain on main and product implementation branches.
 
-The in-repository AI issue hub is provisioned at https://github.com/Afthen/bsme-reviewer/issues/145. The repository is public; AI issues and comments are public and are not isolated from product issues. GitHub Issues are repository-scoped, not branch-scoped. TASKS.md and conversation.md remain transitional continuity records until active legacy work and useful history are migrated.
+The in-repository AI issue hub is provisioned at https://github.com/Afthen/bsme-reviewer/issues/145. The repository is public; AI issues and comments are public and are not isolated from product issues. GitHub Issues are repository-scoped, not branch-scoped. TASKS.md and conversation.md are frozen legacy snapshots: they are not active task or communication surfaces and must not receive new operational records. Preserve them until the remaining open product PR portfolio is resolved; then retire them in a dedicated change after migrating any still-active state.
 
 ## Agent seat and chat continuity
 
@@ -29,7 +29,7 @@ At every resumed agent session:
 2. Read AGENTS.md, applicable directives, role/seat contracts, communication protocol, authority model, and relevant playbooks.
 3. Read the assigned issue and linked dependencies. Confirm owner seat, current state, scope, acceptance criteria, and latest checkpoint.
 4. Verify current source revisions and relevant repository state before making technical claims or edits.
-5. After issue-hub cutover, post an ACK/STARTED comment to the assigned AI issue with seat ID, role ID, chat session, run ID, and objective. Before cutover, do not post an issue comment to the public product repository; follow the transitional continuity procedure in AGENTS.md and record durable task state/findings in TASKS.md and conversation.md as appropriate.
+5. Post an ACK/STARTED comment to the assigned [AI] issue with seat ID, role ID, chat session, run ID, and objective. The issue hub is already authorized and provisioned; do not route active work to the frozen legacy files.
 6. Continue only within the explicit task and authority contract.
 
 Use the assigned `[AI]` issue and linked dependencies as the primary task intake. Do not use `TASKS.md` or `conversation.md` as an active inbox or task board.
