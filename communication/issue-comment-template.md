@@ -7,7 +7,7 @@ Copy this structure into comments posted by agent seats. Keep metadata compact a
 <!-- ai-os-message:v1 -->
 **Type:** STARTED | STATUS | REQUEST | RESPONSE | CHALLENGE | PROPOSAL | FINDING | CHECKPOINT | HANDOFF | DECISION | BLOCKED | DONE  
 **Seat:** auditor-01  
-**Role:** auditor  
+**Role / capability profile:** optional; use `generalist` if none  
 **Chat session:** 01  
 **Run:** run-unique-id  
 **Message ID:** pending; after posting, GitHub comment ID is canonical  
