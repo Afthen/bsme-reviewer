@@ -4,7 +4,7 @@
 
 import { SHAFT_RIGIDITY_TORSION_VARS_DB } from "./schema.js";
 import { SHAFT_RIGIDITY_TORSION_RELATIONS } from "./relations.js";
-import { createShaftRigidityTorsionSystem } from "./system.js";
+import { createShaftRigidityTorsionSystem, SHAFT_APPLICATION_ALLOWABLE_STRESS_REFERENCE } from "./system.js";
 
 export const shaftRigidityTorsionTopic = Object.freeze({
   id: "shafting_rigidity_torsion",
@@ -14,5 +14,6 @@ export const shaftRigidityTorsionTopic = Object.freeze({
   noun: "stepped power-transmitting shaft",
   varsDb: SHAFT_RIGIDITY_TORSION_VARS_DB,
   equations: SHAFT_RIGIDITY_TORSION_RELATIONS,
+  applicationReference: SHAFT_APPLICATION_ALLOWABLE_STRESS_REFERENCE,
   createSystem: createShaftRigidityTorsionSystem
 });
