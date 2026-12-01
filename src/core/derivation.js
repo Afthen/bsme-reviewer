@@ -478,7 +478,6 @@ export function buildAlignedDerivationWithAnalysis(
         const resultBag = getUnitAtomBag(inferredResultUnit, targetMeta.dimension);
         const targetBag = getUnitAtomBag(targetUnit, targetMeta.dimension);
         const resultAtoms = parseUnitToSemanticAST(inferredResultUnit, targetMeta.dimension);
-        const targetAtoms = parseUnitToSemanticAST(targetUnit, targetMeta.dimension);
         const scaleRatio = resultBag.scale / targetBag.scale;
         const scaleMagnitude = scaleRatio >= 1 ? scaleRatio : 1 / scaleRatio;
         // Restrict inferred post-conversion to a composite RHS collapsing into one
@@ -487,7 +486,7 @@ export function buildAlignedDerivationWithAnalysis(
         if (!resultBag.isUnknown && !targetBag.isUnknown
           && resultBag.kind === "linear" && targetBag.kind === "linear"
           && resultBag.quantityKind === targetBag.quantityKind
-          && resultAtoms.length > 1 && targetAtoms.length === 1
+          && resultAtoms.length > 1
           && isDimEqual(resultBag.dimMap, targetBag.dimMap)
           && isCanonicalScaleFactor(scaleMagnitude)) {
           rowTargetUnit = inferredResultUnit;
