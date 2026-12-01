@@ -13,22 +13,22 @@ export function createBoilerProcessSpatialModel(system = {}) {
   const steamLabel = steamRate === null ? "Steam" : `Steam · ${steamRate.toFixed(2)} ${steamUnit}`;
 
   const points = [
-    {id:"fuel-in",type:"point",x:0,y:3},
-    {id:"air-in",type:"point",x:0,y:1},
-    {id:"feedwater-in",type:"point",x:4,y:0},
-    {id:"furnace-left-top",type:"point",x:3,y:4},
-    {id:"furnace-right-top",type:"point",x:6,y:4},
-    {id:"furnace-left-bottom",type:"point",x:3,y:1},
-    {id:"furnace-right-bottom",type:"point",x:6,y:1},
-    {id:"steam-out",type:"point",x:9,y:3.3},
-    {id:"flue-out",type:"point",x:4.5,y:6},
-    {id:"stack-top",type:"point",x:4.5,y:8},
+    {id:"fuel-in",type:"point",x:0,y:2},
+    {id:"air-in",type:"point",x:0,y:0.5},
+    {id:"feedwater-in",type:"point",x:8,y:0},
+    {id:"furnace-left-top",type:"point",x:4,y:3},
+    {id:"furnace-right-top",type:"point",x:8,y:3},
+    {id:"furnace-left-bottom",type:"point",x:4,y:1},
+    {id:"furnace-right-bottom",type:"point",x:8,y:1},
+    {id:"steam-out",type:"point",x:12,y:2.5},
+    {id:"flue-out",type:"point",x:6,y:3.5},
+    {id:"stack-top",type:"point",x:6,y:4.5},
     {id:"fuel-label",type:"point",x:0,y:3},
     {id:"air-label",type:"point",x:0,y:1},
     {id:"feedwater-label",type:"point",x:4,y:0},
     {id:"steam-label",type:"point",x:9,y:3.3},
     {id:"flue-label",type:"point",x:4.5,y:8},
-    {id:"equipment-center",type:"point",x:4.5,y:2.5}
+    {id:"equipment-center",type:"point",x:6,y:2}
   ];
   return createSpatialModel({
     id:"boiler-process-flow",
