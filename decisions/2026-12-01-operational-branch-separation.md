@@ -23,13 +23,24 @@ Every agent and integration lead must:
 
 This applies to ChatGPT, Codex, Claude, and every other human- or AI-operated integration path. User authorization to implement product work does not implicitly authorize merging the AI control plane; only an explicit user decision to replace this isolation policy can change the rule.
 
-## Shared engineering policy on main
+## Repository meta-development ownership
 
-The repository's general engineering documents remain on `main` and apply to every contributor, including AI agents. In particular, `docs/continuous-improvement-protocol.md` and the branching, verification, merge, and cleanup instructions in `docs/development.md` are shared human-and-AI engineering contracts. They are not AI-only onboarding material and must not be removed or relocated as part of control-plane separation. The AI branch supplements these shared rules with agent-specific onboarding, coordination, task continuity, and collaboration directives.
+The user's latest clarification establishes that all instructions for building and maintaining the repository itself belong on `ai/operating-system`, because repository development is performed solely by agents. This includes the development workflow; engineering philosophy as it applies to implementation; topic-authoring procedures; performance-benchmarking procedures; branch isolation; CI/test triggers and exact-head verification; parallel execution; PR review; merge cadence; and merged-branch cleanup.
+
+The canonical playbooks have been copied to this branch under `playbooks/`:
+
+- `playbooks/development.md`
+- `playbooks/continuous-improvement-protocol.md`
+- `playbooks/engineering-philosophy.md`
+- `playbooks/topic-authoring.md`
+- `playbooks/performance-benchmarking.md`
+- `playbooks/performance/browser-startup-baseline.md`
+
+The corresponding contributor-facing files are being removed from `main` by a separate product-branch PR. Do not remove executable package scripts, source, tests, build tooling, GitHub Actions workflows, or product-domain technical reference docs from `main`: those are the artifacts the playbooks govern. Product-domain references (for example, architecture, units/formulas, spatial models, derivation/display, mastery, and MCQ subsystem contracts) remain on `main` as canonical descriptions of product behavior.
 
 ## Enforcement model and honesty
 
-- This is an explicit operating rule stored in `AGENTS.md`, `TASKS.md`, and `directives/continuous-improvement.md` on `ai/operating-system`.
+- This is an explicit operating rule stored in `AGENTS.md`, `TASKS.md`, `directives/continuous-improvement.md`, and `playbooks/` on `ai/operating-system`.
 - No GitHub ruleset or required status check is configured or relied upon.
 - The policy is enforced operationally through onboarding, branch creation, PR source/base review, and integration discipline. It is not a technical GitHub merge lock; agents must never claim otherwise.
 - To restore the user's chosen separation boundary, remove the temporary `.github/workflows/reject-ai-control-plane-pr.yml` exception from `main` through a normal product-branch PR based on the exact current `origin/main` head.
