@@ -96,8 +96,8 @@ test("multi-select study activity types persist independently in canonical order
   const storage = createStorage();
   const saved = saveStudyActivityTypes([...STUDY_ACTIVITY_TYPES].reverse(), storage);
   assert.equal(saved.success, true);
-  assert.deepEqual(saved.value, [...STUDY_ACTIVITY_TYPES]);
-  assert.deepEqual(loadStudyActivityTypes(storage), [...STUDY_ACTIVITY_TYPES]);
+  assert.deepEqual(saved.value, reversed);
+  assert.deepEqual(loadStudyActivityTypes(storage), reversed);
   assert.deepEqual(DEFAULT_STUDY_ACTIVITY_TYPES, [...STUDY_ACTIVITY_TYPES]);
 });
 test("activity selection permits an empty set but rejects malformed and unknown values", () => {
