@@ -314,10 +314,10 @@ const UNIT_FORM_PROFILES = Object.freeze([
     system: "SI",
     dimension: DIMENSIONS.AREA,
     units: Object.freeze([
-      { unit: "mm^2", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
-      { unit: "cm^2", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "mm^2", tokens: 1 },
+      { unit: "cm^2", tokens: 1 },
       { unit: "m^2", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
-      { unit: "km^2", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "km^2", tokens: 1 },
       { unit: "ha", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
     ])
   }),
@@ -556,10 +556,10 @@ const UNIT_FORM_PROFILES = Object.freeze([
     system: "US",
     dimension: DIMENSIONS.AREA,
     units: Object.freeze([
-      { unit: "in^2", tokens: 1, roles: ["picker", "scale", "factor"] },
-      { unit: "ft^2", tokens: 1, roles: ["picker", "scale", "factor"] },
-      { unit: "ftUS^2", tokens: 1, roles: ["picker", "scale", "factor"] },
-      { unit: "mi^2", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "in^2", tokens: 1 },
+      { unit: "ft^2", tokens: 1 },
+      { unit: "ftUS^2", tokens: 1 },
+      { unit: "mi^2", tokens: 1 },
       { unit: "acre", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
   }),
