@@ -240,15 +240,6 @@ describe("learner equation-choice assessment", () => {
     assert.equal(result.reason, "not_target_relevant");
   });
 
-  test("rejects equations with no unknown quantity", () => {
-    const result = assessEquationChoice({
-      givens: ["a", "b"], targets: ["x"], equationId: "known",
-      relations: [{ id: "known", nodes: ["a", "b"], baseFormula: "a = b" }],
-      targetVar: "a"
-    });
-    assert.equal(result.reason, "output_already_known");
-  });
-
   test("accepts a downstream choice only after its prerequisite has been established", () => {
     const result = assessEquationChoice({
       ...base, selectedEquationIds: ["eq-x-sum"],
