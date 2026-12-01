@@ -4,12 +4,13 @@ import {
   findLearnerAvailableDerivation,
   getUnansweredPrerequisiteSteps,
   getSingleUnansweredParentStep,
+  getInferablePrerequisiteChain,
   projectLearnerKnowledge
 } from "../src/core/learner_knowledge.js";
 
 const varsDb = {
   a: { name: "A" }, b: { name: "B" }, x: { name: "X" },
-  y: { name: "Y" }, z: { name: "Z" }
+  y: { name: "Y" }, z: { name: "Z" }, c: { name: "C" }
 };
 
 test("ground-truth values are removed unless they are givens or explicitly answered", () => {
@@ -137,4 +138,82 @@ test("inference ignores missing or duplicate parent indices", () => {
     { stepIdx: 1, targetVar: "z", parentIndices: [0, 0, 99] }
   ];
   assert.equal(getSingleUnansweredParentStep(steps[1], steps, []), steps[0]);
+});
+
+test("a downstream answer infers a unique transitive prerequisite chain", () => {
+  const steps = [
+    { stepIdx: 0, targetVar: "x", parentIndices: [] },
+    { stepIdx: 1, targetVar: "y", parentIndices: [0] },
+    { stepIdx: 2, targetVar: "z", parentIndices: [1] }
+  ];
+  const relations = [
+    { id: "z-from-y", baseFormula: "z = y + c", nodes: ["z", "y", "c"] },
+    { id: "y-from-x", baseFormula: "y = x + b", nodes: ["y", "x", "b"] }
+  ];
+  const inferred = getInferablePrerequisiteChain({
+    step: steps[2], allSteps: steps, knownVariables: ["b", "c"],
+    relations, varsDb, system: { sys: "SI" }
+  });
+  assert.deepEqual(inferred.map(item => item.targetVar), ["y", "x"]);
+});
+
+test("an independent route for an intermediate prerequisite stops inference above it", () => {
+  const steps = [
+    { stepIdx: 0, targetVar: "x", parentIndices: [] },
+    { stepIdx: 1, targetVar: "y", parentIndices: [0] },
+    { stepIdx: 2, targetVar: "z", parentIndices: [1] }
+  ];
+  const relations = [
+    { id: "z-from-y", baseFormula: "z = y + c", nodes: ["z", "y", "c"] },
+    { id: "y-from-x", baseFormula: "y = x + b", nodes: ["y", "x", "b"] },
+    { id: "y-independent", baseFormula: "y = a * b", nodes: ["y", "a", "b"] }
+  ];
+  const inferred = getInferablePrerequisiteChain({
+    step: steps[2], allSteps: steps, knownVariables: ["a", "b", "c"],
+    relations, varsDb, system: { sys: "SI" }
+  });
+  assert.deepEqual(inferred.map(item => item.targetVar), ["y"]);
+});
+
+test("an independent route for the requested target prevents all inferred credit", () => {
+  const steps = [
+    { stepIdx: 0, targetVar: "x", parentIndices: [] },
+    { stepIdx: 1, targetVar: "y", parentIndices: [0] },
+    { stepIdx: 2, targetVar: "z", parentIndices: [1] }
+  ];
+  const relations = [
+    { id: "z-from-y", baseFormula: "z = y + c", nodes: ["z", "y", "c"] },
+    { id: "z-independent", baseFormula: "z = a * c", nodes: ["z", "a", "c"] },
+    { id: "y-from-x", baseFormula: "y = x + b", nodes: ["y", "x", "b"] }
+  ];
+  const inferred = getInferablePrerequisiteChain({
+    step: steps[2], allSteps: steps, knownVariables: ["a", "b", "c"],
+    relations, varsDb, system: { sys: "SI" }
+  });
+  assert.deepEqual(inferred, []);
+});
+
+test("branching prerequisites and cyclic parent references never receive inferred credit", () => {
+  const branching = [
+    { stepIdx: 0, targetVar: "x", parentIndices: [] },
+    { stepIdx: 1, targetVar: "y", parentIndices: [] },
+    { stepIdx: 2, targetVar: "z", parentIndices: [0, 1] }
+  ];
+  const cycle = [
+    { stepIdx: 0, targetVar: "x", parentIndices: [1] },
+    { stepIdx: 1, targetVar: "y", parentIndices: [0] }
+  ];
+  const relations = [
+    { id: "z-xy", baseFormula: "z = x + y", nodes: ["z", "x", "y"] },
+    { id: "x-y", baseFormula: "x = y + a", nodes: ["x", "y", "a"] },
+    { id: "y-x", baseFormula: "y = x + b", nodes: ["y", "x", "b"] }
+  ];
+  assert.deepEqual(getInferablePrerequisiteChain({
+    step: branching[2], allSteps: branching, knownVariables: [],
+    relations, varsDb, system: { sys: "SI" }
+  }), []);
+  assert.deepEqual(getInferablePrerequisiteChain({
+    step: cycle[0], allSteps: cycle, knownVariables: [],
+    relations, varsDb, system: { sys: "SI" }
+  }), []);
 });
