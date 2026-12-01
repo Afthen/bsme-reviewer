@@ -1237,3 +1237,7 @@ Continue the unified-study architecture design before the whole-app optimization
 
 
 - CI-023 latest exact-head verification completed on `07f3fbbffc3352d19126ce6f7ded07f3534c319a`: targeted #46565826572 passed (287/0); browser #46565826583 passed; full #46566037579 passed all 16 derivation-matrix shards, rest audit (841 passed/0 failed), and aggregate gate. PR #107 is technically verified and mergeable but remains OPEN pending explicit user authorization; no merge performed.
+
+
+- CI-023 further adversarial hardening: a cancellation pattern with terms `1e308`, `-1e308`, and residual `1e300` could overflow the naive sum-of-absolute-terms magnitude to Infinity, making default tolerance infinite and accepting an invalid equation. Replaced direct magnitude accumulation with a normalized scaled sum that remains finite under large cancellation; added a regression for both inconsistent and consistent extreme states.
+- Latest PR #107 head `1865bb64e15816099d05f8e412c11c7c11d5f534`: targeted #46566411780 passed (288/0), browser #46566411768 passed, exact-head full #46566606907 is running. Earlier exact-head full #46566037579 passed on parent `07f3fbb` (16/16 shards; rest 841/0; aggregate success); latest run is required because the overflow-safe tolerance changed afterward.
