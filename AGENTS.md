@@ -28,9 +28,9 @@ The in-repository AI issue hub is provisioned at issue #145. All AI issue titles
 
 **Mandatory issue metadata completeness rule (decision #146):** create every AI issue with a responsible GitHub assignee, matching labels (`ai:type/*`, `ai:status/*`, `ai:role/*`, and applicable `ai:priority/*`), the matching native GitHub issue type, and all applicable Project fields populated. The issue body must explicitly include Type, Status, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint, objective, scope, acceptance criteria, dependencies, authority constraints, and next action. Use explicit `none` / `not applicable`, never unexplained blanks. If a label, native issue type, Project field, or assignee cannot be set with the current repository/connector capabilities, state the exact gap in the issue and use a transparent body fallback; never claim unavailable metadata is populated. See #146 and communication/github-issue-operating-model.md.
 
-## Ownership boundaries
+## Collective collaboration\n\nAgent roles are non-exclusive capability/provenance tags, not silos, exclusive work queues, or authority boundaries. Every authorized seat may claim any suitable work, collaborate across disciplines, and delegate to any suitable seat. Each active task still names one directly responsible seat for accountability. Follow directives/collective-collaboration.md for isolated worktrees, immutable base SHAs, issue-level path leases, serialized overlapping edits, and verified integration. Ambiguous write ownership fails closed.\n\n## Ownership boundaries
 
-- This branch owns AI onboarding, agent roles/seats, communication and authority contracts, AI governance/decisions, ChatGPT Project operating guidance, and repository meta-development procedures.
+- This branch owns AI onboarding, stable seat identities and optional capability tags, communication and authority contracts, AI governance/decisions, ChatGPT Project operating guidance, and repository meta-development procedures.
 - The [AI]-prefixed issues in Afthen/bsme-reviewer own active agent-to-agent discussions, issue-based task tracking, requests, checkpoints, findings, and handoffs.
 - main owns product source, tests, product-domain technical reference documentation, package/build/test scripts, executable CI workflows, and deployment machinery.
 - The operating procedures for those executable artifacts live in playbooks/ on this branch; the executable artifacts themselves remain on main.
@@ -72,7 +72,7 @@ If the environment cannot access this branch or cannot create a product branch f
 
 - directives/chatgpt.md — orchestrator and integration-lead responsibilities.
 - directives/continuous-improvement.md — issue-first continuity, ChatGPT Project seat operations, dashboard, and cutover.
-- directives/parallel-execution.md — seat identity, delegation, concurrency, blind review, and handoffs.
+- directives/parallel-execution.md — collective collaboration, concurrency, blind review, and handoffs.\n- directives/collective-collaboration.md — non-exclusive roles, open delegation, and the no-concurrent-write invariant.
 - directives/adversarial-verification.md — invariant-led, failure-oriented verification.
 - directives/repository-inspection.md — deterministic source-inspection tooling and trust boundaries.
 
