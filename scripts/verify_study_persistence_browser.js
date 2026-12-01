@@ -481,12 +481,39 @@ try {
         problemScenarioAfterRefresh !== scenarioFingerprint || errors.length) {
       throw new Error(`Composite problem activity did not survive refresh: ${JSON.stringify({ problemBefore, problemAfter, errors })}`);
     }
+    // Break the bundle deliberately: a resumed linked activity must fail
+    // closed rather than silently generating a different problem.
+    await page.evaluate(key => localStorage.removeItem(key), bundleStorageKey);
+    await page.reload();
+    await page.locator("#view-study .study-resume-button").click();
+    await page.locator("#view-study.study-activity-error").waitFor({
+      state: "visible", timeout: 60000
+    });
+    const bundleErrorText = await page.locator("#view-study").textContent();
+    const missingBundleStayedMissing = await page.evaluate(
+      key => localStorage.getItem(key) === null,
+      bundleStorageKey
+    );
+    if (!bundleErrorText.includes("not regenerated") || !missingBundleStayedMissing) {
+      throw new Error(`Missing linked scenario was silently regenerated: ${bundleErrorText}`);
+    }
+    await page.locator("#study-session-bar button").filter({ hasText: "End session" }).click();
+    await page.locator("#view-study.study-summary").waitFor({ state: "visible", timeout: 60000 });
+    const bundleCleanedOnEnd = await page.evaluate(
+      key => localStorage.getItem(key) === null,
+      bundleStorageKey
+    );
+    if (!bundleCleanedOnEnd) throw new Error("Ended Study session retained its scenario bundle snapshot.");
+
     console.log(JSON.stringify({
       check: "composite-recipe-refresh",
       cursor: problemAfter.cursor,
       activityTypes: problemAfter.queue.map(item => item.type),
       sharedBundleId: problemAfter.queue[1].bundleId,
-      restoredEquationSteps: afterStepRefresh.selectedEquationIds.length
+      restoredEquationSteps: afterStepRefresh.selectedEquationIds.length,
+      scenarioReused: problemScenarioFingerprint === scenarioFingerprint,
+      missingBundleFailsClosed: true,
+      bundleCleanedOnEnd
     }));
     await context.close();
   }
