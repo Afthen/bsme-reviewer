@@ -17,6 +17,8 @@ Topic source folders are the canonical curriculum structure. Generated registrie
 - The graph/problem engine selects reachable targets dynamically. Do not hardcode fixed givens, starting points, or goal lists in topic definitions.
 - Empirical correlations must be explicitly classified. A strict unit requirement alone does not make a relation empirical; dimensional consistency alone does not prove a relation universal.
 - Every engineering constant, table value, and coefficient needs a traceable source comment. Do not invent references or course data.
+- Application-specific reference tables may select values for variables already present in a topic schema and feed the existing equation graph. Do not introduce a parallel governing equation or duplicate sizing path merely to consume a table.
+- Keep reference-only coefficients and comparison values as metadata, separate from solver-capable relations. A reference value such as a tabulated design factor must not become a governing equation unless the underlying physical/empirical model is explicitly intended, classified, sourced, and validated.
 
 ## Variable schema and ground truth
 

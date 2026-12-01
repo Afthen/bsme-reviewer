@@ -40,7 +40,6 @@ async function createStudyPage() {
   await page.evaluate(({ topicId: topic, bankId: bank }) => {
     localStorage.clear();
     localStorage.setItem("bsme.selectedTopicIds", JSON.stringify([topic]));
-    localStorage.setItem("bsme.studyTopicIds", JSON.stringify([topic]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
     localStorage.setItem("bsme.appMode", "study");
   }, { topicId, bankId: mcqBankId });
@@ -50,7 +49,19 @@ async function createStudyPage() {
 }
 
 async function startRecipe(page, recipe, rounds = 1) {
-  await page.locator(`#view-study .study-preset-card[data-recipe="${recipe}"]`).click();
+  const activityMap = {
+    "problem-focus": ["problem"],
+    "mcq-focus": ["mcq"],
+    "equation-selection": ["equation-selection"],
+    "unit-conversion": ["unit-conversion"],
+    "recall-choose-apply": ["mcq", "equation-selection", "problem"],
+    "balanced-mix": ["problem", "mcq", "equation-selection", "unit-conversion"]
+  };
+  const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+  await actions.filter({ hasText: "Clear" }).click();
+  for (const type of (activityMap[recipe] || [])) {
+    await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
+  }
   await page.locator("#view-study .study-rounds-select").selectOption(String(rounds));
   await page.locator("#view-study .study-start").click();
 }
@@ -90,56 +101,19 @@ try {
     await context.close();
   }
 
-  // The selected Study recipe and round count must survive while still in setup.
+  // Study activity modes persist and support multiple simultaneous selections.
   {
     const { context, page, errors } = await createStudyPage();
-    await page.locator('#view-study .study-preset-card[data-recipe="recall-choose-apply"]').click();
-    await page.locator("#view-study .study-rounds-select").selectOption("3");
-    await page.reload({ waitUntil: "load", timeout: 60000 });
-    await waitForApp(page);
-    const selected = await page.locator('#view-study .study-preset-card[data-recipe="recall-choose-apply"]').getAttribute("aria-pressed");
-    const rounds = await page.locator("#view-study .study-rounds-select").inputValue();
-    if (selected !== "true" || rounds !== "3") {
-      throw new Error(`Study setup preferences were lost: ${JSON.stringify({ selected, rounds })}`);
+    await page.locator("#study-activity-selector .study-topic-tag-actions button").filter({ hasText: "Clear" }).click();
+    await page.locator('#study-activity-selector [data-activity-type="problem"]').click();
+    await page.locator('#study-activity-selector [data-activity-type="mcq"]').click();
+    await page.reload();
+    const problemPressed = await page.locator('#study-activity-selector [data-activity-type="problem"]').getAttribute("aria-pressed");
+    const mcqPressed = await page.locator('#study-activity-selector [data-activity-type="mcq"]').getAttribute("aria-pressed");
+    if (problemPressed !== "true" || mcqPressed !== "true" || errors.length) {
+      throw new Error("Study activity modes did not persist: " + JSON.stringify({ problemPressed, mcqPressed, errors }));
     }
-    if (errors.length) throw new Error(`Study setup page errors: ${JSON.stringify(errors)}`);
-    console.log(JSON.stringify({ check: "study-setup-refresh", selected, rounds }));
-    await context.close();
-  }
-
-  // Study topic tags persist independently from the Topics & Mastery review selection.
-  {
-    const { context, page, errors } = await createStudyPage();
-    const shaftTag = page.locator('#study-topic-selector [data-topic-id="shafting_rigidity_deflection"]');
-    const bevelTag = page.locator('#study-topic-selector [data-topic-id="bevel_gears"]');
-    await shaftTag.waitFor({ state: "visible", timeout: 30000 });
-    if (await shaftTag.getAttribute("aria-pressed") !== "true") {
-      throw new Error("Study topic tag did not restore its initial selected state.");
-    }
-    await shaftTag.click();
-    await bevelTag.click();
-    const before = await page.evaluate(() => ({
-      study: JSON.parse(localStorage.getItem("bsme.studyTopicIds") || "[]"),
-      review: JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]")
-    }));
-    if (JSON.stringify(before.study) !== JSON.stringify(["bevel_gears"]) ||
-        JSON.stringify(before.review) !== JSON.stringify(["shafting_rigidity_deflection"])) {
-      throw new Error("Study topic tags changed the wrong scope: " + JSON.stringify(before));
-    }
-    await page.reload({ waitUntil: "load", timeout: 60000 });
-    await waitForApp(page);
-    const after = await page.evaluate(() => ({
-      study: JSON.parse(localStorage.getItem("bsme.studyTopicIds") || "[]"),
-      review: JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]"),
-      shaftPressed: document.querySelector('#study-topic-selector [data-topic-id="shafting_rigidity_deflection"]')?.getAttribute("aria-pressed"),
-      bevelPressed: document.querySelector('#study-topic-selector [data-topic-id="bevel_gears"]')?.getAttribute("aria-pressed")
-    }));
-    if (JSON.stringify(after.study) !== JSON.stringify(["bevel_gears"]) ||
-        JSON.stringify(after.review) !== JSON.stringify(["shafting_rigidity_deflection"]) ||
-        after.shaftPressed !== "false" || after.bevelPressed !== "true" || errors.length) {
-      throw new Error("Study topic scope did not persist independently: " + JSON.stringify({ after, errors }));
-    }
-    console.log(JSON.stringify({ check: "study-topic-tags-refresh", after }));
+    console.log(JSON.stringify({ check: "study-activity-modes-refresh", problemPressed, mcqPressed }));
     await context.close();
   }
 
@@ -436,12 +410,10 @@ try {
             progress: root?.querySelector(".equation-selection-progress")?.textContent || "",
             selectedSteps: [...(root?.querySelectorAll(".equation-selection-step") || [])].map(describe),
             choices: [...(root?.querySelectorAll(".equation-selection-choice") || [])].map(describe),
-            continueButtons: [...(root?.querySelectorAll("button") || [])]
-              .filter(button => button.textContent.includes("Continue to next activity"))
-              .map(describe)
+            continueButtons: [...(root?.querySelectorAll("button") || [])].filter(button => button.textContent.includes("Continue to next activity")).map(describe)
           };
         });
-        throw new Error(`Composite equation path could not advance using the available equation inventory: ${JSON.stringify(diagnostic)}`);
+        throw new Error("Composite equation path could not advance using the available equation inventory: " + JSON.stringify(diagnostic));
       }
     }
     await continueToProblem.waitFor({ state: "visible", timeout: 60000 });

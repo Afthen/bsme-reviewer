@@ -300,7 +300,8 @@ async function measureInteractions(browser, device) {
 
     await page.locator('#app-mode-switch [data-mode="study"]').click();
     await page.locator("#view-study .study-start").waitFor({ state: "visible", timeout: 60000 });
-    await page.locator('#view-study [data-recipe="problem-focus"]').click();
+    await page.locator("#study-activity-selector .study-topic-tag-actions button").filter({ hasText: "Clear" }).click();
+    await page.locator('#study-activity-selector [data-activity-type="problem"]').click();
     const statementBeforeStudy = await page.locator("#p-statement").innerText();
     const studySessionStartMs = await measure(
       () => page.locator("#view-study .study-start").click(),

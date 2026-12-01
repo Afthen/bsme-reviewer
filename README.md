@@ -31,7 +31,7 @@ See [Development Workflow](docs/development.md) for commands, tests, repository 
 | [Architecture](docs/architecture.md) | The two learning engines, Study orchestration, generated-problem pipeline, topic taxonomy, and persistence boundaries. |
 | [Spatial Models](docs/spatial-models.md) | Physical 2D scene models, constraints, proportional projection, topic adapters, and visual verification. |
 | [Topic Authoring](docs/topic-authoring.md) | Topic leaf structure, equation inventories, schemas, ground truth, and curriculum taxonomy. |
-| [Units and Formulas](docs/units-and-formulas.md) | Unit registry rules, quantity kinds, formula syntax, empirical relations, and source traceability. |
+| [Units and Formulas](docs/units-and-formulas.md) | Engineering-wide unit coverage, SI/US/CGS systems, dimensional and quantity-kind semantics, conversion models, formula syntax, and source traceability. |
 | [Derivations and Display](docs/derivations-and-display.md) | First-principles derivation graphs and textbook-style mathematical rendering conventions. |
 | [Mastery](docs/mastery.md) | Formula evidence, material-weighted aggregation, problem selection, and practice exposure. |
 | [Constant Classification](docs/constant-classification.md) | Scientific parameter classes, goal eligibility, and sampled physical values. |
@@ -49,13 +49,15 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 
 - Fix root causes rather than symptoms.
 - Keep physical equations free of unit-conversion logic.
-- Maintain one canonical source for topics, equations, and unit metadata.
+- Maintain one canonical source for topics, equations, and a source-backed engineering-wide unit catalog.
+- Cover documented units used across engineering disciplines, not only units currently present in topic schemas; audit coverage against authoritative standards and handbooks.
+- Keep linear, affine, logarithmic, contextual, and lookup-based measurement scales semantically distinct; never invent a universal conversion for a reference-dependent scale.
 - Keep generated-problem ground truth independent of the solver.
 - Keep engineering diagrams derived from validated spatial models; SVG is a rendering output, never the physical source of truth.
 - Preserve planar proportions and topology; reject underdetermined or contradictory geometry rather than inventing plausible-looking coordinates.
 - Keep MCQ question-bank mastery and unit-conversion mastery separate from generated-problem formula mastery.
 - Keep Study session orchestration thin; activity engines retain their own scoring and persistence contracts.
-- Keep Study topic-tag selection independent from the Topics & Mastery taxonomy selection; persist each state under its own owner.
+- Keep multi-select Study activity modes independent from curriculum scope: modes are selected in the sidebar, curriculum topics in the mastery tree, and MCQ banks in the bank selector; persist each domain under its own owner.
 - Enforce knowledge-state isolation with allow-listed exercise projections and unique visible prerequisite-chain inference; keep equation-identification candidates selectable, assess only after learner commitment, and reuse one persisted problem snapshot across every activity sharing a Study bundle.
 - Preserve learner decision ownership: do not reveal the intended answer by disabling alternatives before the learner commits; assess explicit reasoning-bearing choices and give diagnostic feedback. Rejection feedback must not disclose the correct output variable or next equation; distinct equation/output hypotheses are separate evidence, while identical retries are idempotent.
 - Isolate learner knowledge from ground truth: learner-facing derivations and tools may use only givens and demonstrated answers; the unit converter always starts at 1 and cannot receive a hidden problem answer.
