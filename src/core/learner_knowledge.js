@@ -126,6 +126,7 @@ export function getInferablePrerequisiteChain({
   const known = new Set(knownVariables);
   const inferred = [];
   const visited = new Set();
+  if (Number.isSafeInteger(step?.stepIdx)) visited.add(step.stepIdx);
   let current = step;
   while (current) {
     const independent = findLearnerAvailableDerivation({
@@ -137,7 +138,8 @@ export function getInferablePrerequisiteChain({
     });
     if (independent) break;
     const parent = getSingleUnansweredParentStep(current, allSteps, known);
-    if (!parent || visited.has(parent.stepIdx)) break;
+    if (!parent) break;
+    if (visited.has(parent.stepIdx)) return [];
     visited.add(parent.stepIdx);
     inferred.push(parent);
     known.add(parent.targetVar);
