@@ -42,7 +42,7 @@ See [Development Workflow](docs/development.md) for commands, tests, repository 
 
 ## Unit converter
 
-Interactive unit conversion uses an in-place dial over the fraction slot being edited. Vertical navigation follows equivalent forms declared by the unit decomposition registry; horizontal navigation selects registered variants for the focused slot. The dial does not create prefixes or compound expressions outside the unit catalog contract. The converter card presents the value, source unit, converted result, target unit, and factor-label derivation together.
+Interactive unit conversion uses an in-place dial over the fraction slot being edited. Vertical navigation follows equivalent forms declared by the unit decomposition registry; horizontal navigation selects registered variants for the focused slot. The dial does not create prefixes or compound expressions outside the unit catalog contract. The converter card starts from a neutral value of 1; the caller cannot pass a generated problem answer into its initial value. It presents the value, source unit, converted result, target unit, and factor-label derivation together.
 
 ## Project invariants
 
@@ -52,6 +52,8 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Keep generated-problem ground truth independent of the solver.\n- Keep engineering diagrams derived from validated spatial models; SVG is a rendering output, never the physical source of truth.\n- Preserve planar proportions and topology; reject underdetermined or contradictory geometry rather than inventing plausible-looking coordinates.
 - Keep MCQ question-bank mastery and unit-conversion mastery separate from generated-problem formula mastery.
 - Keep Study session orchestration thin; activity engines retain their own scoring and persistence contracts.
+- Keep Study topic-tag selection independent from the Topics & Mastery taxonomy selection; persist each state under its own owner.
+- Enforce knowledge-state isolation: hidden ground-truth values never enter learner-facing substitutions; a downstream result can infer at most one direct prerequisite when no independent equation path exists.
 - Preserve learner decision ownership: do not reveal the intended answer by disabling alternatives before the learner commits; assess explicit reasoning-bearing choices and give diagnostic feedback.
 - Isolate learner knowledge from ground truth: learner-facing derivations and tools may use only givens and demonstrated answers; the unit converter always starts at 1 and cannot receive a hidden problem answer.
 - Test the shared contracts affected by every change.
