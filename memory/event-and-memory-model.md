@@ -63,7 +63,7 @@ Workstream summaries and handoffs are materialized views, not primary truth. Eve
 ## Retrieval order for a resumed run
 
 1. Read current operating instructions and authority policy.
-2. Read the human dashboard and configured issue hub. Treat the current chat and Project chat history as disposable context, not memory. Until issue-hub cutover, inspect transitional records.
+2. Read the human dashboard and configured issue hub. Treat the current chat and Project chat history as disposable context, not memory. The legacy TASKS.md and conversation.md files are frozen historical snapshots, not active recovery sources; consult them only when an issue explicitly references historical context.
 3. Load the assigned work item's latest state and dependencies.
 4. Load the most recent handoff/checkpoint.
 5. Retrieve relevant decisions and invariants.
