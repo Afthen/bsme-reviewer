@@ -12,7 +12,10 @@ Keep this board short and scannable. Detailed design, investigation, and history
 - **DEFERRED** intentionally postponed
 
 ## User task inbox
-_Empty — latest batch processed 2026-12-01._
+Add all sorts of pressure units (torr, cmh2o, inh2o, atm, etc. This is not an exhaustive list). Actually, let's do this once and for all. Add all units, exhaustively.
+
+Also, on some mobile phones, when inputting the answer using the "enter" button in the numeric keyboard mode, it doesn't "enter". It functions more like "tab". 
+
 ## Priority order
 
 | Priority | Task | Status | Current note |
