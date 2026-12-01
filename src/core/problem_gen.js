@@ -773,6 +773,10 @@ export class ProblemGenerationDepthError extends Error {
 }
 
 export function generateProblem(topic, getMastery = () => 0, options = {}) {
+  const systemOptions = options?.systemOptions ?? {};
+  if (!systemOptions || typeof systemOptions !== "object" || Array.isArray(systemOptions)) {
+    throw new TypeError("Problem generation systemOptions must be an object when supplied.");
+  }
   let lastError = null;
   let depthMisses = 0;
   const profile = options?.generationProfile || {};
@@ -826,7 +830,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   const targetMode = sampleSystemMode(options?.mode ?? null);
   // Build the physical scenario first. Display units are sampled only after
   // every source value and dependent quantity has been calculated.
-  let S_truth = createSystem({ sys: targetMode === "MIXED" ? "SI" : targetMode });
+  let S_truth = createSystem({ ...systemOptions, sys: targetMode === "MIXED" ? "SI" : targetMode });
   S_truth = applyProblemUnitSampling(S_truth, varsDb, targetMode);
   // Reject physically impossible source states before they can become givens.
   validatePhysicalState(S_truth, varsDb);

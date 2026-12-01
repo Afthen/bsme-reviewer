@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { generateProblem } from "../src/core/problem_gen.js";
 
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { shaftRigidityTorsionTopic } from "../src/topics/machine_design/shafting/rigidity_torsion/index.js";
@@ -65,6 +66,23 @@ test("each shaft application feeds the existing torsional-strength equations in 
     assert.equal(us._applicationReference.source, "[2]");
     assert.equal("k" in us, false, "k is reference metadata, not a generated physical variable");
   }
+});
+
+test("problem generation forwards validated topic-specific system options", () => {
+  for (const id of ["main", "line", "short"]) {
+    const problem = generateProblem(shaftRigidityTorsionTopic, () => 0, {
+      mode: "US",
+      systemOptions: { application: id }
+    });
+    assert.equal(problem.system.shaft_application, id);
+    assert.equal(problem.system.tau_allow, EXPECTED[id].psi);
+    assert.equal(problem.system._applicationReference.standardK, EXPECTED[id].standardK);
+  }
+
+  assert.throws(
+    () => generateProblem(shaftRigidityTorsionTopic, () => 0, { systemOptions: [] }),
+    TypeError
+  );
 });
 
 test("Main is the deterministic default and invalid system/application selectors fail closed", () => {
