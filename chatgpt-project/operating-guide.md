@@ -35,13 +35,13 @@ Enable the GitHub app/connector in the Project chats where available, with permi
 
 ## Identity hierarchy
 
-- **Role ID:** capability class, such as auditor.
+- **Role ID:** optional capability/provenance tag, such as auditor; it is not an exclusive work boundary or authority grant.
 - **Seat ID:** stable named worker identity, such as auditor-01.
 - **Chat:** current disposable execution surface for the seat.
 - **Run ID:** unique bounded execution attempt.
 - **Issue ID:** durable work/communication record.
 
-Multiple seats may share a role: auditor-01, auditor-02, auditor-03. A seat can be reused across multiple tasks. The stable seat ID is not the conversation ID.
+Existing seat names remain valid for continuity, but any seat may work across disciplines, claim any authorized task, collaborate, and delegate. A directly responsible seat provides accountability, not a silo. A seat can be reused across multiple tasks. The stable seat ID is not the conversation ID.
 
 ## Starting a seat
 
@@ -66,7 +66,7 @@ The agent must rebuild its working state from GitHub, not by summarizing the old
 
 Alternatively, create a fresh chat for the same seat with a new run ID. Both approaches are valid because chat history is not the system of record.
 
-## Independence and parallel seats
+## Independence and parallel seats\n\nFollow [the collective collaboration policy](../directives/collective-collaboration.md). Parallel implementation uses isolated branches/worktrees, immutable base SHAs, and exclusive non-overlapping writable path leases recorded in issues. Disjoint work may proceed concurrently; overlapping edits are serialized or deliberately partitioned. Never share a mutable worktree or branch. Re-check write ownership before editing and verify changed-path overlap and mergeability before integration.\n\n
 
 Project chats may reference other chats in the same Project. Do not assume a chat is isolated merely because it is a separate conversation.
 
