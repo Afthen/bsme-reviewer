@@ -1,5 +1,7 @@
 # Development Workflow
 
+AI agents must start with the repository-root [`AGENTS.md`](../AGENTS.md). It is the single AI-instruction entry point and routes agents to the detailed project contracts below; do not create or maintain tool-specific duplicate instruction files.
+
 ## Requirements and local setup
 
 - Use Node.js 24 for development and verification.
