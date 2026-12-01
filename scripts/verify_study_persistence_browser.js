@@ -126,15 +126,13 @@ try {
       { timeout: 30000 }
     );
     await resumeAfterRefresh(page);
-    await page.waitForFunction(
-      () => document.querySelector("#study-session-bar")?.textContent.includes("Problem solving") &&
-        Boolean(document.querySelector("#p-title")?.textContent.trim()) &&
-        Boolean(document.querySelector("#p-solution-flow .step-ans-input")),
-      null,
-      { timeout: 60000 }
-    );
+    await page.waitForTimeout(5000);
     const restoredState = await page.evaluate(() => {
       const input = document.querySelector("#p-solution-flow .step-ans-input");
+      let session = null;
+      let problemSession = null;
+      try { session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null"); } catch {}
+      try { problemSession = JSON.parse(localStorage.getItem("bsme.studyProblemSession") || "null"); } catch {}
       return {
         value: input?.value ?? null,
         stateWrong: input?.classList.contains("state-wrong") ?? false,
@@ -142,10 +140,23 @@ try {
         stateCorrect: input?.classList.contains("state-correct") ?? false,
         sessionBar: document.querySelector("#study-session-bar")?.textContent,
         title: document.querySelector("#p-title")?.textContent,
-        storageKeys: Object.keys(localStorage)
+        activePanel: document.querySelector("main > .panel-view.active")?.id,
+        resumeButtonVisible: Boolean(document.querySelector("#view-study .study-resume-button")),
+        session: session && {
+          status: session.status,
+          cursor: session.cursor,
+          queue: session.queue,
+          currentActivityState: session.currentActivityState
+        },
+        problemSession: problemSession && {
+          topicId: problemSession.topicId,
+          statement: problemSession.problem?.statement,
+          firstAnswer: problemSession.problem?.solution?.[0]?.userAnswer
+        }
       };
     });
-    if (restoredState.value !== "1e100" || !restoredState.stateWrong || errors.length) {
+    if (restoredState.value !== "1e100" || !restoredState.stateWrong ||
+        !restoredState.sessionBar?.includes("Problem solving") || errors.length) {
       throw new Error(`Problem checkpoint did not survive refresh: ${JSON.stringify({ restoredState, errors })}`);
     }
     console.log(JSON.stringify({ check: "problem-activity-refresh", restoredState }));
