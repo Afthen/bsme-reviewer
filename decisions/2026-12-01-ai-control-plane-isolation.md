@@ -18,7 +18,7 @@ The previous arrangement left a bootstrap pointer and references to the AI opera
 
 GitHub's native branch protection/ruleset controls do not expose a rule that rejects a pull request based only on its source branch. A required status check on `main` can enforce this by failing when `github.event.pull_request.head.ref == 'ai/operating-system'`. The check must be required and configured with no bypass actors (including administrators where supported).
 
-That enforcement requires a workflow/check definition on `main`, which is itself an AI-specific trace and conflicts with the clean-product-branch requirement. The repository's ruleset read currently returns an empty list. Do not add the workflow or claim hard enforcement until the user explicitly chooses between absolute separation and an automated source-branch merge guard.
+That enforcement requires a workflow/check definition on `main`, which is itself an AI-specific trace and conflicts with the clean-product-branch requirement. The repository's ruleset read currently returns an empty list. The connected GitHub integration cannot read the legacy branch-protection endpoint (HTTP 403), so existing branch-protection settings could not be independently verified. Do not add the workflow or claim hard enforcement until the user explicitly chooses between absolute separation and an automated source-branch merge guard.
 
 ## Consequences
 
