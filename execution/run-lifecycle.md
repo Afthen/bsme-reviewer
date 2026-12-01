@@ -37,11 +37,11 @@ The run performs only work within its task contract. It reports meaningful state
 
 ### Checkpointing
 
-A checkpoint records current understanding, verified progress, modified artifacts, source revisions, tests run and outcomes, unresolved risks, next concrete action, and any required approvals. Checkpoints must be sufficient for another run to resume without access to the original model context.
+A checkpoint is written directly to the canonical GitHub issue or linked AI-branch record. It records current understanding, verified progress, modified artifacts, source revisions, tests run and outcomes, unresolved risks, next concrete action, and any required approvals. It must be sufficient for a new disposable chat context to resume without access to the original conversation.
 
 ### Completion
 
-Completion requires acceptance criteria to be met, evidence to be attached, outputs to be persisted, work-item state updated, and a handoff or closure record created. A final message alone is not durable completion.
+Completion requires acceptance criteria to be met, evidence to be attached, outputs to be persisted, work-item state updated, and a handoff or closure record created. A ChatGPT final response is not a durable completion record. The completion state and evidence are written directly to GitHub.
 
 ### Failure and retry
 
