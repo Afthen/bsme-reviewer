@@ -2,58 +2,36 @@
 
 ## Purpose
 
-Define how a human-operated ChatGPT Project maps named chats to the persistent organizational roles in the AI Operating System.
+Define how stable agent seats map to disposable ChatGPT chats and durable GitHub records.
 
 ## Identity hierarchy
 
-- **Role ID:** capability class from agents/registry.yaml, such as auditor.
-- **Seat ID:** stable named slot within a role, such as auditor-01 or auditor-03.
-- **Chat session:** one ChatGPT conversation used by the seat. Number sessions sequentially for that seat.
-- **Run ID:** unique identifier for one bounded execution attempt.
-- **Issue ID:** durable work/discussion record in the configured AI control-plane issue repository.
+- **Role ID:** capability class, such as auditor.
+- **Seat ID:** stable named slot, such as auditor-01 or auditor-03.
+- **Chat:** replaceable working context used by the seat; no durable authority.
+- **Run ID:** unique bounded execution attempt; never reuse for a restart.
+- **Issue ID:** durable assignment, discussion, and work record.
 
-A seat is a user-managed logical identity, not a separate ChatGPT account and not a cryptographically authenticated GitHub author. All seats may publish through the same GitHub user/app connection.
+One role can have many seats. A seat may be reused across multiple issues and many chats. Example seats: architect-01, engineer-01, auditor-01, auditor-02, auditor-03, researcher-01, integrator-01.
 
-## Naming
+## Chat is disposable
 
-Use lowercase IDs: role-NN, with a zero-padded integer sequence. Examples:
-- architect-01
-- engineer-01
-- auditor-01
-- auditor-02
-- auditor-03
-- researcher-01
-- integrator-01
+The chat is not the seat's memory, task record, communication channel, or handoff destination. Every durable update goes directly to GitHub. The seat must not rely on prior ChatGPT messages or Project memory to resume work.
 
-Chat titles should be human-readable: Role NN — short objective. When a chat is replaced, increment its session number but keep the seat ID if the user intends the same logical seat to continue.
+The user may reuse the chat by editing its first user message with a fresh bootstrap instruction. This creates a new active conversation path from the edited message; later replies may no longer be in that active path, though prior versions may remain accessible. A new chat for the same seat is an equally valid alternative.
 
-## Lifecycle
+## Run lifecycle and reset
 
-Seats may be:
-- proposed: named but not yet initialized;
-- active: currently assigned and supervised;
-- idle: available for work;
-- waiting: blocked on dependency or external event;
-- retired: no longer used, with final issue handoff preserved.
+A chat may contain multiple bounded runs, but every reset/restart uses a new run ID. The seat's stable ID stays constant. Before resetting an active run, the agent writes any necessary checkpoint, findings, progress, and next action directly to the GitHub issue. This is a GitHub write, not a message to ChatGPT.
 
-A seat is not required to be permanently occupied by one chat. Long-lived seats may outlast many chat sessions.
+The fresh context retrieves the issue and reconstructs its state. No chat-to-chat handoff is needed.
 
-## Concurrency
+## Parallel operation
 
-Every concurrently active seat must have a distinct seat ID and run ID. Before parallel execution, specify whether the work is:
-- independent read-only investigation;
-- shared task with one accountable owner and reviewers;
-- separate implementation tasks with explicit file/branch ownership.
+Each concurrently active seat has a unique seat ID and run ID. Concurrent implementation requires separate work branches/worktrees and exclusive writable ownership. Parallel auditors may inspect the same immutable target revision but should submit independent findings before reading other reports.
 
-Two seats must never edit overlapping mutable files without an explicit integration contract. Blind auditors must submit initial findings before seeing peer reports.
+Project chats may reference each other. Use separate Projects for evaluations requiring strict memory/context isolation.
 
-## Continuity
+## Seat lifecycle
 
-When a chat is replaced:
-1. The old chat writes a complete checkpoint to its active issue.
-2. The new chat starts with the same seat ID and next session number.
-3. The new chat retrieves current instructions and issue history.
-4. The new run validates source revision and existing side effects before continuing.
-5. The issue is updated with the replacement run ID and handoff acknowledgement.
-
-Do not use ChatGPT chat titles, message order, or the shared GitHub username as the only identity record. The issue thread records seat ID and run ID explicitly.
+Seats may be active, idle, waiting, blocked, or retired. Seat state is a GitHub projection and should be updated on the relevant issue/seat roster; a ChatGPT chat existing does not prove a seat is active.
