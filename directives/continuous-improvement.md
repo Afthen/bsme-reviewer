@@ -22,19 +22,12 @@ This directive governs AI-agent operating behavior across resumed sessions. The 
 - Keep chat updates concise and occasional. Durable project details belong in the board/archive, not repeated chat narration.
 - When all remaining work is blocked by user decisions, record the evidence, alternatives, consequences, and recommendation under Blocked; send one concise pointer to the relevant entry.
 
-## Recursive planning and parallel execution
+## Recursive planning and coordination
 
 Maintain a recursive plan at portfolio → workstream → milestone → task → micro-task levels. Each active node needs an objective, deliverables, owner/status, dependencies, risks or decision points, and measurable exit criteria. Keep the next safe micro-task ready before completing the current one. Re-plan after discoveries, scope changes, completed milestones, and new user instructions.
 
-Parallelize independent work only:
-- Define shared contracts before parallelizing downstream work.
-- Assign each agent a dedicated branch, exact base SHA, bounded scope, and exclusive writable file set.
-- Inspect current branches/PRs for ancestry, changed-file overlap, and existing ownership before delegation.
-- Never let multiple agents edit the same file concurrently. Serialize unavoidable overlap or assign one integration owner.
-- Keep dependency-sensitive work serialized; preserve stacked-PR ancestry and merge order.
-- While CI runs, advance independent audits, source inspection, planning, benchmarks, documentation, or non-conflicting branches.
-- Require a durable handoff with objective, acceptance criteria, base/head SHAs, changed files, decisions, exact tests and outcomes, CI run IDs and terminal statuses, risks, blockers, and next actions.
-
+Seek safe parallelism without shared mutable ambiguity. Define shared contracts before delegation, inspect branch ancestry and file overlap, and continue independent work while CI runs. Use `directives/parallel-execution.md` for the detailed agent ownership, delegation, concurrency, and handoff contract.
+ 
 ## Branch ownership and integration
 
 - ChatGPT is the primary integration lead unless the user explicitly delegates that role. It owns portfolio coherence, cross-branch integration, final review, and integration decisions.
