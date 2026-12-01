@@ -30,16 +30,20 @@ async function waitForApp(page) {
 
 async function createStudyPage() {
   const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
-  await context.addInitScript(({ topicId: topic, bankId: bank }) => {
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.stack || error.message));
+  await page.goto(url, { waitUntil: "load", timeout: 60000 });
+  await waitForApp(page);
+  // Seed once after the first boot. An init script would run on every reload
+  // and overwrite the very preference/session state this suite is verifying.
+  await page.evaluate(({ topicId: topic, bankId: bank }) => {
     localStorage.clear();
     localStorage.setItem("bsme.selectedTopicIds", JSON.stringify([topic]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
     localStorage.setItem("bsme.appMode", "study");
   }, { topicId, bankId: mcqBankId });
-  const page = await context.newPage();
-  const errors = [];
-  page.on("pageerror", error => errors.push(error.stack || error.message));
-  await page.goto(url, { waitUntil: "load", timeout: 60000 });
+  await page.reload({ waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
   return { context, page, errors };
 }
