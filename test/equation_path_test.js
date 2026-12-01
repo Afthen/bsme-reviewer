@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { buildEquationSelectionExercise, getEquationSelectionCandidates, getEquationSelectionFrontier, validateEquationPath } from "../src/core/equation_path.js";
+import { assessEquationChoice, buildEquationSelectionExercise, getEquationSelectionCandidates, getEquationSelectionFrontier, validateEquationPath } from "../src/core/equation_path.js";
 import { generateAutonomousProblem, generateProblem, ProblemGenerationDepthError } from "../src/core/problem_gen.js";
 
 const relations = [
@@ -198,4 +198,54 @@ test("equation-selection frontier exposes parallel valid choices and excludes ap
   });
   assert.deepEqual(next.availableEquationIds, ["goal"]);
   assert.equal(next.lockedReasons["x-route-b"], "no_new_variable");
+});
+
+
+describe("learner equation-choice assessment", () => {
+  const base = { givens: ["a", "b", "c"], targets: ["y"], relations };
+
+  test("accepts an applicable equation/output pair that contributes to the target", () => {
+    const result = assessEquationChoice({ ...base, equationId: "eq-x-sum", targetVar: "x" });
+    assert.equal(result.valid, true);
+    assert.equal(result.targetVar, "x");
+    assert.deepEqual(result.inputVariables, ["a", "b"]);
+    assert.equal(result.path.status, "incomplete");
+  });
+
+  test("diagnoses a downstream choice without hiding or disabling it", () => {
+    const result = assessEquationChoice({ ...base, equationId: "eq-y-product", targetVar: "y" });
+    assert.equal(result.valid, false);
+    assert.equal(result.reason, "prerequisites_not_known");
+    assert.deepEqual(result.unknownVariables, ["y", "x"]);
+  });
+
+  test("requires the learner to identify the actual unknown output", () => {
+    const result = assessEquationChoice({ ...base, equationId: "eq-x-sum", targetVar: "a" });
+    assert.equal(result.valid, false);
+    assert.equal(result.reason, "output_already_known");
+  });
+
+  test("rejects an applicable equation that cannot advance the requested target", () => {
+    const result = assessEquationChoice({ ...base, equationId: "eq-z-sum", targetVar: "z" });
+    assert.equal(result.valid, false);
+    assert.equal(result.reason, "not_target_relevant");
+  });
+
+  test("rejects equations with no unknown quantity", () => {
+    const result = assessEquationChoice({
+      givens: ["a", "b"], targets: ["x"], equationId: "known",
+      relations: [{ id: "known", nodes: ["a", "b"], baseFormula: "a = b" }],
+      targetVar: "a"
+    });
+    assert.equal(result.reason, "output_already_known");
+  });
+
+  test("accepts a downstream choice only after its prerequisite has been established", () => {
+    const result = assessEquationChoice({
+      ...base, selectedEquationIds: ["eq-x-sum"],
+      equationId: "eq-y-product", targetVar: "y"
+    });
+    assert.equal(result.valid, true);
+    assert.equal(result.path.complete, true);
+  });
 });
