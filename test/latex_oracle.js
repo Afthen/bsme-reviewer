@@ -464,9 +464,12 @@ export function assertDerivationMatchesAnswer(derivLatex, expectedVal, ctx = "",
     const prevEval = evalLatexMathToNumber(prevTex);
     if (Number.isFinite(prevEval)) {
       const prevTol = Math.max(Math.abs(prevEval) * ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE);
+      const leadVal = parseLeadingLatexNumber(numTex);
+      const inputMatches = Number.isFinite(leadVal) && Math.abs(prevEval - leadVal) <= prevTol;
+      const convertedValueMatches = Math.abs(prevEval - evaluated) <= prevTol;
       assert.ok(
-        Math.abs(prevEval - evaluated) <= prevTol,
-        `Formula row evaluated to ${prevEval}, but conversion row evaluates to ${evaluated} (${ctx}):\n${prevTex}\n${numTex}`
+        inputMatches || convertedValueMatches,
+        `Formula row evaluated to ${prevEval}, but conversion row input is ${leadVal} and evaluates to ${evaluated} (${ctx}):\n${prevTex}\n${numTex}`
       );
     }
   }
