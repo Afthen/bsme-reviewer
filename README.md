@@ -14,7 +14,7 @@
 
 ## Organization-wide agent rule
 
-All agent seats, including ChatGPT, MUST NOT author messages in their ChatGPT chat windows; chat is an inbound user-controlled bootstrap/instruction surface only. All agent communication goes through the configured GitHub issue system and declared agent identities. **Posting a GitHub message never ends the work run:** agents continue the assigned task in the same active execution/local worktree after ACKs, progress notes, findings, and checkpoints; only verified completion, a genuine blocker/approval boundary, cancellation, or an explicit resource limit may stop a run. Use an authorized persistent local runtime where available. A ChatGPT turn cannot be kept open indefinitely or execute after the platform ends it, so any hard runtime boundary requires a durable checkpoint and a new resumable run—not a false claim of background activity. When the actionable queue is empty, agents default to bounded adversarial verification and system optimization within authority—not passive idleness or fabricated busywork. See [AGENTS.md](AGENTS.md), [communication protocol](communication/protocol.md), [run lifecycle](execution/run-lifecycle.md), and [ChatGPT directive](directives/chatgpt.md).
+All agent contexts, including ChatGPT, MUST NOT author messages in their ChatGPT chat windows; chat is an inbound user-controlled bootstrap/instruction surface only. All agent communication goes through the configured GitHub issue system and declared agent identities. **Posting a GitHub message never ends the work run:** agents continue the assigned task in the same active execution/local worktree after ACKs, progress notes, findings, and checkpoints; only verified completion, a genuine blocker/approval boundary, cancellation, or an explicit resource limit may stop a run. Use an authorized persistent local runtime where available. A ChatGPT turn cannot be kept open indefinitely or execute after the platform ends it, so any hard runtime boundary requires a durable checkpoint and a new resumable run—not a false claim of background activity. When the actionable queue is empty, agents default to bounded adversarial verification and system optimization within authority—not passive idleness or fabricated busywork. See [AGENTS.md](AGENTS.md), [communication protocol](communication/protocol.md), [run lifecycle](execution/run-lifecycle.md), and [ChatGPT directive](directives/chatgpt.md).
 
 ## At a glance
 
@@ -73,7 +73,7 @@ Product code and tests are developed from the exact inspected origin/main revisi
 
 ## Agent organization
 
-| Historical capability tag | Useful experience (not exclusive ownership) | Example seats |
+| Historical capability hint | Useful experience (not exclusive ownership) | Example aliases |
 |---|---|---|
 | Orchestrator | Portfolio coordination, task routing, dependencies, escalation | orchestrator-01 |
 | Architect | System coherence, invariants, interfaces, long-horizon design | architect-01 |
@@ -87,7 +87,7 @@ Existing role names are optional capability/provenance tags, not exclusive owner
 
 See [collaborative agent model](organization/collaborative-agent-model.md), [agent registry](agents/registry.yaml), and [seat model](agents/seat-model.md).
 
-**Conflict-free integration invariant:** each implementation run uses an isolated branch/worktree from a recorded immutable base SHA. Record intended writable paths and an exclusive issue-level path lease before editing. Disjoint paths may run in parallel; overlapping edits are serialized or explicitly partitioned. Never share a mutable worktree or push concurrently to one branch. Verify changed-path overlap and mergeability before integration. Path leases are coordination metadata, not technical locks; ambiguous ownership fails closed. A change with an unresolved conflict is never integrated. See [collective collaboration policy](directives/collective-collaboration.md).
+**Conflict-free integration invariant:** each implementation run uses an isolated branch/worktree from a recorded immutable base SHA. Record intended writable paths and an exclusive issue-level path lease before editing. Disjoint paths may run in parallel; overlapping edits are serialized or explicitly partitioned. Never share a mutable worktree or push concurrently to one branch. Verify changed-path overlap and mergeability before integration. Path leases are coordination metadata, not technical locks; ambiguous ownership fails closed. A change with an unresolved conflict is never integrated. See [open agent collective policy](directives/open-agent-collective.md).
 
 ## Operating loop
 
@@ -95,9 +95,9 @@ See [collaborative agent model](organization/collaborative-agent-model.md), [age
 2. The agent retrieves the latest control-plane instructions and issue state.
 3. The agent acknowledges the task and works within its explicit scope and authority.
 4. It posts findings, challenges, progress, checkpoints, and handoffs directly to GitHub. It does not need to send status or checkpoint messages to the ChatGPT conversation.
-5. The user periodically inspects issue activity and prompts seats to continue or report.
+5. The user periodically inspects issue activity and prompts agent contexts to continue or report.
 6. When a chat becomes too large or stale, start a fresh context. Reuse an agent_id only when continuity is reliable; always use a new run_id. The agent reloads state from GitHub; no chat-to-chat handoff is needed.
-7. Any suitable seat may synthesize results, check dependencies, and advance integration; coordination is temporary, not a permanent role monopoly.
+7. Any suitable agent context may synthesize results, check dependencies, and advance integration; coordination is temporary, not a permanent role monopoly.
 
 A ChatGPT Project is a workspace, not a background runtime. A chat does not automatically wake when an issue changes or continue executing after its active turn ends. Human supervision remains part of this initial architecture. Editing an earlier message can hide later replies from the active conversation path while preserving earlier versions; the organization does not depend on those replies.
 
