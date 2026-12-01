@@ -428,7 +428,8 @@ try {
           const describe = element => ({
             text: (element.textContent || "").trim(),
             disabled: Boolean(element.disabled),
-            attributes: Object.fromEntries([...element.attributes].map(attr => [attr.name, attr.value]))
+            attributes: Object.fromEntries([...element.attributes].map(attr => [attr.name, attr.value])),
+            outerHTML: element.outerHTML.slice(0, 1200)
           });
           return {
             sessionBar: document.querySelector("#study-session-bar")?.textContent || "",
