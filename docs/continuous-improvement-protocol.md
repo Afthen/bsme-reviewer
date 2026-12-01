@@ -9,7 +9,6 @@ This document defines the repository-wide engineering workflow for BSME Reviewer
 - Do not share writable branches or edit overlapping files concurrently. Establish shared interfaces before parallel implementation.
 - Preserve stacked-PR ancestry and dependency order. A child PR must not be merged ahead of an unresolved parent.
 - Do not force-push or rewrite another contributor's history without explicit coordination.
-- The `ai/operating-system` branch is a control-plane archive, not a product branch; never merge it into `main`.
 - The `pending-aggregates-quiz-bee` branch is a read-only source-handout branch. Do not modify it or merge it.
 
 ## Testing and exact-head verification
