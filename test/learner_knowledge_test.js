@@ -5,6 +5,7 @@ import {
   getUnansweredPrerequisiteSteps,
   getSingleUnansweredParentStep,
   getInferablePrerequisiteChain,
+  getLearnerVisibleEquationDerivation,
   projectLearnerKnowledge
 } from "../src/core/learner_knowledge.js";
 
@@ -238,4 +239,23 @@ test("inference stops at a faded or otherwise invisible prerequisite", () => {
     ["y"]
   );
   assert.equal(hidden.targetVar, "x");
+});
+
+test("an alternate numeric relation never leaves the original dependency graph visible", () => {
+  const originalGraph = { title: "Original", nodes: [] };
+  const alternativeGraph = { title: "Independent", nodes: [] };
+  const step = { eqId: "uses-unanswered-x", derivation: originalGraph };
+  assert.equal(getLearnerVisibleEquationDerivation(step, null), originalGraph);
+  assert.equal(
+    getLearnerVisibleEquationDerivation(step, { id: "uses-unanswered-x", derivation: originalGraph }),
+    originalGraph
+  );
+  assert.equal(
+    getLearnerVisibleEquationDerivation(step, { id: "independent-route", derivation: alternativeGraph }),
+    alternativeGraph
+  );
+  assert.equal(
+    getLearnerVisibleEquationDerivation(step, { id: "independent-route", derivation: null }),
+    null
+  );
 });
