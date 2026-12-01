@@ -1,0 +1,212 @@
+import { spawn } from "node:child_process";
+import { setTimeout as delay } from "node:timers/promises";
+import { chromium } from "playwright";
+
+const port = 4175;
+const url = `http://127.0.0.1:${port}/`;
+const topicId = "shafting_rigidity_deflection";
+const mcqBankId = "mcq_pipe_cns_01_psychrometrics";
+const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { stdio: "ignore" });
+let browser;
+
+async function waitForServer() {
+  for (let attempt = 0; attempt < 80; attempt++) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return;
+    } catch {}
+    await delay(100);
+  }
+  throw new Error("Study persistence browser fixture server did not start.");
+}
+
+async function waitForApp(page) {
+  await page.waitForFunction(
+    () => performance.getEntriesByName("bsme:app-ready").length > 0,
+    null,
+    { timeout: 60000 }
+  );
+}
+
+async function createStudyPage() {
+  const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+  await context.addInitScript(({ topicId: topic, bankId: bank }) => {
+    localStorage.clear();
+    localStorage.setItem("bsme.selectedTopicIds", JSON.stringify([topic]));
+    localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
+    localStorage.setItem("bsme.appMode", "study");
+  }, { topicId, bankId: mcqBankId });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.stack || error.message));
+  await page.goto(url, { waitUntil: "load", timeout: 60000 });
+  await waitForApp(page);
+  return { context, page, errors };
+}
+
+async function startRecipe(page, recipe, rounds = 1) {
+  await page.locator(`#view-study .study-preset-card[data-recipe="${recipe}"]`).click();
+  await page.locator("#view-study .study-rounds-select").selectOption(String(rounds));
+  await page.locator("#view-study .study-start").click();
+}
+
+async function resumeAfterRefresh(page) {
+  await page.reload({ waitUntil: "load", timeout: 60000 });
+  await waitForApp(page);
+  const resume = page.locator("#view-study .study-resume-button");
+  await resume.waitFor({ state: "visible", timeout: 30000 });
+  await resume.click();
+}
+
+try {
+  await waitForServer();
+  browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+
+  // Top-level app mode selection must survive refresh in every supported mode.
+  {
+    const { context, page, errors } = await createStudyPage();
+    const expectedPanels = { study: "view-study", problems: "view-problem", mcq: "view-mcq" };
+    for (const mode of ["problems", "mcq", "study"]) {
+      await page.locator(`#app-mode-switch [data-mode="${mode}"]`).click();
+      await page.waitForFunction(
+        selected => document.querySelector("#app-mode-switch .mode-switch-btn.active")?.dataset.mode === selected,
+        mode
+      );
+      await page.reload({ waitUntil: "load", timeout: 60000 });
+      await waitForApp(page);
+      const actual = await page.locator("#app-mode-switch .mode-switch-btn.active").getAttribute("data-mode");
+      const panel = await page.locator("main > .panel-view.active").getAttribute("id");
+      if (actual !== mode || panel !== expectedPanels[mode]) {
+        throw new Error(`App mode did not survive refresh: ${JSON.stringify({ mode, actual, panel })}`);
+      }
+    }
+    if (errors.length) throw new Error(`App-mode page errors: ${JSON.stringify(errors)}`);
+    console.log(JSON.stringify({ check: "app-mode-refresh", modes: expectedPanels }));
+    await context.close();
+  }
+
+  // The selected Study recipe and round count must survive while still in setup.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await page.locator('#view-study .study-preset-card[data-recipe="recall-choose-apply"]').click();
+    await page.locator("#view-study .study-rounds-select").selectOption("3");
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const selected = await page.locator('#view-study .study-preset-card[data-recipe="recall-choose-apply"]').getAttribute("aria-pressed");
+    const rounds = await page.locator("#view-study .study-rounds-select").inputValue();
+    if (selected !== "true" || rounds !== "3") {
+      throw new Error(`Study setup preferences were lost: ${JSON.stringify({ selected, rounds })}`);
+    }
+    if (errors.length) throw new Error(`Study setup page errors: ${JSON.stringify(errors)}`);
+    console.log(JSON.stringify({ check: "study-setup-refresh", selected, rounds }));
+    await context.close();
+  }
+
+  // Problem solving: preserve the in-progress answer and current activity.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await startRecipe(page, "problem-focus");
+    await page.waitForFunction(
+      () => document.querySelector("#study-session-bar")?.textContent.includes("Problem solving") &&
+        Boolean(document.querySelector("#p-title")?.textContent.trim()) &&
+        document.querySelector("#p-solution-flow .step-ans-input"),
+      null,
+      { timeout: 60000 }
+    );
+    const answer = page.locator("#p-solution-flow .step-ans-input").first();
+    await answer.fill("1e100");
+    await answer.press("Enter");
+    await page.waitForFunction(
+      () => document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-wrong"),
+      null,
+      { timeout: 30000 }
+    );
+    await resumeAfterRefresh(page);
+    await page.waitForFunction(
+      () => document.querySelector("#study-session-bar")?.textContent.includes("Problem solving") &&
+        document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-wrong"),
+      null,
+      { timeout: 60000 }
+    );
+    const restoredAnswer = await page.locator("#p-solution-flow .step-ans-input").first().inputValue();
+    if (restoredAnswer !== "1e100" || errors.length) {
+      throw new Error(`Problem checkpoint did not survive refresh: ${JSON.stringify({ restoredAnswer, errors })}`);
+    }
+    console.log(JSON.stringify({ check: "problem-activity-refresh", restoredAnswer }));
+    await context.close();
+  }
+
+  // Equation identification: restore the accepted equation prefix, not just the session cursor.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await startRecipe(page, "equation-selection");
+    await page.locator("#view-study .equation-selection-choice").first().waitFor({ state: "visible", timeout: 60000 });
+    const choices = page.locator("#view-study .equation-selection-choice");
+    const count = await choices.count();
+    let accepted = false;
+    for (let index = 0; index < count; index++) {
+      await choices.nth(index).click();
+      const progress = await page.locator("#view-study .equation-selection-progress").innerText();
+      if (/1 equation step selected/.test(progress)) {
+        accepted = true;
+        break;
+      }
+    }
+    if (!accepted) throw new Error(`No valid first equation choice found among ${count} candidates.`);
+    await resumeAfterRefresh(page);
+    await page.waitForFunction(
+      () => document.querySelectorAll("#view-study .equation-selection-step").length === 1,
+      null,
+      { timeout: 60000 }
+    );
+    if (errors.length) throw new Error(`Equation-selection page errors: ${JSON.stringify(errors)}`);
+    console.log(JSON.stringify({ check: "equation-selection-refresh", restoredSteps: 1 }));
+    await context.close();
+  }
+
+  // MCQ: preserve the selected answer and current question index.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await startRecipe(page, "mcq-focus");
+    await page.locator("#mcq-stage .mcq-option-btn").first().waitFor({ state: "visible", timeout: 60000 });
+    await page.locator("#mcq-stage .mcq-option-btn").first().click();
+    await page.waitForFunction(
+      () => [...document.querySelectorAll("#mcq-stage .mcq-option-btn")]
+        .some(button => button.classList.contains("correct") || button.classList.contains("wrong")),
+      null,
+      { timeout: 30000 }
+    );
+    await resumeAfterRefresh(page);
+    await page.waitForFunction(
+      () => [...document.querySelectorAll("#mcq-stage .mcq-option-btn")]
+        .some(button => button.classList.contains("correct") || button.classList.contains("wrong")),
+      null,
+      { timeout: 60000 }
+    );
+    const answered = await page.locator("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong").count();
+    if (answered !== 1 || errors.length) {
+      throw new Error(`MCQ answer checkpoint did not survive refresh: ${JSON.stringify({ answered, errors })}`);
+    }
+    console.log(JSON.stringify({ check: "mcq-activity-refresh", restoredAnswer: true }));
+    await context.close();
+  }
+
+  // Unit conversion: preserve the learner's typed value and attempt state.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await startRecipe(page, "unit-conversion");
+    const answer = page.locator("#view-study .unit-conversion-answer-input");
+    await answer.waitFor({ state: "visible", timeout: 60000 });
+    await answer.fill("123456789");
+    await resumeAfterRefresh(page);
+    const restoredAnswer = await page.locator("#view-study .unit-conversion-answer-input").inputValue();
+    if (restoredAnswer !== "123456789" || errors.length) {
+      throw new Error(`Unit-conversion checkpoint did not survive refresh: ${JSON.stringify({ restoredAnswer, errors })}`);
+    }
+    console.log(JSON.stringify({ check: "unit-conversion-refresh", restoredAnswer }));
+    await context.close();
+  }
+} finally {
+  await browser?.close();
+  server.kill("SIGTERM");
+}
