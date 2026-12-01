@@ -6,7 +6,7 @@
 > Operating mode: **autonomous within explicit authority and scope**.
 > Human operating model: one ChatGPT Project, multiple supervised agent chats, and a shared GitHub issue hub.
 
-**Dashboard last manually refreshed:** 2026-12-01  
+**Dashboard last manually refreshed:** 2026-12-01 23:05:36 +08:00 (Asia/Manila)  
 **Control-plane branch:** ai/operating-system  
 **Product repository:** Afthen/bsme-reviewer · **Product branch:** main
 
