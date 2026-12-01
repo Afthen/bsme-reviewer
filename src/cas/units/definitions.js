@@ -317,8 +317,8 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "mm^2", tokens: 1 },
       { unit: "cm^2", tokens: 1 },
       { unit: "m^2", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
-      { unit: "km^2", tokens: 1 },
-      { unit: "ha", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
+      { unit: "km^2", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "ha", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
   }),
   Object.freeze({
@@ -547,7 +547,7 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "ft", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "yd", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "ftm", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
-      { unit: "mi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "mi", tokens: 1, roles: ["picker", "scale", "factor"] },
       { unit: "nmi", tokens: 1, roles: ["picker", "scale", "factor"] },
       { unit: "ftUS", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
@@ -722,10 +722,10 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "in^3", tokens: 1, roles: ["picker", "scale", "factor"] },
       { unit: "yd^3", tokens: 1, roles: ["picker", "scale", "factor"] },
       { unit: "mi^3", tokens: 1, roles: ["picker", "scale", "factor"] },
-      { unit: "gal", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "gal", tokens: 1, roles: ["picker", "scale", "factor"] },
       { unit: "qt", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
       { unit: "imp_gal", tokens: 1, roles: ["picker", "scale", "factor"] },
-      { unit: "bbl", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "bbl", tokens: 1, roles: ["picker", "scale", "factor"] },
       { unit: "bu", tokens: 1, roles: ["picker", "scale", "factor"] },
       { unit: "cord", tokens: 1, roles: ["picker", "scale", "factor"] },
       { unit: "acre_ft", tokens: 1, roles: ["picker", "scale", "factor"] },

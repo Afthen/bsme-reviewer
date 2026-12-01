@@ -71,7 +71,7 @@ export function handleRegistry(arg, { remaining }) {
     const rows = REGISTRY_SECTIONS[n]();
     lines.push(`--- ${n} (${rows.length} rows) ---`, ...rows);
   }
-  return formatResult(`REGISTRY: ${unique.join(",")}`, lines, remaining, Math.min(240, 90 * unique.length));
+  return formatResult(`REGISTRY: ${unique.join(",")}`, lines, remaining, Math.min(500, lines.length + 1));
 }
 
 // ============================================================================
