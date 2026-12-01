@@ -130,11 +130,17 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
       if (step.openedBy) item.classList.add("open");
     } else if (step.draftValue !== undefined) {
       input.value = String(step.draftValue);
+      if (step.draftStatus === "wrong") input.classList.add("state-wrong");
+      else if (step.draftStatus === "partial") input.classList.add("state-partial");
     }
 
     input.addEventListener("input", () => {
       step.draftValue = input.value;
+      delete step.draftStatus;
+      delete step.draftFeedback;
       input.classList.remove("state-partial", "state-wrong", "shake-trigger");
+      input.parentElement?.querySelector(".answer-feedback")?.remove();
+      input.removeAttribute("aria-describedby");
       notifyProblemSessionChanged();
     });
 
@@ -158,6 +164,16 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     });
 
     inputWrap.appendChild(input);
+    if (step.draftFeedback) {
+      const feedback = document.createElement("span");
+      feedback.className = "answer-feedback answer-feedback-partial";
+      feedback.id = `answer-feedback-${idx}`;
+      feedback.setAttribute("role", "status");
+      feedback.setAttribute("aria-live", "polite");
+      feedback.textContent = step.draftFeedback;
+      input.setAttribute("aria-describedby", feedback.id);
+      inputWrap.appendChild(feedback);
+    }
     summary.appendChild(labelWrap);
     summary.appendChild(inputWrap);
 
