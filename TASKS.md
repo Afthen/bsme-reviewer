@@ -27,14 +27,14 @@ _Empty — latest batch processed 2026-12-01._
 | 5a | CI-011 — Duolingo-style Study flow | DONE | Problem, MCQ, and equation choice as interleaved activity types in one session; quick presets plus user control |
 | 5b | CI-012 — Equation-selection learner activity | DONE | Learner-facing view and Study adapter integrated; weighted mastery callbacks tested |
 | 5c | CI-013 — Unit-conversion activity | DONE | PR #92 merged; exact-head full CI #46481190296 and main CI #46481760331 passed; Pages #46481759873 passed |
-| 4 | CI-004 — Whole-app performance | WAITING | PR #106 head `23e84fa`; full suite #46542798338 and browser baseline #46542783680 passed. Ten repetitions per viewport at 4× CPU; interaction medians/p95 recorded in `docs/performance-benchmarking.md`. PR remains unmerged pending user authorization |
+| 4 | CI-004 — Whole-app performance | DONE | PR #106 merged as `2c0ca5f`; exact-head full #46542798338 and browser #46542783680 passed |
 | 4a | CI-015 — System-aware theme and contrast audit | DONE | PR #94 `e51874d`; exact full CI #46512393081, main CI #46513454302, and Pages #46513454173 passed |
 | 4b | CI-016 — Unit conversion pair discovery | DONE | PR #97 `eadcc45d`; exact full CI #46519030123, main CI #46519323581, and Pages #46519323836 passed |
 | 4c | CI-017 — Browser startup and sidebar profile | DONE | PR #103 merged as `39a88aa6`; initial browser baseline green. PR #104 further improves generated-registry startup/sidebar and records before/after metrics |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
-| 1b | CI-014 — Geometric variation, 2D spatial models, and adversarial hardening | WAITING | PR #105 head `cb0f285`; exact full #46541023634 (16 shards + rest audit), visual #46540997625, browser #46540997825 all passed; nine diagrams/six viewport profiles and actual app screenshots reviewed. Engineering acceptance complete; PR remains unmerged pending user authorization |
+| 1b | CI-014 — Geometric variation, 2D spatial models, and adversarial hardening | WAITING | PR #105 head `cb0f285`; exact full #46541023634, visual #46540997625, browser #46540997825 passed. Merge attempt blocked by GitHub merge conflict after main advanced through #107/#106; requires conflict-safe integration and fresh exact-head verification |
 | 1c | CI-024 — Machine Design equation-identification DAG UI and KaTeX | DONE | PR #108 merged as `fe777b69`; exact-head targeted #46564182809 and browser #46564182772 passed; latest exact-head full #46564388895 passed (16/16 matrix shards + rest audit + aggregate gate). Post-merge main full CI #46564610599, browser #46564610312, and Pages #46564610589 all passed |
-| 1d | CI-023 — Adversarial problem-generation and physical-constraint audit | WAITING | PR #107 head `1865bb6`; targeted #46566411780 passed (288/0), browser #46566411768 passed, exact-head full #46566606907 passed (16/16 shards; rest audit 842/0; aggregate gate). Engineering verification complete; awaiting explicit user merge authorization |
+| 1d | CI-023 — Adversarial problem-generation and physical-constraint audit | DONE | PR #107 merged as `1a82a80`; targeted #46566411780 (288/0), browser #46566411768, exact-head full #46566606907 (16/16 shards; rest audit 842/0) passed |
 
 ## CI-014 recursive execution tree
 
@@ -51,12 +51,14 @@ _Empty — latest batch processed 2026-12-01._
 Dependencies: 014-A establishes the stable scene contract; 014-B and 014-C can proceed independently against it; 014-D depends on both; 014-E depends on the visual and full-suite acceptance evidence. Independent CI test shards, browser performance, and visual verification run concurrently. Each workstream is recursively decomposed into reviewable milestones/tasks/microtasks; a parent is never DONE while a required child is open.
 
 ## Waiting
-- CI-022 spatial topic adapters depend on CI-014's spatial engine PR #105 being merged; do not duplicate the unmerged engine into a second main-targeting PR.
-- PR #105 is fully verified at `cb0f285e6e9237283e9f051d025163e95fd5cd9e` and awaits user merge authorization. No engineering blocker remains.
+- CI-022 spatial topic adapters depend on CI-014's spatial engine PR #105 being merged; resolve the merge conflict without losing the exact-head adversarial work, then rerun full verification.
+- PR #105 is fully verified at `cb0f285e6e9237283e9f051d025163e95fd5cd9e`, but GitHub rejected the merge with conflicts after #107 and #106 advanced main. Integration conflict is now the blocker.
 ## Blocked
 - None.
 
 ## Done
+- **CI-025 — learner-owned equation identification (IN PROGRESS):** the existing DAG frontier disabled all but the mathematically correct next equation, converting identification into button confirmation. Governing invariant: preserve the learner's decision; separate candidate visibility, mathematical applicability, and assessment. New branch `feat/equation-identification-cognitive-decision` implements equation + intended output-variable assessment with diagnostic feedback and all eligible candidates selectable. Targeted and browser verification pending PR.
+- **Merge authorization update — 2026-12-01:** user clarified that the prior conditional merge authorization applies to all PRs, not only #108. PR #107 merged as `1a82a80`; PR #106 merged as `2c0ca5f`; PR #105 remains open because GitHub reported merge conflicts, not because authorization is missing.
 - **CI-014 engineering acceptance:** PR #105 head `cb0f285e6e9237283e9f051d025163e95fd5cd9e`; exact full verification #46541023634 passed (all 16 matrix shards + rest audit), rendered visual verification #46540997625 passed (nine diagrams, six viewport profiles, actual app shaft/spur/thick-cylinder desktop/mobile), and browser baseline #46540997825 passed. Screenshots were downloaded and manually inspected, including the corrected generic polygon fill and multilingual label/leader stress. Three adapters: shaft span, randomized spur gear pitch circles, thick-cylinder radial section. PR intentionally remains open/unmerged pending user authorization.
 - **CI-021:** PR #104 `8a5e323f` delivered classroom UI polish, generated-registry startup/sidebar performance, and Machine Design formula/domain checks. Exact PR full #46531440649 (835 passed, 0 failed; all 16 matrix shards and audits green), targeted #46531225219 (480/0), PR browser #46531749103, post-merge main full #46531969821 (835/0; all 16 shards), main browser #46531969756, and Pages deployment #46531969799 all passed.
 - **CI-001:** retained branch audit completed; stale branches were not revived.
