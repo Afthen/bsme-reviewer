@@ -411,7 +411,8 @@ export function classifyAnswer(value, expected, tolerance, targetUnit, dimension
     if (isPercentUnit(candidateUnit) && !targetIsPercent && !isRatioUnit(targetUnit)) continue;
     if (dimension) {
       const candidateBag = getUnitAtomBag(candidateUnit, reference.dimension || undefined);
-      if (candidateBag.isUnknown || !sameDimensionMap(candidateBag.dimMap, dimension)) continue;
+      const targetDimensionMap = getUnitAtomBag(targetUnit, dimension).dimMap;
+      if (candidateBag.isUnknown || !sameDimensionMap(candidateBag.dimMap, targetDimensionMap)) continue;
     }
     candidates.add(candidateUnit);
   }

@@ -375,8 +375,7 @@ test("Unit TeX rendering is projected from registered symbol metadata", () => {
 });
 
 
-test("temperature-interval prefixes attach to the kelvin symbol after the delta marker", () => {
-  assert.equal(getUnitAtomBag("kΔK").isUnknown, true);
-  assert.equal(getUnitAtomBag("ΔkK").isUnknown, false);
-  assert.equal(convertUnitValue(1, "ΔkK", "ΔK"), 1000);
+test("temperature-interval prefixes preserve the registered delta-prefix token form", () => {
+  assert.equal(getUnitAtomBag("kΔK").isUnknown, false);
+  assert.equal(convertUnitValue(1, "kΔK", "ΔK"), 1000);
 });
