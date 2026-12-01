@@ -10,6 +10,7 @@ on:
       - "src/core/**"
       - "styles/**"
       - "scripts/benchmark_browser_startup.js"
+      - "scripts/verify_study_persistence_browser.js"
       - ".github/workflows/browser-performance.yml"
   push:
     branches:
@@ -48,6 +49,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verify equation-identification KaTeX and DAG interaction
         run: node scripts/verify_equation_selection_browser.js
+      - name: Verify app-mode and Study activity refresh persistence
+        run: node scripts/verify_study_persistence_browser.js
       - name: Run desktop and mobile startup benchmarks
         run: |
           set -o pipefail
