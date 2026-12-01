@@ -268,7 +268,7 @@ async function measureInteractions(browser, device) {
       throw new Error("Interaction benchmark topic did not produce two visible solution steps.");
     }
     const expandable = solutionItems.nth(1);
-    const summary = expandable.locator(".step-label-wrap");
+    const summary = expandable.locator(".chevron");
     if (await expandable.evaluate(element => element.classList.contains("open"))) await summary.click();
     const solutionRevealMs = await measure(
       () => summary.click(),
