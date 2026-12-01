@@ -67,7 +67,12 @@ try{
       {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",modelId:"thick-walled-cylinder-section"},
       {name:"boiler",topicId:"powerplant_design_boiler",modelId:"boiler-process-flow"},
       {name:"brayton",topicId:"powerplant_design_brayton_ideal",modelId:"brayton-gas-turbine-process"},
-      {name:"diesel-cycle",topicId:"powerplant_design_diesel_cycle",modelId:"diesel-cycle-tv-diagram"}
+      {name:"diesel-cycle",topicId:"powerplant_design_diesel_cycle",modelId:"diesel-cycle-tv-diagram"},
+      {name:"open-feedwater",topicId:"powerplant_design_open_feedwater_heater",modelId:"open-feedwater-heater-flow"},
+      {name:"closed-feedwater",topicId:"powerplant_design_closed_feedwater_heater",modelId:"closed-feedwater-heater-flow"},
+      {name:"plant-energy",topicId:"powerplant_design_energy_balance",modelId:"powerplant-energy-balance-boundary"},
+      {name:"combustion",topicId:"powerplant_design_combustion",modelId:"fuel-combustion-flow"},
+      {name:"wind",topicId:"powerplant_design_wind_powerplant",modelId:"wind-turbine-energy-conversion"}
     ]){
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
       await context.addInitScript(topicId=>{
