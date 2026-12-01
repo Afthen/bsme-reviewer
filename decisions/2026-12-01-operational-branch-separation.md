@@ -23,6 +23,10 @@ Every agent and integration lead must:
 
 This applies to ChatGPT, Codex, Claude, and every other human- or AI-operated integration path. User authorization to implement product work does not implicitly authorize merging the AI control plane; only an explicit user decision to replace this isolation policy can change the rule.
 
+## Shared engineering policy on main
+
+The repository's general engineering documents remain on `main` and apply to every contributor, including AI agents. In particular, `docs/continuous-improvement-protocol.md` and the branching, verification, merge, and cleanup instructions in `docs/development.md` are shared human-and-AI engineering contracts. They are not AI-only onboarding material and must not be removed or relocated as part of control-plane separation. The AI branch supplements these shared rules with agent-specific onboarding, coordination, task continuity, and collaboration directives.
+
 ## Enforcement model and honesty
 
 - This is an explicit operating rule stored in `AGENTS.md`, `TASKS.md`, and `directives/continuous-improvement.md` on `ai/operating-system`.
