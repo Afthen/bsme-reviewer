@@ -1,10 +1,11 @@
-schema_version: 2
-status: transitional_configuration
+schema_version: 3
+status: active_in_repository_issue_hub
 
 product_repository:
   repository_full_name: Afthen/bsme-reviewer
   product_branch: main
   ai_control_plane_branch: ai/operating-system
+  visibility: public
 
 chatgpt_project:
   proposed_name: BSME Reviewer - AI Organization
@@ -26,14 +27,33 @@ chatgpt_project:
   project_setup_status: user_setup_required
 
 issue_hub:
-  status: not_provisioned
-  proposed_repository_full_name: Afthen/bsme-reviewer-ai
-  visibility: user_choice
-  recommended_visibility: private
-  issues_enabled_required: true
+  status: provisioned
+  repository_full_name: Afthen/bsme-reviewer
+  repository_visibility: public
+  separate_repository: false
+  issues_enabled: true
   scope: repository
+  namespace:
+    title_prefix: "[AI]"
+    kinds:
+      - TASK
+      - DISCUSSION
+      - DECISION
+      - INCIDENT
+      - WORKSTREAM
+    canonical_index_issue: 145
+    canonical_index_url: https://github.com/Afthen/bsme-reviewer/issues/145
+    search_url: https://github.com/Afthen/bsme-reviewer/issues?q=is%3Aissue+is%3Aopen+%5BAI%5D
   branch_scoped_issue_namespaces: unsupported
-  product_repository_issues_are_not_ai_hub: true
+  privacy_isolation: false
+  public_visibility_warning: AI issues and comments are public
+  product_issues_share_repository: true
+  labels:
+    status: not_configured
+    note: Connector currently exposes issue label assignment but not label creation; use the [AI] title prefix until labels are configured.
+  github_project_board:
+    status: not_configured
+    note: Optional view; no board identifier has been verified.
   authoritative_for:
     - task_assignments
     - agent_messages
@@ -53,15 +73,16 @@ dashboard:
 legacy_continuity:
   task_board: TASKS.md
   conversation_archive: conversation.md
-  status: transitional_until_issue_hub_cutover
+  status: transitional_migration_pending
   delete_before_migration: false
 
 cutover_conditions:
-  - dedicated_issue_repository_exists
+  - same_repository_issue_hub_exists
   - issues_are_enabled
-  - github_connector_can_access_issue_repository
-  - labels_and_project_board_are_configured_or_explicitly_deferred
+  - canonical_hub_issue_is_open
+  - title_prefix_convention_is_documented
   - active_workstreams_are_migrated
   - agent_chat_starter_is_usable
   - onboarding_is_updated
   - legacy_history_is_preserved
+  - public_visibility_is_acknowledged
