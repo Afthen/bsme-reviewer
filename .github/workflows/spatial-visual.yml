@@ -1,0 +1,45 @@
+name: Spatial Diagram Visual Verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/core/spatial_model.js"
+      - "src/ui/spatial_scene_view.js"
+      - "src/topics/**/diagram.js"
+      - "src/topics/machine_design/spur_gears/**"
+      - "src/topics/machine_design/shafting/rigidity_deflection/**"
+      - "src/core/problem_gen.js"
+      - "src/ui/problem_view.js"
+      - "index.html"
+      - "styles/problem.css"
+      - "test/spatial_visual.html"
+      - "scripts/verify_spatial_visual.js"
+      - ".github/workflows/spatial-visual.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rendered-visuals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Render and verify desktop/mobile diagrams
+        run: node scripts/verify_spatial_visual.js
+      - name: Upload rendered screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-014-spatial-visual-review
+          path: artifacts/*.png
+          if-no-files-found: error
+          retention-days: 14
