@@ -23,10 +23,12 @@ function formatResult(value) {
   return String(Number(value.toPrecision(6)));
 }
 
-export function openUnitCard({ varKey = "", title = "", value = 1, unit = "", dimension = null } = {}) {
+export const UNIT_CONVERTER_DEFAULT_VALUE = 1;
+
+export function openUnitCard({ varKey = "", title = "", unit = "", dimension = null } = {}) {
   document.getElementById("view-unit-card")?.remove?.();
   const initial = chipsFromUnit(unit, dimension) || { num: [], den: [] };
-  const state = { from: cloneSide(initial), to: cloneSide(initial), value: Number.isFinite(value) ? value : 1 };
+  const state = { from: cloneSide(initial), to: cloneSide(initial), value: UNIT_CONVERTER_DEFAULT_VALUE };
   const bagOf = side => {
     const composed = composeUnit(side);
     return composed === "dimless" ? null : getUnitAtomBag(composed);
