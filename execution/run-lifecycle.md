@@ -1,0 +1,91 @@
+# Agent Execution Lifecycle
+
+## Purpose
+
+Define a recoverable lifecycle for autonomous agent runs. A run is one bounded execution by a logical agent role; it is not the role itself, a conversation thread, or a task.
+
+## Run identity
+
+Every run receives a unique run_id and records:
+
+- agent_id and profile/registry version;
+- objective and authorized scope;
+- parent_run_id and delegation/correlation IDs;
+- start time and execution environment;
+- model/runtime/tool provenance where available;
+- resource and iteration budget;
+- input checkpoint and source revisions;
+- current status and durable output references.
+
+A run ID is never reused, including for retries. A retry is a new run linked to the failed run and the same logical work item.
+
+## Lifecycle
+
+A run follows:
+
+created -> validated -> ready -> running -> checkpointing -> completed
+
+Other states include rejected, waiting, blocked, cancelling, cancelled, failed, and expired. State transitions must be recorded as events. A run cannot mark itself completed while required verification or handoff is missing.
+
+### Creation and validation
+
+Before a run starts, validate the objective, scope, authority, required inputs, acceptance criteria, resource budget, deadline/lease, parent run, and output destination. Reject incomplete or unauthorized run requests rather than guessing missing authority.
+
+### Running
+
+The run performs only work within its task contract. It reports meaningful state changes and records external side effects. It must not claim that a tool action succeeded before receiving the tool result.
+
+### Checkpointing
+
+A checkpoint records current understanding, verified progress, modified artifacts, source revisions, tests run and outcomes, unresolved risks, next concrete action, and any required approvals. Checkpoints must be sufficient for another run to resume without access to the original model context.
+
+### Completion
+
+Completion requires acceptance criteria to be met, evidence to be attached, outputs to be persisted, work-item state updated, and a handoff or closure record created. A final message alone is not durable completion.
+
+### Failure and retry
+
+Failure records the cause, partial side effects, artifacts left behind, recovery safety, and recommended next step. Retrying must be idempotent or explicitly reconcile prior side effects first. Never blindly repeat a non-idempotent action after an ambiguous timeout.
+
+## Delegation contract
+
+Every child run receives a bounded task contract:
+
+- objective and expected output;
+- included and excluded scope;
+- permitted tools/actions;
+- prohibited actions;
+- acceptance criteria;
+- source revision and relevant context;
+- resource/iteration/time limits;
+- parent run and return destination;
+- required checkpoint and handoff format.
+
+The parent retains responsibility for integration and validation unless authority is explicitly transferred. A child cannot expand its own scope or pass on authority it does not possess.
+
+## Concurrency and isolation
+
+Concurrent runs require disjoint file ownership or isolated worktrees/branches. Shared discussion is allowed; shared mutable working directories are not. Conflicting edits are reconciled through explicit ownership transfer or integration, never last-writer-wins.
+
+The scheduler tracks leases so abandoned runs can be detected. Expired leases do not imply that work is safe to repeat; inspect the last checkpoint and side effects first.
+
+## Bounded autonomy
+
+Each run has limits for delegation depth, child fan-out, wall-clock duration, tool calls, retries, and external resource consumption. Budgets are inherited and subdivided; a child cannot increase the parent budget. Exhaustion causes checkpoint-and-yield or escalation, not unbounded looping.
+
+## Cancellation
+
+Cancellation is a request to stop safely. The run should stop initiating new side effects, finish or roll back only actions known to be safe, checkpoint partial work, release leases, and report remaining risks. Never claim rollback unless verified.
+
+## Recovery
+
+A replacement run reads the latest valid checkpoint, revalidates current source revisions and authority, checks whether external actions completed despite missing acknowledgements, and then resumes or reconciles. It does not blindly replay the previous run's plan.
+
+## Run/task/thread distinction
+
+- A **run** is an execution attempt.
+- A **task** is durable work with objective, acceptance criteria, dependencies, and lifecycle.
+- A **thread** is a discussion context.
+- A **workstream** groups related tasks and decisions.
+
+One task can have multiple runs and threads. A run can emit messages in multiple threads. A thread can discuss multiple related tasks, but task identity remains explicit.
