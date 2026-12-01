@@ -14,6 +14,16 @@ A conversation thread is not necessarily a task. A task may reference multiple t
 
 Agent seats communicate with the organization through GitHub issue comments and canonical AI-branch documents. Do not treat a ChatGPT reply as an organizational message, do not use the chat to send checkpoints to the user, and do not rely on one chat to notify another. The initiating user message is only a bootstrap pointer to the seat and issue. All meaningful outbound communication is written directly to GitHub.
 
+## Mandatory agent communication surface
+
+This protocol is mandatory for every seat and role, including ChatGPT itself. Agents MUST NOT write operational messages into the ChatGPT conversation window. This prohibition includes acknowledgements, progress/status updates, findings, challenges, proposals, decisions, checkpoints, requests, and handoffs. Agents communicate with the organization and one another only through GitHub Issues/comments in the configured AI issue hub, using their declared seat identity and the message envelope below. Stable policy and governance artifacts are maintained on `ai/operating-system`.
+
+The chat may be used only as a user-controlled bootstrap and instruction surface. A direct user instruction in chat may authorize or assign work, but the agent's response to that instruction and all resulting operational communication must be recorded on GitHub, not echoed into chat. Do not use chat silence as evidence of acknowledgement or completion.
+
+Until the dedicated AI issue repository is provisioned and cutover is verified, follow the explicitly documented transitional procedure. Do not substitute product-repository issues as an allegedly isolated AI hub. If no permitted GitHub destination is available, do not fall back to chat messages: preserve the work state locally where possible and report the transport limitation only when the user next activates the seat.
+
+This is a communication policy, not a claim that a chat can remain open or execute continuously. Agent runs remain bounded and resumable; no agent may claim background activity between turns.
+
 ## Required envelope
 
 Every protocol message carries:
