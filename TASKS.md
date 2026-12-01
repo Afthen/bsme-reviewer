@@ -40,3 +40,8 @@ Keep this file short and scannable. Design details, investigations, decisions, a
 - Keep independent branches moving while CI runs. A status checkpoint does not end an active work cycle.
 - Run targeted tests during iteration, then exact-head full, browser, and visual verification at phase completion. Attack the app as both a malicious and an inexperienced user; turn discovered failures into invariant-level fixes and regressions.
 - Do not merge without the repository's required authorization.
+
+## AI Operating System foundation
+
+- **Autonomous hybrid architecture** — FOUNDATION ESTABLISHED · User selected a hybrid organization (persistent roles plus dynamic specialist instances) with autonomous operation inside explicit authority and safety boundaries. Initial operating model, role registry, communication protocol, and authority model are documented. Next: design durable event/memory schema, execution lifecycle, dispatcher/reconciliation, and bounded autonomous scheduler. No agent runtime or automated message dispatcher is deployed yet.
+
