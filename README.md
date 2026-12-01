@@ -85,7 +85,7 @@ Product code and tests are developed from the exact inspected origin/main revisi
 
 Existing role names are optional capability/provenance tags, not exclusive ownership, work queues, or authority boundaries. A **seat** is a stable named worker identity. A **chat** is disposable execution context. A **run** is one bounded execution. A **GitHub issue** is the durable assignment, memory, and communication record.
 
-See [agent registry](agents/registry.yaml) and [seat model](agents/seat-model.md).
+See [collaborative agent model](organization/collaborative-agent-model.md), [agent registry](agents/registry.yaml), and [seat model](agents/seat-model.md).
 
 **No-concurrent-write invariant:** each implementation run uses an isolated branch/worktree from a recorded immutable base SHA. Record intended writable paths and an exclusive issue-level path lease before editing. Disjoint paths may run in parallel; overlapping edits are serialized or explicitly partitioned. Never share a mutable worktree or push concurrently to one branch. Verify changed-path overlap and mergeability before integration. Path leases are coordination metadata, not technical locks; ambiguous ownership fails closed. See [collective collaboration policy](directives/collective-collaboration.md).
 
