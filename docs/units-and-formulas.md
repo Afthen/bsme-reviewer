@@ -12,6 +12,71 @@ Register dimensions, atomic units, scales, aliases, prefixes, quantity kinds, an
 - Strict unit contracts describe both the required evaluation frame and the required answer unit.
 - Avoid hardcoded conversion factors in topic equations and unit-string conditionals.
 
+## Pressure and stress unit coverage
+
+Pressure and stress share the force-per-area dimension in the unit engine. The registered catalog covers the SI pressure forms, the complete set of SI decimal prefixes, the US customary engineering forms already used by the topics, and every distinct pressure/stress unit listed in NIST SP 811 Appendix B.9. This is a finite, traceable engineering catalog; it is not a claim to include every historical or local manometer convention ever used.
+
+### SI forms and prefixes
+
+- The coherent SI unit is the pascal (Pa = N/m^2). The picker also exposes kPa, MPa, N/m^2, kN/m^2, and N/mm^2.
+- All 24 BIPM SI prefixes are supported on pascals, from quetta (QPa, 10^30 Pa) through quecto (qPa, 10^-30 Pa). This includes deca (daPa) and hecto (hPa), which were absent from the previous prefix registry. The ASCII u spelling is accepted for micro; µ and μ are accepted as input/display spellings.
+- bar is non-SI; mbar is the milli-bar form. millibar is accepted as a spelled-out alias.
+
+### Source-defined pressure forms
+
+The following values are pascals per unit. Manometer factors are the published NIST reference values and are not exact physical constants.
+
+| Registered form | Pa per unit | Definition / reference condition |
+|---|---:|---|
+| **atm** | 101325 | Standard atmosphere, exact |
+| **at** | 98066.5 | Technical atmosphere = kgf/cm² |
+| **bar** | 100000 | Bar, exact |
+| **mbar** | 100 | Millibar |
+| **Torr** | 101325/760 | Torr, exact by definition |
+| **mmHg** | 133.3224 | Conventional millimetre of mercury; NIST Handbook 133 also tabulates the 0 °C form to this precision |
+| **cmHg_0C** | 1333.22 | Centimetre of mercury at 0 °C |
+| **cmHg** | 1333.224 | Conventional centimetre of mercury |
+| **ftHg** | 40636.66 | Conventional foot of mercury |
+| **inHg_32F** | 3386.38 | Inch of mercury at 32 °F |
+| **inHg_60F** | 3376.85 | Inch of mercury at 60 °F |
+| **inHg** | 3386.389 | Conventional inch of mercury |
+| **mmH2O_4C** | 9.80638 | Millimetre of water at 4 °C |
+| **mmH2O** | 9.80665 | Conventional millimetre of water |
+| **cmH2O_4C** | 98.0638 | Centimetre of water at 4 °C |
+| **cmH2O** | 98.0665 | Conventional centimetre of water |
+| **inH2O_39_2F** | 249.082 | Inch of water at 39.2 °F (4 °C) |
+| **inH2O_60F** | 248.84 | Inch of water at 60 °F |
+| **inH2O** | 249.0889 | Conventional inch of water |
+| **ftH2O_39_2F** | 2988.98 | Foot of water at 39.2 °F |
+| **ftH2O** | 2989.067 | Conventional foot of water |
+| **mH2O** | 9806.65 | Conventional metre of water |
+
+### Force-per-area forms
+
+| Registered form | Pa per unit | Definition |
+|---|---:|---|
+| **dyn/cm^2** | 0.1 | Dyne per square centimetre |
+| **gf/cm^2** | 98.0665 | Gram-force per square centimetre |
+| **kg_f/cm^2** | 98066.5 | Kilogram-force per square centimetre |
+| **kg_f/m^2** | 9.80665 | Kilogram-force per square metre |
+| **kg_f/mm^2** | 9806650 | Kilogram-force per square millimetre |
+| **pdl/ft^2** | 1.488164 | Poundal per square foot (NIST factor rounded to six significant digits) |
+| **psi / lb_f/in^2** | 6894.757 | Pound-force per square inch |
+| **psf / lb_f/ft^2** | 47.88026 | Pound-force per square foot |
+| **ksi / kip/in^2** | 6894757 | Kip per square inch |
+| **ksf / kip/ft^2** | 47880.26 | Kip per square foot |
+
+Aliases include kp for kilogram-force; kp/cm^2 and kp/mm^2 therefore resolve to the corresponding kgf forms. Water-column aliases include mmWC/mmWG/mmWS/mmAq, cmWC/cmWG/cmWS/cmAq, inWC/inWG/inWS/inAq, and ftWC/ftWG/ftWS. Mercury-column spellings include mm_Hg and the corresponding cmHg, inHg, and ftHg symbols.
+
+**Do not collapse distinct reference conditions.** atm (standard atmosphere) and at (technical atmosphere) are different units. Torr is exact 101325/760 Pa; mmHg is a conventional/manometer unit. Water and mercury column values depend on the stated reference temperature and convention. NIST notes that the manometer conversion factors do not justify additional digits because fluid compressibility and density changes are not included. Gauge, absolute, and differential pressure are measurement reference modes, not separate units, and must not be encoded as unit aliases.
+
+Sources:
+- NIST, [Guide to the SI, Appendix B.9 — Pressure or Stress](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9), including the manometer reference-condition footnote in the [NIST SI Guide footnotes](https://www.nist.gov/pml/special-publication-811/nist-guide-si-footnotes).
+- NIST, [Handbook 133 (2023), Appendix E — Units of Pressure](https://www.nist.gov/document/2023-nist-handbook-133-appendix-e-pdf).
+- NIST, [Pressure and Gas Flow Unit Conversions](https://www.nist.gov/pml/owm/metric-si/unit-conversion/pressure-and-gas-flow-unit-conversions).
+- BIPM, [The International System of Units, 9th edition, version 4.01 (June 2026), Table 7 — SI prefixes](https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf/2d2b50bf-f2b4-9661-f402-5f9d66e4b507).
+- WIKA, [Pressure unit converter and common industrial pressure forms](https://www.wika.com/en-us/unit_converter.WIKA).
+
 ## Formula conventions
 
 - Use explicit multiplication.
