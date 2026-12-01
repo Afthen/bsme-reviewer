@@ -1593,3 +1593,9 @@ Continue the unified-study architecture design before the whole-app optimization
 
 - PR #129's first targeted run did not execute the new suite because `scripts/run_tests.js` maintains an explicit `availableTestFiles` inventory. The changed-file selector requested `test/shaft_application_reference_test.js`, but the suite was absent from that inventory; the runner failed closed with `Unknown or unavailable test files`.
 - Registered the new test file in the canonical runner inventory. Follow-up head `a7b1849212dc47f9931a0b10e37f41e122e9a91b`; rerun is pending. This is a test-discovery/runner-registration issue, not a product test failure.
+
+
+## CI-034 / CI-036 verification correction — 2026-12-01
+
+- PR #130 is now marked ready for review. Targeted tests passed; Browser Performance Baseline and Spatial Diagram Visual Verification both completed successfully. The browser logs contain both mobile checks: `mobile-problem-enter-submit` and `mobile-unit-conversion-enter-submit`, each confirming Enter/Done submission and normal Tab navigation.
+- PR #129's corrected targeted run completed successfully: 451 passed, 0 failed, and the new shaft reference test was included in the selected suite. PR #129 remains ready for review; full-suite validation is deferred to the phase-end gate.
