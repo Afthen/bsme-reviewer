@@ -133,9 +133,12 @@ export function validateRelationConstraints(state, relation, varsDb = {}) {
         evaluatedTerms.push({ variable: key, coefficient, value: canonicalValue });
       }
       const expected = constraint.equals ?? 0;
+      // Scale tolerance to the actual constraint magnitude. A unit-sized
+      // absolute floor would silently accept large relative errors in small
+      // geometries (e.g. micrometre-scale or smaller canonical values).
       const tolerance = Number.isFinite(constraint.tolerance) && constraint.tolerance >= 0
         ? constraint.tolerance
-        : Math.max(1, magnitude, Math.abs(expected)) * 1e-10;
+        : Math.max(magnitude, Math.abs(expected), Number.MIN_VALUE) * 1e-10;
       if (!Number.isFinite(total) || Math.abs(total - expected) > tolerance) {
         const details = {
           relationId: relation.id,
