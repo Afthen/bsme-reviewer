@@ -1,6 +1,29 @@
 schema_version: 3
 status: active_in_repository_issue_hub
 
+collaboration:
+  model: open_peer_mesh
+  roles_are_advisory_capability_metadata: true
+  role_based_task_restrictions: false
+  any_agent_may_self_select: true
+  any_agent_may_delegate_to_any_agent: true
+  any_agent_may_review_or_coordinate: true
+  read_access: unrestricted
+  write_reservation:
+    granularity: exact_paths_and_conflict_domains
+    exclusive_active_writer_per_path: true
+    requires_exact_base_sha: true
+    requires_isolated_branch_or_worktree: true
+    lease_and_handoff_required: true
+    github_comments_are_atomic_locks: false
+    ambiguous_claims: fail_closed
+  integration:
+    mode: serial
+    latest_target_preflight_required: true
+    unresolved_conflict_merge_allowed: false
+    last_writer_wins: false
+  approval_gates: action_specific_and_unchanged
+
 product_repository:
   repository_full_name: Afthen/bsme-reviewer
   product_branch: main
