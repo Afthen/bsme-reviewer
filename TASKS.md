@@ -34,7 +34,7 @@ _Empty — latest batch processed 2026-12-01._
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 1b | CI-014 — Geometric variation, 2D spatial models, and adversarial hardening | WAITING | PR #105 head `cb0f285`; exact full #46541023634 (16 shards + rest audit), visual #46540997625, browser #46540997825 all passed; nine diagrams/six viewport profiles and actual app screenshots reviewed. Engineering acceptance complete; PR remains unmerged pending user authorization |
 | 1c | CI-024 — Machine Design equation-identification DAG UI and KaTeX | DONE | PR #108 merged as `fe777b69`; exact-head targeted #46564182809 and browser #46564182772 passed; latest exact-head full #46564388895 passed (16/16 matrix shards + rest audit + aggregate gate). Post-merge main full CI #46564610599, browser #46564610312, and Pages #46564610589 all passed |
-| 1d | CI-023 — Adversarial problem-generation and physical-constraint audit | WAITING | PR #107 head `1865bb6`; targeted #46566411780 passed (288/0), browser #46566411768 passed; exact-head full #46566606907 running after extreme-cancellation tolerance hardening. Previous exact-head full #46566037579 passed (16/16 shards; rest audit 841/0; aggregate gate) on parent `07f3fbb`. Await latest-head full gate and explicit user merge authorization |
+| 1d | CI-023 — Adversarial problem-generation and physical-constraint audit | WAITING | PR #107 head `1865bb6`; targeted #46566411780 passed (288/0), browser #46566411768 passed, exact-head full #46566606907 passed (16/16 shards; rest audit 842/0; aggregate gate). Engineering verification complete; awaiting explicit user merge authorization |
 
 ## CI-014 recursive execution tree
 
