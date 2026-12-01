@@ -1,4 +1,4 @@
-# BSME Reviewer — Continuous Improvement Log
+# BSME Reviewer — AI Operating System and Continuous Improvement Log
 
 > Durable project archive for the BSME Reviewer repository. This branch is intentionally separate from production and must never be merged.
 
@@ -6,8 +6,8 @@
 
 - Production integration target: `main`; engineering changes use isolated branches and reviewable PRs.
 - Quiz-bee source branch `pending-aggregates-quiz-bee` is read-only. Use it only when higher-priority work is waiting on verification.
-- This branch contains only `conversation.md` and `TASKS.md`. The task board is the concise live queue; this file stores durable decisions, findings, verification, and handoffs.
-- Route substantive user/project updates into this archive. Keep chat updates minimal; use chat for concise keepalives or to point to a newly committed blocking question.
+- This branch is the AI control plane: maintain `AGENTS.md`, `directives/`, `TASKS.md`, `conversation.md`, `decisions/`, and `handoffs/` here. The task board is the concise live queue; this file stores durable decisions, findings, verification, and handoffs. Do not add product source or canonical product-domain documentation.
+- Route substantive user/project updates into this archive. AI operating rules and agent handoffs belong in their dedicated files on this branch; product-domain documentation remains on `main`. Keep chat updates minimal; use chat for concise keepalives or to point to a newly committed blocking question.
 - Work incrementally. Run targeted tests during implementation and exact-head full verification before merging; verify main and Pages after merges.
 - Preserve genuine topic/physics distinctions. Prefer shared invariants and data-driven behavior over topic-specific patches or broad speculative rewrites.
 - At every resumed session and immediately after each micro-task, inspect `## User task inbox`. A `QUEUE: SYNC` commit means process it at the next micro-task boundary, without waiting for tests or larger tasks.
