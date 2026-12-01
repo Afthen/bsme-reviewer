@@ -353,6 +353,17 @@ export function solveUnitAlgebra(
 
   const resolvedUnitByTok = {};
 
+  function supportsUnitFrameInference(node) {
+    if (!node) return true;
+    if (node.type === "group") return supportsUnitFrameInference(node.expr);
+    if (node.type === "call") return false;
+    if (node.type === "binary") {
+      if (node.op === "^" && node.right?.type !== "num") return false;
+      return supportsUnitFrameInference(node.left) && supportsUnitFrameInference(node.right);
+    }
+    return node.type === "id" || node.type === "num";
+  }
+
   function unitForExpression(exprNode) {
     const subExps = collectTokenExponents(exprNode, 1, {});
     const numParts = [];
@@ -858,7 +869,7 @@ export function solveUnitAlgebra(
     tokenConversions,
     conversionScalars,
     resolvedUnitByTok,
-    resultUnit: unitForExpression(ast)
+    resultUnit: supportsUnitFrameInference(ast) ? unitForExpression(ast) : null
   };
 }
 
