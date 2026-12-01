@@ -53,6 +53,9 @@ This is a transitional task-board snapshot only. Until the dedicated AI issue re
 
 ## AI Operating System foundation
 
+- **Transitional communication envelope — READY · UNASSIGNED** — Auditor-01 found that the transport-neutral protocol requires a typed message envelope and stable message/thread/run identity, but the pre-cutover TASKS.md/conversation.md fallback has no equivalent record template. Define a lightweight transitional record format and adoption guidance so findings, checkpoints, requests, and handoffs retain seat/run attribution and traceable references while the AI issue hub is unavailable. Acceptance: template covers message ID/type, thread or work-item reference, agent/role/session/run identity, timestamp, correlation/references, substantive body, and next action; update onboarding and verify the issue-hub cutover path remains unchanged. Evidence: conversation.md audit entry dated 2026-12-01.
+
+
 - **Engineer-seat onboarding transition fallback** — COMPLETE · Bounded audit by `engineer-01` found that Project bootstrap materials assumed the AI issue hub existed even though configuration still marks it `not_provisioned`. Updated the operating guide, Project instructions, and chat starter to use `TASKS.md` plus the `conversation.md` inbox/history during transition, then switch to AI issues after cutover. No product code changed. Evidence: `conversation.md` entry; commits `d5694a8`, `099fa4b`, `0701634`, `afcb7f7`.
 
 - **Autonomous hybrid architecture** — FOUNDATION ESTABLISHED · User selected a hybrid organization (persistent roles plus dynamic specialist instances) with autonomous operation inside explicit authority and safety boundaries. Initial operating model, role registry, communication protocol, and authority model are documented. Next: design durable event/memory schema, execution lifecycle, dispatcher/reconciliation, and bounded autonomous scheduler. No agent runtime or automated message dispatcher is deployed yet.
