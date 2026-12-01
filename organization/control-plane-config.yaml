@@ -1,0 +1,48 @@
+schema_version: 1
+status: transitional_configuration
+
+product_repository:
+  repository_full_name: Afthen/bsme-reviewer
+  product_branch: main
+  ai_control_plane_branch: ai/operating-system
+
+chatgpt_project:
+  proposed_name: BSME Reviewer - AI Organization
+  purpose: Human-operated workspace for parallel agent chats
+  recommended_memory_mode: project_only
+  project_memory_isolation: false
+  chats_are_background_processes: false
+  external_issue_event_wakes_chat: false
+  user_supervision_required: true
+  project_setup_status: user_setup_required
+
+issue_hub:
+  status: not_provisioned
+  proposed_repository_full_name: Afthen/bsme-reviewer-ai
+  visibility: user_choice
+  recommended_visibility: private
+  issues_enabled_required: true
+  scope: repository
+  branch_scoped_issue_namespaces: unsupported
+  product_repository_issues_are_not_ai_hub: true
+
+dashboard:
+  canonical_file: README.md
+  mode: human_readable_read_model
+  auto_refresh: false
+  stale_data_must_be_marked: true
+
+legacy_continuity:
+  task_board: TASKS.md
+  conversation_archive: conversation.md
+  status: transitional_until_issue_hub_cutover
+  delete_before_migration: false
+
+cutover_conditions:
+  - dedicated_issue_repository_exists
+  - issues_are_enabled
+  - labels_and_project_board_are_configured_or_explicitly_deferred
+  - active_workstreams_are_migrated
+  - agent_chat_starter_is_usable
+  - onboarding_is_updated
+  - legacy_history_is_preserved
