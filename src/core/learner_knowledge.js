@@ -118,3 +118,24 @@ export function getSingleUnansweredParentStep(step, allSteps = [], knownVariable
     .filter(parent => parent && !known.has(parent.targetVar));
   return unresolved.length === 1 ? unresolved[0] : null;
 }
+
+/**
+ * Decide whether a correct answer for this step can prove one omitted parent.
+ * Any independent equation using demonstrated inputs blocks inference.
+ */
+export function getInferablePrerequisiteStep({
+  step,
+  allSteps = [],
+  knownVariables = [],
+  relations = [],
+  varsDb = {},
+  system = {}
+} = {}) {
+  if (!step?.targetVar) return null;
+  const known = new Set(knownVariables);
+  known.delete(step.targetVar);
+  if (findLearnerAvailableDerivation({
+    step, knownVariables: known, relations, varsDb, system
+  })) return null;
+  return getSingleUnansweredParentStep(step, allSteps, known);
+}
