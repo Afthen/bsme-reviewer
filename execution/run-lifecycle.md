@@ -33,7 +33,7 @@ Before a run starts, validate the objective, scope, authority, required inputs, 
 
 ### Running
 
-The run performs only work within its task contract. It reports meaningful state changes and records external side effects. It must not claim that a tool action succeeded before receiving the tool result.
+The run performs only work within its task contract. It reports meaningful state changes and records external side effects. It must not claim that a tool action succeeded before receiving the tool result. **Communication is non-terminal:** posting an ACK, status update, progress note, finding, or checkpoint does not complete or pause the run. After each such message, continue the next concrete task action in the same active execution and local worktree/runtime. Stop only on verified completion, a genuine blocker/approval boundary, cancellation, or an explicit resource/lease limit. If the runtime permits persistent local execution, keep working there; if the platform forcibly ends the active execution, checkpoint the exact next action and resume under a new run ID. Never represent a ChatGPT turn as a perpetual background process.
 
 ### Checkpointing
 
