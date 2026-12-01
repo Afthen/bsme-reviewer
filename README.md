@@ -127,7 +127,8 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 
 **Completed groundwork**
 - Role-fluid collective architecture and autonomous-within-authority policy.
-- Stable seat identities with non-exclusive capability/provenance tags.\n- Isolated worktrees, immutable base SHAs, issue-level path leases, serialized overlapping edits, and verified integration.
+- Stable seat identities with non-exclusive capability/provenance tags.
+- Isolated worktrees, immutable base SHAs, issue-level path leases, serialized overlapping edits, and verified integration.
 - Structured transport-neutral communication protocol.
 - Authority and approval model.
 - Durable event/memory and recoverable execution lifecycle.
