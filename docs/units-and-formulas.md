@@ -11,6 +11,7 @@ Register dimensions, atomic units, scales, aliases, prefixes, quantity kinds, an
 - Unit conversions occur at representation boundaries, not inside physical equations.
 - Strict unit contracts describe both the required evaluation frame and the required answer unit.
 - Avoid hardcoded conversion factors in topic equations and unit-string conditionals.
+- A derivation's calculation frame is inferred from the complete RHS after token-level conversions. If that compound result unit differs from the boxed target unit, render a final conversion row before boxing. Compound result-frame conversions must decompose through the canonical unit registry rather than introducing an opaque composite scalar.
 
 ### Result-frame conversion invariant
 

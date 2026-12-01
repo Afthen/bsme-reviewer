@@ -21,6 +21,8 @@ import {
   getUnitKind,
   getAbsoluteCompanionUnit,
   toDeltaUnit,
+  parseUnitToSemanticAST,
+  buildCompoundTokenConversions,
   isDimEqual,
   unitToTex,
   unitToCancelledTex,
@@ -57,9 +59,27 @@ function buildUnitFrameConversion(rawVal, fromUnit, toUnit, dimension = null) {
   const absFrom = getAbsoluteCompanionUnit(fromUnit);
   const absTo = getAbsoluteCompanionUnit(toUnit);
   const formattedRaw = fmtSigFig(rawVal, 6, true);
-  const scaleConv = absFrom !== absTo
-    ? formatPairConversion(absFrom, absTo, dimension, dimension, "whole")
-    : { tex: "", scalars: [] };
+  let scaleConv = { tex: "", scalars: [] };
+  if (absFrom !== absTo) {
+    const fromAtoms = parseUnitToSemanticAST(absFrom, dimension);
+    const toAtoms = parseUnitToSemanticAST(absTo, dimension);
+    if (fromAtoms.length > 1 || toAtoms.length > 1) {
+      const compound = buildCompoundTokenConversions(
+        [{ tok: "__result__", uName: absFrom, dim: dimension, exp: 1 }],
+        absTo,
+        dimension
+      );
+      scaleConv = {
+        tex: [
+          ...(compound.conversionsByToken?.__result__ || []),
+          compound.globalConvTex || ""
+        ].join(""),
+        scalars: compound.scalars || []
+      };
+    } else {
+      scaleConv = formatPairConversion(absFrom, absTo, dimension, dimension, "whole");
+    }
+  }
   const hasScale = Boolean(scaleConv.tex);
   const absFromTex = hasScale
     ? unitToCancelledTex(absFrom, false, dimension, "whole")
