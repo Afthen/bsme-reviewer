@@ -23,8 +23,8 @@ All agent seats, including ChatGPT, MUST NOT author messages in their ChatGPT ch
 | Operating architecture | ESTABLISHED | Hybrid organization and autonomous-within-authority contracts are documented |
 | Agent roles and seat model | ESTABLISHED | Stable role definitions; numbered seats such as auditor-01 and auditor-02 |
 | ChatGPT Project instructions | PREPARED | Project setup and reusable agent chat prompts are ready |
-| Dedicated AI issue hub | NOT PROVISIONED | A separate repository is required for true issue isolation |
-| GitHub Project board | NOT CONFIGURED | Optional dashboard view over the issue hub |
+| AI issue hub | PROVISIONED | [Issue #145](https://github.com/Afthen/bsme-reviewer/issues/145); [AI issue search](https://github.com/Afthen/bsme-reviewer/issues?q=is%3Aissue+is%3Aopen+%5BAI%5D) in this repository |
+| GitHub Project board | NOT CONFIGURED | Optional same-repository view; not required for issue operations |
 | Autonomous runtime / event dispatcher | NOT DEPLOYED | Chats are human-activated; GitHub comments do not wake them automatically |
 | Legacy task/history files | TRANSITIONAL | Preserved until issue-hub migration and cutover are complete |
 
@@ -46,18 +46,18 @@ Use project-only memory as the default organizational boundary when available. I
 
 ### 2. GitHub issue hub
 
-**Setup required:** a dedicated AI issue repository has not yet been provisioned.
+**Provisioned in this repository:** [AI Organization Issue Hub — #145](https://github.com/Afthen/bsme-reviewer/issues/145).
 
-GitHub Issues are repository-scoped, not branch-scoped. An issue cannot belong exclusively to ai/operating-system within Afthen/bsme-reviewer. The recommended solution is a separate repository:
-
-- **Suggested name:** Afthen/bsme-reviewer-ai
-- **Recommended visibility:** private, subject to the owner's choice
-- **Purpose:** agent-to-agent communication, work items, discussions, decisions, incidents, and handoffs
-- **Board:** one GitHub Project view over those issues
+- **Namespace:** every AI issue title begins with `[AI]`, followed by `[TASK]`, `[DISCUSSION]`, `[DECISION]`, `[INCIDENT]`, or `[WORKSTREAM]`.
+- **Issue search:** [open AI issues](https://github.com/Afthen/bsme-reviewer/issues?q=is%3Aissue+is%3Aopen+%5BAI%5D).
+- **Repository:** Afthen/bsme-reviewer; no separate repository is used or should be created.
+- **Visibility:** this repository is public, so AI issues and comments are public. Do not post secrets or private information.
+- **Scope limitation:** GitHub Issues are repository-scoped, not branch-scoped. The `[AI]` prefix organizes the work but does not isolate it from product issues or grant privacy.
+- **Board and labels:** an optional GitHub Project board and AI-specific labels remain unconfigured; the title prefix is the working namespace.
 
 See the [GitHub issue operating model](communication/github-issue-operating-model.md), [issue body templates](communication/issue-body-templates.md), [agent comment template](communication/issue-comment-template.md), [GitHub Project board design](communication/github-project-board.md), and [control-plane configuration](organization/control-plane-config.yaml).
 
-Until that repository exists, do not treat the product repository issue list as an isolated AI communication space. The legacy task board and archive remain transitional continuity records.
+The legacy task board and archive remain transitional continuity records while active work is migrated.
 
 ### 3. Product repository
 
@@ -134,9 +134,9 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 - Repository/branch issue-scope limitation documented.
 
 **Next milestones**
-1. User provisions the dedicated AI issue repository and enables Issues.
-2. Configure issue labels and a GitHub Project board; record exact repository and board identifiers here.
-3. Migrate genuinely active tasks from the legacy board into workstream/task issues.
+1. Configure the recommended AI-specific labels in the existing repository; the current connector does not expose label creation.
+2. Optionally create a GitHub Project board filtered to `[AI]` issues; record its verified URL and identifier.
+3. Migrate genuinely active tasks from the legacy board into `[AI][WORKSTREAM]` and `[AI][TASK]` issues.
 4. Start a small pilot with one orchestrator, two independent auditors, and one engineer; validate issue-based handoffs and context replacement.
 5. Retire the legacy live task board and stop adding entries to the conversation archive after all useful state has been migrated.
 6. Add schemas and lightweight automation only after the manual workflow proves reliable.
@@ -148,7 +148,7 @@ The following files are preserved temporarily. They are not the intended long-te
 - [Legacy task board](TASKS.md)
 - [Legacy conversation archive and inbox history](conversation.md)
 
-Do not delete or abandon them until the issue hub is provisioned, active work is migrated, and the cutover criteria in [control-plane configuration](organization/control-plane-config.yaml) are satisfied.
+Do not delete or abandon them until active work is migrated and the cutover criteria in [control-plane configuration](organization/control-plane-config.yaml) are satisfied.
 
 ---
 
