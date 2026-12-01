@@ -40,7 +40,6 @@ async function createStudyPage() {
   await page.evaluate(({ topicId: topic, bankId: bank }) => {
     localStorage.clear();
     localStorage.setItem("bsme.selectedTopicIds", JSON.stringify([topic]));
-    localStorage.setItem("bsme.studyTopicIds", JSON.stringify([topic]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
     localStorage.setItem("bsme.appMode", "study");
   }, { topicId, bankId: mcqBankId });
