@@ -57,7 +57,7 @@ Use project-only memory as the default organizational boundary when available. I
 
 See the [GitHub issue operating model](communication/github-issue-operating-model.md), [issue body templates](communication/issue-body-templates.md), [agent comment template](communication/issue-comment-template.md), [GitHub Project board design](communication/github-project-board.md), and [control-plane configuration](organization/control-plane-config.yaml).
 
-The legacy task board and archive remain transitional continuity records while active work is migrated.
+`TASKS.md` and `conversation.md` are frozen legacy continuity snapshots. Do not add new assignments or routine updates there. Keep them intact until the currently open product PR portfolio is resolved; then retire them in a dedicated control-plane change, preserving useful historical material.
 
 ### 3. Product repository
 
@@ -136,9 +136,9 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 **Next milestones**
 1. Configure the recommended AI-specific labels in the existing repository; the current connector does not expose label creation.
 2. Optionally create a GitHub Project board filtered to `[AI]` issues; record its verified URL and identifier.
-3. Migrate genuinely active tasks from the legacy board into `[AI][WORKSTREAM]` and `[AI][TASK]` issues.
-4. Start a small pilot with one orchestrator, two independent auditors, and one engineer; validate issue-based handoffs and context replacement.
-5. Retire the legacy live task board and stop adding entries to the conversation archive after all useful state has been migrated.
+3. Coordinate the remaining open product PRs through their PR threads and cross-PR `[AI]` workstream/task issues.
+4. Use issue-based delegation and handoffs immediately across all agent seats; the operating decision is recorded in [#146](https://github.com/Afthen/bsme-reviewer/issues/146).
+5. After all remaining PRs are resolved, migrate any still-active continuity details and retire `TASKS.md` and `conversation.md`, preserving useful history.
 6. Add schemas and lightweight automation only after the manual workflow proves reliable.
 
 ## Transition records
@@ -148,7 +148,7 @@ The following files are preserved temporarily. They are not the intended long-te
 - [Legacy task board](TASKS.md)
 - [Legacy conversation archive and inbox history](conversation.md)
 
-Do not delete or abandon them until active work is migrated and the cutover criteria in [control-plane configuration](organization/control-plane-config.yaml) are satisfied.
+Do not add new operational entries to these frozen files. Retire them only after the remaining open PR portfolio is resolved and active continuity has been migrated into GitHub Issues and PR records.
 
 ---
 
