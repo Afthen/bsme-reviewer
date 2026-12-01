@@ -1,6 +1,6 @@
 # Continuous Improvement, Task Intake, and Session Continuity
 
-This directive governs AI-agent operating behavior across resumed sessions. The product repository's general branch and CI requirements remain in `docs/continuous-improvement-protocol.md`; this file governs AI task intake, continuity, coordination, and user-instruction propagation.
+This directive governs AI-agent operating behavior across resumed sessions. The repository's canonical branching, CI, testing, integration, and cleanup procedure is `playbooks/continuous-improvement-protocol.md` on this AI control-plane branch. This directive governs agent task intake, continuity, coordination, and user-instruction propagation.
 
 ## Task board and conversation archive
 
@@ -11,7 +11,7 @@ This directive governs AI-agent operating behavior across resumed sessions. The 
 - The inbox is both new-task intake and the user's answer channel for questions under Blocked. Apply answers, remove processed lines, and preserve them in the decision/history record. Never silently drop partially completed items.
 - Keep the board short. Put details and history in the conversation archive. Condense the archive after roughly 10 substantive entries or 10,000 net new characters, sooner if repetition harms navigation; preserve decisions, blockers, unique findings, and exact verification evidence.
 - Record every substantive user instruction, correction, priority change, constraint, exception, and authorization in the same session. Repeated instructions are evidence that capture or propagation failed; repair the process instead of merely acknowledging the reminder.
-- Update relevant product-domain documentation on `main` when the instruction changes a product invariant or developer contract. Keep AI-specific operating rules on this branch. Propagate applicable requirements into affected active task briefs and PR handoffs without overwriting another agent's work.
+- Update repository meta-development playbooks on this branch when the instruction changes how agents build, test, review, integrate, or maintain the repository. Update canonical product-domain reference docs on `main` only when the documented product behavior or subsystem contract changes. Propagate applicable requirements into affected active task briefs and PR handoffs without overwriting another agent's work.
 
 ## Active-work and communication rules
 
@@ -34,9 +34,9 @@ Seek safe parallelism without shared mutable ambiguity. Define shared contracts 
 - Delegated agents are scoped contributors; they do not redefine product direction, take over integration, or merge without explicit authorization.
 - Use isolated engineering branches and PRs for product changes. Do not share writable branches or rewrite another agent's history.
 - Do not duplicate active work. Coordinate explicit handoffs where scopes overlap.
-- Follow `docs/continuous-improvement-protocol.md` for repository CI triggers, exact-head verification, branch hygiene, and merge cadence.
+- Follow `playbooks/continuous-improvement-protocol.md` for repository CI triggers, exact-head verification, branch hygiene, and merge cadence.
 - **Never merge, rebase, cherry-pick, or otherwise integrate `ai/operating-system` into `main`. Never open, propose, or approve a PR whose head or base is that branch.**
-- All product implementation branches must start from the exact inspected `origin/main` head and product PRs must target `main`.
+- All product implementation branches must start from the exact inspected `origin/main` head and product PRs must target `main`. Keep meta-development policy and process changes on this AI branch; executable product/build/CI changes remain in product PRs to `main`.
 - This separation is enforced by agent procedure and review only; do not represent it as a GitHub ruleset or technically enforced merge block.
 - The old `conversation/continuous-improvement` ref is a frozen compatibility alias. Do not use it for new work.
 
