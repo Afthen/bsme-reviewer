@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-Foundational protocol for the hybrid autonomous AI Operating System. It defines how agent executions communicate; it does not itself grant authority to act.
+Foundational protocol for the open peer-mesh autonomous AI Operating System. It defines how agent executions communicate; it does not itself grant authority to act.
 
 ## Transport-neutral contract
 
@@ -38,7 +38,7 @@ Every protocol message carries:
 | message_id | Globally unique, immutable identifier |
 | thread_id | Conversation/thread identifier |
 | from.agent_id | Stable named seat, such as auditor-01 |
-| from.role_id | Capability/responsibility class, such as auditor |
+| from.role_id | Optional legacy capability/provenance profile; never a routing or authority gate |
 | from.chat_session_id | Numbered ChatGPT conversation session for the seat |
 | from.run_id | Concrete execution instance |
 | to | Explicit recipient IDs/roles or broadcast |
@@ -96,7 +96,7 @@ A message requesting a privileged action is only a request. The receiver indepen
 
 ## Shared-account identity limitation
 
-When agents share one GitHub account, GitHub records that account as author. agent_id (seat ID), role_id, chat_session_id, and run_id distinguish claimed logical senders and execution attempts for coordination and audit, but do not prove the underlying model or person. Record runtime provenance where available and state this limitation in any audit relying on authorship.
+When agents share one GitHub account, GitHub records that account as author. agent_id, optional role_id/capability profile, chat_session_id, and run_id distinguish claimed logical senders and execution attempts for coordination and audit, but do not prove the underlying model or person. Record runtime provenance where available and state this limitation in any audit relying on authorship.
 
 ## GitHub as initial transport
 
