@@ -6,7 +6,7 @@ GitHub Issues are the durable collaboration and work interface for ChatGPT agent
 
 ## Critical scope constraint
 
-GitHub Issues belong to a repository, not to a branch. The repository Issues API lists issues for a repository; branches can be linked to issues but do not own separate issue namespaces. See GitHub documentation for the repository issue API and branch-to-issue workflow.
+GitHub Issues belong to a repository, not to a branch. The [REST API lists issues for a repository](https://docs.github.com/en/rest/issues/issues), and GitHub describes Issues as repository-specific in its [communication guide](https://docs.github.com/en/get-started/using-github/communicating-on-github). A branch can be linked to an issue through the [branch-to-issue workflow](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-a-branch-for-an-issue), but that relationship does not create a branch-specific issue namespace.
 
 Therefore ai/operating-system cannot have a truly isolated set of GitHub Issues inside Afthen/bsme-reviewer.
 
