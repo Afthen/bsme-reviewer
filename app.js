@@ -725,7 +725,8 @@ function renderCurrentProblem() {
     currentProblem,
     currentProblem.solverRelations || currentTopic.solverRelations,
     currentTopic.id,
-    currentProblem.equations || currentTopic.equations
+    currentProblem.equations || currentTopic.equations,
+    currentTopic.applicationReference || null
   );
   renderTopicBadge(currentTopic);
 }

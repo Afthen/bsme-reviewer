@@ -20,6 +20,7 @@ import { attachTooltips } from "./carousel_view.js";
 import { attachUnitClicks } from "./unit_click_view.js";
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 import { renderSpatialModel } from "./spatial_scene_view.js";
+import { renderTopicReferencePanel } from "./topic_reference_view.js";
 import {
   findLearnerAvailableDerivation,
   getInferablePrerequisiteChain,
@@ -66,11 +67,23 @@ function applyAncestorFeedback(activeProblem, ancestorFeedback, success, topicSc
   else penalizeAncestors(unseen, topicScope);
 }
 
-export function renderProblemView(activeProblem, relations = [], topicId = "spur_gears", equations = []) {
+export function renderProblemView(activeProblem, relations = [], topicId = "spur_gears", equations = [], topicReference = null) {
   if (!activeProblem) return;
 
   document.getElementById("p-title").textContent = activeProblem.title;
   document.getElementById("p-statement").innerHTML = activeProblem.statement;
+  const statementEl = document.getElementById("p-statement");
+  let referenceSlot = document.getElementById("p-topic-reference");
+  if (!referenceSlot) {
+    referenceSlot = document.createElement("div");
+    referenceSlot.id = "p-topic-reference";
+    statementEl.after(referenceSlot);
+  }
+  if (topicReference) {
+    renderTopicReferencePanel(referenceSlot, topicReference, activeProblem.system?.shaft_application || null);
+  } else {
+    referenceSlot.replaceChildren();
+  }
   const spatialSlot = document.getElementById("p-spatial-diagram");
   if (spatialSlot) {
     spatialSlot.innerHTML = "";
