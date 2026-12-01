@@ -262,7 +262,7 @@ export function solveUnitAlgebra(
         }
       }
     }
-    return { tokenMarkup, conversionFactors: [], conversionFactorTex: "", numericConversionFactor, globalConversionTex, preConversions, tokenConversions, conversionScalars };
+    return { tokenMarkup, conversionFactors: [], conversionFactorTex: "", numericConversionFactor, globalConversionTex, preConversions, tokenConversions, conversionScalars, resultUnit: reqTargetU || targetUnit || null };
   }
 
   // 2. Pure Physics: Recursive Additive-Branch + Multiplicative AST Analysis
@@ -352,6 +352,30 @@ export function solveUnitAlgebra(
   const isMultiBranch = branches.length > 1;
 
   const resolvedUnitByTok = {};
+
+  function unitForExpression(exprNode) {
+    const subExps = collectTokenExponents(exprNode, 1, {});
+    const numParts = [];
+    const denParts = [];
+    for (const [tok, power] of Object.entries(subExps)) {
+      const cKey = resolveCanonicalKey(tok, varsDb);
+      const meta = varsDb[cKey] || varsDb[tok] || {};
+      const unit = resolvedUnitByTok[tok] || S._u?.[cKey] || S._u?.[tok] || meta.unit || "";
+      if (!unit || unit === "dimless" || unit === "ratio") continue;
+      for (const factor of parseUnitToSemanticAST(unit, meta.dimension)) {
+        const netPower = factor.power * power;
+        if (Math.abs(netPower) < 1e-9) continue;
+        const baseSymbol = BASE_UNITS[factor.base]?.symbol || factor.base;
+        const prefixSymbol = factor.prefix ? (PREFIX_SYMBOLS[factor.prefix] || factor.prefix) : "";
+        const magnitude = Math.abs(netPower);
+        const part = magnitude === 1 ? `${prefixSymbol}${baseSymbol}` : `${prefixSymbol}${baseSymbol}^${magnitude}`;
+        (netPower > 0 ? numParts : denParts).push(part);
+      }
+    }
+    const numerator = numParts.join("*");
+    const denominator = denParts.join("*");
+    return denominator ? `${numerator || "1"}/(${denominator})` : (numerator || "dimless");
+  }
 
   // A dimensionless physical ratio projected into a percentage target must
   // acquire the target unit's scale. Percentage is intentionally distinct
@@ -833,7 +857,8 @@ export function solveUnitAlgebra(
     preConversions,
     tokenConversions,
     conversionScalars,
-    resolvedUnitByTok
+    resolvedUnitByTok,
+    resultUnit: unitForExpression(ast)
   };
 }
 

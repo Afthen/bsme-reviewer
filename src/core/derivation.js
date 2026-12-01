@@ -448,6 +448,21 @@ export function buildAlignedDerivationWithAnalysis(
     // 3. Unit Algebra & Constant System Equivalence Insight (targeting rowTargetUnit)
     unitAnalysis = solveUnitAlgebra(rhsAst, { ...evalState, _u: activeUnitMap }, targetVar, rowTargetUnit, workingVarsDb);
 
+    // Infer the actual RHS result frame after all token-level conversions. The
+    // target variable's display unit is a separate contract; composite expressions
+    // such as klbf/in^2 may naturally evaluate in ksi while the answer is boxed in psi.
+    const inferredResultUnit = unitAnalysis.resultUnit;
+    if (inferredResultUnit && targetUnit && inferredResultUnit !== "dimless" && inferredResultUnit !== "ratio") {
+      const resultBag = getUnitAtomBag(inferredResultUnit, targetMeta.dimension);
+      const targetBag = getUnitAtomBag(targetUnit, targetMeta.dimension);
+      if (!resultBag.isUnknown && !targetBag.isUnknown
+        && isDimEqual(resultBag.dimMap, targetBag.dimMap)
+        && resultBag.kind === targetBag.kind
+        && resultBag.quantityKind === targetBag.quantityKind) {
+        rowTargetUnit = inferredResultUnit;
+      }
+    }
+
     const activeTokens = Array.from(new Set(getAstIdentifiers(rhsAst).filter(t => !isReservedMathToken(t) && !factoredInfo[t])));
     let baselineItems = countConversionItems(unitAnalysis);
 
