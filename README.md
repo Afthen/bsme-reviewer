@@ -31,7 +31,7 @@ See [Development Workflow](docs/development.md) for commands, tests, repository 
 | [Architecture](docs/architecture.md) | The two learning engines, Study orchestration, generated-problem pipeline, topic taxonomy, and persistence boundaries. |
 | [Spatial Models](docs/spatial-models.md) | Physical 2D scene models, constraints, proportional projection, topic adapters, and visual verification. |
 | [Topic Authoring](docs/topic-authoring.md) | Topic leaf structure, equation inventories, schemas, ground truth, and curriculum taxonomy. |
-| [Units and Formulas](docs/units-and-formulas.md) | Unit registry rules, quantity kinds, formula syntax, empirical relations, and source traceability. |
+| [Units and Formulas](docs/units-and-formulas.md) | Engineering-wide unit coverage, SI/US/CGS systems, dimensional and quantity-kind semantics, conversion models, formula syntax, and source traceability. |
 | [Derivations and Display](docs/derivations-and-display.md) | First-principles derivation graphs and textbook-style mathematical rendering conventions. |
 | [Mastery](docs/mastery.md) | Formula evidence, material-weighted aggregation, problem selection, and practice exposure. |
 | [Constant Classification](docs/constant-classification.md) | Scientific parameter classes, goal eligibility, and sampled physical values. |
@@ -49,7 +49,9 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 
 - Fix root causes rather than symptoms.
 - Keep physical equations free of unit-conversion logic.
-- Maintain one canonical source for topics, equations, and unit metadata.
+- Maintain one canonical source for topics, equations, and a source-backed engineering-wide unit catalog.
+- Cover documented units used across engineering disciplines, not only units currently present in topic schemas; audit coverage against authoritative standards and handbooks.
+- Keep linear, affine, logarithmic, contextual, and lookup-based measurement scales semantically distinct; never invent a universal conversion for a reference-dependent scale.
 - Keep generated-problem ground truth independent of the solver.
 - Keep engineering diagrams derived from validated spatial models; SVG is a rendering output, never the physical source of truth.
 - Preserve planar proportions and topology; reject underdetermined or contradictory geometry rather than inventing plausible-looking coordinates.
