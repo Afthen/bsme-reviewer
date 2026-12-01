@@ -556,10 +556,10 @@ const UNIT_FORM_PROFILES = Object.freeze([
     system: "US",
     dimension: DIMENSIONS.AREA,
     units: Object.freeze([
-      { unit: "in^2", tokens: 1 },
-      { unit: "ft^2", tokens: 1 },
-      { unit: "ftUS^2", tokens: 1 },
-      { unit: "mi^2", tokens: 1 },
+      { unit: "in^2", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "ft^2", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "ftUS^2", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "mi^2", tokens: 1, roles: ["picker", "scale", "factor"] },
       { unit: "acre", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
   }),
