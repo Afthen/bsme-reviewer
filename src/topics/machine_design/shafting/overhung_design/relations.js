@@ -36,7 +36,8 @@ export const SHAFT_OVERHUNG_RELATIONS = compileRelations([
     id: "eq_shaft_oh_ltot",
     name: "Total Overhung Shaft Length",
     canonicalTex: "L_{tot} = L + a",
-    formula: "L_tot = L + a"
+    formula: "L_tot = L + a",
+    constraints: [{ type: "linear", terms: [{ variable: "L_tot", coefficient: 1 }, { variable: "L", coefficient: -1 }, { variable: "a", coefficient: -1 }], equals: 0 }]
   }),
   defineRelation({
     id: "eq_shaft_oh_ra",
