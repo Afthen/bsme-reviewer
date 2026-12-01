@@ -1234,3 +1234,6 @@ Continue the unified-study architecture design before the whole-app optimization
 
 - CI-023 intermediate exact-head targeted run #46565630704 failed (284 passed, 3 failed) after the first stale-derived-state fix: cylinder linear geometry was checked against pre-snap dependent values before recomputation. This was a genuine integration-order defect, not an ignored failure.
 - Corrected `buildProblemOnce` ordering: snap independent givens, validate their domains, recompute the dependent solution state, then validate full-state physical/topic constraints. Added a focused regression proving stale dependent outputs no longer block neatification. Latest PR #107 head `07f3fbbffc3352d19126ce6f7ded07f3534c319a` now passes targeted #46565826572 (287/0) and browser #46565826583; exact-head full #46566037579 is running.
+
+
+- CI-023 latest exact-head verification completed on `07f3fbbffc3352d19126ce6f7ded07f3534c319a`: targeted #46565826572 passed (287/0); browser #46565826583 passed; full #46566037579 passed all 16 derivation-matrix shards, rest audit (841 passed/0 failed), and aggregate gate. PR #107 is technically verified and mergeable but remains OPEN pending explicit user authorization; no merge performed.
