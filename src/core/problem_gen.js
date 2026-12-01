@@ -837,12 +837,11 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     : 1;
   const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic, { minimumSteps });
   if (!path || path.hopDistance + 1 < minimumSteps) return null;
-  // Snap the independent givens, then let the normal solver rebuild every
-  // dependent value so no displayed rounding can violate an equation.
+  // Snap only the independent givens first. Derived state still contains the
+  // pre-snap values, so validate givens now and rebuild every dependent value
+  // before checking full-state linear geometry constraints.
   S_truth = snapProblemGivens(S_truth, path.givens, varsDb, topic, relations, path);
-  // Rounding a given must never move it outside its declared physical domain.
-  validatePhysicalState(S_truth, varsDb);
-  validateTopicConstraints(S_truth, topic, varsDb);
+  validatePhysicalState(S_truth, varsDb, path.givens);
   const targetRel = relations.find(r => r.id === path.targetEqId) || relations[relations.length - 1];
   const problemTitle = targetRel ? targetRel.name : `${title} Problem`;
 
@@ -850,6 +849,9 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   const fadingMastery = generationProfile.disableFading === true ? () => 0 : getMastery;
   const initialState = recomputeSolutionState(S_truth, path, initialSteps, relations, varsDb, fadingMastery);
   if (!initialState.ok) throw new Error(initialState.invalidReason || `Non-finite evaluation in ${topic.id}`);
+  S_truth = initialState.S_truth;
+  validatePhysicalState(S_truth, varsDb);
+  validateTopicConstraints(S_truth, topic, varsDb);
 
   // Hierarchical & recursive display floor resolution (Tier 1 -> Tier 2 -> recursive Tier 1 -> Tier 3).
   const resolved = resolveDisplayFloor(initialState, path, relations, varsDb, fadingMastery, targetMode);
