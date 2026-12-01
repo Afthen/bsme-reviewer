@@ -1204,3 +1204,6 @@ Continue the unified-study architecture design before the whole-app optimization
 
 - Corrected the browser fixture's dynamic import again to construct `./src/ui/equation_selection_view.js` from path segments at runtime, avoiding static Knip import resolution while retaining the browser's same-origin module load. Latest exact-head targeted run #46562501732 passed (462/0); latest browser workflow #46562501668 passed, including actual KaTeX/DAG checks and desktop/mobile browser baseline.
 - Re-marked PR #108 ready for review to trigger the full verification event. Exact-head full workflow #46562625431 is running all 16 matrix shards plus rest audit.
+
+- Final exact-head verification: commit `5fd0376d2069498b8688206076ea878d20e67c61`. Targeted #46562501732 passed (462 tests, 0 failures); browser #46562501668 passed (production KaTeX, DAG choice/unlock/undo, desktop/mobile); full #46562625431 passed (all 16 derivation-matrix shards, remaining tests/audits, and aggregate gate).
+- PR #108 is ready for review and remains OPEN/UNMERGED. Do not merge without explicit user authorization. CI-024 engineering implementation and verification are complete; task waits only on user review/merge authorization.
