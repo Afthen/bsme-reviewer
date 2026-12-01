@@ -204,7 +204,7 @@ test("Git rejects a stale lease and accepts the exact current branch tip", () =>
     const currentSha = git(work, ["rev-parse", "HEAD"]);
     assert.equal(git(work, ["ls-remote", "origin", "refs/heads/feature/test-lease"]).split("\t")[0], currentSha);
 
-    const current = spawnSync("git", guardededDeleteArguments({
+    const current = spawnSync("git", guardedDeleteArguments({
       name: "feature/test-lease",
       sha: currentSha
     }), { cwd: work, encoding: "utf8" });
