@@ -18,8 +18,12 @@ Keep this file short and scannable. Design details, investigations, decisions, a
 
 ## Operating rules
 
+- This branch is the canonical, versioned operating environment for AI agents. The root AGENTS.md on main is only a bootstrap pointer to this branch.
+- Agents must fetch/read this branch's AGENTS.md and required directives before substantive work, even when operating from a product or feature branch.
+- Keep product source and canonical domain documentation on main/engineering branches; this branch is never merged and may retain historical inherited files only as context.
+
 - Keep this board high-level; put implementation detail and durable history in conversation.md.
-- conversation/continuous-improvement is an archive/task-board branch only; never merge it. Maintain only TASKS.md and conversation.md here.
+- ai/operating-system is the canonical AI control-plane branch; never merge it into main. Maintain AGENTS.md, directives/, TASKS.md, conversation.md, decisions/, and handoffs/ here. Do not add product code or product-domain documentation.
 - Code changes use isolated branches and PRs to main; pending-aggregates-quiz-bee is read-only.
 - Read the User task inbox at every resumed session and every micro-task boundary. Process QUEUE: SYNC immediately.
 - Use WAITING for CI, review, or engineering dependencies. Reserve User decision needed for genuine blocking questions that require the user's input; do not put implementation tasks or ordinary CI failures there.
