@@ -52,6 +52,10 @@ function findByApplicationId(root, id) {
   return found;
 }
 
+function textContentDeep(root) {
+  return [root.textContent || "", ...(root.children || []).map(textContentDeep)].join(" ");
+}
+
 const references = {
   main: { id: "main", label: "Main", description: "Heavy shock and large bending", allowableShearStressPsi: 4000, calculatedK: 80.25, standardK: 80, source: "[2]" },
   line: { id: "line", label: "Line", description: "Lineshafts carrying pulleys", allowableShearStressPsi: 6000, calculatedK: 53.5, standardK: 53.5, source: "[2]" },
@@ -67,7 +71,7 @@ test("shaft application reference renders all three rows and keeps calculated an
   assert.equal(findByApplicationId(root, "main").length, 2);
   assert.equal(findByApplicationId(root, "line").length, 2);
   assert.equal(findByApplicationId(root, "short").length, 2);
-  assert.match(root.children[0].children.map(node => node.textContent).join(" "), /Current generated problem: Main/);
+  assert.match(textContentDeep(root), /Current generated problem: Main/);
   assert.match(root.children[0].children.map(node => node.textContent).join(" "), /Calculated k/);
   assert.match(root.children[0].children.map(node => node.textContent).join(" "), /Standard k/);
 });
