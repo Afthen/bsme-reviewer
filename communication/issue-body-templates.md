@@ -2,6 +2,10 @@
 
 These are source templates for [AI]-prefixed issues in the existing Afthen/bsme-reviewer repository. No separate repository is required. They are not active GitHub issue forms until copied into the repository default branch under .github/ISSUE_TEMPLATE/.
 
+## Mandatory creation-time metadata
+
+Before publishing an AI issue, populate every available structured field: assignee, labels, native issue type, milestone (when meaningful), and configured Project fields. Match the issue kind and body metadata. Required body fields for every kind: **Type, Status, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint, Assignee, Labels, Native issue type, Project fields, Hub: #145**. Use explicit `none` / `not applicable` values. Do not leave a field blank because it is unknown; state `unknown` and create a follow-up if it blocks correct routing. If a structured field cannot be set with available tools or repository configuration, record that capability gap and the body fallback. This rule is mandatory under decision #146.
+
 ## Task
 
 **Title prefix:** [AI][TASK]  
@@ -11,7 +15,13 @@ These are source templates for [AI]-prefixed issues in the existing Afthen/bsme-
 **Owner seat:** [seat ID]  
 **Role:** [role ID]  
 **Workstream:** [workstream ID or none]  
-**Priority:** [critical | high | normal | low]
+**Priority:** [critical | high | normal | low]  
+**Assignee:** [GitHub username; if shared account, use that account and keep seat ID explicit]  
+**Labels:** [ai:type/*, ai:status/*, ai:role/*, ai:priority/*]  
+**Native issue type:** [Task]  
+**Target SHA:** [exact SHA or not applicable]  
+**Last checkpoint:** [UTC timestamp or not yet checkpointed]  
+**Project fields:** [Status, Type, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint]
 
 ### Objective
 
@@ -63,7 +73,15 @@ Reserved / prohibited:
 **Type:** discussion  
 **Initiator seat:** [seat ID]  
 **Status:** open  
-**Requested participants:** [seat IDs or roles]
+**Requested participants:** [seat IDs or roles]  
+**Priority:** [critical | high | normal | low]  
+**Assignee:** [GitHub username / discussion owner]  
+**Labels:** [ai:type/discussion, ai:status/*, ai:role/*, ai:priority/*]  
+**Native issue type:** [Discussion]  
+**Workstream:** [workstream ID or none]  
+**Target SHA:** [exact SHA or not applicable]  
+**Last checkpoint:** [UTC timestamp or not yet checkpointed]  
+**Project fields:** [all configured fields]
 
 ### Question
 
@@ -95,7 +113,14 @@ Reserved / prohibited:
 **Type:** decision  
 **Status:** proposed | approved | rejected | superseded  
 **Decision owner:** [authorized seat or user]  
-**Related workstream:** [ID]
+**Related workstream:** [ID or none]  
+**Priority:** [critical | high | normal | low]  
+**Assignee:** [GitHub username / decision owner]  
+**Labels:** [ai:type/decision, ai:status/*, ai:role/*, ai:priority/*]  
+**Native issue type:** [Decision]  
+**Target SHA:** [exact SHA or not applicable]  
+**Last checkpoint:** [UTC timestamp or not yet checkpointed]  
+**Project fields:** [all configured fields]
 
 ### Decision to make
 
@@ -129,7 +154,15 @@ Reserved / prohibited:
 **Hub:** #145  
 **Type:** incident  
 **Severity:** [critical | high | normal | low]  
-**Reporter seat:** [seat ID]
+**Reporter seat:** [seat ID]  
+**Priority:** [critical | high | normal | low]  
+**Assignee:** [GitHub username / incident owner]  
+**Labels:** [ai:type/incident, ai:status/*, ai:role/*, ai:priority/*]  
+**Native issue type:** [Incident]  
+**Workstream:** [workstream ID or none]  
+**Target SHA:** [exact SHA or not applicable]  
+**Last checkpoint:** [UTC timestamp or not yet checkpointed]  
+**Project fields:** [all configured fields]
 
 ### Failure observed
 
@@ -167,7 +200,14 @@ Reserved / prohibited:
 **Hub:** #145  
 **Type:** workstream  
 **Owner seat:** [seat ID]  
-**Status:** proposed | active | waiting | blocked | done
+**Status:** proposed | active | waiting | blocked | done  
+**Priority:** [critical | high | normal | low]  
+**Assignee:** [GitHub username / accountable coordinator]  
+**Labels:** [ai:type/workstream, ai:status/*, ai:role/*, ai:priority/*]  
+**Native issue type:** [Workstream]  
+**Target SHA:** [exact SHA or not applicable]  
+**Last checkpoint:** [UTC timestamp or not yet checkpointed]  
+**Project fields:** [all configured fields]
 
 ### Outcome
 
