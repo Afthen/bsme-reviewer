@@ -52,9 +52,12 @@ function cleanGridCandidates(value, meta = {}, displayUnit = meta.unit) {
   );
 }
 
-function constraintAppliesOnlyToGivens(constraint, givenKeys) {
+function constraintAppliesOnlyToGivens(constraint, givenKeys, state) {
   if (Array.isArray(constraint?.terms)) {
-    return constraint.terms.every(term => givenKeys.has(term?.variable));
+    // A linear relation is a full-state invariant, not merely a relation
+    // between the current givens. Check it whenever every term is available,
+    // so snapping one given cannot leave unrelated derived values stale.
+    return constraint.terms.every(term => Number.isFinite(state?.[term?.variable]));
   }
   if (constraint?.variable) return givenKeys.has(constraint.variable);
   if (constraint?.left) {
@@ -68,7 +71,7 @@ function givensConstraintsHold(state, varsDb, topic, relations, givenKeys, path)
   try {
     validatePhysicalState(state, varsDb, [...givenKeys]);
     const topicConstraints = (topic?.constraints || [])
-      .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys));
+      .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, state));
     if (topicConstraints.length) {
       validateRelationConstraints(state, { id: topic.id || "topic", name: topic.title || topic.id, constraints: topicConstraints }, varsDb);
     }
