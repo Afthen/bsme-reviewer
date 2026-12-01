@@ -195,7 +195,6 @@ function updateStudyTopicTags() {
       try {
         localStorage.setItem(SELECTED_STUDY_TOPICS_KEY, JSON.stringify(selectedStudyTopicIds));
       } catch (_) {}
-      updateStudyTopicTags();
       if (appMode === "study" && (!studyState || studyState.status !== "active")) {
         renderStudySetup();
       }
