@@ -1,4 +1,4 @@
-import { STUDY_RECIPES } from "../core/study_session.js";
+import { STUDY_RECIPES, STUDY_ROUND_OPTIONS } from "../core/study_session.js";
 
 const PRESETS = Object.freeze([
   { id: "balanced-mix", title: "Balanced", detail: "Problem → equation choice → unit conversion → MCQ" },
@@ -23,7 +23,8 @@ export function renderStudySetupView(root, {
   initialRounds = 1,
   resumeAvailable = false,
   onResume = () => {},
-  onStart = () => {}
+  onStart = () => {},
+  onSelectionChange = () => {}
 } = {}) {
   if (!root) throw new TypeError("A Study setup root element is required.");
   if (!STUDY_RECIPES[initialRecipe]) initialRecipe = "balanced-mix";
@@ -72,6 +73,7 @@ export function renderStudySetupView(root, {
         option.setAttribute("aria-pressed", String(active));
       }
       updateScope();
+      onSelectionChange({ recipe: selectedRecipe, rounds: Number(rounds.value) || 1 });
     });
     presetButtons.set(preset.id, button);
     presetGrid.appendChild(button);
@@ -84,13 +86,16 @@ export function renderStudySetupView(root, {
   const roundsLabel = element("label", "study-rounds-label", "Rounds");
   const rounds = element("select", "study-rounds-select");
   rounds.name = "study-rounds";
-  for (const value of [1, 2, 3, 5, 8]) {
+  for (const value of STUDY_ROUND_OPTIONS) {
     const option = element("option", "", value === 1 ? "1 round" : `${value} rounds`);
     option.value = String(value);
     option.selected = value === initialRounds;
     rounds.appendChild(option);
   }
   roundsLabel.appendChild(rounds);
+  rounds.addEventListener("change", () => {
+    onSelectionChange({ recipe: selectedRecipe, rounds: Number(rounds.value) || 1 });
+  });
   options.appendChild(roundsLabel);
   root.appendChild(options);
 
@@ -110,7 +115,9 @@ export function renderStudySetupView(root, {
       scope.textContent = "Select at least one MCQ bank from the question-bank selector first.";
       return;
     }
-    onStart({ recipe: selectedRecipe, rounds: Number(rounds.value) || 1 });
+    const selection = { recipe: selectedRecipe, rounds: Number(rounds.value) || 1 };
+    onSelectionChange(selection);
+    onStart(selection);
   });
   root.appendChild(start);
 
