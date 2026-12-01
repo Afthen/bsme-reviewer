@@ -1402,3 +1402,18 @@ Continue the unified-study architecture design before the whole-app optimization
 - PR #114 merged as 63a59ea2feeab3194c1d87e88c421cbc4efdd0a0. It ensures rejected equation/output feedback does not name the correct output variable or next equation, and treats distinct equation/output hypotheses as distinct evidence while identical retries are idempotent. Exact full #46576430474 and browser #46576430488 passed.
 - A further audit found a deeper leak: even when the UI feedback was non-revealing, the core assessment result still carried hidden variable identities in actualUnknownVariable, unknownVariables, and potentially the invalid path object. PR #122 (superseding #121) removes unresolved-variable arrays and invalid path details from rejected assessment results; it returns only categorical diagnosis. Exact head 29d065c3e7f681edfa3260c78353ce7cfaa82872; full matrix/audit #46578625581 and browser #46578625596 are running.
 - This expands Knowledge-State Isolation beyond rendered values: hidden answer information must not cross any learner-facing assessment API boundary, even if the current UI does not render that field. Rejection data must be non-revealing by construction.
+
+
+## Post-merge verification and assessment-result hardening — 2026-12-01
+
+- CI-028 / PR #120 is fully verified after merge:
+  - Exact-head full audit: 918 passed, 0 failed; all 16 derivation-matrix shards passed.
+  - Exact-head browser interaction and startup benchmark passed.
+  - Exact-head spatial visual verification passed across six viewports and real-app desktop/mobile diagrams.
+  - Post-merge main full #46578287960, browser #46577949584, and Pages deployment #46578288050 passed.
+- CI-029 / PR #114 is also fully verified after merge:
+  - Exact-head full #46576430474 and browser #46576430488 passed.
+  - Post-merge main full/browser/Pages checks are covered by #46578287960/#46577949584/#46578288050 and passed.
+- A deeper adversarial review of equation assessment found that removing actualUnknownVariable and non-revealing feedback was not sufficient: the core result still exposed unknownVariables for multi-unknown equations and could return the full internal path object on invalid paths. These fields were not rendered by the current UI, but their presence violated the data-boundary invariant and made accidental leakage possible.
+- PR #122 (superseding #121) now removes unknown-variable identities and invalid path details from rejected assessment results. It returns only categorical diagnosis, and adds a test for a rejected completed path that would otherwise return internal path details. The actual desktop/mobile browser regression now also verifies that the multiple-prerequisite message does not name the hidden prerequisite.
+- Current PR #122 exact head: 58b7791442e5104ec227a1383accbd67c6368d4e. Full matrix/audit #46578993945 and browser #46578993822 are running. Merge only after both pass on this exact head.
