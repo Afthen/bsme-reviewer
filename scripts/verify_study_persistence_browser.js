@@ -432,7 +432,27 @@ try {
         return false;
       });
       if (!advanced) {
-        throw new Error("Composite equation path could not advance using the available equation inventory.");
+        const diagnostic = await page.evaluate(() => {
+          const root = document.querySelector("#view-study");
+          return {
+            progress: root?.querySelector(".equation-selection-progress")?.textContent || "",
+            feedback: root?.querySelector(".equation-selection-feedback")?.textContent || "",
+            scope: [...(root?.querySelectorAll(".equation-selection-scope h3, .equation-selection-scope .equation-selection-variable") || [])]
+              .map(node => node.textContent.trim()),
+            steps: [...(root?.querySelectorAll(".equation-selection-step") || [])].map(node => node.textContent.trim()),
+            candidates: [...(root?.querySelectorAll(".equation-selection-candidate") || [])].map(card => ({
+              equationId: card.dataset.equationId,
+              formula: card.querySelector(".equation-selection-formula")?.textContent || "",
+              choices: [...card.querySelectorAll(".equation-selection-choice")].map(button => ({
+                text: button.textContent.trim(),
+                output: button.dataset.outputVariable,
+                disabled: button.disabled,
+                rejected: button.classList.contains("is-rejected")
+              }))
+            }))
+          };
+        });
+        throw new Error("Composite equation path could not advance: " + JSON.stringify(diagnostic));
       }
     }
     await continueToProblem.waitFor({ state: "visible", timeout: 60000 });
