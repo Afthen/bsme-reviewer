@@ -38,7 +38,7 @@ export function renderStudySetupView(root, {
     element("p", "activity-eyebrow", "STUDY"),
     element("h1", "study-setup-title", "Build your study session"),
     element("p", "study-setup-description",
-      "Mix problem solving, equation identification, and question-bank review in one continuous session.")
+      "Choose topics from the Study tags in the Topics & Mastery sidebar, then mix problem solving, equation identification, and question-bank review.")
   );
   root.appendChild(header);
 
