@@ -18,10 +18,12 @@ Keep this file short and scannable. Design details, investigations, decisions, a
 
 ## Operating rules
 
-- `ai/operating-system` is the sole AI-agent entry point and control plane. It must never be merged into `main`.
+- `ai/operating-system` is the sole AI-agent entry point and control plane. It must never be merged, rebased, cherry-picked, or otherwise integrated into `main`.
+- Never open, propose, or approve a PR with `ai/operating-system` as its head or base. All product PRs must originate from an implementation branch created from the exact inspected `origin/main` head and target `main`.
+- This is an agent operating rule, not a GitHub-enforced ruleset or required status check. Do not claim technical merge protection exists.
 - The branch contains only `AGENTS.md`, AI directives, `TASKS.md`, `conversation.md`, AI decisions, and AI handoffs. Do not add product code, tests, product documentation, build tooling, or deployment files.
 - Agents must be given this branch as their initial branch and read its entry point, directives, task board, and inbox before substantive work.
-- Create a separate product worktree/branch from the exact current `origin/main` head for all implementation and product-documentation work. Product PRs target `main`; never use this branch as their base or head.
+- Create a separate product worktree/branch from the exact current `origin/main` head for all implementation and product-documentation work.
 - Return to this branch only to maintain AI task status, conversation history, decisions, and handoffs.
 - Read the User task inbox at every resumed session and every micro-task boundary. Process `QUEUE: SYNC` immediately.
 - Use WAITING for CI, review, or engineering dependencies. Reserve User decision needed for genuine blocking questions that require the user's input.
