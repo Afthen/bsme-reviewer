@@ -1,0 +1,55 @@
+name: Merged Branch Cleanup
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+  schedule:
+    # 11:17 AM Philippines time (UTC+8) every Monday.
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview eligible branches without deleting them
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: merged-branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    # Same-repository merge events have a write-capable token. Fork PR events
+    # are left for the scheduled sweep, which runs with repository permissions.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.merged == true &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository history
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Preview or delete verified merged branches
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_REF: ${{ github.ref }}
+          MANUAL_DRY_RUN: ${{ inputs.dry_run }}
+        run: node scripts/merged_branch_cleanup.js
