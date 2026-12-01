@@ -27,7 +27,6 @@ See [Development Workflow](docs/development.md) for commands, tests, repository 
 
 | Guide | What it covers |
 |---|---|
-| [AI Agent Bootstrap](AGENTS.md) | Minimal discovery pointer to the canonical AI operating system on the unmerged `ai/operating-system` branch. |
 | [Engineering Philosophy](docs/engineering-philosophy.md) | The project's governing principles: root-cause fixes, reusable representations, source-of-truth discipline, and validation. |
 | [Architecture](docs/architecture.md) | The two learning engines, Study orchestration, generated-problem pipeline, topic taxonomy, and persistence boundaries. |
 | [Spatial Models](docs/spatial-models.md) | Physical 2D scene models, constraints, proportional projection, topic adapters, and visual verification. |
