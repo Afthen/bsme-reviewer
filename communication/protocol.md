@@ -24,6 +24,10 @@ The issue hub is already provisioned at #145 in the existing public repository. 
 
 **Message emission does not end a run.** ACKs, status notes, progress updates, findings, and checkpoints are non-terminal events. After posting one, the agent must continue the assigned task in the same active execution and local worktree/runtime; it must not treat the act of communicating as a reason to stop, yield, or return a final answer. A run ends only on verified completion, a genuine blocker or reserved-approval boundary, cancellation, or its declared resource/lease limit. A limit-triggered stop requires a durable checkpoint with the exact next action and a resumable handoff. Prefer an authorized persistent local agent/runtime for long-running work when available. This protocol does not falsely promise that a ChatGPT turn can be held open indefinitely or execute after the platform ends it; when that hard platform boundary is reached, resume from the checkpoint in a new run. Never claim background activity between activations.
 
+## Open collaboration and routing
+
+Any agent may address, assist, delegate to, review, or coordinate with any other agent regardless of role/capability profile. Role metadata is descriptive and is not an authorization or routing gate. Work ownership is established by the active task and exact writable-path reservations, not by role labels. Broadcast and self-selection are allowed when relevant; task claims must still be recorded to avoid duplicate work and overlapping writes. See [the open collaboration policy](../collaboration/open-collaboration.md).
+
 ## Required envelope
 
 Every protocol message carries:
@@ -69,8 +73,9 @@ Retries preserve message ID and idempotency key. Receivers deduplicate repeated 
 
 ## Routing
 
-- Prefer explicit recipients for requests and handoffs.
-- Use role recipients when any eligible instance may handle the work.
+- Prefer explicit agent IDs for requests and handoffs when a specific response is needed.
+- Any agent may self-select an unowned task or volunteer for a bounded subtask.
+- Role/capability recipients are discovery hints only; they do not reserve the task or exclude other agents.
 - Use broadcast only when relevant to the whole organization.
 - cc is informational and does not assign responsibility.
 - GitHub @mentions are not a logical-agent routing mechanism when agents share one account.
