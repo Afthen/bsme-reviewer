@@ -1,7 +1,7 @@
 /**
  * src/core/unit_catalog.js
- * Pure unit catalog for the converter card: categories derived from the 7D dimension
- * vectors in BASE_UNITS, chip <-> unit-string composition, and factor-label conversions.
+ * Pure unit catalog for the converter card: categories derived from complete SI base
+ * vectors and semantic quantity kinds in BASE_UNITS, chip composition, and conversions.
  */
 
 import {
@@ -22,7 +22,7 @@ const LABELS = [
   [{ M: 1, L: 2, T: -2 }, "Energy"], [{ M: 1, L: 2, T: -3 }, "Power"],
   [{ L: 3 }, "Volume"], [{ L: 3, T: -1 }, "Volume flow"], [{ T: -1 }, "Frequency"],
   [{ N: 1 }, "Amount of substance"], [{ M: 1, N: -1 }, "Molar mass"],
-  [{ N: 1, T: -1 }, "Catalytic activity"], [{ L: 2, T: -2, Th: -1 }, "Specific heat capacity"],
+  [{ N: 1, T: -1 }, "Molar flow"], [{ L: 2, T: -2, Th: -1 }, "Specific heat capacity"],
   [{ M: 1, T: -3 }, "Irradiance"],
   [{ L: 2 }, "Area"], [{ L: 4 }, "Second moment of area"], [{ Th: -1 }, "Thermal expansion"],
   [{ Ang: 1 }, "Angle"], [{ Ang: 2 }, "Solid angle"], [{ C: 1 }, "Count"],
@@ -37,7 +37,7 @@ const LABELS = [
   [{ M: 1, L: 2, T: -2, I: -2 }, "Inductance"],
   [{ Iv: 1 }, "Luminous intensity"], [{ Iv: 1, Ang: 2 }, "Luminous flux"],
   [{ Iv: 1, Ang: 2, L: -2 }, "Illuminance"],
-  [{ L: 2, T: -2 }, "Specific energy / dose"]
+  [{ L: 2, T: -2 }, "Specific energy"]
 ].map(([m, label]) => ({ key: dimKeyOf(m), label }));
 
 const KIND_LABELS = Object.freeze({
