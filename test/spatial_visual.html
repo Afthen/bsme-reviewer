@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spatial diagram visual verification</title><link rel="stylesheet" href="../styles/base.css"><link rel="stylesheet" href="../styles/problem.css">
+<style>
+body{height:auto;min-height:100vh;overflow:auto;padding:24px;background:var(--bg);color:var(--text)}
+main{max-width:1100px;margin:0 auto;padding:0}
+h1{font-size:1.35rem;margin:0 0 .4rem}p{color:var(--text-muted);margin:0 0 1rem}
+#scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.scene-card{min-width:0;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
+.scene-card h2{font-size:.95rem;margin:0 0 .3rem}
+.scene-card .meta{font-size:.75rem;color:var(--text-dim);margin-bottom:.5rem}
+.spatial-figure{margin:0}
+@media(max-width:480px){body{padding:12px}#scenes{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<h1>2D spatial coherence — shaft bearing span</h1>
+<p>Three load positions are generated from the same physical span. Horizontal distances remain proportional; conventional symbols are explicitly schematic.</p>
+<div id="scenes"></div>
+</main>
+<script type="module">
+import {createShaftBearingSpanSpatialModel} from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
+import {createShaftRigidityDeflectionSystem} from "../src/topics/machine_design/shafting/rigidity_deflection/system.js";
+import {createThickWalledCylinderSpatialModel} from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/diagram.js";
+import {createThickWalledCylindersSystem} from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js";
+import {renderSpatialModel} from "../src/ui/spatial_scene_view.js";
+import {createSpatialModel} from "../src/core/spatial_model.js";
+import {createSpurGearMeshSpatialModel} from "../src/topics/machine_design/spur_gears/diagram.js";
+import {createGroundTruthSystem} from "../src/topics/machine_design/spur_gears/system.js";
+const root=document.getElementById("scenes"),base=createShaftRigidityDeflectionSystem({sys:"SI"});
+const sceneWidth=()=>Math.max(1,root.clientWidth>=936?(root.clientWidth-16)/2-58:root.clientWidth-58);
+const variants=[["Load at 30% span",.3],["Load at midspan",.5],["Load at 72% span",.72]];
+for(const [label,fraction] of variants){
+ const system={...base,a:base.L*fraction,b:base.L*(1-fraction)};
+ const card=document.createElement("article");card.className="scene-card";
+ const heading=document.createElement("h2");heading.textContent=label;
+ const meta=document.createElement("div");meta.className="meta";meta.textContent="L = "+system.L+" mm · a = "+system.a.toFixed(1)+" mm · b = "+system.b.toFixed(1)+" mm";
+ card.append(heading,meta);root.append(card);
+ const width=sceneWidth();
+ card.append(renderSpatialModel(createShaftBearingSpanSpatialModel(system),{width,height:260,padding:30}));
+}
+for(let i=0;i<3;i++){
+ const system=createGroundTruthSystem({sys:i===2?"US":"SI"});
+ const card=document.createElement("article");card.className="scene-card";
+ const heading=document.createElement("h2");heading.textContent="Generated spur gear pair "+(i+1);
+ const meta=document.createElement("div");meta.className="meta";meta.textContent="T1 = "+system.T_1+" teeth · T2 = "+system.T_2+" teeth · "+system.sys;
+ card.append(heading,meta);root.append(card);
+ const width=Math.max(280,card.clientWidth-28);
+ card.append(renderSpatialModel(createSpurGearMeshSpatialModel(system),{width,height:300,padding:34}));
+}
+{
+ const system=createThickWalledCylindersSystem({sys:"SI"});
+ const card=document.createElement("article");card.className="scene-card";
+ const heading=document.createElement("h2");heading.textContent="Thick-walled cylinder section";
+ const meta=document.createElement("div");meta.className="meta";meta.textContent="r_i = "+system.r_i+" mm · r_o = "+system.r_o+" mm · t = "+system.t+" mm";
+ card.append(heading,meta);root.append(card);
+ const width=sceneWidth();
+ card.append(renderSpatialModel(createThickWalledCylinderSpatialModel(system),{width,height:300,padding:34}));
+}
+{
+ const model=createSpatialModel({
+  id:"multilingual-label-stress",title:"Multilingual edge-label layout stress",
+  description:"A bounded frame with localized labels near all four edges.",
+  coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+  entities:[
+   {id:"a",type:"point",x:-300,y:-200},{id:"b",type:"point",x:300,y:-200},
+   {id:"c",type:"point",x:300,y:200},{id:"d",type:"point",x:-300,y:200},
+   {id:"tl",type:"point",x:-220,y:150},{id:"tr",type:"point",x:220,y:50},
+   {id:"bl",type:"point",x:-220,y:-50},{id:"br",type:"point",x:220,y:-150},
+   {id:"frame",type:"polygon",points:["a","b","c","d"]},
+   {id:"label-tl",type:"label",at:"tl",offset:[8,8],anchor:"start",text:"外側支持点 A / Bearing"},
+   {id:"label-tr",type:"label",at:"tr",offset:[-8,8],anchor:"end",text:"荷重作用位置 P / Load"},
+   {id:"label-bl",type:"label",at:"bl",offset:[8,-8],anchor:"start",text:"مرجع داخلي B / Datum"},
+   {id:"label-br",type:"label",at:"br",offset:[-8,-8],anchor:"end",text:"寸法基準 C / Dimension"}
+  ],
+  note:"A proportional frame with CJK, Arabic, and Latin labels near its edges."
+ });
+ const card=document.createElement("article");card.className="scene-card";
+ const heading=document.createElement("h2");heading.textContent="Multilingual edge-label stress";
+ const meta=document.createElement("div");meta.className="meta";meta.textContent="CJK · Arabic · Latin · four edge anchors";
+ card.append(heading,meta);root.append(card);
+ card.append(renderSpatialModel(model,{width:sceneWidth(),height:260,padding:30}));
+}
+{
+ const model=createSpatialModel({
+  id:"label-collision-stress",title:"Label collision and leader stress",
+  description:"Three labels share one anchor and must remain distinguishable.",
+  coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+  entities:[
+   {id:"a",type:"point",x:-100,y:-100},{id:"b",type:"point",x:100,y:-100},
+   {id:"c",type:"point",x:100,y:100},{id:"d",type:"point",x:-100,y:100},
+   {id:"anchor",type:"point",x:0,y:0},
+   {id:"frame",type:"polygon",points:["a","b","c","d"],className:"spatial-label-stress-frame"},
+   {id:"label-a",type:"label",at:"anchor",text:"Reference A"},
+   {id:"label-b",type:"label",at:"anchor",text:"外側基準 B"},
+   {id:"label-c",type:"label",at:"anchor",text:"Load datum C"}
+  ],
+  note:"Displaced labels retain leader lines to the shared anchor."
+ });
+ const card=document.createElement("article");card.className="scene-card";
+ const heading=document.createElement("h2");heading.textContent="Label collision and leader stress";
+ const meta=document.createElement("div");meta.className="meta";meta.textContent="Three labels · one shared anchor · visible leaders";
+ card.append(heading,meta);root.append(card);
+ card.append(renderSpatialModel(model,{width:sceneWidth(),height:260,padding:30}));
+}
+document.documentElement.dataset.spatialReady="true";
+</script></body></html>
