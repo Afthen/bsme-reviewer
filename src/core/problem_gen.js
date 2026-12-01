@@ -800,6 +800,7 @@ export function generateProblem(topic, getMastery = () => 0, options = {}) {
 }
 
 function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
+  const systemOptions = options?.systemOptions ?? {};
   let { title, varsDb, createSystem, createSpatialModel } = topic;
   let equations = topic.equations || [];
   let relations = topic.solverRelations || getSolverRelations(equations);
