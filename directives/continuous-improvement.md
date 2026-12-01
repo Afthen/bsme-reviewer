@@ -32,7 +32,7 @@ At every resumed agent session:
 5. After issue-hub cutover, post an ACK/STARTED comment to the assigned AI issue with seat ID, role ID, chat session, run ID, and objective. Before cutover, do not post an issue comment to the public product repository; follow the transitional continuity procedure in AGENTS.md and record durable task state/findings in TASKS.md and conversation.md as appropriate.
 6. Continue only within the explicit task and authority contract.
 
-Use the assigned [AI] issue and linked dependencies as the primary task intake. During migration, also inspect TASKS.md plus the User task inbox in conversation.md and process QUEUE: SYNC immediately after the current atomic micro-task.
+Use the assigned `[AI]` issue and linked dependencies as the primary task intake. Do not use `TASKS.md` or `conversation.md` as an active inbox or task board.
 
 ## Issue-first communication
 
@@ -74,15 +74,7 @@ Update README.md when operating state materially changes: issue-hub provisioning
 
 ## Cutover from legacy files
 
-As active legacy work is migrated into the existing-repository AI issue namespace:
-1. Migrate genuinely active tasks and workstreams into issue records.
-2. Ensure dependencies, owners, acceptance criteria, and source links are preserved.
-3. Preserve conversation.md as a historical archive; stop using it as a live inbox/archive.
-4. Retire TASKS.md as a live task board; retain a short pointer or move it to the historical archive if useful.
-5. Remove legacy-file reading requirements from onboarding.
-6. Update README dashboard and control-plane configuration with verified links to the same-repository AI issue hub and any optional Project board.
-
-Do not claim cutover until every condition is verified. Never delete historical material just to make the new model look clean.
+The user has directed that `TASKS.md` and `conversation.md` remain intact until the remaining open product PR portfolio is resolved. They are frozen now: do not append new tasks, progress, or conversation records. Continue all new operational work in `[AI]` issues and PR threads. Once every currently open PR is merged or closed and its active follow-up state is represented in GitHub Issues/PR records, retire both files in a dedicated control-plane change. Preserve genuinely useful historical context in a clearly named archive or repository history; do not discard information needed to understand prior decisions or work.
 
 ## Work and integration discipline
 
