@@ -1791,3 +1791,13 @@ Continue the unified-study architecture design before the whole-app optimization
 - TASKS.md and conversation.md are explicitly transitional. Preserve them until the dedicated issue hub exists, active work is migrated, and the cutover checklist is satisfied. No history was deleted.
 - Not yet deployed: no separate issue repository was created, no GitHub Project board or labels were configured, no ChatGPT Project or agent chats were created, and no event-driven runtime exists. The connected GitHub toolset does not expose repository creation or GitHub Project administration actions.
 - Key dashboard commit: 2c04fe05fe94e431d8884e703507a7b4648330ca. Agent onboarding commit: 483d1450c17556e8fd22158cfd58aeabae583400.
+
+
+## Merged Branch Cleanup Action — merged and live — 2026-12-01
+
+- PR [#144](https://github.com/Afthen/bsme-reviewer/pull/144) merged into `main` as `3466bc95b8bab7fe51a89b6ea467b430640623a5`.
+- Final exact-head full verification run [#46662092403](https://github.com/Afthen/bsme-reviewer/actions/runs/46662092403) passed on `c1542a696d3f78afcd8ff22136f56be0f543ddd3`: all 16 derivation-matrix shards, full non-matrix audit, and final gate green.
+- Targeted cleanup test run [#46662005543](https://github.com/Afthen/bsme-reviewer/actions/runs/46662005543) passed on the same final head; all 13 adversarial tests passed.
+- Post-merge cleanup workflow run [#46662450506](https://github.com/Afthen/bsme-reviewer/actions/runs/46662450506) completed successfully. Summary: 62 verified candidates, selected 1 (the merged PR's own source branch), deleted 1, skipped 0, errors 0. The branch `chore/merged-branch-cleanup-action` was confirmed deleted via the GitHub branches API. This proves the repository's `GITHUB_TOKEN` had sufficient Contents write permission.
+- The 61 previously inventoried branches were not bulk-deleted by this merge event. The scheduled Monday 03:17 UTC sweep will consider them afresh; manual dispatch defaults to preview and requires `dry_run=false` for deletion.
+- AI policy remains on this branch; executable workflow/script/tests are on `main`. No reserved or archive branches were deleted.
