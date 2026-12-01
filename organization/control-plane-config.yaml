@@ -11,7 +11,7 @@ organization_model:
   role_based_work_assignment: false
   any_agent_may_claim_any_authorized_work: true
   any_agent_may_delegate_to_any_willing_agent: true
-  direct_responsible_seat_required_per_active_task: false
+  exclusive_task_owner_required: false
   user_assigned_identity_required: false
   self_generated_agent_id_when_absent: true
   self_generated_run_id_when_absent: true
@@ -35,7 +35,7 @@ chatgpt_project:
   chat_is_durable_memory: false
   chat_is_communication_transport: false
   chat_outputs_required_for_operational_continuity: false
-  stable_seat_survives_chat_reset: optional
+  stable_agent_id_reuse_across_chat_reset: optional
   user_must_assign_identity: false
   agent_self_generates_identity: true
   reset_methods:
