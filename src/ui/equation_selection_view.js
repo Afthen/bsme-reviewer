@@ -5,7 +5,7 @@
  * solution. The validator decides whether each selected relation is currently
  * applicable from the givens and previously derived variables.
  */
-import { validateEquationPath } from "../core/equation_path.js";
+import { validateEquationPath, getEquationSelectionFrontier } from "../core/equation_path.js";
 
 function variableLabel(key, varsDb = {}) {
   const meta = varsDb[key] || {};
@@ -182,21 +182,20 @@ export function renderEquationSelectionView(root, exercise, {
 
   const eventId = (equationId, attempt) => `${activityId}:${equationId}:${attempt}`;
   const refreshCandidateAvailability = () => {
+    const frontier = getEquationSelectionFrontier({
+      givens: exercise.givens,
+      targets: exercise.targets,
+      selectedEquationIds: selectedIds,
+      relations,
+      systemMode: exercise.systemMode,
+      varsDb: exercise.varsDb
+    });
     relations.forEach(relation => {
       const option = candidates.querySelector(`[data-equation-id="${relation.id}"]`);
       if (!option) return;
       const alreadySelected = selectedIds.includes(relation.id);
-      const proposed = [...selectedIds, relation.id];
-      const result = alreadySelected ? null : validateEquationPath({
-        givens: exercise.givens,
-        targets: exercise.targets,
-        selectedEquationIds: proposed,
-        relations,
-        systemMode: exercise.systemMode,
-        varsDb: exercise.varsDb
-      });
-      const available = !alreadySelected && !complete &&
-        (result?.status === "incomplete" || result?.status === "complete");
+      const available = !alreadySelected && !complete && frontier.validPrefix &&
+        frontier.availableEquationIds.includes(relation.id);
       option.disabled = alreadySelected || complete || !available;
       option.classList.toggle("is-selected", alreadySelected);
       option.classList.toggle("is-locked", !alreadySelected && !available);
@@ -206,9 +205,11 @@ export function renderEquationSelectionView(root, exercise, {
         ? "Already selected"
         : available
           ? "Available now — this equation can derive a new quantity from the current known variables"
-          : result?.reason === "not_yet_applicable"
+          : frontier.lockedReasons[relation.id] === "prerequisite_not_determined"
             ? "Locked — first determine the missing prerequisite quantity"
-            : "Not available in the current dependency sequence";
+            : frontier.lockedReasons[relation.id] === "not_on_target_path"
+              ? "Not needed for the requested target"
+              : "Not available in the current dependency sequence";
       const state = option.querySelector(".equation-selection-option-state");
       if (state) state.textContent = alreadySelected ? "Selected" : available ? "Available" : "Locked";
     });
