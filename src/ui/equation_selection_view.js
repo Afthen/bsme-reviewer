@@ -1,11 +1,11 @@
 /**
  * Learner-facing equation identification activity.
  *
- * The activity is symbolic: it reveals no generated numeric values or reference
- * solution. The validator decides whether each selected relation is currently
- * applicable from the givens and previously derived variables.
+ * Every eligible relation remains available for inspection. The learner must
+ * propose both an equation and the quantity to isolate; the symbolic assessor
+ * validates that reasoning against known quantities and the requested target.
  */
-import { validateEquationPath, getEquationSelectionFrontier } from "../core/equation_path.js";
+import { assessEquationChoice, validateEquationPath, getEquationSelectionFrontier } from "../core/equation_path.js";
 
 function variableLabel(key, varsDb = {}) {
   const meta = varsDb[key] || {};
@@ -22,6 +22,12 @@ function relationFormula(relation, systemMode) {
       : relation?.id || "");
 }
 
+function relationVariables(relation, systemMode) {
+  const variant = relation?.variants?.[systemMode];
+  const nodes = Array.isArray(variant?.nodes) ? variant.nodes : relation?.nodes;
+  return Array.isArray(nodes) ? [...new Set(nodes)] : [];
+}
+
 function setMathText(element, formula, { displayMode = false } = {}) {
   const source = String(formula || "").trim();
   if (!source) {
@@ -29,33 +35,23 @@ function setMathText(element, formula, { displayMode = false } = {}) {
     element.classList?.add("equation-selection-math-fallback");
     return false;
   }
-
-  // Render each equation explicitly. Auto-render is retained only as a
-  // fallback for browsers where the KaTeX core has not finished loading.
   if (typeof window !== "undefined" && window.katex &&
       typeof window.katex.render === "function") {
     try {
       window.katex.render(source, element, {
-        displayMode,
-        throwOnError: false,
-        strict: "warn",
-        output: "htmlAndMathml"
+        displayMode, throwOnError: false, strict: "warn", output: "htmlAndMathml"
       });
       element.dataset.mathRendered = "true";
       return true;
-    } catch (_) {
-      // Fall through to the safe text representation below.
-    }
+    } catch (_) {}
   }
-
   element.textContent = "$" + source + "$";
   element.dataset.mathFallback = "true";
   return false;
 }
 
 function typeset(root) {
-  if (typeof window !== "undefined" &&
-      typeof window.renderMathInElement === "function") {
+  if (typeof window !== "undefined" && typeof window.renderMathInElement === "function") {
     window.renderMathInElement(root, {
       delimiters: [{ left: "$", right: "$", display: false }],
       throwOnError: false,
@@ -64,26 +60,25 @@ function typeset(root) {
   }
 }
 
-function appendVariableList(parent, className, keys, varsDb) {
-  const list = appendText(parent, "div", className, "");
-  keys.forEach((key, index) => {
-    if (index) appendText(list, "span", "equation-selection-separator", "·");
-    const item = document.createElement("span");
-    item.className = "equation-selection-variable";
-    const meta = varsDb?.[key] || {};
-    setMathText(item, meta.symbol || key);
-    item.title = variableLabel(key, varsDb);
-    list.appendChild(item);
-  });
-  return list;
-}
-
 function appendText(parent, tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
   element.textContent = text;
   parent.appendChild(element);
   return element;
+}
+
+function appendVariableList(parent, className, keys, varsDb) {
+  const list = appendText(parent, "div", className, "");
+  keys.forEach((key, index) => {
+    if (index) appendText(list, "span", "equation-selection-separator", "·");
+    const item = document.createElement("span");
+    item.className = "equation-selection-variable";
+    setMathText(item, varsDb?.[key]?.symbol || key);
+    item.title = variableLabel(key, varsDb);
+    list.appendChild(item);
+  });
+  return list;
 }
 
 function renderSelected(root, selectedIds, relationById, systemMode, exercise) {
@@ -102,23 +97,41 @@ function renderSelected(root, selectedIds, relationById, systemMode, exercise) {
     const step = path.steps?.[index];
     const item = document.createElement("li");
     item.className = "equation-selection-step";
-    const heading = appendText(item, "span", "equation-selection-step-label",
+    appendText(item, "span", "equation-selection-step-label",
       `Step ${index + 1} · Determine ${variableLabel(step?.targetVar || "", exercise.varsDb)}`);
     const formula = document.createElement("span");
     formula.className = "equation-selection-formula";
     setMathText(formula, relationFormula(relation, systemMode), { displayMode: true });
-    item.appendChild(heading);
     item.appendChild(formula);
     list.appendChild(item);
   });
   root.appendChild(list);
 }
 
+function feedbackForAssessment(result, varsDb) {
+  switch (result.reason) {
+    case "prerequisites_not_known":
+      return "This equation still contains multiple undetermined quantities. Identify its prerequisites before trying to isolate one quantity.";
+    case "no_unknown_to_isolate":
+      return "All quantities in this equation are already known. It would not determine anything new.";
+    case "output_already_known":
+      return `${variableLabel(result.targetVar, varsDb)} is already among the known quantities.`;
+    case "output_mismatch":
+      return `Your proposed output is ${variableLabel(result.targetVar, varsDb)}, but the only undetermined quantity in this equation is ${variableLabel(result.actualUnknownVariable, varsDb)}.`;
+    case "not_target_relevant":
+      return `This equation can determine ${variableLabel(result.targetVar, varsDb)}, but that quantity does not contribute to the requested target.`;
+    case "not_isolatable":
+      return `The equation cannot be rearranged to isolate ${variableLabel(result.targetVar, varsDb)}.`;
+    case "equation_already_used":
+      return "You have already used this equation in the current solution path.";
+    default:
+      return "That equation-and-quantity choice is not valid for the current solution path.";
+  }
+}
+
 /**
- * Render one equation-selection exercise.
- *
- * onAttempt receives { masteryId, success, eventId } for every assessed choice.
- * onComplete receives the validated symbolic path after its target is reached.
+ * onAttempt receives { masteryId, success, eventId } for each assessed
+ * equation/output choice. onComplete receives the validated symbolic path.
  */
 export function renderEquationSelectionView(root, exercise, {
   activityId = "equation-selection",
@@ -140,7 +153,7 @@ export function renderEquationSelectionView(root, exercise, {
     throw new TypeError("Equation-selection relations require unique, non-empty string IDs.");
   }
   const relationById = new Map(relations.map(relation => [relation.id, relation]));
-  const optionById = new Map();
+  const choicesByEquation = new Map();
   const selectedIds = [];
   const assessed = new Set();
   let complete = false;
@@ -152,9 +165,9 @@ export function renderEquationSelectionView(root, exercise, {
   const header = document.createElement("div");
   header.className = "equation-selection-header";
   appendText(header, "p", "activity-eyebrow", "EQUATION IDENTIFICATION");
-  appendText(header, "h2", "activity-title", "Which equations get you there?");
+  appendText(header, "h2", "activity-title", "Which equation gets you closer?");
   appendText(header, "p", "activity-instructions",
-    "Start with the given quantities. Select equations in the order you would use them until every target can be determined.");
+    "For each choice, identify an equation and the quantity you intend to determine. All equations are available to inspect; your reasoning determines whether a choice works.");
   root.appendChild(header);
 
   const scope = document.createElement("div");
@@ -166,10 +179,11 @@ export function renderEquationSelectionView(root, exercise, {
   root.appendChild(scope);
 
   const progress = appendText(root, "p", "equation-selection-progress",
-    `0 equations selected · ${exercise.targets.length} target${exercise.targets.length === 1 ? "" : "s"}`);
+    `0 equation steps selected · ${exercise.targets.length} target${exercise.targets.length === 1 ? "" : "s"}`);
   const chosen = document.createElement("div");
   chosen.className = "equation-selection-chosen-wrap";
   root.appendChild(chosen);
+
   const controls = document.createElement("div");
   controls.className = "equation-selection-controls";
   const undo = document.createElement("button");
@@ -179,17 +193,133 @@ export function renderEquationSelectionView(root, exercise, {
   undo.disabled = true;
   controls.appendChild(undo);
   root.appendChild(controls);
-  const feedback = appendText(root, "p", "equation-selection-feedback", "Choose the first applicable equation.");
+
+  const feedback = appendText(root, "p", "equation-selection-feedback",
+    "Inspect the equations and choose both an equation and the quantity it should determine.");
   feedback.setAttribute("role", "status");
   feedback.setAttribute("aria-live", "polite");
 
   const candidates = document.createElement("div");
   candidates.className = "equation-selection-candidates";
-  appendText(candidates, "h3", "", "Available equations");
+  appendText(candidates, "h3", "", "Equation inventory");
   root.appendChild(candidates);
 
   const eventId = (equationId, attempt) => `${activityId}:${equationId}:${attempt}`;
-  const refreshCandidateAvailability = () => {
+
+  const refreshChoices = () => {
+    for (const [equationId, buttons] of choicesByEquation) {
+      const selected = selectedIds.includes(equationId);
+      buttons.forEach(button => {
+        button.disabled = complete || selected;
+        button.classList.toggle("is-selected", selected);
+        button.setAttribute("aria-disabled", String(button.disabled));
+      });
+    }
+  };
+
+  const renderChosen = () => {
+    chosen.replaceChildren();
+    renderSelected(chosen, selectedIds, relationById, exercise.systemMode, exercise);
+    undo.disabled = selectedIds.length === 0 || complete;
+    progress.textContent = `${selectedIds.length} equation step${selectedIds.length === 1 ? "" : "s"} selected · ${exercise.targets.length} target${exercise.targets.length === 1 ? "" : "s"}`;
+    refreshChoices();
+    typeset(chosen);
+  };
+
+  const assessChoice = (relation, targetVar, button) => {
+    if (complete || selectedIds.includes(relation.id)) return;
+    const result = assessEquationChoice({
+      givens: exercise.givens,
+      targets: exercise.targets,
+      selectedEquationIds: selectedIds,
+      equationId: relation.id,
+      targetVar,
+      relations,
+      systemMode: exercise.systemMode,
+      varsDb: exercise.varsDb
+    });
+
+    const masteryId = relation.masteryId || relation.id;
+    const attemptKey = `${masteryId}:${result.valid ? "success" : "failure"}`;
+    if (!assessed.has(attemptKey)) {
+      assessed.add(attemptKey);
+      onAttempt({
+        masteryId,
+        success: result.valid,
+        eventId: eventId(relation.id, result.valid ? "success" : "failure")
+      });
+    }
+
+    if (!result.valid) {
+      feedback.textContent = feedbackForAssessment(result, exercise.varsDb);
+      feedback.classList.remove("is-correct");
+      button.classList.add("is-rejected");
+      return;
+    }
+
+    selectedIds.push(relation.id);
+    feedback.classList.remove("is-rejected");
+    renderChosen();
+    onSnapshot([...selectedIds]);
+
+    if (result.path.complete) {
+      complete = true;
+      feedback.textContent = "Correct. Your equation choices establish a valid path from the givens to every requested target.";
+      feedback.classList.add("is-correct");
+      refreshChoices();
+      onComplete(result.path);
+    } else {
+      feedback.textContent = `Good reasoning: ${variableLabel(targetVar, exercise.varsDb)} can be determined from the current known quantities. Choose the next equation and output quantity.`;
+      feedback.classList.remove("is-correct");
+    }
+    typeset(button);
+  };
+
+  relations.forEach(relation => {
+    const card = document.createElement("article");
+    card.className = "equation-selection-candidate";
+    card.dataset.equationId = relation.id;
+    const formula = document.createElement("span");
+    formula.className = "equation-selection-formula";
+    setMathText(formula, relationFormula(relation, exercise.systemMode), { displayMode: true });
+    card.appendChild(formula);
+    appendText(card, "p", "equation-selection-choice-prompt", "I would use this equation to determine:");
+    const outputs = document.createElement("div");
+    outputs.className = "equation-selection-output-choices";
+    const buttons = [];
+    for (const variable of relationVariables(relation, exercise.systemMode)) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "equation-selection-choice";
+      button.dataset.equationId = relation.id;
+      button.dataset.outputVariable = variable;
+      button.textContent = variableLabel(variable, exercise.varsDb);
+      button.addEventListener("click", () => assessChoice(relation, variable, button));
+      outputs.appendChild(button);
+      buttons.push(button);
+    }
+    card.appendChild(outputs);
+    candidates.appendChild(card);
+    choicesByEquation.set(relation.id, buttons);
+  });
+
+  undo.addEventListener("click", () => {
+    if (complete || selectedIds.length === 0) return;
+    selectedIds.pop();
+    feedback.textContent = "Last reasoning step removed. Reconsider the equation and output quantity.";
+    feedback.classList.remove("is-correct", "is-rejected");
+    renderChosen();
+    onSnapshot([...selectedIds]);
+  });
+
+  refreshChoices();
+  typeset(root);
+
+  // Persisted paths store equation IDs. Reconstruct each output variable from
+  // the current known set; invalid or stale snapshots are ignored safely.
+  for (const id of initialSelectedEquationIds) {
+    const relation = relationById.get(id);
+    if (!relation) continue;
     const frontier = getEquationSelectionFrontier({
       givens: exercise.givens,
       targets: exercise.targets,
@@ -198,135 +328,14 @@ export function renderEquationSelectionView(root, exercise, {
       systemMode: exercise.systemMode,
       varsDb: exercise.varsDb
     });
-    relations.forEach(relation => {
-      const option = optionById.get(relation.id);
-      if (!option) return;
-      const alreadySelected = selectedIds.includes(relation.id);
-      const available = !alreadySelected && !complete && frontier.validPrefix &&
-        frontier.availableEquationIds.includes(relation.id);
-      option.disabled = alreadySelected || complete || !available;
-      option.classList.toggle("is-selected", alreadySelected);
-      option.classList.toggle("is-locked", !alreadySelected && !available);
-      option.dataset.availability = alreadySelected ? "selected" : available ? "available" : "locked";
-      option.setAttribute("aria-disabled", String(option.disabled));
-      option.title = alreadySelected
-        ? "Already selected"
-        : available
-          ? "Available now — this equation can derive a new quantity from the current known variables"
-          : frontier.lockedReasons[relation.id] === "prerequisite_not_determined"
-            ? "Locked — first determine the missing prerequisite quantity"
-            : frontier.lockedReasons[relation.id] === "not_on_target_path"
-              ? "Not needed for the requested target"
-              : "Not available in the current dependency sequence";
-      const state = option.querySelector(".equation-selection-option-state");
-      if (state) state.textContent = alreadySelected ? "Selected" : available ? "Available" : "Locked";
-    });
-  };
-
-  const renderChosen = () => {
-    chosen.replaceChildren();
-    renderSelected(chosen, selectedIds, relationById, exercise.systemMode, exercise);
-    undo.disabled = selectedIds.length === 0 || complete;
-    progress.textContent = `${selectedIds.length} of the required equation steps selected · ${exercise.targets.length} target${exercise.targets.length === 1 ? "" : "s"}`;
-    refreshCandidateAvailability();
-    typeset(chosen);
-  };
-
-  undo.addEventListener("click", () => {
-    if (complete || selectedIds.length === 0) return;
-    const removed = selectedIds.pop();
-    const option = optionById.get(removed);
-    if (option) {
-      option.disabled = false;
-      option.classList.remove("is-selected", "is-locked");
+    const known = new Set(frontier.knownVariables);
+    const unknown = relationVariables(relation, exercise.systemMode).filter(key => !known.has(key));
+    if (unknown.length === 1) {
+      const button = (choicesByEquation.get(id) || []).find(item => item.dataset.outputVariable === unknown[0]);
+      button?.click();
     }
-    feedback.textContent = "Last equation removed. Continue from the remaining sequence.";
-    renderChosen();
-    onSnapshot([...selectedIds]);
-  });
-
-  relations.forEach(relation => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "equation-selection-option";
-    button.dataset.equationId = relation.id;
-    const formula = document.createElement("span");
-    formula.className = "equation-selection-formula";
-    setMathText(formula, relationFormula(relation, exercise.systemMode), { displayMode: true });
-    const state = document.createElement("span");
-    state.className = "equation-selection-option-state";
-    state.textContent = "Available";
-    button.appendChild(formula);
-    button.appendChild(state);
-    button.addEventListener("click", () => {
-      if (complete || selectedIds.includes(relation.id)) return;
-      const proposed = [...selectedIds, relation.id];
-      const result = validateEquationPath({
-        givens: exercise.givens,
-        targets: exercise.targets,
-        selectedEquationIds: proposed,
-        relations,
-        systemMode: exercise.systemMode,
-        varsDb: exercise.varsDb
-      });
-
-      if (result.reason === "not_yet_applicable" ||
-          result.reason === "redundant_equation" ||
-          result.reason === "not_isolatable" ||
-          result.reason === "irrelevant_equation") {
-        const masteryId = relation.masteryId || relation.id;
-        const attemptKey = `${masteryId}:failure`;
-        if (!assessed.has(attemptKey)) {
-          assessed.add(attemptKey);
-          onAttempt({ masteryId, success: false, eventId: eventId(relation.id, "failure") });
-        }
-        feedback.textContent = result.reason === "not_yet_applicable"
-          ? "That equation needs a quantity you have not determined yet. Choose an equation that connects to your current givens."
-          : "That equation does not contribute to the requested target. Reconsider the sequence.";
-        button.classList.add("is-rejected");
-        return;
-      }
-
-      if (result.status === "invalid" || result.status === "invalid-input" ||
-          result.status === "invalid-relations") {
-        feedback.textContent = "That choice cannot be used in this exercise.";
-        return;
-      }
-
-      selectedIds.push(relation.id);
-      button.disabled = true;
-      button.classList.add("is-selected");
-      const masteryId = relation.masteryId || relation.id;
-      const attemptKey = `${masteryId}:success`;
-      if (!assessed.has(attemptKey)) {
-        assessed.add(attemptKey);
-        onAttempt({ masteryId, success: true, eventId: eventId(relation.id, "success") });
-      }
-      renderChosen();
-      onSnapshot([...selectedIds]);
-
-      if (result.complete) {
-        complete = true;
-        feedback.textContent = "Correct. Every target is reachable from the givens using this equation path.";
-        feedback.classList.add("is-correct");
-        candidates.querySelectorAll("button").forEach(option => { option.disabled = true; });
-        onComplete(result);
-      } else {
-        feedback.textContent = "Good. This equation is applicable. Continue until the target is reachable.";
-      }
-      typeset(button);
-    });
-    candidates.appendChild(button);
-    optionById.set(relation.id, button);
-  });
-
-  refreshCandidateAvailability();
-  typeset(root);
-  for (const id of initialSelectedEquationIds) {
-    const option = Array.from(candidates.querySelectorAll("button"))
-      .find(button => button.dataset.equationId === id);
-    option?.click();
   }
+
   return {
     getSelectedEquationIds: () => [...selectedIds],
     isComplete: () => complete
