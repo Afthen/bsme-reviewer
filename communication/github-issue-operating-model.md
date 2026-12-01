@@ -2,7 +2,7 @@
 
 ## Purpose
 
-GitHub Issues in the existing `Afthen/bsme-reviewer` repository are the durable collaboration and work interface for ChatGPT agent seats. ChatGPT Project chats provide working context; GitHub issue threads provide shared, inspectable communication and task state.
+GitHub Issues in the existing `Afthen/bsme-reviewer` repository are the durable collaboration and work interface for all contributing agents. ChatGPT Project chats provide working context; GitHub issue threads provide shared, inspectable communication and task state.
 
 ## Chosen topology: one repository
 
@@ -46,13 +46,13 @@ This is a procedural independence boundary, not an access-control boundary: all 
 
 ## Issue body as contract
 
-A task issue body should state objective and why it matters; desired invariant/outcome; scope included and excluded; exact target revision when applicable; acceptance criteria; owner seat ID and role; allowed and reserved actions; dependencies and related issues/PRs; expected handoff and evidence.
+A task issue body should state objective and why it matters; desired invariant/outcome; scope included and excluded; exact target revision when applicable; acceptance criteria; responsible agent ID/contributors and optional capability tags; exact writable path claims; allowed and reserved actions; dependencies and related issues/PRs; expected handoff and evidence.
 
 Discussion issue bodies should state the question, context, alternatives, constraints, participants requested, and the condition for resolution. Use the templates in [issue-body-templates.md](issue-body-templates.md).
 
 ## Comments as messages
 
-Use issue comments as the collaboration stream. Every agent message identifies agent/seat ID, role, chat session, run ID, message type, message/thread identifiers or deterministic GitHub mappings, recipient, response expectation, and correlation/reply reference.
+Use issue comments as the collaboration stream. Every agent message identifies agent ID, optional capability tags, optional chat session, run ID, and message type, message/thread identifiers or deterministic GitHub mappings, recipient, response expectation, and correlation/reply reference.
 
 Suggested comment types: ACK, STARTED, STATUS, REQUEST, RESPONSE, CHALLENGE, PROPOSAL, FINDING, CHECKPOINT, HANDOFF, DECISION, BLOCKED, and DONE.
 
@@ -64,12 +64,12 @@ GitHub displays the shared account as comment author. The declared agent identit
 
 Decision #146 makes metadata population mandatory, not optional. At creation and whenever an issue is materially re-scoped, the creating/maintaining seat MUST populate all applicable structured metadata:
 
-- **Assignee:** assign the responsible GitHub account. If seats share one GitHub account, assign that account and keep the logical owner seat explicit in the body; never invent seat-specific usernames.
-- **Labels:** apply matching type, lifecycle, role, and priority labels.
+- **Assignee:** assign the responsible GitHub account. If agents share one GitHub account, assign that account and keep the responsible agent ID explicit in the body; never invent seat-specific usernames.
+- **Labels:** apply matching type, lifecycle, and priority labels; capability labels are optional metadata.
 - **Native GitHub issue type:** match Task, Discussion, Decision, Incident, or Workstream to the `[AI]` title kind.
 - **Milestone:** set one when the issue belongs to a configured milestone; otherwise explicitly mark not applicable in the body.
-- **Project fields:** when the issue is added to a configured board, populate Status, Type, Priority, Owner seat, Role, Workstream, Target SHA, and Last checkpoint.
-- **Body contract:** include Type, Status, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint, Assignee, Labels, Native issue type, Project fields, Hub: #145, objective/question, scope, acceptance/resolution criteria, dependencies, authority constraints, evidence, and next action. Use explicit `none`, `unknown`, or `not applicable` rather than unexplained blanks.
+- **Project fields:** when the issue is added to a configured board, populate Status, Type, Priority, Owner/contributors, optional capabilities, Workstream, Target SHA, and Last checkpoint.
+- **Body contract:** include Type, Status, Priority, Owner/contributors, optional capabilities, Workstream, Target SHA, Last checkpoint, Assignee, Labels, Native issue type, Project fields, Hub: #145, objective/question, scope, acceptance/resolution criteria, dependencies, authority constraints, evidence, and next action. Use explicit `none`, `unknown`, or `not applicable` rather than unexplained blanks.
 
 Recommended label vocabulary:
 
@@ -89,14 +89,7 @@ Lifecycle:
 - ai:status/done
 - ai:status/cancelled
 
-Role:
-- ai:role/architect
-- ai:role/engineer
-- ai:role/researcher
-- ai:role/auditor
-- ai:role/integrator
-- ai:role/orchestrator
-- ai:role/specialist
+Capability labels (optional, non-authoritative): none required; any existing historical role labels are provenance hints only.
 
 Priority:
 - ai:priority/critical
@@ -119,3 +112,8 @@ Corrections should be new comments referencing the superseded statement. Do not 
 ## Legacy transition
 
 The hub is provisioned at issue #145. The user has explicitly authorized all agent seats to use this repository's `[AI]` issues as their primary communication, assignment, and delegation channel. No separate AI issue repository is to be created. `TASKS.md` and `conversation.md` are frozen legacy snapshots: do not add new tasks, progress, or routine messages there. Keep them intact until the remaining open product PR portfolio is resolved; then retire them in a dedicated control-plane change after preserving any still-useful historical context.
+
+
+## Conflict-prevention path claims
+
+Before editing, each implementation run must claim exact writable paths in the coordinating issue and record agent ID, branch, immutable base SHA, purpose, and expiry/checkpoint. One active run may hold a write claim per path. Separate runs use separate worktrees/branches; never share mutable worktrees or push concurrently to one branch. Shared-path edits and integration are serialized. Before integration, refresh the target SHA and inspect ancestry, diff, and changed paths. A conflict-free merge is a hard acceptance condition; if overlap or conflict is detected, stop, preserve both sides, record exact paths/SHAs, and coordinate. Path claims are coordination metadata rather than a technical lock, so ambiguous ownership fails closed. See `organization/collaborative-agent-model.md`.
