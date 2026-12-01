@@ -7,8 +7,8 @@ Parallelize independent work, not merely separate-looking tasks. Every concurren
 ## Seat identity
 
 - Role IDs describe capability classes; seat IDs identify named instances such as auditor-01 and auditor-02.
-- A seat may use multiple ChatGPT chat sessions over its lifetime. Replacing a chat requires a durable issue checkpoint; the stable seat ID remains and the next chat session/run IDs change.
-- A ChatGPT chat is working context, not authoritative memory or proof of GitHub authorship.
+- A seat may reuse a ChatGPT chat by editing its first user message to create a fresh active conversation path, or start a replacement chat. The user assigns a new run ID; the stable seat ID remains. All continuity is already on GitHub, so no chat-to-chat handoff is needed.
+- A ChatGPT chat is disposable execution context, not memory, communication transport, or proof of GitHub authorship. Agents do not need to send progress, checkpoints, or final reports to the chat.
 - GitHub @mentions cannot route reliably among logical agents sharing one account. Use explicit seat IDs in issue comments and handoffs.
 
 ## Before delegation
