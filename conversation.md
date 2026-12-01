@@ -1688,3 +1688,11 @@ Continue the unified-study architecture design before the whole-app optimization
 - Remove root `AGENTS.md`, the AI bootstrap row in `README.md`, and AI-specific branch/onboarding language from `docs/development.md` and `docs/continuous-improvement-protocol.md` on `main`. Preserve all product engineering, test, and CI contracts.
 - GitHub's native branch rules do not provide a direct "reject this particular PR source branch" rule. The strongest automated safeguard is a required status check on `main` that fails whenever the PR head ref is `ai/operating-system`, with no bypass actors. This requires one small workflow/check on `main`, which conflicts with the user's no-AI-traces goal; do not add it without the user's decision. Current ruleset API read returned no configured repository rulesets.
 - The current user task inbox was inspected and is empty before this change.
+
+
+## 2026-12-01 — Absolute separation selected
+
+- User explicitly selected the absolute-separation route for the AI control plane.
+- Do not add a GitHub Actions workflow, required status check, or other AI-specific merge guard to `main`; `main` must remain free of AI-agent bootstrap, AI-specific operating instructions, and AI-branch references.
+- GitHub's native branch rules do not directly reject a PR based only on its source branch. Existing classic branch protection could not be inspected through the connected integration, and the ruleset read returned no configured rulesets. Do not claim technical merge prevention is enabled.
+- Preserve the architectural invariant operationally: agents start from `ai/operating-system`, create product worktrees/branches from the exact `origin/main` head, and open product PRs only from those product branches to `main`. Never create a PR from, base work on, or merge `ai/operating-system`.
