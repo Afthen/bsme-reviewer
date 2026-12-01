@@ -33,7 +33,7 @@ export function createOpenFeedwaterSpatialModel(system = {}) {
       {id:"bleed-flow",type:"arrow",from:"bleed-in",to:"mixer-left-top",className:"spatial-flow-steam"},
       {id:"mixed-flow",type:"arrow",from:"mixer-right-bottom",to:"out",className:"spatial-flow-water"},
       {id:"feedwater-label",type:"label",at:"fw-label-point",offset:[-8,-18],text:label("m_fw","Feedwater"),anchor:"start"},
-      {id:"bleed-label-point",type:"label",at:"bleed-label-point",offset:[-8,-18],text:label("m_bleed","Extraction steam"),anchor:"start"},
+      {id:"bleed-label-text",type:"label",at:"bleed-label-point",offset:[-8,-18],text:label("m_bleed","Extraction steam"),anchor:"start"},
       {id:"out-label-text",type:"label",at:"out-label-point",offset:[0,34],text:label("m_out","Mixed outlet"),anchor:"end"},
       {id:"mixer-name",type:"label",at:"mixer-label",offset:[0,0],text:"Direct-contact mixer",anchor:"middle",fontSize:14}
     ],
