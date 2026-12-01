@@ -95,6 +95,66 @@ export function validatePhysicalState(state, varsDb = {}, keys = Object.keys(var
  */
 export function validateRelationConstraints(state, relation, varsDb = {}) {
   for (const constraint of relation?.constraints || []) {
+    if (Array.isArray(constraint.terms)) {
+      if (constraint.terms.length < 2 || !Number.isFinite(constraint.equals ?? 0)) {
+        throw new TypeError(`Relation [${relation.id}] has an invalid linear physical constraint.`);
+      }
+      let dimension = null;
+      let canonicalUnit = null;
+      let total = 0;
+      let magnitude = 0;
+      const evaluatedTerms = [];
+      for (const term of constraint.terms) {
+        const key = term?.variable;
+        const coefficient = term?.coefficient;
+        const meta = varsDb[key] || {};
+        if (!key || !Number.isFinite(coefficient) || !meta.dimension || !meta.unit) {
+          throw new TypeError(`Relation [${relation.id}] has an invalid linear term.`);
+        }
+        if (dimension && dimension !== meta.dimension) {
+          throw new TypeError(`Relation [${relation.id}] linear constraint mixes incompatible dimensions.`);
+        }
+        dimension ||= meta.dimension;
+        canonicalUnit ||= meta.unit;
+        const activeUnit = state?._u?.[key] || meta.unit;
+        const value = state?.[key];
+        if (!Number.isFinite(value)) {
+          throw new PhysicalDomainError(
+            `Equation [${relation.name || relation.id}] linear constraint requires finite ${key}.`,
+            { relationId: relation.id, constraintType: "linear", variable: key, value }
+          );
+        }
+        const canonicalValue = activeUnit === canonicalUnit
+          ? value
+          : convertUnitValue(value, activeUnit, canonicalUnit, dimension);
+        const termValue = coefficient * canonicalValue;
+        total += termValue;
+        magnitude += Math.abs(termValue);
+        evaluatedTerms.push({ variable: key, coefficient, value: canonicalValue });
+      }
+      const expected = constraint.equals ?? 0;
+      const tolerance = Number.isFinite(constraint.tolerance) && constraint.tolerance >= 0
+        ? constraint.tolerance
+        : Math.max(1, magnitude, Math.abs(expected)) * 1e-10;
+      if (!Number.isFinite(total) || Math.abs(total - expected) > tolerance) {
+        const details = {
+          relationId: relation.id,
+          relationName: relation.name,
+          constraintType: "linear",
+          terms: evaluatedTerms,
+          actual: total,
+          expected,
+          residual: total - expected,
+          tolerance,
+          unit: canonicalUnit
+        };
+        throw new PhysicalDomainError(
+          `Equation [${relation.name || relation.id}] linear constraint failed: residual ${total - expected} ${canonicalUnit} exceeds tolerance ${tolerance}.`,
+          details
+        );
+      }
+      continue;
+    }
     if (constraint.variable) {
       const key = constraint.variable;
       const meta = varsDb[key] || {};
