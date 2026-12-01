@@ -127,12 +127,20 @@ export function renderEquationSelectionView(root, exercise, {
   onSnapshot = () => {},
   onComplete = () => {}
 } = {}) {
-  if (!root || !exercise || !Array.isArray(exercise.relations)) {
+  if (!root || !exercise || !Array.isArray(exercise.relations) ||
+      !Array.isArray(exercise.givens) || !Array.isArray(exercise.targets) ||
+      exercise.targets.length === 0 || !exercise.varsDb || typeof exercise.varsDb !== "object") {
     throw new TypeError("A root element and valid equation-selection exercise are required.");
   }
 
   const relations = exercise.relations;
+  const relationIds = relations.map(relation => relation?.id);
+  if (relationIds.some(id => typeof id !== "string" || !id.trim()) ||
+      new Set(relationIds).size !== relationIds.length) {
+    throw new TypeError("Equation-selection relations require unique, non-empty string IDs.");
+  }
   const relationById = new Map(relations.map(relation => [relation.id, relation]));
+  const optionById = new Map();
   const selectedIds = [];
   const assessed = new Set();
   let complete = false;
@@ -191,7 +199,7 @@ export function renderEquationSelectionView(root, exercise, {
       varsDb: exercise.varsDb
     });
     relations.forEach(relation => {
-      const option = candidates.querySelector(`[data-equation-id="${relation.id}"]`);
+      const option = optionById.get(relation.id);
       if (!option) return;
       const alreadySelected = selectedIds.includes(relation.id);
       const available = !alreadySelected && !complete && frontier.validPrefix &&
@@ -227,7 +235,7 @@ export function renderEquationSelectionView(root, exercise, {
   undo.addEventListener("click", () => {
     if (complete || selectedIds.length === 0) return;
     const removed = selectedIds.pop();
-    const option = candidates.querySelector(`[data-equation-id="${removed}"]`);
+    const option = optionById.get(removed);
     if (option) {
       option.disabled = false;
       option.classList.remove("is-selected", "is-locked");
@@ -309,6 +317,7 @@ export function renderEquationSelectionView(root, exercise, {
       typeset(button);
     });
     candidates.appendChild(button);
+    optionById.set(relation.id, button);
   });
 
   refreshCandidateAvailability();
