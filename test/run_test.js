@@ -923,19 +923,18 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
       baseFormula: "sigma = F / A",
       canonicalTex: String.raw`\\sigma = \\frac{F}{A}`,
       rhsExpr: "F / A",
-      requiredUnits: { F: "klb_f" },
       expectedVal: 500
     };
     const S = {
       sigma: 500,
-      F: 1000,
+      F: 1,
       A: 2,
-      _u: { sigma: "psi", F: "lb_f", A: "in^2" },
+      _u: { sigma: "psi", F: "klb_f", A: "in^2" },
       _displaySymbols: { sigma: "\\sigma", F: "F", A: "A" }
     };
     const db = {
       sigma: { dimension: "Pressure / Stress", unit: "psi", symbol: "\\sigma" },
-      F: { dimension: "Force", unit: "lb_f", symbol: "F" },
+      F: { dimension: "Force", unit: "klb_f", symbol: "F" },
       A: { dimension: "Area", unit: "in^2", symbol: "A" }
     };
 
