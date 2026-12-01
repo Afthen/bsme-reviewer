@@ -1706,3 +1706,12 @@ Continue the unified-study architecture design before the whole-app optimization
 - Exact PR head `499eb89903b786542d3e62ae43612486395ef1a2` passed all 16 matrix shards, the full audit, and the policy check. No application code was changed.
 - **Not yet fully enforced:** the GitHub `main` branch ruleset must still require the `source-branch-policy` status check and have no bypass actors. Ruleset reads are empty and the connected integration has no ruleset write action; classic branch protection cannot be read through it (HTTP 403). The user must configure the required check in GitHub Settings. Do not claim the branch is protected until verified.
 - This narrow workflow is the only authorized AI-specific exception on `main`; AI onboarding and operating instructions remain exclusively on `ai/operating-system`.
+
+
+## 2026-12-01 — Shared engineering protocol applies to AI agents
+
+- User clarified that the continuous-improvement and branching protocol documents on `main` are also intended for AI agents.
+- Classification: `docs/continuous-improvement-protocol.md` and the branching, testing, merge-cadence, and cleanup guidance in `docs/development.md` are shared engineering contracts for every contributor, human or AI. They are not AI-only onboarding documents, must remain on `main`, and must not be stripped during AI-control-plane separation.
+- `ai/operating-system` supplements those shared rules with AI-specific onboarding, task intake, coordination, role, collaboration, and continuity instructions. AI agents must read and follow both layers.
+- This corrects earlier over-broad language about keeping AI-related procedures off `main`: shared procedures that happen to apply to AI are not AI-specific traces.
+- Integration in this session: PR #142 removed the temporary AI-only source-branch workflow and merged as `32a6a766b341bfe5f976399bc5fdf32a2221e5dc`; PR #130 merged as `958e111dd2316fa53d7b7a99d9c79b0e5f9af0de`. The post-merge main test, browser-baseline, and Pages workflows for the latest main SHA were still running at the time of this entry.
