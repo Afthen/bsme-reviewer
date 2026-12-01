@@ -403,7 +403,7 @@ try {
     }
 
     // Complete the equation path and advance into the paired problem activity.
-    const continueToProblem = page.locator("#view-study .btn-generate-next").filter({
+    const continueToProblem = page.locator("#view-study button").filter({
       hasText: "Continue to next activity"
     });
     for (let attempt = 0; attempt < 8; attempt++) {
@@ -416,8 +416,9 @@ try {
         for (let index = 0; index < choices.length; index++) {
           choices[index].click();
           const currentSteps = root?.querySelectorAll(".equation-selection-step").length || 0;
-          if (currentSteps > initialSteps ||
-              root?.querySelector(".btn-generate-next")) return true;
+          const hasContinue = [...(root?.querySelectorAll("button") || [])]
+            .some(button => button.textContent.includes("Continue to next activity"));
+          if (currentSteps > initialSteps || hasContinue) return true;
         }
         return false;
       });
