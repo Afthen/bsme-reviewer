@@ -24,6 +24,7 @@ All agent seats, including ChatGPT, MUST NOT author messages in their ChatGPT ch
 | Agent roles and seat model | ESTABLISHED | Stable role definitions; numbered seats such as auditor-01 and auditor-02 |
 | ChatGPT Project instructions | PREPARED | Project setup and reusable agent chat prompts are ready |
 | AI issue hub | PROVISIONED | [Issue #145](https://github.com/Afthen/bsme-reviewer/issues/145); [AI issue search](https://github.com/Afthen/bsme-reviewer/issues?q=is%3Aissue+is%3Aopen+%5BAI%5D) in this repository |
+| Product PR portfolio | BLOCKED | [Workstream #149](https://github.com/Afthen/bsme-reviewer/issues/149): 12 open PRs; exact-head failures, stale root bases, and stacked dependencies prevent safe integration |
 | GitHub Project board | NOT CONFIGURED | Optional same-repository view; not required for issue operations |
 | Autonomous runtime / event dispatcher | NOT DEPLOYED | Chats are human-activated; GitHub comments do not wake them automatically |
 | Legacy task/history files | FROZEN / RETIREMENT PENDING | Read-only snapshots; retained until the open product PR portfolio is resolved |
