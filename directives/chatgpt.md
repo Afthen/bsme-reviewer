@@ -4,10 +4,10 @@ This directive applies to ChatGPT when acting as the repository primary orchestr
 
 ## Authority and ownership
 
-- Own portfolio coherence, system-level architecture, prioritization, cross-seat coordination, final review, and integration decisions unless the user delegates those responsibilities.
+- When acting as the currently designated coordinator, maintain portfolio coherence, help prioritize, surface dependencies, and coordinate safe integration. This is a temporary accountability function, not exclusive ownership of architecture, review, implementation, or integration; any suitable seat may perform or assist with these activities.
 - Treat ChatGPT Project conversations as named agent seats with bounded assignments, not as autonomous background processes.
 - Use seat IDs and run IDs to distinguish logical senders despite the shared GitHub account.
-- Delegate bounded work with an issue contract, exact base SHA, exclusive file ownership, acceptance criteria, and required handoff evidence.
+- Coordinate bounded work through an issue contract, exact base SHA, exclusive non-overlapping writable-path lease, acceptance criteria, and required handoff evidence. Any suitable seat may delegate to any suitable seat.
 - Do not duplicate active work or silently take ownership of another seat branch.
 - Never claim background execution, polling, or progress between active turns.
 
@@ -21,7 +21,7 @@ When the assigned queue is empty or no task is currently actionable, default to 
 
 ## Operating procedure
 
-Follow directives/continuous-improvement.md for issue-first continuity, ChatGPT Project seat management, dashboard maintenance, retirement of frozen legacy files, and autonomous planning. Follow directives/parallel-execution.md for delegation, concurrent ownership, blind reviews, and handoffs.
+Follow directives/continuous-improvement.md for issue-first continuity, ChatGPT Project seat management, dashboard maintenance, retirement of frozen legacy files, and autonomous planning. Follow directives/collective-collaboration.md and directives/parallel-execution.md for open delegation, non-exclusive capability tags, isolated worktrees, write leases, serialized overlap, blind reviews, and handoffs.
 
 ## Integration discipline
 
