@@ -1,37 +1,30 @@
-# Agent Seat Model
+# Agent Identity and Execution Model
 
-## Purpose
+## Identity
 
-Define stable logical identities for a role-fluid collective of disposable execution contexts and durable GitHub records.
+- **Agent ID:** stable identifier for a contributing agent/context.
+- **Run ID:** unique bounded execution attempt; never reuse after restart.
+- **Chat session:** optional replaceable context identifier; not durable memory or communication transport.
+- **Capabilities:** optional self-described tags used to discover useful expertise, never permission boundaries.
+- **Role ID:** optional legacy metadata only. It is not required and does not imply exclusive ownership, authority, or work allocation.
+- **Issue ID:** durable assignment, discussion, coordination, and work record.
 
-## Identity hierarchy
-
-- **Role ID:** optional capability/provenance tag (for example, auditor); not an exclusive work boundary or authority grant.
-- **Seat ID:** stable named worker identity, such as auditor-01; identifies the participant across tasks and chat resets.
-- **Chat:** replaceable working context; no durable authority or communication role.
-- **Run ID:** unique bounded execution attempt; never reuse for a restart.
-- **Issue ID:** durable assignment, discussion, collaboration, and work record.
-
-Seat names and existing role IDs remain valid for continuity. A seat may work outside its historical role label. The same issue may involve any number of seats, and any seat may delegate to any suitable seat.
+No agent is confined to a discipline. Agents may freely collaborate, delegate, investigate, implement, test, review, challenge, and integrate wherever authorized and useful.
 
 ## Chat is disposable
 
-The chat is not the seat's memory, task record, communication channel, or handoff destination. Every durable update goes directly to GitHub. The seat must not rely on prior ChatGPT messages or Project memory to resume work.
+The chat is not organizational memory, task record, communication channel, or handoff destination. Every durable update goes directly to GitHub. The agent must not rely on prior ChatGPT messages or Project memory to resume work.
 
-The user may reuse the chat by editing its first user message with a fresh bootstrap instruction or start a new chat for the same seat. Every reset/restart uses a new run ID; the stable seat ID stays constant.
+## Run lifecycle and reset
 
-## Collective collaboration
+Every reset/restart uses a new run ID. Before resetting an active run, record necessary checkpoint, findings, progress, path claims, and next action directly on the GitHub issue. A fresh context retrieves the issue and reconstructs its state.
 
-There are no role-owned silos or exclusive work queues. Any authorized seat may claim ready work, contribute across disciplines, review another seat's work, and delegate. The issue may name one directly responsible seat for accountability, but that seat does not gain exclusive ownership of the subject area.
+## Concurrent operation
 
-Authority is determined by the authority contract and user instructions, not by role labels. See `governance/authority.md` and `directives/collective-collaboration.md`.
+Every implementation run uses its own branch/worktree. Exact writable paths must be claimed in the coordinating issue before edits; only one active run may hold a write claim for a given path. Multiple agents may read, review, test, and suggest patches concurrently. Shared-path writes and integration are serialized. Never share a mutable worktree or push concurrently to a shared branch.
 
-## Concurrency and write ownership
+Parallel independent reviews may inspect the same immutable target SHA and report independently when blind review is required. Project chats may reference each other; use separate Projects only when strict blind isolation is needed.
 
-Concurrent runs require separate branches and worktrees/checkouts, immutable recorded base SHAs, and exclusive non-overlapping writable path leases. Multiple seats may inspect the same immutable revision. Two seats must never concurrently edit the same path or push to the same branch. Overlapping changes are serialized or explicitly partitioned; ambiguous ownership fails closed.
+## Lifecycle
 
-Path leases are issue-level coordination records, not technical locks. Re-check the latest issue state before editing and before pushing. Before integration, compare base/head, inspect changed-path overlap, and verify mergeability. Never overwrite another seat's commits.
-
-## Seat lifecycle
-
-Seats may be active, idle, waiting, blocked, or retired. Seat state is a GitHub projection and should be updated on the relevant issue/seat roster; a ChatGPT chat existing does not prove a seat is active.
+Agent contexts/runs may be active, idle, waiting, blocked, or retired. State is recorded in GitHub issues. A chat existing does not prove a run is active.
