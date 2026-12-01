@@ -88,11 +88,18 @@ test("Pressure catalog covers SI prefixes and source-defined engineering pressur
   assert.ok(Math.abs(convertUnitValue(1, "mbar", "Pa") - 100) < 1e-12);
   assert.ok(Math.abs(convertUnitValue(1, "millibar", "Pa") - 100) < 1e-12);
   assert.ok(Math.abs(convertUnitValue(1, "hectopascal", "Pa") - 100) < 1e-12);
+  for (const micro of ["uPa", "µPa", "μPa"]) {
+    assert.ok(Math.abs(convertUnitValue(1, micro, "Pa") - 1e-6) < 1e-18, `${micro} must resolve as micro pascals`);
+    assert.ok(isRegisteredUnitChoice(micro), `${micro} must be a registered unit alias`);
+  }
 
   const pressure = getCategories().find(category => category.label === "Pressure");
   assert.ok(pressure);
-  for (const unit of [...Object.keys(references), "dyn/cm^2", "pdl/ft^2", "kgf/cm^2", "kgf/m^2", "kgf/mm^2", "kp/cm^2", "kp/mm^2", "gf/cm^2"]) {
+  for (const unit of [...Object.keys(references), "dyn/cm^2", "pdl/ft^2", "kg_f/cm^2", "kg_f/m^2", "kg_f/mm^2", "g_f/cm^2"]) {
     assert.ok(pressure.entries.some(entry => entry.unit === unit), `${unit} missing from pressure picker`);
+  }
+  for (const alias of ["kgf/cm^2", "kp/cm^2", "kp/mm^2", "gf/cm^2"]) {
+    assert.ok(isRegisteredUnitChoice(alias), `${alias} must resolve through its canonical force-unit form`);
   }
 });
 
