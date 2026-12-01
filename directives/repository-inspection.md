@@ -4,10 +4,10 @@ Use the repository's deterministic context tooling as a navigation and diagnosti
 
 ## Startup and trust boundaries
 
-- Read the root product README, canonical engineering principles, development setup, architecture, and affected subsystem documentation.
+- Read the root product README and relevant product architecture/subsystem reference documents from the current `origin/main` product worktree. Read the agent-owned meta-development standards from `playbooks/README.md`, `playbooks/engineering-philosophy.md`, and `playbooks/development.md` on `ai/operating-system`.
 - Read source code and tests for the actual call path before proposing changes. Do not infer behavior from filenames, symbol names, generated skeletons, or partial excerpts.
 - The generated skeleton is a navigation aid, not source code.
-- The context cache is a delivery ledger, not a source archive. If documentation and implementation disagree, inspect the command handler and tests, then correct the documentation.
+- The context cache is a delivery ledger, not a source archive. If product-domain documentation and implementation disagree, inspect the command handler and tests, then correct the canonical product reference on `main`. If meta-development procedure and actual repository automation disagree, inspect the executable workflows/scripts on `main`, then correct the canonical playbook on this AI branch.
 
 ## Context commands
 
