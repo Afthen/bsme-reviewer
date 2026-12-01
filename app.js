@@ -286,6 +286,20 @@ function persistStudyState() {
   if (studyState) saveStudySession(studyState);
 }
 
+function studyProblemSessionStorageKey(activity) {
+  return activity?.bundleId
+    ? `${STUDY_PROBLEM_SESSION_STORAGE_KEY}:${activity.bundleId}`
+    : STUDY_PROBLEM_SESSION_STORAGE_KEY;
+}
+
+function clearStudyProblemSessions(session) {
+  const keys = new Set([STUDY_PROBLEM_SESSION_STORAGE_KEY]);
+  for (const activity of session?.queue || []) {
+    if (activity?.bundleId) keys.add(studyProblemSessionStorageKey(activity));
+  }
+  for (const key of keys) clearProblemSession(undefined, key);
+}
+
 function resumeStudySessionFromStorage() {
   if (!studyState || studyState.status !== "paused") return;
   const transition = resumeStudySession(studyState);
@@ -296,6 +310,8 @@ function resumeStudySessionFromStorage() {
 }
 
 async function startStudySession(selection) {
+  // Starting a new plan abandons any old session-owned problem snapshots.
+  clearStudyProblemSessions(studyState);
   const savedSelection = saveStudySetupSelection(selection);
   if (savedSelection.success) studySetupSelection = savedSelection.value;
   const sessionId = `study-${Date.now().toString(36)}`;
@@ -340,6 +356,7 @@ function completeCurrentStudyActivity(status = "completed", details = {}) {
   if (!transition.success) return;
   studyState = transition.state;
   studyCurrentActivity = null;
+  if (studyState.status === "ended") clearStudyProblemSessions(studyState);
   persistStudyState();
   if (studyState.status === "ended") renderStudySummary();
   else renderCurrentStudyActivity();
@@ -352,6 +369,7 @@ function endStudySessionEarly() {
   if (!transition.success) return;
   studyState = transition.state;
   studyCurrentActivity = null;
+  clearStudyProblemSessions(studyState);
   persistStudyState();
   renderStudySummary();
 }
@@ -515,9 +533,21 @@ async function renderCurrentStudyActivity() {
     return;
   }
   const hasMatchingCheckpoint = studyState.currentActivityState?.activityId === activity.activityId;
-  const restoredProblem = hasMatchingCheckpoint
-    ? restoreProblemSession([currentTopic], [activity.topicId], undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY)
+  const problemStorageKey = studyProblemSessionStorageKey(activity);
+  const hasPriorBundleActivity = Boolean(activity.bundleId) &&
+    studyState.queue.slice(0, studyState.cursor).some(item => item.bundleId === activity.bundleId);
+  const requiresBundleSnapshot = Boolean(activity.bundleId) &&
+    (hasMatchingCheckpoint || hasPriorBundleActivity);
+  const shouldRestoreProblem = hasMatchingCheckpoint || Boolean(activity.bundleId);
+  const restoredProblem = shouldRestoreProblem
+    ? restoreProblemSession([currentTopic], [activity.topicId], undefined, problemStorageKey)
     : null;
+  if (requiresBundleSnapshot && !restoredProblem) {
+    renderStudyActivityError(new Error(
+      "The linked scenario for this Study bundle could not be restored. The exercise was not regenerated."
+    ));
+    return;
+  }
   try {
     currentProblem = restoredProblem?.problem || generateProblem(currentTopic, masteryFor(currentTopic), {
       generationProfile: studyState.plan.generationProfile
@@ -527,7 +557,7 @@ async function renderCurrentStudyActivity() {
     return;
   }
   if (!restoredProblem) {
-    saveProblemSession(currentTopic.id, currentProblem, undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY);
+    saveProblemSession(currentTopic.id, currentProblem, undefined, problemStorageKey);
   }
   const checkpoint = checkpointStudyActivity(studyState, {
     activityId: activity.activityId,

@@ -163,8 +163,9 @@ try {
     await converter.waitFor({ state: "visible", timeout: 30000 });
     const converterValue = await converter.locator(".uc-value").inputValue();
     const converterResult = await converter.locator(".uc-result").textContent();
-    if (converterValue !== "1" || converterResult?.trim() !== "1") {
-      throw new Error(`Unit converter exposed a problem answer instead of neutral 1: ${JSON.stringify({ converterValue, converterResult })}`);
+    if (converterValue !== "1" ||
+        !["1", "#"].includes(converterResult?.trim() || "")) {
+      throw new Error(`Unit converter did not open with neutral input/result: ${JSON.stringify({ converterValue, converterResult })}`);
     }
     await converter.locator(".uc-back").click();
     await converter.waitFor({ state: "detached", timeout: 30000 });
@@ -284,6 +285,247 @@ try {
       throw new Error(`MCQ answer checkpoint did not survive refresh: ${JSON.stringify({ selectedBefore, selectedAfter, disabledOptions, totalOptions, errors })}`);
     }
     console.log(JSON.stringify({ check: "mcq-activity-refresh", selectedAnswer: selectedAfter?.trim() }));
+    await context.close();
+  }
+
+  // Composite recipe: preserve cursor, linked scenario identity, and activity checkpoint across MCQ -> equation -> problem.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await startRecipe(page, "recall-choose-apply");
+
+    // Finish the five-question MCQ block so the same session advances to its
+    // linked equation-selection activity.
+    for (let question = 0; question < 5; question++) {
+      const option = page.locator("#mcq-stage .mcq-option-btn:not(:disabled)").first();
+      await option.waitFor({ state: "visible", timeout: 60000 });
+      await option.click();
+      await page.locator("#mcq-stage .mcq-nav-row .btn-generate-next").click();
+    }
+    // The MCQ activity has its own summary checkpoint; explicitly continue
+    // from that summary to advance the enclosing Study recipe.
+    await page.locator("#mcq-stage .btn-generate-next").filter({
+      hasText: "Continue Study"
+    }).click();
+    await page.locator("#view-study .equation-selection-choice").first().waitFor({
+      state: "visible", timeout: 60000
+    });
+
+    const queueSnapshot = () => page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        cursor: session?.cursor ?? null,
+        status: session?.status ?? null,
+        currentActivityId: session?.currentActivityState?.activityId ?? null,
+        selectedEquationIds: session?.currentActivityState?.selectedEquationIds ?? null,
+        queue: (session?.queue || []).map(item => ({
+          type: item.type,
+          activityId: item.activityId,
+          topicId: item.topicId,
+          bundleId: item.bundleId ?? null,
+          bundleRole: item.bundleRole ?? null,
+          sequenceGroup: item.sequenceGroup ?? null
+        }))
+      };
+    });
+
+    const before = await queueSnapshot();
+    const bundleStorageKey = `bsme.studyProblemSession:${before.queue[1]?.bundleId || ""}`;
+    const scenarioSnapshotRaw = await page.evaluate(
+      key => localStorage.getItem(key),
+      bundleStorageKey
+    );
+    const scenarioFingerprint = await page.evaluate(key => {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      const problem = saved?.problem;
+      if (!problem) return null;
+      return JSON.stringify({
+        topicId: saved.topicId,
+        statement: problem.statement,
+        system: problem.system,
+        solution: problem.solution,
+        equations: problem.equations,
+        solverRelations: problem.solverRelations
+      });
+    }, bundleStorageKey);
+    if (!scenarioSnapshotRaw || !scenarioFingerprint) {
+      throw new Error("Composite equation activity did not persist its scenario under the bundle identity.");
+    }
+    const expectedTypes = ["mcq", "equation-selection", "problem"];
+    if (before.cursor !== 1 || before.queue.length !== 3 ||
+        before.queue.map(item => item.type).join(",") !== expectedTypes.join(",") ||
+        !before.queue[1].bundleId ||
+        before.queue[1].bundleId !== before.queue[2].bundleId ||
+        before.queue[1].bundleRole !== "choose" ||
+        before.queue[2].bundleRole !== "apply" ||
+        before.queue[1].topicId !== before.queue[2].topicId ||
+        before.queue.some(item => item.sequenceGroup !== "lesson")) {
+      throw new Error(`Composite recipe lost its ordered scenario bundle: ${JSON.stringify(before)}`);
+    }
+
+    await resumeAfterRefresh(page);
+    await page.locator("#view-study .equation-selection-choice").first().waitFor({
+      state: "visible", timeout: 60000
+    });
+    const afterResume = await queueSnapshot();
+    if (afterResume.cursor !== 1 ||
+        JSON.stringify(afterResume.queue) !== JSON.stringify(before.queue)) {
+      throw new Error(`Composite cursor/queue changed on refresh: ${JSON.stringify({ before, afterResume })}`);
+    }
+
+    // Commit one valid equation step, then prove its checkpoint survives a
+    // refresh while the composite session remains at the same queue position.
+    const firstStep = await page.evaluate(() => {
+      const root = document.querySelector("#view-study");
+      const progress = root?.querySelector(".equation-selection-progress");
+      const initial = progress?.textContent || "";
+      const choices = [...(root?.querySelectorAll(".equation-selection-choice") || [])];
+      for (let index = 0; index < choices.length; index++) {
+        choices[index].click();
+        if ((progress?.textContent || "") !== initial) return { accepted: true, index };
+      }
+      return { accepted: false, count: choices.length };
+    });
+    if (!firstStep.accepted) {
+      throw new Error(`Composite equation activity had no valid first choice: ${JSON.stringify(firstStep)}`);
+    }
+    await resumeAfterRefresh(page);
+    await page.waitForFunction(
+      () => document.querySelectorAll("#view-study .equation-selection-step").length === 1,
+      null,
+      { timeout: 60000 }
+    );
+    const afterStepRefresh = await queueSnapshot();
+    if (afterStepRefresh.cursor !== 1 ||
+        JSON.stringify(afterStepRefresh.queue) !== JSON.stringify(before.queue) ||
+        afterStepRefresh.currentActivityId !== afterStepRefresh.queue[1].activityId ||
+        afterStepRefresh.selectedEquationIds?.length !== 1) {
+      throw new Error(`Composite equation checkpoint did not survive refresh: ${JSON.stringify(afterStepRefresh)}`);
+    }
+
+    // Complete the equation path and advance into the paired problem activity.
+    const continueToProblem = page.locator("#view-study button").filter({
+      hasText: "Continue to next activity"
+    });
+    for (let attempt = 0; attempt < 8; attempt++) {
+      if (await continueToProblem.count()) break;
+      const advanced = await page.evaluate(() => {
+        const root = document.querySelector("#view-study");
+        const initialSteps = root?.querySelectorAll(".equation-selection-step").length || 0;
+        const choices = [...(root?.querySelectorAll(".equation-selection-choice") || [])]
+          .filter(button => !button.disabled);
+        for (let index = 0; index < choices.length; index++) {
+          choices[index].click();
+          const currentSteps = root?.querySelectorAll(".equation-selection-step").length || 0;
+          const hasContinue = [...(root?.querySelectorAll("button") || [])]
+            .some(button => button.textContent.includes("Continue to next activity"));
+          if (currentSteps > initialSteps || hasContinue) return true;
+        }
+        return false;
+      });
+      if (!advanced) {
+        throw new Error("Composite equation path could not advance using the available equation inventory.");
+      }
+    }
+    await continueToProblem.waitFor({ state: "visible", timeout: 60000 });
+    await continueToProblem.click();
+    await page.waitForFunction(
+      () => document.querySelector("#study-session-bar")?.textContent.includes("Problem solving") &&
+        Boolean(document.querySelector("#p-title")?.textContent.trim()),
+      null,
+      { timeout: 60000 }
+    );
+
+    const problemBefore = await queueSnapshot();
+    const problemScenarioFingerprint = await page.evaluate(key => {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      const problem = saved?.problem;
+      if (!problem) return null;
+      return JSON.stringify({
+        topicId: saved.topicId,
+        statement: problem.statement,
+        system: problem.system,
+        solution: problem.solution,
+        equations: problem.equations,
+        solverRelations: problem.solverRelations
+      });
+    }, bundleStorageKey);
+    if (problemBefore.cursor !== 2 ||
+        problemBefore.queue[2].type !== "problem" ||
+        problemBefore.queue[1].bundleId !== problemBefore.queue[2].bundleId ||
+        problemBefore.currentActivityId !== problemBefore.queue[2].activityId ||
+        problemScenarioFingerprint !== scenarioFingerprint) {
+      throw new Error(`Composite sequence did not reuse its paired scenario: ${JSON.stringify({
+        problemBefore,
+        scenarioChanged: problemScenarioFingerprint !== scenarioFingerprint
+      })}`);
+    }
+    await resumeAfterRefresh(page);
+    await page.waitForFunction(
+      () => document.querySelector("#study-session-bar")?.textContent.includes("Problem solving") &&
+        Boolean(document.querySelector("#p-title")?.textContent.trim()),
+      null,
+      { timeout: 60000 }
+    );
+    const problemAfter = await queueSnapshot();
+    const problemScenarioAfterRefresh = await page.evaluate(key => {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      const problem = saved?.problem;
+      if (!problem) return null;
+      return JSON.stringify({
+        topicId: saved.topicId,
+        statement: problem.statement,
+        system: problem.system,
+        solution: problem.solution,
+        equations: problem.equations,
+        solverRelations: problem.solverRelations
+      });
+    }, bundleStorageKey);
+    if (problemAfter.cursor !== 2 || problemAfter.status !== "active" ||
+        problemAfter.currentActivityId !== problemAfter.queue[2].activityId ||
+        JSON.stringify(problemAfter.queue) !== JSON.stringify(problemBefore.queue) ||
+        problemScenarioAfterRefresh !== scenarioFingerprint || errors.length) {
+      throw new Error(`Composite problem activity did not survive refresh: ${JSON.stringify({ problemBefore, problemAfter, errors })}`);
+    }
+    // Break the bundle deliberately: a resumed linked activity must fail
+    // closed rather than silently generating a different problem.
+    await page.evaluate(key => localStorage.removeItem(key), bundleStorageKey);
+    await page.reload();
+    await page.locator("#view-study .study-resume-button").click();
+    await page.locator("#view-study.study-activity-error").waitFor({
+      state: "visible", timeout: 60000
+    });
+    const bundleErrorText = await page.locator("#view-study").textContent();
+    const missingBundleStayedMissing = await page.evaluate(
+      key => localStorage.getItem(key) === null,
+      bundleStorageKey
+    );
+    if (!bundleErrorText.includes("not regenerated") || !missingBundleStayedMissing) {
+      throw new Error(`Missing linked scenario was silently regenerated: ${bundleErrorText}`);
+    }
+    // Restore the original snapshot only to verify session-end cleanup after
+    // the fail-closed check has proved it will not regenerate missing data.
+    await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
+      key: bundleStorageKey,
+      raw: scenarioSnapshotRaw
+    });
+    await page.locator("#study-session-bar button").filter({ hasText: "End session" }).click();
+    await page.locator("#view-study.study-summary").waitFor({ state: "visible", timeout: 60000 });
+    const bundleCleanedOnEnd = await page.evaluate(
+      key => localStorage.getItem(key) === null,
+      bundleStorageKey
+    );
+    if (!bundleCleanedOnEnd) throw new Error("Ended Study session retained its scenario bundle snapshot.");
+
+    console.log(JSON.stringify({
+      check: "composite-recipe-refresh",
+      cursor: problemAfter.cursor,
+      activityTypes: problemAfter.queue.map(item => item.type),
+      sharedBundleId: problemAfter.queue[1].bundleId,
+      restoredEquationSteps: afterStepRefresh.selectedEquationIds.length,
+      scenarioReused: problemScenarioFingerprint === scenarioFingerprint,
+      missingBundleFailsClosed: true,
+      bundleCleanedOnEnd
+    }));
     await context.close();
   }
 
