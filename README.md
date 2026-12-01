@@ -69,7 +69,7 @@ The detailed rules and rationale live in the guides above. When documentation an
 
 ## Instruction continuity
 
-User instructions are durable project requirements, not disposable chat context. Whenever the user gives a new instruction, clarifies an existing one, or repeats a requirement, record it in `conversation.md` on the `ai/operating-system` branch and update the relevant canonical documentation directly on `main`. Do not create a separate documentation branch or documentation-only PR. Carry applicable requirements into the handoff and operating notes of every affected active engineering branch/PR. See [Continuous Improvement and Branch Protocol](docs/continuous-improvement-protocol.md).
+User instructions are durable project requirements, not disposable chat context. Whenever the user gives a new instruction, clarifies an existing one, or repeats a requirement, record it in `conversation.md` on the `ai/operating-system` branch and update the relevant canonical documentation directly on `main`. Do not create a separate product-documentation branch or documentation-only PR; the dedicated AI control-plane branch is the sole exception and is never merged into `main`. Carry applicable requirements into the handoff and operating notes of every affected active engineering branch/PR. See [Continuous Improvement and Branch Protocol](docs/continuous-improvement-protocol.md).
 
 
 ## Long-horizon task board
