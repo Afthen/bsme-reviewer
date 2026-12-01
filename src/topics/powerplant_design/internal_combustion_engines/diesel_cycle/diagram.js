@@ -62,7 +62,7 @@ export function createDieselCycleTvSpatialModel(system = {}) {
   const labelPoints=[
     addPoint("label-state-1",v1,T_1),addPoint("label-state-2",v2,T_2),
     addPoint("label-state-3",v3,T_3),addPoint("label-state-4",v4,T_4),
-    addPoint("label-volume",xMax,0),addPoint("label-temperature",0,yMax)
+    addPoint("label-volume",xMax*0.58,-0.2*T_1),addPoint("label-temperature",0,yMax)
   ];
   entities.unshift(...points);
   entities.push(
@@ -72,7 +72,7 @@ export function createDieselCycleTvSpatialModel(system = {}) {
     {id:"state-2-label",type:"label",at:"label-state-2",offset:[-12,-14],text:"2",anchor:"end"},
     {id:"state-3-label",type:"label",at:"label-state-3",offset:[12,8],text:"3",anchor:"start"},
     {id:"state-4-label",type:"label",at:"label-state-4",offset:[12,12],text:"4",anchor:"start"},
-    {id:"volume-axis-label",type:"label",at:"label-volume",offset:[0,100],text:"Specific volume ratio, v/v₂",anchor:"end"},
+    {id:"volume-axis-label",type:"label",at:"label-volume",offset:[0,0],text:"Specific volume ratio, v/v₂",anchor:"middle"},
     {id:"temperature-axis-label",type:"label",at:"label-temperature",offset:[12,0],text:"T ("+(system._u?.T_1||"K")+")",anchor:"start"}
   );
   return createSpatialModel({
