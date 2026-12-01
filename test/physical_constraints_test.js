@@ -138,7 +138,7 @@ test("equation-level cross-variable inequalities compare mixed units canonically
   const valid = {
     L: 600,
     a: 360,
-    b: 23.9747,
+    b: 24,
     _u: { L: "mm", a: "mm", b: "cm" }
   };
   assert.equal(validateRelationConstraints(valid, spanRelation, SHAFT_RIGIDITY_DEFLECTION_VARS_DB), true);
@@ -162,7 +162,7 @@ test("topic-wide bearing constraints reject impossible givens even outside the s
   const valid = {
     L: 600,
     a: 360,
-    b: 23.9747,
+    b: 24,
     _u: { L: "mm", a: "mm", b: "cm" }
   };
   assert.equal(validateTopicConstraints(valid, shaftRigidityDeflectionTopic, SHAFT_RIGIDITY_DEFLECTION_VARS_DB), true);
