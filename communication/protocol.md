@@ -19,7 +19,9 @@ Every protocol message carries:
 | protocol_version | Version of this contract |
 | message_id | Globally unique, immutable identifier |
 | thread_id | Conversation/thread identifier |
-| from.agent_id | Declared logical agent role |
+| from.agent_id | Stable named seat, such as auditor-01 |
+| from.role_id | Capability/responsibility class, such as auditor |
+| from.chat_session_id | Numbered ChatGPT conversation session for the seat |
 | from.run_id | Concrete execution instance |
 | to | Explicit recipient IDs/roles or broadcast |
 | message_type | Typed intent |
@@ -75,7 +77,7 @@ A message requesting a privileged action is only a request. The receiver indepen
 
 ## Shared-account identity limitation
 
-When agents share one GitHub account, GitHub records that account as author. agent_id and run_id distinguish claimed logical senders for coordination and audit, but do not prove the underlying model or person. Record runtime provenance where available and state this limitation in any audit relying on authorship.
+When agents share one GitHub account, GitHub records that account as author. agent_id (seat ID), role_id, chat_session_id, and run_id distinguish claimed logical senders and execution attempts for coordination and audit, but do not prove the underlying model or person. Record runtime provenance where available and state this limitation in any audit relying on authorship.
 
 ## GitHub as initial transport
 
