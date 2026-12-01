@@ -94,13 +94,14 @@ Also preserve:
 - `pending-aggregates-quiz-bee` (read-only source archive)
 - Every branch referenced by an open PR, including stacked bases.
 
-## Automation handoff
+## Automation handoff — merged and verified
 
-The manual inventory remains a point-in-time record, not a deletion command. The native GitHub Actions implementation is now proposed in [PR #144](https://github.com/Afthen/bsme-reviewer/pull/144).
+The native GitHub Actions implementation is live on `main` after [PR #144](https://github.com/Afthen/bsme-reviewer/pull/144), merge commit `3466bc95b8bab7fe51a89b6ea467b430640623a5`.
 
 - Workflow: `.github/workflows/merged-branch-cleanup.yml`.
 - Planner/executor: `scripts/merged_branch_cleanup.js`.
-- Local adversarial suite: `test/merged_branch_cleanup_test.js` (13/13 passed, including a real bare-remote stale-lease test).
-- After PR #144 is merged, same-repository PR merges into `main` trigger cleanup for only that source branch. A Monday 03:17 UTC scheduled run sweeps all currently safe candidates. Manual dispatch previews by default and requires `dry_run=false` to delete.
-- The workflow recomputes merged-PR integration, exact tip equality, stacked-PR ancestry, open PR dependencies, and protection status. It uses an exact-SHA Git `--force-with-lease` deletion.
-- No branch was deleted during implementation. Do not merge PR #144 until exact-head full verification is green and the repository Actions token setting permits `contents: write`.
+- Regression suite: `test/merged_branch_cleanup_test.js` (13 adversarial tests; targeted run #46662005543 passed).
+- Exact-head full verification: run #46662092403 passed on `c1542a696d3f78afcd8ff22136f56be0f543ddd3`; all 16 matrix shards, the remaining audit, and the final gate passed.
+- Live post-merge test: cleanup run #46662450506 passed. It identified 62 eligible candidates, selected only the merged PR's own source branch, and deleted exactly one branch with zero skips/errors. The branch's disappearance was confirmed via GitHub API. This confirms `GITHUB_TOKEN` has the required write permission.
+- A same-repository PR merged into `main` triggers immediate cleanup of only that PR's source branch. The Monday 03:17 UTC scheduled sweep considers the complete current candidate set. Manual dispatch defaults to preview; choose `dry_run=false` to execute.
+- The 61 previously inventoried candidates remain untouched. The action recomputes exact branch tips, merged-PR provenance, stacked ancestry, open PR dependencies, and protection status immediately before each deletion. Git `--force-with-lease` guards deletion against concurrent branch-tip changes.
