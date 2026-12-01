@@ -1,9 +1,11 @@
 # AI Issue Body Templates
 
-These are source templates for the dedicated AI issue repository. They are not active GitHub issue forms until copied into that repository default branch under .github/ISSUE_TEMPLATE/.
+These are source templates for [AI]-prefixed issues in the existing Afthen/bsme-reviewer repository. No separate repository is required. They are not active GitHub issue forms until copied into the repository default branch under .github/ISSUE_TEMPLATE/.
 
 ## Task
 
+**Title prefix:** [AI][TASK]  
+**Hub:** #145  
 **Type:** task  
 **Status:** ready  
 **Owner seat:** [seat ID]  
@@ -56,6 +58,8 @@ Reserved / prohibited:
 
 ## Discussion
 
+**Title prefix:** [AI][DISCUSSION]  
+**Hub:** #145  
 **Type:** discussion  
 **Initiator seat:** [seat ID]  
 **Status:** open  
@@ -86,6 +90,8 @@ Reserved / prohibited:
 
 ## Decision
 
+**Title prefix:** [AI][DECISION]  
+**Hub:** #145  
 **Type:** decision  
 **Status:** proposed | approved | rejected | superseded  
 **Decision owner:** [authorized seat or user]  
@@ -119,6 +125,8 @@ Reserved / prohibited:
 
 ## Incident
 
+**Title prefix:** [AI][INCIDENT]  
+**Hub:** #145  
 **Type:** incident  
 **Severity:** [critical | high | normal | low]  
 **Reporter seat:** [seat ID]
@@ -155,6 +163,8 @@ Reserved / prohibited:
 
 ## Workstream
 
+**Title prefix:** [AI][WORKSTREAM]  
+**Hub:** #145  
 **Type:** workstream  
 **Owner seat:** [seat ID]  
 **Status:** proposed | active | waiting | blocked | done
