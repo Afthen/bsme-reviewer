@@ -236,6 +236,19 @@ describe("learner equation-choice assessment", () => {
     assert.equal(result.reason, "not_target_relevant");
   });
 
+  test("rejected completed paths do not return internal path or variable details", () => {
+    const result = assessEquationChoice({
+      givens: ["a", "b", "c"], targets: ["y"],
+      selectedEquationIds: ["eq-z-sum", "eq-x-sum"],
+      equationId: "eq-y-product", targetVar: "y", relations
+    });
+    assert.equal(result.valid, false);
+    assert.equal(result.reason, "irrelevant_equation");
+    assert.equal(Object.hasOwn(result, "path"), false);
+    assert.equal(Object.hasOwn(result, "unknownVariables"), false);
+    assert.equal(Object.hasOwn(result, "actualUnknownVariable"), false);
+  });
+
   test("accepts a downstream choice only after its prerequisite has been established", () => {
     const result = assessEquationChoice({
       ...base, selectedEquationIds: ["eq-x-sum"],
