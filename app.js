@@ -33,6 +33,7 @@ import {
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
 import { renderStudySetupView } from "./src/ui/study_setup_view.js";
+import { APP_MODES, loadAppMode, saveAppMode, loadStudySetupSelection, saveStudySetupSelection } from "./src/core/study_preferences.js";
 import { generateUnitConversionExercise } from "./src/core/unit_conversion_activity.js";
 import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
 import { initializeThemeController } from "./src/ui/theme_controller.js";
@@ -42,7 +43,6 @@ import {
 
 const SELECTED_TOPICS_KEY = "bsme.selectedTopicIds";
 const SELECTED_MCQS_KEY = "bsme.selectedMcqIds";
-const APP_MODE_KEY = "bsme.appMode";
 const masteryFor = _topic => {
   const lookup = equation => getDecayedMastery(equation);
   lookup.details = equation => getMasteryDetails(equation);
@@ -120,15 +120,6 @@ function loadSelectedMcqIds() {
   return [];
 }
 
-function loadAppMode() {
-  try {
-    const saved = localStorage.getItem(APP_MODE_KEY);
-    return ["study", "problems", "mcq"].includes(saved) ? saved : "study";
-  } catch (_) {
-    return "study";
-  }
-}
-
 let appMode = loadAppMode();
 let selectedTopicIds = loadSelectedTopicIds();
 let selectedMcqIds = loadSelectedMcqIds();
@@ -140,7 +131,7 @@ let selectionSeq = 0;
 let studyState = null;
 let studyCurrentActivity = null;
 let studyActivePanel = null;
-let studySetupSelection = { recipe: "balanced-mix", rounds: 1 };
+let studySetupSelection = loadStudySetupSelection();
 
 export { TOPIC_MANIFEST, loadTopic };
 
@@ -190,7 +181,11 @@ function renderStudySetup() {
     initialRounds: studySetupSelection.rounds,
     resumeAvailable: studyState?.status === "paused",
     onResume: resumeStudySessionFromStorage,
-    onStart: startStudySession
+    onStart: startStudySession,
+    onSelectionChange: selection => {
+      const saved = saveStudySetupSelection(selection);
+      if (saved.success) studySetupSelection = saved.value;
+    }
   });
   studyActivePanel = "view-study";
   setActivePanel("view-study");
@@ -270,7 +265,8 @@ function resumeStudySessionFromStorage() {
 }
 
 async function startStudySession(selection) {
-  studySetupSelection = { ...selection };
+  const savedSelection = saveStudySetupSelection(selection);
+  if (savedSelection.success) studySetupSelection = savedSelection.value;
   const sessionId = `study-${Date.now().toString(36)}`;
   try {
     const plan = createStudyPlan({
@@ -758,9 +754,10 @@ function updateMcqSidebar(sets) {
 }
 
 function applyAppMode(mode) {
+  if (!APP_MODES.includes(mode)) return;
   if (studyState?.status === "active" && appMode === "study" && mode !== "study") return;
   appMode = mode;
-  try { localStorage.setItem(APP_MODE_KEY, mode); } catch (_) {}
+  saveAppMode(mode);
 
   document.querySelectorAll("#app-mode-switch .mode-switch-btn").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.mode === mode);
