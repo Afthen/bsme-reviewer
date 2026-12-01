@@ -16,17 +16,20 @@ const resolvesAs = (code, key, symbol) => {
   return ast.length === 1 && ast[0].power === 1 && ast[0].prefix === PREFIXES[code].name && ast[0].base === key;
 };
 
-test("Every declared prefix code exists and sits on a non-temperature base", () => {
+test("Every declared prefix code exists and follows the registered SI/customary policy", () => {
   for (const [key, meta] of Object.entries(BASE_UNITS)) {
     if (!meta.prefixes) continue;
-    assert.ok(!meta.dimMap?.Th, `${key}: temperatures take no prefixes`);
     for (const code of meta.prefixes) assert.ok(PREFIXES[code], `${key}: unknown prefix code "${code}"`);
   }
+  assert.ok(BASE_UNITS.Kelvin.prefixes.includes("m"), "kelvin accepts SI submultiples");
+  assert.ok(BASE_UNITS.Celsius.prefixes.includes("m"), "NIST permits prefixes with degree Celsius");
+  assert.equal(BASE_UNITS.Fahrenheit.prefixes, undefined, "Fahrenheit is not an SI-prefixed unit");
+  assert.equal(BASE_UNITS.Rankine.prefixes, undefined, "Rankine is not an SI-prefixed unit");
 });
 
 test("A (prefix, base) pair resolves exactly when the registry lists it", () => {
   for (const [key, meta] of Object.entries(BASE_UNITS)) {
-    if (meta.isDelta || meta.symbol.includes("_") || /[°Δ]/.test(meta.symbol)) continue;
+    if (meta.isDelta || meta.symbol.includes("_")) continue;
     for (const code of Object.keys(PREFIXES)) {
       const listed = !!meta.prefixes?.includes(code);
       assert.equal(resolvesAs(code, key, meta.symbol), listed, `${code}${meta.symbol} (${key}) listed=${listed}`);
@@ -39,8 +42,9 @@ test("Microinch is a registered unit, used for thermal expansion coefficients", 
   assert.ok(Math.abs(getUnitAtomBag("uin").scale - 0.0254e-6) < 1e-15);
 });
 
-test("Non-standard prefixed strings are unknown units", () => {
-  for (const bad of ["ks", "kmin", "kin", "kft", "mhp", "kBtu", "MBtu", "kdeg"]) {
+test("SI-prefixed seconds are valid while non-SI prefixed forms remain rejected", () => {
+  assert.ok(Math.abs(getUnitAtomBag("ks").scale - 1000) < 1e-12);
+  for (const bad of ["kmin", "kin", "kft", "mhp", "kBtu", "MBtu", "kdeg", "m°F"]) {
     assert.equal(getUnitAtomBag(bad).isUnknown, true, `${bad} must be unknown`);
   }
 });

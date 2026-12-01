@@ -53,7 +53,7 @@ test("Unit lookup tables match the legacy first-match linear scans", () => {
       k => !BASE_UNITS[k].isDelta && (k === name || BASE_UNITS[k].symbol === name)
     );
     const prefixed = Object.keys(BASE_UNITS).find(
-      k => !BASE_UNITS[k].isDelta && !BASE_UNITS[k].dimMap?.Th && (k === name || BASE_UNITS[k].symbol === name)
+      k => !BASE_UNITS[k].isDelta && !!BASE_UNITS[k].prefixes?.length && (k === name || BASE_UNITS[k].symbol === name)
     );
     assert.equal(findExactBase(name), exact, `exact lookup for "${name}"`);
     assert.equal(findPrefixedBase(name), prefixed, `prefixed lookup for "${name}"`);

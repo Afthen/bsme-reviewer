@@ -38,6 +38,7 @@ export const PREFIXES = Object.freeze({
 export const PREFIX_SYMBOLS = Object.freeze(
   Object.fromEntries(Object.entries(PREFIXES).map(([symbol, meta]) => [meta.name, symbol]))
 );
+const SI_PREFIX_CODES = Object.freeze(Object.keys(PREFIXES));
 const PREFIX_DISPLAY_SYMBOLS = Object.freeze(
   Object.fromEntries(Object.entries(PREFIXES).map(([symbol, meta]) => [meta.name, meta.symbol || symbol]))
 );
@@ -45,24 +46,25 @@ const PREFIX_CODE_ALIASES = Object.freeze({ "µ": "u", "μ": "u" });
 
 /**
  * SSOT: Unified Base Units and Dimensional Vectors.
- * This prevents "Dimensionless Orphans" by forcing every unit to declare its 7D vector.
+ * This prevents "Dimensionless Orphans" by requiring the complete SI base vector
+ * plus project-semantic dimensions (angle, count, and percentage).
  */
 const RAW_BASE_UNITS = {
-  "gram":           { baseScale: 0.001, symbol: "g", aliases: ["g_m", { token: "kg_m", prefix: "kilo" }], prefixes: "pnumckdMG", dimMap: { M: 1 }, forceCompanion: "gram_force" },
+  "gram":           { baseScale: 0.001, symbol: "g", aliases: ["g_m", { token: "kg_m", prefix: "kilo" }], prefixes: SI_PREFIX_CODES, dimMap: { M: 1 }, forceCompanion: "gram_force" },
   "gram_force":     { baseScale: 0.001 * 9.80665, symbol: "g_f", aliases: ["gf"], texRender: { mode: "subscript-text", symbol: "g", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", forceBridge: { lengthUnit: "meter" } },
   "pound_mass":     { baseScale: 0.45359237, symbol: "lb_m", aliases: [{ token: "lb", dimensions: [DIMENSIONS.MASS, DIMENSIONS.MASS_FLOW, DIMENSIONS.DENSITY, DIMENSIONS.SPECIFIC_ENERGY, DIMENSIONS.SPECIFIC_CONSUMPTION] }, "lbm", { token: "klbm", prefix: "kilo" }, { token: "klb_m", prefix: "kilo" }], prefixes: "k", texRender: { mode: "subscript-text", symbol: "lb", subscript: "m" }, dimMap: { M: 1 }, forceCompanion: "pound_force" },
   "pound_force":    { baseScale: 0.45359237 * 9.80665, symbol: "lb_f", aliases: ["lb", "lbf", { token: "kip", prefix: "kilo" }, { token: "kips", prefix: "kilo" }, { token: "klb", prefix: "kilo" }, { token: "klbf", prefix: "kilo" }, { token: "klb_f", prefix: "kilo" }], prefixes: "k", texRender: { mode: "subscript-text", symbol: "lb", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "pound_mass", forceBridge: { lengthUnit: "foot", alternateLengthUnits: ["inch"] } },
   "grain":          { baseScale: 0.45359237 / 7000, symbol: "gr", aliases: ["grain", "grn"], dimMap: { M: 1 } },
   "kilogram_force": { baseScale: 9.80665, symbol: "kg_f", aliases: ["kgf", "kp"], texRender: { mode: "subscript-text", symbol: "kg", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", massCompanionPrefix: "kilo", forceBridge: { lengthUnit: "meter" } },
-  "newton":         { baseScale: 1.0, symbol: "N", prefixes: "mkMG", dimMap: { M: 1, L: 1, T: -2 }, decompositions: [{ unit: "kg*m/s^2", rank: 3 }] },
+  "newton":         { baseScale: 1.0, symbol: "N", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, L: 1, T: -2 }, decompositions: [{ unit: "kg*m/s^2", rank: 3 }] },
   "dyne":           { baseScale: 1e-5, symbol: "dyn", aliases: ["dyne", "dynes"], dimMap: { M: 1, L: 1, T: -2 } },
   "poundal":        { baseScale: 0.45359237 * 0.3048, symbol: "pdl", aliases: ["poundal", "poundals"], dimMap: { M: 1, L: 1, T: -2 } },
-  "meter":          { baseScale: 1.0, symbol: "m", prefixes: "pnumckdMG", dimMap: { L: 1 } },
-  "second":         { baseScale: 1.0, symbol: "s", prefixes: "munp", dimMap: { T: 1 } },
+  "meter":          { baseScale: 1.0, symbol: "m", prefixes: SI_PREFIX_CODES, dimMap: { L: 1 } },
+  "second":         { baseScale: 1.0, symbol: "s", prefixes: SI_PREFIX_CODES, dimMap: { T: 1 } },
   "percent":        { baseScale: 0.01, symbol: "%", texRender: { mode: "escaped-text" }, dimMap: { Pct: 1 } },
-  "Kelvin":         { baseScale: 1.0, symbol: "K", dimMap: { Th: 1 } },
-  "Celsius":        { baseScale: 1.0, symbol: "°C", aliases: ["C"], texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 273.15, absCompanion: "Kelvin" },
-  "Fahrenheit":     { baseScale: 5/9, symbol: "°F", aliases: ["F"], texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 459.67, absCompanion: "Rankine" },
+  "Kelvin":         { baseScale: 1.0, symbol: "K", prefixes: SI_PREFIX_CODES, dimMap: { Th: 1 } },
+  "Celsius":        { baseScale: 1.0, symbol: "°C", prefixes: SI_PREFIX_CODES, texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 273.15, absCompanion: "Kelvin" },
+  "Fahrenheit":     { baseScale: 5/9, symbol: "°F", texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 459.67, absCompanion: "Rankine" },
   "Rankine":        { baseScale: 5/9, symbol: "°R", aliases: ["R"], texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 } },
   "Btu":            { baseScale: 1055.056, symbol: "Btu", dimMap: { M: 1, L: 2, T: -2 }, decompositions: [
     { unit: "ft-lb_f", when: {
@@ -71,17 +73,17 @@ const RAW_BASE_UNITS = {
     }, rank: 10 },
     { unit: "J", fallback: true, rank: 1 }
   ] },
-  "Joule":          { baseScale: 1.0, symbol: "J", prefixes: "mkMG", dimMap: { M: 1, L: 2, T: -2 }, decompositions: [
+  "Joule":          { baseScale: 1.0, symbol: "J", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, L: 2, T: -2 }, decompositions: [
     { unit: "N*m", sourcePrefix: null, rank: 10 },
     { unit: "kN*m", sourcePrefix: "kilo", rank: 10 },
     { unit: "N*m", fallback: true, rank: 1 }
   ] },
-  "Watt":           { baseScale: 1.0, symbol: "W", prefixes: "mkMG", dimMap: { M: 1, L: 2, T: -3 }, decompositions: [
+  "Watt":           { baseScale: 1.0, symbol: "W", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, L: 2, T: -3 }, decompositions: [
     { unit: "J/s", sourcePrefix: null, rank: 10 },
     { unit: "kJ/s", sourcePrefix: "kilo", rank: 10 },
     { unit: "J/s", fallback: true, rank: 1 }
   ] },
-  "Pascal":         { baseScale: 1.0, symbol: "Pa", prefixes: ["q", "r", "y", "z", "a", "f", "p", "n", "u", "m", "c", "d", "da", "h", "k", "M", "G", "T", "P", "E", "Z", "Y", "R", "Q"], aliases: [{ token: "hectopascal", prefix: "hecto" }, { token: "hectopascals", prefix: "hecto" }], dimMap: { M: 1, L: -1, T: -2 }, decompositions: [
+  "Pascal":         { baseScale: 1.0, symbol: "Pa", prefixes: SI_PREFIX_CODES, aliases: [{ token: "hectopascal", prefix: "hecto" }, { token: "hectopascals", prefix: "hecto" }], dimMap: { M: 1, L: -1, T: -2 }, decompositions: [
     { unit: "N/m^2", sourcePrefix: null, rank: 10 },
     { unit: "kN/m^2", sourcePrefix: "kilo", rank: 10 },
     { unit: "N/mm^2", sourcePrefix: "mega", rank: 10 },
@@ -89,12 +91,12 @@ const RAW_BASE_UNITS = {
     { unit: "N/m^2", fallback: true, rank: 1 }
   ] },
   "teeth":          { baseScale: 1.0, symbol: "teeth", dimMap: { C: 1 }, quantityKind: "tooth-count" },
-  "rad":            { baseScale: 1.0, symbol: "rad", dimMap: { Ang: 1 }, quantityKind: "angular-displacement" },
+  "rad":            { baseScale: 1.0, symbol: "rad", prefixes: SI_PREFIX_CODES, dimMap: { Ang: 1 }, quantityKind: "angular-displacement" },
   "rev":            { baseScale: 2 * Math.PI, symbol: "rev", dimMap: { Ang: 1 }, quantityKind: "cycle-count" },
   "deg":            { baseScale: Math.PI / 180, symbol: "°", aliases: ["deg"], texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Ang: 1 }, quantityKind: "angular-displacement", isDegree: true },
   "minute":         { baseScale: 60.0, symbol: "min", dimMap: { T: 1 } },
   "hour":           { baseScale: 3600.0, symbol: "h", aliases: ["hr"], dimMap: { T: 1 } },
-  "mole":           { baseScale: 1.0, symbol: "mol", prefixes: "k", dimMap: { N: 1 } },
+  "mole":           { baseScale: 1.0, symbol: "mol", prefixes: SI_PREFIX_CODES, dimMap: { N: 1 } },
   "pound_mole":     { baseScale: 453.59237, symbol: "lbmol", dimMap: { N: 1 } },
   "slug":           { baseScale: 14.59390294, symbol: "slug", dimMap: { M: 1 } },
   "inch":           { baseScale: 0.0254, symbol: "in", prefixes: "u", dimMap: { L: 1 } },
@@ -137,7 +139,25 @@ const RAW_BASE_UNITS = {
   // US liquid quart: exactly one quarter of the registered US liquid gallon.
   "quart":           { baseScale: 0.003785411784 / 4, symbol: "qt", aliases: ["quart", "quarts"], dimMap: { L: 3 } },
   "rpm":            { baseScale: (2 * Math.PI) / 60, symbol: "rpm", dimMap: { T: -1 }, quantityKind: "cyclic-frequency", reciprocalBridge: { partnerDimension: { T: 1 } }, decompositions: [{ unit: "rev/min", rank: 3 }] },
-  "hertz":          { baseScale: 2 * Math.PI, symbol: "Hz", prefixes: "kMG", dimMap: { T: -1 }, quantityKind: "cyclic-frequency", reciprocalBridge: { partnerDimension: { T: 1 } } },
+  "hertz":          { baseScale: 2 * Math.PI, symbol: "Hz", prefixes: SI_PREFIX_CODES, dimMap: { T: -1 }, quantityKind: "cyclic-frequency", reciprocalBridge: { partnerDimension: { T: 1 } } },
+  // BIPM SI Brochure 9th ed., version 4.01 (June 2026): SI electrical, magnetic, luminous and radiological units.
+  "ampere":         { baseScale: 1, symbol: "A", aliases: ["amp", "amps"], prefixes: SI_PREFIX_CODES, dimMap: { I: 1 } },
+  "candela":        { baseScale: 1, symbol: "cd", prefixes: SI_PREFIX_CODES, dimMap: { Iv: 1 } },
+  "coulomb":        { baseScale: 1, symbol: "C", prefixes: SI_PREFIX_CODES, dimMap: { I: 1, T: 1 } },
+  "volt":           { baseScale: 1, symbol: "V", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, L: 2, T: -3, I: -1 } },
+  "farad":          { baseScale: 1, symbol: "F", prefixes: SI_PREFIX_CODES, dimMap: { M: -1, L: -2, T: 4, I: 2 } },
+  "ohm":            { baseScale: 1, symbol: "Ω", aliases: ["ohm", "ohms"], prefixes: SI_PREFIX_CODES, texRender: { mode: "raw", symbol: "\\Omega" }, dimMap: { M: 1, L: 2, T: -3, I: -2 } },
+  "siemens":        { baseScale: 1, symbol: "S", aliases: ["mho"], prefixes: SI_PREFIX_CODES, dimMap: { M: -1, L: -2, T: 3, I: 2 } },
+  "weber":          { baseScale: 1, symbol: "Wb", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, L: 2, T: -2, I: -1 } },
+  "tesla":          { baseScale: 1, symbol: "T", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, T: -2, I: -1 } },
+  "henry":          { baseScale: 1, symbol: "H", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, L: 2, T: -2, I: -2 } },
+  "lumen":          { baseScale: 1, symbol: "lm", prefixes: SI_PREFIX_CODES, dimMap: { Iv: 1, Ang: 2 } },
+  "lux":            { baseScale: 1, symbol: "lx", prefixes: SI_PREFIX_CODES, dimMap: { Iv: 1, Ang: 2, L: -2 } },
+  "becquerel":      { baseScale: 1, symbol: "Bq", prefixes: SI_PREFIX_CODES, dimMap: { T: -1 }, quantityKind: "radioactive-activity" },
+  "gray":           { baseScale: 1, symbol: "Gy", prefixes: SI_PREFIX_CODES, dimMap: { L: 2, T: -2 }, quantityKind: "absorbed-dose" },
+  "sievert":        { baseScale: 1, symbol: "Sv", prefixes: SI_PREFIX_CODES, dimMap: { L: 2, T: -2 }, quantityKind: "dose-equivalent" },
+  "katal":          { baseScale: 1, symbol: "kat", prefixes: SI_PREFIX_CODES, dimMap: { N: 1, T: -1 }, quantityKind: "catalytic-activity" },
+  "steradian":      { baseScale: 1, symbol: "sr", prefixes: SI_PREFIX_CODES, dimMap: { Ang: 2 } },
   "cfm":            { baseScale: 0.3048**3 / 60, symbol: "cfm", dimMap: { L: 3, T: -1 }, decompositions: [{ unit: "ft^3/min", rank: 3 }] },
   "gpm":            { baseScale: 0.003785411784 / 60, symbol: "gpm", dimMap: { L: 3, T: -1 }, decompositions: [{ unit: "gal/min", rank: 3 }] }
 };
@@ -156,6 +176,7 @@ for (const [key, meta] of Object.entries(RAW_BASE_UNITS)) {
   BUILT_UNITS[deltaKey] = Object.freeze({
     baseScale: meta.baseScale,
     symbol: `Δ${meta.symbol}`,
+    prefixes: meta.prefixes,
     dimMap: { ...meta.dimMap },
     isDelta: true,
     pointCompanion: key,
@@ -806,14 +827,14 @@ for (const [base, meta] of Object.entries(BASE_UNITS)) {
   if (meta.isDelta) continue;
   for (const name of [base, meta.symbol]) {
     if (!EXACT_BASE_BY_NAME.has(name)) EXACT_BASE_BY_NAME.set(name, base);
-    if (!meta.dimMap?.Th && !PREFIXED_BASE_BY_NAME.has(name)) PREFIXED_BASE_BY_NAME.set(name, base);
+    if (meta.prefixes?.length && !PREFIXED_BASE_BY_NAME.has(name)) PREFIXED_BASE_BY_NAME.set(name, base);
   }
   for (const rawAlias of meta.aliases || []) {
     const alias = typeof rawAlias === "string" ? { token: rawAlias } : rawAlias;
     const entries = ALIASES_BY_NAME.get(alias.token) || [];
     entries.push({ ...alias, base });
     ALIASES_BY_NAME.set(alias.token, entries);
-    if (!meta.dimMap?.Th && !PREFIXED_BASE_BY_NAME.has(alias.token)) PREFIXED_BASE_BY_NAME.set(alias.token, base);
+    if (meta.prefixes?.length && !PREFIXED_BASE_BY_NAME.has(alias.token)) PREFIXED_BASE_BY_NAME.set(alias.token, base);
   }
 }
 
@@ -861,6 +882,8 @@ export function resolveUnitToken(tokenBody, dimension = null) {
 }
 
 export function resolveUnitTokenUncached(tokenBody, dimension = null) {
+  const prefixedDelta = resolvePrefixedDeltaToken(tokenBody, dimension);
+  if (prefixedDelta) return prefixedDelta;
   if (tokenBody.startsWith("Δ")) {
     const point = resolveBaseStem(tokenBody.slice(1), dimension);
     const pointMeta = point && BASE_UNITS[point.base];
@@ -1045,7 +1068,10 @@ export function getUnitAtomBag(uName, dimension = null) {
   if (ast.length === 1 && ast[0].power === 1 && BASE_UNITS[ast[0].base]?.dimMap?.Th) {
     const bMeta = BASE_UNITS[ast[0].base];
     kind = bMeta.isDelta ? "delta" : "point";
-    offset = bMeta.isDelta ? 0 : (bMeta.offset || 0);
+    const prefixCode = ast[0].prefix ? PREFIX_SYMBOLS[ast[0].prefix] : null;
+    const prefixScale = prefixCode ? PREFIXES[prefixCode].scale : 1;
+    // Affine origins stay fixed when a prefix scales the size of the interval.
+    offset = bMeta.isDelta ? 0 : (bMeta.offset || 0) / prefixScale;
     quantityKind = bMeta.isDelta ? "temperature-interval" : "absolute-temperature";
   } else if (isAngularRate) {
     quantityKind = hasCycleAtom ? "cyclic-frequency" : "angular-frequency";

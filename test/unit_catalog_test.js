@@ -194,6 +194,67 @@ test("Boiler horsepower stays explicit and renders as valid TeX instead of becom
   const statement = "BHP = 351.764 \\, $" + tex + "$";
   validateStatementLatex(statement, "boiler horsepower TeX");
 });
+test("The SI base and named derived units cover all seven SI base dimensions", () => {
+  const expected = [
+    ["m", { L: 1 }], ["kg", { M: 1 }], ["s", { T: 1 }], ["A", { I: 1 }],
+    ["K", { Th: 1 }], ["mol", { N: 1 }], ["cd", { Iv: 1 }],
+    ["C", { I: 1, T: 1 }], ["V", { M: 1, L: 2, T: -3, I: -1 }],
+    ["F", { M: -1, L: -2, T: 4, I: 2 }], ["Ω", { M: 1, L: 2, T: -3, I: -2 }],
+    ["S", { M: -1, L: -2, T: 3, I: 2 }], ["Wb", { M: 1, L: 2, T: -2, I: -1 }],
+    ["T", { M: 1, T: -2, I: -1 }], ["H", { M: 1, L: 2, T: -2, I: -2 }],
+    ["sr", { Ang: 2 }], ["lm", { Iv: 1, Ang: 2 }],
+    ["lx", { Iv: 1, Ang: 2, L: -2 }], ["Bq", { T: -1 }],
+    ["Gy", { L: 2, T: -2 }], ["Sv", { L: 2, T: -2 }],
+    ["kat", { N: 1, T: -1 }]
+  ];
+  for (const [unit, dimension] of expected) {
+    const bag = getUnitAtomBag(unit);
+    assert.equal(bag.isUnknown, false, `${unit} must be registered`);
+    assert.ok(isDimEqual(bag.dimMap, dimension), `${unit}: ${JSON.stringify(bag.dimMap)} != ${JSON.stringify(dimension)}`);
+    assert.ok(isRegisteredUnitChoice(unit), `${unit} must be selectable`);
+    near(bag.scale, 1);
+  }
+  assert.equal(getUnitQuantityKind("Bq"), "radioactive-activity");
+  assert.equal(getUnitQuantityKind("Hz"), "cyclic-frequency");
+  assert.equal(getUnitQuantityKind("Gy"), "absorbed-dose");
+  assert.equal(getUnitQuantityKind("Sv"), "dose-equivalent");
+  assert.throws(() => convertUnitValue(1, "Bq", "Hz"), /Incompatible quantity kinds/);
+  assert.throws(() => convertUnitValue(1, "Gy", "Sv"), /Incompatible quantity kinds/);
+  near(convertUnitValue(1, "C", "A*s"), 1);
+  near(convertUnitValue(1, "lm", "cd*sr"), 1);
+  near(convertUnitValue(1, "lx", "lm/m^2"), 1);
+  assert.equal(getUnitAtomBag("C").dimMap.I, 1, "C is coulomb, not a Celsius alias");
+  assert.equal(getUnitAtomBag("F").dimMap.I, 2, "F is farad, not a Fahrenheit alias");
+});
+
+test("SI prefixes cover SI atoms and affine temperature prefixes preserve their origin", () => {
+  near(convertUnitValue(1, "mA", "A"), 1e-3);
+  near(convertUnitValue(1, "kV", "V"), 1e3);
+  near(convertUnitValue(1, "µF", "F"), 1e-6);
+  near(convertUnitValue(1, "mT", "T"), 1e-3);
+  near(convertUnitValue(1, "ks", "s"), 1e3);
+  near(convertUnitValue(1000, "m°C", "°C"), 1);
+  near(convertUnitValue(1000, "m°C", "K"), 274.15);
+  near(convertUnitValue(1000, "mK", "K"), 1);
+  near(convertUnitValue(1000, "mΔ°C", "Δ°C"), 1);
+  near(convertUnitValue(1000, "mΔK", "ΔK"), 1);
+  for (const unit of ["mA", "kV", "µF", "mT", "ks", "m°C", "mK", "mΔ°C", "mΔK"]) {
+    assert.equal(getUnitAtomBag(unit).isUnknown, false, `${unit} must resolve`);
+    assert.ok(isRegisteredUnitChoice(unit), `${unit} must be selectable`);
+  }
+  for (const unit of ["kmin", "kin", "kft", "mhp", "kBtu", "MBtu", "kdeg", "m°F"]) {
+    assert.equal(getUnitAtomBag(unit).isUnknown, true, `${unit} must remain disallowed`);
+  }
+  const current = getCategories().find(category => category.label === "Electric current");
+  const activity = getCategories().find(category => category.label === "Radioactive activity");
+  const dose = getCategories().find(category => category.label === "Absorbed dose");
+  const doseEquivalent = getCategories().find(category => category.label === "Dose equivalent");
+  assert.ok(current?.entries.some(entry => entry.unit === "A"));
+  assert.ok(activity?.entries.some(entry => entry.unit === "Bq"));
+  assert.ok(dose?.entries.some(entry => entry.unit === "Gy"));
+  assert.ok(doseEquivalent?.entries.some(entry => entry.unit === "Sv"));
+});
+
 test("Temperature points convert affinely; point/delta and dimension mismatches are refused", () => {
   const cf = buildConversion("°C", "°F", 100);
   assert.equal(cf.ok, true);
