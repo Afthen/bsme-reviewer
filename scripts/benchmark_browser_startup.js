@@ -5,6 +5,7 @@ import { chromium } from "playwright";
 const PORT = Number(process.env.BROWSER_BENCH_PORT || 4173);
 const URL = `http://127.0.0.1:${PORT}/`;
 const REPETITIONS = Math.max(3, Number(process.env.BROWSER_BENCH_REPETITIONS || 5));
+const INTERACTION_REPETITIONS = Math.max(10, Number(process.env.BROWSER_INTERACTION_REPETITIONS || 10));
 const CPU_THROTTLE = Math.max(1, Number(process.env.BROWSER_BENCH_CPU_THROTTLE || 4));
 
 function percentile(values, p) {
@@ -187,6 +188,184 @@ async function measureViewport(browser, device) {
   return { device: device.name, repetitions: REPETITIONS, cpu_throttle: CPU_THROTTLE, summary, runs };
 }
 
+
+async function measureInteractions(browser, device) {
+  const runs = [];
+  for (let iteration = 0; iteration < INTERACTION_REPETITIONS; iteration++) {
+    const context = await browser.newContext({
+      viewport: device.viewport,
+      deviceScaleFactor: device.deviceScaleFactor,
+      isMobile: device.isMobile,
+      hasTouch: device.hasTouch
+    });
+    const page = await context.newPage();
+    const pageErrors = [];
+    const consoleErrors = [];
+    const failedRequests = [];
+    const httpErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.stack || error.message));
+    page.on("console", message => {
+      if (message.type() === "error") consoleErrors.push(message.text());
+    });
+    page.on("requestfailed", request => {
+      failedRequests.push({ url: request.url(), error: request.failure()?.errorText || "unknown" });
+    });
+    page.on("response", response => {
+      if (response.status() >= 400) httpErrors.push({ url: response.url(), status: response.status() });
+    });
+    const client = await context.newCDPSession(page);
+    await client.send("Emulation.setCPUThrottlingRate", { rate: CPU_THROTTLE });
+    await page.addInitScript(() => {
+      localStorage.setItem("bsme.selectedTopicIds", JSON.stringify(["shafting_rigidity_deflection"]));
+      localStorage.setItem("bsme.appMode", "study");
+    });
+    await page.goto(URL, { waitUntil: "load", timeout: 60000 });
+    await page.waitForFunction(
+      () => performance.getEntriesByName("bsme:app-ready").length > 0,
+      null,
+      { timeout: 60000 }
+    );
+    await page.evaluate(() => {
+      window.__bsmeInteractionLongTasks = [];
+      try {
+        new PerformanceObserver(list => {
+          for (const entry of list.getEntries()) window.__bsmeInteractionLongTasks.push(entry.duration);
+        }).observe({ type: "longtask" });
+      } catch {}
+    });
+
+    const measure = async (action, ready) => {
+      const start = await page.evaluate(() => performance.now());
+      await action();
+      await ready();
+      return Number((await page.evaluate(startTime => performance.now() - startTime, start)).toFixed(2));
+    };
+
+    const problemModeGenerationMs = await measure(
+      () => page.locator('#app-mode-switch [data-mode="problems"]').click(),
+      () => page.waitForFunction(
+        () => document.querySelectorAll("#p-solution-flow .solution-item").length > 0 &&
+          Boolean(document.querySelector("#p-title")?.textContent.trim()),
+        null,
+        { timeout: 60000 }
+      )
+    );
+
+    const answerInput = page.locator("#p-solution-flow .step-ans-input").first();
+    await answerInput.fill("1e100");
+    const answerSubmissionMs = await measure(
+      () => answerInput.press("Enter"),
+      () => page.waitForFunction(() => {
+        const input = document.querySelector("#p-solution-flow .step-ans-input");
+        return input?.classList.contains("state-wrong") ||
+          input?.classList.contains("state-partial") ||
+          input?.classList.contains("state-correct");
+      }, null, { timeout: 60000 })
+    );
+
+    const solutionItems = page.locator("#p-solution-flow .solution-item");
+    if (await solutionItems.count() < 2) {
+      throw new Error("Interaction benchmark topic did not produce two visible solution steps.");
+    }
+    const expandable = solutionItems.nth(1);
+    const summary = expandable.locator(".chevron");
+    if (await expandable.evaluate(element => element.classList.contains("open"))) await summary.click();
+    const solutionRevealMs = await measure(
+      () => summary.click(),
+      () => page.waitForFunction(
+        () => document.querySelectorAll("#p-solution-flow .solution-item")[1]?.classList.contains("open"),
+        null,
+        { timeout: 60000 }
+      )
+    );
+    const solutionCollapseMs = await measure(
+      () => summary.click(),
+      () => page.waitForFunction(
+        () => !document.querySelectorAll("#p-solution-flow .solution-item")[1]?.classList.contains("open"),
+        null,
+        { timeout: 60000 }
+      )
+    );
+
+    const previousStatement = await page.locator("#p-statement").innerText();
+    const problemRegenerationMs = await measure(
+      () => page.locator("#btn-generate-next").click(),
+      () => page.waitForFunction(
+        previous => document.querySelector("#p-statement")?.innerText !== previous,
+        previousStatement,
+        { timeout: 60000 }
+      )
+    );
+
+    await page.locator('#app-mode-switch [data-mode="study"]').click();
+    await page.locator("#view-study .study-start").waitFor({ state: "visible", timeout: 60000 });
+    await page.locator('#view-study [data-recipe="problem-focus"]').click();
+    const statementBeforeStudy = await page.locator("#p-statement").innerText();
+    const studySessionStartMs = await measure(
+      () => page.locator("#view-study .study-start").click(),
+      () => page.waitForFunction(
+        previous => document.querySelectorAll("#p-solution-flow .solution-item").length > 0 &&
+          document.querySelector("#study-session-bar")?.hidden === false &&
+          document.querySelector("#p-statement")?.innerText !== previous,
+        statementBeforeStudy,
+        { timeout: 60000 }
+      )
+    );
+    const studySkipTransitionMs = await measure(
+      () => page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click(),
+      () => page.waitForFunction(
+        () => document.querySelector("#view-study")?.classList.contains("study-summary"),
+        null,
+        { timeout: 60000 }
+      )
+    );
+
+    const longTasks = await page.evaluate(() => window.__bsmeInteractionLongTasks || []);
+    if (pageErrors.length || consoleErrors.length || failedRequests.length || httpErrors.length) {
+      throw new Error(`Interaction benchmark browser errors on ${device.name}, iteration ${iteration + 1}: ${JSON.stringify({ pageErrors, consoleErrors, failedRequests, httpErrors })}`);
+    }
+    runs.push({
+      iteration: iteration + 1,
+      problem_mode_generation_ms: problemModeGenerationMs,
+      answer_submission_feedback_ms: answerSubmissionMs,
+      solution_reveal_ms: solutionRevealMs,
+      solution_collapse_ms: solutionCollapseMs,
+      problem_regeneration_ms: problemRegenerationMs,
+      study_session_start_ms: studySessionStartMs,
+      study_skip_transition_ms: studySkipTransitionMs,
+      long_task_count: longTasks.length,
+      long_task_total_ms: Number(longTasks.reduce((sum, value) => sum + value, 0).toFixed(2)),
+      long_task_max_ms: Number(Math.max(0, ...longTasks).toFixed(2))
+    });
+    await context.close();
+  }
+
+  const metricKeys = [
+    "problem_mode_generation_ms",
+    "answer_submission_feedback_ms",
+    "solution_reveal_ms",
+    "solution_collapse_ms",
+    "problem_regeneration_ms",
+    "study_session_start_ms",
+    "study_skip_transition_ms",
+    "long_task_total_ms",
+    "long_task_max_ms"
+  ];
+  const summary = Object.fromEntries(metricKeys.map(key => [
+    key,
+    summarize(runs.map(run => run[key]).filter(Number.isFinite))
+  ]));
+  summary.long_task_count = summarize(runs.map(run => run.long_task_count));
+  return {
+    device: device.name,
+    repetitions: INTERACTION_REPETITIONS,
+    cpu_throttle: CPU_THROTTLE,
+    topic_id: "shafting_rigidity_deflection",
+    summary,
+    runs
+  };
+}
+
 const server = spawn("python3", ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
   stdio: "ignore"
 });
@@ -197,26 +376,31 @@ try {
     headless: true,
     args: ["--no-sandbox", "--disable-dev-shm-usage", "--enable-precise-memory-info"]
   });
+  const devices = [
+    {
+      name: "desktop-1365x900",
+      viewport: { width: 1365, height: 900 },
+      deviceScaleFactor: 1,
+      isMobile: false,
+      hasTouch: false
+    },
+    {
+      name: "mobile-390x844",
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      isMobile: true,
+      hasTouch: true
+    }
+  ];
+  const startupDevices = await Promise.all(devices.map(device => measureViewport(browser, device)));
+  const interactionDevices = [];
+  for (const device of devices) interactionDevices.push(await measureInteractions(browser, device));
   const report = {
     generated_at: new Date().toISOString(),
     url: URL,
     environment: "GitHub Actions Linux runner; Chromium; CPU-throttled",
-    devices: await Promise.all([
-      measureViewport(browser, {
-        name: "desktop-1365x900",
-        viewport: { width: 1365, height: 900 },
-        deviceScaleFactor: 1,
-        isMobile: false,
-        hasTouch: false
-      }),
-      measureViewport(browser, {
-        name: "mobile-390x844",
-        viewport: { width: 390, height: 844 },
-        deviceScaleFactor: 1,
-        isMobile: true,
-        hasTouch: true
-      })
-    ])
+    devices: startupDevices,
+    interaction_devices: interactionDevices
   };
   process.stdout.write(`${JSON.stringify(report, null, 2)}\\n`);
   await import("node:fs/promises").then(fs =>
