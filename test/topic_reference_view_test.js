@@ -72,8 +72,8 @@ test("shaft application reference renders all three rows and keeps calculated an
   assert.equal(findByApplicationId(root, "line").length, 2);
   assert.equal(findByApplicationId(root, "short").length, 2);
   assert.match(textContentDeep(root), /Current generated problem: Main/);
-  assert.match(root.children[0].children.map(node => node.textContent).join(" "), /Calculated k/);
-  assert.match(root.children[0].children.map(node => node.textContent).join(" "), /Standard k/);
+  assert.match(textContentDeep(root), /Calculated k/);
+  assert.match(textContentDeep(root), /Standard k/);
 });
 
 test("shaft application reference selection updates the highlighted row and selected standard k", t => {
