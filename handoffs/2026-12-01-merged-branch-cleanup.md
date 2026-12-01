@@ -1,6 +1,6 @@
 # Merged Branch Cleanup Inventory — 2026-12-01
 
-**Snapshot:** main `958e111dd2316fa53d7b7a99d9c79b0e5f9af0de`; 108 remote branches; 12 open PRs.
+**Snapshot:** main `00951ec108960469b9d9df7340cc7d7e2f37cf18`; 109 remote branches; 12 open PRs.
 
 ## Cleanup rule
 
@@ -8,7 +8,7 @@ Follow the shared `docs/development.md` merged-branch cleanup rule on `main`: pr
 
 ## Candidate branches
 
-The following 60 branches passed the inventory filters at the snapshot above:
+The following 61 branches passed the inventory filters at the snapshot above:
 - They are source branches of merged PRs.
 - Their current remote tip exactly matches the corresponding merged PR head SHA.
 - None is currently referenced as the head or base of an open PR.
@@ -18,6 +18,7 @@ Re-fetch branch refs and open PRs immediately before deletion; this is a point-i
 
 | Merged PR | Branch |
 |---:|---|
+| #143 | `docs/move-meta-development-to-ai-control-plane` |
 | #142 | `chore/remove-ai-policy-workflow` |
 | #141 | `protect/reject-ai-control-plane-pr` |
 | #130 | `fix/ci-034-mobile-enter-submit` |
