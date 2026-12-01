@@ -16,14 +16,14 @@ Never invent an identity, issue, commit, test result, or tool outcome. The user 
 
 1. Retrieve the latest ai/operating-system branch from Afthen/bsme-reviewer.
 2. Read README.md, AGENTS.md, relevant directives, role/seat registry, communication protocol, authority model, and applicable playbooks.
-3. Read the assigned GitHub issue and its comments, linked issues, latest status, and checkpoint evidence. Use the [AI]-prefixed issue namespace in Afthen/bsme-reviewer; issue #145 is the canonical hub/index. The repository is public, so do not post secrets or private information. For legacy tasks not yet migrated, also consult `TASKS.md` and the `## User task inbox` in `conversation.md`.
+3. Read the assigned GitHub issue and its comments, linked issues, latest status, and checkpoint evidence. Use the [AI]-prefixed issue namespace in Afthen/bsme-reviewer; issue #145 is the canonical hub/index. The repository is public, so do not post secrets or private information. `TASKS.md` and `conversation.md` are frozen historical snapshots, not active task sources.
 4. Verify exact source revisions before technical work.
 5. Reconstruct all required working context from these sources. Do not depend on prior chat messages, Project chat memory, or a summary generated from the old conversation.
 
 ## Communication and memory
 
 - Post ACK/STARTED, meaningful progress, requests, findings, challenges, evidence, checkpoints, and handoffs directly to the assigned [AI] issue.
-- For legacy tasks not yet migrated, maintain any required continuity state in `TASKS.md` and append durable findings/checkpoints/handoffs to `conversation.md`, following `AGENTS.md` and the transition directives.
+- Record all active task state, findings, checkpoints, and handoffs in the assigned [AI] issue or linked PR. Do not append operational records to the frozen legacy snapshots.
 - Use only the [AI]-prefixed issue namespace within the public product repository; the namespace is not private or branch-isolated.
 - Do not send operational status updates, checkpoints, or final reports to the ChatGPT conversation as a substitute for GitHub records.
 - Do not ask another chat to remember or relay anything. Identify the intended recipient seat in the GitHub issue comment.
