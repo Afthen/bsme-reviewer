@@ -1608,3 +1608,11 @@ Continue the unified-study architecture design before the whole-app optimization
 - Fixed locked-reason classification: a relation whose relevant output is already known is `no_new_variable`; unresolved prerequisites on a valid route are `prerequisite_not_determined`; unrelated outputs are `not_on_target_path`.
 - Added adversarial tests: a valid two-step route must remain available alongside a one-step alternative, and a circular detour must not contaminate the target closure even though its variables are reachable through the valid route.
 - PR #131 exact head `4af1749b474666c3a5a3fcfa0df7ff65e3c0cc2a`; targeted CI run #46597564359 passed **264 tests, 0 failures**. PR #131 is ready for review but remains stacked. It must not be merged independently; retarget after parent #128 is resolved, then rerun browser acceptance for CI-035/CI-033.
+
+
+## CI-033 unit catalog follow-ups — 2026-12-01
+
+- Reviewed PR #127 at exact head `9ca18ddba372179341545e778bbee65e04b04aab`; the pressure-only work is still a milestone, not full engineering coverage. The original targeted run exposed three unit-catalog failures.
+- Opened stacked PR #132 (`fix/ci-033-answer-unit-semantics`) without changing PR #127's branch. It retains the registry's existing `kΔK` temperature-interval prefix spelling (the earlier generic-invalid list was stale), filters alternate-unit candidates by the target unit's resolved dimension map, removes the arbitrary 512 compound-ratio candidate cutoff and caches candidate sets, and clarifies explicit percent-vs-force rejection versus a valid hN alternate. Targeted CI passed.
+- Opened stacked PR #133 (`docs/ci-033-engineering-unit-inventory`) without changing PR #127's branch. It adds a 33-row source-backed quantity-family matrix and implementation audit checklist, links it from `docs/units-and-formulas.md`, and distinguishes linear, affine, logarithmic, contextual, empirical, and designation-only representations. Documentation-targeted CI passed.
+- Both follow-ups are ready for review but must remain stacked until PR #127 is resolved. The source matrix is a coverage target, not a claim that all units are implemented. CI-035 still blocks the composite browser acceptance; no branch was merged.
