@@ -40,6 +40,7 @@ async function createStudyPage() {
   await page.evaluate(({ topicId: topic, bankId: bank }) => {
     localStorage.clear();
     localStorage.setItem("bsme.selectedTopicIds", JSON.stringify([topic]));
+    localStorage.setItem("bsme.studyTopicIds", JSON.stringify([topic]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
     localStorage.setItem("bsme.appMode", "study");
   }, { topicId, bankId: mcqBankId });
@@ -103,6 +104,42 @@ try {
     }
     if (errors.length) throw new Error(`Study setup page errors: ${JSON.stringify(errors)}`);
     console.log(JSON.stringify({ check: "study-setup-refresh", selected, rounds }));
+    await context.close();
+  }
+
+  // Study topic tags persist independently from the Topics & Mastery review selection.
+  {
+    const { context, page, errors } = await createStudyPage();
+    const shaftTag = page.locator('#study-topic-selector [data-topic-id="shafting_rigidity_deflection"]');
+    const bevelTag = page.locator('#study-topic-selector [data-topic-id="bevel_gears"]');
+    await shaftTag.waitFor({ state: "visible", timeout: 30000 });
+    if (await shaftTag.getAttribute("aria-pressed") !== "true") {
+      throw new Error("Study topic tag did not restore its initial selected state.");
+    }
+    await shaftTag.click();
+    await bevelTag.click();
+    const before = await page.evaluate(() => ({
+      study: JSON.parse(localStorage.getItem("bsme.studyTopicIds") || "[]"),
+      review: JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]")
+    }));
+    if (JSON.stringify(before.study) !== JSON.stringify(["bevel_gears"]) ||
+        JSON.stringify(before.review) !== JSON.stringify(["shafting_rigidity_deflection"])) {
+      throw new Error("Study topic tags changed the wrong scope: " + JSON.stringify(before));
+    }
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const after = await page.evaluate(() => ({
+      study: JSON.parse(localStorage.getItem("bsme.studyTopicIds") || "[]"),
+      review: JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]"),
+      shaftPressed: document.querySelector('#study-topic-selector [data-topic-id="shafting_rigidity_deflection"]')?.getAttribute("aria-pressed"),
+      bevelPressed: document.querySelector('#study-topic-selector [data-topic-id="bevel_gears"]')?.getAttribute("aria-pressed")
+    }));
+    if (JSON.stringify(after.study) !== JSON.stringify(["bevel_gears"]) ||
+        JSON.stringify(after.review) !== JSON.stringify(["shafting_rigidity_deflection"]) ||
+        after.shaftPressed !== "false" || after.bevelPressed !== "true" || errors.length) {
+      throw new Error("Study topic scope did not persist independently: " + JSON.stringify({ after, errors }));
+    }
+    console.log(JSON.stringify({ check: "study-topic-tags-refresh", after }));
     await context.close();
   }
 
