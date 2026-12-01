@@ -49,9 +49,9 @@ An agent may initiate a proposal or request directly. The dispatcher routes it; 
 
 ## Identity and provenance
 
-A logical agent ID identifies a role/profile. A run ID identifies one concrete execution. Messages and artifacts record both where applicable, plus parent run, model/runtime, tool context, timestamps, and source revisions.
+A role_id identifies a capability/responsibility class (for example, auditor). An agent_id identifies a stable named seat (for example, auditor-01). A chat_session_id identifies one numbered ChatGPT conversation session used by that seat. A run_id identifies one bounded execution attempt. Messages and artifacts record these identities where applicable, plus parent run, model/runtime, tool context, timestamps, and source revisions.
 
-GitHub's shared account identity is not proof of which logical agent authored a message. Agent ID is a declared protocol identity, not cryptographic authentication. A trusted dispatcher can attest that a message passed through it, but cannot prove which underlying model generated content when credentials and runtime are shared.
+GitHub's shared account identity is not proof of which logical seat authored a message. Agent ID is a declared seat identity, not cryptographic authentication. A trusted dispatcher can attest that a message passed through it, but cannot prove which underlying model generated content when credentials and runtime are shared.
 
 ## Organizational invariants
 
