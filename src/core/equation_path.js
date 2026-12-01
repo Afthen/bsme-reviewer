@@ -62,7 +62,7 @@ export function buildEquationSelectionExercise(problem) {
     throw new TypeError("The generated problem must expose an explicit terminal goal outside its givens.");
   }
   const systemMode = problem.system?.sys || null;
-  return {
+  const exercise = {
     topicId: problem.topicId,
     systemMode,
     givens: [...problem.givens],
@@ -70,6 +70,11 @@ export function buildEquationSelectionExercise(problem) {
     relations: getEquationSelectionCandidates(problem.solverRelations, systemMode, problem.varsDb),
     varsDb: problem.varsDb
   };
+  const frontier = getEquationSelectionFrontier(exercise);
+  if (!frontier.validPrefix || !frontier.targetReachable) {
+    throw new TypeError("The generated problem target has no valid isolatable derivation path from its givens.");
+  }
+  return exercise;
 }
 
 /**
@@ -80,6 +85,59 @@ export function buildEquationSelectionExercise(problem) {
  * only relations that (a) derive exactly one currently unknown variable and
  * (b) derive a variable in that target closure. This keeps unrelated but
  * locally applicable equations from becoming dead-end choices.
+ */
+function buildReachableDerivationIndex({ givens = [], relations = [], systemMode = null, varsDb = {} } = {}) {
+  const depths = new Map([...new Set(Array.isArray(givens) ? givens : [])].map(variable => [variable, 0]));
+  const producers = new Map();
+  const relationList = Array.isArray(relations) ? relations : [];
+  let changed = true;
+
+  while (changed) {
+    changed = false;
+    for (const relation of relationList) {
+      const active = activeRelation(relation, systemMode);
+      if (!relation?.id || relation.solverCapable === false || relation.mastery === false ||
+          active.nodes.length < 2 || !active.baseFormula) continue;
+
+      for (const outputVariable of active.nodes) {
+        if (!canIsolate(active.baseFormula, outputVariable, varsDb)) continue;
+        const inputVariables = active.nodes.filter(variable => variable !== outputVariable);
+        if (!inputVariables.every(variable => depths.has(variable))) continue;
+
+        const candidateDepth = 1 + Math.max(...inputVariables.map(variable => depths.get(variable)));
+        const existingDepth = depths.get(outputVariable);
+        const producer = {
+          equationId: relation.id,
+          outputVariable,
+          inputVariables,
+          depth: candidateDepth
+        };
+
+        if (existingDepth === undefined || candidateDepth < existingDepth) {
+          depths.set(outputVariable, candidateDepth);
+          producers.set(outputVariable, [producer]);
+          changed = true;
+        } else if (candidateDepth === existingDepth) {
+          const alternatives = producers.get(outputVariable) || [];
+          if (!alternatives.some(item => item.equationId === relation.id)) {
+            alternatives.push(producer);
+            producers.set(outputVariable, alternatives);
+          }
+        }
+      }
+    }
+  }
+
+  return { depths, producers };
+}
+
+/**
+ * Return the target-rooted, currently applicable frontier of a derivation DAG.
+ *
+ * First compute variables that are actually reachable from the current known
+ * state. Then trace backward from each requested target through the shortest
+ * acyclic producers. This prevents a locally applicable equation from
+ * becoming "relevant" merely because it shares a variable with a prerequisite.
  */
 export function getEquationSelectionFrontier({
   givens = [],
@@ -96,6 +154,7 @@ export function getEquationSelectionFrontier({
   if (path.status !== "incomplete" && path.status !== "complete") {
     return {
       validPrefix: false,
+      targetReachable: false,
       knownVariables: [...(Array.isArray(givens) ? givens : [])],
       requiredVariables: [],
       availableEquationIds: [],
@@ -105,6 +164,7 @@ export function getEquationSelectionFrontier({
   if (path.complete) {
     return {
       validPrefix: true,
+      targetReachable: true,
       knownVariables: [...path.knownVariables],
       requiredVariables: [...new Set(targetList)],
       availableEquationIds: [],
@@ -113,57 +173,58 @@ export function getEquationSelectionFrontier({
   }
 
   const known = new Set(path.knownVariables);
-  const needed = new Set(targetList);
-  const relationList = Array.isArray(relations) ? relations : [];
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const relation of relationList) {
-      const active = activeRelation(relation, systemMode);
-      if (!relation?.id || relation.solverCapable === false || relation.mastery === false ||
-          active.nodes.length < 2 || !active.baseFormula) continue;
-      for (const output of active.nodes) {
-        if (known.has(output) || !needed.has(output) ||
-            !canIsolate(active.baseFormula, output, varsDb)) continue;
-        for (const input of active.nodes) {
-          if (input !== output && !needed.has(input)) {
-            needed.add(input);
-            changed = true;
-          }
-        }
-      }
+  const derivations = buildReachableDerivationIndex({
+    givens: [...known], relations, systemMode, varsDb
+  });
+  const targetReachable = targetList.every(target => derivations.depths.has(target));
+  const requiredVariables = new Set();
+  const relevantProducerIds = new Set();
+  const traced = new Set();
+
+  const traceRequired = variable => {
+    if (traced.has(variable)) return;
+    traced.add(variable);
+    requiredVariables.add(variable);
+    if (known.has(variable)) return;
+    for (const producer of derivations.producers.get(variable) || []) {
+      relevantProducerIds.add(producer.equationId);
+      producer.inputVariables.forEach(traceRequired);
     }
-  }
+  };
+  targetList.forEach(traceRequired);
 
   const selected = new Set(selectedEquationIds);
   const availableEquationIds = [];
   const lockedReasons = {};
-  for (const relation of relationList) {
+  for (const relation of Array.isArray(relations) ? relations : []) {
     if (!relation?.id || selected.has(relation.id)) continue;
-    const active = activeRelation(relation, systemMode);
-    const unknown = active.nodes.filter(node => !known.has(node));
-    if (unknown.length === 1 && needed.has(unknown[0]) &&
-        relation.solverCapable !== false && relation.mastery !== false &&
-        canIsolate(active.baseFormula, unknown[0], varsDb)) {
+    const relevantProducers = [...derivations.producers.values()]
+      .flat()
+      .filter(producer => producer.equationId === relation.id &&
+        requiredVariables.has(producer.outputVariable));
+    const applicable = relevantProducers.some(producer =>
+      !known.has(producer.outputVariable) &&
+      producer.inputVariables.every(variable => known.has(variable))
+    );
+
+    if (applicable) {
       availableEquationIds.push(relation.id);
     } else {
-      lockedReasons[relation.id] = unknown.length > 1
+      lockedReasons[relation.id] = relevantProducerIds.has(relation.id)
         ? "prerequisite_not_determined"
-        : unknown.length === 0
-          ? "no_new_variable"
-          : "not_on_target_path";
+        : "not_on_target_path";
     }
   }
 
   return {
     validPrefix: true,
+    targetReachable,
     knownVariables: [...known],
-    requiredVariables: [...needed],
+    requiredVariables: [...requiredVariables],
     availableEquationIds,
     lockedReasons
   };
 }
-
 /**
  * Assess one learner-proposed equation/output-variable pair.
  *
