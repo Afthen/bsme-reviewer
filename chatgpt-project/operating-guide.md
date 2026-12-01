@@ -66,7 +66,11 @@ The agent must rebuild its working state from GitHub, not by summarizing the old
 
 Alternatively, create a fresh chat for the same seat with a new run ID. Both approaches are valid because chat history is not the system of record.
 
-## Independence and parallel seats\n\nFollow [the collective collaboration policy](../directives/collective-collaboration.md). Parallel implementation uses isolated branches/worktrees, immutable base SHAs, and exclusive non-overlapping writable path leases recorded in issues. Disjoint work may proceed concurrently; overlapping edits are serialized or deliberately partitioned. Never share a mutable worktree or branch. Re-check write ownership before editing and verify changed-path overlap and mergeability before integration.\n\n
+## Independence and parallel seats
+
+Follow [the collective collaboration policy](../directives/collective-collaboration.md). Parallel implementation uses isolated branches/worktrees, immutable base SHAs, and exclusive non-overlapping writable path leases recorded in issues. Disjoint work may proceed concurrently; overlapping edits are serialized or deliberately partitioned. Never share a mutable worktree or branch. Re-check write ownership before editing and verify changed-path overlap and mergeability before integration.
+
+
 
 Project chats may reference other chats in the same Project. Do not assume a chat is isolated merely because it is a separate conversation.
 
