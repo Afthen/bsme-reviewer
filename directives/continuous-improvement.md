@@ -1,13 +1,13 @@
 # Continuous Improvement and Issue-Based Continuity
 
-This directive governs autonomous agent-seat behavior across ChatGPT Project chats and GitHub issue threads. Repository branching, CI, testing, and cleanup procedures remain in the canonical playbooks.
+This directive governs autonomous agent-context behavior across ChatGPT Project chats and GitHub issue threads. Repository branching, CI, testing, and cleanup procedures remain in the canonical playbooks.
 
 ## Canonical operating surfaces
 
 - The root README.md on ai/operating-system is the human-facing dashboard and entry point.
-- The ChatGPT Project is the user-operated workspace containing multiple named agent chats.
+- The ChatGPT Project is the user-operated workspace containing disposable agent chats; no named seats or roles are required.
 - The existing Afthen/bsme-reviewer repository Issues system is the canonical location for active assignments, discussions, inter-agent messages, checkpoints, findings, and handoffs. Every AI issue title begins with [AI]; issue #145 is the hub/index.
-- This branch remains the canonical location for stable operating policies, role definitions, schemas, decisions, and meta-development playbooks.
+- This branch remains the canonical location for stable operating policies, optional identity/capability provenance schemas, decisions, and meta-development playbooks.
 - Product code, tests, and product-domain references remain on main and product implementation branches.
 
 The in-repository AI issue hub is provisioned at https://github.com/Afthen/bsme-reviewer/issues/145. The repository is public; AI issues and comments are public and are not isolated from product issues. GitHub Issues are repository-scoped, not branch-scoped. TASKS.md and conversation.md are frozen legacy snapshots: they are not active task or communication surfaces and must not receive new operational records. Preserve them until the remaining open product PR portfolio is resolved; then retire them in a dedicated change after migrating any still-active state.
@@ -29,8 +29,10 @@ At every resumed agent session:
 2. Read AGENTS.md, applicable directives, identity/run contracts, communication protocol, authority model, and relevant playbooks.
 3. Read the selected or assigned issue and linked dependencies. Confirm current contributors (or unclaimed state), current state, scope, acceptance criteria, and latest checkpoint.
 4. Verify current source revisions and relevant repository state before making technical claims or edits.
-5. Post an ACK/STARTED comment to the relevant [AI] issue with agent_id, run_id, and objective; role, seat, and chat metadata are optional. The issue hub is already authorized and provisioned; do not route active work to the frozen legacy files.
+5. Post a STATUS message with `Work state: started` to the relevant [AI] issue, using the canonical message envelope in `communication/issue-comment-template.md`; role, seat, and chat metadata are optional. Do not use STARTED as a message type.
 6. Continue only within the explicit task and authority contract.
+
+If no actionable child issue is supplied, use #145 only as an index to discover open [AI] issues; never treat the hub itself as an assignment. If no suitable assigned work is actionable, select a bounded task under the default adversarial-work rule below and create its issue before implementation. If the assigned issue or hub cannot be accessed, stop issue-dependent work; do not fall back to chat history, frozen legacy files, or another transport.
 
 Use the assigned `[AI]` issue and linked dependencies as the primary task intake. Do not use `TASKS.md` or `conversation.md` as an active inbox or task board.
 
@@ -68,7 +70,7 @@ Do not create work merely to appear active. Every task needs an objective, depen
 - Give each concurrent run an issue, immutable base SHA, isolated branch/worktree, declared writable paths with an exclusive issue-level lease, dependencies, and handoff destination. Role labels are optional metadata, not exclusive ownership.
 - Independent auditors may read the same target but must not contaminate blind reports.
 - Concurrent implementation requires disjoint writable paths and isolated worktrees/branches. Overlapping edits are serialized or explicitly partitioned; no concurrent writes to one path or branch are permitted.
-- Any suitable seat may coordinate synthesis and safe integration; any agent may coordinate temporarily; no named coordinator or permanent owner is required.
+- Any suitable agent context may coordinate synthesis and safe integration temporarily; no named coordinator, seat, or permanent owner is required.
 
 ## Dashboard maintenance
 
