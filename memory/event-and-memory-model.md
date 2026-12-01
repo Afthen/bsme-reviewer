@@ -76,7 +76,7 @@ The root `README.md` is a manually refreshed human dashboard. Its status claims 
 
 1. Read current operating instructions, required directives, and authority policy from `ai/operating-system`.
 2. Read the README dashboard and verify its relevant claims against the configured issue hub; do not treat the dashboard as live state.
-3. Load the assigned `[AI]` issue, its latest comments/checkpoints, and linked dependencies in `Afthen/bsme-reviewer`. If the issue hub is unavailable, follow the explicitly documented transition fallback; do not silently use frozen legacy snapshots as an active inbox.
+3. Load the assigned `[AI]` issue, its latest comments/checkpoints, and linked dependencies in `Afthen/bsme-reviewer`. If the issue hub is inaccessible, do not fall back to frozen legacy files, ChatGPT chat history, or another transport. Stop issue-dependent execution until the authorized GitHub issue channel is available again.
 4. Load the most recent linked handoff/checkpoint, if one exists.
 5. Retrieve relevant decisions and invariants from the issue record and canonical control-plane documents.
 6. Inspect referenced source revisions before relying on old technical findings.
