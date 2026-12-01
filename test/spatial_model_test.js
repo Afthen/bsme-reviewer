@@ -22,6 +22,8 @@ import { createCombustionSpatialModel } from "../src/topics/powerplant_design/fu
 import { createCombustionSystem } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/system.js";
 import { createWindPowerSpatialModel } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/diagram.js";
 import { createWindPowerSystem } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js";
+import { createChimneySpatialModel } from "../src/topics/powerplant_design/steam_power_plants/chimney/diagram.js";
+import { createChimneySystem } from "../src/topics/powerplant_design/steam_power_plants/chimney/system.js";
 
 test("spatial model validates referenced geometry and immutable source data",()=>{
   const input={id:"line",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
@@ -538,5 +540,18 @@ test("wind-turbine schematic connects rotor, drivetrain, generator, and electric
     assert.ok(model.entities.some(e=>e.id==="electric-export"&&e.type==="arrow"));
     assert.match(model.note,/not to scale/);
     assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
+  }
+});
+
+test("chimney schematic distinguishes boiler flue entry, hot-gas rise, and available natural draft", () => {
+  for (const sys of ["SI","US"]) {
+    const system=createChimneySystem({sys});
+    const model=createChimneySpatialModel(system);
+    assert.equal(validateSpatialModel(model),true);
+    assert.ok(model.entities.some(e=>e.id==="chimney-stack"&&e.type==="polygon"));
+    assert.ok(model.entities.some(e=>e.id==="rising-gas"&&e.type==="arrow"));
+    assert.ok(model.entities.some(e=>e.id==="draft-name"&&e.type==="label"&&e.text.includes("Available draft")));
+    assert.match(model.note,/density difference/);
+    assert.ok(projectSpatialModel(model,{width:720,height:360}).scale>0);
   }
 });

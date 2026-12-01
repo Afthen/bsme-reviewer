@@ -43,6 +43,8 @@ import {createCombustionSpatialModel} from "../src/topics/powerplant_design/fuel
 import {createCombustionSystem} from "../src/topics/powerplant_design/fuel_and_combustion/combustion/system.js";
 import {createWindPowerSpatialModel} from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/diagram.js";
 import {createWindPowerSystem} from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js";
+import {createChimneySpatialModel} from "../src/topics/powerplant_design/steam_power_plants/chimney/diagram.js";
+import {createChimneySystem} from "../src/topics/powerplant_design/steam_power_plants/chimney/system.js";
 const root=document.getElementById("scenes"),base=createShaftRigidityDeflectionSystem({sys:"SI"});
 const sceneWidth=()=>Math.max(1,root.clientWidth>=936?(root.clientWidth-16)/2-58:root.clientWidth-58);
 const variants=[["Load at 30% span",.3],["Load at midspan",.5],["Load at 72% span",.72]];
@@ -178,6 +180,14 @@ for (const [title,model] of [
   const meta=document.createElement("div");meta.className="meta";meta.textContent="Powerplant Design · renewable power";
   card.append(heading,meta);root.append(card);
   card.append(renderSpatialModel(createWindPowerSpatialModel(system),{width:sceneWidth(),height:340,padding:34}));
+}
+{
+  const system=createChimneySystem({sys:"SI"});
+  const card=document.createElement("article");card.className="scene-card";
+  const heading=document.createElement("h2");heading.textContent="Natural-draft chimney";
+  const meta=document.createElement("div");meta.className="meta";meta.textContent="Powerplant Design · steam power plants";
+  card.append(heading,meta);root.append(card);
+  card.append(renderSpatialModel(createChimneySpatialModel(system),{width:sceneWidth(),height:360,padding:34}));
 }
 document.documentElement.dataset.spatialReady="true";
 </script></body></html>

@@ -72,7 +72,8 @@ try{
       {name:"closed-feedwater",topicId:"powerplant_design_closed_feedwater_heater",modelId:"closed-feedwater-heater-flow"},
       {name:"plant-energy",topicId:"powerplant_design_energy_balance",modelId:"powerplant-energy-balance-boundary"},
       {name:"combustion",topicId:"powerplant_design_combustion",modelId:"fuel-combustion-flow"},
-      {name:"wind",topicId:"powerplant_design_wind_powerplant",modelId:"wind-turbine-energy-conversion"}
+      {name:"wind",topicId:"powerplant_design_wind_powerplant",modelId:"wind-turbine-energy-conversion"},
+      {name:"chimney",topicId:"powerplant_design_chimney",modelId:"chimney-natural-draft-flow"}
     ]){
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
       await context.addInitScript(topicId=>{
