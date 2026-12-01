@@ -11,7 +11,7 @@ Preserve organizational continuity across sessions, models, agents, and tools. M
 3. **Work-item state:** current objective, owner, dependencies, acceptance criteria, status, and latest checkpoint.
 4. **Workstream memory:** compact summaries of related work items, unresolved risks, and current direction.
 5. **Decision and invariant registry:** authorized decisions, rationale, evidence, scope, and supersession links.
-6. **Session handoff:** concise state needed by a new run to resume safely.
+6. **Run checkpoint/handoff:** concise state written to GitHub and needed by a new run to resume safely; it is not a ChatGPT chat-to-chat message.
 
 Each higher layer is a projection or index over lower-level evidence. Summaries never replace the underlying evidence.
 
@@ -63,7 +63,7 @@ Workstream summaries and handoffs are materialized views, not primary truth. Eve
 ## Retrieval order for a resumed run
 
 1. Read current operating instructions and authority policy.
-2. Read the human dashboard and configured issue hub. Until issue-hub cutover, inspect the transitional task board and user inbox.
+2. Read the human dashboard and configured issue hub. Treat the current chat and Project chat history as disposable context, not memory. Until issue-hub cutover, inspect transitional records.
 3. Load the assigned work item's latest state and dependencies.
 4. Load the most recent handoff/checkpoint.
 5. Retrieve relevant decisions and invariants.
