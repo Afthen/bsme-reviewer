@@ -18,15 +18,13 @@ Keep this file short and scannable. Design details, investigations, decisions, a
 
 ## Operating rules
 
-- This branch is the canonical, versioned operating environment for AI agents. The root AGENTS.md on main is only a bootstrap pointer to this branch.
-- Agents must fetch/read this branch's AGENTS.md and required directives before substantive work, even when operating from a product or feature branch.
-- Keep product source and canonical domain documentation on main/engineering branches; this branch is never merged and may retain historical inherited files only as context.
-
-- Keep this board high-level; put implementation detail and durable history in conversation.md.
-- ai/operating-system is the canonical AI control-plane branch; never merge it into main. Maintain AGENTS.md, directives/, TASKS.md, conversation.md, decisions/, and handoffs/ here. Do not add product code or product-domain documentation.
-- Code changes use isolated branches and PRs to main; pending-aggregates-quiz-bee is read-only.
-- Read the User task inbox at every resumed session and every micro-task boundary. Process QUEUE: SYNC immediately.
-- Use WAITING for CI, review, or engineering dependencies. Reserve User decision needed for genuine blocking questions that require the user's input; do not put implementation tasks or ordinary CI failures there.
+- `ai/operating-system` is the sole AI-agent entry point and control plane. It must never be merged into `main`.
+- The branch contains only `AGENTS.md`, AI directives, `TASKS.md`, `conversation.md`, AI decisions, and AI handoffs. Do not add product code, tests, product documentation, build tooling, or deployment files.
+- Agents must be given this branch as their initial branch and read its entry point, directives, task board, and inbox before substantive work.
+- Create a separate product worktree/branch from the exact current `origin/main` head for all implementation and product-documentation work. Product PRs target `main`; never use this branch as their base or head.
+- Return to this branch only to maintain AI task status, conversation history, decisions, and handoffs.
+- Read the User task inbox at every resumed session and every micro-task boundary. Process `QUEUE: SYNC` immediately.
+- Use WAITING for CI, review, or engineering dependencies. Reserve User decision needed for genuine blocking questions that require the user's input.
 - Keep independent branches moving while CI runs. A status checkpoint does not end an active work cycle.
 - Run targeted tests during iteration, then exact-head full, browser, and visual verification at phase completion. Attack the app as both a malicious and an inexperienced user; turn discovered failures into invariant-level fixes and regressions.
 - Do not merge without the repository's required authorization.

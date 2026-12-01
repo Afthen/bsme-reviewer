@@ -1,51 +1,19 @@
-# BSME Reviewer
+# AI Operating System — BSME Reviewer
 
-A browser-based study tool for engineering problem solving and multiple-choice review.
+This branch is the only AI-agent onboarding and coordination surface for the repository.
 
-The project has two independent systems:
+## Start here
 
-- **Generated Problems** — multi-step engineering problems built from topic equation inventories, shared algebra and unit engines, and independent numerical ground truth.
-- **Multiple-Choice Review** — repository and user-imported question banks with separate quiz and exam workflows.
+1. Read [AGENTS.md](AGENTS.md).
+2. Read every required file in [directives/](directives/).
+3. Inspect [TASKS.md](TASKS.md) and the [user task inbox](conversation.md#user-task-inbox).
+4. Create a separate product worktree from `origin/main` before changing product code or product documentation.
 
-The application uses native browser ES modules. It is a local browser application; generated-problem progress is stored in `localStorage`, while imported MCQ banks use `IndexedDB`.
+## Separation contract
 
-## Quick start
+- This branch contains AI instructions, task coordination, conversation history, decisions, and handoffs only.
+- Product source, tests, product documentation, and CI workflows live on `main` and isolated engineering branches.
+- Never merge this branch into `main`; never base product implementation branches on this branch.
+- Product pull requests must originate from branches created from `origin/main` and target `main`.
 
-Requires Node.js 22.
-
-~~~bash
-npm run gen:registry
-python3 -m http.server
-~~~
-
-Open http://localhost:8000.
-
-See [Development Workflow](docs/development.md) for commands, tests, repository tools, and contribution workflow.
-
-## Documentation
-
-| Guide | What it covers |
-|---|---|
-| [Engineering Philosophy](docs/engineering-philosophy.md) | The project's governing principles: root-cause fixes, reusable representations, source-of-truth discipline, and validation. |
-| [Architecture](docs/architecture.md) | The two study systems, generated-problem pipeline, topic taxonomy, and persistence boundaries. |
-| [Topic Authoring](docs/topic-authoring.md) | Topic leaf structure, equation inventories, schemas, ground truth, and curriculum taxonomy. |
-| [Units and Formulas](docs/units-and-formulas.md) | Unit registry rules, quantity kinds, formula syntax, empirical relations, and source traceability. |
-| [Derivations and Display](docs/derivations-and-display.md) | First-principles derivation graphs and textbook-style mathematical rendering conventions. |
-| [Mastery](docs/mastery.md) | Formula evidence, material-weighted aggregation, problem selection, and practice exposure. |
-| [Multiple-Choice Review](docs/multiple-choice.md) | MCQ bank layout, imports, persistence, and separation from generated-problem mastery. |
-| [Development Workflow](docs/development.md) | Local setup, commands, AI-assisted inspection, testing, audits, and definition of done. |
-
-## Unit converter
-
-Interactive unit conversion uses an in-place dial over the fraction slot being edited. Vertical navigation follows equivalent forms declared by the unit decomposition registry; horizontal navigation selects registered variants for the focused slot. The dial does not create prefixes or compound expressions outside the unit catalog contract. The converter card presents the value, source unit, converted result, target unit, and factor-label derivation together.
-
-## Project invariants
-
-- Fix root causes rather than symptoms.
-- Keep physical equations free of unit-conversion logic.
-- Maintain one canonical source for topics, equations, and unit metadata.
-- Keep generated-problem ground truth independent of the solver.
-- Keep MCQ question-bank behavior separate from generated-problem formula mastery.
-- Test the shared contracts affected by every change.
-
-The detailed rules and rationale live in the guides above. When documentation and implementation disagree, inspect the source code and tests, then update the documentation to match verified behavior.
+The branch is intentionally not a runnable copy of BSME Reviewer. It is the operating system used by agents who work on the product repository.
