@@ -385,3 +385,39 @@ test("linear constraint default tolerance scales with tiny canonical geometry", 
   const consistent = { L: 1e-12, a: 0.6e-12, b: 0.4e-12, _u: {} };
   assert.equal(validateRelationConstraints(consistent, relation, varsDb), true);
 });
+
+
+test("neatification recomputes derived linear geometry before rejecting a given snap", () => {
+  const varsDb = Object.fromEntries(["x", "y", "z"].map(key => [
+    key,
+    { unit: "mm", dimension: "length" }
+  ]));
+  const relation = {
+    id: "eq_x_y_z",
+    name: "Linear geometry",
+    nodes: ["x", "y", "z"],
+    baseFormula: "x = y + z",
+    constraints: [{
+      type: "linear",
+      terms: [
+        { variable: "x", coefficient: 1 },
+        { variable: "y", coefficient: -1 },
+        { variable: "z", coefficient: -1 }
+      ],
+      equals: 0
+    }]
+  };
+  const topic = { id: "linear-geometry", constraints: relation.constraints };
+  const source = { x: 3.12, y: 1.11, z: 2.01, _u: { x: "mm", y: "mm", z: "mm" } };
+  const snapped = snapProblemGivens(
+    source,
+    ["y", "z"],
+    varsDb,
+    topic,
+    [relation],
+    { givens: ["y", "z"], goalVar: "x" }
+  );
+
+  assert.notEqual(snapped.y, source.y, "a stale dependent x must not block snapping y");
+  assert.notEqual(snapped.z, source.z, "a stale dependent x must not block snapping z");
+});
