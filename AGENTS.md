@@ -54,7 +54,7 @@ All agents may contribute across disciplines; roles are not silos or authority b
 - Do not commit product source, tests, or product-domain documentation to this branch.
 - This is an operational invariant, not a GitHub-enforced protection rule. Do not claim that GitHub technically blocks an improper merge.
 
-## ChatGPT Project and agent-seat model
+## ChatGPT Project and agent-context model
 
 - Use the recommended ChatGPT Project documented in chatgpt-project/operating-guide.md.
 - Any number of chats/agent contexts may be started without seat provisioning. Each context self-generates a unique agent_id and run_id when none is supplied; stable IDs, seat names, role IDs, capability tags, and chat session IDs are optional. No role or seat owns a workstream or limits participation.
@@ -82,7 +82,7 @@ If the environment cannot access this branch or cannot create a product branch f
 - directives/open-agent-collective.md — no required seats/roles, self-generated identities, open delegation, and the hard conflict-free integration invariant.
 
 - directives/chatgpt.md — shared coordination, bounded autonomy, and integration responsibilities.
-- directives/continuous-improvement.md — issue-first continuity, ChatGPT Project seat operations, dashboard, and cutover.
+- directives/continuous-improvement.md — issue-first continuity, ChatGPT Project context operations, dashboard, and cutover.
 - directives/parallel-execution.md — collective collaboration, concurrency, blind review, and handoffs.
 - directives/collective-collaboration.md — non-exclusive roles, open delegation, and the no-concurrent-write invariant.
 - directives/adversarial-verification.md — invariant-led, failure-oriented verification.
