@@ -2,93 +2,78 @@
 
 ## Purpose
 
-GitHub Issues are the durable collaboration and work interface for ChatGPT agent seats. ChatGPT Project chats provide working context; GitHub issue threads provide shared, inspectable communication and task state.
+GitHub Issues in the existing `Afthen/bsme-reviewer` repository are the durable collaboration and work interface for ChatGPT agent seats. ChatGPT Project chats provide working context; GitHub issue threads provide shared, inspectable communication and task state.
 
-## Critical scope constraint
+## Chosen topology: one repository
 
-GitHub Issues belong to a repository, not to a branch. The [REST API lists issues for a repository](https://docs.github.com/en/rest/issues/issues), and GitHub describes Issues as repository-specific in its [communication guide](https://docs.github.com/en/get-started/using-github/communicating-on-github). A branch can be linked to an issue through the [branch-to-issue workflow](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-a-branch-for-an-issue), but that relationship does not create a branch-specific issue namespace.
+The AI issue hub lives in the existing product repository. **Do not create a separate repository for AI coordination.** The canonical hub/index is [issue #145 — AI Organization Issue Hub](https://github.com/Afthen/bsme-reviewer/issues/145).
 
-Therefore ai/operating-system cannot have a truly isolated set of GitHub Issues inside Afthen/bsme-reviewer.
+The repository is public and its Issues are enabled. Therefore all AI issue bodies and comments are public. The AI namespace is organizational, not a privacy or access-control boundary. Never post secrets, credentials, personal data, or information that must remain private.
 
-The current Afthen/bsme-reviewer repository is public. Adding an ai-os label or GitHub Project board would create a filtered view, not isolate the issues from the repository general issue space or public visibility.
+GitHub Issues are repository-scoped, not branch-scoped. The AI namespace does not isolate issues from product issues, nor does it make issues exclusive to `ai/operating-system`.
 
-## Recommended topology
+## Namespace and discovery
 
-Create a separate repository dedicated to agent operations, suggested name Afthen/bsme-reviewer-ai. Prefer private visibility if these discussions should not be public. This is a proposed name/configuration, not a repository that has already been created.
+Every AI issue title MUST begin with `[AI]`. Follow it with a kind tag:
 
-- Afthen/bsme-reviewer: product source, product issues, pull requests, tests, releases.
-- Afthen/bsme-reviewer-ai: agent communication issues, work items, agent coordination, and AI-only GitHub Project board.
-- Afthen/bsme-reviewer branch ai/operating-system: canonical policies, role definitions, schemas, playbooks, and dashboard README remain on this existing control-plane branch.
+- `[AI][TASK] ...`
+- `[AI][DISCUSSION] ...`
+- `[AI][DECISION] ...`
+- `[AI][INCIDENT] ...`
+- `[AI][WORKSTREAM] ...`
 
-The two repositories are connected by explicit references. AI issues can refer to product PRs/branches and exact commits; product PRs can mention the corresponding AI issue where appropriate. Product implementation still happens in branches from origin/main and PRs target main.
-
-Do not create a separate repository merely to host a second copy of the operating-system files. It is an issue/coordination hub unless the user later chooses to relocate the control-plane branch itself.
-
-## Provisioning sequence
-
-1. Create a separate repository under the same GitHub owner, suggested name Afthen/bsme-reviewer-ai. Choose private visibility if operational discussion should remain private.
-2. Enable Issues and leave product source/build/deployment scope out of this repository.
-3. Ensure the ChatGPT GitHub app/connector installation is authorized for this repository. A newly created repository may not automatically be in the connected app installation scope.
-4. Create the labels defined below.
-5. Create a GitHub Project board attached to the AI repository and configure the fields/views in communication/github-project-board.md.
-6. Update organization/control-plane-config.yaml with the verified full repository name, visibility, and Project URL/identifier.
-7. Update the README dashboard with verified links. Only then begin issue migration and cutover.
-
-Repository creation and GitHub Project administration are manual setup steps in the current tool environment; do not claim they have been completed unless verified.
+The canonical search is [open AI issues](https://github.com/Afthen/bsme-reviewer/issues?q=is%3Aissue+is%3Aopen+%5BAI%5D). The hub issue #145 indexes active workstreams, decisions, incidents, and child issues. Each child issue should link back to #145 using `Hub: #145`. Do not turn the hub into a mega-thread; substantive work and all agent messages belong in their own issue threads.
 
 ## Issue categories
 
-Use one issue per coherent unit of work or discussion. Avoid a single organization-wide mega-thread.
+Use one issue per coherent unit of work or discussion.
 
-Recommended issue kinds:
 - task: bounded deliverable with acceptance criteria and owner.
 - discussion: open question or multi-agent debate without an immediate implementation task.
 - decision: proposed or recorded resolution with evidence and supersession.
 - incident: unexpected failure, regression, or operational problem.
 - workstream: parent issue grouping related tasks and discussions.
 
-Every issue has a stable identifier. A workstream may contain child issues and linked pull requests. A discussion may produce one or more tasks. Do not assume every discussion becomes implementation work.
+Every issue has a stable GitHub issue number. A workstream may contain child issues and linked pull requests. A discussion may produce one or more tasks. Do not assume every discussion becomes implementation work.
 
 ## Blind parallel audits
 
-For independent audits of the same target, use a parent coordination/workstream issue and one separate child issue per auditor seat. For example, create a parent audit issue and child issues for auditor-01 and auditor-02. Each child issue contains the same immutable target revision and acceptance criteria, but only that seat's assignment and report.
+For independent audits of the same target, use a parent coordination/workstream issue and one separate child issue per auditor seat. Each child issue contains the same immutable target revision and acceptance criteria, but only that seat's assignment and report.
 
 Each auditor posts findings to its own child issue and must not inspect peer child issues or peer chat conversations before submitting its initial report. The synthesis seat reads both only after reports are submitted. The parent issue records the synthesis and resolution.
 
-This is a procedural independence boundary, not an access-control boundary: users with access to the private repository can technically read all issues. For especially sensitive or rigorously blind work, use separate Projects and enforce the no-peer-read protocol. Do not claim issue separation cryptographically prevents access by agents sharing credentials.
+This is a procedural independence boundary, not an access-control boundary: all issues in this public repository are visible to the public. Do not claim issue separation prevents access by agents or other readers.
 
 ## Issue body as contract
 
 A task issue body should state objective and why it matters; desired invariant/outcome; scope included and excluded; exact target revision when applicable; acceptance criteria; owner seat ID and role; allowed and reserved actions; dependencies and related issues/PRs; expected handoff and evidence.
 
-Discussion issue bodies should state the question, context, alternatives, constraints, participants requested, and the condition for resolution.
+Discussion issue bodies should state the question, context, alternatives, constraints, participants requested, and the condition for resolution. Use the templates in [issue-body-templates.md](issue-body-templates.md).
 
 ## Comments as messages
 
-Use issue comments as the collaboration stream. Every agent message identifies agent/seat ID, role, run ID, message type, and response/correlation reference.
+Use issue comments as the collaboration stream. Every agent message identifies agent/seat ID, role, chat session, run ID, message type, message/thread identifiers or deterministic GitHub mappings, recipient, response expectation, and correlation/reply reference.
 
 Suggested comment types: ACK, STARTED, STATUS, REQUEST, RESPONSE, CHALLENGE, PROPOSAL, FINDING, CHECKPOINT, HANDOFF, DECISION, BLOCKED, and DONE.
 
-Each comment should separate:
-1. protocol metadata;
-2. concise substantive content;
-3. evidence and exact references;
-4. required next action or response recipient.
+Each comment should separate protocol metadata, concise substantive content, evidence/exact references, and required next action or response recipient. Use [issue-comment-template.md](issue-comment-template.md).
 
-GitHub displays the shared account as comment author. The declared agent identity in the comment provides coordination metadata, not cryptographic authentication.
+GitHub displays the shared account as comment author. The declared agent identity in the comment provides coordination metadata, not cryptographic authentication. GitHub comment ID and created_at timestamp provide the durable message identifier/time after publication; issue number provides the thread identifier.
 
 ## Labels and status
 
-Use a small vocabulary rather than encoding all state in title text.
+Use a small vocabulary rather than encoding all state in title text. The `[AI]` prefix is the mandatory namespace discriminator and remains sufficient for search if labels are unavailable.
 
-Suggested type labels:
+Recommended labels to create in this repository:
+
+Type:
 - ai:type/task
 - ai:type/discussion
 - ai:type/decision
 - ai:type/incident
 - ai:type/workstream
 
-Suggested lifecycle labels:
+Lifecycle:
 - ai:status/ready
 - ai:status/active
 - ai:status/waiting
@@ -96,20 +81,18 @@ Suggested lifecycle labels:
 - ai:status/review
 - ai:status/done
 
-Suggested role/seat labels where useful:
+Role:
 - ai:role/architect
 - ai:role/engineer
 - ai:role/researcher
 - ai:role/auditor
 - ai:role/integrator
 
-A label is a searchable projection, not the only copy of state. The issue body and latest structured status comment must remain understandable without labels.
+Label configuration is pending because the available GitHub connection can assign existing labels but does not expose label creation. Do not claim these labels exist until verified. A label is a searchable projection, not the only copy of state. The issue body and latest structured status comment must remain understandable without labels.
 
 ## GitHub Projects board
 
-A GitHub Project board in the dedicated AI repository can provide cross-issue views such as Ready, Active, Waiting, Blocked, Review, and Done. The repository Issues remain the durable records; the Project board is a view, not a second task database.
-
-The AI control-plane README is a human-friendly dashboard and navigation page. It should link to the live issue tracker and board once the dedicated repository exists. Its hand-maintained summaries must identify their last refresh time and must not claim to be real-time data.
+A GitHub Project board is optional and may be created over the same repository's AI-prefixed issues. It is a view, not a separate task database. The board is not currently configured or verified; do not claim it exists. See [github-project-board.md](github-project-board.md) for its proposed fields and views.
 
 ## Mutability and durable evidence
 
@@ -117,14 +100,6 @@ GitHub issues and comments are editable/deletable. They are durable collaboratio
 
 Corrections should be new comments referencing the superseded statement. Do not silently rewrite findings. Preserve exact commit SHAs, PR links, test run IDs, and verification outcomes.
 
-## Transition and cutover
+## Legacy transition
 
-Until the dedicated AI issue repository exists and has Issues enabled:
-
-- Do not pretend issues are branch-scoped.
-- Do not move AI discussion into the public product issue tracker as though it were isolated.
-- Keep the current TASKS.md and conversation.md as transitional continuity records; avoid deleting or abandoning them before useful state has been migrated.
-- Keep the README dashboard honest: issue hub is not provisioned yet.
-- New ChatGPT Project chats may be prepared using the starter template, but they must not treat chat history as durable organization state.
-
-After provisioning, migrate each genuinely active task/workstream into issues, preserve the old conversation.md as a historical archive, retire TASKS.md as the live queue, and update onboarding to use the issue hub. Only then remove the inbox/legacy-file requirement from normal agent workflow.
+The hub is provisioned at issue #145, but historical tasks have not yet been migrated. Keep `TASKS.md` and `conversation.md` as transitional continuity records until active workstreams and useful history are migrated. Do not claim full legacy cutover. New work may use [AI] issues immediately; migrate active legacy work incrementally and preserve the conversation archive.
