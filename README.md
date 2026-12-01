@@ -53,7 +53,7 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Keep MCQ question-bank mastery and unit-conversion mastery separate from generated-problem formula mastery.
 - Keep Study session orchestration thin; activity engines retain their own scoring and persistence contracts.
 - Keep Study topic-tag selection independent from the Topics & Mastery taxonomy selection; persist each state under its own owner.
-- Enforce knowledge-state isolation with allow-listed exercise projections and unique visible prerequisite-chain inference; keep equation-identification candidates selectable and assess the learner's equation/output proposal only after commitment.
+- Enforce knowledge-state isolation with allow-listed exercise projections and unique visible prerequisite-chain inference; keep equation-identification candidates selectable, assess only after learner commitment, and reuse one persisted problem snapshot across every activity sharing a Study bundle.
 - Preserve learner decision ownership: do not reveal the intended answer by disabling alternatives before the learner commits; assess explicit reasoning-bearing choices and give diagnostic feedback. Rejection feedback must not disclose the correct output variable or next equation; distinct equation/output hypotheses are separate evidence, while identical retries are idempotent.
 - Isolate learner knowledge from ground truth: learner-facing derivations and tools may use only givens and demonstrated answers; the unit converter always starts at 1 and cannot receive a hidden problem answer.
 - Test the shared contracts affected by every change.
