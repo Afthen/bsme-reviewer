@@ -33,6 +33,7 @@ import {
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
 import { renderStudySetupView } from "./src/ui/study_setup_view.js";
+import { renderStudyTopicTags } from "./src/ui/study_topic_tags.js";
 import { APP_MODES, loadAppMode, saveAppMode, loadStudySetupSelection, saveStudySetupSelection } from "./src/core/study_preferences.js";
 import { generateUnitConversionExercise } from "./src/core/unit_conversion_activity.js";
 import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
@@ -42,6 +43,7 @@ import {
 } from "./src/ui/topic_mastery_tree.js";
 
 const SELECTED_TOPICS_KEY = "bsme.selectedTopicIds";
+const SELECTED_STUDY_TOPICS_KEY = "bsme.studyTopicIds";
 const SELECTED_MCQS_KEY = "bsme.selectedMcqIds";
 const masteryFor = _topic => {
   const lookup = equation => getDecayedMastery(equation);
@@ -109,6 +111,16 @@ function loadSelectedTopicIds() {
   return [];
 }
 
+function loadSelectedStudyTopicIds() {
+  try {
+    const raw = localStorage.getItem(SELECTED_STUDY_TOPICS_KEY);
+    if (raw === null) return [];
+    const ids = JSON.parse(raw);
+    if (Array.isArray(ids)) return [...new Set(ids.filter(hasTopic))];
+  } catch (_) {}
+  return [];
+}
+
 function loadSelectedMcqIds() {
   try {
     const raw = localStorage.getItem(SELECTED_MCQS_KEY);
@@ -122,6 +134,7 @@ function loadSelectedMcqIds() {
 
 let appMode = loadAppMode();
 let selectedTopicIds = loadSelectedTopicIds();
+let selectedStudyTopicIds = loadSelectedStudyTopicIds();
 let selectedMcqIds = loadSelectedMcqIds();
 let customMcqManifests = [];
 const liveMcqCounts = new Map();
@@ -171,11 +184,29 @@ function setActivePanel(id) {
   document.getElementById(id)?.classList.add("active");
 }
 
+function updateStudyTopicTags() {
+  const root = document.getElementById("study-topic-selector");
+  if (!root) return;
+  renderStudyTopicTags(root, {
+    manifest: TOPIC_MANIFEST,
+    selectedTopicIds: selectedStudyTopicIds,
+    onSelectionChange: ids => {
+      selectedStudyTopicIds = [...new Set(ids)].filter(hasTopic);
+      try {
+        localStorage.setItem(SELECTED_STUDY_TOPICS_KEY, JSON.stringify(selectedStudyTopicIds));
+      } catch (_) {}
+      if (appMode === "study" && (!studyState || studyState.status !== "active")) {
+        renderStudySetup();
+      }
+    }
+  });
+}
+
 function renderStudySetup() {
   const root = document.getElementById("view-study");
   if (!root) return;
   renderStudySetupView(root, {
-    topicCount: selectedTopicIds.length,
+    topicCount: selectedStudyTopicIds.length,
     mcqBankCount: selectedMcqIds.length,
     initialRecipe: studySetupSelection.recipe,
     initialRounds: studySetupSelection.rounds,
@@ -271,7 +302,7 @@ async function startStudySession(selection) {
   try {
     const plan = createStudyPlan({
       sessionId,
-      topicIds: selectedTopicIds,
+      topicIds: selectedStudyTopicIds,
       mcqBankIds: selectedMcqIds,
       recipe: selection.recipe,
       rounds: selection.rounds,
@@ -771,8 +802,11 @@ function applyAppMode(mode) {
 
   const topicDropdown = document.getElementById("topic-dropdown-container");
   if (topicDropdown) topicDropdown.style.display = mode === "problems" ? "none" : "";
+  const studyTopicSelector = document.getElementById("study-topic-selector");
+  if (studyTopicSelector) studyTopicSelector.hidden = mode !== "study";
 
   if (mode === "study") {
+    updateStudyTopicTags();
     setupMcqSelector();
     document.getElementById("sidebar-scope-toggle-bar")?.remove();
     const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
@@ -822,6 +856,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       console.error("Could not load equation mastery inventory:", error);
     });
   });
+  updateStudyTopicTags();
   initTopicMasteryTree({
     manifest: TOPIC_MANIFEST,
     topics: equationManifest,
