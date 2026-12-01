@@ -1811,3 +1811,14 @@ Continue the unified-study architecture design before the whole-app optimization
 - Project memory is optional convenience, not continuity storage. Project chats may reference one another; blind parallel audits therefore use separate child issues per auditor, with reports withheld until each initial finding is submitted. This is procedural separation, not a security boundary. Use separate Projects when stronger context separation is required.
 - Updated Project guide, Project instruction template, agent chat starter, seat model, message protocol, run lifecycle, memory model, AI directives, AGENTS.md, control-plane configuration, issue operating model, and README dashboard. The dashboard now explicitly says no status/checkpoint message needs to be sent to the ChatGPT chat.
 - Key commits: operating guide 10655f7456ce34722d2371faef229531a0eb21b5; Project instructions ec795bd12ff2efe97aab35abfbd2cf38e75e7603; bootstrap e7f3516d28ecb548e39cab6cb9be0e0f126aa39c; seat model 31ddcc82916d448228537201cf075051eb438baa; registry bbcb493937bdc6db81a2cbe728c81c320ac2e201; README bf5652f71af8d3d47605ce8471f96b91ae80723e.
+
+
+## Engineer seat onboarding — transitional bootstrap audit — 2026-12-01
+
+- Seat: `engineer-01` (role `engineer`), chat session `01`; bounded run: `engineer-01-20261201T2229+0800-01`.
+- Objective: verify that the documented Project bootstrap path remains operable while the dedicated AI issue hub is not provisioned, without violating the no-chat-output rule or substituting public product issues.
+- Finding: the Project operating guide, reusable Project instructions, and chat starter required an assigned GitHub issue / issue comment as the only startup path, while the verified control-plane configuration still marks the AI issue hub `not_provisioned`. That left the bootstrap templates without an explicit transitional path.
+- Corrected the three canonical Project documents to use `TASKS.md` and the `## User task inbox` in `conversation.md` until cutover; after cutover, use the assigned AI issue. The documents now explicitly prohibit inventing an issue, using product-repository issues as the AI hub, or sending operational messages to the ChatGPT chat.
+- Commits: operating guide `d5694a80aada8ef059f26df7a02920fa346b24ef`; Project instructions `099fa4be1ed7febce00d54883bb15d2a5b4fdbc4`; chat starter `07016342c877f1f319cc429f8d0a1b42403bbee5`.
+- Verification: re-fetched the current inbox after the atomic documentation change; it is empty. No product files, tests, branches, or PRs were changed. This is a documentation-only control-plane correction.
+- Next: continue only under a bounded assignment or authorized transitional work item; issue-hub provisioning remains a user setup dependency.
