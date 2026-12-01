@@ -917,6 +917,35 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     assertDerivationMatchesAnswer(result.tex, 28945.6, "lbf", db, [step], S, [], {});
   });
 
+  test("Regression: composite RHS unit frame converts klbf/in^2 to boxed psi", () => {
+    const step = {
+      targetVar: "sigma",
+      baseFormula: "sigma = F / A",
+      canonicalTex: String.raw`\\sigma = \\frac{F}{A}`,
+      rhsExpr: "F / A",
+      requiredUnits: { F: "klb_f" },
+      expectedVal: 500
+    };
+    const S = {
+      sigma: 500,
+      F: 1000,
+      A: 2,
+      _u: { sigma: "psi", F: "lb_f", A: "in^2" },
+      _displaySymbols: { sigma: "\\sigma", F: "F", A: "A" }
+    };
+    const db = {
+      sigma: { dimension: "Pressure / Stress", unit: "psi", symbol: "\\sigma" },
+      F: { dimension: "Force", unit: "lb_f", symbol: "F" },
+      A: { dimension: "Area", unit: "in^2", symbol: "A" }
+    };
+
+    const result = buildAlignedDerivationWithAnalysis(step, S, [step], db, []);
+    validateDerivationLatex(result.tex);
+    assert.ok(result.conversionScalars.some(value => Math.abs(value - 1000) < 1e-9),
+      `Expected canonical ksi -> psi result-frame conversion: ${result.conversionScalars}`);
+    assertDerivationMatchesAnswer(result.tex, 500, "psi", db, [step], S, [], {});
+  });
+
   test("Regression: targetLabel renders KaTeX-delimited units for step headers", () => {
     const lblLbf = targetLabel("Spring 2 Load", "$F_2$", "lb_f", unitToTex("lb_f", true, "Force"));
     assert.equal(lblLbf, "Spring 2 Load ($F_2$) in $\\text{lb}_{f}$");
