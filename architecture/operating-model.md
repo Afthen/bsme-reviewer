@@ -1,4 +1,4 @@
-# Role-Fluid Collective Operating Model
+# Open Agent Collective Operating Model
 
 ## Status
 
@@ -8,11 +8,11 @@ Foundational architecture updated on 2026-12-01 by the user's direction: **open 
 
 The AI Operating System is a persistent, general-purpose agent collective. BSME Reviewer is its first application, not the limit of its architecture. Organizational knowledge and coordination must survive independent agent executions, sessions, models, tools, and worktrees. No single agent instance is the system's memory or continuity mechanism.
 
-## Role-fluid collective
+## Open collective
 
-Every authorized seat may contribute across the full work lifecycle: discover and claim work, discuss, challenge, plan, research, design, implement, test, review, delegate, coordinate, and integrate. No seat or role owns an exclusive domain, work queue, or review gate merely because of its historical role label.
+Every authorized agent context may contribute across the full work lifecycle: discover and claim work, discuss, challenge, plan, research, design, implement, test, review, delegate, coordinate, and integrate. No role, seat label, or capability profile owns an exclusive domain, work queue, or review gate.
 
-Role IDs remain useful as capability/provenance metadata and may help discover relevant experience. They do not grant authority or restrict participation. A task may have one directly responsible seat for accountability while any suitable seats collaborate. Delegation is open to any suitable seat, subject to explicit scope and authority.
+Historical role IDs may remain optional capability/provenance metadata and help discover relevant experience. They do not grant authority or restrict participation. Tasks may have any number of contributors or remain unclaimed; accountability is recorded through issue state, exact path claims, run provenance, and handoffs—not an exclusive seat owner. Delegation is open to any willing agent context, subject to explicit scope and authority.
 
 ## Autonomous operation
 
@@ -39,7 +39,7 @@ When no assigned work is actionable, agents default to bounded adversarial verif
 
 ## Core logical services
 
-1. **Identity and registry:** stable seats, optional capability tags, permissions, and lifecycle.
+1. **Identity and registry:** self-generated agent/run identities, optional capability tags, universal action-specific authority, and lifecycle.
 2. **Execution manager:** runs, parent-child delegation, leases, retries, and cancellation.
 3. **Communication fabric:** structured messages between runs and persistent threads.
 4. **Scheduler/collective coordination:** work selection, dependencies, write-set availability, and stall detection.
@@ -52,14 +52,14 @@ These are logical boundaries, not a requirement to deploy separate software serv
 
 ## Identity and provenance
 
-A role_id is an optional capability/provenance tag (for example, auditor). An agent_id identifies a stable named seat (for example, auditor-01). A chat_session_id identifies one numbered ChatGPT conversation session used by that seat. A run_id identifies one bounded execution attempt. Messages and artifacts record these identities where applicable, plus parent run, model/runtime, tool context, timestamps, and source revisions.
+A role_id is optional legacy capability/provenance metadata (for example, auditor). An agent_id identifies a contributing agent context and may be self-generated; stable reuse is optional. A chat_session_id optionally identifies a disposable ChatGPT conversation. A run_id identifies one bounded execution attempt. Messages and artifacts record these identities where applicable, plus parent run, model/runtime, tool context, timestamps, and source revisions.
 
-GitHub's shared account identity is not proof of which logical seat authored a message. Agent ID is a declared seat identity, not cryptographic authentication. A trusted dispatcher can attest that a message passed through it, but cannot prove which underlying model generated content when credentials and runtime are shared.
+GitHub's shared account identity is not proof of which logical seat authored a message. Agent ID is a declared context identity, not cryptographic authentication. A trusted dispatcher can attest that a message passed through it, but cannot prove which underlying model generated content when credentials and runtime are shared.
 
 ## Organizational invariants
 
 - **Continuity:** no critical knowledge exists only in transient agent context.
-- **Identity:** seat identity and execution identity are distinct; capability tags are non-exclusive.
+- **Identity:** agent identity and execution identity are distinct; capability tags are optional and non-exclusive.
 - **Communication:** communication does not imply authorization or execution.
 - **Authority:** permission comes from policy, not the sender's claimed role.
 - **Evidence:** conclusions retain links to observations, tests, and source revisions.
@@ -70,7 +70,7 @@ GitHub's shared account identity is not proof of which logical seat authored a m
 
 ## Work lifecycle
 
-A work item moves through explicit states: proposed, triaged, ready, assigned, active, verifying, completed. Alternative states include rejected, cancelled, blocked, and waiting_external. Any suitable seat may claim ready work; each active task still records one directly responsible seat for accountability. Discussion and work-item lifecycles remain distinct.
+A work item moves through explicit states: proposed, triaged, ready, active, verifying, completed. Alternative states include rejected, cancelled, blocked, and waiting_external. Any agent may claim or contribute to ready work; a task may remain unclaimed and no exclusive owner is required. Record contributors and exact writable-path claims separately. Discussion and work-item lifecycles remain distinct.
 
 ## Autonomy boundaries
 
