@@ -1464,3 +1464,9 @@ Continue the unified-study architecture design before the whole-app optimization
 - The existing real-browser persistence suite covers all top-level app modes and each individual Study activity type (problem, equation identification, MCQ, unit conversion), plus Study setup/topic scope. It did not exercise the linked `recall-choose-apply` recipe across activity boundaries.
 - PR #126 adds a browser journey that completes the five-question MCQ block, verifies the session cursor and shared scenario bundle transition into equation selection, refreshes/resumes an accepted equation prefix, completes the equation path, advances to the paired problem activity, and refreshes/resumes the same activity ID and queue position.
 - PR #126 head c9b0376a18ab53c6d0e10a66f0c80c4c27224427. Targeted workflow #46580726065 and browser workflow #46580726009 are running. Draft until targeted/browser pass; then mark ready for exact-head full matrix/audit.
+
+
+## Composite recipe MCQ boundary correction — 2026-12-01
+
+- The first draft of CI-032 assumed that finishing the five-question MCQ block immediately entered equation selection. Inspection of `mcq_view.js` and `mcq_summary_view.js` showed that the MCQ activity first renders its own summary and requires the learner to click `Continue Study` to advance the enclosing Study recipe. The browser journey now clicks that actual control before asserting cursor=1 and the linked scenario bundle.
+- Updated PR #126 head to 975d5fe2f476e74423aec84f4a143a73e937ff82. Targeted run #46580869065 and browser run #46580869078 are running; prior pre-correction head is superseded.
