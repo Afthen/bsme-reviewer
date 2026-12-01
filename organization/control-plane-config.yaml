@@ -73,16 +73,12 @@ dashboard:
 legacy_continuity:
   task_board: TASKS.md
   conversation_archive: conversation.md
-  status: transitional_migration_pending
+  status: active_issue_hub_legacy_files_frozen
   delete_before_migration: false
 
-cutover_conditions:
-  - same_repository_issue_hub_exists
-  - issues_are_enabled
-  - canonical_hub_issue_is_open
-  - title_prefix_convention_is_documented
-  - active_workstreams_are_migrated
-  - agent_chat_starter_is_usable
-  - onboarding_is_updated
-  - legacy_history_is_preserved
-  - public_visibility_is_acknowledged
+legacy_retirement_conditions:
+  - all_open_product_prs_at_transition_are_merged_or_closed
+  - active_follow_up_state_is_recorded_in_issues_or_pr_threads
+  - useful_legacy_history_is_preserved
+  - onboarding_no_longer_requires_legacy_file_reads
+  - README_dashboard_is_updated
