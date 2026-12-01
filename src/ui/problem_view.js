@@ -21,8 +21,7 @@ import { attachUnitClicks } from "./unit_click_view.js";
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 import { renderSpatialModel } from "./spatial_scene_view.js";
 import {
-  findLearnerAvailableDerivation,
-  getSingleUnansweredParentStep,
+  getInferablePrerequisiteStep,
   projectLearnerKnowledge
 } from "../core/learner_knowledge.js";
 
@@ -495,20 +494,14 @@ function creditInferredPrerequisites(step, activeProblem, relations, topicScope)
     ...(activeProblem.solution || []).filter(item => item.isAnswered).map(item => item.targetVar)
   ]);
   known.delete(step.targetVar);
-  const independentDerivation = findLearnerAvailableDerivation({
+  const inferredParent = getInferablePrerequisiteStep({
     step,
+    allSteps: activeProblem.allSteps || activeProblem.solution,
     knownVariables: known,
     relations,
     varsDb: activeProblem.varsDb,
     system: activeProblem.system
   });
-  if (independentDerivation) return [];
-
-  const inferredParent = getSingleUnansweredParentStep(
-    step,
-    activeProblem.allSteps || activeProblem.solution,
-    known
-  );
   if (!inferredParent) return [];
   const visibleByTarget = new Map(
     activeProblem.solution.filter(item => !item.isFaded).map(item => [item.targetVar, item])
