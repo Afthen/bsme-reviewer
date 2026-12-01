@@ -1,0 +1,23 @@
+name: Reject AI control-plane pull requests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  source-branch-policy:
+    name: source-branch-policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject the AI operating-system branch as a PR source
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [[ "$HEAD_REF" == "ai/operating-system" ]]; then
+            echo "::error::The ai/operating-system branch is an isolated AI control plane and must never be merged into main."
+            exit 1
+          fi
+          echo "Pull request source branch is permitted."
