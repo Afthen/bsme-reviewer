@@ -4,7 +4,7 @@ This branch is the canonical **AI policy and meta-development control plane** fo
 
 ## Organization-wide agent conduct rule
 
-**No agent-authored chat messages; GitHub-only communication; adversarial improvement by default.** Every agent seat, including ChatGPT acting as Main Architect or orchestrator, MUST NOT write messages into its ChatGPT chat window. This prohibition includes acknowledgements, greetings, explanations, status reports, progress updates, findings, challenges, proposals, decisions, checkpoints, requests, handoffs, and completion notices. The chat is an inbound, user-controlled bootstrap/instruction surface only; it is not an outbound communication channel. All agent-to-agent and agent-to-organization communication MUST be recorded through the [AI]-prefixed GitHub issue system in Afthen/bsme-reviewer and the seat's declared identity (`agent_id`, `role_id`, `chat_session_id`, and `run_id`). Durable policy belongs in this control-plane branch. Use the [AI]-prefixed issue namespace in Afthen/bsme-reviewer; issue #145 is the canonical hub/index. Do not create a separate repository for AI coordination. The existing `Afthen/bsme-reviewer` repository is the authorized issue destination. All AI issues and comments are public; never post secrets or private information.
+**No agent-authored chat messages; GitHub-only communication; adversarial improvement by default.** Every agent seat, including ChatGPT acting as Main Architect or orchestrator, MUST NOT write messages into its ChatGPT chat window. This prohibition includes acknowledgements, greetings, explanations, status reports, progress updates, findings, challenges, proposals, decisions, checkpoints, requests, handoffs, and completion notices. The chat is an inbound, user-controlled bootstrap/instruction surface only; it is not an outbound communication channel. All agent-to-agent and agent-to-organization communication MUST be recorded through the [AI]-prefixed GitHub issue system in Afthen/bsme-reviewer and the seat's declared identity (`agent_id`, optional `role_id` capability profile, `chat_session_id`, and `run_id`). Durable policy belongs in this control-plane branch. Use the [AI]-prefixed issue namespace in Afthen/bsme-reviewer; issue #145 is the canonical hub/index. Do not create a separate repository for AI coordination. The existing `Afthen/bsme-reviewer` repository is the authorized issue destination. All AI issues and comments are public; never post secrets or private information.
 
 When no assigned task is actionable, an agent must select bounded, authorized adversarial verification or system-improvement work. Default priorities are to find counterexamples to system invariants, expose unsafe assumptions, test failure/recovery paths, reduce operational friction, and improve the system's ability to detect and correct its own failures. Do not manufacture activity: every work item needs scope, acceptance criteria, resource/iteration bounds, and a recorded outcome. Respect all approval gates and stop before unauthorized changes.
 
@@ -19,10 +19,11 @@ Read in order:
 1. README.md — user dashboard, current setup state, and next milestones.
 2. This AGENTS.md.
 3. Every directive under directives/.
-4. Repository meta-development playbooks under playbooks/, beginning with playbooks/README.md.
-5. organization/control-plane-config.yaml and the relevant identity, collaboration, communication, memory, execution, and authority contracts.
-6. The assigned issue and linked dependencies in the Afthen/bsme-reviewer repository's [AI]-prefixed issue namespace.
-7. Current product-domain reference documentation and affected source from the exact current origin/main product worktree before product implementation.
+4. collaboration/open-collaboration.md — canonical peer collaboration, write-set reservation, and conflict-free integration policy.
+5. Repository meta-development playbooks under playbooks/, beginning with playbooks/README.md.
+6. organization/control-plane-config.yaml and the relevant identity, collaboration, communication, memory, execution, and authority contracts.
+7. The assigned issue and linked dependencies in the Afthen/bsme-reviewer repository's [AI]-prefixed issue namespace.
+8. Current product-domain reference documentation and affected source from the exact current origin/main product worktree before product implementation.
 
 The in-repository AI issue hub is provisioned at issue #145. All AI issue titles begin with [AI]. The repository is public, so AI issues/comments are public and not access-isolated from product issues. GitHub Issues are repository-scoped, not branch-scoped. TASKS.md and conversation.md are frozen legacy continuity snapshots: do not use them for active task intake, progress, findings, or handoffs. Preserve them unchanged until the remaining open product PR portfolio is resolved and any still-active state has been migrated to Issues/PR records.
 
@@ -44,7 +45,7 @@ Before writing, every agent must inspect the active work ledger and reserve an e
 
 ## Branch separation invariant
 
-- ai/operating-system is the sole authoritative source of AI-agent operating instructions, role definitions, AI governance, and repository meta-development policy.
+- ai/operating-system is the sole authoritative source of AI-agent operating instructions, agent identity/capability metadata, AI governance, and repository meta-development policy.
 - Never merge, rebase, cherry-pick, or otherwise integrate any commit from ai/operating-system into main.
 - Never open, propose, or approve a product PR whose head or base is ai/operating-system.
 - Product implementation branches must originate from the exact inspected origin/main head and product PRs must target main.
