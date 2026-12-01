@@ -57,10 +57,7 @@ function typeset(root) {
   if (typeof window !== "undefined" &&
       typeof window.renderMathInElement === "function") {
     window.renderMathInElement(root, {
-      delimiters: [
-        { left: "$", right: "$", display: true },
-        { left: "$", right: "$", display: false }
-      ],
+      delimiters: [{ left: "$", right: "$", display: false }],
       throwOnError: false,
       ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
     });
