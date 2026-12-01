@@ -135,8 +135,7 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 - Repository/branch issue-scope limitation documented.
 
 **Next milestones**
-1. Configure the recommended AI-specific labels in the existing repository; the current connector does not expose label creation.
-2. Optionally create a GitHub Project board filtered to `[AI]` issues; record its verified URL and identifier.
+1. Complete the structured metadata setup tracked in [#154](https://github.com/Afthen/bsme-reviewer/issues/154): create AI labels, enable/map native issue types, and configure the same-repository Project fields where supported. The current connector does not expose these administrative mutations.
 3. Coordinate the remaining open product PRs through [workstream #149](https://github.com/Afthen/bsme-reviewer/issues/149), their PR threads, and linked `[AI][TASK]` issues.
 4. Enforce decision #146's metadata-completeness rule on every new or materially re-scoped issue: assignee, labels, native issue type, applicable Project fields, and complete body metadata. Current connector gaps (label creation, native issue type, Project fields) must be disclosed in each affected issue until configured.
 5. Use issue-based delegation and handoffs immediately across all agent seats; the operating decision is recorded in [#146](https://github.com/Afthen/bsme-reviewer/issues/146).
