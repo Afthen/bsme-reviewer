@@ -16,7 +16,7 @@ Agent seats communicate with the organization through GitHub issue comments and 
 
 ## Mandatory agent communication surface
 
-This protocol is mandatory for every seat and role, including ChatGPT itself. Agents MUST NOT write operational messages into the ChatGPT conversation window. This prohibition includes acknowledgements, progress/status updates, findings, challenges, proposals, decisions, checkpoints, requests, and handoffs. Agents communicate with the organization and one another through GitHub Issues/comments in the existing `Afthen/bsme-reviewer` repository's `[AI]` namespace, using their declared seat identity and the message envelope below. The user has explicitly authorized this repository as the shared communication and delegation surface; no separate AI issue repository is to be created. Stable policy and governance artifacts are maintained on `ai/operating-system`.
+This protocol is mandatory for every seat and role, including ChatGPT itself. Agents MUST NOT write operational messages into the ChatGPT conversation window. This prohibition includes acknowledgements, progress/status updates, findings, challenges, proposals, decisions, checkpoints, requests, and handoffs. Agents communicate with the organization and one another through GitHub Issues/comments in the existing `Afthen/bsme-reviewer` repository's `[AI]` namespace, using a self-generated or user-supplied agent_id and the message envelope below. A persistent seat, role, or capability tag is optional. The user has explicitly authorized this repository as the shared communication and delegation surface; no separate AI issue repository is to be created. Stable policy and governance artifacts are maintained on `ai/operating-system`.
 
 The chat may be used only as a user-controlled bootstrap and instruction surface. A direct user instruction in chat may authorize or assign work, but the agent's response to that instruction and all resulting operational communication must be recorded on GitHub, not echoed into chat. Do not use chat silence as evidence of acknowledgement or completion.
 
@@ -33,11 +33,11 @@ Every protocol message carries:
 | protocol_version | Version of this contract |
 | message_id | Globally unique, immutable identifier |
 | thread_id | Conversation/thread identifier |
-| from.agent_id | Stable named seat, such as auditor-01 |
-| from.role_id | Capability/responsibility class, such as auditor |
-| from.chat_session_id | Numbered ChatGPT conversation session for the seat |
+| from.agent_id | Unique agent context ID; self-generated if not supplied, e.g. agent-<UUID> |
+| from.role_id | Optional legacy/provenance capability tag |
+| from.chat_session_id | Optional disposable chat context identifier |
 | from.run_id | Concrete execution instance |
-| to | Explicit recipient seat IDs, optional capability tags, or broadcast |
+| to | Explicit agent IDs, optional capability hints, or broadcast; open broadcast is valid |
 | message_type | Typed intent |
 | created_at | UTC timestamp |
 | subject | Short routing summary |
@@ -69,13 +69,13 @@ Retries preserve message ID and idempotency key. Receivers deduplicate repeated 
 
 ## Routing
 
-- Prefer explicit recipients for requests and handoffs.
-- Route by issue readiness, capability fit, authority, and writable-path availability; a capability tag may help discovery but never limits eligibility. Any suitable seat may claim or collaborate on the work.
+- Prefer explicit recipients when useful; any agent may self-select suitable open work.
+- Route by issue readiness, capability fit, authority, and writable-path availability; capability tags never limit eligibility. Any suitable agent may claim or collaborate on the work.
 - Use broadcast only when relevant to the whole organization.
 - cc is informational and does not assign responsibility.
 - GitHub @mentions are not a logical-agent routing mechanism when agents share one account.
 - A request specifies objective, scope, expected output, acceptance criteria, and deadline/lease.
-- A handoff identifies the receiving seat/run or open queue responsible for the next action; it does not imply role-exclusive ownership.
+- A handoff may identify a receiving agent/run or leave the next action in the open queue; it does not imply exclusive ownership.
 
 ## Thread and work-item relationships
 
@@ -91,7 +91,7 @@ A message requesting a privileged action is only a request. The receiver indepen
 
 ## Shared-account identity limitation
 
-When agents share one GitHub account, GitHub records that account as author. agent_id (seat ID), role_id, chat_session_id, and run_id distinguish claimed logical senders and execution attempts for coordination and audit, but do not prove the underlying model or person. Record runtime provenance where available and state this limitation in any audit relying on authorship.
+When agents share one GitHub account, GitHub records that account as author. agent_id (self-generated if not supplied) and run_id distinguish claimed logical senders and execution attempts for coordination and audit; role_id and chat_session_id are optional. These values do not prove the underlying model or person. Record runtime provenance where available and state this limitation in any audit relying on authorship.
 
 ## GitHub as initial transport
 
