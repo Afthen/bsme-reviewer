@@ -56,6 +56,7 @@ try {
       const initiallyEnabled = !second.disabled;
       const renderedMath = root.querySelectorAll(".katex").length;
       second.click();
+      // An out-of-order proposal must diagnose the dependency error without naming its hidden prerequisite.
       const outOfOrderFeedback = root.querySelector(".equation-selection-feedback").textContent;
       const diagnosedOutOfOrderChoice =
         outOfOrderFeedback.includes("multiple undetermined quantities") &&
