@@ -1696,3 +1696,13 @@ Continue the unified-study architecture design before the whole-app optimization
 - Do not add a GitHub Actions workflow, required status check, or other AI-specific merge guard to `main`; `main` must remain free of AI-agent bootstrap, AI-specific operating instructions, and AI-branch references.
 - GitHub's native branch rules do not directly reject a PR based only on its source branch. Existing classic branch protection could not be inspected through the connected integration, and the ruleset read returned no configured rulesets. Do not claim technical merge prevention is enabled.
 - Preserve the architectural invariant operationally: agents start from `ai/operating-system`, create product worktrees/branches from the exact `origin/main` head, and open product PRs only from those product branches to `main`. Never create a PR from, base work on, or merge `ai/operating-system`.
+
+
+## 2026-12-01 — Source-branch rejection workflow merged
+
+- User subsequently instructed: “add the protection setting”, authorizing the narrow AI-specific exception to the earlier absolute-separation choice.
+- Added `.github/workflows/reject-ai-control-plane-pr.yml` through PR #141 and squash-merged it to `main` as `0111fbb189bf56db087091c125250070f0e1eb62`.
+- The stable job/check name is `source-branch-policy`. It fails when the PR head branch is exactly `ai/operating-system`, and succeeds for other source branches.
+- Exact PR head `499eb89903b786542d3e62ae43612486395ef1a2` passed all 16 matrix shards, the full audit, and the policy check. No application code was changed.
+- **Not yet fully enforced:** the GitHub `main` branch ruleset must still require the `source-branch-policy` status check and have no bypass actors. Ruleset reads are empty and the connected integration has no ruleset write action; classic branch protection cannot be read through it (HTTP 403). The user must configure the required check in GitHub Settings. Do not claim the branch is protected until verified.
+- This narrow workflow is the only authorized AI-specific exception on `main`; AI onboarding and operating instructions remain exclusively on `ai/operating-system`.
