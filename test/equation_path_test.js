@@ -2,6 +2,8 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { assessEquationChoice, buildEquationSelectionExercise, getEquationSelectionCandidates, getEquationSelectionFrontier, validateEquationPath } from "../src/core/equation_path.js";
 import { generateAutonomousProblem, generateProblem, ProblemGenerationDepthError } from "../src/core/problem_gen.js";
+import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "../src/topics/machine_design/shafting/rigidity_deflection/relations.js";
+import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "../src/topics/machine_design/shafting/rigidity_deflection/schema.js";
 
 const relations = [
   { id: "eq-x-sum", masteryId: "x-sum", nodes: ["x", "a", "b"], baseFormula: "x = a + b" },
@@ -257,4 +259,57 @@ describe("learner equation-choice assessment", () => {
     assert.equal(result.valid, true);
     assert.equal(result.path.complete, true);
   });
+});
+
+test("shaft modulus target remains reachable without accepting unrelated section-modulus detours", () => {
+  const input = {
+    givens: ["F_h", "a", "b", "d", "delta_h"],
+    targets: ["E"],
+    relations: SHAFT_RIGIDITY_DEFLECTION_RELATIONS,
+    systemMode: "SI",
+    varsDb: SHAFT_RIGIDITY_DEFLECTION_VARS_DB
+  };
+
+  const initial = getEquationSelectionFrontier(input);
+  assert.equal(initial.validPrefix, true);
+  assert.ok(initial.availableEquationIds.includes("eq_base_shaft_solid_i"));
+  assert.ok(initial.availableEquationIds.includes("eq_shaft_rdef_span"));
+  assert.equal(initial.availableEquationIds.includes("eq_base_shaft_solid_z"), false);
+
+  const unrelatedProposal = assessEquationChoice({
+    ...input,
+    equationId: "eq_base_shaft_solid_z",
+    targetVar: "Z"
+  });
+  assert.equal(unrelatedProposal.valid, false);
+  assert.equal(unrelatedProposal.reason, "not_target_relevant");
+
+  const afterInertia = getEquationSelectionFrontier({
+    ...input,
+    selectedEquationIds: ["eq_base_shaft_solid_i"]
+  });
+  assert.equal(afterInertia.validPrefix, true);
+  assert.ok(afterInertia.availableEquationIds.includes("eq_shaft_rdef_span"));
+  assert.equal(afterInertia.availableEquationIds.includes("eq_base_shaft_solid_z"), false);
+
+  const afterInertiaAndSpan = getEquationSelectionFrontier({
+    ...input,
+    selectedEquationIds: ["eq_base_shaft_solid_i", "eq_shaft_rdef_span"]
+  });
+  assert.equal(afterInertiaAndSpan.validPrefix, true);
+  assert.ok(afterInertiaAndSpan.availableEquationIds.includes("eq_shaft_rdef_dh"));
+
+  const finalChoice = assessEquationChoice({
+    ...input,
+    selectedEquationIds: ["eq_base_shaft_solid_i", "eq_shaft_rdef_span"],
+    equationId: "eq_shaft_rdef_dh",
+    targetVar: "E"
+  });
+  assert.equal(finalChoice.valid, true);
+  assert.equal(finalChoice.path.complete, true);
+  assert.deepEqual(finalChoice.path.contributingEquationIds, [
+    "eq_base_shaft_solid_i",
+    "eq_shaft_rdef_span",
+    "eq_shaft_rdef_dh"
+  ]);
 });
