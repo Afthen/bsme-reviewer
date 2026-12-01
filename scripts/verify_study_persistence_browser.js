@@ -208,6 +208,8 @@ try {
       null,
       { timeout: 30000 }
     );
+    const selectedBefore = await page.locator("#mcq-stage .mcq-option-btn.wrong").first().textContent()
+      .catch(async () => page.locator("#mcq-stage .mcq-option-btn.correct").first().textContent());
     await resumeAfterRefresh(page);
     await page.waitForFunction(
       () => [...document.querySelectorAll("#mcq-stage .mcq-option-btn")]
@@ -215,11 +217,15 @@ try {
       null,
       { timeout: 60000 }
     );
-    const answered = await page.locator("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong").count();
-    if (answered !== 1 || errors.length) {
-      throw new Error(`MCQ answer checkpoint did not survive refresh: ${JSON.stringify({ answered, errors })}`);
+    const selectedAfter = await page.locator("#mcq-stage .mcq-option-btn.wrong").first().textContent()
+      .catch(async () => page.locator("#mcq-stage .mcq-option-btn.correct").first().textContent());
+    const disabledOptions = await page.locator("#mcq-stage .mcq-option-btn:disabled").count();
+    const totalOptions = await page.locator("#mcq-stage .mcq-option-btn").count();
+    if (selectedAfter?.trim() !== selectedBefore?.trim() ||
+        disabledOptions !== totalOptions || errors.length) {
+      throw new Error(`MCQ answer checkpoint did not survive refresh: ${JSON.stringify({ selectedBefore, selectedAfter, disabledOptions, totalOptions, errors })}`);
     }
-    console.log(JSON.stringify({ check: "mcq-activity-refresh", restoredAnswer: true }));
+    console.log(JSON.stringify({ check: "mcq-activity-refresh", selectedAnswer: selectedAfter?.trim() }));
     await context.close();
   }
 
