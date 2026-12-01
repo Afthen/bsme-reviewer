@@ -18,7 +18,6 @@ export function attachUnitClicks(problem) {
       openUnitCard({
         varKey,
         title: S._displayNames?.[varKey] || meta.name || varKey,
-        value: S[varKey],
         unit: S._u?.[varKey] || meta.unit || "",
         dimension: meta.dimension || null
       });
