@@ -287,6 +287,157 @@ try {
     await context.close();
   }
 
+  // Composite recipe: preserve cursor, linked scenario identity, and activity checkpoint across MCQ -> equation -> problem.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await startRecipe(page, "recall-choose-apply");
+
+    // Finish the five-question MCQ block so the same session advances to its
+    // linked equation-selection activity.
+    for (let question = 0; question < 5; question++) {
+      const option = page.locator("#mcq-stage .mcq-option-btn:not(:disabled)").first();
+      await option.waitFor({ state: "visible", timeout: 60000 });
+      await option.click();
+      await page.locator("#mcq-stage .mcq-nav-row .btn-generate-next").click();
+    }
+    await page.locator("#view-study .equation-selection-choice").first().waitFor({
+      state: "visible", timeout: 60000
+    });
+
+    const queueSnapshot = () => page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        cursor: session?.cursor ?? null,
+        status: session?.status ?? null,
+        currentActivityId: session?.currentActivityState?.activityId ?? null,
+        selectedEquationIds: session?.currentActivityState?.selectedEquationIds ?? null,
+        queue: (session?.queue || []).map(item => ({
+          type: item.type,
+          activityId: item.activityId,
+          topicId: item.topicId,
+          bundleId: item.bundleId ?? null,
+          bundleRole: item.bundleRole ?? null,
+          sequenceGroup: item.sequenceGroup ?? null
+        }))
+      };
+    });
+
+    const before = await queueSnapshot();
+    const expectedTypes = ["mcq", "equation-selection", "problem"];
+    if (before.cursor !== 1 || before.queue.length !== 3 ||
+        before.queue.map(item => item.type).join(",") !== expectedTypes.join(",") ||
+        !before.queue[1].bundleId ||
+        before.queue[1].bundleId !== before.queue[2].bundleId ||
+        before.queue[1].bundleRole !== "choose" ||
+        before.queue[2].bundleRole !== "apply" ||
+        before.queue[1].topicId !== before.queue[2].topicId ||
+        before.queue.some(item => item.sequenceGroup !== "lesson")) {
+      throw new Error(`Composite recipe lost its ordered scenario bundle: ${JSON.stringify(before)}`);
+    }
+
+    await resumeAfterRefresh(page);
+    await page.locator("#view-study .equation-selection-choice").first().waitFor({
+      state: "visible", timeout: 60000
+    });
+    const afterResume = await queueSnapshot();
+    if (afterResume.cursor !== 1 ||
+        JSON.stringify(afterResume.queue) !== JSON.stringify(before.queue)) {
+      throw new Error(`Composite cursor/queue changed on refresh: ${JSON.stringify({ before, afterResume })}`);
+    }
+
+    // Commit one valid equation step, then prove its checkpoint survives a
+    // refresh while the composite session remains at the same queue position.
+    const firstStep = await page.evaluate(() => {
+      const root = document.querySelector("#view-study");
+      const progress = root?.querySelector(".equation-selection-progress");
+      const initial = progress?.textContent || "";
+      const choices = [...(root?.querySelectorAll(".equation-selection-choice") || [])];
+      for (let index = 0; index < choices.length; index++) {
+        choices[index].click();
+        if ((progress?.textContent || "") !== initial) return { accepted: true, index };
+      }
+      return { accepted: false, count: choices.length };
+    });
+    if (!firstStep.accepted) {
+      throw new Error(`Composite equation activity had no valid first choice: ${JSON.stringify(firstStep)}`);
+    }
+    await resumeAfterRefresh(page);
+    await page.waitForFunction(
+      () => document.querySelectorAll("#view-study .equation-selection-step").length === 1,
+      null,
+      { timeout: 60000 }
+    );
+    const afterStepRefresh = await queueSnapshot();
+    if (afterStepRefresh.cursor !== 1 ||
+        JSON.stringify(afterStepRefresh.queue) !== JSON.stringify(before.queue) ||
+        afterStepRefresh.currentActivityId !== afterStepRefresh.queue[1].activityId ||
+        afterStepRefresh.selectedEquationIds?.length !== 1) {
+      throw new Error(`Composite equation checkpoint did not survive refresh: ${JSON.stringify(afterStepRefresh)}`);
+    }
+
+    // Complete the equation path and advance into the paired problem activity.
+    for (let attempt = 0; attempt < 8; attempt++) {
+      if (await page.locator("#view-study .equation-selection-feedback.is-correct").count()) break;
+      const advanced = await page.evaluate(() => {
+        const root = document.querySelector("#view-study");
+        const progress = root?.querySelector(".equation-selection-progress");
+        const initial = progress?.textContent || "";
+        const choices = [...(root?.querySelectorAll(".equation-selection-choice") || [])]
+          .filter(button => !button.disabled);
+        for (let index = 0; index < choices.length; index++) {
+          choices[index].click();
+          if ((progress?.textContent || "") !== initial ||
+              root?.querySelector(".equation-selection-feedback.is-correct")) return true;
+        }
+        return false;
+      });
+      if (!advanced) {
+        throw new Error("Composite equation path could not advance using the available equation inventory.");
+      }
+    }
+    await page.locator("#view-study .equation-selection-feedback.is-correct").waitFor({
+      state: "visible", timeout: 60000
+    });
+    await page.locator("#view-study .btn-generate-next").filter({
+      hasText: "Continue to next activity"
+    }).click();
+    await page.waitForFunction(
+      () => document.querySelector("#study-session-bar")?.textContent.includes("Problem solving") &&
+        Boolean(document.querySelector("#p-title")?.textContent.trim()),
+      null,
+      { timeout: 60000 }
+    );
+
+    const problemBefore = await queueSnapshot();
+    if (problemBefore.cursor !== 2 ||
+        problemBefore.queue[2].type !== "problem" ||
+        problemBefore.queue[1].bundleId !== problemBefore.queue[2].bundleId ||
+        problemBefore.currentActivityId !== problemBefore.queue[2].activityId) {
+      throw new Error(`Composite sequence did not advance into its paired problem: ${JSON.stringify(problemBefore)}`);
+    }
+    await resumeAfterRefresh(page);
+    await page.waitForFunction(
+      () => document.querySelector("#study-session-bar")?.textContent.includes("Problem solving") &&
+        Boolean(document.querySelector("#p-title")?.textContent.trim()),
+      null,
+      { timeout: 60000 }
+    );
+    const problemAfter = await queueSnapshot();
+    if (problemAfter.cursor !== 2 || problemAfter.status !== "active" ||
+        problemAfter.currentActivityId !== problemAfter.queue[2].activityId ||
+        JSON.stringify(problemAfter.queue) !== JSON.stringify(problemBefore.queue) || errors.length) {
+      throw new Error(`Composite problem activity did not survive refresh: ${JSON.stringify({ problemBefore, problemAfter, errors })}`);
+    }
+    console.log(JSON.stringify({
+      check: "composite-recipe-refresh",
+      cursor: problemAfter.cursor,
+      activityTypes: problemAfter.queue.map(item => item.type),
+      sharedBundleId: problemAfter.queue[1].bundleId,
+      restoredEquationSteps: afterStepRefresh.selectedEquationIds.length
+    }));
+    await context.close();
+  }
+
   // Unit conversion: preserve the learner's typed value and attempt state.
   {
     const { context, page, errors } = await createStudyPage();
