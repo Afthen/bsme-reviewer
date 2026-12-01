@@ -488,7 +488,7 @@
 }
 
 
-/* Equation identification: explicit DAG state and accessible locked/available choices. */
+/* Equation identification keeps the learner's decision space open. */
 .equation-selection-variables {
   display: flex;
   align-items: center;
@@ -541,34 +541,57 @@
   font-size: 1.05rem;
 }
 
-.equation-selection-option {
-  gap: 0.8rem;
-  flex-wrap: wrap;
-}
-
-.equation-selection-option .equation-selection-formula {
-  flex: 1 1 12rem;
-}
-
-.equation-selection-option-state {
-  flex: 0 0 auto;
-  padding: 0.2rem 0.5rem;
+.equation-selection-candidate {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.9rem;
   border: 1px solid var(--border-color, #ddd);
-  border-radius: 999px;
+  border-radius: 0.7rem;
+  background: var(--surface, #fff);
+}
+
+.equation-selection-choice-prompt {
+  margin: 0;
   color: var(--text-muted, #777);
-  font-size: 0.7rem;
-  font-weight: 650;
+  font-size: 0.82rem;
 }
 
-.equation-selection-option.is-locked {
-  opacity: 0.48;
-  cursor: not-allowed;
-  background: var(--surface-muted, #f4f4f4);
+.equation-selection-output-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.equation-selection-option.is-selected .equation-selection-option-state {
-  color: var(--success-color, #39845b);
+.equation-selection-choice {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border-color, #bbb);
+  border-radius: 0.55rem;
+  background: var(--surface, #fff);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.equation-selection-choice:hover:not(:disabled),
+.equation-selection-choice:focus-visible {
+  border-color: var(--accent-color, #777);
+  outline-offset: 2px;
+}
+
+.equation-selection-choice.is-rejected {
+  border-color: var(--danger-color, #b64b4b);
+}
+
+.equation-selection-choice.is-selected {
   border-color: var(--success-color, #39845b);
+  background: var(--success-surface, #eef7f0);
+}
+
+.equation-selection-choice:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 .equation-selection-math-fallback {
@@ -578,4 +601,29 @@
 
 .equation-selection-progress {
   font-weight: 600;
+}
+
+.equation-selection-feedback {
+  min-height: 1.5em;
+  line-height: 1.5;
+}
+
+.equation-selection-feedback.is-correct {
+  color: var(--success-color, #39845b);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .equation-selection-candidate {
+    padding: 0.75rem;
+  }
+
+  .equation-selection-output-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  }
+
+  .equation-selection-choice {
+    width: 100%;
+  }
 }

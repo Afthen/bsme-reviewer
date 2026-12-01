@@ -164,6 +164,101 @@ export function getEquationSelectionFrontier({
   };
 }
 
+/**
+ * Assess one learner-proposed equation/output-variable pair.
+ *
+ * This is deliberately an assessment API, not a candidate-unlocking API:
+ * every eligible relation remains inspectable and selectable in the activity.
+ * The learner supplies both the relation and the quantity they intend to
+ * isolate; the domain model then explains whether that reasoning is valid.
+ */
+export function assessEquationChoice({
+  givens = [],
+  targets = [],
+  selectedEquationIds = [],
+  equationId,
+  targetVar,
+  relations = [],
+  systemMode = null,
+  varsDb = {}
+} = {}) {
+  const relationList = Array.isArray(relations) ? relations : [];
+  const relation = relationList.find(item => item?.id === equationId);
+  if (!relation) {
+    return { valid: false, reason: "unknown_equation", equationId };
+  }
+
+  const frontier = getEquationSelectionFrontier({
+    givens, targets, selectedEquationIds, relations: relationList, systemMode, varsDb
+  });
+  if (!frontier.validPrefix) {
+    return { valid: false, reason: "invalid_prefix", equationId };
+  }
+  if (selectedEquationIds.includes(equationId)) {
+    return { valid: false, reason: "equation_already_used", equationId };
+  }
+
+  const active = activeRelation(relation, systemMode);
+  if (relation.solverCapable === false || relation.mastery === false ||
+      active.nodes.length < 2 || !active.baseFormula) {
+    return { valid: false, reason: "ineligible_relation", equationId };
+  }
+  if (!active.nodes.includes(targetVar)) {
+    return { valid: false, reason: "invalid_output_variable", equationId, targetVar };
+  }
+
+  const known = new Set(frontier.knownVariables);
+  const unknownVariables = active.nodes.filter(variable => !known.has(variable));
+  if (unknownVariables.length === 0) {
+    return { valid: false, reason: "no_unknown_to_isolate", equationId, targetVar };
+  }
+  if (unknownVariables.length === 1 && unknownVariables[0] !== targetVar) {
+    return {
+      valid: false, reason: "output_mismatch", equationId, targetVar,
+      actualUnknownVariable: unknownVariables[0]
+    };
+  }
+  if (known.has(targetVar)) {
+    return {
+      valid: false, reason: "output_already_known", equationId, targetVar,
+      knownVariables: [...known]
+    };
+  }
+  if (unknownVariables.length > 1) {
+    return {
+      valid: false, reason: "prerequisites_not_known", equationId, targetVar,
+      unknownVariables, knownVariables: [...known]
+    };
+  }
+  if (!canIsolate(active.baseFormula, targetVar, varsDb)) {
+    return { valid: false, reason: "not_isolatable", equationId, targetVar };
+  }
+  if (!frontier.requiredVariables.includes(targetVar)) {
+    return { valid: false, reason: "not_target_relevant", equationId, targetVar };
+  }
+
+  const path = validateEquationPath({
+    givens,
+    targets,
+    selectedEquationIds: [...selectedEquationIds, equationId],
+    relations: relationList,
+    systemMode,
+    varsDb
+  });
+  if (path.status !== "incomplete" && path.status !== "complete") {
+    return { valid: false, reason: path.reason || "invalid_path", equationId, targetVar, path };
+  }
+  return {
+    valid: true,
+    reason: null,
+    equationId,
+    targetVar,
+    inputVariables: active.nodes.filter(variable => variable !== targetVar),
+    knownVariables: [...known],
+    path
+  };
+}
+
 export function validateEquationPath({
   givens = [],
   targets = [],

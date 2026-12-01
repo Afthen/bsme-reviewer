@@ -49,14 +49,18 @@ try {
       const view = renderEquationSelectionView(root, exercise, {
         onComplete: () => { completeCount += 1; }
       });
-      const first = root.querySelector('[data-equation-id="eq-x"]');
-      const second = root.querySelector('[data-equation-id="eq-y"]');
-      const initiallyLocked = second.disabled;
+      const first = root.querySelector('[data-equation-id="eq-x"][data-output-variable="x"]');
+      const second = root.querySelector('[data-equation-id="eq-y"][data-output-variable="y"]');
+      const initiallyEnabled = !second.disabled;
       const renderedMath = root.querySelectorAll(".katex").length;
+      second.click();
+      const diagnosedOutOfOrderChoice =
+        root.querySelector(".equation-selection-feedback").textContent.includes("multiple undetermined quantities") &&
+        view.getSelectedEquationIds().length === 0;
       first.click();
-      const unlocked = !second.disabled;
+      const downstreamRemainsSelectable = !second.disabled;
       root.querySelector(".equation-selection-undo").click();
-      const relocked = second.disabled;
+      const undoRestoresChoices = !first.disabled && !second.disabled;
       first.click();
       second.click();
       const complete = view.isComplete() && completeCount === 1;
@@ -64,15 +68,17 @@ try {
         .some(node => node.textContent.includes("$"));
       const horizontalOverflow = root.scrollWidth > root.clientWidth + 1;
       return {
-        initiallyLocked, unlocked, relocked, complete, renderedMath,
+        initiallyEnabled, diagnosedOutOfOrderChoice, downstreamRemainsSelectable,
+        undoRestoresChoices, complete, renderedMath,
         katexVersion: window.katex.version || "loaded",
         rawDelimiters, horizontalOverflow,
         selected: view.getSelectedEquationIds()
       };
     });
     if (errors.length) throw new Error(`Browser errors: ${JSON.stringify(errors)}`);
-    if (!result.initiallyLocked || !result.unlocked || !result.relocked || !result.complete) {
-      throw new Error(`DAG interaction regression at ${viewport.width}px: ${JSON.stringify(result)}`);
+    if (!result.initiallyEnabled || !result.diagnosedOutOfOrderChoice ||
+        !result.downstreamRemainsSelectable || !result.undoRestoresChoices || !result.complete) {
+      throw new Error(`Learner-choice regression at ${viewport.width}px: ${JSON.stringify(result)}`);
     }
     if (result.renderedMath < 5 || result.rawDelimiters || result.horizontalOverflow) {
       throw new Error(`KaTeX/layout regression at ${viewport.width}px: ${JSON.stringify(result)}`);
