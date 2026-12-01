@@ -48,31 +48,7 @@ function setMathText(element, formula, { displayMode = false } = {}) {
     }
   }
 
-  element.textContent = `${source}/**
- * Learner-facing equation identification activity.
- *
- * The activity is symbolic: it reveals no generated numeric values or reference
- * solution. The validator decides whether each selected relation is currently
- * applicable from the givens and previously derived variables.
- */
-import { validateEquationPath } from "../core/equation_path.js";
-
-function variableLabel(key, varsDb = {}) {
-  const meta = varsDb[key] || {};
-  const symbol = meta.symbol || key;
-  const name = meta.name || key;
-  return name === symbol ? symbol : `${name} (${symbol})`;
-}
-
-function relationFormula(relation, systemMode) {
-  return relation?.variants?.[systemMode]?.baseFormula ||
-    relation?.baseFormula ||
-    (relation?.canonical
-      ? `${relation.canonical.lhs} = ${relation.canonical.rhs}`
-      : relation?.id || "");
-}
-
-;
+  element.textContent = "$" + source + "$";
   element.dataset.mathFallback = "true";
   return false;
 }
