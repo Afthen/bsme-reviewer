@@ -117,7 +117,7 @@ function feedbackForAssessment(result, varsDb) {
     case "output_already_known":
       return `${variableLabel(result.targetVar, varsDb)} is already among the known quantities.`;
     case "output_mismatch":
-      return `Your proposed output is ${variableLabel(result.targetVar, varsDb)}, but the only undetermined quantity in this equation is ${variableLabel(result.actualUnknownVariable, varsDb)}.`;
+      return "That quantity cannot be isolated using the current known quantities. Recheck which variables are given or have been determined by earlier steps.";
     case "not_target_relevant":
       return `This equation can determine ${variableLabel(result.targetVar, varsDb)}, but that quantity does not contribute to the requested target.`;
     case "not_isolatable":
@@ -204,7 +204,7 @@ export function renderEquationSelectionView(root, exercise, {
   appendText(candidates, "h3", "", "Equation inventory");
   root.appendChild(candidates);
 
-  const eventId = (equationId, attempt) => `${activityId}:${equationId}:${attempt}`;
+  const eventId = (equationId, targetVariable, attempt) => `${activityId}:${equationId}:${targetVariable}:${attempt}`;
 
   const refreshChoices = () => {
     for (const [equationId, buttons] of choicesByEquation) {
@@ -240,13 +240,13 @@ export function renderEquationSelectionView(root, exercise, {
     });
 
     const masteryId = relation.masteryId || relation.id;
-    const attemptKey = `${masteryId}:${result.valid ? "success" : "failure"}`;
+    const attemptKey = `${relation.id}:${targetVar}:${result.valid ? "success" : "failure"}`;
     if (!assessed.has(attemptKey)) {
       assessed.add(attemptKey);
       onAttempt({
         masteryId,
         success: result.valid,
-        eventId: eventId(relation.id, result.valid ? "success" : "failure")
+        eventId: eventId(relation.id, targetVar, result.valid ? "success" : "failure")
       });
     }
 

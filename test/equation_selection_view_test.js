@@ -100,6 +100,20 @@ test("equation identification requires a meaningful equation/output pair and rec
   assert.match(root.children.find(node => node.className === "equation-selection-feedback").textContent,
     /multiple undetermined quantities/);
 
+  const wrongA = choice(root, "eq-x", "a");
+  const wrongB = choice(root, "eq-x", "b");
+  wrongA.click();
+  const firstMismatchFeedback = root.children.find(node => node.className === "equation-selection-feedback").textContent;
+  assert.match(firstMismatchFeedback, /cannot be isolated using the current known quantities/);
+  assert.doesNotMatch(firstMismatchFeedback, /\bx\b/,
+    "wrong-output feedback must not disclose the correct unknown variable");
+  wrongA.click();
+  wrongB.click();
+  assert.equal(attempts.filter(item => !item.success && item.masteryId === "x-sum").length, 2,
+    "distinct output hypotheses are distinct evidence; repeating one hypothesis is idempotent");
+  assert.equal(new Set(attempts.map(item => item.eventId)).size, attempts.length,
+    "every distinct equation/output hypothesis receives a unique event ID");
+
   first.click();
   assert.deepEqual(view.getSelectedEquationIds(), ["eq-x"]);
   assert.equal(view.isComplete(), false);
@@ -111,8 +125,17 @@ test("equation identification requires a meaningful equation/output pair and rec
   assert.deepEqual(completions[0].contributingMasteryIds, ["x-sum", "y-product"]);
   assert.deepEqual(attempts.map(item => [item.masteryId, item.success]), [
     ["y-product", false],
+    ["x-sum", false],
+    ["x-sum", false],
     ["x-sum", true],
     ["y-product", true]
+  ]);
+  assert.deepEqual(attempts.map(item => item.eventId), [
+    "session-a:activity-2:eq-y:y:failure",
+    "session-a:activity-2:eq-x:a:failure",
+    "session-a:activity-2:eq-x:b:failure",
+    "session-a:activity-2:eq-x:x:success",
+    "session-a:activity-2:eq-y:y:success"
   ]);
   assert.ok(attempts.every(item => item.eventId.startsWith("session-a:activity-2:")));
 });

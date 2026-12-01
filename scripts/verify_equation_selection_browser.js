@@ -46,7 +46,9 @@ try {
         varsDb: { a: { symbol: "\\alpha", name: "A" }, b: { symbol: "\\beta", name: "B" }, c: { symbol: "c" } }
       };
       let completeCount = 0;
+      const attempts = [];
       const view = renderEquationSelectionView(root, exercise, {
+        onAttempt: attempt => attempts.push(attempt),
         onComplete: () => { completeCount += 1; }
       });
       const first = root.querySelector('[data-equation-id="eq-x"][data-output-variable="x"]');
@@ -57,6 +59,16 @@ try {
       const diagnosedOutOfOrderChoice =
         root.querySelector(".equation-selection-feedback").textContent.includes("multiple undetermined quantities") &&
         view.getSelectedEquationIds().length === 0;
+      const wrongA = root.querySelector('[data-equation-id="eq-x"][data-output-variable="a"]');
+      const wrongB = root.querySelector('[data-equation-id="eq-x"][data-output-variable="b"]');
+      wrongA.click();
+      const mismatchFeedback = root.querySelector(".equation-selection-feedback").textContent;
+      const noAnswerLeak = !/\bx\b/.test(mismatchFeedback) &&
+        mismatchFeedback.includes("cannot be isolated using the current known quantities");
+      wrongA.click();
+      wrongB.click();
+      const distinctHypothesesCounted = attempts.filter(item => !item.success).length === 3 &&
+        new Set(attempts.map(item => item.eventId)).size === attempts.length;
       first.click();
       const downstreamRemainsSelectable = !second.disabled;
       root.querySelector(".equation-selection-undo").click();
@@ -68,16 +80,17 @@ try {
         .some(node => node.textContent.includes("$"));
       const horizontalOverflow = root.scrollWidth > root.clientWidth + 1;
       return {
-        initiallyEnabled, diagnosedOutOfOrderChoice, downstreamRemainsSelectable,
-        undoRestoresChoices, complete, renderedMath,
+        initiallyEnabled, diagnosedOutOfOrderChoice, noAnswerLeak, distinctHypothesesCounted,
+        downstreamRemainsSelectable, undoRestoresChoices, complete, renderedMath,
         katexVersion: window.katex.version || "loaded",
         rawDelimiters, horizontalOverflow,
         selected: view.getSelectedEquationIds()
       };
     });
     if (errors.length) throw new Error(`Browser errors: ${JSON.stringify(errors)}`);
-    if (!result.initiallyEnabled || !result.diagnosedOutOfOrderChoice ||
-        !result.downstreamRemainsSelectable || !result.undoRestoresChoices || !result.complete) {
+    if (!result.initiallyEnabled || !result.diagnosedOutOfOrderChoice || !result.noAnswerLeak ||
+        !result.distinctHypothesesCounted || !result.downstreamRemainsSelectable ||
+        !result.undoRestoresChoices || !result.complete) {
       throw new Error(`Learner-choice regression at ${viewport.width}px: ${JSON.stringify(result)}`);
     }
     if (result.renderedMath < 5 || result.rawDelimiters || result.horizontalOverflow) {
