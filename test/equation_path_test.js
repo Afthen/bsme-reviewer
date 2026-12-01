@@ -216,7 +216,9 @@ describe("learner equation-choice assessment", () => {
     const result = assessEquationChoice({ ...base, equationId: "eq-y-product", targetVar: "y" });
     assert.equal(result.valid, false);
     assert.equal(result.reason, "prerequisites_not_known");
-    assert.deepEqual(result.unknownVariables, ["y", "x"]);
+    assert.equal(Object.hasOwn(result, "unknownVariables"), false);
+    assert.equal(Object.hasOwn(result, "actualUnknownVariable"), false);
+    assert.equal(Object.hasOwn(result, "knownVariables"), false);
   });
 
   test("rejects an already-known output without returning the other unknown", () => {
