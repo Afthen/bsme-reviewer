@@ -40,10 +40,17 @@ async function createStudyPage() {
   await page.evaluate(({ topicId: topic, bankId: bank }) => {
     localStorage.clear();
     localStorage.setItem("bsme.selectedTopicIds", JSON.stringify([topic]));
-    localStorage.setItem("bsme.studyTopicIds", JSON.stringify([topic]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
     localStorage.setItem("bsme.appMode", "study");
   }, { topicId, bankId: mcqBankId });
+  await page.reload({ waitUntil: "load", timeout: 60000 });
+  await waitForApp(page);
+  const studyTag = page.locator(`.study-topic-tag[data-topic-id="${topicId}"]`);
+  await studyTag.waitFor({ state: "visible", timeout: 30000 });
+  await studyTag.click();
+  if (await studyTag.getAttribute("aria-pressed") !== "true") {
+    throw new Error("Clicking the Study topic tag did not select the topic.");
+  }
   await page.reload({ waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
   return { context, page, errors };
