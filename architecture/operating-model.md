@@ -54,7 +54,7 @@ These are logical boundaries, not a requirement to deploy separate software serv
 
 A role_id is optional legacy capability/provenance metadata (for example, auditor). An agent_id identifies a contributing agent context and may be self-generated; stable reuse is optional. A chat_session_id optionally identifies a disposable ChatGPT conversation. A run_id identifies one bounded execution attempt. Messages and artifacts record these identities where applicable, plus parent run, model/runtime, tool context, timestamps, and source revisions.
 
-GitHub's shared account identity is not proof of which logical seat authored a message. Agent ID is a declared context identity, not cryptographic authentication. A trusted dispatcher can attest that a message passed through it, but cannot prove which underlying model generated content when credentials and runtime are shared.
+GitHub's shared account identity is not proof of which declared agent context authored a message. Agent ID is a declared context identity, not cryptographic authentication. A trusted dispatcher can attest that a message passed through it, but cannot prove which underlying model generated content when credentials and runtime are shared.
 
 ## Organizational invariants
 
