@@ -2,35 +2,35 @@
 
 ## Purpose
 
-Define how stable agent seats map to disposable ChatGPT chats and durable GitHub records.
+Define stable logical identities for a role-fluid collective of disposable execution contexts and durable GitHub records.
 
 ## Identity hierarchy
 
-- **Role ID:** capability class, such as auditor.
-- **Seat ID:** stable named slot, such as auditor-01 or auditor-03.
-- **Chat:** replaceable working context used by the seat; no durable authority.
+- **Role ID:** optional capability/provenance tag (for example, auditor); not an exclusive work boundary or authority grant.
+- **Seat ID:** stable named worker identity, such as auditor-01; identifies the participant across tasks and chat resets.
+- **Chat:** replaceable working context; no durable authority or communication role.
 - **Run ID:** unique bounded execution attempt; never reuse for a restart.
-- **Issue ID:** durable assignment, discussion, and work record.
+- **Issue ID:** durable assignment, discussion, collaboration, and work record.
 
-One role can have many seats. A seat may be reused across multiple issues and many chats. Example seats: architect-01, engineer-01, auditor-01, auditor-02, auditor-03, researcher-01, integrator-01.
+Seat names and existing role IDs remain valid for continuity. A seat may work outside its historical role label. The same issue may involve any number of seats, and any seat may delegate to any suitable seat.
 
 ## Chat is disposable
 
 The chat is not the seat's memory, task record, communication channel, or handoff destination. Every durable update goes directly to GitHub. The seat must not rely on prior ChatGPT messages or Project memory to resume work.
 
-The user may reuse the chat by editing its first user message with a fresh bootstrap instruction. This creates a new active conversation path from the edited message; later replies may no longer be in that active path, though prior versions may remain accessible. A new chat for the same seat is an equally valid alternative.
+The user may reuse the chat by editing its first user message with a fresh bootstrap instruction or start a new chat for the same seat. Every reset/restart uses a new run ID; the stable seat ID stays constant.
 
-## Run lifecycle and reset
+## Collective collaboration
 
-A chat may contain multiple bounded runs, but every reset/restart uses a new run ID. The seat's stable ID stays constant. Before resetting an active run, the agent writes any necessary checkpoint, findings, progress, and next action directly to the GitHub issue. This is a GitHub write, not a message to ChatGPT.
+There are no role-owned silos or exclusive work queues. Any authorized seat may claim ready work, contribute across disciplines, review another seat's work, and delegate. The issue may name one directly responsible seat for accountability, but that seat does not gain exclusive ownership of the subject area.
 
-The fresh context retrieves the issue and reconstructs its state. No chat-to-chat handoff is needed.
+Authority is determined by the authority contract and user instructions, not by role labels. See `governance/authority.md` and `directives/collective-collaboration.md`.
 
-## Parallel operation
+## Concurrency and write ownership
 
-Each concurrently active seat has a unique seat ID and run ID. Concurrent implementation requires separate work branches/worktrees and exclusive writable ownership. Parallel auditors may inspect the same immutable target revision but should submit independent findings before reading other reports.
+Concurrent runs require separate branches and worktrees/checkouts, immutable recorded base SHAs, and exclusive non-overlapping writable path leases. Multiple seats may inspect the same immutable revision. Two seats must never concurrently edit the same path or push to the same branch. Overlapping changes are serialized or explicitly partitioned; ambiguous ownership fails closed.
 
-Project chats may reference each other. Use separate Projects for evaluations requiring strict memory/context isolation.
+Path leases are issue-level coordination records, not technical locks. Re-check the latest issue state before editing and before pushing. Before integration, compare base/head, inspect changed-path overlap, and verify mergeability. Never overwrite another seat's commits.
 
 ## Seat lifecycle
 
