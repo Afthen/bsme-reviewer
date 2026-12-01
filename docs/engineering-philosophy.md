@@ -30,6 +30,9 @@ These rules are architectural constraints, not optional style preferences.
 10. **Preserve physical semantics.** Dimensional equality is necessary but not sufficient for quantity equivalence. Force and mass, absolute temperature and temperature interval, and other semantically distinct quantities must remain distinct.
 11. **Deterministic, reproducible generation.** Randomized problem construction must be seedable and testable. Numeric presentation must not silently change physical ground truth.
 
+12. **Preserve complete equation invariants during presentation.** A set of individually valid givens can still violate a coupled equation. Domain bounds and pairwise inequalities do not replace equation-level invariants such as `L-a-b=0`. Neatification, unit sampling, and display rounding must preserve the full physical state, including relationships whose variables are not all selected as givens.
+13. **Represent multi-variable physical laws explicitly.** Use reusable linear constraints with canonical-unit normalization, coefficients, residuals, and scale-aware tolerances where a relation must hold across multiple variables. Keep topic-level validation and equation-path validation tied to one canonical constraint definition.
+
 ## Adversarial robustness — actively try to break the system
 
 12. **Assume every system can fail until it survives deliberate attempts to break it.** Do not limit verification to expected inputs, happy paths, or tests derived from the implementation. Actively search for counterexamples that violate assumptions, expose hidden coupling, corrupt state, or produce physically or mathematically impossible output.
