@@ -1,0 +1,89 @@
+/**
+ * Independent Study Mode topic scope.
+ *
+ * Topic mastery selection remains owned by the taxonomy tree. These buttons
+ * are a separate learner-owned set used only to materialize Study sessions.
+ */
+function make(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+export function renderStudyTopicTags(root, {
+  manifest = [],
+  selectedTopicIds = [],
+  onSelectionChange = () => {}
+} = {}) {
+  if (!root) return;
+  const validIds = new Set(manifest.map(item => item?.id).filter(Boolean));
+  const selected = new Set((Array.isArray(selectedTopicIds) ? selectedTopicIds : []).filter(id => validIds.has(id)));
+  root.replaceChildren();
+
+  const heading = make("div", "study-topic-tags-heading");
+  const title = make("h3", "", "Study topics");
+  const count = make("span", "study-topic-tags-count");
+  heading.append(title, count);
+  root.appendChild(heading);
+
+  const description = make("p", "study-topic-tags-description",
+    "Choose the topics to include in your next Study session.");
+  root.appendChild(description);
+
+  const tagButtons = new Map();
+  const publish = () => {
+    count.textContent = `${selected.size} selected`;
+    for (const [id, button] of tagButtons) {
+      const active = selected.has(id);
+      button.setAttribute("aria-pressed", String(active));
+      button.classList.toggle("is-selected", active);
+    }
+    onSelectionChange([...selected]);
+  };
+  const grouped = new Map();
+  for (const item of manifest) {
+    if (!item || typeof item.id !== "string") continue;
+    const subject = item.subject || "General Engineering";
+    if (!grouped.has(subject)) grouped.set(subject, []);
+    grouped.get(subject).push(item);
+  }
+
+  const groups = make("div", "study-topic-tag-groups");
+  for (const [subject, items] of grouped) {
+    const group = make("section", "study-topic-tag-group");
+    const label = make("h4", "study-topic-tag-subject", subject);
+    const tags = make("div", "study-topic-tags");
+    for (const item of items) {
+      const button = make("button", "study-topic-tag", item.title || item.id);
+      button.type = "button";
+      button.dataset.topicId = item.id;
+      button.setAttribute("aria-pressed", String(selected.has(item.id)));
+      button.classList.toggle("is-selected", selected.has(item.id));
+      button.addEventListener("click", () => {
+        if (selected.has(item.id)) selected.delete(item.id);
+        else selected.add(item.id);
+        publish();
+      });
+      tagButtons.set(item.id, button);
+      tags.appendChild(button);
+    }
+    group.append(label, tags);
+    groups.appendChild(group);
+  }
+  root.appendChild(groups);
+
+  const actions = make("div", "study-topic-tag-actions");
+  for (const [label, selectAll] of [["All", true], ["Clear", false]]) {
+    const button = make("button", "study-topic-tag-action", label);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      selected.clear();
+      if (selectAll) for (const id of validIds) selected.add(id);
+      publish();
+    });
+    actions.appendChild(button);
+  }
+  root.appendChild(actions);
+  count.textContent = `${selected.size} selected`;
+}
