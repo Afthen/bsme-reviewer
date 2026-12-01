@@ -20,6 +20,8 @@ A chat may contain useful reasoning, but no task, finding, decision, approval, o
 
 ## Project configuration
 
+The official Projects guide documents project-scoped chats, files, instructions, connected apps, reusable sources, and project memory. Project instructions apply inside the Project; project-only memory limits outside-project context but still permits referencing chats inside the same Project. Feature details can change, so check the official [Projects in ChatGPT guide](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) before relying on a capability. This architecture was checked against the guide on 2026-12-01.
+
 Recommended Project name: **BSME Reviewer — AI Organization**.
 
 Use project-only memory as the default boundary for this organization when available. It prevents the Project from drawing on conversations outside the Project, while allowing chats inside the Project to reference other Project chats. This is shared organizational context, not agent isolation.
