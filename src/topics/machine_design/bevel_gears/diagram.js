@@ -42,7 +42,9 @@ export function createBevelGearSpatialModel(system = {}) {
     { id: "inner-gear-check", type: "point", ...innerGear },
     { id: "face-width-label-point", type: "point", x: (outerPinion.x + innerPinion.x) / 2 + scale * .04, y: (outerPinion.y + innerPinion.y) / 2 },
     { id: "pinion-angle-label", type: "point", x: scale * .3, y: scale * .06 },
-    { id: "gear-angle-label", type: "point", x: scale * .06, y: scale * .3 }
+    { id: "gear-angle-label", type: "point", x: scale * .06, y: scale * .3 },
+    // Keep the apex annotation inside the first-quadrant scene, away from the frame edge.
+    { id: "apex-label-point", type: "point", x: scale * .02, y: scale * .12 }
   ];
   return createSpatialModel({
     id: "straight-bevel-gear-pitch-cones",
@@ -61,7 +63,7 @@ export function createBevelGearSpatialModel(system = {}) {
       { id: "pinion-angle", type: "label", at: "pinion-angle-label", text: "δ₁" },
       { id: "gear-angle", type: "label", at: "gear-angle-label", text: "δ₂" },
       { id: "face-width-label", type: "label", at: "face-width-label-point", text: "b", anchor: "start" },
-      { id: "cone-apex-label", type: "label", at: "apex", offset: [-12, -12], text: "Common apex", anchor: "end" }
+      { id: "cone-apex-label", type: "label", at: "apex-label-point", text: "O (apex)", anchor: "start" }
     ],
     constraints: [
       { type: "horizontal", a: "apex", b: "pinion-axis-end", tolerance },
