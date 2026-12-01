@@ -718,7 +718,7 @@ const UNIT_FORM_PROFILES = Object.freeze([
     units: Object.freeze([
       { unit: "rad/s", tokens: 2, roles: ["picker", "factor"] }
     ])
-  })
+  }),
   // Dynamic viscosity and kinematic viscosity are separate quantity kinds.
   Object.freeze({
     system: "SI",
