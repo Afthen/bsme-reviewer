@@ -24,3 +24,15 @@ This branch is the only AI-agent onboarding, repository meta-development, and co
 - Product implementation branches must originate from the exact inspected `origin/main` head and product PRs must target `main`.
 
 The branch is intentionally not a runnable copy of BSME Reviewer. It is the operating system and meta-development playbook used by agents who build and maintain the product repository.
+
+## AI Operating System architecture
+
+The current approved operating model is **hybrid organization + autonomous execution**. Read these foundational contracts before designing agent orchestration or communication automation:
+
+- [Operating model](architecture/operating-model.md) — persistent roles, dynamic runs, core services, invariants, lifecycle, and autonomy boundaries.
+- [Agent registry](agents/registry.yaml) — initial logical role definitions and identity limitations.
+- [Communication protocol](communication/protocol.md) — transport-neutral message envelope, message types, routing, delivery, and trust boundaries.
+- [Authority model](governance/authority.md) — autonomous permissions, reserved approvals, delegation, and audit requirements.
+
+These documents establish the architecture's foundation; they do not claim that an automated dispatcher, persistent runtime, or agent-to-agent execution engine is already deployed.
+
