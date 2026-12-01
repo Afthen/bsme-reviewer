@@ -512,6 +512,8 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     step.isAnswered = true;
     step.userVal = val;
     delete step.draftValue;
+    delete step.draftStatus;
+    delete step.draftFeedback;
 
     if (step.systemEqIds) {
       step.systemEqIds.forEach(id => recordAttempt(id, true, topicScope));
@@ -537,6 +539,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     }
   } else if (isEquivalentUnit) {
     step.draftValue = raw;
+    step.draftStatus = "partial";
     step.partialAttempts = (step.partialAttempts || 0) + 1;
     inputEl.classList.add("state-partial");
     if (variableResult) {
@@ -561,6 +564,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
       const feedback = document.createElement("span");
       feedback.className = "answer-feedback answer-feedback-partial";
       feedback.textContent = `The value is correct after unit conversion, but the submitted unit scale differs from the requested unit. Partial credit: ${(phi(-1) * 100).toFixed(1)}%.`;
+      step.draftFeedback = feedback.textContent;
       inputEl.insertAdjacentElement("afterend", feedback);
     }
     if (step.systemEqIds) {
@@ -583,6 +587,8 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations) {
     );
   } else {
     step.draftValue = raw;
+    step.draftStatus = "wrong";
+    delete step.draftFeedback;
     inputEl.classList.add("state-wrong", "shake-trigger");
 
     if (step.systemEqIds) {
@@ -619,6 +625,8 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations, openedBy = "au
   step.openedBy = openedBy;
   step.userVal = step.expectedVal;
   delete step.draftValue;
+  delete step.draftStatus;
+  delete step.draftFeedback;
   const topicScope = activeProblem.topicId || "common";
 
   const isSciStep = Boolean(
