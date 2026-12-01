@@ -28,9 +28,7 @@ Reserved to the user unless explicitly delegated: change authority policy, alter
 
 ## Delegation
 
-A delegating run may pass only authority it already possesses, and only within the delegated scope. Delegation includes objective, allowed actions, prohibited actions, acceptance criteria, resource/iteration limits, parent run, and handoff destination.
-
-A child agent cannot recursively delegate unless its task contract explicitly permits it. Delegation depth and fan-out are bounded by the orchestrator's current budget.
+Any agent may delegate to any other seat, regardless of historical role or capability tags. Delegation may be recursive by default within the parent task's scope and remaining resource budget. A delegating run may pass only authority it already possesses; it cannot grant permissions, remove approval gates, or widen the objective. Every delegation records objective, target revision, allowed/prohibited actions, dependencies, acceptance criteria, resource/iteration limits, parent run, and handoff destination. Each child inherits all constraints and the remaining budget. No permanent orchestrator role owns delegation or budget allocation; coordination is a temporary function performed by any suitable, authorized seat.
 
 ## Conflict resolution
 
