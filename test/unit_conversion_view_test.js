@@ -70,6 +70,7 @@ test("unit conversion view assesses incorrect then correct attempts and complete
 
   const form = root.children.find(child => child.className === "unit-conversion-answer-form");
   const input = form.children[0].children[0];
+  assert.equal(input.enterKeyHint, "done", "mobile numeric keyboard should expose a Done action");
   input.value = "150";
   submit(form);
   assert.equal(view.isComplete(), false);

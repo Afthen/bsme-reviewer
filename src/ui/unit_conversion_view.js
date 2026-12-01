@@ -72,6 +72,7 @@ export function renderUnitConversionView(root, exercise, {
   input.type = "number";
   input.step = "any";
   input.inputMode = "decimal";
+  input.enterKeyHint = "done";
   input.autocomplete = "off";
   input.value = initialSnapshot?.answer ?? "";
   label.appendChild(input);
