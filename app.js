@@ -264,7 +264,7 @@ function resumeStudySessionFromStorage() {
   renderCurrentStudyActivity();
 }
 
-async async function startStudySession(selection) {
+async function startStudySession(selection) {
   const savedSelection = saveStudySetupSelection(selection);
   if (savedSelection.success) studySetupSelection = savedSelection.value;
   const sessionId = `study-${Date.now().toString(36)}`;
