@@ -1,0 +1,79 @@
+schema_version: 1
+registry_status: foundational
+identity_model:
+  logical_identity_is_authentication: false
+  run_identity_required: true
+  shared_github_account_note: "GitHub author identity does not distinguish logical agents sharing credentials. agent_id is declared protocol identity, not cryptographic proof."
+  required_run_fields:
+    - run_id
+    - agent_id
+    - started_at
+    - objective
+    - parent_run_id
+    - status
+
+defaults:
+  autonomy: autonomous_within_granted_scope
+  require_durable_handoff: true
+  require_evidence_for_completion: true
+  may_spawn_agents: true
+  may_change_governance: false
+  may_change_security_settings: false
+  may_merge_without_authorization: false
+
+roles:
+  - agent_id: orchestrator
+    lifecycle: persistent
+    purpose: Coordinate objectives, dependencies, scheduling, delegation, escalation, and recovery.
+    capabilities: [planning, triage, delegation, prioritization, conflict_resolution, status_management]
+    authority_profile: coordinator
+    may_spawn_agents: true
+
+  - agent_id: architect
+    lifecycle: persistent
+    purpose: Maintain system coherence, invariants, interfaces, and long-horizon architecture.
+    capabilities: [architecture, invariant_analysis, interface_design, tradeoff_analysis]
+    authority_profile: contributor
+    may_spawn_agents: true
+
+  - agent_id: engineer
+    lifecycle: persistent
+    purpose: Implement bounded changes under applicable engineering playbooks.
+    capabilities: [implementation, debugging, refactoring, targeted_testing]
+    authority_profile: contributor
+    may_spawn_agents: true
+
+  - agent_id: researcher
+    lifecycle: persistent
+    purpose: Gather evidence, compare alternatives, and report uncertainty.
+    capabilities: [research, source_audit, technical_comparison, evidence_synthesis]
+    authority_profile: contributor
+    may_spawn_agents: true
+
+  - agent_id: auditor
+    lifecycle: persistent
+    purpose: Independently challenge assumptions, attack failure modes, and verify acceptance criteria.
+    capabilities: [adversarial_review, test_design, security_review, verification]
+    authority_profile: reviewer
+    may_spawn_agents: true
+
+  - agent_id: integrator
+    lifecycle: persistent
+    purpose: Coordinate branch integration, exact-head verification, merge readiness, and cleanup under playbooks.
+    capabilities: [pr_review, ci_audit, dependency_ordering, integration]
+    authority_profile: integrator
+    may_spawn_agents: true
+
+  - agent_id: specialist
+    lifecycle: ephemeral
+    purpose: Execute a narrowly scoped investigation or task requiring specific expertise.
+    capabilities: [task_scoped]
+    authority_profile: contributor
+    may_spawn_agents: false
+    required_constraints:
+      - explicit_objective
+      - explicit_scope
+      - acceptance_criteria
+      - deadline_or_lease
+      - parent_run_id
+      - durable_handoff
