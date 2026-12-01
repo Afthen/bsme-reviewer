@@ -105,6 +105,7 @@ try {
   // Study activity modes persist and support multiple simultaneous selections.
   {
     const { context, page, errors } = await createStudyPage();
+    await page.locator("#study-activity-selector .study-topic-tag-actions button").filter({ hasText: "Clear" }).click();
     await page.locator('#study-activity-selector [data-activity-type="problem"]').click();
     await page.locator('#study-activity-selector [data-activity-type="mcq"]').click();
     await page.reload();
