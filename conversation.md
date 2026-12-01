@@ -1207,3 +1207,12 @@ Continue the unified-study architecture design before the whole-app optimization
 
 - Final exact-head verification: commit `5fd0376d2069498b8688206076ea878d20e67c61`. Targeted #46562501732 passed (462 tests, 0 failures); browser #46562501668 passed (production KaTeX, DAG choice/unlock/undo, desktop/mobile); full #46562625431 passed (all 16 derivation-matrix shards, remaining tests/audits, and aggregate gate).
 - PR #108 is ready for review and remains OPEN/UNMERGED. Do not merge without explicit user authorization. CI-024 engineering implementation and verification are complete; task waits only on user review/merge authorization.
+
+
+## Active-turn continuity — 2026-12-01
+
+- User instruction: do not end an active conversation turn merely after a status reply; continue developing rather than treating a progress message as the end of the work cycle.
+- Interpreted operationally: progress updates are checkpoints; after a supported update, continue the next safe/actionable micro-task in the same active turn. Keep updates concise and occasional. Pause only for a genuine blocker, a required user decision, or an actual execution boundary. This does not claim autonomous/background work after the active session ends.
+- Canonical documentation updated directly on `main`: `docs/continuous-improvement-protocol.md` commit `a7435a7a7893d76ce192bee638fe27fbacac8dfc`; `docs/development.md` commit `a9a77a5737fff5a015c2082089579c1ea45dd3bc`.
+- Active implementation PR #108 requires the rule in its handoff notes; propagated by PR comment. PR remains open/unmerged at head `5fd0376d2069498b8688206076ea878d20e67c61`.
+- Next work: continue adversarial review of equation-identification UI/DAG behavior; do not repeat the completed full verification unless the branch changes.
