@@ -22,7 +22,7 @@ The chat may be used only as a user-controlled bootstrap and instruction surface
 
 The issue hub is already provisioned at #145 in the existing public repository. The `[AI]` prefix is organizational only: GitHub Issues are repository-scoped and do not provide privacy or branch isolation. Never post secrets or private information. `TASKS.md` and `conversation.md` are frozen legacy snapshots and must not receive new operational assignments or routine updates; retire them after the remaining open product PR portfolio is resolved and active state is migrated.
 
-This is a communication policy, not a claim that a chat can remain open or execute continuously. Agent runs remain bounded and resumable; no agent may claim background activity between turns.
+**Message emission does not end a run.** ACKs, status notes, progress updates, findings, and checkpoints are non-terminal events. After posting one, the agent must continue the assigned task in the same active execution and local worktree/runtime; it must not treat the act of communicating as a reason to stop, yield, or return a final answer. A run ends only on verified completion, a genuine blocker or reserved-approval boundary, cancellation, or its declared resource/lease limit. A limit-triggered stop requires a durable checkpoint with the exact next action and a resumable handoff. Prefer an authorized persistent local agent/runtime for long-running work when available. This protocol does not falsely promise that a ChatGPT turn can be held open indefinitely or execute after the platform ends it; when that hard platform boundary is reached, resume from the checkpoint in a new run. Never claim background activity between activations.
 
 ## Required envelope
 
