@@ -111,3 +111,30 @@ test("problem-session storage keys reject empty names without touching storage",
   assert.equal(clearProblemSession(storage, " "), false);
   assert.equal(values.size, 0);
 });
+
+
+test("wrong and partial answer classifications survive a problem-session refresh", () => {
+  const storage = {
+    value: null,
+    setItem(_key, value) { this.value = value; },
+    getItem() { return this.value; }
+  };
+  const problem = {
+    topicId: "session_topic",
+    statement: "Answer feedback persistence",
+    solution: [
+      { targetVar: "x", draftValue: "123", draftStatus: "wrong" },
+      { targetVar: "y", draftValue: "4.56", draftStatus: "partial", draftFeedback: "Partial credit: 50%." }
+    ],
+    equations: [],
+    solverRelations: [],
+    system: {}
+  };
+  assert.equal(saveProblemSession("session_topic", problem, storage), true);
+  const restored = loadProblemSession(storage).problem;
+  assert.equal(restored.solution[0].draftValue, "123");
+  assert.equal(restored.solution[0].draftStatus, "wrong");
+  assert.equal(restored.solution[1].draftValue, "4.56");
+  assert.equal(restored.solution[1].draftStatus, "partial");
+  assert.equal(restored.solution[1].draftFeedback, "Partial credit: 50%.");
+});
