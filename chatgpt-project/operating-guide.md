@@ -31,7 +31,7 @@ Use project-only memory when available if you want this organization kept separa
 
 Project instructions should be short and stable. Put detailed contracts in the AI control-plane branch. Add the current README and onboarding material as Project sources if useful, but agents must retrieve the latest GitHub branch contents before acting; a saved Project source may be stale.
 
-Enable the GitHub app/connector in the Project chats where available, with permission to read the AI issue repository and post issue comments. Use least permissions that support the workflow. A shared account still cannot cryptographically authenticate the declared logical seat.
+Enable the GitHub app/connector in the Project chats where available, with permission to read the Afthen/bsme-reviewer repository and create/read issue comments. Use least permissions that support the workflow. A shared account still cannot cryptographically authenticate the declared logical seat.
 
 ## Identity hierarchy
 
@@ -47,10 +47,10 @@ Multiple seats may share a role: auditor-01, auditor-02, auditor-03. A seat can 
 
 1. Create a chat in this Project, or reuse an existing seat chat.
 2. Give it a title containing the stable seat ID and assignment.
-3. Put the seat ID, role, run ID, and primary assignment pointer in the first user message using the chat starter. Use the issue URL after issue-hub cutover; before cutover, identify the task/workstream in `TASKS.md` or the current user inbox.
-4. The agent retrieves the current AI control-plane branch and reconstructs the assignment from its authoritative surface: the assigned issue after cutover, or `TASKS.md` plus the `## User task inbox` in `conversation.md` during transition.
-5. After cutover, the agent posts ACK/STARTED directly to the assigned issue. During transition, it records meaningful task-state changes in `TASKS.md` and durable findings/checkpoints in `conversation.md`; it must not post operational messages in ChatGPT.
-6. All meaningful progress, questions, evidence, decisions proposed, and completion reports go to the configured GitHub issue hub after cutover, or to the documented transitional records before cutover.
+3. Put the seat ID, role, run ID, and primary assignment pointer in the first user message using the chat starter. Use the [AI]-prefixed issue URL in Afthen/bsme-reviewer; issue #145 is the hub/index. During legacy migration, also identify any transitional task/workstream in `TASKS.md` or the current user inbox.
+4. The agent retrieves the current AI control-plane branch and reconstructs the assignment from its authoritative surface: the assigned [AI] issue, or `TASKS.md` plus the `## User task inbox` in `conversation.md` for unmigrated legacy work.
+5. The agent posts ACK/STARTED and all operational messages directly to the assigned [AI] issue. For unmigrated legacy work, it also preserves required continuity updates in `TASKS.md` and `conversation.md`; it must not post operational messages in ChatGPT.
+6. All meaningful progress, questions, evidence, decisions proposed, and completion reports go to the configured [AI]-prefixed GitHub issue hub. Preserve transitional records only for legacy work not yet migrated.
 
 There is no requirement to send status messages, checkpoints, handoffs, or final reports to the ChatGPT conversation. The user can inspect GitHub as the shared operational surface.
 
@@ -78,7 +78,7 @@ For blind parallel audits:
 
 ## Human supervision
 
-The user periodically inspects the GitHub issue hub and decides which seats to activate, continue, reset, redirect, or retire. A chat does not wake automatically when an issue changes, monitor GitHub, or continue executing between active turns. The current architecture is human-activated, not a background agent runtime.
+The user periodically inspects the [AI]-prefixed GitHub issue hub (starting at issue #145) and decides which seats to activate, continue, reset, redirect, or retire. A chat does not wake automatically when an issue changes, monitor GitHub, or continue executing between active turns. The current architecture is human-activated, not a background agent runtime.
 
 The dashboard and issue board—not chat transcripts—are the user's operational cockpit.
 
@@ -88,4 +88,4 @@ Every seat follows AGENTS.md, the role registry, communication protocol, authori
 
 ## Scope
 
-This guide describes how to operate the Project and chats. It does not create the Project, configure the GitHub connector, provision the issue repository, or deploy a background scheduler.
+This guide describes how to operate the Project and chats. It does not create the Project, configure the GitHub connector, configure the optional labels or Project board, or deploy a background scheduler.
