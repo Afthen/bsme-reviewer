@@ -107,39 +107,18 @@ try {
     await context.close();
   }
 
-  // Study topic tags persist independently from the Topics & Mastery review selection.
+  // Study activity modes persist and support multiple simultaneous selections.
   {
     const { context, page, errors } = await createStudyPage();
-    const shaftTag = page.locator('#study-topic-selector [data-topic-id="shafting_rigidity_deflection"]');
-    const bevelTag = page.locator('#study-topic-selector [data-topic-id="bevel_gears"]');
-    await shaftTag.waitFor({ state: "visible", timeout: 30000 });
-    if (await shaftTag.getAttribute("aria-pressed") !== "true") {
-      throw new Error("Study topic tag did not restore its initial selected state.");
+    await page.locator('#study-activity-selector [data-activity-type="problem"]').click();
+    await page.locator('#study-activity-selector [data-activity-type="mcq"]').click();
+    await page.reload();
+    const problemPressed = await page.locator('#study-activity-selector [data-activity-type="problem"]').getAttribute("aria-pressed");
+    const mcqPressed = await page.locator('#study-activity-selector [data-activity-type="mcq"]').getAttribute("aria-pressed");
+    if (problemPressed !== "true" || mcqPressed !== "true" || errors.length) {
+      throw new Error("Study activity modes did not persist: " + JSON.stringify({ problemPressed, mcqPressed, errors }));
     }
-    await shaftTag.click();
-    await bevelTag.click();
-    const before = await page.evaluate(() => ({
-      study: JSON.parse(localStorage.getItem("bsme.studyTopicIds") || "[]"),
-      review: JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]")
-    }));
-    if (JSON.stringify(before.study) !== JSON.stringify(["bevel_gears"]) ||
-        JSON.stringify(before.review) !== JSON.stringify(["shafting_rigidity_deflection"])) {
-      throw new Error("Study topic tags changed the wrong scope: " + JSON.stringify(before));
-    }
-    await page.reload({ waitUntil: "load", timeout: 60000 });
-    await waitForApp(page);
-    const after = await page.evaluate(() => ({
-      study: JSON.parse(localStorage.getItem("bsme.studyTopicIds") || "[]"),
-      review: JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]"),
-      shaftPressed: document.querySelector('#study-topic-selector [data-topic-id="shafting_rigidity_deflection"]')?.getAttribute("aria-pressed"),
-      bevelPressed: document.querySelector('#study-topic-selector [data-topic-id="bevel_gears"]')?.getAttribute("aria-pressed")
-    }));
-    if (JSON.stringify(after.study) !== JSON.stringify(["bevel_gears"]) ||
-        JSON.stringify(after.review) !== JSON.stringify(["shafting_rigidity_deflection"]) ||
-        after.shaftPressed !== "false" || after.bevelPressed !== "true" || errors.length) {
-      throw new Error("Study topic scope did not persist independently: " + JSON.stringify({ after, errors }));
-    }
-    console.log(JSON.stringify({ check: "study-topic-tags-refresh", after }));
+    console.log(JSON.stringify({ check: "study-activity-modes-refresh", problemPressed, mcqPressed }));
     await context.close();
   }
 

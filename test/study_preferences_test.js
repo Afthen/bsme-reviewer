@@ -8,7 +8,12 @@ import {
   loadAppMode,
   saveAppMode,
   loadStudySetupSelection,
-  saveStudySetupSelection
+  saveStudySetupSelection,
+  STUDY_ACTIVITY_TYPES,
+  STUDY_ACTIVITY_STORAGE_KEY,
+  DEFAULT_STUDY_ACTIVITY_TYPES,
+  loadStudyActivityTypes,
+  saveStudyActivityTypes
 } from "../src/core/study_preferences.js";
 import { STUDY_RECIPES, STUDY_ROUND_OPTIONS } from "../src/core/study_session.js";
 
@@ -85,4 +90,29 @@ test("writes fail explicitly when no storage provider exists", () => {
   assert.equal(saveAppMode("problems", null).reason, "storage_unavailable");
   assert.equal(saveStudySetupSelection({ recipe: "problem-focus", rounds: 1 }, null).reason,
     "storage_unavailable");
+});
+
+test("multi-select study activity types persist independently in canonical order", () => {
+  const storage = createStorage();
+  const saved = saveStudyActivityTypes([...STUDY_ACTIVITY_TYPES].reverse(), storage);
+  assert.equal(saved.success, true);
+  assert.deepEqual(saved.value, [...STUDY_ACTIVITY_TYPES]);
+  assert.deepEqual(loadStudyActivityTypes(storage), [...STUDY_ACTIVITY_TYPES]);
+  assert.deepEqual(DEFAULT_STUDY_ACTIVITY_TYPES, [...STUDY_ACTIVITY_TYPES]);
+});
+test("activity selection permits an empty set but rejects malformed and unknown values", () => {
+  const storage = createStorage();
+  assert.deepEqual(saveStudyActivityTypes([], storage).value, []);
+  assert.deepEqual(loadStudyActivityTypes(storage), []);
+  for (const invalid of [null, "problem", ["problem", "unknown"], [1]]) {
+    assert.equal(saveStudyActivityTypes(invalid, storage).reason, "invalid_activity_types");
+    storage.setItem(STUDY_ACTIVITY_STORAGE_KEY, JSON.stringify(invalid));
+    assert.deepEqual(loadStudyActivityTypes(storage), [...DEFAULT_STUDY_ACTIVITY_TYPES]);
+  }
+});
+test("activity preference storage failures are non-fatal and explicit", () => {
+  const broken = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("quota"); } };
+  assert.deepEqual(loadStudyActivityTypes(broken), [...DEFAULT_STUDY_ACTIVITY_TYPES]);
+  assert.equal(saveStudyActivityTypes(["problem"], broken).success, false);
+  assert.equal(saveStudyActivityTypes(["problem"], null).reason, "storage_unavailable");
 });
