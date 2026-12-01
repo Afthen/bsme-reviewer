@@ -26,8 +26,9 @@ When recording a structured event or message, include the applicable fields:
 - event_id: globally unique immutable logical identifier;
 - event_type: typed event name;
 - occurred_at and recorded_at: source time and durable-record time, when distinct;
-- actor.agent_id: agent-context identity when known;
-- actor.role_id, actor.seat_id, actor.chat_session_id, and actor.run_id: optional provenance metadata when known; role and seat values do not establish authority, ownership, or required identity;
+- actor.agent_id: agent-context identity when known; for agent-authored protocol messages, this is the required sender identity;
+- actor.run_id: execution-instance identity when the event belongs to a run; agent protocol messages include the required run_id;
+- actor.role_id, actor.seat_id, and actor.chat_session_id: optional provenance metadata when known; role and seat values do not establish authority, ownership, or required identity;
 - correlation_id and causation_id;
 - work_item_id and thread_id, when applicable;
 - object references and source revisions;
