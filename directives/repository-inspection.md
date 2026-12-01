@@ -11,7 +11,7 @@ Use the repository's deterministic context tooling as a navigation and diagnosti
 
 ## Context commands
 
-Run `npm run skeleton` to create the compact repository map. Run `npm run ctx` to process directives in `tmp/ctx_req.txt` and write results to `tmp/ctx_res.txt`. Use `npm run ctx -- --reset` to clear the context cache.
+Run `npm run skeleton` to create the compact repository map. Run `npm run ctx` to process directives in `tmp/ctx_req.txt` and write results to `tmp/ctx_res.txt`. Use `npm run ctx -- --reset` to clear the context cache. Use `npm run apply` to apply a patch bundle from `tmp/patch.txt`.
 
 | Directive | Use |
 |---|---|
