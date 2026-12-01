@@ -1183,3 +1183,14 @@ Continue the unified-study architecture design before the whole-app optimization
 - Wired linear constraints into neatification checks whenever all referenced state values exist (not only when all terms are givens), and made the topic's constraints derive from the canonical span relation constraints to avoid duplicate definitions. This prevents snapping one given from leaving stale derived values inconsistent.
 - Added mixed-unit regression tests for valid `L=600 mm, a=35.5 cm, b=24.5 cm`, invalid all-positive `a+b=595 mm`, and direct neatification calls with different given subsets. Updated relation constraint count.
 - New exact-head full run #46544397576 at `ef0d2b39568a10d17797b72a5f8b583628edd1f0` is running. The original failed run #46543824586 is a useful discovered counterexample, not a pass.
+
+
+## CI-024 — Machine Design equation-identification DAG UI and KaTeX — 2026-12-01
+
+- User instruction: improve equation identification so the problem/equations render correctly with LaTeX/KaTeX, and equation selection follows the DAG in proper sequential order; improve UI/UX intuitiveness.
+- Initial source audit: `src/ui/equation_selection_view.js` wrapped formula text in dollar delimiters and depended only on auto-render; all candidates were rendered together and out-of-order selections were rejected only after a click. `src/core/equation_path.js` already validates ordered paths correctly and should remain the domain authority.
+- Scope: improve the presentation/interaction layer without changing symbolic path semantics, numeric-solution secrecy, or mastery weighting. Keep alternate valid paths; do not force the generator's reference chain.
+- Created implementation branch `feat/equation-identification-dag-ux` from main and draft PR #108.
+- Implemented explicit KaTeX rendering with readable fallback, DAG-derived candidate availability, dynamic unlock/relock after selection/undo, mathematical given/target symbols, numbered selected steps, and locked/available/selected states. Added tests for KaTeX invocation and dependency-state transitions.
+- Canonical documentation updated directly on main: architecture and development workflow. Exact-head test/browser verification remains pending; do not mark DONE or merge until evidence is available.
+- Adversarial verification backlog: branching and convergent DAGs, multiple targets, variant-specific formulas/nodes, malformed TeX, KaTeX absent/delayed, partial-selection restore, mobile overflow, repeated undo/reselect, and no leakage of generated numerical values.
