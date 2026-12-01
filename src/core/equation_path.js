@@ -89,6 +89,7 @@ export function getEquationSelectionFrontier({
   systemMode = null,
   varsDb = {}
 } = {}) {
+  const targetList = Array.isArray(targets) ? targets : (typeof targets === "string" && targets ? [targets] : []);
   const path = validateEquationPath({
     givens, targets, selectedEquationIds, relations, systemMode, varsDb
   });
@@ -111,7 +112,6 @@ export function getEquationSelectionFrontier({
     };
   }
 
-  const targetList = Array.isArray(targets) ? targets : (typeof targets === "string" && targets ? [targets] : []);
   const known = new Set(path.knownVariables);
   const needed = new Set(targetList);
   const relationList = Array.isArray(relations) ? relations : [];
@@ -123,7 +123,8 @@ export function getEquationSelectionFrontier({
       if (!relation?.id || relation.solverCapable === false || relation.mastery === false ||
           active.nodes.length < 2 || !active.baseFormula) continue;
       for (const output of active.nodes) {
-        if (!needed.has(output) || !canIsolate(active.baseFormula, output, varsDb)) continue;
+        if (known.has(output) || !needed.has(output) ||
+            !canIsolate(active.baseFormula, output, varsDb)) continue;
         for (const input of active.nodes) {
           if (input !== output && !needed.has(input)) {
             needed.add(input);
