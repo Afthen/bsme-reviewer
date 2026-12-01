@@ -101,6 +101,20 @@ The user wants concise, minimal chat updates so active work remains visible and 
 
 Partial edits use `DIFF path/to/file` fences with `<<<<`, `====`, and `>>>>` hunks. Full replacements use a `FILE:` header; deletions use `DELETE:`. The patch parser and applier in `scripts/lib/` define the exact format. Do not claim a patch was applied unless it was actually run and verified.
 
+## Problem-generation invariants
+
+Problem generation follows a physical-state contract:
+
+1. Construct a valid source system and preserve its canonical values.
+2. Sample display units without changing physical meaning.
+3. Neatify givens only when the candidate preserves every applicable domain, relation, and full-state invariant.
+4. Recompute reachable dependent values from the selected givens.
+5. Validate the final state and solution path before exposing the problem.
+
+A relation may declare multi-variable linear constraints using `terms: [{ variable, coefficient }]` and `equals`. Every term is normalized to the first term's canonical unit before the residual is evaluated. The default tolerance is scale-relative; an explicit tolerance is expressed in that same canonical unit. These constraints must be checked whenever all referenced state values are available—even when some terms are not selected as givens—because stale derived values can otherwise make a seemingly valid snap physically inconsistent.
+
+For each physical relation, test both impossible configurations that must be rejected and unusual valid configurations that must remain accepted. Include SI, US, mixed-unit, boundary, and seeded randomized cases. Use an independent domain-law oracle (for example, normalize a bearing span to millimetres and verify `a+b=L`) rather than relying only on the generator's own validator. Preserve every discovered counterexample as a regression.
+
 ## Tests and audits
 
 Use Node.js 24.
