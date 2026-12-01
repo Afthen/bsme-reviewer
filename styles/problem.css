@@ -244,6 +244,11 @@ input[type="number"]::-webkit-inner-spin-button {
   overflow-wrap: anywhere;
 }
 .answer-feedback-partial { border-left-color: var(--warning); }
+.answer-feedback-inferred { border-left-color: var(--success); color: var(--success); }
+.answer-feedback-inferred {
+  border-left-color: var(--success);
+  background: color-mix(in srgb, var(--success) 8%, var(--panel));
+}
 .step-input-wrap { min-width: 0; }
 .step-ans-input { min-width: 0; }
 
