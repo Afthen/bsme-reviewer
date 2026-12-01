@@ -4,6 +4,7 @@ This document defines the working protocol for long-running repository maintenan
 
 ## Conversation continuity and user updates
 
+- **Do not end an active conversation turn with a status-only reply.** A progress update is a checkpoint inside the work cycle, not its conclusion. After reporting a supported milestone, continue the next safe, actionable micro-task in the same active turn instead of stopping merely because a reply has been sent. Keep updates concise and occasional; do not narrate every tool call. Pause only when all remaining work is blocked, the user must make a decision, or the active execution environment genuinely cannot continue. This governs behavior while the conversation is active; it does not imply autonomous execution or background polling after the turn/session is no longer running.
 - Treat the work as continuous across turns and branches. Use GitHub branches and this document as the durable source of project continuity.
 - Do not send a closing or completion-style response merely because a tool call, test run, or individual task has finished.
 - When CI is running, continue checking the relevant workflow runs until they reach a terminal state. Inspect logs for failures, fix them in the appropriate engineering branch, and rerun the relevant tests. Do not report a test as passed while it is still running.
