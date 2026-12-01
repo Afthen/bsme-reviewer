@@ -520,7 +520,7 @@ test("combustion schematic exposes fuel, actual air, and wet product streams wit
     const model=createCombustionSpatialModel(system);
     assert.equal(validateSpatialModel(model),true);
     assert.deepEqual(model.entities.filter(e=>e.type==="arrow").map(e=>e.id),["fuel-flow","air-flow","products-flow"]);
-    assert.ok(model.entities.some(e=>e.id==="products-composition"&&e.type==="label"&&e.text.includes("H₂O")));
+    assert.ok(model.entities.some(e=>e.id==="product-h2o-name"&&e.type==="label"&&e.text.includes("H₂O")));
     assert.match(model.note,/dry-basis mole fractions are separate/);
     assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
   }
