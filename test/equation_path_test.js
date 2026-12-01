@@ -274,7 +274,7 @@ test("shaft modulus target remains reachable without accepting unrelated section
   assert.equal(initial.validPrefix, true);
   assert.ok(initial.availableEquationIds.includes("eq_base_shaft_solid_i"));
   assert.ok(initial.availableEquationIds.includes("eq_shaft_rdef_span"));
-  assert.equal(initial.availableEquationIds.includes("eq_base_shaft_solid_z"), false);
+  assert.equal(initial.availableEquationIds.includes("eq_base_shaft_solid_z"), false, JSON.stringify(initial));
 
   const unrelatedProposal = assessEquationChoice({
     ...input,
