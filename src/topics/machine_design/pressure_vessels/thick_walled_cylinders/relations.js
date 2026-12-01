@@ -11,25 +11,29 @@ export const THICK_WALLED_CYLINDERS_RELATIONS = compileRelations([
     id: "eq_pv_thk_di_ri",
     name: "Inner Diameter and Radius",
     canonicalTex: "D_i = 2 r_i",
-    formula: "D_i = 2 * r_i"
+    formula: "D_i = 2 * r_i",
+    constraints: [{ type: "linear", terms: [{ variable: "D_i", coefficient: 1 }, { variable: "r_i", coefficient: -2 }], equals: 0 }]
   }),
   defineRelation({
     id: "eq_pv_thk_do_ro",
     name: "Outer Diameter and Radius",
     canonicalTex: "D_o = 2 r_o",
-    formula: "D_o = 2 * r_o"
+    formula: "D_o = 2 * r_o",
+    constraints: [{ type: "linear", terms: [{ variable: "D_o", coefficient: 1 }, { variable: "r_o", coefficient: -2 }], equals: 0 }]
   }),
   defineRelation({
     id: "eq_pv_thk_t",
     name: "Wall Thickness Definition",
     canonicalTex: "t = r_o - r_i",
-    formula: "t = r_o - r_i"
+    formula: "t = r_o - r_i",
+    constraints: [{ type: "linear", terms: [{ variable: "t", coefficient: 1 }, { variable: "r_o", coefficient: -1 }, { variable: "r_i", coefficient: 1 }], equals: 0 }]
   }),
   defineRelation({
     id: "eq_pv_thk_do_di_t",
     name: "Outer Diameter Geometry",
     canonicalTex: "D_o = D_i + 2 t",
-    formula: "D_o = D_i + 2 * t"
+    formula: "D_o = D_i + 2 * t",
+    constraints: [{ type: "linear", terms: [{ variable: "D_o", coefficient: 1 }, { variable: "D_i", coefficient: -1 }, { variable: "t", coefficient: -2 }], equals: 0 }]
   }),
   defineRelation({
     id: "eq_pv_thk_sigma_t_i",
