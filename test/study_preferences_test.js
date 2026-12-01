@@ -79,3 +79,10 @@ test("storage exceptions do not crash mode or Study setup restoration", () => {
   assert.equal(saveAppMode("mcq", storage).success, false);
   assert.equal(saveStudySetupSelection({ recipe: "mcq-focus", rounds: 2 }, storage).success, false);
 });
+
+
+test("writes fail explicitly when no storage provider exists", () => {
+  assert.equal(saveAppMode("problems", null).reason, "storage_unavailable");
+  assert.equal(saveStudySetupSelection({ recipe: "problem-focus", rounds: 1 }, null).reason,
+    "storage_unavailable");
+});
