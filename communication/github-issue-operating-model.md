@@ -60,11 +60,18 @@ Each comment should separate protocol metadata, concise substantive content, evi
 
 GitHub displays the shared account as comment author. The declared agent identity in the comment provides coordination metadata, not cryptographic authentication. GitHub comment ID and created_at timestamp provide the durable message identifier/time after publication; issue number provides the thread identifier.
 
-## Labels and status
+## Mandatory issue metadata completeness
 
-Use a small vocabulary rather than encoding all state in title text. The `[AI]` prefix is the mandatory namespace discriminator and remains sufficient for search if labels are unavailable.
+Decision #146 makes metadata population mandatory, not optional. At creation and whenever an issue is materially re-scoped, the creating/maintaining seat MUST populate all applicable structured metadata:
 
-Recommended labels to create in this repository:
+- **Assignee:** assign the responsible GitHub account. If seats share one GitHub account, assign that account and keep the logical owner seat explicit in the body; never invent seat-specific usernames.
+- **Labels:** apply matching type, lifecycle, role, and priority labels.
+- **Native GitHub issue type:** match Task, Discussion, Decision, Incident, or Workstream to the `[AI]` title kind.
+- **Milestone:** set one when the issue belongs to a configured milestone; otherwise explicitly mark not applicable in the body.
+- **Project fields:** when the issue is added to a configured board, populate Status, Type, Priority, Owner seat, Role, Workstream, Target SHA, and Last checkpoint.
+- **Body contract:** include Type, Status, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint, Assignee, Labels, Native issue type, Project fields, Hub: #145, objective/question, scope, acceptance/resolution criteria, dependencies, authority constraints, evidence, and next action. Use explicit `none`, `unknown`, or `not applicable` rather than unexplained blanks.
+
+Recommended label vocabulary:
 
 Type:
 - ai:type/task
@@ -80,6 +87,7 @@ Lifecycle:
 - ai:status/blocked
 - ai:status/review
 - ai:status/done
+- ai:status/cancelled
 
 Role:
 - ai:role/architect
@@ -87,8 +95,16 @@ Role:
 - ai:role/researcher
 - ai:role/auditor
 - ai:role/integrator
+- ai:role/orchestrator
+- ai:role/specialist
 
-Label configuration is pending because the available GitHub connection can assign existing labels but does not expose label creation. Do not claim these labels exist until verified. A label is a searchable projection, not the only copy of state. The issue body and latest structured status comment must remain understandable without labels.
+Priority:
+- ai:priority/critical
+- ai:priority/high
+- ai:priority/normal
+- ai:priority/low
+
+The current connector can assign existing labels but does not expose label creation, native issue-type editing, milestone administration, or GitHub Project field editing. The board and labels are not yet configured/verified. Until these capabilities are provisioned, agents MUST record the intended metadata and exact capability gap in the issue body and apply any existing supported labels; they MUST NOT claim the issue is fully structured when it is not. Raise the missing capability as a configuration task. A body fallback is transparent continuity, not a substitute for eventual structured metadata.
 
 ## GitHub Projects board
 
