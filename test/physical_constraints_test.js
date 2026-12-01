@@ -7,6 +7,8 @@ import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "../src/topics/machine_desig
 import { solveDAG } from "../src/core/graph_solver.js";
 import { shaftRigidityDeflectionTopic } from "../src/topics/machine_design/shafting/rigidity_deflection/index.js";
 import { generateProblem } from "../src/core/problem_gen.js";
+import { convertUnitValue } from "../src/cas/units/index.js";
+import { withSeededRandom } from "./matrix_helpers.js";
 
 const spanRelation = SHAFT_RIGIDITY_DEFLECTION_RELATIONS.find(
   relation => relation.id === "eq_shaft_rdef_span"
@@ -175,4 +177,63 @@ test("topic-wide bearing constraints reject impossible givens even outside the s
     () => validateTopicConstraints(invalid, shaftRigidityDeflectionTopic, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
     error => error instanceof PhysicalDomainError && error.details.left === "b"
   );
+});
+
+
+test("bearing-span generation preserves physical geometry across adversarial SI, US, and mixed-unit seeds", () => {
+  const seeds = [
+    ...Array.from({ length: 120 }, (_, index) => index),
+    0x7fffffff, 0x80000000, 0xffffffff, 0xdeadbeef,
+    0x12345678, 0x9e3779b9, 0xabcdef01, 0x31415926
+  ];
+  assert.equal(seeds.length, 128);
+  let generated = 0;
+
+  for (const mode of ["SI", "US", "MIXED"]) {
+    for (const seed of seeds) {
+      const mastery = seed % 3 === 0 ? 0 : seed % 3 === 1 ? 0.5 : 0.9;
+      const problem = withSeededRandom(seed, () =>
+        generateProblem(shaftRigidityDeflectionTopic, () => mastery, { mode })
+      );
+      assert.ok(problem, `seed=${seed} mode=${mode} must produce a problem`);
+
+      const state = problem.system;
+      const toMillimetres = key => {
+        const meta = problem.varsDb[key];
+        const unit = state._u?.[key] || meta.unit;
+        return convertUnitValue(state[key], unit, "mm", meta.dimension);
+      };
+      const L = toMillimetres("L");
+      const a = toMillimetres("a");
+      const b = toMillimetres("b");
+      const tolerance = Math.max(1e-8, Math.abs(L) * 1e-10);
+
+      assert.ok(Number.isFinite(L) && L > 0, `seed=${seed} mode=${mode}: L=${L}`);
+      assert.ok(Number.isFinite(a) && a > 0, `seed=${seed} mode=${mode}: a=${a}`);
+      assert.ok(Number.isFinite(b) && b > 0, `seed=${seed} mode=${mode}: b=${b}`);
+      assert.ok(a < L, `seed=${seed} mode=${mode}: a=${a} must be less than L=${L}`);
+      assert.ok(b < L, `seed=${seed} mode=${mode}: b=${b} must be less than L=${L}`);
+      assert.ok(
+        Math.abs((a + b) - L) <= tolerance,
+        `seed=${seed} mode=${mode}: bearing-span partition failed; a+b=${a + b}, L=${L}`
+      );
+
+      assert.equal(validatePhysicalState(state, problem.varsDb), true,
+        `seed=${seed} mode=${mode}: generated state must satisfy all variable domains`);
+      assert.equal(validateTopicConstraints(state, shaftRigidityDeflectionTopic, problem.varsDb), true,
+        `seed=${seed} mode=${mode}: generated state must satisfy topic constraints`);
+
+      for (const key of problem.givens) {
+        const meta = problem.varsDb[key];
+        if (!meta || !Number.isFinite(state[key])) continue;
+        const unit = state._u?.[key] || meta.unit;
+        const coherent = convertUnitValue(state[key], unit, meta.unit, meta.dimension);
+        assert.ok(Number.isFinite(coherent),
+          `seed=${seed} mode=${mode}: given ${key} must remain finite after unit normalization`);
+      }
+      generated++;
+    }
+  }
+
+  assert.equal(generated, 384);
 });
