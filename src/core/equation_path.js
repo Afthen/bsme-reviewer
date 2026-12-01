@@ -243,7 +243,9 @@ export function assessEquationChoice({
     varsDb
   });
   if (path.status !== "incomplete" && path.status !== "complete") {
-    return { valid: false, reason: path.reason || "invalid_path", equationId, targetVar, path };
+    // The path validator may contain unresolved-variable identities. Expose
+    // only its categorical reason across the learner assessment boundary.
+    return { valid: false, reason: path.reason || "invalid_path", equationId, targetVar };
   }
   return {
     valid: true,
