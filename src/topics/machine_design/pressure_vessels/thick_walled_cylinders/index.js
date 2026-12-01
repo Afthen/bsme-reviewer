@@ -6,6 +6,7 @@
 import { THICK_WALLED_CYLINDERS_VARS_DB } from "./schema.js";
 import { THICK_WALLED_CYLINDERS_RELATIONS } from "./relations.js";
 import { createThickWalledCylindersSystem } from "./system.js";
+import { createThickWalledCylinderSpatialModel } from "./diagram.js";
 
 export const thickWalledCylindersTopic = Object.freeze({
   id: "pv_thick_walled_cylinders",
@@ -16,5 +17,6 @@ export const thickWalledCylindersTopic = Object.freeze({
   varsDb: THICK_WALLED_CYLINDERS_VARS_DB,
   equations: THICK_WALLED_CYLINDERS_RELATIONS,
   constraints: Object.freeze(THICK_WALLED_CYLINDERS_RELATIONS.flatMap(relation => relation.constraints || [])),
-  createSystem: createThickWalledCylindersSystem
+  createSystem: createThickWalledCylindersSystem,
+  createSpatialModel: createThickWalledCylinderSpatialModel
 });

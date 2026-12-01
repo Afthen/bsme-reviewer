@@ -1,0 +1,390 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { withSeededRandom } from "./matrix_helpers.js";
+import { createSpatialModel, validateSpatialModel, getSpatialBounds, projectSpatialModel, solveSpatialModel } from "../src/core/spatial_model.js";
+import { createShaftBearingSpanSpatialModel } from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
+import { createShaftRigidityDeflectionSystem } from "../src/topics/machine_design/shafting/rigidity_deflection/system.js";
+import { convertUnitValue } from "../src/cas/units/index.js";
+import { DIMENSIONS } from "../src/core/dimensions.js";
+
+test("spatial model validates referenced geometry and immutable source data",()=>{
+  const input={id:"line",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
+    {id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:100,y:0},{id:"ab",type:"segment",from:"a",to:"b"}
+  ],constraints:[{type:"horizontal",a:"a",b:"b"},{type:"distance",a:"a",b:"b",value:100}]};
+  const model=createSpatialModel(input);
+  assert.equal(validateSpatialModel(model),true);
+  assert.ok(Object.isFrozen(model));
+  assert.equal(input.entities[0].x,0);
+});
+test("spatial constraints reject false alignment, distance, and point references",()=>{
+  const base={id:"bad",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
+    {id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:10,y:1}
+  ]};
+  assert.throws(()=>createSpatialModel({...base,constraints:[{type:"horizontal",a:"a",b:"b"}]}),/constraint \[horizontal\] failed/);
+  assert.throws(()=>createSpatialModel({...base,constraints:[{type:"distance",a:"a",b:"b",value:10}]}),/constraint \[distance\] failed/);
+  assert.throws(()=>createSpatialModel({...base,constraints:[{type:"vertical",a:"missing",b:"b"}]}),/must resolve to a point/);
+});
+test("world-to-screen projection preserves the same scale on both planar axes",()=>{
+  const model=createSpatialModel({id:"rectangle",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
+    {id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:100,y:0},{id:"c",type:"point",x:100,y:50},{id:"d",type:"point",x:0,y:50},
+    {id:"outline",type:"polygon",points:["a","b","c","d"]}
+  ]});
+  const projection=projectSpatialModel(model,{width:800,height:400,padding:20});
+  const a=projection.toScreen(0,0),b=projection.toScreen(100,0),c=projection.toScreen(100,50);
+  const sx=Math.abs(b.x-a.x)/100,sy=Math.abs(c.y-b.y)/50;
+  assert.ok(Math.abs(sx-sy)<1e-12, "projection must not distort physical aspect ratio");
+  assert.deepEqual(getSpatialBounds(model),{minX:0,minY:0,maxX:100,maxY:50,width:100,height:50});
+});
+test("shaft-span diagram preserves L=a+b in SI and US display systems",()=>{
+  for(const mode of ["SI","US"]){
+    const system=createShaftRigidityDeflectionSystem({sys:mode});
+    const model=createShaftBearingSpanSpatialModel(system);
+    const points=new Map(model.entities.filter(e=>e.type==="point").map(p=>[p.id,p]));
+    const toMm=(key)=>convertUnitValue(system[key],system._u[key],"mm",DIMENSIONS.LENGTH);
+    assert.ok(Math.abs(points.get("load-point").x-toMm("a"))<1e-7);
+    assert.ok(Math.abs(points.get("bearing-b").x-toMm("L"))<1e-7);
+    assert.ok(Math.abs(toMm("a")+toMm("b")-toMm("L"))<1e-7);
+    assert.equal(model.constraints.length,7);
+    assert.equal(model.entities.find(entity=>entity.id==="label-P").text,Number.isFinite(system.F_v)?"F_v":Number.isFinite(system.F)?"F":"P");
+  }
+});
+test("shaft-span diagram rejects a geometrically inconsistent state",()=>{
+  const system=createShaftRigidityDeflectionSystem({sys:"SI"});
+  assert.throws(()=>createShaftBearingSpanSpatialModel({...system,b:system.b+10}),/L = a \+ b/);
+});
+
+test("constraint propagation solves explicitly determined 2D coordinates without guessing",()=>{
+  const solved=solveSpatialModel({
+    id:"solved-chain",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[
+      {id:"a",type:"point",x:0,y:0},
+      {id:"b",type:"point",x:null,y:null},
+      {id:"c",type:"point",x:null,y:null},
+      {id:"ab",type:"segment",from:"a",to:"b"},
+      {id:"bc",type:"segment",from:"b",to:"c"}
+    ],
+    constraints:[
+      {type:"offset",a:"a",b:"b",dx:100,dy:50},
+      {type:"distance",a:"b",b:"c",value:80,angle:0}
+    ]
+  });
+  const points=new Map(solved.entities.filter(e=>e.type==="point").map(e=>[e.id,e]));
+  assert.deepEqual({x:points.get("b").x,y:points.get("b").y},{x:100,y:50});
+  assert.ok(Math.abs(points.get("c").x-180)<1e-9);
+  assert.ok(Math.abs(points.get("c").y-50)<1e-9);
+});
+test("constraint propagation rejects underdetermined geometry instead of inventing coordinates",()=>{
+  assert.throws(()=>solveSpatialModel({
+    id:"underdetermined",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[{id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:null,y:null}],
+    constraints:[{type:"horizontal",a:"a",b:"b"}]
+  }),/underdetermined/);
+});
+test("polygon topology rejects self-intersecting planar outlines",()=>{
+  assert.throws(()=>createSpatialModel({
+    id:"bow-tie",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[
+      {id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:10,y:10},
+      {id:"c",type:"point",x:0,y:10},{id:"d",type:"point",x:10,y:0},
+      {id:"outline",type:"polygon",points:["a","b","c","d"]}
+    ]
+  }),/zero area|numerically unresolved area|self-intersects/);
+});
+
+test("randomized spur-gear pitch geometry remains tangent and dimensionally coherent in SI and US",async()=>{
+  const {createSpurGearMeshSpatialModel}=await import("../src/topics/machine_design/spur_gears/diagram.js");
+  const {createGroundTruthSystem}=await import("../src/topics/machine_design/spur_gears/system.js");
+  for(const mode of ["SI","US"])for(const seed of [1,2,7,42,2026]){
+    const system=withSeededRandom(seed,()=>createGroundTruthSystem({sys:mode}));
+    const repeated=withSeededRandom(seed,()=>createGroundTruthSystem({sys:mode}));
+    assert.deepEqual(system,repeated,"same seed must reproduce the same physical system");
+    const model=createSpurGearMeshSpatialModel(system);
+    const repeatedModel=createSpurGearMeshSpatialModel(repeated);
+    assert.deepEqual(model,repeatedModel,"same physical system must reproduce the same spatial model");
+    const points=new Map(model.entities.filter(e=>e.type==="point").map(p=>[p.id,p]));
+    const circles=new Map(model.entities.filter(e=>e.type==="circle").map(e=>[e.id,e]));
+    const r1=circles.get("pitch-circle-1").radius,r2=circles.get("pitch-circle-2").radius;
+    const centerDistance=Math.hypot(points.get("center-2").x-points.get("center-1").x,points.get("center-2").y-points.get("center-1").y);
+    assert.ok(Math.abs(centerDistance-r1-r2)<1e-6);
+    assert.ok(Math.abs(points.get("pitch-point").x-r1)<1e-6);
+    assert.ok(Math.abs(points.get("center-2").x-points.get("pitch-point").x-r2)<1e-6);
+  }
+});
+
+test("thick-walled cylinder section preserves concentric radii and true wall thickness in SI and US",async()=>{
+  const {createThickWalledCylinderSpatialModel}=await import("../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/diagram.js");
+  const {createThickWalledCylindersSystem}=await import("../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js");
+  for(const mode of ["SI","US"]){
+    const system=createThickWalledCylindersSystem({sys:mode}),model=createThickWalledCylinderSpatialModel(system);
+    const circles=new Map(model.entities.filter(e=>e.type==="circle").map(e=>[e.id,e]));
+    const points=new Map(model.entities.filter(e=>e.type==="point").map(e=>[e.id,e]));
+    const ri=convertUnitValue(system.r_i,system._u.r_i,"mm",DIMENSIONS.LENGTH);
+    const ro=convertUnitValue(system.r_o,system._u.r_o,"mm",DIMENSIONS.LENGTH);
+    const t=convertUnitValue(system.t,system._u.t,"mm",DIMENSIONS.LENGTH);
+    assert.ok(Math.abs(circles.get("inner-circle").radius-ri)<1e-7);
+    assert.ok(Math.abs(circles.get("outer-circle").radius-ro)<1e-7);
+    assert.ok(Math.abs(points.get("outer-radius-end").x-points.get("inner-radius-end").x-t)<1e-7);
+    assert.ok(Math.abs(ro-ri-t)<1e-7);
+  }
+});
+
+
+test("polygon validation rejects non-adjacent vertex touches, collinear overlaps, and zero-length edges",()=>{
+  const scene=(coords)=>({
+    id:"adversarial-polygon",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[...coords.map(([x,y],i)=>({id:"p"+i,type:"point",x,y})),
+      {id:"outline",type:"polygon",points:coords.map((_,i)=>"p"+i)}]
+  });
+  // A non-adjacent polygon vertex lies directly on the first edge.
+  assert.throws(()=>createSpatialModel(scene([[0,0],[4,0],[4,4],[2,0],[0,4]])),/self-intersects/);
+  // Non-adjacent edges overlap on a collinear interval.
+  assert.throws(()=>createSpatialModel(scene([[0,0],[6,0],[6,4],[2,0],[4,0],[0,4]])),/self-intersects/);
+  // Repeated consecutive vertices create a zero-length edge.
+  assert.throws(()=>createSpatialModel(scene([[0,0],[4,0],[4,4],[0,4],[0,4]])),/zero-length edge/);
+});
+
+
+test("polygon topology tolerances preserve thin and translated valid geometry",()=>{
+  const scene=(id,coords)=>({
+    id,coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[...coords.map(([x,y],i)=>({id:"p"+i,type:"point",x,y})),
+      {id:"outline",type:"polygon",points:coords.map((_,i)=>"p"+i)}]
+  });
+  assert.equal(validateSpatialModel(createSpatialModel(scene("thin-large",[[0,0],[1e12,0],[1e12,1],[0,1]]))),true);
+  assert.equal(validateSpatialModel(createSpatialModel(scene("translated",[[1e12,1e12],[1e12+4,1e12],[1e12+4,1e12+4],[1e12,1e12+4]]))),true);
+});
+
+
+test("constraint tolerances reject translated false distances and degenerate directions",()=>{
+  const translated={
+    id:"translated-distance",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[{id:"a",type:"point",x:1e12,y:1e12},{id:"b",type:"point",x:1e12+100,y:1e12}],
+    constraints:[{type:"distance",a:"a",b:"b",value:1}]
+  };
+  assert.throws(()=>createSpatialModel(translated),/constraint \[distance\] failed/);
+  const base={
+    id:"zero-direction",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[{id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:0,y:0},
+      {id:"c",type:"point",x:0,y:1},{id:"d",type:"point",x:1,y:1}]
+  };
+  assert.throws(()=>createSpatialModel({...base,constraints:[{type:"parallel",a:"a",b:"b",c:"c",d:"d"}]}),/nonzero|non-zero/);
+  assert.throws(()=>createSpatialModel({...base,constraints:[{type:"perpendicular",a:"a",b:"b",c:"c",d:"d"}]}),/nonzero|non-zero/);
+});
+
+test("constraint propagation is order-independent and rejects contradictory cycles",()=>{
+  const solved=solveSpatialModel({
+    id:"reverse-chain",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[{id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:null,y:null},{id:"c",type:"point",x:null,y:null}],
+    constraints:[
+      {type:"distance",a:"b",b:"c",value:80,angle:0},
+      {type:"offset",a:"a",b:"b",dx:100,dy:50}
+    ]
+  });
+  const points=new Map(solved.entities.filter(e=>e.type==="point").map(p=>[p.id,p]));
+  assert.ok(Math.abs(points.get("c").x-180)<1e-8);
+  assert.ok(Math.abs(points.get("c").y-50)<1e-8);
+  assert.throws(()=>solveSpatialModel({
+    id:"conflicting-cycle",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[{id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:null,y:null}],
+    constraints:[{type:"offset",a:"a",b:"b",dx:10,dy:0},{type:"offset",a:"a",b:"b",dx:11,dy:0}]
+  }),/conflicting spatial constraints/i);
+});
+
+
+test("adversarial structure rejects empty, duplicated, dangling, non-finite, and malformed entities",()=>{
+  const base={id:"invalid",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"}};
+  assert.throws(()=>createSpatialModel({...base,entities:[]}),/requires entities/);
+  assert.throws(()=>createSpatialModel({...base,entities:[{id:"p",type:"point",x:0,y:0},{id:"p",type:"point",x:1,y:1}]}),/valid and unique/);
+  assert.throws(()=>createSpatialModel({...base,entities:[{id:"p",type:"point",x:Infinity,y:0}]}),/must be finite/);
+  assert.throws(()=>createSpatialModel({...base,entities:[{id:"bad",type:"unknown"}]}),/valid and unique/);
+  assert.throws(()=>createSpatialModel({...base,entities:[{id:"p",type:"point",x:0,y:0},{id:"line",type:"segment",from:"p",to:"missing"}]}),/must resolve to a point/);
+  assert.throws(()=>createSpatialModel({...base,entities:[{id:"p",type:"point",x:0,y:0},{id:"q",type:"point",x:1,y:0},{id:"d",type:"dimension",from:"p",to:"q",offset:NaN,label:"d"}]}),/finite offset/);
+  assert.throws(()=>createSpatialModel({...base,entities:[{id:"p",type:"point",x:0,y:0},{id:"l",type:"label",at:"p",text:"bad",fontSize:Infinity}]}),/font size/);
+  assert.throws(()=>createSpatialModel({...base,entities:[{id:"p",type:"point",x:0,y:0},{id:"q",type:"point",x:0,y:0},{id:"s",type:"segment",from:"p",to:"q"}]}),/Zero-length/);
+  assert.throws(()=>createSpatialModel({...base,entities:[{id:"p",type:"point",x:0,y:0},{id:"c",type:"circle",center:"p",radius:-1}]}),/positive/);
+});
+test("scale-aware numeric validation preserves tiny and huge finite geometry",()=>{
+  const tiny=createSpatialModel({
+    id:"tiny",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[{id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:1e-12,y:0},
+      {id:"ab",type:"segment",from:"a",to:"b"},{id:"micro-circle",type:"circle",center:"a",radius:1e-12}]
+  });
+  const tinyBounds=getSpatialBounds(tiny),tinyProjection=projectSpatialModel(tiny,{width:800,height:800,padding:20});
+  assert.ok(Math.abs(tinyBounds.width-2e-12)<1e-24);
+  assert.ok(Number.isFinite(tinyProjection.scale)&&tinyProjection.scale>0);
+  const huge=createSpatialModel({
+    id:"huge",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[{id:"a",type:"point",x:-1e150,y:0},{id:"b",type:"point",x:1e150,y:0},
+      {id:"ab",type:"segment",from:"a",to:"b"},{id:"large-circle",type:"circle",center:"a",radius:1e149}]
+  });
+  const hugeProjection=projectSpatialModel(huge,{width:800,height:400,padding:20});
+  assert.ok(Number.isFinite(hugeProjection.scale)&&hugeProjection.scale>0);
+  assert.ok(Object.values(hugeProjection.toScreen(-1e150,0)).every(Number.isFinite));
+  assert.throws(()=>getSpatialBounds(createSpatialModel({
+    id:"overflow",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[{id:"a",type:"point",x:-1e308,y:0},{id:"b",type:"point",x:1e308,y:0}]
+  })),/representable numeric range/);
+});
+test("constraint propagation rejects contradictions that appear only after earlier constraints resolve",()=>{
+  assert.throws(()=>solveSpatialModel({
+    id:"late-conflict",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[{id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:null,y:null},{id:"c",type:"point",x:null,y:null}],
+    constraints:[
+      {type:"offset",a:"a",b:"b",dx:1,dy:0},
+      {type:"offset",a:"b",b:"c",dx:1,dy:0},
+      {type:"offset",a:"a",b:"c",dx:3,dy:0}
+    ]
+  }),/Conflicting spatial constraints/);
+});
+test("reordered and redundant constraints resolve to the same independent coordinates",()=>{
+  const entities=[{id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:null,y:null},
+    {id:"c",type:"point",x:null,y:null},{id:"d",type:"point",x:null,y:null}];
+  const constraints=[
+    {type:"offset",a:"b",b:"c",dx:2,dy:0},
+    {type:"offset",a:"c",b:"d",dx:0,dy:3},
+    {type:"offset",a:"a",b:"b",dx:1,dy:0},
+    {type:"offset",a:"a",b:"b",dx:1,dy:0}
+  ];
+  const make=items=>solveSpatialModel({id:"order-invariant",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities,constraints:items});
+  const first=make(constraints),second=make([...constraints].reverse());
+  const coords=model=>model.entities.filter(e=>e.type==="point").map(({id,x,y})=>({id,x,y}));
+  assert.deepEqual(coords(first),coords(second));
+  assert.deepEqual(coords(first),[
+    {id:"a",x:0,y:0},{id:"b",x:1,y:0},{id:"c",x:3,y:0},{id:"d",x:3,y:3}
+  ]);
+});
+test("directed distance constraints validate angle, not only magnitude",()=>{
+  const base={id:"directed",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
+    {id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:0,y:10}
+  ]};
+  assert.equal(validateSpatialModel(createSpatialModel({...base,constraints:[{type:"distance",a:"a",b:"b",value:10,angle:Math.PI/2}]})),true);
+  assert.throws(()=>createSpatialModel({...base,constraints:[{type:"distance",a:"a",b:"b",value:10,angle:0}]}),/constraint \[distance\] failed/);
+});
+test("parallel and perpendicular constraints reject zero-length directions",()=>{
+  const entities=[
+    {id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:10,y:0},
+    {id:"c",type:"point",x:0,y:5},{id:"d",type:"point",x:10,y:5},
+    {id:"e",type:"point",x:0,y:0},{id:"f",type:"point",x:0,y:10}
+  ];
+  const model={id:"direction-tests",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities};
+  assert.equal(validateSpatialModel(createSpatialModel({...model,constraints:[{type:"parallel",a:"a",b:"b",c:"c",d:"d"}]})),true);
+  assert.equal(validateSpatialModel(createSpatialModel({...model,constraints:[{type:"perpendicular",a:"a",b:"b",c:"e",d:"f"}]})),true);
+  assert.throws(()=>createSpatialModel({...model,constraints:[{type:"parallel",a:"a",b:"a",c:"c",d:"d"}]}),/nonzero/);
+});
+test("translation, reflection, and uniform scaling preserve independent distances and normalized projection",()=>{
+  const points=[[0,0],[100,0],[100,100],[0,100]];
+  const make=(id,fn)=>createSpatialModel({id,coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[...points.map(([x,y],i)=>{const p=fn(x,y);return{id:"p"+i,type:"point",x:p[0],y:p[1]};}),
+      {id:"outline",type:"polygon",points:["p0","p1","p2","p3"]}]});
+  const base=make("base",(x,y)=>[x,y]);
+  const translated=make("translated",(x,y)=>[x+1e9,y-1e9]);
+  const scaled=make("scaled",(x,y)=>[x*1e6,y*1e6]);
+  const reflected=make("reflected",(x,y)=>[-x,y]);
+  const options={width:800,height:400,padding:20};
+  const projections=[base,translated,scaled,reflected].map(m=>projectSpatialModel(m,options));
+  const screen=model=>model.entities.filter(e=>e.type==="point").map(p=>projectSpatialModel(model,options).toScreen(p.x,p.y));
+  const [s0,s1,s2,s3]=[base,translated,scaled,reflected].map(screen);
+  for(let i=0;i<4;i++){
+    assert.ok(Math.abs(s0[i].x-s1[i].x)<1e-5&&Math.abs(s0[i].y-s1[i].y)<1e-5);
+    assert.ok(Math.abs(s0[i].x-s2[i].x)<1e-9&&Math.abs(s0[i].y-s2[i].y)<1e-9);
+    assert.ok(Math.abs((options.width-s0[i].x)-s3[i].x)<1e-9&&Math.abs(s0[i].y-s3[i].y)<1e-9);
+  }
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  assert.equal(dist(points[0],points[1]),dist([1e9,-1e9],[1e9+100,-1e9]));
+  assert.equal(projections.length,4);
+  const reversed=createSpatialModel({...base,entities:base.entities.map(e=>e.type==="polygon"?{...e,points:[...e.points].reverse()}:e)});
+  const rotated=make("rotated",(x,y)=>[-y,x]);
+  const area=model=>{
+    const polygon=model.entities.find(e=>e.type==="polygon"),byId=new Map(model.entities.filter(e=>e.type==="point").map(p=>[p.id,p]));
+    const ps=polygon.points.map(id=>byId.get(id));
+    return ps.reduce((sum,p,i)=>sum+p.x*ps[(i+1)%ps.length].y-ps[(i+1)%ps.length].x*p.y,0)/2;
+  };
+  assert.equal(area(base),10000);
+  assert.equal(area(reflected),-10000);
+  assert.equal(area(reversed),-10000);
+  assert.equal(area(rotated),10000);
+  const squareOptions={width:400,height:400,padding:20},baseSquare=projectSpatialModel(base,squareOptions);
+  const rotatedSquare=projectSpatialModel(rotated,squareOptions);
+  for(let i=0;i<4;i++){
+    const p=baseSquare.toScreen(points[i][0],points[i][1]);
+    const q=rotatedSquare.toScreen(-points[i][1],points[i][0]);
+    assert.ok(Math.abs(q.x-p.y)<1e-9&&Math.abs(q.y-(400-p.x))<1e-9);
+  }
+});
+test("mixed-unit shaft geometry normalizes each dimension independently",()=>{
+  const base=createShaftRigidityDeflectionSystem({sys:"SI"});
+  const system={...base,L:1,a:1,b:8.56,_u:{...base._u,L:"m",a:"yd",b:"cm"}};
+  const model=createShaftBearingSpanSpatialModel(system);
+  const points=new Map(model.entities.filter(e=>e.type==="point").map(p=>[p.id,p]));
+  assert.ok(Math.abs(points.get("load-point").x-914.4)<1e-8);
+  assert.ok(Math.abs(points.get("bearing-b").x-1000)<1e-8);
+});
+test("near-tangent and coincident circles remain numerically stable",()=>{
+  const base={id:"circle-pairs",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
+    {id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:2+1e-8,y:0},
+    {id:"c1",type:"circle",center:"a",radius:1},{id:"c2",type:"circle",center:"b",radius:1}
+  ]};
+  const nearTangent=createSpatialModel(base);
+  const gap=Math.hypot(nearTangent.entities[1].x-nearTangent.entities[0].x,nearTangent.entities[1].y-nearTangent.entities[0].y)-2;
+  assert.ok(Math.abs(gap-1e-8)<1e-12);
+  const coincident=createSpatialModel({...base,entities:[
+    {id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:0,y:0},
+    {id:"c1",type:"circle",center:"a",radius:1},{id:"c2",type:"circle",center:"b",radius:1}
+  ]});
+  assert.equal(getSpatialBounds(coincident).width,2);
+  const extremeRatio=createSpatialModel({id:"extreme-circle-ratio",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
+    {id:"center",type:"point",x:0,y:0},{id:"micro",type:"circle",center:"center",radius:1e-12},
+    {id:"macro",type:"circle",center:"center",radius:1e12}
+  ]});
+  const extremeProjection=projectSpatialModel(extremeRatio,{width:800,height:800,padding:20});
+  assert.ok(Number.isFinite(extremeProjection.scale)&&extremeProjection.scale>0);
+  assert.ok(Math.abs(getSpatialBounds(extremeRatio).width-2e12)<1e-3);
+});
+
+
+test("horizontal, vertical, and component offsets do not inherit tolerance from an unrelated huge axis",()=>{
+  const base={id:"axis-tolerance",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
+    {id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:1e12,y:1}
+  ]};
+  assert.throws(()=>createSpatialModel({...base,constraints:[{type:"horizontal",a:"a",b:"b"}]}),/constraint \[horizontal\] failed/);
+  const offset={id:"offset-axis",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
+    {id:"a",type:"point",x:1e12,y:0},{id:"b",type:"point",x:1e12,y:1}
+  ],constraints:[{type:"offset",a:"a",b:"b",dx:0,dy:0}]};
+  assert.throws(()=>createSpatialModel(offset),/constraint \[offset\] failed/);
+});
+test("near-tangent gear systems reject a center-distance perturbation beyond tolerance",async()=>{
+  const {createSpurGearMeshSpatialModel}=await import("../src/topics/machine_design/spur_gears/diagram.js");
+  const {createGroundTruthSystem}=await import("../src/topics/machine_design/spur_gears/system.js");
+  const system=createGroundTruthSystem({sys:"SI"});
+  const tolerance=Math.max(1e-6,Math.abs(system.C)*1e-8);
+  assert.throws(()=>createSpurGearMeshSpatialModel({...system,C:system.C+tolerance*2}),/C = \(D1 \+ D2\)\/2/);
+});
+test("invalid projection dimensions and padding are rejected",()=>{
+  const model=createSpatialModel({id:"viewport",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[{id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:10,y:0},{id:"ab",type:"segment",from:"a",to:"b"}]});
+  assert.throws(()=>projectSpatialModel(model,{width:0,height:200}),/invalid/);
+  assert.throws(()=>projectSpatialModel(model,{width:200,height:200,padding:100}),/invalid/);
+});
+
+
+test("cyclic object graphs and invalid tolerances fail explicitly",()=>{
+  const cyclic={id:"cyclic",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[]};
+  cyclic.self=cyclic;
+  assert.throws(()=>createSpatialModel(cyclic),/acyclic data structure/);
+  const points=[{id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:1,y:0}];
+  const base={id:"bad-tolerance",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:points};
+  assert.throws(()=>createSpatialModel({...base,constraints:[{type:"distance",a:"a",b:"b",value:1,tolerance:Infinity}]}),/tolerance must be finite/);
+  assert.throws(()=>createSpatialModel({...base,constraints:[{type:"distance",a:"a",b:"b",value:1,angle:0,angleTolerance:NaN}]}),/angle tolerance must be finite/);
+  const coincident={...base,entities:[{id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:0,y:0}]};
+  assert.throws(()=>createSpatialModel({...coincident,constraints:[{type:"distance",a:"a",b:"b",value:0,angle:0}]}),/requires nonzero length/);
+  assert.throws(()=>solveSpatialModel({...base,constraints:{type:"horizontal",a:"a",b:"b"}}),/constraints must be an array/);
+  assert.throws(()=>createSpatialModel({...base,constraints:{type:"horizontal",a:"a",b:"b"}}),/constraints must be an array/);
+});
+
+
+test("directed zero distance is rejected because its direction is undefined",()=>{
+  const model={id:"zero-directed-distance",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[{id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:0,y:0}],
+    constraints:[{type:"distance",a:"a",b:"b",value:0,angle:Math.PI/2}]};
+  assert.throws(()=>createSpatialModel(model),/directed distance requires nonzero length/);
+});

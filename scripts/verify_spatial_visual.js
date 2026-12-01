@@ -1,0 +1,119 @@
+import { spawn } from "node:child_process";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const port=4178,base=`http://127.0.0.1:${port}`;
+const server=spawn("python3",["-m","http.server",String(port)],{stdio:"ignore"});
+let browser;
+try{
+  await mkdir("artifacts",{recursive:true});
+  let ready=false;
+  for(let i=0;i<80;i++){try{const r=await fetch(base+"/test/spatial_visual.html");if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}
+  if(!ready)throw new Error("Spatial visual test server did not start.");
+  browser=await chromium.launch({headless:true});
+  for(const viewport of [
+    {name:"desktop",width:1440,height:1000,dpr:1},
+    {name:"mobile",width:390,height:844,dpr:2},
+    {name:"narrow-mobile",width:320,height:720,dpr:2},
+    {name:"portrait-tablet",width:768,height:1024,dpr:1},
+    {name:"wide-desktop",width:2560,height:1440,dpr:1},
+    {name:"short-landscape",width:900,height:500,dpr:1}
+  ]){
+    const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
+    const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(base+"/test/spatial_visual.html",{waitUntil:"networkidle"});
+    await page.waitForFunction(()=>document.documentElement.dataset.spatialReady==="true");
+    const report=await page.evaluate(()=>{
+      const figures=[...document.querySelectorAll(".spatial-figure")],svgs=figures.map(f=>f.querySelector("svg"));
+      const warnings=[...document.querySelectorAll("[data-overlap-warning='true']")].map(n=>n.dataset.spatialLabel);
+      const clipped=[...document.querySelectorAll(".spatial-label")].filter(n=>{const r=n.getBoundingClientRect(),s=n.closest("svg").getBoundingClientRect();return r.left<s.left-1||r.right>s.right+1||r.top<s.top-1||r.bottom>s.bottom+1;}).map(n=>n.textContent);
+      const overlappingLabels=[];
+      for(const figure of figures){
+        const labels=[...figure.querySelectorAll(".spatial-label")].map(n=>({id:n.dataset.spatialLabel,r:n.getBoundingClientRect()}));
+        for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
+          const a=labels[i].r,b=labels[j].r;
+          if(a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1)overlappingLabels.push(labels[i].id+"/"+labels[j].id);
+        }
+      }
+      const denseFigure=figures.find(f=>f.dataset.spatialModel==="label-collision-stress");
+      const denseLeaderCount=denseFigure?.querySelectorAll(".spatial-label-leader").length||0;
+      const markerIds=[...document.querySelectorAll("svg marker")].map(m=>m.id);
+      const duplicateMarkerIds=markerIds.filter((id,i)=>markerIds.indexOf(id)!==i);
+      const defaultPolygons=[...document.querySelectorAll("polygon.spatial-polygon")];
+      const opaqueDefaultPolygons=defaultPolygons.filter(p=>getComputedStyle(p).fill==="rgb(0, 0, 0)").length;
+      return {figures:figures.length,warnings,clipped,overlappingLabels,duplicateMarkerIds,defaultPolygonCount:defaultPolygons.length,opaqueDefaultPolygons,denseLeaderCount,svgWidths:svgs.map(s=>s.getBoundingClientRect().width),horizontalOverflow:document.documentElement.scrollWidth>innerWidth,devicePixelRatio:devicePixelRatio};
+    });
+    if(report.figures!==9)throw new Error(viewport.name+": expected 9 rendered diagrams, got "+report.figures);
+    if(report.warnings.length)throw new Error(viewport.name+": overlapping labels "+report.warnings.join(", "));
+    if(report.clipped.length)throw new Error(viewport.name+": clipped labels "+report.clipped.join(", "));
+    if(report.overlappingLabels.length)throw new Error(viewport.name+": actual text boxes overlap "+report.overlappingLabels.join(", "));
+    if(report.duplicateMarkerIds.length)throw new Error(viewport.name+": duplicate SVG marker IDs "+report.duplicateMarkerIds.join(", "));
+    if(report.defaultPolygonCount===0)throw new Error(viewport.name+": generic polygon style was not exercised.");
+    if(report.opaqueDefaultPolygons)throw new Error(viewport.name+": generic polygons have opaque black fill.");
+    if(viewport.name==="narrow-mobile"&&report.denseLeaderCount===0)throw new Error("Dense multilingual labels were displaced without leader lines.");
+    if(report.horizontalOverflow)throw new Error(viewport.name+": page has horizontal overflow.");
+    if(report.svgWidths.some(width=>width<(viewport.name==="narrow-mobile"?170:viewport.name==="mobile"?260:300)))throw new Error(viewport.name+": a diagram rendered below the minimum readable width.");
+    if(errors.length)throw new Error(viewport.name+": browser errors "+errors.join("; "));
+    await page.screenshot({path:`artifacts/spatial-${viewport.name}.png`,fullPage:true});
+    console.log(JSON.stringify({viewport:viewport.name,...report}));
+    await page.close();
+  }
+  // Verify the actual application path as well as the isolated renderer fixture.
+  for(const viewport of [{name:"desktop",width:1440,height:1000,dpr:1},{name:"mobile",width:390,height:844,dpr:2}]){
+    for(const scenario of [
+      {name:"shaft",topicId:"shafting_rigidity_deflection",modelId:"shaft-bearing-span"},
+      {name:"spur-gears",topicId:"spur_gears",modelId:"spur-gear-pitch-mesh"},
+      {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",modelId:"thick-walled-cylinder-section"}
+    ]){
+      const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
+      await context.addInitScript(topicId=>{
+        localStorage.setItem("bsme.selectedTopicIds",JSON.stringify([topicId]));
+        localStorage.setItem("bsme.appMode","problems");
+      },scenario.topicId);
+      const page=await context.newPage(),errors=[];
+      page.on("pageerror",e=>errors.push(e.message));
+      await page.goto(base+"/index.html",{waitUntil:"domcontentloaded"});
+      await page.waitForSelector("#p-spatial-diagram .spatial-figure",{timeout:30000});
+      await page.evaluate(()=>document.fonts?.ready);
+      const report=await page.evaluate(()=>{
+        const figure=document.querySelector("#p-spatial-diagram .spatial-figure"),svg=figure?.querySelector("svg");
+        const warnings=[...figure.querySelectorAll("[data-overlap-warning='true']")].map(n=>n.dataset.spatialLabel);
+        const labels=[...figure.querySelectorAll(".spatial-label")].map(n=>n.textContent);
+        const textNodes=[...figure.querySelectorAll(".spatial-label")],overlappingLabels=[];
+        for(let i=0;i<textNodes.length;i++)for(let j=i+1;j<textNodes.length;j++){
+          const a=textNodes[i].getBoundingClientRect(),b=textNodes[j].getBoundingClientRect();
+          if(a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1)overlappingLabels.push(textNodes[i].textContent+"/"+textNodes[j].textContent);
+        }
+        const markerIds=[...svg.querySelectorAll("marker")].map(m=>m.id),duplicateMarkerIds=markerIds.filter((id,i)=>markerIds.indexOf(id)!==i);
+        return {
+          model:figure?.dataset.spatialModel,
+          title:document.querySelector("#p-title")?.textContent?.trim(),
+          statement:document.querySelector("#p-statement")?.textContent?.trim(),
+          width:svg?.getBoundingClientRect().width||0,
+          warnings,
+          labels,
+          overlappingLabels,
+          duplicateMarkerIds,
+          horizontalOverflow:document.documentElement.scrollWidth>innerWidth,
+          devicePixelRatio,
+          clipped:[...figure.querySelectorAll(".spatial-label")].filter(n=>{const r=n.getBoundingClientRect(),s=n.closest("svg").getBoundingClientRect();return r.left<s.left-1||r.right>s.right+1||r.top<s.top-1||r.bottom>s.bottom+1;}).map(n=>n.textContent)
+        };
+      });
+      if(report.model!==scenario.modelId)throw new Error(viewport.name+"/"+scenario.name+": unexpected spatial model "+report.model);
+      if(!report.title||!report.statement)throw new Error(viewport.name+"/"+scenario.name+": generated problem content is missing.");
+      if(report.width<(viewport.name==="mobile"?260:300))throw new Error(viewport.name+"/"+scenario.name+": diagram is too narrow.");
+      if(report.warnings.length)throw new Error(viewport.name+"/"+scenario.name+": overlapping labels "+report.warnings.join(", "));
+      if(report.clipped.length)throw new Error(viewport.name+"/"+scenario.name+": clipped labels "+report.clipped.join(", "));
+      if(report.overlappingLabels.length)throw new Error(viewport.name+"/"+scenario.name+": actual text boxes overlap "+report.overlappingLabels.join(", "));
+      if(report.duplicateMarkerIds.length)throw new Error(viewport.name+"/"+scenario.name+": duplicate SVG marker IDs "+report.duplicateMarkerIds.join(", "));
+      if(report.horizontalOverflow)throw new Error(viewport.name+"/"+scenario.name+": app has horizontal overflow.");
+      if(errors.length)throw new Error(viewport.name+"/"+scenario.name+": browser errors "+errors.join("; "));
+      const diagram=page.locator("#p-spatial-diagram .spatial-figure");
+      await diagram.scrollIntoViewIfNeeded();
+      await diagram.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-diagram.png`});
+      await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}.png`,fullPage:true});
+      console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,...report}));
+      await context.close();
+    }
+  }
+}finally{if(browser)await browser.close();server.kill("SIGTERM");}

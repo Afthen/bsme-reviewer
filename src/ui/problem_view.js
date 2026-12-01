@@ -19,6 +19,7 @@ import {
 import { attachTooltips } from "./carousel_view.js";
 import { attachUnitClicks } from "./unit_click_view.js";
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
+import { renderSpatialModel } from "./spatial_scene_view.js";
 
 export const PROBLEM_SESSION_CHANGED_EVENT = "bsme:problem-session-changed";
 
@@ -64,6 +65,11 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
 
   document.getElementById("p-title").textContent = activeProblem.title;
   document.getElementById("p-statement").innerHTML = activeProblem.statement;
+  const spatialSlot = document.getElementById("p-spatial-diagram");
+  if (spatialSlot) {
+    spatialSlot.innerHTML = "";
+    if (activeProblem.spatialModel) spatialSlot.appendChild(renderSpatialModel(activeProblem.spatialModel));
+  }
 
   const flowEl = document.getElementById("p-solution-flow");
   flowEl.innerHTML = "";
