@@ -486,6 +486,7 @@ export function buildAlignedDerivationWithAnalysis(
         // remain handled by their existing token-level algebra until independently proven.
         if (!resultBag.isUnknown && !targetBag.isUnknown
           && resultBag.kind === "linear" && targetBag.kind === "linear"
+          && resultBag.quantityKind === targetBag.quantityKind
           && resultAtoms.length > 1 && targetAtoms.length === 1
           && isDimEqual(resultBag.dimMap, targetBag.dimMap)
           && isCanonicalScaleFactor(scaleMagnitude)) {
