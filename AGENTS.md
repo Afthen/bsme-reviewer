@@ -81,7 +81,7 @@ If the environment cannot access this branch or cannot create a product branch f
 
 - directives/open-agent-collective.md — no required seats/roles, self-generated identities, open delegation, and the hard conflict-free integration invariant.
 
-- directives/chatgpt.md — orchestrator and integration-lead responsibilities.
+- directives/chatgpt.md — shared coordination, bounded autonomy, and integration responsibilities.
 - directives/continuous-improvement.md — issue-first continuity, ChatGPT Project seat operations, dashboard, and cutover.
 - directives/parallel-execution.md — collective collaboration, concurrency, blind review, and handoffs.
 - directives/collective-collaboration.md — non-exclusive roles, open delegation, and the no-concurrent-write invariant.
