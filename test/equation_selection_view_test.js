@@ -225,3 +225,19 @@ test("equation identification rejects duplicate or malformed relation identities
     varsDb: {}
   }), /unique, non-empty string IDs/);
 });
+
+
+test("restores only a valid persisted equation prefix and reconstructs output variables", t => {
+  setupDom(t);
+  const root = new FakeElement();
+  const view = renderEquationSelectionView(root, {
+    givens: ["a", "b", "c"], targets: ["y"], relations, varsDb: {}
+  }, {
+    initialSelectedEquationIds: ["eq-y", "eq-x"]
+  });
+  assert.deepEqual(view.getSelectedEquationIds(), ["eq-x"],
+    "an out-of-order persisted downstream step must be ignored");
+  assert.equal(choice(root, "eq-y", "y").disabled, false);
+  choice(root, "eq-y", "y").click();
+  assert.equal(view.isComplete(), true);
+});
