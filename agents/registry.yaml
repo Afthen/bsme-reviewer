@@ -1,21 +1,25 @@
 schema_version: 4
 registry_status: roleless_collaborative_pool
 identity_model:
-  agent_id: "Stable declared identity for a contributing agent/context; unique within the organization."
+  agent_id: "Unique declared identity for a contributing context; self-generated when the user does not supply one. Stable reuse is optional."
   run_id: "Unique bounded execution attempt. Never reuse after restart."
   chat_session_id: "Optional user-visible session identifier; not a platform chat ID."
-  role_id: "Optional legacy capability/provenance metadata only; not required and carries no authority or exclusive ownership."
+  role_id: "Optional legacy provenance metadata only; never required and carries no authority or exclusive ownership."
   capabilities: "Optional self-described capability tags; hints only, never permission boundaries."
   logical_identity_is_authentication: false
   shared_github_account_note: "GitHub author identity does not distinguish logical agents sharing credentials. agent_id is declared identity, not cryptographic proof."
-  required_run_fields: [run_id, agent_id, started_at, objective, status]
+  required_run_fields: [run_id, started_at, objective, status]
+  generated_by_agent_when_absent: [agent_id, run_id]
   optional_run_fields: [chat_session_id, role_id, capabilities, parent_run_id, delegated_from]
 
 agent_policy:
-  naming: "Any stable unique agent ID; historical role-coded names are compatible but not required."
+  naming: "No user-assigned identity or seat is required. Each context self-generates a unique agent_id and run_id when absent; historical role-coded names are optional aliases."
   lifecycle: user_managed
   restart_requires_new_run_id: true
   role_silos: prohibited
+  user_identity_assignment_required: false
+  user_seat_assignment_required: false
+  self_generated_agent_identity: required_when_absent
   exclusive_role_ownership: prohibited
   role_based_permissions: prohibited
   open_collaboration_and_delegation: true
