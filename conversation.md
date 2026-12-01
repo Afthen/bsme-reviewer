@@ -1599,3 +1599,12 @@ Continue the unified-study architecture design before the whole-app optimization
 
 - PR #130 is now marked ready for review. Targeted tests passed; Browser Performance Baseline and Spatial Diagram Visual Verification both completed successfully. The browser logs contain both mobile checks: `mobile-problem-enter-submit` and `mobile-unit-conversion-enter-submit`, each confirming Enter/Done submission and normal Tab navigation.
 - PR #129's corrected targeted run completed successfully: 451 passed, 0 failed, and the new shaft reference test was included in the selected suite. PR #129 remains ready for review; full-suite validation is deferred to the phase-end gate.
+
+
+## CI-035 stacked all-valid-path follow-up — 2026-12-01
+
+- Did not modify PR #128's branch. Created `fix/ci-035-all-valid-target-paths` from exact PR #128 head `7b6962d8aa0df7bb7164436e8fabbbe17409db71`; opened stacked PR #131 against the parent branch.
+- Replaced shortest-producer-only tracing with two distinct phases: minimum-depth reachability, then retention/tracing of every reachable producer route. Path-sensitive recursion keeps longer valid alternatives while excluding circular dependencies whose prerequisites ultimately depend on the target output.
+- Fixed locked-reason classification: a relation whose relevant output is already known is `no_new_variable`; unresolved prerequisites on a valid route are `prerequisite_not_determined`; unrelated outputs are `not_on_target_path`.
+- Added adversarial tests: a valid two-step route must remain available alongside a one-step alternative, and a circular detour must not contaminate the target closure even though its variables are reachable through the valid route.
+- PR #131 exact head `4af1749b474666c3a5a3fcfa0df7ff65e3c0cc2a`; targeted CI run #46597564359 passed **264 tests, 0 failures**. PR #131 is ready for review but remains stacked. It must not be merged independently; retarget after parent #128 is resolved, then rerun browser acceptance for CI-035/CI-033.
