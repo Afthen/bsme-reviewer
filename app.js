@@ -870,7 +870,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       console.error("Could not load equation mastery inventory:", error);
     });
   });
-  updateStudyTopicTags();
+  updateStudyActivitySelector();
   initTopicMasteryTree({
     manifest: TOPIC_MANIFEST,
     topics: equationManifest,
