@@ -796,7 +796,7 @@ export function generateProblem(topic, getMastery = () => 0, options = {}) {
 }
 
 function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
-  let { title, varsDb, createSystem } = topic;
+  let { title, varsDb, createSystem, createSpatialModel } = topic;
   let equations = topic.equations || [];
   let relations = topic.solverRelations || getSolverRelations(equations);
   if (typeof topic.instantiate === "function" &&
@@ -820,6 +820,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     validateEquationDerivations(equations);
     relations = inst.solverRelations || getSolverRelations(equations);
     createSystem = inst.createSystem;
+    createSpatialModel = inst.createSpatialModel || createSpatialModel;
   }
 
   const targetMode = sampleSystemMode(options?.mode ?? null);
@@ -875,10 +876,14 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
 
   const visibleGoals = resolved.solution.filter(s => !s.isFaded).map(s => s.targetVar);
   const statement = buildProblemStatement(statementGivens, visibleGoals, resolved.S_display, varsDb, topic);
+  const spatialModel = typeof createSpatialModel === "function"
+    ? createSpatialModel(resolved.S_truth, varsDb)
+    : null;
 
   return {
     title: problemTitle,
     statement,
+    spatialModel,
     solution: resolved.solution,
     solutionSteps: resolved.solution,
     allSteps: resolved.allSteps,
