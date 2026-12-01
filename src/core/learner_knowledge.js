@@ -66,6 +66,21 @@ export function findLearnerAvailableDerivation({
   return candidates[0] || null;
 }
 
+
+/**
+ * Select only the equation-derivation graph that belongs to the learner-safe
+ * relation. Never leave the generated/original graph visible when an
+ * independent relation has replaced it for this learner state.
+ */
+export function getLearnerVisibleEquationDerivation(step, learnerDerivation) {
+  if (!step) return null;
+  const originalId = step.eqId || step.id;
+  if (learnerDerivation && learnerDerivation.id !== originalId) {
+    return learnerDerivation.derivation || null;
+  }
+  return step.derivation || null;
+}
+
 /** Return transitive unsatisfied prerequisites from the generated solution DAG. */
 export function getUnansweredPrerequisiteSteps(step, allSteps = [], knownVariables = []) {
   if (!step) return [];
