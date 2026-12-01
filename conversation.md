@@ -1754,3 +1754,13 @@ Continue the unified-study architecture design before the whole-app optimization
 - The shared GitHub account cannot prove which logical agent authored a comment. Logical agent IDs are declared identities, not cryptographic authentication. GitHub Issues may be an initial communication transport, but issue comments are not an immutable event ledger. The design must support reconciliation/polling and must not assume GITHUB_TOKEN-generated comments trigger downstream workflows.
 - This is architectural groundwork only. No dispatcher, scheduler, runtime, issue automation, or cross-agent execution system has been deployed. Next design layer: canonical event/memory model and run lifecycle, followed by a recoverable dispatcher and bounded autonomous scheduler.
 
+## 2026-12-01 — Durable memory and execution lifecycle groundwork
+
+- Added memory/event architecture and execution-run lifecycle contracts.
+- Memory is layered: raw event history, conversation threads, task state, workstream summaries, decisions/invariants, and session handoffs. Summaries are materialized views with source pointers and as-of checkpoints; they never replace source evidence.
+- Event records distinguish occurrence time from recording time, preserve causal/correlation links and provenance, and use append-oriented correction/supersession rather than silent history rewrites.
+- Defined epistemic status classes so observations, hypotheses, proposals, challenges, findings, decisions, and invariants cannot be conflated.
+- Defined execution runs separately from persistent roles, tasks, and threads. Every run has unique identity, scope, authority, budgets, parent lineage, source revisions, and durable checkpoints.
+- Recovery must inspect the last checkpoint and reconcile potentially completed side effects before retrying. Concurrent runs require isolated mutable workspaces and explicit ownership. Delegation budgets are bounded and inherited.
+- Next architecture layer: machine-validatable schemas for messages/events and a canonical task/workstream state model. Then design dispatcher reconciliation and autonomous scheduling. Still no runtime automation has been deployed.
+
