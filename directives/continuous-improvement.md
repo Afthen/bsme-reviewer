@@ -14,7 +14,7 @@ The in-repository AI issue hub is provisioned at https://github.com/Afthen/bsme-
 
 ## Agent seat and chat continuity
 
-- A role is a capability class; a seat is a stable named instance such as auditor-01; a chat session is one replaceable ChatGPT conversation; a run is one bounded execution; an issue is durable work/communication state.
+- A role ID is an optional capability/provenance tag, not a silo or authority boundary; a seat is a stable named instance such as auditor-01; a chat session is one replaceable ChatGPT conversation; a run is one bounded execution; an issue is durable work/communication state. Any authorized seat may claim any suitable work and delegate to any suitable seat.
 - Every active seat has a unique seat ID and every bounded execution a unique run ID.
 - ChatGPT Project memory is contextual assistance, not canonical memory. It may reference other chats in the same Project and therefore does not guarantee independent context isolation.
 - When an independent audit must be blind, collect separate reports before exposing peer findings. Use separate Projects when strict context separation is required.
@@ -65,10 +65,10 @@ Do not create work merely to appear active. Every task needs an objective, owner
 ## Parallel operation
 
 - Define shared contracts before delegation.
-- Give each concurrent seat an explicit owner role, issue, immutable base SHA, writable scope, dependencies, and handoff destination.
+- Give each concurrent run an issue, immutable base SHA, isolated branch/worktree, declared writable paths with an exclusive issue-level lease, dependencies, and handoff destination. Role labels are optional metadata, not exclusive ownership.
 - Independent auditors may read the same target but must not contaminate blind reports.
-- Concurrent implementation requires disjoint mutable file ownership and isolated worktrees/branches.
-- The orchestrator/integrator remains responsible for portfolio coherence and safe integration unless the user delegates that responsibility.
+- Concurrent implementation requires disjoint writable paths and isolated worktrees/branches. Overlapping edits are serialized or explicitly partitioned; no concurrent writes to one path or branch are permitted.
+- Any suitable seat may coordinate synthesis and safe integration; a named coordinator is accountable for the current task but does not hold an exclusive role monopoly.
 
 ## Dashboard maintenance
 
