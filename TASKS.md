@@ -61,8 +61,7 @@ Keep this board short and scannable. Detailed design, investigation, and history
 Dependencies: 014-A establishes the stable scene contract; 014-B and 014-C can proceed independently against it; 014-D depends on both; 014-E depends on the visual and full-suite acceptance evidence. Independent CI test shards, browser performance, and visual verification run concurrently. Each workstream is recursively decomposed into reviewable milestones/tasks/microtasks; a parent is never DONE while a required child is open.
 
 ## Waiting
-- CI-026 must finish exact-head full verification and then pass post-merge main CI/browser/Pages before closure.
-- PR #105 is fully verified at `cb0f285e6e9237283e9f051d025163e95fd5cd9e`, but GitHub rejected the merge with conflicts after #107 and #106 advanced main. Integration conflict is now the blocker.
+- None. The latest integrated main test and GitHub Pages deployment run #46582742596 completed successfully. New READY work is CI-033 and CI-034.
 ## Blocked
 - None.
 
