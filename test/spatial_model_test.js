@@ -20,6 +20,8 @@ import { createPowerplantEnergyBalanceSpatialModel } from "../src/topics/powerpl
 import { createPowerplantEnergyBalanceSystem } from "../src/topics/powerplant_design/plant_operation/energy_balance/system.js";
 import { createCombustionSpatialModel } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/diagram.js";
 import { createCombustionSystem } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/system.js";
+import { createWindPowerSpatialModel } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/diagram.js";
+import { createWindPowerSystem } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js";
 
 test("spatial model validates referenced geometry and immutable source data",()=>{
   const input={id:"line",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
@@ -522,6 +524,19 @@ test("combustion schematic exposes fuel, actual air, and wet product streams wit
     assert.deepEqual(model.entities.filter(e=>e.type==="arrow").map(e=>e.id),["fuel-flow","air-flow","products-flow"]);
     assert.ok(model.entities.some(e=>e.id==="product-h2o-name"&&e.type==="label"&&e.text.includes("H₂O")));
     assert.match(model.note,/dry-basis mole fractions are separate/);
+    assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
+  }
+});
+
+test("wind-turbine schematic connects rotor, drivetrain, generator, and electrical export", () => {
+  for (const sys of ["SI","US"]) {
+    const model=createWindPowerSpatialModel(createWindPowerSystem({sys,count:12}));
+    assert.equal(validateSpatialModel(model),true);
+    assert.ok(model.entities.some(e=>e.id==="rotor-disc"&&e.type==="circle"));
+    assert.ok(model.entities.some(e=>e.id==="tower"&&e.type==="segment"));
+    assert.ok(model.entities.some(e=>e.id==="generator"&&e.type==="polygon"));
+    assert.ok(model.entities.some(e=>e.id==="electric-export"&&e.type==="arrow"));
+    assert.match(model.note,/not to scale/);
     assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
   }
 });

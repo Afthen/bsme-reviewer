@@ -41,6 +41,8 @@ import {createPowerplantEnergyBalanceSpatialModel} from "../src/topics/powerplan
 import {createPowerplantEnergyBalanceSystem} from "../src/topics/powerplant_design/plant_operation/energy_balance/system.js";
 import {createCombustionSpatialModel} from "../src/topics/powerplant_design/fuel_and_combustion/combustion/diagram.js";
 import {createCombustionSystem} from "../src/topics/powerplant_design/fuel_and_combustion/combustion/system.js";
+import {createWindPowerSpatialModel} from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/diagram.js";
+import {createWindPowerSystem} from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js";
 const root=document.getElementById("scenes"),base=createShaftRigidityDeflectionSystem({sys:"SI"});
 const sceneWidth=()=>Math.max(1,root.clientWidth>=936?(root.clientWidth-16)/2-58:root.clientWidth-58);
 const variants=[["Load at 30% span",.3],["Load at midspan",.5],["Load at 72% span",.72]];
@@ -168,6 +170,14 @@ for (const [title,model] of [
   const meta=document.createElement("div");meta.className="meta";meta.textContent="Powerplant Design · fuel and combustion";
   card.append(heading,meta);root.append(card);
   card.append(renderSpatialModel(createCombustionSpatialModel(system),{width:sceneWidth(),height:340,padding:34}));
+}
+{
+  const system=createWindPowerSystem({sys:"SI",count:12});
+  const card=document.createElement("article");card.className="scene-card";
+  const heading=document.createElement("h2");heading.textContent="Wind turbine energy conversion";
+  const meta=document.createElement("div");meta.className="meta";meta.textContent="Powerplant Design · renewable power";
+  card.append(heading,meta);root.append(card);
+  card.append(renderSpatialModel(createWindPowerSpatialModel(system),{width:sceneWidth(),height:340,padding:34}));
 }
 document.documentElement.dataset.spatialReady="true";
 </script></body></html>
