@@ -30,6 +30,10 @@ Open http://localhost:8000.
 
 Generated registries are derived files. Edit source topic leaves or MCQ sets, then regenerate.
 
+### Equation-identification UI verification
+
+Treat equation identification as a live DAG traversal, not an unrestricted list with post-hoc validation. Verify that only currently applicable equations are enabled, downstream choices unlock after prerequisites, undo relocks dependent choices, and alternate valid paths remain accepted. Exercise explicit KaTeX rendering plus renderer-unavailable/delayed fallback, malformed expressions, multiple targets, branching/convergent dependencies, variant-specific relations, persisted partial selections, and narrow mobile layouts. Keep generated numeric values and reference solution steps out of the learner-facing equation-selection payload.
+
 ## AI-assisted repository inspection
 
 The deterministic context tool inspects source and runs diagnostics. The generated skeleton is a navigation aid, not source code. Read the actual implementation before proposing or changing it; do not infer behavior from filenames, symbol names, or partial excerpts.
