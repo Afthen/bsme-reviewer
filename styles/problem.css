@@ -299,3 +299,19 @@ input[type="number"]::-webkit-inner-spin-button {
 .spatial-label-leader { stroke: var(--text); opacity: .55; stroke-width: 1; stroke-dasharray: 2 2; fill: none; }
 
 .spatial-label-stress-frame { fill: transparent; stroke: var(--text); stroke-width: 1; stroke-dasharray: 4 3; opacity: .7; }
+
+
+/* Distinguish the two straight-bevel pitch cones in the axial section. */
+.spatial-bevel-cone {
+  fill: color-mix(in srgb, var(--accent-math) 8%, transparent);
+  stroke: var(--accent-math);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.spatial-bevel-cone-secondary {
+  fill: color-mix(in srgb, var(--text-muted) 7%, transparent);
+  stroke: var(--text-muted);
+  stroke-width: 1.7;
+  stroke-dasharray: 4 2;
+  stroke-linejoin: round;
+}
