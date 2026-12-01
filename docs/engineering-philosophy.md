@@ -73,3 +73,15 @@ The operating rule is simple: always try to make the system fall. If it does not
 ## User direction and institutional memory
 
 Project direction is supplied by the user and must persist beyond the current chat turn. Every instruction that affects priorities, architecture, implementation, workflow, validation, or product behavior must be captured in the durable conversation log and reflected in the relevant canonical documentation. Repeated instructions indicate a failure of documentation or propagation and require fixing that failure. Update canonical documentation directly on `main`; documentation-only branches and PRs are not to be created. Active implementation branches must receive applicable requirements through explicit task briefs or handoffs. Do not rely on chat history or individual agent memory as the only enforcement mechanism. The [Continuous Improvement and Branch Protocol](continuous-improvement-protocol.md) defines the operational procedure.
+
+
+## Knowledge-state isolation — ground truth is not learner knowledge
+
+The system may know every generated value; the learner-facing activity must not reveal a value the learner has not established.
+
+- Treat generated ground truth, solver-derived values, and demonstrated learner knowledge as separate states. A value enters the learner-known set only when it is a problem given or the learner has correctly answered the corresponding step.
+- Every learner-facing derivation must be rendered from a projection of that known set. Unknown derived variables remain symbols; never substitute their hidden numeric ground-truth values into a later step.
+- Search the equation graph for an independent derivation that uses only demonstrated inputs. If one exists, use it. Otherwise retain the unresolved prerequisite symbol rather than silently solving the step for the learner.
+- A correct downstream answer may also credit one omitted direct prerequisite only when exactly one direct parent remains unknown and the graph offers no independent derivation. Do not infer several independent prerequisites from one downstream result.
+- Calculation aids must begin from a neutral input, never the generated answer. The unit converter starts at 1 and owns its initial value; callers cannot inject the problem's hidden answer.
+- These are domain invariants, not UI conventions. Enforce them in the core knowledge projection and assessment path, and test the initial render, restored state, alternate equation paths, multi-step dependencies, and adversarial input sequences.
