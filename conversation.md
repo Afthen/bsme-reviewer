@@ -1639,3 +1639,14 @@ Continue the unified-study architecture design before the whole-app optimization
 - Latest PR #138 head: c752009f5cc84688dc9503555791ab71fba465a5. Exact-head targeted tests passed in run #46641217622. Spatial Diagram Visual Verification #46641217795 and Browser Performance Baseline #46641217614 are still running; do not call the diagrams visually accepted until both complete and screenshots are inspected.
 - CI-036 housekeeping: PR #140's reference-panel test initially inspected only direct fake-DOM children, missing nested table headers. The test helper now recursively gathers text; exact-head targeted run #46640236549 passed. PR #129 and #140 remain open and unmerged; keep them preserved while Powerplant Design is the active focus.
 - Task-board maintenance: user clarified that Blocked is reserved for genuine questions requiring user input. Ordinary implementation dependencies and CI failures belong under Waiting. The task board is intentionally reduced to short, high-level bullets; this file retains detailed history.
+
+
+## 2026-12-01 — Canonical AI-agent instruction entry point
+
+- User requested that AI-specific rules and directives be separated from general project documentation and consolidated into one clear entry point, with ChatGPT behavior standardized and the existing beginnings solidified.
+- Established root `AGENTS.md` as the sole canonical AI-agent instruction entry point. Chose the broadly recognized `AGENTS.md` convention rather than parallel `ChatGPT.md`, `Codex.md`, or `Claude.md` files; ChatGPT is explicitly identified as the primary maintainer/integration agent, and other agents follow the same repository contracts.
+- Consolidated agent role, authority/source precedence, required reading, session startup and task-inbox cadence, recursive planning, root-cause engineering, adversarial testing, implementation/verification, branch ownership, user-instruction propagation, communication, and canonical document routing into `AGENTS.md`.
+- Kept detailed domain and operational contracts in their existing canonical documents rather than copying their full specifications. Added an explicit reference map in `AGENTS.md`.
+- Updated `README.md` to expose the single entry point and `docs/development.md` to direct AI agents to it. No tool-specific duplicate instruction files were added.
+- Main commits: `3a9fbab` (create `AGENTS.md`), `35f2152` (README entry), `2e02937` (Development Workflow entry).
+- Verification: fetched `AGENTS.md` and `README.md` from `main`; confirmed the canonical-entry declaration/reference map and README link. Confirmed README has no stale `ai-collaboration` reference. Documentation-only change; no tests run.
