@@ -128,15 +128,27 @@ try {
     await resumeAfterRefresh(page);
     await page.waitForFunction(
       () => document.querySelector("#study-session-bar")?.textContent.includes("Problem solving") &&
-        document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-wrong"),
+        Boolean(document.querySelector("#p-title")?.textContent.trim()) &&
+        Boolean(document.querySelector("#p-solution-flow .step-ans-input")),
       null,
       { timeout: 60000 }
     );
-    const restoredAnswer = await page.locator("#p-solution-flow .step-ans-input").first().inputValue();
-    if (restoredAnswer !== "1e100" || errors.length) {
-      throw new Error(`Problem checkpoint did not survive refresh: ${JSON.stringify({ restoredAnswer, errors })}`);
+    const restoredState = await page.evaluate(() => {
+      const input = document.querySelector("#p-solution-flow .step-ans-input");
+      return {
+        value: input?.value ?? null,
+        stateWrong: input?.classList.contains("state-wrong") ?? false,
+        statePartial: input?.classList.contains("state-partial") ?? false,
+        stateCorrect: input?.classList.contains("state-correct") ?? false,
+        sessionBar: document.querySelector("#study-session-bar")?.textContent,
+        title: document.querySelector("#p-title")?.textContent,
+        storageKeys: Object.keys(localStorage)
+      };
+    });
+    if (restoredState.value !== "1e100" || !restoredState.stateWrong || errors.length) {
+      throw new Error(`Problem checkpoint did not survive refresh: ${JSON.stringify({ restoredState, errors })}`);
     }
-    console.log(JSON.stringify({ check: "problem-activity-refresh", restoredAnswer }));
+    console.log(JSON.stringify({ check: "problem-activity-refresh", restoredState }));
     await context.close();
   }
 
