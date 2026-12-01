@@ -27,7 +27,8 @@ export function createBoilerProcessSpatialModel(system = {}) {
     {id:"air-label",type:"point",x:0,y:1},
     {id:"feedwater-label",type:"point",x:4,y:0},
     {id:"steam-label",type:"point",x:9,y:3.3},
-    {id:"flue-label",type:"point",x:4.5,y:8},\n    {id:"equipment-center",type:"point",x:4.5,y:2.5}
+    {id:"flue-label",type:"point",x:4.5,y:8},
+    {id:"equipment-center",type:"point",x:4.5,y:2.5}
   ];
   return createSpatialModel({
     id:"boiler-process-flow",
