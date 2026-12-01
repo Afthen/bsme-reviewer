@@ -869,7 +869,7 @@ export function solveUnitAlgebra(
     tokenConversions,
     conversionScalars,
     resolvedUnitByTok,
-    resultUnit: supportsUnitFrameInference(ast) ? unitForExpression(ast) : null
+    resultUnit: !forceInSitu && supportsUnitFrameInference(ast) ? unitForExpression(ast) : null
   };
 }
 
