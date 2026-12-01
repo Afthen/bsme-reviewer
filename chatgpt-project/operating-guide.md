@@ -47,10 +47,10 @@ Multiple seats may share a role: auditor-01, auditor-02, auditor-03. A seat can 
 
 1. Create a chat in this Project, or reuse an existing seat chat.
 2. Give it a title containing the stable seat ID and assignment.
-3. Put the seat ID, role, run ID, and primary issue URL in the first user message using the chat starter.
-4. The agent retrieves the current AI control-plane branch and the assigned issue.
-5. The agent posts ACK/STARTED directly to the issue and performs the work.
-6. All meaningful progress, questions, evidence, decisions proposed, and completion reports go directly to GitHub.
+3. Put the seat ID, role, run ID, and primary assignment pointer in the first user message using the chat starter. Use the issue URL after issue-hub cutover; before cutover, identify the task/workstream in `TASKS.md` or the current user inbox.
+4. The agent retrieves the current AI control-plane branch and reconstructs the assignment from its authoritative surface: the assigned issue after cutover, or `TASKS.md` plus the `## User task inbox` in `conversation.md` during transition.
+5. After cutover, the agent posts ACK/STARTED directly to the assigned issue. During transition, it records meaningful task-state changes in `TASKS.md` and durable findings/checkpoints in `conversation.md`; it must not post operational messages in ChatGPT.
+6. All meaningful progress, questions, evidence, decisions proposed, and completion reports go to the configured GitHub issue hub after cutover, or to the documented transitional records before cutover.
 
 There is no requirement to send status messages, checkpoints, handoffs, or final reports to the ChatGPT conversation. The user can inspect GitHub as the shared operational surface.
 
