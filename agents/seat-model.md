@@ -1,15 +1,17 @@
 # Agent Identity and Execution Model
 
+> **Current rule:** no seat or role assignment is required. Every new context self-generates an agent_id and run_id if none is supplied; never ask the user to provide one. Historical seat names are optional aliases.
+
 ## Identity
 
-- **Agent ID:** stable identifier for a contributing agent/context.
+- **Agent ID:** unique identifier for a contributing context. Self-generate one when none is supplied; stable reuse is optional.
 - **Run ID:** unique bounded execution attempt; never reuse after restart.
 - **Chat session:** optional replaceable context identifier; not durable memory or communication transport.
 - **Capabilities:** optional self-described tags used to discover useful expertise, never permission boundaries.
-- **Role ID:** optional legacy metadata only. It is not required and does not imply exclusive ownership, authority, or work allocation.
+- **Role ID:** optional legacy/provenance metadata only. It is not required and does not imply exclusive ownership, authority, or work allocation.
 - **Issue ID:** durable assignment, discussion, coordination, and work record.
 
-No agent is confined to a discipline. Agents may freely collaborate, delegate, investigate, implement, test, review, challenge, and integrate wherever authorized and useful.
+No agent is confined to a discipline or needs a named seat. Agents may freely collaborate, delegate, investigate, implement, test, review, challenge, and integrate wherever authorized and useful.
 
 ## Chat is disposable
 
