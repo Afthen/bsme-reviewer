@@ -1457,3 +1457,10 @@ Continue the unified-study architecture design before the whole-app optimization
 
 - Added the durable rule to `docs/engineering-philosophy.md` and README: do not encode correctness in control availability. Every eligible equation remains inspectable/selectable; assess only after the learner commits an equation/output proposal. Disable an option only after the learner has used it or the activity is complete, never because the solver knows it is not the next answer.
 - This matches the current equation-selection UI: all eligible relations are presented, the learner chooses both relation and output variable, rejected proposals remain non-revealing, distinct hypotheses count separately, repeated hypotheses are idempotent, and only learner-committed path steps are disabled. The rule prevents a future refactor from restoring solver-gated answer controls.
+
+
+## Composite Study recipe persistence coverage — 2026-12-01
+
+- The existing real-browser persistence suite covers all top-level app modes and each individual Study activity type (problem, equation identification, MCQ, unit conversion), plus Study setup/topic scope. It did not exercise the linked `recall-choose-apply` recipe across activity boundaries.
+- PR #126 adds a browser journey that completes the five-question MCQ block, verifies the session cursor and shared scenario bundle transition into equation selection, refreshes/resumes an accepted equation prefix, completes the equation path, advances to the paired problem activity, and refreshes/resumes the same activity ID and queue position.
+- PR #126 head c9b0376a18ab53c6d0e10a66f0c80c4c27224427. Targeted workflow #46580726065 and browser workflow #46580726009 are running. Draft until targeted/browser pass; then mark ready for exact-head full matrix/audit.
