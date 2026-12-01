@@ -497,7 +497,7 @@ function creditInferredPrerequisites(step, activeProblem, relations, topicScope)
   known.delete(step.targetVar);
   const inferredAncestors = getInferablePrerequisiteChain({
     step,
-    allSteps: activeProblem.allSteps || activeProblem.solution,
+    allSteps: (activeProblem.solution || []).filter(item => !item.isFaded),
     knownVariables: known,
     relations,
     varsDb: activeProblem.varsDb,
