@@ -316,7 +316,7 @@ async function startStudySession(selection) {
           { type: "problem", bundle: "scenario", bundleRole: "apply", sequenceGroup: "lesson" }
         ];
         return [
-          ...beforePair.map(type => ({ type, ...(type === "mcq" ? { blockSize: 5 } : {}) })),
+          ...beforePair.map(type => ({ type, ...(type === "mcq" ? { blockSize: 5, sequenceGroup: "lesson" } : {}) })),
           ...pair,
           ...afterPair.filter(type => !["equation-selection", "problem"].includes(type)).map(type => ({ type }))
         ];
