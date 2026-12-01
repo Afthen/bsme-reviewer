@@ -77,6 +77,20 @@ The Lamé thick-walled cylinder topic creates a concentric radial cross-section 
 
 The model shows only the radial cross-section. Vessel length and end closures are explicitly excluded from the diagram.
 
+### Powerplant process and cycle schematics
+
+Powerplant adapters use the same spatial-model contract but represent process topology rather than scale equipment geometry. Their coordinate unit is explicitly `process-layout`; stream widths, equipment proportions, and component positions are not physical dimensions.
+
+- **Boiler process flow:** fuel and combustion air enter the furnace; feedwater enters the heat-transfer section; steam and flue gas leave through distinct paths. The schematic does not claim to show internal boiler passes, pressure boundaries, or controls.
+- **Ideal Brayton plant:** compressor, combustor, turbine, and shaft-power transfer are represented as a connected gas-turbine process. It is not a T–s plot.
+- **Ideal Diesel cycle T–v plot:** state coordinates are generated from the ideal-cycle relations. All absolute temperatures are normalized to kelvin before applying isentropic temperature-volume relations; sampled °C/°F values must never be used directly in absolute-temperature ratios.
+- **Open feedwater heater:** extraction steam and feedwater enter a direct-contact mixer and leave as one mixed stream. The two inlet mass rates and outlet rate are taken from the same generated system.
+- **Closed feedwater heater:** extraction steam and feedwater follow separate paths across a heat-transfer surface. The schematic must not depict direct mixing.
+- **Combustion:** fuel and actual air enter a C–H–O–S combustor; the wet flue-gas products are shown separately by species. Wet-basis composition must not be confused with dry-basis fractions.
+- **Plant energy balance:** fuel energy input is balanced against gross generation and the stated heat exits at the chosen boundary. Auxiliary power is subtracted from gross generation to obtain net export; it is not counted a second time as an additional boundary loss.
+
+These adapters must read the generated topic system rather than invent independent illustrative flow values. A schematic may omit construction detail, but its caption must identify that omission and the physical boundary it represents.
+
 ## Rendering contract
 
 The renderer:
