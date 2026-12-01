@@ -7,6 +7,7 @@ import { auditEquationEntity } from "../cas/units/dimensional_analysis.js";
 import { buildEquationMaterialProjection } from "../mastery/material.js";
 
 export const TOPIC_MANIFEST = Object.freeze([
+  Object.freeze({"id":"bevel_gears","title":"Bevel Gears","subject":"Machine Design","category":null,"categoryPath":[]}),
   Object.freeze({"id":"couplings_flexible_bushed_pin","title":"Bushed-Pin Flexible Couplings","subject":"Machine Design","category":"Couplings","categoryPath":["Couplings","Flexible"]}),
   Object.freeze({"id":"couplings_flexible_torsional_behavior","title":"Flexible Coupling Torsional Behavior","subject":"Machine Design","category":"Couplings","categoryPath":["Couplings","Flexible"]}),
   Object.freeze({"id":"couplings_flexible_universal_joint","title":"Universal (Hooke's) Joint Kinematics","subject":"Machine Design","category":"Couplings","categoryPath":["Couplings","Flexible","Kinematic Joints"]}),
@@ -76,6 +77,7 @@ export const TOPIC_EQUATION_MANIFEST = Object.freeze([]);
 const MANIFEST_IDS = new Set(TOPIC_MANIFEST.map(m => m.id));
 
 const LOADERS = Object.freeze({
+  "bevel_gears": () => import("./machine_design/bevel_gears/index.js").then(m => m.bevelGearsTopic),
   "couplings_flexible_bushed_pin": () => import("./machine_design/couplings/flexible/bushed_pin_coupling/index.js").then(m => m.bushedPinCouplingTopic),
   "couplings_flexible_torsional_behavior": () => import("./machine_design/couplings/flexible/torsional_behavior/index.js").then(m => m.flexibleCouplingTorsionTopic),
   "couplings_flexible_universal_joint": () => import("./machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/index.js").then(m => m.universalJointTopic),
