@@ -37,6 +37,8 @@ import {createOpenFeedwaterSpatialModel} from "../src/topics/powerplant_design/s
 import {createOpenFeedwaterSystem} from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
 import {createClosedFeedwaterSpatialModel} from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/diagram.js";
 import {createClosedFeedwaterSystem} from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/system.js";
+import {createPowerplantEnergyBalanceSpatialModel} from "../src/topics/powerplant_design/plant_operation/energy_balance/diagram.js";
+import {createPowerplantEnergyBalanceSystem} from "../src/topics/powerplant_design/plant_operation/energy_balance/system.js";
 const root=document.getElementById("scenes"),base=createShaftRigidityDeflectionSystem({sys:"SI"});
 const sceneWidth=()=>Math.max(1,root.clientWidth>=936?(root.clientWidth-16)/2-58:root.clientWidth-58);
 const variants=[["Load at 30% span",.3],["Load at midspan",.5],["Load at 72% span",.72]];
@@ -148,6 +150,14 @@ for (const [title,model] of [
   const meta=document.createElement("div");meta.className="meta";meta.textContent="Powerplant Design · regenerative feedwater";
   card.append(heading,meta);root.append(card);
   card.append(renderSpatialModel(model,{width:sceneWidth(),height:300,padding:34}));
+}
+{
+  const system=createPowerplantEnergyBalanceSystem({sys:"SI"});
+  const card=document.createElement("article");card.className="scene-card";
+  const heading=document.createElement("h2");heading.textContent="Powerplant first-law energy balance";
+  const meta=document.createElement("div");meta.className="meta";meta.textContent="Powerplant Design · plant operation";
+  card.append(heading,meta);root.append(card);
+  card.append(renderSpatialModel(createPowerplantEnergyBalanceSpatialModel(system),{width:sceneWidth(),height:320,padding:34}));
 }
 document.documentElement.dataset.spatialReady="true";
 </script></body></html>

@@ -16,6 +16,8 @@ import { createOpenFeedwaterSpatialModel } from "../src/topics/powerplant_design
 import { createOpenFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
 import { createClosedFeedwaterSpatialModel } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/diagram.js";
 import { createClosedFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/system.js";
+import { createPowerplantEnergyBalanceSpatialModel } from "../src/topics/powerplant_design/plant_operation/energy_balance/diagram.js";
+import { createPowerplantEnergyBalanceSystem } from "../src/topics/powerplant_design/plant_operation/energy_balance/system.js";
 
 test("spatial model validates referenced geometry and immutable source data",()=>{
   const input={id:"line",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
@@ -493,5 +495,19 @@ test("closed feedwater-heater schematic keeps steam and feedwater on separate pa
     assert.ok(model.entities.some(e=>e.id==="drain-flow"&&e.type==="arrow"));
     assert.match(model.note,/remain physically separate/);
     assert.ok(projectSpatialModel(model,{width:720,height:300}).scale>0);
+  }
+});
+
+test("plant energy-balance schematic preserves the first-law boundary and auxiliary-power distinction", () => {
+  for (const sys of ["SI","US"]) {
+    const system=createPowerplantEnergyBalanceSystem({sys});
+    const model=createPowerplantEnergyBalanceSpatialModel(system);
+    assert.equal(validateSpatialModel(model),true);
+    assert.deepEqual(model.entities.filter(e=>e.type==="arrow").map(e=>e.id),[
+      "fuel-flow","gross-flow","condenser-flow","stack-flow","other-flow"
+    ]);
+    assert.ok(model.entities.some(e=>e.id==="auxiliary-note"&&e.type==="label"&&e.text.includes("Auxiliary use")));
+    assert.match(model.note,/Auxiliary power is not added again/);
+    assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
   }
 });
