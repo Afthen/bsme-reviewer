@@ -1,6 +1,6 @@
 # Development Workflow
 
-AI agents must start with the repository-root [`AGENTS.md`](../AGENTS.md). It is the single AI-instruction entry point and routes agents to the detailed project contracts below; do not create or maintain tool-specific duplicate instruction files.
+AI agents must start with the repository-root [`AGENTS.md`](../AGENTS.md), which bootstraps the canonical instructions from the unmerged [`ai/operating-system` branch](https://github.com/Afthen/bsme-reviewer/tree/ai/operating-system). Retrieve that branch's `AGENTS.md` and required `directives/` before substantive work. The control-plane branch is never merged into `main`; product-domain contracts remain in this branch.
 
 ## Requirements and local setup
 
