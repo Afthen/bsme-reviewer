@@ -60,7 +60,7 @@ try {
       second.click();
       const complete = view.isComplete() && completeCount === 1;
       const rawDelimiters = [...root.querySelectorAll(".equation-selection-formula")]
-        .some(node => /^\\$|\\$$/.test(node.textContent.trim()));
+        .some(node => node.textContent.includes("$"));
       const horizontalOverflow = root.scrollWidth > root.clientWidth + 1;
       return {
         initiallyLocked, unlocked, relocked, complete, renderedMath,
