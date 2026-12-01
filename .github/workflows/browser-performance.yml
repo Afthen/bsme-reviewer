@@ -8,9 +8,11 @@ on:
       - "index.html"
       - "src/ui/**"
       - "src/core/**"
+      - "src/cas/units/**"
       - "styles/**"
       - "scripts/benchmark_browser_startup.js"
       - "scripts/verify_study_persistence_browser.js"
+      - "scripts/verify_pressure_unit_browser.js"
       - ".github/workflows/browser-performance.yml"
   push:
     branches:
@@ -21,9 +23,11 @@ on:
       - "index.html"
       - "src/ui/**"
       - "src/core/**"
+      - "src/cas/units/**"
       - "styles/**"
       - "scripts/benchmark_browser_startup.js"
       - "scripts/verify_study_persistence_browser.js"
+      - "scripts/verify_pressure_unit_browser.js"
       - ".github/workflows/browser-performance.yml"
   workflow_dispatch:
 
@@ -52,6 +56,8 @@ jobs:
         run: node scripts/verify_equation_selection_browser.js
       - name: Verify app-mode and Study activity refresh persistence
         run: node scripts/verify_study_persistence_browser.js
+      - name: Verify pressure-unit dial clicks and conversions on desktop/mobile
+        run: node scripts/verify_pressure_unit_browser.js
       - name: Run desktop and mobile startup benchmarks
         run: |
           set -o pipefail
