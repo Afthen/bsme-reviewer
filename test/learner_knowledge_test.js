@@ -217,3 +217,25 @@ test("branching prerequisites and cyclic parent references never receive inferre
     relations, varsDb, system: { sys: "SI" }
   }), []);
 });
+
+test("inference stops at a faded or otherwise invisible prerequisite", () => {
+  const hidden = { stepIdx: 0, targetVar: "x", parentIndices: [], isFaded: true };
+  const visibleParent = { stepIdx: 1, targetVar: "y", parentIndices: [0] };
+  const target = { stepIdx: 2, targetVar: "z", parentIndices: [1] };
+  const relations = [
+    { id: "z-from-y", baseFormula: "z = y + c", nodes: ["z", "y", "c"] },
+    { id: "y-from-x", baseFormula: "y = x + b", nodes: ["y", "x", "b"] }
+  ];
+  assert.deepEqual(
+    getInferablePrerequisiteChain({
+      step: target,
+      allSteps: [visibleParent, target],
+      knownVariables: ["b", "c"],
+      relations,
+      varsDb,
+      system: { sys: "SI" }
+    }).map(item => item.targetVar),
+    ["y"]
+  );
+  assert.equal(hidden.targetVar, "x");
+});
