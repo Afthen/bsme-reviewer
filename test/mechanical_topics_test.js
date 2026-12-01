@@ -477,3 +477,36 @@ test("Combined axial, bending, and torsion stresses independently reproduce sect
     close(s.n_MSS, s.S_y / (2 * tauMax), sys + " Tresca safety factor");
   }
 });
+
+test("Straight bevel gear generator survives broad deterministic SI/US sampling and rejects impossible cones", async () => {
+  const topic = await loadTopic("bevel_gears");
+  const { createBevelGearSpatialModel } = await import("../src/topics/machine_design/bevel_gears/diagram.js");
+  for (const sys of ["SI", "US"]) {
+    for (let seed = 1; seed <= 64; seed++) {
+      const s = withSeededRandom(seed * 7919, () => topic.createSystem({ sys }));
+      const d1 = s.delta1 * Math.PI / 180;
+      const d2 = s.delta2 * Math.PI / 180;
+      assert.ok(Number.isInteger(s.T_1) && Number.isInteger(s.T_2), sys + " tooth counts are integers");
+      assert.ok(s.T_1 >= 18 && s.T_2 > s.T_1, sys + " pinion/gear tooth domain");
+      assert.ok(s.D_m1 > 0 && s.D_m2 > 0, sys + " mean pitch diameters remain positive");
+      assert.ok(s.W_t > 0 && s.W_r > 0 && s.W_a > 0, sys + " force components remain positive");
+      close(s.D_P2 / s.D_P1, s.T_2 / s.T_1, sys + " pitch diameter/tooth ratio");
+      close(s.n_1 / s.n_2, s.VR, sys + " speed ratio");
+      close(s.Sigma, 90, sys + " shaft angle");
+      close(s.delta1 + s.delta2, s.Sigma, sys + " pitch cone closure");
+      close(s.R, s.D_P1 / (2 * Math.sin(d1)), sys + " pinion cone distance");
+      close(s.R, s.D_P2 / (2 * Math.sin(d2)), sys + " gear cone distance");
+      assert.ok(s.b <= s.R / 3, sys + " cone-distance face-width limit");
+      const maxFaceWidth = sys === "SI" ? 8 * s.m : convertUnitValue(8 * s.m, "mm", "in");
+      assert.ok(s.b <= maxFaceWidth, sys + " module face-width limit");
+      close(Math.hypot(s.W_r, s.W_a), s.W_t * Math.tan(s.phi * Math.PI / 180),
+        sys + " radial/axial force resultant");
+    }
+  }
+
+  const valid = withSeededRandom(8675309, () => topic.createSystem({ sys: "SI" }));
+  assert.throws(() => createBevelGearSpatialModel({ ...valid, b: valid.R / 2 }), /face width/i);
+  assert.throws(() => createBevelGearSpatialModel({ ...valid, R: valid.R * 1.01 }), /cone distance/i);
+  assert.throws(() => createBevelGearSpatialModel({ ...valid, delta2: valid.delta2 + 1 }), /right-angle/i);
+  assert.throws(() => topic.createSystem({ sys: "MIXED" }), /support SI and US/i);
+});
