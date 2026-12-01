@@ -328,3 +328,44 @@ test("unit conversion cannot be attached to a problem scenario bundle", () => {
     ]
   }), /Only problem and equation-selection activities/);
 });
+
+
+test("all Study activity types preserve their in-progress checkpoint across refresh", () => {
+  const snapshots = {
+    problem: { problemSession: { topicId: "topic-a", problemId: "problem-1" } },
+    mcq: { mcq: { version: 1, phase: "active", currentIndex: 2, answers: { 1: "B" } } },
+    "equation-selection": { selectedEquationIds: ["eq-first"] },
+    "unit-conversion": { unitConversion: { answer: "123.45", attemptCount: 2, completed: false } }
+  };
+  for (const [type, details] of Object.entries(snapshots)) {
+    const plan = createStudyPlan({
+      sessionId: `refresh-${type}`,
+      topicIds: ["topic-a"],
+      mcqBankIds: ["bank-a"],
+      recipe: [{ type }]
+    });
+    const state = createStudySessionState(plan);
+    const current = getCurrentStudyActivity(state);
+    const checkpoint = checkpointStudyActivity(state, {
+      activityId: current.activityId,
+      ...details
+    });
+    const values = new Map();
+    const storage = {
+      getItem: key => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, String(value)),
+      removeItem: key => values.delete(key)
+    };
+    assert.equal(checkpoint.success, true);
+    assert.equal(saveStudySession(checkpoint.state, storage).success, true);
+    const restored = loadStudySession(storage);
+    assert.equal(restored.success, true, type);
+    assert.equal(restored.state.status, "paused", type);
+    assert.deepEqual(restored.state.currentActivityState, {
+      activityId: current.activityId,
+      ...details
+    }, type);
+    assert.equal(getCurrentStudyActivity(restored.state), null);
+    assert.equal(getCurrentStudyActivity(resumeStudySession(restored.state).state).activityId, current.activityId);
+  }
+});
