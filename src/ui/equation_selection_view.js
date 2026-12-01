@@ -134,7 +134,8 @@ function renderSelected(root, selectedIds, relationById, systemMode, exercise) {
     const formula = document.createElement("span");
     formula.className = "equation-selection-formula";
     setMathText(formula, relationFormula(relation, systemMode), { displayMode: true });
-    item.append(heading, formula);
+    item.appendChild(heading);
+    item.appendChild(formula);
     list.appendChild(item);
   });
   root.appendChild(list);
