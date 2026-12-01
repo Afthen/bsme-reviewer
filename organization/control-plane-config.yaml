@@ -1,5 +1,17 @@
-schema_version: 3
+schema_version: 4
 status: active_in_repository_issue_hub
+
+organization_model:
+  collaboration: role_fluid_collective
+  role_labels_are_exclusive: false
+  role_based_work_assignment: false
+  any_seat_may_claim_any_authorized_work: true
+  any_seat_may_delegate_to_any_suitable_seat: true
+  direct_responsible_seat_required_per_active_task: true
+  authority_source: governance_and_user_instructions
+  concurrency_invariant: no_concurrent_writes_to_same_path_or_branch
+  write_intent_record: github_issue
+  ambiguous_write_ownership: fail_closed
 
 product_repository:
   repository_full_name: Afthen/bsme-reviewer
@@ -9,7 +21,7 @@ product_repository:
 
 chatgpt_project:
   proposed_name: BSME Reviewer - AI Organization
-  purpose: Human-operated workspace containing disposable execution chats for named agent seats
+  purpose: Human-operated workspace containing disposable execution chats for named agent seats in a role-fluid collective
   recommended_memory_mode: project_only
   project_memory_isolation: false
   project_memory_required_for_continuity: false
@@ -35,12 +47,7 @@ issue_hub:
   scope: repository
   namespace:
     title_prefix: "[AI]"
-    kinds:
-      - TASK
-      - DISCUSSION
-      - DECISION
-      - INCIDENT
-      - WORKSTREAM
+    kinds: [TASK, DISCUSSION, DECISION, INCIDENT, WORKSTREAM]
     canonical_index_issue: 145
     canonical_index_url: https://github.com/Afthen/bsme-reviewer/issues/145
     search_url: https://github.com/Afthen/bsme-reviewer/issues?q=is%3Aissue+is%3Aopen+%5BAI%5D
@@ -51,26 +58,8 @@ issue_hub:
   metadata_policy:
     decision_issue: 146
     completeness_required: true
-    required_structured_metadata:
-      - assignee
-      - labels
-      - native_issue_type
-      - milestone_when_applicable
-      - project_fields_when_board_configured
-    required_body_fields:
-      - type
-      - status
-      - priority
-      - owner_seat
-      - role
-      - workstream
-      - target_sha
-      - last_checkpoint
-      - assignee
-      - labels
-      - native_issue_type
-      - project_fields
-      - hub
+    required_structured_metadata: [assignee, labels, native_issue_type, milestone_when_applicable, project_fields_when_board_configured]
+    required_body_fields: [type, status, priority, owner_seat, role, workstream, target_sha, last_checkpoint, assignee, labels, native_issue_type, project_fields, hub]
     shared_github_account_assignment:
       verified_assignable_account: Afthen
       logical_seat_must_remain_explicit: true
@@ -83,7 +72,7 @@ issue_hub:
       role: [ai:role/architect, ai:role/engineer, ai:role/researcher, ai:role/auditor, ai:role/integrator, ai:role/orchestrator, ai:role/specialist]
       priority: [ai:priority/critical, ai:priority/high, ai:priority/normal, ai:priority/low]
     connector_capability: can_assign_existing_labels_but_cannot_create_labels
-    note: Apply labels whenever they exist. Missing labels must be recorded as a capability/configuration gap; never claim they are populated.
+    note: Role labels are optional capability metadata, not ownership or permission boundaries. Apply labels when available; disclose missing labels.
   native_issue_types:
     status: not_settable_by_current_connector
     required: true
@@ -92,16 +81,8 @@ issue_hub:
     status: not_configured
     required_fields: [Status, Type, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint]
     connector_capability: cannot_create_board_or_edit_project_fields
-    note: When configured, populate all fields for every applicable issue; until then disclose the gap in the issue body.
-  authoritative_for:
-    - task_assignments
-    - agent_messages
-    - progress
-    - findings
-    - decisions
-    - approvals_references
-    - checkpoints
-    - handoffs
+    note: When configured, populate all applicable fields; until then disclose the gap.
+  authoritative_for: [task_assignments, agent_messages, progress, findings, decisions, approvals_references, checkpoints, handoffs, write_intents_and_leases]
 
 dashboard:
   canonical_file: README.md
