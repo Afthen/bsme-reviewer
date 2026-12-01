@@ -218,10 +218,9 @@ export function assessEquationChoice({
   }
   const unknownVariables = active.nodes.filter(variable => !known.has(variable));
   if (unknownVariables.length > 1) {
-    return {
-      valid: false, reason: "prerequisites_not_known", equationId, targetVar,
-      unknownVariables, knownVariables: [...known]
-    };
+    // Keep the diagnosis categorical; the unresolved variable set contains
+    // the correct output and must never cross the assessment boundary.
+    return { valid: false, reason: "prerequisites_not_known", equationId, targetVar };
   }
   // targetVar was validated as a member of active.nodes and is not known, so
   // exactly one unknown must be targetVar. Keep a non-revealing guard anyway.
