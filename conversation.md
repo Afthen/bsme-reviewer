@@ -1194,3 +1194,8 @@ Continue the unified-study architecture design before the whole-app optimization
 - Implemented explicit KaTeX rendering with readable fallback, DAG-derived candidate availability, dynamic unlock/relock after selection/undo, mathematical given/target symbols, numbered selected steps, and locked/available/selected states. Added tests for KaTeX invocation and dependency-state transitions.
 - Canonical documentation updated directly on main: architecture and development workflow. Exact-head test/browser verification remains pending; do not mark DONE or merge until evidence is available.
 - Adversarial verification backlog: branching and convergent DAGs, multiple targets, variant-specific formulas/nodes, malformed TeX, KaTeX absent/delayed, partial-selection restore, mobile overflow, repeated undo/reselect, and no leakage of generated numerical values.
+
+
+- Latest exact PR head: `0ec8c0c0a37c5c7e6c44060c8856b110153fd1bb`; PR #108 is now ready for review (not merged).
+- Targeted verification on that exact head: workflow #46562100320 passed, 462 tests / 0 failures. Browser workflow #46562100310 passed, including the new production-KaTeX and DAG interaction check at 1365×900 and 390×844.
+- Full verification on exact head started after marking PR ready: workflow #46562254780, all 16 derivation-matrix shards plus remaining audit. Status WAITING until the aggregate job succeeds.
