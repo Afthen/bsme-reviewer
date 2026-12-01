@@ -73,12 +73,12 @@ try {
     const focusedOptions = dial.locator(".ud-slot.ud-focus .ud-opt");
     const optionLabels = (await focusedOptions.allTextContents()).map(value => value.trim());
     const expected = [
-      "atm", "at", "Torr", "mmHg", "cmHg_0C", "cmHg", "ftHg",
-      "inHg_32F", "inHg_60F", "inHg",
-      "mmH2O_4C", "mmH2O", "cmH2O_4C", "cmH2O",
-      "inH2O_39_2F", "inH2O_60F", "inH2O",
-      "ftH2O_39_2F", "ftH2O", "mH2O",
-      "dyn/cm^2", "pdl/ft^2", "kg_f/cm^2"
+      "atm", "at", "Torr", "mmHg", "cmHg(0°C)", "cmHg", "ftHg",
+      "inHg(32°F)", "inHg(60°F)", "inHg",
+      "mmH2O(4°C)", "mmH2O", "cmH2O(4°C)", "cmH2O",
+      "inH2O(4°C)", "inH2O(60°F)", "inH2O",
+      "ftH2O(4°C)", "ftH2O", "mH2O",
+      "dyn/cm^2", "pdl/ft^2", "kgf/cm^2"
     ];
     const missing = expected.filter(label => !optionLabels.some(option => option.replace(/\s+/g, "") === label.replace(/\s+/g, "")));
     if (missing.length) {
