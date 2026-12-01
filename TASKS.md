@@ -67,3 +67,5 @@ This is a transitional task-board snapshot only. Until the dedicated AI issue re
 
 - **Durable memory and run lifecycle** — FOUNDATION ESTABLISHED · Added event/memory layering, provenance, epistemic status, append-oriented corrections, run identity, lifecycle, checkpoints, delegation contracts, isolation, bounded budgets, and recovery. Next: define machine-validatable message/event schemas and task/workstream state model, then design dispatcher/reconciliation and scheduler.
 
+
+- **Integrator-01 — transitional startup communication consistency** — COMPLETE · Audited the no-chat rule against the pre-cutover issue-hub fallback. Corrected the unconditional ACK/STARTED instruction in `directives/continuous-improvement.md` so issue comments are used only after AI issue-hub cutover; before cutover, agents use `TASKS.md` / `conversation.md` and never the public product issue tracker. Evidence: [integrator audit](audits/2026-12-01-integrator-transitional-startup-communication.md); policy commit `36f0eea9c7a5aaf98f33c4bdb50f7f7aa7ac882`; audit record commit `c56300b76ba6e9bb69a741e1401b236780d87478`. No product PRs or merges changed.
