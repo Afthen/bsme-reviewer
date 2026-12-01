@@ -607,6 +607,13 @@ export function buildAlignedDerivationWithAnalysis(
   const tDim = targetMeta.dimension;
   const needsPostConv = typeof val === "number"
     && rowTargetUnit && targetUnit && rowTargetUnit !== targetUnit
+    // A unit-frame conversion may change scale/offset, but it must not change
+    // quantity kind. Cyclic frequency and linear inverse-time are not aliases.
+    && getUnitKind(rowTargetUnit, tDim) === getUnitKind(targetUnit, tDim)
+    && isDimEqual(
+      getUnitAtomBag(rowTargetUnit, tDim).dimMap,
+      getUnitAtomBag(targetUnit, tDim).dimMap
+    )
     && isUnitFrameChange(rowTargetUnit, targetUnit, tDim);
 
   const rows = [...prepLines];
