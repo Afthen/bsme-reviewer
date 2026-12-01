@@ -13,7 +13,7 @@ import { validateTopic } from "./validator.js";
 import { validateDerivationLatex, validateStatementLatex, assertDerivationMatchesAnswer, evalLatexMathToNumber } from "./latex_oracle.js";
 import { withSeededRandom, unitLevels, mulberry32 } from "./matrix_helpers.js";
 import { generateProblem, determineGraphDistance, snapProblemGivens } from "../src/core/problem_gen.js";
-import { buildAlignedDerivation } from "../src/core/derivation.js";
+import { buildAlignedDerivation, buildAlignedDerivationWithAnalysis } from "../src/core/derivation.js";
 import { evaluatePhysicalAST, solveUnitAlgebra, isCanonicalScaleFactor, formatPairConversion } from "../src/cas/units/index.js";
 import { parseMathAST } from "../src/cas/ast.js";
 import { isolateVariable } from "../src/cas/algebra.js";
@@ -887,6 +887,34 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     assert.ok(!deriv.includes("\\left(\\left("), `Derivation must not contain double parens: ${deriv}`);
     assert.ok(deriv.includes("386.089"), `Derivation must contain gravitational acceleration factor gc (386.089): ${deriv}`);
     assert.ok(deriv.includes("1{,}000"), `Derivation must contain millisecond to second conversion factor: ${deriv}`);
+  });
+
+  test("Regression: linear result-frame scale differences convert before boxing", () => {
+    const step = {
+      targetVar: "F",
+      baseFormula: "F = X",
+      canonicalTex: "F = X",
+      rhsExpr: "X",
+      requiredUnits: { F: "klbf" },
+      expectedVal: 28945.6
+    };
+    const S = {
+      F: 28945.6,
+      X: 28.9456,
+      _u: { F: "lbf", X: "klbf" },
+      _displaySymbols: { F: "F", X: "X" }
+    };
+    const db = {
+      F: { dimension: "Force", unit: "lbf", symbol: "F" },
+      X: { dimension: "Force", unit: "klbf", symbol: "X" }
+    };
+
+    const result = buildAlignedDerivationWithAnalysis(step, S, [step], db, []);
+    validateDerivationLatex(result.tex);
+    assert.ok(result.tex.includes("1{,}000"), `Expected explicit klbf -> lbf post-conversion: ${result.tex}`);
+    assert.ok(result.conversionScalars.some(value => Math.abs(value - 1000) < 1e-9),
+      `Post-conversion scale must participate in the canonical-scalar audit: ${result.conversionScalars}`);
+    assertDerivationMatchesAnswer(result.tex, 28945.6, "lbf", db, [step], S, [], {});
   });
 
   test("Regression: targetLabel renders KaTeX-delimited units for step headers", () => {

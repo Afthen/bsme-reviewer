@@ -12,6 +12,10 @@ Register dimensions, atomic units, scales, aliases, prefixes, quantity kinds, an
 - Strict unit contracts describe both the required evaluation frame and the required answer unit.
 - Avoid hardcoded conversion factors in topic equations and unit-string conditionals.
 
+### Result-frame conversion invariant
+
+A derivation may evaluate its right-hand side in a calculation unit selected by `requiredUnits` while the boxed answer is displayed in the target variable's unit. Before boxing, it must emit an explicit conversion row whenever those frames differ in scale or offset. This applies to ordinary linear units (for example, klbf to lbf) as well as affine temperature units. Any conversion scalars introduced by that final row must participate in the same canonical-scalar audit as the earlier derivation steps.
+
 ## Formula conventions
 
 - Use explicit multiplication.
