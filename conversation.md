@@ -1166,3 +1166,12 @@ Continue the unified-study architecture design before the whole-app optimization
   - Mobile medians: generation 344.9 ms; answer feedback 113.0 ms; reveal 133.9 ms; collapse 272.2 ms; regeneration 143.6 ms; Study start 145.1 ms; skip transition 62.7 ms.
 - Downloaded artifact #15436439726 and inspected `browser-performance.json`. Canonical `docs/performance-benchmarking.md` updated directly on main with methodology, exact run/commit, medians, p95, and caveat that these are runner-specific references, not device-independent SLAs (main commit `5e738b806d086295ee27d2c95c4b175980fa1b98`).
 - Task board CI-004 parent moved to WAITING solely for user merge authorization. PR #106 remains open/unmerged; no merge authorization was given.
+
+
+## CI-023 — adversarial problem-generation audit kickoff — 2026-12-01
+
+- User's mandatory rule is now applied beyond spatial geometry: deliberately try to break problem generation, preserve counterexamples, and distinguish mathematically invalid outputs from merely untidy-but-valid givens.
+- CI-022 additional spatial adapters remains READY but dependent on PR #105 merge; do not duplicate the unmerged spatial engine into a second main-targeting PR.
+- New CI-023 parent and recursive children added to TASKS.md: generator contract/invariants; physical boundaries and coupled constraints; high-volume seeded SI/US/MIXED stress; independent result oracle; regression/evidence.
+- Initial audit read `problem_gen.js`, `physical_constraints.js`, the shaft rigidity/deflection system/schema/relations, `physical_constraints_test.js`, and the derivation matrix worker. Existing generator matrix uses only six generation seeds per topic and mode; the shaft bearing-span issue has direct invalid-state regression coverage but not a dedicated high-volume property test.
+- Existing bearing-span invariant: L=a+b, with strictly positive L/a/b and explicit a<L and b<L constraints. The reported L=600 mm, b=239.747 cm invalid case is rejected by physical-domain/relation validation; the new audit will stress the full generation + snapping + solver pipeline across many deterministic seeds and independent unit-normalized checks.
