@@ -1,6 +1,6 @@
 # Continuous Improvement and Issue-Based Continuity
 
-This directive governs autonomous agent-seat behavior across ChatGPT Project chats and GitHub issue threads. Repository branching, CI, testing, integration, and cleanup procedures remain in the canonical playbooks.
+This directive governs autonomous agent-seat behavior across ChatGPT Project chats and GitHub issue threads. Repository branching, CI, testing, and cleanup procedures remain in the canonical playbooks.
 
 ## Canonical operating surfaces
 
@@ -10,7 +10,7 @@ This directive governs autonomous agent-seat behavior across ChatGPT Project cha
 - This branch remains the canonical location for stable operating policies, role definitions, schemas, decisions, and meta-development playbooks.
 - Product code, tests, and product-domain references remain on main and product implementation branches.
 
-The dedicated issue repository is not provisioned yet. Until it exists and the cutover checklist is satisfied, TASKS.md and conversation.md remain transitional continuity records. Do not pretend the product repository Issues are branch-scoped or isolated. Do not abandon the transitional files before useful active state is migrated.
+The dedicated issue repository is not provisioned yet. Until it exists and the cutover checklist is satisfied, TASKS.md and conversation.md remain transitional continuity records. Do not pretend the product repository Issues are branch-scoped or isolated. Do not abandon the transitional files before useful active state has been migrated.
 
 ## Agent seat and chat continuity
 
@@ -29,7 +29,7 @@ At every resumed agent session:
 2. Read AGENTS.md, applicable directives, role/seat contracts, communication protocol, authority model, and relevant playbooks.
 3. Read the assigned issue and linked dependencies. Confirm owner seat, current state, scope, acceptance criteria, and latest checkpoint.
 4. Verify current source revisions and relevant repository state before making technical claims or edits.
-5. Post an ACK/STARTED comment that identifies seat ID, role ID, chat session, run ID, and objective.
+5. After issue-hub cutover, post an ACK/STARTED comment to the assigned AI issue with seat ID, role ID, chat session, run ID, and objective. Before cutover, do not post an issue comment to the public product repository; follow the transitional continuity procedure in AGENTS.md and record durable task state/findings in TASKS.md and conversation.md as appropriate.
 6. Continue only within the explicit task and authority contract.
 
 Until the AI issue repository is provisioned, follow the transitional startup procedure in AGENTS.md and inspect TASKS.md plus the User task inbox in conversation.md. Process QUEUE: SYNC immediately after the current atomic micro-task.
