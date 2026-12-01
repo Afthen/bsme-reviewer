@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-Foundational protocol for the hybrid autonomous AI Operating System. It defines how agent executions communicate; it does not itself grant authority to act.
+Foundational protocol for the role-fluid autonomous AI collective. It defines how agent executions communicate; it does not itself grant authority to act.
 
 ## Transport-neutral contract
 
@@ -37,7 +37,7 @@ Every protocol message carries:
 | from.role_id | Capability/responsibility class, such as auditor |
 | from.chat_session_id | Numbered ChatGPT conversation session for the seat |
 | from.run_id | Concrete execution instance |
-| to | Explicit recipient IDs/roles or broadcast |
+| to | Explicit recipient seat IDs, optional capability tags, or broadcast |
 | message_type | Typed intent |
 | created_at | UTC timestamp |
 | subject | Short routing summary |
@@ -70,12 +70,12 @@ Retries preserve message ID and idempotency key. Receivers deduplicate repeated 
 ## Routing
 
 - Prefer explicit recipients for requests and handoffs.
-- Use role recipients when any eligible instance may handle the work.
+- Route by issue readiness, capability fit, authority, and writable-path availability; a capability tag may help discovery but never limits eligibility. Any suitable seat may claim or collaborate on the work.
 - Use broadcast only when relevant to the whole organization.
 - cc is informational and does not assign responsibility.
 - GitHub @mentions are not a logical-agent routing mechanism when agents share one account.
 - A request specifies objective, scope, expected output, acceptance criteria, and deadline/lease.
-- A handoff identifies the receiving role/run or queue responsible for reassignment.
+- A handoff identifies the receiving seat/run or open queue responsible for the next action; it does not imply role-exclusive ownership.
 
 ## Thread and work-item relationships
 
