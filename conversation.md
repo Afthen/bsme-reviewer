@@ -1509,3 +1509,8 @@ Continue the unified-study architecture design before the whole-app optimization
 - Exact-head full verification #46582563225 passed all 16 matrix shards, the aggregate gate, and full audit (918 passed, 0 failed; duplicate/dead-code audits passed). Targeted tests passed #46582195635. Real Chromium desktop/mobile browser and startup/interaction benchmarks passed #46582195638.
 - The merged behavior persists one problem snapshot per bundleId, restores it across activities and refresh, refuses to silently regenerate if a started bundle snapshot is missing, and cleans bundle keys on session end/replacement. The browser test exercised the whole `recall-choose-apply` sequence and deliberate snapshot deletion.
 - Post-merge commit 65ef31c96ad8a2cb8124a5c7370ac8b0062f267f currently exposes no workflow runs or combined statuses through the connector. Do not claim Pages deployment until directly verified.
+
+
+## Post-merge GitHub Pages deployment observed — 2026-12-01
+
+- Although `fetch_commit_workflow_runs` only returns PR-triggered runs, querying the repository Actions runs endpoint by branch exposed the main push deployment workflow for merge commit 65ef31c96ad8a2cb8124a5c7370ac8b0062f267f: run #46582742596 (Build & Deploy to GitHub Pages, run #212). Its build job is running `npm test`; artifact upload and Pages deployment follow. CI-030, CI-031, and CI-032 now all wait on this same post-merge deployment result.
