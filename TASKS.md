@@ -49,6 +49,7 @@ _Empty — latest batch processed 2026-12-01._
 Dependencies: 014-A establishes the stable scene contract; 014-B and 014-C can proceed independently against it; 014-D depends on both; 014-E depends on the visual and full-suite acceptance evidence. Independent CI test shards, browser performance, and visual verification run concurrently. Each workstream is recursively decomposed into reviewable milestones/tasks/microtasks; a parent is never DONE while a required child is open.
 
 ## Waiting
+- CI-022 spatial topic adapters depend on CI-014's spatial engine PR #105 being merged; do not duplicate the unmerged engine into a second main-targeting PR.
 - PR #105 is fully verified at `cb0f285e6e9237283e9f051d025163e95fd5cd9e` and awaits user merge authorization. No engineering blocker remains.
 ## Blocked
 - None.
