@@ -1344,3 +1344,14 @@ Continue the unified-study architecture design before the whole-app optimization
 - Adversarial domain review found a unit inconsistency in the bevel-gear tangential-load relation: SI mean pitch diameter was in mm while torque/force relation required m. Corrected SI D_m1/D_m2 storage to metres, retained outer dimensions/face width in mm, and updated independent load checks. The P=Mt*n relation was omitted because n is rpm, not angular velocity; it was not a dimensionally valid power equation.
 - PR #112 full test workflow #46574866494 passed, but its actual-app Playwright browser workflow #46574866500 failed as intended when the real unit-click handler opened the converter with input/result 195000. This is direct evidence of the hidden-answer leak on main. PR #112 is kept open and depends on PR #115; do not weaken the test. After #115 merges, rerun #112's exact-head full and browser workflows.
 - PR #115 adds the corrected converter API and unit click behavior. Local Playwright execution remains unavailable in this container: Node 22 (repository requires Node 24), no project checkout or Playwright package, and outbound DNS unavailable. The repository's CI runner uses Node 24 + Playwright + Chromium and runs actual browser interactions. Local instructions are documented on main in docs/development.md.
+
+
+## Non-revealing equation-identification feedback merged — 2026-12-01
+
+- PR #114 merged as 63a59ea2feeab3194c1d87e88c421cbc4efdd0a0 after exact-head verification. Full test run #46576430474 passed all 16 derivation-matrix shards and full audit. Browser run #46576430488 passed equation-identification KaTeX/DAG interaction, non-revealing rejection feedback, distinct-versus-duplicate proposal evidence, Study refresh persistence, and desktop/mobile startup benchmarks. Output mismatch no longer names the correct unknown; each equation/output hypothesis is separately scored once per activity.
+
+
+## Learner knowledge and bevel-gear integration rebased — 2026-12-01
+
+- The first PR #111 branch became stale after the neutral converter and equation-feedback merges. It was closed and reconstructed on current main. Duplicate candidates #115 and #116 were also closed in favor of PR #118.
+- PR #118 head 5f62e6f60b93482fbd692f7ec5558a047e40c45a is based on current main 8f4bc471a3a64e9126ef21c2a2f845e3d67e0901. It combines the independent Study topic-tag scope, learner knowledge projection, unique transitive prerequisite inference, SI mean pitch diameters normalized to metres, stronger 64-seed SI/US bevel-gear generation tests, and the spatial visual/browser coverage. The Study persistence browser script includes both Study-tag persistence and the actual unit-click converter check. Exact-head full run #46577490521 is queued; spatial visual #46577490479 and browser #46577490540 are running. Do not merge until all three pass.
