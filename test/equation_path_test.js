@@ -222,7 +222,16 @@ describe("learner equation-choice assessment", () => {
   test("requires the learner to identify the actual unknown output", () => {
     const result = assessEquationChoice({ ...base, equationId: "eq-x-sum", targetVar: "a" });
     assert.equal(result.valid, false);
-    assert.equal(result.reason, "output_already_known");
+    assert.equal(result.reason, "output_mismatch");
+    assert.equal(result.actualUnknownVariable, "x");
+  });
+
+  test("rejects an equation with no unknown quantity", () => {
+    const result = assessEquationChoice({
+      givens: ["a", "b"], targets: ["x"], equationId: "known", targetVar: "a",
+      relations: [{ id: "known", nodes: ["a", "b"], baseFormula: "a = b" }]
+    });
+    assert.equal(result.reason, "no_unknown_to_isolate");
   });
 
   test("rejects an applicable equation that cannot advance the requested target", () => {
