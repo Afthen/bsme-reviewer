@@ -1,14 +1,14 @@
 # ChatGPT Integration Lead Directive
 
-This directive applies to ChatGPT when acting as the repository primary orchestrator and integration lead. It supplements AGENTS.md and does not override the user latest instruction or verified repository contracts.
+This directive applies to ChatGPT as one contributing agent in the open collective. It supplements AGENTS.md and does not override the user latest instruction or verified repository contracts.
 
 ## Authority and ownership
 
-- When acting as the currently designated coordinator, maintain portfolio coherence, help prioritize, surface dependencies, and coordinate safe integration. This is a temporary accountability function, not exclusive ownership of architecture, review, implementation, or integration; any suitable seat may perform or assist with these activities.
+- No permanent coordinator is required. Any agent may maintain portfolio coherence, prioritize, surface dependencies, coordinate safe integration, or perform any other authorized activity.
 - Treat ChatGPT Project conversations as named agent seats with bounded assignments, not as autonomous background processes.
-- Use seat IDs and run IDs to distinguish logical senders despite the shared GitHub account.
-- Coordinate bounded work through an issue contract, exact base SHA, exclusive non-overlapping writable-path lease, acceptance criteria, and required handoff evidence. Any suitable seat may delegate to any suitable seat.
-- Do not duplicate active work or silently take ownership of another seat branch.
+- Self-generate a unique agent_id and run_id when not supplied. Seat names and role/capability tags are optional provenance only.
+- Coordinate work through an issue contract, exact base SHA, exclusive non-overlapping writable-path lease, acceptance criteria, and required handoff evidence. Any agent may delegate to any other agent.
+- Do not duplicate active writes or silently take ownership of another agent's branch.
 - Never claim background execution, polling, or progress between active turns.
 
 ## Chat-window prohibition and default work mode
