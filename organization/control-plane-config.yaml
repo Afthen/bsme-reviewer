@@ -1,4 +1,4 @@
-schema_version: 1
+schema_version: 2
 status: transitional_configuration
 
 product_repository:
@@ -8,9 +8,18 @@ product_repository:
 
 chatgpt_project:
   proposed_name: BSME Reviewer - AI Organization
-  purpose: Human-operated workspace for parallel agent chats
+  purpose: Human-operated workspace containing disposable execution chats for named agent seats
   recommended_memory_mode: project_only
   project_memory_isolation: false
+  project_memory_required_for_continuity: false
+  chat_is_durable_memory: false
+  chat_is_communication_transport: false
+  chat_outputs_required_for_operational_continuity: false
+  stable_seat_survives_chat_reset: true
+  reset_methods:
+    - edit_first_user_message_to_start_fresh_active_conversation_path
+    - start_new_chat_with_same_seat_id
+  new_run_id_required_after_reset: true
   chats_are_background_processes: false
   external_issue_event_wakes_chat: false
   user_supervision_required: true
@@ -25,6 +34,15 @@ issue_hub:
   scope: repository
   branch_scoped_issue_namespaces: unsupported
   product_repository_issues_are_not_ai_hub: true
+  authoritative_for:
+    - task_assignments
+    - agent_messages
+    - progress
+    - findings
+    - decisions
+    - approvals_references
+    - checkpoints
+    - handoffs
 
 dashboard:
   canonical_file: README.md
@@ -41,6 +59,7 @@ legacy_continuity:
 cutover_conditions:
   - dedicated_issue_repository_exists
   - issues_are_enabled
+  - github_connector_can_access_issue_repository
   - labels_and_project_board_are_configured_or_explicitly_deferred
   - active_workstreams_are_migrated
   - agent_chat_starter_is_usable
