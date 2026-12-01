@@ -4,6 +4,7 @@ import {
   findLearnerAvailableDerivation,
   getUnansweredPrerequisiteSteps,
   getSingleUnansweredParentStep,
+  getInferablePrerequisiteStep,
   projectLearnerKnowledge
 } from "../src/core/learner_knowledge.js";
 
@@ -137,4 +138,48 @@ test("inference ignores missing or duplicate parent indices", () => {
     { stepIdx: 1, targetVar: "z", parentIndices: [0, 0, 99] }
   ];
   assert.equal(getSingleUnansweredParentStep(steps[1], steps, []), steps[0]);
+});
+
+test("an independent derivation prevents inferred credit for an unanswered parent", () => {
+  const parent = { stepIdx: 0, targetVar: "x", parentIndices: [] };
+  const step = {
+    stepIdx: 1, targetVar: "y", parentIndices: [0],
+    eqId: "dependent", baseFormula: "y = x + b", nodes: ["y", "x", "b"]
+  };
+  const relations = [
+    { id: "dependent", baseFormula: "y = x + b", nodes: ["y", "x", "b"] },
+    { id: "independent", baseFormula: "y = a * b", nodes: ["y", "a", "b"] }
+  ];
+  assert.equal(getInferablePrerequisiteStep({
+    step, allSteps: [parent, step], knownVariables: ["a", "b", "y"],
+    relations, varsDb, system: { sys: "SI" }
+  }), null);
+});
+
+test("one direct parent is inferable only when no independent derivation exists", () => {
+  const parent = { stepIdx: 0, targetVar: "x", parentIndices: [] };
+  const step = {
+    stepIdx: 1, targetVar: "y", parentIndices: [0],
+    eqId: "dependent", baseFormula: "y = x + b", nodes: ["y", "x", "b"]
+  };
+  const result = getInferablePrerequisiteStep({
+    step, allSteps: [parent, step], knownVariables: ["b", "y"],
+    relations: [{ id: "dependent", baseFormula: "y = x + b", nodes: ["y", "x", "b"] }],
+    varsDb, system: { sys: "SI" }
+  });
+  assert.equal(result, parent);
+});
+
+test("multiple unanswered direct parents are not inferred from one downstream answer", () => {
+  const parentX = { stepIdx: 0, targetVar: "x", parentIndices: [] };
+  const parentY = { stepIdx: 1, targetVar: "y", parentIndices: [] };
+  const step = {
+    stepIdx: 2, targetVar: "z", parentIndices: [0, 1],
+    eqId: "combined", baseFormula: "z = x + y", nodes: ["z", "x", "y"]
+  };
+  assert.equal(getInferablePrerequisiteStep({
+    step, allSteps: [parentX, parentY, step], knownVariables: [],
+    relations: [{ id: "combined", baseFormula: "z = x + y", nodes: ["z", "x", "y"] }],
+    varsDb, system: { sys: "SI" }
+  }), null);
 });
