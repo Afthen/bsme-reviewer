@@ -2,7 +2,7 @@
 
 ## Core operating decision
 
-A ChatGPT Project is the human-operated workspace containing one chat per named agent seat. Each chat is a **disposable execution surface**, not an organizational memory store.
+A ChatGPT Project is a human-operated workspace that may contain any number of agent chats. Chats do not require named seats or role assignments. Each chat is a **disposable execution surface**, not an organizational memory store.
 
 The entire durable state of the agent organization lives in GitHub:
 - Issues and issue comments contain assignments, progress, findings, decisions, requests, and handoffs.
@@ -35,21 +35,21 @@ Enable the GitHub app/connector in the Project chats where available, with permi
 
 ## Identity hierarchy
 
-- **Role ID:** optional capability/provenance tag, such as auditor; it is not an exclusive work boundary or authority grant.
-- **Seat ID:** stable named worker identity, such as auditor-01.
-- **Chat:** current disposable execution surface for the seat.
-- **Run ID:** unique bounded execution attempt.
+- **Agent ID:** unique context identity; self-generated if not supplied.
+- **Role/capability tags and historical seat names:** optional provenance hints only.
+- **Chat:** disposable execution surface.
+- **Run ID:** unique bounded execution attempt, self-generated at startup.
 - **Issue ID:** durable work/communication record.
 
 Existing seat names remain valid for continuity, but any seat may work across disciplines, claim any authorized task, collaborate, and delegate. A directly responsible seat provides accountability, not a silo. A seat can be reused across multiple tasks. The stable seat ID is not the conversation ID.
 
 ## Starting a seat
 
-1. Create a chat in this Project, or reuse an existing seat chat.
-2. Give it a title containing the stable seat ID and assignment.
-3. Put the seat ID, role, run ID, and primary assignment pointer in the first user message using the chat starter. Use the [AI]-prefixed issue URL in Afthen/bsme-reviewer; issue #145 is the hub/index.
+1. Create as many chats as needed; no seat provisioning is required.
+2. The agent self-generates agent_id and run_id if none are supplied. Do not ask the user to assign an identity or role.
+3. Optionally give the chat a descriptive title and include the task pointer in the bootstrap message. Use the [AI]-prefixed issue URL in Afthen/bsme-reviewer; issue #145 is the hub/index.
 4. Retrieve the current AI control-plane branch and reconstruct the assignment from its authoritative sources: the assigned [AI] issue and its latest comments, linked dependencies, and the most recent linked handoff/checkpoint. Verify the referenced source revisions before relying on prior findings. If the issue hub is inaccessible, do not fall back to TASKS.md, conversation.md, a ChatGPT chat, or another transport. Stop issue-dependent execution until the authorized GitHub issue channel is available again.
-5. Post ACK/STARTED and all operational messages directly to the assigned [AI] issue, using the declared seat identity and required comment envelope.
+5. Post ACK/STARTED and all operational messages directly to the assigned [AI] issue, using the generated agent_id and run_id.
 6. Record meaningful progress, questions, evidence, proposed decisions, checkpoints, and completion reports on the assigned [AI] issue or linked canonical artifact. TASKS.md and conversation.md are frozen historical snapshots; do not add new assignments or routine updates. Retire them only after the remaining open product PRs are resolved and active state is migrated into GitHub Issues/PR records.
 
 There is no requirement to send status messages, checkpoints, handoffs, or final reports to the ChatGPT conversation. The user can inspect GitHub as the shared operational surface.
@@ -82,7 +82,7 @@ For blind parallel audits:
 
 ## Human supervision
 
-The user periodically inspects the [AI]-prefixed GitHub issue hub (starting at issue #145) and decides which seats to activate, continue, reset, redirect, or retire. A chat does not wake automatically when an issue changes, monitor GitHub, or continue executing between active turns. The current architecture is human-activated, not a background agent runtime.
+The user may start as many agent contexts as desired. Any agent may inspect the [AI]-prefixed issue hub, claim suitable work, collaborate, and delegate; no central seat assignment is needed. A chat does not wake automatically when an issue changes, monitor GitHub, or continue executing between active turns. The current architecture is human-activated, not a background agent runtime.
 
 The dashboard and issue board—not chat transcripts—are the user's operational cockpit.
 
