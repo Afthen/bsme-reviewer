@@ -102,7 +102,8 @@ export function validateRelationConstraints(state, relation, varsDb = {}) {
       let dimension = null;
       let canonicalUnit = null;
       let total = 0;
-      let magnitude = 0;
+      let magnitudeScale = Math.abs(constraint.equals ?? 0);
+      let scaledMagnitude = magnitudeScale > 0 ? 1 : 0;
       const evaluatedTerms = [];
       for (const term of constraint.terms) {
         const key = term?.variable;
@@ -129,7 +130,17 @@ export function validateRelationConstraints(state, relation, varsDb = {}) {
           : convertUnitValue(value, activeUnit, canonicalUnit, dimension);
         const termValue = coefficient * canonicalValue;
         total += termValue;
-        magnitude += Math.abs(termValue);
+        const absoluteTerm = Math.abs(termValue);
+        // Maintain a normalized sum of magnitudes without overflowing when
+        // large terms cancel in the signed residual.
+        if (absoluteTerm > magnitudeScale) {
+          scaledMagnitude = magnitudeScale === 0
+            ? 1
+            : scaledMagnitude * (magnitudeScale / absoluteTerm) + 1;
+          magnitudeScale = absoluteTerm;
+        } else if (magnitudeScale > 0) {
+          scaledMagnitude += absoluteTerm / magnitudeScale;
+        }
         evaluatedTerms.push({ variable: key, coefficient, value: canonicalValue });
       }
       const expected = constraint.equals ?? 0;
@@ -138,7 +149,7 @@ export function validateRelationConstraints(state, relation, varsDb = {}) {
       // geometries (e.g. micrometre-scale or smaller canonical values).
       const tolerance = Number.isFinite(constraint.tolerance) && constraint.tolerance >= 0
         ? constraint.tolerance
-        : Math.max(magnitude, Math.abs(expected), Number.MIN_VALUE) * 1e-10;
+        : magnitudeScale * (scaledMagnitude * 1e-10);
       if (!Number.isFinite(total) || Math.abs(total - expected) > tolerance) {
         const details = {
           relationId: relation.id,
