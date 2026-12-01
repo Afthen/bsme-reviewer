@@ -6,7 +6,7 @@
 > Operating mode: **open participation under one shared authority model; conflict-free integration is mandatory**.
 > Human operating model: one ChatGPT Project, multiple supervised agent chats, and a shared GitHub issue hub.
 
-**Dashboard last manually refreshed:** 2026-12-01 23:05:36 +08:00 (Asia/Manila)  
+**Dashboard last manually refreshed:** 2026-12-02 (time not recorded)  
 **Control-plane branch:** ai/operating-system  
 **Product repository:** Afthen/bsme-reviewer · **Product branch:** main
 
@@ -141,7 +141,7 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 1. Complete the structured metadata setup tracked in [#154](https://github.com/Afthen/bsme-reviewer/issues/154): create AI labels, enable/map native issue types, and configure the same-repository Project fields where supported. The current connector does not expose these administrative mutations.
 3. Coordinate the remaining open product PRs through [workstream #149](https://github.com/Afthen/bsme-reviewer/issues/149), their PR threads, and linked `[AI][TASK]` issues.
 4. Enforce decision #146's metadata-completeness rule on every new or materially re-scoped issue: assignee, labels, native issue type, applicable Project fields, and complete body metadata. Current connector gaps (label creation, native issue type, Project fields) must be disclosed in each affected issue until configured.
-5. Use issue-based delegation and handoffs immediately across all agent seats; the operating decision is recorded in [#146](https://github.com/Afthen/bsme-reviewer/issues/146).
+5. Use open issue-based collaboration and delegation across all agent contexts; no seat assignment is required. See [open agent collective](directives/open-agent-collective.md).
 6. After all remaining PRs are resolved, migrate any still-active continuity details and retire `TASKS.md` and `conversation.md`, preserving useful history.
 7. Add schemas and lightweight automation only after the manual workflow proves reliable.
 
