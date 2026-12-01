@@ -208,8 +208,11 @@ try {
       null,
       { timeout: 30000 }
     );
-    const selectedBefore = await page.locator("#mcq-stage .mcq-option-btn.wrong").first().textContent()
-      .catch(async () => page.locator("#mcq-stage .mcq-option-btn.correct").first().textContent());
+    const selectedBefore = await page.evaluate(() => {
+      const selected = document.querySelector("#mcq-stage .mcq-option-btn.wrong") ||
+        document.querySelector("#mcq-stage .mcq-option-btn.correct");
+      return selected?.querySelector(".mcq-option-key")?.textContent?.trim() || null;
+    });
     await resumeAfterRefresh(page);
     await page.waitForFunction(
       () => [...document.querySelectorAll("#mcq-stage .mcq-option-btn")]
@@ -217,8 +220,11 @@ try {
       null,
       { timeout: 60000 }
     );
-    const selectedAfter = await page.locator("#mcq-stage .mcq-option-btn.wrong").first().textContent()
-      .catch(async () => page.locator("#mcq-stage .mcq-option-btn.correct").first().textContent());
+    const selectedAfter = await page.evaluate(() => {
+      const selected = document.querySelector("#mcq-stage .mcq-option-btn.wrong") ||
+        document.querySelector("#mcq-stage .mcq-option-btn.correct");
+      return selected?.querySelector(".mcq-option-key")?.textContent?.trim() || null;
+    });
     const disabledOptions = await page.locator("#mcq-stage .mcq-option-btn:disabled").count();
     const totalOptions = await page.locator("#mcq-stage .mcq-option-btn").count();
     if (selectedAfter?.trim() !== selectedBefore?.trim() ||
