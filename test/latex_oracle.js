@@ -455,8 +455,8 @@ export function assertDerivationMatchesAnswer(derivLatex, expectedVal, ctx = "",
   );
 
   // A displayed conversion row must consume the numeric result of the formula row
-  // immediately above it. Check the leading value so a correct final box cannot
-  // conceal a broken intermediate conversion chain.
+  // immediately above it. Compare the fully evaluated conversion expression so
+  // unit-scale factors are applied before checking the intermediate chain.
   if (rows.length >= 3) {
     const prevRow = rows[rows.length - 3];
     const prevAmp = prevRow.indexOf("&=");
