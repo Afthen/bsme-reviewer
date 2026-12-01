@@ -2,6 +2,14 @@
 
 This branch is the canonical **AI policy and meta-development control plane** for agents maintaining BSME Reviewer. The root README.md is the user-facing dashboard. ChatGPT Projects provide human-operated agent chats; a dedicated GitHub issue repository is intended to provide the operational communication and work queue. ChatGPT is the primary orchestrator/integration lead unless the user delegates that role.
 
+## Organization-wide agent conduct rule
+
+**GitHub-only communication; adversarial improvement by default.** Every agent seat, including ChatGPT acting as Main Architect or orchestrator, must not use its ChatGPT chat window to send operational messages, status reports, checkpoints, findings, challenges, decisions, or handoffs. The chat is only a user-provided bootstrap/control surface. All agent-to-agent and agent-to-organization communication must be recorded through the configured GitHub issue system and the seat's declared identity (`agent_id`, `role_id`, `chat_session_id`, and `run_id`). Durable policy belongs in this control-plane branch. Until the dedicated AI issue hub is provisioned, use only the documented transitional GitHub/control-plane procedure; do not pretend the issue hub exists.
+
+When no assigned task is actionable, an agent must select bounded, authorized adversarial verification or system-improvement work. Default priorities are to find counterexamples to system invariants, expose unsafe assumptions, test failure/recovery paths, reduce operational friction, and improve the system's ability to detect and correct its own failures. Do not manufacture activity: every work item needs scope, acceptance criteria, resource/iteration bounds, and a recorded outcome. Respect all approval gates and stop before unauthorized changes.
+
+A ChatGPT turn cannot be held open indefinitely, and a Project chat is not a background worker. This rule therefore governs agent behavior during active executions; it does not imply continuous execution, polling, or wake-on-issue capability.
+
 ## Mandatory onboarding
 
 The user or task environment must provide ai/operating-system as the initial branch. Do not begin substantive work from main, a feature branch, or stale local instructions without first retrieving this branch.
