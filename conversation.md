@@ -1501,3 +1501,11 @@ Continue the unified-study architecture design before the whole-app optimization
 ## Composite scenario fix exact-head full verification started — 2026-12-01
 
 - After targeted #46582195635 and browser #46582195638 passed, PR #126 was cycled draft → ready to trigger exact-head full verification. Run #46582563225 has all 16 matrix shards and the full audit running on 227d45e482f7223b20ac0347a5fd550d32ee6b66. Do not merge until the aggregate gate passes.
+
+
+## Composite Study scenario persistence fix merged — 2026-12-01
+
+- PR #126 merged as 65ef31c96ad8a2cb8124a5c7370ac8b0062f267f from exact head 227d45e482f7223b20ac0347a5fd550d32ee6b66.
+- Exact-head full verification #46582563225 passed all 16 matrix shards, the aggregate gate, and full audit (918 passed, 0 failed; duplicate/dead-code audits passed). Targeted tests passed #46582195635. Real Chromium desktop/mobile browser and startup/interaction benchmarks passed #46582195638.
+- The merged behavior persists one problem snapshot per bundleId, restores it across activities and refresh, refuses to silently regenerate if a started bundle snapshot is missing, and cleans bundle keys on session end/replacement. The browser test exercised the whole `recall-choose-apply` sequence and deliberate snapshot deletion.
+- Post-merge commit 65ef31c96ad8a2cb8124a5c7370ac8b0062f267f currently exposes no workflow runs or combined statuses through the connector. Do not claim Pages deployment until directly verified.
