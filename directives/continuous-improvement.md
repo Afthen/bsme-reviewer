@@ -27,7 +27,7 @@ This directive governs AI-agent operating behavior across resumed sessions. The 
 Maintain a recursive plan at portfolio → workstream → milestone → task → micro-task levels. Each active node needs an objective, deliverables, owner/status, dependencies, risks or decision points, and measurable exit criteria. Keep the next safe micro-task ready before completing the current one. Re-plan after discoveries, scope changes, completed milestones, and new user instructions.
 
 Seek safe parallelism without shared mutable ambiguity. Define shared contracts before delegation, inspect branch ancestry and file overlap, and continue independent work while CI runs. Use `directives/parallel-execution.md` for the detailed agent ownership, delegation, concurrency, and handoff contract.
- 
+
 ## Branch ownership and integration
 
 - ChatGPT is the primary integration lead unless the user explicitly delegates that role. It owns portfolio coherence, cross-branch integration, final review, and integration decisions.
@@ -35,7 +35,9 @@ Seek safe parallelism without shared mutable ambiguity. Define shared contracts 
 - Use isolated engineering branches and PRs for product changes. Do not share writable branches or rewrite another agent's history.
 - Do not duplicate active work. Coordinate explicit handoffs where scopes overlap.
 - Follow `docs/continuous-improvement-protocol.md` for repository CI triggers, exact-head verification, branch hygiene, and merge cadence.
-- The `ai/operating-system` branch is a control plane and must never be merged into `main`. Product code and canonical domain documentation remain on `main` or isolated engineering branches.
+- **Never merge, rebase, cherry-pick, or otherwise integrate `ai/operating-system` into `main`. Never open, propose, or approve a PR whose head or base is that branch.**
+- All product implementation branches must start from the exact inspected `origin/main` head and product PRs must target `main`.
+- This separation is enforced by agent procedure and review only; do not represent it as a GitHub ruleset or technically enforced merge block.
 - The old `conversation/continuous-improvement` ref is a frozen compatibility alias. Do not use it for new work.
 
 ## Verification and evidence
