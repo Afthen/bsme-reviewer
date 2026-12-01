@@ -70,34 +70,44 @@ function constraintAppliesOnlyToGivens(constraint, givenKeys, state) {
 function givensConstraintsHold(state, varsDb, topic, relations, givenKeys, path) {
   try {
     validatePhysicalState(state, varsDb, [...givenKeys]);
+
+    // Candidate givens change the inputs to every dependent equation. Validate
+    // cross-variable invariants against a recomputed state, not stale outputs
+    // left over from before the candidate was snapped.
+    let constraintState = state;
+    let steps = [];
+    if (path) {
+      steps = solveDAG(path.givens, state, relations, varsDb, () => 0);
+      if (steps.length) {
+        const recomputed = recomputeSolutionState(state, path, steps, relations, varsDb, () => 0);
+        if (!recomputed.ok) return false;
+        constraintState = recomputed.S_truth;
+      }
+    }
+
     const topicConstraints = (topic?.constraints || [])
-      .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, state));
+      .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState));
     if (topicConstraints.length) {
-      validateRelationConstraints(state, { id: topic.id || "topic", name: topic.title || topic.id, constraints: topicConstraints }, varsDb);
+      validateRelationConstraints(constraintState, { id: topic.id || "topic", name: topic.title || topic.id, constraints: topicConstraints }, varsDb);
     }
     for (const relation of relations || []) {
       const applicable = (relation?.constraints || [])
-        .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, state));
+        .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState));
       if (applicable.length) {
-        validateRelationConstraints(state, { ...relation, constraints: applicable }, varsDb);
+        validateRelationConstraints(constraintState, { ...relation, constraints: applicable }, varsDb);
       }
     }
 
     // A neat given can still make a derived discrete answer fractional (for
     // example, snapping a gear ratio while the tooth count is solved). Check
-    // the actual solution path for integer-domain outputs before accepting it.
+    // all recomputed physical domains when the solution path contains one.
     if (path) {
       const discreteKeys = new Set(Object.entries(varsDb)
         .filter(([key, meta]) => !givenKeys.has(key) && (meta.isInteger || meta.domain?.integer))
         .map(([key]) => key));
-      if (discreteKeys.size) {
-        const steps = solveDAG(path.givens, state, relations, varsDb, () => 0);
-        if (steps.some(step => discreteKeys.has(step.targetVar))) {
-          const recomputed = recomputeSolutionState(state, path, steps, relations, varsDb, () => 0);
-          if (!recomputed.ok) return false;
-          validatePhysicalState(recomputed.S_truth, varsDb);
-          if (topic) validateTopicConstraints(recomputed.S_truth, topic, varsDb);
-        }
+      if (steps.some(step => discreteKeys.has(step.targetVar))) {
+        validatePhysicalState(constraintState, varsDb);
+        if (topic) validateTopicConstraints(constraintState, topic, varsDb);
       }
     }
     return true;
