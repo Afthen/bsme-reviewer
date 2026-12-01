@@ -104,7 +104,7 @@ test("equation identification requires a meaningful equation/output pair and rec
   const wrongB = choice(root, "eq-x", "b");
   wrongA.click();
   const firstMismatchFeedback = root.children.find(node => node.className === "equation-selection-feedback").textContent;
-  assert.match(firstMismatchFeedback, /cannot be isolated using the current known quantities/);
+  assert.match(firstMismatchFeedback, /already among the known quantities/);
   assert.doesNotMatch(firstMismatchFeedback, /\bx\b/,
     "wrong-output feedback must not disclose the correct unknown variable");
   wrongA.click();
