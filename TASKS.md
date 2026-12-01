@@ -45,3 +45,5 @@ Keep this file short and scannable. Design details, investigations, decisions, a
 
 - **Autonomous hybrid architecture** — FOUNDATION ESTABLISHED · User selected a hybrid organization (persistent roles plus dynamic specialist instances) with autonomous operation inside explicit authority and safety boundaries. Initial operating model, role registry, communication protocol, and authority model are documented. Next: design durable event/memory schema, execution lifecycle, dispatcher/reconciliation, and bounded autonomous scheduler. No agent runtime or automated message dispatcher is deployed yet.
 
+- **Durable memory and run lifecycle** — FOUNDATION ESTABLISHED · Added event/memory layering, provenance, epistemic status, append-oriented corrections, run identity, lifecycle, checkpoints, delegation contracts, isolation, bounded budgets, and recovery. Next: define machine-validatable message/event schemas and task/workstream state model, then design dispatcher/reconciliation and scheduler.
+
