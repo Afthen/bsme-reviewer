@@ -421,3 +421,33 @@ test("neatification recomputes derived linear geometry before rejecting a given 
   assert.notEqual(snapped.y, source.y, "a stale dependent x must not block snapping y");
   assert.notEqual(snapped.z, source.z, "a stale dependent x must not block snapping z");
 });
+
+
+test("linear constraint tolerance remains finite under large cancelling terms", () => {
+  const varsDb = Object.fromEntries(["a", "b", "c"].map(key => [
+    key,
+    { unit: "mm", dimension: "length" }
+  ]));
+  const relation = {
+    id: "large-cancellation",
+    constraints: [{
+      terms: [
+        { variable: "a", coefficient: 1 },
+        { variable: "b", coefficient: 1 },
+        { variable: "c", coefficient: 1 }
+      ],
+      equals: 0
+    }]
+  };
+  const inconsistent = { a: 1e308, b: -1e308, c: 1e300, _u: {} };
+  assert.throws(
+    () => validateRelationConstraints(inconsistent, relation, varsDb),
+    error => error instanceof PhysicalDomainError &&
+      error.details.residual === 1e300 &&
+      Number.isFinite(error.details.tolerance) &&
+      error.details.tolerance < Math.abs(error.details.residual)
+  );
+
+  const consistent = { a: 1e308, b: -1e308, c: 0, _u: {} };
+  assert.equal(validateRelationConstraints(consistent, relation, varsDb), true);
+});
