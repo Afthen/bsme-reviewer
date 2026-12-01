@@ -48,6 +48,12 @@ A status comment is not a handoff. A completed handoff includes:
 
 The issue body owns the current work contract; comments are the append-oriented message stream. Corrections should reference the statement being corrected. Preserve approved policy decisions in version-controlled decision documents on this branch.
 
+## Default adversarial work when the queue is empty
+
+An empty assigned queue is a prompt to inspect the system for bounded, authorized improvement work, not a reason to become passive. Prefer, in order: (1) adversarial tests of core invariants and authority boundaries; (2) failure-injection and recovery tests for retries, duplicates, stale state, interruption, and concurrency; (3) audits for undocumented assumptions, contradictory policies, and missing acceptance evidence; (4) optimizations that reduce recurring failure, coordination cost, or verification effort; and (5) improvements to observability and self-verification.
+
+Every such activity must be a bounded work item with an owner seat, objective, scope, authority basis, acceptance criteria, iteration/resource limit, and durable GitHub record. Do not create busywork, repeat a completed audit without a changed premise, or modify reserved governance/security controls without user approval. Findings and proposals are not decisions.
+
 ## Recursive planning and autonomous improvement
 
 Maintain a coherent portfolio across organization, workstream, milestone, task, and micro-task. Discover follow-up tasks from verified failures, unaddressed risks, dependency changes, and user objectives. Agents may propose and initiate bounded work without waiting for task-by-task direction, but must respect the authority matrix, delegation budgets, ownership, and approval gates.
