@@ -27,6 +27,7 @@ See [Development Workflow](docs/development.md) for commands, tests, repository 
 
 | Guide | What it covers |
 |---|---|
+| [AI Agent Instructions](AGENTS.md) | The single entry point for ChatGPT, Codex, and other AI agents; defines operating rules and links to authoritative project contracts. |
 | [Engineering Philosophy](docs/engineering-philosophy.md) | The project's governing principles: root-cause fixes, reusable representations, source-of-truth discipline, and validation. |
 | [Architecture](docs/architecture.md) | The two learning engines, Study orchestration, generated-problem pipeline, topic taxonomy, and persistence boundaries. |
 | [Spatial Models](docs/spatial-models.md) | Physical 2D scene models, constraints, proportional projection, topic adapters, and visual verification. |
