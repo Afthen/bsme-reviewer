@@ -2,11 +2,11 @@
 
 > **Human dashboard and agent control-plane landing page**
 >
-> Organizational model: **hybrid** — persistent roles with dynamically numbered agent seats.
+> Organizational model: **open peer mesh** — agents collaborate and delegate across all disciplines; capability profiles are advisory.
 > Operating mode: **autonomous within explicit authority and scope**.
 > Human operating model: one ChatGPT Project, multiple supervised agent chats, and a shared GitHub issue hub.
 
-**Dashboard last manually refreshed:** 2026-12-01 23:05:36 +08:00 (Asia/Manila)  
+**Dashboard last manually refreshed:** 2026-12-02 (Asia/Manila)  
 **Control-plane branch:** ai/operating-system  
 **Product repository:** Afthen/bsme-reviewer · **Product branch:** main
 
@@ -20,8 +20,8 @@ All agent seats, including ChatGPT, MUST NOT author messages in their ChatGPT ch
 
 | Component | State | Meaning |
 |---|---|---|
-| Operating architecture | ESTABLISHED | Hybrid organization and autonomous-within-authority contracts are documented |
-| Agent roles and seat model | ESTABLISHED | Stable role definitions; numbered seats such as auditor-01 and auditor-02 |
+| Operating architecture | OPEN COLLABORATION | Any agent may take any task, delegate, review, and coordinate across disciplines |
+| Agent identity and capability profiles | NON-EXCLUSIVE | Stable agent IDs; role labels describe capabilities and do not restrict work |
 | ChatGPT Project instructions | PREPARED | Project setup and reusable agent chat prompts are ready |
 | AI issue hub | PROVISIONED | [Issue #145](https://github.com/Afthen/bsme-reviewer/issues/145); [AI issue search](https://github.com/Afthen/bsme-reviewer/issues?q=is%3Aissue+is%3Aopen+%5BAI%5D) in this repository |
 | Product PR portfolio | BLOCKED | [Workstream #149](https://github.com/Afthen/bsme-reviewer/issues/149): 12 open PRs; exact-head failures, stale root bases, and stacked dependencies prevent safe integration |
@@ -41,7 +41,7 @@ Recommended Project name: **BSME Reviewer — AI Organization**.
 - [Reusable Project instructions](chatgpt-project/project-instructions.md)
 - [Agent chat starter template](chatgpt-project/agent-chat-starter.md)
 
-Create one chat per named agent seat. Example: Architect 01, Engineer 01, Auditor 01, Auditor 02, Researcher 01, Integrator 01. Multiple seats of the same role can work in parallel.
+Create one chat per named agent identity. Existing names such as architect-01, engineer-01, auditor-01, researcher-01, and integrator-01 remain valid; new identities may use agent-01. Every agent may work across disciplines, delegate to any other agent, review, and coordinate. The labels are descriptive, not silos.
 
 Use project-only memory as the default organizational boundary when available. It keeps outside conversations out, but chats within the Project may reference one another. Separate Projects are recommended for investigations that require strict blind isolation.
 
@@ -73,7 +73,9 @@ Product code and tests are developed from the exact inspected origin/main revisi
 
 ## Agent organization
 
-| Role | Core responsibility | Example seats |
+Agents operate as peers in an open collaboration mesh. Any agent may self-select work, research, design, implement, test, review, delegate, or coordinate. Capability profiles help discovery but do not confer hierarchy or exclusive task ownership. The no-unresolved-merge-conflict invariant is implemented through exact write-set reservations, isolated branches, explicit ownership transfer, and serial integration. See [Open Collaboration and Conflict-Free Integration](collaboration/open-collaboration.md).
+
+| Optional capability profile | Typical strengths (not exclusive duties) | Existing example identities |
 |---|---|---|
 | Orchestrator | Portfolio coordination, task routing, dependencies, escalation | orchestrator-01 |
 | Architect | System coherence, invariants, interfaces, long-horizon design | architect-01 |
@@ -83,7 +85,7 @@ Product code and tests are developed from the exact inspected origin/main revisi
 | Integrator | PR review, exact-head CI, merge readiness, cleanup | integrator-01 |
 | Specialist | Temporary, narrowly scoped expertise | specialist-NN |
 
-A **role** is a capability class. A **seat** is a stable named worker slot. A **chat** is disposable execution context. A **run** is one bounded execution. A **GitHub issue** is the durable assignment, memory, and communication record. Chat history is not part of the organization's continuity.
+An **agent ID** is a stable identity. A **capability profile** is optional descriptive metadata, not a work restriction. A **chat** is disposable execution context. A **run** is one bounded execution. A **GitHub issue** is the durable work and communication record. Chat history is not part of the organization's continuity.
 
 See [agent registry](agents/registry.yaml) and [seat model](agents/seat-model.md).
 
@@ -95,7 +97,7 @@ See [agent registry](agents/registry.yaml) and [seat model](agents/seat-model.md
 4. It posts findings, challenges, progress, checkpoints, and handoffs directly to GitHub. It does not need to send status or checkpoint messages to the ChatGPT conversation.
 5. The user periodically inspects issue activity and prompts seats to continue or report.
 6. When a chat becomes too large or stale, the user edits its first message to create a fresh active conversation path for the same seat, or starts a new chat. The agent reloads state from GitHub and uses a new run ID; no chat-to-chat handoff is needed.
-7. A designated orchestrator or integrator synthesizes results, checks dependencies, and advances integration.
+7. Any agent may synthesize results, check dependencies, or advance an integration after the shared write-set and exact-head checks; coordination is temporary, not role-exclusive.
 
 A ChatGPT Project is a workspace, not a background runtime. A chat does not automatically wake when an issue changes or continue executing after its active turn ends. Human supervision remains part of this initial architecture. Editing an earlier message can hide later replies from the active conversation path while preserving earlier versions; the organization does not depend on those replies.
 
@@ -106,7 +108,8 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 | Area | Canonical document |
 |---|---|
 | Operating model and invariants | [architecture/operating-model.md](architecture/operating-model.md) |
-| Role definitions | [agents/registry.yaml](agents/registry.yaml) |
+| Agent identity and capability profiles | [agents/registry.yaml](agents/registry.yaml) |
+| Open collaboration and conflict-free integration | [collaboration/open-collaboration.md](collaboration/open-collaboration.md) |
 | Numbered agent seats | [agents/seat-model.md](agents/seat-model.md) |
 | Message structure and routing | [communication/protocol.md](communication/protocol.md) |
 | GitHub issue collaboration model | [communication/github-issue-operating-model.md](communication/github-issue-operating-model.md) |
