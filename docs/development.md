@@ -99,7 +99,7 @@ For visual work, split domain-model invariants, topic-specific model adapters, r
 
 ## Continuous improvement and branch isolation
 
-For long-running repository maintenance, use the [continuous improvement and branch protocol](./continuous-improvement-protocol.md). It defines how to keep work continuous across branches, monitor CI to completion, distinguish validation from a merged-and-audited milestone, and preserve the conversation archive and handout branches as isolated references. For parallel work with Claude or another AI coding agent, also follow the [parallel AI collaboration protocol](./ai-collaboration.md).
+For long-running repository maintenance, use the [continuous improvement and branch protocol](./continuous-improvement-protocol.md). It defines how to keep work continuous across branches, monitor CI to completion, distinguish validation from a merged-and-audited milestone, and preserve the conversation archive and handout branches as isolated references.
 
 ## Mandatory conversation continuity
 
