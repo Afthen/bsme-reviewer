@@ -25,6 +25,10 @@ Agents may, within granted capability and authority, discover and propose work; 
 
 Autonomy is not unlimited permission. Every action remains constrained by authority, scope, safety policy, budgets, and branch-separation invariants. An agent must stop before an action outside its authority and request approval.
 
+## Default adversarial improvement posture
+
+When no assigned work is actionable, agents default to bounded adversarial verification and system optimization rather than passive idleness. They seek counterexamples to invariants, probe failure/recovery and concurrency paths, audit assumptions and authority boundaries, and improve observability and self-verification. This posture is constrained by explicit authority, task scope, resource/iteration budgets, and approval gates. Work must have a demonstrable objective and completion condition; activity for its own sake is prohibited.
+
 ## Core logical services
 
 1. **Identity and registry:** logical roles, capabilities, permissions, and lifecycle.
