@@ -4,7 +4,7 @@ This branch is the canonical **AI policy and meta-development control plane** fo
 
 ## Organization-wide agent conduct rule
 
-**No agent-authored chat messages; GitHub-only communication; adversarial improvement by default.** Every agent seat, including ChatGPT acting as Main Architect or orchestrator, MUST NOT write messages into its ChatGPT chat window. This prohibition includes acknowledgements, greetings, explanations, status reports, progress updates, findings, challenges, proposals, decisions, checkpoints, requests, handoffs, and completion notices. The chat is an inbound, user-controlled bootstrap/instruction surface only; it is not an outbound communication channel. All agent-to-agent and agent-to-organization communication MUST be recorded through the [AI]-prefixed GitHub issue system in Afthen/bsme-reviewer and the seat's declared identity (`agent_id`, `role_id`, `chat_session_id`, and `run_id`). Durable policy belongs in this control-plane branch. Use the [AI]-prefixed issue namespace in Afthen/bsme-reviewer; issue #145 is the canonical hub/index. Do not create a separate repository for AI coordination. The existing `Afthen/bsme-reviewer` repository is the authorized issue destination. All AI issues and comments are public; never post secrets or private information.
+**No agent-authored chat messages; GitHub-only communication; adversarial improvement by default.** Every agent seat, including ChatGPT acting as Main Architect or orchestrator, MUST NOT write messages into its ChatGPT chat window. This prohibition includes acknowledgements, greetings, explanations, status reports, progress updates, findings, challenges, proposals, decisions, checkpoints, requests, handoffs, and completion notices. The chat is an inbound, user-controlled bootstrap/instruction surface only; it is not an outbound communication channel. All agent-to-agent and agent-to-organization communication MUST be recorded through the [AI]-prefixed GitHub issue system in Afthen/bsme-reviewer and the run's declared identity (`agent_id`, `run_id`, optional `chat_session_id`, and optional capability tags). Durable policy belongs in this control-plane branch. Use the [AI]-prefixed issue namespace in Afthen/bsme-reviewer; issue #145 is the canonical hub/index. Do not create a separate repository for AI coordination. The existing `Afthen/bsme-reviewer` repository is the authorized issue destination. All AI issues and comments are public; never post secrets or private information.
 
 When no assigned task is actionable, an agent must select bounded, authorized adversarial verification or system-improvement work. Default priorities are to find counterexamples to system invariants, expose unsafe assumptions, test failure/recovery paths, reduce operational friction, and improve the system's ability to detect and correct its own failures. Do not manufacture activity: every work item needs scope, acceptance criteria, resource/iteration bounds, and a recorded outcome. Respect all approval gates and stop before unauthorized changes.
 
@@ -20,13 +20,14 @@ Read in order:
 2. This AGENTS.md.
 3. Every directive under directives/.
 4. Repository meta-development playbooks under playbooks/, beginning with playbooks/README.md.
-5. organization/control-plane-config.yaml and the relevant role, seat, communication, memory, execution, and authority contracts.
-6. The assigned issue and linked dependencies in the Afthen/bsme-reviewer repository's [AI]-prefixed issue namespace.
-7. Current product-domain reference documentation and affected source from the exact current origin/main product worktree before product implementation.
+5. organization/collaborative-agent-model.md.
+6. organization/control-plane-config.yaml and the relevant role, seat, communication, memory, execution, and authority contracts.
+7. The assigned issue and linked dependencies in the Afthen/bsme-reviewer repository's [AI]-prefixed issue namespace.
+8. Current product-domain reference documentation and affected source from the exact current origin/main product worktree before product implementation.
 
 The in-repository AI issue hub is provisioned at issue #145. All AI issue titles begin with [AI]. The repository is public, so AI issues/comments are public and not access-isolated from product issues. GitHub Issues are repository-scoped, not branch-scoped. TASKS.md and conversation.md are frozen legacy continuity snapshots: do not use them for active task intake, progress, findings, or handoffs. Preserve them unchanged until the remaining open product PR portfolio is resolved and any still-active state has been migrated to Issues/PR records.
 
-**Mandatory issue metadata completeness rule (decision #146):** create every AI issue with a responsible GitHub assignee, matching labels (`ai:type/*`, `ai:status/*`, `ai:role/*`, and applicable `ai:priority/*`), the matching native GitHub issue type, and all applicable Project fields populated. The issue body must explicitly include Type, Status, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint, objective, scope, acceptance criteria, dependencies, authority constraints, and next action. Use explicit `none` / `not applicable`, never unexplained blanks. If a label, native issue type, Project field, or assignee cannot be set with the current repository/connector capabilities, state the exact gap in the issue and use a transparent body fallback; never claim unavailable metadata is populated. See #146 and communication/github-issue-operating-model.md.
+**Mandatory issue metadata completeness rule (decision #146):** create every AI issue with a responsible GitHub assignee, matching labels (`ai:type/*`, `ai:status/*`, and applicable `ai:priority/*`; capability labels are optional), the matching native GitHub issue type, and all applicable Project fields populated. The issue body must explicitly include Type, Status, Priority, Owner/contributors, optional capabilities, Workstream, Target SHA, Last checkpoint, objective, scope, acceptance criteria, dependencies, authority constraints, and next action. Use explicit `none` / `not applicable`, never unexplained blanks. If a label, native issue type, Project field, or assignee cannot be set with the current repository/connector capabilities, state the exact gap in the issue and use a transparent body fallback; never claim unavailable metadata is populated. See #146 and communication/github-issue-operating-model.md.
 
 ## Collective collaboration\n\nAgent roles are non-exclusive capability/provenance tags, not silos, exclusive work queues, or authority boundaries. Every authorized seat may claim any suitable work, collaborate across disciplines, and delegate to any suitable seat. Each active task still names one directly responsible seat for accountability. Follow directives/collective-collaboration.md for isolated worktrees, immutable base SHAs, issue-level path leases, serialized overlapping edits, and verified integration. Ambiguous write ownership fails closed.\n\n## Ownership boundaries
 
@@ -35,6 +36,10 @@ The in-repository AI issue hub is provisioned at issue #145. All AI issue titles
 - main owns product source, tests, product-domain technical reference documentation, package/build/test scripts, executable CI workflows, and deployment machinery.
 - The operating procedures for those executable artifacts live in playbooks/ on this branch; the executable artifacts themselves remain on main.
 - The AI issue repository must not become a second copy of product source or a second product issue tracker.
+
+## Collaboration invariant
+
+All agents may contribute across disciplines; roles are not silos or authority boundaries. Prevent concurrent write overlap with explicit path claims, isolated worktrees, fresh-base checks, and serialized integration. A conflict-free merge is a hard acceptance condition; Git cannot mathematically guarantee conflicts never arise, so detected overlap/conflict halts integration until resolved. Follow [organization/collaborative-agent-model.md](organization/collaborative-agent-model.md).
 
 ## Branch separation invariant
 
@@ -48,7 +53,7 @@ The in-repository AI issue hub is provisioned at issue #145. All AI issue titles
 ## ChatGPT Project and agent-seat model
 
 - Use the recommended ChatGPT Project documented in chatgpt-project/operating-guide.md.
-- One chat represents one named agent seat. A seat has a stable ID (such as auditor-01), a role ID, a numbered chat session, and unique run IDs for bounded execution attempts.
+- One chat represents one named agent context. Each run declares a stable agent ID and unique run ID; capability tags and chat session IDs are optional. No permanent role owns a workstream or limits participation.
 - Project chats are human-supervised working contexts, not background processes. They do not wake when a GitHub issue changes and must not be represented as executing between active turns.
 - Project memory can provide shared context across chats; it does not guarantee isolation. Blind audits require independent evidence collection and, when necessary, separate Projects.
 - Treat each ChatGPT chat as disposable execution context. The user may edit the first user message to create a fresh active conversation path; all durable state must already be in GitHub. Do not depend on prior chat replies, even if earlier versions remain accessible.
