@@ -1199,3 +1199,5 @@ Continue the unified-study architecture design before the whole-app optimization
 - Latest exact PR head: `0ec8c0c0a37c5c7e6c44060c8856b110153fd1bb`; PR #108 is now ready for review (not merged).
 - Targeted verification on that exact head: workflow #46562100320 passed, 462 tests / 0 failures. Browser workflow #46562100310 passed, including the new production-KaTeX and DAG interaction check at 1365×900 and 390×844.
 - Full verification on exact head started after marking PR ready: workflow #46562254780, all 16 derivation-matrix shards plus remaining audit. Status WAITING until the aggregate job succeeds.
+
+- Full audit #46562254780 found one tooling issue, not an application defect: Knip interpreted the browser test's root-absolute dynamic import as an unresolved repository import. Changed the browser test to a page-relative module specifier in commit `524bb56d4f1032d687cd3e460df089f8ba3840c3`. The exact-head full verification rerun is #46562373946; browser rerun #46562374107 is also active.
