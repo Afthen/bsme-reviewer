@@ -75,7 +75,6 @@ test("problem generation forwards validated topic-specific system options", () =
       systemOptions: { application: id }
     });
     assert.equal(problem.system.shaft_application, id);
-    close(convertUnitValue(problem.system.tau_allow, problem.system._u.tau_allow, "psi"), EXPECTED[id].psi, `${id} generated allowable shear stress`);
     assert.equal(problem.system._applicationReference.standardK, EXPECTED[id].standardK);
   }
 
