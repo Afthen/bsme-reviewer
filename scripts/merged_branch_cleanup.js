@@ -232,16 +232,16 @@ function writeSummary({ repository, defaultBranch, mode, plan, selected, preview
     formatList(previewed, item => `\`${item.name}\` (PR #${item.pullNumber ?? "unknown"}, ${item.sha.slice(0, 12)})`),
     "",
     "## Deleted branches",
-    formatList(deleted, item => `\b${item.name}\` (PR #${item.pullNumber ?? "unknown"}, ${item.sha.slice(0, 12)})`),
+    formatList(deleted, item => `${item.name} (PR #${item.pullNumber ?? "unknown"}, ${item.sha.slice(0, 12)})`),
     "",
     "## Verified candidates not deleted",
-    formatList(skipped, item => `\` {item.name}\`: ${item.reason}`),
+    formatList(skipped, item => `${item.name}: ${item.reason}`),
     "",
     "## Retained branches",
-    formatList(plan.retained, item => `\` {item.name}\`: ${item.reason}`),
+    formatList(plan.retained, item => `${item.name}: ${item.reason}`),
     "",
     "## Errors",
-    formatList(failures, item => `\${item.name}\: ${item.reason}`),
+    formatList(failures, item => `${item.name}: ${item.reason}`),
     ""
   ];
   const summary = lines.join("\n");
@@ -326,7 +326,7 @@ async function run() {
       candidates = candidates.filter(candidate => candidate.name === pull.head.ref);
     }
   } else if (eventName !== "schedule") {
-    throw new Error(`Unsupported event: ${eyentName}`);
+    throw new Error(`Unsupported event: ${eventName}`);
   }
 
   const deleted = [];
