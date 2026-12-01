@@ -6,7 +6,7 @@ This is a transitional task-board snapshot only. Until the dedicated AI issue re
 
 ## AI Operating System transition
 
-- **ChatGPT Project agent seats** — PREPARED · Project operating guide, reusable Project instructions, and agent chat starter are documented. User must create the Project and configure it.
+- **ChatGPT Project agent seats** — PREPARED · Chats are disposable execution contexts, not memory or communication channels. All operational messages, checkpoints, findings, and handoffs go directly to GitHub. The user can edit the first message to reset the active conversation path or open a fresh chat for the same seat; each reset receives a new run ID. User must create the Project and configure the GitHub connector.
 - **Dedicated AI issue hub** — WAITING USER · GitHub Issues are repository-scoped, not branch-scoped. Create a separate repository, suggested name Afthen/bsme-reviewer-ai; private visibility is recommended but remains the user's choice. Enable Issues. The repository does not currently exist in the connected account listing.
 - **Issue-based cutover** — WAITING · After the dedicated repository is provisioned, configure labels/board, migrate genuinely active tasks, then retire TASKS.md as the live queue and preserve conversation.md as historical archive.
 - **Autonomous runtime** — NOT DEPLOYED · This design uses manually activated/supervised Project chats. GitHub issue comments do not wake chats automatically.
