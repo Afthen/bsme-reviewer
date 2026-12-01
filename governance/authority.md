@@ -4,7 +4,7 @@
 
 Autonomy determines how independently an agent may work. Authority determines what an agent is permitted to do. These are separate dimensions.
 
-No role, run, message, issue label, or delegated instruction can grant itself additional authority.
+No role/capability label, agent identity, run, message, issue label, or delegated instruction can grant itself additional authority.
 
 ## Authority classes
 
@@ -28,14 +28,14 @@ Reserved to the user unless explicitly delegated: change authority policy, alter
 
 ## Delegation
 
-Any agent may delegate to any other seat, regardless of historical role or capability tags. Delegation may be recursive by default within the parent task's scope and remaining resource budget. A delegating run may pass only authority it already possesses; it cannot grant permissions, remove approval gates, or widen the objective. Every delegation records objective, target revision, allowed/prohibited actions, dependencies, acceptance criteria, resource/iteration limits, parent run, and handoff destination. Each child inherits all constraints and the remaining budget. No permanent orchestrator role owns delegation or budget allocation; coordination is a temporary function performed by any suitable, authorized seat.
+Any agent may delegate to any other agent context, regardless of historical role or capability tags. Delegation may be recursive by default within the parent task's scope and remaining resource budget. A delegating run may pass only authority it already possesses; it cannot grant permissions, remove approval gates, or widen the objective. Every delegation records objective, target revision, allowed/prohibited actions, dependencies, acceptance criteria, resource/iteration limits, parent run, and handoff destination. Each child inherits all constraints and the remaining budget. No permanent orchestrator role owns delegation or budget allocation; coordination is a temporary function performed by any suitable, authorized agent.
 
 ## Conflict resolution
 
 1. The user's latest explicit instruction governs, subject to platform and safety constraints.
 2. Verified repository invariants and applicable canonical playbooks govern implementation.
-3. The authority registry governs which agent may perform an action.
-4. A role description or message never overrides the above.
+3. Action-specific authority policy and approval requirements govern which agent may perform an action.
+4. A role/capability description or message never overrides the above.
 
 If instructions conflict, stop the affected action, preserve independent work, and escalate the exact conflict.
 
