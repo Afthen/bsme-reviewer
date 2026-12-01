@@ -93,7 +93,6 @@ const RAW_BASE_UNITS = {
   // CGS viscosity units; cP/cSt are the explicitly supported centi forms (NIST SP 811 B.9).
   "poise":          { baseScale: 0.1, symbol: "P", aliases: ["poise"], prefixes: "c", dimMap: { M: 1, L: -1, T: -1 } },
   "stokes":         { baseScale: 1e-4, symbol: "St", aliases: ["stokes"], prefixes: "c", dimMap: { L: 2, T: -1 } },
-  "reyn":           { baseScale: 6894.757293168361, symbol: "reyn", aliases: ["reyn"], dimMap: { M: 1, L: -1, T: -1 } },
   "teeth":          { baseScale: 1.0, symbol: "teeth", dimMap: { C: 1 }, quantityKind: "tooth-count" },
   "rad":            { baseScale: 1.0, symbol: "rad", prefixes: SI_PREFIX_CODES, dimMap: { Ang: 1 }, quantityKind: "angular-displacement" },
   "rev":            { baseScale: 2 * Math.PI, symbol: "rev", dimMap: { Ang: 1 }, quantityKind: "cycle-count" },
@@ -735,8 +734,13 @@ const UNIT_FORM_PROFILES = Object.freeze([
     dimension: DIMENSIONS.DYNAMIC_VISCOSITY,
     units: Object.freeze([
       { unit: "lb_m/(ft*s)", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "lb_m/(ft*h)", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "pdl*s/ft^2", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
       { unit: "lb_f*s/ft^2", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
-      { unit: "reyn", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
+      { unit: "lb_f*s/in^2", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "slug/(ft*s)", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "P", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "cP", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
     ])
   }),
   Object.freeze({
@@ -753,7 +757,9 @@ const UNIT_FORM_PROFILES = Object.freeze([
     system: "US",
     dimension: DIMENSIONS.KINEMATIC_VISCOSITY,
     units: Object.freeze([
-      { unit: "ft^2/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"] }
+      { unit: "ft^2/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "St", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "cSt", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
     ])
   })
 ]);

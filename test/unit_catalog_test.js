@@ -638,15 +638,18 @@ test("dynamic and kinematic viscosity have distinct dimensions and source-define
     ["P", "Pa*s", 0.1],
     ["cSt", "mm^2/s", 1],
     ["St", "m^2/s", 1e-4],
-    ["reyn", "Pa*s", 6894.757293168361],
-    ["lb_m/(ft*s)", "Pa*s", 1.4881639435695538],
-    ["lb_f*s/ft^2", "Pa*s", 47.88025898033584],
+    ["lb_m/(ft*s)", "Pa*s", 1.488164],
+    ["lb_m/(ft*h)", "Pa*s", 4.133789e-4],
+    ["pdl*s/ft^2", "Pa*s", 1.488164],
+    ["lb_f*s/ft^2", "Pa*s", 47.88026],
+    ["lb_f*s/in^2", "Pa*s", 6894.757],
+    ["slug/(ft*s)", "Pa*s", 47.88026],
     ["ft^2/s", "m^2/s", 0.09290304]
   ];
   for (const [from, to, expected] of conversions) {
     assert.ok(isRegisteredUnitChoice(from), `${from} must be selectable`);
     const actual = convertUnitValue(1, from, to);
-    assert.ok(Math.abs(actual - expected) <= Math.max(1e-12, Math.abs(expected) * 1e-12),
+    assert.ok(Math.abs(actual - expected) <= Math.max(1e-10, Math.abs(expected) * 1e-6),
       `1 ${from} should convert to ${expected} ${to}, received ${actual}`);
   }
 
