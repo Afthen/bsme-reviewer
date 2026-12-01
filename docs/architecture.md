@@ -44,6 +44,7 @@ See [Spatial Models](spatial-models.md) for the model contract and visual accept
 
 - The top-level Study mode offers quick learning-path presets: Balanced, Recall → Choose → Apply, Problem Focus, Equation Identification, Unit Conversion, and MCQ Focus. Study topic scope is a separate set of individually toggleable tag buttons at the top of the Topics & Mastery sidebar; it persists independently from the taxonomy tree's review-set selection.
 - A versioned Study plan captures selected topic IDs, MCQ bank IDs, recipe, round count, and deterministic seed. The materialized activity queue and cursor are persisted separately from activity data.
+- A problem activity and its paired equation-identification activity share one scenario when they carry the same `bundleId`. The first activity generates and persists one problem snapshot under a storage key derived from that bundle identity; every later activity in the bundle restores that exact snapshot, including after refresh. If a bundle has started and its snapshot is missing, Study fails closed with a recoverable activity error rather than silently generating a replacement problem. Ending a session or replacing it with a new plan clears the standalone Study problem snapshot and every per-bundle snapshot owned by that session.
 - Activity adapters dispatch to the existing problem view, MCQ Study workflow, and symbolic equation-path validator. The standalone Problems and MCQ modes remain available.
 - Problem-solving completion requires all visible solution steps to be answered; a learner may explicitly skip an activity or end the session.
 - Learner-facing derivations use a knowledge projection: numeric substitutions are limited to explicit givens and correctly answered steps, never the complete hidden ground-truth state. The unit converter starts at the neutral input `1` and its API does not accept a problem answer. If an independent relation can derive the current target from demonstrated knowledge, that relation is rendered instead of one that consumes an unanswered prerequisite. If no independent path exists, a correct downstream answer may infer and greenlight only the unique visible prerequisite chain, following one unanswered direct parent at a time; stop at branching, missing, faded, or cyclic dependencies, or when an ancestor has an independent route. An available independent path prevents inferred credit for that ancestor.
@@ -57,7 +58,7 @@ See [Spatial Models](spatial-models.md) for the model contract and visual accept
 
 - The browser app uses native ES modules; there is no bundler.
 - KaTeX is loaded from a CDN.
-- Generated-problem progress and the active Study session use browser `localStorage`; the active Study problem snapshot has a separate key from standalone problem practice.
+- Generated-problem progress and the active Study session use browser `localStorage`; standalone problem practice has its own snapshot key, while Study owns a separate problem key plus one derived snapshot key per `bundleId` so linked activities cannot drift to different generated scenarios.
 - Imported MCQ banks persist in `IndexedDB`.
 - The application is a local browser application, not a server-backed multi-user service.
 
