@@ -56,6 +56,16 @@ The spur-gear topic creates two external pitch circles from the randomized gear 
 
 The diagram intentionally omits involute tooth profiles. It must be captioned as a pitch-circle schematic, not presented as a complete tooth-contact drawing.
 
+### Straight bevel-gear pitch-cone axial section
+
+The straight bevel-gear adapter represents a right-angle intersecting-shaft pair in a true 2D axial section:
+
+- Both pitch cones share a common apex and rolling generator.
+- The shaft axes are perpendicular, and the pinion/gear pitch-cone angles satisfy `δ₁ + δ₂ = 90°`.
+- Outer cone distance is checked independently from both outer pitch diameters: `R = D₁/(2 sin δ₁) = D₂/(2 sin δ₂)`.
+- Face width is shown along the common cone generator and constrained by the topic's generated `b ≤ R/3` and module-based limit.
+- The drawing is an axial-section pitch-cone schematic, not a 3D solid or tooth-contact rendering; tooth profiles, bearings, shafts, and end geometry are explicitly omitted.
+
 ### Thick-walled cylinder radial section
 
 The Lamé thick-walled cylinder topic creates a concentric radial cross-section from the resolved system:
