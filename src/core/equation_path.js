@@ -198,11 +198,15 @@ export function getEquationSelectionFrontier({
 
   // Return only producers with a complete acyclic prerequisite trace back to
   // the current known set. Memoization is path-sensitive so one branch cannot
-  // accidentally hide a valid alternative in another branch.
+  // accidentally hide a valid alternative in another branch. Failed/circular
+  // branches contribute neither variables nor equations to the target closure.
   const traceRequired = (variable, ancestors = new Set()) => {
-    requiredVariables.add(variable);
-    if (known.has(variable)) return { reachable: true, producerKeys: new Set() };
-    if (ancestors.has(variable)) return { reachable: false, producerKeys: new Set() };
+    if (known.has(variable)) {
+      return { reachable: true, producerKeys: new Set(), requiredVariables: new Set([variable]) };
+    }
+    if (ancestors.has(variable)) {
+      return { reachable: false, producerKeys: new Set(), requiredVariables: new Set() };
+    }
 
     const ancestorKey = [...ancestors].sort().join("\u0001");
     const memoKey = variable + "\u0000" + ancestorKey;
@@ -220,22 +224,36 @@ export function getEquationSelectionFrontier({
       const producerKeys = new Set([
         producer.equationId + "\u0000" + producer.outputVariable
       ]);
+      const pathVariables = new Set([variable]);
       for (const trace of inputTraces) {
         trace.producerKeys.forEach(key => producerKeys.add(key));
+        trace.requiredVariables.forEach(key => pathVariables.add(key));
       }
-      validOptions.push(producerKeys);
+      validOptions.push({ producerKeys, requiredVariables: pathVariables });
     }
 
     const producerKeys = new Set();
-    validOptions.forEach(option => option.forEach(key => producerKeys.add(key)));
-    const result = { reachable: validOptions.length > 0, producerKeys };
+    const pathVariables = new Set();
+    validOptions.forEach(option => {
+      option.producerKeys.forEach(key => producerKeys.add(key));
+      option.requiredVariables.forEach(key => pathVariables.add(key));
+    });
+    const result = {
+      reachable: validOptions.length > 0,
+      producerKeys,
+      requiredVariables: pathVariables
+    };
     traceMemo.set(memoKey, result);
     return result;
   };
 
   const targetTraces = targetList.map(target => traceRequired(target));
   const targetHasAcyclicPath = targetTraces.every(trace => trace.reachable);
-  targetTraces.forEach(trace => trace.producerKeys.forEach(key => relevantProducerKeys.add(key)));
+  targetTraces.forEach(trace => {
+    if (!trace.reachable) return;
+    trace.producerKeys.forEach(key => relevantProducerKeys.add(key));
+    trace.requiredVariables.forEach(key => requiredVariables.add(key));
+  });
 
   const allProducers = [...derivations.producers.values()].flat();
   const selected = new Set(selectedEquationIds);
