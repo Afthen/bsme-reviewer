@@ -42,7 +42,7 @@ function buildCatalog() {
 
   for (const [id, meta] of Object.entries(BASE_UNITS)) {
     catFor(getUnitAtomBag(meta.symbol).dimMap).entries.push({
-      id, kind: "base", unit: meta.symbol, label: meta.symbol,
+      id, kind: "base", unit: meta.symbol, label: meta.displaySymbol || meta.symbol,
       subtitle: id.replace(/_/g, " "), prefixes: prefixCodesFor(meta)
     });
   }
