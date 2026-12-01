@@ -34,6 +34,8 @@ At every resumed agent session:
 
 Use the assigned `[AI]` issue and linked dependencies as the primary task intake. Do not use `TASKS.md` or `conversation.md` as an active inbox or task board.
 
+Before creating or materially re-scoping an issue, apply decision #146's metadata-completeness rule: set the responsible GitHub assignee, matching labels, native issue type, milestone when applicable, and all configured Project fields. Include Type, Status, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint, Assignee, Labels, Native issue type, Project fields, and Hub #145 in the body. Use explicit `none` / `not applicable`; never leave unexplained blanks. If a structured field cannot be set with current tooling/configuration, record the exact capability gap and body fallback; do not misrepresent the issue as fully structured.
+
 ## Issue-first communication
 
 Use the assigned [AI] GitHub issue as the shared communication thread. Record meaningful progress, decisions proposed, requests, challenges, findings, verification results, checkpoints, and handoffs as structured comments. Link related issues and product PRs rather than duplicating their entire content.
