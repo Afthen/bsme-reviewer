@@ -1216,3 +1216,13 @@ Continue the unified-study architecture design before the whole-app optimization
 - Canonical documentation updated directly on `main`: `docs/continuous-improvement-protocol.md` commit `a7435a7a7893d76ce192bee638fe27fbacac8dfc`; `docs/development.md` commit `a9a77a5737fff5a015c2082089579c1ea45dd3bc`.
 - Active implementation PR #108 requires the rule in its handoff notes; propagated by PR comment. PR remains open/unmerged at head `5fd0376d2069498b8688206076ea878d20e67c61`.
 - Next work: continue adversarial review of equation-identification UI/DAG behavior; do not repeat the completed full verification unless the branch changes.
+
+
+## CI-024 merge — 2026-12-01
+
+- User explicitly authorized PR #108 merge, conditional on green tests, alignment with engineering philosophies, and adversarial resilience.
+- Latest PR head `bbd0d10a688158d5712d10e078967611ce1b2130`: targeted tests #46564182809 passed; production-KaTeX/DAG desktop/mobile browser workflow #46564182772 passed; full verification #46564388895 passed all 16/16 derivation-matrix shards, remaining full audit, and aggregate gate.
+- Added adversarial identity hardening: equation IDs must be unique non-empty strings; UI maps IDs to DOM options instead of interpolating IDs into CSS selectors. Regression includes selector-shaped malicious ID and verifies selection/unlock/undo/relock.
+- PR #108 merged by squash as `fe777b699ebbe602e5f6108c66147798b62f3d16`; main now points to that commit.
+- Post-merge main workflows started: tests #46564610599, browser baseline #46564610312, Pages deployment #46564610589. These are being monitored; PR acceptance is already green, but post-merge confirmation remains outstanding.
+- Active-turn continuity rule remains in force: keep working after checkpoints, and check `TASKS.md` inbox at each resumed session and immediately after micro-tasks.
