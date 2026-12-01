@@ -108,8 +108,8 @@ A ChatGPT Project is a workspace, not a background runtime. A chat does not auto
 | Area | Canonical document |
 |---|---|
 | Operating model and invariants | [architecture/operating-model.md](architecture/operating-model.md) |
-| Seat registry and capability tags | [agents/registry.yaml](agents/registry.yaml) |
-| Numbered agent seats | [agents/seat-model.md](agents/seat-model.md) |
+| Agent identity registry and capability tags | [agents/registry.yaml](agents/registry.yaml) |
+| Agent identity and execution model | [agents/seat-model.md](agents/seat-model.md) |
 | Message structure and routing | [communication/protocol.md](communication/protocol.md) |
 | GitHub issue collaboration model | [communication/github-issue-operating-model.md](communication/github-issue-operating-model.md) |
 | Authority and reserved approvals | [governance/authority.md](governance/authority.md) |
