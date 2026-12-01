@@ -93,7 +93,7 @@ Use independent geometric calculations and metamorphic tests rather than only as
 
 ## Visual acceptance checklist
 
-A spatial feature is not complete until the actual browser-rendered result has been inspected at desktop and mobile sizes.
+A spatial feature is not complete until both its isolated fixture and the real application workflow have been rendered and visually inspected at desktop and mobile sizes. The app-level check must generate/load the diagram through the normal problem-generation and rendering path; do not substitute a fixture mounted outside the app.
 
 - [ ] Physical point locations and dimensions match the generated system.
 - [ ] Declared geometric constraints hold within explicit tolerances.
@@ -104,7 +104,9 @@ A spatial feature is not complete until the actual browser-rendered result has b
 - [ ] Text and dimension markers remain legible on mobile.
 - [ ] No horizontal page overflow occurs.
 - [ ] Any non-scale symbol or omitted geometry is explicitly identified in the caption.
-- [ ] Desktop and mobile screenshots have been reviewed; automated screenshot assertions alone do not replace visual inspection.
+- [ ] Desktop and mobile screenshots from the isolated fixture have been reviewed.
+- [ ] Desktop and mobile screenshots from the actual app workflow have been reviewed after generating/loading representative and adversarial problems through the normal application path.
+- [ ] App screenshots show the intended live state—not stale, fallback, or fixture-only content—and the visible output has been inspected directly; automated screenshot assertions alone do not replace visual inspection.
 - [ ] Adversarial geometry cases have been attempted, failures fixed at the invariant boundary, and regression fixtures added.
 - [ ] Remaining untested geometry/renderer risks are documented.
 
