@@ -20,10 +20,18 @@ export function createBevelGearSpatialModel(system = {}) {
   const expectedR2 = D2 / (2 * Math.sin(d2));
   const tolerance = Math.max(1e-7, Math.abs(R) * 1e-8);
   if (![D1, D2, R, b, d1, d2].every(Number.isFinite) ||
-      D1 <= 0 || D2 <= 0 || R <= 0 || b <= 0 || b > R / 3 + tolerance ||
-      Math.abs(R - expectedR1) > tolerance || Math.abs(R - expectedR2) > tolerance ||
-      Math.abs(d1 + d2 - Math.PI / 2) > 1e-8) {
-    throw new RangeError("Bevel-gear pitch cones require a right-angle shaft pair, consistent cone distance, and b <= R/3.");
+      D1 <= 0 || D2 <= 0 || R <= 0 || b <= 0 ||
+      d1 <= 0 || d2 <= 0 || d1 >= Math.PI / 2 || d2 >= Math.PI / 2) {
+    throw new RangeError("Bevel-gear pitch geometry requires finite positive diameters, cone distance, face width, and acute pitch-cone angles.");
+  }
+  if (b > R / 3 + tolerance) {
+    throw new RangeError("Bevel-gear face width must satisfy b <= R/3.");
+  }
+  if (Math.abs(d1 + d2 - Math.PI / 2) > 1e-8) {
+    throw new RangeError("Bevel-gear pitch-cone angles must sum to a right-angle shaft pair.");
+  }
+  if (Math.abs(R - expectedR1) > tolerance || Math.abs(R - expectedR2) > tolerance) {
+    throw new RangeError("Bevel-gear cone distance must be consistent with both pitch diameters and pitch-cone angles.");
   }
 
   const inner = R - b;
