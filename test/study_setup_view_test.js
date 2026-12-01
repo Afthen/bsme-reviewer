@@ -59,3 +59,11 @@ test("Study setup exposes resume only when an interrupted session exists",t=>{
  renderStudySetupView(root,{resumeAvailable:true,onResume:()=>{resumed=true;}});
  root.children.find(x=>x.className==="study-resume-button").click();assert.equal(resumed,true);
 });
+
+test("Study setup publishes a numeric rounds change for preference persistence",t=>{
+ setupDom(t);const root=new FakeElement(),changes=[];
+ renderStudySetupView(root,{selectedActivityTypes:["problem"],initialRounds:1,onSelectionChange:x=>changes.push(x)});
+ const options=root.children.find(x=>x.className==="study-session-options"),select=options.children[1].children[0];
+ select.value="3";select.listeners.change();
+ assert.deepEqual(changes,[{rounds:3}]);
+});
