@@ -36,3 +36,8 @@ The current approved operating model is **hybrid organization + autonomous execu
 
 These documents establish the architecture's foundation; they do not claim that an automated dispatcher, persistent runtime, or agent-to-agent execution engine is already deployed.
 
+Additional continuity and execution contracts:
+
+- [Durable event and memory model](memory/event-and-memory-model.md) — provenance-preserving event history, layered memory, compaction, and retrieval.
+- [Agent execution lifecycle](execution/run-lifecycle.md) — run identity, state transitions, checkpoints, delegation, concurrency, budgets, and recovery.
+
