@@ -6,8 +6,27 @@
 
 import assert from "node:assert/strict";
 import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE } from "../src/core/dimensions.js";
+import { getRegisteredUnitReferences, getUnitAtomBag, unitToTex } from "../src/cas/units/index.js";
 
 // KaTeX must be installed: a missing module would silently turn every render check into a no-op.
+// Numerical oracle must account for the scale carried by unit symbols themselves.
+// For example, klb_f / (1000 lb_f) is numerically 1, not 0.001.
+const UNIT_TEX_SCALES = new Map();
+const AMBIGUOUS_UNIT_TEX = new Set();
+for (const reference of getRegisteredUnitReferences()) {
+  const bag = getUnitAtomBag(reference.unit, reference.dimension);
+  if (bag.kind === "point" || !Number.isFinite(bag.scale)) continue;
+  const tex = unitToTex(reference.unit, false, reference.dimension);
+  if (!tex) continue;
+  const prior = UNIT_TEX_SCALES.get(tex);
+  if (prior !== undefined && Math.abs(prior - bag.scale) > Math.max(1e-12, Math.abs(prior) * 1e-12)) {
+    UNIT_TEX_SCALES.delete(tex);
+    AMBIGUOUS_UNIT_TEX.add(tex);
+  } else if (!AMBIGUOUS_UNIT_TEX.has(tex)) {
+    UNIT_TEX_SCALES.set(tex, bag.scale);
+  }
+}
+
 const katexModule = await import("katex");
 const katex = katexModule.default || katexModule;
 assert.equal(typeof katex.renderToString, "function", "katex.renderToString is unavailable");
@@ -182,7 +201,9 @@ function evalLatexNode(tex, inTrigArg = false) {
     if (s.startsWith("\\cancel{", i)) {
       const grp = readBalancedGroup(s, i + 7);
       i = skipOptionalSubSuper(s, grp.nextIdx);
-      tokens.push({ type: "unit", val: 1, pureUnit: true });
+      const inner = evalLatexNode(grp.content, false);
+      if (!Number.isFinite(inner.val) || !inner.pureUnit) return fail();
+      tokens.push({ type: "unit", val: inner.val, pureUnit: true });
       continue;
     }
     if (s.startsWith("\\text{", i)) {
@@ -194,8 +215,10 @@ function evalLatexNode(tex, inTrigArg = false) {
         i = skipOptionalSubSuper(s, grp.nextIdx);
         tokens.push({ type: "unit", val: 0.01, pureUnit: true });
       } else {
-        i = skipOptionalSubSuper(s, grp.nextIdx);
-        tokens.push({ type: "unit", val: 1, pureUnit: true });
+        const atomEnd = skipOptionalSubSuper(s, grp.nextIdx);
+        const atomTex = s.slice(i, atomEnd);
+        i = atomEnd;
+        tokens.push({ type: "unit", val: UNIT_TEX_SCALES.get(atomTex) ?? 1, pureUnit: true });
       }
       continue;
     }
