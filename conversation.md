@@ -1514,3 +1514,12 @@ Continue the unified-study architecture design before the whole-app optimization
 ## Post-merge GitHub Pages deployment observed — 2026-12-01
 
 - Although `fetch_commit_workflow_runs` only returns PR-triggered runs, querying the repository Actions runs endpoint by branch exposed the main push deployment workflow for merge commit 65ef31c96ad8a2cb8124a5c7370ac8b0062f267f: run #46582742596 (Build & Deploy to GitHub Pages, run #212). Its build job is running `npm test`; artifact upload and Pages deployment follow. CI-030, CI-031, and CI-032 now all wait on this same post-merge deployment result.
+
+
+## QUEUE: SYNC — new tasks promoted and merged deployment reconciled — 2026-12-01
+
+- Processed both lines from `## User task inbox`; inbox is now empty and both requests are tracked without dropping scope:
+  - **CI-033 / exhaustive pressure-unit catalog** — READY. Inventory a comprehensive, source-backed engineering pressure-unit set (including torr, cmH₂O, inH₂O, atm, etc.), canonical definitions, aliases, exact reference/conversion conventions, registry/UI integration, and a finite acceptance boundary. Avoid an unsupported claim that every historical/local unit is covered.
+  - **CI-034 / mobile numeric-keyboard Enter behavior** — READY. Reproduce the reported Enter/Done-as-Tab behavior, trace shared focus/form event ownership, and verify Enter/Done versus Tab using real mobile browser interaction.
+- Reconciled merged work after checking run #46582742596 to terminal state: build `npm test`, Pages artifact upload, and deploy all succeeded. CI-027 (real-app browser testing), CI-030 (equation assessment isolation), CI-031 (changed-file selector), and CI-032 (composite Study bundle persistence) are now DONE on the board based on their exact-head checks plus the integrated main/Pages run.
+- This sync also exposed documentation-quality issues to correct before further implementation: README contains literal `\\n` sequences in its documentation table and invariant list; Architecture describes a separate Study problem snapshot but omits the new per-`bundleId` scenario identity/restore/fail-closed/cleanup contract. Canonical docs will be corrected directly on `main` after a full relevant-document reread, then re-read and checked against implementation.
