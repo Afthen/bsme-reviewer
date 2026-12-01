@@ -1444,3 +1444,10 @@ Continue the unified-study architecture design before the whole-app optimization
 ## Deferred quiz-bee source inventory — 2026-12-01
 
 - During the PR #125 verification wait, inventoried 33 PDFs under the read-only `pending-aggregates-quiz-bee` branch. The GitHub contents endpoint rejects PDF bytes because it only accepts UTF-8 text; direct raw-PDF web open was a cache miss, and the container cannot resolve outbound GitHub DNS. No PDF content was extracted and no changes were made to the source-only branch. CI-005 remains deferred until an approved PDF byte-access path is available.
+
+
+## Equation assessment result isolation merged — 2026-12-01
+
+- PR #125 merged as 1d2bd6d1a0879c346a3a52d542d2c394f90f7003 from exact head bcbcaaf668008863a00901ef7564ff3d676f28bf. Exact-head full audit passed: 917 tests, 0 failed; all 16 matrix shards and aggregate gate passed (#46579991320). The stale-branch targeted selector passed 464 tests, 0 failed (#46579726651). Actual Chromium browser passed desktop/mobile checks for no hidden output/prerequisite disclosure, distinct hypotheses counted separately, duplicate hypotheses idempotent, undo/continue, KaTeX rendering, no horizontal overflow, Study persistence, and startup benchmarks (#46579726699).
+- The core assessment boundary now returns categorical rejection data only. It does not return the correct unknown, unresolved-variable sets, or internal rejected dependency paths. The learner's own proposal remains available for feedback. Engineering Philosophy explicitly requires allow-list learner exercise projection and no hidden answer metadata in assessment results.
+- Post-merge status remains unavailable through the connector: no push workflow runs or combined commit statuses were exposed for 1d2bd6d1a0879c346a3a52d542d2c394f90f7003. Do not claim Pages deployment until directly verified.
