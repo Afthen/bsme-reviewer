@@ -112,12 +112,8 @@ function feedbackForAssessment(result, varsDb) {
   switch (result.reason) {
     case "prerequisites_not_known":
       return "This equation still contains multiple undetermined quantities. Identify its prerequisites before trying to isolate one quantity.";
-    case "no_unknown_to_isolate":
-      return "All quantities in this equation are already known. It would not determine anything new.";
     case "output_already_known":
       return `${variableLabel(result.targetVar, varsDb)} is already among the known quantities.`;
-    case "output_mismatch":
-      return "That quantity cannot be isolated using the current known quantities. Recheck which variables are given or have been determined by earlier steps.";
     case "not_target_relevant":
       return `This equation can determine ${variableLabel(result.targetVar, varsDb)}, but that quantity does not contribute to the requested target.`;
     case "not_isolatable":

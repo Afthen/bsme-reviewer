@@ -208,27 +208,25 @@ export function assessEquationChoice({
   }
 
   const known = new Set(frontier.knownVariables);
-  const unknownVariables = active.nodes.filter(variable => !known.has(variable));
-  if (unknownVariables.length === 0) {
-    return { valid: false, reason: "no_unknown_to_isolate", equationId, targetVar };
-  }
-  if (unknownVariables.length === 1 && unknownVariables[0] !== targetVar) {
-    return {
-      valid: false, reason: "output_mismatch", equationId, targetVar,
-      actualUnknownVariable: unknownVariables[0]
-    };
-  }
+  // A learner may propose any variable in the equation, but the assessment
+  // boundary must remain categorical: never return the unresolved set or a
+  // correct-output alias, because either would disclose answer data.
   if (known.has(targetVar)) {
     return {
       valid: false, reason: "output_already_known", equationId, targetVar,
       knownVariables: [...known]
     };
   }
+  const unknownVariables = active.nodes.filter(variable => !known.has(variable));
   if (unknownVariables.length > 1) {
-    return {
-      valid: false, reason: "prerequisites_not_known", equationId, targetVar,
-      unknownVariables, knownVariables: [...known]
-    };
+    // Keep the diagnosis categorical; the unresolved variable set contains
+    // the correct output and must never cross the assessment boundary.
+    return { valid: false, reason: "prerequisites_not_known", equationId, targetVar };
+  }
+  // targetVar was validated as a member of active.nodes and is not known, so
+  // exactly one unknown must be targetVar. Keep a non-revealing guard anyway.
+  if (unknownVariables.length !== 1 || unknownVariables[0] !== targetVar) {
+    return { valid: false, reason: "invalid_output_variable", equationId, targetVar };
   }
   if (!canIsolate(active.baseFormula, targetVar, varsDb)) {
     return { valid: false, reason: "not_isolatable", equationId, targetVar };
@@ -246,7 +244,9 @@ export function assessEquationChoice({
     varsDb
   });
   if (path.status !== "incomplete" && path.status !== "complete") {
-    return { valid: false, reason: path.reason || "invalid_path", equationId, targetVar, path };
+    // The path validator may contain unresolved-variable identities. Expose
+    // only its categorical reason across the learner assessment boundary.
+    return { valid: false, reason: path.reason || "invalid_path", equationId, targetVar };
   }
   return {
     valid: true,

@@ -216,28 +216,37 @@ describe("learner equation-choice assessment", () => {
     const result = assessEquationChoice({ ...base, equationId: "eq-y-product", targetVar: "y" });
     assert.equal(result.valid, false);
     assert.equal(result.reason, "prerequisites_not_known");
-    assert.deepEqual(result.unknownVariables, ["y", "x"]);
+    assert.equal(Object.hasOwn(result, "unknownVariables"), false);
+    assert.equal(Object.hasOwn(result, "actualUnknownVariable"), false);
+    assert.equal(Object.hasOwn(result, "knownVariables"), false);
   });
 
-  test("requires the learner to identify the actual unknown output", () => {
+  test("rejects an already-known output without returning the other unknown", () => {
     const result = assessEquationChoice({ ...base, equationId: "eq-x-sum", targetVar: "a" });
     assert.equal(result.valid, false);
-    assert.equal(result.reason, "output_mismatch");
-    assert.equal(result.actualUnknownVariable, "x");
-  });
-
-  test("rejects an equation with no unknown quantity", () => {
-    const result = assessEquationChoice({
-      givens: ["a", "b"], targets: ["x"], equationId: "known", targetVar: "a",
-      relations: [{ id: "known", nodes: ["a", "b"], baseFormula: "a = b" }]
-    });
-    assert.equal(result.reason, "no_unknown_to_isolate");
+    assert.equal(result.reason, "output_already_known");
+    assert.equal(result.targetVar, "a");
+    assert.equal(Object.hasOwn(result, "actualUnknownVariable"), false);
+    assert.equal(Object.hasOwn(result, "unknownVariables"), false);
   });
 
   test("rejects an applicable equation that cannot advance the requested target", () => {
     const result = assessEquationChoice({ ...base, equationId: "eq-z-sum", targetVar: "z" });
     assert.equal(result.valid, false);
     assert.equal(result.reason, "not_target_relevant");
+  });
+
+  test("rejected completed paths do not return internal path or variable details", () => {
+    const result = assessEquationChoice({
+      givens: ["a", "b", "c"], targets: ["y"],
+      selectedEquationIds: ["eq-z-sum", "eq-x-sum"],
+      equationId: "eq-y-product", targetVar: "y", relations
+    });
+    assert.equal(result.valid, false);
+    assert.equal(result.reason, "irrelevant_equation");
+    assert.equal(Object.hasOwn(result, "path"), false);
+    assert.equal(Object.hasOwn(result, "unknownVariables"), false);
+    assert.equal(Object.hasOwn(result, "actualUnknownVariable"), false);
   });
 
   test("accepts a downstream choice only after its prerequisite has been established", () => {
