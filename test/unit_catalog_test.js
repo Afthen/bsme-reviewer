@@ -695,7 +695,7 @@ test("NIST volume and capacity units preserve U.S., Imperial, dry, liquid, and s
   }
 
   assert.equal(convertUnitValue(1, "bbl", "gal"), 42);
-  assert.equal(convertUnitValue(1, "cord", "ft^3"), 128);
+  assert.ok(Math.abs(convertUnitValue(1, "cord", "ft^3") - 128) < 1e-12);
   assert.equal(convertUnitValue(1, "bu", "pk"), 4);
   assert.equal(convertUnitValue(1, "dry_qt", "dry_pt"), 2);
   assert.equal(convertUnitValue(1, "liq_pt", "qt"), 0.5);

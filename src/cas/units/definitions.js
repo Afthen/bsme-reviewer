@@ -148,6 +148,7 @@ const RAW_BASE_UNITS = {
   // NIST SP 811 Appendix B.9, Volume (includes Capacity); ambiguous U.S./Imperial
   // forms receive distinct symbols so the same bare token cannot silently change scale.
   "acre":           { baseScale: 4046.8726098742513, symbol: "acre", aliases: ["acre"], dimMap: { L: 2 } },
+  "hectare":        { baseScale: 10000, symbol: "ha", aliases: ["hectare"], dimMap: { L: 2 } },
   "acre_foot":      { baseScale: 1233.4892384681489, symbol: "acre_ft", aliases: ["acre_foot"], dimMap: { L: 3 } },
   "petroleum_barrel": { baseScale: 0.158987294928, symbol: "bbl", aliases: ["petroleum_barrel", "barrel_42_us_gal"], dimMap: { L: 3 } },
   "bushel_us":      { baseScale: 0.03523907016688, symbol: "bu", aliases: ["bushel_us"], dimMap: { L: 3 } },
@@ -313,9 +314,11 @@ const UNIT_FORM_PROFILES = Object.freeze([
     system: "SI",
     dimension: DIMENSIONS.AREA,
     units: Object.freeze([
-      { unit: "mm^2", tokens: 1 },
-      { unit: "cm^2", tokens: 1 },
-      { unit: "m^2", tokens: 1 }
+      { unit: "mm^2", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "cm^2", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "m^2", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "km^2", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "ha", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
     ])
   }),
   Object.freeze({
@@ -553,8 +556,10 @@ const UNIT_FORM_PROFILES = Object.freeze([
     system: "US",
     dimension: DIMENSIONS.AREA,
     units: Object.freeze([
-      { unit: "in^2", tokens: 1 },
-      { unit: "ft^2", tokens: 1 },
+      { unit: "in^2", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "ft^2", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "ftUS^2", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "mi^2", tokens: 1, roles: ["picker", "scale", "factor"] },
       { unit: "acre", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
   }),
