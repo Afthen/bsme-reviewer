@@ -18,7 +18,7 @@ export function renderStudyTopicTags(root, {
 } = {}) {
   if (!root) return;
   const validIds = new Set(manifest.map(item => item?.id).filter(Boolean));
-  const selected = new Set(selectedTopicIds.filter(id => validIds.has(id)));
+  const selected = new Set((Array.isArray(selectedTopicIds) ? selectedTopicIds : []).filter(id => validIds.has(id)));
   root.replaceChildren();
 
   const heading = make("div", "study-topic-tags-heading");
@@ -28,7 +28,7 @@ export function renderStudyTopicTags(root, {
   root.appendChild(heading);
 
   const description = make("p", "study-topic-tags-description",
-    "Choose the topics to include in your Study sessions.");
+    "Choose the topics to include in your next Study session.");
   root.appendChild(description);
 
   const tagButtons = new Map();
