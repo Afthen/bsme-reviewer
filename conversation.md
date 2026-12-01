@@ -1226,3 +1226,7 @@ Continue the unified-study architecture design before the whole-app optimization
 - PR #108 merged by squash as `fe777b699ebbe602e5f6108c66147798b62f3d16`; main now points to that commit.
 - Post-merge main workflows started: tests #46564610599, browser baseline #46564610312, Pages deployment #46564610589. These are being monitored; PR acceptance is already green, but post-merge confirmation remains outstanding.
 - Active-turn continuity rule remains in force: keep working after checkpoints, and check `TASKS.md` inbox at each resumed session and immediately after micro-tasks.
+
+
+- Post-merge verification completed on main commit `fe777b699ebbe602e5f6108c66147798b62f3d16`: full tests/matrix/audit #46564610599 passed; browser baseline #46564610312 passed; Pages build/deploy #46564610589 passed.
+- CI-023 follow-up adversarial review found that the linear-constraint default tolerance used `max(1, magnitude, abs(expected))*1e-10`, which is not scale-relative for sub-unit geometries. Corrected to scale from actual term magnitude/expected value with `Number.MIN_VALUE` as the zero-scale floor; added tiny-scale inconsistent/consistent equality regression. Updated PR #107 head `e6f5e74d3552b285669dc0ae02ef9442dc44de47`; targeted tests #46565018325 and browser #46565018263 are running. Do not treat the earlier green full suite at `aefd2b6` as proof for this updated head; run exact-head full verification before considering merge.
