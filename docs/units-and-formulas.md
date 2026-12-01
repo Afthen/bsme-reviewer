@@ -12,6 +12,48 @@ Register dimensions, atomic units, scales, aliases, prefixes, quantity kinds, an
 - Strict unit contracts describe both the required evaluation frame and the required answer unit.
 - Avoid hardcoded conversion factors in topic equations and unit-string conditionals.
 
+## Engineering-wide unit coverage
+
+The registry is an engineering-wide measurement system, not a list limited to the units currently used by BSME topic schemas. Its inventory must cover documented units used across mechanical/design, civil/structural, electrical/electronics, thermal/HVAC, fluid mechanics/hydraulics, power/energy, manufacturing/materials, chemical/process, instrumentation, and metrology engineering.
+
+### Authoritative coverage baseline
+
+1. **SI foundation:** cover all seven SI base quantities and units (length metre, mass kilogram, time second, electric current ampere, thermodynamic temperature kelvin, amount of substance mole, luminous intensity candela), all 22 SI derived units with special names and symbols, and the SI prefix rules. The current dimensional-vector model must be capable of representing all seven SI base dimensions; do not silently omit electric-current or luminous-intensity dimensions. Prefixes must be registered according to BIPM rules, not hardcoded one unit at a time.
+2. **Non-SI and customary engineering units:** use NIST SP 811 Appendix B.8 (alphabetical inventory) and Appendix B.9 (inventory grouped by kind of quantity) as the baseline for customary, legacy, and discipline-specific conversion forms. Include the engineering-relevant entries, even when NIST warns that a listed form is obsolete or not recommended; mark its status instead of silently treating it as preferred practice.
+3. **Discipline-specific additions:** include units used by the repository's topics and by engineering standards/handbooks for HVAC, fluids, thermal science, machine design, structures, electrical and magnetic engineering, optics/lighting, radiology, process engineering, and manufacturing. Each addition must carry a traceable source and a clear applicability boundary.
+
+NIST SP 811 Appendix B.9 explicitly organizes engineering-relevant forms under acceleration; angle; area and second moment of area; electricity and magnetism; energy and energy per area-time; force and force per length; heat (including heat transfer, heat capacity, heat flow, specific heat, thermal conductivity/diffusivity, insulance, resistance and resistivity); length; light; mass and moment of inertia; mass per area/length/time/volume; torque; permeability; power; pressure/stress; radiology; temperature and temperature interval; time; velocity; dynamic and kinematic viscosity; volume; and volume flow. This is the minimum cross-discipline audit checklist, not a pressure-only list.
+
+The SI named-unit baseline includes radian (rad), steradian (sr), hertz (Hz), newton (N), pascal (Pa), joule (J), watt (W), coulomb (C), volt (V), farad (F), ohm (Ω), siemens (S), weber (Wb), tesla (T), henry (H), degree Celsius (°C), lumen (lm), lux (lx), becquerel (Bq), gray (Gy), sievert (Sv), and katal (kat), in addition to the seven base units. Equal dimensional vectors do not imply interchangeable quantity kinds: examples include frequency versus radioactive activity, absorbed dose versus dose equivalent, plane angle versus cycle count, and absolute temperature versus temperature interval.
+
+### Inventory and registration contract
+
+Every supported form must be auditable by at least these fields: canonical name and symbol; accepted aliases; dimensional vector; quantity kind; conversion model; scale and offset or required context; valid prefix policy; picker/sampler/factor-label roles; source and reference condition; and status (preferred, accepted, legacy, obsolete, contextual, or lookup-only).
+
+Use the simplest correct representation:
+- Compose a unit from registered atoms when its scale and semantics are exactly determined by the unit algebra.
+- Register a dedicated atom when a distinct convention, scale, affine transform, quantity kind, or reference condition requires one.
+- Keep preferred/selectable forms explicit in the unit-form registry; algebraic convertibility alone does not make every compound expression a picker choice.
+- Every unit used by a topic schema, generated problem, answer contract, or engineering diagram must parse and resolve to the intended dimension and quantity kind, or be explicitly classified as a non-unit designation.
+
+### Conversion models and non-unit designations
+
+Do not force every engineering measurement into a constant multiplier. Support and distinguish:
+- linear scale conversions;
+- affine point conversions and separate interval conversions;
+- logarithmic conversions with an explicit reference quantity (for example, sound-pressure level);
+- contextual conversions requiring stated reference conditions (for example, standard/normal gas volumes, manometer columns, and material/fluid-dependent scales);
+- lookup-based engineering designations and empirical scales (for example, nominal pipe sizes, wire gauges, and material hardness scales).
+
+Gauge, absolute, and differential pressure are reference modes, not unit atoms. pH, decibel levels, specific-gravity indices, API gravity, hardness numbers, nominal sizes, and similar designations must not be treated as ordinary linear units. Where the application cannot yet execute a conversion model safely, retain the designation and metadata in its appropriate registry and reject unsupported generic conversion rather than inventing a factor.
+
+The inventory is considered complete only against the declared authoritative source set and the topic/discipline audit matrix. Do not claim to enumerate every undocumented local convention or every historical unit ever used; record exclusions and add new sourced families when an engineering use case reveals a gap.
+
+Sources:
+- BIPM, [The International System of Units, 9th edition, version 4.01 (June 2026)](https://www.bipm.org/en/si-brochure-9), for SI base units, derived units, and prefix rules.
+- NIST, [Guide to the SI, Appendix B.8 — Factors for Units Listed Alphabetically](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8).
+- NIST, [Guide to the SI, Appendix B.9 — Factors by Kind of Quantity or Field of Science](https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9).
+
 ## Pressure and stress unit coverage
 
 Pressure and stress share the force-per-area dimension in the unit engine. The registered catalog covers the SI pressure forms, the complete set of SI decimal prefixes, the US customary engineering forms already used by the topics, and every distinct pressure/stress unit listed in NIST SP 811 Appendix B.9. This is a finite, traceable engineering catalog; it is not a claim to include every historical or local manometer convention ever used.
