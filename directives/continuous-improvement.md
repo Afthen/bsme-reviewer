@@ -6,7 +6,7 @@ This directive governs autonomous agent-seat behavior across ChatGPT Project cha
 
 - The root README.md on ai/operating-system is the human-facing dashboard and entry point.
 - The ChatGPT Project is the user-operated workspace containing multiple named agent chats.
-- The configured AI control-plane issue repository is the canonical location for active assignments, discussions, inter-agent messages, checkpoints, findings, and handoffs.
+- The existing Afthen/bsme-reviewer repository Issues system is the canonical location for active assignments, discussions, inter-agent messages, checkpoints, findings, and handoffs. Every AI issue title begins with [AI]; issue #145 is the hub/index.
 - This branch remains the canonical location for stable operating policies, role definitions, schemas, decisions, and meta-development playbooks.
 - Product code, tests, and product-domain references remain on main and product implementation branches.
 
@@ -32,11 +32,11 @@ At every resumed agent session:
 5. After issue-hub cutover, post an ACK/STARTED comment to the assigned AI issue with seat ID, role ID, chat session, run ID, and objective. Before cutover, do not post an issue comment to the public product repository; follow the transitional continuity procedure in AGENTS.md and record durable task state/findings in TASKS.md and conversation.md as appropriate.
 6. Continue only within the explicit task and authority contract.
 
-Until the AI issue repository is provisioned, follow the transitional startup procedure in AGENTS.md and inspect TASKS.md plus the User task inbox in conversation.md. Process QUEUE: SYNC immediately after the current atomic micro-task.
+Use the assigned [AI] issue and linked dependencies as the primary task intake. During migration, also inspect TASKS.md plus the User task inbox in conversation.md and process QUEUE: SYNC immediately after the current atomic micro-task.
 
 ## Issue-first communication
 
-After cutover, use the assigned GitHub issue as the shared communication thread. Record meaningful progress, decisions proposed, requests, challenges, findings, verification results, checkpoints, and handoffs as structured comments. Link related issues and product PRs rather than duplicating their entire content.
+Use the assigned [AI] GitHub issue as the shared communication thread. Record meaningful progress, decisions proposed, requests, challenges, findings, verification results, checkpoints, and handoffs as structured comments. Link related issues and product PRs rather than duplicating their entire content.
 
 A status comment is not a handoff. A completed handoff includes:
 - objective and acceptance criteria;
@@ -74,13 +74,13 @@ Update README.md when operating state materially changes: issue-hub provisioning
 
 ## Cutover from legacy files
 
-Once the dedicated AI issue repository is available:
+As active legacy work is migrated into the existing-repository AI issue namespace:
 1. Migrate genuinely active tasks and workstreams into issue records.
 2. Ensure dependencies, owners, acceptance criteria, and source links are preserved.
 3. Preserve conversation.md as a historical archive; stop using it as a live inbox/archive.
 4. Retire TASKS.md as a live task board; retain a short pointer or move it to the historical archive if useful.
 5. Remove legacy-file reading requirements from onboarding.
-6. Update README dashboard and control-plane configuration with verified issue repository/Project links.
+6. Update README dashboard and control-plane configuration with verified links to the same-repository AI issue hub and any optional Project board.
 
 Do not claim cutover until every condition is verified. Never delete historical material just to make the new model look clean.
 
