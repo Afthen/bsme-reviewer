@@ -27,7 +27,7 @@ export function createBoilerProcessSpatialModel(system = {}) {
     {id:"air-label",type:"point",x:0,y:1},
     {id:"feedwater-label",type:"point",x:4,y:0},
     {id:"steam-label",type:"point",x:9,y:3.3},
-    {id:"flue-label",type:"point",x:4.5,y:8}
+    {id:"flue-label",type:"point",x:4.5,y:8},\n    {id:"equipment-center",type:"point",x:4.5,y:2.5}
   ];
   return createSpatialModel({
     id:"boiler-process-flow",
@@ -49,7 +49,7 @@ export function createBoilerProcessSpatialModel(system = {}) {
       {id:"water-name",type:"label",at:"feedwater-label",offset:[0,-20],text:"Feedwater",anchor:"middle"},
       {id:"steam-name",type:"label",at:"steam-label",offset:[8,8],text:steamLabel,anchor:"start"},
       {id:"flue-name",type:"label",at:"flue-label",offset:[10,0],text:"Flue gas",anchor:"start"},
-      {id:"equipment-name",type:"label",at:"fuel-label",offset:[180,-55],text:"Furnace / boiler",anchor:"middle",fontSize:15}
+      {id:"equipment-name",type:"label",at:"equipment-center",offset:[0,0],text:"Furnace / boiler",anchor:"middle",fontSize:15}
     ],
     note:"Conceptual process-flow schematic only; it does not represent internal boiler passes, pressure boundaries, control devices, or construction details."
   });

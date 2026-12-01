@@ -6,6 +6,8 @@ import { createShaftBearingSpanSpatialModel } from "../src/topics/machine_design
 import { createShaftRigidityDeflectionSystem } from "../src/topics/machine_design/shafting/rigidity_deflection/system.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
+import { createBoilerProcessSpatialModel } from "../src/topics/powerplant_design/steam_power_plants/boiler/diagram.js";
+import { createBoilerSystem } from "../src/topics/powerplant_design/steam_power_plants/boiler/system.js";
 
 test("spatial model validates referenced geometry and immutable source data",()=>{
   const input={id:"line",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
@@ -387,4 +389,31 @@ test("directed zero distance is rejected because its direction is undefined",()=
     entities:[{id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:0,y:0}],
     constraints:[{type:"distance",a:"a",b:"b",value:0,angle:Math.PI/2}]};
   assert.throws(()=>createSpatialModel(model),/directed distance requires nonzero length/);
+});
+
+test("boiler process schematic is a valid, connected, non-scale process topology", () => {
+  const system = createBoilerSystem({ sys: "SI" });
+  const model = createBoilerProcessSpatialModel(system);
+  assert.equal(validateSpatialModel(model), true);
+  assert.equal(model.id, "boiler-process-flow");
+  const ids = model.entities.map(entity => entity.id);
+  assert.equal(ids.length, new Set(ids).size, "all schematic entities have unique IDs");
+  const arrows = model.entities.filter(entity => entity.type === "arrow");
+  assert.deepEqual(arrows.map(entity => entity.id), [
+    "fuel-flow", "air-flow", "feedwater-flow", "steam-flow", "flue-flow"
+  ]);
+  assert.ok(model.entities.some(entity => entity.type === "label" && entity.text.includes("Steam")));
+  assert.ok(model.entities.some(entity => entity.type === "label" && entity.text.includes("Fuel")));
+  const bounds = getSpatialBounds(model);
+  assert.ok(bounds.width > 0 && bounds.height > 0);
+  const projected = projectSpatialModel(model, { width: 640, height: 360, padding: 24 });
+  assert.ok(projected.scale > 0);
+  assert.match(model.note, /Conceptual process-flow schematic/);
+});
+
+test("boiler schematic rejects corrupted physical state labels without corrupting topology", () => {
+  const model = createBoilerProcessSpatialModel({ m_f: NaN, m_flow: Infinity });
+  assert.equal(validateSpatialModel(model), true);
+  assert.ok(model.entities.some(entity => entity.id === "fuel-name" && entity.text === "Fuel"));
+  assert.ok(model.entities.some(entity => entity.id === "steam-name" && entity.text === "Steam"));
 });
