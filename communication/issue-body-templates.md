@@ -157,7 +157,7 @@ Reserved / prohibited:
 **Reporter agent ID:** [self-generated if not supplied]  
 **Priority:** [critical | high | normal | low]  
 **Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
-**Labels:** [ai:type/incident, ai:status/*, ai:role/*, ai:priority/*]  
+**Labels:** [ai:type/incident, ai:status/*, optional capability/provenance label, ai:priority/*]  
 **Native issue type:** [Incident]  
 **Workstream:** [workstream ID or none]  
 **Target SHA:** [exact SHA or not applicable]  
@@ -203,7 +203,7 @@ Reserved / prohibited:
 **Status:** proposed | active | waiting | blocked | done  
 **Priority:** [critical | high | normal | low]  
 **Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
-**Labels:** [ai:type/workstream, ai:status/*, ai:role/*, ai:priority/*]  
+**Labels:** [ai:type/workstream, ai:status/*, optional capability/provenance label, ai:priority/*]  
 **Native issue type:** [Workstream]  
 **Target SHA:** [exact SHA or not applicable]  
 **Last checkpoint:** [UTC timestamp or not yet checkpointed]  
@@ -227,4 +227,4 @@ Reserved / prohibited:
 
 ### Review cadence
 
-[When a human/orchestrator should inspect the workstream.]
+[When a human or any available agent should inspect the workstream.]
