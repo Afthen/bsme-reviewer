@@ -74,7 +74,7 @@ Every active node records status, owner, dependencies, acceptance evidence, risk
 - Keep integration and dependency-sensitive work serialized. Do not parallelize by creating conflicting edits to the same files.
 - While CI is running, advance an independent ready task; do not wait idle. Re-check the inbox after every completed microtask, even if CI is still running.
 
-For visual work, split domain-model invariants, topic-specific model adapters, rendering, and browser visual verification into distinct workstreams. The rendered screenshots—not source markup—are the high-level acceptance evidence.
+For visual work, split domain-model invariants, topic-specific model adapters, rendering, and browser visual verification into distinct workstreams. The rendered screenshots—not source markup—are the high-level acceptance evidence. **Verify both the isolated fixture and the real application itself.** Open the actual app, exercise the real user workflow that consumes the changed subsystem, generate representative and adversarial states through the app's normal data path, and capture/review the resulting desktop and mobile screenshots. Fixture-only screenshots, static mockups, SVG/source inspection, and automated DOM assertions are insufficient on their own. Check that the app is actually displaying the intended current state (not stale, fallback, or fixture-only content), and inspect layout, geometry, text, clipping, overflow, and interaction state in the rendered pixels. If a defect is found, fix the shared cause and repeat the app-level capture.
 
 ## Continuous improvement and branch isolation
 
