@@ -15,10 +15,9 @@ Keep this board short and scannable. Detailed design, investigation, and history
 _Empty — latest batch processed 2026-12-01._
 ## Priority order
 
-| 1e | CI-026 — Study mode and every activity-type refresh persistence audit | READY | User explicitly requested persistence across refresh. Audit Problems/MCQ/Study mode selection, Study setup selections, active queue/cursor, and in-progress problem/MCQ/equation/unit-conversion checkpoints; add browser-level reload regressions and fix root causes |
-
 | Priority | Task | Status | Current note |
 |---|---|---|---|
+| 1e | CI-026 — Study mode and every activity-type refresh persistence audit | READY | User explicitly requested persistence across refresh. Audit Problems/MCQ/Study mode selection, Study setup selections, active queue/cursor, and in-progress problem/MCQ/equation/unit-conversion checkpoints; add browser-level reload regressions and fix root causes |
 | 1 | CI-001 — Audit retained branches | DONE | [Audit](conversation.md#priority-ordered-branch-audit-refresh) |
 | 2 | CI-002 — Integration, repo audit, docs alignment | DONE | [Verification](conversation.md#priority-2-complete--post-merge-verification-green) |
 | 2a | CI-018 — Constraint-aware neatification | DONE | PRs #98/#99/#101 merged; final main CI #46525352865 and Pages #46525352898 passed |
