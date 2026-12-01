@@ -12,16 +12,16 @@ Before publishing an AI issue, populate every available structured field: assign
 **Hub:** #145  
 **Type:** task  
 **Status:** ready  
-**Owner seat:** [seat ID]  
-**Role:** [role ID]  
+**Contributors/claimants:** [agent IDs or unclaimed]  
+**Seat/role tags (optional):** [none or provenance tags]  
 **Workstream:** [workstream ID or none]  
 **Priority:** [critical | high | normal | low]  
-**Assignee:** [GitHub username; if shared account, use that account and keep seat ID explicit]  
-**Labels:** [ai:type/*, ai:status/*, ai:role/*, ai:priority/*]  
+**Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
+**Labels:** [ai:type/*, ai:status/*, optional capability labels, ai:priority/*]  
 **Native issue type:** [Task]  
 **Target SHA:** [exact SHA or not applicable]  
 **Last checkpoint:** [UTC timestamp or not yet checkpointed]  
-**Project fields:** [Status, Type, Priority, Owner seat, Role, Workstream, Target SHA, Last checkpoint]
+**Project fields:** [Status, Type, Priority, Contributors, optional capabilities, Workstream, Target SHA, Last checkpoint]
 
 ### Objective
 
@@ -71,12 +71,12 @@ Reserved / prohibited:
 **Title prefix:** [AI][DISCUSSION]  
 **Hub:** #145  
 **Type:** discussion  
-**Initiator seat:** [seat ID]  
+**Initiator agent ID:** [self-generated if not supplied]  
 **Status:** open  
 **Requested participants:** [seat IDs or roles]  
 **Priority:** [critical | high | normal | low]  
-**Assignee:** [GitHub username / discussion owner]  
-**Labels:** [ai:type/discussion, ai:status/*, ai:role/*, ai:priority/*]  
+**Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
+**Labels:** [ai:type/discussion, ai:status/*, optional capability/provenance label, ai:priority/*]  
 **Native issue type:** [Discussion]  
 **Workstream:** [workstream ID or none]  
 **Target SHA:** [exact SHA or not applicable]  
@@ -115,7 +115,7 @@ Reserved / prohibited:
 **Decision owner:** [authorized seat or user]  
 **Related workstream:** [ID or none]  
 **Priority:** [critical | high | normal | low]  
-**Assignee:** [GitHub username / decision owner]  
+**Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
 **Labels:** [ai:type/decision, ai:status/*, ai:role/*, ai:priority/*]  
 **Native issue type:** [Decision]  
 **Target SHA:** [exact SHA or not applicable]  
@@ -154,9 +154,9 @@ Reserved / prohibited:
 **Hub:** #145  
 **Type:** incident  
 **Severity:** [critical | high | normal | low]  
-**Reporter seat:** [seat ID]  
+**Reporter agent ID:** [self-generated if not supplied]  
 **Priority:** [critical | high | normal | low]  
-**Assignee:** [GitHub username / incident owner]  
+**Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
 **Labels:** [ai:type/incident, ai:status/*, ai:role/*, ai:priority/*]  
 **Native issue type:** [Incident]  
 **Workstream:** [workstream ID or none]  
@@ -199,10 +199,10 @@ Reserved / prohibited:
 **Title prefix:** [AI][WORKSTREAM]  
 **Hub:** #145  
 **Type:** workstream  
-**Owner seat:** [seat ID]  
+**Contributors/claimants:** [agent IDs or unclaimed]  
 **Status:** proposed | active | waiting | blocked | done  
 **Priority:** [critical | high | normal | low]  
-**Assignee:** [GitHub username / accountable coordinator]  
+**Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
 **Labels:** [ai:type/workstream, ai:status/*, ai:role/*, ai:priority/*]  
 **Native issue type:** [Workstream]  
 **Target SHA:** [exact SHA or not applicable]  
