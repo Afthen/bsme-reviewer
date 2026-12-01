@@ -105,14 +105,15 @@ export function getEquationSelectionFrontier({
     return {
       validPrefix: true,
       knownVariables: [...path.knownVariables],
-      requiredVariables: [...new Set(targets)],
+      requiredVariables: [...new Set(targetList)],
       availableEquationIds: [],
       lockedReasons: {}
     };
   }
 
+  const targetList = Array.isArray(targets) ? targets : (typeof targets === "string" && targets ? [targets] : []);
   const known = new Set(path.knownVariables);
-  const needed = new Set(Array.isArray(targets) ? targets : [targets]);
+  const needed = new Set(targetList);
   const relationList = Array.isArray(relations) ? relations : [];
   let changed = true;
   while (changed) {
