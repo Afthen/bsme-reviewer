@@ -73,6 +73,7 @@ const availableTestFiles = [
   "test/prefix_policy_test.js",
   "test/ctx_test.js",
   "test/reporter_test.js",
+  "test/spatial_model_test.js",
   "test/mcq_mastery_storage_test.js"
 ].filter(f => fs.existsSync(path.join(ROOT, f)));
 
