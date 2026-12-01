@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The GitHub Project board is the user-facing portfolio view over issues in the dedicated AI issue repository. It is a projection, not a separate source of truth. Issue bodies and comments own task contracts and durable communication.
+The optional GitHub Project board is a user-facing portfolio view over [AI]-prefixed issues in the existing Afthen/bsme-reviewer repository. It is a projection, not a separate source of truth. Issue bodies and comments own task contracts and durable communication. No board is currently configured or verified.
 
 ## Required fields
 
@@ -43,4 +43,4 @@ A status change is reflected in the issue itself and the Project view. Do not le
 
 ## Human dashboard relationship
 
-The README on ai/operating-system is the stable entry point and architectural map. The GitHub Project board is the live operational view after it is provisioned. The README should link to the board, not mirror every issue or claim live status.
+The README on ai/operating-system is the stable entry point and architectural map. If a GitHub Project board is later configured, it will be a view over [AI]-prefixed issues in this same repository. Until then, use the [AI issue search](https://github.com/Afthen/bsme-reviewer/issues?q=is%3Aissue+is%3Aopen+%5BAI%5D) and hub issue #145. Do not claim a board is live.
