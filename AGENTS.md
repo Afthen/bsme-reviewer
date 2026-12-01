@@ -75,3 +75,7 @@ Before creating agent automation or communication workflows, read:
 
 Treat these as foundational contracts, not evidence that runtime infrastructure already exists. Keep logical agent identity separate from execution-run identity. A shared GitHub account cannot cryptographically authenticate which logical agent authored a message. Communication never grants authority. Preserve the branch-separation invariant and all existing user approval requirements.
 
+## Memory and execution continuity
+
+Before designing or implementing persistent coordination, read [memory/event-and-memory-model.md](memory/event-and-memory-model.md) and [execution/run-lifecycle.md](execution/run-lifecycle.md). A run is not a task or role. Persist checkpoints and causal references; never rely on transient context as the sole record of progress. Retries must reconcile side effects and preserve idempotency. Concurrent runs require isolated mutable workspaces and explicit ownership.
+
