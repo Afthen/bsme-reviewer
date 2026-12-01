@@ -4,7 +4,7 @@ Keep this file short and scannable. Design details, investigations, decisions, a
 
 ## Current focus
 
-- **Meta-development ownership migration** — IN REVIEW · [PR #143](https://github.com/Afthen/bsme-reviewer/pull/143). Six repository-building guides were copied byte-for-byte into `ai/operating-system/playbooks/`; the corresponding meta-development docs and README links are removed on the product branch. Exact-head full CI run #46654010812 is in progress.
+- **Meta-development ownership migration** — COMPLETE · [PR #143](https://github.com/Afthen/bsme-reviewer/pull/143) merged as `00951ec1`. Six repository-building guides now live under `ai/operating-system/playbooks/`; their former product-branch copies and README developer-workflow links are removed. Exact-head full CI run #46654010812 passed (16/16 shards + remaining audit).
 - **CI-037 — Unified Study activity selector** — WAITING · [PR #137](https://github.com/Afthen/bsme-reviewer/pull/137). Exact-head full audit passed, but rendered app/persistence acceptance is blocked by the composite equation-path browser failure seen on main. Do not merge until the root cause is fixed and real-browser verification is green.
 - **CI-038 — Powerplant Design diagrams** — WAITING · [PR #138](https://github.com/Afthen/bsme-reviewer/pull/138). Exact-head full audit passed, but rendered-visual verification times out and browser persistence hits the same composite equation-path failure.
 - **Powerplant Design curriculum** — IN PROGRESS · prioritize Powerplant Design topics, process diagrams, and adversarial end-to-end study workflows. Machine Design work remains preserved, not active focus.
