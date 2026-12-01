@@ -303,3 +303,105 @@ input[type="checkbox"] {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Independent Study Mode scope: quiet selectable topic tags, not checkboxes. */
+.study-topic-selector {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-height: 15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.7rem 0.65rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background: var(--bg);
+}
+.study-topic-tags-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.study-topic-tags-heading h3 {
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.study-topic-tags-count {
+  color: var(--text-dim);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+.study-topic-tags-description {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+.study-topic-tag-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+.study-topic-tag-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.study-topic-tag-subject {
+  color: var(--text-dim);
+  font-size: 0.64rem;
+  font-weight: 650;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+.study-topic-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.study-topic-tag {
+  min-height: 1.8rem;
+  max-width: 100%;
+  padding: 0.22rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text-muted);
+  font-size: 0.67rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.study-topic-tag:hover {
+  border-color: var(--text-muted);
+  color: var(--text);
+}
+.study-topic-tag.is-selected {
+  border-color: var(--accent-math);
+  background: var(--accent-surface);
+  color: var(--text);
+}
+.study-topic-tag-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+.study-topic-tag-action {
+  padding: 0.12rem 0.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 0.66rem;
+  cursor: pointer;
+}
+.study-topic-tag-action:hover { color: var(--text); }
+@media (max-width: 768px) {
+  .study-topic-selector { max-height: 12rem; }
+  .study-topic-tag { min-height: 2rem; }
+}
