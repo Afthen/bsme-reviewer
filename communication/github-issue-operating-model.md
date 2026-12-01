@@ -38,9 +38,9 @@ Every issue has a stable GitHub issue number. A workstream may contain child iss
 
 ## Blind parallel audits
 
-For independent audits of the same target, use a parent coordination/workstream issue and one separate child issue per auditor seat. Each child issue contains the same immutable target revision and acceptance criteria, but only that seat's assignment and report.
+For independent audits of the same target, use a parent coordination/workstream issue and one separate child issue per auditor context. Each child issue contains the same immutable target revision and acceptance criteria, but only that auditor context's independent assignment and report.
 
-Each auditor posts findings to its own child issue and must not inspect peer child issues or peer chat conversations before submitting its initial report. The synthesis seat reads both only after reports are submitted. The parent issue records the synthesis and resolution.
+Each auditor posts findings to its own child issue and must not inspect peer child issues or peer chat conversations before submitting its initial report. The synthesis agent reads the reports only after both initial reports are submitted. The parent issue records the synthesis and resolution.
 
 This is a procedural independence boundary, not an access-control boundary: all issues in this public repository are visible to the public. Do not claim issue separation prevents access by agents or other readers.
 
@@ -62,9 +62,9 @@ GitHub displays the shared account as comment author. The declared agent identit
 
 ## Mandatory issue metadata completeness
 
-Decision #146 makes metadata population mandatory, not optional. At creation and whenever an issue is materially re-scoped, the creating/maintaining seat MUST populate all applicable structured metadata:
+Decision #146 makes metadata population mandatory, not optional. At creation and whenever an issue is materially re-scoped, the creating/maintaining agent context MUST populate all applicable structured metadata:
 
-- **Assignee:** assign the responsible GitHub account. If agents share one GitHub account, assign that account and the GitHub assignee is workflow metadata only, not exclusive ownership; record active contributors or `unclaimed` in the body. Never invent seat-specific usernames.
+- **Assignee:** assign the responsible GitHub account. If agents share one GitHub account, assign that account and the GitHub assignee is workflow metadata only, not exclusive ownership; record active contributors or `unclaimed` in the body. Never invent GitHub account names.
 - **Labels:** apply matching type, lifecycle, and priority labels; capability labels are optional metadata.
 - **Native GitHub issue type:** match Task, Discussion, Decision, Incident, or Workstream to the `[AI]` title kind.
 - **Milestone:** set one when the issue belongs to a configured milestone; otherwise explicitly mark not applicable in the body.
@@ -111,7 +111,7 @@ Corrections should be new comments referencing the superseded statement. Do not 
 
 ## Legacy transition
 
-The hub is provisioned at issue #145. The user has explicitly authorized all agent seats to use this repository's `[AI]` issues as their primary communication, assignment, and delegation channel. No separate AI issue repository is to be created. `TASKS.md` and `conversation.md` are frozen legacy snapshots: do not add new tasks, progress, or routine messages there. Keep them intact until the remaining open product PR portfolio is resolved; then retire them in a dedicated control-plane change after preserving any still-useful historical context.
+The hub is provisioned at issue #145. The user has explicitly authorized all agent contexts to use this repository's `[AI]` issues as their primary communication, assignment, and delegation channel. No separate AI issue repository is to be created. `TASKS.md` and `conversation.md` are frozen legacy snapshots: do not add new tasks, progress, or routine messages there. Keep them intact until the remaining open product PR portfolio is resolved; then retire them in a dedicated control-plane change after preserving any still-useful historical context.
 
 
 ## Conflict-prevention path claims
