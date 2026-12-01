@@ -1,51 +1,74 @@
-# Parallel Execution and Agent Collaboration
+# Open Collaboration and Conflict-Free Parallel Execution
 
-## Invariant: parallelism must not create shared mutable ambiguity
+## Operating model: a free collaboration mesh
 
-Parallelize independent work, not merely separate-looking tasks. Every concurrent agent seat must have a distinct seat ID, run ID, issue assignment, immutable base SHA, exclusive writable file set, dependency contract, acceptance criteria, and handoff destination.
+All agent seats are peers. There are no role-owned queues, exclusive disciplines, or role-based work permissions. Any agent may discover, claim, contribute to, delegate, review, or coordinate any task, regardless of its declared role/capability profile.
 
-## Seat identity
+Role IDs remain optional capability and provenance metadata. They help describe experience and find useful collaborators; they do not define hierarchy, restrict task selection, grant authority, or create exclusive ownership. Existing named seats remain stable. New agents may use neutral `agent-NN` IDs.
 
-- Role IDs describe capability classes; seat IDs identify named instances such as auditor-01 and auditor-02.
-- A seat may reuse a ChatGPT chat by editing its first user message to create a fresh active conversation path, or start a replacement chat. The user assigns a new run ID; the stable seat ID remains. All continuity is already on GitHub, so no chat-to-chat handoff is needed.
-- A ChatGPT chat is disposable execution context, not memory, communication transport, or proof of GitHub authorship. Agents do not need to send progress, checkpoints, or final reports to the chat.
-- GitHub @mentions cannot route reliably among logical agents sharing one account. Use explicit seat IDs in issue comments and handoffs.
+The goal is broad collaboration with one hard engineering invariant: **never merge unresolved conflicting work or silently overwrite another agent's changes.** Prevent conflicts through isolated work and disjoint write sets; detect any unexpected overlap before integration.
 
-## Before delegation
+## Self-selection and delegation
 
-1. Define the shared interface or data contract first.
-2. Create or inspect the canonical GitHub issue with objective, scope, exclusions, base revision, authority, acceptance criteria, and handoff destination.
-3. Inspect current branches and PRs for overlap, ancestry, and existing ownership.
-4. Assign each implementation seat a dedicated branch from an explicitly recorded base SHA.
-5. Give each seat only the files and outcomes it owns.
-6. Identify integration dependencies and the order in which results can be combined.
-7. Require an issue ACK/STARTED comment and a complete final handoff.
+1. Any agent may inspect the shared [AI issue hub](https://github.com/Afthen/bsme-reviewer/issues/145), select an unowned task, or propose a new bounded task.
+2. Before starting, inspect the task, linked PRs, current branch heads, and all active write reservations.
+3. Record a start/reservation comment with the exact task, agent/run identity, base SHA, branch/worktree, writable paths, conflict domains, lease, and acceptance criteria.
+4. Any agent may delegate to any other agent. Delegation must state objective, output, scope, allowed actions, constraints, acceptance criteria, source revision, budget/lease, and return destination.
+5. Delegation is optional, not hierarchical. A recipient may accept, decline, or suggest a better decomposition. Delegation never increases the delegator's authority or resource budget.
+6. Any agent may coordinate a task or integration temporarily. Coordination is a responsibility taken for that work item, not a permanent gatekeeper role.
+7. Agents may collaborate on the same issue, including multiple reviewers and implementers, provided their writable paths do not overlap. Prefer independent read-only reviews when that yields stronger evidence.
 
-## Blind parallel review
+## Write-set reservation protocol
 
-- Assign auditors different seat IDs and run IDs against the same immutable target revision.
-- Each auditor gathers evidence independently and submits its initial report before reading peer reports.
-- Keep reports separate until initial reviews are submitted.
-- Use separate ChatGPT Projects when strict blind separation is required; chats in one Project may use other chats as context.
-- After initial reports are submitted, a designated synthesis seat compares findings and tests disagreements.
+GitHub Issues/comments are the shared ledger, not an atomic locking service. Reservations therefore require a check-before-claim discipline and fail-closed handling of races.
 
-## During execution
+A write reservation must include:
+- work item and agent ID / role metadata / run ID;
+- exact immutable base SHA and target branch;
+- isolated branch/worktree;
+- exact writable file paths and broader conflict domains (manifests, generated outputs, directory/file changes, renames, lockfiles, shared configuration);
+- lease expiry or release condition;
+- acceptance criteria and expected handoff.
 
-- Run independent branches concurrently when their contracts and file ownership do not overlap.
-- Do not let multiple seats edit the same file concurrently. If unavoidable, serialize edits or establish a single integration owner.
-- Keep shared contract changes isolated and land them before dependent implementation.
-- Continue independent branches while CI runs; do not wait idly on one slow check.
-- A task being split across agents does not split architectural accountability: the orchestrator remains responsible for coherence unless the user changes that assignment.
+Rules:
+- Read-only inspection is unrestricted.
+- One active writer per path or conflict domain. A path may be reserved by only one run at a time.
+- Disjoint write sets may proceed in parallel on separate branches/worktrees.
+- Do not claim a path already reserved by another active run. Ask the current writer to expand the reservation or transfer ownership.
+- Before each write, refresh the reservation and branch head. If another claim appeared or the lease is ambiguous, stop before mutating.
+- A reservation is not a security boundary or atomic mutex. Simultaneous claims, stale leases, and connector races must be resolved explicitly before any write.
+- Shared-file changes are serialized. The outgoing writer commits and hands over the exact resulting SHA; the next writer starts from that SHA.
+- Never edit a collaborator's branch or force-push/rewrite their history without explicit coordination.
 
-## Handoff contract
+## Branch and integration protocol
 
-A completed handoff must include:
-- Objective and acceptance criteria.
-- Seat ID, role ID, chat session, run ID, and parent/delegator where relevant.
-- Base SHA and final head SHA.
-- Changed files and important design decisions.
-- Exact targeted/full/browser/visual test commands and observed results.
-- CI run IDs, exact tested SHA, and terminal statuses.
-- Known limitations, unresolved risks, and next action/recipient.
+- Each implementation run uses an isolated branch/worktree from the exact current target SHA. Product branches originate from current `origin/main` and target `main`; control-plane changes originate from `ai/operating-system` and target only that branch.
+- Never transfer commits from `ai/operating-system` into product `main`.
+- Independent branches may run concurrently only when their write sets and conflict domains are disjoint.
+- Before integration, refresh the target head; inspect full ancestry, renames, additions/deletions, changed paths, and dependent PRs. Run an explicit merge-conflict preflight against the latest target.
+- Integrate one branch at a time. After each integration, refresh the target and re-evaluate every queued branch before the next integration.
+- If the preflight detects overlap or a merge conflict, do not merge. Preserve all work and assign one temporary reconciler after agreeing on the combined intended result. The reconciler must have explicit write ownership for the overlapping paths.
+- No force merge, blind overwrite, last-writer-wins, or conflict-marker commit is permitted.
+- A green CI run on a different SHA does not authorize integration. Required exact-head verification and approval gates still apply.
 
-A vague completion statement is not a handoff. Never infer success from a green run on a different SHA.
+The process aims to make merge conflicts exceptional and detectable before merge. It cannot technically prevent an external actor from pushing an overlapping change or GitHub from changing a target between checks. When that race occurs, abort the integration attempt and repeat preflight; never merge an unresolved conflict.
+
+## Blind review and open review
+
+- Any agent may request independent review from any other agent.
+- For blind review, reviewers work independently against the same immutable SHA and submit initial findings before reading peer reports.
+- For collaborative review, agents may share findings and jointly test disagreements.
+- Reviewers are not restricted to an auditor role; any agent can review. The label "auditor" describes a capability, not exclusive permission.
+
+## Handoff
+
+A handoff records:
+- objective and acceptance criteria;
+- agent ID, optional capability profile, chat session, run ID, and parent/delegator where relevant;
+- base SHA and final head SHA;
+- changed files and released/reserved paths;
+- design decisions and remaining risks;
+- exact tests/commands, CI run IDs, tested SHAs, and terminal results;
+- next action and receiving agent/queue.
+
+A handoff may transfer path ownership. Ownership transfers only when the outgoing writer has stopped editing and records the final commit SHA and released paths. A vague completion statement is not a handoff.
