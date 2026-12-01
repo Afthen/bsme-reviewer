@@ -43,7 +43,7 @@ try{
       const opaqueDefaultPolygons=defaultPolygons.filter(p=>getComputedStyle(p).fill==="rgb(0, 0, 0)").length;
       return {figures:figures.length,warnings,clipped,overlappingLabels,duplicateMarkerIds,defaultPolygonCount:defaultPolygons.length,opaqueDefaultPolygons,denseLeaderCount,svgWidths:svgs.map(s=>s.getBoundingClientRect().width),horizontalOverflow:document.documentElement.scrollWidth>innerWidth,devicePixelRatio:devicePixelRatio};
     });
-    if(report.figures!==9)throw new Error(viewport.name+": expected 9 rendered diagrams, got "+report.figures);
+    if(report.figures!==11)throw new Error(viewport.name+": expected 11 rendered diagrams, got "+report.figures);
     if(report.warnings.length)throw new Error(viewport.name+": overlapping labels "+report.warnings.join(", "));
     if(report.clipped.length)throw new Error(viewport.name+": clipped labels "+report.clipped.join(", "));
     if(report.overlappingLabels.length)throw new Error(viewport.name+": actual text boxes overlap "+report.overlappingLabels.join(", "));
@@ -63,6 +63,7 @@ try{
     for(const scenario of [
       {name:"shaft",topicId:"shafting_rigidity_deflection",modelId:"shaft-bearing-span"},
       {name:"spur-gears",topicId:"spur_gears",modelId:"spur-gear-pitch-mesh"},
+      {name:"bevel-gears",topicId:"bevel_gears",modelId:"straight-bevel-gear-pitch-cones"},
       {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",modelId:"thick-walled-cylinder-section"}
     ]){
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
@@ -85,8 +86,14 @@ try{
           if(a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1)overlappingLabels.push(textNodes[i].textContent+"/"+textNodes[j].textContent);
         }
         const markerIds=[...svg.querySelectorAll("marker")].map(m=>m.id),duplicateMarkerIds=markerIds.filter((id,i)=>markerIds.indexOf(id)!==i);
+        const bevelPolygons=[...figure.querySelectorAll("polygon.spatial-bevel-cone, polygon.spatial-bevel-cone-secondary")].map(p=>({
+          className:p.getAttribute("class"),
+          fill:getComputedStyle(p).fill,
+          stroke:getComputedStyle(p).stroke
+        }));
         return {
           model:figure?.dataset.spatialModel,
+          bevelPolygons,
           title:document.querySelector("#p-title")?.textContent?.trim(),
           statement:document.querySelector("#p-statement")?.textContent?.trim(),
           width:svg?.getBoundingClientRect().width||0,
@@ -100,6 +107,10 @@ try{
         };
       });
       if(report.model!==scenario.modelId)throw new Error(viewport.name+"/"+scenario.name+": unexpected spatial model "+report.model);
+      if(scenario.name==="bevel-gears"&&(
+        report.bevelPolygons.length!==2||
+        report.bevelPolygons.some(p=>p.fill==="rgba(0, 0, 0, 0)"||p.stroke==="none"||p.fill==="rgb(0, 0, 0)")
+      ))throw new Error(viewport.name+"/bevel-gears: pitch-cone polygons are not visibly styled "+JSON.stringify(report.bevelPolygons));
       if(!report.title||!report.statement)throw new Error(viewport.name+"/"+scenario.name+": generated problem content is missing.");
       if(report.width<(viewport.name==="mobile"?260:300))throw new Error(viewport.name+"/"+scenario.name+": diagram is too narrow.");
       if(report.warnings.length)throw new Error(viewport.name+"/"+scenario.name+": overlapping labels "+report.warnings.join(", "));
