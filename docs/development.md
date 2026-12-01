@@ -30,6 +30,21 @@ Open http://localhost:8000.
 
 Generated registries are derived files. Edit source topic leaves or MCQ sets, then regenerate.
 
+### Real-app browser interaction testing
+
+Use Playwright with Chromium to exercise the actual application page and its real controls—not only isolated DOM fixtures. The browser workflow covers app-mode changes, Study setup, generated problem solving, equation identification, MCQ, unit conversion, refresh/resume, and the problem unit-converter overlay.
+
+Local setup and execution (Node.js 24 required):
+```sh
+npm ci
+npm install --no-save --no-package-lock playwright@1.56.1
+npx playwright install chromium
+node scripts/verify_equation_selection_browser.js
+node scripts/verify_study_persistence_browser.js
+```
+
+Each script starts its own local static server and launches Chromium. The Playwright suite should be extended whenever a learner-facing interaction or state transition changes; test the actual click path, visible state, refresh/recovery, and desktop/mobile behavior where relevant.
+
 ### Equation-identification UI verification
 
 Treat equation identification as a learner-owned decision, not a DAG gate that reveals the only valid next button. Keep eligible candidates selectable; assess an explicit equation/output-variable proposal and explain missing prerequisites, redundancy, output mismatch, and target irrelevance. Exercise KaTeX fallback, malformed expressions, multiple targets, branching/convergent dependencies, alternate paths, persisted partial selections, and narrow mobile layouts.
