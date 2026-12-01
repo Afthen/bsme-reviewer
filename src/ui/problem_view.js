@@ -495,26 +495,23 @@ function creditInferredPrerequisites(step, activeProblem, relations, topicScope)
     ...(activeProblem.solution || []).filter(item => item.isAnswered).map(item => item.targetVar)
   ]);
   known.delete(step.targetVar);
-  const independentDerivation = findLearnerAvailableDerivation({
+  const inferredAncestors = getInferablePrerequisiteChain({
     step,
+    allSteps: activeProblem.allSteps || activeProblem.solution,
     knownVariables: known,
     relations,
     varsDb: activeProblem.varsDb,
     system: activeProblem.system
   });
-  if (independentDerivation) return [];
+  if (!inferredAncestors.length) return [];
 
-  const inferredParent = getSingleUnansweredParentStep(
-    step,
-    activeProblem.allSteps || activeProblem.solution,
-    known
+  const visibleByIndex = new Map(
+    activeProblem.solution.filter(item => !item.isFaded).map(item => [item.stepIdx, item])
   );
-  if (!inferredParent) return [];
-  const visibleByTarget = new Map(
-    activeProblem.solution.filter(item => !item.isFaded).map(item => [item.targetVar, item])
-  );
-  const inferredStep = visibleByTarget.get(inferredParent.targetVar);
-  const inferred = inferredStep && !inferredStep.isAnswered ? [inferredStep] : [];
+  const inferred = inferredAncestors
+    .map(ancestor => visibleByIndex.get(ancestor.stepIdx))
+    .filter(item => item && !item.isAnswered);
+
   for (const ancestor of inferred) {
     ancestor.isAnswered = true;
     ancestor.isInferred = true;
