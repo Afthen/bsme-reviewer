@@ -454,7 +454,7 @@ export function assertDerivationMatchesAnswer(derivLatex, expectedVal, ctx = "",
     `Derivation evaluates to ${evaluated}, boxed is ${boxedVal} (${ctx}):\n${numTex}`
   );
 
-  // If the row above the conversion row is itself a numeric formula row, verify it feeds the conversion row accurately.
+  // Compare the preceding formula with the complete conversion expression; the leading value is pre-conversion.
   if (rows.length >= 3) {
     const prevRow = rows[rows.length - 3];
     const prevAmp = prevRow.indexOf("&=");
@@ -465,8 +465,8 @@ export function assertDerivationMatchesAnswer(derivLatex, expectedVal, ctx = "",
       assert.ok(Number.isFinite(leadVal), `Expected numeric lead in conversion row (${ctx}): ${numTex}`);
       const prevTol = Math.max(Math.abs(prevEval) * ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE);
       assert.ok(
-        Math.abs(prevEval - leadVal) <= prevTol,
-        `Formula row evaluated to ${prevEval}, but conversion row starts with ${leadVal} (${ctx}):\n${prevTex}`
+        Math.abs(prevEval - evaluated) <= prevTol,
+        `Formula row evaluated to ${prevEval}, but the complete conversion row evaluates to ${evaluated} (${ctx}):\n${prevTex}`
       );
     }
   }
