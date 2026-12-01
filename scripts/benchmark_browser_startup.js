@@ -200,16 +200,24 @@ async function measureInteractions(browser, device) {
     });
     const page = await context.newPage();
     const pageErrors = [];
+    const consoleErrors = [];
+    const failedRequests = [];
+    const httpErrors = [];
     page.on("pageerror", error => pageErrors.push(error.stack || error.message));
+    page.on("console", message => {
+      if (message.type() === "error") consoleErrors.push(message.text());
+    });
+    page.on("requestfailed", request => {
+      failedRequests.push({ url: request.url(), error: request.failure()?.errorText || "unknown" });
+    });
+    page.on("response", response => {
+      if (response.status() >= 400) httpErrors.push({ url: response.url(), status: response.status() });
+    });
+    const client = await context.newCDPSession(page);
+    await client.send("Emulation.setCPUThrottlingRate", { rate: CPU_THROTTLE });
     await page.addInitScript(() => {
       localStorage.setItem("bsme.selectedTopicIds", JSON.stringify(["shafting_rigidity_deflection"]));
       localStorage.setItem("bsme.appMode", "study");
-      window.__bsmeInteractionLongTasks = [];
-      try {
-        new PerformanceObserver(list => {
-          for (const entry of list.getEntries()) window.__bsmeInteractionLongTasks.push(entry.duration);
-        }).observe({ type: "longtask", buffered: true });
-      } catch {}
     });
     await page.goto(URL, { waitUntil: "load", timeout: 60000 });
     await page.waitForFunction(
@@ -217,6 +225,14 @@ async function measureInteractions(browser, device) {
       null,
       { timeout: 60000 }
     );
+    await page.evaluate(() => {
+      window.__bsmeInteractionLongTasks = [];
+      try {
+        new PerformanceObserver(list => {
+          for (const entry of list.getEntries()) window.__bsmeInteractionLongTasks.push(entry.duration);
+        }).observe({ type: "longtask" });
+      } catch {}
+    });
 
     const measure = async (action, ready) => {
       const start = await page.evaluate(() => performance.now());
@@ -236,7 +252,7 @@ async function measureInteractions(browser, device) {
     );
 
     const answerInput = page.locator("#p-solution-flow .step-ans-input").first();
-    await answerInput.fill("0");
+    await answerInput.fill("1e100");
     const answerSubmissionMs = await measure(
       () => answerInput.press("Enter"),
       () => page.waitForFunction(() => {
@@ -305,8 +321,8 @@ async function measureInteractions(browser, device) {
     );
 
     const longTasks = await page.evaluate(() => window.__bsmeInteractionLongTasks || []);
-    if (pageErrors.length) {
-      throw new Error(`Interaction benchmark browser errors on ${device.name}, iteration ${iteration + 1}: ${pageErrors.join("; ")}`);
+    if (pageErrors.length || consoleErrors.length || failedRequests.length || httpErrors.length) {
+      throw new Error(`Interaction benchmark browser errors on ${device.name}, iteration ${iteration + 1}: ${JSON.stringify({ pageErrors, consoleErrors, failedRequests, httpErrors })}`);
     }
     runs.push({
       iteration: iteration + 1,
