@@ -31,6 +31,72 @@ test("Every registered base unit lands in exactly one category", () => {
   for (const key of Object.keys(BASE_UNITS)) assert.equal(seen.get(key), 1, `${key} must appear once`);
 });
 
+test("Pressure catalog covers SI prefixes and source-defined engineering pressure standards", () => {
+  const prefixes = [
+    ["q", 1e-30], ["r", 1e-27], ["y", 1e-24], ["z", 1e-21], ["a", 1e-18],
+    ["f", 1e-15], ["p", 1e-12], ["n", 1e-9], ["u", 1e-6], ["m", 1e-3],
+    ["c", 1e-2], ["d", 1e-1], ["da", 1e1], ["h", 1e2], ["k", 1e3],
+    ["M", 1e6], ["G", 1e9], ["T", 1e12], ["P", 1e15], ["E", 1e18],
+    ["Z", 1e21], ["Y", 1e24], ["R", 1e27], ["Q", 1e30]
+  ];
+  for (const [prefix, scale] of prefixes) {
+    const unit = `${prefix}Pa`;
+    assert.ok(Math.abs(getUnitAtomBag(unit).scale - scale) <= Math.abs(scale) * 1e-12,
+      `${unit} must carry SI scale ${scale}`);
+    assert.ok(isRegisteredUnitChoice(unit), `${unit} must be a registered choice`);
+  }
+
+  const references = {
+    atm: 101325,
+    at: 98066.5,
+    Torr: 101325 / 760,
+    mmHg: 133.3224,
+    cmHg_0C: 1333.22,
+    cmHg: 1333.224,
+    ftHg: 40636.66,
+    inHg_32F: 3386.38,
+    inHg_60F: 3376.85,
+    inHg: 3386.389,
+    mmH2O_4C: 9.80638,
+    mmH2O: 9.80665,
+    cmH2O_4C: 98.0638,
+    cmH2O: 98.0665,
+    inH2O_39_2F: 249.082,
+    inH2O_60F: 248.84,
+    inH2O: 249.0889,
+    ftH2O_39_2F: 2988.98,
+    ftH2O: 2989.067,
+    mH2O: 9806.65
+  };
+  for (const [unit, pascals] of Object.entries(references)) {
+    const bag = getUnitAtomBag(unit);
+    assert.equal(bag.isUnknown, false, `${unit} must parse`);
+    assert.ok(Math.abs(bag.scale - pascals) <= Math.max(Math.abs(pascals) * 1e-12, 1e-14),
+      `${unit} scale ${bag.scale} != ${pascals} Pa`);
+    assert.ok(isRegisteredUnitChoice(unit), `${unit} must be selectable`);
+    const roundTrip = convertUnitValue(convertUnitValue(1, unit, "Pa"), "Pa", unit);
+    assert.ok(Math.abs(roundTrip - 1) <= 1e-10, `${unit} round trip drifted: ${roundTrip}`);
+  }
+
+  assert.ok(Math.abs(convertUnitValue(1, "dyn/cm^2", "Pa") - 0.1) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "pdl/ft^2", "Pa") - 1.488164) < 1e-6);
+  assert.ok(Math.abs(convertUnitValue(1, "kgf/cm^2", "Pa") - 98066.5) < 1e-8);
+  assert.ok(Math.abs(convertUnitValue(1, "kp/mm^2", "Pa") - 9806650) < 1e-6);
+  assert.ok(Math.abs(convertUnitValue(1, "gf/cm^2", "Pa") - 98.0665) < 1e-8);
+  assert.ok(Math.abs(convertUnitValue(1, "hPa", "Pa") - 100) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "daPa", "Pa") - 10) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "mbar", "Pa") - 100) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "millibar", "Pa") - 100) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "hectopascal", "Pa") - 100) < 1e-12);
+
+  const pressure = getCategories().find(category => category.label === "Pressure");
+  assert.ok(pressure);
+  for (const unit of [...Object.keys(references), "dyn/cm^2", "pdl/ft^2", "kgf/cm^2", "kgf/m^2", "kgf/mm^2", "kp/cm^2", "kp/mm^2", "gf/cm^2"]) {
+    assert.ok(pressure.entries.some(entry => entry.unit === unit), `${unit} missing from pressure picker`);
+  }
+});
+
+
 test("Every entry resolves, matches its category dimensions, and every offered prefix parses", () => {
   for (const c of cats) {
     for (const e of c.entries) {
