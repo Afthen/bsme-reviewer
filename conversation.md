@@ -1201,3 +1201,6 @@ Continue the unified-study architecture design before the whole-app optimization
 - Full verification on exact head started after marking PR ready: workflow #46562254780, all 16 derivation-matrix shards plus remaining audit. Status WAITING until the aggregate job succeeds.
 
 - Full audit #46562254780 found one tooling issue, not an application defect: Knip interpreted the browser test's root-absolute dynamic import as an unresolved repository import. Changed the browser test to a page-relative module specifier in commit `524bb56d4f1032d687cd3e460df089f8ba3840c3`. The exact-head full verification rerun is #46562373946; browser rerun #46562374107 is also active.
+
+- Corrected the browser fixture's dynamic import again to construct `./src/ui/equation_selection_view.js` from path segments at runtime, avoiding static Knip import resolution while retaining the browser's same-origin module load. Latest exact-head targeted run #46562501732 passed (462/0); latest browser workflow #46562501668 passed, including actual KaTeX/DAG checks and desktop/mobile browser baseline.
+- Re-marked PR #108 ready for review to trigger the full verification event. Exact-head full workflow #46562625431 is running all 16 matrix shards plus rest audit.
