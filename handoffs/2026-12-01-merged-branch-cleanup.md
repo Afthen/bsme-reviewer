@@ -94,6 +94,13 @@ Also preserve:
 - `pending-aggregates-quiz-bee` (read-only source archive)
 - Every branch referenced by an open PR, including stacked bases.
 
-## Execution limitation
+## Automation handoff
 
-The connected GitHub tools available in this session expose branch listing, creation, and ref updates, but no branch-ref deletion action. No branches were deleted. Use this verified inventory for the GitHub branch cleanup UI or a GitHub credentialed environment that supports deleting refs. Do not simulate deletion by moving a branch ref.
+The manual inventory remains a point-in-time record, not a deletion command. The native GitHub Actions implementation is now proposed in [PR #144](https://github.com/Afthen/bsme-reviewer/pull/144).
+
+- Workflow: `.github/workflows/merged-branch-cleanup.yml`.
+- Planner/executor: `scripts/merged_branch_cleanup.js`.
+- Local adversarial suite: `test/merged_branch_cleanup_test.js` (13/13 passed, including a real bare-remote stale-lease test).
+- After PR #144 is merged, same-repository PR merges into `main` trigger cleanup for only that source branch. A Monday 03:17 UTC scheduled run sweeps all currently safe candidates. Manual dispatch previews by default and requires `dry_run=false` to delete.
+- The workflow recomputes merged-PR integration, exact tip equality, stacked-PR ancestry, open PR dependencies, and protection status. It uses an exact-SHA Git `--force-with-lease` deletion.
+- No branch was deleted during implementation. Do not merge PR #144 until exact-head full verification is green and the repository Actions token setting permits `contents: write`.

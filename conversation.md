@@ -1764,3 +1764,15 @@ Continue the unified-study architecture design before the whole-app optimization
 - Recovery must inspect the last checkpoint and reconcile potentially completed side effects before retrying. Concurrent runs require isolated mutable workspaces and explicit ownership. Delegation budgets are bounded and inherited.
 - Next architecture layer: machine-validatable schemas for messages/events and a canonical task/workstream state model. Then design dispatcher reconciliation and autonomous scheduling. Still no runtime automation has been deployed.
 
+
+
+## Merged Branch Cleanup GitHub Action — 2026-12-01
+
+- User approved implementing the merged-branch cleanup as native GitHub Actions automation.
+- Implemented product changes on `chore/merged-branch-cleanup-action`, PR [#144](https://github.com/Afthen/bsme-reviewer/pull/144), targeting `main`.
+- Workflow: `.github/workflows/merged-branch-cleanup.yml`. Planner/executor: `scripts/merged_branch_cleanup.js`. Regression suite: `test/merged_branch_cleanup_test.js`, added to the canonical test runner and targeted CI mapping.
+- Triggers: same-repository PR merged into `main` (only that source branch), weekly Monday 03:17 UTC (11:17 AM Manila time) full sweep, and manual workflow dispatch. Manual dispatch defaults to preview; `dry_run=false` is required to delete.
+- Safety: exact branch-tip/merged-PR-head match; no open PR head/base dependency; branch protection checked; permanent reserved branches; stacked branches require GitHub compare evidence that each child merge commit is contained in its parent's final head and the chain reaches `main`; state and open dependencies are refreshed immediately before deletion.
+- Deletion uses `git push --force-with-lease` with the exact inspected SHA. A local bare-remote test proved a stale lease is rejected and an exact current-tip lease succeeds.
+- Local checks: `node --check scripts/merged_branch_cleanup.js` passed; focused Node test run passed 13/13. Full CI is pending on PR #144. No branch refs were deleted.
+- Canonical operating policy was updated in `playbooks/development.md` on this AI control-plane branch. The workflow and executable code remain on `main` via PR #144, preserving the branch-separation invariant.

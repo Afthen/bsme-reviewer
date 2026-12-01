@@ -133,5 +133,18 @@ Common scopes: `core`, `ui`, `topic:<name>`, `mcq`, `mastery`.
 
 ## Merged-branch cleanup
 
-After merging, prune the source branch when the merge is confirmed on the intended target and no open PR or stacked branch depends on it. Confirm actual merge target and ancestry first; closed PR status alone does not authorize deletion. Retain protected archive/handout and designated long-lived branches. If ref deletion is unavailable through connected tooling, report the exact safe-to-delete branch list for manual cleanup.
+The executable cleanup workflow and planner live on `main`; this section is the canonical policy for operating them.
 
+- Do not rely on GitHub's broad automatic-delete-head-branches setting. It does not enforce this repository's stacked-PR dependency checks.
+- The executable workflow is `.github/workflows/merged-branch-cleanup.yml`, implemented by `scripts/merged_branch_cleanup.js`.
+- A same-repository PR merged into `main` triggers an immediate run scoped to that PR's source branch. Unmerged PRs and fork-source merge events do not trigger deletion.
+- A scheduled sweep runs every Monday at 03:17 UTC (11:17 AM Asia/Manila). It considers all eligible historical branches, including stacked child branches whose full merge chain has since reached `main`.
+- Manual workflow dispatch defaults to `dry_run=true`. Inspect the Actions job summary first; choose `dry_run=false` only to execute the deletion.
+- A branch is eligible only when its current remote tip exactly matches the head SHA of a successfully merged PR from this repository, the PR's target is verified as integrated into the default branch, no open PR uses the branch as either head or base, and GitHub does not report the branch as protected.
+- For a stacked PR, every child-to-parent link must be proven by GitHub's commit comparison: the child's merge commit must be contained in the parent PR's final head, and that parent PR must subsequently be merged along a chain that reaches `main`. Missing or ambiguous evidence fails closed.
+- Reserved branches are `main`, `ai/operating-system`, `conversation/continuous-improvement`, and `pending-aggregates-quiz-bee`. All `ai/*` branches are retained.
+- Before deletion, the workflow refreshes the branch tip/protection state and rechecks open PR dependencies. It deletes only with Git's exact-SHA lease:
+  `git push --force-with-lease=refs/heads/<branch>:<expected-sha> origin :refs/heads/<branch>`.
+  A moved ref is rejected by Git; branch-protection or repository-rule rejections are reported as skipped. Never replace this with an unconditional ref deletion.
+- The workflow requires `contents: write` and `pull-requests: read`. Repository Actions settings must permit a read/write `GITHUB_TOKEN`; if they do not, the workflow must fail visibly rather than introducing a personal access token.
+- Keep cleanup idempotent. No PR closure status alone authorizes deletion, and no branch should be deleted while an open PR depends on it.
