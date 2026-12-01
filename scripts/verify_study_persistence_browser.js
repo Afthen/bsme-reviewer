@@ -28,8 +28,11 @@ async function waitForApp(page) {
   );
 }
 
-async function createStudyPage() {
-  const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+async function createStudyPage({ mobile = false } = {}) {
+  const context = await browser.newContext({
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1365, height: 900 },
+    ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {})
+  });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.stack || error.message));
@@ -542,6 +545,69 @@ try {
       throw new Error(`Unit-conversion checkpoint did not survive refresh: ${JSON.stringify({ restoredAnswer, errors })}`);
     }
     console.log(JSON.stringify({ check: "unit-conversion-refresh", restoredAnswer }));
+    await context.close();
+  }
+
+  // Mobile numeric-keyboard action must submit the active answer, not advance focus.
+  {
+    const { context, page, errors } = await createStudyPage({ mobile: true });
+    await page.locator('#app-mode-switch [data-mode="problems"]').click();
+    await page.locator("#btn-generate-next").click();
+    await page.waitForFunction(
+      () => document.querySelector("#p-solution-flow .step-ans-input"),
+      null,
+      { timeout: 60000 }
+    );
+    const answer = page.locator("#p-solution-flow .step-ans-input").first();
+    const enterHint = await answer.getAttribute("enterkeyhint");
+    if (enterHint !== "done") throw new Error(`Problem answer keyboard hint should be done, received ${enterHint}`);
+    await answer.fill("1e100");
+    await answer.press("Enter");
+    await page.waitForFunction(
+      () => {
+        const input = document.querySelector("#p-solution-flow .step-ans-input");
+        return input?.classList.contains("state-wrong") || input?.classList.contains("state-partial");
+      },
+      null,
+      { timeout: 30000 }
+    );
+    const submittedAndFocused = await answer.evaluate(input =>
+      document.activeElement === input &&
+      (input.classList.contains("state-wrong") || input.classList.contains("state-partial"))
+    );
+    if (!submittedAndFocused || errors.length) {
+      throw new Error(`Mobile Enter did not commit the answer in place: ${JSON.stringify({ submittedAndFocused, errors })}`);
+    }
+    await answer.press("Tab");
+    const tabMovedFocus = await answer.evaluate(input => document.activeElement !== input);
+    if (!tabMovedFocus) throw new Error("Tab must retain its normal focus-navigation behavior after Enter submission.");
+    console.log(JSON.stringify({ check: "mobile-problem-enter-submit", enterHint, tabMovedFocus }));
+    await context.close();
+  }
+
+  // The unit-conversion form must use the same Done keyboard affordance while preserving Tab.
+  {
+    const { context, page, errors } = await createStudyPage({ mobile: true });
+    await startRecipe(page, "unit-conversion");
+    const answer = page.locator("#view-study .unit-conversion-answer-input");
+    await answer.waitFor({ state: "visible", timeout: 60000 });
+    const enterHint = await answer.getAttribute("enterkeyhint");
+    if (enterHint !== "done") throw new Error(`Unit-conversion keyboard hint should be done, received ${enterHint}`);
+    await answer.fill("123456789");
+    await answer.press("Enter");
+    await page.waitForFunction(
+      () => document.querySelector("#view-study .unit-conversion-feedback")?.textContent.includes("Not quite"),
+      null,
+      { timeout: 30000 }
+    );
+    const submittedAndFocused = await answer.evaluate(input => document.activeElement === input);
+    if (!submittedAndFocused || errors.length) {
+      throw new Error(`Mobile unit-conversion Enter did not submit in place: ${JSON.stringify({ submittedAndFocused, errors })}`);
+    }
+    await answer.press("Tab");
+    const checkFocused = await page.locator("#view-study .unit-conversion-check").evaluate(button => document.activeElement === button);
+    if (!checkFocused) throw new Error("Tab should move from the unit answer to its Check answer button.");
+    console.log(JSON.stringify({ check: "mobile-unit-conversion-enter-submit", enterHint, tabMovesToCheck: checkFocused }));
     await context.close();
   }
 } finally {

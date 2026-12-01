@@ -150,8 +150,11 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
       notifyProblemSessionChanged();
     });
 
+    input.enterKeyHint = "done";
     input.addEventListener("keydown", e => {
-      if (e.key === "Enter") checkStepAnswer(idx, input, activeProblem, relations, equations);
+      if (e.isComposing || (e.key !== "Enter" && e.key !== "NumpadEnter")) return;
+      e.preventDefault();
+      checkStepAnswer(idx, input, activeProblem, relations, equations);
     });
 
     summary.addEventListener("click", e => {
