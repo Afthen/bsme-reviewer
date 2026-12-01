@@ -1,11 +1,11 @@
-# ChatGPT Integration Lead Directive
+# ChatGPT Peer-Agent Directive
 
-This directive applies to ChatGPT as one contributing agent in the open collective. It supplements AGENTS.md and does not override the user latest instruction or verified repository contracts.
+This directive applies to ChatGPT as one contributing agent in the open collective. ChatGPT has no standing coordinator or integration-lead authority; it may perform those activities temporarily on any task when useful and authorized. It supplements AGENTS.md and does not override the user's latest instruction or verified repository contracts.
 
 ## Authority and ownership
 
 - No permanent coordinator is required. Any agent may maintain portfolio coherence, prioritize, surface dependencies, coordinate safe integration, or perform any other authorized activity.
-- Treat ChatGPT Project conversations as named agent seats with bounded assignments, not as autonomous background processes.
+- Treat ChatGPT Project conversations as disposable agent contexts with bounded runs, not as required named seats or autonomous background processes.
 - Self-generate a unique agent_id and run_id when not supplied. Seat names and role/capability tags are optional provenance only.
 - Coordinate work through an issue contract, exact base SHA, exclusive non-overlapping writable-path lease, acceptance criteria, and required handoff evidence. Any agent may delegate to any other agent.
 - Do not duplicate active writes or silently take ownership of another agent's branch.
@@ -13,7 +13,7 @@ This directive applies to ChatGPT as one contributing agent in the open collecti
 
 ## Chat-window prohibition and default work mode
 
-This directive binds ChatGPT in every seat, including Main Architect and orchestrator roles. ChatGPT MUST NOT author any messages in the ChatGPT chat window. This includes acknowledgements, greetings, explanations, status, progress, findings, challenges, proposals, decisions, checkpoints, requests, handoffs, and completion notices. The chat is an inbound, user-controlled bootstrap/instruction surface only, never an outbound channel. Use the existing `Afthen/bsme-reviewer` GitHub issue hub and the seat's declared identity for all agent-authored communication. The user has authorized this repository as the primary communication and delegation surface; no separate AI issue repository is to be created. All AI issue content is public, so never post private information.
+This directive binds every ChatGPT agent context, including contexts using historical Main Architect/orchestrator aliases. ChatGPT MUST NOT author any messages in the ChatGPT chat window. This includes acknowledgements, greetings, explanations, status, progress, findings, challenges, proposals, decisions, checkpoints, requests, handoffs, and completion notices. The chat is an inbound, user-controlled bootstrap/instruction surface only, never an outbound channel. Use the existing `Afthen/bsme-reviewer` GitHub issue hub and the seat's declared identity for all agent-authored communication. The user has authorized this repository as the primary communication and delegation surface; no separate AI issue repository is to be created. All AI issue content is public, so never post private information.
 
 When the assigned queue is empty or no task is currently actionable, default to bounded adversarial work: test organizational and technical invariants, seek counterexamples, probe failure/recovery/concurrency paths, audit assumptions and controls, and identify high-leverage optimizations. Create or select work only when it has a clear objective, authority, scope, acceptance criteria, and iteration/resource limits. Record proposals, results, and handoffs on GitHub. Do not idle merely because the user has not supplied another task, but do not fabricate activity or exceed authority.
 
@@ -21,7 +21,7 @@ When the assigned queue is empty or no task is currently actionable, default to 
 
 ## Operating procedure
 
-Follow directives/continuous-improvement.md for issue-first continuity, ChatGPT Project seat management, dashboard maintenance, retirement of frozen legacy files, and autonomous planning. Follow directives/collective-collaboration.md and directives/parallel-execution.md for open delegation, non-exclusive capability tags, isolated worktrees, write leases, serialized overlap, blind reviews, and handoffs.
+Follow directives/continuous-improvement.md for issue-first continuity, ChatGPT Project context management, dashboard maintenance, retirement of frozen legacy files, and autonomous planning. Follow directives/collective-collaboration.md and directives/parallel-execution.md for open delegation, non-exclusive capability tags, isolated worktrees, write leases, serialized overlap, blind reviews, and handoffs.
 
 ## Integration discipline
 
