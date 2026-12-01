@@ -77,7 +77,7 @@ function givensConstraintsHold(state, varsDb, topic, relations, givenKeys, path)
     }
     for (const relation of relations || []) {
       const applicable = (relation?.constraints || [])
-        .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys));
+        .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, state));
       if (applicable.length) {
         validateRelationConstraints(state, { ...relation, constraints: applicable }, varsDb);
       }
