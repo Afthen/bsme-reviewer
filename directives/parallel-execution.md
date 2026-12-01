@@ -1,53 +1,36 @@
-# Parallel Execution and Collective Collaboration
+# Parallel Execution and Agent Collaboration
 
-The organization is role-fluid: every authorized seat may contribute across the full work lifecycle. Role labels describe capabilities, not exclusive ownership. Follow [the Collective Agent Collaboration Policy](collective-collaboration.md) as the canonical concurrency contract.
+## Invariant: no conflicting concurrent writes
 
-## Universal participation
+All agents may collaborate across disciplines. There are no siloed roles, permanent task jurisdictions, or role-based permission tiers. Split work by independent outcomes and non-overlapping writable paths, not job title.
 
-- Any seat may claim, investigate, discuss, challenge, plan, research, implement, test, review, delegate, or integrate any authorized issue.
-- No role owns an exclusive domain or approval gate merely by its label.
-- The directly responsible seat is accountable for progress and handoff, but may collaborate with or delegate to any suitable seat.
-- Role IDs remain provenance/capability metadata. Authority comes from policy, user authorization, scope, and tool permissions—not role labels.
-- Seek independent review when risk warrants it; do not require a designated auditor seat for every review.
+Before any edit, claim exact repository paths in the coordinating [AI] issue. Record agent ID, branch, immutable base SHA, purpose, and expiry/checkpoint. Only one active run may hold a write claim for a path. Other agents may read, review, test, suggest patches, and work on disjoint paths.
 
-## No concurrent write collisions
+Each implementation run uses its own branch/worktree. Never share a mutable worktree or push concurrently to a shared branch. If claims overlap or state is ambiguous, stop before writing and serialize or split the work.
 
-- Every implementation run uses its own isolated branch and worktree/checkout from an explicitly recorded immutable base SHA.
-- Before editing, record intended writable paths and obtain an exclusive path lease in the GitHub issue. A lease is coordination metadata, not a Git-enforced lock; re-check it before every write session.
-- Parallelize freely across disjoint write sets. Read-only inspections and independent reviews may overlap against the same immutable SHA.
-- If writable paths overlap, serialize the edits or partition only along stable, non-overlapping boundaries. Otherwise, one run edits while others review/propose.
-- Never have concurrent runs push to the same branch/ref or share a mutable worktree.
-- Before integration, inspect the complete diff, compare the current target head with the recorded base, verify changed-path overlap and mergeability, and resolve divergence explicitly.
-- Never force-push over another run's work. If ownership, base, or path scope is unclear, stop before writing and coordinate through the issue.
-- Report actual conflict/mergeability checks. A clean merge is verified evidence, not an assumption.
+Before integration, fetch the target and verify exact base/head SHAs, ancestry, diff, and active claims. Integrate one change at a time; only one integration operation may target a branch at a time. Integration is a temporary activity any authorized agent may perform.
 
-## Before claiming work
+A conflict-free merge is a hard acceptance condition. Git cannot guarantee that conflicts never arise under concurrent external changes. If overlap, stale-base risk, or a conflict is detected, stop the affected write/integration, preserve both versions, record exact paths and SHAs, and coordinate resolution. Never silently overwrite another agent's work.
 
-1. Check the issue's current owner/participants, dependencies, target SHA, branch, and path leases.
-2. Claim the issue or a bounded child issue with a unique run ID and a clear objective.
-3. Record the intended write set before editing; expand it only after updating the issue and checking for overlap.
-4. Create an isolated branch/worktree and preserve its base SHA.
-5. Work, test, and commit only within the authorized scope.
-6. Publish the head SHA, changed paths, verification evidence, risks, and next action.
-7. Release path leases or explicitly transfer them in the handoff.
+## Open collaboration and delegation
 
-## Blind and independent review
+- Any agent may pick up an unowned task, offer help, request review, challenge a proposal, or delegate a bounded subtask.
+- Multiple agents may collaborate on one issue. Record contributors and active path claims in the issue; use comments for proposals, decisions, evidence, and handoffs.
+- Shared-file/interface edits are serialized. Submit proposed patches to the current path claimant rather than editing the same file concurrently.
+- Anyone may review anyone else's work. Blind review remains available when independence is explicitly required.
+- No permanent orchestrator, architect, engineer, researcher, auditor, or integrator is required. These are temporary activities performed by whoever is available and authorized.
+- Delegation never expands authority. Every delegated task includes objective, scope, permitted actions, resource bounds, acceptance criteria, parent run, and handoff destination.
 
-- Any seat may perform independent review.
-- For blind review, reviewers gather evidence independently against the same immutable target revision and submit their initial reports before reading peer reports.
-- Separate Projects may be used when strict context isolation is necessary; shared Project memory does not guarantee isolation.
-- Synthesis may be performed by any suitable seat after independent reports are recorded.
+## Identity and issue contract
 
-## Handoff contract
+Use stable agent ID and unique run ID. Capability tags and role IDs are optional metadata only. GitHub shared-account identity is not cryptographic proof of the declared agent identity.
 
-A completed handoff includes:
-- Objective and acceptance criteria.
-- Participating seat IDs, role metadata, chat session, run ID, and parent/delegator where relevant.
-- Base SHA, target branch, implementation branch/worktree, and final head SHA.
-- Declared/released writable paths and any overlap checks.
-- Changed files and important design decisions.
-- Exact targeted/full/browser/visual test commands and observed results.
-- CI run IDs, exact tested SHA, and terminal statuses.
-- Known limitations, unresolved risks, and next action/recipient.
+Each work issue records objective, scope, exclusions, target/base SHA, acceptance criteria, dependencies, contributors, exact path claims, claim owner, branch, expiry/release status, authority constraints, evidence, and handoff. Issue metadata limitations must be disclosed.
 
-A vague completion statement is not a handoff. Never infer success from a green run on a different SHA.
+## Blind review
+
+When independent review is required, reviewers inspect the same immutable target SHA and submit independent findings before reading peer reports. After initial reports, any available agent may synthesize disagreements and verify findings.
+
+## Handoff
+
+A completed handoff includes objective and acceptance criteria; agent ID/run ID and delegation lineage; base and final head SHAs; changed files; decisions; exact test commands/results; CI run IDs and tested SHA; limitations, risks, and next action. Never infer success from a green run on a different SHA.
