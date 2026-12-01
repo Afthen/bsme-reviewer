@@ -1,0 +1,120 @@
+/**
+ * Learner-visible knowledge projection for multi-step derivations.
+ *
+ * Ground truth is not learner knowledge. Only givens and explicitly answered
+ * steps may be numerically substituted into an instructional derivation.
+ */
+import { isolateVariable } from "../cas/algebra.js";
+
+function activeRelation(relation, system) {
+  if (!relation) return null;
+  const variant = relation.variants?.[system?.sys];
+  return variant ? { ...relation, ...variant } : relation;
+}
+
+function relationNodes(relation, system) {
+  return activeRelation(relation, system)?.nodes || [];
+}
+
+/**
+ * Find an equation that derives targetVar exclusively from demonstrated
+ * knowledge. Prefer the step's own equation, then use a deterministic
+ * alternative relation when it avoids an unanswered prerequisite.
+ */
+export function findLearnerAvailableDerivation({
+  step,
+  knownVariables = [],
+  relations = [],
+  varsDb = {},
+  system = {}
+} = {}) {
+  if (!step?.targetVar) return null;
+  const known = new Set(knownVariables);
+  known.delete(step.targetVar);
+  const candidates = relations
+    .filter(relation => relation && relationNodes(relation, system).includes(step.targetVar))
+    .map(relation => {
+      const variant = activeRelation(relation, system);
+      const nodes = variant.nodes || [];
+      const unknown = nodes.filter(node => !known.has(node));
+      if (unknown.length !== 1 || unknown[0] !== step.targetVar) return null;
+      const baseFormula = variant.baseFormula || relation.baseFormula || "";
+      const isolated = isolateVariable(baseFormula, step.targetVar, varsDb);
+      if (!isolated.success) return null;
+      return {
+        id: relation.id,
+        eqId: relation.id,
+        masteryId: relation.masteryId || relation.id,
+        targetVar: step.targetVar,
+        expectedVal: step.expectedVal,
+        baseFormula,
+        canonicalTex: variant.canonicalTex || relation.canonicalTex || baseFormula,
+        rhsExpr: isolated.isolatedRhs,
+        equationTex: isolated.texEquation,
+        requiredUnits: variant.requiredUnits || relation.requiredUnits || null,
+        nodes,
+        derivation: variant.derivation || relation.derivation || null,
+        _usesOriginalEquation: relation.id === (step.eqId || step.id)
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) =>
+      Number(b._usesOriginalEquation) - Number(a._usesOriginalEquation) ||
+      a.nodes.length - b.nodes.length ||
+      a.id.localeCompare(b.id)
+    );
+  return candidates[0] || null;
+}
+
+/** Return transitive unsatisfied prerequisites from the generated solution DAG. */
+export function getUnansweredPrerequisiteSteps(step, allSteps = [], knownVariables = []) {
+  if (!step) return [];
+  const known = new Set(knownVariables);
+  const byIndex = new Map(allSteps.map(item => [item.stepIdx, item]));
+  const visited = new Set();
+  const pending = [...(step.parentIndices || [])];
+  const ancestors = [];
+  while (pending.length) {
+    const index = pending.pop();
+    if (visited.has(index)) continue;
+    visited.add(index);
+    const ancestor = byIndex.get(index);
+    if (!ancestor) continue;
+    pending.push(...(ancestor.parentIndices || []));
+    if (!known.has(ancestor.targetVar)) ancestors.push(ancestor);
+  }
+  return ancestors.sort((a, b) => a.stepIdx - b.stepIdx);
+}
+
+/**
+ * Build the only numeric state allowed in a learner-facing derivation.
+ * Unknown solved values are deliberately removed; display metadata remains.
+ */
+export function projectLearnerKnowledge({
+  system = {},
+  varsDb = {},
+  knownVariables = []
+} = {}) {
+  const known = new Set(knownVariables);
+  const projected = { ...system };
+  for (const key of Object.keys(varsDb)) {
+    if (!known.has(key)) delete projected[key];
+  }
+  return projected;
+}
+
+/**
+ * A correct downstream result can infer one omitted direct prerequisite only
+ * when exactly one direct parent remains unproven. Multiple unknown parents
+ * are deliberately not auto-credited because the result cannot distinguish
+ * which intermediate values the learner actually established.
+ */
+export function getSingleUnansweredParentStep(step, allSteps = [], knownVariables = []) {
+  if (!step || !Array.isArray(step.parentIndices)) return null;
+  const known = new Set(knownVariables);
+  const byIndex = new Map(allSteps.map(item => [item.stepIdx, item]));
+  const unresolved = [...new Set(step.parentIndices)]
+    .map(index => byIndex.get(index))
+    .filter(parent => parent && !known.has(parent.targetVar));
+  return unresolved.length === 1 ? unresolved[0] : null;
+}
