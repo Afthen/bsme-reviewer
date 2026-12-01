@@ -1,0 +1,15 @@
+import { BEVEL_GEAR_RELATIONS } from "./relations.js";
+import { BEVEL_GEAR_VARS_DB } from "./schema.js";
+import { createBevelGearSystem } from "./system.js";
+import { createBevelGearSpatialModel } from "./diagram.js";
+
+export const bevelGearsTopic = Object.freeze({
+  id: "bevel_gears",
+  title: "Bevel Gears",
+  subject: "Machine Design",
+  noun: "straight bevel gear pair",
+  varsDb: BEVEL_GEAR_VARS_DB,
+  equations: BEVEL_GEAR_RELATIONS,
+  createSystem: createBevelGearSystem,
+  createSpatialModel: createBevelGearSpatialModel
+});
