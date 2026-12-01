@@ -86,8 +86,14 @@ try{
           if(a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1)overlappingLabels.push(textNodes[i].textContent+"/"+textNodes[j].textContent);
         }
         const markerIds=[...svg.querySelectorAll("marker")].map(m=>m.id),duplicateMarkerIds=markerIds.filter((id,i)=>markerIds.indexOf(id)!==i);
+        const bevelPolygons=[...figure.querySelectorAll("polygon.spatial-bevel-cone, polygon.spatial-bevel-cone-secondary")].map(p=>({
+          className:p.getAttribute("class"),
+          fill:getComputedStyle(p).fill,
+          stroke:getComputedStyle(p).stroke
+        }));
         return {
           model:figure?.dataset.spatialModel,
+          bevelPolygons,
           title:document.querySelector("#p-title")?.textContent?.trim(),
           statement:document.querySelector("#p-statement")?.textContent?.trim(),
           width:svg?.getBoundingClientRect().width||0,
@@ -101,6 +107,10 @@ try{
         };
       });
       if(report.model!==scenario.modelId)throw new Error(viewport.name+"/"+scenario.name+": unexpected spatial model "+report.model);
+      if(scenario.name==="bevel-gears"&&(
+        report.bevelPolygons.length!==2||
+        report.bevelPolygons.some(p=>p.fill==="rgba(0, 0, 0, 0)"||p.stroke==="none"||p.fill==="rgb(0, 0, 0)")
+      ))throw new Error(viewport.name+"/bevel-gears: pitch-cone polygons are not visibly styled "+JSON.stringify(report.bevelPolygons));
       if(!report.title||!report.statement)throw new Error(viewport.name+"/"+scenario.name+": generated problem content is missing.");
       if(report.width<(viewport.name==="mobile"?260:300))throw new Error(viewport.name+"/"+scenario.name+": diagram is too narrow.");
       if(report.warnings.length)throw new Error(viewport.name+"/"+scenario.name+": overlapping labels "+report.warnings.join(", "));
