@@ -36,8 +36,12 @@ export const PREFIXES = Object.freeze({
   "q": { name: "quecto", scale: 1e-30 }
 });
 export const PREFIX_SYMBOLS = Object.freeze(
+  Object.fromEntries(Object.entries(PREFIXES).map(([symbol, meta]) => [meta.name, symbol]))
+);
+const PREFIX_DISPLAY_SYMBOLS = Object.freeze(
   Object.fromEntries(Object.entries(PREFIXES).map(([symbol, meta]) => [meta.name, meta.symbol || symbol]))
 );
+const PREFIX_CODE_ALIASES = Object.freeze({ "µ": "u", "μ": "u" });
 
 /**
  * SSOT: Unified Base Units and Dimensional Vectors.
@@ -104,7 +108,7 @@ const RAW_BASE_UNITS = {
   ] },
   "boiler_horsepower": { baseScale: 9810.555444444445, symbol: "boiler_hp", aliases: ["boilerhp"], texRender: { mode: "subscript-text", symbol: "boiler", subscript: "hp" }, dimMap: { M: 1, L: 2, T: -3 } },
   "kWh":            { baseScale: 3600000.0, symbol: "kWh", dimMap: { M: 1, L: 2, T: -2 }, decompositions: [{ unit: "kJ", rank: 3 }] },
-  "bar":            { baseScale: 100000.0, symbol: "bar", prefixes: "mk", dimMap: { M: 1, L: -1, T: -2 }, decompositions: [{ unit: "kN/m^2", rank: 4 }] },
+  "bar":            { baseScale: 100000.0, symbol: "bar", aliases: [{ token: "millibar", prefix: "milli" }, { token: "millibars", prefix: "milli" }], prefixes: "mk", dimMap: { M: 1, L: -1, T: -2 }, decompositions: [{ unit: "kN/m^2", rank: 4 }] },
   // NIST SP 811 Appendix B.9 / NIST Handbook 133 pressure standards.
   // Manometer factors are published conventional values, not exact constants;
   // the reference temperature is part of the unit identity.
@@ -765,7 +769,12 @@ for (const meta of Object.values(BASE_UNITS)) {
   // conversion factors. Linear units and intervals remain factor-capable.
   const factorRoles = meta.dimMap?.Th && !meta.isDelta ? [] : ["factor"];
   registerUnitReference(meta.symbol, null, factorRoles);
-  for (const code of meta.prefixes || "") registerUnitReference(`${code}${meta.symbol}`, null, factorRoles);
+  for (const code of meta.prefixes || "") {
+    registerUnitReference(`${code}${meta.symbol}`, null, factorRoles);
+    for (const [alias, canonical] of Object.entries(PREFIX_CODE_ALIASES)) {
+      if (canonical === code) registerUnitReference(`${alias}${meta.symbol}`, null, factorRoles);
+    }
+  }
   for (const rawAlias of meta.aliases || []) {
     const alias = typeof rawAlias === "string" ? { token: rawAlias } : rawAlias;
     for (const dimension of alias.dimensions || [null]) {
@@ -824,10 +833,15 @@ function resolveRegisteredBaseName(name, dimension = null) {
 function resolveBaseStem(stem, dimension = null) {
   const direct = resolveRegisteredBaseName(stem, dimension);
   if (direct) return direct;
-  for (const [pCode, pMeta] of Object.entries(PREFIXES)) {
+  const prefixEntries = [
+    ...Object.entries(PREFIXES),
+    ...Object.entries(PREFIX_CODE_ALIASES).map(([alias, canonical]) => [alias, PREFIXES[canonical]])
+  ];
+  for (const [pCode, pMeta] of prefixEntries) {
     if (!stem.startsWith(pCode) || stem.length <= pCode.length) continue;
     const foundBase = resolveRegisteredBaseName(stem.slice(pCode.length), dimension);
-    if (foundBase && !foundBase.prefix && prefixAllowed(foundBase.base, pCode)) {
+    const canonicalCode = PREFIX_CODE_ALIASES[pCode] || pCode;
+    if (foundBase && !foundBase.prefix && prefixAllowed(foundBase.base, canonicalCode)) {
       return { prefix: pMeta.name, base: foundBase.base };
     }
   }
@@ -942,7 +956,7 @@ export function semanticASTToTex(factors, inline = false, cancelMode = "none") {
 
   factors.forEach((factor, index) => {
     const meta = BASE_UNITS[factor.base];
-    const prefix = factor.prefix ? PREFIX_SYMBOLS[factor.prefix] || factor.prefix : "";
+    const prefix = factor.prefix ? PREFIX_DISPLAY_SYMBOLS[factor.prefix] || factor.prefix : "";
     const symbolTex = unitAtomSymbolTex(factor.base, prefix);
     const exponent = Math.abs(factor.power);
     const exponentTex = exponent > 1 ? `^{${exponent}}` : "";
