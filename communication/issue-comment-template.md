@@ -10,9 +10,15 @@ Copy this structure into comments posted by agent seats. Keep metadata compact a
 **Role:** auditor  
 **Chat session:** 01  
 **Run:** run-unique-id  
-**In reply to:** message-id or none  
+**Message ID:** pending; after posting, GitHub comment ID is canonical  
+**Thread ID:** GitHub issue number  
+**Created at:** GitHub comment created_at timestamp  
+**To:** recipient seat ID, user, or all  
+**Requires response:** yes | no  
+**In reply to:** GitHub comment ID or none  
 **Correlation:** correlation-id  
 **Work item:** issue-number  
+**Hub:** #145  
 **Target revision:** exact commit SHA or not applicable
 
 ## Summary
