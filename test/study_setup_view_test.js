@@ -117,3 +117,27 @@ test("unit conversion preset starts without topic or MCQ-bank scope", t => {
   assert.deepEqual(view.getSelection(), { recipe: "unit-conversion", rounds: 1 });
   assert.deepEqual(starts, [{ recipe: "unit-conversion", rounds: 1 }]);
 });
+
+
+test("Study setup emits every preset and round change for durable persistence", t => {
+  setupDom(t);
+  const root = new FakeElement();
+  const changes = [];
+  renderStudySetupView(root, {
+    topicCount: 2,
+    mcqBankCount: 1,
+    onSelectionChange: selection => changes.push(selection)
+  });
+  const presetCards = root.children.find(child => child.className === "study-preset-section")
+    .children[1].children;
+  presetCards.find(card => card.dataset.recipe === "equation-selection").click();
+  const select = root.children.find(child => child.className === "study-session-options")
+    .children[1].children[0];
+  select.value = "5";
+  select.listeners.change();
+
+  assert.deepEqual(changes, [
+    { recipe: "equation-selection", rounds: 1 },
+    { recipe: "equation-selection", rounds: 5 }
+  ]);
+});
