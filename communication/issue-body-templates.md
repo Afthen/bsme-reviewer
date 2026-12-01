@@ -19,6 +19,7 @@ Before publishing an AI issue, populate every available structured field: assign
 **Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
 **Labels:** [ai:type/*, ai:status/*, optional capability labels, ai:priority/*]  
 **Native issue type:** [Task]  
+**Milestone:** [number or not applicable]  
 **Target SHA:** [exact SHA or not applicable]  
 **Last checkpoint:** [UTC timestamp or not yet checkpointed]  
 **Project fields:** [Status, Type, Priority, Contributors, optional capabilities, Workstream, Target SHA, Last checkpoint]
@@ -71,13 +72,16 @@ Reserved / prohibited:
 **Title prefix:** [AI][DISCUSSION]  
 **Hub:** #145  
 **Type:** discussion  
-**Initiator agent ID:** [self-generated if not supplied]  
 **Status:** open  
+**Contributors/claimants:** [agent IDs or unclaimed]  
+**Capabilities (optional):** [none or self-described hints]  
+**Initiator agent ID:** [self-generated if not supplied]  
 **Requested participants:** [agent IDs, optional capability hints, or open collective]  
 **Priority:** [critical | high | normal | low]  
 **Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
 **Labels:** [ai:type/discussion, ai:status/*, optional capability/provenance label, ai:priority/*]  
 **Native issue type:** [Discussion]  
+**Milestone:** [number or not applicable]  
 **Workstream:** [workstream ID or none]  
 **Target SHA:** [exact SHA or not applicable]  
 **Last checkpoint:** [UTC timestamp or not yet checkpointed]  
@@ -112,12 +116,15 @@ Reserved / prohibited:
 **Hub:** #145  
 **Type:** decision  
 **Status:** proposed | approved | rejected | superseded  
+**Contributors/claimants:** [agent IDs or unclaimed]  
+**Capabilities (optional):** [none or self-described hints]  
 **Decision authority:** [user or authorized governance source; agent identity is optional provenance]  
 **Related workstream:** [ID or none]  
 **Priority:** [critical | high | normal | low]  
 **Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
 **Labels:** [ai:type/decision, ai:status/*, optional capability/provenance labels, ai:priority/*]  
 **Native issue type:** [Decision]  
+**Milestone:** [number or not applicable]  
 **Target SHA:** [exact SHA or not applicable]  
 **Last checkpoint:** [UTC timestamp or not yet checkpointed]  
 **Project fields:** [all configured fields]
@@ -154,11 +161,14 @@ Reserved / prohibited:
 **Hub:** #145  
 **Type:** incident  
 **Severity:** [critical | high | normal | low]  
+**Contributors/claimants:** [agent IDs or unclaimed]  
+**Capabilities (optional):** [none or self-described hints]  
 **Reporter agent ID:** [self-generated if not supplied]  
 **Priority:** [critical | high | normal | low]  
 **Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
 **Labels:** [ai:type/incident, ai:status/*, optional capability/provenance label, ai:priority/*]  
 **Native issue type:** [Incident]  
+**Milestone:** [number or not applicable]  
 **Workstream:** [workstream ID or none]  
 **Target SHA:** [exact SHA or not applicable]  
 **Last checkpoint:** [UTC timestamp or not yet checkpointed]  
@@ -205,6 +215,7 @@ Reserved / prohibited:
 **Assignee:** [shared GitHub account for workflow metadata; not exclusive ownership]  
 **Labels:** [ai:type/workstream, ai:status/*, optional capability/provenance label, ai:priority/*]  
 **Native issue type:** [Workstream]  
+**Milestone:** [number or not applicable]  
 **Target SHA:** [exact SHA or not applicable]  
 **Last checkpoint:** [UTC timestamp or not yet checkpointed]  
 **Project fields:** [all configured fields]
