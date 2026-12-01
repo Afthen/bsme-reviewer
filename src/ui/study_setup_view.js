@@ -38,7 +38,7 @@ export function renderStudySetupView(root, {
     element("p", "activity-eyebrow", "STUDY"),
     element("h1", "study-setup-title", "Build your study session"),
     element("p", "study-setup-description",
-      "Mix problem solving, equation identification, and question-bank review in one continuous session.")
+      "Choose topics from the Study tags in the sidebar, then mix problem solving, equation identification, and question-bank review.")
   );
   root.appendChild(header);
 
@@ -123,7 +123,7 @@ export function renderStudySetupView(root, {
 
   function updateScope() {
     const recipe = STUDY_RECIPES[selectedRecipe];
-    const needsTopics = recipe.some(item => item.type !== "mcq");
+    const needsTopics = recipe.some(item => ["problem", "equation-selection"].includes(item.type));
     const needsBanks = recipe.some(item => item.type === "mcq");
     const parts = [];
     if (needsTopics) parts.push(`${topicCount} topic${topicCount === 1 ? "" : "s"} selected`);
