@@ -271,7 +271,9 @@ export function renderEquationSelectionView(root, exercise, {
     const formula = document.createElement("span");
     formula.className = "equation-selection-formula";
     setMathText(formula, relationFormula(relation, exercise.systemMode), { displayMode: true });
-    const state = appendText(button, "span", "equation-selection-option-state", "Available");
+    const state = document.createElement("span");
+    state.className = "equation-selection-option-state";
+    state.textContent = "Available";
     button.appendChild(formula);
     button.appendChild(state);
     button.addEventListener("click", () => {
