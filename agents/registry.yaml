@@ -1,57 +1,48 @@
-schema_version: 3
-registry_status: role_fluid_collective
+schema_version: 4
+registry_status: roleless_collaborative_pool
 identity_model:
-  role_id: "Optional capability/provenance tag; not an exclusive work boundary or authority grant."
-  agent_id: "Stable named seat identity, such as auditor-01. Unique within this organization."
-  chat_session_id: "User-visible numbered ChatGPT conversation session for a seat; not the platform chat ID."
-  run_id: "Unique bounded execution attempt. Never reuse for retries."
+  agent_id: "Stable declared identity for a contributing agent/context; unique within the organization."
+  run_id: "Unique bounded execution attempt. Never reuse after restart."
+  chat_session_id: "Optional user-visible session identifier; not a platform chat ID."
+  role_id: "Optional legacy capability/provenance metadata only; not required and carries no authority or exclusive ownership."
+  capabilities: "Optional self-described capability tags; hints only, never permission boundaries."
   logical_identity_is_authentication: false
-  shared_github_account_note: "GitHub author identity does not distinguish logical agent seats sharing credentials. agent_id is declared seat identity, not cryptographic proof."
-  required_run_fields:
-    - run_id
-    - agent_id
-    - role_id
-    - chat_session_id
-    - started_at
-    - objective
-    - parent_run_id
-    - status
+  shared_github_account_note: "GitHub author identity does not distinguish logical agents sharing credentials. agent_id is declared identity, not cryptographic proof."
+  required_run_fields: [run_id, agent_id, started_at, objective, status]
+  optional_run_fields: [chat_session_id, role_id, capabilities, parent_run_id, delegated_from]
 
-seat_policy:
-  naming_pattern: "<historical-capability-tag>-<zero_padded_sequence>"
-  examples: [orchestrator-01, architect-01, engineer-01, auditor-01, auditor-02, auditor-03, researcher-01, integrator-01]
+agent_policy:
+  naming: "Any stable unique agent ID; historical role-coded names are compatible but not required."
   lifecycle: user_managed
-  one_active_chat_session_per_seat: true
-  replace_chat_without_replacing_seat: true
-  chat_replacement_requires_issue_checkpoint: true
-  seats_per_role: unbounded_subject_to_user_supervision
-  role_labels_are_exclusive: false
-  role_based_work_assignment: false
-  any_seat_may_claim_any_authorized_work: true
-  any_seat_may_delegate_to_any_suitable_seat: true
+  restart_requires_new_run_id: true
+  role_silos: prohibited
+  exclusive_role_ownership: prohibited
+  role_based_permissions: prohibited
+  open_collaboration_and_delegation: true
+  any_agent_may_claim_any_authorized_work: true
   chat_is_durable_memory: false
   project_memory_isolation_guaranteed: false
 
-collective_defaults:
+defaults:
   autonomy: autonomous_within_granted_scope
   work_selection: self_select_or_user_assign
-  direct_responsible_seat_required_per_active_task: true
-  collaboration_model: open_collective
   require_durable_handoff: true
   require_evidence_for_completion: true
-  may_spawn_agents: true
+  may_collaborate: true
+  may_delegate_within_granted_authority: true
   may_change_governance: false
   may_change_security_settings: false
   may_merge_without_authorization: false
-  concurrency_invariant: no_concurrent_writes_to_same_path_or_branch
-  path_lease_transport: github_issue
-  ambiguous_write_ownership: fail_closed
 
-capability_tags:
-  - orchestrator
-  - architect
-  - engineer
-  - researcher
-  - auditor
-  - integrator
-  - specialist
+coordination_invariants:
+  exclusive_writable_path_claims: required
+  isolated_worktree_per_implementation_run: required
+  shared_mutable_worktrees: prohibited
+  overlapping_concurrent_writes: prohibited
+  integration_per_target_branch: serialized
+  fresh_target_sha_before_integration: required
+  conflict_free_merge_acceptance: required
+  conflict_recovery: stop_preserve_both_sides_record_and_coordinate
+
+capability_tags_examples: [architecture, implementation, debugging, research, adversarial_review, testing, security_review, integration]
+capability_tags_note: "Discoverability hints only. Any agent may perform any task within granted authority."
