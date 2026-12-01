@@ -64,7 +64,7 @@ try {
       wrongA.click();
       const mismatchFeedback = root.querySelector(".equation-selection-feedback").textContent;
       const noAnswerLeak = !/\bx\b/.test(mismatchFeedback) &&
-        mismatchFeedback.includes("cannot be isolated using the current known quantities");
+        mismatchFeedback.includes("already among the known quantities");
       wrongA.click();
       wrongB.click();
       const distinctHypothesesCounted = attempts.filter(item => !item.success).length === 3 &&
