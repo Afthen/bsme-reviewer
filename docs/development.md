@@ -86,6 +86,8 @@ For long-running repository maintenance, use the [continuous improvement and bra
 
 ## Mandatory conversation continuity
 
+A status-only reply is not a reason to end an active conversation turn. Treat user-visible progress messages as checkpoints and continue the next safe, actionable micro-task in the same active work cycle. Pause only for a genuine blocker, a decision that requires the user, or an execution boundary; do not imply background work can continue after the active session ends.
+
 The user wants concise, minimal chat updates so active work remains visible and the conversation stays active. Keep all substantive findings, decisions, progress evidence, and handoffs in `conversation.md` and `TASKS.md`; chat updates are brief pointers, not the project log. When a blocking question is committed to `TASKS.md`, send a minimal chat message directing the user to check the Blocked section. Every substantive engineering session must update `conversation.md` on the `conversation/continuous-improvement` branch. This is a required project artifact, not an optional summary. Record decisions, rationale, progress, branch/PR/commit references, exact test and audit results, CI run IDs/statuses, merges, blockers, and handoffs. Keep it current during the work, especially before changing objectives, handing work to another agent, asking the user for a decision, or pausing. The archive/task-board branch may retain inherited repository files/history from its original base. Keep new branch-specific changes limited to `conversation.md` and `TASKS.md`; do not add or modify code or other general documentation there, and do not merge it. See the [continuous improvement protocol](./continuous-improvement-protocol.md).
 
 ## Change workflow
