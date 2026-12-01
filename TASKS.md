@@ -33,6 +33,7 @@ _Empty — latest batch processed 2026-12-01._
 | 4c | CI-017 — Browser startup and sidebar profile | DONE | PR #103 merged as `39a88aa6`; initial browser baseline green. PR #104 further improves generated-registry startup/sidebar and records before/after metrics |
 | 3 | CI-005 — Quiz-bee material | DEFERRED | Work only during eligible verification waits |
 | 1b | CI-014 — Geometric variation, 2D spatial models, and adversarial hardening | WAITING | PR #105 head `cb0f285`; exact full #46541023634 (16 shards + rest audit), visual #46540997625, browser #46540997825 all passed; nine diagrams/six viewport profiles and actual app screenshots reviewed. Engineering acceptance complete; PR remains unmerged pending user authorization |
+| 1c | CI-024 — Machine Design equation-identification DAG UI and KaTeX | IN PROGRESS | Draft PR #108 `feat/equation-identification-dag-ux`; exact-head CI/browser verification pending |
 
 ## CI-014 recursive execution tree
 
