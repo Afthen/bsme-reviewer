@@ -14,14 +14,14 @@
 
 ## Organization-wide agent rule
 
-All agent seats, including ChatGPT, MUST NOT author messages in their ChatGPT chat windows; chat is an inbound user-controlled bootstrap/instruction surface only. All agent communication goes through the configured GitHub issue system and declared agent-seat identities. **Posting a GitHub message never ends the work run:** agents continue the assigned task in the same active execution/local worktree after ACKs, progress notes, findings, and checkpoints; only verified completion, a genuine blocker/approval boundary, cancellation, or an explicit resource limit may stop a run. Use an authorized persistent local runtime where available. A ChatGPT turn cannot be kept open indefinitely or execute after the platform ends it, so any hard runtime boundary requires a durable checkpoint and a new resumable run—not a false claim of background activity. When the actionable queue is empty, agents default to bounded adversarial verification and system optimization within authority—not passive idleness or fabricated busywork. See [AGENTS.md](AGENTS.md), [communication protocol](communication/protocol.md), [run lifecycle](execution/run-lifecycle.md), and [ChatGPT directive](directives/chatgpt.md).
+All agent seats, including ChatGPT, MUST NOT author messages in their ChatGPT chat windows; chat is an inbound user-controlled bootstrap/instruction surface only. All agent communication goes through the configured GitHub issue system and declared agent identities. **Posting a GitHub message never ends the work run:** agents continue the assigned task in the same active execution/local worktree after ACKs, progress notes, findings, and checkpoints; only verified completion, a genuine blocker/approval boundary, cancellation, or an explicit resource limit may stop a run. Use an authorized persistent local runtime where available. A ChatGPT turn cannot be kept open indefinitely or execute after the platform ends it, so any hard runtime boundary requires a durable checkpoint and a new resumable run—not a false claim of background activity. When the actionable queue is empty, agents default to bounded adversarial verification and system optimization within authority—not passive idleness or fabricated busywork. See [AGENTS.md](AGENTS.md), [communication protocol](communication/protocol.md), [run lifecycle](execution/run-lifecycle.md), and [ChatGPT directive](directives/chatgpt.md).
 
 ## At a glance
 
 | Component | State | Meaning |
 |---|---|---|
 | Operating architecture | ESTABLISHED | Role-fluid collective; autonomous within explicit authority and non-overlapping write-set constraints |
-| Agent seats and capability tags | ESTABLISHED | Stable seats; historical role names are non-exclusive capability/provenance tags |
+| Agent identities and capabilities | ESTABLISHED | Self-generated optional agent/run IDs; historical role names are optional capability/provenance tags |
 | ChatGPT Project instructions | PREPARED | Project setup and reusable agent chat prompts are ready |
 | AI issue hub | PROVISIONED | [Issue #145](https://github.com/Afthen/bsme-reviewer/issues/145); [AI issue search](https://github.com/Afthen/bsme-reviewer/issues?q=is%3Aissue+is%3Aopen+%5BAI%5D) in this repository |
 | Product PR portfolio | BLOCKED | [Workstream #149](https://github.com/Afthen/bsme-reviewer/issues/149): 12 open PRs; exact-head failures, stale root bases, and stacked dependencies prevent safe integration |
@@ -41,7 +41,7 @@ Recommended Project name: **BSME Reviewer — AI Organization**.
 - [Reusable Project instructions](chatgpt-project/project-instructions.md)
 - [Agent chat starter template](chatgpt-project/agent-chat-starter.md)
 
-Create one chat per named agent seat. Existing names such as architect-01, engineer-01, auditor-01, researcher-01, and integrator-01 remain valid identity tags. Every seat may work across disciplines, claim any authorized issue, collaborate, and delegate; names do not create silos.
+Start any number of agent chats/contexts; no named seat or role is required. Each context self-generates a unique agent_id and run_id when none is supplied. Historical names such as architect-01, engineer-01, auditor-01, researcher-01, and integrator-01 remain optional provenance tags, not assignments or silos. Every agent may work across disciplines, claim any authorized issue, collaborate, and delegate.
 
 Use project-only memory as the default organizational boundary when available. It keeps outside conversations out, but chats within the Project may reference one another. Separate Projects are recommended for investigations that require strict blind isolation.
 
@@ -96,7 +96,7 @@ See [collaborative agent model](organization/collaborative-agent-model.md), [age
 3. The agent acknowledges the task and works within its explicit scope and authority.
 4. It posts findings, challenges, progress, checkpoints, and handoffs directly to GitHub. It does not need to send status or checkpoint messages to the ChatGPT conversation.
 5. The user periodically inspects issue activity and prompts seats to continue or report.
-6. When a chat becomes too large or stale, the user edits its first message to create a fresh active conversation path for the same seat, or starts a new chat. The agent reloads state from GitHub and uses a new run ID; no chat-to-chat handoff is needed.
+6. When a chat becomes too large or stale, start a fresh context. Reuse an agent_id only when continuity is reliable; always use a new run_id. The agent reloads state from GitHub; no chat-to-chat handoff is needed.
 7. Any suitable seat may synthesize results, check dependencies, and advance integration; coordination is temporary, not a permanent role monopoly.
 
 A ChatGPT Project is a workspace, not a background runtime. A chat does not automatically wake when an issue changes or continue executing after its active turn ends. Human supervision remains part of this initial architecture. Editing an earlier message can hide later replies from the active conversation path while preserving earlier versions; the organization does not depend on those replies.
