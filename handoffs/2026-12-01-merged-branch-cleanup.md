@@ -4,7 +4,7 @@
 
 ## Cleanup rule
 
-Follow the shared `docs/development.md` merged-branch cleanup rule on `main`: prune a source branch only after confirming the merge target and ancestry, confirming no open PR or stacked branch depends on it, and confirming the current remote branch tip is exactly the merged PR head. Preserve main, the AI control plane, the frozen conversation compatibility alias, the quiz-bee source branch, and all active/dependency-bearing refs.
+Follow the canonical `playbooks/development.md` merged-branch cleanup rule on `ai/operating-system`: prune a source branch only after confirming the merge target and ancestry, confirming no open PR or stacked branch depends on it, and confirming the current remote branch tip is exactly the merged PR head. Preserve main, the AI control plane, the frozen conversation compatibility alias, the quiz-bee source branch, and all active/dependency-bearing refs.
 
 ## Candidate branches
 
