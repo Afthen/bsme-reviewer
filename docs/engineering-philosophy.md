@@ -22,6 +22,13 @@ The project is built around reusable mathematical and software invariants. These
 These rules are architectural constraints, not optional style preferences.
 
 
+## Learning and assessment invariants
+
+- **Preserve the learner's decision.** An instructional interface must not perform the cognitive decision that the activity is intended to teach. Do not reveal an answer by hiding or disabling every alternative until only the correct action remains.
+- **Separate candidate exposure, domain validity, and assessment.** A dependency graph describes mathematical reachability and executability; it does not dictate which learner choices may be inspected. Keep all relevant candidates available, assess an explicit learner proposal, and explain why an invalid choice fails.
+- **Require reasoning-bearing actions.** Prefer responses that encode the learner's model of the problem (for example, an equation together with the quantity they intend to isolate) over bare confirmation taps. Feedback should diagnose missing prerequisites, redundant work, invalid isolation, and target irrelevance without silently choosing the next step.
+- **Scaffold without pre-solving.** Hints and constraints may reduce irrelevant cognitive load, but must not eliminate the very decision the learner is practicing. A single enabled control among disabled alternatives is an answer key disguised as a user interface.
+
 ## Forward scaling and architectural evolution
 
 7. **Design for unbounded forward expansion.** New topics, equations, unit systems, problem families, and learner workflows must fit general-purpose domain models. Do not optimize an abstraction only for the current inventory or add a special case for each new item.
