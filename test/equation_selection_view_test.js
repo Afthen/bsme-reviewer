@@ -152,3 +152,26 @@ test("equation formulas use explicit KaTeX rendering when the renderer is availa
   assert.ok(rendered.some(item => item.source === "y = x * c"));
   assert.ok(rendered.every(item => item.options.throwOnError === false));
 });
+
+
+test("equation identification keeps readable math source when KaTeX is unavailable", t => {
+  setupDom(t);
+  const priorWindow = globalThis.window;
+  delete globalThis.window;
+  t.after(() => {
+    if (priorWindow === undefined) delete globalThis.window;
+    else globalThis.window = priorWindow;
+  });
+  const root = new FakeElement();
+  renderEquationSelectionView(root, {
+    givens: ["a", "b", "c"],
+    targets: ["y"],
+    relations,
+    varsDb: {}
+  });
+  const candidates = root.children.find(child => child.className === "equation-selection-candidates");
+  const first = candidates.children.find(child => child.dataset.equationId === "eq-x");
+  const formula = first.children.find(child => child.className === "equation-selection-formula");
+  assert.equal(formula.dataset.mathFallback, "true");
+  assert.equal(formula.textContent, "$x = a + b$");
+});
