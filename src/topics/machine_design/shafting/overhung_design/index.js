@@ -14,5 +14,6 @@ export const shaftOverhungDesignTopic = Object.freeze({
   noun: "overhung cantilevered transmission shaft",
   varsDb: SHAFT_OVERHUNG_VARS_DB,
   equations: SHAFT_OVERHUNG_RELATIONS,
+  constraints: Object.freeze(SHAFT_OVERHUNG_RELATIONS.flatMap(relation => relation.constraints || [])),
   createSystem: createShaftOverhungSystem
 });
