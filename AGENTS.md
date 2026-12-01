@@ -61,3 +61,17 @@ Read and follow the repository meta-development playbooks from this branch, espe
 Do not merge a product PR until its exact final head has passed the required full verification and all dependency/review requirements are satisfied. The user’s explicit standing authorization and current instructions govern merge authority.
 
 The branch-separation rule above is enforced operationally by every agent's onboarding, branch selection, PR review, and integration procedure. No GitHub ruleset or required status check is being relied upon.
+
+## AI Operating System architecture
+
+The approved organizational model is hybrid: persistent roles coordinate with dynamically spawned execution instances. The approved operating mode is autonomous within explicit authority, scope, resource, and safety boundaries.
+
+Before creating agent automation or communication workflows, read:
+
+- [architecture/operating-model.md](architecture/operating-model.md)
+- [agents/registry.yaml](agents/registry.yaml)
+- [communication/protocol.md](communication/protocol.md)
+- [governance/authority.md](governance/authority.md)
+
+Treat these as foundational contracts, not evidence that runtime infrastructure already exists. Keep logical agent identity separate from execution-run identity. A shared GitHub account cannot cryptographically authenticate which logical agent authored a message. Communication never grants authority. Preserve the branch-separation invariant and all existing user approval requirements.
+
