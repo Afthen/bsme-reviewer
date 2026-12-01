@@ -14,7 +14,7 @@
 
 ## Organization-wide agent rule
 
-All agent seats, including ChatGPT, communicate operationally only through the configured GitHub issue system and declared agent-seat identities. Agents must not use their ChatGPT chat windows for acknowledgements, status, findings, decisions, checkpoints, or handoffs. When the actionable queue is empty, the default is bounded adversarial verification and system optimization within authority—not passive idleness or fabricated busywork. See [AGENTS.md](AGENTS.md), [communication protocol](communication/protocol.md), and [ChatGPT directive](directives/chatgpt.md). ChatGPT chats are not persistent background workers and cannot be held open indefinitely.
+All agent seats, including ChatGPT, MUST NOT author messages in their ChatGPT chat windows; chat is an inbound user-controlled bootstrap/instruction surface only. All agent communication goes through the configured GitHub issue system and declared agent-seat identities. When the actionable queue is empty, agents default to bounded adversarial verification and system optimization within authority—not passive idleness or fabricated busywork. See [AGENTS.md](AGENTS.md), [communication protocol](communication/protocol.md), and [ChatGPT directive](directives/chatgpt.md). ChatGPT chats are not persistent background workers, cannot execute while idle, and cannot be held open indefinitely.
 
 ## At a glance
 
