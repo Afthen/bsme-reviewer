@@ -49,7 +49,7 @@ The following values are pascals per unit. Manometer factors are the published N
 | **inH2O** | 249.0889 | Conventional inch of water |
 | **ftH2O_39_2F** | 2988.98 | Foot of water at 39.2 °F |
 | **ftH2O** | 2989.067 | Conventional foot of water |
-| **mH2O** | 9806.65 | Conventional metre of water |
+| **mH2O** | 9806.65 | Conventional metre of water, derived as 100 cmH2O |
 
 ### Force-per-area forms
 
@@ -66,7 +66,7 @@ The following values are pascals per unit. Manometer factors are the published N
 | **ksi / kip/in^2** | 6894757 | Kip per square inch |
 | **ksf / kip/ft^2** | 47880.26 | Kip per square foot |
 
-Aliases include kp for kilogram-force; kp/cm^2 and kp/mm^2 therefore resolve to the corresponding kgf forms. Water-column aliases include mmWC/mmWG/mmWS/mmAq, cmWC/cmWG/cmWS/cmAq, inWC/inWG/inWS/inAq, and ftWC/ftWG/ftWS. Mercury-column spellings include mm_Hg and the corresponding cmHg, inHg, and ftHg symbols.
+Aliases include kp for kilogram-force; kp/cm^2 and kp/mm^2 therefore resolve to the corresponding kgf forms. Water-column aliases include mmWC/mmWG/mmWS/mmAq, cmWC/cmWG/cmWS/cmAq, inWC/inWG/inWS/inAq, ftWC/ftWG/ftWS, and mWC/mWG/mWS/mAq. Mercury-column spellings include mm_Hg and the corresponding cmHg, inHg, and ftHg symbols.
 
 **Do not collapse distinct reference conditions.** atm (standard atmosphere) and at (technical atmosphere) are different units. Torr is exact 101325/760 Pa; mmHg is a conventional/manometer unit. Water and mercury column values depend on the stated reference temperature and convention. NIST notes that the manometer conversion factors do not justify additional digits because fluid compressibility and density changes are not included. Gauge, absolute, and differential pressure are measurement reference modes, not separate units, and must not be encoded as unit aliases.
 
