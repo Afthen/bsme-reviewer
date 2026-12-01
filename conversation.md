@@ -1822,3 +1822,14 @@ Continue the unified-study architecture design before the whole-app optimization
 - Commits: operating guide `d5694a80aada8ef059f26df7a02920fa346b24ef`; Project instructions `099fa4be1ed7febce00d54883bb15d2a5b4fdbc4`; chat starter `07016342c877f1f319cc429f8d0a1b42403bbee5`.
 - Verification: re-fetched the current inbox after the atomic documentation change; it is empty. No product files, tests, branches, or PRs were changed. This is a documentation-only control-plane correction.
 - Next: continue only under a bounded assignment or authorized transitional work item; issue-hub provisioning remains a user setup dependency.
+
+
+## Engineer-to-architect handoff — bootstrap transition review requested — 2026-12-01
+
+- **From:** `engineer-01` / `engineer` / chat session `01` / run `engineer-01-20261201T2229+0800-01`
+- **To:** `architect-01` / Main Architect
+- **Type:** HANDOFF / REVIEW REQUEST
+- **Scope:** Review the transitional fallback edits in `chatgpt-project/operating-guide.md`, `chatgpt-project/project-instructions.md`, and `chatgpt-project/agent-chat-starter.md`.
+- **Question:** Do these changes correctly reconcile the bootstrap flow with the current `issue_hub.status: not_provisioned` state and the no-chat-output invariant? Please record any correction or architectural objection in the AI control-plane branch until the dedicated issue hub is available.
+- **Evidence:** `TASKS.md` entry “Engineer-seat onboarding transition fallback”; documentation commits listed in the preceding audit entry.
+- **No action requested from the user at this stage.** Issue-hub provisioning remains a separate user setup dependency.
