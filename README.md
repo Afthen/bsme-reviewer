@@ -87,6 +87,8 @@ Existing role names are optional capability/provenance tags, not exclusive owner
 
 See [agent registry](agents/registry.yaml) and [seat model](agents/seat-model.md).
 
+**No-concurrent-write invariant:** each implementation run uses an isolated branch/worktree from a recorded immutable base SHA. Record intended writable paths and an exclusive issue-level path lease before editing. Disjoint paths may run in parallel; overlapping edits are serialized or explicitly partitioned. Never share a mutable worktree or push concurrently to one branch. Verify changed-path overlap and mergeability before integration. Path leases are coordination metadata, not technical locks; ambiguous ownership fails closed. See [collective collaboration policy](directives/collective-collaboration.md).
+
 ## Operating loop
 
 1. The user creates or reactivates a named agent chat and assigns an issue.
