@@ -80,12 +80,12 @@ try {
       "ftH2O_39_2F", "ftH2O", "mH2O",
       "dyn/cm^2", "pdl/ft^2", "kg_f/cm^2"
     ];
-    const missing = expected.filter(label => !optionLabels.some(option => option.replace(/\\s+/g, "") === label.replace(/\\s+/g, "")));
+    const missing = expected.filter(label => !optionLabels.some(option => option.replace(/\s+/g, "") === label.replace(/\s+/g, "")));
     if (missing.length) {
       throw new Error(`Pressure dial is missing registered forms at ${viewport.width}px: ${JSON.stringify({ missing, optionLabels })}`);
     }
 
-    const targetIndex = optionLabels.findIndex(label => label.replace(/\\s+/g, "") === "inH2O");
+    const targetIndex = optionLabels.findIndex(label => label.replace(/\s+/g, "") === "inH2O");
     if (targetIndex < 0) throw new Error("inH2O is not selectable in the pressure unit dial.");
     let selectedIndex = -1;
     for (let attempt = 0; attempt < optionLabels.length + 2; attempt++) {
@@ -105,7 +105,7 @@ try {
 
     await page.keyboard.press("Enter");
     await dial.waitFor({ state: "detached", timeout: 30000 });
-    const selectedSource = (await converter.locator(".uc-frac").first().innerText()).replace(/\\s+/g, "");
+    const selectedSource = (await converter.locator(".uc-frac").first().innerText()).replace(/\s+/g, "");
     const result = Number((await converter.locator(".uc-result").textContent()).trim());
     if (!selectedSource.includes("inH2O") || !Number.isFinite(result) || result <= 0 || result === 1) {
       throw new Error(`Pressure conversion did not commit a valid inH2O conversion at ${viewport.width}px: ${JSON.stringify({ selectedSource, originalTarget, result })}`);
