@@ -66,7 +66,9 @@ export function renderEquationDerivation(derivation, equations = []) {
       dependencyLine.textContent = dependencies.map(edge => {
         const parent = graph.byId.get(edge.from);
         const operation = edge.operation ? ` (${edge.operation})` : "";
-        return `${parent?.label || parent?.equationId || edge.from}${operation}`;
+        const parentEquation = equationsById.get(parent?.equationId);
+        const parentLabel = parent?.label || parentEquation?.name || parent?.equationId || edge.from;
+        return `${parentLabel}${operation}`;
       }).join("; ");
       stepEl.appendChild(dependencyLine);
     }
