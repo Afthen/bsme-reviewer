@@ -64,7 +64,10 @@ async function runMatrixWorkItemsLocal(workItems) {
     if (!topic) throw new Error(`Unknown matrix topic in work item: ${item.topicId}`);
     if (item.layer === "steps") {
       if (item.system !== "SI" && item.system !== "US") throw new Error(`Invalid step-system work item: ${item.system}`);
-      if (typeof item.targetVar !== "string" || !topic.varsDb[item.targetVar] || topic.varsDb[item.targetVar].isConstant) {
+      const existsInSystemRelations = topic.solverRelations.some(relation =>
+        (relation.variants?.[item.system]?.nodes || relation.nodes || []).includes(item.targetVar)
+      );
+      if (typeof item.targetVar !== "string" || !existsInSystemRelations || topic.varsDb[item.targetVar]?.isConstant) {
         throw new Error(`Invalid step target work item: ${item.topicId}/${item.system}/${item.targetVar}`);
       }
     } else if (item.layer === "generator") {
