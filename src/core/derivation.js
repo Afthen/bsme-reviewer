@@ -100,7 +100,8 @@ export function buildAlignedDerivationWithAnalysis(
   const evalState = { ...S, ...overrides };
   const activeUnitMap = { ...(S._u || {}) };
   const workingVarsDb = { ...varsDb };
-  const rhsAst = parseMathAST(formulaRhs);
+  // Test and diagnostic callers may supply the already-parsed immutable RHS AST.
+  const rhsAst = step.rhsAst || parseMathAST(formulaRhs);
   const prepLines = [];
   const prepScalars = [];
   const alignedTokens = new Set();
