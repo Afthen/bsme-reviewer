@@ -155,7 +155,8 @@ export function checkStep({
 
   let deriv, derivMeta;
   try {
-    derivMeta = buildAlignedDerivationWithAnalysis(step, S, allSteps, varsDb, relations);
+    const derivationStep = precompiledRhsAst ? { ...step, rhsAst: precompiledRhsAst } : step;
+    derivMeta = buildAlignedDerivationWithAnalysis(derivationStep, S, allSteps, varsDb, relations);
     deriv = derivMeta.tex;
   } catch (e) {
     failures.push({ layer: "derivation-throw", where, topic: topicTag, tags, changed, msg: e.message });
