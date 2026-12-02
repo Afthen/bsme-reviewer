@@ -8,6 +8,7 @@ import { defineRelation, systemUnitVariants } from "../src/core/relation_builder
 import { solveDAG } from "../src/core/graph_solver.js";
 import { summarizeMasteryMaterial } from "../src/mastery/aggregation.js";
 import { torsionTopic } from "../src/topics/machine_design/stress/torsion/index.js";
+import { combustionTopic } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/index.js";
 import { renderEquationDerivation } from "../src/ui/equation_derivation_view.js";
 import { generateProblem } from "../src/core/problem_gen.js";
 import { springSeriesTopic } from "../src/topics/machine_design/springs/systems/series/index.js";
@@ -326,6 +327,25 @@ test("equation renderer resolves canonical text and dependency edges from the in
       /references missing equation/
     );
   });
+});
+
+test("combustion derivation dependencies render canonical equation names instead of internal IDs", () => {
+  const oxygenRequirement = combustionTopic.equations.find(
+    equation => equation.id === "eq_combustion_stoich_oxygen"
+  );
+  assert.ok(oxygenRequirement?.derivation);
+
+  const rendered = withMockDocument(() =>
+    renderEquationDerivation(oxygenRequirement.derivation, combustionTopic.equations)
+  );
+  const dependencyLines = findByClass(rendered, "formula-derivation-dependencies");
+
+  assert.equal(dependencyLines.length, 1);
+  assert.equal(
+    dependencyLines[0].textContent,
+    "Stoichiometric Oxygen Demand per Mole of Fuel (multiply by fuel molar flow)"
+  );
+  assert.ok(!dependencyLines[0].textContent.includes("eq_combustion_oxygen_demand_factor"));
 });
 
 test("equation identity validation rejects duplicates, missing references, and cycles", () => {
