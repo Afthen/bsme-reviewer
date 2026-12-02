@@ -15,7 +15,7 @@ jobs:
   notify:
     if: github.event_name != 'push' || github.ref_type == 'branch'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     concurrency:
       group: branch-inactivity-${{ github.event_name == 'push' && github.ref || 'repository-scan' }}
       cancel-in-progress: true
