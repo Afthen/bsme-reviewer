@@ -6,7 +6,7 @@
 > Operating mode: **open participation under one shared authority model; conflict-free integration is mandatory**.
 > Human operating model: one ChatGPT Project, multiple supervised agent chats, and a shared GitHub issue hub.
 
-**Dashboard last manually refreshed:** 2026-12-02 22:24+08:00  
+**Dashboard last manually refreshed:** 2026-12-02 22:26+08:00  
 **Control-plane branch:** ai/operating-system  
 **Product repository:** Afthen/bsme-reviewer · **Product branch:** main
 
@@ -160,7 +160,7 @@ Do not turn this dashboard into a duplicate task database. Detailed active work 
 
 ### Branch inactivity signal
 
-Branch-idle alerts and owner feedback are recorded in [#169](https://github.com/Afthen/bsme-reviewer/issues/169). The notifier is an attention signal based on unchanged branch heads, not proof that an agent has stopped; follow the checkpoint/resume rules in [the continuous-improvement directive](directives/continuous-improvement.md) and [the engineering protocol](playbooks/continuous-improvement-protocol.md). Repository-wide scheduled coverage remains pending until the product workflow reaches `main`.
+Branch-idle alerts and owner feedback are recorded in [#169](https://github.com/Afthen/bsme-reviewer/issues/169). The notifier is an attention signal based on unchanged branch heads, not proof that an agent has stopped; follow the checkpoint/resume rules in [the continuous-improvement directive](directives/continuous-improvement.md) and [the engineering protocol](playbooks/continuous-improvement-protocol.md). Repository-wide scheduled coverage is active from default-branch `main`; push-triggered checks remain limited to branches that contain the workflow.
 
 
 ### Guarded branch cleanup
