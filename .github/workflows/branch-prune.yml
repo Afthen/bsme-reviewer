@@ -1,6 +1,9 @@
 name: Safe Branch Cleanup
 
 on:
+  pull_request:
+    paths:
+      - .github/workflows/branch-prune.yml
   workflow_dispatch:
     inputs:
       mode:
@@ -28,7 +31,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse workflow YAML and syntax-check every embedded Bash script
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -ryaml -rtempfile -e '
+            workflow = YAML.load_file(".github/workflows/branch-prune.yml")
+            scripts = workflow.fetch("jobs").values.flat_map do |job|
+              job.fetch("steps", []).filter_map { |step| step["run"] }
+            end
+            abort "No embedded run scripts found" if scripts.empty?
+            scripts.each_with_index do |script, index|
+              Tempfile.create(["branch-prune-#{index}", ".sh"]) do |file|
+                file.write(script)
+                file.flush
+                abort "Bash syntax check failed for script #{index + 1}" unless system("bash", "-n", file.path)
+              end
+            end
+            puts "YAML parsed; #{scripts.length} embedded Bash scripts passed bash -n."
+          '
+
   cleanup:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
