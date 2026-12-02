@@ -15,7 +15,7 @@ import { DIMENSIONS } from "../src/core/dimensions.js";
 import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.js";
 import { isReservedMathToken } from "../src/cas/algebra.js";
 import { selectTestFiles } from "../scripts/test_file_selection.js";
-import { buildMatrixWorkItems, selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
+import { buildMatrixWorkItems, isMatrixCaseAssigned, selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
 
 const ALL_TOPICS = await loadAllTopics();
 
@@ -346,6 +346,30 @@ describe("CI test partition contracts", () => {
     }
     assert.throws(() => buildMatrixWorkItems([]), /non-empty array/);
     assert.throws(() => buildMatrixWorkItems(["topic-a", "topic-a"]), /unique/);
+  });
+
+  test("atomic matrix case shards assign every case exactly once", () => {
+    for (const caseCount of [1, 2, 17, 257, 4099]) {
+      const shardTotal = 16;
+      const assignments = Array.from({ length: shardTotal }, (_, shardIndex) =>
+        Array.from({ length: caseCount }, (_, ordinal) =>
+          isMatrixCaseAssigned(ordinal, shardIndex, shardTotal) ? ordinal : null
+        ).filter(ordinal => ordinal !== null)
+      );
+      const flattened = assignments.flat();
+      assert.equal(flattened.length, caseCount);
+      assert.deepEqual([...flattened].sort((a, b) => a - b),
+        Array.from({ length: caseCount }, (_, ordinal) => ordinal));
+      assert.ok(assignments.every((shard, index) =>
+        shard.every(ordinal => ordinal % shardTotal === index)
+      ));
+    }
+  });
+
+  test("atomic matrix case sharding rejects invalid coordinates", () => {
+    assert.throws(() => isMatrixCaseAssigned(-1, 0, 2), /ordinal/);
+    assert.throws(() => isMatrixCaseAssigned(0, 2, 2), /shard index/);
+    assert.throws(() => isMatrixCaseAssigned(0, 0, 0), /shard total/);
   });
 
   test("matrix work-item shards partition every work item exactly once", () => {
