@@ -69,3 +69,34 @@ The executable notifier is `.github/workflows/branch-inactivity.yml` on product 
 - Keep this policy on `ai/operating-system`; keep the executable GitHub Actions workflow on product `main`.
 - A workflow file committed only to a feature branch can run for pushes to that branch, but it does not activate the scheduled all-branch scan from the default branch. Repository-wide scheduled coverage begins only after the workflow reaches `main`.
 - Do not merge the workflow without the normal product PR review, exact-head verification, and explicit user authorization. Do not merge, rebase, cherry-pick, or otherwise integrate `ai/operating-system` into `main`.
+
+
+## Guarded branch cleanup
+
+The product workflow `.github/workflows/branch-prune.yml` is the only approved batch-cleanup mechanism for branches that are demonstrably obsolete. This is a narrow, owner-initiated exception to the default rule against bulk deletion; it does not authorize ad hoc deletion or cleanup by inactivity alone.
+
+### Two-run authorization
+
+1. Run the workflow from the default branch in **preview** mode. Preview is read-only and produces a run-scoped manifest artifact containing the exact candidate branch names and head SHAs, the repository/default branch, and the preview run ID.
+2. Inspect the preview summary and artifact. A preview is valid for 24 hours.
+3. Start a separate **delete** run, supply that exact successful preview run ID, and type the required confirmation phrase. The delete run consumes only the candidate set in that artifact; it never expands the set by rescanning for new candidates.
+
+### Eligibility invariant
+
+A candidate must satisfy every condition both at preview and immediately before deletion:
+
+- It is not the repository's current default branch or any explicitly reserved branch/prefix (including `ai/operating-system`, `pending-aggregates-quiz-bee`, and active agent/work/release/integration/policy namespaces).
+- GitHub does not mark the branch as protected.
+- No open pull request references it as either the head branch or the base branch. This protects stacked-PR parents as well as active PR heads.
+- GitHub's compare endpoint reports the branch head as strictly behind or identical to the current default-branch head, with `ahead_by == 0`. Diverged, ahead, malformed, oversized/indeterminate, or failed comparisons are not eligible.
+- At deletion time, the branch still exists at the exact SHA recorded in the preview manifest, the default branch has not been rewritten non-fast-forward since preview, and the preview is no older than 24 hours.
+
+### Deletion race protection and failure behavior
+
+- Delete through Git push with an explicit `--force-with-lease=refs/heads/<branch>:<reviewed-sha>`, not the REST delete-ref endpoint. The lease rejects deletion if the remote branch moved after the final API checks.
+- GitHub branch protection and repository rulesets remain authoritative; a rejected deletion is recorded as skipped, never bypassed.
+- API/pagination/manifest failures abort the run. A per-branch missing ref, changed head, newly opened PR, changed protection, failed ancestry check, or rejected lease is skipped and recorded.
+- The workflow is manual-only: no push trigger, schedule, automatic deletion after PR merge, or inactivity-based deletion.
+- Keep the preview artifact and execution summary as the audit record. Never delete a branch merely because it is old or inactive; use the corresponding issue/PR state and dependency evidence.
+
+This workflow does not relax the requirements to preserve stacked dependencies, verify exact heads, or keep `ai/operating-system` separate from product `main`.
