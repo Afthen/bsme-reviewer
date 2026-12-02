@@ -36,24 +36,6 @@ export function selectMatrixWorkShard(workItems, shardIndex, shardTotal) {
   return selected;
 }
 
-/**
- * Assign an atomic verification case to exactly one deterministic shard.
- * Case ordinals are generated from the canonical matrix traversal, so no
- * topic/relation-sized work item can become an indivisible shard bottleneck.
- */
-export function isMatrixCaseAssigned(caseOrdinal, shardIndex, shardTotal) {
-  if (!Number.isSafeInteger(caseOrdinal) || caseOrdinal < 0) {
-    throw new RangeError("Matrix case ordinal must be a non-negative safe integer.");
-  }
-  if (!Number.isInteger(shardTotal) || shardTotal < 1) {
-    throw new RangeError("Matrix shard total must be a positive integer.");
-  }
-  if (!Number.isInteger(shardIndex) || shardIndex < 0 || shardIndex >= shardTotal) {
-    throw new RangeError("Matrix shard index must be within the shard total.");
-  }
-  return caseOrdinal % shardTotal === shardIndex;
-}
-
 export function selectMatrixTopics(topicIds, { topicFilter = "" } = {}) {
   if (!Array.isArray(topicIds) || topicIds.length === 0) {
     throw new TypeError("Matrix topic IDs must be a non-empty array.");
