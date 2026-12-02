@@ -60,11 +60,20 @@ async function runMatrixWorkItemsLocal(workItems) {
   const topics = await loadTopics(topicIds);
   const topicsById = new Map(topics.map(topic => [topic.id, topic]));
   for (const item of workItems) {
-    if (!topicsById.has(item.topicId)) throw new Error(`Unknown matrix topic in work item: ${item.topicId}`);
+    const topic = topicsById.get(item.topicId);
+    if (!topic) throw new Error(`Unknown matrix topic in work item: ${item.topicId}`);
     if (item.layer === "steps") {
       if (item.system !== "SI" && item.system !== "US") throw new Error(`Invalid step-system work item: ${item.system}`);
+      const existsInSystemRelations = topic.solverRelations.some(relation =>
+        (relation.variants?.[item.system]?.nodes || relation.nodes || []).includes(item.targetVar)
+      );
+      if (typeof item.targetVar !== "string" || !existsInSystemRelations || topic.varsDb[item.targetVar]?.isConstant) {
+        throw new Error(`Invalid step target work item: ${item.topicId}/${item.system}/${item.targetVar}`);
+      }
     } else if (item.layer === "generator") {
-      if (!["SI", "US", "MIXED"].includes(item.mode)) throw new Error(`Invalid generator-mode work item: ${item.mode}`);
+      if (!["SI", "US", "MIXED"].includes(item.mode) || !GEN_SEEDS.includes(item.seed)) {
+        throw new Error(`Invalid generator work item: ${item.mode}/${item.seed}`);
+      }
     } else {
       throw new Error(`Unknown derivation matrix work-item layer: ${item.layer}`);
     }
@@ -88,136 +97,169 @@ async function runMatrixWorkItemsLocal(workItems) {
   const failures = [];
   let cases = 0;
 
-  // Layer 1: Pairwise step-level covering matrix
+  // Layer 1: Pairwise step-level covering matrix. Work items are split by
+  // target variable, then coalesced within each worker to share system setup.
+  const stepGroups = new Map();
   for (const item of workItems) {
     if (item.layer !== "steps") continue;
-    const topic = topicsById.get(item.topicId);
-    const sys = item.system;
-    let firstSeedState = null;
-      for (const seed of SEEDS) {
-        let S;
-        try { S = withSeededRandom(seed, () => topic.createSystem({ sys })); }
-        catch (e) { failures.push({ layer: "createSystem", where: `${topic.id}[${sys}]`, msg: e.message }); continue; }
-
-        if (firstSeedState && sameSystemState(firstSeedState, S)) {
-          continue;
-        }
-        if (!firstSeedState) firstSeedState = S;
-
-        for (const step of collectSteps(topic, sys, S)) {
-          const rng = mulberry32(seed * 7919 + step.targetVar.length);
-          const tokens = [...new Set([...step.nodes, step.targetVar])].filter(k => topic.varsDb[k]);
-          const levels = tokens.map(k => unitLevels(S._u?.[k] || topic.varsDb[k].unit, topic.varsDb[k], rng, S[k]));
-          const rows = coveringRows(levels.map(l => l.length), rng);
-
-          const tIdx = tokens.indexOf(step.targetVar);
-          rows.push(tokens.map((k, i) => {
-            const j = levels[i].indexOf(levels[tIdx][0]);
-            return j >= 0 ? j : 0;
-          }));
-
-          for (const row of rows) {
-            cases++;
-            const unitsByTok = Object.fromEntries(tokens.map((k, i) => [k, levels[i][row[i]]]));
-            const strictOutputUnit = step.requiredUnits?.[step.targetVar];
-            if (strictOutputUnit) unitsByTok[step.targetVar] = strictOutputUnit;
-            const where = `${topic.id}[${sys}] ${step.id} -> ${step.targetVar} {${tokens.map(k => `${k}:${unitsByTok[k]}`).join(", ")}} seed=${seed}`;
-            const S2 = restate(S, tokens, unitsByTok, topic.varsDb, sys);
-            const cur = { ...step, expectedVal: S2[step.targetVar] };
-            const tUnit = S2._u?.[step.targetVar] || topic.varsDb[step.targetVar].unit;
-            const changed = tokens.filter(k => unitsByTok[k] !== (S._u?.[k] || topic.varsDb[k].unit)).length;
-
-            const res = checkStep({
-              step: cur,
-              S: S2,
-              varsDb: topic.varsDb,
-              relations: topic.solverRelations,
-              where,
-              topicTag: `${topic.id}[${sys}]`,
-              tags: tagsOf(step, tUnit, topic.varsDb),
-              changed,
-              validateLatexFn: validateLatexFast
-            });
-            failures.push(...res.failures);
-          }
-        }
-      }
+    const key = `${item.topicId}|${item.system}`;
+    if (!stepGroups.has(key)) {
+      stepGroups.set(key, {
+        topicId: item.topicId,
+        system: item.system,
+        targetVars: new Set()
+      });
+    }
+    stepGroups.get(key).targetVars.add(item.targetVar);
   }
 
-  // Layer 2: Seeded problem-generator matrix (SI, US, MIXED across low/mid/high mastery)
-  for (const item of workItems) {
-    if (item.layer !== "generator") continue;
-    const topic = topicsById.get(item.topicId);
-    const mode = item.mode;
-    for (const seed of GEN_SEEDS) {
-        const mastery = seed % 3 === 0 ? 0 : (seed % 3 === 1 ? 0.5 : 0.9);
-        const genWhere = `${topic.id}[gen:${mode}] seed=${seed}`;
-        let problem;
-        try {
-          problem = withSeededRandom(seed, () => generateProblem(topic, () => mastery, { mode }));
-        } catch (e) {
-          failures.push({ layer: "generateProblem", where: genWhere, topic: `${topic.id}[${mode}]`, msg: e.message });
-          continue;
-        }
-        if (!problem) {
-          failures.push({ layer: "generateProblem", where: genWhere, topic: `${topic.id}[${mode}]`, msg: "returned null" });
-          continue;
-        }
+  for (const group of stepGroups.values()) {
+    const topic = topicsById.get(group.topicId);
+    const sys = group.system;
+    let firstSeedState = null;
+    for (const seed of SEEDS) {
+      let S;
+      try { S = withSeededRandom(seed, () => topic.createSystem({ sys })); }
+      catch (e) {
+        failures.push({ layer: "createSystem", where: `${topic.id}[${sys}]`, msg: e.message });
+        continue;
+      }
 
-        try {
-          validateStatementLatex(problem.statement, genWhere);
-        } catch (e) {
-          failures.push({ layer: "statement-latex", where: genWhere, topic: `${topic.id}[${mode}]`, msg: e.message });
-        }
+      if (firstSeedState && sameSystemState(firstSeedState, S)) continue;
+      if (!firstSeedState) firstSeedState = S;
 
-        for (const gVar of problem.givens) {
-          const val = problem.system[gVar];
-          const meta = problem.varsDb[gVar] || {};
-          const u = problem.system._u?.[gVar] || meta.unit;
-          if (typeof val !== "number" || isNaN(val) || !u) {
-            failures.push({ layer: "given-invalid", where: `${genWhere} given=${gVar}`, topic: `${topic.id}[${mode}]`, msg: `val=${val}, unit=${u}` });
-            continue;
-          }
-          const baseVal = valueToCoherentBase(val, u, meta.dimension);
-          if (!Number.isFinite(baseVal)) {
-            failures.push({ layer: "given-nonfinite", where: `${genWhere} given=${gVar}`, topic: `${topic.id}[${mode}]`, msg: `baseVal=${baseVal}` });
-          }
-        }
+      for (const step of collectSteps(topic, sys, S, { targetVars: group.targetVars })) {
+        const rhsAst = parseMathAST(step.rhsExpr);
+        const callNames = [...collectCalls(rhsAst)];
+        const dimensions = [...new Set(step.nodes.map(key => topic.varsDb[key]?.dimension).filter(Boolean))];
+        const rng = mulberry32(seed * 7919 + step.targetVar.length);
+        const tokens = [...new Set([...step.nodes, step.targetVar])].filter(key => topic.varsDb[key]);
+        const levels = tokens.map(key => unitLevels(
+          S._u?.[key] || topic.varsDb[key].unit,
+          topic.varsDb[key],
+          rng,
+          S[key]
+        ));
+        const rows = coveringRows(levels.map(level => level.length), rng);
 
-        for (const step of problem.solution) {
+        const targetIndex = tokens.indexOf(step.targetVar);
+        rows.push(tokens.map((key, index) => {
+          const canonicalIndex = levels[index].indexOf(levels[targetIndex][0]);
+          return canonicalIndex >= 0 ? canonicalIndex : 0;
+        }));
+
+        for (const row of rows) {
           cases++;
-          const meta = problem.varsDb[step.targetVar] || {};
-          const tUnit = problem.system._u?.[step.targetVar] || meta.unit || "";
-          const where = `${topic.id}[gen:${mode}] ${step.id || step.eqId} -> ${step.targetVar} seed=${seed}`;
+          const unitsByToken = Object.fromEntries(tokens.map((key, index) => [key, levels[index][row[index]]]));
+          const strictOutputUnit = step.requiredUnits?.[step.targetVar];
+          if (strictOutputUnit) unitsByToken[step.targetVar] = strictOutputUnit;
+          const where = `${topic.id}[${sys}] ${step.id} -> ${step.targetVar} {${tokens.map(key => `${key}:${unitsByToken[key]}`).join(", ")}} seed=${seed}`;
+          const S2 = restate(S, tokens, unitsByToken, topic.varsDb, sys);
+          const cur = { ...step, expectedVal: S2[step.targetVar] };
+          const tUnit = S2._u?.[step.targetVar] || topic.varsDb[step.targetVar].unit;
+          const changed = tokens.filter(key =>
+            unitsByToken[key] !== (S._u?.[key] || topic.varsDb[key].unit)
+          ).length;
 
-          if (!step.isFaded) {
-            if (typeof step.expectedVal !== "number" || !Number.isFinite(step.expectedVal)) {
-              failures.push({ layer: "step-nonfinite", where, topic: `${topic.id}[${mode}]`, msg: `expectedVal=${step.expectedVal}` });
-              continue;
-            }
-            const baseVal = valueToCoherentBase(step.expectedVal, tUnit, meta.dimension);
-            const projected = formatValueInUnit(baseVal, tUnit, meta.dimension);
-            const relErr = Math.abs(projected - step.expectedVal) / (Math.abs(step.expectedVal) || 1);
-            if (!Number.isFinite(baseVal) || !(relErr < 1e-3)) {
-              failures.push({ layer: "step-roundtrip", where, topic: `${topic.id}[${mode}]`, msg: `expected ${step.expectedVal}, projected ${projected}` });
-            }
-          }
+          const tags = [];
+          if (!tUnit || tUnit === "dimless" || tUnit === "ratio" || tUnit === "%") tags.push("target:dimless");
+          for (const fn of callNames) tags.push(`call:${fn}`);
+          if (step.requiredUnits) tags.push("requiredUnits");
+          if (dimensions.length > 2) tags.push("mixed-dims");
+          for (const dimension of dimensions) tags.push(`dim:${dimension}`);
 
           const res = checkStep({
-            step,
-            S: problem.system,
-            varsDb: problem.varsDb,
+            step: cur,
+            S: S2,
+            varsDb: topic.varsDb,
             relations: topic.solverRelations,
-            allSteps: problem.allSteps,
             where,
-            topicTag: `${topic.id}[gen:${mode}]`,
-            tags: tagsOf(step, tUnit, problem.varsDb),
-            changed: 0,
+            topicTag: `${topic.id}[${sys}]`,
+            tags,
+            changed,
+            rhsAst,
             validateLatexFn: validateLatexFast
           });
           failures.push(...res.failures);
         }
       }
+    }
+  }
+
+  // Layer 2: Seeded problem-generator matrix. Each topic/mode/seed is a
+  // separate task, so a single expensive topic cannot pin an entire shard.
+  for (const item of workItems) {
+    if (item.layer !== "generator") continue;
+    const topic = topicsById.get(item.topicId);
+    const mode = item.mode;
+    const seed = item.seed;
+    const mastery = seed % 3 === 0 ? 0 : (seed % 3 === 1 ? 0.5 : 0.9);
+    const genWhere = `${topic.id}[gen:${mode}] seed=${seed}`;
+    let problem;
+    try {
+      problem = withSeededRandom(seed, () => generateProblem(topic, () => mastery, { mode }));
+    } catch (e) {
+      failures.push({ layer: "generateProblem", where: genWhere, topic: `${topic.id}[${mode}]`, msg: e.message });
+      continue;
+    }
+    if (!problem) {
+      failures.push({ layer: "generateProblem", where: genWhere, topic: `${topic.id}[${mode}]`, msg: "returned null" });
+      continue;
+    }
+
+    try {
+      validateStatementLatex(problem.statement, genWhere);
+    } catch (e) {
+      failures.push({ layer: "statement-latex", where: genWhere, topic: `${topic.id}[${mode}]`, msg: e.message });
+    }
+
+    for (const gVar of problem.givens) {
+      const val = problem.system[gVar];
+      const meta = problem.varsDb[gVar] || {};
+      const unit = problem.system._u?.[gVar] || meta.unit;
+      if (typeof val !== "number" || isNaN(val) || !unit) {
+        failures.push({ layer: "given-invalid", where: `${genWhere} given=${gVar}`, topic: `${topic.id}[${mode}]`, msg: `val=${val}, unit=${unit}` });
+        continue;
+      }
+      const baseVal = valueToCoherentBase(val, unit, meta.dimension);
+      if (!Number.isFinite(baseVal)) {
+        failures.push({ layer: "given-nonfinite", where: `${genWhere} given=${gVar}`, topic: `${topic.id}[${mode}]`, msg: `baseVal=${baseVal}` });
+      }
+    }
+
+    for (const step of problem.solution) {
+      cases++;
+      const meta = problem.varsDb[step.targetVar] || {};
+      const tUnit = problem.system._u?.[step.targetVar] || meta.unit || "";
+      const where = `${topic.id}[gen:${mode}] ${step.id || step.eqId} -> ${step.targetVar} seed=${seed}`;
+
+      if (!step.isFaded) {
+        if (typeof step.expectedVal !== "number" || !Number.isFinite(step.expectedVal)) {
+          failures.push({ layer: "step-nonfinite", where, topic: `${topic.id}[${mode}]`, msg: `expectedVal=${step.expectedVal}` });
+          continue;
+        }
+        const baseVal = valueToCoherentBase(step.expectedVal, tUnit, meta.dimension);
+        const projected = formatValueInUnit(baseVal, tUnit, meta.dimension);
+        const relErr = Math.abs(projected - step.expectedVal) / (Math.abs(step.expectedVal) || 1);
+        if (!Number.isFinite(baseVal) || !(relErr < 1e-3)) {
+          failures.push({ layer: "step-roundtrip", where, topic: `${topic.id}[${mode}]`, msg: `expected ${step.expectedVal}, projected ${projected}` });
+        }
+      }
+
+      const res = checkStep({
+        step,
+        S: problem.system,
+        varsDb: problem.varsDb,
+        relations: topic.solverRelations,
+        allSteps: problem.allSteps,
+        where,
+        topicTag: `${topic.id}[gen:${mode}]`,
+        tags: tagsOf(step, tUnit, problem.varsDb),
+        changed: 0,
+        validateLatexFn: validateLatexFast
+      });
+      failures.push(...res.failures);
+    }
   }
 
   return { failures, cases, skipped: levelStats.skipped };
@@ -228,7 +270,8 @@ export async function runMatrixForWorkItems(workItems) {
 }
 
 export async function runMatrixForTopicIds(topicIds) {
-  return runMatrixForWorkItems(buildMatrixWorkItems(topicIds));
+  const topics = await loadTopics(topicIds);
+  return runMatrixForWorkItems(buildMatrixWorkItems(topics, GEN_SEEDS));
 }
 
 if (parentPort && workerData) {

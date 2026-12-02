@@ -11,9 +11,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import os from "node:os";
 import { Worker } from "node:worker_threads";
-import { TOPIC_MANIFEST } from "../src/topics/index.js";
+import { TOPIC_MANIFEST, loadTopics } from "../src/topics/index.js";
+import { GEN_SEEDS } from "./matrix_helpers.js";
 import { runMatrixForWorkItems } from "./matrix_worker.js";
-import { buildMatrixWorkItems, selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
+import {
+  buildMatrixWorkItems,
+  estimateMatrixWorkItemWeight,
+  partitionMatrixWorkItems,
+  selectMatrixTopics
+} from "../scripts/test_matrix_sharding.js";
 
 function runWorker(workItems) {
   return new Promise((resolve, reject) => {
@@ -33,14 +39,32 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
   const shardIndex = process.env.MATRIX_SHARD_INDEX;
   const shardTotal = process.env.MATRIX_SHARD_TOTAL;
   const topicIds = selectMatrixTopics(TOPIC_MANIFEST.map(m => m.id), { topicFilter: filter });
-  const allWorkItems = buildMatrixWorkItems(topicIds);
+  const topics = await loadTopics(topicIds);
+  const topicsById = new Map(topics.map(topic => [topic.id, topic]));
+  const allWorkItems = buildMatrixWorkItems(topics, GEN_SEEDS);
+  const weightByKey = new Map();
+  const workItemKey = item => `${item.topicId}|${item.layer}|${item.system || item.mode}|${item.targetVar || item.seed}`;
+  const allWeights = allWorkItems.map(item => {
+    const topic = topicsById.get(item.topicId);
+    if (!topic) throw new Error(`Missing topic for matrix workload estimate: ${item.topicId}`);
+    const weight = estimateMatrixWorkItemWeight(topic, item);
+    weightByKey.set(workItemKey(item), weight);
+    return weight;
+  });
+
   const workItems = shardIndex === undefined && shardTotal === undefined
     ? allWorkItems
     : (() => {
         if (shardIndex === undefined || shardTotal === undefined) {
           throw new Error("MATRIX_SHARD_INDEX and MATRIX_SHARD_TOTAL must be provided together.");
         }
-        return selectMatrixWorkShard(allWorkItems, Number(shardIndex), Number(shardTotal));
+        const selected = partitionMatrixWorkItems(
+          allWorkItems, allWeights, Number(shardTotal)
+        ).partitions[Number(shardIndex)];
+        if (!selected?.length) {
+          throw new RangeError(`Matrix shard ${shardIndex}/${shardTotal} contains no work items.`);
+        }
+        return selected;
       })();
 
   const workerCount = Math.min(workItems.length, Math.max(1, os.availableParallelism?.() ?? os.cpus().length));
@@ -48,8 +72,8 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
   if (workerCount <= 1) {
     results = [await runMatrixForWorkItems(workItems)];
   } else {
-    const buckets = Array.from({ length: workerCount }, () => []);
-    workItems.forEach((item, idx) => buckets[idx % workerCount].push(item));
+    const localWeights = workItems.map(item => weightByKey.get(workItemKey(item)));
+    const buckets = partitionMatrixWorkItems(workItems, localWeights, workerCount).partitions;
     results = await Promise.all(buckets.map(runWorker));
   }
 

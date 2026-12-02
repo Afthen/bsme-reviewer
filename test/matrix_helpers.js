@@ -99,14 +99,16 @@ export function restate(S, tokens, unitsByTok, varsDb, sys) {
   return S2;
 }
 
-export function collectSteps(topic, sys, S) {
+export function collectSteps(topic, sys, S, { targetVars = null } = {}) {
   const steps = [];
+  const allowedTargets = targetVars ? new Set(targetVars) : null;
   for (const rel of topic.solverRelations) {
     const v = rel.variants?.[sys] || null;
     const baseFormula = v?.baseFormula || rel.baseFormula;
     const nodes = v?.nodes || rel.nodes;
     if (!baseFormula) continue;
     for (const targetVar of nodes) {
+      if (allowedTargets && !allowedTargets.has(targetVar)) continue;
       if ((topic.varsDb[targetVar] || {}).isConstant) continue;
       const iso = isolateVariable(baseFormula, targetVar, topic.varsDb);
       if (!iso.success || typeof S[targetVar] !== "number") continue;
@@ -132,6 +134,7 @@ export function checkStep({
   topicTag = "",
   tags = [],
   changed = 0,
+  rhsAst: precompiledRhsAst = null,
   validateLatexFn = validateDerivationLatex
 }) {
   const failures = [];
@@ -139,7 +142,7 @@ export function checkStep({
   const tUnit = S._u?.[step.targetVar] || meta.unit || "";
 
   try {
-    const rhsAst = parseMathAST(step.rhsExpr);
+    const rhsAst = precompiledRhsAst || parseMathAST(step.rhsExpr);
     const { value } = evaluatePhysicalAST(rhsAst, S, step.targetVar, varsDb, step.requiredUnits);
     const err = Math.abs(value - step.expectedVal) / (Math.abs(step.expectedVal) || 1);
     if (!(err < 1e-3)) {

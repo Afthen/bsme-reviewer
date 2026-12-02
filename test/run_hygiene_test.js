@@ -9,13 +9,20 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { loadAllTopics } from "../src/topics/index.js";
+import { GEN_SEEDS } from "./matrix_helpers.js";
 import { phi, fib } from "../src/mastery/constants.js";
 import { CONSTANTS_DB } from "../src/core/constants_registry.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.js";
 import { isReservedMathToken } from "../src/cas/algebra.js";
 import { selectTestFiles } from "../scripts/test_file_selection.js";
-import { buildMatrixWorkItems, selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
+import {
+  buildMatrixWorkItems,
+  estimateMatrixWorkItemWeight,
+  partitionMatrixWorkItems,
+  selectMatrixWorkShard,
+  selectMatrixTopics
+} from "../scripts/test_matrix_sharding.js";
 
 const ALL_TOPICS = await loadAllTopics();
 
@@ -333,31 +340,91 @@ describe("CI test partition contracts", () => {
     );
   });
 
-  test("matrix work-item builder covers each topic's two systems and three generator modes", () => {
-    const topicIds = Array.from({ length: 37 }, (_, index) => `topic-${index}`);
-    const workItems = buildMatrixWorkItems(topicIds);
-    assert.equal(workItems.length, topicIds.length * 5);
-    const keys = workItems.map(item => `${item.topicId}|${item.layer}|${item.system || item.mode}`);
-    assert.equal(new Set(keys).size, workItems.length);
-    for (const topicId of topicIds) {
-      const topicItems = workItems.filter(item => item.topicId === topicId);
-      assert.deepEqual(topicItems.filter(item => item.layer === "steps").map(item => item.system), ["SI", "US"]);
-      assert.deepEqual(topicItems.filter(item => item.layer === "generator").map(item => item.mode), ["SI", "US", "MIXED"]);
+  test("matrix work-item builder covers each target/system and generator mode/seed exactly once", () => {
+    const topics = Array.from({ length: 37 }, (_, index) => ({
+      id: `topic-${index}`,
+      varsDb: { a: {}, b: {}, constant: { isConstant: true } },
+      solverRelations: [{ id: "eq", baseFormula: "a=b+constant", nodes: ["a", "b", "constant"] }]
+    }));
+    const workItems = buildMatrixWorkItems(topics, GEN_SEEDS);
+    assert.equal(workItems.length, topics.length * (4 + 3 * GEN_SEEDS.length));
+    const key = item => `${item.topicId}|${item.layer}|${item.system || item.mode}|${item.targetVar || item.seed}`;
+    assert.equal(new Set(workItems.map(key)).size, workItems.length);
+
+    for (const topic of topics) {
+      const items = workItems.filter(item => item.topicId === topic.id);
+      for (const system of ["SI", "US"]) {
+        assert.deepEqual(
+          items.filter(item => item.layer === "steps" && item.system === system)
+            .map(item => item.targetVar).sort(),
+          ["a", "b"]
+        );
+      }
+      for (const mode of ["SI", "US", "MIXED"]) {
+        assert.deepEqual(
+          items.filter(item => item.layer === "generator" && item.mode === mode)
+            .map(item => item.seed),
+          GEN_SEEDS
+        );
+      }
     }
-    assert.throws(() => buildMatrixWorkItems([]), /non-empty array/);
-    assert.throws(() => buildMatrixWorkItems(["topic-a", "topic-a"]), /unique/);
+
+    assert.throws(() => buildMatrixWorkItems([], GEN_SEEDS), /non-empty array/);
+    assert.throws(() => buildMatrixWorkItems([topics[0], { ...topics[0] }], GEN_SEEDS), /unique/);
+    assert.throws(() => buildMatrixWorkItems(topics, []), /generator seeds/i);
+  });
+
+  test("weighted matrix partitioning is deterministic and balances skewed workloads", () => {
+    const items = Array.from({ length: 8 }, (_, index) => ({
+      topicId: `topic-${index}`, layer: "steps", system: "SI"
+    }));
+    const weights = [100, 90, 80, 70, 60, 50, 40, 30];
+    const first = partitionMatrixWorkItems(items, weights, 4);
+    const second = partitionMatrixWorkItems(items, weights, 4);
+    assert.deepEqual(first, second);
+    assert.deepEqual(first.loads, [130, 130, 130, 130]);
+    assert.deepEqual(first.partitions.flat().map(item => item.topicId).sort(),
+      items.map(item => item.topicId).sort());
+  });
+
+  test("matrix workload estimates reflect relation and formula complexity", () => {
+    const topic = {
+      varsDb: {
+        a: {}, b: {}, c: {}, d: {}, constant: { isConstant: true }
+      },
+      solverRelations: [
+        { id: "simple", baseFormula: "a=b", nodes: ["a", "b"] },
+        { id: "complex", baseFormula: "a=(b+c)*d", nodes: ["a", "b", "c", "d", "constant"] }
+      ]
+    };
+    const stepWeight = estimateMatrixWorkItemWeight(topic, {
+      topicId: "fixture", layer: "steps", system: "SI", targetVar: "a"
+    });
+    const generatorWeight = estimateMatrixWorkItemWeight(topic, {
+      topicId: "fixture", layer: "generator", mode: "SI", seed: GEN_SEEDS[0]
+    });
+    assert.ok(Number.isFinite(stepWeight) && stepWeight > 0);
+    assert.ok(Number.isFinite(generatorWeight) && generatorWeight > 0);
+    assert.ok(stepWeight > generatorWeight);
   });
 
   test("matrix work-item shards partition every work item exactly once", () => {
-    const workItems = buildMatrixWorkItems(Array.from({ length: 37 }, (_, index) => `topic-${index}`));
+    const topics = Array.from({ length: 37 }, (_, index) => ({
+      id: `topic-${index}`,
+      varsDb: { a: {}, b: {}, constant: { isConstant: true } },
+      solverRelations: [{ id: "eq", baseFormula: "a=b+constant", nodes: ["a", "b", "constant"] }]
+    }));
+    const workItems = buildMatrixWorkItems(topics, GEN_SEEDS);
+    const topicById = new Map(topics.map(topic => [topic.id, topic]));
+    const weights = workItems.map(item => estimateMatrixWorkItemWeight(topicById.get(item.topicId), item));
     for (const shardTotal of [1, 2, 4, 8, 16]) {
       const shards = Array.from(
         { length: shardTotal },
-        (_, shardIndex) => selectMatrixWorkShard(workItems, shardIndex, shardTotal)
+        (_, shardIndex) => selectMatrixWorkShard(workItems, shardIndex, shardTotal, weights)
       );
       const assigned = shards.flat();
       assert.equal(assigned.length, workItems.length);
-      const key = item => `${item.topicId}|${item.layer}|${item.system || item.mode}`;
+      const key = item => `${item.topicId}|${item.layer}|${item.system || item.mode}|${item.targetVar || item.seed}`;
       assert.equal(new Set(assigned.map(key)).size, workItems.length);
       assert.deepEqual(assigned.map(key).sort(), workItems.map(key).sort());
       assert.ok(shards.every(shard => shard.length > 0));
@@ -372,10 +439,16 @@ describe("CI test partition contracts", () => {
   });
 
   test("matrix work-item sharding rejects invalid and empty shards", () => {
-    const workItems = buildMatrixWorkItems(["topic-a"]);
-    assert.throws(() => selectMatrixWorkShard(workItems, -1, 2), /shard index/);
-    assert.throws(() => selectMatrixWorkShard(workItems, 0, 0), /shard total/);
-    assert.throws(() => selectMatrixWorkShard(workItems, 2, 2), /shard index/);
-    assert.throws(() => selectMatrixWorkShard([workItems[0]], 1, 2), /contains no work items/);
+    const topic = {
+      id: "topic-a",
+      varsDb: { a: {}, b: {} },
+      solverRelations: [{ id: "eq", baseFormula: "a=b", nodes: ["a", "b"] }]
+    };
+    const workItems = buildMatrixWorkItems([topic], GEN_SEEDS);
+    const weights = workItems.map(item => estimateMatrixWorkItemWeight(topic, item));
+    assert.throws(() => selectMatrixWorkShard(workItems, -1, 2, weights), /shard index/);
+    assert.throws(() => selectMatrixWorkShard(workItems, 0, 0, weights), /shard total/);
+    assert.throws(() => selectMatrixWorkShard(workItems, 2, 2, weights), /shard index/);
+    assert.throws(() => selectMatrixWorkShard([workItems[0]], 1, 2, [weights[0]]), /contains no work items/);
   });
 });

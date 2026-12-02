@@ -18,7 +18,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  # A delayed synchronize event must not cancel the full ready_for_review gate.
+  # Repeated runs of the same event type still supersede one another.
+  group: tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event.action || github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -35,15 +37,6 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Prepare tmp directory
-        run: mkdir -p tmp
       - name: Determine relevant tests
         id: targets
         env:
@@ -105,7 +98,7 @@ jobs:
               # MCQ assertions are exported as a helper and executed by run_test.js.
               test/mcq_test.js)
                 selected["test/run_test.js"]=1 ;;
-              test/derivation_matrix_test.js|test/matrix_worker.js|test/matrix_helpers.js|test/latex_oracle.js)
+              test/derivation_matrix_test.js|test/matrix_worker.js|test/matrix_helpers.js|test/latex_oracle.js|scripts/test_matrix_sharding.js)
                 # Matrix helpers are exercised through one representative shard and partition contracts.
                 selected["test/derivation_matrix_test.js"]=1
                 selected["test/run_hygiene_test.js"]=1 ;;
@@ -133,11 +126,25 @@ jobs:
 
           files="$(printf '%s\n' "${!selected[@]}" | sort | xargs)"
           echo "files=$files" >> "$GITHUB_OUTPUT"
+      - name: Set up Node.js
+        if: steps.targets.outputs.files != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        if: steps.targets.outputs.files != ''
+        run: npm ci
+      - name: Prepare tmp directory
+        if: steps.targets.outputs.files != ''
+        run: mkdir -p tmp
       - name: Run targeted tests
         if: steps.targets.outputs.files != ''
         env:
           BSME_TEST_FILES: ${{ steps.targets.outputs.files }}
-          MATRIX_SHARD_INDEX: "0"
+          # The targeted job is a fast smoke test; the full ready_for_review
+          # gate runs every shard. LPT places the lightest work in shard 15.
+          MATRIX_SHARD_INDEX: "15"
           MATRIX_SHARD_TOTAL: "16"
         run: npm run test:targeted
       - name: No relevant tests
