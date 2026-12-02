@@ -6,7 +6,7 @@
 > Operating mode: **open participation under one shared authority model; conflict-free integration is mandatory**.
 > Human operating model: one ChatGPT Project, multiple supervised agent chats, and a shared GitHub issue hub.
 
-**Dashboard last manually refreshed:** 2026-12-02 22:28+08:00  
+**Dashboard last manually refreshed:** 2026-12-02 22:36+08:00  
 **Control-plane branch:** ai/operating-system  
 **Product repository:** Afthen/bsme-reviewer · **Product branch:** main
 
@@ -169,5 +169,5 @@ The product workflow [Safe Branch Cleanup](https://github.com/Afthen/bsme-review
 
 - Preview mode is read-only and emits an exact branch/SHA manifest.
 - Delete mode requires a separate run, the reviewed preview run ID, and the exact confirmation phrase; every branch is revalidated and deleted with an exact-SHA lease.
-- Open PR head/base references, protected branches, and reserved namespaces are excluded. Squash/rebase-merged branches qualify only when the exact current head SHA matches a merged PR that targeted the default branch.
+- Open PR head/base references, protected branches, and long-lived reserved namespaces are excluded. Proven merged `agent/*`, `work/*`, and `codex/*` branches can appear in the reviewed preview; squash/rebase merges require exact merged-PR head proof against the default branch.
 - There is no scheduled, push-triggered, post-merge, or inactivity-based deletion. No branches have been deleted by the implementation.
