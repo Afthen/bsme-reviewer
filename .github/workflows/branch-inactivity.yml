@@ -1,140 +1,90 @@
 name: Branch Inactivity Notifier
 
 on:
-  push:
-    branches: ["**"]
+  pull_request:
+    paths:
+      - ".github/workflows/branch-inactivity.yml"
+      - ".github/scripts/branch_commit_cadence.py"
+      - ".github/scripts/tests/test_branch_commit_cadence.py"
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
-  issues: write
+
+concurrency:
+  group: branch-inactivity-repository-scan
+  cancel-in-progress: false
 
 jobs:
+  test-cadence:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out notifier source
+        uses: actions/checkout@v4
+
+      - name: Test commit-cadence calculation
+        run: python3 -m unittest discover -s .github/scripts/tests -p 'test_*.py'
+
   notify:
-    if: github.event_name != 'push' || github.ref_type == 'branch'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    concurrency:
-      group: branch-inactivity-${{ github.event_name == 'push' && github.ref || 'repository-scan' }}
-      cancel-in-progress: true
     steps:
-      - name: Derive adaptive quiet period from owner feedback
-        id: feedback
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          OWNER: ${{ github.repository_owner }}
-          ALERT_ISSUE: "169"
-        shell: bash
-        run: |
-          set -euo pipefail
-          comments="$(gh api --paginate "repos/${REPOSITORY}/issues/${ALERT_ISSUE}/comments" --jq '.[] | select(.user.login == "github-actions[bot]") | select(.body | contains("[BRANCH IDLE ALERT]")) | .id')"
-          feedback_file="$(mktemp)"
-          trap 'rm -f "$feedback_file"' EXIT
-          while IFS= read -r comment_id; do
-            [[ -z "$comment_id" ]] && continue
-            gh api --paginate "repos/${REPOSITORY}/issues/comments/${comment_id}/reactions" \
-              --jq '.[] | select(.user.login == env.OWNER) | select(.content == "+1" or .content == "-1") | [.created_at, .content] | @tsv' >> "$feedback_file"
-          done <<< "$comments"
-          recent="$(sort -k1,1 "$feedback_file" | tail -n 10)"
-          threshold=120
-          feedback_count=0
-          while IFS=$'\t' read -r created_at reaction; do
-            [[ -z "${reaction:-}" ]] && continue
-            feedback_count=$((feedback_count + 1))
-            if [[ "$reaction" == "+1" ]]; then
-              threshold=$((threshold - 10))
-            elif [[ "$reaction" == "-1" ]]; then
-              threshold=$((threshold + 30))
-            fi
-          done <<< "$recent"
-          (( threshold < 60 )) && threshold=60
-          (( threshold > 600 )) && threshold=600
-          echo "threshold_seconds=$threshold" >> "$GITHUB_OUTPUT"
-          echo "feedback_count=$feedback_count" >> "$GITHUB_OUTPUT"
-          echo "Adaptive quiet period: ${threshold}s from ${feedback_count} recent owner reactions."
+      - name: Check out notifier source
+        uses: actions/checkout@v4
 
-      - name: Wait for the adaptive quiet period after a push
-        if: github.event_name == 'push'
-        env:
-          THRESHOLD_SECONDS: ${{ steps.feedback.outputs.threshold_seconds }}
-        run: sleep "$THRESHOLD_SECONDS"
-
-      - name: Check pushed branch head and notify
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          BRANCH: ${{ github.ref_name }}
-          PUSHED_SHA: ${{ github.sha }}
-          THRESHOLD_SECONDS: ${{ steps.feedback.outputs.threshold_seconds }}
-          FEEDBACK_COUNT: ${{ steps.feedback.outputs.feedback_count }}
-          ALERT_ISSUE: "169"
-        shell: bash
-        run: |
-          set -euo pipefail
-          encoded_branch="$(jq -rn --arg value "$BRANCH" '$value | @uri')"
-          branch_data="$(gh api "repos/${REPOSITORY}/branches/${encoded_branch}" 2>/dev/null || true)"
-          if [[ -z "$branch_data" ]]; then
-            echo "Branch no longer exists; no alert."
-            exit 0
-          fi
-          head_sha="$(jq -r '.commit.sha' <<< "$branch_data")"
-          if [[ "$head_sha" != "$PUSHED_SHA" ]]; then
-            echo "A newer commit superseded this inactivity window."
-            exit 0
-          fi
-          commit_data="$(gh api "repos/${REPOSITORY}/commits/${head_sha}")"
-          commit_date="$(jq -r '.commit.committer.date' <<< "$commit_data")"
-          now="$(date -u +%s)"
-          commit_epoch="$(date -u -d "$commit_date" +%s)"
-          idle_seconds=$((now - commit_epoch))
-          if (( idle_seconds < THRESHOLD_SECONDS )); then
-            echo "Commit timestamp has not reached the adaptive quiet period."
-            exit 0
-          fi
-          marker="<!-- branch-inactivity:${BRANCH}:${head_sha} -->"
-          comments="$(gh api --paginate "repos/${REPOSITORY}/issues/${ALERT_ISSUE}/comments" --jq '.[].body')"
-          if grep -Fq -- "$marker" <<< "$comments"; then
-            echo "This branch head has already been reported."
-            exit 0
-          fi
-          body="$(printf '@Afthen — branch inactivity alert\n\n[BRANCH IDLE ALERT]\n\nBranch: %s\n\nLatest commit: %s — %s UTC\n\nNo newer commit was pushed for at least %s seconds (adaptive threshold: %s seconds; based on %s recent owner feedback reactions). A later commit starts a new inactivity window.\n\n%s' "$BRANCH" "$head_sha" "$commit_date" "$idle_seconds" "$THRESHOLD_SECONDS" "$FEEDBACK_COUNT" "$marker")"
-          gh api "repos/${REPOSITORY}/issues/${ALERT_ISSUE}/comments" -f body="$body" >/dev/null
-          echo "Posted inactivity notification for $BRANCH."
+      - name: Test commit-cadence calculation
+        run: python3 -m unittest discover -s .github/scripts/tests -p 'test_*.py'
 
       - name: Scan all branches and notify once per stale head
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          THRESHOLD_SECONDS: ${{ steps.feedback.outputs.threshold_seconds }}
-          FEEDBACK_COUNT: ${{ steps.feedback.outputs.feedback_count }}
           ALERT_ISSUE: "169"
         shell: bash
         run: |
           set -euo pipefail
           comments="$(gh api --paginate "repos/${REPOSITORY}/issues/${ALERT_ISSUE}/comments" --jq '.[].body')"
           mapfile -t branches < <(gh api --paginate "repos/${REPOSITORY}/branches" --jq '.[].name')
+
           for branch in "${branches[@]}"; do
             encoded_branch="$(jq -rn --arg value "$branch" '$value | @uri')"
             branch_data="$(gh api "repos/${REPOSITORY}/branches/${encoded_branch}" 2>/dev/null || true)"
             [[ -z "$branch_data" ]] && continue
+
             head_sha="$(jq -r '.commit.sha' <<< "$branch_data")"
-            commit_data="$(gh api "repos/${REPOSITORY}/commits/${head_sha}")"
-            commit_date="$(jq -r '.commit.committer.date' <<< "$commit_data")"
+            commit_date="$(jq -r '.commit.commit.committer.date' <<< "$branch_data")"
+            commit_history="$(gh api "repos/${REPOSITORY}/commits?sha=${encoded_branch}&per_page=30")"
+            cadence="$(python3 .github/scripts/branch_commit_cadence.py <<< "$commit_history")"
+            threshold_seconds="$(jq -r '.median_seconds // empty' <<< "$cadence")"
+            interval_count="$(jq -r '.interval_count' <<< "$cadence")"
+            commit_count="$(jq -r '.commit_count' <<< "$cadence")"
+
+            if [[ -z "$threshold_seconds" ]]; then
+              echo "Insufficient commit history; no cadence threshold for $branch ($commit_count commits)."
+              continue
+            fi
+
             now="$(date -u +%s)"
             commit_epoch="$(date -u -d "$commit_date" +%s)"
             idle_seconds=$((now - commit_epoch))
-            (( idle_seconds >= THRESHOLD_SECONDS )) || continue
+            (( idle_seconds >= threshold_seconds )) || continue
+
             marker="<!-- branch-inactivity:${branch}:${head_sha} -->"
             if grep -Fq -- "$marker" <<< "$comments"; then
               echo "Already reported: $branch @ $head_sha"
               continue
             fi
-            body="$(printf '@Afthen — branch inactivity alert\n\n[BRANCH IDLE ALERT]\n\nBranch: %s\n\nLatest commit: %s — %s UTC\n\nNo newer commit has been recorded for %s seconds (adaptive threshold: %s seconds; based on %s recent owner feedback reactions). A later commit starts a new inactivity window.\n\n%s' "$branch" "$head_sha" "$commit_date" "$idle_seconds" "$THRESHOLD_SECONDS" "$FEEDBACK_COUNT" "$marker")"
-            gh api "repos/${REPOSITORY}/issues/169/comments" -f body="$body" >/dev/null
-            echo "Posted inactivity notification for $branch."
+
+            body="$(printf '@Afthen — branch inactivity alert\n\n[BRANCH IDLE ALERT]\n\nBranch: %s\n\nLatest commit: %s — %s UTC\n\nNo newer commit has been recorded for %s seconds. The median interval between the %s positive gaps in its latest %s commits is %s seconds. A later commit starts a new inactivity window.\n\n%s' "$branch" "$head_sha" "$commit_date" "$idle_seconds" "$interval_count" "$commit_count" "$threshold_seconds" "$marker")"
+            gh api "repos/${REPOSITORY}/issues/${ALERT_ISSUE}/comments" -f body="$body" >/dev/null
+            echo "Posted inactivity notification for $branch (idle ${idle_seconds}s; median cadence ${threshold_seconds}s)."
           done

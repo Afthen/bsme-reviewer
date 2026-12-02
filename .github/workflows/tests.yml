@@ -233,6 +233,8 @@ jobs:
           echo "Expected full verification SHA: $EXPECTED_SHA"
           echo "Checked out SHA: $actual_sha"
           test "$actual_sha" = "$EXPECTED_SHA"
+      - name: Test branch inactivity cadence helper
+        run: python3 -m unittest discover -s .github/scripts/tests -p 'test_*.py'
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
