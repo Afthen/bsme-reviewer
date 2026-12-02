@@ -306,9 +306,7 @@ jobs:
           prs_file="$(mktemp)"
           closed_prs_file="$(mktemp)"
           trap 'rm -f "$prs_file" "$closed_prs_file"' EXIT
-          api --paginate --slurp "repos/$REPOSITORY/pulls?state=open&per_page=100" > "$prs_file"
           api --paginate --slurp "repos/$REPOSITORY/pulls?state=closed&per_page=100" > "$closed_prs_file"
-          jq -e 'type == "array" and all(.[]; type == "array")' "$prs_file" >/dev/null
           jq -e 'type == "array" and all(.[]; type == "array")' "$closed_prs_file" >/dev/null
           {
             echo "## Safe branch cleanup execution"
@@ -340,10 +338,6 @@ jobs:
             if [[ "$(jq -r '.protected // false' <<< "$data")" == "true" ]]; then
               printf '| %s | %s | skipped: GitHub-protected |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
             fi
-            if jq -e --arg repo "$REPOSITORY" --arg branch "$branch" \
-              '[.[][] | select((.head.repo.full_name == $repo and .head.ref == $branch) or .base.ref == $branch)] | length > 0' "$prs_file" >/dev/null; then
-              printf '| %s | %s | skipped: open PR now exists |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
-            fi
             evidence="$(jq -er '.evidence' <<< "$item")"
             if [[ "$evidence" == "ancestor" ]]; then
               comparison="$(api "repos/$REPOSITORY/compare/$default_sha...$current")"
@@ -355,6 +349,14 @@ jobs:
             elif ! jq -e --arg repo "$REPOSITORY" --arg default_branch "$default_branch" --arg branch "$branch" --arg sha "$current" \
               '[.[][] | select(.merged_at != null and .base.repo.full_name == $repo and .base.ref == $default_branch and .head.repo.full_name == $repo and .head.ref == $branch and .head.sha == $sha)] | length > 0' "$closed_prs_file" >/dev/null; then
               printf '| %s | %s | skipped: exact merged-PR proof missing |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
+            fi
+
+            # Refresh open PR references after the other checks, immediately before deletion.
+            api --paginate --slurp "repos/$REPOSITORY/pulls?state=open&per_page=100" > "$prs_file"
+            jq -e 'type == "array" and all(.[]; type == "array")' "$prs_file" >/dev/null
+            if jq -e --arg repo "$REPOSITORY" --arg branch "$branch" \
+              '[.[][] | select((.head.repo.full_name == $repo and .head.ref == $branch) or .base.ref == $branch)] | length > 0' "$prs_file" >/dev/null; then
+              printf '| %s | %s | skipped: open PR now exists |\\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
             fi
 
             # The explicit lease prevents deleting a ref that moved after the API checks.
