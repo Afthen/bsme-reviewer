@@ -267,7 +267,8 @@ export async function runMatrixForWorkItems(workItems) {
 }
 
 export async function runMatrixForTopicIds(topicIds) {
-  return runMatrixForWorkItems(buildMatrixWorkItems(topicIds));
+  const topics = await loadTopics(topicIds);
+  return runMatrixForWorkItems(buildMatrixWorkItems(topics, GEN_SEEDS));
 }
 
 if (parentPort && workerData) {
