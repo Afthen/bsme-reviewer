@@ -34,7 +34,7 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
   const shardIndex = process.env.MATRIX_SHARD_INDEX;
   const shardTotal = process.env.MATRIX_SHARD_TOTAL;
   const topicIds = selectMatrixTopics(TOPIC_MANIFEST.map(m => m.id), { topicFilter: filter });
-  const { workItems, skipped: planningSkipped } = await buildAtomicMatrixWorkItems(topicIds);
+  const workItems = await buildAtomicMatrixWorkItems(topicIds);
   if ((shardIndex === undefined) !== (shardTotal === undefined)) {
     throw new Error("MATRIX_SHARD_INDEX and MATRIX_SHARD_TOTAL must be provided together.");
   }
@@ -60,7 +60,7 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
 
   const failures = [];
   let cases = 0;
-  let skipped = planningSkipped;
+  let skipped = 0;
   for (const r of results) {
     failures.push(...r.failures);
     cases += r.cases;
@@ -70,7 +70,7 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
   if (skipped > 0) console.log(`[matrix] skipped ${skipped} unit levels outside the sig-fig display range`);
   if (process.env.BSME_TEST_TIMINGS === "1") {
     const shardLabel = shardIndex !== undefined ? `shard ${shardIndex}/${shardTotal}` : filter ? `topic ${filter}` : "full";
-    console.log(`[matrix] ${shardLabel}: ${workItems.length} atomic verification items across ${new Set(workItems.map(item => item.topicId)).size} topics; shard ${externalShardIndex}/${externalShardTotal} selected ${selectedWorkItems.length}, ${cases} checks, ${skipped} skipped unit levels`);
+    console.log(`[matrix] ${shardLabel}: ${workItems.length} relation-target verification items across ${new Set(workItems.map(item => item.topicId)).size} topics; shard ${externalShardIndex}/${externalShardTotal} selected ${selectedWorkItems.length}, ${cases} checks, ${skipped} skipped unit levels`);
   }
   if (failures.length > 0) {
     const groups = new Map();
