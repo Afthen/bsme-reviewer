@@ -6,27 +6,36 @@ import {
   isProblemStatementDocument,
   statementParagraph,
   statementTable,
+  statementText,
+  statementMath,
+  statementVariable,
+  statementValue,
+  statementUnit,
+  statementEmphasis,
   renderProblemStatementDocument,
-  registerProblemStatementBlockRenderer
+  renderProblemStatementInline,
+  registerProblemStatementBlockRenderer,
+  registerProblemStatementInlineRenderer
 } from "../src/core/problem_statement.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { createSolarPvVarsDb } from "../src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js";
 
-test("ordered statement documents render paragraph and table blocks in authored order", () => {
+test("ordered statement documents render typed paragraph and table segments in authored order", () => {
   const statement = createProblemStatementDocument([
-    statementParagraph("Before the data."),
+    statementParagraph([statementText("Before the data."), statementMath("x^2")]),
     statementTable({
       caption: "Measured profile",
       columns: [{ label: "Sample" }, { label: "Reading", align: "right" }],
       rows: [
-        [{ text: "1" }, { html: "<strong>12.5</strong>" }],
-        [{ text: "2" }, { text: "<unsafe & literal>" }]
+        [[statementText("1")], [statementMath("12.5")]],
+        [[statementText("2")], [statementText("<unsafe & literal>")]]
       ]
     }),
-    statementParagraph("After the data.")
+    statementParagraph([statementText("After the data.")])
   ]);
 
   assert.equal(isProblemStatementDocument(statement), true);
+  assert.deepEqual(statement.blocks[0].content.map(segment => segment.type), ["text", "math"]);
   const html = renderProblemStatementDocument(statement);
   const before = html.indexOf("Before the data.");
   const table = html.indexOf("<table");
@@ -34,7 +43,8 @@ test("ordered statement documents render paragraph and table blocks in authored 
   assert.ok(before >= 0 && before < table);
   assert.ok(table < after);
   assert.match(html, /<caption>Measured profile<\/caption>/);
-  assert.match(html, /<strong>12\.5<\/strong>/);
+  assert.match(html, /\$x\^2\$/);
+  assert.match(html, /\$12\.5\$/);
   assert.match(html, /&lt;unsafe &amp; literal&gt;/);
   assert.match(html, /data-align="right"/);
 });
@@ -42,13 +52,48 @@ test("ordered statement documents render paragraph and table blocks in authored 
 test("statement table factories reject inconsistent row widths", () => {
   assert.throws(() => statementTable({
     columns: [{ label: "Sample" }, { label: "Reading" }],
-    rows: [["1"]]
+    rows: [[[statementText("1")]]]
   }), /row must match its column count/);
 });
 
 test("unknown statement block types fail explicitly instead of disappearing", () => {
   const statement = createProblemStatementDocument([{ type: "future-chart" }]);
   assert.throws(() => renderProblemStatementDocument(statement), /No problem statement renderer/);
+});
+
+test("inline segment factories retain semantic types rather than storing HTML", () => {
+  const segments = [
+    statementText("Known value: "),
+    statementMath("x_1"),
+    statementVariable("x_1"),
+    statementText(" = "),
+    statementValue("x_1"),
+    statementText(" in "),
+    statementUnit("x_1"),
+    statementEmphasis([statementText("important")], "strong")
+  ];
+  assert.deepEqual(segments.map(segment => segment.type), [
+    "text", "math", "variable", "text", "value", "text", "unit", "emphasis"
+  ]);
+  assert.equal(segments.some(segment => Object.hasOwn(segment, "html")), false);
+});
+
+test("new block and inline renderer types can be registered without topic-specific view code", () => {
+  registerProblemStatementBlockRenderer("test-note", (block, context) =>
+    '<aside class="test-note">' + renderProblemStatementInline(block.content, context) + "</aside>"
+  );
+  registerProblemStatementInlineRenderer("test-badge", segment =>
+    '<span class="test-badge">' + String(segment.label) + "</span>"
+  );
+
+  const statement = createProblemStatementDocument([
+    {
+      type: "test-note",
+      content: [statementText("Extensible block "), { type: "test-badge", label: "inline" }]
+    }
+  ]);
+  const html = renderProblemStatementDocument(statement);
+  assert.match(html, /<aside class="test-note">Extensible block <span class="test-badge">inline<\/span><\/aside>/);
 });
 
 const seriesMeta = (index) => ({
@@ -126,6 +171,8 @@ test("declared variable series become one indexed table while ordinary givens st
   assert.ok(html.indexOf("Uniform sample interval") < html.indexOf("<table"));
   assert.ok(html.indexOf("<table") < html.indexOf("Reference length"));
   assert.ok(html.indexOf("Reference length") < html.indexOf("Determine:"));
+  assert.match(html, /<strong>Final length<\/strong>/);
+  assert.match(html, /interactive-unit/);
 });
 
 test("series tables can emerge before, between, or after ordinary givens from source order", () => {
@@ -169,38 +216,6 @@ test("series metadata must remain consistent within a group", () => {
   assert.throws(() => buildProblemStatement(["L_1", "L_2"], ["target"], system, inconsistent), /inconsistent column metadata/);
 });
 
-test("Solar PV irradiance samples use the generic series-table composer", () => {
-  const solarVarsDb = createSolarPvVarsDb(3);
-  const system = {
-    G_1: 0.1,
-    G_2: 0.45,
-    G_3: 0.72,
-    eta_yield: 0.16,
-    _u: {
-      G_1: "kW/m^2",
-      G_2: "kW/m^2",
-      G_3: "kW/m^2",
-      eta_yield: "dimless"
-    },
-    _displayNames: {},
-    _displaySymbols: {}
-  };
-  const html = buildProblemStatement(
-    ["G_1", "G_2", "G_3"],
-    ["eta_yield"],
-    system,
-    solarVarsDb,
-    { title: "Solar Photovoltaic Powerplant", noun: "grid-connected solar array" }
-  );
-
-  assert.equal(typeof html, "string");
-  assert.match(html, /<caption>Plane-of-array irradiance profile<\/caption>/);
-  assert.match(html, /<td>1<\/td>[\s\S]*<td>2<\/td>[\s\S]*<td>3<\/td>/);
-  assert.match(html, /G_\{1\}/);
-  assert.match(html, /kW/);
-  assert.match(html, /Determine:/);
-});
-
 test("series indexes must be complete, numeric, and unique", () => {
   const missingIndex = {
     ...varsDb,
@@ -233,15 +248,47 @@ test("series indexes must be complete, numeric, and unique", () => {
   );
 });
 
+test("Solar PV irradiance samples use the generic series-table composer", () => {
+  const solarVarsDb = createSolarPvVarsDb(3);
+  const system = {
+    G_1: 0.1,
+    G_2: 0.45,
+    G_3: 0.72,
+    eta_yield: 0.16,
+    _u: {
+      G_1: "kW/m^2",
+      G_2: "kW/m^2",
+      G_3: "kW/m^2",
+      eta_yield: "dimless"
+    },
+    _displayNames: {},
+    _displaySymbols: {}
+  };
+  const html = buildProblemStatement(
+    ["G_1", "G_2", "G_3"],
+    ["eta_yield"],
+    system,
+    solarVarsDb,
+    { title: "Solar Photovoltaic Powerplant", noun: "grid-connected solar array" }
+  );
+
+  assert.equal(typeof html, "string");
+  assert.match(html, /<caption>Plane-of-array irradiance profile<\/caption>/);
+  assert.match(html, /<td>1<\/td>[\s\S]*<td>2<\/td>[\s\S]*<td>3<\/td>/);
+  assert.match(html, /G_\{1\}/);
+  assert.match(html, /kW/);
+  assert.match(html, /Determine:/);
+});
+
 test("topic statement builders can place generic table blocks at arbitrary positions", () => {
   const document = createProblemStatementDocument([
-    statementParagraph("Opening context."),
+    statementParagraph([statementText("Opening context.")]),
     statementTable({
       caption: "Inserted before the conclusion",
       columns: [{ label: "Input" }, { label: "Value" }],
-      rows: [[{ text: "A" }, { text: "10" }]]
+      rows: [[[statementText("A")], [statementText("10")]]]
     }),
-    statementParagraph("Closing context.")
+    statementParagraph([statementText("Closing context.")])
   ]);
   const html = buildProblemStatement([], [], {}, {}, {
     title: "Custom statement",
@@ -251,14 +298,4 @@ test("topic statement builders can place generic table blocks at arbitrary posit
   assert.equal(typeof html, "string");
   assert.ok(html.indexOf("Opening context.") < html.indexOf("<table"));
   assert.ok(html.indexOf("<table") < html.indexOf("Closing context."));
-});
-
-test("new statement block types can be registered without changing topic or view code", () => {
-  registerProblemStatementBlockRenderer("test-note", block =>
-    `<aside class="test-note">${String(block.text || "")}</aside>`
-  );
-  const statement = createProblemStatementDocument([
-    { type: "test-note", text: "Extensible block" }
-  ]);
-  assert.match(renderProblemStatementDocument(statement), /<aside class="test-note">Extensible block<\/aside>/);
 });
