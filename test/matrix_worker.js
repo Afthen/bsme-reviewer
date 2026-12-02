@@ -204,6 +204,8 @@ async function runMatrixWorkItemsLocal(workItems, caseShard = { index: 0, total:
           }
         }
 
+        }
+
         for (const step of problem.solution) {
           const currentCaseOrdinal = caseOrdinal++;
           if (!isMatrixCaseAssigned(currentCaseOrdinal, shardIndex, shardTotal)) continue;
