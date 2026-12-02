@@ -22,10 +22,10 @@ The generated-problem curriculum focuses on Mechanical Engineering subjects, inc
 ## Problem statement documents
 
 - Legacy topics may continue returning a statement HTML string. The problem view accepts that representation unchanged.
-- Structured statements use the `problem-statement` document type with an ordered `blocks` array. Built-in blocks are paragraphs and semantic data tables; the renderer registry allows new block types without adding topic-specific branches to the problem view.
+- Structured statements use the `problem-statement` document type with an ordered `blocks` array. Built-in blocks are paragraphs and semantic data tables; block and inline renderer registries allow new semantic types without topic-specific branches in the problem view.
+- Paragraphs and table cells contain ordered typed inline segments (`text`, `math`, `variable`, `value`, `unit`, and `emphasis`), not prebuilt HTML. The shared renderer owns escaping, math delimiters, interactive variable/unit markup, and semantic table markup.
 - Block order is presentation order. A table can appear before, between, or after paragraph blocks. Topic-authored statement builders may compose blocks explicitly with `createProblemStatementDocument`, `statementParagraph`, and `statementTable`.
 - Variable metadata may declare `statementSeries` with a stable `id`, `label`, `rowLabel`, `valueLabel`, and numeric `index`. When two or more members of a series are givens, the generic statement composer groups them into one table at the first member's position; numeric indexes determine row order. The topic supplies data metadata, not custom table-rendering code.
-- Table cells distinguish escaped text from trusted, generated inline markup. This preserves interactive variable/unit spans and math rendering while keeping captions, headers, and ordinary text escaped.
 - Ordered block documents are rendered to the existing HTML-string problem-statement contract before the generated problem is persisted. Session storage, derivation audits, and existing consumers therefore retain their established string invariant.
 
 ## Physical 2D spatial models
