@@ -112,6 +112,30 @@ Before considering a change complete:
 4. Re-read the changed documentation and review the final diff for contradictions, duplicated sources of truth, and unrelated changes.
 5. Report what changed, what was verified, and any remaining limitation. Do not claim checks that were not run.
 
+## Project context and continuity
+
+BSME Reviewer already has a durable, issue-based context system. It is intentionally not a second rolling `PROJECT_CONTEXT.md` file: the issue hub and workstream records are the live index, while subsystem documentation owns stable technical contracts.
+
+Use these canonical records:
+
+- [Issue #145 — AI Work Hub](https://github.com/Afthen/bsme-reviewer/issues/145): current operating instructions, active work index, product PR inventory, repository boundaries, and execution capability limits.
+- [Issue #149 — Product PR Portfolio](https://github.com/Afthen/bsme-reviewer/issues/149): exact-head review state, dependency graph, verification evidence, blockers, and next actions for product PRs.
+- [Issue #146 — GitHub Issues Inbox Decision](https://github.com/Afthen/bsme-reviewer/issues/146) and [Issue #183 — Single-Agent Operating Model](https://github.com/Afthen/bsme-reviewer/issues/183): correspondence and execution rules. Apply the newest decision where historical records conflict.
+- The relevant task/workstream issue and PR thread: the authoritative current state for that specific unit of work, including exact commit SHAs, evidence, unresolved decisions, and next actions.
+- This repository's subsystem documentation: the stable technical contract. Do not copy entire technical specifications into issue bodies.
+
+At task startup and at meaningful work boundaries:
+
+1. Read the current hub and operating-model records, then inspect the relevant active workstream issue, PRs, and exact current branch/base SHAs.
+2. Reconcile issue snapshots against the live repository and workflow evidence. A remembered summary, stale issue comment, old PR head, or previous chat is not proof of current state.
+3. Treat the latest reconciled issue body as the concise current snapshot and comments as supporting chronology/evidence. When facts change, update the affected snapshot in place and link the exact evidence; do not keep appending duplicate summaries.
+4. Preserve meaningful history. Do not erase unresolved decisions, failed verification, or superseded approaches; mark them as superseded and point to the current decision/evidence.
+5. Keep the hub as an index, not a duplicate of every task. Update it when active work, ownership/execution rules, repository boundaries, or portfolio status materially changes.
+6. Record exact SHAs, workflow run links, test scope, limitations, and next actions. Clearly distinguish verified results from proposed work and unavailable checks.
+7. If a new user instruction conflicts with an existing record, follow the newer explicit instruction and reconcile the affected canonical record rather than silently leaving contradictory active guidance.
+
+Do not create a competing `PROJECT_CONTEXT.md`, `conversation.md`, or parallel task tracker unless the user explicitly changes this issue-based context architecture. The PS1 Research rolling-context-file workflow is not a missing BSME feature; BSME's issue hub is its equivalent continuity mechanism.
+
 ## GitHub collaboration and change management
 
 - Work from the current repository state. Do not overwrite unrelated changes or assume an old branch is still authoritative.
