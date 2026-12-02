@@ -71,6 +71,7 @@ jobs:
           PUSHED_SHA: ${{ github.sha }}
           THRESHOLD_SECONDS: ${{ steps.feedback.outputs.threshold_seconds }}
           FEEDBACK_COUNT: ${{ steps.feedback.outputs.feedback_count }}
+          ALERT_ISSUE: "169"
         shell: bash
         run: |
           set -euo pipefail
@@ -95,13 +96,13 @@ jobs:
             exit 0
           fi
           marker="<!-- branch-inactivity:${BRANCH}:${head_sha} -->"
-          comments="$(gh api --paginate "repos/${REPOSITORY}/issues/${ALERT_ISSUE:-169}/comments" --jq '.[].body')"
+          comments="$(gh api --paginate "repos/${REPOSITORY}/issues/${ALERT_ISSUE}/comments" --jq '.[].body')"
           if grep -Fq -- "$marker" <<< "$comments"; then
             echo "This branch head has already been reported."
             exit 0
           fi
           body="$(printf '@Afthen — branch inactivity alert\n\n[BRANCH IDLE ALERT]\n\nBranch: %s\n\nLatest commit: %s — %s UTC\n\nNo newer commit was pushed for at least %s seconds (adaptive threshold: %s seconds; based on %s recent owner feedback reactions). A later commit starts a new inactivity window.\n\n%s' "$BRANCH" "$head_sha" "$commit_date" "$idle_seconds" "$THRESHOLD_SECONDS" "$FEEDBACK_COUNT" "$marker")"
-          gh api "repos/${REPOSITORY}/issues/169/comments" -f body="$body" >/dev/null
+          gh api "repos/${REPOSITORY}/issues/${ALERT_ISSUE}/comments" -f body="$body" >/dev/null
           echo "Posted inactivity notification for $BRANCH."
 
       - name: Scan all branches and notify once per stale head
@@ -111,6 +112,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           THRESHOLD_SECONDS: ${{ steps.feedback.outputs.threshold_seconds }}
           FEEDBACK_COUNT: ${{ steps.feedback.outputs.feedback_count }}
+          ALERT_ISSUE: "169"
         shell: bash
         run: |
           set -euo pipefail
