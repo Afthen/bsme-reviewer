@@ -242,3 +242,37 @@ test("collection metadata rejects inconsistent definitions and duplicate cells",
     /duplicate cell/
   );
 });
+
+test("table renderer rejects rows whose cell count differs from the column count", () => {
+  assert.throws(
+    () => renderProblemStatementDocument([{
+      type: "table",
+      columns: [{ label: "Sample" }, { label: "Value" }],
+      rows: [{ cells: [{ text: "1" }] }]
+    }]),
+    /one cell per column/
+  );
+});
+
+test("collection metadata rejects duplicate column ordering", () => {
+  const varsDb = createSolarPvVarsDb(1);
+  const system = {
+    G_1: 0.4,
+    P_dc_1: 20,
+    _u: { G_1: "kW/m^2", P_dc_1: "kW" }
+  };
+  const duplicateOrder = {
+    ...varsDb,
+    P_dc_1: {
+      ...varsDb.P_dc_1,
+      statementCollection: {
+        ...varsDb.P_dc_1.statementCollection,
+        columnOrder: varsDb.G_1.statementCollection.columnOrder
+      }
+    }
+  };
+  assert.throws(
+    () => buildProblemStatementDocument(["G_1", "P_dc_1"], [], system, duplicateOrder),
+    /duplicate column orders/
+  );
+});

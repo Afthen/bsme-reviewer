@@ -72,3 +72,4 @@ For the rationale behind these boundaries, see [Engineering Philosophy](engineer
 - Variable metadata may declare `statementCollection` with collection identity, sample index, column identity/label/order, table title, and row label. The generic composer groups values by collection and index, creates one row per sample, and orders columns and sample indexes deterministically.
 - The shared composer chooses an insertion position for semantic content blocks between the opening context and requested task. Tests can inject a deterministic position chooser; topic modules do not hardcode page placement.
 - Block and inline renderers are registered centrally. New statement content types extend the renderer contract without adding topic-specific markup to the problem view.
+- Inline segment renderers are registered by semantic type and may be unregistered by their owner. Unknown segment types fail explicitly instead of silently disappearing.

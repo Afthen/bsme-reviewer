@@ -149,7 +149,7 @@ registerProblemStatementBlockRenderer("table", block => {
   return '<figure class="problem-statement-table"><div class="problem-statement-table-scroll"><table>' +
     caption + "<thead><tr>" + headers + "</tr></thead><tbody>" + rows +
     "</tbody></table></div></figure>";
-});;
+});
 
 export function renderProblemStatementDocument(blocks) {
   if (!Array.isArray(blocks)) {
