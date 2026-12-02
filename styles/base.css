@@ -124,7 +124,7 @@ main {
 }
 
 
-/* ChatGPT-inspired shell; mastery temperature colors remain independent. */
+/* Refined application shell; mastery temperature colors remain independent. */
 header { min-height: 3.5rem; padding: .55rem 1rem; background: var(--bg); border-bottom-color: transparent; }
 .workspace { min-height: 0; }
 main { max-width: 1040px; padding: 2rem clamp(1rem, 3vw, 2.25rem) 3rem; }
