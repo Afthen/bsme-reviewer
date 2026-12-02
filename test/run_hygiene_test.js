@@ -15,7 +15,13 @@ import { DIMENSIONS } from "../src/core/dimensions.js";
 import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.js";
 import { isReservedMathToken } from "../src/cas/algebra.js";
 import { selectTestFiles } from "../scripts/test_file_selection.js";
-import { buildMatrixWorkItems, selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
+import {
+  buildMatrixWorkItems,
+  estimateMatrixWorkItemWeight,
+  partitionMatrixWorkItems,
+  selectMatrixWorkShard,
+  selectMatrixTopics
+} from "../scripts/test_matrix_sharding.js";
 
 const ALL_TOPICS = await loadAllTopics();
 
@@ -346,6 +352,40 @@ describe("CI test partition contracts", () => {
     }
     assert.throws(() => buildMatrixWorkItems([]), /non-empty array/);
     assert.throws(() => buildMatrixWorkItems(["topic-a", "topic-a"]), /unique/);
+  });
+
+  test("weighted matrix partitioning is deterministic and balances skewed workloads", () => {
+    const items = Array.from({ length: 8 }, (_, index) => ({
+      topicId: `topic-${index}`, layer: "steps", system: "SI"
+    }));
+    const weights = [100, 90, 80, 70, 60, 50, 40, 30];
+    const first = partitionMatrixWorkItems(items, weights, 4);
+    const second = partitionMatrixWorkItems(items, weights, 4);
+    assert.deepEqual(first, second);
+    assert.deepEqual(first.loads, [130, 130, 130, 130]);
+    assert.deepEqual(first.partitions.flat().map(item => item.topicId).sort(),
+      items.map(item => item.topicId).sort());
+  });
+
+  test("matrix workload estimates reflect relation and formula complexity", () => {
+    const topic = {
+      varsDb: {
+        a: {}, b: {}, c: {}, d: {}, constant: { isConstant: true }
+      },
+      solverRelations: [
+        { id: "simple", baseFormula: "a=b", nodes: ["a", "b"] },
+        { id: "complex", baseFormula: "a=(b+c)*d", nodes: ["a", "b", "c", "d", "constant"] }
+      ]
+    };
+    const stepWeight = estimateMatrixWorkItemWeight(topic, {
+      topicId: "fixture", layer: "steps", system: "SI"
+    });
+    const generatorWeight = estimateMatrixWorkItemWeight(topic, {
+      topicId: "fixture", layer: "generator", mode: "SI"
+    });
+    assert.ok(Number.isFinite(stepWeight) && stepWeight > 0);
+    assert.ok(Number.isFinite(generatorWeight) && generatorWeight > 0);
+    assert.ok(stepWeight > generatorWeight);
   });
 
   test("matrix work-item shards partition every work item exactly once", () => {
