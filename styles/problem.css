@@ -296,6 +296,19 @@ input[type="number"]::-webkit-inner-spin-button {
 .spatial-vessel-inner { fill: var(--panel); stroke: var(--accent-math); stroke-width: 2; }
 .spatial-vessel-center { fill: var(--accent-math); stroke: var(--panel); stroke-width: 1; }
 
+.spatial-equipment { fill: color-mix(in srgb, var(--accent-math) 9%, transparent); stroke: var(--accent-math); stroke-width: 2; stroke-linejoin: round; }
+.spatial-flow-air { stroke: var(--text-muted); stroke-width: 2; fill: none; marker-end: none; }
+.spatial-flow-fuel { stroke: var(--accent-warm, var(--accent-math)); stroke-width: 2.3; fill: none; }
+.spatial-flow-water { stroke: var(--accent-cool, var(--accent-math)); stroke-width: 2.3; fill: none; }
+.spatial-flow-steam { stroke: var(--accent-math); stroke-width: 2.4; fill: none; }
+.spatial-flow-gas { stroke: var(--text-muted); stroke-width: 2.2; fill: none; }
+.spatial-flow-power { stroke: var(--accent-math); stroke-width: 2.2; fill: none; }
+.spatial-shaft,.spatial-stack { stroke: var(--text); stroke-width: 3; fill: none; stroke-linecap: round; }
+.spatial-cycle-axis { stroke:var(--text-muted); stroke-width:1.5; fill:none; }
+.spatial-cycle-compression,.spatial-cycle-expansion { stroke:var(--accent-math); stroke-width:2.3; fill:none; }
+.spatial-cycle-heat { stroke:var(--accent-warm, var(--accent-math)); stroke-width:2.3; fill:none; }
+.spatial-cycle-rejection { stroke:var(--text-muted); stroke-width:2.3; fill:none; }
+.spatial-cycle-direction { stroke:var(--accent-math); stroke-width:2; fill:none; }
 .spatial-label-leader { stroke: var(--text); opacity: .55; stroke-width: 1; stroke-dasharray: 2 2; fill: none; }
 
 .spatial-label-stress-frame { fill: transparent; stroke: var(--text); stroke-width: 1; stroke-dasharray: 4 3; opacity: .7; }

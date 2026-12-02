@@ -4,6 +4,7 @@
 import { COMBUSTION_VARS_DB } from "./schema.js";
 import { COMBUSTION_RELATIONS } from "./relations.js";
 import { createCombustionSystem } from "./system.js";
+import { createCombustionSpatialModel } from "./diagram.js";
 
 export const combustionTopic = Object.freeze({
   id: "powerplant_design_combustion",
@@ -14,5 +15,6 @@ export const combustionTopic = Object.freeze({
   noun: "fuel combustion process",
   varsDb: COMBUSTION_VARS_DB,
   equations: COMBUSTION_RELATIONS,
-  createSystem: createCombustionSystem
+  createSystem: createCombustionSystem,
+  createSpatialModel: createCombustionSpatialModel
 });
