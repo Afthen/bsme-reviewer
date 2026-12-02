@@ -1,0 +1,262 @@
+name: Safe Branch Cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Preview eligible branches, or delete only a previously reviewed preview
+        type: choice
+        required: true
+        default: preview
+        options: [preview, delete]
+      preview_run_id:
+        description: Required for delete mode; run ID that produced the reviewed preview manifest
+        type: string
+        required: false
+      confirmation:
+        description: Type DELETE SAFE BRANCHES to authorize deletion of the reviewed manifest only
+        type: string
+        required: false
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: safe-branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the default branch for lease-protected deletion
+        if: ${{ inputs.mode == 'delete' }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - name: Download the exact reviewed preview manifest
+        if: ${{ inputs.mode == 'delete' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: branch-prune-preview
+          path: preview
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.preview_run_id }}
+
+      - name: Build candidate manifest (read-only preview)
+        if: ${{ inputs.mode == 'preview' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          CURRENT_REF: ${{ github.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api() { gh api "$@"; }
+          encode_segment() { jq -rn --arg value "$1" '$value | @uri'; }
+          is_reserved() {
+            case "$1" in
+              main|master|develop|development|staging|production|pending-aggregates-quiz-bee|ai/operating-system) return 0 ;;
+              ai/*|agent/*|work/*|codex/*|release/*|hotfix/*|integration/*|conversation/*|policy/*|protect/*) return 0 ;;
+            esac
+            return 1
+          }
+
+          repository_data="$(api "repos/$REPOSITORY")"
+          default_branch="$(jq -er '.default_branch | strings | select(length > 0)' <<< "$repository_data")"
+          [[ "$CURRENT_REF" == "refs/heads/$default_branch" ]] || { echo "::error::Run from default branch $default_branch only."; exit 1; }
+          default_ref="$(encode_segment "$default_branch")"
+          default_data="$(api "repos/$REPOSITORY/branches/$default_ref")"
+          default_sha="$(jq -er '.commit.sha | strings | select(test("^[0-9a-f]{40}$"))' <<< "$default_data")"
+
+          branches_file="$(mktemp)"
+          prs_file="$(mktemp)"
+          candidates_file="$(mktemp)"
+          trap 'rm -f "$branches_file" "$prs_file" "$candidates_file"' EXIT
+          api --paginate --slurp "repos/$REPOSITORY/branches?per_page=100" > "$branches_file"
+          api --paginate --slurp "repos/$REPOSITORY/pulls?state=open&per_page=100" > "$prs_file"
+          jq -e 'type == "array" and all(.[]; type == "array")' "$branches_file" >/dev/null
+          jq -e 'type == "array" and all(.[]; type == "array")' "$prs_file" >/dev/null
+          jq -n '[]' > "$candidates_file"
+
+          {
+            echo "## Safe branch cleanup preview"
+            echo
+            echo "- Repository: $REPOSITORY"
+            echo "- Default branch: $default_branch"
+            echo "- Default head: $default_sha"
+            echo "- Preview run: $RUN_ID"
+            echo
+            echo "| Branch | Head SHA | Result |"
+            echo "|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          while IFS= read -r entry; do
+            branch="$(jq -er '.name | strings | select(length > 0)' <<< "$entry")"
+            sha="$(jq -er '.commit.sha | strings | select(test("^[0-9a-f]{40}$"))' <<< "$entry")"
+            if is_reserved "$branch"; then
+              printf '| %s | %s | reserved |\n' "$branch" "$sha" >> "$GITHUB_STEP_SUMMARY"; continue
+            fi
+            if [[ "$(jq -r '.protected // false' <<< "$entry")" == "true" ]]; then
+              printf '| %s | %s | GitHub-protected |\n' "$branch" "$sha" >> "$GITHUB_STEP_SUMMARY"; continue
+            fi
+            if jq -e --arg repo "$REPOSITORY" --arg branch "$branch" \
+              '[.[][] | select(.head.repo.full_name == $repo and .head.ref == $branch)] | length > 0' "$prs_file" >/dev/null; then
+              printf '| %s | %s | open PR |\n' "$branch" "$sha" >> "$GITHUB_STEP_SUMMARY"; continue
+            fi
+            comparison="$(api "repos/$REPOSITORY/compare/$default_sha...$sha")"
+            status="$(jq -er '.status | strings' <<< "$comparison")"
+            ahead="$(jq -er '.ahead_by | numbers' <<< "$comparison")"
+            if [[ "$ahead" != "0" || ( "$status" != "behind" && "$status" != "identical" ) ]]; then
+              printf '| %s | %s | not contained (%s, ahead=%s) |\n' "$branch" "$sha" "$status" "$ahead" >> "$GITHUB_STEP_SUMMARY"; continue
+            fi
+            tmp="$(mktemp)"
+            jq --arg branch "$branch" --arg sha "$sha" --arg status "$status" \
+              '. + [{branch: $branch, sha: $sha, compare_status: $status}]' "$candidates_file" > "$tmp"
+            mv "$tmp" "$candidates_file"
+            printf '| %s | %s | ELIGIBLE |\n' "$branch" "$sha" >> "$GITHUB_STEP_SUMMARY"
+          done < <(jq -c '.[][]' "$branches_file")
+
+          jq -n \
+            --arg repository "$REPOSITORY" \
+            --arg workflow_file ".github/workflows/branch-prune.yml" \
+            --arg preview_run_id "$RUN_ID" \
+            --arg default_branch "$default_branch" \
+            --arg default_sha "$default_sha" \
+            --arg generated_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --slurpfile candidates "$candidates_file" \
+            '{schema_version:1, repository:$repository, workflow_file:$workflow_file, preview_run_id:$preview_run_id, default_branch:$default_branch, default_sha:$default_sha, generated_at:$generated_at, candidates:$candidates[0]}' \
+            > preview-manifest.json
+          mkdir -p preview
+          mv preview-manifest.json preview/branch-prune-manifest.json
+          count="$(jq -er '.candidates | length' preview/branch-prune-manifest.json)"
+          {
+            echo
+            echo "Eligible branches in this immutable preview: $count."
+            echo
+            echo "No branches were modified. To delete only this exact candidate set, dispatch again in delete mode, supply preview run ID $RUN_ID, and type the exact confirmation phrase."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload immutable preview manifest
+        if: ${{ inputs.mode == 'preview' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: branch-prune-preview
+          path: preview/branch-prune-manifest.json
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Revalidate and delete only reviewed candidates
+        if: ${{ inputs.mode == 'delete' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PREVIEW_RUN_ID: ${{ inputs.preview_run_id }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          CURRENT_REF: ${{ github.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CONFIRMATION" == "DELETE SAFE BRANCHES" ]] || { echo "::error::Exact confirmation phrase is required."; exit 1; }
+          [[ "$PREVIEW_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::A numeric preview_run_id is required."; exit 1; }
+          [[ "$PREVIEW_RUN_ID" != "$GITHUB_RUN_ID" ]] || { echo "::error::Delete mode needs a separate earlier preview run."; exit 1; }
+          manifest="preview/branch-prune-manifest.json"
+          [[ -f "$manifest" ]] || { echo "::error::Reviewed manifest is missing."; exit 1; }
+
+          jq -e --arg repo "$REPOSITORY" --arg run "$PREVIEW_RUN_ID" \
+            '.schema_version == 1 and .repository == $repo
+             and .workflow_file == ".github/workflows/branch-prune.yml"
+             and .preview_run_id == $run
+             and (.default_branch | type == "string" and length > 0)
+             and (.candidates | type == "array")
+             and all(.candidates[]; (.branch | type == "string" and length > 0)
+               and (.sha | type == "string" and test("^[0-9a-f]{40}$"))
+               and (.compare_status == "behind" or .compare_status == "identical"))
+             and ([.candidates[].branch] | unique | length == (.candidates | length))' \
+            "$manifest" >/dev/null
+
+          api() { gh api "$@"; }
+          encode_segment() { jq -rn --arg value "$1" '$value | @uri'; }
+          is_reserved() {
+            case "$1" in
+              main|master|develop|development|staging|production|pending-aggregates-quiz-bee|ai/operating-system) return 0 ;;
+              ai/*|agent/*|work/*|codex/*|release/*|hotfix/*|integration/*|conversation/*|policy/*|protect/*) return 0 ;;
+            esac
+            return 1
+          }
+
+          repository_data="$(api "repos/$REPOSITORY")"
+          default_branch="$(jq -er '.default_branch | strings | select(length > 0)' <<< "$repository_data")"
+          [[ "$CURRENT_REF" == "refs/heads/$default_branch" ]] || { echo "::error::Run from default branch $default_branch only."; exit 1; }
+          manifest_default="$(jq -er '.default_branch' "$manifest")"
+          [[ "$manifest_default" == "$default_branch" ]] || { echo "::error::Default branch changed since preview; create a new preview."; exit 1; }
+          default_ref="$(encode_segment "$default_branch")"
+          default_data="$(api "repos/$REPOSITORY/branches/$default_ref")"
+          default_sha="$(jq -er '.commit.sha | strings | select(test("^[0-9a-f]{40}$"))' <<< "$default_data")"
+
+          prs_file="$(mktemp)"
+          trap 'rm -f "$prs_file"' EXIT
+          api --paginate --slurp "repos/$REPOSITORY/pulls?state=open&per_page=100" > "$prs_file"
+          jq -e 'type == "array" and all(.[]; type == "array")' "$prs_file" >/dev/null
+          {
+            echo "## Safe branch cleanup execution"
+            echo
+            echo "- Repository: $REPOSITORY"
+            echo "- Preview run: $PREVIEW_RUN_ID"
+            echo "- Current default head: $default_sha"
+            echo
+            echo "| Branch | Reviewed SHA | Outcome |"
+            echo "|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          deleted=0
+          skipped=0
+          while IFS= read -r item; do
+            branch="$(jq -er '.branch' <<< "$item")"
+            expected="$(jq -er '.sha' <<< "$item")"
+            if is_reserved "$branch"; then
+              printf '| %s | %s | skipped: reserved |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
+            fi
+            encoded="$(encode_segment "$branch")"
+            if ! data="$(api "repos/$REPOSITORY/branches/$encoded" 2>/dev/null)"; then
+              printf '| %s | %s | skipped: missing/API error |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
+            fi
+            current="$(jq -er '.commit.sha | strings | select(test("^[0-9a-f]{40}$"))' <<< "$data")"
+            if [[ "$current" != "$expected" ]]; then
+              printf '| %s | %s | skipped: head changed |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
+            fi
+            if [[ "$(jq -r '.protected // false' <<< "$data")" == "true" ]]; then
+              printf '| %s | %s | skipped: GitHub-protected |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
+            fi
+            if jq -e --arg repo "$REPOSITORY" --arg branch "$branch" \
+              '[.[][] | select(.head.repo.full_name == $repo and .head.ref == $branch)] | length > 0' "$prs_file" >/dev/null; then
+              printf '| %s | %s | skipped: open PR now exists |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
+            fi
+            comparison="$(api "repos/$REPOSITORY/compare/$default_sha...$current")"
+            status="$(jq -er '.status | strings' <<< "$comparison")"
+            ahead="$(jq -er '.ahead_by | numbers' <<< "$comparison")"
+            if [[ "$ahead" != "0" || ( "$status" != "behind" && "$status" != "identical" ) ]]; then
+              printf '| %s | %s | skipped: no longer contained |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
+            fi
+
+            # The explicit lease prevents deleting a ref that moved after the API checks.
+            if git push --porcelain --force-with-lease="refs/heads/$branch:$expected" origin ":refs/heads/$branch"; then
+              printf '| %s | %s | DELETED |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"
+              deleted=$((deleted + 1))
+            else
+              printf '| %s | %s | skipped: lease rejected or GitHub policy denied deletion |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"
+              skipped=$((skipped + 1))
+            fi
+          done < <(jq -c '.candidates[]' "$manifest")
+          {
+            echo
+            echo "Deleted: $deleted"
+            echo "Skipped: $skipped"
+          } >> "$GITHUB_STEP_SUMMARY"
