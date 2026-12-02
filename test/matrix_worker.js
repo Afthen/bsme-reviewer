@@ -1,6 +1,6 @@
 /**
  * test/matrix_worker.js
- * Parallel worker evaluating derivation matrix Layers 1 & 2 for a subset of topics.
+ * Parallel worker evaluating atomic derivation-matrix verification items.
  * Applies KaTeX structural template memoization and deterministic-system seed deduplication.
  */
 
