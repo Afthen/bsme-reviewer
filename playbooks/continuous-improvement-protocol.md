@@ -41,3 +41,31 @@ This document defines the repository-wide engineering workflow for BSME Reviewer
 - Preserve independent topic definitions and physical models. Share generic infrastructure only when behavior, units, assumptions, and contracts are demonstrably compatible.
 - Keep PR scopes focused. Do not combine unrelated refactors, CI changes, or documentation work merely to reduce the number of PRs.
 - A change is not complete merely because code was written or a PR opened; required verification and documentation updates must be complete.
+
+
+## Branch inactivity notifier
+
+The executable notifier is `.github/workflows/branch-inactivity.yml` on product `main`. Its dedicated alert and feedback thread is [AI task #169](https://github.com/Afthen/bsme-reviewer/issues/169). This playbook is the policy source; do not copy agent operating policy into product documentation.
+
+### Detection contract
+
+- A push to a branch containing the workflow starts an adaptive quiet-period check. The job is cancelled/superseded by a newer push to that same branch and verifies the pushed SHA is still the remote branch head before posting.
+- The initial threshold is 120 seconds. The notifier reads the latest ten 👍/👎 reactions by the repository owner on bot-authored `[BRANCH IDLE ALERT]` comments in #169. Replay them from the 120-second baseline: 👍 subtracts 10 seconds; 👎 adds 30 seconds; clamp the result to 60–600 seconds.
+- Reaction feedback is recomputed at the start of each push check and scheduled scan. A reaction change is picked up by the next such run; GitHub does not provide a reliable reaction-added workflow trigger.
+- A five-minute scheduled scan enumerates all branches and alerts once per branch + current head SHA. This scan is repository-wide only when the workflow is present on default-branch `main`. Existing branches without the workflow do not receive the push-triggered quiet-period check until they contain it; the scheduled scan is their fallback.
+- Alerts include the branch, full head SHA, commit timestamp, elapsed idle duration, adaptive threshold, feedback count, and an explicit `@Afthen` mention. They are comments on #169 and are deduplicated by a stable branch/SHA marker.
+- The workflow has read-only contents permission and issue-comment write permission. It must not mutate branch refs or delete branches.
+
+### Operational response
+
+- An alert means **no newer commit was observed**, not that an agent has stopped working or that the task is complete. Agents may be performing read-only investigation, tests, review, or waiting for external CI.
+- On an alert, inspect the branch, linked issue, PR, and latest checkpoint. If work is active and actionable, continue it; do not send a chat acknowledgement or stop merely because a notification was emitted.
+- If the run is genuinely blocked, interrupted, or at a platform/resource boundary, write a precise checkpoint to the existing GitHub issue: exact branch/head SHA, completed work, evidence, tests, risks, blocker, and next action. Resume from that checkpoint in a new run.
+- Do not manufacture commits, heartbeat changes, or low-value issue comments to reset the timer. Commit only meaningful, reviewable work.
+- The notifier is an attention mechanism, not a scheduler or agent runtime. It cannot wake ChatGPT, keep a ChatGPT turn open, or execute between user-activated turns. Actual GitHub app notification delivery depends on the user's notification settings.
+
+### Porting and activation boundaries
+
+- Keep this policy on `ai/operating-system`; keep the executable GitHub Actions workflow on product `main`.
+- A workflow file committed only to a feature branch can run for pushes to that branch, but it does not activate the scheduled all-branch scan from the default branch. Repository-wide scheduled coverage begins only after the workflow reaches `main`.
+- Do not merge the workflow without the normal product PR review, exact-head verification, and explicit user authorization. Do not merge, rebase, cherry-pick, or otherwise integrate `ai/operating-system` into `main`.
