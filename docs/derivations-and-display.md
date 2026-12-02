@@ -23,3 +23,7 @@ Preserve textbook-style unit layout:
 - Cancel the highest valid AST node.
 
 Use the derivation and rendering diagnostics in [Development Workflow](development.md) when investigating a display or derivation defect.
+
+## Human-readable derivation dependencies
+
+A derivation edge references a graph node ID, not a display label. The renderer resolves the parent node through the active derivation graph, then resolves that node's `equationId` against the active equation inventory. Dependency captions prefer an explicit node label, then the referenced equation name; the raw equation ID is only a final fallback. Graph identity therefore remains separate from presentation.

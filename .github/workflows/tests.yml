@@ -90,6 +90,8 @@ jobs:
                 selected["test/study_preferences_test.js"]=1
                 selected["test/study_setup_view_test.js"]=1
                 selected["test/study_session_test.js"]=1 ;;
+              src/ui/equation_derivation_view.js|src/core/equation.js)
+                selected["test/equation_model_test.js"]=1 ;;
               src/ui/sidebar_view.js|index.html|styles/*)
                 selected["test/sidebar_view_test.js"]=1
                 selected["test/topic_mastery_tree_test.js"]=1 ;;
