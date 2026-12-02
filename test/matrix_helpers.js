@@ -132,6 +132,7 @@ export function checkStep({
   topicTag = "",
   tags = [],
   changed = 0,
+  rhsAst: precompiledRhsAst = null,
   validateLatexFn = validateDerivationLatex
 }) {
   const failures = [];
@@ -139,7 +140,9 @@ export function checkStep({
   const tUnit = S._u?.[step.targetVar] || meta.unit || "";
 
   try {
-    const rhsAst = parseMathAST(step.rhsExpr);
+    // The expression is invariant across unit-pairwise rows. Reuse its parsed AST
+    // when the matrix worker has already compiled it for this step.
+    const rhsAst = precompiledRhsAst || parseMathAST(step.rhsExpr);
     const { value } = evaluatePhysicalAST(rhsAst, S, step.targetVar, varsDb, step.requiredUnits);
     const err = Math.abs(value - step.expectedVal) / (Math.abs(step.expectedVal) || 1);
     if (!(err < 1e-3)) {
