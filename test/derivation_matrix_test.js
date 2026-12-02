@@ -11,13 +11,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import os from "node:os";
 import { Worker } from "node:worker_threads";
-import { TOPIC_MANIFEST, loadTopics } from "../src/topics/index.js";
-import { runMatrixForWorkItems } from "./matrix_worker.js";
+import { TOPIC_MANIFEST } from "../src/topics/index.js";
+import { buildAtomicMatrixWorkItems, runMatrixForWorkItems } from "./matrix_worker.js";
 import { selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
-import {
-  SEEDS, GEN_SEEDS, mulberry32, withSeededRandom,
-  unitLevels, coveringRows, collectSteps, levelStats
-} from "./matrix_helpers.js";
 
 function runWorker(workItems) {
   return new Promise((resolve, reject) => {
@@ -32,76 +28,6 @@ function runWorker(workItems) {
   });
 }
 
-function sameSystemState(a, b) {
-  if (!a || !b) return false;
-  const keysA = Object.keys(a).filter(k => !k.startsWith("_")).sort();
-  const keysB = Object.keys(b).filter(k => !k.startsWith("_")).sort();
-  if (keysA.length !== keysB.length) return false;
-  for (let i = 0; i < keysA.length; i++) {
-    const k = keysA[i];
-    if (k !== keysB[i] || a[k] !== b[k] || a._u?.[k] !== b._u?.[k]) return false;
-  }
-  return true;
-}
-
-async function buildAtomicMatrixWorkItems(topicIds) {
-  const skippedBefore = levelStats.skipped;
-  const topics = await loadTopics(topicIds);
-  const workItems = [];
-
-  for (const topic of topics) {
-    for (const system of ["SI", "US"]) {
-      let firstSeedState = null;
-      for (const seed of SEEDS) {
-        let state;
-        try {
-          state = withSeededRandom(seed, () => topic.createSystem({ sys: system }));
-        } catch (error) {
-          workItems.push({
-            topicId: topic.id, layer: "setup-failure", system, seed,
-            message: error.message
-          });
-          continue;
-        }
-        if (firstSeedState && sameSystemState(firstSeedState, state)) continue;
-        if (!firstSeedState) firstSeedState = state;
-
-        const steps = collectSteps(topic, system, state);
-        for (let stepIndex = 0; stepIndex < steps.length; stepIndex++) {
-          const step = steps[stepIndex];
-          const rng = mulberry32(seed * 7919 + step.targetVar.length);
-          const tokens = [...new Set([...step.nodes, step.targetVar])]
-            .filter(key => topic.varsDb[key]);
-          const levels = tokens.map(key => unitLevels(
-            state._u?.[key] || topic.varsDb[key].unit,
-            topic.varsDb[key],
-            rng,
-            state[key]
-          ));
-          const rows = coveringRows(levels.map(level => level.length), rng);
-          const targetIndex = tokens.indexOf(step.targetVar);
-          rows.push(tokens.map((key, index) => {
-            const matchingLevel = levels[index].indexOf(levels[targetIndex][0]);
-            return matchingLevel >= 0 ? matchingLevel : 0;
-          }));
-          for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
-            workItems.push({
-              topicId: topic.id, layer: "steps", system, seed, stepIndex, rowIndex
-            });
-          }
-        }
-      }
-    }
-
-    for (const mode of ["SI", "US", "MIXED"]) {
-      for (const seed of GEN_SEEDS) {
-        workItems.push({ topicId: topic.id, layer: "generator", mode, seed });
-      }
-    }
-  }
-
-  return { workItems, skipped: levelStats.skipped - skippedBefore };
-}
 
 test("Derivation matrix: pairwise step coverage and seeded problem-generator invariants", async () => {
   const filter = process.env.MATRIX_TOPIC?.trim();
