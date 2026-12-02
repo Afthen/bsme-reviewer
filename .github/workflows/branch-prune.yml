@@ -188,7 +188,10 @@ jobs:
           api() { gh api "$@"; }
           encode_segment() { jq -rn --arg value "$1" '$value | @uri'; }
           is_reserved() {
-            case "$1" in
+            local branch="$1"
+            local default_branch="$2"
+            [[ "$branch" == "$default_branch" ]] && return 0
+            case "$branch" in
               main|master|develop|development|staging|production|pending-aggregates-quiz-bee|ai/operating-system) return 0 ;;
               ai/*|agent/*|work/*|codex/*|release/*|hotfix/*|integration/*|conversation/*|policy/*|protect/*) return 0 ;;
             esac
@@ -236,7 +239,7 @@ jobs:
           while IFS= read -r item; do
             branch="$(jq -er '.branch' <<< "$item")"
             expected="$(jq -er '.sha' <<< "$item")"
-            if is_reserved "$branch"; then
+            if is_reserved "$branch" "$default_branch"; then
               printf '| %s | %s | skipped: reserved |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
             fi
             encoded="$(encode_segment "$branch")"
