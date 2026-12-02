@@ -371,7 +371,7 @@ describe("CI test partition contracts", () => {
 
     assert.throws(() => buildMatrixWorkItems([], GEN_SEEDS), /non-empty array/);
     assert.throws(() => buildMatrixWorkItems([topics[0], { ...topics[0] }], GEN_SEEDS), /unique/);
-    assert.throws(() => buildMatrixWorkItems(topics, []), /generator seeds/);
+    assert.throws(() => buildMatrixWorkItems(topics, []), /generator seeds/i);
   });
 
   test("weighted matrix partitioning is deterministic and balances skewed workloads", () => {
