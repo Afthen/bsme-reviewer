@@ -108,7 +108,7 @@ jobs:
               printf '| %s | %s | GitHub-protected |\n' "$branch" "$sha" >> "$GITHUB_STEP_SUMMARY"; continue
             fi
             if jq -e --arg repo "$REPOSITORY" --arg branch "$branch" \
-              '[.[][] | select(.head.repo.full_name == $repo and .head.ref == $branch)] | length > 0' "$prs_file" >/dev/null; then
+              '[.[][] | select((.head.repo.full_name == $repo and .head.ref == $branch) or .base.ref == $branch)] | length > 0' "$prs_file" >/dev/null; then
               printf '| %s | %s | open PR |\n' "$branch" "$sha" >> "$GITHUB_STEP_SUMMARY"; continue
             fi
             comparison="$(api "repos/$REPOSITORY/compare/$default_sha...$sha")"
@@ -236,7 +236,7 @@ jobs:
               printf '| %s | %s | skipped: GitHub-protected |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
             fi
             if jq -e --arg repo "$REPOSITORY" --arg branch "$branch" \
-              '[.[][] | select(.head.repo.full_name == $repo and .head.ref == $branch)] | length > 0' "$prs_file" >/dev/null; then
+              '[.[][] | select((.head.repo.full_name == $repo and .head.ref == $branch) or .base.ref == $branch)] | length > 0' "$prs_file" >/dev/null; then
               printf '| %s | %s | skipped: open PR now exists |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
             fi
             comparison="$(api "repos/$REPOSITORY/compare/$default_sha...$current")"
