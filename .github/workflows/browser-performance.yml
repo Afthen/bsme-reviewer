@@ -52,8 +52,19 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-ubuntu-24.04-playwright-1.56.1-chromium
-      - name: Install Chromium system dependencies and browser
-        run: npx playwright install --with-deps chromium
+      - name: Install pinned Chromium browser only
+        run: npx playwright install chromium
+      - name: Verify runner-provided Chromium dependencies
+        shell: bash
+        run: |
+          chromium_path="$(node -e "const { chromium } = require('playwright'); process.stdout.write(chromium.executablePath());")"
+          echo "Chromium executable: $chromium_path"
+          ldd "$chromium_path" | tee "$RUNNER_TEMP/chromium-ldd.txt"
+          if grep -q "not found" "$RUNNER_TEMP/chromium-ldd.txt"; then
+            echo "::error::Chromium has unresolved shared-library dependencies on ubuntu-24.04."
+            exit 1
+          fi
+          node --input-type=module -e 'import { chromium } from "playwright"; const browser = await chromium.launch({ headless: true }); await browser.close();'
       - name: Save pinned Playwright Chromium cache
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
