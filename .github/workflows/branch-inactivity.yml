@@ -1,6 +1,11 @@
 name: Branch Inactivity Notifier
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/branch-inactivity.yml"
+      - ".github/scripts/branch_commit_cadence.py"
+      - ".github/scripts/tests/test_branch_commit_cadence.py"
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
@@ -14,7 +19,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test-cadence:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out notifier source
+        uses: actions/checkout@v4
+
+      - name: Test commit-cadence calculation
+        run: python3 -m unittest discover -s .github/scripts/tests -p 'test_*.py'
+
   notify:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
