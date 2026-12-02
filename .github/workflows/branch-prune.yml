@@ -154,8 +154,8 @@ jobs:
             evidence=""
             if [[ "$ahead" == "0" && ( "$status" == "behind" || "$status" == "identical" ) ]]; then
               evidence="ancestor"
-            elif jq -e --arg repo "$REPOSITORY" --arg branch "$branch" --arg sha "$sha" \
-              '[.[][] | select(.merged_at != null and .head.repo.full_name == $repo and .head.ref == $branch and .head.sha == $sha)] | length > 0' "$closed_prs_file" >/dev/null; then
+            elif jq -e --arg repo "$REPOSITORY" --arg default_branch "$default_branch" --arg branch "$branch" --arg sha "$sha" \
+              '[.[][] | select(.merged_at != null and .base.repo.full_name == $repo and .base.ref == $default_branch and .head.repo.full_name == $repo and .head.ref == $branch and .head.sha == $sha)] | length > 0' "$closed_prs_file" >/dev/null; then
               evidence="merged_pr_exact_head"
             else
               printf '| %s | %s | not integrated (%s, ahead=%s; no exact merged-PR proof) |\n' "$branch" "$sha" "$status" "$ahead" >> "$GITHUB_STEP_SUMMARY"; continue
@@ -309,8 +309,8 @@ jobs:
               if [[ "$ahead" != "0" || ( "$status" != "behind" && "$status" != "identical" ) ]]; then
                 printf '| %s | %s | skipped: no longer contained |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
               fi
-            elif ! jq -e --arg repo "$REPOSITORY" --arg branch "$branch" --arg sha "$current" \
-              '[.[][] | select(.merged_at != null and .head.repo.full_name == $repo and .head.ref == $branch and .head.sha == $sha)] | length > 0' "$closed_prs_file" >/dev/null; then
+            elif ! jq -e --arg repo "$REPOSITORY" --arg default_branch "$default_branch" --arg branch "$branch" --arg sha "$current" \
+              '[.[][] | select(.merged_at != null and .base.repo.full_name == $repo and .base.ref == $default_branch and .head.repo.full_name == $repo and .head.ref == $branch and .head.sha == $sha)] | length > 0' "$closed_prs_file" >/dev/null; then
               printf '| %s | %s | skipped: exact merged-PR proof missing |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
             fi
 
