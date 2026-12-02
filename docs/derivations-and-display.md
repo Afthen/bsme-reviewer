@@ -26,14 +26,16 @@ Use the derivation and rendering diagnostics in [Development Workflow](developme
 
 ## Problem statement composition
 
-Problem statements are ordered content, not one indivisible paragraph. A topic may keep a legacy HTML string or return a `problem-statement` document whose `blocks` are rendered in authored order.
+Problem statements are ordered semantic content, not one indivisible paragraph. A topic may keep a legacy HTML string or return a `problem-statement` document whose blocks are rendered in authored order.
 
 Built-in block types:
 
-- `paragraph`: trusted generated inline markup or escaped plain text.
-- `table`: semantic caption, labeled columns, and rows of escaped text or generated inline markup.
+- `paragraph`: an ordered array of typed inline segments.
+- `table`: a semantic caption, labeled columns, and rows of typed inline-segment arrays.
 
-The generic renderer is extensible through registered block renderers. A topic does not implement its own table HTML or modify the problem view to place a table; it supplies a table block in the required position.
+Built-in inline segment types are `text`, `math`, `variable`, `value`, `unit`, and `emphasis`. Text is escaped; the shared renderer resolves variable symbols, values, and units from the problem context and creates the interactive spans used by the existing tooltip/unit pipeline. New block and inline types can be registered centrally.
+
+A topic does not implement its own table HTML or modify the problem view to place a table; it supplies semantic blocks in the required order.
 
 For repeated sampled values, variable metadata can declare a shared `statementSeries` identity, caption, row/value labels, and sample index. The default composer groups multiple given members into one table at the first member's position and sorts rows by numeric index. This keeps the physical values in the system state and uses metadata only to describe their presentation.
 
