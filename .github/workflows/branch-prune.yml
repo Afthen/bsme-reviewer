@@ -57,6 +57,41 @@ jobs:
             end
             puts "YAML parsed; #{scripts.length} embedded Bash scripts passed bash -n."
           '
+      - name: Test exact merged-PR evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          closed_prs="$(mktemp)"
+          trap 'rm -f "$closed_prs"' EXIT
+          cat > "$closed_prs" <<'JSON'
+          [[
+            {
+              "merged_at": "2026-12-01T12:00:00Z",
+              "base": {"repo": {"full_name": "Afthen/bsme-reviewer"}, "ref": "main"},
+              "head": {"repo": {"full_name": "Afthen/bsme-reviewer"}, "ref": "feature/squash-merged", "sha": "abcdefabcdefabcdefabcdefabcdefabcdefabcd"}
+            },
+            {
+              "merged_at": null,
+              "base": {"repo": {"full_name": "Afthen/bsme-reviewer"}, "ref": "main"},
+              "head": {"repo": {"full_name": "Afthen/bsme-reviewer"}, "ref": "feature/unmerged", "sha": "abcdefabcdefabcdefabcdefabcdefabcdefabcd"}
+            }
+          ]]
+          JSON
+          proof='[.[][] | select(.merged_at != null and .base.repo.full_name == $repo and .base.ref == $default_branch and .head.repo.full_name == $repo and .head.ref == $branch and .head.sha == $sha)] | length > 0'
+          jq -e --arg repo Afthen/bsme-reviewer --arg default_branch main --arg branch feature/squash-merged --arg sha abcdefabcdefabcdefabcdefabcdefabcdefabcd "$proof" "$closed_prs" >/dev/null
+          if jq -e --arg repo Afthen/bsme-reviewer --arg default_branch main --arg branch feature/squash-merged --arg sha 1111111111111111111111111111111111111111 "$proof" "$closed_prs" >/dev/null; then
+            echo "::error::Merged-PR proof accepted a mismatched branch head."
+            exit 1
+          fi
+          if jq -e --arg repo Afthen/bsme-reviewer --arg default_branch main --arg branch feature/unmerged --arg sha abcdefabcdefabcdefabcdefabcdefabcdefabcd "$proof" "$closed_prs" >/dev/null; then
+            echo "::error::Merged-PR proof accepted an unmerged PR."
+            exit 1
+          fi
+          if jq -e --arg repo Afthen/bsme-reviewer --arg default_branch release --arg branch feature/squash-merged --arg sha abcdefabcdefabcdefabcdefabcdefabcdefabcd "$proof" "$closed_prs" >/dev/null; then
+            echo "::error::Merged-PR proof accepted a PR targeting a different base branch."
+            exit 1
+          fi
+          echo "Exact merged-head proof and negative cases passed."
 
   cleanup:
     if: github.event_name == 'workflow_dispatch'
@@ -221,6 +256,7 @@ jobs:
              and (.candidates | type == "array")
              and all(.candidates[]; (.branch | type == "string" and length > 0)
                and (.sha | type == "string" and test("^[0-9a-f]{40}$"))
+               and (.compare_status | type == "string")
                and ((.evidence == "ancestor" and (.compare_status == "behind" or .compare_status == "identical"))
                  or .evidence == "merged_pr_exact_head"))
              and (([.candidates[].branch] | unique | length) == (.candidates | length))' \
