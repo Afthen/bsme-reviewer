@@ -167,6 +167,9 @@ async function runMatrixWorkItemsLocal(workItems, caseShard = { index: 0, total:
         const ownsProblemAssertions = isMatrixCaseAssigned(
           currentProblemOrdinal, shardIndex, shardTotal
         );
+        // A generated problem is an atomic fixture: build and verify it on
+        // exactly one shard rather than regenerating it on every shard.
+        if (!ownsProblemAssertions) continue;
         let problem;
         try {
           problem = withSeededRandom(seed, () => generateProblem(topic, () => mastery, { mode }));
@@ -207,8 +210,6 @@ async function runMatrixWorkItemsLocal(workItems, caseShard = { index: 0, total:
         }
 
         for (const step of problem.solution) {
-          const currentCaseOrdinal = caseOrdinal++;
-          if (!isMatrixCaseAssigned(currentCaseOrdinal, shardIndex, shardTotal)) continue;
           cases++;
           const meta = problem.varsDb[step.targetVar] || {};
           const tUnit = problem.system._u?.[step.targetVar] || meta.unit || "";
