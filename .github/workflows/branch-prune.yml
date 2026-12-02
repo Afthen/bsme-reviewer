@@ -112,12 +112,15 @@ jobs:
 
           branches_file="$(mktemp)"
           prs_file="$(mktemp)"
+          closed_prs_file="$(mktemp)"
           candidates_file="$(mktemp)"
-          trap 'rm -f "$branches_file" "$prs_file" "$candidates_file"' EXIT
+          trap 'rm -f "$branches_file" "$prs_file" "$closed_prs_file" "$candidates_file"' EXIT
           api --paginate --slurp "repos/$REPOSITORY/branches?per_page=100" > "$branches_file"
           api --paginate --slurp "repos/$REPOSITORY/pulls?state=open&per_page=100" > "$prs_file"
+          api --paginate --slurp "repos/$REPOSITORY/pulls?state=closed&per_page=100" > "$closed_prs_file"
           jq -e 'type == "array" and all(.[]; type == "array")' "$branches_file" >/dev/null
           jq -e 'type == "array" and all(.[]; type == "array")' "$prs_file" >/dev/null
+          jq -e 'type == "array" and all(.[]; type == "array")' "$closed_prs_file" >/dev/null
           jq -n '[]' > "$candidates_file"
 
           {
@@ -148,14 +151,20 @@ jobs:
             comparison="$(api "repos/$REPOSITORY/compare/$default_sha...$sha")"
             status="$(jq -er '.status | strings' <<< "$comparison")"
             ahead="$(jq -er '.ahead_by | numbers' <<< "$comparison")"
-            if [[ "$ahead" != "0" || ( "$status" != "behind" && "$status" != "identical" ) ]]; then
-              printf '| %s | %s | not contained (%s, ahead=%s) |\n' "$branch" "$sha" "$status" "$ahead" >> "$GITHUB_STEP_SUMMARY"; continue
+            evidence=""
+            if [[ "$ahead" == "0" && ( "$status" == "behind" || "$status" == "identical" ) ]]; then
+              evidence="ancestor"
+            elif jq -e --arg repo "$REPOSITORY" --arg branch "$branch" --arg sha "$sha" \
+              '[.[][] | select(.merged_at != null and .head.repo.full_name == $repo and .head.ref == $branch and .head.sha == $sha)] | length > 0' "$closed_prs_file" >/dev/null; then
+              evidence="merged_pr_exact_head"
+            else
+              printf '| %s | %s | not integrated (%s, ahead=%s; no exact merged-PR proof) |\n' "$branch" "$sha" "$status" "$ahead" >> "$GITHUB_STEP_SUMMARY"; continue
             fi
             tmp="$(mktemp)"
-            jq --arg branch "$branch" --arg sha "$sha" --arg status "$status" \
-              '. + [{branch: $branch, sha: $sha, compare_status: $status}]' "$candidates_file" > "$tmp"
+            jq --arg branch "$branch" --arg sha "$sha" --arg status "$status" --arg evidence "$evidence" \
+              '. + [{branch: $branch, sha: $sha, compare_status: $status, evidence: $evidence}]' "$candidates_file" > "$tmp"
             mv "$tmp" "$candidates_file"
-            printf '| %s | %s | ELIGIBLE |\n' "$branch" "$sha" >> "$GITHUB_STEP_SUMMARY"
+            printf '| %s | %s | ELIGIBLE (%s) |\n' "$branch" "$sha" "$evidence" >> "$GITHUB_STEP_SUMMARY"
           done < <(jq -c '.[][]' "$branches_file")
 
           jq -n \
@@ -212,7 +221,8 @@ jobs:
              and (.candidates | type == "array")
              and all(.candidates[]; (.branch | type == "string" and length > 0)
                and (.sha | type == "string" and test("^[0-9a-f]{40}$"))
-               and (.compare_status == "behind" or .compare_status == "identical"))
+               and ((.evidence == "ancestor" and (.compare_status == "behind" or .compare_status == "identical"))
+                 or .evidence == "merged_pr_exact_head"))
              and (([.candidates[].branch] | unique | length) == (.candidates | length))' \
             "$manifest" >/dev/null
 
@@ -251,9 +261,12 @@ jobs:
           fi
 
           prs_file="$(mktemp)"
-          trap 'rm -f "$prs_file"' EXIT
+          closed_prs_file="$(mktemp)"
+          trap 'rm -f "$prs_file" "$closed_prs_file"' EXIT
           api --paginate --slurp "repos/$REPOSITORY/pulls?state=open&per_page=100" > "$prs_file"
+          api --paginate --slurp "repos/$REPOSITORY/pulls?state=closed&per_page=100" > "$closed_prs_file"
           jq -e 'type == "array" and all(.[]; type == "array")' "$prs_file" >/dev/null
+          jq -e 'type == "array" and all(.[]; type == "array")' "$closed_prs_file" >/dev/null
           {
             echo "## Safe branch cleanup execution"
             echo
@@ -288,11 +301,17 @@ jobs:
               '[.[][] | select((.head.repo.full_name == $repo and .head.ref == $branch) or .base.ref == $branch)] | length > 0' "$prs_file" >/dev/null; then
               printf '| %s | %s | skipped: open PR now exists |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
             fi
-            comparison="$(api "repos/$REPOSITORY/compare/$default_sha...$current")"
-            status="$(jq -er '.status | strings' <<< "$comparison")"
-            ahead="$(jq -er '.ahead_by | numbers' <<< "$comparison")"
-            if [[ "$ahead" != "0" || ( "$status" != "behind" && "$status" != "identical" ) ]]; then
-              printf '| %s | %s | skipped: no longer contained |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
+            evidence="$(jq -er '.evidence' <<< "$item")"
+            if [[ "$evidence" == "ancestor" ]]; then
+              comparison="$(api "repos/$REPOSITORY/compare/$default_sha...$current")"
+              status="$(jq -er '.status | strings' <<< "$comparison")"
+              ahead="$(jq -er '.ahead_by | numbers' <<< "$comparison")"
+              if [[ "$ahead" != "0" || ( "$status" != "behind" && "$status" != "identical" ) ]]; then
+                printf '| %s | %s | skipped: no longer contained |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
+              fi
+            elif ! jq -e --arg repo "$REPOSITORY" --arg branch "$branch" --arg sha "$current" \
+              '[.[][] | select(.merged_at != null and .head.repo.full_name == $repo and .head.ref == $branch and .head.sha == $sha)] | length > 0' "$closed_prs_file" >/dev/null; then
+              printf '| %s | %s | skipped: exact merged-PR proof missing |\n' "$branch" "$expected" >> "$GITHUB_STEP_SUMMARY"; skipped=$((skipped + 1)); continue
             fi
 
             # The explicit lease prevents deleting a ref that moved after the API checks.
