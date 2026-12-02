@@ -96,7 +96,7 @@ A candidate must satisfy every condition both at preview and immediately before 
 - Delete through Git push with an explicit `--force-with-lease=refs/heads/<branch>:<reviewed-sha>`, not the REST delete-ref endpoint. The lease rejects deletion if the remote branch moved after the final API checks.
 - GitHub branch protection and repository rulesets remain authoritative; a rejected deletion is recorded as skipped, never bypassed.
 - API/pagination/manifest failures abort the run. A per-branch missing ref, changed head, newly opened PR, changed protection, failed ancestry check, or rejected lease is skipped and recorded.
-- The workflow is manual-only: no push trigger, schedule, automatic deletion after PR merge, or inactivity-based deletion.
+- Destructive cleanup is manual-only through workflow_dispatch. The pull_request trigger runs YAML/Bash syntax validation only; there is no push trigger, schedule, automatic post-merge deletion, or inactivity-based deletion.
 - Keep the preview artifact and execution summary as the audit record. Never delete a branch merely because it is old or inactive; use the corresponding issue/PR state and dependency evidence.
 
 This workflow does not relax the requirements to preserve stacked dependencies, verify exact heads, or keep `ai/operating-system` separate from product `main`.
