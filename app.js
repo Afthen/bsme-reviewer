@@ -700,16 +700,8 @@ function renderSelectionPrompt() {
 }
 
 function renderTopicBadge(topic) {
-  const view = document.getElementById("view-problem");
-  if (!view) return;
-
-  let badge = document.getElementById("topic-badge");
-  if (!badge) {
-    badge = document.createElement("div");
-    badge.id = "topic-badge";
-    badge.className = "topic-badge";
-    view.prepend(badge);
-  }
+  const badge = document.getElementById("p-topic-badge");
+  if (!badge) return;
 
   const categoryPath = Array.isArray(topic.categoryPath) && topic.categoryPath.length
     ? topic.categoryPath
@@ -717,6 +709,7 @@ function renderTopicBadge(topic) {
   badge.textContent = categoryPath.length
     ? `${topic.subject} · ${categoryPath.join(" · ")}: ${topic.title}`
     : `${topic.subject}: ${topic.title}`;
+  badge.hidden = false;
 }
 
 function renderCurrentProblem() {

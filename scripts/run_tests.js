@@ -47,6 +47,7 @@ const availableTestFiles = [
   "test/study_session_test.js",
   "test/study_preferences_test.js",
   "test/problem_session_test.js",
+  "test/problem_statement_test.js",
   "test/topic_mastery_tree_test.js",
   "test/architecture_invariants_test.js",
   "test/powerplant_design_topics_test.js",

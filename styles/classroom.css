@@ -405,3 +405,78 @@ input[type="checkbox"] {
   .study-topic-selector { max-height: 12rem; }
   .study-topic-tag { min-height: 2rem; }
 }
+
+/* Ordered problem-statement blocks and responsive data tables. */
+.problem-statement-paragraph {
+  margin: 0;
+}
+
+.problem-statement-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.9rem 0;
+  border: 1px solid var(--border, #ddd);
+  border-radius: 0.7rem;
+  background: var(--panel, #fff);
+  scrollbar-width: thin;
+}
+
+.problem-statement-table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.problem-statement-table caption {
+  padding: 0.75rem 0.85rem;
+  color: var(--text, #222);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-align: left;
+}
+
+.problem-statement-table th,
+.problem-statement-table td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--border, #ddd);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.problem-statement-table th {
+  background: var(--card, #f5f5f5);
+  color: var(--text-muted, #555);
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.025em;
+}
+
+.problem-statement-table th[data-align="right"],
+.problem-statement-table td[data-align="right"] {
+  text-align: right;
+}
+
+.problem-statement-table th[data-align="center"],
+.problem-statement-table td[data-align="center"] {
+  text-align: center;
+}
+
+.problem-statement-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .problem-statement-table {
+    min-width: 28rem;
+    font-size: 0.82rem;
+  }
+
+  .problem-statement-table th,
+  .problem-statement-table td {
+    padding: 0.55rem 0.65rem;
+  }
+}

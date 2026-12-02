@@ -9,7 +9,7 @@ export function createSolarPvVarsDb(count = 12) {
   }
   const samples = {};
   for (let i = 1; i <= count + 1; i++) {
-    samples["G_" + i] = { name: "Plane-of-Array Irradiance at Sample " + i, symbol: "G_{" + i + "}", dimension: DIMENSIONS.IRRADIANCE, unit: "kW/m^2" };
+    samples["G_" + i] = { name: "Plane-of-Array Irradiance at Sample " + i, symbol: "G_{" + i + "}", dimension: DIMENSIONS.IRRADIANCE, unit: "kW/m^2", statementSeries: { id: "plane-of-array-irradiance", label: "Plane-of-array irradiance profile", rowLabel: "Sample", valueLabel: "Irradiance", index: i } };
     samples["P_dc_" + i] = { name: "PV DC Power at Sample " + i, symbol: "P_{DC," + i + "}", dimension: DIMENSIONS.POWER, unit: "kW" };
     samples["P_ac_unclipped_" + i] = { name: "Unclipped AC Power at Sample " + i, symbol: "P_{AC,u," + i + "}", dimension: DIMENSIONS.POWER, unit: "kW" };
     samples["f_clip_" + i] = { name: "Inverter Output Limiting Factor at Sample " + i, symbol: "f_{clip," + i + "}", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless" };

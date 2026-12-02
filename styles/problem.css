@@ -315,3 +315,18 @@ input[type="number"]::-webkit-inner-spin-button {
   stroke-dasharray: 4 2;
   stroke-linejoin: round;
 }
+
+#view-problem .problem-header > .topic-badge {
+  margin: 0 0 0.55rem;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#view-problem .problem-header > h2 {
+  margin-top: 0;
+}
+
+#view-problem .problem-header > .topic-badge[hidden] {
+  display: none !important;
+}

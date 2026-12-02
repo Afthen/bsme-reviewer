@@ -23,3 +23,18 @@ Preserve textbook-style unit layout:
 - Cancel the highest valid AST node.
 
 Use the derivation and rendering diagnostics in [Development Workflow](development.md) when investigating a display or derivation defect.
+
+## Problem statement composition
+
+Problem statements are ordered content, not one indivisible paragraph. A topic may keep a legacy HTML string or return a `problem-statement` document whose `blocks` are rendered in authored order.
+
+Built-in block types:
+
+- `paragraph`: trusted generated inline markup or escaped plain text.
+- `table`: semantic caption, labeled columns, and rows of escaped text or generated inline markup.
+
+The generic renderer is extensible through registered block renderers. A topic does not implement its own table HTML or modify the problem view to place a table; it supplies a table block in the required position.
+
+For repeated sampled values, variable metadata can declare a shared `statementSeries` identity, caption, row/value labels, and sample index. The default composer groups multiple given members into one table at the first member's position and sorts rows by numeric index. This keeps the physical values in the system state and uses metadata only to describe their presentation.
+
+The ordered document is rendered to the established HTML string before it is attached to the generated problem. Session persistence and derivation-matrix consumers continue to receive a string. Generated interactive variable/unit spans remain intact for the normal math-rendering and tooltip pipeline.
