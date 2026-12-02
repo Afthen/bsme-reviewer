@@ -43,7 +43,7 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
   const topicsById = new Map(topics.map(topic => [topic.id, topic]));
   const allWorkItems = buildMatrixWorkItems(topics, GEN_SEEDS);
   const weightByKey = new Map();
-  const workItemKey = item => `${item.topicId}|${item.layer}|${item.system || item.mode}`;
+  const workItemKey = item => `${item.topicId}|${item.layer}|${item.system || item.mode}|${item.targetVar || item.seed}`;
   const allWeights = allWorkItems.map(item => {
     const topic = topicsById.get(item.topicId);
     if (!topic) throw new Error(`Missing topic for matrix workload estimate: ${item.topicId}`);
