@@ -37,6 +37,6 @@ Built-in inline segment types are `text`, `math`, `variable`, `value`, `unit`, a
 
 A topic does not implement its own table HTML or modify the problem view to place a table; it supplies semantic blocks in the required order.
 
-For repeated sampled values, variable metadata can declare a shared `statementSeries` identity, caption, row/value labels, and sample index. The default composer groups multiple given members into one table at the first member's position and sorts rows by numeric index. This keeps the physical values in the system state and uses metadata only to describe their presentation.
+For repeated sampled values, variable metadata can declare a shared `statementSeries` identity, caption, row/value labels, and numeric sample index. The default composer groups multiple given members into one table at the first member's position and sorts rows by numeric index. Table cells are assembled from typed variable/value segments, so the physical values remain in the system state and metadata only describes presentation.
 
 The ordered document is rendered to the established HTML string before it is attached to the generated problem. Session persistence and derivation-matrix consumers continue to receive a string. Generated interactive variable/unit spans remain intact for the normal math-rendering and tooltip pipeline.
