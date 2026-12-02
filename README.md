@@ -156,3 +156,8 @@ Whenever a meaningful control-plane milestone changes:
 - never claim the board, issue hub, Project, or runtime exists before it has been verified.
 
 Do not turn this dashboard into a duplicate task database. Detailed active work belongs in the provisioned issue hub; enduring policy belongs in the linked control-plane documents.
+
+
+### Branch inactivity signal
+
+Branch-idle alerts and owner feedback are recorded in [#169](https://github.com/Afthen/bsme-reviewer/issues/169). The notifier is an attention signal based on unchanged branch heads, not proof that an agent has stopped; follow the checkpoint/resume rules in [the continuous-improvement directive](directives/continuous-improvement.md) and [the engineering protocol](playbooks/continuous-improvement-protocol.md). Repository-wide scheduled coverage remains pending until the product workflow reaches `main`.
