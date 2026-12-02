@@ -440,16 +440,18 @@ function createSeriesTable(id, keys, formatter) {
 }
 
 export function buildProblemStatement(givens, visibleGoals, S, varsDb = {}, topicConfig = {}) {
-  const formatter = createStatementFormatter(S, varsDb);
-  const context = { S, varsDb, formatter };
-
   if (typeof topicConfig.statementBuilder === "function") {
     const custom = topicConfig.statementBuilder(givens, visibleGoals, S, varsDb, topicConfig);
     if (typeof custom === "string") return custom;
-    if (isProblemStatementDocument(custom)) return renderProblemStatementDocument(custom, context);
+    if (isProblemStatementDocument(custom)) {
+      const formatter = createStatementFormatter(S, varsDb);
+      return renderProblemStatementDocument(custom, { S, varsDb, formatter });
+    }
     throw new TypeError("A custom problem statement builder must return a string or typed statement document.");
   }
 
+  const formatter = createStatementFormatter(S, varsDb);
+  const context = { S, varsDb, formatter };
   const givenKeys = Array.isArray(givens) ? givens : [];
   const goalKeys = Array.isArray(visibleGoals) ? visibleGoals : [];
   const goalGroups = goalKeys.map((key, index) => formatter.goal(key, index, goalKeys.length));
