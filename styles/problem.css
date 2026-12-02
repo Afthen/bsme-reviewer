@@ -315,3 +315,60 @@ input[type="number"]::-webkit-inner-spin-button {
   stroke-dasharray: 4 2;
   stroke-linejoin: round;
 }
+
+
+/* Semantic problem-statement blocks: data presentation is not embedded in prose. */
+.statement-paragraph {
+  margin: 0 0 0.75rem;
+}
+.problem-statement-table {
+  max-width: 100%;
+  margin: 0.9rem 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+.problem-statement-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.problem-statement-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+.problem-statement-table caption {
+  padding: 0 0 0.65rem;
+  color: var(--text);
+  font-weight: 650;
+  text-align: left;
+}
+.problem-statement-table th,
+.problem-statement-table td {
+  min-width: 6rem;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.problem-statement-table th {
+  color: var(--text-muted);
+  font-size: 0.78em;
+  font-weight: 650;
+}
+.problem-statement-table tbody tr:last-child td,
+.problem-statement-table tbody tr:last-child th[scope="row"] { border-bottom: 0; }
+.problem-statement-table tbody th[scope="row"] {
+  color: var(--text-muted);
+  font-size: inherit;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .problem-statement-table { padding: 0.55rem; }
+  .problem-statement-table th,
+  .problem-statement-table td { padding: 0.5rem 0.55rem; }
+}

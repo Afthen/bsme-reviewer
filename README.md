@@ -31,6 +31,7 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Fix root causes rather than symptoms.
 - Keep physical equations free of unit-conversion logic.
 - Maintain one canonical source for topics, equations, and a source-backed engineering-wide unit catalog.
+- Compose generated problem statements from ordered semantic blocks and typed inline segments; structured collections become tables through shared metadata rather than topic-specific markup.
 - Cover documented units used across engineering disciplines, not only units currently present in topic schemas; audit coverage against authoritative standards and handbooks.
 - Keep linear, affine, logarithmic, contextual, and lookup-based measurement scales semantically distinct; never invent a universal conversion for a reference-dependent scale.
 - Keep generated-problem ground truth independent of the solver.

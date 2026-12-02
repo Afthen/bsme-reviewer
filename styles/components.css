@@ -318,6 +318,17 @@ aside.open { transform: translateX(0); }
   text-transform: uppercase;
 }
 
+#view-problem .topic-badge {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 0.85rem;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 
 /* Unified taxonomy + mastery tree (problem-review mode). */
 #weight-bars-el {

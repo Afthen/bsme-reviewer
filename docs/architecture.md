@@ -11,6 +11,7 @@ The generated-problem curriculum focuses on Mechanical Engineering subjects, inc
 ## Generated-problem pipeline
 
 - Each topic is a **leaf module** containing its variable schema, canonical equation inventory, and independent ground-truth generator.
+- Generated problem statements are ordered documents of semantic content blocks with typed inline segments, not monolithic topic-authored HTML. The shared composer derives tabular blocks from collection metadata on variables (collection identity, row index, and column semantics), then chooses a valid semantic insertion slot between context and the requested task; renderers own presentation. Topic modules declare data meaning, never table markup or fixed layout. New statement formats extend the shared block-renderer contract.
 - The equation inventory includes solver-capable and derivation-only equations. The solver uses a derived projection; it does not replace or redefine the canonical inventory.
 - The shared AST-based formula and algebra engine handles symbolic operations. Do not use `eval`, `new Function`, regex-based formula rewriting, or a runtime CAS dependency.
 - The graph/problem engine selects reachable targets dynamically. Topics do not hardcode fixed givens, starting points, or goal lists.

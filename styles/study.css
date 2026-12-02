@@ -627,3 +627,10 @@
     width: 100%;
   }
 }
+
+
+/* Keep session controls aligned with the generated-problem reading column. */
+.study-session-bar {
+  box-sizing: border-box;
+  max-width: 860px;
+}

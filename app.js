@@ -234,8 +234,8 @@ function renderStudySessionBar() {
     ? ({ problem: "Problem solving", mcq: "Question review", "equation-selection": "Equation identification", "unit-conversion": "Unit conversion" }[current.type] || current.type)
     : "Session complete";
   left.textContent = current
-    ? `Activity ${studyState.cursor + 1} / ${studyState.queue.length} · ${label}`
-    : `Completed ${studyState.outcomes.length} activities`;
+    ? `Study session · Activity ${studyState.cursor + 1} / ${studyState.queue.length} · ${label}`
+    : `Study session · Completed ${studyState.outcomes.length} activities`;
   bar.appendChild(left);
 
   if (current) {
@@ -703,13 +703,17 @@ function renderTopicBadge(topic) {
   const view = document.getElementById("view-problem");
   if (!view) return;
 
+  const header = view.querySelector(".problem-header");
+  if (!header) return;
   let badge = document.getElementById("topic-badge");
   if (!badge) {
     badge = document.createElement("div");
     badge.id = "topic-badge";
     badge.className = "topic-badge";
-    view.prepend(badge);
   }
+  badge.setAttribute("aria-label", "Current problem topic");
+  badge.title = "Current problem topic";
+  if (badge.parentElement !== header) header.prepend(badge);
 
   const categoryPath = Array.isArray(topic.categoryPath) && topic.categoryPath.length
     ? topic.categoryPath
