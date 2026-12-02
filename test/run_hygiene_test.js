@@ -16,6 +16,9 @@ import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.j
 import { isReservedMathToken } from "../src/cas/algebra.js";
 import { selectTestFiles } from "../scripts/test_file_selection.js";
 import { buildMatrixWorkItems, selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
+import { collectSteps } from "./matrix_helpers.js";
+import { parseMathAST } from "../src/cas/ast.js";
+import { buildAlignedDerivationWithAnalysis } from "../src/core/derivation.js";
 
 const ALL_TOPICS = await loadAllTopics();
 
@@ -302,6 +305,26 @@ describe("Hygiene: Strict Δ Compound Units & Registry Integrity", () => {
 // CI TEST PARTITION CONTRACTS
 // ============================================================================
 describe("CI test partition contracts", () => {
+  test("precompiled RHS AST preserves derivation output", () => {
+    const fixture = ALL_TOPICS.map(topic => {
+      const S = topic.createSystem({ sys: "SI" });
+      const step = collectSteps(topic, "SI", S)[0];
+      return step ? { topic, S, step } : null;
+    }).find(Boolean);
+    assert.ok(fixture, "At least one topic must provide a derivable SI relation");
+
+    const { topic, S, step } = fixture;
+    const baseline = buildAlignedDerivationWithAnalysis(
+      step, S, [step], topic.varsDb, topic.solverRelations
+    );
+    const compiled = buildAlignedDerivationWithAnalysis(
+      { ...step, rhsAst: parseMathAST(step.rhsExpr) },
+      S, [step], topic.varsDb, topic.solverRelations
+    );
+
+    assert.equal(compiled.tex, baseline.tex);
+    assert.deepEqual(compiled.conversionScalars, baseline.conversionScalars);
+  });
   test("test-file selection preserves explicit scope and supports exclusions", () => {
     const available = ["test/a.js", "test/b.js", "test/c.js"];
     assert.deepEqual(
