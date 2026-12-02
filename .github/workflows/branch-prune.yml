@@ -22,8 +22,7 @@ on:
         required: false
 
 permissions:
-  actions: read
-  contents: write
+  contents: read
   pull-requests: read
 
 concurrency:
@@ -93,30 +92,15 @@ jobs:
           fi
           echo "Exact merged-head proof and negative cases passed."
 
-  cleanup:
-    if: github.event_name == 'workflow_dispatch'
+  preview:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
-      - name: Check out the default branch for lease-protected deletion
-        if: ${{ inputs.mode == 'delete' }}
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-          fetch-depth: 0
-
-      - name: Download the exact reviewed preview manifest
-        if: ${{ inputs.mode == 'delete' }}
-        uses: actions/download-artifact@v4
-        with:
-          name: branch-prune-preview
-          path: preview
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: ${{ inputs.preview_run_id }}
-
       - name: Build candidate manifest (read-only preview)
-        if: ${{ inputs.mode == 'preview' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -223,7 +207,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload immutable preview manifest
-        if: ${{ inputs.mode == 'preview' }}
         uses: actions/upload-artifact@v4
         with:
           name: branch-prune-preview
@@ -231,8 +214,32 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+
+  delete:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'delete'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Check out the default branch for lease-protected deletion
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - name: Download the exact reviewed preview manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: branch-prune-preview
+          path: preview
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.preview_run_id }}
+
       - name: Revalidate and delete only reviewed candidates
-        if: ${{ inputs.mode == 'delete' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
