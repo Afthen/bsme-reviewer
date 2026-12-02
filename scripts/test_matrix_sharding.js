@@ -1,7 +1,7 @@
 /**
  * Deterministic derivation-matrix work inventory and CI partitioning.
- * Each topic contributes two step-system work items and three generator-mode
- * work items. Sharding these independently lets expensive topics span runners.
+ * Pairwise work is split by topic/system/target; generator work by topic/mode/seed.
+ * Weighted LPT scheduling distributes these independently across runners.
  */
 export function buildMatrixWorkItems(topics, generatorSeeds) {
   if (!Array.isArray(topics) || topics.length === 0) {
