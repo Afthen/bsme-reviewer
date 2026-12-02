@@ -3,20 +3,49 @@
  * Each topic contributes two step-system work items and three generator-mode
  * work items. Sharding these independently lets expensive topics span runners.
  */
-export function buildMatrixWorkItems(topicIds) {
-  if (!Array.isArray(topicIds) || topicIds.length === 0) {
-    throw new TypeError("Matrix topic IDs must be a non-empty array.");
+export function buildMatrixWorkItems(topics, generatorSeeds) {
+  if (!Array.isArray(topics) || topics.length === 0) {
+    throw new TypeError("Matrix topics must be a non-empty array.");
+  }
+  const topicIds = topics.map(topic => topic?.id);
+  if (topicIds.some(id => typeof id !== "string" || !id.trim())) {
+    throw new TypeError("Every matrix topic requires a non-empty ID.");
   }
   if (new Set(topicIds).size !== topicIds.length) {
     throw new Error("Matrix topic IDs must be unique.");
   }
-  return topicIds.flatMap(topicId => [
-    { topicId, layer: "steps", system: "SI" },
-    { topicId, layer: "steps", system: "US" },
-    { topicId, layer: "generator", mode: "SI" },
-    { topicId, layer: "generator", mode: "US" },
-    { topicId, layer: "generator", mode: "MIXED" }
-  ]);
+  if (!Array.isArray(generatorSeeds) || generatorSeeds.length === 0 ||
+      generatorSeeds.some(seed => !Number.isInteger(seed)) ||
+      new Set(generatorSeeds).size !== generatorSeeds.length) {
+    throw new TypeError("Generator seeds must be a non-empty array of unique integers.");
+  }
+
+  return topics.flatMap(topic => {
+    if (!topic.varsDb || !Array.isArray(topic.solverRelations)) {
+      throw new TypeError(`Topic ${topic.id} is missing varsDb or solverRelations.`);
+    }
+    const items = [];
+    for (const system of ["SI", "US"]) {
+      const targets = new Set();
+      for (const relation of topic.solverRelations) {
+        const nodes = relation.variants?.[system]?.nodes || relation.nodes || [];
+        for (const targetVar of nodes) {
+          if (topic.varsDb[targetVar] && !topic.varsDb[targetVar].isConstant) {
+            targets.add(targetVar);
+          }
+        }
+      }
+      for (const targetVar of targets) {
+        items.push({ topicId: topic.id, layer: "steps", system, targetVar });
+      }
+    }
+    for (const mode of ["SI", "US", "MIXED"]) {
+      for (const seed of generatorSeeds) {
+        items.push({ topicId: topic.id, layer: "generator", mode, seed });
+      }
+    }
+    return items;
+  });
 }
 
 /**
