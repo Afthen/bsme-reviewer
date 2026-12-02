@@ -14,6 +14,7 @@ The application uses native browser ES modules. It is a local browser applicatio
 
 | Guide | What it covers |
 |---|---|
+| [Agent Instructions](AGENTS.md) | Repository-wide engineering principles, evidence standards, implementation boundaries, verification, and collaboration rules for coding agents. |
 | [Architecture](docs/architecture.md) | The two learning engines, Study orchestration, generated-problem pipeline, topic taxonomy, and persistence boundaries. |
 | [Spatial Models](docs/spatial-models.md) | Physical 2D scene models, constraints, proportional projection, topic adapters, and visual verification. |
 | [Units and Formulas](docs/units-and-formulas.md) | Engineering-wide unit coverage, SI/US/CGS systems, dimensional and quantity-kind semantics, conversion models, formula syntax, and source traceability. |
