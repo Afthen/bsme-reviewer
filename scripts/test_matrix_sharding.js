@@ -30,9 +30,7 @@ export function buildMatrixWorkItems(topics, generatorSeeds) {
       for (const relation of topic.solverRelations) {
         const nodes = relation.variants?.[system]?.nodes || relation.nodes || [];
         for (const targetVar of nodes) {
-          if (topic.varsDb[targetVar] && !topic.varsDb[targetVar].isConstant) {
-            targets.add(targetVar);
-          }
+          if (!topic.varsDb[targetVar]?.isConstant) targets.add(targetVar);
         }
       }
       for (const targetVar of targets) {
@@ -61,7 +59,7 @@ export function estimateMatrixWorkItemWeight(topic, item) {
   const layer = item.layer;
   const system = layer === "steps" ? item.system : null;
   if (layer === "steps" && (system !== "SI" && system !== "US" ||
-      typeof item.targetVar !== "string" || !topic.varsDb[item.targetVar])) {
+      typeof item.targetVar !== "string" || topic.varsDb[item.targetVar]?.isConstant)) {
     throw new RangeError(`Invalid step-target work item: ${system}/${item.targetVar}`);
   }
   if (layer === "generator" && (!["SI", "US", "MIXED"].includes(item.mode) ||
@@ -75,8 +73,7 @@ export function estimateMatrixWorkItemWeight(topic, item) {
   let weight = 0;
   for (const relation of topic.solverRelations) {
     const variant = system ? relation.variants?.[system] : null;
-    const nodes = [...new Set(variant?.nodes || relation.nodes || [])]
-      .filter(key => topic.varsDb[key]);
+    const nodes = [...new Set(variant?.nodes || relation.nodes || [])];
     if (layer === "steps" && !nodes.includes(item.targetVar)) continue;
     const targets = layer === "steps"
       ? [item.targetVar]
