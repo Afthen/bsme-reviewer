@@ -155,7 +155,11 @@ export function checkStep({
 
   let deriv, derivMeta;
   try {
-    const derivationStep = precompiledRhsAst ? { ...step, rhsAst: precompiledRhsAst } : step;
+    // The derivation formatter performs in-place AST factoring. Give it a
+    // per-case clone so the cached source AST remains pristine for later rows.
+    const derivationStep = precompiledRhsAst
+      ? { ...step, rhsAst: structuredClone(precompiledRhsAst) }
+      : step;
     derivMeta = buildAlignedDerivationWithAnalysis(derivationStep, S, allSteps, varsDb, relations);
     deriv = derivMeta.tex;
   } catch (e) {
