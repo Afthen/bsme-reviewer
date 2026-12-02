@@ -62,7 +62,10 @@ jobs:
           api() { gh api "$@"; }
           encode_segment() { jq -rn --arg value "$1" '$value | @uri'; }
           is_reserved() {
-            case "$1" in
+            local branch="$1"
+            local default_branch="$2"
+            [[ "$branch" == "$default_branch" ]] && return 0
+            case "$branch" in
               main|master|develop|development|staging|production|pending-aggregates-quiz-bee|ai/operating-system) return 0 ;;
               ai/*|agent/*|work/*|codex/*|release/*|hotfix/*|integration/*|conversation/*|policy/*|protect/*) return 0 ;;
             esac
@@ -101,7 +104,7 @@ jobs:
           while IFS= read -r entry; do
             branch="$(jq -er '.name | strings | select(length > 0)' <<< "$entry")"
             sha="$(jq -er '.commit.sha | strings | select(test("^[0-9a-f]{40}$"))' <<< "$entry")"
-            if is_reserved "$branch"; then
+            if is_reserved "$branch" "$default_branch"; then
               printf '| %s | %s | reserved |\n' "$branch" "$sha" >> "$GITHUB_STEP_SUMMARY"; continue
             fi
             if [[ "$(jq -r '.protected // false' <<< "$entry")" == "true" ]]; then
@@ -197,6 +200,18 @@ jobs:
           [[ "$CURRENT_REF" == "refs/heads/$default_branch" ]] || { echo "::error::Run from default branch $default_branch only."; exit 1; }
           manifest_default="$(jq -er '.default_branch' "$manifest")"
           [[ "$manifest_default" == "$default_branch" ]] || { echo "::error::Default branch changed since preview; create a new preview."; exit 1; }
+          manifest_default_sha="$(jq -er '.default_sha | strings | select(test("^[0-9a-f]{40}$"))' "$manifest")"
+          generated_at="$(jq -er '.generated_at | strings' "$manifest")"
+          generated_epoch="$(date -u -d "$generated_at" +%s)"
+          now_epoch="$(date -u +%s)"
+          age_seconds=$((now_epoch - generated_epoch))
+          (( age_seconds >= 0 && age_seconds <= 86400 )) || { echo "::error::Preview manifest is older than 24 hours or has an invalid timestamp; create a fresh preview."; exit 1; }
+          default_evolution="$(api "repos/$REPOSITORY/compare/$manifest_default_sha...$default_sha")"
+          evolution_status="$(jq -er '.status | strings' <<< "$default_evolution")"
+          if [[ "$evolution_status" != "ahead" && "$evolution_status" != "identical" ]]; then
+            echo "::error::Default branch history changed non-fast-forward since preview; create a fresh preview."
+            exit 1
+          fi
           default_ref="$(encode_segment "$default_branch")"
           default_data="$(api "repos/$REPOSITORY/branches/$default_ref")"
           default_sha="$(jq -er '.commit.sha | strings | select(test("^[0-9a-f]{40}$"))' <<< "$default_data")"
