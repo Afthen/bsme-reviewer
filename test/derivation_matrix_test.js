@@ -13,12 +13,12 @@ import os from "node:os";
 import { Worker } from "node:worker_threads";
 import { TOPIC_MANIFEST } from "../src/topics/index.js";
 import { runMatrixForWorkItems } from "./matrix_worker.js";
-import { buildMatrixWorkItems, selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
+import { buildMatrixWorkItems, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
 
-function runWorker(workItems) {
+function runWorker(workItems, caseShard) {
   return new Promise((resolve, reject) => {
     const w = new Worker(new URL("./matrix_worker.js", import.meta.url), {
-      workerData: { workItems }
+      workerData: { workItems, caseShard }
     });
     w.once("message", resolve);
     w.once("error", reject);
@@ -33,24 +33,36 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
   const shardIndex = process.env.MATRIX_SHARD_INDEX;
   const shardTotal = process.env.MATRIX_SHARD_TOTAL;
   const topicIds = selectMatrixTopics(TOPIC_MANIFEST.map(m => m.id), { topicFilter: filter });
-  const allWorkItems = buildMatrixWorkItems(topicIds);
-  const workItems = shardIndex === undefined && shardTotal === undefined
-    ? allWorkItems
-    : (() => {
-        if (shardIndex === undefined || shardTotal === undefined) {
-          throw new Error("MATRIX_SHARD_INDEX and MATRIX_SHARD_TOTAL must be provided together.");
-        }
-        return selectMatrixWorkShard(allWorkItems, Number(shardIndex), Number(shardTotal));
-      })();
+  const workItems = buildMatrixWorkItems(topicIds);
+  if ((shardIndex === undefined) !== (shardTotal === undefined)) {
+    throw new Error("MATRIX_SHARD_INDEX and MATRIX_SHARD_TOTAL must be provided together.");
+  }
+  const externalShardIndex = shardIndex === undefined ? 0 : Number(shardIndex);
+  const externalShardTotal = shardTotal === undefined ? 1 : Number(shardTotal);
+  if (!Number.isInteger(externalShardTotal) || externalShardTotal < 1 ||
+      !Number.isInteger(externalShardIndex) || externalShardIndex < 0 ||
+      externalShardIndex >= externalShardTotal) {
+    throw new Error("MATRIX_SHARD_INDEX must be within a positive MATRIX_SHARD_TOTAL.");
+  }
 
   const workerCount = Math.min(workItems.length, Math.max(1, os.availableParallelism?.() ?? os.cpus().length));
   let results;
   if (workerCount <= 1) {
-    results = [await runMatrixForWorkItems(workItems)];
+    results = [await runMatrixForWorkItems(workItems, {
+      index: externalShardIndex,
+      total: externalShardTotal
+    })];
   } else {
-    const buckets = Array.from({ length: workerCount }, () => []);
-    workItems.forEach((item, idx) => buckets[idx % workerCount].push(item));
-    results = await Promise.all(buckets.map(runWorker));
+    // Every worker traverses the same canonical case inventory. Its global
+    // ordinal maps uniquely across both GitHub shards and local worker threads.
+    const globalTotal = externalShardTotal * workerCount;
+    results = await Promise.all(Array.from({ length: workerCount }, (_, workerIndex) => {
+      const caseShard = {
+        index: externalShardIndex * workerCount + workerIndex,
+        total: globalTotal
+      };
+      return runWorker(workItems, caseShard);
+    }));
   }
 
   const failures = [];
@@ -65,7 +77,7 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
   if (skipped > 0) console.log(`[matrix] skipped ${skipped} unit levels outside the sig-fig display range`);
   if (process.env.BSME_TEST_TIMINGS === "1") {
     const shardLabel = shardIndex !== undefined ? `shard ${shardIndex}/${shardTotal}` : filter ? `topic ${filter}` : "full";
-    console.log(`[matrix] ${shardLabel}: ${workItems.length} work items across ${new Set(workItems.map(item => item.topicId)).size} topics, ${cases} cases, ${skipped} skipped unit levels`);
+    console.log(`[matrix] ${shardLabel}: ${workItems.length} canonical work items across ${new Set(workItems.map(item => item.topicId)).size} topics; atomic case shard, ${cases} cases, ${skipped} skipped unit levels`);
   }
   if (failures.length > 0) {
     const groups = new Map();
