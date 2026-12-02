@@ -203,6 +203,9 @@ jobs:
           [[ "$CURRENT_REF" == "refs/heads/$default_branch" ]] || { echo "::error::Run from default branch $default_branch only."; exit 1; }
           manifest_default="$(jq -er '.default_branch' "$manifest")"
           [[ "$manifest_default" == "$default_branch" ]] || { echo "::error::Default branch changed since preview; create a new preview."; exit 1; }
+          default_ref="$(encode_segment "$default_branch")"
+          default_data="$(api "repos/$REPOSITORY/branches/$default_ref")"
+          default_sha="$(jq -er '.commit.sha | strings | select(test("^[0-9a-f]{40}$"))' <<< "$default_data")"
           manifest_default_sha="$(jq -er '.default_sha | strings | select(test("^[0-9a-f]{40}$"))' "$manifest")"
           generated_at="$(jq -er '.generated_at | strings' "$manifest")"
           generated_epoch="$(date -u -d "$generated_at" +%s)"
@@ -215,9 +218,6 @@ jobs:
             echo "::error::Default branch history changed non-fast-forward since preview; create a fresh preview."
             exit 1
           fi
-          default_ref="$(encode_segment "$default_branch")"
-          default_data="$(api "repos/$REPOSITORY/branches/$default_ref")"
-          default_sha="$(jq -er '.commit.sha | strings | select(test("^[0-9a-f]{40}$"))' <<< "$default_data")"
 
           prs_file="$(mktemp)"
           trap 'rm -f "$prs_file"' EXIT
