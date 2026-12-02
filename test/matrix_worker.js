@@ -5,7 +5,6 @@
  */
 
 import { parentPort, workerData } from "node:worker_threads";
-import { buildMatrixWorkItems } from "../scripts/test_matrix_sharding.js";
 import assert from "node:assert/strict";
 import { loadTopics } from "../src/topics/index.js";
 import { parseMathAST } from "../src/cas/ast.js";
@@ -50,6 +49,74 @@ function sameSystemState(a, b) {
     if (k !== keysB[i] || a[k] !== b[k] || a._u?.[k] !== b._u?.[k]) return false;
   }
   return true;
+}
+
+/**
+ * Expand the canonical matrix into indivisible verification work:
+ * one pairwise covering row per step item, plus one generated-problem fixture
+ * per topic/mode/seed. This prevents a whole topic/system from becoming one
+ * unsplittable CI shard.
+ */
+export async function buildAtomicMatrixWorkItems(topicIds) {
+  if (!Array.isArray(topicIds) || topicIds.length === 0) {
+    throw new TypeError("Matrix topic IDs must be a non-empty array.");
+  }
+  const skippedBefore = levelStats.skipped;
+  const topics = await loadTopics(topicIds);
+  const workItems = [];
+
+  for (const topic of topics) {
+    for (const system of ["SI", "US"]) {
+      let firstSeedState = null;
+      for (const seed of SEEDS) {
+        let state;
+        try {
+          state = withSeededRandom(seed, () => topic.createSystem({ sys: system }));
+        } catch (error) {
+          workItems.push({
+            topicId: topic.id, layer: "setup-failure", system, seed,
+            message: error.message
+          });
+          continue;
+        }
+        if (firstSeedState && sameSystemState(firstSeedState, state)) continue;
+        if (!firstSeedState) firstSeedState = state;
+
+        const steps = collectSteps(topic, system, state);
+        for (let stepIndex = 0; stepIndex < steps.length; stepIndex++) {
+          const step = steps[stepIndex];
+          const rng = mulberry32(seed * 7919 + step.targetVar.length);
+          const tokens = [...new Set([...step.nodes, step.targetVar])]
+            .filter(key => topic.varsDb[key]);
+          const levels = tokens.map(key => unitLevels(
+            state._u?.[key] || topic.varsDb[key].unit,
+            topic.varsDb[key],
+            rng,
+            state[key]
+          ));
+          const rows = coveringRows(levels.map(level => level.length), rng);
+          const targetIndex = tokens.indexOf(step.targetVar);
+          rows.push(tokens.map((key, index) => {
+            const matchingLevel = levels[index].indexOf(levels[targetIndex][0]);
+            return matchingLevel >= 0 ? matchingLevel : 0;
+          }));
+          for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+            workItems.push({
+              topicId: topic.id, layer: "steps", system, seed, stepIndex, rowIndex
+            });
+          }
+        }
+      }
+    }
+
+    for (const mode of ["SI", "US", "MIXED"]) {
+      for (const seed of GEN_SEEDS) {
+        workItems.push({ topicId: topic.id, layer: "generator", mode, seed });
+      }
+    }
+  }
+
+  return { workItems, skipped: levelStats.skipped - skippedBefore };
 }
 
 async function runMatrixWorkItemsLocal(workItems) {
@@ -297,7 +364,8 @@ export async function runMatrixForWorkItems(workItems) {
 }
 
 export async function runMatrixForTopicIds(topicIds) {
-  return runMatrixForWorkItems(buildMatrixWorkItems(topicIds));
+  const { workItems } = await buildAtomicMatrixWorkItems(topicIds);
+  return runMatrixForWorkItems(workItems);
 }
 
 if (parentPort && workerData) {
