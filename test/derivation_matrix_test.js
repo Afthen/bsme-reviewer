@@ -12,6 +12,7 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import { Worker } from "node:worker_threads";
 import { TOPIC_MANIFEST, loadTopics } from "../src/topics/index.js";
+import { GEN_SEEDS } from "./matrix_helpers.js";
 import { runMatrixForWorkItems } from "./matrix_worker.js";
 import {
   buildMatrixWorkItems,
@@ -38,9 +39,9 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
   const shardIndex = process.env.MATRIX_SHARD_INDEX;
   const shardTotal = process.env.MATRIX_SHARD_TOTAL;
   const topicIds = selectMatrixTopics(TOPIC_MANIFEST.map(m => m.id), { topicFilter: filter });
-  const allWorkItems = buildMatrixWorkItems(topicIds);
   const topics = await loadTopics(topicIds);
   const topicsById = new Map(topics.map(topic => [topic.id, topic]));
+  const allWorkItems = buildMatrixWorkItems(topics, GEN_SEEDS);
   const weightByKey = new Map();
   const workItemKey = item => `${item.topicId}|${item.layer}|${item.system || item.mode}`;
   const allWeights = allWorkItems.map(item => {
