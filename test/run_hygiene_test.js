@@ -15,7 +15,7 @@ import { DIMENSIONS } from "../src/core/dimensions.js";
 import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.js";
 import { isReservedMathToken } from "../src/cas/algebra.js";
 import { selectTestFiles } from "../scripts/test_file_selection.js";
-import { buildMatrixWorkItems, isMatrixCaseAssigned, selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
+import { buildMatrixWorkItems, selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
 
 const ALL_TOPICS = await loadAllTopics();
 
@@ -348,28 +348,27 @@ describe("CI test partition contracts", () => {
     assert.throws(() => buildMatrixWorkItems(["topic-a", "topic-a"]), /unique/);
   });
 
-  test("atomic matrix case shards assign every case exactly once", () => {
-    for (const caseCount of [1, 2, 17, 257, 4099]) {
-      const shardTotal = 16;
-      const assignments = Array.from({ length: shardTotal }, (_, shardIndex) =>
-        Array.from({ length: caseCount }, (_, ordinal) =>
-          isMatrixCaseAssigned(ordinal, shardIndex, shardTotal) ? ordinal : null
-        ).filter(ordinal => ordinal !== null)
-      );
-      const flattened = assignments.flat();
-      assert.equal(flattened.length, caseCount);
-      assert.deepEqual([...flattened].sort((a, b) => a - b),
-        Array.from({ length: caseCount }, (_, ordinal) => ordinal));
-      assert.ok(assignments.every((shard, index) =>
-        shard.every(ordinal => ordinal % shardTotal === index)
-      ));
-    }
-  });
-
-  test("atomic matrix case sharding rejects invalid coordinates", () => {
-    assert.throws(() => isMatrixCaseAssigned(-1, 0, 2), /ordinal/);
-    assert.throws(() => isMatrixCaseAssigned(0, 2, 2), /shard index/);
-    assert.throws(() => isMatrixCaseAssigned(0, 0, 0), /shard total/);
+  test("atomic verification work splits a formerly indivisible topic across every shard", () => {
+    const workItems = Array.from({ length: 12345 }, (_, ordinal) => ({
+      topicId: "large-topic",
+      layer: "steps",
+      system: "SI",
+      seed: 1,
+      stepIndex: Math.floor(ordinal / 25),
+      rowIndex: ordinal % 25,
+      ordinal
+    }));
+    const shardTotal = 16;
+    const shards = Array.from({ length: shardTotal }, (_, shardIndex) =>
+      selectMatrixWorkShard(workItems, shardIndex, shardTotal)
+    );
+    const assigned = shards.flat().map(item => item.ordinal);
+    assert.equal(assigned.length, workItems.length);
+    assert.deepEqual([...assigned].sort((a, b) => a - b),
+      workItems.map(item => item.ordinal));
+    const sizes = shards.map(shard => shard.length);
+    assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1);
+    assert.ok(shards.every(shard => shard.every(item => item.topicId === "large-topic")));
   });
 
   test("matrix work-item shards partition every work item exactly once", () => {
