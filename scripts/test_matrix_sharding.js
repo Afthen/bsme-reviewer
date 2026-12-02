@@ -60,11 +60,13 @@ export function estimateMatrixWorkItemWeight(topic, item) {
   }
   const layer = item.layer;
   const system = layer === "steps" ? item.system : null;
-  if (layer === "steps" && system !== "SI" && system !== "US") {
-    throw new RangeError(`Invalid step-system work item: ${system}`);
+  if (layer === "steps" && (system !== "SI" && system !== "US" ||
+      typeof item.targetVar !== "string" || !topic.varsDb[item.targetVar])) {
+    throw new RangeError(`Invalid step-target work item: ${system}/${item.targetVar}`);
   }
-  if (layer === "generator" && !["SI", "US", "MIXED"].includes(item.mode)) {
-    throw new RangeError(`Invalid generator-mode work item: ${item.mode}`);
+  if (layer === "generator" && (!["SI", "US", "MIXED"].includes(item.mode) ||
+      !Number.isInteger(item.seed))) {
+    throw new RangeError(`Invalid generator work item: ${item.mode}/${item.seed}`);
   }
   if (layer !== "steps" && layer !== "generator") {
     throw new RangeError(`Unknown matrix work-item layer: ${layer}`);
@@ -75,7 +77,10 @@ export function estimateMatrixWorkItemWeight(topic, item) {
     const variant = system ? relation.variants?.[system] : null;
     const nodes = [...new Set(variant?.nodes || relation.nodes || [])]
       .filter(key => topic.varsDb[key]);
-    const targets = nodes.filter(key => !topic.varsDb[key]?.isConstant);
+    if (layer === "steps" && !nodes.includes(item.targetVar)) continue;
+    const targets = layer === "steps"
+      ? [item.targetVar]
+      : nodes.filter(key => !topic.varsDb[key]?.isConstant);
     if (targets.length === 0) continue;
 
     const formula = variant?.baseFormula || relation.baseFormula || "";
@@ -86,9 +91,9 @@ export function estimateMatrixWorkItemWeight(topic, item) {
     if (layer === "steps") {
       const pairCount = nodeCount * (nodeCount - 1) / 2;
       const estimatedRows = Math.max(1, 1 + pairCount * 4 + nodeCount * 2);
-      weight += targets.length * estimatedRows * formulaFactor * 2;
+      weight += estimatedRows * formulaFactor * 2;
     } else {
-      weight += targets.length * (1 + nodeCount * 2) * formulaFactor * 6;
+      weight += targets.length * (1 + nodeCount * 2) * formulaFactor;
     }
   }
 
