@@ -36,7 +36,7 @@ jobs:
           while IFS= read -r comment_id; do
             [[ -z "$comment_id" ]] && continue
             gh api --paginate "repos/${REPOSITORY}/issues/comments/${comment_id}/reactions" \
-              --jq --arg owner "$OWNER" '.[] | select(.user.login == $owner) | select(.content == "+1" or .content == "-1") | [.created_at, .content] | @tsv' >> "$feedback_file"
+              --jq '.[] | select(.user.login == env.OWNER) | select(.content == "+1" or .content == "-1") | [.created_at, .content] | @tsv' >> "$feedback_file"
           done <<< "$comments"
           recent="$(sort -k1,1 "$feedback_file" | tail -n 10)"
           threshold=120
@@ -116,7 +116,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          comments="$(gh api --paginate "repos/${REPOSITORY}/issues/169/comments" --jq '.[].body')"
+          comments="$(gh api --paginate "repos/${REPOSITORY}/issues/${ALERT_ISSUE}/comments" --jq '.[].body')"
           mapfile -t branches < <(gh api --paginate "repos/${REPOSITORY}/branches" --jq '.[].name')
           for branch in "${branches[@]}"; do
             encoded_branch="$(jq -rn --arg value "$branch" '$value | @uri')"
