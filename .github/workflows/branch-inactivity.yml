@@ -61,8 +61,7 @@ jobs:
             [[ -z "$branch_data" ]] && continue
 
             head_sha="$(jq -r '.commit.sha' <<< "$branch_data")"
-            commit_data="$(gh api "repos/${REPOSITORY}/commits/${head_sha}")"
-            commit_date="$(jq -r '.commit.committer.date' <<< "$commit_data")"
+            commit_date="$(jq -r '.commit.commit.committer.date' <<< "$branch_data")"
             commit_history="$(gh api "repos/${REPOSITORY}/commits?sha=${encoded_branch}&per_page=30")"
             cadence="$(python3 .github/scripts/branch_commit_cadence.py <<< "$commit_history")"
             threshold_seconds="$(jq -r '.median_seconds // empty' <<< "$cadence")"
