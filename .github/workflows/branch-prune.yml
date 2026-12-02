@@ -179,7 +179,7 @@ jobs:
              and all(.candidates[]; (.branch | type == "string" and length > 0)
                and (.sha | type == "string" and test("^[0-9a-f]{40}$"))
                and (.compare_status == "behind" or .compare_status == "identical"))
-             and ([.candidates[].branch] | unique | length == (.candidates | length))' \
+             and (([.candidates[].branch] | unique | length) == (.candidates | length))' \
             "$manifest" >/dev/null
 
           api() { gh api "$@"; }
