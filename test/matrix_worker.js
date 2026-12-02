@@ -5,7 +5,7 @@
  */
 
 import { parentPort, workerData } from "node:worker_threads";
-import { buildMatrixWorkItems } from "../scripts/test_matrix_sharding.js";
+import { isMatrixCaseAssigned } from "../scripts/test_matrix_sharding.js";
 import assert from "node:assert/strict";
 import { loadTopics } from "../src/topics/index.js";
 import { parseMathAST } from "../src/cas/ast.js";
@@ -52,10 +52,15 @@ function sameSystemState(a, b) {
   return true;
 }
 
-async function runMatrixWorkItemsLocal(workItems) {
+async function runMatrixWorkItemsLocal(workItems, caseShard = { index: 0, total: 1 }) {
   if (!Array.isArray(workItems) || workItems.length === 0) {
     throw new Error("Derivation matrix worker requires at least one work item.");
   }
+  const { index: shardIndex, total: shardTotal } = caseShard;
+  // Validate the shard contract even when this worker receives no matching cases.
+  isMatrixCaseAssigned(0, shardIndex, shardTotal);
+  let caseOrdinal = 0;
+  let generatorProblemOrdinal = 0;
   const topicIds = [...new Set(workItems.map(item => item.topicId))];
   const topics = await loadTopics(topicIds);
   const topicsById = new Map(topics.map(topic => [topic.id, topic]));
@@ -97,7 +102,11 @@ async function runMatrixWorkItemsLocal(workItems) {
       for (const seed of SEEDS) {
         let S;
         try { S = withSeededRandom(seed, () => topic.createSystem({ sys })); }
-        catch (e) { failures.push({ layer: "createSystem", where: `${topic.id}[${sys}]`, msg: e.message }); continue; }
+        catch (e) {
+          // Setup failures are reported once, not once per external shard.
+          if (shardIndex === 0) failures.push({ layer: "createSystem", where: `${topic.id}[${sys}]`, msg: e.message });
+          continue;
+        }
 
         if (firstSeedState && sameSystemState(firstSeedState, S)) {
           continue;
@@ -117,6 +126,8 @@ async function runMatrixWorkItemsLocal(workItems) {
           }));
 
           for (const row of rows) {
+            const currentCaseOrdinal = caseOrdinal++;
+            if (!isMatrixCaseAssigned(currentCaseOrdinal, shardIndex, shardTotal)) continue;
             cases++;
             const unitsByTok = Object.fromEntries(tokens.map((k, i) => [k, levels[i][row[i]]]));
             const strictOutputUnit = step.requiredUnits?.[step.targetVar];
@@ -152,25 +163,34 @@ async function runMatrixWorkItemsLocal(workItems) {
     for (const seed of GEN_SEEDS) {
         const mastery = seed % 3 === 0 ? 0 : (seed % 3 === 1 ? 0.5 : 0.9);
         const genWhere = `${topic.id}[gen:${mode}] seed=${seed}`;
+        const currentProblemOrdinal = generatorProblemOrdinal++;
+        const ownsProblemAssertions = isMatrixCaseAssigned(
+          currentProblemOrdinal, shardIndex, shardTotal
+        );
         let problem;
         try {
           problem = withSeededRandom(seed, () => generateProblem(topic, () => mastery, { mode }));
         } catch (e) {
-          failures.push({ layer: "generateProblem", where: genWhere, topic: `${topic.id}[${mode}]`, msg: e.message });
+          if (ownsProblemAssertions) {
+            failures.push({ layer: "generateProblem", where: genWhere, topic: `${topic.id}[${mode}]`, msg: e.message });
+          }
           continue;
         }
         if (!problem) {
-          failures.push({ layer: "generateProblem", where: genWhere, topic: `${topic.id}[${mode}]`, msg: "returned null" });
+          if (ownsProblemAssertions) {
+            failures.push({ layer: "generateProblem", where: genWhere, topic: `${topic.id}[${mode}]`, msg: "returned null" });
+          }
           continue;
         }
 
-        try {
-          validateStatementLatex(problem.statement, genWhere);
-        } catch (e) {
-          failures.push({ layer: "statement-latex", where: genWhere, topic: `${topic.id}[${mode}]`, msg: e.message });
-        }
+        if (ownsProblemAssertions) {
+          try {
+            validateStatementLatex(problem.statement, genWhere);
+          } catch (e) {
+            failures.push({ layer: "statement-latex", where: genWhere, topic: `${topic.id}[${mode}]`, msg: e.message });
+          }
 
-        for (const gVar of problem.givens) {
+          for (const gVar of problem.givens) {
           const val = problem.system[gVar];
           const meta = problem.varsDb[gVar] || {};
           const u = problem.system._u?.[gVar] || meta.unit;
@@ -185,6 +205,8 @@ async function runMatrixWorkItemsLocal(workItems) {
         }
 
         for (const step of problem.solution) {
+          const currentCaseOrdinal = caseOrdinal++;
+          if (!isMatrixCaseAssigned(currentCaseOrdinal, shardIndex, shardTotal)) continue;
           cases++;
           const meta = problem.varsDb[step.targetVar] || {};
           const tUnit = problem.system._u?.[step.targetVar] || meta.unit || "";
@@ -220,11 +242,11 @@ async function runMatrixWorkItemsLocal(workItems) {
       }
   }
 
-  return { failures, cases, skipped: levelStats.skipped };
+  return { failures, cases, skipped: shardIndex === 0 ? levelStats.skipped : 0 };
 }
 
-export async function runMatrixForWorkItems(workItems) {
-  return runMatrixWorkItemsLocal(workItems);
+export async function runMatrixForWorkItems(workItems, caseShard) {
+  return runMatrixWorkItemsLocal(workItems, caseShard);
 }
 
 export async function runMatrixForTopicIds(topicIds) {
@@ -232,7 +254,7 @@ export async function runMatrixForTopicIds(topicIds) {
 }
 
 if (parentPort && workerData) {
-  runMatrixForWorkItems(workerData.workItems)
+  runMatrixForWorkItems(workerData.workItems, workerData.caseShard)
     .then(res => parentPort.postMessage(res))
     .catch(err => { throw err; });
 }
