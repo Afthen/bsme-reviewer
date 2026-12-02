@@ -61,7 +61,6 @@ export async function buildAtomicMatrixWorkItems(topicIds) {
   if (!Array.isArray(topicIds) || topicIds.length === 0) {
     throw new TypeError("Matrix topic IDs must be a non-empty array.");
   }
-  const skippedBefore = levelStats.skipped;
   const topics = await loadTopics(topicIds);
   const workItems = [];
 
@@ -84,27 +83,7 @@ export async function buildAtomicMatrixWorkItems(topicIds) {
 
         const steps = collectSteps(topic, system, state);
         for (let stepIndex = 0; stepIndex < steps.length; stepIndex++) {
-          const step = steps[stepIndex];
-          const rng = mulberry32(seed * 7919 + step.targetVar.length);
-          const tokens = [...new Set([...step.nodes, step.targetVar])]
-            .filter(key => topic.varsDb[key]);
-          const levels = tokens.map(key => unitLevels(
-            state._u?.[key] || topic.varsDb[key].unit,
-            topic.varsDb[key],
-            rng,
-            state[key]
-          ));
-          const rows = coveringRows(levels.map(level => level.length), rng);
-          const targetIndex = tokens.indexOf(step.targetVar);
-          rows.push(tokens.map((key, index) => {
-            const matchingLevel = levels[index].indexOf(levels[targetIndex][0]);
-            return matchingLevel >= 0 ? matchingLevel : 0;
-          }));
-          for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
-            workItems.push({
-              topicId: topic.id, layer: "steps", system, seed, stepIndex, rowIndex
-            });
-          }
+          workItems.push({ topicId: topic.id, layer: "steps", system, seed, stepIndex });
         }
       }
     }
@@ -116,7 +95,7 @@ export async function buildAtomicMatrixWorkItems(topicIds) {
     }
   }
 
-  return { workItems, skipped: levelStats.skipped - skippedBefore };
+  return workItems;
 }
 
 async function runMatrixWorkItemsLocal(workItems) {
@@ -133,8 +112,7 @@ async function runMatrixWorkItemsLocal(workItems) {
     if (!topicsById.has(item.topicId)) throw new Error("Unknown matrix topic: " + item.topicId);
     if (item.layer === "steps") {
       if (!["SI", "US"].includes(item.system) ||
-          !Number.isInteger(item.seed) || !Number.isInteger(item.stepIndex) ||
-          !Number.isInteger(item.rowIndex)) {
+          !Number.isInteger(item.seed) || !Number.isInteger(item.stepIndex)) {
         throw new Error("Invalid atomic step work item: " + JSON.stringify(item));
       }
     } else if (item.layer === "generator") {
@@ -224,47 +202,39 @@ async function runMatrixWorkItemsLocal(workItems) {
         continue;
       }
 
-      const row = context.rows[item.rowIndex];
-      if (!row) {
-        failures.push({
-          layer: "matrix-case-setup",
-          where: topic.id + "[" + item.system + "] seed=" + item.seed + " step=" + item.stepIndex + " row=" + item.rowIndex,
-          msg: "Missing planned covering row"
-        });
-        continue;
-      }
+      for (const row of context.rows) {
+        cases++;
+        const unitsByTok = Object.fromEntries(context.tokens.map((key, index) =>
+          [key, context.levels[index][row[index]]]
+        ));
+        const strictOutputUnit = context.step.requiredUnits?.[context.step.targetVar];
+        if (strictOutputUnit) unitsByTok[context.step.targetVar] = strictOutputUnit;
+        const where = topic.id + "[" + item.system + "] " + context.step.id + " -> " +
+          context.step.targetVar + " {" + context.tokens.map(key => key + ":" + unitsByTok[key]).join(", ") +
+          "} seed=" + item.seed;
+        const S2 = restate(context.state, context.tokens, unitsByTok, topic.varsDb, item.system);
+        const cur = { ...context.step, expectedVal: S2[context.step.targetVar] };
+        const tUnit = S2._u?.[context.step.targetVar] || topic.varsDb[context.step.targetVar].unit;
+        const changed = context.tokens.filter(key =>
+          unitsByTok[key] !== (context.state._u?.[key] || topic.varsDb[key].unit)
+        ).length;
 
-      cases++;
-      const unitsByTok = Object.fromEntries(context.tokens.map((key, index) =>
-        [key, context.levels[index][row[index]]]
-      ));
-      const strictOutputUnit = context.step.requiredUnits?.[context.step.targetVar];
-      if (strictOutputUnit) unitsByTok[context.step.targetVar] = strictOutputUnit;
-      const where = topic.id + "[" + item.system + "] " + context.step.id + " -> " +
-        context.step.targetVar + " {" + context.tokens.map(key => key + ":" + unitsByTok[key]).join(", ") +
-        "} seed=" + item.seed;
-      const S2 = restate(context.state, context.tokens, unitsByTok, topic.varsDb, item.system);
-      const cur = { ...context.step, expectedVal: S2[context.step.targetVar] };
-      const tUnit = S2._u?.[context.step.targetVar] || topic.varsDb[context.step.targetVar].unit;
-      const changed = context.tokens.filter(key =>
-        unitsByTok[key] !== (context.state._u?.[key] || topic.varsDb[key].unit)
-      ).length;
-
-      try {
-        const result = checkStep({
-          step: cur,
-          S: S2,
-          varsDb: topic.varsDb,
-          relations: topic.solverRelations,
-          where,
-          topicTag: topic.id + "[" + item.system + "]",
-          tags: tagsOf(context.step, tUnit, topic.varsDb),
-          changed,
-          validateLatexFn: validateLatexFast
-        });
-        failures.push(...result.failures);
-      } catch (error) {
-        failures.push({ layer: "matrix-case-throw", where, msg: error.message });
+        try {
+          const result = checkStep({
+            step: cur,
+            S: S2,
+            varsDb: topic.varsDb,
+            relations: topic.solverRelations,
+            where,
+            topicTag: topic.id + "[" + item.system + "]",
+            tags: tagsOf(context.step, tUnit, topic.varsDb),
+            changed,
+            validateLatexFn: validateLatexFast
+          });
+          failures.push(...result.failures);
+        } catch (error) {
+          failures.push({ layer: "matrix-case-throw", where, msg: error.message });
+        }
       }
       continue;
     }
@@ -356,7 +326,7 @@ async function runMatrixWorkItemsLocal(workItems) {
     }
   }
 
-  return { failures, cases, skipped: 0 };
+  return { failures, cases, skipped: levelStats.skipped };
 }
 
 export async function runMatrixForWorkItems(workItems) {
