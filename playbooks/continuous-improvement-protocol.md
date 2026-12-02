@@ -88,7 +88,7 @@ A candidate must satisfy every condition both at preview and immediately before 
 - It is not the repository's current default branch or any explicitly reserved branch/prefix (including `ai/operating-system`, `pending-aggregates-quiz-bee`, and active agent/work/release/integration/policy namespaces).
 - GitHub does not mark the branch as protected.
 - No open pull request references it as either the head branch or the base branch. This protects stacked-PR parents as well as active PR heads.
-- GitHub's compare endpoint reports the branch head as strictly behind or identical to the current default-branch head, with `ahead_by == 0`. Diverged, ahead, malformed, oversized/indeterminate, or failed comparisons are not eligible.
+- GitHub's compare endpoint reports the branch head as strictly behind or identical to the current default-branch head, with `ahead_by == 0`; **or** a closed merged PR proves the exact candidate head SHA was merged into the current default branch. The merged-PR proof must match the repository, source branch, exact head SHA, and default-branch base ref. This supports squash/rebase merges without treating later unmerged branch commits as integrated. Diverged/unproven, ahead, malformed, oversized/indeterminate, or failed checks are not eligible.
 - At deletion time, the branch still exists at the exact SHA recorded in the preview manifest, the default branch has not been rewritten non-fast-forward since preview, and the preview is no older than 24 hours.
 
 ### Deletion race protection and failure behavior
