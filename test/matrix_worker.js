@@ -25,14 +25,21 @@ function collectCalls(n, acc = new Set()) {
   return acc;
 }
 
-function tagsOf(step, tUnit, varsDb) {
+function createTagContext(step, varsDb, rhsAst) {
+  return {
+    calls: [...collectCalls(rhsAst)],
+    hasRequiredUnits: Boolean(step.requiredUnits),
+    dimensions: [...new Set(step.nodes.map(k => varsDb[k]?.dimension).filter(Boolean))]
+  };
+}
+
+function tagsOf(context, tUnit) {
   const tags = [];
   if (!tUnit || tUnit === "dimless" || tUnit === "ratio" || tUnit === "%") tags.push("target:dimless");
-  for (const fn of collectCalls(parseMathAST(step.rhsExpr))) tags.push(`call:${fn}`);
-  if (step.requiredUnits) tags.push("requiredUnits");
-  const dims = new Set(step.nodes.map(k => varsDb[k]?.dimension).filter(Boolean));
-  if (dims.size > 2) tags.push("mixed-dims");
-  for (const d of dims) tags.push(`dim:${d}`);
+  for (const fn of context.calls) tags.push(`call:${fn}`);
+  if (context.hasRequiredUnits) tags.push("requiredUnits");
+  if (context.dimensions.length > 2) tags.push("mixed-dims");
+  for (const dimension of context.dimensions) tags.push(`dim:${dimension}`);
   return tags;
 }
 
@@ -105,6 +112,10 @@ async function runMatrixWorkItemsLocal(workItems) {
         if (!firstSeedState) firstSeedState = S;
 
         for (const step of collectSteps(topic, sys, S)) {
+          // Parsing and tag classification depend on the equation, not on a sampled
+          // unit row. Compile once and reuse across every pairwise case for this step.
+          const rhsAst = parseMathAST(step.rhsExpr);
+          const tagContext = createTagContext(step, topic.varsDb, rhsAst);
           const rng = mulberry32(seed * 7919 + step.targetVar.length);
           const tokens = [...new Set([...step.nodes, step.targetVar])].filter(k => topic.varsDb[k]);
           const levels = tokens.map(k => unitLevels(S._u?.[k] || topic.varsDb[k].unit, topic.varsDb[k], rng, S[k]));
@@ -134,8 +145,9 @@ async function runMatrixWorkItemsLocal(workItems) {
               relations: topic.solverRelations,
               where,
               topicTag: `${topic.id}[${sys}]`,
-              tags: tagsOf(step, tUnit, topic.varsDb),
+              tags: tagsOf(tagContext, tUnit),
               changed,
+              rhsAst,
               validateLatexFn: validateLatexFast
             });
             failures.push(...res.failures);
@@ -203,6 +215,8 @@ async function runMatrixWorkItemsLocal(workItems) {
             }
           }
 
+          const rhsAst = parseMathAST(step.rhsExpr);
+          const tagContext = createTagContext(step, problem.varsDb, rhsAst);
           const res = checkStep({
             step,
             S: problem.system,
@@ -211,8 +225,9 @@ async function runMatrixWorkItemsLocal(workItems) {
             allSteps: problem.allSteps,
             where,
             topicTag: `${topic.id}[gen:${mode}]`,
-            tags: tagsOf(step, tUnit, problem.varsDb),
+            tags: tagsOf(tagContext, tUnit),
             changed: 0,
+            rhsAst,
             validateLatexFn: validateLatexFast
           });
           failures.push(...res.failures);
