@@ -64,3 +64,11 @@ See [Spatial Models](spatial-models.md) for the model contract and visual accept
 - The application is a local browser application, not a server-backed multi-user service.
 
 For the rationale behind these boundaries, see [Engineering Philosophy](engineering-philosophy.md). For authoring rules, see [Topic Authoring](topic-authoring.md).
+
+## Problem statement composition
+
+- `buildProblemStatementDocument` creates an ordered semantic block sequence; `buildProblemStatement` renders it to the existing HTML-string boundary used by generated problems, sessions, and audits.
+- Paragraph content uses typed inline segments such as text, strong emphasis, variables, units, TeX values, and math groups. Text and metadata labels are escaped by the shared renderer; topic modules do not author HTML.
+- Variable metadata may declare `statementCollection` with collection identity, sample index, column identity/label/order, table title, and row label. The generic composer groups values by collection and index, creates one row per sample, and orders columns and sample indexes deterministically.
+- The shared composer chooses an insertion position for semantic content blocks between the opening context and requested task. Tests can inject a deterministic position chooser; topic modules do not hardcode page placement.
+- Block and inline renderers are registered centrally. New statement content types extend the renderer contract without adding topic-specific markup to the problem view.

@@ -10,6 +10,7 @@ import { formatGivenValue } from "./dimensions.js";
 import { unitToTex } from "../cas/units/definitions.js";
 
 const BLOCK_RENDERERS = new Map();
+const INLINE_RENDERERS = new Map();
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -29,26 +30,64 @@ function renderInlineContent(segments = []) {
     if (!segment || typeof segment.type !== "string") {
       throw new TypeError("Every inline statement segment requires a type.");
     }
-    switch (segment.type) {
-      case "text":
-        return escapeHtml(segment.text);
-      case "strong":
-        return "<strong>" + renderInlineContent(segment.children || []) + "</strong>";
-      case "variable":
-        return '<span class="interactive-var" data-var="' + escapeHtml(segment.variable) +
-          '">$' + escapeHtml(segment.symbol) + "$</span>";
-      case "unit":
-        return '<span class="interactive-unit" data-var="' + escapeHtml(segment.variable) +
-          '">$' + escapeHtml(segment.tex) + "$</span>";
-      case "tex":
-        return "$" + escapeHtml(segment.tex) + "$";
-      case "math-group":
-        return '<span class="math-token">(' + renderInlineContent(segment.children || []) + ")</span>";
-      default:
-        throw new RangeError("No inline statement renderer is registered for segment type: " + segment.type);
+    const renderer = INLINE_RENDERERS.get(segment.type);
+    if (!renderer) {
+      throw new RangeError("No inline statement renderer is registered for segment type: " + segment.type);
     }
+    const html = renderer(segment, renderInlineContent);
+    if (typeof html !== "string") {
+      throw new TypeError("Inline statement renderer [" + segment.type + "] must return HTML.");
+    }
+    return html;
   }).join("");
 }
+
+export function registerProblemStatementInlineRenderer(type, renderer) {
+  if (typeof type !== "string" || !type.trim() || typeof renderer !== "function") {
+    throw new TypeError("A statement inline renderer requires a non-empty type and a renderer function.");
+  }
+  if (INLINE_RENDERERS.has(type)) {
+    throw new Error("A problem statement inline renderer is already registered for segment type: " + type);
+  }
+  INLINE_RENDERERS.set(type, renderer);
+  return () => {
+    if (INLINE_RENDERERS.get(type) === renderer) INLINE_RENDERERS.delete(type);
+  };
+}
+
+export function renderProblemStatementInline(segments) {
+  return renderInlineContent(segments);
+}
+
+registerProblemStatementInlineRenderer("text", segment => escapeHtml(segment.text));
+registerProblemStatementInlineRenderer("strong", (segment, renderChildren) => {
+  if (!Array.isArray(segment.children)) throw new TypeError("A strong segment requires child segments.");
+  return "<strong>" + renderChildren(segment.children) + "</strong>";
+});
+registerProblemStatementInlineRenderer("variable", segment => {
+  if (typeof segment.variable !== "string" || !segment.variable ||
+      typeof segment.symbol !== "string" || !segment.symbol) {
+    throw new TypeError("A variable segment requires a variable key and symbol.");
+  }
+  return '<span class="interactive-var" data-var="' + escapeHtml(segment.variable) +
+    '">$' + escapeHtml(segment.symbol) + "$</span>";
+});
+registerProblemStatementInlineRenderer("unit", segment => {
+  if (typeof segment.variable !== "string" || !segment.variable ||
+      typeof segment.tex !== "string" || !segment.tex) {
+    throw new TypeError("A unit segment requires a variable key and TeX unit.");
+  }
+  return '<span class="interactive-unit" data-var="' + escapeHtml(segment.variable) +
+    '">$' + escapeHtml(segment.tex) + "$</span>";
+});
+registerProblemStatementInlineRenderer("tex", segment => {
+  if (typeof segment.tex !== "string") throw new TypeError("A TeX segment requires a TeX string.");
+  return "$" + escapeHtml(segment.tex) + "$";
+});
+registerProblemStatementInlineRenderer("math-group", (segment, renderChildren) => {
+  if (!Array.isArray(segment.children)) throw new TypeError("A math-group segment requires child segments.");
+  return '<span class="math-token">(' + renderChildren(segment.children) + ")</span>";
+});
 
 export function registerProblemStatementBlockRenderer(type, renderer) {
   if (typeof type !== "string" || !type.trim() || typeof renderer !== "function") {
@@ -72,18 +111,35 @@ registerProblemStatementBlockRenderer("table", block => {
       !Array.isArray(block.rows) || block.rows.length === 0) {
     throw new TypeError("A statement table requires at least one column and one row.");
   }
+  if (block.caption !== undefined && typeof block.caption !== "string") {
+    throw new TypeError("A statement table caption must be text.");
+  }
+  if (block.columns.some(column =>
+    !column || typeof column.label !== "string" || !column.label.trim())) {
+    throw new TypeError("Every statement table column requires a non-empty label.");
+  }
   const caption = block.caption
     ? "<caption>" + escapeHtml(block.caption) + "</caption>"
     : "";
   const headers = block.columns
     .map(column => '<th scope="col">' + escapeHtml(column.label) + "</th>")
     .join("");
-  const rows = block.rows.map(row => {
+  const rows = block.rows.map((row, rowIndex) => {
+    if (!row || !Array.isArray(row.cells) || row.cells.length !== block.columns.length) {
+      throw new TypeError("Statement table row " + rowIndex + " must provide one cell per column.");
+    }
     const cells = block.columns.map((column, index) => {
-      const cell = row.cells?.[index];
-      const content = Array.isArray(cell?.content)
-        ? renderInlineContent(cell.content)
-        : escapeHtml(cell?.text ?? cell ?? "");
+      const cell = row.cells[index];
+      let content;
+      if (Array.isArray(cell?.content)) {
+        content = renderInlineContent(cell.content);
+      } else if (cell && typeof cell === "object" && typeof cell.text === "string") {
+        content = escapeHtml(cell.text);
+      } else if (typeof cell === "string" || typeof cell === "number") {
+        content = escapeHtml(cell);
+      } else {
+        throw new TypeError("Statement table cells must contain text or typed inline content.");
+      }
       const tag = column.rowHeader ? "th" : "td";
       const scope = column.rowHeader ? ' scope="row"' : "";
       return "<" + tag + scope + ">" + content + "</" + tag + ">";
@@ -93,7 +149,7 @@ registerProblemStatementBlockRenderer("table", block => {
   return '<figure class="problem-statement-table"><div class="problem-statement-table-scroll"><table>' +
     caption + "<thead><tr>" + headers + "</tr></thead><tbody>" + rows +
     "</tbody></table></div></figure>";
-});
+});;
 
 export function renderProblemStatementDocument(blocks) {
   if (!Array.isArray(blocks)) {
@@ -162,34 +218,58 @@ function collectionGroups(givens, varsDb, system, getPolymorphicMeta) {
   for (const variable of givens) {
     const meta = varsDb[variable] || CONSTANTS_DB[variable] || {};
     const collection = meta.statementCollection;
-    if (!collection || typeof collection.id !== "string" ||
-        !Number.isSafeInteger(collection.index) ||
-        typeof collection.columnId !== "string" || !collection.columnId) {
+    if (!collection) {
       scalarGivens.push(variable);
       continue;
+    }
+
+    if (typeof collection.id !== "string" || !collection.id.trim() ||
+        !Number.isSafeInteger(collection.index) || collection.index < 0 ||
+        typeof collection.columnId !== "string" || !collection.columnId.trim() ||
+        typeof collection.title !== "string" || !collection.title.trim() ||
+        typeof collection.rowLabel !== "string" || !collection.rowLabel.trim() ||
+        typeof collection.columnLabel !== "string" || !collection.columnLabel.trim() ||
+        !Number.isSafeInteger(collection.columnOrder)) {
+      throw new TypeError("Variable [" + variable + "] has incomplete statementCollection metadata.");
     }
 
     if (!groups.has(collection.id)) {
       groups.set(collection.id, {
         id: collection.id,
-        title: collection.title || "",
-        rowLabel: collection.rowLabel || "Index",
+        title: collection.title,
+        rowLabel: collection.rowLabel,
         columns: new Map(),
         rows: new Map()
       });
     }
     const group = groups.get(collection.id);
-    if (!group.columns.has(collection.columnId)) {
+    if (group.title !== collection.title || group.rowLabel !== collection.rowLabel) {
+      throw new TypeError("Statement collection [" + collection.id + "] has inconsistent table metadata.");
+    }
+
+    const existingColumn = group.columns.get(collection.columnId);
+    if (existingColumn) {
+      if (existingColumn.label !== collection.columnLabel ||
+          existingColumn.order !== collection.columnOrder) {
+        throw new TypeError("Statement collection [" + collection.id + "] has inconsistent column metadata.");
+      }
+    } else {
       group.columns.set(collection.columnId, {
         id: collection.columnId,
-        label: collection.columnLabel || getPolymorphicMeta(variable).name,
-        order: Number.isFinite(collection.columnOrder) ? collection.columnOrder : group.columns.size
+        label: collection.columnLabel,
+        order: collection.columnOrder
       });
     }
+
     if (!group.rows.has(collection.index)) {
       group.rows.set(collection.index, { index: collection.index, cells: new Map() });
     }
-    group.rows.get(collection.index).cells.set(
+    const row = group.rows.get(collection.index);
+    if (row.cells.has(collection.columnId)) {
+      throw new TypeError("Statement collection [" + collection.id + "] has a duplicate cell at index " +
+        collection.index + " for column [" + collection.columnId + "].");
+    }
+    row.cells.set(
       collection.columnId,
       { content: formatGivenContent(variable, system, varsDb, getPolymorphicMeta, false) }
     );
@@ -200,6 +280,9 @@ function collectionGroups(givens, varsDb, system, getPolymorphicMeta) {
     tables: [...groups.values()].map(group => {
       const columns = [...group.columns.values()]
         .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+      if (new Set(columns.map(column => column.order)).size !== columns.length) {
+        throw new TypeError("Statement collection [" + group.id + "] has duplicate column orders.");
+      }
       const rows = [...group.rows.values()]
         .sort((a, b) => a.index - b.index)
         .map(row => ({
@@ -217,7 +300,6 @@ function collectionGroups(givens, varsDb, system, getPolymorphicMeta) {
     })
   };
 }
-
 function joinInlineGroups(groups) {
   const result = [];
   groups.forEach((group, index) => {

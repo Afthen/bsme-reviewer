@@ -23,3 +23,18 @@ Preserve textbook-style unit layout:
 - Cancel the highest valid AST node.
 
 Use the derivation and rendering diagnostics in [Development Workflow](development.md) when investigating a display or derivation defect.
+
+## Problem statement composition
+
+Generated problem statements are ordered semantic documents, not topic-authored HTML strings. Paragraphs and table cells contain typed inline segments; the shared renderer owns escaping, variable/unit interaction spans, and TeX display.
+
+A variable can declare `statementCollection` metadata containing:
+
+- `id`: the collection identity shared by related values
+- `index`: the numeric sample/row index
+- `columnId`, `columnLabel`, and `columnOrder`: stable column semantics
+- `title` and `rowLabel`: table caption and row-header meaning
+
+The generic composer groups values by collection and index, sorts rows numerically, and sorts columns by declared order. It inserts the resulting semantic table block among the other statement blocks using a shared position chooser. The Solar PV topic declares collection metadata only; it does not create table markup or choose a fixed location.
+
+The rendered statement remains an HTML string at the generated-problem boundary for compatibility with problem-session persistence and existing derivation audits.

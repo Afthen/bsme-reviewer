@@ -280,6 +280,10 @@
   }
 }
 
+.study-session-bar[hidden] {
+  display: none !important;
+}
+
 .study-session-bar {
   display: flex;
   align-items: center;

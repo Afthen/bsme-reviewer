@@ -5,7 +5,8 @@ import {
   buildProblemStatementDocument,
   composeProblemStatementBlocks,
   renderProblemStatementDocument,
-  registerProblemStatementBlockRenderer
+  registerProblemStatementBlockRenderer,
+  registerProblemStatementInlineRenderer
 } from "../src/core/problem_statement.js";
 import { createSolarPvVarsDb } from "../src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js";
 
@@ -165,4 +166,79 @@ test("buildProblemStatement remains the single rendered entry point for ordinary
   assert.match(html, /Determine:/);
   assert.match(html, / and /);
   assert.doesNotMatch(html, /<table>/);
+});
+
+test("inline statement renderer extensions are registered by semantic segment type", () => {
+  const unregister = registerProblemStatementInlineRenderer(
+    "test-inline",
+    segment => "<mark>" + String(segment.text) + "</mark>"
+  );
+  try {
+    const html = renderProblemStatementDocument([{
+      type: "paragraph",
+      content: [{ type: "test-inline", text: "Inline extension" }]
+    }]);
+    assert.match(html, /<mark>Inline extension<\/mark>/);
+  } finally {
+    unregister();
+  }
+});
+
+test("collection rows are ordered numerically rather than lexicographically", () => {
+  const varsDb = createSolarPvVarsDb(10);
+  const indexes = [1, 10, 11, 2, 3, 4, 5, 6, 7, 8, 9];
+  const givens = indexes.map(index => "G_" + index);
+  const system = { _u: {} };
+  givens.forEach((variable, index) => {
+    system[variable] = 0.1 + index;
+    system._u[variable] = "kW/m^2";
+  });
+  const document = buildProblemStatementDocument(givens, [], system, varsDb);
+  const table = document.find(block => block.type === "table");
+  assert.deepEqual(
+    table.rows.map(row => row.cells[0].text),
+    Array.from({ length: 11 }, (_, index) => String(index + 1))
+  );
+});
+
+test("collection metadata rejects inconsistent definitions and duplicate cells", () => {
+  const varsDb = createSolarPvVarsDb(1);
+  const system = {
+    G_1: 0.4,
+    P_dc_1: 20,
+    _u: { G_1: "kW/m^2", P_dc_1: "kW" }
+  };
+  const inconsistent = {
+    ...varsDb,
+    P_dc_1: {
+      ...varsDb.P_dc_1,
+      statementCollection: {
+        ...varsDb.P_dc_1.statementCollection,
+        title: "Different collection"
+      }
+    }
+  };
+  const incomplete = {
+    ...varsDb,
+    G_1: {
+      ...varsDb.G_1,
+      statementCollection: {
+        ...varsDb.G_1.statementCollection,
+        index: -1
+      }
+    }
+  };
+
+  assert.throws(
+    () => buildProblemStatementDocument(["G_1", "P_dc_1"], [], system, inconsistent),
+    /inconsistent table metadata/
+  );
+  assert.throws(
+    () => buildProblemStatementDocument(["G_1", "P_dc_1"], [], system, incomplete),
+    /incomplete statementCollection metadata/
+  );
+  assert.throws(
+    () => buildProblemStatementDocument(["G_1", "G_1"], [], system, varsDb),
+    /duplicate cell/
+  );
 });
