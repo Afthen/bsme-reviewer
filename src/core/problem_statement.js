@@ -323,7 +323,6 @@ function createStatementFormatter(S, varsDb = {}) {
   function goal(key, index, total) {
     const poly = getPolymorphicMeta(key);
     const unit = getUnit(key);
-    const meta = getMeta(key);
     const segments = [
       statementText(total > 1 ? "(" + (index + 1) + ") " : ""),
       statementEmphasis([statementText(poly.name)], "strong"),
@@ -351,13 +350,20 @@ function createStatementFormatter(S, varsDb = {}) {
   };
 }
 
-function joinInlineGroups(groups) {
+function joinInlineGroups(groups, conjunction = "and", oxfordComma = true) {
   if (groups.length === 0) return [];
   if (groups.length === 1) return [...groups[0]];
   const output = [];
   groups.forEach((group, index) => {
     if (index > 0) {
-      output.push(statementText(index === groups.length - 1 ? " and " : ", "));
+      const isLast = index === groups.length - 1;
+      if (isLast && conjunction !== ",") {
+        output.push(statementText(groups.length > 2 && oxfordComma
+          ? ", " + conjunction + " "
+          : " " + conjunction + " "));
+      } else {
+        output.push(statementText(", "));
+      }
     }
     output.push(...group);
   });
@@ -447,7 +453,7 @@ export function buildProblemStatement(givens, visibleGoals, S, varsDb = {}, topi
   const givenKeys = Array.isArray(givens) ? givens : [];
   const goalKeys = Array.isArray(visibleGoals) ? visibleGoals : [];
   const goalGroups = goalKeys.map((key, index) => formatter.goal(key, index, goalKeys.length));
-  const goalsInline = joinInlineGroups(goalGroups);
+  const goalsInline = joinInlineGroups(goalGroups, "and", true);
   const goalsHtml = renderProblemStatementInline(goalsInline, context);
   const systemNoun = topicConfig.noun || (topicConfig.title || "Mechanical") + " system";
   const article = "aeiou".includes((systemNoun[0] || "").toLowerCase()) ? "An" : "A";
@@ -467,7 +473,7 @@ export function buildProblemStatement(givens, visibleGoals, S, varsDb = {}, topi
   const flushParts = () => {
     if (pendingParts.length === 0) return;
     blocks.push(statementParagraph([
-      ...joinInlineGroups(pendingParts),
+      ...joinInlineGroups(pendingParts, ",", false),
       statementText(".")
     ]));
     pendingParts.length = 0;
