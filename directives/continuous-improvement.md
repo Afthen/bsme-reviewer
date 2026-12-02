@@ -88,3 +88,21 @@ The user has directed that `TASKS.md` and `conversation.md` remain intact until 
 - Never merge, rebase, cherry-pick, or otherwise integrate ai/operating-system into main.
 - Product branches must originate from the exact inspected origin/main head and product PRs must target main.
 - Do not merge without the user standing or explicit authorization and required verification.
+
+
+## Branch inactivity notifications
+
+The product repository's `.github/workflows/branch-inactivity.yml` emits a GitHub-native mention on the dedicated [AI task/inactivity inbox #169](https://github.com/Afthen/bsme-reviewer/issues/169) when a branch head has remained unchanged beyond the current adaptive quiet period.
+
+- Treat the alert as a **branch-commit inactivity signal**, not proof that an agent is idle, stopped, blocked, or finished. A run may be investigating, testing, waiting on CI, or working without committing.
+- Do not send an acknowledgement or status message in the ChatGPT chat. Inspect the relevant issue/PR and branch state, then continue useful work in the same active execution if it remains actionable.
+- If the run is genuinely blocked, interrupted, or at a platform/resource boundary, checkpoint the exact state, evidence, risks, and next action in its existing GitHub issue before stopping. A new run resumes from that record.
+- Do not create empty commits, artificial activity, or low-value comments merely to silence the notifier. The signal exists to make stale branches visible, not to reward commit frequency.
+- React 👍 to a useful/true alert and 👎 to a false/unhelpful alert. The notifier recomputes its threshold from the latest ten owner reactions on bot-authored alert comments: baseline 120 seconds, 👍 subtracts 10 seconds, 👎 adds 30 seconds, bounded to 60–600 seconds. Only the repository owner's reactions count.
+- Reaction changes are observed on the next push-triggered run or scheduled scan; GitHub does not provide a reliable reaction-added workflow trigger.
+- Push-triggered checks run only on branches that contain the workflow. The five-minute scheduled scan, active only when the workflow is on default-branch `main`, is the repository-wide fallback for branches without it. Do not promise exact two-minute detection for every branch.
+- The notifier posts an explicit `@Afthen` mention in #169 and deduplicates each branch + head SHA. Actual app-panel delivery remains subject to GitHub notification settings.
+- The workflow is read-only with respect to branches. It must never create, update, force-push, or delete a branch.
+- The workflow cannot wake a ChatGPT chat, keep a turn alive, or execute between user-activated turns. Human activation remains required; the alert is a prompt to inspect durable GitHub state.
+
+The executable workflow belongs on product `main`; this operating policy belongs on `ai/operating-system`. Preserve that separation.
