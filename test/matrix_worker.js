@@ -334,7 +334,7 @@ export async function runMatrixForWorkItems(workItems) {
 }
 
 export async function runMatrixForTopicIds(topicIds) {
-  const { workItems } = await buildAtomicMatrixWorkItems(topicIds);
+  const workItems = await buildAtomicMatrixWorkItems(topicIds);
   return runMatrixForWorkItems(workItems);
 }
 
