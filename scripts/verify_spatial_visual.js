@@ -104,9 +104,20 @@ try{
           fill:getComputedStyle(p).fill,
           stroke:getComputedStyle(p).stroke
         }));
+        const windFlows=[...figure.querySelectorAll("line.spatial-flow-wind")];
+        const rotorDrive=figure.querySelector("line.spatial-rotor-drive-shaft");
+        const mechanicalTransfer=figure.querySelector("line.spatial-mechanical-transfer");
+        const electricalExport=figure.querySelector("line.spatial-electrical-export");
+        const isHorizontal=line=>Boolean(line)&&Math.abs(Number(line.getAttribute("y1"))-Number(line.getAttribute("y2")))<1;
         return {
           model:figure?.dataset.spatialModel,
           bevelPolygons,
+          windFlowCount:windFlows.length,
+          windFlowsHaveArrowheads:windFlows.length===3&&windFlows.every(line=>line.getAttribute("marker-end")?.startsWith("url(#")),
+          rotorDriveConnected:Boolean(rotorDrive),
+          rotorDriveHorizontal:isHorizontal(rotorDrive),
+          mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),
+          electricalExportHorizontal:isHorizontal(electricalExport),
           title:document.querySelector("#p-title")?.textContent?.trim(),
           statement:document.querySelector("#p-statement")?.textContent?.trim(),
           width:svg?.getBoundingClientRect().width||0,
@@ -124,6 +135,10 @@ try{
         report.bevelPolygons.length!==2||
         report.bevelPolygons.some(p=>p.fill==="rgba(0, 0, 0, 0)"||p.stroke==="none"||p.fill==="rgb(0, 0, 0)")
       ))throw new Error(viewport.name+"/bevel-gears: pitch-cone polygons are not visibly styled "+JSON.stringify(report.bevelPolygons));
+      if(scenario.name==="wind"&&(
+        report.windFlowCount!==3||!report.windFlowsHaveArrowheads||!report.rotorDriveConnected||
+        !report.rotorDriveHorizontal||!report.mechanicalTransferHorizontal||!report.electricalExportHorizontal
+      ))throw new Error(viewport.name+"/wind: generated diagram has incomplete flow/shaft topology "+JSON.stringify(report));
       if(!report.title||!report.statement)throw new Error(viewport.name+"/"+scenario.name+": generated problem content is missing.");
       if(report.width<(viewport.name==="mobile"?260:300))throw new Error(viewport.name+"/"+scenario.name+": diagram is too narrow.");
       if(report.warnings.length)throw new Error(viewport.name+"/"+scenario.name+": overlapping labels "+report.warnings.join(", "));
