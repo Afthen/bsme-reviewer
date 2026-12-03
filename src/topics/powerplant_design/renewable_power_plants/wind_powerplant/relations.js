@@ -233,18 +233,12 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
       canonicalTex: "C_p=\\frac{\\dot W_{shaft}}{\\dot W_{available}}"
     }),
     defineRelation({
-      id: "eq_wind_shaft_power",
-      name: "Actual Shaft Power",
-      formula: "P_shaft = C_p * P_wind",
-      canonicalTex: "\\dot W_{shaft}=C_p\\dot W_{available}"
-    }),
-    defineRelation({
       id: "eq_wind_sample_shaft_power",
       name: "Shaft Power at Each Profile Sample",
       formula: "P_shaft_i = C_p * P_wind_i",
       canonicalTex: "P_{shaft,i}=C_pP_{wind,i}",
       indexed: true,
-      masteryId: "eq_wind_shaft_power"
+      masteryId: "eq_wind_rotor_efficiency"
     }, { count: sampleCount }),
     defineRelation({
       id: "eq_wind_gearbox_generator_efficiency",
