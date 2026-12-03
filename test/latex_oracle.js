@@ -6,11 +6,40 @@
 
 import assert from "node:assert/strict";
 import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE } from "../src/core/dimensions.js";
+import { BASE_UNITS, semanticASTToTex } from "../src/cas/units/definitions.js";
 
 // KaTeX must be installed: a missing module would silently turn every render check into a no-op.
 const katexModule = await import("katex");
 const katex = katexModule.default || katexModule;
 assert.equal(typeof katex.renderToString, "function", "katex.renderToString is unavailable");
+
+/*
+ * The numeric oracle ignores unit labels, not mathematical variables. Build the
+ * accepted micro-prefix spellings from the canonical unit registry and its
+ * renderer so a Greek coefficient-of-friction \mu is never silently erased.
+ */
+const MICRO_PREFIX_UNIT_TEX = Object.entries(BASE_UNITS)
+  .filter(([, meta]) => {
+    const allowed = meta.prefixes;
+    return Array.isArray(allowed)
+      ? allowed.includes("u")
+      : typeof allowed === "string" && allowed.includes("u");
+  })
+  .map(([base]) => semanticASTToTex([{ base, prefix: "micro", power: 1 }]))
+  .filter(tex => tex.startsWith("\\mu"));
+
+function readMicroPrefixUnitEnd(tex, startIdx) {
+  for (const renderedUnit of MICRO_PREFIX_UNIT_TEX) {
+    const unitSymbol = renderedUnit.slice(3).trimStart();
+    let cursor = startIdx + 3;
+    while (tex[cursor] === " " || tex[cursor] === "\\t" || tex[cursor] === "\\n") cursor++;
+    if (unitSymbol && tex.startsWith(unitSymbol, cursor)) {
+      return cursor + unitSymbol.length;
+    }
+  }
+  return -1;
+}
+
 
 export function validateDerivationLatex(derivLatex) {
   assert.ok(typeof derivLatex === "string" && derivLatex.length > 0, "Derivation LaTeX must be non-empty");
@@ -185,7 +214,10 @@ function evalLatexNode(tex, inTrigArg = false) {
       continue;
     }
     if (s.startsWith("\\mu", i)) {
-      i += 3;
+      const unitEnd = readMicroPrefixUnitEnd(s, i);
+      if (unitEnd === -1) return fail();
+      tokens.push({ type: "unit", val: 1, pureUnit: true });
+      i = skipOptionalSubSuper(s, unitEnd);
       continue;
     }
     if (s.startsWith("\\pi", i)) {
