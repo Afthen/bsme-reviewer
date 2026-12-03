@@ -83,7 +83,7 @@ export async function buildAtomicMatrixWorkItems(topicIds) {
 
         const steps = collectSteps(topic, system, state);
         for (let stepIndex = 0; stepIndex < steps.length; stepIndex++) {
-          workItems.push({ topicId: topic.id, layer: "steps", system, seed, stepIndex });
+          workItems.push({ topicId: topic.id, layer: "steps", system, seed, stepIndex, targetVar: steps[stepIndex].targetVar });
         }
       }
     }
