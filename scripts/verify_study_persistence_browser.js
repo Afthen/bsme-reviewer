@@ -211,7 +211,8 @@ try {
     await waitForApp(page);
   await openStudySidebar(page);
     const state = await page.evaluate(() => ({
-      modes: [...document.querySelectorAll("#study-activity-selector [data-activity-type][aria-pressed='true']")]
+      modes: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]"),
+      selectedButtons: [...document.querySelectorAll("#study-activity-selector [data-activity-type][aria-pressed='true']")]
         .map(button => button.dataset.activityType),
       rounds: document.querySelector("#study-session-setup .study-rounds-select")?.value
     }));
