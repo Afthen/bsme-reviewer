@@ -5,7 +5,9 @@ on:
     paths:
       - ".github/workflows/branch-inactivity.yml"
       - ".github/scripts/branch_commit_cadence.py"
+      - ".github/scripts/branch_inactivity_comment.py"
       - ".github/scripts/tests/test_branch_commit_cadence.py"
+      - ".github/scripts/tests/test_branch_inactivity_comment.py"
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
@@ -27,7 +29,7 @@ jobs:
       - name: Check out notifier source
         uses: actions/checkout@v4
 
-      - name: Test commit-cadence calculation
+      - name: Test inactivity notifier
         run: python3 -m unittest discover -s .github/scripts/tests -p 'test_*.py'
 
   notify:
@@ -41,10 +43,10 @@ jobs:
       - name: Check out notifier source
         uses: actions/checkout@v4
 
-      - name: Test commit-cadence calculation
+      - name: Test inactivity notifier
         run: python3 -m unittest discover -s .github/scripts/tests -p 'test_*.py'
 
-      - name: Scan all branches and notify once per stale head
+      - name: Scan all branches and maintain one notification
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -52,7 +54,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          comments="$(gh api --paginate "repos/${REPOSITORY}/issues/${ALERT_ISSUE}/comments" --jq '.[].body')"
+          stale_branches='[]'
           mapfile -t branches < <(gh api --paginate "repos/${REPOSITORY}/branches" --jq '.[].name')
 
           for branch in "${branches[@]}"; do
@@ -78,13 +80,34 @@ jobs:
             idle_seconds=$((now - commit_epoch))
             (( idle_seconds >= threshold_seconds )) || continue
 
-            marker="<!-- branch-inactivity:${branch}:${head_sha} -->"
-            if grep -Fq -- "$marker" <<< "$comments"; then
-              echo "Already reported: $branch @ $head_sha"
-              continue
-            fi
-
-            body="$(printf '@Afthen — branch inactivity alert\n\n[BRANCH IDLE ALERT]\n\nBranch: %s\n\nLatest commit: %s — %s UTC\n\nNo newer commit has been recorded for %s seconds. The median interval between the %s positive gaps in its latest %s commits is %s seconds. A later commit starts a new inactivity window.\n\n%s' "$branch" "$head_sha" "$commit_date" "$idle_seconds" "$interval_count" "$commit_count" "$threshold_seconds" "$marker")"
-            gh api "repos/${REPOSITORY}/issues/${ALERT_ISSUE}/comments" -f body="$body" >/dev/null
-            echo "Posted inactivity notification for $branch (idle ${idle_seconds}s; median cadence ${threshold_seconds}s)."
+            stale_branches="$(jq \
+              --arg branch "$branch" \
+              --arg head_sha "$head_sha" \
+              --arg commit_date "$commit_date" \
+              --argjson threshold_seconds "$threshold_seconds" \
+              --argjson interval_count "$interval_count" \
+              --argjson commit_count "$commit_count" \
+              '. + [{branch: $branch, head_sha: $head_sha, commit_date: $commit_date, threshold_seconds: $threshold_seconds, interval_count: $interval_count, commit_count: $commit_count}]' \
+              <<< "$stale_branches")"
+            echo "Stale branch detected: $branch @ $head_sha (threshold ${threshold_seconds}s)."
           done
+
+          comments_json="$(gh api --paginate "repos/${REPOSITORY}/issues/${ALERT_ISSUE}/comments?per_page=100" | jq -s 'add // []')"
+          sync_input="$(jq -n --argjson comments "$comments_json" --argjson branches "$stale_branches" '{comments: $comments, branches: $branches}')"
+          sync_plan="$(python3 .github/scripts/branch_inactivity_comment.py <<< "$sync_input")"
+          comment_id="$(jq -r '.comment_id // empty' <<< "$sync_plan")"
+          should_write="$(jq -r '.should_write' <<< "$sync_plan")"
+          body="$(jq -r '.body' <<< "$sync_plan")"
+          stale_count="$(jq -r '.stale_branch_count' <<< "$sync_plan")"
+
+          if [[ "$should_write" == "true" ]]; then
+            if [[ -n "$comment_id" ]]; then
+              gh api --method PATCH "repos/${REPOSITORY}/issues/comments/${comment_id}" -f body="$body" >/dev/null
+              echo "Updated the existing inactivity comment ${comment_id}; ${stale_count} branches currently exceed their limits."
+            else
+              gh api "repos/${REPOSITORY}/issues/${ALERT_ISSUE}/comments" -f body="$body" >/dev/null
+              echo "Created the single inactivity comment; ${stale_count} branches currently exceed their limits."
+            fi
+          else
+            echo "No comment change needed; ${stale_count} branches currently exceed their limits."
+          fi
