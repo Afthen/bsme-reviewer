@@ -24,6 +24,16 @@ test("IF97 adapter resolves a Region 2 superheated-vapor state", () => {
   assert.ok(Math.abs(state.enthalpy - 2994.35) < 0.02);
   assert.ok(state.entropy > 6);
   assert.equal(state.quality, null);
+
+  // Backward input pairs must recover the same coherent forward state.
+  const fromPH = querySteamState({ mode: "PH", p: state.pressure, h: state.enthalpy });
+  const fromPS = querySteamState({ mode: "PS", p: state.pressure, s: state.entropy });
+  for (const recovered of [fromPH, fromPS]) {
+    assert.equal(recovered.region, state.region);
+    assert.ok(Math.abs(recovered.temperature - state.temperature) < 1e-7);
+    assert.ok(Math.abs(recovered.enthalpy - state.enthalpy) < 1e-7);
+    assert.ok(Math.abs(recovered.entropy - state.entropy) < 1e-9);
+  }
 });
 
 test("IF97 adapter resolves a published Region 3 PT check", () => {
