@@ -1087,3 +1087,25 @@ dialog {
   border-radius: 13px;
   background: var(--ios-surface);
 }
+
+
+/* Keep the longer native list scrollable without covering its own actions. */
+#study-activity-selector.study-topic-selector {
+  max-height: none;
+  overflow: visible;
+}
+#study-activity-selector .study-topic-tags {
+  max-height: 13rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#study-activity-selector .study-topic-tag-actions {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+#study-session-setup {
+  position: relative;
+  z-index: 0;
+  flex: 0 0 auto;
+}
