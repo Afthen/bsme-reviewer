@@ -23,11 +23,11 @@ export function createCombustionSpatialModel(system = {}) {
     {id:"fuel-label",type:"point",x:0,y:3.5},
     {id:"air-label",type:"point",x:0,y:0.8},
     {id:"products-label",type:"point",x:15,y:3},
-    {id:"product-co2-label",type:"point",x:18,y:5.2},
-    {id:"product-h2o-label",type:"point",x:18,y:4.2},
-    {id:"product-so2-label",type:"point",x:18,y:3.2},
-    {id:"product-n2-label",type:"point",x:18,y:2.2},
-    {id:"product-o2-label",type:"point",x:18,y:1.2},
+    {id:"product-co2-label",type:"point",x:18,y:6},
+    {id:"product-h2o-label",type:"point",x:18,y:4.5},
+    {id:"product-so2-label",type:"point",x:18,y:3},
+    {id:"product-n2-label",type:"point",x:18,y:1.5},
+    {id:"product-o2-label",type:"point",x:18,y:0},
     {id:"chamber-center",type:"point",x:7,y:2}
   ];
   return createSpatialModel({
