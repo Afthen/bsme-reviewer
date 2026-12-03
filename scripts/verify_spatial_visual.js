@@ -1,8 +1,28 @@
 import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
+import { generateProblem } from "../src/core/problem_gen.js";
+import { PROBLEM_SESSION_STORAGE_KEY, saveProblemSession } from "../src/core/problem_session.js";
+import { loadTopic } from "../src/topics/index.js";
+import { DEFAULT_QUADRATURE_METHOD } from "../src/core/numerical_quadrature.js";
 
 const port=4178,base=`http://127.0.0.1:${port}`;
+
+// The Wind Powerplant topic has a stochastic interval-count sampler. Keep the
+// real-app visual test deterministic and bounded by materializing one standard
+// 12-interval problem before the desktop/mobile browser contexts are created.
+const windSourceTopic=await loadTopic("powerplant_design_wind_powerplant");
+if(typeof windSourceTopic.instantiate!=="function")throw new Error("Wind Powerplant topic must expose its canonical indexed instantiation.");
+const windTopic={...windSourceTopic,...windSourceTopic.instantiate(12,DEFAULT_QUADRATURE_METHOD)};
+const windProblem=generateProblem(windTopic,()=>0,{mode:"SI",generationProfile:{disableFading:true}});
+if(!windProblem?.spatialModel||windProblem.spatialModel.id!=="wind-turbine-energy-conversion") {
+  throw new Error("Could not create the deterministic Wind Powerplant visual problem.");
+}
+const windSessionStorage={value:null,setItem(_key,value){this.value=value;}};
+if(!saveProblemSession(windTopic.id,windProblem,windSessionStorage)||typeof windSessionStorage.value!=="string") {
+  throw new Error("Could not serialize the deterministic Wind Powerplant visual problem session.");
+}
+const windProblemSession=windSessionStorage.value;
 const server=spawn("python3",["-m","http.server",String(port)],{stdio:"ignore"});
 let browser;
 try{
@@ -80,10 +100,17 @@ try{
       {name:"chimney",topicId:"powerplant_design_chimney",modelId:"chimney-natural-draft-flow"}
     ]){
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
-      await context.addInitScript(topicId=>{
+      await context.addInitScript(({topicId,windSession,problemSessionKey})=>{
         localStorage.setItem("bsme.selectedTopicIds",JSON.stringify([topicId]));
         localStorage.setItem("bsme.appMode","problems");
-      },scenario.topicId);
+        if(topicId==="powerplant_design_wind_powerplant"&&windSession) {
+          localStorage.setItem(problemSessionKey,windSession);
+        }
+      },{
+        topicId:scenario.topicId,
+        windSession:scenario.name==="wind"?windProblemSession:null,
+        problemSessionKey:PROBLEM_SESSION_STORAGE_KEY
+      });
       const page=await context.newPage(),errors=[];
       page.on("pageerror",e=>errors.push(e.message));
       await page.goto(base+"/index.html",{waitUntil:"domcontentloaded"});
