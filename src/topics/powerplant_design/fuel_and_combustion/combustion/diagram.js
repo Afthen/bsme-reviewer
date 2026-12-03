@@ -41,9 +41,9 @@ export function createCombustionSpatialModel(system = {}) {
       {id:"fuel-flow",type:"arrow",from:"fuel-in",to:"chamber-left-bottom",className:"spatial-flow-fuel"},
       {id:"air-flow",type:"arrow",from:"air-in",to:"chamber-left-top",className:"spatial-flow-air"},
       {id:"products-flow",type:"arrow",from:"chamber-right-top",to:"products-out",className:"spatial-flow-gas"},
-      {id:"fuel-name",type:"label",at:"fuel-label",offset:[-8,-18],text:flow("m_f")?"Fuel · "+flow("m_f"):"Fuel",anchor:"start"},
-      {id:"air-name",type:"label",at:"air-label",offset:[-8,30],text:flow("m_air")?"Actual air · "+flow("m_air"):"Actual combustion air",anchor:"start"},
-      {id:"products-name",type:"label",at:"products-label",offset:[0,-22],text:"Wet flue gas",anchor:"end"},
+      {id:"fuel-name",type:"label",at:"fuel-label",offset:[-0.2,0.35],text:flow("m_f")?"Fuel · "+flow("m_f"):"Fuel",anchor:"start"},
+      {id:"air-name",type:"label",at:"air-label",offset:[-0.2,-0.35],text:flow("m_air")?"Actual air · "+flow("m_air"):"Actual combustion air",anchor:"start"},
+      {id:"products-name",type:"label",at:"products-label",offset:[0,-0.35],text:"Wet flue gas",anchor:"end"},
       ...productRows.map(([key,name],index)=>({
         id:"product-"+["co2","h2o","so2","n2","o2"][index]+"-name",
         type:"label",
