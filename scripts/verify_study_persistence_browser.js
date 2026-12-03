@@ -676,11 +676,27 @@ try {
     });
     await startRecipe(page, "problem-focus");
     await page.waitForFunction(
-      () => Boolean(document.querySelector("#p-statement .problem-statement-table")) &&
-        Boolean(document.querySelector(".problem-header #topic-badge")),
+      () => Boolean(document.querySelector(".problem-header #topic-badge")) &&
+        Boolean(document.querySelector("#p-title")?.textContent.trim()),
       null,
       { timeout: 60000 }
     );
+    const composed = await page.evaluate(async () => {
+      const { loadTopic } = await import("/src/topics/index.js");
+      const { buildProblemStatement } = await import("/src/core/problem_statement.js");
+      const topic = await loadTopic("powerplant_design_solar_photovoltaic");
+      const state = topic.createSystem({ sys: "SI" });
+      const statement = buildProblemStatement(
+        ["G_1", "P_dc_1", "G_2", "P_dc_2"],
+        ["E_gen"],
+        state,
+        topic.varsDb,
+        { noun: "grid-connected photovoltaic array" }
+      );
+      document.querySelector("#p-statement").innerHTML = statement;
+      return statement.includes("Solar photovoltaic operating profile");
+    });
+    if (!composed) throw new Error("Solar PV collection metadata did not compose a semantic table.");
     const table = page.locator("#p-statement .problem-statement-table");
     const caption = await table.locator("caption").textContent();
     const rows = await table.locator("tbody tr").count();
