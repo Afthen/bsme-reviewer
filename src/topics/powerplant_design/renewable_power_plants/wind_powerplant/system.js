@@ -131,9 +131,8 @@ export function createWindPowerSystem({
   if (C_p > eta_betz_max) {
     throw new RangeError("Rotor power coefficient cannot exceed the Betz limit of 16/27.");
   }
-  const eta_wt = C_p;
   const eta_gearbox_generator = efficiency(merged.eta_gearbox_generator, "Combined gearbox and generator efficiency");
-  const eta_overall = eta_wt * eta_gearbox_generator;
+  const eta_overall = C_p * eta_gearbox_generator;
   const g = getConstantValue("g", "SI");
   const z_1 = Number(merged.z_1);
   if (!Number.isFinite(z_1)) throw new RangeError("Inlet elevation must be finite.");
@@ -147,7 +146,7 @@ export function createWindPowerSystem({
   const WPD = P_wind / A_rotor;
   const WPD_avg = 0.5 * rho_air * Math.pow(V_bar, 3);
   const V_1 = V_wind;
-  const V_2 = V_1 * Math.sqrt(1 - eta_wt);
+  const V_2 = V_1 * Math.sqrt(1 - C_p);
 
   const omega = positiveFinite(merged.omega, "Rotor angular speed");
   // Tip-speed ratio is undefined at zero freestream speed; use zero as the calm-profile
@@ -222,7 +221,7 @@ export function createWindPowerSystem({
     ...Object.fromEntries(sampleOperatingFactors.map((value, index) => ["f_operating_" + (index + 1), value])),
     ...Object.fromEntries(sampleOutputPower.map((value, index) => ["P_output_" + (index + 1), value])),
     rho_air, P_amb, T_air, R_air, D_rotor, A_rotor, R_rotor, V_wind, V_bar, V_1, V_2,
-    m_dot, Q_vol, g, g_c: 1, z_1, P_mech_rate, P_wind, WPD, WPD_avg, C_p, eta_wt, P_shaft,
+    m_dot, Q_vol, g, g_c: 1, z_1, P_mech_rate, P_wind, WPD, WPD_avg, C_p, P_shaft,
     eta_gearbox_generator, P_electric, eta_overall, omega, lambda_tip, eta_betz_max,
     V_cut_in, V_rated, V_cut_out, V_margin_in, V_margin_out, P_rated, f_operating,
     P_output, dt, N_intervals, N_samples, t_period, E_gen, E_rated, P_avg, CF,
