@@ -655,7 +655,10 @@ export function buildAlignedDerivationWithAnalysis(
   const tDim = targetMeta.dimension;
   const rowFrameBag = rowTargetUnit && getUnitAtomBag(rowTargetUnit, tDim);
   const targetFrameBag = targetUnit && getUnitAtomBag(targetUnit, tDim);
-  const requiredTargetScaleApplied = !!(requiredUnits && typeof requiredUnits === "object"\n    && Number.isFinite(unitAnalysis?.numericConversionFactor)\n    && Math.abs(unitAnalysis.numericConversionFactor - 1) > 1e-12);\n  const needsPostConv = !requiredTargetScaleApplied && Number.isFinite(val)
+  const requiredTargetScaleApplied = !!(requiredUnits && typeof requiredUnits === "object"
+    && Number.isFinite(unitAnalysis?.numericConversionFactor)
+    && Math.abs(unitAnalysis.numericConversionFactor - 1) > 1e-12);
+  const needsPostConv = !requiredTargetScaleApplied && Number.isFinite(val)
     && rowTargetUnit && targetUnit && rowTargetUnit !== targetUnit
     && rowFrameBag && targetFrameBag
     && !rowFrameBag.isUnknown && !targetFrameBag.isUnknown
