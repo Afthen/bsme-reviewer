@@ -367,12 +367,13 @@ export function solveUnitAlgebra(
     if (node.type === "binary") {
       if (node.op === "^" && node.right?.type !== "num") return false;
       if (node.op === "+" || node.op === "-") {
-        const temp = analyzeTempAST(node, key => {
+        const hasTemperatureOperand = getAstIdentifiers(node).some(key => {
           const cKey = resolveCanonicalKey(key, varsDb);
           const meta = varsDb[cKey] || varsDb[key] || {};
-          return S._u?.[cKey] || S._u?.[key] || meta.unit || "";
-        }, varsDb);
-        if (temp.tempState === "delta") return false;
+          const unit = S._u?.[cKey] || S._u?.[key] || meta.unit || "";
+          return !!unit && Object.keys(getUnitAtomBag(unit, meta.dimension).dimMap || {}).includes("Th");
+        });
+        if (hasTemperatureOperand) return false;
       }
       return supportsUnitFrameInference(node.left) && supportsUnitFrameInference(node.right);
     }
