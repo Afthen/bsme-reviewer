@@ -10,38 +10,61 @@ import { DIMENSIONS } from "../../core/dimensions.js";
 export { DIMENSIONS };
 
 export const PREFIXES = Object.freeze({
-  "p": { name: "pico", scale: 1e-12 },
-  "n": { name: "nano", scale: 1e-9 },
-  "u": { name: "micro", scale: 1e-6 },
-  "m": { name: "milli", scale: 1e-3 },
-  "c": { name: "centi", scale: 1e-2 },
-  "d": { name: "deci", scale: 1e-1 },
-  "k": { name: "kilo", scale: 1e3 },
+  "Q": { name: "quetta", scale: 1e30 },
+  "R": { name: "ronna", scale: 1e27 },
+  "Y": { name: "yotta", scale: 1e24 },
+  "Z": { name: "zetta", scale: 1e21 },
+  "E": { name: "exa", scale: 1e18 },
+  "P": { name: "peta", scale: 1e15 },
+  "T": { name: "tera", scale: 1e12 },
+  "G": { name: "giga", scale: 1e9 },
   "M": { name: "mega", scale: 1e6 },
-  "G": { name: "giga", scale: 1e9 }
+  "k": { name: "kilo", scale: 1e3 },
+  "h": { name: "hecto", scale: 1e2 },
+  "da": { name: "deca", scale: 1e1 },
+  "d": { name: "deci", scale: 1e-1 },
+  "c": { name: "centi", scale: 1e-2 },
+  "m": { name: "milli", scale: 1e-3 },
+  "u": { name: "micro", scale: 1e-6, symbol: "µ" },
+  "n": { name: "nano", scale: 1e-9 },
+  "p": { name: "pico", scale: 1e-12 },
+  "f": { name: "femto", scale: 1e-15 },
+  "a": { name: "atto", scale: 1e-18 },
+  "z": { name: "zepto", scale: 1e-21 },
+  "y": { name: "yocto", scale: 1e-24 },
+  "r": { name: "ronto", scale: 1e-27 },
+  "q": { name: "quecto", scale: 1e-30 }
 });
 export const PREFIX_SYMBOLS = Object.freeze(
   Object.fromEntries(Object.entries(PREFIXES).map(([symbol, meta]) => [meta.name, symbol]))
 );
+const SI_PREFIX_CODES = Object.freeze(Object.keys(PREFIXES));
+const PREFIX_DISPLAY_SYMBOLS = Object.freeze(
+  Object.fromEntries(Object.entries(PREFIXES).map(([symbol, meta]) => [meta.name, meta.symbol || symbol]))
+);
+const PREFIX_CODE_ALIASES = Object.freeze({ "µ": "u", "μ": "u" });
 
 /**
  * SSOT: Unified Base Units and Dimensional Vectors.
- * This prevents "Dimensionless Orphans" by forcing every unit to declare its 7D vector.
+ * This prevents "Dimensionless Orphans" by requiring the complete SI base vector
+ * plus project-semantic dimensions (angle, count, and percentage).
  */
 const RAW_BASE_UNITS = {
-  "gram":           { baseScale: 0.001, symbol: "g", aliases: ["g_m", { token: "kg_m", prefix: "kilo" }], prefixes: "pnumckdMG", dimMap: { M: 1 }, forceCompanion: "gram_force" },
+  "gram":           { baseScale: 0.001, symbol: "g", aliases: ["g_m", { token: "kg_m", prefix: "kilo" }], prefixes: SI_PREFIX_CODES, dimMap: { M: 1 }, forceCompanion: "gram_force" },
   "gram_force":     { baseScale: 0.001 * 9.80665, symbol: "g_f", aliases: ["gf"], texRender: { mode: "subscript-text", symbol: "g", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", forceBridge: { lengthUnit: "meter" } },
   "pound_mass":     { baseScale: 0.45359237, symbol: "lb_m", aliases: [{ token: "lb", dimensions: [DIMENSIONS.MASS, DIMENSIONS.MASS_FLOW, DIMENSIONS.DENSITY, DIMENSIONS.SPECIFIC_ENERGY, DIMENSIONS.SPECIFIC_CONSUMPTION] }, "lbm", { token: "klbm", prefix: "kilo" }, { token: "klb_m", prefix: "kilo" }], prefixes: "k", texRender: { mode: "subscript-text", symbol: "lb", subscript: "m" }, dimMap: { M: 1 }, forceCompanion: "pound_force" },
   "pound_force":    { baseScale: 0.45359237 * 9.80665, symbol: "lb_f", aliases: ["lb", "lbf", { token: "kip", prefix: "kilo" }, { token: "kips", prefix: "kilo" }, { token: "klb", prefix: "kilo" }, { token: "klbf", prefix: "kilo" }, { token: "klb_f", prefix: "kilo" }], prefixes: "k", texRender: { mode: "subscript-text", symbol: "lb", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "pound_mass", forceBridge: { lengthUnit: "foot", alternateLengthUnits: ["inch"] } },
   "grain":          { baseScale: 0.45359237 / 7000, symbol: "gr", aliases: ["grain", "grn"], dimMap: { M: 1 } },
-  "kilogram_force": { baseScale: 9.80665, symbol: "kg_f", aliases: ["kgf"], texRender: { mode: "subscript-text", symbol: "kg", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", massCompanionPrefix: "kilo", forceBridge: { lengthUnit: "meter" } },
-  "newton":         { baseScale: 1.0, symbol: "N", prefixes: "mkMG", dimMap: { M: 1, L: 1, T: -2 }, decompositions: [{ unit: "kg*m/s^2", rank: 3 }] },
-  "meter":          { baseScale: 1.0, symbol: "m", prefixes: "pnumckdMG", dimMap: { L: 1 } },
-  "second":         { baseScale: 1.0, symbol: "s", prefixes: "munp", dimMap: { T: 1 } },
+  "kilogram_force": { baseScale: 9.80665, symbol: "kg_f", aliases: ["kgf", "kp"], texRender: { mode: "subscript-text", symbol: "kg", subscript: "f" }, dimMap: { M: 1, L: 1, T: -2 }, massCompanion: "gram", massCompanionPrefix: "kilo", forceBridge: { lengthUnit: "meter" } },
+  "newton":         { baseScale: 1.0, symbol: "N", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, L: 1, T: -2 }, decompositions: [{ unit: "kg*m/s^2", rank: 3 }] },
+  "dyne":           { baseScale: 1e-5, symbol: "dyn", aliases: ["dyne", "dynes"], dimMap: { M: 1, L: 1, T: -2 } },
+  "poundal":        { baseScale: 0.45359237 * 0.3048, symbol: "pdl", aliases: ["poundal", "poundals"], dimMap: { M: 1, L: 1, T: -2 } },
+  "meter":          { baseScale: 1.0, symbol: "m", prefixes: SI_PREFIX_CODES, dimMap: { L: 1 } },
+  "second":         { baseScale: 1.0, symbol: "s", prefixes: SI_PREFIX_CODES, dimMap: { T: 1 } },
   "percent":        { baseScale: 0.01, symbol: "%", texRender: { mode: "escaped-text" }, dimMap: { Pct: 1 } },
-  "Kelvin":         { baseScale: 1.0, symbol: "K", dimMap: { Th: 1 } },
-  "Celsius":        { baseScale: 1.0, symbol: "°C", aliases: ["C"], texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 273.15, absCompanion: "Kelvin" },
-  "Fahrenheit":     { baseScale: 5/9, symbol: "°F", aliases: ["F"], texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 459.67, absCompanion: "Rankine" },
+  "Kelvin":         { baseScale: 1.0, symbol: "K", prefixes: SI_PREFIX_CODES, dimMap: { Th: 1 } },
+  "Celsius":        { baseScale: 1.0, symbol: "°C", prefixes: SI_PREFIX_CODES, texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 273.15, absCompanion: "Kelvin" },
+  "Fahrenheit":     { baseScale: 5/9, symbol: "°F", texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 459.67, absCompanion: "Rankine" },
   "Rankine":        { baseScale: 5/9, symbol: "°R", aliases: ["R"], texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 } },
   "Btu":            { baseScale: 1055.056, symbol: "Btu", dimMap: { M: 1, L: 2, T: -2 }, decompositions: [
     { unit: "ft-lb_f", when: {
@@ -50,36 +73,43 @@ const RAW_BASE_UNITS = {
     }, rank: 10 },
     { unit: "J", fallback: true, rank: 1 }
   ] },
-  "Joule":          { baseScale: 1.0, symbol: "J", prefixes: "mkMG", dimMap: { M: 1, L: 2, T: -2 }, decompositions: [
+  "Joule":          { baseScale: 1.0, symbol: "J", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, L: 2, T: -2 }, decompositions: [
     { unit: "N*m", sourcePrefix: null, rank: 10 },
     { unit: "kN*m", sourcePrefix: "kilo", rank: 10 },
     { unit: "N*m", fallback: true, rank: 1 }
   ] },
-  "Watt":           { baseScale: 1.0, symbol: "W", prefixes: "mkMG", dimMap: { M: 1, L: 2, T: -3 }, decompositions: [
+  "Watt":           { baseScale: 1.0, symbol: "W", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, L: 2, T: -3 }, decompositions: [
     { unit: "J/s", sourcePrefix: null, rank: 10 },
     { unit: "kJ/s", sourcePrefix: "kilo", rank: 10 },
     { unit: "J/s", fallback: true, rank: 1 }
   ] },
-  "Pascal":         { baseScale: 1.0, symbol: "Pa", prefixes: "mkMG", dimMap: { M: 1, L: -1, T: -2 }, decompositions: [
+  "Pascal":         { baseScale: 1.0, symbol: "Pa", prefixes: SI_PREFIX_CODES, aliases: [{ token: "hectopascal", prefix: "hecto" }, { token: "hectopascals", prefix: "hecto" }], dimMap: { M: 1, L: -1, T: -2 }, decompositions: [
     { unit: "N/m^2", sourcePrefix: null, rank: 10 },
     { unit: "kN/m^2", sourcePrefix: "kilo", rank: 10 },
     { unit: "N/mm^2", sourcePrefix: "mega", rank: 10 },
     { unit: "kN/mm^2", sourcePrefix: "giga", rank: 10 },
     { unit: "N/m^2", fallback: true, rank: 1 }
   ] },
+  // CGS viscosity units; cP/cSt are the explicitly supported centi forms (NIST SP 811 B.9).
+  "poise":          { baseScale: 0.1, symbol: "P", aliases: ["poise"], prefixes: "c", dimMap: { M: 1, L: -1, T: -1 } },
+  "stokes":         { baseScale: 1e-4, symbol: "St", aliases: ["stokes"], prefixes: "c", dimMap: { L: 2, T: -1 } },
   "teeth":          { baseScale: 1.0, symbol: "teeth", dimMap: { C: 1 }, quantityKind: "tooth-count" },
-  "rad":            { baseScale: 1.0, symbol: "rad", dimMap: { Ang: 1 }, quantityKind: "angular-displacement" },
+  "rad":            { baseScale: 1.0, symbol: "rad", prefixes: SI_PREFIX_CODES, dimMap: { Ang: 1 }, quantityKind: "angular-displacement" },
   "rev":            { baseScale: 2 * Math.PI, symbol: "rev", dimMap: { Ang: 1 }, quantityKind: "cycle-count" },
   "deg":            { baseScale: Math.PI / 180, symbol: "°", aliases: ["deg"], texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Ang: 1 }, quantityKind: "angular-displacement", isDegree: true },
   "minute":         { baseScale: 60.0, symbol: "min", dimMap: { T: 1 } },
   "hour":           { baseScale: 3600.0, symbol: "h", aliases: ["hr"], dimMap: { T: 1 } },
-  "mole":           { baseScale: 1.0, symbol: "mol", prefixes: "k", dimMap: { N: 1 } },
+  "mole":           { baseScale: 1.0, symbol: "mol", prefixes: SI_PREFIX_CODES, dimMap: { N: 1 } },
   "pound_mole":     { baseScale: 453.59237, symbol: "lbmol", dimMap: { N: 1 } },
   "slug":           { baseScale: 14.59390294, symbol: "slug", dimMap: { M: 1 } },
   "inch":           { baseScale: 0.0254, symbol: "in", prefixes: "u", dimMap: { L: 1 } },
   "foot":           { baseScale: 0.3048, symbol: "ft", dimMap: { L: 1 } },
   "fathom":         { baseScale: 1.8288, symbol: "ftm", aliases: ["fathom", "fathoms"], dimMap: { L: 1 } },
   "yard":           { baseScale: 0.9144, symbol: "yd", dimMap: { L: 1 } },
+  "mile":           { baseScale: 1609.344, symbol: "mi", aliases: ["mile"], dimMap: { L: 1 } },
+  "nautical_mile":  { baseScale: 1852, symbol: "nmi", aliases: ["nautical_mile"], dimMap: { L: 1 } },
+  // U.S. survey foot retained for legacy land-area and acre-foot definitions.
+  "survey_foot":    { baseScale: 0.3048006096012192, symbol: "ftUS", aliases: ["survey_foot", "us_survey_foot"], dimMap: { L: 1 } },
   "horsepower":     { baseScale: 745.6998715822702, symbol: "hp", dimMap: { M: 1, L: 2, T: -3 }, decompositions: [
     { unit: "Btu/min", when: { peerHasAnyBase: ["Btu"] }, rank: 10 },
     { unit: "kJ/s", when: { peerHasDimension: { M: 1, L: 2, T: -2 } }, rank: 5 },
@@ -87,13 +117,76 @@ const RAW_BASE_UNITS = {
   ] },
   "boiler_horsepower": { baseScale: 9810.555444444445, symbol: "boiler_hp", aliases: ["boilerhp"], texRender: { mode: "subscript-text", symbol: "boiler", subscript: "hp" }, dimMap: { M: 1, L: 2, T: -3 } },
   "kWh":            { baseScale: 3600000.0, symbol: "kWh", dimMap: { M: 1, L: 2, T: -2 }, decompositions: [{ unit: "kJ", rank: 3 }] },
-  "bar":            { baseScale: 100000.0, symbol: "bar", prefixes: "mk", dimMap: { M: 1, L: -1, T: -2 }, decompositions: [{ unit: "kN/m^2", rank: 4 }] },
+  "bar":            { baseScale: 100000.0, symbol: "bar", aliases: [{ token: "millibar", prefix: "milli" }, { token: "millibars", prefix: "milli" }], prefixes: "mk", dimMap: { M: 1, L: -1, T: -2 }, decompositions: [{ unit: "kN/m^2", rank: 4 }] },
+  // NIST SP 811 Appendix B.9 / NIST Handbook 133 pressure standards.
+  // Manometer factors are published conventional values, not exact constants;
+  // the reference temperature is part of the unit identity.
+  "standard_atmosphere": { baseScale: 101325, symbol: "atm", aliases: ["standard_atmosphere"], dimMap: { M: 1, L: -1, T: -2 } },
+  "technical_atmosphere": { baseScale: 98066.5, symbol: "at", aliases: ["technical_atmosphere"], dimMap: { M: 1, L: -1, T: -2 } },
+  "torr":           { baseScale: 101325 / 760, symbol: "Torr", aliases: ["torr"], dimMap: { M: 1, L: -1, T: -2 } },
+  "millimeter_mercury": { baseScale: 133.3224, symbol: "mmHg", aliases: ["mm_Hg", "millimeter_of_mercury"], dimMap: { M: 1, L: -1, T: -2 } },
+  "centimeter_mercury_0C": { baseScale: 1333.22, symbol: "cmHg_0C", displaySymbol: "cmHg (0 °C)", aliases: ["cmHg0C"], dimMap: { M: 1, L: -1, T: -2 } },
+  "centimeter_mercury_conventional": { baseScale: 1333.224, symbol: "cmHg", aliases: ["cmHg_conventional"], dimMap: { M: 1, L: -1, T: -2 } },
+  "foot_mercury_conventional": { baseScale: 40636.66, symbol: "ftHg", aliases: ["ftHg_conventional"], dimMap: { M: 1, L: -1, T: -2 } },
+  "inch_mercury_32F": { baseScale: 3386.38, symbol: "inHg_32F", displaySymbol: "inHg (32 °F)", aliases: ["inHg32F"], dimMap: { M: 1, L: -1, T: -2 } },
+  "inch_mercury_60F": { baseScale: 3376.85, symbol: "inHg_60F", displaySymbol: "inHg (60 °F)", aliases: ["inHg60F"], dimMap: { M: 1, L: -1, T: -2 } },
+  "inch_mercury_conventional": { baseScale: 3386.389, symbol: "inHg", aliases: ["inHg_conventional"], dimMap: { M: 1, L: -1, T: -2 } },
+  "millimeter_water_4C": { baseScale: 9.80638, symbol: "mmH2O_4C", displaySymbol: "mmH2O (4 °C)", aliases: ["mmH2O4C", "mmAq4C"], dimMap: { M: 1, L: -1, T: -2 } },
+  "millimeter_water_conventional": { baseScale: 9.80665, symbol: "mmH2O", aliases: ["mmH2O_conventional", "mmWC", "mmWG", "mmWS", "mmAq"], dimMap: { M: 1, L: -1, T: -2 } },
+  "centimeter_water_4C": { baseScale: 98.0638, symbol: "cmH2O_4C", displaySymbol: "cmH2O (4 °C)", aliases: ["cmH2O4C", "cmAq4C"], dimMap: { M: 1, L: -1, T: -2 } },
+  "centimeter_water_conventional": { baseScale: 98.0665, symbol: "cmH2O", aliases: ["cmH2O_conventional", "cmWC", "cmWG", "cmWS", "cmAq"], dimMap: { M: 1, L: -1, T: -2 } },
+  "inch_water_39_2F": { baseScale: 249.082, symbol: "inH2O_39_2F", displaySymbol: "inH2O (4 °C)", aliases: ["inH2O4C", "inWC4C", "inAq4C"], dimMap: { M: 1, L: -1, T: -2 } },
+  "inch_water_60F": { baseScale: 248.84, symbol: "inH2O_60F", displaySymbol: "inH2O (60 °F)", aliases: ["inWC60F", "inAq60F"], dimMap: { M: 1, L: -1, T: -2 } },
+  "inch_water_conventional": { baseScale: 249.0889, symbol: "inH2O", aliases: ["inH2O_conventional", "inWC", "inWG", "inWS", "inAq"], dimMap: { M: 1, L: -1, T: -2 } },
+  "foot_water_39_2F": { baseScale: 2988.98, symbol: "ftH2O_39_2F", displaySymbol: "ftH2O (4 °C)", aliases: ["ftH2O4C", "ftWC4C"], dimMap: { M: 1, L: -1, T: -2 } },
+  "foot_water_conventional": { baseScale: 2989.067, symbol: "ftH2O", aliases: ["ftH2O_conventional", "ftWC", "ftWG", "ftWS"], dimMap: { M: 1, L: -1, T: -2 } },
+  "meter_water_conventional": { baseScale: 9806.65, symbol: "mH2O", aliases: ["mH2O_conventional", "mWC", "mWG", "mWS", "mAq"], dimMap: { M: 1, L: -1, T: -2 } },
   "litre":          { baseScale: 0.001, symbol: "L", prefixes: "mcd", dimMap: { L: 3 } },
-  "gallon":         { baseScale: 0.003785411784, symbol: "gal", dimMap: { L: 3 } },
+  "gallon":         { baseScale: 0.003785411784, symbol: "gal", aliases: ["us_gal", "gallon_us"], dimMap: { L: 3 } },
   // US liquid quart: exactly one quarter of the registered US liquid gallon.
-  "quart":           { baseScale: 0.003785411784 / 4, symbol: "qt", aliases: ["quart", "quarts"], dimMap: { L: 3 } },
+  "quart":           { baseScale: 0.003785411784 / 4, symbol: "qt", aliases: ["quart", "quarts", "liq_qt", "qt_liq"], dimMap: { L: 3 } },
+  // NIST SP 811 Appendix B.9, Volume (includes Capacity); ambiguous U.S./Imperial
+  // forms receive distinct symbols so the same bare token cannot silently change scale.
+  "acre":           { baseScale: 4046.8726098742513, symbol: "acre", aliases: ["acre"], dimMap: { L: 2 } },
+  "hectare":        { baseScale: 10000, symbol: "ha", aliases: ["hectare"], dimMap: { L: 2 } },
+  "acre_foot":      { baseScale: 1233.4892384681489, symbol: "acre_ft", aliases: ["acre_foot"], dimMap: { L: 3 } },
+  "petroleum_barrel": { baseScale: 0.158987294928, symbol: "bbl", aliases: ["petroleum_barrel", "barrel_42_us_gal"], dimMap: { L: 3 } },
+  "bushel_us":      { baseScale: 0.03523907016688, symbol: "bu", aliases: ["bushel_us"], dimMap: { L: 3 } },
+  "cord":           { baseScale: 3.624556363776, symbol: "cord", aliases: ["cord"], dimMap: { L: 3 } },
+  "cup_us":         { baseScale: 0.0002365882365, symbol: "cup", aliases: ["cup_us"], dimMap: { L: 3 } },
+  "fluid_ounce_us": { baseScale: 0.0000295735295625, symbol: "fl_oz", aliases: ["us_fl_oz"], dimMap: { L: 3 } },
+  "gallon_imperial": { baseScale: 0.00454609, symbol: "imp_gal", aliases: ["imperial_gallon", "uk_gallon"], dimMap: { L: 3 } },
+  "gill_imperial":  { baseScale: 0.0001420653125, symbol: "imp_gi", aliases: ["imperial_gill", "uk_gill"], dimMap: { L: 3 } },
+  "gill_us":        { baseScale: 0.00011829411825, symbol: "us_gi", aliases: ["us_gill"], dimMap: { L: 3 } },
+  "fluid_ounce_imperial": { baseScale: 0.0000284130625, symbol: "imp_fl_oz", aliases: ["imperial_fl_oz", "uk_fl_oz"], dimMap: { L: 3 } },
+  "peck_us":        { baseScale: 0.00880976754172, symbol: "pk", aliases: ["peck_us"], dimMap: { L: 3 } },
+  "pint_us_dry":    { baseScale: 0.0005506104713575, symbol: "dry_pt", aliases: ["us_dry_pint"], dimMap: { L: 3 } },
+  "pint_us_liquid": { baseScale: 0.000473176473, symbol: "liq_pt", aliases: ["us_liquid_pint"], dimMap: { L: 3 } },
+  "quart_us_dry":   { baseScale: 0.001101220942715, symbol: "dry_qt", aliases: ["us_dry_quart"], dimMap: { L: 3 } },
+  "stere":          { baseScale: 1, symbol: "st", aliases: ["stere"], dimMap: { L: 3 } },
+  "tablespoon":     { baseScale: 0.00001478676478125, symbol: "tbsp", aliases: ["tablespoon"], dimMap: { L: 3 } },
+  "teaspoon":       { baseScale: 0.00000492892159375, symbol: "tsp", aliases: ["teaspoon"], dimMap: { L: 3 } },
+  "ton_register":   { baseScale: 2.8316846592, symbol: "ton_reg", aliases: ["register_ton"], dimMap: { L: 3 } },
   "rpm":            { baseScale: (2 * Math.PI) / 60, symbol: "rpm", dimMap: { T: -1 }, quantityKind: "cyclic-frequency", reciprocalBridge: { partnerDimension: { T: 1 } }, decompositions: [{ unit: "rev/min", rank: 3 }] },
-  "hertz":          { baseScale: 2 * Math.PI, symbol: "Hz", prefixes: "kMG", dimMap: { T: -1 }, quantityKind: "cyclic-frequency", reciprocalBridge: { partnerDimension: { T: 1 } } },
+  "hertz":          { baseScale: 2 * Math.PI, symbol: "Hz", prefixes: SI_PREFIX_CODES, dimMap: { T: -1 }, quantityKind: "cyclic-frequency", reciprocalBridge: { partnerDimension: { T: 1 } } },
+  // BIPM SI Brochure 9th ed., version 4.01 (June 2026): SI electrical, magnetic, luminous and radiological units.
+  "ampere":         { baseScale: 1, symbol: "A", aliases: ["amp", "amps"], prefixes: SI_PREFIX_CODES, dimMap: { I: 1 } },
+  "candela":        { baseScale: 1, symbol: "cd", prefixes: SI_PREFIX_CODES, dimMap: { Iv: 1 } },
+  "coulomb":        { baseScale: 1, symbol: "C", prefixes: SI_PREFIX_CODES, dimMap: { I: 1, T: 1 } },
+  "volt":           { baseScale: 1, symbol: "V", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, L: 2, T: -3, I: -1 } },
+  "farad":          { baseScale: 1, symbol: "F", prefixes: SI_PREFIX_CODES, dimMap: { M: -1, L: -2, T: 4, I: 2 } },
+  "ohm":            { baseScale: 1, symbol: "Ω", aliases: ["ohm", "ohms"], prefixes: SI_PREFIX_CODES, texRender: { mode: "raw", symbol: "\\Omega" }, dimMap: { M: 1, L: 2, T: -3, I: -2 } },
+  "siemens":        { baseScale: 1, symbol: "S", aliases: ["mho"], prefixes: SI_PREFIX_CODES, dimMap: { M: -1, L: -2, T: 3, I: 2 } },
+  "weber":          { baseScale: 1, symbol: "Wb", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, L: 2, T: -2, I: -1 } },
+  "tesla":          { baseScale: 1, symbol: "T", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, T: -2, I: -1 } },
+  "henry":          { baseScale: 1, symbol: "H", prefixes: SI_PREFIX_CODES, dimMap: { M: 1, L: 2, T: -2, I: -2 } },
+  "lumen":          { baseScale: 1, symbol: "lm", prefixes: SI_PREFIX_CODES, dimMap: { Iv: 1, Ang: 2 } },
+  "lux":            { baseScale: 1, symbol: "lx", prefixes: SI_PREFIX_CODES, dimMap: { Iv: 1, Ang: 2, L: -2 } },
+  "becquerel":      { baseScale: 1, symbol: "Bq", prefixes: SI_PREFIX_CODES, dimMap: { T: -1 }, quantityKind: "radioactive-activity" },
+  "gray":           { baseScale: 1, symbol: "Gy", prefixes: SI_PREFIX_CODES, dimMap: { L: 2, T: -2 }, quantityKind: "absorbed-dose" },
+  "sievert":        { baseScale: 1, symbol: "Sv", prefixes: SI_PREFIX_CODES, dimMap: { L: 2, T: -2 }, quantityKind: "dose-equivalent" },
+  "katal":          { baseScale: 1, symbol: "kat", prefixes: SI_PREFIX_CODES, dimMap: { N: 1, T: -1 }, quantityKind: "catalytic-activity" },
+  "steradian":      { baseScale: 1, symbol: "sr", prefixes: SI_PREFIX_CODES, dimMap: { Ang: 2 } },
   "cfm":            { baseScale: 0.3048**3 / 60, symbol: "cfm", dimMap: { L: 3, T: -1 }, decompositions: [{ unit: "ft^3/min", rank: 3 }] },
   "gpm":            { baseScale: 0.003785411784 / 60, symbol: "gpm", dimMap: { L: 3, T: -1 }, decompositions: [{ unit: "gal/min", rank: 3 }] }
 };
@@ -112,6 +205,7 @@ for (const [key, meta] of Object.entries(RAW_BASE_UNITS)) {
   BUILT_UNITS[deltaKey] = Object.freeze({
     baseScale: meta.baseScale,
     symbol: `Δ${meta.symbol}`,
+    prefixes: meta.prefixes,
     dimMap: { ...meta.dimMap },
     isDelta: true,
     pointCompanion: key,
@@ -222,7 +316,9 @@ const UNIT_FORM_PROFILES = Object.freeze([
     units: Object.freeze([
       { unit: "mm^2", tokens: 1 },
       { unit: "cm^2", tokens: 1 },
-      { unit: "m^2", tokens: 1 }
+      { unit: "m^2", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "km^2", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "ha", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
   }),
   Object.freeze({
@@ -261,7 +357,12 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "MPa", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "N/mm^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "Pa", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
-      { unit: "N/m^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+      { unit: "N/m^2", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "kg_f/cm^2", tokens: 3, roles: ["picker", "factor"] },
+      { unit: "kg_f/m^2", tokens: 3, roles: ["picker", "factor"] },
+      { unit: "kg_f/mm^2", tokens: 3, roles: ["picker", "factor"] },
+      { unit: "g_f/cm^2", tokens: 3, roles: ["picker", "factor"] },
+      { unit: "dyn/cm^2", tokens: 3, roles: ["picker", "factor"] }
     ])
   }),
   Object.freeze({
@@ -387,7 +488,8 @@ const UNIT_FORM_PROFILES = Object.freeze([
     dimension: DIMENSIONS.VOLUME,
     units: Object.freeze([
       { unit: "m^3", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
-      { unit: "L", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+      { unit: "L", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "mL", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
   }),
   Object.freeze({
@@ -444,15 +546,21 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "in", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "ft", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
       { unit: "yd", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
-      { unit: "ftm", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  }
+      { unit: "ftm", tokens: 1, roles: ["picker", "sampler", "scale", "factor"]  },
+      { unit: "mi", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "nmi", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "ftUS", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
   }),
   Object.freeze({
     system: "US",
     dimension: DIMENSIONS.AREA,
     units: Object.freeze([
-      { unit: "in^2", tokens: 1 },
-      { unit: "ft^2", tokens: 1 }
+      { unit: "in^2", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "ft^2", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "ftUS^2", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "mi^2", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "acre", tokens: 1, roles: ["picker", "scale", "factor"] }
     ])
   }),
   Object.freeze({
@@ -487,7 +595,8 @@ const UNIT_FORM_PROFILES = Object.freeze([
       { unit: "psf", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "lb_f/ft^2"  },
       { unit: "lb_f/ft^2", tokens: 2 },
       { unit: "ksi", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "kip/in^2"  },
-      { unit: "ksf", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "kip/ft^2" }
+      { unit: "ksf", tokens: 1, roles: ["picker", "sampler", "scale", "factor"], expression: "kip/ft^2" },
+      { unit: "pdl/ft^2", tokens: 3, roles: ["picker", "factor"] }
     ])
   }),
   Object.freeze({
@@ -610,7 +719,29 @@ const UNIT_FORM_PROFILES = Object.freeze([
     dimension: DIMENSIONS.VOLUME,
     units: Object.freeze([
       { unit: "ft^3", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
-      { unit: "qt", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
+      { unit: "in^3", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "yd^3", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "mi^3", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "gal", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "qt", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "imp_gal", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "bbl", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "bu", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "cord", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "acre_ft", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "ton_reg", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "st", tokens: 1, roles: ["picker", "scale", "factor"] },
+      { unit: "cup", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "fl_oz", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "imp_fl_oz", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "us_gi", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "imp_gi", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "pk", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "dry_pt", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "liq_pt", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "dry_qt", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "tbsp", tokens: 1, roles: ["picker", "factor"] },
+      { unit: "tsp", tokens: 1, roles: ["picker", "factor"] }
     ])
   }),
   Object.freeze({
@@ -642,6 +773,50 @@ const UNIT_FORM_PROFILES = Object.freeze([
     dimension: DIMENSIONS.ROT_SPEED,
     units: Object.freeze([
       { unit: "rad/s", tokens: 2, roles: ["picker", "factor"] }
+    ])
+  }),
+  // Dynamic viscosity and kinematic viscosity are separate quantity kinds.
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.DYNAMIC_VISCOSITY,
+    units: Object.freeze([
+      { unit: "Pa*s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "mPa*s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "P", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "cP", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.DYNAMIC_VISCOSITY,
+    units: Object.freeze([
+      { unit: "lb_m/(ft*s)", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "lb_m/(ft*h)", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "pdl*s/ft^2", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "lb_f*s/ft^2", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "lb_f*s/in^2", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "slug/(ft*s)", tokens: 3, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "P", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "cP", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
+    dimension: DIMENSIONS.KINEMATIC_VISCOSITY,
+    units: Object.freeze([
+      { unit: "m^2/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "mm^2/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "St", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "cSt", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.KINEMATIC_VISCOSITY,
+    units: Object.freeze([
+      { unit: "ft^2/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "St", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] },
+      { unit: "cSt", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }
     ])
   })
 ]);
@@ -719,7 +894,12 @@ for (const meta of Object.values(BASE_UNITS)) {
   // conversion factors. Linear units and intervals remain factor-capable.
   const factorRoles = meta.dimMap?.Th && !meta.isDelta ? [] : ["factor"];
   registerUnitReference(meta.symbol, null, factorRoles);
-  for (const code of meta.prefixes || "") registerUnitReference(`${code}${meta.symbol}`, null, factorRoles);
+  for (const code of meta.prefixes || "") {
+    registerUnitReference(`${code}${meta.symbol}`, null, factorRoles);
+    for (const [alias, canonical] of Object.entries(PREFIX_CODE_ALIASES)) {
+      if (canonical === code) registerUnitReference(`${alias}${meta.symbol}`, null, factorRoles);
+    }
+  }
   for (const rawAlias of meta.aliases || []) {
     const alias = typeof rawAlias === "string" ? { token: rawAlias } : rawAlias;
     for (const dimension of alias.dimensions || [null]) {
@@ -751,14 +931,14 @@ for (const [base, meta] of Object.entries(BASE_UNITS)) {
   if (meta.isDelta) continue;
   for (const name of [base, meta.symbol]) {
     if (!EXACT_BASE_BY_NAME.has(name)) EXACT_BASE_BY_NAME.set(name, base);
-    if (!meta.dimMap?.Th && !PREFIXED_BASE_BY_NAME.has(name)) PREFIXED_BASE_BY_NAME.set(name, base);
+    if (meta.prefixes?.length && !PREFIXED_BASE_BY_NAME.has(name)) PREFIXED_BASE_BY_NAME.set(name, base);
   }
   for (const rawAlias of meta.aliases || []) {
     const alias = typeof rawAlias === "string" ? { token: rawAlias } : rawAlias;
     const entries = ALIASES_BY_NAME.get(alias.token) || [];
     entries.push({ ...alias, base });
     ALIASES_BY_NAME.set(alias.token, entries);
-    if (!meta.dimMap?.Th && !PREFIXED_BASE_BY_NAME.has(alias.token)) PREFIXED_BASE_BY_NAME.set(alias.token, base);
+    if (meta.prefixes?.length && !PREFIXED_BASE_BY_NAME.has(alias.token)) PREFIXED_BASE_BY_NAME.set(alias.token, base);
   }
 }
 
@@ -778,10 +958,15 @@ function resolveRegisteredBaseName(name, dimension = null) {
 function resolveBaseStem(stem, dimension = null) {
   const direct = resolveRegisteredBaseName(stem, dimension);
   if (direct) return direct;
-  for (const [pCode, pMeta] of Object.entries(PREFIXES)) {
+  const prefixEntries = [
+    ...Object.entries(PREFIXES),
+    ...Object.entries(PREFIX_CODE_ALIASES).map(([alias, canonical]) => [alias, PREFIXES[canonical]])
+  ];
+  for (const [pCode, pMeta] of prefixEntries) {
     if (!stem.startsWith(pCode) || stem.length <= pCode.length) continue;
     const foundBase = resolveRegisteredBaseName(stem.slice(pCode.length), dimension);
-    if (foundBase && !foundBase.prefix && prefixAllowed(foundBase.base, pCode)) {
+    const canonicalCode = PREFIX_CODE_ALIASES[pCode] || pCode;
+    if (foundBase && !foundBase.prefix && prefixAllowed(foundBase.base, canonicalCode)) {
       return { prefix: pMeta.name, base: foundBase.base };
     }
   }
@@ -800,7 +985,29 @@ export function resolveUnitToken(tokenBody, dimension = null) {
   return hit;
 }
 
+function resolvePrefixedDeltaToken(tokenBody, dimension = null) {
+  const prefixEntries = [
+    ...Object.entries(PREFIXES),
+    ...Object.entries(PREFIX_CODE_ALIASES).map(([alias, canonical]) => [alias, PREFIXES[canonical]])
+  ];
+  for (const [prefixCode, prefixMeta] of prefixEntries) {
+    if (!tokenBody.startsWith(prefixCode)) continue;
+    const rest = tokenBody.slice(prefixCode.length);
+    if (!rest.startsWith("Δ")) continue;
+    const point = resolveBaseStem(rest.slice(1), dimension);
+    if (!point || point.prefix) continue;
+    const pointMeta = BASE_UNITS[point.base];
+    const canonicalCode = PREFIX_CODE_ALIASES[prefixCode] || prefixCode;
+    if (pointMeta?.deltaCompanion && prefixAllowed(point.base, canonicalCode)) {
+      return { prefix: prefixMeta.name, base: pointMeta.deltaCompanion };
+    }
+  }
+  return null;
+}
+
 export function resolveUnitTokenUncached(tokenBody, dimension = null) {
+  const prefixedDelta = resolvePrefixedDeltaToken(tokenBody, dimension);
+  if (prefixedDelta) return prefixedDelta;
   if (tokenBody.startsWith("Δ")) {
     const point = resolveBaseStem(tokenBody.slice(1), dimension);
     const pointMeta = point && BASE_UNITS[point.base];
@@ -896,7 +1103,7 @@ export function semanticASTToTex(factors, inline = false, cancelMode = "none") {
 
   factors.forEach((factor, index) => {
     const meta = BASE_UNITS[factor.base];
-    const prefix = factor.prefix ? PREFIX_SYMBOLS[factor.prefix] || factor.prefix : "";
+    const prefix = factor.prefix ? PREFIX_DISPLAY_SYMBOLS[factor.prefix] || factor.prefix : "";
     const symbolTex = unitAtomSymbolTex(factor.base, prefix);
     const exponent = Math.abs(factor.power);
     const exponentTex = exponent > 1 ? `^{${exponent}}` : "";
@@ -985,7 +1192,10 @@ export function getUnitAtomBag(uName, dimension = null) {
   if (ast.length === 1 && ast[0].power === 1 && BASE_UNITS[ast[0].base]?.dimMap?.Th) {
     const bMeta = BASE_UNITS[ast[0].base];
     kind = bMeta.isDelta ? "delta" : "point";
-    offset = bMeta.isDelta ? 0 : (bMeta.offset || 0);
+    const prefixCode = ast[0].prefix ? PREFIX_SYMBOLS[ast[0].prefix] : null;
+    const prefixScale = prefixCode ? PREFIXES[prefixCode].scale : 1;
+    // Affine origins stay fixed when a prefix scales the size of the interval.
+    offset = bMeta.isDelta ? 0 : (bMeta.offset || 0) / prefixScale;
     quantityKind = bMeta.isDelta ? "temperature-interval" : "absolute-temperature";
   } else if (isAngularRate) {
     quantityKind = hasCycleAtom ? "cyclic-frequency" : "angular-frequency";

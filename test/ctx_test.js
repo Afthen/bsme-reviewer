@@ -277,6 +277,7 @@ describe("fulfill new context tools", () => {
   test("REGISTRY units lists every registered base unit from the live registry", async () => {
     const out = await fulfill("REGISTRY units");
     for (const name of Object.keys(BASE_UNITS)) assert.ok(out.includes(name), `missing ${name}`);
+    assert.doesNotMatch(out, /truncated|remaining lines/i, "REGISTRY units must not silently truncate the live unit inventory");
     assert.match(out, /offset=273\.15/);
   });
 

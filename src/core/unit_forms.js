@@ -19,8 +19,10 @@ const scaleOf = unit => getUnitAtomBag(unit).scale;
 const sameScale = (a, b) => Number.isFinite(a) && Number.isFinite(b) &&
   Math.abs(a - b) <= SCALE_TOL * Math.max(Math.abs(a), Math.abs(b), 1e-300);
 
-export const chipText = chip =>
-  `${chip.prefix || ""}${ENTRY_BY_ID.get(chip.entryId)?.unit ?? chip.entryId}`.replace(/_/g, "");
+export const chipText = chip => {
+  const entry = ENTRY_BY_ID.get(chip.entryId);
+  return `${chip.prefix || ""}${entry?.label ?? entry?.unit ?? chip.entryId}`.replace(/_/g, "");
+};
 
 function signedEntries(side) {
   return [
