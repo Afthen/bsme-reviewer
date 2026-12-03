@@ -1669,3 +1669,25 @@ describe("MCQ Mode, Registry, Adaptive Grid & ZIP Unpacker", () => {
     await runMcqTests();
   });
 });
+
+test("equation isolation preserves left-to-right factors when transposing a product", () => {
+  const relation = "P_rated = rho_air * A_rotor * (V_rated^3) * C_p * eta_gearbox_generator / 2";
+  const isolated = isolateVariable(relation, "rho_air");
+
+  assert.equal(isolated.success, true);
+  assert.match(
+    isolated.isolatedRhs,
+    /A_rotor.*V_rated.*C_p.*eta_gearbox_generator/,
+    "isolated denominator factors must retain their source order"
+  );
+  assert.equal(
+    casToTex(isolated.isolatedRhs),
+    "\\cfrac{P_rated \\, 2}{((A_rotor \\, {V_rated}^{3}) \\, C_p) \\, eta_gearbox_generator}"
+  );
+});
+
+test("equation isolation retains factor order when products and quotients are transposed", () => {
+  const isolated = isolateVariable("y = A * x * B / C", "x");
+  assert.equal(isolated.success, true);
+  assert.equal(isolated.isolatedRhs, "(y * C) / (A * B)");
+});

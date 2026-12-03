@@ -196,6 +196,67 @@ function collectTerms(node, targetVar) {
   return null;
 }
 
+function buildOrderedProduct(factors) {
+  if (factors.length === 0) return { type: "num", val: "1" };
+  let product = factors[0];
+  for (let index = 1; index < factors.length; index++) {
+    product = {
+      type: "binary",
+      op: "*",
+      left: wrapBinary(product),
+      right: wrapBinary(factors[index])
+    };
+  }
+  return product;
+}
+
+/**
+ * Isolate through a multiplication/division chain without reversing factors.
+ *
+ * The onion-peeler visits the outermost operation first. Applying each inverse
+ * immediately reverses a product chain's displayed factor order. Collecting the
+ * factors and rebuilding them from the innermost operation outward preserves
+ * the source equation's left-to-right order. A target in a denominator still
+ * uses the general inversion path because it requires a reciprocal operation.
+ */
+function isolateOrderedMultiplicativeChain(expression, oppositeSide, targetVar) {
+  const operations = [];
+  let cursor = expression;
+
+  while (true) {
+    cursor = unwrapGroup(cursor);
+    if (cursor?.type === "id" && cursor.name === targetVar) break;
+    if (cursor?.type !== "binary" || (cursor.op !== "*" && cursor.op !== "/")) return null;
+
+    const targetInLeft = astHasVariable(cursor.left, targetVar);
+    const targetInRight = astHasVariable(cursor.right, targetVar);
+    if (targetInLeft === targetInRight) return null;
+    if (cursor.op === "/" && !targetInLeft) return null;
+
+    operations.push({
+      op: cursor.op,
+      factor: targetInLeft ? cursor.right : cursor.left
+    });
+    cursor = targetInLeft ? cursor.left : cursor.right;
+  }
+
+  const numeratorFactors = [oppositeSide];
+  const denominatorFactors = [];
+  for (const operation of operations.reverse()) {
+    if (operation.op === "*") denominatorFactors.push(operation.factor);
+    else numeratorFactors.push(operation.factor);
+  }
+
+  const numerator = buildOrderedProduct(numeratorFactors);
+  if (denominatorFactors.length === 0) return numerator;
+  return {
+    type: "binary",
+    op: "/",
+    left: wrapBinary(numerator),
+    right: wrapBinary(buildOrderedProduct(denominatorFactors))
+  };
+}
+
 export function invertEquationAST(lhsNode, rhsNode, targetVar) {
   const leftCount = countVariableOccurrences(lhsNode, targetVar);
   const rightCount = countVariableOccurrences(rhsNode, targetVar);
@@ -207,6 +268,11 @@ export function invertEquationAST(lhsNode, rhsNode, targetVar) {
   if (totalCount === 1) {
     let E = leftCount === 1 ? lhsNode : rhsNode;
     let Y = leftCount === 1 ? rhsNode : lhsNode;
+
+    const orderedProduct = isolateOrderedMultiplicativeChain(E, Y, targetVar);
+    if (orderedProduct) {
+      return { success: true, isolatedAST: flattenFractions(orderedProduct) };
+    }
 
     while (true) {
       E = unwrapGroup(E);
