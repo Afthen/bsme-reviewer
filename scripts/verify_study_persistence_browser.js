@@ -721,15 +721,19 @@ try {
     );
     const badge = page.locator(".problem-header #topic-badge");
     const badgeText = await badge.textContent();
+    const badgeBox = await badge.boundingBox();
+    const headerBox = await page.locator(".problem-header").boundingBox();
+    const badgeCentered = Boolean(badgeBox && headerBox) &&
+      Math.abs((badgeBox.x + badgeBox.width / 2) - (headerBox.x + headerBox.width / 2)) <= 3;
     const sessionBar = page.locator("#study-session-bar");
     const sessionBarVisible = await sessionBar.isVisible();
     const tableOverflow = await table.locator(".problem-statement-table-scroll").evaluate(el => el.scrollWidth > el.clientWidth);
     const pageOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     if (caption !== "Solar photovoltaic operating profile" || rows < 1 || renderedMath < 1 || blockMath > 0 ||
-        !badgeText?.includes("Solar Photovoltaic Powerplant") ||
+        !badgeText?.includes("Solar Photovoltaic Powerplant") || !badgeCentered ||
         !sessionBarVisible || !tableVisible || (mobile && !tableOverflow) || pageOverflow || errors.length) {
       throw new Error("Solar PV semantic statement table/header layout failed: " + JSON.stringify({
-        mobile, caption, rows, renderedMath, blockMath, badgeText, sessionBarVisible, tableVisible, tableOverflow, pageOverflow, errors
+        mobile, caption, rows, renderedMath, blockMath, badgeText, badgeCentered, sessionBarVisible, tableVisible, tableOverflow, pageOverflow, errors
       }));
     }
     fs.mkdirSync("browser-artifacts", { recursive: true });
@@ -740,7 +744,7 @@ try {
     console.log(JSON.stringify({
       check: "solar-pv-semantic-statement-table",
       viewport: mobile ? "mobile" : "desktop",
-      caption, rows, renderedMath, blockMath, badgeInHeader: true, sessionBarVisible,
+      caption, rows, renderedMath, blockMath, badgeInHeader: true, badgeCentered, sessionBarVisible,
       horizontalTableScroll: tableOverflow, noPageOverflow: !pageOverflow
     }));
     await context.close();
