@@ -155,7 +155,7 @@ try {
     if (!dialBounds) throw new Error("Pressure unit dial has no visible bounds.");
     await page.mouse.move(dialBounds.x + dialBounds.width / 2, dialBounds.y + dialBounds.height / 2);
     for (let attempt = 0; attempt < optionLabels.length + 2 && selectedIndex !== targetIndex; attempt++) {
-      await page.mouse.wheel(selectedIndex > targetIndex ? -90 : 90, 0);
+      await page.mouse.wheel(0, selectedIndex > targetIndex ? -90 : 90);
       await page.waitForTimeout(320);
       const nextIndex = await readSelectedIndex();
       if (nextIndex >= 0) selectedIndex = nextIndex;
