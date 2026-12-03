@@ -402,6 +402,10 @@ input[type="checkbox"] {
 }
 .study-topic-tag-action:hover { color: var(--text); }
 @media (max-width: 768px) {
-  .study-topic-selector { max-height: 12rem; }
+  .study-topic-selector {
+    max-height: 12rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   .study-topic-tag { min-height: 2rem; }
 }
