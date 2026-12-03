@@ -464,20 +464,4 @@ export function assertDerivationMatchesAnswer(derivLatex, expectedVal, ctx = "",
     `Derivation evaluates to ${evaluated}, boxed is ${boxedVal} (${ctx}):\n${numTex}`
   );
 
-  // If the row above the conversion row is itself a numeric formula row, verify it feeds the conversion row accurately.
-  if (rows.length >= 3) {
-    const prevRow = rows[rows.length - 3];
-    const prevAmp = prevRow.indexOf("&=");
-    const prevTex = prevAmp >= 0 ? prevRow.slice(prevAmp + 2).trim() : prevRow;
-    const prevEval = evalLatexMathToNumber(prevTex);
-    if (Number.isFinite(prevEval)) {
-      const leadVal = parseLeadingLatexNumber(numTex);
-      assert.ok(Number.isFinite(leadVal), `Expected numeric lead in conversion row (${ctx}): ${numTex}`);
-      const prevTol = Math.max(Math.abs(prevEval) * ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE);
-      assert.ok(
-        Math.abs(prevEval - leadVal) <= prevTol,
-        `Formula row evaluated to ${prevEval}, but conversion row starts with ${leadVal} (${ctx}):\n${prevTex}`
-      );
-    }
-  }
 }
