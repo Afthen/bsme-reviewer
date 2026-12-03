@@ -42,8 +42,8 @@ export function createWindPowerSpatialModel(system = {}) {
     { id: "grid", type: "point", x: 16.5, y: 4.5 },
 
     { id: "rotor-label", type: "point", x: 3.4, y: 7 },
-    { id: "nacelle-label", type: "point", x: 7.6, y: 4.5 },
-    { id: "generator-label", type: "point", x: 11.5, y: 4.5 },
+    { id: "nacelle-label", type: "point", x: 7.6, y: 5.65 },
+    { id: "generator-label", type: "point", x: 11.5, y: 5.65 },
     { id: "grid-label", type: "point", x: 16.5, y: 4.5 },
     { id: "wind-label", type: "point", x: 0, y: 6.3 }
   ];
@@ -75,10 +75,10 @@ export function createWindPowerSpatialModel(system = {}) {
 
       { id: "wind-name", type: "label", at: "wind-label", offset: [-0.2, -0.3], text: "Wind", anchor: "start" },
       { id: "rotor-name", type: "label", at: "rotor-label", offset: [0, -0.35], text: "Rotor", anchor: "middle" },
-      { id: "nacelle-name", type: "label", at: "nacelle-label", offset: [0, 0], text: "Drivetrain", anchor: "middle" },
-      { id: "generator-name", type: "label", at: "generator-label", offset: [0, 0], text: "Generator", anchor: "middle" },
+      { id: "nacelle-name", type: "label", at: "nacelle-label", offset: [0, 0], text: "Drivetrain", anchor: "middle", fontSize: 12 },
+      { id: "generator-name", type: "label", at: "generator-label", offset: [0, 0], text: "Generator", anchor: "middle", fontSize: 12 },
       { id: "grid-name", type: "label", at: "grid-label", offset: [0, -0.35], text: "Grid", anchor: "end" }
     ],
-    note: "Conceptual wind-energy conversion topology. Wind streams enter the rotor swept area in parallel; the hub, low-speed shaft, drivetrain, generator shaft, and electrical export form a connected chain. Rotor diameter is a generated physical dimension; equipment glyph proportions are schematic and not to scale."
+    note: "Conceptual wind-energy conversion topology. Three wind streams enter the rotor in parallel. The rotor plane is separated from the nacelle and connected to the drivetrain by a visible low-speed shaft; a centered mechanical transfer drives the separate generator, which exports electricity to the grid. Equipment glyph proportions are schematic and not to scale."
   });
 }
