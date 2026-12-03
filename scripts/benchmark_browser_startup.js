@@ -241,12 +241,11 @@ async function measureInteractions(browser, device) {
       return Number((await page.evaluate(startTime => performance.now() - startTime, start)).toFixed(2));
     };
 
-    await page.locator("#btn-hamburger").click();
-    await page.locator("#study-session-setup .study-start").waitFor({ state: "visible", timeout: 60000 });
-    await page.locator("#study-session-setup .study-start").evaluate(button => {
-      const drawer = document.getElementById("sidebar-drawer");
-      if (drawer) drawer.classList.add("open");
+    await page.locator("#sidebar-drawer").evaluate(drawer => {
+      if (window.matchMedia("(min-width: 769px)").matches) drawer.classList.remove("collapsed");
+      else drawer.classList.add("open");
     });
+    await page.locator("#study-session-setup .study-start").waitFor({ state: "visible", timeout: 60000 });
     const problemModeGenerationMs = await measure(
       () => page.locator("#study-session-setup .study-start").click(),
       () => page.waitForFunction(

@@ -497,6 +497,13 @@ input[type="number"]::-webkit-inner-spin-button {
   min-width: 0;
 }
 
+#view-problem .problem-header #topic-badge {
+  align-self: center;
+  max-width: 100%;
+  margin-inline: auto;
+  text-align: center;
+}
+
 #view-problem #p-spatial-diagram {
   align-self: start;
 }
