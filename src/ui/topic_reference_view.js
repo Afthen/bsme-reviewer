@@ -18,12 +18,17 @@ function validEntry(entry) {
 }
 
 export function renderTopicReferencePanel(container, referenceData, currentApplicationId = null) {
-  if (!container || typeof document === "undefined" || !referenceData || typeof referenceData !== "object") {
+  if (!container || typeof document === "undefined") return null;
+  if (!referenceData || typeof referenceData !== "object" || Array.isArray(referenceData)) {
+    container.replaceChildren();
     return null;
   }
 
   const entries = Object.values(referenceData).filter(validEntry);
-  if (entries.length === 0) return null;
+  if (entries.length === 0) {
+    container.replaceChildren();
+    return null;
+  }
 
   const selectedEntry = entries.find(entry => entry.id === currentApplicationId) || entries[0];
   let selectedId = selectedEntry.id;
