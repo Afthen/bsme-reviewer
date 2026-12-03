@@ -380,13 +380,13 @@ export function solveUnitAlgebra(
         const baseSymbol = BASE_UNITS[factor.base]?.symbol || factor.base;
         const prefixSymbol = factor.prefix ? (PREFIX_SYMBOLS[factor.prefix] || factor.prefix) : "";
         const magnitude = Math.abs(netPower);
-        const part = magnitude === 1 ? \`\${prefixSymbol}\${baseSymbol}\` : \`\${prefixSymbol}\${baseSymbol}^\${magnitude}\`;
+        const part = magnitude === 1 ? `${prefixSymbol}${baseSymbol}` : `${prefixSymbol}${baseSymbol}^${magnitude}`;
         (netPower > 0 ? numParts : denParts).push(part);
       }
     }
     const numerator = numParts.join("*");
     const denominator = denParts.join("*");
-    return denominator ? \`\${numerator || "1"}/(\${denominator})\` : (numerator || "dimless");
+    return denominator ? `${numerator || "1"}/(${denominator})` : (numerator || "dimless");
   }
 
   // A dimensionless physical ratio projected into a percentage target must
