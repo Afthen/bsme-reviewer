@@ -42,9 +42,9 @@ export function createPowerplantEnergyBalanceSpatialModel(system = {}) {
       {id:"other-flow",type:"arrow",from:"plant-right-bottom",to:"other-out",className:"spatial-flow-gas"},
       {id:"fuel-name",type:"label",at:"fuel-label",offset:[-0.2,0.35],text:value("Q_f","Fuel energy input"),anchor:"start"},
       {id:"gross-name",type:"label",at:"gross-label",offset:[0,-0.35],text:value("P_gross","Gross generation"),anchor:"end"},
-      {id:"condenser-name",type:"label",at:"cond-label",offset:[0,-18],text:value("Q_cond","Condenser rejection"),anchor:"end"},
-      {id:"stack-name",type:"label",at:"stack-label",offset:[0,-18],text:value("Q_stack","Stack loss"),anchor:"end"},
-      {id:"other-name",type:"label",at:"other-label",offset:[0,-18],text:value("Q_other","Other losses"),anchor:"end"},
+      {id:"condenser-name",type:"label",at:"cond-label",offset:[0,-0.35],text:value("Q_cond","Condenser rejection"),anchor:"end"},
+      {id:"stack-name",type:"label",at:"stack-label",offset:[0,-0.35],text:value("Q_stack","Stack loss"),anchor:"end"},
+      {id:"other-name",type:"label",at:"other-label",offset:[0,-0.35],text:value("Q_other","Other losses"),anchor:"end"},
       {id:"plant-name",type:"label",at:"plant-center",offset:[0,0],text:"Plant control volume",anchor:"middle",fontSize:15},
       {id:"auxiliary-note",type:"label",at:"aux-note",offset:[0,0],text:value("P_aux","Aux") + " · " + value("P_net","Net"),anchor:"middle",fontSize:12}
     ],
