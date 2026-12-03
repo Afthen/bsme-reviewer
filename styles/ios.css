@@ -6,8 +6,8 @@
 
 :root {
   color-scheme: light;
-  --ios-blue: #007aff;
-  --ios-blue-active: #0063d1;
+  --ios-blue: var(--mastery-accent);
+  --ios-blue-active: color-mix(in oklab, var(--mastery-accent) 82%, black);
   --ios-green: #34c759;
   --ios-orange: #ff9500;
   --ios-red: #ff3b30;
@@ -62,7 +62,7 @@
   --success-surface: rgba(52, 199, 89, .12);
   --warning-surface: rgba(255, 149, 0, .13);
   --danger-surface: rgba(255, 59, 48, .10);
-  --accent-surface: rgba(0, 122, 255, .10);
+  --accent-surface: color-mix(in srgb, var(--mastery-accent) 10%, transparent);
   --button-primary-bg: var(--ios-blue);
   --button-primary-text: #ffffff;
   --danger-contrast-text: #ffffff;
@@ -95,21 +95,21 @@
   --text: var(--ios-label);
   --text-muted: var(--ios-secondary-label);
   --text-dim: var(--ios-tertiary-label);
-  --accent-math: #0a84ff;
+  --accent-math: var(--mastery-accent);
   --success: #30d158;
   --danger: #ff453a;
   --warning: #ffd60a;
   --surface: var(--ios-surface);
   --border-color: var(--ios-separator);
-  --accent-color: #0a84ff;
+  --accent-color: var(--mastery-accent);
   --success-color: #30d158;
   --danger-color: #ff453a;
   --warning-color: #ffd60a;
   --success-surface: rgba(48, 209, 88, .16);
   --warning-surface: rgba(255, 214, 10, .13);
   --danger-surface: rgba(255, 69, 58, .14);
-  --accent-surface: rgba(10, 132, 255, .18);
-  --button-primary-bg: #0a84ff;
+  --accent-surface: color-mix(in srgb, var(--mastery-accent) 18%, transparent);
+  --button-primary-bg: var(--mastery-accent);
   --button-primary-text: #ffffff;
   --danger-contrast-text: #ffffff;
   --ios-shadow: 0 8px 28px rgba(0, 0, 0, .32);
@@ -940,8 +940,8 @@ dialog {
 /* Platform-accurate semantic accents and grouped settings-style selectors. */
 :root { --ios-accent: rgba(0, 122, 255, .10); }
 :root[data-theme="dark"] {
-  --ios-blue: #0a84ff;
-  --ios-blue-active: #409cff;
+  --ios-blue: var(--mastery-accent);
+  --ios-blue-active: color-mix(in oklab, var(--mastery-accent) 82%, white);
   --ios-green: #30d158;
   --ios-orange: #ff9f0a;
   --ios-red: #ff453a;
