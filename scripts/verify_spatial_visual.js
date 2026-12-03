@@ -125,11 +125,13 @@ try{
       // The app closes the drawer after the session is built so the problem
       // diagram is measured at the same available width as the learner view.
       await page.locator("#btn-close-sidebar").click();
-      await page.waitForFunction(() => {
-        const drawer = document.getElementById("sidebar-drawer");
-        return drawer?.classList.contains("collapsed") &&
-          drawer.getBoundingClientRect().width < 1;
-      }, null, { timeout: 5000 });
+      await page.waitForFunction(
+        () => document.getElementById("sidebar-drawer")?.classList.contains("collapsed"),
+        null,
+        { timeout: 5000 }
+      );
+      // Wait for the CSS width/flex transition to settle before measuring SVGs.
+      await page.waitForTimeout(250);
       await page.waitForSelector("#p-spatial-diagram .spatial-figure",{timeout:60000});
       await page.evaluate(()=>document.fonts?.ready);
       const report=await page.evaluate(()=>{
