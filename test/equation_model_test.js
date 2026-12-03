@@ -309,7 +309,7 @@ test("equation renderer resolves canonical text and dependency edges from the in
     const derivation = {
       title: "Rendered derivation",
       nodes: [
-        { id: "source", equationId: source.id, label: "Source" },
+        { id: "source", equationId: source.id },
         { id: "target", equationId: target.id, label: "Target", explanation: "Apply the result." }
       ],
       edges: [{ from: "source", to: "target", operation: "substitution" }]
@@ -317,6 +317,10 @@ test("equation renderer resolves canonical text and dependency edges from the in
     const rendered = renderEquationDerivation(derivation, [source, target]);
     assert.ok(rendered.textContent.includes("Rendered derivation"));
     assert.ok(rendered.textContent.includes("substitution"));
+    const dependencyLine = findByClass(rendered, "formula-derivation-dependencies")[0];
+    assert.ok(dependencyLine);
+    assert.ok(dependencyLine.textContent.includes("Source equation (substitution)"));
+    assert.equal(dependencyLine.textContent.includes(source.id), false);
     assert.equal(findByClass(rendered, "formula-derivation-equation").length, 2);
 
     assert.throws(
