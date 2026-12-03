@@ -5,6 +5,8 @@
  * steps may be numerically substituted into an instructional derivation.
  */
 import { isolateVariable } from "../cas/algebra.js";
+import { buildAlignedDerivationWithAnalysis } from "./derivation.js";
+import { getUnitAtomBag } from "../cas/units/index.js";
 
 function activeRelation(relation, system) {
   if (!relation) return null;
@@ -14,6 +16,19 @@ function activeRelation(relation, system) {
 
 function relationNodes(relation, system) {
   return activeRelation(relation, system)?.nodes || [];
+}
+
+function hasKnownUnitFrames(candidate, system, varsDb) {
+  const nodes = [...new Set(candidate.nodes || [candidate.targetVar])];
+  for (const key of nodes) {
+    const meta = varsDb[key] || {};
+    const sourceUnit = system?._u?.[key] || meta.unit || "";
+    const requiredUnit = candidate.requiredUnits?.[key] || "";
+    if (!sourceUnit) return false;
+    if (getUnitAtomBag(sourceUnit, meta.dimension).isUnknown) return false;
+    if (requiredUnit && getUnitAtomBag(requiredUnit, meta.dimension).isUnknown) return false;
+  }
+  return true;
 }
 
 /**
@@ -26,7 +41,9 @@ export function findLearnerAvailableDerivation({
   knownVariables = [],
   relations = [],
   varsDb = {},
-  system = {}
+  system = {},
+  excludedConversionFactors = [],
+  excludedEquationIds = []
 } = {}) {
   if (!step?.targetVar) return null;
   const known = new Set(knownVariables);
@@ -34,6 +51,7 @@ export function findLearnerAvailableDerivation({
   const candidates = relations
     .filter(relation => relation && relationNodes(relation, system).includes(step.targetVar))
     .map(relation => {
+      if (excludedEquationIds.includes(relation.id)) return null;
       const variant = activeRelation(relation, system);
       const nodes = variant.nodes || [];
       const unknown = nodes.filter(node => !known.has(node));
@@ -41,7 +59,8 @@ export function findLearnerAvailableDerivation({
       const baseFormula = variant.baseFormula || relation.baseFormula || "";
       const isolated = isolateVariable(baseFormula, step.targetVar, varsDb);
       if (!isolated.success) return null;
-      return {
+
+      const candidate = {
         id: relation.id,
         eqId: relation.id,
         masteryId: relation.masteryId || relation.id,
@@ -56,6 +75,35 @@ export function findLearnerAvailableDerivation({
         derivation: variant.derivation || relation.derivation || null,
         _usesOriginalEquation: relation.id === (step.eqId || step.id)
       };
+      let conversionScalars = [];
+      if (excludedConversionFactors.length > 0) {
+        // An empty conversion-scalar list proves avoidance only when every
+        // operand and the target have a recognized unit frame. Missing or
+        // unknown units make the renderer unable to establish that invariant.
+        if (!hasKnownUnitFrames(candidate, system, varsDb)) return null;
+        try {
+          conversionScalars = buildAlignedDerivationWithAnalysis(
+            candidate,
+            system,
+            [],
+            varsDb,
+            relations
+          ).conversionScalars || [];
+        } catch {
+          // An alternative is only acceptable when the same renderer used by
+          // the visible derivation can prove it avoids each explicitly flagged factor.
+          return null;
+        }
+        const usesExcludedFactor = conversionScalars.some(value =>
+          excludedConversionFactors.some(excluded =>
+            Number.isFinite(excluded) &&
+            Math.abs(value - excluded) <= Math.max(1e-9, Math.abs(excluded) * 1e-6)
+          )
+        );
+        if (usesExcludedFactor) return null;
+      }
+      return { ...candidate, conversionScalars };
+
     })
     .filter(Boolean)
     .sort((a, b) =>

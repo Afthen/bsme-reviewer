@@ -470,7 +470,7 @@ test("versioned export/import preserves sufficient statistics and rejects tick-h
 
   const expected = getMasteryDetails(easy, topic);
   const payload = exportMasteryJSON();
-  assert.equal(JSON.parse(payload).version, 6);
+  assert.equal(JSON.parse(payload).version, 7);
 
   localStorage.clear();
   loadMastery();
@@ -708,7 +708,7 @@ test("unit conversion mastery is independent, idempotent, and portable", () => {
     "unit conversion attempts must not age or update formula mastery");
 
   const exported = JSON.parse(exportMasteryJSON());
-  assert.equal(exported.version, 6);
+  assert.equal(exported.version, 7);
   assert.ok(exported.unitConversionReplicas);
   assert.equal(exported.unitConversionMastery[skillId].attempts, 2);
 

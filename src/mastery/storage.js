@@ -14,6 +14,7 @@ export const STORAGE_KEY_MCQ_MASTERY = "me_mcq_mastery";
 export const STORAGE_KEY_MCQ_PROJECTION_SIGNATURE = "me_mcq_projection_signature_v1";
 export const STORAGE_KEY_UNIT_CONVERSION_REPLICAS = "me_unit_conversion_replicas_v1";
 export const STORAGE_KEY_UNIT_CONVERSION_MASTERY = "me_unit_conversion_mastery_v1";
+export const STORAGE_KEY_UNIT_CONVERSION_FLAGS = "me_unit_conversion_flags_v1";
 export const STORAGE_KEY_LEGACY_MASTERY = "me_mastery_global";
 export const STORAGE_KEY_LEGACY_MASTERY_MIGRATION = "me_mastery_legacy_v4_migrated";
 
@@ -96,6 +97,112 @@ export function readUnitConversionMasteryStore() {
 }
 export function writeUnitConversionMasteryStore(value) {
   getStorage().setItem(STORAGE_KEY_UNIT_CONVERSION_MASTERY, JSON.stringify(value || {}));
+}
+
+const EMPTY_UNIT_CONVERSION_FLAGS = Object.freeze({ version: 1, flags: Object.freeze({}) });
+
+function validUnitConversionFlag(record, id = "") {
+  const context = record?.context;
+  return record && typeof record === "object" &&
+    typeof record.id === "string" && record.id.length > 0 &&
+    record.id === id &&
+    typeof record.active === "boolean" &&
+    Number.isSafeInteger(record.factorIndex) && record.factorIndex >= 0 &&
+    Number.isFinite(record.factorValue) && record.factorValue > 0 &&
+    Number.isFinite(record.updatedAt) && record.updatedAt >= 0 &&
+    typeof record.deviceId === "string" && record.deviceId.length > 0 &&
+    context && typeof context === "object" && !Array.isArray(context) &&
+    typeof context.equationId === "string" && context.equationId.length > 0 &&
+    typeof context.targetVar === "string" && context.targetVar.length > 0 &&
+    typeof context.targetUnit === "string" &&
+    typeof context.systemMode === "string" && context.systemMode.length > 0 &&
+    context.unitFrame && typeof context.unitFrame === "object" && !Array.isArray(context.unitFrame) &&
+    Object.entries(context.unitFrame).every(([key, unit]) =>
+      typeof key === "string" && typeof unit === "string"
+    );
+}
+
+export function validateUnitConversionFlags(value) {
+  return value && typeof value === "object" && !Array.isArray(value) &&
+    value.version === 1 &&
+    value.flags && typeof value.flags === "object" && !Array.isArray(value.flags) &&
+    Object.entries(value.flags).every(([id, record]) =>
+      validUnitConversionFlag(record, id)
+    );
+}
+
+export function readUnitConversionFlags() {
+  const value = readObject(STORAGE_KEY_UNIT_CONVERSION_FLAGS);
+  return validateUnitConversionFlags(value)
+    ? value
+    : { version: 1, flags: {} };
+}
+
+export function writeUnitConversionFlags(value) {
+  if (!validateUnitConversionFlags(value)) return false;
+  getStorage().setItem(STORAGE_KEY_UNIT_CONVERSION_FLAGS, JSON.stringify(value));
+  return true;
+}
+
+/** Append an explicit flag/unflag state without touching mastery or attempt records. */
+export function setUnitConversionFactorFlag(flag, active = true) {
+  if (!flag || typeof flag !== "object" ||
+      typeof flag.id !== "string" || !flag.id ||
+      !Number.isSafeInteger(flag.factorIndex) || flag.factorIndex < 0 ||
+      !Number.isFinite(flag.factorValue) || flag.factorValue === 0 ||
+      !flag.context || typeof flag.context !== "object") return false;
+
+  const store = readUnitConversionFlags();
+  const prior = store.flags[flag.id];
+  const record = {
+    id: flag.id,
+    active: Boolean(active),
+    factorIndex: flag.factorIndex,
+    factorValue: flag.factorValue,
+    context: {
+      equationId: flag.context.equationId,
+      targetVar: flag.context.targetVar,
+      targetUnit: flag.context.targetUnit,
+      systemMode: flag.context.systemMode,
+      unitFrame: { ...flag.context.unitFrame }
+    },
+    updatedAt: Math.max(Date.now(), (prior?.updatedAt ?? -1) + 1),
+    deviceId: getMasteryDeviceId()
+  };
+  if (!validUnitConversionFlag(record, record.id)) return false;
+  store.flags[record.id] = record;
+  return writeUnitConversionFlags(store);
+}
+
+export function getUnitConversionFactorFlags(context = null) {
+  const flags = Object.values(readUnitConversionFlags().flags).filter(record => record.active);
+  if (!context) return flags;
+  return flags.filter(record =>
+    record.context.equationId === context.equationId &&
+    record.context.targetVar === context.targetVar &&
+    record.context.targetUnit === context.targetUnit &&
+    record.context.systemMode === context.systemMode &&
+    JSON.stringify(record.context.unitFrame) === JSON.stringify(context.unitFrame)
+  );
+}
+
+/** Merge flag states by their update time; a later explicit unflag is retained. */
+export function mergeUnitConversionFlags(current = EMPTY_UNIT_CONVERSION_FLAGS, incoming = EMPTY_UNIT_CONVERSION_FLAGS) {
+  if (!validateUnitConversionFlags(current) || !validateUnitConversionFlags(incoming)) {
+    return { success: false, reason: "Invalid unit-conversion factor flag data" };
+  }
+  const flags = { ...current.flags };
+  for (const [id, record] of Object.entries(incoming.flags)) {
+    const prior = flags[id];
+    if (!prior || record.updatedAt > prior.updatedAt ||
+        (record.updatedAt === prior.updatedAt &&
+          (record.deviceId.localeCompare(prior.deviceId) > 0 ||
+            (record.deviceId === prior.deviceId &&
+              JSON.stringify(record).localeCompare(JSON.stringify(prior)) > 0)))) {
+      flags[id] = record;
+    }
+  }
+  return { success: true, value: { version: 1, flags } };
 }
 
 function validCounter(value) {
@@ -469,14 +576,18 @@ export function writeMasteryWorkClock(work) {
   return value;
 }
 
-/** Version 6 adds an independent, source-attributed unit-conversion mastery ledger. */
+/** Version 7 adds context-scoped, mergeable conversion-factor flags. */
 export function serializeMasteryPayload(masteryState, masteryWork = 0, extras = {}) {
   const unitConversionReplicas = extras.unitConversionReplicas || readUnitConversionReplicas();
   const safeUnitConversionReplicas = validateUnitConversionReplicas(unitConversionReplicas)
     ? unitConversionReplicas
     : {};
+  const unitConversionFlags = extras.unitConversionFlags || readUnitConversionFlags();
+  const safeUnitConversionFlags = validateUnitConversionFlags(unitConversionFlags)
+    ? unitConversionFlags
+    : { version: 1, flags: {} };
   return JSON.stringify({
-    version: 6,
+    version: 7,
     exportedAt: new Date().toISOString(),
     deviceId: extras.deviceId || getMasteryDeviceId(),
     masteryWork,
@@ -486,7 +597,8 @@ export function serializeMasteryPayload(masteryState, masteryWork = 0, extras = 
     mcqReplicas: extras.mcqReplicas || readMcqMasteryReplicas(),
     mcqMastery: flattenMcqReplicas(extras.mcqReplicas || readMcqMasteryReplicas()),
     unitConversionReplicas: safeUnitConversionReplicas,
-    unitConversionMastery: flattenUnitConversionReplicas(safeUnitConversionReplicas)
+    unitConversionMastery: flattenUnitConversionReplicas(safeUnitConversionReplicas),
+    unitConversionFlags: safeUnitConversionFlags
   }, null, 2);
 }
 
@@ -532,14 +644,18 @@ export function parseMasteryPayload(jsonStr) {
       return { success: true, version: 4, newState, masteryWork, mcqMastery };
     }
 
-    if (data.version !== 5 && data.version !== 6) {
+    if (data.version !== 5 && data.version !== 6 && data.version !== 7) {
       return { success: false, reason: "Unsupported mastery model version" };
     }
-    const unitConversionReplicas = data.version === 6 ? data.unitConversionReplicas : {};
+    const unitConversionReplicas = data.version >= 6 ? data.unitConversionReplicas : {};
+    const unitConversionFlags = data.version >= 7
+      ? data.unitConversionFlags
+      : { version: 1, flags: {} };
     if (!validateMasteryReplicas(data.masteryReplicas) ||
         !validateMcqReplicas(data.mcqReplicas) ||
         !validateWorkVector(data.masteryWorkVector) ||
         !validateUnitConversionReplicas(unitConversionReplicas) ||
+        !validateUnitConversionFlags(unitConversionFlags) ||
         typeof data.deviceId !== "string" || !data.deviceId.trim()) {
       return { success: false, reason: "Invalid or incomplete mergeable mastery data" };
     }
@@ -563,7 +679,8 @@ export function parseMasteryPayload(jsonStr) {
       masteryReplicas: data.masteryReplicas,
       masteryWorkVector: data.masteryWorkVector,
       mcqReplicas: data.mcqReplicas,
-      unitConversionReplicas
+      unitConversionReplicas,
+      unitConversionFlags
     };
   } catch (error) {
     return { success: false, reason: error.message };

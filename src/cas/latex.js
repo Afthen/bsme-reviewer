@@ -38,6 +38,38 @@ export function stripOuterParens(texStr) {
   return s;
 }
 
+function collectProductFactors(node, factors = []) {
+  const current = unwrapGroup(node);
+  if (current?.type === "binary" && current.op === "*") {
+    collectProductFactors(current.left, factors);
+    collectProductFactors(current.right, factors);
+  } else {
+    factors.push(node);
+  }
+  return factors;
+}
+
+function formatProductFactor(node, substituteMap, varsDb, index, previousNode = null) {
+  const inner = unwrapGroup(node);
+  const tex = astToLatex(node, substituteMap, varsDb);
+  if (index === 0) {
+    if (inner?.type === "binary" && (inner.op === "+" || inner.op === "-")) {
+      return `(${stripOuterParens(tex)})`;
+    }
+    return tex;
+  }
+  if (inner?.type === "num" && unwrapGroup(previousNode)?.type === "num") {
+    return tex;
+  }
+  if (inner?.type === "binary" && inner.op === "^" &&
+      ["id", "num"].includes(unwrapGroup(inner.left)?.type)) {
+    const base = stripOuterParens(astToLatex(inner.left, substituteMap, varsDb));
+    const exponent = stripOuterParens(astToLatex(inner.right, substituteMap, varsDb));
+    return `(${base})^{${exponent}}`;
+  }
+  return `(${stripOuterParens(tex)})`;
+}
+
 export function astToLatex(node, substituteMap = null, varsDb = {}) {
   if (!node) return "";
 
@@ -97,23 +129,24 @@ export function astToLatex(node, substituteMap = null, varsDb = {}) {
       return `\\cfrac{${stripOuterParens(astToLatex(node.left, substituteMap, varsDb))}}{${stripOuterParens(astToLatex(node.right, substituteMap, varsDb))}}`;
     }
     if (node.op === "*") {
-      const L = astToLatex(node.left, substituteMap, varsDb);
-      const R = astToLatex(node.right, substituteMap, varsDb);
+      const factors = collectProductFactors(node);
+      const rendered = factors.map((factor, index) => ({
+        factor,
+        tex: formatProductFactor(factor, substituteMap, varsDb, index, factors[index - 1] || null)
+      }));
 
-      const isSimpleNumTex = s => /^[+-]?[\d.,]+(?:\s*\\times\s*10\^\{[+-]?\d+\})?(?:°)?$/.test(s.trim());
-      const leftIsSimpleNum = isSimpleNumTex(L);
-      const rightIsSimpleNum = isSimpleNumTex(R);
-      // Unit-carrying substituted tokens (incl. unitToTex \cfrac compounds)
-      // are numeric factors: they multiply explicitly, never juxtaposed.
-      const leftHasUnit = L.includes("\\text{");
-      const rightHasUnit = R.includes("\\text{");
-
-      let sep = " \\, ";
-      if ((leftIsSimpleNum || leftHasUnit) && (rightIsSimpleNum || rightHasUnit)) sep = " \\cdot ";
-      else if (R.startsWith("(") || R.startsWith("\\cos") || R.startsWith("\\sin") || R.startsWith("\\tan")) sep = " \\, ";
-
-      const wrappedR = (R.trim().startsWith("-") && !R.trim().startsWith("(")) ? `(${R})` : R;
-      return `${L}${sep}${wrappedR}`.trim();
+      return rendered.reduce((output, current, index) => {
+        if (index === 0) return current.tex;
+        const previousNode = unwrapGroup(rendered[index - 1].factor);
+        const currentNode = unwrapGroup(current.factor);
+        const previousCarriesUnit = rendered[index - 1].tex.includes("\\text{");
+        const currentCarriesUnit = current.tex.includes("\\text{");
+        const explicitProduct = (
+          (previousNode?.type === "num" || previousCarriesUnit) &&
+          (currentNode?.type === "num" || currentCarriesUnit)
+        );
+        return output + (explicitProduct ? " \\cdot " : "") + current.tex;
+      }, "");
     }
     if (node.op === "+") {
       return `${astToLatex(node.left, substituteMap, varsDb)} + ${astToLatex(node.right, substituteMap, varsDb)}`;

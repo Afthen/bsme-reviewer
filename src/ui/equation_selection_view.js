@@ -6,6 +6,7 @@
  * validates that reasoning against known quantities and the requested target.
  */
 import { assessEquationChoice, validateEquationPath, getEquationSelectionFrontier } from "../core/equation_path.js";
+import { casToTex } from "../cas/latex.js";
 
 function variableLabel(key, varsDb = {}) {
   const meta = varsDb[key] || {};
@@ -14,14 +15,24 @@ function variableLabel(key, varsDb = {}) {
   return name === symbol ? symbol : `${name} (${symbol})`;
 }
 
-function relationFormula(relation, systemMode) {
-  return relation?.variants?.[systemMode]?.baseFormula ||
-    relation?.baseFormula ||
-    (relation?.canonical
-      ? `${relation.canonical.lhs} = ${relation.canonical.rhs}`
-      : relation?.id || "");
-}
+function relationFormula(relation, systemMode, varsDb = {}) {
+  const variantFormula = relation?.variants?.[systemMode]?.baseFormula;
+  const baseFormula = relation?.baseFormula;
 
+  // Keep the authored canonical TeX when the active equation is the same
+  // equation. A changed system-specific formula must be recompiled through the
+  // topic's symbol registry so identifiers such as rho_gas become \\rho_g.
+  if (variantFormula && (!baseFormula || variantFormula !== baseFormula)) {
+    return casToTex(variantFormula, varsDb);
+  }
+  if (relation?.canonicalTex) return relation.canonicalTex;
+
+  const formula = variantFormula || baseFormula ||
+    (relation?.canonical
+      ? relation.canonical.lhs + " = " + relation.canonical.rhs
+      : "");
+  return formula ? casToTex(formula, varsDb) : relation?.id || "";
+}
 function relationVariables(relation, systemMode) {
   const variant = relation?.variants?.[systemMode];
   const nodes = Array.isArray(variant?.nodes) ? variant.nodes : relation?.nodes;
@@ -101,7 +112,7 @@ function renderSelected(root, selectedIds, relationById, systemMode, exercise) {
       `Step ${index + 1} · Determine ${variableLabel(step?.targetVar || "", exercise.varsDb)}`);
     const formula = document.createElement("span");
     formula.className = "equation-selection-formula";
-    setMathText(formula, relationFormula(relation, systemMode), { displayMode: true });
+    setMathText(formula, relationFormula(relation, systemMode, exercise.varsDb), { displayMode: true });
     item.appendChild(formula);
     list.appendChild(item);
   });
@@ -277,7 +288,7 @@ export function renderEquationSelectionView(root, exercise, {
     card.dataset.equationId = relation.id;
     const formula = document.createElement("span");
     formula.className = "equation-selection-formula";
-    setMathText(formula, relationFormula(relation, exercise.systemMode), { displayMode: true });
+    setMathText(formula, relationFormula(relation, exercise.systemMode, exercise.varsDb), { displayMode: true });
     card.appendChild(formula);
     appendText(card, "p", "equation-selection-choice-prompt", "I would use this equation to determine:");
     const outputs = document.createElement("div");

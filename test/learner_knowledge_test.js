@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { DIMENSIONS } from "../src/core/dimensions.js";
+import { solveUnitAlgebra } from "../src/cas/units/index.js";
 import {
   findLearnerAvailableDerivation,
   getUnansweredPrerequisiteSteps,
@@ -258,4 +260,93 @@ test("an alternate numeric relation never leaves the original dependency graph v
     getLearnerVisibleEquationDerivation(step, { id: "independent-route", derivation: null }),
     null
   );
+});
+
+test("find another solution rejects equations that reuse a flagged unit-conversion factor", () => {
+  const localVars = {
+    F: { name: "Force", symbol: "F", dimension: DIMENSIONS.FORCE, unit: "lb_f" },
+    mass: { name: "Mass", symbol: "m", dimension: DIMENSIONS.MASS, unit: "lb_m" },
+    acceleration: { name: "Acceleration", symbol: "a", dimension: DIMENSIONS.ACCELERATION, unit: "ft/s^2" },
+    W: { name: "Measured Weight", symbol: "W", dimension: DIMENSIONS.FORCE, unit: "lb_f" },
+    q: { name: "Additional Force", symbol: "q", dimension: DIMENSIONS.FORCE, unit: "lb_f" },
+    mass_alt: { name: "Alternate Mass", symbol: "m_2", dimension: DIMENSIONS.MASS, unit: "lb_m" },
+    acceleration_alt: { name: "Alternate Acceleration", symbol: "a_2", dimension: DIMENSIONS.ACCELERATION, unit: "ft/s^2" }
+  };
+  const system = {
+    F: 96,
+    mass: 3,
+    acceleration: 32,
+    W: 96,
+    q: 0,
+    mass_alt: 3,
+    acceleration_alt: 32,
+    sys: "US",
+    _u: {
+      F: "lb_f", mass: "lb_m", acceleration: "ft/s^2", W: "lb_f", q: "lb_f",
+      mass_alt: "lb_m", acceleration_alt: "ft/s^2"
+    }
+  };
+  const step = {
+    targetVar: "F",
+    eqId: "force-from-mass-acceleration",
+    expectedVal: 96,
+    baseFormula: "F = mass * acceleration",
+    nodes: ["F", "mass", "acceleration"]
+  };
+  const relations = [
+    {
+      id: "force-from-mass-acceleration",
+      baseFormula: "F = mass * acceleration",
+      nodes: ["F", "mass", "acceleration"]
+    },
+    {
+      id: "force-from-alternate-mass-acceleration",
+      baseFormula: "F = mass_alt * acceleration_alt",
+      nodes: ["F", "mass_alt", "acceleration_alt"]
+    },
+    {
+      id: "force-from-measured-loads",
+      baseFormula: "F = W + q",
+      nodes: ["F", "W", "q"]
+    }
+  ];
+  const generated = solveUnitAlgebra(
+    "mass * acceleration",
+    system,
+    "F",
+    "lb_f",
+    localVars
+  );
+  const flagged = (generated.conversionScalars || [])[0];
+  assert.ok(Number.isFinite(flagged), "the US force/mass bridge should expose an explicit conversion scalar");
+
+  const alternative = findLearnerAvailableDerivation({
+    step,
+    knownVariables: ["mass", "acceleration", "W", "q", "mass_alt", "acceleration_alt"],
+    relations,
+    varsDb: localVars,
+    system,
+    excludedConversionFactors: [flagged],
+    excludedEquationIds: ["force-from-mass-acceleration"]
+  });
+  assert.equal(alternative?.id, "force-from-measured-loads");
+  assert.deepEqual(alternative.conversionScalars, []);
+});
+
+test("alternate-route search fails closed when unit analysis cannot prove factor avoidance", () => {
+  const step = { targetVar: "y", eqId: "original", baseFormula: "y = x * b", nodes: ["y", "x", "b"] };
+  const relations = [
+    { id: "original", baseFormula: "y = x * b", nodes: ["y", "x", "b"] },
+    { id: "alternate", baseFormula: "y = a * b", nodes: ["y", "a", "b"] }
+  ];
+  const result = findLearnerAvailableDerivation({
+    step,
+    knownVariables: ["a", "b"],
+    relations,
+    varsDb,
+    system: { sys: "SI", _u: { y: "unknown-unit", a: "m", b: "s" } },
+    excludedConversionFactors: [2.54],
+    excludedEquationIds: ["original"]
+  });
+  assert.equal(result, null);
 });

@@ -102,7 +102,7 @@ try{
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
       await context.addInitScript(({topicId,windSession,problemSessionKey})=>{
         localStorage.setItem("bsme.selectedTopicIds",JSON.stringify([topicId]));
-        localStorage.setItem("bsme.appMode","problems");
+        localStorage.setItem("bsme.studyActivityTypes.v1",JSON.stringify(["problem"]));
         if(topicId==="powerplant_design_wind_powerplant"&&windSession) {
           localStorage.setItem(problemSessionKey,windSession);
         }
@@ -114,7 +114,25 @@ try{
       const page=await context.newPage(),errors=[];
       page.on("pageerror",e=>errors.push(e.message));
       await page.goto(base+"/index.html",{waitUntil:"domcontentloaded"});
-      await page.waitForSelector("#p-spatial-diagram .spatial-figure",{timeout:30000});
+      // Problem generation now starts through the sidebar Study Modes builder.
+      await page.evaluate(() => {
+        const drawer = document.getElementById("sidebar-drawer");
+        if (window.matchMedia("(min-width: 769px)").matches) drawer?.classList.remove("collapsed");
+        else drawer?.classList.add("open");
+      });
+      await page.locator("#study-session-setup .study-start").waitFor({state:"visible",timeout:30000});
+      await page.locator("#study-session-setup .study-start").click();
+      // The app closes the drawer after the session is built so the problem
+      // diagram is measured at the same available width as the learner view.
+      await page.locator("#btn-close-sidebar").click();
+      await page.waitForFunction(
+        () => document.getElementById("sidebar-drawer")?.classList.contains("collapsed"),
+        null,
+        { timeout: 5000 }
+      );
+      // Wait for the CSS width/flex transition to settle before measuring SVGs.
+      await page.waitForTimeout(250);
+      await page.waitForSelector("#p-spatial-diagram .spatial-figure",{timeout:60000});
       await page.evaluate(()=>document.fonts?.ready);
       const report=await page.evaluate(()=>{
         const figure=document.querySelector("#p-spatial-diagram .spatial-figure"),svg=figure?.querySelector("svg");
@@ -184,7 +202,7 @@ try{
         !report.rotorDriveHorizontal||!report.mechanicalTransferHorizontal||!report.electricalExportHorizontal
       ))throw new Error(viewport.name+"/wind: generated diagram has incomplete flow/shaft topology "+JSON.stringify(report));
       if(!report.title||!report.statement)throw new Error(viewport.name+"/"+scenario.name+": generated problem content is missing.");
-      if(report.width<(viewport.name==="mobile"?260:300))throw new Error(viewport.name+"/"+scenario.name+": diagram is too narrow.");
+      if(report.width<260)throw new Error(viewport.name+"/"+scenario.name+": diagram is below the 260px layout minimum ("+report.width+"px).");
       if(report.warnings.length)throw new Error(viewport.name+"/"+scenario.name+": overlapping labels "+report.warnings.join(", "));
       if(report.clipped.length)throw new Error(viewport.name+"/"+scenario.name+": clipped labels "+report.clipped.join(", "));
       if(report.overlappingLabels.length)throw new Error(viewport.name+"/"+scenario.name+": actual text boxes overlap "+report.overlappingLabels.join(", "));

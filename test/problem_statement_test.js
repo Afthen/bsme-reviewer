@@ -10,6 +10,7 @@ import {
 } from "../src/core/problem_statement.js";
 import { createSolarPvVarsDb } from "../src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js";
 import { validateStatementLatex } from "./latex_oracle.js";
+import { DIMENSIONS } from "../src/core/dimensions.js";
 
 test("indexed topic collections compose into accessible tables without topic-specific markup", () => {
   const varsDb = createSolarPvVarsDb(2);
@@ -296,4 +297,68 @@ test("statement LaTeX oracle decodes HTML-escaped apostrophes before KaTeX valid
 
 test("statement LaTeX oracle decodes HTML ampersands only inside math spans", () => {
   assert.doesNotThrow(() => validateStatementLatex("<p>$\\text{A \\&amp; B}$</p>"));
+});
+
+test("statement collections use semantic row labels when supplied", () => {
+  const varsDb = {
+    peak: {
+      name: "Feeder peak",
+      symbol: "P",
+      dimension: DIMENSIONS.POWER,
+      unit: "kW",
+      statementCollection: {
+        id: "demand", index: 1, rowName: "Feeder A-1",
+        title: "Demand", rowLabel: "Demand node",
+        columnId: "peak", columnLabel: "Peak", columnOrder: 1
+      }
+    },
+    sum: {
+      name: "Feeder sum",
+      symbol: "P_{sum}",
+      dimension: DIMENSIONS.POWER,
+      unit: "kW",
+      statementCollection: {
+        id: "demand", index: 1, rowName: "Feeder A-1",
+        title: "Demand", rowLabel: "Demand node",
+        columnId: "sum", columnLabel: "Sum", columnOrder: 2
+      }
+    }
+  };
+  const document = buildProblemStatementDocument(
+    ["peak", "sum"], [],
+    { peak: 90, sum: 110, _u: { peak: "kW", sum: "kW" } },
+    varsDb
+  );
+  const table = document.find(block => block.type === "table");
+  assert.equal(table.rows[0].cells[0].text, "Feeder A-1");
+  assert.deepEqual(table.rows[0].cells.slice(1).map(cell => cell.content[0].children[0].variable), ["peak", "sum"]);
+});
+
+test("statement collections reject inconsistent semantic row labels", () => {
+  const varsDb = {
+    peak: {
+      unit: "kW",
+      statementCollection: {
+        id: "demand", index: 1, rowName: "Feeder A-1",
+        title: "Demand", rowLabel: "Demand node",
+        columnId: "peak", columnLabel: "Peak", columnOrder: 1
+      }
+    },
+    sum: {
+      unit: "kW",
+      statementCollection: {
+        id: "demand", index: 1, rowName: "Feeder A-2",
+        title: "Demand", rowLabel: "Demand node",
+        columnId: "sum", columnLabel: "Sum", columnOrder: 2
+      }
+    }
+  };
+  assert.throws(
+    () => buildProblemStatementDocument(
+      ["peak", "sum"], [],
+      { peak: 90, sum: 110, _u: { peak: "kW", sum: "kW" } },
+      varsDb
+    ),
+    /inconsistent row labels/
+  );
 });
