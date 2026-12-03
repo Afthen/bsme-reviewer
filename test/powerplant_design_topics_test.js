@@ -808,7 +808,14 @@ test("Wind Powerplant exposes the complete six-video lecture structure and canon
   const rotorCoefficient = topic.equations.find(equation => equation.id === "eq_wind_rotor_efficiency");
   assert.equal(rotorCoefficient.formula, "C_p = P_shaft / P_wind");
   assert.equal(ids.has("eq_wind_power_coefficient_identity"), false);
-  assert.equal(topic.equations.some(equation => equation.formula === "C_p = eta_wt"), false);
+  assert.equal(ids.has("eq_wind_shaft_power"), false,
+    "the rearranged P_shaft = C_p * P_wind form is already isolated by the canonical definition");
+  assert.equal(topic.equations.some(equation =>
+    equation.formula === "P_shaft = C_p * P_wind" ||
+    equation.formula === "C_p = eta_wt"
+  ), false);
+  const sampleShaftPower = topic.equations.find(equation => equation.id === "eq_wind_sample_shaft_power");
+  assert.equal(sampleShaftPower.masteryId, "eq_wind_rotor_efficiency");
 });
 
 test("Wind Problem 1 reproduces the lecture wind-potential example from SI ground truth", async () => {
