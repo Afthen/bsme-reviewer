@@ -9,11 +9,22 @@ export function createSolarPvVarsDb(count = 12) {
   }
   const samples = {};
   for (let i = 1; i <= count + 1; i++) {
-    samples["G_" + i] = { name: "Plane-of-Array Irradiance at Sample " + i, symbol: "G_{" + i + "}", dimension: DIMENSIONS.IRRADIANCE, unit: "kW/m^2" };
-    samples["P_dc_" + i] = { name: "PV DC Power at Sample " + i, symbol: "P_{DC," + i + "}", dimension: DIMENSIONS.POWER, unit: "kW" };
-    samples["P_ac_unclipped_" + i] = { name: "Unclipped AC Power at Sample " + i, symbol: "P_{AC,u," + i + "}", dimension: DIMENSIONS.POWER, unit: "kW" };
-    samples["f_clip_" + i] = { name: "Inverter Output Limiting Factor at Sample " + i, symbol: "f_{clip," + i + "}", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless" };
-    samples["P_ac_" + i] = { name: "Delivered AC Power at Sample " + i, symbol: "P_{AC," + i + "}", dimension: DIMENSIONS.POWER, unit: "kW" };
+    const collection = (columnId, columnLabel, columnOrder) => ({
+      statementCollection: {
+        id: "solar-pv-operating-profile",
+        title: "Solar photovoltaic operating profile",
+        rowLabel: "Sample",
+        index: i,
+        columnId,
+        columnLabel,
+        columnOrder
+      }
+    });
+    samples["G_" + i] = { name: "Plane-of-Array Irradiance at Sample " + i, symbol: "G_{" + i + "}", dimension: DIMENSIONS.IRRADIANCE, unit: "kW/m^2", ...collection("irradiance", "Plane-of-array irradiance", 1) };
+    samples["P_dc_" + i] = { name: "PV DC Power at Sample " + i, symbol: "P_{DC," + i + "}", dimension: DIMENSIONS.POWER, unit: "kW", ...collection("dc-power", "PV DC power", 2) };
+    samples["P_ac_unclipped_" + i] = { name: "Unclipped AC Power at Sample " + i, symbol: "P_{AC,u," + i + "}", dimension: DIMENSIONS.POWER, unit: "kW", ...collection("unclipped-ac-power", "Unclipped AC power", 3) };
+    samples["f_clip_" + i] = { name: "Inverter Output Limiting Factor at Sample " + i, symbol: "f_{clip," + i + "}", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", ...collection("inverter-limit", "Inverter limiting factor", 4) };
+    samples["P_ac_" + i] = { name: "Delivered AC Power at Sample " + i, symbol: "P_{AC," + i + "}", dimension: DIMENSIONS.POWER, unit: "kW", ...collection("delivered-ac-power", "Delivered AC power", 5) };
   }
   return Object.freeze({
     ...samples,
