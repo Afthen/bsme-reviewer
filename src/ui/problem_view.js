@@ -280,7 +280,8 @@ function renderConversionFactorFeedback(
     ? step.sessionAvoidedFactors
     : [];
 
-  if (factors.length === 0 && avoidedFlags.length === 0) return;
+  const hasAlternateOverride = Boolean(step.sessionDerivationOverride);
+  if (factors.length === 0 && avoidedFlags.length === 0 && !hasAlternateOverride) return;
 
   const panel = document.createElement("section");
   panel.className = "conversion-factor-feedback";
@@ -344,6 +345,8 @@ function renderConversionFactorFeedback(
       panel.appendChild(row);
     });
 
+  }
+  if (hasAlternateOverride) {
     const restore = document.createElement("button");
     restore.type = "button";
     restore.className = "conversion-factor-restore";
@@ -378,6 +381,7 @@ function renderConversionFactorFeedback(
         excludedConversionFactors: excludedValues,
         excludedEquationIds: excludedEquations
       });
+      panel.querySelector(".conversion-factor-status")?.remove();
       if (!alternative) {
         const status = document.createElement("p");
         status.className = "conversion-factor-status";

@@ -104,10 +104,11 @@ const EMPTY_UNIT_CONVERSION_FLAGS = Object.freeze({ version: 1, flags: Object.fr
 function validUnitConversionFlag(record, id = "") {
   const context = record?.context;
   return record && typeof record === "object" &&
-    typeof (record.id || id) === "string" && (record.id || id).length > 0 &&
+    typeof record.id === "string" && record.id.length > 0 &&
+    record.id === id &&
     typeof record.active === "boolean" &&
     Number.isSafeInteger(record.factorIndex) && record.factorIndex >= 0 &&
-    Number.isFinite(record.factorValue) && record.factorValue !== 0 &&
+    Number.isFinite(record.factorValue) && record.factorValue > 0 &&
     Number.isFinite(record.updatedAt) && record.updatedAt >= 0 &&
     typeof record.deviceId === "string" && record.deviceId.length > 0 &&
     context && typeof context === "object" && !Array.isArray(context) &&
@@ -580,6 +581,10 @@ export function serializeMasteryPayload(masteryState, masteryWork = 0, extras = 
   const safeUnitConversionReplicas = validateUnitConversionReplicas(unitConversionReplicas)
     ? unitConversionReplicas
     : {};
+  const unitConversionFlags = extras.unitConversionFlags || readUnitConversionFlags();
+  const safeUnitConversionFlags = validateUnitConversionFlags(unitConversionFlags)
+    ? unitConversionFlags
+    : { version: 1, flags: {} };
   return JSON.stringify({
     version: 7,
     exportedAt: new Date().toISOString(),
@@ -592,7 +597,7 @@ export function serializeMasteryPayload(masteryState, masteryWork = 0, extras = 
     mcqMastery: flattenMcqReplicas(extras.mcqReplicas || readMcqMasteryReplicas()),
     unitConversionReplicas: safeUnitConversionReplicas,
     unitConversionMastery: flattenUnitConversionReplicas(safeUnitConversionReplicas),
-    unitConversionFlags: extras.unitConversionFlags || readUnitConversionFlags()
+    unitConversionFlags: safeUnitConversionFlags
   }, null, 2);
 }
 
