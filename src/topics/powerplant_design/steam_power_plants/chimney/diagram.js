@@ -45,8 +45,8 @@ export function createChimneySpatialModel(system = {}) {
       {id:"boiler-name",type:"label",at:"boiler-label",offset:[0,0],text:"Boiler / furnace",anchor:"middle"},
       {id:"stack-name",type:"label",at:"stack-label",offset:[0,0],text:"Hot flue-gas column",anchor:"middle"},
       {id:"height-name",type:"label",at:"height-label",offset:[0,0],text:value("h_chimney","Stack height"),anchor:"start"},
-      {id:"out-name",type:"label",at:"out-label",offset:[12,-16],text:"Flue-gas discharge",anchor:"start"},
-      {id:"ambient-name",type:"label",at:"ambient-label",offset:[0,-18],text:value("T_air","Ambient air"),anchor:"middle"},
+      {id:"out-name",type:"label",at:"out-label",offset:[0.3,0],text:"Flue-gas discharge",anchor:"start"},
+      {id:"ambient-name",type:"label",at:"ambient-label",offset:[0,-0.35],text:value("T_air","Ambient air"),anchor:"middle"},
       {id:"draft-name",type:"label",at:"draft-label",offset:[0,0],text:value("P_available","Available draft"),anchor:"middle"}
     ],
     note:"Conceptual natural-draft schematic. Draft is driven by the hot-gas/ambient-air density difference and reduced by flow resistance. The stack is not drawn to scale."
