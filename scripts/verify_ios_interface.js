@@ -39,6 +39,23 @@ async function openSidebar(page) {
   await page.locator("#study-activity-selector").waitFor({ state: "visible", timeout: 10000 });
 }
 
+async function closeSidebar(page) {
+  await page.evaluate(() => {
+    const drawer = document.getElementById("sidebar-drawer");
+    const overlay = document.getElementById("sidebar-overlay");
+    if (!drawer) return;
+    if (window.matchMedia("(min-width: 769px)").matches) {
+      drawer.classList.add("collapsed");
+      drawer.classList.remove("open");
+    } else {
+      drawer.classList.remove("open");
+      drawer.classList.add("collapsed");
+    }
+    overlay?.classList.remove("active");
+  });
+  await page.waitForTimeout(250);
+}
+
 async function createPage(viewport, theme = "light") {
   const context = await browser.newContext({
     viewport: viewport.isMobile ? { width: 390, height: 844 } : { width: 1440, height: 960 },
@@ -100,6 +117,7 @@ async function capture(viewport, scenario, theme = "light") {
       const start = page.locator("#study-session-setup .study-start");
       await start.waitFor({ state: "visible", timeout: 10000 });
       await start.click();
+      await closeSidebar(page);
       const readySelectors = {
         problem: "#view-problem #p-title",
         mcq: "#mcq-stage .mcq-option-btn",
