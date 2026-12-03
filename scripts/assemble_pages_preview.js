@@ -225,7 +225,7 @@ export async function assemblePagesPreview({
   if (!appEntryPattern.test(html)) {
     throw new Error("Development index.html must contain its app.js module entry point.");
   }
-  const guardedAppEntry = \`<script type="module" id="bsme-preview-app-loader">
+  const guardedAppEntry = `<script type="module" id="bsme-preview-app-loader">
 const showBlocked = error => {
   console.error(error);
   const banner = document.getElementById("bsme-development-preview-banner");
@@ -240,7 +240,7 @@ if (window.__BSME_PREVIEW_STORAGE_ISOLATED !== true) {
 } else {
   import("./app.js").catch(showBlocked);
 }
-</script>\`;
+</script>`;
 
   html = html.replace(appEntryPattern, guardedAppEntry);
 
