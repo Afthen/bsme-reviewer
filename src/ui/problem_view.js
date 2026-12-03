@@ -31,6 +31,10 @@ import {
 
 export const PROBLEM_SESSION_CHANGED_EVENT = "bsme:problem-session-changed";
 
+// Alternative equation choices belong only to the live view, never to saved problem data.
+const sessionDerivationOverrides = new WeakMap();
+const sessionAvoidedFactors = new WeakMap();
+
 function notifyProblemSessionChanged() {
   document.dispatchEvent(new CustomEvent(PROBLEM_SESSION_CHANGED_EVENT));
 }
@@ -276,11 +280,9 @@ function renderConversionFactorFeedback(
     .map((value, factorIndex) => ({ value, factorIndex }))
     .filter(({ value }) => Number.isFinite(value) && !isCanonicalScaleFactor(value));
   const currentFlags = getUnitConversionFactorFlags(context);
-  const avoidedFlags = Array.isArray(step.sessionAvoidedFactors)
-    ? step.sessionAvoidedFactors
-    : [];
+  const avoidedFlags = sessionAvoidedFactors.get(step) || [];
 
-  const hasAlternateOverride = Boolean(step.sessionDerivationOverride);
+  const hasAlternateOverride = Boolean(sessionDerivationOverrides.get(step));
   if (factors.length === 0 && avoidedFlags.length === 0 && !hasAlternateOverride) return;
 
   const panel = document.createElement("section");
@@ -338,7 +340,7 @@ function renderConversionFactorFeedback(
       action.textContent = "Unflag factor";
       action.addEventListener("click", () => {
         setUnitConversionFactorFlag(flag, false);
-        step.sessionAvoidedFactors = avoidedFlags.filter(item => item.id !== flag.id);
+        sessionAvoidedFactors.set(step, avoidedFlags.filter(item => item.id !== flag.id));
         refreshStepDerivations(activeProblem, relations, equations);
       });
       row.append(value, action);
@@ -352,8 +354,8 @@ function renderConversionFactorFeedback(
     restore.className = "conversion-factor-restore";
     restore.textContent = "Return to generated solution";
     restore.addEventListener("click", () => {
-      delete step.sessionDerivationOverride;
-      delete step.sessionAvoidedFactors;
+      sessionDerivationOverrides.delete(step);
+      sessionAvoidedFactors.delete(step);
       refreshStepDerivations(activeProblem, relations, equations);
     });
     panel.appendChild(restore);
@@ -390,8 +392,8 @@ function renderConversionFactorFeedback(
         panel.appendChild(status);
         return;
       }
-      step.sessionDerivationOverride = alternative;
-      step.sessionAvoidedFactors = remembered;
+      sessionDerivationOverrides.set(step, alternative);
+      sessionAvoidedFactors.set(step, remembered);
       refreshStepDerivations(activeProblem, relations, equations);
     });
     panel.appendChild(findAnother);
@@ -422,7 +424,7 @@ function refreshStepDerivations(activeProblem, relations, equations = relations)
   activeSteps.forEach((step, idx) => {
     const mathDiv = document.getElementById(`math-display-${idx}`);
     if (mathDiv) {
-      const learnerDerivation = step.sessionDerivationOverride || findLearnerAvailableDerivation({
+      const learnerDerivation = sessionDerivationOverrides.get(step) || findLearnerAvailableDerivation({
         step,
         knownVariables,
         relations,
