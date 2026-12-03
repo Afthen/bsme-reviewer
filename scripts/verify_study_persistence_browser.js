@@ -695,23 +695,38 @@ try {
     if (!solarStatement.includes("Solar photovoltaic operating profile")) {
       throw new Error("Solar PV collection metadata did not compose a semantic table.");
     }
-    await page.locator("#p-statement").evaluate((element, html) => { element.innerHTML = html; }, solarStatement);
+    await page.locator("#p-statement").evaluate((element, html) => {
+      element.innerHTML = html;
+      if (window.renderMathInElement) {
+        window.renderMathInElement(element, {
+          delimiters: [
+            { left: "$", right: "$", display: true },
+            { left: "[", right: "]", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          output: "html",
+          strict: false,
+          throwOnError: false
+        });
+      }
+    }, solarStatement);
     const table = page.locator("#p-statement .problem-statement-table");
     await table.scrollIntoViewIfNeeded();
     const tableVisible = await table.isVisible();
     const caption = await table.locator("caption").textContent();
     const rows = await table.locator("tbody tr").count();
+    const renderedMath = await table.locator(".katex").count();
     const badge = page.locator(".problem-header #topic-badge");
     const badgeText = await badge.textContent();
     const sessionBar = page.locator("#study-session-bar");
     const sessionBarVisible = await sessionBar.isVisible();
     const tableOverflow = await table.locator(".problem-statement-table-scroll").evaluate(el => el.scrollWidth > el.clientWidth);
     const pageOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-    if (caption !== "Solar photovoltaic operating profile" || rows < 1 ||
+    if (caption !== "Solar photovoltaic operating profile" || rows < 1 || renderedMath < 1 ||
         !badgeText?.includes("Solar Photovoltaic Powerplant") ||
         !sessionBarVisible || !tableVisible || (mobile && !tableOverflow) || pageOverflow || errors.length) {
       throw new Error("Solar PV semantic statement table/header layout failed: " + JSON.stringify({
-        mobile, caption, rows, badgeText, sessionBarVisible, tableVisible, tableOverflow, pageOverflow, errors
+        mobile, caption, rows, renderedMath, badgeText, sessionBarVisible, tableVisible, tableOverflow, pageOverflow, errors
       }));
     }
     fs.mkdirSync("browser-artifacts", { recursive: true });
@@ -722,7 +737,7 @@ try {
     console.log(JSON.stringify({
       check: "solar-pv-semantic-statement-table",
       viewport: mobile ? "mobile" : "desktop",
-      caption, rows, badgeInHeader: true, sessionBarVisible,
+      caption, rows, renderedMath, badgeInHeader: true, sessionBarVisible,
       horizontalTableScroll: tableOverflow, noPageOverflow: !pageOverflow
     }));
     await context.close();
