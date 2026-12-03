@@ -19,19 +19,22 @@ export function createDieselCycleTvSpatialModel(system = {}) {
   const v1=r_k,v2=1,v3=r_c,v4=r_k;
   const count=10,points=[],entities=[];
   const addPoint=(id,x,y)=>{points.push({id,type:"point",x,y});return id;};
+  const temperatureScale=Math.max(T_3,T_4);
+  const plotX=v=>1.16*v/v1;
+  const plotY=t=>t/temperatureScale;
   const compression=[];
   for(let i=0;i<=count;i++){
     const v=v1+(v2-v1)*i/count;
     const t=T_1*Math.pow(v1/v,k-1);
-    compression.push(addPoint("compression-"+i,v,t));
+    compression.push(addPoint("compression-"+i,plotX(v),plotY(t)));
   }
   const heatStart=compression[count];
-  const heatEnd=addPoint("state-3",v3,T_3);
+  const heatEnd=addPoint("state-3",plotX(v3),plotY(T_3));
   const expansion=[];
   for(let i=0;i<=count;i++){
     const v=v3+(v4-v3)*i/count;
     const t=T_3*Math.pow(v3/v,k-1);
-    expansion.push(addPoint("expansion-"+i,v,t));
+    expansion.push(addPoint("expansion-"+i,plotX(v),plotY(t)));
   }
   const state1=compression[0],state2=heatStart,state4=expansion[count];
   // Keep the independent state values visible and testable; the cycle closure
@@ -44,7 +47,7 @@ export function createDieselCycleTvSpatialModel(system = {}) {
   ];
   const pById=new Map(points.map(p=>[p.id,p]));
   const near=(a,b)=>Math.abs(a-b)<=Math.max(1e-7,Math.abs(b)*1e-7);
-  if(!near(pById.get(state2).y,T_2)||!near(pById.get(state4).y,T_4)) {
+  if(!near(pById.get(state2).y*temperatureScale,T_2)||!near(pById.get(state4).y*temperatureScale,T_4)) {
     throw new RangeError("Diesel T-v diagram state temperatures do not satisfy the supplied ideal-cycle state.");
   }
   for(let i=0;i<count;i++){
@@ -61,30 +64,30 @@ export function createDieselCycleTvSpatialModel(system = {}) {
     {id:"expansion-direction",type:"arrow",from:expansion[count-1],to:expansion[count],className:"spatial-cycle-direction"},
     {id:"rejection-direction",type:"arrow",from:state4,to:state1,className:"spatial-cycle-direction"}
   );
-  const xMax=v1*1.16,yMax=Math.max(T_3,T_4)*1.15;
+  const xMax=1.3,yMax=1.15;
   const origin=addPoint("axis-origin",0,0),xAxisEnd=addPoint("axis-x-end",xMax,0),yAxisEnd=addPoint("axis-y-end",0,yMax);
   const labelPoints=[
-    addPoint("label-state-1",v1,T_1),addPoint("label-state-2",v2,T_2),
-    addPoint("label-state-3",v3,T_3),addPoint("label-state-4",v4,T_4),
-    addPoint("label-volume",xMax*0.58,-0.2*T_1),addPoint("label-temperature",0,yMax)
+    addPoint("label-state-1",plotX(v1),plotY(T_1)),addPoint("label-state-2",plotX(v2),plotY(T_2)),
+    addPoint("label-state-3",plotX(v3),plotY(T_3)),addPoint("label-state-4",plotX(v4),plotY(T_4)),
+    addPoint("label-volume",xMax*0.58,-0.12),addPoint("label-temperature",0,yMax)
   ];
   entities.unshift(...points);
   entities.push(
     {id:"x-axis",type:"arrow",from:origin,to:xAxisEnd,className:"spatial-cycle-axis"},
     {id:"y-axis",type:"arrow",from:origin,to:yAxisEnd,className:"spatial-cycle-axis"},
-    {id:"state-1-label",type:"label",at:"label-state-1",offset:[12,-12],text:"1",anchor:"start"},
-    {id:"state-2-label",type:"label",at:"label-state-2",offset:[-12,-14],text:"2",anchor:"end"},
-    {id:"state-3-label",type:"label",at:"label-state-3",offset:[12,8],text:"3",anchor:"start"},
-    {id:"state-4-label",type:"label",at:"label-state-4",offset:[12,12],text:"4",anchor:"start"},
-    {id:"volume-axis-label",type:"label",at:"label-volume",offset:[0,0],text:"Specific volume ratio, v/v₂",anchor:"middle"},
-    {id:"temperature-axis-label",type:"label",at:"label-temperature",offset:[12,0],text:"T (K)",anchor:"start"}
+    {id:"state-1-label",type:"label",at:"label-state-1",offset:[0.025,-0.025],text:"1",anchor:"start"},
+    {id:"state-2-label",type:"label",at:"label-state-2",offset:[-0.025,-0.025],text:"2",anchor:"end"},
+    {id:"state-3-label",type:"label",at:"label-state-3",offset:[0.025,0.025],text:"3",anchor:"start"},
+    {id:"state-4-label",type:"label",at:"label-state-4",offset:[0.025,0.025],text:"4",anchor:"start"},
+    {id:"volume-axis-label",type:"label",at:"label-volume",offset:[0,0],text:"Relative specific volume, v/v₁",anchor:"middle"},
+    {id:"temperature-axis-label",type:"label",at:"label-temperature",offset:[0.025,0],text:"T (K)",anchor:"start"}
   );
   return createSpatialModel({
     id:"diesel-cycle-tv-diagram",
     title:"Ideal Diesel cycle T–v diagram",
     description:"State 1 to 2 is isentropic compression, 2 to 3 is constant-pressure heat addition, 3 to 4 is isentropic expansion, and 4 to 1 is constant-volume heat rejection.",
-    coordinateSystem:{axis:"cartesian",unit:"dimensionless-volume-ratio / absolute-temperature",yDirection:"up"},
+    coordinateSystem:{axis:"cartesian",unit:"normalized-T-v-plot",yDirection:"up"},
     entities,
-    note:"The isentropic paths are sampled from T v^(k−1) = constant; the heat-addition and heat-rejection legs use the ideal Diesel-cycle state relations. This is a T–v plot, not a component layout."
+    note:"The isentropic paths are sampled from T v^(k−1) = constant. Coordinates are normalized independently for a readable T–v plot; the plotted state ordering and cycle ratios come from the physical state values. This is a plot, not a scale component layout."
   });
 }
