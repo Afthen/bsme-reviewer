@@ -1682,7 +1682,7 @@ test("equation isolation preserves left-to-right factors when transposing a prod
   );
   assert.equal(
     casToTex(isolated.isolatedRhs),
-    "\\cfrac{P_rated \\, 2}{((A_rotor \\, {V_rated}^{3}) \\, C_p) \\, eta_gearbox_generator}"
+    "\\cfrac{P_rated(2)}{A_rotor(V_rated)^{3}(C_p)(eta_gearbox_generator)}"
   );
 });
 
@@ -1690,4 +1690,10 @@ test("equation isolation retains factor order when products and quotients are tr
   const isolated = isolateVariable("y = A * x * B / C", "x");
   assert.equal(isolated.success, true);
   assert.equal(isolated.isolatedRhs, "(y * C) / (A * B)");
+});
+
+test("multiplication display flattens nested products into parenthesized juxtaposition", () => {
+  assert.equal(casToTex("a * (b) * (c) * (d) * (n^m)"), "a(b)(c)(d)(n)^{m}");
+  assert.equal(casToTex("(a+b) * (c-d) * q^2"), "(a + b)(c - d)(q)^{2}");
+  assert.equal(casToTex("3 * 2 * x"), "3 \\cdot 2(x)");
 });
