@@ -31,9 +31,9 @@ export function createClosedFeedwaterSpatialModel(system = {}) {
       {id:"feedwater-flow",type:"arrow",from:"fw-in",to:"fw-out",className:"spatial-flow-water"},
       {id:"bleed-flow",type:"arrow",from:"bleed-in",to:"heater-right-top",className:"spatial-flow-steam"},
       {id:"drain-flow",type:"arrow",from:"heater-left-top",to:"drain-out",className:"spatial-flow-water"},
-      {id:"feedwater-in-name",type:"label",at:"fw-in-label",offset:[-0.2,-0.35],text:"Feedwater in",anchor:"start"},
-      {id:"feedwater-out-name",type:"label",at:"fw-out-label",offset:[0,-0.35],text:"Feedwater out",anchor:"end"},
-      {id:"bleed-name",type:"label",at:"bleed-label",offset:[0,-0.35],text:"Steam in",anchor:"end"},
+      {id:"feedwater-in-name",type:"label",at:"fw-in-label",offset:[-0.2,0.35],text:"Feedwater in",anchor:"start"},
+      {id:"feedwater-out-name",type:"label",at:"fw-out-label",offset:[0,0.35],text:"Feedwater out",anchor:"end"},
+      {id:"bleed-name",type:"label",at:"bleed-label",offset:[0,0.35],text:"Steam in",anchor:"end"},
       {id:"drain-name",type:"label",at:"drain-label",offset:[-0.2,0.35],text:"Drain out",anchor:"start"},
       {id:"heater-name",type:"label",at:"core-label",offset:[0,0],text:"Heat exchanger",anchor:"middle",fontSize:12}
     ],
