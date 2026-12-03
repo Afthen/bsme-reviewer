@@ -8,13 +8,14 @@
  *   are reinforced upon correct submission and penalized upon failure.
  */
 
-import { buildAlignedDerivation } from "../core/derivation.js";
+import { buildAlignedDerivationWithAnalysis } from "../core/derivation.js";
 import { renderEquationDerivation } from "./equation_derivation_view.js";
 import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
-import { unitToTex, getRegisteredUnitReferences, getUnitAtomBag, convertUnitValue } from "../cas/units/index.js";
+import { unitToTex, getRegisteredUnitReferences, getUnitAtomBag, convertUnitValue, isCanonicalScaleFactor } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
 import {
-  recordAttempt, penalizeAncestors, reinforceAncestors, phi
+  recordAttempt, penalizeAncestors, reinforceAncestors, phi,
+  getUnitConversionFactorFlags, setUnitConversionFactorFlag
 } from "../mastery/index.js";
 import { attachTooltips } from "./carousel_view.js";
 import { attachUnitClicks } from "./unit_click_view.js";
@@ -29,6 +30,10 @@ import {
 } from "../core/learner_knowledge.js";
 
 export const PROBLEM_SESSION_CHANGED_EVENT = "bsme:problem-session-changed";
+
+// Alternative equation choices belong only to the live view, never to saved problem data.
+const sessionDerivationOverrides = new WeakMap();
+const sessionAvoidedFactors = new WeakMap();
 
 function notifyProblemSessionChanged() {
   document.dispatchEvent(new CustomEvent(PROBLEM_SESSION_CHANGED_EVENT));
@@ -232,6 +237,171 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
   attachUnitClicks(activeProblem);
 }
 
+function conversionFlagContext(activeProblem, step, derivation) {
+  const targetVar = step.targetVar;
+  const meta = resolveMeta(targetVar, activeProblem.varsDb);
+  const unitFrame = Object.fromEntries(
+    Object.entries(activeProblem.system?._u || {}).sort(([a], [b]) => a.localeCompare(b))
+  );
+  return {
+    equationId: derivation?.id || step.eqId || step.id || "generated",
+    targetVar,
+    targetUnit: activeProblem.system?._u?.[targetVar] || meta.unit || "",
+    systemMode: activeProblem.system?.sys || "SI",
+    unitFrame
+  };
+}
+
+function conversionFlagId(context, factorIndex, factorValue) {
+  return "unit-factor:" + JSON.stringify([
+    context.equationId,
+    context.targetVar,
+    context.targetUnit,
+    context.systemMode,
+    Object.entries(context.unitFrame),
+    factorIndex,
+    Number(factorValue).toPrecision(12)
+  ]);
+}
+
+function renderConversionFactorFeedback(
+  body,
+  derivationResult,
+  step,
+  activeProblem,
+  derivation,
+  relations,
+  knownVariables,
+  equations
+) {
+  body.querySelector(".conversion-factor-feedback")?.remove();
+  const context = conversionFlagContext(activeProblem, step, derivation);
+  const factors = (derivationResult.conversionScalars || [])
+    .map((value, factorIndex) => ({ value, factorIndex }))
+    .filter(({ value }) => Number.isFinite(value) && !isCanonicalScaleFactor(value));
+  const currentFlags = getUnitConversionFactorFlags(context);
+  const avoidedFlags = sessionAvoidedFactors.get(step) || [];
+
+  const hasAlternateOverride = Boolean(sessionDerivationOverrides.get(step));
+  if (factors.length === 0 && avoidedFlags.length === 0 && !hasAlternateOverride) return;
+
+  const panel = document.createElement("section");
+  panel.className = "conversion-factor-feedback";
+  panel.setAttribute("aria-label", "Conversion factor feedback");
+
+  if (factors.length > 0) {
+    const heading = document.createElement("strong");
+    heading.className = "conversion-factor-heading";
+    heading.textContent = "Non-canonical conversion factors";
+    panel.appendChild(heading);
+
+    for (const factor of factors) {
+      const id = conversionFlagId(context, factor.factorIndex, factor.value);
+      const existing = currentFlags.find(flag => flag.id === id);
+      const row = document.createElement("div");
+      row.className = "conversion-factor-row";
+      const value = document.createElement("span");
+      value.className = "conversion-factor-value";
+      value.textContent = "× " + Number(factor.value).toPrecision(6);
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "conversion-factor-action";
+      action.textContent = existing ? "Unflag factor" : "Flag factor";
+      action.setAttribute("aria-pressed", existing ? "true" : "false");
+      action.addEventListener("click", () => {
+        const saved = setUnitConversionFactorFlag({
+          id,
+          factorIndex: factor.factorIndex,
+          factorValue: factor.value,
+          context
+        }, !existing);
+        if (saved) refreshStepDerivations(activeProblem, relations, equations);
+      });
+      row.append(value, action);
+      panel.appendChild(row);
+    }
+  }
+
+  if (avoidedFlags.length > 0) {
+    const note = document.createElement("p");
+    note.className = "conversion-factor-note";
+    note.textContent = "This alternative route was selected to avoid factors flagged on the previous route.";
+    panel.appendChild(note);
+
+    avoidedFlags.forEach(flag => {
+      const row = document.createElement("div");
+      row.className = "conversion-factor-row conversion-factor-avoided";
+      const value = document.createElement("span");
+      value.className = "conversion-factor-value";
+      value.textContent = "Avoided factor × " + Number(flag.factorValue).toPrecision(6);
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "conversion-factor-action";
+      action.textContent = "Unflag factor";
+      action.addEventListener("click", () => {
+        setUnitConversionFactorFlag(flag, false);
+        sessionAvoidedFactors.set(step, avoidedFlags.filter(item => item.id !== flag.id));
+        refreshStepDerivations(activeProblem, relations, equations);
+      });
+      row.append(value, action);
+      panel.appendChild(row);
+    });
+
+  }
+  if (hasAlternateOverride) {
+    const restore = document.createElement("button");
+    restore.type = "button";
+    restore.className = "conversion-factor-restore";
+    restore.textContent = "Return to generated solution";
+    restore.addEventListener("click", () => {
+      sessionDerivationOverrides.delete(step);
+      sessionAvoidedFactors.delete(step);
+      refreshStepDerivations(activeProblem, relations, equations);
+    });
+    panel.appendChild(restore);
+  }
+
+  if (currentFlags.length > 0) {
+    const findAnother = document.createElement("button");
+    findAnother.type = "button";
+    findAnother.className = "conversion-factor-find";
+    findAnother.textContent = "Find another solution";
+    findAnother.addEventListener("click", () => {
+      const remembered = [...avoidedFlags, ...currentFlags]
+        .filter((flag, index, all) => all.findIndex(item => item.id === flag.id) === index);
+      const excludedValues = [...new Set(remembered.map(flag => flag.factorValue))];
+      const excludedEquations = [
+        context.equationId,
+        ...remembered.map(flag => flag.context.equationId)
+      ];
+      const alternative = findLearnerAvailableDerivation({
+        step,
+        knownVariables,
+        relations,
+        varsDb: activeProblem.varsDb,
+        system: activeProblem.system,
+        excludedConversionFactors: excludedValues,
+        excludedEquationIds: excludedEquations
+      });
+      panel.querySelector(".conversion-factor-status")?.remove();
+      if (!alternative) {
+        const status = document.createElement("p");
+        status.className = "conversion-factor-status";
+        status.setAttribute("role", "status");
+        status.textContent = "No available equation path avoids all flagged factors in this unit frame.";
+        panel.appendChild(status);
+        return;
+      }
+      sessionDerivationOverrides.set(step, alternative);
+      sessionAvoidedFactors.set(step, remembered);
+      refreshStepDerivations(activeProblem, relations, equations);
+    });
+    panel.appendChild(findAnother);
+  }
+
+  body.appendChild(panel);
+}
+
 function refreshStepDerivations(activeProblem, relations, equations = relations) {
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
   const answeredVars = new Set(
@@ -254,22 +424,24 @@ function refreshStepDerivations(activeProblem, relations, equations = relations)
   activeSteps.forEach((step, idx) => {
     const mathDiv = document.getElementById(`math-display-${idx}`);
     if (mathDiv) {
-      const learnerDerivation = findLearnerAvailableDerivation({
+      const learnerDerivation = sessionDerivationOverrides.get(step) || findLearnerAvailableDerivation({
         step,
         knownVariables,
         relations,
         varsDb: activeProblem.varsDb,
         system: activeProblem.system
       });
+      const selectedDerivation = learnerDerivation || step;
       const visibleEquationDerivation = getLearnerVisibleEquationDerivation(step, learnerDerivation);
       const body = mathDiv.parentElement;
       body?.querySelector(".equation-derivation")?.remove();
+      body?.querySelector(".conversion-factor-feedback")?.remove();
       if (visibleEquationDerivation && body) {
         const graph = renderEquationDerivation(visibleEquationDerivation, equations);
         if (graph) body.insertBefore(graph, mathDiv);
       }
-      mathDiv.innerHTML = buildAlignedDerivation(
-        learnerDerivation || step,
+      const derivationResult = buildAlignedDerivationWithAnalysis(
+        selectedDerivation,
         learnerSystem,
         activeProblem.allSteps,
         activeProblem.varsDb,
@@ -278,6 +450,19 @@ function refreshStepDerivations(activeProblem, relations, equations = relations)
         activeProblem.givens,
         userOverrides
       );
+      mathDiv.innerHTML = derivationResult.tex;
+      if (body) {
+        renderConversionFactorFeedback(
+          body,
+          derivationResult,
+          step,
+          activeProblem,
+          selectedDerivation,
+          relations,
+          knownVariables,
+          equations
+        );
+      }
     }
   });
 

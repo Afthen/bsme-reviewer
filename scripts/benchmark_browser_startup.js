@@ -217,8 +217,7 @@ async function measureInteractions(browser, device) {
     await client.send("Emulation.setCPUThrottlingRate", { rate: CPU_THROTTLE });
     await page.addInitScript(() => {
       localStorage.setItem("bsme.selectedTopicIds", JSON.stringify(["shafting_rigidity_deflection"]));
-      localStorage.setItem("bsme.studyTopicIds", JSON.stringify(["shafting_rigidity_deflection"]));
-      localStorage.setItem("bsme.appMode", "study");
+      localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(["problem"]));
     });
     await page.goto(URL, { waitUntil: "load", timeout: 60000 });
     await page.waitForFunction(
@@ -242,15 +241,32 @@ async function measureInteractions(browser, device) {
       return Number((await page.evaluate(startTime => performance.now() - startTime, start)).toFixed(2));
     };
 
+    await page.locator("#sidebar-drawer").evaluate(drawer => {
+      if (window.matchMedia("(min-width: 769px)").matches) drawer.classList.remove("collapsed");
+      else drawer.classList.add("open");
+    });
+    await page.locator("#study-session-setup .study-start").waitFor({ state: "visible", timeout: 60000 });
     const problemModeGenerationMs = await measure(
-      () => page.locator('#app-mode-switch [data-mode="problems"]').click(),
+      () => page.locator("#study-session-setup .study-start").click(),
       () => page.waitForFunction(
         () => document.querySelectorAll("#p-solution-flow .solution-item").length > 0 &&
-          Boolean(document.querySelector("#p-title")?.textContent.trim()),
+          Boolean(document.querySelector("#p-title")?.textContent.trim()) &&
+          document.querySelector("#study-session-bar")?.hidden === false,
         null,
         { timeout: 60000 }
       )
     );
+
+    await page.locator("#btn-close-sidebar").click();
+    await page.waitForFunction(() => {
+      const drawer = document.getElementById("sidebar-drawer");
+      if (!drawer) return true;
+      if (window.matchMedia("(min-width: 769px)").matches) {
+        return drawer.classList.contains("collapsed");
+      }
+      return !drawer.classList.contains("open");
+    }, null, { timeout: 5000 });
+    await page.waitForTimeout(250);
 
     const answerInput = page.locator("#p-solution-flow .step-ans-input").first();
     await answerInput.fill("1e100");
@@ -288,30 +304,7 @@ async function measureInteractions(browser, device) {
       )
     );
 
-    const previousStatement = await page.locator("#p-statement").innerText();
-    const problemRegenerationMs = await measure(
-      () => page.locator("#btn-generate-next").click(),
-      () => page.waitForFunction(
-        previous => document.querySelector("#p-statement")?.innerText !== previous,
-        previousStatement,
-        { timeout: 60000 }
-      )
-    );
-
-    await page.locator('#app-mode-switch [data-mode="study"]').click();
-    await page.locator("#view-study .study-start").waitFor({ state: "visible", timeout: 60000 });
-    await page.locator('#view-study [data-recipe="problem-focus"]').click();
-    const statementBeforeStudy = await page.locator("#p-statement").innerText();
-    const studySessionStartMs = await measure(
-      () => page.locator("#view-study .study-start").click(),
-      () => page.waitForFunction(
-        previous => document.querySelectorAll("#p-solution-flow .solution-item").length > 0 &&
-          document.querySelector("#study-session-bar")?.hidden === false &&
-          document.querySelector("#p-statement")?.innerText !== previous,
-        statementBeforeStudy,
-        { timeout: 60000 }
-      )
-    );
+    const studySessionStartMs = problemModeGenerationMs;
     const studySkipTransitionMs = await measure(
       () => page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click(),
       () => page.waitForFunction(
@@ -327,11 +320,10 @@ async function measureInteractions(browser, device) {
     }
     runs.push({
       iteration: iteration + 1,
-      problem_mode_generation_ms: problemModeGenerationMs,
+      study_problem_activity_start_ms: problemModeGenerationMs,
       answer_submission_feedback_ms: answerSubmissionMs,
       solution_reveal_ms: solutionRevealMs,
       solution_collapse_ms: solutionCollapseMs,
-      problem_regeneration_ms: problemRegenerationMs,
       study_session_start_ms: studySessionStartMs,
       study_skip_transition_ms: studySkipTransitionMs,
       long_task_count: longTasks.length,
@@ -342,11 +334,10 @@ async function measureInteractions(browser, device) {
   }
 
   const metricKeys = [
-    "problem_mode_generation_ms",
+    "study_problem_activity_start_ms",
     "answer_submission_feedback_ms",
     "solution_reveal_ms",
     "solution_collapse_ms",
-    "problem_regeneration_ms",
     "study_session_start_ms",
     "study_skip_transition_ms",
     "long_task_total_ms",
