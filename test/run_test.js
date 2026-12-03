@@ -1723,7 +1723,7 @@ describe("Conversion-factor metadata for learner feedback", () => {
       result.conversionScalars.some(value => Math.abs(value - 1000) < 1e-9),
       "the rendered mm-to-m target-frame factor must be visible to factor feedback"
     );
-    assert.match(result.tex, /1000/);
+    assert.match(result.tex, /1\{,\}000/);
     assertDerivationMatchesAnswer(result.tex, 1.234, "required_unit_output_scale_metadata", varsDb, "m");
   });
 });
