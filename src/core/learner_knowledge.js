@@ -5,7 +5,7 @@
  * steps may be numerically substituted into an instructional derivation.
  */
 import { isolateVariable } from "../cas/algebra.js";
-import { solveUnitAlgebra } from "../cas/units/index.js";
+import { buildAlignedDerivationWithAnalysis } from "./derivation.js";
 
 function activeRelation(relation, system) {
   if (!relation) return null;
@@ -46,23 +46,34 @@ export function findLearnerAvailableDerivation({
       const isolated = isolateVariable(baseFormula, step.targetVar, varsDb);
       if (!isolated.success) return null;
 
+      const candidate = {
+        id: relation.id,
+        eqId: relation.id,
+        masteryId: relation.masteryId || relation.id,
+        targetVar: step.targetVar,
+        expectedVal: step.expectedVal,
+        baseFormula,
+        canonicalTex: variant.canonicalTex || relation.canonicalTex || baseFormula,
+        rhsExpr: isolated.isolatedRhs,
+        equationTex: isolated.texEquation,
+        requiredUnits: variant.requiredUnits || relation.requiredUnits || null,
+        nodes,
+        derivation: variant.derivation || relation.derivation || null,
+        _usesOriginalEquation: relation.id === (step.eqId || step.id)
+      };
       let conversionScalars = [];
       if (excludedConversionFactors.length > 0) {
-        const canonicalTarget = step.targetVar;
-        const targetUnit = system._u?.[canonicalTarget] || varsDb[canonicalTarget]?.unit || "";
         try {
-          const analysis = solveUnitAlgebra(
-            isolated.isolatedRhs,
+          conversionScalars = buildAlignedDerivationWithAnalysis(
+            candidate,
             system,
-            step.targetVar,
-            targetUnit,
+            [],
             varsDb,
-            variant.requiredUnits || relation.requiredUnits || null
-          );
-          conversionScalars = analysis.conversionScalars || [];
+            relations
+          ).conversionScalars || [];
         } catch {
-          // An alternative is only acceptable when the unit engine can prove
-          // it avoids each factor the learner explicitly flagged.
+          // An alternative is only acceptable when the same renderer used by
+          // the visible derivation can prove it avoids each explicitly flagged factor.
           return null;
         }
         const usesExcludedFactor = conversionScalars.some(value =>
@@ -74,6 +85,9 @@ export function findLearnerAvailableDerivation({
         if (usesExcludedFactor) return null;
       }
       return {
+        ...candidate,
+        conversionScalars
+      };
         id: relation.id,
         eqId: relation.id,
         masteryId: relation.masteryId || relation.id,
