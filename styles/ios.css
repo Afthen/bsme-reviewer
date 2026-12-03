@@ -751,3 +751,187 @@ button, select, input, textarea { touch-action: manipulation; }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Final component normalization from desktop/mobile screenshot review. */
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+}
+.solution-item {
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--ios-separator);
+  border-radius: 0;
+  background: var(--ios-surface);
+  box-shadow: none;
+}
+.solution-item:last-child { border-bottom: 0; }
+.solution-item.open { border-color: var(--ios-separator); }
+.solution-summary {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.solution-item.open .solution-summary { background: var(--ios-surface-secondary); }
+.solution-body { border: 0; border-radius: 0; }
+.solution-math-display {
+  border: 0;
+  border-radius: 10px;
+  background: var(--ios-surface-secondary);
+}
+.mcq-setup-card, .mcq-summary-card {
+  padding: clamp(16px, 2.5vw, 24px);
+}
+.mcq-setup-section {
+  padding-top: 14px;
+  border-top: 1px solid var(--ios-separator);
+}
+.mcq-setup-label, .mcq-setup-section-head {
+  color: var(--ios-secondary-label);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.mcq-set-pill-row {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--ios-separator);
+}
+.mcq-count-pill {
+  min-height: 34px;
+  padding: 6px 13px;
+}
+.mcq-timer-input { width: 100%; }
+.mcq-exam-item {
+  padding: 12px;
+  border-radius: 12px;
+}
+.mcq-exam-list .mcq-option-btn {
+  min-height: 42px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+}
+.mcq-exam-list .mcq-option-btn.selected {
+  background: var(--ios-accent, var(--accent-surface));
+  color: var(--ios-blue);
+}
+.mcq-score-pill, .mcq-mode-badge, .mcq-timer-pill {
+  border: 0;
+  border-radius: 16px;
+  background: var(--ios-fill-tertiary);
+  color: var(--ios-secondary-label);
+  font-weight: 650;
+}
+.mcq-option-key {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ios-fill);
+  color: var(--ios-secondary-label);
+}
+.mcq-option-btn.selected .mcq-option-key {
+  background: var(--ios-blue);
+  color: #fff;
+}
+.mcq-option-btn.correct .mcq-option-key {
+  background: var(--ios-green);
+  color: #fff;
+}
+.mcq-option-btn.wrong .mcq-option-key {
+  background: var(--ios-red);
+  color: #fff;
+}
+.topic-mastery-node {
+  border: 0;
+  border-radius: 10px;
+}
+.topic-mastery-children {
+  margin-left: 12px;
+  padding-left: 8px;
+  border-left: 1px solid var(--ios-separator);
+}
+.topic-mastery-footer, .topic-mastery-actions {
+  border-color: var(--ios-separator);
+}
+#weight-bars-el {
+  padding: 10px;
+  border: 1px solid var(--ios-separator);
+  border-radius: 13px;
+  background: var(--ios-surface);
+}
+.problem-statement-table, .topic-reference-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.problem-statement-table th, .topic-reference-table th {
+  background: var(--ios-surface-secondary);
+  color: var(--ios-secondary-label);
+  font-weight: 650;
+}
+input[type="checkbox"]:not(.topic-mastery-checkbox) {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  place-content: center;
+  margin: 0;
+  border: 1.5px solid var(--ios-gray);
+  border-radius: 6px;
+  background: var(--ios-surface);
+  vertical-align: middle;
+  cursor: pointer;
+}
+input[type="checkbox"]:not(.topic-mastery-checkbox):checked {
+  border-color: var(--ios-blue);
+  background: var(--ios-blue);
+}
+input[type="checkbox"]:not(.topic-mastery-checkbox):checked::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+input[type="checkbox"]:not(.topic-mastery-checkbox):indeterminate {
+  border-color: var(--ios-gray);
+  background: var(--ios-gray);
+}
+input[type="checkbox"]:not(.topic-mastery-checkbox):indeterminate::after {
+  content: "";
+  width: 9px;
+  height: 2px;
+  background: #fff;
+}
+dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+}
+@media (max-width: 600px) {
+  dialog {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: min(88dvh, 820px);
+    margin: 0;
+    border-radius: 20px 20px 0 0;
+    border-bottom: 0;
+    animation: ios-sheet-in 220ms cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes ios-sheet-in {
+    from { opacity: .6; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
