@@ -94,7 +94,7 @@ test("composite force/area result frame is reanalyzed before boxing", () => {
   const step = {
     targetVar: "sigma",
     baseFormula: "sigma = F / A",
-    canonicalTex: "\\\\sigma = \\\\frac{F}{A}",
+    canonicalTex: "\\sigma = \\frac{F}{A}",
     rhsExpr: "F / A",
     expectedVal: 500
   };
@@ -122,7 +122,7 @@ test("thermal expansion coefficient result frame preserves the temperature inter
   const step = {
     targetVar: "alpha_1",
     baseFormula: "alpha_1 = delta_th / (L * dT)",
-    canonicalTex: "\\\\alpha_1 = \\\\frac{\\\\delta_{th}}{L\\\\Delta T}",
+    canonicalTex: "\\alpha_1 = \\frac{\\delta_{th}}{L\\Delta T}",
     rhsExpr: "delta_th / (L * dT)",
     expectedVal: 6.5
   };
@@ -148,7 +148,7 @@ test("specific fuel consumption result frame retains the hour/energy conversion"
   const step = {
     targetVar: "bsfc",
     baseFormula: "bsfc = m_f / BP",
-    canonicalTex: "bsfc = \\\\frac{\\\\dot{m}_f}{BP}",
+    canonicalTex: "bsfc = \\frac{\\dot{m}_f}{BP}",
     rhsExpr: "m_f / BP",
     expectedVal: 0.194805
   };
