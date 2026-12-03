@@ -12,6 +12,8 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import { Worker } from "node:worker_threads";
 import { TOPIC_MANIFEST, loadTopics } from "../src/topics/index.js";
+import { DIMENSION_TOKEN_PALETTES } from "../src/core/unit_sampler.js";
+import { DIMENSIONS } from "../src/core/dimensions.js";
 import { buildAtomicMatrixWorkItems, runAtomicMatrixForWorkItems } from "./matrix_worker.js";
 import {
   estimateMatrixWorkItemWeight,
@@ -31,6 +33,24 @@ function runWorker(workItems) {
     });
   });
 }
+
+test("specialized capacity and legacy area units stay picker-only until topic-specific sampling rules exist", () => {
+  const has = (system, dimension, unit) =>
+    (DIMENSION_TOKEN_PALETTES[system]?.[dimension] || []).some(entry => entry.unit === unit);
+
+  assert.equal(has("SI", DIMENSIONS.AREA, "ha"), false);
+  assert.equal(has("US", DIMENSIONS.AREA, "acre"), false);
+  assert.equal(has("US", DIMENSIONS.LENGTH, "mi"), false);
+  assert.equal(has("US", DIMENSIONS.LENGTH, "nmi"), false);
+  assert.equal(has("US", DIMENSIONS.LENGTH, "ftUS"), false);
+  assert.equal(has("US", DIMENSIONS.VOLUME, "gal"), false);
+  assert.equal(has("US", DIMENSIONS.VOLUME, "bbl"), false);
+  assert.equal(has("US", DIMENSIONS.VOLUME, "imp_gal"), false);
+
+  // Existing generic engineering sampler forms remain available.
+  assert.equal(has("US", DIMENSIONS.VOLUME, "qt"), true);
+  assert.equal(has("US", DIMENSIONS.VOLUME, "ft^3"), true);
+});
 
 test("Derivation matrix: pairwise step coverage and seeded problem-generator invariants", async () => {
   const filter = process.env.MATRIX_TOPIC?.trim();
