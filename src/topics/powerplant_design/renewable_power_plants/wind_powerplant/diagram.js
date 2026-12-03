@@ -41,7 +41,7 @@ export function createWindPowerSpatialModel(system = {}) {
     { id: "generator-shaft-output", type: "point", x: 12.5, y: 4.5 },
     { id: "grid", type: "point", x: 16.5, y: 4.5 },
 
-    { id: "rotor-label", type: "point", x: 3.4, y: 7 },
+    { id: "rotor-label", type: "point", x: 3.4, y: 7.35 },
     { id: "nacelle-label", type: "point", x: 7.6, y: 5.65 },
     { id: "generator-label", type: "point", x: 11.5, y: 5.65 },
     { id: "grid-label", type: "point", x: 16.5, y: 4.5 },
@@ -74,10 +74,10 @@ export function createWindPowerSpatialModel(system = {}) {
       { id: "electric-export", type: "arrow", from: "generator-shaft-output", to: "grid", className: "spatial-flow-power spatial-electrical-export" },
 
       { id: "wind-name", type: "label", at: "wind-label", offset: [-0.2, -0.3], text: "Wind", anchor: "start" },
-      { id: "rotor-name", type: "label", at: "rotor-label", offset: [0, -0.35], text: "Rotor", anchor: "middle" },
+      { id: "rotor-name", type: "label", at: "rotor-label", offset: [0, 0], text: "Rotor", anchor: "middle" },
       { id: "nacelle-name", type: "label", at: "nacelle-label", offset: [0, 0], text: "Drivetrain", anchor: "middle", fontSize: 12 },
       { id: "generator-name", type: "label", at: "generator-label", offset: [0, 0], text: "Generator", anchor: "middle", fontSize: 12 },
-      { id: "grid-name", type: "label", at: "grid-label", offset: [0, -0.35], text: "Grid", anchor: "end" }
+      { id: "grid-name", type: "label", at: "grid-label", offset: [0, -0.8], text: "Grid", anchor: "end" }
     ],
     note: "Conceptual wind-energy conversion topology. Three wind streams enter the rotor in parallel. The rotor plane is separated from the nacelle and connected to the drivetrain by a visible low-speed shaft; a centered mechanical transfer drives the separate generator, which exports electricity to the grid. Equipment glyph proportions are schematic and not to scale."
   });
