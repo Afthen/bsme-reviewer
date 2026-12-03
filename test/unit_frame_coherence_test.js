@@ -15,6 +15,7 @@ import { weightedCandidateOrder } from "../src/core/unit_sampler.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { buildAlignedDerivationWithAnalysis } from "../src/core/derivation.js";
 import { validateDerivationLatex, assertDerivationMatchesAnswer } from "./latex_oracle.js";
+import { convertUnitValue } from "../src/cas/units/definitions.js";
 
 const DERIV_CASES = [
   { topic: "shafting_static_combined_strength", sys: "SI", rel: "eq_shaft_stat_zp_de_sizing", target: "S_y",
@@ -231,5 +232,20 @@ x &= \boxed{10}
       derivation, 10, "oracle-preparation-without-post-conversion", {}, null, false
     ));
   });
+});
+
+test("registered compound result frames convert finite values", () => {
+  const cases = [
+    [500, "psi", "klb_f/(in^2)", DIMENSIONS.PRESSURE, 0.5],
+    [6.5, "uin/(in*Δ°F)", "in/(in*Δ°F)", DIMENSIONS.THERMAL_EXPANSION, 0.0000065],
+    [0.194805, "kg/kWh", "kg/(s*kW)", DIMENSIONS.SPECIFIC_CONSUMPTION, 0.0000541125],
+    [28945.6, "lb_f", "klb_f", DIMENSIONS.FORCE, 28.9456]
+  ];
+  for (const [value, fromUnit, toUnit, dimension, expected] of cases) {
+    const actual = convertUnitValue(value, fromUnit, toUnit, dimension);
+    assert.ok(Number.isFinite(actual), \`Non-finite conversion: ${fromUnit} -> ${toUnit}\`);
+    assert.ok(Math.abs(actual - expected) <= Math.max(Math.abs(expected) * 1e-10, 1e-12),
+      \`Unexpected conversion ${fromUnit} -> ${toUnit}: ${actual} vs ${expected}\`);
+  }
 });
 
