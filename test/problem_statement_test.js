@@ -10,6 +10,7 @@ import {
 } from "../src/core/problem_statement.js";
 import { createSolarPvVarsDb } from "../src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js";
 import { validateStatementLatex } from "./latex_oracle.js";
+import { DIMENSIONS } from "../src/core/dimensions.js";
 
 test("indexed topic collections compose into accessible tables without topic-specific markup", () => {
   const varsDb = createSolarPvVarsDb(2);
@@ -303,6 +304,7 @@ test("statement collections use semantic row labels when supplied", () => {
     peak: {
       name: "Feeder peak",
       symbol: "P",
+      dimension: DIMENSIONS.POWER,
       unit: "kW",
       statementCollection: {
         id: "demand", index: 1, rowName: "Feeder A-1",
@@ -313,6 +315,7 @@ test("statement collections use semantic row labels when supplied", () => {
     sum: {
       name: "Feeder sum",
       symbol: "P_{sum}",
+      dimension: DIMENSIONS.POWER,
       unit: "kW",
       statementCollection: {
         id: "demand", index: 1, rowName: "Feeder A-1",
