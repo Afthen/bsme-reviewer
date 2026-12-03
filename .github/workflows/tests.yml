@@ -97,6 +97,12 @@ jobs:
               src/ui/sidebar_view.js|index.html|styles/*)
                 selected["test/sidebar_view_test.js"]=1
                 selected["test/topic_mastery_tree_test.js"]=1 ;;
+              src/vendor/iapws-if97/**|src/core/steam_properties/*)
+                selected["test/steam_properties_test.js"]=1
+                selected["test/powerplant_design_topics_test.js"]=1 ;;
+              src/topics/powerplant_design/steam_power_plants/rankine_cycle/*)
+                selected["test/powerplant_design_topics_test.js"]=1
+                selected["test/topic_system_contract_test.js"]=1 ;;
               src/core/topic_system_projection.js|src/topics/*/system.js|test/validator.js|test/topic_system_contract_test.js)
                 selected["test/topic_system_contract_test.js"]=1 ;;
               # MCQ assertions are exported as a helper and executed by run_test.js.

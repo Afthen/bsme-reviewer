@@ -10,6 +10,11 @@
   "project": [
     "src/**/*.js"
   ],
-  "ignoreDependencies": ["playwright"],
-  "ignoreExportsUsedInFile": true
+  "ignoreDependencies": [
+    "playwright"
+  ],
+  "ignoreExportsUsedInFile": true,
+  "ignore": [
+    "src/vendor/iapws-if97/**"
+  ]
 }

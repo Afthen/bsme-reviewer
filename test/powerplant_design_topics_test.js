@@ -29,7 +29,8 @@ const IDS = [
   "powerplant_design_energy_balance",
   "powerplant_design_solar_photovoltaic",
   "powerplant_design_flat_plate_solar_collector",
-  "powerplant_design_wind_powerplant"
+  "powerplant_design_wind_powerplant",
+  "powerplant_design_rankine_cycle"
 ];
 
 
@@ -967,4 +968,80 @@ test("Wind power density is semantically distinct from solar irradiance but uses
     assert.equal(parsed.dimMap.L ?? 0, 0);
     assert.equal(system === "SI" ? unit.includes("/m^2") : unit.includes("ft^2"), true);
   }
+});
+
+
+test("Ideal simple Rankine cycle resolves four coherent IF97 states and closes its energy balances", async () => {
+  const topic = await loadTopic("powerplant_design_rankine_cycle");
+  const state = topic.createSystem({ sys: "SI" });
+
+  assert.equal(state.p_cond, 0.008);
+  assert.equal(state.p_boiler, 8);
+  assert.equal(state.x1, 0);
+  assert.ok(state.x4 > 0 && state.x4 < 1);
+  assert.ok(state.T1 < state.T2);
+  assert.ok(state.T2 < state.T3);
+  assert.ok(state.h1 < state.h2);
+  assert.ok(state.h2 < state.h3);
+  assert.ok(state.h4 > state.h1);
+
+  assert.ok(Math.abs(state.s2 - state.s1) < 1e-9, "ideal pump is isentropic");
+  assert.ok(Math.abs(state.s4 - state.s3) < 1e-9, "ideal turbine is isentropic");
+
+  assert.ok(state.w_pump > 0);
+  assert.ok(state.q_boiler > 0);
+  assert.ok(state.w_turbine > state.w_pump);
+  assert.ok(state.q_condenser > 0);
+  assert.ok(state.w_net > 0);
+  assert.ok(state.eta_th > 0 && state.eta_th < 1);
+
+  const closure = state.q_boiler - state.w_net - state.q_condenser;
+  assert.ok(Math.abs(closure) < 1e-8 * Math.max(1, state.q_boiler));
+  assert.equal(state.eta_p_is, 1);
+  assert.equal(state.eta_t_is, 1);
+});
+
+test("Ideal simple Rankine cycle projects the same physical states into SI and US units", async () => {
+  const topic = await loadTopic("powerplant_design_rankine_cycle");
+  const si = topic.createSystem({ sys: "SI" });
+  const us = topic.createSystem({ sys: "US" });
+
+  assert.equal(us._u.p_boiler, "psi");
+  assert.equal(us._u.T3, "°F");
+  assert.equal(us._u.h3, "Btu/lb_m");
+  assert.equal(us._u.s3, "Btu/(lb_m*Δ°R)");
+  assert.ok(Math.abs(convertUnitValue(us.p_boiler, "psi", "MPa", DIMENSIONS.PRESSURE) - si.p_boiler) < 1e-10);
+  assert.ok(Math.abs(convertUnitValue(us.T3, "°F", "K", DIMENSIONS.TEMPERATURE) - si.T3) < 1e-10);
+  assert.ok(Math.abs(convertUnitValue(us.h3, "Btu/lb_m", "kJ/kg", DIMENSIONS.SPECIFIC_ENERGY) - si.h3) < 1e-8);
+  assert.ok(Math.abs(convertUnitValue(
+    us.s3,
+    "Btu/(lb_m*Δ°R)",
+    "kJ/(kg*ΔK)",
+    DIMENSIONS.SPECIFIC_HEAT_CAPACITY
+  ) - si.s3) < 1e-8);
+  assert.ok(Math.abs(us.eta_th - si.eta_th) < 1e-12);
+  assert.ok(Math.abs(us.x4 - si.x4) < 1e-12);
+});
+
+test("Ideal simple Rankine cycle rejects operating points outside its tested subcritical envelope", async () => {
+  const topic = await loadTopic("powerplant_design_rankine_cycle");
+  assert.throws(() => topic.createSystem({ inputs: { p_cond: 0.03 } }), /Condenser pressure/);
+  assert.throws(() => topic.createSystem({ inputs: { p_boiler: 12 } }), /Boiler pressure/);
+  assert.throws(() => topic.createSystem({ inputs: { T3: 650 } }), /Boiler outlet temperature/);
+});
+
+test("Rankine relations provide the component energy balances and ideal entropy constraints", async () => {
+  const topic = await loadTopic("powerplant_design_rankine_cycle");
+  const formulas = new Set(topic.equations.map(equation => equation.baseFormula));
+  for (const formula of [
+    "s2 = s1",
+    "w_pump = h2 - h1",
+    "q_boiler = h3 - h2",
+    "s4 = s3",
+    "w_turbine = h3 - h4",
+    "q_condenser = h4 - h1",
+    "w_net = w_turbine - w_pump",
+    "eta_th = w_net / q_boiler",
+    "q_boiler = w_net + q_condenser"
+  ]) assert.ok(formulas.has(formula), formula);
 });
