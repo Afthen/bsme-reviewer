@@ -6,12 +6,7 @@
 import { createSpatialModel } from "../../../../core/spatial_model.js";
 
 export function createCombustionSpatialModel(system = {}) {
-  const flow = key => Number.isFinite(system[key])
-    ? `${system[key].toFixed(4)} ${system._u?.[key] || ""}`.trim()
-    : null;
-  const productRows = [
-    ["n_CO2","CO₂"],["n_H2O","H₂O"],["n_SO2","SO₂"],["n_N2_act","N₂"],["n_O2_ex","Excess O₂"]
-  ];
+  const productRows = ["CO₂","H₂O","SO₂","N₂","O₂"];
   const points=[
     {id:"fuel-in",type:"point",x:0,y:3.5},
     {id:"air-in",type:"point",x:0,y:0.8},
@@ -41,16 +36,16 @@ export function createCombustionSpatialModel(system = {}) {
       {id:"fuel-flow",type:"arrow",from:"fuel-in",to:"chamber-left-bottom",className:"spatial-flow-fuel"},
       {id:"air-flow",type:"arrow",from:"air-in",to:"chamber-left-top",className:"spatial-flow-air"},
       {id:"products-flow",type:"arrow",from:"chamber-right-top",to:"products-out",className:"spatial-flow-gas"},
-      {id:"fuel-name",type:"label",at:"fuel-label",offset:[-0.2,0.35],text:flow("m_f")?"Fuel · "+flow("m_f"):"Fuel",anchor:"start"},
-      {id:"air-name",type:"label",at:"air-label",offset:[-0.2,-0.35],text:flow("m_air")?"Actual air · "+flow("m_air"):"Actual combustion air",anchor:"start"},
-      ...productRows.map(([key,name],index)=>({
+      {id:"fuel-name",type:"label",at:"fuel-label",offset:[-0.2,0.35],text:"Fuel",anchor:"start"},
+      {id:"air-name",type:"label",at:"air-label",offset:[-0.2,-0.35],text:"Air",anchor:"start"},
+      ...productRows.map((name,index)=>({
         id:"product-"+["co2","h2o","so2","n2","o2"][index]+"-name",
         type:"label",
         at:["product-co2-label","product-h2o-label","product-so2-label","product-n2-label","product-o2-label"][index],
         offset:[0,0],
-        text:flow(key)?name+" · "+flow(key):name,
+        text:name,
         anchor:"end",
-        fontSize:11
+        fontSize:10
       })),
       {id:"combustor-name",type:"label",at:"chamber-center",offset:[0,0],text:"Combustor",anchor:"middle",fontSize:10}
     ],
