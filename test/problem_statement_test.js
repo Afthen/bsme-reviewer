@@ -1,0 +1,299 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  buildProblemStatement,
+  buildProblemStatementDocument,
+  composeProblemStatementBlocks,
+  renderProblemStatementDocument,
+  registerProblemStatementBlockRenderer,
+  registerProblemStatementInlineRenderer
+} from "../src/core/problem_statement.js";
+import { createSolarPvVarsDb } from "../src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js";
+import { validateStatementLatex } from "./latex_oracle.js";
+
+test("indexed topic collections compose into accessible tables without topic-specific markup", () => {
+  const varsDb = createSolarPvVarsDb(2);
+  const system = {
+    G_1: 0.42,
+    G_2: 0.81,
+    P_dc_1: 20,
+    P_dc_2: 40,
+    A_array: 120,
+    E_gen: 18.5,
+    _u: { G_1: "kW/m^2", G_2: "kW/m^2", P_dc_1: "kW", P_dc_2: "kW", A_array: "m^2", E_gen: "kWh" }
+  };
+  const document = buildProblemStatementDocument(
+    ["G_1", "P_dc_1", "A_array", "G_2", "P_dc_2"],
+    ["E_gen"],
+    system,
+    varsDb,
+    { noun: "grid-connected photovoltaic array" }
+  );
+  const table = document.find(block => block.type === "table");
+  assert.ok(table, "collection givens should create a table block");
+  assert.equal(table.caption, "Solar photovoltaic operating profile");
+  assert.deepEqual(table.columns.map(column => column.label), [
+    "Sample", "Plane-of-array irradiance", "PV DC power"
+  ]);
+  assert.deepEqual(table.rows.map(row => row.cells[0].text), ["1", "2"]);
+  assert.equal(table.rows.length, 2);
+  assert.equal(table.rows[0].cells.length, 3);
+  assert.equal(table.columns[0].rowHeader, true);
+
+  const html = renderProblemStatementDocument(document);
+  assert.match(html, /<table>/);
+  assert.match(html, /<caption>Solar photovoltaic operating profile<\/caption>/);
+  assert.match(html, /<th scope="row">1<\/th>/);
+  assert.match(html, /interactive-unit/);
+  assert.match(html, /Array Collection Area/);
+  assert.match(html, /Determine:/);
+});
+
+test("the statement document renderer preserves arbitrary block order", () => {
+  const html = renderProblemStatementDocument([
+    { type: "paragraph", content: [{ type: "text", text: "Opening context" }] },
+    {
+      type: "table",
+      columns: [{ label: "Item" }, { label: "Value" }],
+      rows: [{ cells: [{ text: "A" }, { text: "12" }] }]
+    },
+    { type: "paragraph", content: [{ type: "text", text: "Closing instruction" }] }
+  ]);
+  assert.ok(html.indexOf("Opening context") < html.indexOf("<table>"));
+  assert.ok(html.indexOf("<table>") < html.indexOf("Closing instruction"));
+});
+
+test("the composer can place data blocks at different valid positions", () => {
+  const opening = { type: "paragraph", text: "Opening" };
+  const facts = { type: "paragraph", text: "Scalar facts" };
+  const table = {
+    type: "table",
+    columns: [{ label: "Index" }],
+    rows: [{ cells: [{ text: "1" }] }]
+  };
+  const closing = { type: "paragraph", text: "Determine" };
+
+  const beforeFacts = composeProblemStatementBlocks(opening, [facts, table], closing, () => 0);
+  const afterFacts = composeProblemStatementBlocks(opening, [facts, table], closing, () => 0.999999);
+  assert.deepEqual(beforeFacts, [opening, table, facts, closing]);
+  assert.deepEqual(afterFacts, [opening, facts, table, closing]);
+  assert.throws(
+    () => composeProblemStatementBlocks(opening, [table], closing, () => 1),
+    /interval \[0, 1\)/
+  );
+});
+
+test("topic-specific composition must return semantic blocks rather than an HTML string", () => {
+  const topicConfig = {
+    statementComposer: (_givens, _goals, _system, _varsDb, compose) => compose(
+      { type: "paragraph", content: [{ type: "text", text: "Context" }] },
+      [{
+        type: "table",
+        columns: [{ label: "Sample" }],
+        rows: [{ cells: [{ text: "1" }] }]
+      }],
+      { type: "paragraph", content: [{ type: "text", text: "Task" }] },
+      () => 0
+    )
+  };
+  const document = buildProblemStatementDocument([], [], {}, {}, topicConfig);
+  assert.deepEqual(document.map(block => block.type), ["paragraph", "table", "paragraph"]);
+  assert.throws(
+    () => buildProblemStatementDocument([], [], {}, {}, { statementComposer: () => "<p>raw HTML</p>" }),
+    /ordered semantic block array/
+  );
+});
+
+test("plain inline text is escaped before it reaches the generated statement", () => {
+  const html = renderProblemStatementDocument([{
+    type: "paragraph",
+    content: [{ type: "text", text: "<script>alert(1)</script>" }]
+  }]);
+  assert.match(html, /&lt;script&gt;/);
+  assert.doesNotMatch(html, /<script>/);
+});
+
+test("collection metadata is consistent across indexed PV profile series", () => {
+  const varsDb = createSolarPvVarsDb(3);
+  const series = ["G_", "P_dc_", "P_ac_unclipped_", "f_clip_", "P_ac_"];
+  for (let index = 1; index <= 4; index++) {
+    const entries = series.map(prefix => varsDb[prefix + index]);
+    assert.ok(entries.every(entry =>
+      entry.statementCollection?.id === "solar-pv-operating-profile" &&
+      entry.statementCollection.index === index
+    ));
+    assert.equal(new Set(entries.map(entry => entry.statementCollection.columnId)).size, series.length);
+  }
+});
+
+test("statement renderer extensions are registered by semantic block type", () => {
+  const unregister = registerProblemStatementBlockRenderer(
+    "test-note",
+    block => "<aside>" + String(block.text) + "</aside>"
+  );
+  try {
+    assert.equal(renderProblemStatementDocument([{ type: "test-note", text: "Extra context" }]),
+      "<aside>Extra context</aside>");
+  } finally {
+    unregister();
+  }
+  assert.throws(
+    () => renderProblemStatementDocument([{ type: "unregistered" }]),
+    /No problem statement renderer/
+  );
+});
+
+test("table blocks reject incomplete structures instead of silently rendering broken markup", () => {
+  assert.throws(
+    () => renderProblemStatementDocument([{ type: "table", columns: [], rows: [] }]),
+    /requires at least one column and one row/
+  );
+});
+
+test("buildProblemStatement remains the single rendered entry point for ordinary callers", () => {
+  const varsDb = {
+    x: { name: "Length", symbol: "L", dimension: "Length", unit: "m" },
+    y: { name: "Area", symbol: "A", dimension: "Area", unit: "m^2" },
+    z: { name: "Volume", symbol: "V", dimension: "Volume", unit: "m^3" }
+  };
+  const html = buildProblemStatement(
+    ["x"],
+    ["y", "z"],
+    { x: 3, y: 9, z: 27, _u: { x: "m", y: "m^2", z: "m^3" } },
+    varsDb,
+    { noun: "test system" }
+  );
+  assert.match(html, /test system/);
+  assert.match(html, /Determine:/);
+  assert.match(html, / and /);
+  assert.doesNotMatch(html, /<table>/);
+});
+
+test("inline statement renderer extensions are registered by semantic segment type", () => {
+  const unregister = registerProblemStatementInlineRenderer(
+    "test-inline",
+    segment => "<mark>" + String(segment.text) + "</mark>"
+  );
+  try {
+    const html = renderProblemStatementDocument([{
+      type: "paragraph",
+      content: [{ type: "test-inline", text: "Inline extension" }]
+    }]);
+    assert.match(html, /<mark>Inline extension<\/mark>/);
+  } finally {
+    unregister();
+  }
+});
+
+test("collection rows are ordered numerically rather than lexicographically", () => {
+  const varsDb = createSolarPvVarsDb(10);
+  const indexes = [1, 10, 11, 2, 3, 4, 5, 6, 7, 8, 9];
+  const givens = indexes.map(index => "G_" + index);
+  const system = { _u: {} };
+  givens.forEach((variable, index) => {
+    system[variable] = 0.1 + index;
+    system._u[variable] = "kW/m^2";
+  });
+  const document = buildProblemStatementDocument(givens, [], system, varsDb);
+  const table = document.find(block => block.type === "table");
+  assert.deepEqual(
+    table.rows.map(row => row.cells[0].text),
+    Array.from({ length: 11 }, (_, index) => String(index + 1))
+  );
+});
+
+test("collection metadata rejects inconsistent definitions and duplicate cells", () => {
+  const varsDb = createSolarPvVarsDb(1);
+  const system = {
+    G_1: 0.4,
+    P_dc_1: 20,
+    _u: { G_1: "kW/m^2", P_dc_1: "kW" }
+  };
+  const inconsistent = {
+    ...varsDb,
+    P_dc_1: {
+      ...varsDb.P_dc_1,
+      statementCollection: {
+        ...varsDb.P_dc_1.statementCollection,
+        title: "Different collection"
+      }
+    }
+  };
+  const incomplete = {
+    ...varsDb,
+    G_1: {
+      ...varsDb.G_1,
+      statementCollection: {
+        ...varsDb.G_1.statementCollection,
+        index: -1
+      }
+    }
+  };
+
+  assert.throws(
+    () => buildProblemStatementDocument(["G_1", "P_dc_1"], [], system, inconsistent),
+    /inconsistent table metadata/
+  );
+  assert.throws(
+    () => buildProblemStatementDocument(["G_1", "P_dc_1"], [], system, incomplete),
+    /incomplete statementCollection metadata/
+  );
+  assert.throws(
+    () => buildProblemStatementDocument(["G_1", "G_1"], [], system, varsDb),
+    /duplicate cell/
+  );
+});
+
+test("table renderer rejects rows whose cell count differs from the column count", () => {
+  assert.throws(
+    () => renderProblemStatementDocument([{
+      type: "table",
+      columns: [{ label: "Sample" }, { label: "Value" }],
+      rows: [{ cells: [{ text: "1" }] }]
+    }]),
+    /one cell per column/
+  );
+});
+
+test("collection metadata rejects duplicate column ordering", () => {
+  const varsDb = createSolarPvVarsDb(1);
+  const system = {
+    G_1: 0.4,
+    P_dc_1: 20,
+    _u: { G_1: "kW/m^2", P_dc_1: "kW" }
+  };
+  const duplicateOrder = {
+    ...varsDb,
+    P_dc_1: {
+      ...varsDb.P_dc_1,
+      statementCollection: {
+        ...varsDb.P_dc_1.statementCollection,
+        columnOrder: varsDb.G_1.statementCollection.columnOrder
+      }
+    }
+  };
+  assert.throws(
+    () => buildProblemStatementDocument(["G_1", "P_dc_1"], [], system, duplicateOrder),
+    /duplicate column orders/
+  );
+});
+
+
+test("statement LaTeX oracle decodes HTML-escaped apostrophes before KaTeX validation", () => {
+  const varsDb = {
+    sigma: { name: "Maximum normal stress", symbol: "\\sigma'_{max}", dimension: "Pressure / Stress", unit: "MPa" }
+  };
+  const statement = buildProblemStatement(
+    ["sigma"],
+    [],
+    { sigma: 125, _u: { sigma: "MPa" } },
+    varsDb,
+    { noun: "stress state" }
+  );
+  assert.match(statement, /\\sigma&#39;_{max}/);
+  assert.doesNotThrow(() => validateStatementLatex(statement, "apostrophe-bearing symbol"));
+});
+
+test("statement LaTeX oracle decodes HTML ampersands only inside math spans", () => {
+  assert.doesNotThrow(() => validateStatementLatex("<p>$\\text{A \\&amp; B}$</p>"));
+});

@@ -496,3 +496,14 @@ aside.open { transform: translateX(0); }
 .btn:hover { background: var(--card); color: var(--text); }
 .dropdown-toggle { background: var(--panel); border-color: var(--border-subtle); font-weight: 500; }
 aside { background: var(--panel); border-right-color: var(--border-subtle); box-shadow: 8px 0 28px rgba(0,0,0,.18); }
+
+#view-problem .topic-badge {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 0.85rem;
+  line-height: 1.45;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

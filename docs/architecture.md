@@ -11,6 +11,7 @@ The generated-problem curriculum focuses on Mechanical Engineering subjects, inc
 ## Generated-problem pipeline
 
 - Each topic is a **leaf module** containing its variable schema, canonical equation inventory, and independent ground-truth generator.
+- Generated problem statements are ordered documents of semantic content blocks with typed inline segments, not monolithic topic-authored HTML. The shared composer derives tabular blocks from variable collection metadata and chooses a semantic insertion slot; renderers own presentation. Topic modules declare data meaning, never table markup or fixed layout.
 - The equation inventory includes solver-capable and derivation-only equations. The solver uses a derived projection; it does not replace or redefine the canonical inventory.
 - The shared AST-based formula and algebra engine handles symbolic operations. Do not use `eval`, `new Function`, regex-based formula rewriting, or a runtime CAS dependency.
 - The graph/problem engine selects reachable targets dynamically. Topics do not hardcode fixed givens, starting points, or goal lists.
@@ -64,3 +65,12 @@ See [Spatial Models](spatial-models.md) for the model contract and visual accept
 - The application is a local browser application, not a server-backed multi-user service.
 
 For the rationale behind these boundaries, see [Engineering Philosophy](engineering-philosophy.md). For authoring rules, see [Topic Authoring](topic-authoring.md).
+
+## Problem statement composition
+
+- `buildProblemStatementDocument` creates an ordered semantic block sequence; `buildProblemStatement` renders it to the existing HTML-string boundary used by generated problems, sessions, and audits.
+- Paragraph content uses typed inline segments such as text, strong emphasis, variables, units, TeX values, and math groups. Text and metadata labels are escaped by the shared renderer; topic modules do not author HTML.
+- Variable metadata may declare `statementCollection` with collection identity, sample index, column identity/label/order, table title, and row label. The generic composer groups values by collection and index, creates one row per sample, and orders columns and sample indexes deterministically.
+- The shared composer chooses an insertion position for semantic content blocks between the opening context and requested task. Tests can inject a deterministic position chooser; topic modules do not hardcode page placement.
+- Block and inline renderers are registered centrally. New statement content types extend the renderer contract without adding topic-specific markup to the problem view.
+- Inline segment renderers are registered by semantic type and may be unregistered by their owner. Unknown segment types fail explicitly instead of silently disappearing.

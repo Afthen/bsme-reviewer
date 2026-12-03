@@ -2,6 +2,8 @@ import fs from "node:fs";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import { loadTopic } from "../src/topics/index.js";
+import { buildProblemStatement } from "../src/core/problem_statement.js";
 
 const port = 4175;
 const url = `http://127.0.0.1:${port}/`;
@@ -666,6 +668,88 @@ try {
     console.log(JSON.stringify({ check: "mobile-unit-conversion-enter-submit", enterHint, tabMovesToCheck: checkFocused }));
     await context.close();
   }
+
+  // Solar PV sample collections should emerge as a semantic table in the generated
+  // statement; the topic badge belongs in the problem header, not the page margin.
+  for (const mobile of [false, true]) {
+    const { context, page, errors } = await createStudyPage({
+      mobile,
+      selectedTopicId: "powerplant_design_solar_photovoltaic"
+    });
+    await startRecipe(page, "problem-focus");
+    await page.waitForFunction(
+      () => Boolean(document.querySelector(".problem-header #topic-badge")) &&
+        Boolean(document.querySelector("#p-title")?.textContent.trim()),
+      null,
+      { timeout: 60000 }
+    );
+    const solarTopic = await loadTopic("powerplant_design_solar_photovoltaic");
+    const solarState = solarTopic.createSystem({ sys: "SI" });
+    const solarStatement = buildProblemStatement(
+      ["G_1", "P_dc_1", "P_ac_unclipped_1", "f_clip_1", "P_ac_1", "G_2", "P_dc_2", "P_ac_unclipped_2", "f_clip_2", "P_ac_2"],
+      ["E_gen"],
+      solarState,
+      solarTopic.varsDb,
+      { noun: "grid-connected photovoltaic array" }
+    );
+    if (!solarStatement.includes("Solar photovoltaic operating profile")) {
+      throw new Error("Solar PV collection metadata did not compose a semantic table.");
+    }
+    await page.locator("#p-statement").evaluate((element, html) => {
+      element.innerHTML = html;
+      if (window.renderMathInElement) {
+        window.renderMathInElement(element, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "[", right: "]", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          output: "html",
+          strict: false,
+          throwOnError: false
+        });
+      }
+    }, solarStatement);
+    const table = page.locator("#p-statement .problem-statement-table");
+    await table.scrollIntoViewIfNeeded();
+    const tableVisible = await table.isVisible();
+    const caption = await table.locator("caption").textContent();
+    const rows = await table.locator("tbody tr").count();
+    const renderedMath = await table.locator(".katex").count();
+    const blockMath = await table.locator(".katex-display").evaluateAll(elements =>
+      elements.filter(element => getComputedStyle(element).display === "block").length
+    );
+    const badge = page.locator(".problem-header #topic-badge");
+    const badgeText = await badge.textContent();
+    const badgeBox = await badge.boundingBox();
+    const headerBox = await page.locator(".problem-header").boundingBox();
+    const badgeCentered = Boolean(badgeBox && headerBox) &&
+      Math.abs((badgeBox.x + badgeBox.width / 2) - (headerBox.x + headerBox.width / 2)) <= 3;
+    const sessionBar = page.locator("#study-session-bar");
+    const sessionBarVisible = await sessionBar.isVisible();
+    const tableOverflow = await table.locator(".problem-statement-table-scroll").evaluate(el => el.scrollWidth > el.clientWidth);
+    const pageOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+    if (caption !== "Solar photovoltaic operating profile" || rows < 1 || renderedMath < 1 || blockMath > 0 ||
+        !badgeText?.includes("Solar Photovoltaic Powerplant") || !badgeCentered ||
+        !sessionBarVisible || !tableVisible || (mobile && !tableOverflow) || pageOverflow || errors.length) {
+      throw new Error("Solar PV semantic statement table/header layout failed: " + JSON.stringify({
+        mobile, caption, rows, renderedMath, blockMath, badgeText, badgeCentered, sessionBarVisible, tableVisible, tableOverflow, pageOverflow, errors
+      }));
+    }
+    fs.mkdirSync("browser-artifacts", { recursive: true });
+    await page.screenshot({
+      path: `browser-artifacts/solar-pv-table-${mobile ? "mobile" : "desktop"}.png`,
+      fullPage: true
+    });
+    console.log(JSON.stringify({
+      check: "solar-pv-semantic-statement-table",
+      viewport: mobile ? "mobile" : "desktop",
+      caption, rows, renderedMath, blockMath, badgeInHeader: true, badgeCentered, sessionBarVisible,
+      horizontalTableScroll: tableOverflow, noPageOverflow: !pageOverflow
+    }));
+    await context.close();
+  }
+
 } finally {
   await browser?.close();
   server.kill("SIGTERM");
