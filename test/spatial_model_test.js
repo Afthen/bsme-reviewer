@@ -542,8 +542,52 @@ test("wind-turbine schematic connects rotor, drivetrain, generator, and electric
     assert.ok(model.entities.some(e=>e.id==="rotor-disc"&&e.type==="circle"));
     assert.ok(model.entities.some(e=>e.id==="tower"&&e.type==="segment"));
     assert.ok(model.entities.some(e=>e.id==="generator"&&e.type==="polygon"));
-    assert.ok(model.entities.some(e=>e.id==="electric-export"&&e.type==="arrow"));
+    const byId = id => model.entities.find(entity => entity.id === id);
+    const points = new Map(model.entities.filter(entity => entity.type === "point").map(point => [point.id, point]));
+
+    assert.ok(byId("electric-export")?.type === "arrow");
     assert.match(model.note,/not to scale/);
+
+    // Wind streams must be parallel, directional, and terminate at distinct
+    // points on the rotor's upstream circumference.
+    const windStreams = ["wind-1", "wind-2", "wind-3"].map(byId);
+    assert.equal(windStreams.length, 3);
+    assert.ok(windStreams.every(stream => stream?.type === "arrow" && stream.className === "spatial-flow-wind"));
+    const streamRows = [];
+    for (const stream of windStreams) {
+      const from = points.get(stream.from);
+      const to = points.get(stream.to);
+      assert.ok(from && to);
+      assert.equal(from.y, to.y, "each incoming wind stream is horizontal");
+      assert.ok(to.x > from.x, "each incoming wind stream points toward the rotor");
+      const radius = Math.hypot(to.x - points.get("rotor-center").x, to.y - points.get("rotor-center").y);
+      assert.ok(Math.abs(radius - 2.5) < 0.001, "each stream terminates on the rotor circumference");
+      streamRows.push(to.y);
+    }
+    assert.equal(new Set(streamRows).size, 3, "wind streams must enter at distinct rotor heights");
+
+    // The mechanical chain is explicit from the rotor hub through the
+    // drivetrain to the generator, then electrical export leaves the generator.
+    const rotorShaft = byId("rotor-low-speed-shaft");
+    assert.equal(rotorShaft?.type, "segment");
+    assert.equal(rotorShaft.from, "rotor-center");
+    assert.equal(rotorShaft.to, "drivetrain-input");
+
+    const mechanicalTransfer = byId("shaft-power");
+    assert.equal(mechanicalTransfer?.type, "arrow");
+    assert.equal(mechanicalTransfer.from, "drivetrain-output");
+    assert.equal(mechanicalTransfer.to, "generator-shaft-input");
+    assert.ok(mechanicalTransfer.className.includes("spatial-mechanical-transfer"));
+
+    const electricalExport = byId("electric-export");
+    assert.equal(electricalExport.from, "generator-shaft-output");
+    assert.equal(electricalExport.to, "grid");
+    assert.ok(electricalExport.className.includes("spatial-electrical-export"));
+
+    const centerline = id => points.get(id).y;
+    assert.equal(centerline("drivetrain-output"), centerline("generator-shaft-input"));
+    assert.equal(centerline("generator-shaft-output"), centerline("grid"));
+
     assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
   }
 });
