@@ -592,7 +592,7 @@ describe("Unit Sampler: 40-40-20, Inverse-Token Compound Weights & Sig-Fig Reten
 
   test("Display cap: 6 s.f. with a 6-decimal cap, rounded once from the raw value", () => {
     assert.equal(fmtSigFig(0.00123456789, 6), "0.001235");
-    assert.equal(fmtSigFig(0.0000123456, 6), "0.000012");
+    assert.equal(fmtSigFig(0.0000123456, 6), "1.23456e-5", "values below the display floor retain six significant figures in scientific notation");
     assert.equal(fmtSigFig(123456.789, 6), "123,457");
     assert.equal(MIN_DISPLAY_FLOOR, 0.001);
     assert.equal(displayFloorOk(0), true);
