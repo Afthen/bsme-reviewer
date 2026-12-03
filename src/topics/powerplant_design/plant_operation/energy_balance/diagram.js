@@ -37,10 +37,10 @@ export function createPowerplantEnergyBalanceSpatialModel(system = {}) {
       {id:"stack-flow",type:"arrow",from:"plant-right-bottom",to:"stack-out",className:"spatial-flow-gas"},
       {id:"other-flow",type:"arrow",from:"plant-right-bottom",to:"other-out",className:"spatial-flow-gas"},
       {id:"fuel-name",type:"label",at:"fuel-label",offset:[-0.2,0.9],text:"Fuel",anchor:"start"},
-      {id:"gross-name",type:"label",at:"gross-label",offset:[0,-0.35],text:"Gross",anchor:"end"},
+      {id:"gross-name",type:"label",at:"gross-label",offset:[0,0.35],text:"Gross",anchor:"end"},
       {id:"condenser-name",type:"label",at:"cond-label",offset:[0,0.35],text:"Condenser",anchor:"end"},
-      {id:"stack-name",type:"label",at:"stack-label",offset:[0,-0.35],text:"Stack",anchor:"end"},
-      {id:"other-name",type:"label",at:"other-label",offset:[0,-0.35],text:"Other",anchor:"end"},
+      {id:"stack-name",type:"label",at:"stack-label",offset:[0,0.35],text:"Stack",anchor:"end"},
+      {id:"other-name",type:"label",at:"other-label",offset:[0,0.35],text:"Other",anchor:"end"},
       {id:"plant-name",type:"label",at:"plant-center",offset:[0,0],text:"Plant",anchor:"middle",fontSize:12},
     ],
     note:"Boundary invariant: Q_f = P_gross + Q_cond + Q_stack + Q_other. Auxiliary power is not added again as a boundary loss; P_net = P_gross − P_aux."
