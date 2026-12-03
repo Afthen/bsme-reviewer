@@ -523,3 +523,78 @@ input[type="number"]::-webkit-inner-spin-button {
   #view-problem #p-spatial-diagram { grid-area: diagram; }
   #view-problem #p-topic-reference { grid-area: reference; }
 }
+
+
+.conversion-factor-feedback {
+  display: grid;
+  gap: .45rem;
+  margin: .75rem 0 0;
+  padding: .65rem .8rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: .65rem;
+  background: var(--panel);
+  color: var(--text);
+  font-size: .82rem;
+}
+
+.conversion-factor-heading {
+  color: var(--text-dim);
+  font-size: .74rem;
+  font-weight: 650;
+}
+
+.conversion-factor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-width: 0;
+}
+
+.conversion-factor-value {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.conversion-factor-action,
+.conversion-factor-find,
+.conversion-factor-restore {
+  flex: 0 0 auto;
+  padding: .28rem .55rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: .45rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.conversion-factor-action:hover,
+.conversion-factor-find:hover,
+.conversion-factor-restore:hover {
+  border-color: var(--accent);
+}
+
+.conversion-factor-action[aria-pressed="true"] {
+  color: var(--text-dim);
+}
+
+.conversion-factor-find,
+.conversion-factor-restore {
+  justify-self: start;
+  margin-top: .15rem;
+  font-weight: 600;
+}
+
+.conversion-factor-note,
+.conversion-factor-status {
+  margin: .2rem 0;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+
+@media (max-width: 480px) {
+  .conversion-factor-feedback { padding: .55rem; }
+  .conversion-factor-row { align-items: flex-start; }
+  .conversion-factor-action { white-space: nowrap; }
+}
