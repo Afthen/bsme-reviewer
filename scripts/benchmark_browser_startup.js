@@ -257,6 +257,17 @@ async function measureInteractions(browser, device) {
       )
     );
 
+    await page.locator("#btn-close-sidebar").click();
+    await page.waitForFunction(() => {
+      const drawer = document.getElementById("sidebar-drawer");
+      if (!drawer) return true;
+      if (window.matchMedia("(min-width: 769px)").matches) {
+        return drawer.classList.contains("collapsed");
+      }
+      return !drawer.classList.contains("open");
+    }, null, { timeout: 5000 });
+    await page.waitForTimeout(250);
+
     const answerInput = page.locator("#p-solution-flow .step-ans-input").first();
     await answerInput.fill("1e100");
     const answerSubmissionMs = await measure(
