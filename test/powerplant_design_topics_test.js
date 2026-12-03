@@ -799,6 +799,23 @@ test("Wind Powerplant exposes the complete six-video lecture structure and canon
     "eq_wind_capacity_factor"
   ]) assert.ok(ids.has(id), id);
   assert.ok(topic.equations.some(equation => equation.id === "eq_wind_sample_available_power__13"));
+
+  // Rotor power coefficient and rotor efficiency are two names for one
+  // physical parameter, not separate nodes joined by an identity equation.
+  assert.equal(topic.varsDb.eta_wt, undefined);
+  assert.ok(topic.varsDb.C_p.nameAliases.includes("Wind Turbine Rotor Efficiency"));
+  assert.ok(topic.varsDb.C_p.symbolAliases.includes("\\eta_{wt}"));
+  const rotorCoefficient = topic.equations.find(equation => equation.id === "eq_wind_rotor_efficiency");
+  assert.equal(rotorCoefficient.baseFormula, "C_p = P_shaft / P_wind");
+  assert.equal(ids.has("eq_wind_power_coefficient_identity"), false);
+  assert.equal(ids.has("eq_wind_shaft_power"), false,
+    "the rearranged P_shaft = C_p * P_wind form is already isolated by the canonical definition");
+  assert.equal(topic.equations.some(equation =>
+    equation.formula === "P_shaft = C_p * P_wind" ||
+    equation.formula === "C_p = eta_wt"
+  ), false);
+  const sampleShaftPower = topic.equations.find(equation => equation.id.startsWith("eq_wind_sample_shaft_power__"));
+  assert.equal(sampleShaftPower.masteryId, "eq_wind_rotor_efficiency");
 });
 
 test("Wind Problem 1 reproduces the lecture wind-potential example from SI ground truth", async () => {
@@ -813,6 +830,9 @@ test("Wind Problem 1 reproduces the lecture wind-potential example from SI groun
   const si = topic.createSystem({ sys: "SI", inputs: input });
   const us = topic.createSystem({ sys: "US", inputs: input });
 
+  assert.equal(si.C_p, 0.36);
+  assert.equal(us.C_p, si.C_p, "the dimensionless rotor coefficient is system-independent");
+  assert.equal(Object.hasOwn(si, "eta_wt"), false, "an alias must not create a second ground-truth variable");
   assert.ok(Math.abs(si.rho_air - 1.17205) < 0.0001);
   assert.ok(Math.abs(us.T_air - 535) < 1e-10, "lecture uses 75°F + 460 = 535°R");
   assert.ok(Math.abs(convertUnitValue(si.A_rotor, "m^2", "ft^2", DIMENSIONS.AREA) - 6362) < 1);
