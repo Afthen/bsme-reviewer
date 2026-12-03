@@ -243,9 +243,9 @@ test("registered compound result frames convert finite values", () => {
   ];
   for (const [value, fromUnit, toUnit, dimension, expected] of cases) {
     const actual = convertUnitValue(value, fromUnit, toUnit, dimension);
-    assert.ok(Number.isFinite(actual), \`Non-finite conversion: ${fromUnit} -> ${toUnit}\`);
+    assert.ok(Number.isFinite(actual), `Non-finite conversion: ${fromUnit} -> ${toUnit}`);
     assert.ok(Math.abs(actual - expected) <= Math.max(Math.abs(expected) * 1e-10, 1e-12),
-      \`Unexpected conversion ${fromUnit} -> ${toUnit}: ${actual} vs ${expected}\`);
+      `Unexpected conversion ${fromUnit} -> ${toUnit}: ${actual} vs ${expected}`);
   }
 });
 
