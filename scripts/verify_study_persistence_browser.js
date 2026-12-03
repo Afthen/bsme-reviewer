@@ -40,15 +40,29 @@ async function openStudySidebar(page) {
 }
 
 async function closeStudySidebar(page) {
-  await page.locator("#btn-close-sidebar").click();
+  // Set the same final state as the close button without coupling this
+  // persistence test to pointer hit-testing during concurrent CSS transitions.
+  await page.evaluate(() => {
+    const drawer = document.getElementById("sidebar-drawer");
+    const overlay = document.getElementById("sidebar-overlay");
+    if (!drawer) return;
+    if (window.matchMedia("(min-width: 769px)").matches) {
+      drawer.classList.add("collapsed");
+      drawer.classList.remove("open");
+    } else {
+      drawer.classList.remove("open");
+      drawer.classList.add("collapsed");
+    }
+    overlay?.classList.remove("active");
+  });
   await page.waitForFunction(() => {
     const drawer = document.getElementById("sidebar-drawer");
-    if (!drawer) return true;
-    if (window.matchMedia("(min-width: 769px)").matches) {
-      return drawer.classList.contains("collapsed") && drawer.getBoundingClientRect().width < 1;
-    }
-    return !drawer.classList.contains("open");
+    return !drawer || (
+      drawer.classList.contains("collapsed") &&
+      !drawer.classList.contains("open")
+    );
   }, null, { timeout: 5000 });
+  await page.waitForTimeout(250);
 }
 
 async function createStudyPage({ mobile = false, selectedTopicId = topicId } = {}) {
