@@ -84,25 +84,8 @@ export function findLearnerAvailableDerivation({
         );
         if (usesExcludedFactor) return null;
       }
-      return {
-        ...candidate,
-        conversionScalars
-      };
-        id: relation.id,
-        eqId: relation.id,
-        masteryId: relation.masteryId || relation.id,
-        targetVar: step.targetVar,
-        expectedVal: step.expectedVal,
-        baseFormula,
-        canonicalTex: variant.canonicalTex || relation.canonicalTex || baseFormula,
-        rhsExpr: isolated.isolatedRhs,
-        equationTex: isolated.texEquation,
-        requiredUnits: variant.requiredUnits || relation.requiredUnits || null,
-        conversionScalars,
-        nodes,
-        derivation: variant.derivation || relation.derivation || null,
-        _usesOriginalEquation: relation.id === (step.eqId || step.id)
-      };
+      return { ...candidate, conversionScalars };
+
     })
     .filter(Boolean)
     .sort((a, b) =>
