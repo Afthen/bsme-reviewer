@@ -20,7 +20,10 @@ try{
     {name:"short-landscape",width:900,height:500,dpr:1}
   ]){
     const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
-    const errors=[];let rejectPageError;\n    const pageError=new Promise((_,reject)=>{rejectPageError=reject;});\n    page.on("pageerror",e=>{errors.push(e.message);rejectPageError(new Error("Spatial visual fixture failed before readiness: "+e.message));});
+    const errors=[];
+    let rejectPageError;
+    const pageError=new Promise((_,reject)=>{rejectPageError=reject;});
+    page.on("pageerror",e=>{errors.push(e.message);rejectPageError(new Error("Spatial visual fixture failed before readiness: "+e.message));});
     await page.goto(base+"/test/spatial_visual.html",{waitUntil:"networkidle"});
     await Promise.race([page.waitForFunction(()=>document.documentElement.dataset.spatialReady==="true"),pageError]);
     const report=await page.evaluate(()=>{
