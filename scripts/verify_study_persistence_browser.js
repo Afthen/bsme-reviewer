@@ -686,7 +686,7 @@ try {
     const solarTopic = await loadTopic("powerplant_design_solar_photovoltaic");
     const solarState = solarTopic.createSystem({ sys: "SI" });
     const solarStatement = buildProblemStatement(
-      ["G_1", "P_dc_1", "G_2", "P_dc_2"],
+      ["G_1", "P_dc_1", "P_ac_unclipped_1", "f_clip_1", "P_ac_1", "G_2", "P_dc_2", "P_ac_unclipped_2", "f_clip_2", "P_ac_2"],
       ["E_gen"],
       solarState,
       solarTopic.varsDb,
