@@ -304,7 +304,9 @@ export async function buildAtomicMatrixWorkItems(topicIds) {
   }
 
   return workItems;
-}\n\nasync function runAtomicMatrixWorkItemsLocal(workItems) {
+}
+
+async function runAtomicMatrixWorkItemsLocal(workItems) {
   if (!Array.isArray(workItems) || workItems.length === 0) {
     throw new Error("Derivation matrix worker requires at least one atomic work item.");
   }
@@ -318,7 +320,7 @@ export async function buildAtomicMatrixWorkItems(topicIds) {
     if (!topicsById.has(item.topicId)) throw new Error("Unknown matrix topic: " + item.topicId);
     if (item.layer === "steps") {
       if (!["SI", "US"].includes(item.system) ||
-          !Number.isInteger(item.seed) || !Number.isInteger(item.stepIndex)) {
+          !Number.isInteger(item.seed) || !Number.isInteger(item.stepIndex) ||\n          typeof item.targetVar !== "string") {
         throw new Error("Invalid atomic step work item: " + JSON.stringify(item));
       }
     } else if (item.layer === "generator") {
@@ -533,7 +535,9 @@ export async function buildAtomicMatrixWorkItems(topicIds) {
   }
 
   return { failures, cases, skipped: levelStats.skipped };
-}\n\nexport async function runMatrixForWorkItems(workItems) {
+}
+
+export async function runMatrixForWorkItems(workItems) {
   return runMatrixWorkItemsLocal(workItems);
 }
 
