@@ -610,6 +610,8 @@ test("Brayton common shaft and couplings physically attach to compressor and tur
 
 test("process-layout labels use coordinate-scale offsets rather than display-pixel offsets", () => {
   const models = [
+    createBoilerProcessSpatialModel(createBoilerSystem({ sys: "SI" })),
+    createBraytonPlantSpatialModel(createIdealBraytonSystem({ sys: "SI" })),
     createPowerplantEnergyBalanceSpatialModel(createPowerplantEnergyBalanceSystem({ sys: "SI" })),
     createCombustionSpatialModel(createCombustionSystem({ sys: "SI" })),
     createChimneySpatialModel(createChimneySystem({ sys: "SI" })),
