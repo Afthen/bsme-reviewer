@@ -13,7 +13,7 @@ import { validateTopic } from "./validator.js";
 import { validateDerivationLatex, validateStatementLatex, assertDerivationMatchesAnswer, evalLatexMathToNumber } from "./latex_oracle.js";
 import { withSeededRandom, unitLevels, mulberry32 } from "./matrix_helpers.js";
 import { generateProblem, determineGraphDistance, snapProblemGivens } from "../src/core/problem_gen.js";
-import { buildAlignedDerivation } from "../src/core/derivation.js";
+import { buildAlignedDerivation, buildAlignedDerivationWithAnalysis } from "../src/core/derivation.js";
 import { evaluatePhysicalAST, solveUnitAlgebra, isCanonicalScaleFactor, formatPairConversion } from "../src/cas/units/index.js";
 import { parseMathAST } from "../src/cas/ast.js";
 import { isolateVariable } from "../src/cas/algebra.js";
@@ -1696,4 +1696,34 @@ test("multiplication display flattens nested products into parenthesized juxtapo
   assert.equal(casToTex("a * (b) * (c) * (d) * (n^m)"), "a(b)(c)(d)(n)^{m}");
   assert.equal(casToTex("(a+b) * (c-d) * q^2"), "(a + b)(c - d)(q)^{2}");
   assert.equal(casToTex("3 * 2 * x"), "3 \\cdot 2(x)");
+});
+
+describe("Conversion-factor metadata for learner feedback", () => {
+  test("required-unit target-frame scaling is included in displayed conversion scalars", () => {
+    const varsDb = {
+      L: { name: "Length", symbol: "L", dimension: "Length", unit: "m" },
+      x: { name: "Measured length", symbol: "x", dimension: "Length", unit: "mm" }
+    };
+    const system = {
+      L: 1.234,
+      x: 1234,
+      sys: "SI",
+      _u: { L: "m", x: "mm" }
+    };
+    const step = {
+      targetVar: "L",
+      baseFormula: "L = x",
+      rhsExpr: "x",
+      canonicalTex: "L = x",
+      expectedVal: 1.234,
+      requiredUnits: { L: "mm", x: "mm" }
+    };
+    const result = buildAlignedDerivationWithAnalysis(step, system, [], varsDb, []);
+    assert.ok(
+      result.conversionScalars.some(value => Math.abs(value - 1000) < 1e-9),
+      "the rendered mm-to-m target-frame factor must be visible to factor feedback"
+    );
+    assert.match(result.tex, /1000/);
+    assertDerivationMatchesAnswer(result.tex, 1.234, "required_unit_output_scale_metadata", varsDb, "m");
+  });
 });
