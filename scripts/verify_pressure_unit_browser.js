@@ -143,10 +143,10 @@ try {
 
     const targetIndex = optionLabels.findIndex(label => label.replace(/\s+/g, "") === "inH2O");
     if (targetIndex < 0) throw new Error("inH2O is not selectable in the pressure unit dial.");
-    const normalizeOption = value => value.replace(/\\s+/g, "");
+    const normalizeOption = value => value.replace(/\s+/g, "");
     const focusedSlot = dial.locator(".ud-slot.ud-focus").first();
     const readSelectedIndex = async () => {
-      const currentText = (await focusedSlot.locator(".ud-sizer").innerText()).trim();
+      const currentText = (await focusedSlot.locator(".ud-sizer").textContent()).trim();
       return optionLabels.findIndex(label => normalizeOption(label) === normalizeOption(currentText));
     };
     let selectedIndex = await readSelectedIndex();
@@ -160,7 +160,7 @@ try {
       const nextIndex = await readSelectedIndex();
       if (nextIndex >= 0) selectedIndex = nextIndex;
     }
-    const finalSelectedText = (await focusedSlot.locator(".ud-sizer").innerText()).trim();
+    const finalSelectedText = (await focusedSlot.locator(".ud-sizer").textContent()).trim();
     if (normalizeOption(finalSelectedText) !== normalizeOption(optionLabels[targetIndex])) {
       throw new Error(`Could not navigate the pressure dial to inH2O: ${JSON.stringify({ finalSelectedText, selectedIndex, targetIndex, optionLabels })}`);
     }
