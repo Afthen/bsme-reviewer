@@ -606,3 +606,19 @@ test("Brayton common shaft and couplings physically attach to compressor and tur
   assert.deepEqual([shaft.from,shaft.to],["shaft-upper","shaft-lower"]);
   assert.ok(upper.y>left.y&&lower.y>right.y);
 });
+
+test("process-layout labels use coordinate-scale offsets rather than display-pixel offsets", () => {
+  const models = [
+    createPowerplantEnergyBalanceSpatialModel(createPowerplantEnergyBalanceSystem({ sys: "SI" })),
+    createCombustionSpatialModel(createCombustionSystem({ sys: "SI" })),
+    createChimneySpatialModel(createChimneySystem({ sys: "SI" }))
+  ];
+  for (const model of models) {
+    for (const label of model.entities.filter(entity => entity.type === "label")) {
+      assert.ok(
+        Math.abs(label.offset?.[0] || 0) <= 1 && Math.abs(label.offset?.[1] || 0) <= 1,
+        model.id + " / " + label.id + " has an offset outside process-layout coordinates"
+      );
+    }
+  }
+});
