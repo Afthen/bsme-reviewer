@@ -787,7 +787,7 @@ test("Wind Powerplant exposes the complete six-video lecture structure and canon
     "eq_wind_mean_speed_cube_site_B",
     "eq_wind_mean_speed_site_B",
     "eq_wind_site_power_ratio",
-    "eq_wind_rotor_efficiency",
+    "eq_wind_shaft_power",
     "eq_wind_gearbox_generator_efficiency",
     "eq_wind_overall_efficiency_ratio",
     "eq_wind_overall_efficiency_product",
@@ -799,6 +799,17 @@ test("Wind Powerplant exposes the complete six-video lecture structure and canon
     "eq_wind_capacity_factor"
   ]) assert.ok(ids.has(id), id);
   assert.ok(topic.equations.some(equation => equation.id === "eq_wind_sample_available_power__13"));
+  assert.equal(topic.varsDb.eta_wt, undefined, "rotor efficiency is not a second schema variable");
+  assert.ok(topic.varsDb.C_p.name.includes("Rotor Efficiency"), "the canonical coefficient retains the efficiency name");
+  assert.equal(ids.has("eq_wind_power_coefficient_identity"), false);
+  assert.ok(topic.equations.every(equation =>
+    !String(equation.baseFormula || "").includes("eta_wt") &&
+    !String(equation.canonicalTex || "").includes("eta_{wt}")
+  ), "the canonical equation inventory must not reintroduce the duplicate symbol");
+  const state = topic.createSystem({ sys: "SI" });
+  assert.equal(state.eta_wt, undefined);
+  assert.ok(Math.abs(state.eta_overall - state.C_p * state.eta_gearbox_generator) < 1e-12);
+  assert.ok(Math.abs(state.V_2 - state.V_1 * Math.sqrt(1 - state.C_p)) < 1e-12);
 });
 
 test("Wind Problem 1 reproduces the lecture wind-potential example from SI ground truth", async () => {
