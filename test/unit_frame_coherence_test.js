@@ -132,6 +132,44 @@ test("thermal expansion coefficient result frame preserves the temperature inter
   assertDerivationMatchesAnswer(result.tex, 6.5, "thermal expansion coefficient frame", varsDb, "uin/(in*Δ°F)", result.hasPostConversion);
 });
 
+test("angular denominator is dimensionless for pressure while preserving milli-radian scale", () => {
+  const varsDb = {
+    E: { dimension: DIMENSIONS.PRESSURE, unit: "MPa", symbol: "E" },
+    F: { dimension: DIMENSIONS.FORCE, unit: "kN", symbol: "F" },
+    A: { dimension: DIMENSIONS.AREA, unit: "cm^2", symbol: "A" },
+    theta: { dimension: DIMENSIONS.ANGLE, unit: "mrad", symbol: "theta" }
+  };
+  const S = {
+    E: 10000, F: 1, A: 1, theta: 1,
+    _u: { E: "MPa", F: "kN", A: "cm^2", theta: "mrad" },
+    _displaySymbols: { E: "E", F: "F", A: "A", theta: "theta" }
+  };
+  const step = { targetVar: "E", baseFormula: "E = F / (A * theta)", rhsExpr: "F / (A * theta)", expectedVal: 10000 };
+  const result = buildAlignedDerivationWithAnalysis(step, S, [step], varsDb, []);
+  validateDerivationLatex(result.tex);
+  assert.equal(result.hasPostConversion, true);
+  assert.ok(result.conversionScalars.some(value => Math.abs(value - 1000) < 1e-9));
+  assertDerivationMatchesAnswer(result.tex, 10000, "pressure result with angular denominator", varsDb, "MPa", result.hasPostConversion);
+});
+
+test("dimensionless expression converts to a milli-radian result frame", () => {
+  const varsDb = {
+    theta: { dimension: DIMENSIONS.ANGLE, unit: "mrad", symbol: "theta" },
+    a: { dimension: DIMENSIONS.LENGTH, unit: "m", symbol: "a" },
+    b: { dimension: DIMENSIONS.LENGTH, unit: "m", symbol: "b" }
+  };
+  const S = {
+    theta: 1000, a: 1, b: 1,
+    _u: { theta: "mrad", a: "m", b: "m" },
+    _displaySymbols: { theta: "theta", a: "a", b: "b" }
+  };
+  const step = { targetVar: "theta", baseFormula: "theta = a / b", rhsExpr: "a / b", expectedVal: 1000 };
+  const result = buildAlignedDerivationWithAnalysis(step, S, [step], varsDb, []);
+  validateDerivationLatex(result.tex);
+  assert.equal(result.hasPostConversion, true);
+  assert.ok(result.conversionScalars.some(value => Math.abs(value - 1000) < 1e-9));
+  assertDerivationMatchesAnswer(result.tex, 1000, "dimensionless ratio to milli-radians", varsDb, "mrad", result.hasPostConversion);
+});
 test("specific fuel consumption result frame retains the hour/energy conversion", () => {
   const varsDb = {
     bsfc: { dimension: DIMENSIONS.SPECIFIC_CONSUMPTION, unit: "kg/kWh", symbol: "bsfc" },
