@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initializeThemeController } from "../src/ui/theme_controller.js";
+import { getOklabMasteryColor } from "../src/ui/mastery_colors.js";
 
 class FakeButton {
   constructor() { this.listeners = {}; this.attributes = {}; this.dataset = {}; this.textContent = ""; this.title = ""; }
@@ -30,7 +31,7 @@ function createStorage(initial = null) {
 }
 
 test("theme defaults to System and follows device appearance changes", () => {
-  const root = { dataset: {}, style: {} };
+  const root = { dataset: {}, style: { values: {}, setProperty(name, value) { this.values[name] = value; } } };
   const button = new FakeButton();
   const storage = createStorage();
   const mediaQuery = new FakeMediaQuery(true);
@@ -48,7 +49,7 @@ test("theme defaults to System and follows device appearance changes", () => {
 });
 
 test("explicit theme overrides system changes and cycles back to System", () => {
-  const root = { dataset: {}, style: {} };
+  const root = { dataset: {}, style: { values: {}, setProperty(name, value) { this.values[name] = value; } } };
   const button = new FakeButton();
   const storage = createStorage();
   const mediaQuery = new FakeMediaQuery(false);
@@ -71,12 +72,22 @@ test("explicit theme overrides system changes and cycles back to System", () => 
 });
 
 test("saved Light or Dark override is restored on startup", () => {
-  const root = { dataset: {}, style: {} };
+  const root = { dataset: {}, style: { values: {}, setProperty(name, value) { this.values[name] = value; } } };
   const button = new FakeButton();
   const controller = initializeThemeController({
     root, button, storage: createStorage("light"), mediaQuery: new FakeMediaQuery(true)
   });
   assert.equal(controller.getMode(), "light");
   assert.equal(root.dataset.theme, "light");
+  controller.dispose();
+});
+
+test("iOS accent is derived from the exact maximum-mastery color", () => {
+  const root = { dataset: {}, style: { values: {}, setProperty(name, value) { this.values[name] = value; } } };
+  const button = new FakeButton();
+  const controller = initializeThemeController({ root, button, storage: createStorage(), mediaQuery: new FakeMediaQuery(false) });
+  assert.equal(root.style.values["--mastery-accent"], getOklabMasteryColor(1));
+  controller.setMode("dark");
+  assert.equal(root.style.values["--mastery-accent"], getOklabMasteryColor(1));
   controller.dispose();
 });
