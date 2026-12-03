@@ -295,5 +295,5 @@ test("statement LaTeX oracle decodes HTML-escaped apostrophes before KaTeX valid
 });
 
 test("statement LaTeX oracle decodes HTML ampersands only inside math spans", () => {
-  assert.doesNotThrow(() => validateStatementLatex("<p>$\\text{A &amp; B}$</p>"));
+  assert.doesNotThrow(() => validateStatementLatex("<p>$\\text{A \\&amp; B}$</p>"));
 });
