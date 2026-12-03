@@ -179,7 +179,7 @@ test("linear required result frame converts before boxing", () => {
   };
   const result = buildAlignedDerivationWithAnalysis(step, S, [step], varsDb, []);
   validateDerivationLatex(result.tex);
-  assert.equal(result.hasPostConversion, true, result.tex);
+  assert.equal(result.hasPostConversion, false, "requiredUnits scaling is already emitted by unit analysis");
   assert.ok(result.conversionScalars.some(value => Math.abs(value - 1000) < 1e-9),
     "the explicit linear result-frame scale must be audited");
   assertDerivationMatchesAnswer(result.tex, 28945.6, "linear force frame", varsDb, "lbf");
