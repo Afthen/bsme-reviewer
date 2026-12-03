@@ -42,7 +42,7 @@ const SI_PREFIX_CODES = Object.freeze(Object.keys(PREFIXES));
 const PREFIX_DISPLAY_SYMBOLS = Object.freeze(
   Object.fromEntries(Object.entries(PREFIXES).map(([symbol, meta]) => [meta.name, meta.symbol || symbol]))
 );
-const PREFIX_TEX_SYMBOLS = Object.freeze({ micro: `${TEX_BACKSLASH}mu ` });
+const PREFIX_TEX_SYMBOLS = Object.freeze({ micro: "\\mu " });
 const PREFIX_CODE_ALIASES = Object.freeze({ "µ": "u", "μ": "u" });
 
 /**
