@@ -697,6 +697,8 @@ try {
     }
     await page.locator("#p-statement").evaluate((element, html) => { element.innerHTML = html; }, solarStatement);
     const table = page.locator("#p-statement .problem-statement-table");
+    await table.scrollIntoViewIfNeeded();
+    const tableVisible = await table.isVisible();
     const caption = await table.locator("caption").textContent();
     const rows = await table.locator("tbody tr").count();
     const badge = page.locator(".problem-header #topic-badge");
@@ -707,9 +709,9 @@ try {
     const pageOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     if (caption !== "Solar photovoltaic operating profile" || rows < 1 ||
         !badgeText?.includes("Solar Photovoltaic Powerplant") ||
-        !sessionBarVisible || (mobile && !tableOverflow) || pageOverflow || errors.length) {
+        !sessionBarVisible || !tableVisible || (mobile && !tableOverflow) || pageOverflow || errors.length) {
       throw new Error("Solar PV semantic statement table/header layout failed: " + JSON.stringify({
-        mobile, caption, rows, badgeText, sessionBarVisible, tableOverflow, pageOverflow, errors
+        mobile, caption, rows, badgeText, sessionBarVisible, tableVisible, tableOverflow, pageOverflow, errors
       }));
     }
     fs.mkdirSync("browser-artifacts", { recursive: true });
