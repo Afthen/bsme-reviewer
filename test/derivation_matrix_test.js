@@ -11,9 +11,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import os from "node:os";
 import { Worker } from "node:worker_threads";
-import { TOPIC_MANIFEST } from "../src/topics/index.js";
+import { TOPIC_MANIFEST, loadTopics } from "../src/topics/index.js";
 import { buildAtomicMatrixWorkItems, runMatrixForWorkItems } from "./matrix_worker.js";
-import { selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
+import { estimateMatrixWorkItemWeight, partitionMatrixWorkItems, selectMatrixWorkShard, selectMatrixTopics } from "../scripts/test_matrix_sharding.js";
 
 function runWorker(workItems) {
   return new Promise((resolve, reject) => {
@@ -34,7 +34,13 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
   const shardIndex = process.env.MATRIX_SHARD_INDEX;
   const shardTotal = process.env.MATRIX_SHARD_TOTAL;
   const topicIds = selectMatrixTopics(TOPIC_MANIFEST.map(m => m.id), { topicFilter: filter });
+  const topics = await loadTopics(topicIds);
+  const topicsById = new Map(topics.map(topic => [topic.id, topic]));
   const workItems = await buildAtomicMatrixWorkItems(topicIds);
+  const weightOf = item => item.layer === "setup-failure"
+    ? 1
+    : estimateMatrixWorkItemWeight(topicsById.get(item.topicId), item);
+  const weights = workItems.map(weightOf);
   if ((shardIndex === undefined) !== (shardTotal === undefined)) {
     throw new Error("MATRIX_SHARD_INDEX and MATRIX_SHARD_TOTAL must be provided together.");
   }
@@ -45,16 +51,19 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
       externalShardIndex >= externalShardTotal) {
     throw new Error("MATRIX_SHARD_INDEX must be within a positive MATRIX_SHARD_TOTAL.");
   }
-  const selectedWorkItems = selectMatrixWorkShard(workItems, externalShardIndex, externalShardTotal);
+  const selectedWorkItems = selectMatrixWorkShard(workItems, externalShardIndex, externalShardTotal, weights);
+  const selectedWeights = selectedWorkItems.map(weightOf);
 
   const workerCount = Math.min(selectedWorkItems.length, Math.max(1, os.availableParallelism?.() ?? os.cpus().length));
   let results;
   if (workerCount <= 1) {
     results = [await runMatrixForWorkItems(selectedWorkItems)];
   } else {
-    const buckets = Array.from({ length: workerCount }, (_, index) =>
-      selectedWorkItems.filter((_, position) => position % workerCount === index)
-    );
+    const buckets = partitionMatrixWorkItems(
+      selectedWorkItems,
+      selectedWeights,
+      workerCount
+    ).partitions;
     results = await Promise.all(buckets.map(runWorker));
   }
 
