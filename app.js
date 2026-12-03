@@ -920,7 +920,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   document.addEventListener(MASTERY_CHANGED_EVENT, async () => {
-    if (appMode === "mcq") {
+    if (studyCurrentActivity?.type === "mcq") {
       const sets = await getSelectedMcqSets();
       updateMcqSidebar(sets);
     } else {

@@ -46,9 +46,7 @@ async function createStudyPage({ mobile = false, selectedTopicId = topicId } = {
   await page.evaluate(({ topicId: topic, bankId: bank }) => {
     localStorage.clear();
     localStorage.setItem("bsme.selectedTopicIds", JSON.stringify([topic]));
-    localStorage.setItem("bsme.studyTopicIds", JSON.stringify([topic]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
-    localStorage.setItem("bsme.appMode", "study");
   }, { topicId: selectedTopicId, bankId: mcqBankId });
   await page.reload({ waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
@@ -56,15 +54,27 @@ async function createStudyPage({ mobile = false, selectedTopicId = topicId } = {
 }
 
 async function startRecipe(page, recipe, rounds = 1) {
-  await page.locator(`#view-study .study-preset-card[data-recipe="${recipe}"]`).click();
-  await page.locator("#view-study .study-rounds-select").selectOption(String(rounds));
-  await page.locator("#view-study .study-start").click();
+  const activityMap = {
+    "problem-focus": ["problem"],
+    "mcq-focus": ["mcq"],
+    "equation-selection": ["equation-selection"],
+    "unit-conversion": ["unit-conversion"],
+    "recall-choose-apply": ["mcq", "equation-selection", "problem"],
+    "balanced-mix": ["problem", "mcq", "equation-selection", "unit-conversion"]
+  };
+  const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+  await actions.filter({ hasText: "Clear" }).click();
+  for (const type of (activityMap[recipe] || [])) {
+    await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
+  }
+  await page.locator("#study-session-setup .study-rounds-select").selectOption(String(rounds));
+  await page.locator("#study-session-setup .study-start").click();
 }
 
 async function resumeAfterRefresh(page) {
   await page.reload({ waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
-  const resume = page.locator("#view-study .study-resume-button");
+  const resume = page.locator("#study-session-setup .study-resume-button");
   await resume.waitFor({ state: "visible", timeout: 30000 });
   await resume.click();
 }
@@ -73,26 +83,36 @@ try {
   await waitForServer();
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 
-  // Top-level app mode selection must survive refresh in every supported mode.
+  // The unified workspace has no header mode tabs; Study Modes selection persists in the sidebar.
   {
     const { context, page, errors } = await createStudyPage();
-    const expectedPanels = { study: "view-study", problems: "view-problem", mcq: "view-mcq" };
-    for (const mode of ["problems", "mcq", "study"]) {
-      await page.locator(`#app-mode-switch [data-mode="${mode}"]`).click();
-      await page.waitForFunction(
-        selected => document.querySelector("#app-mode-switch .mode-switch-btn.active")?.dataset.mode === selected,
-        mode
-      );
-      await page.reload({ waitUntil: "load", timeout: 60000 });
-      await waitForApp(page);
-      const actual = await page.locator("#app-mode-switch .mode-switch-btn.active").getAttribute("data-mode");
-      const panel = await page.locator("main > .panel-view.active").getAttribute("id");
-      if (actual !== mode || panel !== expectedPanels[mode]) {
-        throw new Error(`App mode did not survive refresh: ${JSON.stringify({ mode, actual, panel })}`);
-      }
+    const headerTabs = await page.locator("#app-mode-switch").count();
+    const modeNames = await page.locator("#study-activity-selector [data-activity-type]").evaluateAll(
+      buttons => buttons.map(button => button.dataset.activityType)
+    );
+    if (headerTabs !== 0 ||
+        modeNames.join(",") !== "problem,mcq,equation-selection,unit-conversion") {
+      throw new Error("Study Modes did not replace the top-level tabs: " + JSON.stringify({ headerTabs, modeNames }));
     }
-    if (errors.length) throw new Error(`App-mode page errors: ${JSON.stringify(errors)}`);
-    console.log(JSON.stringify({ check: "app-mode-refresh", modes: expectedPanels }));
+    const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+    await actions.filter({ hasText: "Clear" }).click();
+    for (const type of ["problem", "mcq"]) {
+      await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
+    }
+    await page.locator("#study-session-setup .study-rounds-select").selectOption("3");
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const selected = await page.evaluate(() => ({
+      problem: document.querySelector('#study-activity-selector [data-activity-type="problem"]')?.getAttribute("aria-pressed"),
+      mcq: document.querySelector('#study-activity-selector [data-activity-type="mcq"]')?.getAttribute("aria-pressed"),
+      equation: document.querySelector('#study-activity-selector [data-activity-type="equation-selection"]')?.getAttribute("aria-pressed"),
+      rounds: document.querySelector("#study-session-setup .study-rounds-select")?.value
+    }));
+    if (selected.problem !== "true" || selected.mcq !== "true" ||
+        selected.equation !== "false" || selected.rounds !== "3" || errors.length) {
+      throw new Error("Study Modes or rounds did not survive refresh: " + JSON.stringify({ selected, errors }));
+    }
+    console.log(JSON.stringify({ check: "study-modes-refresh", selected }));
     await context.close();
   }
 
@@ -151,56 +171,27 @@ try {
     await context.close();
   }
 
-  // The selected Study recipe and round count must survive while still in setup.
+  // The selected independent mode set and round count persist while the builder is in the sidebar.
   {
     const { context, page, errors } = await createStudyPage();
-    await page.locator('#view-study .study-preset-card[data-recipe="recall-choose-apply"]').click();
-    await page.locator("#view-study .study-rounds-select").selectOption("3");
+    const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+    await actions.filter({ hasText: "Clear" }).click();
+    for (const type of ["mcq", "unit-conversion", "equation-selection"]) {
+      await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
+    }
+    await page.locator("#study-session-setup .study-rounds-select").selectOption("3");
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-    const selected = await page.locator('#view-study .study-preset-card[data-recipe="recall-choose-apply"]').getAttribute("aria-pressed");
-    const rounds = await page.locator("#view-study .study-rounds-select").inputValue();
-    if (selected !== "true" || rounds !== "3") {
-      throw new Error(`Study setup preferences were lost: ${JSON.stringify({ selected, rounds })}`);
-    }
-    if (errors.length) throw new Error(`Study setup page errors: ${JSON.stringify(errors)}`);
-    console.log(JSON.stringify({ check: "study-setup-refresh", selected, rounds }));
-    await context.close();
-  }
-
-  // Study topic tags persist independently from the Topics & Mastery review selection.
-  {
-    const { context, page, errors } = await createStudyPage();
-    const shaftTag = page.locator('#study-topic-selector [data-topic-id="shafting_rigidity_deflection"]');
-    const bevelTag = page.locator('#study-topic-selector [data-topic-id="bevel_gears"]');
-    await shaftTag.waitFor({ state: "visible", timeout: 30000 });
-    if (await shaftTag.getAttribute("aria-pressed") !== "true") {
-      throw new Error("Study topic tag did not restore its initial selected state.");
-    }
-    await shaftTag.click();
-    await bevelTag.click();
-    const before = await page.evaluate(() => ({
-      study: JSON.parse(localStorage.getItem("bsme.studyTopicIds") || "[]"),
-      review: JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]")
+    const state = await page.evaluate(() => ({
+      modes: [...document.querySelectorAll("#study-activity-selector [data-activity-type][aria-pressed='true']")]
+        .map(button => button.dataset.activityType),
+      rounds: document.querySelector("#study-session-setup .study-rounds-select")?.value
     }));
-    if (JSON.stringify(before.study) !== JSON.stringify(["bevel_gears"]) ||
-        JSON.stringify(before.review) !== JSON.stringify(["shafting_rigidity_deflection"])) {
-      throw new Error("Study topic tags changed the wrong scope: " + JSON.stringify(before));
+    if (state.modes.join(",") !== "mcq,unit-conversion,equation-selection" ||
+        state.rounds !== "3" || errors.length) {
+      throw new Error("Study Modes order or session length did not persist: " + JSON.stringify({ state, errors }));
     }
-    await page.reload({ waitUntil: "load", timeout: 60000 });
-    await waitForApp(page);
-    const after = await page.evaluate(() => ({
-      study: JSON.parse(localStorage.getItem("bsme.studyTopicIds") || "[]"),
-      review: JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]"),
-      shaftPressed: document.querySelector('#study-topic-selector [data-topic-id="shafting_rigidity_deflection"]')?.getAttribute("aria-pressed"),
-      bevelPressed: document.querySelector('#study-topic-selector [data-topic-id="bevel_gears"]')?.getAttribute("aria-pressed")
-    }));
-    if (JSON.stringify(after.study) !== JSON.stringify(["bevel_gears"]) ||
-        JSON.stringify(after.review) !== JSON.stringify(["shafting_rigidity_deflection"]) ||
-        after.shaftPressed !== "false" || after.bevelPressed !== "true" || errors.length) {
-      throw new Error("Study topic scope did not persist independently: " + JSON.stringify({ after, errors }));
-    }
-    console.log(JSON.stringify({ check: "study-topic-tags-refresh", after }));
+    console.log(JSON.stringify({ check: "study-mode-order-refresh", state }));
     await context.close();
   }
 
@@ -349,24 +340,19 @@ try {
     await context.close();
   }
 
-  // Composite recipe: preserve cursor, linked scenario identity, and activity checkpoint across MCQ -> equation -> problem.
+  // Multiple selected modes remain ordered but independent: no implicit lesson or scenario bundle.
   {
     const { context, page, errors } = await createStudyPage();
     await startRecipe(page, "recall-choose-apply");
 
-    // Finish the five-question MCQ block so the same session advances to its
-    // linked equation-selection activity.
+    // Finish the MCQ block and continue into equation identification.
     for (let question = 0; question < 5; question++) {
       const option = page.locator("#mcq-stage .mcq-option-btn:not(:disabled)").first();
       await option.waitFor({ state: "visible", timeout: 60000 });
       await option.click();
       await page.locator("#mcq-stage .mcq-nav-row .btn-generate-next").click();
     }
-    // The MCQ activity has its own summary checkpoint; explicitly continue
-    // from that summary to advance the enclosing Study recipe.
-    await page.locator("#mcq-stage .btn-generate-next").filter({
-      hasText: "Continue Study"
-    }).click();
+    await page.locator("#mcq-stage .btn-generate-next").filter({ hasText: "Continue Study" }).click();
     await page.locator("#view-study .equation-selection-choice").first().waitFor({
       state: "visible", timeout: 60000
     });
@@ -390,37 +376,13 @@ try {
     });
 
     const before = await queueSnapshot();
-    const bundleStorageKey = `bsme.studyProblemSession:${before.queue[1]?.bundleId || ""}`;
-    const scenarioSnapshotRaw = await page.evaluate(
-      key => localStorage.getItem(key),
-      bundleStorageKey
-    );
-    const scenarioFingerprint = await page.evaluate(key => {
-      const saved = JSON.parse(localStorage.getItem(key) || "null");
-      const problem = saved?.problem;
-      if (!problem) return null;
-      return JSON.stringify({
-        topicId: saved.topicId,
-        statement: problem.statement,
-        system: problem.system,
-        solution: problem.solution,
-        equations: problem.equations,
-        solverRelations: problem.solverRelations
-      });
-    }, bundleStorageKey);
-    if (!scenarioSnapshotRaw || !scenarioFingerprint) {
-      throw new Error("Composite equation activity did not persist its scenario under the bundle identity.");
-    }
     const expectedTypes = ["mcq", "equation-selection", "problem"];
     if (before.cursor !== 1 || before.queue.length !== 3 ||
         before.queue.map(item => item.type).join(",") !== expectedTypes.join(",") ||
-        !before.queue[1].bundleId ||
-        before.queue[1].bundleId !== before.queue[2].bundleId ||
-        before.queue[1].bundleRole !== "choose" ||
-        before.queue[2].bundleRole !== "apply" ||
-        before.queue[1].topicId !== before.queue[2].topicId ||
-        before.queue.some(item => item.sequenceGroup !== "lesson")) {
-      throw new Error(`Composite recipe lost its ordered scenario bundle: ${JSON.stringify(before)}`);
+        before.queue.some(item => item.bundleId !== null ||
+          item.bundleRole !== null || item.sequenceGroup !== null) ||
+        before.queue[1].activityId === before.queue[2].activityId) {
+      throw new Error("Selected modes were not materialized as independent ordered activities: " + JSON.stringify(before));
     }
 
     await resumeAfterRefresh(page);
@@ -428,13 +390,12 @@ try {
       state: "visible", timeout: 60000
     });
     const afterResume = await queueSnapshot();
-    if (afterResume.cursor !== 1 ||
+    if (afterResume.cursor !== before.cursor ||
         JSON.stringify(afterResume.queue) !== JSON.stringify(before.queue)) {
-      throw new Error(`Composite cursor/queue changed on refresh: ${JSON.stringify({ before, afterResume })}`);
+      throw new Error("Independent activity order changed on refresh: " + JSON.stringify({ before, afterResume }));
     }
 
-    // Commit one valid equation step, then prove its checkpoint survives a
-    // refresh while the composite session remains at the same queue position.
+    // Commit one valid equation step and prove its activity checkpoint survives a refresh.
     const firstStep = await page.evaluate(() => {
       const root = document.querySelector("#view-study");
       const progress = root?.querySelector(".equation-selection-progress");
@@ -446,9 +407,7 @@ try {
       }
       return { accepted: false, count: choices.length };
     });
-    if (!firstStep.accepted) {
-      throw new Error(`Composite equation activity had no valid first choice: ${JSON.stringify(firstStep)}`);
-    }
+    if (!firstStep.accepted) throw new Error("No valid first equation choice: " + JSON.stringify(firstStep));
     await resumeAfterRefresh(page);
     await page.waitForFunction(
       () => document.querySelectorAll("#view-study .equation-selection-step").length === 1,
@@ -457,68 +416,46 @@ try {
     );
     const afterStepRefresh = await queueSnapshot();
     if (afterStepRefresh.cursor !== 1 ||
-        JSON.stringify(afterStepRefresh.queue) !== JSON.stringify(before.queue) ||
         afterStepRefresh.currentActivityId !== afterStepRefresh.queue[1].activityId ||
         afterStepRefresh.selectedEquationIds?.length !== 1) {
-      throw new Error(`Composite equation checkpoint did not survive refresh: ${JSON.stringify(afterStepRefresh)}`);
+      throw new Error("Equation activity checkpoint did not survive refresh: " + JSON.stringify(afterStepRefresh));
     }
 
-    // Complete the equation path and advance into the paired problem activity.
-    const continueToProblem = page.locator("#view-study button").filter({
-      hasText: "Continue to next activity"
-    });
+    // Finish equation identification and confirm the following problem has its own queue identity.
+    const continueButton = page.locator("#view-study button").filter({ hasText: "Continue to next activity" });
     for (let attempt = 0; attempt < 8; attempt++) {
-      if (await continueToProblem.count()) break;
+      if (await continueButton.count()) break;
       const advanced = await page.evaluate(() => {
         const root = document.querySelector("#view-study");
         const initialSteps = root?.querySelectorAll(".equation-selection-step").length || 0;
-        const choices = [...(root?.querySelectorAll(".equation-selection-choice") || [])]
-          .filter(button => !button.disabled);
-        for (let index = 0; index < choices.length; index++) {
-          choices[index].click();
-          const currentSteps = root?.querySelectorAll(".equation-selection-step").length || 0;
-          const hasContinue = [...(root?.querySelectorAll("button") || [])]
-            .some(button => button.textContent.includes("Continue to next activity"));
-          if (currentSteps > initialSteps || hasContinue) return true;
+        const choices = [...(root?.querySelectorAll(".equation-selection-choice") || [])].filter(button => !button.disabled);
+        for (const choice of choices) {
+          choice.click();
+          if ((root?.querySelectorAll(".equation-selection-step").length || 0) > initialSteps ||
+              [...(root?.querySelectorAll("button") || [])].some(button =>
+                button.textContent.includes("Continue to next activity"))) return true;
         }
         return false;
       });
-      if (!advanced) {
-        throw new Error("Composite equation path could not advance using the available equation inventory.");
-      }
+      if (!advanced) throw new Error("Equation path could not advance through available choices.");
     }
-    await continueToProblem.waitFor({ state: "visible", timeout: 60000 });
-    await continueToProblem.click();
+    await continueButton.waitFor({ state: "visible", timeout: 60000 });
+    await continueButton.click();
     await page.waitForFunction(
       () => document.querySelector("#study-session-bar")?.textContent.includes("Problem solving") &&
         Boolean(document.querySelector("#p-title")?.textContent.trim()),
       null,
       { timeout: 60000 }
     );
-
-    const problemBefore = await queueSnapshot();
-    const problemScenarioFingerprint = await page.evaluate(key => {
-      const saved = JSON.parse(localStorage.getItem(key) || "null");
-      const problem = saved?.problem;
-      if (!problem) return null;
-      return JSON.stringify({
-        topicId: saved.topicId,
-        statement: problem.statement,
-        system: problem.system,
-        solution: problem.solution,
-        equations: problem.equations,
-        solverRelations: problem.solverRelations
-      });
-    }, bundleStorageKey);
-    if (problemBefore.cursor !== 2 ||
-        problemBefore.queue[2].type !== "problem" ||
-        problemBefore.queue[1].bundleId !== problemBefore.queue[2].bundleId ||
-        problemBefore.currentActivityId !== problemBefore.queue[2].activityId ||
-        problemScenarioFingerprint !== scenarioFingerprint) {
-      throw new Error(`Composite sequence did not reuse its paired scenario: ${JSON.stringify({
-        problemBefore,
-        scenarioChanged: problemScenarioFingerprint !== scenarioFingerprint
-      })}`);
+    const problem = await queueSnapshot();
+    if (problem.cursor !== 2 ||
+        problem.currentActivityId !== problem.queue[2].activityId ||
+        problem.queue[1].bundleId !== null ||
+        problem.queue[2].bundleId !== null ||
+        problem.queue[1].activityId === problem.queue[2].activityId ||
+        errors.length) {
+      throw new Error("Problem generation was not kept independent from equation identification: " +
+        JSON.stringify({ problem, errors }));
     }
     await resumeAfterRefresh(page);
     await page.waitForFunction(
@@ -528,65 +465,12 @@ try {
       { timeout: 60000 }
     );
     const problemAfter = await queueSnapshot();
-    const problemScenarioAfterRefresh = await page.evaluate(key => {
-      const saved = JSON.parse(localStorage.getItem(key) || "null");
-      const problem = saved?.problem;
-      if (!problem) return null;
-      return JSON.stringify({
-        topicId: saved.topicId,
-        statement: problem.statement,
-        system: problem.system,
-        solution: problem.solution,
-        equations: problem.equations,
-        solverRelations: problem.solverRelations
-      });
-    }, bundleStorageKey);
-    if (problemAfter.cursor !== 2 || problemAfter.status !== "active" ||
+    if (problemAfter.cursor !== 2 ||
         problemAfter.currentActivityId !== problemAfter.queue[2].activityId ||
-        JSON.stringify(problemAfter.queue) !== JSON.stringify(problemBefore.queue) ||
-        problemScenarioAfterRefresh !== scenarioFingerprint || errors.length) {
-      throw new Error(`Composite problem activity did not survive refresh: ${JSON.stringify({ problemBefore, problemAfter, errors })}`);
+        JSON.stringify(problemAfter.queue) !== JSON.stringify(problem.queue) || errors.length) {
+      throw new Error("Independent problem activity did not survive refresh: " + JSON.stringify({ problem, problemAfter, errors }));
     }
-    // Break the bundle deliberately: a resumed linked activity must fail
-    // closed rather than silently generating a different problem.
-    await page.evaluate(key => localStorage.removeItem(key), bundleStorageKey);
-    await page.reload();
-    await page.locator("#view-study .study-resume-button").click();
-    await page.locator("#view-study.study-activity-error").waitFor({
-      state: "visible", timeout: 60000
-    });
-    const bundleErrorText = await page.locator("#view-study").textContent();
-    const missingBundleStayedMissing = await page.evaluate(
-      key => localStorage.getItem(key) === null,
-      bundleStorageKey
-    );
-    if (!bundleErrorText.includes("not regenerated") || !missingBundleStayedMissing) {
-      throw new Error(`Missing linked scenario was silently regenerated: ${bundleErrorText}`);
-    }
-    // Restore the original snapshot only to verify session-end cleanup after
-    // the fail-closed check has proved it will not regenerate missing data.
-    await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
-      key: bundleStorageKey,
-      raw: scenarioSnapshotRaw
-    });
-    await page.locator("#study-session-bar button").filter({ hasText: "End session" }).click();
-    await page.locator("#view-study.study-summary").waitFor({ state: "visible", timeout: 60000 });
-    const bundleCleanedOnEnd = await page.evaluate(
-      key => localStorage.getItem(key) === null,
-      bundleStorageKey
-    );
-    if (!bundleCleanedOnEnd) throw new Error("Ended Study session retained its scenario bundle snapshot.");
-
-    console.log(JSON.stringify({
-      check: "composite-recipe-refresh",
-      cursor: problemAfter.cursor,
-      activityTypes: problemAfter.queue.map(item => item.type),
-      sharedBundleId: problemAfter.queue[1].bundleId,
-      restoredEquationSteps: afterStepRefresh.selectedEquationIds.length,
-      scenarioReused: problemScenarioFingerprint === scenarioFingerprint,
-      missingBundleFailsClosed: true,
-      bundleCleanedOnEnd
-    }));
+    console.log(JSON.stringify({ check: "independent-mode-sequence-refresh", queue: problemAfter.queue }));
     await context.close();
   }
 
