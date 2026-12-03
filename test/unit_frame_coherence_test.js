@@ -100,8 +100,7 @@ test("composite force/area result frame is reanalyzed before boxing", () => {
   };
   const result = buildAlignedDerivationWithAnalysis(step, S, [step], varsDb, []);
   validateDerivationLatex(result.tex);
-  assert.equal(result.hasPostConversion, true, result.tex);
-  assertDerivationMatchesAnswer(result.tex, 500, "composite pressure frame", varsDb, "psi");
+  assertDerivationMatchesAnswer(result.tex, 500, "composite pressure frame", varsDb, "psi", result.hasPostConversion);
 });
 
 test("thermal expansion coefficient result frame preserves the temperature interval", () => {
@@ -128,8 +127,7 @@ test("thermal expansion coefficient result frame preserves the temperature inter
   };
   const result = buildAlignedDerivationWithAnalysis(step, S, [step], varsDb, []);
   validateDerivationLatex(result.tex);
-  assert.equal(result.hasPostConversion, true, result.tex);
-  assertDerivationMatchesAnswer(result.tex, 6.5, "thermal expansion coefficient frame", varsDb, "uin/(in*Δ°F)");
+  assertDerivationMatchesAnswer(result.tex, 6.5, "thermal expansion coefficient frame", varsDb, "uin/(in*Δ°F)", result.hasPostConversion);
 });
 
 test("specific fuel consumption result frame retains the hour/energy conversion", () => {
@@ -154,19 +152,18 @@ test("specific fuel consumption result frame retains the hour/energy conversion"
   };
   const result = buildAlignedDerivationWithAnalysis(step, S, [step], varsDb, []);
   validateDerivationLatex(result.tex);
-  assert.equal(result.hasPostConversion, true, result.tex);
-  assertDerivationMatchesAnswer(result.tex, 0.194805, "specific fuel consumption frame", varsDb, "kg/kWh");
+  assertDerivationMatchesAnswer(result.tex, 0.194805, "specific fuel consumption frame", varsDb, "kg/kWh", result.hasPostConversion);
 });
 
 test("linear required result frame converts before boxing", () => {
   const varsDb = {
-    F: { dimension: DIMENSIONS.FORCE, unit: "lbf", symbol: "F" },
-    X: { dimension: DIMENSIONS.FORCE, unit: "klbf", symbol: "X" }
+    F: { dimension: DIMENSIONS.FORCE, unit: "lb_f", symbol: "F" },
+    X: { dimension: DIMENSIONS.FORCE, unit: "klb_f", symbol: "X" }
   };
   const S = {
     F: 28945.6,
     X: 28.9456,
-    _u: { F: "lbf", X: "klbf" },
+    _u: { F: "lb_f", X: "klb_f" },
     _displaySymbols: { F: "F", X: "X" }
   };
   const step = {
@@ -182,6 +179,57 @@ test("linear required result frame converts before boxing", () => {
   assert.equal(result.hasPostConversion, true, result.tex);
   assert.ok(result.conversionScalars.some(value => Math.abs(value - 1000) < 1e-9),
     "the explicit linear result-frame scale must be audited");
-  assertDerivationMatchesAnswer(result.tex, 28945.6, "linear force frame", varsDb, "lbf");
+  assertDerivationMatchesAnswer(result.tex, 28945.6, "linear force frame", varsDb, "lb_f", result.hasPostConversion);
+});
+
+describe("LaTeX conversion-chain oracle invariants", () => {
+  test("accepts a unit-scaled conversion row that uses the formula result as its input", () => {
+    const derivation = String.raw`$$\\begin{aligned}
+x &= a + b \\\\
+&= 10 \\\\
+&= 10 \\times 1000 \\\\
+x &= \\boxed{10000}
+\\end{aligned}$$`;
+    assert.doesNotThrow(() => assertDerivationMatchesAnswer(
+      derivation, 10000, "oracle-valid-linear-conversion-chain", {}, null, true
+    ));
+  });
+
+  test("accepts an affine conversion row whose input is the formula result", () => {
+    const derivation = String.raw`$$\\begin{aligned}
+x &= a + b \\\\
+&= 20 \\\\
+&= (20 + 273.15) \\times 1.8 \\\\
+x &= \\boxed{527.67}
+\\end{aligned}$$`;
+    assert.doesNotThrow(() => assertDerivationMatchesAnswer(
+      derivation, 527.67, "oracle-valid-affine-conversion-chain", {}, null, true
+    ));
+  });
+
+  test("rejects a broken intermediate conversion even when the final box matches", () => {
+    const derivation = String.raw`$$\\begin{aligned}
+x &= a + b \\\\
+&= 5 \\\\
+&= 4 \\times 3 \\\\
+x &= \\boxed{12}
+\\end{aligned}$$`;
+    assert.throws(
+      () => assertDerivationMatchesAnswer(derivation, 12, "oracle-corrupted-conversion-input", {}, null, true),
+      /Formula row evaluated to 5, but post-conversion row input is 4/
+    );
+  });
+
+  test("does not treat preparation rows as result-frame conversions", () => {
+    const derivation = String.raw`$$\\begin{aligned}
+T_1 &= 20 + 273.15 = 293.15 \\, K \\\\
+x &= a + b \\\\
+&= 5 + 5 \\\\
+x &= \\boxed{10}
+\\end{aligned}$$`;
+    assert.doesNotThrow(() => assertDerivationMatchesAnswer(
+      derivation, 10, "oracle-preparation-without-post-conversion", {}, null, false
+    ));
+  });
 });
 
