@@ -501,9 +501,9 @@ aside { background: var(--panel); border-right-color: var(--border-subtle); box-
   display: block;
   width: fit-content;
   max-width: 100%;
-  margin: 0 0 0.85rem;
+  margin: 0 auto 0.85rem;
   line-height: 1.45;
-  text-align: left;
+  text-align: center;
   white-space: normal;
   overflow-wrap: anywhere;
 }
