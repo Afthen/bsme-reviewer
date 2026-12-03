@@ -588,6 +588,14 @@ test("wind-turbine schematic connects rotor, drivetrain, generator, and electric
     assert.equal(centerline("drivetrain-output"), centerline("generator-shaft-input"));
     assert.equal(centerline("generator-shaft-output"), centerline("grid"));
 
+    // The export label must not sit on the electrical line, and wind arrowheads
+    // are layered above the rotor outline so their direction stays visible.
+    assert.ok(points.get("grid-label").y < centerline("grid") - 0.5);
+    const entityOrder = model.entities.map(entity => entity.id);
+    assert.ok(entityOrder.indexOf("rotor-disc") < entityOrder.indexOf("wind-1"));
+    assert.ok(entityOrder.indexOf("rotor-disc") < entityOrder.indexOf("wind-2"));
+    assert.ok(entityOrder.indexOf("rotor-disc") < entityOrder.indexOf("wind-3"));
+
     // Component names sit above, rather than across, their equipment glyphs.
     assert.ok(points.get("nacelle-label").y > points.get("nacelle-left-top").y);
     assert.ok(points.get("generator-label").y > points.get("generator-left-top").y);
