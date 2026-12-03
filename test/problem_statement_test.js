@@ -9,6 +9,7 @@ import {
   registerProblemStatementInlineRenderer
 } from "../src/core/problem_statement.js";
 import { createSolarPvVarsDb } from "../src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js";
+import { validateStatementLatex } from "./latex_oracle.js";
 
 test("indexed topic collections compose into accessible tables without topic-specific markup", () => {
   const varsDb = createSolarPvVarsDb(2);
@@ -275,4 +276,24 @@ test("collection metadata rejects duplicate column ordering", () => {
     () => buildProblemStatementDocument(["G_1", "P_dc_1"], [], system, duplicateOrder),
     /duplicate column orders/
   );
+});
+
+
+test("statement LaTeX oracle decodes HTML-escaped apostrophes before KaTeX validation", () => {
+  const varsDb = {
+    sigma: { name: "Maximum normal stress", symbol: "\\sigma'_{max}", dimension: "Pressure / Stress", unit: "MPa" }
+  };
+  const statement = buildProblemStatement(
+    ["sigma"],
+    [],
+    { sigma: 125, _u: { sigma: "MPa" } },
+    varsDb,
+    { noun: "stress state" }
+  );
+  assert.match(statement, /\\sigma&#39;_{max}/);
+  assert.doesNotThrow(() => validateStatementLatex(statement, "apostrophe-bearing symbol"));
+});
+
+test("statement LaTeX oracle decodes HTML ampersands only inside math spans", () => {
+  assert.doesNotThrow(() => validateStatementLatex("<p>$\\text{A &amp; B}$</p>"));
 });
