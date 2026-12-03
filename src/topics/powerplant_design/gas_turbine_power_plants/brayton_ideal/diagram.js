@@ -19,8 +19,8 @@ export function createBraytonPlantSpatialModel(system = {}) {
     {id:"combustor-bottom-left",type:"point",x:4,y:1},{id:"combustor-bottom-right",type:"point",x:6,y:1},
     {id:"turbine-top-left",type:"point",x:7,y:3},{id:"turbine-top-right",type:"point",x:9,y:3},
     {id:"turbine-bottom-left",type:"point",x:7,y:1},{id:"turbine-bottom-right",type:"point",x:9,y:1},
-    {id:"compressor-label",type:"point",x:2,y:2},{id:"combustor-label",type:"point",x:5,y:2},
-    {id:"turbine-label",type:"point",x:8,y:2},{id:"power-label",type:"point",x:8,y:4}
+    {id:"compressor-label",type:"point",x:2,y:2.75},{id:"combustor-label",type:"point",x:5,y:2.75},
+    {id:"turbine-label",type:"point",x:8,y:2.75},{id:"power-label",type:"point",x:8,y:4}
   ];
   return createSpatialModel({
     id:"brayton-gas-turbine-process",
@@ -41,12 +41,12 @@ export function createBraytonPlantSpatialModel(system = {}) {
       {id:"compressor-shaft-coupling",type:"segment",from:"shaft-left",to:"shaft-upper",className:"spatial-shaft"},
       {id:"turbine-shaft-coupling",type:"segment",from:"shaft-lower",to:"shaft-right",className:"spatial-shaft"},
       {id:"shaft-power",type:"arrow",from:"shaft-right",to:"power-label",className:"spatial-flow-power"},
-      {id:"compressor-name",type:"label",at:"compressor-label",offset:[0,0],text:"Compressor",fontSize:13},
-      {id:"combustor-name",type:"label",at:"combustor-label",offset:[0,0],text:"Combustor",fontSize:13},
-      {id:"turbine-name",type:"label",at:"turbine-label",offset:[0,0],text:"Turbine",fontSize:13},
-      {id:"air-name",type:"label",at:"air-in",offset:[-0.2,-0.35],text:"Air",anchor:"start"},
+      {id:"compressor-name",type:"label",at:"compressor-label",offset:[0,0],text:"Compressor",fontSize:11},
+      {id:"combustor-name",type:"label",at:"combustor-label",offset:[0,0],text:"Combustor",fontSize:11},
+      {id:"turbine-name",type:"label",at:"turbine-label",offset:[0,0],text:"Turbine",fontSize:11},
+      {id:"air-name",type:"label",at:"air-in",offset:[-0.2,0.35],text:"Air",anchor:"start"},
       {id:"fuel-name",type:"label",at:"fuel-in",offset:[0,0.35],text:"Fuel",anchor:"middle"},
-      {id:"exhaust-name",type:"label",at:"exhaust-out",offset:[0,-0.35],text:"Exhaust",anchor:"end"},
+      {id:"exhaust-name",type:"label",at:"exhaust-out",offset:[0,0.35],text:"Exhaust",anchor:"end"},
       {id:"power-name",type:"label",at:"power-label",offset:[0,0.35],text:"Net power",anchor:"middle"}
     ],
     note:"Conceptual gas-turbine process schematic. Component geometry and stream routing are illustrative; this is not a T–s diagram, P&ID, or scale plant layout."
