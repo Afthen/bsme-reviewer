@@ -14,6 +14,12 @@ Register dimensions, atomic units, scales, aliases, prefixes, quantity kinds, an
 - Strict unit contracts describe both the required evaluation frame and the required answer unit.
 - Avoid hardcoded conversion factors in topic equations and unit-string conditionals.
 
+- A derivation's calculation frame is inferred from the complete RHS after token-level conversions. If that compound result unit differs from the boxed target unit, render a final conversion row before boxing. Compound result-frame conversions must decompose through the canonical unit registry rather than introducing an opaque composite scalar.
+
+### Result-frame conversion invariant
+
+A derivation may evaluate its right-hand side in a calculation unit selected by `requiredUnits` while the boxed answer is displayed in the target variable's unit. Before boxing, it must emit an explicit conversion row whenever those frames differ in scale or offset. This applies to ordinary linear units (for example, klbf to lbf) as well as affine temperature units. Any conversion scalars introduced by that final row must participate in the same canonical-scalar audit as the earlier derivation steps.
+
 ## Engineering-wide unit coverage
 
 The registry is an engineering-wide measurement system, not a list limited to the units currently used by BSME topic schemas. Its inventory must cover documented units used across mechanical/design, civil/structural, electrical/electronics, thermal/HVAC, fluid mechanics/hydraulics, power/energy, manufacturing/materials, chemical/process, instrumentation, and metrology engineering.
