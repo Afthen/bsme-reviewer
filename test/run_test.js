@@ -185,12 +185,12 @@ describe("Universal Physical Invariant & Round-Trip Property Suite", () => {
       "m", "mm", "cm", "in", "ft", "yd", "s", "min", "h",
       "N", "kN", "lb", "lb_m", "lb_f", "klb_m", "klb_f", "kips",
       "g", "kg", "g_m", "kg_m", "g_f", "kg_f",
-      "K", "°C", "°F", "°R", "ΔK", "Δ°C", "Δ°F", "Δ°R",
+      "K", "°C", "°F", "°R", "ΔK", "kΔK", "Δ°C", "Δ°F", "Δ°R",
       "Btu", "J", "kJ", "W", "kW", "MPa", "kPa", "Pa", "psi", "psf", "ksi",
       "rpm", "cfm", "gpm", "%", "°"
     ];
 
-    for (const invalid of ["m_f", "m_m", "N_f", "N_m", "s_m", "J_f", "Δm", "kΔK"]) {
+    for (const invalid of ["m_f", "m_m", "N_f", "N_m", "s_m", "J_f", "Δm"]) {
       assert.equal(getUnitAtomBag(invalid).isUnknown, true, `Invalid unit '${invalid}' must be rejected as unknown`);
     }
 
