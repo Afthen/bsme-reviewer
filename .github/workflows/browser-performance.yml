@@ -81,6 +81,8 @@ jobs:
         run: node scripts/verify_study_persistence_browser.js
       - name: Verify pressure-unit dial clicks and conversions on desktop/mobile
         run: node scripts/verify_pressure_unit_browser.js
+      - name: Verify iOS interface styles and capture desktop/mobile feature states
+        run: node scripts/verify_ios_interface.js
       - name: Run desktop and mobile startup benchmarks
         run: |
           set -o pipefail
