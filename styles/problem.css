@@ -484,3 +484,42 @@ input[type="number"]::-webkit-inner-spin-button {
   text-align: left !important;
   vertical-align: middle;
 }
+
+/* Use available desktop width before stacking the generated problem diagram. */
+#view-problem > .article-container {
+  width: min(100%, 1040px);
+  max-width: 1040px;
+  container-type: inline-size;
+}
+
+#view-problem .problem-header,
+#view-problem .problem-header > * {
+  min-width: 0;
+}
+
+#view-problem #p-spatial-diagram {
+  align-self: start;
+}
+
+#view-problem #p-spatial-diagram .spatial-figure {
+  margin-top: 0;
+}
+
+@container (min-width: 920px) {
+  #view-problem .problem-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 0.48fr);
+    grid-template-areas:
+      "title title"
+      "statement diagram"
+      "reference reference";
+    column-gap: 1.5rem;
+    row-gap: 0;
+    align-items: start;
+  }
+
+  #view-problem .problem-header > h2 { grid-area: title; }
+  #view-problem #p-statement { grid-area: statement; }
+  #view-problem #p-spatial-diagram { grid-area: diagram; }
+  #view-problem #p-topic-reference { grid-area: reference; }
+}
