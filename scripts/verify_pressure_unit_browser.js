@@ -3,7 +3,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 
 const port = 4176;
-const url = \`http://127.0.0.1:\${port}/\`;
+const url = `http://127.0.0.1:${port}/`;
 const topicId = "pv_thick_walled_cylinders";
 const mcqBankId = "mcq_pipe_cns_01_psychrometrics";
 const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { stdio: "ignore" });
@@ -113,13 +113,13 @@ try {
     const converter = page.locator("#view-unit-card");
     await converter.waitFor({ state: "visible", timeout: 30000 });
     const value = await converter.locator(".uc-value").inputValue();
-    if (value !== "1") throw new Error(\`Converter did not start neutral at \${viewport.width}px: \${value}\`);
+    if (value !== "1") throw new Error(`Converter did not start neutral at ${viewport.width}px: ${value}`);
 
     const clickedUnitText = (await pressureUnit.textContent()).trim();
     const originalSource = (await converter.locator(".uc-frac").first().innerText()).trim();
     const originalTarget = (await converter.locator(".uc-frac").nth(1).innerText()).trim();
     if (!/(Pa|psi|bar|atm|Torr)/i.test(originalSource)) {
-      throw new Error(\`Expected a pressure-unit converter for p_i, received \${JSON.stringify({ clickedUnitText, originalSource, originalTarget })}\`);
+      throw new Error(`Expected a pressure-unit converter for p_i, received ${JSON.stringify({ clickedUnitText, originalSource, originalTarget })}`);
     }
     const sourceSlot = converter.locator(".uc-frac").first().locator(".uc-slot").first();
     await sourceSlot.click();
@@ -138,7 +138,7 @@ try {
     ];
     const missing = expected.filter(label => !optionLabels.some(option => option.replace(/\s+/g, "") === label.replace(/\s+/g, "")));
     if (missing.length) {
-      throw new Error(\`Pressure dial is missing registered forms at \${viewport.width}px: \${JSON.stringify({ missing, optionLabels, clickedUnitText, originalSource, originalTarget })}\`);
+      throw new Error(`Pressure dial is missing registered forms at ${viewport.width}px: ${JSON.stringify({ missing, optionLabels, clickedUnitText, originalSource, originalTarget })}`);
     }
 
     const targetIndex = optionLabels.findIndex(label => label.replace(/\s+/g, "") === "inH2O");
@@ -156,7 +156,7 @@ try {
       options.findIndex(option => option.style.transform.includes("translateX(0px)"))
     );
     if (selectedIndex !== targetIndex) {
-      throw new Error(\`Could not navigate the pressure dial to inH2O: \${JSON.stringify({ selectedIndex, targetIndex, optionLabels })}\`);
+      throw new Error(`Could not navigate the pressure dial to inH2O: ${JSON.stringify({ selectedIndex, targetIndex, optionLabels })}`);
     }
 
     await page.keyboard.press("Enter");
@@ -164,9 +164,9 @@ try {
     const selectedSource = (await converter.locator(".uc-frac").first().innerText()).replace(/\s+/g, "");
     const result = Number((await converter.locator(".uc-result").textContent()).trim());
     if (!selectedSource.includes("inH2O") || !Number.isFinite(result) || result <= 0 || result === 1) {
-      throw new Error(\`Pressure conversion did not commit a valid inH2O conversion at \${viewport.width}px: \${JSON.stringify({ selectedSource, originalTarget, result })}\`);
+      throw new Error(`Pressure conversion did not commit a valid inH2O conversion at ${viewport.width}px: ${JSON.stringify({ selectedSource, originalTarget, result })}`);
     }
-    if (errors.length) throw new Error(\`Browser page errors at \${viewport.width}px: \${JSON.stringify(errors)}\`);
+    if (errors.length) throw new Error(`Browser page errors at ${viewport.width}px: ${JSON.stringify(errors)}`);
 
     console.log(JSON.stringify({
       check: "pressure-unit-dial-click-and-convert",
