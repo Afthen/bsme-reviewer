@@ -78,6 +78,8 @@ jobs:
                 selected["test/unit_catalog_test.js"]=1
                 selected["test/physical_constraints_test.js"]=1
                 selected["test/run_test.js"]=1 ;;
+              src/core/problem_statement.js|src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js)
+                selected["test/problem_statement_test.js"]=1 ;;
               src/core/physical_constraints.js|src/core/graph_solver.js|src/core/relation_builder.js)
                 selected["test/physical_constraints_test.js"]=1
                 selected["test/run_test.js"]=1 ;;
