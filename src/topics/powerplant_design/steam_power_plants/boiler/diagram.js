@@ -5,12 +5,6 @@
 import { createSpatialModel } from "../../../../core/spatial_model.js";
 
 export function createBoilerProcessSpatialModel(system = {}) {
-  const fuelRate = Number.isFinite(system.m_f) ? system.m_f : null;
-  const steamRate = Number.isFinite(system.m_flow) ? system.m_flow : null;
-  const fuelUnit = system._u?.m_f || "kg/s";
-  const steamUnit = system._u?.m_flow || "kg/s";
-  const fuelLabel = fuelRate === null ? "Fuel" : `Fuel · ${fuelRate.toFixed(2)} ${fuelUnit}`;
-  const steamLabel = steamRate === null ? "Steam" : `Steam · ${steamRate.toFixed(2)} ${steamUnit}`;
 
   const points = [
     {id:"fuel-in",type:"point",x:0,y:2},
@@ -43,12 +37,12 @@ export function createBoilerProcessSpatialModel(system = {}) {
       {id:"steam-flow",type:"arrow",from:"furnace-right-top",to:"steam-out",className:"spatial-flow-steam"},
       {id:"flue-flow",type:"arrow",from:"furnace-left-top",to:"flue-out",className:"spatial-flow-gas"},
       {id:"stack",type:"segment",from:"flue-out",to:"stack-top",className:"spatial-stack"},
-      {id:"fuel-name",type:"label",at:"fuel-label",offset:[-12,18],text:fuelLabel,anchor:"start"},
-      {id:"air-name",type:"label",at:"air-label",offset:[-12,-18],text:"Combustion air",anchor:"start"},
-      {id:"water-name",type:"label",at:"feedwater-label",offset:[0,-20],text:"Feedwater",anchor:"middle"},
-      {id:"steam-name",type:"label",at:"steam-label",offset:[0,34],text:steamLabel,anchor:"end"},
-      {id:"flue-name",type:"label",at:"flue-out",offset:[12,0],text:"Flue gas",anchor:"start"},
-      {id:"equipment-name",type:"label",at:"equipment-center",offset:[0,0],text:"Furnace / boiler",anchor:"middle",fontSize:15}
+      {id:"fuel-name",type:"label",at:"fuel-label",offset:[-0.2,0.35],text:"Fuel",anchor:"start"},
+      {id:"air-name",type:"label",at:"air-label",offset:[-0.2,-0.35],text:"Air",anchor:"start"},
+      {id:"water-name",type:"label",at:"feedwater-label",offset:[0,-0.35],text:"Feedwater",anchor:"middle"},
+      {id:"steam-name",type:"label",at:"steam-label",offset:[0,0.35],text:"Steam",anchor:"end"},
+      {id:"flue-name",type:"label",at:"flue-out",offset:[0.3,0],text:"Flue gas",anchor:"start"},
+      {id:"equipment-name",type:"label",at:"equipment-center",offset:[0,0],text:"Boiler",anchor:"middle",fontSize:12}
     ],
     note:"Conceptual process-flow schematic only; it does not represent internal boiler passes, pressure boundaries, control devices, or construction details."
   });
