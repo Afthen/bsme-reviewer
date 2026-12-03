@@ -49,7 +49,7 @@ async function createStudyPage({ mobile = false, selectedTopicId = topicId } = {
   page.on("pageerror", error => errors.push(error.stack || error.message));
   await page.goto(url, { waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
-  await openStudySidebar(page);
+    await openStudySidebar(page);
   // Seed once after the first boot. An init script would run on every reload
   // and overwrite the very preference/session state this suite is verifying.
   await page.evaluate(({ topicId: topic, bankId: bank }) => {
@@ -59,7 +59,7 @@ async function createStudyPage({ mobile = false, selectedTopicId = topicId } = {
   }, { topicId: selectedTopicId, bankId: mcqBankId });
   await page.reload({ waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
-  await openStudySidebar(page);
+    await openStudySidebar(page);
   return { context, page, errors };
 }
 
@@ -84,7 +84,7 @@ async function startRecipe(page, recipe, rounds = 1) {
 async function resumeAfterRefresh(page) {
   await page.reload({ waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
-  await openStudySidebar(page);
+    await openStudySidebar(page);
   const resume = page.locator("#study-session-setup .study-resume-button");
   await resume.waitFor({ state: "visible", timeout: 30000 });
   await resume.click();
@@ -113,7 +113,7 @@ try {
     await page.locator("#study-session-setup .study-rounds-select").selectOption("3");
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-  await openStudySidebar(page);
+    await openStudySidebar(page);
     const selected = await page.evaluate(() => ({
       problem: document.querySelector('#study-activity-selector [data-activity-type="problem"]')?.getAttribute("aria-pressed"),
       mcq: document.querySelector('#study-activity-selector [data-activity-type="mcq"]')?.getAttribute("aria-pressed"),
@@ -136,6 +136,14 @@ try {
       selectedTopicId: "shafting_rigidity_torsion"
     });
     await startRecipe(page, "problem-focus");
+    if (mobile) {
+      await page.waitForFunction(
+        () => !document.getElementById("sidebar-drawer")?.classList.contains("open") &&
+          !document.getElementById("sidebar-overlay")?.classList.contains("active"),
+        null,
+        { timeout: 30000 }
+      );
+    }
     await page.waitForFunction(
       () => Boolean(document.querySelector("#p-topic-reference .topic-reference-panel")) &&
         Boolean(document.querySelector("#p-title")?.textContent.trim()),
@@ -194,7 +202,7 @@ try {
     await page.locator("#study-session-setup .study-rounds-select").selectOption("3");
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-  await openStudySidebar(page);
+    await openStudySidebar(page);
     const state = await page.evaluate(() => ({
       modes: [...document.querySelectorAll("#study-activity-selector [data-activity-type][aria-pressed='true']")]
         .map(button => button.dataset.activityType),

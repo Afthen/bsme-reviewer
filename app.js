@@ -22,7 +22,7 @@ import {
   saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY
 } from "./src/core/problem_session.js";
 import { renderMcqSets, getCurrentMcqSetId, startMcqStudyActivity, cancelMcqStudyActivity, getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT } from "./src/ui/mcq_view.js";
-import { initSidebarView } from "./src/ui/sidebar_view.js";
+import { initSidebarView, closeSidebarOnMobile } from "./src/ui/sidebar_view.js";
 import { updateMcqMasterySidebar } from "./src/ui/mcq_mastery_sidebar.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import {
@@ -343,6 +343,7 @@ async function startStudySession(selection) {
     studyState = createStudySessionState(plan, queue);
     studyCurrentActivity = null;
     persistStudyState();
+    closeSidebarOnMobile();
     await renderCurrentStudyActivity();
   } catch (error) {
     if (controls) controls.hidden = false;

@@ -55,3 +55,16 @@ export function openSidebar() {
   }
   document.dispatchEvent(new CustomEvent("bsme:sidebar-opened"));
 }
+
+
+/**
+ * Dismiss the overlay drawer after a mobile workflow moves into its activity.
+ * The persistent desktop navigation rail remains available.
+ */
+export function closeSidebarOnMobile() {
+  if (isDesktopLayout()) return;
+  const drawer = document.getElementById("sidebar-drawer");
+  const overlay = document.getElementById("sidebar-overlay");
+  drawer?.classList.remove("open");
+  overlay?.classList.remove("active");
+}

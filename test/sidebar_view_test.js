@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderMcqMasteryBars } from "../src/ui/mcq_mastery_sidebar.js";
-import { initSidebarView, openSidebar } from "../src/ui/sidebar_view.js";
+import { initSidebarView, openSidebar, closeSidebarOnMobile } from "../src/ui/sidebar_view.js";
 
 class MockElement {
   constructor(tag = "div") {
@@ -166,11 +166,18 @@ test("responsive sidebar collapses on desktop and uses an overlay on narrow scre
     assert.equal(drawer.classList.contains("collapsed"), true);
     openSidebar();
     assert.equal(drawer.classList.contains("collapsed"), false);
+    closeSidebarOnMobile();
+    assert.equal(drawer.classList.contains("collapsed"), false, "mobile close must not collapse the desktop rail");
 
     globalThis.window.matchMedia = () => ({ matches: false });
     elements.get("btn-hamburger").click();
     assert.equal(drawer.classList.contains("open"), true);
     assert.equal(overlay.classList.contains("active"), true);
+    closeSidebarOnMobile();
+    assert.equal(drawer.classList.contains("open"), false, "starting an activity closes the mobile drawer");
+    assert.equal(overlay.classList.contains("active"), false, "closing the drawer also dismisses the overlay");
+    elements.get("btn-hamburger").click();
+    assert.equal(drawer.classList.contains("open"), true);
     overlay.click();
     assert.equal(drawer.classList.contains("open"), false);
     assert.equal(overlay.classList.contains("active"), false);
