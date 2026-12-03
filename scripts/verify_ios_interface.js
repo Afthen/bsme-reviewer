@@ -102,9 +102,9 @@ async function capture(viewport, scenario, theme = "light") {
       await start.click();
       const readySelectors = {
         problem: "#view-problem #p-title",
-        mcq: "#view-mcq .mcq-question-text",
-        "equation-selection": ".equation-selection-activity",
-        "unit-conversion": ".unit-conversion-activity"
+        mcq: "#mcq-stage .mcq-option-btn",
+        "equation-selection": "#view-study .equation-selection-choice",
+        "unit-conversion": "#view-study .unit-conversion-answer-input"
       };
       await page.locator(readySelectors[scenario]).waitFor({ state: "visible", timeout: 60000 });
       await page.waitForTimeout(300);
