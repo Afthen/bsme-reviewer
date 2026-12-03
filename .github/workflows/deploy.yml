@@ -2,7 +2,7 @@ name: Build & Deploy to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "dev"]
   workflow_dispatch:
 
 permissions:
@@ -18,20 +18,195 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - name: Check out production source
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          path: main-source
+
+      - name: Check out development source
+        uses: actions/checkout@v6
+        with:
+          ref: dev
+          path: dev-source
+
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .nvmrc
+          node-version-file: main-source/.nvmrc
           cache: npm
-      - run: npm ci
-      - name: Generate topic and equation registries
-        run: npm run gen:registry
-      - run: npm test
-      - name: Remove build-only dependencies and temporary test output
-        run: rm -rf node_modules tmp
+          cache-dependency-path: |
+            main-source/package-lock.json
+            dev-source/package-lock.json
+
+      - name: Install production dependencies
+        run: npm ci --prefix main-source
+
+      - name: Install development dependencies
+        run: npm ci --prefix dev-source
+
+      - name: Generate production registries and run the full production suite
+        run: |
+          npm run gen:registry --prefix main-source
+          npm test --prefix main-source
+
+      - name: Generate development registries and run the full development suite
+        run: |
+          npm run gen:registry --prefix dev-source
+          npm test --prefix dev-source
+
+      - name: Assemble production site and isolated development preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site/previews/dev
+
+          rsync -a --delete \
+            --exclude='.git/' \
+            --exclude='node_modules/' \
+            --exclude='tmp/' \
+            main-source/ _site/
+
+          rsync -a --delete \
+            --exclude='.git/' \
+            --exclude='node_modules/' \
+            --exclude='tmp/' \
+            dev-source/ _site/previews/dev/
+
+          MAIN_SHA="$(git -C main-source rev-parse HEAD)"
+          DEV_SHA="$(git -C dev-source rev-parse HEAD)"
+          export MAIN_SHA DEV_SHA
+
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          preview = Path("_site/previews/dev")
+          index = preview / "index.html"
+          html = index.read_text(encoding="utf-8")
+          if 'id="bsme-preview-storage-isolation"' in html:
+              raise SystemExit("Development preview storage shim already exists in source HTML.")
+
+          storage_shim = r"""<script id="bsme-preview-storage-isolation">
+          (() => {
+            "use strict";
+            const prefix = "bsme-dev-preview-v1:";
+            const nativeStorage = window.localStorage;
+            const nativeGet = nativeStorage.getItem.bind(nativeStorage);
+            const nativeSet = nativeStorage.setItem.bind(nativeStorage);
+            const nativeRemove = nativeStorage.removeItem.bind(nativeStorage);
+            const nativeKey = nativeStorage.key.bind(nativeStorage);
+            const previewKeys = () => {
+              const keys = [];
+              for (let index = 0; index < nativeStorage.length; index++) {
+                const key = nativeKey(index);
+                if (key && key.startsWith(prefix)) keys.push(key.slice(prefix.length));
+              }
+              return keys;
+            };
+            const scopedStorage = new Proxy(nativeStorage, {
+              get(target, property) {
+                if (property === "getItem") return key => nativeGet(prefix + String(key));
+                if (property === "setItem") return (key, value) => nativeSet(prefix + String(key), value);
+                if (property === "removeItem") return key => nativeRemove(prefix + String(key));
+                if (property === "clear") return () => previewKeys().forEach(key => nativeRemove(prefix + key));
+                if (property === "key") return index => previewKeys()[index] ?? null;
+                if (property === "length") return previewKeys().length;
+                if (typeof property === "string" && !(property in target)) {
+                  return nativeGet(prefix + property) ?? undefined;
+                }
+                return Reflect.get(target, property, target);
+              },
+              set(target, property, value) {
+                if (typeof property !== "string") return false;
+                nativeSet(prefix + property, value);
+                return true;
+              },
+              deleteProperty(target, property) {
+                if (typeof property !== "string") return false;
+                nativeRemove(prefix + property);
+                return true;
+              }
+            });
+            try {
+              Object.defineProperty(window, "localStorage", {
+                configurable: true,
+                value: scopedStorage
+              });
+            } catch (error) {
+              throw new Error("Development preview could not isolate localStorage: " + error.message);
+            }
+            if (window.localStorage !== scopedStorage) {
+              throw new Error("Development preview localStorage isolation did not activate.");
+            }
+
+            const database = window.indexedDB;
+            if (database) {
+              const nativeOpen = database.open.bind(database);
+              const nativeDelete = database.deleteDatabase.bind(database);
+              Object.defineProperty(database, "open", {
+                configurable: true,
+                value: (name, version) => version === undefined
+                  ? nativeOpen(prefix + String(name))
+                  : nativeOpen(prefix + String(name), version)
+              });
+              Object.defineProperty(database, "deleteDatabase", {
+                configurable: true,
+                value: name => nativeDelete(prefix + String(name))
+              });
+              if (typeof database.databases === "function") {
+                const nativeDatabases = database.databases.bind(database);
+                Object.defineProperty(database, "databases", {
+                  configurable: true,
+                  value: async () => (await nativeDatabases())
+                    .filter(entry => entry.name?.startsWith(prefix))
+                    .map(entry => ({ ...entry, name: entry.name.slice(prefix.length) }))
+                });
+              }
+            }
+          })();
+          </script>"""
+
+          body_match = re.search(r"<body\b[^>]*>", html, flags=re.IGNORECASE | re.DOTALL)
+          head_match = re.search(r"</head\s*>", html, flags=re.IGNORECASE)
+          if not body_match or not head_match:
+              raise SystemExit("Could not locate the document head/body insertion points.")
+
+          banner = (
+              '<div id="bsme-development-preview-banner" role="status" '
+              'style="position:sticky;top:0;z-index:2147483000;padding:9px 14px;'
+              'background:#fff3cd;color:#664d03;border-bottom:1px solid #ffecb5;'
+              'font:600 13px/1.4 system-ui,sans-serif;text-align:center">'
+              '<strong>DEVELOPMENT PREVIEW</strong>'
+              f' · dev <code>{os.environ["DEV_SHA"][:8]}</code>'
+              f' · production <code>{os.environ["MAIN_SHA"][:8]}</code>'
+              ' · <a href="../../index.html" style="color:inherit">Open production app</a>'
+              '</div>'
+          )
+          html = html[:head_match.start()] + storage_shim + "\n" + html[head_match.start():]
+          body_match = re.search(r"<body\b[^>]*>", html, flags=re.IGNORECASE | re.DOTALL)
+          html = html[:body_match.end()] + "\n" + banner + "\n" + html[body_match.end():]
+          html = re.sub(r"<title>(.*?)</title>", r"<title>[Development Preview] \1</title>", html, count=1, flags=re.IGNORECASE | re.DOTALL)
+          index.write_text(html, encoding="utf-8")
+
+          (preview / "preview-meta.json").write_text(
+              json.dumps({
+                  "environment": "development-preview",
+                  "branch": "dev",
+                  "commit": os.environ["DEV_SHA"],
+                  "productionCommit": os.environ["MAIN_SHA"]
+              }, indent=2) + "\n",
+              encoding="utf-8"
+          )
+          PY
+
+          touch _site/.nojekyll
+
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: "."
+          path: "_site"
 
   deploy:
     needs: build
