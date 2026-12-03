@@ -6,6 +6,26 @@ import { createShaftBearingSpanSpatialModel } from "../src/topics/machine_design
 import { createShaftRigidityDeflectionSystem } from "../src/topics/machine_design/shafting/rigidity_deflection/system.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
+import { createBoilerProcessSpatialModel } from "../src/topics/powerplant_design/steam_power_plants/boiler/diagram.js";
+import { createBoilerSystem } from "../src/topics/powerplant_design/steam_power_plants/boiler/system.js";
+import { createBraytonPlantSpatialModel } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/diagram.js";
+import { createIdealBraytonSystem } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/system.js";
+import { createDieselCycleTvSpatialModel } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.js";
+import { createDieselCycleSystem } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.js";
+import { createOpenFeedwaterSpatialModel } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/diagram.js";
+import { createOpenFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
+import { createClosedFeedwaterSpatialModel } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/diagram.js";
+import { createClosedFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/system.js";
+import { createPowerplantEnergyBalanceSpatialModel } from "../src/topics/powerplant_design/plant_operation/energy_balance/diagram.js";
+import { createPowerplantEnergyBalanceSystem } from "../src/topics/powerplant_design/plant_operation/energy_balance/system.js";
+import { createCombustionSpatialModel } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/diagram.js";
+import { createCombustionSystem } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/system.js";
+import { createWindPowerSpatialModel } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/diagram.js";
+import { createWindPowerSystem } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js";
+import { createChimneySpatialModel } from "../src/topics/powerplant_design/steam_power_plants/chimney/diagram.js";
+import { createChimneySystem } from "../src/topics/powerplant_design/steam_power_plants/chimney/system.js";
+import { createActualBraytonSystem } from "../src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/system.js";
+import { actualBraytonTopic } from "../src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/index.js";
 
 test("spatial model validates referenced geometry and immutable source data",()=>{
   const input={id:"line",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
@@ -387,4 +407,226 @@ test("directed zero distance is rejected because its direction is undefined",()=
     entities:[{id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:0,y:0}],
     constraints:[{type:"distance",a:"a",b:"b",value:0,angle:Math.PI/2}]};
   assert.throws(()=>createSpatialModel(model),/directed distance requires nonzero length/);
+});
+
+test("boiler process schematic is a valid, connected, non-scale process topology", () => {
+  const system = createBoilerSystem({ sys: "SI" });
+  const model = createBoilerProcessSpatialModel(system);
+  assert.equal(validateSpatialModel(model), true);
+  assert.equal(model.id, "boiler-process-flow");
+  const ids = model.entities.map(entity => entity.id);
+  assert.equal(ids.length, new Set(ids).size, "all schematic entities have unique IDs");
+  const arrows = model.entities.filter(entity => entity.type === "arrow");
+  assert.deepEqual(arrows.map(entity => entity.id), [
+    "fuel-flow", "air-flow", "feedwater-flow", "steam-flow", "flue-flow"
+  ]);
+  assert.ok(model.entities.some(entity => entity.type === "label" && entity.text.includes("Steam")));
+  assert.ok(model.entities.some(entity => entity.type === "label" && entity.text.includes("Fuel")));
+  const bounds = getSpatialBounds(model);
+  assert.ok(bounds.width > 0 && bounds.height > 0);
+  const projected = projectSpatialModel(model, { width: 640, height: 360, padding: 24 });
+  assert.ok(projected.scale > 0);
+  assert.match(model.note, /Conceptual process-flow schematic/);
+});
+
+test("boiler schematic rejects corrupted physical state labels without corrupting topology", () => {
+  const model = createBoilerProcessSpatialModel({ m_f: NaN, m_flow: Infinity });
+  assert.equal(validateSpatialModel(model), true);
+  assert.ok(model.entities.some(entity => entity.id === "fuel-name" && entity.text === "Fuel"));
+  assert.ok(model.entities.some(entity => entity.id === "steam-name" && entity.text === "Steam"));
+});
+
+test("Brayton plant schematic preserves compressor, combustor, turbine, and shaft topology", () => {
+  const model = createBraytonPlantSpatialModel(createIdealBraytonSystem({ sys: "SI" }));
+  assert.equal(validateSpatialModel(model), true);
+  assert.ok(model.entities.some(e => e.id === "compressor" && e.type === "polygon"));
+  assert.ok(model.entities.some(e => e.id === "combustor" && e.type === "polygon"));
+  assert.ok(model.entities.some(e => e.id === "turbine" && e.type === "polygon"));
+  assert.ok(model.entities.some(e => e.id === "shaft" && e.type === "segment"));
+  assert.ok(model.entities.some(e => e.id === "power-name" && e.text.includes("Net power")));
+  assert.match(model.note, /not a T–s diagram/);
+  assert.ok(projectSpatialModel(model, { width: 720, height: 360 }).scale > 0);
+});
+
+test("Diesel-cycle T-v diagram follows the generated cycle state and process constraints", () => {
+  for (const sys of ["SI", "US"]) {
+    const system = createDieselCycleSystem({ sys });
+    const model = createDieselCycleTvSpatialModel(system);
+    assert.equal(validateSpatialModel(model), true);
+    assert.equal(model.id, "diesel-cycle-tv-diagram");
+    const point = id => model.entities.find(e => e.id === id);
+    const states = [
+      ["state-1", system.r_k, convertUnitValue(system.T_1, system._u.T_1, "K", DIMENSIONS.TEMPERATURE)],
+      ["state-2", 1, convertUnitValue(system.T_2, system._u.T_2, "K", DIMENSIONS.TEMPERATURE)],
+      ["state-3", system.r_c, convertUnitValue(system.T_3, system._u.T_3, "K", DIMENSIONS.TEMPERATURE)],
+      ["state-4", system.r_k, convertUnitValue(system.T_4, system._u.T_4, "K", DIMENSIONS.TEMPERATURE)]
+    ];
+    const temperatureScale = Math.max(states[2][2], states[3][2]);
+    assert.equal(model.coordinateSystem.unit, "normalized-T-v-plot");
+    for (const [id, v, t] of states) {
+      const labelId = id === "state-1" ? "compression-0" :
+        id === "state-2" ? "compression-10" :
+        id === "state-3" ? "state-3" : "expansion-10";
+      const state = point(labelId);
+      assert.ok(Math.abs(state.x - 1.16 * v / system.r_k) < 1e-8);
+      assert.ok(Math.abs(state.y - t / temperatureScale) < 1e-8);
+    }
+    assert.equal(model.entities.filter(e => e.id.startsWith("compression-leg-")).length, 10);
+    assert.equal(model.entities.filter(e => e.id.startsWith("expansion-leg-")).length, 10);
+    assert.ok(model.entities.some(e => e.id === "heat-addition"));
+    assert.ok(model.entities.some(e => e.id === "heat-rejection"));
+    assert.ok(projectSpatialModel(model,{width:720,height:420}).scale>0);
+  }
+});
+
+test("Diesel-cycle diagram fails closed on impossible ratios and state temperatures", () => {
+  const valid = createDieselCycleSystem({ sys: "SI" });
+  assert.throws(() => createDieselCycleTvSpatialModel({ ...valid, r_c: valid.r_k }), RangeError);
+  assert.throws(() => createDieselCycleTvSpatialModel({ ...valid, T_2: valid.T_2 * 2 }), RangeError);
+});
+
+test("open feedwater-heater schematic has two inlets and one mixed outlet in SI and US", () => {
+  for (const sys of ["SI","US"]) {
+    const model=createOpenFeedwaterSpatialModel(createOpenFeedwaterSystem({sys}));
+    assert.equal(validateSpatialModel(model),true);
+    assert.equal(model.entities.filter(e=>e.type==="arrow").length,3);
+    assert.ok(model.entities.some(e=>e.id==="mixer"&&e.type==="polygon"));
+    assert.match(model.note,/mix directly/);
+    assert.ok(projectSpatialModel(model,{width:720,height:300}).scale>0);
+  }
+});
+
+test("closed feedwater-heater schematic keeps steam and feedwater on separate paths", () => {
+  for (const sys of ["SI","US"]) {
+    const model=createClosedFeedwaterSpatialModel(createClosedFeedwaterSystem({sys}));
+    assert.equal(validateSpatialModel(model),true);
+    assert.ok(model.entities.some(e=>e.id==="feedwater-flow"&&e.type==="arrow"));
+    assert.ok(model.entities.some(e=>e.id==="bleed-flow"&&e.type==="arrow"));
+    assert.ok(model.entities.some(e=>e.id==="drain-flow"&&e.type==="arrow"));
+    assert.match(model.note,/remain physically separate/);
+    assert.ok(projectSpatialModel(model,{width:720,height:300}).scale>0);
+  }
+});
+
+test("plant energy-balance schematic preserves the first-law boundary and auxiliary-power distinction", () => {
+  for (const sys of ["SI","US"]) {
+    const system=createPowerplantEnergyBalanceSystem({sys});
+    const model=createPowerplantEnergyBalanceSpatialModel(system);
+    assert.equal(validateSpatialModel(model),true);
+    assert.deepEqual(model.entities.filter(e=>e.type==="arrow").map(e=>e.id),[
+      "fuel-flow","gross-flow","condenser-flow","stack-flow","other-flow"
+    ]);
+    assert.equal(model.entities.some(e=>e.id==="auxiliary-note"&&e.type==="label"),false);
+    assert.match(model.note,/Auxiliary power is not added again/);
+    assert.match(model.note,/P_net = P_gross/);
+    assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
+  }
+});
+
+test("combustion schematic exposes fuel, actual air, and wet product streams without mixing dry/wet bases", () => {
+  for (const sys of ["SI","US"]) {
+    const system=createCombustionSystem({sys});
+    const model=createCombustionSpatialModel(system);
+    assert.equal(validateSpatialModel(model),true);
+    assert.deepEqual(model.entities.filter(e=>e.type==="arrow").map(e=>e.id),["fuel-flow","air-flow","products-flow"]);
+    assert.ok(model.entities.some(e=>e.id==="product-h2o-name"&&e.type==="label"&&e.text.includes("H₂O")));
+    assert.match(model.note,/dry-basis mole fractions are separate/);
+    assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
+  }
+});
+
+test("wind-turbine schematic connects rotor, drivetrain, generator, and electrical export", () => {
+  for (const sys of ["SI","US"]) {
+    const model=createWindPowerSpatialModel(createWindPowerSystem({sys,count:12}));
+    assert.equal(validateSpatialModel(model),true);
+    assert.ok(model.entities.some(e=>e.id==="rotor-disc"&&e.type==="circle"));
+    assert.ok(model.entities.some(e=>e.id==="tower"&&e.type==="segment"));
+    assert.ok(model.entities.some(e=>e.id==="generator"&&e.type==="polygon"));
+    assert.ok(model.entities.some(e=>e.id==="electric-export"&&e.type==="arrow"));
+    assert.match(model.note,/not to scale/);
+    assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
+  }
+});
+
+test("chimney schematic distinguishes boiler flue entry, hot-gas rise, and available natural draft", () => {
+  for (const sys of ["SI","US"]) {
+    const system=createChimneySystem({sys});
+    const model=createChimneySpatialModel(system);
+    assert.equal(validateSpatialModel(model),true);
+    assert.ok(model.entities.some(e=>e.id==="chimney-stack"&&e.type==="polygon"));
+    assert.ok(model.entities.some(e=>e.id==="rising-gas"&&e.type==="arrow"));
+    assert.ok(model.entities.some(e=>e.id==="draft-name"&&e.type==="label"&&e.text==="Draft"));
+    assert.match(model.note,/density difference/);
+    assert.ok(projectSpatialModel(model,{width:720,height:360}).scale>0);
+  }
+});
+
+test("actual Brayton topic reuses the canonical gas-turbine component topology", () => {
+  for (const sys of ["SI","US"]) {
+    const system=createActualBraytonSystem({sys});
+    const model=actualBraytonTopic.createSpatialModel(system);
+    assert.equal(validateSpatialModel(model),true);
+    assert.equal(model.id,"brayton-gas-turbine-process");
+    assert.ok(model.entities.some(e=>e.id==="compressor"&&e.type==="polygon"));
+    assert.ok(model.entities.some(e=>e.id==="turbine"&&e.type==="polygon"));
+    assert.ok(model.entities.some(e=>e.id==="power-name"&&e.type==="label"&&e.text.includes("Net power")));
+  }
+});
+
+ 
+test("boiler flue label stays beside the stack outlet without inflating vertical bounds", () => {
+  const model=createBoilerProcessSpatialModel(createBoilerSystem({sys:"SI"}));
+  const flueLabel=model.entities.find(e=>e.id==="flue-name");
+  const outlet=model.entities.find(e=>e.id==="flue-out");
+  const pointMaxY=Math.max(...model.entities.filter(entity=>entity.type==="point").map(point=>point.y));
+  assert.equal(flueLabel.at,"flue-out");
+  assert.equal(flueLabel.offset[1],0);
+  assert.equal(pointMaxY,4.5);
+  assert.equal(pointMaxY-outlet.y,1);
+});
+
+test("closed feedwater-heater condensate drain is classified as liquid", () => {
+  const model=createClosedFeedwaterSpatialModel(createClosedFeedwaterSystem({sys:"SI"}));
+  const drain=model.entities.find(e=>e.id==="drain-flow");
+  assert.equal(drain.className,"spatial-flow-water");
+});
+
+test("Brayton common shaft and couplings physically attach to compressor and turbine", () => {
+  const model=createBraytonPlantSpatialModel(createIdealBraytonSystem({sys:"SI"}));
+  const byId=new Map(model.entities.map(e=>[e.id,e]));
+  const compressor=byId.get("compressor"), turbine=byId.get("turbine");
+  const compressorCoupling=byId.get("compressor-shaft-coupling");
+  const turbineCoupling=byId.get("turbine-shaft-coupling");
+  const shaft=byId.get("shaft");
+  const left=byId.get("shaft-left"), right=byId.get("shaft-right");
+  const upper=byId.get("shaft-upper"), lower=byId.get("shaft-lower");
+  assert.equal(left.y,byId.get(compressor.points[0]).y);
+  assert.ok(left.x>byId.get(compressor.points[0]).x&&left.x<byId.get(compressor.points[1]).x);
+  assert.equal(right.y,byId.get(turbine.points[0]).y);
+  assert.ok(right.x>byId.get(turbine.points[0]).x&&right.x<byId.get(turbine.points[1]).x);
+  assert.deepEqual([compressorCoupling.from,compressorCoupling.to],["shaft-left","shaft-upper"]);
+  assert.deepEqual([turbineCoupling.from,turbineCoupling.to],["shaft-lower","shaft-right"]);
+  assert.deepEqual([shaft.from,shaft.to],["shaft-upper","shaft-lower"]);
+  assert.ok(upper.y>left.y&&lower.y>right.y);
+});
+
+test("process-layout labels use coordinate-scale offsets rather than display-pixel offsets", () => {
+  const models = [
+    createBoilerProcessSpatialModel(createBoilerSystem({ sys: "SI" })),
+    createBraytonPlantSpatialModel(createIdealBraytonSystem({ sys: "SI" })),
+    createPowerplantEnergyBalanceSpatialModel(createPowerplantEnergyBalanceSystem({ sys: "SI" })),
+    createCombustionSpatialModel(createCombustionSystem({ sys: "SI" })),
+    createChimneySpatialModel(createChimneySystem({ sys: "SI" })),
+    createOpenFeedwaterSpatialModel(createOpenFeedwaterSystem({ sys: "SI" })),
+    createClosedFeedwaterSpatialModel(createClosedFeedwaterSystem({ sys: "SI" })),
+    createWindPowerSpatialModel(createWindPowerSystem({ sys: "SI" }))
+  ];
+  for (const model of models) {
+    for (const label of model.entities.filter(entity => entity.type === "label")) {
+      assert.ok(
+        Math.abs(label.offset?.[0] || 0) <= 1 && Math.abs(label.offset?.[1] || 0) <= 1,
+        model.id + " / " + label.id + " has an offset outside process-layout coordinates"
+      );
+    }
+  }
 });

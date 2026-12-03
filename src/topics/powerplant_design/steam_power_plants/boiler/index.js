@@ -4,6 +4,7 @@
 import { BOILER_VARS_DB } from "./schema.js";
 import { BOILER_RELATIONS } from "./relations.js";
 import { createBoilerSystem } from "./system.js";
+import { createBoilerProcessSpatialModel } from "./diagram.js";
 export const boilerTopic = Object.freeze({
   id:"powerplant_design_boiler",
   title:"Boiler Performance",
@@ -13,5 +14,6 @@ export const boilerTopic = Object.freeze({
   noun:"steam-generating boiler",
   varsDb:BOILER_VARS_DB,
   equations:BOILER_RELATIONS,
-  createSystem:createBoilerSystem
+  createSystem:createBoilerSystem,
+  createSpatialModel:createBoilerProcessSpatialModel
 });

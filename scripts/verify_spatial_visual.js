@@ -20,12 +20,15 @@ try{
     {name:"short-landscape",width:900,height:500,dpr:1}
   ]){
     const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
-    const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    const errors=[];
+    let rejectPageError;
+    const pageError=new Promise((_,reject)=>{rejectPageError=reject;});
+    page.on("pageerror",e=>{errors.push(e.message);rejectPageError(new Error("Spatial visual fixture failed before readiness: "+e.message));});
     await page.goto(base+"/test/spatial_visual.html",{waitUntil:"networkidle"});
-    await page.waitForFunction(()=>document.documentElement.dataset.spatialReady==="true");
+    await Promise.race([page.waitForFunction(()=>document.documentElement.dataset.spatialReady==="true"),pageError]);
     const report=await page.evaluate(()=>{
       const figures=[...document.querySelectorAll(".spatial-figure")],svgs=figures.map(f=>f.querySelector("svg"));
-      const warnings=[...document.querySelectorAll("[data-overlap-warning='true']")].map(n=>n.dataset.spatialLabel);
+      const warnings=[...document.querySelectorAll("[data-overlap-warning='true']")].map(n=>(n.closest(".spatial-figure")?.dataset.spatialModel||"unknown")+":"+n.dataset.spatialLabel);
       const clipped=[...document.querySelectorAll(".spatial-label")].filter(n=>{const r=n.getBoundingClientRect(),s=n.closest("svg").getBoundingClientRect();return r.left<s.left-1||r.right>s.right+1||r.top<s.top-1||r.bottom>s.bottom+1;}).map(n=>n.textContent);
       const overlappingLabels=[];
       for(const figure of figures){
@@ -43,7 +46,7 @@ try{
       const opaqueDefaultPolygons=defaultPolygons.filter(p=>getComputedStyle(p).fill==="rgb(0, 0, 0)").length;
       return {figures:figures.length,warnings,clipped,overlappingLabels,duplicateMarkerIds,defaultPolygonCount:defaultPolygons.length,opaqueDefaultPolygons,denseLeaderCount,svgWidths:svgs.map(s=>s.getBoundingClientRect().width),horizontalOverflow:document.documentElement.scrollWidth>innerWidth,devicePixelRatio:devicePixelRatio};
     });
-    if(report.figures!==11)throw new Error(viewport.name+": expected 11 rendered diagrams, got "+report.figures);
+    if(report.figures!==21)throw new Error(viewport.name+": expected 21 rendered diagrams, got "+report.figures);
     if(report.warnings.length)throw new Error(viewport.name+": overlapping labels "+report.warnings.join(", "));
     if(report.clipped.length)throw new Error(viewport.name+": clipped labels "+report.clipped.join(", "));
     if(report.overlappingLabels.length)throw new Error(viewport.name+": actual text boxes overlap "+report.overlappingLabels.join(", "));
@@ -64,7 +67,17 @@ try{
       {name:"shaft",topicId:"shafting_rigidity_deflection",modelId:"shaft-bearing-span"},
       {name:"spur-gears",topicId:"spur_gears",modelId:"spur-gear-pitch-mesh"},
       {name:"bevel-gears",topicId:"bevel_gears",modelId:"straight-bevel-gear-pitch-cones"},
-      {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",modelId:"thick-walled-cylinder-section"}
+      {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",modelId:"thick-walled-cylinder-section"},
+      {name:"boiler",topicId:"powerplant_design_boiler",modelId:"boiler-process-flow"},
+      {name:"brayton",topicId:"powerplant_design_brayton_ideal",modelId:"brayton-gas-turbine-process"},
+      {name:"actual-brayton",topicId:"powerplant_design_actual_brayton",modelId:"brayton-gas-turbine-process"},
+      {name:"diesel-cycle",topicId:"powerplant_design_diesel_cycle",modelId:"diesel-cycle-tv-diagram"},
+      {name:"open-feedwater",topicId:"powerplant_design_open_feedwater_heater",modelId:"open-feedwater-heater-flow"},
+      {name:"closed-feedwater",topicId:"powerplant_design_closed_feedwater_heater",modelId:"closed-feedwater-heater-flow"},
+      {name:"plant-energy",topicId:"powerplant_design_energy_balance",modelId:"powerplant-energy-balance-boundary"},
+      {name:"combustion",topicId:"powerplant_design_combustion",modelId:"fuel-combustion-flow"},
+      {name:"wind",topicId:"powerplant_design_wind_powerplant",modelId:"wind-turbine-energy-conversion"},
+      {name:"chimney",topicId:"powerplant_design_chimney",modelId:"chimney-natural-draft-flow"}
     ]){
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
       await context.addInitScript(topicId=>{

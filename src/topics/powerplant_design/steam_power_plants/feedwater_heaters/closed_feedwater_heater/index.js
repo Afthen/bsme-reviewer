@@ -4,6 +4,7 @@
 import { CLOSED_FEEDWATER_VARS_DB } from "./schema.js";
 import { CLOSED_FEEDWATER_RELATIONS } from "./relations.js";
 import { createClosedFeedwaterSystem } from "./system.js";
+import { createClosedFeedwaterSpatialModel } from "./diagram.js";
 export const closedFeedwaterTopic = Object.freeze({
   id:"powerplant_design_closed_feedwater_heater",
   title:"Closed Feedwater Heater",
@@ -13,5 +14,6 @@ export const closedFeedwaterTopic = Object.freeze({
   noun:"surface-type regenerative feedwater heater",
   varsDb:CLOSED_FEEDWATER_VARS_DB,
   equations:CLOSED_FEEDWATER_RELATIONS,
-  createSystem:createClosedFeedwaterSystem
+  createSystem:createClosedFeedwaterSystem,
+  createSpatialModel:createClosedFeedwaterSpatialModel
 });

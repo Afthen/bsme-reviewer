@@ -84,7 +84,7 @@ jobs:
               src/topics/machine_design/common/*_schema.js|src/topics/hvac/common/*_schema.js|src/topics/machine_design/shafting/rigidity_deflection/schema.js|src/topics/machine_design/shafting/rigidity_deflection/relations.js)
                 selected["test/physical_constraints_test.js"]=1
                 selected["test/run_test.js"]=1 ;;
-              src/core/spatial_model.js|src/ui/spatial_scene_view.js|src/topics/machine_design/shafting/rigidity_deflection/diagram.js|src/topics/machine_design/spur_gears/diagram.js|src/topics/machine_design/pressure_vessels/thick_walled_cylinders/diagram.js)
+              src/core/spatial_model.js|src/ui/spatial_scene_view.js|src/topics/machine_design/shafting/rigidity_deflection/diagram.js|src/topics/machine_design/spur_gears/diagram.js|src/topics/machine_design/pressure_vessels/thick_walled_cylinders/diagram.js|src/topics/powerplant_design/**/diagram.js)
                 selected["test/spatial_model_test.js"]=1 ;;
               src/core/study_preferences.js|src/core/study_session.js|src/ui/study_setup_view.js|test/study_preferences_test.js|test/study_setup_view_test.js|test/study_session_test.js)
                 selected["test/study_preferences_test.js"]=1
