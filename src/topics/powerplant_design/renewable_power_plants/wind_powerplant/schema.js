@@ -76,8 +76,15 @@ export function createWindPowerVarsDb(intervalCount = 12) {
     P_wind: { name: "Available Wind Kinetic Power", symbol: "\\dot W_{available}", dimension: DIMENSIONS.POWER, unit: "W" },
     WPD: { name: "Wind Power Density", symbol: "WPD", dimension: DIMENSIONS.POWER_DENSITY, unit: "W/m^2" },
     WPD_avg: { name: "Wind Power Density Evaluated at Mean Wind Speed", symbol: "WPD_{avg}", dimension: DIMENSIONS.POWER_DENSITY, unit: "W/m^2" },
-    C_p: { name: "Rotor Power Coefficient", symbol: "C_p", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless" },
-    eta_wt: { name: "Wind Turbine Rotor Efficiency / Power Coefficient", symbol: "\\eta_{wt}", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless" },
+    C_p: {
+      name: "Rotor Power Coefficient",
+      symbol: "C_p",
+      aliases: ["Rotor Power Coefficient", "Wind Turbine Rotor Efficiency", "Rotor Efficiency"],
+      nameAliases: ["Rotor Power Coefficient", "Wind Turbine Rotor Efficiency"],
+      symbolAliases: ["C_p", "\\eta_{wt}"],
+      dimension: DIMENSIONS.DIMENSIONLESS,
+      unit: "dimless"
+    },
     P_shaft: { name: "Mechanical Power Delivered to Turbine Shaft", symbol: "\\dot W_{shaft}", dimension: DIMENSIONS.POWER, unit: "W" },
     eta_gearbox_generator: { name: "Combined Gearbox and Generator Efficiency", symbol: "\\eta_{gb/gen}", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless" },
     P_electric: { name: "Electrical Power before Operating Limits", symbol: "\\dot W_{electric}", dimension: DIMENSIONS.POWER, unit: "W" },
