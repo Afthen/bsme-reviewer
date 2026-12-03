@@ -478,3 +478,11 @@ input[type="number"]::-webkit-inner-spin-button {
   .problem-statement-table th,
   .problem-statement-table td { padding: 0.5rem 0.55rem; }
 }
+
+/* Keep inline mathematical assignments together inside structured statement cells. */
+.problem-statement-table .katex-display {
+  display: inline-block !important;
+  margin: 0 !important;
+  text-align: left !important;
+  vertical-align: middle;
+}
