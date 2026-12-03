@@ -152,6 +152,8 @@ export function setUnitConversionFactorFlag(flag, active = true) {
       !Number.isFinite(flag.factorValue) || flag.factorValue === 0 ||
       !flag.context || typeof flag.context !== "object") return false;
 
+  const store = readUnitConversionFlags();
+  const prior = store.flags[flag.id];
   const record = {
     id: flag.id,
     active: Boolean(active),
@@ -164,11 +166,10 @@ export function setUnitConversionFactorFlag(flag, active = true) {
       systemMode: flag.context.systemMode,
       unitFrame: { ...flag.context.unitFrame }
     },
-    updatedAt: Date.now(),
+    updatedAt: Math.max(Date.now(), (prior?.updatedAt ?? -1) + 1),
     deviceId: getMasteryDeviceId()
   };
   if (!validUnitConversionFlag(record, record.id)) return false;
-  const store = readUnitConversionFlags();
   store.flags[record.id] = record;
   return writeUnitConversionFlags(store);
 }
