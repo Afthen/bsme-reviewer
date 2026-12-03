@@ -228,15 +228,9 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
     }),
     defineRelation({
       id: "eq_wind_rotor_efficiency",
-      name: "Wind Turbine Rotor Efficiency",
-      formula: "eta_wt = P_shaft / P_wind",
-      canonicalTex: "\\eta_{wt}=\\frac{\\dot W_{shaft}}{\\dot W_{available}}"
-    }),
-    defineRelation({
-      id: "eq_wind_power_coefficient_identity",
-      name: "Power Coefficient Equals Rotor Efficiency",
-      formula: "C_p = eta_wt",
-      canonicalTex: "C_p=\\eta_{wt}"
+      name: "Rotor Power Coefficient from Shaft Power",
+      formula: "C_p = P_shaft / P_wind",
+      canonicalTex: "C_p=\\frac{\\dot W_{shaft}}{\\dot W_{available}}"
     }),
     defineRelation({
       id: "eq_wind_shaft_power",
@@ -282,8 +276,8 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
     defineRelation({
       id: "eq_wind_overall_efficiency_product",
       name: "Overall Efficiency from Component Efficiencies",
-      formula: "eta_overall = eta_wt * eta_gearbox_generator",
-      canonicalTex: "\\eta_{overall}=\\eta_{wt}\\eta_{gb/gen}",
+      formula: "eta_overall = C_p * eta_gearbox_generator",
+      canonicalTex: "\\eta_{overall}=C_p\\eta_{gb/gen}",
       masteryId: "eq_wind_overall_efficiency"
     }),
     defineRelation({
@@ -340,8 +334,8 @@ export function createWindPowerRelations(intervalCount = 12, method = "simpson_1
     defineRelation({
       id: "eq_wind_exit_velocity",
       name: "Exit Velocity from the Simplified Turbine Energy Balance",
-      formula: "V_2 = V_1 * sqrt(1 - eta_wt)",
-      canonicalTex: "V_2=V_1\\sqrt{1-\\eta_{wt}}",
+      formula: "V_2 = V_1 * sqrt(1 - C_p)",
+      canonicalTex: "V_2=V_1\\sqrt{1-C_p}",
       derivation: {
         title: "Combine the turbine kinetic-energy balance with the rotor efficiency definition",
         nodes: [
