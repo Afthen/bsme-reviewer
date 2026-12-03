@@ -225,7 +225,9 @@ function collectionGroups(givens, varsDb, system, getPolymorphicMeta) {
         typeof collection.title !== "string" || !collection.title.trim() ||
         typeof collection.rowLabel !== "string" || !collection.rowLabel.trim() ||
         typeof collection.columnLabel !== "string" || !collection.columnLabel.trim() ||
-        !Number.isSafeInteger(collection.columnOrder)) {
+        !Number.isSafeInteger(collection.columnOrder) ||
+        (collection.rowName !== undefined &&
+          (typeof collection.rowName !== "string" || !collection.rowName.trim()))) {
       throw new TypeError("Variable [" + variable + "] has incomplete statementCollection metadata.");
     }
 
@@ -258,9 +260,17 @@ function collectionGroups(givens, varsDb, system, getPolymorphicMeta) {
     }
 
     if (!group.rows.has(collection.index)) {
-      group.rows.set(collection.index, { index: collection.index, cells: new Map() });
+      group.rows.set(collection.index, {
+        index: collection.index,
+        rowName: collection.rowName || null,
+        cells: new Map()
+      });
     }
     const row = group.rows.get(collection.index);
+    if (row.rowName !== (collection.rowName || null)) {
+      throw new TypeError("Statement collection [" + collection.id + "] has inconsistent row labels at index " +
+        collection.index + ".");
+    }
     if (row.cells.has(collection.columnId)) {
       throw new TypeError("Statement collection [" + collection.id + "] has a duplicate cell at index " +
         collection.index + " for column [" + collection.columnId + "].");
@@ -283,7 +293,7 @@ function collectionGroups(givens, varsDb, system, getPolymorphicMeta) {
         .sort((a, b) => a.index - b.index)
         .map(row => ({
           cells: [
-            { text: String(row.index) },
+            { text: row.rowName || String(row.index) },
             ...columns.map(column => row.cells.get(column.id) || { text: "—" })
           ]
         }));

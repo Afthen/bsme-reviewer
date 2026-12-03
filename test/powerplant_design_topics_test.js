@@ -16,6 +16,7 @@ import { createDemandHierarchySystem } from "../src/topics/powerplant_design/pla
 import { createDemandHierarchyRelations } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/relations.js";
 import { createDemandHierarchyVarsDb } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/schema.js";
 import { closeEnergyRateBalance } from "../src/topics/powerplant_design/common/energy_rate_balance.js";
+import { buildProblemStatementDocument } from "../src/core/problem_statement.js";
 
 const IDS = [
   "powerplant_design_combustion",
@@ -1044,4 +1045,41 @@ test("Rankine relations provide the component energy balances and ideal entropy 
     "eta_th = w_net / q_boiler",
     "q_boiler = w_net + q_condenser"
   ]) assert.ok(formulas.has(formula), formula);
+});
+
+test("Powerplant demand hierarchy givens compose into a named-row table", () => {
+  const hierarchy = {
+    id: "central_station",
+    name: "Central Station",
+    peakLoad: 120,
+    children: [
+      { id: "feeder_a", name: "Feeder A-1", peakLoad: 70 },
+      { id: "feeder_b", name: "Feeder A-2", peakLoad: 90 }
+    ]
+  };
+  const generated = createDemandHierarchySystem(hierarchy, () => 0.8);
+  const varsDb = createDemandHierarchyVarsDb(hierarchy);
+  const givens = ["Max_Load", "Sum_Max_Loads", "DF", "P_peak_n1", "P_peak_n2"];
+  const system = {
+    ...generated.values,
+    _u: Object.fromEntries(givens.map(key => [key, varsDb[key].unit]))
+  };
+  const document = buildProblemStatementDocument(givens, [], system, varsDb);
+  const table = document.find(block => block.type === "table");
+
+  assert.ok(table, "demand hierarchy givens should render as a table");
+  assert.equal(table.caption, "Powerplant demand hierarchy");
+  assert.deepEqual(table.columns.map(column => column.label), [
+    "Demand node",
+    "Coincident maximum demand",
+    "Sum of child maximum demands",
+    "Diversity factor"
+  ]);
+  assert.deepEqual(table.rows.map(row => row.cells[0].text), [
+    "Central Station",
+    "Feeder A-1",
+    "Feeder A-2"
+  ]);
+  assert.equal(table.rows[0].cells.length, 4);
+  assert.equal(table.rows[1].cells.length, 4);
 });
