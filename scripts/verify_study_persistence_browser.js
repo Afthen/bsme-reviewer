@@ -2,6 +2,8 @@ import fs from "node:fs";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import { loadTopic } from "../src/topics/index.js";
+import { buildProblemStatement } from "../src/core/problem_statement.js";
 
 const port = 4175;
 const url = `http://127.0.0.1:${port}/`;
@@ -681,22 +683,19 @@ try {
       null,
       { timeout: 60000 }
     );
-    const composed = await page.evaluate(async () => {
-      const { loadTopic } = await import("/src/topics/index.js");
-      const { buildProblemStatement } = await import("/src/core/problem_statement.js");
-      const topic = await loadTopic("powerplant_design_solar_photovoltaic");
-      const state = topic.createSystem({ sys: "SI" });
-      const statement = buildProblemStatement(
-        ["G_1", "P_dc_1", "G_2", "P_dc_2"],
-        ["E_gen"],
-        state,
-        topic.varsDb,
-        { noun: "grid-connected photovoltaic array" }
-      );
-      document.querySelector("#p-statement").innerHTML = statement;
-      return statement.includes("Solar photovoltaic operating profile");
-    });
-    if (!composed) throw new Error("Solar PV collection metadata did not compose a semantic table.");
+    const solarTopic = await loadTopic("powerplant_design_solar_photovoltaic");
+    const solarState = solarTopic.createSystem({ sys: "SI" });
+    const solarStatement = buildProblemStatement(
+      ["G_1", "P_dc_1", "G_2", "P_dc_2"],
+      ["E_gen"],
+      solarState,
+      solarTopic.varsDb,
+      { noun: "grid-connected photovoltaic array" }
+    );
+    if (!solarStatement.includes("Solar photovoltaic operating profile")) {
+      throw new Error("Solar PV collection metadata did not compose a semantic table.");
+    }
+    await page.locator("#p-statement").evaluate((element, html) => { element.innerHTML = html; }, solarStatement);
     const table = page.locator("#p-statement .problem-statement-table");
     const caption = await table.locator("caption").textContent();
     const rows = await table.locator("tbody tr").count();
