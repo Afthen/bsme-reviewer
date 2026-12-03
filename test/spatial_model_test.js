@@ -612,7 +612,10 @@ test("process-layout labels use coordinate-scale offsets rather than display-pix
   const models = [
     createPowerplantEnergyBalanceSpatialModel(createPowerplantEnergyBalanceSystem({ sys: "SI" })),
     createCombustionSpatialModel(createCombustionSystem({ sys: "SI" })),
-    createChimneySpatialModel(createChimneySystem({ sys: "SI" }))
+    createChimneySpatialModel(createChimneySystem({ sys: "SI" })),
+    createOpenFeedwaterSpatialModel(createOpenFeedwaterSystem({ sys: "SI" })),
+    createClosedFeedwaterSpatialModel(createClosedFeedwaterSystem({ sys: "SI" })),
+    createWindPowerSpatialModel(createWindPowerSystem({ sys: "SI" }))
   ];
   for (const model of models) {
     for (const label of model.entities.filter(entity => entity.type === "label")) {
