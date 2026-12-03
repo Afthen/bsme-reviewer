@@ -246,7 +246,7 @@ try {
         sessionBar: document.querySelector("#study-session-bar")?.textContent,
         title: document.querySelector("#p-title")?.textContent,
         activePanel: document.querySelector("main > .panel-view.active")?.id,
-        resumeButtonVisible: Boolean(document.querySelector("#view-study .study-resume-button")),
+        resumeButtonVisible: Boolean(document.querySelector("#study-session-setup .study-resume-button")),
         session: session && {
           status: session.status,
           cursor: session.cursor,

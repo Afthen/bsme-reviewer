@@ -96,9 +96,10 @@ jobs:
                 selected["test/study_session_test.js"]=1 ;;
               src/ui/equation_derivation_view.js|src/core/equation.js)
                 selected["test/equation_model_test.js"]=1 ;;
-              src/ui/sidebar_view.js|index.html|styles/*)
+              src/ui/sidebar_view.js|index.html|app.js|styles/*)
                 selected["test/sidebar_view_test.js"]=1
-                selected["test/topic_mastery_tree_test.js"]=1 ;;
+                selected["test/topic_mastery_tree_test.js"]=1
+                selected["test/architecture_invariants_test.js"]=1 ;;
               src/vendor/iapws-if97/**|src/core/steam_properties/*)
                 selected["test/steam_properties_test.js"]=1
                 selected["test/powerplant_design_topics_test.js"]=1 ;;
