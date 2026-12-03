@@ -95,7 +95,8 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
     };
   });
-  if (result.iosBlue !== "#007aff") throw new Error(`${label}: iOS semantic color token missing: ${JSON.stringify(result)}`);
+  const expectedBlue = result.theme === "dark" ? "#0a84ff" : "#007aff";
+  if (result.iosBlue !== expectedBlue) throw new Error(`${label}: iOS semantic color token missing: ${JSON.stringify(result)}`);
   if (!result.font.includes("system-ui")) throw new Error(`${label}: system UI font stack missing: ${result.font}`);
   if (result.theme !== label.split("-").at(-1)) {
     throw new Error(`${label}: expected theme ${label.split("-").at(-1)}, got ${result.theme}`);
@@ -124,7 +125,7 @@ async function capture(viewport, scenario, theme = "light") {
         "equation-selection": "#view-study .equation-selection-choice",
         "unit-conversion": "#view-study .unit-conversion-answer-input"
       };
-      await page.locator(readySelectors[scenario]).waitFor({ state: "visible", timeout: 60000 });
+      await page.locator(readySelectors[scenario]).first().waitFor({ state: "visible", timeout: 60000 });
       await page.waitForTimeout(300);
     }
     const label = `${scenario}-${viewport.name}-${theme}`;

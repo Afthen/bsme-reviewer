@@ -935,3 +935,155 @@ dialog {
     to { opacity: 1; transform: translateY(0); }
   }
 }
+
+
+/* Platform-accurate semantic accents and grouped settings-style selectors. */
+:root { --ios-accent: rgba(0, 122, 255, .10); }
+:root[data-theme="dark"] {
+  --ios-blue: #0a84ff;
+  --ios-blue-active: #409cff;
+  --ios-green: #30d158;
+  --ios-orange: #ff9f0a;
+  --ios-red: #ff453a;
+  --ios-yellow: #ffd60a;
+  --ios-purple: #bf5af2;
+  --ios-teal: #64d2ff;
+  --ios-indigo: #5e5ce6;
+  --ios-gray-2: #636366;
+  --ios-gray-3: #48484a;
+  --ios-gray-4: #3a3a3c;
+  --ios-gray-5: #2c2c2e;
+  --ios-gray-6: #1c1c1e;
+  --ios-accent: rgba(10, 132, 255, .18);
+}
+
+/* Study mode choices use the grouped iOS Settings-list pattern. */
+#study-activity-selector .study-topic-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--ios-separator);
+  border-radius: 13px;
+  background: var(--ios-surface);
+}
+#study-activity-selector .study-topic-tag {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 13px;
+  border: 0;
+  border-bottom: 1px solid var(--ios-separator);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ios-label);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+#study-activity-selector .study-topic-tag:last-child { border-bottom: 0; }
+#study-activity-selector .study-topic-tag:hover { background: var(--ios-fill-tertiary); }
+#study-activity-selector .study-topic-tag.is-selected {
+  border-color: var(--ios-separator);
+  background: var(--ios-surface);
+  color: var(--ios-label);
+  box-shadow: none;
+}
+#study-activity-selector .study-topic-tag.is-selected::after {
+  content: "✓";
+  flex: none;
+  margin-left: 12px;
+  color: var(--ios-blue);
+  font-size: 18px;
+  font-weight: 700;
+}
+.study-topic-tag-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 6px 2px 0;
+}
+.study-topic-tag-action {
+  min-height: 28px;
+  padding: 3px 5px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ios-blue);
+  font-size: 12px;
+  font-weight: 600;
+}
+.study-topic-tag-action:hover { background: var(--ios-fill-tertiary); }
+
+/* The existing session configuration is presented as a native grouped form. */
+#study-session-setup {
+  padding: 13px;
+  border: 1px solid var(--ios-separator);
+  border-radius: 13px;
+  background: var(--ios-surface);
+}
+#study-session-setup .study-setup-header {
+  padding: 0 0 11px;
+  border: 0;
+  border-bottom: 1px solid var(--ios-separator);
+  background: transparent;
+}
+#study-session-setup .study-setup-title {
+  color: var(--ios-label);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.2px;
+}
+#study-session-setup .study-setup-description {
+  color: var(--ios-secondary-label);
+  font-size: 12px;
+}
+#study-session-setup .study-session-options h4 {
+  color: var(--ios-secondary-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+#study-session-setup .study-rounds-label {
+  gap: 6px;
+  color: var(--ios-secondary-label);
+  font-size: 13px;
+}
+#study-session-setup .study-scope-summary {
+  color: var(--ios-secondary-label);
+  font-size: 12px;
+}
+#study-session-setup .study-start {
+  min-height: 44px;
+  border-radius: 11px;
+}
+
+/* MCQ, equation-identification, and conversion surfaces share the same card language. */
+.mcq-instant-card {
+  padding: clamp(15px, 2.5vw, 22px);
+  border: 1px solid var(--ios-separator);
+  border-radius: 13px;
+  background: var(--ios-surface);
+}
+.mcq-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.equation-selection-activity {
+  padding: clamp(15px, 2.5vw, 22px);
+  border: 1px solid var(--ios-separator);
+  border-radius: 13px;
+  background: var(--ios-surface);
+}
+.unit-conversion-activity {
+  padding: clamp(15px, 2.5vw, 22px);
+  border: 1px solid var(--ios-separator);
+  border-radius: 13px;
+  background: var(--ios-surface);
+}
