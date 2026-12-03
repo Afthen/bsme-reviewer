@@ -41,6 +41,7 @@ const availableTestFiles = [
   "test/sidebar_view_test.js",
   "test/mcq_timer_test.js",
   "test/mcq_setup_view_test.js",
+  "test/pages_preview_build_test.js",
   "test/equation_path_test.js",
   "test/equation_selection_view_test.js",
   "test/study_setup_view_test.js",

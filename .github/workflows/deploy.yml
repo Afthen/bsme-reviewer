@@ -2,7 +2,7 @@ name: Build & Deploy to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "dev"]
   workflow_dispatch:
 
 permissions:
@@ -18,20 +18,56 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - name: Check out production source
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          path: main-source
+
+      - name: Check out development source
+        uses: actions/checkout@v6
+        with:
+          ref: dev
+          path: dev-source
+
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .nvmrc
+          node-version-file: main-source/.nvmrc
           cache: npm
-      - run: npm ci
-      - name: Generate topic and equation registries
-        run: npm run gen:registry
-      - run: npm test
-      - name: Remove build-only dependencies and temporary test output
-        run: rm -rf node_modules tmp
+          cache-dependency-path: |
+            main-source/package-lock.json
+            dev-source/package-lock.json
+
+      - name: Install production dependencies
+        run: npm ci --prefix main-source
+
+      - name: Install development dependencies
+        run: npm ci --prefix dev-source
+
+      - name: Generate production registries and run the full production suite
+        run: |
+          npm run gen:registry --prefix main-source
+          npm test --prefix main-source
+
+      - name: Generate development registries and run the full development suite
+        run: |
+          npm run gen:registry --prefix dev-source
+          npm test --prefix dev-source
+
+      - name: Assemble production site and isolated development preview
+        run: |
+          export MAIN_SHA="$(git -C main-source rev-parse HEAD)"
+          export DEV_SHA="$(git -C dev-source rev-parse HEAD)"
+          builder_source=main-source
+          if [[ ! -f "$builder_source/scripts/assemble_pages_preview.js" ]]; then
+            builder_source=dev-source
+          fi
+          node "$builder_source/scripts/assemble_pages_preview.js" main-source dev-source _site
+
+
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: "."
+          path: "_site"
 
   deploy:
     needs: build
