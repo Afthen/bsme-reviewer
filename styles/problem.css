@@ -497,6 +497,13 @@ input[type="number"]::-webkit-inner-spin-button {
   min-width: 0;
 }
 
+#view-problem .problem-header #topic-badge {
+  align-self: center;
+  max-width: 100%;
+  margin-inline: auto;
+  text-align: center;
+}
+
 #view-problem #p-spatial-diagram {
   align-self: start;
 }
@@ -510,6 +517,7 @@ input[type="number"]::-webkit-inner-spin-button {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(260px, 0.48fr);
     grid-template-areas:
+      "badge badge"
       "title title"
       "statement diagram"
       "reference reference";
@@ -518,6 +526,13 @@ input[type="number"]::-webkit-inner-spin-button {
     align-items: start;
   }
 
+  #view-problem #topic-badge {
+    grid-area: badge;
+    justify-self: center;
+    align-self: center;
+    max-width: 100%;
+    text-align: center;
+  }
   #view-problem .problem-header > h2 { grid-area: title; }
   #view-problem #p-statement { grid-area: statement; }
   #view-problem #p-spatial-diagram { grid-area: diagram; }

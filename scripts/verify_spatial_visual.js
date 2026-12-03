@@ -102,7 +102,7 @@ try{
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
       await context.addInitScript(({topicId,windSession,problemSessionKey})=>{
         localStorage.setItem("bsme.selectedTopicIds",JSON.stringify([topicId]));
-        localStorage.setItem("bsme.appMode","problems");
+        localStorage.setItem("bsme.studyActivityTypes.v1",JSON.stringify(["problem"]));
         if(topicId==="powerplant_design_wind_powerplant"&&windSession) {
           localStorage.setItem(problemSessionKey,windSession);
         }
@@ -114,7 +114,15 @@ try{
       const page=await context.newPage(),errors=[];
       page.on("pageerror",e=>errors.push(e.message));
       await page.goto(base+"/index.html",{waitUntil:"domcontentloaded"});
-      await page.waitForSelector("#p-spatial-diagram .spatial-figure",{timeout:30000});
+      // Problem generation now starts through the sidebar Study Modes builder.
+      await page.evaluate(() => {
+        const drawer = document.getElementById("sidebar-drawer");
+        if (window.matchMedia("(min-width: 769px)").matches) drawer?.classList.remove("collapsed");
+        else drawer?.classList.add("open");
+      });
+      await page.locator("#study-session-setup .study-start").waitFor({state:"visible",timeout:30000});
+      await page.locator("#study-session-setup .study-start").click();
+      await page.waitForSelector("#p-spatial-diagram .spatial-figure",{timeout:60000});
       await page.evaluate(()=>document.fonts?.ready);
       const report=await page.evaluate(()=>{
         const figure=document.querySelector("#p-spatial-diagram .spatial-figure"),svg=figure?.querySelector("svg");
