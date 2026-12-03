@@ -124,12 +124,26 @@ try{
       await page.locator("#study-session-setup .study-start").click();
       // The app closes the drawer after the session is built so the problem
       // diagram is measured at the same available width as the learner view.
-      await page.locator("#btn-close-sidebar").click();
-      await page.waitForFunction(
-        () => document.getElementById("sidebar-drawer")?.classList.contains("collapsed"),
-        null,
-        { timeout: 5000 }
-      );
+      // Match the documented collapsed desktop rail / closed mobile drawer state.
+      // The visual check is for the post-drawer learner layout; sidebar button
+      // interaction is exercised separately by the sidebar component tests.
+      await page.evaluate(() => {
+        const drawer = document.getElementById("sidebar-drawer");
+        const overlay = document.getElementById("sidebar-overlay");
+        if (!drawer) return;
+        if (window.matchMedia("(min-width: 769px)").matches) {
+          drawer.classList.add("collapsed");
+          drawer.classList.remove("open");
+        } else {
+          drawer.classList.remove("open");
+          drawer.classList.add("collapsed");
+        }
+        overlay?.classList.remove("active");
+      });
+      await page.waitForFunction(() => {
+        const drawer = document.getElementById("sidebar-drawer");
+        return drawer?.classList.contains("collapsed") && !drawer.classList.contains("open");
+      }, null, { timeout: 5000 });
       // Wait for the CSS width/flex transition to settle before measuring SVGs.
       await page.waitForTimeout(250);
       await page.waitForSelector("#p-spatial-diagram .spatial-figure",{timeout:60000});
