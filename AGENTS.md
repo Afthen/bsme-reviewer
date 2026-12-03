@@ -95,7 +95,7 @@ These rules transfer the evidence discipline used in the PS1 Research project to
 
 Use the smallest relevant test set while iterating, then run the full suite at a meaningful phase boundary and after integrating fixes.
 
-- Runtime requirement: Node.js `>=24`.
+- Runtime requirement: Node.js `>=22.16.0` (the repository's `.nvmrc` pins the verified CI/development baseline).
 - Canonical full suite: `npm test`.
 - Targeted selection: set `BSME_TEST_FILES` to a space- or comma-separated list of test paths, then run `npm test`. Exclusions can be supplied with `BSME_EXCLUDE_TEST_FILES`.
 - The test runner performs MCQ cleanup and topic-registry generation before executing tests, and tees output to `tmp/test_out.txt`.

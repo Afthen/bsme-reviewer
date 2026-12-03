@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Graph-based engineering problem generator and mastery reviewer",
   "engines": {
-    "node": ">=24"
+    "node": ">=22.16.0"
   },
   "scripts": {
     "apply": "node scripts/apply_patch.js",
