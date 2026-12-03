@@ -65,6 +65,10 @@ test("Pages assembly keeps main at root and places dev under an isolated preview
   assert.ok(previewHtml.indexOf("bsme-preview-storage-isolation") < previewHtml.indexOf("</head>"));
   assert.ok(previewHtml.indexOf("</head>") < previewHtml.indexOf("DEVELOPMENT PREVIEW"));
   assert.match(previewHtml, /bsme-dev-preview-v1:/);
+  assert.match(previewHtml, /window\.__BSME_PREVIEW_STORAGE_ISOLATED = true/);
+  assert.match(previewHtml, /id="bsme-preview-app-loader"/);
+  assert.match(previewHtml, /import\("\.\/app\.js"\)\.catch/);
+  assert.doesNotMatch(previewHtml, /<script type="module" src="app\.js"><\/script>/);
 
   const metadata = JSON.parse(await fs.readFile(path.join(output, "previews/dev/preview-meta.json"), "utf8"));
   assert.equal(metadata.commit, "bd9cb7738ab197509b7921ff6c7c79db30a6a100");
@@ -141,4 +145,31 @@ test("Pages assembly rejects invalid inputs and malformed preview documents", as
     assemblePagesPreview({ mainSource: main, devSource: dev, outputDir: output, mainSha: "15b12ba", devSha: "bd9cb77" }),
     /missing its title element/
   );
+});
+
+test("preview fails closed when the browser refuses the storage override", () => {
+  class MemoryStorage {
+    values = new Map();
+    get length() { return this.values.size; }
+    key(index) { return [...this.values.keys()][index] ?? null; }
+    getItem(key) { return this.values.has(String(key)) ? this.values.get(String(key)) : null; }
+    setItem(key, value) { this.values.set(String(key), String(value)); }
+    removeItem(key) { this.values.delete(String(key)); }
+  }
+  const lockedStorage = new MemoryStorage();
+  lockedStorage.setItem("mastery", "production-progress");
+  const window = {};
+  Object.defineProperty(window, "localStorage", {
+    configurable: false,
+    enumerable: true,
+    writable: false,
+    value: lockedStorage
+  });
+
+  assert.throws(
+    () => vm.runInNewContext(PREVIEW_STORAGE_ISOLATION_SCRIPT, { window }),
+    /could not isolate localStorage/
+  );
+  assert.equal(window.__BSME_PREVIEW_STORAGE_ISOLATED, undefined);
+  assert.equal(lockedStorage.getItem("mastery"), "production-progress");
 });
