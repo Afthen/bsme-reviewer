@@ -1,3 +1,5 @@
+import { getOklabMasteryColor } from "./mastery_colors.js";
+
 export const THEME_STORAGE_KEY = "bsme.themeMode";
 export const THEME_MODES = Object.freeze(["system", "light", "dark"]);
 
@@ -38,6 +40,8 @@ export function initializeThemeController({
   function update() {
     resolvedTheme = resolveTheme(mode, Boolean(mediaQuery?.matches));
     root.dataset.theme = resolvedTheme;
+    // Accent is derived from the canonical maximum-mastery endpoint, never duplicated as a UI hex.
+    root.style?.setProperty("--mastery-accent", getOklabMasteryColor(1));
     if (root.style) root.style.colorScheme = resolvedTheme;
     button.textContent = mode === "system"
       ? `Theme: System · ${resolvedTheme === "dark" ? "Dark" : "Light"}`
