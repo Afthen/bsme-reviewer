@@ -1,66 +1,420 @@
 /**
  * Student-facing problem statement composition.
  *
- * This module owns wording, polymorphic labels/symbols, and interactive unit
- * markup. It does not choose graph paths or alter the sampled engineering state.
+ * Statements are ordered semantic documents. Topic data describes values and
+ * collection membership; shared composers and renderers decide presentation.
+ * Topics do not author HTML or fixed page positions.
  */
 import { CONSTANTS_DB } from "./constants_registry.js";
 import { formatGivenValue } from "./dimensions.js";
 import { unitToTex } from "../cas/units/definitions.js";
 
-export function buildProblemStatement(givens, visibleGoals, S, varsDb = {}, topicConfig = {}) {
-  if (typeof topicConfig.statementBuilder === "function") return topicConfig.statementBuilder(givens, visibleGoals, S, varsDb);
+const BLOCK_RENDERERS = new Map();
+const INLINE_RENDERERS = new Map();
 
-  S._displayNames = S._displayNames || {};
-  S._displaySymbols = S._displaySymbols || {};
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
 
-  const unitSpan = (varKey, tex) => `<span class="interactive-unit" data-var="${varKey}">$${tex}$</span>`;
-
-  function getPolymorphicMeta(v) {
-    const meta = varsDb[v] || CONSTANTS_DB[v] || {};
-    if (!S._displayNames[v]) {
-      const names = meta.nameAliases && meta.nameAliases.length > 0 ? meta.nameAliases : [meta.name || v];
-      S._displayNames[v] = names[Math.floor(Math.random() * names.length)];
+function renderInlineContent(segments = []) {
+  if (!Array.isArray(segments)) {
+    throw new TypeError("Inline statement content must be an array of semantic segments.");
+  }
+  return segments.map(segment => {
+    if (!segment || typeof segment.type !== "string") {
+      throw new TypeError("Every inline statement segment requires a type.");
     }
-    if (!S._displaySymbols[v]) {
-      const symbols = meta.symbolAliases && meta.symbolAliases.length > 0 ? meta.symbolAliases : [meta.symbol || v];
-      S._displaySymbols[v] = symbols[Math.floor(Math.random() * symbols.length)];
+    const renderer = INLINE_RENDERERS.get(segment.type);
+    if (!renderer) {
+      throw new RangeError("No inline statement renderer is registered for segment type: " + segment.type);
     }
-    return { name: S._displayNames[v], symbol: S._displaySymbols[v] };
+    const html = renderer(segment, renderInlineContent);
+    if (typeof html !== "string") {
+      throw new TypeError("Inline statement renderer [" + segment.type + "] must return HTML.");
+    }
+    return html;
+  }).join("");
+}
+
+export function registerProblemStatementInlineRenderer(type, renderer) {
+  if (typeof type !== "string" || !type.trim() || typeof renderer !== "function") {
+    throw new TypeError("A statement inline renderer requires a non-empty type and a renderer function.");
+  }
+  if (INLINE_RENDERERS.has(type)) {
+    throw new Error("A problem statement inline renderer is already registered for segment type: " + type);
+  }
+  INLINE_RENDERERS.set(type, renderer);
+  return () => {
+    if (INLINE_RENDERERS.get(type) === renderer) INLINE_RENDERERS.delete(type);
+  };
+}
+
+export function renderProblemStatementInline(segments) {
+  return renderInlineContent(segments);
+}
+
+registerProblemStatementInlineRenderer("text", segment => escapeHtml(segment.text));
+registerProblemStatementInlineRenderer("strong", (segment, renderChildren) => {
+  if (!Array.isArray(segment.children)) throw new TypeError("A strong segment requires child segments.");
+  return "<strong>" + renderChildren(segment.children) + "</strong>";
+});
+registerProblemStatementInlineRenderer("variable", segment => {
+  if (typeof segment.variable !== "string" || !segment.variable ||
+      typeof segment.symbol !== "string" || !segment.symbol) {
+    throw new TypeError("A variable segment requires a variable key and symbol.");
+  }
+  return '<span class="interactive-var" data-var="' + escapeHtml(segment.variable) +
+    '">$' + escapeHtml(segment.symbol) + "$</span>";
+});
+registerProblemStatementInlineRenderer("unit", segment => {
+  if (typeof segment.variable !== "string" || !segment.variable ||
+      typeof segment.tex !== "string" || !segment.tex) {
+    throw new TypeError("A unit segment requires a variable key and TeX unit.");
+  }
+  return '<span class="interactive-unit" data-var="' + escapeHtml(segment.variable) +
+    '">$' + escapeHtml(segment.tex) + "$</span>";
+});
+registerProblemStatementInlineRenderer("tex", segment => {
+  if (typeof segment.tex !== "string") throw new TypeError("A TeX segment requires a TeX string.");
+  return "$" + escapeHtml(segment.tex) + "$";
+});
+registerProblemStatementInlineRenderer("math-group", (segment, renderChildren) => {
+  if (!Array.isArray(segment.children)) throw new TypeError("A math-group segment requires child segments.");
+  return '<span class="math-token">(' + renderChildren(segment.children) + ")</span>";
+});
+
+export function registerProblemStatementBlockRenderer(type, renderer) {
+  if (typeof type !== "string" || !type.trim() || typeof renderer !== "function") {
+    throw new TypeError("A statement block renderer requires a non-empty type and a renderer function.");
+  }
+  if (BLOCK_RENDERERS.has(type)) {
+    throw new Error("A problem statement renderer is already registered for block type: " + type);
+  }
+  BLOCK_RENDERERS.set(type, renderer);
+  return () => {
+    if (BLOCK_RENDERERS.get(type) === renderer) BLOCK_RENDERERS.delete(type);
+  };
+}
+
+registerProblemStatementBlockRenderer("paragraph", block =>
+  '<p class="statement-paragraph">' + renderInlineContent(block.content || []) + "</p>"
+);
+
+registerProblemStatementBlockRenderer("table", block => {
+  if (!Array.isArray(block.columns) || block.columns.length === 0 ||
+      !Array.isArray(block.rows) || block.rows.length === 0) {
+    throw new TypeError("A statement table requires at least one column and one row.");
+  }
+  if (block.caption !== undefined && typeof block.caption !== "string") {
+    throw new TypeError("A statement table caption must be text.");
+  }
+  if (block.columns.some(column =>
+    !column || typeof column.label !== "string" || !column.label.trim())) {
+    throw new TypeError("Every statement table column requires a non-empty label.");
+  }
+  const caption = block.caption
+    ? "<caption>" + escapeHtml(block.caption) + "</caption>"
+    : "";
+  const headers = block.columns
+    .map(column => '<th scope="col">' + escapeHtml(column.label) + "</th>")
+    .join("");
+  const rows = block.rows.map((row, rowIndex) => {
+    if (!row || !Array.isArray(row.cells) || row.cells.length !== block.columns.length) {
+      throw new TypeError("Statement table row " + rowIndex + " must provide one cell per column.");
+    }
+    const cells = block.columns.map((column, index) => {
+      const cell = row.cells[index];
+      let content;
+      if (Array.isArray(cell?.content)) {
+        content = renderInlineContent(cell.content);
+      } else if (cell && typeof cell === "object" && typeof cell.text === "string") {
+        content = escapeHtml(cell.text);
+      } else if (typeof cell === "string" || typeof cell === "number") {
+        content = escapeHtml(cell);
+      } else {
+        throw new TypeError("Statement table cells must contain text or typed inline content.");
+      }
+      const tag = column.rowHeader ? "th" : "td";
+      const scope = column.rowHeader ? ' scope="row"' : "";
+      return "<" + tag + scope + ">" + content + "</" + tag + ">";
+    }).join("");
+    return "<tr>" + cells + "</tr>";
+  }).join("");
+  return '<figure class="problem-statement-table"><div class="problem-statement-table-scroll"><table>' +
+    caption + "<thead><tr>" + headers + "</tr></thead><tbody>" + rows +
+    "</tbody></table></div></figure>";
+});
+
+export function renderProblemStatementDocument(blocks) {
+  if (!Array.isArray(blocks)) {
+    throw new TypeError("A problem statement document must be an ordered array of content blocks.");
+  }
+  return blocks.map(block => {
+    if (!block || typeof block.type !== "string") {
+      throw new TypeError("Every problem statement block requires a type.");
+    }
+    const renderer = BLOCK_RENDERERS.get(block.type);
+    if (!renderer) throw new RangeError("No problem statement renderer is registered for block type: " + block.type);
+    return renderer(block);
+  }).join("");
+}
+
+export function composeProblemStatementBlocks(openingBlock, contentBlocks, closingBlock, choosePosition = Math.random) {
+  if (!openingBlock || !closingBlock || !Array.isArray(contentBlocks) || typeof choosePosition !== "function") {
+    throw new TypeError("Statement composition requires opening and closing blocks, content blocks, and a position chooser.");
+  }
+  const blocks = [openingBlock, closingBlock];
+  for (const block of contentBlocks) {
+    const choice = choosePosition();
+    if (!Number.isFinite(choice) || choice < 0 || choice >= 1) {
+      throw new RangeError("A statement block position choice must be in the interval [0, 1).");
+    }
+    const insertionIndex = 1 + Math.floor(choice * (blocks.length - 1));
+    blocks.splice(insertionIndex, 0, block);
+  }
+  return blocks;
+}
+
+function formatGivenContent(variable, system, varsDb, getPolymorphicMeta, includeName) {
+  const meta = varsDb[variable] || CONSTANTS_DB[variable] || {};
+  const unit = system._u?.[variable] || meta.unit || "";
+  const poly = getPolymorphicMeta(variable);
+  const isScientific = Boolean(system._sciVars && system._sciVars.has(variable));
+  const formattedValue = formatGivenValue(system[variable], meta, true, unit, { scientific: isScientific });
+  const assignment = [{
+    type: "variable",
+    variable,
+    symbol: poly.symbol
+  }, {
+    type: "text",
+    text: " = "
+  }, {
+    type: "tex",
+    tex: formattedValue
+  }];
+
+  if (unit && unit !== "dimless" && unit !== "ratio") {
+    const unitTex = unit === "%"
+      ? "\\%"
+      : (unit.startsWith("°") ? unitToTex(unit, true, meta.dimension) : "\\," + unitToTex(unit, true, meta.dimension));
+    assignment.push({ type: "unit", variable, tex: unitTex });
   }
 
-  const parts = givens.map(v => {
-    const val = S[v];
-    const meta = varsDb[v] || CONSTANTS_DB[v] || {};
-    const u = S._u?.[v] || meta.unit || "";
-    const poly = getPolymorphicMeta(v);
-    const isSci = Boolean(S._sciVars && S._sciVars.has(v));
-    const formattedVal = formatGivenValue(val, meta, true, u, { scientific: isSci });
-    let valWithUnit = `$${formattedVal}$`;
-    if (u && u !== "dimless" && u !== "ratio") {
-      const uTex = unitToTex(u, true, meta.dimension);
-      if (u === "%") valWithUnit = `$${formattedVal}$${unitSpan(v, "\\%")}`;
-      else if (u.startsWith("°")) valWithUnit = `$${formattedVal}$${unitSpan(v, uTex)}`;
-      else valWithUnit = `$${formattedVal}$${unitSpan(v, `\\,${uTex}`)}`;
+  const segments = [{ type: "math-group", children: assignment }];
+  if (!includeName) return segments;
+  return [{ type: "text", text: poly.name + "\u00a0" }, ...segments];
+}
+
+function collectionGroups(givens, varsDb, system, getPolymorphicMeta) {
+  const groups = new Map();
+  const scalarGivens = [];
+
+  for (const variable of givens) {
+    const meta = varsDb[variable] || CONSTANTS_DB[variable] || {};
+    const collection = meta.statementCollection;
+    if (!collection) {
+      scalarGivens.push(variable);
+      continue;
     }
-    return `${poly.name}&nbsp;<span class="math-token">(<span class="interactive-var" data-var="${v}">$${poly.symbol}$</span> = ${valWithUnit})</span>`;
-  });
 
-  const goalStrings = visibleGoals.map((gVar, idx) => {
-    const poly = getPolymorphicMeta(gVar);
-    const gMeta = varsDb[gVar] || CONSTANTS_DB[gVar] || {};
-    const u = S._u?.[gVar] || gMeta.unit || "";
-    let uStr = "";
-    if (u && u !== "dimless" && u !== "ratio") uStr = ` in ${unitSpan(gVar, unitToTex(u, true, gMeta.dimension))}`;
-    const prefix = visibleGoals.length > 1 ? `(${idx + 1}) ` : "";
-    return `${prefix}<strong>${poly.name}</strong>&nbsp;<span class="math-token">(<span class="interactive-var" data-var="${gVar}">$${poly.symbol}$</span>)</span>${uStr}`;
-  });
+    if (typeof collection.id !== "string" || !collection.id.trim() ||
+        !Number.isSafeInteger(collection.index) || collection.index < 0 ||
+        typeof collection.columnId !== "string" || !collection.columnId.trim() ||
+        typeof collection.title !== "string" || !collection.title.trim() ||
+        typeof collection.rowLabel !== "string" || !collection.rowLabel.trim() ||
+        typeof collection.columnLabel !== "string" || !collection.columnLabel.trim() ||
+        !Number.isSafeInteger(collection.columnOrder)) {
+      throw new TypeError("Variable [" + variable + "] has incomplete statementCollection metadata.");
+    }
 
-  const systemNoun = topicConfig.noun || `${topicConfig.title || "Mechanical"} system`;
+    if (!groups.has(collection.id)) {
+      groups.set(collection.id, {
+        id: collection.id,
+        title: collection.title,
+        rowLabel: collection.rowLabel,
+        columns: new Map(),
+        rows: new Map()
+      });
+    }
+    const group = groups.get(collection.id);
+    if (group.title !== collection.title || group.rowLabel !== collection.rowLabel) {
+      throw new TypeError("Statement collection [" + collection.id + "] has inconsistent table metadata.");
+    }
+
+    const existingColumn = group.columns.get(collection.columnId);
+    if (existingColumn) {
+      if (existingColumn.label !== collection.columnLabel ||
+          existingColumn.order !== collection.columnOrder) {
+        throw new TypeError("Statement collection [" + collection.id + "] has inconsistent column metadata.");
+      }
+    } else {
+      group.columns.set(collection.columnId, {
+        id: collection.columnId,
+        label: collection.columnLabel,
+        order: collection.columnOrder
+      });
+    }
+
+    if (!group.rows.has(collection.index)) {
+      group.rows.set(collection.index, { index: collection.index, cells: new Map() });
+    }
+    const row = group.rows.get(collection.index);
+    if (row.cells.has(collection.columnId)) {
+      throw new TypeError("Statement collection [" + collection.id + "] has a duplicate cell at index " +
+        collection.index + " for column [" + collection.columnId + "].");
+    }
+    row.cells.set(
+      collection.columnId,
+      { content: formatGivenContent(variable, system, varsDb, getPolymorphicMeta, false) }
+    );
+  }
+
+  return {
+    scalarGivens,
+    tables: [...groups.values()].map(group => {
+      const columns = [...group.columns.values()]
+        .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+      if (new Set(columns.map(column => column.order)).size !== columns.length) {
+        throw new TypeError("Statement collection [" + group.id + "] has duplicate column orders.");
+      }
+      const rows = [...group.rows.values()]
+        .sort((a, b) => a.index - b.index)
+        .map(row => ({
+          cells: [
+            { text: String(row.index) },
+            ...columns.map(column => row.cells.get(column.id) || { text: "—" })
+          ]
+        }));
+      return {
+        type: "table",
+        caption: group.title,
+        columns: [{ id: "row", label: group.rowLabel, rowHeader: true }, ...columns],
+        rows
+      };
+    })
+  };
+}
+function joinInlineGroups(groups) {
+  const result = [];
+  groups.forEach((group, index) => {
+    if (index) result.push({ type: "text", text: ", " });
+    result.push(...group);
+  });
+  return result;
+}
+
+function joinGoalGroups(groups) {
+  const result = [];
+  groups.forEach((group, index) => {
+    if (index) {
+      const separator = groups.length === 2
+        ? " and "
+        : (index === groups.length - 1 ? ", and " : ", ");
+      result.push({ type: "text", text: separator });
+    }
+    result.push(...group);
+  });
+  return result;
+}
+
+function buildGoalContent(visibleGoals, system, varsDb, getPolymorphicMeta) {
+  const goals = visibleGoals.map((variable, index) => {
+    const poly = getPolymorphicMeta(variable);
+    const meta = varsDb[variable] || CONSTANTS_DB[variable] || {};
+    const unit = system._u?.[variable] || meta.unit || "";
+    const segments = [];
+    if (visibleGoals.length > 1) {
+      segments.push({ type: "text", text: "(" + (index + 1) + ") " });
+    }
+    segments.push({
+      type: "strong",
+      children: [{ type: "text", text: poly.name }]
+    });
+    segments.push({ type: "text", text: " " });
+    segments.push({
+      type: "math-group",
+      children: [{ type: "variable", variable, symbol: poly.symbol }]
+    });
+    if (unit && unit !== "dimless" && unit !== "ratio") {
+      segments.push({ type: "text", text: " in " });
+      segments.push({
+        type: "unit",
+        variable,
+        tex: unitToTex(unit, true, meta.dimension)
+      });
+    }
+    return segments;
+  });
+  return joinGoalGroups(goals);
+}
+
+export function buildProblemStatementDocument(givens, visibleGoals, system, varsDb = {}, topicConfig = {}) {
+  if (typeof topicConfig.statementComposer === "function") {
+    const custom = topicConfig.statementComposer(givens, visibleGoals, system, varsDb, composeProblemStatementBlocks);
+    if (!Array.isArray(custom)) {
+      throw new TypeError("A topic statementComposer must return an ordered semantic block array.");
+    }
+    return custom;
+  }
+
+  system._displayNames = system._displayNames || {};
+  system._displaySymbols = system._displaySymbols || {};
+
+  function getPolymorphicMeta(variable) {
+    const meta = varsDb[variable] || CONSTANTS_DB[variable] || {};
+    if (!system._displayNames[variable]) {
+      const names = meta.nameAliases?.length ? meta.nameAliases : [meta.name || variable];
+      system._displayNames[variable] = names[Math.floor(Math.random() * names.length)];
+    }
+    if (!system._displaySymbols[variable]) {
+      const symbols = meta.symbolAliases?.length ? meta.symbolAliases : [meta.symbol || variable];
+      system._displaySymbols[variable] = symbols[Math.floor(Math.random() * symbols.length)];
+    }
+    return { name: system._displayNames[variable], symbol: system._displaySymbols[variable] };
+  }
+
+  const grouped = collectionGroups(givens, varsDb, system, getPolymorphicMeta);
+  const scalarGroups = grouped.scalarGivens.map(variable =>
+    formatGivenContent(variable, system, varsDb, getPolymorphicMeta, true)
+  );
+  const systemNoun = topicConfig.noun || (topicConfig.title || "Mechanical") + " system";
   const article = "aeiou".includes((systemNoun[0] || "").toLowerCase()) ? "An" : "A";
-  const goalsFormatted = goalStrings.length > 2
-    ? goalStrings.slice(0, -1).join(", ") + ", and " + goalStrings[goalStrings.length - 1]
-    : goalStrings.join(" and ");
 
-  return `${article} ${systemNoun} operates with the following specifications: ${parts.join(", ")}. Determine: ${goalsFormatted}.`;
+  const opening = {
+    type: "paragraph",
+    content: [{
+      type: "text",
+      text: article + " " + systemNoun + " operates with the following specifications:"
+    }]
+  };
+  const contentBlocks = [];
+  if (scalarGroups.length) {
+    contentBlocks.push({
+      type: "paragraph",
+      content: [...joinInlineGroups(scalarGroups), { type: "text", text: "." }]
+    });
+  }
+  contentBlocks.push(...grouped.tables);
+
+  const closing = {
+    type: "paragraph",
+    content: [
+      { type: "text", text: "Determine: " },
+      ...buildGoalContent(visibleGoals, system, varsDb, getPolymorphicMeta),
+      { type: "text", text: "." }
+    ]
+  };
+  return composeProblemStatementBlocks(opening, contentBlocks, closing);
+}
+
+export function buildProblemStatement(givens, visibleGoals, system, varsDb = {}, topicConfig = {}) {
+  return renderProblemStatementDocument(
+    buildProblemStatementDocument(givens, visibleGoals, system, varsDb, topicConfig)
+  );
 }
