@@ -19,8 +19,8 @@ export function createBraytonPlantSpatialModel(system = {}) {
     {id:"combustor-bottom-left",type:"point",x:4,y:1},{id:"combustor-bottom-right",type:"point",x:6,y:1},
     {id:"turbine-top-left",type:"point",x:7,y:3},{id:"turbine-top-right",type:"point",x:9,y:3},
     {id:"turbine-bottom-left",type:"point",x:7,y:1},{id:"turbine-bottom-right",type:"point",x:9,y:1},
-    {id:"compressor-label",type:"point",x:2,y:2.75},{id:"combustor-label",type:"point",x:5,y:2.75},
-    {id:"turbine-label",type:"point",x:8,y:2.75},{id:"power-label",type:"point",x:8,y:4}
+    {id:"compressor-label",type:"point",x:2,y:0.2},{id:"combustor-label",type:"point",x:5,y:0.2},
+    {id:"turbine-label",type:"point",x:8,y:0.2},{id:"power-label",type:"point",x:8,y:4}
   ];
   return createSpatialModel({
     id:"brayton-gas-turbine-process",
