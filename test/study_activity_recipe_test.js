@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { buildStudyActivityRecipe } from "../src/core/study_activity_recipe.js";
 import { createStudyPlan, materializeStudyQueue } from "../src/core/study_session.js";
 
-function materialize(activityTypes) {
+function materialize(activityTypes, rounds = 1) {
   const recipe = buildStudyActivityRecipe(activityTypes);
   const plan = createStudyPlan({
     sessionId: "study-independent-mode-recipe",
     topicIds: ["powerplant_design_boiler"],
     mcqBankIds: ["mcq-test-bank"],
     recipe,
-    rounds: 1,
+    rounds,
     seed: "independent-modes"
   });
   return { plan, queue: materializeStudyQueue(plan) };
@@ -24,6 +24,15 @@ test("selected modes stay in selection order and each creates an independent act
   assert.ok(plan.recipe.every(entry => !entry.sequenceGroup && !entry.bundle));
   assert.ok(queue.every(activity => !activity.bundleId && !activity.bundleRole));
   assert.notEqual(queue[2].activityId, queue[3].activityId);
+});
+
+test("each round repeats the independent ordered mode sequence with unique activity identities", () => {
+  const selected = ["problem", "unit-conversion", "equation-selection", "mcq"];
+  const { queue } = materialize(selected, 2);
+  assert.deepEqual(queue.slice(0, 4).map(activity => activity.type), selected);
+  assert.deepEqual(queue.slice(4, 8).map(activity => activity.type), selected);
+  assert.equal(new Set(queue.map(activity => activity.activityId)).size, 8);
+  assert.ok(queue.every(activity => activity.bundleId === null));
 });
 
 test("problem generation and equation identification do not share a scenario", () => {

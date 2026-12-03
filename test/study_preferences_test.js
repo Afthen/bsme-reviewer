@@ -5,6 +5,10 @@ import {
   APP_MODE_STORAGE_KEY,
   STUDY_SETUP_STORAGE_KEY,
   DEFAULT_STUDY_SETUP_SELECTION,
+  STUDY_ACTIVITY_STORAGE_KEY,
+  DEFAULT_STUDY_ACTIVITY_TYPES,
+  loadStudyActivityTypes,
+  saveStudyActivityTypes,
   loadAppMode,
   saveAppMode,
   loadStudySetupSelection,
@@ -85,4 +89,37 @@ test("writes fail explicitly when no storage provider exists", () => {
   assert.equal(saveAppMode("problems", null).reason, "storage_unavailable");
   assert.equal(saveStudySetupSelection({ recipe: "problem-focus", rounds: 1 }, null).reason,
     "storage_unavailable");
+});
+
+
+test("selected Study Modes persist in user-defined order", () => {
+  const storage = createStorage();
+  const selected = ["mcq", "unit-conversion", "problem"];
+  const saved = saveStudyActivityTypes(selected, storage);
+  assert.equal(saved.success, true);
+  assert.deepEqual(saved.value, selected);
+  assert.deepEqual(JSON.parse(storage.getItem(STUDY_ACTIVITY_STORAGE_KEY)), selected);
+  assert.deepEqual(loadStudyActivityTypes(storage), selected);
+});
+
+test("Study Modes restore safe defaults for missing or corrupted values and reject unknown modes", () => {
+  const storage = createStorage();
+  assert.deepEqual(loadStudyActivityTypes(storage), DEFAULT_STUDY_ACTIVITY_TYPES);
+  storage.setItem(STUDY_ACTIVITY_STORAGE_KEY, JSON.stringify(["problem", "problem", "mcq"]));
+  assert.deepEqual(loadStudyActivityTypes(storage), ["problem", "mcq"]);
+  storage.setItem(STUDY_ACTIVITY_STORAGE_KEY, JSON.stringify(["problem", "not-a-mode"]));
+  assert.deepEqual(loadStudyActivityTypes(storage), DEFAULT_STUDY_ACTIVITY_TYPES);
+  storage.setItem(STUDY_ACTIVITY_STORAGE_KEY, "{broken");
+  assert.deepEqual(loadStudyActivityTypes(storage), DEFAULT_STUDY_ACTIVITY_TYPES);
+  assert.equal(saveStudyActivityTypes(["not-a-mode"], storage).reason, "invalid_activity_types");
+});
+
+test("Study Modes persistence fails safely when storage throws or is unavailable", () => {
+  const failingStorage = {
+    getItem() { throw new Error("storage unavailable"); },
+    setItem() { throw new Error("quota exceeded"); }
+  };
+  assert.deepEqual(loadStudyActivityTypes(failingStorage), DEFAULT_STUDY_ACTIVITY_TYPES);
+  assert.equal(saveStudyActivityTypes(["problem"], failingStorage).success, false);
+  assert.equal(saveStudyActivityTypes(["problem"], null).reason, "storage_unavailable");
 });

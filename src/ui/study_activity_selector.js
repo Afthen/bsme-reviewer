@@ -32,6 +32,8 @@ export function renderStudyActivitySelector(root, {
   ));
 
   const tags = make("div", "study-topic-tags");
+  tags.setAttribute("role", "group");
+  tags.setAttribute("aria-label", "Available study modes");
   const buttons = new Map();
   const publish = () => {
     count.textContent = `${selected.size} selected`;
