@@ -171,7 +171,7 @@ test("linear required result frame converts before boxing", () => {
     baseFormula: "F = X",
     canonicalTex: "F = X",
     rhsExpr: "X",
-    requiredUnits: { F: "klbf" },
+    requiredUnits: { F: "klb_f" },
     expectedVal: 28945.6
   };
   const result = buildAlignedDerivationWithAnalysis(step, S, [step], varsDb, []);
@@ -184,36 +184,36 @@ test("linear required result frame converts before boxing", () => {
 
 describe("LaTeX conversion-chain oracle invariants", () => {
   test("accepts a unit-scaled conversion row that uses the formula result as its input", () => {
-    const derivation = String.raw`$$\\begin{aligned}
-x &= a + b \\\\
-&= 10 \\\\
-&= 10 \\times 1000 \\\\
-x &= \\boxed{10000}
-\\end{aligned}$$`;
+    const derivation = String.raw`$$\begin{aligned}
+x &= a + b \\
+&= 10 \\
+&= 10 \times 1000 \\
+x &= \boxed{10000}
+\end{aligned}$$`;
     assert.doesNotThrow(() => assertDerivationMatchesAnswer(
       derivation, 10000, "oracle-valid-linear-conversion-chain", {}, null, true
     ));
   });
 
   test("accepts an affine conversion row whose input is the formula result", () => {
-    const derivation = String.raw`$$\\begin{aligned}
-x &= a + b \\\\
-&= 20 \\\\
-&= (20 + 273.15) \\times 1.8 \\\\
-x &= \\boxed{527.67}
-\\end{aligned}$$`;
+    const derivation = String.raw`$$\begin{aligned}
+x &= a + b \\
+&= 20 \\
+&= (20 + 273.15) \times 1.8 \\
+x &= \boxed{527.67}
+\end{aligned}$$`;
     assert.doesNotThrow(() => assertDerivationMatchesAnswer(
       derivation, 527.67, "oracle-valid-affine-conversion-chain", {}, null, true
     ));
   });
 
   test("rejects a broken intermediate conversion even when the final box matches", () => {
-    const derivation = String.raw`$$\\begin{aligned}
-x &= a + b \\\\
-&= 5 \\\\
-&= 4 \\times 3 \\\\
-x &= \\boxed{12}
-\\end{aligned}$$`;
+    const derivation = String.raw`$$\begin{aligned}
+x &= a + b \\
+&= 5 \\
+&= 4 \times 3 \\
+x &= \boxed{12}
+\end{aligned}$$`;
     assert.throws(
       () => assertDerivationMatchesAnswer(derivation, 12, "oracle-corrupted-conversion-input", {}, null, true),
       /Formula row evaluated to 5, but post-conversion row input is 4/
@@ -221,12 +221,12 @@ x &= \\boxed{12}
   });
 
   test("does not treat preparation rows as result-frame conversions", () => {
-    const derivation = String.raw`$$\\begin{aligned}
-T_1 &= 20 + 273.15 = 293.15 \\, K \\\\
-x &= a + b \\\\
-&= 5 + 5 \\\\
-x &= \\boxed{10}
-\\end{aligned}$$`;
+    const derivation = String.raw`$$\begin{aligned}
+T_1 &= 20 + 273.15 = 293.15 \, K \\
+x &= a + b \\
+&= 5 + 5 \\
+x &= \boxed{10}
+\end{aligned}$$`;
     assert.doesNotThrow(() => assertDerivationMatchesAnswer(
       derivation, 10, "oracle-preparation-without-post-conversion", {}, null, false
     ));
