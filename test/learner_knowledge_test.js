@@ -267,15 +267,24 @@ test("find another solution rejects equations that reuse a flagged unit-conversi
     F: { name: "Force", symbol: "F", dimension: DIMENSIONS.FORCE, unit: "lb_f" },
     mass: { name: "Mass", symbol: "m", dimension: DIMENSIONS.MASS, unit: "lb_m" },
     acceleration: { name: "Acceleration", symbol: "a", dimension: DIMENSIONS.ACCELERATION, unit: "ft/s^2" },
-    W: { name: "Measured Weight", symbol: "W", dimension: DIMENSIONS.FORCE, unit: "lb_f" }
+    W: { name: "Measured Weight", symbol: "W", dimension: DIMENSIONS.FORCE, unit: "lb_f" },
+    q: { name: "Additional Force", symbol: "q", dimension: DIMENSIONS.FORCE, unit: "lb_f" },
+    mass_alt: { name: "Alternate Mass", symbol: "m_2", dimension: DIMENSIONS.MASS, unit: "lb_m" },
+    acceleration_alt: { name: "Alternate Acceleration", symbol: "a_2", dimension: DIMENSIONS.ACCELERATION, unit: "ft/s^2" }
   };
   const system = {
     F: 96,
     mass: 3,
     acceleration: 32,
     W: 96,
+    q: 0,
+    mass_alt: 3,
+    acceleration_alt: 32,
     sys: "US",
-    _u: { F: "lb_f", mass: "lb_m", acceleration: "ft/s^2", W: "lb_f" }
+    _u: {
+      F: "lb_f", mass: "lb_m", acceleration: "ft/s^2", W: "lb_f", q: "lb_f",
+      mass_alt: "lb_m", acceleration_alt: "ft/s^2"
+    }
   };
   const step = {
     targetVar: "F",
@@ -291,9 +300,14 @@ test("find another solution rejects equations that reuse a flagged unit-conversi
       nodes: ["F", "mass", "acceleration"]
     },
     {
-      id: "force-from-measured-weight",
-      baseFormula: "F = W",
-      nodes: ["F", "W"]
+      id: "force-from-alternate-mass-acceleration",
+      baseFormula: "F = mass_alt * acceleration_alt",
+      nodes: ["F", "mass_alt", "acceleration_alt"]
+    },
+    {
+      id: "force-from-measured-loads",
+      baseFormula: "F = W + q",
+      nodes: ["F", "W", "q"]
     }
   ];
   const generated = solveUnitAlgebra(
@@ -308,14 +322,14 @@ test("find another solution rejects equations that reuse a flagged unit-conversi
 
   const alternative = findLearnerAvailableDerivation({
     step,
-    knownVariables: ["mass", "acceleration", "W"],
+    knownVariables: ["mass", "acceleration", "W", "q", "mass_alt", "acceleration_alt"],
     relations,
     varsDb: localVars,
     system,
     excludedConversionFactors: [flagged],
     excludedEquationIds: ["force-from-mass-acceleration"]
   });
-  assert.equal(alternative?.id, "force-from-measured-weight");
+  assert.equal(alternative?.id, "force-from-measured-loads");
   assert.deepEqual(alternative.conversionScalars, []);
 });
 
