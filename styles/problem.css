@@ -249,13 +249,19 @@ input[type="number"]::-webkit-inner-spin-button {
   border-left-color: var(--success);
   background: color-mix(in srgb, var(--success) 8%, var(--panel));
 }
-.step-input-wrap { min-width: 0; }
-.step-ans-input { min-width: 0; }
+.step-input-wrap {
+  min-width: 0;
+  flex: 0 1 26rem;
+  flex-direction: column;
+  align-items: stretch;
+}
+.step-ans-input { min-width: 0; align-self: flex-end; }
+.answer-feedback { width: 100%; box-sizing: border-box; }
 
 @media (max-width: 480px) {
-  .solution-summary { align-items: flex-start; }
+  .solution-summary { align-items: flex-start; flex-wrap: wrap; }
   .step-label-wrap { min-width: 0; }
-  .step-input-wrap { flex: 0 0 auto; }
+  .step-input-wrap { flex: 1 0 100%; width: 100%; }
   .step-ans-input { width: min(34vw, 124px); }
   .answer-feedback { margin-left: 0; margin-right: 0; }
 }
