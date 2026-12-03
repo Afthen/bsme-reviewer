@@ -30,20 +30,44 @@ export const PREVIEW_STORAGE_ISOLATION_SCRIPT = String.raw`(() => {
       if (property === "clear") return () => previewKeys().forEach(key => nativeRemove(prefix + key));
       if (property === "key") return index => previewKeys()[index] ?? null;
       if (property === "length") return previewKeys().length;
-      if (typeof property === "string" && !(property in target)) {
+      if (typeof property === "string" &&
+          !["constructor", "getItem", "setItem", "removeItem", "clear", "key", "length"].includes(property)) {
         return nativeGet(prefix + property) ?? undefined;
       }
       return Reflect.get(target, property, target);
     },
     set(target, property, value) {
-      if (typeof property !== "string") return false;
+      if (typeof property !== "string") return Reflect.set(target, property, value, target);
+      if (["constructor", "getItem", "setItem", "removeItem", "clear", "key", "length"].includes(property)) return false;
       nativeSet(prefix + property, value);
       return true;
     },
     deleteProperty(target, property) {
-      if (typeof property !== "string") return false;
+      if (typeof property !== "string") return Reflect.deleteProperty(target, property);
+      if (["constructor", "getItem", "setItem", "removeItem", "clear", "key", "length"].includes(property)) return false;
       nativeRemove(prefix + property);
       return true;
+    },
+    has(target, property) {
+      if (typeof property === "string" &&
+          !["constructor", "getItem", "setItem", "removeItem", "clear", "key", "length"].includes(property)) {
+        return nativeGet(prefix + property) !== null;
+      }
+      return Reflect.has(target, property);
+    },
+    ownKeys() {
+      return previewKeys();
+    },
+    getOwnPropertyDescriptor(target, property) {
+      if (typeof property === "string" && previewKeys().includes(property)) {
+        return {
+          configurable: true,
+          enumerable: true,
+          writable: true,
+          value: nativeGet(prefix + property)
+        };
+      }
+      return Reflect.getOwnPropertyDescriptor(target, property);
     }
   });
 
@@ -149,7 +173,7 @@ export async function assemblePagesPreview({
   if (mainRoot === devRoot) throw new Error("Production and development sources must be different directories.");
   for (const source of [mainRoot, devRoot]) {
     const relativeOutput = path.relative(source, outputRoot);
-    if (relativeOutput && !relativeOutput.startsWith("..") && !path.isAbsolute(relativeOutput)) {
+    if (!relativeOutput || (!relativeOutput.startsWith("..") && !path.isAbsolute(relativeOutput))) {
       throw new Error("The Pages output directory cannot be inside a source directory.");
     }
   }

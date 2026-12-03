@@ -18,8 +18,8 @@ async function fixture(t) {
   const output = path.join(root, "site");
   for (const dir of [main, dev]) await fs.mkdir(dir, { recursive: true });
   const document = title => "<!doctype html>" +
-    "<html><head><title>" + title + "</title><link rel=\\"stylesheet\\" href=\\"styles/base.css\\"></head>" +
-    "<body class=\\"app\\"><script type=\\"module\\" src=\\"app.js\\"></script></body></html>";
+    '<html><head><title>' + title + '</title><link rel="stylesheet" href="styles/base.css"></head>' +
+    '<body class="app"><script type="module" src="app.js"></script></body></html>';
   await fs.writeFile(path.join(main, "index.html"), document("Production"));
   await fs.writeFile(path.join(dev, "index.html"), document("Development"));
   await fs.writeFile(path.join(main, "app.js"), "window.build = 'production';");
@@ -105,6 +105,14 @@ test("preview storage shim partitions localStorage and IndexedDB without clearin
   assert.deepEqual([window.localStorage.key(0), window.localStorage.key(1)].sort(), ["mastery", "second"]);
   assert.equal(storage.getItem("mastery"), "production-progress");
   assert.equal(storage.getItem(PREVIEW_STORAGE_NAMESPACE + "mastery"), "preview-progress");
+
+  storage.setItem("direct", "production-direct");
+  assert.equal(window.localStorage.direct, undefined);
+  window.localStorage.direct = "preview-direct";
+  assert.equal(window.localStorage.direct, "preview-direct");
+  assert.deepEqual(Object.keys(window.localStorage).sort(), ["direct", "mastery", "second"]);
+  assert.equal(storage.getItem("direct"), "production-direct");
+  assert.equal(storage.getItem(PREVIEW_STORAGE_NAMESPACE + "direct"), "preview-direct");
 
   window.indexedDB.open("custom-db", 1);
   window.indexedDB.deleteDatabase("old-db");
