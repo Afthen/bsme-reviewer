@@ -28,7 +28,7 @@ export function createCombustionSpatialModel(system = {}) {
     {id:"product-so2-label",type:"point",x:18,y:3.2},
     {id:"product-n2-label",type:"point",x:18,y:2.2},
     {id:"product-o2-label",type:"point",x:18,y:1.2},
-    {id:"chamber-center",type:"point",x:7,y:3}
+    {id:"chamber-center",type:"point",x:7,y:2}
   ];
   return createSpatialModel({
     id:"fuel-combustion-flow",
@@ -53,7 +53,7 @@ export function createCombustionSpatialModel(system = {}) {
         anchor:"end",
         fontSize:11
       })),
-      {id:"combustor-name",type:"label",at:"chamber-center",offset:[0,0],text:"Combustor",anchor:"middle",fontSize:11}
+      {id:"combustor-name",type:"label",at:"chamber-center",offset:[0,0],text:"Combustor",anchor:"middle",fontSize:10}
     ],
     note:"Complete-combustion schematic for the modeled C-H-O-S fuel. The outlet composition is a wet-basis mixture; dry-basis mole fractions are separate quantities and must not be mixed with wet-basis values."
   });
