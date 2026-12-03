@@ -6,9 +6,6 @@
 import { createSpatialModel } from "../../../../core/spatial_model.js";
 
 export function createChimneySpatialModel(system = {}) {
-  const value=(key,name)=>Number.isFinite(system[key])
-    ? `${name} · ${system[key].toFixed(2)} ${system._u?.[key]||""}`.trim()
-    : name;
   const points=[
     {id:"boiler-left-top",type:"point",x:0,y:3},
     {id:"boiler-right-top",type:"point",x:3,y:3},
@@ -42,12 +39,12 @@ export function createChimneySpatialModel(system = {}) {
       {id:"flue-duct",type:"arrow",from:"duct-in",to:"gas-entry",className:"spatial-flow-gas"},
       {id:"rising-gas",type:"arrow",from:"gas-entry",to:"stack-out",className:"spatial-flow-gas"},
       {id:"stack-exit",type:"arrow",from:"stack-out",to:"flue-exit",className:"spatial-flow-gas"},
-      {id:"boiler-name",type:"label",at:"boiler-label",offset:[0,0],text:"Boiler / furnace",anchor:"middle"},
-      {id:"stack-name",type:"label",at:"stack-label",offset:[0,0],text:"Hot flue-gas column",anchor:"middle"},
-      {id:"height-name",type:"label",at:"height-label",offset:[0,0],text:value("h_chimney","Stack height"),anchor:"start"},
-      {id:"out-name",type:"label",at:"out-label",offset:[0.3,0],text:"Flue-gas discharge",anchor:"start"},
-      {id:"ambient-name",type:"label",at:"ambient-label",offset:[-0.3,-0.35],text:value("T_air","Ambient air"),anchor:"end"},
-      {id:"draft-name",type:"label",at:"draft-label",offset:[0,0],text:value("P_available","Available draft"),anchor:"middle"}
+      {id:"boiler-name",type:"label",at:"boiler-label",offset:[0,0],text:"Boiler",anchor:"middle"},
+      {id:"stack-name",type:"label",at:"stack-label",offset:[0,0],text:"Flue gas",anchor:"middle"},
+      {id:"height-name",type:"label",at:"height-label",offset:[0,0],text:"Height",anchor:"end"},
+      {id:"out-name",type:"label",at:"out-label",offset:[0.3,0],text:"Flue gas out",anchor:"start"},
+      {id:"ambient-name",type:"label",at:"ambient-label",offset:[-0.3,-0.35],text:"Ambient air",anchor:"end"},
+      {id:"draft-name",type:"label",at:"draft-label",offset:[0,0],text:"Draft",anchor:"middle"}
     ],
     note:"Conceptual natural-draft schematic. Draft is driven by the hot-gas/ambient-air density difference and reduced by flow resistance. The stack is not drawn to scale."
   });
