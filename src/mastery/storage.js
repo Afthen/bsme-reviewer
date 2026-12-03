@@ -575,7 +575,7 @@ export function writeMasteryWorkClock(work) {
   return value;
 }
 
-/** Version 6 adds an independent, source-attributed unit-conversion mastery ledger. */
+/** Version 7 adds context-scoped, mergeable conversion-factor flags. */
 export function serializeMasteryPayload(masteryState, masteryWork = 0, extras = {}) {
   const unitConversionReplicas = extras.unitConversionReplicas || readUnitConversionReplicas();
   const safeUnitConversionReplicas = validateUnitConversionReplicas(unitConversionReplicas)

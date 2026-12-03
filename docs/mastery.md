@@ -21,7 +21,11 @@ Mastery exposure advances through learner activity, not elapsed wall-clock time.
 
 Equation identification is a separate evidence source for canonical formulas: successful and failed equation-path choices, plus work exposure, use the approved `phi(-2)` weight relative to direct numerical problem solving (weight 1). This lets recognition practice inform formula mastery without equating it to full numerical problem-solving evidence.
 
-Unit-conversion practice has its own ledger keyed by physical dimension and quantity kind. It records idempotent, source-attributed success/failure events and derives a neutral-prior Beta estimate `(successes + 1) / (attempts + 2)`. It does not advance formula work exposure or alter formula evidence. The portable mastery payload is version 6; version-5 payloads remain importable and contribute no unit-conversion events.
+Unit-conversion practice has its own ledger keyed by physical dimension and quantity kind. It records idempotent, source-attributed success/failure events and derives a neutral-prior Beta estimate `(successes + 1) / (attempts + 2)`. It does not advance formula work exposure or alter formula evidence.
+
+Learners can also flag a specific non-canonical conversion factor from a displayed derivation. A flag is scoped to its equation, target, target unit, system mode, and full unit frame. Flagging does not create a wrong answer, attempt, or mastery event. Explicit unflags are retained as mergeable tombstones. Flags are carried by the portable mastery payload independently of formula and unit-conversion mastery.
+
+The portable mastery payload is version 7. Version-5 and version-6 payloads remain importable: version 5 has no unit-conversion ledger, version 6 adds that ledger, and both older versions import with an empty factor-flag set.
 
 Keep MCQ question-bank mastery separate from formula mastery and unit-conversion mastery. The Study session summary must not average these unlike domains. See [Multiple-Choice Review](multiple-choice.md).
 
