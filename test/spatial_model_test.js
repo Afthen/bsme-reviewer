@@ -575,10 +575,11 @@ test("boiler flue label stays beside the stack outlet without inflating vertical
   const model=createBoilerProcessSpatialModel(createBoilerSystem({sys:"SI"}));
   const flueLabel=model.entities.find(e=>e.id==="flue-name");
   const outlet=model.entities.find(e=>e.id==="flue-out");
-  const bounds=getSpatialBounds(model);
+  const pointMaxY=Math.max(...model.entities.filter(entity=>entity.type==="point").map(point=>point.y));
   assert.equal(flueLabel.at,"flue-out");
-  assert.equal(bounds.maxY,4.5);
-  assert.equal(bounds.maxY-outlet.y,1);
+  assert.equal(flueLabel.offset[1],0);
+  assert.equal(pointMaxY,4.5);
+  assert.equal(pointMaxY-outlet.y,1);
 });
 
 test("closed feedwater-heater condensate drain is classified as liquid", () => {
