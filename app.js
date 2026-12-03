@@ -34,6 +34,7 @@ import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
 import { renderStudySetupView } from "./src/ui/study_setup_view.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
+import { buildStudyActivityRecipe } from "./src/core/study_activity_recipe.js";
 import { APP_MODES, loadAppMode, saveAppMode, loadStudySetupSelection, saveStudySetupSelection, loadStudyActivityTypes, saveStudyActivityTypes } from "./src/core/study_preferences.js";
 import { generateUnitConversionExercise } from "./src/core/unit_conversion_activity.js";
 import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
@@ -304,23 +305,7 @@ async function startStudySession(selection) {
       sessionId,
       topicIds: selectedTopicIds,
       mcqBankIds: selectedMcqIds,
-      recipe: (() => {
-        const types = [...selection.activityTypes];
-        const hasScenarioPair = types.includes("equation-selection") && types.includes("problem");
-        if (!hasScenarioPair) return types.map(type => ({ type, ...(type === "mcq" ? { blockSize: 5 } : {}) }));
-        const firstPairIndex = Math.min(types.indexOf("equation-selection"), types.indexOf("problem"));
-        const beforePair = types.slice(0, firstPairIndex).filter(type => !["equation-selection", "problem"].includes(type));
-        const afterPair = types.slice(firstPairIndex).filter(type => !["equation-selection", "problem"].includes(type));
-        const pair = [
-          { type: "equation-selection", bundle: "scenario", bundleRole: "choose", sequenceGroup: "lesson" },
-          { type: "problem", bundle: "scenario", bundleRole: "apply", sequenceGroup: "lesson" }
-        ];
-        return [
-          ...beforePair.map(type => ({ type, ...(type === "mcq" ? { blockSize: 5, sequenceGroup: "lesson" } : {}) })),
-          ...pair,
-          ...afterPair.filter(type => !["equation-selection", "problem"].includes(type)).map(type => ({ type }))
-        ];
-      })(),
+      recipe: buildStudyActivityRecipe(selection.activityTypes),
       rounds: selection.rounds,
       seed: sessionId
     });
