@@ -85,9 +85,13 @@ test("unflagging writes a tombstone so a later import cannot silently resurrect 
   reset();
   const flag = makeFlag();
   assert.equal(setUnitConversionFactorFlag(flag, true), true);
+  const active = readUnitConversionFlags().flags[flag.id];
   assert.equal(setUnitConversionFactorFlag(flag, false), true);
+  const inactive = readUnitConversionFlags().flags[flag.id];
+  assert.ok(inactive.updatedAt > active.updatedAt,
+    "an immediate unflag must advance the per-factor logical timestamp");
   assert.equal(getUnitConversionFactorFlags(flag.context).length, 0);
-  assert.equal(readUnitConversionFlags().flags[flag.id].active, false);
+  assert.equal(inactive.active, false);
 });
 
 test("progress export version 7 preserves factor flags and versions 5 and 6 remain importable", () => {
