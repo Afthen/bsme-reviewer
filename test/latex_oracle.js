@@ -437,7 +437,7 @@ function parseLeadingLatexNumber(str) {
   return base;
 }
 
-export function assertDerivationMatchesAnswer(derivLatex, expectedVal, ctx = "", varsDb = {}, targetUnit = null) {
+export function assertDerivationMatchesAnswer(derivLatex, expectedVal, ctx = "", varsDb = {}, targetUnit = null, hasPostConversion = false) {
   const inner = derivLatex.trim().replace(/^\$\$\s*\\begin\{aligned\}/, "").replace(/\\end\{aligned\}\s*\$\$$/, "");
   const rows = inner.split(/\\\\(?:\[\d+pt\])?/).map(r => r.trim()).filter(Boolean);
   assert.ok(rows.length >= 2, `Expected >= 2 aligned rows in derivation (${ctx}):\n${derivLatex}`);
@@ -464,4 +464,22 @@ export function assertDerivationMatchesAnswer(derivLatex, expectedVal, ctx = "",
     `Derivation evaluates to ${evaluated}, boxed is ${boxedVal} (${ctx}):\n${numTex}`
   );
 
+  // Only validate this relationship when the derivation builder emitted an
+  // explicit result-frame conversion row. Preparation rows and ordinary formula
+  // substitutions are not evidence that such a conversion exists.
+  if (hasPostConversion) {
+    assert.ok(rows.length >= 4, `Post-conversion metadata requires a conversion row (${ctx}):\n${derivLatex}`);
+    const prevRow = rows[rows.length - 3];
+    const prevAmp = prevRow.indexOf("&=");
+    const prevTex = prevAmp >= 0 ? prevRow.slice(prevAmp + 2).trim() : prevRow;
+    const prevEval = evalLatexMathToNumber(prevTex);
+    assert.ok(Number.isFinite(prevEval), `Post-conversion row has no evaluable preceding formula result (${ctx}):\n${prevTex}`);
+    const prevTol = Math.max(Math.abs(prevEval) * ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE);
+    const leadVal = parseLeadingLatexNumber(numTex);
+    const inputMatches = Number.isFinite(leadVal) && Math.abs(prevEval - leadVal) <= prevTol;
+    assert.ok(
+      inputMatches,
+      `Formula row evaluated to ${prevEval}, but post-conversion row input is ${leadVal} and evaluates to ${evaluated} (${ctx}):\n${prevTex}\n${numTex}`
+    );
+  }
 }
