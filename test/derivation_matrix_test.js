@@ -40,13 +40,18 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
   const topics = await loadTopics(topicIds);
   const topicsById = new Map(topics.map(topic => [topic.id, topic]));
   const workItems = await buildAtomicMatrixWorkItems(topicIds);
+  assert.ok(workItems.length > 0, "atomic matrix inventory must not be empty");
+  assert.ok(workItems.filter(item => item.layer === "steps").every(item =>
+    Number.isInteger(item.seed) && Number.isInteger(item.stepIndex) && typeof item.targetVar === "string"
+  ), "every atomic step item must identify its seed, step index, and target");
+  const atomicKeys = workItems.map(item =>
+    `${item.topicId}|${item.layer}|${item.system || item.mode}|${item.stepIndex ?? item.seed}`
+  );
+  assert.equal(new Set(atomicKeys).size, workItems.length, "atomic matrix work items must be unique");
   const weightOf = item => item.layer === "setup-failure"
     ? 1
     : estimateMatrixWorkItemWeight(topicsById.get(item.topicId), item);
   const weights = workItems.map(weightOf);
-  const workItemKey = item =>
-    `${item.topicId}|${item.layer}|${item.system || item.mode}|${item.stepIndex ?? item.targetVar ?? item.seed}`;
-
   if ((shardIndex === undefined) !== (shardTotal === undefined)) {
     throw new Error("MATRIX_SHARD_INDEX and MATRIX_SHARD_TOTAL must be provided together.");
   }
