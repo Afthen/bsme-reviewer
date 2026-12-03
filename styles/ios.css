@@ -938,7 +938,7 @@ dialog {
 
 
 /* Platform-accurate semantic accents and grouped settings-style selectors. */
-:root { --ios-accent: rgba(0, 122, 255, .10); }
+:root { --ios-accent: color-mix(in srgb, var(--mastery-accent) 10%, transparent); }
 :root[data-theme="dark"] {
   --ios-blue: var(--mastery-accent);
   --ios-blue-active: color-mix(in oklab, var(--mastery-accent) 82%, white);
@@ -954,7 +954,7 @@ dialog {
   --ios-gray-4: #3a3a3c;
   --ios-gray-5: #2c2c2e;
   --ios-gray-6: #1c1c1e;
-  --ios-accent: rgba(10, 132, 255, .18);
+  --ios-accent: color-mix(in srgb, var(--mastery-accent) 18%, transparent);
 }
 
 /* Study mode choices use the grouped iOS Settings-list pattern. */
