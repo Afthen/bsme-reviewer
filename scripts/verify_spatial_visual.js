@@ -1,8 +1,28 @@
 import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
+import { generateProblem } from "../src/core/problem_gen.js";
+import { PROBLEM_SESSION_STORAGE_KEY, saveProblemSession } from "../src/core/problem_session.js";
+import { loadTopic } from "../src/topics/index.js";
+import { DEFAULT_QUADRATURE_METHOD } from "../src/core/numerical_quadrature.js";
 
 const port=4178,base=`http://127.0.0.1:${port}`;
+
+// The Wind Powerplant topic has a stochastic interval-count sampler. Keep the
+// real-app visual test deterministic and bounded by materializing one standard
+// 12-interval problem before the desktop/mobile browser contexts are created.
+const windSourceTopic=await loadTopic("powerplant_design_wind_powerplant");
+if(typeof windSourceTopic.instantiate!=="function")throw new Error("Wind Powerplant topic must expose its canonical indexed instantiation.");
+const windTopic={...windSourceTopic,...windSourceTopic.instantiate(12,DEFAULT_QUADRATURE_METHOD)};
+const windProblem=generateProblem(windTopic,()=>0,{mode:"SI",generationProfile:{disableFading:true}});
+if(!windProblem?.spatialModel||windProblem.spatialModel.id!=="wind-turbine-energy-conversion") {
+  throw new Error("Could not create the deterministic Wind Powerplant visual problem.");
+}
+const windSessionStorage={value:null,setItem(_key,value){this.value=value;}};
+if(!saveProblemSession(windTopic.id,windProblem,windSessionStorage)||typeof windSessionStorage.value!=="string") {
+  throw new Error("Could not serialize the deterministic Wind Powerplant visual problem session.");
+}
+const windProblemSession=windSessionStorage.value;
 const server=spawn("python3",["-m","http.server",String(port)],{stdio:"ignore"});
 let browser;
 try{
@@ -80,10 +100,17 @@ try{
       {name:"chimney",topicId:"powerplant_design_chimney",modelId:"chimney-natural-draft-flow"}
     ]){
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
-      await context.addInitScript(topicId=>{
+      await context.addInitScript(({topicId,windSession,problemSessionKey})=>{
         localStorage.setItem("bsme.selectedTopicIds",JSON.stringify([topicId]));
         localStorage.setItem("bsme.appMode","problems");
-      },scenario.topicId);
+        if(topicId==="powerplant_design_wind_powerplant"&&windSession) {
+          localStorage.setItem(problemSessionKey,windSession);
+        }
+      },{
+        topicId:scenario.topicId,
+        windSession:scenario.name==="wind"?windProblemSession:null,
+        problemSessionKey:PROBLEM_SESSION_STORAGE_KEY
+      });
       const page=await context.newPage(),errors=[];
       page.on("pageerror",e=>errors.push(e.message));
       await page.goto(base+"/index.html",{waitUntil:"domcontentloaded"});
@@ -104,9 +131,37 @@ try{
           fill:getComputedStyle(p).fill,
           stroke:getComputedStyle(p).stroke
         }));
+        const equipment=[...figure.querySelectorAll("polygon.spatial-equipment")];
+        const componentLabelAbove=(label,shape)=>{
+          if(!label||!shape)return false;
+          return label.getBoundingClientRect().bottom <= shape.getBoundingClientRect().top + 1;
+        };
+        const windEquipmentLabelsClear =
+          componentLabelAbove(figure.querySelector('[data-spatial-label="nacelle-name"]'),equipment[0]) &&
+          componentLabelAbove(figure.querySelector('[data-spatial-label="generator-name"]'),equipment[1]);
+        const gridLabel=figure.querySelector('[data-spatial-label="grid-name"]');
+        const windExportLine=figure.querySelector("line.spatial-electrical-export");
+        const gridLabelRect=gridLabel?.getBoundingClientRect();
+        const exportRect=windExportLine?.getBoundingClientRect();
+        const gridLabelClear=Boolean(gridLabelRect&&exportRect&&(
+          gridLabelRect.bottom<=exportRect.top-1||gridLabelRect.top>=exportRect.bottom+1
+        ));
+        const windFlows=[...figure.querySelectorAll("line.spatial-flow-wind")];
+        const rotorDrive=figure.querySelector("line.spatial-rotor-drive-shaft");
+        const mechanicalTransfer=figure.querySelector("line.spatial-mechanical-transfer");
+        const electricalExport=figure.querySelector("line.spatial-electrical-export");
+        const isHorizontal=line=>Boolean(line)&&Math.abs(Number(line.getAttribute("y1"))-Number(line.getAttribute("y2")))<1;
         return {
           model:figure?.dataset.spatialModel,
           bevelPolygons,
+          windFlowCount:windFlows.length,
+          windFlowsHaveArrowheads:windFlows.length===3&&windFlows.every(line=>line.getAttribute("marker-end")?.startsWith("url(#")),
+          windEquipmentLabelsClear,
+          gridLabelClear,
+          rotorDriveConnected:Boolean(rotorDrive),
+          rotorDriveHorizontal:isHorizontal(rotorDrive),
+          mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),
+          electricalExportHorizontal:isHorizontal(electricalExport),
           title:document.querySelector("#p-title")?.textContent?.trim(),
           statement:document.querySelector("#p-statement")?.textContent?.trim(),
           width:svg?.getBoundingClientRect().width||0,
@@ -124,6 +179,10 @@ try{
         report.bevelPolygons.length!==2||
         report.bevelPolygons.some(p=>p.fill==="rgba(0, 0, 0, 0)"||p.stroke==="none"||p.fill==="rgb(0, 0, 0)")
       ))throw new Error(viewport.name+"/bevel-gears: pitch-cone polygons are not visibly styled "+JSON.stringify(report.bevelPolygons));
+      if(scenario.name==="wind"&&(
+        report.windFlowCount!==3||!report.windFlowsHaveArrowheads||!report.windEquipmentLabelsClear||!report.gridLabelClear||!report.rotorDriveConnected||
+        !report.rotorDriveHorizontal||!report.mechanicalTransferHorizontal||!report.electricalExportHorizontal
+      ))throw new Error(viewport.name+"/wind: generated diagram has incomplete flow/shaft topology "+JSON.stringify(report));
       if(!report.title||!report.statement)throw new Error(viewport.name+"/"+scenario.name+": generated problem content is missing.");
       if(report.width<(viewport.name==="mobile"?260:300))throw new Error(viewport.name+"/"+scenario.name+": diagram is too narrow.");
       if(report.warnings.length)throw new Error(viewport.name+"/"+scenario.name+": overlapping labels "+report.warnings.join(", "));
