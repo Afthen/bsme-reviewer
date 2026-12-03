@@ -340,7 +340,7 @@ test("system-specific equation formulas use the topic symbol registry", t => {
       baseFormula: "rho_gas = P_atm / (R_g * T_gas)",
       canonicalTex: "\\rho_g=\\frac{P_{atm}}{R_gT_g}",
       variants: {
-        US: { baseFormula: "rho_gas = P_atm / (R_g * T_gas)" }
+        US: { baseFormula: "rho_gas = P_atm / (R_g * T_gas + 0)" }
       },
       nodes: ["rho_gas", "P_atm", "R_g", "T_gas"]
     }]
