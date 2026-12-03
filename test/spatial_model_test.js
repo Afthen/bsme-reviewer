@@ -461,13 +461,15 @@ test("Diesel-cycle T-v diagram follows the generated cycle state and process con
       ["state-3", system.r_c, convertUnitValue(system.T_3, system._u.T_3, "K", DIMENSIONS.TEMPERATURE)],
       ["state-4", system.r_k, convertUnitValue(system.T_4, system._u.T_4, "K", DIMENSIONS.TEMPERATURE)]
     ];
+    const temperatureScale = Math.max(states[2][2], states[3][2]);
+    assert.equal(model.coordinateSystem.unit, "normalized-T-v-plot");
     for (const [id, v, t] of states) {
       const labelId = id === "state-1" ? "compression-0" :
         id === "state-2" ? "compression-10" :
         id === "state-3" ? "state-3" : "expansion-10";
       const state = point(labelId);
-      assert.ok(Math.abs(state.x-v) < 1e-8);
-      assert.ok(Math.abs(state.y-t) < Math.max(1e-7,Math.abs(t)*1e-7));
+      assert.ok(Math.abs(state.x - 1.16 * v / system.r_k) < 1e-8);
+      assert.ok(Math.abs(state.y - t / temperatureScale) < 1e-8);
     }
     assert.equal(model.entities.filter(e => e.id.startsWith("compression-leg-")).length, 10);
     assert.equal(model.entities.filter(e => e.id.startsWith("expansion-leg-")).length, 10);
