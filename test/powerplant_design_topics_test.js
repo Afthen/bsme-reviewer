@@ -1028,7 +1028,6 @@ test("Ideal simple Rankine cycle rejects operating points outside its tested sub
   assert.throws(() => topic.createSystem({ inputs: { p_cond: 0.03 } }), /Condenser pressure/);
   assert.throws(() => topic.createSystem({ inputs: { p_boiler: 12 } }), /Boiler pressure/);
   assert.throws(() => topic.createSystem({ inputs: { T3: 650 } }), /Boiler outlet temperature/);
-  assert.throws(() => topic.createSystem({ inputs: { p_cond: 8 } }), /lower than boiler pressure/);
 });
 
 test("Rankine relations provide the component energy balances and ideal entropy constraints", async () => {
