@@ -4,7 +4,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 
 const port = 4177;
-const url = \`http://127.0.0.1:\${port}/\`;
+const url = `http://127.0.0.1:${port}/`;
 const topicId = "shafting_rigidity_deflection";
 const mcqBankId = "mcq_pipe_cns_01_psychrometrics";
 const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { stdio: "ignore" });
@@ -12,7 +12,7 @@ let browser;
 
 async function waitForServer() {
   for (let attempt = 0; attempt < 80; attempt++) {
-    if (server.exitCode !== null) throw new Error(\`iOS visual server exited with \${server.exitCode}\`);
+    if (server.exitCode !== null) throw new Error(`iOS visual server exited with ${server.exitCode}`);
     try {
       const response = await fetch(url);
       if (response.ok) return;
@@ -78,13 +78,13 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
     };
   });
-  if (result.iosBlue !== "#007aff") throw new Error(\`\${label}: iOS semantic color token missing: \${JSON.stringify(result)}\`);
-  if (!result.font.includes("system-ui")) throw new Error(\`\${label}: system UI font stack missing: \${result.font}\`);
+  if (result.iosBlue !== "#007aff") throw new Error(`${label}: iOS semantic color token missing: ${JSON.stringify(result)}`);
+  if (!result.font.includes("system-ui")) throw new Error(`${label}: system UI font stack missing: ${result.font}`);
   if (result.theme !== label.split("-").at(-1)) {
-    throw new Error(\`\${label}: expected theme \${label.split("-").at(-1)}, got \${result.theme}\`);
+    throw new Error(`${label}: expected theme ${label.split("-").at(-1)}, got ${result.theme}`);
   }
-  if (result.horizontalOverflow) throw new Error(\`\${label}: page has horizontal overflow.\`);
-  if (errors.length) throw new Error(\`\${label}: browser errors \${errors.join("; ")}\`);
+  if (result.horizontalOverflow) throw new Error(`${label}: page has horizontal overflow.`);
+  if (errors.length) throw new Error(`${label}: browser errors ${errors.join("; ")}`);
   return { viewport: viewport.name, ...result };
 }
 
@@ -96,7 +96,7 @@ async function capture(viewport, scenario, theme = "light") {
     } else {
       const clear = page.locator("#study-activity-selector .study-topic-tag-actions button").filter({ hasText: "Clear" });
       await clear.click();
-      await page.locator(\`#study-activity-selector [data-activity-type="\${scenario}"]\`).click();
+      await page.locator(`#study-activity-selector [data-activity-type="${scenario}"]`).click();
       const start = page.locator("#study-session-setup .study-start");
       await start.waitFor({ state: "visible", timeout: 10000 });
       await start.click();
@@ -109,11 +109,11 @@ async function capture(viewport, scenario, theme = "light") {
       await page.locator(readySelectors[scenario]).waitFor({ state: "visible", timeout: 60000 });
       await page.waitForTimeout(300);
     }
-    const label = \`\${scenario}-\${viewport.name}-\${theme}\`;
+    const label = `${scenario}-${viewport.name}-${theme}`;
     const report = await assertPlatformStyles(page, viewport, label, errors);
     fs.mkdirSync("ios-interface-artifacts", { recursive: true });
     await page.screenshot({
-      path: \`ios-interface-artifacts/\${label}.png\`,
+      path: `ios-interface-artifacts/${label}.png`,
       fullPage: true
     });
     console.log(JSON.stringify({ check: "ios-interface-visual", scenario, theme, ...report }));
