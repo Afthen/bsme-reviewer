@@ -42,6 +42,7 @@ const SI_PREFIX_CODES = Object.freeze(Object.keys(PREFIXES));
 const PREFIX_DISPLAY_SYMBOLS = Object.freeze(
   Object.fromEntries(Object.entries(PREFIXES).map(([symbol, meta]) => [meta.name, meta.symbol || symbol]))
 );
+const PREFIX_TEX_SYMBOLS = Object.freeze({ micro: `${TEX_BACKSLASH}mu ` });
 const PREFIX_CODE_ALIASES = Object.freeze({ "µ": "u", "μ": "u" });
 
 /**
@@ -1078,17 +1079,20 @@ function unitAtomSymbolTex(baseKey, prefixSymbol = "") {
   if (!meta) return `${TEX_BACKSLASH}text{${prefixSymbol}${baseKey}}`;
   const render = meta.texRender || {};
   const symbol = render.symbol ?? meta.symbol ?? baseKey;
+  const isTexPrefix = prefixSymbol.startsWith(TEX_BACKSLASH);
+  const prefixTex = isTexPrefix ? prefixSymbol : "";
+  const prefixText = isTexPrefix ? "" : prefixSymbol;
   switch (render.mode) {
     case "raw":
-      return `${prefixSymbol}${symbol}`;
+      return `${prefixTex}${prefixText}${symbol}`;
     case "escaped-text":
-      return `${TEX_BACKSLASH}text{${escapeUnitTexText(`${prefixSymbol}${symbol}`)}}`;
+      return `${prefixTex}${TEX_BACKSLASH}text{${escapeUnitTexText(`${prefixText}${symbol}` )}}`;
     case "subscript-text":
-      return `${TEX_BACKSLASH}text{${prefixSymbol}${symbol}}_{${render.subscript}}`;
+      return `${prefixTex}${TEX_BACKSLASH}text{${prefixText}${symbol}}_{${render.subscript}}`;
     case "delta":
-      return `${TEX_BACKSLASH}Delta${unitAtomSymbolTex(render.pointCompanion)}`;
+      return `${prefixTex}${prefixText}${TEX_BACKSLASH}Delta${unitAtomSymbolTex(render.pointCompanion)}`;
     default:
-      return `${TEX_BACKSLASH}text{${prefixSymbol}${symbol}}`;
+      return `${prefixTex}${TEX_BACKSLASH}text{${prefixText}${symbol}}`;
   }
 }
 
@@ -1103,7 +1107,7 @@ export function semanticASTToTex(factors, inline = false, cancelMode = "none") {
 
   factors.forEach((factor, index) => {
     const meta = BASE_UNITS[factor.base];
-    const prefix = factor.prefix ? PREFIX_DISPLAY_SYMBOLS[factor.prefix] || factor.prefix : "";
+    const prefix = factor.prefix ? PREFIX_TEX_SYMBOLS[factor.prefix] || PREFIX_DISPLAY_SYMBOLS[factor.prefix] || factor.prefix : "";
     const symbolTex = unitAtomSymbolTex(factor.base, prefix);
     const exponent = Math.abs(factor.power);
     const exponentTex = exponent > 1 ? `^{${exponent}}` : "";
