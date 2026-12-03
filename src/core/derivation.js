@@ -34,7 +34,7 @@ import {
   formatValueInUnit
 } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "./constants_registry.js";
-import { fmtSigFig, formatGivenValue, displayFloorOk } from "./dimensions.js";
+import { DIMENSIONS, fmtSigFig, formatGivenValue, displayFloorOk } from "./dimensions.js";
 
 function countConversionItems(analysis) {
   let count = analysis.globalConversionTex ? 1 : 0;
@@ -54,12 +54,43 @@ function isUnitFrameChange(fromUnit, toUnit, dimension = null) {
     || Math.abs(a.offset - b.offset) > 1e-9;
 }
 
+function withoutAngleDimension(dimMap = {}) {
+  return Object.fromEntries(Object.entries(dimMap)
+    .filter(([key, power]) => key !== "Ang" && Math.abs(power) > 1e-9));
+}
+
+// Radians are dimensionless in mechanical equations, but angular display units
+// retain their scale. Permit a result frame to differ from its target only by
+// an angular factor, then make that scale explicit in the final conversion row.
+function isAngleEquivalentFrame(fromUnit, toUnit, dimension = null) {
+  const from = getUnitAtomBag(fromUnit, dimension);
+  const to = getUnitAtomBag(toUnit, dimension);
+  if (from.isUnknown || to.isUnknown || from.kind !== "linear" || to.kind !== "linear") return false;
+  if (Math.abs(from.offset || 0) > 1e-9 || Math.abs(to.offset || 0) > 1e-9) return false;
+  const fromAnglePower = from.dimMap?.Ang || 0;
+  const toAnglePower = to.dimMap?.Ang || 0;
+  if (Math.abs(fromAnglePower - toAnglePower) < 1e-9) return false;
+  return isDimEqual(withoutAngleDimension(from.dimMap), withoutAngleDimension(to.dimMap));
+}
+
+function resultFrameQuantityCompatible(resultBag, targetBag, targetDimension) {
+  return resultBag.quantityKind === targetBag.quantityKind
+    || (targetDimension === DIMENSIONS.ANGLE
+      && resultBag.quantityKind === "linear"
+      && targetBag.quantityKind === "angular-displacement");
+}
 function buildUnitFrameConversion(rawVal, fromUnit, toUnit, dimension = null) {
   const fromOff = getUnitOffset(fromUnit, dimension);
   const toOff = getUnitOffset(toUnit, dimension);
   const absFrom = getAbsoluteCompanionUnit(fromUnit);
   const absTo = getAbsoluteCompanionUnit(toUnit);
   const formattedRaw = fmtSigFig(rawVal, 6, true, typeof rawVal === "number" && rawVal !== 0 && !displayFloorOk(rawVal) ? { scientific: true } : {});
+  const fromBag = getUnitAtomBag(fromUnit, dimension);
+  const toBag = getUnitAtomBag(toUnit, dimension);
+  if (isAngleEquivalentFrame(fromUnit, toUnit, dimension)) {
+    const ratio = fromBag.scale / toBag.scale;
+    return { tex: `${formattedRaw} \\,\\cdot ${fmtScale(ratio, true)}`, scalars: [ratio] };
+  }
   let scaleConv = { tex: "", scalars: [] };
   if (absFrom !== absTo) {
     const fromAtoms = parseUnitToSemanticAST(absFrom, dimension);
@@ -497,9 +528,10 @@ export function buildAlignedDerivationWithAnalysis(
       const resultAtoms = parseUnitToSemanticAST(unit, targetDimension);
       if (resultBag.isUnknown || targetBag.isUnknown
         || resultBag.kind !== "linear" || targetBag.kind !== "linear"
-        || resultBag.quantityKind !== targetBag.quantityKind
+        || !resultFrameQuantityCompatible(resultBag, targetBag, targetDimension)
         || resultAtoms.length <= 1
-        || !isDimEqual(resultBag.dimMap, targetBag.dimMap)
+        || (!isDimEqual(resultBag.dimMap, targetBag.dimMap)
+          && !isAngleEquivalentFrame(unit, targetUnit, targetDimension))
         || !(resultBag.scale > 0) || !(targetBag.scale > 0)) {
         return false;
       }
@@ -662,8 +694,11 @@ export function buildAlignedDerivationWithAnalysis(
     && rowTargetUnit && targetUnit && rowTargetUnit !== targetUnit
     && rowFrameBag && targetFrameBag
     && !rowFrameBag.isUnknown && !targetFrameBag.isUnknown
-    && rowFrameBag.quantityKind === targetFrameBag.quantityKind
-    && isDimEqual(rowFrameBag.dimMap, targetFrameBag.dimMap)
+    && resultFrameQuantityCompatible(rowFrameBag, targetFrameBag, tDim)
+    && (isDimEqual(rowFrameBag.dimMap, targetFrameBag.dimMap)
+      || isAngleEquivalentFrame(rowTargetUnit, targetUnit, tDim))
+    && (!isAngleEquivalentFrame(rowTargetUnit, targetUnit, tDim)
+      || Math.abs(rowFrameBag.scale / targetFrameBag.scale - 1) > 1e-9)
     && isUnitFrameChange(rowTargetUnit, targetUnit, tDim);
 
   const rows = [...prepLines];
@@ -689,7 +724,9 @@ export function buildAlignedDerivationWithAnalysis(
   // from the boxed unit, for both linear scales and affine temperature frames.
   const postConvScalars = [];
   if (needsPostConv) {
-    const rowVal = convertUnitValue(val, targetUnit, rowTargetUnit, tDim);
+    const rowVal = isAngleEquivalentFrame(rowTargetUnit, targetUnit, tDim)
+      ? val * targetFrameBag.scale / rowFrameBag.scale
+      : convertUnitValue(val, targetUnit, rowTargetUnit, tDim);
     const postConv = buildUnitFrameConversion(rowVal, rowTargetUnit, targetUnit, tDim);
     rows.push(`&= ${postConv.tex}`);
     postConvScalars.push(...postConv.scalars);
