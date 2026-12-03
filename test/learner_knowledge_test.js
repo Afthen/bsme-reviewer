@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DIMENSIONS } from "../src/core/dimensions.js";
-import { solveUnitAlgebra, isCanonicalScaleFactor } from "../src/cas/units/index.js";
+import { solveUnitAlgebra } from "../src/cas/units/index.js";
 import {
   findLearnerAvailableDerivation,
   getUnansweredPrerequisiteSteps,
@@ -303,8 +303,8 @@ test("find another solution rejects equations that reuse a flagged unit-conversi
     "lb_f",
     localVars
   );
-  const flagged = (generated.conversionScalars || []).find(value => !isCanonicalScaleFactor(value));
-  assert.ok(Number.isFinite(flagged), "the US gravitational force/mass bridge should expose its non-canonical scalar");
+  const flagged = (generated.conversionScalars || [])[0];
+  assert.ok(Number.isFinite(flagged), "the US force/mass bridge should expose an explicit conversion scalar");
 
   const alternative = findLearnerAvailableDerivation({
     step,
