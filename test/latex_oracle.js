@@ -49,6 +49,16 @@ export function validateDerivationLatex(derivLatex) {
   }
 }
 
+function decodeHtmlEntities(value) {
+  return String(value).replace(/&(amp|lt|gt|quot|#39);/gi, entity => ({
+    "&amp;": "&",
+    "&lt;": "<",
+    "&gt;": ">",
+    "&quot;": '"',
+    "&#39;": "'"
+  })[entity.toLowerCase()]);
+}
+
 export function validateStatementLatex(statement, ctx = "") {
   const str = String(statement || "");
   let pos = 0;
@@ -56,7 +66,7 @@ export function validateStatementLatex(statement, ctx = "") {
     if (str.startsWith("$$", pos)) {
       const end = str.indexOf("$$", pos + 2);
       assert.ok(end !== -1, `Unclosed $$ in ${ctx} statement: ${str}`);
-      const math = str.slice(pos + 2, end).trim();
+      const math = decodeHtmlEntities(str.slice(pos + 2, end).trim());
       if (katex && typeof katex.renderToString === "function") {
         katex.renderToString(math, { displayMode: true, throwOnError: true });
       }
@@ -64,7 +74,7 @@ export function validateStatementLatex(statement, ctx = "") {
     } else if (str[pos] === "$") {
       const end = str.indexOf("$", pos + 1);
       assert.ok(end !== -1, `Unclosed $ in ${ctx} statement: ${str}`);
-      const math = str.slice(pos + 1, end).trim();
+      const math = decodeHtmlEntities(str.slice(pos + 1, end).trim());
       if (katex && typeof katex.renderToString === "function") {
         katex.renderToString(math, { displayMode: false, throwOnError: true });
       }
