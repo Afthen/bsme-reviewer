@@ -49,3 +49,31 @@ test("empty mode selection and missing required scope cannot start", t => {
   assert.equal(started, false);
   assert.match(root.children.find(node => node.className === "study-scope-summary").textContent, /curriculum topic/);
 });
+
+test("round changes emit the selected numeric value", t => {
+  installDom(t);
+  const root = new FakeElement(), changes = [];
+  renderStudySetupView(root, {
+    topicCount: 1,
+    selectedActivityTypes: ["problem"],
+    onSelectionChange: selection => changes.push(selection)
+  });
+  const options = root.children.find(node => node.className === "study-session-options");
+  const rounds = options.children[1].children[0];
+  rounds.value = "3";
+  rounds.listeners.change();
+  assert.deepEqual(changes, [{ rounds: 3 }]);
+});
+
+test("empty mode selection cannot start a session", t => {
+  installDom(t);
+  const root = new FakeElement();
+  let started = false;
+  renderStudySetupView(root, {
+    selectedActivityTypes: [],
+    onStart: () => { started = true; }
+  });
+  root.children.find(node => node.className === "btn-generate-next study-start").click();
+  assert.equal(started, false);
+  assert.match(root.children.find(node => node.className === "study-scope-summary").textContent, /Select at least one mode/);
+});

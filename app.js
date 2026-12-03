@@ -308,8 +308,13 @@ function clearStudyProblemSessions(session) {
 
 function resumeStudySessionFromStorage() {
   if (!studyState || studyState.status !== "paused") return;
+  const controls = document.getElementById("study-session-setup");
+  if (controls) controls.hidden = true;
   const transition = resumeStudySession(studyState);
-  if (!transition.success) return;
+  if (!transition.success) {
+    if (controls) controls.hidden = false;
+    return;
+  }
   studyState = transition.state;
   persistStudyState();
   renderCurrentStudyActivity();
