@@ -655,7 +655,7 @@ export function buildAlignedDerivationWithAnalysis(
   const tDim = targetMeta.dimension;
   const rowFrameBag = rowTargetUnit && getUnitAtomBag(rowTargetUnit, tDim);
   const targetFrameBag = targetUnit && getUnitAtomBag(targetUnit, tDim);
-  const needsPostConv = typeof val === "number"
+  const needsPostConv = Number.isFinite(val)
     && rowTargetUnit && targetUnit && rowTargetUnit !== targetUnit
     && rowFrameBag && targetFrameBag
     && !rowFrameBag.isUnknown && !targetFrameBag.isUnknown
