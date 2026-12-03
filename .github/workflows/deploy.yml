@@ -58,7 +58,11 @@ jobs:
         run: |
           export MAIN_SHA="$(git -C main-source rev-parse HEAD)"
           export DEV_SHA="$(git -C dev-source rev-parse HEAD)"
-          node main-source/scripts/assemble_pages_preview.js main-source dev-source _site
+          builder_source=main-source
+          if [[ ! -f "$builder_source/scripts/assemble_pages_preview.js" ]]; then
+            builder_source=dev-source
+          fi
+          node "$builder_source/scripts/assemble_pages_preview.js" main-source dev-source _site
 
 
       - uses: actions/upload-pages-artifact@v5
