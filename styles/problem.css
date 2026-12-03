@@ -442,10 +442,16 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 .problem-statement-table table {
   width: 100%;
+  min-width: 52rem;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 0.9em;
   font-variant-numeric: tabular-nums;
 }
+.problem-statement-table th:first-child,
+.problem-statement-table td:first-child { width: 6rem; }
+.problem-statement-table th:not(:first-child),
+.problem-statement-table td:not(:first-child) { width: calc((100% - 6rem) / 2); }
 .problem-statement-table caption {
   padding: 0 0 0.65rem;
   color: var(--text);
