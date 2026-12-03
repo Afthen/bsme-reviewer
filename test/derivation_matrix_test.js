@@ -12,10 +12,8 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import { Worker } from "node:worker_threads";
 import { TOPIC_MANIFEST, loadTopics } from "../src/topics/index.js";
-import { GEN_SEEDS } from "./matrix_helpers.js";
-import { runMatrixForWorkItems } from "./matrix_worker.js";
+import { buildAtomicMatrixWorkItems, runAtomicMatrixForWorkItems } from "./matrix_worker.js";
 import {
-  buildMatrixWorkItems,
   estimateMatrixWorkItemWeight,
   partitionMatrixWorkItems,
   selectMatrixTopics
@@ -24,7 +22,7 @@ import {
 function runWorker(workItems) {
   return new Promise((resolve, reject) => {
     const w = new Worker(new URL("./matrix_worker.js", import.meta.url), {
-      workerData: { workItems }
+      workerData: { workItems, atomic: true }
     });
     w.once("message", resolve);
     w.once("error", reject);
@@ -41,39 +39,43 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
   const topicIds = selectMatrixTopics(TOPIC_MANIFEST.map(m => m.id), { topicFilter: filter });
   const topics = await loadTopics(topicIds);
   const topicsById = new Map(topics.map(topic => [topic.id, topic]));
-  const allWorkItems = buildMatrixWorkItems(topics, GEN_SEEDS);
-  const weightByKey = new Map();
-  const workItemKey = item => `${item.topicId}|${item.layer}|${item.system || item.mode}|${item.targetVar || item.seed}`;
-  const allWeights = allWorkItems.map(item => {
-    const topic = topicsById.get(item.topicId);
-    if (!topic) throw new Error(`Missing topic for matrix workload estimate: ${item.topicId}`);
-    const weight = estimateMatrixWorkItemWeight(topic, item);
-    weightByKey.set(workItemKey(item), weight);
-    return weight;
-  });
+  const workItems = await buildAtomicMatrixWorkItems(topicIds);
+  assert.ok(workItems.length > 0, "atomic matrix inventory must not be empty");
+  assert.ok(workItems.filter(item => item.layer === "steps").every(item =>
+    Number.isInteger(item.seed) && Number.isInteger(item.stepIndex) && typeof item.targetVar === "string"
+  ), "every atomic step item must identify its seed, step index, and target");
+  const atomicKeys = workItems.map(item =>
+    `${item.topicId}|${item.layer}|${item.system || item.mode}|${item.seed ?? "-"}|${item.stepIndex ?? "-"}`
+  );
+  assert.equal(new Set(atomicKeys).size, workItems.length, "atomic matrix work items must be unique");
+  const weightOf = item => item.layer === "setup-failure"
+    ? 1
+    : estimateMatrixWorkItemWeight(topicsById.get(item.topicId), item);
+  const weights = workItems.map(weightOf);
+  if ((shardIndex === undefined) !== (shardTotal === undefined)) {
+    throw new Error("MATRIX_SHARD_INDEX and MATRIX_SHARD_TOTAL must be provided together.");
+  }
+  const externalShardIndex = shardIndex === undefined ? 0 : Number(shardIndex);
+  const externalShardTotal = shardTotal === undefined ? 1 : Number(shardTotal);
+  if (!Number.isInteger(externalShardTotal) || externalShardTotal < 1 ||
+      !Number.isInteger(externalShardIndex) || externalShardIndex < 0 ||
+      externalShardIndex >= externalShardTotal) {
+    throw new Error("MATRIX_SHARD_INDEX must be within a positive MATRIX_SHARD_TOTAL.");
+  }
 
-  const workItems = shardIndex === undefined && shardTotal === undefined
-    ? allWorkItems
-    : (() => {
-        if (shardIndex === undefined || shardTotal === undefined) {
-          throw new Error("MATRIX_SHARD_INDEX and MATRIX_SHARD_TOTAL must be provided together.");
-        }
-        const selected = partitionMatrixWorkItems(
-          allWorkItems, allWeights, Number(shardTotal)
-        ).partitions[Number(shardIndex)];
-        if (!selected?.length) {
-          throw new RangeError(`Matrix shard ${shardIndex}/${shardTotal} contains no work items.`);
-        }
-        return selected;
-      })();
-
-  const workerCount = Math.min(workItems.length, Math.max(1, os.availableParallelism?.() ?? os.cpus().length));
+  const selectedWorkItems = shardIndex === undefined
+    ? workItems
+    : partitionMatrixWorkItems(workItems, weights, externalShardTotal).partitions[externalShardIndex];
+  if (!selectedWorkItems?.length) {
+    throw new RangeError(`Matrix shard ${externalShardIndex}/${externalShardTotal} contains no work items.`);
+  }
+  const selectedWeights = selectedWorkItems.map(weightOf);
+  const workerCount = Math.min(selectedWorkItems.length, Math.max(1, os.availableParallelism?.() ?? os.cpus().length));
   let results;
   if (workerCount <= 1) {
-    results = [await runMatrixForWorkItems(workItems)];
+    results = [await runAtomicMatrixForWorkItems(selectedWorkItems)];
   } else {
-    const localWeights = workItems.map(item => weightByKey.get(workItemKey(item)));
-    const buckets = partitionMatrixWorkItems(workItems, localWeights, workerCount).partitions;
+    const buckets = partitionMatrixWorkItems(selectedWorkItems, selectedWeights, workerCount).partitions;
     results = await Promise.all(buckets.map(runWorker));
   }
 
