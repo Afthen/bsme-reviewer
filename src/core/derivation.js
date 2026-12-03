@@ -21,6 +21,9 @@ import {
   getUnitKind,
   getAbsoluteCompanionUnit,
   toDeltaUnit,
+  parseUnitToSemanticAST,
+  buildCompoundTokenConversions,
+  isCanonicalScaleFactor,
   isDimEqual,
   unitToTex,
   unitToCancelledTex,
@@ -41,29 +44,54 @@ function countConversionItems(analysis) {
   return count;
 }
 
-function isTempFrameChange(fromUnit, toUnit, dimension = null) {
+function isUnitFrameChange(fromUnit, toUnit, dimension = null) {
   const a = getUnitAtomBag(fromUnit, dimension);
   const b = getUnitAtomBag(toUnit, dimension);
-  if (a.kind === "linear" && b.kind === "linear") return false;
-  return Math.abs(a.scale - b.scale) > 1e-9 || Math.abs(a.offset - b.offset) > 1e-9;
+  if (a.isUnknown || b.isUnknown) return true;
+  return a.kind !== b.kind
+    || !isDimEqual(a.dimMap, b.dimMap)
+    || Math.abs(a.scale - b.scale) > 1e-9
+    || Math.abs(a.offset - b.offset) > 1e-9;
 }
 
-export function buildTempConversionExpr(rawVal, fromUnit, toUnit, dimension = null) {
+function buildUnitFrameConversion(rawVal, fromUnit, toUnit, dimension = null) {
   const fromOff = getUnitOffset(fromUnit, dimension);
   const toOff = getUnitOffset(toUnit, dimension);
   const absFrom = getAbsoluteCompanionUnit(fromUnit);
   const absTo = getAbsoluteCompanionUnit(toUnit);
   const formattedRaw = fmtSigFig(rawVal, 6, true);
-  const scaleConv = absFrom !== absTo
-    ? formatPairConversion(absFrom, absTo, dimension, dimension, "whole")
-    : { tex: "" };
+  let scaleConv = { tex: "", scalars: [] };
+  if (absFrom !== absTo) {
+    const fromAtoms = parseUnitToSemanticAST(absFrom, dimension);
+    const toAtoms = parseUnitToSemanticAST(absTo, dimension);
+    if (fromAtoms.length > 1 || toAtoms.length > 1) {
+      const compound = buildCompoundTokenConversions(
+        [{ tok: "__result__", uName: absFrom, dim: dimension, exp: 1 }],
+        absTo,
+        dimension
+      );
+      scaleConv = {
+        tex: [
+          ...(compound.conversionsByToken?.__result__ || []),
+          compound.globalConvTex || ""
+        ].join(""),
+        scalars: compound.scalars || []
+      };
+    } else {
+      scaleConv = formatPairConversion(absFrom, absTo, dimension, dimension, "whole");
+    }
+  }
   const hasScale = Boolean(scaleConv.tex);
   const absFromTex = hasScale
     ? unitToCancelledTex(absFrom, false, dimension, "whole")
     : unitToTex(absFrom, false, dimension);
-  const lead = fromOff ? `(${formattedRaw} + ${fromOff}) \\, ${absFromTex}` : `${formattedRaw} \\, ${absFromTex}`;
-  const tail = toOff ? ` - ${toOff}` : "";
-  return `${lead}${scaleConv.tex}${tail}`;
+  const lead = fromOff ? \`(\${formattedRaw} + \${fromOff}) \\\\, \${absFromTex}\` : \`\${formattedRaw} \\\\, \${absFromTex}\`;
+  const tail = toOff ? \` - \${toOff}\` : "";
+  return { tex: \`\${lead}\${scaleConv.tex}\${tail}\`, scalars: scaleConv.scalars || [] };
+}
+
+export function buildTempConversionExpr(rawVal, fromUnit, toUnit, dimension = null) {
+  return buildUnitFrameConversion(rawVal, fromUnit, toUnit, dimension).tex;
 }
 
 export function buildAlignedDerivation(
@@ -441,6 +469,82 @@ export function buildAlignedDerivationWithAnalysis(
     // 3. Unit Algebra & Constant System Equivalence Insight (targeting rowTargetUnit)
     unitAnalysis = solveUnitAlgebra(rhsAst, { ...evalState, _u: activeUnitMap }, targetVar, rowTargetUnit, workingVarsDb);
 
+    // Infer a composite RHS frame only when the unit analysis reaches a stable
+    // result under that frame. Re-analyze before rendering: changing the frame
+    // without recalculating leaves substitutions and conversion factors stale.
+    const originalAnalysis = unitAnalysis;
+    const originalRowTargetUnit = rowTargetUnit;
+    const inferredResultUnit = unitAnalysis.resultUnit;
+    const targetDimension = targetMeta.dimension;
+
+    const frameSignature = unit => {
+      if (!unit) return null;
+      const bag = getUnitAtomBag(unit, targetDimension);
+      if (bag.isUnknown || !Number.isFinite(bag.scale) || bag.scale <= 0) return null;
+      return JSON.stringify([
+        bag.kind,
+        bag.quantityKind || null,
+        Object.entries(bag.dimMap || {}).sort(([a], [b]) => a.localeCompare(b)),
+        Number(bag.scale.toPrecision(12)),
+        Number((bag.offset || 0).toPrecision(12))
+      ]);
+    };
+
+    const isEligibleResultFrame = unit => {
+      if (!unit || !targetUnit || unit === "dimless" || unit === "ratio") return false;
+      const resultBag = getUnitAtomBag(unit, targetDimension);
+      const targetBag = getUnitAtomBag(targetUnit, targetDimension);
+      const resultAtoms = parseUnitToSemanticAST(unit, targetDimension);
+      if (resultBag.isUnknown || targetBag.isUnknown
+        || resultBag.kind !== "linear" || targetBag.kind !== "linear"
+        || resultBag.quantityKind !== targetBag.quantityKind
+        || resultAtoms.length <= 1
+        || !isDimEqual(resultBag.dimMap, targetBag.dimMap)
+        || !(resultBag.scale > 0) || !(targetBag.scale > 0)) {
+        return false;
+      }
+      const ratio = resultBag.scale / targetBag.scale;
+      const magnitude = ratio >= 1 ? ratio : 1 / ratio;
+      return isCanonicalScaleFactor(magnitude);
+    };
+
+    if (isEligibleResultFrame(inferredResultUnit)) {
+      const visitedFrames = new Set();
+      let candidateUnit = inferredResultUnit;
+      let stableAnalysis = null;
+
+      while (candidateUnit) {
+        const candidateSignature = frameSignature(candidateUnit);
+        if (!candidateSignature || visitedFrames.has(candidateSignature)) break;
+        visitedFrames.add(candidateSignature);
+
+        const candidateAnalysis = solveUnitAlgebra(
+          rhsAst,
+          { ...evalState, _u: activeUnitMap },
+          targetVar,
+          candidateUnit,
+          workingVarsDb
+        );
+        const nextUnit = candidateAnalysis.resultUnit;
+        if (frameSignature(nextUnit) === candidateSignature) {
+          stableAnalysis = candidateAnalysis;
+          rowTargetUnit = candidateUnit;
+          break;
+        }
+        if (!isEligibleResultFrame(nextUnit)) break;
+        candidateUnit = nextUnit;
+      }
+
+      if (stableAnalysis) {
+        unitAnalysis = stableAnalysis;
+      } else {
+        // Inference is optional; on a cycle or unstable frame, retain the
+        // original analysis and target frame rather than render a mixed state.
+        unitAnalysis = originalAnalysis;
+        rowTargetUnit = originalRowTargetUnit;
+      }
+    }
+
     const activeTokens = Array.from(new Set(getAstIdentifiers(rhsAst).filter(t => !isReservedMathToken(t) && !factoredInfo[t])));
     let baselineItems = countConversionItems(unitAnalysis);
 
@@ -551,7 +655,12 @@ export function buildAlignedDerivationWithAnalysis(
   const tDim = targetMeta.dimension;
   const needsPostConv = typeof val === "number"
     && rowTargetUnit && targetUnit && rowTargetUnit !== targetUnit
-    && isTempFrameChange(rowTargetUnit, targetUnit, tDim);
+    && getUnitKind(rowTargetUnit, tDim) === getUnitKind(targetUnit, tDim)
+    && isDimEqual(
+      getUnitAtomBag(rowTargetUnit, tDim).dimMap,
+      getUnitAtomBag(targetUnit, tDim).dimMap
+    )
+    && isUnitFrameChange(rowTargetUnit, targetUnit, tDim);
 
   const rows = [...prepLines];
   const shouldBreakVertical = prepLines.length > 0
@@ -572,11 +681,14 @@ export function buildAlignedDerivationWithAnalysis(
     rows.push(`${displayCanonical} \\;\\Rightarrow\\; ${targetSymbol} &= ${symRhs}`, `&= ${numTex}`);
   }
 
-  // Whenever the row evaluated in an affine/absolute frame differing from the boxed unit,
-  // append the explicit offset/scale row landing on the boxed unit (R8, R20).
+  // Append an explicit conversion row whenever the calculation frame differs
+  // from the boxed unit, for both linear scales and affine temperature frames.
+  const postConvScalars = [];
   if (needsPostConv) {
     const rowVal = convertUnitValue(val, targetUnit, rowTargetUnit, tDim);
-    rows.push(`&= ${buildTempConversionExpr(rowVal, rowTargetUnit, targetUnit, tDim)}`);
+    const postConv = buildUnitFrameConversion(rowVal, rowTargetUnit, targetUnit, tDim);
+    rows.push(`&= ${postConv.tex}`);
+    postConvScalars.push(...postConv.scalars);
   }
 
   let unitTex = "";
@@ -604,12 +716,14 @@ export function buildAlignedDerivationWithAnalysis(
   const allScalars = [
     ...prepScalars,
     ...(unitAnalysis?.conversionScalars || []),
-    ...outputConversionScalars
+    ...outputConversionScalars,
+    ...postConvScalars
   ];
   return {
     tex: `$$\\begin{aligned}\n  ${rows.join(" \\\\[6pt]\n  ")}\n\\end{aligned}$$`,
     unitAnalysis,
     conversionScalars: allScalars,
-    hasPrepOrFactor: prepLines.length > 0 || Object.keys(factoredInfo).length > 0
+    hasPrepOrFactor: prepLines.length > 0 || Object.keys(factoredInfo).length > 0 || needsPostConv,
+    hasPostConversion: needsPostConv
   };
 }
