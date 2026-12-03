@@ -1,0 +1,70 @@
+name: Pinned IF97 Package Audit
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/if97-vendor-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Fetch and verify exact npm artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tmp
+          npm view iapws-if97@2.8.0 dist --json > tmp/dist.json
+          npm pack iapws-if97@2.8.0 --json --pack-destination tmp > tmp/pack.json
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { createHash } from "node:crypto";
+          import { readFileSync, writeFileSync } from "node:fs";
+          import { execFileSync } from "node:child_process";
+          import { join } from "node:path";
+
+          const dist = JSON.parse(readFileSync("tmp/dist.json", "utf8"));
+          const packed = JSON.parse(readFileSync("tmp/pack.json", "utf8"))[0];
+          assert.equal(packed.name, "iapws-if97");
+          assert.equal(packed.version, "2.8.0");
+          assert.match(dist.tarball, /^https:\/\/registry\.npmjs\.org\//);
+          assert.match(dist.integrity, /^sha512-/);
+          const archive = join("tmp", packed.filename);
+          const actual = "sha512-" + createHash("sha512").update(readFileSync(archive)).digest("base64");
+          assert.equal(actual, dist.integrity, "npm archive digest must match the registry integrity field");
+          const entries = execFileSync("tar", ["-tzf", archive], { encoding: "utf8" }).trim().split("\n");
+          for (const required of [
+            "package/package.json",
+            "package/LICENSE",
+            "package/dist/index.js",
+            "package/dist/index.d.ts"
+          ]) assert.ok(entries.includes(required), "missing published package path: " + required);
+          writeFileSync("tmp/package-audit.json", JSON.stringify({
+            name: packed.name,
+            version: packed.version,
+            upstream: "https://github.com/jltonghui/iapws-if97",
+            tag: "v2.8.0",
+            commit: "6df97fe5536d4ec3356b162988b0a6d70afcfdd7",
+            tarball: dist.tarball,
+            integrity: dist.integrity,
+            actualIntegrity: actual,
+            files: entries
+          }, null, 2) + "\n");
+          NODE
+      - name: Upload verified npm package
+        uses: actions/upload-artifact@v7
+        with:
+          name: iapws-if97-2.8.0-verified
+          path: |
+            tmp/iapws-if97-2.8.0.tgz
+            tmp/package-audit.json
+          if-no-files-found: error
+          retention-days: 7
