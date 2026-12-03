@@ -496,9 +496,16 @@ function sameDimensionMap(a = {}, b = {}) {
   return [...keys].every(key => Math.abs((a[key] || 0) - (b[key] || 0)) < 1e-12);
 }
 
+const compoundRatioCandidateCache = new Map();
+
 function compoundRatioCandidates(targetUnit, references) {
+  const cacheKey = String(targetUnit);
+  if (compoundRatioCandidateCache.has(cacheKey)) return compoundRatioCandidateCache.get(cacheKey);
   const parts = String(targetUnit).split("/");
-  if (parts.length !== 2) return [];
+  if (parts.length !== 2) {
+    compoundRatioCandidateCache.set(cacheKey, []);
+    return [];
+  }
   let numeratorDimension, denominatorDimension;
   try {
     numeratorDimension = getUnitAtomBag(parts[0]).dimMap;
@@ -525,10 +532,11 @@ function compoundRatioCandidates(targetUnit, references) {
   for (const numerator of numerators) {
     for (const denominator of denominators) {
       candidates.add(numerator.unit + "/" + denominator.unit);
-      if (candidates.size >= 512) return [...candidates];
     }
   }
-  return [...candidates];
+  const result = [...candidates];
+  compoundRatioCandidateCache.set(cacheKey, result);
+  return result;
 }
 
 /** Parse a numeric answer with an optional unit expression. */
@@ -602,7 +610,11 @@ export function classifyAnswer(value, expected, tolerance, targetUnit, dimension
     if (!candidateUnit || candidateUnit === targetUnit || candidateUnit.includes("/")) continue;
     if (targetIsPercent && !isPercentUnit(candidateUnit)) continue;
     if (isPercentUnit(candidateUnit) && !targetIsPercent && !isRatioUnit(targetUnit)) continue;
-    if (dimension && reference.dimension && reference.dimension !== dimension) continue;
+    if (dimension) {
+      const candidateBag = getUnitAtomBag(candidateUnit, reference.dimension || undefined);
+      const targetDimensionMap = getUnitAtomBag(targetUnit, dimension).dimMap;
+      if (candidateBag.isUnknown || !sameDimensionMap(candidateBag.dimMap, targetDimensionMap)) continue;
+    }
     candidates.add(candidateUnit);
   }
   for (const candidate of compoundRatioCandidates(targetUnit, references)) {

@@ -31,6 +31,79 @@ test("Every registered base unit lands in exactly one category", () => {
   for (const key of Object.keys(BASE_UNITS)) assert.equal(seen.get(key), 1, `${key} must appear once`);
 });
 
+test("Pressure catalog covers SI prefixes and source-defined engineering pressure standards", () => {
+  const prefixes = [
+    ["q", 1e-30], ["r", 1e-27], ["y", 1e-24], ["z", 1e-21], ["a", 1e-18],
+    ["f", 1e-15], ["p", 1e-12], ["n", 1e-9], ["u", 1e-6], ["m", 1e-3],
+    ["c", 1e-2], ["d", 1e-1], ["da", 1e1], ["h", 1e2], ["k", 1e3],
+    ["M", 1e6], ["G", 1e9], ["T", 1e12], ["P", 1e15], ["E", 1e18],
+    ["Z", 1e21], ["Y", 1e24], ["R", 1e27], ["Q", 1e30]
+  ];
+  for (const [prefix, scale] of prefixes) {
+    const unit = `${prefix}Pa`;
+    assert.ok(Math.abs(getUnitAtomBag(unit).scale - scale) <= Math.abs(scale) * 1e-12,
+      `${unit} must carry SI scale ${scale}`);
+    assert.ok(isRegisteredUnitChoice(unit), `${unit} must be a registered choice`);
+  }
+
+  const references = {
+    atm: 101325,
+    at: 98066.5,
+    Torr: 101325 / 760,
+    mmHg: 133.3224,
+    cmHg_0C: 1333.22,
+    cmHg: 1333.224,
+    ftHg: 40636.66,
+    inHg_32F: 3386.38,
+    inHg_60F: 3376.85,
+    inHg: 3386.389,
+    mmH2O_4C: 9.80638,
+    mmH2O: 9.80665,
+    cmH2O_4C: 98.0638,
+    cmH2O: 98.0665,
+    inH2O_39_2F: 249.082,
+    inH2O_60F: 248.84,
+    inH2O: 249.0889,
+    ftH2O_39_2F: 2988.98,
+    ftH2O: 2989.067,
+    mH2O: 9806.65
+  };
+  for (const [unit, pascals] of Object.entries(references)) {
+    const bag = getUnitAtomBag(unit);
+    assert.equal(bag.isUnknown, false, `${unit} must parse`);
+    assert.ok(Math.abs(bag.scale - pascals) <= Math.max(Math.abs(pascals) * 1e-12, 1e-14),
+      `${unit} scale ${bag.scale} != ${pascals} Pa`);
+    assert.ok(isRegisteredUnitChoice(unit), `${unit} must be selectable`);
+    const roundTrip = convertUnitValue(convertUnitValue(1, unit, "Pa"), "Pa", unit);
+    assert.ok(Math.abs(roundTrip - 1) <= 1e-10, `${unit} round trip drifted: ${roundTrip}`);
+  }
+
+  assert.ok(Math.abs(convertUnitValue(1, "dyn/cm^2", "Pa") - 0.1) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "pdl/ft^2", "Pa") - 1.488164) < 1e-6);
+  assert.ok(Math.abs(convertUnitValue(1, "kgf/cm^2", "Pa") - 98066.5) < 1e-8);
+  assert.ok(Math.abs(convertUnitValue(1, "kp/mm^2", "Pa") - 9806650) < 1e-6);
+  assert.ok(Math.abs(convertUnitValue(1, "gf/cm^2", "Pa") - 98.0665) < 1e-8);
+  assert.ok(Math.abs(convertUnitValue(1, "hPa", "Pa") - 100) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "daPa", "Pa") - 10) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "mbar", "Pa") - 100) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "millibar", "Pa") - 100) < 1e-12);
+  assert.ok(Math.abs(convertUnitValue(1, "hectopascal", "Pa") - 100) < 1e-12);
+  for (const micro of ["uPa", "µPa", "μPa"]) {
+    assert.ok(Math.abs(convertUnitValue(1, micro, "Pa") - 1e-6) < 1e-18, `${micro} must resolve as micro pascals`);
+    assert.ok(isRegisteredUnitChoice(micro), `${micro} must be a registered unit alias`);
+  }
+
+  const pressure = getCategories().find(category => category.label === "Pressure");
+  assert.ok(pressure);
+  for (const unit of [...Object.keys(references), "dyn/cm^2", "pdl/ft^2", "kg_f/cm^2", "kg_f/m^2", "kg_f/mm^2", "g_f/cm^2"]) {
+    assert.ok(pressure.entries.some(entry => entry.unit === unit), `${unit} missing from pressure picker`);
+  }
+  for (const alias of ["kgf/cm^2", "kp/cm^2", "kp/mm^2", "gf/cm^2"]) {
+    assert.ok(isRegisteredUnitChoice(alias), `${alias} must resolve through its canonical force-unit form`);
+  }
+});
+
+
 test("Every entry resolves, matches its category dimensions, and every offered prefix parses", () => {
   for (const c of cats) {
     for (const e of c.entries) {
@@ -121,6 +194,74 @@ test("Boiler horsepower stays explicit and renders as valid TeX instead of becom
   const statement = "BHP = 351.764 \\, $" + tex + "$";
   validateStatementLatex(statement, "boiler horsepower TeX");
 });
+test("The SI base and named derived units cover all seven SI base dimensions", () => {
+  const expected = [
+    ["m", { L: 1 }], ["kg", { M: 1 }], ["s", { T: 1 }], ["A", { I: 1 }],
+    ["K", { Th: 1 }], ["mol", { N: 1 }], ["cd", { Iv: 1 }],
+    ["C", { I: 1, T: 1 }], ["V", { M: 1, L: 2, T: -3, I: -1 }],
+    ["F", { M: -1, L: -2, T: 4, I: 2 }], ["Ω", { M: 1, L: 2, T: -3, I: -2 }],
+    ["S", { M: -1, L: -2, T: 3, I: 2 }], ["Wb", { M: 1, L: 2, T: -2, I: -1 }],
+    ["T", { M: 1, T: -2, I: -1 }], ["H", { M: 1, L: 2, T: -2, I: -2 }],
+    ["sr", { Ang: 2 }], ["lm", { Iv: 1, Ang: 2 }],
+    ["lx", { Iv: 1, Ang: 2, L: -2 }], ["Bq", { T: -1 }],
+    ["Gy", { L: 2, T: -2 }], ["Sv", { L: 2, T: -2 }],
+    ["kat", { N: 1, T: -1 }]
+  ];
+  for (const [unit, dimension] of expected) {
+    const bag = getUnitAtomBag(unit);
+    assert.equal(bag.isUnknown, false, `${unit} must be registered`);
+    assert.ok(isDimEqual(bag.dimMap, dimension), `${unit}: ${JSON.stringify(bag.dimMap)} != ${JSON.stringify(dimension)}`);
+    assert.ok(isRegisteredUnitChoice(unit), `${unit} must be selectable`);
+    near(bag.scale, 1);
+  }
+  assert.equal(getUnitQuantityKind("Bq"), "radioactive-activity");
+  assert.equal(getUnitQuantityKind("Hz"), "cyclic-frequency");
+  assert.equal(getUnitQuantityKind("Gy"), "absorbed-dose");
+  assert.equal(getUnitQuantityKind("Sv"), "dose-equivalent");
+  assert.throws(() => convertUnitValue(1, "Bq", "Hz"), /Incompatible quantity kinds/);
+  assert.throws(() => convertUnitValue(1, "Gy", "Sv"), /Incompatible quantity kinds/);
+  near(convertUnitValue(1, "C", "A*s"), 1);
+  near(convertUnitValue(1, "lm", "cd*sr"), 1);
+  near(convertUnitValue(1, "lx", "lm/m^2"), 1);
+  assert.equal(getUnitAtomBag("C").dimMap.I, 1, "C is coulomb, not a Celsius alias");
+  assert.equal(getUnitAtomBag("F").dimMap.I, 2, "F is farad, not a Fahrenheit alias");
+});
+
+test("SI prefixes cover SI atoms and affine temperature prefixes preserve their origin", () => {
+  near(convertUnitValue(1, "mA", "A"), 1e-3);
+  near(convertUnitValue(1, "kV", "V"), 1e3);
+  near(convertUnitValue(1, "µF", "F"), 1e-6);
+  near(convertUnitValue(1, "mT", "T"), 1e-3);
+  near(convertUnitValue(1, "ks", "s"), 1e3);
+  near(convertUnitValue(1000, "m°C", "°C"), 1);
+  near(convertUnitValue(1000, "m°C", "K"), 274.15);
+  near(convertUnitValue(1000, "mK", "K"), 1);
+  near(convertUnitValue(1000, "mΔ°C", "Δ°C"), 1);
+  near(convertUnitValue(1000, "mΔK", "ΔK"), 1);
+  for (const unit of ["mA", "kV", "µF", "mT", "ks", "m°C", "mK", "mΔ°C", "mΔK"]) {
+    assert.equal(getUnitAtomBag(unit).isUnknown, false, `${unit} must resolve`);
+    assert.ok(isRegisteredUnitChoice(unit), `${unit} must be selectable`);
+  }
+  for (const unit of ["kmin", "kin", "kft", "mhp", "kBtu", "MBtu", "kdeg", "m°F"]) {
+    assert.equal(getUnitAtomBag(unit).isUnknown, true, `${unit} must remain disallowed`);
+  }
+  const current = getCategories().find(category => category.label === "Electric current");
+  const activity = getCategories().find(category => category.label === "Radioactive activity");
+  const dose = getCategories().find(category => category.label === "Absorbed dose");
+  const doseEquivalent = getCategories().find(category => category.label === "Dose equivalent");
+  assert.ok(current?.entries.some(entry => entry.unit === "A"));
+  assert.ok(activity?.entries.some(entry => entry.unit === "Bq"));
+  assert.ok(dose?.entries.some(entry => entry.unit === "Gy"));
+  assert.ok(doseEquivalent?.entries.some(entry => entry.unit === "Sv"));
+});
+
+test("Micro prefixes render as TeX math symbols without raw Unicode in math text", () => {
+  const microAmpere = unitToTex("µA");
+  assert.equal(microAmpere, "\\mu \\text{A}");
+  assert.equal(unitToTex("uA"), microAmpere);
+  validateStatementLatex(`Current is expressed in $${microAmpere}$.`, "microampere TeX rendering");
+});
+
 test("Temperature points convert affinely; point/delta and dimension mismatches are refused", () => {
   const cf = buildConversion("°C", "°F", 100);
   assert.equal(cf.ok, true);
@@ -197,7 +338,8 @@ test("Percentage answers expressed as unitless ratios receive partial credit", (
   assert.equal(classifyAnswer(0.65, 65, tolerance, "%", null), "equivalent-unit");
   assert.equal(classifyAnswer(65, 65, tolerance, "%", null), "correct");
   assert.equal(classifyAnswer(0.64, 65, tolerance, "%", null), "incorrect");
-  assert.equal(classifyAnswer(0.65, 65, tolerance, "N", DIMENSIONS.FORCE), "incorrect");
+  assert.equal(classifyAnswer(0.65, 65, tolerance, "N", DIMENSIONS.FORCE, "%"), "incorrect", "an explicitly submitted percent unit cannot satisfy a force target");
+  assert.equal(classifyAnswer(0.65, 65, tolerance, "N", DIMENSIONS.FORCE, "hN"), "equivalent-unit", "a registered hectonewton is a valid alternate force unit");
   assert.equal(classifyAnswer(0.65, 65, tolerance, "%", null, "ratio"), "equivalent-unit");
   assert.equal(classifyAnswer(65, 0.65, tolerance, "ratio", null, "%"), "equivalent-unit");
 });
@@ -483,4 +625,86 @@ test("variable-aware partial credit distinguishes required, given, and DAG-only 
   problem.system._displaySymbols.disconnected = "q";
   assert.equal(classifyVariableAnswer({ variable: "q", value: 65, unit: "m" }, step, problem, tol), null);
   assert.equal(classifyVariableAnswer({ variable: "x", value: 0.65, unit: "m" }, step, problem, tol).status, "correct-variable");
+});
+
+
+test("dynamic and kinematic viscosity have distinct dimensions and source-defined engineering forms", () => {
+  const dynamic = getUnitAtomBag("Pa*s");
+  const kinematic = getUnitAtomBag("m^2/s");
+  assert.ok(isDimEqual(dynamic.dimMap, { M: 1, L: -1, T: -1 }));
+  assert.ok(isDimEqual(kinematic.dimMap, { L: 2, T: -1 }));
+  assert.equal(isDimEqual(dynamic.dimMap, kinematic.dimMap), false);
+
+  const dynamicCategory = cats.find(category => category.label === "Dynamic viscosity");
+  const kinematicCategory = cats.find(category => category.label === "Kinematic viscosity");
+  assert.ok(dynamicCategory, "dynamic viscosity must have its own unit-picker category");
+  assert.ok(kinematicCategory, "kinematic viscosity must have its own unit-picker category");
+
+  const conversions = [
+    ["cP", "mPa*s", 1],
+    ["P", "Pa*s", 0.1],
+    ["cSt", "mm^2/s", 1],
+    ["St", "m^2/s", 1e-4],
+    ["lb_m/(ft*s)", "Pa*s", 1.488164],
+    ["lb_m/(ft*h)", "Pa*s", 4.133789e-4],
+    ["pdl*s/ft^2", "Pa*s", 1.488164],
+    ["lb_f*s/ft^2", "Pa*s", 47.88026],
+    ["lb_f*s/in^2", "Pa*s", 6894.757],
+    ["slug/(ft*s)", "Pa*s", 47.88026],
+    ["ft^2/s", "m^2/s", 0.09290304]
+  ];
+  for (const [from, to, expected] of conversions) {
+    assert.ok(isRegisteredUnitChoice(from), `${from} must be selectable`);
+    const actual = convertUnitValue(1, from, to);
+    assert.ok(Math.abs(actual - expected) <= Math.max(1e-10, Math.abs(expected) * 1e-6),
+      `1 ${from} should convert to ${expected} ${to}, received ${actual}`);
+  }
+
+  assert.throws(() => convertUnitValue(1, "cP", "cSt"), /dimension|unit/i);
+});
+
+
+test("NIST volume and capacity units preserve U.S., Imperial, dry, liquid, and survey-foot distinctions", () => {
+  const conversions = [
+    ["gal", "L", 3.785411784],
+    ["qt", "L", 0.946352946],
+    ["imp_gal", "L", 4.54609],
+    ["bbl", "m^3", 0.158987294928],
+    ["bu", "m^3", 0.03523907016688],
+    ["cord", "m^3", 3.624556363776],
+    ["in^3", "m^3", 0.000016387064],
+    ["yd^3", "m^3", 0.764554857984],
+    ["mi^3", "m^3", 4168181825.44058],
+    ["cup", "m^3", 0.0002365882365],
+    ["fl_oz", "m^3", 0.0000295735295625],
+    ["imp_fl_oz", "m^3", 0.0000284130625],
+    ["us_gi", "m^3", 0.00011829411825],
+    ["imp_gi", "m^3", 0.0001420653125],
+    ["pk", "m^3", 0.00880976754172],
+    ["dry_pt", "m^3", 0.0005506104713575],
+    ["liq_pt", "m^3", 0.000473176473],
+    ["dry_qt", "m^3", 0.001101220942715],
+    ["st", "m^3", 1],
+    ["tbsp", "m^3", 0.00001478676478125],
+    ["tsp", "m^3", 0.00000492892159375],
+    ["ton_reg", "m^3", 2.8316846592],
+    ["acre_ft", "m^3", 1233.4892384681489],
+    ["acre", "m^2", 4046.8726098742513],
+    ["ftUS", "m", 0.3048006096012192],
+    ["mi", "m", 1609.344],
+    ["nmi", "m", 1852]
+  ];
+  for (const [from, to, expected] of conversions) {
+    assert.ok(isRegisteredUnitChoice(from), `${from} must be selectable`);
+    const actual = convertUnitValue(1, from, to);
+    assert.ok(Math.abs(actual - expected) <= Math.max(1e-10, Math.abs(expected) * 1e-7),
+      `1 ${from} should convert to ${expected} ${to}, received ${actual}`);
+  }
+
+  assert.equal(convertUnitValue(1, "bbl", "gal"), 42);
+  assert.ok(Math.abs(convertUnitValue(1, "cord", "ft^3") - 128) < 1e-12);
+  assert.equal(convertUnitValue(1, "bu", "pk"), 4);
+  assert.equal(convertUnitValue(1, "dry_qt", "dry_pt"), 2);
+  assert.equal(convertUnitValue(1, "liq_pt", "qt"), 0.5);
+  assert.ok(Math.abs(convertUnitValue(1, "acre_ft", "acre*ftUS") - 1) < 1e-10);
 });

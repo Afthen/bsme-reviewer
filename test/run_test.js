@@ -185,12 +185,12 @@ describe("Universal Physical Invariant & Round-Trip Property Suite", () => {
       "m", "mm", "cm", "in", "ft", "yd", "s", "min", "h",
       "N", "kN", "lb", "lb_m", "lb_f", "klb_m", "klb_f", "kips",
       "g", "kg", "g_m", "kg_m", "g_f", "kg_f",
-      "K", "°C", "°F", "°R", "ΔK", "Δ°C", "Δ°F", "Δ°R",
+      "K", "°C", "°F", "°R", "ΔK", "kΔK", "Δ°C", "Δ°F", "Δ°R",
       "Btu", "J", "kJ", "W", "kW", "MPa", "kPa", "Pa", "psi", "psf", "ksi",
       "rpm", "cfm", "gpm", "%", "°"
     ];
 
-    for (const invalid of ["m_f", "m_m", "N_f", "N_m", "s_m", "J_f", "Δm", "kΔK"]) {
+    for (const invalid of ["m_f", "m_m", "N_f", "N_m", "s_m", "J_f", "Δm"]) {
       assert.equal(getUnitAtomBag(invalid).isUnknown, true, `Invalid unit '${invalid}' must be rejected as unknown`);
     }
 
@@ -592,7 +592,7 @@ describe("Unit Sampler: 40-40-20, Inverse-Token Compound Weights & Sig-Fig Reten
 
   test("Display cap: 6 s.f. with a 6-decimal cap, rounded once from the raw value", () => {
     assert.equal(fmtSigFig(0.00123456789, 6), "0.001235");
-    assert.equal(fmtSigFig(0.0000123456, 6), "0.000012");
+    assert.equal(fmtSigFig(0.0000123456, 6), "1.23456e-5", "values below the display floor retain six significant figures in scientific notation");
     assert.equal(fmtSigFig(123456.789, 6), "123,457");
     assert.equal(MIN_DISPLAY_FLOOR, 0.001);
     assert.equal(displayFloorOk(0), true);
@@ -1443,6 +1443,19 @@ describe("Linear-Rational CAS, Oracle Guards & Affine Frame Derivations", () => 
     assert.equal(evalLatexMathToNumber("10 \\, \\cfrac{\\text{kg}}{\\text{s}}"), 10);
     const conv = evalLatexMathToNumber("60 \\, \\cfrac{\\text{kg}}{2.20462 \\, \\cancel{\\text{lb}}}");
     assert.ok(Math.abs(conv - 60 / 2.20462) < 1e-4);
+  });
+
+  test("latex_oracle recognizes registered micro unit prefixes without swallowing Greek mu variables", () => {
+    assert.equal(evalLatexMathToNumber("12 \\, \\mu \\text{m}"), 12);
+    assert.equal(evalLatexMathToNumber("4 \\, \\mu \\Omega"), 4);
+    assert.equal(evalLatexMathToNumber("3 \\, \\mu \\text{m}^{2}"), 3);
+
+    for (const expression of ["\\mu", "\\mu + 5", "\\mu \\cdot 5", "\\mu 5"]) {
+      assert.ok(
+        Number.isNaN(evalLatexMathToNumber(expression)),
+        `Unresolved Greek mu must not be discarded: ${expression}`
+      );
+    }
   });
 
   test("Bypass air derivations: t_r offset row + consistent m_o cancellation, t_s delta frame, t_adp, and t_rh value preservation", () => {

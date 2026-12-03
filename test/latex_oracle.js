@@ -6,11 +6,40 @@
 
 import assert from "node:assert/strict";
 import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE } from "../src/core/dimensions.js";
+import { BASE_UNITS, semanticASTToTex } from "../src/cas/units/definitions.js";
 
 // KaTeX must be installed: a missing module would silently turn every render check into a no-op.
 const katexModule = await import("katex");
 const katex = katexModule.default || katexModule;
 assert.equal(typeof katex.renderToString, "function", "katex.renderToString is unavailable");
+
+/*
+ * The numeric oracle ignores unit labels, not mathematical variables. Build the
+ * accepted micro-prefix spellings from the canonical unit registry and its
+ * renderer so a Greek coefficient-of-friction \mu is never silently erased.
+ */
+const MICRO_PREFIX_UNIT_TEX = Object.entries(BASE_UNITS)
+  .filter(([, meta]) => {
+    const allowed = meta.prefixes;
+    return Array.isArray(allowed)
+      ? allowed.includes("u")
+      : typeof allowed === "string" && allowed.includes("u");
+  })
+  .map(([base]) => semanticASTToTex([{ base, prefix: "micro", power: 1 }]))
+  .filter(tex => tex.startsWith("\\mu"));
+
+function readMicroPrefixUnitEnd(tex, startIdx) {
+  for (const renderedUnit of MICRO_PREFIX_UNIT_TEX) {
+    const unitSymbol = renderedUnit.slice(3).trimStart();
+    let cursor = startIdx + 3;
+    while (tex[cursor] === " " || tex[cursor] === "\\t" || tex[cursor] === "\\n") cursor++;
+    if (unitSymbol && tex.startsWith(unitSymbol, cursor)) {
+      return cursor + unitSymbol.length;
+    }
+  }
+  return -1;
+}
+
 
 export function validateDerivationLatex(derivLatex) {
   assert.ok(typeof derivLatex === "string" && derivLatex.length > 0, "Derivation LaTeX must be non-empty");
@@ -182,6 +211,13 @@ function evalLatexNode(tex, inTrigArg = false) {
     if (s.startsWith("\\cdot", i) || s.startsWith("\\times", i)) {
       tokens.push({ type: "op", val: "*" });
       i += s.startsWith("\\cdot", i) ? 5 : 6;
+      continue;
+    }
+    if (s.startsWith("\\mu", i)) {
+      const unitEnd = readMicroPrefixUnitEnd(s, i);
+      if (unitEnd === -1) return fail();
+      tokens.push({ type: "unit", val: 1, pureUnit: true });
+      i = skipOptionalSubSuper(s, unitEnd);
       continue;
     }
     if (s.startsWith("\\pi", i)) {
@@ -437,7 +473,7 @@ function parseLeadingLatexNumber(str) {
   return base;
 }
 
-export function assertDerivationMatchesAnswer(derivLatex, expectedVal, ctx = "", varsDb = {}, targetUnit = null) {
+export function assertDerivationMatchesAnswer(derivLatex, expectedVal, ctx = "", varsDb = {}, targetUnit = null, hasPostConversion = false) {
   const inner = derivLatex.trim().replace(/^\$\$\s*\\begin\{aligned\}/, "").replace(/\\end\{aligned\}\s*\$\$$/, "");
   const rows = inner.split(/\\\\(?:\[\d+pt\])?/).map(r => r.trim()).filter(Boolean);
   assert.ok(rows.length >= 2, `Expected >= 2 aligned rows in derivation (${ctx}):\n${derivLatex}`);
@@ -464,20 +500,22 @@ export function assertDerivationMatchesAnswer(derivLatex, expectedVal, ctx = "",
     `Derivation evaluates to ${evaluated}, boxed is ${boxedVal} (${ctx}):\n${numTex}`
   );
 
-  // If the row above the conversion row is itself a numeric formula row, verify it feeds the conversion row accurately.
-  if (rows.length >= 3) {
+  // Only validate this relationship when the derivation builder emitted an
+  // explicit result-frame conversion row. Preparation rows and ordinary formula
+  // substitutions are not evidence that such a conversion exists.
+  if (hasPostConversion) {
+    assert.ok(rows.length >= 4, `Post-conversion metadata requires a conversion row (${ctx}):\n${derivLatex}`);
     const prevRow = rows[rows.length - 3];
     const prevAmp = prevRow.indexOf("&=");
     const prevTex = prevAmp >= 0 ? prevRow.slice(prevAmp + 2).trim() : prevRow;
     const prevEval = evalLatexMathToNumber(prevTex);
-    if (Number.isFinite(prevEval)) {
-      const leadVal = parseLeadingLatexNumber(numTex);
-      assert.ok(Number.isFinite(leadVal), `Expected numeric lead in conversion row (${ctx}): ${numTex}`);
-      const prevTol = Math.max(Math.abs(prevEval) * ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE);
-      assert.ok(
-        Math.abs(prevEval - leadVal) <= prevTol,
-        `Formula row evaluated to ${prevEval}, but conversion row starts with ${leadVal} (${ctx}):\n${prevTex}`
-      );
-    }
+    assert.ok(Number.isFinite(prevEval), `Post-conversion row has no evaluable preceding formula result (${ctx}):\n${prevTex}`);
+    const prevTol = Math.max(Math.abs(prevEval) * ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE);
+    const leadVal = parseLeadingLatexNumber(numTex);
+    const inputMatches = Number.isFinite(leadVal) && Math.abs(prevEval - leadVal) <= prevTol;
+    assert.ok(
+      inputMatches,
+      `Formula row evaluated to ${prevEval}, but post-conversion row input is ${leadVal} and evaluates to ${evaluated} (${ctx}):\n${prevTex}\n${numTex}`
+    );
   }
 }

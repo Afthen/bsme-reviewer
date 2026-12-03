@@ -4,6 +4,8 @@ The unit system and formula language are shared infrastructure. Topic equations 
 
 ## Unit registry
 
+Use the [Engineering Unit Inventory](engineering-unit-inventory.md) as the detailed, source-backed coverage matrix and implementation audit checklist.
+
 Register dimensions, atomic units, scales, aliases, prefixes, quantity kinds, and selectable unit forms in `src/cas/units/definitions.js`.
 
 - Absolute temperatures and temperature intervals are different quantity kinds.
@@ -11,6 +13,12 @@ Register dimensions, atomic units, scales, aliases, prefixes, quantity kinds, an
 - Unit conversions occur at representation boundaries, not inside physical equations.
 - Strict unit contracts describe both the required evaluation frame and the required answer unit.
 - Avoid hardcoded conversion factors in topic equations and unit-string conditionals.
+
+- A derivation's calculation frame is inferred from the complete RHS after token-level conversions. If that compound result unit differs from the boxed target unit, render a final conversion row before boxing. Compound result-frame conversions must decompose through the canonical unit registry rather than introducing an opaque composite scalar.
+
+### Result-frame conversion invariant
+
+A derivation may evaluate its right-hand side in a calculation unit selected by `requiredUnits` while the boxed answer is displayed in the target variable's unit. Before boxing, it must emit an explicit conversion row whenever those frames differ in scale or offset. This applies to ordinary linear units (for example, klbf to lbf) as well as affine temperature units. Any conversion scalars introduced by that final row must participate in the same canonical-scalar audit as the earlier derivation steps.
 
 ## Engineering-wide unit coverage
 

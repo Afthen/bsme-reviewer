@@ -107,7 +107,7 @@ export function openUnitCard({ varKey = "", title = "", unit = "", dimension = n
     dial = openUnitDial({
       anchor, side: state[side], requiredContract: contractFor(side),
       focus: { row, index: index ?? 0 }, sticky,
-      onChange: next => { state[side] = next; renderResult(); },
+      onChange: next => { state[side] = next; renderSide(side); renderResult(); },
       onClose: () => { dial = null; }
     });
     return dial;

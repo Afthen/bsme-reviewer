@@ -18,6 +18,24 @@ export const DIMENSIONS = Object.freeze({
   ROT_SPEED: "Rotational Speed",
   TIME: "Time / Period",
   FREQUENCY: "Frequency",
+  ELECTRIC_CURRENT: "Electric Current",
+  ELECTRIC_CHARGE: "Electric Charge",
+  ELECTRIC_POTENTIAL: "Electric Potential",
+  CAPACITANCE: "Capacitance",
+  ELECTRIC_RESISTANCE: "Electrical Resistance",
+  ELECTRIC_CONDUCTANCE: "Electrical Conductance",
+  MAGNETIC_FLUX: "Magnetic Flux",
+  MAGNETIC_FLUX_DENSITY: "Magnetic Flux Density",
+  INDUCTANCE: "Inductance",
+  LUMINOUS_INTENSITY: "Luminous Intensity",
+  LUMINOUS_FLUX: "Luminous Flux",
+  ILLUMINANCE: "Illuminance",
+  RADIOACTIVE_ACTIVITY: "Radioactive Activity",
+  ABSORBED_DOSE: "Absorbed Dose",
+  DOSE_EQUIVALENT: "Dose Equivalent",
+  CATALYTIC_ACTIVITY: "Catalytic Activity",
+  SOLID_ANGLE: "Solid Angle",
+  TEMPERATURE_INTERVAL: "Temperature Interval",
   PITCH: "Tooth Pitch",
   ANGLE: "Angle",
   AREA: "Area",
@@ -31,6 +49,8 @@ export const DIMENSIONS = Object.freeze({
   ENERGY_PER_AREA: "Energy per Area / Irradiation",
   SPECIFIC_ENERGY: "Specific Energy / Enthalpy",
   SPECIFIC_HEAT_CAPACITY: "Specific Heat Capacity",
+  DYNAMIC_VISCOSITY: "Dynamic Viscosity",
+  KINEMATIC_VISCOSITY: "Kinematic Viscosity",
   SPECIFIC_GAS_CONSTANT: "Specific Gas Constant",
   AMOUNT_OF_SUBSTANCE: "Amount of Substance",
   MOLAR_MASS: "Molar Mass",
@@ -102,7 +122,11 @@ export function fmtSigFig(n, sigFigs = 6, isLatex = false, opts = {}) {
   const num = typeof n === "number" ? n : Number(n);
   if (isNaN(num)) return "";
 
-  if (opts && opts.scientific && num !== 0) {
+  // The positional decimal cap can erase significant digits for small
+  // intermediate values, and later unit factors can amplify that rounding.
+  // Enforce the shared display floor so rendered derivations stay within the
+  // numeric oracle's precision contract.
+  if ((opts && opts.scientific && num !== 0) || !displayFloorOk(num)) {
     return formatScientific(num, sigFigs, isLatex);
   }
 

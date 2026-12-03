@@ -1,7 +1,7 @@
 /**
  * src/core/unit_catalog.js
- * Pure unit catalog for the converter card: categories derived from the 7D dimension
- * vectors in BASE_UNITS, chip <-> unit-string composition, and factor-label conversions.
+ * Pure unit catalog for the converter card: categories derived from complete SI base
+ * vectors and semantic quantity kinds in BASE_UNITS, chip composition, and conversions.
  */
 
 import {
@@ -23,26 +23,61 @@ const LABELS = [
   [{ L: 3 }, "Volume"], [{ L: 3, T: -1 }, "Volume flow"], [{ T: -1 }, "Frequency"],
   [{ N: 1 }, "Amount of substance"], [{ M: 1, N: -1 }, "Molar mass"],
   [{ N: 1, T: -1 }, "Molar flow"], [{ L: 2, T: -2, Th: -1 }, "Specific heat capacity"],
+  [{ M: 1, L: -1, T: -1 }, "Dynamic viscosity"], [{ L: 2, T: -1 }, "Kinematic viscosity"],
   [{ M: 1, T: -3 }, "Irradiance"],
   [{ L: 2 }, "Area"], [{ L: 4 }, "Second moment of area"], [{ Th: -1 }, "Thermal expansion"],
-  [{ Ang: 1 }, "Angle"], [{ C: 1 }, "Count"], [{ C: 1, T: -1 }, "Rotational speed"], [{ Pct: 1 }, "Percent"]
+  [{ Ang: 1 }, "Angle"], [{ Ang: 2 }, "Solid angle"], [{ C: 1 }, "Count"],
+  [{ C: 1, T: -1 }, "Rotational speed"], [{ Pct: 1 }, "Percent"],
+  [{ I: 1 }, "Electric current"], [{ I: 1, T: 1 }, "Electric charge"],
+  [{ M: 1, L: 2, T: -3, I: -1 }, "Electric potential"],
+  [{ M: -1, L: -2, T: 4, I: 2 }, "Capacitance"],
+  [{ M: 1, L: 2, T: -3, I: -2 }, "Electrical resistance"],
+  [{ M: -1, L: -2, T: 3, I: 2 }, "Electrical conductance"],
+  [{ M: 1, L: 2, T: -2, I: -1 }, "Magnetic flux"],
+  [{ M: 1, T: -2, I: -1 }, "Magnetic flux density"],
+  [{ M: 1, L: 2, T: -2, I: -2 }, "Inductance"],
+  [{ Iv: 1 }, "Luminous intensity"], [{ Iv: 1, Ang: 2 }, "Luminous flux"],
+  [{ Iv: 1, Ang: 2, L: -2 }, "Illuminance"],
+  [{ L: 2, T: -2 }, "Specific energy"]
 ].map(([m, label]) => ({ key: dimKeyOf(m), label }));
+
+const KIND_LABELS = Object.freeze({
+  "absolute-temperature": "Temperature",
+  "temperature-interval": "Temperature interval",
+  "angular-displacement": "Angle",
+  "cycle-count": "Cycle count",
+  "cyclic-frequency": "Frequency",
+  "angular-frequency": "Angular frequency",
+  "radioactive-activity": "Radioactive activity",
+  "absorbed-dose": "Absorbed dose",
+  "dose-equivalent": "Dose equivalent",
+  "catalytic-activity": "Catalytic activity",
+  "tooth-count": "Tooth count"
+});
 
 const prefixCodesFor = meta => [...(meta.prefixes || "")];
 
 function buildCatalog() {
   const cats = new Map();
-  const catFor = dimMap => {
-    const key = dimKeyOf(dimMap);
+  const catFor = bag => {
+    const dimensionKey = dimKeyOf(bag.dimMap);
+    const quantityKind = bag.quantityKind || "linear";
+    const key = `${dimensionKey}|${quantityKind}`;
     if (!cats.has(key)) {
-      cats.set(key, { id: key, label: LABELS.find(l => l.key === key)?.label || key, dimMap: { ...dimMap }, entries: [] });
+      cats.set(key, {
+        id: key,
+        label: KIND_LABELS[quantityKind] || LABELS.find(l => l.key === dimensionKey)?.label || dimensionKey,
+        dimMap: { ...bag.dimMap },
+        quantityKind,
+        entries: []
+      });
     }
     return cats.get(key);
   };
 
   for (const [id, meta] of Object.entries(BASE_UNITS)) {
-    catFor(getUnitAtomBag(meta.symbol).dimMap).entries.push({
-      id, kind: "base", unit: meta.symbol, label: meta.symbol,
+    catFor(getUnitAtomBag(meta.symbol)).entries.push({
+      id, kind: "base", unit: meta.symbol, label: meta.displaySymbol || meta.symbol,
       subtitle: id.replace(/_/g, " "), prefixes: prefixCodesFor(meta)
     });
   }
@@ -54,14 +89,14 @@ function buildCatalog() {
     const bag = getUnitAtomBag(form.unit);
     if (bag.isUnknown) continue;
     seenForms.add(form.unit);
-    catFor(bag.dimMap).entries.push({
+    catFor(bag).entries.push({
       id: `form:${form.unit}`, kind: "preset", unit: form.unit,
       label: form.unit, subtitle: "registered form", prefixes: []
     });
   }
 
-  const order = k => { const i = LABELS.findIndex(l => l.key === k); return i < 0 ? 999 : i; };
-  return [...cats.values()].sort((a, b) => order(a.id) - order(b.id));
+  const order = category => { const i = LABELS.findIndex(l => l.key === dimKeyOf(category.dimMap)); return i < 0 ? 999 : i; };
+  return [...cats.values()].sort((a, b) => order(a) - order(b) || a.label.localeCompare(b.label));
 }
 
 const CATEGORIES = buildCatalog();
