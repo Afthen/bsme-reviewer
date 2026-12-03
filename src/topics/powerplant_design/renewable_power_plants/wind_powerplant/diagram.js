@@ -6,9 +6,6 @@
 import { createSpatialModel } from "../../../../core/spatial_model.js";
 
 export function createWindPowerSpatialModel(system = {}) {
-  const value = (key, name) => Number.isFinite(system[key])
-    ? `${name} · ${system[key].toFixed(2)} ${system._u?.[key] || ""}`.trim()
-    : name;
   const points=[
     {id:"wind-in-1",type:"point",x:0,y:5.5},
     {id:"wind-in-2",type:"point",x:0,y:4.5},
@@ -56,11 +53,11 @@ export function createWindPowerSpatialModel(system = {}) {
       {id:"wind-3",type:"arrow",from:"wind-in-3",to:"blade-left",className:"spatial-flow-air"},
       {id:"shaft-power",type:"arrow",from:"nacelle-right-bottom",to:"generator-left-bottom",className:"spatial-flow-power"},
       {id:"electric-export",type:"arrow",from:"generator-right-bottom",to:"grid",className:"spatial-flow-power"},
-      {id:"wind-name",type:"label",at:"wind-label",offset:[-8,-10],text:value("V_wind","Wind speed"),anchor:"start"},
-      {id:"rotor-name",type:"label",at:"rotor-label",offset:[0,-18],text:value("D_rotor","Rotor diameter"),anchor:"middle"},
+      {id:"wind-name",type:"label",at:"wind-label",offset:[-0.2,-0.3],text:"Wind",anchor:"start"},
+      {id:"rotor-name",type:"label",at:"rotor-label",offset:[0,-0.35],text:"Rotor",anchor:"middle"},
       {id:"nacelle-name",type:"label",at:"nacelle-label",offset:[0,0],text:"Drivetrain",anchor:"middle"},
       {id:"generator-name",type:"label",at:"generator-label",offset:[0,0],text:"Generator",anchor:"middle"},
-      {id:"grid-name",type:"label",at:"grid-label",offset:[0,-18],text:value("P_output","Electrical output"),anchor:"end"}
+      {id:"grid-name",type:"label",at:"grid-label",offset:[0,-0.35],text:"Grid",anchor:"end"}
     ],
     note:"Conceptual wind-energy conversion topology. Rotor diameter is a generated physical dimension; the rotor, nacelle, tower, and generator glyph proportions are schematic and not to scale."
   });
