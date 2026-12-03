@@ -814,7 +814,7 @@ test("Wind Powerplant exposes the complete six-video lecture structure and canon
     equation.formula === "P_shaft = C_p * P_wind" ||
     equation.formula === "C_p = eta_wt"
   ), false);
-  const sampleShaftPower = topic.equations.find(equation => equation.id === "eq_wind_sample_shaft_power");
+  const sampleShaftPower = topic.equations.find(equation => equation.id.startsWith("eq_wind_sample_shaft_power__"));
   assert.equal(sampleShaftPower.masteryId, "eq_wind_rotor_efficiency");
 });
 
