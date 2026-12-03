@@ -122,6 +122,9 @@ try{
       });
       await page.locator("#study-session-setup .study-start").waitFor({state:"visible",timeout:30000});
       await page.locator("#study-session-setup .study-start").click();
+      // The app closes the drawer after the session is built so the problem
+      // diagram is measured at the same available width as the learner view.
+      await page.locator("#btn-close-sidebar").click();
       await page.waitForSelector("#p-spatial-diagram .spatial-figure",{timeout:60000});
       await page.evaluate(()=>document.fonts?.ready);
       const report=await page.evaluate(()=>{
