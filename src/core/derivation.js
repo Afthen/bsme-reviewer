@@ -653,13 +653,14 @@ export function buildAlignedDerivationWithAnalysis(
     ? fmtSigFig(val, 6, true, sciOptsFor(canonicalTarget, val, targetMeta))
     : val;
   const tDim = targetMeta.dimension;
+  const rowFrameBag = rowTargetUnit && getUnitAtomBag(rowTargetUnit, tDim);
+  const targetFrameBag = targetUnit && getUnitAtomBag(targetUnit, tDim);
   const needsPostConv = typeof val === "number"
     && rowTargetUnit && targetUnit && rowTargetUnit !== targetUnit
-    && getUnitKind(rowTargetUnit, tDim) === getUnitKind(targetUnit, tDim)
-    && isDimEqual(
-      getUnitAtomBag(rowTargetUnit, tDim).dimMap,
-      getUnitAtomBag(targetUnit, tDim).dimMap
-    )
+    && rowFrameBag && targetFrameBag
+    && !rowFrameBag.isUnknown && !targetFrameBag.isUnknown
+    && rowFrameBag.quantityKind === targetFrameBag.quantityKind
+    && isDimEqual(rowFrameBag.dimMap, targetFrameBag.dimMap)
     && isUnitFrameChange(rowTargetUnit, targetUnit, tDim);
 
   const rows = [...prepLines];
