@@ -184,7 +184,7 @@ function evalLatexNode(tex, inTrigArg = false) {
       i += s.startsWith("\\cdot", i) ? 5 : 6;
       continue;
     }
-    if (s.startsWith("\\pi", i)) {
+    if (s.startsWith("\\mu", i)) {\n      i += 3;\n      continue;\n    }\n    if (s.startsWith("\\pi", i)) {
       tokens.push({ type: "num", val: Math.PI, pureUnit: false });
       i += 3;
       continue;
