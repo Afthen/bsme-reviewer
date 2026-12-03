@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildStudyActivityRecipe } from "../src/core/study_activity_recipe.js";
+import { createStudyPlan, materializeStudyQueue } from "../src/core/study_session.js";
+
+function materialize(activityTypes) {
+  const recipe = buildStudyActivityRecipe(activityTypes);
+  const plan = createStudyPlan({
+    sessionId: "study-independent-mode-recipe",
+    topicIds: ["powerplant_design_boiler"],
+    mcqBankIds: ["mcq-test-bank"],
+    recipe,
+    rounds: 1,
+    seed: "independent-modes"
+  });
+  return { plan, queue: materializeStudyQueue(plan) };
+}
+
+test("selected modes stay in selection order and each creates an independent activity", () => {
+  const selected = ["mcq", "unit-conversion", "equation-selection", "problem"];
+  const { plan, queue } = materialize(selected);
+  assert.deepEqual(plan.recipe.map(entry => entry.type), selected);
+  assert.deepEqual(queue.map(activity => activity.type), selected);
+  assert.ok(plan.recipe.every(entry => !entry.sequenceGroup && !entry.bundle));
+  assert.ok(queue.every(activity => !activity.bundleId && !activity.bundleRole));
+  assert.notEqual(queue[2].activityId, queue[3].activityId);
+});
+
+test("problem generation and equation identification do not share a scenario", () => {
+  const { plan, queue } = materialize(["problem", "equation-selection"]);
+  assert.deepEqual(plan.recipe.map(entry => entry.type), ["problem", "equation-selection"]);
+  assert.ok(queue.every(activity => !activity.bundleId));
+});
+
+test("single modes can run without unrelated scope requirements", () => {
+  const recipe = buildStudyActivityRecipe(["unit-conversion"]);
+  assert.deepEqual(recipe, [{ type: "unit-conversion" }]);
+});
+
+test("invalid, duplicate, and empty mode selections are rejected", () => {
+  assert.throws(() => buildStudyActivityRecipe([]), /non-empty ordered array/);
+  assert.throws(() => buildStudyActivityRecipe(["problem", "unknown"]), /unique supported/);
+  assert.throws(() => buildStudyActivityRecipe(["mcq", "mcq"]), /unique supported/);
+});

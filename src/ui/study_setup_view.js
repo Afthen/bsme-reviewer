@@ -1,13 +1,4 @@
-import { STUDY_RECIPES, STUDY_ROUND_OPTIONS } from "../core/study_session.js";
-
-const PRESETS = Object.freeze([
-  { id: "balanced-mix", title: "Balanced", detail: "Problem → equation choice → unit conversion → MCQ" },
-  { id: "recall-choose-apply", title: "Recall → Choose → Apply", detail: "MCQ recall, then choose equations, then solve" },
-  { id: "problem-focus", title: "Problem focus", detail: "Work through generated engineering problems" },
-  { id: "equation-selection", title: "Equation identification", detail: "Build the correct equation path without calculating" },
-  { id: "unit-conversion", title: "Unit conversion", detail: "Practice registered units, scales, and temperature offsets" },
-  { id: "mcq-focus", title: "MCQ focus", detail: "Review selected question banks" }
-]);
+import { STUDY_ROUND_OPTIONS } from "../core/study_session.js";
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -19,26 +10,21 @@ function element(tag, className, text) {
 export function renderStudySetupView(root, {
   topicCount = 0,
   mcqBankCount = 0,
-  initialRecipe = "balanced-mix",
+  selectedActivityTypes = [],
   initialRounds = 1,
   resumeAvailable = false,
   onResume = () => {},
   onStart = () => {},
   onSelectionChange = () => {}
 } = {}) {
-  if (!root) throw new TypeError("A Study setup root element is required.");
-  if (!STUDY_RECIPES[initialRecipe]) initialRecipe = "balanced-mix";
-
+  if (!root) throw new TypeError("A Study mode setup root element is required.");
   root.replaceChildren();
-  root.classList.remove("equation-selection-activity", "unit-conversion-activity", "study-summary");
-  root.classList.add("study-setup");
+  root.classList.add("study-setup", "study-setup-sidebar");
 
   const header = element("header", "study-setup-header");
   header.append(
-    element("p", "activity-eyebrow", "STUDY"),
-    element("h1", "study-setup-title", "Build your study session"),
-    element("p", "study-setup-description",
-      "Choose topics from the Study tags in the sidebar, then mix problem solving, equation identification, and question-bank review.")
+    element("h3", "study-setup-title", "Build your study session"),
+    element("p", "study-setup-description", "Each selected mode runs as a separate activity in selection order.")
   );
   root.appendChild(header);
 
@@ -49,41 +35,9 @@ export function renderStudySetupView(root, {
     root.appendChild(resume);
   }
 
-  const presetSection = element("section", "study-preset-section");
-  presetSection.appendChild(element("h2", "", "Choose a learning path"));
-  const presetGrid = element("div", "study-preset-grid");
-  let selectedRecipe = initialRecipe;
-  const presetButtons = new Map();
-
-  for (const preset of PRESETS) {
-    const button = element("button", "study-preset-card");
-    button.type = "button";
-    button.dataset.recipe = preset.id;
-    button.setAttribute("aria-pressed", String(preset.id === selectedRecipe));
-    button.append(
-      element("strong", "study-preset-title", preset.title),
-      element("span", "study-preset-detail", preset.detail)
-    );
-    if (preset.id === selectedRecipe) button.classList.add("is-selected");
-    button.addEventListener("click", () => {
-      selectedRecipe = preset.id;
-      for (const [id, option] of presetButtons) {
-        const active = id === selectedRecipe;
-        option.classList.toggle("is-selected", active);
-        option.setAttribute("aria-pressed", String(active));
-      }
-      updateScope();
-      onSelectionChange({ recipe: selectedRecipe, rounds: Number(rounds.value) || 1 });
-    });
-    presetButtons.set(preset.id, button);
-    presetGrid.appendChild(button);
-  }
-  presetSection.appendChild(presetGrid);
-  root.appendChild(presetSection);
-
   const options = element("section", "study-session-options");
-  options.appendChild(element("h2", "", "Session length"));
-  const roundsLabel = element("label", "study-rounds-label", "Rounds");
+  options.appendChild(element("h4", "", "Session length"));
+  const label = element("label", "study-rounds-label", "Rounds");
   const rounds = element("select", "study-rounds-select");
   rounds.name = "study-rounds";
   for (const value of STUDY_ROUND_OPTIONS) {
@@ -92,47 +46,53 @@ export function renderStudySetupView(root, {
     option.selected = value === initialRounds;
     rounds.appendChild(option);
   }
-  roundsLabel.appendChild(rounds);
-  rounds.addEventListener("change", () => {
-    onSelectionChange({ recipe: selectedRecipe, rounds: Number(rounds.value) || 1 });
-  });
-  options.appendChild(roundsLabel);
+  label.appendChild(rounds);
+  rounds.addEventListener("change", () => onSelectionChange({ rounds: Number(rounds.value) || 1 }));
+  options.appendChild(label);
   root.appendChild(options);
 
   const scope = element("p", "study-scope-summary");
   root.appendChild(scope);
-  const start = element("button", "btn-generate-next study-start", "Start studying");
+  const start = element("button", "btn-generate-next study-start", "Build session");
   start.type = "button";
   start.addEventListener("click", () => {
-    const recipe = STUDY_RECIPES[selectedRecipe];
-    const requiresTopics = recipe.some(item => ["problem", "equation-selection"].includes(item.type));
-    const requiresBanks = recipe.some(item => item.type === "mcq");
-    if (requiresTopics && topicCount === 0) {
-      scope.textContent = "Select at least one topic in the Topics & Mastery sidebar first.";
+    const types = [...selectedActivityTypes];
+    if (!types.length) {
+      scope.textContent = "Select at least one mode above.";
       return;
     }
-    if (requiresBanks && mcqBankCount === 0) {
-      scope.textContent = "Select at least one MCQ bank from the question-bank selector first.";
+    if (types.some(type => ["problem", "equation-selection"].includes(type)) && topicCount === 0) {
+      scope.textContent = "Select at least one curriculum topic in the mastery tree.";
       return;
     }
-    const selection = { recipe: selectedRecipe, rounds: Number(rounds.value) || 1 };
-    onSelectionChange(selection);
-    onStart(selection);
+    if (types.includes("mcq") && mcqBankCount === 0) {
+      scope.textContent = "Select at least one question bank from the header.";
+      return;
+    }
+    onStart({ activityTypes: types, rounds: Number(rounds.value) || 1 });
   });
   root.appendChild(start);
 
-  function updateScope() {
-    const recipe = STUDY_RECIPES[selectedRecipe];
-    const needsTopics = recipe.some(item => ["problem", "equation-selection"].includes(item.type));
-    const needsBanks = recipe.some(item => item.type === "mcq");
-    const parts = [];
-    if (needsTopics) parts.push(`${topicCount} topic${topicCount === 1 ? "" : "s"} selected`);
-    if (needsBanks) parts.push(`${mcqBankCount} MCQ bank${mcqBankCount === 1 ? "" : "s"} selected`);
-    scope.textContent = parts.join(" · ") || "This path has no selected source material.";
+  const names = {
+    problem: "Problem generation",
+    mcq: "MCQ review",
+    "equation-selection": "Equation identification",
+    "unit-conversion": "Unit conversion"
+  };
+  const chosen = selectedActivityTypes.map(type => names[type] || type);
+  const requirements = [];
+  if (selectedActivityTypes.some(type => ["problem", "equation-selection"].includes(type))) {
+    requirements.push(`${topicCount} topics`);
   }
-  updateScope();
+  if (selectedActivityTypes.includes("mcq")) requirements.push(`${mcqBankCount} question banks`);
+  scope.textContent = chosen.length
+    ? `${chosen.join(" · ")}${requirements.length ? " — " + requirements.join(" · ") : ""}`
+    : "No modes selected.";
 
   return {
-    getSelection: () => ({ recipe: selectedRecipe, rounds: Number(rounds.value) || 1 })
+    getSelection: () => ({
+      activityTypes: [...selectedActivityTypes],
+      rounds: Number(rounds.value) || 1
+    })
   };
 }
