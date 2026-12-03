@@ -232,7 +232,7 @@ const showBlocked = error => {
   const message = document.createElement("section");
   message.setAttribute("role", "alert");
   message.style.cssText = "max-width:48rem;margin:3rem auto;padding:1.5rem;border:1px solid #b42318;border-radius:0.75rem;font:16px/1.5 system-ui,sans-serif;color:#7a271a;background:#fef3f2";
-  message.textContent = "The development preview could not start safely. Its separate learner-data storage was not confirmed, so the app has been blocked. Production data has not been modified. Check the browser console for details.";
+  message.textContent = "The development preview could not start safely, so the app has been blocked. Production learner data remains isolated. Check the browser console for details.";
   document.body.replaceChildren(...(banner ? [banner] : []), message);
 };
 if (window.__BSME_PREVIEW_STORAGE_ISOLATED !== true) {

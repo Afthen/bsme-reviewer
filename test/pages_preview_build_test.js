@@ -67,7 +67,9 @@ test("Pages assembly keeps main at root and places dev under an isolated preview
   assert.match(previewHtml, /bsme-dev-preview-v1:/);
   assert.match(previewHtml, /window\.__BSME_PREVIEW_STORAGE_ISOLATED = true/);
   assert.match(previewHtml, /id="bsme-preview-app-loader"/);
+  assert.match(previewHtml, /window\.__BSME_PREVIEW_STORAGE_ISOLATED !== true/);
   assert.match(previewHtml, /import\("\.\/app\.js"\)\.catch/);
+  assert.match(previewHtml, /Production learner data remains isolated/);
   assert.doesNotMatch(previewHtml, /<script type="module" src="app\.js"><\/script>/);
 
   const metadata = JSON.parse(await fs.readFile(path.join(output, "previews/dev/preview-meta.json"), "utf8"));
