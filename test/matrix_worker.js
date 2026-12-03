@@ -320,7 +320,8 @@ async function runAtomicMatrixWorkItemsLocal(workItems) {
     if (!topicsById.has(item.topicId)) throw new Error("Unknown matrix topic: " + item.topicId);
     if (item.layer === "steps") {
       if (!["SI", "US"].includes(item.system) ||
-          !Number.isInteger(item.seed) || !Number.isInteger(item.stepIndex) ||\n          typeof item.targetVar !== "string") {
+          !Number.isInteger(item.seed) || !Number.isInteger(item.stepIndex) ||
+          typeof item.targetVar !== "string") {
         throw new Error("Invalid atomic step work item: " + JSON.stringify(item));
       }
     } else if (item.layer === "generator") {
@@ -361,6 +362,7 @@ async function runAtomicMatrixWorkItemsLocal(workItems) {
     }
     const step = systemEntry.steps[item.stepIndex];
     if (!step) throw new Error("Missing step index " + item.stepIndex + " for " + systemKey);
+    if (step.targetVar !== item.targetVar) throw new Error("Atomic target mismatch for " + systemKey + " step=" + item.stepIndex);
 
     const contextKey = systemKey + "|" + item.stepIndex;
     let context = stepContexts.get(contextKey);
