@@ -167,7 +167,7 @@ export function setUnitConversionFactorFlag(flag, active = true) {
     updatedAt: Date.now(),
     deviceId: getMasteryDeviceId()
   };
-  if (!validUnitConversionFlag(record)) return false;
+  if (!validUnitConversionFlag(record, record.id)) return false;
   const store = readUnitConversionFlags();
   store.flags[record.id] = record;
   return writeUnitConversionFlags(store);
