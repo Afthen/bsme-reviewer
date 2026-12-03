@@ -372,7 +372,7 @@ export function solveUnitAlgebra(
     for (const [tok, power] of Object.entries(subExps)) {
       const cKey = resolveCanonicalKey(tok, varsDb);
       const meta = varsDb[cKey] || varsDb[tok] || {};
-      const unit = resolvedUnitByTok[tok] || S._u?.[cKey] || S._u?.[tok] || meta.unit || "";
+      const unit = S._u?.[cKey] || S._u?.[tok] || resolvedUnitByTok[tok] || meta.unit || "";
       if (!unit || unit === "dimless" || unit === "ratio") continue;
       for (const factor of parseUnitToSemanticAST(unit, meta.dimension)) {
         const netPower = factor.power * power;
