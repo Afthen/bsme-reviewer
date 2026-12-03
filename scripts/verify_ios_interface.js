@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import { getOklabMasteryColor } from "../src/ui/mastery_colors.js";
 
 const port = 4177;
 const url = `http://127.0.0.1:${port}/`;
@@ -87,7 +88,7 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       document.querySelector(".unit-conversion-activity");
     return {
       theme: document.documentElement.dataset.theme,
-      iosBlue: root.getPropertyValue("--ios-blue").trim(),
+      masteryAccent: root.getPropertyValue("--mastery-accent").trim(),
       font: body.fontFamily,
       background: body.backgroundColor,
       headerMaterial: header.backdropFilter || header.webkitBackdropFilter,
@@ -95,8 +96,8 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
     };
   });
-  const expectedBlue = result.theme === "dark" ? "#0a84ff" : "#007aff";
-  if (result.iosBlue !== expectedBlue) throw new Error(`${label}: iOS semantic color token missing: ${JSON.stringify(result)}`);
+  const expectedAccent = getOklabMasteryColor(1);
+  if (result.masteryAccent !== expectedAccent) throw new Error(`${label}: maximum-mastery accent token missing: ${JSON.stringify(result)}`);
   if (!result.font.includes("system-ui")) throw new Error(`${label}: system UI font stack missing: ${result.font}`);
   if (result.theme !== label.split("-").at(-1)) {
     throw new Error(`${label}: expected theme ${label.split("-").at(-1)}, got ${result.theme}`);
