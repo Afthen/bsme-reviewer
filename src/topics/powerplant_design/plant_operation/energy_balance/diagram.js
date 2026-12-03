@@ -24,7 +24,7 @@ export function createPowerplantEnergyBalanceSpatialModel(system = {}) {
     {id:"cond-label",type:"point",x:15,y:3.8},
     {id:"stack-label",type:"point",x:15,y:2.2},
     {id:"other-label",type:"point",x:15,y:0.5},
-    {id:"plant-center",type:"point",x:7.5,y:3.5},
+    {id:"plant-center",type:"point",x:7.5,y:2.6},
     {id:"aux-note",type:"point",x:7.5,y:0}
   ];
   return createSpatialModel({
