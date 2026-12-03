@@ -6,6 +6,7 @@
  */
 import { isolateVariable } from "../cas/algebra.js";
 import { buildAlignedDerivationWithAnalysis } from "./derivation.js";
+import { getUnitAtomBag } from "../cas/units/index.js";
 
 function activeRelation(relation, system) {
   if (!relation) return null;
@@ -15,6 +16,19 @@ function activeRelation(relation, system) {
 
 function relationNodes(relation, system) {
   return activeRelation(relation, system)?.nodes || [];
+}
+
+function hasKnownUnitFrames(candidate, system, varsDb) {
+  const nodes = [...new Set(candidate.nodes || [candidate.targetVar])];
+  for (const key of nodes) {
+    const meta = varsDb[key] || {};
+    const sourceUnit = system?._u?.[key] || meta.unit || "";
+    const requiredUnit = candidate.requiredUnits?.[key] || "";
+    if (!sourceUnit) return false;
+    if (getUnitAtomBag(sourceUnit, meta.dimension).isUnknown) return false;
+    if (requiredUnit && getUnitAtomBag(requiredUnit, meta.dimension).isUnknown) return false;
+  }
+  return true;
 }
 
 /**
@@ -63,6 +77,10 @@ export function findLearnerAvailableDerivation({
       };
       let conversionScalars = [];
       if (excludedConversionFactors.length > 0) {
+        // An empty conversion-scalar list proves avoidance only when every
+        // operand and the target have a recognized unit frame. Missing or
+        // unknown units make the renderer unable to establish that invariant.
+        if (!hasKnownUnitFrames(candidate, system, varsDb)) return null;
         try {
           conversionScalars = buildAlignedDerivationWithAnalysis(
             candidate,
