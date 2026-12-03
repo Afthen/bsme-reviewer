@@ -1445,6 +1445,19 @@ describe("Linear-Rational CAS, Oracle Guards & Affine Frame Derivations", () => 
     assert.ok(Math.abs(conv - 60 / 2.20462) < 1e-4);
   });
 
+  test("latex_oracle recognizes registered micro unit prefixes without swallowing Greek mu variables", () => {
+    assert.equal(evalLatexMathToNumber("12 \\, \\mu \\text{m}"), 12);
+    assert.equal(evalLatexMathToNumber("4 \\, \\mu \\Omega"), 4);
+    assert.equal(evalLatexMathToNumber("3 \\, \\mu \\text{m}^{2}"), 3);
+
+    for (const expression of ["\\mu", "\\mu + 5", "\\mu \\cdot 5", "\\mu 5"]) {
+      assert.ok(
+        Number.isNaN(evalLatexMathToNumber(expression)),
+        `Unresolved Greek mu must not be discarded: ${expression}`
+      );
+    }
+  });
+
   test("Bypass air derivations: t_r offset row + consistent m_o cancellation, t_s delta frame, t_adp, and t_rh value preservation", () => {
     const topic = TOPICS.hvac_bypass_air;
     const db = topic.varsDb;
