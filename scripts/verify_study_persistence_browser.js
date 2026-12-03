@@ -73,6 +73,15 @@ async function createStudyPage({ mobile = false, selectedTopicId = topicId } = {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.stack || error.message));
+  // Keep generated scenarios reproducible across CI runs so equation-path
+  // regressions are not confused with random fixture changes.
+  await page.addInitScript(() => {
+    let state = 0x6d2b79f5;
+    Math.random = () => {
+      state = (state * 1664525 + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+  });
   await page.goto(url, { waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
   await openStudySidebar(page);
