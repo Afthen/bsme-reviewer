@@ -12,6 +12,9 @@ import assert from "node:assert/strict";
 import { loadTopic } from "../src/topics/index.js";
 import { withSeededRandom, collectSteps, restate, checkStep, mulberry32 } from "./matrix_helpers.js";
 import { weightedCandidateOrder } from "../src/core/unit_sampler.js";
+import { DIMENSIONS } from "../src/core/dimensions.js";
+import { buildAlignedDerivationWithAnalysis } from "../src/core/derivation.js";
+import { validateDerivationLatex, assertDerivationMatchesAnswer } from "./latex_oracle.js";
 
 const DERIV_CASES = [
   { topic: "shafting_static_combined_strength", sys: "SI", rel: "eq_shaft_stat_zp_de_sizing", target: "S_y",
@@ -74,3 +77,84 @@ test("weightedCandidateOrder consumes one draw per candidate and down-weights at
   }
   assert.ok(soupFirst < plainFirst / 2, `atom soup must be rarer: soup=${soupFirst} plain=${plainFirst}`);
 });
+
+test("composite force/area result frame is reanalyzed before boxing", () => {
+  const varsDb = {
+    sigma: { dimension: DIMENSIONS.PRESSURE, unit: "psi", symbol: "\\sigma" },
+    F: { dimension: DIMENSIONS.FORCE, unit: "klb_f", symbol: "F" },
+    A: { dimension: DIMENSIONS.AREA, unit: "in^2", symbol: "A" }
+  };
+  const S = {
+    sigma: 500,
+    F: 1,
+    A: 2,
+    _u: { sigma: "psi", F: "klb_f", A: "in^2" },
+    _displaySymbols: { sigma: "\\sigma", F: "F", A: "A" }
+  };
+  const step = {
+    targetVar: "sigma",
+    baseFormula: "sigma = F / A",
+    canonicalTex: "\\\\sigma = \\\\frac{F}{A}",
+    rhsExpr: "F / A",
+    expectedVal: 500
+  };
+  const result = buildAlignedDerivationWithAnalysis(step, S, [step], varsDb, []);
+  validateDerivationLatex(result.tex);
+  assert.equal(result.hasPostConversion, true, result.tex);
+  assertDerivationMatchesAnswer(result.tex, 500, "composite pressure frame", varsDb, "psi");
+});
+
+test("thermal expansion coefficient result frame preserves the temperature interval", () => {
+  const varsDb = {
+    alpha_1: { dimension: DIMENSIONS.THERMAL_EXPANSION, unit: "uin/(in*Δ°F)", symbol: "\\alpha_1" },
+    delta_th: { dimension: DIMENSIONS.LENGTH, unit: "in", symbol: "\\delta_{th}" },
+    L: { dimension: DIMENSIONS.LENGTH, unit: "in", symbol: "L" },
+    dT: { dimension: DIMENSIONS.TEMPERATURE, unit: "Δ°F", symbol: "\\Delta T" }
+  };
+  const S = {
+    alpha_1: 6.5,
+    delta_th: 0.13,
+    L: 80,
+    dT: 250,
+    _u: { alpha_1: "uin/(in*Δ°F)", delta_th: "in", L: "in", dT: "Δ°F" },
+    _displaySymbols: { alpha_1: "\\alpha_1", delta_th: "\\delta_{th}", L: "L", dT: "\\Delta T" }
+  };
+  const step = {
+    targetVar: "alpha_1",
+    baseFormula: "alpha_1 = delta_th / (L * dT)",
+    canonicalTex: "\\\\alpha_1 = \\\\frac{\\\\delta_{th}}{L\\\\Delta T}",
+    rhsExpr: "delta_th / (L * dT)",
+    expectedVal: 6.5
+  };
+  const result = buildAlignedDerivationWithAnalysis(step, S, [step], varsDb, []);
+  validateDerivationLatex(result.tex);
+  assert.equal(result.hasPostConversion, true, result.tex);
+  assertDerivationMatchesAnswer(result.tex, 6.5, "thermal expansion coefficient frame", varsDb, "uin/(in*Δ°F)");
+});
+
+test("specific fuel consumption result frame retains the hour/energy conversion", () => {
+  const varsDb = {
+    bsfc: { dimension: DIMENSIONS.SPECIFIC_CONSUMPTION, unit: "kg/kWh", symbol: "bsfc" },
+    m_f: { dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s", symbol: "m_f" },
+    BP: { dimension: DIMENSIONS.POWER, unit: "kW", symbol: "BP" }
+  };
+  const S = {
+    bsfc: 0.194805,
+    m_f: 0.0541125,
+    BP: 1000,
+    _u: { bsfc: "kg/kWh", m_f: "kg/s", BP: "kW" },
+    _displaySymbols: { bsfc: "bsfc", m_f: "\\dot{m}_f", BP: "BP" }
+  };
+  const step = {
+    targetVar: "bsfc",
+    baseFormula: "bsfc = m_f / BP",
+    canonicalTex: "bsfc = \\\\frac{\\\\dot{m}_f}{BP}",
+    rhsExpr: "m_f / BP",
+    expectedVal: 0.194805
+  };
+  const result = buildAlignedDerivationWithAnalysis(step, S, [step], varsDb, []);
+  validateDerivationLatex(result.tex);
+  assert.equal(result.hasPostConversion, true, result.tex);
+  assertDerivationMatchesAnswer(result.tex, 0.194805, "specific fuel consumption frame", varsDb, "kg/kWh");
+});
+
