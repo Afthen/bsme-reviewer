@@ -474,6 +474,7 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 @media (max-width: 600px) {
   .problem-statement-table { padding: 0.55rem; }
+  .problem-statement-table table { min-width: 36rem; }
   .problem-statement-table th,
   .problem-statement-table td { padding: 0.5rem 0.55rem; }
 }
