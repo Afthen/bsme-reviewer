@@ -254,7 +254,7 @@ test("small intermediate values use scientific notation before display rounding 
   const value = 0.000044372;
   const latex = fmtSigFig(value, 6, true);
   const plain = fmtSigFig(value, 6, false);
-  assert.match(latex, /\\\\times 10\\^{-5}/);
+  assert.ok(latex.includes("\\times 10^{-5}"));
   assert.ok(Math.abs(Number(plain) - value) <= Math.abs(value) * ORACLE_REL_TOLERANCE,
     `Displayed ${plain} exceeds the relative display tolerance for ${value}`);
   assert.equal(fmtSigFig(0.00123, 6, false), "0.00123");
