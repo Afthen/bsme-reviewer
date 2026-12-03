@@ -265,8 +265,280 @@ async function runMatrixWorkItemsLocal(workItems) {
   return { failures, cases, skipped: levelStats.skipped };
 }
 
-export async function runMatrixForWorkItems(workItems) {
+export async function buildAtomicMatrixWorkItems(topicIds) {
+  if (!Array.isArray(topicIds) || topicIds.length === 0) {
+    throw new TypeError("Matrix topic IDs must be a non-empty array.");
+  }
+  const topics = await loadTopics(topicIds);
+  const workItems = [];
+
+  for (const topic of topics) {
+    for (const system of ["SI", "US"]) {
+      let firstSeedState = null;
+      for (const seed of SEEDS) {
+        let state;
+        try {
+          state = withSeededRandom(seed, () => topic.createSystem({ sys: system }));
+        } catch (error) {
+          workItems.push({
+            topicId: topic.id, layer: "setup-failure", system, seed,
+            message: error.message
+          });
+          continue;
+        }
+        if (firstSeedState && sameSystemState(firstSeedState, state)) continue;
+        if (!firstSeedState) firstSeedState = state;
+
+        const steps = collectSteps(topic, system, state);
+        for (let stepIndex = 0; stepIndex < steps.length; stepIndex++) {
+          workItems.push({ topicId: topic.id, layer: "steps", system, seed, stepIndex, targetVar: steps[stepIndex].targetVar });
+        }
+      }
+    }
+
+    for (const mode of ["SI", "US", "MIXED"]) {
+      for (const seed of GEN_SEEDS) {
+        workItems.push({ topicId: topic.id, layer: "generator", mode, seed });
+      }
+    }
+  }
+
+  return workItems;
+}\n\nasync function runAtomicMatrixWorkItemsLocal(workItems) {
+  if (!Array.isArray(workItems) || workItems.length === 0) {
+    throw new Error("Derivation matrix worker requires at least one atomic work item.");
+  }
+  const topicIds = [...new Set(workItems.map(item => item.topicId))];
+  const topics = await loadTopics(topicIds);
+  const topicsById = new Map(topics.map(topic => [topic.id, topic]));
+  const systems = new Map();
+  const stepContexts = new Map();
+
+  for (const item of workItems) {
+    if (!topicsById.has(item.topicId)) throw new Error("Unknown matrix topic: " + item.topicId);
+    if (item.layer === "steps") {
+      if (!["SI", "US"].includes(item.system) ||
+          !Number.isInteger(item.seed) || !Number.isInteger(item.stepIndex)) {
+        throw new Error("Invalid atomic step work item: " + JSON.stringify(item));
+      }
+    } else if (item.layer === "generator") {
+      if (!["SI", "US", "MIXED"].includes(item.mode) || !Number.isInteger(item.seed)) {
+        throw new Error("Invalid generator work item: " + JSON.stringify(item));
+      }
+    } else if (item.layer !== "setup-failure") {
+      throw new Error("Unknown matrix work-item layer: " + item.layer);
+    }
+  }
+
+  const seenLatexTemplates = new Set();
+  const validateLatexFast = (derivLatex) => {
+    const tpl = normalizeLatexStructure(derivLatex);
+    if (!seenLatexTemplates.has(tpl)) {
+      validateDerivationLatex(derivLatex);
+      seenLatexTemplates.add(tpl);
+      return;
+    }
+    assert.ok(typeof derivLatex === "string" && derivLatex.length > 0, "Derivation LaTeX must be non-empty");
+    assert.ok(derivLatex.includes("\\boxed{"), "Derivation step missing boxed answer");
+    assert.ok(derivLatex.includes("="), "Derivation step missing equality");
+    assert.ok(!derivLatex.includes("\\cdot^"), "Invalid direct superscript after cdot: " + derivLatex);
+    assert.ok(!derivLatex.includes("\\cancel{}") && !derivLatex.includes("\\cancel{ }"), "Empty cancel bracket: " + derivLatex);
+    assert.ok(!derivLatex.includes("\\cfrac{\\cfrac{\\cfrac{"), "Illegal nested fraction tower: " + derivLatex);
+  };
+
+  const failures = [];
+  let cases = 0;
+
+  function getStepContext(item, topic) {
+    const systemKey = item.topicId + "|steps|" + item.system + "|" + item.seed;
+    let systemEntry = systems.get(systemKey);
+    if (!systemEntry) {
+      const state = withSeededRandom(item.seed, () => topic.createSystem({ sys: item.system }));
+      systemEntry = { state, steps: collectSteps(topic, item.system, state) };
+      systems.set(systemKey, systemEntry);
+    }
+    const step = systemEntry.steps[item.stepIndex];
+    if (!step) throw new Error("Missing step index " + item.stepIndex + " for " + systemKey);
+
+    const contextKey = systemKey + "|" + item.stepIndex;
+    let context = stepContexts.get(contextKey);
+    if (!context) {
+      const rng = mulberry32(item.seed * 7919 + step.targetVar.length);
+      const tokens = [...new Set([...step.nodes, step.targetVar])].filter(key => topic.varsDb[key]);
+      const levels = tokens.map(key => unitLevels(
+        systemEntry.state._u?.[key] || topic.varsDb[key].unit,
+        topic.varsDb[key],
+        rng,
+        systemEntry.state[key]
+      ));
+      const rows = coveringRows(levels.map(level => level.length), rng);
+      const targetIndex = tokens.indexOf(step.targetVar);
+      rows.push(tokens.map((key, index) => {
+        const matchingLevel = levels[index].indexOf(levels[targetIndex][0]);
+        return matchingLevel >= 0 ? matchingLevel : 0;
+      }));
+      context = { state: systemEntry.state, step, tokens, levels, rows };
+      stepContexts.set(contextKey, context);
+    }
+    return context;
+  }
+
+  for (const item of workItems) {
+    const topic = topicsById.get(item.topicId);
+
+    if (item.layer === "setup-failure") {
+      failures.push({
+        layer: "createSystem",
+        where: topic.id + "[" + item.system + "] seed=" + item.seed,
+        msg: item.message
+      });
+      continue;
+    }
+
+    if (item.layer === "steps") {
+      let context;
+      try {
+        context = getStepContext(item, topic);
+      } catch (error) {
+        failures.push({
+          layer: "matrix-case-setup",
+          where: topic.id + "[" + item.system + "] seed=" + item.seed + " step=" + item.stepIndex,
+          msg: error.message
+        });
+        continue;
+      }
+
+      for (const row of context.rows) {
+        cases++;
+        const unitsByTok = Object.fromEntries(context.tokens.map((key, index) =>
+          [key, context.levels[index][row[index]]]
+        ));
+        const strictOutputUnit = context.step.requiredUnits?.[context.step.targetVar];
+        if (strictOutputUnit) unitsByTok[context.step.targetVar] = strictOutputUnit;
+        const where = topic.id + "[" + item.system + "] " + context.step.id + " -> " +
+          context.step.targetVar + " {" + context.tokens.map(key => key + ":" + unitsByTok[key]).join(", ") +
+          "} seed=" + item.seed;
+        const S2 = restate(context.state, context.tokens, unitsByTok, topic.varsDb, item.system);
+        const cur = { ...context.step, expectedVal: S2[context.step.targetVar] };
+        const tUnit = S2._u?.[context.step.targetVar] || topic.varsDb[context.step.targetVar].unit;
+        const changed = context.tokens.filter(key =>
+          unitsByTok[key] !== (context.state._u?.[key] || topic.varsDb[key].unit)
+        ).length;
+
+        try {
+          const result = checkStep({
+            step: cur,
+            S: S2,
+            varsDb: topic.varsDb,
+            relations: topic.solverRelations,
+            where,
+            topicTag: topic.id + "[" + item.system + "]",
+            tags: tagsOf(context.step, tUnit, topic.varsDb),
+            changed,
+            validateLatexFn: validateLatexFast
+          });
+          failures.push(...result.failures);
+        } catch (error) {
+          failures.push({ layer: "matrix-case-throw", where, msg: error.message });
+        }
+      }
+      continue;
+    }
+
+    const mastery = item.seed % 3 === 0 ? 0 : (item.seed % 3 === 1 ? 0.5 : 0.9);
+    const genWhere = topic.id + "[gen:" + item.mode + "] seed=" + item.seed;
+    let problem;
+    try {
+      problem = withSeededRandom(item.seed, () =>
+        generateProblem(topic, () => mastery, { mode: item.mode })
+      );
+    } catch (error) {
+      failures.push({ layer: "generateProblem", where: genWhere, topic: topic.id + "[" + item.mode + "]", msg: error.message });
+      continue;
+    }
+    if (!problem) {
+      failures.push({ layer: "generateProblem", where: genWhere, topic: topic.id + "[" + item.mode + "]", msg: "returned null" });
+      continue;
+    }
+
+    try {
+      validateStatementLatex(problem.statement, genWhere);
+    } catch (error) {
+      failures.push({ layer: "statement-latex", where: genWhere, topic: topic.id + "[" + item.mode + "]", msg: error.message });
+    }
+
+    for (const given of problem.givens) {
+      const value = problem.system[given];
+      const meta = problem.varsDb[given] || {};
+      const unit = problem.system._u?.[given] || meta.unit;
+      if (typeof value !== "number" || !Number.isFinite(value) || !unit) {
+        failures.push({
+          layer: "given-invalid",
+          where: genWhere + " given=" + given,
+          topic: topic.id + "[" + item.mode + "]",
+          msg: "value=" + value + ", unit=" + unit
+        });
+        continue;
+      }
+      const baseValue = valueToCoherentBase(value, unit, meta.dimension);
+      if (!Number.isFinite(baseValue)) {
+        failures.push({
+          layer: "given-nonfinite",
+          where: genWhere + " given=" + given,
+          topic: topic.id + "[" + item.mode + "]",
+          msg: "baseValue=" + baseValue
+        });
+      }
+    }
+
+    for (const step of problem.solution) {
+      cases++;
+      const meta = problem.varsDb[step.targetVar] || {};
+      const tUnit = problem.system._u?.[step.targetVar] || meta.unit || "";
+      const where = topic.id + "[gen:" + item.mode + "] " + (step.id || step.eqId) +
+        " -> " + step.targetVar + " seed=" + item.seed;
+
+      if (!step.isFaded) {
+        if (typeof step.expectedVal !== "number" || !Number.isFinite(step.expectedVal)) {
+          failures.push({ layer: "step-nonfinite", where, topic: topic.id + "[" + item.mode + "]", msg: "expectedVal=" + step.expectedVal });
+          continue;
+        }
+        const baseValue = valueToCoherentBase(step.expectedVal, tUnit, meta.dimension);
+        const projected = formatValueInUnit(baseValue, tUnit, meta.dimension);
+        const relativeError = Math.abs(projected - step.expectedVal) / (Math.abs(step.expectedVal) || 1);
+        if (!Number.isFinite(baseValue) || !(relativeError < 1e-3)) {
+          failures.push({
+            layer: "step-roundtrip",
+            where,
+            topic: topic.id + "[" + item.mode + "]",
+            msg: "expected " + step.expectedVal + ", projected " + projected
+          });
+        }
+      }
+
+      const result = checkStep({
+        step,
+        S: problem.system,
+        varsDb: problem.varsDb,
+        relations: topic.solverRelations,
+        allSteps: problem.allSteps,
+        where,
+        topicTag: topic.id + "[gen:" + item.mode + "]",
+        tags: tagsOf(step, tUnit, problem.varsDb),
+        changed: 0,
+        validateLatexFn: validateLatexFast
+      });
+      failures.push(...result.failures);
+    }
+  }
+
+  return { failures, cases, skipped: levelStats.skipped };
+}\n\nexport async function runMatrixForWorkItems(workItems) {
   return runMatrixWorkItemsLocal(workItems);
+}
+
+export async function runAtomicMatrixForWorkItems(workItems) {
+  return runAtomicMatrixWorkItemsLocal(workItems);
 }
 
 export async function runMatrixForTopicIds(topicIds) {
@@ -275,7 +547,8 @@ export async function runMatrixForTopicIds(topicIds) {
 }
 
 if (parentPort && workerData) {
-  runMatrixForWorkItems(workerData.workItems)
+  const run = workerData.atomic ? runAtomicMatrixForWorkItems : runMatrixForWorkItems;
+  run(workerData.workItems)
     .then(res => parentPort.postMessage(res))
     .catch(err => { throw err; });
 }
