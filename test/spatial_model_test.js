@@ -514,8 +514,9 @@ test("plant energy-balance schematic preserves the first-law boundary and auxili
     assert.deepEqual(model.entities.filter(e=>e.type==="arrow").map(e=>e.id),[
       "fuel-flow","gross-flow","condenser-flow","stack-flow","other-flow"
     ]);
-    assert.ok(model.entities.some(e=>e.id==="auxiliary-note"&&e.type==="label"&&e.text.startsWith("Aux ·")));
+    assert.equal(model.entities.some(e=>e.id==="auxiliary-note"&&e.type==="label"),false);
     assert.match(model.note,/Auxiliary power is not added again/);
+    assert.match(model.note,/P_net = P_gross/);
     assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
   }
 });
@@ -552,7 +553,7 @@ test("chimney schematic distinguishes boiler flue entry, hot-gas rise, and avail
     assert.equal(validateSpatialModel(model),true);
     assert.ok(model.entities.some(e=>e.id==="chimney-stack"&&e.type==="polygon"));
     assert.ok(model.entities.some(e=>e.id==="rising-gas"&&e.type==="arrow"));
-    assert.ok(model.entities.some(e=>e.id==="draft-name"&&e.type==="label"&&e.text.includes("Available draft")));
+    assert.ok(model.entities.some(e=>e.id==="draft-name"&&e.type==="label"&&e.text==="Draft"));
     assert.match(model.note,/density difference/);
     assert.ok(projectSpatialModel(model,{width:720,height:360}).scale>0);
   }
