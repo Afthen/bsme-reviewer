@@ -144,23 +144,36 @@ try {
     const targetIndex = optionLabels.findIndex(label => label.replace(/\s+/g, "") === "inH2O");
     if (targetIndex < 0) throw new Error("inH2O is not selectable in the pressure unit dial.");
     const normalizeOption = value => value.replace(/\s+/g, "");
-    const focusedSlot = dial.locator(".ud-slot.ud-focus").first();
-    const readSelectedIndex = async () => {
-      const currentText = (await focusedSlot.locator(".ud-sizer").textContent()).trim();
-      return optionLabels.findIndex(label => normalizeOption(label) === normalizeOption(currentText));
-    };
+    const readSelectedIndex = async () => focusedOptions.evaluateAll(options => {
+      const slot = options[0]?.parentElement;
+      if (!slot) return -1;
+      const slotRect = slot.getBoundingClientRect();
+      const centerX = slotRect.left + slotRect.width / 2;
+      let selected = -1;
+      let nearest = Infinity;
+      options.forEach((option, index) => {
+        if (getComputedStyle(option).display === "none") return;
+        const rect = option.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - centerX);
+        if (distance < nearest) {
+          nearest = distance;
+          selected = index;
+        }
+      });
+      return selected;
+    });
     let selectedIndex = await readSelectedIndex();
     if (selectedIndex < 0) throw new Error("Could not identify the selected pressure unit.");
     const dialBounds = await dial.boundingBox();
     if (!dialBounds) throw new Error("Pressure unit dial has no visible bounds.");
     await page.mouse.move(dialBounds.x + dialBounds.width / 2, dialBounds.y + dialBounds.height / 2);
     for (let attempt = 0; attempt < optionLabels.length + 2 && selectedIndex !== targetIndex; attempt++) {
-      await page.mouse.wheel(0, selectedIndex > targetIndex ? -90 : 90);
+      await page.mouse.wheel(selectedIndex > targetIndex ? -90 : 90, 0);
       await page.waitForTimeout(320);
       const nextIndex = await readSelectedIndex();
       if (nextIndex >= 0) selectedIndex = nextIndex;
     }
-    const finalSelectedText = (await focusedSlot.locator(".ud-sizer").textContent()).trim();
+    const finalSelectedText = optionLabels[selectedIndex] || "";
     if (normalizeOption(finalSelectedText) !== normalizeOption(optionLabels[targetIndex])) {
       throw new Error(`Could not navigate the pressure dial to inH2O: ${JSON.stringify({ finalSelectedText, selectedIndex, targetIndex, optionLabels })}`);
     }
