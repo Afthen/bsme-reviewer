@@ -700,7 +700,7 @@ try {
       if (window.renderMathInElement) {
         window.renderMathInElement(element, {
           delimiters: [
-            { left: "$", right: "$", display: true },
+            { left: "$$", right: "$$", display: true },
             { left: "[", right: "]", display: true },
             { left: "$", right: "$", display: false }
           ],
