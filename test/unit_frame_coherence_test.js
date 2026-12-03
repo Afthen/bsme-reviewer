@@ -16,6 +16,7 @@ import { DIMENSIONS } from "../src/core/dimensions.js";
 import { buildAlignedDerivationWithAnalysis } from "../src/core/derivation.js";
 import { validateDerivationLatex, assertDerivationMatchesAnswer } from "./latex_oracle.js";
 import { convertUnitValue } from "../src/cas/units/definitions.js";
+import { fmtSigFig, ORACLE_REL_TOLERANCE } from "../src/core/dimensions.js";
 
 const DERIV_CASES = [
   { topic: "shafting_static_combined_strength", sys: "SI", rel: "eq_shaft_stat_zp_de_sizing", target: "S_y",
@@ -247,5 +248,15 @@ test("registered compound result frames convert finite values", () => {
     assert.ok(Math.abs(actual - expected) <= Math.max(Math.abs(expected) * 1e-10, 1e-12),
       `Unexpected conversion ${fromUnit} -> ${toUnit}: ${actual} vs ${expected}`);
   }
+});
+
+test("small intermediate values use scientific notation before display rounding exceeds oracle tolerance", () => {
+  const value = 0.000044372;
+  const latex = fmtSigFig(value, 6, true);
+  const plain = fmtSigFig(value, 6, false);
+  assert.match(latex, /\\\\times 10\\^{-5}/);
+  assert.ok(Math.abs(Number(plain) - value) <= Math.abs(value) * ORACLE_REL_TOLERANCE,
+    `Displayed ${plain} exceeds the relative display tolerance for ${value}`);
+  assert.equal(fmtSigFig(0.00123, 6, false), "0.00123");
 });
 
