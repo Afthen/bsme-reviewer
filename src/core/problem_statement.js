@@ -55,10 +55,6 @@ export function registerProblemStatementInlineRenderer(type, renderer) {
   };
 }
 
-export function renderProblemStatementInline(segments) {
-  return renderInlineContent(segments);
-}
-
 registerProblemStatementInlineRenderer("text", segment => escapeHtml(segment.text));
 registerProblemStatementInlineRenderer("strong", (segment, renderChildren) => {
   if (!Array.isArray(segment.children)) throw new TypeError("A strong segment requires child segments.");
