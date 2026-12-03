@@ -44,7 +44,7 @@ export function createWindPowerSpatialModel(system = {}) {
     { id: "rotor-label", type: "point", x: 3.4, y: 7.35 },
     { id: "nacelle-label", type: "point", x: 7.6, y: 5.65 },
     { id: "generator-label", type: "point", x: 11.5, y: 5.65 },
-    { id: "grid-label", type: "point", x: 16.5, y: 4.5 },
+    { id: "grid-label", type: "point", x: 16.5, y: 3.7 },
     { id: "wind-label", type: "point", x: 0, y: 6.3 }
   ];
 
@@ -55,11 +55,13 @@ export function createWindPowerSpatialModel(system = {}) {
     coordinateSystem: { axis: "cartesian", unit: "process-layout", yDirection: "up" },
     entities: [
       ...points,
+      { id: "rotor-disc", type: "circle", center: "rotor-center", radius: 2.5, className: "spatial-cycle-axis" },
+      // Render inflow over the rotor outline so every arrowhead remains visible
+      // at its circumference entry point.
       { id: "wind-1", type: "arrow", from: "wind-in-1", to: "wind-front-1", className: "spatial-flow-wind" },
       { id: "wind-2", type: "arrow", from: "wind-in-2", to: "wind-front-2", className: "spatial-flow-wind" },
       { id: "wind-3", type: "arrow", from: "wind-in-3", to: "wind-front-3", className: "spatial-flow-wind" },
 
-      { id: "rotor-disc", type: "circle", center: "rotor-center", radius: 2.5, className: "spatial-cycle-axis" },
       { id: "blade-1", type: "segment", from: "rotor-center", to: "blade-top", className: "spatial-shaft" },
       { id: "blade-2", type: "segment", from: "rotor-center", to: "blade-left", className: "spatial-shaft" },
       { id: "blade-3", type: "segment", from: "rotor-center", to: "blade-right", className: "spatial-shaft" },
