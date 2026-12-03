@@ -158,3 +158,30 @@ test("specific fuel consumption result frame retains the hour/energy conversion"
   assertDerivationMatchesAnswer(result.tex, 0.194805, "specific fuel consumption frame", varsDb, "kg/kWh");
 });
 
+test("linear required result frame converts before boxing", () => {
+  const varsDb = {
+    F: { dimension: DIMENSIONS.FORCE, unit: "lbf", symbol: "F" },
+    X: { dimension: DIMENSIONS.FORCE, unit: "klbf", symbol: "X" }
+  };
+  const S = {
+    F: 28945.6,
+    X: 28.9456,
+    _u: { F: "lbf", X: "klbf" },
+    _displaySymbols: { F: "F", X: "X" }
+  };
+  const step = {
+    targetVar: "F",
+    baseFormula: "F = X",
+    canonicalTex: "F = X",
+    rhsExpr: "X",
+    requiredUnits: { F: "klbf" },
+    expectedVal: 28945.6
+  };
+  const result = buildAlignedDerivationWithAnalysis(step, S, [step], varsDb, []);
+  validateDerivationLatex(result.tex);
+  assert.equal(result.hasPostConversion, true, result.tex);
+  assert.ok(result.conversionScalars.some(value => Math.abs(value - 1000) < 1e-9),
+    "the explicit linear result-frame scale must be audited");
+  assertDerivationMatchesAnswer(result.tex, 28945.6, "linear force frame", varsDb, "lbf");
+});
+
