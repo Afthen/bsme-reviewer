@@ -7,7 +7,7 @@
  *  - The unit sampler orders candidates by inverse-token weight with one draw per candidate.
  */
 
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { loadTopic } from "../src/topics/index.js";
 import { withSeededRandom, collectSteps, restate, checkStep, mulberry32 } from "./matrix_helpers.js";
@@ -156,7 +156,7 @@ test("specific fuel consumption result frame retains the hour/energy conversion"
   assertDerivationMatchesAnswer(result.tex, 0.194805, "specific fuel consumption frame", varsDb, "kg/kWh", result.hasPostConversion);
 });
 
-test("linear required result frame converts before boxing", () => {
+test("linear required result frame applies its scale exactly once before boxing", () => {
   const varsDb = {
     F: { dimension: DIMENSIONS.FORCE, unit: "lb_f", symbol: "F" },
     X: { dimension: DIMENSIONS.FORCE, unit: "klb_f", symbol: "X" }
@@ -177,7 +177,7 @@ test("linear required result frame converts before boxing", () => {
   };
   const result = buildAlignedDerivationWithAnalysis(step, S, [step], varsDb, []);
   validateDerivationLatex(result.tex);
-  assert.equal(result.hasPostConversion, true, result.tex);
+  assert.equal(result.hasPostConversion, false, "requiredUnits scaling is already emitted by unit analysis");
   assert.ok(result.conversionScalars.some(value => Math.abs(value - 1000) < 1e-9),
     "the explicit linear result-frame scale must be audited");
   assertDerivationMatchesAnswer(result.tex, 28945.6, "linear force frame", varsDb, "lb_f", result.hasPostConversion);
