@@ -95,3 +95,18 @@ test("invalid or empty reference data does not create an empty panel", t => {
   assert.equal(renderTopicReferencePanel(root, { bad: { id: "bad", label: "Bad" } }), null);
   assert.equal(root.children.length, 0);
 });
+
+test("stale reference panel is cleared when the next topic has no valid reference data", t => {
+  setupDom(t);
+  const root = new FakeElement();
+  assert.ok(renderTopicReferencePanel(root, references, "main"));
+  assert.equal(root.children.length, 1);
+
+  assert.equal(renderTopicReferencePanel(root, null), null);
+  assert.equal(root.children.length, 0);
+
+  assert.ok(renderTopicReferencePanel(root, references, "line"));
+  assert.equal(root.children.length, 1);
+  assert.equal(renderTopicReferencePanel(root, { invalid: { id: "invalid", label: "Invalid" } }), null);
+  assert.equal(root.children.length, 0);
+});
