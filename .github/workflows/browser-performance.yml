@@ -85,6 +85,19 @@ jobs:
         run: |
           set -o pipefail
           node scripts/benchmark_browser_startup.js | tee browser-performance.log
+
+      - name: Export exact source and installed dependencies for local verification
+        if: always()
+        run: |
+          tar -czf "$RUNNER_TEMP/bsme-reviewer-source.tar.gz" --exclude=.git --exclude=browser-artifacts .
+      - name: Upload local verification source
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-source-export
+          path: ${{ runner.temp }}/bsme-reviewer-source.tar.gz
+          retention-days: 1
+
       - name: Upload browser performance report
         if: always()
         uses: actions/upload-artifact@v4
