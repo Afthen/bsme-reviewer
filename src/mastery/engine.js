@@ -31,7 +31,8 @@ import {
   migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors,
   readUnitConversionReplicas, writeUnitConversionReplicas,
   writeUnitConversionMasteryStore, flattenUnitConversionReplicas,
-  mergeUnitConversionReplicas
+  mergeUnitConversionReplicas,
+  readUnitConversionFlags, writeUnitConversionFlags, mergeUnitConversionFlags
 } from "./storage.js";
 
 let masteryState = {};
@@ -489,11 +490,17 @@ export function importMasteryJSON(jsonStr) {
       result.unitConversionReplicas || {}
     );
     if (!unitMerge.success) return unitMerge;
+    const flagMerge = mergeUnitConversionFlags(
+      readUnitConversionFlags(),
+      result.unitConversionFlags || { version: 1, flags: {} }
+    );
+    if (!flagMerge.success) return flagMerge;
     masteryReplicas = masteryMerge.value;
     mcqReplicas = mcqMerge.value;
     masteryWorkVector = vector;
     writeUnitConversionReplicas(unitMerge.value);
     writeUnitConversionMasteryStore(flattenUnitConversionReplicas(unitMerge.value));
+    writeUnitConversionFlags(flagMerge.value);
   }
   // MCQ evidence changes only through import/MCQ activity, not formula saves.
   // Persist merged MCQ replicas here so routine formula attempts never rewrite

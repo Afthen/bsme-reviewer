@@ -596,7 +596,16 @@ export function buildAlignedDerivationWithAnalysis(
 
   rows.push(finalLine);
 
-  const allScalars = [...prepScalars, ...(unitAnalysis?.conversionScalars || [])];
+  const outputConversionFactor = unitAnalysis?.numericConversionFactor;
+  const outputConversionScalars = Number.isFinite(outputConversionFactor) &&
+      outputConversionFactor > 0 && Math.abs(outputConversionFactor - 1) > 1e-12
+    ? [outputConversionFactor < 1 ? 1 / outputConversionFactor : outputConversionFactor]
+    : [];
+  const allScalars = [
+    ...prepScalars,
+    ...(unitAnalysis?.conversionScalars || []),
+    ...outputConversionScalars
+  ];
   return {
     tex: `$$\\begin{aligned}\n  ${rows.join(" \\\\[6pt]\n  ")}\n\\end{aligned}$$`,
     unitAnalysis,

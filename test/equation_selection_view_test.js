@@ -183,7 +183,7 @@ test("equation formulas use explicit KaTeX rendering when available", t => {
     givens: ["a", "b", "c"], targets: ["y"], relations, varsDb: {}
   });
   assert.ok(rendered.some(item => item.source === "x = a + b"));
-  assert.ok(rendered.some(item => item.source === "y = x * c"));
+  assert.ok(rendered.some(item => item.source === "y = x(c)"));
   assert.ok(rendered.every(item => item.options.throwOnError === false));
 });
 
@@ -263,4 +263,89 @@ test("restores only a valid persisted equation prefix and reconstructs output va
   assert.equal(choice(root, "eq-y", "y").disabled, false);
   choice(root, "eq-y", "y").click();
   assert.equal(view.isComplete(), true);
+});
+
+test("equation selector uses the authored canonical TeX and topic symbols", t => {
+  setupDom(t);
+  const priorWindow = globalThis.window;
+  const rendered = [];
+  globalThis.window = {
+    katex: {
+      render(source, element) {
+        rendered.push(source);
+        element.innerHTML = source;
+      }
+    }
+  };
+  t.after(() => {
+    if (priorWindow === undefined) delete globalThis.window;
+    else globalThis.window = priorWindow;
+  });
+
+  const varsDb = {
+    rho_gas: { name: "Flue-Gas Density", symbol: "\\rho_g" },
+    P_atm: { name: "Atmospheric Pressure", symbol: "P_{atm}" },
+    R_g: { name: "Specific Gas Constant", symbol: "R_g" },
+    T_gas: { name: "Flue-Gas Temperature", symbol: "T_g" }
+  };
+  const canonicalTex = "\\rho_g=\\frac{P_{atm}}{R_gT_g}";
+  const root = new FakeElement();
+  renderEquationSelectionView(root, {
+    givens: ["P_atm", "R_g", "T_gas"],
+    targets: ["rho_gas"],
+    relations: [{
+      id: "eq_chimney_gas_density",
+      baseFormula: "rho_gas = P_atm / (R_g * T_gas)",
+      canonicalTex,
+      nodes: ["rho_gas", "P_atm", "R_g", "T_gas"]
+    }],
+    varsDb,
+    systemMode: "SI"
+  });
+
+  assert.ok(rendered.includes(canonicalTex));
+  assert.ok(rendered.every(source => !source.includes("rho_gas")));
+});
+
+test("system-specific equation formulas use the topic symbol registry", t => {
+  setupDom(t);
+  const priorWindow = globalThis.window;
+  const rendered = [];
+  globalThis.window = {
+    katex: {
+      render(source, element) {
+        rendered.push(source);
+        element.innerHTML = source;
+      }
+    }
+  };
+  t.after(() => {
+    if (priorWindow === undefined) delete globalThis.window;
+    else globalThis.window = priorWindow;
+  });
+
+  const root = new FakeElement();
+  renderEquationSelectionView(root, {
+    givens: ["P_atm", "R_g", "T_gas"],
+    targets: ["rho_gas"],
+    systemMode: "US",
+    varsDb: {
+      rho_gas: { symbol: "\\rho_g" },
+      P_atm: { symbol: "P_{atm}" },
+      R_g: { symbol: "R_g" },
+      T_gas: { symbol: "T_g" }
+    },
+    relations: [{
+      id: "eq_chimney_gas_density_us",
+      baseFormula: "rho_gas = P_atm / (R_g * T_gas)",
+      canonicalTex: "\\rho_g=\\frac{P_{atm}}{R_gT_g}",
+      variants: {
+        US: { baseFormula: "rho_gas = P_atm / (R_g * T_gas + 0)" }
+      },
+      nodes: ["rho_gas", "P_atm", "R_g", "T_gas"]
+    }]
+  });
+
+  assert.ok(rendered.some(source => source.includes("\\rho_g")));
+  assert.ok(rendered.every(source => !source.includes("rho_gas")));
 });

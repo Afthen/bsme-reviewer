@@ -181,3 +181,14 @@ test("shared common relations remain canonical and topic-agnostic", async () => 
     assert.equal("topicTitle" in relation, false);
   }
 });
+
+
+test("Study Modes and session setup live in the sidebar without top-level mode tabs", () => {
+  const html = read("../index.html");
+  const app = read("../app.js");
+  assert.match(html, /id="study-activity-selector"/);
+  assert.match(html, /id="study-session-setup"/);
+  assert.doesNotMatch(html, /id="app-mode-switch"/);
+  assert.doesNotMatch(app, /app-mode-switch/);
+  assert.match(app, /buildStudyActivityRecipe\(selection\.activityTypes\)/);
+});
