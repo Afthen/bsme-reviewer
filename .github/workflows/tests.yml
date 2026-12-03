@@ -286,65 +286,84 @@ jobs:
           test "$REST_RESULT" = "success"
 
 
-  audit-pinned-if97-package:
+  vendor-pinned-if97:
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.ref == 'feat/ideal-rankine-if97-property-service'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
+      - name: Checkout exact PR head
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: true
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 24
-      - name: Fetch and verify exact npm artifact
+      - name: Download and verify the pinned npm archive
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p tmp
+          mkdir -p tmp src/vendor/iapws-if97
           npm view iapws-if97@2.8.0 dist --json > tmp/dist.json
           npm pack iapws-if97@2.8.0 --json --pack-destination tmp > tmp/pack.json
           node --input-type=module <<'NODE'
           import assert from "node:assert/strict";
           import { createHash } from "node:crypto";
-          import { readFileSync, writeFileSync } from "node:fs";
-          import { execFileSync } from "node:child_process";
+          import { readFileSync } from "node:fs";
           import { join } from "node:path";
 
+          const expected = "sha512-QrxE4ruLSWUvr1pWpGTvhVASo6psLaEXWOJKxJrV7DOOIJidQEnnB2F/hoevFhmGwZ0zSKIMwbYSoeoq9BRFtg==";
           const dist = JSON.parse(readFileSync("tmp/dist.json", "utf8"));
           const packed = JSON.parse(readFileSync("tmp/pack.json", "utf8"))[0];
+          assert.equal(dist.integrity, expected, "npm registry integrity changed from the reviewed artifact");
           assert.equal(packed.name, "iapws-if97");
           assert.equal(packed.version, "2.8.0");
-          assert.match(dist.tarball, /^https:\/\/registry\.npmjs\.org\//);
-          assert.match(dist.integrity, /^sha512-/);
           const archive = join("tmp", packed.filename);
           const actual = "sha512-" + createHash("sha512").update(readFileSync(archive)).digest("base64");
-          assert.equal(actual, dist.integrity, "npm archive digest must match registry integrity");
-          const entries = execFileSync("tar", ["-tzf", archive], { encoding: "utf8" }).trim().split("\\n");
-          for (const required of [
-            "package/package.json",
-            "package/LICENSE",
-            "package/dist/index.js",
-            "package/dist/index.d.ts"
-          ]) assert.ok(entries.includes(required), "missing published package path: " + required);
-          writeFileSync("tmp/package-audit.json", JSON.stringify({
-            name: packed.name,
-            version: packed.version,
-            upstream: "https://github.com/jltonghui/iapws-if97",
-            tag: "v2.8.0",
-            commit: "6df97fe5536d4ec3356b162988b0a6d70afcfdd7",
-            tarball: dist.tarball,
-            integrity: dist.integrity,
-            actualIntegrity: actual,
-            files: entries
-          }, null, 2) + "\\n");
+          assert.equal(actual, expected, "downloaded archive does not match reviewed SHA-512 integrity");
           NODE
-      - name: Upload verified package and audit
-        uses: actions/upload-artifact@v7
-        with:
-          name: iapws-if97-2.8.0-verified
-          path: |
-            tmp/iapws-if97-2.8.0.tgz
-            tmp/package-audit.json
-          if-no-files-found: error
-          retention-days: 7
+          tar -xzf tmp/iapws-if97-2.8.0.tgz -C tmp
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { readFileSync, statSync } from "node:fs";
+          const p = JSON.parse(readFileSync("tmp/package/package.json", "utf8"));
+          assert.equal(p.name, "iapws-if97");
+          assert.equal(p.version, "2.8.0");
+          assert.equal(p.license, "MIT");
+          assert.equal(p.type, "module");
+          assert.equal(p.main, "./dist/index.js");
+          assert.ok(statSync("tmp/package/dist/index.js").size > 0);
+          assert.ok(readFileSync("tmp/package/LICENSE", "utf8").includes("MIT License"));
+          NODE
+          cp -R tmp/package/dist/. src/vendor/iapws-if97/
+          cp tmp/package/LICENSE src/vendor/iapws-if97/LICENSE
+          cat > src/vendor/iapws-if97/UPSTREAM.md <<'EOF'
+          # Vendored upstream distribution
+
+          - Package: iapws-if97
+          - Version: 2.8.0
+          - Upstream: https://github.com/jltonghui/iapws-if97
+          - Upstream tag: v2.8.0
+          - Upstream commit: 6df97fe5536d4ec3356b162988b0a6d70afcfdd7
+          - npm tarball: https://registry.npmjs.org/iapws-if97/-/iapws-if97-2.8.0.tgz
+          - npm integrity: sha512-QrxE4ruLSWUvr1pWpGTvhVASo6psLaEXWOJKxJrV7DOOIJidQEnnB2F/hoevFhmGwZ0zSKIMwbYSoeoq9BRFtg==
+
+          The compiled ESM distribution and the upstream MIT license are copied from the exact integrity-verified npm archive. The application imports it only through the project-owned SI adapter. Do not edit upstream files directly; update the pinned archive and provenance as one deliberate vendor refresh.
+          EOF
+      - name: Commit verified vendor distribution
+        shell: bash
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/vendor/iapws-if97
+          git commit -m "vendor: pin iapws-if97 2.8.0 with verified integrity"
+          git push origin "HEAD:$TARGET_BRANCH"
