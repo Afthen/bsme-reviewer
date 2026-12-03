@@ -45,7 +45,7 @@ test("Derivation matrix: pairwise step coverage and seeded problem-generator inv
     Number.isInteger(item.seed) && Number.isInteger(item.stepIndex) && typeof item.targetVar === "string"
   ), "every atomic step item must identify its seed, step index, and target");
   const atomicKeys = workItems.map(item =>
-    `${item.topicId}|${item.layer}|${item.system || item.mode}|${item.stepIndex ?? item.seed}`
+    `${item.topicId}|${item.layer}|${item.system || item.mode}|${item.seed ?? "-"}|${item.stepIndex ?? "-"}`
   );
   assert.equal(new Set(atomicKeys).size, workItems.length, "atomic matrix work items must be unique");
   const weightOf = item => item.layer === "setup-failure"
