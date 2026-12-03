@@ -522,8 +522,7 @@ try {
   // Mobile numeric-keyboard action must submit the active answer, not advance focus.
   {
     const { context, page, errors } = await createStudyPage({ mobile: true });
-    await page.locator('#app-mode-switch [data-mode="problems"]').click();
-    await page.locator("#btn-generate-next").click();
+    await startRecipe(page, "problem-focus");
     await page.waitForFunction(
       () => document.querySelector("#p-solution-flow .step-ans-input"),
       null,
