@@ -41,11 +41,11 @@ const availableTestFiles = [
   "test/sidebar_view_test.js",
   "test/mcq_timer_test.js",
   "test/mcq_setup_view_test.js",
+  "test/pages_preview_build_test.js",
   "test/equation_path_test.js",
   "test/equation_selection_view_test.js",
   "test/study_setup_view_test.js",
-  "test/study_activity_selector_test.js",
-  "test/study_activity_recipe_test.js",
+  "test/study_topic_tags_test.js",
   "test/learner_knowledge_test.js",
   "test/unit_converter_privacy_test.js",
   "test/study_session_test.js",
@@ -84,7 +84,6 @@ const availableTestFiles = [
   "test/reporter_test.js",
   "test/spatial_model_test.js",
   "test/mcq_mastery_storage_test.js",
-  "test/unit_conversion_flags_test.js",
   "test/merged_branch_cleanup_test.js"
 ].filter(f => fs.existsSync(path.join(ROOT, f)));
 
