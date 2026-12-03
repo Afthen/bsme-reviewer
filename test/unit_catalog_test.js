@@ -255,6 +255,13 @@ test("SI prefixes cover SI atoms and affine temperature prefixes preserve their 
   assert.ok(doseEquivalent?.entries.some(entry => entry.unit === "Sv"));
 });
 
+test("Micro prefixes render as TeX math symbols without raw Unicode in math text", () => {
+  const microAmpere = unitToTex("µA");
+  assert.equal(microAmpere, "\\mu \\text{A}");
+  assert.equal(unitToTex("uA"), microAmpere);
+  validateStatementLatex(`Current is expressed in ${microAmpere}$.`, "microampere TeX rendering");
+});
+
 test("Temperature points convert affinely; point/delta and dimension mismatches are refused", () => {
   const cf = buildConversion("°C", "°F", 100);
   assert.equal(cf.ok, true);
