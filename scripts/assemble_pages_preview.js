@@ -221,6 +221,9 @@ export async function assemblePagesPreview({
     match => match + "\n" + buildPreviewBanner(productionSha, developmentSha)
   );
 
+  const titlePattern = /<title>([\s\S]*?)<\/title>/i;
+  if (!titlePattern.test(html)) throw new Error("Development index.html is missing its title element.");
+
   const appEntryPattern = /<script\b(?=[^>]*\bsrc=(["'])app\.js\1)[^>]*>\s*<\/script>/i;
   if (!appEntryPattern.test(html)) {
     throw new Error("Development index.html must contain its app.js module entry point.");
@@ -244,8 +247,6 @@ if (window.__BSME_PREVIEW_STORAGE_ISOLATED !== true) {
 
   html = html.replace(appEntryPattern, guardedAppEntry);
 
-  const titlePattern = /<title>([\s\S]*?)<\/title>/i;
-  if (!titlePattern.test(html)) throw new Error("Development index.html is missing its title element.");
   html = html.replace(titlePattern, (_match, title) =>
     "<title>[Development Preview] " + title + "</title>"
   );
