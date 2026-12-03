@@ -259,7 +259,7 @@ test("Micro prefixes render as TeX math symbols without raw Unicode in math text
   const microAmpere = unitToTex("µA");
   assert.equal(microAmpere, "\\mu \\text{A}");
   assert.equal(unitToTex("uA"), microAmpere);
-  validateStatementLatex(`Current is expressed in ${microAmpere}$.`, "microampere TeX rendering");
+  validateStatementLatex(`Current is expressed in $${microAmpere}$.`, "microampere TeX rendering");
 });
 
 test("Temperature points convert affinely; point/delta and dimension mismatches are refused", () => {
