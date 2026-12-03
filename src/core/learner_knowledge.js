@@ -5,6 +5,7 @@
  * steps may be numerically substituted into an instructional derivation.
  */
 import { isolateVariable } from "../cas/algebra.js";
+import { solveUnitAlgebra } from "../cas/units/index.js";
 
 function activeRelation(relation, system) {
   if (!relation) return null;
@@ -26,7 +27,9 @@ export function findLearnerAvailableDerivation({
   knownVariables = [],
   relations = [],
   varsDb = {},
-  system = {}
+  system = {},
+  excludedConversionFactors = [],
+  excludedEquationIds = []
 } = {}) {
   if (!step?.targetVar) return null;
   const known = new Set(knownVariables);
@@ -34,6 +37,7 @@ export function findLearnerAvailableDerivation({
   const candidates = relations
     .filter(relation => relation && relationNodes(relation, system).includes(step.targetVar))
     .map(relation => {
+      if (excludedEquationIds.includes(relation.id)) return null;
       const variant = activeRelation(relation, system);
       const nodes = variant.nodes || [];
       const unknown = nodes.filter(node => !known.has(node));
@@ -41,6 +45,34 @@ export function findLearnerAvailableDerivation({
       const baseFormula = variant.baseFormula || relation.baseFormula || "";
       const isolated = isolateVariable(baseFormula, step.targetVar, varsDb);
       if (!isolated.success) return null;
+
+      let conversionScalars = [];
+      if (excludedConversionFactors.length > 0) {
+        const canonicalTarget = step.targetVar;
+        const targetUnit = system._u?.[canonicalTarget] || varsDb[canonicalTarget]?.unit || "";
+        try {
+          const analysis = solveUnitAlgebra(
+            isolated.isolatedRhs,
+            system,
+            step.targetVar,
+            targetUnit,
+            varsDb,
+            variant.requiredUnits || relation.requiredUnits || null
+          );
+          conversionScalars = analysis.conversionScalars || [];
+        } catch {
+          // An alternative is only acceptable when the unit engine can prove
+          // it avoids each factor the learner explicitly flagged.
+          return null;
+        }
+        const usesExcludedFactor = conversionScalars.some(value =>
+          excludedConversionFactors.some(excluded =>
+            Number.isFinite(excluded) &&
+            Math.abs(value - excluded) <= Math.max(1e-9, Math.abs(excluded) * 1e-6)
+          )
+        );
+        if (usesExcludedFactor) return null;
+      }
       return {
         id: relation.id,
         eqId: relation.id,
@@ -52,6 +84,7 @@ export function findLearnerAvailableDerivation({
         rhsExpr: isolated.isolatedRhs,
         equationTex: isolated.texEquation,
         requiredUnits: variant.requiredUnits || relation.requiredUnits || null,
+        conversionScalars,
         nodes,
         derivation: variant.derivation || relation.derivation || null,
         _usesOriginalEquation: relation.id === (step.eqId || step.id)
