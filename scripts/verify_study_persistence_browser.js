@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
@@ -28,7 +29,7 @@ async function waitForApp(page) {
   );
 }
 
-async function createStudyPage({ mobile = false } = {}) {
+async function createStudyPage({ mobile = false, selectedTopicId = topicId } = {}) {
   const context = await browser.newContext({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1365, height: 900 },
     ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {})
@@ -46,7 +47,7 @@ async function createStudyPage({ mobile = false } = {}) {
     localStorage.setItem("bsme.studyTopicIds", JSON.stringify([topic]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
     localStorage.setItem("bsme.appMode", "study");
-  }, { topicId, bankId: mcqBankId });
+  }, { topicId: selectedTopicId, bankId: mcqBankId });
   await page.reload({ waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
   return { context, page, errors };
@@ -90,6 +91,61 @@ try {
     }
     if (errors.length) throw new Error(`App-mode page errors: ${JSON.stringify(errors)}`);
     console.log(JSON.stringify({ check: "app-mode-refresh", modes: expectedPanels }));
+    await context.close();
+  }
+
+  // Topic application references are visible in generated problems and remain
+  // informational: changing the inspected row must not mutate the problem.
+  for (const mobile of [false, true]) {
+    const { context, page, errors } = await createStudyPage({
+      mobile,
+      selectedTopicId: "shafting_rigidity_torsion"
+    });
+    await startRecipe(page, "problem-focus");
+    await page.waitForFunction(
+      () => Boolean(document.querySelector("#p-topic-reference .topic-reference-panel")) &&
+        Boolean(document.querySelector("#p-title")?.textContent.trim()),
+      null,
+      { timeout: 60000 }
+    );
+    const panel = page.locator("#p-topic-reference .topic-reference-panel");
+    await panel.locator("summary").click();
+    const currentBefore = await panel.locator(".topic-reference-current").textContent();
+    const titleBefore = await page.locator("#p-title").textContent();
+    const statementBefore = await page.locator("#p-statement").textContent();
+    if (!currentBefore?.includes("Main")) {
+      throw new Error("Generated torsion problem did not identify its Main application reference: " + currentBefore);
+    }
+    const lineButton = panel.locator('.topic-reference-select[data-application-id="line"]');
+    await lineButton.click();
+    const selectedText = await panel.locator(".topic-reference-selection").textContent();
+    const currentAfter = await panel.locator(".topic-reference-current").textContent();
+    const linePressed = await lineButton.getAttribute("aria-pressed");
+    const titleAfter = await page.locator("#p-title").textContent();
+    const statementAfter = await page.locator("#p-statement").textContent();
+    const tableOverflow = await panel.locator(".topic-reference-table-wrap").evaluate(el => el.scrollWidth > el.clientWidth);
+    if (!selectedText?.includes("Selected reference: Line") ||
+        currentAfter !== currentBefore || linePressed !== "true" ||
+        titleAfter !== titleBefore || statementAfter !== statementBefore ||
+        (mobile && !tableOverflow) || errors.length) {
+      throw new Error("Shaft application reference interaction/layout failed: " + JSON.stringify({
+        mobile, currentBefore, currentAfter, selectedText, linePressed,
+        titleBefore, titleAfter, tableOverflow, errors
+      }));
+    }
+    fs.mkdirSync("browser-artifacts", { recursive: true });
+    await page.screenshot({
+      path: `browser-artifacts/shaft-reference-${mobile ? "mobile" : "desktop"}.png`,
+      fullPage: true
+    });
+    console.log(JSON.stringify({
+      check: "shaft-application-reference-panel",
+      viewport: mobile ? "mobile" : "desktop",
+      currentApplication: currentAfter,
+      inspectedApplication: "Line",
+      problemUnchanged: true,
+      horizontalTableScroll: tableOverflow
+    }));
     await context.close();
   }
 

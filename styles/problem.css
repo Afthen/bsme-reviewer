@@ -321,3 +321,90 @@ input[type="number"]::-webkit-inner-spin-button {
   stroke-dasharray: 4 2;
   stroke-linejoin: round;
 }
+
+/* Topic-specific engineering reference tables. */
+.topic-reference-panel {
+  margin: .85rem 0 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: .7rem;
+  background: var(--panel);
+  color: var(--text);
+  overflow: hidden;
+}
+.topic-reference-summary {
+  padding: .65rem .85rem;
+  cursor: pointer;
+  color: var(--text);
+  font-size: .86rem;
+  font-weight: 600;
+}
+.topic-reference-current,
+.topic-reference-note,
+.topic-reference-selection {
+  margin: 0;
+  padding: 0 .85rem .55rem;
+  color: var(--text-muted);
+  font-size: .78rem;
+  line-height: 1.45;
+}
+.topic-reference-note { color: var(--text-dim); }
+.topic-reference-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding: 0 .65rem .55rem;
+}
+.topic-reference-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  font-size: .78rem;
+  line-height: 1.4;
+}
+.topic-reference-table th,
+.topic-reference-table td {
+  padding: .55rem .6rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+.topic-reference-table th {
+  color: var(--text-dim);
+  font-size: .7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.topic-reference-table tbody tr.is-selected {
+  background: color-mix(in srgb, var(--accent) 9%, var(--panel));
+}
+.topic-reference-select {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+.topic-reference-select:hover,
+.topic-reference-select:focus-visible { text-decoration: underline; }
+.topic-reference-select[aria-pressed="true"] { color: var(--accent); }
+.topic-reference-description {
+  display: block;
+  max-width: 24rem;
+  margin-top: .18rem;
+  color: var(--text-dim);
+  font-size: .72rem;
+}
+.topic-reference-selection {
+  padding-top: .2rem;
+  padding-bottom: .75rem;
+  color: var(--text);
+}
+@media (max-width: 600px) {
+  .topic-reference-table-wrap { padding-inline: .35rem; }
+  .topic-reference-table { min-width: 610px; }
+  .topic-reference-table th,
+  .topic-reference-table td { padding: .45rem .45rem; }
+}

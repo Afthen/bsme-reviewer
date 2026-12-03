@@ -6,7 +6,43 @@
 import { SHAFT_RIGIDITY_TORSION_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "../../../../cas/units/index.js";
 
-export function createShaftRigidityTorsionSystem({ sys = "SI" } = {}) {
+// User-supplied application reference data. Source marker [2] is retained as
+// provided; bibliographic details were not supplied. k values are reference
+// metadata only and are not part of the governing equation inventory.
+export const SHAFT_APPLICATION_ALLOWABLE_STRESS_REFERENCE = Object.freeze({
+  main: Object.freeze({
+    id: "main",
+    label: "Main",
+    description: "Main power-transmitting shafts (heavy shock, large bending, keyways)",
+    allowableShearStressPsi: 4000,
+    calculatedK: 80.25,
+    standardK: 80,
+    source: "[2]"
+  }),
+  line: Object.freeze({
+    id: "line",
+    label: "Line",
+    description: "Lineshafts carrying pulleys (moderate bending)",
+    allowableShearStressPsi: 6000,
+    calculatedK: 53.5,
+    standardK: 53.5,
+    source: "[2]"
+  }),
+  short: Object.freeze({
+    id: "short",
+    label: "Short",
+    description: "Small, short shafts / countershafts (minimal bending, bearings close together)",
+    allowableShearStressPsi: 8500,
+    calculatedK: 37.76,
+    standardK: 38,
+    source: "[2]"
+  })
+});
+
+export function createShaftRigidityTorsionSystem({ sys = "SI", application = "main" } = {}) {
+  if (sys !== "SI" && sys !== "US") throw new RangeError(`Unsupported shaft system: ${sys}`);
+  const applicationData = SHAFT_APPLICATION_ALLOWABLE_STRESS_REFERENCE[application];
+  if (!applicationData) throw new RangeError(`Unsupported shaft application: ${application}`);
   const isUS = sys === "US";
 
   let n_op, omega, P, T, G;
@@ -48,7 +84,7 @@ export function createShaftRigidityTorsionSystem({ sys = "SI" } = {}) {
     J_rig = (T * L_tot) / (G_psi * theta_allow);
     d_rig_T = Math.pow((32 * J_rig) / Math.PI, 0.25);
 
-    tau_allow = 8700.0; // psi
+    tau_allow = applicationData.allowableShearStressPsi; // psi; source [2]
     Z_p_str = T / tau_allow;
     d_str_T = Math.cbrt((16 * Z_p_str) / Math.PI);
     n_theta = theta_allow / theta_tot;
@@ -93,7 +129,7 @@ export function createShaftRigidityTorsionSystem({ sys = "SI" } = {}) {
     J_rig = (T_nmm * L_tot) / (G_mpa * theta_allow);
     d_rig_T = Math.pow((32 * J_rig) / Math.PI, 0.25);
 
-    tau_allow = 60.0; // MPa
+    tau_allow = convertUnitValue(applicationData.allowableShearStressPsi, "psi", "MPa"); // source [2]
     Z_p_str = T_nmm / tau_allow; // mm^3
     d_str_T = Math.cbrt((16 * Z_p_str) / Math.PI);
     n_theta = theta_allow / theta_tot;
@@ -120,6 +156,14 @@ export function createShaftRigidityTorsionSystem({ sys = "SI" } = {}) {
     L_1, L_2, L_3, L_tot, d_1, d_2, d_3, J_1, J_2, J_3,
     theta_1, theta_2, theta_3, theta_tot, k_t, J_eq, d_eq,
     theta_allow, J_rig, d_rig_T, tau_allow, Z_p_str, d_str_T, n_theta,
-    _names, _u
+    _names, _u,
+    shaft_application: applicationData.id,
+    shaft_application_name: applicationData.label,
+    shaft_application_description: applicationData.description,
+    _applicationReference: {
+      calculatedK: applicationData.calculatedK,
+      standardK: applicationData.standardK,
+      source: applicationData.source
+    }
   };
 }
