@@ -122,7 +122,11 @@ export function fmtSigFig(n, sigFigs = 6, isLatex = false, opts = {}) {
   const num = typeof n === "number" ? n : Number(n);
   if (isNaN(num)) return "";
 
-  if (opts && opts.scientific && num !== 0) {
+  // The positional decimal cap can erase significant digits for small
+  // intermediate values, and later unit factors can amplify that rounding.
+  // Enforce the shared display floor so rendered derivations stay within the
+  // numeric oracle's precision contract.
+  if ((opts && opts.scientific && num !== 0) || !displayFloorOk(num)) {
     return formatScientific(num, sigFigs, isLatex);
   }
 
