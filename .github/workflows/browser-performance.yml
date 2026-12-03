@@ -96,5 +96,6 @@ jobs:
             browser-performance.json
             browser-performance.log
             browser-artifacts/*.png
+            ios-interface-artifacts/*.png
           if-no-files-found: warn
           retention-days: 30
