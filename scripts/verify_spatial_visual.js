@@ -104,6 +104,14 @@ try{
           fill:getComputedStyle(p).fill,
           stroke:getComputedStyle(p).stroke
         }));
+        const equipment=[...figure.querySelectorAll("polygon.spatial-equipment")];
+        const componentLabelAbove=(label,shape)=>{
+          if(!label||!shape)return false;
+          return label.getBoundingClientRect().bottom <= shape.getBoundingClientRect().top + 1;
+        };
+        const windEquipmentLabelsClear =
+          componentLabelAbove(figure.querySelector('[data-spatial-label="nacelle-name"]'),equipment[0]) &&
+          componentLabelAbove(figure.querySelector('[data-spatial-label="generator-name"]'),equipment[1]);
         const windFlows=[...figure.querySelectorAll("line.spatial-flow-wind")];
         const rotorDrive=figure.querySelector("line.spatial-rotor-drive-shaft");
         const mechanicalTransfer=figure.querySelector("line.spatial-mechanical-transfer");
@@ -114,6 +122,7 @@ try{
           bevelPolygons,
           windFlowCount:windFlows.length,
           windFlowsHaveArrowheads:windFlows.length===3&&windFlows.every(line=>line.getAttribute("marker-end")?.startsWith("url(#")),
+          windEquipmentLabelsClear,
           rotorDriveConnected:Boolean(rotorDrive),
           rotorDriveHorizontal:isHorizontal(rotorDrive),
           mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),
@@ -136,7 +145,7 @@ try{
         report.bevelPolygons.some(p=>p.fill==="rgba(0, 0, 0, 0)"||p.stroke==="none"||p.fill==="rgb(0, 0, 0)")
       ))throw new Error(viewport.name+"/bevel-gears: pitch-cone polygons are not visibly styled "+JSON.stringify(report.bevelPolygons));
       if(scenario.name==="wind"&&(
-        report.windFlowCount!==3||!report.windFlowsHaveArrowheads||!report.rotorDriveConnected||
+        report.windFlowCount!==3||!report.windFlowsHaveArrowheads||!report.windEquipmentLabelsClear||!report.rotorDriveConnected||
         !report.rotorDriveHorizontal||!report.mechanicalTransferHorizontal||!report.electricalExportHorizontal
       ))throw new Error(viewport.name+"/wind: generated diagram has incomplete flow/shaft topology "+JSON.stringify(report));
       if(!report.title||!report.statement)throw new Error(viewport.name+"/"+scenario.name+": generated problem content is missing.");
