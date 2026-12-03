@@ -59,7 +59,7 @@ function buildUnitFrameConversion(rawVal, fromUnit, toUnit, dimension = null) {
   const toOff = getUnitOffset(toUnit, dimension);
   const absFrom = getAbsoluteCompanionUnit(fromUnit);
   const absTo = getAbsoluteCompanionUnit(toUnit);
-  const formattedRaw = fmtSigFig(rawVal, 6, true);
+  const formattedRaw = fmtSigFig(rawVal, 6, true, typeof rawVal === "number" && rawVal !== 0 && !displayFloorOk(rawVal) ? { scientific: true } : {});
   let scaleConv = { tex: "", scalars: [] };
   if (absFrom !== absTo) {
     const fromAtoms = parseUnitToSemanticAST(absFrom, dimension);
@@ -655,7 +655,7 @@ export function buildAlignedDerivationWithAnalysis(
   const tDim = targetMeta.dimension;
   const rowFrameBag = rowTargetUnit && getUnitAtomBag(rowTargetUnit, tDim);
   const targetFrameBag = targetUnit && getUnitAtomBag(targetUnit, tDim);
-  const needsPostConv = Number.isFinite(val)
+  const requiredTargetScaleApplied = !!(requiredUnits && typeof requiredUnits === "object"\n    && Number.isFinite(unitAnalysis?.numericConversionFactor)\n    && Math.abs(unitAnalysis.numericConversionFactor - 1) > 1e-12);\n  const needsPostConv = !requiredTargetScaleApplied && Number.isFinite(val)
     && rowTargetUnit && targetUnit && rowTargetUnit !== targetUnit
     && rowFrameBag && targetFrameBag
     && !rowFrameBag.isUnknown && !targetFrameBag.isUnknown
