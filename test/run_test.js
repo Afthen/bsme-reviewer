@@ -914,7 +914,7 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     assert.ok(result.tex.includes("1{,}000"), `Expected explicit klbf -> lbf post-conversion: ${result.tex}`);
     assert.ok(result.conversionScalars.some(value => Math.abs(value - 1000) < 1e-9),
       `Post-conversion scale must participate in the canonical-scalar audit: ${result.conversionScalars}`);
-    assertDerivationMatchesAnswer(result.tex, 28945.6, "lbf", db, [step], S, [], {});
+    assertDerivationMatchesAnswer(result.tex, 28945.6, "lbf", db, "lbf", result.hasPostConversion);
   });
 
   test("Regression: composite RHS unit frame converts klbf/in^2 to boxed psi", () => {
@@ -942,7 +942,7 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     validateDerivationLatex(result.tex);
     assert.ok(result.conversionScalars.some(value => Math.abs(value - 1000) < 1e-9),
       `Expected canonical ksi -> psi result-frame conversion: ${result.conversionScalars}`);
-    assertDerivationMatchesAnswer(result.tex, 500, "psi", db, [step], S, [], {});
+    assertDerivationMatchesAnswer(result.tex, 500, "psi", db, "psi", result.hasPostConversion);
   });
 
   test("Regression: targetLabel renders KaTeX-delimited units for step headers", () => {
@@ -1727,40 +1727,52 @@ describe("MCQ Mode, Registry, Adaptive Grid & ZIP Unpacker", () => {
 });
 
 describe("LaTeX conversion-chain oracle invariants", () => {
-  test("accepts a unit-scaled conversion row that preserves the formula result", () => {
-    const derivation = String.raw`$$\begin{aligned}
-x &= a + b \\
-&= 10 \\
-&= 5 \times 2 \\
-x &= \boxed{10}
-\end{aligned}$$`;
+  test("accepts a unit-scaled conversion row that uses the formula result as its input", () => {
+    const derivation = String.raw\`$$\\begin{aligned}
+x &= a + b \\\\
+&= 10 \\\\
+&= 10 \\times 1000 \\\\
+x &= \\boxed{10000}
+\\end{aligned}$$\`;
     assert.doesNotThrow(() => assertDerivationMatchesAnswer(
-      derivation, 10, "oracle-valid-linear-conversion-chain"
+      derivation, 10000, "oracle-valid-linear-conversion-chain", {}, null, true
     ));
   });
 
   test("accepts an affine conversion row whose input is the formula result", () => {
-    const derivation = String.raw`$$\begin{aligned}
-x &= a + b \\
-&= 20 \\
-&= (20 + 273.15) \times 1.8 \\
-x &= \boxed{527.67}
-\end{aligned}$$`;
+    const derivation = String.raw\`$$\\begin{aligned}
+x &= a + b \\\\
+&= 20 \\\\
+&= (20 + 273.15) \\times 1.8 \\\\
+x &= \\boxed{527.67}
+\\end{aligned}$$\`;
     assert.doesNotThrow(() => assertDerivationMatchesAnswer(
-      derivation, 527.67, "oracle-valid-affine-conversion-chain"
+      derivation, 527.67, "oracle-valid-affine-conversion-chain", {}, null, true
     ));
   });
 
   test("rejects a broken intermediate conversion even when the final box matches", () => {
-    const derivation = String.raw`$$\begin{aligned}
-x &= a + b \\
-&= 5 \\
-&= 4 \times 3 \\
-x &= \boxed{12}
-\end{aligned}$$`;
+    const derivation = String.raw\`$$\\begin{aligned}
+x &= a + b \\\\
+&= 5 \\\\
+&= 4 \\times 3 \\\\
+x &= \\boxed{12}
+\\end{aligned}$$\`;
     assert.throws(
-      () => assertDerivationMatchesAnswer(derivation, 12, "oracle-corrupted-conversion-input"),
-      /Formula row evaluated to 5, but conversion row input is 4 and evaluates to 12/
+      () => assertDerivationMatchesAnswer(derivation, 12, "oracle-corrupted-conversion-input", {}, null, true),
+      /Formula row evaluated to 5, but post-conversion row input is 4/
     );
+  });
+
+  test("does not treat preparation rows as result-frame conversions", () => {
+    const derivation = String.raw\`$$\\begin{aligned}
+T_1 &= 20 + 273.15 = 293.15 \\, K \\\\
+x &= a + b \\\\
+&= 5 + 5 \\\\
+x &= \\boxed{10}
+\\end{aligned}$$\`;
+    assert.doesNotThrow(() => assertDerivationMatchesAnswer(
+      derivation, 10, "oracle-preparation-without-post-conversion", {}, null, false
+    ));
   });
 });

@@ -166,7 +166,7 @@ export function checkStep({
   }
 
   try {
-    assertDerivationMatchesAnswer(deriv, step.expectedVal, where, varsDb, tUnit);
+    assertDerivationMatchesAnswer(deriv, step.expectedVal, where, varsDb, tUnit, derivMeta.hasPostConversion);
   } catch (e) {
     failures.push({
       layer: "derivation-numeric",

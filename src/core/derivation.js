@@ -667,6 +667,7 @@ export function buildAlignedDerivationWithAnalysis(
     tex: `$$\\begin{aligned}\n  ${rows.join(" \\\\[6pt]\n  ")}\n\\end{aligned}$$`,
     unitAnalysis,
     conversionScalars: allScalars,
-    hasPrepOrFactor: prepLines.length > 0 || Object.keys(factoredInfo).length > 0 || needsPostConv
+    hasPrepOrFactor: prepLines.length > 0 || Object.keys(factoredInfo).length > 0 || needsPostConv,
+    hasPostConversion: needsPostConv
   };
 }
