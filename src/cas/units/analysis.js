@@ -358,11 +358,17 @@ export function solveUnitAlgebra(
     if (!node) return true;
     if (node.type === "group") return supportsUnitFrameInference(node.expr);
     if (node.type === "call") return false;
+    if (node.type === "id") {
+      const cKey = resolveCanonicalKey(node.name, varsDb);
+      const meta = varsDb[cKey] || varsDb[node.name] || {};
+      const unit = S._u?.[cKey] || S._u?.[node.name] || meta.unit || "";
+      return !unit || getUnitKind(unit, meta.dimension) !== "point";
+    }
     if (node.type === "binary") {
       if (node.op === "^" && node.right?.type !== "num") return false;
       return supportsUnitFrameInference(node.left) && supportsUnitFrameInference(node.right);
     }
-    return node.type === "id" || node.type === "num";
+    return node.type === "num";
   }
 
   function unitForExpression(exprNode) {
