@@ -6,9 +6,6 @@
 import { createSpatialModel } from "../../../../core/spatial_model.js";
 
 export function createPowerplantEnergyBalanceSpatialModel(system = {}) {
-  const value = (key, name) => Number.isFinite(system[key])
-    ? `${name} · ${system[key].toFixed(2)} ${system._u?.[key] || ""}`.trim()
-    : name;
   const points = [
     {id:"fuel-in",type:"point",x:0,y:3.5},
     {id:"plant-left-top",type:"point",x:5,y:6},
@@ -24,8 +21,7 @@ export function createPowerplantEnergyBalanceSpatialModel(system = {}) {
     {id:"cond-label",type:"point",x:15,y:3.8},
     {id:"stack-label",type:"point",x:15,y:2.2},
     {id:"other-label",type:"point",x:15,y:0.5},
-    {id:"plant-center",type:"point",x:7.5,y:3.0},
-    {id:"aux-note",type:"point",x:7.5,y:0}
+    {id:"plant-center",type:"point",x:7.5,y:3.5},
   ];
   return createSpatialModel({
     id:"powerplant-energy-balance-boundary",
@@ -40,13 +36,12 @@ export function createPowerplantEnergyBalanceSpatialModel(system = {}) {
       {id:"condenser-flow",type:"arrow",from:"plant-right-bottom",to:"condenser-out",className:"spatial-flow-water"},
       {id:"stack-flow",type:"arrow",from:"plant-right-bottom",to:"stack-out",className:"spatial-flow-gas"},
       {id:"other-flow",type:"arrow",from:"plant-right-bottom",to:"other-out",className:"spatial-flow-gas"},
-      {id:"fuel-name",type:"label",at:"fuel-label",offset:[-0.2,0.9],text:value("Q_f","Fuel energy input"),anchor:"start"},
-      {id:"gross-name",type:"label",at:"gross-label",offset:[0,-0.35],text:value("P_gross","Gross generation"),anchor:"end"},
-      {id:"condenser-name",type:"label",at:"cond-label",offset:[0,0.35],text:value("Q_cond","Condenser rejection"),anchor:"end"},
-      {id:"stack-name",type:"label",at:"stack-label",offset:[0,-0.35],text:value("Q_stack","Stack loss"),anchor:"end"},
-      {id:"other-name",type:"label",at:"other-label",offset:[0,-0.35],text:value("Q_other","Other losses"),anchor:"end"},
-      {id:"plant-name",type:"label",at:"plant-center",offset:[0,0],text:"Plant control volume",anchor:"middle",fontSize:10},
-      {id:"auxiliary-note",type:"label",at:"aux-note",offset:[0,0],text:value("P_aux","Aux") + " · " + value("P_net","Net"),anchor:"middle",fontSize:12}
+      {id:"fuel-name",type:"label",at:"fuel-label",offset:[-0.2,0.9],text:"Fuel",anchor:"start"},
+      {id:"gross-name",type:"label",at:"gross-label",offset:[0,-0.35],text:"Gross",anchor:"end"},
+      {id:"condenser-name",type:"label",at:"cond-label",offset:[0,0.35],text:"Condenser",anchor:"end"},
+      {id:"stack-name",type:"label",at:"stack-label",offset:[0,-0.35],text:"Stack",anchor:"end"},
+      {id:"other-name",type:"label",at:"other-label",offset:[0,-0.35],text:"Other",anchor:"end"},
+      {id:"plant-name",type:"label",at:"plant-center",offset:[0,0],text:"Plant",anchor:"middle",fontSize:12},
     ],
     note:"Boundary invariant: Q_f = P_gross + Q_cond + Q_stack + Q_other. Auxiliary power is not added again as a boundary loss; P_net = P_gross − P_aux."
   });
