@@ -85,7 +85,7 @@ function buildUnitFrameConversion(rawVal, fromUnit, toUnit, dimension = null) {
   const absFromTex = hasScale
     ? unitToCancelledTex(absFrom, false, dimension, "whole")
     : unitToTex(absFrom, false, dimension);
-  const lead = fromOff ? `(${formattedRaw} + ${fromOff}) \\\\, ${absFromTex}` : `${formattedRaw} \\\\, ${absFromTex}`;
+  const lead = fromOff ? `(${formattedRaw} + ${fromOff}) \\, ${absFromTex}` : `${formattedRaw} \\, ${absFromTex}`;
   const tail = toOff ? ` - ${toOff}` : "";
   return { tex: `${lead}${scaleConv.tex}${tail}`, scalars: scaleConv.scalars || [] };
 }
