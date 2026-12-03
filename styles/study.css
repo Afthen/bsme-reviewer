@@ -719,6 +719,4 @@
 .study-home-prompt h1,
 .study-home-prompt p { margin: 0; }
 .study-home-prompt p { color: var(--text-muted, #777); line-height: 1.55; }
-@media (max-width: 600px) {
-  #study-activity-selector .study-topic-tags { grid-template-columns: 1fr; }
-}
+/* Keep the four independent modes compact on phones as well as desktop. */

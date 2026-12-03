@@ -119,6 +119,10 @@ export const PREVIEW_STORAGE_ISOLATION_SCRIPT = String.raw`(() => {
       throw new Error("Development preview IndexedDB isolation did not activate.");
     }
   }
+
+  // The preview entry loader checks this sentinel before importing app.js.
+  // Any failure above therefore blocks the app rather than sharing production data.
+  window.__BSME_PREVIEW_STORAGE_ISOLATED = true;
 })();`;
 
 function requireCommitSha(value, label) {
@@ -216,6 +220,29 @@ export async function assemblePagesPreview({
     openingBody,
     match => match + "\n" + buildPreviewBanner(productionSha, developmentSha)
   );
+
+  const appEntryPattern = /<script\b(?=[^>]*\bsrc=(["'])app\.js\1)[^>]*>\s*<\/script>/i;
+  if (!appEntryPattern.test(html)) {
+    throw new Error("Development index.html must contain its app.js module entry point.");
+  }
+  const guardedAppEntry = \`<script type="module" id="bsme-preview-app-loader">
+const showBlocked = error => {
+  console.error(error);
+  const banner = document.getElementById("bsme-development-preview-banner");
+  const message = document.createElement("section");
+  message.setAttribute("role", "alert");
+  message.style.cssText = "max-width:48rem;margin:3rem auto;padding:1.5rem;border:1px solid #b42318;border-radius:0.75rem;font:16px/1.5 system-ui,sans-serif;color:#7a271a;background:#fef3f2";
+  message.textContent = "The development preview could not start safely, so the app has been blocked. Production learner data remains isolated. Check the browser console for details.";
+  document.body.replaceChildren(...(banner ? [banner] : []), message);
+};
+if (window.__BSME_PREVIEW_STORAGE_ISOLATED !== true) {
+  showBlocked(new Error("Preview storage isolation was not enabled."));
+} else {
+  import("./app.js").catch(showBlocked);
+}
+</script>\`;
+
+  html = html.replace(appEntryPattern, guardedAppEntry);
 
   const titlePattern = /<title>([\s\S]*?)<\/title>/i;
   if (!titlePattern.test(html)) throw new Error("Development index.html is missing its title element.");
