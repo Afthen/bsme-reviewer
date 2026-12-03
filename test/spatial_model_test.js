@@ -588,6 +588,10 @@ test("wind-turbine schematic connects rotor, drivetrain, generator, and electric
     assert.equal(centerline("drivetrain-output"), centerline("generator-shaft-input"));
     assert.equal(centerline("generator-shaft-output"), centerline("grid"));
 
+    // Component names sit above, rather than across, their equipment glyphs.
+    assert.ok(points.get("nacelle-label").y > points.get("nacelle-left-top").y);
+    assert.ok(points.get("generator-label").y > points.get("generator-left-top").y);
+
     assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
   }
 });
