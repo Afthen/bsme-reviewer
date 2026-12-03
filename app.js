@@ -1166,7 +1166,10 @@ function setupHeaderActions() {
         const mcqCount = parsed.version === 4
           ? Object.keys(parsed.mcqMastery || {}).length
           : Object.values(parsed.mcqReplicas).reduce((sum, shard) => sum + Object.keys(shard.questions || {}).length, 0);
-        summary.textContent = `${file.name} · ${formulaCount} formula mastery records · ${mcqCount} MCQ records. Your current progress will be kept and merged with this file.`;
+        const factorFlagCount = parsed.unitConversionFlags
+          ? Object.values(parsed.unitConversionFlags.flags || {}).filter(flag => flag.active).length
+          : 0;
+        summary.textContent = `${file.name} · ${formulaCount} formula mastery records · ${mcqCount} MCQ records · ${factorFlagCount} flagged conversion factors. Your current progress will be kept and merged with this file.`;
         dialog.showModal();
         mergeBtn.focus();
       };
