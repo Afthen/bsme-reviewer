@@ -14,7 +14,7 @@ import {
   loadStudySetupSelection,
   saveStudySetupSelection
 } from "../src/core/study_preferences.js";
-import { STUDY_RECIPES, STUDY_ROUND_OPTIONS } from "../src/core/study_session.js";
+import { STUDY_RECIPES, STUDY_ROUND_OPTIONS, STUDY_ACTIVITY_TYPES } from "../src/core/study_session.js";
 
 function createStorage(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -122,4 +122,9 @@ test("Study Modes persistence fails safely when storage throws or is unavailable
   assert.deepEqual(loadStudyActivityTypes(failingStorage), DEFAULT_STUDY_ACTIVITY_TYPES);
   assert.equal(saveStudyActivityTypes(["problem"], failingStorage).success, false);
   assert.equal(saveStudyActivityTypes(["problem"], null).reason, "storage_unavailable");
+});
+
+
+test("Study Modes derive their canonical option inventory and default order from the activity engine", () => {
+  assert.deepEqual(DEFAULT_STUDY_ACTIVITY_TYPES, STUDY_ACTIVITY_TYPES);
 });

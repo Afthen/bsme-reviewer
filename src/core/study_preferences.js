@@ -1,8 +1,7 @@
-import { STUDY_RECIPES, STUDY_ROUND_OPTIONS } from "./study_session.js";
+import { STUDY_RECIPES, STUDY_ROUND_OPTIONS, STUDY_ACTIVITY_TYPES } from "./study_session.js";
 
 export const APP_MODE_STORAGE_KEY = "bsme.appMode";
 export const STUDY_SETUP_STORAGE_KEY = "bsme.studySetup.v1";
-export const STUDY_ACTIVITY_TYPES = Object.freeze(["problem", "equation-selection", "unit-conversion", "mcq"]);
 export const STUDY_ACTIVITY_STORAGE_KEY = "bsme.studyActivityTypes.v1";
 export const DEFAULT_STUDY_ACTIVITY_TYPES = Object.freeze([...STUDY_ACTIVITY_TYPES]);
 export const APP_MODES = Object.freeze(["study", "problems", "mcq"]);
