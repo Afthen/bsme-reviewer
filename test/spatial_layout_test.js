@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   SpatialLayoutError,
+  createDeclaredSchematicStrategy,
   createHierarchicalDagStrategy,
   createPhysicalPreservationStrategy,
   resolveSpatialLayout
@@ -253,4 +254,52 @@ test("rejects a strategy that changes or drops semantic edges", () => {
     }
   };
   expectCode(() => resolveSpatialLayout(projection, { strategies: [strategy] }), "topology-changed");
+});
+
+test("declared schematic strategy preserves cyclic feedback topology, node geometry, and explicit routes", () => {
+  const projection = {
+    schemaVersion: 1,
+    id: "control-feedback-loop",
+    validation: { status: "valid", validatorId: "control-engineering.feedback", version: "1" },
+    representation: { id: "control.feedback-loop", semanticClass: "schematic-topology" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "diagram-unit" },
+    nodes: [
+      { id: "summing", geometry: { kind: "circle", center: { x: 100, y: 100 }, radius: 20 }, bounds: { x: 80, y: 80, width: 40, height: 40 } },
+      { id: "plant", geometry: { kind: "rectangle", x: 220, y: 80, width: 100, height: 40 }, bounds: { x: 220, y: 80, width: 100, height: 40 } },
+      { id: "sensor", geometry: { kind: "rectangle", x: 220, y: 220, width: 100, height: 40 }, bounds: { x: 220, y: 220, width: 100, height: 40 } }
+    ],
+    edges: [
+      { id: "forward-a", from: "summing", to: "plant", directed: true, route: [{ x: 120, y: 100 }, { x: 170, y: 100 }, { x: 220, y: 100 }] },
+      { id: "forward-b", from: "plant", to: "sensor", directed: true, route: [{ x: 270, y: 120 }, { x: 270, y: 220 }] },
+      { id: "feedback", from: "sensor", to: "summing", directed: true, route: [{ x: 220, y: 240 }, { x: 100, y: 240 }, { x: 100, y: 120 }] }
+    ]
+  };
+  const strategy = createDeclaredSchematicStrategy();
+  const layout = resolveSpatialLayout(projection, {
+    strategies: [strategy],
+    requiredFeatures: ["cyclic-topology", "routes-every-edge"]
+  });
+  assert.equal(layout.strategy.id, "spatial.schematic.preserve-declared-geometry");
+  assert.deepEqual(layout.placements.map(item => item.geometry), projection.nodes.map(item => item.geometry));
+  assert.deepEqual(layout.routes.map(route => route.points), projection.edges.map(edge => edge.route));
+  assert.equal(layout.routes.length, 3);
+  assert.deepEqual(layout.edges, projection.edges);
+  assert.deepEqual(resolveSpatialLayout(projection, { strategies: [strategy] }), layout);
+});
+
+test("declared schematic strategy rejects missing routes instead of silently laying out cyclic edges", () => {
+  const projection = {
+    schemaVersion: 1,
+    id: "missing-feedback-route",
+    validation: { status: "valid", validatorId: "control-engineering.feedback", version: "1" },
+    representation: { id: "control.feedback-loop", semanticClass: "schematic-topology" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "diagram-unit" },
+    nodes: [
+      { id: "a", geometry: { kind: "rectangle", x: 0, y: 0, width: 20, height: 20 }, bounds: { x: 0, y: 0, width: 20, height: 20 } },
+      { id: "b", geometry: { kind: "rectangle", x: 80, y: 0, width: 20, height: 20 }, bounds: { x: 80, y: 0, width: 20, height: 20 } }
+    ],
+    edges: [{ id: "a-b", from: "a", to: "b", directed: true }]
+  };
+  expectCode(() => resolveSpatialLayout(projection, { strategies: [createDeclaredSchematicStrategy()] }),
+    "missing-schematic-route");
 });
