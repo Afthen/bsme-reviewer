@@ -33,7 +33,7 @@ test("process view derives its projection and deterministic layout from a typed 
   assert.deepEqual(first.projection, second.projection);
   assert.deepEqual(first.layout, second.layout);
   assert.deepEqual(first.projection.nodes.map(node => node.id), ["fuel", "boiler", "steam"]);
-  assert.deepEqual(first.projection.edges.map(edge => [edge.from, edge.to]), [["fuel", "boiler"], ["boiler", "steam"]]);
+  assert.deepEqual(first.projection.edges.map(edge => [edge.from, edge.to]), [["boiler", "steam"], ["fuel", "boiler"]]);
   assert.deepEqual(first.resolvedComposition.instances.map(item => item.path.join("/")), ["root/boiler", "root/fuel", "root/steam"]);
   assert.equal(first.layout.routes.length, 2);
   assert.equal(first.layout.placements.length, 3);
@@ -61,7 +61,12 @@ test("process view rejects invalid domain records and unresolved or incompatible
 test("process view rejects cycles instead of presenting an arbitrary hierarchy", () => {
   const cyclic = [
     ...connections,
-    { id: "steam-return", from: { instanceId: "steam", portId: "in" }, to: { instanceId: "fuel", portId: "out" } }
+    { id: "steam-return", from: { instanceId: "steam", portId: "out" }, to: { instanceId: "fuel", portId: "in" } }
   ];
-  assert.throws(() => make(components, cyclic), error => error.code === "invalid-port-cardinality" || error.code === "unsupported-cycle" || error.code === "invalid-connection-direction");
+  const cyclicComponents = components.map(node => node.id === "fuel"
+    ? { ...node, ports: [...node.ports, { id: "in", typeId: "fuel.mass-flow", direction: "in" }] }
+    : node.id === "steam"
+      ? { ...node, ports: [...node.ports, { id: "out", typeId: "steam.mass-flow", direction: "out" }] }
+      : node);
+  assert.throws(() => make(cyclicComponents, cyclic), error => error.code === "unsupported-cycle");
 });

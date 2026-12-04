@@ -215,7 +215,7 @@ export function createProcessFlowSpatialView({
     representation: { id: representationId, semanticClass: "schematic-topology" },
     frame: { ...FRAME, yDirection: "down" },
     nodes: resolvedNodes,
-    edges: resolvedComposition.connections.map(connection => ({
+    edges: composition.definitions.find(definition => definition.id === rootDefinitionId).connections.map(connection => ({
       id: connection.id,
       from: connection.from.instanceId,
       to: connection.to.instanceId,
