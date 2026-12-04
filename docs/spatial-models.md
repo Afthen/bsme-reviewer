@@ -1,5 +1,7 @@
 # Spatial Models
 
+The next-generation recursive composition contract is specified separately in [Spatial Composition](spatial-composition.md). It is a renderer-independent Phase 1 prototype and does not replace the current production 2D model described below.
+
 ## Purpose
 
 Engineering diagrams must communicate the same physical relationships as the generated problem. The diagram is a projection of the physical state, not an independent illustration.
