@@ -204,15 +204,20 @@ body > header {
 
 .app-sidebar-toggle:hover { background: var(--ios-fill-secondary); }
 .theme-toggle {
-  min-height: 36px;
-  padding: 7px 13px;
+  display: inline-grid;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  place-items: center;
+  padding: 0;
+  overflow: hidden;
   border: 0;
-  border-radius: 18px;
+  border-radius: 50%;
   background: var(--ios-fill-tertiary);
   color: var(--ios-blue);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 0;
 }
+.theme-toggle::before { content: "◐"; font-size: 18px; line-height: 1; }
 .theme-toggle:hover { background: var(--ios-fill-secondary); color: var(--ios-blue); }
 
 .workspace {
@@ -655,8 +660,6 @@ button, select, input, textarea { touch-action: manipulation; }
   .header-left { flex: 1; }
   .app-brand { display: inline; font-size: 17px; }
   .header-actions { justify-content: flex-end; }
-  .theme-toggle { width: 38px; min-width: 38px; padding: 0; overflow: hidden; font-size: 0; }
-  .theme-toggle::before { content: "◐"; font-size: 18px; }
   .workspace { height: calc(100dvh - 52px - env(safe-area-inset-top)); overflow: auto; }
   main { min-height: 100%; padding: 18px 14px max(28px, env(safe-area-inset-bottom)); }
   .workspace > aside, aside {
