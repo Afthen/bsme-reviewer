@@ -63,7 +63,7 @@ Coordinates and dimensions represent a declared physical frame and unit. Preserv
 - Declared handedness and frame relationships.
 - Physical exclusion/overlap rules where they are part of the domain.
 
-Viewport scaling is a presentation transform and must be uniform. A renderer may translate the whole view into a viewport but may not independently scale axes or change relative placement. A component may be moved only through a transform that is explicitly permitted by the physical model (for example, a rigid-body pose variable); a layout preference cannot choose a different physical pose.
+Viewport scaling is a presentation transform and must be uniform; it does not change the geometry's stored dimensions. A renderer may translate the whole view into a viewport but may not independently scale axes or change relative placement. For physical components, instance transforms are rigid-body pose changes only when the domain model explicitly permits those degrees of freedom. Generic composition scale must be 1 for physical geometry; dimensions change through typed domain parameters and recomputed geometry, not by scaling a component after the fact. Reflection is permitted only when the domain explicitly declares the mirrored configuration physically valid. A layout preference cannot choose a different physical pose.
 
 The first physical vertical slice is the external spur-gear pitch mesh. Its semantic truth is the generated gear system; the view preserves pitch radii, common tangent pitch point, and center distance. Independent checks use (r_1=D_{P1}/2), (r_2=D_{P2}/2), and (C=r_1+r_2), with the source system's declared length units normalized at the domain boundary. The tooth profile is intentionally outside this slice.
 
@@ -184,7 +184,9 @@ All stages return a successful result or structured diagnostics. Exceptions may 
 
 Minimum diagnostic envelope:
 
-`{ code, severity, stage, path, owner, message, details }`
+`{ code, outcome, severity, stage, path, owner, message, details }`
+
+`outcome` distinguishes `invalid`, `unsupported`, `underdetermined`, `infeasible`, and `warning` results; `severity` remains one of `error`, `warning`, or `info`. This avoids overloading severity to describe the mathematical state.
 
 - `code`: stable machine-readable identifier; never derive it from prose.
 - `severity`: `error`, `warning`, or `info`.
@@ -203,8 +205,9 @@ Minimum code families (domain packages may add namespaced codes without central 
 | `domain.unit-mismatch` | error | Incompatible declared units/dimensions |
 | `domain.quantity-kind-mismatch` | error | Same dimension but semantically incompatible quantity kinds |
 | `constraint.contradiction` | error | Hard constraints force incompatible values |
-| `constraint.underdetermined` | error/unresolved | Required degrees of freedom remain undetermined |
-| `constraint.overconstrained` | error | Constraints are inconsistent or redundantly incompatible |
+| `constraint.underdetermined` | error | Required degrees of freedom remain undetermined; outcome is `underdetermined` |
+| `constraint.overconstrained` | error | The hard constraint set has no feasible solution because its requirements conflict |
+| `constraint.redundant` | info | A consistent constraint is redundant; report only when the strategy can prove it |
 | `constraint.unsupported` | error | Requested constraint is outside strategy capability |
 | `solver.non-finite` | error | Operation produces NaN or infinity |
 | `solver.non-convergent` | error | Declared numerical method does not converge within its contract |
