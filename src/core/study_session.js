@@ -7,7 +7,6 @@
 
 export const STUDY_SESSION_VERSION = 1;
 export const STUDY_SESSION_STORAGE_KEY = "bsme.studySession.v1";
-export const STUDY_ROUND_OPTIONS = Object.freeze([1, 2, 3, 5, 8]);
 
 export const STUDY_ACTIVITY_TYPES = Object.freeze([
   "problem",
