@@ -153,7 +153,7 @@ button:disabled, input:disabled, select:disabled, textarea:disabled {
 }
 ::selection { color: #ffffff; background: var(--mastery-accent); }
 
-/* GitHub global app header. It scrolls with the page rather than behaving as a fixed iOS bar. */
+/* GitHub global app header. */
 body > header {
   position: relative;
   z-index: 30;
@@ -369,7 +369,7 @@ input[type="range"] { padding: 0; }
   min-width: 220px;
   padding: 8px 13px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 6px;
   background: var(--bgColor-muted);
   color: var(--fgColor-accent);
   font-size: 14px;
@@ -382,7 +382,7 @@ input[type="range"] { padding: 0; }
 .dropdown-menu {
   padding: 7px 0;
   border: 1px solid var(--borderColor-default);
-  border-radius: 14px;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--bgColor-default) 92%, transparent);
   box-shadow: var(--shadow-popover);
   backdrop-filter: none;
@@ -448,12 +448,12 @@ input[type="range"] { padding: 0; }
 .step-ans-input.state-correct { border-color: var(--success-emphasis); background: color-mix(in srgb, var(--success-emphasis) 9%, var(--bgColor-default)); }
 .step-ans-input.state-wrong { border-color: var(--danger-fg); background: color-mix(in srgb, var(--danger-fg) 8%, var(--bgColor-default)); }
 .distractor-banner, .answer-feedback, .conversion-factor-feedback {
-  border-radius: 11px;
+  border-radius: 6px;
 }
 
 .study-session-bar {
   padding: 12px 15px;
-  border-radius: 13px;
+  border-radius: 6px;
 }
 .study-session-progress { color: var(--fgColor-muted); }
 
@@ -463,7 +463,7 @@ input[type="range"] { padding: 0; }
   min-height: 40px;
   padding-top: 5px;
   padding-bottom: 5px;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 .topic-mastery-row:hover { background: var(--bgColor-muted); }
 .topic-mastery-label { color: var(--fgColor-default); font-size: 13px; }
@@ -493,14 +493,14 @@ input[type="range"] { padding: 0; }
   gap: 2px;
   padding: 3px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 6px;
   background: var(--neutral-muted);
 }
 .mcq-seg-btn, .mode-switch-btn {
   min-height: 30px;
   padding: 5px 12px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 6px;
   background: transparent;
   color: var(--fgColor-muted);
   font-size: 13px;
@@ -513,7 +513,7 @@ input[type="range"] { padding: 0; }
 }
 .mcq-mode-card, .mcq-option-btn, .mcq-exam-item {
   border: 1px solid var(--borderColor-default);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--bgColor-default);
   color: var(--fgColor-default);
 }
@@ -525,7 +525,7 @@ input[type="range"] { padding: 0; }
 }
 .mcq-count-pill {
   border: 1px solid var(--borderColor-default);
-  border-radius: 18px;
+  border-radius: 6px;
   background: var(--bgColor-muted);
   color: var(--fgColor-default);
 }
@@ -543,12 +543,12 @@ input[type="range"] { padding: 0; }
 .mcq-option-btn:hover:not(:disabled) { background: var(--bgColor-muted); }
 .mcq-option-btn.correct { border-color: var(--success-emphasis); background: var(--success-surface); color: var(--fgColor-default); }
 .mcq-option-btn.wrong { border-color: var(--danger-fg); background: var(--danger-surface); color: var(--fgColor-default); }
-.mcq-timer-pill { border-radius: 18px; background: var(--bgColor-muted); color: var(--fgColor-default); }
+.mcq-timer-pill { border-radius: 6px; background: var(--bgColor-muted); color: var(--fgColor-default); }
 
 /* Equation identification and unit conversion. */
 .equation-selection-option, .equation-selection-choice {
   min-height: 46px;
-  border-radius: 11px;
+  border-radius: 6px;
   background: var(--bgColor-default);
   color: var(--fgColor-default);
   text-align: left;
@@ -557,23 +557,23 @@ input[type="range"] { padding: 0; }
   border-color: var(--success-emphasis);
   background: var(--success-surface);
 }
-.equation-selection-step { border-color: color-mix(in srgb, var(--success-emphasis) 50%, var(--borderColor-default)); border-radius: 12px; }
-.equation-selection-variable { border-color: var(--borderColor-default); border-radius: 7px; background: var(--bgColor-muted); }
+.equation-selection-step { border-color: color-mix(in srgb, var(--success-emphasis) 50%, var(--borderColor-default)); border-radius: 6px; }
+.equation-selection-variable { border-color: var(--borderColor-default); border-radius: 6px; background: var(--bgColor-muted); }
 .unit-conversion-prompt {
   padding: 22px 16px;
-  border-radius: 14px;
+  border-radius: 6px;
   font-size: clamp(24px, 4vw, 34px);
 }
-.unit-conversion-solution { border-radius: 13px; background: var(--bgColor-muted); }
-.uc-card, .uc-wrap { border-radius: 16px; }
-.uc-slot { border-radius: 8px; }
+.unit-conversion-solution { border-radius: 6px; background: var(--bgColor-muted); }
+.uc-card, .uc-wrap { border-radius: 6px; }
+.uc-slot { border-radius: 6px; }
 .ud-root { -webkit-tap-highlight-color: transparent; }
 
 /* Carousel and floating reference popovers. */
 .carousel-container { gap: 16px; }
 .carousel-card {
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 6px;
   box-shadow: var(--shadow-floating);
 }
 .carousel-card-header, .carousel-footer {
@@ -592,18 +592,18 @@ input[type="range"] { padding: 0; }
 .var-pill {
   min-height: 34px;
   border: 1px solid var(--borderColor-default);
-  border-radius: 18px;
+  border-radius: 6px;
   background: var(--bgColor-muted);
   color: var(--fgColor-accent);
 }
 .var-pill.active { background: var(--fgColor-accent); color: #fff; border-color: var(--fgColor-accent); }
 #tooltip {
   border: 1px solid var(--borderColor-default);
-  border-radius: 14px;
+  border-radius: 6px;
   background: color-mix(in srgb, var(--bgColor-default) 94%, transparent);
   box-shadow: var(--shadow-popover);
-  backdrop-filter: saturate(180%) blur(22px);
-  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* Dialogs become GitHub-style sheets with material backdrops. */
@@ -620,8 +620,8 @@ dialog {
 }
 dialog::backdrop {
   background: rgba(0, 0, 0, .38);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .mastery-dialog-content { padding: 24px; border: 0; border-radius: inherit; }
 .mastery-dialog-eyebrow { color: var(--fgColor-accent); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
@@ -643,7 +643,7 @@ dialog::backdrop {
 }
 .answer-feedback-partial { color: var(--attention-fg); }
 .answer-feedback-inferred { color: var(--fgColor-accent); }
-.conversion-factor-row { border-color: var(--borderColor-default); border-radius: 10px; }
+.conversion-factor-row { border-color: var(--borderColor-default); border-radius: 6px; }
 
 /* Touch targets, scrolling, safe areas and platform motion. */
 button, .topic-item, .topic-mastery-row, .study-topic-tag,
@@ -690,8 +690,8 @@ button, select, input, textarea { touch-action: manipulation; }
   }
   #sidebar-overlay {
     background: rgba(0,0,0,.30);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   .article-container { gap: 14px; }
   .problem-header { padding: 17px; }
@@ -745,7 +745,7 @@ body {
 .solution-body { border: 0; border-radius: 0; }
 .solution-math-display {
   border: 0;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--bgColor-muted);
 }
 .mcq-setup-card, .mcq-summary-card {
@@ -773,12 +773,12 @@ body {
 .mcq-timer-input { width: 100%; }
 .mcq-exam-item {
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 6px;
 }
 .mcq-exam-list .mcq-option-btn {
   min-height: 42px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 6px;
   background: transparent;
 }
 .mcq-exam-list .mcq-option-btn.selected {
@@ -787,7 +787,7 @@ body {
 }
 .mcq-score-pill, .mcq-mode-badge, .mcq-timer-pill {
   border: 0;
-  border-radius: 16px;
+  border-radius: 6px;
   background: var(--bgColor-muted);
   color: var(--fgColor-muted);
   font-weight: 650;
@@ -814,7 +814,7 @@ body {
 }
 .topic-mastery-node {
   border: 0;
-  border-radius: 10px;
+  border-radius: 6px;
 }
 .topic-mastery-children {
   margin-left: 12px;
@@ -827,14 +827,14 @@ body {
 #weight-bars-el {
   padding: 10px;
   border: 1px solid var(--borderColor-default);
-  border-radius: 13px;
+  border-radius: 6px;
   background: var(--bgColor-default);
 }
 .problem-statement-table, .topic-reference-table {
   border-collapse: separate;
   border-spacing: 0;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 6px;
 }
 .problem-statement-table th, .topic-reference-table th {
   background: var(--bgColor-muted);
@@ -885,43 +885,8 @@ dialog {
   inset: 0;
   margin: auto;
 }
-@media (max-width: 600px) {
-  dialog {
-    inset: auto 0 0;
-    width: 100%;
-    max-width: none;
-    max-height: min(88dvh, 820px);
-    margin: 0;
-    border-radius: 20px 20px 0 0;
-    border-bottom: 0;
-    animation: ios-sheet-in 220ms cubic-bezier(.2,.8,.2,1) both;
-  }
-  @keyframes ios-sheet-in {
-    from { opacity: .6; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-}
 
 
-/* Platform-accurate semantic accents and grouped settings-style selectors. */
-:root { --accent-subtle: color-mix(in srgb, var(--mastery-accent) 10%, transparent); }
-:root[data-theme="dark"] {
-  --fgColor-accent: var(--mastery-accent);
-  --accent-emphasis: color-mix(in oklab, var(--mastery-accent) 82%, white);
-  --success-emphasis: #30d158;
-  --attention-fg: #ff9f0a;
-  --danger-fg: #ff453a;
-  --attention-fg: #ffd60a;
-  --purple-fg: #bf5af2;
-  --teal-fg: #64d2ff;
-  --indigo-fg: #5e5ce6;
-  --fgColor-muted: #636366;
-  --fgColor-subtle: #48484a;
-  --borderColor-default: #3a3a3c;
-  --bgColor-muted: #2c2c2e;
-  --bgColor-muted: #1c1c1e;
-  --accent-subtle: color-mix(in srgb, var(--mastery-accent) 18%, transparent);
-}
 
 .study-topic-tag-actions {
   display: flex;
@@ -933,7 +898,7 @@ dialog {
   min-height: 28px;
   padding: 3px 5px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 6px;
   background: transparent;
   color: var(--fgColor-accent);
   font-size: 12px;
@@ -975,7 +940,7 @@ dialog {
   gap: 0;
   overflow: hidden;
   border: 1px solid var(--borderColor-default);
-  border-radius: 13px;
+  border-radius: 6px;
   background: var(--bgColor-default);
 }
 .study-launcher-item {
@@ -1009,7 +974,7 @@ dialog {
   min-height: 44px;
   padding: 8px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--mastery-accent);
   font-size: 15px;
@@ -1043,7 +1008,7 @@ dialog {
   min-height: 44px;
   padding: 8px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--mastery-accent);
   font-size: 15px;
@@ -1062,7 +1027,7 @@ dialog {
 .mcq-instant-card {
   padding: clamp(15px, 2.5vw, 22px);
   border: 1px solid var(--borderColor-default);
-  border-radius: 13px;
+  border-radius: 6px;
   background: var(--bgColor-default);
 }
 .mcq-nav-row {
@@ -1074,13 +1039,13 @@ dialog {
 .equation-selection-activity {
   padding: clamp(15px, 2.5vw, 22px);
   border: 1px solid var(--borderColor-default);
-  border-radius: 13px;
+  border-radius: 6px;
   background: var(--bgColor-default);
 }
 .unit-conversion-activity {
   padding: clamp(15px, 2.5vw, 22px);
   border: 1px solid var(--borderColor-default);
-  border-radius: 13px;
+  border-radius: 6px;
   background: var(--bgColor-default);
 }
 
@@ -1362,7 +1327,7 @@ dialog {
 /* Primer dialogs, popovers, and floating content. */
 dialog, .mastery-transfer-dialog, .mastery-dialog-content {
   border: 1px solid var(--borderColor-default);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--bgColor-default);
   color: var(--fgColor-default);
   box-shadow: var(--shadow-popover);
@@ -1388,7 +1353,7 @@ dialog::backdrop, .modal-overlay, #view-carousel {
 .carousel-card { border: 1px solid var(--borderColor-default); border-radius: 6px; background: var(--bgColor-default); box-shadow: var(--shadow-floating); }
 .carousel-card-header, .carousel-footer { border-color: var(--borderColor-default); color: var(--fgColor-muted); }
 .carousel-formula { border: 1px solid var(--borderColor-default); border-radius: 6px; background: var(--bgColor-inset); }
-.var-pill { border: 1px solid var(--borderColor-default); border-radius: 999px; background: var(--bgColor-muted); color: var(--fgColor-default); }
+.var-pill { border: 1px solid var(--borderColor-default); border-radius: 6px; background: var(--bgColor-muted); color: var(--fgColor-default); }
 .var-pill.active { border-color: var(--mastery-accent); background: var(--accent-subtle); color: var(--fgColor-accent); }
 
 /* Responsive GitHub navigation: persistent sidebar on desktop, compact drawer on mobile. */
@@ -1460,3 +1425,51 @@ dialog::backdrop, .modal-overlay, #view-carousel {
   }
   :focus-visible { outline: 2px solid Highlight; }
 }
+
+/* Final Primer component normalization: solid surfaces, compact radii, no frosted materials. */
+.dropdown-menu {
+  padding: 6px 0;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px;
+  background: var(--bgColor-default);
+  box-shadow: var(--shadow-popover);
+  backdrop-filter: none;
+}
+#tooltip {
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px;
+  background: var(--bgColor-default);
+  box-shadow: var(--shadow-popover);
+  backdrop-filter: none;
+}
+dialog {
+  position: fixed;
+  inset: 0;
+  width: min(92vw, 540px);
+  max-width: min(92vw, 540px);
+  max-height: min(88dvh, 820px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px;
+  background: var(--bgColor-default);
+  color: var(--fgColor-default);
+  box-shadow: var(--shadow-popover);
+}
+dialog::backdrop {
+  background: rgba(31, 35, 40, .42);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-theme="dark"] dialog::backdrop { background: rgba(1, 4, 9, .72); }
+#btn-confirm-mastery-merge { background: var(--success-emphasis); color: var(--fgColor-onEmphasis); }
+#btn-confirm-mastery-merge:hover { background: color-mix(in srgb, var(--success-emphasis) 88%, black); }
+.carousel-nav-btn { width: 32px; height: 32px; min-height: 32px; border-radius: 6px; font-size: 16px; }
+.carousel-card { border-radius: 6px; box-shadow: var(--shadow-floating); }
+.equation-selection-step, .unit-conversion-prompt, .unit-conversion-solution,
+.uc-card, .uc-wrap, .conversion-factor-row { border-radius: 6px; }
+.mastery-dialog-content { border-radius: 6px; }
+.mastery-dialog-actions .btn { min-height: 32px; }
+.study-session-bar { border-radius: 6px; }
+.study-launcher-list { border-radius: 6px; }
+.study-launcher-item { border-radius: 0; }
