@@ -217,11 +217,11 @@ body > header {
   position: relative;
   inset: auto;
   display: flex;
-  width: 300px;
+  width: 360px;
   min-width: 0;
-  max-width: 300px;
+  max-width: 360px;
   height: 100%;
-  flex: 0 0 300px;
+  flex: 0 0 360px;
   flex-direction: column;
   gap: 12px;
   overflow-y: auto;
@@ -1344,8 +1344,8 @@ dialog::backdrop, .modal-overlay, #view-carousel {
     top: 56px;
     bottom: 0;
     left: 0;
-    width: min(320px, calc(100vw - 48px));
-    max-width: calc(100vw - 48px);
+    width: min(360px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
     height: auto;
     padding: 16px;
     border: 1px solid var(--borderColor-default);
@@ -1356,7 +1356,7 @@ dialog::backdrop, .modal-overlay, #view-carousel {
     transform: translateX(-105%);
   }
   .workspace > aside.open { transform: translateX(0); }
-  .workspace > aside.collapsed { width: min(320px, calc(100vw - 48px)); max-width: calc(100vw - 48px); padding: 16px; }
+  .workspace > aside.collapsed { width: min(360px, calc(100vw - 24px)); max-width: calc(100vw - 24px); padding: 16px; }
   #sidebar-overlay {
     position: fixed;
     z-index: 1000;
@@ -1977,4 +1977,13 @@ button[data-octicon] > .octicon { margin-right: 6px; }
 @media (max-width: 768px) {
   .mcq-summary-card { gap: 12px; }
   .mcq-summary-batch { padding: 12px; }
+}
+
+/* Keep curriculum names readable instead of clipping them into ellipses. */
+.topic-mastery-label {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.35;
 }
