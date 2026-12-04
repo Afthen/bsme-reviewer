@@ -147,9 +147,24 @@ export function renderMcqSetupView(stage, context) {
   const card = document.createElement("div");
   card.className = "mcq-setup-card";
 
-  const header = document.createElement("div");
-  header.className = "mcq-setup-header";
-  const title = document.createElement("h2");
+  const header = document.createElement("header");
+  header.className = "mcq-setup-header primer-page-header";
+  const breadcrumbs = document.createElement("nav");
+  breadcrumbs.className = "primer-breadcrumbs";
+  breadcrumbs.setAttribute("aria-label", "Breadcrumb");
+  const breadcrumbList = document.createElement("ol");
+  const studyCrumb = document.createElement("li");
+  const studyLink = document.createElement("a");
+  studyLink.href = "#view-study";
+  studyLink.textContent = "Study";
+  studyCrumb.appendChild(studyLink);
+  const currentCrumb = document.createElement("li");
+  currentCrumb.textContent = "Multiple choice";
+  currentCrumb.setAttribute("aria-current", "page");
+  breadcrumbList.append(studyCrumb, currentCrumb);
+  breadcrumbs.appendChild(breadcrumbList);
+  header.appendChild(breadcrumbs);
+  const title = document.createElement("h1");
   title.className = "mcq-setup-title";
   title.textContent = "Quiz Setup";
   const subtitle = document.createElement("p");
@@ -163,8 +178,10 @@ export function renderMcqSetupView(stage, context) {
   const modeLabel = document.createElement("div");
   modeLabel.className = "mcq-setup-label";
   modeLabel.textContent = "Mode";
-  const modeGrid = document.createElement("div");
-  modeGrid.className = "mcq-mode-cards";
+  const modeGrid = document.createElement("nav");
+  modeGrid.className = "mcq-mode-cards primer-underline-nav";
+  modeGrid.setAttribute("role", "tablist");
+  modeGrid.setAttribute("aria-label", "Multiple-choice mode");
   const modes = [
     {
       id: "study",
@@ -180,8 +197,17 @@ export function renderMcqSetupView(stage, context) {
   modes.forEach(option => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `mcq-mode-card ${mode === option.id ? "active" : ""}`;
-    button.innerHTML = `<span class="mcq-mode-card-title">${option.title}</span><span class="mcq-mode-card-desc">${option.desc}</span>`;
+    button.className = `mcq-mode-card primer-underline-nav-item ${mode === option.id ? "active" : ""}`;
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-selected", String(mode === option.id));
+    button.tabIndex = mode === option.id ? 0 : -1;
+    const modeTitle = document.createElement("span");
+    modeTitle.className = "mcq-mode-card-title";
+    modeTitle.textContent = option.title;
+    const modeDescription = document.createElement("span");
+    modeDescription.className = "mcq-mode-card-desc";
+    modeDescription.textContent = option.desc;
+    button.append(modeTitle, modeDescription);
     button.addEventListener("click", () => {
       if (mode !== option.id) onModeChange?.(option.id);
     });
@@ -217,6 +243,7 @@ export function renderMcqSetupView(stage, context) {
   start.className = "btn-generate-next";
   start.disabled = getSelectedQuestionCount() === 0;
   start.textContent = mode === "study" ? "Start Study Session" : "Start Exam";
+  start.appendChild(createOcticon("arrow-right"));
   start.addEventListener("click", () => onStart?.());
   bottomRow.append(timerWrap, start);
   card.appendChild(bottomRow);
