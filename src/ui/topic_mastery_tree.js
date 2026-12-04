@@ -51,7 +51,7 @@ export function buildTopicMasteryTree(manifest = [], topics = [], mcqManifests =
     for (let i = 0; i < categoryPath.length; i++) {
       const segment = String(categoryPath[i] ?? "").trim();
       if (!segment) continue;
-      const pathKey = categoryPath.slice(0, i + 1).join("/");
+      const pathKey = JSON.stringify(categoryPath.slice(0, i + 1));
       parent = getOrCreate(
         parent,
         `category:${segment}`,
@@ -114,7 +114,7 @@ export function buildTopicMasteryTree(manifest = [], topics = [], mcqManifests =
     for (let i = 0; i < categoryPath.length; i++) {
       const segment = String(categoryPath[i] ?? "").trim();
       if (!segment) continue;
-      const pathKey = categoryPath.slice(0, i + 1).join("/");
+      const pathKey = JSON.stringify(categoryPath.slice(0, i + 1));
       parent = getOrCreate(parent, `category:${segment}`, `category:${subjectName}:${pathKey}`, segment, "category");
     }
     const bankNode = getOrCreate(
