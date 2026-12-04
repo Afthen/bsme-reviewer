@@ -66,9 +66,9 @@ export function createControlEngineeringDiagramView(model, { description } = {})
   const root = definitions.get(composition.root.definitionId);
   if (!root) fail("composition.root", "root definition does not resolve");
 
-  const resolvedChildren = resolved.instances.filter(instance => instance.path.length === 2);
+  const resolvedChildren = resolved.instances.filter(instance => instance.path.length > 1);
   const nodes = resolvedChildren.map(instance => {
-    const instanceId = instance.path[1];
+    const instanceId = instance.path.slice(1).join("/");
     const definition = definitions.get(instance.definitionId);
     const body = definition?.entities?.find(entity => entity.id === "body");
     if (!body || typeof instance.parameters?.label !== "string" || !instance.parameters.label.trim()) {
