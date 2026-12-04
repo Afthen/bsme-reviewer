@@ -88,7 +88,7 @@ async function createStudyPage(viewport) {
 
 async function startProblemSession(page) {
   await openStudySidebar(page);
-  const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+  const actions = page.locator("#study-activity-selector .study-modes-actions button");
   await actions.filter({ hasText: "Clear" }).click();
   await page.locator('#study-activity-selector [data-activity-type="problem"]').click();
   await closeStudySidebar(page);
