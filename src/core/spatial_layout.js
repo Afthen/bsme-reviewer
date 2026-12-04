@@ -133,6 +133,9 @@ function validateProjection(projection) {
       positive(node.size.height, `projection.nodes[${index}].size.height`);
     }
     if (node.geometry !== undefined) object(node.geometry, `projection.nodes[${index}].geometry`);
+    if (node.order !== undefined && !Number.isFinite(node.order)) {
+      fail("invalid-node-order", `projection.nodes[${index}].order`, "Node order must be finite when declared");
+    }
     if (node.bounds !== undefined) validateRect(node.bounds, `projection.nodes[${index}].bounds`, { allowZero: true });
   }
   for (let index = 0; index < (projection.edges ?? []).length; index++) {
@@ -354,7 +357,9 @@ export function createHierarchicalDagStrategy() {
       const gapY = configuration.gapY ?? 48;
       positive(gapX, "configuration.gapX");
       positive(gapY, "configuration.gapY");
-      const nodes = [...projection.nodes].sort((a, b) => a.id.localeCompare(b.id));
+      const nodes = [...projection.nodes].sort((a, b) =>
+        (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id)
+      );
       const outgoing = new Map(nodes.map(node => [node.id, []]));
       const indegree = new Map(nodes.map(node => [node.id, 0]));
       for (let index = 0; index < (projection.edges ?? []).length; index++) {

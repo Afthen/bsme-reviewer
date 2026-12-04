@@ -4,7 +4,7 @@
 import { BOILER_VARS_DB } from "./schema.js";
 import { BOILER_RELATIONS } from "./relations.js";
 import { createBoilerSystem } from "./system.js";
-import { createBoilerProcessSpatialModel } from "./diagram.js";
+import { createBoilerRecursiveSpatialView } from "./spatial_composition.js";
 export const boilerTopic = Object.freeze({
   id:"powerplant_design_boiler",
   title:"Boiler Performance",
@@ -15,5 +15,5 @@ export const boilerTopic = Object.freeze({
   varsDb:BOILER_VARS_DB,
   equations:BOILER_RELATIONS,
   createSystem:createBoilerSystem,
-  createSpatialModel:createBoilerProcessSpatialModel
+  createSpatialView: createBoilerRecursiveSpatialView
 });

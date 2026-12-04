@@ -22,6 +22,7 @@ import { attachTooltips } from "./carousel_view.js";
 import { attachUnitClicks } from "./unit_click_view.js";
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 import { renderSpatialModel } from "./spatial_scene_view.js";
+import { renderSpatialSvg } from "./spatial_svg_renderer.js";
 import { renderTopicReferencePanel } from "./topic_reference_view.js";
 import {
   findLearnerAvailableDerivation,
@@ -92,8 +93,17 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
   }
   const spatialSlot = document.getElementById("p-spatial-diagram");
   if (spatialSlot) {
-    spatialSlot.innerHTML = "";
-    if (activeProblem.spatialModel) spatialSlot.appendChild(renderSpatialModel(activeProblem.spatialModel));
+    spatialSlot.replaceChildren();
+    const spatialView = activeProblem.spatialView;
+    if (spatialView?.kind === "projection-layout") {
+      // A declared recursive view must render through its validated projection/layout pair;
+      // renderer failure is surfaced rather than silently falling back to the legacy model.
+      spatialSlot.appendChild(renderSpatialSvg(spatialView));
+    } else if (spatialView?.kind === "legacy-model") {
+      spatialSlot.appendChild(renderSpatialModel(spatialView.model));
+    } else if (spatialView != null) {
+      throw new TypeError(`Unsupported spatial view kind [${spatialView.kind}].`);
+    }
   }
 
   const flowEl = document.getElementById("p-solution-flow");
