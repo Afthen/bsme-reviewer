@@ -12,7 +12,7 @@ import {
  * hierarchy; each loaded topic's canonical equation inventory contributes leaves.
  */
 function makeNode(id, label, type, extra = {}) {
-  return { id, label, type, children: [], topicIds: [], ...extra, _childMap: new Map() };
+  return { id, label, type, children: [], topicIds: [], mcqIds: [], ...extra, _childMap: new Map() };
 }
 
 function getOrCreate(parent, key, id, label, type, extra = {}) {
@@ -29,7 +29,7 @@ function getOrCreate(parent, key, id, label, type, extra = {}) {
  * Categories come only from the generated filesystem manifest. The supplied
  * formula projection contributes leaves but never defines taxonomy.
  */
-export function buildTopicMasteryTree(manifest = [], topics = []) {
+export function buildTopicMasteryTree(manifest = [], topics = [], mcqManifests = []) {
   const topicsById = new Map(topics.filter(Boolean).map(topic => [topic.id, topic]));
   const roots = new Map();
 
@@ -98,6 +98,32 @@ export function buildTopicMasteryTree(manifest = [], topics = []) {
     }
   }
 
+
+  // MCQ banks share the visible taxonomy and parent-selection behavior, but
+  // remain typed leaves owned by the independent MCQ registry and engine.
+  for (const entry of mcqManifests) {
+    if (!entry || typeof entry.id !== "string") continue;
+    const subjectName = entry.subject || "General Engineering";
+    if (!roots.has(subjectName)) {
+      roots.set(subjectName, makeNode(`subject:${subjectName}`, subjectName, "subject"));
+    }
+    let parent = roots.get(subjectName);
+    const categoryPath = Array.isArray(entry.categoryPath) && entry.categoryPath.length
+      ? entry.categoryPath
+      : (entry.category ? [entry.category] : []);
+    for (let i = 0; i < categoryPath.length; i++) {
+      const segment = String(categoryPath[i] ?? "").trim();
+      if (!segment) continue;
+      const pathKey = categoryPath.slice(0, i + 1).join("/");
+      parent = getOrCreate(parent, segment, `category:${subjectName}:${pathKey}`, segment, "category");
+    }
+    const bankNode = getOrCreate(
+      parent, entry.id, `mcq:${entry.id}`, entry.title || entry.id, "mcq-set",
+      { mcqId: entry.id, bank: entry }
+    );
+    bankNode.mcqIds = [entry.id];
+  }
+
   function finalize(node) {
     if (node.type !== "formula") {
       // Aggregate only after descendants have finalized their own topic IDs;
@@ -106,6 +132,9 @@ export function buildTopicMasteryTree(manifest = [], topics = []) {
       node.topicIds = node.type === "topic"
         ? [node.topicId]
         : [...new Set(node.children.flatMap(child => child.topicIds))];
+      node.mcqIds = node.type === "mcq-set"
+        ? [node.mcqId]
+        : [...new Set(node.children.flatMap(child => child.mcqIds))];
     }
     delete node._childMap;
   }
@@ -123,7 +152,10 @@ export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
 
   function visit(node) {
     let summary;
-    if (node.type === "formula") {
+    if (node.type === "mcq-set") {
+      // MCQ evidence is a separate domain; never fold it into formula mastery.
+      summary = combineMasterySummaries([]);
+    } else if (node.type === "formula") {
       summary = summarizeMasteryMaterial(
         [{ equation: node.equation, topic: node.topic, materialWeight: node.materialWeight }],
         getMastery
@@ -221,21 +253,26 @@ export function renderTopicMasteryTree(container, options = {}) {
     manifest = [],
     topics = [],
     selectedTopicIds = [],
+    mcqManifests = [],
+    selectedMcqIds = [],
+    mcqMasteryById = new Map(),
     getMastery = () => 0,
-    onSelectionChange = null
+    onSelectionChange = null,
+    onAddMcqSet = null,
+    onDeleteMcqSet = null
   } = options;
 
-  const tree = buildTopicMasteryTree(manifest, topics);
+  const tree = buildTopicMasteryTree(manifest, topics, mcqManifests);
   const summaries = summarizeTopicMasteryTree(tree, getMastery);
   sortTopicMasteryTree(tree, summaries);
-  const selected = new Set(selectedTopicIds);
+  const selectedTopics = new Set(selectedTopicIds);
+  const selectedMcqs = new Set(selectedMcqIds);
   container.innerHTML = "";
 
-  function commitSelection(nextSelected) {
-    const ids = manifest.map(entry => entry.id).filter(id => nextSelected.has(id));
-    // Controlled component: the application is the sole selection owner.
-    // It persists the proposed IDs and calls updateTopicMasteryTree with state.
-    onSelectionChange?.(ids);
+  function commitSelection(nextTopics, nextMcqs) {
+    const topicIds = manifest.map(entry => entry.id).filter(id => nextTopics.has(id));
+    const mcqIds = mcqManifests.map(entry => entry.id).filter(id => nextMcqs.has(id));
+    onSelectionChange?.({ topicIds, mcqIds });
   }
 
   function renderNode(node, depth = 0) {
