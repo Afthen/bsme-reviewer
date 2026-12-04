@@ -355,8 +355,8 @@ try{
       await Promise.all([...main.querySelectorAll("img")].map(image => image.decode().catch(() => null)));
       await document.fonts.ready;
       return {
-        diagramCount: main.querySelectorAll("figure.spatial-svg-figure").length,
-        diagrams: [...main.querySelectorAll(".visual-card")].map(card => {
+        diagramCount: main.querySelectorAll(".visual-card[data-diagram-id] figure.spatial-svg-figure").length,
+        diagrams: [...main.querySelectorAll(".visual-card[data-diagram-id]")].map(card => {
           const figure = card.querySelector("figure.spatial-svg-figure");
           const svg = figure?.querySelector("svg");
           const labels = [...(figure?.querySelectorAll(".spatial-svg-label") || [])];
