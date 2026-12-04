@@ -1818,12 +1818,12 @@
       "id": 111,
       "q": "Which integral gives the unilateral Laplace transform shown in the source?",
       "options": [
-        "$F(s)=\\int_{0}^{\\infty} f(t)e^{-st}\\\\,dt$",
-        "$F(s)=\\int_{-\\infty}^{0} f(t)e^{st}\\\\,dt$",
-        "$F(s)=\\int_{0}^{\\infty} f(s)e^{-t}\\\\,ds$",
-        "$F(s)=\\int_{0}^{t} f(t)e^{st}\\\\,dt$"
+        "$F(s)=\\int_{0}^{\\infty} f(t)e^{-st}\\,dt$",
+        "$F(s)=\\int_{-\\infty}^{0} f(t)e^{st}\\,dt$",
+        "$F(s)=\\int_{0}^{\\infty} f(s)e^{-t}\\,ds$",
+        "$F(s)=\\int_{0}^{t} f(t)e^{st}\\,dt$"
       ],
-      "answer": "$F(s)=\\\\int_{0}^{\\\\infty} f(t)e^{-st}\\\\,dt$",
+      "answer": "$F(s)=\\int_{0}^{\\infty} f(t)e^{-st}\\,dt$",
       "explanation": "The source's Laplace-transform definition integrates f(t)e^{-st} from zero to infinity.",
       "sourcePage": [
         44,
