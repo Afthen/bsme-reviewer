@@ -54,7 +54,7 @@ export function buildTopicMasteryTree(manifest = [], topics = [], mcqManifests =
       const pathKey = categoryPath.slice(0, i + 1).join("/");
       parent = getOrCreate(
         parent,
-        segment,
+        `category:${segment}`,
         `category:${subjectName}:${pathKey}`,
         segment,
         "category"
@@ -63,7 +63,7 @@ export function buildTopicMasteryTree(manifest = [], topics = [], mcqManifests =
 
     const topicNode = getOrCreate(
       parent,
-      entry.id,
+      `topic:${entry.id}`,
       `topic:${entry.id}`,
       entry.title || entry.id,
       "topic",
@@ -115,10 +115,10 @@ export function buildTopicMasteryTree(manifest = [], topics = [], mcqManifests =
       const segment = String(categoryPath[i] ?? "").trim();
       if (!segment) continue;
       const pathKey = categoryPath.slice(0, i + 1).join("/");
-      parent = getOrCreate(parent, segment, `category:${subjectName}:${pathKey}`, segment, "category");
+      parent = getOrCreate(parent, `category:${segment}`, `category:${subjectName}:${pathKey}`, segment, "category");
     }
     const bankNode = getOrCreate(
-      parent, entry.id, `mcq:${entry.id}`, entry.title || entry.id, "mcq-set",
+      parent, `mcq:${entry.id}`, `mcq:${entry.id}`, entry.title || entry.id, "mcq-set",
       { mcqId: entry.id, bank: entry }
     );
     bankNode.mcqIds = [entry.id];
