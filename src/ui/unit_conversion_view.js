@@ -1,4 +1,5 @@
 import { gradeUnitConversionAnswer } from "../core/unit_conversion_activity.js";
+import { createOcticon } from "./octicons.js";
 
 function makeElement(tag, className, text) {
   const element = document.createElement(tag);
