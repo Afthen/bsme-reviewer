@@ -10,7 +10,6 @@ import {
 } from "../core/spatial_layout.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const plain = value => Boolean(value) && typeof value === "object" && !Array.isArray(value) &&
   (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
@@ -160,7 +159,8 @@ export function createSpatialSvgRenderPlan(input) {
       if (!finite(geometry.radius) || geometry.radius <= 0) fail("invalid-geometry", `${path}.radius`, "Circle radius must be positive and finite");
       const center = toPoint(geometry.center);
       rendered = { kind: "circle", cx: center.x, cy: center.y, r: geometry.radius };
-      anchor = center;
+      // Presentation-only placement keeps the default label clear of the centerline.
+      anchor = { x: center.x, y: center.y - geometry.radius * 0.55 };
       defaultFont = Math.min(span * 0.02, geometry.radius * 0.34);
     } else if (geometry.kind === "point") {
       finitePoint(geometry.position, `${path}.position`);
