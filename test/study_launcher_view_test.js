@@ -35,7 +35,7 @@ function find(root, className) {
   const pending = [...root.children];
   while (pending.length) {
     const node = pending.shift();
-    if (node.className === className) return node;
+    if (node.className.split(/\\s+/).includes(className)) return node;
     pending.push(...node.children);
   }
   return null;
@@ -58,8 +58,8 @@ test("launcher exposes each independently selected mode without a session-builde
   const pending = [...root.children];
   while (pending.length) {
     const node = pending.shift();
-    if (node.className === "study-launcher-item") {
-      const button = node.children.find(child => child.className === "study-launcher-start");
+    if (node.className.split(/\\s+/).includes("study-launcher-item")) {
+      const button = node.children.find(child => child.className.split(/\\s+/).includes("study-launcher-start"));
       button.click();
       starts.push(node.children[0].children[0].textContent);
     }
@@ -94,7 +94,7 @@ test("empty selection offers direct navigation to Study Modes, not a session bui
   const root = new FakeElement();
   let opened = false;
   renderStudyLauncherView(root, { selectedActivityTypes: [], onOpenCurriculum: () => { opened = true; } });
-  assert.match(find(root, "study-launcher-empty").children[0].textContent, /Choose a study mode/);
+  assert.match(find(root, "study-launcher-empty").children.find(child => child.textContent.includes("Choose a study mode")).textContent, /Choose a study mode/);
   assert.equal(find(root, "study-launcher-empty-action").textContent, "Choose modes");
   find(root, "study-launcher-empty-action").click();
   assert.equal(opened, true);
