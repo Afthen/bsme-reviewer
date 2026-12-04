@@ -120,7 +120,6 @@ let selectedTopicIds = loadSelectedTopicIds();
 let selectedStudyActivityTypes = loadStudyActivityTypes();
 let selectedMcqIds = loadSelectedMcqIds();
 let customMcqManifests = [];
-const liveMcqCounts = new Map();
 const liveMcqMastery = new Map();
 let currentTopic = null;
 let currentProblem = null;
@@ -740,11 +739,11 @@ function renderMcqEmptyPrompt() {
   wrap.className = "selection-prompt";
 
   const heading = document.createElement("h2");
-  heading.textContent = "No quiz sets selected";
+  heading.textContent = "No question banks selected";
 
   const body = document.createElement("p");
   body.textContent =
-    "Open the set checklist to tick curated quiz banks or upload your own .json / .zip reviewer.";
+    "Open the shared curriculum hierarchy to select a question bank or import your own .json / .zip reviewer.";
 
   const btn = document.createElement("button");
   btn.type = "button";
@@ -760,8 +759,6 @@ function renderMcqEmptyPrompt() {
 async function refreshMcqMode() {
   const sets = await getSelectedMcqSets();
   for (const s of sets) {
-    const qCount = s.questions?.length ?? s.count ?? 0;
-    liveMcqCounts.set(s.id, qCount);
     const leaf = document.querySelector(`.topic-leaf[data-mcq-id="${s.id}"] .topic-leaf-title`);
     if (leaf) {
       leaf.textContent = `${s.title} (${qCount})`;
@@ -793,7 +790,7 @@ function applyAppMode() {
   document.getElementById("study-activity-selector")?.removeAttribute("hidden");
   document.getElementById("sidebar-scope-toggle-bar")?.remove();
   const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
-  if (sidebarTitle) sidebarTitle.textContent = "Topics & Mastery";
+  if (sidebarTitle) sidebarTitle.textContent = "Curriculum & Mastery";
   if (studyState?.status === "active" && studyCurrentActivity && studyActivePanel) {
     const controls = document.getElementById("study-session-setup");
     if (controls) controls.hidden = true;
