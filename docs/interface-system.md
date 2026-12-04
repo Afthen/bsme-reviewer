@@ -42,7 +42,7 @@ The app is a static ES-module application. Implement the necessary Primer semant
 ## Components and interaction
 
 - Buttons follow Primer hierarchy: neutral default, green primary for decisive actions, danger for destructive actions, and icon-only toolbar utilities with accessible names.
-- Use Primer ActionList patterns for direct activity choices, BlankSlate for genuinely empty states, UnderlineNav for the exclusive MCQ Study/Exam view choice, and TreeView semantics for the shared curriculum. The curriculum tree exposes checked/mixed/expanded states and Arrow, Home, End, and Space keyboard behavior.
+- Use a Primer checkbox ActionList for independently selectable Study Modes, BlankSlate for genuinely empty states, UnderlineNav for the exclusive MCQ Study/Exam view choice, and TreeView semantics for the shared curriculum. The curriculum tree exposes checked/mixed/expanded states and Arrow, Home, End, and Space keyboard behavior.
 - Use the local Octicons subset in `src/ui/octicons.js` for interface iconography. Its path data is sourced from the MIT-licensed `primer/octicons` project; no remote icon font or runtime CDN is required. Interface controls must have accessible names independent of their icons.
 - Inputs, selects, checkboxes, radios, sliders, segmented controls, badges, tokens/chips, tables, progress indicators, menus, dialogs, popovers, and feedback surfaces use consistent Primer geometry and states.
 - Study Modes remain independent multi-select choices and persist immediately. Keep the user's preference for compact chips/tokens where it fits GitHub's patterns. Selecting a mode does not launch it.
@@ -53,7 +53,7 @@ The app is a static ES-module application. Implement the necessary Primer semant
 
 ## Component coverage
 
-The shared layer applies consistently to the app header, sidebar/NavList, PageHeaders and Breadcrumbs, Study Mode tokens, curriculum TreeView, problem generator, solution steps, MCQ setup/study/exam/summary, equation identification, unit conversion, reference tables, carousels, tooltips, dialogs, import/export, and all direct activity launch surfaces.
+The shared layer applies consistently to the app header, sidebar/NavList, PageHeaders and Breadcrumbs, Study Mode checkbox ActionList, curriculum TreeView, problem generator, solution steps, MCQ setup/study/exam/summary, equation identification, unit conversion, reference tables, carousels, tooltips, dialogs, import/export, and all direct activity launch surfaces.
 
 Feature styles own domain-specific layout and content; the GitHub layer owns shared visual tokens, navigation, controls, surfaces, and interaction states.
 
