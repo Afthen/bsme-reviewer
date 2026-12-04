@@ -235,6 +235,11 @@ export async function runMcqTests() {
     assert.match(feedback.textContent, /Feedback returns a measured output/);
     assert.match(feedback.textContent, /Study View Test Bank/);
     assert.match(feedback.textContent, /PDF page 6/);
+
+    const incorrectView = flatten(renderStudyQuestion({ 0: "B" }));
+    const incorrectFeedback = incorrectView.find(node => node.className === "mcq-answer-explanation");
+    assert.ok(incorrectFeedback, "the explanation also appears after an incorrect committed answer");
+    assert.match(incorrectFeedback.textContent, /PDF page 6/);
   } finally {
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
