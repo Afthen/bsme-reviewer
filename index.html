@@ -26,7 +26,7 @@
   <header class="primer-global-header">
     <div class="header-left">
       <button class="btn app-sidebar-toggle" id="btn-hamburger" type="button"
-        aria-label="Open curriculum and mastery navigation" title="Open navigation" data-octicon="three-bars"></button>
+        aria-label="Open curriculum and mastery navigation" aria-controls="sidebar-drawer" aria-expanded="false" title="Open navigation" data-octicon="three-bars"></button>
       <a class="app-brand" href="#view-study" aria-label="BSME Reviewer home">
         <span class="app-brand-icon" data-octicon="book"></span>
         <span>BSME Reviewer</span>
@@ -64,7 +64,7 @@
       <div class="sidebar-heading-row">
         <span class="sidebar-title">Curriculum &amp; Mastery</span>
         <button class="btn sidebar-close" id="btn-close-sidebar" type="button"
-          aria-label="Close curriculum and mastery navigation" title="Close navigation" data-octicon="x"></button>
+          aria-label="Close curriculum and mastery navigation" aria-controls="sidebar-drawer" title="Close navigation" data-octicon="x"></button>
       </div>
       <nav class="primer-navlist" aria-label="Workspace navigation">
         <a class="primer-navlist-item is-selected" href="#view-study" aria-current="page" data-sidebar-nav="study">
@@ -98,7 +98,7 @@
             <nav class="primer-breadcrumbs" aria-label="Breadcrumb">
               <ol><li><a href="#view-study">Study</a></li><li aria-current="page">Problem generation</li></ol>
             </nav>
-            <h2 id="p-title"></h2>
+            <h1 id="p-title"></h1>
             <div id="p-statement" class="problem-statement"></div>
             <div id="p-spatial-diagram" class="spatial-diagram-slot"></div>
           </div>
