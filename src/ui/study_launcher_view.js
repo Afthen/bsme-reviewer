@@ -1,3 +1,5 @@
+import { createOcticon } from "./octicons.js";
+
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -49,11 +51,24 @@ export function renderStudyLauncherView(root, {
   root.replaceChildren();
   root.classList.add("study-launcher");
 
-  const header = element("header", "study-launcher-header");
-  header.append(
+  const header = element("header", "study-launcher-header primer-page-header");
+  const breadcrumbs = element("nav", "primer-breadcrumbs");
+  breadcrumbs.setAttribute("aria-label", "Breadcrumb");
+  const breadcrumbList = element("ol");
+  const homeCrumb = element("li");
+  const homeLink = element("a", "", "BSME Reviewer");
+  homeLink.href = "#view-study";
+  homeCrumb.appendChild(homeLink);
+  const currentCrumb = element("li", "", "Study");
+  currentCrumb.setAttribute("aria-current", "page");
+  breadcrumbList.append(homeCrumb, currentCrumb);
+  breadcrumbs.appendChild(breadcrumbList);
+  const heading = element("div", "primer-page-header-content");
+  heading.append(
     element("h1", "study-launcher-title", "Study"),
     element("p", "study-launcher-description", "Start any enabled activity. Your selected modes remain available together.")
   );
+  header.append(breadcrumbs, heading);
   root.appendChild(header);
 
   if (resumeAvailable) {
@@ -64,22 +79,28 @@ export function renderStudyLauncherView(root, {
   }
 
   const selected = new Set(selectedActivityTypes);
-  const list = element("section", "study-launcher-list");
+  const list = element("section", "study-launcher-list primer-action-list");
   list.setAttribute("aria-label", "Available study activities");
+  list.setAttribute("role", "list");
 
   const available = ACTIVITIES.filter(activity => selected.has(activity.id));
   if (available.length === 0) {
-    const empty = element("div", "study-launcher-empty");
+    const empty = element("div", "study-launcher-empty primer-blankslate");
+    const emptyIcon = element("div", "primer-blankslate-icon");
+    emptyIcon.appendChild(createOcticon("book", { size: 24 }));
+    empty.append(emptyIcon, element("h2", "primer-blankslate-title", "No study modes selected"));
     empty.appendChild(element("p", "", "Choose a study mode to begin. Your selected modes remain available together."));
     const choose = element("button", "study-launcher-empty-action", "Choose modes");
     choose.type = "button";
+    choose.appendChild(createOcticon("arrow-right"));
     choose.addEventListener("click", onOpenCurriculum);
     empty.appendChild(choose);
     root.appendChild(empty);
   }
 
   for (const activity of available) {
-    const item = element("article", "study-launcher-item");
+    const item = element("article", "study-launcher-item primer-action-list-item");
+    item.setAttribute("role", "listitem");
     item.dataset.activityType = activity.id;
     item.setAttribute("data-activity-type", activity.id);
     const copy = element("div", "study-launcher-copy");
@@ -87,8 +108,10 @@ export function renderStudyLauncherView(root, {
       element("h2", "study-launcher-item-title", activity.title),
       element("p", "study-launcher-item-detail", activity.detail)
     );
-    const button = element("button", "study-launcher-start", "Start");
+    const button = element("button", "study-launcher-start btn btn-primary", "Start");
     button.type = "button";
+    button.setAttribute("aria-label", `Start ${activity.title}`);
+    button.appendChild(createOcticon("arrow-right"));
     const missingScope = activity.scope === "topics" && topicCount === 0
       ? "Select at least one curriculum topic first."
       : activity.scope === "banks" && mcqBankCount === 0
