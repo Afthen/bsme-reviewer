@@ -138,9 +138,14 @@ export async function runMcqTests() {
         `Question ${question.id} in ${expected.id} must have four options`);
       assert.ok(question.options.includes(question.answer),
         `Question ${question.id} in ${expected.id} has an answer outside its options`);
-      for (const option of question.options) {
-        assert.doesNotMatch(option, /\\\\[A-Za-z]+/,
-          `Question ${question.id} in ${expected.id} contains a double-escaped TeX command`);
+      for (const [field, value] of Object.entries({
+        question: question.q,
+        answer: question.answer,
+        explanation: question.explanation,
+        ...Object.fromEntries(question.options.map((option, index) => [`option ${index + 1}`, option]))
+      })) {
+        assert.doesNotMatch(value, /\\\\(?:[A-Za-z]+|[,;:!])/,
+          `Question ${question.id} in ${expected.id} has malformed double-escaped TeX in ${field}`);
       }
       assert.ok(typeof question.explanation === "string" && question.explanation.trim(),
         `Question ${question.id} in ${expected.id} lacks an explanation`);
