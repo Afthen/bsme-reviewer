@@ -1083,6 +1083,7 @@ dialog {
 .topic-mastery-count { color: var(--fgColor-muted); font-size: 12px; }
 
 /* Study Modes use a Primer ActionList with independently checked rows. */
+#study-activity-selector { display: block; margin-top: 12px; }
 #study-activity-selector.study-topic-selector { max-height: none; overflow: visible; }
 .study-modes-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
 .study-modes-title { margin: 0; color: var(--fgColor-default); font-size: 13px; font-weight: 600; }
