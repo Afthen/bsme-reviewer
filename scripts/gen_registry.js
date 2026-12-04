@@ -235,7 +235,7 @@ console.log(`Generated src/topics/index.js (${entries.length} topics).`);
 function findMcqJsonFiles(dir, acc = []) {
   if (!fs.existsSync(dir)) return acc;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === "assets" || entry.name === "node_modules") continue;
+    if (entry.name === "assets" || entry.name === "diagrams" || entry.name === "node_modules") continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       findMcqJsonFiles(full, acc);
