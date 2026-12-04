@@ -224,7 +224,7 @@
         "$\\frac{H(s)}{1+G(s)}$",
         "$G(s)H(s)$"
       ],
-      "answer": "$\\\\frac{G(s)}{1+G(s)H(s)}$",
+      "answer": "$\\frac{G(s)}{1+G(s)H(s)}$",
       "explanation": "For the standard negative-feedback example, the forward transfer function is divided by 1+GH.",
       "sourcePage": [
         6,
@@ -245,7 +245,7 @@
         "$\\frac{G(s)H(s)}{1+G(s)H(s)}$",
         "$1+G(s)H(s)$"
       ],
-      "answer": "$\\\\frac{1}{1+G(s)H(s)}$",
+      "answer": "$\\frac{1}{1+G(s)H(s)}$",
       "explanation": "The source's canonical-form slide gives the error ratio as 1/(1+GH).",
       "sourcePage": [
         6,
@@ -265,7 +265,7 @@
         "$\\frac{G(s)}{1+G(s)H(s)}$",
         "$G(s)+H(s)$"
       ],
-      "answer": "$\\\\frac{G(s)H(s)}{1+G(s)H(s)}$",
+      "answer": "$\\frac{G(s)H(s)}{1+G(s)H(s)}$",
       "explanation": "The source identifies the primary feedback ratio as GH/(1+GH).",
       "sourcePage": [
         6,
@@ -530,7 +530,7 @@
         "$G+H$",
         "$GH$"
       ],
-      "answer": "$\\\\frac{G}{1+GH}$",
+      "answer": "$\\frac{G}{1+GH}$",
       "explanation": "The feedback-loop reduction rule shown in the source gives G/(1+GH) for negative feedback.",
       "sourcePage": [
         13
@@ -549,7 +549,7 @@
         "$1+G$",
         "$G^2$"
       ],
-      "answer": "$\\\\frac{G}{1+G}$",
+      "answer": "$\\frac{G}{1+G}$",
       "explanation": "For unity feedback H=1, the negative-feedback reduction becomes G/(1+G).",
       "sourcePage": [
         13
@@ -695,7 +695,7 @@
         "$G(s)+1$",
         "$G(s)$"
       ],
-      "answer": "$\\\\frac{G(s)}{1+G(s)}$",
+      "answer": "$\\frac{G(s)}{1+G(s)}$",
       "explanation": "Setting H(s)=1 in the negative-feedback formula gives G/(1+G).",
       "sourcePage": [
         6,
@@ -751,12 +751,12 @@
       "id": 37,
       "q": "In the source's second block-diagram example, which expression defines $x_2$?",
       "options": [
-        "$x_2=a_1\\frac{dx_1}{dt}+\\frac{1}{b}\\int x_1\\\\,dt$",
+        "$x_2=a_1\\frac{dx_1}{dt}+\\frac{1}{b}\\int x_1\\,dt$",
         "$x_2=a_1x_1+b\\frac{dx_1}{dt}$",
         "$x_2=\\frac{d^2x_1}{dt^2}-bx_1$",
-        "$x_2=a_1\\frac{d^2x_1}{dt^2}+b\\int x_1\\\\,dt$"
+        "$x_2=a_1\\frac{d^2x_1}{dt^2}+b\\int x_1\\,dt$"
       ],
-      "answer": "$x_2=a_1\\\\frac{dx_1}{dt}+\\\\frac{1}{b}\\\\int x_1\\\\,dt$",
+      "answer": "$x_2=a_1\\frac{dx_1}{dt}+\\frac{1}{b}\\int x_1\\,dt$",
       "explanation": "The page-5 example writes x2 as the sum of a1 times the derivative of x1 and 1/b times the integral of x1.",
       "sourcePage": [
         5
@@ -794,7 +794,7 @@
         "$\\frac{1}{K(s+1)}$",
         "$\\frac{K}{s}$"
       ],
-      "answer": "$\\\\frac{K}{s+1}$",
+      "answer": "$\\frac{K}{s+1}$",
       "explanation": "Following the forward path from the second summing point to C passes through K and then 1/(s+1). Cascade-connected blocks multiply, giving K/(s+1).",
       "sourcePage": [
         17
