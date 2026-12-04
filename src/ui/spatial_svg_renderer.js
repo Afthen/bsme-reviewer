@@ -153,6 +153,7 @@ export function createSpatialSvgRenderPlan(input) {
     const path = `layout.placements[${placement.id}].geometry`;
     let rendered;
     let anchor;
+    let labelAnchor = "middle";
     let defaultFont;
     if (geometry.kind === "circle") {
       finitePoint(geometry.center, `${path}.center`);
@@ -168,7 +169,10 @@ export function createSpatialSvgRenderPlan(input) {
       finitePoint(geometry.position, `${path}.position`);
       const position = toPoint(geometry.position);
       rendered = { kind: "point", cx: position.x, cy: position.y, r: span * 0.008 };
+      // A point is a precise reference marker; place its label to the right
+      // instead of centering text over the marker and nearby geometry.
       anchor = { x: position.x + span * 0.025, y: position.y - span * 0.02 };
+      labelAnchor = "start";
       defaultFont = semanticClass === "physical-geometry" ? span * 0.04 : span * 0.02;
     } else if (geometry.kind === "rectangle") {
       for (const key of ["x", "y", "width", "height"]) {
@@ -195,7 +199,7 @@ export function createSpatialSvgRenderPlan(input) {
       text: labelText,
       x: anchor.x,
       y: anchor.y,
-      anchor: "middle",
+      anchor: labelAnchor,
       fontSize: Math.max(
         semanticClass === "physical-geometry" ? span * 0.025 : span * 0.008,
         Math.min(defaultFont, span * (semanticClass === "physical-geometry" ? 0.06 : 0.04))

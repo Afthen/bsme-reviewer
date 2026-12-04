@@ -131,6 +131,34 @@ test("physical render plan preserves circle dimensions and uses a uniform aspect
   assert.equal(plan.diagnostics.length, 0);
 });
 
+test("physical point labels use a trailing anchor to avoid covering nearby component labels", () => {
+  const base = physicalView();
+  const projection = structuredClone(base.projection);
+  projection.nodes = projection.nodes.map(node => {
+    if (node.id === "pinion") return {
+      ...node,
+      geometry: { kind: "circle", center: { x: 0, y: 0 }, radius: 57.5, unit: "mm" },
+      bounds: { x: -57.5, y: -57.5, width: 115, height: 115 }
+    };
+    if (node.id === "gear") return {
+      ...node,
+      geometry: { kind: "circle", center: { x: 149.5, y: 0 }, radius: 92, unit: "mm" },
+      bounds: { x: 57.5, y: -92, width: 184, height: 184 }
+    };
+    return {
+      ...node,
+      geometry: { kind: "point", position: { x: 57.5, y: 0 }, unit: "mm" },
+      bounds: { x: 57.5, y: 0, width: 0, height: 0 }
+    };
+  });
+  const layout = resolveSpatialLayout(projection, { strategies: [createPhysicalPreservationStrategy()] });
+  const plan = createSpatialSvgRenderPlan(renderInput({ projection, layout }, {
+    nodeLabels: { pinion: "Pinion", gear: "Gear", "pitch-point": "Pitch point" }
+  }));
+  assert.equal(plan.nodes.find(node => node.id === "pitch-point").label.anchor, "start");
+  assert.equal(plan.diagnostics.length, 0, "the pitch-point label must clear adjacent gear labels");
+});
+
 test("schematic render plan draws one routed edge for every source relationship", () => {
   const view = schematicView();
   const plan = createSpatialSvgRenderPlan(renderInput(view, {

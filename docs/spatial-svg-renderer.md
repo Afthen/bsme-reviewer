@@ -53,7 +53,7 @@ Optional projection annotations are presentation records:
 
 Annotations do not alter domain entities, physical geometry, layout placements, or topology. Dimension endpoints must be distinct finite points. Leaders and dimension extension lines are presentation-only.
 
-The renderer estimates label boxes deterministically and returns warnings such as `label-overlap` and `label-outside-view`. It does not silently suppress a label to make the diagram appear clean. The caller may present diagnostics or improve its declared annotation placement; it may not mutate the source engineering model.
+Physical point labels are anchored to the right of their marker so the text does not obscure the point or adjacent component labels. Other node labels remain centered on their represented geometry. The renderer estimates label boxes deterministically and returns warnings such as `label-overlap` and `label-outside-view`. It does not silently suppress a label to make the diagram appear clean. The caller may present diagnostics or improve its declared annotation placement; it may not mutate the source engineering model.
 
 ## 4. Accessibility, identity, and responsive behavior
 
