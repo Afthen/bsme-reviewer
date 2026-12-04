@@ -46,6 +46,7 @@ import { createSpurGearRecursiveSpatialView } from "../src/topics/machine_design
 import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
 import { createOpenFeedwaterRecursiveSpatialView } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/spatial_composition.js";
 import { createOpenFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
+import { createOpenBeltSpatialView } from "../src/spatial_extensions/open_belt_drive.js";
 
 const root = document.getElementById("scenes");
 const gear = createSpurGearRecursiveSpatialView(createGroundTruthSystem({ sys: "SI" }));
@@ -80,6 +81,23 @@ heaterCard.append(renderSpatialSvg({
 }));
 root.append(heaterCard);
 
+const belt = createOpenBeltSpatialView({ driverPitchDiameter: 120, drivenPitchDiameter: 240, centerDistance: 500 });
+const beltCard = document.createElement("article");
+beltCard.className = "visual-card";
+beltCard.id = "open-belt-extension";
+const beltHeading = document.createElement("h2");
+beltHeading.textContent = "Extension proof — open-belt drive";
+beltCard.append(beltHeading);
+beltCard.append(renderSpatialSvg({
+  projection: belt.projection,
+  layout: belt.layout,
+  title: "Open-belt pulley pitch geometry",
+  description: "A new mechanical domain reusing two parameterized pulley components and a typed flexible-belt connection.",
+  caption: belt.projection.caption,
+  nodeLabels: { "driver-pulley": "Driver", "driven-pulley": "Driven" }
+}));
+root.append(beltCard);
+
 const atlasSection = document.createElement("section");
 atlasSection.className = "visual-card";
 atlasSection.id = "spatial-atlas";
@@ -101,6 +119,18 @@ const atlas = composeSpatialSvgAtlas({
         semanticClass: gear.projection.representation.semanticClass,
         nodeIds: gear.projection.nodes.map(node => node.id),
         edgeIds: gear.projection.edges.map(edge => edge.id)
+      }
+    },
+    {
+      id: belt.projection.id,
+      title: "Extension proof — open-belt pulley pitch geometry",
+      order: 3,
+      svg: beltCard.querySelector("svg"),
+      metadata: {
+        projectionId: belt.projection.id,
+        semanticClass: belt.projection.representation.semanticClass,
+        nodeIds: belt.projection.nodes.map(node => node.id),
+        edgeIds: belt.projection.edges.map(edge => edge.id)
       }
     },
     {
