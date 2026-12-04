@@ -8,6 +8,7 @@
  *   are reinforced upon correct submission and penalized upon failure.
  */
 
+import { createOcticon } from "./octicons.js";
 import { buildAlignedDerivationWithAnalysis } from "../core/derivation.js";
 import { renderEquationDerivation } from "./equation_derivation_view.js";
 import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
