@@ -791,8 +791,6 @@ function applyAppMode() {
   const viewCarousel = document.getElementById("view-carousel");
   viewCarousel?.classList.remove("active");
   document.getElementById("study-activity-selector")?.removeAttribute("hidden");
-  const mcqDropdown = document.getElementById("topic-dropdown-container");
-  if (mcqDropdown) mcqDropdown.style.display = selectedStudyActivityTypes.includes("mcq") ? "" : "none";
   document.getElementById("sidebar-scope-toggle-bar")?.remove();
   const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
   if (sidebarTitle) sidebarTitle.textContent = "Topics & Mastery";
@@ -1044,9 +1042,10 @@ function setupHeaderActions() {
       try {
         const saved = await saveCustomSetFromFile(file);
         customMcqManifests = await listCustomManifests();
-        setMcqSelected(saved.id, true);
+        selectedMcqIds = [...new Set([...selectedMcqIds, saved.id])];
+        try { localStorage.setItem(SELECTED_MCQS_KEY, JSON.stringify(selectedMcqIds)); } catch (_) {}
+        refreshCurriculumSelector();
         if (appMode === "mcq" || appMode === "study") {
-          setupMcqSelector();
           if (appMode === "study") renderStudySetup();
           else refreshMcqMode();
         }
