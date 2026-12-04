@@ -1,32 +1,47 @@
-# Interface System
+# iOS interface system
 
-## Current design target
+## Platform target
 
-The current interface target is a close reproduction of Apple's iOS visual and interaction language. This is intentionally a temporary platform baseline; the BSME Reviewer product identity is deferred until the iOS reproduction is complete.
+The current interface target is a close reproduction of Apple's iOS visual and interaction language. This is a temporary platform baseline; BSME Reviewer's distinct product identity is intentionally deferred until the reproduction is complete. Do not dilute the target into a generic rounded-card web design.
 
-## Source of truth
+## Navigation and layout
 
-- `styles/ios.css` is the final, app-wide presentation layer and is loaded after the feature stylesheets.
-- Existing feature styles continue to own domain-specific layout and state semantics. The iOS layer owns platform-level tokens, typography, surfaces, controls, and interaction feedback.
-- Existing theme state remains authoritative. The same component contract must render correctly in both light and dark appearances. `--mastery-accent` is set by the theme controller from the canonical maximum-mastery endpoint and is theme-independent.
+- Use an iOS navigation bar with a compact title, translucent material, and a subtle separator. Keep the primary navigation hierarchy shallow.
+- On desktop and tablet, adapt the iPad split-view model: a persistent navigation/sidebar column and a content detail area.
+- On iPhone-width layouts, present the sidebar as a full-screen navigation surface with safe-area insets, its own title row, and an explicit close action. Do not use a narrow desktop drawer floating over the phone.
+- Respect `env(safe-area-inset-*)` and dynamic viewport height. Keep the main content scrollable without creating horizontal page overflow.
+- Use large-title hierarchy for primary activity landing screens and compact titles for nested content.
 
-## Platform rules
+## Typography and surfaces
 
-- Use the system UI font stack so Apple platforms resolve to San Francisco; use the browser's system fallback elsewhere.
-- Use iOS semantic colors and grouped backgrounds. The shared accent is derived at runtime from `getOklabMasteryColor(1)`; never duplicate its value in CSS or feature code. Preserve semantic success, warning, and destructive colors.
-- Use native iOS control proportions, radii, separators, selection treatments, and touch feedback.
-- Use translucent material only for navigation and transient overlays; content surfaces remain legible and appropriately opaque.
-- Respect device safe areas, touch targets, keyboard focus, forced colors, and reduced-motion preferences.
-- Desktop layouts should adapt the iPad/sidebar model rather than imitate a narrow phone viewport.
+- Use the system UI font stack, preferring Apple's system fonts where available: `-apple-system`, `BlinkMacSystemFont`, and `system-ui`.
+- Use iOS grouped backgrounds and inset grouped surfaces. Use native separator weights, restrained shadows, and the platform's standard corner geometry rather than applying one radius to every element.
+- Use consistent label tiers: primary label, secondary label, tertiary label, and placeholder. Keep dense engineering data readable without turning every value into a card.
+- Navigation bars, grouped lists, settings rows, sheets, menus, alerts, and form controls should follow iOS proportions and spacing.
+
+## Controls and interaction
+
+- Study Modes are independent multi-select settings switches, not tabs. Use iOS switch geometry and update the selected state immediately.
+- Curriculum selection uses iOS list checkmarks, disclosure controls, and indeterminate parent state. Topic and MCQ leaves share one hierarchy while retaining their typed identity.
+- Use native iOS segmented-control proportions, picker rows, text fields, sliders, buttons, and touch feedback where those controls are appropriate.
+- Primary actions use the shared accent. Destructive actions use the semantic destructive color, not the shared accent.
+- Provide visible pressed, selected, disabled, focus, and error states. Interactive targets should be at least 44 points high where practical.
+- Use short, purposeful transitions and honor `prefers-reduced-motion`. Do not animate state changes in ways that delay or obscure the result.
+
+## Color and source of truth
+
+- The app-wide accent is derived at runtime from the exact maximum-mastery endpoint: `getOklabMasteryColor(1)`.
+- `theme_controller.js` owns the `--mastery-accent` CSS custom property. The iOS blue semantic tokens and accent surfaces reference this property; do not duplicate a hex or RGB value in CSS, JavaScript, or component code.
+- The accent is theme-independent. Light and dark appearances must use the same maximum-mastery endpoint.
+- Keep semantic success, warning, error, and destructive colors separate from the shared accent.
+- Use perceptually uniform mastery colors for mastery values. Do not replace the mastery scale with the shared accent.
 
 ## Component coverage
 
-The shared layer applies to navigation, sidebar and topic hierarchy, study mode selection, mastery rows, problem and solution surfaces, MCQ setup and question states, equation identification, unit conversion, reference tables, carousels, tooltips, dialogs, and import/export feedback.
+The shared layer applies to navigation, sidebar and curriculum hierarchy, Study Mode switches, mastery rows, problem and solution surfaces, MCQ setup and question states, equation identification, unit conversion, reference tables, carousels, tooltips, dialogs, import/export feedback, and direct activity launch surfaces.
 
-## Invariants
+## Verification and boundaries
 
-This is a presentation and interaction contract only. It must not change problem generation, engineering calculations, answer evaluation, learner-knowledge isolation, MCQ scoring, mastery semantics, or persistence ownership. Feature-specific UI may add structure when required, but it must use the shared platform tokens and component language.
-
-## Verification
-
-Visual changes require real-app desktop and mobile browser inspection. Verify representative normal, selected, disabled, error, success, modal, and navigation states. Confirm that existing tests and full audit remain green; a CSS-only diff is not considered visually accepted without screenshot inspection.
+- The iOS layer owns platform-level tokens, typography, surfaces, controls, responsive navigation, and interaction feedback. Feature modules own domain-specific state and content.
+- This is a presentation and interaction contract only. It must not change problem generation, engineering calculations, answer evaluation, learner-knowledge isolation, MCQ scoring, mastery semantics, or persistence ownership.
+- Test both light and dark themes, desktop and mobile breakpoints, keyboard and touch interaction, safe-area behavior, and horizontal overflow. Automated browser assertions are necessary; visual acceptance requires actual desktop/mobile artifact inspection when that check is authorized.
