@@ -241,22 +241,6 @@ async function measureInteractions(browser, device) {
       return Number((await page.evaluate(startTime => performance.now() - startTime, start)).toFixed(2));
     };
 
-    await page.locator("#sidebar-drawer").evaluate(drawer => {
-      if (window.matchMedia("(min-width: 769px)").matches) drawer.classList.remove("collapsed");
-      else drawer.classList.add("open");
-    });
-    await page.locator("#study-session-setup .study-start").waitFor({ state: "visible", timeout: 60000 });
-    const problemModeGenerationMs = await measure(
-      () => page.locator("#study-session-setup .study-start").click(),
-      () => page.waitForFunction(
-        () => document.querySelectorAll("#p-solution-flow .solution-item").length > 0 &&
-          Boolean(document.querySelector("#p-title")?.textContent.trim()) &&
-          document.querySelector("#study-session-bar")?.hidden === false,
-        null,
-        { timeout: 60000 }
-      )
-    );
-
     await page.locator("#btn-close-sidebar").click();
     await page.waitForFunction(() => {
       const drawer = document.getElementById("sidebar-drawer");
@@ -267,6 +251,21 @@ async function measureInteractions(browser, device) {
       return !drawer.classList.contains("open");
     }, null, { timeout: 5000 });
     await page.waitForTimeout(250);
+
+    const problemStart = page.locator(
+      '#view-study .study-launcher-item[data-activity-type="problem"] .study-launcher-start'
+    );
+    await problemStart.waitFor({ state: "visible", timeout: 60000 });
+    const problemModeGenerationMs = await measure(
+      () => problemStart.click(),
+      () => page.waitForFunction(
+        () => document.querySelectorAll("#p-solution-flow .solution-item").length > 0 &&
+          Boolean(document.querySelector("#p-title")?.textContent.trim()) &&
+          document.querySelector("#study-session-bar")?.hidden === false,
+        null,
+        { timeout: 60000 }
+      )
+    );
 
     const answerInput = page.locator("#p-solution-flow .step-ans-input").first();
     await answerInput.fill("1e100");
