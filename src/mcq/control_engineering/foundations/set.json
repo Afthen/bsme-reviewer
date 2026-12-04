@@ -7,7 +7,8 @@
     "title": "8404686 - Introduction to Control Engineering",
     "file": "control systems/8404686 - Introduction to Control Engineering.pdf",
     "coverage": "PDF pages 2–19 and 21–46",
-    "note": "Question wording, definitions, examples, and classifications are grounded in the supplied source. Page 20 is an image-only comparison table and was used only where directly legible."
+    "note": "Question wording, definitions, examples, and classifications are grounded in the supplied source. Page 20 is an image-only comparison table and was used only where directly legible.",
+    "pageCount": 47
   },
   "questions": [
     {
@@ -1686,6 +1687,141 @@
       "sourcePage": [
         44,
         46
+      ]
+    },
+    {
+      "id": 112,
+      "q": "According to the supplied history slide, which early device was used to measure time in ancient Greek and Arab civilizations?",
+      "options": [
+        "Water clocks",
+        "Steam governors",
+        "Pendulum-powered PLCs",
+        "Digital counters"
+      ],
+      "answer": "Water clocks",
+      "explanation": "The slide describes water clocks as being designed and implemented to measure time from the third century BC.",
+      "sourcePage": [
+        8
+      ]
+    },
+    {
+      "id": 113,
+      "q": "Which device does the supplied history slide identify as the first automatic system, and in what year?",
+      "options": [
+        "Watt's flyball governor, 1788",
+        "Maxwell's thermostat, 1868",
+        "A water clock, 1885",
+        "A PLC, 1968"
+      ],
+      "answer": "Watt's flyball governor, 1788",
+      "explanation": "The source identifies the Watt flyball governor in 1788 as the first automatic system.",
+      "sourcePage": [
+        8
+      ]
+    },
+    {
+      "id": 114,
+      "q": "Who is credited in the supplied history slide with mathematically modeling the governor in 1868?",
+      "options": [
+        "James Clerk Maxwell",
+        "James Watt",
+        "Leonhard Euler",
+        "Joseph Fourier"
+      ],
+      "answer": "James Clerk Maxwell",
+      "explanation": "The history slide attributes mathematical modeling of the governor to Maxwell in 1868.",
+      "sourcePage": [
+        8
+      ]
+    },
+    {
+      "id": 115,
+      "q": "Which mathematicians are named as developing methods for mathematical modeling in the nineteenth century?",
+      "options": [
+        "Euler, Laplace, and Fourier",
+        "Newton, Gauss, and Riemann",
+        "Watt, Maxwell, and Modicon",
+        "Nyquist, Bode, and Shannon"
+      ],
+      "answer": "Euler, Laplace, and Fourier",
+      "explanation": "The source names Leonhard Euler, Pierre-Simon Laplace, and Joseph Fourier.",
+      "sourcePage": [
+        8
+      ]
+    },
+    {
+      "id": 116,
+      "q": "Which first-letter code represents analysis in the supplied P&ID naming table?",
+      "options": [
+        "A",
+        "P",
+        "T",
+        "L"
+      ],
+      "answer": "A",
+      "explanation": "The table maps A to analysis.",
+      "sourcePage": [
+        36
+      ]
+    },
+    {
+      "id": 117,
+      "q": "Which device code represents an indicator in the supplied P&ID table?",
+      "options": [
+        "I",
+        "C",
+        "T",
+        "G"
+      ],
+      "answer": "I",
+      "explanation": "The device-letter table maps I to indicator.",
+      "sourcePage": [
+        36
+      ]
+    },
+    {
+      "id": 118,
+      "q": "Which device code represents a recorder in the supplied P&ID table?",
+      "options": [
+        "R",
+        "A",
+        "S",
+        "V"
+      ],
+      "answer": "R",
+      "explanation": "The device-letter table maps R to recorder.",
+      "sourcePage": [
+        36
+      ]
+    },
+    {
+      "id": 119,
+      "q": "Which of the following is another signal type listed alongside pneumatic and electrical signals?",
+      "options": [
+        "Digital/discrete",
+        "Hydraulic only",
+        "Thermal only",
+        "Mechanical displacement only"
+      ],
+      "answer": "Digital/discrete",
+      "explanation": "The source lists pneumatic, electrical, and digital/discrete signal types.",
+      "sourcePage": [
+        37
+      ]
+    },
+    {
+      "id": 120,
+      "q": "Which device code represents a gauge in the supplied P&ID table?",
+      "options": [
+        "G",
+        "A",
+        "S",
+        "C"
+      ],
+      "answer": "G",
+      "explanation": "The device-letter table maps G to gauge.",
+      "sourcePage": [
+        36
       ]
     }
   ]
