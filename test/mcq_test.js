@@ -76,6 +76,51 @@ export async function runMcqTests() {
     }
   }
 
+
+
+  // Control Engineering banks are source-audited and retain page-level provenance.
+  const controlBanks = [
+    { id: "mcq_control_engineering_foundations_01", category: "Foundations & Process Control", minQuestions: 100, pageCount: 47 },
+    { id: "mcq_control_engineering_plc_01", category: "Programmable Logic Controllers", minQuestions: 70, pageCount: 30 },
+    { id: "mcq_control_engineering_block_diagrams_01", category: "Block Diagrams & Transfer Functions", minQuestions: 30, pageCount: 17 }
+  ];
+  const controlManifest = new Map(MCQ_MANIFEST.map(entry => [entry.id, entry]));
+  for (const expected of controlBanks) {
+    const meta = controlManifest.get(expected.id);
+    assert.ok(meta, `Missing Control Engineering bank manifest entry: ${expected.id}`);
+    assert.equal(meta.subject, "Control Engineering");
+    assert.equal(meta.category, expected.category);
+    const set = await loadMcqSet(expected.id);
+    assert.ok(set && Array.isArray(set.questions));
+    assert.ok(set.questions.length >= expected.minQuestions,
+      `Control Engineering coverage unexpectedly incomplete in ${expected.id}`);
+    assert.equal(set.source?.pageCount, expected.pageCount);
+    assert.ok(set.source?.title && set.source?.file && set.source?.coverage);
+    const questionIds = new Set();
+    const normalizedQuestions = new Set();
+    for (const question of set.questions) {
+      assert.ok(Number.isSafeInteger(question.id), `Non-integer question id in ${expected.id}`);
+      assert.ok(!questionIds.has(question.id), `Duplicate question id ${question.id} in ${expected.id}`);
+      questionIds.add(question.id);
+      assert.ok(question.q && Array.isArray(question.options) && question.options.length === 4,
+        `Question ${question.id} in ${expected.id} must have four options`);
+      assert.ok(question.options.includes(question.answer),
+        `Question ${question.id} in ${expected.id} has an answer outside its options`);
+      assert.ok(typeof question.explanation === "string" && question.explanation.trim(),
+        `Question ${question.id} in ${expected.id} lacks an explanation`);
+      assert.ok(Array.isArray(question.sourcePage) && question.sourcePage.length > 0,
+        `Question ${question.id} in ${expected.id} lacks source page attribution`);
+      for (const page of question.sourcePage) {
+        assert.ok(Number.isSafeInteger(page) && page >= 1 && page <= expected.pageCount,
+          `Question ${question.id} in ${expected.id} has invalid source PDF page ${page}`);
+      }
+      const normalized = question.q.replace(/\s+/g, " ").trim().toLowerCase();
+      assert.ok(!normalizedQuestions.has(normalized),
+        `Duplicate question wording in ${expected.id}: ${question.q}`);
+      normalizedQuestions.add(normalized);
+    }
+  }
+
   const sample = buildSessionItems([
     {
       setId: "test",
