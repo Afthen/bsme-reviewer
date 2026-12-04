@@ -78,7 +78,12 @@ export function createBevelGearSpatialModel(system = {}) {
       { type: "vertical", a: "apex", b: "gear-axis-end", tolerance },
       { type: "distance", a: "apex", b: "outer-pitch", value: R, tolerance },
       { type: "distance", a: "inner-pitch", b: "outer-pitch", value: b, tolerance },
-      { type: "distance", a: "apex", b: "outer-gear-check", value: R, tolerance }
+      { type: "distance", a: "apex", b: "outer-gear-check", value: R, tolerance },
+      // Both gears share the same outer and inner rolling-generator endpoints.
+      { type: "coincident", a: "outer-pitch", b: "outer-gear-check", tolerance },
+      { type: "coincident", a: "inner-pitch", b: "inner-gear-check", tolerance },
+      // The intersecting shaft centerlines are perpendicular by construction.
+      { type: "perpendicular", a: "apex", b: "pinion-axis-end", c: "apex", d: "gear-axis-end" }
     ],
     note: "Axial-section pitch-cone schematic only: pitch geometry and face width are proportional to the generated dimensions; tooth profiles, bearings, shafts, and 3D solids are not shown."
   });
