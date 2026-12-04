@@ -204,6 +204,7 @@ export async function runMcqTests() {
       q: "Which loop returns output to the input?",
       options: ["Feedback", "Open loop", "Feed-forward only", "No loop"],
       answer: "A",
+      seen: 0,
       setTitle: "Study View Test Bank",
       explanation: "Feedback returns a measured output to the input for comparison.",
       sourcePage: [6]
