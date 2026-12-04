@@ -114,7 +114,7 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     labelWrap.className = "step-label-wrap";
     const chevron = document.createElement("span");
     chevron.className = "chevron";
-    chevron.textContent = "▶";
+    chevron.appendChild(createOcticon("chevron-right"));
 
     const meta = resolveMeta(step.targetVar, activeProblem.varsDb);
     const unit = activeProblem.system._u?.[step.targetVar] || meta.unit || "";
