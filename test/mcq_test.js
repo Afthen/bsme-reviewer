@@ -84,7 +84,8 @@ export async function runMcqTests() {
     {
       id: "mcq_control_engineering_foundations_01",
       path: "src/mcq/control_engineering/foundations/set.json",
-      category: "Foundations & Process Control", minQuestions: 100, pageCount: 47
+      category: "Foundations & Process Control", minQuestions: 120, pageCount: 47,
+      requiredPages: [2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 33, 34, 36, 37, 38, 39, 40, 41, 42, 43, 44, 46]
     },
     {
       id: "mcq_control_engineering_plc_01",
