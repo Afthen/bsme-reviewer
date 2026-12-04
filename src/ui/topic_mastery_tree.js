@@ -1,6 +1,5 @@
 import { getOklabMasteryColor } from "./mastery_colors.js";
 import { createOcticon } from "./octicons.js";
-import { openSidebar } from "./sidebar_view.js";
 import {
   summarizeMasteryMaterial,
   combineMasterySummaries
@@ -587,6 +586,3 @@ export function updateTopicMasteryTree(options = {}) {
   renderTopicMasteryTree(container, next);
 }
 
-export function openTopicMasteryTree() {
-  openSidebar();
-}
