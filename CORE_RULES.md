@@ -1,4 +1,4 @@
-<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@9df3137270cb1550eed3333dfd0c5e3a480a9656a0e85e2dc074c037c068089e -->
+<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@d941a8b6c8f4c51a63a8580bfb8f5b65300e75067bd52985e2cdea246ccf0c2e -->
 
 # CORE_RULES.md
 > Canonical universal ruleset. Any synchronized copies are derived read-only snapshots.
@@ -78,6 +78,7 @@
 9. **E-09 — Never weaken checks:** Never relax assertions, suppress failures, or fake outputs to obtain passing results.
 10. **E-10 — Automated tests != real-world proof:** Software test passes never establish physical feasibility, empirical validity, or safety compliance without domain evidence.
 11. **E-11 — Honest completion:** Report only actual verified changes, exact commit SHAs, limitations, and open questions.
+12. **E-12 — Single active integration slot:** For each repository, designate at most one open branch/PR as the **active integration candidate**—the sole candidate currently undergoing final integration sequencing, dependency/base validation, exact-head verification, required review, and merge preparation. Other focused branches and open PRs may remain active as work, draft, queued, or blocked items, but they must not concurrently occupy the final-integration slot. The repository's canonical live work queue records the single designation; do not infer it from branch names, PR existence, review state, or branch count. The slot may be empty when no candidate is ready. Release it when the candidate is merged, closed/withdrawn, or explicitly returned to focused/queued work. Before selecting a successor, revalidate its dependencies and base against the then-current target branch and verify its exact head; never promote automatically based only on queue order. If priorities change, explicitly release/demote the current candidate before designating another. This rule does not limit the number of branches or open PRs and does not require unrelated work to be bundled. Repository-local `AGENTS.md` defines the queue field/status and transition procedure without duplicating this invariant.
 
 ---
 
@@ -104,6 +105,7 @@
 | I-08 | Claims list their assumptions and operating envelope | Each claim traces to a validated assumption |
 | I-09 | Agent marker on every agent write; unmarked items treated as human | Adversarial eval cases pass (core-rules repository) |
 | I-10 | Approval-gated list; default-branch protection (a platform control the agent cannot set) | Approval or standing-approval entry cited before the action |
+| E-12 | One explicit active-candidate designation in the canonical live queue; release/demotion recorded before replacement | At most one active designation; successor dependencies/base and exact head revalidated before promotion |
 
 ---
 
@@ -129,3 +131,5 @@ Local contracts may specialize only rules explicitly permitted by the authority 
 - **Authorized:** within the stated task scope, requested through an I-09 source, and, if approval-gated, approved under I-10.
 - **Substantive output:** progress, findings, plans, or reasoning delivered in chat. One-line receipts and §2 surfacing messages are not substantive.
 - **Stale:** a synchronized copy whose `Source: core-rules@<sha>` header differs from the SHA of the latest commit on canonical `main` that changed `CORE_RULES.md`. Unrelated commits that do not change `CORE_RULES.md` do not make the snapshot stale. If canonical `main` is not connected, staleness is unknown: say so and do not assume the copy is current.
+- **Active integration candidate:** The one branch/PR, if any, explicitly selected in a repository's live queue for final integration sequencing and merge preparation. It is a queue designation, not a synonym for an open PR, a draft, or ordinary review activity.
+- **Queued PR:** An open PR that is not the active integration candidate. It may be draft, awaiting prerequisites, blocked, or ready for later selection; it must not receive parallel final-integration work while another candidate occupies the slot.
