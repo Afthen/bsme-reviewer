@@ -89,7 +89,9 @@ function typeset(el) {
   if (typeof window !== "undefined" && typeof window.renderMathInElement === "function" && el) {
     window.renderMathInElement(el, {
       delimiters: [
-        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: true },
+        { left: "\\[", right: "\\]", display: true },
+        { left: "\\(", right: "\\)", display: false },
         { left: "$", right: "$", display: false }
       ],
       throwOnError: false,
