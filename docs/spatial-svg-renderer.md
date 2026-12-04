@@ -72,3 +72,12 @@ SVG IDs are deterministic and derived from the projection identity and local sem
 ## 6. Explicit limitations
 
 This renderer does not claim arbitrary primitive support, text shaping/line wrapping, automatic annotation placement optimization, cyclic graph layout, general dimension solving, 3D, alternative output backends, or production migration. Unsupported geometry and malformed projections fail explicitly. SVG is a terminal presentation output, never an engineering source of truth.
+
+
+## 7. SVG-native evidence atlas
+
+The [SVG-native spatial evidence atlas](spatial-svg-atlas.md) is a separate terminal evidence compositor. It accepts existing accessible SVG roots and arranges them as nested SVG viewports; it does not author geometry or feed back into projection/layout. Source viewBoxes and physical proportions remain intact, local IDs and references are namespaced, and each entry remains addressable through the manifest.
+
+The renderer declares `data-spatial-style-contract="presentation-attributes"` and emits visible styling as SVG presentation attributes so a serialized source remains styled without the browser fixture's page stylesheet. Atlas inputs with document-level stylesheet dependencies are outside the contract. The atlas replaces only root viewport-sizing declarations; source visual styles must not be hidden in root style rules.
+
+The atlas has explicit page and source complexity budgets and rejects active content, external resources, invalid references, and inaccessible sources. Its current evidence workflow generates SVG and JSON files, but the existing Actions upload allowlist retains PNGs only; vector artifact retention remains approval-gated and must not be claimed until verified.
