@@ -1901,3 +1901,29 @@ button[data-octicon] > .octicon { margin-right: 6px; }
   .study-launcher-start { justify-self: start; }
   .primer-navlist { padding-bottom: 10px; }
 }
+
+.ud-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.ud-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fgColor-muted);
+  font-size: 11px;
+}
+.ud-shortcut kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 5px;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 4px;
+  background: var(--bgColor-muted);
+  color: var(--fgColor-default);
+  font: 11px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-align: center;
+  box-shadow: 0 1px 0 var(--borderColor-default);
+}
