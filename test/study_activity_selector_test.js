@@ -37,14 +37,15 @@ test("each study mode is independently selectable and multiple modes can be enab
   });
   const buttons = root.children.find(node => node.className === "study-topic-tags").children;
   assert.equal(buttons.length, 4);
-  const problemSwitch = buttons.find(node => node.dataset.activityType === "problem");
-  assert.equal(problemSwitch.getAttribute("role"), "switch");
-  assert.equal(problemSwitch.getAttribute("aria-checked"), "true");
+  const problemChip = buttons.find(node => node.dataset.activityType === "problem");
+  assert.equal(problemChip.getAttribute("aria-pressed"), "true");
+  assert.equal(problemChip.getAttribute("role"), null);
   buttons.find(node => node.dataset.activityType === "mcq").click();
   assert.deepEqual(changes.at(-1), ["problem", "mcq"]);
-  assert.equal(problemSwitch.getAttribute("aria-checked"), "true");
+  assert.equal(problemChip.getAttribute("aria-pressed"), "true");
   buttons.find(node => node.dataset.activityType === "problem").click();
   assert.deepEqual(changes.at(-1), ["mcq"]);
+  assert.equal(problemChip.getAttribute("aria-pressed"), "false");
 });
 
 test("Select all and Clear update the persisted selection deterministically", t => {
