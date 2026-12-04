@@ -304,6 +304,8 @@ export function renderTopicMasteryTree(container, options = {}) {
 
     const row = document.createElement("div");
     row.className = "topic-mastery-row";
+    let nodeDisclosure = null;
+    let nodeCheckbox = null;
     row.style.paddingLeft = `${depth * 0.62}rem`;
 
     if (isBranch) {
@@ -315,6 +317,7 @@ export function renderTopicMasteryTree(container, options = {}) {
       disclosure.appendChild(createOcticon(isExpanded ? "chevron-down" : "chevron-right"));
       disclosure.setAttribute("aria-label", `${isExpanded ? "Collapse" : "Expand"} ${node.label}`);
       disclosure.setAttribute("aria-expanded", String(isExpanded));
+      nodeDisclosure = disclosure;
       disclosure.addEventListener("click", event => {
         event.stopPropagation();
         container.__topicMasteryFocusNodeId = node.id;
@@ -333,6 +336,7 @@ export function renderTopicMasteryTree(container, options = {}) {
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.className = "topic-mastery-checkbox";
+      nodeCheckbox = checkbox;
       checkbox.setAttribute("aria-label", `Include ${node.label} in review set`);
       checkbox.setAttribute("aria-hidden", "true");
       checkbox.tabIndex = -1;
@@ -401,8 +405,8 @@ export function renderTopicMasteryTree(container, options = {}) {
     row.appendChild(percentage);
     wrapper.appendChild(row);
 
-    wrapper.__topicMasteryDisclosure = isBranch ? row.children[0] : null;
-    wrapper.__topicMasteryCheckbox = node.type !== "formula" ? row.querySelector(".topic-mastery-checkbox") : null;
+    wrapper.__topicMasteryDisclosure = nodeDisclosure;
+    wrapper.__topicMasteryCheckbox = nodeCheckbox;
     wrapper.__topicMasteryChildren = null;
 
     const mcqScore = Number(mcqMastery?.mastery);
