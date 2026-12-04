@@ -1119,7 +1119,7 @@ dialog {
 .study-modes-title { margin: 0; color: var(--fgColor-default); font-size: 13px; font-weight: 600; }
 .study-modes-count { color: var(--fgColor-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .study-modes-description { margin: 0 0 8px; color: var(--fgColor-muted); font-size: 12px; line-height: 1.45; }
- .study-modes-list {
+.study-modes-list {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -1138,7 +1138,7 @@ dialog {
   background: transparent;
   box-shadow: none;
 }
- .study-mode-choice {
+.study-mode-choice {
   display: inline-flex;
   width: auto;
   flex: 0 0 auto;
