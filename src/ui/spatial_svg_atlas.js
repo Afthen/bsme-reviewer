@@ -96,14 +96,24 @@ function validateAndNamespace(svg, prefix, path) {
   const references = [];
   let titleCount = 0;
   let descriptionCount = 0;
+  const titleIds = new Set();
+  const descriptionIds = new Set();
 
   for (const [index, node] of nodes.entries()) {
     const name = node.localName ?? node.tagName;
     if (FORBIDDEN_ELEMENTS.has(name)) {
       fail("unsupported-element", `${path}.nodes[${index}]`, `SVG element <${name}> is not supported in an evidence atlas`);
     }
-    if (name === "title") titleCount++;
-    if (name === "desc") descriptionCount++;
+    if (name === "title") {
+      titleCount++;
+      if (node.getAttribute("id")) titleIds.add(node.getAttribute("id"));
+      if (!node.textContent?.trim()) fail("missing-accessibility", `${path}.nodes[${index}]`, "SVG title must contain text");
+    }
+    if (name === "desc") {
+      descriptionCount++;
+      if (node.getAttribute("id")) descriptionIds.add(node.getAttribute("id"));
+      if (!node.textContent?.trim()) fail("missing-accessibility", `${path}.nodes[${index}]`, "SVG description must contain text");
+    }
     for (const [attribute, rawValue] of attributesOf(node)) {
       const lower = attribute.toLowerCase();
       const value = String(rawValue ?? "");
