@@ -1874,6 +1874,10 @@ button[data-octicon] > .octicon { margin-right: 6px; }
 .equation-selection-header .activity-title,
 .unit-conversion-header .activity-title { margin: 0; color: var(--fgColor-default); font-size: 24px; font-weight: 600; }
 .unit-conversion-arrow > .octicon { width: 16px; height: 16px; }
+.uc-back > .octicon { width: 14px; height: 14px; }
+.uc-swap { display: inline-grid; width: 32px; min-width: 32px; height: 32px; place-items: center; padding: 0; }
+.uc-swap > .octicon { width: 16px; height: 16px; }
+#mcq-pause-btn > .octicon { width: 14px; height: 14px; }
 
 .btn > .octicon + span,
 .menu-mini-btn > .octicon + span,
