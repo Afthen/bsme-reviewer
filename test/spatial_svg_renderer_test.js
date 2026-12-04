@@ -122,6 +122,9 @@ test("physical render plan preserves circle dimensions and uses a uniform aspect
   assert.ok(plan.viewBox.width > plan.viewBox.height);
   assert.deepEqual(view, before);
   assert.equal(plan.yDirection, "up");
+  assert.ok(plan.nodes.find(node => node.id === "pinion").label.y < pinion.cy,
+    "physical circle labels sit above the centerline rather than crossing it");
+  assert.ok(plan.nodes.find(node => node.id === "gear").label.y < plan.nodes.find(node => node.id === "gear").geometry.cy);
   assert.equal(plan.edges.length, 1);
   assert.equal(plan.diagnostics.length, 0);
 });
