@@ -44,8 +44,8 @@ function assertId(value, path) {
 function assertUnique(items, path, key = item => item.id) {
   const seen = new Set();
   items.forEach((item, index) => {
-    const id = key(item);
-    assertId(id, `${path}[${index}].id`);
+    const id = item && typeof item === "object" ? key(item) : undefined;
+    if (!ID(id)) fail("invalid-id", `${path}[${index}].id`, "Expected a non-empty stable identifier");
     if (seen.has(id)) fail("duplicate-id", `${path}[${index}].id`, `Duplicate identifier [${id}]`);
     seen.add(id);
   });
@@ -206,7 +206,7 @@ function validateEndpoint(endpoint, instances, path) {
   if (!instance) fail("unresolved-instance", `${path}.instanceId`, `Child instance [${endpoint.instanceId}] does not exist`);
   const port = (instance.definition.ports ?? []).find(item => item.id === endpoint.portId);
   if (!port) fail("unresolved-port", `${path}.portId`, `Port [${endpoint.portId}] does not exist on child [${endpoint.instanceId}]`);
-  return { instance, port };
+  return { instanceId: endpoint.instanceId, instance, port };
 }
 
 function directionCompatible(source, target) {
@@ -329,7 +329,7 @@ function validateDefinition(definition, definitions, path) {
 
   const connectionCounts = new Map();
   const addCount = endpoint => {
-    const key = `${endpoint.instance.id}/${endpoint.port.id}`;
+    const key = `${endpoint.instanceId}/${endpoint.port.id}`;
     connectionCounts.set(key, (connectionCounts.get(key) ?? 0) + 1);
   };
   component.connections.forEach((connection, index) => {
@@ -363,24 +363,41 @@ function validateDefinition(definition, definitions, path) {
 
 function validateContainmentAcyclic(definitions) {
   const state = new Map();
-  const stack = [];
-  const visit = definition => {
-    const status = state.get(definition.id);
-    if (status === "active") {
-      const start = stack.indexOf(definition.id);
-      const cycle = [...stack.slice(start), definition.id].join(" -> ");
-      fail("containment-cycle", `definitions[${definition.id}].instances`, `Recursive containment is invalid: ${cycle}`);
+  for (const start of [...definitions.values()].sort((a, b) => a.id.localeCompare(b.id))) {
+    if (state.get(start.id) === "complete") continue;
+    const path = [start.id];
+    const stack = [{
+      definition: start,
+      children: [...(start.instances ?? [])].sort((a, b) => a.id.localeCompare(b.id)),
+      next: 0
+    }];
+    state.set(start.id, "active");
+    while (stack.length) {
+      const frame = stack[stack.length - 1];
+      if (frame.next >= frame.children.length) {
+        state.set(frame.definition.id, "complete");
+        stack.pop();
+        path.pop();
+        continue;
+      }
+      const instance = frame.children[frame.next++];
+      const child = definitions.get(instance.definitionId);
+      const childState = state.get(child.id);
+      if (childState === "active") {
+        const cycleStart = path.indexOf(child.id);
+        const cycle = [...path.slice(cycleStart), child.id].join(" -> ");
+        fail("containment-cycle", `definitions[${child.id}].instances`, `Recursive containment is invalid: ${cycle}`);
+      }
+      if (childState === "complete") continue;
+      state.set(child.id, "active");
+      path.push(child.id);
+      stack.push({
+        definition: child,
+        children: [...(child.instances ?? [])].sort((a, b) => a.id.localeCompare(b.id)),
+        next: 0
+      });
     }
-    if (status === "complete") return;
-    state.set(definition.id, "active");
-    stack.push(definition.id);
-    for (const instance of [...(definition.instances ?? [])].sort((a, b) => a.id.localeCompare(b.id))) {
-      visit(definitions.get(instance.definitionId));
-    }
-    stack.pop();
-    state.set(definition.id, "complete");
-  };
-  for (const definition of [...definitions.values()].sort((a, b) => a.id.localeCompare(b.id))) visit(definition);
+  }
 }
 
 function normalizeAngle(angle) {
