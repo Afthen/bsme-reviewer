@@ -12,6 +12,8 @@ test("iOS platform layer uses system material, grouped surfaces, and safe-area l
   assert.match(css, /env\(safe-area-inset-top\)/);
   assert.match(css, /env\(safe-area-inset-bottom\)/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /\.theme-toggle\s*\{[\s\S]*?font-size:\s*0/);
+  assert.match(css, /\.theme-toggle::before\s*\{[\s\S]*?content:\s*"◐"/);
 });
 
 test("iPhone sidebar is a full-screen navigation surface and Study Modes use grouped multi-select rows", () => {
