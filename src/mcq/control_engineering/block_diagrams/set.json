@@ -6,7 +6,7 @@
   "source": {
     "title": "Block Diagrams in Control Systems",
     "file": "control systems/Block Diagrams in Control systems.pdf",
-    "coverage": "PDF pages 3–17. Every instructional page is represented; the deck's diagram-led worked examples and block-reduction operations have matching local SVG study figures.",
+    "coverage": "PDF pages 3–17. Every instructional page is represented; diagram-led worked examples and block-reduction operations have matching recursive semantic models.",
     "note": "Questions are grounded in the supplied lecture PDF and attributed by PDF page. Each selected figure is an authoritative recursive semantic composition with typed signal ports, explicit connections and routes; the shared spatial pipeline generates its accessible SVG presentation.",
     "pageCount": 17,
     "instructionalPages": [
