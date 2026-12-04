@@ -93,7 +93,10 @@ export function renderMcqStudyView(stage, context) {
   const previous = document.createElement("button");
   previous.type = "button";
   previous.className = "btn";
-  previous.textContent = "← Previous";
+  previous.appendChild(createOcticon("arrow-left"));
+  const previousLabel = document.createElement("span");
+  previousLabel.textContent = "Previous";
+  previous.appendChild(previousLabel);
   previous.disabled = currentIndex === 0;
   previous.addEventListener("click", onPrevious);
 
