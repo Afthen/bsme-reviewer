@@ -508,7 +508,8 @@ input[type="number"]::-webkit-inner-spin-button {
   align-self: start;
 }
 
-#view-problem #p-spatial-diagram .spatial-figure {
+#view-problem #p-spatial-diagram .spatial-figure,
+#view-problem #p-spatial-diagram .spatial-svg-figure {
   margin-top: 0;
 }
 
@@ -612,4 +613,34 @@ input[type="number"]::-webkit-inner-spin-button {
   .conversion-factor-feedback { padding: .55rem; }
   .conversion-factor-row { align-items: flex-start; }
   .conversion-factor-action { white-space: nowrap; }
+}
+/* Projection-only SVG diagrams share the problem surface but keep their renderer-owned semantics. */
+.spatial-svg-figure {
+  margin: .9rem 0 .25rem;
+  padding: .85rem .9rem .65rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: .8rem;
+  background: var(--panel);
+  min-width: 0;
+}
+.spatial-svg-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+  overflow: visible;
+  color: var(--text);
+}
+.spatial-svg-physical-circle { fill: none; stroke: var(--accent-math); stroke-width: 2; }
+.spatial-svg-point { fill: var(--accent-math); stroke: var(--panel); stroke-width: 1; }
+.spatial-svg-node { fill: color-mix(in srgb, var(--accent-math) 8%, var(--panel)); stroke: var(--accent-math); stroke-width: 1.5; stroke-linejoin: round; }
+.spatial-svg-edge { fill: none; stroke: var(--text-muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.spatial-svg-arrowhead { fill: var(--text-muted); }
+.spatial-svg-leader, .spatial-svg-extension { fill: none; stroke: var(--text-dim); stroke-width: 1; }
+.spatial-svg-dimension { fill: none; stroke: var(--accent-math); stroke-width: 1.25; }
+.spatial-svg-label { fill: var(--text); font-family: inherit; font-weight: 600; paint-order: stroke; stroke: var(--panel); stroke-width: 2.5px; stroke-linejoin: round; }
+.spatial-svg-caption { margin-top: .25rem; color: var(--text-dim); font-size: .72rem; line-height: 1.4; }
+@media (max-width: 480px) {
+  .spatial-svg-figure { padding: .45rem .25rem .55rem; }
+  .spatial-svg-scene { max-height: 240px; }
 }
