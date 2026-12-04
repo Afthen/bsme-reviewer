@@ -2,7 +2,7 @@
 
 ## Platform target
 
-The app-wide visual and interaction target is GitHub.com product UI, implemented through the current Primer Product UI patterns. This is a close reproduction of GitHub's interface language, not a generic "GitHub-themed" reskin and not an iOS adaptation. Do not invent a separate BSME visual identity until the GitHub reproduction is coherent.
+The app-wide visual and interaction target is GitHub.com product UI, implemented through the current Primer Product UI patterns. This is a close reproduction of GitHub's interface language, not a generic "GitHub-themed" reskin. Do not invent a separate BSME visual identity until the GitHub reproduction is coherent.
 
 Official references:
 - [Primer Product UI](https://primer.style/product/)
@@ -37,7 +37,7 @@ The app is a static ES-module application. Implement the necessary Primer semant
 - The shared accent is sourced at runtime from the exact maximum-mastery endpoint, `getOklabMasteryColor(1)`, as explicitly requested. `theme_controller.js` owns `--mastery-accent`; the Primer accent role references it. Do not duplicate its color in CSS, JavaScript, or component code.
 - Semantic success, attention, danger, and destructive colors remain distinct from the shared accent.
 - Use GitHub's system typography stack: `-apple-system`, `BlinkMacSystemFont`, `"Segoe UI"`, Helvetica, Arial, sans-serif. Body text is compact and information-dense; headings follow PageHeader hierarchy.
-- Use a 4px-based spacing scale, compact 6px control/panel geometry, restrained shadows, and clear one-pixel separators. Avoid frosted glass, oversized iOS radii, and unnecessary card-on-card nesting.
+- Use a 4px-based spacing scale, compact 6px control/panel geometry, restrained shadows, and clear one-pixel separators. Avoid frosted glass, oversized radii, and unnecessary card-on-card nesting.
 
 ## Components and interaction
 
@@ -62,4 +62,4 @@ Feature styles own domain-specific layout and content; the GitHub layer owns sha
 - The GitHub layer is presentation-only. It must not change engineering calculations, problem generation, answer evaluation, learner-knowledge isolation, MCQ scoring, mastery semantics, or persistence ownership.
 - Test light and dark themes, desktop and mobile navigation, keyboard and touch interaction, 320px minimum viewport, and horizontal overflow.
 - Automated browser assertions and performance checks are required. The user waived manual screenshot inspection for this task; do not claim manual visual acceptance.
-- Remove superseded iOS styles, tokens, tests, and verification scripts. Do not maintain two competing platform systems.
+- Remove superseded platform styles, tokens, tests, and verification scripts. Do not maintain two competing design systems.
