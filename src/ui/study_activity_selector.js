@@ -50,7 +50,8 @@ export function renderStudyActivitySelector(root, {
   for (const item of ACTIVITY_OPTIONS) {
     const button = make("button", "study-topic-tag");
     const label = make("span", "study-topic-tag-label", item.label);
-    button.append(label, createOcticon("check", { className: "study-topic-tag-check" }));
+    button.appendChild(label);
+    button.appendChild(createOcticon("check", { className: "study-topic-tag-check" }));
     button.type = "button";
     button.dataset.activityType = item.id;
     button.setAttribute("aria-pressed", String(selected.has(item.id)));
