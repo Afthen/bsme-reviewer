@@ -21,7 +21,7 @@ The current interface target is a close reproduction of Apple's iOS visual and i
 
 ## Controls and interaction
 
-- Study Modes are independent multi-select choices, not tabs. Present them as the compact grouped selectable rows shown in the user reference, with an immediate selected state and trailing checkmark. Do not replace this pattern with a switch control or a separate session-builder panel.
+- Study Modes are independent multi-select choices, not tabs. Present them as the compact grouped mode chips shown in the user reference (one full-width row per mode inside a single inset group), with immediate selected state and a trailing checkmark. Do not replace this pattern with a switch control or a separate session-builder panel.
 - Curriculum selection uses iOS list checkmarks, disclosure controls, and indeterminate parent state. Topic and MCQ leaves share one hierarchy while retaining their typed identity.
 - Use native iOS segmented-control proportions, picker rows, text fields, sliders, buttons, and touch feedback where those controls are appropriate.
 - Primary actions use the shared accent. Destructive actions use the semantic destructive color, not the shared accent.
