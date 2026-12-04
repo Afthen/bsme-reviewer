@@ -215,10 +215,7 @@ export function renderMcqSetupView(stage, context) {
     const modeTitle = document.createElement("span");
     modeTitle.className = "mcq-mode-card-title";
     modeTitle.textContent = option.title;
-    const modeDescription = document.createElement("span");
-    modeDescription.className = "mcq-mode-card-desc";
-    modeDescription.textContent = option.desc;
-    button.append(modeTitle, modeDescription);
+    button.appendChild(modeTitle);
     button.addEventListener("click", () => {
       if (mode !== option.id) onModeChange?.(option.id);
     });
