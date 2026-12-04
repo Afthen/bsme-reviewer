@@ -85,7 +85,7 @@ async function ensureEquationManifest() {
   return equationManifestPromise;
 }
 
-function openTopicMasteryTreeWithEquations() {
+function openCurriculumSelector() {
   openSidebar();
   ensureEquationManifest().catch(error => {
     console.error("Could not load equation mastery inventory:", error);
@@ -654,7 +654,7 @@ function renderSelectionPrompt() {
   btn.type = "button";
   btn.className = "btn";
   btn.textContent = "Choose topics & view mastery";
-  btn.addEventListener("click", openTopicMasteryTreeWithEquations);
+  btn.addEventListener("click", openCurriculumSelector);
 
   wrap.append(heading, body, btn);
   view.classList.add("is-empty");
@@ -716,7 +716,7 @@ function renderMcqEmptyPrompt() {
   btn.type = "button";
   btn.className = "btn";
   btn.textContent = "Choose question banks";
-  btn.addEventListener("click", openTopicMasteryTreeWithEquations);
+  btn.addEventListener("click", openCurriculumSelector);
 
   wrap.append(heading, body, btn);
   view.classList.add("is-empty");
@@ -733,10 +733,10 @@ async function refreshMcqMode() {
     view.classList.remove("is-empty");
     renderMcqSets(sets);
   }
-  updateMcqSidebar(sets);
+  refreshMcqMasteryProjection(sets);
 }
 
-function updateMcqSidebar(sets) {
+function refreshMcqMasteryProjection(sets) {
   liveMcqMastery.clear();
   for (const summary of getSetsReviewSummary(sets)) {
     liveMcqMastery.set(summary.id, summary);
@@ -781,7 +781,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   initTopicMasteryTree(getCurriculumTreeOptions({
     initialExpandedNodeIds: ["subject:Machine Design", "subject:PIPE-CNS"]
   }));
-  updateMcqSidebar(await getSelectedMcqSets());
+  refreshMcqMasteryProjection(await getSelectedMcqSets());
   markAppPerformance("topic-tree-initialized");
   setupHeaderActions();
 
@@ -817,7 +817,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.addEventListener(MASTERY_CHANGED_EVENT, async () => {
     if (studyCurrentActivity?.type === "mcq") {
       const sets = await getSelectedMcqSets();
-      updateMcqSidebar(sets);
+      refreshMcqMasteryProjection(sets);
     } else {
       refreshCurriculumSelector();
     }
@@ -850,7 +850,7 @@ async function onCurriculumSelectionChange(selection = {}) {
   refreshCurriculumSelector();
 
   if (appMode === "study") {
-    if (mcqsChanged) updateMcqSidebar(await getSelectedMcqSets());
+    if (mcqsChanged) refreshMcqMasteryProjection(await getSelectedMcqSets());
     if (!studyState || studyState.status !== "active") renderStudyHome();
     return;
   }
@@ -942,7 +942,7 @@ function setupHeaderActions() {
         refreshCurriculumSelector();
         if (appMode === "mcq") {
           const sets = await getSelectedMcqSets();
-          updateMcqSidebar(sets);
+          refreshMcqMasteryProjection(sets);
         }
         document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
       } catch (error) {
@@ -1057,7 +1057,7 @@ async function generateNewProblem() {
     currentProblem = null;
     clearProblemSession();
     renderSelectionPrompt();
-    openTopicMasteryTreeWithEquations();
+    openCurriculumSelector();
     return;
   }
 
