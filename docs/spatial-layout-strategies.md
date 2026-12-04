@@ -86,7 +86,7 @@ This strategy does not optimize crossings, label placement, or visual balance. T
 
 Recursive composition remains authoritative for definition ownership, instance paths, parameters, ports, and frame transforms. A projection/layout for a nested component is resolved in that component's own declared frame. A parent strategy may use only the child's public interface and declared projection bounds to place the child as a unit; it must not address arbitrary descendant primitives.
 
-Phase 3 intentionally keeps composition resolution and per-projection layout as separate operations. Phase 4 will prove their integration with nested gear and feedwater-heater components, including transforms and exposed ports. Until that proof exists, no caller should interpret a local layout's coordinates as already transformed into the root frame.
+Phase 3 intentionally keeps composition resolution and per-projection layout as separate operations. Phase 4 proves their integration with nested gear and feedwater-heater components, including transforms and exposed ports; see [Spatial Vertical Slices](spatial-vertical-slices.md). Local component layouts remain in their own declared frames and are not implicitly transformed into the root frame.
 
 ## 5. Constraint and preference semantics
 

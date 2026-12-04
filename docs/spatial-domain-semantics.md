@@ -310,6 +310,6 @@ The separate static Control Engineering MCQ SVG assets remain outside this gener
 
 Phase 2 establishes semantics, ownership, constraint classes, operation capabilities, diagnostics, and independent oracles. It does not implement the general layout engine.
 
-Phase 3 must use these contracts to define pluggable domain-aware layout strategies, including a physically constrained projection path and a topology-oriented schematic path. Phase 4 then implements the selected spur-gear and open-feedwater-heater vertical slices. Phase 5 moves SVG behind the validated projection/layout boundary. Only after that boundary is proven may Phase 6 migrate production adapters.
+Phase 3 defines pluggable domain-aware layout strategies, including physical geometry preservation and topology-oriented schematic arrangement. Phase 4's spur-gear and open-feedwater-heater vertical slices are implemented in [Spatial Vertical Slices](spatial-vertical-slices.md). Phase 5 moves SVG behind the validated projection/layout boundary. Only after that boundary is proven may Phase 6 migrate production adapters.
 
 **Explicit unsupported capabilities at this phase boundary:** general nonlinear solving, 3D composition/transforms, automatic dimensional unit conversion inside generic composition, arbitrary derived parameter expressions, global port-type coercion, automatic constraint relaxation, universal graph/process layout, and physical CAD/B-rep generation.
