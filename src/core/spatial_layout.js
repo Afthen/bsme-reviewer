@@ -54,6 +54,23 @@ function clone(value) {
   return value;
 }
 
+function validateJson(value, path, ancestors = new WeakSet()) {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return;
+  if (typeof value === "number") {
+    finite(value, path);
+    return;
+  }
+  if (typeof value !== "object") fail("non-json-value", path, "Projection data must be JSON-compatible");
+  if (ancestors.has(value)) fail("cyclic-data", path, "Projection data must be acyclic");
+  ancestors.add(value);
+  if (Array.isArray(value)) value.forEach((item, index) => validateJson(item, `${path}[${index}]`, ancestors));
+  else {
+    object(value, path);
+    for (const [key, item] of Object.entries(value)) validateJson(item, `${path}.${key}`, ancestors);
+  }
+  ancestors.delete(value);
+}
+
 function freeze(value) {
   if (value && typeof value === "object" && !Object.isFrozen(value)) {
     Object.values(value).forEach(freeze);
@@ -84,6 +101,7 @@ function validateRect(rect, path, { allowZero = false } = {}) {
 }
 
 function validateProjection(projection) {
+  validateJson(projection, "projection");
   object(projection, "projection");
   if (projection.schemaVersion !== 1) {
     fail("unsupported-version", "projection.schemaVersion", "Only spatial projection schema version 1 is supported");
@@ -114,7 +132,8 @@ function validateProjection(projection) {
       positive(node.size.width, `projection.nodes[${index}].size.width`);
       positive(node.size.height, `projection.nodes[${index}].size.height`);
     }
-    if (node.geometry !== undefined) validateRect(node.geometry, `projection.nodes[${index}].geometry`, { allowZero: true });
+    if (node.geometry !== undefined) object(node.geometry, `projection.nodes[${index}].geometry`);
+    if (node.bounds !== undefined) validateRect(node.bounds, `projection.nodes[${index}].bounds`, { allowZero: true });
   }
   for (let index = 0; index < (projection.edges ?? []).length; index++) {
     const edge = projection.edges[index];
@@ -191,7 +210,10 @@ function validateLayoutResult(result, projection, strategy) {
   if (placementIds.size !== nodeIds.size || [...nodeIds].some(nodeId => !placementIds.has(nodeId))) {
     fail("incomplete-layout", "layout.placements", "Every projection node must have exactly one placement");
   }
-  result.placements.forEach((placement, index) => validateRect(placement, `layout.placements[${index}]`, { allowZero: true }));
+  result.placements.forEach((placement, index) => {
+    object(placement.geometry, `layout.placements[${index}].geometry`);
+    validateRect(placement.bounds, `layout.placements[${index}].bounds`, { allowZero: true });
+  });
   const edgeIds = new Set((projection.edges ?? []).map(edge => edge.id));
   const routeIds = unique(result.routes, "layout.routes");
   if ([...routeIds].some(routeId => !edgeIds.has(routeId))) {
@@ -229,6 +251,7 @@ export function resolveSpatialLayout(projectionInput, {
   configuration = {}
 } = {}) {
   validateProjection(projectionInput);
+  validateJson(configuration, "configuration");
   object(configuration, "configuration");
   const projection = freeze(clone(projectionInput));
   const strategy = selectStrategy(projection, strategies, strategyId, requiredFeatures);
@@ -256,15 +279,16 @@ export function createPhysicalPreservationStrategy() {
     },
     resolve({ projection }) {
       const placements = projection.nodes.map((node, index) => {
-        if (!node.geometry) fail("missing-physical-geometry", `projection.nodes[${index}].geometry`, "Physical nodes require prevalidated geometry");
-        return { id: node.id, ...node.geometry };
+        if (!node.geometry) fail("missing-physical-geometry", `projection.nodes[${index}].geometry`, "Physical nodes require prevalidated domain geometry");
+        if (!node.bounds) fail("missing-physical-bounds", `projection.nodes[${index}].bounds`, "Physical nodes require prevalidated presentation bounds");
+        return { id: node.id, geometry: node.geometry, bounds: node.bounds };
       });
       return {
         schemaVersion: 1,
         projectionId: projection.id,
         placements,
         routes: [],
-        bounds: boundsOf(placements),
+        bounds: boundsOf(placements.map(item => ({ id: item.id, ...item.bounds }))),
         diagnostics: []
       };
     }
@@ -337,17 +361,16 @@ export function createHierarchicalDagStrategy() {
       for (let index = 0; index < groups.length; index++) {
         let cursorY = 0;
         for (const node of groups[index]) {
+          const x = layerX[index] + (layerWidths[index] - node.size.width) / 2;
           placements.push({
             id: node.id,
-            x: layerX[index] + (layerWidths[index] - node.size.width) / 2,
-            y: cursorY,
-            width: node.size.width,
-            height: node.size.height
+            geometry: { kind: "rectangle", x, y: cursorY, width: node.size.width, height: node.size.height },
+            bounds: { x, y: cursorY, width: node.size.width, height: node.size.height }
           });
           cursorY += node.size.height + gapY;
         }
       }
-      const placed = new Map(placements.map(item => [item.id, item]));
+      const placed = new Map(placements.map(item => [item.id, item.bounds]));
       const routes = (projection.edges ?? []).map(edge => {
         const from = placed.get(edge.from), to = placed.get(edge.to);
         const start = { x: from.x + from.width, y: from.y + from.height / 2 };
@@ -360,7 +383,7 @@ export function createHierarchicalDagStrategy() {
         projectionId: projection.id,
         placements,
         routes,
-        bounds: boundsOf(placements),
+        bounds: boundsOf(placements.map(item => ({ id: item.id, ...item.bounds }))),
         diagnostics: []
       };
     }
