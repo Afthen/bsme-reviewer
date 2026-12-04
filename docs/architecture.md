@@ -1,12 +1,12 @@
 # Architecture
 
-BSME Reviewer is a browser-based engineering study application with two independent learning engines and a unified session orchestrator:
+BSME Reviewer is a browser-based engineering study application with independent learning engines, a shared typed curriculum projection, and a direct activity launcher:
 
 - **Generated problems:** multi-step engineering problems built from topic equation inventories, a shared algebra/unit engine, and independently calculated ground truth.
 - **Multiple-choice review:** repository question banks and user-imported banks, with separate study and exam workflows.
-- **Study sessions:** an orchestration layer that schedules existing activity engines in one continuous session. It does not merge their scoring models or persistence domains.
+- **Study activities:** a direct launcher that starts one selected activity type at a time. Internal progress state does not merge the engines, scoring models, or persistence domains.
 
-The generated-problem curriculum focuses on Mechanical Engineering subjects, including Machine Design, HVAC/Air Conditioning, and Powerplant Design. MCQ banks are independent of that topic catalog.
+The generated-problem curriculum focuses on Mechanical Engineering subjects, including Machine Design, HVAC/Air Conditioning, and Powerplant Design. MCQ banks remain an independent registry and content domain; the user-facing curriculum projection composes both registries without inserting MCQ records into the generated-problem topic catalog.
 
 ## Generated-problem pipeline
 
@@ -36,32 +36,42 @@ See [Spatial Models](spatial-models.md) for the model contract and visual accept
 
 ## Topics and taxonomy
 
-- Topic source folders are the canonical curriculum structure. `scripts/gen_registry.js` generates runtime manifests. The Pages build and browser-performance workflow run it before serving/publishing, so the generated equation-material manifest is available at startup and the mastery sidebar does not need to dynamically import every topic leaf.
+- Topic source folders are the canonical generated-problem curriculum structure. `scripts/gen_registry.js` generates runtime manifests. The Pages build and browser-performance workflow run it before serving/publishing, so the generated equation-material manifest is available at startup and the mastery sidebar does not need to dynamically import every topic leaf.
 - Topic leaves are the only places for topic `index.js` files. Do not add subject/category barrel files or edit generated indexes manually.
 - When `categoryPath` is declared, it must match the actual directory hierarchy.
 - Shared equations retain one canonical identity and remain topic-agnostic. Taxonomy metadata belongs to the generated topic manifest, not to equation objects.
 - Keep incompatible physical assumptions or operating regimes in separate topic leaves. A topic's single generated system must satisfy all solver-capable equations in its connected state.
 
-## Unified Study session
+### Shared curriculum projection
 
-- The header has no separate Study, Problems, or MCQ tabs. The Topics & Mastery sidebar begins with **Study Modes**, where Problem Generation, MCQ Review, Equation Identification, and Unit Conversion can be selected independently and together. The selection and its order persist separately from curriculum scope and MCQ bank selection.
-- **Build your study session** lives below Study Modes in the same sidebar. It validates only the sources required by the selected modes: curriculum topics for problem/equation activities and question banks for MCQ. Unit conversion requires neither.
-- A versioned Study plan captures selected curriculum topic IDs, MCQ bank IDs, the ordered independent activity recipe, round count, and deterministic seed. The materialized queue and cursor are persisted separately from activity data. Each selected mode becomes its own activity; selecting Problem Generation and Equation Identification does not implicitly link them to one shared problem scenario.
-- The existing session engine still supports explicit scenario bundles for stored or deliberately authored recipes. The new sidebar mode selector does not create bundles or sequence groups. Problem and equation activities without an explicit bundle own separate generated problem snapshots; an explicitly bundled activity continues to restore its exact shared snapshot and fails closed if that snapshot is missing.
+- `src/ui/topic_mastery_tree.js` is a presentation projection over the generated topic manifest and the independent MCQ bank manifest. It is the single user-facing curriculum selector.
+- Generated-problem topics and MCQ banks remain typed leaves with their original IDs. Each registry remains authoritative for its own content, taxonomy metadata, and persistence.
+- Parent selection operates on the union of descendant topic IDs and MCQ bank IDs. A parent is checked only when all descendants are selected and indeterminate when only some are selected.
+- Topic IDs and MCQ bank IDs are persisted separately. The projection never writes MCQ content or mastery into the generated-problem topic registry.
+- Formula mastery aggregates only formula evidence. MCQ mastery is displayed on its MCQ-bank leaf and remains in the MCQ ledger; unlike evidence domains are never averaged together.
+- Imported MCQ banks appear as leaves in this same tree and can be removed there. There is no second header dropdown or separate MCQ mastery sidebar.
+
+## Study Modes and direct activity launch
+
+- The header has no separate Study, Problems, or MCQ tabs. The Curriculum & Mastery sidebar begins with **Study Modes**, where Problem Generation, MCQ Review, Equation Identification, and Unit Conversion are independent toggles. Multiple modes may remain on simultaneously, and their selected order persists.
+- A mode toggle updates its visible state and persisted preference immediately. Toggling a mode does not launch an activity or mutate an in-progress activity.
+- The main Study view presents one direct **Start** action for each selected mode. Starting one mode launches only that mode's activity flow; other selected modes remain enabled and available to start separately. There is no visible session-builder panel, round selector, or build-session CTA.
+- Each launch creates a versioned internal activity plan for the selected mode and one round. The plan captures the required topic IDs or MCQ bank IDs and a deterministic seed. The internal queue/cursor persists progress for the selected mode's content, but it is not a user-facing multi-mode session builder.
+- The activity-state engine can still restore interrupted work and support explicit scenario bundles where a scenario is deliberately authored. The Study UI does not create cross-mode bundles. Problem and equation activities without an explicit bundle own separate generated-problem snapshots; an explicitly bundled activity restores its exact shared snapshot and fails closed if that snapshot is missing.
 - Activity adapters dispatch to the existing problem view, MCQ Study workflow, symbolic equation-path validator, and unit-conversion exercise. They retain independent scoring and mastery ledgers.
-- Problem-solving completion requires all visible solution steps to be answered; a learner may explicitly skip an activity or end the session.
+- Problem-solving completion requires all visible solution steps to be answered; a learner may explicitly skip an activity or end the current activity flow.
 - Learner-facing derivations use a knowledge projection: numeric substitutions are limited to explicit givens and correctly answered steps, never the complete hidden ground-truth state. The unit converter starts at the neutral input `1` and its API does not accept a problem answer. If an independent relation can derive the current target from demonstrated knowledge, that relation is rendered instead of one that consumes an unanswered prerequisite. If no independent path exists, a correct downstream answer may infer and greenlight only the unique visible prerequisite chain, following one unanswered direct parent at a time; stop at branching, missing, faded, or cyclic dependencies, or when an ancestor has an independent route. An available independent path prevents inferred credit for that ancestor.
 - Equation identification presents givens, targets, and the eligible equation inventory as mathematical symbols. The dependency graph defines mathematical reachability, not a pedagogical answer order: candidate visibility, mathematical applicability, and assessment are separate contracts. Every eligible equation remains inspectable and selectable; the learner proposes both an equation and the quantity to isolate. A pure symbolic assessor checks whether the other quantities are known, whether the proposed output is isolatable, and whether it contributes to the requested target, then returns a diagnostic reason. The UI never disables alternatives to reveal the correct next equation. KaTeX rendering is explicit where available, with a readable fallback when the renderer is unavailable. The path validator accepts any valid route rather than forcing the generator's reference path and never needs numeric solution values.
 - Equation-identification success/failure evidence and work exposure use the approved `phi(-2)` weight. Numerical problem-solving remains full weight. MCQ question mastery remains independent.
 - Unit conversion uses only registered unit choices and canonical conversion semantics, including affine temperature point/delta rules. Its mastery ledger is keyed by physical dimension and quantity kind and remains independent of formula and MCQ mastery.
-- The session summary reports activity counts and MCQ accuracy without averaging unlike mastery domains.
-- Interrupted sessions preserve problem state, equation-path selections, unit-conversion answer/attempt state, and MCQ question projections/answers. MCQ restoration revalidates source fingerprints against the current bank.
+- The activity summary reports activity counts and MCQ accuracy without averaging unlike mastery domains.
+- Interrupted activities preserve problem state, equation-path selections, unit-conversion answer/attempt state, and MCQ question projections/answers. MCQ restoration revalidates source fingerprints against the current bank.
 
 ## Data flow and persistence
 
 - The browser app uses native ES modules; there is no bundler.
 - KaTeX is loaded from a CDN.
-- Generated-problem progress, the selected Study Modes, session setup preferences, and the active Study session use browser `localStorage`. Standalone problem practice has its own snapshot key; Study stores each independent problem activity separately and derives a shared snapshot key only for an explicitly bundled activity.
+- Generated-problem progress, the selected Study Modes, and active activity progress use browser `localStorage`. Standalone problem practice has its own snapshot key; Study stores each independent problem activity separately and derives a shared snapshot key only for an explicitly bundled activity.
 - Imported MCQ banks persist in `IndexedDB`.
 - The application is a local browser application, not a server-backed multi-user service.
 
