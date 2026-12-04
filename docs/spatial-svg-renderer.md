@@ -1,0 +1,74 @@
+# Spatial SVG renderer — Phase 5
+
+**Status:** Opt-in renderer boundary for validated semantic projections and layout results. This module does not replace the production legacy renderer or migrate topic consumers.
+
+**Parent plan:** [Recursive, domain-neutral spatial diagram platform](https://github.com/Afthen/bsme-reviewer/issues/268)  
+**Phase workstream:** [#279 — SVG renderer boundary](https://github.com/Afthen/bsme-reviewer/issues/279)  
+**Composition:** [Spatial Composition](spatial-composition.md)  
+**Domain semantics:** [Spatial Domain Semantics](spatial-domain-semantics.md)  
+**Layout:** [Spatial Layout Strategies](spatial-layout-strategies.md)  
+**Vertical slices:** [Spatial Vertical Slices](spatial-vertical-slices.md)
+
+## 1. One-way renderer boundary
+
+The renderer consumes only:
+
+- a domain-validated semantic projection;
+- the corresponding validated layout result;
+- accessible title and description text;
+- optional presentation labels and a caption.
+
+It does not import topic systems, domain adapters, composition, unit conversion, constraint solvers, or the legacy `spatial_model.js` contract. It does not infer missing geometry, repair constraints, alter topology, rescale physical dimensions independently, or fall back to the legacy renderer.
+
+The public core validators `validateSpatialProjection` and `validateSpatialLayoutResult` validate the handoff shape, identity, placement completeness, topology preservation, finite route coordinates, and declared route completeness. They do not replace the domain adapter's independent engineering validation.
+
+The pure `createSpatialSvgRenderPlan(input)` operation creates a deterministic, DOM-independent rendering plan. `renderSpatialSvg(input, { document })` turns that plan into an accessible `figure` and SVG DOM tree. The DOM boundary writes untrusted labels through `textContent`; it does not parse or inject markup.
+
+## 2. Supported projection geometry
+
+The first renderer boundary is intentionally bounded to the Phase 4 vertical slices:
+
+| Geometry | Meaning | Rendering |
+|---|---|---|
+| `circle` | Domain-owned physical circle with finite center/radius | SVG circle with unchanged radius |
+| `point` | Domain-owned physical point | Presentation marker whose radius is relative to the view extent |
+| `rectangle` | Layout-owned schematic node bounds | SVG rounded rectangle |
+| Routed edge | Layout-owned ordered route points | SVG polyline; directed schematic routes receive arrowheads |
+
+Physical relation edges are drawn between the supplied circle centers; no center distance, radius, or contact relationship is solved by the renderer. Unknown geometry and unsupported physical edge endpoint kinds fail explicitly.
+
+The renderer requires an explicit `projection.frame.yDirection`:
+- `up` for physical Cartesian geometry; SVG coordinates are reflected vertically as a coordinate-system conversion only.
+- `down` for top-down schematic layouts; routed coordinates are passed through.
+
+The SVG viewBox uses one uniform world-coordinate transform and `preserveAspectRatio="xMidYMid meet"`. It never applies independent horizontal and vertical scale factors. The physical circle radius remains unchanged in the render plan.
+
+## 3. Presentation labels and annotations
+
+Node labels may be supplied in `nodeLabels`, keyed by projection node ID; a projection node's optional `label` is the fallback, then its stable ID. Edge labels may be supplied in `edgeLabels`. All label values are plain text.
+
+Optional projection annotations are presentation records:
+- `{ id, kind: "label", text, position, anchor?, offset?, fontSize?, leaderFrom? }`
+- `{ id, kind: "dimension", from, to, offset?, label }`
+
+Annotations do not alter domain entities, physical geometry, layout placements, or topology. Dimension endpoints must be distinct finite points. Leaders and dimension extension lines are presentation-only.
+
+The renderer estimates label boxes deterministically and returns warnings such as `label-overlap` and `label-outside-view`. It does not silently suppress a label to make the diagram appear clean. The caller may present diagnostics or improve its declared annotation placement; it may not mutate the source engineering model.
+
+## 4. Accessibility, identity, and responsive behavior
+
+Each result is a semantic `figure` containing an SVG with `role="img"`, a title, description, and an `aria-labelledby` relationship. An optional caption is emitted as `figcaption`. Text uses text nodes, and only finite numeric geometry reaches SVG attributes.
+
+SVG IDs are deterministic and derived from the projection identity and local semantic IDs. A document that displays the same projection more than once must provide distinct projection identities for those instances. The SVG viewBox and preserve-aspect-ratio contract keep physical proportions intact at different viewport widths.
+
+## 5. Verification and migration boundary
+
+- `test/spatial_svg_renderer_test.js` covers public validation, physical circle/point geometry, schematic nodes/routes, identity/topology mismatch rejection, unsupported geometry, axis semantics, annotation collisions, leader/dimension annotations, DOM text safety, accessible metadata, stable IDs, and immutability.
+- `test/spatial_renderer_visual.html` and `scripts/verify_spatial_visual.js` exercise both Phase 4 slices at desktop, mobile, and narrow-mobile widths.
+- `Spatial Diagram Visual Verification` captures and uploads rendered artifacts. The existing legacy fixture and generated-problem app-path checks remain in place.
+- `Browser Performance Baseline` remains required because the new renderer and core validation boundary are browser-facing.
+- The two recursive slices remain opt-in. Existing production topic adapters and `spatial_scene_view.js` remain unchanged until Phase 6 migrates each family with independent domain oracles and visual acceptance.
+
+## 6. Explicit limitations
+
+This renderer does not claim arbitrary primitive support, text shaping/line wrapping, automatic annotation placement optimization, cyclic graph layout, general dimension solving, 3D, alternative output backends, or production migration. Unsupported geometry and malformed projections fail explicitly. SVG is a terminal presentation output, never an engineering source of truth.
