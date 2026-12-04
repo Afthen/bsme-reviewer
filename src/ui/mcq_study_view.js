@@ -86,6 +86,34 @@ export function renderMcqStudyView(stage, context) {
   });
 
   questionCard.appendChild(grid);
+
+  // In Study mode, reveal the authored rationale only after the learner commits an answer.
+  if (hasAnswered && typeof item.explanation === "string" && item.explanation.trim()) {
+    const feedback = document.createElement("section");
+    feedback.className = "mcq-answer-explanation";
+    feedback.setAttribute("aria-label", "Answer explanation");
+
+    const heading = document.createElement("h4");
+    heading.className = "mcq-answer-explanation-title";
+    heading.textContent = "Explanation";
+
+    const rationale = document.createElement("p");
+    rationale.className = "mcq-answer-explanation-text";
+    rationale.textContent = item.explanation;
+    feedback.append(heading, rationale);
+
+    if (Array.isArray(item.sourcePage) && item.sourcePage.length > 0) {
+      const source = document.createElement("p");
+      source.className = "mcq-answer-explanation-source";
+      const pages = item.sourcePage.join(", ");
+      const pageLabel = item.sourcePage.length === 1 ? "PDF page" : "PDF pages";
+      source.textContent = `Source: ${item.setTitle || "Question bank"} · ${pageLabel} ${pages}`;
+      feedback.appendChild(source);
+    }
+
+    questionCard.appendChild(feedback);
+  }
+
   stage.appendChild(questionCard);
 
   const navigation = document.createElement("div");
