@@ -66,6 +66,16 @@ class MockElement {
   }
 }
 
+function expandAllNodes(container) {
+  for (let attempts = 0; attempts < 100; attempts++) {
+    const collapsed = container.querySelectorAll(".topic-mastery-disclosure")
+      .find(button => button.attributes["aria-expanded"] === "false");
+    if (!collapsed) return;
+    collapsed.click();
+  }
+  throw new Error("Curriculum tree did not finish expanding.");
+}
+
 function withMockDocument(run) {
   const previous = globalThis.document;
   globalThis.document = { createElement: tag => new MockElement(tag) };
@@ -100,6 +110,7 @@ test("unassessed MCQ banks remain visible in the same tree without fabricated ma
     renderTopicMasteryTree(host, {
       mcqManifests: [{ id: "new-bank", title: "New Bank", subject: "PIPE-CNS" }]
     });
+    expandAllNodes(host);
     const leaf = host.querySelectorAll(".topic-mastery-mcq-set")[0];
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
