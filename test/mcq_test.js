@@ -89,12 +89,12 @@ export async function runMcqTests() {
     {
       id: "mcq_control_engineering_plc_01",
       path: "src/mcq/control_engineering/plc/set.json",
-      category: "Programmable Logic Controllers", minQuestions: 70, pageCount: 30
+      category: "Programmable Logic Controllers", minQuestions: 87, pageCount: 30, requiredPages: [5, 8, 9, 10, 27]
     },
     {
       id: "mcq_control_engineering_block_diagrams_01",
       path: "src/mcq/control_engineering/block_diagrams/set.json",
-      category: "Block Diagrams & Transfer Functions", minQuestions: 30, pageCount: 17
+      category: "Block Diagrams & Transfer Functions", minQuestions: 39, pageCount: 17, requiredPages: [5, 17]
     }
   ];
   const controlManifest = new Map(MCQ_MANIFEST.map(entry => [entry.id, entry]));
@@ -113,6 +113,10 @@ export async function runMcqTests() {
     assert.ok(raw.source?.title && raw.source?.file && raw.source?.coverage);
     assert.equal(raw.id, expected.id);
     assert.equal(raw.subject, "Control Engineering");
+    for (const page of expected.requiredPages || []) {
+      assert.ok(set.questions.some(question => question.sourcePage?.includes(page)),
+        `Missing source-page coverage for PDF page ${page} in ${expected.id}`);
+    }
     const questionIds = new Set();
     const normalizedQuestions = new Set();
     for (const question of set.questions) {
