@@ -147,6 +147,11 @@ export async function runMcqTests() {
         assert.ok(typeof image.src === "string" && image.src.startsWith("./assets/"));
         assert.ok(typeof image.alt === "string" && image.alt.trim(),
           `Question ${question.id} in ${expected.id} has a diagram without accessible alt text`);
+        const figurePage = new Map(raw.source.diagramPages.map(figure => [`./${figure.asset}`, figure.page])).get(image.src);
+        if (figurePage) {
+          assert.ok(question.sourcePage.includes(figurePage),
+            `Question ${question.id} in ${expected.id} omits the PDF page that supplied its diagram`);
+        }
       }
       for (const page of question.sourcePage) {
         assert.ok(Number.isSafeInteger(page) && page >= 1 && page <= expected.pageCount,
