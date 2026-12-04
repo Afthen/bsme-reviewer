@@ -153,10 +153,10 @@ function validateStrategy(strategy, path) {
   id(strategy.version, `${path}.version`);
   if (typeof strategy.resolve !== "function") fail("invalid-strategy", `${path}.resolve`, "A strategy must provide a resolve function");
   object(strategy.capabilities, `${path}.capabilities`);
-  for (const field of ["representationClasses", "dimensions", "features"]) {
+  for (const field of ["operations", "representationClasses", "dimensions", "features"]) {
     array(strategy.capabilities[field], `${path}.capabilities.${field}`);
   }
-  if (!strategy.capabilities.representationClasses.length || !strategy.capabilities.dimensions.length) {
+  if (!strategy.capabilities.operations.includes("layout") || !strategy.capabilities.representationClasses.length || !strategy.capabilities.dimensions.length) {
     fail("invalid-capabilities", `${path}.capabilities`, "A strategy must declare representation classes and dimensions");
   }
   strategy.capabilities.representationClasses.forEach((value, index) => id(value, `${path}.capabilities.representationClasses[${index}]`));
@@ -182,6 +182,7 @@ function selectStrategy(projection, strategies, strategyId, requiredFeatures) {
   const matches = strategies.filter(strategy => {
     const capability = strategy.capabilities;
     return (strategyId === undefined || strategy.id === strategyId) &&
+      capability.operations.includes("layout") &&
       capability.representationClasses.includes(projection.representation.semanticClass) &&
       capability.dimensions.includes(projection.frame.dimension) &&
       requiredFeatures.every(feature => capability.features.includes(feature));
@@ -290,6 +291,7 @@ export function createPhysicalPreservationStrategy() {
     id: "spatial.physical.preserve-geometry",
     version: "1",
     capabilities: {
+      operations: ["layout"],
       representationClasses: ["physical-geometry"],
       dimensions: [2],
       features: ["preserve-physical-coordinates", "preserve-physical-dimensions"]
@@ -323,6 +325,7 @@ export function createHierarchicalDagStrategy() {
     id: "spatial.schematic.hierarchical-dag",
     version: "1",
     capabilities: {
+      operations: ["layout"],
       representationClasses: ["schematic-topology"],
       dimensions: [2],
       features: ["directed-acyclic-graph", "orthogonal-routing", "non-overlap", "deterministic-order", "routes-every-edge"]
