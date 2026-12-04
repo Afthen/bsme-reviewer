@@ -21,7 +21,7 @@ import {
   saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY
 } from "./src/core/problem_session.js";
 import { renderMcqSets, startMcqStudyActivity, cancelMcqStudyActivity, getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT } from "./src/ui/mcq_view.js";
-import { initSidebarView } from "./src/ui/sidebar_view.js";
+import { initSidebarView, openSidebar } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState,
@@ -38,7 +38,7 @@ import { generateUnitConversionExercise } from "./src/core/unit_conversion_activ
 import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
 import { initializeThemeController } from "./src/ui/theme_controller.js";
 import {
-  initTopicMasteryTree, updateTopicMasteryTree, openTopicMasteryTree
+  initTopicMasteryTree, updateTopicMasteryTree
 } from "./src/ui/topic_mastery_tree.js";
 
 const SELECTED_TOPICS_KEY = "bsme.selectedTopicIds";
@@ -86,7 +86,7 @@ async function ensureEquationManifest() {
 }
 
 function openTopicMasteryTreeWithEquations() {
-  openTopicMasteryTree();
+  openSidebar();
   ensureEquationManifest().catch(error => {
     console.error("Could not load equation mastery inventory:", error);
   });
