@@ -34,9 +34,9 @@ function requirePositive(value, path) {
 
 function estimatedTextWidth(value, fontSize) {
   return Array.from(value).reduce((width, character) => {
-    if (/\\s/u.test(character)) return width + fontSize * 0.32;
-    if (/[\\u1100-\\u11ff\\u2e80-\\ua4cf\\uac00-\\ud7af\\uf900-\\ufaff\\ufe10-\\ufe6f\\uff00-\\uff60]/u.test(character)) return width + fontSize;
-    if (/[\\u0600-\\u06ff\\u0750-\\u077f\\u08a0-\\u08ff]/u.test(character)) return width + fontSize * 0.68;
+    if (/\s/u.test(character)) return width + fontSize * 0.32;
+    if (/[\u1100-\u11ff\u2e80-\ua4cf\uac00-\ud7af\uf900-\ufaff\ufe10-\ufe6f\uff00-\uff60]/u.test(character)) return width + fontSize;
+    if (/[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]/u.test(character)) return width + fontSize * 0.68;
     return width + fontSize * 0.62;
   }, 0);
 }
@@ -44,8 +44,8 @@ function estimatedTextWidth(value, fontSize) {
 function wrapTitle(value, maxWidth, fontSize) {
   const lines = [];
   let line = "";
-  for (const word of value.trim().split(/\\s+/u)) {
-    const candidate = line ? `${line} ${word}` : word;
+  for (const word of value.trim().split(/\s+/u)) {
+    const candidate = line ? \`\${line} \${word}\` : word;
     if (estimatedTextWidth(candidate, fontSize) <= maxWidth) {
       line = candidate;
       continue;
