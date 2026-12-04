@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { generateProblem } from "../src/core/problem_gen.js";
-import { PROBLEM_SESSION_STORAGE_KEY, saveProblemSession } from "../src/core/problem_session.js";
+import { STUDY_PROBLEM_SESSION_STORAGE_KEY, saveProblemSession } from "../src/core/problem_session.js";
 import { loadTopic } from "../src/topics/index.js";
 import { DEFAULT_QUADRATURE_METHOD } from "../src/core/numerical_quadrature.js";
 
@@ -19,7 +19,7 @@ if(windProblem?.spatialView?.kind!=="legacy-model"||windProblem.spatialView.mode
   throw new Error("Could not create the deterministic Wind Powerplant legacy-view problem session: kind=" + String(windProblem?.spatialView?.kind) + ", modelId=" + String(windProblem?.spatialView?.model?.id) + ".");
 }
 const windSessionStorage={value:null,setItem(_key,value){this.value=value;}};
-if(!saveProblemSession(windTopic.id,windProblem,windSessionStorage)||typeof windSessionStorage.value!=="string") {
+if(!saveProblemSession(windTopic.id,windProblem,windSessionStorage,STUDY_PROBLEM_SESSION_STORAGE_KEY)||typeof windSessionStorage.value!=="string") {
   throw new Error("Could not serialize the deterministic Wind Powerplant visual problem session.");
 }
 const windProblemSession=windSessionStorage.value;
@@ -198,7 +198,7 @@ try{
       },{
         topicId:scenario.topicId,
         windSession:scenario.name==="wind"?windProblemSession:null,
-        problemSessionKey:PROBLEM_SESSION_STORAGE_KEY
+        problemSessionKey:STUDY_PROBLEM_SESSION_STORAGE_KEY
       });
       const page=await context.newPage(),errors=[];
       page.on("pageerror",e=>errors.push(e.message));
