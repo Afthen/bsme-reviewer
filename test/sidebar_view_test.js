@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderTopicMasteryTree } from "../src/ui/topic_mastery_tree.js";
+import { MCQ_MANIFEST } from "../src/mcq/index.js";
 import { initSidebarView, openSidebar } from "../src/ui/sidebar_view.js";
 
 class MockElement {
@@ -116,6 +117,43 @@ test("unassessed MCQ banks remain visible in the same tree without fabricated ma
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
     assert.equal(percentage.textContent, "—");
     assert.equal(leaf.children.some(child => child.classList.contains("topic-mastery-bar")), false);
+  });
+});
+
+test("repository MCQ banks appear as leaves in the same generated-topic curriculum tree", () => {
+  withMockDocument(() => {
+    const host = new MockElement();
+    renderTopicMasteryTree(host, {
+      manifest: [{
+        id: "generated-topic",
+        title: "Generated Topic",
+        subject: "Mechanical Engineering"
+      }],
+      mcqManifests: MCQ_MANIFEST
+    });
+
+    const subjectLabels = host.querySelectorAll(".topic-mastery-subject").map(node =>
+      node.children[0].children.find(child =>
+        child.classList.contains("topic-mastery-label")
+      ).textContent
+    );
+    assert.ok(subjectLabels.includes("Mechanical Engineering"));
+    assert.ok(subjectLabels.includes("Civil Service Exam"));
+    assert.ok(subjectLabels.includes("Control Engineering"));
+    assert.ok(subjectLabels.includes("PIPE-CNS"));
+
+    expandAllNodes(host);
+    const leaves = host.querySelectorAll(".topic-mastery-mcq-set");
+    const bankIds = new Set(leaves.map(node => node.dataset.mcqId));
+    assert.equal(bankIds.size, MCQ_MANIFEST.length);
+    for (const id of [
+      "mcq_control_engineering_foundations_01",
+      "mcq_control_engineering_plc_01",
+      "mcq_control_engineering_block_diagrams_01",
+      "mcq_pipe_cns_01_psychrometrics"
+    ]) {
+      assert.ok(bankIds.has(id), `The shared tree omitted repository bank ${id}`);
+    }
   });
 });
 
