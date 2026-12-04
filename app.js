@@ -198,7 +198,7 @@ function updateStudyActivitySelector() {
     onSelectionChange: types => {
       const saved = saveStudyActivityTypes(types);
       if (saved.success) selectedStudyActivityTypes = saved.value;
-          if (!studyState || studyState.status !== "active") renderStudyHome();
+      if (!studyState || studyState.status !== "active") renderStudyHome();
     }
   });
 }
@@ -206,6 +206,7 @@ function updateStudyActivitySelector() {
 function renderStudyHome() {
   const root = document.getElementById("view-study");
   if (!root) return;
+  root.classList.remove("study-summary", "study-activity-error", "study-launcher", "equation-selection-activity", "unit-conversion-activity");
   renderStudyLauncherView(root, {
     topicCount: selectedTopicIds.length,
     mcqBankCount: selectedMcqIds.length,
@@ -214,7 +215,6 @@ function renderStudyHome() {
     onResume: resumeStudySessionFromStorage,
     onStart: startStudySession
   });
-  root.classList.remove("study-summary", "study-activity-error", "study-launcher", "equation-selection-activity", "unit-conversion-activity");
   const bar = document.getElementById("study-session-bar");
   if (bar) { bar.hidden = true; bar.replaceChildren(); }
   studyActivePanel = "view-study";
