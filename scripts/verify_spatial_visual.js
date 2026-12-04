@@ -146,7 +146,7 @@ try{
       {name:"spur-gears",topicId:"spur_gears",viewKind:"projection-layout",viewId:"spur-gear-pitch-projection"},
       {name:"bevel-gears",topicId:"bevel_gears",viewKind:"legacy-model",viewId:"straight-bevel-gear-pitch-cones"},
       {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",viewKind:"projection-layout",viewId:"thick-cylinder-radial-section"},
-      {name:"boiler",topicId:"powerplant_design_boiler",viewKind:"legacy-model",viewId:"boiler-process-flow"},
+      {name:"boiler",topicId:"powerplant_design_boiler",viewKind:"projection-layout",viewId:"boiler-process-flow"},
       {name:"brayton",topicId:"powerplant_design_brayton_ideal",viewKind:"legacy-model",viewId:"brayton-gas-turbine-process"},
       {name:"actual-brayton",topicId:"powerplant_design_actual_brayton",viewKind:"legacy-model",viewId:"brayton-gas-turbine-process"},
       {name:"diesel-cycle",topicId:"powerplant_design_diesel_cycle",viewKind:"legacy-model",viewId:"diesel-cycle-tv-diagram"},
@@ -254,7 +254,7 @@ if(scenario.viewKind==="projection-layout"&&report.projection!==scenario.viewId)
 if(scenario.viewKind==="legacy-model"&&report.model!==scenario.viewId)throw new Error(viewport.name+"/"+scenario.name+": unexpected legacy spatial model "+report.model);
 if(scenario.name==="spur-gears"&&(report.physicalCircleCount!==2||!report.pitchTangent))throw new Error(viewport.name+"/spur-gears: physical pitch circles are not tangent "+JSON.stringify(report));
 if(scenario.name==="thick-cylinder"&&(report.physicalCircleCount!==2||!report.concentricCircles))throw new Error(viewport.name+"/thick-cylinder: radial boundaries are not concentric "+JSON.stringify(report));
-if(scenario.name==="open-feedwater"&&(report.schematicNodes!==4||report.schematicEdges!==3||report.routedArrowheads!==3))throw new Error(viewport.name+"/open-feedwater: process topology/routes are incomplete "+JSON.stringify(report));
+if((scenario.name==="open-feedwater"||scenario.name==="boiler")&&(report.schematicNodes!==4||report.schematicEdges!==3||report.routedArrowheads!==3))throw new Error(viewport.name+"/"+scenario.name+": process topology/routes are incomplete "+JSON.stringify(report));
 if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnostics!==0))throw new Error(viewport.name+"/"+scenario.name+": recursive SVG accessibility/diagnostics failed "+JSON.stringify(report));
       if(scenario.name==="bevel-gears"&&(
         report.bevelPolygons.length!==2||
