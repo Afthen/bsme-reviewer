@@ -6,7 +6,7 @@ The project has two independent learning engines coordinated by a unified Study 
 
 - **Generated Problems** — multi-step engineering problems built from topic equation inventories, shared algebra and unit engines, and independent numerical ground truth.
 - **Multiple-Choice Review** — repository and user-imported question banks with separate study and exam workflows.
-- **Study sessions** — a session orchestrator that interleaves problem solving, equation identification, unit conversion, and MCQ review without merging their underlying engines or mastery ledgers.
+- **Study activities** — independently multi-selectable modes with direct launch actions. Each activity retains its own engine, progress state, scoring, and mastery ledger.
 
 The application uses native browser ES modules. It is a local browser application; generated-problem progress is stored in `localStorage`, while imported MCQ banks use `IndexedDB`.
 
@@ -14,7 +14,7 @@ The application uses native browser ES modules. It is a local browser applicatio
 
 | Guide | What it covers |
 |---|---|
-| [Interface System](docs/interface-system.md) | iOS interface reproduction layer, platform tokens, component behavior, responsive and accessibility rules. |
+| [Interface System](docs/interface-system.md) | GitHub Primer Product UI patterns, semantic tokens, component behavior, responsive and accessibility rules. |
 | [Agent Instructions](AGENTS.md) | Repository-wide engineering principles, evidence standards, implementation boundaries, verification, and collaboration rules for coding agents. |
 | [Architecture](docs/architecture.md) | The two learning engines, Study orchestration, generated-problem pipeline, topic taxonomy, and persistence boundaries. |
 | [Spatial Models](docs/spatial-models.md) | Physical 2D scene models, constraints, proportional projection, topic adapters, and visual verification. |
@@ -40,8 +40,8 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Keep engineering diagrams derived from validated spatial models; SVG is a rendering output, never the physical source of truth.
 - Preserve planar proportions and topology; reject underdetermined or contradictory geometry rather than inventing plausible-looking coordinates.
 - Keep MCQ question-bank mastery and unit-conversion mastery separate from generated-problem formula mastery.
-- Keep Study session orchestration thin; activity engines retain their own scoring and persistence contracts.
-- Keep Study Modes selection independent from curriculum topic selection and MCQ bank selection; persist each state under its own owner. Modes are independent and can be selected together in user-defined order.
+- Keep internal activity-progress orchestration thin; visible Study Modes are immediate multi-select controls with direct per-activity launch actions, not a session builder.
+- Keep Study Modes selection independent from curriculum content selection; persist each state under its own owner. One typed curriculum projection displays generated-problem topic leaves and MCQ-bank leaves together, while their registries, IDs, and mastery ledgers remain separate. Modes are independent and can be selected together in user-defined order.
 - Enforce knowledge-state isolation with allow-listed exercise projections and unique visible prerequisite-chain inference; keep equation-identification candidates selectable and assess only after learner commitment. Reuse a problem snapshot only when a recipe explicitly declares a shared scenario bundle.
 - Preserve learner decision ownership: do not reveal the intended answer by disabling alternatives before the learner commits; assess explicit reasoning-bearing choices and give diagnostic feedback. Rejection feedback must not disclose the correct output variable or next equation; distinct equation/output hypotheses are separate evidence, while identical retries are idempotent.
 - Isolate learner knowledge from ground truth: learner-facing derivations and tools may use only givens and demonstrated answers; the unit converter always starts at 1 and cannot receive a hidden problem answer.

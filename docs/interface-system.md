@@ -1,32 +1,65 @@
-# Interface System
+# GitHub interface system
 
-## Current design target
+## Platform target
 
-The current interface target is a close reproduction of Apple's iOS visual and interaction language. This is intentionally a temporary platform baseline; the BSME Reviewer product identity is deferred until the iOS reproduction is complete.
+The app-wide visual and interaction target is GitHub.com product UI, implemented through the current Primer Product UI patterns. This is a close reproduction of GitHub's interface language, not a generic "GitHub-themed" reskin. Do not invent a separate BSME visual identity until the GitHub reproduction is coherent.
 
-## Source of truth
+Official references:
+- [Primer Product UI](https://primer.style/product/)
+- [Foundations](https://primer.style/product/getting-started/foundations/)
+- [Color](https://primer.style/product/getting-started/foundations/color/)
+- [Typography](https://primer.style/product/getting-started/foundations/typography/)
+- [Layout](https://primer.style/product/getting-started/foundations/layout/)
+- [Responsive behavior](https://primer.style/product/getting-started/foundations/responsive/)
+- [Components](https://primer.style/product/components/)
+- [ActionList](https://primer.style/product/components/action-list/guidelines/)
+- [PageHeader](https://primer.style/product/components/page-header/guidelines/)
+- [NavList](https://primer.style/product/components/nav-list/guidelines/)
+- [UnderlineNav](https://primer.style/product/components/underline-nav/guidelines/)
+- [TreeView](https://primer.style/product/components/tree-view/guidelines/)
+- [Breadcrumbs](https://primer.style/product/components/breadcrumbs/guidelines/)
+- [BlankSlate](https://primer.style/product/components/blank-slate/guidelines/)
 
-- `styles/ios.css` is the final, app-wide presentation layer and is loaded after the feature stylesheets.
-- Existing feature styles continue to own domain-specific layout and state semantics. The iOS layer owns platform-level tokens, typography, surfaces, controls, and interaction feedback.
-- Existing theme state remains authoritative. The same component contract must render correctly in both light and dark appearances.
+The app is a static ES-module application. Implement the necessary Primer semantic tokens and component patterns in the existing CSS architecture; do not add a React runtime or an unnecessary framework dependency just to copy the UI. The legacy `@primer/css` repository is in KTLO mode; prefer the current Primer Product UI guidance.
 
-## Platform rules
+## App shell and navigation
 
-- Use the system UI font stack so Apple platforms resolve to San Francisco; use the browser's system fallback elsewhere.
-- Use iOS semantic colors and grouped backgrounds. Avoid feature-specific accent palettes except for semantic success, warning, and destructive feedback.
-- Use native iOS control proportions, radii, separators, selection treatments, and touch feedback.
-- Use translucent material only for navigation and transient overlays; content surfaces remain legible and appropriately opaque.
-- Respect device safe areas, touch targets, keyboard focus, forced colors, and reduced-motion preferences.
-- Desktop layouts should adapt the iPad/sidebar model rather than imitate a narrow phone viewport.
+- Use GitHub's dark global app header, compact icon buttons, clear app identity, and a consistent content/context hierarchy.
+- Use PageHeader title/description hierarchy with Breadcrumbs on activity surfaces. The sidebar uses a functional NavList for Study, Curriculum, and Data; do not substitute decorative tabs.
+- Mobile navigation should behave like GitHub's responsive drawer: a compact overlay panel with an unobscured page context, not a full-screen sheet.
+- Keep the app's existing information architecture. Do not add decorative tabs, search fields, repo controls, or other features that have no real behavior.
+- Main content should use GitHub canvas surfaces and a readable content width. Avoid empty oversized cards and excessive nested panels.
+
+## Foundations
+
+- Use Primer semantic color roles: canvas default/muted/inset, foreground default/muted/subtle, border default/muted/emphasis, accent, success, attention, danger, and neutral.
+- Light and dark themes must use the corresponding Primer-like palette. The global app header remains GitHub's dark charcoal treatment.
+- The shared accent is sourced at runtime from the exact maximum-mastery endpoint, `getOklabMasteryColor(1)`, as explicitly requested. `theme_controller.js` owns `--mastery-accent`; the Primer accent role references it. Do not duplicate its color in CSS, JavaScript, or component code.
+- Semantic success, attention, danger, and destructive colors remain distinct from the shared accent.
+- Use GitHub's system typography stack: `-apple-system`, `BlinkMacSystemFont`, `"Segoe UI"`, Helvetica, Arial, sans-serif. Body text is compact and information-dense; headings follow PageHeader hierarchy.
+- Use a 4px-based spacing scale, compact 6px control/panel geometry, restrained shadows, and clear one-pixel separators. Avoid frosted glass, oversized radii, and unnecessary card-on-card nesting.
+
+## Components and interaction
+
+- Buttons follow Primer hierarchy: neutral default, green primary for decisive actions, danger for destructive actions, and icon-only toolbar utilities with accessible names.
+- Use a Primer checkbox ActionList for independently selectable Study Modes, BlankSlate for genuinely empty states, UnderlineNav for the exclusive MCQ Study/Exam view choice, and TreeView semantics for the shared curriculum. The curriculum tree exposes checked/mixed/expanded states and Arrow, Home, End, and Space keyboard behavior.
+- Use the local Octicons subset in `src/ui/octicons.js` for interface iconography. Its path data is sourced from the MIT-licensed `primer/octicons` project; no remote icon font or runtime CDN is required. Interface controls must have accessible names independent of their icons.
+- Inputs, selects, checkboxes, radios, sliders, segmented controls, badges, tokens/chips, tables, progress indicators, menus, dialogs, popovers, and feedback surfaces use consistent Primer geometry and states.
+- Study Modes remain independent multi-select choices and persist immediately. Keep the user's preference for compact chips/tokens where it fits GitHub's patterns. Selecting a mode does not launch it.
+- Each enabled Study Mode has a direct Start action. There is no visible session builder, build-session CTA, rounds selector, or user-facing multi-mode queue.
+- Curriculum selection is a shared hierarchy containing generated-problem topic leaves and MCQ-bank leaves. Parent selection and indeterminate state cover both leaf types; imported banks are managed in the same hierarchy.
+- The shared curriculum is a typed projection over independent authoritative registries. Do not merge topic IDs, MCQ bank IDs, question content, scoring, or mastery ledgers.
+- Provide visible hover, active, selected, disabled, focus, loading, success, warning, and error states. Preserve keyboard navigation, touch usability, accessible labels, and reduced-motion behavior.
 
 ## Component coverage
 
-The shared layer applies to navigation, sidebar and topic hierarchy, study mode selection, mastery rows, problem and solution surfaces, MCQ setup and question states, equation identification, unit conversion, reference tables, carousels, tooltips, dialogs, and import/export feedback.
+The shared layer applies consistently to the app header, sidebar/NavList, PageHeaders and Breadcrumbs, Study Mode checkbox ActionList, curriculum TreeView, problem generator, solution steps, MCQ setup/study/exam/summary, equation identification, unit conversion, reference tables, carousels, tooltips, dialogs, import/export, and all direct activity launch surfaces.
 
-## Invariants
+Feature styles own domain-specific layout and content; the GitHub layer owns shared visual tokens, navigation, controls, surfaces, and interaction states.
 
-This is a presentation and interaction contract only. It must not change problem generation, engineering calculations, answer evaluation, learner-knowledge isolation, MCQ scoring, mastery semantics, or persistence ownership. Feature-specific UI may add structure when required, but it must use the shared platform tokens and component language.
+## Verification and boundaries
 
-## Verification
-
-Visual changes require real-app desktop and mobile browser inspection. Verify representative normal, selected, disabled, error, success, modal, and navigation states. Confirm that existing tests and full audit remain green; a CSS-only diff is not considered visually accepted without screenshot inspection.
+- The GitHub layer is presentation-only. It must not change engineering calculations, problem generation, answer evaluation, learner-knowledge isolation, MCQ scoring, mastery semantics, or persistence ownership.
+- Test light and dark themes, desktop and mobile navigation, keyboard and touch interaction, 320px minimum viewport, and horizontal overflow.
+- Automated browser assertions and performance checks are required. The user waived manual screenshot inspection for this task; do not claim manual visual acceptance.
+- Remove superseded platform styles, tokens, tests, and verification scripts. Do not maintain two competing design systems.

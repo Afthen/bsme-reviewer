@@ -60,6 +60,8 @@ jobs:
           declare -A selected=()
           while IFS= read -r file; do
             [[ -z "$file" ]] && continue
+            # Deleted paths occur in git diff --name-only but cannot be run as tests.
+            [[ -f "$file" ]] || continue
             case "$file" in
               src/ui/topic_mastery_tree.js|src/mastery/aggregation.js)
                 selected["test/topic_mastery_tree_test.js"]=1 ;;
@@ -88,9 +90,11 @@ jobs:
                 selected["test/run_test.js"]=1 ;;
               src/core/spatial_model.js|src/ui/spatial_scene_view.js|src/topics/machine_design/shafting/rigidity_deflection/diagram.js|src/topics/machine_design/spur_gears/diagram.js|src/topics/machine_design/pressure_vessels/thick_walled_cylinders/diagram.js|src/topics/powerplant_design/**/diagram.js)
                 selected["test/spatial_model_test.js"]=1 ;;
-              src/core/study_preferences.js|src/core/study_session.js|src/core/study_activity_recipe.js|src/ui/study_setup_view.js|src/ui/study_activity_selector.js|test/study_preferences_test.js|test/study_setup_view_test.js|test/study_activity_selector_test.js|test/study_activity_recipe_test.js|test/study_session_test.js)
+              src/core/study_preferences.js|src/core/study_session.js|src/core/study_activity_recipe.js|src/ui/study_launcher_view.js|src/ui/study_activity_selector.js|test/study_preferences_test.js|test/study_launcher_view_test.js|test/study_activity_selector_test.js|test/study_activity_recipe_test.js|test/study_session_test.js)
                 selected["test/study_preferences_test.js"]=1
-                selected["test/study_setup_view_test.js"]=1
+                selected["test/study_launcher_view_test.js"]=1
+                selected["test/github_platform_contract_test.js"]=1
+                selected["test/theme_controller_test.js"]=1
                 selected["test/study_activity_selector_test.js"]=1
                 selected["test/study_activity_recipe_test.js"]=1
                 selected["test/study_session_test.js"]=1 ;;
@@ -99,7 +103,9 @@ jobs:
               src/ui/sidebar_view.js|index.html|app.js|styles/*)
                 selected["test/sidebar_view_test.js"]=1
                 selected["test/topic_mastery_tree_test.js"]=1
-                selected["test/architecture_invariants_test.js"]=1 ;;
+                selected["test/architecture_invariants_test.js"]=1
+                selected["test/github_platform_contract_test.js"]=1
+                selected["test/theme_controller_test.js"]=1 ;;
               src/vendor/iapws-if97/**|src/core/steam_properties/*)
                 selected["test/steam_properties_test.js"]=1
                 selected["test/powerplant_design_topics_test.js"]=1 ;;

@@ -88,12 +88,14 @@ async function createStudyPage(viewport) {
 
 async function startProblemSession(page) {
   await openStudySidebar(page);
-  const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+  const actions = page.locator("#study-activity-selector .study-modes-actions button");
   await actions.filter({ hasText: "Clear" }).click();
   await page.locator('#study-activity-selector [data-activity-type="problem"]').click();
-  await page.locator("#study-session-setup .study-rounds-select").selectOption("1");
-  await page.locator("#study-session-setup .study-start").click();
   await closeStudySidebar(page);
+  const start = page.locator('#view-study .study-launcher-item[data-activity-type="problem"] .study-launcher-start');
+  await start.waitFor({ state: "visible", timeout: 10000 });
+  await start.click();
+  await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
 }
 
 try {

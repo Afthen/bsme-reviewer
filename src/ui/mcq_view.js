@@ -17,6 +17,7 @@ import {
   shuffleArray
 } from "../mcq/engine.js";
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
+import { createOcticon } from "./octicons.js";
 import { createMcqTimer, formatClock } from "./mcq_timer.js";
 import { renderMcqSetupView, renderMcqBatchCountSection } from "./mcq_setup_view.js";
 import { renderMcqStudyView } from "./mcq_study_view.js";
@@ -50,7 +51,6 @@ let timedOutItems = new Set();
 let examSubmitted = false;
 let unansweredPromptOpen = false;
 let keyHandlerBound = false;
-let lastActiveSetId = null;
 let studyCompletionHandler = null;
 let resumeTimerOnUnpause = false;
 
@@ -63,14 +63,26 @@ const mcqTimer = createMcqTimer({
   getExamTimerSeconds: () => examTimerSeconds
 });
 
-export function getCurrentMcqSetId() {
-  if (phase === "active" && sessionItems[currentIndex]?.setId) {
-    return sessionItems[currentIndex].setId;
-  }
-  if (lastActiveSetId) {
-    return lastActiveSetId;
-  }
-  return activeSets[0]?.id || null;
+function createMcqBreadcrumbs(labels) {
+  const nav = document.createElement("nav");
+  nav.className = "primer-breadcrumbs";
+  nav.setAttribute("aria-label", "Breadcrumb");
+  const list = document.createElement("ol");
+  labels.forEach((label, index) => {
+    const item = document.createElement("li");
+    if (index === labels.length - 1) {
+      item.textContent = label;
+      item.setAttribute("aria-current", "page");
+    } else {
+      const link = document.createElement("a");
+      link.href = index === 0 ? "#view-study" : "#view-mcq";
+      link.textContent = label;
+      item.appendChild(link);
+    }
+    list.appendChild(item);
+  });
+  nav.appendChild(list);
+  return nav;
 }
 
 function typeset(el) {
@@ -180,8 +192,21 @@ function updateTimerDisplay() {
   mcqTimer.updateDisplay();
 }
 
+function setPauseButton(button, paused) {
+  const label = document.createElement("span");
+  label.textContent = paused ? "Resume" : "Pause";
+  button.replaceChildren(createOcticon(paused ? "arrow-right" : "pause"), label);
+  button.classList.toggle("active", paused);
+  button.setAttribute("aria-label", label.textContent);
+  button.setAttribute("aria-pressed", String(paused));
+  button.title = label.textContent;
+}
+
 function togglePause() {
   const paused = mcqTimer.togglePause();
+  const button = document.getElementById("mcq-pause-btn");
+  if (button) setPauseButton(button, paused);
+  document.getElementById("mcq-stage")?.classList.toggle("is-paused", paused);
   if (!paused && resumeTimerOnUnpause) {
     resumeTimerOnUnpause = false;
     if (isTimerEnabled() && sessionItems.length > 0) {
@@ -403,6 +428,7 @@ function renderMcqShell() {
   container.className = "article-container mcq-container";
 
   if (phase === "active") {
+    container.appendChild(createMcqBreadcrumbs(["Study", "Multiple choice"]));
     container.appendChild(renderActiveToolbar());
   }
 
@@ -464,8 +490,9 @@ function renderActiveToolbar() {
   const btnPause = document.createElement("button");
   btnPause.id = "mcq-pause-btn";
   btnPause.type = "button";
-  btnPause.className = `btn ${isPaused ? "active" : ""}`;
-  btnPause.textContent = isPaused ? "▶ Resume" : "⏸ Pause";
+  btnPause.className = "btn";
+  setPauseButton(btnPause, isPaused);
+  document.getElementById("mcq-stage")?.classList.toggle("is-paused", isPaused);
   btnPause.addEventListener("click", togglePause);
 
   const btnQuit = document.createElement("button");
@@ -550,7 +577,6 @@ function renderStudyView(stage) {
     onPrevious() {
       if (currentIndex <= 0 || isPaused) return;
       currentIndex--;
-      lastActiveSetId = sessionItems[currentIndex]?.setId || lastActiveSetId;
       startStudyItemTimer();
       renderStudyView(stage);
       updateTimerDisplay();
@@ -560,7 +586,6 @@ function renderStudyView(stage) {
       if (isPaused) return;
       if (currentIndex < sessionItems.length - 1) {
         currentIndex++;
-        lastActiveSetId = sessionItems[currentIndex]?.setId || lastActiveSetId;
         startStudyItemTimer();
         renderStudyView(stage);
         updateTimerDisplay();
@@ -580,7 +605,6 @@ function selectStudyOption(letter) {
   answers[currentIndex] = letter;
 
   const item = sessionItems[currentIndex];
-  lastActiveSetId = item.setId || lastActiveSetId;
   const isCorrect = letter === item.answer;
   recordQuestionAttempt(item.setId, item.item.id, isCorrect);
   document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
@@ -606,7 +630,6 @@ function createExamViewContext() {
         delete answers[index];
       } else {
         answers[index] = letter;
-        lastActiveSetId = sessionItems[index]?.setId || lastActiveSetId;
         document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
       }
       // The view clears the prompt after observing that it was open.

@@ -1,4 +1,5 @@
 import { gradeUnitConversionAnswer } from "../core/unit_conversion_activity.js";
+import { createOcticon } from "./octicons.js";
 
 function makeElement(tag, className, text) {
   const element = document.createElement(tag);
@@ -49,10 +50,22 @@ export function renderUnitConversionView(root, exercise, {
   root.classList?.remove("study-setup", "equation-selection-activity", "study-summary", "study-activity-error");
   root.classList?.add("unit-conversion-activity");
 
-  const header = makeElement("header", "unit-conversion-header");
+  const header = makeElement("header", "unit-conversion-header primer-page-header");
+  const breadcrumbs = makeElement("nav", "primer-breadcrumbs");
+  breadcrumbs.setAttribute("aria-label", "Breadcrumb");
+  const breadcrumbList = makeElement("ol");
+  const studyCrumb = makeElement("li");
+  const studyLink = makeElement("a", "", "Study");
+  studyLink.href = "#view-study";
+  studyCrumb.appendChild(studyLink);
+  const currentCrumb = makeElement("li", "", "Unit conversion");
+  currentCrumb.setAttribute("aria-current", "page");
+  breadcrumbList.append(studyCrumb, currentCrumb);
+  breadcrumbs.appendChild(breadcrumbList);
   header.append(
+    breadcrumbs,
     makeElement("p", "activity-eyebrow", "UNIT CONVERSION"),
-    makeElement("h2", "activity-title", "Convert the quantity"),
+    makeElement("h1", "activity-title", "Convert the quantity"),
     makeElement("p", "unit-conversion-instructions", "Enter the value in the requested target unit.")
   );
   root.appendChild(header);
@@ -61,7 +74,7 @@ export function renderUnitConversionView(root, exercise, {
   prompt.append(
     makeElement("span", "unit-conversion-source-value", String(exercise.value)),
     makeElement("span", "unit-conversion-source-unit", exercise.fromUnit),
-    makeElement("span", "unit-conversion-arrow", "→"),
+    (() => { const arrow = makeElement("span", "unit-conversion-arrow"); arrow.appendChild(createOcticon("arrow-right")); return arrow; })(),
     makeElement("span", "unit-conversion-target-unit", exercise.toUnit)
   );
   root.appendChild(prompt);
@@ -78,6 +91,7 @@ export function renderUnitConversionView(root, exercise, {
   label.appendChild(input);
   const submit = makeElement("button", "btn-generate-next unit-conversion-check", "Check answer");
   submit.type = "submit";
+  submit.appendChild(createOcticon("arrow-right"));
   form.append(label, submit);
   root.appendChild(form);
 

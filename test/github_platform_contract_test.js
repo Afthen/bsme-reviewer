@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const read = path => fs.readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("GitHub presentation layer uses Primer semantic tokens and the mastery accent source", () => {
+  const css = read("../styles/github.css");
+  const theme = read("../src/ui/theme_controller.js");
+  assert.match(css, /--bgColor-default:\s*#ffffff/);
+  assert.match(css, /:root\[data-theme="dark"\][\s\S]*?--bgColor-default:\s*#0d1117/);
+  assert.match(css, /--fgColor-default:/);
+  assert.match(css, /--borderColor-default:/);
+  assert.match(css, /--fgColor-accent:\s*var\(--mastery-accent\)/);
+  assert.match(css, /--accent-emphasis:\s*var\(--mastery-accent\)/);
+  assert.match(theme, /getOklabMasteryColor\(1\)/);
+  assert.match(theme, /setProperty\("--mastery-accent"/);
+  assert.match(css, /background:\s*#25292e/);
+  assert.match(css, /font-family:[^;]*"Segoe UI"/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /prefers-contrast:\s*more/);
+  assert.doesNotMatch(css, /--ios-|iOS|iPhone|safe-area-inset|ios-sheet-in/);
+});
+
+test("responsive navigation follows a GitHub-style mobile drawer rather than an iOS full-screen sheet", () => {
+  const css = read("../styles/github.css");
+  assert.match(css, /width:\s*min\(320px,\s*calc\(100vw - 48px\)\)/);
+  assert.match(css, /top:\s*56px/);
+  assert.match(css, /border-radius:\s*0 8px 8px 0/);
+  assert.match(css, /\.workspace > aside\.open\s*\{\s*transform:\s*translateX\(0\)/);
+});
+
+test("Study Modes use a Primer checkbox ActionList with immediate independent multi-select state", () => {
+  const css = read("../styles/github.css");
+  const selector = read("../src/ui/study_activity_selector.js");
+  const studyCss = read("../styles/study.css");
+  assert.match(selector, /setAttribute\("role", "checkbox"\)/);
+  assert.match(selector, /setAttribute\("aria-checked"/);
+  assert.doesNotMatch(selector, /aria-pressed/);
+  assert.doesNotMatch(studyCss, /study-topic-tags|study-topic-tag/);
+  assert.match(css, /\.study-modes-list\s*\{[\s\S]*?flex-wrap:\s*wrap/);
+  assert.match(css, /\.study-mode-choice\s*\{[\s\S]*?min-height:\s*32px[\s\S]*?border-radius:\s*999px/);
+  assert.match(css, /\.study-mode-choice\.is-selected \.study-mode-choice-check-icon/);
+  assert.match(selector, /createOcticon\("check"/);
+  assert.match(css, /\.study-mode-choice-check-icon/);
+  assert.doesNotMatch(css, /content:\s*["'](?:✓|◐|☰|✕|▸|▾)["']/);
+  assert.doesNotMatch(selector, /[✓◐☰✕▸▾]/);
+});
+test("the visible session builder and superseded iOS stylesheet are absent", () => {
+  const css = read("../styles/github.css");
+  const app = read("../app.js");
+  const html = read("../index.html");
+  const studyCss = read("../styles/study.css");
+  assert.match(html, /styles\/github\.css/);
+  assert.doesNotMatch(html, /styles\/ios\.css/);
+  assert.doesNotMatch(css, /Build your study session|study-session-setup|study-setup-title/);
+  assert.doesNotMatch(studyCss, /Build your study session|study-session-setup|study-setup-title/);
+  assert.doesNotMatch(app, /study-session-setup|study-setup|topic-dropdown-container|setupMcqSelector/);
+  assert.equal(fs.existsSync(new URL("../styles/ios.css", import.meta.url)), false);
+  assert.doesNotMatch(read("../src/ui/theme_controller.js"), /iOS/);
+  assert.doesNotMatch(read("../test/theme_controller_test.js"), /iOS/);
+});
+
+test("Primer navigation uses native PageHeader, NavList, Breadcrumbs, TreeView, and UnderlineNav semantics", () => {
+  const html = read("../index.html");
+  const launcher = read("../src/ui/study_launcher_view.js");
+  const tree = read("../src/ui/topic_mastery_tree.js");
+  const mcq = read("../src/ui/mcq_setup_view.js");
+  const icons = read("../src/ui/octicons.js");
+  const css = read("../styles/github.css");
+  assert.match(html, /class="primer-navlist"/);
+  assert.match(html, /data-octicon="three-bars"/);
+  assert.match(launcher, /primer-page-header/);
+  assert.match(launcher, /primer-breadcrumbs/);
+  assert.match(tree, /setAttribute\("role", "tree"\)/);
+  assert.match(tree, /setAttribute\("role", "treeitem"\)/);
+  assert.match(tree, /event\.key === "ArrowRight"/);
+  assert.match(mcq, /setAttribute\("role", "tablist"\)/);
+  assert.match(mcq, /setAttribute\("role", "tab"\)/);
+  assert.match(icons, /primer\/octicons/);
+  assert.match(css, /\.octicon\s*\{/);
+});

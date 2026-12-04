@@ -1,4 +1,5 @@
 import { getOklabMasteryColor } from "./mastery_colors.js";
+import { createOcticon } from "./octicons.js";
 import {
   summarizeMasteryMaterial,
   combineMasterySummaries
@@ -7,12 +8,13 @@ import {
 /**
  * src/ui/topic_mastery_tree.js
  *
- * One recursive tree is both the topic review-set selector and the equation
- * mastery view. The generated TOPIC_MANIFEST is the sole source of folder
- * hierarchy; each loaded topic's canonical equation inventory contributes leaves.
+ * One typed curriculum projection drives review-set selection and per-domain
+ * mastery display. Each independent registry contributes its own category
+ * metadata and selectable leaves; generated topic equations remain formula
+ * leaves, and MCQ banks remain MCQ leaves.
  */
 function makeNode(id, label, type, extra = {}) {
-  return { id, label, type, children: [], topicIds: [], ...extra, _childMap: new Map() };
+  return { id, label, type, children: [], topicIds: [], mcqIds: [], ...extra, _childMap: new Map() };
 }
 
 function getOrCreate(parent, key, id, label, type, extra = {}) {
@@ -25,11 +27,12 @@ function getOrCreate(parent, key, id, label, type, extra = {}) {
 }
 
 /**
- * Builds Subject -> folder categories -> Topic -> Formula.
- * Categories come only from the generated filesystem manifest. The supplied
- * formula projection contributes leaves but never defines taxonomy.
+ * Builds Subject -> registry-derived category paths -> typed curriculum leaves.
+ * The generated topic manifest supplies topic taxonomy and formula projection;
+ * the independent MCQ manifest supplies MCQ-bank taxonomy and leaves. Neither
+ * registry is copied into the other's content or persistence model.
  */
-export function buildTopicMasteryTree(manifest = [], topics = []) {
+export function buildTopicMasteryTree(manifest = [], topics = [], mcqManifests = []) {
   const topicsById = new Map(topics.filter(Boolean).map(topic => [topic.id, topic]));
   const roots = new Map();
 
@@ -51,10 +54,10 @@ export function buildTopicMasteryTree(manifest = [], topics = []) {
     for (let i = 0; i < categoryPath.length; i++) {
       const segment = String(categoryPath[i] ?? "").trim();
       if (!segment) continue;
-      const pathKey = categoryPath.slice(0, i + 1).join("/");
+      const pathKey = JSON.stringify(categoryPath.slice(0, i + 1));
       parent = getOrCreate(
         parent,
-        segment,
+        `category:${segment}`,
         `category:${subjectName}:${pathKey}`,
         segment,
         "category"
@@ -63,7 +66,7 @@ export function buildTopicMasteryTree(manifest = [], topics = []) {
 
     const topicNode = getOrCreate(
       parent,
-      entry.id,
+      `topic:${entry.id}`,
       `topic:${entry.id}`,
       entry.title || entry.id,
       "topic",
@@ -98,14 +101,43 @@ export function buildTopicMasteryTree(manifest = [], topics = []) {
     }
   }
 
+
+  // MCQ banks share the visible taxonomy and parent-selection behavior, but
+  // remain typed leaves owned by the independent MCQ registry and engine.
+  for (const entry of mcqManifests) {
+    if (!entry || typeof entry.id !== "string") continue;
+    const subjectName = entry.subject || "General Engineering";
+    if (!roots.has(subjectName)) {
+      roots.set(subjectName, makeNode(`subject:${subjectName}`, subjectName, "subject"));
+    }
+    let parent = roots.get(subjectName);
+    const categoryPath = Array.isArray(entry.categoryPath) && entry.categoryPath.length
+      ? entry.categoryPath
+      : (entry.category ? [entry.category] : []);
+    for (let i = 0; i < categoryPath.length; i++) {
+      const segment = String(categoryPath[i] ?? "").trim();
+      if (!segment) continue;
+      const pathKey = JSON.stringify(categoryPath.slice(0, i + 1));
+      parent = getOrCreate(parent, `category:${segment}`, `category:${subjectName}:${pathKey}`, segment, "category");
+    }
+    const bankNode = getOrCreate(
+      parent, `mcq:${entry.id}`, `mcq:${entry.id}`, entry.title || entry.id, "mcq-set",
+      { mcqId: entry.id, bank: entry }
+    );
+    bankNode.mcqIds = [entry.id];
+  }
+
   function finalize(node) {
     if (node.type !== "formula") {
-      // Aggregate only after descendants have finalized their own topic IDs;
-      // otherwise a Subject sees empty category IDs and cannot select its tree.
+      // Aggregate only after descendants have finalized their typed IDs;
+      // otherwise a parent cannot select its complete topic/MCQ subtree.
       node.children.forEach(finalize);
       node.topicIds = node.type === "topic"
         ? [node.topicId]
         : [...new Set(node.children.flatMap(child => child.topicIds))];
+      node.mcqIds = node.type === "mcq-set"
+        ? [node.mcqId]
+        : [...new Set(node.children.flatMap(child => child.mcqIds))];
     }
     delete node._childMap;
   }
@@ -123,7 +155,10 @@ export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
 
   function visit(node) {
     let summary;
-    if (node.type === "formula") {
+    if (node.type === "mcq-set") {
+      // MCQ evidence is a separate domain; never fold it into formula mastery.
+      summary = combineMasterySummaries([]);
+    } else if (node.type === "formula") {
       summary = summarizeMasteryMaterial(
         [{ equation: node.equation, topic: node.topic, materialWeight: node.materialWeight }],
         getMastery
@@ -206,8 +241,9 @@ function setNodeExpanded(node, expanded, state) {
 }
 
 /**
- * Render the unified hierarchy. Checkbox changes are emitted as a complete
- * selected topic-id list; ancestor checkboxes are derived and indeterminate.
+ * Render the unified hierarchy. Checkbox changes emit complete, separately
+ * typed topic and MCQ ID selections; ancestor checkboxes are derived and
+ * indeterminate across both descendant domains.
  */
 export function renderTopicMasteryTree(container, options = {}) {
   if (!container) return;
@@ -221,21 +257,32 @@ export function renderTopicMasteryTree(container, options = {}) {
     manifest = [],
     topics = [],
     selectedTopicIds = [],
+    mcqManifests = [],
+    selectedMcqIds = [],
+    mcqMasteryById = new Map(),
     getMastery = () => 0,
-    onSelectionChange = null
+    onSelectionChange = null,
+    onAddMcqSet = null,
+    onDeleteMcqSet = null
   } = options;
 
-  const tree = buildTopicMasteryTree(manifest, topics);
+  const tree = buildTopicMasteryTree(manifest, topics, mcqManifests);
   const summaries = summarizeTopicMasteryTree(tree, getMastery);
   sortTopicMasteryTree(tree, summaries);
-  const selected = new Set(selectedTopicIds);
+  const selectedTopics = new Set(selectedTopicIds);
+  const selectedMcqs = new Set(selectedMcqIds);
   container.innerHTML = "";
+  const treeRoot = document.createElement("div");
+  treeRoot.className = "topic-mastery-tree";
+  treeRoot.setAttribute("role", "tree");
+  treeRoot.setAttribute("aria-label", "Curriculum topics and question banks");
+  container.appendChild(treeRoot);
 
-  function commitSelection(nextSelected) {
-    const ids = manifest.map(entry => entry.id).filter(id => nextSelected.has(id));
-    // Controlled component: the application is the sole selection owner.
-    // It persists the proposed IDs and calls updateTopicMasteryTree with state.
-    onSelectionChange?.(ids);
+  function commitSelection(nextTopics, nextMcqs) {
+    const topicIds = manifest.map(entry => entry.id).filter(id => nextTopics.has(id));
+    const mcqIds = mcqManifests.map(entry => entry.id).filter(id => nextMcqs.has(id));
+    container.__topicMasteryRestoreFocus = true;
+    onSelectionChange?.({ topicIds, mcqIds });
   }
 
   function renderNode(node, depth = 0) {
@@ -244,21 +291,37 @@ export function renderTopicMasteryTree(container, options = {}) {
     const isExpanded = isBranch && nodeIsExpanded(node, expansionState);
     const wrapper = document.createElement("div");
     wrapper.className = `topic-mastery-node topic-mastery-${node.type}`;
+    wrapper.setAttribute("role", "treeitem");
+    wrapper.setAttribute("aria-level", String(depth + 1));
+    wrapper.setAttribute("aria-label", node.label);
+    wrapper.tabIndex = -1;
+    if (isBranch) wrapper.setAttribute("aria-expanded", String(isExpanded));
+    if (node.type === "formula") wrapper.setAttribute("aria-disabled", "true");
     wrapper.dataset.nodeId = node.id;
+    wrapper.dataset.nodeType = node.type;
+    if (node.topicId) wrapper.dataset.topicId = node.topicId;
+    if (node.mcqId) wrapper.dataset.mcqId = node.mcqId;
 
     const row = document.createElement("div");
     row.className = "topic-mastery-row";
+    let nodeDisclosure = null;
+    let nodeCheckbox = null;
     row.style.paddingLeft = `${depth * 0.62}rem`;
 
     if (isBranch) {
       const disclosure = document.createElement("button");
       disclosure.type = "button";
       disclosure.className = "topic-mastery-disclosure";
-      disclosure.textContent = isExpanded ? "▾" : "▸";
+      disclosure.tabIndex = -1;
+      disclosure.setAttribute("aria-hidden", "true");
+      disclosure.appendChild(createOcticon(isExpanded ? "chevron-down" : "chevron-right"));
       disclosure.setAttribute("aria-label", `${isExpanded ? "Collapse" : "Expand"} ${node.label}`);
       disclosure.setAttribute("aria-expanded", String(isExpanded));
+      nodeDisclosure = disclosure;
       disclosure.addEventListener("click", event => {
         event.stopPropagation();
+        container.__topicMasteryFocusNodeId = node.id;
+        container.__topicMasteryRestoreFocus = true;
         setNodeExpanded(node, !isExpanded, expansionState);
         renderTopicMasteryTree(container, options);
       });
@@ -273,19 +336,33 @@ export function renderTopicMasteryTree(container, options = {}) {
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.className = "topic-mastery-checkbox";
+      nodeCheckbox = checkbox;
       checkbox.setAttribute("aria-label", `Include ${node.label} in review set`);
-      const descendantIds = node.topicIds || [];
-      const chosen = descendantIds.filter(id => selected.has(id)).length;
-      checkbox.checked = descendantIds.length > 0 && chosen === descendantIds.length;
-      checkbox.indeterminate = chosen > 0 && chosen < descendantIds.length;
+      checkbox.setAttribute("aria-hidden", "true");
+      checkbox.tabIndex = -1;
+      const descendantTopicIds = node.topicIds || [];
+      const descendantMcqIds = node.mcqIds || [];
+      const descendantCount = descendantTopicIds.length + descendantMcqIds.length;
+      const chosen = descendantTopicIds.filter(id => selectedTopics.has(id)).length
+        + descendantMcqIds.filter(id => selectedMcqs.has(id)).length;
+      checkbox.checked = descendantCount > 0 && chosen === descendantCount;
+      checkbox.indeterminate = chosen > 0 && chosen < descendantCount;
+      wrapper.setAttribute("aria-checked", checkbox.indeterminate ? "mixed" : String(checkbox.checked));
       checkbox.addEventListener("click", event => event.stopPropagation());
       checkbox.addEventListener("change", () => {
-        const next = new Set(selected);
-        for (const id of descendantIds) {
-          if (checkbox.checked) next.add(id);
-          else next.delete(id);
+        container.__topicMasteryFocusNodeId = node.id;
+        container.__topicMasteryRestoreFocus = true;
+        const nextTopics = new Set(selectedTopics);
+        const nextMcqs = new Set(selectedMcqs);
+        for (const id of descendantTopicIds) {
+          if (checkbox.checked) nextTopics.add(id);
+          else nextTopics.delete(id);
         }
-        commitSelection(next);
+        for (const id of descendantMcqIds) {
+          if (checkbox.checked) nextMcqs.add(id);
+          else nextMcqs.delete(id);
+        }
+        commitSelection(nextTopics, nextMcqs);
       });
       row.appendChild(checkbox);
     } else {
@@ -303,29 +380,50 @@ export function renderTopicMasteryTree(container, options = {}) {
     const percentage = document.createElement("span");
     percentage.className = "topic-mastery-percentage";
     const displayScore = recursiveDisplayScore(summary);
-    percentage.textContent = node.type === "formula"
-      ? (summary.hasEvidence ? `${Math.round(displayScore * 100)}%` : "—")
-      : (summary.total > 0
-        ? `${Math.round(displayScore * 100)}% · ${summary.observed}/${summary.total}`
-        : "—");
-    percentage.title = node.type === "formula"
-      ? (summary.hasEvidence ? `${Math.round(displayScore * 100)}% mastery from ${summary.attempts ?? "some"} observations` : "Not yet assessed")
-      : (summary.total > 0
-        ? `${summary.observed} of ${summary.total} formulas assessed; unassessed material contributes 0% to aggregate mastery`
-        : "No formula material");
+    const mcqMastery = node.type === "mcq-set"
+      ? (mcqMasteryById instanceof Map ? mcqMasteryById.get(node.mcqId) : mcqMasteryById?.[node.mcqId])
+      : null;
+    if (node.type === "mcq-set") {
+      const hasEvidence = Number(mcqMastery?.seen) > 0;
+      const score = Math.max(0, Math.min(1, Number(mcqMastery?.mastery) || 0));
+      percentage.textContent = hasEvidence ? `${Math.round(score * 100)}%` : "—";
+      percentage.title = hasEvidence
+        ? `${mcqMastery.seen} of ${mcqMastery.total ?? "?"} questions attempted; MCQ mastery`
+        : "No MCQ attempts yet";
+    } else {
+      percentage.textContent = node.type === "formula"
+        ? (summary.hasEvidence ? `${Math.round(displayScore * 100)}%` : "—")
+        : (summary.total > 0
+          ? `${Math.round(displayScore * 100)}% · ${summary.observed}/${summary.total}`
+          : "—");
+      percentage.title = node.type === "formula"
+        ? (summary.hasEvidence ? `${Math.round(displayScore * 100)}% mastery from ${summary.attempts ?? "some"} observations` : "Not yet assessed")
+        : (summary.total > 0
+          ? `${summary.observed} of ${summary.total} formulas assessed; unassessed material contributes 0% to aggregate mastery`
+          : "No formula material");
+    }
     row.appendChild(percentage);
     wrapper.appendChild(row);
 
-    if (summary.total > 0) {
+    wrapper.__topicMasteryDisclosure = nodeDisclosure;
+    wrapper.__topicMasteryCheckbox = nodeCheckbox;
+    wrapper.__topicMasteryChildren = null;
+
+    const mcqScore = Number(mcqMastery?.mastery);
+    const mcqHasEvidence = node.type === "mcq-set" && Number(mcqMastery?.seen) > 0;
+    if (summary.total > 0 || mcqHasEvidence) {
       const bar = document.createElement("div");
       bar.className = `topic-mastery-bar topic-mastery-bar-${node.type}`;
       bar.style.marginLeft = `${(depth + 1) * 0.62 + 1.35}rem`;
       const fill = document.createElement("div");
       fill.className = "topic-mastery-bar-fill";
-      const displayScore = recursiveDisplayScore(summary);
-      fill.style.width = `${displayScore * 100}%`;
-      fill.style.background = summary.hasEvidence
-        ? getOklabMasteryColor(displayScore)
+      const score = node.type === "mcq-set"
+        ? Math.max(0, Math.min(1, mcqScore || 0))
+        : displayScore;
+      const hasEvidence = node.type === "mcq-set" ? mcqHasEvidence : summary.hasEvidence;
+      fill.style.width = `${score * 100}%`;
+      fill.style.background = hasEvidence
+        ? getOklabMasteryColor(score)
         : "var(--border-subtle)";
       bar.appendChild(fill);
       wrapper.appendChild(bar);
@@ -335,23 +433,112 @@ export function renderTopicMasteryTree(container, options = {}) {
       row.title = summary.hasEvidence
         ? `${node.label} — ${Math.round(recursiveDisplayScore(summary) * 100)}% mastery, ${summary.attempts ?? "some"} observations`
         : `${node.label} — not yet assessed`;
+    } else if (node.type === "mcq-set" && node.bank?.isCustom && onDeleteMcqSet) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "topic-mastery-remove";
+      remove.appendChild(createOcticon("trash"));
+      const removeLabel = document.createElement("span");
+      removeLabel.textContent = "Remove";
+      remove.appendChild(removeLabel);
+      remove.setAttribute("aria-label", `Remove imported question bank ${node.label}`);
+      remove.addEventListener("click", event => {
+        event.stopPropagation();
+        onDeleteMcqSet(node.mcqId);
+      });
+      row.appendChild(remove);
     } else if (isBranch && isExpanded) {
       const children = document.createElement("div");
       children.className = "topic-mastery-children";
+      children.setAttribute("role", "group");
       for (const child of node.children) children.appendChild(renderNode(child, depth + 1));
+      wrapper.__topicMasteryChildren = children;
       wrapper.appendChild(children);
     }
 
     return wrapper;
   }
 
-  for (const root of tree) container.appendChild(renderNode(root));
+  for (const root of tree) treeRoot.appendChild(renderNode(root));
+  const visibleItems = () => Array.from(treeRoot.querySelectorAll(".topic-mastery-node"));
+  const focusTreeItem = item => {
+    if (!item) return;
+    for (const candidate of Array.from(container.querySelectorAll(".topic-mastery-node"))) {
+      candidate.tabIndex = -1;
+    }
+    item.tabIndex = 0;
+    container.__topicMasteryFocusNodeId = item.dataset.nodeId;
+    item.focus?.();
+  };
+  const findTreeItem = target => {
+    let current = target;
+    while (current && current !== treeRoot && !current.classList?.contains("topic-mastery-node")) {
+      current = current.parentElement;
+    }
+    return current === treeRoot ? null : current;
+  };
+  treeRoot.addEventListener("focusin", event => {
+    const item = findTreeItem(event.target);
+    if (item) container.__topicMasteryFocusNodeId = item.dataset.nodeId;
+  });
+  treeRoot.addEventListener("keydown", event => {
+    const current = findTreeItem(event.target);
+    if (!current) return;
+    const items = visibleItems();
+    const index = items.indexOf(current);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      focusTreeItem(items[index + (event.key === "ArrowDown" ? 1 : -1)]);
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      focusTreeItem(event.key === "Home" ? items[0] : items.at(-1));
+    } else if (event.key === "ArrowRight") {
+      if (current.__topicMasteryDisclosure && current.getAttribute("aria-expanded") === "false") {
+        event.preventDefault();
+        const id = current.dataset.nodeId;
+        current.__topicMasteryDisclosure.click();
+        const expanded = Array.from(container.querySelectorAll(".topic-mastery-node")).find(item => item.dataset.nodeId === id);
+        focusTreeItem(expanded?.__topicMasteryChildren?.children?.[0] || expanded);
+      } else if (current.__topicMasteryChildren?.children?.length) {
+        event.preventDefault();
+        focusTreeItem(current.__topicMasteryChildren.children[0]);
+      }
+    } else if (event.key === "ArrowLeft") {
+      if (current.__topicMasteryDisclosure && current.getAttribute("aria-expanded") === "true") {
+        event.preventDefault();
+        const id = current.dataset.nodeId;
+        current.__topicMasteryDisclosure.click();
+        const collapsed = Array.from(container.querySelectorAll(".topic-mastery-node")).find(item => item.dataset.nodeId === id);
+        focusTreeItem(collapsed);
+      } else {
+        let parent = current.parentElement;
+        while (parent && !parent.classList?.contains("topic-mastery-node")) parent = parent.parentElement;
+        if (parent) {
+          event.preventDefault();
+          focusTreeItem(parent);
+        }
+      }
+    } else if (event.key === " " && current.__topicMasteryCheckbox) {
+      event.preventDefault();
+      current.__topicMasteryCheckbox.click();
+    }
+  });
+  const preferredFocus = container.__topicMasteryFocusNodeId;
+  const restoreTarget = preferredFocus
+    ? visibleItems().find(item => item.dataset.nodeId === preferredFocus)
+    : null;
+  const initialTarget = restoreTarget || visibleItems()[0];
+  if (initialTarget) {
+    initialTarget.tabIndex = 0;
+    if (container.__topicMasteryRestoreFocus) initialTarget.focus?.();
+  }
+  container.__topicMasteryRestoreFocus = false;
 
   const footer = document.createElement("div");
   footer.className = "topic-mastery-footer";
   const count = document.createElement("span");
   count.className = "topic-mastery-count";
-  count.textContent = `${selected.size} of ${manifest.length} topics selected`;
+  count.textContent = `${selectedTopics.size} topics · ${selectedMcqs.size} question banks selected`;
   footer.appendChild(count);
 
   const actions = document.createElement("div");
@@ -362,14 +549,24 @@ export function renderTopicMasteryTree(container, options = {}) {
     button.className = "menu-mini-btn";
     button.textContent = label;
     button.addEventListener("click", () => {
-      const next = checked
-        ? new Set(manifest.map(entry => entry.id))
-        : new Set();
-      commitSelection(next);
+      const nextTopics = checked ? new Set(manifest.map(entry => entry.id)) : new Set();
+      const nextMcqs = checked ? new Set(mcqManifests.map(entry => entry.id)) : new Set();
+      commitSelection(nextTopics, nextMcqs);
     });
     actions.appendChild(button);
   }
   footer.appendChild(actions);
+  if (onAddMcqSet) {
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "menu-mini-btn topic-mastery-add-mcq";
+    add.appendChild(createOcticon("plus"));
+    const addLabel = document.createElement("span");
+    addLabel.textContent = "Add question bank";
+    add.appendChild(addLabel);
+    add.addEventListener("click", onAddMcqSet);
+    footer.appendChild(add);
+  }
   container.appendChild(footer);
 }
 
@@ -389,7 +586,3 @@ export function updateTopicMasteryTree(options = {}) {
   renderTopicMasteryTree(container, next);
 }
 
-export function openTopicMasteryTree() {
-  document.getElementById("sidebar-drawer")?.classList.add("open");
-  document.getElementById("sidebar-overlay")?.classList.add("active");
-}

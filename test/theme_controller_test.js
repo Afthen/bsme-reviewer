@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initializeThemeController } from "../src/ui/theme_controller.js";
+import { getOklabMasteryColor } from "../src/ui/mastery_colors.js";
 
 class FakeButton {
-  constructor() { this.listeners = {}; this.attributes = {}; this.dataset = {}; this.textContent = ""; this.title = ""; }
+  constructor() { this.listeners = {}; this.attributes = {}; this.dataset = {}; this.children = []; this.title = ""; }
+  replaceChildren(...children) { this.children = children; }
   addEventListener(name, callback) { this.listeners[name] = callback; }
   removeEventListener(name) { delete this.listeners[name]; }
   setAttribute(name, value) { this.attributes[name] = value; }
@@ -20,6 +22,8 @@ class FakeMediaQuery {
   }
 }
 
+const iconFactory = name => ({ name, className: `octicon octicon-${name}` });
+
 function createStorage(initial = null) {
   const values = new Map(initial ? [["bsme.themeMode", initial]] : []);
   return {
@@ -30,53 +34,68 @@ function createStorage(initial = null) {
 }
 
 test("theme defaults to System and follows device appearance changes", () => {
-  const root = { dataset: {}, style: {} };
+  const root = { dataset: {}, style: { values: {}, setProperty(name, value) { this.values[name] = value; } } };
   const button = new FakeButton();
   const storage = createStorage();
   const mediaQuery = new FakeMediaQuery(true);
-  const controller = initializeThemeController({ root, button, storage, mediaQuery });
+  const controller = initializeThemeController({ root, button, storage, mediaQuery, iconFactory });
   assert.equal(controller.getMode(), "system");
   assert.equal(controller.getResolvedTheme(), "dark");
   assert.equal(root.dataset.theme, "dark");
-  assert.match(button.textContent, /System · Dark/);
+  assert.equal(button.children[0].name, "device-desktop");
+  assert.match(button.attributes["aria-label"], /device appearance/);
 
   mediaQuery.change(false);
   assert.equal(controller.getResolvedTheme(), "light");
   assert.equal(root.dataset.theme, "light");
-  assert.match(button.textContent, /System · Light/);
+  assert.equal(button.children[0].name, "device-desktop");
   controller.dispose();
 });
 
 test("explicit theme overrides system changes and cycles back to System", () => {
-  const root = { dataset: {}, style: {} };
+  const root = { dataset: {}, style: { values: {}, setProperty(name, value) { this.values[name] = value; } } };
   const button = new FakeButton();
   const storage = createStorage();
   const mediaQuery = new FakeMediaQuery(false);
-  const controller = initializeThemeController({ root, button, storage, mediaQuery });
+  const controller = initializeThemeController({ root, button, storage, mediaQuery, iconFactory });
 
   button.click();
   assert.equal(controller.getMode(), "light");
   assert.equal(root.dataset.theme, "light");
   mediaQuery.change(true);
   assert.equal(root.dataset.theme, "light");
+  assert.equal(button.children[0].name, "sun");
 
   button.click();
   assert.equal(controller.getMode(), "dark");
   assert.equal(root.dataset.theme, "dark");
+  assert.equal(button.children[0].name, "moon");
   button.click();
   assert.equal(controller.getMode(), "system");
   assert.equal(root.dataset.theme, "dark");
   assert.equal(storage.getItem("bsme.themeMode"), "system");
+  assert.equal(button.children[0].name, "device-desktop");
   controller.dispose();
 });
 
 test("saved Light or Dark override is restored on startup", () => {
-  const root = { dataset: {}, style: {} };
+  const root = { dataset: {}, style: { values: {}, setProperty(name, value) { this.values[name] = value; } } };
   const button = new FakeButton();
   const controller = initializeThemeController({
-    root, button, storage: createStorage("light"), mediaQuery: new FakeMediaQuery(true)
+    root, button, storage: createStorage("light"), mediaQuery: new FakeMediaQuery(true), iconFactory
   });
   assert.equal(controller.getMode(), "light");
   assert.equal(root.dataset.theme, "light");
+  assert.equal(button.children[0].name, "sun");
+  controller.dispose();
+});
+
+test("Primer accent is derived from the exact maximum-mastery color", () => {
+  const root = { dataset: {}, style: { values: {}, setProperty(name, value) { this.values[name] = value; } } };
+  const button = new FakeButton();
+  const controller = initializeThemeController({ root, button, storage: createStorage(), mediaQuery: new FakeMediaQuery(false), iconFactory });
+  assert.equal(root.style.values["--mastery-accent"], getOklabMasteryColor(1));
+  controller.setMode("dark");
+  assert.equal(root.style.values["--mastery-accent"], getOklabMasteryColor(1));
   controller.dispose();
 });

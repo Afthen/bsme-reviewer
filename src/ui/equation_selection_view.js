@@ -169,10 +169,25 @@ export function renderEquationSelectionView(root, exercise, {
   root.classList?.remove("study-setup", "unit-conversion-activity", "study-summary");
   root.classList?.add("equation-selection-activity");
 
-  const header = document.createElement("div");
-  header.className = "equation-selection-header";
+  const header = document.createElement("header");
+  header.className = "equation-selection-header primer-page-header";
+  const breadcrumbs = document.createElement("nav");
+  breadcrumbs.className = "primer-breadcrumbs";
+  breadcrumbs.setAttribute("aria-label", "Breadcrumb");
+  const breadcrumbList = document.createElement("ol");
+  const studyCrumb = document.createElement("li");
+  const studyLink = document.createElement("a");
+  studyLink.href = "#view-study";
+  studyLink.textContent = "Study";
+  studyCrumb.appendChild(studyLink);
+  const currentCrumb = document.createElement("li");
+  currentCrumb.textContent = "Equation identification";
+  currentCrumb.setAttribute("aria-current", "page");
+  breadcrumbList.append(studyCrumb, currentCrumb);
+  breadcrumbs.appendChild(breadcrumbList);
+  header.appendChild(breadcrumbs);
   appendText(header, "p", "activity-eyebrow", "EQUATION IDENTIFICATION");
-  appendText(header, "h2", "activity-title", "Which equation gets you closer?");
+  appendText(header, "h1", "activity-title", "Which equation gets you closer?");
   appendText(header, "p", "activity-instructions",
     "For each choice, identify an equation and the quantity you intend to determine. All equations are available to inspect; your reasoning determines whether a choice works.");
   root.appendChild(header);

@@ -98,41 +98,36 @@ async function createStudyPage({ mobile = false, selectedTopicId = topicId } = {
   return { context, page, errors };
 }
 
-async function startRecipe(page, recipe, rounds = 1) {
+async function startRecipe(page, recipe) {
   await openStudySidebar(page);
   const activityMap = {
-    "problem-focus": ["problem"],
-    "mcq-focus": ["mcq"],
-    "equation-selection": ["equation-selection"],
-    "unit-conversion": ["unit-conversion"],
-    "recall-choose-apply": ["mcq", "equation-selection", "problem"],
-    "balanced-mix": ["problem", "mcq", "equation-selection", "unit-conversion"]
+    "problem-focus": "problem",
+    "mcq-focus": "mcq",
+    "equation-selection": "equation-selection",
+    "unit-conversion": "unit-conversion"
   };
-  const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+  const type = activityMap[recipe] || recipe;
+  const actions = page.locator("#study-activity-selector .study-modes-actions button");
   await actions.filter({ hasText: "Clear" }).click();
-  for (const type of (activityMap[recipe] || [])) {
-    await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
-  }
-  await page.locator("#study-session-setup .study-rounds-select").selectOption(String(rounds));
-  await page.locator("#study-session-setup .study-start").click();
+  await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
   await closeStudySidebar(page);
+  await page.locator(`#view-study .study-launcher-item[data-activity-type="${type}"] .study-launcher-start`).click();
 }
 
 async function resumeAfterRefresh(page) {
   await page.reload({ waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
-  await openStudySidebar(page);
-  const resume = page.locator("#study-session-setup .study-resume-button");
+  const resume = page.locator("#view-study .study-resume-button");
   await resume.waitFor({ state: "visible", timeout: 30000 });
   await resume.click();
-  await closeStudySidebar(page);
 }
+
 
 try {
   await waitForServer();
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 
-  // The unified workspace has no header mode tabs; Study Modes selection persists in the sidebar.
+  // Study Modes are independent persistent toggles; selected modes appear as direct launch options.
   {
     const { context, page, errors } = await createStudyPage();
     const headerTabs = await page.locator("#app-mode-switch").count();
@@ -143,26 +138,53 @@ try {
         modeNames.join(",") !== "problem,mcq,equation-selection,unit-conversion") {
       throw new Error("Study Modes did not replace the top-level tabs: " + JSON.stringify({ headerTabs, modeNames }));
     }
-    const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+    const actions = page.locator("#study-activity-selector .study-modes-actions button");
     await actions.filter({ hasText: "Clear" }).click();
     for (const type of ["problem", "mcq"]) {
       await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
     }
-    await page.locator("#study-session-setup .study-rounds-select").selectOption("3");
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-  await openStudySidebar(page);
+    await openStudySidebar(page);
+    for (let depth = 0; depth < 100; depth++) {
+      const collapsed = page.locator('#weight-bars-el .topic-mastery-disclosure[aria-expanded="false"]');
+      if (!(await collapsed.count())) break;
+      await collapsed.first().click();
+    }
+    const curriculumLeaves = await page.evaluate(({ topic, bank }) => {
+      const tree = document.getElementById("weight-bars-el");
+      const nodes = [...(tree?.querySelectorAll(".topic-mastery-node") || [])];
+      const topicLeaf = nodes.find(node => node.dataset.topicId === topic);
+      const mcqLeaf = nodes.find(node => node.dataset.mcqId === bank);
+      return {
+        treeExists: Boolean(tree),
+        nodeCount: nodes.length,
+        topicIds: nodes.filter(node => node.dataset.nodeType === "topic").map(node => node.dataset.topicId).slice(0, 15),
+        mcqIds: nodes.filter(node => node.dataset.nodeType === "mcq-set").map(node => node.dataset.mcqId).slice(0, 15),
+        storedTopics: JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]"),
+        storedMcqs: JSON.parse(localStorage.getItem("bsme.selectedMcqIds") || "[]"),
+        oneTree: Boolean(topicLeaf && mcqLeaf),
+        topicSelected: topicLeaf?.querySelector(".topic-mastery-checkbox")?.checked ?? false,
+        mcqSelected: mcqLeaf?.querySelector(".topic-mastery-checkbox")?.checked ?? false
+      };
+    }, { topic: topicId, bank: mcqBankId });
+    if (!curriculumLeaves.oneTree || !curriculumLeaves.topicSelected || !curriculumLeaves.mcqSelected) {
+      throw new Error("Generated topics and MCQ banks did not restore inside one selected curriculum tree: " + JSON.stringify(curriculumLeaves));
+    }
     const selected = await page.evaluate(() => ({
-      problem: document.querySelector('#study-activity-selector [data-activity-type="problem"]')?.getAttribute("aria-pressed"),
-      mcq: document.querySelector('#study-activity-selector [data-activity-type="mcq"]')?.getAttribute("aria-pressed"),
-      equation: document.querySelector('#study-activity-selector [data-activity-type="equation-selection"]')?.getAttribute("aria-pressed"),
-      rounds: document.querySelector("#study-session-setup .study-rounds-select")?.value
+      problem: document.querySelector('#study-activity-selector [data-activity-type="problem"]')?.getAttribute("aria-checked"),
+      mcq: document.querySelector('#study-activity-selector [data-activity-type="mcq"]')?.getAttribute("aria-checked"),
+      equation: document.querySelector('#study-activity-selector [data-activity-type="equation-selection"]')?.getAttribute("aria-checked"),
+      launcherTypes: [...document.querySelectorAll("#view-study .study-launcher-item")]
+        .map(item => item.dataset.activityType)
     }));
     if (selected.problem !== "true" || selected.mcq !== "true" ||
-        selected.equation !== "false" || selected.rounds !== "3" || errors.length) {
-      throw new Error("Study Modes or rounds did not survive refresh: " + JSON.stringify({ selected, errors }));
+        selected.equation !== "false" ||
+        !selected.launcherTypes.includes("problem") ||
+        !selected.launcherTypes.includes("mcq") || errors.length) {
+      throw new Error("Study Modes or direct activity availability did not survive refresh: " + JSON.stringify({ selected, errors }));
     }
-    console.log(JSON.stringify({ check: "study-modes-refresh", selected }));
+    console.log(JSON.stringify({ check: "study-modes-and-unified-curriculum-refresh", selected, curriculumLeaves }));
     await context.close();
   }
 
@@ -221,27 +243,28 @@ try {
     await context.close();
   }
 
-  // The selected independent mode set and round count persist while the builder is in the sidebar.
+  // Multiple selected modes retain user order and are all launchable after refresh.
   {
     const { context, page, errors } = await createStudyPage();
-    const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+    const actions = page.locator("#study-activity-selector .study-modes-actions button");
     await actions.filter({ hasText: "Clear" }).click();
     for (const type of ["mcq", "unit-conversion", "equation-selection"]) {
       await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
     }
-    await page.locator("#study-session-setup .study-rounds-select").selectOption("3");
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-  await openStudySidebar(page);
+    await openStudySidebar(page);
     const state = await page.evaluate(() => ({
       modes: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]"),
-      selectedButtons: [...document.querySelectorAll("#study-activity-selector [data-activity-type][aria-pressed='true']")]
+      selectedButtons: [...document.querySelectorAll("#study-activity-selector [data-activity-type][aria-checked='true']")]
         .map(button => button.dataset.activityType),
-      rounds: document.querySelector("#study-session-setup .study-rounds-select")?.value
+      launcherTypes: [...document.querySelectorAll("#view-study .study-launcher-item")]
+        .map(item => item.dataset.activityType)
     }));
     if (state.modes.join(",") !== "mcq,unit-conversion,equation-selection" ||
-        state.rounds !== "3" || errors.length) {
-      throw new Error("Study Modes order or session length did not persist: " + JSON.stringify({ state, errors }));
+        !["mcq", "unit-conversion", "equation-selection"].every(type =>
+          state.selectedButtons.includes(type) && state.launcherTypes.includes(type)) || errors.length) {
+      throw new Error("Study Mode order or direct launch availability did not persist: " + JSON.stringify({ state, errors }));
     }
     console.log(JSON.stringify({ check: "study-mode-order-refresh", state }));
     await context.close();
@@ -298,7 +321,7 @@ try {
         sessionBar: document.querySelector("#study-session-bar")?.textContent,
         title: document.querySelector("#p-title")?.textContent,
         activePanel: document.querySelector("main > .panel-view.active")?.id,
-        resumeButtonVisible: Boolean(document.querySelector("#study-session-setup .study-resume-button")),
+        resumeButtonVisible: Boolean(document.querySelector("#view-study .study-resume-button")),
         session: session && {
           status: session.status,
           cursor: session.cursor,
@@ -392,22 +415,24 @@ try {
     await context.close();
   }
 
-  // Multiple selected modes remain ordered but independent: no implicit lesson or scenario bundle.
+  // Multiple modes remain selected together, but each direct launch owns an independent activity.
   {
     const { context, page, errors } = await createStudyPage();
-    await startRecipe(page, "recall-choose-apply");
-
-    // Finish the MCQ block and continue into equation identification.
-    for (let question = 0; question < 5; question++) {
-      const option = page.locator("#mcq-stage .mcq-option-btn:not(:disabled)").first();
-      await option.waitFor({ state: "visible", timeout: 60000 });
-      await option.click();
-      await page.locator("#mcq-stage .mcq-nav-row .btn-generate-next").click();
+    await openStudySidebar(page);
+    const actions = page.locator("#study-activity-selector .study-modes-actions button");
+    await actions.filter({ hasText: "Clear" }).click();
+    for (const type of ["mcq", "equation-selection", "problem"]) {
+      await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
     }
-    await page.locator("#mcq-stage .btn-generate-next").filter({ hasText: "Continue Study" }).click();
-    await page.locator("#view-study .equation-selection-choice").first().waitFor({
-      state: "visible", timeout: 60000
-    });
+    await closeStudySidebar(page);
+    const available = await page.locator("#view-study .study-launcher-item").evaluateAll(
+      items => items.map(item => item.dataset.activityType)
+    );
+    if (!["mcq", "equation-selection", "problem"].every(type => available.includes(type))) {
+      throw new Error("Selected modes were not all available in the direct launcher: " + JSON.stringify(available));
+    }
+    await page.locator('#view-study .study-launcher-item[data-activity-type="equation-selection"] .study-launcher-start').click();
+    await page.locator("#view-study .equation-selection-choice").first().waitFor({ state: "visible", timeout: 60000 });
 
     const queueSnapshot = () => page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
@@ -423,31 +448,25 @@ try {
           bundleId: item.bundleId ?? null,
           bundleRole: item.bundleRole ?? null,
           sequenceGroup: item.sequenceGroup ?? null
-        }))
+        })),
+        selectedModes: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]")
       };
     });
 
     const before = await queueSnapshot();
-    const expectedTypes = ["mcq", "equation-selection", "problem"];
-    if (before.cursor !== 1 || before.queue.length !== 3 ||
-        before.queue.map(item => item.type).join(",") !== expectedTypes.join(",") ||
-        before.queue.some(item => item.bundleId !== null ||
-          item.bundleRole !== null || item.sequenceGroup !== null) ||
-        before.queue[1].activityId === before.queue[2].activityId) {
-      throw new Error("Selected modes were not materialized as independent ordered activities: " + JSON.stringify(before));
+    if (before.queue.length !== 1 || before.queue[0].type !== "equation-selection" ||
+        before.queue[0].bundleId !== null || before.selectedModes.join(",") !== "mcq,equation-selection,problem") {
+      throw new Error("Direct activity launch changed other selected modes or created a mixed-mode queue: " + JSON.stringify(before));
     }
 
     await resumeAfterRefresh(page);
-    await page.locator("#view-study .equation-selection-choice").first().waitFor({
-      state: "visible", timeout: 60000
-    });
+    await page.locator("#view-study .equation-selection-choice").first().waitFor({ state: "visible", timeout: 60000 });
     const afterResume = await queueSnapshot();
-    if (afterResume.cursor !== before.cursor ||
-        JSON.stringify(afterResume.queue) !== JSON.stringify(before.queue)) {
-      throw new Error("Independent activity order changed on refresh: " + JSON.stringify({ before, afterResume }));
+    if (JSON.stringify(afterResume.queue) !== JSON.stringify(before.queue) ||
+        afterResume.selectedModes.join(",") !== before.selectedModes.join(",") || errors.length) {
+      throw new Error("Direct activity state or other mode selections changed on refresh: " + JSON.stringify({ before, afterResume, errors }));
     }
 
-    // Commit one valid equation step and prove its activity checkpoint survives a refresh.
     const firstStep = await page.evaluate(() => {
       const root = document.querySelector("#view-study");
       const progress = root?.querySelector(".equation-selection-progress");
@@ -467,62 +486,13 @@ try {
       { timeout: 60000 }
     );
     const afterStepRefresh = await queueSnapshot();
-    if (afterStepRefresh.cursor !== 1 ||
-        afterStepRefresh.currentActivityId !== afterStepRefresh.queue[1].activityId ||
-        afterStepRefresh.selectedEquationIds?.length !== 1) {
-      throw new Error("Equation activity checkpoint did not survive refresh: " + JSON.stringify(afterStepRefresh));
+    if (afterStepRefresh.queue.length !== 1 ||
+        afterStepRefresh.currentActivityId !== afterStepRefresh.queue[0].activityId ||
+        afterStepRefresh.selectedEquationIds?.length !== 1 ||
+        afterStepRefresh.selectedModes.join(",") !== "mcq,equation-selection,problem" || errors.length) {
+      throw new Error("Independent equation activity checkpoint did not survive refresh: " + JSON.stringify({ afterStepRefresh, errors }));
     }
-
-    // Finish equation identification and confirm the following problem has its own queue identity.
-    const continueButton = page.locator("#view-study button").filter({ hasText: "Continue to next activity" });
-    for (let attempt = 0; attempt < 8; attempt++) {
-      if (await continueButton.count()) break;
-      const advanced = await page.evaluate(() => {
-        const root = document.querySelector("#view-study");
-        const initialSteps = root?.querySelectorAll(".equation-selection-step").length || 0;
-        const choices = [...(root?.querySelectorAll(".equation-selection-choice") || [])].filter(button => !button.disabled);
-        for (const choice of choices) {
-          choice.click();
-          if ((root?.querySelectorAll(".equation-selection-step").length || 0) > initialSteps ||
-              [...(root?.querySelectorAll("button") || [])].some(button =>
-                button.textContent.includes("Continue to next activity"))) return true;
-        }
-        return false;
-      });
-      if (!advanced) throw new Error("Equation path could not advance through available choices.");
-    }
-    await continueButton.waitFor({ state: "visible", timeout: 60000 });
-    await continueButton.click();
-    await page.waitForFunction(
-      () => document.querySelector("#study-session-bar")?.textContent.includes("Problem solving") &&
-        Boolean(document.querySelector("#p-title")?.textContent.trim()),
-      null,
-      { timeout: 60000 }
-    );
-    const problem = await queueSnapshot();
-    if (problem.cursor !== 2 ||
-        problem.currentActivityId !== problem.queue[2].activityId ||
-        problem.queue[1].bundleId !== null ||
-        problem.queue[2].bundleId !== null ||
-        problem.queue[1].activityId === problem.queue[2].activityId ||
-        errors.length) {
-      throw new Error("Problem generation was not kept independent from equation identification: " +
-        JSON.stringify({ problem, errors }));
-    }
-    await resumeAfterRefresh(page);
-    await page.waitForFunction(
-      () => document.querySelector("#study-session-bar")?.textContent.includes("Problem solving") &&
-        Boolean(document.querySelector("#p-title")?.textContent.trim()),
-      null,
-      { timeout: 60000 }
-    );
-    const problemAfter = await queueSnapshot();
-    if (problemAfter.cursor !== 2 ||
-        problemAfter.currentActivityId !== problemAfter.queue[2].activityId ||
-        JSON.stringify(problemAfter.queue) !== JSON.stringify(problem.queue) || errors.length) {
-      throw new Error("Independent problem activity did not survive refresh: " + JSON.stringify({ problem, problemAfter, errors }));
-    }
-    console.log(JSON.stringify({ check: "independent-mode-sequence-refresh", queue: problemAfter.queue }));
+    console.log(JSON.stringify({ check: "multi-mode-direct-launch-refresh", queue: afterStepRefresh.queue, selectedModes: afterStepRefresh.selectedModes }));
     await context.close();
   }
 

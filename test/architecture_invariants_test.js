@@ -46,12 +46,15 @@ test("equation projection is complete but contains no engineering topic implemen
   }
 });
 
-test("topic taxonomy has one builder; drawer shell does not know the topic domain", () => {
+test("one curriculum projection composes generated topics and MCQ bank leaves without merging registries", () => {
   const topicTree = read("../src/ui/topic_mastery_tree.js");
   const drawer = read("../src/ui/sidebar_view.js");
   assert.equal((topicTree.match(/function buildTopicMasteryTree\(/g) || []).length, 1);
+  assert.match(topicTree, /mcqManifests/);
+  assert.match(topicTree, /"mcq-set"/);
+  assert.match(topicTree, /onSelectionChange\?\.\(\{ topicIds, mcqIds \}\)/);
   assert.doesNotMatch(drawer, /categoryPath|mastery-tree-topic|renderHierarchicalMasteryBars/);
-  assert.match(read("../src/ui/mcq_mastery_sidebar.js"), /multiple-choice question banks/);
+  assert.doesNotMatch(read("../app.js"), /mcq_mastery_sidebar/);
 });
 
 test("topic mastery tree accepts arbitrary category depth from data", () => {
@@ -183,12 +186,14 @@ test("shared common relations remain canonical and topic-agnostic", async () => 
 });
 
 
-test("Study Modes and session setup live in the sidebar without top-level mode tabs", () => {
+test("Study Modes toggle immediately and selected modes launch directly without a session-builder panel", () => {
   const html = read("../index.html");
   const app = read("../app.js");
+  const launcher = read("../src/ui/study_launcher_view.js");
   assert.match(html, /id="study-activity-selector"/);
-  assert.match(html, /id="study-session-setup"/);
+  assert.doesNotMatch(html, /id="study-session-setup"|topic-dropdown-container/);
   assert.doesNotMatch(html, /id="app-mode-switch"/);
-  assert.doesNotMatch(app, /app-mode-switch/);
-  assert.match(app, /buildStudyActivityRecipe\(selection\.activityTypes\)/);
+  assert.doesNotMatch(app, /app-mode-switch|renderStudySetupView|study-session-setup/);
+  assert.match(app, /buildStudyActivityRecipe\(\[activityType\]\)/);
+  assert.match(launcher, /onStart\(activity\.id\)/);
 });

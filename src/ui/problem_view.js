@@ -8,6 +8,7 @@
  *   are reinforced upon correct submission and penalized upon failure.
  */
 
+import { createOcticon } from "./octicons.js";
 import { buildAlignedDerivationWithAnalysis } from "../core/derivation.js";
 import { renderEquationDerivation } from "./equation_derivation_view.js";
 import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
@@ -114,7 +115,7 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     labelWrap.className = "step-label-wrap";
     const chevron = document.createElement("span");
     chevron.className = "chevron";
-    chevron.textContent = "▶";
+    chevron.appendChild(createOcticon("chevron-right"));
 
     const meta = resolveMeta(step.targetVar, activeProblem.varsDb);
     const unit = activeProblem.system._u?.[step.targetVar] || meta.unit || "";

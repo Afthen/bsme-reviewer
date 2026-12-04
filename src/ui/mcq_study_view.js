@@ -1,3 +1,5 @@
+import { createOcticon } from "./octicons.js";
+
 /**
  * Study-mode question renderer.
  *
@@ -93,16 +95,22 @@ export function renderMcqStudyView(stage, context) {
   const previous = document.createElement("button");
   previous.type = "button";
   previous.className = "btn";
-  previous.textContent = "← Previous";
+  previous.appendChild(createOcticon("arrow-left"));
+  const previousLabel = document.createElement("span");
+  previousLabel.textContent = "Previous";
+  previous.appendChild(previousLabel);
   previous.disabled = currentIndex === 0;
   previous.addEventListener("click", onPrevious);
 
   const next = document.createElement("button");
   next.type = "button";
   next.className = "btn-generate-next";
-  next.textContent = currentIndex === sessionItems.length - 1
-    ? "Finish & View Summary →"
-    : "Next →";
+  const nextLabel = document.createElement("span");
+  nextLabel.textContent = currentIndex === sessionItems.length - 1
+    ? "Finish & View Summary"
+    : "Next";
+  next.appendChild(nextLabel);
+  next.appendChild(createOcticon("arrow-right"));
   next.addEventListener("click", onNext);
   navigation.append(previous, next);
   stage.appendChild(navigation);

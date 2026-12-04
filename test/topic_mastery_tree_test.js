@@ -55,6 +55,8 @@ class MockElement {
     }
   }
   get innerHTML() { return this._innerHTML; }
+  get parentElement() { return this.parentNode; }
+  focus() { this.focused = true; }
   setAttribute(name, value) { this.attributes[name] = String(value); }
   getAttribute(name) { return this.attributes[name] ?? null; }
   appendChild(child) {
@@ -131,7 +133,10 @@ function disclosureFor(node) {
 }
 
 function directTreeNodes(parent) {
-  return parent.children.filter(child => child.classList.contains("topic-mastery-node"));
+  const treeRoot = parent.classList?.contains("topic-mastery-tree")
+    ? parent
+    : parent.children.find(child => child.classList.contains("topic-mastery-tree")) || parent;
+  return treeRoot.children.filter(child => child.classList.contains("topic-mastery-node"));
 }
 
 function childTreeNodes(node) {
@@ -217,6 +222,33 @@ test("Manifest owns the recursive folders; relation metadata only creates formul
 
   assert.equal(air.children[0].topicId, "air_properties");
   assert.equal(air.children[0].children.length, 0);
+});
+
+test("Primer TreeView exposes checked hierarchy semantics and supports arrow-key navigation", () => {
+  withMockDocument(() => {
+    const host = new MockElement();
+    renderTopicMasteryTree(host, { manifest, topics, selectedTopicIds: ["keys_shaft_keys"] });
+    const treeRoot = host.children.find(child => child.classList.contains("topic-mastery-tree"));
+    assert.ok(treeRoot);
+    assert.equal(treeRoot.getAttribute("role"), "tree");
+    const machine = findNode(host, "subject", "Machine Design");
+    assert.equal(machine.getAttribute("role"), "treeitem");
+    assert.equal(machine.getAttribute("aria-level"), "1");
+    assert.equal(machine.getAttribute("aria-expanded"), "false");
+    assert.equal(machine.getAttribute("aria-checked"), "mixed");
+
+    let prevented = false;
+    treeRoot.listeners.keydown[0]({
+      target: machine,
+      key: "ArrowRight",
+      preventDefault() { prevented = true; }
+    });
+    assert.equal(prevented, true);
+    const expandedMachine = findNode(host, "subject", "Machine Design");
+    assert.equal(expandedMachine.getAttribute("aria-expanded"), "true");
+    const firstChild = childTreeNodes(expandedMachine)[0];
+    assert.ok(firstChild.focused, "Right Arrow expands and focuses the first child");
+  });
 });
 
 test("Unified tree renders evidence-weighted percentages at every taxonomy level", () => {
@@ -394,13 +426,17 @@ test("every taxonomy level is recursively sorted from lowest to highest mastery"
 test("Topic, category, and subject checkboxes update one selected-topic set", () => {
   withMockDocument(() => {
     const host = new MockElement();
-    let emitted = [];
+    let emitted = { topicIds: [], mcqIds: [] };
     const options = {
       manifest, topics, selectedTopicIds: [],
       getMastery: () => ({ score: 0, hasAttempts: false }),
-      onSelectionChange: ids => {
-        emitted = ids;
-        renderTopicMasteryTree(host, { ...options, selectedTopicIds: ids });
+      onSelectionChange: selection => {
+        emitted = selection;
+        renderTopicMasteryTree(host, {
+          ...options,
+          selectedTopicIds: selection.topicIds,
+          selectedMcqIds: selection.mcqIds
+        });
       }
     };
     renderTopicMasteryTree(host, options);
@@ -412,37 +448,124 @@ test("Topic, category, and subject checkboxes update one selected-topic set", ()
 
     checkboxFor(findNode(host, "topic", "Shaft Keys")).checked = true;
     checkboxFor(findNode(host, "topic", "Shaft Keys")).change();
-    assert.deepEqual(emitted, ["keys_shaft_keys"]);
+    assert.deepEqual(emitted.topicIds, ["keys_shaft_keys"]);
+    assert.deepEqual(emitted.mcqIds, []);
     assert.equal(checkboxFor(findNode(host, "category", "Keys")).indeterminate, true);
     assert.equal(checkboxFor(findNode(host, "subject", "Machine Design")).indeterminate, true);
 
     // Selecting the deepest category selects all topics below it, but not a sibling category.
     checkboxFor(findNode(host, "category", "Shaft Connections")).checked = true;
     checkboxFor(findNode(host, "category", "Shaft Connections")).change();
-    assert.deepEqual(emitted, ["keys_shaft_keys", "keys_woodruff"]);
+    assert.deepEqual(emitted.topicIds, ["keys_shaft_keys", "keys_woodruff"]);
+    assert.deepEqual(emitted.mcqIds, []);
     assert.equal(checkboxFor(findNode(host, "category", "Keys")).checked, true);
     assert.equal(checkboxFor(findNode(host, "topic", "Helical Coil Springs")).checked, false);
+  });
+});
+
+
+test("mixed curriculum parents select topic and MCQ bank leaves through one typed selection", () => {
+  withMockDocument(() => {
+    const host = new MockElement();
+    const mcqManifests = [{
+      id: "mcq_machine_design_keys",
+      title: "Machine Design Keys Review",
+      subject: "Machine Design",
+      categoryPath: ["Keys", "Shaft Connections"],
+      count: 12
+    }];
+    let emitted = { topicIds: [], mcqIds: [] };
+    const options = {
+      manifest: [manifest[0]],
+      topics: [topics[0]],
+      mcqManifests,
+      selectedTopicIds: [],
+      selectedMcqIds: [],
+      onSelectionChange: selection => {
+        emitted = selection;
+        renderTopicMasteryTree(host, {
+          ...options,
+          selectedTopicIds: selection.topicIds,
+          selectedMcqIds: selection.mcqIds
+        });
+      },
+      onAddMcqSet: () => { host.addClicked = true; }
+    };
+    renderTopicMasteryTree(host, options);
+    disclosureFor(findNode(host, "subject", "Machine Design")).click();
+    disclosureFor(findNode(host, "category", "Keys")).click();
+    const mixedParent = findNode(host, "category", "Shaft Connections");
+    disclosureFor(mixedParent).click();
+    const topicBox = checkboxFor(findNode(host, "topic", "Shaft Keys"));
+    topicBox.checked = true;
+    topicBox.change();
+    assert.equal(checkboxFor(findNode(host, "category", "Shaft Connections")).indeterminate, true,
+      "a parent spanning one selected topic and one unselected MCQ bank is indeterminate");
+
+    const parentBox = checkboxFor(findNode(host, "category", "Shaft Connections"));
+    parentBox.checked = true;
+    parentBox.change();
+    assert.deepEqual(emitted.topicIds, ["keys_shaft_keys"]);
+    assert.deepEqual(emitted.mcqIds, ["mcq_machine_design_keys"]);
+    assert.equal(checkboxFor(findNode(host, "category", "Keys")).checked, true);
+    const bank = findNode(host, "mcq-set", "Machine Design Keys Review");
+    assert.ok(bank, "MCQ bank is a selectable leaf in the same tree");
+    assert.ok(checkboxFor(bank));
+    const add = host.querySelectorAll(".topic-mastery-add-mcq")[0];
+    assert.ok(add);
+    add.click();
+    assert.equal(host.addClicked, true);
+  });
+});
+
+
+test("imported MCQ leaves can be removed from the shared curriculum tree", () => {
+  withMockDocument(() => {
+    const host = new MockElement();
+    let removed = null;
+    renderTopicMasteryTree(host, {
+      mcqManifests: [{
+        id: "custom_local_review",
+        title: "Imported Review",
+        subject: "Custom (Local)",
+        isCustom: true
+      }],
+      selectedMcqIds: ["custom_local_review"],
+      onDeleteMcqSet: id => { removed = id; }
+    });
+    disclosureFor(findNode(host, "subject", "Custom (Local)")).click();
+    const bank = findNode(host, "mcq-set", "Imported Review");
+    const remove = bank.children[0].children.find(child =>
+      child.classList.contains("topic-mastery-remove")
+    );
+    assert.ok(remove);
+    remove.click();
+    assert.equal(removed, "custom_local_review");
   });
 });
 
 test("Select all and Clear act on the same tree selection model", () => {
   withMockDocument(() => {
     const host = new MockElement();
-    let emitted = [];
+    let emitted = { topicIds: [], mcqIds: [] };
     renderTopicMasteryTree(host, {
       manifest, topics, selectedTopicIds: [],
-      onSelectionChange: ids => {
-        emitted = ids;
+      onSelectionChange: selection => {
+        emitted = selection;
         renderTopicMasteryTree(host, {
-          manifest, topics, selectedTopicIds: ids
+          manifest, topics,
+          selectedTopicIds: selection.topicIds,
+          selectedMcqIds: selection.mcqIds
         });
       }
     });
     const buttons = host.querySelectorAll(".menu-mini-btn");
     buttons.find(button => button.textContent === "Select all").click();
-    assert.deepEqual(emitted, manifest.map(entry => entry.id));
+    assert.deepEqual(emitted.topicIds, manifest.map(entry => entry.id));
+    assert.deepEqual(emitted.mcqIds, []);
     buttons.find(button => button.textContent === "Clear").click();
-    assert.deepEqual(emitted, []);
+    assert.deepEqual(emitted.topicIds, []);
+    assert.deepEqual(emitted.mcqIds, []);
   });
 });
 
@@ -527,4 +650,50 @@ test("the classroom review tree can open the selected subject without changing t
     assert.equal(childTreeNodes(machine).length, 2, "Machine Design categories are visible on first render");
     assert.equal(childTreeNodes(air).length, 0, "other subjects remain collapsed");
   });
+});
+
+
+test("independent curriculum registries cannot collide with each other or category labels", () => {
+  const tree = buildTopicMasteryTree(
+    [
+      { id: "Shared", title: "Ungrouped generated topic", subject: "Engineering", categoryPath: [] },
+      { id: "nested", title: "Nested generated topic", subject: "Engineering", categoryPath: ["Shared"] }
+    ],
+    [
+      { id: "Shared", equations: [] },
+      { id: "nested", equations: [] }
+    ],
+    [
+      { id: "Shared", title: "Imported question bank", subject: "Engineering", categoryPath: [] }
+    ]
+  );
+
+  const subject = tree.find(node => node.label === "Engineering");
+  assert.ok(subject);
+  assert.deepEqual(
+    subject.children.map(node => node.type).sort(),
+    ["category", "mcq-set", "topic"]
+  );
+  assert.equal(new Set(subject.children.map(node => node.id)).size, 3);
+
+  const sharedCategory = subject.children.find(node => node.type === "category");
+  assert.deepEqual(sharedCategory.topicIds, ["nested"]);
+  assert.deepEqual(sharedCategory.mcqIds, []);
+  assert.deepEqual(subject.topicIds.sort(), ["Shared", "nested"]);
+  assert.deepEqual(subject.mcqIds, ["Shared"]);
+});
+
+
+test("taxonomy projection IDs encode path segments without delimiter ambiguity", () => {
+  const tree = buildTopicMasteryTree([
+    { id: "left", title: "Left", subject: "Engineering", categoryPath: ["A/B", "C"] },
+    { id: "right", title: "Right", subject: "Engineering", categoryPath: ["A", "B/C"] }
+  ], [
+    { id: "left", equations: [] },
+    { id: "right", equations: [] }
+  ]);
+  const subject = tree.find(node => node.label === "Engineering");
+  assert.equal(subject.children.length, 2);
+  const nested = subject.children.map(node => node.children[0]);
+  assert.notEqual(nested[0].id, nested[1].id);
 });

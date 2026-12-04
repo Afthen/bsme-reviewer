@@ -10,7 +10,6 @@ import {
 } from "./src/mcq/custom_store.js";
 import { getSetsReviewSummary } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
-import { setupTreeDropdown } from "./src/ui/tree_dropdown.js";
 import { pickWeakestTopic } from "./src/core/topic_mix.js";
 import {
   loadMastery, configureMasteryModel, configureMasteryPool,
@@ -21,9 +20,8 @@ import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/probl
 import {
   saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY
 } from "./src/core/problem_session.js";
-import { renderMcqSets, getCurrentMcqSetId, startMcqStudyActivity, cancelMcqStudyActivity, getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT } from "./src/ui/mcq_view.js";
-import { initSidebarView } from "./src/ui/sidebar_view.js";
-import { updateMcqMasterySidebar } from "./src/ui/mcq_mastery_sidebar.js";
+import { renderMcqSets, startMcqStudyActivity, cancelMcqStudyActivity, getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT } from "./src/ui/mcq_view.js";
+import { initSidebarView, openSidebar } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState,
@@ -32,15 +30,16 @@ import {
 } from "./src/core/study_session.js";
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
-import { renderStudySetupView } from "./src/ui/study_setup_view.js";
+import { renderStudyLauncherView } from "./src/ui/study_launcher_view.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
 import { buildStudyActivityRecipe } from "./src/core/study_activity_recipe.js";
-import { loadStudySetupSelection, saveStudySetupSelection, loadStudyActivityTypes, saveStudyActivityTypes } from "./src/core/study_preferences.js";
+import { loadStudyActivityTypes, saveStudyActivityTypes } from "./src/core/study_preferences.js";
 import { generateUnitConversionExercise } from "./src/core/unit_conversion_activity.js";
 import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
 import { initializeThemeController } from "./src/ui/theme_controller.js";
+import { hydrateOcticons } from "./src/ui/octicons.js";
 import {
-  initTopicMasteryTree, updateTopicMasteryTree, openTopicMasteryTree
+  initTopicMasteryTree, updateTopicMasteryTree
 } from "./src/ui/topic_mastery_tree.js";
 
 const SELECTED_TOPICS_KEY = "bsme.selectedTopicIds";
@@ -76,12 +75,7 @@ async function ensureEquationManifest() {
       equationManifest = manifest;
       configureMasteryModel(equationManifest);
       masteryModelHasFullInventory = true;
-      updateTopicMasteryTree({
-        manifest: TOPIC_MANIFEST,
-        topics: equationManifest,
-        selectedTopicIds,
-        getMastery: equation => getMasteryDetails(equation)
-      });
+      refreshCurriculumSelector({ topics: equationManifest });
       markAppPerformance("equation-manifest-ready");
       markAppPerformance("topic-tree-ready");
       return equationManifest;
@@ -92,8 +86,8 @@ async function ensureEquationManifest() {
   return equationManifestPromise;
 }
 
-function openTopicMasteryTreeWithEquations() {
-  openTopicMasteryTree();
+function openCurriculumSelector() {
+  openSidebar();
   ensureEquationManifest().catch(error => {
     console.error("Could not load equation mastery inventory:", error);
   });
@@ -127,14 +121,13 @@ let selectedTopicIds = loadSelectedTopicIds();
 let selectedStudyActivityTypes = loadStudyActivityTypes();
 let selectedMcqIds = loadSelectedMcqIds();
 let customMcqManifests = [];
-const liveMcqCounts = new Map();
+const liveMcqMastery = new Map();
 let currentTopic = null;
 let currentProblem = null;
 let selectionSeq = 0;
 let studyState = null;
 let studyCurrentActivity = null;
 let studyActivePanel = null;
-let studySetupSelection = loadStudySetupSelection();
 
 export { TOPIC_MANIFEST, loadTopic };
 
@@ -154,19 +147,42 @@ async function getSelectedTopics() {
   return topics;
 }
 
-function setMcqSelected(id, on) {
-  if (on) {
-    if (!selectedMcqIds.includes(id)) selectedMcqIds.push(id);
-  } else {
-    selectedMcqIds = selectedMcqIds.filter(x => x !== id);
-  }
-  try {
-    localStorage.setItem(SELECTED_MCQS_KEY, JSON.stringify(selectedMcqIds));
-  } catch (_) {}
-}
-
 function getAllMcqManifests() {
   return [...MCQ_MANIFEST, ...customMcqManifests];
+}
+
+function getCurriculumTreeOptions(overrides = {}) {
+  return {
+    manifest: TOPIC_MANIFEST,
+    topics: equationManifest,
+    mcqManifests: getAllMcqManifests(),
+    selectedTopicIds,
+    selectedMcqIds,
+    mcqMasteryById: liveMcqMastery,
+    getMastery: (relation, topic) => getMasteryDetails(relation, topic),
+    onSelectionChange: onCurriculumSelectionChange,
+    onAddMcqSet: () => document.getElementById("mcq-file-input")?.click(),
+    onDeleteMcqSet: deleteImportedMcqSet,
+    ...overrides
+  };
+}
+
+function refreshCurriculumSelector(overrides = {}) {
+  updateTopicMasteryTree(getCurriculumTreeOptions(overrides));
+}
+
+async function deleteImportedMcqSet(id) {
+  await deleteCustomSet(id);
+  selectedMcqIds = selectedMcqIds.filter(value => value !== id);
+  try { localStorage.setItem(SELECTED_MCQS_KEY, JSON.stringify(selectedMcqIds)); } catch (_) {}
+  liveMcqMastery.delete(id);
+  customMcqManifests = await listCustomManifests();
+  refreshCurriculumSelector();
+  if (appMode === "study") {
+    if (!studyState || studyState.status !== "active") renderStudyHome();
+  } else {
+    refreshMcqMode();
+  }
 }
 
 function setActivePanel(id) {
@@ -183,50 +199,29 @@ function updateStudyActivitySelector() {
     onSelectionChange: types => {
       const saved = saveStudyActivityTypes(types);
       if (saved.success) selectedStudyActivityTypes = saved.value;
-      const mcqDropdown = document.getElementById("topic-dropdown-container");
-      if (mcqDropdown) mcqDropdown.style.display = selectedStudyActivityTypes.includes("mcq") ? "" : "none";
-      if (!studyState || studyState.status !== "active") renderStudySetup();
+      if (!studyState || studyState.status !== "active") renderStudyHome();
     }
   });
-  const mcqDropdown = document.getElementById("topic-dropdown-container");
-  if (mcqDropdown) mcqDropdown.style.display = selectedStudyActivityTypes.includes("mcq") ? "" : "none";
 }
 
-function renderStudySetup() {
-  const controls = document.getElementById("study-session-setup");
-  const view = document.getElementById("view-study");
-  if (!controls || !view) return;
-  controls.hidden = false;
-  renderStudySetupView(controls, {
+function renderStudyHome() {
+  const root = document.getElementById("view-study");
+  if (!root) return;
+  root.classList.remove("study-summary", "study-activity-error", "study-launcher", "equation-selection-activity", "unit-conversion-activity");
+  renderStudyLauncherView(root, {
     topicCount: selectedTopicIds.length,
-    selectedActivityTypes: selectedStudyActivityTypes,
     mcqBankCount: selectedMcqIds.length,
-    initialRounds: studySetupSelection.rounds,
+    selectedActivityTypes: selectedStudyActivityTypes,
     resumeAvailable: studyState?.status === "paused",
     onResume: resumeStudySessionFromStorage,
     onStart: startStudySession,
-    onSelectionChange: selection => {
-      const saved = saveStudySetupSelection({ recipe: studySetupSelection.recipe, rounds: selection.rounds });
-      if (saved.success) studySetupSelection = saved.value;
-    }
+    onOpenCurriculum: openSidebar
   });
-  view.replaceChildren();
-  view.classList.remove("study-summary", "study-activity-error", "equation-selection-activity", "unit-conversion-activity");
-  const prompt = document.createElement("section");
-  prompt.className = "study-home-prompt";
-  const heading = document.createElement("h1");
-  heading.textContent = "Choose your study modes";
-  const description = document.createElement("p");
-  description.textContent = "Select one or more modes in the sidebar, choose the curriculum topics or question banks they need, then build a session. Each mode runs as its own activity.";
-  prompt.append(heading, description);
-  view.appendChild(prompt);
   const bar = document.getElementById("study-session-bar");
   if (bar) { bar.hidden = true; bar.replaceChildren(); }
   studyActivePanel = "view-study";
   setActivePanel("view-study");
 }
-
-
 
 function renderStudySessionBar() {
   const bar = document.getElementById("study-session-bar");
@@ -263,7 +258,7 @@ function renderStudyActivityError(error, retry = renderCurrentStudyActivity) {
   const root = document.getElementById("view-study");
   if (!root) return;
   root.replaceChildren();
-  root.classList.remove("study-setup", "equation-selection-activity", "unit-conversion-activity", "study-summary");
+  root.classList.remove("study-launcher", "equation-selection-activity", "unit-conversion-activity", "study-summary");
   root.classList.add("study-activity-error");
   const title = document.createElement("h2");
   title.textContent = "This activity could not be prepared";
@@ -308,35 +303,22 @@ function clearStudyProblemSessions(session) {
 
 function resumeStudySessionFromStorage() {
   if (!studyState || studyState.status !== "paused") return;
-  const controls = document.getElementById("study-session-setup");
-  if (controls) controls.hidden = true;
   const transition = resumeStudySession(studyState);
-  if (!transition.success) {
-    if (controls) controls.hidden = false;
-    return;
-  }
+  if (!transition.success) return;
   studyState = transition.state;
   persistStudyState();
   renderCurrentStudyActivity();
 }
 
-async function startStudySession(selection) {
-  clearStudyProblemSessions(studyState);
-  const savedSelection = saveStudySetupSelection({
-    recipe: studySetupSelection.recipe,
-    rounds: selection.rounds
-  });
-  if (savedSelection.success) studySetupSelection = savedSelection.value;
+async function startStudySession(activityType) {
   const sessionId = `study-${Date.now().toString(36)}`;
-  const controls = document.getElementById("study-session-setup");
-  if (controls) controls.hidden = true;
   try {
     const plan = createStudyPlan({
       sessionId,
       topicIds: selectedTopicIds,
       mcqBankIds: selectedMcqIds,
-      recipe: buildStudyActivityRecipe(selection.activityTypes),
-      rounds: selection.rounds,
+      recipe: buildStudyActivityRecipe([activityType]),
+      rounds: 1,
       seed: sessionId
     });
     const queue = materializeStudyQueue(plan);
@@ -345,11 +327,9 @@ async function startStudySession(selection) {
     persistStudyState();
     await renderCurrentStudyActivity();
   } catch (error) {
-    if (controls) controls.hidden = false;
-    renderStudyActivityError(error, renderStudySetup);
+    renderStudyActivityError(error, renderStudyHome);
   }
 }
-
 function skipCurrentStudyActivity() {
   const current = getCurrentStudyActivity(studyState);
   if (!current) return;
@@ -394,12 +374,12 @@ function renderStudySummary() {
   const root = document.getElementById("view-study");
   if (!root || !studyState) return;
   root.replaceChildren();
-  root.classList.remove("study-setup", "equation-selection-activity", "unit-conversion-activity");
+  root.classList.remove("study-launcher", "equation-selection-activity", "unit-conversion-activity");
   root.classList.add("study-summary");
   const completed = studyState.outcomes.filter(outcome => outcome.status === "completed").length;
   const skipped = studyState.outcomes.filter(outcome => outcome.status === "skipped").length;
   const heading = document.createElement("h1");
-  heading.textContent = "Study session complete";
+  heading.textContent = "Activity complete";
   const summary = document.createElement("p");
   summary.textContent = `${completed} activities completed · ${skipped} skipped · ${studyState.outcomes.length} of ${studyState.queue.length} attempted`;
   root.append(heading, summary);
@@ -434,13 +414,13 @@ function renderStudySummary() {
   const again = document.createElement("button");
   again.type = "button";
   again.className = "btn-generate-next";
-  again.textContent = "Build another session";
+  again.textContent = "Back to study activities";
   again.addEventListener("click", () => {
     studyState = null;
     studyCurrentActivity = null;
     const bar = document.getElementById("study-session-bar");
     if (bar) { bar.hidden = true; bar.replaceChildren(); }
-    renderStudySetup();
+    renderStudyHome();
   });
   root.appendChild(again);
   setActivePanel("view-study");
@@ -466,6 +446,7 @@ async function renderCurrentStudyActivity() {
     return;
   }
   studyCurrentActivity = activity;
+  document.getElementById("view-study")?.classList.remove("study-launcher", "study-summary", "study-activity-error");
   renderStudySessionBar();
 
   if (activity.type === "unit-conversion") {
@@ -648,39 +629,6 @@ async function getSelectedMcqSets() {
   return [...repoSets, ...customSets.filter(Boolean)];
 }
 
-function openDropdown() {
-  document.getElementById("topic-dropdown-menu")?.classList.add("active");
-  document.getElementById("topic-dropdown-toggle")?.classList.add("active");
-}
-
-function closeDropdown() {
-  document.getElementById("topic-dropdown-menu")?.classList.remove("active");
-  document.getElementById("topic-dropdown-toggle")?.classList.remove("active");
-}
-
-function initDropdownShell() {
-  const container = document.getElementById("topic-dropdown-container");
-  const toggleBtn = document.getElementById("topic-dropdown-toggle");
-  const menu = document.getElementById("topic-dropdown-menu");
-  if (!container || !toggleBtn || !menu) return;
-
-  toggleBtn.addEventListener("click", () => {
-    const isOpen = menu.classList.toggle("active");
-    toggleBtn.classList.toggle("active", isOpen);
-  });
-
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-opens-dropdown]")) return;
-    if (!container.contains(e.target)) {
-      closeDropdown();
-    }
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeDropdown();
-  });
-}
-
 function clearSelectionPrompt() {
   document.getElementById("selection-prompt")?.remove();
   document.getElementById("view-problem")?.classList.remove("is-empty");
@@ -708,7 +656,7 @@ function renderSelectionPrompt() {
   btn.type = "button";
   btn.className = "btn";
   btn.textContent = "Choose topics & view mastery";
-  btn.addEventListener("click", openTopicMasteryTreeWithEquations);
+  btn.addEventListener("click", openCurriculumSelector);
 
   wrap.append(heading, body, btn);
   view.classList.add("is-empty");
@@ -760,18 +708,17 @@ function renderMcqEmptyPrompt() {
   wrap.className = "selection-prompt";
 
   const heading = document.createElement("h2");
-  heading.textContent = "No quiz sets selected";
+  heading.textContent = "No question banks selected";
 
   const body = document.createElement("p");
   body.textContent =
-    "Open the set checklist to tick curated quiz banks or upload your own .json / .zip reviewer.";
+    "Open the shared curriculum hierarchy to select a question bank or import your own .json / .zip reviewer.";
 
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "btn";
-  btn.textContent = "Choose quiz sets";
-  btn.dataset.opensDropdown = "1";
-  btn.addEventListener("click", openDropdown);
+  btn.textContent = "Choose question banks";
+  btn.addEventListener("click", openCurriculumSelector);
 
   wrap.append(heading, body, btn);
   view.classList.add("is-empty");
@@ -780,14 +727,6 @@ function renderMcqEmptyPrompt() {
 
 async function refreshMcqMode() {
   const sets = await getSelectedMcqSets();
-  for (const s of sets) {
-    const qCount = s.questions?.length ?? s.count ?? 0;
-    liveMcqCounts.set(s.id, qCount);
-    const leaf = document.querySelector(`.topic-leaf[data-mcq-id="${s.id}"] .topic-leaf-title`);
-    if (leaf) {
-      leaf.textContent = `${s.title} (${qCount})`;
-    }
-  }
   const view = document.getElementById("view-mcq");
   if (!view) return;
   if (sets.length === 0) {
@@ -796,43 +735,15 @@ async function refreshMcqMode() {
     view.classList.remove("is-empty");
     renderMcqSets(sets);
   }
-  updateMcqSidebar(sets);
+  refreshMcqMasteryProjection(sets);
 }
 
-function updateMcqSidebar(sets) {
-  const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
-  if (sidebarTitle) sidebarTitle.textContent = "Quiz Set Mastery";
-
-  const summaries = new Map(
-    getSetsReviewSummary(sets).map(summary => [summary.id, summary])
-  );
-  const allEntries = sets
-    .map(s => {
-      const summary = summaries.get(s.id) || {
-        total: s.questions?.length ?? s.count ?? 0,
-        seen: 0,
-        mastery: 0
-      };
-      return {
-        id: s.id,
-        name: `${s.title} (${summary.seen}/${summary.total})`,
-        mastery: {
-          score: summary.mastery,
-          hasAttempts: summary.seen > 0
-        }
-      };
-    })
-    .sort((a, b) => a.mastery.score - b.mastery.score);
-
-  const activeId = getCurrentMcqSetId();
-  const currentEntries = allEntries.filter(e => e.id === activeId);
-
-  updateMcqMasterySidebar(
-    currentEntries.length > 0 ? currentEntries : allEntries,
-    allEntries,
-    e => e.mastery,
-    { currentLabel: "Current Set", allLabel: "All Selected" }
-  );
+function refreshMcqMasteryProjection(sets) {
+  liveMcqMastery.clear();
+  for (const summary of getSetsReviewSummary(sets)) {
+    liveMcqMastery.set(summary.id, summary);
+  }
+  refreshCurriculumSelector();
 }
 
 function applyAppMode() {
@@ -840,28 +751,20 @@ function applyAppMode() {
   const viewCarousel = document.getElementById("view-carousel");
   viewCarousel?.classList.remove("active");
   document.getElementById("study-activity-selector")?.removeAttribute("hidden");
-  const mcqDropdown = document.getElementById("topic-dropdown-container");
-  if (mcqDropdown) mcqDropdown.style.display = selectedStudyActivityTypes.includes("mcq") ? "" : "none";
   document.getElementById("sidebar-scope-toggle-bar")?.remove();
   const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
-  if (sidebarTitle) sidebarTitle.textContent = "Topics & Mastery";
-  setupMcqSelector();
+  if (sidebarTitle) sidebarTitle.textContent = "Curriculum & Mastery";
   if (studyState?.status === "active" && studyCurrentActivity && studyActivePanel) {
-    const controls = document.getElementById("study-session-setup");
-    if (controls) controls.hidden = true;
     setActivePanel(studyActivePanel);
     renderStudySessionBar();
   } else {
-    renderStudySetup();
+    renderStudyHome();
   }
-  updateTopicMasteryTree({
-    manifest: TOPIC_MANIFEST,
-    topics: equationManifest,
-    selectedTopicIds
-  });
+  refreshCurriculumSelector();
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  hydrateOcticons(document);
   markAppPerformance("app-init-start");
   const themeToggle = document.getElementById("theme-toggle");
   if (themeToggle) initializeThemeController({ button: themeToggle });
@@ -871,22 +774,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (savedStudy.success && savedStudy.state.status === "paused") studyState = savedStudy.state;
   customMcqManifests = await listCustomManifests();
   markAppPerformance("custom-mcq-manifests-ready");
-  initDropdownShell();
-  initSidebarView([], () => 0, []);
+  initSidebarView();
   document.addEventListener("bsme:sidebar-opened", () => {
     ensureEquationManifest().catch(error => {
       console.error("Could not load equation mastery inventory:", error);
     });
   });
   updateStudyActivitySelector();
-  initTopicMasteryTree({
-    manifest: TOPIC_MANIFEST,
-    topics: equationManifest,
-    selectedTopicIds,
-    initialExpandedNodeIds: ["subject:Machine Design"],
-    getMastery: (relation, topic) => getMasteryDetails(relation, topic),
-    onSelectionChange: onTopicSelectionChange
-  });
+  initTopicMasteryTree(getCurriculumTreeOptions({
+    initialExpandedNodeIds: ["subject:Machine Design", "subject:PIPE-CNS"]
+  }));
+  refreshMcqMasteryProjection(await getSelectedMcqSets());
   markAppPerformance("topic-tree-initialized");
   setupHeaderActions();
 
@@ -922,14 +820,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.addEventListener(MASTERY_CHANGED_EVENT, async () => {
     if (studyCurrentActivity?.type === "mcq") {
       const sets = await getSelectedMcqSets();
-      updateMcqSidebar(sets);
+      refreshMcqMasteryProjection(sets);
     } else {
-      updateTopicMasteryTree({
-        manifest: TOPIC_MANIFEST,
-        topics: equationManifest,
-        selectedTopicIds,
-        getMastery: (relation, topic) => getMasteryDetails(relation, topic)
-      });
+      refreshCurriculumSelector();
     }
   });
 
@@ -946,19 +839,29 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.dispatchEvent(new Event("bsme:app-ready"));
 });
 
-async function onTopicSelectionChange(ids = []) {
-  selectedTopicIds = [...new Set(ids)].filter(hasTopic);
-  try {
-    localStorage.setItem(SELECTED_TOPICS_KEY, JSON.stringify(selectedTopicIds));
-  } catch (_) {}
 
-  updateTopicMasteryTree({ selectedTopicIds });
+async function onCurriculumSelectionChange(selection = {}) {
+  const nextTopicIds = [...new Set(selection.topicIds || [])].filter(hasTopic);
+  const knownMcqIds = new Set(getAllMcqManifests().map(entry => entry.id));
+  const nextMcqIds = [...new Set(selection.mcqIds || [])].filter(id => knownMcqIds.has(id));
+  const topicsChanged = nextTopicIds.join("\\0") !== selectedTopicIds.join("\\0");
+  const mcqsChanged = nextMcqIds.join("\\0") !== selectedMcqIds.join("\\0");
+  selectedTopicIds = nextTopicIds;
+  selectedMcqIds = nextMcqIds;
+  try { localStorage.setItem(SELECTED_TOPICS_KEY, JSON.stringify(selectedTopicIds)); } catch (_) {}
+  try { localStorage.setItem(SELECTED_MCQS_KEY, JSON.stringify(selectedMcqIds)); } catch (_) {}
+  refreshCurriculumSelector();
 
   if (appMode === "study") {
-    if (!studyState || studyState.status !== "active") renderStudySetup();
+    if (mcqsChanged) refreshMcqMasteryProjection(await getSelectedMcqSets());
+    if (!studyState || studyState.status !== "active") renderStudyHome();
     return;
   }
-
+  if (appMode === "mcq") {
+    if (mcqsChanged) refreshMcqMode();
+    return;
+  }
+  if (!topicsChanged) return;
   if (selectedTopicIds.length === 0) {
     selectionSeq++;
     currentTopic = null;
@@ -967,70 +870,11 @@ async function onTopicSelectionChange(ids = []) {
     renderSelectionPrompt();
     return;
   }
-
-  // Keep the current problem stable while its topic remains selected, but
-  // update the active material pool so subsequent work uses the new review set.
   if (!currentTopic || !selectedTopicIds.includes(currentTopic.id)) {
     await generateNewProblem();
   } else {
     await getSelectedTopics();
   }
-}
-
-function setupMcqSelector() {
-  const manifests = getAllMcqManifests();
-  setupTreeDropdown({
-    items: manifests,
-    defaultSubject: "General",
-    pluralNoun: "quiz sets",
-    dataAttr: "mcqId",
-    isItemSelected: (id) => selectedMcqIds.includes(id),
-    setItemSelected: setMcqSelected,
-    getItemTitle: (m) => {
-      const count = liveMcqCounts.get(m.id) ?? m.count;
-      return `${m.title} (${count})`;
-    },
-    getToggleLabel: (selected) => {
-      if (selected.length === 0) return "Select quiz sets…";
-      if (selected.length === 1) return selected[0].title;
-      return `${selected.length} quiz sets selected`;
-    },
-    renderLeafExtra: (m, leaf) => {
-      if (m.isCustom) {
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "menu-mini-btn";
-        del.textContent = "✕";
-        del.style.marginLeft = "auto";
-        del.addEventListener("click", async e => {
-          e.preventDefault();
-          e.stopPropagation();
-          await deleteCustomSet(m.id);
-          setMcqSelected(m.id, false);
-          customMcqManifests = await listCustomManifests();
-          setupMcqSelector();
-          if (appMode === "study") {
-            if (!studyState || studyState.status !== "active") renderStudySetup();
-          } else refreshMcqMode();
-        });
-        leaf.appendChild(del);
-      }
-    },
-    extraFooterButtons: [
-      {
-        text: "+ Add Quiz (.json / .zip)",
-        onClick: (e) => {
-          e.stopPropagation();
-          document.getElementById("mcq-file-input")?.click();
-        }
-      }
-    ],
-    onCommit: async () => {
-      if (appMode === "study") {
-        if (!studyState || studyState.status !== "active") renderStudySetup();
-      } else refreshMcqMode();
-    }
-  });
 }
 
 function setupHeaderActions() {
@@ -1098,15 +942,10 @@ function setupHeaderActions() {
         }
         closeImportDialog();
         announce("Progress merged. Existing local progress was preserved; repeated imports of the same file will not add it again.", "success");
-        updateTopicMasteryTree({
-          manifest: TOPIC_MANIFEST,
-          topics: equationManifest,
-          selectedTopicIds,
-          getMastery: (relation, topic) => getMasteryDetails(relation, topic)
-        });
+        refreshCurriculumSelector();
         if (appMode === "mcq") {
           const sets = await getSelectedMcqSets();
-          updateMcqSidebar(sets);
+          refreshMcqMasteryProjection(sets);
         }
         document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
       } catch (error) {
@@ -1164,10 +1003,11 @@ function setupHeaderActions() {
       try {
         const saved = await saveCustomSetFromFile(file);
         customMcqManifests = await listCustomManifests();
-        setMcqSelected(saved.id, true);
+        selectedMcqIds = [...new Set([...selectedMcqIds, saved.id])];
+        try { localStorage.setItem(SELECTED_MCQS_KEY, JSON.stringify(selectedMcqIds)); } catch (_) {}
+        refreshCurriculumSelector();
         if (appMode === "mcq" || appMode === "study") {
-          setupMcqSelector();
-          if (appMode === "study") renderStudySetup();
+          if (appMode === "study") renderStudyHome();
           else refreshMcqMode();
         }
       } catch (err) {
@@ -1220,7 +1060,7 @@ async function generateNewProblem() {
     currentProblem = null;
     clearProblemSession();
     renderSelectionPrompt();
-    openTopicMasteryTreeWithEquations();
+    openCurriculumSelector();
     return;
   }
 

@@ -6,6 +6,7 @@ import { getUnitAtomBag } from "../cas/units/index.js";
 import { ENTRY_BY_ID, chipsFromUnit, composeUnit, buildConversion } from "../core/unit_catalog.js";
 import { chipText } from "../core/unit_forms.js";
 import { openUnitDial } from "./unit_dial_view.js";
+import { createOcticon } from "./octicons.js";
 
 const el = (tag, cls = "", text) => {
   const node = document.createElement(tag);
@@ -44,8 +45,10 @@ export function openUnitCard({ varKey = "", title = "", unit = "", dimension = n
   overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-label", "Unit converter");
   const wrap = el("div", "uc-wrap"), top = el("div", "uc-top");
-  const back = el("button", "btn uc-back", "← Back to Problem");
+  const back = el("button", "btn uc-back");
   back.type = "button";
+  back.appendChild(createOcticon("arrow-left"));
+  back.appendChild(el("span", "", "Back to Problem"));
   const heading = el("div", "uc-heading");
   heading.append(el("span", "uc-title", title || "Unit converter"));
   if (varKey) heading.append(el("span", "uc-var", varKey));
@@ -58,8 +61,11 @@ export function openUnitCard({ varKey = "", title = "", unit = "", dimension = n
   const fromEl = el("div", "uc-frac"), equals = el("span", "uc-eq", "=");
   const resultEl = el("output", "uc-box uc-result", "#");
   resultEl.setAttribute("aria-live", "polite");
-  const toEl = el("div", "uc-frac"), swap = el("button", "btn uc-swap", "⇄");
-  swap.type = "button"; swap.title = "Swap units"; swap.setAttribute("aria-label", "Swap source and target units");
+  const toEl = el("div", "uc-frac"), swap = el("button", "btn uc-swap");
+  swap.type = "button";
+  swap.appendChild(createOcticon("arrow-switch"));
+  swap.title = "Swap units";
+  swap.setAttribute("aria-label", "Swap source and target units");
   chain.append(valueInput, fromEl, equals, resultEl, toEl, swap);
   const train = el("div", "uc-train-wrap");
   const tip = el("div", "uc-tip", "Scroll a unit for equivalent forms · Shift+scroll or swipe sideways for variants");

@@ -112,6 +112,19 @@ test("leaving the MCQ view stops the countdown without expiring it", () => {
   }
 });
 
+test("pause toggling changes only the MCQ timer state", () => {
+  let paused = false;
+  const timer = createMcqTimer({
+    getPhase: () => "active",
+    getPaused: () => paused,
+    setPaused: value => { paused = value; }
+  });
+  assert.equal(timer.togglePause(), true);
+  assert.equal(paused, true);
+  assert.equal(timer.togglePause(), false);
+  assert.equal(paused, false);
+});
+
 test("elapsed MCQ session time can be restored from a persisted Study snapshot", () => {
   const timer = createMcqTimer();
   timer.beginSession();

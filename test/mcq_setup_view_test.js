@@ -30,6 +30,13 @@ class Element {
     (this.listeners[type] ||= []).push(callback);
   }
   setAttribute(name, value) { this.attributes[name] = value; }
+  getAttribute(name) { return this.attributes[name] ?? null; }
+  focus() { this.focused = true; }
+  click() { for (const callback of this.listeners.click || []) callback({ target: this }); }
+  querySelectorAll(selector) {
+    if (selector === '[role="tab"]') return this.children.filter(child => child.attributes.role === "tab");
+    return [];
+  }
 }
 function withDocument(run) {
   const previous = globalThis.document;
@@ -77,8 +84,19 @@ test("setup renderer emits MCQ mode, question count, and start through callbacks
     const modeCards = elements.filter(element =>
       element.className?.split(/\s+/).includes("mcq-mode-card")
     );
+    const modeTabs = elements.find(element => element.attributes.role === "tablist");
     assert.equal(modeCards.length, 2);
-    modeCards[1].listeners.click[0]();
+    assert.equal(modeTabs.attributes["aria-label"], "Multiple-choice mode");
+    assert.deepEqual(modeCards.map(tab => tab.attributes.role), ["tab", "tab"]);
+    assert.equal(modeCards.filter(tab => tab.attributes["aria-selected"] === "true").length, 1);
+    let prevented = false;
+    modeTabs.listeners.keydown[0]({
+      target: modeCards[0],
+      key: "ArrowRight",
+      preventDefault() { prevented = true; }
+    });
+    assert.equal(prevented, true);
+    assert.equal(modeCards[1].focused, true);
     assert.equal(selectedMode, "exam");
     const start = elements.find(element => element.textContent === "Start Study Session");
     start.listeners.click[0]();

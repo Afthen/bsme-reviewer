@@ -15,6 +15,7 @@ class FakeElement {
   appendChild(item) { this.children.push(item); return item; }
   replaceChildren(...items) { this.children = [...items]; }
   setAttribute(name, value) { this.attrs[name] = value; }
+  getAttribute(name) { return this.attrs[name] ?? null; }
   addEventListener(name, callback) { this.listeners[name] = callback; }
   click() { this.listeners.click?.(); }
 }
@@ -34,19 +35,25 @@ test("each study mode is independently selectable and multiple modes can be enab
     selectedActivityTypes: ["problem"],
     onSelectionChange: types => changes.push(types)
   });
-  const buttons = root.children.find(node => node.className === "study-topic-tags").children;
+  const buttons = root.children.find(node => node.className.includes("study-modes-list")).children;
   assert.equal(buttons.length, 4);
+  const problemChoice = buttons.find(node => node.dataset.activityType === "problem");
+  assert.equal(problemChoice.getAttribute("aria-checked"), "true");
+  assert.equal(problemChoice.getAttribute("role"), "checkbox");
+  assert.ok(problemChoice.children.some(child => child.children?.some?.(icon => icon.className.includes("study-mode-choice-check-icon"))));
   buttons.find(node => node.dataset.activityType === "mcq").click();
   assert.deepEqual(changes.at(-1), ["problem", "mcq"]);
+  assert.equal(problemChoice.getAttribute("aria-checked"), "true");
   buttons.find(node => node.dataset.activityType === "problem").click();
   assert.deepEqual(changes.at(-1), ["mcq"]);
+  assert.equal(problemChoice.getAttribute("aria-checked"), "false");
 });
 
 test("Select all and Clear update the persisted selection deterministically", t => {
   installDom(t);
   const root = new FakeElement("section"), changes = [];
   renderStudyActivitySelector(root, { onSelectionChange: types => changes.push(types) });
-  const actions = root.children.find(node => node.className === "study-topic-tag-actions").children;
+  const actions = root.children.find(node => node.className === "study-modes-actions").children;
   actions.find(node => node.textContent === "Select all").click();
   assert.deepEqual(changes.at(-1), ["problem", "mcq", "equation-selection", "unit-conversion"]);
   actions.find(node => node.textContent === "Clear").click();
