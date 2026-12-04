@@ -27,6 +27,7 @@ class FakeElement {
     this.textContent = "";
     this.className = "";
   }
+  append(...children) { this.children.push(...children); }
   appendChild(child) { this.children.push(child); return child; }
   replaceChildren(...children) { this.children = [...children]; }
   setAttribute(name, value) { this.attributes[name] = value; }
