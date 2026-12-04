@@ -6,7 +6,8 @@
 
 export const PROBLEM_SESSION_STORAGE_KEY = "bsme.currentProblemSession";
 export const STUDY_PROBLEM_SESSION_STORAGE_KEY = "bsme.studyProblemSession";
-const SESSION_VERSION = 2;
+const LEGACY_SESSION_VERSION = 2;
+const SESSION_VERSION = 3;
 const SET_TAG = "__bsmeProblemSessionType";
 
 function resolveStorage(storage) {
@@ -31,6 +32,23 @@ function sessionReviver(_key, value) {
     return new Set(value.values);
   }
   return value;
+}
+
+function migrateProblemSession(session) {
+  if (session?.version !== LEGACY_SESSION_VERSION) return session;
+  const problem = session.problem;
+  if (!problem || typeof problem !== "object" || Array.isArray(problem)) return session;
+  if (Object.prototype.hasOwnProperty.call(problem, "spatialModel")) {
+    if (Object.prototype.hasOwnProperty.call(problem, "spatialView")) return session;
+    problem.spatialView = problem.spatialModel
+      ? { kind: "legacy-model", model: problem.spatialModel }
+      : null;
+    delete problem.spatialModel;
+  } else if (!Object.prototype.hasOwnProperty.call(problem, "spatialView")) {
+    problem.spatialView = null;
+  }
+  session.version = SESSION_VERSION;
+  return session;
 }
 
 function isValidProblemSession(session) {
@@ -74,7 +92,7 @@ export function loadProblemSession(storage, storageKey = PROBLEM_SESSION_STORAGE
   try {
     const raw = target.getItem(storageKey);
     if (!raw) return null;
-    const session = JSON.parse(raw, sessionReviver);
+    const session = migrateProblemSession(JSON.parse(raw, sessionReviver));
     if (!isValidProblemSession(session)) return null;
 
     // These fields alias the same solution array in freshly generated problems.
