@@ -71,7 +71,6 @@ const controlEngineeringVisualEntries = [...controlEngineeringDiagramMap.entries
     alt: entry.alt,
     question: entry.question,
     setId: entry.setId,
-    oracleUrl: "/src/mcq/control_engineering/" + entry.bank + "/assets/" + id + ".svg"
   }));
 
 const server=spawn("python3",["-m","http.server",String(port)],{stdio:"ignore"});
@@ -222,7 +221,7 @@ try{
   }
 
   // Every Control Engineering bank diagram is rendered from its recursive model.
-  // The legacy SVG is shown beside it only as a temporary visual oracle.
+  // Legacy SVG oracles were removed after the exact-head visual comparison passed.
   for (const viewport of [
     { name: "desktop", width: 1440, height: 1000, dpr: 1 },
     { name: "mobile", width: 390, height: 844, dpr: 2 },
@@ -270,19 +269,13 @@ try{
         card.dataset.diagramId = entry.id;
         const heading = document.createElement("h2");
         heading.textContent = entry.model.title;
-        const oracle = document.createElement("img");
-        oracle.className = "mcq-diagram-visual-oracle";
-        oracle.src = entry.oracleUrl;
-        oracle.alt = "Temporary source-derived SVG visual oracle for " + entry.model.title;
-        oracle.loading = "eager";
-        oracle.style.cssText = "display:block;width:100%;max-height:220px;object-fit:contain;margin:0 0 12px;";
         const view = createControlEngineeringDiagramView(entry.model, { description: entry.alt });
         const figure = renderSpatialSvg(view, { document, className: "spatial-svg-figure" });
         figure.dataset.diagramId = entry.id;
         card.dataset.expectedNodes = String(view.projection.nodes.length);
         card.dataset.expectedEdges = String(view.projection.edges.length);
         card.dataset.strategy = view.layout.strategy.id;
-        card.append(heading, oracle, figure);
+        card.append(heading, figure);
         main.append(card);
       }
       // Exercise the exact shared media callback through each student-facing
@@ -357,7 +350,6 @@ try{
       }
       document.body.append(mathRoot);
       if (!typesetMath(mathRoot)) throw new Error("Shared KaTeX auto-renderer was unavailable.");
-      await Promise.all([...main.querySelectorAll("img")].map(image => image.decode().catch(() => null)));
       await document.fonts.ready;
       return {
         diagramCount: main.querySelectorAll(".visual-card[data-diagram-id] figure.spatial-svg-figure").length,
@@ -390,7 +382,6 @@ try{
               .filter(edge => edge.hasAttribute("marker-end")).length,
             diagnostics: Number(figure?.dataset.spatialDiagnostics || 0),
             accessible: Boolean(svg && ids.length === 2 && ids.every(id => document.getElementById(id))),
-            oracleLoaded: Boolean(card.querySelector("img")?.complete && card.querySelector("img")?.naturalWidth > 0),
             clipped,
             overlaps
           };
@@ -415,11 +406,11 @@ try{
     if (report.diagrams.some(item => item.strategy !== "spatial.schematic.preserve-declared-geometry" ||
         item.nodes !== item.expectedNodes || item.edges !== item.expectedEdges ||
         item.arrowheads !== item.expectedEdges || item.diagnostics !== 0 ||
-        !item.accessible || !item.oracleLoaded || item.clipped.length || item.overlaps.length)) {
+        !item.accessible || item.clipped.length || item.overlaps.length)) {
       throw new Error(viewport.name + ": Control Engineering diagram rendering/provenance failed: " + JSON.stringify(report.diagrams.filter(item =>
         item.strategy !== "spatial.schematic.preserve-declared-geometry" || item.nodes !== item.expectedNodes ||
         item.edges !== item.expectedEdges || item.arrowheads !== item.expectedEdges || item.diagnostics !== 0 ||
-        !item.accessible || !item.oracleLoaded || item.clipped.length || item.overlaps.length)));
+        !item.accessible || item.clipped.length || item.overlaps.length)));
     }
     if (report.mathSampleCount === 0 || report.katexCount === 0 || report.katexErrors.length) {
       throw new Error(viewport.name + ": Control Engineering TeX rendering failed: " + JSON.stringify({

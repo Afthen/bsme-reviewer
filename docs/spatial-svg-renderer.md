@@ -1,6 +1,6 @@
 # Spatial SVG renderer — Phase 5
 
-**Status:** Opt-in renderer boundary for validated semantic projections and layout results. This module does not replace the production legacy renderer or migrate topic consumers.
+**Status:** Production renderer for recursive consumers on the single #292 candidate branch. It accepts validated semantic projections and layout results; unmigrated topic consumers remain explicitly on the legacy renderer until their migration is accepted.
 
 **Parent plan:** [Recursive, domain-neutral spatial diagram platform](https://github.com/Afthen/bsme-reviewer/issues/268)  
 **Phase workstream:** [#279 — SVG renderer boundary](https://github.com/Afthen/bsme-reviewer/issues/279)  
@@ -59,7 +59,7 @@ The renderer estimates label boxes deterministically and returns warnings such a
 
 Each result is a semantic `figure` containing an SVG with `role="img"`, a title, description, and an `aria-labelledby` relationship. An optional caption is emitted as `figcaption`. Text uses text nodes, and only finite numeric geometry reaches SVG attributes.
 
-SVG IDs are deterministic and derived from the projection identity and local semantic IDs. A document that displays the same projection more than once must provide distinct projection identities for those instances. The SVG viewBox and preserve-aspect-ratio contract keep physical proportions intact at different viewport widths.
+SVG IDs combine the projection identity, local semantic IDs, and a per-render instance sequence. Repeated renders of the same projection in one document therefore remain collision-free without requiring callers to invent semantic projection IDs. The sequence is deterministic for a fixed render order. The SVG viewBox and preserve-aspect-ratio contract keep physical proportions intact at different viewport widths.
 
 ## 5. Verification and migration boundary
 
@@ -67,11 +67,11 @@ SVG IDs are deterministic and derived from the projection identity and local sem
 - `test/spatial_renderer_visual.html` and `scripts/verify_spatial_visual.js` exercise both Phase 4 slices at desktop, mobile, and narrow-mobile widths.
 - `Spatial Diagram Visual Verification` captures and uploads rendered artifacts. The existing legacy fixture and generated-problem app-path checks remain in place.
 - `Browser Performance Baseline` remains required because the new renderer and core validation boundary are browser-facing.
-- The two recursive slices remain opt-in. Existing production topic adapters and `spatial_scene_view.js` remain unchanged until Phase 6 migrates each family with independent domain oracles and visual acceptance.
+- On the #292 candidate, the recursive renderer is selected by the migrated MCQ diagram media path, bevel gears, shaft span, spur gears, thick-walled cylinders, boiler, open-feedwater heater, and combustion views. Remaining topic consumers still use `spatial_scene_view.js` until Phase 6 migration with independent domain oracles and visual acceptance.
 
 ## 6. Explicit limitations
 
-This renderer does not claim arbitrary primitive support, text shaping/line wrapping, automatic annotation placement optimization, cyclic graph layout, general dimension solving, 3D, alternative output backends, or production migration. Unsupported geometry and malformed projections fail explicitly. SVG is a terminal presentation output, never an engineering source of truth.
+This renderer does not claim arbitrary primitive support, text shaping/line wrapping, automatic annotation placement optimization, cyclic graph layout, general dimension solving, 3D, or alternative output backends. Unsupported geometry and malformed projections fail explicitly. SVG is a terminal presentation output, never an engineering source of truth.
 
 
 ## 7. SVG-native evidence atlas
