@@ -180,7 +180,18 @@ export function validateOpenFeedwaterComposition(input) {
   const root = input.definitions.find(definition => definition.id === "open-heater-plant");
   const heater = input.definitions.find(definition => definition.id === "open-heater-subsystem");
   const mixer = input.definitions.find(definition => definition.id === "direct-contact-mixer");
-  if (!root || !heater || !mixer) throw new TypeError("The open-heater composition is missing a required nested definition.");
+  const source = input.definitions.find(definition => definition.id === "stream-source");
+  const sink = input.definitions.find(definition => definition.id === "stream-sink");
+  if (!root || !heater || !mixer || !source || !sink) throw new TypeError("The open-heater composition is missing a required nested definition.");
+  const exactPort = (definition, id, direction) => {
+    const item = definition.ports.find(candidate => candidate.id === id);
+    return item?.typeId === PORT_TYPE && item.direction === direction && item.cardinality.min === 1 && item.cardinality.max === 1;
+  };
+  if (!exactPort(source, "out", "out") || !exactPort(sink, "in", "in") ||
+      !exactPort(heater, "steam-in", "in") || !exactPort(heater, "mixed-out", "out") ||
+      !exactPort(mixer, "feedwater-in", "in") || !exactPort(mixer, "steam-in", "in") || !exactPort(mixer, "mixed-out", "out")) {
+    throw new TypeError("Every stream and mixer interface must use the typed mass-flow contract with one connection cardinality.");
+  }
   const rootIds = new Set(root.instances.map(instance => instance.id));
   if (rootIds.size !== 3 || !["heater", "extraction", "outlet"].every(id => rootIds.has(id))) {
     throw new TypeError("The open-heater root requires heater, extraction, and outlet instances.");
