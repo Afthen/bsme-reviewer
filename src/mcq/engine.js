@@ -349,6 +349,9 @@ export function getQuestionSourceFingerprint(entry) {
     shuffle: item.shuffle ?? null,
     image: item.image ?? null,
     imageAlt: item.imageAlt ?? null,
+    diagramId: item.diagramId ?? null,
+    diagramAlt: item.diagramAlt ?? null,
+    diagramFingerprint: item.diagram ? fingerprintHash(stableSerialize(item.diagram)) : null,
     ...(item.explanation !== undefined ? { explanation: item.explanation } : {}),
     ...(item.sourcePage !== undefined ? { sourcePage: item.sourcePage } : {}),
     baseUrl: entry?.baseUrl ?? null
@@ -368,6 +371,9 @@ function buildSessionItem(entry, displayedOptionIndices = null) {
   const item = entry.item;
   const imageSrc = resolveQuestionImage(item, entry.baseUrl);
   const imageAlt = typeof item.image === "object" ? (item.image?.alt || "") : (item.imageAlt || "");
+  const diagram = item.diagram ?? null;
+  const diagramId = item.diagramId ?? null;
+  const diagramAlt = item.diagramAlt ?? imageAlt ?? null;
 
   const rawOpts = (item.options || []).map(option => String(option).trim());
   const correctOrigIdx = resolveCorrectIndex(item, rawOpts);
@@ -398,6 +404,9 @@ function buildSessionItem(entry, displayedOptionIndices = null) {
     q: item.q,
     imageSrc,
     imageAlt,
+    diagramId,
+    diagramAlt,
+    diagram,
     explanation: item.explanation ?? null,
     sourcePage: Array.isArray(item.sourcePage) ? [...item.sourcePage] : null,
     options,
