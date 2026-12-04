@@ -92,6 +92,12 @@ test("spur-gear domain validator rejects non-unit physical scale and displaced g
   assert.throws(() => validateSpurGearComposition(displaced, view.oracle), /rigid pitch-mesh/);
 });
 
+test("US spur-gear oracle rejects an undeclared diametral-pitch unit", () => {
+  const system = structuredClone(createGroundTruthSystem({ sys: "US" }));
+  system._u.P_d = "teeth/mm";
+  assert.throws(() => deriveSpurGearPitchOracle(system), /canonical teeth\/in unit/);
+});
+
 test("spur-gear independent oracle rejects a mismatched source center distance", () => {
   const system = structuredClone(createGroundTruthSystem({ sys: "SI" }));
   system.C += 1;
@@ -156,6 +162,14 @@ test("open-heater composition rejects a missing exposed mixer interface", () => 
   const view = createOpenFeedwaterRecursiveSpatialView(createOpenFeedwaterSystem({ sys: "SI" }));
   const malformed = structuredClone(view.composition);
   malformed.definitions.find(item => item.id === "open-heater-subsystem").exposes.pop();
+  assert.throws(() => validateOpenFeedwaterComposition(malformed));
+});
+
+test("open-heater composition rejects a port that no longer declares mass-flow semantics", () => {
+  const view = createOpenFeedwaterRecursiveSpatialView(createOpenFeedwaterSystem({ sys: "SI" }));
+  const malformed = structuredClone(view.composition);
+  malformed.definitions.find(item => item.id === "direct-contact-mixer")
+    .ports.find(item => item.id === "steam-in").typeId = "generic.connection";
   assert.throws(() => validateOpenFeedwaterComposition(malformed));
 });
 
