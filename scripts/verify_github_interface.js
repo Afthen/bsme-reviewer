@@ -89,12 +89,12 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       document.querySelector(".unit-conversion-activity");
     const themeButton = document.getElementById("theme-toggle");
     const sidebar = document.getElementById("sidebar-drawer");
-    const modeGroup = document.querySelector("#study-activity-selector .study-topic-tags");
-    const modeChips = [...document.querySelectorAll("#study-activity-selector .study-topic-tag")];
-    const selectedChips = modeChips.filter(chip => chip.getAttribute("aria-pressed") === "true");
-    const selectedChip = selectedChips[0];
+    const modeGroup = document.querySelector("#study-activity-selector .study-modes-list");
+    const modeChoices = [...document.querySelectorAll("#study-activity-selector .study-mode-choice")];
+    const selectedChoices = modeChoices.filter(choice => choice.getAttribute("aria-checked") === "true");
+    const selectedChoice = selectedChoices[0];
     const themeIcon = themeButton?.querySelector(".octicon");
-    const selectedCheck = selectedChip?.querySelector(".study-topic-tag-check");
+    const selectedCheck = selectedChoice?.querySelector(".study-mode-choice-check-icon");
     const navList = document.querySelector(".primer-navlist");
     const breadcrumbs = document.querySelector(".primer-breadcrumbs");
     const tree = document.querySelector("#weight-bars-el [role='tree']");
@@ -114,12 +114,12 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       themeToggleIconClass: themeIcon?.getAttribute("class") || null,
       themeToggleIconWidth: themeIcon ? getComputedStyle(themeIcon).width : null,
       themeToggleIconHeight: themeIcon ? getComputedStyle(themeIcon).height : null,
-      modeChipCount: modeChips.length,
+      modeChoiceCount: modeChoices.length,
       modeGroupDisplay: modeGroup ? getComputedStyle(modeGroup).display : null,
-      modeGroupWrap: modeGroup ? getComputedStyle(modeGroup).flexWrap : null,
-      modeChipRadius: modeChips[0] ? getComputedStyle(modeChips[0]).borderRadius : null,
-      modeSwitchCount: modeChips.filter(chip => chip.getAttribute("role") === "switch").length,
-      selectedModeCount: selectedChips.length,
+      modeGroupDirection: modeGroup ? getComputedStyle(modeGroup).flexDirection : null,
+      modeListRadius: modeGroup ? getComputedStyle(modeGroup).borderRadius : null,
+      modeCheckboxCount: modeChoices.filter(choice => choice.getAttribute("role") === "checkbox").length,
+      selectedModeCount: selectedChoices.length,
       selectedModeCheckmark: selectedCheck ? {
         className: selectedCheck.getAttribute("class"),
         display: getComputedStyle(selectedCheck).display,
@@ -160,9 +160,10 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       !result.buttonRadius || Number.parseFloat(result.buttonRadius) > 8) {
     throw new Error(`${label}: Primer component radius contract missing: ${JSON.stringify(result)}`);
   }
-  if (result.modeChipCount < 1 || result.modeGroupDisplay !== "flex" ||
-      result.modeGroupWrap !== "wrap" || result.modeChipRadius !== "999px" || result.modeSwitchCount !== 0) {
-    throw new Error(`${label}: Study Modes do not use Primer multi-select token controls: ${JSON.stringify(result)}`);
+  if (result.modeChoiceCount !== 4 || result.modeGroupDisplay !== "flex" ||
+      result.modeGroupDirection !== "column" || result.modeListRadius !== "6px" ||
+      result.modeCheckboxCount !== 4) {
+    throw new Error(`${label}: Study Modes do not use a Primer checkbox ActionList: ${JSON.stringify(result)}`);
   }
   if (result.hasLegacySessionBuilder) {
     throw new Error(`${label}: obsolete session-builder UI is still present.`);
@@ -203,7 +204,7 @@ async function capture(viewport, scenario, theme = "light") {
     if (scenario === "sidebar") {
       await page.waitForTimeout(250);
     } else {
-      const clear = page.locator("#study-activity-selector .study-topic-tag-actions button").filter({ hasText: "Clear" });
+      const clear = page.locator("#study-activity-selector .study-modes-actions button").filter({ hasText: "Clear" });
       await clear.click();
       await page.locator(`#study-activity-selector [data-activity-type="${scenario}"]`).click();
       await closeSidebar(page);
