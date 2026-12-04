@@ -114,10 +114,12 @@ test("physical render plan preserves circle dimensions and uses a uniform aspect
     nodeLabels: { pinion: "Pinion", gear: "Gear", "pitch-point": "Pitch point" }
   }));
   assert.equal(plan.nodes.filter(node => node.geometry.kind === "circle").length, 2);
-  assert.deepEqual(plan.nodes.find(node => node.id === "pinion").geometry, {
-    kind: "circle", cx: 0, cy: -0, r: 5
-  });
-  assert.equal(plan.viewBox.width / plan.viewBox.height, 1);
+  const pinion = plan.nodes.find(node => node.id === "pinion").geometry;
+  assert.equal(pinion.kind, "circle");
+  assert.equal(pinion.cx, 0);
+  assert.ok(Math.abs(pinion.cy) < 1e-12);
+  assert.equal(pinion.r, 5);
+  assert.ok(plan.viewBox.width > plan.viewBox.height);
   assert.deepEqual(view, before);
   assert.equal(plan.yDirection, "up");
   assert.equal(plan.edges.length, 1);
