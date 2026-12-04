@@ -1,0 +1,378 @@
+/**
+ * Domain-aware spatial layout strategy boundary.
+ *
+ * Strategies consume immutable, already-validated semantic projections. They
+ * produce presentation placements/routes only; they never author or mutate
+ * engineering truth, recursive composition, or domain constraints.
+ */
+
+const ID = value => typeof value === "string" && value.trim().length > 0;
+const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
+
+export class SpatialLayoutError extends TypeError {
+  constructor(code, path, message) {
+    super(`${message} (at ${path})`);
+    this.name = "SpatialLayoutError";
+    this.code = code;
+    this.path = path;
+  }
+}
+
+function fail(code, path, message) {
+  throw new SpatialLayoutError(code, path, message);
+}
+
+function object(value, path) {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
+    fail("invalid-object", path, "Expected a plain object");
+  }
+}
+
+function array(value, path) {
+  if (!Array.isArray(value)) fail("invalid-array", path, "Expected an array");
+}
+
+function id(value, path) {
+  if (!ID(value)) fail("invalid-id", path, "Expected a non-empty stable identifier");
+}
+
+function finite(value, path) {
+  if (!Number.isFinite(value)) fail("non-finite-value", path, "Expected a finite number");
+}
+
+function positive(value, path) {
+  finite(value, path);
+  if (value <= 0) fail("invalid-positive-value", path, "Expected a positive finite number");
+}
+
+function clone(value) {
+  if (Array.isArray(value)) return value.map(clone);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, clone(value[key])]));
+  }
+  return value;
+}
+
+function freeze(value) {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+function unique(items, path) {
+  const seen = new Set();
+  items.forEach((item, index) => {
+    object(item, `${path}[${index}]`);
+    id(item.id, `${path}[${index}].id`);
+    if (seen.has(item.id)) fail("duplicate-id", `${path}[${index}].id`, `Duplicate identifier [${item.id}]`);
+    seen.add(item.id);
+  });
+  return seen;
+}
+
+function validateRect(rect, path, { allowZero = false } = {}) {
+  object(rect, path);
+  for (const key of ["x", "y", "width", "height"]) finite(rect[key], `${path}.${key}`);
+  if (allowZero ? rect.width < 0 || rect.height < 0 : rect.width <= 0 || rect.height <= 0) {
+    fail("invalid-geometry", path, allowZero
+      ? "Geometry dimensions cannot be negative"
+      : "Node dimensions must be positive");
+  }
+}
+
+function validateProjection(projection) {
+  object(projection, "projection");
+  if (projection.schemaVersion !== 1) {
+    fail("unsupported-version", "projection.schemaVersion", "Only spatial projection schema version 1 is supported");
+  }
+  id(projection.id, "projection.id");
+  object(projection.validation, "projection.validation");
+  if (projection.validation.status !== "valid") {
+    fail("unvalidated-projection", "projection.validation.status", "Layout requires a projection marked valid by its domain validator");
+  }
+  id(projection.validation.validatorId, "projection.validation.validatorId");
+  id(projection.validation.version, "projection.validation.version");
+  object(projection.representation, "projection.representation");
+  id(projection.representation.id, "projection.representation.id");
+  id(projection.representation.semanticClass, "projection.representation.semanticClass");
+  object(projection.frame, "projection.frame");
+  if (projection.frame.dimension !== 2 || projection.frame.coordinateSystem !== "cartesian") {
+    fail("unsupported-frame", "projection.frame", "Phase 3 layout strategies support explicitly Cartesian 2D projections");
+  }
+  id(projection.frame.unit, "projection.frame.unit");
+  array(projection.nodes, "projection.nodes");
+  array(projection.edges ?? [], "projection.edges");
+  const nodeIds = unique(projection.nodes, "projection.nodes");
+  unique(projection.edges ?? [], "projection.edges");
+  for (let index = 0; index < projection.nodes.length; index++) {
+    const node = projection.nodes[index];
+    if (node.size !== undefined) {
+      object(node.size, `projection.nodes[${index}].size`);
+      positive(node.size.width, `projection.nodes[${index}].size.width`);
+      positive(node.size.height, `projection.nodes[${index}].size.height`);
+    }
+    if (node.geometry !== undefined) validateRect(node.geometry, `projection.nodes[${index}].geometry`, { allowZero: true });
+  }
+  for (let index = 0; index < (projection.edges ?? []).length; index++) {
+    const edge = projection.edges[index];
+    id(edge.from, `projection.edges[${index}].from`);
+    id(edge.to, `projection.edges[${index}].to`);
+    if (!nodeIds.has(edge.from) || !nodeIds.has(edge.to)) {
+      fail("unresolved-node", `projection.edges[${index}]`, "Edge endpoints must resolve to projection nodes");
+    }
+    if (edge.from === edge.to) fail("self-edge", `projection.edges[${index}]`, "Self edges are not supported by the Phase 3 layout strategies");
+  }
+  return true;
+}
+
+function validateStrategy(strategy, path) {
+  object(strategy, path);
+  id(strategy.id, `${path}.id`);
+  id(strategy.version, `${path}.version`);
+  if (typeof strategy.resolve !== "function") fail("invalid-strategy", `${path}.resolve`, "A strategy must provide a resolve function");
+  object(strategy.capabilities, `${path}.capabilities`);
+  for (const field of ["representationClasses", "dimensions", "features"]) {
+    array(strategy.capabilities[field], `${path}.capabilities.${field}`);
+  }
+  if (!strategy.capabilities.representationClasses.length || !strategy.capabilities.dimensions.length) {
+    fail("invalid-capabilities", `${path}.capabilities`, "A strategy must declare representation classes and dimensions");
+  }
+  strategy.capabilities.representationClasses.forEach((value, index) => id(value, `${path}.capabilities.representationClasses[${index}]`));
+  strategy.capabilities.dimensions.forEach((value, index) => {
+    if (!Number.isInteger(value) || value < 1) fail("invalid-capabilities", `${path}.capabilities.dimensions[${index}]`, "Dimensions must be positive integers");
+  });
+  strategy.capabilities.features.forEach((value, index) => id(value, `${path}.capabilities.features[${index}]`));
+}
+
+function selectStrategy(projection, strategies, strategyId, requiredFeatures) {
+  array(strategies, "strategies");
+  if (!strategies.length) fail("no-strategies", "strategies", "At least one strategy must be supplied by the caller");
+  const ids = new Set();
+  strategies.forEach((strategy, index) => {
+    validateStrategy(strategy, `strategies[${index}]`);
+    if (ids.has(strategy.id)) fail("duplicate-strategy", `strategies[${index}].id`, `Duplicate strategy [${strategy.id}]`);
+    ids.add(strategy.id);
+  });
+  array(requiredFeatures, "requiredFeatures");
+  requiredFeatures.forEach((feature, index) => id(feature, `requiredFeatures[${index}]`));
+  if (strategyId !== undefined) id(strategyId, "strategyId");
+
+  const matches = strategies.filter(strategy => {
+    const capability = strategy.capabilities;
+    return (strategyId === undefined || strategy.id === strategyId) &&
+      capability.representationClasses.includes(projection.representation.semanticClass) &&
+      capability.dimensions.includes(projection.frame.dimension) &&
+      requiredFeatures.every(feature => capability.features.includes(feature));
+  });
+  if (!matches.length) {
+    fail("unsupported-strategy", "strategies", strategyId
+      ? `Requested strategy [${strategyId}] does not support this projection and its required capabilities`
+      : "No supplied strategy supports this projection and its required capabilities");
+  }
+  if (matches.length > 1) {
+    fail("ambiguous-strategy", "strategies", `Multiple strategies match: ${matches.map(item => item.id).sort().join(", ")}`);
+  }
+  return matches[0];
+}
+
+function validateLayoutResult(result, projection, strategy) {
+  object(result, "layout");
+  if (result.schemaVersion !== 1 || result.projectionId !== projection.id) {
+    fail("invalid-layout-result", "layout", "Layout result version or projection identity does not match its input");
+  }
+  array(result.placements, "layout.placements");
+  array(result.routes, "layout.routes");
+  array(result.diagnostics, "layout.diagnostics");
+  const placementIds = unique(result.placements, "layout.placements");
+  const nodeIds = new Set(projection.nodes.map(node => node.id));
+  if (placementIds.size !== nodeIds.size || [...nodeIds].some(nodeId => !placementIds.has(nodeId))) {
+    fail("incomplete-layout", "layout.placements", "Every projection node must have exactly one placement");
+  }
+  result.placements.forEach((placement, index) => validateRect(placement, `layout.placements[${index}]`, { allowZero: true }));
+  const edgeIds = new Set((projection.edges ?? []).map(edge => edge.id));
+  const routeIds = unique(result.routes, "layout.routes");
+  if ([...routeIds].some(routeId => !edgeIds.has(routeId))) {
+    fail("unknown-route", "layout.routes", "A route must reference an edge in the source projection");
+  }
+  if (strategy.capabilities.features.includes("routes-every-edge") &&
+      (routeIds.size !== edgeIds.size || [...edgeIds].some(edgeId => !routeIds.has(edgeId)))) {
+    fail("incomplete-routes", "layout.routes", "This strategy must route every projection edge");
+  }
+  result.routes.forEach((route, index) => {
+    array(route.points, `layout.routes[${index}].points`);
+    if (route.points.length < 2) fail("invalid-route", `layout.routes[${index}].points`, "A route requires at least two points");
+    route.points.forEach((point, pointIndex) => {
+      object(point, `layout.routes[${index}].points[${pointIndex}]`);
+      finite(point.x, `layout.routes[${index}].points[${pointIndex}].x`);
+      finite(point.y, `layout.routes[${index}].points[${pointIndex}].y`);
+    });
+  });
+  object(result.bounds, "layout.bounds");
+  for (const key of ["minX", "minY", "maxX", "maxY"]) finite(result.bounds[key], `layout.bounds.${key}`);
+  if (result.bounds.maxX < result.bounds.minX || result.bounds.maxY < result.bounds.minY) {
+    fail("invalid-bounds", "layout.bounds", "Layout bounds are inverted");
+  }
+  return true;
+}
+
+/**
+ * Resolve a layout using caller-supplied strategies. No global registry or
+ * topic-name dispatch exists; selection is based on declared capabilities.
+ */
+export function resolveSpatialLayout(projectionInput, {
+  strategies,
+  strategyId,
+  requiredFeatures = [],
+  configuration = {}
+} = {}) {
+  validateProjection(projectionInput);
+  object(configuration, "configuration");
+  const projection = freeze(clone(projectionInput));
+  const strategy = selectStrategy(projection, strategies, strategyId, requiredFeatures);
+  const config = freeze(clone(configuration));
+  const result = strategy.resolve({ projection, configuration: config });
+  validateLayoutResult(result, projection, strategy);
+  return freeze(clone({
+    ...result,
+    strategy: { id: strategy.id, version: strategy.version }
+  }));
+}
+
+/**
+ * Physical geometry strategy: preserve every supplied physical rectangle
+ * exactly. It is deliberately not a geometry solver or a constraint repairer.
+ */
+export function createPhysicalPreservationStrategy() {
+  return freeze({
+    id: "spatial.physical.preserve-geometry",
+    version: "1",
+    capabilities: {
+      representationClasses: ["physical-geometry"],
+      dimensions: [2],
+      features: ["preserve-physical-coordinates", "preserve-physical-dimensions"]
+    },
+    resolve({ projection }) {
+      const placements = projection.nodes.map((node, index) => {
+        if (!node.geometry) fail("missing-physical-geometry", `projection.nodes[${index}].geometry`, "Physical nodes require prevalidated geometry");
+        return { id: node.id, ...node.geometry };
+      });
+      return {
+        schemaVersion: 1,
+        projectionId: projection.id,
+        placements,
+        routes: [],
+        bounds: boundsOf(placements),
+        diagnostics: []
+      };
+    }
+  });
+}
+
+/**
+ * Directed acyclic graph strategy: assign deterministic left-to-right layers,
+ * stable vertical order, and orthogonal routes. Cyclic graphs are explicitly
+ * unsupported by this strategy; other strategies may support them.
+ */
+export function createHierarchicalDagStrategy() {
+  return freeze({
+    id: "spatial.schematic.hierarchical-dag",
+    version: "1",
+    capabilities: {
+      representationClasses: ["schematic-topology"],
+      dimensions: [2],
+      features: ["directed-acyclic-graph", "orthogonal-routing", "non-overlap", "deterministic-order", "routes-every-edge"]
+    },
+    resolve({ projection, configuration }) {
+      const gapX = configuration.gapX ?? 96;
+      const gapY = configuration.gapY ?? 48;
+      positive(gapX, "configuration.gapX");
+      positive(gapY, "configuration.gapY");
+      const nodes = [...projection.nodes].sort((a, b) => a.id.localeCompare(b.id));
+      const byId = new Map(nodes.map(node => [node.id, node]));
+      const outgoing = new Map(nodes.map(node => [node.id, []]));
+      const indegree = new Map(nodes.map(node => [node.id, 0]));
+      for (let index = 0; index < (projection.edges ?? []).length; index++) {
+        const edge = projection.edges[index];
+        if (edge.directed !== true) fail("unsupported-edge", `projection.edges[${index}].directed`, "The hierarchical DAG strategy requires directed edges");
+        outgoing.get(edge.from).push(edge.to);
+        indegree.set(edge.to, indegree.get(edge.to) + 1);
+      }
+      for (const targets of outgoing.values()) targets.sort((a, b) => a.localeCompare(b));
+      const queue = nodes.filter(node => indegree.get(node.id) === 0).map(node => node.id);
+      const layer = new Map(nodes.map(node => [node.id, 0]));
+      let visited = 0;
+      while (queue.length) {
+        const current = queue.shift();
+        visited++;
+        for (const target of outgoing.get(current)) {
+          layer.set(target, Math.max(layer.get(target), layer.get(current) + 1));
+          indegree.set(target, indegree.get(target) - 1);
+          if (indegree.get(target) === 0) {
+            queue.push(target);
+            queue.sort((a, b) => a.localeCompare(b));
+          }
+        }
+      }
+      if (visited !== nodes.length) {
+        fail("unsupported-cycle", "projection.edges", "The hierarchical DAG strategy does not arrange cyclic topology");
+      }
+      const maxLayer = Math.max(0, ...layer.values());
+      const groups = Array.from({ length: maxLayer + 1 }, () => []);
+      for (const node of nodes) groups[layer.get(node.id)].push(node);
+      const layerWidths = groups.map(group => Math.max(0, ...group.map(node => {
+        positive(node.size?.width, `projection.nodes[${node.id}].size.width`);
+        positive(node.size?.height, `projection.nodes[${node.id}].size.height`);
+        return node.size.width;
+      })));
+      const layerX = [];
+      let cursorX = 0;
+      for (let index = 0; index < layerWidths.length; index++) {
+        layerX[index] = cursorX;
+        cursorX += layerWidths[index] + (index < layerWidths.length - 1 ? gapX : 0);
+      }
+      const placements = [];
+      for (let index = 0; index < groups.length; index++) {
+        let cursorY = 0;
+        for (const node of groups[index]) {
+          placements.push({
+            id: node.id,
+            x: layerX[index] + (layerWidths[index] - node.size.width) / 2,
+            y: cursorY,
+            width: node.size.width,
+            height: node.size.height
+          });
+          cursorY += node.size.height + gapY;
+        }
+      }
+      const placed = new Map(placements.map(item => [item.id, item]));
+      const routes = (projection.edges ?? []).map(edge => {
+        const from = placed.get(edge.from), to = placed.get(edge.to);
+        const start = { x: from.x + from.width, y: from.y + from.height / 2 };
+        const end = { x: to.x, y: to.y + to.height / 2 };
+        const midX = start.x + (end.x - start.x) / 2;
+        return { id: edge.id, points: [start, { x: midX, y: start.y }, { x: midX, y: end.y }, end] };
+      });
+      return {
+        schemaVersion: 1,
+        projectionId: projection.id,
+        placements,
+        routes,
+        bounds: boundsOf(placements),
+        diagnostics: []
+      };
+    }
+  });
+}
+
+function boundsOf(rectangles) {
+  if (!rectangles.length) return { minX: 0, minY: 0, maxX: 0, maxY: 0 };
+  return rectangles.reduce((bounds, rect) => ({
+    minX: Math.min(bounds.minX, rect.x),
+    minY: Math.min(bounds.minY, rect.y),
+    maxX: Math.max(bounds.maxX, rect.x + rect.width),
+    maxY: Math.max(bounds.maxY, rect.y + rect.height)
+  }), { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity });
+}
