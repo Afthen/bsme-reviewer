@@ -299,8 +299,18 @@ export async function runMcqTests() {
     const scanCandidates = [];
     for (const doc of extracted) {
       const pages = doc.text.split("\f");
+      const info = spawnSync("pdfinfo", [doc.file], {
+        encoding: "utf8", maxBuffer: 4 * 1024 * 1024
+      });
+      if (info.error || info.status !== 0) {
+        throw new Error(`Could not read page count for ${doc.file}: ${info.error?.message || info.stderr || info.status}`);
+      }
+      const pageCount = Number(info.stdout.match(/^Pages:\s+(\\d+)/m)?.[1]);
+      if (!Number.isSafeInteger(pageCount) || pageCount < 1) {
+        throw new Error(`Invalid PDF page count for ${doc.file}`);
+      }
       const isBlockDeck = doc.file.includes("Block Diagrams");
-      pages.forEach((pageText, index) => {
+      pages.slice(0,pageCount).forEach((pageText, index) => {
         if (isBlockDeck || pageText.trim().length < 220) {
           scanCandidates.push({file:doc.file,page:index+1});
         }
