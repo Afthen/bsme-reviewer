@@ -105,9 +105,12 @@ export function renderMcqStudyView(stage, context) {
   const next = document.createElement("button");
   next.type = "button";
   next.className = "btn-generate-next";
-  next.textContent = currentIndex === sessionItems.length - 1
-    ? "Finish & View Summary →"
-    : "Next →";
+  const nextLabel = document.createElement("span");
+  nextLabel.textContent = currentIndex === sessionItems.length - 1
+    ? "Finish & View Summary"
+    : "Next";
+  next.appendChild(nextLabel);
+  next.appendChild(createOcticon("arrow-right"));
   next.addEventListener("click", onNext);
   navigation.append(previous, next);
   stage.appendChild(navigation);
