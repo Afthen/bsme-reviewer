@@ -87,6 +87,7 @@ const availableTestFiles = [
   "test/reporter_test.js",
   "test/spatial_model_test.js",
   "test/spatial_composition_test.js",
+  "test/spatial_geometry_test.js",
   "test/spatial_layout_test.js",
   "test/spatial_vertical_slices_test.js",
   "test/spatial_svg_renderer_test.js",
