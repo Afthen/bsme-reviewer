@@ -20,7 +20,7 @@ export function initSidebarView() {
 
   const syncAccessibility = open => {
     hamburger?.setAttribute("aria-expanded", String(open));
-    drawer.setAttribute("aria-hidden", String(!open && !isDesktopLayout()));
+    drawer.setAttribute("aria-hidden", String(!open));
   };
 
   const close = ({ restoreFocus = true } = {}) => {
