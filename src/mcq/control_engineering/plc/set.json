@@ -1436,7 +1436,8 @@
       "answer": "Identify PLC components and understand their functions",
       "explanation": "The opening objectives include identifying PLC components and understanding their operation.",
       "sourcePage": [
-        2
+        2,
+        14
       ],
       "image": {
         "src": "./assets/plc-architecture.svg",
