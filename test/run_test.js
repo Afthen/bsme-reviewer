@@ -1116,6 +1116,18 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     assert.ok(result.b < result.a);
   });
 
+  test("Spur-gear generated problems use the recursive production spatial view", () => {
+    for (const [mode, seed] of [["SI", 5], ["MIXED", 2], ["MIXED", 5]]) {
+      const problem = withSeededRandom(seed, () =>
+        generateProblem(TOPICS.spur_gears, () => 0.5, { mode })
+      );
+      assert.equal(problem.spatialView?.kind, "projection-layout");
+      assert.equal(problem.spatialView.projection.id, "spur-gear-pitch-projection");
+      assert.equal(problem.spatialView.layout.placements.filter(item => item.geometry.kind === "circle").length, 2);
+      assert.equal("spatialModel" in problem, false);
+    }
+  });
+
   test("Spur-gear tooth counts remain integral after snapping and recomputation", () => {
     for (const [mode, seed] of [["SI", 5], ["MIXED", 2], ["MIXED", 5]]) {
       const mastery = seed % 3 === 0 ? 0 : seed % 3 === 1 ? 0.5 : 0.9;
