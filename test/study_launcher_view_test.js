@@ -35,7 +35,7 @@ function find(root, className) {
   const pending = [...root.children];
   while (pending.length) {
     const node = pending.shift();
-    if (node.className.split(/\\s+/).includes(className)) return node;
+    if (node.className.split(/\s+/).includes(className)) return node;
     pending.push(...node.children);
   }
   return null;
@@ -58,8 +58,8 @@ test("launcher exposes each independently selected mode without a session-builde
   const pending = [...root.children];
   while (pending.length) {
     const node = pending.shift();
-    if (node.className.split(/\\s+/).includes("study-launcher-item")) {
-      const button = node.children.find(child => child.className.split(/\\s+/).includes("study-launcher-start"));
+    if (node.className.split(/\s+/).includes("study-launcher-item")) {
+      const button = node.children.find(child => child.className.split(/\s+/).includes("study-launcher-start"));
       button.click();
       starts.push(node.children[0].children[0].textContent);
     }
@@ -81,7 +81,7 @@ test("launcher blocks only activities whose required curriculum scope is empty",
   const buttons = [];
   while (pending.length) {
     const node = pending.shift();
-    if (node.className === "study-launcher-item") {
+    if (node.className.split(/\s+/).includes("study-launcher-item")) {
       buttons.push({ title: node.children[1]?.title, disabled: node.children[1]?.disabled });
     }
     pending.push(...node.children);
