@@ -29,6 +29,7 @@ on:
       - "scripts/benchmark_browser_startup.js"
       - "scripts/verify_study_persistence_browser.js"
       - "scripts/verify_pressure_unit_browser.js"
+      - "scripts/verify_github_interface.js"
       - ".github/workflows/browser-performance.yml"
   workflow_dispatch:
 
