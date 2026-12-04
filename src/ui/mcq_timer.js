@@ -119,13 +119,6 @@ export function createMcqTimer({
     if (getPhase() !== "active") return getPaused();
     const paused = !getPaused();
     setPaused(paused);
-    const stage = document.getElementById("mcq-stage");
-    const button = document.getElementById("mcq-pause-btn");
-    if (button) {
-      button.textContent = paused ? "▶ Resume" : "⏸ Pause";
-      button.classList.toggle("active", paused);
-    }
-    stage?.classList.toggle("is-paused", paused);
     return paused;
   }
 
