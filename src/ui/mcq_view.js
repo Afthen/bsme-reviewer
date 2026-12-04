@@ -17,6 +17,7 @@ import {
   shuffleArray
 } from "../mcq/engine.js";
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
+import { createOcticon } from "./octicons.js";
 import { createMcqTimer, formatClock } from "./mcq_timer.js";
 import { renderMcqSetupView, renderMcqBatchCountSection } from "./mcq_setup_view.js";
 import { renderMcqStudyView } from "./mcq_study_view.js";
@@ -180,8 +181,21 @@ function updateTimerDisplay() {
   mcqTimer.updateDisplay();
 }
 
+function setPauseButton(button, paused) {
+  const label = document.createElement("span");
+  label.textContent = paused ? "Resume" : "Pause";
+  button.replaceChildren(createOcticon(paused ? "arrow-right" : "pause"), label);
+  button.classList.toggle("active", paused);
+  button.setAttribute("aria-label", label.textContent);
+  button.setAttribute("aria-pressed", String(paused));
+  button.title = label.textContent;
+}
+
 function togglePause() {
   const paused = mcqTimer.togglePause();
+  const button = document.getElementById("mcq-pause-btn");
+  if (button) setPauseButton(button, paused);
+  document.getElementById("mcq-stage")?.classList.toggle("is-paused", paused);
   if (!paused && resumeTimerOnUnpause) {
     resumeTimerOnUnpause = false;
     if (isTimerEnabled() && sessionItems.length > 0) {
@@ -464,8 +478,9 @@ function renderActiveToolbar() {
   const btnPause = document.createElement("button");
   btnPause.id = "mcq-pause-btn";
   btnPause.type = "button";
-  btnPause.className = `btn ${isPaused ? "active" : ""}`;
-  btnPause.textContent = isPaused ? "▶ Resume" : "⏸ Pause";
+  btnPause.className = "btn";
+  setPauseButton(btnPause, isPaused);
+  document.getElementById("mcq-stage")?.classList.toggle("is-paused", isPaused);
   btnPause.addEventListener("click", togglePause);
 
   const btnQuit = document.createElement("button");
