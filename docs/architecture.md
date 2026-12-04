@@ -46,6 +46,7 @@ See [Spatial Models](spatial-models.md) for the model contract and visual accept
 
 - `src/ui/topic_mastery_tree.js` is a presentation projection over the generated topic manifest and the independent MCQ bank manifest. It is the single user-facing curriculum selector.
 - Generated-problem topics and MCQ banks remain typed leaves with their original IDs. Each registry remains authoritative for its own content, taxonomy metadata, and persistence.
+- Internal projection keys are namespaced by node type, so independent topic IDs, MCQ bank IDs, and taxonomy labels cannot alias even when their literal strings match.
 - Parent selection operates on the union of descendant topic IDs and MCQ bank IDs. A parent is checked only when all descendants are selected and indeterminate when only some are selected.
 - Topic IDs and MCQ bank IDs are persisted separately. The projection never writes MCQ content or mastery into the generated-problem topic registry.
 - Formula mastery aggregates only formula evidence. MCQ mastery is displayed on its MCQ-bank leaf and remains in the MCQ ledger; unlike evidence domains are never averaged together.
