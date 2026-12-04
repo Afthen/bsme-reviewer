@@ -463,10 +463,13 @@ test("mixed curriculum parents select topic and MCQ bank leaves through one type
     disclosureFor(findNode(host, "subject", "Machine Design")).click();
     disclosureFor(findNode(host, "category", "Keys")).click();
     const mixedParent = findNode(host, "category", "Shaft Connections");
-    const parentBox = checkboxFor(mixedParent);
-    assert.equal(parentBox.checked, false);
-    assert.equal(parentBox.indeterminate, false);
+    const topicBox = checkboxFor(findNode(host, "topic", "Shaft Keys"));
+    topicBox.checked = true;
+    topicBox.change();
+    assert.equal(checkboxFor(findNode(host, "category", "Shaft Connections")).indeterminate, true,
+      "a parent spanning one selected topic and one unselected MCQ bank is indeterminate");
 
+    const parentBox = checkboxFor(findNode(host, "category", "Shaft Connections"));
     parentBox.checked = true;
     parentBox.change();
     assert.deepEqual(emitted.topicIds, ["keys_shaft_keys"]);
@@ -480,6 +483,31 @@ test("mixed curriculum parents select topic and MCQ bank leaves through one type
     assert.ok(add);
     add.click();
     assert.equal(host.addClicked, true);
+  });
+});
+
+
+test("imported MCQ leaves can be removed from the shared curriculum tree", () => {
+  withMockDocument(() => {
+    const host = new MockElement();
+    let removed = null;
+    renderTopicMasteryTree(host, {
+      mcqManifests: [{
+        id: "custom_local_review",
+        title: "Imported Review",
+        subject: "Custom (Local)",
+        isCustom: true
+      }],
+      selectedMcqIds: ["custom_local_review"],
+      onDeleteMcqSet: id => { removed = id; }
+    });
+    const bank = findNode(host, "mcq-set", "Imported Review");
+    const remove = bank.children[0].children.find(child =>
+      child.classList.contains("topic-mastery-remove")
+    );
+    assert.ok(remove);
+    remove.click();
+    assert.equal(removed, "custom_local_review");
   });
 });
 
