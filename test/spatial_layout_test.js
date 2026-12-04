@@ -170,6 +170,13 @@ test("rejects ambiguous strategy selection unless the caller identifies one", ()
   assert.equal(selected.strategy.id, second.id);
 });
 
+test("requires strategies to explicitly declare the layout operation", () => {
+  const strategy = createHierarchicalDagStrategy();
+  strategy.capabilities.operations = ["project"];
+  expectCode(() => resolveSpatialLayout(schematicProjection(), { strategies: [strategy] }),
+    "invalid-capabilities");
+});
+
 test("rejects duplicate strategy identifiers and duplicate projection identities", () => {
   const strategy = createHierarchicalDagStrategy();
   expectCode(() => resolveSpatialLayout(schematicProjection(), { strategies: [strategy, strategy] }),
