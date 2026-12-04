@@ -37,7 +37,8 @@ test("Study Modes use Primer token chips with immediate independent multi-select
   assert.doesNotMatch(selector, /role", "switch|aria-checked/);
   assert.match(css, /#study-activity-selector \.study-topic-tags\s*\{[\s\S]*?flex-wrap:\s*wrap/);
   assert.match(css, /#study-activity-selector \.study-topic-tag\s*\{[\s\S]*?border-radius:\s*var\(--primer-radius-full\)/);
-  assert.match(css, /#study-activity-selector \.study-topic-tag\.is-selected::after[\s\S]*?content:\s*"✓"/);
+  assert.match(css, /#study-activity-selector \.study-topic-tag\.is-selected::after[\s\S]*?border-left:\s*2px solid currentColor/);
+  assert.doesNotMatch(css, /content:\s*["'](?:✓|◐|☰|✕|▸|▾)["']/);
 });
 
 test("the visible session builder and superseded iOS stylesheet are absent", () => {
