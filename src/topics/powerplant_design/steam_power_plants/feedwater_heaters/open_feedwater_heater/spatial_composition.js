@@ -189,17 +189,41 @@ export function validateOpenFeedwaterComposition(input) {
   if (heaterIds.size !== 2 || !heaterIds.has("feedwater") || !heaterIds.has("mixer")) {
     throw new TypeError("The heater subsystem requires a feedwater source and nested mixer.");
   }
-  const rootConnections = new Set(root.connections.map(connection => connection.id));
-  if (rootConnections.size !== 2 || !rootConnections.has("extraction-to-heater") || !rootConnections.has("heater-to-outlet")) {
-    throw new TypeError("The process boundary requires exactly extraction inlet and mixed outlet connections.");
+  const instanceById = instances => new Map(instances.map(instance => [instance.id, instance]));
+  const rootInstances = instanceById(root.instances);
+  const heaterInstances = instanceById(heater.instances);
+  if (rootInstances.get("heater")?.definitionId !== "open-heater-subsystem" ||
+      rootInstances.get("extraction")?.definitionId !== "stream-source" ||
+      rootInstances.get("outlet")?.definitionId !== "stream-sink" ||
+      heaterInstances.get("feedwater")?.definitionId !== "stream-source" ||
+      heaterInstances.get("mixer")?.definitionId !== "direct-contact-mixer") {
+    throw new TypeError("The open-heater nested instance definitions do not match the declared stream/mixer roles.");
   }
-  const internalConnections = new Set(heater.connections.map(connection => connection.id));
-  if (internalConnections.size !== 1 || !internalConnections.has("feedwater-to-mixer")) {
-    throw new TypeError("The heater subsystem requires one internal feedwater-to-mixer connection.");
+  const rootConnections = new Map(root.connections.map(connection => [connection.id, connection]));
+  if (rootConnections.size !== 2 ||
+      rootConnections.get("extraction-to-heater")?.from.instanceId !== "extraction" ||
+      rootConnections.get("extraction-to-heater")?.from.portId !== "out" ||
+      rootConnections.get("extraction-to-heater")?.to.instanceId !== "heater" ||
+      rootConnections.get("extraction-to-heater")?.to.portId !== "steam-in" ||
+      rootConnections.get("heater-to-outlet")?.from.instanceId !== "heater" ||
+      rootConnections.get("heater-to-outlet")?.from.portId !== "mixed-out" ||
+      rootConnections.get("heater-to-outlet")?.to.instanceId !== "outlet" ||
+      rootConnections.get("heater-to-outlet")?.to.portId !== "in") {
+    throw new TypeError("The process boundary requires the extraction inlet and mixed outlet connections in the correct direction.");
   }
-  const exposed = new Set(heater.exposes.map(item => item.portId));
-  if (exposed.size !== 2 || !exposed.has("steam-in") || !exposed.has("mixed-out")) {
-    throw new TypeError("The mixer steam inlet and mixed outlet must be exposed through the heater boundary.");
+  const internalConnections = new Map(heater.connections.map(connection => [connection.id, connection]));
+  if (internalConnections.size !== 1 ||
+      internalConnections.get("feedwater-to-mixer")?.from.instanceId !== "feedwater" ||
+      internalConnections.get("feedwater-to-mixer")?.from.portId !== "out" ||
+      internalConnections.get("feedwater-to-mixer")?.to.instanceId !== "mixer" ||
+      internalConnections.get("feedwater-to-mixer")?.to.portId !== "feedwater-in") {
+    throw new TypeError("The heater subsystem requires one correctly directed internal feedwater-to-mixer connection.");
+  }
+  const exposed = new Map(heater.exposes.map(item => [item.portId, item]));
+  if (exposed.size !== 2 ||
+      exposed.get("steam-in")?.instanceId !== "mixer" || exposed.get("steam-in")?.childPortId !== "steam-in" ||
+      exposed.get("mixed-out")?.instanceId !== "mixer" || exposed.get("mixed-out")?.childPortId !== "mixed-out") {
+    throw new TypeError("The mixer steam inlet and mixed outlet must be exposed through the heater boundary without port substitution.");
   }
   if (mixer.ports.length !== 3 ||
       !mixer.ports.some(item => item.id === "feedwater-in" && item.direction === "in") ||
