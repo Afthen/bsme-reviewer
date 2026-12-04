@@ -1552,17 +1552,6 @@ pre {
   padding: 0;
   font-size: 0;
 }
-.topic-mastery-disclosure::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(-45deg);
-  transition: transform 100ms ease;
-}
-.topic-mastery-disclosure[aria-expanded="true"]::before { transform: rotate(45deg); }
-
 
 /* Primer Product UI primitives: semantic navigation, controls, and hierarchy. */
 .octicon {
