@@ -152,6 +152,9 @@ export function createSpatialSvgRenderPlan(input) {
     const source = nodesById.get(placement.id);
     const geometry = placement.geometry;
     const path = `layout.placements[${placement.id}].geometry`;
+    if (!["circle", "point", "rectangle", "polygon", "polyline", "line", "arrow"].includes(geometry?.kind)) {
+      fail("unsupported-geometry", path, `Geometry kind [${geometry?.kind}] is not supported by this SVG renderer`);
+    }
     let rendered;
     let anchor;
     let labelAnchor = "middle";
