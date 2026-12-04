@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { createPhysicalSpatialView } from "../src/core/spatial_physical_view.js";
+import { createSpatialCompositionFromComponents } from "../src/core/spatial_component_factory.js";
 import { createProcessFlowSpatialView } from "../src/core/spatial_process_view.js";
 
 const validation = { status: "valid", validatorId: "test.mass-energy-closure", version: "1" };
@@ -75,23 +75,32 @@ test("process view rejects cycles instead of presenting an arbitrary hierarchy",
 
 
 test("physical spatial view projects recursive component geometry through the shared physical renderer contract", () => {
-  const model = JSON.parse(readFileSync(
-    new URL("../src/mcq/control_engineering/block_diagrams/diagrams/activity-5-block-diagram.json", import.meta.url),
-    "utf8"
-  ));
+  const composition = createSpatialCompositionFromComponents({
+    id: "test-recursive-physical-view",
+    domainId: "test.physical-components",
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm", handedness: "right" },
+    components: [
+      { id: "shaft", kind: "shaft", showLabel: false, geometry: { kind: "line", from: { x: 0, y: 0 }, to: { x: 40, y: 0 } } },
+      { id: "bearing", kind: "bearing", showLabel: false, geometry: { kind: "circle", center: { x: 0, y: 0 }, radius: 4 } },
+      { id: "gear", kind: "gear", label: "Pitch gear", geometry: { kind: "polygon", points: [{ x: 30, y: -8 }, { x: 40, y: 0 }, { x: 30, y: 8 }] } }
+    ],
+    relationships: [{ id: "shaft-support", kind: "supported-by", from: "shaft", to: "bearing" }],
+    annotations: [{ id: "origin-label", kind: "label", text: "A", position: { x: 0, y: -10 }, anchor: "middle" }]
+  });
   const view = createPhysicalSpatialView({
     id: "test-recursive-physical-view",
     title: "Recursive component geometry",
     description: "A recursive composition projected into renderer-neutral geometry.",
-    composition: model.composition
+    composition
   });
   assert.ok(Object.isFrozen(view.composition));
   assert.ok(Object.isFrozen(view.projection));
   assert.ok(Object.isFrozen(view.layout));
-  assert.ok(view.projection.nodes.length > 0);
+  assert.equal(view.projection.nodes.length, 3);
   assert.ok(view.projection.nodes.every(node => node.geometry && node.bounds));
   assert.ok(view.layout.placements.length > 0);
   assert.equal(view.projection.representation.semanticClass, "physical-geometry");
   assert.ok(view.projection.nodes.some(node => node.geometry.kind === "circle"));
-  assert.ok(view.projection.nodes.some(node => node.geometry.kind === "rectangle"));
+  assert.ok(view.projection.nodes.some(node => node.geometry.kind === "polygon"));
+  assert.equal(view.projection.annotations[0].text, "A");
 });
