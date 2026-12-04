@@ -357,6 +357,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     const arrow = documentRef.createElementNS(SVG_NS, "path");
     arrow.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
     arrow.setAttribute("class", "spatial-svg-arrowhead");
+    arrow.setAttribute("fill", "#57606a");
     marker.append(arrow);
     defs.append(marker);
     svg.append(defs);
@@ -367,6 +368,10 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     polyline.setAttribute("data-spatial-edge", edge.id);
     polyline.setAttribute("points", edge.points.map(point => `${point.x},${point.y}`).join(" "));
     polyline.setAttribute("fill", "none");
+    polyline.setAttribute("stroke", "#57606a");
+    polyline.setAttribute("stroke-width", "1.5");
+    polyline.setAttribute("stroke-linejoin", "round");
+    polyline.setAttribute("stroke-linecap", "round");
     polyline.setAttribute("class", "spatial-svg-edge");
     if (plan.yDirection === "down") polyline.setAttribute("marker-end", `url(#${prefix}-arrow)`);
     svg.append(polyline);
@@ -380,6 +385,9 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       line.setAttribute("x2", annotation.to.x);
       line.setAttribute("y2", annotation.to.y);
       line.setAttribute("class", "spatial-svg-leader");
+      line.setAttribute("fill", "none");
+      line.setAttribute("stroke", "#6e7781");
+      line.setAttribute("stroke-width", "0.4");
       line.setAttribute("data-leader-for", annotation.id);
       svg.append(line);
     } else if (annotation.kind === "dimension") {
@@ -394,6 +402,9 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
         line.setAttribute("x2", b.x);
         line.setAttribute("y2", b.y);
         line.setAttribute("class", className);
+        line.setAttribute("fill", "none");
+        line.setAttribute("stroke", "#6e7781");
+        line.setAttribute("stroke-width", className === "spatial-svg-dimension" ? "0.5" : "0.4");
         if (className === "spatial-svg-dimension") {
           line.setAttribute("marker-start", `url(#${prefix}-arrow)`);
           line.setAttribute("marker-end", `url(#${prefix}-arrow)`);
@@ -412,6 +423,9 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       shape.setAttribute("cy", geometry.cy);
       shape.setAttribute("r", geometry.r);
       shape.setAttribute("class", geometry.kind === "circle" ? "spatial-svg-physical-circle" : "spatial-svg-point");
+      shape.setAttribute("fill", geometry.kind === "circle" ? "none" : "#cf222e");
+      shape.setAttribute("stroke", geometry.kind === "circle" ? "#0969da" : "none");
+      if (geometry.kind === "circle") shape.setAttribute("stroke-width", "0.5");
     } else {
       shape = documentRef.createElementNS(SVG_NS, "rect");
       shape.setAttribute("x", geometry.x);
@@ -420,6 +434,9 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       shape.setAttribute("height", geometry.height);
       shape.setAttribute("rx", Math.min(geometry.height * 0.12, geometry.width * 0.08));
       shape.setAttribute("class", "spatial-svg-node");
+      shape.setAttribute("fill", "#ddf4ff");
+      shape.setAttribute("stroke", "#0969da");
+      shape.setAttribute("stroke-width", "1.5");
     }
     shape.setAttribute("data-spatial-node", node.id);
     svg.append(shape);
@@ -435,6 +452,13 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     element.setAttribute("text-anchor", label.anchor);
     element.setAttribute("font-size", label.fontSize);
     element.setAttribute("class", "spatial-svg-label");
+    element.setAttribute("fill", "#24292f");
+    element.setAttribute("font-family", "system-ui, sans-serif");
+    element.setAttribute("font-weight", "600");
+    element.setAttribute("paint-order", "stroke");
+    element.setAttribute("stroke", "white");
+    element.setAttribute("stroke-width", "0.45");
+    element.setAttribute("stroke-linejoin", "round");
     element.setAttribute("data-spatial-label", label.id);
     const warning = plan.diagnostics.some(item => item.path === label.id);
     if (warning) element.setAttribute("data-overlap-warning", "true");

@@ -216,6 +216,13 @@ test("DOM renderer uses text nodes, stable IDs, accessible metadata, and respons
   assert.equal(firstSvg.getAttribute("preserveAspectRatio"), "xMidYMid meet");
   assert.equal(firstSvg.getAttribute("width"), "100%");
   assert.equal(firstSvg.style.width, "100%");
+  assert.equal(firstSvg.querySelectorAll("circle")[0].getAttribute("stroke"), "#0969da");
+  assert.equal(firstSvg.querySelectorAll("circle")[0].getAttribute("fill"), "none");
+  assert.equal(firstSvg.querySelectorAll("text")[0].getAttribute("font-family"), "system-ui, sans-serif");
+  assert.equal(firstSvg.querySelectorAll("text")[0].getAttribute("paint-order"), "stroke");
+  assert.equal(firstSvg.querySelectorAll("polyline")[0].getAttribute("stroke"), "#57606a");
+  assert.equal(firstSvg.querySelectorAll("polyline")[0].getAttribute("stroke-linejoin"), "round");
+  assert.equal(firstSvg.querySelectorAll("marker")[0].querySelectorAll("path")[0].getAttribute("fill"), "#57606a");
   assert.equal(firstSvg.querySelectorAll("marker")[0].getAttribute("id"), second.children[0].querySelectorAll("marker")[0].getAttribute("id"));
   assert.equal(first.querySelectorAll("figcaption").length, 0);
 });
@@ -226,4 +233,18 @@ test("caption is exposed as a figure caption and renderer has no legacy/domain i
   assert.equal(figure.querySelectorAll("figcaption")[0].textContent, "Pitch-circle geometry only.");
   const source = await readFile(new URL("../src/ui/spatial_svg_renderer.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /from\s+["'][^"']*(?:spatial_model|topics\/|solver)/);
+});
+
+
+test("renderer SVG presentation is self-contained without external stylesheet rules", () => {
+  const physical = renderSpatialSvg(renderInput(physicalView()), { document: fakeDocument }).children[0];
+  const circles = physical.querySelectorAll("circle");
+  assert.ok(circles.every(circle => circle.getAttribute("stroke") && circle.getAttribute("fill") !== null));
+  const labels = physical.querySelectorAll("text");
+  assert.ok(labels.every(label => label.getAttribute("font-family") && label.getAttribute("fill")));
+  const schematic = renderSpatialSvg(renderInput(schematicView()), { document: fakeDocument }).children[0];
+  const nodes = schematic.querySelectorAll("rect");
+  assert.ok(nodes.every(node => node.getAttribute("fill") && node.getAttribute("stroke")));
+  const edges = schematic.querySelectorAll("polyline");
+  assert.ok(edges.every(edge => edge.getAttribute("stroke") && edge.getAttribute("stroke-width")));
 });
