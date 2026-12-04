@@ -124,6 +124,7 @@ test("responsive sidebar collapses on desktop and uses an overlay on narrow scre
     constructor() {
       this.listeners = new Map();
       this.classes = new Set();
+      this.attributes = {};
       this.classList = {
         add: (...names) => names.forEach(name => this.classes.add(name)),
         remove: (...names) => names.forEach(name => this.classes.delete(name)),
@@ -136,6 +137,10 @@ test("responsive sidebar collapses on desktop and uses an overlay on narrow scre
         }
       };
     }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] ?? null; }
+    querySelectorAll() { return []; }
+    focus() { this.focused = true; }
     addEventListener(type, callback) {
       if (!this.listeners.has(type)) this.listeners.set(type, []);
       this.listeners.get(type).push(callback);
