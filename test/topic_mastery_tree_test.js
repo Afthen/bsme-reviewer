@@ -501,6 +501,7 @@ test("imported MCQ leaves can be removed from the shared curriculum tree", () =>
       selectedMcqIds: ["custom_local_review"],
       onDeleteMcqSet: id => { removed = id; }
     });
+    disclosureFor(findNode(host, "subject", "Custom (Local)")).click();
     const bank = findNode(host, "mcq-set", "Imported Review");
     const remove = bank.children[0].children.find(child =>
       child.classList.contains("topic-mastery-remove")
