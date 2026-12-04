@@ -32,7 +32,10 @@ function testGearView(system) {
   assert.notDeepEqual(pinion.parameters, gear.parameters);
   assert.equal(validateSpurGearComposition(view.composition, view.oracle), true);
 
+  const resolvedPinion = view.resolvedComposition.instances.find(item => item.path.join("/") === "root/pinion");
   const resolvedGear = view.resolvedComposition.instances.find(item => item.path.join("/") === "root/gear");
+  near(resolvedPinion.parameters.pitchDiameter.value, view.oracle.d1);
+  near(resolvedGear.parameters.pitchDiameter.value, view.oracle.d2);
   near(resolvedGear.matrix[4], view.oracle.centerDistance);
   near(resolvedGear.matrix[5], 0);
 
@@ -115,6 +118,9 @@ function testFeedwaterView(system, configuration = {}) {
   assert.equal(heater.exposes.length, 2);
   assert.equal(mixer.ports.length, 3);
   assert.ok(view.resolvedComposition.instances.some(item => item.path.join("/") === "root/heater/mixer"));
+  const feedwater = view.resolvedComposition.instances.find(item => item.path.join("/") === "root/heater/feedwater");
+  near(feedwater.parameters.massFlow.value, view.oracle.mFw);
+  near(feedwater.parameters.specificEnthalpy.value, view.oracle.hFw);
   assert.deepEqual(view.layout.edges, view.projection.edges);
   assert.equal(view.layout.routes.length, 3);
   near(view.oracle.massResidual, 0);
