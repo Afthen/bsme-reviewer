@@ -180,4 +180,4 @@ The connection and domain-relationship graphs may contain cycles. Whether a part
 - **No resource cap is silently imposed:** containment cycles are rejected. Practical memory/time budgets belong to the execution environment and must be reported if introduced.
 - **No production adapter migration:** existing flat spatial models and renderers remain authoritative until a later vertical-slice proves a one-way migration boundary.
 
-Phase 2 domain semantics and solver boundaries are specified in [Spatial Domain Semantics](spatial-domain-semantics.md). The prototype remains structural only and is not connected to production diagram generation.
+Phase 2 domain semantics and solver boundaries are specified in [Spatial Domain Semantics](spatial-domain-semantics.md). The prototype remains structural only and is not connected to production diagram generation. Phase 3 strategy interfaces and the first physical-preservation/schematic-DAG strategies are specified in [Spatial Layout Strategies](spatial-layout-strategies.md); they remain opt-in and do not alter existing production consumers.
