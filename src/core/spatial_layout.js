@@ -204,6 +204,7 @@ function validateLayoutResult(result, projection, strategy) {
     fail("invalid-layout-result", "layout", "Layout result version or projection identity does not match its input");
   }
   array(result.placements, "layout.placements");
+  array(result.edges, "layout.edges");
   array(result.routes, "layout.routes");
   array(result.diagnostics, "layout.diagnostics");
   const placementIds = unique(result.placements, "layout.placements");
@@ -215,7 +216,15 @@ function validateLayoutResult(result, projection, strategy) {
     object(placement.geometry, `layout.placements[${index}].geometry`);
     validateRect(placement.bounds, `layout.placements[${index}].bounds`, { allowZero: true });
   });
-  const edgeIds = new Set((projection.edges ?? []).map(edge => edge.id));
+  const sourceEdges = projection.edges ?? [];
+  const layoutEdgeIds = unique(result.edges, "layout.edges");
+  if (layoutEdgeIds.size !== sourceEdges.length || sourceEdges.some(edge => {
+    const actual = result.edges.find(item => item.id === edge.id);
+    return !actual || JSON.stringify(clone(actual)) !== JSON.stringify(clone(edge));
+  })) {
+    fail("topology-changed", "layout.edges", "A layout must preserve the source edge set and edge data exactly");
+  }
+  const edgeIds = new Set(sourceEdges.map(edge => edge.id));
   const routeIds = unique(result.routes, "layout.routes");
   if ([...routeIds].some(routeId => !edgeIds.has(routeId))) {
     fail("unknown-route", "layout.routes", "A route must reference an edge in the source projection");
@@ -295,6 +304,7 @@ export function createPhysicalPreservationStrategy() {
         schemaVersion: 1,
         projectionId: projection.id,
         placements,
+        edges: clone(projection.edges ?? []),
         routes: [],
         bounds: boundsOf(placements.map(item => ({ id: item.id, ...item.bounds }))),
         diagnostics: []
@@ -390,6 +400,7 @@ export function createHierarchicalDagStrategy() {
         schemaVersion: 1,
         projectionId: projection.id,
         placements,
+        edges: clone(projection.edges ?? []),
         routes,
         bounds: boundsOf(placements.map(item => ({ id: item.id, ...item.bounds }))),
         diagnostics: []
