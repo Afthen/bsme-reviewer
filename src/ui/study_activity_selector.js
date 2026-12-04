@@ -28,7 +28,7 @@ export function renderStudyActivitySelector(root, {
   root.appendChild(make(
     "p",
     "study-topic-tags-description",
-    "Select one or more independent activities for your next session."
+    "Select one or more activity types to make them available below."
   ));
 
   const tags = make("div", "study-topic-tags");
