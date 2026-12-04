@@ -24,8 +24,7 @@ import { renderMcqStudyView } from "./mcq_study_view.js";
 import { renderMcqExamView, renderMcqExamListDom } from "./mcq_exam_view.js";
 import { renderMcqSummaryView } from "./mcq_summary_view.js";
 import { typesetMath } from "./math_typesetting.js";
-import { createControlEngineeringDiagramView } from "../mcq/control_engineering/spatial_diagram.js";
-import { renderSpatialSvg } from "./spatial_svg_renderer.js";
+import { renderMcqQuestionMedia } from "./mcq_question_media.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const DECADE_1_MULTS = [1, 1.5, 2, 2.5, 5, 7.5];
@@ -561,29 +560,7 @@ function renderSetupView(stage) {
   });
 }
 
-function renderQuestionMedia(item) {
-  if (item.diagram) {
-    const wrap = document.createElement("div");
-    wrap.className = "mcq-image-wrap";
-    const view = createControlEngineeringDiagramView(item.diagram, {
-      description: item.diagramAlt
-    });
-    wrap.appendChild(renderSpatialSvg(view, {
-      document,
-      className: "spatial-svg-figure mcq-spatial-diagram"
-    }));
-    return wrap;
-  }
-  if (!item.imageSrc) return null;
-  const wrap = document.createElement("div");
-  wrap.className = "mcq-image-wrap";
-  const img = document.createElement("img");
-  img.src = item.imageSrc;
-  img.alt = item.imageAlt || "Question diagram";
-  img.loading = "lazy";
-  wrap.appendChild(img);
-  return wrap;
-}
+const renderQuestionMedia = renderMcqQuestionMedia;
 
 function renderStudyView(stage) {
   renderMcqStudyView(stage, {
