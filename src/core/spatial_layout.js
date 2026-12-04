@@ -443,6 +443,20 @@ function heapPop(heap) {
   return first;
 }
 
+/**
+ * Revalidate a serialized layout at downstream boundaries such as renderers.
+ * The original strategy implementation is not required to validate its result.
+ */
+export function validateSpatialLayoutOutput(projection, result) {
+  validateProjection(projection);
+  object(result, "layout");
+  object(result.strategy, "layout.strategy");
+  id(result.strategy.id, "layout.strategy.id");
+  id(result.strategy.version, "layout.strategy.version");
+  validateLayoutResult(result, projection, { capabilities: { features: [] } });
+  return true;
+}
+
 function boundsOf(rectangles) {
   if (!rectangles.length) return { minX: 0, minY: 0, maxX: 0, maxY: 0 };
   return rectangles.reduce((bounds, rect) => ({
