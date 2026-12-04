@@ -24,6 +24,9 @@
   .spatial-svg-leader, .spatial-svg-extension { stroke: #6e7781; stroke-width: .4; fill: none; }
   .spatial-svg-dimension { stroke: #6e7781; stroke-width: .5; fill: none; }
   .spatial-svg-caption { margin-top: 8px; color: #57606a; font-size: .82rem; }
+  #spatial-atlas > svg { display: block; width: 100%; height: auto; }
+  .spatial-atlas-frame { fill: #ffffff; stroke: #d0d7de; stroke-width: 1; }
+  .spatial-atlas-title { fill: #24292f; font: 600 14px system-ui, sans-serif; }
   @media (max-width: 680px) {
     body { padding: 12px; }
     .visual-grid { grid-template-columns: minmax(0, 1fr); }
@@ -37,11 +40,13 @@
   <section class="visual-grid" id="scenes"></section>
 </main>
 <script type="module">
-import { renderSpatialSvg } from "../src/ui/spatial_svg_renderer.js";
+import { renderSpatialSvg, createSpatialSvgRenderPlan } from "../src/ui/spatial_svg_renderer.js";
+import { composeSpatialSvgAtlas } from "../src/ui/spatial_svg_atlas.js";
 import { createSpurGearRecursiveSpatialView } from "../src/topics/machine_design/spur_gears/spatial_composition.js";
 import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
 import { createOpenFeedwaterRecursiveSpatialView } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/spatial_composition.js";
 import { createOpenFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
+import { createOpenBeltSpatialView } from "../src/spatial_extensions/open_belt_drive.js";
 
 const root = document.getElementById("scenes");
 const gear = createSpurGearRecursiveSpatialView(createGroundTruthSystem({ sys: "SI" }));
@@ -75,6 +80,87 @@ heaterCard.append(renderSpatialSvg({
   nodeLabels: { feedwater: "Feedwater", extraction: "Extraction steam", mixer: "Mixer", outlet: "Mixed outlet" }
 }));
 root.append(heaterCard);
+
+const belt = createOpenBeltSpatialView({ driverPitchDiameter: 120, drivenPitchDiameter: 240, centerDistance: 500 });
+const beltCard = document.createElement("article");
+beltCard.className = "visual-card";
+beltCard.id = "open-belt-extension";
+const beltHeading = document.createElement("h2");
+beltHeading.textContent = "Extension proof — open-belt drive";
+beltCard.append(beltHeading);
+beltCard.append(renderSpatialSvg({
+  projection: belt.projection,
+  layout: belt.layout,
+  title: "Open-belt pulley pitch geometry",
+  description: "A new mechanical domain reusing two parameterized pulley components and a typed flexible-belt connection.",
+  caption: belt.projection.caption,
+  nodeLabels: { "driver-pulley": "Driver", "driven-pulley": "Driven" }
+}));
+root.append(beltCard);
+window.spatialRenderDiagnostics = [
+  createSpatialSvgRenderPlan({ projection: gear.projection, layout: gear.layout, title: "Gear", description: "Gear" }).diagnostics,
+  createSpatialSvgRenderPlan({ projection: heater.projection, layout: heater.layout, title: "Heater", description: "Heater" }).diagnostics,
+  createSpatialSvgRenderPlan({ projection: belt.projection, layout: belt.layout, title: "Belt", description: "Belt", caption: belt.projection.caption }).diagnostics
+];
+
+const atlasSection = document.createElement("section");
+atlasSection.className = "visual-card";
+atlasSection.id = "spatial-atlas";
+atlasSection.style.gridColumn = "1 / -1";
+const atlasHeading = document.createElement("h2");
+atlasHeading.textContent = "SVG-native multiscale evidence atlas";
+atlasSection.append(atlasHeading);
+const compactAtlas = window.matchMedia("(max-width: 680px)").matches;
+const atlas = composeSpatialSvgAtlas({
+  atlasId: "recursive-renderer-vertical-slices",
+  diagrams: [
+    {
+      id: gear.projection.id,
+      title: "Physical — external spur-gear pitch mesh",
+      order: 1,
+      svg: gearCard.querySelector("svg"),
+      metadata: {
+        projectionId: gear.projection.id,
+        semanticClass: gear.projection.representation.semanticClass,
+        nodeIds: gear.projection.nodes.map(node => node.id),
+        edgeIds: gear.projection.edges.map(edge => edge.id)
+      }
+    },
+    {
+      id: belt.projection.id,
+      title: "Extension proof — open-belt pulley pitch geometry",
+      order: 3,
+      svg: beltCard.querySelector("svg"),
+      metadata: {
+        projectionId: belt.projection.id,
+        semanticClass: belt.projection.representation.semanticClass,
+        nodeIds: belt.projection.nodes.map(node => node.id),
+        edgeIds: belt.projection.edges.map(edge => edge.id)
+      }
+    },
+    {
+      id: heater.projection.id,
+      title: "Schematic — direct-contact open feedwater heater",
+      order: 2,
+      svg: heaterCard.querySelector("svg"),
+      metadata: {
+        projectionId: heater.projection.id,
+        semanticClass: heater.projection.representation.semanticClass,
+        nodeIds: heater.projection.nodes.map(node => node.id),
+        edgeIds: heater.projection.edges.map(edge => edge.id)
+      }
+    }
+  ],
+  document,
+  layout: compactAtlas
+    ? { columns: 1, cellWidth: 320, cellHeight: 280, titleHeight: 52, titleFontSize: 14, gap: 12, padding: 12 }
+    : { columns: 2, cellWidth: 500, cellHeight: 320, titleHeight: 36, titleFontSize: 14, gap: 18, padding: 18 },
+  limits: { maxEntriesPerPage: 6, maxTotalEntries: 32, maxDimension: 1600, maxArea: 1800000, maxSourceElements: 12000, maxTotalSourceElements: 100000, maxSourceDepth: 256, maxMetadataChars: 50000, maxSourceTextChars: 200000 }
+});
+window.spatialAtlasManifest = atlas.manifest;
+for (const page of atlas.pages) atlasSection.append(page.svg);
+root.append(atlasSection);
+
 document.documentElement.dataset.spatialReady = "true";
 </script>
 </body>

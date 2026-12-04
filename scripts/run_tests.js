@@ -87,10 +87,11 @@ const availableTestFiles = [
   "test/reporter_test.js",
   "test/spatial_model_test.js",
   "test/spatial_composition_test.js",
-  "test/spatial_process_view_test.js",
   "test/spatial_layout_test.js",
   "test/spatial_vertical_slices_test.js",
   "test/spatial_svg_renderer_test.js",
+  "test/spatial_svg_atlas_test.js",
+  "test/spatial_extension_proof_test.js",
   "test/mcq_mastery_storage_test.js",
   "test/unit_conversion_flags_test.js",
   "test/merged_branch_cleanup_test.js"
@@ -110,10 +111,6 @@ const extraArgs = process.argv.slice(2);
 const reporterPath = "./scripts/quiet_reporter.js";
 const testArgs = [
   "--test",
-  // Targeted subsets may include multiple suites that temporarily replace
-  // global Math.random. Serialize their files to prevent cross-suite RNG races;
-  // full verification remains parallelized at the workflow shard level.
-  ...(requestedTestFiles.length > 0 ? ["--test-concurrency=1"] : []),
   `--test-reporter=${reporterPath}`,
   ...testFiles,
   ...extraArgs
