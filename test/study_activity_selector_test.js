@@ -35,7 +35,7 @@ test("each study mode is independently selectable and multiple modes can be enab
     selectedActivityTypes: ["problem"],
     onSelectionChange: types => changes.push(types)
   });
-  const buttons = root.children.find(node => node.className === "study-modes-list").children;
+  const buttons = root.children.find(node => node.className.includes("study-modes-list")).children;
   assert.equal(buttons.length, 4);
   const problemChoice = buttons.find(node => node.dataset.activityType === "problem");
   assert.equal(problemChoice.getAttribute("aria-checked"), "true");
