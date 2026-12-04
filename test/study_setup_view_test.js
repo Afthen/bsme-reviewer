@@ -6,6 +6,8 @@ class FakeElement {
   constructor(tag = "div") {
     this.tagName = tag;
     this.children = [];
+    this.dataset = {};
+    this.attributes = {};
     this.className = "";
     this.classList = { add() {}, remove() {} };
     this.listeners = {};
