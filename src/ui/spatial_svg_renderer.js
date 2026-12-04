@@ -49,9 +49,9 @@ function encodeId(value) {
 function estimateTextWidth(value, size) {
   let units = 0;
   for (const char of Array.from(value)) {
-    if (/\\p{Mark}/u.test(char)) continue;
-    if (/[\\u1100-\\u11ff\\u2e80-\\ua4cf\\uac00-\\ud7af\\uf900-\\ufaff\\ufe10-\\ufe6f\\uff00-\\uff60]/u.test(char)) units += 1;
-    else if (/[\\u0600-\\u06ff\\u0750-\\u077f\\u08a0-\\u08ff]/u.test(char)) units += 0.68;
+    if (/\p{Mark}/u.test(char)) continue;
+    if (/[\u1100-\\u11ff\\u2e80-\\ua4cf\\uac00-\\ud7af\\uf900-\\ufaff\\ufe10-\\ufe6f\\uff00-\\uff60]/u.test(char)) units += 1;
+    else if (/[\u0600-\\u06ff\\u0750-\\u077f\\u08a0-\\u08ff]/u.test(char)) units += 0.68;
     else units += 0.58;
   }
   return Math.max(size, units * size);
