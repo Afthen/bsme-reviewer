@@ -23,18 +23,20 @@
 </head>
 <body>
 
-  <header>
+  <header class="primer-global-header">
     <div class="header-left">
       <button class="btn app-sidebar-toggle" id="btn-hamburger" type="button"
-        aria-label="Toggle curriculum and mastery sidebar" title="Toggle sidebar">☰</button>
-      <span class="app-brand">BSME Reviewer</span>
-
+        aria-label="Open curriculum and mastery navigation" title="Open navigation" data-octicon="three-bars"></button>
+      <a class="app-brand" href="#view-study" aria-label="BSME Reviewer home">
+        <span class="app-brand-icon" data-octicon="book"></span>
+        <span>BSME Reviewer</span>
+      </a>
     </div>
 
     <div class="header-actions">
       <button class="btn theme-toggle" id="theme-toggle" type="button"
-        aria-label="Following device appearance. Activate to choose Light or Dark."
-        title="Theme: System">Theme: System</button>
+        aria-label="Following device appearance. Activate to cycle appearance."
+        title="Theme: System"></button>
     </div>
 
     <input type="file" id="mastery-file-input" class="visually-hidden" accept=".json,application/json">
@@ -58,19 +60,31 @@
   <div id="sidebar-overlay"></div>
 
   <div class="workspace">
-    <aside id="sidebar-drawer">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
+    <aside id="sidebar-drawer" aria-label="Study workspace sidebar">
+      <div class="sidebar-heading-row">
         <span class="sidebar-title">Curriculum &amp; Mastery</span>
-        <button class="btn" id="btn-close-sidebar" style="padding: 0.2rem 0.5rem;">✕</button>
+        <button class="btn sidebar-close" id="btn-close-sidebar" type="button"
+          aria-label="Close curriculum and mastery navigation" title="Close navigation" data-octicon="x"></button>
       </div>
+      <nav class="primer-navlist" aria-label="Workspace navigation">
+        <a class="primer-navlist-item is-selected" href="#view-study" aria-current="page" data-sidebar-nav="study">
+          <span data-octicon="book"></span><span>Study</span>
+        </a>
+        <a class="primer-navlist-item" href="#curriculum-section" data-sidebar-nav="curriculum">
+          <span data-octicon="repo"></span><span>Curriculum</span>
+        </a>
+        <a class="primer-navlist-item" href="#sidebar-footer-actions" data-sidebar-nav="data">
+          <span data-octicon="database"></span><span>Data</span>
+        </a>
+      </nav>
       <section id="study-activity-selector" class="study-topic-selector" aria-label="Study modes"></section>
-      <div class="sidebar-section" style="flex: 1;">
+      <section id="curriculum-section" class="sidebar-section" style="flex: 1;" aria-label="Curriculum and mastery">
         <div class="weight-bars" id="weight-bars-el"></div>
-      </div>
+      </section>
       <div class="mastery-transfer-help">Your progress stays on this device. Export a JSON backup to carry it elsewhere, then merge it with progress on another device.</div>
-      <div class="sidebar-footer-actions">
-        <button class="btn" id="btn-export" type="button">Export data</button>
-        <button class="btn" id="btn-import" type="button">Import data</button>
+      <div class="sidebar-footer-actions" id="sidebar-footer-actions">
+        <button class="btn" id="btn-export" type="button" data-octicon="download">Export data</button>
+        <button class="btn" id="btn-import" type="button" data-octicon="upload">Import data</button>
       </div>
       <p id="mastery-transfer-status" class="mastery-transfer-status" role="status" aria-live="polite"></p>
     </aside>
@@ -81,6 +95,9 @@
       <section id="view-problem" class="panel-view active">
         <div class="article-container">
           <div class="problem-header">
+            <nav class="primer-breadcrumbs" aria-label="Breadcrumb">
+              <ol><li><a href="#view-study">Study</a></li><li aria-current="page">Problem generation</li></ol>
+            </nav>
             <h2 id="p-title"></h2>
             <div id="p-statement" class="problem-statement"></div>
             <div id="p-spatial-diagram" class="spatial-diagram-slot"></div>
@@ -97,7 +114,7 @@
           <div id="distractor-banner" class="distractor-banner"></div>
 
           <div class="problem-footer-actions">
-            <button class="btn-generate-next" id="btn-generate-next">⚡ Generate Next Problem</button>
+            <button class="btn-generate-next" id="btn-generate-next" data-octicon="arrow-right">Generate Next Problem</button>
           </div>
         </div>
       </section>
@@ -107,7 +124,7 @@
       <section id="view-carousel" class="panel-view">
         <div class="carousel-container">
           <div class="carousel-top-bar">
-            <button class="btn" id="btn-back-to-problem">← Back to Problem</button>
+            <button class="btn" id="btn-back-to-problem" data-octicon="arrow-left">Back to Problem</button>
             <span id="c-var-title" style="font-size: 0.9rem; font-weight: 500;"></span>
           </div>
 
@@ -128,9 +145,9 @@
             </div>
 
             <div class="carousel-footer">
-              <button class="carousel-nav-btn" id="c-prev">‹</button>
+              <button class="carousel-nav-btn" id="c-prev" type="button" aria-label="Previous formula" data-octicon="chevron-left"></button>
               <div class="carousel-dots" id="c-dots"></div>
-              <button class="carousel-nav-btn" id="c-next">›</button>
+              <button class="carousel-nav-btn" id="c-next" type="button" aria-label="Next formula" data-octicon="chevron-right"></button>
             </div>
           </div>
         </div>
