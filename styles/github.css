@@ -1917,3 +1917,51 @@ button[data-octicon] > .octicon { margin-right: 6px; }
   text-align: center;
   box-shadow: 0 1px 0 var(--borderColor-default);
 }
+
+/* MCQ page surfaces use the same PageHeader, form, and action geometry. */
+.mcq-container { width: 100%; max-width: 920px; margin: 0 auto; }
+.mcq-toolbar {
+  padding: 8px 12px;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px;
+  background: var(--bgColor-muted);
+}
+.mcq-summary-card {
+  display: flex;
+  width: 100%;
+  max-width: 920px;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.mcq-summary-top { gap: 8px; }
+.mcq-summary-title { margin: 0; color: var(--fgColor-default); font-size: 24px; font-weight: 600; }
+.mcq-summary-stats { color: var(--fgColor-muted); font-size: 13px; }
+.mcq-summary-batch {
+  padding: 16px;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px;
+  background: var(--bgColor-default);
+}
+.mcq-summary-batch-header { margin-bottom: 12px; }
+.mcq-summary-card .mcq-exam-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-top: 4px;
+}
+.mcq-summary-card .mcq-exam-banner-actions .btn { min-height: 32px; border-radius: 6px; }
+.mcq-option-btn,
+.mcq-exam-list .mcq-option-btn { border-radius: 6px; }
+.mcq-count-pill,
+.mcq-timer-input { border-radius: 6px; }
+@media (max-width: 768px) {
+  .mcq-summary-card { gap: 12px; }
+  .mcq-summary-batch { padding: 12px; }
+}
