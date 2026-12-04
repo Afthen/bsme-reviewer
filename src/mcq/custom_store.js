@@ -3,19 +3,8 @@
  * IndexedDB persistence for user-uploaded custom MCQ sets (.json and .zip).
  */
 
-import { parseZipArchive } from "./zip_reader.js";
-
 const DB_NAME = "bsme_mcq_custom_v1";
 const STORE_NAME = "sets";
-
-const MIME_BY_EXT = {
-  png: "image/png",
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
-  webp: "image/webp",
-  gif: "image/gif",
-  svg: "image/svg+xml"
-};
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -29,52 +18,6 @@ function openDb() {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
-}
-
-function bytesToDataUrl(bytes, filename) {
-  const ext = filename.split(".").pop()?.toLowerCase() || "png";
-  const mime = MIME_BY_EXT[ext] || "application/octet-stream";
-  let bin = "";
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
-  }
-  return `data:${mime};base64,${btoa(bin)}`;
-}
-
-function normalizeParsedSet(parsed, fallbackName, imageResolver = null) {
-  const rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : []);
-  const questions = rawList
-    .map((item, idx) => {
-      const rawImg = typeof item.image === "string" ? item.image : item.image?.src;
-      const resolvedImg = rawImg && imageResolver ? imageResolver(rawImg) : rawImg;
-      return {
-        id: item.id ?? (idx + 1),
-        q: item.q || item.question || "",
-        image: resolvedImg || null,
-        imageAlt: item.image?.alt || item.imageAlt || "",
-        options: Array.isArray(item.options) ? item.options.map(String) : [],
-        answer: String(item.answer || item.correctAnswer || "A").trim(),
-        ...(Array.isArray(item.shuffle) ? { shuffle: item.shuffle } : {})
-      };
-    })
-    .filter(q => q.q && q.options.length >= 2);
-
-  if (questions.length === 0) {
-    throw new Error("No valid questions found in uploaded file.");
-  }
-
-  const title = parsed?.title || parsed?.setName || fallbackName.replace(/\.(json|zip)$/i, "");
-  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-  return {
-    id: `custom_${slug || Date.now()}`,
-    title,
-    subject: "Custom (Local)",
-    category: null,
-    isCustom: true,
-    count: questions.length,
-    questions
-  };
 }
 
 export async function listCustomManifests() {
