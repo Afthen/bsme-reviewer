@@ -138,6 +138,10 @@ export async function runMcqTests() {
         `Question ${question.id} in ${expected.id} must have four options`);
       assert.ok(question.options.includes(question.answer),
         `Question ${question.id} in ${expected.id} has an answer outside its options`);
+      for (const option of question.options) {
+        assert.doesNotMatch(option, /\\\\[A-Za-z]+/,
+          `Question ${question.id} in ${expected.id} contains a double-escaped TeX command`);
+      }
       assert.ok(typeof question.explanation === "string" && question.explanation.trim(),
         `Question ${question.id} in ${expected.id} lacks an explanation`);
       assert.ok(Array.isArray(question.sourcePage) && question.sourcePage.length > 0,
