@@ -45,7 +45,7 @@ function wrapTitle(value, maxWidth, fontSize) {
   const lines = [];
   let line = "";
   for (const word of value.trim().split(/\s+/u)) {
-    const candidate = line ? \`\${line} \${word}\` : word;
+    const candidate = line ? `${line} ${word}` : word;
     if (estimatedTextWidth(candidate, fontSize) <= maxWidth) {
       line = candidate;
       continue;
