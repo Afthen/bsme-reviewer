@@ -287,7 +287,15 @@ export function createSpurGearRecursiveSpatialView(system) {
         bounds: { x: pitchPoint.x, y: pitchPoint.y, width: 0, height: 0 }
       }
     ],
-    edges: [{ id: "external-mesh", from: "pinion", to: "gear", relation: "external-tangent" }]
+    edges: [{ id: "external-mesh", from: "pinion", to: "gear", relation: "external-tangent" }],
+    annotations: [{
+      id: "center-distance",
+      kind: "dimension",
+      from: center1,
+      to: center2,
+      offset: -Math.max(r1, r2) * 1.25,
+      label: "C"
+    }]
   };
   const layout = resolveSpatialLayout(projection, {
     strategies: [createPhysicalPreservationStrategy()],
