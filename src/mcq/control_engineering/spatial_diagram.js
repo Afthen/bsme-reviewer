@@ -16,6 +16,25 @@ import {
 } from "../../core/spatial_layout.js";
 import { getSpatialGeometryBounds, transformSpatialGeometry } from "../../core/spatial_geometry.js";
 
+function isObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function fail(path, message) {
+  const error = new TypeError(`Invalid Control Engineering spatial diagram at ${path}: ${message}`);
+  error.code = "invalid-control-engineering-spatial-diagram";
+  error.path = path;
+  throw error;
+}
+
+function freeze(value) {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
 const FRAME = Object.freeze({
   dimension: 2,
   coordinateSystem: "cartesian",
