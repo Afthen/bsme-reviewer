@@ -40,6 +40,7 @@ export function renderMcqSummaryView(stage, context) {
 
   const card = document.createElement("div");
   card.className = "mcq-summary-card";
+  card.setAttribute("role", "region");
   card.setAttribute("aria-label", "Multiple-choice session summary");
   const top = document.createElement("header");
   top.className = "mcq-summary-top primer-page-header";
@@ -47,6 +48,8 @@ export function renderMcqSummaryView(stage, context) {
 
   const title = document.createElement("h1");
   title.className = "mcq-summary-title";
+  title.id = "mcq-summary-title";
+  card.setAttribute("aria-labelledby", title.id);
   title.textContent = mode === "study" ? "Study Session Complete" : "Exam Complete";
   const score = document.createElement("div");
   score.className = "mcq-exam-score";
