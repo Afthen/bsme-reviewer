@@ -2,6 +2,8 @@
  * Domain-validated recursive process view for a steady-flow steam boiler.
  */
 import { createProcessFlowSpatialView } from "../../../../core/spatial_process_view.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
+import { DIMENSIONS } from "../../../../core/dimensions.js";
 
 function close(actual, expected, path, tolerance = 1e-9) {
   if (!Number.isFinite(actual) || !Number.isFinite(expected) ||
@@ -12,21 +14,33 @@ function close(actual, expected, path, tolerance = 1e-9) {
 
 export function deriveBoilerProcessOracle(system) {
   if (!system || typeof system !== "object") throw new TypeError("Boiler process view requires the canonical system.");
-  const required = ["m_flow", "h_in", "h_out", "m_f", "HV", "Q_flow", "Q_f", "eta_B"];
-  for (const key of required) {
-    if (!Number.isFinite(system[key])) throw new RangeError(`Boiler system field [${key}] must be finite.`);
-  }
-  if (system.m_flow <= 0 || system.m_f <= 0 || system.HV <= 0 || system.h_out <= system.h_in) {
+  const normalize = (key, targetUnit, dimension) => {
+    const unit = system._u?.[key];
+    if (typeof unit !== "string" || !unit.trim() || !Number.isFinite(system[key])) {
+      throw new RangeError(`Boiler system field [${key}] requires a finite value and declared unit.`);
+    }
+    const value = convertUnitValue(system[key], unit, targetUnit, dimension);
+    if (!Number.isFinite(value)) throw new RangeError(`Boiler system field [${key}] did not normalize to a finite value.`);
+    return value;
+  };
+  const steamFlow = normalize("m_flow", "kg/s", DIMENSIONS.MASS_FLOW);
+  const inletEnthalpy = normalize("h_in", "kJ/kg", DIMENSIONS.SPECIFIC_ENERGY);
+  const outletEnthalpy = normalize("h_out", "kJ/kg", DIMENSIONS.SPECIFIC_ENERGY);
+  const fuelFlow = normalize("m_f", "kg/s", DIMENSIONS.MASS_FLOW);
+  const heatingValue = normalize("HV", "kJ/kg", DIMENSIONS.SPECIFIC_ENERGY);
+  const heatToSteam = normalize("Q_flow", "kW", DIMENSIONS.POWER);
+  const fuelHeatInput = normalize("Q_f", "kW", DIMENSIONS.POWER);
+  const efficiency = system.eta_B;
+  if (steamFlow <= 0 || fuelFlow <= 0 || heatingValue <= 0 || outletEnthalpy <= inletEnthalpy) {
     throw new RangeError("Boiler process inputs must describe positive fuel/steam flow and positive enthalpy rise.");
   }
-  const heatToSteam = system.m_flow * (system.h_out - system.h_in);
-  const fuelHeatInput = system.m_f * system.HV;
-  const efficiency = heatToSteam / fuelHeatInput;
-  close(system.Q_flow, heatToSteam, "steam-side heat rate");
-  close(system.Q_f, fuelHeatInput, "fuel heat input");
-  close(system.eta_B, efficiency, "boiler efficiency");
+  const expectedSteamHeat = steamFlow * (outletEnthalpy - inletEnthalpy);
+  const expectedFuelHeat = fuelFlow * heatingValue;
+  close(heatToSteam, expectedSteamHeat, "steam-side heat rate");
+  close(fuelHeatInput, expectedFuelHeat, "fuel heat input");
+  close(efficiency, expectedSteamHeat / expectedFuelHeat, "boiler efficiency");
   if (efficiency <= 0 || efficiency > 1) throw new RangeError("Boiler efficiency must be in (0, 1].");
-  return Object.freeze({ heatToSteam, fuelHeatInput, efficiency, steamFlow: system.m_flow, fuelFlow: system.m_f });
+  return Object.freeze({ heatToSteam, fuelHeatInput, efficiency, steamFlow, fuelFlow, inletEnthalpy, outletEnthalpy });
 }
 
 export function createBoilerRecursiveSpatialView(system, { configuration = {} } = {}) {

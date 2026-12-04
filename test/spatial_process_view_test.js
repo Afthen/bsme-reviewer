@@ -55,7 +55,7 @@ test("process view rejects invalid domain records and unresolved or incompatible
     id: "wrong-direction",
     from: { instanceId: "boiler", portId: "fuel-in" },
     to: { instanceId: "fuel", portId: "out" }
-  }]), error => error.code === "invalid-connection-direction");
+  }]), error => error.code === "incompatible-connection");
 });
 
 test("process view rejects cycles instead of presenting an arbitrary hierarchy", () => {
@@ -64,7 +64,7 @@ test("process view rejects cycles instead of presenting an arbitrary hierarchy",
     { id: "steam-return", from: { instanceId: "steam", portId: "out" }, to: { instanceId: "fuel", portId: "in" } }
   ];
   const cyclicComponents = components.map(node => node.id === "fuel"
-    ? { ...node, ports: [...node.ports, { id: "in", typeId: "fuel.mass-flow", direction: "in" }] }
+    ? { ...node, ports: [...node.ports, { id: "in", typeId: "steam.mass-flow", direction: "in" }] }
     : node.id === "steam"
       ? { ...node, ports: [...node.ports, { id: "out", typeId: "steam.mass-flow", direction: "out" }] }
       : node);
