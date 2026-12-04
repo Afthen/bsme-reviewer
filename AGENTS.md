@@ -39,7 +39,6 @@ Read the owning product contract before changing the corresponding subsystem.
 | Formula evidence, aggregation, selection, and practice exposure | [Mastery](docs/mastery.md) |
 | Scientific parameter classes and goal eligibility | [Constant Classification](docs/constant-classification.md) |
 | MCQ banks, imports, persistence, and mastery isolation | [Multiple-Choice Review](docs/multiple-choice.md) |
-| Product development diagnostics and workflows | [Development Workflow](docs/development.md) |
 
 If a product rule is missing from its owning specification, update that specification as part of the product change. Do not add the missing domain rule to this repository workflow file.
 
