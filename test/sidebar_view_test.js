@@ -1,10 +1,9 @@
 /**
- * MCQ mastery presentation regressions.
- * Question banks are independent collections, not topic taxonomy branches.
+ * Shared curriculum mastery projection and responsive sidebar regressions.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renderMcqMasteryBars } from "../src/ui/mcq_mastery_sidebar.js";
+import { renderTopicMasteryTree } from "../src/ui/topic_mastery_tree.js";
 import { initSidebarView, openSidebar } from "../src/ui/sidebar_view.js";
 
 class MockElement {
@@ -12,6 +11,8 @@ class MockElement {
     this.tagName = tag.toUpperCase();
     this.nodeType = 1;
     this.style = {};
+    this.dataset = {};
+    this.attributes = {};
     this.children = [];
     this.parentNode = null;
     this.listeners = {};
@@ -28,6 +29,15 @@ class MockElement {
   get className() { return [...this._classes].join(" "); }
   set textContent(value) { this._textContent = String(value ?? ""); this.children = []; }
   get textContent() { return this._textContent + this.children.map(child => child.textContent).join(""); }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  addEventListener(type, callback) {
+    if (!this.listeners[type]) this.listeners[type] = [];
+    this.listeners[type].push(callback);
+  }
+  click() {
+    const event = { target: this, currentTarget: this, stopPropagation() {} };
+    for (const callback of this.listeners.click || []) callback(event);
+  }
   set innerHTML(value) {
     this._innerHTML = String(value ?? "");
     if (this._innerHTML === "") { this._textContent = ""; this.children = []; }
@@ -66,46 +76,36 @@ function withMockDocument(run) {
   }
 }
 
-test("MCQ mastery sorts banks from weakest to strongest and deduplicates equivalent keys", () => {
+test("MCQ mastery appears on its typed leaf inside the shared curriculum tree", () => {
   withMockDocument(() => {
     const host = new MockElement();
-    const sets = [
-      { id: "stress", name: "Stress Quiz" },
-      { id: "fatigue", name: "Fatigue Quiz" },
-      { id: "stress-alias", masteryId: "stress", name: "Duplicate Stress Quiz" }
-    ];
-    const scores = { stress: 0.8, fatigue: 0.2 };
-    renderMcqMasteryBars(host, sets, item => ({
-      score: scores[item.id] ?? scores[item.masteryId],
-      hasAttempts: true,
-      attempts: 2
-    }));
-
-    assert.equal(host.querySelectorAll(".weight-row").length, 2);
-    const labels = host.querySelectorAll(".weight-label-bar")
-      .map(row => row.children[0].textContent);
-    assert.deepEqual(labels, ["Fatigue Quiz", "Stress Quiz"]);
-    assert.equal(host.querySelectorAll(".mastery-tree-topic").length, 0);
-    assert.equal(host.querySelectorAll(".mastery-tree-formula").length, 0);
+    renderTopicMasteryTree(host, {
+      mcqManifests: [{ id: "bank", title: "Powerplant Review", subject: "PIPE-CNS", category: "Paper 1" }],
+      selectedMcqIds: ["bank"],
+      mcqMasteryById: new Map([["bank", { mastery: 0.2, seen: 2, total: 10 }]])
+    });
+    const leaf = host.querySelectorAll(".topic-mastery-mcq-set")[0];
+    assert.ok(leaf);
+    const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
+    assert.equal(percentage.textContent, "20%");
+    const bar = leaf.children.find(child => child.classList.contains("topic-mastery-bar"));
+    assert.equal(bar.children[0].style.width, "20%");
   });
 });
 
-test("unassessed MCQ banks remain present without a fabricated score", () => {
+test("unassessed MCQ banks remain visible in the same tree without fabricated mastery", () => {
   withMockDocument(() => {
     const host = new MockElement();
-    renderMcqMasteryBars(host, [{ id: "new-bank", name: "New Bank" }], () => ({
-      score: 0,
-      hasAttempts: false,
-      attempts: 0
-    }));
-    const labelBar = host.querySelectorAll(".weight-label-bar")[0];
-    assert.equal(labelBar.children[0].textContent, "New Bank");
-    assert.equal(labelBar.children[1].textContent, "—");
-    const fill = host.querySelectorAll(".weight-row")[0].children[1].children[0];
-    assert.equal(fill.style.width, "0%");
+    renderTopicMasteryTree(host, {
+      mcqManifests: [{ id: "new-bank", title: "New Bank", subject: "PIPE-CNS" }]
+    });
+    const leaf = host.querySelectorAll(".topic-mastery-mcq-set")[0];
+    assert.ok(leaf);
+    const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
+    assert.equal(percentage.textContent, "—");
+    assert.equal(leaf.children.some(child => child.classList.contains("topic-mastery-bar")), false);
   });
 });
-
 
 test("responsive sidebar collapses on desktop and uses an overlay on narrow screens", () => {
   class SidebarElement {
