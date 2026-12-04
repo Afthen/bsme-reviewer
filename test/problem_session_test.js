@@ -138,3 +138,47 @@ test("wrong and partial answer classifications survive a problem-session refresh
   assert.equal(restored.solution[1].draftStatus, "partial");
   assert.equal(restored.solution[1].draftFeedback, "Partial credit: 50%.");
 });
+test("version-2 sessions migrate legacy spatial models into the explicit view union", () => {
+  const legacyModel = { id: "legacy-diagram", entities: [], constraints: [] };
+  const storage = {
+    value: JSON.stringify({
+      version: 2,
+      topicId: "legacy_topic",
+      problem: {
+        topicId: "legacy_topic",
+        statement: "Legacy saved problem",
+        solution: [],
+        equations: [],
+        solverRelations: [],
+        system: {},
+        spatialModel: legacyModel
+      }
+    }),
+    getItem() { return this.value; },
+    setItem(_key, value) { this.value = value; }
+  };
+  const restored = loadProblemSession(storage);
+  assert.equal(restored.problem.spatialView.kind, "legacy-model");
+  assert.deepEqual(restored.problem.spatialView.model, legacyModel);
+  assert.equal("spatialModel" in restored.problem, false);
+});
+
+test("version-2 sessions without diagrams migrate to an explicit null spatial view", () => {
+  const storage = {
+    value: JSON.stringify({
+      version: 2,
+      topicId: "text_only_topic",
+      problem: {
+        topicId: "text_only_topic",
+        statement: "Legacy problem without a diagram",
+        solution: [],
+        equations: [],
+        solverRelations: [],
+        system: {}
+      }
+    }),
+    getItem() { return this.value; }
+  };
+  const restored = loadProblemSession(storage);
+  assert.equal(restored.problem.spatialView, null);
+});

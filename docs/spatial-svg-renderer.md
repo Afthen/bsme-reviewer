@@ -1,6 +1,6 @@
 # Spatial SVG renderer — Phase 5
 
-**Status:** Opt-in renderer boundary for validated semantic projections and layout results. This module does not replace the production legacy renderer or migrate topic consumers.
+**Status:** Production renderer boundary for validated semantic projections and layout results. Phase 6 migrates generated-problem consumers incrementally; unmigrated topics remain explicitly tagged legacy models.
 
 **Parent plan:** [Recursive, domain-neutral spatial diagram platform](https://github.com/Afthen/bsme-reviewer/issues/268)  
 **Phase workstream:** [#279 — SVG renderer boundary](https://github.com/Afthen/bsme-reviewer/issues/279)  
@@ -53,7 +53,7 @@ Optional projection annotations are presentation records:
 
 Annotations do not alter domain entities, physical geometry, layout placements, or topology. Dimension endpoints must be distinct finite points. Leaders and dimension extension lines are presentation-only.
 
-The renderer estimates label boxes deterministically and returns warnings such as `label-overlap` and `label-outside-view`. It does not silently suppress a label to make the diagram appear clean. The caller may present diagnostics or improve its declared annotation placement; it may not mutate the source engineering model.
+Physical point labels are anchored to the right of their marker so the text does not obscure the point or adjacent component labels. Other node labels remain centered on their represented geometry. The renderer estimates label boxes deterministically and returns warnings such as `label-overlap` and `label-outside-view`. It does not silently suppress a label to make the diagram appear clean. The caller may present diagnostics or improve its declared annotation placement; it may not mutate the source engineering model.
 
 ## 4. Accessibility, identity, and responsive behavior
 
@@ -67,7 +67,7 @@ SVG IDs are deterministic and derived from the projection identity and local sem
 - `test/spatial_renderer_visual.html` and `scripts/verify_spatial_visual.js` exercise both Phase 4 slices at desktop, mobile, and narrow-mobile widths.
 - `Spatial Diagram Visual Verification` captures and uploads rendered artifacts. The existing legacy fixture and generated-problem app-path checks remain in place.
 - `Browser Performance Baseline` remains required because the new renderer and core validation boundary are browser-facing.
-- The two recursive slices remain opt-in. Existing production topic adapters and `spatial_scene_view.js` remain unchanged until Phase 6 migrates each family with independent domain oracles and visual acceptance.
+- Phase 6 currently routes Spur Gears, Open Feedwater Heater, and Thick-Walled Cylinders through this renderer with independent domain oracles and real-app desktop/mobile verification. Remaining topic adapters are still explicitly tagged legacy models until their own domain projections, tests, and visual acceptance are complete.
 
 ## 6. Explicit limitations
 

@@ -4,7 +4,7 @@
 import { OPEN_FEEDWATER_VARS_DB } from "./schema.js";
 import { OPEN_FEEDWATER_RELATIONS } from "./relations.js";
 import { createOpenFeedwaterSystem } from "./system.js";
-import { createOpenFeedwaterSpatialModel } from "./diagram.js";
+import { createOpenFeedwaterRecursiveSpatialView } from "./spatial_composition.js";
 export const openFeedwaterTopic = Object.freeze({
   id:"powerplant_design_open_feedwater_heater",
   title:"Open Feedwater Heater",
@@ -15,5 +15,10 @@ export const openFeedwaterTopic = Object.freeze({
   varsDb:OPEN_FEEDWATER_VARS_DB,
   equations:OPEN_FEEDWATER_RELATIONS,
   createSystem:createOpenFeedwaterSystem,
-  createSpatialModel:createOpenFeedwaterSpatialModel
+  createSpatialView: system => ({
+    ...createOpenFeedwaterRecursiveSpatialView(system),
+    title: "Open feedwater heater process flow",
+    description: "Feedwater and extraction steam enter a direct-contact mixing volume and leave as one mixed stream, validated against the source mass and energy balance.",
+    caption: "Schematic topology only; node positions and equipment sizes are not physical dimensions."
+  })
 });

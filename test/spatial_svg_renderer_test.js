@@ -126,7 +126,37 @@ test("physical render plan preserves circle dimensions and uses a uniform aspect
     "physical circle labels sit above the centerline rather than crossing it");
   assert.ok(plan.nodes.find(node => node.id === "gear").label.y < plan.nodes.find(node => node.id === "gear").geometry.cy);
   assert.equal(plan.edges.length, 1);
+  assert.ok(plan.nodes.find(node => node.id === "pinion").label.fontSize >= 0.5,
+    "physical projection labels retain a readable world-relative minimum");
   assert.equal(plan.diagnostics.length, 0);
+});
+
+test("physical point labels use a trailing anchor to avoid covering nearby component labels", () => {
+  const base = physicalView();
+  const projection = structuredClone(base.projection);
+  projection.nodes = projection.nodes.map(node => {
+    if (node.id === "pinion") return {
+      ...node,
+      geometry: { kind: "circle", center: { x: 0, y: 0 }, radius: 57.5, unit: "mm" },
+      bounds: { x: -57.5, y: -57.5, width: 115, height: 115 }
+    };
+    if (node.id === "gear") return {
+      ...node,
+      geometry: { kind: "circle", center: { x: 149.5, y: 0 }, radius: 92, unit: "mm" },
+      bounds: { x: 57.5, y: -92, width: 184, height: 184 }
+    };
+    return {
+      ...node,
+      geometry: { kind: "point", position: { x: 57.5, y: 0 }, unit: "mm" },
+      bounds: { x: 57.5, y: 0, width: 0, height: 0 }
+    };
+  });
+  const layout = resolveSpatialLayout(projection, { strategies: [createPhysicalPreservationStrategy()] });
+  const plan = createSpatialSvgRenderPlan(renderInput({ projection, layout }, {
+    nodeLabels: { pinion: "Pinion", gear: "Gear", "pitch-point": "Pitch point" }
+  }));
+  assert.equal(plan.nodes.find(node => node.id === "pitch-point").label.anchor, "start");
+  assert.equal(plan.diagnostics.length, 0, "the pitch-point label must clear adjacent gear labels");
 });
 
 test("schematic render plan draws one routed edge for every source relationship", () => {
@@ -139,6 +169,22 @@ test("schematic render plan draws one routed edge for every source relationship"
   assert.ok(plan.edges.every(edge => edge.points.length >= 2));
   assert.equal(plan.yDirection, "down");
   assert.deepEqual(plan.edges.map(edge => edge.id), view.projection.edges.map(edge => edge.id));
+});
+
+test("renderer expands the SVG viewport to include dimension annotations outside model bounds", () => {
+  const view = physicalView([{
+    id: "long-center-distance",
+    kind: "dimension",
+    from: { x: 0, y: 0 },
+    to: { x: 10, y: 0 },
+    offset: -50,
+    label: "C"
+  }]);
+  const plan = createSpatialSvgRenderPlan(renderInput(view));
+  const dimension = plan.annotations.find(annotation => annotation.id === "long-center-distance");
+  assert.ok(dimension, "the dimension annotation remains in the render plan");
+  assert.ok(plan.viewBox.y + plan.viewBox.height > dimension.da.y);
+  assert.equal(plan.diagnostics.length, 0, "valid off-model annotations must be included, not diagnosed as clipped");
 });
 
 test("renderer rejects projection/layout identity mismatch and incomplete schematic routes", () => {

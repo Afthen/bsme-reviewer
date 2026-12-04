@@ -36,25 +36,31 @@ function normalizeLength(value, unit, path) {
  */
 export function deriveSpurGearPitchOracle(system) {
   if (!system || typeof system !== "object") throw new TypeError("A spur-gear system is required.");
-  if (!["SI", "US"].includes(system.sys)) throw new RangeError("Spur-gear system must declare SI or US.");
+  if (!["SI", "US", "MIXED"].includes(system.sys)) {
+    throw new RangeError("Spur-gear system must declare SI, US, or MIXED display-unit mode.");
+  }
   const T1 = system.T_1, T2 = system.T_2;
   if (!Number.isInteger(T1) || T1 <= 0 || !Number.isInteger(T2) || T2 <= 0) {
     throw new RangeError("Spur-gear tooth counts must be positive integers.");
   }
 
-  let d1, d2, centerDistance;
-  if (system.sys === "SI") {
-    const module = normalizeLength(system.m, system._u?.m ?? "mm", "module");
-    d1 = T1 * module;
-    d2 = T2 * module;
-    centerDistance = module * (T1 + T2) / 2;
-  } else {
-    const diametralPitch = system.P_d;
-    if (system._u?.P_d !== "teeth/in") throw new TypeError("US diametral pitch must declare the canonical teeth/in unit.");
-    requirePositive(diametralPitch, "diametral pitch");
-    d1 = normalizeLength(T1 / diametralPitch, "in", "pinion pitch diameter");
-    d2 = normalizeLength(T2 / diametralPitch, "in", "gear pitch diameter");
-    centerDistance = normalizeLength((T1 + T2) / (2 * diametralPitch), "in", "center distance");
+  // The unit sampler may produce a mixed display-unit state. Derive the
+  // geometry through both canonical module and diametral-pitch relations so
+  // the oracle does not infer physical meaning from the display-mode label.
+  const module = normalizeLength(system.m, system._u?.m ?? "mm", "module");
+  const diametralPitch = system.P_d;
+  if (system._u?.P_d !== "teeth/in") {
+    throw new TypeError("Spur-gear diametral pitch must declare the canonical teeth/in unit.");
+  }
+  requirePositive(diametralPitch, "diametral pitch");
+  const d1 = T1 * module;
+  const d2 = T2 * module;
+  const centerDistance = module * (T1 + T2) / 2;
+  const pitchDiameter1 = normalizeLength(T1 / diametralPitch, "in", "pinion pitch diameter from diametral pitch");
+  const pitchDiameter2 = normalizeLength(T2 / diametralPitch, "in", "gear pitch diameter from diametral pitch");
+  const pitchCenterDistance = normalizeLength((T1 + T2) / (2 * diametralPitch), "in", "center distance from diametral pitch");
+  if (!close(d1, pitchDiameter1) || !close(d2, pitchDiameter2) || !close(centerDistance, pitchCenterDistance)) {
+    throw new RangeError("Spur-gear module and diametral-pitch relations disagree in the source state.");
   }
 
   const observed = {
@@ -281,7 +287,15 @@ export function createSpurGearRecursiveSpatialView(system) {
         bounds: { x: pitchPoint.x, y: pitchPoint.y, width: 0, height: 0 }
       }
     ],
-    edges: [{ id: "external-mesh", from: "pinion", to: "gear", relation: "external-tangent" }]
+    edges: [{ id: "external-mesh", from: "pinion", to: "gear", relation: "external-tangent" }],
+    annotations: [{
+      id: "center-distance",
+      kind: "dimension",
+      from: center1,
+      to: center2,
+      offset: -Math.max(r1, r2) * 1.25,
+      label: "C"
+    }]
   };
   const layout = resolveSpatialLayout(projection, {
     strategies: [createPhysicalPreservationStrategy()],

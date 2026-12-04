@@ -3,6 +3,12 @@ import assert from "node:assert/strict";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
+import { createThickWalledCylindersSystem } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js";
+import {
+  createThickWalledCylinderRecursiveSpatialView,
+  deriveThickCylinderOracle,
+  validateThickCylinderComposition
+} from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/spatial_composition.js";
 import {
   createSpurGearRecursiveSpatialView,
   deriveSpurGearPitchOracle,
@@ -58,6 +64,7 @@ test("SI spur-gear composition reuses one definition and independently preserves
   near(view.oracle.d1, system.T_1 * system.m);
   near(view.oracle.d2, system.T_2 * system.m);
   near(view.oracle.centerDistance, system.m * (system.T_1 + system.T_2) / 2);
+  assert.deepEqual(view.projection.annotations.map(annotation => annotation.label), ["C"]);
 });
 
 test("US spur-gear composition independently derives diameters from diametral pitch", () => {
@@ -127,6 +134,46 @@ function testFeedwaterView(system, configuration = {}) {
   near(view.oracle.energyResidual, 0, 1e-7);
   return view;
 }
+
+test("thick-cylinder composition reuses one boundary definition and independently preserves concentric radii in SI and US", () => {
+  for (const sys of ["SI", "US"]) {
+    const system = createThickWalledCylindersSystem({ sys });
+    const view = createThickWalledCylinderRecursiveSpatialView(system);
+    const section = view.composition.definitions.find(item => item.id === "cylinder-section");
+    const boundary = view.composition.definitions.find(item => item.id === "circular-boundary");
+    assert.equal(section.instances.length, 2);
+    assert.equal(section.instances[0].definitionId, "circular-boundary");
+    assert.equal(section.instances[1].definitionId, "circular-boundary");
+    assert.equal(boundary.parameters[0].unit, "mm");
+    assert.equal(validateThickCylinderComposition(view.composition, view.oracle), true);
+    const bore = view.resolvedComposition.instances.find(item => item.path.join("/") === "root/bore");
+    const outer = view.resolvedComposition.instances.find(item => item.path.join("/") === "root/outer-wall");
+    near(bore.parameters.radius.value, view.oracle.ri);
+    near(outer.parameters.radius.value, view.oracle.ro);
+    near(bore.matrix[4], outer.matrix[4]);
+    near(bore.matrix[5], outer.matrix[5]);
+    const circles = view.projection.nodes.map(node => node.geometry);
+    assert.equal(circles.length, 2);
+    near(circles[0].center.x, circles[1].center.x);
+    near(circles[0].center.y, circles[1].center.y);
+    near(circles[0].radius, view.oracle.ri);
+    near(circles[1].radius, view.oracle.ro);
+    near(view.oracle.thickness, view.oracle.ro - view.oracle.ri);
+    assert.equal(view.layout.placements.length, 2);
+    assert.equal(view.projection.annotations[0].label, "t");
+  }
+});
+
+test("thick-cylinder composition rejects a displaced boundary and inconsistent wall thickness", () => {
+  const system = createThickWalledCylindersSystem({ sys: "SI" });
+  const view = createThickWalledCylinderRecursiveSpatialView(system);
+  const displaced = structuredClone(view.composition);
+  displaced.definitions.find(item => item.id === "cylinder-section")
+    .instances.find(item => item.id === "outer-wall").transform.translation.x = 1;
+  assert.throws(() => validateThickCylinderComposition(displaced, view.oracle), /shared physical axis/);
+  assert.throws(() => deriveThickCylinderOracle({ ...system, t: system.t + 1 }),
+    /D_i = 2r_i, D_o = 2r_o, and t = r_o - r_i/);
+});
 
 test("SI open feedwater heater uses nested typed ports and independent mass-energy balances", () => {
   const system = createOpenFeedwaterSystem({ sys: "SI" });

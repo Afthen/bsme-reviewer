@@ -15,8 +15,8 @@ const windSourceTopic=await loadTopic("powerplant_design_wind_powerplant");
 if(typeof windSourceTopic.instantiate!=="function")throw new Error("Wind Powerplant topic must expose its canonical indexed instantiation.");
 const windTopic={...windSourceTopic,...windSourceTopic.instantiate(12,DEFAULT_QUADRATURE_METHOD)};
 const windProblem=generateProblem(windTopic,()=>0,{mode:"SI",generationProfile:{disableFading:true}});
-if(!windProblem?.spatialModel||windProblem.spatialModel.id!=="wind-turbine-energy-conversion") {
-  throw new Error("Could not create the deterministic Wind Powerplant visual problem.");
+if(windProblem?.spatialView?.kind!=="legacy-model"||windProblem.spatialView.model.id!=="wind-turbine-energy-conversion") {
+  throw new Error("Could not create the deterministic Wind Powerplant legacy-view problem session.");
 }
 const windSessionStorage={value:null,setItem(_key,value){this.value=value;}};
 if(!saveProblemSession(windTopic.id,windProblem,windSessionStorage)||typeof windSessionStorage.value!=="string") {
@@ -142,20 +142,20 @@ try{
   // Verify the actual application path as well as the isolated renderer fixture.
   for(const viewport of [{name:"desktop",width:1440,height:1000,dpr:1},{name:"mobile",width:390,height:844,dpr:2}]){
     for(const scenario of [
-      {name:"shaft",topicId:"shafting_rigidity_deflection",modelId:"shaft-bearing-span"},
-      {name:"spur-gears",topicId:"spur_gears",modelId:"spur-gear-pitch-mesh"},
-      {name:"bevel-gears",topicId:"bevel_gears",modelId:"straight-bevel-gear-pitch-cones"},
-      {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",modelId:"thick-walled-cylinder-section"},
-      {name:"boiler",topicId:"powerplant_design_boiler",modelId:"boiler-process-flow"},
-      {name:"brayton",topicId:"powerplant_design_brayton_ideal",modelId:"brayton-gas-turbine-process"},
-      {name:"actual-brayton",topicId:"powerplant_design_actual_brayton",modelId:"brayton-gas-turbine-process"},
-      {name:"diesel-cycle",topicId:"powerplant_design_diesel_cycle",modelId:"diesel-cycle-tv-diagram"},
-      {name:"open-feedwater",topicId:"powerplant_design_open_feedwater_heater",modelId:"open-feedwater-heater-flow"},
-      {name:"closed-feedwater",topicId:"powerplant_design_closed_feedwater_heater",modelId:"closed-feedwater-heater-flow"},
-      {name:"plant-energy",topicId:"powerplant_design_energy_balance",modelId:"powerplant-energy-balance-boundary"},
-      {name:"combustion",topicId:"powerplant_design_combustion",modelId:"fuel-combustion-flow"},
-      {name:"wind",topicId:"powerplant_design_wind_powerplant",modelId:"wind-turbine-energy-conversion"},
-      {name:"chimney",topicId:"powerplant_design_chimney",modelId:"chimney-natural-draft-flow"}
+      {name:"shaft",topicId:"shafting_rigidity_deflection",viewKind:"legacy-model",viewId:"shaft-bearing-span"},
+      {name:"spur-gears",topicId:"spur_gears",viewKind:"projection-layout",viewId:"spur-gear-pitch-projection"},
+      {name:"bevel-gears",topicId:"bevel_gears",viewKind:"legacy-model",viewId:"straight-bevel-gear-pitch-cones"},
+      {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",viewKind:"projection-layout",viewId:"thick-cylinder-radial-section"},
+      {name:"boiler",topicId:"powerplant_design_boiler",viewKind:"projection-layout",viewId:"boiler-process-flow-projection"},
+      {name:"brayton",topicId:"powerplant_design_brayton_ideal",viewKind:"legacy-model",viewId:"brayton-gas-turbine-process"},
+      {name:"actual-brayton",topicId:"powerplant_design_actual_brayton",viewKind:"legacy-model",viewId:"brayton-gas-turbine-process"},
+      {name:"diesel-cycle",topicId:"powerplant_design_diesel_cycle",viewKind:"legacy-model",viewId:"diesel-cycle-tv-diagram"},
+      {name:"open-feedwater",topicId:"powerplant_design_open_feedwater_heater",viewKind:"projection-layout",viewId:"open-feedwater-heater-flow"},
+      {name:"closed-feedwater",topicId:"powerplant_design_closed_feedwater_heater",viewKind:"legacy-model",viewId:"closed-feedwater-heater-flow"},
+      {name:"plant-energy",topicId:"powerplant_design_energy_balance",viewKind:"legacy-model",viewId:"powerplant-energy-balance-boundary"},
+      {name:"combustion",topicId:"powerplant_design_combustion",viewKind:"legacy-model",viewId:"fuel-combustion-flow"},
+      {name:"wind",topicId:"powerplant_design_wind_powerplant",viewKind:"legacy-model",viewId:"wind-turbine-energy-conversion"},
+      {name:"chimney",topicId:"powerplant_design_chimney",viewKind:"legacy-model",viewId:"chimney-natural-draft-flow"}
     ]){
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
       await context.addInitScript(({topicId,windSession,problemSessionKey})=>{
@@ -201,67 +201,61 @@ try{
       }, null, { timeout: 5000 });
       // Wait for the CSS width/flex transition to settle before measuring SVGs.
       await page.waitForTimeout(250);
-      await page.waitForSelector("#p-spatial-diagram .spatial-figure",{timeout:60000});
+      await page.waitForSelector("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure",{timeout:60000});
       await page.evaluate(()=>document.fonts?.ready);
-      const report=await page.evaluate(()=>{
-        const figure=document.querySelector("#p-spatial-diagram .spatial-figure"),svg=figure?.querySelector("svg");
+      const report=await page.evaluate(viewKind=>{
+        const figure=document.querySelector("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure"),svg=figure?.querySelector("svg");
+        const projection=figure?.dataset.spatialProjection;
+        const model=figure?.dataset.spatialModel;
+        const isProjection=viewKind==="projection-layout";
+        const labelSelector=isProjection?".spatial-svg-label":".spatial-label";
         const warnings=[...figure.querySelectorAll("[data-overlap-warning='true']")].map(n=>n.dataset.spatialLabel);
-        const labels=[...figure.querySelectorAll(".spatial-label")].map(n=>n.textContent);
-        const textNodes=[...figure.querySelectorAll(".spatial-label")],overlappingLabels=[];
+        const labels=[...figure.querySelectorAll(labelSelector)].map(n=>n.textContent);
+        const textNodes=[...figure.querySelectorAll(labelSelector)],overlappingLabels=[];
         for(let i=0;i<textNodes.length;i++)for(let j=i+1;j<textNodes.length;j++){
           const a=textNodes[i].getBoundingClientRect(),b=textNodes[j].getBoundingClientRect();
           if(a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1)overlappingLabels.push(textNodes[i].textContent+"/"+textNodes[j].textContent);
         }
         const markerIds=[...svg.querySelectorAll("marker")].map(m=>m.id),duplicateMarkerIds=markerIds.filter((id,i)=>markerIds.indexOf(id)!==i);
-        const bevelPolygons=[...figure.querySelectorAll("polygon.spatial-bevel-cone, polygon.spatial-bevel-cone-secondary")].map(p=>({
-          className:p.getAttribute("class"),
-          fill:getComputedStyle(p).fill,
-          stroke:getComputedStyle(p).stroke
-        }));
+        const bevelPolygons=[...figure.querySelectorAll("polygon.spatial-bevel-cone, polygon.spatial-bevel-cone-secondary")].map(p=>({className:p.getAttribute("class"),fill:getComputedStyle(p).fill,stroke:getComputedStyle(p).stroke}));
         const equipment=[...figure.querySelectorAll("polygon.spatial-equipment")];
-        const componentLabelAbove=(label,shape)=>{
-          if(!label||!shape)return false;
-          return label.getBoundingClientRect().bottom <= shape.getBoundingClientRect().top + 1;
-        };
-        const windEquipmentLabelsClear =
-          componentLabelAbove(figure.querySelector('[data-spatial-label="nacelle-name"]'),equipment[0]) &&
-          componentLabelAbove(figure.querySelector('[data-spatial-label="generator-name"]'),equipment[1]);
+        const componentLabelAbove=(label,shape)=>Boolean(label&&shape&&label.getBoundingClientRect().bottom<=shape.getBoundingClientRect().top+1);
+        const windEquipmentLabelsClear=componentLabelAbove(figure.querySelector('[data-spatial-label="nacelle-name"]'),equipment[0])&&componentLabelAbove(figure.querySelector('[data-spatial-label="generator-name"]'),equipment[1]);
         const gridLabel=figure.querySelector('[data-spatial-label="grid-name"]');
         const windExportLine=figure.querySelector("line.spatial-electrical-export");
-        const gridLabelRect=gridLabel?.getBoundingClientRect();
-        const exportRect=windExportLine?.getBoundingClientRect();
-        const gridLabelClear=Boolean(gridLabelRect&&exportRect&&(
-          gridLabelRect.bottom<=exportRect.top-1||gridLabelRect.top>=exportRect.bottom+1
-        ));
+        const gridLabelRect=gridLabel?.getBoundingClientRect(),exportRect=windExportLine?.getBoundingClientRect();
+        const gridLabelClear=Boolean(gridLabelRect&&exportRect&&(gridLabelRect.bottom<=exportRect.top-1||gridLabelRect.top>=exportRect.bottom+1));
         const windFlows=[...figure.querySelectorAll("line.spatial-flow-wind")];
         const rotorDrive=figure.querySelector("line.spatial-rotor-drive-shaft");
         const mechanicalTransfer=figure.querySelector("line.spatial-mechanical-transfer");
         const electricalExport=figure.querySelector("line.spatial-electrical-export");
         const isHorizontal=line=>Boolean(line)&&Math.abs(Number(line.getAttribute("y1"))-Number(line.getAttribute("y2")))<1;
+        const physicalCircles=[...figure.querySelectorAll("circle.spatial-svg-physical-circle")];
+        const circleData=physicalCircles.map(circle=>({x:Number(circle.getAttribute("cx")),y:Number(circle.getAttribute("cy")),r:Number(circle.getAttribute("r"))}));
+        const pitchTangent=circleData.length===2&&Math.abs(Math.hypot(circleData[1].x-circleData[0].x,circleData[1].y-circleData[0].y)-(circleData[0].r+circleData[1].r))<1e-6;
+        const concentricCircles=circleData.length===2&&Math.abs(circleData[1].x-circleData[0].x)<1e-6&&Math.abs(circleData[1].y-circleData[0].y)<1e-6&&circleData[0].r<circleData[1].r;
+        const schematicNodes=figure.querySelectorAll("rect.spatial-svg-node").length;
+        const schematicEdges=[...figure.querySelectorAll("polyline.spatial-svg-edge")];
+        const accessible=svg?(()=>{const ids=(svg.getAttribute("aria-labelledby")||"").split(/\s+/);return ids.length===2&&ids.every(id=>document.getElementById(id));})():false;
+        const clipped=[...figure.querySelectorAll(labelSelector)].filter(n=>{const r=n.getBoundingClientRect(),box=n.closest("svg").getBoundingClientRect();return r.left<box.left-1||r.right>box.right+1||r.top<box.top-1||r.bottom>box.bottom+1;}).map(n=>n.textContent);
         return {
-          model:figure?.dataset.spatialModel,
-          bevelPolygons,
-          windFlowCount:windFlows.length,
+          renderer:isProjection?"projection-layout":"legacy-model",model,projection,diagnostics:Number(figure?.dataset.spatialDiagnostics||0),accessible,pitchTangent,physicalCircleCount:circleData.length,concentricCircles,
+          schematicNodes,schematicEdges:schematicEdges.length,routedArrowheads:schematicEdges.filter(edge=>edge.hasAttribute("marker-end")).length,bevelPolygons,windFlowCount:windFlows.length,
           windFlowsHaveArrowheads:windFlows.length===3&&windFlows.every(line=>line.getAttribute("marker-end")?.startsWith("url(#")),
-          windEquipmentLabelsClear,
-          gridLabelClear,
-          rotorDriveConnected:Boolean(rotorDrive),
-          rotorDriveHorizontal:isHorizontal(rotorDrive),
-          mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),
-          electricalExportHorizontal:isHorizontal(electricalExport),
-          title:document.querySelector("#p-title")?.textContent?.trim(),
-          statement:document.querySelector("#p-statement")?.textContent?.trim(),
-          width:svg?.getBoundingClientRect().width||0,
-          warnings,
-          labels,
-          overlappingLabels,
-          duplicateMarkerIds,
-          horizontalOverflow:document.documentElement.scrollWidth>innerWidth,
-          devicePixelRatio,
-          clipped:[...figure.querySelectorAll(".spatial-label")].filter(n=>{const r=n.getBoundingClientRect(),s=n.closest("svg").getBoundingClientRect();return r.left<s.left-1||r.right>s.right+1||r.top<s.top-1||r.bottom>s.bottom+1;}).map(n=>n.textContent)
+          windEquipmentLabelsClear,gridLabelClear,rotorDriveConnected:Boolean(rotorDrive),rotorDriveHorizontal:isHorizontal(rotorDrive),
+          mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),electricalExportHorizontal:isHorizontal(electricalExport),
+          title:document.querySelector("#p-title")?.textContent?.trim(),statement:document.querySelector("#p-statement")?.textContent?.trim(),
+          width:svg?.getBoundingClientRect().width||0,warnings,labels,overlappingLabels,duplicateMarkerIds,clipped,
+          horizontalOverflow:document.documentElement.scrollWidth>innerWidth,devicePixelRatio,viewBox:svg?.getAttribute("viewBox")
         };
-      });
-      if(report.model!==scenario.modelId)throw new Error(viewport.name+"/"+scenario.name+": unexpected spatial model "+report.model);
+      },scenario.viewKind);
+      if(report.renderer!==scenario.viewKind)throw new Error(viewport.name+"/"+scenario.name+": unexpected spatial renderer "+report.renderer);
+if(scenario.viewKind==="projection-layout"&&report.projection!==scenario.viewId)throw new Error(viewport.name+"/"+scenario.name+": unexpected spatial projection "+report.projection);
+if(scenario.viewKind==="legacy-model"&&report.model!==scenario.viewId)throw new Error(viewport.name+"/"+scenario.name+": unexpected legacy spatial model "+report.model);
+if(scenario.name==="spur-gears"&&(report.physicalCircleCount!==2||!report.pitchTangent))throw new Error(viewport.name+"/spur-gears: physical pitch circles are not tangent "+JSON.stringify(report));
+if(scenario.name==="thick-cylinder"&&(report.physicalCircleCount!==2||!report.concentricCircles))throw new Error(viewport.name+"/thick-cylinder: radial boundaries are not concentric "+JSON.stringify(report));
+if((scenario.name==="open-feedwater"||scenario.name==="boiler")&&(report.schematicNodes!==4||report.schematicEdges!==3||report.routedArrowheads!==3))throw new Error(viewport.name+"/"+scenario.name+": process topology/routes are incomplete "+JSON.stringify(report));
+if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnostics!==0))throw new Error(viewport.name+"/"+scenario.name+": recursive SVG accessibility/diagnostics failed "+JSON.stringify(report));
       if(scenario.name==="bevel-gears"&&(
         report.bevelPolygons.length!==2||
         report.bevelPolygons.some(p=>p.fill==="rgba(0, 0, 0, 0)"||p.stroke==="none"||p.fill==="rgb(0, 0, 0)")
@@ -278,7 +272,7 @@ try{
       if(report.duplicateMarkerIds.length)throw new Error(viewport.name+"/"+scenario.name+": duplicate SVG marker IDs "+report.duplicateMarkerIds.join(", "));
       if(report.horizontalOverflow)throw new Error(viewport.name+"/"+scenario.name+": app has horizontal overflow.");
       if(errors.length)throw new Error(viewport.name+"/"+scenario.name+": browser errors "+errors.join("; "));
-      const diagram=page.locator("#p-spatial-diagram .spatial-figure");
+      const diagram=page.locator("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure");
       await diagram.scrollIntoViewIfNeeded();
       await diagram.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-diagram.png`});
       await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}.png`,fullPage:true});
