@@ -305,9 +305,22 @@ export function createOpenFeedwaterRecursiveSpatialView(system, { configuration 
     "root/extraction",
     "root/outlet"
   ];
+  const resolvedByPath = new Map(resolvedComposition.instances.map(instance => [instance.path.join("/"), instance]));
   for (const path of requiredPaths) {
-    if (!resolvedComposition.instances.some(instance => instance.path.join("/") === path)) {
+    if (!resolvedByPath.has(path)) {
       throw new TypeError(`Resolved open-heater composition is missing instance [${path}].`);
+    }
+  }
+  const expectedParameters = [
+    ["root/heater/feedwater", oracle.mFw, oracle.hFw],
+    ["root/extraction", oracle.mBleed, oracle.hBleed],
+    ["root/outlet", oracle.mOut, oracle.hOut]
+  ];
+  for (const [path, massFlow, enthalpy] of expectedParameters) {
+    const parameters = resolvedByPath.get(path).parameters;
+    if (parameters.massFlow?.unit !== "kg/s" || parameters.specificEnthalpy?.unit !== "kJ/kg" ||
+        parameters.massFlow.value !== massFlow || parameters.specificEnthalpy.value !== enthalpy) {
+      throw new RangeError(`Resolved stream parameters do not match the independent source-state oracle at [${path}].`);
     }
   }
 
