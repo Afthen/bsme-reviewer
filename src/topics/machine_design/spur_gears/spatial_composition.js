@@ -160,6 +160,21 @@ export function validateSpurGearComposition(input, oracle) {
       assembly.instances.length !== 2) {
     throw new TypeError("A physical spur-gear pitch mesh requires one mm-frame assembly and exactly two gear instances.");
   }
+  const gearDefinition = input.definitions.find(definition => definition.id === "gear");
+  const meshPort = gearDefinition?.ports.find(item => item.id === "mesh");
+  if (gearDefinition?.domain?.representation !== "physical-geometry" || gearDefinition.frame?.unit !== "mm" ||
+      meshPort?.typeId !== "mechanical.external-pitch-mesh" || meshPort.direction !== "inout" ||
+      meshPort.cardinality.min !== 1 || meshPort.cardinality.max !== 1) {
+    throw new TypeError("The reusable gear definition must expose one typed physical pitch-mesh port in the mm frame.");
+  }
+  if (assembly.relationships.length !== 1 || assembly.relationships[0].id !== "external-mesh" ||
+      assembly.relationships[0].kind !== "mechanical.external-pitch-mesh" ||
+      assembly.relationships[0].from.entityId !== "pinion-anchor" ||
+      assembly.relationships[0].to.entityId !== "gear-anchor" ||
+      assembly.relationships[0].data?.centerDistance?.unit !== "mm" ||
+      !close(assembly.relationships[0].data?.centerDistance?.value, oracle.centerDistance)) {
+    throw new TypeError("The assembly must declare the independently verified external-mesh relationship.");
+  }
   const instances = new Map(assembly.instances.map(instance => [instance.id, instance]));
   for (const [instanceId, toothCount, pitchDiameter, x] of [
     ["pinion", oracle.T1, oracle.d1, 0],
