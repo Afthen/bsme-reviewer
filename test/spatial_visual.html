@@ -17,15 +17,16 @@ h1{font-size:1.35rem;margin:0 0 .4rem}p{color:var(--text-muted);margin:0 0 1rem}
 <div id="scenes"></div>
 </main>
 <script type="module">
-import {createShaftBearingSpanSpatialModel} from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
+import {createShaftBearingSpanSpatialView} from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
 import {createShaftRigidityDeflectionSystem} from "../src/topics/machine_design/shafting/rigidity_deflection/system.js";
 import {createThickWalledCylinderSpatialModel} from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/diagram.js";
 import {createThickWalledCylindersSystem} from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js";
 import {renderSpatialModel} from "../src/ui/spatial_scene_view.js";
+import {renderSpatialSvg} from "../src/ui/spatial_svg_renderer.js";
 import {createSpatialModel} from "../src/core/spatial_model.js";
 import {createSpurGearMeshSpatialModel} from "../src/topics/machine_design/spur_gears/diagram.js";
 import {createGroundTruthSystem} from "../src/topics/machine_design/spur_gears/system.js";
-import {createBevelGearSpatialModel} from "../src/topics/machine_design/bevel_gears/diagram.js";
+import {createBevelGearSpatialView} from "../src/topics/machine_design/bevel_gears/diagram.js";
 import {createBevelGearSystem} from "../src/topics/machine_design/bevel_gears/system.js";
 import {createBoilerProcessSpatialModel} from "../src/topics/powerplant_design/steam_power_plants/boiler/diagram.js";
 import {createBoilerSystem} from "../src/topics/powerplant_design/steam_power_plants/boiler/system.js";
@@ -56,7 +57,7 @@ for(const [label,fraction] of variants){
  const meta=document.createElement("div");meta.className="meta";meta.textContent="L = "+system.L+" mm · a = "+system.a.toFixed(1)+" mm · b = "+system.b.toFixed(1)+" mm";
  card.append(heading,meta);root.append(card);
  const width=sceneWidth();
- card.append(renderSpatialModel(createShaftBearingSpanSpatialModel(system),{width,height:260,padding:30}));
+ card.append(renderSpatialSvg(createShaftBearingSpanSpatialView(system)));
 }
 for(let i=0;i<3;i++){
  const system=createGroundTruthSystem({sys:i===2?"US":"SI"});
@@ -128,7 +129,7 @@ for(const sys of ["SI","US"]){
  const heading=document.createElement("h2");heading.textContent="Straight bevel gear pitch cones · "+sys;
  const meta=document.createElement("div");meta.className="meta";meta.textContent="T1 = "+system.T_1+" · T2 = "+system.T_2+" · δ1 + δ2 = 90° · b = "+system.b.toFixed(2)+" "+system._u.b;
  card.append(heading,meta);root.append(card);
- card.append(renderSpatialModel(createBevelGearSpatialModel(system),{width:sceneWidth(),height:300,padding:34}));
+ card.append(renderSpatialSvg(createBevelGearSpatialView(system)));
 }
 for (const [title,model] of [
   ["Boiler process flow",createBoilerProcessSpatialModel(createBoilerSystem({sys:"SI"}))],
