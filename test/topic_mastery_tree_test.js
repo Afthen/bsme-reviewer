@@ -394,13 +394,17 @@ test("every taxonomy level is recursively sorted from lowest to highest mastery"
 test("Topic, category, and subject checkboxes update one selected-topic set", () => {
   withMockDocument(() => {
     const host = new MockElement();
-    let emitted = [];
+    let emitted = { topicIds: [], mcqIds: [] };
     const options = {
       manifest, topics, selectedTopicIds: [],
       getMastery: () => ({ score: 0, hasAttempts: false }),
-      onSelectionChange: ids => {
-        emitted = ids;
-        renderTopicMasteryTree(host, { ...options, selectedTopicIds: ids });
+      onSelectionChange: selection => {
+        emitted = selection;
+        renderTopicMasteryTree(host, {
+          ...options,
+          selectedTopicIds: selection.topicIds,
+          selectedMcqIds: selection.mcqIds
+        });
       }
     };
     renderTopicMasteryTree(host, options);
@@ -412,37 +416,95 @@ test("Topic, category, and subject checkboxes update one selected-topic set", ()
 
     checkboxFor(findNode(host, "topic", "Shaft Keys")).checked = true;
     checkboxFor(findNode(host, "topic", "Shaft Keys")).change();
-    assert.deepEqual(emitted, ["keys_shaft_keys"]);
+    assert.deepEqual(emitted.topicIds, ["keys_shaft_keys"]);
+    assert.deepEqual(emitted.mcqIds, []);
     assert.equal(checkboxFor(findNode(host, "category", "Keys")).indeterminate, true);
     assert.equal(checkboxFor(findNode(host, "subject", "Machine Design")).indeterminate, true);
 
     // Selecting the deepest category selects all topics below it, but not a sibling category.
     checkboxFor(findNode(host, "category", "Shaft Connections")).checked = true;
     checkboxFor(findNode(host, "category", "Shaft Connections")).change();
-    assert.deepEqual(emitted, ["keys_shaft_keys", "keys_woodruff"]);
+    assert.deepEqual(emitted.topicIds, ["keys_shaft_keys", "keys_woodruff"]);
+    assert.deepEqual(emitted.mcqIds, []);
     assert.equal(checkboxFor(findNode(host, "category", "Keys")).checked, true);
     assert.equal(checkboxFor(findNode(host, "topic", "Helical Coil Springs")).checked, false);
+  });
+});
+
+
+test("mixed curriculum parents select topic and MCQ bank leaves through one typed selection", () => {
+  withMockDocument(() => {
+    const host = new MockElement();
+    const mcqManifests = [{
+      id: "mcq_machine_design_keys",
+      title: "Machine Design Keys Review",
+      subject: "Machine Design",
+      categoryPath: ["Keys", "Shaft Connections"],
+      count: 12
+    }];
+    let emitted = { topicIds: [], mcqIds: [] };
+    const options = {
+      manifest: [manifest[0]],
+      topics: [topics[0]],
+      mcqManifests,
+      selectedTopicIds: [],
+      selectedMcqIds: [],
+      onSelectionChange: selection => {
+        emitted = selection;
+        renderTopicMasteryTree(host, {
+          ...options,
+          selectedTopicIds: selection.topicIds,
+          selectedMcqIds: selection.mcqIds
+        });
+      },
+      onAddMcqSet: () => { host.addClicked = true; }
+    };
+    renderTopicMasteryTree(host, options);
+    disclosureFor(findNode(host, "subject", "Machine Design")).click();
+    disclosureFor(findNode(host, "category", "Keys")).click();
+    const mixedParent = findNode(host, "category", "Shaft Connections");
+    const parentBox = checkboxFor(mixedParent);
+    assert.equal(parentBox.checked, false);
+    assert.equal(parentBox.indeterminate, false);
+
+    parentBox.checked = true;
+    parentBox.change();
+    assert.deepEqual(emitted.topicIds, ["keys_shaft_keys"]);
+    assert.deepEqual(emitted.mcqIds, ["mcq_machine_design_keys"]);
+    assert.equal(checkboxFor(findNode(host, "category", "Keys")).checked, true);
+
+    const bank = findNode(host, "mcq-set", "Machine Design Keys Review");
+    assert.ok(bank, "MCQ bank is a selectable leaf in the same tree");
+    assert.ok(checkboxFor(bank));
+    const add = host.querySelectorAll(".topic-mastery-add-mcq")[0];
+    assert.ok(add);
+    add.click();
+    assert.equal(host.addClicked, true);
   });
 });
 
 test("Select all and Clear act on the same tree selection model", () => {
   withMockDocument(() => {
     const host = new MockElement();
-    let emitted = [];
+    let emitted = { topicIds: [], mcqIds: [] };
     renderTopicMasteryTree(host, {
       manifest, topics, selectedTopicIds: [],
-      onSelectionChange: ids => {
-        emitted = ids;
+      onSelectionChange: selection => {
+        emitted = selection;
         renderTopicMasteryTree(host, {
-          manifest, topics, selectedTopicIds: ids
+          manifest, topics,
+          selectedTopicIds: selection.topicIds,
+          selectedMcqIds: selection.mcqIds
         });
       }
     });
     const buttons = host.querySelectorAll(".menu-mini-btn");
     buttons.find(button => button.textContent === "Select all").click();
-    assert.deepEqual(emitted, manifest.map(entry => entry.id));
+    assert.deepEqual(emitted.topicIds, manifest.map(entry => entry.id));
+    assert.deepEqual(emitted.mcqIds, []);
     buttons.find(button => button.textContent === "Clear").click();
-    assert.deepEqual(emitted, []);
+    assert.deepEqual(emitted.topicIds, []);
+    assert.deepEqual(emitted.mcqIds, []);
   });
 });
 
