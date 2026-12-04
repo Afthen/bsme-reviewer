@@ -32,6 +32,7 @@ class Element {
   setAttribute(name, value) { this.attributes[name] = value; }
   getAttribute(name) { return this.attributes[name] ?? null; }
   focus() { this.focused = true; }
+  click() { for (const callback of this.listeners.click || []) callback({ target: this }); }
   querySelectorAll(selector) {
     if (selector === '[role="tab"]') return this.children.filter(child => child.attributes.role === "tab");
     return [];
