@@ -227,6 +227,7 @@
       "answer": "$\\\\frac{G(s)}{1+G(s)H(s)}$",
       "explanation": "For the standard negative-feedback example, the forward transfer function is divided by 1+GH.",
       "sourcePage": [
+        6,
         7,
         8
       ],
@@ -307,6 +308,7 @@
       "answer": "The denominator of the closed-loop transfer function",
       "explanation": "The source says the denominator of the closed-loop transfer function determines the characteristic equation.",
       "sourcePage": [
+        6,
         7
       ],
       "image": {
@@ -326,6 +328,7 @@
       "answer": "$1+G(s)H(s)=0$",
       "explanation": "The source's characteristic-equation slide and example use 1+GH=0 for negative feedback.",
       "sourcePage": [
+        6,
         7,
         8
       ],
@@ -346,6 +349,7 @@
       "answer": "$G(s)H(s)$",
       "explanation": "The worked example lists GH as the open-loop transfer function.",
       "sourcePage": [
+        6,
         8
       ],
       "image": {
@@ -365,6 +369,7 @@
       "answer": "$G(s)$",
       "explanation": "The worked example labels G(s) as the feed-forward transfer function.",
       "sourcePage": [
+        6,
         8
       ],
       "image": {
@@ -693,6 +698,7 @@
       "answer": "$\\\\frac{G(s)}{1+G(s)}$",
       "explanation": "Setting H(s)=1 in the negative-feedback formula gives G/(1+G).",
       "sourcePage": [
+        6,
         8,
         13
       ],
@@ -732,6 +738,7 @@
       "answer": "$1+G(s)H(s)=0$",
       "explanation": "The example identifies the characteristic equation as 1+GH=0; the source then asks for closed-loop poles and zeros.",
       "sourcePage": [
+        6,
         7,
         8
       ],
