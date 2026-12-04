@@ -74,6 +74,8 @@ export function renderStudyLauncherView(root, {
 
   for (const activity of available) {
     const item = element("article", "study-launcher-item");
+    item.dataset.activityType = activity.id;
+    item.setAttribute("data-activity-type", activity.id);
     const copy = element("div", "study-launcher-copy");
     copy.append(
       element("h2", "study-launcher-item-title", activity.title),
