@@ -801,7 +801,7 @@ export function generateProblem(topic, getMastery = () => 0, options = {}) {
 
 function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   const systemOptions = options?.systemOptions ?? {};
-  let { title, varsDb, createSystem, createSpatialModel } = topic;
+  let { title, varsDb, createSystem, createSpatialModel, createSpatialView } = topic;
   let equations = topic.equations || [];
   let relations = topic.solverRelations || getSolverRelations(equations);
   if (typeof topic.instantiate === "function" &&
@@ -826,6 +826,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     relations = inst.solverRelations || getSolverRelations(equations);
     createSystem = inst.createSystem;
     createSpatialModel = inst.createSpatialModel || createSpatialModel;
+    createSpatialView = inst.createSpatialView || createSpatialView;
   }
 
   const targetMode = sampleSystemMode(options?.mode ?? null);
@@ -881,14 +882,32 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
 
   const visibleGoals = resolved.solution.filter(s => !s.isFaded).map(s => s.targetVar);
   const statement = buildProblemStatement(statementGivens, visibleGoals, resolved.S_display, varsDb, topic);
-  const spatialModel = typeof createSpatialModel === "function"
-    ? createSpatialModel(resolved.S_truth, varsDb)
-    : null;
+  if (typeof createSpatialView === "function" && typeof createSpatialModel === "function") {
+    throw new TypeError(`Topic [${topic.id}] must declare one authoritative spatial adapter, not both recursive-view and legacy-model adapters.`);
+  }
+  const spatialView = typeof createSpatialView === "function"
+    ? (() => {
+        const view = createSpatialView(resolved.S_truth, varsDb);
+        if (!view?.projection || !view?.layout || typeof view.title !== "string" || typeof view.description !== "string") {
+          throw new TypeError(`Topic [${topic.id}] returned an incomplete projection/layout spatial view.`);
+        }
+        return {
+          kind: "projection-layout",
+          projection: view.projection,
+          layout: view.layout,
+          title: view.title,
+          description: view.description,
+          caption: typeof view.caption === "string" ? view.caption : ""
+        };
+      })()
+    : typeof createSpatialModel === "function"
+      ? { kind: "legacy-model", model: createSpatialModel(resolved.S_truth, varsDb) }
+      : null;
 
   return {
     title: problemTitle,
     statement,
-    spatialModel,
+    spatialView,
     solution: resolved.solution,
     solutionSteps: resolved.solution,
     allSteps: resolved.allSteps,
