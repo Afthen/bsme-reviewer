@@ -57,7 +57,7 @@ test("explicit theme overrides system changes and cycles back to System", () => 
   const button = new FakeButton();
   const storage = createStorage();
   const mediaQuery = new FakeMediaQuery(false);
-  const controller = initializeThemeController({ root, button, storage, mediaQuery });
+  const controller = initializeThemeController({ root, button, storage, mediaQuery, iconFactory });
 
   button.click();
   assert.equal(controller.getMode(), "light");
@@ -86,6 +86,7 @@ test("saved Light or Dark override is restored on startup", () => {
   });
   assert.equal(controller.getMode(), "light");
   assert.equal(root.dataset.theme, "light");
+  assert.equal(button.children[0].name, "sun");
   controller.dispose();
 });
 
