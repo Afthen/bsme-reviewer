@@ -297,3 +297,13 @@ test("rejects cyclic non-JSON payloads and non-finite values", () => {
   nonFinite.definitions.find(definition => definition.id === "assembly").instances[0].transform.rotationRadians = Infinity;
   expectCode(() => validateSpatialComposition(nonFinite), "invalid-rotation");
 });
+
+
+test("keeps domain representations and domain-defined parameter types open", () => {
+  const model = fixture();
+  const assembly = model.definitions.find(definition => definition.id === "assembly");
+  assembly.domain.representation = "thermodynamic.plot/enthalpy-entropy";
+  assembly.parameters = [{ id: "projection", type: "plot.projection" }];
+  model.root.parameters = { projection: { horizontalAxis: "h", verticalAxis: "s" } };
+  assert.equal(validateSpatialComposition(model), true);
+});
