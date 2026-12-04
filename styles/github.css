@@ -15,6 +15,9 @@
   --fgColor-accent: var(--mastery-accent);
   --accent-emphasis: var(--mastery-accent);
   --accent-subtle: color-mix(in srgb, var(--mastery-accent) 12%, #ffffff);
+  --bgColor-accent-muted: var(--accent-subtle);
+  --control-borderColor-rest: var(--borderColor-default);
+  --focus-outlineColor: var(--mastery-accent);
   --success-fg: #1a7f37;
   --success-emphasis: #1f883d;
   --success-subtle: #dafbe1;
@@ -78,6 +81,9 @@
   --borderColor-muted: rgba(240, 246, 252, .10);
   --borderColor-emphasis: #6e7681;
   --accent-subtle: color-mix(in srgb, var(--mastery-accent) 18%, #0d1117);
+  --bgColor-accent-muted: var(--accent-subtle);
+  --control-borderColor-rest: var(--borderColor-default);
+  --focus-outlineColor: var(--mastery-accent);
   --success-fg: #3fb950;
   --success-emphasis: #238636;
   --success-subtle: rgba(46, 160, 67, .15);
