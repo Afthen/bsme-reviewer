@@ -6,6 +6,8 @@ import { createShaftBearingSpanSpatialModel } from "../src/topics/machine_design
 import { createShaftRigidityDeflectionSystem } from "../src/topics/machine_design/shafting/rigidity_deflection/system.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
+import { createBevelGearSpatialModel } from "../src/topics/machine_design/bevel_gears/diagram.js";
+import { createBevelGearSystem } from "../src/topics/machine_design/bevel_gears/system.js";
 import { createBoilerProcessSpatialModel } from "../src/topics/powerplant_design/steam_power_plants/boiler/diagram.js";
 import { createBoilerSystem } from "../src/topics/powerplant_design/steam_power_plants/boiler/system.js";
 import { createBraytonPlantSpatialModel } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/diagram.js";
@@ -124,10 +126,55 @@ test("randomized spur-gear pitch geometry remains tangent and dimensionally cohe
     const points=new Map(model.entities.filter(e=>e.type==="point").map(p=>[p.id,p]));
     const circles=new Map(model.entities.filter(e=>e.type==="circle").map(e=>[e.id,e]));
     const r1=circles.get("pitch-circle-1").radius,r2=circles.get("pitch-circle-2").radius;
+    const expectedR1=convertUnitValue(system.D_P1,system._u.D_P1,"mm",DIMENSIONS.LENGTH)/2;
+    const expectedR2=convertUnitValue(system.D_P2,system._u.D_P2,"mm",DIMENSIONS.LENGTH)/2;
+    assert.ok(Math.abs(r1-expectedR1)<1e-7,"pitch-circle 1 radius equals the independently converted pitch diameter / 2");
+    assert.ok(Math.abs(r2-expectedR2)<1e-7,"pitch-circle 2 radius equals the independently converted pitch diameter / 2");
     const centerDistance=Math.hypot(points.get("center-2").x-points.get("center-1").x,points.get("center-2").y-points.get("center-1").y);
     assert.ok(Math.abs(centerDistance-r1-r2)<1e-6);
     assert.ok(Math.abs(points.get("pitch-point").x-r1)<1e-6);
     assert.ok(Math.abs(points.get("center-2").x-points.get("pitch-point").x-r2)<1e-6);
+  }
+});
+
+test("straight bevel-gear axial section independently preserves both pitch cones and their shared rolling generator in SI and US",()=>{
+  for(const mode of ["SI","US"])for(const seed of [1,2,7,42,2026]){
+    const system=withSeededRandom(seed,()=>createBevelGearSystem({sys:mode}));
+    const model=createBevelGearSpatialModel(system);
+    const points=new Map(model.entities.filter(entity=>entity.type==="point").map(point=>[point.id,point]));
+    const lengthMm=key=>convertUnitValue(system[key],system._u[key],"mm",DIMENSIONS.LENGTH);
+    const D1=lengthMm("D_P1"),D2=lengthMm("D_P2"),R=lengthMm("R"),b=lengthMm("b");
+    const delta1=system.delta1*Math.PI/180,delta2=system.delta2*Math.PI/180;
+    const referenceR1=D1/(2*Math.sin(delta1)),referenceR2=D2/(2*Math.sin(delta2));
+    const inner=R-b;
+    const near=(actual,expected,message)=>assert.ok(Math.abs(actual-expected)<1e-7,message+" (actual "+actual+", expected "+expected+")");
+    near(R,referenceR1,"cone distance from pinion pitch diameter");
+    near(R,referenceR2,"cone distance from gear pitch diameter");
+    near(delta1+delta2,Math.PI/2,"right-angle shaft pitch-cone angle sum");
+    assert.ok(b<=R/3+1e-7,"face width remains within the documented R/3 bound");
+    near(points.get("outer-pitch").x,R*Math.cos(delta1),"outer pinion-generator x");
+    near(points.get("outer-pitch").y,R*Math.sin(delta1),"outer pinion-generator y");
+    near(points.get("outer-gear-check").x,R*Math.sin(delta2),"outer gear-generator x");
+    near(points.get("outer-gear-check").y,R*Math.cos(delta2),"outer gear-generator y");
+    near(points.get("inner-pitch").x,inner*Math.cos(delta1),"inner pinion-generator x");
+    near(points.get("inner-pitch").y,inner*Math.sin(delta1),"inner pinion-generator y");
+    near(points.get("inner-gear-check").x,inner*Math.sin(delta2),"inner gear-generator x");
+    near(points.get("inner-gear-check").y,inner*Math.cos(delta2),"inner gear-generator y");
+    const outerPinion=points.get("outer-pitch"),outerGear=points.get("outer-gear-check");
+    const innerPinion=points.get("inner-pitch"),innerGear=points.get("inner-gear-check");
+    near(Math.hypot(outerPinion.x,outerPinion.y),R,"outer pinion cone generator length");
+    near(Math.hypot(outerGear.x,outerGear.y),R,"outer gear cone generator length");
+    near(Math.hypot(outerPinion.x-outerGear.x,outerPinion.y-outerGear.y),0,"common outer rolling-generator endpoint");
+    near(Math.hypot(innerPinion.x-innerGear.x,innerPinion.y-innerGear.y),0,"common inner rolling-generator endpoint");
+    near(Math.hypot(outerPinion.x-innerPinion.x,outerPinion.y-innerPinion.y),b,"physical face width");
+    const pinionAxis=points.get("pinion-axis-end"),gearAxis=points.get("gear-axis-end");
+    near(pinionAxis.y,0,"pinion shaft centerline is horizontal");
+    near(gearAxis.x,0,"gear shaft centerline is vertical");
+    near(pinionAxis.x*gearAxis.x+pinionAxis.y*gearAxis.y,0,"perpendicular shaft centerline dot product");
+    assert.ok(model.constraints.some(c=>c.type==="coincident"&&c.a==="outer-pitch"&&c.b==="outer-gear-check"));
+    assert.ok(model.constraints.some(c=>c.type==="coincident"&&c.a==="inner-pitch"&&c.b==="inner-gear-check"));
+    assert.ok(model.constraints.some(c=>c.type==="perpendicular"&&c.a==="apex"&&c.b==="pinion-axis-end"&&c.c==="apex"&&c.d==="gear-axis-end"));
+    assert.equal(model.constraints.length,8);
   }
 });
 
