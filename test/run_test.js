@@ -755,13 +755,13 @@ describe("Regression: Cognitive Fading & Recall Mode Real Mastery Contract", () 
 // 11. FRONTEND UI MODULE INTEGRITY SMOKE TESTS
 // ============================================================================
 describe("Frontend UI Module & Import Integrity Smoke Tests", () => {
-  test("Sidebar shell and MCQ mastery expose their owned interfaces", async () => {
+  test("Sidebar shell and unified curriculum tree expose their owned interfaces", async () => {
     const shell = await import("../src/ui/sidebar_view.js");
-    const mcq = await import("../src/ui/mcq_mastery_sidebar.js");
+    const curriculum = await import("../src/ui/topic_mastery_tree.js");
     assert.equal(typeof shell.initSidebarView, "function");
     assert.equal(typeof shell.openSidebar, "function");
-    assert.equal(typeof mcq.updateMcqMasterySidebar, "function");
-    assert.equal(typeof mcq.renderMcqMasteryBars, "function");
+    assert.equal(typeof curriculum.buildTopicMasteryTree, "function");
+    assert.equal(typeof curriculum.renderTopicMasteryTree, "function");
   });
 
   test("Verify src/ui/carousel_view.js integrity and exports", async () => {
