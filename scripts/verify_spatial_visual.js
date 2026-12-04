@@ -147,6 +147,7 @@ try{
         schematicEdges:schematic?.querySelectorAll("polyline.spatial-svg-edge").length||0,
         routedArrowheads:schematic?[...schematic.querySelectorAll("polyline.spatial-svg-edge")].filter(edge=>edge.hasAttribute("marker-end")).length:0,
         diagnostics:figures.map(figure=>Number(figure.dataset.spatialDiagnostics)),
+        diagnosticDetails:window.spatialRenderDiagnostics,
         accessible,
         overlapping,
         horizontalOverflow:document.documentElement.scrollWidth>innerWidth,
