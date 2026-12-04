@@ -106,14 +106,18 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       cardRadius: card ? getComputedStyle(card).borderRadius : null,
       buttonRadius: primaryButton ? getComputedStyle(primaryButton).borderRadius : null,
       themeToggleFontSize: themeButton ? getComputedStyle(themeButton).fontSize : null,
-      themeToggleGlyph: themeButton ? getComputedStyle(themeButton, "::before").content : null,
+      themeToggleIconWidth: themeButton ? getComputedStyle(themeButton, "::before").width : null,
+      themeToggleIconRadius: themeButton ? getComputedStyle(themeButton, "::before").borderRadius : null,
       modeChipCount: modeChips.length,
       modeGroupDisplay: modeGroup ? getComputedStyle(modeGroup).display : null,
       modeGroupWrap: modeGroup ? getComputedStyle(modeGroup).flexWrap : null,
       modeChipRadius: modeChips[0] ? getComputedStyle(modeChips[0]).borderRadius : null,
       modeSwitchCount: modeChips.filter(chip => chip.getAttribute("role") === "switch").length,
       selectedModeCount: selectedChips.length,
-      selectedModeCheckmark: selectedChip ? getComputedStyle(selectedChip, "::after").content : null,
+      selectedModeCheckmark: selectedChip ? {
+        borderLeftWidth: getComputedStyle(selectedChip, "::after").borderLeftWidth,
+        borderBottomWidth: getComputedStyle(selectedChip, "::after").borderBottomWidth
+      } : null,
       hasLegacySessionBuilder: Boolean(document.querySelector("#study-session-setup, .study-session-setup, .study-setup-title, .study-rounds-select")) ||
         document.body.textContent.includes("Build your study session"),
       sidebarPosition: sidebar ? getComputedStyle(sidebar).position : null,
@@ -133,7 +137,7 @@ async function assertPlatformStyles(page, viewport, label, errors) {
   if (result.headerBackground !== "rgb(37, 41, 46)" || result.headerMaterial !== "none") {
     throw new Error(`${label}: GitHub global header treatment missing: ${JSON.stringify(result)}`);
   }
-  if (result.themeToggleFontSize !== "0px" || !String(result.themeToggleGlyph).includes("◐")) {
+  if (result.themeToggleFontSize !== "0px" || result.themeToggleIconWidth !== "14px" || result.themeToggleIconRadius !== "50%") {
     throw new Error(`${label}: compact accessible appearance utility missing: ${JSON.stringify(result)}`);
   }
   if (!result.cardRadius || Number.parseFloat(result.cardRadius) > 8 ||
