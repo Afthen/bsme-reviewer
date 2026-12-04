@@ -7,6 +7,7 @@
  */
 
 const ID = value => typeof value === "string" && value.trim().length > 0;
+const compareId = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 
 export class SpatialLayoutError extends TypeError {
   constructor(code, path, message) {
@@ -192,7 +193,7 @@ function selectStrategy(projection, strategies, strategyId, requiredFeatures) {
       : "No supplied strategy supports this projection and its required capabilities");
   }
   if (matches.length > 1) {
-    fail("ambiguous-strategy", "strategies", `Multiple strategies match: ${matches.map(item => item.id).sort().join(", ")}`);
+    fail("ambiguous-strategy", "strategies", `Multiple strategies match: ${matches.map(item => item.id).sort(compareId).join(", ")}`);
   }
   return matches[0];
 }
@@ -343,7 +344,7 @@ export function createHierarchicalDagStrategy() {
         outgoing.get(edge.from).push(edge.to);
         indegree.set(edge.to, indegree.get(edge.to) + 1);
       }
-      for (const targets of outgoing.values()) targets.sort((a, b) => a.localeCompare(b));
+      for (const targets of outgoing.values()) targets.sort(compareId);
       const queue = [];
       nodes.filter(node => indegree.get(node.id) === 0).forEach(node => heapPush(queue, node.id));
       const layer = new Map(nodes.map(node => [node.id, 0]));
@@ -415,7 +416,7 @@ function heapPush(heap, value) {
   let index = heap.length - 1;
   while (index > 0) {
     const parent = Math.floor((index - 1) / 2);
-    if (heap[parent].localeCompare(heap[index]) <= 0) break;
+    if (compareId(heap[parent], heap[index]) <= 0) break;
     [heap[parent], heap[index]] = [heap[index], heap[parent]];
     index = parent;
   }
@@ -432,8 +433,8 @@ function heapPop(heap) {
       const left = index * 2 + 1;
       const right = left + 1;
       let smallest = index;
-      if (left < heap.length && heap[left].localeCompare(heap[smallest]) < 0) smallest = left;
-      if (right < heap.length && heap[right].localeCompare(heap[smallest]) < 0) smallest = right;
+      if (left < heap.length && compareId(heap[left], heap[smallest]) < 0) smallest = left;
+      if (right < heap.length && compareId(heap[right], heap[smallest]) < 0) smallest = right;
       if (smallest === index) break;
       [heap[index], heap[smallest]] = [heap[smallest], heap[index]];
       index = smallest;
