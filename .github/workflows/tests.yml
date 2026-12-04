@@ -91,7 +91,7 @@ jobs:
               src/core/study_preferences.js|src/core/study_session.js|src/core/study_activity_recipe.js|src/ui/study_launcher_view.js|src/ui/study_activity_selector.js|test/study_preferences_test.js|test/study_launcher_view_test.js|test/study_activity_selector_test.js|test/study_activity_recipe_test.js|test/study_session_test.js)
                 selected["test/study_preferences_test.js"]=1
                 selected["test/study_launcher_view_test.js"]=1
-                selected["test/ios_platform_contract_test.js"]=1
+                selected["test/github_platform_contract_test.js"]=1
                 selected["test/theme_controller_test.js"]=1
                 selected["test/study_activity_selector_test.js"]=1
                 selected["test/study_activity_recipe_test.js"]=1
@@ -101,7 +101,9 @@ jobs:
               src/ui/sidebar_view.js|index.html|app.js|styles/*)
                 selected["test/sidebar_view_test.js"]=1
                 selected["test/topic_mastery_tree_test.js"]=1
-                selected["test/architecture_invariants_test.js"]=1 ;;
+                selected["test/architecture_invariants_test.js"]=1
+                selected["test/github_platform_contract_test.js"]=1
+                selected["test/theme_controller_test.js"]=1 ;;
               src/vendor/iapws-if97/**|src/core/steam_properties/*)
                 selected["test/steam_properties_test.js"]=1
                 selected["test/powerplant_design_topics_test.js"]=1 ;;
