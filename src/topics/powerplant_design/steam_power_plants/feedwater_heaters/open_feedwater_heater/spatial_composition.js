@@ -29,6 +29,14 @@ function normalize(value, fromUnit, toUnit, dimension, path) {
   return result;
 }
 
+function deepFreeze(value) {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.values(value).forEach(deepFreeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
 function port(id, direction, entityId) {
   return {
     id,
@@ -291,5 +299,5 @@ export function createOpenFeedwaterRecursiveSpatialView(system, { configuration 
     requiredFeatures: ["directed-acyclic-graph", "orthogonal-routing", "routes-every-edge"],
     configuration
   });
-  return Object.freeze({ composition, resolvedComposition, projection, layout, oracle });
+  return deepFreeze({ composition, resolvedComposition, projection, layout, oracle });
 }
