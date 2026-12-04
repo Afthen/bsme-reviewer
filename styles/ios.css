@@ -430,38 +430,6 @@ input[type="range"] { accent-color: var(--ios-blue); }
   border-radius: 11px;
 }
 
-/* Study mode selection as iOS selectable list controls. */
-#study-activity-selector { margin-top: 8px; }
-#study-activity-selector .study-topic-tags {
-  gap: 7px;
-}
-.study-topic-tag {
-  min-height: 40px;
-  padding: 8px 11px;
-  border: 1px solid var(--ios-separator);
-  border-radius: 11px;
-  background: var(--ios-surface);
-  color: var(--ios-label);
-  font-size: 13px;
-  font-weight: 550;
-}
-.study-topic-tag:hover { background: var(--ios-fill-tertiary); }
-.study-topic-tag.is-selected {
-  border-color: var(--ios-blue);
-  background: var(--ios-accent, var(--accent-surface));
-  color: var(--ios-blue);
-}
-.study-preset-card {
-  min-height: 90px;
-  padding: 16px;
-  border-radius: 13px;
-  text-align: left;
-}
-.study-preset-card.is-selected {
-  border-color: var(--ios-blue);
-  background: var(--ios-accent, var(--accent-surface));
-  box-shadow: inset 0 0 0 1px var(--ios-blue);
-}
 .study-session-bar {
   padding: 12px 15px;
   border-radius: 13px;
@@ -936,49 +904,6 @@ dialog {
   --ios-accent: color-mix(in srgb, var(--mastery-accent) 18%, transparent);
 }
 
-/* Study mode choices use the grouped iOS Settings-list pattern. */
-#study-activity-selector .study-topic-tags {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  overflow: hidden;
-  border: 1px solid var(--ios-separator);
-  border-radius: 13px;
-  background: var(--ios-surface);
-}
-#study-activity-selector .study-topic-tag {
-  display: flex;
-  width: 100%;
-  min-height: 48px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 11px 13px;
-  border: 0;
-  border-bottom: 1px solid var(--ios-separator);
-  border-radius: 0;
-  background: transparent;
-  color: var(--ios-label);
-  font-size: 14px;
-  font-weight: 500;
-  text-align: left;
-  white-space: nowrap;
-}
-#study-activity-selector .study-topic-tag:last-child { border-bottom: 0; }
-#study-activity-selector .study-topic-tag:hover { background: var(--ios-fill-tertiary); }
-#study-activity-selector .study-topic-tag.is-selected {
-  border-color: var(--ios-separator);
-  background: var(--ios-surface);
-  color: var(--ios-label);
-  box-shadow: none;
-}
-#study-activity-selector .study-topic-tag.is-selected::after {
-  content: "✓";
-  flex: none;
-  margin-left: 12px;
-  color: var(--ios-blue);
-  font-size: 18px;
-  font-weight: 700;
-}
 .study-topic-tag-actions {
   display: flex;
   justify-content: flex-end;
@@ -1028,18 +953,25 @@ dialog {
 .study-launcher-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--ios-separator);
+  border-radius: 13px;
+  background: var(--ios-surface);
 }
 .study-launcher-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  padding: 16px;
-  border: 1px solid var(--ios-separator);
-  border-radius: 13px;
-  background: var(--ios-surface);
+  min-height: 76px;
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--ios-separator);
+  border-radius: 0;
+  background: transparent;
 }
+.study-launcher-item:last-child { border-bottom: 0; }
 .study-launcher-item-title {
   margin: 0 0 4px;
   color: var(--ios-label);
@@ -1054,20 +986,22 @@ dialog {
   line-height: 1.4;
 }
 .study-launcher-start {
-  min-width: 74px;
-  min-height: 36px;
-  padding: 7px 16px;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 8px 10px;
   border: 0;
-  border-radius: 18px;
-  background: var(--mastery-accent);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 650;
-  transition: filter 120ms ease, transform 120ms ease;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mastery-accent);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 120ms ease, opacity 120ms ease;
 }
-.study-launcher-start:active:not(:disabled) { transform: scale(.96); }
+.study-launcher-start::after { content: "›"; padding-left: 5px; font-size: 20px; vertical-align: -1px; }
+.study-launcher-start:hover:not(:disabled),
+.study-launcher-start:active:not(:disabled) { background: var(--ios-fill-tertiary); }
 .study-launcher-start:disabled {
-  background: var(--ios-fill);
+  background: transparent;
   color: var(--ios-tertiary-label);
 }
 .study-launcher-requirement, .study-launcher-empty {
@@ -1077,11 +1011,27 @@ dialog {
   font-size: 12px;
 }
 .study-launcher-empty {
-  padding: 18px 16px;
-  border: 1px solid var(--ios-separator);
-  border-radius: 13px;
-  background: var(--ios-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 12px;
+  color: var(--ios-secondary-label);
+  text-align: center;
 }
+.study-launcher-empty p { margin: 0; }
+.study-launcher-empty-action {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mastery-accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+.study-launcher-empty-action:hover,
+.study-launcher-empty-action:active { background: var(--ios-fill-tertiary); }
 @media (max-width: 600px) {
   .study-launcher { padding-top: 4px; }
   .study-launcher-item { padding: 14px; }
@@ -1132,16 +1082,23 @@ dialog {
   flex: none;
 }
 
-/* iOS-native toggle geometry for independently selectable Study Modes. */
+/* Study Modes use the compact grouped multi-select treatment from the user's reference. */
 #study-activity-selector .study-topic-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
   border: 1px solid var(--ios-separator);
   border-radius: 13px;
   background: var(--ios-surface);
 }
 #study-activity-selector .study-topic-tag {
-  position: relative;
-  min-height: 54px;
-  padding: 12px 78px 12px 14px;
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
   border: 0;
   border-bottom: 1px solid var(--ios-separator);
   border-radius: 0;
@@ -1149,48 +1106,28 @@ dialog {
   color: var(--ios-label);
   font-size: 15px;
   font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
 }
 #study-activity-selector .study-topic-tag:last-child { border-bottom: 0; }
 #study-activity-selector .study-topic-tag:hover { background: var(--ios-fill-tertiary); }
-#study-activity-selector .study-topic-tag::after {
-  content: "";
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  width: 51px;
-  height: 31px;
-  border-radius: 999px;
-  background: var(--ios-fill);
-  transform: translateY(-50%);
-  transition: background-color 160ms ease;
-}
-#study-activity-selector .study-topic-tag::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  right: 36px;
-  top: 50%;
-  width: 27px;
-  height: 27px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0,0,0,.18);
-  transform: translateY(-50%);
-  transition: transform 160ms cubic-bezier(.2,.8,.2,1);
-}
 #study-activity-selector .study-topic-tag.is-selected {
-  border-color: var(--ios-separator);
-  background: transparent;
+  background: var(--ios-accent);
   color: var(--ios-label);
 }
 #study-activity-selector .study-topic-tag.is-selected::after {
-  content: "";
-  background: var(--mastery-accent);
-  color: transparent;
-  font-size: 0;
+  content: "✓";
+  flex: none;
+  margin-left: 12px;
+  color: var(--mastery-accent);
+  font-size: 18px;
+  font-weight: 700;
 }
-#study-activity-selector .study-topic-tag.is-selected::before {
-  transform: translate(20px, -50%);
+#study-activity-selector .study-topic-tag:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--mastery-accent);
+  outline-offset: -3px;
 }
 .topic-mastery-remove {
   min-height: 28px;
