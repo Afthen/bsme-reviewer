@@ -88,7 +88,15 @@ const layout = {
   gap: 12,
   padding: 12
 };
-const limits = { maxEntriesPerPage: 2, maxDimension: 1000, maxArea: 300000 };
+const limits = {
+  maxEntriesPerPage: 2,
+  maxDimension: 1000,
+  maxArea: 300000,
+  maxSourceElements: 1000,
+  maxSourceDepth: 128,
+  maxMetadataChars: 10000,
+  maxSourceTextChars: 20000
+};
 const entry = (id, options = {}) => ({
   id,
   title: `Diagram ${id}`,
@@ -188,7 +196,12 @@ test("atlas partitions by explicit entry, dimension, and area budgets without tr
   const constrained = {
     columns: 2, cellWidth: 300, cellHeight: 200, titleHeight: 32, titleFontSize: 14, gap: 12, padding: 12
   };
-  const smallBudget = { maxEntriesPerPage: 99, maxDimension: 450, maxArea: 140000 };
+  const smallBudget = {
+    ...limits,
+    maxEntriesPerPage: 99,
+    maxDimension: 450,
+    maxArea: 140000
+  };
   const result = composeSpatialSvgAtlas({
     atlasId: "partitioned",
     diagrams: [entry("a"), entry("b"), entry("c"), entry("d"), entry("e")],
@@ -218,7 +231,7 @@ test("atlas rejects empty inputs, non-finite metadata, and an impossible one-cel
     diagrams: [entry("too-large")],
     document,
     layout: { ...layout, cellWidth: 900 },
-    limits: { maxEntriesPerPage: 1, maxDimension: 500, maxArea: 300000 }
+    limits: { ...limits, maxEntriesPerPage: 1, maxDimension: 500, maxArea: 300000 }
   }), error => error.code === "resource-budget-exceeded");
 });
 
@@ -237,4 +250,61 @@ test("atlas wraps long headings within each cell without clipping the source SVG
   assert.equal(heading.getAttribute("aria-label"), longTitle);
   const source = elements.find(node => node.localName === "svg" && node.getAttribute("data-spatial-atlas-source") === "heater");
   assert.equal(source.getAttribute("viewBox"), "0 0 100 50");
+});
+
+
+test("atlas enforces iterative source depth, element, text, and metadata budgets", () => {
+  const deeplyNested = entry("deep");
+  let parent = deeplyNested.svg;
+  for (let index = 0; index < 40; index++) {
+    const child = new FakeElement("g");
+    parent.append(child);
+    parent = child;
+  }
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "deep", diagrams: [deeplyNested], document, layout,
+    limits: { ...limits, maxSourceDepth: 16 }
+  }), error => error.code === "source-depth-budget-exceeded");
+
+  const broad = entry("broad");
+  for (let index = 0; index < 100; index++) broad.svg.append(new FakeElement("g"));
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "broad", diagrams: [broad], document, layout,
+    limits: { ...limits, maxSourceElements: 16 }
+  }), error => error.code === "source-element-budget-exceeded");
+
+  const largeMetadata = entry("metadata");
+  largeMetadata.metadata.note = "x".repeat(200);
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "metadata", diagrams: [largeMetadata], document, layout,
+    limits: { ...limits, maxMetadataChars: 100 }
+  }), error => error.code === "metadata-budget-exceeded");
+
+  const largeText = entry("text");
+  const textNode = new FakeElement("text");
+  textNode.textContent = "x".repeat(200);
+  largeText.svg.append(textNode);
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "text", diagrams: [largeText], document, layout,
+    limits: { ...limits, maxSourceTextChars: 100 }
+  }), error => error.code === "source-text-budget-exceeded");
+});
+
+test("atlas preserves extreme source aspect ratios and treats hostile titles as text", () => {
+  const hostileTitle = '</text><script>alert("not markup")</script>';
+  const extreme = entry("extreme", { viewBox: "0 0 1000000 1" });
+  const result = composeSpatialSvgAtlas({
+    atlasId: "extreme", diagrams: [{ ...extreme, title: hostileTitle }],
+    document, layout: { ...layout, columns: 1 },
+    limits
+  });
+  const elements = allElements(result.pages[0].svg);
+  const heading = elements.find(node => node.localName === "text" && node.getAttribute("class") === "spatial-atlas-title");
+  const serializedText = heading.children.map(node => node.textContent).join("");
+  assert.equal(serializedText, hostileTitle);
+  assert.equal(elements.some(node => node.localName === "script"), false);
+  const nested = elements.find(node => node.localName === "svg" && node.getAttribute("data-spatial-atlas-source") === "extreme");
+  assert.equal(nested.getAttribute("viewBox"), "0 0 1000000 1");
+  assert.equal(nested.getAttribute("preserveAspectRatio"), "xMidYMid meet");
+  assert.deepEqual(result.manifest.pages[0].entries[0].sourceViewBox, { x: 0, y: 0, width: 1000000, height: 1 });
 });

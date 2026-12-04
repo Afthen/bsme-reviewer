@@ -78,13 +78,23 @@ function viewBoxOf(svg, path) {
   return { x: values[0], y: values[1], width: values[2], height: values[3] };
 }
 
-function descendants(root) {
+function descendants(root, limits, path) {
   const nodes = [];
-  const visit = node => {
-    nodes.push(node);
-    for (const child of Array.from(node.children ?? [])) visit(child);
-  };
-  visit(root);
+  const stack = [{ node: root, depth: 0 }];
+  while (stack.length) {
+    const current = stack.pop();
+    if (current.depth > limits.maxSourceDepth) {
+      fail("source-depth-budget-exceeded", path, `Source nesting exceeds maxSourceDepth [${limits.maxSourceDepth}]`);
+    }
+    nodes.push(current.node);
+    if (nodes.length > limits.maxSourceElements) {
+      fail("source-element-budget-exceeded", path, `Source element count exceeds maxSourceElements [${limits.maxSourceElements}]`);
+    }
+    const children = Array.from(current.node.children ?? []);
+    for (let index = children.length - 1; index >= 0; index--) {
+      stack.push({ node: children[index], depth: current.depth + 1 });
+    }
+  }
   return nodes;
 }
 
@@ -95,7 +105,7 @@ function attributesOf(node) {
   return Array.from(node.attributes ?? []).map(attribute => [attribute.name, attribute.value]);
 }
 
-function safeMetadata(value, path) {
+function safeMetadata(value, path, maxChars) {
   if (value === undefined) return null;
   const seen = new Set();
   const inspect = (item, itemPath) => {
@@ -116,19 +126,27 @@ function safeMetadata(value, path) {
     seen.delete(item);
   };
   inspect(value, path);
-  return JSON.parse(JSON.stringify(value));
+  let encoded;
+  try { encoded = JSON.stringify(value); } catch {
+    fail("invalid-metadata", path, "Metadata must serialize as JSON");
+  }
+  if (encoded.length > maxChars) {
+    fail("metadata-budget-exceeded", path, `Metadata exceeds maxMetadataChars [${maxChars}]`);
+  }
+  return JSON.parse(encoded);
 }
 
 function encodeId(value) {
   return Array.from(String(value), char => char.codePointAt(0).toString(16)).join("-");
 }
 
-function validateAndNamespace(svg, prefix, path) {
+function validateAndNamespace(svg, prefix, path, limits) {
   if (!svg || (svg.localName ?? svg.tagName)?.toLowerCase() !== "svg") {
     fail("invalid-source-svg", path, "Each source must be an SVG root element");
   }
   const viewBox = viewBoxOf(svg, path);
-  const nodes = descendants(svg);
+  const nodes = descendants(svg, limits, path);
+  let sourceTextChars = 0;
   const ids = new Set();
   const references = [];
   let titleCount = 0;
@@ -154,6 +172,11 @@ function validateAndNamespace(svg, prefix, path) {
     for (const [attribute, rawValue] of attributesOf(node)) {
       const lower = attribute.toLowerCase();
       const value = String(rawValue ?? "");
+      sourceTextChars += value.length;
+      if (["title", "desc", "text", "tspan"].includes(name)) sourceTextChars += String(node.textContent ?? "").length;
+      if (sourceTextChars > limits.maxSourceTextChars) {
+        fail("source-text-budget-exceeded", path, `Source attribute/text content exceeds maxSourceTextChars [${limits.maxSourceTextChars}]`);
+      }
       if (lower.startsWith("on")) fail("event-handler", `${path}.nodes[${index}].${attribute}`, "Event-handler attributes are forbidden");
       if (lower === "xml:base") fail("external-base", `${path}.nodes[${index}].${attribute}`, "xml:base is not supported");
       if (lower === "id") {
@@ -200,7 +223,7 @@ function validateAndNamespace(svg, prefix, path) {
   }
 
   const clone = svg.cloneNode(true);
-  const clonedNodes = descendants(clone);
+  const clonedNodes = descendants(clone, limits, path);
   const idMap = new Map([...ids].map(id => [id, `${prefix}${encodeId(id)}`]));
   for (const node of clonedNodes) {
     for (const [attribute, rawValue] of attributesOf(node)) {
@@ -227,7 +250,7 @@ function validateAndNamespace(svg, prefix, path) {
       }
     }
   }
-  return { clone, viewBox, elementCount: nodes.length, idCount: ids.size };
+  return { clone, viewBox, elementCount: nodes.length, idCount: ids.size, textChars: sourceTextChars };
 }
 
 function atlasCapacity(layout, limits) {
@@ -284,10 +307,16 @@ export function composeSpatialSvgAtlas({ atlasId, diagrams, document: documentRe
   const normalizedLimits = {
     maxEntriesPerPage: limits.maxEntriesPerPage,
     maxDimension: requirePositive(limits.maxDimension, "limits.maxDimension"),
-    maxArea: requirePositive(limits.maxArea, "limits.maxArea")
+    maxArea: requirePositive(limits.maxArea, "limits.maxArea"),
+    maxSourceElements: limits.maxSourceElements,
+    maxSourceDepth: limits.maxSourceDepth,
+    maxMetadataChars: limits.maxMetadataChars,
+    maxSourceTextChars: limits.maxSourceTextChars
   };
-  if (!Number.isInteger(normalizedLimits.maxEntriesPerPage) || normalizedLimits.maxEntriesPerPage < 1) {
-    fail("invalid-budget", "limits.maxEntriesPerPage", "Maximum entries per page must be a positive integer");
+  for (const key of ["maxEntriesPerPage", "maxSourceElements", "maxSourceDepth", "maxMetadataChars", "maxSourceTextChars"]) {
+    if (!Number.isInteger(normalizedLimits[key]) || normalizedLimits[key] < 1) {
+      fail("invalid-budget", `limits.${key}`, `${key} must be a positive integer`);
+    }
   }
   const capacity = atlasCapacity(normalizedLayout, normalizedLimits);
   const seen = new Set();
@@ -302,7 +331,7 @@ export function composeSpatialSvgAtlas({ atlasId, diagrams, document: documentRe
     if (!finite(order)) fail("invalid-order", `${path}.order`, "Diagram order must be finite");
     return {
       id, title, order,
-      metadata: safeMetadata(diagram.metadata, `${path}.metadata`),
+      metadata: safeMetadata(diagram.metadata, `${path}.metadata`, normalizedLimits.maxMetadataChars),
       svg: diagram.svg
     };
   }).sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
@@ -372,7 +401,7 @@ export function composeSpatialSvgAtlas({ atlasId, diagrams, document: documentRe
         heading.append(tspan);
       }
       const prefix = `${pagePrefix}diagram-${encodeId(entry.id)}-`;
-      const validated = validateAndNamespace(entry.svg, prefix, `diagrams[${entry.id}].svg`);
+      const validated = validateAndNamespace(entry.svg, prefix, `diagrams[${entry.id}].svg`, normalizedLimits);
       const viewport = validated.clone;
       viewport.setAttribute("x", String(x + normalizedLayout.padding / 2));
       viewport.setAttribute("y", String(y + normalizedLayout.titleHeight));
@@ -396,6 +425,7 @@ export function composeSpatialSvgAtlas({ atlasId, diagrams, document: documentRe
         },
         sourceElementCount: validated.elementCount,
         sourceIdCount: validated.idCount,
+        sourceTextChars: validated.textChars,
         svgIdPrefix: prefix,
         metadata: entry.metadata
       });
