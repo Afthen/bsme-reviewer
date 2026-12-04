@@ -91,6 +91,7 @@ const availableTestFiles = [
   "test/spatial_vertical_slices_test.js",
   "test/spatial_svg_renderer_test.js",
   "test/spatial_svg_atlas_test.js",
+  "test/spatial_extension_proof_test.js",
   "test/mcq_mastery_storage_test.js",
   "test/unit_conversion_flags_test.js",
   "test/merged_branch_cleanup_test.js"

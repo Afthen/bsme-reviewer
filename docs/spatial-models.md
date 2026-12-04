@@ -160,3 +160,8 @@ The current adversarial regression set attacks these failure classes:
 - Text-width estimation is an approximation. Browser-level overlap and clipping checks cover selected CJK, Arabic, and Latin samples, not every script, font fallback, or shaping engine.
 - The viewport suite is representative rather than exhaustive. It does not cover every browser, device-pixel ratio, zoom level, or operating-system font configuration.
 - Arithmetic beyond the finite floating-point envelope is rejected explicitly; arbitrary-precision geometry is not supported.
+
+
+## SVG-native evidence and extension boundary
+
+The [SVG evidence atlas](spatial-svg-atlas.md) composes completed renderer outputs only; it preserves source viewBoxes and identities and does not become an engineering model. The [Spatial Extension Guide](spatial-extension-guide.md) records the minimal extension workflow and the executable open-belt-drive example. The example's belt length is an approximate pitch-length relation and its drawing intentionally omits belt wrap/contact geometry; it does not establish a general belt-contact solver.
