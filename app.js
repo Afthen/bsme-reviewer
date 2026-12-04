@@ -758,12 +758,6 @@ function renderMcqEmptyPrompt() {
 
 async function refreshMcqMode() {
   const sets = await getSelectedMcqSets();
-  for (const s of sets) {
-    const leaf = document.querySelector(`.topic-leaf[data-mcq-id="${s.id}"] .topic-leaf-title`);
-    if (leaf) {
-      leaf.textContent = `${s.title} (${qCount})`;
-    }
-  }
   const view = document.getElementById("view-mcq");
   if (!view) return;
   if (sets.length === 0) {
