@@ -6,8 +6,6 @@
  * domain constraints or choose a layout strategy.
  */
 
-const REPRESENTATIONS = new Set(["physical-geometry", "schematic-topology", "abstract-graph"]);
-const PARAMETER_TYPES = new Set(["number", "string", "boolean", "quantity"]);
 const DIRECTIONS = new Set(["in", "out", "inout"]);
 const REFLECTIONS = new Set(["none", "x", "y"]);
 const ID = value => typeof value === "string" && value.trim().length > 0;
@@ -101,9 +99,7 @@ function validateFrame(frame, path) {
 function validateParameterDefinition(parameter, path) {
   assertObject(parameter, path);
   assertId(parameter.id, `${path}.id`);
-  if (!PARAMETER_TYPES.has(parameter.type)) {
-    fail("invalid-parameter-type", `${path}.type`, "Unsupported parameter value type");
-  }
+  assertId(parameter.type, `${path}.type`);
   if (parameter.required !== undefined && typeof parameter.required !== "boolean") {
     fail("invalid-parameter-required", `${path}.required`, "required must be boolean");
   }
@@ -114,14 +110,27 @@ function validateParameterDefinition(parameter, path) {
 }
 
 function validateParameterValue(parameter, value, path) {
-  const valid = parameter.type === "number"
-    ? typeof value === "number" && Number.isFinite(value)
-    : parameter.type === "string"
-      ? typeof value === "string"
-      : parameter.type === "boolean"
-        ? typeof value === "boolean"
-        : value && typeof value === "object" && !Array.isArray(value) &&
-          Number.isFinite(value.value) && value.unit === parameter.unit;
+  let valid;
+  switch (parameter.type) {
+    case "number":
+      valid = typeof value === "number" && Number.isFinite(value);
+      break;
+    case "string":
+      valid = typeof value === "string";
+      break;
+    case "boolean":
+      valid = typeof value === "boolean";
+      break;
+    case "quantity":
+      valid = value && typeof value === "object" && !Array.isArray(value) &&
+        Number.isFinite(value.value) && value.unit === parameter.unit;
+      break;
+    default:
+      // Domain-defined parameter types carry JSON data; their owning domain
+      // validator is responsible for the type-specific shape and invariants.
+      validateJson(value, path);
+      return;
+  }
   if (!valid) fail("parameter-type-mismatch", path, `Value does not match parameter type [${parameter.type}]`);
 }
 
@@ -229,9 +238,7 @@ function validateDefinition(definition, definitions, path) {
   assertId(component.id, `${path}.id`);
   assertObject(component.domain, `${path}.domain`);
   assertId(component.domain.id, `${path}.domain.id`);
-  if (!REPRESENTATIONS.has(component.domain.representation)) {
-    fail("invalid-representation", `${path}.domain.representation`, "Representation must be physical-geometry, schematic-topology, or abstract-graph");
-  }
+  assertId(component.domain.representation, `${path}.domain.representation`);
   validateFrame(component.frame, `${path}.frame`);
   assertUnique(component.parameters, `${path}.parameters`);
   component.parameters.forEach((item, index) => validateParameterDefinition(item, `${path}.parameters[${index}]`));
