@@ -81,3 +81,8 @@ The [SVG-native spatial evidence atlas](spatial-svg-atlas.md) is a separate term
 The renderer declares `data-spatial-style-contract="presentation-attributes"` and emits visible styling as SVG presentation attributes so a serialized source remains styled without the browser fixture's page stylesheet. Atlas inputs with document-level stylesheet dependencies are outside the contract. The atlas replaces only root viewport-sizing declarations; source visual styles must not be hidden in root style rules.
 
 The atlas has explicit page and source complexity budgets and rejects active content, external resources, invalid references, and inaccessible sources. Its current evidence workflow generates SVG and JSON files, but the existing Actions upload allowlist retains PNGs only; vector artifact retention remains approval-gated and must not be claimed until verified.
+
+
+## Domain extension example
+
+The open-belt-drive example in [Spatial Extension Guide](spatial-extension-guide.md) passes a new domain projection and its physical-preservation layout to the existing generic render-plan API. The renderer remains domain-agnostic; the example intentionally does not render belt wrap geometry or contact angles.

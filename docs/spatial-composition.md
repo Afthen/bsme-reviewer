@@ -181,3 +181,8 @@ The connection and domain-relationship graphs may contain cycles. Whether a part
 - **No production adapter migration:** existing flat spatial models and renderers remain authoritative until a later vertical-slice proves a one-way migration boundary.
 
 Phase 2 domain semantics and solver boundaries are specified in [Spatial Domain Semantics](spatial-domain-semantics.md). The prototype remains structural only and is not connected to production diagram generation. Phase 3 strategy interfaces and the first physical-preservation/schematic-DAG strategies are specified in [Spatial Layout Strategies](spatial-layout-strategies.md); they remain opt-in and do not alter existing production consumers.
+
+
+## Extension proof
+
+The executable open-belt-drive extension in [Spatial Extension Guide](spatial-extension-guide.md) uses an independently owned `mechanical.open-belt-drive` domain, one reusable pulley definition instantiated twice, typed flexible-belt contact ports, and a domain-owned validator. It adds no central diagram-family catalogue or topic-name dispatch.
