@@ -47,7 +47,19 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
   const scrim = el("div", "ud-scrim");
   const stage = el("div", "ud-stage");
   const hint = el("div", "ud-hint");
-  hint.textContent = "↑↓ Forms · ←→ Unit variants · Enter Apply · Esc Close";
+  hint.setAttribute("aria-label", "Keyboard shortcuts");
+  const shortcuts = [
+    { keys: ["↑", "↓"], label: "Forms" },
+    { keys: ["←", "→"], label: "Unit variants" },
+    { keys: ["Enter"], label: "Apply" },
+    { keys: ["Esc"], label: "Close" }
+  ];
+  for (const shortcut of shortcuts) {
+    const group = el("span", "ud-shortcut");
+    for (const key of shortcut.keys) group.appendChild(el("kbd", "", key));
+    group.appendChild(el("span", "", shortcut.label));
+    hint.appendChild(group);
+  }
   root.append(scrim, stage, hint);
 
   const previousFocus = document.activeElement;
