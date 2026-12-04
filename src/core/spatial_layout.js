@@ -198,7 +198,7 @@ function selectStrategy(projection, strategies, strategyId, requiredFeatures) {
   return matches[0];
 }
 
-function validateLayoutResult(result, projection, strategy) {
+function validateLayoutResult(result, projection, requiredFeatures = []) {
   validateJson(result, "layout");
   object(result, "layout");
   if (result.schemaVersion !== 1 || result.projectionId !== projection.id) {
@@ -230,7 +230,7 @@ function validateLayoutResult(result, projection, strategy) {
   if ([...routeIds].some(routeId => !edgeIds.has(routeId))) {
     fail("unknown-route", "layout.routes", "A route must reference an edge in the source projection");
   }
-  if (strategy.capabilities.features.includes("routes-every-edge") &&
+  if (requiredFeatures.includes("routes-every-edge") &&
       (routeIds.size !== edgeIds.size || [...edgeIds].some(edgeId => !routeIds.has(edgeId)))) {
     fail("incomplete-routes", "layout.routes", "This strategy must route every projection edge");
   }
@@ -259,6 +259,25 @@ function validateLayoutResult(result, projection, strategy) {
 }
 
 /**
+ * Public validation boundary for renderer and downstream projection consumers.
+ * Validation checks structure and identity; domain truth remains owned upstream.
+ */
+export function validateSpatialProjection(projection) {
+  return validateProjection(projection);
+}
+
+/**
+ * Validate a resolved layout against the exact projection it claims to lay out.
+ * Callers may require additional strategy features, such as complete edge routing.
+ */
+export function validateSpatialLayoutResult(result, projection, { requiredFeatures = [] } = {}) {
+  validateProjection(projection);
+  array(requiredFeatures, "requiredFeatures");
+  requiredFeatures.forEach((feature, index) => id(feature, `requiredFeatures[${index}]`));
+  return validateLayoutResult(result, projection, requiredFeatures);
+}
+
+/**
  * Resolve a layout using caller-supplied strategies. No global registry or
  * topic-name dispatch exists; selection is based on declared capabilities.
  */
@@ -275,7 +294,7 @@ export function resolveSpatialLayout(projectionInput, {
   const strategy = selectStrategy(projection, strategies, strategyId, requiredFeatures);
   const config = freeze(clone(configuration));
   const result = strategy.resolve({ projection, configuration: config });
-  validateLayoutResult(result, projection, strategy);
+  validateLayoutResult(result, projection, strategy.capabilities.features);
   return freeze(clone({
     ...result,
     strategy: { id: strategy.id, version: strategy.version }
