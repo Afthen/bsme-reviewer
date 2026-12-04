@@ -1,7 +1,7 @@
 import { GEAR_RELATION_GRAPH } from "./relations.js";
 import { GEAR_VARS_DB } from "./schema.js";
 import { createGroundTruthSystem } from "./system.js";
-import { createSpurGearMeshSpatialModel } from "./diagram.js";
+import { createSpurGearRecursiveSpatialView } from "./spatial_composition.js";
 
 export const spurGearsTopic = Object.freeze({
   id: "spur_gears",
@@ -11,5 +11,10 @@ export const spurGearsTopic = Object.freeze({
   varsDb: GEAR_VARS_DB,
   equations: GEAR_RELATION_GRAPH,
   createSystem: createGroundTruthSystem,
-  createSpatialModel: createSpurGearMeshSpatialModel
+  createSpatialView: system => ({
+    ...createSpurGearRecursiveSpatialView(system),
+    title: "External spur-gear pitch mesh",
+    description: "Two physically scaled pitch circles derived from the canonical spur-gear system and independently checked against tooth-count geometry.",
+    caption: "Pitch-circle geometry only; involute tooth profiles are not represented."
+  })
 });
