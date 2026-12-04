@@ -50,6 +50,7 @@ export function deriveSpurGearPitchOracle(system) {
     centerDistance = module * (T1 + T2) / 2;
   } else {
     const diametralPitch = system.P_d;
+    if (system._u?.P_d !== "teeth/in") throw new TypeError("US diametral pitch must declare the canonical teeth/in unit.");
     requirePositive(diametralPitch, "diametral pitch");
     d1 = normalizeLength(T1 / diametralPitch, "in", "pinion pitch diameter");
     d2 = normalizeLength(T2 / diametralPitch, "in", "gear pitch diameter");
@@ -162,7 +163,12 @@ export function validateSpurGearComposition(input, oracle) {
   }
   const gearDefinition = input.definitions.find(definition => definition.id === "gear");
   const meshPort = gearDefinition?.ports.find(item => item.id === "mesh");
+  const shaftPort = gearDefinition?.ports.find(item => item.id === "shaft");
+  const toothCountParameter = gearDefinition?.parameters.find(item => item.id === "toothCount");
+  const pitchDiameterParameter = gearDefinition?.parameters.find(item => item.id === "pitchDiameter");
   if (gearDefinition?.domain?.representation !== "physical-geometry" || gearDefinition.frame?.unit !== "mm" ||
+      toothCountParameter?.type !== "number" || pitchDiameterParameter?.type !== "quantity" || pitchDiameterParameter.unit !== "mm" ||
+      shaftPort?.typeId !== "mechanical.rotational-shaft" || shaftPort.direction !== "inout" ||
       meshPort?.typeId !== "mechanical.external-pitch-mesh" || meshPort.direction !== "inout" ||
       meshPort.cardinality.min !== 1 || meshPort.cardinality.max !== 1) {
     throw new TypeError("The reusable gear definition must expose one typed physical pitch-mesh port in the mm frame.");
