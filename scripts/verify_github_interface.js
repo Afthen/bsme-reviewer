@@ -69,6 +69,7 @@ async function createPage(viewport, theme = "light", activityTypes = []) {
     localStorage.clear();
     localStorage.setItem("bsme.selectedTopicIds", JSON.stringify([topic]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
+    localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(["problem"]));
     localStorage.setItem("bsme.themeMode", themeMode);
     localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(activityTypes));
   }, { topic: topicId, bank: mcqBankId, themeMode: theme, activityTypes });
