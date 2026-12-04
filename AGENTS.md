@@ -19,7 +19,7 @@ This file contains **repository operating rules only**: where work belongs, how 
 | Open PR inventory and exact-head review evidence | [Issue #149 — Product PR Portfolio](https://github.com/Afthen/bsme-reviewer/issues/149) |
 | Requirements, decisions, progress, blockers, and task-specific evidence | The relevant task/workstream issue and PR |
 
-Do not create competing project-context files, duplicate issue indexes, or copy volatile operating state into this file. Issue #145 owns the current operating procedures and live index; consult it rather than relying on a stale copy here.
+Do not create competing project-context files, duplicate issue indexes, or copy volatile operating state into this file. Issue #145 owns the live issue index, volatile status, and current execution coordination. This file owns stable repository workflow; consult #145 for current task sequencing and status.
 
 ## Product documentation map
 
@@ -59,9 +59,6 @@ If a product rule is missing from its owning specification, update that specific
 
 - Product source, tests, product documentation, executable CI, and production deployment are maintained on `main`.
 - `ai/operating-system` is a separate control-plane branch containing only its designated entry-point/dashboard material. Never integrate it into product `main`.
-- Product changes start from the exact inspected `main` commit and use a focused feature or maintenance branch.
-- Preserve unrelated branch work. Reconcile concurrent movement using the current refs and expected-SHA protections; do not overwrite or force-push unreviewed work.
-- Deliver product changes through a pull request targeting `main`. Verify the exact final PR head; any later commit invalidates evidence gathered against an earlier head.
 - Do not merge, push to `main`, modify protected governance/workflow files, or deploy except under the explicit approval requirements in `CORE_RULES.md` and the current operating contract in issue #145.
 
 ## Runtime and verification
@@ -76,6 +73,7 @@ If a product rule is missing from its owning specification, update that specific
 - For physical generation, validate the complete physical state: construct canonical values, select display units, neatify only within feasible domains and coupled constraints, recompute dependent values, and validate the final state. Use an independent domain-law oracle and SI, US, and mixed-unit cases where applicable.
 - Apply adversarial verification to relevant boundaries: zero/near-zero, sign changes, extremes, precision, malformed/missing/duplicate/contradictory data, alternate paths, stale state, interrupted operations, and recovery. Preserve every discovered counterexample as a regression. Never weaken a test to obtain a green result.
 - Static inspection is not test execution. Do not claim a test, browser check, visual inspection, physical validation, or deployment unless exact evidence was observed.
+
 ## Performance measurement
 
 - Profile before optimizing. Correctness tests and coverage must remain intact.
