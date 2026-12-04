@@ -98,12 +98,12 @@ try{
     await page.goto(base+"/test/spatial_visual.html",{waitUntil:"networkidle"});
     await Promise.race([page.waitForFunction(()=>document.documentElement.dataset.spatialReady==="true"),pageError]);
     const report=await page.evaluate(()=>{
-      const figures=[...document.querySelectorAll(".spatial-figure")],svgs=figures.map(f=>f.querySelector("svg"));
-      const warnings=[...document.querySelectorAll("[data-overlap-warning='true']")].map(n=>(n.closest(".spatial-figure")?.dataset.spatialModel||"unknown")+":"+n.dataset.spatialLabel);
-      const clipped=[...document.querySelectorAll(".spatial-label")].filter(n=>{const r=n.getBoundingClientRect(),s=n.closest("svg").getBoundingClientRect();return r.left<s.left-1||r.right>s.right+1||r.top<s.top-1||r.bottom>s.bottom+1;}).map(n=>n.textContent);
+      const figures=[...document.querySelectorAll(".spatial-figure, .spatial-svg-figure")],svgs=figures.map(f=>f.querySelector("svg"));
+      const warnings=[...document.querySelectorAll("[data-overlap-warning='true']")].map(n=>(n.closest(".spatial-figure, .spatial-svg-figure")?.dataset.spatialModel||"unknown")+":"+n.dataset.spatialLabel).concat(figures.filter(f=>Number(f.dataset.spatialDiagnostics||0)>0).map(f=>(f.dataset.spatialProjection||f.dataset.spatialModel||"unknown")+":renderer-diagnostics"));
+      const clipped=[...document.querySelectorAll(".spatial-label, .spatial-svg-label")].filter(n=>{const r=n.getBoundingClientRect(),s=n.closest("svg").getBoundingClientRect();return r.left<s.left-1||r.right>s.right+1||r.top<s.top-1||r.bottom>s.bottom+1;}).map(n=>n.textContent);
       const overlappingLabels=[];
       for(const figure of figures){
-        const labels=[...figure.querySelectorAll(".spatial-label")].map(n=>({id:n.dataset.spatialLabel,r:n.getBoundingClientRect()}));
+        const labels=[...figure.querySelectorAll(".spatial-label, .spatial-svg-label")].map(n=>({id:n.dataset.spatialLabel,r:n.getBoundingClientRect()}));
         for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
           const a=labels[i].r,b=labels[j].r;
           if(a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1)overlappingLabels.push(labels[i].id+"/"+labels[j].id);
@@ -113,7 +113,7 @@ try{
       const denseLeaderCount=denseFigure?.querySelectorAll(".spatial-label-leader").length||0;
       const markerIds=[...document.querySelectorAll("svg marker")].map(m=>m.id);
       const duplicateMarkerIds=markerIds.filter((id,i)=>markerIds.indexOf(id)!==i);
-      const defaultPolygons=[...document.querySelectorAll("polygon.spatial-polygon")];
+      const defaultPolygons=[...document.querySelectorAll("polygon.spatial-polygon, polygon.spatial-svg-polygon")];
       const opaqueDefaultPolygons=defaultPolygons.filter(p=>getComputedStyle(p).fill==="rgb(0, 0, 0)").length;
       return {figures:figures.length,warnings,clipped,overlappingLabels,duplicateMarkerIds,defaultPolygonCount:defaultPolygons.length,opaqueDefaultPolygons,denseLeaderCount,svgWidths:svgs.map(s=>s.getBoundingClientRect().width),horizontalOverflow:document.documentElement.scrollWidth>innerWidth,devicePixelRatio:devicePixelRatio};
     });
