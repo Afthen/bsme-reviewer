@@ -1119,9 +1119,15 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
   test("Spur-gear tooth counts remain integral after snapping and recomputation", () => {
     for (const [mode, seed] of [["SI", 5], ["MIXED", 2], ["MIXED", 5]]) {
       const mastery = seed % 3 === 0 ? 0 : seed % 3 === 1 ? 0.5 : 0.9;
-      const problem = withSeededRandom(seed, () =>
-        generateProblem(TOPICS.spur_gears, () => mastery, { mode })
-      );
+      let problem;
+      try {
+        problem = withSeededRandom(seed, () =>
+          generateProblem(TOPICS.spur_gears, () => mastery, { mode })
+        );
+      } catch (error) {
+        error.message = `Spur-gear generation failed for ${mode}, seed ${seed}, mastery ${mastery}: ${error.message}`;
+        throw error;
+      }
       assert.ok(problem, `Expected spur-gear problem for ${mode}, seed ${seed}`);
       for (const key of ["T_1", "T_2"]) {
         if (Number.isFinite(problem.system[key])) {
