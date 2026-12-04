@@ -381,7 +381,7 @@ input[type="range"] { accent-color: var(--ios-blue); }
 .problem-header, .solution-section, .mcq-setup-card, .mcq-summary-card,
 .mcq-container, .equation-selection-scope, .equation-selection-candidate,
 .equation-selection-step, .study-session-bar,
-.study-preset-card, .unit-conversion-prompt, .unit-conversion-solution,
+.unit-conversion-prompt, .unit-conversion-solution,
 .carousel-card, .uc-card, .topic-reference-panel, .topic-mastery-footer,
 .mastery-dialog-content, .selection-prompt {
   border: 1px solid var(--ios-separator);
