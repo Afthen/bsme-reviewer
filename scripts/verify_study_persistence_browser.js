@@ -153,10 +153,17 @@ try {
     }
     const curriculumLeaves = await page.evaluate(({ topic, bank }) => {
       const tree = document.getElementById("weight-bars-el");
-      const topicLeaf = tree?.querySelector('.topic-mastery-node[data-topic-id="' + topic + '"]');
-      const mcqLeaf = tree?.querySelector('.topic-mastery-node[data-mcq-id="' + bank + '"]');
+      const nodes = [...(tree?.querySelectorAll(".topic-mastery-node") || [])];
+      const topicLeaf = nodes.find(node => node.dataset.topicId === topic);
+      const mcqLeaf = nodes.find(node => node.dataset.mcqId === bank);
       return {
-        oneTree: Boolean(topicLeaf && mcqLeaf && topicLeaf.closest("#weight-bars-el") === mcqLeaf.closest("#weight-bars-el")),
+        treeExists: Boolean(tree),
+        nodeCount: nodes.length,
+        topicIds: nodes.filter(node => node.dataset.nodeType === "topic").map(node => node.dataset.topicId).slice(0, 15),
+        mcqIds: nodes.filter(node => node.dataset.nodeType === "mcq-set").map(node => node.dataset.mcqId).slice(0, 15),
+        storedTopics: JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]"),
+        storedMcqs: JSON.parse(localStorage.getItem("bsme.selectedMcqIds") || "[]"),
+        oneTree: Boolean(topicLeaf && mcqLeaf),
         topicSelected: topicLeaf?.querySelector(".topic-mastery-checkbox")?.checked ?? false,
         mcqSelected: mcqLeaf?.querySelector(".topic-mastery-checkbox")?.checked ?? false
       };
