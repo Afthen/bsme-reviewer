@@ -7,11 +7,11 @@ import {
   createSpatialComposition,
   resolveSpatialComposition,
   validateSpatialComposition
-} from "../../core/spatial_composition.js";
+} from "../core/spatial_composition.js";
 import {
   createPhysicalPreservationStrategy,
   resolveSpatialLayout
-} from "../../core/spatial_layout.js";
+} from "../core/spatial_layout.js";
 
 const FRAME = Object.freeze({ dimension: 2, coordinateSystem: "cartesian", unit: "mm", handedness: "right" });
 const finitePositive = (value, path) => {
