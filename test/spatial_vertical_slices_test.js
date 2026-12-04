@@ -58,6 +58,7 @@ test("SI spur-gear composition reuses one definition and independently preserves
   near(view.oracle.d1, system.T_1 * system.m);
   near(view.oracle.d2, system.T_2 * system.m);
   near(view.oracle.centerDistance, system.m * (system.T_1 + system.T_2) / 2);
+  assert.deepEqual(view.projection.annotations.map(annotation => annotation.label), ["C"]);
 });
 
 test("US spur-gear composition independently derives diameters from diametral pitch", () => {
