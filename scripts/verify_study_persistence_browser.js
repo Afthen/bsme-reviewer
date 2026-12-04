@@ -107,7 +107,7 @@ async function startRecipe(page, recipe) {
     "unit-conversion": "unit-conversion"
   };
   const type = activityMap[recipe] || recipe;
-  const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+  const actions = page.locator("#study-activity-selector .study-modes-actions button");
   await actions.filter({ hasText: "Clear" }).click();
   await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
   await closeStudySidebar(page);
@@ -138,7 +138,7 @@ try {
         modeNames.join(",") !== "problem,mcq,equation-selection,unit-conversion") {
       throw new Error("Study Modes did not replace the top-level tabs: " + JSON.stringify({ headerTabs, modeNames }));
     }
-    const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+    const actions = page.locator("#study-activity-selector .study-modes-actions button");
     await actions.filter({ hasText: "Clear" }).click();
     for (const type of ["problem", "mcq"]) {
       await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
@@ -172,9 +172,9 @@ try {
       throw new Error("Generated topics and MCQ banks did not restore inside one selected curriculum tree: " + JSON.stringify(curriculumLeaves));
     }
     const selected = await page.evaluate(() => ({
-      problem: document.querySelector('#study-activity-selector [data-activity-type="problem"]')?.getAttribute("aria-pressed"),
-      mcq: document.querySelector('#study-activity-selector [data-activity-type="mcq"]')?.getAttribute("aria-pressed"),
-      equation: document.querySelector('#study-activity-selector [data-activity-type="equation-selection"]')?.getAttribute("aria-pressed"),
+      problem: document.querySelector('#study-activity-selector [data-activity-type="problem"]')?.getAttribute("aria-checked"),
+      mcq: document.querySelector('#study-activity-selector [data-activity-type="mcq"]')?.getAttribute("aria-checked"),
+      equation: document.querySelector('#study-activity-selector [data-activity-type="equation-selection"]')?.getAttribute("aria-checked"),
       launcherTypes: [...document.querySelectorAll("#view-study .study-launcher-item")]
         .map(item => item.dataset.activityType)
     }));
@@ -214,7 +214,7 @@ try {
     await lineButton.click();
     const selectedText = await panel.locator(".topic-reference-selection").textContent();
     const currentAfter = await panel.locator(".topic-reference-current").textContent();
-    const linePressed = await lineButton.getAttribute("aria-pressed");
+    const linePressed = await lineButton.getAttribute("aria-checked");
     const titleAfter = await page.locator("#p-title").textContent();
     const statementAfter = await page.locator("#p-statement").textContent();
     const tableOverflow = await panel.locator(".topic-reference-table-wrap").evaluate(el => el.scrollWidth > el.clientWidth);
@@ -246,7 +246,7 @@ try {
   // Multiple selected modes retain user order and are all launchable after refresh.
   {
     const { context, page, errors } = await createStudyPage();
-    const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+    const actions = page.locator("#study-activity-selector .study-modes-actions button");
     await actions.filter({ hasText: "Clear" }).click();
     for (const type of ["mcq", "unit-conversion", "equation-selection"]) {
       await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
@@ -256,7 +256,7 @@ try {
     await openStudySidebar(page);
     const state = await page.evaluate(() => ({
       modes: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]"),
-      selectedButtons: [...document.querySelectorAll("#study-activity-selector [data-activity-type][aria-pressed='true']")]
+      selectedButtons: [...document.querySelectorAll("#study-activity-selector [data-activity-type][aria-checked='true']")]
         .map(button => button.dataset.activityType),
       launcherTypes: [...document.querySelectorAll("#view-study .study-launcher-item")]
         .map(item => item.dataset.activityType)
@@ -419,7 +419,7 @@ try {
   {
     const { context, page, errors } = await createStudyPage();
     await openStudySidebar(page);
-    const actions = page.locator("#study-activity-selector .study-topic-tag-actions button");
+    const actions = page.locator("#study-activity-selector .study-modes-actions button");
     await actions.filter({ hasText: "Clear" }).click();
     for (const type of ["mcq", "equation-selection", "problem"]) {
       await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
