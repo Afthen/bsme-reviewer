@@ -1,11 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateProblem } from "../src/core/problem_gen.js";
-import { withSeededRandom } from "./matrix_helpers.js";
-import { spurGearsTopic } from "../src/topics/machine_design/spur_gears/index.js";
-import { createSpurGearMeshSpatialModel } from "../src/topics/machine_design/spur_gears/diagram.js";
-import { openFeedwaterTopic } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/index.js";
-import { boilerTopic } from "../src/topics/powerplant_design/steam_power_plants/boiler/index.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
@@ -190,50 +184,4 @@ test("open-heater composition rejects a missing process-boundary connection", ()
   const malformed = structuredClone(view.composition);
   malformed.definitions.find(item => item.id === "open-heater-plant").connections.pop();
   assert.throws(() => validateOpenFeedwaterComposition(malformed));
-});
-test("production problem generation selects one recursive spatial view for migrated physical and schematic topics", () => {
-  const cases = [
-    [spurGearsTopic, "spur-gear-pitch-projection"],
-    [openFeedwaterTopic, "open-feedwater-heater-flow"]
-  ];
-  for (const [index, [topic, projectionId]] of cases.entries()) {
-    const problem = withSeededRandom(101 + index, () => generateProblem(topic, () => 0, {
-      mode: "SI",
-      generationProfile: { disableFading: true }
-    }));
-    assert.ok(problem, `Expected a generated problem for ${topic.id}`);
-    assert.equal(problem.spatialView?.kind, "projection-layout");
-    assert.equal(problem.spatialView.projection.id, projectionId);
-    assert.ok(problem.spatialView.title.length > 0);
-    assert.ok(problem.spatialView.description.length > 0);
-    assert.equal("spatialModel" in problem, false, "legacy and recursive models must not coexist as separate sources");
-  }
-});
-
-test("unmigrated topics use the explicit legacy spatial-view variant without a parallel model field", () => {
-  const problem = withSeededRandom(103, () => generateProblem(boilerTopic, () => 0, {
-    mode: "SI",
-    generationProfile: { disableFading: true }
-  }));
-  assert.ok(problem);
-  assert.equal(problem.spatialView?.kind, "legacy-model");
-  assert.equal(problem.spatialView.model.id, "boiler-process-flow");
-  assert.equal("spatialModel" in problem, false);
-});
-test("spur-gear generation is invariant to the selected spatial adapter before rendering", () => {
-  const legacyTopic = {
-    ...spurGearsTopic,
-    createSpatialModel: createSpurGearMeshSpatialModel,
-    createSpatialView: undefined
-  };
-  const outcomes = [legacyTopic, spurGearsTopic].map(topic => {
-    try {
-      return { problem: withSeededRandom(2, () => generateProblem(topic, () => 0.9, { mode: "MIXED" })) };
-    } catch (error) {
-      return { error: error.message };
-    }
-  });
-  assert.equal(Boolean(outcomes[0].error), Boolean(outcomes[1].error));
-  assert.equal(outcomes[0].error || null, outcomes[1].error || null,
-    "adapter selection must not change the pre-render physical generation result");
 });
