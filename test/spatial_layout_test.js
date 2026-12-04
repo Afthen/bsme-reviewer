@@ -26,7 +26,7 @@ function physicalProjection() {
         bounds: { x: 22, y: -4, width: 48, height: 48 }
       }
     ],
-    edges: []
+    edges: [{ id: "external-mesh", from: "pinion", to: "gear", relation: "external-tangent" }]
   };
 }
 
@@ -70,6 +70,7 @@ test("physical preservation strategy retains domain geometry and metric bounds e
   assert.deepEqual(layout.placements.map(item => item.geometry), projection.nodes.map(item => item.geometry));
   assert.deepEqual(layout.placements.map(item => item.bounds), projection.nodes.map(item => item.bounds));
   assert.deepEqual(layout.bounds, { minX: -2, minY: -4, maxX: 70, maxY: 32 });
+  assert.deepEqual(layout.edges, projection.edges);
   assert.deepEqual(layout.routes, []);
 });
 
@@ -84,6 +85,7 @@ test("hierarchical DAG strategy preserves nodes and edges while producing determ
   assert.ok(placed.get("feedwater").x < placed.get("mixer").x);
   assert.ok(placed.get("extraction").x < placed.get("mixer").x);
   assert.ok(placed.get("mixer").x < placed.get("outlet").x);
+  assert.deepEqual(first.edges, projection.edges);
   assert.equal(first.routes.length, projection.edges.length);
   assert.deepEqual(first.routes.map(route => route.id), ["fw-in", "steam-in", "mixed-out"]);
   assert.ok(first.routes.every(route => route.points.length === 4));
@@ -229,4 +231,18 @@ test("rejects a strategy result that omits nodes or routes", () => {
     }
   };
   expectCode(() => resolveSpatialLayout(projection, { strategies: [strategy] }), "incomplete-layout");
+});
+
+test("rejects a strategy that changes or drops semantic edges", () => {
+  const projection = schematicProjection();
+  const strategy = {
+    ...createHierarchicalDagStrategy(),
+    id: "test.topology-mutating-strategy",
+    resolve({ projection: input, configuration }) {
+      const result = createHierarchicalDagStrategy().resolve({ projection: input, configuration });
+      result.edges.pop();
+      return result;
+    }
+  };
+  expectCode(() => resolveSpatialLayout(projection, { strategies: [strategy] }), "topology-changed");
 });
