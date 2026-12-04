@@ -14,11 +14,11 @@ test("iOS platform layer uses system material, grouped surfaces, and safe-area l
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
 
-test("iPhone sidebar is a full-screen navigation surface and Study Modes are native switch rows", () => {
+test("iPhone sidebar is a full-screen navigation surface and Study Modes use grouped multi-select rows", () => {
   const css = read("../styles/ios.css");
   assert.match(css, /@media\s*\(max-width:\s*768px\)[\s\S]*?\.workspace > aside, aside\s*\{[\s\S]*?inset:\s*0;[\s\S]*?width:\s*100vw/);
-  assert.match(css, /#study-activity-selector \.study-topic-tag::after/);
-  assert.match(css, /#study-activity-selector \.study-topic-tag\.is-selected::after[\s\S]*?background:\s*var\(--mastery-accent\)/);
+  assert.match(css, /#study-activity-selector \.study-topic-tags\s*\{[\s\S]*?flex-direction:\s*column/);
+  assert.match(css, /#study-activity-selector \.study-topic-tag\.is-selected::after[\s\S]*?content:\s*"✓"/);
   assert.match(css, /\.study-launcher-item\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) auto/);
 });
 
@@ -27,12 +27,14 @@ test("maximum mastery is the only shared accent source; the obsolete web-blue an
   const theme = read("../src/ui/theme_controller.js");
   const app = read("../app.js");
   const selector = read("../src/ui/study_activity_selector.js");
-  assert.match(selector, /setAttribute\("role", "switch"\)/);
-  assert.match(selector, /setAttribute\("aria-checked"/);
+  const studyCss = read("../styles/study.css");
+  assert.doesNotMatch(selector, /role", "switch|aria-checked/);
+  assert.match(selector, /aria-pressed/);
   assert.match(theme, /getOklabMasteryColor\(1\)/);
   assert.match(theme, /setProperty\("--mastery-accent"/);
   assert.match(css, /--ios-blue:\s*var\(--mastery-accent\)/);
   assert.doesNotMatch(css, /#007aff|#0a84ff|rgba\(0,\s*122,\s*255|rgba\(10,\s*132,\s*255/);
   assert.doesNotMatch(css, /#study-session-setup/);
+  assert.doesNotMatch(studyCss, /#study-session-setup|\.study-setup-title|Build your study session/);
   assert.doesNotMatch(app, /study-session-setup|topic-dropdown-container|setupMcqSelector/);
 });
