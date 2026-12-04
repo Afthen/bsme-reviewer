@@ -294,11 +294,11 @@ try{
               overlaps.push(labels[i].textContent + "/" + labels[j].textContent);
             }
           }
-          const ids = (svg?.getAttribute("aria-labelledby") || "").split(/\\s+/).filter(Boolean);
+          const ids = (svg?.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean);
           return {
             id: card.dataset.diagramId,
             strategy: card.dataset.strategy,
-            nodes: labels.length,
+            nodes: figure?.querySelectorAll('[data-spatial-node]').length || 0,
             expectedNodes: Number(card.dataset.expectedNodes),
             edges: figure?.querySelectorAll("polyline.spatial-svg-edge").length || 0,
             expectedEdges: Number(card.dataset.expectedEdges),
