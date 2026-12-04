@@ -87,6 +87,7 @@ atlasSection.style.gridColumn = "1 / -1";
 const atlasHeading = document.createElement("h2");
 atlasHeading.textContent = "SVG-native multiscale evidence atlas";
 atlasSection.append(atlasHeading);
+const compactAtlas = window.matchMedia("(max-width: 680px)").matches;
 const atlas = composeSpatialSvgAtlas({
   atlasId: "recursive-renderer-vertical-slices",
   diagrams: [
@@ -116,7 +117,9 @@ const atlas = composeSpatialSvgAtlas({
     }
   ],
   document,
-  layout: { columns: 2, cellWidth: 500, cellHeight: 320, titleHeight: 36, gap: 18, padding: 18 },
+  layout: compactAtlas
+    ? { columns: 1, cellWidth: 320, cellHeight: 260, titleHeight: 32, gap: 12, padding: 12 }
+    : { columns: 2, cellWidth: 500, cellHeight: 320, titleHeight: 36, gap: 18, padding: 18 },
   limits: { maxEntriesPerPage: 6, maxDimension: 1600, maxArea: 1800000 }
 });
 window.spatialAtlasManifest = atlas.manifest;

@@ -60,21 +60,26 @@ function attributesOf(node) {
 
 function safeMetadata(value, path) {
   if (value === undefined) return null;
-  let encoded;
-  try { encoded = JSON.stringify(value); } catch {
-    fail("invalid-metadata", path, "Metadata must be JSON-serializable");
-  }
-  if (encoded === undefined) fail("invalid-metadata", path, "Metadata must be JSON-serializable");
-  const clone = JSON.parse(encoded);
+  const seen = new Set();
   const inspect = (item, itemPath) => {
-    if (typeof item === "number" && !Number.isFinite(item)) fail("invalid-metadata", itemPath, "Metadata numbers must be finite");
-    if (Array.isArray(item)) item.forEach((child, index) => inspect(child, `${itemPath}[${index}]`));
-    else if (item && typeof item === "object") {
-      for (const [key, child] of Object.entries(item)) inspect(child, `${itemPath}.${key}`);
+    if (item === null || typeof item === "string" || typeof item === "boolean") return;
+    if (typeof item === "number") {
+      if (!Number.isFinite(item)) fail("invalid-metadata", itemPath, "Metadata numbers must be finite");
+      return;
     }
+    if (typeof item !== "object" || seen.has(item)) {
+      fail("invalid-metadata", itemPath, "Metadata must contain only finite JSON values without cycles");
+    }
+    if (!Array.isArray(item) && Object.getPrototypeOf(item) !== Object.prototype && Object.getPrototypeOf(item) !== null) {
+      fail("invalid-metadata", itemPath, "Metadata objects must be plain JSON records");
+    }
+    seen.add(item);
+    if (Array.isArray(item)) item.forEach((child, index) => inspect(child, `${itemPath}[${index}]`));
+    else for (const [key, child] of Object.entries(item)) inspect(child, `${itemPath}.${key}`);
+    seen.delete(item);
   };
-  inspect(clone, path);
-  return clone;
+  inspect(value, path);
+  return JSON.parse(JSON.stringify(value));
 }
 
 function encodeId(value) {
@@ -134,7 +139,12 @@ function validateAndNamespace(svg, prefix, path) {
     fail("missing-accessibility", path, "Source SVG must contain both title and desc elements");
   }
   const labelledBy = (svg.getAttribute("aria-labelledby") ?? "").trim().split(/\s+/).filter(Boolean);
-  if (labelledBy.length < 2) fail("missing-accessibility", path, "Source SVG must expose title and description through aria-labelledby");
+  if (svg.getAttribute("role") !== "img" || labelledBy.length < 2) {
+    fail("missing-accessibility", path, "Source SVG must expose role=img and title/description through aria-labelledby");
+  }
+  for (const id of [...titleIds, ...descriptionIds]) {
+    if (!labelledBy.includes(id)) fail("missing-accessibility", path, "Source aria-labelledby must include its title and description IDs");
+  }
   for (const reference of references) {
     if (!ids.has(reference.value)) fail("unresolved-reference", reference.path, `SVG reference [#${reference.value}] does not resolve within its source diagram`);
   }
