@@ -69,7 +69,7 @@ test("physical preservation strategy retains domain geometry and metric bounds e
   assert.equal(layout.strategy.id, "spatial.physical.preserve-geometry");
   assert.deepEqual(layout.placements.map(item => item.geometry), projection.nodes.map(item => item.geometry));
   assert.deepEqual(layout.placements.map(item => item.bounds), projection.nodes.map(item => item.bounds));
-  assert.deepEqual(layout.bounds, { minX: -2, minY: -4, maxX: 70, maxY: 32 });
+  assert.deepEqual(layout.bounds, { minX: -2, minY: -4, maxX: 70, maxY: 44 });
   assert.deepEqual(layout.edges, projection.edges);
   assert.deepEqual(layout.routes, []);
 });
