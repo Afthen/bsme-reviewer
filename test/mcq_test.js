@@ -368,9 +368,9 @@ export async function runMcqTests() {
     // Preserve full-resolution source pages for selected control-system figures.
     // These are direct page renders of the owner's PDFs and remain temporary audit output.
     const figureRequests = [
-      {file:sourcePdfs[0],pages:[3,20,38,39]},
-      {file:sourcePdfs[1],pages:[9,10,14,17,18,19]},
-      {file:sourcePdfs[2],pages:[3,4,6,7,10,11,12,13,14,15,16,17]}
+      {file:sourcePdfs[0],pages:[3,20,31,35,38,39,40]},
+      {file:sourcePdfs[1],pages:[5,9,10,14,17,18,19]},
+      {file:sourcePdfs[2],pages:[3,4,5,6,7,8,10,11,12,13,14,15,16,17]}
     ];
     const figurePages = [];
     for (const request of figureRequests) {
