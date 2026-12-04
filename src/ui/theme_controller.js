@@ -1,4 +1,5 @@
 import { getOklabMasteryColor } from "./mastery_colors.js";
+import { createOcticon } from "./octicons.js";
 
 export const THEME_STORAGE_KEY = "bsme.themeMode";
 export const THEME_MODES = Object.freeze(["system", "light", "dark"]);
@@ -16,7 +17,8 @@ export function initializeThemeController({
   root = globalThis.document?.documentElement,
   button,
   storage = globalThis.localStorage,
-  mediaQuery = globalThis.matchMedia?.("(prefers-color-scheme: dark)") || null
+  mediaQuery = globalThis.matchMedia?.("(prefers-color-scheme: dark)") || null,
+  iconFactory = createOcticon
 } = {}) {
   if (!root || !button) throw new TypeError("Theme controller requires a document root and toggle button.");
 
@@ -43,12 +45,13 @@ export function initializeThemeController({
     // Accent is derived from the canonical maximum-mastery endpoint, never duplicated as a UI hex.
     root.style?.setProperty("--mastery-accent", getOklabMasteryColor(1));
     if (root.style) root.style.colorScheme = resolvedTheme;
-    button.textContent = mode === "system"
-      ? `Theme: System · ${resolvedTheme === "dark" ? "Dark" : "Light"}`
-      : `Theme: ${mode === "dark" ? "Dark" : "Light"}`;
+    const iconName = mode === "system"
+      ? "device-desktop"
+      : resolvedTheme === "dark" ? "moon" : "sun";
+    button.replaceChildren(iconFactory(iconName));
     button.title = mode === "system"
-      ? "Following your device appearance. Activate to choose Light or Dark."
-      : `Using ${mode} appearance. Activate to change theme or return to System.`;
+      ? `Following device appearance (${resolvedTheme}). Activate to cycle Light, Dark, and System.`
+      : `Using ${mode} appearance. Activate to cycle Light, Dark, and System.`;
     button.setAttribute("aria-label", button.title);
     button.setAttribute("aria-pressed", mode === "system" ? "false" : "true");
     button.dataset.themeMode = mode;
