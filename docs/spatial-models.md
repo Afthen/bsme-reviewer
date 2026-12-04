@@ -8,6 +8,12 @@ Engineering diagrams must communicate the same relationships as the generated pr
 
 Physical models use engineering world coordinates. Recursive schematic models use typed component composition and an explicit diagram frame. In both paths, SVG is generated only at the final presentation boundary. Editing SVG strings to repair geometry is an architectural error; repair the model, constraints, projection, layout strategy, or label placement instead.
 
+## Recursive Control Engineering MCQ schematics
+
+The Control Engineering MCQ banks use the recursive composition path. Their bank-local diagram JSON files are the sole diagram source of truth; each contains component definitions and body entities, typed input/output ports, root instances/transforms, semantic relationships, typed connections, and explicit presentation routes. The domain adapter derives a validated schematic projection from the resolved composition and selects `createDeclaredSchematicStrategy`, which preserves declared geometry/routes and explicitly supports cyclic topology. The terminal renderer generates accessible SVG for the shared MCQ Study, Exam, and Summary review surfaces.
+
+These are schematic diagrams, not physical-scale models. Their component positions and routes are explicit presentation geometry; they do not assert equipment dimensions or physical coordinates. The legacy SVG redraws are temporary visual oracles during migration and must not remain referenced by question data after visual acceptance. Source PDF page attribution and question IDs remain in each model's provenance record.
+
 ## Physical model contract
 
 A spatial model declares:
