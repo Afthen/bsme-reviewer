@@ -23,6 +23,7 @@ import { renderMcqSetupView, renderMcqBatchCountSection } from "./mcq_setup_view
 import { renderMcqStudyView } from "./mcq_study_view.js";
 import { renderMcqExamView, renderMcqExamListDom } from "./mcq_exam_view.js";
 import { renderMcqSummaryView } from "./mcq_summary_view.js";
+import { typesetMath } from "./math_typesetting.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const DECADE_1_MULTS = [1, 1.5, 2, 2.5, 5, 7.5];
@@ -86,17 +87,8 @@ function createMcqBreadcrumbs(labels) {
 }
 
 function typeset(el) {
-  if (typeof window !== "undefined" && typeof window.renderMathInElement === "function" && el) {
-    window.renderMathInElement(el, {
-      delimiters: [
-        { left: "$", right: "$", display: true },
-        { left: "\\[", right: "\\]", display: true },
-        { left: "\\(", right: "\\)", display: false },
-        { left: "$", right: "$", display: false }
-      ],
-      throwOnError: false,
-      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
-    });
+  if (typeof window !== "undefined" && el) {
+    typesetMath(el, window.renderMathInElement);
   }
 }
 
