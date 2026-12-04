@@ -2,6 +2,8 @@
 
 **Status:** Executable schema/validator prototype. This is a renderer-independent composition contract, not a production migration of the existing flat spatial model.
 
+**Domain semantics:** See [Spatial Domain Semantics](spatial-domain-semantics.md) for the next-layer ownership, representation, constraint, solver-capability, diagnostic, and independent-oracle contract.
+
 ## Scope and ownership
 
 A composition is a graph of reusable component definitions and parameterized instances. A definition owns its local entities, ports, constraints, relationships, child instances, connections, and public-port exposures. An instance supplies parameter bindings and a transform into its immediate parent's frame.
@@ -178,4 +180,4 @@ The connection and domain-relationship graphs may contain cycles. Whether a part
 - **No resource cap is silently imposed:** containment cycles are rejected. Practical memory/time budgets belong to the execution environment and must be reported if introduced.
 - **No production adapter migration:** existing flat spatial models and renderers remain authoritative until a later vertical-slice proves a one-way migration boundary.
 
-The next phase must design domain semantics, dimensional transform support, constraint capability declarations, independent physical oracles, and solver/layout boundaries before this prototype is connected to production diagram generation.
+Phase 2 domain semantics and solver boundaries are specified in [Spatial Domain Semantics](spatial-domain-semantics.md). The prototype remains structural only and is not connected to production diagram generation.
