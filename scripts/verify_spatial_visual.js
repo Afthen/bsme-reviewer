@@ -114,19 +114,13 @@ try{
       const page=await context.newPage(),errors=[];
       page.on("pageerror",e=>errors.push(e.message));
       await page.goto(base+"/index.html",{waitUntil:"domcontentloaded"});
-      // Problem generation now starts through the sidebar Study Modes builder.
+      // Start the selected mode directly from the activity launcher.
       await page.evaluate(() => {
         const drawer = document.getElementById("sidebar-drawer");
         if (window.matchMedia("(min-width: 769px)").matches) drawer?.classList.remove("collapsed");
         else drawer?.classList.add("open");
       });
-      await page.locator("#study-session-setup .study-start").waitFor({state:"visible",timeout:30000});
-      await page.locator("#study-session-setup .study-start").click();
-      // The app closes the drawer after the session is built so the problem
-      // diagram is measured at the same available width as the learner view.
-      // Match the documented collapsed desktop rail / closed mobile drawer state.
-      // The visual check is for the post-drawer learner layout; sidebar button
-      // interaction is exercised separately by the sidebar component tests.
+      await page.locator("#study-activity-selector").waitFor({ state: "visible", timeout: 10000 });
       await page.evaluate(() => {
         const drawer = document.getElementById("sidebar-drawer");
         const overlay = document.getElementById("sidebar-overlay");
@@ -140,6 +134,9 @@ try{
         }
         overlay?.classList.remove("active");
       });
+      await page.locator('#view-study .study-launcher-item[data-activity-type="problem"] .study-launcher-start')
+        .waitFor({ state: "visible", timeout: 30000 });
+      await page.locator('#view-study .study-launcher-item[data-activity-type="problem"] .study-launcher-start').click();
       await page.waitForFunction(() => {
         const drawer = document.getElementById("sidebar-drawer");
         return drawer?.classList.contains("collapsed") && !drawer.classList.contains("open");
