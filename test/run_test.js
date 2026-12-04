@@ -1128,6 +1128,17 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     }
   });
 
+  test("Open-feedwater generated problems use the recursive production spatial view", () => {
+    const problem = withSeededRandom(17, () =>
+      generateProblem(TOPICS.powerplant_design_open_feedwater_heater, () => 0.5, { mode: "SI" })
+    );
+    assert.equal(problem.spatialView?.kind, "projection-layout");
+    assert.equal(problem.spatialView.projection.id, "open-feedwater-heater-flow");
+    assert.equal(problem.spatialView.layout.placements.length, 4);
+    assert.equal(problem.spatialView.layout.edges.length, 3);
+    assert.equal("spatialModel" in problem, false);
+  });
+
   test("Spur-gear tooth counts remain integral after snapping and recomputation", () => {
     for (const [mode, seed] of [["SI", 5], ["MIXED", 2], ["MIXED", 5]]) {
       const mastery = seed % 3 === 0 ? 0 : seed % 3 === 1 ? 0.5 : 0.9;
