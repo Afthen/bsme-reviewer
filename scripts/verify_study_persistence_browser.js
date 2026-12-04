@@ -146,6 +146,24 @@ try {
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
     await openStudySidebar(page);
+    for (let depth = 0; depth < 8; depth++) {
+      const collapsed = page.locator('#weight-bars-el .topic-mastery-disclosure[aria-expanded="false"]');
+      if (!(await collapsed.count())) break;
+      await collapsed.first().click();
+    }
+    const curriculumLeaves = await page.evaluate(({ topic, bank }) => {
+      const tree = document.getElementById("weight-bars-el");
+      const topicLeaf = tree?.querySelector('.topic-mastery-node[data-topic-id="' + topic + '"]');
+      const mcqLeaf = tree?.querySelector('.topic-mastery-node[data-mcq-id="' + bank + '"]');
+      return {
+        oneTree: Boolean(topicLeaf && mcqLeaf && topicLeaf.closest("#weight-bars-el") === mcqLeaf.closest("#weight-bars-el")),
+        topicSelected: topicLeaf?.querySelector(".topic-mastery-checkbox")?.checked ?? false,
+        mcqSelected: mcqLeaf?.querySelector(".topic-mastery-checkbox")?.checked ?? false
+      };
+    }, { topic: topicId, bank: mcqBankId });
+    if (!curriculumLeaves.oneTree || !curriculumLeaves.topicSelected || !curriculumLeaves.mcqSelected) {
+      throw new Error("Generated topics and MCQ banks did not restore inside one selected curriculum tree: " + JSON.stringify(curriculumLeaves));
+    }
     const selected = await page.evaluate(() => ({
       problem: document.querySelector('#study-activity-selector [data-activity-type="problem"]')?.getAttribute("aria-pressed"),
       mcq: document.querySelector('#study-activity-selector [data-activity-type="mcq"]')?.getAttribute("aria-pressed"),
@@ -159,7 +177,7 @@ try {
         !selected.launcherTypes.includes("mcq") || errors.length) {
       throw new Error("Study Modes or direct activity availability did not survive refresh: " + JSON.stringify({ selected, errors }));
     }
-    console.log(JSON.stringify({ check: "study-modes-refresh", selected }));
+    console.log(JSON.stringify({ check: "study-modes-and-unified-curriculum-refresh", selected, curriculumLeaves }));
     await context.close();
   }
 
