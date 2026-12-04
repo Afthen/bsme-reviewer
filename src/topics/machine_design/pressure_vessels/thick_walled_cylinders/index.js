@@ -6,7 +6,7 @@
 import { THICK_WALLED_CYLINDERS_VARS_DB } from "./schema.js";
 import { THICK_WALLED_CYLINDERS_RELATIONS } from "./relations.js";
 import { createThickWalledCylindersSystem } from "./system.js";
-import { createThickWalledCylinderSpatialModel } from "./diagram.js";
+import { createThickWalledCylinderRecursiveSpatialView } from "./spatial_composition.js";
 
 export const thickWalledCylindersTopic = Object.freeze({
   id: "pv_thick_walled_cylinders",
@@ -18,5 +18,10 @@ export const thickWalledCylindersTopic = Object.freeze({
   equations: THICK_WALLED_CYLINDERS_RELATIONS,
   constraints: Object.freeze(THICK_WALLED_CYLINDERS_RELATIONS.flatMap(relation => relation.constraints || [])),
   createSystem: createThickWalledCylindersSystem,
-  createSpatialModel: createThickWalledCylinderSpatialModel
+  createSpatialView: system => ({
+    ...createThickWalledCylinderRecursiveSpatialView(system),
+    title: "Thick-walled cylinder radial section",
+    description: "A concentric inner bore and outer wall derived from the canonical Lamé system, with true radial proportions.",
+    caption: "Radial cross-section is to scale: r_o = r_i + t. Vessel length and end closures are not represented."
+  })
 });

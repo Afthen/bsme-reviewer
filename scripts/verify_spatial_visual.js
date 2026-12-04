@@ -145,7 +145,7 @@ try{
       {name:"shaft",topicId:"shafting_rigidity_deflection",viewKind:"legacy-model",viewId:"shaft-bearing-span"},
       {name:"spur-gears",topicId:"spur_gears",viewKind:"projection-layout",viewId:"spur-gear-pitch-projection"},
       {name:"bevel-gears",topicId:"bevel_gears",viewKind:"legacy-model",viewId:"straight-bevel-gear-pitch-cones"},
-      {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",viewKind:"legacy-model",viewId:"thick-walled-cylinder-section"},
+      {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",viewKind:"projection-layout",viewId:"thick-cylinder-radial-section"},
       {name:"boiler",topicId:"powerplant_design_boiler",viewKind:"legacy-model",viewId:"boiler-process-flow"},
       {name:"brayton",topicId:"powerplant_design_brayton_ideal",viewKind:"legacy-model",viewId:"brayton-gas-turbine-process"},
       {name:"actual-brayton",topicId:"powerplant_design_actual_brayton",viewKind:"legacy-model",viewId:"brayton-gas-turbine-process"},
@@ -233,12 +233,13 @@ try{
         const physicalCircles=[...figure.querySelectorAll("circle.spatial-svg-physical-circle")];
         const circleData=physicalCircles.map(circle=>({x:Number(circle.getAttribute("cx")),y:Number(circle.getAttribute("cy")),r:Number(circle.getAttribute("r"))}));
         const pitchTangent=circleData.length===2&&Math.abs(Math.hypot(circleData[1].x-circleData[0].x,circleData[1].y-circleData[0].y)-(circleData[0].r+circleData[1].r))<1e-6;
+        const concentricCircles=circleData.length===2&&Math.abs(circleData[1].x-circleData[0].x)<1e-6&&Math.abs(circleData[1].y-circleData[0].y)<1e-6&&circleData[0].r<circleData[1].r;
         const schematicNodes=figure.querySelectorAll("rect.spatial-svg-node").length;
         const schematicEdges=[...figure.querySelectorAll("polyline.spatial-svg-edge")];
         const accessible=svg?(()=>{const ids=(svg.getAttribute("aria-labelledby")||"").split(/\s+/);return ids.length===2&&ids.every(id=>document.getElementById(id));})():false;
         const clipped=[...figure.querySelectorAll(labelSelector)].filter(n=>{const r=n.getBoundingClientRect(),box=n.closest("svg").getBoundingClientRect();return r.left<box.left-1||r.right>box.right+1||r.top<box.top-1||r.bottom>box.bottom+1;}).map(n=>n.textContent);
         return {
-          renderer:isProjection?"projection-layout":"legacy-model",model,projection,diagnostics:Number(figure?.dataset.spatialDiagnostics||0),accessible,pitchTangent,physicalCircleCount:circleData.length,
+          renderer:isProjection?"projection-layout":"legacy-model",model,projection,diagnostics:Number(figure?.dataset.spatialDiagnostics||0),accessible,pitchTangent,physicalCircleCount:circleData.length,concentricCircles,
           schematicNodes,schematicEdges:schematicEdges.length,routedArrowheads:schematicEdges.filter(edge=>edge.hasAttribute("marker-end")).length,bevelPolygons,windFlowCount:windFlows.length,
           windFlowsHaveArrowheads:windFlows.length===3&&windFlows.every(line=>line.getAttribute("marker-end")?.startsWith("url(#")),
           windEquipmentLabelsClear,gridLabelClear,rotorDriveConnected:Boolean(rotorDrive),rotorDriveHorizontal:isHorizontal(rotorDrive),
@@ -252,6 +253,7 @@ try{
 if(scenario.viewKind==="projection-layout"&&report.projection!==scenario.viewId)throw new Error(viewport.name+"/"+scenario.name+": unexpected spatial projection "+report.projection);
 if(scenario.viewKind==="legacy-model"&&report.model!==scenario.viewId)throw new Error(viewport.name+"/"+scenario.name+": unexpected legacy spatial model "+report.model);
 if(scenario.name==="spur-gears"&&(report.physicalCircleCount!==2||!report.pitchTangent))throw new Error(viewport.name+"/spur-gears: physical pitch circles are not tangent "+JSON.stringify(report));
+if(scenario.name==="thick-cylinder"&&(report.physicalCircleCount!==2||!report.concentricCircles))throw new Error(viewport.name+"/thick-cylinder: radial boundaries are not concentric "+JSON.stringify(report));
 if(scenario.name==="open-feedwater"&&(report.schematicNodes!==4||report.schematicEdges!==3||report.routedArrowheads!==3))throw new Error(viewport.name+"/open-feedwater: process topology/routes are incomplete "+JSON.stringify(report));
 if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnostics!==0))throw new Error(viewport.name+"/"+scenario.name+": recursive SVG accessibility/diagnostics failed "+JSON.stringify(report));
       if(scenario.name==="bevel-gears"&&(
