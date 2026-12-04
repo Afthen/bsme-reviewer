@@ -116,7 +116,7 @@ jobs:
             local default_branch="$2"
             [[ "$branch" == "$default_branch" ]] && return 0
             case "$branch" in
-              main|master|develop|development|staging|production|pending-aggregates-quiz-bee|ai/operating-system) return 0 ;;
+              main|master|develop|development|staging|production|pending-aggregates-quiz-bee|ai/operating-system|spatial-phase-6-physical-geometry) return 0 ;;
               ai/*|release/*|hotfix/*|integration/*|conversation/*|policy/*|protect/*) return 0 ;;
             esac
             return 1
@@ -276,7 +276,7 @@ jobs:
             local default_branch="$2"
             [[ "$branch" == "$default_branch" ]] && return 0
             case "$branch" in
-              main|master|develop|development|staging|production|pending-aggregates-quiz-bee|ai/operating-system) return 0 ;;
+              main|master|develop|development|staging|production|pending-aggregates-quiz-bee|ai/operating-system|spatial-phase-6-physical-geometry) return 0 ;;
               ai/*|release/*|hotfix/*|integration/*|conversation/*|policy/*|protect/*) return 0 ;;
             esac
             return 1
