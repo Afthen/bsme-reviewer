@@ -1,0 +1,232 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  SpatialLayoutError,
+  createHierarchicalDagStrategy,
+  createPhysicalPreservationStrategy,
+  resolveSpatialLayout
+} from "../src/core/spatial_layout.js";
+
+function physicalProjection() {
+  return {
+    schemaVersion: 1,
+    id: "gear-pitch-view",
+    validation: { status: "valid", validatorId: "machine-design.spur-gear", version: "1" },
+    representation: { id: "mechanical.pitch-mesh", semanticClass: "physical-geometry" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm" },
+    nodes: [
+      {
+        id: "pinion",
+        geometry: { kind: "circle", center: { x: 10, y: 20 }, radius: 12 },
+        bounds: { x: -2, y: 8, width: 24, height: 24 }
+      },
+      {
+        id: "gear",
+        geometry: { kind: "circle", center: { x: 46, y: 20 }, radius: 24 },
+        bounds: { x: 22, y: -4, width: 48, height: 48 }
+      }
+    ],
+    edges: []
+  };
+}
+
+function schematicProjection() {
+  return {
+    schemaVersion: 1,
+    id: "open-fwh-flow",
+    validation: { status: "valid", validatorId: "powerplant.open-fwh", version: "1" },
+    representation: { id: "process.direct-contact-flow", semanticClass: "schematic-topology" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "process-layout" },
+    nodes: [
+      { id: "outlet", size: { width: 90, height: 40 } },
+      { id: "mixer", size: { width: 110, height: 60 } },
+      { id: "feedwater", size: { width: 100, height: 44 } },
+      { id: "extraction", size: { width: 100, height: 44 } }
+    ],
+    edges: [
+      { id: "fw-in", from: "feedwater", to: "mixer", directed: true },
+      { id: "steam-in", from: "extraction", to: "mixer", directed: true },
+      { id: "mixed-out", from: "mixer", to: "outlet", directed: true }
+    ]
+  };
+}
+
+function expectCode(action, code) {
+  assert.throws(action, error => {
+    assert.ok(error instanceof SpatialLayoutError);
+    assert.equal(error.code, code);
+    assert.ok(error.path);
+    return true;
+  });
+}
+
+test("physical preservation strategy retains domain geometry and metric bounds exactly", () => {
+  const projection = physicalProjection();
+  const layout = resolveSpatialLayout(projection, {
+    strategies: [createPhysicalPreservationStrategy()],
+    requiredFeatures: ["preserve-physical-coordinates", "preserve-physical-dimensions"]
+  });
+  assert.equal(layout.strategy.id, "spatial.physical.preserve-geometry");
+  assert.deepEqual(layout.placements.map(item => item.geometry), projection.nodes.map(item => item.geometry));
+  assert.deepEqual(layout.placements.map(item => item.bounds), projection.nodes.map(item => item.bounds));
+  assert.deepEqual(layout.bounds, { minX: -2, minY: -4, maxX: 70, maxY: 32 });
+  assert.deepEqual(layout.routes, []);
+});
+
+test("hierarchical DAG strategy preserves nodes and edges while producing deterministic layered placements", () => {
+  const projection = schematicProjection();
+  const strategy = createHierarchicalDagStrategy();
+  const first = resolveSpatialLayout(projection, { strategies: [strategy] });
+  const second = resolveSpatialLayout(projection, { strategies: [strategy] });
+  assert.deepEqual(first, second);
+  assert.deepEqual(first.placements.map(item => item.id), ["extraction", "feedwater", "mixer", "outlet"]);
+  const placed = new Map(first.placements.map(item => [item.id, item.bounds]));
+  assert.ok(placed.get("feedwater").x < placed.get("mixer").x);
+  assert.ok(placed.get("extraction").x < placed.get("mixer").x);
+  assert.ok(placed.get("mixer").x < placed.get("outlet").x);
+  assert.equal(first.routes.length, projection.edges.length);
+  assert.deepEqual(first.routes.map(route => route.id), ["fw-in", "steam-in", "mixed-out"]);
+  assert.ok(first.routes.every(route => route.points.length === 4));
+  assert.ok(first.placements.every((item, index, all) =>
+    all.slice(index + 1).every(other =>
+      item.bounds.x + item.bounds.width <= other.bounds.x ||
+      other.bounds.x + other.bounds.width <= item.bounds.x ||
+      item.bounds.y + item.bounds.height <= other.bounds.y ||
+      other.bounds.y + other.bounds.height <= item.bounds.y
+    )
+  ));
+});
+
+test("layout output is invariant to source node array order", () => {
+  const projection = schematicProjection();
+  const reversed = { ...projection, nodes: [...projection.nodes].reverse() };
+  const strategy = createHierarchicalDagStrategy();
+  assert.deepEqual(
+    resolveSpatialLayout(projection, { strategies: [strategy] }),
+    resolveSpatialLayout(reversed, { strategies: [strategy] })
+  );
+});
+
+test("the same strategy boundary selects distinct physical and schematic families by semantic capability", () => {
+  const strategies = [createPhysicalPreservationStrategy(), createHierarchicalDagStrategy()];
+  const physical = resolveSpatialLayout(physicalProjection(), { strategies });
+  const schematic = resolveSpatialLayout(schematicProjection(), { strategies });
+  assert.equal(physical.strategy.id, "spatial.physical.preserve-geometry");
+  assert.equal(schematic.strategy.id, "spatial.schematic.hierarchical-dag");
+});
+
+test("rejects a projection not marked valid by its domain validator", () => {
+  const projection = physicalProjection();
+  projection.validation.status = "unresolved";
+  expectCode(() => resolveSpatialLayout(projection, { strategies: [createPhysicalPreservationStrategy()] }),
+    "unvalidated-projection");
+});
+
+test("rejects missing physical geometry instead of inventing coordinates", () => {
+  const projection = physicalProjection();
+  delete projection.nodes[0].geometry;
+  expectCode(() => resolveSpatialLayout(projection, { strategies: [createPhysicalPreservationStrategy()] }),
+    "missing-physical-geometry");
+});
+
+test("rejects missing physical bounds instead of deriving scale from presentation", () => {
+  const projection = physicalProjection();
+  delete projection.nodes[0].bounds;
+  expectCode(() => resolveSpatialLayout(projection, { strategies: [createPhysicalPreservationStrategy()] }),
+    "missing-physical-bounds");
+});
+
+test("rejects cyclic directed graphs as unsupported by the DAG strategy", () => {
+  const projection = schematicProjection();
+  projection.edges.push({ id: "cycle", from: "outlet", to: "feedwater", directed: true });
+  expectCode(() => resolveSpatialLayout(projection, { strategies: [createHierarchicalDagStrategy()] }),
+    "unsupported-cycle");
+});
+
+test("rejects undirected edges when a directed DAG strategy is selected", () => {
+  const projection = schematicProjection();
+  projection.edges[0].directed = false;
+  expectCode(() => resolveSpatialLayout(projection, { strategies: [createHierarchicalDagStrategy()] }),
+    "unsupported-edge");
+});
+
+test("rejects missing capability matches and does not fall back silently", () => {
+  expectCode(() => resolveSpatialLayout(schematicProjection(), {
+    strategies: [createPhysicalPreservationStrategy()]
+  }), "unsupported-strategy");
+});
+
+test("rejects ambiguous strategy selection unless the caller identifies one", () => {
+  const first = createHierarchicalDagStrategy();
+  const second = { ...createHierarchicalDagStrategy(), id: "custom.same-capabilities" };
+  expectCode(() => resolveSpatialLayout(schematicProjection(), { strategies: [first, second] }),
+    "ambiguous-strategy");
+  const selected = resolveSpatialLayout(schematicProjection(), {
+    strategies: [first, second],
+    strategyId: second.id
+  });
+  assert.equal(selected.strategy.id, second.id);
+});
+
+test("rejects duplicate strategy identifiers and duplicate projection identities", () => {
+  const strategy = createHierarchicalDagStrategy();
+  expectCode(() => resolveSpatialLayout(schematicProjection(), { strategies: [strategy, strategy] }),
+    "duplicate-strategy");
+  const projection = schematicProjection();
+  projection.nodes.push({ ...projection.nodes[0] });
+  expectCode(() => resolveSpatialLayout(projection, { strategies: [strategy] }), "duplicate-id");
+});
+
+test("rejects unresolved edges, non-finite values, and invalid spacing", () => {
+  const unresolved = schematicProjection();
+  unresolved.edges[0].to = "missing";
+  expectCode(() => resolveSpatialLayout(unresolved, { strategies: [createHierarchicalDagStrategy()] }),
+    "unresolved-node");
+
+  const nonFinite = schematicProjection();
+  nonFinite.nodes[0].size.width = Infinity;
+  expectCode(() => resolveSpatialLayout(nonFinite, { strategies: [createHierarchicalDagStrategy()] }),
+    "non-finite-value");
+
+  expectCode(() => resolveSpatialLayout(schematicProjection(), {
+    strategies: [createHierarchicalDagStrategy()],
+    configuration: { gapX: 0 }
+  }), "invalid-positive-value");
+});
+
+test("strategy receives immutable input and caller data remains unchanged", () => {
+  const projection = schematicProjection();
+  const before = structuredClone(projection);
+  const strategy = {
+    ...createHierarchicalDagStrategy(),
+    id: "test.mutating-strategy",
+    resolve({ projection: input, configuration }) {
+      assert.equal(Object.isFrozen(input), true);
+      assert.equal(Object.isFrozen(input.nodes), true);
+      assert.equal(Object.isFrozen(configuration), true);
+      assert.throws(() => { input.nodes[0].id = "mutated"; }, TypeError);
+      return createHierarchicalDagStrategy().resolve({ projection: input, configuration });
+    }
+  };
+  resolveSpatialLayout(projection, { strategies: [strategy] });
+  assert.deepEqual(projection, before);
+});
+
+test("rejects a strategy result that omits nodes or routes", () => {
+  const projection = schematicProjection();
+  const strategy = {
+    ...createHierarchicalDagStrategy(),
+    id: "test.incomplete-strategy",
+    resolve() {
+      return {
+        schemaVersion: 1,
+        projectionId: projection.id,
+        placements: [],
+        routes: [],
+        bounds: { minX: 0, minY: 0, maxX: 0, maxY: 0 },
+        diagnostics: []
+      };
+    }
+  };
+  expectCode(() => resolveSpatialLayout(projection, { strategies: [strategy] }), "incomplete-layout");
+});
