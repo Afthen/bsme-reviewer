@@ -116,10 +116,10 @@ async function capture(viewport, scenario, theme = "light") {
       const clear = page.locator("#study-activity-selector .study-topic-tag-actions button").filter({ hasText: "Clear" });
       await clear.click();
       await page.locator(`#study-activity-selector [data-activity-type="${scenario}"]`).click();
-      const start = page.locator("#study-session-setup .study-start");
+      await closeSidebar(page);
+      const start = page.locator(`#view-study .study-launcher-item[data-activity-type="${scenario}"] .study-launcher-start`);
       await start.waitFor({ state: "visible", timeout: 10000 });
       await start.click();
-      await closeSidebar(page);
       const readySelectors = {
         problem: "#view-problem #p-title",
         mcq: "#mcq-stage .mcq-option-btn",
