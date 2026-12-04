@@ -149,7 +149,7 @@ function gearPairDefinition(oracle) {
   };
 }
 
-/** Domain-specific guard: physical gear components may translate/rotate but never scale. */
+/** Domain-specific guard: physical gear pitch geometry cannot be scaled, reflected, or repositioned arbitrarily. */
 export function validateSpurGearComposition(input, oracle) {
   validateSpatialComposition(input);
   if (!oracle || !Number.isFinite(oracle.centerDistance)) {
@@ -189,6 +189,14 @@ export function validateSpurGearComposition(input, oracle) {
     throw new TypeError("The gear pair requires one explicit pinion-to-gear mesh-port connection.");
   }
   return true;
+}
+
+function deepFreeze(value) {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.values(value).forEach(deepFreeze);
+    Object.freeze(value);
+  }
+  return value;
 }
 
 function applyPoint(matrix, point) {
@@ -249,5 +257,5 @@ export function createSpurGearRecursiveSpatialView(system) {
     strategies: [createPhysicalPreservationStrategy()],
     requiredFeatures: ["preserve-physical-coordinates", "preserve-physical-dimensions"]
   });
-  return Object.freeze({ composition, resolvedComposition, projection, layout, oracle });
+  return deepFreeze({ composition, resolvedComposition, projection, layout, oracle });
 }
