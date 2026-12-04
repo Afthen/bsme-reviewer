@@ -232,7 +232,23 @@ try{
       }, null, { timeout: 5000 });
       // Wait for the CSS width/flex transition to settle before measuring SVGs.
       await page.waitForTimeout(250);
-      await page.waitForSelector("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure",{timeout:60000});
+      try {
+        await page.waitForSelector("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure",{timeout:60000});
+      } catch (error) {
+        const debug = await page.evaluate(() => ({
+          activeView: document.querySelector(".view.active")?.id || null,
+          studyDisplay: document.getElementById("view-study") ? getComputedStyle(document.getElementById("view-study")).display : null,
+          problemDisplay: document.getElementById("view-problem") ? getComputedStyle(document.getElementById("view-problem")).display : null,
+          drawerClass: document.getElementById("sidebar-drawer")?.className || null,
+          selectorVisible: Boolean(document.querySelector("#study-activity-selector")?.getBoundingClientRect().width),
+          title: document.querySelector("#p-title")?.textContent?.trim() || null,
+          statement: document.querySelector("#p-statement")?.textContent?.trim() || null,
+          diagramMarkup: document.getElementById("p-spatial-diagram")?.innerHTML?.slice(0, 1200) || null,
+          selectedTopicIds: localStorage.getItem("bsme.selectedTopicIds"),
+          studySession: localStorage.getItem("bsme.studySession")
+        }));
+        throw new Error(viewport.name + "/" + scenario.name + ": diagram did not mount; pageErrors=" + errors.join("; ") + "; state=" + JSON.stringify(debug) + "; cause=" + error.message);
+      }
       await page.evaluate(()=>document.fonts?.ready);
       const report=await page.evaluate(viewKind=>{
         const figure=document.querySelector("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure"),svg=figure?.querySelector("svg");
