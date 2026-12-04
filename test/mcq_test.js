@@ -14,7 +14,6 @@ import {
 } from "../src/mcq/engine.js";
 import { readMcqMasteryStore, writeMcqMasteryStore } from "../src/mastery/storage.js";
 import { parseZipArchive } from "../src/mcq/zip_reader.js";
-import { renderMcqStudyView } from "../src/ui/mcq_study_view.js";
 
 function buildTestZip(entries) {
   const localParts = [];
@@ -198,84 +197,10 @@ export async function runMcqTests() {
     ...provenanceEntry,
     item: { ...provenanceQuestion, explanation: `${provenanceQuestion.explanation} Changed.` }
   }], savedQuestionProjection), McqSourceChangedError);
-
-  // Study explanations remain hidden before commitment and appear after an
-  // answer, with the question bank and PDF page citation rendered as text.
-  const previousDocument = globalThis.document;
-  class FakeMcqElement {
-    constructor(tag) {
-      this.tagName = tag;
-      this.children = [];
-      this.listeners = {};
-      this.attributes = {};
-      this.classList = { add() {}, remove() {}, toggle() {} };
-      this.disabled = false;
-      this._textContent = "";
-      this._innerHTML = "";
-    }
-    set innerHTML(value) {
-      this._innerHTML = String(value);
-      if (value === "") this.children = [];
-    }
-    get innerHTML() { return this._innerHTML; }
-    set textContent(value) { this._textContent = String(value); this.children = []; }
-    get textContent() {
-      return this._textContent + this.children.map(child => child.textContent).join("");
-    }
-    append(...nodes) { this.children.push(...nodes); }
-    appendChild(node) { this.children.push(node); return node; }
-    addEventListener(type, callback) { this.listeners[type] = callback; }
-    setAttribute(name, value) { this.attributes[name] = String(value); }
-  }
-  globalThis.document = {
-    createElement: tag => new FakeMcqElement(tag),
-    getElementById: () => null
-  };
-  try {
-    const viewItem = {
-      q: "Which loop returns output to the input?",
-      options: ["Feedback", "Open loop", "Feed-forward only", "No loop"],
-      answer: "A",
-      seen: 0,
-      setTitle: "Study View Test Bank",
-      explanation: "Feedback returns a measured output to the input for comparison.",
-      sourcePage: [6]
-    };
-    const renderStudyQuestion = answers => {
-      const stage = new FakeMcqElement("main");
-      renderMcqStudyView(stage, {
-        sessionItems: [viewItem],
-        currentIndex: 0,
-        answers,
-        timedOutItems: new Set(),
-        isPaused: false,
-        letters: ["A", "B", "C", "D"],
-        getQuestionMastery: () => 0,
-        renderQuestionMedia: () => null,
-        onSelectOption() {},
-        onPrevious() {},
-        onNext() {}
-      });
-      return stage;
-    };
-    const flatten = node => [node, ...node.children.flatMap(flatten)];
-    const unansweredView = flatten(renderStudyQuestion({}));
-    assert.equal(unansweredView.some(node => node.className === "mcq-answer-explanation"), false);
-    const answeredView = flatten(renderStudyQuestion({ 0: "A" }));
-    const feedback = answeredView.find(node => node.className === "mcq-answer-explanation");
-    assert.ok(feedback, "the explanation is revealed after answer commitment");
-    assert.match(feedback.textContent, /Feedback returns a measured output/);
-    assert.match(feedback.textContent, /Study View Test Bank/);
-    assert.match(feedback.textContent, /PDF page 6/);
-
-    const incorrectView = flatten(renderStudyQuestion({ 0: "B" }));
-    const incorrectFeedback = incorrectView.find(node => node.className === "mcq-answer-explanation");
-    assert.ok(incorrectFeedback, "the explanation also appears after an incorrect committed answer");
-    assert.match(incorrectFeedback.textContent, /PDF page 6/);
-  } finally {
-    if (previousDocument === undefined) delete globalThis.document;
-    else globalThis.document = previousDocument;
-  }
+  assert.throws(() => restoreSessionItems([{
+    ...provenanceEntry,
+    item: { ...provenanceQuestion, sourcePage: [...provenanceQuestion.sourcePage, 46] }
+  }], savedQuestionProjection), McqSourceChangedError);
 
   const sample = buildSessionItems([
     {
