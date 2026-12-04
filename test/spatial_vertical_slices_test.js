@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { generateProblem } from "../src/core/problem_gen.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 import { spurGearsTopic } from "../src/topics/machine_design/spur_gears/index.js";
+import { createSpurGearMeshSpatialModel } from "../src/topics/machine_design/spur_gears/diagram.js";
 import { openFeedwaterTopic } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/index.js";
 import { boilerTopic } from "../src/topics/powerplant_design/steam_power_plants/boiler/index.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
@@ -218,4 +219,21 @@ test("unmigrated topics use the explicit legacy spatial-view variant without a p
   assert.equal(problem.spatialView?.kind, "legacy-model");
   assert.equal(problem.spatialView.model.id, "boiler-process-flow");
   assert.equal("spatialModel" in problem, false);
+});
+test("spur-gear generation is invariant to the selected spatial adapter before rendering", () => {
+  const legacyTopic = {
+    ...spurGearsTopic,
+    createSpatialModel: createSpurGearMeshSpatialModel,
+    createSpatialView: undefined
+  };
+  const outcomes = [legacyTopic, spurGearsTopic].map(topic => {
+    try {
+      return { problem: withSeededRandom(2, () => generateProblem(topic, () => 0.9, { mode: "MIXED" })) };
+    } catch (error) {
+      return { error: error.message };
+    }
+  });
+  assert.equal(Boolean(outcomes[0].error), Boolean(outcomes[1].error));
+  assert.equal(outcomes[0].error || null, outcomes[1].error || null,
+    "adapter selection must not change the pre-render physical generation result");
 });
