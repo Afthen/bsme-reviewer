@@ -41,7 +41,9 @@ for (const entry of controlEngineeringBankEntries) {
       controlEngineeringDiagramMap.set(question.diagramId, {
         bank: entry.bank,
         model: question.diagram,
-        alt: question.diagramAlt
+        alt: question.diagramAlt,
+        question,
+        setId: set.id
       });
     }
     for (const value of [question.q, question.answer, question.explanation, ...(question.options || [])]) {
@@ -62,6 +64,8 @@ const controlEngineeringVisualEntries = [...controlEngineeringDiagramMap.entries
     bank: entry.bank,
     model: entry.model,
     alt: entry.alt,
+    question: entry.question,
+    setId: entry.setId,
     oracleUrl: "/src/mcq/control_engineering/" + entry.bank + "/assets/" + id + ".svg"
   }));
 
@@ -233,10 +237,22 @@ try{
       { timeout: 60000 }
     );
     const report = await page.evaluate(async ({ entries, mathSamples }) => {
-      const [{ createControlEngineeringDiagramView }, { renderSpatialSvg }, { typesetMath }] = await Promise.all([
+      const [
+        { createControlEngineeringDiagramView },
+        { renderSpatialSvg },
+        { typesetMath },
+        { renderMcqQuestionMedia },
+        { renderMcqStudyView },
+        { renderMcqExamView },
+        { renderMcqSummaryView }
+      ] = await Promise.all([
         import("/src/mcq/control_engineering/spatial_diagram.js"),
         import("/src/ui/spatial_svg_renderer.js"),
-        import("/src/ui/math_typesetting.js")
+        import("/src/ui/math_typesetting.js"),
+        import("/src/ui/mcq_question_media.js"),
+        import("/src/ui/mcq_study_view.js"),
+        import("/src/ui/mcq_exam_view.js"),
+        import("/src/ui/mcq_summary_view.js")
       ]);
       document.body.replaceChildren();
       const main = document.createElement("main");
@@ -264,6 +280,68 @@ try{
         card.append(heading, oracle, figure);
         main.append(card);
       }
+      // Exercise the exact shared media callback through each student-facing
+      // MCQ view component, not just the terminal SVG renderer.
+      const sampleEntry = entries[0];
+      const question = sampleEntry.question;
+      const sessionItem = {
+        ...question,
+        item: question,
+        setId: sampleEntry.setId,
+        setTitle: "Control Engineering",
+        seen: 0,
+        imageSrc: null,
+        imageAlt: "",
+        diagram: sampleEntry.model,
+        diagramId: sampleEntry.id,
+        diagramAlt: sampleEntry.alt,
+        gridClass: "cols-2"
+      };
+      const renderQuestionMedia = item => renderMcqQuestionMedia(item, document);
+      const letters = ["A", "B", "C", "D"];
+      const stages = {};
+      for (const name of ["study", "exam", "summary"]) {
+        const section = document.createElement("section");
+        section.className = "visual-card";
+        const heading = document.createElement("h2");
+        heading.textContent = "MCQ " + name + " media surface";
+        const stage = document.createElement("div");
+        stage.id = "mcq-" + name + "-surface";
+        section.append(heading, stage);
+        main.append(section);
+        stages[name] = stage;
+      }
+      renderMcqStudyView(stages.study, {
+        sessionItems: [sessionItem], currentIndex: 0, answers: {}, timedOutItems: new Set(),
+        isPaused: false, letters, getQuestionMastery: () => 0, renderQuestionMedia,
+        onSelectOption() {}, onPrevious() {}, onNext() {}, onTypeset() {}
+      });
+      const examContext = {
+        sessionItems: [sessionItem], letters, isLocked: false, isPaused: () => false,
+        unansweredPromptOpen: false, getAnswer: () => undefined, getAnsweredCount: () => 0,
+        getIsUnansweredPromptOpen: () => false, renderQuestionMedia,
+        onToggleAnswer() {}, onClearUnansweredPrompt() {}, onTypeset() {},
+        onCheck() {}, onSubmit() {}
+      };
+      renderMcqExamView(stages.exam, examContext);
+      renderMcqSummaryView(stages.summary, {
+        mode: "exam", correct: 1, total: 1, percent: 100, answered: 1, unanswered: 0,
+        elapsedTime: "00:00", selectedQuestionCount: 1, getSelectedQuestionCount: () => 1,
+        batchCountContext: {
+          mode: "exam", sets: [{ id: sampleEntry.setId, title: "Control Engineering" }],
+          totalAvailable: 1, studyBatchSize: 1, getSetMax: () => 1, getSetCount: () => 1,
+          getBatchSteps: () => [1], setStudyBatchSize() {}, setSetCount() {}
+        },
+        onBatchCountChange() {}, missedCount: 0, onRetryMissed() {}, onBackToSetup() {},
+        onNewBatch() {}, onContinueStudy: null,
+        examListContext: {
+          ...examContext, isLocked: true, getAnswer: () => sessionItem.answer,
+          getAnsweredCount: () => 1
+        },
+        onTypeset() {}
+      });
+      for (const stage of Object.values(stages)) typesetMath(stage);
+
       const mathRoot = document.createElement("div");
       mathRoot.id = "control-engineering-math-audit";
       mathRoot.style.cssText = "position:absolute;left:-10000px;top:0;width:800px;";
@@ -314,7 +392,17 @@ try{
         }),
         mathSampleCount: mathSamples.length,
         katexCount: mathRoot.querySelectorAll(".katex").length,
-        katexErrors: [...mathRoot.querySelectorAll(".katex-error")].map(node => node.textContent),
+        katexErrors: [...document.querySelectorAll("#control-engineering-math-audit .katex-error, #mcq-study-surface .katex-error, #mcq-exam-surface .katex-error, #mcq-summary-surface .katex-error")].map(node => node.textContent),
+        surfaces: ["study", "exam", "summary"].map(name => {
+          const figure = stages[name].querySelector(".mcq-spatial-diagram");
+          return {
+            surface: name,
+            diagramId: figure?.dataset.diagramId || null,
+            questionId: figure?.dataset.questionId || null,
+            hasSvg: Boolean(figure?.querySelector("svg")),
+            accessible: Boolean(figure?.querySelector("svg[aria-labelledby]"))
+          };
+        }),
         horizontalOverflow: document.documentElement.scrollWidth > innerWidth
       };
     }, { entries: controlEngineeringVisualEntries, mathSamples: controlEngineeringMathSamples });
@@ -332,6 +420,12 @@ try{
       throw new Error(viewport.name + ": Control Engineering TeX rendering failed: " + JSON.stringify({
         mathSampleCount: report.mathSampleCount, katexCount: report.katexCount, katexErrors: report.katexErrors
       }));
+    }
+    if (report.surfaces.length !== 3 || report.surfaces.some(surface =>
+      surface.diagramId !== controlEngineeringVisualEntries[0].id ||
+      surface.questionId !== String(controlEngineeringVisualEntries[0].question.id) ||
+      !surface.hasSvg || !surface.accessible)) {
+      throw new Error(viewport.name + ": shared MCQ media callback did not render on Study, Exam, and Summary: " + JSON.stringify(report.surfaces));
     }
     if (report.horizontalOverflow || errors.length) {
       throw new Error(viewport.name + ": Control Engineering visual page overflow/browser errors: " + JSON.stringify({ overflow: report.horizontalOverflow, errors }));
