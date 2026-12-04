@@ -297,7 +297,7 @@ export function renderTopicMasteryTree(container, options = {}) {
       const disclosure = document.createElement("button");
       disclosure.type = "button";
       disclosure.className = "topic-mastery-disclosure";
-      disclosure.textContent = isExpanded ? "▾" : "▸";
+      disclosure.textContent = "";
       disclosure.setAttribute("aria-label", `${isExpanded ? "Collapse" : "Expand"} ${node.label}`);
       disclosure.setAttribute("aria-expanded", String(isExpanded));
       disclosure.addEventListener("click", event => {
