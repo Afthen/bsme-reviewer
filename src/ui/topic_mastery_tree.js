@@ -1,4 +1,5 @@
 import { getOklabMasteryColor } from "./mastery_colors.js";
+import { createOcticon } from "./octicons.js";
 import {
   summarizeMasteryMaterial,
   combineMasterySummaries
@@ -271,10 +272,16 @@ export function renderTopicMasteryTree(container, options = {}) {
   const selectedTopics = new Set(selectedTopicIds);
   const selectedMcqs = new Set(selectedMcqIds);
   container.innerHTML = "";
+  const treeRoot = document.createElement("div");
+  treeRoot.className = "topic-mastery-tree";
+  treeRoot.setAttribute("role", "tree");
+  treeRoot.setAttribute("aria-label", "Curriculum topics and question banks");
+  container.appendChild(treeRoot);
 
   function commitSelection(nextTopics, nextMcqs) {
     const topicIds = manifest.map(entry => entry.id).filter(id => nextTopics.has(id));
     const mcqIds = mcqManifests.map(entry => entry.id).filter(id => nextMcqs.has(id));
+    container.__topicMasteryRestoreFocus = true;
     onSelectionChange?.({ topicIds, mcqIds });
   }
 
@@ -284,6 +291,12 @@ export function renderTopicMasteryTree(container, options = {}) {
     const isExpanded = isBranch && nodeIsExpanded(node, expansionState);
     const wrapper = document.createElement("div");
     wrapper.className = `topic-mastery-node topic-mastery-${node.type}`;
+    wrapper.setAttribute("role", "treeitem");
+    wrapper.setAttribute("aria-level", String(depth + 1));
+    wrapper.setAttribute("aria-label", node.label);
+    wrapper.tabIndex = -1;
+    if (isBranch) wrapper.setAttribute("aria-expanded", String(isExpanded));
+    if (node.type === "formula") wrapper.setAttribute("aria-disabled", "true");
     wrapper.dataset.nodeId = node.id;
     wrapper.dataset.nodeType = node.type;
     if (node.topicId) wrapper.dataset.topicId = node.topicId;
@@ -297,11 +310,15 @@ export function renderTopicMasteryTree(container, options = {}) {
       const disclosure = document.createElement("button");
       disclosure.type = "button";
       disclosure.className = "topic-mastery-disclosure";
-      disclosure.textContent = "";
+      disclosure.tabIndex = -1;
+      disclosure.setAttribute("aria-hidden", "true");
+      disclosure.appendChild(createOcticon(isExpanded ? "chevron-down" : "chevron-right"));
       disclosure.setAttribute("aria-label", `${isExpanded ? "Collapse" : "Expand"} ${node.label}`);
       disclosure.setAttribute("aria-expanded", String(isExpanded));
       disclosure.addEventListener("click", event => {
         event.stopPropagation();
+        container.__topicMasteryFocusNodeId = node.id;
+        container.__topicMasteryRestoreFocus = true;
         setNodeExpanded(node, !isExpanded, expansionState);
         renderTopicMasteryTree(container, options);
       });
@@ -317,6 +334,8 @@ export function renderTopicMasteryTree(container, options = {}) {
       checkbox.type = "checkbox";
       checkbox.className = "topic-mastery-checkbox";
       checkbox.setAttribute("aria-label", `Include ${node.label} in review set`);
+      checkbox.setAttribute("aria-hidden", "true");
+      checkbox.tabIndex = -1;
       const descendantTopicIds = node.topicIds || [];
       const descendantMcqIds = node.mcqIds || [];
       const descendantCount = descendantTopicIds.length + descendantMcqIds.length;
@@ -324,8 +343,11 @@ export function renderTopicMasteryTree(container, options = {}) {
         + descendantMcqIds.filter(id => selectedMcqs.has(id)).length;
       checkbox.checked = descendantCount > 0 && chosen === descendantCount;
       checkbox.indeterminate = chosen > 0 && chosen < descendantCount;
+      wrapper.setAttribute("aria-checked", checkbox.indeterminate ? "mixed" : String(checkbox.checked));
       checkbox.addEventListener("click", event => event.stopPropagation());
       checkbox.addEventListener("change", () => {
+        container.__topicMasteryFocusNodeId = node.id;
+        container.__topicMasteryRestoreFocus = true;
         const nextTopics = new Set(selectedTopics);
         const nextMcqs = new Set(selectedMcqs);
         for (const id of descendantTopicIds) {
@@ -379,6 +401,10 @@ export function renderTopicMasteryTree(container, options = {}) {
     row.appendChild(percentage);
     wrapper.appendChild(row);
 
+    wrapper.__topicMasteryDisclosure = isBranch ? row.children[0] : null;
+    wrapper.__topicMasteryCheckbox = node.type !== "formula" ? row.querySelector(".topic-mastery-checkbox") : null;
+    wrapper.__topicMasteryChildren = null;
+
     const mcqScore = Number(mcqMastery?.mastery);
     const mcqHasEvidence = node.type === "mcq-set" && Number(mcqMastery?.seen) > 0;
     if (summary.total > 0 || mcqHasEvidence) {
@@ -407,7 +433,7 @@ export function renderTopicMasteryTree(container, options = {}) {
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "topic-mastery-remove";
-      remove.textContent = "Remove";
+      remove.append(createOcticon("trash"), document.createTextNode("Remove"));
       remove.setAttribute("aria-label", `Remove imported question bank ${node.label}`);
       remove.addEventListener("click", event => {
         event.stopPropagation();
@@ -417,14 +443,89 @@ export function renderTopicMasteryTree(container, options = {}) {
     } else if (isBranch && isExpanded) {
       const children = document.createElement("div");
       children.className = "topic-mastery-children";
+      children.setAttribute("role", "group");
       for (const child of node.children) children.appendChild(renderNode(child, depth + 1));
+      wrapper.__topicMasteryChildren = children;
       wrapper.appendChild(children);
     }
 
     return wrapper;
   }
 
-  for (const root of tree) container.appendChild(renderNode(root));
+  for (const root of tree) treeRoot.appendChild(renderNode(root));
+  const visibleItems = () => Array.from(treeRoot.querySelectorAll(".topic-mastery-node"));
+  const focusTreeItem = item => {
+    if (!item) return;
+    for (const candidate of Array.from(container.querySelectorAll(".topic-mastery-node"))) {
+      candidate.tabIndex = -1;
+    }
+    item.tabIndex = 0;
+    container.__topicMasteryFocusNodeId = item.dataset.nodeId;
+    item.focus?.();
+  };
+  const findTreeItem = target => {
+    let current = target;
+    while (current && current !== treeRoot && !current.classList?.contains("topic-mastery-node")) {
+      current = current.parentElement;
+    }
+    return current === treeRoot ? null : current;
+  };
+  treeRoot.addEventListener("focusin", event => {
+    const item = findTreeItem(event.target);
+    if (item) container.__topicMasteryFocusNodeId = item.dataset.nodeId;
+  });
+  treeRoot.addEventListener("keydown", event => {
+    const current = findTreeItem(event.target);
+    if (!current) return;
+    const items = visibleItems();
+    const index = items.indexOf(current);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      focusTreeItem(items[index + (event.key === "ArrowDown" ? 1 : -1)]);
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      focusTreeItem(event.key === "Home" ? items[0] : items.at(-1));
+    } else if (event.key === "ArrowRight") {
+      if (current.__topicMasteryDisclosure && current.getAttribute("aria-expanded") === "false") {
+        event.preventDefault();
+        const id = current.dataset.nodeId;
+        current.__topicMasteryDisclosure.click();
+        const expanded = Array.from(container.querySelectorAll(".topic-mastery-node")).find(item => item.dataset.nodeId === id);
+        focusTreeItem(expanded?.__topicMasteryChildren?.children?.[0] || expanded);
+      } else if (current.__topicMasteryChildren?.children?.length) {
+        event.preventDefault();
+        focusTreeItem(current.__topicMasteryChildren.children[0]);
+      }
+    } else if (event.key === "ArrowLeft") {
+      if (current.__topicMasteryDisclosure && current.getAttribute("aria-expanded") === "true") {
+        event.preventDefault();
+        const id = current.dataset.nodeId;
+        current.__topicMasteryDisclosure.click();
+        const collapsed = Array.from(container.querySelectorAll(".topic-mastery-node")).find(item => item.dataset.nodeId === id);
+        focusTreeItem(collapsed);
+      } else {
+        let parent = current.parentElement;
+        while (parent && !parent.classList?.contains("topic-mastery-node")) parent = parent.parentElement;
+        if (parent) {
+          event.preventDefault();
+          focusTreeItem(parent);
+        }
+      }
+    } else if (event.key === " " && current.__topicMasteryCheckbox) {
+      event.preventDefault();
+      current.__topicMasteryCheckbox.click();
+    }
+  });
+  const preferredFocus = container.__topicMasteryFocusNodeId;
+  const restoreTarget = preferredFocus
+    ? visibleItems().find(item => item.dataset.nodeId === preferredFocus)
+    : null;
+  const initialTarget = restoreTarget || visibleItems()[0];
+  if (initialTarget) {
+    initialTarget.tabIndex = 0;
+    if (container.__topicMasteryRestoreFocus) initialTarget.focus?.();
+  }
+  container.__topicMasteryRestoreFocus = false;
 
   const footer = document.createElement("div");
   footer.className = "topic-mastery-footer";
@@ -452,7 +553,7 @@ export function renderTopicMasteryTree(container, options = {}) {
     const add = document.createElement("button");
     add.type = "button";
     add.className = "menu-mini-btn topic-mastery-add-mcq";
-    add.textContent = "Add question bank";
+    add.append(createOcticon("plus"), document.createTextNode("Add question bank"));
     add.addEventListener("click", onAddMcqSet);
     footer.appendChild(add);
   }
