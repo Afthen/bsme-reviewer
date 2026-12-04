@@ -214,7 +214,7 @@ try {
     await lineButton.click();
     const selectedText = await panel.locator(".topic-reference-selection").textContent();
     const currentAfter = await panel.locator(".topic-reference-current").textContent();
-    const linePressed = await lineButton.getAttribute("aria-checked");
+    const linePressed = await lineButton.getAttribute("aria-pressed");
     const titleAfter = await page.locator("#p-title").textContent();
     const statementAfter = await page.locator("#p-statement").textContent();
     const tableOverflow = await panel.locator(".topic-reference-table-wrap").evaluate(el => el.scrollWidth > el.clientWidth);
