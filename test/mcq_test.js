@@ -7,6 +7,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { deflateRawSync, gzipSync } from "node:zlib";
 import { spawnSync } from "node:child_process";
+import path from "node:path";
+import os from "node:os";
 import { MCQ_MANIFEST, loadMcqSet } from "../src/mcq/index.js";
 import {
   buildSessionItems, restoreSessionItems, McqSourceChangedError, classifyOptionsGrid, getQuestionMastery,
@@ -283,14 +285,82 @@ export async function runMcqTests() {
       if (!result.stdout.trim()) throw new Error(`PDF extraction produced no text for ${file}`);
       extracted.push({ file, text: result.stdout });
     }
-    const payload = gzipSync(Buffer.from(JSON.stringify(extracted), "utf8")).toString("base64");
-    const chunkSize = 24000;
-    const chunks = Array.from({length: Math.ceil(payload.length / chunkSize)}, (_, i) =>
-      payload.slice(i * chunkSize, (i + 1) * chunkSize)
-    );
-    console.log("CONTROL_ENGINEERING_PDF_TEXT_GZIP_BASE64_BEGIN");
-    chunks.forEach((chunk, i) => console.log(`CONTROL_ENGINEERING_PDF_TEXT_CHUNK ${i+1}/${chunks.length} ${chunk}`));
-    console.log("CONTROL_ENGINEERING_PDF_TEXT_GZIP_BASE64_END");
-    throw new Error("Expected extraction handoff: source text was emitted for artifact retrieval");
+    // Render all scanned/diagram-heavy pages and OCR the page images. The original
+    // block-diagram slide deck is image-based, so pdftotext alone cannot represent it.
+    const provisioning = spawnSync("sudo", ["apt-get", "install", "-y", "tesseract-ocr", "python3-pil"], {
+      encoding: "utf8", maxBuffer: 30 * 1024 * 1024, timeout: 600000
+    });
+    if (provisioning.error || provisioning.status !== 0) {
+      throw new Error(`Could not install OCR/contact-sheet dependencies: ${provisioning.error?.message || provisioning.stderr || provisioning.status}`);
+    }
+    const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "control-engineering-pdfs-"));
+    const rendered = [];
+    const ocrPages = [];
+    const scanCandidates = [];
+    for (const doc of extracted) {
+      const pages = doc.text.split("\\f");
+      const isBlockDeck = doc.file.includes("Block Diagrams");
+      pages.forEach((pageText, index) => {
+        if (isBlockDeck || pageText.trim().length < 220) {
+          scanCandidates.push({file:doc.file,page:index+1});
+        }
+      });
+    }
+    for (const candidate of scanCandidates) {
+      const source = candidate.file;
+      const prefix = path.join(workDir, `page-${String(ocrPages.length+1).padStart(3,"0")}`);
+      const render = spawnSync("pdftoppm", [
+        "-f", String(candidate.page), "-l", String(candidate.page),
+        "-scale-to", "1000", "-jpeg", "-jpegopt", "quality=72",
+        "-singlefile", source, prefix
+      ], {encoding:"utf8",maxBuffer:20*1024*1024,timeout:120000});
+      if (render.error || render.status !== 0) {
+        throw new Error(`Page rendering failed for ${source} page ${candidate.page}: ${render.error?.message || render.stderr || render.status}`);
+      }
+      const imagePath = `${prefix}.jpg`;
+      if (!fs.existsSync(imagePath)) throw new Error(`Rendered page image missing: ${imagePath}`);
+      const ocr = spawnSync("tesseract", [imagePath,"stdout","--psm","11"], {
+        encoding:"utf8",maxBuffer:20*1024*1024,timeout:120000
+      });
+      if (ocr.error || ocr.status !== 0) {
+        throw new Error(`OCR failed for ${source} page ${candidate.page}: ${ocr.error?.message || ocr.stderr || ocr.status}`);
+      }
+      rendered.push({label:`${path.basename(source)} — PDF page ${candidate.page}`,imagePath});
+      ocrPages.push({file:source,page:candidate.page,text:ocr.stdout});
+    }
+    const manifestPath = path.join(workDir,"render-manifest.json");
+    fs.writeFileSync(manifestPath,JSON.stringify(rendered));
+    const contactScript = [
+      "import json,sys,os,math",
+      "from PIL import Image,ImageDraw,ImageFont",
+      "items=json.load(open(sys.argv[1],encoding='utf8'))",
+      "out=sys.argv[2]",
+      "for start in range(0,len(items),6):",
+      " batch=items[start:start+6]; cellw,cellh=500,410; cols=2; rows=math.ceil(len(batch)/cols)",
+      " sheet=Image.new('RGB',(cols*cellw,rows*cellh),(245,246,248)); draw=ImageDraw.Draw(sheet)",
+      " for i,item in enumerate(batch):",
+      "  im=Image.open(item['imagePath']).convert('RGB'); im.thumbnail((cellw-18,cellh-42))",
+      "  x=(i%cols)*cellw+(cellw-im.width)//2; y=(i//cols)*cellh+30",
+      "  draw.text(((i%cols)*cellw+8,(i//cols)*cellh+8),item['label'],fill=(0,0,0))",
+      "  sheet.paste(im,(x,y))",
+      " path=os.path.join(out,'contact-'+str(start//6+1)+'.jpg'); sheet.save(path,'JPEG',quality=70,optimize=True)",
+    ].join("\\n");
+    const scriptPath = path.join(workDir,"contact_sheets.py");
+    fs.writeFileSync(scriptPath,contactScript);
+    const contact = spawnSync("python3",[scriptPath,manifestPath,workDir],{
+      encoding:"utf8",maxBuffer:20*1024*1024,timeout:120000
+    });
+    if(contact.error || contact.status!==0) {
+      throw new Error(`Contact-sheet generation failed: ${contact.error?.message || contact.stderr || contact.status}`);
+    }
+    const sheets = fs.readdirSync(workDir).filter(name=>/^contact-\\d+\\.jpg$/.test(name)).sort()
+      .map(name=>({name,base64:fs.readFileSync(path.join(workDir,name)).toString("base64")}));
+    const payload = gzipSync(Buffer.from(JSON.stringify({extracted,ocrPages,sheets}),"utf8")).toString("base64");
+    const chunkSize = 22000;
+    const chunks = Array.from({length:Math.ceil(payload.length/chunkSize)},(_,i)=>payload.slice(i*chunkSize,(i+1)*chunkSize));
+    console.log("CONTROL_ENGINEERING_SOURCE_AUDIT_GZIP_BASE64_BEGIN");
+    chunks.forEach((chunk,i)=>console.log(`CONTROL_ENGINEERING_SOURCE_AUDIT_CHUNK ${i+1}/${chunks.length} ${chunk}`));
+    console.log("CONTROL_ENGINEERING_SOURCE_AUDIT_GZIP_BASE64_END");
+    throw new Error("Expected extraction handoff: OCR text and exact PDF page contact sheets were emitted for source review");
   }
 }
