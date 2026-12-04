@@ -242,7 +242,7 @@ test("atlas wraps long headings within each cell without clipping the source SVG
     diagrams: [{ ...entry("heater"), title: longTitle }],
     document,
     layout: { columns: 1, cellWidth: 320, cellHeight: 280, titleHeight: 52, titleFontSize: 14, gap: 12, padding: 12 },
-    limits: { maxEntriesPerPage: 2, maxDimension: 1000, maxArea: 300000 }
+    limits: { ...limits }
   });
   const elements = allElements(result.pages[0].svg);
   const heading = elements.find(node => node.localName === "text" && node.getAttribute("class") === "spatial-atlas-title");
@@ -301,7 +301,9 @@ test("atlas preserves extreme source aspect ratios and treats hostile titles as 
   const elements = allElements(result.pages[0].svg);
   const heading = elements.find(node => node.localName === "text" && node.getAttribute("class") === "spatial-atlas-title");
   const serializedText = heading.children.map(node => node.textContent).join("");
-  assert.equal(serializedText, hostileTitle);
+  assert.equal(heading.getAttribute("aria-label"), hostileTitle);
+  assert.equal(serializedText.replace(/\\s+/gu, ""), hostileTitle.replace(/\\s+/gu, ""),
+    "wrapped SVG text may place word spaces at line breaks but must retain all text characters");
   assert.equal(elements.some(node => node.localName === "script"), false);
   const nested = elements.find(node => node.localName === "svg" && node.getAttribute("data-spatial-atlas-source") === "extreme");
   assert.equal(nested.getAttribute("viewBox"), "0 0 1000000 1");
