@@ -231,7 +231,7 @@ function buildLabelElements(projection, placements, viewBox, yDirection, options
   return { elements, diagnostics };
 }
 
-function buildPlan(projection, layout, options = {}) {
+export function createSpatialSvgPlan(projection, layout, options = {}) {
   validateSpatialLayoutOutput(projection, layout);
   if (!options || typeof options !== "object" || Array.isArray(options)) fail("invalid-options", "options", "Renderer options must be an object");
   const paddingRatio = options.paddingRatio ?? .08;
@@ -327,7 +327,7 @@ function serializeElement(element) {
 
 /** Pure, deterministic SVG serialization for testing and non-DOM consumers. */
 export function serializeSpatialLayoutSvg(projection, layout, options = {}) {
-  const plan = buildPlan(projection, layout, options);
+  const plan = createSpatialSvgPlan(projection, layout, options);
   const viewBox = `0 0 ${plan.viewBox.width} ${plan.viewBox.height}`;
   const labelledBy = plan.description ? `${plan.titleId} ${plan.descriptionId}` : plan.titleId;
   const desc = plan.description ? `<desc id="${plan.descriptionId}">${escapeXml(plan.description)}</desc>` : "";
@@ -384,5 +384,5 @@ export function renderSpatialLayoutFigure(projection, layout, options = {}) {
 
 /** Expose collision warnings to browser verification without changing the model. */
 export function getSpatialRenderDiagnostics(projection, layout, options = {}) {
-  return buildPlan(projection, layout, options).diagnostics;
+  return createSpatialSvgPlan(projection, layout, options).diagnostics;
 }
