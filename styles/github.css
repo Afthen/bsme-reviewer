@@ -1544,6 +1544,7 @@ pre {
   fill: currentColor;
 }
 button > .octicon + span,
+button > span + .octicon,
 a > .octicon + span { margin-left: 6px; }
 button[data-octicon] > .octicon { margin-right: 6px; }
 .theme-toggle::before { content: none; display: none; }
@@ -1854,6 +1855,7 @@ button[data-octicon] > .octicon { margin-right: 6px; }
 .mcq-mode-card { min-width: 100px; }
 .mcq-mode-card-title { color: inherit; font-size: 14px; font-weight: 600; }
 .mcq-mode-card-desc { display: none; }
+.mcq-mode-description { margin: 10px 0 0; color: var(--fgColor-muted); font-size: 13px; line-height: 1.5; }
 .mcq-setup-section {
   padding: 16px 0;
   border-bottom: 1px solid var(--borderColor-muted);
@@ -1877,7 +1879,8 @@ button[data-octicon] > .octicon { margin-right: 6px; }
 .menu-mini-btn > .octicon + span,
 .topic-mastery-remove > .octicon + span,
 .topic-mastery-add-mcq > .octicon + span { margin-left: 6px; }
-.study-launcher-start > .octicon { margin-left: 2px; }
+.study-launcher-start > .octicon,
+.unit-conversion-check > .octicon { margin-left: 6px; }
 .mcq-setup-bottom .btn-generate-next > .octicon { margin-left: 4px; }
 
 @media (max-width: 768px) {
