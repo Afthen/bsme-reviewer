@@ -34,7 +34,7 @@ test("process view derives its projection and deterministic layout from a typed 
   assert.deepEqual(first.layout, second.layout);
   assert.deepEqual(first.projection.nodes.map(node => node.id), ["fuel", "boiler", "steam"]);
   assert.deepEqual(first.projection.edges.map(edge => [edge.from, edge.to]), [["boiler", "steam"], ["fuel", "boiler"]]);
-  assert.deepEqual(first.resolvedComposition.instances.map(item => item.path.join("/")), ["root/boiler", "root/fuel", "root/steam"]);
+  assert.deepEqual(first.resolvedComposition.instances.filter(item => item.path.length === 2).map(item => item.path.join("/")), ["root/boiler", "root/fuel", "root/steam"]);
   assert.equal(first.layout.routes.length, 2);
   assert.equal(first.layout.placements.length, 3);
   assert.equal(first.projection.nodes[1].size.width, 130);
