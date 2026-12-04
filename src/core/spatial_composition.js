@@ -127,7 +127,7 @@ function validateParameterValue(parameter, value, path) {
 
 function validateParameterValues(definition, values, path) {
   assertObject(values, path);
-  const schema = new Map(definition.parameters.map(parameter => [parameter.id, parameter]));
+  const schema = new Map((definition.parameters ?? []).map(parameter => [parameter.id, parameter]));
   for (const key of Object.keys(values)) {
     if (!schema.has(key)) fail("unknown-parameter", `${path}.${key}`, `Unknown parameter [${key}]`);
     validateParameterValue(schema.get(key), values[key], `${path}.${key}`);
@@ -141,8 +141,8 @@ function validateParameterValues(definition, values, path) {
 
 function validateParameterBindings(parent, child, bindings, path) {
   assertObject(bindings, path);
-  const parentSchema = new Map(parent.parameters.map(parameter => [parameter.id, parameter]));
-  const childSchema = new Map(child.parameters.map(parameter => [parameter.id, parameter]));
+  const parentSchema = new Map((parent.parameters ?? []).map(parameter => [parameter.id, parameter]));
+  const childSchema = new Map((child.parameters ?? []).map(parameter => [parameter.id, parameter]));
   for (const key of Object.keys(bindings)) {
     const target = childSchema.get(key);
     if (!target) fail("unknown-parameter", `${path}.${key}`, `Unknown child parameter [${key}]`);
@@ -163,7 +163,7 @@ function validateParameterBindings(parent, child, bindings, path) {
       }
     }
   }
-  for (const parameter of child.parameters) {
+  for (const parameter of child.parameters ?? []) {
     if ((parameter.required ?? true) && !own(bindings, parameter.id)) {
       fail("missing-parameter", path, `Required child parameter [${parameter.id}] is not bound`);
     }
@@ -384,7 +384,7 @@ function validateContainmentAcyclic(definitions) {
     if (status === "complete") return;
     state.set(definition.id, "active");
     stack.push(definition.id);
-    for (const instance of [...definition.instances].sort((a, b) => a.id.localeCompare(b.id))) {
+    for (const instance of [...(definition.instances ?? [])].sort((a, b) => a.id.localeCompare(b.id))) {
       visit(definitions.get(instance.definitionId));
     }
     stack.pop();
@@ -432,7 +432,7 @@ function multiplyMatrices(parent, child, path) {
 
 function resolveParameters(parentValues, childDefinition, bindings) {
   const values = {};
-  for (const parameter of childDefinition.parameters) {
+  for (const parameter of childDefinition.parameters ?? []) {
     if (!own(bindings, parameter.id)) continue;
     const binding = bindings[parameter.id];
     values[parameter.id] = own(binding, "literal")
