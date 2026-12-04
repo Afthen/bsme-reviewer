@@ -204,7 +204,7 @@ function validateEndpoint(endpoint, instances, path) {
   assertId(endpoint.portId, `${path}.portId`);
   const instance = instances.get(endpoint.instanceId);
   if (!instance) fail("unresolved-instance", `${path}.instanceId`, `Child instance [${endpoint.instanceId}] does not exist`);
-  const port = instance.definition.ports.find(item => item.id === endpoint.portId);
+  const port = (instance.definition.ports ?? []).find(item => item.id === endpoint.portId);
   if (!port) fail("unresolved-port", `${path}.portId`, `Port [${endpoint.portId}] does not exist on child [${endpoint.instanceId}]`);
   return { instance, port };
 }
@@ -348,7 +348,7 @@ function validateDefinition(definition, definitions, path) {
   });
 
   for (const [instanceId, instance] of instances) {
-    for (const port of instance.definition.ports) {
+    for (const port of instance.definition.ports ?? []) {
       const key = `${instanceId}/${port.id}`;
       const exposed = exposedChildPorts.has(key);
       const count = connectionCounts.get(key) ?? 0;
