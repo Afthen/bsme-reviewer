@@ -7,7 +7,8 @@
     "title": "Block Diagrams in Control Systems",
     "file": "control systems/Block Diagrams in Control systems.pdf",
     "coverage": "PDF pages 3–17",
-    "note": "The source deck is image-based. The block-diagram symbols, equations, reduction rules, and canonical negative-feedback relationships were checked against rendered pages and OCR."
+    "note": "The source deck is image-based. The block-diagram symbols, equations, reduction rules, and canonical negative-feedback relationships were checked against rendered pages and OCR.",
+    "pageCount": 17
   },
   "questions": [
     {
