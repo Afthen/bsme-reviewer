@@ -7,6 +7,28 @@
 import { renderMcqBatchCountSection } from "./mcq_setup_view.js";
 import { renderMcqExamListDom } from "./mcq_exam_view.js";
 
+function createBreadcrumbs(labels) {
+  const nav = document.createElement("nav");
+  nav.className = "primer-breadcrumbs";
+  nav.setAttribute("aria-label", "Breadcrumb");
+  const list = document.createElement("ol");
+  labels.forEach((label, index) => {
+    const item = document.createElement("li");
+    if (index === labels.length - 1) {
+      item.textContent = label;
+      item.setAttribute("aria-current", "page");
+    } else {
+      const link = document.createElement("a");
+      link.href = index === 0 ? "#view-study" : "#view-mcq";
+      link.textContent = label;
+      item.appendChild(link);
+    }
+    list.appendChild(item);
+  });
+  nav.appendChild(list);
+  return nav;
+}
+
 export function renderMcqSummaryView(stage, context) {
   const {
     mode, correct, total, percent, answered, unanswered, elapsedTime,
@@ -18,10 +40,12 @@ export function renderMcqSummaryView(stage, context) {
 
   const card = document.createElement("div");
   card.className = "mcq-summary-card";
-  const top = document.createElement("div");
-  top.className = "mcq-summary-top";
+  card.setAttribute("aria-label", "Multiple-choice session summary");
+  const top = document.createElement("header");
+  top.className = "mcq-summary-top primer-page-header";
+  top.appendChild(createBreadcrumbs(["Study", "Multiple choice", "Summary"]));
 
-  const title = document.createElement("h2");
+  const title = document.createElement("h1");
   title.className = "mcq-summary-title";
   title.textContent = mode === "study" ? "Study Session Complete" : "Exam Complete";
   const score = document.createElement("div");
