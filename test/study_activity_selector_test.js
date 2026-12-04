@@ -40,6 +40,7 @@ test("each study mode is independently selectable and multiple modes can be enab
   const problemChip = buttons.find(node => node.dataset.activityType === "problem");
   assert.equal(problemChip.getAttribute("aria-pressed"), "true");
   assert.equal(problemChip.getAttribute("role"), null);
+  assert.ok(problemChip.children.some(child => child.className.includes("study-topic-tag-check")));
   buttons.find(node => node.dataset.activityType === "mcq").click();
   assert.deepEqual(changes.at(-1), ["problem", "mcq"]);
   assert.equal(problemChip.getAttribute("aria-pressed"), "true");
