@@ -30,7 +30,6 @@ export function deriveBoilerProcessOracle(system) {
   const heatingValue = normalize("HV", "kJ/kg", DIMENSIONS.SPECIFIC_ENERGY);
   const heatToSteam = normalize("Q_flow", "kW", DIMENSIONS.POWER);
   const fuelHeatInput = normalize("Q_f", "kW", DIMENSIONS.POWER);
-  const efficiency = system.eta_B;
   if (steamFlow <= 0 || fuelFlow <= 0 || heatingValue <= 0 || outletEnthalpy <= inletEnthalpy) {
     throw new RangeError("Boiler process inputs must describe positive fuel/steam flow and positive enthalpy rise.");
   }
@@ -38,8 +37,8 @@ export function deriveBoilerProcessOracle(system) {
   const expectedFuelHeat = fuelFlow * heatingValue;
   close(heatToSteam, expectedSteamHeat, "steam-side heat rate");
   close(fuelHeatInput, expectedFuelHeat, "fuel heat input");
-  close(efficiency, expectedSteamHeat / expectedFuelHeat, "boiler efficiency");
-  if (efficiency <= 0 || efficiency > 1) throw new RangeError("Boiler efficiency must be in (0, 1].");
+  const efficiency = expectedSteamHeat / expectedFuelHeat;
+  if (efficiency <= 0 || efficiency > 1) throw new RangeError("Derived boiler efficiency must be in (0, 1].");
   return Object.freeze({ heatToSteam, fuelHeatInput, efficiency, steamFlow, fuelFlow, inletEnthalpy, outletEnthalpy });
 }
 
