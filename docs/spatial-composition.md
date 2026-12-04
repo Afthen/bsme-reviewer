@@ -6,7 +6,7 @@
 
 A composition is a graph of reusable component definitions and parameterized instances. A definition owns its local entities, ports, constraints, relationships, child instances, connections, and public-port exposures. An instance supplies parameter bindings and a transform into its immediate parent's frame.
 
-The contract has three separate graph structures:
+The contract has three separate graph structures. Domain identifiers and representation identifiers are open strings, not a closed diagram-family catalogue. The example representation labels below are illustrative; adding a new domain or representation does not require changing the composition validator.
 
 1. **Containment graph:** definition → child-instance → referenced definition. This graph must be acyclic. Reuse is allowed: the same definition may be instantiated many times in sibling or separate branches.
 2. **Connection graph:** owned by a containing definition and connects ports on its direct child instances. Cycles are permitted when the domain permits them.
@@ -87,9 +87,10 @@ The example is a shape illustration, not a claim that the prototype solves shaft
 
 ### Parameters
 
-Parameter declarations use `number`, `string`, `boolean`, or `quantity`. A quantity declares one exact unit token; its value is `{ value, unit }` and must use that declared unit.
+Built-in parameter value types are `number`, `string`, `boolean`, and `quantity`. A quantity declares one exact unit token; its value is `{ value, unit }` and must use that declared unit. Parameter type identifiers are open: a domain may declare its own type ID and supply JSON-compatible values, with the owning domain validator responsible for its structure and invariants. The composition layer compares type IDs for references/bindings but does not maintain a global parameter-type registry.
 
 - The root supplies literal values.
+- Built-in scalar/quantity types receive generic shape checks; open domain-defined types remain JSON data for their domain-specific validator.
 - A child instance binds each required child parameter using exactly one of `{ literal: value }` or `{ parameter: "parentParameterId" }`.
 - A parameter reference is lexical and may refer only to a parameter declared by the immediate parent definition.
 - The source and target parameter types and quantity units must match exactly.
@@ -162,6 +163,7 @@ The connection and domain-relationship graphs may contain cycles. Whether a part
 | Parameter binding is literal or immediate-parent reference | Deterministic, typed, serializable, and auditable | String expressions, callbacks, eval, or implicit defaults |
 | Containment, connections, and domain relationships are separate graphs | A process/control feedback loop can be valid without recursive component expansion | One global cycle detector for every edge type |
 | Port types match exactly in version 1 | Avoids invented compatibility and silent coercion | Global untyped ports or inferred adapters |
+| Domain representations and parameter type IDs are open | New diagram semantics and typed values do not require a central catalogue change | Closed representation/parameter registries |
 | Transforms are explicit 2D similarity transforms | Preserves physical proportions and defines composition order | Generic affine matrices or non-uniform scaling with unclear physical meaning |
 | The validator is renderer-independent | Semantic validity must precede layout and SVG | Renderer-specific model schema or SVG as source data |
 | Domain kinds are open identifiers | New domains can define semantics without editing a central catalogue | Closed list of diagram families or topic-name switch |
