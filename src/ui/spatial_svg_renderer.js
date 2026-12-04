@@ -11,6 +11,7 @@ import {
 import { getSpatialGeometryBounds } from "../core/spatial_geometry.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+let renderInstanceSequence = 0;
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const plain = value => Boolean(value) && typeof value === "object" && !Array.isArray(value) &&
   (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
@@ -379,7 +380,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     fail("missing-document", "document", "SVG rendering requires a DOM document");
   }
   const plan = createSpatialSvgRenderPlan(input);
-  const prefix = `spatial-svg-${encodeId(plan.projectionId)}`;
+  const prefix = `spatial-svg-${encodeId(plan.projectionId)}-${++renderInstanceSequence}`;
   const figure = documentRef.createElement("figure");
   figure.className = className;
   figure.dataset.spatialProjection = plan.projectionId;
