@@ -72,7 +72,7 @@ export async function runMcqTests() {
     assert.equal(typesetMath(element, (target, options) => { received = { target, options }; }), true);
     assert.equal(received.target, element);
     assert.deepEqual(received.options.delimiters, [
-      { left: "$", right: "$", display: true },
+      { left: "$$", right: "$$", display: true },
       { left: "\\[", right: "\\]", display: true },
       { left: "\\(", right: "\\)", display: false },
       { left: "$", right: "$", display: false }
