@@ -98,6 +98,10 @@ async function assertPlatformStyles(page, viewport, label, errors) {
     const navList = document.querySelector(".primer-navlist");
     const breadcrumbs = document.querySelector(".primer-breadcrumbs");
     const tree = document.querySelector("#weight-bars-el [role='tree']");
+    const mcqSubjectLabels = [...document.querySelectorAll("#weight-bars-el .topic-mastery-subject > .topic-mastery-row .topic-mastery-label")]
+      .map(label => label.textContent.trim());
+    const curriculumLabel = document.querySelector("#weight-bars-el .topic-mastery-label");
+    const curriculumLabelStyle = curriculumLabel ? getComputedStyle(curriculumLabel) : null;
     const mcqPauseButton = document.getElementById("mcq-pause-btn");
     const mcqPauseIcon = mcqPauseButton?.querySelector(".octicon");
     const primaryButton = document.querySelector(".btn-primary");
@@ -134,6 +138,11 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       breadcrumbsCount: document.querySelectorAll(".primer-breadcrumbs").length,
       treeRole: tree?.getAttribute("role") || null,
       treeItemCount: tree?.querySelectorAll('[role="treeitem"]').length || 0,
+      mcqSubjectLabels,
+      curriculumLabelWhiteSpace: curriculumLabelStyle?.whiteSpace || null,
+      curriculumLabelOverflow: curriculumLabelStyle?.overflow || null,
+      curriculumLabelTextOverflow: curriculumLabelStyle?.textOverflow || null,
+      curriculumLabelOverflowWrap: curriculumLabelStyle?.overflowWrap || null,
       mcqPauseIconClass: mcqPauseIcon?.getAttribute("class") || null,
       mcqPauseLabel: mcqPauseButton?.getAttribute("aria-label") || null,
       mcqPausePressed: mcqPauseButton?.getAttribute("aria-pressed") || null,
@@ -181,6 +190,16 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       result.treeRole !== "tree" || result.treeItemCount < 1) {
     throw new Error(`${label}: Primer NavList, Breadcrumbs, or TreeView semantics are missing: ${JSON.stringify(result)}`);
   }
+  if (!["Civil Service Exam", "Control Engineering", "PIPE-CNS"].every(subject =>
+    result.mcqSubjectLabels.includes(subject))) {
+    throw new Error(`${label}: repository MCQ subjects are missing from the unified curriculum tree: ${JSON.stringify(result.mcqSubjectLabels)}`);
+  }
+  if (result.curriculumLabelWhiteSpace !== "normal" ||
+      result.curriculumLabelOverflow === "hidden" ||
+      result.curriculumLabelTextOverflow !== "clip" ||
+      result.curriculumLabelOverflowWrap !== "anywhere") {
+    throw new Error(`${label}: curriculum labels are still clipped instead of wrapping: ${JSON.stringify(result)}`);
+  }
   if (label.startsWith("sidebar-") && (!result.selectedModeCheckmark ||
       !String(result.selectedModeCheckmark.className).includes("octicon-check") ||
       result.selectedModeCheckmark.display === "none" || result.selectedModeCheckmark.opacity === "0")) {
@@ -192,11 +211,11 @@ async function assertPlatformStyles(page, viewport, label, errors) {
     throw new Error(`${label}: active MCQ pause control is missing its accessible Primer icon state: ${JSON.stringify(result)}`);
   }
   if (label.startsWith("sidebar-mobile") &&
-      (result.sidebarPosition !== "fixed" || result.sidebarWidth < 260 || result.sidebarWidth >= result.viewportWidth - 16)) {
+      (result.sidebarPosition !== "fixed" || result.sidebarWidth < 280 || result.sidebarWidth >= result.viewportWidth - 16)) {
     throw new Error(`${label}: GitHub mobile navigation drawer sizing is incorrect: ${JSON.stringify(result)}`);
   }
   if (label.startsWith("sidebar-desktop") &&
-      (result.sidebarPosition !== "relative" || result.sidebarWidth < 280 || result.sidebarWidth > 320)) {
+      (result.sidebarPosition !== "relative" || result.sidebarWidth < 340 || result.sidebarWidth > 380)) {
     throw new Error(`${label}: persistent desktop navigation column sizing is incorrect: ${JSON.stringify(result)}`);
   }
   if (result.horizontalOverflow) throw new Error(`${label}: page has horizontal overflow.`);

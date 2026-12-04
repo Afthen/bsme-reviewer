@@ -24,7 +24,10 @@ test("GitHub presentation layer uses Primer semantic tokens and the mastery acce
 
 test("responsive navigation follows a GitHub-style mobile drawer rather than an iOS full-screen sheet", () => {
   const css = read("../styles/github.css");
-  assert.match(css, /width:\s*min\(320px,\s*calc\(100vw - 48px\)\)/);
+  assert.match(css, /width:\s*360px/);
+  assert.match(css, /width:\s*min\(360px,\s*calc\(100vw - 24px\)\)/);
+  assert.match(css, /overflow-wrap:\s*anywhere/);
+  assert.match(css, /white-space:\s*normal/);
   assert.match(css, /top:\s*56px/);
   assert.match(css, /border-radius:\s*0 8px 8px 0/);
   assert.match(css, /\.workspace > aside\.open\s*\{\s*transform:\s*translateX\(0\)/);

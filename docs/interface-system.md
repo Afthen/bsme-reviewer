@@ -27,6 +27,7 @@ The app is a static ES-module application. Implement the necessary Primer semant
 - Use GitHub's dark global app header, compact icon buttons, clear app identity, and a consistent content/context hierarchy.
 - Use PageHeader title/description hierarchy with Breadcrumbs on activity surfaces. The sidebar uses a functional NavList for Study, Curriculum, and Data; do not substitute decorative tabs.
 - Mobile navigation should behave like GitHub's responsive drawer: a compact overlay panel with an unobscured page context, not a full-screen sheet.
+- Keep the curriculum sidebar wide enough for useful taxonomy context, and wrap long subject/category/topic/bank labels rather than hiding them behind ellipses. The mobile drawer remains bounded by the viewport and must not create horizontal page overflow.
 - Keep the app's existing information architecture. Do not add decorative tabs, search fields, repo controls, or other features that have no real behavior.
 - Main content should use GitHub canvas surfaces and a readable content width. Avoid empty oversized cards and excessive nested panels.
 
