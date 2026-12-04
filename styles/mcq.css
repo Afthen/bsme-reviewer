@@ -640,3 +640,38 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Source-backed study explanations appear only after an answer is committed. */
+.mcq-answer-explanation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  line-height: 1.5;
+}
+
+.mcq-answer-explanation-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.mcq-answer-explanation-text,
+.mcq-answer-explanation-source {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mcq-answer-explanation-text {
+  color: var(--text);
+}
+
+.mcq-answer-explanation-source {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
