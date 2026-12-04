@@ -7,7 +7,8 @@
     "title": "Programmable Logic Control (PLC)",
     "file": "control systems/Programmable_Logic_Control_PLC.pdf",
     "coverage": "PDF pages 2–29",
-    "note": "Question wording, PLC history, architecture, programming languages, advantages, limitations, and applications are based on the supplied source."
+    "note": "Question wording, PLC history, architecture, programming languages, advantages, limitations, and applications are based on the supplied source.",
+    "pageCount": 30
   },
   "questions": [
     {
