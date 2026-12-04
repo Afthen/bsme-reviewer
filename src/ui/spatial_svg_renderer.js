@@ -161,13 +161,15 @@ export function createSpatialSvgRenderPlan(input) {
       rendered = { kind: "circle", cx: center.x, cy: center.y, r: geometry.radius };
       // Presentation-only placement keeps the default label clear of the centerline.
       anchor = { x: center.x, y: center.y - geometry.radius * 0.55 };
-      defaultFont = Math.min(span * 0.02, geometry.radius * 0.34);
+      defaultFont = semanticClass === "physical-geometry"
+        ? Math.min(span * 0.04, geometry.radius * 0.45)
+        : Math.min(span * 0.02, geometry.radius * 0.34);
     } else if (geometry.kind === "point") {
       finitePoint(geometry.position, `${path}.position`);
       const position = toPoint(geometry.position);
       rendered = { kind: "point", cx: position.x, cy: position.y, r: span * 0.008 };
       anchor = { x: position.x + span * 0.025, y: position.y - span * 0.02 };
-      defaultFont = span * 0.02;
+      defaultFont = semanticClass === "physical-geometry" ? span * 0.04 : span * 0.02;
     } else if (geometry.kind === "rectangle") {
       for (const key of ["x", "y", "width", "height"]) {
         if (!finite(geometry[key])) fail("invalid-geometry", `${path}.${key}`, "Rectangle geometry must be finite");
@@ -194,7 +196,10 @@ export function createSpatialSvgRenderPlan(input) {
       x: anchor.x,
       y: anchor.y,
       anchor: "middle",
-      fontSize: Math.max(span * 0.008, Math.min(defaultFont, span * 0.04))
+      fontSize: Math.max(
+        semanticClass === "physical-geometry" ? span * 0.025 : span * 0.008,
+        Math.min(defaultFont, span * (semanticClass === "physical-geometry" ? 0.06 : 0.04))
+      )
     };
     labels.push(label);
     return { id: placement.id, geometry: rendered, label };
