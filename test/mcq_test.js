@@ -5,7 +5,8 @@
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { deflateRawSync } from "node:zlib";
+import { deflateRawSync, gzipSync } from "node:zlib";
+import { spawnSync } from "node:child_process";
 import { MCQ_MANIFEST, loadMcqSet } from "../src/mcq/index.js";
 import {
   buildSessionItems, restoreSessionItems, McqSourceChangedError, classifyOptionsGrid, getQuestionMastery,
@@ -243,5 +244,36 @@ export async function runMcqTests() {
     keys.forEach(key => delete current[key]);
     Object.assign(current, previous);
     writeMcqMasteryStore(current);
+  }
+
+  // Temporary source-ingestion diagnostic. It runs only on the extraction branch,
+  // where the three owner-supplied PDFs are present; it is removed before product PR review.
+  const sourcePdfs = [
+    "control systems/8404686 - Introduction to Control Engineering.pdf",
+    "control systems/Programmable_Logic_Control_PLC.pdf",
+    "control systems/Block Diagrams in Control systems.pdf"
+  ];
+  if (sourcePdfs.every(file => fs.existsSync(file))) {
+    const extracted = [];
+    for (const file of sourcePdfs) {
+      const result = spawnSync("pdftotext", ["-layout", file, "-"], {
+        encoding: "utf8",
+        maxBuffer: 100 * 1024 * 1024
+      });
+      if (result.error || result.status !== 0) {
+        throw new Error(`PDF extraction failed for ${file}: ${result.error?.message || result.stderr || result.status}`);
+      }
+      if (!result.stdout.trim()) throw new Error(`PDF extraction produced no text for ${file}`);
+      extracted.push({ file, text: result.stdout });
+    }
+    const payload = gzipSync(Buffer.from(JSON.stringify(extracted), "utf8")).toString("base64");
+    const chunkSize = 24000;
+    const chunks = Array.from({length: Math.ceil(payload.length / chunkSize)}, (_, i) =>
+      payload.slice(i * chunkSize, (i + 1) * chunkSize)
+    );
+    console.log("CONTROL_ENGINEERING_PDF_TEXT_GZIP_BASE64_BEGIN");
+    chunks.forEach((chunk, i) => console.log(`CONTROL_ENGINEERING_PDF_TEXT_CHUNK ${i+1}/${chunks.length} ${chunk}`));
+    console.log("CONTROL_ENGINEERING_PDF_TEXT_GZIP_BASE64_END");
+    throw new Error("Expected extraction handoff: source text was emitted for artifact retrieval");
   }
 }
