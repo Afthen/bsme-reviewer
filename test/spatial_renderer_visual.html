@@ -40,7 +40,7 @@
   <section class="visual-grid" id="scenes"></section>
 </main>
 <script type="module">
-import { renderSpatialSvg } from "../src/ui/spatial_svg_renderer.js";
+import { renderSpatialSvg, createSpatialSvgRenderPlan } from "../src/ui/spatial_svg_renderer.js";
 import { composeSpatialSvgAtlas } from "../src/ui/spatial_svg_atlas.js";
 import { createSpurGearRecursiveSpatialView } from "../src/topics/machine_design/spur_gears/spatial_composition.js";
 import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
@@ -97,6 +97,11 @@ beltCard.append(renderSpatialSvg({
   nodeLabels: { "driver-pulley": "Driver", "driven-pulley": "Driven" }
 }));
 root.append(beltCard);
+window.spatialRenderDiagnostics = [
+  createSpatialSvgRenderPlan({ projection: gear.projection, layout: gear.layout, title: "Gear", description: "Gear" }).diagnostics,
+  createSpatialSvgRenderPlan({ projection: heater.projection, layout: heater.layout, title: "Heater", description: "Heater" }).diagnostics,
+  createSpatialSvgRenderPlan({ projection: belt.projection, layout: belt.layout, title: "Belt", description: "Belt", caption: belt.projection.caption }).diagnostics
+];
 
 const atlasSection = document.createElement("section");
 atlasSection.className = "visual-card";
