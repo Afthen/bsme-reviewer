@@ -7,7 +7,7 @@
     "title": "Programmable Logic Control (PLC)",
     "file": "control systems/Programmable_Logic_Control_PLC.pdf",
     "coverage": "PDF pages 2–29",
-    "note": "Question wording, PLC history, architecture, programming languages, advantages, limitations, and applications are based on the supplied source.",
+    "note": "Question wording, PLC history, architecture, programming languages, advantages, limitations, and applications are based on the supplied source. Additional questions cover the PLC objectives and the historical, wiring-benefit, and conveyor-monitoring diagrams on pages 5, 8–10, and 27.",
     "pageCount": 30
   },
   "questions": [
@@ -1180,6 +1180,141 @@
       "explanation": "The conclusion describes PLCs as robust and generally requiring less maintenance.",
       "sourcePage": [
         29
+      ]
+    },
+    {
+      "id": 79,
+      "q": "Which additional objective of PLC use is stated in the source?",
+      "options": [
+        "Reduce human effort by allowing control without continuous manual operation",
+        "Require an operator to adjust every output continuously",
+        "Increase the number of hard-wired relays",
+        "Prevent the machine from using programmed logic"
+      ],
+      "answer": "Reduce human effort by allowing control without continuous manual operation",
+      "explanation": "The source lists reducing human effort and enabling control without human effort among the PLC objectives.",
+      "sourcePage": [
+        8
+      ]
+    },
+    {
+      "id": 80,
+      "q": "Which machine-performance objective is explicitly listed for PLCs?",
+      "options": [
+        "Achieve maximum machine efficiency through programmed control",
+        "Keep every machine at a fixed speed regardless of demand",
+        "Replace all sensors with manual inspection",
+        "Increase the number of independent relay circuits"
+      ],
+      "answer": "Achieve maximum machine efficiency through programmed control",
+      "explanation": "The PLC objectives slide calls for maximum machine efficiency and control using programmed logic.",
+      "sourcePage": [
+        8
+      ]
+    },
+    {
+      "id": 81,
+      "q": "Which circuit-design objective is identified for PLCs?",
+      "options": [
+        "Reduce the complexity of the entire system's circuitry",
+        "Increase the number of separate hard-wired control circuits",
+        "Remove all input and output interfaces",
+        "Require a separate mechanical controller for each actuator"
+      ],
+      "answer": "Reduce the complexity of the entire system's circuitry",
+      "explanation": "The source explicitly lists reducing complex circuitry as an objective.",
+      "sourcePage": [
+        8
+      ]
+    },
+    {
+      "id": 82,
+      "q": "Which relay-system cost problem is the PLC intended to address?",
+      "options": [
+        "High costs associated with inflexible relay-controlled systems",
+        "The cost of replacing all industrial sensors with PLCs",
+        "The cost of operating a personal computer in an office",
+        "The cost of converting analog signals into pneumatic signals"
+      ],
+      "answer": "High costs associated with inflexible relay-controlled systems",
+      "explanation": "The source identifies the high cost of inflexible relay-controlled systems as a problem PLCs are intended to eliminate.",
+      "sourcePage": [
+        8
+      ]
+    },
+    {
+      "id": 83,
+      "q": "Which control level appears at the top of the historical progression diagram on page 5?",
+      "options": [
+        "PLC control",
+        "Electronics control",
+        "Hard-wire control",
+        "Manual control"
+      ],
+      "answer": "PLC control",
+      "explanation": "The progression diagram places PLC control above electronics, hard-wire, and manual control.",
+      "sourcePage": [
+        5
+      ]
+    },
+    {
+      "id": 84,
+      "q": "Which control level is immediately below PLC control in the page-5 progression diagram?",
+      "options": [
+        "Electronics control",
+        "Manual control",
+        "Hard-wire control",
+        "Pneumatic control"
+      ],
+      "answer": "Electronics control",
+      "explanation": "The page-5 diagram orders the levels from top to bottom as PLC, electronics, hard-wire, and manual control.",
+      "sourcePage": [
+        5
+      ]
+    },
+    {
+      "id": 85,
+      "q": "Which set of practical benefits is listed alongside the relay-panel comparison on page 9?",
+      "options": [
+        "Reduced component count and space, simpler wiring, fewer failures, and easier changes",
+        "Higher component count, more wiring, and more frequent failures",
+        "Greater relay-panel size and less flexibility",
+        "Reduced communication capability and more difficult troubleshooting"
+      ],
+      "answer": "Reduced component count and space, simpler wiring, fewer failures, and easier changes",
+      "explanation": "The slide lists component-count and space reduction, simpler wiring, fewer failures, and easier accommodation of changes.",
+      "sourcePage": [
+        9
+      ]
+    },
+    {
+      "id": 86,
+      "q": "Which production arrangement is illustrated on page 10 as an example of PLC-based process monitoring?",
+      "options": [
+        "A conveyor process monitored through a PLC and a computer monitor",
+        "A manually operated lathe with no sensors",
+        "A building lift controlled only by a mechanical governor",
+        "A street-light circuit with no monitoring"
+      ],
+      "answer": "A conveyor process monitored through a PLC and a computer monitor",
+      "explanation": "The illustration labels the production line as the process and shows a PLC linked to a monitor.",
+      "sourcePage": [
+        10
+      ]
+    },
+    {
+      "id": 87,
+      "q": "Which employment-related disadvantage is explicitly listed for PLCs?",
+      "options": [
+        "An increase in unemployment rate",
+        "A guaranteed increase in operator staffing",
+        "The elimination of all maintenance work",
+        "A reduction in machine operating speed"
+      ],
+      "answer": "An increase in unemployment rate",
+      "explanation": "The source's disadvantages slide includes an increase in unemployment rate.",
+      "sourcePage": [
+        27
       ]
     }
   ]
