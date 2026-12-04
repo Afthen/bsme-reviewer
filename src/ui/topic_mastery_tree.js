@@ -7,9 +7,10 @@ import {
 /**
  * src/ui/topic_mastery_tree.js
  *
- * One recursive tree is both the topic review-set selector and the equation
- * mastery view. The generated TOPIC_MANIFEST is the sole source of folder
- * hierarchy; each loaded topic's canonical equation inventory contributes leaves.
+ * One typed curriculum projection drives review-set selection and per-domain
+ * mastery display. Each independent registry contributes its own category
+ * metadata and selectable leaves; generated topic equations remain formula
+ * leaves, and MCQ banks remain MCQ leaves.
  */
 function makeNode(id, label, type, extra = {}) {
   return { id, label, type, children: [], topicIds: [], mcqIds: [], ...extra, _childMap: new Map() };
@@ -25,9 +26,10 @@ function getOrCreate(parent, key, id, label, type, extra = {}) {
 }
 
 /**
- * Builds Subject -> folder categories -> Topic -> Formula.
- * Categories come only from the generated filesystem manifest. The supplied
- * formula projection contributes leaves but never defines taxonomy.
+ * Builds Subject -> registry-derived category paths -> typed curriculum leaves.
+ * The generated topic manifest supplies topic taxonomy and formula projection;
+ * the independent MCQ manifest supplies MCQ-bank taxonomy and leaves. Neither
+ * registry is copied into the other's content or persistence model.
  */
 export function buildTopicMasteryTree(manifest = [], topics = [], mcqManifests = []) {
   const topicsById = new Map(topics.filter(Boolean).map(topic => [topic.id, topic]));
@@ -126,8 +128,8 @@ export function buildTopicMasteryTree(manifest = [], topics = [], mcqManifests =
 
   function finalize(node) {
     if (node.type !== "formula") {
-      // Aggregate only after descendants have finalized their own topic IDs;
-      // otherwise a Subject sees empty category IDs and cannot select its tree.
+      // Aggregate only after descendants have finalized their typed IDs;
+      // otherwise a parent cannot select its complete topic/MCQ subtree.
       node.children.forEach(finalize);
       node.topicIds = node.type === "topic"
         ? [node.topicId]
@@ -238,8 +240,9 @@ function setNodeExpanded(node, expanded, state) {
 }
 
 /**
- * Render the unified hierarchy. Checkbox changes are emitted as a complete
- * selected topic-id list; ancestor checkboxes are derived and indeterminate.
+ * Render the unified hierarchy. Checkbox changes emit complete, separately
+ * typed topic and MCQ ID selections; ancestor checkboxes are derived and
+ * indeterminate across both descendant domains.
  */
 export function renderTopicMasteryTree(container, options = {}) {
   if (!container) return;
