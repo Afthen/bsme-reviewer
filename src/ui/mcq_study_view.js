@@ -1,3 +1,5 @@
+import { createOcticon } from "./octicons.js";
+
 /**
  * Study-mode question renderer.
  *
