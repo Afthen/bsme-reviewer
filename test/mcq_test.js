@@ -365,7 +365,35 @@ export async function runMcqTests() {
     }
     const sheets = fs.readdirSync(workDir).filter(name=>/^contact-\d+\.jpg$/.test(name)).sort()
       .map(name=>({name,base64:fs.readFileSync(path.join(workDir,name)).toString("base64")}));
-    const payload = gzipSync(Buffer.from(JSON.stringify({extracted,ocrPages,sheets}),"utf8")).toString("base64");
+    // Preserve full-resolution source pages for selected control-system figures.
+    // These are direct page renders of the owner's PDFs and remain temporary audit output.
+    const figureRequests = [
+      {file:sourcePdfs[0],pages:[3,20,38,39]},
+      {file:sourcePdfs[1],pages:[9,10,14,17,18,19]},
+      {file:sourcePdfs[2],pages:[3,4,6,7,10,11,12,13,14,15,16,17]}
+    ];
+    const figurePages = [];
+    for (const request of figureRequests) {
+      for (const page of request.pages) {
+        const prefix = path.join(workDir, `figure-${String(figurePages.length+1).padStart(2,"0")}`);
+        const render = spawnSync("pdftoppm", [
+          "-f",String(page),"-l",String(page),"-scale-to","1600",
+          "-jpeg","-jpegopt","quality=82","-singlefile",request.file,prefix
+        ], {encoding:"utf8",maxBuffer:20*1024*1024,timeout:120000});
+        if(render.error || render.status!==0) {
+          throw new Error(`Figure-page render failed for ${request.file} page ${page}: ${render.error?.message || render.stderr || render.status}`);
+        }
+        const imagePath = `${prefix}.jpg`;
+        if(!fs.existsSync(imagePath)) throw new Error(`Figure page image missing: ${imagePath}`);
+        figurePages.push({
+          file:request.file,
+          page,
+          mimeType:"image/jpeg",
+          base64:fs.readFileSync(imagePath).toString("base64")
+        });
+      }
+    }
+    const payload = gzipSync(Buffer.from(JSON.stringify({extracted,ocrPages,sheets,figurePages}),"utf8")).toString("base64");
     const chunkSize = 22000;
     const chunks = Array.from({length:Math.ceil(payload.length/chunkSize)},(_,i)=>payload.slice(i*chunkSize,(i+1)*chunkSize));
     console.log("CONTROL_ENGINEERING_SOURCE_AUDIT_GZIP_BASE64_BEGIN");
