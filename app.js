@@ -30,10 +30,10 @@ import {
 } from "./src/core/study_session.js";
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
-import { renderStudySetupView } from "./src/ui/study_setup_view.js";
+import { renderStudyLauncherView } from "./src/ui/study_launcher_view.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
 import { buildStudyActivityRecipe } from "./src/core/study_activity_recipe.js";
-import { loadStudySetupSelection, saveStudySetupSelection, loadStudyActivityTypes, saveStudyActivityTypes } from "./src/core/study_preferences.js";
+import { loadStudyActivityTypes, saveStudyActivityTypes } from "./src/core/study_preferences.js";
 import { generateUnitConversionExercise } from "./src/core/unit_conversion_activity.js";
 import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
 import { initializeThemeController } from "./src/ui/theme_controller.js";
@@ -127,7 +127,6 @@ let selectionSeq = 0;
 let studyState = null;
 let studyCurrentActivity = null;
 let studyActivePanel = null;
-let studySetupSelection = loadStudySetupSelection();
 
 export { TOPIC_MANIFEST, loadTopic };
 
@@ -179,7 +178,7 @@ async function deleteImportedMcqSet(id) {
   customMcqManifests = await listCustomManifests();
   refreshCurriculumSelector();
   if (appMode === "study") {
-    if (!studyState || studyState.status !== "active") renderStudySetup();
+    if (!studyState || studyState.status !== "active") renderStudyHome();
   } else {
     refreshMcqMode();
   }
@@ -199,46 +198,29 @@ function updateStudyActivitySelector() {
     onSelectionChange: types => {
       const saved = saveStudyActivityTypes(types);
       if (saved.success) selectedStudyActivityTypes = saved.value;
-          if (!studyState || studyState.status !== "active") renderStudySetup();
+          if (!studyState || studyState.status !== "active") renderStudyHome();
     }
   });
 }
 
-function renderStudySetup() {
-  const controls = document.getElementById("study-session-setup");
-  const view = document.getElementById("view-study");
-  if (!controls || !view) return;
-  controls.hidden = false;
-  renderStudySetupView(controls, {
+function renderStudyHome() {
+  const root = document.getElementById("view-study");
+  if (!root) return;
+  document.getElementById("study-session-setup")?.remove();
+  renderStudyLauncherView(root, {
     topicCount: selectedTopicIds.length,
-    selectedActivityTypes: selectedStudyActivityTypes,
     mcqBankCount: selectedMcqIds.length,
-    initialRounds: studySetupSelection.rounds,
+    selectedActivityTypes: selectedStudyActivityTypes,
     resumeAvailable: studyState?.status === "paused",
     onResume: resumeStudySessionFromStorage,
-    onStart: startStudySession,
-    onSelectionChange: selection => {
-      const saved = saveStudySetupSelection({ recipe: studySetupSelection.recipe, rounds: selection.rounds });
-      if (saved.success) studySetupSelection = saved.value;
-    }
+    onStart: startStudySession
   });
-  view.replaceChildren();
-  view.classList.remove("study-summary", "study-activity-error", "equation-selection-activity", "unit-conversion-activity");
-  const prompt = document.createElement("section");
-  prompt.className = "study-home-prompt";
-  const heading = document.createElement("h1");
-  heading.textContent = "Choose your study modes";
-  const description = document.createElement("p");
-  description.textContent = "Select one or more modes in the sidebar, choose the curriculum topics or question banks they need, then build a session. Each mode runs as its own activity.";
-  prompt.append(heading, description);
-  view.appendChild(prompt);
+  root.classList.remove("study-summary", "study-activity-error", "equation-selection-activity", "unit-conversion-activity");
   const bar = document.getElementById("study-session-bar");
   if (bar) { bar.hidden = true; bar.replaceChildren(); }
   studyActivePanel = "view-study";
   setActivePanel("view-study");
 }
-
-
 
 function renderStudySessionBar() {
   const bar = document.getElementById("study-session-bar");
@@ -320,35 +302,23 @@ function clearStudyProblemSessions(session) {
 
 function resumeStudySessionFromStorage() {
   if (!studyState || studyState.status !== "paused") return;
-  const controls = document.getElementById("study-session-setup");
-  if (controls) controls.hidden = true;
   const transition = resumeStudySession(studyState);
-  if (!transition.success) {
-    if (controls) controls.hidden = false;
-    return;
-  }
+  if (!transition.success) return;
   studyState = transition.state;
   persistStudyState();
   renderCurrentStudyActivity();
 }
 
-async function startStudySession(selection) {
+async function startStudySession(activityType) {
   clearStudyProblemSessions(studyState);
-  const savedSelection = saveStudySetupSelection({
-    recipe: studySetupSelection.recipe,
-    rounds: selection.rounds
-  });
-  if (savedSelection.success) studySetupSelection = savedSelection.value;
   const sessionId = `study-${Date.now().toString(36)}`;
-  const controls = document.getElementById("study-session-setup");
-  if (controls) controls.hidden = true;
   try {
     const plan = createStudyPlan({
       sessionId,
       topicIds: selectedTopicIds,
       mcqBankIds: selectedMcqIds,
-      recipe: buildStudyActivityRecipe(selection.activityTypes),
-      rounds: selection.rounds,
+      recipe: buildStudyActivityRecipe([activityType]),
+      rounds: 1,
       seed: sessionId
     });
     const queue = materializeStudyQueue(plan);
@@ -357,11 +327,9 @@ async function startStudySession(selection) {
     persistStudyState();
     await renderCurrentStudyActivity();
   } catch (error) {
-    if (controls) controls.hidden = false;
-    renderStudyActivityError(error, renderStudySetup);
+    renderStudyActivityError(error, renderStudyHome);
   }
 }
-
 function skipCurrentStudyActivity() {
   const current = getCurrentStudyActivity(studyState);
   if (!current) return;
@@ -411,7 +379,7 @@ function renderStudySummary() {
   const completed = studyState.outcomes.filter(outcome => outcome.status === "completed").length;
   const skipped = studyState.outcomes.filter(outcome => outcome.status === "skipped").length;
   const heading = document.createElement("h1");
-  heading.textContent = "Study session complete";
+  heading.textContent = "Activity complete";
   const summary = document.createElement("p");
   summary.textContent = `${completed} activities completed · ${skipped} skipped · ${studyState.outcomes.length} of ${studyState.queue.length} attempted`;
   root.append(heading, summary);
@@ -446,13 +414,13 @@ function renderStudySummary() {
   const again = document.createElement("button");
   again.type = "button";
   again.className = "btn-generate-next";
-  again.textContent = "Build another session";
+  again.textContent = "Back to study activities";
   again.addEventListener("click", () => {
     studyState = null;
     studyCurrentActivity = null;
     const bar = document.getElementById("study-session-bar");
     if (bar) { bar.hidden = true; bar.replaceChildren(); }
-    renderStudySetup();
+    renderStudyHome();
   });
   root.appendChild(again);
   setActivePanel("view-study");
@@ -786,12 +754,10 @@ function applyAppMode() {
   const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
   if (sidebarTitle) sidebarTitle.textContent = "Curriculum & Mastery";
   if (studyState?.status === "active" && studyCurrentActivity && studyActivePanel) {
-    const controls = document.getElementById("study-session-setup");
-    if (controls) controls.hidden = true;
     setActivePanel(studyActivePanel);
     renderStudySessionBar();
   } else {
-    renderStudySetup();
+    renderStudyHome();
   }
   refreshCurriculumSelector();
 }
@@ -884,7 +850,7 @@ async function onCurriculumSelectionChange(selection = {}) {
   refreshCurriculumSelector();
 
   if (appMode === "study") {
-    if (!studyState || studyState.status !== "active") renderStudySetup();
+    if (!studyState || studyState.status !== "active") renderStudyHome();
     return;
   }
   if (appMode === "mcq") {
@@ -1037,7 +1003,7 @@ function setupHeaderActions() {
         try { localStorage.setItem(SELECTED_MCQS_KEY, JSON.stringify(selectedMcqIds)); } catch (_) {}
         refreshCurriculumSelector();
         if (appMode === "mcq" || appMode === "study") {
-          if (appMode === "study") renderStudySetup();
+          if (appMode === "study") renderStudyHome();
           else refreshMcqMode();
         }
       } catch (err) {
