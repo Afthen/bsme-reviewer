@@ -101,16 +101,18 @@ test("empty selection offers direct navigation to Study Modes, not a session bui
   assert.equal(find(root, "study-start"), null);
 });
 
-test("paused activity can be resumed from the launcher", t => {
+test("activity starts remain directly available without a resume interstitial", t => {
   installDom(t);
   const root = new FakeElement();
-  let resumed = false;
+  let started = null;
   renderStudyLauncherView(root, {
-    resumeAvailable: true,
     selectedActivityTypes: ["problem"],
     topicCount: 1,
-    onResume: () => { resumed = true; }
+    onStart: type => { started = type; }
   });
-  find(root, "study-resume-button").click();
-  assert.equal(resumed, true);
+  assert.equal(find(root, "study-resume-button"), null);
+  const start = find(root, "study-launcher-start");
+  assert.equal(start.disabled, false);
+  start.click();
+  assert.equal(started, "problem");
 });

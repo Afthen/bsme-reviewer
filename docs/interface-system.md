@@ -44,11 +44,11 @@ The app is a static ES-module application. Implement the necessary Primer semant
 
 - Buttons follow Primer hierarchy: neutral default, green primary for decisive actions, danger for destructive actions, and icon-only toolbar utilities with accessible names.
 - Use a Primer checkbox ActionList for independently selectable Study Modes, BlankSlate for genuinely empty states, UnderlineNav for the exclusive MCQ Study/Exam view choice, and TreeView semantics for the shared curriculum. The curriculum tree exposes checked/mixed/expanded states and Arrow, Home, End, and Space keyboard behavior.
-- Use the local Octicons subset in `src/ui/octicons.js` for interface iconography. Its path data is sourced from the MIT-licensed `primer/octicons` project; no remote icon font or runtime CDN is required. Interface controls must have accessible names independent of their icons.
+- Use the local Octicons subset in `src/ui/octicons.js` as the single icon source. Do not layer CSS-drawn duplicates over hydrated Octicons. Its path data is sourced from the MIT-licensed `primer/octicons` project; no remote icon font or runtime CDN is required. Interface controls must have accessible names independent of their icons.
 - Inputs, selects, checkboxes, radios, sliders, segmented controls, badges, tokens/chips, tables, progress indicators, menus, dialogs, popovers, and feedback surfaces use consistent Primer geometry and states.
 - Study Modes remain independent multi-select choices and persist immediately. Keep the user's preference for compact chips/tokens where it fits GitHub's patterns. Selecting a mode does not launch it.
 - Each enabled Study Mode has a direct Start action. There is no visible session builder, build-session CTA, rounds selector, or user-facing multi-mode queue.
-- Curriculum selection is a shared hierarchy containing generated-problem topic leaves and MCQ-bank leaves. Parent selection and indeterminate state cover both leaf types; imported banks are managed in the same hierarchy.
+- Curriculum selection is a shared hierarchy containing generated-problem topic leaves and MCQ-bank leaves. Parent selection and indeterminate state cover both leaf types; previously imported legacy banks remain removable there, while new uploads are not exposed to students.
 - The shared curriculum is a typed projection over independent authoritative registries. Do not merge topic IDs, MCQ bank IDs, question content, scoring, or mastery ledgers.
 - Provide visible hover, active, selected, disabled, focus, loading, success, warning, and error states. Preserve keyboard navigation, touch usability, accessible labels, and reduced-motion behavior.
 

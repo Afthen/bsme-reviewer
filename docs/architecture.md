@@ -3,7 +3,7 @@
 BSME Reviewer is a browser-based engineering study application with independent learning engines, a shared typed curriculum projection, and a direct activity launcher:
 
 - **Generated problems:** multi-step engineering problems built from topic equation inventories, a shared algebra/unit engine, and independently calculated ground truth.
-- **Multiple-choice review:** repository question banks and user-imported banks, with separate study and exam workflows.
+- **Multiple-choice review:** repository question banks, with separate study and exam workflows. Previously imported local banks remain readable/removable for existing users; new bank uploads are not exposed.
 - **Study activities:** a direct launcher that starts one selected activity type at a time. Internal progress state does not merge the engines, scoring models, or persistence domains.
 
 The generated-problem curriculum focuses on Mechanical Engineering subjects, including Machine Design, HVAC/Air Conditioning, and Powerplant Design. MCQ banks remain an independent registry and content domain; the user-facing curriculum projection composes both registries without inserting MCQ records into the generated-problem topic catalog.
@@ -50,7 +50,7 @@ See [Spatial Models](spatial-models.md) for the model contract and visual accept
 - Parent selection operates on the union of descendant topic IDs and MCQ bank IDs. A parent is checked only when all descendants are selected and indeterminate when only some are selected.
 - Topic IDs and MCQ bank IDs are persisted separately. The projection never writes MCQ content or mastery into the generated-problem topic registry.
 - Formula mastery aggregates only formula evidence. MCQ mastery is displayed on its MCQ-bank leaf and remains in the MCQ ledger; unlike evidence domains are never averaged together.
-- Imported MCQ banks appear as leaves in this same tree and can be removed there. There is no second header dropdown or separate MCQ mastery sidebar.
+- Legacy imported MCQ banks appear as leaves in this same tree and can be removed there; the student interface does not offer a new-bank importer. There is no second header dropdown or separate MCQ mastery sidebar.
 
 ## Study Modes and direct activity launch
 
@@ -73,7 +73,7 @@ See [Spatial Models](spatial-models.md) for the model contract and visual accept
 - The browser app uses native ES modules; there is no bundler.
 - KaTeX is loaded from a CDN.
 - Generated-problem progress, the selected Study Modes, and active activity progress use browser `localStorage`. Standalone problem practice has its own snapshot key; Study stores each independent problem activity separately and derives a shared snapshot key only for an explicitly bundled activity.
-- Imported MCQ banks persist in `IndexedDB`.
+- Previously imported MCQ banks remain in `IndexedDB` for existing users; new uploads are not offered in the student interface.
 - The application is a local browser application, not a server-backed multi-user service.
 
 For the rationale behind these boundaries, see [Engineering Philosophy](engineering-philosophy.md). For authoring rules, see [Topic Authoring](topic-authoring.md).

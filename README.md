@@ -5,10 +5,10 @@ A browser-based study tool for engineering problem solving and multiple-choice r
 The project has two independent learning engines coordinated by a unified Study experience:
 
 - **Generated Problems** — multi-step engineering problems built from topic equation inventories, shared algebra and unit engines, and independent numerical ground truth.
-- **Multiple-Choice Review** — repository and user-imported question banks with separate study and exam workflows.
+- **Multiple-Choice Review** — repository question banks with separate study and exam workflows. Previously imported local banks remain available to existing users, but new bank uploads are no longer exposed in the student interface.
 - **Study activities** — independently multi-selectable modes with direct launch actions. Each activity retains its own engine, progress state, scoring, and mastery ledger.
 
-The application uses native browser ES modules. It is a local browser application; generated-problem progress is stored in `localStorage`, while imported MCQ banks use `IndexedDB`.
+The application uses native browser ES modules. It is a local browser application; generated-problem progress is stored in `localStorage`. Previously imported MCQ banks remain on-device in `IndexedDB` for existing users; the student interface no longer offers bank uploads.
 
 ## Documentation
 

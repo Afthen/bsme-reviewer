@@ -117,9 +117,13 @@ async function startRecipe(page, recipe) {
 async function resumeAfterRefresh(page) {
   await page.reload({ waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
-  const resume = page.locator("#view-study .study-resume-button");
-  await resume.waitFor({ state: "visible", timeout: 30000 });
-  await resume.click();
+  await page.waitForFunction(() => {
+    let session = null;
+    try { session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null"); } catch {}
+    const bar = document.querySelector("#study-session-bar");
+    return session?.status === "active" && Boolean(bar && !bar.hidden) &&
+      !document.querySelector("#view-study .study-resume-button");
+  }, null, { timeout: 30000 });
 }
 
 
@@ -338,7 +342,7 @@ try {
     if (restoredState.value !== "1e100" || !restoredState.stateWrong ||
         !restoredState.sessionBar?.includes("Problem solving") ||
         restoredState.session?.status !== "active" ||
-        restoredState.session?.cursor !== 0 || errors.length) {
+        restoredState.session?.cursor !== 0 || restoredState.resumeButtonVisible || errors.length) {
       throw new Error(`Problem checkpoint did not survive refresh: ${JSON.stringify({ restoredState, errors })}`);
     }
     console.log(JSON.stringify({ check: "problem-activity-refresh", restoredState }));

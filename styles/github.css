@@ -287,7 +287,7 @@ main {
 /* Primer buttons, form controls, and links. */
 a { color: var(--fgColor-accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
-.btn, .menu-mini-btn, .solution-toggle-all, .study-resume-button,
+.btn, .menu-mini-btn, .solution-toggle-all,
 .carousel-nav-btn, .topic-reference-select, .equation-selection-choice,
 .equation-selection-option, .conversion-factor-action, .conversion-factor-find,
 .conversion-factor-restore {
@@ -933,7 +933,6 @@ dialog {
   font-weight: 600;
   transition: background-color 120ms ease, opacity 120ms ease;
 }
-.study-launcher-start::after { content: "›"; padding-left: 5px; font-size: 20px; vertical-align: -1px; }
 .study-launcher-start:hover:not(:disabled),
 .study-launcher-start:active:not(:disabled) { background: var(--bgColor-muted); }
 .study-launcher-start:disabled {
@@ -1084,9 +1083,34 @@ dialog {
   font-weight: 500;
 }
 .topic-mastery-remove:hover { background: var(--danger-subtle); border-color: var(--danger-fg); }
-.topic-mastery-footer { padding: 12px; background: var(--bgColor-muted); }
-.topic-mastery-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.topic-mastery-count { color: var(--fgColor-muted); font-size: 12px; }
+.topic-mastery-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  background: var(--bgColor-muted);
+}
+.topic-mastery-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+.topic-mastery-actions .menu-mini-btn {
+  min-height: 28px;
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.topic-mastery-count {
+  min-width: 0;
+  color: var(--fgColor-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
 
 /* Study Modes use a Primer ActionList with independently checked rows. */
 #study-activity-selector { display: block; margin-top: 12px; }
@@ -1104,6 +1128,15 @@ dialog {
   border: 0;
   border-radius: 0;
   background: transparent;
+}
+/* Override the more specific shared ActionList shell: the chips are the controls. */
+#study-activity-selector .study-modes-list.primer-action-list {
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .study-mode-choice {
   display: inline-flex;
@@ -1493,18 +1526,8 @@ pre {
   -webkit-backdrop-filter: none;
 }
 
-/* Compact CSS-drawn utility icons; no platform-specific glyphs or icon fonts. */
+/* The local Octicons hydrated from data-octicon are the single icon source. */
 .app-sidebar-toggle { font-size: 0; }
-.app-sidebar-toggle::before {
-  content: "";
-  display: block;
-  width: 16px;
-  height: 12px;
-  background:
-    linear-gradient(currentColor 0 0) 0 0 / 16px 2px no-repeat,
-    linear-gradient(currentColor 0 0) 0 5px / 16px 2px no-repeat,
-    linear-gradient(currentColor 0 0) 0 10px / 16px 2px no-repeat;
-}
 #btn-close-sidebar {
   position: relative;
   display: inline-grid;
@@ -1515,16 +1538,11 @@ pre {
   padding: 0;
   font-size: 0;
 }
-#btn-close-sidebar::before, #btn-close-sidebar::after {
-  content: "";
-  position: absolute;
-  width: 14px;
-  height: 1.5px;
-  border-radius: 1px;
-  background: currentColor;
+#btn-hamburger > .octicon,
+#btn-close-sidebar > .octicon {
+  width: 16px;
+  height: 16px;
 }
-#btn-close-sidebar::before { transform: rotate(45deg); }
-#btn-close-sidebar::after { transform: rotate(-45deg); }
 .topic-mastery-disclosure {
   display: inline-grid;
   width: 24px;
