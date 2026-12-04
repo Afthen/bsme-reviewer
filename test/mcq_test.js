@@ -15,6 +15,7 @@ import {
 import { readMcqMasteryStore, writeMcqMasteryStore } from "../src/mastery/storage.js";
 import { parseZipArchive } from "../src/mcq/zip_reader.js";
 import { MATH_DELIMITERS, typesetMath } from "../src/ui/math_typesetting.js";
+import { createControlEngineeringDiagramView } from "../src/mcq/control_engineering/spatial_diagram.js";
 
 function buildTestZip(entries) {
   const localParts = [];
@@ -140,10 +141,18 @@ export async function runMcqTests() {
       `Instructional-page contract differs for ${expected.id}`);
     assert.ok(Array.isArray(raw.source.diagramPages) && raw.source.diagramPages.length > 0,
       `Missing source diagram inventory for ${expected.id}`);
+    const bankDirectory = expected.path.split("/").at(-2);
+    const diagramModels = new Map();
     for (const figure of raw.source.diagramPages) {
-      const figurePath = new URL(figure.asset, new URL(`../src/mcq/control_engineering/${expected.id.endsWith("foundations_01") ? "foundations" : expected.id.endsWith("plc_01") ? "plc" : "block_diagrams"}/`, import.meta.url));
-      assert.ok(fs.existsSync(figurePath), `Missing source-derived diagram asset: ${figure.asset}`);
-      assert.equal(figure.kind, "vector redraw");
+      assert.equal(figure.kind, "recursive spatial model");
+      assert.ok(typeof figure.id === "string" && figure.id.trim());
+      assert.equal(figure.model, `diagrams/${figure.id}.json`);
+      const modelPath = new URL(figure.model, new URL(`../src/mcq/control_engineering/${bankDirectory}/`, import.meta.url));
+      assert.ok(fs.existsSync(modelPath), `Missing recursive diagram model: ${figure.model}`);
+      const model = JSON.parse(fs.readFileSync(modelPath, "utf8"));
+      assert.equal(model.id, figure.id);
+      assert.ok(model.source.pages.includes(figure.page));
+      diagramModels.set(figure.id, model);
     }
     const questionIds = new Set();
     const normalizedQuestions = new Set();
@@ -168,16 +177,16 @@ export async function runMcqTests() {
         `Question ${question.id} in ${expected.id} lacks an explanation`);
       assert.ok(Array.isArray(question.sourcePage) && question.sourcePage.length > 0,
         `Question ${question.id} in ${expected.id} lacks source page attribution`);
-      if (question.image) {
-        const image = typeof question.image === "string" ? { src: question.image, alt: question.imageAlt || "" } : question.image;
-        assert.ok(typeof image.src === "string" && image.src.startsWith("./assets/"));
-        assert.ok(typeof image.alt === "string" && image.alt.trim(),
-          `Question ${question.id} in ${expected.id} has a diagram without accessible alt text`);
-        const figurePage = new Map(raw.source.diagramPages.map(figure => [`./${figure.asset}`, figure.page])).get(image.src);
-        if (figurePage) {
-          assert.ok(question.sourcePage.includes(figurePage),
-            `Question ${question.id} in ${expected.id} omits the PDF page that supplied its diagram`);
-        }
+      if (question.diagramId) {
+        assert.ok(!question.image, `Question ${question.id} still depends on a static SVG asset`);
+        assert.ok(typeof question.diagramAlt === "string" && question.diagramAlt.trim(),
+          `Question ${question.id} in ${expected.id} lacks an accessible diagram description`);
+        const model = diagramModels.get(question.diagramId);
+        assert.ok(model, `Question ${question.id} references missing diagram model ${question.diagramId}`);
+        assert.ok(model.source.questionIds.includes(question.id),
+          `Diagram model ${question.diagramId} omits referencing question ${question.id}`);
+        assert.ok(model.source.pages.some(page => question.sourcePage.includes(page)),
+          `Question ${question.id} omits its diagram's source PDF page`);
       }
       for (const page of question.sourcePage) {
         assert.ok(Number.isSafeInteger(page) && page >= 1 && page <= expected.pageCount,
@@ -188,7 +197,19 @@ export async function runMcqTests() {
         `Duplicate question wording in ${expected.id}: ${question.q}`);
       normalizedQuestions.add(normalized);
     }
-    const diagramQuestion = set.questions.find(question => question.image);
+    assert.equal(diagramModels.size, raw.source.diagramPages.length);
+    for (const [diagramId, model] of diagramModels) {
+      const references = set.questions.filter(question => question.diagramId === diagramId)
+        .map(question => question.id).sort((a, b) => a - b);
+      assert.deepEqual(references, [...model.source.questionIds].sort((a, b) => a - b),
+        `Diagram model ${diagramId} has an incomplete question-reference inventory`);
+      const view = createControlEngineeringDiagramView(model);
+      assert.equal(view.layout.strategy.id, "spatial.schematic.preserve-declared-geometry");
+      assert.equal(view.layout.routes.length, view.projection.edges.length);
+      assert.ok(view.projection.nodes.length > 0);
+      assert.ok(view.description && view.title);
+    }
+    const diagramQuestion = set.questions.find(question => question.diagramId);
     assert.ok(diagramQuestion, `No diagram-backed question in ${expected.id}`);
     const projected = buildSessionItems([{
       setId: set.id, setTitle: set.title, subject: set.subject, category: set.category,
@@ -196,8 +217,9 @@ export async function runMcqTests() {
     }])[0];
     assert.deepEqual(projected.sourcePage, diagramQuestion.sourcePage);
     assert.ok(projected.explanation);
-    assert.ok(projected.imageSrc);
-    assert.ok(projected.imageAlt);
+    assert.equal(projected.diagramId, diagramQuestion.diagramId);
+    assert.ok(projected.diagram);
+    assert.equal(projected.diagramAlt, diagramQuestion.diagramAlt);
     loadedControlBanks.set(expected.id, set);
   }
 
