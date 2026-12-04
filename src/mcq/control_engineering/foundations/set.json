@@ -725,13 +725,13 @@
       "id": 48,
       "q": "How is the error defined in the closed-loop description?",
       "options": [
-        "The difference between the measured output and the reference input",
+        "The reference input minus the measured output",
         "The sum of all disturbances",
         "The difference between two sensor calibration values",
         "The ratio of controller cost to process cost"
       ],
-      "answer": "The difference between the measured output and the reference input",
-      "explanation": "The source defines the error as the difference between output and reference.",
+      "answer": "The reference input minus the measured output",
+      "explanation": "The canonical negative-feedback diagram subtracts the feedback signal from the reference input to form the error signal.",
       "sourcePage": [
         17
       ]
