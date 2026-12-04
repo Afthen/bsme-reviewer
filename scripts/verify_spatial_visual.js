@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { generateProblem } from "../src/core/problem_gen.js";
 import { PROBLEM_SESSION_STORAGE_KEY, saveProblemSession } from "../src/core/problem_session.js";
@@ -95,6 +95,33 @@ try{
     page.on("pageerror",error=>errors.push(error.message));
     await page.goto(base+"/test/spatial_renderer_visual.html",{waitUntil:"networkidle"});
     await page.waitForFunction(()=>document.documentElement.dataset.spatialReady==="true");
+    const atlasEvidence=await page.evaluate(()=>{
+      const svg=document.querySelector("#spatial-atlas > svg");
+      if(!svg)throw new Error("SVG-native atlas was not mounted.");
+      const ids=[...svg.querySelectorAll("[id]")].map(node=>node.id);
+      const duplicateIds=ids.filter((id,index)=>ids.indexOf(id)!==index);
+      const diagrams=[...svg.querySelectorAll("svg[data-spatial-atlas-source]")];
+      const refs=[...svg.querySelectorAll("[aria-labelledby], [aria-describedby]")].flatMap(node=>
+        ["aria-labelledby","aria-describedby"].flatMap(name=>(node.getAttribute(name)||"").split(/\s+/).filter(Boolean))
+      );
+      const unresolvedReferences=refs.filter(id=>!svg.querySelector("#"+CSS.escape(id)));
+      return {
+        svg:new XMLSerializer().serializeToString(svg),
+        manifest:window.spatialAtlasManifest,
+        diagramCount:diagrams.length,
+        duplicateIds,
+        unresolvedReferences,
+        sourceViewBoxes:diagrams.map(node=>node.getAttribute("viewBox"))
+      };
+    });
+    if(atlasEvidence.diagramCount!==2)throw new Error("Atlas must preserve both independent SVG diagrams.");
+    if(atlasEvidence.duplicateIds.length)throw new Error("Atlas contains duplicate SVG IDs: "+atlasEvidence.duplicateIds.join(", "));
+    if(atlasEvidence.unresolvedReferences.length)throw new Error("Atlas has unresolved accessibility references: "+atlasEvidence.unresolvedReferences.join(", "));
+    if(atlasEvidence.manifest.totalEntries!==2||atlasEvidence.manifest.pageCount!==1)throw new Error("Atlas manifest does not match rendered diagrams.");
+    if(viewport.name==="desktop") {
+      await writeFile("artifacts/spatial-svg-atlas.svg",atlasEvidence.svg,"utf8");
+      await writeFile("artifacts/spatial-svg-atlas-manifest.json",JSON.stringify(atlasEvidence.manifest,null,2),"utf8");
+    }
     const report=await page.evaluate(()=>{
       const figures=[...document.querySelectorAll(".spatial-svg-figure")];
       const svgs=figures.map(figure=>figure.querySelector("svg"));

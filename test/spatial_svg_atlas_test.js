@@ -1,0 +1,222 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { composeSpatialSvgAtlas } from "../src/ui/spatial_svg_atlas.js";
+
+class FakeElement {
+  constructor(localName) {
+    this.localName = localName;
+    this.tagName = localName;
+    this.attributes = new Map();
+    this.children = [];
+    this.textContent = "";
+  }
+  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+  getAttribute(name) { return this.attributes.get(name) ?? null; }
+  getAttributeNames() { return [...this.attributes.keys()]; }
+  removeAttribute(name) { this.attributes.delete(name); }
+  append(...children) { this.children.push(...children); }
+  cloneNode(deep = false) {
+    const clone = new FakeElement(this.localName);
+    clone.attributes = new Map(this.attributes);
+    clone.textContent = this.textContent;
+    if (deep) clone.children = this.children.map(child => child.cloneNode(true));
+    return clone;
+  }
+}
+const document = { createElementNS: (_namespace, name) => new FakeElement(name) };
+
+function sourceSvg(id, options = {}) {
+  const svg = new FakeElement("svg");
+  svg.setAttribute("viewBox", options.viewBox ?? "0 0 100 50");
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("height", "100%");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-labelledby", "title description");
+  svg.setAttribute("style", "display:block;width:100%;height:auto");
+  const title = new FakeElement("title");
+  title.setAttribute("id", "title");
+  title.textContent = `Title ${id}`;
+  const desc = new FakeElement("desc");
+  desc.setAttribute("id", "description");
+  desc.textContent = `Description ${id}`;
+  const defs = new FakeElement("defs");
+  const marker = new FakeElement("marker");
+  marker.setAttribute("id", "arrow");
+  defs.append(marker);
+  const line = new FakeElement("path");
+  line.setAttribute("id", "line");
+  line.setAttribute("marker-end", "url(#arrow)");
+  defs.append(line);
+  const use = new FakeElement("use");
+  use.setAttribute("href", "#line");
+  svg.append(title, desc, defs, use);
+  if (options.duplicateId) {
+    const duplicate = new FakeElement("g");
+    duplicate.setAttribute("id", "arrow");
+    svg.append(duplicate);
+  }
+  if (options.externalReference) {
+    const image = new FakeElement("use");
+    image.setAttribute("href", "https://example.invalid/external.svg#shape");
+    svg.append(image);
+  }
+  if (options.externalUrl) {
+    const shape = new FakeElement("path");
+    shape.setAttribute("fill", "url(https://example.invalid/paint.svg#gradient)");
+    svg.append(shape);
+  }
+  if (options.eventHandler) {
+    const shape = new FakeElement("path");
+    shape.setAttribute("onload", "alert(1)");
+    svg.append(shape);
+  }
+  if (options.styleElement) svg.append(new FakeElement("style"));
+  if (options.brokenReference) {
+    const shape = new FakeElement("path");
+    shape.setAttribute("clip-path", "url(#missing)");
+    svg.append(shape);
+  }
+  return svg;
+}
+
+const layout = {
+  columns: 2,
+  cellWidth: 300,
+  cellHeight: 200,
+  titleHeight: 32,
+  gap: 12,
+  padding: 12
+};
+const limits = { maxEntriesPerPage: 2, maxDimension: 1000, maxArea: 300000 };
+const entry = (id, options = {}) => ({
+  id,
+  title: `Diagram ${id}`,
+  svg: sourceSvg(id, options),
+  metadata: { projectionId: id, semanticClass: "physical-geometry", entityIds: ["shaft", "bearing"] }
+});
+
+function allElements(root) {
+  const output = [];
+  const visit = node => {
+    output.push(node);
+    for (const child of node.children) visit(child);
+  };
+  visit(root);
+  return output;
+}
+
+test("atlas composition is deterministic, sorted, vector-preserving, and addressable", () => {
+  const a = entry("gear");
+  const b = entry("heater");
+  const c = entry("shaft");
+  const before = a.svg.cloneNode(true);
+  const first = composeSpatialSvgAtlas({
+    atlasId: "test-atlas",
+    diagrams: [c, b, a],
+    document,
+    layout,
+    limits
+  });
+  const second = composeSpatialSvgAtlas({
+    atlasId: "test-atlas",
+    diagrams: [a, c, b],
+    document,
+    layout,
+    limits
+  });
+
+  assert.equal(first.manifest.schemaVersion, 1);
+  assert.equal(first.manifest.totalEntries, 3);
+  assert.equal(first.manifest.pageCount, 2);
+  assert.equal(first.pages.length, 2);
+  assert.deepEqual(first.manifest.pages, second.manifest.pages);
+  assert.deepEqual(first.manifest.pages[0].entries.map(item => item.id), ["gear", "heater"]);
+  assert.deepEqual(first.manifest.pages[1].entries.map(item => item.id), ["shaft"]);
+  assert.deepEqual(a.svg, before, "source SVG must remain unchanged");
+
+  const firstPage = first.pages[0].svg;
+  const nested = allElements(firstPage).filter(node => node.localName === "svg" && node !== firstPage);
+  assert.equal(nested.length, 2);
+  assert.ok(nested.every(node => node.getAttribute("viewBox") === "0 0 100 50"));
+  assert.ok(nested.every(node => node.getAttribute("preserveAspectRatio") === "xMidYMid meet"));
+  assert.ok(nested.every(node => node.getAttribute("data-spatial-atlas-source")));
+  assert.ok(nested.every(node => node.getAttribute("style") === null));
+  const ids = allElements(firstPage).map(node => node.getAttribute("id")).filter(Boolean);
+  assert.equal(new Set(ids).size, ids.length, "IDs must be unique across source diagrams and atlas chrome");
+  const marker = allElements(firstPage).find(node => node.localName === "path" && node.getAttribute("marker-end"));
+  const markerId = marker.getAttribute("marker-end").match(/#([^)]*)/)[1];
+  assert.ok(ids.includes(markerId), "local marker reference must resolve after namespacing");
+  const href = allElements(firstPage).find(node => node.localName === "use").getAttribute("href");
+  assert.ok(ids.includes(href.slice(1)), "local href reference must resolve after namespacing");
+  assert.equal(first.manifest.pages[0].entries[0].metadata.projectionId, "gear");
+  assert.ok(first.manifest.pages[0].entries[0].atlasViewport.width > 0);
+});
+
+test("atlas rejects duplicate identities and malformed or inaccessible source SVGs", () => {
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "x", diagrams: [entry("same"), entry("same")], document, layout, limits
+  }), error => error.code === "duplicate-diagram-id");
+  const noViewBox = entry("no-viewbox");
+  noViewBox.svg.removeAttribute("viewBox");
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "x", diagrams: [noViewBox], document, layout, limits
+  }), error => error.code === "missing-viewbox");
+  const noAccessibility = entry("no-accessibility");
+  noAccessibility.svg.removeAttribute("aria-labelledby");
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "x", diagrams: [noAccessibility], document, layout, limits
+  }), error => error.code === "missing-accessibility");
+});
+
+test("atlas rejects ID collisions, unresolved references, external resources, active content, and stylesheets", () => {
+  for (const [options, code] of [
+    [{ duplicateId: true }, "duplicate-id"],
+    [{ brokenReference: true }, "unresolved-reference"],
+    [{ externalReference: true }, "external-reference"],
+    [{ externalUrl: true }, "external-reference"],
+    [{ eventHandler: true }, "event-handler"],
+    [{ styleElement: true }, "unsupported-element"]
+  ]) {
+    assert.throws(() => composeSpatialSvgAtlas({
+      atlasId: "x", diagrams: [entry("invalid", options)], document, layout, limits
+    }), error => error.code === code);
+  }
+});
+
+test("atlas partitions by explicit entry, dimension, and area budgets without truncation", () => {
+  const constrained = {
+    columns: 2, cellWidth: 300, cellHeight: 200, titleHeight: 32, gap: 12, padding: 12
+  };
+  const smallBudget = { maxEntriesPerPage: 99, maxDimension: 450, maxArea: 140000 };
+  const result = composeSpatialSvgAtlas({
+    atlasId: "partitioned",
+    diagrams: [entry("a"), entry("b"), entry("c"), entry("d"), entry("e")],
+    document,
+    layout: constrained,
+    limits: smallBudget
+  });
+  assert.equal(result.manifest.totalEntries, 5);
+  assert.ok(result.manifest.pageCount > 1);
+  assert.equal(result.manifest.pages.reduce((sum, page) => sum + page.entries.length, 0), 5);
+  assert.ok(result.manifest.pages.every(page => page.width <= smallBudget.maxDimension));
+  assert.ok(result.manifest.pages.every(page => page.height <= smallBudget.maxDimension));
+  assert.ok(result.manifest.pages.every(page => page.width * page.height <= smallBudget.maxArea));
+});
+
+test("atlas rejects empty inputs, non-finite metadata, and an impossible one-cell budget", () => {
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "empty", diagrams: [], document, layout, limits
+  }), error => error.code === "empty-diagrams");
+  const badMetadata = entry("bad-metadata");
+  badMetadata.metadata.value = 1n;
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "x", diagrams: [badMetadata], document, layout, limits
+  }), error => error.code === "invalid-metadata");
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "x",
+    diagrams: [entry("too-large")],
+    document,
+    layout: { ...layout, cellWidth: 900 },
+    limits: { maxEntriesPerPage: 1, maxDimension: 500, maxArea: 300000 }
+  }), error => error.code === "resource-budget-exceeded");
+});

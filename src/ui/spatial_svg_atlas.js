@@ -1,0 +1,354 @@
+/**
+ * SVG-native evidence composition for spatial verification.
+ *
+ * This is a terminal evidence arrangement only. It never feeds production
+ * rendering, domain semantics, layout, or engineering calculations.
+ */
+const SVG_NS = "http://www.w3.org/2000/svg";
+const IDREF_ATTRIBUTES = new Set([
+  "aria-labelledby", "aria-describedby", "aria-owns", "aria-controls", "aria-flowto"
+]);
+const FORBIDDEN_ELEMENTS = new Set([
+  "script", "style", "foreignObject", "image", "iframe", "object", "embed",
+  "audio", "video", "animate", "animateMotion", "animateTransform", "set"
+]);
+const finite = value => typeof value === "number" && Number.isFinite(value);
+const fail = (code, path, message) => {
+  const error = new TypeError(`${message} (at ${path})`);
+  error.name = "SpatialSvgAtlasError";
+  error.code = code;
+  error.path = path;
+  throw error;
+};
+
+function requireText(value, path) {
+  if (typeof value !== "string" || !value.trim()) fail("invalid-text", path, "Expected non-empty text");
+  return value;
+}
+
+function requirePositive(value, path) {
+  if (!finite(value) || value <= 0) fail("invalid-layout", path, "Expected a positive finite number");
+  return value;
+}
+
+function viewBoxOf(svg, path) {
+  const raw = svg.getAttribute("viewBox");
+  if (!raw) fail("missing-viewbox", path, "Source SVG requires an explicit viewBox");
+  const values = raw.trim().split(/[\s,]+/).map(Number);
+  if (values.length !== 4 || values.some(value => !finite(value)) || values[2] <= 0 || values[3] <= 0) {
+    fail("invalid-viewbox", path, "Source viewBox must contain four finite values with positive extents");
+  }
+  return { x: values[0], y: values[1], width: values[2], height: values[3] };
+}
+
+function descendants(root) {
+  const nodes = [];
+  const visit = node => {
+    nodes.push(node);
+    for (const child of Array.from(node.children ?? [])) visit(child);
+  };
+  visit(root);
+  return nodes;
+}
+
+function attributesOf(node) {
+  if (typeof node.getAttributeNames === "function") {
+    return node.getAttributeNames().map(name => [name, node.getAttribute(name)]);
+  }
+  return Array.from(node.attributes ?? []).map(attribute => [attribute.name, attribute.value]);
+}
+
+function safeMetadata(value, path) {
+  if (value === undefined) return null;
+  let encoded;
+  try { encoded = JSON.stringify(value); } catch {
+    fail("invalid-metadata", path, "Metadata must be JSON-serializable");
+  }
+  if (encoded === undefined) fail("invalid-metadata", path, "Metadata must be JSON-serializable");
+  const clone = JSON.parse(encoded);
+  const inspect = (item, itemPath) => {
+    if (typeof item === "number" && !Number.isFinite(item)) fail("invalid-metadata", itemPath, "Metadata numbers must be finite");
+    if (Array.isArray(item)) item.forEach((child, index) => inspect(child, `${itemPath}[${index}]`));
+    else if (item && typeof item === "object") {
+      for (const [key, child] of Object.entries(item)) inspect(child, `${itemPath}.${key}`);
+    }
+  };
+  inspect(clone, path);
+  return clone;
+}
+
+function encodeId(value) {
+  return Array.from(String(value), char => char.codePointAt(0).toString(16)).join("-");
+}
+
+function validateAndNamespace(svg, prefix, path) {
+  if (!svg || (svg.localName ?? svg.tagName)?.toLowerCase() !== "svg") {
+    fail("invalid-source-svg", path, "Each source must be an SVG root element");
+  }
+  const viewBox = viewBoxOf(svg, path);
+  const nodes = descendants(svg);
+  const ids = new Set();
+  const references = [];
+  let titleCount = 0;
+  let descriptionCount = 0;
+
+  for (const [index, node] of nodes.entries()) {
+    const name = node.localName ?? node.tagName;
+    if (FORBIDDEN_ELEMENTS.has(name)) {
+      fail("unsupported-element", `${path}.nodes[${index}]`, `SVG element <${name}> is not supported in an evidence atlas`);
+    }
+    if (name === "title") titleCount++;
+    if (name === "desc") descriptionCount++;
+    for (const [attribute, rawValue] of attributesOf(node)) {
+      const lower = attribute.toLowerCase();
+      const value = String(rawValue ?? "");
+      if (lower.startsWith("on")) fail("event-handler", `${path}.nodes[${index}].${attribute}`, "Event-handler attributes are forbidden");
+      if (lower === "xml:base") fail("external-base", `${path}.nodes[${index}].${attribute}`, "xml:base is not supported");
+      if (lower === "id") {
+        if (!value.trim() || ids.has(value)) fail("duplicate-id", `${path}.nodes[${index}].id`, `Duplicate or empty SVG ID [${value}]`);
+        ids.add(value);
+      }
+      if (lower === "href" || lower === "xlink:href") {
+        if (!value.startsWith("#") || value.length < 2) {
+          fail("external-reference", `${path}.nodes[${index}].${attribute}`, "Only same-document fragment references are supported");
+        }
+        references.push({ kind: "fragment", value: value.slice(1), path: `${path}.nodes[${index}].${attribute}` });
+      }
+      if (IDREF_ATTRIBUTES.has(lower)) {
+        for (const id of value.trim().split(/\s+/).filter(Boolean)) {
+          references.push({ kind: "fragment", value: id, path: `${path}.nodes[${index}].${attribute}` });
+        }
+      }
+      const urlPattern = /url\(\s*([^)]*?)\s*\)/gi;
+      for (const match of value.matchAll(urlPattern)) {
+        const target = match[1].trim().replace(/^["']|["']$/g, "");
+        if (!target.startsWith("#") || target.length < 2) {
+          fail("external-reference", `${path}.nodes[${index}].${attribute}`, "Only same-document url(#id) references are supported");
+        }
+        references.push({ kind: "fragment", value: target.slice(1), path: `${path}.nodes[${index}].${attribute}` });
+      }
+    }
+  }
+
+  if (titleCount === 0 || descriptionCount === 0) {
+    fail("missing-accessibility", path, "Source SVG must contain both title and desc elements");
+  }
+  const labelledBy = (svg.getAttribute("aria-labelledby") ?? "").trim().split(/\s+/).filter(Boolean);
+  if (labelledBy.length < 2) fail("missing-accessibility", path, "Source SVG must expose title and description through aria-labelledby");
+  for (const reference of references) {
+    if (!ids.has(reference.value)) fail("unresolved-reference", reference.path, `SVG reference [#${reference.value}] does not resolve within its source diagram`);
+  }
+  for (const id of labelledBy) {
+    if (!ids.has(id)) fail("unresolved-reference", `${path}.aria-labelledby`, `Accessible reference [#${id}] does not resolve within its source diagram`);
+  }
+
+  const clone = svg.cloneNode(true);
+  const clonedNodes = descendants(clone);
+  const idMap = new Map([...ids].map(id => [id, `${prefix}${encodeId(id)}`]));
+  for (const node of clonedNodes) {
+    for (const [attribute, rawValue] of attributesOf(node)) {
+      const lower = attribute.toLowerCase();
+      const value = String(rawValue ?? "");
+      if (lower === "id") {
+        node.setAttribute(attribute, idMap.get(value));
+        continue;
+      }
+      if (lower === "href" || lower === "xlink:href") {
+        node.setAttribute(attribute, `#${idMap.get(value.slice(1))}`);
+        continue;
+      }
+      if (IDREF_ATTRIBUTES.has(lower)) {
+        node.setAttribute(attribute, value.trim().split(/\s+/).filter(Boolean).map(id => idMap.get(id)).join(" "));
+        continue;
+      }
+      if (/url\(/i.test(value)) {
+        const rewritten = value.replace(/url\(\s*([^)]*?)\s*\)/gi, (_match, rawTarget) => {
+          const target = rawTarget.trim().replace(/^["']|["']$/g, "");
+          return `url(#${idMap.get(target.slice(1))})`;
+        });
+        node.setAttribute(attribute, rewritten);
+      }
+    }
+  }
+  return { clone, viewBox, elementCount: nodes.length, idCount: ids.size };
+}
+
+function atlasCapacity(layout, limits) {
+  const maxColumnsByWidth = Math.floor((limits.maxDimension - 2 * layout.padding + layout.gap) / (layout.cellWidth + layout.gap));
+  const columns = Math.min(layout.columns, maxColumnsByWidth);
+  if (columns < 1) fail("resource-budget-exceeded", "limits.maxDimension", "One atlas column exceeds the maximum dimension budget");
+  const maxRowsByHeight = Math.floor((limits.maxDimension - 2 * layout.padding + layout.gap) / (layout.cellHeight + layout.gap));
+  let rows = 0;
+  for (let candidate = maxRowsByHeight; candidate >= 1; candidate--) {
+    const width = 2 * layout.padding + columns * layout.cellWidth + (columns - 1) * layout.gap;
+    const height = 2 * layout.padding + candidate * layout.cellHeight + (candidate - 1) * layout.gap;
+    if (width * height <= limits.maxArea) { rows = candidate; break; }
+  }
+  if (rows < 1) fail("resource-budget-exceeded", "limits.maxArea", "One atlas row exceeds the maximum area budget");
+  return { columns, rows, entriesPerPage: Math.min(limits.maxEntriesPerPage, columns * rows) };
+}
+
+/**
+ * Compose sorted, independently addressable SVGs into deterministic vector
+ * atlas pages. Explicit layout/resource budgets prevent unbounded mega-SVGs.
+ *
+ * diagrams: [{ id, title, svg, order?, metadata? }]
+ * layout: { columns, cellWidth, cellHeight, titleHeight, gap, padding }
+ * limits: { maxEntriesPerPage, maxDimension, maxArea }
+ */
+export function composeSpatialSvgAtlas({ atlasId, diagrams, document: documentRef = globalThis.document, layout, limits }) {
+  requireText(atlasId, "atlasId");
+  if (!documentRef || typeof documentRef.createElementNS !== "function") {
+    fail("missing-document", "document", "Atlas composition requires an SVG-capable DOM document");
+  }
+  if (!Array.isArray(diagrams) || diagrams.length === 0) fail("empty-diagrams", "diagrams", "At least one source diagram is required");
+  if (!layout || typeof layout !== "object" || !limits || typeof limits !== "object") {
+    fail("missing-budget", "layout", "Explicit atlas layout and resource budgets are required");
+  }
+  const normalizedLayout = {
+    columns: layout.columns,
+    cellWidth: requirePositive(layout.cellWidth, "layout.cellWidth"),
+    cellHeight: requirePositive(layout.cellHeight, "layout.cellHeight"),
+    titleHeight: requirePositive(layout.titleHeight, "layout.titleHeight"),
+    gap: layout.gap,
+    padding: layout.padding
+  };
+  if (!Number.isInteger(normalizedLayout.columns) || normalizedLayout.columns < 1) {
+    fail("invalid-layout", "layout.columns", "Columns must be a positive integer");
+  }
+  if (normalizedLayout.titleHeight >= normalizedLayout.cellHeight) {
+    fail("invalid-layout", "layout.titleHeight", "Title height must be smaller than cell height");
+  }
+  if (!finite(normalizedLayout.gap) || normalizedLayout.gap < 0 ||
+      !finite(normalizedLayout.padding) || normalizedLayout.padding < 0) {
+    fail("invalid-layout", "layout", "Gap and padding must be finite and non-negative");
+  }
+  const normalizedLimits = {
+    maxEntriesPerPage: limits.maxEntriesPerPage,
+    maxDimension: requirePositive(limits.maxDimension, "limits.maxDimension"),
+    maxArea: requirePositive(limits.maxArea, "limits.maxArea")
+  };
+  if (!Number.isInteger(normalizedLimits.maxEntriesPerPage) || normalizedLimits.maxEntriesPerPage < 1) {
+    fail("invalid-budget", "limits.maxEntriesPerPage", "Maximum entries per page must be a positive integer");
+  }
+  const capacity = atlasCapacity(normalizedLayout, normalizedLimits);
+  const seen = new Set();
+  const prepared = diagrams.map((diagram, index) => {
+    const path = `diagrams[${index}]`;
+    if (!diagram || typeof diagram !== "object") fail("invalid-diagram", path, "Diagram entry must be an object");
+    const id = requireText(diagram.id, `${path}.id`);
+    const title = requireText(diagram.title, `${path}.title`);
+    if (seen.has(id)) fail("duplicate-diagram-id", `${path}.id`, `Duplicate diagram identity [${id}]`);
+    seen.add(id);
+    const order = diagram.order ?? 0;
+    if (!finite(order)) fail("invalid-order", `${path}.order`, "Diagram order must be finite");
+    return {
+      id, title, order,
+      metadata: safeMetadata(diagram.metadata, `${path}.metadata`),
+      svg: diagram.svg
+    };
+  }).sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+
+  const pages = [];
+  for (let offset = 0; offset < prepared.length; offset += capacity.entriesPerPage) {
+    const entries = prepared.slice(offset, offset + capacity.entriesPerPage);
+    const rows = Math.ceil(entries.length / capacity.columns);
+    const width = 2 * normalizedLayout.padding + capacity.columns * normalizedLayout.cellWidth +
+      (capacity.columns - 1) * normalizedLayout.gap;
+    const height = 2 * normalizedLayout.padding + rows * normalizedLayout.cellHeight +
+      (rows - 1) * normalizedLayout.gap;
+    if (width > normalizedLimits.maxDimension || height > normalizedLimits.maxDimension || width * height > normalizedLimits.maxArea) {
+      fail("resource-budget-exceeded", `pages[${pages.length}]`, "Computed atlas page exceeds its declared resource budget");
+    }
+    const pageIndex = pages.length;
+    const pagePrefix = `atlas-${encodeId(atlasId)}-${pageIndex}-`;
+    const root = documentRef.createElementNS(SVG_NS, "svg");
+    root.setAttribute("xmlns", SVG_NS);
+    root.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    root.setAttribute("width", String(width));
+    root.setAttribute("height", String(height));
+    root.setAttribute("role", "group");
+    root.setAttribute("data-spatial-atlas", atlasId);
+    root.setAttribute("data-spatial-atlas-page", String(pageIndex));
+    root.setAttribute("aria-labelledby", `${pagePrefix}title ${pagePrefix}description`);
+    const titleNode = documentRef.createElementNS(SVG_NS, "title");
+    titleNode.setAttribute("id", `${pagePrefix}title`);
+    titleNode.textContent = `${atlasId} — page ${pageIndex + 1}`;
+    const descriptionNode = documentRef.createElementNS(SVG_NS, "desc");
+    descriptionNode.setAttribute("id", `${pagePrefix}description`);
+    descriptionNode.textContent = `Vector-preserving evidence atlas page ${pageIndex + 1} of ${Math.ceil(prepared.length / capacity.entriesPerPage)} containing ${entries.length} diagrams.`;
+    root.append(titleNode, descriptionNode);
+    const manifestEntries = [];
+
+    for (const [localIndex, entry] of entries.entries()) {
+      const column = localIndex % capacity.columns;
+      const row = Math.floor(localIndex / capacity.columns);
+      const x = normalizedLayout.padding + column * (normalizedLayout.cellWidth + normalizedLayout.gap);
+      const y = normalizedLayout.padding + row * (normalizedLayout.cellHeight + normalizedLayout.gap);
+      const group = documentRef.createElementNS(SVG_NS, "g");
+      group.setAttribute("data-spatial-atlas-entry", entry.id);
+      const frame = documentRef.createElementNS(SVG_NS, "rect");
+      frame.setAttribute("x", String(x));
+      frame.setAttribute("y", String(y));
+      frame.setAttribute("width", String(normalizedLayout.cellWidth));
+      frame.setAttribute("height", String(normalizedLayout.cellHeight));
+      frame.setAttribute("class", "spatial-atlas-frame");
+      const heading = documentRef.createElementNS(SVG_NS, "text");
+      heading.setAttribute("x", String(x + normalizedLayout.padding / 2));
+      heading.setAttribute("y", String(y + normalizedLayout.titleHeight * 0.68));
+      heading.setAttribute("class", "spatial-atlas-title");
+      heading.textContent = entry.title;
+      const prefix = `${pagePrefix}diagram-${encodeId(entry.id)}-`;
+      const validated = validateAndNamespace(entry.svg, prefix, `diagrams[${entry.id}].svg`);
+      const viewport = validated.clone;
+      viewport.setAttribute("x", String(x + normalizedLayout.padding / 2));
+      viewport.setAttribute("y", String(y + normalizedLayout.titleHeight));
+      viewport.setAttribute("width", String(normalizedLayout.cellWidth - normalizedLayout.padding));
+      viewport.setAttribute("height", String(normalizedLayout.cellHeight - normalizedLayout.titleHeight - normalizedLayout.padding / 2));
+      viewport.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      viewport.removeAttribute("style");
+      viewport.setAttribute("data-spatial-atlas-source", entry.id);
+      group.append(frame, heading, viewport);
+      root.append(group);
+      manifestEntries.push({
+        id: entry.id,
+        title: entry.title,
+        order: entry.order,
+        sourceViewBox: validated.viewBox,
+        atlasViewport: {
+          x: x + normalizedLayout.padding / 2,
+          y: y + normalizedLayout.titleHeight,
+          width: normalizedLayout.cellWidth - normalizedLayout.padding,
+          height: normalizedLayout.cellHeight - normalizedLayout.titleHeight - normalizedLayout.padding / 2
+        },
+        sourceElementCount: validated.elementCount,
+        sourceIdCount: validated.idCount,
+        svgIdPrefix: prefix,
+        metadata: entry.metadata
+      });
+    }
+    pages.push({
+      svg: root,
+      manifest: {
+        pageIndex,
+        width,
+        height,
+        viewBox: { x: 0, y: 0, width, height },
+        entries: manifestEntries
+      }
+    });
+  }
+
+  return {
+    manifest: {
+      schemaVersion: 1,
+      atlasId,
+      totalEntries: prepared.length,
+      pageCount: pages.length,
+      layout: normalizedLayout,
+      limits: normalizedLimits,
+      pages: pages.map(page => page.manifest)
+    },
+    pages
+  };
+}
