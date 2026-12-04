@@ -224,6 +224,7 @@ test("rejects a strategy result that omits nodes or routes", () => {
         schemaVersion: 1,
         projectionId: projection.id,
         placements: [],
+        edges: projection.edges,
         routes: [],
         bounds: { minX: 0, minY: 0, maxX: 0, maxY: 0 },
         diagnostics: []
