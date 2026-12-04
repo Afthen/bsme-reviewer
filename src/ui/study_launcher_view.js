@@ -75,7 +75,7 @@ export function renderStudyLauncherView(root, {
     choose.type = "button";
     choose.addEventListener("click", onOpenCurriculum);
     empty.appendChild(choose);
-    list.appendChild(empty);
+    root.appendChild(empty);
   }
 
   for (const activity of available) {
@@ -105,6 +105,6 @@ export function renderStudyLauncherView(root, {
     list.appendChild(item);
   }
 
-  root.appendChild(list);
+  if (available.length > 0) root.appendChild(list);
   return { availableActivityTypes: available.map(activity => activity.id) };
 }
