@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 import { generateProblem } from "../src/core/problem_gen.js";
 import { STUDY_PROBLEM_SESSION_STORAGE_KEY, saveProblemSession } from "../src/core/problem_session.js";
 import { loadTopic } from "../src/topics/index.js";
+import { loadMcqSet } from "../src/mcq/index.js";
 import { DEFAULT_QUADRATURE_METHOD } from "../src/core/numerical_quadrature.js";
 
 const port=4178,base=`http://127.0.0.1:${port}`;
@@ -23,6 +24,47 @@ if(!saveProblemSession(windTopic.id,windProblem,windSessionStorage,STUDY_PROBLEM
   throw new Error("Could not serialize the deterministic Wind Powerplant visual problem session.");
 }
 const windProblemSession=windSessionStorage.value;
+
+const controlEngineeringBankEntries = [
+  { id: "mcq_control_engineering_block_diagrams_01", bank: "block_diagrams" },
+  { id: "mcq_control_engineering_foundations_01", bank: "foundations" },
+  { id: "mcq_control_engineering_plc_01", bank: "plc" }
+];
+const controlEngineeringDiagramMap = new Map();
+const controlEngineeringMathSamples = [];
+for (const entry of controlEngineeringBankEntries) {
+  const set = await loadMcqSet(entry.id);
+  if (!set) throw new Error("Missing Control Engineering MCQ bank " + entry.id);
+  for (const question of set.questions) {
+    if (question.diagramId && !controlEngineeringDiagramMap.has(question.diagramId)) {
+      if (!question.diagram) throw new Error("Question diagram model did not hydrate: " + question.diagramId);
+      controlEngineeringDiagramMap.set(question.diagramId, {
+        bank: entry.bank,
+        model: question.diagram,
+        alt: question.diagramAlt
+      });
+    }
+    for (const value of [question.q, question.answer, question.explanation, ...(question.options || [])]) {
+      if (typeof value === "string" &&
+          (value.includes("$") || value.includes("\\(") || value.includes("\\["))) {
+        controlEngineeringMathSamples.push(value);
+      }
+    }
+  }
+}
+if (controlEngineeringDiagramMap.size !== 27) {
+  throw new Error("Expected 27 unique Control Engineering recursive diagram models, got " + controlEngineeringDiagramMap.size);
+}
+const controlEngineeringVisualEntries = [...controlEngineeringDiagramMap.entries()]
+  .sort(([left], [right]) => left.localeCompare(right))
+  .map(([id, entry]) => ({
+    id,
+    bank: entry.bank,
+    model: entry.model,
+    alt: entry.alt,
+    oracleUrl: "/src/mcq/control_engineering/" + entry.bank + "/assets/" + id + ".svg"
+  }));
+
 const server=spawn("python3",["-m","http.server",String(port)],{stdio:"ignore"});
 let browser;
 try{
@@ -167,6 +209,134 @@ try{
     if(errors.length)throw new Error(viewport.name+": renderer browser errors "+errors.join("; "));
     await page.screenshot({path:`artifacts/recursive-svg-${viewport.name}.png`,fullPage:true});
     console.log(JSON.stringify({recursiveSvgViewport:viewport.name,...report}));
+    await page.close();
+  }
+
+  // Every Control Engineering bank diagram is rendered from its recursive model.
+  // The legacy SVG is shown beside it only as a temporary visual oracle.
+  for (const viewport of [
+    { name: "desktop", width: 1440, height: 1000, dpr: 1 },
+    { name: "mobile", width: 390, height: 844, dpr: 2 },
+    { name: "narrow-mobile", width: 320, height: 720, dpr: 2 }
+  ]) {
+    const page = await browser.newPage({
+      viewport: { width: viewport.width, height: viewport.height },
+      deviceScaleFactor: viewport.dpr
+    });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.stack || error.message));
+    await page.goto(base + "/index.html", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(
+      () => performance.getEntriesByName("bsme:app-ready").length > 0 &&
+        typeof window.renderMathInElement === "function",
+      null,
+      { timeout: 60000 }
+    );
+    const report = await page.evaluate(async ({ entries, mathSamples }) => {
+      const [{ createControlEngineeringDiagramView }, { renderSpatialSvg }, { typesetMath }] = await Promise.all([
+        import("/src/mcq/control_engineering/spatial_diagram.js"),
+        import("/src/ui/spatial_svg_renderer.js"),
+        import("/src/ui/math_typesetting.js")
+      ]);
+      document.body.replaceChildren();
+      const main = document.createElement("main");
+      main.id = "control-engineering-mcq-visual";
+      main.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;padding:16px;width:100%;";
+      document.body.append(main);
+      for (const entry of entries) {
+        const card = document.createElement("article");
+        card.className = "visual-card";
+        card.dataset.diagramId = entry.id;
+        const heading = document.createElement("h2");
+        heading.textContent = entry.model.title;
+        const oracle = document.createElement("img");
+        oracle.className = "mcq-diagram-visual-oracle";
+        oracle.src = entry.oracleUrl;
+        oracle.alt = "Temporary source-derived SVG visual oracle for " + entry.model.title;
+        oracle.loading = "eager";
+        oracle.style.cssText = "display:block;width:100%;max-height:220px;object-fit:contain;margin:0 0 12px;";
+        const view = createControlEngineeringDiagramView(entry.model, { description: entry.alt });
+        const figure = renderSpatialSvg(view, { document, className: "spatial-svg-figure" });
+        figure.dataset.diagramId = entry.id;
+        card.dataset.expectedNodes = String(view.projection.nodes.length);
+        card.dataset.expectedEdges = String(view.projection.edges.length);
+        card.dataset.strategy = view.layout.strategy.id;
+        card.append(heading, oracle, figure);
+        main.append(card);
+      }
+      const mathRoot = document.createElement("div");
+      mathRoot.id = "control-engineering-math-audit";
+      mathRoot.style.cssText = "position:absolute;left:-10000px;top:0;width:800px;";
+      for (const sample of mathSamples) {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = sample;
+        mathRoot.append(paragraph);
+      }
+      document.body.append(mathRoot);
+      if (!typesetMath(mathRoot)) throw new Error("Shared KaTeX auto-renderer was unavailable.");
+      await document.fonts.ready;
+      return {
+        diagramCount: main.querySelectorAll("figure.spatial-svg-figure").length,
+        diagrams: [...main.querySelectorAll(".visual-card")].map(card => {
+          const figure = card.querySelector("figure.spatial-svg-figure");
+          const svg = figure?.querySelector("svg");
+          const labels = [...(figure?.querySelectorAll(".spatial-svg-label") || [])];
+          const clipped = labels.filter(label => {
+            const r = label.getBoundingClientRect(), box = svg?.getBoundingClientRect();
+            return !box || r.left < box.left - 1 || r.right > box.right + 1 ||
+              r.top < box.top - 1 || r.bottom > box.bottom + 1;
+          }).map(label => label.textContent);
+          const overlaps = [];
+          for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
+            const a = labels[i].getBoundingClientRect(), b = labels[j].getBoundingClientRect();
+            if (a.left < b.right - 1 && a.right > b.left + 1 &&
+                a.top < b.bottom - 1 && a.bottom > b.top + 1) {
+              overlaps.push(labels[i].textContent + "/" + labels[j].textContent);
+            }
+          }
+          const ids = (svg?.getAttribute("aria-labelledby") || "").split(/\\s+/).filter(Boolean);
+          return {
+            id: card.dataset.diagramId,
+            strategy: card.dataset.strategy,
+            nodes: labels.length,
+            expectedNodes: Number(card.dataset.expectedNodes),
+            edges: figure?.querySelectorAll("polyline.spatial-svg-edge").length || 0,
+            expectedEdges: Number(card.dataset.expectedEdges),
+            arrowheads: [...(figure?.querySelectorAll("polyline.spatial-svg-edge") || [])]
+              .filter(edge => edge.hasAttribute("marker-end")).length,
+            diagnostics: Number(figure?.dataset.spatialDiagnostics || 0),
+            accessible: Boolean(svg && ids.length === 2 && ids.every(id => document.getElementById(id))),
+            oracleLoaded: Boolean(card.querySelector("img")?.complete && card.querySelector("img")?.naturalWidth > 0),
+            clipped,
+            overlaps
+          };
+        }),
+        mathSampleCount: mathSamples.length,
+        katexCount: mathRoot.querySelectorAll(".katex").length,
+        katexErrors: [...mathRoot.querySelectorAll(".katex-error")].map(node => node.textContent),
+        horizontalOverflow: document.documentElement.scrollWidth > innerWidth
+      };
+    }, { entries: controlEngineeringVisualEntries, mathSamples: controlEngineeringMathSamples });
+    if (report.diagramCount !== 27) throw new Error(viewport.name + ": expected 27 rendered Control Engineering diagrams: " + JSON.stringify(report));
+    if (report.diagrams.some(item => item.strategy !== "spatial.schematic.preserve-declared-geometry" ||
+        item.nodes !== item.expectedNodes || item.edges !== item.expectedEdges ||
+        item.arrowheads !== item.expectedEdges || item.diagnostics !== 0 ||
+        !item.accessible || !item.oracleLoaded || item.clipped.length || item.overlaps.length)) {
+      throw new Error(viewport.name + ": Control Engineering diagram rendering/provenance failed: " + JSON.stringify(report.diagrams.filter(item =>
+        item.strategy !== "spatial.schematic.preserve-declared-geometry" || item.nodes !== item.expectedNodes ||
+        item.edges !== item.expectedEdges || item.arrowheads !== item.expectedEdges || item.diagnostics !== 0 ||
+        !item.accessible || !item.oracleLoaded || item.clipped.length || item.overlaps.length)));
+    }
+    if (report.mathSampleCount === 0 || report.katexCount === 0 || report.katexErrors.length) {
+      throw new Error(viewport.name + ": Control Engineering TeX rendering failed: " + JSON.stringify({
+        mathSampleCount: report.mathSampleCount, katexCount: report.katexCount, katexErrors: report.katexErrors
+      }));
+    }
+    if (report.horizontalOverflow || errors.length) {
+      throw new Error(viewport.name + ": Control Engineering visual page overflow/browser errors: " + JSON.stringify({ overflow: report.horizontalOverflow, errors }));
+    }
+    await page.screenshot({ path: "artifacts/control-engineering-mcq-" + viewport.name + ".png", fullPage: true });
+    console.log(JSON.stringify({ controlEngineeringMcqViewport: viewport.name, ...report }));
     await page.close();
   }
 
