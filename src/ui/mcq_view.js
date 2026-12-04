@@ -74,6 +74,28 @@ export function getCurrentMcqSetId() {
   return activeSets[0]?.id || null;
 }
 
+function createMcqBreadcrumbs(labels) {
+  const nav = document.createElement("nav");
+  nav.className = "primer-breadcrumbs";
+  nav.setAttribute("aria-label", "Breadcrumb");
+  const list = document.createElement("ol");
+  labels.forEach((label, index) => {
+    const item = document.createElement("li");
+    if (index === labels.length - 1) {
+      item.textContent = label;
+      item.setAttribute("aria-current", "page");
+    } else {
+      const link = document.createElement("a");
+      link.href = index === 0 ? "#view-study" : "#view-mcq";
+      link.textContent = label;
+      item.appendChild(link);
+    }
+    list.appendChild(item);
+  });
+  nav.appendChild(list);
+  return nav;
+}
+
 function typeset(el) {
   if (typeof window !== "undefined" && typeof window.renderMathInElement === "function" && el) {
     window.renderMathInElement(el, {
@@ -417,6 +439,7 @@ function renderMcqShell() {
   container.className = "article-container mcq-container";
 
   if (phase === "active") {
+    container.appendChild(createMcqBreadcrumbs(["Study", "Multiple choice"]));
     container.appendChild(renderActiveToolbar());
   }
 
