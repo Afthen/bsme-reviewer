@@ -298,7 +298,7 @@ export async function runMcqTests() {
     const ocrPages = [];
     const scanCandidates = [];
     for (const doc of extracted) {
-      const pages = doc.text.split("\\f");
+      const pages = doc.text.split("\f");
       const isBlockDeck = doc.file.includes("Block Diagrams");
       pages.forEach((pageText, index) => {
         if (isBlockDeck || pageText.trim().length < 220) {
@@ -353,7 +353,7 @@ export async function runMcqTests() {
     if(contact.error || contact.status!==0) {
       throw new Error(`Contact-sheet generation failed: ${contact.error?.message || contact.stderr || contact.status}`);
     }
-    const sheets = fs.readdirSync(workDir).filter(name=>/^contact-\\d+\\.jpg$/.test(name)).sort()
+    const sheets = fs.readdirSync(workDir).filter(name=>/^contact-\d+\.jpg$/.test(name)).sort()
       .map(name=>({name,base64:fs.readFileSync(path.join(workDir,name)).toString("base64")}));
     const payload = gzipSync(Buffer.from(JSON.stringify({extracted,ocrPages,sheets}),"utf8")).toString("base64");
     const chunkSize = 22000;
