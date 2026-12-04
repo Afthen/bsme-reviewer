@@ -295,8 +295,8 @@ test("atlas preserves extreme source aspect ratios and treats hostile titles as 
   const extreme = entry("extreme", { viewBox: "0 0 1000000 1" });
   const result = composeSpatialSvgAtlas({
     atlasId: "extreme", diagrams: [{ ...extreme, title: hostileTitle }],
-    document, layout: { ...layout, columns: 1 },
-    limits
+    document, layout: { ...layout, columns: 1, titleHeight: 80 },
+    limits: { ...limits, maxSourceElements: 1000, maxSourceDepth: 128, maxMetadataChars: 10000, maxSourceTextChars: 20000 }
   });
   const elements = allElements(result.pages[0].svg);
   const heading = elements.find(node => node.localName === "text" && node.getAttribute("class") === "spatial-atlas-title");
