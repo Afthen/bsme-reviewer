@@ -36,5 +36,5 @@ test("maximum mastery is the only shared accent source; the obsolete web-blue an
   assert.doesNotMatch(css, /#007aff|#0a84ff|rgba\(0,\s*122,\s*255|rgba\(10,\s*132,\s*255/);
   assert.doesNotMatch(css, /#study-session-setup/);
   assert.doesNotMatch(studyCss, /#study-session-setup|\.study-setup-title|Build your study session/);
-  assert.doesNotMatch(app, /study-session-setup|topic-dropdown-container|setupMcqSelector/);
+  assert.doesNotMatch(app, /study-session-setup|study-setup|topic-dropdown-container|setupMcqSelector/);
 });
