@@ -1,14 +1,14 @@
 # Spatial Models
 
-The next-generation recursive composition contract is specified separately in [Spatial Composition](spatial-composition.md). It is a renderer-independent Phase 1 prototype and does not replace the current production 2D model described below.
+The repository has two explicit production paths: the physical-coordinate model described below for adapters not yet migrated, and the recursive composition → domain projection → capability-selected layout → SVG renderer path described in [Spatial Composition](spatial-composition.md) and [Spatial Domain Semantics](spatial-domain-semantics.md). The recursive path is production for migrated process/schematic views and selected physical adapters; remaining legacy consumers are tracked in [#280](https://github.com/Afthen/bsme-reviewer/issues/280). New diagram families must use the recursive path. No silent fallback or parallel hand-authored SVG source is permitted.
 
 ## Purpose
 
-Engineering diagrams must communicate the same physical relationships as the generated problem. The diagram is a projection of the physical state, not an independent illustration.
+Engineering diagrams must communicate the same relationships as the generated problem. A physical diagram is a projection of physical state; a schematic is a projection of domain topology and declared presentation geometry. Neither is an independent illustration.
 
-The source of truth is a high-level spatial model in engineering world coordinates. SVG is generated only at the final presentation boundary. Editing SVG strings to repair geometry is an architectural error; repair the model, constraints, projection, or label layout instead.
+Physical models use engineering world coordinates. Recursive schematic models use typed component composition and an explicit diagram frame. In both paths, SVG is generated only at the final presentation boundary. Editing SVG strings to repair geometry is an architectural error; repair the model, constraints, projection, layout strategy, or label placement instead.
 
-## Model contract
+## Physical model contract
 
 A spatial model declares:
 
