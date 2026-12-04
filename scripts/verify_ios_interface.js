@@ -57,7 +57,7 @@ async function closeSidebar(page) {
   await page.waitForTimeout(250);
 }
 
-async function createPage(viewport, theme = "light") {
+async function createPage(viewport, theme = "light", activityTypes = []) {
   const context = await browser.newContext({
     viewport: viewport.isMobile ? { width: 390, height: 844 } : { width: 1440, height: 960 },
     ...(viewport.isMobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {})
@@ -65,12 +65,13 @@ async function createPage(viewport, theme = "light") {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.stack || error.message));
-  await page.addInitScript(({ topic, bank, themeMode }) => {
+  await page.addInitScript(({ topic, bank, themeMode, activityTypes }) => {
     localStorage.clear();
     localStorage.setItem("bsme.selectedTopicIds", JSON.stringify([topic]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
     localStorage.setItem("bsme.themeMode", themeMode);
-  }, { topic: topicId, bank: mcqBankId, themeMode: theme });
+    localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(activityTypes));
+  }, { topic: topicId, bank: mcqBankId, themeMode: theme, activityTypes });
   await page.goto(url, { waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
   await openSidebar(page);
@@ -86,6 +87,12 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       document.querySelector("#view-mcq .mcq-container") ||
       document.querySelector(".equation-selection-activity") ||
       document.querySelector(".unit-conversion-activity");
+    const themeButton = document.getElementById("theme-toggle");
+    const sidebar = document.getElementById("sidebar-drawer");
+    const modeGroup = document.querySelector("#study-activity-selector .study-topic-tags");
+    const modeRows = [...document.querySelectorAll("#study-activity-selector .study-topic-tag")];
+    const selectedRows = modeRows.filter(row => row.getAttribute("aria-pressed") === "true");
+    const selectedRow = selectedRows[0];
     return {
       theme: document.documentElement.dataset.theme,
       masteryAccent: root.getPropertyValue("--mastery-accent").trim(),
@@ -93,6 +100,19 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       background: body.backgroundColor,
       headerMaterial: header.backdropFilter || header.webkitBackdropFilter,
       cardRadius: card ? getComputedStyle(card).borderRadius : null,
+      themeToggleFontSize: themeButton ? getComputedStyle(themeButton).fontSize : null,
+      themeToggleGlyph: themeButton ? getComputedStyle(themeButton, "::before").content : null,
+      modeRowCount: modeRows.length,
+      modeGroupDirection: modeGroup ? getComputedStyle(modeGroup).flexDirection : null,
+      modeRowMinHeights: modeRows.map(row => Number.parseFloat(getComputedStyle(row).minHeight) || 0),
+      modeSwitchCount: modeRows.filter(row => row.getAttribute("role") === "switch").length,
+      selectedModeCount: selectedRows.length,
+      selectedModeCheckmark: selectedRow ? getComputedStyle(selectedRow, "::after").content : null,
+      hasLegacySessionBuilder: Boolean(document.querySelector("#study-session-setup, .study-session-setup, .study-setup-title, .study-rounds-select")) ||
+        document.body.textContent.includes("Build your study session"),
+      sidebarPosition: sidebar ? getComputedStyle(sidebar).position : null,
+      sidebarWidth: sidebar ? Number.parseFloat(getComputedStyle(sidebar).width) : 0,
+      viewportWidth: window.innerWidth,
       horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
     };
   });
@@ -102,13 +122,36 @@ async function assertPlatformStyles(page, viewport, label, errors) {
   if (result.theme !== label.split("-").at(-1)) {
     throw new Error(`${label}: expected theme ${label.split("-").at(-1)}, got ${result.theme}`);
   }
+  if (result.themeToggleFontSize !== "0px" || !String(result.themeToggleGlyph).includes("◐")) {
+    throw new Error(`${label}: theme toolbar utility is not icon-only: ${JSON.stringify(result)}`);
+  }
+  if (result.modeRowCount < 1 || result.modeGroupDirection !== "column" ||
+      result.modeRowMinHeights.some(height => height < 44) || result.modeSwitchCount !== 0) {
+    throw new Error(`${label}: Study Modes do not match the grouped multi-select row contract: ${JSON.stringify(result)}`);
+  }
+  if (result.hasLegacySessionBuilder) {
+    throw new Error(`${label}: obsolete session-builder UI is still present.`);
+  }
+  if (label.startsWith("sidebar-") && result.selectedModeCount !== 1) {
+    throw new Error(`${label}: the reference state must retain one independently selected mode: ${JSON.stringify(result)}`);
+  }
+  if (label.startsWith("sidebar-") && !String(result.selectedModeCheckmark).includes("✓")) {
+    throw new Error(`${label}: selected Study Mode has no trailing checkmark: ${JSON.stringify(result)}`);
+  }
+  if (label.startsWith("sidebar-mobile") &&
+      (result.sidebarPosition !== "fixed" || result.sidebarWidth < result.viewportWidth - 1)) {
+    throw new Error(`${label}: iPhone curriculum navigation is not full-screen: ${JSON.stringify(result)}`);
+  }
+  if (label.startsWith("sidebar-desktop") && result.sidebarWidth < 300) {
+    throw new Error(`${label}: iPad split-view sidebar width is too narrow: ${JSON.stringify(result)}`);
+  }
   if (result.horizontalOverflow) throw new Error(`${label}: page has horizontal overflow.`);
   if (errors.length) throw new Error(`${label}: browser errors ${errors.join("; ")}`);
   return { viewport: viewport.name, ...result };
 }
 
 async function capture(viewport, scenario, theme = "light") {
-  const { context, page, errors } = await createPage(viewport, theme);
+  const { context, page, errors } = await createPage(viewport, theme, scenario === "sidebar" ? ["problem"] : []);
   try {
     if (scenario === "sidebar") {
       await page.waitForTimeout(250);
