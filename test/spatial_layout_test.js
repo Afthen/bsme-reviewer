@@ -171,8 +171,8 @@ test("rejects ambiguous strategy selection unless the caller identifies one", ()
 });
 
 test("requires strategies to explicitly declare the layout operation", () => {
-  const strategy = createHierarchicalDagStrategy();
-  strategy.capabilities.operations = ["project"];
+  const base = createHierarchicalDagStrategy();
+  const strategy = { ...base, capabilities: { ...base.capabilities, operations: ["project"] } };
   expectCode(() => resolveSpatialLayout(schematicProjection(), { strategies: [strategy] }),
     "invalid-capabilities");
 });
