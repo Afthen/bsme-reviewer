@@ -323,17 +323,22 @@ export function composeSpatialSvgAtlas({ atlasId, diagrams, document: documentRe
   }
   const normalizedLimits = {
     maxEntriesPerPage: limits.maxEntriesPerPage,
+    maxTotalEntries: limits.maxTotalEntries,
     maxDimension: requirePositive(limits.maxDimension, "limits.maxDimension"),
     maxArea: requirePositive(limits.maxArea, "limits.maxArea"),
     maxSourceElements: limits.maxSourceElements,
+    maxTotalSourceElements: limits.maxTotalSourceElements,
     maxSourceDepth: limits.maxSourceDepth,
     maxMetadataChars: limits.maxMetadataChars,
     maxSourceTextChars: limits.maxSourceTextChars
   };
-  for (const key of ["maxEntriesPerPage", "maxSourceElements", "maxSourceDepth", "maxMetadataChars", "maxSourceTextChars"]) {
+  for (const key of ["maxEntriesPerPage", "maxTotalEntries", "maxSourceElements", "maxTotalSourceElements", "maxSourceDepth", "maxMetadataChars", "maxSourceTextChars"]) {
     if (!Number.isInteger(normalizedLimits[key]) || normalizedLimits[key] < 1) {
       fail("invalid-budget", `limits.${key}`, `${key} must be a positive integer`);
     }
+  }
+  if (diagrams.length > normalizedLimits.maxTotalEntries) {
+    fail("total-entry-budget-exceeded", "diagrams", `Diagram count exceeds maxTotalEntries [${normalizedLimits.maxTotalEntries}]`);
   }
   const capacity = atlasCapacity(normalizedLayout, normalizedLimits);
   const seen = new Set();
@@ -354,6 +359,7 @@ export function composeSpatialSvgAtlas({ atlasId, diagrams, document: documentRe
   }).sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 
   const pages = [];
+  let totalSourceElements = 0;
   for (let offset = 0; offset < prepared.length; offset += capacity.entriesPerPage) {
     const entries = prepared.slice(offset, offset + capacity.entriesPerPage);
     const rows = Math.ceil(entries.length / capacity.columns);
@@ -419,6 +425,10 @@ export function composeSpatialSvgAtlas({ atlasId, diagrams, document: documentRe
       }
       const prefix = `${pagePrefix}diagram-${encodeId(entry.id)}-`;
       const validated = validateAndNamespace(entry.svg, prefix, `diagrams[${entry.id}].svg`, normalizedLimits);
+      totalSourceElements += validated.elementCount;
+      if (totalSourceElements > normalizedLimits.maxTotalSourceElements) {
+        fail("total-source-element-budget-exceeded", "diagrams", `Combined source elements exceed maxTotalSourceElements [${normalizedLimits.maxTotalSourceElements}]`);
+      }
       const viewport = validated.clone;
       viewport.setAttribute("x", String(x + normalizedLayout.padding / 2));
       viewport.setAttribute("y", String(y + normalizedLayout.titleHeight));
@@ -464,6 +474,7 @@ export function composeSpatialSvgAtlas({ atlasId, diagrams, document: documentRe
       schemaVersion: 1,
       atlasId,
       totalEntries: prepared.length,
+      totalSourceElements,
       pageCount: pages.length,
       layout: normalizedLayout,
       limits: normalizedLimits,

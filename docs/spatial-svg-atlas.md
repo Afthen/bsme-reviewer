@@ -77,9 +77,11 @@ const { manifest, pages } = composeSpatialSvgAtlas({
   },
   limits: {
     maxEntriesPerPage: 8,
+    maxTotalEntries: 128,
     maxDimension: 2400,
     maxArea: 4000000,
     maxSourceElements: 20000,
+    maxTotalSourceElements: 100000,
     maxSourceDepth: 256,
     maxMetadataChars: 50000,
     maxSourceTextChars: 200000
@@ -89,7 +91,7 @@ const { manifest, pages } = composeSpatialSvgAtlas({
 for (const page of pages) document.body.append(page.svg);
 ```
 
-The caller supplies explicit layout and resource budgets. The compositor partitions pages rather than silently truncating entries. An impossible one-cell budget is a stable error.
+The caller supplies explicit layout and resource budgets for page dimensions/area, entries per page and in total, source elements per diagram and in total, nesting depth, metadata, and text. The compositor partitions pages rather than silently truncating entries. An impossible one-cell budget is a stable error.
 
 ## 3. Source SVG contract
 

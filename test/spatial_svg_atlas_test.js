@@ -91,9 +91,11 @@ const layout = {
 };
 const limits = {
   maxEntriesPerPage: 2,
+  maxTotalEntries: 100,
   maxDimension: 1000,
   maxArea: 300000,
   maxSourceElements: 1000,
+  maxTotalSourceElements: 100000,
   maxSourceDepth: 128,
   maxMetadataChars: 10000,
   maxSourceTextChars: 20000
@@ -325,4 +327,21 @@ test("atlas rejects unscoped stylesheet dependencies and root visual styles it w
   assert.throws(() => composeSpatialSvgAtlas({
     atlasId: "root-style", diagrams: [rootVisualStyle], document, layout, limits
   }), error => error.code === "unsupported-root-style");
+});
+
+
+test("atlas enforces total entry and aggregate source-element budgets", () => {
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "too-many",
+    diagrams: [entry("a"), entry("b"), entry("c")],
+    document, layout,
+    limits: { ...limits, maxTotalEntries: 2 }
+  }), error => error.code === "total-entry-budget-exceeded");
+
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "too-many-elements",
+    diagrams: [entry("a"), entry("b")],
+    document, layout,
+    limits: { ...limits, maxTotalSourceElements: 10 }
+  }), error => error.code === "total-source-element-budget-exceeded");
 });
