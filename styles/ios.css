@@ -375,17 +375,6 @@ input[type="range"] { accent-color: var(--ios-blue); }
 .subject-header:hover, .category-header:hover, .topic-item:hover {
   background: var(--ios-fill-tertiary);
 }
-#topic-dropdown-menu .topic-leaf.checked {
-  background: var(--ios-accent, var(--accent-surface));
-  color: var(--ios-blue);
-  border-left-color: var(--ios-blue);
-}
-#topic-dropdown-menu input[type="checkbox"].topic-checkbox,
-#topic-dropdown-menu input[type="checkbox"].group-checkbox {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--ios-blue);
-}
 
 /* Grouped cards and content surfaces across all learning engines. */
 .article-container { max-width: 860px; gap: 22px; }
@@ -461,12 +450,6 @@ input[type="range"] { accent-color: var(--ios-blue); }
   border-color: var(--ios-blue);
   background: var(--ios-accent, var(--accent-surface));
   color: var(--ios-blue);
-}
-#study-session-setup {
-  padding: 12px;
-  border-color: var(--ios-separator);
-  border-radius: 13px;
-  background: var(--ios-surface);
 }
 .study-preset-card {
   min-height: 90px;
