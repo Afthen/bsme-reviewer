@@ -1250,7 +1250,8 @@
       "explanation": "The diagram marks the fluid outlet temperature as the desired controlled value.",
       "sourcePage": [
         29,
-        30
+        30,
+        31
       ],
       "image": {
         "src": "./assets/heat-exchanger-feedback.svg",
@@ -1304,7 +1305,8 @@
       "answer": "Steam leaving the heat exchanger",
       "explanation": "The steam-out stream is marked as uncontrolled in the diagram.",
       "sourcePage": [
-        30
+        30,
+        31
       ],
       "image": {
         "src": "./assets/heat-exchanger-feedback.svg",
@@ -1565,7 +1567,8 @@
       "answer": "To communicate between the devices",
       "explanation": "The source says these devices use signals to communicate.",
       "sourcePage": [
-        38
+        38,
+        40
       ],
       "image": {
         "src": "./assets/process-control-loop.svg",
