@@ -37,6 +37,7 @@ import { loadStudyActivityTypes, saveStudyActivityTypes } from "./src/core/study
 import { generateUnitConversionExercise } from "./src/core/unit_conversion_activity.js";
 import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
 import { initializeThemeController } from "./src/ui/theme_controller.js";
+import { hydrateOcticons } from "./src/ui/octicons.js";
 import {
   initTopicMasteryTree, updateTopicMasteryTree
 } from "./src/ui/topic_mastery_tree.js";
