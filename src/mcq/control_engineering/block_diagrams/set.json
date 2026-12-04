@@ -219,9 +219,9 @@
       "id": 8,
       "q": "For the standard negative-feedback canonical system shown in the source, what is the closed-loop transfer function?",
       "options": [
-        "$\\\\frac{G(s)}{1+G(s)H(s)}$",
-        "$\\\\frac{G(s)}{1-G(s)H(s)}$",
-        "$\\\\frac{H(s)}{1+G(s)}$",
+        "$\\frac{G(s)}{1+G(s)H(s)}$",
+        "$\\frac{G(s)}{1-G(s)H(s)}$",
+        "$\\frac{H(s)}{1+G(s)}$",
         "$G(s)H(s)$"
       ],
       "answer": "$\\\\frac{G(s)}{1+G(s)H(s)}$",
@@ -240,9 +240,9 @@
       "id": 9,
       "q": "For the standard negative-feedback canonical system, what is the error ratio $E(s)/R(s)$?",
       "options": [
-        "$\\\\frac{1}{1+G(s)H(s)}$",
-        "$\\\\frac{G(s)}{1+G(s)H(s)}$",
-        "$\\\\frac{G(s)H(s)}{1+G(s)H(s)}$",
+        "$\\frac{1}{1+G(s)H(s)}$",
+        "$\\frac{G(s)}{1+G(s)H(s)}$",
+        "$\\frac{G(s)H(s)}{1+G(s)H(s)}$",
         "$1+G(s)H(s)$"
       ],
       "answer": "$\\\\frac{1}{1+G(s)H(s)}$",
@@ -260,9 +260,9 @@
       "id": 10,
       "q": "For the standard negative-feedback canonical system, what is the primary feedback ratio $B(s)/R(s)$?",
       "options": [
-        "$\\\\frac{G(s)H(s)}{1+G(s)H(s)}$",
-        "$\\\\frac{1}{1+G(s)H(s)}$",
-        "$\\\\frac{G(s)}{1+G(s)H(s)}$",
+        "$\\frac{G(s)H(s)}{1+G(s)H(s)}$",
+        "$\\frac{1}{1+G(s)H(s)}$",
+        "$\\frac{G(s)}{1+G(s)H(s)}$",
         "$G(s)+H(s)$"
       ],
       "answer": "$\\\\frac{G(s)H(s)}{1+G(s)H(s)}$",
@@ -525,8 +525,8 @@
       "id": 24,
       "q": "What is the equivalent transfer function for a standard negative-feedback loop with forward path $G$ and feedback path $H$?",
       "options": [
-        "$\\\\frac{G}{1+GH}$",
-        "$\\\\frac{G}{1-GH}$",
+        "$\\frac{G}{1+GH}$",
+        "$\\frac{G}{1-GH}$",
         "$G+H$",
         "$GH$"
       ],
@@ -544,8 +544,8 @@
       "id": 25,
       "q": "What is the equivalent transfer function for a standard negative-feedback loop with unity feedback?",
       "options": [
-        "$\\\\frac{G}{1+G}$",
-        "$\\\\frac{G}{1-G}$",
+        "$\\frac{G}{1+G}$",
+        "$\\frac{G}{1-G}$",
         "$1+G$",
         "$G^2$"
       ],
@@ -690,8 +690,8 @@
       "id": 34,
       "q": "What is the closed-loop transfer function for the canonical form when the feedback transfer function is unity?",
       "options": [
-        "$\\\\frac{G(s)}{1+G(s)}$",
-        "$\\\\frac{1}{1+G(s)}$",
+        "$\\frac{G(s)}{1+G(s)}$",
+        "$\\frac{1}{1+G(s)}$",
         "$G(s)+1$",
         "$G(s)$"
       ],
@@ -751,10 +751,10 @@
       "id": 37,
       "q": "In the source's second block-diagram example, which expression defines $x_2$?",
       "options": [
-        "$x_2=a_1\\\\frac{dx_1}{dt}+\\\\frac{1}{b}\\\\int x_1\\\\,dt$",
-        "$x_2=a_1x_1+b\\\\frac{dx_1}{dt}$",
-        "$x_2=\\\\frac{d^2x_1}{dt^2}-bx_1$",
-        "$x_2=a_1\\\\frac{d^2x_1}{dt^2}+b\\\\int x_1\\\\,dt$"
+        "$x_2=a_1\\frac{dx_1}{dt}+\\frac{1}{b}\\int x_1\\\\,dt$",
+        "$x_2=a_1x_1+b\\frac{dx_1}{dt}$",
+        "$x_2=\\frac{d^2x_1}{dt^2}-bx_1$",
+        "$x_2=a_1\\frac{d^2x_1}{dt^2}+b\\int x_1\\\\,dt$"
       ],
       "answer": "$x_2=a_1\\\\frac{dx_1}{dt}+\\\\frac{1}{b}\\\\int x_1\\\\,dt$",
       "explanation": "The page-5 example writes x2 as the sum of a1 times the derivative of x1 and 1/b times the integral of x1.",
@@ -789,10 +789,10 @@
       "id": 39,
       "q": "In Activity 5, what is the forward-path transfer function from the second summing point to output $C$?",
       "options": [
-        "$\\\\frac{K}{s+1}$",
+        "$\\frac{K}{s+1}$",
         "$K(s+1)$",
-        "$\\\\frac{1}{K(s+1)}$",
-        "$\\\\frac{K}{s}$"
+        "$\\frac{1}{K(s+1)}$",
+        "$\\frac{K}{s}$"
       ],
       "answer": "$\\\\frac{K}{s+1}$",
       "explanation": "Following the forward path from the second summing point to C passes through K and then 1/(s+1). Cascade-connected blocks multiply, giving K/(s+1).",
