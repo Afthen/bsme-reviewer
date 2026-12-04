@@ -19,7 +19,7 @@ This file contains **repository operating rules only**: where work belongs, how 
 | Open PR inventory and exact-head review evidence | [Issue #149 — Product PR Portfolio](https://github.com/Afthen/bsme-reviewer/issues/149) |
 | Requirements, decisions, progress, blockers, and task-specific evidence | The relevant task/workstream issue and PR |
 
-Do not create competing project-context files, duplicate issue indexes, or copy volatile operating state into this file. Issue #145 owns the current operating procedures and live index; consult it rather than relying on a stale copy here.
+Do not create competing project-context files, duplicate issue indexes, or copy volatile operating state into this file. Issue #145 owns the live issue index, volatile status, and current execution coordination. This file owns stable repository workflow; consult #145 for current task sequencing and status.
 
 ## Product documentation map
 
@@ -42,26 +42,45 @@ Read the owning product contract before changing the corresponding subsystem.
 
 If a product rule is missing from its owning specification, update that specification as part of the product change. Do not add the missing domain rule to this repository workflow file.
 
+## Product development workflow
+
+- The production application at the GitHub Pages root is the primary delivery target: https://afthen.github.io/bsme-reviewer/. The `dev` branch and `/previews/dev/` are secondary inspection surfaces, not substitutes for production delivery.
+- Before implementation, inspect the exact current `main` SHA, the product README, the owning product documentation, the relevant source call path, and direct tests. Diagnose the violated invariant and root cause before changing code.
+- State the scope, affected responsibilities/interfaces, acceptance conditions, and regression strategy before implementation. Use a focused branch based on the exact inspected `main` SHA.
+- Make the smallest coherent change at the correct architectural boundary. Preserve unrelated work. Use expected-SHA/HEAD checks for writes; if upstream state moves unexpectedly, stop and reconcile rather than overwrite or force-push.
+- During iteration, run the narrowest relevant tests and add regression coverage for the root cause. Test invalid states that must be rejected and unusual valid states that must remain accepted.
+- Immediately before committing, re-read the current README, affected product references, and task requirements. Review the final diff against the original invariant and acceptance conditions.
+- Every product PR must pass `npm run audit` and all required checks on its exact final head before integration. Any later commit invalidates earlier exact-head evidence. Use the full required browser/visual checks for affected interfaces.
+- Integrate only when dependency order, exact tested head, required review, and the applicable explicit approval are satisfied. Refresh source and target refs immediately before integration, then re-check dependent/stacked PRs.
+- A feature is not live merely because it is merged. Confirm the successful Pages deployment for the merged `main` SHA before reporting production delivery.
+- Keep preview learner storage namespaced away from production learner data.
+
 ## Repository boundaries
 
 - Product source, tests, product documentation, executable CI, and production deployment are maintained on `main`.
 - `ai/operating-system` is a separate control-plane branch containing only its designated entry-point/dashboard material. Never integrate it into product `main`.
-- Product changes start from the exact inspected `main` commit and use a focused feature or maintenance branch.
-- Preserve unrelated branch work. Reconcile concurrent movement using the current refs and expected-SHA protections; do not overwrite or force-push unreviewed work.
-- Deliver product changes through a pull request targeting `main`. Verify the exact final PR head; any later commit invalidates evidence gathered against an earlier head.
 - Do not merge, push to `main`, modify protected governance/workflow files, or deploy except under the explicit approval requirements in `CORE_RULES.md` and the current operating contract in issue #145.
 
 ## Runtime and verification
 
-- Supported development/CI baseline: Node.js 22.16.0, pinned by `.nvmrc`; package engine requirements are `>=22.16.0`.
-- `npm test` runs the canonical test pipeline.
-- `npm run audit` is the full repository verification gate required on each product PR's exact head before integration.
-- Use focused tests while iterating; use the full audit and all applicable required CI checks at the phase/PR boundary. Do not weaken checks or substitute a partial suite for the required gate.
-- `npm run gen:registry` regenerates the topic registry from its source inputs.
-- `npm run clean:mcqs` runs the repository MCQ-bank sanitation step; the canonical test pipeline also performs its required preparation.
-- For browser-facing changes, use the real application with Playwright/Chromium. Exercise actual controls and state transitions, including relevant persistence/recovery paths.
-- For visual changes, inspect rendered application output at desktop and mobile viewports, including narrow mobile where affected. Check geometry, text, clipping, overflow, and interaction states; fixture-only DOM tests or source inspection are not visual acceptance.
-- Use the domain-specific independent oracles, adversarial cases, and visual acceptance criteria in the owning product documentation. A generic passing test suite is not evidence of physical validity or safety.
+- **Replaceable toolchain baseline:** Node.js 22.16.0 is pinned by `.nvmrc`; `package.json` and `package-lock.json` require `>=22.16.0`. Treat this as current tooling configuration, not a permanent architectural invariant.
+- `npm test` runs the canonical test pipeline; `npm run audit` is the full repository verification gate required on each product PR's exact head.
+- Use focused tests during iteration. Common commands include `node --test test/<focused_test>.js`; run the full audit and all applicable required CI checks at the phase/PR boundary.
+- `npm run gen:registry` regenerates the topic registry from source inputs. Edit topic leaves or MCQ sets, then regenerate; never hand-maintain generated indexes.
+- `npm run clean:mcqs` runs the MCQ-bank sanitation step; the canonical test pipeline also performs its required preparation.
+- For browser-facing changes, use the real application with Playwright/Chromium. Exercise actual controls and state transitions, including refresh/recovery and relevant desktop/mobile viewports. Fixture-only DOM tests or screenshots are not visual acceptance.
+- For visual changes, inspect rendered application output at desktop and mobile viewports, including narrow mobile where affected. Check geometry, text, clipping, overflow, and interaction states.
+- For physical generation, validate the complete physical state: construct canonical values, select display units, neatify only within feasible domains and coupled constraints, recompute dependent values, and validate the final state. Use an independent domain-law oracle and SI, US, and mixed-unit cases where applicable.
+- Apply adversarial verification to relevant boundaries: zero/near-zero, sign changes, extremes, precision, malformed/missing/duplicate/contradictory data, alternate paths, stale state, interrupted operations, and recovery. Preserve every discovered counterexample as a regression. Never weaken a test to obtain a green result.
+- Static inspection is not test execution. Do not claim a test, browser check, visual inspection, physical validation, or deployment unless exact evidence was observed.
+
+## Performance measurement
+
+- Profile before optimizing. Correctness tests and coverage must remain intact.
+- Compare only like-for-like runs: same commit context, Node/browser version, runner/device class, topic/data volume, viewport, CPU/network throttling, warmup, and repetition count.
+- Report median and p95, preserve raw JSON/artifacts, and record the environment and configuration. CPU benchmarks do not measure browser rendering, layout, paint, animation, or mobile frame pacing.
+- For browser profiling, measure cold load and representative interactions with repeated runs on desktop and mobile; inspect long tasks, scripting, layout, paint, and dropped frames. Device emulation is not a substitute for real-device confirmation.
+- Respect reduced-motion settings. Performance improvements must not weaken functional, mathematical, accessibility, or unit invariants.
 
 ## Documentation maintenance
 
@@ -70,6 +89,18 @@ If a product rule is missing from its owning specification, update that specific
 - Keep this file limited to repository workflow and local verification/delivery conventions.
 - Keep current plans, task chronology, operating decisions, and verification evidence in the canonical GitHub issues and PRs.
 - When a product contract changes, update its owning documentation with the implementation and tests. Re-read the changed documentation and inspect the final diff before opening the PR.
+
+## Topic authoring
+
+- Topic source folders define curriculum taxonomy. A topic leaf owns its variable schema, canonical equation inventory, and independent ground-truth generator. Do not add subject/category barrel files or manually maintain generated manifests.
+- A declared `categoryPath` must match the actual directory hierarchy. Shared equations retain one canonical identity; taxonomy metadata belongs to the topic manifest, not equation objects.
+- Include solver-capable and derivation-only equations in the canonical inventory. Let the shared graph engine discover reachable targets; do not hardcode givens, starting points, or goal lists.
+- Keep incompatible physical assumptions or operating regimes in separate topic leaves. One generated physical system must satisfy all solver-capable equations in its connected state.
+- Generate ground truth independently of the solver. Construct canonical physical values first; project display units only at representation boundaries. Select display units after raw physical values exist, constrain sampled/rounded givens to physical domains and coupled constraints, recompute dependent values, and validate the final state.
+- Declare physical domains and cross-variable constraints in schema/equation metadata at the canonical unit boundary. Do not impose blanket positivity on quantities whose sign is physically meaningful. Validate source states, rounded givens, and solved outputs.
+- Source engineering constants, table values, and coefficients. Keep reference-only coefficients separate from governing equations unless a sourced, classified, validated model explicitly makes them governing relations.
+- Validate schema hygiene, equation coverage, solver reachability, independent numerical ground truth, physical domains, and SI/US/mixed-unit behavior. Add regression tests for every changed topic contract.
+- Read [Architecture](docs/architecture.md), [Units and Formulas](docs/units-and-formulas.md), and the relevant domain contract before changing a topic. Those documents remain authoritative for detailed product semantics.
 
 ## Repository-specific tooling
 
