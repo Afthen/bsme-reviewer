@@ -212,9 +212,10 @@ Minimum code families (domain packages may add namespaced codes without central 
 | `domain.unresolved-reference` | error | Semantic reference does not resolve |
 | `domain.unit-mismatch` | error | Incompatible declared units/dimensions |
 | `domain.quantity-kind-mismatch` | error | Same dimension but semantically incompatible quantity kinds |
-| `constraint.contradiction` | error | Hard constraints force incompatible values |
+| `constraint.contradiction` | error | A directly conflicting pair of assertions forces incompatible values |
+| `constraint.overconstrained` | error | The aggregate hard constraint system has no feasible solution |
 | `constraint.underdetermined` | error | Required degrees of freedom remain undetermined; outcome is `underdetermined` |
-| `constraint.overconstrained` | error | The hard constraint set has no feasible solution because its requirements conflict |
+
 | `constraint.redundant` | info | A consistent constraint is redundant; report only when the strategy can prove it |
 | `constraint.unsupported` | error | Requested constraint is outside strategy capability |
 | `solver.non-finite` | error | Operation produces NaN or infinity |
