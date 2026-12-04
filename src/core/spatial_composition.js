@@ -312,7 +312,7 @@ function validateDefinition(definition, definitions, path) {
     const childDefinition = definitions.get(instance.definitionId);
     if (!childDefinition) fail("unresolved-definition", `${instancePath}.definitionId`, `Definition [${instance.definitionId}] does not exist`);
     validateParameterBindings(component, childDefinition, instance.parameters ?? {}, `${instancePath}.parameters`);
-    const transform = validateTransform(instance.transform, definition.frame, childDefinition.frame, `${instancePath}.transform`);
+    const transform = validateTransform(instance.transform, component.frame, childDefinition.frame, `${instancePath}.transform`);
     instances.set(instance.id, { definition: childDefinition, transform });
   });
 
@@ -358,7 +358,7 @@ function validateDefinition(definition, definitions, path) {
   });
 
   for (const [instanceId, instance] of instances) {
-    for (const port of instance.component.ports) {
+    for (const port of instance.definition.ports) {
       const key = `${instanceId}/${port.id}`;
       if (exposedChildPorts.has(key)) continue; // Cardinality is checked by the parent that consumes the exposed interface.
       const count = connectionCounts.get(key) ?? 0;
