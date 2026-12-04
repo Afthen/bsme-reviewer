@@ -1,0 +1,1692 @@
+{
+  "id": "mcq_control_engineering_foundations_01",
+  "title": "Introduction to Control Engineering",
+  "subject": "Control Engineering",
+  "category": "Foundations & Process Control",
+  "source": {
+    "title": "8404686 - Introduction to Control Engineering",
+    "file": "control systems/8404686 - Introduction to Control Engineering.pdf",
+    "coverage": "PDF pages 2–19 and 21–46",
+    "note": "Question wording, definitions, examples, and classifications are grounded in the supplied source. Page 20 is an image-only comparison table and was used only where directly legible."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "What is the central purpose of control system engineering?",
+      "options": [
+        "Apply control theory to design systems with desired behavior",
+        "Replace all human operators with computers",
+        "Study only electrical circuits",
+        "Model only static mechanical structures"
+      ],
+      "answer": "Apply control theory to design systems with desired behavior",
+      "explanation": "The source defines the field around applying control theory to make system behavior controlled and desired.",
+      "sourcePage": [
+        2
+      ]
+    },
+    {
+      "id": 2,
+      "q": "Which description best matches the systems studied in control engineering?",
+      "options": [
+        "Dynamic systems involving human and technological interfaces",
+        "Only steady-state thermodynamic systems",
+        "Only isolated digital computers",
+        "Only manually operated mechanisms"
+      ],
+      "answer": "Dynamic systems involving human and technological interfaces",
+      "explanation": "The introductory definition emphasizes a wide range of dynamic systems and human/technical interfaces.",
+      "sourcePage": [
+        2
+      ]
+    },
+    {
+      "id": 3,
+      "q": "Which group of elements may be integrated in a control system?",
+      "options": [
+        "Mechanical, electrical, chemical, metallurgical, electronic, or pneumatic elements",
+        "Only mechanical and hydraulic elements",
+        "Only electrical and digital elements",
+        "Only chemical and metallurgical elements"
+      ],
+      "answer": "Mechanical, electrical, chemical, metallurgical, electronic, or pneumatic elements",
+      "explanation": "The source lists these disciplines as possible integrated system elements.",
+      "sourcePage": [
+        2
+      ]
+    },
+    {
+      "id": 4,
+      "q": "Which three performance characteristics are explicit focuses of control-system analysis and design?",
+      "options": [
+        "Speed of response, accuracy, and stability",
+        "Cost, appearance, and weight",
+        "Temperature, pressure, and flow",
+        "Power, torque, and displacement"
+      ],
+      "answer": "Speed of response, accuracy, and stability",
+      "explanation": "These are the three system-performance goals named in the introductory definition.",
+      "sourcePage": [
+        2
+      ]
+    },
+    {
+      "id": 5,
+      "q": "What is the stated first step when developing a control system?",
+      "options": [
+        "Set up a mathematical model of the system",
+        "Select the final control valve",
+        "Optimize the cost function",
+        "Perform the final stability test"
+      ],
+      "answer": "Set up a mathematical model of the system",
+      "explanation": "The source places mathematical modeling before analysis, design, testing, stability checks, and optimization.",
+      "sourcePage": [
+        2
+      ]
+    },
+    {
+      "id": 6,
+      "q": "In the six-problem framework of control engineering, what is the identification problem?",
+      "options": [
+        "Measure variables and convert the data for analysis",
+        "Choose the best design from alternatives",
+        "Describe a system using a mathematical model",
+        "Determine the response of an established model"
+      ],
+      "answer": "Measure variables and convert the data for analysis",
+      "explanation": "Identification concerns obtaining and preparing data from the variables being measured.",
+      "sourcePage": [
+        4
+      ]
+    },
+    {
+      "id": 7,
+      "q": "What is the representation problem in control engineering?",
+      "options": [
+        "Describe a system in analytical or mathematical form",
+        "Determine whether a system is stable",
+        "Measure variables for analysis",
+        "Choose the least-cost design"
+      ],
+      "answer": "Describe a system in analytical or mathematical form",
+      "explanation": "Representation converts the system into an analytical model.",
+      "sourcePage": [
+        4
+      ]
+    },
+    {
+      "id": 8,
+      "q": "Which problem determines the response of an already-developed system model?",
+      "options": [
+        "Solution problem",
+        "Identification problem",
+        "Design problem",
+        "Optimization problem"
+      ],
+      "answer": "Solution problem",
+      "explanation": "The solution problem asks for the response of the model.",
+      "sourcePage": [
+        4
+      ]
+    },
+    {
+      "id": 9,
+      "q": "Which control-engineering problem is concerned with qualitative analysis of a system?",
+      "options": [
+        "Stability problem",
+        "Representation problem",
+        "Identification problem",
+        "Optimization problem"
+      ],
+      "answer": "Stability problem",
+      "explanation": "The source defines stability as the general qualitative analysis of the system.",
+      "sourcePage": [
+        4
+      ]
+    },
+    {
+      "id": 10,
+      "q": "Modifying an existing system or developing a new one belongs to which problem?",
+      "options": [
+        "Design problem",
+        "Solution problem",
+        "Identification problem",
+        "Representation problem"
+      ],
+      "answer": "Design problem",
+      "explanation": "Design includes modification of an existing system or development of a new one.",
+      "sourcePage": [
+        4
+      ]
+    },
+    {
+      "id": 11,
+      "q": "Selecting the best design from a variety of alternatives is the:",
+      "options": [
+        "Optimization problem",
+        "Identification problem",
+        "Representation problem",
+        "Stability problem"
+      ],
+      "answer": "Optimization problem",
+      "explanation": "Optimization chooses the best option from several possible designs.",
+      "sourcePage": [
+        4
+      ]
+    },
+    {
+      "id": 12,
+      "q": "Which theory is associated with the conventional, electrically oriented approach described in the source?",
+      "options": [
+        "Complex-function theory",
+        "State-variable theory",
+        "Game theory",
+        "Fuzzy logic"
+      ],
+      "answer": "Complex-function theory",
+      "explanation": "The source characterizes the conventional approach as electrical-oriented and based on complex-function theory.",
+      "sourcePage": [
+        5
+      ]
+    },
+    {
+      "id": 13,
+      "q": "What does the conventional approach require to describe the system itself?",
+      "options": [
+        "A complete set of variables",
+        "Only the output variable",
+        "Only the eigenvalues",
+        "The minimum number of state variables"
+      ],
+      "answer": "A complete set of variables",
+      "explanation": "This requirement is stated in the comparison of conventional and modern approaches.",
+      "sourcePage": [
+        5
+      ]
+    },
+    {
+      "id": 14,
+      "q": "Which theory forms the basis of the modern approach in the source's conventional-versus-modern comparison?",
+      "options": [
+        "State-variable theory",
+        "Complex-function theory",
+        "Boolean algebra only",
+        "Fourier series theory"
+      ],
+      "answer": "State-variable theory",
+      "explanation": "The modern approach is described as mechanically oriented and based on state-variable theory.",
+      "sourcePage": [
+        5
+      ]
+    },
+    {
+      "id": 15,
+      "q": "What is the defining variable-selection feature of the modern approach?",
+      "options": [
+        "Use the minimum variables needed to describe the system state at an instant",
+        "Use every measurable variable in every case",
+        "Use only the manipulated variable",
+        "Use no internal system variables"
+      ],
+      "answer": "Use the minimum variables needed to describe the system state at an instant",
+      "explanation": "The modern approach uses the minimum complete set of state variables at a given instant.",
+      "sourcePage": [
+        5
+      ]
+    },
+    {
+      "id": 16,
+      "q": "Control engineering is described as applicable to which set of disciplines?",
+      "options": [
+        "Aeronautical, chemical, mechanical, environmental, civil, and electrical engineering",
+        "Only mechanical, civil, and structural engineering",
+        "Only chemical, metallurgical, and electrical engineering",
+        "Only aeronautical and aerospace engineering"
+      ],
+      "answer": "Aeronautical, chemical, mechanical, environmental, civil, and electrical engineering",
+      "explanation": "The source explicitly states that control engineering is not limited to one discipline.",
+      "sourcePage": [
+        6
+      ]
+    },
+    {
+      "id": 17,
+      "q": "What does MIMO stand for in modern control engineering?",
+      "options": [
+        "Multiple Input Multiple Output",
+        "Multiple Input Manual Operation",
+        "Measured Input Measured Output",
+        "Mechanical Input Mechanical Output"
+      ],
+      "answer": "Multiple Input Multiple Output",
+      "explanation": "MIMO is expanded in the source as Multiple Input Multiple Output.",
+      "sourcePage": [
+        7,
+        9
+      ]
+    },
+    {
+      "id": 18,
+      "q": "How does the modern-control approach handle higher-order differential equations, according to the source?",
+      "options": [
+        "Convert them into first-order differential equations",
+        "Convert them into algebraic equations only",
+        "Replace them with lookup tables",
+        "Ignore the internal state variables"
+      ],
+      "answer": "Convert them into first-order differential equations",
+      "explanation": "The modern approach converts higher-order equations to first-order form.",
+      "sourcePage": [
+        7,
+        9
+      ]
+    },
+    {
+      "id": 19,
+      "q": "Which method is named for solving the first-order form in the modern-control description?",
+      "options": [
+        "Vector method",
+        "Graphical nomograph method",
+        "Finite-element method",
+        "Trial-and-error method"
+      ],
+      "answer": "Vector method",
+      "explanation": "The first-order equations are described as being solved by a vector method.",
+      "sourcePage": [
+        7,
+        9
+      ]
+    },
+    {
+      "id": 20,
+      "q": "Which quantities are described as being represented by state variables?",
+      "options": [
+        "Input, output, and system variables",
+        "Only the setpoint and error",
+        "Only disturbances and noise",
+        "Only the controller output"
+      ],
+      "answer": "Input, output, and system variables",
+      "explanation": "The source states that state variables describe input, output, and system variables.",
+      "sourcePage": [
+        9
+      ]
+    },
+    {
+      "id": 21,
+      "q": "Which mathematical representation is used for classical control engineering in the source?",
+      "options": [
+        "Ordinary differential equations",
+        "Finite-state machines only",
+        "Boolean truth tables only",
+        "Partial differential equations only"
+      ],
+      "answer": "Ordinary differential equations",
+      "explanation": "Classical control systems are usually represented by ordinary differential equations.",
+      "sourcePage": [
+        9
+      ]
+    },
+    {
+      "id": 22,
+      "q": "Which set contains only transforms named for classical control analysis?",
+      "options": [
+        "Laplace, Fourier, and z transforms",
+        "Laplace, Walsh, and wavelet transforms",
+        "Fourier, wavelet, and zeta transforms",
+        "Z, Hilbert, and Mellin transforms"
+      ],
+      "answer": "Laplace, Fourier, and z transforms",
+      "explanation": "The source lists Laplace, Fourier, and z transforms as examples.",
+      "sourcePage": [
+        9
+      ]
+    },
+    {
+      "id": 23,
+      "q": "Classical control engineering is commonly used for which system type in the provided material?",
+      "options": [
+        "Single Input Single Output (SISO)",
+        "Multiple Input Multiple Output (MIMO) only",
+        "Multiple Output Single Input only",
+        "Systems with no defined input"
+      ],
+      "answer": "Single Input Single Output (SISO)",
+      "explanation": "The source says the classical method is commonly used in SISO systems.",
+      "sourcePage": [
+        9
+      ]
+    },
+    {
+      "id": 24,
+      "q": "Which system type is specifically associated with modern control engineering?",
+      "options": [
+        "Multiple Input Multiple Output (MIMO)",
+        "Single Input Single Output (SISO) only",
+        "Single input with no output",
+        "Open-loop systems only"
+      ],
+      "answer": "Multiple Input Multiple Output (MIMO)",
+      "explanation": "Modern control is applied to MIMO systems in the source.",
+      "sourcePage": [
+        7,
+        9
+      ]
+    },
+    {
+      "id": 25,
+      "q": "What does robust control examine when assessing system performance?",
+      "options": [
+        "Changes in performance when system parameters change",
+        "Only the controller's purchase price",
+        "Only the response to a constant setpoint",
+        "Only the number of system inputs"
+      ],
+      "answer": "Changes in performance when system parameters change",
+      "explanation": "The robust-control description explicitly considers changes in performance with parameter changes.",
+      "sourcePage": [
+        10
+      ]
+    },
+    {
+      "id": 26,
+      "q": "Which factors are considered in robust control to reduce system faults?",
+      "options": [
+        "Environmental effects, internal inaccuracies, noise, and disturbances",
+        "Only operator training and maintenance intervals",
+        "Only manufacturing cost and product appearance",
+        "Only the setpoint and reference input"
+      ],
+      "answer": "Environmental effects, internal inaccuracies, noise, and disturbances",
+      "explanation": "These are the factors listed in the robust-control section.",
+      "sourcePage": [
+        10
+      ]
+    },
+    {
+      "id": 27,
+      "q": "What is the stated objective of optimal control engineering?",
+      "options": [
+        "Minimize a cost function subject to physical and performance constraints",
+        "Maximize the number of state variables",
+        "Eliminate all feedback paths",
+        "Convert all nonlinear systems into linear systems"
+      ],
+      "answer": "Minimize a cost function subject to physical and performance constraints",
+      "explanation": "The source formulates optimal control using a process model and constraints to minimize a cost function.",
+      "sourcePage": [
+        10
+      ]
+    },
+    {
+      "id": 28,
+      "q": "How are adaptive-controller parameters treated in adaptive control?",
+      "options": [
+        "They are adjusted by an adaptation mechanism",
+        "They are fixed permanently after installation",
+        "They are selected only by the operator",
+        "They are removed from the controller model"
+      ],
+      "answer": "They are adjusted by an adaptation mechanism",
+      "explanation": "The source describes controller parameters as being made adaptive by a mechanism.",
+      "sourcePage": [
+        10
+      ]
+    },
+    {
+      "id": 29,
+      "q": "Which system is the focus of nonlinear control engineering in the provided material?",
+      "options": [
+        "A system that cannot be represented by linear ordinary differential equations",
+        "A system with one input and one output only",
+        "A system with no feedback path",
+        "A system whose output is always constant"
+      ],
+      "answer": "A system that cannot be represented by linear ordinary differential equations",
+      "explanation": "The source defines nonlinear-control subject matter by its inability to be represented with linear ODEs.",
+      "sourcePage": [
+        11
+      ]
+    },
+    {
+      "id": 30,
+      "q": "Which behavior is listed as a possible feature of nonlinear systems in the source?",
+      "options": [
+        "Limit cycles",
+        "Only a single equilibrium point",
+        "No equilibrium behavior",
+        "A response that is necessarily linear"
+      ],
+      "answer": "Limit cycles",
+      "explanation": "Multiple isolated equilibria, limit cycles, bifurcations, and finite escape time are listed.",
+      "sourcePage": [
+        11
+      ]
+    },
+    {
+      "id": 31,
+      "q": "What limitation does the source identify for nonlinear-control analysis?",
+      "options": [
+        "It requires laborious mathematical analysis",
+        "It cannot represent multiple variables",
+        "It always requires a physical prototype",
+        "It uses no differential equations"
+      ],
+      "answer": "It requires laborious mathematical analysis",
+      "explanation": "The material explicitly notes the mathematical analysis is laborious.",
+      "sourcePage": [
+        11
+      ]
+    },
+    {
+      "id": 32,
+      "q": "How does the provided material characterize game theory in relation to control?",
+      "options": [
+        "As a study of conflict and cooperation between systems",
+        "As a method for eliminating every disturbance",
+        "As a method for measuring sensor calibration",
+        "As a replacement for differential equations"
+      ],
+      "answer": "As a study of conflict and cooperation between systems",
+      "explanation": "The source describes game theory as studying conflict and cooperation, with competing cost objectives.",
+      "sourcePage": [
+        11
+      ]
+    },
+    {
+      "id": 33,
+      "q": "What is the stated role of disturbances in the source's game-theory description?",
+      "options": [
+        "They tend to maximize the cost function",
+        "They always minimize the cost function",
+        "They set the controller's sampling period",
+        "They convert the system into open loop"
+      ],
+      "answer": "They tend to maximize the cost function",
+      "explanation": "The source says disturbances/noise try to maximize the cost function.",
+      "sourcePage": [
+        11
+      ]
+    },
+    {
+      "id": 34,
+      "q": "What does a Basic Process Control System (BPCS) handle?",
+      "options": [
+        "Process control and monitoring for a facility or piece of equipment",
+        "Only payroll and inventory records",
+        "Only emergency shutdown of an entire plant",
+        "Only the electrical distribution network"
+      ],
+      "answer": "Process control and monitoring for a facility or piece of equipment",
+      "explanation": "That is the BPCS definition in the source.",
+      "sourcePage": [
+        12
+      ]
+    },
+    {
+      "id": 35,
+      "q": "What additional role may a BPCS have in some facilities, according to the source?",
+      "options": [
+        "It may form the first layer of protection against unsafe conditions",
+        "It replaces every independent safety system",
+        "It is always the final emergency shutdown layer",
+        "It eliminates the need for hazard analysis"
+      ],
+      "answer": "It may form the first layer of protection against unsafe conditions",
+      "explanation": "The source qualifies this role with “in many instances”; it does not say the BPCS replaces all safety systems.",
+      "sourcePage": [
+        12
+      ]
+    },
+    {
+      "id": 36,
+      "q": "Which two broad classes of control systems are identified in the source?",
+      "options": [
+        "Open-loop and closed-loop (feedback) systems",
+        "Linear and nonlinear systems only",
+        "Analog and digital systems only",
+        "Manual and automatic systems only"
+      ],
+      "answer": "Open-loop and closed-loop (feedback) systems",
+      "explanation": "The material names open-loop and closed-loop/feedback control as the two basic classifications.",
+      "sourcePage": [
+        13
+      ]
+    },
+    {
+      "id": 37,
+      "q": "Which statement defines an open-loop control system in the source?",
+      "options": [
+        "The output has no effect on the control action",
+        "The output is measured and returned to the input",
+        "The error is continuously minimized by feedback",
+        "The controller changes its parameters automatically"
+      ],
+      "answer": "The output has no effect on the control action",
+      "explanation": "The defining characteristic is that output does not affect the control action.",
+      "sourcePage": [
+        14
+      ]
+    },
+    {
+      "id": 38,
+      "q": "In an open-loop system, how is the output treated?",
+      "options": [
+        "It is not measured and fed back for comparison with the reference input",
+        "It is always measured by two independent sensors",
+        "It is fed back through a transducer",
+        "It is compared continuously with the setpoint"
+      ],
+      "answer": "It is not measured and fed back for comparison with the reference input",
+      "explanation": "The source says the output is neither measured nor fed back for reference comparison.",
+      "sourcePage": [
+        14
+      ]
+    },
+    {
+      "id": 39,
+      "q": "What is the source's rule of thumb for identifying an open-loop control system?",
+      "options": [
+        "A system working on a time basis",
+        "A system with a digital sensor",
+        "A system with more than one manipulated variable",
+        "A system using a PID controller"
+      ],
+      "answer": "A system working on a time basis",
+      "explanation": "The source gives time-based operation as a general rule of thumb for open-loop systems.",
+      "sourcePage": [
+        14
+      ]
+    },
+    {
+      "id": 40,
+      "q": "Which example is explicitly listed as open-loop?",
+      "options": [
+        "Automatic washing machine",
+        "Room air conditioner with temperature feedback",
+        "Car cruise control using speed feedback",
+        "A pressure controller with a transmitter"
+      ],
+      "answer": "Automatic washing machine",
+      "explanation": "The provided examples include an automatic washing machine, traffic signal, TV remote, and heating without feedback.",
+      "sourcePage": [
+        14
+      ]
+    },
+    {
+      "id": 41,
+      "q": "Which home-heating arrangement is identified as open-loop in the source?",
+      "options": [
+        "Heating without sensing, feedback, and control",
+        "Heating with measured room temperature returned to a controller",
+        "Heating with automatic setpoint correction",
+        "Heating with a feedback-controlled valve"
+      ],
+      "answer": "Heating without sensing, feedback, and control",
+      "explanation": "The source's example explicitly qualifies the home-heating system as having no sensing, feedback, or control.",
+      "sourcePage": [
+        14
+      ]
+    },
+    {
+      "id": 42,
+      "q": "Which is a listed advantage of open-loop systems?",
+      "options": [
+        "They are simple and economical",
+        "They automatically reject all disturbances",
+        "They are accurate under all nonlinearities",
+        "They require no calibration under any conditions"
+      ],
+      "answer": "They are simple and economical",
+      "explanation": "Simplicity and economy are listed advantages.",
+      "sourcePage": [
+        15
+      ]
+    },
+    {
+      "id": 43,
+      "q": "Which other advantage of open-loop systems is listed?",
+      "options": [
+        "They are easy to construct",
+        "They always have zero steady-state error",
+        "They correct output deviations automatically",
+        "They are unaffected by parameter variation"
+      ],
+      "answer": "They are easy to construct",
+      "explanation": "Ease of construction is listed as an advantage.",
+      "sourcePage": [
+        15
+      ]
+    },
+    {
+      "id": 44,
+      "q": "Which disadvantage is associated with open-loop control?",
+      "options": [
+        "The systems may be inaccurate and unreliable",
+        "The systems are necessarily too complex",
+        "The feedback may reduce overall gain",
+        "The systems always have oscillatory responses"
+      ],
+      "answer": "The systems may be inaccurate and unreliable",
+      "explanation": "The source lists inaccuracy and unreliability as disadvantages.",
+      "sourcePage": [
+        16
+      ]
+    },
+    {
+      "id": 45,
+      "q": "Why may an open-loop system fail to correct a disturbance-induced output change?",
+      "options": [
+        "The output is not fed back to influence the control action",
+        "The controller has too many feedback signals",
+        "The setpoint is always changing",
+        "The output is compared against multiple reference inputs"
+      ],
+      "answer": "The output is not fed back to influence the control action",
+      "explanation": "Without output feedback, deviations are not automatically corrected.",
+      "sourcePage": [
+        14,
+        16
+      ]
+    },
+    {
+      "id": 46,
+      "q": "Which statement defines a closed-loop control system?",
+      "options": [
+        "The output is fed back to the input",
+        "The output is ignored by the controller",
+        "The control action is set only by a timer",
+        "The system has no measured variables"
+      ],
+      "answer": "The output is fed back to the input",
+      "explanation": "Closed-loop control uses feedback from the output.",
+      "sourcePage": [
+        17
+      ]
+    },
+    {
+      "id": 47,
+      "q": "What is compared in a closed-loop feedback system?",
+      "options": [
+        "The measured controlled output and the reference input",
+        "The controller cost and the plant cost",
+        "The manipulated variable and the disturbance only",
+        "The sensor range and the actuator range"
+      ],
+      "answer": "The measured controlled output and the reference input",
+      "explanation": "The output is measured and compared with the reference input.",
+      "sourcePage": [
+        17
+      ]
+    },
+    {
+      "id": 48,
+      "q": "How is the error defined in the closed-loop description?",
+      "options": [
+        "The difference between the measured output and the reference input",
+        "The sum of all disturbances",
+        "The difference between two sensor calibration values",
+        "The ratio of controller cost to process cost"
+      ],
+      "answer": "The difference between the measured output and the reference input",
+      "explanation": "The source defines the error as the difference between output and reference.",
+      "sourcePage": [
+        17
+      ]
+    },
+    {
+      "id": 49,
+      "q": "What does the controller do with the error in a closed-loop system?",
+      "options": [
+        "Produces a control signal intended to reduce the error",
+        "Removes the reference input from the system",
+        "Discards the measured output",
+        "Converts the error directly into a disturbance"
+      ],
+      "answer": "Produces a control signal intended to reduce the error",
+      "explanation": "The error is fed into the controller, which produces a corrective control signal.",
+      "sourcePage": [
+        17
+      ]
+    },
+    {
+      "id": 50,
+      "q": "Which feature distinguishes the source's closed-loop description from its open-loop description?",
+      "options": [
+        "It takes disturbances into account and makes corrective action",
+        "It never measures the output",
+        "It operates only on a time basis",
+        "It cannot use a reference input"
+      ],
+      "answer": "It takes disturbances into account and makes corrective action",
+      "explanation": "The feedback path enables disturbance response and corrective action.",
+      "sourcePage": [
+        17
+      ]
+    },
+    {
+      "id": 51,
+      "q": "Which is listed as an advantage of closed-loop control?",
+      "options": [
+        "It can remain accurate even in the presence of nonlinearities",
+        "It is always simpler and cheaper than open loop",
+        "It never requires stability analysis",
+        "It has no feedback path"
+      ],
+      "answer": "It can remain accurate even in the presence of nonlinearities",
+      "explanation": "The source lists accuracy even with nonlinearities among the advantages.",
+      "sourcePage": [
+        18
+      ]
+    },
+    {
+      "id": 52,
+      "q": "Which other advantage of closed-loop systems is stated?",
+      "options": [
+        "They are less affected by noise",
+        "They cannot oscillate",
+        "They require no controller",
+        "They have no gain reduction"
+      ],
+      "answer": "They are less affected by noise",
+      "explanation": "Reduced sensitivity to noise is explicitly listed as an advantage.",
+      "sourcePage": [
+        18
+      ]
+    },
+    {
+      "id": 53,
+      "q": "Which is a listed disadvantage of closed-loop systems?",
+      "options": [
+        "They are complex and costly",
+        "They are always inaccurate",
+        "They cannot respond to disturbances",
+        "They cannot use a controller"
+      ],
+      "answer": "They are complex and costly",
+      "explanation": "Complexity and cost are listed disadvantages.",
+      "sourcePage": [
+        19
+      ]
+    },
+    {
+      "id": 54,
+      "q": "What response can feedback potentially produce in a closed-loop system, according to the source?",
+      "options": [
+        "An oscillatory response",
+        "A response with no transient behavior",
+        "A response that is always instantaneous",
+        "A response independent of system dynamics"
+      ],
+      "answer": "An oscillatory response",
+      "explanation": "The source notes that feedback may lead to an oscillatory response.",
+      "sourcePage": [
+        17,
+        19
+      ]
+    },
+    {
+      "id": 55,
+      "q": "What effect on overall gain is attributed to feedback in the provided closed-loop description?",
+      "options": [
+        "It can reduce the overall gain",
+        "It necessarily increases gain without limit",
+        "It makes gain exactly one",
+        "It removes the transfer function"
+      ],
+      "answer": "It can reduce the overall gain",
+      "explanation": "The source states that feedback brings down the overall gain.",
+      "sourcePage": [
+        17,
+        19
+      ]
+    },
+    {
+      "id": 56,
+      "q": "Why does the source say closed-loop stability needs careful design?",
+      "options": [
+        "Feedback can create stability challenges and oscillatory responses",
+        "Feedback eliminates all system dynamics",
+        "A closed-loop system has no mathematical model",
+        "A closed-loop system cannot measure output"
+      ],
+      "answer": "Feedback can create stability challenges and oscillatory responses",
+      "explanation": "The source identifies stability as a major design issue for closed-loop systems.",
+      "sourcePage": [
+        19
+      ]
+    },
+    {
+      "id": 57,
+      "q": "Which process-control benefit is associated with efficient plant and machinery operation?",
+      "options": [
+        "Energy savings",
+        "Higher sensor noise",
+        "Increased calibration frequency",
+        "Reduced measurement resolution"
+      ],
+      "answer": "Energy savings",
+      "explanation": "The material says efficient operation reduces energy wastage.",
+      "sourcePage": [
+        21
+      ]
+    },
+    {
+      "id": 58,
+      "q": "How can process-control systems contribute to improved safety, according to the source?",
+      "options": [
+        "They automatically warn of abnormalities",
+        "They eliminate every hazard in the plant",
+        "They replace all protective equipment",
+        "They prevent every operator error"
+      ],
+      "answer": "They automatically warn of abnormalities",
+      "explanation": "The source specifically mentions warnings of abnormalities to minimize accident risk.",
+      "sourcePage": [
+        21
+      ]
+    },
+    {
+      "id": 59,
+      "q": "What is the stated product-quality benefit of process control?",
+      "options": [
+        "It keeps variations in product quality to a minimum",
+        "It increases variation to simplify production",
+        "It removes the need for quality measurement",
+        "It guarantees every product is identical"
+      ],
+      "answer": "It keeps variations in product quality to a minimum",
+      "explanation": "The source links consistent quality to reduced variation and wastage.",
+      "sourcePage": [
+        21
+      ]
+    },
+    {
+      "id": 60,
+      "q": "How can detecting faults early lower manufacturing costs?",
+      "options": [
+        "Throughput, yield, and quality can be maintained",
+        "All raw materials become unnecessary",
+        "The process no longer needs monitoring",
+        "The controller can be removed"
+      ],
+      "answer": "Throughput, yield, and quality can be maintained",
+      "explanation": "Early fault detection is linked to maintaining throughput, yield, and quality.",
+      "sourcePage": [
+        21
+      ]
+    },
+    {
+      "id": 61,
+      "q": "What environmental-performance warning may a process-control system provide?",
+      "options": [
+        "An early warning of rising emissions",
+        "An automatic guarantee of zero emissions",
+        "A warning only when product yield falls",
+        "A measurement of employee attendance"
+      ],
+      "answer": "An early warning of rising emissions",
+      "explanation": "The source names early warning of an emissions rise.",
+      "sourcePage": [
+        21
+      ]
+    },
+    {
+      "id": 62,
+      "q": "Why does the source say process variables need to be controlled?",
+      "options": [
+        "Processes are dynamic and change over time",
+        "All process variables are constant",
+        "Disturbances cannot affect a static system",
+        "A controller must always change the setpoint"
+      ],
+      "answer": "Processes are dynamic and change over time",
+      "explanation": "The source describes a dynamic process as having time-dependent behavior.",
+      "sourcePage": [
+        22
+      ]
+    },
+    {
+      "id": 63,
+      "q": "What is the basic task of a control system in the process-control introduction?",
+      "options": [
+        "Maintain selected variables within specified limits",
+        "Maximize every process variable",
+        "Convert all inputs into digital signals",
+        "Remove all disturbances from the environment"
+      ],
+      "answer": "Maintain selected variables within specified limits",
+      "explanation": "The source gives maintaining variables within a limit as the control-system function.",
+      "sourcePage": [
+        22
+      ]
+    },
+    {
+      "id": 64,
+      "q": "Which group contains the process variables specifically listed as control applications?",
+      "options": [
+        "Temperature, pressure, flow, level, and composition",
+        "Torque, voltage, speed, and displacement only",
+        "Mass, force, energy, and entropy only",
+        "Humidity, altitude, density, and viscosity only"
+      ],
+      "answer": "Temperature, pressure, flow, level, and composition",
+      "explanation": "These five process variables are listed as common control applications.",
+      "sourcePage": [
+        23
+      ]
+    },
+    {
+      "id": 65,
+      "q": "What is automatic control in the source's definition?",
+      "options": [
+        "Maintaining process variables at desired operating values without operator intervention",
+        "Manually changing a valve after every measurement",
+        "Monitoring variables without taking action",
+        "Setting a timer without sensing the process"
+      ],
+      "answer": "Maintaining process variables at desired operating values without operator intervention",
+      "explanation": "Automatic control maintains desired operating values without requiring operator intervention.",
+      "sourcePage": [
+        24
+      ]
+    },
+    {
+      "id": 66,
+      "q": "Which variable must be maintained at the desired value or setpoint?",
+      "options": [
+        "Controlled variable",
+        "Manipulated variable",
+        "Disturbance",
+        "Uncontrolled variable"
+      ],
+      "answer": "Controlled variable",
+      "explanation": "The controlled variable is the quantity to be maintained at its desired value.",
+      "sourcePage": [
+        26
+      ]
+    },
+    {
+      "id": 67,
+      "q": "Which variable is regulated in order to maintain the controlled variable at its setpoint?",
+      "options": [
+        "Manipulated variable",
+        "Uncontrolled variable",
+        "Disturbance",
+        "Reference input only"
+      ],
+      "answer": "Manipulated variable",
+      "explanation": "The manipulated variable is adjusted to maintain the controlled variable.",
+      "sourcePage": [
+        26
+      ]
+    },
+    {
+      "id": 68,
+      "q": "Which type of variable tends to drive the controlled variable away from its setpoint?",
+      "options": [
+        "Disturbance",
+        "Manipulated variable",
+        "Controlled variable",
+        "Setpoint"
+      ],
+      "answer": "Disturbance",
+      "explanation": "A disturbance tends to move the controlled variable away from the setpoint.",
+      "sourcePage": [
+        26
+      ]
+    },
+    {
+      "id": 69,
+      "q": "How is an uncontrolled variable defined in the source?",
+      "options": [
+        "A process variable that is not controlled",
+        "The variable being maintained at the setpoint",
+        "The variable adjusted by the controller",
+        "The difference between setpoint and measurement"
+      ],
+      "answer": "A process variable that is not controlled",
+      "explanation": "The source defines uncontrolled variables as process variables that are not controlled.",
+      "sourcePage": [
+        26
+      ]
+    },
+    {
+      "id": 70,
+      "q": "In the room-temperature example, what is the control objective or setpoint?",
+      "options": [
+        "27 °C",
+        "20 °C",
+        "25 °C",
+        "30 °C"
+      ],
+      "answer": "27 °C",
+      "explanation": "The example specifies maintaining room temperature at 27 °C.",
+      "sourcePage": [
+        27
+      ]
+    },
+    {
+      "id": 71,
+      "q": "In the room-temperature example, what is the manipulated variable?",
+      "options": [
+        "Fan speed",
+        "Weather",
+        "Room temperature",
+        "Room volume"
+      ],
+      "answer": "Fan speed",
+      "explanation": "Fan speed is adjusted to maintain the room temperature.",
+      "sourcePage": [
+        27
+      ]
+    },
+    {
+      "id": 72,
+      "q": "In the room-temperature example, what is identified as the disturbance?",
+      "options": [
+        "Weather",
+        "Fan speed",
+        "Room temperature",
+        "The setpoint"
+      ],
+      "answer": "Weather",
+      "explanation": "Weather tends to affect the room temperature and is listed as the disturbance.",
+      "sourcePage": [
+        27
+      ]
+    },
+    {
+      "id": 73,
+      "q": "In the driving example, what is the controlled variable?",
+      "options": [
+        "The car's location on the road",
+        "The orientation of the front wheels",
+        "The curve in the road",
+        "The engine speed"
+      ],
+      "answer": "The car's location on the road",
+      "explanation": "The objective is to keep the car in its lane, so its road location is the controlled variable.",
+      "sourcePage": [
+        28
+      ]
+    },
+    {
+      "id": 74,
+      "q": "In the driving example, what is the manipulated variable?",
+      "options": [
+        "The orientation of the front wheels",
+        "The car's location on the road",
+        "The road curvature",
+        "The reference lane width"
+      ],
+      "answer": "The orientation of the front wheels",
+      "explanation": "The front-wheel orientation is the variable adjusted to keep the car in its lane.",
+      "sourcePage": [
+        28
+      ]
+    },
+    {
+      "id": 75,
+      "q": "In the driving example, what is the disturbance?",
+      "options": [
+        "A curve in the road",
+        "The front-wheel orientation",
+        "The car's location",
+        "The lane setpoint"
+      ],
+      "answer": "A curve in the road",
+      "explanation": "Road curvature is identified as the disturbance in the example.",
+      "sourcePage": [
+        28
+      ]
+    },
+    {
+      "id": 76,
+      "q": "In the heat-exchanger example, which variable is identified as the controlled variable?",
+      "options": [
+        "Fluid outlet temperature",
+        "Steam inlet flow",
+        "Fluid inlet temperature",
+        "Steam outlet temperature"
+      ],
+      "answer": "Fluid outlet temperature",
+      "explanation": "The diagram marks the fluid outlet temperature as the desired controlled value.",
+      "sourcePage": [
+        29,
+        30
+      ]
+    },
+    {
+      "id": 77,
+      "q": "In the heat-exchanger example, which variable is manipulated?",
+      "options": [
+        "Steam entering the heat exchanger",
+        "Fluid inlet temperature",
+        "Fluid outlet temperature",
+        "Steam leaving the heat exchanger"
+      ],
+      "answer": "Steam entering the heat exchanger",
+      "explanation": "The diagram labels steam-in as the manipulated variable.",
+      "sourcePage": [
+        30,
+        31
+      ]
+    },
+    {
+      "id": 78,
+      "q": "In the heat-exchanger example, which variable is identified as the load disturbance?",
+      "options": [
+        "Fluid inlet temperature",
+        "Steam inlet temperature",
+        "Fluid outlet temperature",
+        "Valve position"
+      ],
+      "answer": "Fluid inlet temperature",
+      "explanation": "The diagram identifies the inlet-fluid temperature as the load disturbance.",
+      "sourcePage": [
+        30
+      ]
+    },
+    {
+      "id": 79,
+      "q": "Which heat-exchanger stream is labeled uncontrolled in the source diagram?",
+      "options": [
+        "Steam leaving the heat exchanger",
+        "Steam entering the heat exchanger",
+        "Fluid entering the heat exchanger",
+        "Fluid leaving the heat exchanger"
+      ],
+      "answer": "Steam leaving the heat exchanger",
+      "explanation": "The steam-out stream is marked as uncontrolled in the diagram.",
+      "sourcePage": [
+        30
+      ]
+    },
+    {
+      "id": 80,
+      "q": "Which of the following is the measurement element in the source's three-part control-system breakdown?",
+      "options": [
+        "Sensor-transmitter combination",
+        "Feedback controller",
+        "Control valve",
+        "Final control element"
+      ],
+      "answer": "Sensor-transmitter combination",
+      "explanation": "Measurement is performed by the sensor-transmitter combination.",
+      "sourcePage": [
+        33
+      ]
+    },
+    {
+      "id": 81,
+      "q": "Which component performs the decision function in the source's M-D-A breakdown?",
+      "options": [
+        "Feedback controller",
+        "Sensor-transmitter combination",
+        "Control valve",
+        "Process vessel"
+      ],
+      "answer": "Feedback controller",
+      "explanation": "The controller decides the action needed to maintain the desired variable.",
+      "sourcePage": [
+        33
+      ]
+    },
+    {
+      "id": 82,
+      "q": "Which component performs the action function in the source's M-D-A breakdown?",
+      "options": [
+        "Control valve as a final control element",
+        "Sensor-transmitter combination",
+        "Setpoint generator",
+        "Process recorder"
+      ],
+      "answer": "Control valve as a final control element",
+      "explanation": "The control valve is given as the final control element performing the action.",
+      "sourcePage": [
+        31,
+        33
+      ]
+    },
+    {
+      "id": 83,
+      "q": "What does SP stand for in the process-control terminology?",
+      "options": [
+        "Set point",
+        "Signal pressure",
+        "Sensor position",
+        "System parameter"
+      ],
+      "answer": "Set point",
+      "explanation": "SP is defined as the desired value of the control variable.",
+      "sourcePage": [
+        31,
+        34
+      ]
+    },
+    {
+      "id": 84,
+      "q": "Which letter is used for pressure as the first letter in the provided P&ID measurement code table?",
+      "options": [
+        "P",
+        "T",
+        "L",
+        "F"
+      ],
+      "answer": "P",
+      "explanation": "The P&ID first-letter table maps P to pressure.",
+      "sourcePage": [
+        36
+      ]
+    },
+    {
+      "id": 85,
+      "q": "Which letter is used for temperature as the first letter in the provided P&ID measurement code table?",
+      "options": [
+        "T",
+        "P",
+        "L",
+        "A"
+      ],
+      "answer": "T",
+      "explanation": "The P&ID first-letter table maps T to temperature.",
+      "sourcePage": [
+        36
+      ]
+    },
+    {
+      "id": 86,
+      "q": "Which letter is used for flow as the first letter in the provided P&ID measurement code table?",
+      "options": [
+        "F",
+        "L",
+        "P",
+        "A"
+      ],
+      "answer": "F",
+      "explanation": "The P&ID first-letter table maps F to flow.",
+      "sourcePage": [
+        36
+      ]
+    },
+    {
+      "id": 87,
+      "q": "Which letter is used for level as the first letter in the provided P&ID measurement code table?",
+      "options": [
+        "L",
+        "T",
+        "F",
+        "P"
+      ],
+      "answer": "L",
+      "explanation": "The P&ID first-letter table maps L to level.",
+      "sourcePage": [
+        36
+      ]
+    },
+    {
+      "id": 88,
+      "q": "In the device-letter portion of the provided P&ID table, what does C represent?",
+      "options": [
+        "Controller",
+        "Transmitter",
+        "Recorder",
+        "Indicator"
+      ],
+      "answer": "Controller",
+      "explanation": "C is listed as the controller device letter.",
+      "sourcePage": [
+        36
+      ]
+    },
+    {
+      "id": 89,
+      "q": "In the device-letter portion of the provided P&ID table, what does T represent?",
+      "options": [
+        "Transmitter",
+        "Controller",
+        "Alarm",
+        "Gauge"
+      ],
+      "answer": "Transmitter",
+      "explanation": "T is listed as the transmitter device letter.",
+      "sourcePage": [
+        36
+      ]
+    },
+    {
+      "id": 90,
+      "q": "Which condition letter is used for high in the provided P&ID table?",
+      "options": [
+        "H",
+        "L",
+        "V",
+        "R"
+      ],
+      "answer": "H",
+      "explanation": "H is the condition code for high.",
+      "sourcePage": [
+        36
+      ]
+    },
+    {
+      "id": 91,
+      "q": "Which condition letter is used for low in the provided P&ID table?",
+      "options": [
+        "L",
+        "H",
+        "C",
+        "T"
+      ],
+      "answer": "L",
+      "explanation": "L is the condition code for low.",
+      "sourcePage": [
+        36
+      ]
+    },
+    {
+      "id": 92,
+      "q": "What is the stated pressure range for a pneumatic process-industry signal?",
+      "options": [
+        "3–15 psig",
+        "4–20 psig",
+        "1–5 psig",
+        "0–100 psig"
+      ],
+      "answer": "3–15 psig",
+      "explanation": "The source lists 3–15 psig for pneumatic signals.",
+      "sourcePage": [
+        37
+      ]
+    },
+    {
+      "id": 93,
+      "q": "Which current range is listed for an electrical process-industry signal?",
+      "options": [
+        "4–20 mA",
+        "3–15 mA",
+        "1–5 mA",
+        "0–100 mA"
+      ],
+      "answer": "4–20 mA",
+      "explanation": "The source lists 4–20 mA as an electrical signal range.",
+      "sourcePage": [
+        37
+      ]
+    },
+    {
+      "id": 94,
+      "q": "Which voltage range is listed for an electrical process-industry signal?",
+      "options": [
+        "1–5 V",
+        "3–15 V",
+        "4–20 V",
+        "0–10 V"
+      ],
+      "answer": "1–5 V",
+      "explanation": "The source lists 1–5 V as an electrical signal range.",
+      "sourcePage": [
+        37
+      ]
+    },
+    {
+      "id": 95,
+      "q": "In the source's pneumatic example, what pressure range represents 0–100% signal?",
+      "options": [
+        "3–15 psig",
+        "0–15 psig",
+        "4–20 psig",
+        "1–5 psig"
+      ],
+      "answer": "3–15 psig",
+      "explanation": "The example explicitly equates 0–100% to 3–15 psig.",
+      "sourcePage": [
+        37
+      ]
+    },
+    {
+      "id": 96,
+      "q": "What is the purpose of signals exchanged by transmitters, controllers, and final control elements?",
+      "options": [
+        "To communicate between the devices",
+        "To replace the process variable",
+        "To eliminate the need for a controller",
+        "To directly measure product quality"
+      ],
+      "answer": "To communicate between the devices",
+      "explanation": "The source says these devices use signals to communicate.",
+      "sourcePage": [
+        38
+      ]
+    },
+    {
+      "id": 97,
+      "q": "What conversion does an I/P transducer perform?",
+      "options": [
+        "Current to pneumatic",
+        "Pneumatic to current",
+        "Digital to analog",
+        "Analog to digital"
+      ],
+      "answer": "Current to pneumatic",
+      "explanation": "I/P is listed as current-to-pneumatic conversion.",
+      "sourcePage": [
+        39
+      ]
+    },
+    {
+      "id": 98,
+      "q": "What conversion does a D/A transducer perform?",
+      "options": [
+        "Digital to analog",
+        "Analog to digital",
+        "Current to pneumatic",
+        "Pneumatic to current"
+      ],
+      "answer": "Digital to analog",
+      "explanation": "D/A is explicitly listed as digital-to-analog conversion.",
+      "sourcePage": [
+        39
+      ]
+    },
+    {
+      "id": 99,
+      "q": "What conversion does a P/I transducer perform?",
+      "options": [
+        "Pneumatic to current",
+        "Current to pneumatic",
+        "Digital to analog",
+        "Current to digital"
+      ],
+      "answer": "Pneumatic to current",
+      "explanation": "P/I is listed as pneumatic-to-current conversion.",
+      "sourcePage": [
+        39
+      ]
+    },
+    {
+      "id": 100,
+      "q": "Which group contains process variables listed in the process-control-loop diagram?",
+      "options": [
+        "Pressure, flow, level, temperature, and pH",
+        "Torque, speed, power, and voltage",
+        "Mass, density, viscosity, and entropy only",
+        "Altitude, displacement, and acceleration"
+      ],
+      "answer": "Pressure, flow, level, temperature, and pH",
+      "explanation": "These process parameters are listed together in the process-loop diagram.",
+      "sourcePage": [
+        40
+      ]
+    },
+    {
+      "id": 101,
+      "q": "Which sensor technologies are named in the process-control-loop diagram?",
+      "options": [
+        "Differential-pressure cell, capacitance, radar/sonic, magnetic, resistance, and IR/laser",
+        "Thermocouple, strain gauge, tachometer, and accelerometer only",
+        "Load cell, gyroscope, encoder, and resolver only",
+        "Photodiode, Hall sensor, and microphone only"
+      ],
+      "answer": "Differential-pressure cell, capacitance, radar/sonic, magnetic, resistance, and IR/laser",
+      "explanation": "These are the sensor examples shown in the process-loop diagram.",
+      "sourcePage": [
+        40
+      ]
+    },
+    {
+      "id": 102,
+      "q": "Which controller types are identified in the process-control-loop diagram?",
+      "options": [
+        "PID and fuzzy logic",
+        "On/off and relay logic only",
+        "Ladder logic and sequential function chart",
+        "State-space and game-theory controllers"
+      ],
+      "answer": "PID and fuzzy logic",
+      "explanation": "The diagram lists PID and fuzzy logic controllers.",
+      "sourcePage": [
+        40
+      ]
+    },
+    {
+      "id": 103,
+      "q": "Which two control-valve characteristics are named in the process-control-loop diagram?",
+      "options": [
+        "Linear and equal percentage",
+        "Linear and logarithmic",
+        "Equal time and equal pressure",
+        "Binary and ternary"
+      ],
+      "answer": "Linear and equal percentage",
+      "explanation": "These are the two valve characteristics named in the source diagram.",
+      "sourcePage": [
+        40
+      ]
+    },
+    {
+      "id": 104,
+      "q": "What is regulatory control, as defined in the source?",
+      "options": [
+        "Control when a disturbance causes the controlled variable to deviate from its setpoint",
+        "Control when setpoint is the dominant disturbance",
+        "Control with no feedback from the process",
+        "Control where the manipulated variable is fixed"
+      ],
+      "answer": "Control when a disturbance causes the controlled variable to deviate from its setpoint",
+      "explanation": "Regulatory control addresses deviation caused by a disturbance.",
+      "sourcePage": [
+        41
+      ]
+    },
+    {
+      "id": 105,
+      "q": "What is servo control, as defined in the source?",
+      "options": [
+        "Control when the setpoint itself is the most important disturbance",
+        "Control that never changes its setpoint",
+        "Control that responds only to sensor noise",
+        "Control with no feedback signal"
+      ],
+      "answer": "Control when the setpoint itself is the most important disturbance",
+      "explanation": "The material distinguishes servo control by the importance of setpoint changes.",
+      "sourcePage": [
+        41
+      ]
+    },
+    {
+      "id": 106,
+      "q": "Which mathematical model types are identified in the control-system dynamics slide?",
+      "options": [
+        "First- and second-order differential equations and transfer functions",
+        "Only algebraic equations and Boolean logic",
+        "Only partial differential equations",
+        "Only lookup tables and state diagrams"
+      ],
+      "answer": "First- and second-order differential equations and transfer functions",
+      "explanation": "The slide identifies first- and second-order differential equations and transfer functions.",
+      "sourcePage": [
+        42
+      ]
+    },
+    {
+      "id": 107,
+      "q": "Which transform is specifically named in the source for forming a system transfer function?",
+      "options": [
+        "Laplace transform",
+        "Fourier series only",
+        "z-transform only",
+        "Discrete cosine transform"
+      ],
+      "answer": "Laplace transform",
+      "explanation": "The control-system dynamics slide connects transfer functions with the Laplace transform.",
+      "sourcePage": [
+        42,
+        43
+      ]
+    },
+    {
+      "id": 108,
+      "q": "What is the stated role of the inverse Laplace transform in control engineering?",
+      "options": [
+        "It is used together with Laplace-transform properties to analyze dynamic control systems",
+        "It converts every nonlinear system into a linear one",
+        "It replaces the need for a mathematical model",
+        "It determines the physical sensor range"
+      ],
+      "answer": "It is used together with Laplace-transform properties to analyze dynamic control systems",
+      "explanation": "The source notes that both Laplace properties and inverse transforms are used in dynamic-system analysis.",
+      "sourcePage": [
+        43
+      ]
+    },
+    {
+      "id": 109,
+      "q": "In the provided definition, what does the Laplace transform convert f(t) into?",
+      "options": [
+        "A complex function of the variable s",
+        "A time-independent scalar only",
+        "A Boolean truth table",
+        "A function of spatial coordinate x only"
+      ],
+      "answer": "A complex function of the variable s",
+      "explanation": "The source describes transformation from a real time variable t to a complex function of s.",
+      "sourcePage": [
+        44
+      ]
+    },
+    {
+      "id": 110,
+      "q": "Which notation is used for the Laplace transform of f(t) in the source?",
+      "options": [
+        "L{f(t)} or F(s)",
+        "F(t) or L{s}",
+        "G(s)H(s) only",
+        "x(t) or y(t)"
+      ],
+      "answer": "L{f(t)} or F(s)",
+      "explanation": "Both notations are explicitly provided.",
+      "sourcePage": [
+        44
+      ]
+    },
+    {
+      "id": 111,
+      "q": "Which integral gives the unilateral Laplace transform shown in the source?",
+      "options": [
+        "$F(s)=\\\\int_{0}^{\\\\infty} f(t)e^{-st}\\\\,dt$",
+        "$F(s)=\\\\int_{-\\\\infty}^{0} f(t)e^{st}\\\\,dt$",
+        "$F(s)=\\\\int_{0}^{\\\\infty} f(s)e^{-t}\\\\,ds$",
+        "$F(s)=\\\\int_{0}^{t} f(t)e^{st}\\\\,dt$"
+      ],
+      "answer": "$F(s)=\\\\int_{0}^{\\\\infty} f(t)e^{-st}\\\\,dt$",
+      "explanation": "The source's Laplace-transform definition integrates f(t)e^{-st} from zero to infinity.",
+      "sourcePage": [
+        44,
+        46
+      ]
+    }
+  ]
+}
