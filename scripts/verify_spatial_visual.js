@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { generateProblem } from "../src/core/problem_gen.js";
 import { PROBLEM_SESSION_STORAGE_KEY, saveProblemSession } from "../src/core/problem_session.js";
@@ -16,7 +16,7 @@ if(typeof windSourceTopic.instantiate!=="function")throw new Error("Wind Powerpl
 const windTopic={...windSourceTopic,...windSourceTopic.instantiate(12,DEFAULT_QUADRATURE_METHOD)};
 const windProblem=generateProblem(windTopic,()=>0,{mode:"SI",generationProfile:{disableFading:true}});
 if(windProblem?.spatialView?.kind!=="legacy-model"||windProblem.spatialView.model.id!=="wind-turbine-energy-conversion") {
-  throw new Error("Could not create the deterministic Wind Powerplant legacy-view problem session.");
+  throw new Error("Could not create the deterministic Wind Powerplant legacy-view problem session: kind=" + String(windProblem?.spatialView?.kind) + ", modelId=" + String(windProblem?.spatialView?.model?.id) + ".");
 }
 const windSessionStorage={value:null,setItem(_key,value){this.value=value;}};
 if(!saveProblemSession(windTopic.id,windProblem,windSessionStorage)||typeof windSessionStorage.value!=="string") {
@@ -95,11 +95,39 @@ try{
     page.on("pageerror",error=>errors.push(error.message));
     await page.goto(base+"/test/spatial_renderer_visual.html",{waitUntil:"networkidle"});
     await page.waitForFunction(()=>document.documentElement.dataset.spatialReady==="true");
+    const atlasEvidence=await page.evaluate(()=>{
+      const svg=document.querySelector("#spatial-atlas > svg");
+      if(!svg)throw new Error("SVG-native atlas was not mounted.");
+      const ids=[...svg.querySelectorAll("[id]")].map(node=>node.id);
+      const duplicateIds=ids.filter((id,index)=>ids.indexOf(id)!==index);
+      const diagrams=[...svg.querySelectorAll("svg[data-spatial-atlas-source]")];
+      const refs=[...svg.querySelectorAll("[aria-labelledby], [aria-describedby]")].flatMap(node=>
+        ["aria-labelledby","aria-describedby"].flatMap(name=>(node.getAttribute(name)||"").split(/\s+/).filter(Boolean))
+      );
+      const unresolvedReferences=refs.filter(id=>!svg.querySelector("#"+CSS.escape(id)));
+      return {
+        svg:new XMLSerializer().serializeToString(svg),
+        manifest:window.spatialAtlasManifest,
+        diagramCount:diagrams.length,
+        duplicateIds,
+        unresolvedReferences,
+        sourceViewBoxes:diagrams.map(node=>node.getAttribute("viewBox"))
+      };
+    });
+    if(atlasEvidence.diagramCount!==3)throw new Error("Atlas must preserve both independent SVG diagrams.");
+    if(atlasEvidence.duplicateIds.length)throw new Error("Atlas contains duplicate SVG IDs: "+atlasEvidence.duplicateIds.join(", "));
+    if(atlasEvidence.unresolvedReferences.length)throw new Error("Atlas has unresolved accessibility references: "+atlasEvidence.unresolvedReferences.join(", "));
+    if(atlasEvidence.manifest.totalEntries!==3||atlasEvidence.manifest.pageCount!==1)throw new Error("Atlas manifest does not match rendered diagrams.");
+    if(viewport.name==="desktop") {
+      await writeFile("artifacts/spatial-svg-atlas.svg",atlasEvidence.svg,"utf8");
+      await writeFile("artifacts/spatial-svg-atlas-manifest.json",JSON.stringify(atlasEvidence.manifest,null,2),"utf8");
+    }
     const report=await page.evaluate(()=>{
       const figures=[...document.querySelectorAll(".spatial-svg-figure")];
       const svgs=figures.map(figure=>figure.querySelector("svg"));
       const physical=figures.find(figure=>figure.dataset.spatialProjection==="spur-gear-pitch-projection");
       const schematic=figures.find(figure=>figure.dataset.spatialProjection==="open-feedwater-heater-flow");
+      const belt=figures.find(figure=>figure.dataset.spatialProjection==="open-belt-drive-pitch-projection");
       const labels=[...document.querySelectorAll(".spatial-svg-label")];
       const overlapping=[];
       for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
@@ -112,12 +140,14 @@ try{
       });
       return {
         figureCount:figures.length,
+        beltPulleyCircles:belt?.querySelectorAll("circle.spatial-svg-physical-circle").length||0,
         physicalCircles:physical?.querySelectorAll("circle.spatial-svg-physical-circle").length||0,
         physicalPoint:physical?.querySelectorAll("circle.spatial-svg-point").length||0,
         schematicNodes:schematic?.querySelectorAll("rect.spatial-svg-node").length||0,
         schematicEdges:schematic?.querySelectorAll("polyline.spatial-svg-edge").length||0,
         routedArrowheads:schematic?[...schematic.querySelectorAll("polyline.spatial-svg-edge")].filter(edge=>edge.hasAttribute("marker-end")).length:0,
         diagnostics:figures.map(figure=>Number(figure.dataset.spatialDiagnostics)),
+        diagnosticDetails:window.spatialRenderDiagnostics,
         accessible,
         overlapping,
         horizontalOverflow:document.documentElement.scrollWidth>innerWidth,
@@ -125,7 +155,8 @@ try{
         viewBoxes:svgs.map(svg=>svg.getAttribute("viewBox"))
       };
     });
-    if(report.figureCount!==2)throw new Error(viewport.name+": expected two recursive SVG figures "+JSON.stringify(report));
+    if(report.figureCount!==3)throw new Error(viewport.name+": expected two recursive SVG figures "+JSON.stringify(report));
+    if(report.beltPulleyCircles!==2)throw new Error(viewport.name+": open-belt extension did not render two pulley circles "+JSON.stringify(report));
     if(report.physicalCircles!==2||report.physicalPoint!==1)throw new Error(viewport.name+": physical pitch geometry is incomplete "+JSON.stringify(report));
     if(report.schematicNodes!==4||report.schematicEdges!==3||report.routedArrowheads!==3)throw new Error(viewport.name+": schematic topology/routing is incomplete "+JSON.stringify(report));
     if(report.diagnostics.some(count=>count!==0))throw new Error(viewport.name+": renderer reported label/layout warnings "+JSON.stringify(report));

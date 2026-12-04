@@ -313,3 +313,8 @@ Phase 2 establishes semantics, ownership, constraint classes, operation capabili
 Phase 3 defines pluggable domain-aware layout strategies, including physical geometry preservation and topology-oriented schematic arrangement. Phase 4's spur-gear and open-feedwater-heater vertical slices are implemented in [Spatial Vertical Slices](spatial-vertical-slices.md). Phase 5 moves SVG behind the validated projection/layout boundary. Only after that boundary is proven may Phase 6 migrate production adapters.
 
 **Explicit unsupported capabilities at this phase boundary:** general nonlinear solving, 3D composition/transforms, automatic dimensional unit conversion inside generic composition, arbitrary derived parameter expressions, global port-type coercion, automatic constraint relaxation, universal graph/process layout, and physical CAD/B-rep generation.
+
+
+## Additional domain proof and bounded claim
+
+[Spatial Extension Guide](spatial-extension-guide.md) records an open-belt-drive extension with an independent pitch-length/speed-ratio oracle and explicit omission of belt wrap/contact geometry. It demonstrates one additional domain using existing contracts; it does not establish a belt-contact solver or universal domain semantics.

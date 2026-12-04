@@ -86,3 +86,8 @@ For the rationale behind these boundaries, see [Engineering Philosophy](engineer
 - The shared composer chooses an insertion position for semantic content blocks between the opening context and requested task. Tests can inject a deterministic position chooser; topic modules do not hardcode page placement.
 - Block and inline renderers are registered centrally. New statement content types extend the renderer contract without adding topic-specific markup to the problem view.
 - Inline segment renderers are registered by semantic type and may be unregistered by their owner. Unknown segment types fail explicitly instead of silently disappearing.
+
+
+## Spatial extension proof
+
+The spatial platform is extended by domain-owned modules rather than a central diagram-family switch. A domain extension defines its own reusable components, typed ports, domain oracle/validator, and semantic projection, then supplies an existing capability-compatible layout strategy and renderer. The executable open-belt-drive example in `src/spatial_extensions/open_belt_drive.js` demonstrates a new mechanical domain using reusable pulley instances, a typed flexible-belt connection, independently derived pitch-length/speed-ratio data, physical-preservation layout, and the generic SVG renderer. Its test is `test/spatial_extension_proof_test.js`. This is an extension proof, not a production generated-problem topic adapter or a claim that the renderer draws belt wrap/contact geometry. See [Spatial Extension Guide](spatial-extension-guide.md).
