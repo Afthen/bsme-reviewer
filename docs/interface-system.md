@@ -14,14 +14,19 @@ Official references:
 - [Components](https://primer.style/product/components/)
 - [ActionList](https://primer.style/product/components/action-list/guidelines/)
 - [PageHeader](https://primer.style/product/components/page-header/guidelines/)
+- [NavList](https://primer.style/product/components/nav-list/guidelines/)
+- [UnderlineNav](https://primer.style/product/components/underline-nav/guidelines/)
+- [TreeView](https://primer.style/product/components/tree-view/guidelines/)
+- [Breadcrumbs](https://primer.style/product/components/breadcrumbs/guidelines/)
+- [BlankSlate](https://primer.style/product/components/blank-slate/guidelines/)
 
 The app is a static ES-module application. Implement the necessary Primer semantic tokens and component patterns in the existing CSS architecture; do not add a React runtime or an unnecessary framework dependency just to copy the UI. The legacy `@primer/css` repository is in KTLO mode; prefer the current Primer Product UI guidance.
 
 ## App shell and navigation
 
 - Use GitHub's dark global app header, compact icon buttons, clear app identity, and a consistent content/context hierarchy.
-- Use PageHeader-like title and description blocks, compact navigation, and a persistent desktop/tablet sidebar.
-- Mobile navigation should behave like GitHub's responsive drawer: a compact overlay panel with an unobscured page context, not an iOS full-screen sheet.
+- Use PageHeader title/description hierarchy with Breadcrumbs on activity surfaces. The sidebar uses a functional NavList for Study, Curriculum, and Data; do not substitute decorative tabs.
+- Mobile navigation should behave like GitHub's responsive drawer: a compact overlay panel with an unobscured page context, not a full-screen sheet.
 - Keep the app's existing information architecture. Do not add decorative tabs, search fields, repo controls, or other features that have no real behavior.
 - Main content should use GitHub canvas surfaces and a readable content width. Avoid empty oversized cards and excessive nested panels.
 
@@ -37,6 +42,8 @@ The app is a static ES-module application. Implement the necessary Primer semant
 ## Components and interaction
 
 - Buttons follow Primer hierarchy: neutral default, green primary for decisive actions, danger for destructive actions, and icon-only toolbar utilities with accessible names.
+- Use Primer ActionList patterns for direct activity choices, BlankSlate for genuinely empty states, UnderlineNav for the exclusive MCQ Study/Exam view choice, and TreeView semantics for the shared curriculum. The curriculum tree exposes checked/mixed/expanded states and Arrow, Home, End, and Space keyboard behavior.
+- Use the local Octicons subset in `src/ui/octicons.js` for interface iconography. Its path data is sourced from the MIT-licensed `primer/octicons` project; no remote icon font or runtime CDN is required. Interface controls must have accessible names independent of their icons.
 - Inputs, selects, checkboxes, radios, sliders, segmented controls, badges, tokens/chips, tables, progress indicators, menus, dialogs, popovers, and feedback surfaces use consistent Primer geometry and states.
 - Study Modes remain independent multi-select choices and persist immediately. Keep the user's preference for compact chips/tokens where it fits GitHub's patterns. Selecting a mode does not launch it.
 - Each enabled Study Mode has a direct Start action. There is no visible session builder, build-session CTA, rounds selector, or user-facing multi-mode queue.
@@ -46,7 +53,7 @@ The app is a static ES-module application. Implement the necessary Primer semant
 
 ## Component coverage
 
-The shared layer applies consistently to the app header, sidebar/navigation, Study Mode selection, curriculum/mastery tree, problem generator, solution steps, MCQ setup/study/exam/summary, equation identification, unit conversion, reference tables, carousels, tooltips, dialogs, import/export, and all direct activity launch surfaces.
+The shared layer applies consistently to the app header, sidebar/NavList, PageHeaders and Breadcrumbs, Study Mode tokens, curriculum TreeView, problem generator, solution steps, MCQ setup/study/exam/summary, equation identification, unit conversion, reference tables, carousels, tooltips, dialogs, import/export, and all direct activity launch surfaces.
 
 Feature styles own domain-specific layout and content; the GitHub layer owns shared visual tokens, navigation, controls, surfaces, and interaction states.
 
