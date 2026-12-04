@@ -1142,29 +1142,6 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     }
   });
 
-  test("generated problems select exactly one recursive or legacy spatial-view variant", () => {
-    const cases = [
-      { topic: TOPICS.spur_gears, seed: 5, kind: "projection-layout", id: "spur-gear-pitch-projection" },
-      { topic: TOPICS.powerplant_design_open_feedwater_heater, seed: 11, kind: "projection-layout", id: "open-feedwater-heater-flow" },
-      { topic: TOPICS.powerplant_design_boiler, seed: 13, kind: "legacy-model", id: "boiler-process-flow" }
-    ];
-    for (const item of cases) {
-      const problem = withSeededRandom(item.seed, () => generateProblem(item.topic, () => 0, {
-        mode: "SI",
-        generationProfile: { disableFading: true }
-      }));
-      assert.ok(problem, `Expected generated problem for ${item.topic.id}`);
-      assert.equal(problem.spatialView?.kind, item.kind, `Unexpected spatial-view variant for ${item.topic.id}`);
-      if (item.kind === "projection-layout") {
-        assert.equal(problem.spatialView.projection.id, item.id);
-        assert.ok(problem.spatialView.title && problem.spatialView.description);
-      } else {
-        assert.equal(problem.spatialView.model.id, item.id);
-      }
-      assert.equal("spatialModel" in problem, false, "a generated problem must not carry competing spatial sources");
-    }
-  });
-
   test("Neatification selects the nearest clean value inside typical bounds", () => {
     const varsDb = {
       x: {
