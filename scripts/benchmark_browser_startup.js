@@ -241,7 +241,13 @@ async function measureInteractions(browser, device) {
       return Number((await page.evaluate(startTime => performance.now() - startTime, start)).toFixed(2));
     };
 
-    await page.locator("#btn-close-sidebar").click();
+    const sidebarIsOpen = await page.locator("#sidebar-drawer").evaluate(drawer => {
+      if (!drawer) return false;
+      return window.matchMedia("(min-width: 769px)").matches
+        ? !drawer.classList.contains("collapsed")
+        : drawer.classList.contains("open");
+    });
+    if (sidebarIsOpen) await page.locator("#btn-close-sidebar").click();
     await page.waitForFunction(() => {
       const drawer = document.getElementById("sidebar-drawer");
       if (!drawer) return true;
