@@ -1,47 +1,58 @@
-# iOS interface system
+# GitHub interface system
 
 ## Platform target
 
-The current interface target is a close reproduction of Apple's iOS visual and interaction language. This is a temporary platform baseline; BSME Reviewer's distinct product identity is intentionally deferred until the reproduction is complete. Do not dilute the target into a generic rounded-card web design.
+The app-wide visual and interaction target is GitHub.com product UI, implemented through the current Primer Product UI patterns. This is a close reproduction of GitHub's interface language, not a generic "GitHub-themed" reskin and not an iOS adaptation. Do not invent a separate BSME visual identity until the GitHub reproduction is coherent.
 
-## Navigation and layout
+Official references:
+- [Primer Product UI](https://primer.style/product/)
+- [Foundations](https://primer.style/product/getting-started/foundations/)
+- [Color](https://primer.style/product/getting-started/foundations/color/)
+- [Typography](https://primer.style/product/getting-started/foundations/typography/)
+- [Layout](https://primer.style/product/getting-started/foundations/layout/)
+- [Responsive behavior](https://primer.style/product/getting-started/foundations/responsive/)
+- [Components](https://primer.style/product/components/)
+- [ActionList](https://primer.style/product/components/action-list/guidelines/)
+- [PageHeader](https://primer.style/product/components/page-header/guidelines/)
 
-- Use an iOS navigation bar with a compact title, translucent material, and a subtle separator. Keep the primary navigation hierarchy shallow. Toolbar utilities use compact icon-only controls with accessible names rather than web-style text pills.
-- On desktop and tablet, adapt the iPad split-view model: a persistent navigation/sidebar column and a content detail area.
-- On iPhone-width layouts, present the sidebar as a full-screen navigation surface with safe-area insets, its own title row, and an explicit close action. Do not use a narrow desktop drawer floating over the phone.
-- Respect `env(safe-area-inset-*)` and dynamic viewport height. Keep the main content scrollable without creating horizontal page overflow.
-- Use large-title hierarchy for primary activity landing screens and compact titles for nested content.
+The app is a static ES-module application. Implement the necessary Primer semantic tokens and component patterns in the existing CSS architecture; do not add a React runtime or an unnecessary framework dependency just to copy the UI. The legacy `@primer/css` repository is in KTLO mode; prefer the current Primer Product UI guidance.
 
-## Typography and surfaces
+## App shell and navigation
 
-- Use the system UI font stack, preferring Apple's system fonts where available: `-apple-system`, `BlinkMacSystemFont`, and `system-ui`.
-- Use iOS grouped backgrounds and inset grouped surfaces. Use native separator weights, restrained shadows, and the platform's standard corner geometry rather than applying one radius to every element.
-- Use consistent label tiers: primary label, secondary label, tertiary label, and placeholder. Keep dense engineering data readable without turning every value into a card.
-- Navigation bars, grouped lists, settings rows, sheets, menus, alerts, and form controls should follow iOS proportions and spacing.
+- Use GitHub's dark global app header, compact icon buttons, clear app identity, and a consistent content/context hierarchy.
+- Use PageHeader-like title and description blocks, compact navigation, and a persistent desktop/tablet sidebar.
+- Mobile navigation should behave like GitHub's responsive drawer: a compact overlay panel with an unobscured page context, not an iOS full-screen sheet.
+- Keep the app's existing information architecture. Do not add decorative tabs, search fields, repo controls, or other features that have no real behavior.
+- Main content should use GitHub canvas surfaces and a readable content width. Avoid empty oversized cards and excessive nested panels.
 
-## Controls and interaction
+## Foundations
 
-- Study Modes are independent multi-select choices, not tabs. Present them as the compact grouped mode chips shown in the user reference (one full-width row per mode inside a single inset group), with immediate selected state and a trailing checkmark. Do not replace this pattern with a switch control or a separate session-builder panel.
-- Curriculum selection uses iOS list checkmarks, disclosure controls, and indeterminate parent state. Topic and MCQ leaves share one hierarchy while retaining their typed identity.
-- Use native iOS segmented-control proportions, picker rows, text fields, sliders, buttons, and touch feedback where those controls are appropriate.
-- Primary actions use the shared accent. Destructive actions use the semantic destructive color, not the shared accent.
-- Provide visible pressed, selected, disabled, focus, and error states. Interactive targets should be at least 44 points high where practical.
-- Use short, purposeful transitions and honor `prefers-reduced-motion`. Do not animate state changes in ways that delay or obscure the result.
+- Use Primer semantic color roles: canvas default/muted/inset, foreground default/muted/subtle, border default/muted/emphasis, accent, success, attention, danger, and neutral.
+- Light and dark themes must use the corresponding Primer-like palette. The global app header remains GitHub's dark charcoal treatment.
+- The shared accent is sourced at runtime from the exact maximum-mastery endpoint, `getOklabMasteryColor(1)`, as explicitly requested. `theme_controller.js` owns `--mastery-accent`; the Primer accent role references it. Do not duplicate its color in CSS, JavaScript, or component code.
+- Semantic success, attention, danger, and destructive colors remain distinct from the shared accent.
+- Use GitHub's system typography stack: `-apple-system`, `BlinkMacSystemFont`, `"Segoe UI"`, Helvetica, Arial, sans-serif. Body text is compact and information-dense; headings follow PageHeader hierarchy.
+- Use a 4px-based spacing scale, compact 6px control/panel geometry, restrained shadows, and clear one-pixel separators. Avoid frosted glass, oversized iOS radii, and unnecessary card-on-card nesting.
 
-## Color and source of truth
+## Components and interaction
 
-- The app-wide accent is derived at runtime from the exact maximum-mastery endpoint: `getOklabMasteryColor(1)`.
-- `theme_controller.js` owns the `--mastery-accent` CSS custom property. The iOS blue semantic tokens and accent surfaces reference this property; do not duplicate a hex or RGB value in CSS, JavaScript, or component code.
-- The accent is theme-independent. Light and dark appearances must use the same maximum-mastery endpoint.
-- Keep semantic success, warning, error, and destructive colors separate from the shared accent.
-- Use perceptually uniform mastery colors for mastery values. Do not replace the mastery scale with the shared accent.
+- Buttons follow Primer hierarchy: neutral default, green primary for decisive actions, danger for destructive actions, and icon-only toolbar utilities with accessible names.
+- Inputs, selects, checkboxes, radios, sliders, segmented controls, badges, tokens/chips, tables, progress indicators, menus, dialogs, popovers, and feedback surfaces use consistent Primer geometry and states.
+- Study Modes remain independent multi-select choices and persist immediately. Keep the user's preference for compact chips/tokens where it fits GitHub's patterns. Selecting a mode does not launch it.
+- Each enabled Study Mode has a direct Start action. There is no visible session builder, build-session CTA, rounds selector, or user-facing multi-mode queue.
+- Curriculum selection is a shared hierarchy containing generated-problem topic leaves and MCQ-bank leaves. Parent selection and indeterminate state cover both leaf types; imported banks are managed in the same hierarchy.
+- The shared curriculum is a typed projection over independent authoritative registries. Do not merge topic IDs, MCQ bank IDs, question content, scoring, or mastery ledgers.
+- Provide visible hover, active, selected, disabled, focus, loading, success, warning, and error states. Preserve keyboard navigation, touch usability, accessible labels, and reduced-motion behavior.
 
 ## Component coverage
 
-The shared layer applies to navigation, sidebar and curriculum hierarchy, Study Mode selection rows, mastery rows, problem and solution surfaces, MCQ setup and question states, equation identification, unit conversion, reference tables, carousels, tooltips, dialogs, import/export feedback, and direct activity launch surfaces.
+The shared layer applies consistently to the app header, sidebar/navigation, Study Mode selection, curriculum/mastery tree, problem generator, solution steps, MCQ setup/study/exam/summary, equation identification, unit conversion, reference tables, carousels, tooltips, dialogs, import/export, and all direct activity launch surfaces.
+
+Feature styles own domain-specific layout and content; the GitHub layer owns shared visual tokens, navigation, controls, surfaces, and interaction states.
 
 ## Verification and boundaries
 
-- The iOS layer owns platform-level tokens, typography, surfaces, controls, responsive navigation, and interaction feedback. Feature modules own domain-specific state and content.
-- This is a presentation and interaction contract only. It must not change problem generation, engineering calculations, answer evaluation, learner-knowledge isolation, MCQ scoring, mastery semantics, or persistence ownership.
-- Test both light and dark themes, desktop and mobile breakpoints, keyboard and touch interaction, safe-area behavior, and horizontal overflow. Automated browser assertions are necessary; visual acceptance requires actual desktop/mobile artifact inspection when that check is authorized.
+- The GitHub layer is presentation-only. It must not change engineering calculations, problem generation, answer evaluation, learner-knowledge isolation, MCQ scoring, mastery semantics, or persistence ownership.
+- Test light and dark themes, desktop and mobile navigation, keyboard and touch interaction, 320px minimum viewport, and horizontal overflow.
+- Automated browser assertions and performance checks are required. The user waived manual screenshot inspection for this task; do not claim manual visual acceptance.
+- Remove superseded iOS styles, tokens, tests, and verification scripts. Do not maintain two competing platform systems.
