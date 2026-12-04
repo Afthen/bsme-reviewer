@@ -339,7 +339,7 @@ export function serializeSpatialLayoutSvg(projection, layout, options = {}) {
 
 /** DOM renderer; all content is assigned through textContent/setAttribute. */
 export function renderSpatialLayoutFigure(projection, layout, options = {}) {
-  const plan = buildPlan(projection, layout, options);
+  const plan = createSpatialSvgPlan(projection, layout, options);
   if (typeof document === "undefined") fail("dom-unavailable", "document", "DOM rendering requires a browser document");
   const figure = document.createElement("figure");
   figure.className = "spatial-figure spatial-layout-figure";
