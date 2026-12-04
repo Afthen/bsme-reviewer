@@ -60,6 +60,8 @@ jobs:
           declare -A selected=()
           while IFS= read -r file; do
             [[ -z "$file" ]] && continue
+            # Deleted paths occur in git diff --name-only but cannot be run as tests.
+            [[ -f "$file" ]] || continue
             case "$file" in
               src/ui/topic_mastery_tree.js|src/mastery/aggregation.js)
                 selected["test/topic_mastery_tree_test.js"]=1 ;;
