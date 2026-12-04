@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { withSeededRandom } from "./matrix_helpers.js";
 import { createSpatialModel, validateSpatialModel, getSpatialBounds, projectSpatialModel, solveSpatialModel } from "../src/core/spatial_model.js";
-import { createShaftBearingSpanSpatialModel } from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
+import { createShaftBearingSpanSpatialView } from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
 import { createShaftRigidityDeflectionSystem } from "../src/topics/machine_design/shafting/rigidity_deflection/system.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
-import { createBevelGearSpatialModel } from "../src/topics/machine_design/bevel_gears/diagram.js";
+import { createBevelGearSpatialView } from "../src/topics/machine_design/bevel_gears/diagram.js";
 import { createBevelGearSystem } from "../src/topics/machine_design/bevel_gears/system.js";
 import { createBoilerProcessSpatialModel } from "../src/topics/powerplant_design/steam_power_plants/boiler/diagram.js";
 import { createBoilerSystem } from "../src/topics/powerplant_design/steam_power_plants/boiler/system.js";
@@ -57,22 +57,23 @@ test("world-to-screen projection preserves the same scale on both planar axes",(
   assert.ok(Math.abs(sx-sy)<1e-12, "projection must not distort physical aspect ratio");
   assert.deepEqual(getSpatialBounds(model),{minX:0,minY:0,maxX:100,maxY:50,width:100,height:50});
 });
-test("shaft-span diagram preserves L=a+b in SI and US display systems",()=>{
+test("shaft-span recursive physical view preserves L=a+b in SI and US display systems",()=>{
   for(const mode of ["SI","US"]){
     const system=createShaftRigidityDeflectionSystem({sys:mode});
-    const model=createShaftBearingSpanSpatialModel(system);
-    const points=new Map(model.entities.filter(e=>e.type==="point").map(p=>[p.id,p]));
+    const view=createShaftBearingSpanSpatialView(system);
+    const nodes=new Map(view.projection.nodes.map(node=>[node.id,node]));
     const toMm=(key)=>convertUnitValue(system[key],system._u[key],"mm",DIMENSIONS.LENGTH);
-    assert.ok(Math.abs(points.get("load-point").x-toMm("a"))<1e-7);
-    assert.ok(Math.abs(points.get("bearing-b").x-toMm("L"))<1e-7);
+    assert.ok(Math.abs(nodes.get("shaft").geometry.to.x-toMm("L"))<1e-7);
+    assert.ok(Math.abs(nodes.get("load").geometry.from.x-toMm("a"))<1e-7);
     assert.ok(Math.abs(toMm("a")+toMm("b")-toMm("L"))<1e-7);
-    assert.equal(model.constraints.length,7);
-    assert.equal(model.entities.find(entity=>entity.id==="label-P").text,Number.isFinite(system.F_v)?"F_v":Number.isFinite(system.F)?"F":"P");
+    assert.equal(view.layout.strategy.id,"spatial.physical.preserve-geometry");
+    assert.deepEqual(view.projection.annotations.filter(item=>item.kind==="dimension").map(item=>item.label).sort(),["L","a","b"]);
+    assert.ok(view.composition.definitions.some(definition=>definition.id==="definition-support-a"));
   }
 });
-test("shaft-span diagram rejects a geometrically inconsistent state",()=>{
+test("shaft-span recursive physical view rejects a geometrically inconsistent state",()=>{
   const system=createShaftRigidityDeflectionSystem({sys:"SI"});
-  assert.throws(()=>createShaftBearingSpanSpatialModel({...system,b:system.b+10}),/L = a \+ b/);
+  assert.throws(()=>createShaftBearingSpanSpatialView({...system,b:system.b+10}),/L = a \\+ b/);
 });
 
 test("constraint propagation solves explicitly determined 2D coordinates without guessing",()=>{
@@ -137,44 +138,36 @@ test("randomized spur-gear pitch geometry remains tangent and dimensionally cohe
   }
 });
 
-test("straight bevel-gear axial section independently preserves both pitch cones and their shared rolling generator in SI and US",()=>{
+test("straight bevel-gear recursive physical view preserves both pitch cones and their shared rolling generator in SI and US",()=>{
   for(const mode of ["SI","US"])for(const seed of [1,2,7,42,2026]){
     const system=withSeededRandom(seed,()=>createBevelGearSystem({sys:mode}));
-    const model=createBevelGearSpatialModel(system);
-    const points=new Map(model.entities.filter(entity=>entity.type==="point").map(point=>[point.id,point]));
+    const view=createBevelGearSpatialView(system);
+    const nodes=new Map(view.projection.nodes.map(node=>[node.id,node]));
     const lengthMm=key=>convertUnitValue(system[key],system._u[key],"mm",DIMENSIONS.LENGTH);
     const D1=lengthMm("D_P1"),D2=lengthMm("D_P2"),R=lengthMm("R"),b=lengthMm("b");
     const delta1=system.delta1*Math.PI/180,delta2=system.delta2*Math.PI/180;
     const referenceR1=D1/(2*Math.sin(delta1)),referenceR2=D2/(2*Math.sin(delta2));
-    const inner=R-b;
     const near=(actual,expected,message)=>assert.ok(Math.abs(actual-expected)<1e-7,message+" (actual "+actual+", expected "+expected+")");
     near(R,referenceR1,"cone distance from pinion pitch diameter");
     near(R,referenceR2,"cone distance from gear pitch diameter");
     near(delta1+delta2,Math.PI/2,"right-angle shaft pitch-cone angle sum");
     assert.ok(b<=R/3+1e-7,"face width remains within the documented R/3 bound");
-    near(points.get("outer-pitch").x,R*Math.cos(delta1),"outer pinion-generator x");
-    near(points.get("outer-pitch").y,R*Math.sin(delta1),"outer pinion-generator y");
-    near(points.get("outer-gear-check").x,R*Math.sin(delta2),"outer gear-generator x");
-    near(points.get("outer-gear-check").y,R*Math.cos(delta2),"outer gear-generator y");
-    near(points.get("inner-pitch").x,inner*Math.cos(delta1),"inner pinion-generator x");
-    near(points.get("inner-pitch").y,inner*Math.sin(delta1),"inner pinion-generator y");
-    near(points.get("inner-gear-check").x,inner*Math.sin(delta2),"inner gear-generator x");
-    near(points.get("inner-gear-check").y,inner*Math.cos(delta2),"inner gear-generator y");
-    const outerPinion=points.get("outer-pitch"),outerGear=points.get("outer-gear-check");
-    const innerPinion=points.get("inner-pitch"),innerGear=points.get("inner-gear-check");
-    near(Math.hypot(outerPinion.x,outerPinion.y),R,"outer pinion cone generator length");
-    near(Math.hypot(outerGear.x,outerGear.y),R,"outer gear cone generator length");
-    near(Math.hypot(outerPinion.x-outerGear.x,outerPinion.y-outerGear.y),0,"common outer rolling-generator endpoint");
-    near(Math.hypot(innerPinion.x-innerGear.x,innerPinion.y-innerGear.y),0,"common inner rolling-generator endpoint");
-    near(Math.hypot(outerPinion.x-innerPinion.x,outerPinion.y-innerPinion.y),b,"physical face width");
-    const pinionAxis=points.get("pinion-axis-end"),gearAxis=points.get("gear-axis-end");
-    near(pinionAxis.y,0,"pinion shaft centerline is horizontal");
-    near(gearAxis.x,0,"gear shaft centerline is vertical");
-    near(pinionAxis.x*gearAxis.x+pinionAxis.y*gearAxis.y,0,"perpendicular shaft centerline dot product");
-    assert.ok(model.constraints.some(c=>c.type==="coincident"&&c.a==="outer-pitch"&&c.b==="outer-gear-check"));
-    assert.ok(model.constraints.some(c=>c.type==="coincident"&&c.a==="inner-pitch"&&c.b==="inner-gear-check"));
-    assert.ok(model.constraints.some(c=>c.type==="perpendicular"&&c.a==="apex"&&c.b==="pinion-axis-end"&&c.c==="apex"&&c.d==="gear-axis-end"));
-    assert.equal(model.constraints.length,8);
+    const pinion=nodes.get("pinion-cone").geometry.points;
+    const gear=nodes.get("gear-cone").geometry.points;
+    const face=nodes.get("face-width").geometry;
+    near(pinion[2].x,R*Math.cos(delta1),"outer pinion-generator x");
+    near(pinion[2].y,R*Math.sin(delta1),"outer pinion-generator y");
+    near(gear[2].x,R*Math.sin(delta2),"outer gear-generator x");
+    near(gear[2].y,R*Math.cos(delta2),"outer gear-generator y");
+    near(pinion[3].x,(R-b)*Math.cos(delta1),"inner pinion-generator x");
+    near(pinion[3].y,(R-b)*Math.sin(delta1),"inner pinion-generator y");
+    near(gear[3].x,(R-b)*Math.sin(delta2),"inner gear-generator x");
+    near(gear[3].y,(R-b)*Math.cos(delta2),"inner gear-generator y");
+    near(Math.hypot(pinion[2].x-gear[2].x,pinion[2].y-gear[2].y),0,"common outer rolling-generator endpoint");
+    near(Math.hypot(pinion[3].x-gear[3].x,pinion[3].y-gear[3].y),0,"common inner rolling-generator endpoint");
+    near(Math.hypot(face.to.x-face.from.x,face.to.y-face.from.y),b,"physical face width");
+    assert.equal(view.layout.strategy.id,"spatial.physical.preserve-geometry");
+    assert.equal(view.projection.nodes.filter(node=>node.geometry.kind==="polygon").length,2);
   }
 });
 
@@ -381,11 +374,12 @@ test("translation, reflection, and uniform scaling preserve independent distance
 test("mixed-unit shaft geometry normalizes each dimension independently",()=>{
   const base=createShaftRigidityDeflectionSystem({sys:"SI"});
   const system={...base,L:1,a:1,b:8.56,_u:{...base._u,L:"m",a:"yd",b:"cm"}};
-  const model=createShaftBearingSpanSpatialModel(system);
-  const points=new Map(model.entities.filter(e=>e.type==="point").map(p=>[p.id,p]));
-  assert.ok(Math.abs(points.get("load-point").x-914.4)<1e-8);
-  assert.ok(Math.abs(points.get("bearing-b").x-1000)<1e-8);
+  const view=createShaftBearingSpanSpatialView(system);
+  const nodes=new Map(view.projection.nodes.map(node=>[node.id,node]));
+  assert.ok(Math.abs(nodes.get("load").geometry.from.x-914.4)<1e-8);
+  assert.ok(Math.abs(nodes.get("shaft").geometry.to.x-1000)<1e-8);
 });
+
 test("near-tangent and coincident circles remain numerically stable",()=>{
   const base={id:"circle-pairs",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
     {id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:2+1e-8,y:0},
