@@ -81,8 +81,16 @@ function mapPoint(point, viewBox, yDirection) {
   finite(point.y, "point.y");
   return {
     x: point.x - viewBox.minX,
-    y: yDirection === "up" ? viewBox.minY + viewBox.height - (point.y - viewBox.minY) : point.y - viewBox.minY
+    y: yDirection === "up" ? viewBox.height - (point.y - viewBox.minY) : point.y - viewBox.minY
   };
+}
+
+function inside(point, bounds, path) {
+  const epsilon = Math.max(1e-9, Math.max(Math.abs(bounds.x), Math.abs(bounds.y), bounds.width, bounds.height) * 1e-10);
+  if (point.x < bounds.x - epsilon || point.y < bounds.y - epsilon ||
+      point.x > bounds.x + bounds.width + epsilon || point.y > bounds.y + bounds.height + epsilon) {
+    fail("geometry-outside-bounds", path, "Domain geometry must fit inside its declared layout bounds");
+  }
 }
 
 function validateGeometry(node, placement, projection, path) {
@@ -100,15 +108,23 @@ function validateGeometry(node, placement, projection, path) {
       finite(geometry.center.x, path + ".geometry.center.x");
       finite(geometry.center.y, path + ".geometry.center.y");
       positive(geometry.radius, path + ".geometry.radius");
+      inside({ x: geometry.center.x - geometry.radius, y: geometry.center.y - geometry.radius }, placement.bounds, path + ".bounds");
+      inside({ x: geometry.center.x + geometry.radius, y: geometry.center.y + geometry.radius }, placement.bounds, path + ".bounds");
       break;
     case "point":
       if (!geometry.position || typeof geometry.position !== "object") fail("invalid-geometry", path + ".geometry.position", "Point requires a position");
       finite(geometry.position.x, path + ".geometry.position.x");
       finite(geometry.position.y, path + ".geometry.position.y");
+      inside(geometry.position, placement.bounds, path + ".bounds");
       break;
     case "rectangle":
       positive(placement.bounds.width, path + ".bounds.width");
       positive(placement.bounds.height, path + ".bounds.height");
+      for (const key of ["x", "y", "width", "height"]) finite(geometry[key], path + ".geometry." + key);
+      if (geometry.x !== placement.bounds.x || geometry.y !== placement.bounds.y ||
+          geometry.width !== placement.bounds.width || geometry.height !== placement.bounds.height) {
+        fail("geometry-bounds-mismatch", path + ".geometry", "Rectangle geometry must match its resolved placement bounds exactly");
+      }
       break;
     case "segment":
       if (!geometry.from || !geometry.to) fail("invalid-geometry", path + ".geometry", "Segment requires endpoints");
@@ -116,12 +132,15 @@ function validateGeometry(node, placement, projection, path) {
       finite(geometry.from.y, path + ".geometry.from.y");
       finite(geometry.to.x, path + ".geometry.to.x");
       finite(geometry.to.y, path + ".geometry.to.y");
+      inside(geometry.from, placement.bounds, path + ".bounds");
+      inside(geometry.to, placement.bounds, path + ".bounds");
       break;
     case "polygon":
       if (!Array.isArray(geometry.points) || geometry.points.length < 3) fail("invalid-geometry", path + ".geometry.points", "Polygon requires at least three points");
       geometry.points.forEach((point, index) => {
         finite(point.x, `${path}.geometry.points[${index}].x`);
         finite(point.y, `${path}.geometry.points[${index}].y`);
+        inside(point, placement.bounds, path + ".bounds");
       });
       break;
     default:
@@ -231,8 +250,9 @@ function buildPlan(projection, layout, options = {}) {
   const placementById = new Map(layout.placements.map(placement => [placement.id, placement]));
   const elements = [];
 
+  const edgeById = new Map(layout.edges.map(edge => [edge.id, edge]));
   for (const route of layout.routes) {
-    const edge = layout.edges.find(item => item.id === route.id);
+    const edge = edgeById.get(route.id);
     const points = route.points.map(point => mapPoint(point, viewBox, yDirection));
     elements.push({
       tag: "polyline",
@@ -276,6 +296,12 @@ function buildPlan(projection, layout, options = {}) {
   const height = options.height ?? Math.round(width * viewBox.height / viewBox.width);
   positive(width, "options.width");
   positive(height, "options.height");
+  if (options.cornerRadius !== undefined) {
+    finite(options.cornerRadius, "options.cornerRadius");
+    if (options.cornerRadius < 0) fail("invalid-radius", "options.cornerRadius", "Corner radius cannot be negative");
+  }
+  if (options.pointRadius !== undefined) positive(options.pointRadius, "options.pointRadius");
+  if (options.maxWidth !== undefined) positive(options.maxWidth, "options.maxWidth");
   return Object.freeze({
     id: prefix,
     title,
