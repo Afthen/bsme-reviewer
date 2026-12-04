@@ -781,6 +781,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   initTopicMasteryTree(getCurriculumTreeOptions({
     initialExpandedNodeIds: ["subject:Machine Design", "subject:PIPE-CNS"]
   }));
+  updateMcqSidebar(await getSelectedMcqSets());
   markAppPerformance("topic-tree-initialized");
   setupHeaderActions();
 
@@ -849,6 +850,7 @@ async function onCurriculumSelectionChange(selection = {}) {
   refreshCurriculumSelector();
 
   if (appMode === "study") {
+    if (mcqsChanged) updateMcqSidebar(await getSelectedMcqSets());
     if (!studyState || studyState.status !== "active") renderStudyHome();
     return;
   }
