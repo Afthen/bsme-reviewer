@@ -33,9 +33,11 @@ test("responsive navigation follows a GitHub-style mobile drawer rather than an 
 test("Study Modes use a Primer checkbox ActionList with immediate independent multi-select state", () => {
   const css = read("../styles/github.css");
   const selector = read("../src/ui/study_activity_selector.js");
+  const studyCss = read("../styles/study.css");
   assert.match(selector, /setAttribute\("role", "checkbox"\)/);
   assert.match(selector, /setAttribute\("aria-checked"/);
   assert.doesNotMatch(selector, /aria-pressed/);
+  assert.doesNotMatch(studyCss, /study-topic-tags|study-topic-tag/);
   assert.match(css, /\.study-modes-list\s*\{[\s\S]*?flex-direction:\s*column/);
   assert.match(css, /\.study-mode-choice\s*\{[\s\S]*?min-height:\s*36px/);
   assert.match(css, /\.study-mode-choice\.is-selected \.study-mode-choice-check-icon/);
