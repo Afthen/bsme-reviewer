@@ -1,3 +1,5 @@
+import { createOcticon } from "./octicons.js";
+
 /**
  * MCQ setup screen: mode selection, batch sizing, and timer configuration.
  *
