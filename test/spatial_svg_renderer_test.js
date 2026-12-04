@@ -306,3 +306,27 @@ test("renderer emits polygon, polyline, line, and arrow geometry without domain-
   assert.equal(svg.querySelectorAll("text").length, 1);
   assert.equal(svg.querySelectorAll("polygon")[0].getAttribute("data-spatial-node"), "cone");
 });
+
+test("renderer preserves validated semantic visual classes on generic state-plot geometry", () => {
+  const projection = {
+    schemaVersion: 1,
+    id: "diesel-role-render",
+    validation: { status: "valid", validatorId: "test.state-plot", version: "1" },
+    representation: { id: "test.diesel-tv", semanticClass: "state-plot" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "normalized-T-v-plot", yDirection: "up" },
+    nodes: [{
+      id: "compression",
+      visualClass: "spatial-cycle-compression",
+      showLabel: false,
+      geometry: { kind: "polyline", points: [{ x: 0, y: 0 }, { x: 1, y: 1 }] },
+      bounds: { x: 0, y: 0, width: 1, height: 1 }
+    }],
+    edges: [],
+    annotations: []
+  };
+  const layout = resolveSpatialLayout(projection, { strategies: [createStatePlotPreservationStrategy()] });
+  const input = renderInput({ projection, layout });
+  const svg = renderSpatialSvg(input, { document: fakeDocument }).children[0];
+  const curve = svg.querySelectorAll("polyline")[0];
+  assert.ok(curve.getAttribute("class").split(" ").includes("spatial-cycle-compression"));
+});

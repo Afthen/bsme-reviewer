@@ -218,7 +218,11 @@ export function createSpatialSvgRenderPlan(input) {
       };
       labels.push(label);
     }
-    return { id: placement.id, geometry: rendered, label };
+    const visualClass = source.visualClass;
+    if (visualClass !== undefined && (typeof visualClass !== "string" || !/^[a-z][a-z0-9-]*$/.test(visualClass))) {
+      fail("invalid-visual-class", `projection.nodes[${placement.id}].visualClass`, "Visual classes must be one safe CSS class token");
+    }
+    return { id: placement.id, geometry: rendered, label, ...(visualClass ? { visualClass } : {}) };
   });
 
   const edges = [];
@@ -484,7 +488,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       shape.setAttribute("cx", geometry.cx);
       shape.setAttribute("cy", geometry.cy);
       shape.setAttribute("r", geometry.r);
-      shape.setAttribute("class", geometry.kind === "circle" ? "spatial-svg-physical-circle" : "spatial-svg-point");
+      shape.setAttribute("class", [geometry.kind === "circle" ? "spatial-svg-physical-circle" : "spatial-svg-point", node.visualClass].filter(Boolean).join(" "));
       shape.setAttribute("fill", geometry.kind === "circle" ? "none" : "#cf222e");
       shape.setAttribute("stroke", geometry.kind === "circle" ? "#0969da" : "none");
       shape.setAttribute("stroke-width", "0.5");
@@ -495,14 +499,14 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       shape.setAttribute("width", geometry.width);
       shape.setAttribute("height", geometry.height);
       shape.setAttribute("rx", Math.min(geometry.height * 0.12, geometry.width * 0.08));
-      shape.setAttribute("class", "spatial-svg-node");
+      shape.setAttribute("class", ["spatial-svg-node", node.visualClass].filter(Boolean).join(" "));
       shape.setAttribute("fill", "#ddf4ff");
       shape.setAttribute("stroke", "#0969da");
       shape.setAttribute("stroke-width", "1.5");
     } else if (geometry.kind === "polygon" || geometry.kind === "polyline") {
       shape = documentRef.createElementNS(SVG_NS, geometry.kind);
       shape.setAttribute("points", geometry.points.map(point => point.x + "," + point.y).join(" "));
-      shape.setAttribute("class", geometry.kind === "polygon" ? "spatial-svg-polygon" : "spatial-svg-polyline");
+      shape.setAttribute("class", [geometry.kind === "polygon" ? "spatial-svg-polygon" : "spatial-svg-polyline", node.visualClass].filter(Boolean).join(" "));
       shape.setAttribute("fill", geometry.kind === "polygon" ? "#ddf4ff" : "none");
       shape.setAttribute("stroke", geometry.kind === "polygon" ? "#0969da" : "#57606a");
       shape.setAttribute("stroke-width", "1.5");
@@ -514,7 +518,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       shape.setAttribute("y1", geometry.y1);
       shape.setAttribute("x2", geometry.x2);
       shape.setAttribute("y2", geometry.y2);
-      shape.setAttribute("class", geometry.kind === "arrow" ? "spatial-svg-arrow" : "spatial-svg-line");
+      shape.setAttribute("class", [geometry.kind === "arrow" ? "spatial-svg-arrow" : "spatial-svg-line", node.visualClass].filter(Boolean).join(" "));
       shape.setAttribute("fill", "none");
       shape.setAttribute("stroke", geometry.kind === "arrow" ? "#cf222e" : "#57606a");
       shape.setAttribute("stroke-width", "1.5");

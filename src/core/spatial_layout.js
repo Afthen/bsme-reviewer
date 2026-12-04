@@ -342,6 +342,40 @@ export function createPhysicalPreservationStrategy() {
  * explicitly routed connections. Unlike a DAG arranger, this accepts cyclic
  * feedback topology because it does not infer a topological order.
  */
+/**
+ * State-plot strategy: preserve declared thermodynamic/engineering plot
+ * coordinates and closed process paths. It does not rescale either axis or
+ * infer a new path from process names.
+ */
+export function createStatePlotPreservationStrategy() {
+  return freeze({
+    id: "spatial.state-plot.preserve-declared-geometry",
+    version: "1",
+    capabilities: {
+      operations: ["layout"],
+      representationClasses: ["state-plot"],
+      dimensions: [2],
+      features: ["preserve-declared-geometry", "preserve-cyclic-paths", "deterministic-order"]
+    },
+    resolve({ projection }) {
+      const placements = projection.nodes.map((node, index) => {
+        if (!node.geometry) fail("missing-state-plot-geometry", `projection.nodes[${index}].geometry`, "State-plot nodes require declared geometry");
+        if (!node.bounds) fail("missing-state-plot-bounds", `projection.nodes[${index}].bounds`, "State-plot nodes require declared bounds");
+        return { id: node.id, geometry: clone(node.geometry), bounds: clone(node.bounds) };
+      });
+      return {
+        schemaVersion: 1,
+        projectionId: projection.id,
+        placements,
+        edges: clone(projection.edges ?? []),
+        routes: [],
+        bounds: boundsOf(placements.map(item => ({ id: item.id, ...item.bounds }))),
+        diagnostics: []
+      };
+    }
+  });
+}
+
 export function createDeclaredSchematicStrategy() {
   return freeze({
     id: "spatial.schematic.preserve-declared-geometry",

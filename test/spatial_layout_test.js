@@ -5,6 +5,7 @@ import {
   createDeclaredSchematicStrategy,
   createHierarchicalDagStrategy,
   createPhysicalPreservationStrategy,
+  createStatePlotPreservationStrategy,
   resolveSpatialLayout
 } from "../src/core/spatial_layout.js";
 
@@ -60,6 +61,32 @@ function expectCode(action, code) {
     return true;
   });
 }
+
+test("state-plot strategy preserves declared cycle geometry and accepts closed process paths", () => {
+  const projection = {
+    schemaVersion: 1,
+    id: "diesel-state-plot",
+    validation: { status: "valid", validatorId: "thermodynamics.diesel-cycle", version: "1" },
+    representation: { id: "thermodynamics.diesel-cycle.T-v", semanticClass: "state-plot" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "normalized-T-v-plot", yDirection: "up" },
+    nodes: [
+      { id: "compression", geometry: { kind: "polyline", points: [{ x: 1.16, y: 0.4 }, { x: 0.2, y: 0.8 }] }, bounds: { x: 0.2, y: 0.4, width: 0.96, height: 0.4 } },
+      { id: "heat-addition", geometry: { kind: "line", from: { x: 0.2, y: 0.8 }, to: { x: 0.6, y: 1 } }, bounds: { x: 0.2, y: 0.8, width: 0.4, height: 0.2 } },
+      { id: "expansion", geometry: { kind: "polyline", points: [{ x: 0.6, y: 1 }, { x: 1.16, y: 0.5 }] }, bounds: { x: 0.6, y: 0.5, width: 0.56, height: 0.5 } },
+      { id: "heat-rejection", geometry: { kind: "line", from: { x: 1.16, y: 0.5 }, to: { x: 1.16, y: 0.4 } }, bounds: { x: 1.16, y: 0.4, width: 0, height: 0.1 } }
+    ],
+    edges: [],
+    annotations: []
+  };
+  const layout = resolveSpatialLayout(projection, {
+    strategies: [createStatePlotPreservationStrategy()],
+    requiredFeatures: ["preserve-declared-geometry", "preserve-cyclic-paths"]
+  });
+  assert.equal(layout.strategy.id, "spatial.state-plot.preserve-declared-geometry");
+  assert.deepEqual(layout.placements.map(item => item.geometry), projection.nodes.map(item => item.geometry));
+  assert.equal(layout.placements.length, 4);
+  assert.deepEqual(layout.routes, []);
+});
 
 test("physical preservation strategy retains domain geometry and metric bounds exactly", () => {
   const projection = physicalProjection();

@@ -7,6 +7,7 @@ export function createSpatialCompositionFromComponents({
   id,
   domainId,
   frame,
+  representation = "physical-geometry",
   components,
   relationships = [],
   connections = [],
@@ -14,6 +15,7 @@ export function createSpatialCompositionFromComponents({
 } = {}) {
   if (typeof id !== "string" || !id.trim()) throw new TypeError("Spatial composition factory requires a stable ID.");
   if (typeof domainId !== "string" || !domainId.trim()) throw new TypeError("Spatial composition factory requires a domain ID.");
+  if (typeof representation !== "string" || !representation.trim()) throw new TypeError("Spatial composition factory requires a representation class.");
   if (!frame || frame.dimension !== 2 || frame.coordinateSystem !== "cartesian" ||
       typeof frame.unit !== "string" || !frame.unit.trim()) {
     throw new TypeError("Spatial composition factory requires an explicit Cartesian 2D frame.");
@@ -34,6 +36,9 @@ export function createSpatialCompositionFromComponents({
     if (!component.geometry || typeof component.geometry !== "object" || Array.isArray(component.geometry)) {
       throw new TypeError(`Spatial component [${component.id}] requires a geometry object.`);
     }
+    if (component.visualClass !== undefined && (typeof component.visualClass !== "string" || !/^[a-z][a-z0-9-]*$/.test(component.visualClass))) {
+      throw new TypeError(`Spatial component [${component.id}] visualClass must be one safe CSS class token.`);
+    }
     if (component.ports !== undefined && !Array.isArray(component.ports)) {
       throw new TypeError(`Spatial component [${component.id}] ports must be an array.`);
     }
@@ -48,7 +53,7 @@ export function createSpatialCompositionFromComponents({
     id: `definition-${component.id}`,
     domain: {
       id: component.domainId || `${domainId}.${component.kind || component.id}`,
-      representation: "physical-geometry"
+      representation
     },
     frame,
     parameters: [
@@ -58,7 +63,7 @@ export function createSpatialCompositionFromComponents({
     entities: [{
       id: "body",
       kind: component.kind || "physical-geometry-primitive",
-      data: { geometry: component.geometry }
+      data: { geometry: component.geometry, ...(component.visualClass ? { visualClass: component.visualClass } : {}) }
     }],
     ports: component.ports ?? [],
     constraints: [],
@@ -70,7 +75,7 @@ export function createSpatialCompositionFromComponents({
 
   const rootDefinition = {
     id: "diagram-root",
-    domain: { id: `${domainId}.diagram`, representation: "physical-geometry" },
+    domain: { id: `${domainId}.diagram`, representation },
     frame,
     parameters: [],
     entities: [
