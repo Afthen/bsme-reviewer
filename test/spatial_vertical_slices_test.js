@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateProblem } from "../src/core/problem_gen.js";
+import { withSeededRandom } from "./matrix_helpers.js";
 import { spurGearsTopic } from "../src/topics/machine_design/spur_gears/index.js";
 import { openFeedwaterTopic } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/index.js";
 import { boilerTopic } from "../src/topics/powerplant_design/steam_power_plants/boiler/index.js";
@@ -194,11 +195,11 @@ test("production problem generation selects one recursive spatial view for migra
     [spurGearsTopic, "spur-gear-pitch-projection"],
     [openFeedwaterTopic, "open-feedwater-heater-flow"]
   ];
-  for (const [topic, projectionId] of cases) {
-    const problem = generateProblem(topic, () => 0, {
+  for (const [index, [topic, projectionId]] of cases.entries()) {
+    const problem = withSeededRandom(101 + index, () => generateProblem(topic, () => 0, {
       mode: "SI",
       generationProfile: { disableFading: true }
-    });
+    }));
     assert.ok(problem, `Expected a generated problem for ${topic.id}`);
     assert.equal(problem.spatialView?.kind, "projection-layout");
     assert.equal(problem.spatialView.projection.id, projectionId);
@@ -209,10 +210,10 @@ test("production problem generation selects one recursive spatial view for migra
 });
 
 test("unmigrated topics use the explicit legacy spatial-view variant without a parallel model field", () => {
-  const problem = generateProblem(boilerTopic, () => 0, {
+  const problem = withSeededRandom(103, () => generateProblem(boilerTopic, () => 0, {
     mode: "SI",
     generationProfile: { disableFading: true }
-  });
+  }));
   assert.ok(problem);
   assert.equal(problem.spatialView?.kind, "legacy-model");
   assert.equal(problem.spatialView.model.id, "boiler-process-flow");
