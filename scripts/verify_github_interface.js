@@ -154,7 +154,7 @@ async function assertPlatformStyles(page, viewport, label, errors) {
   if (label.startsWith("sidebar-") && result.selectedModeCount !== 1) {
     throw new Error(`${label}: the reference state must retain one independently selected mode: ${JSON.stringify(result)}`);
   }
-  if (label.startsWith("sidebar-") && !String(result.selectedModeCheckmark).includes("✓")) {
+  if (label.startsWith("sidebar-") && (!result.selectedModeCheckmark || result.selectedModeCheckmark.borderLeftWidth !== "2px" || result.selectedModeCheckmark.borderBottomWidth !== "2px")) {
     throw new Error(`${label}: selected Study Mode has no checkmark: ${JSON.stringify(result)}`);
   }
   if (label.startsWith("sidebar-mobile") &&
