@@ -383,7 +383,7 @@ input[type="range"] { accent-color: var(--ios-blue); }
 .equation-selection-step, .study-session-bar,
 .study-preset-card, .unit-conversion-prompt, .unit-conversion-solution,
 .carousel-card, .uc-card, .topic-reference-panel, .topic-mastery-footer,
-.mastery-dialog-content, .selection-prompt, .study-home-prompt {
+.mastery-dialog-content, .selection-prompt {
   border: 1px solid var(--ios-separator);
   border-radius: var(--ios-radius-card);
   background: var(--ios-surface);
