@@ -13,6 +13,7 @@ on:
       - "scripts/benchmark_browser_startup.js"
       - "scripts/verify_study_persistence_browser.js"
       - "scripts/verify_pressure_unit_browser.js"
+      - "scripts/verify_github_interface.js"
       - ".github/workflows/browser-performance.yml"
   push:
     branches:
@@ -81,8 +82,8 @@ jobs:
         run: node scripts/verify_study_persistence_browser.js
       - name: Verify pressure-unit dial clicks and conversions on desktop/mobile
         run: node scripts/verify_pressure_unit_browser.js
-      - name: Verify iOS interface styles and capture desktop/mobile feature states
-        run: node scripts/verify_ios_interface.js
+      - name: Verify GitHub Primer interface styles and capture desktop/mobile feature states
+        run: node scripts/verify_github_interface.js
       - name: Run desktop and mobile startup benchmarks
         run: |
           set -o pipefail
@@ -96,6 +97,6 @@ jobs:
             browser-performance.json
             browser-performance.log
             browser-artifacts/*.png
-            ios-interface-artifacts/*.png
+            github-interface-artifacts/*.png
           if-no-files-found: warn
           retention-days: 30
