@@ -89,11 +89,15 @@ test("launcher blocks only activities whose required curriculum scope is empty",
   assert.deepEqual(buttons.map(button => button.disabled), [true, true, true, false]);
 });
 
-test("empty selection presents a direct instruction, not a build-session CTA", t => {
+test("empty selection offers direct navigation to Study Modes, not a session builder", t => {
   installDom(t);
   const root = new FakeElement();
-  renderStudyLauncherView(root, { selectedActivityTypes: [] });
-  assert.match(find(root, "study-launcher-empty").textContent, /Select one or more Study Modes/);
+  let opened = false;
+  renderStudyLauncherView(root, { selectedActivityTypes: [], onOpenCurriculum: () => { opened = true; } });
+  assert.match(find(root, "study-launcher-empty").children[0].textContent, /Choose a study mode/);
+  assert.equal(find(root, "study-launcher-empty-action").textContent, "Choose modes");
+  find(root, "study-launcher-empty-action").click();
+  assert.equal(opened, true);
   assert.equal(find(root, "study-start"), null);
 });
 
