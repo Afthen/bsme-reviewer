@@ -656,54 +656,18 @@ button, select, input, textarea { touch-action: manipulation; }
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-@media (min-width: 769px) {
-  .workspace > aside {
-    width: 306px;
-    max-width: 306px;
-    flex-basis: 306px;
-    border-right: 1px solid var(--borderColor-default);
-  }
-  .workspace > main { padding-top: 28px; }
-}
 @media (max-width: 768px) {
-  body { height: 100dvh; min-height: 100dvh; overflow: hidden; }
-  body > header {
-    min-height: 52px;
-    flex-direction: row;
-    align-items: center;
-    padding: max(7px, 0px) 12px 7px;
-  }
-  .header-left { flex: 1; }
-  .app-brand { display: inline; font-size: 17px; }
-  .header-actions { justify-content: flex-end; }
-  .workspace { height: calc(100dvh - 52px - 0px); overflow: auto; }
-  main { min-height: 100%; padding: 18px 14px max(28px, 0px); }
-  .workspace > aside, aside {
-    top: 0px;
-    bottom: 0px;
-    width: min(88vw, 360px);
-    max-width: min(88vw, 360px);
-    padding: 18px 14px max(20px, 0px);
-    border: 0;
-    border-radius: 0 18px 18px 0;
-    box-shadow: var(--shadow-popover);
-  }
-  #sidebar-overlay {
-    background: rgba(0,0,0,.30);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
   .article-container { gap: 14px; }
-  .problem-header { padding: 17px; }
+  .problem-header { padding: 16px; }
   .solution-top { align-items: center; }
   .study-session-bar { gap: 8px; }
-  .mcq-container { padding: 10px; }
+  .mcq-container { padding: 12px; }
   .dropdown-menu { max-width: calc(100vw - 28px); }
 }
 @media (max-width: 420px) {
   .app-brand { font-size: 15px; }
   .header-left { gap: 7px; }
-  .app-sidebar-toggle { width: 34px; min-width: 34px; height: 34px; }
+  .app-sidebar-toggle { width: 32px; min-width: 32px; height: 32px; }
   .problem-header h2 { font-size: 22px; }
   .mcq-options { gap: 8px; }
   .mcq-option-btn { min-height: 50px; padding: 10px 11px; }
