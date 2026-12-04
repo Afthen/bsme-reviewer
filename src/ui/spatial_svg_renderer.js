@@ -250,9 +250,10 @@ export function createSpatialSvgRenderPlan(input) {
         fail("invalid-annotation", path, "Label annotation presentation values are invalid");
       }
       labels.push(label);
+      annotations.push({ id: annotation.id, kind: "label", label });
       if (annotation.leaderFrom !== undefined) {
         finitePoint(annotation.leaderFrom, `${path}.leaderFrom`);
-        annotations.push({ id: annotation.id, kind: "leader", from: toPoint(annotation.leaderFrom), to: position });
+        annotations.push({ id: annotation.id, kind: "leader", from: toPoint(annotation.leaderFrom), to: { x: label.x, y: label.y } });
       }
     } else if (annotation.kind === "dimension") {
       finitePoint(annotation.from, `${path}.from`);
@@ -343,7 +344,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
   description.textContent = plan.description;
   svg.append(title, description);
 
-  if (plan.edges.some(edge => edge.points.length > 1)) {
+  if (plan.edges.some(edge => edge.points.length > 1) || plan.annotations.some(item => item.kind === "dimension")) {
     const defs = documentRef.createElementNS(SVG_NS, "defs");
     const marker = documentRef.createElementNS(SVG_NS, "marker");
     marker.setAttribute("id", `${prefix}-arrow`);
@@ -393,6 +394,10 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
         line.setAttribute("x2", b.x);
         line.setAttribute("y2", b.y);
         line.setAttribute("class", className);
+        if (className === "spatial-svg-dimension") {
+          line.setAttribute("marker-start", `url(#${prefix}-arrow)`);
+          line.setAttribute("marker-end", `url(#${prefix}-arrow)`);
+        }
         svg.append(line);
       }
     }
