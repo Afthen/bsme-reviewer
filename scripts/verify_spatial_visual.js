@@ -228,7 +228,19 @@ try{
       }, null, { timeout: 5000 });
       // Wait for the CSS width/flex transition to settle before measuring SVGs.
       await page.waitForTimeout(250);
-      await page.waitForSelector("#p-spatial-diagram .spatial-figure",{timeout:60000});
+      try {
+        await page.waitForSelector("#p-spatial-diagram .spatial-figure",{timeout:60000});
+      } catch (error) {
+        const state = await page.evaluate(() => ({
+          title: document.getElementById("p-title")?.textContent ?? null,
+          statement: document.getElementById("p-statement")?.textContent?.slice(0, 300) ?? null,
+          spatialHtml: document.getElementById("p-spatial-diagram")?.innerHTML?.slice(0, 2000) ?? null,
+          selectedTopics: localStorage.getItem("bsme.selectedTopicIds"),
+          activeView: [...document.querySelectorAll("[data-view]")].filter(node => !node.hidden).map(node => node.dataset.view),
+          pageText: document.body.innerText.slice(0, 1200)
+        }));
+        throw new Error(`App scenario [${scenario.name}] failed to render its spatial figure: ${JSON.stringify(state)}; page errors: ${errors.join("; ")}; ${error.message}`);
+      }
       await page.evaluate(()=>document.fonts?.ready);
       const report=await page.evaluate(()=>{
         const figure=document.querySelector("#p-spatial-diagram .spatial-figure"),svg=figure?.querySelector("svg");
