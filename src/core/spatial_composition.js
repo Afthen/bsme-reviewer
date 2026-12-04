@@ -195,7 +195,12 @@ function validateTransform(transform, parentFrame, childFrame, path) {
   if (parentFrame.handedness !== childFrame.handedness && reflection === "none") {
     fail("handedness-mismatch", `${path}.reflection`, "A handedness change requires an explicit reflection");
   }
-  return { translation: { x: translation.x, y: translation.y }, rotationRadians, scale, reflection };
+  return {
+    translation: { x: translation.x, y: translation.y },
+    rotationRadians: rotationRadians * (parentFrame.handedness === "right" ? 1 : -1),
+    scale,
+    reflection
+  };
 }
 
 function validateEndpoint(endpoint, instances, path) {
@@ -473,6 +478,7 @@ export function validateSpatialComposition(input) {
   if (!rootDefinition) fail("unresolved-definition", "composition.root.definitionId", "Root definition does not exist");
   validateParameterValues(rootDefinition, input.root.parameters ?? {}, "composition.root.parameters");
   validateContainmentAcyclic(definitions);
+  validateJson(input, "composition");
   return true;
 }
 
