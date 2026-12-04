@@ -303,7 +303,7 @@ test("atlas preserves extreme source aspect ratios and treats hostile titles as 
   const heading = elements.find(node => node.localName === "text" && node.getAttribute("class") === "spatial-atlas-title");
   const serializedText = heading.children.map(node => node.textContent).join("");
   assert.equal(heading.getAttribute("aria-label"), hostileTitle);
-  assert.equal(serializedText.replace(/\\s+/gu, ""), hostileTitle.replace(/\\s+/gu, ""),
+  assert.equal(serializedText.replace(/\s+/gu, ""), hostileTitle.replace(/\s+/gu, ""),
     "wrapped SVG text may place word spaces at line breaks but must retain all text characters");
   assert.equal(elements.some(node => node.localName === "script"), false);
   const nested = elements.find(node => node.localName === "svg" && node.getAttribute("data-spatial-atlas-source") === "extreme");
