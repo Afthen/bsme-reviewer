@@ -8,6 +8,7 @@ import {
   validateSpatialLayoutResult,
   validateSpatialProjection
 } from "../core/spatial_layout.js";
+import { getSpatialGeometryBounds } from "../core/spatial_geometry.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const finite = value => typeof value === "number" && Number.isFinite(value);
@@ -155,30 +156,21 @@ export function createSpatialSvgRenderPlan(input) {
     let anchor;
     let labelAnchor = "middle";
     let defaultFont;
+    getSpatialGeometryBounds(geometry, path);
     if (geometry.kind === "circle") {
-      finitePoint(geometry.center, `${path}.center`);
-      if (!finite(geometry.radius) || geometry.radius <= 0) fail("invalid-geometry", `${path}.radius`, "Circle radius must be positive and finite");
       const center = toPoint(geometry.center);
       rendered = { kind: "circle", cx: center.x, cy: center.y, r: geometry.radius };
-      // Presentation-only placement keeps the default label clear of the centerline.
       anchor = { x: center.x, y: center.y - geometry.radius * 0.55 };
       defaultFont = semanticClass === "physical-geometry"
         ? Math.min(span * 0.04, geometry.radius * 0.45)
         : Math.min(span * 0.02, geometry.radius * 0.34);
     } else if (geometry.kind === "point") {
-      finitePoint(geometry.position, `${path}.position`);
       const position = toPoint(geometry.position);
       rendered = { kind: "point", cx: position.x, cy: position.y, r: span * 0.008 };
-      // A point is a precise reference marker; place its label to the right
-      // instead of centering text over the marker and nearby geometry.
       anchor = { x: position.x + span * 0.025, y: position.y - span * 0.02 };
       labelAnchor = "start";
       defaultFont = semanticClass === "physical-geometry" ? span * 0.04 : span * 0.02;
     } else if (geometry.kind === "rectangle") {
-      for (const key of ["x", "y", "width", "height"]) {
-        if (!finite(geometry[key])) fail("invalid-geometry", `${path}.${key}`, "Rectangle geometry must be finite");
-      }
-      if (geometry.width <= 0 || geometry.height <= 0) fail("invalid-geometry", path, "Rectangle dimensions must be positive");
       rendered = {
         kind: "rectangle",
         x: geometry.x,
@@ -188,24 +180,40 @@ export function createSpatialSvgRenderPlan(input) {
       };
       anchor = { x: geometry.x + geometry.width / 2, y: svgY(geometry.y + geometry.height / 2, yDirection) };
       defaultFont = Math.min(geometry.height * 0.34, geometry.width / Math.max(1, (nodeLabels[placement.id] ?? source.label ?? placement.id).length * 0.72));
+    } else if (geometry.kind === "polygon" || geometry.kind === "polyline") {
+      const points = geometry.points.map(toPoint);
+      rendered = { kind: geometry.kind, points };
+      anchor = {
+        x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
+        y: points.reduce((sum, point) => sum + point.y, 0) / points.length
+      };
+      defaultFont = span * 0.04;
+    } else if (geometry.kind === "line" || geometry.kind === "arrow") {
+      const from = toPoint(geometry.from), to = toPoint(geometry.to);
+      rendered = { kind: geometry.kind, x1: from.x, y1: from.y, x2: to.x, y2: to.y };
+      anchor = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - span * 0.012 };
+      defaultFont = span * 0.04;
     } else {
       fail("unsupported-geometry", path, `Geometry kind [${geometry.kind}] is not supported by this SVG renderer`);
     }
 
-    const labelText = nodeLabels[placement.id] ?? source.label ?? placement.id;
-    text(labelText, `nodeLabels.${placement.id}`);
-    const label = {
-      id: `node-${placement.id}`,
-      text: labelText,
-      x: anchor.x,
-      y: anchor.y,
-      anchor: labelAnchor,
-      fontSize: Math.max(
-        semanticClass === "physical-geometry" ? span * 0.025 : span * 0.008,
-        Math.min(defaultFont, span * (semanticClass === "physical-geometry" ? 0.06 : 0.04))
-      )
-    };
-    labels.push(label);
+    let label = null;
+    if (source.showLabel !== false) {
+      const labelText = nodeLabels[placement.id] ?? source.label ?? placement.id;
+      text(labelText, `nodeLabels.${placement.id}`);
+      label = {
+        id: `node-${placement.id}`,
+        text: labelText,
+        x: anchor.x,
+        y: anchor.y,
+        anchor: labelAnchor,
+        fontSize: Math.max(
+          semanticClass === "physical-geometry" ? span * 0.025 : span * 0.008,
+          Math.min(defaultFont, span * (semanticClass === "physical-geometry" ? 0.06 : 0.04))
+        )
+      };
+      labels.push(label);
+    }
     return { id: placement.id, geometry: rendered, label };
   });
 
@@ -394,7 +402,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
   description.textContent = plan.description;
   svg.append(title, description);
 
-  if (plan.edges.some(edge => edge.points.length > 1) || plan.annotations.some(item => item.kind === "dimension")) {
+  if (plan.edges.some(edge => edge.points.length > 1) || plan.nodes.some(node => node.geometry.kind === "arrow") || plan.annotations.some(item => item.kind === "dimension")) {
     const defs = documentRef.createElementNS(SVG_NS, "defs");
     const marker = documentRef.createElementNS(SVG_NS, "marker");
     marker.setAttribute("id", `${prefix}-arrow`);
@@ -476,7 +484,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       shape.setAttribute("fill", geometry.kind === "circle" ? "none" : "#cf222e");
       shape.setAttribute("stroke", geometry.kind === "circle" ? "#0969da" : "none");
       shape.setAttribute("stroke-width", "0.5");
-    } else {
+    } else if (geometry.kind === "rectangle") {
       shape = documentRef.createElementNS(SVG_NS, "rect");
       shape.setAttribute("x", geometry.x);
       shape.setAttribute("y", geometry.y);
@@ -487,12 +495,33 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       shape.setAttribute("fill", "#ddf4ff");
       shape.setAttribute("stroke", "#0969da");
       shape.setAttribute("stroke-width", "1.5");
+    } else if (geometry.kind === "polygon" || geometry.kind === "polyline") {
+      shape = documentRef.createElementNS(SVG_NS, geometry.kind);
+      shape.setAttribute("points", geometry.points.map(point => point.x + "," + point.y).join(" "));
+      shape.setAttribute("class", geometry.kind === "polygon" ? "spatial-svg-polygon" : "spatial-svg-polyline");
+      shape.setAttribute("fill", geometry.kind === "polygon" ? "#ddf4ff" : "none");
+      shape.setAttribute("stroke", geometry.kind === "polygon" ? "#0969da" : "#57606a");
+      shape.setAttribute("stroke-width", "1.5");
+      shape.setAttribute("stroke-linejoin", "round");
+      shape.setAttribute("stroke-linecap", "round");
+    } else {
+      shape = documentRef.createElementNS(SVG_NS, "line");
+      shape.setAttribute("x1", geometry.x1);
+      shape.setAttribute("y1", geometry.y1);
+      shape.setAttribute("x2", geometry.x2);
+      shape.setAttribute("y2", geometry.y2);
+      shape.setAttribute("class", geometry.kind === "arrow" ? "spatial-svg-arrow" : "spatial-svg-line");
+      shape.setAttribute("fill", "none");
+      shape.setAttribute("stroke", geometry.kind === "arrow" ? "#cf222e" : "#57606a");
+      shape.setAttribute("stroke-width", "1.5");
+      shape.setAttribute("stroke-linecap", "round");
+      if (geometry.kind === "arrow") shape.setAttribute("marker-end", `url(#${prefix}-arrow)`);
     }
     shape.setAttribute("data-spatial-node", node.id);
     svg.append(shape);
   }
 
-  for (const label of plan.nodes.map(node => node.label).concat(
+  for (const label of plan.nodes.map(node => node.label).filter(Boolean).concat(
     plan.edges.map(edge => edge.label).filter(Boolean),
     plan.annotations.filter(item => item.label).map(item => item.label)
   )) {
