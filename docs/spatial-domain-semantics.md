@@ -273,7 +273,7 @@ These slices are deliberately not a universal solver benchmark. They demonstrate
 
 ## 8. Migration boundary and compatibility
 
-All current topic adapters and the current SVG renderer remain on the legacy `spatial_model.js` path until the vertical slices and renderer boundary are independently accepted.
+Historical status at the time this Phase 2 note was written: all topic adapters were still on the legacy `spatial_model.js` path. That boundary has since advanced: Phase 5 established the projection/layout SVG renderer, PR #284 migrated four production consumers, and candidate #292 is carrying the combustion migration plus the remaining adapters. Unmigrated topics retain an explicit `legacy-model` variant; migrated topics use `projection-layout`, with no silent fallback.
 
 Migration is one-way:
 1. The canonical topic system remains the source of engineering values.
@@ -292,7 +292,7 @@ A migrated adapter is accepted only when:
 - desktop/mobile visual evidence passes;
 - the production consumer has one authoritative path.
 
-The separate static Control Engineering MCQ SVG assets remain outside this generated-diagram migration.
+Owner decision (2026-12-05): the 27 static Control Engineering MCQ SVG assets are included in the recursive spatial-model platform under [#299](https://github.com/Afthen/bsme-reviewer/issues/299), within the single-merge candidate [#292](https://github.com/Afthen/bsme-reviewer/issues/292). Preserve MCQ bank identity, question semantics, source-page provenance, and the independent MCQ registry while replacing hand-authored SVG output with model-derived rendering.
 
 ## 9. Rejected alternatives and dead ends
 
