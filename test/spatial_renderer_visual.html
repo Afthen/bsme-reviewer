@@ -120,7 +120,7 @@ const atlas = composeSpatialSvgAtlas({
   layout: compactAtlas
     ? { columns: 1, cellWidth: 320, cellHeight: 280, titleHeight: 52, titleFontSize: 14, gap: 12, padding: 12 }
     : { columns: 2, cellWidth: 500, cellHeight: 320, titleHeight: 36, titleFontSize: 14, gap: 18, padding: 18 },
-  limits: { maxEntriesPerPage: 6, maxDimension: 1600, maxArea: 1800000 }
+  limits: { maxEntriesPerPage: 6, maxDimension: 1600, maxArea: 1800000, maxSourceElements: 12000, maxSourceDepth: 256, maxMetadataChars: 50000, maxSourceTextChars: 200000 }
 });
 window.spatialAtlasManifest = atlas.manifest;
 for (const page of atlas.pages) atlasSection.append(page.svg);
