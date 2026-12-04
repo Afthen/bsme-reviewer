@@ -29,9 +29,10 @@ The `validation` record is a handoff assertion, not a cryptographic proof. The o
 
 A strategy declares:
 
-`{ id, version, capabilities: { representationClasses, dimensions, features }, resolve }`
+`{ id, version, capabilities: { operations, representationClasses, dimensions, features }, resolve }`
 
 - `id` and `version` identify the strategy contract.
+- `operations` declares supported operations; this protocol requires the explicit `layout` operation.
 - `representationClasses` declares the semantic classes it accepts.
 - `dimensions` declares supported frame dimensions.
 - `features` declares optional capabilities that callers may require.
