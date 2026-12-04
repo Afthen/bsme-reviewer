@@ -7,7 +7,7 @@
     "title": "8404686 - Introduction to Control Engineering",
     "file": "control systems/8404686 - Introduction to Control Engineering.pdf",
     "coverage": "PDF pages 2–19 and 21–46",
-    "note": "Question wording, definitions, examples, and classifications are grounded in the supplied source. Page 20 is an image-only comparison table and was used only where directly legible.",
+    "note": "Question wording, definitions, examples, and classifications are grounded in the supplied source. Page 20 is an image-only comparison table and was used only where directly legible. Additional questions cover the page-20 open-loop/closed-loop comparison, the page-25 system boundary diagram, and the page-38 heat-exchanger control-loop diagram.",
     "pageCount": 47
   },
   "questions": [
@@ -1823,6 +1823,98 @@
       "sourcePage": [
         36
       ]
+    },
+    {
+      "id": 121,
+      "q": "According to the page-20 comparison table, which control-system type is listed as having a fast response?",
+      "options": [
+        "Open-loop system",
+        "Closed-loop system",
+        "Both systems have the same response",
+        "Neither system has a defined response"
+      ],
+      "answer": "Open-loop system",
+      "explanation": "The comparison table classifies open-loop response as fast and closed-loop response as slow.",
+      "sourcePage": [
+        20
+      ]
+    },
+    {
+      "id": 122,
+      "q": "According to the page-20 comparison table, which control-system type is listed as not affected by system disturbances?",
+      "options": [
+        "Closed-loop system",
+        "Open-loop system",
+        "Both systems are affected equally",
+        "Neither system responds to disturbances"
+      ],
+      "answer": "Closed-loop system",
+      "explanation": "The table lists the closed-loop system as not affected by system disturbances, reflecting the corrective role of feedback.",
+      "sourcePage": [
+        20
+      ]
+    },
+    {
+      "id": 123,
+      "q": "Which control-system type is listed as easier to calibrate in the page-20 comparison?",
+      "options": [
+        "Closed-loop system",
+        "Open-loop system",
+        "Both are equally difficult",
+        "Neither requires calibration"
+      ],
+      "answer": "Closed-loop system",
+      "explanation": "The comparison table marks calibration as easy for closed-loop systems and difficult for open-loop systems.",
+      "sourcePage": [
+        20
+      ]
+    },
+    {
+      "id": 124,
+      "q": "Which control-system type is described as accurate because of feedback in the page-20 comparison?",
+      "options": [
+        "Closed-loop system",
+        "Open-loop system",
+        "Both systems are equally accurate without feedback",
+        "Neither system can be accurate"
+      ],
+      "answer": "Closed-loop system",
+      "explanation": "The table attributes improved accuracy to feedback in the closed-loop system.",
+      "sourcePage": [
+        20
+      ]
+    },
+    {
+      "id": 125,
+      "q": "In the simple system diagram on page 25, what signal leaves the system block?",
+      "options": [
+        "The output",
+        "The input",
+        "The disturbance",
+        "The manipulated variable"
+      ],
+      "answer": "The output",
+      "explanation": "The diagram labels the signal entering the system as input and the signal leaving it as output.",
+      "sourcePage": [
+        25
+      ]
+    },
+    {
+      "id": 126,
+      "q": "In the page-38 heat-exchanger control-loop diagram, which device senses the process temperature at the outlet?",
+      "options": [
+        "The temperature sensor",
+        "The controller",
+        "The final control element",
+        "The transmitter"
+      ],
+      "answer": "The temperature sensor",
+      "explanation": "The sensor is connected to the process outlet. Its measurement is passed to the transmitter and then to the controller.",
+      "sourcePage": [
+        38
+      ],
+      "image": "./assets/heat-exchanger-control-loop.svg",
+      "imageAlt": "Heat-exchanger process control loop showing an outlet temperature sensor, transmitter, controller, final control valve, steam supply, and condensate return."
     }
   ]
 }
