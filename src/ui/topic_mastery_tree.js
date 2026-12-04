@@ -437,7 +437,10 @@ export function renderTopicMasteryTree(container, options = {}) {
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "topic-mastery-remove";
-      remove.append(createOcticon("trash"), document.createTextNode("Remove"));
+      remove.appendChild(createOcticon("trash"));
+      const removeLabel = document.createElement("span");
+      removeLabel.textContent = "Remove";
+      remove.appendChild(removeLabel);
       remove.setAttribute("aria-label", `Remove imported question bank ${node.label}`);
       remove.addEventListener("click", event => {
         event.stopPropagation();
@@ -557,7 +560,10 @@ export function renderTopicMasteryTree(container, options = {}) {
     const add = document.createElement("button");
     add.type = "button";
     add.className = "menu-mini-btn topic-mastery-add-mcq";
-    add.append(createOcticon("plus"), document.createTextNode("Add question bank"));
+    add.appendChild(createOcticon("plus"));
+    const addLabel = document.createElement("span");
+    addLabel.textContent = "Add question bank";
+    add.appendChild(addLabel);
     add.addEventListener("click", onAddMcqSet);
     footer.appendChild(add);
   }
