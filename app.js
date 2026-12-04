@@ -6,7 +6,7 @@
 import { TOPIC_MANIFEST, TOPIC_EQUATION_MANIFEST, loadEquationManifest, hasTopic, loadTopic, loadTopics } from "./src/topics/index.js";
 import { MCQ_MANIFEST, hasMcqSet, loadMcqSets } from "./src/mcq/index.js";
 import {
-  listCustomManifests, loadCustomSet, saveCustomSetFromFile, deleteCustomSet
+  listCustomManifests, loadCustomSet, deleteCustomSet
 } from "./src/mcq/custom_store.js";
 import { getSetsReviewSummary } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
@@ -161,7 +161,6 @@ function getCurriculumTreeOptions(overrides = {}) {
     mcqMasteryById: liveMcqMastery,
     getMastery: (relation, topic) => getMasteryDetails(relation, topic),
     onSelectionChange: onCurriculumSelectionChange,
-    onAddMcqSet: () => document.getElementById("mcq-file-input")?.click(),
     onDeleteMcqSet: deleteImportedMcqSet,
     ...overrides
   };
@@ -207,13 +206,17 @@ function updateStudyActivitySelector() {
 function renderStudyHome() {
   const root = document.getElementById("view-study");
   if (!root) return;
+  // Recover interrupted work by default. A learner who wants a different
+  // activity can use End session, then return to the Study launcher.
+  if (studyState?.status === "paused") {
+    resumeStudySessionFromStorage();
+    return;
+  }
   root.classList.remove("study-summary", "study-activity-error", "study-launcher", "equation-selection-activity", "unit-conversion-activity");
   renderStudyLauncherView(root, {
     topicCount: selectedTopicIds.length,
     mcqBankCount: selectedMcqIds.length,
     selectedActivityTypes: selectedStudyActivityTypes,
-    resumeAvailable: studyState?.status === "paused",
-    onResume: resumeStudySessionFromStorage,
     onStart: startStudySession,
     onOpenCurriculum: openSidebar
   });
@@ -995,28 +998,7 @@ function setupHeaderActions() {
     });
   }
 
-  const mcqFileInput = document.getElementById("mcq-file-input");
-  if (mcqFileInput) {
-    mcqFileInput.addEventListener("change", async e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const saved = await saveCustomSetFromFile(file);
-        customMcqManifests = await listCustomManifests();
-        selectedMcqIds = [...new Set([...selectedMcqIds, saved.id])];
-        try { localStorage.setItem(SELECTED_MCQS_KEY, JSON.stringify(selectedMcqIds)); } catch (_) {}
-        refreshCurriculumSelector();
-        if (appMode === "mcq" || appMode === "study") {
-          if (appMode === "study") renderStudyHome();
-          else refreshMcqMode();
-        }
-      } catch (err) {
-        alert(`Could not load quiz file: ${err.message}`);
-      } finally {
-        mcqFileInput.value = "";
-      }
-    });
-  }
+
 
   const nextBtn = document.getElementById("btn-generate-next");
   if (nextBtn) {

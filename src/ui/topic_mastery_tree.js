@@ -262,7 +262,6 @@ export function renderTopicMasteryTree(container, options = {}) {
     mcqMasteryById = new Map(),
     getMastery = () => 0,
     onSelectionChange = null,
-    onAddMcqSet = null,
     onDeleteMcqSet = null
   } = options;
 
@@ -275,7 +274,7 @@ export function renderTopicMasteryTree(container, options = {}) {
   const treeRoot = document.createElement("div");
   treeRoot.className = "topic-mastery-tree";
   treeRoot.setAttribute("role", "tree");
-  treeRoot.setAttribute("aria-label", "Curriculum topics and question banks");
+  treeRoot.setAttribute("aria-label", "Curriculum and mastery");
   container.appendChild(treeRoot);
 
   function commitSelection(nextTopics, nextMcqs) {
@@ -383,25 +382,26 @@ export function renderTopicMasteryTree(container, options = {}) {
     const mcqMastery = node.type === "mcq-set"
       ? (mcqMasteryById instanceof Map ? mcqMasteryById.get(node.mcqId) : mcqMasteryById?.[node.mcqId])
       : null;
-    if (node.type === "mcq-set") {
-      const hasEvidence = Number(mcqMastery?.seen) > 0;
-      const score = Math.max(0, Math.min(1, Number(mcqMastery?.mastery) || 0));
-      percentage.textContent = hasEvidence ? `${Math.round(score * 100)}%` : "—";
-      percentage.title = hasEvidence
-        ? `${mcqMastery.seen} of ${mcqMastery.total ?? "?"} questions attempted; MCQ mastery`
-        : "No MCQ attempts yet";
-    } else {
-      percentage.textContent = node.type === "formula"
-        ? (summary.hasEvidence ? `${Math.round(displayScore * 100)}%` : "—")
-        : (summary.total > 0
-          ? `${Math.round(displayScore * 100)}% · ${summary.observed}/${summary.total}`
-          : "—");
-      percentage.title = node.type === "formula"
-        ? (summary.hasEvidence ? `${Math.round(displayScore * 100)}% mastery from ${summary.attempts ?? "some"} observations` : "Not yet assessed")
+    const isMcqBank = node.type === "mcq-set";
+    const mcqHasEvidence = isMcqBank && Number(mcqMastery?.seen) > 0;
+    const hasEvidence = isMcqBank ? mcqHasEvidence : summary.hasEvidence;
+    const score = isMcqBank
+      ? Math.max(0, Math.min(1, Number(mcqMastery?.mastery) || 0))
+      : displayScore;
+    const observed = isMcqBank ? Number(mcqMastery?.seen) || 0 : summary.observed;
+    const total = isMcqBank ? Number(mcqMastery?.total) || 0 : summary.total;
+    percentage.textContent = node.type === "formula"
+      ? (hasEvidence ? `${Math.round(score * 100)}%` : "—")
+      : (total > 0 ? `${Math.round(score * 100)}% · ${observed}/${total}` : "—");
+    percentage.title = isMcqBank
+      ? (mcqHasEvidence
+        ? `${observed} of ${total} questions practiced; percentage reflects the practiced questions`
+        : "No questions practiced yet")
+      : node.type === "formula"
+        ? (hasEvidence ? `${Math.round(score * 100)}% mastery from ${summary.attempts ?? "some"} observations` : "Not yet assessed")
         : (summary.total > 0
           ? `${summary.observed} of ${summary.total} formulas assessed; unassessed material contributes 0% to aggregate mastery`
           : "No formula material");
-    }
     row.appendChild(percentage);
     wrapper.appendChild(row);
 
@@ -409,18 +409,12 @@ export function renderTopicMasteryTree(container, options = {}) {
     wrapper.__topicMasteryCheckbox = nodeCheckbox;
     wrapper.__topicMasteryChildren = null;
 
-    const mcqScore = Number(mcqMastery?.mastery);
-    const mcqHasEvidence = node.type === "mcq-set" && Number(mcqMastery?.seen) > 0;
-    if (summary.total > 0 || mcqHasEvidence) {
+    if (total > 0) {
       const bar = document.createElement("div");
-      bar.className = `topic-mastery-bar topic-mastery-bar-${node.type}`;
+      bar.className = "topic-mastery-bar";
       bar.style.marginLeft = `${(depth + 1) * 0.62 + 1.35}rem`;
       const fill = document.createElement("div");
       fill.className = "topic-mastery-bar-fill";
-      const score = node.type === "mcq-set"
-        ? Math.max(0, Math.min(1, mcqScore || 0))
-        : displayScore;
-      const hasEvidence = node.type === "mcq-set" ? mcqHasEvidence : summary.hasEvidence;
       fill.style.width = `${score * 100}%`;
       fill.style.background = hasEvidence
         ? getOklabMasteryColor(score)
@@ -538,7 +532,7 @@ export function renderTopicMasteryTree(container, options = {}) {
   footer.className = "topic-mastery-footer";
   const count = document.createElement("span");
   count.className = "topic-mastery-count";
-  count.textContent = `${selectedTopics.size} topics · ${selectedMcqs.size} question banks selected`;
+  count.textContent = `${selectedTopics.size + selectedMcqs.size} items selected`;
   footer.appendChild(count);
 
   const actions = document.createElement("div");
@@ -556,17 +550,6 @@ export function renderTopicMasteryTree(container, options = {}) {
     actions.appendChild(button);
   }
   footer.appendChild(actions);
-  if (onAddMcqSet) {
-    const add = document.createElement("button");
-    add.type = "button";
-    add.className = "menu-mini-btn topic-mastery-add-mcq";
-    add.appendChild(createOcticon("plus"));
-    const addLabel = document.createElement("span");
-    addLabel.textContent = "Add question bank";
-    add.appendChild(addLabel);
-    add.addEventListener("click", onAddMcqSet);
-    footer.appendChild(add);
-  }
   container.appendChild(footer);
 }
 

@@ -42,8 +42,6 @@ export function renderStudyLauncherView(root, {
   topicCount = 0,
   mcqBankCount = 0,
   selectedActivityTypes = [],
-  resumeAvailable = false,
-  onResume = () => {},
   onStart = () => {},
   onOpenCurriculum = () => {}
 } = {}) {
@@ -70,13 +68,6 @@ export function renderStudyLauncherView(root, {
   );
   header.append(breadcrumbs, heading);
   root.appendChild(header);
-
-  if (resumeAvailable) {
-    const resume = element("button", "study-resume-button", "Resume previous activity");
-    resume.type = "button";
-    resume.addEventListener("click", onResume);
-    root.appendChild(resume);
-  }
 
   const selected = new Set(selectedActivityTypes);
   const list = element("section", "study-launcher-list primer-action-list");
@@ -117,14 +108,11 @@ export function renderStudyLauncherView(root, {
       : activity.scope === "banks" && mcqBankCount === 0
         ? "Select at least one question bank first."
         : "";
-    const blockedByResume = resumeAvailable;
-    button.disabled = Boolean(missingScope) || blockedByResume;
+    button.disabled = Boolean(missingScope);
     if (missingScope) button.title = missingScope;
-    else if (blockedByResume) button.title = "Resume the previous activity before starting another.";
     button.addEventListener("click", () => onStart(activity.id));
     item.append(copy, button);
     if (missingScope) item.appendChild(element("p", "study-launcher-requirement", missingScope));
-    else if (blockedByResume) item.appendChild(element("p", "study-launcher-requirement", "Resume the previous activity before starting another."));
     list.appendChild(item);
   }
 

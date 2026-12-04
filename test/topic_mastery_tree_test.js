@@ -488,8 +488,7 @@ test("mixed curriculum parents select topic and MCQ bank leaves through one type
           selectedTopicIds: selection.topicIds,
           selectedMcqIds: selection.mcqIds
         });
-      },
-      onAddMcqSet: () => { host.addClicked = true; }
+      }
     };
     renderTopicMasteryTree(host, options);
     disclosureFor(findNode(host, "subject", "Machine Design")).click();
@@ -511,10 +510,8 @@ test("mixed curriculum parents select topic and MCQ bank leaves through one type
     const bank = findNode(host, "mcq-set", "Machine Design Keys Review");
     assert.ok(bank, "MCQ bank is a selectable leaf in the same tree");
     assert.ok(checkboxFor(bank));
-    const add = host.querySelectorAll(".topic-mastery-add-mcq")[0];
-    assert.ok(add);
-    add.click();
-    assert.equal(host.addClicked, true);
+    assert.equal(host.querySelectorAll(".topic-mastery-add-mcq").length, 0,
+      "the student curriculum contains no question-bank upload action");
   });
 });
 

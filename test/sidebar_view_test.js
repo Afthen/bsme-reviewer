@@ -99,8 +99,10 @@ test("MCQ mastery appears on its typed leaf inside the shared curriculum tree", 
     const leaf = host.querySelectorAll(".topic-mastery-mcq-set")[0];
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
-    assert.equal(percentage.textContent, "20%");
+    assert.equal(percentage.textContent, "20% · 2/10");
+    assert.match(percentage.title, /2 of 10 questions practiced; percentage reflects the practiced questions/);
     const bar = leaf.children.find(child => child.classList.contains("topic-mastery-bar"));
+    assert.equal(bar.className, "topic-mastery-bar", "MCQ leaves use the same student-facing progress bar");
     assert.equal(bar.children[0].style.width, "20%");
   });
 });
