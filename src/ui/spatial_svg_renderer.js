@@ -135,7 +135,7 @@ export function createSpatialSvgRenderPlan(input) {
   const maxX = normalized.maxX + margin;
   const minY = normalized.minY - margin;
   const maxY = normalized.maxY + margin;
-  const viewBox = {
+  let viewBox = {
     x: minX,
     y: yDirection === "up" ? -maxY : minY,
     width: maxX - minX,
@@ -153,6 +153,7 @@ export function createSpatialSvgRenderPlan(input) {
     const path = `layout.placements[${placement.id}].geometry`;
     let rendered;
     let anchor;
+    let labelAnchor = "middle";
     let defaultFont;
     if (geometry.kind === "circle") {
       finitePoint(geometry.center, `${path}.center`);
@@ -161,13 +162,18 @@ export function createSpatialSvgRenderPlan(input) {
       rendered = { kind: "circle", cx: center.x, cy: center.y, r: geometry.radius };
       // Presentation-only placement keeps the default label clear of the centerline.
       anchor = { x: center.x, y: center.y - geometry.radius * 0.55 };
-      defaultFont = Math.min(span * 0.02, geometry.radius * 0.34);
+      defaultFont = semanticClass === "physical-geometry"
+        ? Math.min(span * 0.04, geometry.radius * 0.45)
+        : Math.min(span * 0.02, geometry.radius * 0.34);
     } else if (geometry.kind === "point") {
       finitePoint(geometry.position, `${path}.position`);
       const position = toPoint(geometry.position);
       rendered = { kind: "point", cx: position.x, cy: position.y, r: span * 0.008 };
+      // A point is a precise reference marker; place its label to the right
+      // instead of centering text over the marker and nearby geometry.
       anchor = { x: position.x + span * 0.025, y: position.y - span * 0.02 };
-      defaultFont = span * 0.02;
+      labelAnchor = "start";
+      defaultFont = semanticClass === "physical-geometry" ? span * 0.04 : span * 0.02;
     } else if (geometry.kind === "rectangle") {
       for (const key of ["x", "y", "width", "height"]) {
         if (!finite(geometry[key])) fail("invalid-geometry", `${path}.${key}`, "Rectangle geometry must be finite");
@@ -193,8 +199,11 @@ export function createSpatialSvgRenderPlan(input) {
       text: labelText,
       x: anchor.x,
       y: anchor.y,
-      anchor: "middle",
-      fontSize: Math.max(span * 0.008, Math.min(defaultFont, span * 0.04))
+      anchor: labelAnchor,
+      fontSize: Math.max(
+        semanticClass === "physical-geometry" ? span * 0.025 : span * 0.008,
+        Math.min(defaultFont, span * (semanticClass === "physical-geometry" ? 0.06 : 0.04))
+      )
     };
     labels.push(label);
     return { id: placement.id, geometry: rendered, label };
@@ -280,6 +289,46 @@ export function createSpatialSvgRenderPlan(input) {
     }
   }
 
+  // Layout bounds enclose semantic nodes, but annotations and routed edges
+  // are presentation geometry and may intentionally extend beyond them.
+  // Expand the terminal viewport to include every rendered item instead of
+  // clipping a valid dimension/leader or reporting it as an unusable view.
+  let contentMinX = Infinity, contentMaxX = -Infinity;
+  let contentMinY = Infinity, contentMaxY = -Infinity;
+  const includePoint = point => {
+    contentMinX = Math.min(contentMinX, point.x);
+    contentMaxX = Math.max(contentMaxX, point.x);
+    contentMinY = Math.min(contentMinY, point.y);
+    contentMaxY = Math.max(contentMaxY, point.y);
+  };
+  for (const edge of edges) for (const point of edge.points) includePoint(point);
+  for (const annotation of annotations) {
+    if (annotation.kind === "leader") {
+      includePoint(annotation.from);
+      includePoint(annotation.to);
+    } else if (annotation.kind === "dimension") {
+      includePoint(annotation.a);
+      includePoint(annotation.b);
+      includePoint(annotation.da);
+      includePoint(annotation.db);
+    }
+  }
+  for (const label of labels) {
+    const rect = rectForLabel(label);
+    contentMinX = Math.min(contentMinX, rect.left);
+    contentMaxX = Math.max(contentMaxX, rect.right);
+    contentMinY = Math.min(contentMinY, rect.top);
+    contentMaxY = Math.max(contentMaxY, rect.bottom);
+  }
+  if (Number.isFinite(contentMinX)) {
+    const contentPadding = span * 0.02;
+    const left = Math.min(viewBox.x, contentMinX - contentPadding);
+    const top = Math.min(viewBox.y, contentMinY - contentPadding);
+    const right = Math.max(viewBox.x + viewBox.width, contentMaxX + contentPadding);
+    const bottom = Math.max(viewBox.y + viewBox.height, contentMaxY + contentPadding);
+    viewBox = { x: left, y: top, width: right - left, height: bottom - top };
+  }
+
   for (let index = 0; index < labels.length; index++) {
     const rect = rectForLabel(labels[index]);
     for (let other = 0; other < index; other++) {
@@ -292,7 +341,7 @@ export function createSpatialSvgRenderPlan(input) {
         });
       }
     }
-    const inBounds = rect.left >= minX && rect.right <= maxX &&
+    const inBounds = rect.left >= viewBox.x && rect.right <= viewBox.x + viewBox.width &&
       rect.top >= viewBox.y && rect.bottom <= viewBox.y + viewBox.height;
     if (!inBounds) diagnostics.push({ code: "label-outside-view", path: labels[index].id, severity: "warning" });
   }
@@ -357,8 +406,8 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     marker.setAttribute("orient", "auto-start-reverse");
     const arrow = documentRef.createElementNS(SVG_NS, "path");
     arrow.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
-    arrow.setAttribute("class", "spatial-svg-arrowhead");
     arrow.setAttribute("fill", "#57606a");
+    arrow.setAttribute("class", "spatial-svg-arrowhead");
     marker.append(arrow);
     defs.append(marker);
     svg.append(defs);
@@ -386,9 +435,9 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       line.setAttribute("x2", annotation.to.x);
       line.setAttribute("y2", annotation.to.y);
       line.setAttribute("class", "spatial-svg-leader");
-      line.setAttribute("fill", "none");
       line.setAttribute("stroke", "#6e7781");
       line.setAttribute("stroke-width", "0.4");
+      line.setAttribute("fill", "none");
       line.setAttribute("data-leader-for", annotation.id);
       svg.append(line);
     } else if (annotation.kind === "dimension") {
@@ -403,9 +452,9 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
         line.setAttribute("x2", b.x);
         line.setAttribute("y2", b.y);
         line.setAttribute("class", className);
-        line.setAttribute("fill", "none");
-        line.setAttribute("stroke", "#6e7781");
+        line.setAttribute("stroke", className === "spatial-svg-dimension" ? "#6e7781" : "#6e7781");
         line.setAttribute("stroke-width", className === "spatial-svg-dimension" ? "0.5" : "0.4");
+        line.setAttribute("fill", "none");
         if (className === "spatial-svg-dimension") {
           line.setAttribute("marker-start", `url(#${prefix}-arrow)`);
           line.setAttribute("marker-end", `url(#${prefix}-arrow)`);
@@ -426,7 +475,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       shape.setAttribute("class", geometry.kind === "circle" ? "spatial-svg-physical-circle" : "spatial-svg-point");
       shape.setAttribute("fill", geometry.kind === "circle" ? "none" : "#cf222e");
       shape.setAttribute("stroke", geometry.kind === "circle" ? "#0969da" : "none");
-      if (geometry.kind === "circle") shape.setAttribute("stroke-width", "0.5");
+      shape.setAttribute("stroke-width", "0.5");
     } else {
       shape = documentRef.createElementNS(SVG_NS, "rect");
       shape.setAttribute("x", geometry.x);
@@ -452,14 +501,14 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     element.setAttribute("y", label.y);
     element.setAttribute("text-anchor", label.anchor);
     element.setAttribute("font-size", label.fontSize);
-    element.setAttribute("class", "spatial-svg-label");
-    element.setAttribute("fill", "#24292f");
     element.setAttribute("font-family", "system-ui, sans-serif");
     element.setAttribute("font-weight", "600");
+    element.setAttribute("fill", "#24292f");
     element.setAttribute("paint-order", "stroke");
     element.setAttribute("stroke", "white");
     element.setAttribute("stroke-width", "0.45");
     element.setAttribute("stroke-linejoin", "round");
+    element.setAttribute("class", "spatial-svg-label");
     element.setAttribute("data-spatial-label", label.id);
     const warning = plan.diagnostics.some(item => item.path === label.id);
     if (warning) element.setAttribute("data-overlap-warning", "true");
