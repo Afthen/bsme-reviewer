@@ -146,7 +146,7 @@ try {
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
     await openStudySidebar(page);
-    for (let depth = 0; depth < 8; depth++) {
+    for (let depth = 0; depth < 100; depth++) {
       const collapsed = page.locator('#weight-bars-el .topic-mastery-disclosure[aria-expanded="false"]');
       if (!(await collapsed.count())) break;
       await collapsed.first().click();
