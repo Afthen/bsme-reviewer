@@ -202,6 +202,9 @@ function validateTransform(transform, parentFrame, childFrame, path) {
   if (!Number.isFinite(rotationRadians)) fail("invalid-rotation", `${path}.rotationRadians`, "Rotation must be finite radians");
   if (!Number.isFinite(scale) || scale <= 0) fail("invalid-scale", `${path}.scale`, "Scale must be positive and finite");
   if (!REFLECTIONS.has(reflection)) fail("invalid-reflection", `${path}.reflection`, "Reflection must be none, x, or y");
+  if (parentFrame.handedness !== childFrame.handedness && reflection === "none") {
+    fail("handedness-mismatch", `${path}.reflection`, "A handedness change requires an explicit reflection");
+  }
   return { translation: { x: translation.x, y: translation.y }, rotationRadians, scale, reflection };
 }
 
@@ -223,30 +226,30 @@ function directionCompatible(source, target) {
 
 function validateDefinition(definition, definitions, path) {
   assertObject(definition, path);
-  assertId(definition.id, `${path}.id`);
-  assertObject(definition.domain, `${path}.domain`);
-  assertId(definition.domain.id, `${path}.domain.id`);
-  if (!REPRESENTATIONS.has(definition.domain.representation)) {
+  const component = { ...definition };
+  for (const field of ["parameters", "entities", "ports", "constraints", "relationships", "instances", "connections", "exposes"]) {
+    component[field] = definition[field] ?? [];
+    assertArray(component[field], `${path}.${field}`);
+  }
+  assertId(component.id, `${path}.id`);
+  assertObject(component.domain, `${path}.domain`);
+  assertId(component.domain.id, `${path}.domain.id`);
+  if (!REPRESENTATIONS.has(component.domain.representation)) {
     fail("invalid-representation", `${path}.domain.representation`, "Representation must be physical-geometry, schematic-topology, or abstract-graph");
   }
-  validateFrame(definition.frame, `${path}.frame`);
-
-  for (const field of ["parameters", "entities", "ports", "constraints", "relationships", "instances", "connections", "exposes"]) {
-    if (definition[field] === undefined) definition[field] = [];
-    assertArray(definition[field], `${path}.${field}`);
-  }
-  assertUnique(definition.parameters, `${path}.parameters`);
-  definition.parameters.forEach((item, index) => validateParameterDefinition(item, `${path}.parameters[${index}]`));
-  assertUnique(definition.entities, `${path}.entities`);
-  assertUnique(definition.ports, `${path}.ports`);
-  assertUnique(definition.constraints, `${path}.constraints`);
-  assertUnique(definition.relationships, `${path}.relationships`);
-  assertUnique(definition.instances, `${path}.instances`);
-  assertUnique(definition.connections, `${path}.connections`);
-  assertUnique(definition.exposes, `${path}.exposes`);
+  validateFrame(component.frame, `${path}.frame`);
+  assertUnique(component.parameters, `${path}.parameters`);
+  component.parameters.forEach((item, index) => validateParameterDefinition(item, `${path}.parameters[${index}]`));
+  assertUnique(component.entities, `${path}.entities`);
+  assertUnique(component.ports, `${path}.ports`);
+  assertUnique(component.constraints, `${path}.constraints`);
+  assertUnique(component.relationships, `${path}.relationships`);
+  assertUnique(component.instances, `${path}.instances`);
+  assertUnique(component.connections, `${path}.connections`);
+  assertUnique(component.exposes, `${path}.exposes`);
 
   const entityIds = new Set();
-  definition.entities.forEach((entity, index) => {
+  component.entities.forEach((entity, index) => {
     const entityPath = `${path}.entities[${index}]`;
     assertObject(entity, entityPath);
     assertId(entity.id, `${entityPath}.id`);
@@ -256,7 +259,7 @@ function validateDefinition(definition, definitions, path) {
     if (entity.data !== undefined) validateJson(entity.data, `${entityPath}.data`);
   });
 
-  definition.ports.forEach((port, index) => {
+  component.ports.forEach((port, index) => {
     const portPath = `${path}.ports[${index}]`;
     assertObject(port, portPath);
     assertId(port.typeId, `${portPath}.typeId`);
@@ -273,7 +276,7 @@ function validateDefinition(definition, definitions, path) {
     if (port.attachment.feature !== undefined) assertId(port.attachment.feature, `${portPath}.attachment.feature`);
   });
 
-  definition.constraints.forEach((constraint, index) => {
+  component.constraints.forEach((constraint, index) => {
     const constraintPath = `${path}.constraints[${index}]`;
     assertObject(constraint, constraintPath);
     assertId(constraint.kind, `${constraintPath}.kind`);
@@ -288,7 +291,7 @@ function validateDefinition(definition, definitions, path) {
     if (constraint.data !== undefined) validateJson(constraint.data, `${constraintPath}.data`);
   });
 
-  definition.relationships.forEach((relationship, index) => {
+  component.relationships.forEach((relationship, index) => {
     const relationshipPath = `${path}.relationships[${index}]`;
     assertObject(relationship, relationshipPath);
     assertId(relationship.kind, `${relationshipPath}.kind`);
@@ -302,23 +305,23 @@ function validateDefinition(definition, definitions, path) {
   });
 
   const instances = new Map();
-  definition.instances.forEach((instance, index) => {
+  component.instances.forEach((instance, index) => {
     const instancePath = `${path}.instances[${index}]`;
     assertObject(instance, instancePath);
     assertId(instance.definitionId, `${instancePath}.definitionId`);
     const childDefinition = definitions.get(instance.definitionId);
     if (!childDefinition) fail("unresolved-definition", `${instancePath}.definitionId`, `Definition [${instance.definitionId}] does not exist`);
-    validateParameterBindings(definition, childDefinition, instance.parameters ?? {}, `${instancePath}.parameters`);
+    validateParameterBindings(component, childDefinition, instance.parameters ?? {}, `${instancePath}.parameters`);
     const transform = validateTransform(instance.transform, definition.frame, childDefinition.frame, `${instancePath}.transform`);
     instances.set(instance.id, { definition: childDefinition, transform });
   });
 
   const exposedParentPorts = new Set();
   const exposedChildPorts = new Set();
-  definition.exposes.forEach((exposure, index) => {
+  component.exposes.forEach((exposure, index) => {
     const exposurePath = `${path}.exposes[${index}]`;
     assertObject(exposure, exposurePath);
-    const parentPort = definition.ports.find(port => port.id === exposure.portId);
+    const parentPort = component.ports.find(port => port.id === exposure.portId);
     if (!parentPort) fail("unresolved-port", `${exposurePath}.portId`, "Exposed parent port does not exist");
     const endpoint = validateEndpoint({ instanceId: exposure.instanceId, portId: exposure.childPortId }, instances, exposurePath);
     if (parentPort.typeId !== endpoint.port.typeId || parentPort.direction !== endpoint.port.direction ||
@@ -339,7 +342,7 @@ function validateDefinition(definition, definitions, path) {
     const key = `${endpoint.instance.id}/${endpoint.port.id}`;
     connectionCounts.set(key, (connectionCounts.get(key) ?? 0) + 1);
   };
-  definition.connections.forEach((connection, index) => {
+  component.connections.forEach((connection, index) => {
     const connectionPath = `${path}.connections[${index}]`;
     assertObject(connection, connectionPath);
     const from = validateEndpoint(connection.from, instances, `${connectionPath}.from`);
@@ -355,11 +358,12 @@ function validateDefinition(definition, definitions, path) {
   });
 
   for (const [instanceId, instance] of instances) {
-    for (const port of instance.definition.ports) {
+    for (const port of instance.component.ports) {
       const key = `${instanceId}/${port.id}`;
       if (exposedChildPorts.has(key)) continue; // Cardinality is checked by the parent that consumes the exposed interface.
       const count = connectionCounts.get(key) ?? 0;
-      if (count < port.cardinality.min || (port.cardinality.max !== null && count > port.cardinality.max)) {
+      if ((port.cardinality.max !== null && count > port.cardinality.max) ||
+          (!exposedChildPorts.has(key) && count < port.cardinality.min)) {
         fail("cardinality-violation", `${path}.instances[${instanceId}].ports[${port.id}]`,
           `Port cardinality ${count} is outside [${port.cardinality.min}, ${port.cardinality.max ?? "unbounded"}]`);
       }
