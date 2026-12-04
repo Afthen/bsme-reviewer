@@ -84,6 +84,7 @@ test("MCQ mastery appears on its typed leaf inside the shared curriculum tree", 
       selectedMcqIds: ["bank"],
       mcqMasteryById: new Map([["bank", { mastery: 0.2, seen: 2, total: 10 }]])
     });
+    expandAllNodes(host);
     const leaf = host.querySelectorAll(".topic-mastery-mcq-set")[0];
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
