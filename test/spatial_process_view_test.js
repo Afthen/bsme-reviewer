@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createPhysicalSpatialView } from "../src/core/spatial_physical_view.js";
 import { createProcessFlowSpatialView } from "../src/core/spatial_process_view.js";
 
 const validation = { status: "valid", validatorId: "test.mass-energy-closure", version: "1" };
@@ -69,4 +71,27 @@ test("process view rejects cycles instead of presenting an arbitrary hierarchy",
       ? { ...node, ports: [...node.ports, { id: "out", typeId: "steam.mass-flow", direction: "out" }] }
       : node);
   assert.throws(() => make(cyclicComponents, cyclic), error => error.code === "unsupported-cycle");
+});
+
+
+test("physical spatial view projects recursive component geometry through the shared physical renderer contract", () => {
+  const model = JSON.parse(readFileSync(
+    new URL("../src/mcq/control_engineering/block_diagrams/diagrams/activity-5-block-diagram.json", import.meta.url),
+    "utf8"
+  ));
+  const view = createPhysicalSpatialView({
+    id: "test-recursive-physical-view",
+    title: "Recursive component geometry",
+    description: "A recursive composition projected into renderer-neutral geometry.",
+    composition: model.composition
+  });
+  assert.ok(Object.isFrozen(view.composition));
+  assert.ok(Object.isFrozen(view.projection));
+  assert.ok(Object.isFrozen(view.layout));
+  assert.ok(view.projection.nodes.length > 0);
+  assert.ok(view.projection.nodes.every(node => node.geometry && node.bounds));
+  assert.ok(view.layout.placements.length > 0);
+  assert.equal(view.projection.representation.semanticClass, "physical-geometry");
+  assert.ok(view.projection.nodes.some(node => node.geometry.kind === "circle"));
+  assert.ok(view.projection.nodes.some(node => node.geometry.kind === "rectangle"));
 });
