@@ -243,12 +243,21 @@ export function createSpurGearRecursiveSpatialView(system) {
   const gear = resolvedComposition.instances.find(instance => instance.path.join("/") === "root/gear");
   if (!pinion || !gear) throw new TypeError("Resolved gear instances are incomplete.");
 
+  const pinionDiameter = pinion.parameters.pitchDiameter;
+  const gearDiameter = gear.parameters.pitchDiameter;
+  if (pinionDiameter?.unit !== "mm" || gearDiameter?.unit !== "mm" ||
+      !close(pinionDiameter.value, oracle.d1) || !close(gearDiameter.value, oracle.d2) ||
+      pinion.parameters.toothCount !== oracle.T1 || gear.parameters.toothCount !== oracle.T2) {
+    throw new RangeError("Resolved reusable gear parameters do not match the independent tooth-count oracle.");
+  }
+  const r1 = pinionDiameter.value / 2;
+  const r2 = gearDiameter.value / 2;
   const center1 = applyPoint(pinion.matrix, { x: 0, y: 0 });
   const center2 = applyPoint(gear.matrix, { x: 0, y: 0 });
-  const pitchPoint = { x: center1.x + oracle.r1, y: center1.y };
+  const pitchPoint = { x: center1.x + r1, y: center1.y };
   const separation = Math.hypot(center2.x - center1.x, center2.y - center1.y);
   const pitchToGear = Math.hypot(center2.x - pitchPoint.x, center2.y - pitchPoint.y);
-  if (!close(separation, oracle.centerDistance) || !close(pitchToGear, oracle.r2)) {
+  if (!close(separation, oracle.centerDistance) || !close(pitchToGear, r2)) {
     throw new RangeError("Resolved component transforms violate external pitch-circle tangency.");
   }
 
@@ -264,8 +273,8 @@ export function createSpurGearRecursiveSpatialView(system) {
     representation: { id: "mechanical.external-pitch-mesh", semanticClass: "physical-geometry" },
     frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm" },
     nodes: [
-      circleNode("pinion", center1, oracle.r1),
-      circleNode("gear", center2, oracle.r2),
+      circleNode("pinion", center1, r1),
+      circleNode("gear", center2, r2),
       {
         id: "pitch-point",
         geometry: { kind: "point", position: pitchPoint, unit: "mm" },
