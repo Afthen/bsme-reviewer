@@ -44,5 +44,5 @@ test("former setup-view test target now verifies the replacement direct launcher
     pending.push(...node.children);
   }
   assert.deepEqual(started, ["problem", "unit-conversion"]);
-  assert.equal(root.className, "study-launcher");
+  assert.equal(root.children[0].className, "study-launcher-header");
 });
