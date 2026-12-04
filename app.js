@@ -213,7 +213,8 @@ function renderStudyHome() {
     selectedActivityTypes: selectedStudyActivityTypes,
     resumeAvailable: studyState?.status === "paused",
     onResume: resumeStudySessionFromStorage,
-    onStart: startStudySession
+    onStart: startStudySession,
+    onOpenCurriculum: openSidebar
   });
   const bar = document.getElementById("study-session-bar");
   if (bar) { bar.hidden = true; bar.replaceChildren(); }
