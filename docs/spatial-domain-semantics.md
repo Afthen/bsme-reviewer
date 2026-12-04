@@ -231,15 +231,15 @@ The following candidates are selected because they exercise different semantics 
 **Composition target:** One reusable gear definition instantiated twice with different pitch diameters/teeth counts and declared shaft/mesh interfaces. The assembly connects the two gears through an explicit external-mesh relationship. Reuse and nested ownership are demonstrated without duplicating gear internals.
 
 **Projection invariants:**
-- (r_1=D_{P1}/2) and (r_2=D_{P2}/2);
-- (C=(D_{P1}+D_{P2})/2=r_1+r_2);
+- `r1 = D_P1/2` and `r2 = D_P2/2`;
+- `C = (D_P1 + D_P2)/2 = r1 + r2`;
 - centers and pitch point are collinear;
 - pitch circles are externally tangent at the pitch point;
 - all geometry uses one explicitly normalized length unit;
 - proportions are preserved by uniform viewport scaling;
 - tooth profiles are explicitly omitted.
 
-**Independent oracle:** Recompute radii, center distance, and tangency from the canonical generated system values, not from the generated projection coordinates. Verify seeded SI and US inputs after unit normalization. Add counterexamples for a mismatched center distance, nonpositive diameter, wrong tangency point, unit mismatch, and nonuniform projection scaling.
+**Independent oracle:** Recompute expected pitch diameters and center distance from the independent tooth-count relation: for SI, `D_P1 = T1·m`, `D_P2 = T2·m`, and `C_expected = m·(T1+T2)/2`; for US, `D_P1 = T1/P_d`, `D_P2 = T2/P_d`, and `C_expected = (T1+T2)/(2·P_d)`. Derive `r1` and `r2` from those independently recomputed diameters, normalize SI/US length values through the canonical unit converter, and compare against adapter output—not the adapter's own coordinates or precomputed center-distance field. Verify seeded SI and US inputs. Add counterexamples for a mismatched center distance, nonpositive diameter, wrong tangency point, unit mismatch, and nonuniform projection scaling.
 
 **Capability limit:** The vertical slice does not model involute tooth contact, elastic deformation, backlash, dynamic gear forces, bearing stress, or 3D shafts. It proves physical geometry and compositional ownership only.
 
@@ -256,7 +256,7 @@ The following candidates are selected because they exercise different semantics 
 - no separate steam-side drain is invented for this idealized topic model;
 - node coordinates, equipment glyph dimensions, and route lengths are schematic only.
 
-**Independent oracle:** Compare the semantic connection set against the source topic's process balance and explicit adapter contract, independently of any layout coordinates. Check mass conservation (m_{out}=m_{fw}+m_{bleed}) and the adiabatic mixing enthalpy balance (h_{out}=(m_{fw}h_{fw,in}+m_{bleed}h_{bleed})/m_{out}) using source state values. Verify that changing node positions cannot change the stream graph or computed balance.
+**Independent oracle:** Compare the semantic connection set against the source topic's process balance and explicit adapter contract, independently of any layout coordinates. Under the source model's steady, adiabatic, direct-contact mixing assumptions (one outlet; negligible kinetic/potential-energy changes and no shaft work), check mass conservation `m_out = m_fw + m_bleed` and `h_out = (m_fw·h_fw_in + m_bleed·h_bleed)/m_out` using the source state values. Verify that changing node positions cannot change the stream graph or computed balance.
 
 **Capability limit:** This is an idealized direct-contact heater topology, not a complete P&ID, plant network, pressure-boundary model, or general steam-table property solver.
 
