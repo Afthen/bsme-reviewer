@@ -42,7 +42,8 @@ export function renderStudyLauncherView(root, {
   selectedActivityTypes = [],
   resumeAvailable = false,
   onResume = () => {},
-  onStart = () => {}
+  onStart = () => {},
+  onOpenCurriculum = () => {}
 } = {}) {
   if (!root) throw new TypeError("A Study activity launcher root element is required.");
   root.replaceChildren();
@@ -68,7 +69,12 @@ export function renderStudyLauncherView(root, {
 
   const available = ACTIVITIES.filter(activity => selected.has(activity.id));
   if (available.length === 0) {
-    const empty = element("p", "study-launcher-empty", "Select one or more Study Modes in the sidebar to make activities available here.");
+    const empty = element("div", "study-launcher-empty");
+    empty.appendChild(element("p", "", "Choose a study mode to begin. Your selected modes remain available together."));
+    const choose = element("button", "study-launcher-empty-action", "Choose modes");
+    choose.type = "button";
+    choose.addEventListener("click", onOpenCurriculum);
+    empty.appendChild(choose);
     list.appendChild(empty);
   }
 
