@@ -4,7 +4,10 @@ on:
     branches: [main]
     paths:
       - "src/core/spatial_model.js"
+      - "src/core/spatial_layout.js"
       - "src/ui/spatial_scene_view.js"
+      - "src/ui/spatial_svg_renderer.js"
+      - "src/topics/**/spatial_composition.js"
       - "src/topics/**/diagram.js"
       - "src/topics/machine_design/spur_gears/**"
       - "src/topics/machine_design/shafting/rigidity_deflection/**"
@@ -13,6 +16,7 @@ on:
       - "index.html"
       - "styles/problem.css"
       - "test/spatial_visual.html"
+      - "test/spatial_renderer_visual.html"
       - "scripts/verify_spatial_visual.js"
       - ".github/workflows/spatial-visual.yml"
   workflow_dispatch:
