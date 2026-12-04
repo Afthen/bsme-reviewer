@@ -24,15 +24,16 @@ function positive(value, path) {
 
 function lengthMm(value, unit, path) {
   positive(value, path);
-  const normalized = convertUnitValue(value, unit || "mm", "mm", DIMENSIONS.LENGTH);
+  if (typeof unit !== "string" || !unit.trim()) throw new TypeError(`${path} requires a declared length unit.`);
+  const normalized = convertUnitValue(value, unit, "mm", DIMENSIONS.LENGTH);
   positive(normalized, `${path} (normalized)`);
   return normalized;
 }
 
 /** Independently recompute the radial-section geometry from the topic state. */
 export function deriveThickCylinderOracle(system) {
-  if (!system || !["SI", "US"].includes(system.sys)) {
-    throw new TypeError("A thick-cylinder SI or US topic system is required.");
+  if (!system || !["SI", "US", "MIXED"].includes(system.sys)) {
+    throw new TypeError("A thick-cylinder SI, US, or MIXED topic system is required.");
   }
   const ri = lengthMm(system.r_i, system._u?.r_i, "system.r_i");
   const ro = lengthMm(system.r_o, system._u?.r_o, "system.r_o");
