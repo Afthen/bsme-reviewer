@@ -98,7 +98,8 @@ async function assertPlatformStyles(page, viewport, label, errors) {
     const navList = document.querySelector(".primer-navlist");
     const breadcrumbs = document.querySelector(".primer-breadcrumbs");
     const tree = document.querySelector("#weight-bars-el [role='tree']");
-    const mcqTabList = document.querySelector("#view-mcq [role='tablist']");
+    const mcqPauseButton = document.getElementById("mcq-pause-btn");
+    const mcqPauseIcon = mcqPauseButton?.querySelector(".octicon");
     const primaryButton = document.querySelector(".btn-primary");
     return {
       theme: document.documentElement.dataset.theme,
@@ -128,9 +129,9 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       breadcrumbsCount: document.querySelectorAll(".primer-breadcrumbs").length,
       treeRole: tree?.getAttribute("role") || null,
       treeItemCount: tree?.querySelectorAll('[role="treeitem"]').length || 0,
-      mcqTabListRole: mcqTabList?.getAttribute("role") || null,
-      mcqTabCount: mcqTabList?.querySelectorAll('[role="tab"]').length || 0,
-      mcqSelectedTabCount: mcqTabList?.querySelectorAll('[role="tab"][aria-selected="true"]').length || 0,
+      mcqPauseIconClass: mcqPauseIcon?.getAttribute("class") || null,
+      mcqPauseLabel: mcqPauseButton?.getAttribute("aria-label") || null,
+      mcqPausePressed: mcqPauseButton?.getAttribute("aria-pressed") || null,
       hasLegacySessionBuilder: Boolean(document.querySelector("#study-session-setup, .study-session-setup, .study-setup-title, .study-rounds-select")) ||
         document.body.textContent.includes("Build your study session"),
       sidebarPosition: sidebar ? getComputedStyle(sidebar).position : null,
@@ -179,8 +180,9 @@ async function assertPlatformStyles(page, viewport, label, errors) {
     throw new Error(`${label}: selected Study Mode has no visible Octicon checkmark: ${JSON.stringify(result)}`);
   }
   if (label.startsWith("mcq-") &&
-      (result.mcqTabListRole !== "tablist" || result.mcqTabCount !== 2 || result.mcqSelectedTabCount !== 1)) {
-    throw new Error(`${label}: MCQ Study/Exam navigation is not an accessible UnderlineNav: ${JSON.stringify(result)}`);
+      (!String(result.mcqPauseIconClass).includes("octicon-pause") ||
+       result.mcqPauseLabel !== "Pause" || result.mcqPausePressed !== "false")) {
+    throw new Error(`${label}: active MCQ pause control is missing its accessible Primer icon state: ${JSON.stringify(result)}`);
   }
   if (label.startsWith("sidebar-mobile") &&
       (result.sidebarPosition !== "fixed" || result.sidebarWidth < 260 || result.sidebarWidth >= result.viewportWidth - 16)) {
