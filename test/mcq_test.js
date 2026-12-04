@@ -14,6 +14,7 @@ import {
 } from "../src/mcq/engine.js";
 import { readMcqMasteryStore, writeMcqMasteryStore } from "../src/mastery/storage.js";
 import { parseZipArchive } from "../src/mcq/zip_reader.js";
+import { renderMcqStudyView } from "../src/ui/mcq_study_view.js";
 
 function buildTestZip(entries) {
   const localParts = [];
@@ -80,11 +81,24 @@ export async function runMcqTests() {
 
   // Control Engineering banks are source-audited and retain page-level provenance.
   const controlBanks = [
-    { id: "mcq_control_engineering_foundations_01", category: "Foundations & Process Control", minQuestions: 100, pageCount: 47 },
-    { id: "mcq_control_engineering_plc_01", category: "Programmable Logic Controllers", minQuestions: 70, pageCount: 30 },
-    { id: "mcq_control_engineering_block_diagrams_01", category: "Block Diagrams & Transfer Functions", minQuestions: 30, pageCount: 17 }
+    {
+      id: "mcq_control_engineering_foundations_01",
+      path: "src/mcq/control_engineering/foundations/set.json",
+      category: "Foundations & Process Control", minQuestions: 100, pageCount: 47
+    },
+    {
+      id: "mcq_control_engineering_plc_01",
+      path: "src/mcq/control_engineering/plc/set.json",
+      category: "Programmable Logic Controllers", minQuestions: 70, pageCount: 30
+    },
+    {
+      id: "mcq_control_engineering_block_diagrams_01",
+      path: "src/mcq/control_engineering/block_diagrams/set.json",
+      category: "Block Diagrams & Transfer Functions", minQuestions: 30, pageCount: 17
+    }
   ];
   const controlManifest = new Map(MCQ_MANIFEST.map(entry => [entry.id, entry]));
+  const loadedControlBanks = new Map();
   for (const expected of controlBanks) {
     const meta = controlManifest.get(expected.id);
     assert.ok(meta, `Missing Control Engineering bank manifest entry: ${expected.id}`);
@@ -94,8 +108,11 @@ export async function runMcqTests() {
     assert.ok(set && Array.isArray(set.questions));
     assert.ok(set.questions.length >= expected.minQuestions,
       `Control Engineering coverage unexpectedly incomplete in ${expected.id}`);
-    assert.equal(set.source?.pageCount, expected.pageCount);
-    assert.ok(set.source?.title && set.source?.file && set.source?.coverage);
+    const raw = JSON.parse(fs.readFileSync(expected.path, "utf8"));
+    assert.equal(raw.source?.pageCount, expected.pageCount);
+    assert.ok(raw.source?.title && raw.source?.file && raw.source?.coverage);
+    assert.equal(raw.id, expected.id);
+    assert.equal(raw.subject, "Control Engineering");
     const questionIds = new Set();
     const normalizedQuestions = new Set();
     for (const question of set.questions) {
@@ -119,6 +136,107 @@ export async function runMcqTests() {
         `Duplicate question wording in ${expected.id}: ${question.q}`);
       normalizedQuestions.add(normalized);
     }
+    loadedControlBanks.set(expected.id, set);
+  }
+
+  // Authored explanations and page references survive session projection and
+  // participate in the source fingerprint used to reject stale restorations.
+  const foundationSet = loadedControlBanks.get("mcq_control_engineering_foundations_01");
+  const provenanceQuestion = foundationSet.questions[0];
+  const provenanceEntry = {
+    setId: foundationSet.id,
+    setTitle: foundationSet.title,
+    baseUrl: foundationSet.baseUrl,
+    item: provenanceQuestion
+  };
+  const [projectedQuestion] = buildSessionItems([provenanceEntry]);
+  assert.equal(projectedQuestion.explanation, provenanceQuestion.explanation);
+  assert.deepEqual(projectedQuestion.sourcePage, provenanceQuestion.sourcePage);
+  const savedQuestionProjection = [{
+    setId: foundationSet.id,
+    questionId: provenanceQuestion.id,
+    displayedOptionIndices: projectedQuestion.displayedOptionIndices,
+    sourceFingerprint: projectedQuestion.sourceFingerprint
+  }];
+  assert.equal(
+    restoreSessionItems([provenanceEntry], savedQuestionProjection)[0].explanation,
+    provenanceQuestion.explanation
+  );
+  assert.throws(() => restoreSessionItems([{
+    ...provenanceEntry,
+    item: { ...provenanceQuestion, explanation: `${provenanceQuestion.explanation} Changed.` }
+  }], savedQuestionProjection), McqSourceChangedError);
+
+  // Study explanations remain hidden before commitment and appear after an
+  // answer, with the question bank and PDF page citation rendered as text.
+  const previousDocument = globalThis.document;
+  class FakeMcqElement {
+    constructor(tag) {
+      this.tagName = tag;
+      this.children = [];
+      this.listeners = {};
+      this.attributes = {};
+      this.classList = { add() {}, remove() {}, toggle() {} };
+      this.disabled = false;
+      this._textContent = "";
+      this._innerHTML = "";
+    }
+    set innerHTML(value) {
+      this._innerHTML = String(value);
+      if (value === "") this.children = [];
+    }
+    get innerHTML() { return this._innerHTML; }
+    set textContent(value) { this._textContent = String(value); this.children = []; }
+    get textContent() {
+      return this._textContent + this.children.map(child => child.textContent).join("");
+    }
+    append(...nodes) { this.children.push(...nodes); }
+    appendChild(node) { this.children.push(node); return node; }
+    addEventListener(type, callback) { this.listeners[type] = callback; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+  }
+  globalThis.document = {
+    createElement: tag => new FakeMcqElement(tag),
+    getElementById: () => null
+  };
+  try {
+    const viewItem = {
+      q: "Which loop returns output to the input?",
+      options: ["Feedback", "Open loop", "Feed-forward only", "No loop"],
+      answer: "A",
+      setTitle: "Study View Test Bank",
+      explanation: "Feedback returns a measured output to the input for comparison.",
+      sourcePage: [6]
+    };
+    const renderStudyQuestion = answers => {
+      const stage = new FakeMcqElement("main");
+      renderMcqStudyView(stage, {
+        sessionItems: [viewItem],
+        currentIndex: 0,
+        answers,
+        timedOutItems: new Set(),
+        isPaused: false,
+        letters: ["A", "B", "C", "D"],
+        getQuestionMastery: () => 0,
+        renderQuestionMedia: () => null,
+        onSelectOption() {},
+        onPrevious() {},
+        onNext() {}
+      });
+      return stage;
+    };
+    const flatten = node => [node, ...node.children.flatMap(flatten)];
+    const unansweredView = flatten(renderStudyQuestion({}));
+    assert.equal(unansweredView.some(node => node.className === "mcq-answer-explanation"), false);
+    const answeredView = flatten(renderStudyQuestion({ 0: "A" }));
+    const feedback = answeredView.find(node => node.className === "mcq-answer-explanation");
+    assert.ok(feedback, "the explanation is revealed after answer commitment");
+    assert.match(feedback.textContent, /Feedback returns a measured output/);
+    assert.match(feedback.textContent, /Study View Test Bank/);
+    assert.match(feedback.textContent, /PDF page 6/);
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
   }
 
   const sample = buildSessionItems([
