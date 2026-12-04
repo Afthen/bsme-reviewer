@@ -286,6 +286,7 @@ if(scenario.viewKind==="legacy-model"&&report.model!==scenario.viewId)throw new 
 if(scenario.name==="spur-gears"&&(report.physicalCircleCount!==2||!report.pitchTangent))throw new Error(viewport.name+"/spur-gears: physical pitch circles are not tangent "+JSON.stringify(report));
 if(scenario.name==="thick-cylinder"&&(report.physicalCircleCount!==2||!report.concentricCircles))throw new Error(viewport.name+"/thick-cylinder: radial boundaries are not concentric "+JSON.stringify(report));
 if((scenario.name==="open-feedwater"||scenario.name==="boiler"||scenario.name==="combustion")&&(report.schematicNodes!==4||report.schematicEdges!==3||report.routedArrowheads!==3))throw new Error(viewport.name+"/"+scenario.name+": process topology/routes are incomplete "+JSON.stringify(report));
+if(scenario.name==="combustion"&&["Fuel feed","Combustion air","Combustor","Wet flue gas: CO₂, H₂O, SO₂, N₂, O₂"].some(label=>!report.labels.includes(label)))throw new Error(viewport.name+"/combustion: process labels are incomplete or inaccessible "+JSON.stringify(report));
 if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnostics!==0))throw new Error(viewport.name+"/"+scenario.name+": recursive SVG accessibility/diagnostics failed "+JSON.stringify(report));
       if(scenario.name==="bevel-gears"&&(
         report.bevelPolygons.length!==2||
