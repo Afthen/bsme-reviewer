@@ -1,0 +1,234 @@
+/**
+ * Recursive physical composition and projection for an external spur-gear
+ * pitch mesh. The topic system remains the source of all engineering values.
+ */
+import { convertUnitValue } from "../../../cas/units/index.js";
+import { DIMENSIONS } from "../../../core/dimensions.js";
+import {
+  createSpatialComposition,
+  resolveSpatialComposition,
+  validateSpatialComposition
+} from "../../../core/spatial_composition.js";
+import {
+  createPhysicalPreservationStrategy,
+  resolveSpatialLayout
+} from "../../../core/spatial_layout.js";
+
+const FRAME = Object.freeze({ dimension: 2, coordinateSystem: "cartesian", unit: "mm", handedness: "right" });
+const close = (actual, expected) =>
+  Number.isFinite(actual) && Math.abs(actual - expected) <= Math.max(1e-8, Math.abs(expected) * 1e-10);
+
+function requirePositive(value, path) {
+  if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${path} must be positive and finite.`);
+}
+
+function normalizeLength(value, unit, path) {
+  requirePositive(value, path);
+  if (typeof unit !== "string" || !unit.trim()) throw new TypeError(`${path} requires a declared length unit.`);
+  const normalized = convertUnitValue(value, unit, "mm", DIMENSIONS.LENGTH);
+  requirePositive(normalized, `${path} (normalized)`);
+  return normalized;
+}
+
+/**
+ * Independent tooth-count oracle. It does not use the diagram adapter's
+ * D_P1/D_P2/C values as expected values.
+ */
+export function deriveSpurGearPitchOracle(system) {
+  if (!system || typeof system !== "object") throw new TypeError("A spur-gear system is required.");
+  if (!["SI", "US"].includes(system.sys)) throw new RangeError("Spur-gear system must declare SI or US.");
+  const T1 = system.T_1, T2 = system.T_2;
+  if (!Number.isInteger(T1) || T1 <= 0 || !Number.isInteger(T2) || T2 <= 0) {
+    throw new RangeError("Spur-gear tooth counts must be positive integers.");
+  }
+
+  let d1, d2, centerDistance;
+  if (system.sys === "SI") {
+    const module = normalizeLength(system.m, system._u?.m ?? "mm", "module");
+    d1 = T1 * module;
+    d2 = T2 * module;
+    centerDistance = module * (T1 + T2) / 2;
+  } else {
+    const diametralPitch = system.P_d;
+    requirePositive(diametralPitch, "diametral pitch");
+    d1 = normalizeLength(T1 / diametralPitch, "in", "pinion pitch diameter");
+    d2 = normalizeLength(T2 / diametralPitch, "in", "gear pitch diameter");
+    centerDistance = normalizeLength((T1 + T2) / (2 * diametralPitch), "in", "center distance");
+  }
+
+  const observed = {
+    d1: normalizeLength(system.D_P1, system._u?.D_P1, "system.D_P1"),
+    d2: normalizeLength(system.D_P2, system._u?.D_P2, "system.D_P2"),
+    centerDistance: normalizeLength(system.C, system._u?.C, "system.C")
+  };
+  for (const key of ["d1", "d2", "centerDistance"]) {
+    if (!close(observed[key], { d1, d2, centerDistance }[key])) {
+      throw new RangeError(`Spur-gear source state violates the independent ${key} tooth-count relation.`);
+    }
+  }
+  const r1 = d1 / 2, r2 = d2 / 2;
+  if (!close(centerDistance, r1 + r2)) {
+    throw new RangeError("External pitch mesh requires center distance equal to the sum of pitch radii.");
+  }
+  return Object.freeze({ d1, d2, r1, r2, centerDistance, unit: "mm" });
+}
+
+function gearDefinition() {
+  return {
+    id: "gear",
+    domain: { id: "mechanical.spur-gear", representation: "physical-geometry" },
+    frame: FRAME,
+    parameters: [
+      { id: "toothCount", type: "number", required: true },
+      { id: "pitchDiameter", type: "quantity", unit: "mm", required: true }
+    ],
+    entities: [
+      { id: "shaft-axis", kind: "axis", data: { origin: { x: 0, y: 0 }, direction: { x: 1, y: 0 } } },
+      { id: "pitch-circle", kind: "circle", data: { center: { x: 0, y: 0 }, radiusParameter: "pitchDiameter" } }
+    ],
+    ports: [
+      {
+        id: "shaft",
+        typeId: "mechanical.rotational-shaft",
+        direction: "inout",
+        cardinality: { min: 0, max: 1 },
+        attachment: { entityId: "shaft-axis", feature: "axis" }
+      },
+      {
+        id: "mesh",
+        typeId: "mechanical.external-pitch-mesh",
+        direction: "inout",
+        cardinality: { min: 1, max: 1 },
+        attachment: { entityId: "pitch-circle", feature: "pitch-circle" }
+      }
+    ]
+  };
+}
+
+function gearPairDefinition(oracle) {
+  return {
+    id: "gear-pair",
+    domain: { id: "mechanical.spur-gear-assembly", representation: "physical-geometry" },
+    frame: FRAME,
+    entities: [
+      { id: "pinion-anchor", kind: "component-instance-anchor", data: { instanceId: "pinion" } },
+      { id: "gear-anchor", kind: "component-instance-anchor", data: { instanceId: "gear" } }
+    ],
+    relationships: [{
+      id: "external-mesh",
+      kind: "mechanical.external-pitch-mesh",
+      from: { entityId: "pinion-anchor" },
+      to: { entityId: "gear-anchor" },
+      data: { centerDistance: { value: oracle.centerDistance, unit: "mm" } }
+    }],
+    instances: [
+      {
+        id: "pinion",
+        definitionId: "gear",
+        parameters: {
+          toothCount: { literal: oracle.T1 },
+          pitchDiameter: { literal: { value: oracle.d1, unit: "mm" } }
+        },
+        transform: { translation: { x: 0, y: 0, unit: "mm" }, rotationRadians: 0, scale: 1, reflection: "none" }
+      },
+      {
+        id: "gear",
+        definitionId: "gear",
+        parameters: {
+          toothCount: { literal: oracle.T2 },
+          pitchDiameter: { literal: { value: oracle.d2, unit: "mm" } }
+        },
+        transform: { translation: { x: oracle.centerDistance, y: 0, unit: "mm" }, rotationRadians: 0, scale: 1, reflection: "none" }
+      }
+    ],
+    connections: [{
+      id: "external-mesh",
+      from: { instanceId: "pinion", portId: "mesh" },
+      to: { instanceId: "gear", portId: "mesh" }
+    }]
+  };
+}
+
+/** Domain-specific guard: physical gear components may translate/rotate but never scale. */
+export function validateSpurGearComposition(input) {
+  validateSpatialComposition(input);
+  const assembly = input.definitions.find(definition => definition.id === "gear-pair");
+  if (!assembly || assembly.instances.length !== 2) {
+    throw new TypeError("A spur-gear pitch mesh requires exactly two gear instances.");
+  }
+  const ids = new Set(assembly.instances.map(instance => instance.id));
+  if (!ids.has("pinion") || !ids.has("gear")) throw new TypeError("The gear pair requires pinion and gear instances.");
+  for (const instance of assembly.instances) {
+    const transform = instance.transform ?? {};
+    if ((transform.scale ?? 1) !== 1 || (transform.reflection ?? "none") !== "none") {
+      throw new RangeError("Physical gear instances require unit scale and no reflection.");
+    }
+  }
+  if (assembly.connections.length !== 1 ||
+      assembly.connections[0].from.instanceId !== "pinion" ||
+      assembly.connections[0].to.instanceId !== "gear") {
+    throw new TypeError("The gear pair requires one explicit pinion-to-gear mesh connection.");
+  }
+  return true;
+}
+
+function applyPoint(matrix, point) {
+  const [a, b, c, d, e, f] = matrix;
+  return { x: a * point.x + c * point.y + e, y: b * point.x + d * point.y + f };
+}
+
+/**
+ * Build an opt-in recursive composition, physical projection, and preservation
+ * layout. This is not yet wired into the production problem renderer.
+ */
+export function createSpurGearRecursiveSpatialView(system) {
+  const oracle = deriveSpurGearPitchOracle(system);
+  const composition = createSpatialComposition({
+    schemaVersion: 1,
+    id: "spur-gear-pitch-mesh",
+    definitions: [gearDefinition(), gearPairDefinition({ ...oracle, T1: system.T_1, T2: system.T_2 })],
+    root: { id: "root", definitionId: "gear-pair", parameters: {} }
+  });
+  validateSpurGearComposition(composition);
+  const resolvedComposition = resolveSpatialComposition(composition);
+  const pinion = resolvedComposition.instances.find(instance => instance.path.join("/") === "root/pinion");
+  const gear = resolvedComposition.instances.find(instance => instance.path.join("/") === "root/gear");
+  if (!pinion || !gear) throw new TypeError("Resolved gear instances are incomplete.");
+
+  const center1 = applyPoint(pinion.matrix, { x: 0, y: 0 });
+  const center2 = applyPoint(gear.matrix, { x: 0, y: 0 });
+  const pitchPoint = { x: center1.x + oracle.r1, y: center1.y };
+  const separation = Math.hypot(center2.x - center1.x, center2.y - center1.y);
+  const pitchToGear = Math.hypot(center2.x - pitchPoint.x, center2.y - pitchPoint.y);
+  if (!close(separation, oracle.centerDistance) || !close(pitchToGear, oracle.r2)) {
+    throw new RangeError("Resolved component transforms violate external pitch-circle tangency.");
+  }
+
+  const circleNode = (id, center, radius) => ({
+    id,
+    geometry: { kind: "circle", center, radius, unit: "mm" },
+    bounds: { x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius }
+  });
+  const projection = {
+    schemaVersion: 1,
+    id: "spur-gear-pitch-projection",
+    validation: { status: "valid", validatorId: "machine-design.spur-gear.pitch-mesh", version: "1" },
+    representation: { id: "mechanical.external-pitch-mesh", semanticClass: "physical-geometry" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm" },
+    nodes: [
+      circleNode("pinion", center1, oracle.r1),
+      circleNode("gear", center2, oracle.r2),
+      {
+        id: "pitch-point",
+        geometry: { kind: "point", position: pitchPoint, unit: "mm" },
+        bounds: { x: pitchPoint.x, y: pitchPoint.y, width: 0, height: 0 }
+      }
+    ],
+    edges: [{ id: "external-mesh", from: "pinion", to: "gear", relation: "external-tangent" }]
+  };
+  const layout = resolveSpatialLayout(projection, {
+    strategies: [createPhysicalPreservationStrategy()],
+    requiredFeatures: ["preserve-physical-coordinates", "preserve-physical-dimensions"]
+  });
+  return Object.freeze({ composition, resolvedComposition, projection, layout, oracle });
+}
