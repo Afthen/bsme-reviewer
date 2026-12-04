@@ -39,6 +39,7 @@ export function renderStudyActivitySelector(root, {
     count.textContent = `${selected.size} selected`;
     for (const [id, button] of buttons) {
       const active = selected.has(id);
+      button.setAttribute("aria-checked", String(active));
       button.setAttribute("aria-pressed", String(active));
       button.classList.toggle("is-selected", active);
     }
@@ -49,6 +50,8 @@ export function renderStudyActivitySelector(root, {
     const button = make("button", "study-topic-tag", item.label);
     button.type = "button";
     button.dataset.activityType = item.id;
+    button.setAttribute("role", "switch");
+    button.setAttribute("aria-checked", String(selected.has(item.id)));
     button.setAttribute("aria-pressed", String(selected.has(item.id)));
     button.classList.toggle("is-selected", selected.has(item.id));
     button.addEventListener("click", () => {

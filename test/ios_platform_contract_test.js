@@ -26,6 +26,9 @@ test("maximum mastery is the only shared accent source; the obsolete web-blue an
   const css = read("../styles/ios.css");
   const theme = read("../src/ui/theme_controller.js");
   const app = read("../app.js");
+  const selector = read("../src/ui/study_activity_selector.js");
+  assert.match(selector, /setAttribute\("role", "switch"\)/);
+  assert.match(selector, /setAttribute\("aria-checked"/);
   assert.match(theme, /getOklabMasteryColor\(1\)/);
   assert.match(theme, /setProperty\("--mastery-accent"/);
   assert.match(css, /--ios-blue:\s*var\(--mastery-accent\)/);
