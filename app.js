@@ -771,7 +771,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (savedStudy.success && savedStudy.state.status === "paused") studyState = savedStudy.state;
   customMcqManifests = await listCustomManifests();
   markAppPerformance("custom-mcq-manifests-ready");
-  initSidebarView([], () => 0, []);
+  initSidebarView();
   document.addEventListener("bsme:sidebar-opened", () => {
     ensureEquationManifest().catch(error => {
       console.error("Could not load equation mastery inventory:", error);
