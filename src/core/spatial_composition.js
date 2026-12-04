@@ -132,7 +132,7 @@ function validateParameterValues(definition, values, path) {
     if (!schema.has(key)) fail("unknown-parameter", `${path}.${key}`, `Unknown parameter [${key}]`);
     validateParameterValue(schema.get(key), values[key], `${path}.${key}`);
   }
-  for (const parameter of definition.parameters) {
+  for (const parameter of definition.parameters ?? []) {
     if ((parameter.required ?? true) && !own(values, parameter.id)) {
       fail("missing-parameter", path, `Required parameter [${parameter.id}] is not bound`);
     }
@@ -307,10 +307,10 @@ function validateDefinition(definition, definitions, path) {
   for (const [instanceId, instance] of instances) {
     for (const port of instance.definition.ports) {
       const key = `${instanceId}/${port.id}`;
-      if (exposedChildPorts.has(key)) continue; // Cardinality is checked by the parent that consumes the exposed interface.
+      const exposed = exposedChildPorts.has(key);
       const count = connectionCounts.get(key) ?? 0;
       if ((port.cardinality.max !== null && count > port.cardinality.max) ||
-          (!exposedChildPorts.has(key) && count < port.cardinality.min)) {
+          (!exposed && count < port.cardinality.min)) {
         fail("cardinality-violation", `${path}.instances[${instanceId}].ports[${port.id}]`,
           `Port cardinality ${count} is outside [${port.cardinality.min}, ${port.cardinality.max ?? "unbounded"}]`);
       }
