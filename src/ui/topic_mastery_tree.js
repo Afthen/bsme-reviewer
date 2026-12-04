@@ -274,7 +274,7 @@ export function renderTopicMasteryTree(container, options = {}) {
   const treeRoot = document.createElement("div");
   treeRoot.className = "topic-mastery-tree";
   treeRoot.setAttribute("role", "tree");
-  treeRoot.setAttribute("aria-label", "Curriculum topics and question banks");
+  treeRoot.setAttribute("aria-label", "Curriculum and mastery");
   container.appendChild(treeRoot);
 
   function commitSelection(nextTopics, nextMcqs) {
@@ -395,7 +395,7 @@ export function renderTopicMasteryTree(container, options = {}) {
       : (total > 0 ? `${Math.round(score * 100)}% · ${observed}/${total}` : "—");
     percentage.title = isMcqBank
       ? (mcqHasEvidence
-        ? `${observed} of ${total} questions practiced; unpracticed questions contribute 0% to this bank`
+        ? `${observed} of ${total} questions practiced; percentage reflects the practiced questions`
         : "No questions practiced yet")
       : node.type === "formula"
         ? (hasEvidence ? `${Math.round(score * 100)}% mastery from ${summary.attempts ?? "some"} observations` : "Not yet assessed")

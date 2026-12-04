@@ -1826,10 +1826,8 @@ button[data-octicon] > .octicon { margin-right: 6px; }
   padding-left: 6px;
   border-left: 1px solid var(--borderColor-muted);
 }
-.topic-mastery-remove,
-.topic-mastery-add-mcq { display: inline-flex; align-items: center; gap: 6px; }
-.topic-mastery-remove > .octicon,
-.topic-mastery-add-mcq > .octicon { width: 12px; height: 12px; }
+.topic-mastery-remove { display: inline-flex; align-items: center; gap: 6px; }
+.topic-mastery-remove > .octicon { width: 12px; height: 12px; }
 
 .primer-underline-nav {
   display: flex;
@@ -1902,8 +1900,7 @@ button[data-octicon] > .octicon { margin-right: 6px; }
 
 .btn > .octicon + span,
 .menu-mini-btn > .octicon + span,
-.topic-mastery-remove > .octicon + span,
-.topic-mastery-add-mcq > .octicon + span { margin-left: 6px; }
+.topic-mastery-remove > .octicon + span { margin-left: 6px; }
 .study-launcher-start > .octicon,
 .unit-conversion-check > .octicon { margin-left: 6px; }
 .mcq-setup-bottom .btn-generate-next > .octicon { margin-left: 4px; }
