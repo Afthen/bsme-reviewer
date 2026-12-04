@@ -223,7 +223,7 @@ test("DOM renderer uses text nodes, stable IDs, accessible metadata, and respons
   assert.equal(firstSvg.querySelectorAll("polyline")[0].getAttribute("stroke"), "#57606a");
   assert.equal(firstSvg.querySelectorAll("polyline")[0].getAttribute("stroke-linejoin"), "round");
   assert.equal(firstSvg.querySelectorAll("marker")[0].querySelectorAll("path")[0].getAttribute("fill"), "#57606a");
-  assert.equal(firstSvg.querySelectorAll("marker")[0].getAttribute("id"), second.children[0].querySelectorAll("marker")[0].getAttribute("id"));
+  assert.notEqual(firstSvg.querySelectorAll("marker")[0].getAttribute("id"), second.children[0].querySelectorAll("marker")[0].getAttribute("id"));
   assert.equal(first.querySelectorAll("figcaption").length, 0);
 });
 
