@@ -248,3 +248,9 @@ test("renderer SVG presentation is self-contained without external stylesheet ru
   const edges = schematic.querySelectorAll("polyline");
   assert.ok(edges.every(edge => edge.getAttribute("stroke") && edge.getAttribute("stroke-width")));
 });
+
+
+test("renderer declares a portable presentation-attribute style contract for vector export", () => {
+  const svg = renderSpatialSvg(renderInput(physicalView()), { document: fakeDocument }).children[0];
+  assert.equal(svg.getAttribute("data-spatial-style-contract"), "presentation-attributes");
+});

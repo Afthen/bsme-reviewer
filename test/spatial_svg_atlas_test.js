@@ -31,6 +31,7 @@ function sourceSvg(id, options = {}) {
   svg.setAttribute("width", "100%");
   svg.setAttribute("height", "100%");
   svg.setAttribute("role", "img");
+  svg.setAttribute("data-spatial-style-contract", "presentation-attributes");
   svg.setAttribute("aria-labelledby", "title description");
   svg.setAttribute("style", "display:block;width:100%;height:auto");
   const title = new FakeElement("title");
@@ -309,4 +310,19 @@ test("atlas preserves extreme source aspect ratios and treats hostile titles as 
   assert.equal(nested.getAttribute("viewBox"), "0 0 1000000 1");
   assert.equal(nested.getAttribute("preserveAspectRatio"), "xMidYMid meet");
   assert.deepEqual(result.manifest.pages[0].entries[0].sourceViewBox, { x: 0, y: 0, width: 1000000, height: 1 });
+});
+
+
+test("atlas rejects unscoped stylesheet dependencies and root visual styles it would discard", () => {
+  const unscoped = entry("unscoped");
+  unscoped.svg.removeAttribute("data-spatial-style-contract");
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "unscoped", diagrams: [unscoped], document, layout, limits
+  }), error => error.code === "unsupported-style-scope");
+
+  const rootVisualStyle = entry("root-style");
+  rootVisualStyle.svg.setAttribute("style", "fill: red; width: 100%; height: auto");
+  assert.throws(() => composeSpatialSvgAtlas({
+    atlasId: "root-style", diagrams: [rootVisualStyle], document, layout, limits
+  }), error => error.code === "unsupported-root-style");
 });

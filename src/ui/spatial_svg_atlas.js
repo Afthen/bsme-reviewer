@@ -10,7 +10,7 @@ const IDREF_ATTRIBUTES = new Set([
 ]);
 const FORBIDDEN_ELEMENTS = new Set([
   "script", "style", "foreignObject", "image", "iframe", "object", "embed",
-  "audio", "video", "animate", "animateMotion", "animateTransform", "set"
+  "audio", "video", "link", "animate", "animateMotion", "animateTransform", "set"
 ]);
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const fail = (code, path, message) => {
@@ -66,6 +66,22 @@ function wrapTitle(value, maxWidth, fontSize) {
   }
   if (line) lines.push(line);
   return lines;
+}
+
+function validateSourceStyleScope(svg, path) {
+  if (svg.getAttribute("data-spatial-style-contract") !== "presentation-attributes") {
+    fail("unsupported-style-scope", path, "Source SVG must declare presentation-attributes styling; document-level stylesheet dependencies are not portable");
+  }
+  const rootStyle = svg.getAttribute("style") ?? "";
+  const layoutProperties = new Set(["display", "width", "height", "aspect-ratio"]);
+  for (const declaration of rootStyle.split(";").map(item => item.trim()).filter(Boolean)) {
+    const separator = declaration.indexOf(":");
+    if (separator <= 0) fail("unsupported-root-style", path, "Source root style contains an invalid CSS declaration");
+    const property = declaration.slice(0, separator).trim().toLowerCase();
+    if (!layoutProperties.has(property)) {
+      fail("unsupported-root-style", path, `Root style property [${property}] would be lost when the atlas replaces source viewport sizing`);
+    }
+  }
 }
 
 function viewBoxOf(svg, path) {
@@ -144,6 +160,7 @@ function validateAndNamespace(svg, prefix, path, limits) {
   if (!svg || (svg.localName ?? svg.tagName)?.toLowerCase() !== "svg") {
     fail("invalid-source-svg", path, "Each source must be an SVG root element");
   }
+  validateSourceStyleScope(svg, path);
   const viewBox = viewBoxOf(svg, path);
   const nodes = descendants(svg, limits, path);
   let sourceTextChars = 0;

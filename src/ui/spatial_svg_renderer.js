@@ -326,6 +326,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
 
   const svg = documentRef.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", "spatial-svg-scene");
+  svg.setAttribute("data-spatial-style-contract", "presentation-attributes");
   svg.setAttribute("viewBox", [plan.viewBox.x, plan.viewBox.y, plan.viewBox.width, plan.viewBox.height].join(" "));
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   svg.setAttribute("width", "100%");
