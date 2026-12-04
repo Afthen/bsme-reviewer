@@ -274,6 +274,7 @@ try{
       }
       document.body.append(mathRoot);
       if (!typesetMath(mathRoot)) throw new Error("Shared KaTeX auto-renderer was unavailable.");
+      await Promise.all([...main.querySelectorAll("img")].map(image => image.decode().catch(() => null)));
       await document.fonts.ready;
       return {
         diagramCount: main.querySelectorAll("figure.spatial-svg-figure").length,
