@@ -69,7 +69,6 @@ async function createPage(viewport, theme = "light", activityTypes = []) {
     localStorage.clear();
     localStorage.setItem("bsme.selectedTopicIds", JSON.stringify([topic]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
-    localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(["problem"]));
     localStorage.setItem("bsme.themeMode", themeMode);
     localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(activityTypes));
   }, { topic: topicId, bank: mcqBankId, themeMode: theme, activityTypes });
@@ -94,6 +93,12 @@ async function assertPlatformStyles(page, viewport, label, errors) {
     const modeChips = [...document.querySelectorAll("#study-activity-selector .study-topic-tag")];
     const selectedChips = modeChips.filter(chip => chip.getAttribute("aria-pressed") === "true");
     const selectedChip = selectedChips[0];
+    const themeIcon = themeButton?.querySelector(".octicon");
+    const selectedCheck = selectedChip?.querySelector(".study-topic-tag-check");
+    const navList = document.querySelector(".primer-navlist");
+    const breadcrumbs = document.querySelector(".primer-breadcrumbs");
+    const tree = document.querySelector("#weight-bars-el [role='tree']");
+    const mcqTabList = document.querySelector("#view-mcq [role='tablist']");
     const primaryButton = document.querySelector(".btn-primary");
     return {
       theme: document.documentElement.dataset.theme,
@@ -105,19 +110,27 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       headerMaterial: header.backdropFilter || header.webkitBackdropFilter,
       cardRadius: card ? getComputedStyle(card).borderRadius : null,
       buttonRadius: primaryButton ? getComputedStyle(primaryButton).borderRadius : null,
-      themeToggleFontSize: themeButton ? getComputedStyle(themeButton).fontSize : null,
-      themeToggleIconWidth: themeButton ? getComputedStyle(themeButton, "::before").width : null,
-      themeToggleIconRadius: themeButton ? getComputedStyle(themeButton, "::before").borderRadius : null,
+      themeToggleIconClass: themeIcon?.getAttribute("class") || null,
+      themeToggleIconWidth: themeIcon ? getComputedStyle(themeIcon).width : null,
+      themeToggleIconHeight: themeIcon ? getComputedStyle(themeIcon).height : null,
       modeChipCount: modeChips.length,
       modeGroupDisplay: modeGroup ? getComputedStyle(modeGroup).display : null,
       modeGroupWrap: modeGroup ? getComputedStyle(modeGroup).flexWrap : null,
       modeChipRadius: modeChips[0] ? getComputedStyle(modeChips[0]).borderRadius : null,
       modeSwitchCount: modeChips.filter(chip => chip.getAttribute("role") === "switch").length,
       selectedModeCount: selectedChips.length,
-      selectedModeCheckmark: selectedChip ? {
-        borderLeftWidth: getComputedStyle(selectedChip, "::after").borderLeftWidth,
-        borderBottomWidth: getComputedStyle(selectedChip, "::after").borderBottomWidth
+      selectedModeCheckmark: selectedCheck ? {
+        className: selectedCheck.getAttribute("class"),
+        display: getComputedStyle(selectedCheck).display,
+        opacity: getComputedStyle(selectedCheck).opacity
       } : null,
+      navListCount: navList?.querySelectorAll(".primer-navlist-item").length || 0,
+      breadcrumbsCount: document.querySelectorAll(".primer-breadcrumbs").length,
+      treeRole: tree?.getAttribute("role") || null,
+      treeItemCount: tree?.querySelectorAll('[role="treeitem"]').length || 0,
+      mcqTabListRole: mcqTabList?.getAttribute("role") || null,
+      mcqTabCount: mcqTabList?.querySelectorAll('[role="tab"]').length || 0,
+      mcqSelectedTabCount: mcqTabList?.querySelectorAll('[role="tab"][aria-selected="true"]').length || 0,
       hasLegacySessionBuilder: Boolean(document.querySelector("#study-session-setup, .study-session-setup, .study-setup-title, .study-rounds-select")) ||
         document.body.textContent.includes("Build your study session"),
       sidebarPosition: sidebar ? getComputedStyle(sidebar).position : null,
@@ -137,8 +150,10 @@ async function assertPlatformStyles(page, viewport, label, errors) {
   if (result.headerBackground !== "rgb(37, 41, 46)" || result.headerMaterial !== "none") {
     throw new Error(`${label}: GitHub global header treatment missing: ${JSON.stringify(result)}`);
   }
-  if (result.themeToggleFontSize !== "0px" || result.themeToggleIconWidth !== "14px" || result.themeToggleIconRadius !== "50%") {
-    throw new Error(`${label}: compact accessible appearance utility missing: ${JSON.stringify(result)}`);
+  const expectedThemeIcon = result.theme === "dark" ? "octicon-moon" : "octicon-sun";
+  if (!String(result.themeToggleIconClass).includes(expectedThemeIcon) ||
+      result.themeToggleIconWidth !== "16px" || result.themeToggleIconHeight !== "16px") {
+    throw new Error(`${label}: Primer appearance control is missing its local Octicon: ${JSON.stringify(result)}`);
   }
   if (!result.cardRadius || Number.parseFloat(result.cardRadius) > 8 ||
       !result.buttonRadius || Number.parseFloat(result.buttonRadius) > 8) {
@@ -154,8 +169,18 @@ async function assertPlatformStyles(page, viewport, label, errors) {
   if (label.startsWith("sidebar-") && result.selectedModeCount !== 1) {
     throw new Error(`${label}: the reference state must retain one independently selected mode: ${JSON.stringify(result)}`);
   }
-  if (label.startsWith("sidebar-") && (!result.selectedModeCheckmark || result.selectedModeCheckmark.borderLeftWidth !== "2px" || result.selectedModeCheckmark.borderBottomWidth !== "2px")) {
-    throw new Error(`${label}: selected Study Mode has no checkmark: ${JSON.stringify(result)}`);
+  if (result.navListCount < 2 || result.breadcrumbsCount < 1 ||
+      result.treeRole !== "tree" || result.treeItemCount < 1) {
+    throw new Error(`${label}: Primer NavList, Breadcrumbs, or TreeView semantics are missing: ${JSON.stringify(result)}`);
+  }
+  if (label.startsWith("sidebar-") && (!result.selectedModeCheckmark ||
+      !String(result.selectedModeCheckmark.className).includes("octicon-check") ||
+      result.selectedModeCheckmark.display === "none" || result.selectedModeCheckmark.opacity === "0")) {
+    throw new Error(`${label}: selected Study Mode has no visible Octicon checkmark: ${JSON.stringify(result)}`);
+  }
+  if (label.startsWith("mcq-") &&
+      (result.mcqTabListRole !== "tablist" || result.mcqTabCount !== 2 || result.mcqSelectedTabCount !== 1)) {
+    throw new Error(`${label}: MCQ Study/Exam navigation is not an accessible UnderlineNav: ${JSON.stringify(result)}`);
   }
   if (label.startsWith("sidebar-mobile") &&
       (result.sidebarPosition !== "fixed" || result.sidebarWidth < 260 || result.sidebarWidth >= result.viewportWidth - 16)) {
