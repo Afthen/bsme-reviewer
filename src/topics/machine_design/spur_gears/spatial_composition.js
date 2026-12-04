@@ -261,22 +261,27 @@ export function createSpurGearRecursiveSpatialView(system) {
     throw new RangeError("Resolved component transforms violate external pitch-circle tangency.");
   }
 
-  const circleNode = (id, center, radius) => ({
+  const circleNode = (id, center, radius, label) => ({
     id,
+    label,
     geometry: { kind: "circle", center, radius, unit: "mm" },
     bounds: { x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius }
   });
   const projection = {
     schemaVersion: 1,
     id: "spur-gear-pitch-projection",
+    title: "External spur-gear pitch mesh",
+    description: "Two reusable gear components with independently derived pitch circles and an external tangent pitch point.",
+    note: "Pitch-circle geometry only; involute tooth profiles are intentionally omitted.",
     validation: { status: "valid", validatorId: "machine-design.spur-gear.pitch-mesh", version: "1" },
     representation: { id: "mechanical.external-pitch-mesh", semanticClass: "physical-geometry" },
-    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm", yDirection: "up" },
     nodes: [
-      circleNode("pinion", center1, r1),
-      circleNode("gear", center2, r2),
+      circleNode("pinion", center1, r1, "Gear 1"),
+      circleNode("gear", center2, r2, "Gear 2"),
       {
         id: "pitch-point",
+        label: "Pitch point",
         geometry: { kind: "point", position: pitchPoint, unit: "mm" },
         bounds: { x: pitchPoint.x, y: pitchPoint.y, width: 0, height: 0 }
       }
