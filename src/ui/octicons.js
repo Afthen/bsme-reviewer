@@ -34,7 +34,9 @@ export function createOcticon(name, { size = 16, className = "" } = {}) {
   if (!doc) throw new Error("Octicons require a document.");
   const nativeSvg = typeof doc.createElementNS === "function";
   const svg = nativeSvg ? doc.createElementNS("http://www.w3.org/2000/svg", "svg") : doc.createElement("span");
-  svg.setAttribute("class", ["octicon", `octicon-${name}`, className].filter(Boolean).join(" "));
+  const classes = ["octicon", `octicon-${name}`, className].filter(Boolean).join(" ");
+  if (nativeSvg) svg.setAttribute("class", classes);
+  else svg.className = classes;
   svg.setAttribute("width", String(size));
   svg.setAttribute("height", String(size));
   if (nativeSvg) svg.setAttribute("viewBox", "0 0 16 16");
