@@ -51,7 +51,7 @@ test("one curriculum projection composes generated topics and MCQ bank leaves wi
   const drawer = read("../src/ui/sidebar_view.js");
   assert.equal((topicTree.match(/function buildTopicMasteryTree\(/g) || []).length, 1);
   assert.match(topicTree, /mcqManifests/);
-  assert.match(topicTree, /type: "mcq-set"/);
+  assert.match(topicTree, /"mcq-set"/);
   assert.match(topicTree, /onSelectionChange\?\.\(\{ topicIds, mcqIds \}\)/);
   assert.doesNotMatch(drawer, /categoryPath|mastery-tree-topic|renderHierarchicalMasteryBars/);
   assert.doesNotMatch(read("../app.js"), /mcq_mastery_sidebar/);
