@@ -84,6 +84,7 @@ const layout = {
   cellWidth: 300,
   cellHeight: 200,
   titleHeight: 32,
+  titleFontSize: 14,
   gap: 12,
   padding: 12
 };
@@ -185,7 +186,7 @@ test("atlas rejects ID collisions, unresolved references, external resources, ac
 
 test("atlas partitions by explicit entry, dimension, and area budgets without truncation", () => {
   const constrained = {
-    columns: 2, cellWidth: 300, cellHeight: 200, titleHeight: 32, gap: 12, padding: 12
+    columns: 2, cellWidth: 300, cellHeight: 200, titleHeight: 32, titleFontSize: 14, gap: 12, padding: 12
   };
   const smallBudget = { maxEntriesPerPage: 99, maxDimension: 450, maxArea: 140000 };
   const result = composeSpatialSvgAtlas({
@@ -219,4 +220,21 @@ test("atlas rejects empty inputs, non-finite metadata, and an impossible one-cel
     layout: { ...layout, cellWidth: 900 },
     limits: { maxEntriesPerPage: 1, maxDimension: 500, maxArea: 300000 }
   }), error => error.code === "resource-budget-exceeded");
+});
+
+test("atlas wraps long headings within each cell without clipping the source SVG viewport", () => {
+  const longTitle = "Schematic — direct-contact open feedwater heater";
+  const result = composeSpatialSvgAtlas({
+    atlasId: "wrapped-title",
+    diagrams: [{ ...entry("heater"), title: longTitle }],
+    document,
+    layout: { columns: 1, cellWidth: 320, cellHeight: 280, titleHeight: 52, titleFontSize: 14, gap: 12, padding: 12 },
+    limits: { maxEntriesPerPage: 2, maxDimension: 1000, maxArea: 300000 }
+  });
+  const elements = allElements(result.pages[0].svg);
+  const heading = elements.find(node => node.localName === "text" && node.getAttribute("class") === "spatial-atlas-title");
+  assert.ok(heading.children.length > 1, "long heading should wrap into multiple vector text lines");
+  assert.equal(heading.getAttribute("aria-label"), longTitle);
+  const source = elements.find(node => node.localName === "svg" && node.getAttribute("data-spatial-atlas-source") === "heater");
+  assert.equal(source.getAttribute("viewBox"), "0 0 100 50");
 });

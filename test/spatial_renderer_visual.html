@@ -118,8 +118,8 @@ const atlas = composeSpatialSvgAtlas({
   ],
   document,
   layout: compactAtlas
-    ? { columns: 1, cellWidth: 320, cellHeight: 260, titleHeight: 32, gap: 12, padding: 12 }
-    : { columns: 2, cellWidth: 500, cellHeight: 320, titleHeight: 36, gap: 18, padding: 18 },
+    ? { columns: 1, cellWidth: 320, cellHeight: 280, titleHeight: 52, titleFontSize: 14, gap: 12, padding: 12 }
+    : { columns: 2, cellWidth: 500, cellHeight: 320, titleHeight: 36, titleFontSize: 14, gap: 18, padding: 18 },
   limits: { maxEntriesPerPage: 6, maxDimension: 1600, maxArea: 1800000 }
 });
 window.spatialAtlasManifest = atlas.manifest;

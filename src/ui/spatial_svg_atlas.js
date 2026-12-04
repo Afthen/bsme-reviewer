@@ -31,6 +31,43 @@ function requirePositive(value, path) {
   return value;
 }
 
+
+function estimatedTextWidth(value, fontSize) {
+  return Array.from(value).reduce((width, character) => {
+    if (/\\s/u.test(character)) return width + fontSize * 0.32;
+    if (/[\\u1100-\\u11ff\\u2e80-\\ua4cf\\uac00-\\ud7af\\uf900-\\ufaff\\ufe10-\\ufe6f\\uff00-\\uff60]/u.test(character)) return width + fontSize;
+    if (/[\\u0600-\\u06ff\\u0750-\\u077f\\u08a0-\\u08ff]/u.test(character)) return width + fontSize * 0.68;
+    return width + fontSize * 0.62;
+  }, 0);
+}
+
+function wrapTitle(value, maxWidth, fontSize) {
+  const lines = [];
+  let line = "";
+  for (const word of value.trim().split(/\\s+/u)) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (estimatedTextWidth(candidate, fontSize) <= maxWidth) {
+      line = candidate;
+      continue;
+    }
+    if (line) lines.push(line);
+    if (estimatedTextWidth(word, fontSize) <= maxWidth) {
+      line = word;
+      continue;
+    }
+    let fragment = "";
+    for (const character of Array.from(word)) {
+      if (fragment && estimatedTextWidth(fragment + character, fontSize) > maxWidth) {
+        lines.push(fragment);
+        fragment = character;
+      } else fragment += character;
+    }
+    line = fragment;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 function viewBoxOf(svg, path) {
   const raw = svg.getAttribute("viewBox");
   if (!raw) fail("missing-viewbox", path, "Source SVG requires an explicit viewBox");
@@ -230,6 +267,7 @@ export function composeSpatialSvgAtlas({ atlasId, diagrams, document: documentRe
     cellWidth: requirePositive(layout.cellWidth, "layout.cellWidth"),
     cellHeight: requirePositive(layout.cellHeight, "layout.cellHeight"),
     titleHeight: requirePositive(layout.titleHeight, "layout.titleHeight"),
+    titleFontSize: requirePositive(layout.titleFontSize, "layout.titleFontSize"),
     gap: layout.gap,
     padding: layout.padding
   };
@@ -314,10 +352,25 @@ export function composeSpatialSvgAtlas({ atlasId, diagrams, document: documentRe
       frame.setAttribute("height", String(normalizedLayout.cellHeight));
       frame.setAttribute("class", "spatial-atlas-frame");
       const heading = documentRef.createElementNS(SVG_NS, "text");
-      heading.setAttribute("x", String(x + normalizedLayout.padding / 2));
-      heading.setAttribute("y", String(y + normalizedLayout.titleHeight * 0.68));
+      const titleX = x + normalizedLayout.padding / 2;
+      const titleLines = wrapTitle(entry.title, normalizedLayout.cellWidth - normalizedLayout.padding, normalizedLayout.titleFontSize);
+      const lineHeight = normalizedLayout.titleFontSize * 1.2;
+      const titleBlockHeight = titleLines.length * lineHeight;
+      if (titleBlockHeight > normalizedLayout.titleHeight) {
+        fail("title-overflow", `diagrams[${entry.id}].title`, "Wrapped title does not fit the declared title viewport");
+      }
+      heading.setAttribute("x", String(titleX));
+      heading.setAttribute("y", String(y + (normalizedLayout.titleHeight - titleBlockHeight) / 2 + normalizedLayout.titleFontSize));
+      heading.setAttribute("font-size", String(normalizedLayout.titleFontSize));
+      heading.setAttribute("aria-label", entry.title);
       heading.setAttribute("class", "spatial-atlas-title");
-      heading.textContent = entry.title;
+      for (const [lineIndex, line] of titleLines.entries()) {
+        const tspan = documentRef.createElementNS(SVG_NS, "tspan");
+        tspan.setAttribute("x", String(titleX));
+        tspan.setAttribute("dy", String(lineIndex === 0 ? 0 : lineHeight));
+        tspan.textContent = line;
+        heading.append(tspan);
+      }
       const prefix = `${pagePrefix}diagram-${encodeId(entry.id)}-`;
       const validated = validateAndNamespace(entry.svg, prefix, `diagrams[${entry.id}].svg`);
       const viewport = validated.clone;
