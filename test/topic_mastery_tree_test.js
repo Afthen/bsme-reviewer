@@ -619,3 +619,34 @@ test("the classroom review tree can open the selected subject without changing t
     assert.equal(childTreeNodes(air).length, 0, "other subjects remain collapsed");
   });
 });
+
+
+test("independent curriculum registries cannot collide with each other or category labels", () => {
+  const tree = buildTopicMasteryTree(
+    [
+      { id: "Shared", title: "Ungrouped generated topic", subject: "Engineering", categoryPath: [] },
+      { id: "nested", title: "Nested generated topic", subject: "Engineering", categoryPath: ["Shared"] }
+    ],
+    [
+      { id: "Shared", equations: [] },
+      { id: "nested", equations: [] }
+    ],
+    [
+      { id: "Shared", title: "Imported question bank", subject: "Engineering", categoryPath: [] }
+    ]
+  );
+
+  const subject = tree.find(node => node.label === "Engineering");
+  assert.ok(subject);
+  assert.deepEqual(
+    subject.children.map(node => node.type).sort(),
+    ["category", "mcq-set", "topic"]
+  );
+  assert.equal(new Set(subject.children.map(node => node.id)).size, 3);
+
+  const sharedCategory = subject.children.find(node => node.type === "category");
+  assert.deepEqual(sharedCategory.topicIds, ["nested"]);
+  assert.deepEqual(sharedCategory.mcqIds, []);
+  assert.deepEqual(subject.topicIds.sort(), ["Shared", "nested"]);
+  assert.deepEqual(subject.mcqIds, ["Shared"]);
+});
