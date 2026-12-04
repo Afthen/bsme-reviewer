@@ -255,6 +255,25 @@ export async function runMcqTests() {
     item: { ...provenanceQuestion, sourcePage: [...provenanceQuestion.sourcePage, 46] }
   }], savedQuestionProjection), McqSourceChangedError);
 
+  const diagramQuestion = foundationSet.questions.find(question => question.diagramId);
+  assert.ok(diagramQuestion?.diagram);
+  const diagramEntry = { ...provenanceEntry, item: diagramQuestion };
+  const [projectedDiagram] = buildSessionItems([diagramEntry]);
+  const savedDiagramProjection = [{
+    setId: foundationSet.id,
+    questionId: diagramQuestion.id,
+    displayedOptionIndices: projectedDiagram.displayedOptionIndices,
+    sourceFingerprint: projectedDiagram.sourceFingerprint
+  }];
+  assert.equal(projectedDiagram.diagramId, diagramQuestion.diagramId);
+  assert.throws(() => restoreSessionItems([{
+    ...diagramEntry,
+    item: {
+      ...diagramQuestion,
+      diagram: { ...diagramQuestion.diagram, description: diagramQuestion.diagram.description + " Changed." }
+    }
+  }], savedDiagramProjection), McqSourceChangedError);
+
   const sample = buildSessionItems([
     {
       setId: "test",
