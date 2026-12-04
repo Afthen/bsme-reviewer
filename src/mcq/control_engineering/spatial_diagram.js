@@ -14,6 +14,7 @@ import {
   createDeclaredSchematicStrategy,
   resolveSpatialLayout
 } from "../../core/spatial_layout.js";
+import { getSpatialGeometryBounds, transformSpatialGeometry } from "../../core/spatial_geometry.js";
 
 const FRAME = Object.freeze({
   dimension: 2,
@@ -21,78 +22,6 @@ const FRAME = Object.freeze({
   unit: "diagram-unit",
   handedness: "right"
 });
-const EPSILON = 1e-9;
-
-function fail(path, message) {
-  throw new TypeError(`Invalid Control Engineering diagram at ${path}: ${message}`);
-}
-
-function isObject(value) {
-  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
-}
-
-function freeze(value) {
-  if (value && typeof value === "object" && !Object.isFrozen(value)) {
-    Object.values(value).forEach(freeze);
-    Object.freeze(value);
-  }
-  return value;
-}
-
-function transformPoint(matrix, point, path) {
-  const [a, b, c, d, e, f] = matrix;
-  const transformed = { x: a * point.x + c * point.y + e, y: b * point.x + d * point.y + f };
-  if (!Number.isFinite(transformed.x) || !Number.isFinite(transformed.y)) {
-    fail(path, "transformed coordinates must remain finite");
-  }
-  return transformed;
-}
-
-function projectGeometry(geometry, matrix, path) {
-  if (!isObject(geometry)) fail(path, "component body requires a geometry object");
-  const [a, b, c, d] = matrix;
-  if (Math.abs(b) > EPSILON || Math.abs(c) > EPSILON || a <= 0 ||
-      Math.abs(a - d) > EPSILON) {
-    fail(path, "this schematic renderer currently requires axis-aligned, uniformly scaled component frames");
-  }
-  const scale = a;
-  if (geometry.kind === "rectangle") {
-    for (const key of ["x", "y", "width", "height"]) {
-      if (!Number.isFinite(geometry[key])) fail(`${path}.${key}`, "rectangle geometry must be finite");
-    }
-    if (geometry.width <= 0 || geometry.height <= 0) fail(path, "rectangle dimensions must be positive");
-    const origin = transformPoint(matrix, { x: geometry.x, y: geometry.y }, path);
-    const width = geometry.width * scale;
-    const height = geometry.height * scale;
-    return {
-      geometry: { kind: "rectangle", x: origin.x, y: origin.y, width, height },
-      bounds: { x: origin.x, y: origin.y, width, height }
-    };
-  }
-  if (geometry.kind === "circle") {
-    if (!isObject(geometry.center) || !Number.isFinite(geometry.center.x) ||
-        !Number.isFinite(geometry.center.y) || !Number.isFinite(geometry.radius) || geometry.radius <= 0) {
-      fail(path, "circle geometry requires a finite center and positive radius");
-    }
-    const center = transformPoint(matrix, geometry.center, path);
-    const radius = geometry.radius * scale;
-    return {
-      geometry: { kind: "circle", center, radius },
-      bounds: { x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius }
-    };
-  }
-  if (geometry.kind === "point") {
-    if (!isObject(geometry.position) || !Number.isFinite(geometry.position.x) ||
-        !Number.isFinite(geometry.position.y)) fail(path, "point geometry requires finite coordinates");
-    const position = transformPoint(matrix, geometry.position, path);
-    return {
-      geometry: { kind: "point", position },
-      bounds: { x: position.x, y: position.y, width: 0, height: 0 }
-    };
-  }
-  fail(`${path}.kind`, `unsupported semantic geometry [${geometry.kind}]`);
-}
-
 function validateSource(source) {
   if (!isObject(source) || typeof source.file !== "string" || !source.file.trim() ||
       !Array.isArray(source.pages) || !source.pages.length ||
@@ -126,8 +55,9 @@ export function createControlEngineeringDiagramView(model, { description } = {})
     if (!body || typeof instance.parameters?.label !== "string" || !instance.parameters.label.trim()) {
       fail(`composition.instances.${instanceId}`, "each component needs a body entity and a bound accessible label");
     }
-    const projected = projectGeometry(body.data?.geometry, instance.matrix, `components.${instanceId}.geometry`);
-    return { id: instanceId, label: instance.parameters.label, ...projected };
+    const geometry = transformSpatialGeometry(body.data?.geometry, instance.matrix, `components.${instanceId}.geometry`);
+    const bounds = getSpatialGeometryBounds(geometry, `components.${instanceId}.bounds`);
+    return { id: instanceId, label: instance.parameters.label, geometry, bounds };
   }).sort((left, right) => left.id.localeCompare(right.id));
 
   const relationships = new Map((root.relationships ?? []).map(relationship => [relationship.id, relationship]));
