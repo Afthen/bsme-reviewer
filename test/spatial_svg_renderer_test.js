@@ -126,6 +126,8 @@ test("physical render plan preserves circle dimensions and uses a uniform aspect
     "physical circle labels sit above the centerline rather than crossing it");
   assert.ok(plan.nodes.find(node => node.id === "gear").label.y < plan.nodes.find(node => node.id === "gear").geometry.cy);
   assert.equal(plan.edges.length, 1);
+  assert.ok(plan.nodes.find(node => node.id === "pinion").label.fontSize >= 0.5,
+    "physical projection labels retain a readable world-relative minimum");
   assert.equal(plan.diagnostics.length, 0);
 });
 
