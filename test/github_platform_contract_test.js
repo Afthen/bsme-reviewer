@@ -37,8 +37,10 @@ test("Study Modes use Primer token chips with immediate independent multi-select
   assert.doesNotMatch(selector, /role", "switch|aria-checked/);
   assert.match(css, /#study-activity-selector \.study-topic-tags\s*\{[\s\S]*?flex-wrap:\s*wrap/);
   assert.match(css, /#study-activity-selector \.study-topic-tag\s*\{[\s\S]*?border-radius:\s*var\(--primer-radius-full\)/);
-  assert.match(css, /#study-activity-selector \.study-topic-tag\.is-selected::after[\s\S]*?border-left:\s*2px solid currentColor/);
+  assert.match(selector, /createOcticon\("check"/);
+  assert.match(css, /\.study-topic-tag-check/);
   assert.doesNotMatch(css, /content:\s*["'](?:✓|◐|☰|✕|▸|▾)["']/);
+  assert.doesNotMatch(selector, /[✓◐☰✕▸▾]/);
 });
 
 test("the visible session builder and superseded iOS stylesheet are absent", () => {
@@ -51,4 +53,27 @@ test("the visible session builder and superseded iOS stylesheet are absent", () 
   assert.doesNotMatch(css, /Build your study session|study-session-setup|study-setup-title/);
   assert.doesNotMatch(studyCss, /Build your study session|study-session-setup|study-setup-title/);
   assert.doesNotMatch(app, /study-session-setup|study-setup|topic-dropdown-container|setupMcqSelector/);
+  assert.equal(fs.existsSync(new URL("../styles/ios.css", import.meta.url)), false);
+  assert.doesNotMatch(read("../src/ui/theme_controller.js"), /iOS/);
+  assert.doesNotMatch(read("../test/theme_controller_test.js"), /iOS/);
+});
+
+test("Primer navigation uses native PageHeader, NavList, Breadcrumbs, TreeView, and UnderlineNav semantics", () => {
+  const html = read("../index.html");
+  const launcher = read("../src/ui/study_launcher_view.js");
+  const tree = read("../src/ui/topic_mastery_tree.js");
+  const mcq = read("../src/ui/mcq_setup_view.js");
+  const icons = read("../src/ui/octicons.js");
+  const css = read("../styles/github.css");
+  assert.match(html, /class="primer-navlist"/);
+  assert.match(html, /data-octicon="three-bars"/);
+  assert.match(launcher, /primer-page-header/);
+  assert.match(launcher, /primer-breadcrumbs/);
+  assert.match(tree, /setAttribute\("role", "tree"\)/);
+  assert.match(tree, /setAttribute\("role", "treeitem"\)/);
+  assert.match(tree, /event\.key === "ArrowRight"/);
+  assert.match(mcq, /setAttribute\("role", "tablist"\)/);
+  assert.match(mcq, /setAttribute\("role", "tab"\)/);
+  assert.match(icons, /primer\/octicons/);
+  assert.match(css, /\.octicon\s*\{/);
 });
