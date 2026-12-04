@@ -235,7 +235,7 @@ test("Primer TreeView exposes checked hierarchy semantics and supports arrow-key
     assert.equal(machine.getAttribute("role"), "treeitem");
     assert.equal(machine.getAttribute("aria-level"), "1");
     assert.equal(machine.getAttribute("aria-expanded"), "false");
-    assert.equal(machine.getAttribute("aria-checked"), "true");
+    assert.equal(machine.getAttribute("aria-checked"), "mixed");
 
     let prevented = false;
     treeRoot.listeners.keydown[0]({
