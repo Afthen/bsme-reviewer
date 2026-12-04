@@ -198,6 +198,7 @@ function selectStrategy(projection, strategies, strategyId, requiredFeatures) {
 }
 
 function validateLayoutResult(result, projection, strategy) {
+  validateJson(result, "layout");
   object(result, "layout");
   if (result.schemaVersion !== 1 || result.projectionId !== projection.id) {
     fail("invalid-layout-result", "layout", "Layout result version or projection identity does not match its input");
@@ -236,6 +237,13 @@ function validateLayoutResult(result, projection, strategy) {
   for (const key of ["minX", "minY", "maxX", "maxY"]) finite(result.bounds[key], `layout.bounds.${key}`);
   if (result.bounds.maxX < result.bounds.minX || result.bounds.maxY < result.bounds.minY) {
     fail("invalid-bounds", "layout.bounds", "Layout bounds are inverted");
+  }
+  for (let index = 0; index < result.placements.length; index++) {
+    const bounds = result.placements[index].bounds;
+    if (bounds.x < result.bounds.minX || bounds.y < result.bounds.minY ||
+        bounds.x + bounds.width > result.bounds.maxX || bounds.y + bounds.height > result.bounds.maxY) {
+      fail("placement-outside-bounds", `layout.placements[${index}].bounds`, "Overall layout bounds must enclose every placement");
+    }
   }
   return true;
 }
