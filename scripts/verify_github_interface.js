@@ -117,7 +117,12 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       modeChoiceCount: modeChoices.length,
       modeGroupDisplay: modeGroup ? getComputedStyle(modeGroup).display : null,
       modeGroupDirection: modeGroup ? getComputedStyle(modeGroup).flexDirection : null,
-      modeListRadius: modeGroup ? getComputedStyle(modeGroup).borderRadius : null,
+      modeGroupWrap: modeGroup ? getComputedStyle(modeGroup).flexWrap : null,
+      modeChoiceRadius: selectedChoice ? getComputedStyle(selectedChoice).borderRadius : null,
+      modeActionColor: document.querySelector("#study-activity-selector .study-modes-action")
+        ? getComputedStyle(document.querySelector("#study-activity-selector .study-modes-action")).color : null,
+      activeNavColor: document.querySelector('.primer-navlist-item[aria-current="page"]')
+        ? getComputedStyle(document.querySelector('.primer-navlist-item[aria-current="page"]')).color : null,
       modeCheckboxCount: modeChoices.filter(choice => choice.getAttribute("role") === "checkbox").length,
       selectedModeCount: selectedChoices.length,
       selectedModeCheckmark: selectedCheck ? {
@@ -161,8 +166,9 @@ async function assertPlatformStyles(page, viewport, label, errors) {
     throw new Error(`${label}: Primer component radius contract missing: ${JSON.stringify(result)}`);
   }
   if (result.modeChoiceCount !== 4 || result.modeGroupDisplay !== "flex" ||
-      result.modeGroupDirection !== "column" || result.modeListRadius !== "6px" ||
-      result.modeCheckboxCount !== 4) {
+      result.modeGroupDirection !== "row" || result.modeGroupWrap !== "wrap" ||
+      result.modeChoiceRadius !== "999px" || result.modeCheckboxCount !== 4 ||
+      !result.modeActionColor || !result.activeNavColor) {
     throw new Error(`${label}: Study Modes do not use a Primer checkbox ActionList: ${JSON.stringify(result)}`);
   }
   if (result.hasLegacySessionBuilder) {
