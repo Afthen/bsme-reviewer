@@ -73,7 +73,7 @@ test("shaft-span recursive physical view preserves L=a+b in SI and US display sy
 });
 test("shaft-span recursive physical view rejects a geometrically inconsistent state",()=>{
   const system=createShaftRigidityDeflectionSystem({sys:"SI"});
-  assert.throws(()=>createShaftBearingSpanSpatialView({...system,b:system.b+10}),/L = a \\+ b/);
+  assert.throws(()=>createShaftBearingSpanSpatialView({...system,b:system.b+10}),/L = a \+ b/);
 });
 
 test("constraint propagation solves explicitly determined 2D coordinates without guessing",()=>{
