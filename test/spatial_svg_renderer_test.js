@@ -254,3 +254,55 @@ test("renderer declares a portable presentation-attribute style contract for vec
   const svg = renderSpatialSvg(renderInput(physicalView()), { document: fakeDocument }).children[0];
   assert.equal(svg.getAttribute("data-spatial-style-contract"), "presentation-attributes");
 });
+
+
+test("renderer emits polygon, polyline, line, and arrow geometry without domain-specific dispatch", () => {
+  const projection = {
+    schemaVersion: 1,
+    id: "bevel-shaft-geometry",
+    validation: { status: "valid", validatorId: "test.physical-primitives", version: "1" },
+    representation: { id: "test.physical-primitives", semanticClass: "physical-geometry" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm", yDirection: "up" },
+    nodes: [
+      {
+        id: "cone",
+        geometry: { kind: "polygon", points: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 5 }, { x: 0, y: 5 }] },
+        bounds: { x: 0, y: 0, width: 10, height: 5 }
+      },
+      {
+        id: "shaft",
+        showLabel: false,
+        geometry: { kind: "line", from: { x: 0, y: 10 }, to: { x: 10, y: 10 } },
+        bounds: { x: 0, y: 10, width: 10, height: 0 }
+      },
+      {
+        id: "load",
+        showLabel: false,
+        geometry: { kind: "arrow", from: { x: 5, y: 10 }, to: { x: 5, y: 15 } },
+        bounds: { x: 5, y: 10, width: 0, height: 5 }
+      },
+      {
+        id: "outline",
+        showLabel: false,
+        geometry: { kind: "polyline", points: [{ x: 0, y: 20 }, { x: 10, y: 25 }, { x: 20, y: 20 }] },
+        bounds: { x: 0, y: 20, width: 20, height: 5 }
+      }
+    ],
+    edges: [],
+    annotations: []
+  };
+  const layout = resolveSpatialLayout(projection, { strategies: [createPhysicalPreservationStrategy()] });
+  const input = renderInput({ projection, layout }, { nodeLabels: { cone: "Pitch cone" } });
+  const plan = createSpatialSvgRenderPlan(input);
+  assert.deepEqual(plan.nodes.map(node => node.geometry.kind), ["polygon", "line", "arrow", "polyline"]);
+  assert.equal(plan.nodes.filter(node => node.label).length, 1);
+
+  const svg = renderSpatialSvg(input, { document: fakeDocument }).children[0];
+  assert.equal(svg.querySelectorAll("polygon").length, 1);
+  assert.equal(svg.querySelectorAll("polyline").length, 1);
+  assert.equal(svg.querySelectorAll("line").length, 2);
+  assert.equal(svg.querySelectorAll("marker").length, 1);
+  assert.ok(svg.querySelectorAll("line").some(line => line.getAttribute("marker-end")));
+  assert.equal(svg.querySelectorAll("text").length, 1);
+  assert.equal(svg.querySelectorAll("polygon")[0].getAttribute("data-spatial-node"), "cone");
+});
