@@ -38,8 +38,8 @@ test("Study Modes use a Primer checkbox ActionList with immediate independent mu
   assert.match(selector, /setAttribute\("aria-checked"/);
   assert.doesNotMatch(selector, /aria-pressed/);
   assert.doesNotMatch(studyCss, /study-topic-tags|study-topic-tag/);
-  assert.match(css, /\.study-modes-list\s*\{[\s\S]*?flex-direction:\s*column/);
-  assert.match(css, /\.study-mode-choice\s*\{[\s\S]*?min-height:\s*36px/);
+  assert.match(css, /\.study-modes-list\s*\{[\s\S]*?flex-wrap:\s*wrap/);
+  assert.match(css, /\.study-mode-choice\s*\{[\s\S]*?min-height:\s*32px[\s\S]*?border-radius:\s*999px/);
   assert.match(css, /\.study-mode-choice\.is-selected \.study-mode-choice-check-icon/);
   assert.match(selector, /createOcticon\("check"/);
   assert.match(css, /\.study-mode-choice-check-icon/);
