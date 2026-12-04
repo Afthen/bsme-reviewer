@@ -143,6 +143,22 @@ test("schematic render plan draws one routed edge for every source relationship"
   assert.deepEqual(plan.edges.map(edge => edge.id), view.projection.edges.map(edge => edge.id));
 });
 
+test("renderer expands the SVG viewport to include dimension annotations outside model bounds", () => {
+  const view = physicalView([{
+    id: "long-center-distance",
+    kind: "dimension",
+    from: { x: 0, y: 0 },
+    to: { x: 10, y: 0 },
+    offset: -50,
+    label: "C"
+  }]);
+  const plan = createSpatialSvgRenderPlan(renderInput(view));
+  const dimension = plan.annotations.find(annotation => annotation.id === "long-center-distance");
+  assert.ok(dimension, "the dimension annotation remains in the render plan");
+  assert.ok(plan.viewBox.y + plan.viewBox.height > dimension.da.y);
+  assert.equal(plan.diagnostics.length, 0, "valid off-model annotations must be included, not diagnosed as clipped");
+});
+
 test("renderer rejects projection/layout identity mismatch and incomplete schematic routes", () => {
   const physical = physicalView();
   assert.throws(
