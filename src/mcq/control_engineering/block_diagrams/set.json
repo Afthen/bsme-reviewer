@@ -7,7 +7,7 @@
     "title": "Block Diagrams in Control Systems",
     "file": "control systems/Block Diagrams in Control systems.pdf",
     "coverage": "PDF pages 3–17",
-    "note": "The source deck is image-based. The block-diagram symbols, equations, reduction rules, and canonical negative-feedback relationships were checked against rendered pages and OCR.",
+    "note": "The source deck is image-based. The block-diagram symbols, equations, reduction rules, and canonical negative-feedback relationships were checked against rendered pages and OCR. The Activity 5 diagram on page 17 is redrawn as a scalable local SVG for a visual transfer-path question.",
     "pageCount": 17
   },
   "questions": [
@@ -561,6 +561,53 @@
         7,
         8
       ]
+    },
+    {
+      "id": 37,
+      "q": "In the source's second block-diagram example, which expression defines $x_2$?",
+      "options": [
+        "$x_2=a_1\\\\frac{dx_1}{dt}+\\\\frac{1}{b}\\\\int x_1\\\\,dt$",
+        "$x_2=a_1x_1+b\\\\frac{dx_1}{dt}$",
+        "$x_2=\\\\frac{d^2x_1}{dt^2}-bx_1$",
+        "$x_2=a_1\\\\frac{d^2x_1}{dt^2}+b\\\\int x_1\\\\,dt$"
+      ],
+      "answer": "$x_2=a_1\\\\frac{dx_1}{dt}+\\\\frac{1}{b}\\\\int x_1\\\\,dt$",
+      "explanation": "The page-5 example writes x2 as the sum of a1 times the derivative of x1 and 1/b times the integral of x1.",
+      "sourcePage": [
+        5
+      ]
+    },
+    {
+      "id": 38,
+      "q": "In the source's second block-diagram example, what is the sign of the term involving $b x_1$ in the expression for $x_3$?",
+      "options": [
+        "Negative: $-b x_1$",
+        "Positive: $+b x_1$",
+        "It appears as a denominator: $x_1/b$",
+        "The term is absent"
+      ],
+      "answer": "Negative: $-b x_1$",
+      "explanation": "The page-5 expression is x3 = a d²x1/dt² + 3 dx1/dt − b x1.",
+      "sourcePage": [
+        5
+      ]
+    },
+    {
+      "id": 39,
+      "q": "In Activity 5, what is the forward-path transfer function from the second summing point to output $C$?",
+      "options": [
+        "$\\\\frac{K}{s+1}$",
+        "$K(s+1)$",
+        "$\\\\frac{1}{K(s+1)}$",
+        "$\\\\frac{K}{s}$"
+      ],
+      "answer": "$\\\\frac{K}{s+1}$",
+      "explanation": "Following the forward path from the second summing point to C passes through K and then 1/(s+1). Cascade-connected blocks multiply, giving K/(s+1).",
+      "sourcePage": [
+        17
+      ],
+      "image": "./assets/activity-5-block-diagram.svg",
+      "imageAlt": "Activity 5 control-system block diagram with two summing points, forward blocks K and 1 over s plus 1, and two feedback branches."
     }
   ]
 }
