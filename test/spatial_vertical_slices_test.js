@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
+import { snapProblemGivens } from "../src/core/problem_gen.js";
+import { COMBUSTION_VARS_DB } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/schema.js";
 import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
 import { createThickWalledCylindersSystem } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js";
 import {
@@ -270,10 +272,23 @@ test("combustion process oracle rejects inconsistent oxygen supply, wet fraction
   );
   assert.throws(
     () => deriveCombustionProcessOracle({ ...system, y_H2O_wet: system.y_H2O_wet + 0.1 }),
-    /wet mole fraction H2O/
+    /wet product mole-fraction closure/
   );
   assert.throws(
     () => createCombustionRecursiveSpatialView({ ...system, n_O2_ex: -1 }),
     /non-negative excess oxygen/
   );
+});
+
+
+test("combustion conservation variables preserve exact sampled state during given neatification", () => {
+  assert.ok(Object.values(COMBUSTION_VARS_DB).every(meta => meta.snap === false));
+  for (const key of ["x_C", "x_H", "x_O", "x_S", "O2_demand_factor"]) {
+    assert.equal(COMBUSTION_VARS_DB[key].goalEligibility, "never");
+  }
+  const state = { coupled: 0.17321, _u: { coupled: "dimless" } };
+  const varsDb = {
+    coupled: { dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", snap: false }
+  };
+  assert.equal(snapProblemGivens(state, ["coupled"], varsDb).coupled, state.coupled);
 });
