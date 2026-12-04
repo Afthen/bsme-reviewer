@@ -305,7 +305,7 @@ export async function runMcqTests() {
       if (info.error || info.status !== 0) {
         throw new Error(`Could not read page count for ${doc.file}: ${info.error?.message || info.stderr || info.status}`);
       }
-      const pageCount = Number(info.stdout.match(/^Pages:\s+(\\d+)/m)?.[1]);
+      const pageCount = Number(info.stdout.match(/^Pages:\s+(\d+)/m)?.[1]);
       if (!Number.isSafeInteger(pageCount) || pageCount < 1) {
         throw new Error(`Invalid PDF page count for ${doc.file}`);
       }
