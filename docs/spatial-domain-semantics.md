@@ -65,7 +65,7 @@ Coordinates and dimensions represent a declared physical frame and unit. Preserv
 
 Viewport scaling is a presentation transform and must be uniform; it does not change the geometry's stored dimensions. A renderer may translate the whole view into a viewport but may not independently scale axes or change relative placement. For physical components, instance transforms are rigid-body pose changes only when the domain model explicitly permits those degrees of freedom. Generic composition scale must be 1 for physical geometry; dimensions change through typed domain parameters and recomputed geometry, not by scaling a component after the fact. Reflection is permitted only when the domain explicitly declares the mirrored configuration physically valid. A layout preference cannot choose a different physical pose.
 
-The first physical vertical slice is the external spur-gear pitch mesh. Its semantic truth is the generated gear system; the view preserves pitch radii, common tangent pitch point, and center distance. Independent checks use (r_1=D_{P1}/2), (r_2=D_{P2}/2), and (C=r_1+r_2), with the source system's declared length units normalized at the domain boundary. The tooth profile is intentionally outside this slice.
+The first physical vertical slice is the external spur-gear pitch mesh. Its semantic truth is the generated gear system; the view preserves pitch radii, common tangent pitch point, and center distance. The gear system's SI/US dimensions are normalized to one declared length unit at the domain projection boundary using the canonical unit converter, with the length dimension verified before composition. This is an explicit domain boundary conversion, not a generic composition transform. Independent checks use (r_1=D_{P1}/2), (r_2=D_{P2}/2), and (C=r_1+r_2), with the source system's declared length units normalized at the domain boundary. The tooth profile is intentionally outside this slice.
 
 ### 3.2 State/process plots
 
@@ -117,6 +117,14 @@ Precedence is semantic, not a numerical weight:
 5. Soft preferences are optimized only within the feasible region left by all hard constraints.
 
 A conflict between hard constraints is an infeasible model/layout, not permission to downgrade one constraint. A conflict between a soft preference and any hard constraint means the preference loses. A set of mutually incompatible hard presentation constraints produces an infeasible-layout diagnostic; it does not produce a partially fabricated drawing.
+
+### Port compatibility and explicit adapters
+
+The Phase 1 generic composition contract requires exact `typeId` equality and compatible direction/cardinality. That remains the generic default: the composition layer does not infer that two different identifiers are interchangeable merely because their payloads look similar.
+
+A domain-owned port contract may add qualifiers such as quantity kind, dimension, unit, medium/material, phase/state range, reference frame, or physical attachment feature. A domain validator may define a compatibility relation for those qualifiers, but that relation remains in the owning domain package; there is no global port-type catalogue or generic coercion table. Compatibility must be directional and must state which properties are preserved.
+
+Any conversion or mediation between incompatible interfaces must be explicit in the semantic model as a domain-owned adapter/component with declared input/output ports, conversion law, assumptions, and independent validation. Unit conversion must use the canonical unit system with dimension and quantity-kind checks at a declared boundary. A generic transform resolver must not silently convert translation units or treat a dimensional length as a dimensionless scale. Until a dimension-aware frame conversion is implemented and tested, Phase 1 nested frames continue to require exactly matching coordinate-unit tokens.
 
 ### Constraint ownership
 
