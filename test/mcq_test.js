@@ -344,7 +344,7 @@ export async function runMcqTests() {
       "  draw.text(((i%cols)*cellw+8,(i//cols)*cellh+8),item['label'],fill=(0,0,0))",
       "  sheet.paste(im,(x,y))",
       " path=os.path.join(out,'contact-'+str(start//6+1)+'.jpg'); sheet.save(path,'JPEG',quality=70,optimize=True)",
-    ].join("\\n");
+    ].join("\n");
     const scriptPath = path.join(workDir,"contact_sheets.py");
     fs.writeFileSync(scriptPath,contactScript);
     const contact = spawnSync("python3",[scriptPath,manifestPath,workDir],{
