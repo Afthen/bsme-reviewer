@@ -182,6 +182,17 @@ export function renderMcqSetupView(stage, context) {
   modeGrid.className = "mcq-mode-cards primer-underline-nav";
   modeGrid.setAttribute("role", "tablist");
   modeGrid.setAttribute("aria-label", "Multiple-choice mode");
+  modeGrid.addEventListener("keydown", event => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const tabs = Array.from(modeGrid.querySelectorAll('[role="tab"]'));
+    const currentIndex = tabs.indexOf(event.target);
+    if (currentIndex < 0) return;
+    event.preventDefault();
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+    const next = tabs[(currentIndex + direction + tabs.length) % tabs.length];
+    next?.focus();
+    next?.click();
+  });
   const modes = [
     {
       id: "study",
