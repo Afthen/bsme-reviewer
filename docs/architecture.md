@@ -54,7 +54,7 @@ See [Spatial Models](spatial-models.md) for the model contract and visual accept
 
 ## Study Modes and direct activity launch
 
-- The header has no separate Study, Problems, or MCQ tabs. The Curriculum & Mastery sidebar begins with **Study Modes**, where Problem Generation, MCQ Review, Equation Identification, and Unit Conversion are independent multi-select choices presented with GitHub/Primer token patterns. Multiple modes may remain selected simultaneously, and their selected order persists.
+- The header has no separate Study, Problems, or MCQ tabs. The Curriculum & Mastery sidebar begins with **Study Modes**, where Problem Generation, MCQ Review, Equation Identification, and Unit Conversion are independent multi-select choices presented as a Primer checkbox ActionList. Multiple modes may remain selected simultaneously, and their selected order persists.
 - A mode toggle updates its visible state and persisted preference immediately. Toggling a mode does not launch an activity or mutate an in-progress activity.
 - The main Study view presents one direct **Start** action for each selected mode. Starting one mode launches only that mode's activity flow; other selected modes remain enabled and available to start separately. There is no visible session-builder panel, round selector, or build-session CTA.
 - Each launch creates a versioned internal activity plan for the selected mode and one round. The plan captures the required topic IDs or MCQ bank IDs and a deterministic seed. The internal queue/cursor persists progress for the selected mode's content, but it is not a user-facing multi-mode session builder.
