@@ -257,7 +257,7 @@ function renderStudyActivityError(error, retry = renderCurrentStudyActivity) {
   const root = document.getElementById("view-study");
   if (!root) return;
   root.replaceChildren();
-  root.classList.remove("study-setup", "study-launcher", "equation-selection-activity", "unit-conversion-activity", "study-summary");
+  root.classList.remove("study-launcher", "equation-selection-activity", "unit-conversion-activity", "study-summary");
   root.classList.add("study-activity-error");
   const title = document.createElement("h2");
   title.textContent = "This activity could not be prepared";
@@ -373,7 +373,7 @@ function renderStudySummary() {
   const root = document.getElementById("view-study");
   if (!root || !studyState) return;
   root.replaceChildren();
-  root.classList.remove("study-setup", "study-launcher", "equation-selection-activity", "unit-conversion-activity");
+  root.classList.remove("study-launcher", "equation-selection-activity", "unit-conversion-activity");
   root.classList.add("study-summary");
   const completed = studyState.outcomes.filter(outcome => outcome.status === "completed").length;
   const skipped = studyState.outcomes.filter(outcome => outcome.status === "skipped").length;
