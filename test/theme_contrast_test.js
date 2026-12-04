@@ -36,7 +36,7 @@ test("interactive Study and navigation surfaces use semantic foreground/backgrou
   assert.match(github, /\.study-mode-choice\s*\{[^}]*border-radius:\s*999px[^}]*color:\s*var\(--fgColor-default\)/s);
   assert.match(github, /\.study-mode-choice\.is-selected\s*\{[^}]*border-color:\s*var\(--mastery-accent\)[^}]*color:\s*var\(--fgColor-default\)/s);
   assert.match(github, /\.study-modes-action\s*\{[^}]*color:\s*var\(--fgColor-default\)/s);
-  assert.match(github, /\.primer-navlist-item\[aria-current="page"\]\s*\{[^}]*color:\s*var\(--fgColor-default\)/s);
+  assert.match(github, /\.primer-navlist-item\.is-selected,\s*\.primer-navlist-item\[aria-current="page"\]\s*\{[^}]*color:\s*var\(--fgColor-default\)/s);
   assert.match(study, /\.equation-selection-option\s*\{[^}]*background:\s*var\(--surface(?:,\s*[^)]*)?\)[^}]*color:\s*inherit/s);
   assert.match(study, /\.unit-conversion-answer-input\s*\{[^}]*background:\s*var\(--surface(?:,\s*[^)]*)?\)[^}]*color:\s*inherit/s);
   assert.match(problem, /\.btn-generate-next\s*\{[^}]*background:\s*var\(--button-primary-bg\)[^}]*color:\s*var\(--button-primary-text\)/s);
