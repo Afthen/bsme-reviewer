@@ -443,9 +443,9 @@ try{
   // Verify the actual application path as well as the isolated renderer fixture.
   for(const viewport of [{name:"desktop",width:1440,height:1000,dpr:1},{name:"mobile",width:390,height:844,dpr:2}]){
     for(const scenario of [
-      {name:"shaft",topicId:"shafting_rigidity_deflection",viewKind:"legacy-model",viewId:"shaft-bearing-span"},
+      {name:"shaft",topicId:"shafting_rigidity_deflection",viewKind:"projection-layout",viewId:"shaft-bearing-span-projection"},
       {name:"spur-gears",topicId:"spur_gears",viewKind:"projection-layout",viewId:"spur-gear-pitch-projection"},
-      {name:"bevel-gears",topicId:"bevel_gears",viewKind:"legacy-model",viewId:"straight-bevel-gear-pitch-cones"},
+      {name:"bevel-gears",topicId:"bevel_gears",viewKind:"projection-layout",viewId:"straight-bevel-gear-pitch-cones-projection"},
       {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",viewKind:"projection-layout",viewId:"thick-cylinder-radial-section"},
       {name:"boiler",topicId:"powerplant_design_boiler",viewKind:"projection-layout",viewId:"boiler-process-flow-projection"},
       {name:"brayton",topicId:"powerplant_design_brayton_ideal",viewKind:"legacy-model",viewId:"brayton-gas-turbine-process"},
@@ -538,7 +538,7 @@ try{
           if(a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1)overlappingLabels.push(textNodes[i].textContent+"/"+textNodes[j].textContent);
         }
         const markerIds=[...svg.querySelectorAll("marker")].map(m=>m.id),duplicateMarkerIds=markerIds.filter((id,i)=>markerIds.indexOf(id)!==i);
-        const bevelPolygons=[...figure.querySelectorAll("polygon.spatial-bevel-cone, polygon.spatial-bevel-cone-secondary")].map(p=>({className:p.getAttribute("class"),fill:getComputedStyle(p).fill,stroke:getComputedStyle(p).stroke}));
+        const bevelPolygons=[...figure.querySelectorAll("polygon.spatial-svg-polygon")].map(p=>({className:p.getAttribute("class"),fill:getComputedStyle(p).fill,stroke:getComputedStyle(p).stroke}));
         const equipment=[...figure.querySelectorAll("polygon.spatial-equipment")];
         const componentLabelAbove=(label,shape)=>Boolean(label&&shape&&label.getBoundingClientRect().bottom<=shape.getBoundingClientRect().top+1);
         const windEquipmentLabelsClear=componentLabelAbove(figure.querySelector('[data-spatial-label="nacelle-name"]'),equipment[0])&&componentLabelAbove(figure.querySelector('[data-spatial-label="generator-name"]'),equipment[1]);
