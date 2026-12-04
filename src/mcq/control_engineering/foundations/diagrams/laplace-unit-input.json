@@ -1,0 +1,433 @@
+{
+  "schemaVersion": 1,
+  "id": "laplace-unit-input",
+  "title": "Laplace transform of a unit input",
+  "description": "The worked example begins with a constant unit input; the slide's final sign inconsistency is not repeated.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/8404686 - Introduction to Control Engineering.pdf",
+    "pages": [
+      45
+    ],
+    "questionIds": [
+      133
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "laplace-unit-input",
+    "definitions": [
+      {
+        "id": "component-block",
+        "domain": {
+          "id": "control-engineering.block",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "block",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -85,
+                "y": -40,
+                "width": 170,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-input",
+        "domain": {
+          "id": "control-engineering.input",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "input",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -55,
+                "y": -28,
+                "width": 110,
+                "height": 56
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-output",
+        "domain": {
+          "id": "control-engineering.output",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "output",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -80,
+                "y": -40,
+                "width": 160,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-input",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "input"
+            }
+          },
+          {
+            "id": "anchor-transform",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "transform"
+            }
+          },
+          {
+            "id": "anchor-output",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "output"
+            }
+          },
+          {
+            "id": "annotation-definition",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "definition",
+                "kind": "label",
+                "text": "F(s) = ∫₀∞ f(t)e⁻ˢᵗ dt",
+                "position": {
+                  "x": 600,
+                  "y": 430
+                },
+                "fontSize": 22
+              }
+            }
+          },
+          {
+            "id": "annotation-constant",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "constant",
+                "kind": "label",
+                "text": "Constant unit input",
+                "position": {
+                  "x": 160,
+                  "y": 390
+                },
+                "fontSize": 16
+              }
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "input-transform",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-input"
+            },
+            "to": {
+              "entityId": "anchor-transform"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 215,
+                  "y": 300
+                },
+                {
+                  "x": 365,
+                  "y": 300
+                },
+                {
+                  "x": 365,
+                  "y": 300
+                },
+                {
+                  "x": 515,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "transform-output",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-transform"
+            },
+            "to": {
+              "entityId": "anchor-output"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 685,
+                  "y": 300
+                },
+                {
+                  "x": 822.5,
+                  "y": 300
+                },
+                {
+                  "x": 822.5,
+                  "y": 300
+                },
+                {
+                  "x": 960,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "input",
+            "definitionId": "component-input",
+            "parameters": {
+              "label": {
+                "literal": "f(t) = 1"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 160,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "transform",
+            "definitionId": "component-block",
+            "parameters": {
+              "label": {
+                "literal": "Laplace transform"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 600,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "output",
+            "definitionId": "component-output",
+            "parameters": {
+              "label": {
+                "literal": "F(s)"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 1040,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "input-transform",
+            "from": {
+              "instanceId": "input",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "transform",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "transform-output",
+            "from": {
+              "instanceId": "transform",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "output",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

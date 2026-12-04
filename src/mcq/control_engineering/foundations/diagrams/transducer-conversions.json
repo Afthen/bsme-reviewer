@@ -1,0 +1,730 @@
+{
+  "schemaVersion": 1,
+  "id": "transducer-conversions",
+  "title": "Transducer signal conversions",
+  "description": "I/P converts current to pneumatic pressure; D/A digital to analog; P/I pneumatic pressure to current.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/8404686 - Introduction to Control Engineering.pdf",
+    "pages": [
+      39
+    ],
+    "questionIds": [
+      97,
+      98,
+      99,
+      130,
+      131,
+      132
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "transducer-conversions",
+    "definitions": [
+      {
+        "id": "component-input",
+        "domain": {
+          "id": "control-engineering.input",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "input",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -55,
+                "y": -28,
+                "width": 110,
+                "height": 56
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-output",
+        "domain": {
+          "id": "control-engineering.output",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "output",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -80,
+                "y": -40,
+                "width": 160,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-transducer",
+        "domain": {
+          "id": "control-engineering.transducer",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "transducer",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -35,
+                "width": 140,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-ci",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "ci"
+            }
+          },
+          {
+            "id": "anchor-ip",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "ip"
+            }
+          },
+          {
+            "id": "anchor-po",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "po"
+            }
+          },
+          {
+            "id": "anchor-di",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "di"
+            }
+          },
+          {
+            "id": "anchor-da",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "da"
+            }
+          },
+          {
+            "id": "anchor-ao",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "ao"
+            }
+          },
+          {
+            "id": "anchor-pii",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "pii"
+            }
+          },
+          {
+            "id": "anchor-pi",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "pi"
+            }
+          },
+          {
+            "id": "anchor-co",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "co"
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "ci-ip",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-ci"
+            },
+            "to": {
+              "entityId": "anchor-ip"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 175,
+                  "y": 150
+                },
+                {
+                  "x": 292.5,
+                  "y": 150
+                },
+                {
+                  "x": 292.5,
+                  "y": 150
+                },
+                {
+                  "x": 410,
+                  "y": 150
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "ip-po",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-ip"
+            },
+            "to": {
+              "entityId": "anchor-po"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 550,
+                  "y": 150
+                },
+                {
+                  "x": 710,
+                  "y": 150
+                },
+                {
+                  "x": 710,
+                  "y": 150
+                },
+                {
+                  "x": 870,
+                  "y": 150
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "di-da",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-di"
+            },
+            "to": {
+              "entityId": "anchor-da"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 175,
+                  "y": 300
+                },
+                {
+                  "x": 292.5,
+                  "y": 300
+                },
+                {
+                  "x": 292.5,
+                  "y": 300
+                },
+                {
+                  "x": 410,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "da-ao",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-da"
+            },
+            "to": {
+              "entityId": "anchor-ao"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 550,
+                  "y": 300
+                },
+                {
+                  "x": 710,
+                  "y": 300
+                },
+                {
+                  "x": 710,
+                  "y": 300
+                },
+                {
+                  "x": 870,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "pii-pi",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-pii"
+            },
+            "to": {
+              "entityId": "anchor-pi"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 175,
+                  "y": 450
+                },
+                {
+                  "x": 292.5,
+                  "y": 450
+                },
+                {
+                  "x": 292.5,
+                  "y": 450
+                },
+                {
+                  "x": 410,
+                  "y": 450
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "pi-co",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-pi"
+            },
+            "to": {
+              "entityId": "anchor-co"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 550,
+                  "y": 450
+                },
+                {
+                  "x": 710,
+                  "y": 450
+                },
+                {
+                  "x": 710,
+                  "y": 450
+                },
+                {
+                  "x": 870,
+                  "y": 450
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "ci",
+            "definitionId": "component-input",
+            "parameters": {
+              "label": {
+                "literal": "Current"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 120,
+                "y": 150,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "ip",
+            "definitionId": "component-transducer",
+            "parameters": {
+              "label": {
+                "literal": "I/P"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 480,
+                "y": 150,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "po",
+            "definitionId": "component-output",
+            "parameters": {
+              "label": {
+                "literal": "Pneumatic pressure"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 950,
+                "y": 150,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "di",
+            "definitionId": "component-input",
+            "parameters": {
+              "label": {
+                "literal": "Digital"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 120,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "da",
+            "definitionId": "component-transducer",
+            "parameters": {
+              "label": {
+                "literal": "D/A"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 480,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "ao",
+            "definitionId": "component-output",
+            "parameters": {
+              "label": {
+                "literal": "Analog"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 950,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "pii",
+            "definitionId": "component-input",
+            "parameters": {
+              "label": {
+                "literal": "Pneumatic pressure"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 120,
+                "y": 450,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "pi",
+            "definitionId": "component-transducer",
+            "parameters": {
+              "label": {
+                "literal": "P/I"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 480,
+                "y": 450,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "co",
+            "definitionId": "component-output",
+            "parameters": {
+              "label": {
+                "literal": "Current"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 950,
+                "y": 450,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "ci-ip",
+            "from": {
+              "instanceId": "ci",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "ip",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "ip-po",
+            "from": {
+              "instanceId": "ip",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "po",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "di-da",
+            "from": {
+              "instanceId": "di",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "da",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "da-ao",
+            "from": {
+              "instanceId": "da",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "ao",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "pii-pi",
+            "from": {
+              "instanceId": "pii",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "pi",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "pi-co",
+            "from": {
+              "instanceId": "pi",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "co",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

@@ -7,7 +7,7 @@
     "title": "8404686 - Introduction to Control Engineering",
     "file": "control systems/8404686 - Introduction to Control Engineering.pdf",
     "coverage": "PDF pages 2–46. All instructional pages are represented, including image-based process diagrams, final-control-element symbols, and the page-20 comparison table.",
-    "note": "Questions are grounded in the supplied lecture PDF and attributed by PDF page. Local SVGs are explicit vector redraws of selected source figures for scalable study display, not raster crops. The page-45 worked transform slide contains a printed sign inconsistency in its final line; questions do not repeat that erroneous result.",
+    "note": "Questions are grounded in the supplied lecture PDF and attributed by PDF page. Each selected figure is an authoritative recursive semantic composition with typed signal ports, explicit connections and routes; the shared spatial pipeline generates its accessible SVG presentation.",
     "pageCount": 47,
     "instructionalPages": [
       2,
@@ -59,48 +59,57 @@
     "diagramPages": [
       {
         "page": 3,
-        "asset": "assets/process-control-overview.svg",
-        "kind": "vector redraw"
+        "id": "process-control-overview",
+        "model": "diagrams/process-control-overview.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 20,
-        "asset": "assets/open-closed-loop-comparison.svg",
-        "kind": "vector redraw"
+        "id": "open-closed-loop-comparison",
+        "model": "diagrams/open-closed-loop-comparison.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 25,
-        "asset": "assets/black-box-system.svg",
-        "kind": "vector redraw"
+        "id": "black-box-system",
+        "model": "diagrams/black-box-system.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 31,
-        "asset": "assets/heat-exchanger-feedback.svg",
-        "kind": "vector redraw"
+        "id": "heat-exchanger-feedback",
+        "model": "diagrams/heat-exchanger-feedback.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 32,
-        "asset": "assets/cnc-machine-control.svg",
-        "kind": "vector redraw"
+        "id": "cnc-machine-control",
+        "model": "diagrams/cnc-machine-control.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 35,
-        "asset": "assets/final-control-elements.svg",
-        "kind": "vector redraw"
+        "id": "final-control-elements",
+        "model": "diagrams/final-control-elements.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 39,
-        "asset": "assets/transducer-conversions.svg",
-        "kind": "vector redraw"
+        "id": "transducer-conversions",
+        "model": "diagrams/transducer-conversions.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 40,
-        "asset": "assets/process-control-loop.svg",
-        "kind": "vector redraw"
+        "id": "process-control-loop",
+        "model": "diagrams/process-control-loop.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 45,
-        "asset": "assets/laplace-unit-input.svg",
-        "kind": "vector redraw"
+        "id": "laplace-unit-input",
+        "model": "diagrams/laplace-unit-input.json",
+        "kind": "recursive spatial model"
       }
     ]
   },
@@ -1253,10 +1262,8 @@
         30,
         31
       ],
-      "image": {
-        "src": "./assets/heat-exchanger-feedback.svg",
-        "alt": "Heat-exchanger feedback control with controlled outlet temperature, steam manipulated input, and process disturbance"
-      }
+      "diagramId": "heat-exchanger-feedback",
+      "diagramAlt": "Heat-exchanger feedback control with controlled outlet temperature, steam manipulated input, and process disturbance"
     },
     {
       "id": 77,
@@ -1273,10 +1280,8 @@
         30,
         31
       ],
-      "image": {
-        "src": "./assets/heat-exchanger-feedback.svg",
-        "alt": "Heat-exchanger feedback control with controlled outlet temperature, steam manipulated input, and process disturbance"
-      }
+      "diagramId": "heat-exchanger-feedback",
+      "diagramAlt": "Heat-exchanger feedback control with controlled outlet temperature, steam manipulated input, and process disturbance"
     },
     {
       "id": 78,
@@ -1308,10 +1313,8 @@
         30,
         31
       ],
-      "image": {
-        "src": "./assets/heat-exchanger-feedback.svg",
-        "alt": "Heat-exchanger feedback control with controlled outlet temperature, steam manipulated input, and process disturbance"
-      }
+      "diagramId": "heat-exchanger-feedback",
+      "diagramAlt": "Heat-exchanger feedback control with controlled outlet temperature, steam manipulated input, and process disturbance"
     },
     {
       "id": 80,
@@ -1570,10 +1573,8 @@
         38,
         40
       ],
-      "image": {
-        "src": "./assets/process-control-loop.svg",
-        "alt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
-      }
+      "diagramId": "process-control-loop",
+      "diagramAlt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
     },
     {
       "id": 97,
@@ -1589,10 +1590,8 @@
       "sourcePage": [
         39
       ],
-      "image": {
-        "src": "./assets/transducer-conversions.svg",
-        "alt": "I/P, D/A, and P/I signal conversion paths"
-      }
+      "diagramId": "transducer-conversions",
+      "diagramAlt": "I/P, D/A, and P/I signal conversion paths"
     },
     {
       "id": 98,
@@ -1608,10 +1607,8 @@
       "sourcePage": [
         39
       ],
-      "image": {
-        "src": "./assets/transducer-conversions.svg",
-        "alt": "I/P, D/A, and P/I signal conversion paths"
-      }
+      "diagramId": "transducer-conversions",
+      "diagramAlt": "I/P, D/A, and P/I signal conversion paths"
     },
     {
       "id": 99,
@@ -1627,10 +1624,8 @@
       "sourcePage": [
         39
       ],
-      "image": {
-        "src": "./assets/transducer-conversions.svg",
-        "alt": "I/P, D/A, and P/I signal conversion paths"
-      }
+      "diagramId": "transducer-conversions",
+      "diagramAlt": "I/P, D/A, and P/I signal conversion paths"
     },
     {
       "id": 100,
@@ -1646,10 +1641,8 @@
       "sourcePage": [
         40
       ],
-      "image": {
-        "src": "./assets/process-control-loop.svg",
-        "alt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
-      }
+      "diagramId": "process-control-loop",
+      "diagramAlt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
     },
     {
       "id": 101,
@@ -1665,10 +1658,8 @@
       "sourcePage": [
         40
       ],
-      "image": {
-        "src": "./assets/process-control-loop.svg",
-        "alt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
-      }
+      "diagramId": "process-control-loop",
+      "diagramAlt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
     },
     {
       "id": 102,
@@ -1684,10 +1675,8 @@
       "sourcePage": [
         40
       ],
-      "image": {
-        "src": "./assets/process-control-loop.svg",
-        "alt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
-      }
+      "diagramId": "process-control-loop",
+      "diagramAlt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
     },
     {
       "id": 103,
@@ -1703,10 +1692,8 @@
       "sourcePage": [
         40
       ],
-      "image": {
-        "src": "./assets/process-control-loop.svg",
-        "alt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
-      }
+      "diagramId": "process-control-loop",
+      "diagramAlt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
     },
     {
       "id": 104,
@@ -1979,10 +1966,8 @@
       "sourcePage": [
         3
       ],
-      "image": {
-        "src": "./assets/process-control-overview.svg",
-        "alt": "System overview showing disturbances, control action, process, and output"
-      }
+      "diagramId": "process-control-overview",
+      "diagramAlt": "System overview showing disturbances, control action, process, and output"
     },
     {
       "id": 122,
@@ -1998,10 +1983,8 @@
       "sourcePage": [
         20
       ],
-      "image": {
-        "src": "./assets/open-closed-loop-comparison.svg",
-        "alt": "Open-loop and closed-loop signal paths"
-      }
+      "diagramId": "open-closed-loop-comparison",
+      "diagramAlt": "Open-loop and closed-loop signal paths"
     },
     {
       "id": 123,
@@ -2017,10 +2000,8 @@
       "sourcePage": [
         25
       ],
-      "image": {
-        "src": "./assets/black-box-system.svg",
-        "alt": "Black-box system showing input, system, and output"
-      }
+      "diagramId": "black-box-system",
+      "diagramAlt": "Black-box system showing input, system, and output"
     },
     {
       "id": 124,
@@ -2036,10 +2017,8 @@
       "sourcePage": [
         32
       ],
-      "image": {
-        "src": "./assets/cnc-machine-control.svg",
-        "alt": "Numerical-control machine tool system"
-      }
+      "diagramId": "cnc-machine-control",
+      "diagramAlt": "Numerical-control machine tool system"
     },
     {
       "id": 125,
@@ -2055,10 +2034,8 @@
       "sourcePage": [
         35
       ],
-      "image": {
-        "src": "./assets/final-control-elements.svg",
-        "alt": "P&ID final control element symbols"
-      }
+      "diagramId": "final-control-elements",
+      "diagramAlt": "P&ID final control element symbols"
     },
     {
       "id": 126,
@@ -2074,10 +2051,8 @@
       "sourcePage": [
         35
       ],
-      "image": {
-        "src": "./assets/final-control-elements.svg",
-        "alt": "P&ID final control element symbols"
-      }
+      "diagramId": "final-control-elements",
+      "diagramAlt": "P&ID final control element symbols"
     },
     {
       "id": 127,
@@ -2093,10 +2068,8 @@
       "sourcePage": [
         35
       ],
-      "image": {
-        "src": "./assets/final-control-elements.svg",
-        "alt": "P&ID final control element symbols"
-      }
+      "diagramId": "final-control-elements",
+      "diagramAlt": "P&ID final control element symbols"
     },
     {
       "id": 128,
@@ -2112,10 +2085,8 @@
       "sourcePage": [
         40
       ],
-      "image": {
-        "src": "./assets/process-control-loop.svg",
-        "alt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
-      }
+      "diagramId": "process-control-loop",
+      "diagramAlt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
     },
     {
       "id": 129,
@@ -2131,10 +2102,8 @@
       "sourcePage": [
         40
       ],
-      "image": {
-        "src": "./assets/process-control-loop.svg",
-        "alt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
-      }
+      "diagramId": "process-control-loop",
+      "diagramAlt": "Process-control loop with measurement, transmitter, controller, transducer, final element, and signal types"
     },
     {
       "id": 130,
@@ -2150,10 +2119,8 @@
       "sourcePage": [
         39
       ],
-      "image": {
-        "src": "./assets/transducer-conversions.svg",
-        "alt": "I/P, D/A, and P/I signal conversion paths"
-      }
+      "diagramId": "transducer-conversions",
+      "diagramAlt": "I/P, D/A, and P/I signal conversion paths"
     },
     {
       "id": 131,
@@ -2169,10 +2136,8 @@
       "sourcePage": [
         39
       ],
-      "image": {
-        "src": "./assets/transducer-conversions.svg",
-        "alt": "I/P, D/A, and P/I signal conversion paths"
-      }
+      "diagramId": "transducer-conversions",
+      "diagramAlt": "I/P, D/A, and P/I signal conversion paths"
     },
     {
       "id": 132,
@@ -2188,10 +2153,8 @@
       "sourcePage": [
         39
       ],
-      "image": {
-        "src": "./assets/transducer-conversions.svg",
-        "alt": "I/P, D/A, and P/I signal conversion paths"
-      }
+      "diagramId": "transducer-conversions",
+      "diagramAlt": "I/P, D/A, and P/I signal conversion paths"
     },
     {
       "id": 133,
@@ -2207,10 +2170,8 @@
       "sourcePage": [
         45
       ],
-      "image": {
-        "src": "./assets/laplace-unit-input.svg",
-        "alt": "Laplace-transform setup for a constant unit input"
-      }
+      "diagramId": "laplace-unit-input",
+      "diagramAlt": "Laplace-transform setup for a constant unit input"
     },
     {
       "id": 134,
@@ -2228,10 +2189,8 @@
         30,
         31
       ],
-      "image": {
-        "src": "./assets/heat-exchanger-feedback.svg",
-        "alt": "Heat-exchanger feedback control with controlled outlet temperature, steam manipulated input, and process disturbance"
-      }
+      "diagramId": "heat-exchanger-feedback",
+      "diagramAlt": "Heat-exchanger feedback control with controlled outlet temperature, steam manipulated input, and process disturbance"
     }
   ]
 }
