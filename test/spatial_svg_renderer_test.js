@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import {
   createHierarchicalDagStrategy,
   createPhysicalPreservationStrategy,
+  createStatePlotPreservationStrategy,
   resolveSpatialLayout,
   validateSpatialLayoutResult,
   validateSpatialProjection
