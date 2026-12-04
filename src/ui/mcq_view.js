@@ -51,7 +51,6 @@ let timedOutItems = new Set();
 let examSubmitted = false;
 let unansweredPromptOpen = false;
 let keyHandlerBound = false;
-let lastActiveSetId = null;
 let studyCompletionHandler = null;
 let resumeTimerOnUnpause = false;
 
@@ -63,16 +62,6 @@ const mcqTimer = createMcqTimer({
   getStudyTimerSeconds: () => studyTimerSeconds,
   getExamTimerSeconds: () => examTimerSeconds
 });
-
-export function getCurrentMcqSetId() {
-  if (phase === "active" && sessionItems[currentIndex]?.setId) {
-    return sessionItems[currentIndex].setId;
-  }
-  if (lastActiveSetId) {
-    return lastActiveSetId;
-  }
-  return activeSets[0]?.id || null;
-}
 
 function createMcqBreadcrumbs(labels) {
   const nav = document.createElement("nav");
@@ -588,7 +577,6 @@ function renderStudyView(stage) {
     onPrevious() {
       if (currentIndex <= 0 || isPaused) return;
       currentIndex--;
-      lastActiveSetId = sessionItems[currentIndex]?.setId || lastActiveSetId;
       startStudyItemTimer();
       renderStudyView(stage);
       updateTimerDisplay();
@@ -598,7 +586,6 @@ function renderStudyView(stage) {
       if (isPaused) return;
       if (currentIndex < sessionItems.length - 1) {
         currentIndex++;
-        lastActiveSetId = sessionItems[currentIndex]?.setId || lastActiveSetId;
         startStudyItemTimer();
         renderStudyView(stage);
         updateTimerDisplay();
@@ -618,7 +605,6 @@ function selectStudyOption(letter) {
   answers[currentIndex] = letter;
 
   const item = sessionItems[currentIndex];
-  lastActiveSetId = item.setId || lastActiveSetId;
   const isCorrect = letter === item.answer;
   recordQuestionAttempt(item.setId, item.item.id, isCorrect);
   document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
@@ -644,7 +630,6 @@ function createExamViewContext() {
         delete answers[index];
       } else {
         answers[index] = letter;
-        lastActiveSetId = sessionItems[index]?.setId || lastActiveSetId;
         document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
       }
       // The view clears the prompt after observing that it was open.
