@@ -1,0 +1,1020 @@
+{
+  "id": "mcq_control_engineering_block_diagrams_01",
+  "title": "Block Diagrams in Control Systems",
+  "subject": "Control Engineering",
+  "category": "Block Diagrams & Transfer Functions",
+  "source": {
+    "title": "Block Diagrams in Control Systems",
+    "file": "control systems/Block Diagrams in Control systems.pdf",
+    "coverage": "PDF pages 3–17. Every instructional page is represented; the deck's diagram-led worked examples and block-reduction operations have matching local SVG study figures.",
+    "note": "This lecture deck is image-based. Questions were checked against rendered source pages and equations. Local SVGs are source-derived vector redraws of block-diagram symbols, worked systems, and reduction rules, preserving signal topology for spatial reasoning; they are not raster crops.",
+    "pageCount": 17,
+    "instructionalPages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "diagramPages": [
+      {
+        "page": 3,
+        "asset": "assets/block-diagram-symbols.svg",
+        "kind": "vector redraw"
+      },
+      {
+        "page": 4,
+        "asset": "assets/weighted-sum.svg",
+        "kind": "vector redraw"
+      },
+      {
+        "page": 5,
+        "asset": "assets/derivative-integral-paths.svg",
+        "kind": "vector redraw"
+      },
+      {
+        "page": 6,
+        "asset": "assets/canonical-feedback.svg",
+        "kind": "vector redraw"
+      },
+      {
+        "page": 8,
+        "asset": "assets/numerical-feedback-example.svg",
+        "kind": "vector redraw"
+      },
+      {
+        "page": 10,
+        "asset": "assets/cascade-parallel.svg",
+        "kind": "vector redraw"
+      },
+      {
+        "page": 11,
+        "asset": "assets/summing-point-moves.svg",
+        "kind": "vector redraw"
+      },
+      {
+        "page": 12,
+        "asset": "assets/pickoff-point-moves.svg",
+        "kind": "vector redraw"
+      },
+      {
+        "page": 13,
+        "asset": "assets/feedback-reduction.svg",
+        "kind": "vector redraw"
+      },
+      {
+        "page": 14,
+        "asset": "assets/reduction-sequence.svg",
+        "kind": "vector redraw"
+      },
+      {
+        "page": 17,
+        "asset": "assets/activity-5-block-diagram.svg",
+        "kind": "vector redraw"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "What does a block diagram represent in control-system analysis?",
+      "options": [
+        "A shorthand pictorial representation of a system's cause-and-effect relationship",
+        "A physical-scale drawing of the plant layout",
+        "A list of every component's purchase price",
+        "A time-history graph of the measured output"
+      ],
+      "answer": "A shorthand pictorial representation of a system's cause-and-effect relationship",
+      "explanation": "The source defines a block diagram as a shorthand pictorial representation of cause and effect.",
+      "sourcePage": [
+        3
+      ],
+      "image": {
+        "src": "./assets/block-diagram-symbols.svg",
+        "alt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
+      }
+    },
+    {
+      "id": 2,
+      "q": "Which symbol is used in the source to represent addition or subtraction of signals?",
+      "options": [
+        "A small circle called a summing point",
+        "A rectangle called a transfer block",
+        "A triangle called a comparator",
+        "A diamond called a takeoff point"
+      ],
+      "answer": "A small circle called a summing point",
+      "explanation": "The source says addition and subtraction are represented by a small circle called a summing point.",
+      "sourcePage": [
+        3
+      ],
+      "image": {
+        "src": "./assets/block-diagram-symbols.svg",
+        "alt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
+      }
+    },
+    {
+      "id": 3,
+      "q": "What is a takeoff point used for in a block diagram?",
+      "options": [
+        "To route the same signal to more than one block or summing point",
+        "To multiply two signals together",
+        "To show the location of a physical sensor",
+        "To convert a continuous signal into a discrete signal"
+      ],
+      "answer": "To route the same signal to more than one block or summing point",
+      "explanation": "A takeoff point allows one signal to be an input to multiple blocks or summing points.",
+      "sourcePage": [
+        3
+      ],
+      "image": {
+        "src": "./assets/block-diagram-symbols.svg",
+        "alt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
+      }
+    },
+    {
+      "id": 4,
+      "q": "In the source's first example, how is $x_3$ expressed in terms of two inputs and a constant?",
+      "options": [
+        "$x_3=a_1x_1+a_2x_2-5$",
+        "$x_3=a_1+a_2+x_1x_2$",
+        "$x_3=a_1x_1-a_2x_2+5$",
+        "$x_3=x_1+x_2-5a_1a_2$"
+      ],
+      "answer": "$x_3=a_1x_1+a_2x_2-5$",
+      "explanation": "The page-4 example shows two weighted input paths summed with a subtractive constant input.",
+      "sourcePage": [
+        4
+      ]
+    },
+    {
+      "id": 5,
+      "q": "In the canonical feedback-control diagram, what does $G$ represent?",
+      "options": [
+        "The direct or forward transfer function",
+        "The feedback transfer function only",
+        "The closed-loop characteristic equation",
+        "The reference input"
+      ],
+      "answer": "The direct or forward transfer function",
+      "explanation": "The canonical-form slide defines G as the direct transfer function, also called the forward transfer function.",
+      "sourcePage": [
+        6
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 6,
+      "q": "In the canonical feedback-control diagram, what does $H$ represent?",
+      "options": [
+        "The feedback transfer function",
+        "The forward transfer function",
+        "The reference signal",
+        "The error signal"
+      ],
+      "answer": "The feedback transfer function",
+      "explanation": "The slide identifies H as the feedback transfer function.",
+      "sourcePage": [
+        6
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 7,
+      "q": "In the canonical form, what is the loop or open-loop transfer function?",
+      "options": [
+        "$G(s)H(s)$",
+        "$G(s)+H(s)$",
+        "$G(s)/H(s)$",
+        "$1+G(s)+H(s)$"
+      ],
+      "answer": "$G(s)H(s)$",
+      "explanation": "The source defines the loop transfer function as the product GH.",
+      "sourcePage": [
+        6,
+        8
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 8,
+      "q": "For the standard negative-feedback canonical system shown in the source, what is the closed-loop transfer function?",
+      "options": [
+        "$\\\\frac{G(s)}{1+G(s)H(s)}$",
+        "$\\\\frac{G(s)}{1-G(s)H(s)}$",
+        "$\\\\frac{H(s)}{1+G(s)}$",
+        "$G(s)H(s)$"
+      ],
+      "answer": "$\\\\frac{G(s)}{1+G(s)H(s)}$",
+      "explanation": "For the standard negative-feedback example, the forward transfer function is divided by 1+GH.",
+      "sourcePage": [
+        6,
+        7,
+        8
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 9,
+      "q": "For the standard negative-feedback canonical system, what is the error ratio $E(s)/R(s)$?",
+      "options": [
+        "$\\\\frac{1}{1+G(s)H(s)}$",
+        "$\\\\frac{G(s)}{1+G(s)H(s)}$",
+        "$\\\\frac{G(s)H(s)}{1+G(s)H(s)}$",
+        "$1+G(s)H(s)$"
+      ],
+      "answer": "$\\\\frac{1}{1+G(s)H(s)}$",
+      "explanation": "The source's canonical-form slide gives the error ratio as 1/(1+GH).",
+      "sourcePage": [
+        6,
+        8
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 10,
+      "q": "For the standard negative-feedback canonical system, what is the primary feedback ratio $B(s)/R(s)$?",
+      "options": [
+        "$\\\\frac{G(s)H(s)}{1+G(s)H(s)}$",
+        "$\\\\frac{1}{1+G(s)H(s)}$",
+        "$\\\\frac{G(s)}{1+G(s)H(s)}$",
+        "$G(s)+H(s)$"
+      ],
+      "answer": "$\\\\frac{G(s)H(s)}{1+G(s)H(s)}$",
+      "explanation": "The source identifies the primary feedback ratio as GH/(1+GH).",
+      "sourcePage": [
+        6,
+        8
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 11,
+      "q": "Which quantity is the control ratio in the canonical feedback system?",
+      "options": [
+        "The closed-loop transfer function $C(s)/R(s)$",
+        "The loop transfer function $G(s)H(s)$ only",
+        "The feedback transfer function $H(s)$ only",
+        "The reference input $R(s)$"
+      ],
+      "answer": "The closed-loop transfer function $C(s)/R(s)$",
+      "explanation": "The material equates control ratio with the closed-loop transfer function.",
+      "sourcePage": [
+        6,
+        7
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 12,
+      "q": "What determines the characteristic equation of a feedback system in the supplied material?",
+      "options": [
+        "The denominator of the closed-loop transfer function",
+        "The numerator of the forward transfer function only",
+        "The feedback signal amplitude",
+        "The number of summing points"
+      ],
+      "answer": "The denominator of the closed-loop transfer function",
+      "explanation": "The source says the denominator of the closed-loop transfer function determines the characteristic equation.",
+      "sourcePage": [
+        6,
+        7
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 13,
+      "q": "For the standard negative-feedback form used in the examples, what is the characteristic equation?",
+      "options": [
+        "$1+G(s)H(s)=0$",
+        "$1-G(s)H(s)=0$",
+        "$G(s)+H(s)=0$",
+        "$G(s)H(s)=1$"
+      ],
+      "answer": "$1+G(s)H(s)=0$",
+      "explanation": "The source's characteristic-equation slide and example use 1+GH=0 for negative feedback.",
+      "sourcePage": [
+        6,
+        7,
+        8
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 14,
+      "q": "What is identified as the open-loop transfer function in the source's worked canonical example?",
+      "options": [
+        "$G(s)H(s)$",
+        "$G(s)$ only",
+        "$H(s)$ only",
+        "$G(s)/(1+G(s)H(s))$"
+      ],
+      "answer": "$G(s)H(s)$",
+      "explanation": "The worked example lists GH as the open-loop transfer function.",
+      "sourcePage": [
+        6,
+        8
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 15,
+      "q": "What is identified as the feed-forward transfer function in the source's worked example?",
+      "options": [
+        "$G(s)$",
+        "$H(s)$",
+        "$G(s)H(s)$",
+        "$1+G(s)H(s)$"
+      ],
+      "answer": "$G(s)$",
+      "explanation": "The worked example labels G(s) as the feed-forward transfer function.",
+      "sourcePage": [
+        6,
+        8
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 16,
+      "q": "Why may a practical control-system block diagram need reduction?",
+      "options": [
+        "It may contain several feedback or feed-forward loops and multiple inputs",
+        "It always contains only one block",
+        "It cannot represent more than one input",
+        "It is a physical drawing rather than a mathematical model"
+      ],
+      "answer": "It may contain several feedback or feed-forward loops and multiple inputs",
+      "explanation": "The source says practical diagrams can be complicated and contain multiple loops and inputs.",
+      "sourcePage": [
+        9
+      ]
+    },
+    {
+      "id": 17,
+      "q": "What is the stated goal of systematic block-diagram reduction?",
+      "options": [
+        "Reduce a multiple-loop linear feedback system to canonical form",
+        "Convert every block into a physical component",
+        "Remove every feedback path from a control system",
+        "Change the values of all transfer functions"
+      ],
+      "answer": "Reduce a multiple-loop linear feedback system to canonical form",
+      "explanation": "The source states that systematic reduction can bring multiple-loop linear feedback systems to canonical form.",
+      "sourcePage": [
+        9
+      ]
+    },
+    {
+      "id": 18,
+      "q": "When two blocks are connected in cascade, how are they combined?",
+      "options": [
+        "Multiply their transfer functions",
+        "Add their transfer functions",
+        "Divide the first by the second",
+        "Replace both by a summing point"
+      ],
+      "answer": "Multiply their transfer functions",
+      "explanation": "The cascade rule combines G1 and G2 as G1G2.",
+      "sourcePage": [
+        10
+      ],
+      "image": {
+        "src": "./assets/cascade-parallel.svg",
+        "alt": "Cascade multiplication and parallel addition of transfer blocks"
+      }
+    },
+    {
+      "id": 19,
+      "q": "When two blocks are connected in parallel with their outputs summed, how are they combined?",
+      "options": [
+        "Add their transfer functions",
+        "Multiply their transfer functions",
+        "Divide their transfer functions",
+        "Subtract their transfer functions in every case"
+      ],
+      "answer": "Add their transfer functions",
+      "explanation": "The parallel rule combines the two paths as G1+G2 for the same summing polarity.",
+      "sourcePage": [
+        10
+      ],
+      "image": {
+        "src": "./assets/cascade-parallel.svg",
+        "alt": "Cascade multiplication and parallel addition of transfer blocks"
+      }
+    },
+    {
+      "id": 20,
+      "q": "When moving a summing point from before a block $G$ to after the block, what must happen to the other summing input?",
+      "options": [
+        "It must pass through a block $G$",
+        "It must pass through a block $1/G$",
+        "It must be set to zero",
+        "It must be multiplied by $H$"
+      ],
+      "answer": "It must pass through a block $G$",
+      "explanation": "The moved summing input must be multiplied by G to preserve the original signal contribution after the block.",
+      "sourcePage": [
+        11
+      ],
+      "image": {
+        "src": "./assets/summing-point-moves.svg",
+        "alt": "Equivalent summing-point movement across a transfer block"
+      }
+    },
+    {
+      "id": 21,
+      "q": "When moving a summing point from after a block $G$ to before the block, what compensating block is shown on the other input?",
+      "options": [
+        "$1/G$",
+        "$G$",
+        "$G^2$",
+        "$1+G$"
+      ],
+      "answer": "$1/G$",
+      "explanation": "The source's rule inserts an inverse block in the side input when the summing point is moved ahead of G.",
+      "sourcePage": [
+        11
+      ],
+      "image": {
+        "src": "./assets/summing-point-moves.svg",
+        "alt": "Equivalent summing-point movement across a transfer block"
+      }
+    },
+    {
+      "id": 22,
+      "q": "When moving a pickoff point from before a block $G$ to after the block, what compensating block is shown in the branch?",
+      "options": [
+        "$1/G$",
+        "$G$",
+        "$G+1$",
+        "$1-G$"
+      ],
+      "answer": "$1/G$",
+      "explanation": "The branch must recover the original pre-block signal after the pickoff is moved to the output side.",
+      "sourcePage": [
+        12
+      ],
+      "image": {
+        "src": "./assets/pickoff-point-moves.svg",
+        "alt": "Equivalent pickoff-point movement across a transfer block"
+      }
+    },
+    {
+      "id": 23,
+      "q": "When moving a pickoff point from after a block $G$ to before the block, what compensating block is shown in the branch?",
+      "options": [
+        "$G$",
+        "$1/G$",
+        "$1+G$",
+        "$G-H$"
+      ],
+      "answer": "$G$",
+      "explanation": "The branch is multiplied by G to preserve the post-block signal when the pickoff is moved before G.",
+      "sourcePage": [
+        12
+      ],
+      "image": {
+        "src": "./assets/pickoff-point-moves.svg",
+        "alt": "Equivalent pickoff-point movement across a transfer block"
+      }
+    },
+    {
+      "id": 24,
+      "q": "What is the equivalent transfer function for a standard negative-feedback loop with forward path $G$ and feedback path $H$?",
+      "options": [
+        "$\\\\frac{G}{1+GH}$",
+        "$\\\\frac{G}{1-GH}$",
+        "$G+H$",
+        "$GH$"
+      ],
+      "answer": "$\\\\frac{G}{1+GH}$",
+      "explanation": "The feedback-loop reduction rule shown in the source gives G/(1+GH) for negative feedback.",
+      "sourcePage": [
+        13
+      ],
+      "image": {
+        "src": "./assets/feedback-reduction.svg",
+        "alt": "Negative-feedback reduction G over one plus GH"
+      }
+    },
+    {
+      "id": 25,
+      "q": "What is the equivalent transfer function for a standard negative-feedback loop with unity feedback?",
+      "options": [
+        "$\\\\frac{G}{1+G}$",
+        "$\\\\frac{G}{1-G}$",
+        "$1+G$",
+        "$G^2$"
+      ],
+      "answer": "$\\\\frac{G}{1+G}$",
+      "explanation": "For unity feedback H=1, the negative-feedback reduction becomes G/(1+G).",
+      "sourcePage": [
+        13
+      ],
+      "image": {
+        "src": "./assets/feedback-reduction.svg",
+        "alt": "Negative-feedback reduction G over one plus GH"
+      }
+    },
+    {
+      "id": 26,
+      "q": "Which pair of block-diagram operations are included in the reduction-technique slides?",
+      "options": [
+        "Moving summing points and moving pickoff points across blocks",
+        "Changing sensor calibration and actuator size",
+        "Converting analog signals to digital signals",
+        "Changing system poles without changing the transfer function"
+      ],
+      "answer": "Moving summing points and moving pickoff points across blocks",
+      "explanation": "The source separately illustrates moving summing points and pickoff points relative to a block.",
+      "sourcePage": [
+        11,
+        12
+      ]
+    },
+    {
+      "id": 27,
+      "q": "What does the source demonstrate can be done with two neighboring summing points?",
+      "options": [
+        "Their order can be swapped",
+        "They must always be merged into a transfer block",
+        "One must always be deleted",
+        "They must be converted into takeoff points"
+      ],
+      "answer": "Their order can be swapped",
+      "explanation": "One reduction technique shown is swapping two neighboring summing points.",
+      "sourcePage": [
+        13
+      ]
+    },
+    {
+      "id": 28,
+      "q": "In the worked reduction example, which operation is applied to serially connected blocks?",
+      "options": [
+        "Combine them using the cascade rule",
+        "Replace them with a parallel sum",
+        "Convert them into a takeoff point",
+        "Delete the blocks without changing the diagram"
+      ],
+      "answer": "Combine them using the cascade rule",
+      "explanation": "The worked example first applies the cascade-combination rule to serial blocks.",
+      "sourcePage": [
+        14,
+        15
+      ]
+    },
+    {
+      "id": 29,
+      "q": "In the worked reduction example, how are parallel blocks combined?",
+      "options": [
+        "Using the parallel-sum rule",
+        "Using the cascade-product rule",
+        "Using the unity-feedback rule",
+        "Using the pickoff-point rule"
+      ],
+      "answer": "Using the parallel-sum rule",
+      "explanation": "The worked example combines parallel blocks by adding their transfer functions.",
+      "sourcePage": [
+        14,
+        15
+      ]
+    },
+    {
+      "id": 30,
+      "q": "After combining cascade and parallel portions in the worked example, what is done to the remaining minor feedback loops?",
+      "options": [
+        "They are eliminated using the feedback-reduction rule",
+        "They are converted to open circuits without calculation",
+        "They are replaced by extra input signals",
+        "They are left unchanged and ignored"
+      ],
+      "answer": "They are eliminated using the feedback-reduction rule",
+      "explanation": "The continuation slide says to eliminate the remaining minor feedback loops using the feedback-loop rule.",
+      "sourcePage": [
+        16
+      ]
+    },
+    {
+      "id": 31,
+      "q": "After minor feedback loops are eliminated in the worked example, what further simplification is applied?",
+      "options": [
+        "Remaining cascade-connected blocks are combined",
+        "All parallel blocks are split apart",
+        "The feedback signal is changed into a disturbance",
+        "The reference input is removed"
+      ],
+      "answer": "Remaining cascade-connected blocks are combined",
+      "explanation": "The example then combines remaining cascade blocks to complete the reduction.",
+      "sourcePage": [
+        16
+      ]
+    },
+    {
+      "id": 32,
+      "q": "Which set of quantities does the source's final block-diagram activity ask the learner to determine?",
+      "options": [
+        "Open-loop, feed-forward, control, feedback, error, and closed-loop transfer functions, plus the characteristic equation",
+        "Only the sensor range and actuator power",
+        "Only the number of blocks and summing points",
+        "Only the time response and the physical dimensions"
+      ],
+      "answer": "Open-loop, feed-forward, control, feedback, error, and closed-loop transfer functions, plus the characteristic equation",
+      "explanation": "The activity explicitly lists those transfer-function ratios and the characteristic equation.",
+      "sourcePage": [
+        17
+      ]
+    },
+    {
+      "id": 33,
+      "q": "In the canonical negative-feedback structure, which signal is the difference between the reference input and the feedback signal?",
+      "options": [
+        "The actuating or error signal",
+        "The loop transfer function",
+        "The forward transfer function",
+        "The primary feedback ratio"
+      ],
+      "answer": "The actuating or error signal",
+      "explanation": "The canonical diagram labels the summing-junction difference as the error/actuating signal.",
+      "sourcePage": [
+        6
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 34,
+      "q": "What is the closed-loop transfer function for the canonical form when the feedback transfer function is unity?",
+      "options": [
+        "$\\\\frac{G(s)}{1+G(s)}$",
+        "$\\\\frac{1}{1+G(s)}$",
+        "$G(s)+1$",
+        "$G(s)$"
+      ],
+      "answer": "$\\\\frac{G(s)}{1+G(s)}$",
+      "explanation": "Setting H(s)=1 in the negative-feedback formula gives G/(1+G).",
+      "sourcePage": [
+        6,
+        8,
+        13
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 35,
+      "q": "In a block diagram, which symbol is used when one signal must feed multiple paths?",
+      "options": [
+        "A takeoff point",
+        "A summing point",
+        "A transfer block",
+        "A characteristic equation"
+      ],
+      "answer": "A takeoff point",
+      "explanation": "The source distinguishes a takeoff point from the summing point used for addition or subtraction.",
+      "sourcePage": [
+        3
+      ],
+      "image": {
+        "src": "./assets/block-diagram-symbols.svg",
+        "alt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
+      }
+    },
+    {
+      "id": 36,
+      "q": "Which transfer-function relationship is the denominator condition associated with closed-loop poles in the source's examples?",
+      "options": [
+        "$1+G(s)H(s)=0$",
+        "$G(s)+H(s)=1$",
+        "$G(s)H(s)=0$",
+        "$G(s)/H(s)=0$"
+      ],
+      "answer": "$1+G(s)H(s)=0$",
+      "explanation": "The example identifies the characteristic equation as 1+GH=0; the source then asks for closed-loop poles and zeros.",
+      "sourcePage": [
+        6,
+        7,
+        8
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 37,
+      "q": "In the source's second block-diagram example, which expression defines $x_2$?",
+      "options": [
+        "$x_2=a_1\\\\frac{dx_1}{dt}+\\\\frac{1}{b}\\\\int x_1\\\\,dt$",
+        "$x_2=a_1x_1+b\\\\frac{dx_1}{dt}$",
+        "$x_2=\\\\frac{d^2x_1}{dt^2}-bx_1$",
+        "$x_2=a_1\\\\frac{d^2x_1}{dt^2}+b\\\\int x_1\\\\,dt$"
+      ],
+      "answer": "$x_2=a_1\\\\frac{dx_1}{dt}+\\\\frac{1}{b}\\\\int x_1\\\\,dt$",
+      "explanation": "The page-5 example writes x2 as the sum of a1 times the derivative of x1 and 1/b times the integral of x1.",
+      "sourcePage": [
+        5
+      ],
+      "image": {
+        "src": "./assets/derivative-integral-paths.svg",
+        "alt": "Derivative and integral paths in a block-diagram equation"
+      }
+    },
+    {
+      "id": 38,
+      "q": "In the source's second block-diagram example, what is the sign of the term involving $b x_1$ in the expression for $x_3$?",
+      "options": [
+        "Negative: $-b x_1$",
+        "Positive: $+b x_1$",
+        "It appears as a denominator: $x_1/b$",
+        "The term is absent"
+      ],
+      "answer": "Negative: $-b x_1$",
+      "explanation": "The page-5 expression is x3 = a d²x1/dt² + 3 dx1/dt − b x1.",
+      "sourcePage": [
+        5
+      ],
+      "image": {
+        "src": "./assets/derivative-integral-paths.svg",
+        "alt": "Derivative and integral paths in a block-diagram equation"
+      }
+    },
+    {
+      "id": 39,
+      "q": "In Activity 5, what is the forward-path transfer function from the second summing point to output $C$?",
+      "options": [
+        "$\\\\frac{K}{s+1}$",
+        "$K(s+1)$",
+        "$\\\\frac{1}{K(s+1)}$",
+        "$\\\\frac{K}{s}$"
+      ],
+      "answer": "$\\\\frac{K}{s+1}$",
+      "explanation": "Following the forward path from the second summing point to C passes through K and then 1/(s+1). Cascade-connected blocks multiply, giving K/(s+1).",
+      "sourcePage": [
+        17
+      ],
+      "image": {
+        "src": "./assets/activity-5-block-diagram.svg",
+        "alt": "Activity 5 source-derived diagram with forward path and feedback branches"
+      },
+      "imageAlt": "Activity 5 control-system block diagram with two summing points, forward blocks K and 1 over s plus 1, and two feedback branches."
+    },
+    {
+      "id": 40,
+      "q": "Which operation does the derivative-block symbol on page 3 represent?",
+      "options": [
+        "Differentiation of its input signal with respect to time",
+        "Integration of its input signal over time",
+        "Multiplication by a constant gain only",
+        "Comparison of two signals at a summing junction"
+      ],
+      "answer": "Differentiation of its input signal with respect to time",
+      "explanation": "The source symbol guide labels the derivative block as d/dt.",
+      "sourcePage": [
+        3
+      ],
+      "image": {
+        "src": "./assets/block-diagram-symbols.svg",
+        "alt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
+      }
+    },
+    {
+      "id": 41,
+      "q": "In the page-4 weighted-signal diagram, which expression represents x3?",
+      "options": [
+        "x3 = a1 + a2 + x1x2",
+        "x3 = a1x1 − a2x2 + 5",
+        "x3 = x1 + x2 − 5a1a2",
+        "x3 = a1x1 + a2x2 − 5"
+      ],
+      "answer": "x3 = a1x1 + a2x2 − 5",
+      "explanation": "Each input is multiplied by its path gain, the contributions are summed, and the constant enters with a negative sign.",
+      "sourcePage": [
+        4
+      ],
+      "image": {
+        "src": "./assets/weighted-sum.svg",
+        "alt": "Weighted input paths and summing point"
+      }
+    },
+    {
+      "id": 42,
+      "q": "Which pair of signal operations appears in the page-5 block-diagram example for x2?",
+      "options": [
+        "A derivative term and a second derivative term only",
+        "A feedback ratio and a characteristic equation",
+        "A derivative term and an integral term",
+        "Two proportional terms only"
+      ],
+      "answer": "A derivative term and an integral term",
+      "explanation": "The expression contains a1 times the derivative of x1 and an integral contribution scaled by 1/b.",
+      "sourcePage": [
+        5
+      ],
+      "image": {
+        "src": "./assets/derivative-integral-paths.svg",
+        "alt": "Derivative and integral paths in a block-diagram equation"
+      }
+    },
+    {
+      "id": 43,
+      "q": "In the canonical negative-feedback system on page 6, how is the error signal E formed?",
+      "options": [
+        "E = C − R",
+        "E = R − B",
+        "E = R + B",
+        "E = G × H"
+      ],
+      "answer": "E = R − B",
+      "explanation": "The summing junction subtracts the returned feedback B from the reference input R.",
+      "sourcePage": [
+        6
+      ],
+      "image": {
+        "src": "./assets/canonical-feedback.svg",
+        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
+      }
+    },
+    {
+      "id": 44,
+      "q": "For the page-8 numerical example with K = 10 and H(s) = 0.1, what is the reduced closed-loop transfer function?",
+      "options": [
+        "C(s)/R(s) = 10/(11s + 2)",
+        "C(s)/R(s) = 10/(11s + 1)",
+        "C(s)/R(s) = 10/(11s − 1)",
+        "C(s)/R(s) = 1/(11s + 2)"
+      ],
+      "answer": "C(s)/R(s) = 10/(11s + 2)",
+      "explanation": "With G(s)=10/(11s+1) and H=0.1, G/(1+GH) simplifies to 10/(11s+2).",
+      "sourcePage": [
+        8
+      ],
+      "image": {
+        "src": "./assets/numerical-feedback-example.svg",
+        "alt": "Numerical negative-feedback example and reduced transfer function"
+      }
+    },
+    {
+      "id": 45,
+      "q": "When two transfer-function blocks are connected in cascade as on page 10, what is their equivalent transfer function?",
+      "options": [
+        "The sum of the two transfer functions",
+        "The difference of the two transfer functions",
+        "The reciprocal of the first transfer function",
+        "The product of the two transfer functions"
+      ],
+      "answer": "The product of the two transfer functions",
+      "explanation": "Cascade-connected blocks multiply: the equivalent transfer function is G1G2.",
+      "sourcePage": [
+        10
+      ],
+      "image": {
+        "src": "./assets/cascade-parallel.svg",
+        "alt": "Cascade multiplication and parallel addition of transfer blocks"
+      }
+    },
+    {
+      "id": 46,
+      "q": "When two parallel block outputs are added as on page 10, what is their equivalent transfer function?",
+      "options": [
+        "The ratio of the two transfer functions",
+        "The reciprocal of their sum",
+        "The sum of the two transfer functions",
+        "The product of the two transfer functions"
+      ],
+      "answer": "The sum of the two transfer functions",
+      "explanation": "Parallel paths whose outputs are summed combine by adding their transfer functions, G1 + G2.",
+      "sourcePage": [
+        10
+      ],
+      "image": {
+        "src": "./assets/cascade-parallel.svg",
+        "alt": "Cascade multiplication and parallel addition of transfer blocks"
+      }
+    },
+    {
+      "id": 47,
+      "q": "When a summing point is moved from before a block G to after it, what compensating block is placed in the other signal path?",
+      "options": [
+        "No compensating block is needed",
+        "A block G",
+        "A block 1/G",
+        "A block G²"
+      ],
+      "answer": "A block G",
+      "explanation": "Moving the summing point after G requires the side signal to pass through G.",
+      "sourcePage": [
+        11
+      ],
+      "image": {
+        "src": "./assets/summing-point-moves.svg",
+        "alt": "Equivalent summing-point movement across a transfer block"
+      }
+    },
+    {
+      "id": 48,
+      "q": "When a pickoff point is moved from before a block G to after it, what must be inserted in the branch?",
+      "options": [
+        "A block 1/G",
+        "A block G",
+        "A block G²",
+        "A summing junction"
+      ],
+      "answer": "A block 1/G",
+      "explanation": "The branch must compensate for the main-path gain G, so it receives 1/G.",
+      "sourcePage": [
+        12
+      ],
+      "image": {
+        "src": "./assets/pickoff-point-moves.svg",
+        "alt": "Equivalent pickoff-point movement across a transfer block"
+      }
+    },
+    {
+      "id": 49,
+      "q": "What is the equivalent transfer function of the standard negative-feedback loop reduced on page 13?",
+      "options": [
+        "G/(1 − GH)",
+        "GH/(1 + G)",
+        "G + H",
+        "G/(1 + GH)"
+      ],
+      "answer": "G/(1 + GH)",
+      "explanation": "The source gives G/(1 + GH) for the standard negative-feedback loop.",
+      "sourcePage": [
+        13
+      ],
+      "image": {
+        "src": "./assets/feedback-reduction.svg",
+        "alt": "Negative-feedback reduction G over one plus GH"
+      }
+    },
+    {
+      "id": 50,
+      "q": "In the multi-loop reduction example on pages 14–16, what is the stated overall strategy?",
+      "options": [
+        "Remove feedback signals without changing the forward path",
+        "Replace every transfer function with a physical component",
+        "Simplify cascade and parallel sections, reduce remaining feedback loops, then combine the remaining cascade blocks",
+        "Convert all blocks to parallel paths before considering feedback"
+      ],
+      "answer": "Simplify cascade and parallel sections, reduce remaining feedback loops, then combine the remaining cascade blocks",
+      "explanation": "The worked sequence combines cascade and parallel portions, reduces the minor feedback loops, then combines the remaining cascade blocks.",
+      "sourcePage": [
+        14,
+        15,
+        16
+      ],
+      "image": {
+        "src": "./assets/reduction-sequence.svg",
+        "alt": "Three-stage multi-loop reduction process"
+      }
+    }
+  ]
+}

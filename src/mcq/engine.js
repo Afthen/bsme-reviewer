@@ -349,6 +349,8 @@ export function getQuestionSourceFingerprint(entry) {
     shuffle: item.shuffle ?? null,
     image: item.image ?? null,
     imageAlt: item.imageAlt ?? null,
+    ...(item.explanation !== undefined ? { explanation: item.explanation } : {}),
+    ...(item.sourcePage !== undefined ? { sourcePage: item.sourcePage } : {}),
     baseUrl: entry?.baseUrl ?? null
   };
   return `mcq-v1-${fingerprintHash(stableSerialize(source))}`;
@@ -396,6 +398,8 @@ function buildSessionItem(entry, displayedOptionIndices = null) {
     q: item.q,
     imageSrc,
     imageAlt,
+    explanation: item.explanation ?? null,
+    sourcePage: Array.isArray(item.sourcePage) ? [...item.sourcePage] : null,
     options,
     answer: LETTERS[correctIdx >= 0 ? correctIdx : 0] || "A",
     gridClass: classifyOptionsGrid(options),

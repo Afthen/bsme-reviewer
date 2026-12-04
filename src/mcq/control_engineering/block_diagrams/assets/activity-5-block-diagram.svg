@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+  <title id="title">Activity 5 control-system block diagram</title>
+  <desc id="desc">Reference input R enters two summing points. The forward path passes through gain K and then a first-order block 1 over s plus 1 to output C. Two feedback branches return through first-order blocks, one with gain s and one with gain 0.1.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#24292f"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="500" fill="#ffffff"/>
+  <g fill="none" stroke="#24292f" stroke-width="4" stroke-linecap="square" stroke-linejoin="round">
+    <path d="M70 150 H190" marker-end="url(#arrow)"/>
+    <circle cx="230" cy="150" r="38" fill="#fff"/>
+    <path d="M268 150 H350" marker-end="url(#arrow)"/>
+    <circle cx="390" cy="150" r="38" fill="#fff"/>
+    <path d="M428 150 H540" marker-end="url(#arrow)"/>
+    <rect x="540" y="110" width="130" height="80" rx="2" fill="#f6f8fa"/>
+    <path d="M670 150 H820" marker-end="url(#arrow)"/>
+    <circle cx="820" cy="150" r="7" fill="#24292f"/>
+    <path d="M820 150 H930" marker-end="url(#arrow)"/>
+    <rect x="930" y="110" width="150" height="80" rx="2" fill="#f6f8fa"/>
+    <path d="M1080 150 H1150" marker-end="url(#arrow)"/>
+    <path d="M820 150 V280 H740" />
+    <rect x="610" y="245" width="130" height="70" rx="2" fill="#f6f8fa"/>
+    <path d="M610 280 H510" marker-end="url(#arrow)"/>
+    <rect x="420" y="245" width="90" height="70" rx="2" fill="#f6f8fa"/>
+    <path d="M420 280 H390 V188" marker-end="url(#arrow)"/>
+    <path d="M820 150 V405 H740"/>
+    <rect x="610" y="370" width="130" height="70" rx="2" fill="#f6f8fa"/>
+    <path d="M610 405 H510" marker-end="url(#arrow)"/>
+    <rect x="420" y="370" width="90" height="70" rx="2" fill="#f6f8fa"/>
+    <path d="M420 405 H230 V188" marker-end="url(#arrow)"/>
+  </g>
+  <g fill="#24292f" font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <text x="55" y="132" font-size="30" font-style="italic">R</text>
+    <text x="230" y="164" font-size="27">+</text><text x="230" y="205" font-size="27">−</text>
+    <text x="390" y="164" font-size="27">+</text><text x="390" y="205" font-size="27">−</text>
+    <text x="605" y="162" font-size="34" font-style="italic">K</text>
+    <text x="1005" y="143" font-size="27">1</text>
+    <path d="M960 151 H1050" stroke="#24292f" stroke-width="2"/>
+    <text x="1005" y="177" font-size="24">s + 1</text>
+    <text x="1168" y="160" font-size="30" font-style="italic">C</text>
+    <text x="675" y="274" font-size="25">1</text>
+    <path d="M625 282 H725" stroke="#24292f" stroke-width="2"/>
+    <text x="675" y="305" font-size="23">s + 1</text>
+    <text x="465" y="288" font-size="29" font-style="italic">s</text>
+    <text x="675" y="399" font-size="25">1</text>
+    <path d="M625 407 H725" stroke="#24292f" stroke-width="2"/>
+    <text x="675" y="430" font-size="23">s + 1</text>
+    <text x="465" y="414" font-size="26">0.1</text>
+  </g>
+</svg>

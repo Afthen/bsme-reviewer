@@ -76,6 +76,137 @@ export async function runMcqTests() {
     }
   }
 
+
+
+  // Control Engineering banks are source-audited and retain page-level provenance.
+  const controlBanks = [
+    {
+      id: "mcq_control_engineering_foundations_01",
+      path: "src/mcq/control_engineering/foundations/set.json",
+      category: "Foundations & Process Control", minQuestions: 134, pageCount: 47,
+      requiredPages: Array.from({ length: 45 }, (_, index) => index + 2)
+    },
+    {
+      id: "mcq_control_engineering_plc_01",
+      path: "src/mcq/control_engineering/plc/set.json",
+      category: "Programmable Logic Controllers", minQuestions: 96, pageCount: 30,
+      requiredPages: Array.from({ length: 28 }, (_, index) => index + 2)
+    },
+    {
+      id: "mcq_control_engineering_block_diagrams_01",
+      path: "src/mcq/control_engineering/block_diagrams/set.json",
+      category: "Block Diagrams & Transfer Functions", minQuestions: 50, pageCount: 17,
+      requiredPages: Array.from({ length: 15 }, (_, index) => index + 3)
+    }
+  ];
+  const controlManifest = new Map(MCQ_MANIFEST.map(entry => [entry.id, entry]));
+  const loadedControlBanks = new Map();
+  for (const expected of controlBanks) {
+    const meta = controlManifest.get(expected.id);
+    assert.ok(meta, `Missing Control Engineering bank manifest entry: ${expected.id}`);
+    assert.equal(meta.subject, "Control Engineering");
+    assert.equal(meta.category, expected.category);
+    const set = await loadMcqSet(expected.id);
+    assert.ok(set && Array.isArray(set.questions));
+    assert.ok(set.questions.length >= expected.minQuestions,
+      `Control Engineering coverage unexpectedly incomplete in ${expected.id}`);
+    const raw = JSON.parse(fs.readFileSync(expected.path, "utf8"));
+    assert.equal(raw.source?.pageCount, expected.pageCount);
+    assert.ok(raw.source?.title && raw.source?.file && raw.source?.coverage);
+    assert.equal(raw.id, expected.id);
+    assert.equal(raw.subject, "Control Engineering");
+    for (const page of expected.requiredPages || []) {
+      assert.ok(set.questions.some(question => question.sourcePage?.includes(page)),
+        `Missing source-page coverage for PDF page ${page} in ${expected.id}`);
+    }
+    assert.deepEqual(raw.source.instructionalPages, expected.requiredPages,
+      `Instructional-page contract differs for ${expected.id}`);
+    assert.ok(Array.isArray(raw.source.diagramPages) && raw.source.diagramPages.length > 0,
+      `Missing source diagram inventory for ${expected.id}`);
+    for (const figure of raw.source.diagramPages) {
+      const figurePath = new URL(figure.asset, new URL(`../src/mcq/control_engineering/${expected.id.endsWith("foundations_01") ? "foundations" : expected.id.endsWith("plc_01") ? "plc" : "block_diagrams"}/`, import.meta.url));
+      assert.ok(fs.existsSync(figurePath), `Missing source-derived diagram asset: ${figure.asset}`);
+      assert.equal(figure.kind, "vector redraw");
+    }
+    const questionIds = new Set();
+    const normalizedQuestions = new Set();
+    for (const question of set.questions) {
+      assert.ok(Number.isSafeInteger(question.id), `Non-integer question id in ${expected.id}`);
+      assert.ok(!questionIds.has(question.id), `Duplicate question id ${question.id} in ${expected.id}`);
+      questionIds.add(question.id);
+      assert.ok(question.q && Array.isArray(question.options) && question.options.length === 4,
+        `Question ${question.id} in ${expected.id} must have four options`);
+      assert.ok(question.options.includes(question.answer),
+        `Question ${question.id} in ${expected.id} has an answer outside its options`);
+      assert.ok(typeof question.explanation === "string" && question.explanation.trim(),
+        `Question ${question.id} in ${expected.id} lacks an explanation`);
+      assert.ok(Array.isArray(question.sourcePage) && question.sourcePage.length > 0,
+        `Question ${question.id} in ${expected.id} lacks source page attribution`);
+      if (question.image) {
+        const image = typeof question.image === "string" ? { src: question.image, alt: question.imageAlt || "" } : question.image;
+        assert.ok(typeof image.src === "string" && image.src.startsWith("./assets/"));
+        assert.ok(typeof image.alt === "string" && image.alt.trim(),
+          `Question ${question.id} in ${expected.id} has a diagram without accessible alt text`);
+        const figurePage = new Map(raw.source.diagramPages.map(figure => [`./${figure.asset}`, figure.page])).get(image.src);
+        if (figurePage) {
+          assert.ok(question.sourcePage.includes(figurePage),
+            `Question ${question.id} in ${expected.id} omits the PDF page that supplied its diagram`);
+        }
+      }
+      for (const page of question.sourcePage) {
+        assert.ok(Number.isSafeInteger(page) && page >= 1 && page <= expected.pageCount,
+          `Question ${question.id} in ${expected.id} has invalid source PDF page ${page}`);
+      }
+      const normalized = question.q.replace(/\s+/g, " ").trim().toLowerCase();
+      assert.ok(!normalizedQuestions.has(normalized),
+        `Duplicate question wording in ${expected.id}: ${question.q}`);
+      normalizedQuestions.add(normalized);
+    }
+    const diagramQuestion = set.questions.find(question => question.image);
+    assert.ok(diagramQuestion, `No diagram-backed question in ${expected.id}`);
+    const projected = buildSessionItems([{
+      setId: set.id, setTitle: set.title, subject: set.subject, category: set.category,
+      baseUrl: set.baseUrl, item: diagramQuestion
+    }])[0];
+    assert.deepEqual(projected.sourcePage, diagramQuestion.sourcePage);
+    assert.ok(projected.explanation);
+    assert.ok(projected.imageSrc);
+    assert.ok(projected.imageAlt);
+    loadedControlBanks.set(expected.id, set);
+  }
+
+  // Authored explanations and page references survive session projection and
+  // participate in the source fingerprint used to reject stale restorations.
+  const foundationSet = loadedControlBanks.get("mcq_control_engineering_foundations_01");
+  const provenanceQuestion = foundationSet.questions[0];
+  const provenanceEntry = {
+    setId: foundationSet.id,
+    setTitle: foundationSet.title,
+    baseUrl: foundationSet.baseUrl,
+    item: provenanceQuestion
+  };
+  const [projectedQuestion] = buildSessionItems([provenanceEntry]);
+  assert.equal(projectedQuestion.explanation, provenanceQuestion.explanation);
+  assert.deepEqual(projectedQuestion.sourcePage, provenanceQuestion.sourcePage);
+  const savedQuestionProjection = [{
+    setId: foundationSet.id,
+    questionId: provenanceQuestion.id,
+    displayedOptionIndices: projectedQuestion.displayedOptionIndices,
+    sourceFingerprint: projectedQuestion.sourceFingerprint
+  }];
+  assert.equal(
+    restoreSessionItems([provenanceEntry], savedQuestionProjection)[0].explanation,
+    provenanceQuestion.explanation
+  );
+  assert.throws(() => restoreSessionItems([{
+    ...provenanceEntry,
+    item: { ...provenanceQuestion, explanation: `${provenanceQuestion.explanation} Changed.` }
+  }], savedQuestionProjection), McqSourceChangedError);
+  assert.throws(() => restoreSessionItems([{
+    ...provenanceEntry,
+    item: { ...provenanceQuestion, sourcePage: [...provenanceQuestion.sourcePage, 46] }
+  }], savedQuestionProjection), McqSourceChangedError);
+
   const sample = buildSessionItems([
     {
       setId: "test",
