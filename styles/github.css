@@ -1114,16 +1114,16 @@ dialog {
 
 /* Study Modes use a Primer ActionList with independently checked rows. */
 #study-activity-selector { display: block; margin-top: 12px; }
-#study-activity-selector.study-topic-selector { max-height: none; overflow: visible; }
+#study-activity-selector.study-topic-selector { max-height: none; overflow: visible; padding: 0.9rem 0.85rem; }
 .study-modes-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
 .study-modes-title { margin: 0; color: var(--fgColor-default); font-size: 13px; font-weight: 600; }
 .study-modes-count { color: var(--fgColor-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .study-modes-description { margin: 0 0 8px; color: var(--fgColor-muted); font-size: 12px; line-height: 1.45; }
-.study-modes-list {
+ .study-modes-list {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
   overflow: visible;
   border: 0;
   border-radius: 0;
@@ -1132,19 +1132,21 @@ dialog {
 /* Override the more specific shared ActionList shell: the chips are the controls. */
 #study-activity-selector .study-modes-list.primer-action-list {
   overflow: visible;
-  padding: 0;
+  padding: 2px 1px;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
-.study-mode-choice {
+ .study-mode-choice {
   display: inline-flex;
   width: auto;
-  min-height: 32px;
+  flex: 0 0 auto;
+  min-height: 36px;
   align-items: center;
-  gap: 7px;
-  padding: 5px 10px;
+  gap: 8px;
+  padding: 7px 12px;
+  white-space: nowrap;
   border: 1px solid var(--borderColor-default);
   border-radius: 999px;
   background: var(--bgColor-muted);
@@ -1154,6 +1156,10 @@ dialog {
   line-height: 16px;
   text-align: left;
   cursor: pointer;
+}
+.study-mode-choice-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 .study-mode-choice:hover {
   border-color: var(--borderColor-emphasis);
