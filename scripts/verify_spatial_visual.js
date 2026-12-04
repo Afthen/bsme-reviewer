@@ -81,6 +81,64 @@ try{
     console.log(JSON.stringify({viewport:viewport.name,...report}));
     await page.close();
   }
+  // Verify the new projection-only renderer independently from the legacy scene renderer.
+  for(const viewport of [
+    {name:"desktop",width:1440,height:1000,dpr:1},
+    {name:"mobile",width:390,height:844,dpr:2},
+    {name:"narrow-mobile",width:320,height:720,dpr:2}
+  ]){
+    const page=await browser.newPage({
+      viewport:{width:viewport.width,height:viewport.height},
+      deviceScaleFactor:viewport.dpr
+    });
+    const errors=[];
+    page.on("pageerror",error=>errors.push(error.message));
+    await page.goto(base+"/test/spatial_renderer_visual.html",{waitUntil:"networkidle"});
+    await page.waitForFunction(()=>document.documentElement.dataset.spatialReady==="true");
+    const report=await page.evaluate(()=>{
+      const figures=[...document.querySelectorAll(".spatial-svg-figure")];
+      const svgs=figures.map(figure=>figure.querySelector("svg"));
+      const physical=figures.find(figure=>figure.dataset.spatialProjection==="spur-gear-pitch-projection");
+      const schematic=figures.find(figure=>figure.dataset.spatialProjection==="open-feedwater-heater-flow");
+      const labels=[...document.querySelectorAll(".spatial-svg-label")];
+      const overlapping=[];
+      for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
+        const a=labels[i].getBoundingClientRect(),b=labels[j].getBoundingClientRect();
+        if(a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1)overlapping.push(labels[i].textContent+"/"+labels[j].textContent);
+      }
+      const accessible=svgs.every(svg=>{
+        const ids=(svg.getAttribute("aria-labelledby")||"").split(/\s+/);
+        return ids.length===2&&ids.every(id=>document.getElementById(id));
+      });
+      return {
+        figureCount:figures.length,
+        physicalCircles:physical?.querySelectorAll("circle.spatial-svg-physical-circle").length||0,
+        physicalPoint:physical?.querySelectorAll("circle.spatial-svg-point").length||0,
+        schematicNodes:schematic?.querySelectorAll("rect.spatial-svg-node").length||0,
+        schematicEdges:schematic?.querySelectorAll("polyline.spatial-svg-edge").length||0,
+        routedArrowheads:schematic?[...schematic.querySelectorAll("polyline.spatial-svg-edge")].filter(edge=>edge.hasAttribute("marker-end")).length:0,
+        diagnostics:figures.map(figure=>Number(figure.dataset.spatialDiagnostics)),
+        accessible,
+        overlapping,
+        horizontalOverflow:document.documentElement.scrollWidth>innerWidth,
+        widths:figures.map(figure=>figure.getBoundingClientRect().width),
+        viewBoxes:svgs.map(svg=>svg.getAttribute("viewBox"))
+      };
+    });
+    if(report.figureCount!==2)throw new Error(viewport.name+": expected two recursive SVG figures "+JSON.stringify(report));
+    if(report.physicalCircles!==2||report.physicalPoint!==1)throw new Error(viewport.name+": physical pitch geometry is incomplete "+JSON.stringify(report));
+    if(report.schematicNodes!==4||report.schematicEdges!==3||report.routedArrowheads!==3)throw new Error(viewport.name+": schematic topology/routing is incomplete "+JSON.stringify(report));
+    if(report.diagnostics.some(count=>count!==0))throw new Error(viewport.name+": renderer reported label/layout warnings "+JSON.stringify(report));
+    if(!report.accessible)throw new Error(viewport.name+": SVG title/description references are invalid.");
+    if(report.overlapping.length)throw new Error(viewport.name+": SVG text boxes overlap "+report.overlapping.join(", "));
+    if(report.horizontalOverflow)throw new Error(viewport.name+": renderer fixture has horizontal overflow.");
+    if(report.widths.some(width=>width<(viewport.name==="narrow-mobile"?220:240)))throw new Error(viewport.name+": recursive SVG is below its readable width "+JSON.stringify(report));
+    if(errors.length)throw new Error(viewport.name+": renderer browser errors "+errors.join("; "));
+    await page.screenshot({path:`artifacts/recursive-svg-${viewport.name}.png`,fullPage:true});
+    console.log(JSON.stringify({recursiveSvgViewport:viewport.name,...report}));
+    await page.close();
+  }
+
   // Verify the actual application path as well as the isolated renderer fixture.
   for(const viewport of [{name:"desktop",width:1440,height:1000,dpr:1},{name:"mobile",width:390,height:844,dpr:2}]){
     for(const scenario of [

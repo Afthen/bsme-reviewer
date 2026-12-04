@@ -329,7 +329,7 @@ export function createOpenFeedwaterRecursiveSpatialView(system, { configuration 
     id: "open-feedwater-heater-flow",
     validation: { status: "valid", validatorId: "powerplant.open-feedwater-heater.adiabatic-mixing", version: "1" },
     representation: { id: "process.direct-contact-feedwater-heater", semanticClass: "schematic-topology" },
-    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "process-layout" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "process-layout", yDirection: "down" },
     nodes: [
       { id: "feedwater", size: { width: 100, height: 44 } },
       { id: "extraction", size: { width: 100, height: 44 } },

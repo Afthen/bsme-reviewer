@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recursive SVG renderer visual verification</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, sans-serif; color: #24292f; background: #f6f8fa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; }
+  main { width: min(100%, 1100px); margin: 0 auto; }
+  h1 { font-size: 1.35rem; margin: 0 0 18px; }
+  .visual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .visual-card { min-width: 0; padding: 16px; border: 1px solid #d0d7de; border-radius: 12px; background: white; }
+  .visual-card h2 { margin: 0 0 12px; font-size: 1rem; }
+  .spatial-svg-figure { width: 100%; min-width: 0; margin: 0; }
+  .spatial-svg-scene { overflow: visible; color: #24292f; }
+  .spatial-svg-physical-circle { fill: none; stroke: #0969da; stroke-width: .5; }
+  .spatial-svg-point { fill: #cf222e; stroke: none; }
+  .spatial-svg-node { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .spatial-svg-edge { fill: none; stroke: #57606a; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+  .spatial-svg-arrowhead { fill: #57606a; }
+  .spatial-svg-label { fill: #24292f; font-family: system-ui, sans-serif; font-weight: 600; paint-order: stroke; stroke: white; stroke-width: .45; stroke-linejoin: round; }
+  .spatial-svg-leader, .spatial-svg-extension { stroke: #6e7781; stroke-width: .4; fill: none; }
+  .spatial-svg-dimension { stroke: #6e7781; stroke-width: .5; fill: none; }
+  .spatial-svg-caption { margin-top: 8px; color: #57606a; font-size: .82rem; }
+  @media (max-width: 680px) {
+    body { padding: 12px; }
+    .visual-grid { grid-template-columns: minmax(0, 1fr); }
+    .visual-card { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Validated recursive spatial projections — SVG renderer</h1>
+  <section class="visual-grid" id="scenes"></section>
+</main>
+<script type="module">
+import { renderSpatialSvg } from "../src/ui/spatial_svg_renderer.js";
+import { createSpurGearRecursiveSpatialView } from "../src/topics/machine_design/spur_gears/spatial_composition.js";
+import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
+import { createOpenFeedwaterRecursiveSpatialView } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/spatial_composition.js";
+import { createOpenFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
+
+const root = document.getElementById("scenes");
+const gear = createSpurGearRecursiveSpatialView(createGroundTruthSystem({ sys: "SI" }));
+const gearCard = document.createElement("article");
+gearCard.className = "visual-card";
+const gearHeading = document.createElement("h2");
+gearHeading.textContent = "Physical — external spur-gear pitch mesh";
+gearCard.append(gearHeading);
+gearCard.append(renderSpatialSvg({
+  projection: gear.projection,
+  layout: gear.layout,
+  title: "External spur-gear pitch mesh",
+  description: "Two physically scaled pitch circles with an independently validated external tangent relationship.",
+  caption: "Pitch-circle geometry only; involute tooth profiles are not represented.",
+  nodeLabels: { pinion: "Pinion", gear: "Gear", "pitch-point": "Pitch point" }
+}));
+root.append(gearCard);
+
+const heater = createOpenFeedwaterRecursiveSpatialView(createOpenFeedwaterSystem({ sys: "SI" }));
+const heaterCard = document.createElement("article");
+heaterCard.className = "visual-card";
+const heaterHeading = document.createElement("h2");
+heaterHeading.textContent = "Schematic — direct-contact open feedwater heater";
+heaterCard.append(heaterHeading);
+heaterCard.append(renderSpatialSvg({
+  projection: heater.projection,
+  layout: heater.layout,
+  title: "Open feedwater heater process flow",
+  description: "Feedwater and extraction steam enter a direct-contact mixer and leave as one mixed stream.",
+  caption: "Schematic topology only; node positions and equipment sizes are not physical dimensions.",
+  nodeLabels: { feedwater: "Feedwater", extraction: "Extraction steam", mixer: "Mixer", outlet: "Mixed outlet" }
+}));
+root.append(heaterCard);
+document.documentElement.dataset.spatialReady = "true";
+</script>
+</body>
+</html>

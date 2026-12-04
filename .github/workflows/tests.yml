@@ -88,6 +88,10 @@ jobs:
               src/topics/machine_design/common/*_schema.js|src/topics/hvac/common/*_schema.js|src/topics/machine_design/shafting/rigidity_deflection/schema.js|src/topics/machine_design/shafting/rigidity_deflection/relations.js)
                 selected["test/physical_constraints_test.js"]=1
                 selected["test/run_test.js"]=1 ;;
+              src/core/spatial_layout.js|src/ui/spatial_svg_renderer.js|src/topics/**/spatial_composition.js|test/spatial_svg_renderer_test.js)
+                 selected["test/spatial_layout_test.js"]=1
+                 selected["test/spatial_vertical_slices_test.js"]=1
+                 selected["test/spatial_svg_renderer_test.js"]=1 ;;
               src/core/spatial_model.js|src/ui/spatial_scene_view.js|src/topics/machine_design/shafting/rigidity_deflection/diagram.js|src/topics/machine_design/spur_gears/diagram.js|src/topics/machine_design/pressure_vessels/thick_walled_cylinders/diagram.js|src/topics/powerplant_design/**/diagram.js)
                 selected["test/spatial_model_test.js"]=1 ;;
               src/core/study_preferences.js|src/core/study_session.js|src/core/study_activity_recipe.js|src/ui/study_launcher_view.js|src/ui/study_activity_selector.js|test/study_preferences_test.js|test/study_launcher_view_test.js|test/study_activity_selector_test.js|test/study_activity_recipe_test.js|test/study_session_test.js)

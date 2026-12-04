@@ -1,0 +1,454 @@
+/**
+ * Terminal SVG projection for validated semantic projections and spatial layouts.
+ *
+ * This module owns presentation only. It does not import topic systems,
+ * composition, domain adapters, solvers, or the legacy spatial model.
+ */
+import {
+  validateSpatialLayoutResult,
+  validateSpatialProjection
+} from "../core/spatial_layout.js";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const finite = value => typeof value === "number" && Number.isFinite(value);
+const plain = value => Boolean(value) && typeof value === "object" && !Array.isArray(value) &&
+  (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+
+export class SpatialSvgRenderError extends TypeError {
+  constructor(code, path, message) {
+    super(`${message} (at ${path})`);
+    this.name = "SpatialSvgRenderError";
+    this.code = code;
+    this.path = path;
+  }
+}
+
+function fail(code, path, message) {
+  throw new SpatialSvgRenderError(code, path, message);
+}
+
+function text(value, path, { optional = false } = {}) {
+  if (optional && value === undefined) return "";
+  if (typeof value !== "string" || (!optional && !value.trim())) {
+    fail("invalid-text", path, "Expected non-empty text");
+  }
+  return value;
+}
+
+function finitePoint(point, path) {
+  if (!plain(point) || !finite(point.x) || !finite(point.y)) {
+    fail("invalid-coordinate", path, "Expected a point with finite x and y coordinates");
+  }
+}
+
+function encodeId(value) {
+  return Array.from(String(value), char => char.codePointAt(0).toString(16)).join("-");
+}
+
+function estimateTextWidth(value, size) {
+  let units = 0;
+  for (const char of Array.from(value)) {
+    if (/\p{Mark}/u.test(char)) continue;
+    if (/[\u1100-\u11ff\u2e80-\ua4cf\uac00-\ud7af\uf900-\ufaff\ufe10-\ufe6f\uff00-\uff60]/u.test(char)) units += 1;
+    else if (/[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]/u.test(char)) units += 0.68;
+    else units += 0.58;
+  }
+  return Math.max(size, units * size);
+}
+
+function rectForLabel(label) {
+  const width = estimateTextWidth(label.text, label.fontSize);
+  const left = label.anchor === "start" ? label.x : label.anchor === "end" ? label.x - width : label.x - width / 2;
+  return { left, right: left + width, top: label.y - label.fontSize * 0.8, bottom: label.y + label.fontSize * 0.3 };
+}
+
+function overlaps(a, b) {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+function svgY(y, yDirection) {
+  return yDirection === "up" ? -y : y;
+}
+
+function normalizeBounds(bounds) {
+  const width = bounds.maxX - bounds.minX;
+  const height = bounds.maxY - bounds.minY;
+  if (![width, height].every(finite) || width < 0 || height < 0) {
+    fail("invalid-bounds", "layout.bounds", "Layout bounds must have finite non-negative extents");
+  }
+  const span = Math.max(width, height, 1);
+  const safeWidth = width === 0 ? span * 0.02 : width;
+  const safeHeight = height === 0 ? span * 0.02 : height;
+  const centerX = (bounds.minX + bounds.maxX) / 2;
+  const centerY = (bounds.minY + bounds.maxY) / 2;
+  return {
+    minX: centerX - safeWidth / 2,
+    maxX: centerX + safeWidth / 2,
+    minY: centerY - safeHeight / 2,
+    maxY: centerY + safeHeight / 2
+  };
+}
+
+function validateLabels(value, path) {
+  if (value === undefined) return {};
+  if (!plain(value)) fail("invalid-labels", path, "Labels must be a plain object keyed by stable IDs");
+  for (const [key, label] of Object.entries(value)) text(label, `${path}.${key}`);
+  return value;
+}
+
+/**
+ * Build a deterministic, DOM-independent SVG render plan. Geometry coordinates
+ * are only transformed for the SVG y-axis convention; physical values are not
+ * scaled independently or modified.
+ */
+export function createSpatialSvgRenderPlan(input) {
+  if (!plain(input)) fail("invalid-input", "input", "Renderer input must be a plain object");
+  const { projection, layout } = input;
+  validateSpatialProjection(projection);
+  const semanticClass = projection.representation.semanticClass;
+  const requiredFeatures = semanticClass === "schematic-topology" ? ["routes-every-edge"] : [];
+  validateSpatialLayoutResult(layout, projection, { requiredFeatures });
+
+  const title = text(input.title, "title");
+  const description = text(input.description, "description");
+  const caption = text(input.caption, "caption", { optional: true });
+  const yDirection = projection.frame.yDirection;
+  if (yDirection !== "up" && yDirection !== "down") {
+    fail("unsupported-axis-direction", "projection.frame.yDirection", "The projection must explicitly declare yDirection as up or down");
+  }
+  if ((semanticClass === "physical-geometry" && yDirection !== "up") ||
+      (semanticClass === "schematic-topology" && yDirection !== "down")) {
+    fail("axis-semantics-mismatch", "projection.frame.yDirection", "Physical Cartesian frames use y-up; schematic layout frames use y-down");
+  }
+
+  const nodeLabels = validateLabels(input.nodeLabels, "nodeLabels");
+  const edgeLabels = validateLabels(input.edgeLabels, "edgeLabels");
+  const paddingRatio = input.paddingRatio ?? 0.06;
+  if (!finite(paddingRatio) || paddingRatio < 0 || paddingRatio > 0.25) {
+    fail("invalid-padding", "paddingRatio", "Padding ratio must be finite and between 0 and 0.25");
+  }
+
+  const normalized = normalizeBounds(layout.bounds);
+  const span = Math.max(normalized.maxX - normalized.minX, normalized.maxY - normalized.minY, 1);
+  const margin = span * paddingRatio;
+  const minX = normalized.minX - margin;
+  const maxX = normalized.maxX + margin;
+  const minY = normalized.minY - margin;
+  const maxY = normalized.maxY + margin;
+  const viewBox = {
+    x: minX,
+    y: yDirection === "up" ? -maxY : minY,
+    width: maxX - minX,
+    height: maxY - minY
+  };
+  const toPoint = point => ({ x: point.x, y: svgY(point.y, yDirection) });
+
+  const nodesById = new Map(projection.nodes.map(node => [node.id, node]));
+  const placementsById = new Map(layout.placements.map(placement => [placement.id, placement]));
+  const diagnostics = [];
+  const labels = [];
+  const nodes = layout.placements.map(placement => {
+    const source = nodesById.get(placement.id);
+    const geometry = placement.geometry;
+    const path = `layout.placements[${placement.id}].geometry`;
+    let rendered;
+    let anchor;
+    let defaultFont;
+    if (geometry.kind === "circle") {
+      finitePoint(geometry.center, `${path}.center`);
+      if (!finite(geometry.radius) || geometry.radius <= 0) fail("invalid-geometry", `${path}.radius`, "Circle radius must be positive and finite");
+      const center = toPoint(geometry.center);
+      rendered = { kind: "circle", cx: center.x, cy: center.y, r: geometry.radius };
+      // Presentation-only placement keeps the default label clear of the centerline.
+      anchor = { x: center.x, y: center.y - geometry.radius * 0.55 };
+      defaultFont = Math.min(span * 0.02, geometry.radius * 0.34);
+    } else if (geometry.kind === "point") {
+      finitePoint(geometry.position, `${path}.position`);
+      const position = toPoint(geometry.position);
+      rendered = { kind: "point", cx: position.x, cy: position.y, r: span * 0.008 };
+      anchor = { x: position.x + span * 0.025, y: position.y - span * 0.02 };
+      defaultFont = span * 0.02;
+    } else if (geometry.kind === "rectangle") {
+      for (const key of ["x", "y", "width", "height"]) {
+        if (!finite(geometry[key])) fail("invalid-geometry", `${path}.${key}`, "Rectangle geometry must be finite");
+      }
+      if (geometry.width <= 0 || geometry.height <= 0) fail("invalid-geometry", path, "Rectangle dimensions must be positive");
+      rendered = {
+        kind: "rectangle",
+        x: geometry.x,
+        y: yDirection === "up" ? -geometry.y - geometry.height : geometry.y,
+        width: geometry.width,
+        height: geometry.height
+      };
+      anchor = { x: geometry.x + geometry.width / 2, y: svgY(geometry.y + geometry.height / 2, yDirection) };
+      defaultFont = Math.min(geometry.height * 0.34, geometry.width / Math.max(1, (nodeLabels[placement.id] ?? source.label ?? placement.id).length * 0.72));
+    } else {
+      fail("unsupported-geometry", path, `Geometry kind [${geometry.kind}] is not supported by this SVG renderer`);
+    }
+
+    const labelText = nodeLabels[placement.id] ?? source.label ?? placement.id;
+    text(labelText, `nodeLabels.${placement.id}`);
+    const label = {
+      id: `node-${placement.id}`,
+      text: labelText,
+      x: anchor.x,
+      y: anchor.y,
+      anchor: "middle",
+      fontSize: Math.max(span * 0.008, Math.min(defaultFont, span * 0.04))
+    };
+    labels.push(label);
+    return { id: placement.id, geometry: rendered, label };
+  });
+
+  const edges = [];
+  const routesById = new Map(layout.routes.map(route => [route.id, route]));
+  for (const edge of layout.edges) {
+    let points = [];
+    if (semanticClass === "schematic-topology") {
+      const route = routesById.get(edge.id);
+      if (!route) fail("incomplete-routes", `layout.routes.${edge.id}`, "Every schematic edge must have a validated route");
+      points = route.points.map(toPoint);
+    } else {
+      const from = placementsById.get(edge.from)?.geometry;
+      const to = placementsById.get(edge.to)?.geometry;
+      if (from?.kind !== "circle" || to?.kind !== "circle") {
+        fail("unsupported-physical-edge", `projection.edges.${edge.id}`, "Physical relation rendering currently requires circle-to-circle endpoints");
+      }
+      points = [toPoint(from.center), toPoint(to.center)];
+    }
+    const labelText = edgeLabels[edge.id] ?? "";
+    const midpoint = points[Math.floor(points.length / 2)];
+    const edgeLabel = labelText ? {
+      id: `edge-${edge.id}`, text: labelText, x: midpoint.x, y: midpoint.y - span * 0.012,
+      anchor: "middle", fontSize: span * 0.018
+    } : null;
+    if (edgeLabel) labels.push(edgeLabel);
+    edges.push({ id: edge.id, points, label: edgeLabel });
+  }
+
+  const annotations = [];
+  const sourceAnnotations = projection.annotations ?? [];
+  if (!Array.isArray(sourceAnnotations)) fail("invalid-annotations", "projection.annotations", "Annotations must be an array");
+  for (let index = 0; index < sourceAnnotations.length; index++) {
+    const annotation = sourceAnnotations[index];
+    const path = `projection.annotations[${index}]`;
+    if (!plain(annotation) || typeof annotation.id !== "string" || !annotation.id.trim()) {
+      fail("invalid-annotation", path, "Annotations require a stable ID");
+    }
+    if (annotation.kind === "label") {
+      text(annotation.text, `${path}.text`);
+      finitePoint(annotation.position, `${path}.position`);
+      const position = toPoint(annotation.position);
+      const label = {
+        id: annotation.id, text: annotation.text,
+        x: position.x + (annotation.offset?.x ?? 0),
+        y: position.y + (annotation.offset?.y ?? 0),
+        anchor: annotation.anchor ?? "middle",
+        fontSize: annotation.fontSize ?? span * 0.02
+      };
+      if (!["start", "middle", "end"].includes(label.anchor) || !finite(label.x) || !finite(label.y) || !finite(label.fontSize) || label.fontSize <= 0) {
+        fail("invalid-annotation", path, "Label annotation presentation values are invalid");
+      }
+      labels.push(label);
+      annotations.push({ id: annotation.id, kind: "label", label });
+      if (annotation.leaderFrom !== undefined) {
+        finitePoint(annotation.leaderFrom, `${path}.leaderFrom`);
+        annotations.push({ id: annotation.id, kind: "leader", from: toPoint(annotation.leaderFrom), to: { x: label.x, y: label.y } });
+      }
+    } else if (annotation.kind === "dimension") {
+      finitePoint(annotation.from, `${path}.from`);
+      finitePoint(annotation.to, `${path}.to`);
+      text(annotation.label, `${path}.label`);
+      const dx = annotation.to.x - annotation.from.x, dy = annotation.to.y - annotation.from.y;
+      const length = Math.hypot(dx, dy);
+      if (!finite(length) || length === 0) fail("invalid-dimension", path, "Dimension endpoints must be distinct finite points");
+      const offset = annotation.offset ?? 0;
+      if (!finite(offset)) fail("invalid-dimension", `${path}.offset`, "Dimension offset must be finite");
+      const ox = -dy / length * offset, oy = dx / length * offset;
+      const a = toPoint(annotation.from), b = toPoint(annotation.to);
+      const da = toPoint({ x: annotation.from.x + ox, y: annotation.from.y + oy });
+      const db = toPoint({ x: annotation.to.x + ox, y: annotation.to.y + oy });
+      const label = {
+        id: `${annotation.id}-label`, text: annotation.label,
+        x: (da.x + db.x) / 2, y: (da.y + db.y) / 2 - span * 0.012,
+        anchor: "middle", fontSize: span * 0.018
+      };
+      labels.push(label);
+      annotations.push({ id: annotation.id, kind: "dimension", a, b, da, db, label });
+    } else {
+      fail("unsupported-annotation", path, `Annotation kind [${annotation.kind}] is unsupported`);
+    }
+  }
+
+  for (let index = 0; index < labels.length; index++) {
+    const rect = rectForLabel(labels[index]);
+    for (let other = 0; other < index; other++) {
+      if (overlaps(rect, rectForLabel(labels[other]))) {
+        diagnostics.push({
+          code: "label-overlap",
+          path: labels[index].id,
+          relatedPath: labels[other].id,
+          severity: "warning"
+        });
+      }
+    }
+    const inBounds = rect.left >= minX && rect.right <= maxX &&
+      rect.top >= viewBox.y && rect.bottom <= viewBox.y + viewBox.height;
+    if (!inBounds) diagnostics.push({ code: "label-outside-view", path: labels[index].id, severity: "warning" });
+  }
+
+  return {
+    schemaVersion: 1,
+    projectionId: projection.id,
+    title,
+    description,
+    caption,
+    yDirection,
+    viewBox,
+    nodes,
+    edges,
+    annotations,
+    diagnostics
+  };
+}
+
+/** Render a validated render plan into an accessible SVG figure. */
+export function renderSpatialSvg(input, { document: documentRef = globalThis.document, className = "spatial-svg-figure" } = {}) {
+  if (!documentRef || typeof documentRef.createElement !== "function" ||
+      typeof documentRef.createElementNS !== "function") {
+    fail("missing-document", "document", "SVG rendering requires a DOM document");
+  }
+  const plan = createSpatialSvgRenderPlan(input);
+  const prefix = `spatial-svg-${encodeId(plan.projectionId)}`;
+  const figure = documentRef.createElement("figure");
+  figure.className = className;
+  figure.dataset.spatialProjection = plan.projectionId;
+
+  const svg = documentRef.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "spatial-svg-scene");
+  svg.setAttribute("viewBox", [plan.viewBox.x, plan.viewBox.y, plan.viewBox.width, plan.viewBox.height].join(" "));
+  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-labelledby", `${prefix}-title ${prefix}-description`);
+  svg.style.display = "block";
+  svg.style.width = "100%";
+  svg.style.height = "auto";
+  svg.style.aspectRatio = `${plan.viewBox.width} / ${plan.viewBox.height}`;
+
+  const title = documentRef.createElementNS(SVG_NS, "title");
+  title.setAttribute("id", `${prefix}-title`);
+  title.textContent = plan.title;
+  const description = documentRef.createElementNS(SVG_NS, "desc");
+  description.setAttribute("id", `${prefix}-description`);
+  description.textContent = plan.description;
+  svg.append(title, description);
+
+  if (plan.edges.some(edge => edge.points.length > 1) || plan.annotations.some(item => item.kind === "dimension")) {
+    const defs = documentRef.createElementNS(SVG_NS, "defs");
+    const marker = documentRef.createElementNS(SVG_NS, "marker");
+    marker.setAttribute("id", `${prefix}-arrow`);
+    marker.setAttribute("viewBox", "0 0 10 10");
+    marker.setAttribute("refX", "9");
+    marker.setAttribute("refY", "5");
+    marker.setAttribute("markerWidth", "6");
+    marker.setAttribute("markerHeight", "6");
+    marker.setAttribute("orient", "auto-start-reverse");
+    const arrow = documentRef.createElementNS(SVG_NS, "path");
+    arrow.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
+    arrow.setAttribute("class", "spatial-svg-arrowhead");
+    marker.append(arrow);
+    defs.append(marker);
+    svg.append(defs);
+  }
+
+  for (const edge of plan.edges) {
+    const polyline = documentRef.createElementNS(SVG_NS, "polyline");
+    polyline.setAttribute("data-spatial-edge", edge.id);
+    polyline.setAttribute("points", edge.points.map(point => `${point.x},${point.y}`).join(" "));
+    polyline.setAttribute("fill", "none");
+    polyline.setAttribute("class", "spatial-svg-edge");
+    if (plan.yDirection === "down") polyline.setAttribute("marker-end", `url(#${prefix}-arrow)`);
+    svg.append(polyline);
+  }
+
+  for (const annotation of plan.annotations) {
+    if (annotation.kind === "leader") {
+      const line = documentRef.createElementNS(SVG_NS, "line");
+      line.setAttribute("x1", annotation.from.x);
+      line.setAttribute("y1", annotation.from.y);
+      line.setAttribute("x2", annotation.to.x);
+      line.setAttribute("y2", annotation.to.y);
+      line.setAttribute("class", "spatial-svg-leader");
+      line.setAttribute("data-leader-for", annotation.id);
+      svg.append(line);
+    } else if (annotation.kind === "dimension") {
+      for (const [a, b, className] of [
+        [annotation.a, annotation.da, "spatial-svg-extension"],
+        [annotation.b, annotation.db, "spatial-svg-extension"],
+        [annotation.da, annotation.db, "spatial-svg-dimension"]
+      ]) {
+        const line = documentRef.createElementNS(SVG_NS, "line");
+        line.setAttribute("x1", a.x);
+        line.setAttribute("y1", a.y);
+        line.setAttribute("x2", b.x);
+        line.setAttribute("y2", b.y);
+        line.setAttribute("class", className);
+        if (className === "spatial-svg-dimension") {
+          line.setAttribute("marker-start", `url(#${prefix}-arrow)`);
+          line.setAttribute("marker-end", `url(#${prefix}-arrow)`);
+        }
+        svg.append(line);
+      }
+    }
+  }
+
+  for (const node of plan.nodes) {
+    const geometry = node.geometry;
+    let shape;
+    if (geometry.kind === "circle" || geometry.kind === "point") {
+      shape = documentRef.createElementNS(SVG_NS, "circle");
+      shape.setAttribute("cx", geometry.cx);
+      shape.setAttribute("cy", geometry.cy);
+      shape.setAttribute("r", geometry.r);
+      shape.setAttribute("class", geometry.kind === "circle" ? "spatial-svg-physical-circle" : "spatial-svg-point");
+    } else {
+      shape = documentRef.createElementNS(SVG_NS, "rect");
+      shape.setAttribute("x", geometry.x);
+      shape.setAttribute("y", geometry.y);
+      shape.setAttribute("width", geometry.width);
+      shape.setAttribute("height", geometry.height);
+      shape.setAttribute("rx", Math.min(geometry.height * 0.12, geometry.width * 0.08));
+      shape.setAttribute("class", "spatial-svg-node");
+    }
+    shape.setAttribute("data-spatial-node", node.id);
+    svg.append(shape);
+  }
+
+  for (const label of plan.nodes.map(node => node.label).concat(
+    plan.edges.map(edge => edge.label).filter(Boolean),
+    plan.annotations.filter(item => item.label).map(item => item.label)
+  )) {
+    const element = documentRef.createElementNS(SVG_NS, "text");
+    element.setAttribute("x", label.x);
+    element.setAttribute("y", label.y);
+    element.setAttribute("text-anchor", label.anchor);
+    element.setAttribute("font-size", label.fontSize);
+    element.setAttribute("class", "spatial-svg-label");
+    element.setAttribute("data-spatial-label", label.id);
+    const warning = plan.diagnostics.some(item => item.path === label.id);
+    if (warning) element.setAttribute("data-overlap-warning", "true");
+    element.textContent = label.text;
+    svg.append(element);
+  }
+
+  figure.append(svg);
+  if (plan.caption) {
+    const caption = documentRef.createElement("figcaption");
+    caption.className = "spatial-svg-caption";
+    caption.textContent = plan.caption;
+    figure.append(caption);
+  }
+  figure.dataset.spatialDiagnostics = String(plan.diagnostics.length);
+  return figure;
+}

@@ -51,6 +51,8 @@ A successful layout result has:
 
 The boundary rejects missing/duplicate placements, unknown or incomplete routes, non-finite coordinates, invalid bounds, and result identity mismatches. It freezes the returned result. Strategy code is an extension point and must itself be deterministic, side-effect-free, and covered by domain-specific tests; the generic boundary cannot prove those properties for arbitrary third-party code.
 
+The core exports `validateSpatialProjection` and `validateSpatialLayoutResult` for downstream consumers. The SVG renderer uses these public validators before building its render plan; see [Spatial SVG Renderer](spatial-svg-renderer.md).
+
 ## 3. First supported strategy families
 
 ### 3.1 Physical geometry preservation

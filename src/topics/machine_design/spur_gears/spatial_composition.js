@@ -271,7 +271,7 @@ export function createSpurGearRecursiveSpatialView(system) {
     id: "spur-gear-pitch-projection",
     validation: { status: "valid", validatorId: "machine-design.spur-gear.pitch-mesh", version: "1" },
     representation: { id: "mechanical.external-pitch-mesh", semanticClass: "physical-geometry" },
-    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm", yDirection: "up" },
     nodes: [
       circleNode("pinion", center1, r1),
       circleNode("gear", center2, r2),
