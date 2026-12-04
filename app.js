@@ -206,7 +206,6 @@ function updateStudyActivitySelector() {
 function renderStudyHome() {
   const root = document.getElementById("view-study");
   if (!root) return;
-  document.getElementById("study-session-setup")?.remove();
   renderStudyLauncherView(root, {
     topicCount: selectedTopicIds.length,
     mcqBankCount: selectedMcqIds.length,
@@ -215,7 +214,7 @@ function renderStudyHome() {
     onResume: resumeStudySessionFromStorage,
     onStart: startStudySession
   });
-  root.classList.remove("study-summary", "study-activity-error", "equation-selection-activity", "unit-conversion-activity");
+  root.classList.remove("study-summary", "study-activity-error", "study-launcher", "equation-selection-activity", "unit-conversion-activity");
   const bar = document.getElementById("study-session-bar");
   if (bar) { bar.hidden = true; bar.replaceChildren(); }
   studyActivePanel = "view-study";
@@ -257,7 +256,7 @@ function renderStudyActivityError(error, retry = renderCurrentStudyActivity) {
   const root = document.getElementById("view-study");
   if (!root) return;
   root.replaceChildren();
-  root.classList.remove("study-setup", "equation-selection-activity", "unit-conversion-activity", "study-summary");
+  root.classList.remove("study-setup", "study-launcher", "equation-selection-activity", "unit-conversion-activity", "study-summary");
   root.classList.add("study-activity-error");
   const title = document.createElement("h2");
   title.textContent = "This activity could not be prepared";
@@ -310,7 +309,6 @@ function resumeStudySessionFromStorage() {
 }
 
 async function startStudySession(activityType) {
-  clearStudyProblemSessions(studyState);
   const sessionId = `study-${Date.now().toString(36)}`;
   try {
     const plan = createStudyPlan({
@@ -374,7 +372,7 @@ function renderStudySummary() {
   const root = document.getElementById("view-study");
   if (!root || !studyState) return;
   root.replaceChildren();
-  root.classList.remove("study-setup", "equation-selection-activity", "unit-conversion-activity");
+  root.classList.remove("study-setup", "study-launcher", "equation-selection-activity", "unit-conversion-activity");
   root.classList.add("study-summary");
   const completed = studyState.outcomes.filter(outcome => outcome.status === "completed").length;
   const skipped = studyState.outcomes.filter(outcome => outcome.status === "skipped").length;
@@ -446,6 +444,7 @@ async function renderCurrentStudyActivity() {
     return;
   }
   studyCurrentActivity = activity;
+  document.getElementById("view-study")?.classList.remove("study-launcher", "study-summary", "study-activity-error");
   renderStudySessionBar();
 
   if (activity.type === "unit-conversion") {
