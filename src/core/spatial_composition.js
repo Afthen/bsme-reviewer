@@ -437,7 +437,6 @@ function resolveParameters(parentValues, childDefinition, bindings) {
  * Returns true when every local and composed contract is valid.
  */
 export function validateSpatialComposition(input) {
-  validateJson(input, "composition");
   assertObject(input, "composition");
   if (input.schemaVersion !== 1) fail("unsupported-version", "composition.schemaVersion", "Only spatial composition schema version 1 is supported");
   assertId(input.id, "composition.id");
