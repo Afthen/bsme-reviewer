@@ -303,14 +303,28 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete) {
     isPaused = false;
     resumeTimerOnUnpause = false;
   } else {
+    // Interrupted Study work resumes by default. The learner can pause
+    // immediately with the ordinary Pause control if they want to stop.
     phase = "active";
-    isPaused = true;
+    isPaused = false;
     mcqTimer.setRemainingSeconds(Math.max(0, Number(snapshot.remainingSeconds) || studyTimerSeconds));
-    resumeTimerOnUnpause = isTimerEnabled();
+    resumeTimerOnUnpause = false;
+    if (timedOutItems.has(currentIndex) && answers[currentIndex] === undefined) {
+      mcqTimer.setLocked(true);
+    }
   }
   mcqTimer.beginSession();
   mcqTimer.setElapsedSeconds(snapshot.elapsedSeconds);
   renderMcqShell();
+  if (phase === "active" && isTimerEnabled() &&
+      answers[currentIndex] === undefined && !timedOutItems.has(currentIndex)) {
+    const remaining = mcqTimer.getRemainingSeconds();
+    if (remaining > 0) startCountdown(remaining, handleStudyTimerExpire);
+    else {
+      mcqTimer.setLocked(true);
+      handleStudyTimerExpire();
+    }
+  }
   document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
 }
 
