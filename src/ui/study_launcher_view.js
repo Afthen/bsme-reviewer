@@ -86,11 +86,14 @@ export function renderStudyLauncherView(root, {
       : activity.scope === "banks" && mcqBankCount === 0
         ? "Select at least one question bank first."
         : "";
-    button.disabled = Boolean(missingScope);
+    const blockedByResume = resumeAvailable;
+    button.disabled = Boolean(missingScope) || blockedByResume;
     if (missingScope) button.title = missingScope;
+    else if (blockedByResume) button.title = "Resume the previous activity before starting another.";
     button.addEventListener("click", () => onStart(activity.id));
     item.append(copy, button);
     if (missingScope) item.appendChild(element("p", "study-launcher-requirement", missingScope));
+    else if (blockedByResume) item.appendChild(element("p", "study-launcher-requirement", "Resume the previous activity before starting another."));
     list.appendChild(item);
   }
 
