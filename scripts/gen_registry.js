@@ -308,6 +308,16 @@ ${mcqPathLines}
 });
 const CACHE = new Map();
 
+async function readJson(url, label) {
+  if (typeof process !== "undefined" && process.versions?.node) {
+    const { readFileSync } = await import("node:fs");
+    return JSON.parse(readFileSync(url, "utf8"));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Failed to load " + label + ": " + response.status);
+  return response.json();
+}
+
 export function hasMcqSet(id) {
   return MANIFEST_BY_ID.has(id);
 }
@@ -319,21 +329,25 @@ export async function loadMcqSet(id) {
   if (!entry || !meta) return null;
 
   const fileUrl = new URL(entry.relPath, import.meta.url);
-  let data;
-  if (typeof process !== "undefined" && process.versions?.node) {
-    const { readFileSync } = await import("node:fs");
-    data = JSON.parse(readFileSync(fileUrl, "utf8"));
-  } else {
-    const res = await fetch(fileUrl);
-    if (!res.ok) throw new Error(\`Failed to load MCQ set \${id}: \${res.status}\`);
-    data = await res.json();
-  }
-
-  const baseUrl = new URL(entry.baseDir, import.meta.url).href;
+  const data = await readJson(fileUrl, "MCQ set " + id);
+  const baseUrl = new URL(entry.baseDir, import.meta.url);
+  const sourceQuestions = Array.isArray(data.questions) ? data.questions : [];
+  const diagramIds = [...new Set(sourceQuestions.map(question => question.diagramId).filter(Boolean))];
+  const diagramEntries = await Promise.all(diagramIds.map(async diagramId => {
+    const diagramUrl = new URL("diagrams/" + encodeURIComponent(diagramId) + ".json", baseUrl);
+    return [diagramId, await readJson(diagramUrl, "diagram " + diagramId + " in " + id)];
+  }));
+  const diagrams = new Map(diagramEntries);
+  const questions = sourceQuestions.map(question => {
+    if (!question.diagramId) return question;
+    const diagram = diagrams.get(question.diagramId);
+    if (!diagram) throw new Error("Missing diagram model " + question.diagramId + " in MCQ set " + id);
+    return { ...question, diagram };
+  });
   const setObj = Object.freeze({
     ...meta,
-    baseUrl,
-    questions: Array.isArray(data.questions) ? data.questions : []
+    baseUrl: baseUrl.href,
+    questions
   });
   CACHE.set(id, setObj);
   return setObj;
