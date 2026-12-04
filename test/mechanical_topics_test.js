@@ -253,6 +253,12 @@ test("Every Machine Design topic generates physically valid, equation-consistent
           generateProblem(topic, () => 0.5, { mode })
         );
         const label = `${entry.id} ${mode} seed=${seed}`;
+        if (typeof topic.createSpatialView === "function") {
+          assert.equal(topic.createSpatialModel, undefined, `${label} must not retain a parallel legacy spatial adapter`);
+          assert.equal(problem.spatialView?.kind, "projection-layout", `${label} must render through recursive projection/layout`);
+          assert.equal(problem.spatialView.layout.strategy.id, "spatial.physical.preserve-geometry",
+            `${label} must preserve physical geometry through the generic strategy`);
+        }
 
         assert.ok(problem.solution.length > 0, `${label} must produce a solvable problem`);
         assert.ok(problem.givens.length > 0, `${label} must expose givens`);
