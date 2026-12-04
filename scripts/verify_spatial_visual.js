@@ -107,7 +107,7 @@ try{
         if(a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1)overlapping.push(labels[i].textContent+"/"+labels[j].textContent);
       }
       const accessible=svgs.every(svg=>{
-        const ids=(svg.getAttribute("aria-labelledby")||"").split(/\\s+/);
+        const ids=(svg.getAttribute("aria-labelledby")||"").split(/\s+/);
         return ids.length===2&&ids.every(id=>document.getElementById(id));
       });
       return {
