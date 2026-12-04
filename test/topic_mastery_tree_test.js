@@ -463,6 +463,7 @@ test("mixed curriculum parents select topic and MCQ bank leaves through one type
     disclosureFor(findNode(host, "subject", "Machine Design")).click();
     disclosureFor(findNode(host, "category", "Keys")).click();
     const mixedParent = findNode(host, "category", "Shaft Connections");
+    disclosureFor(mixedParent).click();
     const topicBox = checkboxFor(findNode(host, "topic", "Shaft Keys"));
     topicBox.checked = true;
     topicBox.change();
@@ -475,8 +476,6 @@ test("mixed curriculum parents select topic and MCQ bank leaves through one type
     assert.deepEqual(emitted.topicIds, ["keys_shaft_keys"]);
     assert.deepEqual(emitted.mcqIds, ["mcq_machine_design_keys"]);
     assert.equal(checkboxFor(findNode(host, "category", "Keys")).checked, true);
-    disclosureFor(findNode(host, "category", "Shaft Connections")).click();
-
     const bank = findNode(host, "mcq-set", "Machine Design Keys Review");
     assert.ok(bank, "MCQ bank is a selectable leaf in the same tree");
     assert.ok(checkboxFor(bank));
