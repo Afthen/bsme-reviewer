@@ -15,6 +15,7 @@ class FakeElement {
   appendChild(item) { this.children.push(item); return item; }
   replaceChildren(...items) { this.children = [...items]; }
   setAttribute(name, value) { this.attrs[name] = value; }
+  getAttribute(name) { return this.attrs[name] ?? null; }
   addEventListener(name, callback) { this.listeners[name] = callback; }
   click() { this.listeners.click?.(); }
 }
@@ -36,8 +37,12 @@ test("each study mode is independently selectable and multiple modes can be enab
   });
   const buttons = root.children.find(node => node.className === "study-topic-tags").children;
   assert.equal(buttons.length, 4);
+  const problemSwitch = buttons.find(node => node.dataset.activityType === "problem");
+  assert.equal(problemSwitch.getAttribute("role"), "switch");
+  assert.equal(problemSwitch.getAttribute("aria-checked"), "true");
   buttons.find(node => node.dataset.activityType === "mcq").click();
   assert.deepEqual(changes.at(-1), ["problem", "mcq"]);
+  assert.equal(problemSwitch.getAttribute("aria-checked"), "true");
   buttons.find(node => node.dataset.activityType === "problem").click();
   assert.deepEqual(changes.at(-1), ["mcq"]);
 });
