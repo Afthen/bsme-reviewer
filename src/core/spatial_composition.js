@@ -171,6 +171,49 @@ function validateParameterBindings(parent, child, bindings, path) {
 }
 
 
+
+function validateTransform(transform, parentFrame, childFrame, path) {
+  const value = transform ?? {};
+  assertObject(value, path);
+  if (parentFrame.unit !== childFrame.unit) {
+    fail("frame-unit-mismatch", path, "Nested frames must use the same canonical coordinate unit in Phase 1");
+  }
+  const translation = value.translation ?? { x: 0, y: 0, unit: parentFrame.unit };
+  assertObject(translation, `${path}.translation`);
+  if (!Number.isFinite(translation.x) || !Number.isFinite(translation.y)) {
+    fail("invalid-translation", `${path}.translation`, "Translation coordinates must be finite");
+  }
+  if (translation.unit !== parentFrame.unit) {
+    fail("frame-unit-mismatch", `${path}.translation.unit`, "Translation must use the parent frame unit");
+  }
+  const rotationRadians = value.rotationRadians ?? 0;
+  const scale = value.scale ?? 1;
+  const reflection = value.reflection ?? "none";
+  if (!Number.isFinite(rotationRadians)) fail("invalid-rotation", `${path}.rotationRadians`, "Rotation must be finite radians");
+  if (!Number.isFinite(scale) || scale <= 0) fail("invalid-scale", `${path}.scale`, "Scale must be positive and finite");
+  if (!REFLECTIONS.has(reflection)) fail("invalid-reflection", `${path}.reflection`, "Reflection must be none, x, or y");
+  if (parentFrame.handedness !== childFrame.handedness && reflection === "none") {
+    fail("handedness-mismatch", `${path}.reflection`, "A handedness change requires an explicit reflection");
+  }
+  return { translation: { x: translation.x, y: translation.y }, rotationRadians, scale, reflection };
+}
+
+function validateEndpoint(endpoint, instances, path) {
+  assertObject(endpoint, path);
+  assertId(endpoint.instanceId, `${path}.instanceId`);
+  assertId(endpoint.portId, `${path}.portId`);
+  const instance = instances.get(endpoint.instanceId);
+  if (!instance) fail("unresolved-instance", `${path}.instanceId`, `Child instance [${endpoint.instanceId}] does not exist`);
+  const port = instance.definition.ports.find(item => item.id === endpoint.portId);
+  if (!port) fail("unresolved-port", `${path}.portId`, `Port [${endpoint.portId}] does not exist on child [${endpoint.instanceId}]`);
+  return { instance, port };
+}
+
+function directionCompatible(source, target) {
+  return (source === "out" || source === "inout") &&
+    (target === "in" || target === "inout");
+}
+
 function validateDefinition(definition, definitions, path) {
   assertObject(definition, path);
   const component = { ...definition };
