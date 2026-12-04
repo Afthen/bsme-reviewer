@@ -7,7 +7,6 @@
  */
 
 const ID = value => typeof value === "string" && value.trim().length > 0;
-const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
 
 export class SpatialLayoutError extends TypeError {
   constructor(code, path, message) {
@@ -283,8 +282,8 @@ export function resolveSpatialLayout(projectionInput, {
 }
 
 /**
- * Physical geometry strategy: preserve every supplied physical rectangle
- * exactly. It is deliberately not a geometry solver or a constraint repairer.
+ * Physical geometry strategy: preserve every supplied domain geometry record
+ * and its projected bounds exactly. It is not a geometry solver or repairer.
  */
 export function createPhysicalPreservationStrategy() {
   return freeze({
@@ -336,7 +335,6 @@ export function createHierarchicalDagStrategy() {
       positive(gapX, "configuration.gapX");
       positive(gapY, "configuration.gapY");
       const nodes = [...projection.nodes].sort((a, b) => a.id.localeCompare(b.id));
-      const byId = new Map(nodes.map(node => [node.id, node]));
       const outgoing = new Map(nodes.map(node => [node.id, []]));
       const indegree = new Map(nodes.map(node => [node.id, 0]));
       for (let index = 0; index < (projection.edges ?? []).length; index++) {
@@ -346,25 +344,25 @@ export function createHierarchicalDagStrategy() {
         indegree.set(edge.to, indegree.get(edge.to) + 1);
       }
       for (const targets of outgoing.values()) targets.sort((a, b) => a.localeCompare(b));
-      const queue = nodes.filter(node => indegree.get(node.id) === 0).map(node => node.id);
+      const queue = [];
+      nodes.filter(node => indegree.get(node.id) === 0).forEach(node => heapPush(queue, node.id));
       const layer = new Map(nodes.map(node => [node.id, 0]));
       let visited = 0;
       while (queue.length) {
-        const current = queue.shift();
+        const current = heapPop(queue);
         visited++;
         for (const target of outgoing.get(current)) {
           layer.set(target, Math.max(layer.get(target), layer.get(current) + 1));
           indegree.set(target, indegree.get(target) - 1);
           if (indegree.get(target) === 0) {
-            queue.push(target);
-            queue.sort((a, b) => a.localeCompare(b));
+            heapPush(queue, target);
           }
         }
       }
       if (visited !== nodes.length) {
         fail("unsupported-cycle", "projection.edges", "The hierarchical DAG strategy does not arrange cyclic topology");
       }
-      const maxLayer = Math.max(0, ...layer.values());
+      const maxLayer = [...layer.values()].reduce((maximum, value) => Math.max(maximum, value), 0);
       const groups = Array.from({ length: maxLayer + 1 }, () => []);
       for (const node of nodes) groups[layer.get(node.id)].push(node);
       const layerWidths = groups.map(group => Math.max(0, ...group.map(node => {
@@ -410,6 +408,38 @@ export function createHierarchicalDagStrategy() {
       };
     }
   });
+}
+
+function heapPush(heap, value) {
+  heap.push(value);
+  let index = heap.length - 1;
+  while (index > 0) {
+    const parent = Math.floor((index - 1) / 2);
+    if (heap[parent].localeCompare(heap[index]) <= 0) break;
+    [heap[parent], heap[index]] = [heap[index], heap[parent]];
+    index = parent;
+  }
+}
+
+function heapPop(heap) {
+  if (!heap.length) return undefined;
+  const first = heap[0];
+  const last = heap.pop();
+  if (heap.length) {
+    heap[0] = last;
+    let index = 0;
+    while (true) {
+      const left = index * 2 + 1;
+      const right = left + 1;
+      let smallest = index;
+      if (left < heap.length && heap[left].localeCompare(heap[smallest]) < 0) smallest = left;
+      if (right < heap.length && heap[right].localeCompare(heap[smallest]) < 0) smallest = right;
+      if (smallest === index) break;
+      [heap[index], heap[smallest]] = [heap[smallest], heap[index]];
+      index = smallest;
+    }
+  }
+  return first;
 }
 
 function boundsOf(rectangles) {
