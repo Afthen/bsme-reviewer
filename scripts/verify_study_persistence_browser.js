@@ -175,6 +175,46 @@ try {
     if (!curriculumLeaves.oneTree || !curriculumLeaves.topicSelected || !curriculumLeaves.mcqSelected) {
       throw new Error("Generated topics and MCQ banks did not restore inside one selected curriculum tree: " + JSON.stringify(curriculumLeaves));
     }
+    const uiContract = await page.evaluate(() => {
+      const selector = document.getElementById("study-activity-selector");
+      const labels = [...(selector?.querySelectorAll(".study-mode-choice-label") || [])].map(label => ({
+        whiteSpace: getComputedStyle(label).whiteSpace,
+        height: label.clientHeight,
+        scrollHeight: label.scrollHeight,
+        lineHeight: Number.parseFloat(getComputedStyle(label).lineHeight) || 0
+      }));
+      const firstChip = selector?.querySelector(".study-mode-choice");
+      const selectorRect = selector?.getBoundingClientRect();
+      const chipRect = firstChip?.getBoundingClientRect();
+      const disclosure = document.querySelector("#weight-bars-el .topic-mastery-disclosure");
+      const customBankActions = [...document.querySelectorAll("button,[role=button]")].filter(element =>
+        /^(?:add|import)\\b.*(?:question|custom)\\s*bank/i.test(
+          (element.getAttribute("aria-label") || element.textContent || "").trim()
+        )
+      );
+      const fileInputIds = [...document.querySelectorAll('input[type="file"]')].map(input => input.id);
+      return {
+        labels,
+        paddingTop: Number.parseFloat(getComputedStyle(selector).paddingTop) || 0,
+        paddingLeft: Number.parseFloat(getComputedStyle(selector).paddingLeft) || 0,
+        chipInsetTop: selectorRect && chipRect ? chipRect.top - selectorRect.top : 0,
+        chipInsetLeft: selectorRect && chipRect ? chipRect.left - selectorRect.left : 0,
+        disclosureIconCount: disclosure?.querySelectorAll("svg.octicon").length ?? 0,
+        disclosureBefore: disclosure ? getComputedStyle(disclosure, "::before").content : "missing",
+        customBankActions: customBankActions.map(element => element.textContent.trim()),
+        fileInputIds,
+        masteryImportLabel: document.getElementById("btn-import")?.textContent.trim() || null
+      };
+    });
+    if (uiContract.labels.length !== 4 ||
+        uiContract.labels.some(label => label.whiteSpace !== "nowrap" || label.scrollHeight > label.height + 1) ||
+        uiContract.paddingTop < 12 || uiContract.paddingLeft < 12 ||
+        uiContract.chipInsetTop < 12 || uiContract.chipInsetLeft < 12 ||
+        uiContract.disclosureIconCount !== 1 || uiContract.disclosureBefore !== "none" ||
+        uiContract.customBankActions.length || uiContract.fileInputIds.some(id => id !== "mastery-file-input") ||
+        uiContract.masteryImportLabel !== "Import data") {
+      throw new Error("Study UI spacing, one-line labels, icon uniqueness, or question-bank import boundary failed: " + JSON.stringify(uiContract));
+    }
     const selected = await page.evaluate(() => ({
       problem: document.querySelector('#study-activity-selector [data-activity-type="problem"]')?.getAttribute("aria-checked"),
       mcq: document.querySelector('#study-activity-selector [data-activity-type="mcq"]')?.getAttribute("aria-checked"),
@@ -411,11 +451,17 @@ try {
     });
     const disabledOptions = await page.locator("#mcq-stage .mcq-option-btn:disabled").count();
     const totalOptions = await page.locator("#mcq-stage .mcq-option-btn").count();
+    const resumeState = await page.evaluate(() => ({
+      pausePressed: document.querySelector("#mcq-pause-btn")?.getAttribute("aria-pressed") || null,
+      pauseLabel: document.querySelector("#mcq-pause-btn")?.textContent.trim() || null,
+      stagePaused: document.querySelector("#mcq-stage")?.classList.contains("is-paused") ?? false
+    }));
     if (selectedAfter?.trim() !== selectedBefore?.trim() ||
-        disabledOptions !== totalOptions || errors.length) {
-      throw new Error(`MCQ answer checkpoint did not survive refresh: ${JSON.stringify({ selectedBefore, selectedAfter, disabledOptions, totalOptions, errors })}`);
+        disabledOptions !== totalOptions || resumeState.pausePressed !== "false" ||
+        resumeState.pauseLabel !== "Pause" || resumeState.stagePaused || errors.length) {
+      throw new Error(`MCQ answer checkpoint or automatic resume failed: ${JSON.stringify({ selectedBefore, selectedAfter, disabledOptions, totalOptions, resumeState, errors })}`);
     }
-    console.log(JSON.stringify({ check: "mcq-activity-refresh", selectedAnswer: selectedAfter?.trim() }));
+    console.log(JSON.stringify({ check: "mcq-activity-refresh", selectedAnswer: selectedAfter?.trim(), automaticallyResumed: true }));
     await context.close();
   }
 
