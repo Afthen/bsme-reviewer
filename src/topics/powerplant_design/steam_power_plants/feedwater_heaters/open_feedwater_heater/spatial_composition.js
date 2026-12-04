@@ -327,14 +327,17 @@ export function createOpenFeedwaterRecursiveSpatialView(system, { configuration 
   const projection = {
     schemaVersion: 1,
     id: "open-feedwater-heater-flow",
+    title: "Open feedwater heater",
+    description: "Feedwater and extraction steam enter one direct-contact mixer and leave as a mixed outlet.",
+    note: "Idealized steady adiabatic mixing; stream identity and balances are independent of layout.",
     validation: { status: "valid", validatorId: "powerplant.open-feedwater-heater.adiabatic-mixing", version: "1" },
     representation: { id: "process.direct-contact-feedwater-heater", semanticClass: "schematic-topology" },
-    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "process-layout" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "process-layout", yDirection: "down" },
     nodes: [
-      { id: "feedwater", size: { width: 100, height: 44 } },
-      { id: "extraction", size: { width: 100, height: 44 } },
-      { id: "mixer", size: { width: 110, height: 60 } },
-      { id: "outlet", size: { width: 96, height: 44 } }
+      { id: "feedwater", label: "Feedwater", size: { width: 100, height: 44 } },
+      { id: "extraction", label: "Extraction steam", size: { width: 100, height: 44 } },
+      { id: "mixer", label: "Mixer", size: { width: 110, height: 60 } },
+      { id: "outlet", label: "Mixed outlet", size: { width: 96, height: 44 } }
     ],
     edges: [
       { id: "feedwater-to-mixer", from: "feedwater", to: "mixer", directed: true },
