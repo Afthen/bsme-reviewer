@@ -51,4 +51,10 @@ const combustionVariables = {
   m_f: POWERPLANT_BASE_VARS.m_f,
   HV: POWERPLANT_BASE_VARS.HV,
   Q_f: POWERPLANT_BASE_VARS.Q_f
-});
+};
+
+ // Every field belongs to the same conservation-coupled scenario. Independent
+ // neatification can break the C-H-O-S balances even when each value is valid.
+export const COMBUSTION_VARS_DB = Object.freeze(Object.fromEntries(
+  Object.entries(combustionVariables).map(([key, meta]) => [key, Object.freeze({ ...meta, snap: false })])
+));
