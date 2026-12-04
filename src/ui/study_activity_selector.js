@@ -1,3 +1,5 @@
+import { createOcticon } from "./octicons.js";
+
 const ACTIVITY_OPTIONS = Object.freeze([
   { id: "problem", label: "Problem generation" },
   { id: "mcq", label: "MCQ review" },
@@ -46,7 +48,9 @@ export function renderStudyActivitySelector(root, {
   };
 
   for (const item of ACTIVITY_OPTIONS) {
-    const button = make("button", "study-topic-tag", item.label);
+    const button = make("button", "study-topic-tag");
+    const label = make("span", "study-topic-tag-label", item.label);
+    button.append(label, createOcticon("check", { className: "study-topic-tag-check" }));
     button.type = "button";
     button.dataset.activityType = item.id;
     button.setAttribute("aria-pressed", String(selected.has(item.id)));
