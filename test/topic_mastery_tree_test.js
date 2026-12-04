@@ -650,3 +650,18 @@ test("independent curriculum registries cannot collide with each other or catego
   assert.deepEqual(subject.topicIds.sort(), ["Shared", "nested"]);
   assert.deepEqual(subject.mcqIds, ["Shared"]);
 });
+
+
+test("taxonomy projection IDs encode path segments without delimiter ambiguity", () => {
+  const tree = buildTopicMasteryTree([
+    { id: "left", title: "Left", subject: "Engineering", categoryPath: ["A/B", "C"] },
+    { id: "right", title: "Right", subject: "Engineering", categoryPath: ["A", "B/C"] }
+  ], [
+    { id: "left", equations: [] },
+    { id: "right", equations: [] }
+  ]);
+  const subject = tree.find(node => node.label === "Engineering");
+  assert.equal(subject.children.length, 2);
+  const nested = subject.children.map(node => node.children[0]);
+  assert.notEqual(nested[0].id, nested[1].id);
+});
