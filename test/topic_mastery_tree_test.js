@@ -55,6 +55,8 @@ class MockElement {
     }
   }
   get innerHTML() { return this._innerHTML; }
+  get parentElement() { return this.parentNode; }
+  focus() { this.focused = true; }
   setAttribute(name, value) { this.attributes[name] = String(value); }
   getAttribute(name) { return this.attributes[name] ?? null; }
   appendChild(child) {
@@ -131,7 +133,10 @@ function disclosureFor(node) {
 }
 
 function directTreeNodes(parent) {
-  return parent.children.filter(child => child.classList.contains("topic-mastery-node"));
+  const treeRoot = parent.classList?.contains("topic-mastery-tree")
+    ? parent
+    : parent.children.find(child => child.classList.contains("topic-mastery-tree")) || parent;
+  return treeRoot.children.filter(child => child.classList.contains("topic-mastery-node"));
 }
 
 function childTreeNodes(node) {
@@ -217,6 +222,33 @@ test("Manifest owns the recursive folders; relation metadata only creates formul
 
   assert.equal(air.children[0].topicId, "air_properties");
   assert.equal(air.children[0].children.length, 0);
+});
+
+test("Primer TreeView exposes checked hierarchy semantics and supports arrow-key navigation", () => {
+  withMockDocument(() => {
+    const host = new MockElement();
+    renderTopicMasteryTree(host, { manifest, topics, selectedTopicIds: ["keys_shaft_keys"] });
+    const treeRoot = host.children.find(child => child.classList.contains("topic-mastery-tree"));
+    assert.ok(treeRoot);
+    assert.equal(treeRoot.getAttribute("role"), "tree");
+    const machine = findNode(host, "subject", "Machine Design");
+    assert.equal(machine.getAttribute("role"), "treeitem");
+    assert.equal(machine.getAttribute("aria-level"), "1");
+    assert.equal(machine.getAttribute("aria-expanded"), "false");
+    assert.equal(machine.getAttribute("aria-checked"), "true");
+
+    let prevented = false;
+    treeRoot.listeners.keydown[0]({
+      target: machine,
+      key: "ArrowRight",
+      preventDefault() { prevented = true; }
+    });
+    assert.equal(prevented, true);
+    const expandedMachine = findNode(host, "subject", "Machine Design");
+    assert.equal(expandedMachine.getAttribute("aria-expanded"), "true");
+    const firstChild = childTreeNodes(expandedMachine)[0];
+    assert.ok(firstChild.focused, "Right Arrow expands and focuses the first child");
+  });
 });
 
 test("Unified tree renders evidence-weighted percentages at every taxonomy level", () => {
