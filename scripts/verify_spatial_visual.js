@@ -146,7 +146,7 @@ try{
       {name:"spur-gears",topicId:"spur_gears",viewKind:"projection-layout",viewId:"spur-gear-pitch-projection"},
       {name:"bevel-gears",topicId:"bevel_gears",viewKind:"legacy-model",viewId:"straight-bevel-gear-pitch-cones"},
       {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",viewKind:"projection-layout",viewId:"thick-cylinder-radial-section"},
-      {name:"boiler",topicId:"powerplant_design_boiler",viewKind:"projection-layout",viewId:"boiler-process-flow"},
+      {name:"boiler",topicId:"powerplant_design_boiler",viewKind:"projection-layout",viewId:"boiler-process-flow-projection"},
       {name:"brayton",topicId:"powerplant_design_brayton_ideal",viewKind:"legacy-model",viewId:"brayton-gas-turbine-process"},
       {name:"actual-brayton",topicId:"powerplant_design_actual_brayton",viewKind:"legacy-model",viewId:"brayton-gas-turbine-process"},
       {name:"diesel-cycle",topicId:"powerplant_design_diesel_cycle",viewKind:"legacy-model",viewId:"diesel-cycle-tv-diagram"},
