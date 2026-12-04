@@ -3,9 +3,14 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { generateProblem } from "../src/core/problem_gen.js";
 import { STUDY_PROBLEM_SESSION_STORAGE_KEY, saveProblemSession } from "../src/core/problem_session.js";
-import { loadTopic } from "../src/topics/index.js";
-import { loadMcqSet } from "../src/mcq/index.js";
 import { DEFAULT_QUADRATURE_METHOD } from "../src/core/numerical_quadrature.js";
+
+// Generate both registries before importing their generated modules.
+await import("../scripts/gen_registry.js");
+const [{ loadTopic }, { loadMcqSet }] = await Promise.all([
+  import("../src/topics/index.js"),
+  import("../src/mcq/index.js")
+]);
 
 const port=4178,base=`http://127.0.0.1:${port}`;
 
