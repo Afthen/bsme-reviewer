@@ -386,16 +386,12 @@ input[type="range"] { accent-color: var(--ios-blue); }
   height: 18px;
   accent-color: var(--ios-blue);
 }
-#topic-dropdown-menu .topic-menu-footer {
-  background: var(--ios-grouped-secondary);
-  border-top-color: var(--ios-separator);
-}
 
 /* Grouped cards and content surfaces across all learning engines. */
 .article-container { max-width: 860px; gap: 22px; }
 .problem-header, .solution-section, .mcq-setup-card, .mcq-summary-card,
 .mcq-container, .equation-selection-scope, .equation-selection-candidate,
-.equation-selection-step, .study-session-bar, .study-session-setup,
+.equation-selection-step, .study-session-bar,
 .study-preset-card, .unit-conversion-prompt, .unit-conversion-solution,
 .carousel-card, .uc-card, .topic-reference-panel, .topic-mastery-footer,
 .mastery-dialog-content, .selection-prompt, .study-home-prompt {
@@ -408,7 +404,7 @@ input[type="range"] { accent-color: var(--ios-blue); }
   padding: clamp(17px, 3vw, 26px);
   gap: 15px;
 }
-.problem-header h2, .study-setup-title, .mcq-setup-title,
+.problem-header h2, .study-launcher-title, .mcq-setup-title,
 .mcq-summary-title, .activity-title {
   color: var(--ios-label);
   font-size: clamp(22px, 3vw, 28px);
@@ -1018,48 +1014,96 @@ dialog {
 }
 .study-topic-tag-action:hover { background: var(--ios-fill-tertiary); }
 
-/* The existing session configuration is presented as a native grouped form. */
-#study-session-setup {
-  padding: 13px;
+
+/* Direct activity launcher: grouped iOS list rows, not a session-builder card. */
+.study-launcher {
+  width: min(100%, 860px);
+  margin: 0 auto;
+  padding: clamp(8px, 2vw, 20px) 0 40px;
+}
+.study-launcher-header {
+  display: block;
+  margin: 0 0 22px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+}
+.study-launcher-title {
+  margin: 0 0 5px;
+  color: var(--ios-label);
+  font-size: clamp(30px, 4vw, 34px);
+  font-weight: 720;
+  letter-spacing: -.8px;
+  line-height: 1.12;
+}
+.study-launcher-description {
+  margin: 0;
+  color: var(--ios-secondary-label);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.study-launcher-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.study-launcher-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
   border: 1px solid var(--ios-separator);
   border-radius: 13px;
   background: var(--ios-surface);
 }
-#study-session-setup .study-setup-header {
-  padding: 0 0 11px;
-  border: 0;
-  border-bottom: 1px solid var(--ios-separator);
-  background: transparent;
-}
-#study-session-setup .study-setup-title {
+.study-launcher-item-title {
+  margin: 0 0 4px;
   color: var(--ios-label);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 17px;
+  font-weight: 600;
   letter-spacing: -.2px;
 }
-#study-session-setup .study-setup-description {
-  color: var(--ios-secondary-label);
-  font-size: 12px;
-}
-#study-session-setup .study-session-options h4 {
-  color: var(--ios-secondary-label);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-#study-session-setup .study-rounds-label {
-  gap: 6px;
+.study-launcher-item-detail {
+  margin: 0;
   color: var(--ios-secondary-label);
   font-size: 13px;
+  line-height: 1.4;
 }
-#study-session-setup .study-scope-summary {
+.study-launcher-start {
+  min-width: 74px;
+  min-height: 36px;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--mastery-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+  transition: filter 120ms ease, transform 120ms ease;
+}
+.study-launcher-start:active:not(:disabled) { transform: scale(.96); }
+.study-launcher-start:disabled {
+  background: var(--ios-fill);
+  color: var(--ios-tertiary-label);
+}
+.study-launcher-requirement, .study-launcher-empty {
+  grid-column: 1 / -1;
+  margin: 0;
   color: var(--ios-secondary-label);
   font-size: 12px;
 }
-#study-session-setup .study-start {
-  min-height: 44px;
-  border-radius: 11px;
+.study-launcher-empty {
+  padding: 18px 16px;
+  border: 1px solid var(--ios-separator);
+  border-radius: 13px;
+  background: var(--ios-surface);
+}
+@media (max-width: 600px) {
+  .study-launcher { padding-top: 4px; }
+  .study-launcher-item { padding: 14px; }
+  .study-launcher-item-title { font-size: 16px; }
+  .study-launcher-start { min-width: 68px; }
 }
 
 /* MCQ, equation-identification, and conversion surfaces share the same card language. */
@@ -1103,9 +1147,4 @@ dialog {
   position: relative;
   z-index: 1;
   flex: none;
-}
-#study-session-setup {
-  position: relative;
-  z-index: 0;
-  flex: 0 0 auto;
 }
