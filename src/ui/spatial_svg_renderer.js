@@ -135,7 +135,7 @@ export function createSpatialSvgRenderPlan(input) {
   const maxX = normalized.maxX + margin;
   const minY = normalized.minY - margin;
   const maxY = normalized.maxY + margin;
-  const viewBox = {
+  let viewBox = {
     x: minX,
     y: yDirection === "up" ? -maxY : minY,
     width: maxX - minX,
@@ -285,6 +285,46 @@ export function createSpatialSvgRenderPlan(input) {
     }
   }
 
+  // Layout bounds enclose semantic nodes, but annotations and routed edges
+  // are presentation geometry and may intentionally extend beyond them.
+  // Expand the terminal viewport to include every rendered item instead of
+  // clipping a valid dimension/leader or reporting it as an unusable view.
+  let contentMinX = Infinity, contentMaxX = -Infinity;
+  let contentMinY = Infinity, contentMaxY = -Infinity;
+  const includePoint = point => {
+    contentMinX = Math.min(contentMinX, point.x);
+    contentMaxX = Math.max(contentMaxX, point.x);
+    contentMinY = Math.min(contentMinY, point.y);
+    contentMaxY = Math.max(contentMaxY, point.y);
+  };
+  for (const edge of edges) for (const point of edge.points) includePoint(point);
+  for (const annotation of annotations) {
+    if (annotation.kind === "leader") {
+      includePoint(annotation.from);
+      includePoint(annotation.to);
+    } else if (annotation.kind === "dimension") {
+      includePoint(annotation.a);
+      includePoint(annotation.b);
+      includePoint(annotation.da);
+      includePoint(annotation.db);
+    }
+  }
+  for (const label of labels) {
+    const rect = rectForLabel(label);
+    contentMinX = Math.min(contentMinX, rect.left);
+    contentMaxX = Math.max(contentMaxX, rect.right);
+    contentMinY = Math.min(contentMinY, rect.top);
+    contentMaxY = Math.max(contentMaxY, rect.bottom);
+  }
+  if (Number.isFinite(contentMinX)) {
+    const contentPadding = span * 0.02;
+    const left = Math.min(viewBox.x, contentMinX - contentPadding);
+    const top = Math.min(viewBox.y, contentMinY - contentPadding);
+    const right = Math.max(viewBox.x + viewBox.width, contentMaxX + contentPadding);
+    const bottom = Math.max(viewBox.y + viewBox.height, contentMaxY + contentPadding);
+    viewBox = { x: left, y: top, width: right - left, height: bottom - top };
+  }
+
   for (let index = 0; index < labels.length; index++) {
     const rect = rectForLabel(labels[index]);
     for (let other = 0; other < index; other++) {
@@ -297,7 +337,7 @@ export function createSpatialSvgRenderPlan(input) {
         });
       }
     }
-    const inBounds = rect.left >= minX && rect.right <= maxX &&
+    const inBounds = rect.left >= viewBox.x && rect.right <= viewBox.x + viewBox.width &&
       rect.top >= viewBox.y && rect.bottom <= viewBox.y + viewBox.height;
     if (!inBounds) diagnostics.push({ code: "label-outside-view", path: labels[index].id, severity: "warning" });
   }
