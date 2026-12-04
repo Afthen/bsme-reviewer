@@ -21,7 +21,7 @@ The current interface target is a close reproduction of Apple's iOS visual and i
 
 ## Controls and interaction
 
-- Study Modes are independent multi-select settings switches, not tabs. Use iOS switch geometry and update the selected state immediately.
+- Study Modes are independent multi-select choices, not tabs. Present them as the compact grouped selectable rows shown in the user reference, with an immediate selected state and trailing checkmark. Do not replace this pattern with a switch control or a separate session-builder panel.
 - Curriculum selection uses iOS list checkmarks, disclosure controls, and indeterminate parent state. Topic and MCQ leaves share one hierarchy while retaining their typed identity.
 - Use native iOS segmented-control proportions, picker rows, text fields, sliders, buttons, and touch feedback where those controls are appropriate.
 - Primary actions use the shared accent. Destructive actions use the semantic destructive color, not the shared accent.
@@ -38,7 +38,7 @@ The current interface target is a close reproduction of Apple's iOS visual and i
 
 ## Component coverage
 
-The shared layer applies to navigation, sidebar and curriculum hierarchy, Study Mode switches, mastery rows, problem and solution surfaces, MCQ setup and question states, equation identification, unit conversion, reference tables, carousels, tooltips, dialogs, import/export feedback, and direct activity launch surfaces.
+The shared layer applies to navigation, sidebar and curriculum hierarchy, Study Mode selection rows, mastery rows, problem and solution surfaces, MCQ setup and question states, equation identification, unit conversion, reference tables, carousels, tooltips, dialogs, import/export feedback, and direct activity launch surfaces.
 
 ## Verification and boundaries
 
