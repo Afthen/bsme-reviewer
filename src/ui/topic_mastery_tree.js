@@ -282,6 +282,9 @@ export function renderTopicMasteryTree(container, options = {}) {
     const wrapper = document.createElement("div");
     wrapper.className = `topic-mastery-node topic-mastery-${node.type}`;
     wrapper.dataset.nodeId = node.id;
+    wrapper.dataset.nodeType = node.type;
+    if (node.topicId) wrapper.dataset.topicId = node.topicId;
+    if (node.mcqId) wrapper.dataset.mcqId = node.mcqId;
 
     const row = document.createElement("div");
     row.className = "topic-mastery-row";
