@@ -1473,3 +1473,51 @@ dialog::backdrop {
 .study-session-bar { border-radius: 6px; }
 .study-launcher-list { border-radius: 6px; }
 .study-launcher-item { border-radius: 0; }
+
+/* Primer tables, badges, code surfaces, and modal overlays. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  color: var(--fgColor-default);
+  font-size: 13px;
+}
+th, td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--borderColor-muted);
+  text-align: left;
+  vertical-align: middle;
+}
+th {
+  background: var(--bgColor-muted);
+  color: var(--fgColor-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+tbody tr:hover td { background: var(--bgColor-muted); }
+code {
+  padding: 2px 4px;
+  border: 1px solid var(--borderColor-muted);
+  border-radius: 4px;
+  background: var(--bgColor-muted);
+  color: var(--fgColor-default);
+  font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+  font-size: .9em;
+}
+pre {
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px;
+  background: var(--bgColor-inset);
+  color: var(--fgColor-default);
+}
+.badge, .status-badge, .topic-mastery-percentage, .mcq-count-pill {
+  border-radius: var(--primer-radius-full);
+  font-size: 12px;
+  font-weight: 500;
+}
+#view-carousel, .modal-overlay {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
