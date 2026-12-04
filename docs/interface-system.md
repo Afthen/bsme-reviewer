@@ -6,7 +6,7 @@ The current interface target is a close reproduction of Apple's iOS visual and i
 
 ## Navigation and layout
 
-- Use an iOS navigation bar with a compact title, translucent material, and a subtle separator. Keep the primary navigation hierarchy shallow.
+- Use an iOS navigation bar with a compact title, translucent material, and a subtle separator. Keep the primary navigation hierarchy shallow. Toolbar utilities use compact icon-only controls with accessible names rather than web-style text pills.
 - On desktop and tablet, adapt the iPad split-view model: a persistent navigation/sidebar column and a content detail area.
 - On iPhone-width layouts, present the sidebar as a full-screen navigation surface with safe-area insets, its own title row, and an explicit close action. Do not use a narrow desktop drawer floating over the phone.
 - Respect `env(safe-area-inset-*)` and dynamic viewport height. Keep the main content scrollable without creating horizontal page overflow.
