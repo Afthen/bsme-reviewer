@@ -1165,7 +1165,7 @@ dialog {
   font-size: 12px;
   font-weight: 600;
 }
-.study-modes-action:hover { color: var(--fgColor-accent); text-decoration: underline; }
+.study-modes-action:hover { color: var(--fgColor-default); background: var(--bgColor-accent-muted); text-decoration: underline; }
 
 /* The Study landing page follows a GitHub PageHeader + ActionList layout. */
 .study-launcher { width: 100%; max-width: 1000px; margin: 0 auto; }
@@ -1625,7 +1625,7 @@ button[data-octicon] > .octicon { margin-right: 6px; }
 .primer-navlist-item.is-selected,
 .primer-navlist-item[aria-current="page"] {
   background: var(--bgColor-accent-muted);
-  color: var(--fgColor-accent);
+  color: var(--fgColor-default);
   font-weight: 600;
 }
 .primer-navlist-item > .octicon { width: 16px; height: 16px; color: currentColor; }
