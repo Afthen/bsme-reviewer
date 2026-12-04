@@ -14,6 +14,7 @@ import {
 } from "../src/mcq/engine.js";
 import { readMcqMasteryStore, writeMcqMasteryStore } from "../src/mastery/storage.js";
 import { parseZipArchive } from "../src/mcq/zip_reader.js";
+import { MATH_DELIMITERS, typesetMath } from "../src/ui/math_typesetting.js";
 
 function buildTestZip(entries) {
   const localParts = [];
@@ -63,6 +64,22 @@ function buildTestZip(entries) {
 }
 
 export async function runMcqTests() {
+  {
+    const element = {};
+    let received = null;
+    assert.equal(typesetMath(null, () => {}), false);
+    assert.equal(typesetMath(element, (target, options) => { received = { target, options }; }), true);
+    assert.equal(received.target, element);
+    assert.deepEqual(received.options.delimiters, [
+      { left: "$", right: "$", display: true },
+      { left: "\\[", right: "\\]", display: true },
+      { left: "\\(", right: "\\)", display: false },
+      { left: "$", right: "$", display: false }
+    ]);
+    assert.equal(received.options.throwOnError, false);
+    assert.ok(MATH_DELIMITERS[0].left.length > MATH_DELIMITERS[3].left.length,
+      "Display delimiters must precede inline prefixes");
+  }
   for (const meta of MCQ_MANIFEST) {
     const setObj = await loadMcqSet(meta.id);
     assert.ok(setObj && Array.isArray(setObj.questions), `Set ${meta.id} failed to load`);
