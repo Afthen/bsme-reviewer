@@ -70,7 +70,7 @@ export function deriveSpurGearPitchOracle(system) {
   if (!close(centerDistance, r1 + r2)) {
     throw new RangeError("External pitch mesh requires center distance equal to the sum of pitch radii.");
   }
-  return Object.freeze({ d1, d2, r1, r2, centerDistance, unit: "mm" });
+  return Object.freeze({ T1, T2, d1, d2, r1, r2, centerDistance, unit: "mm" });
 }
 
 function gearDefinition() {
@@ -150,24 +150,43 @@ function gearPairDefinition(oracle) {
 }
 
 /** Domain-specific guard: physical gear components may translate/rotate but never scale. */
-export function validateSpurGearComposition(input) {
+export function validateSpurGearComposition(input, oracle) {
   validateSpatialComposition(input);
-  const assembly = input.definitions.find(definition => definition.id === "gear-pair");
-  if (!assembly || assembly.instances.length !== 2) {
-    throw new TypeError("A spur-gear pitch mesh requires exactly two gear instances.");
+  if (!oracle || !Number.isFinite(oracle.centerDistance)) {
+    throw new TypeError("The independent gear-pitch oracle is required to validate physical composition.");
   }
-  const ids = new Set(assembly.instances.map(instance => instance.id));
-  if (!ids.has("pinion") || !ids.has("gear")) throw new TypeError("The gear pair requires pinion and gear instances.");
-  for (const instance of assembly.instances) {
+  const assembly = input.definitions.find(definition => definition.id === "gear-pair");
+  if (!assembly || assembly.domain?.representation !== "physical-geometry" || assembly.frame?.unit !== "mm" ||
+      assembly.instances.length !== 2) {
+    throw new TypeError("A physical spur-gear pitch mesh requires one mm-frame assembly and exactly two gear instances.");
+  }
+  const instances = new Map(assembly.instances.map(instance => [instance.id, instance]));
+  for (const [instanceId, toothCount, pitchDiameter, x] of [
+    ["pinion", oracle.T1, oracle.d1, 0],
+    ["gear", oracle.T2, oracle.d2, oracle.centerDistance]
+  ]) {
+    const instance = instances.get(instanceId);
+    if (!instance || instance.definitionId !== "gear") throw new TypeError(`Missing reusable gear instance [${instanceId}].`);
+    const parameters = instance.parameters ?? {};
+    if (parameters.toothCount?.literal !== toothCount ||
+        parameters.pitchDiameter?.literal?.unit !== "mm" ||
+        !close(parameters.pitchDiameter?.literal?.value, pitchDiameter)) {
+      throw new RangeError(`Gear instance [${instanceId}] does not carry its independently derived parameters.`);
+    }
     const transform = instance.transform ?? {};
-    if ((transform.scale ?? 1) !== 1 || (transform.reflection ?? "none") !== "none") {
-      throw new RangeError("Physical gear instances require unit scale and no reflection.");
+    const translation = transform.translation ?? { x: 0, y: 0, unit: "mm" };
+    if ((transform.scale ?? 1) !== 1 || (transform.reflection ?? "none") !== "none" ||
+        (transform.rotationRadians ?? 0) !== 0 || translation.unit !== "mm" ||
+        !close(translation.x, x) || !close(translation.y, 0)) {
+      throw new RangeError(`Physical gear instance [${instanceId}] violates the rigid pitch-mesh placement contract.`);
     }
   }
   if (assembly.connections.length !== 1 ||
       assembly.connections[0].from.instanceId !== "pinion" ||
-      assembly.connections[0].to.instanceId !== "gear") {
-    throw new TypeError("The gear pair requires one explicit pinion-to-gear mesh connection.");
+      assembly.connections[0].from.portId !== "mesh" ||
+      assembly.connections[0].to.instanceId !== "gear" ||
+      assembly.connections[0].to.portId !== "mesh") {
+    throw new TypeError("The gear pair requires one explicit pinion-to-gear mesh-port connection.");
   }
   return true;
 }
@@ -186,10 +205,10 @@ export function createSpurGearRecursiveSpatialView(system) {
   const composition = createSpatialComposition({
     schemaVersion: 1,
     id: "spur-gear-pitch-mesh",
-    definitions: [gearDefinition(), gearPairDefinition({ ...oracle, T1: system.T_1, T2: system.T_2 })],
+    definitions: [gearDefinition(), gearPairDefinition(oracle)],
     root: { id: "root", definitionId: "gear-pair", parameters: {} }
   });
-  validateSpurGearComposition(composition);
+  validateSpurGearComposition(composition, oracle);
   const resolvedComposition = resolveSpatialComposition(composition);
   const pinion = resolvedComposition.instances.find(instance => instance.path.join("/") === "root/pinion");
   const gear = resolvedComposition.instances.find(instance => instance.path.join("/") === "root/gear");
