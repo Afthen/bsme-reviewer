@@ -256,10 +256,27 @@ export async function runMcqTests() {
   if (sourcePdfs.every(file => fs.existsSync(file))) {
     const extracted = [];
     for (const file of sourcePdfs) {
-      const result = spawnSync("pdftotext", ["-layout", file, "-"], {
+      let result = spawnSync("pdftotext", ["-layout", file, "-"], {
         encoding: "utf8",
         maxBuffer: 100 * 1024 * 1024
       });
+      if (result.error?.code === "ENOENT") {
+        const aptUpdate = spawnSync("sudo", ["apt-get", "update", "-qq"], {
+          encoding: "utf8", maxBuffer: 20 * 1024 * 1024, timeout: 600000
+        });
+        if (aptUpdate.error || aptUpdate.status !== 0) {
+          throw new Error(`Could not provision Poppler for PDF extraction: ${aptUpdate.error?.message || aptUpdate.stderr || aptUpdate.status}`);
+        }
+        const aptInstall = spawnSync("sudo", ["apt-get", "install", "-y", "poppler-utils"], {
+          encoding: "utf8", maxBuffer: 20 * 1024 * 1024, timeout: 600000
+        });
+        if (aptInstall.error || aptInstall.status !== 0) {
+          throw new Error(`Could not install Poppler for PDF extraction: ${aptInstall.error?.message || aptInstall.stderr || aptInstall.status}`);
+        }
+        result = spawnSync("pdftotext", ["-layout", file, "-"], {
+          encoding: "utf8", maxBuffer: 100 * 1024 * 1024
+        });
+      }
       if (result.error || result.status !== 0) {
         throw new Error(`PDF extraction failed for ${file}: ${result.error?.message || result.stderr || result.status}`);
       }
