@@ -4,6 +4,7 @@ import { defineRelation, systemUnitVariants } from "../src/core/relation_builder
 import { buildSolutionDerivationLayers } from "../src/core/solution_derivation.js";
 import { buildAlignedDerivationWithAnalysis } from "../src/core/derivation.js";
 import { projectLearnerKnowledge } from "../src/core/learner_knowledge.js";
+import { idealBraytonTopic } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js";
 
 const dimensionless = {
   a: { name: "A", symbol: "a", unit: "dimless", dimension: "Dimensionless" },
@@ -197,4 +198,28 @@ test("steps without direct authored substitutions use the legacy derivation path
     step: { targetVar: "z", baseFormula: "z = x + y", canonicalTex: "z=x+y" },
     equations: [], varsDb: {}, system: { sys: "SI" }
   }), null);
+});
+
+
+test("the canonical Brayton net-work derivation expands turbine and compressor work", () => {
+  const system = idealBraytonTopic.createSystem({ sys: "SI" });
+  const target = idealBraytonTopic.equations.find(equation => equation.id === "eq_brayton_ideal_wnet");
+  assert.ok(target, "canonical net-work equation must exist");
+
+  const layers = buildSolutionDerivationLayers({
+    step: { ...target, targetVar: "w_net", eqId: target.id, expectedVal: system.w_net },
+    equations: idealBraytonTopic.equations,
+    relations: idealBraytonTopic.equations,
+    system,
+    varsDb: idealBraytonTopic.varsDb
+  });
+
+  assert.ok(layers, "authored Brayton derivation graph should compose");
+  assert.equal(layers.principleTex, target.canonicalTex);
+  assert.match(layers.applicationFormula, /c_p/);
+  assert.match(layers.applicationFormula, /T_3/);
+  assert.match(layers.applicationFormula, /T_4/);
+  assert.match(layers.applicationFormula, /T_2/);
+  assert.match(layers.applicationFormula, /T_1/);
+  assert.doesNotMatch(layers.applicationFormula, /w_t|w_c/);
 });

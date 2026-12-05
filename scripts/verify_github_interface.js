@@ -57,7 +57,7 @@ async function closeSidebar(page) {
   await page.waitForTimeout(250);
 }
 
-async function createPage(viewport, theme = "light", activityTypes = []) {
+async function createPage(viewport, theme = "light", activityTypes = [], selectedTopicId = topicId, randomSeed = null) {
   const context = await browser.newContext({
     viewport: viewport.isMobile ? { width: 390, height: 844 } : { width: 1440, height: 960 },
     ...(viewport.isMobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {})
@@ -65,13 +65,20 @@ async function createPage(viewport, theme = "light", activityTypes = []) {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.stack || error.message));
-  await page.addInitScript(({ topic, bank, themeMode, activityTypes }) => {
+  await page.addInitScript(({ topic, bank, themeMode, activityTypes, randomSeed }) => {
     localStorage.clear();
     localStorage.setItem("bsme.selectedTopicIds", JSON.stringify([topic]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
     localStorage.setItem("bsme.themeMode", themeMode);
     localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(activityTypes));
-  }, { topic: topicId, bank: mcqBankId, themeMode: theme, activityTypes });
+    if (Number.isSafeInteger(randomSeed)) {
+      let state = randomSeed >>> 0;
+      Math.random = () => {
+        state = (state * 1664525 + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+    }
+  }, { topic: selectedTopicId, bank: mcqBankId, themeMode: theme, activityTypes, randomSeed });
   await page.goto(url, { waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
   await openSidebar(page);
@@ -258,6 +265,73 @@ async function capture(viewport, scenario, theme = "light") {
   }
 }
 
+
+async function verifyPrincipleApplicationInstance(viewport) {
+  const { context, page, errors } = await createPage(
+    viewport, "light", [], "powerplant_design_brayton_ideal", 0x5eed250
+  );
+  try {
+    await closeSidebar(page);
+    await page.waitForFunction(() =>
+      Boolean(document.querySelector("#p-title")?.textContent.trim()) &&
+      Boolean(document.querySelector("#p-solution-flow .solution-item")),
+    null, { timeout: 60000 });
+
+    let rendered = [];
+    let attempts = 0;
+    for (; attempts < 60; attempts++) {
+      rendered = await page.evaluate(() => [...document.querySelectorAll(".solution-derivation-layers")].map(section => {
+        const layers = [...section.querySelectorAll(".solution-derivation-layer")];
+        const instanceLabel = section.parentElement?.querySelector(".solution-derivation-instance-label");
+        return {
+          labels: layers.map(layer => layer.querySelector(".solution-derivation-layer-label")?.textContent.trim()),
+          equations: layers.map(layer => layer.querySelector(".solution-derivation-layer-equation")?.textContent.trim()),
+          renderedMath: section.querySelectorAll(".katex").length,
+          instanceLabel: instanceLabel?.textContent.trim() || null,
+          instanceMath: section.parentElement?.querySelector(".solution-math-display")?.textContent.trim() || ""
+        };
+      }));
+      if (rendered.length > 0) break;
+      const next = page.locator("#btn-generate-next");
+      if (await next.count() === 0 || await next.isDisabled()) break;
+      await next.click();
+      await page.waitForFunction(
+        () => Boolean(document.querySelector("#p-solution-flow .solution-item")),
+        null,
+        { timeout: 10000 }
+      );
+    }
+
+    if (rendered.length === 0) {
+      throw new Error("No eligible Brayton derivation produced Principle/Application/Instance layers after deterministic generation attempts.");
+    }
+    const sample = rendered[0];
+    if (sample.labels.join("|") !== "Principle|Application" ||
+        !sample.equations[0] || !sample.equations[1] ||
+        sample.equations[0] === sample.equations[1] ||
+        sample.renderedMath < 2 ||
+        sample.instanceLabel !== "Instance" ||
+        !sample.instanceMath) {
+      throw new Error("Principle/Application/Instance browser output is incomplete: " + JSON.stringify(sample));
+    }
+    if (errors.length) throw new Error("Derivation layer browser errors: " + errors.join("; "));
+
+    fs.mkdirSync("github-interface-artifacts", { recursive: true });
+    await page.screenshot({
+      path: "github-interface-artifacts/derivation-layers-" + viewport.name + ".png",
+      fullPage: true
+    });
+    console.log(JSON.stringify({
+      check: "principle-application-instance",
+      viewport: viewport.name,
+      generationAttempts: attempts + 1,
+      ...sample
+    }));
+  } finally {
+    await context.close();
+  }
+}
+
 try {
   await waitForServer();
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
@@ -269,8 +343,9 @@ try {
       await capture(viewport, scenario, "light");
     }
     await capture(viewport, "problem", "dark");
+    await verifyPrincipleApplicationInstance(viewport);
   }
-  console.log("GitHub Primer desktop/mobile browser checks passed.");
+  console.log("GitHub Primer and Principle/Application/Instance desktop/mobile browser checks passed.");
 } finally {
   await browser?.close();
   server.kill("SIGTERM");
