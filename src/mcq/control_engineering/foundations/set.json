@@ -1746,7 +1746,7 @@
       "options": [
         "Laplace transform",
         "Fourier series only",
-        "Z-transform only",
+        "z-transform only",
         "Discrete cosine transform"
       ],
       "answer": "Laplace transform",
@@ -1793,7 +1793,7 @@
         "L{f(t)} or F(s)",
         "F(t) or L{s}",
         "G(s)H(s) only",
-        "X(t) or y(t)"
+        "x(t) or y(t)"
       ],
       "answer": "L{f(t)} or F(s)",
       "explanation": "Both notations are valid.",
