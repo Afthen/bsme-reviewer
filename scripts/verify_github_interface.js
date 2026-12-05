@@ -286,7 +286,8 @@ async function verifyControlEngineeringDiagramPresentation(viewport) {
         if (!response.ok) throw new Error("Could not load the recursive block-diagram model");
         return response.json();
       });
-      const { renderMcqQuestionMedia } = await import("/src/ui/mcq_question_media.js");
+      const mediaModuleUrl = new URL("/src/ui/mcq_question_media.js", window.location.origin);
+      const { renderMcqQuestionMedia } = await import(mediaModuleUrl.href);
       const previousStage = document.getElementById("mcq-stage");
       if (previousStage) previousStage.id = "mcq-stage-original";
       const harness = document.createElement("main");
