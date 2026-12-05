@@ -73,6 +73,16 @@ class FakeElement {
   }
 }
 
+function findById(root, id) {
+  const pending = [root];
+  while (pending.length) {
+    const element = pending.shift();
+    if (element.id === id) return element;
+    pending.push(...element.children);
+  }
+  return null;
+}
+
 function makeBank(id, questionId) {
   return {
     id,
@@ -163,7 +173,7 @@ test("launcher Test pools all selected banks and keeps a zero timer disabled", t
   assert.equal(snapshot.sessionItems.length, 2);
   assert.deepEqual(new Set(snapshot.sessionItems.map(item => item.setId)), new Set(["bank-a", "bank-b"]));
   assert.equal(root.children.length > 0, true);
-  assert.equal(root.children[0].children[1].children.some(child => child.id === "mcq-timer-pill"), false);
+  assert.equal(findById(root, "mcq-timer-pill"), null);
 });
 
 test("Test total-timer expiry submits once and transitions to the existing graded summary", t => {
