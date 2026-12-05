@@ -2,30 +2,34 @@ import { typesetMath } from "./math_typesetting.js";
 
 const DELIMITER_PAIRS = Object.freeze([
   Object.freeze(["$$", "$$"]),
-  Object.freeze(["\\\\[", "\\\\]"]),
-  Object.freeze(["\\\\(", "\\\\)"]),
+  Object.freeze(["\\[", "\\]"]),
+  Object.freeze(["\\(", "\\)"]),
   Object.freeze(["$", "$"])
 ]);
 const IGNORED_TAGS = new Set(["script", "noscript", "style", "textarea", "pre", "code"]);
 
 function isEscaped(value, index) {
   let slashes = 0;
-  for (let cursor = index - 1; cursor >= 0 && value[cursor] === "\\\\"; cursor--) slashes++;
+  for (let cursor = index - 1; cursor >= 0 && value[cursor] === "\\"; cursor--) slashes++;
   return slashes % 2 === 1;
 }
 
 function replaceFractionMacros(math) {
   let output = "";
   for (let index = 0; index < math.length;) {
-    if (math[index] !== "\\\\" || math[index + 1] === "\\\\") {
-      output += math[index];
-      index++;
+    if (math[index] === "\\" && math[index + 1] === "\\") {
+      output += "\\\\";
+      index += 2;
+      continue;
+    }
+    if (math[index] !== "\\") {
+      output += math[index++];
       continue;
     }
     let end = index + 1;
     while (/[A-Za-z]/.test(math[end] || "")) end++;
     const command = math.slice(index + 1, end);
-    output += command === "frac" || command === "tfrac" ? "\\\\dfrac" : math.slice(index, end);
+    output += command === "frac" || command === "tfrac" ? "\\dfrac" : math.slice(index, end);
     index = end;
   }
   return output;
