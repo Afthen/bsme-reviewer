@@ -304,6 +304,8 @@ async function verifyControlEngineeringDiagramPresentation(viewport) {
         const section = document.createElement("section");
         section.id = `mcq-diagram-surface-${surface}`;
         section.className = className;
+        harness.appendChild(section);
+        sizingStage.style.width = `${section.clientWidth}px`;
         const heading = document.createElement("h2");
         heading.textContent = surface === "summary" ? "Graded Summary Review" : `${surface[0].toUpperCase()}${surface.slice(1)} Review`;
         const prompt = document.createElement("div");
@@ -316,7 +318,6 @@ async function verifyControlEngineeringDiagramPresentation(viewport) {
           item: { id: question.id }
         }, document);
         section.append(heading, prompt, media);
-        harness.appendChild(section);
       }
     });
 
