@@ -261,7 +261,12 @@ test("mounted rendering connects the SVG root before appending geometry children
   assert.ok(svg.appendedChildConnectionStates.length > 0);
   assert.ok(svg.appendedChildConnectionStates.every(Boolean),
     "title, description, and geometry nodes are appended only after the SVG is connected");
-  assert.equal(svg.querySelectorAll("circle").length, 2);
+  assert.equal(svg.querySelectorAll("circle").filter(circle =>
+    circle.getAttribute("class") === "spatial-svg-physical-circle"
+  ).length, 2);
+  assert.equal(svg.querySelectorAll("circle").filter(circle =>
+    circle.getAttribute("class") === "spatial-svg-point"
+  ).length, 1);
 
   const failingDocument = {
     createElement: tag => new FakeElement(tag),

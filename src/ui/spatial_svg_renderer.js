@@ -406,175 +406,175 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
   svg.style.aspectRatio = `${plan.viewBox.width} / ${plan.viewBox.height}`;
 
   try {
-    // In mounted mode, connect the empty SVG root before creating any SVG child
-    // nodes. Some browser SVG paint paths do not reliably rasterize a subtree
-    // whose geometry was assembled while disconnected and mounted afterward.
+    // Connect the empty SVG root before creating SVG children. The generated-
+    // problem raster regression showed that detached-subtree geometry could
+    // remain unpainted even though a fresh post-mount clone painted correctly.
     figure.append(svg);
     if (mountInto) mountInto.appendChild(figure);
 
     const title = documentRef.createElementNS(SVG_NS, "title");
-  title.setAttribute("id", `${prefix}-title`);
-  title.textContent = plan.title;
-  const description = documentRef.createElementNS(SVG_NS, "desc");
-  description.setAttribute("id", `${prefix}-description`);
-  description.textContent = plan.description;
-  svg.append(title, description);
+    title.setAttribute("id", `${prefix}-title`);
+    title.textContent = plan.title;
+    const description = documentRef.createElementNS(SVG_NS, "desc");
+    description.setAttribute("id", `${prefix}-description`);
+    description.textContent = plan.description;
+    svg.append(title, description);
 
-  if (plan.edges.some(edge => edge.points.length > 1) || plan.nodes.some(node => node.geometry.kind === "arrow") || plan.annotations.some(item => item.kind === "dimension")) {
-    const defs = documentRef.createElementNS(SVG_NS, "defs");
-    const marker = documentRef.createElementNS(SVG_NS, "marker");
-    marker.setAttribute("id", `${prefix}-arrow`);
-    marker.setAttribute("viewBox", "0 0 10 10");
-    marker.setAttribute("refX", "9");
-    marker.setAttribute("refY", "5");
-    marker.setAttribute("markerWidth", "6");
-    marker.setAttribute("markerHeight", "6");
-    marker.setAttribute("orient", "auto-start-reverse");
-    const arrow = documentRef.createElementNS(SVG_NS, "path");
-    arrow.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
-    arrow.setAttribute("fill", "#57606a");
-    arrow.setAttribute("class", "spatial-svg-arrowhead");
-    marker.append(arrow);
-    defs.append(marker);
-    svg.append(defs);
-  }
+    if (plan.edges.some(edge => edge.points.length > 1) || plan.nodes.some(node => node.geometry.kind === "arrow") || plan.annotations.some(item => item.kind === "dimension")) {
+      const defs = documentRef.createElementNS(SVG_NS, "defs");
+      const marker = documentRef.createElementNS(SVG_NS, "marker");
+      marker.setAttribute("id", `${prefix}-arrow`);
+      marker.setAttribute("viewBox", "0 0 10 10");
+      marker.setAttribute("refX", "9");
+      marker.setAttribute("refY", "5");
+      marker.setAttribute("markerWidth", "6");
+      marker.setAttribute("markerHeight", "6");
+      marker.setAttribute("orient", "auto-start-reverse");
+      const arrow = documentRef.createElementNS(SVG_NS, "path");
+      arrow.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
+      arrow.setAttribute("fill", "#57606a");
+      arrow.setAttribute("class", "spatial-svg-arrowhead");
+      marker.append(arrow);
+      defs.append(marker);
+      svg.append(defs);
+    }
 
-  for (const edge of plan.edges) {
-    const polyline = documentRef.createElementNS(SVG_NS, "polyline");
-    polyline.setAttribute("data-spatial-edge", edge.id);
-    polyline.setAttribute("points", edge.points.map(point => `${point.x},${point.y}`).join(" "));
-    polyline.setAttribute("fill", "none");
-    polyline.setAttribute("stroke", "#57606a");
-    polyline.setAttribute("stroke-width", "1.5");
-    polyline.setAttribute("vector-effect", "non-scaling-stroke");
-    polyline.setAttribute("stroke-linejoin", "round");
-    polyline.setAttribute("stroke-linecap", "round");
-    polyline.setAttribute("class", "spatial-svg-edge");
-    if (plan.yDirection === "down") polyline.setAttribute("marker-end", `url(#${prefix}-arrow)`);
-    svg.append(polyline);
-  }
+    for (const edge of plan.edges) {
+      const polyline = documentRef.createElementNS(SVG_NS, "polyline");
+      polyline.setAttribute("data-spatial-edge", edge.id);
+      polyline.setAttribute("points", edge.points.map(point => `${point.x},${point.y}`).join(" "));
+      polyline.setAttribute("fill", "none");
+      polyline.setAttribute("stroke", "#57606a");
+      polyline.setAttribute("stroke-width", "1.5");
+      polyline.setAttribute("vector-effect", "non-scaling-stroke");
+      polyline.setAttribute("stroke-linejoin", "round");
+      polyline.setAttribute("stroke-linecap", "round");
+      polyline.setAttribute("class", "spatial-svg-edge");
+      if (plan.yDirection === "down") polyline.setAttribute("marker-end", `url(#${prefix}-arrow)`);
+      svg.append(polyline);
+    }
 
-  for (const annotation of plan.annotations) {
-    if (annotation.kind === "leader") {
-      const line = documentRef.createElementNS(SVG_NS, "line");
-      line.setAttribute("x1", annotation.from.x);
-      line.setAttribute("y1", annotation.from.y);
-      line.setAttribute("x2", annotation.to.x);
-      line.setAttribute("y2", annotation.to.y);
-      line.setAttribute("class", "spatial-svg-leader");
-      line.setAttribute("stroke", "#6e7781");
-      line.setAttribute("stroke-width", "0.4");
-      line.setAttribute("vector-effect", "non-scaling-stroke");
-      line.setAttribute("fill", "none");
-      line.setAttribute("data-leader-for", annotation.id);
-      svg.append(line);
-    } else if (annotation.kind === "dimension") {
-      for (const [a, b, className] of [
-        [annotation.a, annotation.da, "spatial-svg-extension"],
-        [annotation.b, annotation.db, "spatial-svg-extension"],
-        [annotation.da, annotation.db, "spatial-svg-dimension"]
-      ]) {
+    for (const annotation of plan.annotations) {
+      if (annotation.kind === "leader") {
         const line = documentRef.createElementNS(SVG_NS, "line");
-        line.setAttribute("x1", a.x);
-        line.setAttribute("y1", a.y);
-        line.setAttribute("x2", b.x);
-        line.setAttribute("y2", b.y);
-        line.setAttribute("class", className);
-        line.setAttribute("stroke", className === "spatial-svg-dimension" ? "#6e7781" : "#6e7781");
-        line.setAttribute("stroke-width", className === "spatial-svg-dimension" ? "0.5" : "0.4");
+        line.setAttribute("x1", annotation.from.x);
+        line.setAttribute("y1", annotation.from.y);
+        line.setAttribute("x2", annotation.to.x);
+        line.setAttribute("y2", annotation.to.y);
+        line.setAttribute("class", "spatial-svg-leader");
+        line.setAttribute("stroke", "#6e7781");
+        line.setAttribute("stroke-width", "0.4");
         line.setAttribute("vector-effect", "non-scaling-stroke");
         line.setAttribute("fill", "none");
-        if (className === "spatial-svg-dimension") {
-          line.setAttribute("marker-start", `url(#${prefix}-arrow)`);
-          line.setAttribute("marker-end", `url(#${prefix}-arrow)`);
-        }
+        line.setAttribute("data-leader-for", annotation.id);
         svg.append(line);
+      } else if (annotation.kind === "dimension") {
+        for (const [a, b, className] of [
+          [annotation.a, annotation.da, "spatial-svg-extension"],
+          [annotation.b, annotation.db, "spatial-svg-extension"],
+          [annotation.da, annotation.db, "spatial-svg-dimension"]
+        ]) {
+          const line = documentRef.createElementNS(SVG_NS, "line");
+          line.setAttribute("x1", a.x);
+          line.setAttribute("y1", a.y);
+          line.setAttribute("x2", b.x);
+          line.setAttribute("y2", b.y);
+          line.setAttribute("class", className);
+          line.setAttribute("stroke", className === "spatial-svg-dimension" ? "#6e7781" : "#6e7781");
+          line.setAttribute("stroke-width", className === "spatial-svg-dimension" ? "0.5" : "0.4");
+          line.setAttribute("vector-effect", "non-scaling-stroke");
+          line.setAttribute("fill", "none");
+          if (className === "spatial-svg-dimension") {
+            line.setAttribute("marker-start", `url(#${prefix}-arrow)`);
+            line.setAttribute("marker-end", `url(#${prefix}-arrow)`);
+          }
+          svg.append(line);
+        }
       }
     }
-  }
 
-  for (const node of plan.nodes) {
-    const geometry = node.geometry;
-    let shape;
-    if (geometry.kind === "circle" || geometry.kind === "point") {
-      shape = documentRef.createElementNS(SVG_NS, "circle");
-      shape.setAttribute("cx", geometry.cx);
-      shape.setAttribute("cy", geometry.cy);
-      shape.setAttribute("r", geometry.r);
-      shape.setAttribute("class", [geometry.kind === "circle" ? "spatial-svg-physical-circle" : "spatial-svg-point", node.visualClass].filter(Boolean).join(" "));
-      shape.setAttribute("fill", geometry.kind === "circle" ? "none" : "#cf222e");
-      shape.setAttribute("stroke", geometry.kind === "circle" ? "#0969da" : "none");
-      shape.setAttribute("stroke-width", "0.5");
-    } else if (geometry.kind === "rectangle") {
-      shape = documentRef.createElementNS(SVG_NS, "rect");
-      shape.setAttribute("x", geometry.x);
-      shape.setAttribute("y", geometry.y);
-      shape.setAttribute("width", geometry.width);
-      shape.setAttribute("height", geometry.height);
-      shape.setAttribute("rx", Math.min(geometry.height * 0.12, geometry.width * 0.08));
-      shape.setAttribute("class", ["spatial-svg-node", node.visualClass].filter(Boolean).join(" "));
-      shape.setAttribute("fill", "#ddf4ff");
-      shape.setAttribute("stroke", "#0969da");
-      shape.setAttribute("stroke-width", "1.5");
-    } else if (geometry.kind === "polygon" || geometry.kind === "polyline") {
-      shape = documentRef.createElementNS(SVG_NS, geometry.kind);
-      shape.setAttribute("points", geometry.points.map(point => point.x + "," + point.y).join(" "));
-      shape.setAttribute("class", [geometry.kind === "polygon" ? "spatial-svg-polygon" : "spatial-svg-polyline", node.visualClass].filter(Boolean).join(" "));
-      shape.setAttribute("fill", geometry.kind === "polygon" ? "#ddf4ff" : "none");
-      shape.setAttribute("stroke", geometry.kind === "polygon" ? "#0969da" : "#57606a");
-      shape.setAttribute("stroke-width", "1.5");
-      shape.setAttribute("stroke-linejoin", "round");
-      shape.setAttribute("stroke-linecap", "round");
-    } else {
-      shape = documentRef.createElementNS(SVG_NS, "line");
-      shape.setAttribute("x1", geometry.x1);
-      shape.setAttribute("y1", geometry.y1);
-      shape.setAttribute("x2", geometry.x2);
-      shape.setAttribute("y2", geometry.y2);
-      shape.setAttribute("class", [geometry.kind === "arrow" ? "spatial-svg-arrow" : "spatial-svg-line", node.visualClass].filter(Boolean).join(" "));
-      shape.setAttribute("fill", "none");
-      shape.setAttribute("stroke", geometry.kind === "arrow" ? "#cf222e" : "#57606a");
-      shape.setAttribute("stroke-width", "1.5");
-      shape.setAttribute("stroke-linecap", "round");
-      if (geometry.kind === "arrow") shape.setAttribute("marker-end", `url(#${prefix}-arrow)`);
+    for (const node of plan.nodes) {
+      const geometry = node.geometry;
+      let shape;
+      if (geometry.kind === "circle" || geometry.kind === "point") {
+        shape = documentRef.createElementNS(SVG_NS, "circle");
+        shape.setAttribute("cx", geometry.cx);
+        shape.setAttribute("cy", geometry.cy);
+        shape.setAttribute("r", geometry.r);
+        shape.setAttribute("class", [geometry.kind === "circle" ? "spatial-svg-physical-circle" : "spatial-svg-point", node.visualClass].filter(Boolean).join(" "));
+        shape.setAttribute("fill", geometry.kind === "circle" ? "none" : "#cf222e");
+        shape.setAttribute("stroke", geometry.kind === "circle" ? "#0969da" : "none");
+        shape.setAttribute("stroke-width", "0.5");
+      } else if (geometry.kind === "rectangle") {
+        shape = documentRef.createElementNS(SVG_NS, "rect");
+        shape.setAttribute("x", geometry.x);
+        shape.setAttribute("y", geometry.y);
+        shape.setAttribute("width", geometry.width);
+        shape.setAttribute("height", geometry.height);
+        shape.setAttribute("rx", Math.min(geometry.height * 0.12, geometry.width * 0.08));
+        shape.setAttribute("class", ["spatial-svg-node", node.visualClass].filter(Boolean).join(" "));
+        shape.setAttribute("fill", "#ddf4ff");
+        shape.setAttribute("stroke", "#0969da");
+        shape.setAttribute("stroke-width", "1.5");
+      } else if (geometry.kind === "polygon" || geometry.kind === "polyline") {
+        shape = documentRef.createElementNS(SVG_NS, geometry.kind);
+        shape.setAttribute("points", geometry.points.map(point => point.x + "," + point.y).join(" "));
+        shape.setAttribute("class", [geometry.kind === "polygon" ? "spatial-svg-polygon" : "spatial-svg-polyline", node.visualClass].filter(Boolean).join(" "));
+        shape.setAttribute("fill", geometry.kind === "polygon" ? "#ddf4ff" : "none");
+        shape.setAttribute("stroke", geometry.kind === "polygon" ? "#0969da" : "#57606a");
+        shape.setAttribute("stroke-width", "1.5");
+        shape.setAttribute("stroke-linejoin", "round");
+        shape.setAttribute("stroke-linecap", "round");
+      } else {
+        shape = documentRef.createElementNS(SVG_NS, "line");
+        shape.setAttribute("x1", geometry.x1);
+        shape.setAttribute("y1", geometry.y1);
+        shape.setAttribute("x2", geometry.x2);
+        shape.setAttribute("y2", geometry.y2);
+        shape.setAttribute("class", [geometry.kind === "arrow" ? "spatial-svg-arrow" : "spatial-svg-line", node.visualClass].filter(Boolean).join(" "));
+        shape.setAttribute("fill", "none");
+        shape.setAttribute("stroke", geometry.kind === "arrow" ? "#cf222e" : "#57606a");
+        shape.setAttribute("stroke-width", "1.5");
+        shape.setAttribute("stroke-linecap", "round");
+        if (geometry.kind === "arrow") shape.setAttribute("marker-end", `url(#${prefix}-arrow)`);
+      }
+      shape.setAttribute("vector-effect", "non-scaling-stroke");
+      shape.setAttribute("data-spatial-node", node.id);
+      svg.append(shape);
     }
-    shape.setAttribute("vector-effect", "non-scaling-stroke");
-    shape.setAttribute("data-spatial-node", node.id);
-    svg.append(shape);
-  }
 
-  for (const label of plan.nodes.map(node => node.label).filter(Boolean).concat(
-    plan.edges.map(edge => edge.label).filter(Boolean),
-    plan.annotations.filter(item => item.label).map(item => item.label)
-  )) {
-    const element = documentRef.createElementNS(SVG_NS, "text");
-    element.setAttribute("x", label.x);
-    element.setAttribute("y", label.y);
-    element.setAttribute("text-anchor", label.anchor);
-    element.setAttribute("font-size", label.fontSize);
-    element.setAttribute("font-family", "system-ui, sans-serif");
-    element.setAttribute("font-weight", "600");
-    element.setAttribute("fill", "#24292f");
-    element.setAttribute("paint-order", "stroke");
-    element.setAttribute("stroke", "white");
-    element.setAttribute("stroke-width", "0.45");
-    element.setAttribute("stroke-linejoin", "round");
-    element.setAttribute("class", "spatial-svg-label");
-    element.setAttribute("data-spatial-label", label.id);
-    const warning = plan.diagnostics.some(item => item.path === label.id);
-    if (warning) element.setAttribute("data-overlap-warning", "true");
-    element.textContent = label.text;
-    svg.append(element);
-  }
+    for (const label of plan.nodes.map(node => node.label).filter(Boolean).concat(
+      plan.edges.map(edge => edge.label).filter(Boolean),
+      plan.annotations.filter(item => item.label).map(item => item.label)
+    )) {
+      const element = documentRef.createElementNS(SVG_NS, "text");
+      element.setAttribute("x", label.x);
+      element.setAttribute("y", label.y);
+      element.setAttribute("text-anchor", label.anchor);
+      element.setAttribute("font-size", label.fontSize);
+      element.setAttribute("font-family", "system-ui, sans-serif");
+      element.setAttribute("font-weight", "600");
+      element.setAttribute("fill", "#24292f");
+      element.setAttribute("paint-order", "stroke");
+      element.setAttribute("stroke", "white");
+      element.setAttribute("stroke-width", "0.45");
+      element.setAttribute("stroke-linejoin", "round");
+      element.setAttribute("class", "spatial-svg-label");
+      element.setAttribute("data-spatial-label", label.id);
+      const warning = plan.diagnostics.some(item => item.path === label.id);
+      if (warning) element.setAttribute("data-overlap-warning", "true");
+      element.textContent = label.text;
+      svg.append(element);
+    }
 
-  if (plan.caption) {
-    const caption = documentRef.createElement("figcaption");
-    caption.className = "spatial-svg-caption";
-    caption.textContent = plan.caption;
-    figure.append(caption);
-  }
-  figure.dataset.spatialDiagnostics = String(plan.diagnostics.length);
-  return figure;
+    if (plan.caption) {
+      const caption = documentRef.createElement("figcaption");
+      caption.className = "spatial-svg-caption";
+      caption.textContent = plan.caption;
+      figure.append(caption);
+    }
+    figure.dataset.spatialDiagnostics = String(plan.diagnostics.length);
+    return figure;
   } catch (error) {
     if (mountInto && figure.parentNode) figure.parentNode.removeChild(figure);
     throw error;
