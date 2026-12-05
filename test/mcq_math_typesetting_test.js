@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
 import { normalizeMcqFractionStyle, typesetMcqMath } from "../src/ui/mcq_math_typesetting.js";
 
 test("inline and display MCQ fractions use full-height dfrac semantics", () => {
@@ -36,4 +38,36 @@ test("MCQ typesetting normalizes text nodes before delegating to the unchanged s
 test("MCQ typesetting preserves the no-renderer false result", () => {
   assert.equal(typesetMcqMath(null, () => {}), false);
   assert.equal(typesetMcqMath({ nodeType: 3, nodeValue: "$\\frac{1}{2}$" }, null), false);
+});
+
+
+async function collectMcqBanks(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const nested = await Promise.all(entries.map(async entry => {
+    const absolute = path.join(directory, entry.name);
+    if (entry.isDirectory()) return collectMcqBanks(absolute);
+    return entry.isFile() && entry.name === "set.json" ? [absolute] : [];
+  }));
+  return nested.flat();
+}
+
+test("every learner-facing MCQ bank fraction is promoted to full-height style", async () => {
+  const root = new URL("../src/mcq/", import.meta.url).pathname;
+  const bankFiles = await collectMcqBanks(root);
+  assert.ok(bankFiles.length > 0, "No MCQ bank source files were found");
+  let questionCount = 0;
+  for (const bankFile of bankFiles) {
+    const bank = JSON.parse(await readFile(bankFile, "utf8"));
+    for (const question of bank.questions || []) {
+      const learnerFields = [question.q, question.explanation, ...(question.options || [])];
+      for (const value of learnerFields) {
+        if (typeof value !== "string") continue;
+        const normalized = normalizeMcqFractionStyle(value);
+        assert.doesNotMatch(normalized, /\\(?:frac|tfrac)\b/,
+          "Text-style fraction remains in learner-facing MCQ text: " + bankFile + " question " + question.id);
+      }
+      questionCount++;
+    }
+  }
+  assert.ok(questionCount > 0, "No MCQ questions were inspected");
 });
