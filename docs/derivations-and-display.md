@@ -9,6 +9,16 @@ Derivation authoring and numerical equation solving are related but distinct con
 - Derivation graphs must be acyclic.
 - Every equation reference must resolve within the topic inventory.
 
+## Principle → application → instance
+
+For a numerical solution step whose authored derivation graph encodes direct equation substitutions, the learner-facing presentation has three linked layers:
+
+1. **Principle** displays the selected step's active canonical governing equation for the current SI/US variant.
+2. **Application** substitutes source equations into the downstream equation along directed derivation-graph edges. Composition uses the shared mathematical AST and source equations' active system variants; the UI does not rewrite formulas with regular expressions or create a parallel equation catalogue.
+3. **Instance** applies the existing aligned numeric renderer to the composed application equation. It receives only the learner-knowledge projection: explicit givens and correctly answered steps.
+
+An edge must correspond to an actual symbolic substitution of the source equation's left-hand variable into its target equation. Edges requiring cancellation, rearrangement, or another transformation not represented as direct substitution do not get a speculative application layer; the existing authored graph and numeric derivation remain available. Missing equations, conflicting unit contracts, invalid formulas, or failed isolation also fail closed.
+
 ## Mathematical display conventions
 
 Preserve textbook-style unit layout:

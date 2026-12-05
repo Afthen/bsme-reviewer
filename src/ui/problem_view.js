@@ -10,7 +10,8 @@
 
 import { createOcticon } from "./octicons.js";
 import { buildAlignedDerivationWithAnalysis } from "../core/derivation.js";
-import { renderEquationDerivation } from "./equation_derivation_view.js";
+import { renderEquationDerivation, renderSolutionDerivationLayers } from "./equation_derivation_view.js";
+import { buildSolutionDerivationLayers } from "../core/solution_derivation.js";
 import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
 import { unitToTex, getRegisteredUnitReferences, getUnitAtomBag, convertUnitValue, isCanonicalScaleFactor } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
@@ -446,13 +447,34 @@ function refreshStepDerivations(activeProblem, relations, equations = relations)
       const visibleEquationDerivation = getLearnerVisibleEquationDerivation(step, learnerDerivation);
       const body = mathDiv.parentElement;
       body?.querySelector(".equation-derivation")?.remove();
+      body?.querySelector(".solution-derivation-layers")?.remove();
+      body?.querySelector(".solution-derivation-instance-label")?.remove();
       body?.querySelector(".conversion-factor-feedback")?.remove();
       if (visibleEquationDerivation && body) {
         const graph = renderEquationDerivation(visibleEquationDerivation, equations);
         if (graph) body.insertBefore(graph, mathDiv);
       }
+
+      const solutionLayers = buildSolutionDerivationLayers({
+        step: selectedDerivation,
+        derivation: visibleEquationDerivation,
+        equations,
+        relations,
+        system: activeProblem.system,
+        varsDb: activeProblem.varsDb
+      });
+      const instanceStep = solutionLayers?.instanceStep || selectedDerivation;
+      if (solutionLayers && body) {
+        const layersView = renderSolutionDerivationLayers(solutionLayers);
+        if (layersView) body.insertBefore(layersView, mathDiv);
+        const instanceLabel = document.createElement("h5");
+        instanceLabel.className = "solution-derivation-instance-label";
+        instanceLabel.textContent = "Instance";
+        body.insertBefore(instanceLabel, mathDiv);
+      }
+
       const derivationResult = buildAlignedDerivationWithAnalysis(
-        selectedDerivation,
+        instanceStep,
         learnerSystem,
         activeProblem.allSteps,
         activeProblem.varsDb,

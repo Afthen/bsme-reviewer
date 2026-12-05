@@ -107,3 +107,42 @@ export function renderEquationDerivation(derivation, equations = []) {
 
   return section;
 }
+
+
+/**
+ * Render the symbolic Principle and Application layers. The numeric Instance
+ * remains in problem_view and is produced by the learner-safe numeric renderer.
+ */
+export function renderSolutionDerivationLayers(layers) {
+  if (!layers?.principleTex || !layers?.applicationTex) return null;
+
+  const section = document.createElement("section");
+  section.className = "solution-derivation-layers";
+
+  const appendLayer = (name, tex, description) => {
+    const layer = document.createElement("div");
+    layer.className = "solution-derivation-layer";
+
+    const heading = document.createElement("h5");
+    heading.className = "solution-derivation-layer-label";
+    heading.textContent = name;
+    layer.appendChild(heading);
+
+    if (description) {
+      const note = document.createElement("p");
+      note.className = "solution-derivation-layer-description";
+      note.textContent = description;
+      layer.appendChild(note);
+    }
+
+    const equation = document.createElement("div");
+    equation.className = "solution-derivation-layer-equation";
+    equation.textContent = `$$${tex}$$`;
+    layer.appendChild(equation);
+    section.appendChild(layer);
+  };
+
+  appendLayer("Principle", layers.principleTex, layers.principleDescription);
+  appendLayer("Application", layers.applicationTex, layers.applicationDescription);
+  return section;
+}

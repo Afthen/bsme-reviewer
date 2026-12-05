@@ -644,3 +644,52 @@ input[type="number"]::-webkit-inner-spin-button {
   .spatial-svg-figure { padding: .45rem .25rem .55rem; }
   .spatial-svg-scene { max-height: 240px; }
 }
+
+
+/* Three-layer solver derivation: principle, composed application, numeric instance. */
+.solution-derivation-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-math);
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--accent-math) 3%, var(--panel));
+}
+.solution-derivation-layer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.solution-derivation-layer + .solution-derivation-layer {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+.solution-derivation-layer-label,
+.solution-derivation-instance-label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+.solution-derivation-layer-description {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.solution-derivation-layer-equation {
+  min-width: 0;
+  overflow-x: auto;
+  padding: 0.2rem 0.15rem;
+  color: var(--text);
+  text-align: left;
+}
+.solution-derivation-instance-label {
+  margin: 0.55rem 0 0.15rem;
+}
