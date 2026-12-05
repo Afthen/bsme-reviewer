@@ -20,6 +20,7 @@ class FakeElement {
   appendChild(item) { this.children.push(item); return item; }
   replaceChildren(...items) { this.children = [...items]; }
   setAttribute(name, value) { this.attributes[name] = value; }
+  getAttribute(name) { return this.attributes[name] ?? null; }
   addEventListener(name, callback) { this.listeners[name] = callback; }
   click() { if (!this.disabled) this.listeners.click?.(); }
 }
@@ -59,7 +60,8 @@ test("launcher exposes each independently selected mode without a session-builde
   while (pending.length) {
     const node = pending.shift();
     if (node.className.split(/\s+/).includes("study-launcher-item")) {
-      const button = node.children.find(child => child.className.split(/\s+/).includes("study-launcher-start"));
+      const button = find(node, "study-launcher-start");
+      assert.ok(button, "each activity row should contain its direct Start action");
       button.click();
       starts.push(node.children[0].children[0].textContent);
     }
@@ -82,7 +84,8 @@ test("launcher blocks only activities whose required curriculum scope is empty",
   while (pending.length) {
     const node = pending.shift();
     if (node.className.split(/\s+/).includes("study-launcher-item")) {
-      buttons.push({ title: node.children[1]?.title, disabled: node.children[1]?.disabled });
+      const button = find(node, "study-launcher-start");
+      buttons.push({ title: button?.title, disabled: button?.disabled });
     }
     pending.push(...node.children);
   }
