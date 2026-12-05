@@ -641,7 +641,13 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
           const figure=svg?.closest("figure");
           if(!svg||!figure)return {available:false};
-          const targets=[...svg.querySelectorAll(".spatial-cycle-compression, .spatial-cycle-expansion, .spatial-cycle-heat, .spatial-cycle-rejection, .spatial-cycle-direction, .spatial-cycle-axis")];
+          const targets=[...svg.querySelectorAll(".spatial-cycle-compression, .spatial-cycle-expansion, .spatial-cycle-heat, .spatial-cycle-rejection, .spatial-cycle-direction, .spatial-cycle-axis")].filter(element=>!element.hasAttribute("data-diagnostic-exact-clone"));
+          const exactClones=targets.map((element,index)=>{
+            const clone=element.cloneNode(true);
+            clone.setAttribute("data-diagnostic-exact-clone",String(index));
+            return clone;
+          });
+          svg.append(...exactClones);
           const originalClones=targets.map(element=>element.cloneNode(true));
           const originalCompression=targets.find(element=>element.getAttribute("data-spatial-node")==="compression-curve");
           const originalXaxis=targets.find(element=>element.getAttribute("data-spatial-node")==="x-axis");
@@ -698,7 +704,8 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
             return clone;
           });
           const points=(originalCompression?.getAttribute("points")||"").trim();
-          const pairs=points.split(/\\s+/).filter(Boolean).map(pair=>pair.split(",").map(Number));
+          const pairs=points.split(" ").filter(Boolean).map(pair=>pair.split(",").map(Number));
+          if(!pairs.length||pairs.some(pair=>pair.length!==2||pair.some(value=>!Number.isFinite(value))))throw new Error("Fresh Diesel path probe received non-finite or malformed point coordinates.");
           const freshPolyline=document.createElementNS(ns,"polyline");
           freshPolyline.setAttribute("points",points);
           freshPolyline.setAttribute("data-diagnostic-probe","fresh-polyline");
@@ -713,7 +720,7 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           applyDiagnosticPaint(freshLine);
           svg.append(...clones,freshPolyline,freshPath,freshLine);
           return {
-            available:true,targetCount:targets.length,cloneCount:clones.length,
+            available:true,targetCount:targets.length,exactCloneCount:exactClones.length,cloneCount:clones.length,
             path:probePath.outerHTML,rect:probeRect.outerHTML,
             freshPolyline:freshPolyline.outerHTML,freshPath:freshPath.outerHTML,freshLine:freshLine.outerHTML,
             viewBox:svg.getAttribute("viewBox"),
@@ -723,6 +730,8 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           };
         });
         console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,paintProbe:probe}));
+        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-exact-clone-probe.png`});
+        await diagram.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-diagram-exact-clone-probe.png`});
         await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-paint-probe.png`});
         await diagram.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-diagram-paint-probe.png`});
         await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-clone-probe.png`});
