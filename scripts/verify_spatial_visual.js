@@ -551,6 +551,13 @@ try{
         const cycleAxes=[...figure.querySelectorAll("line.spatial-svg-arrow.spatial-cycle-axis")];
         const cycleCurveStyles=cycleCurves.map(curve=>{const style=getComputedStyle(curve),box=curve.getBoundingClientRect(),bounds=curve.getBBox();return {stroke:style.stroke,strokeWidth:style.strokeWidth,strokeOpacity:style.strokeOpacity,opacity:style.opacity,visibility:style.visibility,display:style.display,fill:style.fill,vectorEffect:style.vectorEffect,points:curve.getAttribute("points"),bounds:{x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height},rect:{x:box.x,y:box.y,width:box.width,height:box.height}};});
         const figureBackground=getComputedStyle(figure).backgroundColor;
+        const cycleCurveDebug=cycleCurves.map(curve=>{
+          const total=curve.getTotalLength(),point=curve.getPointAtLength(total/2),matrix=curve.getScreenCTM();
+          const screen=svg.createSVGPoint();screen.x=point.x;screen.y=point.y;
+          const hit=matrix?document.elementFromPoint(matrix.a*screen.x+matrix.c*screen.y+matrix.e,matrix.b*screen.x+matrix.d*screen.y+matrix.f):null;
+          return {outerHTML:curve.outerHTML,hitTag:hit?.tagName||null,hitClass:hit?.getAttribute("class")||null,hitId:hit?.id||null,screenMatrix:matrix?{a:matrix.a,b:matrix.b,c:matrix.c,d:matrix.d,e:matrix.e,f:matrix.f}:null};
+        });
+        const svgChildSummary=[...svg.children].map(child=>({tag:child.tagName,className:child.getAttribute("class"),id:child.id,fill:child.getAttribute("fill"),stroke:child.getAttribute("stroke"),opacity:getComputedStyle(child).opacity}));
         const cycleGeometryVisible=cycleCurves.length===2&&cycleCurves.every(curve=>{const b=curve.getBBox(),style=getComputedStyle(curve);return b.width>0&&b.height>0&&style.stroke!=="none"&&style.stroke!=="rgba(0, 0, 0, 0)"&&parseFloat(style.strokeWidth)>0&&Number(style.strokeOpacity)>0.1&&Number(style.opacity)>0.1&&style.visibility!=="hidden"&&style.display!=="none"&&curve.getAttribute("vector-effect")==="non-scaling-stroke";});
         const schematicNodes=figure.querySelectorAll("rect.spatial-svg-node").length;
         const schematicEdges=[...figure.querySelectorAll("polyline.spatial-svg-edge")];
@@ -559,7 +566,7 @@ try{
         return {
           renderer:isProjection?"projection-layout":"legacy-model",model,projection,diagnostics:Number(figure?.dataset.spatialDiagnostics||0),accessible,pitchTangent,physicalCircleCount:circleData.length,concentricCircles,
           schematicNodes,schematicEdges:schematicEdges.length,routedArrowheads:schematicEdges.filter(edge=>edge.hasAttribute("marker-end")).length,bevelPolygons,windFlowCount:windFlows.length,
-          cycleCurveCount:cycleCurves.length,cycleArrowCount:cycleArrows.length,cycleAxisCount:cycleAxes.length,cycleGeometryVisible,cycleCurveStyles,figureBackground,
+          cycleCurveCount:cycleCurves.length,cycleArrowCount:cycleArrows.length,cycleAxisCount:cycleAxes.length,cycleGeometryVisible,cycleCurveStyles,figureBackground,cycleCurveDebug,svgChildSummary,
           windFlowsHaveArrowheads:windFlows.length===3&&windFlows.every(line=>line.getAttribute("marker-end")?.startsWith("url(#")),
           windEquipmentLabelsClear,gridLabelClear,rotorDriveConnected:Boolean(rotorDrive),rotorDriveHorizontal:isHorizontal(rotorDrive),
           mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),electricalExportHorizontal:isHorizontal(electricalExport),
