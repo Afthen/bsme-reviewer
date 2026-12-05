@@ -1,0 +1,99 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { renderMcqQuestionMedia } from "../src/ui/mcq_question_media.js";
+
+class FakeElement {
+  constructor(tagName) {
+    this.tagName = tagName;
+    this.children = [];
+    this.attributes = new Map();
+    this.dataset = {};
+    this.style = {};
+    this.className = "";
+    this.textContent = "";
+    this.listeners = new Map();
+    this.classes = new Set();
+    this.classList = {
+      toggle: (name, force) => {
+        const enabled = force ?? !this.classes.has(name);
+        if (enabled) this.classes.add(name);
+        else this.classes.delete(name);
+        return enabled;
+      },
+      contains: name => this.classes.has(name)
+    };
+  }
+  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+  getAttribute(name) { return this.attributes.get(name) ?? null; }
+  addEventListener(name, callback) { this.listeners.set(name, callback); }
+  dispatch(name) { this.listeners.get(name)?.({ type: name, target: this }); }
+  append(...children) { this.children.push(...children); }
+  appendChild(child) { this.children.push(child); return child; }
+  querySelectorAll(tagName) {
+    const found = [];
+    const visit = node => {
+      for (const child of node.children) {
+        if (child.tagName === tagName) found.push(child);
+        visit(child);
+      }
+    };
+    visit(this);
+    return found;
+  }
+}
+const documentRef = {
+  createElement: tag => new FakeElement(tag),
+  createElementNS: (_namespace, tag) => new FakeElement(tag)
+};
+
+const banks = [
+  ["foundations", "src/mcq/control_engineering/foundations/set.json"],
+  ["block_diagrams", "src/mcq/control_engineering/block_diagrams/set.json"],
+  ["plc", "src/mcq/control_engineering/plc/set.json"]
+];
+
+test("all 27 Control Engineering recursive diagrams use one accessible expandable media boundary", async () => {
+  let count = 0;
+  for (const [bank, path] of banks) {
+    const set = JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), "utf8"));
+    for (const entry of set.source.diagramPages) {
+      const model = JSON.parse(await readFile(new URL(`../src/mcq/control_engineering/${bank}/${entry.model}`, import.meta.url), "utf8"));
+      const question = set.questions.find(item => item.diagramId === model.id);
+      assert.ok(question, `No question references ${model.id}`);
+      const media = renderMcqQuestionMedia({
+        diagram: model,
+        diagramId: model.id,
+        diagramAlt: question.diagramAlt,
+        item: { id: question.id }
+      }, documentRef);
+      const [toggle, figure] = media.children;
+      assert.equal(toggle.tagName, "button");
+      assert.equal(toggle.getAttribute("aria-expanded"), "false");
+      assert.equal(toggle.getAttribute("aria-controls"), figure.id);
+      assert.equal(toggle.textContent, "Expand diagram");
+      assert.equal(figure.dataset.diagramId, model.id);
+      assert.equal(figure.dataset.questionId, String(question.id));
+      toggle.dispatch("click");
+      assert.equal(toggle.getAttribute("aria-expanded"), "true");
+      assert.equal(toggle.textContent, "Collapse diagram");
+      assert.equal(media.classList.contains("is-expanded"), true);
+      toggle.dispatch("click");
+      assert.equal(toggle.getAttribute("aria-expanded"), "false");
+      assert.equal(media.classList.contains("is-expanded"), false);
+
+      const svg = figure.children[0];
+      const fontSizes = new Set(svg.querySelectorAll("text").map(label => label.getAttribute("font-size")));
+      assert.equal(fontSizes.size, 1, `Diagram ${model.id} must use one consistent label size`);
+      count++;
+    }
+  }
+  assert.equal(count, 27);
+});
+
+test("non-recursive image-backed MCQ media retains its existing path", () => {
+  const media = renderMcqQuestionMedia({ imageSrc: "https://example.test/diagram.png", imageAlt: "Test diagram" }, documentRef);
+  assert.equal(media.className, "mcq-image-wrap");
+  assert.equal(media.children[0].tagName, "img");
+  assert.equal(media.children[0].alt, "Test diagram");
+});
