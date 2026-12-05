@@ -6,6 +6,7 @@ test("inline and display MCQ fractions use full-height dfrac semantics", () => {
   assert.equal(normalizeMcqFractionStyle("Ratio: \\(x=\\frac{a}{b}\\)"), "Ratio: \\(x=\\dfrac{a}{b}\\)");
   assert.equal(normalizeMcqFractionStyle("$$x=\\frac{a+1}{b-1}$$"), "$$x=\\dfrac{a+1}{b-1}$$");
   assert.equal(normalizeMcqFractionStyle("\\[\\tfrac{1}{2}+\\dfrac{3}{4}\\]"), "\\[\\dfrac{1}{2}+\\dfrac{3}{4}\\]");
+  assert.equal(normalizeMcqFractionStyle("$\\cfrac{1}{2}+\\dfrac{3}{4}$"), "$\\cfrac{1}{2}+\\dfrac{3}{4}$");
 });
 
 test("MCQ fraction normalization is delimiter-aware and leaves prose and escaped commands unchanged", () => {
