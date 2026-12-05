@@ -295,6 +295,7 @@ async function verifyControlEngineeringDiagramPresentation(viewport) {
       sizingStage.id = "mcq-stage";
       sizingStage.style.cssText = "display:block;width:100%;height:0;visibility:hidden";
       harness.appendChild(sizingStage);
+      document.body.appendChild(harness);
       for (const [surface, className] of [
         ["study", "mcq-instant-card"],
         ["exam", "mcq-exam-list"],
@@ -317,7 +318,6 @@ async function verifyControlEngineeringDiagramPresentation(viewport) {
         section.append(heading, prompt, media);
         harness.appendChild(section);
       }
-      document.body.appendChild(harness);
     });
 
     const surfaces = ["study", "exam", "summary"];
