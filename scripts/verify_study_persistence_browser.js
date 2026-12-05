@@ -320,6 +320,12 @@ try {
   // pools selected banks through the existing Exam sheet and submits on timeout.
   {
     const { context, page, errors } = await createStudyPage();
+    await page.evaluate(() => localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([
+      "mcq_pipe_cns_01_psychrometrics",
+      "mcq_pipe_cns_01_steam_thermo"
+    ])));
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
     await openStudySidebar(page);
     const actions = page.locator("#study-activity-selector .study-modes-actions button");
     await actions.filter({ hasText: "Clear" }).click();
@@ -329,10 +335,13 @@ try {
     await closeStudySidebar(page);
 
     const questionCount = page.locator("#view-study .study-launcher-question-setting input");
-    await questionCount.fill("3");
+    if (await questionCount.getAttribute("max") !== "58") {
+      throw new Error("Selected MCQ banks did not expose their pooled question-count maximum.");
+    }
+    await questionCount.fill("58");
     await questionCount.press("Tab");
     await page.waitForFunction(() => {
-      try { return JSON.parse(localStorage.getItem("bsme.studyMcqSettings.v1") || "null")?.questionCount === 3; }
+      try { return JSON.parse(localStorage.getItem("bsme.studyMcqSettings.v1") || "null")?.questionCount === 58; }
       catch { return false; }
     });
 
@@ -349,13 +358,13 @@ try {
     await page.locator('#view-study .study-launcher-mode-choice[data-launch-mode="test"]').click();
     timer = page.locator("#view-study .study-launcher-timer-setting .mcq-timer-input");
     await timer.focus();
-    await timer.pressSequentially("000001");
+    await timer.pressSequentially("000003");
     await timer.press("Tab");
     await page.waitForFunction(() => {
       try {
         const settings = JSON.parse(localStorage.getItem("bsme.studyMcqSettings.v1") || "null");
-        return settings?.testTimerSeconds === 1 && settings?.studyTimerSeconds === 5 &&
-          settings?.questionCount === 3;
+        return settings?.testTimerSeconds === 3 && settings?.studyTimerSeconds === 5 &&
+          settings?.questionCount === 58;
       } catch { return false; }
     });
 
@@ -370,10 +379,10 @@ try {
     }));
     if (restoredSettings.mode !== "test" ||
         restoredSettings.activityTypes.join(",") !== "problem,mcq,equation-selection,unit-conversion" ||
-        restoredSettings.settings?.questionCount !== 3 ||
+        restoredSettings.settings?.questionCount !== 58 ||
         restoredSettings.settings?.studyTimerSeconds !== 5 ||
-        restoredSettings.settings?.testTimerSeconds !== 1 ||
-        restoredSettings.questionMax !== "32" ||
+        restoredSettings.settings?.testTimerSeconds !== 3 ||
+        restoredSettings.questionMax !== "58" ||
         restoredSettings.timerLabel !== "Total test timer") {
       throw new Error("MCQ launcher settings or independent activity preferences did not restore: " + JSON.stringify(restoredSettings));
     }
@@ -384,12 +393,13 @@ try {
       rows: document.querySelectorAll("#mcq-stage .mcq-exam-list .mcq-exam-item").length,
       mode: document.querySelector("#mcq-toolbar-progress")?.textContent || "",
       timer: document.getElementById("mcq-timer-pill")?.textContent || null,
-      questionBankIds: [...new Set([...document.querySelectorAll("#mcq-stage .mcq-exam-item")].map(row =>
-        row.dataset.setId || row.getAttribute("data-set-id") || ""
-      ))]
+      mcqSnapshot: JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null")
+        ?.currentActivityState?.mcq || null
     }));
-    if (pooledExam.rows !== 3 || pooledExam.timer !== "00:01") {
-      throw new Error("Test launch did not start the requested three-question pooled Exam with its total timer: " + JSON.stringify(pooledExam));
+    const pooledBankIds = [...new Set((pooledExam.mcqSnapshot?.sessionItems || []).map(item => item.setId))];
+    if (pooledExam.rows !== 58 || pooledExam.timer !== "00:03" ||
+        pooledExam.mcqSnapshot?.sessionItems?.length !== 58 || pooledBankIds.length !== 2) {
+      throw new Error("Test launch did not pool the exact requested question count across both selected banks with its total timer: " + JSON.stringify({ pooledExam, pooledBankIds }));
     }
     await page.waitForFunction(
       () => document.getElementById("mcq-summary-title")?.textContent === "Exam Complete",
@@ -410,8 +420,8 @@ try {
     });
     if (completedExam.title !== "Exam Complete" ||
         completedExam.mode !== "exam" || completedExam.submitted !== true ||
-        completedExam.count !== 3 || completedExam.timerSeconds !== 1 ||
-        !completedExam.stats.includes("Answered: 0/3") || errors.length) {
+        completedExam.count !== 58 || completedExam.timerSeconds !== 3 ||
+        !completedExam.stats.includes("Answered: 0/58") || errors.length) {
       throw new Error("Test total-timer expiry did not submit and persist the MCQ-owned exam summary: " + JSON.stringify({ completedExam, errors }));
     }
     await page.reload({ waitUntil: "load", timeout: 60000 });
@@ -424,9 +434,51 @@ try {
       check: "study-test-mcq-pooled-exam-settings-timeout-refresh",
       restoredSettings,
       pooledExamRows: pooledExam.rows,
+      pooledBankIds,
       completedExam,
       summaryRestored
     }));
+    await context.close();
+  }
+
+  // Study mode remains one-question-at-a-time flashcards and restarts the
+  // per-question countdown when the learner advances.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await page.evaluate(() => {
+      localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([
+        "mcq_pipe_cns_01_psychrometrics",
+        "mcq_pipe_cns_01_steam_thermo"
+      ]));
+      localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(["mcq"]));
+      localStorage.setItem("bsme.studyLaunchMode.v1", "study");
+      localStorage.setItem("bsme.studyMcqSettings.v1", JSON.stringify({
+        questionCount: 3,
+        studyTimerSeconds: 5,
+        testTimerSeconds: 3
+      }));
+    });
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator('#view-study .study-launcher-item[data-activity-type="mcq"] .study-launcher-start').click();
+    await page.locator("#mcq-stage .mcq-instant-card").waitFor({ state: "visible", timeout: 60000 });
+    await page.waitForFunction(() => document.getElementById("mcq-timer-pill")?.textContent === "00:05");
+    const firstCard = await page.evaluate(() => ({
+      cards: document.querySelectorAll("#mcq-stage .mcq-instant-card").length,
+      options: document.querySelectorAll("#mcq-stage .mcq-option-btn").length,
+      progress: document.getElementById("mcq-toolbar-progress")?.textContent || "",
+      timer: document.getElementById("mcq-timer-pill")?.textContent || null,
+      mode: document.querySelector(".mcq-mode-badge")?.textContent || ""
+    }));
+    if (firstCard.cards !== 1 || firstCard.options < 2 ||
+        firstCard.progress !== "1 / 3" || firstCard.timer !== "00:05" ||
+        !firstCard.mode.includes("Study") || errors.length) {
+      throw new Error("Study launch did not use the one-question flashcard view with its per-question timer: " + JSON.stringify({ firstCard, errors }));
+    }
+    await page.locator("#mcq-stage .mcq-nav-row button").filter({ hasText: "Next" }).click();
+    await page.waitForFunction(() => document.getElementById("mcq-toolbar-progress")?.textContent === "2 / 3");
+    await page.waitForFunction(() => document.getElementById("mcq-timer-pill")?.textContent === "00:05");
+    console.log(JSON.stringify({ check: "study-mcq-flashcards-per-question-timer", firstCard, advancedProgress: "2 / 3" }));
     await context.close();
   }
 
