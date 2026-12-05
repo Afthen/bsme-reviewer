@@ -2738,6 +2738,20 @@
       "explanation": "P, I, and D actions contribute different dynamic effects; their gains must be selected for the actual plant because PID does not guarantee stability automatically.",
       "sourcePage": [],
       "provenance": "supplemental_principles"
+    },
+    {
+      "id": 174,
+      "q": "What trade-off can arise when feedback-loop bandwidth is increased substantially?",
+      "options": [
+        "Faster tracking may come at the cost of greater sensitivity to high-frequency measurement noise",
+        "The system becomes independent of sensor quality",
+        "All actuator limits disappear",
+        "The plant's physical time constants become zero"
+      ],
+      "answer": "Faster tracking may come at the cost of greater sensitivity to high-frequency measurement noise",
+      "explanation": "Higher bandwidth can improve tracking and disturbance rejection over a wider frequency range, but it may also pass more measurement noise and reduce robustness to unmodeled high-frequency dynamics.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
     }
   ]
 }
