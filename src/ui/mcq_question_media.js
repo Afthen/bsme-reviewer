@@ -23,6 +23,7 @@ export function renderMcqQuestionMedia(item, documentRef = globalThis.document) 
       className: "spatial-svg-figure mcq-spatial-diagram"
     });
     const syncLabelSize = () => {
+      if (typeof figure.querySelector !== "function") return;
       const svg = figure.querySelector("svg");
       const renderedWidth = svg?.getBoundingClientRect().width;
       const viewBoxWidth = svg?.viewBox?.baseVal?.width;
