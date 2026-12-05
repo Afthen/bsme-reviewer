@@ -2,7 +2,16 @@ import { STUDY_ACTIVITY_TYPES } from "./study_session.js";
 
 export const APP_MODE_STORAGE_KEY = "bsme.appMode";
 export const STUDY_ACTIVITY_STORAGE_KEY = "bsme.studyActivityTypes.v1";
+export const STUDY_LAUNCH_MODE_STORAGE_KEY = "bsme.studyLaunchMode.v1";
+export const STUDY_MCQ_SETTINGS_STORAGE_KEY = "bsme.studyMcqSettings.v1";
 export const DEFAULT_STUDY_ACTIVITY_TYPES = Object.freeze([...STUDY_ACTIVITY_TYPES]);
+export const STUDY_LAUNCH_MODES = Object.freeze(["study", "test"]);
+export const DEFAULT_STUDY_LAUNCH_MODE = "study";
+export const DEFAULT_STUDY_MCQ_SETTINGS = Object.freeze({
+  questionCount: 25,
+  studyTimerSeconds: 0,
+  testTimerSeconds: 0
+});
 export const APP_MODES = Object.freeze(["study", "problems", "mcq"]);
 
 export function normalizeStudyActivityTypes(value) {
@@ -56,3 +65,63 @@ export function saveAppMode(mode, storage) {
   }
 }
 
+
+export function loadStudyLaunchMode(storage) {
+  try {
+    const saved = storageOrDefault(storage)?.getItem(STUDY_LAUNCH_MODE_STORAGE_KEY);
+    return STUDY_LAUNCH_MODES.includes(saved) ? saved : DEFAULT_STUDY_LAUNCH_MODE;
+  } catch (_) {
+    return DEFAULT_STUDY_LAUNCH_MODE;
+  }
+}
+
+export function saveStudyLaunchMode(mode, storage) {
+  if (!STUDY_LAUNCH_MODES.includes(mode)) return { success: false, reason: "invalid_launch_mode" };
+  try {
+    const target = storageOrDefault(storage);
+    if (!target || typeof target.setItem !== "function") return { success: false, reason: "storage_unavailable" };
+    target.setItem(STUDY_LAUNCH_MODE_STORAGE_KEY, mode);
+    return { success: true, value: mode };
+  } catch (error) {
+    return { success: false, reason: "storage_write_failed", error };
+  }
+}
+
+function normalizeSeconds(value, maximum, fallback) {
+  if (!Number.isSafeInteger(value) || value < 0) return fallback;
+  return Math.min(maximum, value);
+}
+
+export function normalizeStudyMcqSettings(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  if (!Number.isSafeInteger(value.questionCount) || value.questionCount < 1) return null;
+  return {
+    questionCount: Math.min(10000, value.questionCount),
+    studyTimerSeconds: normalizeSeconds(value.studyTimerSeconds, 5999, 0),
+    testTimerSeconds: normalizeSeconds(value.testTimerSeconds, 359999, 0)
+  };
+}
+
+export function loadStudyMcqSettings(storage) {
+  try {
+    const raw = storageOrDefault(storage)?.getItem(STUDY_MCQ_SETTINGS_STORAGE_KEY);
+    if (raw === null || raw === undefined) return { ...DEFAULT_STUDY_MCQ_SETTINGS };
+    const parsed = normalizeStudyMcqSettings(JSON.parse(raw));
+    return parsed ?? { ...DEFAULT_STUDY_MCQ_SETTINGS };
+  } catch (_) {
+    return { ...DEFAULT_STUDY_MCQ_SETTINGS };
+  }
+}
+
+export function saveStudyMcqSettings(settings, storage) {
+  const normalized = normalizeStudyMcqSettings(settings);
+  if (!normalized) return { success: false, reason: "invalid_mcq_settings" };
+  try {
+    const target = storageOrDefault(storage);
+    if (!target || typeof target.setItem !== "function") return { success: false, reason: "storage_unavailable" };
+    target.setItem(STUDY_MCQ_SETTINGS_STORAGE_KEY, JSON.stringify(normalized));
+    return { success: true, value: normalized };
+  } catch (error) {
+    return { success: false, reason: "storage_write_failed", error };
+  }
+}
