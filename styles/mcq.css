@@ -421,6 +421,57 @@
   max-height: 360px;
 }
 
+
+.mcq-diagram-media {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+
+.mcq-diagram-toggle {
+  align-self: flex-end;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.28rem 0.65rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mcq-diagram-toggle:hover {
+  border-color: var(--accent-math);
+  color: var(--accent-math);
+}
+
+.mcq-diagram-toggle:focus-visible {
+  outline: 2px solid var(--accent-math);
+  outline-offset: 2px;
+}
+
+.mcq-diagram-media .mcq-spatial-diagram {
+  max-height: 15rem;
+  overflow: hidden;
+}
+
+.mcq-diagram-media.is-expanded .mcq-spatial-diagram {
+  max-height: none;
+  overflow: visible;
+}
+
+.mcq-diagram-media.is-expanded .mcq-spatial-diagram .spatial-svg-scene {
+  max-height: none;
+}
+
+@media (max-width: 420px) {
+  .mcq-diagram-media .mcq-spatial-diagram {
+    max-height: 11rem;
+  }
+}
+
 .mcq-options {
   display: grid;
   gap: 0.5rem;
