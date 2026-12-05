@@ -375,7 +375,8 @@ async function verifyPrincipleApplicationInstance(viewport) {
         renderedMath: section?.querySelectorAll(".katex").length || 0,
         visible: Boolean(rect && rect.width > 0 && rect.height > 0),
         instanceLabel,
-        instanceMath
+        instanceMath,
+        answerInput: document.querySelector("#step-item-0 .step-ans-input")?.value ?? null
       };
     });
     if (sample.labels.join("|") !== "Principle|Application" ||
@@ -383,7 +384,9 @@ async function verifyPrincipleApplicationInstance(viewport) {
         sample.equations[0] === sample.equations[1] ||
         sample.renderedMath < 2 ||
         sample.instanceLabel !== "Instance" ||
-        !sample.instanceMath) {
+        !sample.instanceMath ||
+        sample.answerInput !== "" ||
+        sample.instanceMath.includes("385.622")) {
       throw new Error("Principle/Application/Instance browser output is incomplete: " + JSON.stringify(sample));
     }
     if (errors.length) throw new Error("Derivation layer browser errors: " + errors.join("; "));

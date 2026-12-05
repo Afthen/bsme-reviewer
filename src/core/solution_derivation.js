@@ -163,6 +163,9 @@ export function buildSolutionDerivationLayers({
     rhsExpr: isolated.isolatedRhs,
     equationTex: isolated.texEquation,
     requiredUnits: Object.keys(requiredUnits).length ? requiredUnits : (step.requiredUnits || null),
+    // The target may be ground truth in the full system, but it is not learner
+    // knowledge until it is a given or correctly answered intermediate.
+    suppressTargetResultUntilKnown: true,
     nodes: [...new Set(getAstIdentifiers(application.rhs).concat(getAstIdentifiers(application.lhs)))]
   };
 

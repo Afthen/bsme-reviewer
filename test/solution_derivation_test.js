@@ -191,6 +191,21 @@ test("numeric instance substitutes only projected learner knowledge", () => {
   assert.match(instance.tex, /3/);
   assert.match(instance.tex, /y/);
   assert.doesNotMatch(instance.tex, /9876|9878|39512/);
+  assert.doesNotMatch(instance.tex, /42|\\\\boxed/);
+
+  const answeredSystem = projectLearnerKnowledge({
+    system: {
+      x: 3, y: 9876, a: 4, b: 9878, z: 42,
+      _u: { x: "dimless", y: "dimless", a: "dimless", b: "dimless", z: "dimless" }
+    },
+    varsDb: dimensionless,
+    knownVariables: ["x", "z"]
+  });
+  const answeredInstance = buildAlignedDerivationWithAnalysis(
+    layers.instanceStep, answeredSystem, [], dimensionless, [], new Set(), ["x", "z"], {}
+  );
+  assert.match(answeredInstance.tex, /42/);
+  assert.match(answeredInstance.tex, /\\\\boxed/);
 });
 
 test("steps without direct authored substitutions use the legacy derivation path", () => {

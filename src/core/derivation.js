@@ -680,7 +680,13 @@ export function buildAlignedDerivationWithAnalysis(
     + (unitAnalysis.globalConversionTex || "");
 
   // 6. Final Boxed Answer & Post-Conversion Row
-  const val = overrides[canonicalTarget] ?? step.expectedVal ?? S[canonicalTarget];
+  const targetIsLearnerKnown =
+    Number.isFinite(evalState[canonicalTarget]) ||
+    Number.isFinite(evalState[targetVar]);
+  const suppressTargetResult = step.suppressTargetResultUntilKnown === true && !targetIsLearnerKnown;
+  const val = suppressTargetResult
+    ? undefined
+    : (overrides[canonicalTarget] ?? step.expectedVal ?? S[canonicalTarget]);
   const formattedVal = typeof val === "number"
     ? fmtSigFig(val, 6, true, sciOptsFor(canonicalTarget, val, targetMeta))
     : val;
@@ -690,7 +696,7 @@ export function buildAlignedDerivationWithAnalysis(
   const requiredTargetScaleApplied = !!(requiredUnits && typeof requiredUnits === "object"
     && Number.isFinite(unitAnalysis?.numericConversionFactor)
     && Math.abs(unitAnalysis.numericConversionFactor - 1) > 1e-12);
-  const needsPostConv = !requiredTargetScaleApplied && Number.isFinite(val)
+  const needsPostConv = !suppressTargetResult && !requiredTargetScaleApplied && Number.isFinite(val)
     && rowTargetUnit && targetUnit && rowTargetUnit !== targetUnit
     && rowFrameBag && targetFrameBag
     && !rowFrameBag.isUnknown && !targetFrameBag.isUnknown
@@ -747,7 +753,7 @@ export function buildAlignedDerivationWithAnalysis(
     ? (unitTex === "°" ? `${targetSymbol} &= \\boxed{${formattedVal}°}` : `${targetSymbol} &= \\boxed{${formattedVal} \\, ${unitTex}}`)
     : `${targetSymbol} &= \\boxed{${formattedVal}}`;
 
-  rows.push(finalLine);
+  if (!suppressTargetResult) rows.push(finalLine);
 
   const outputConversionFactor = unitAnalysis?.numericConversionFactor;
   const outputConversionScalars = Number.isFinite(outputConversionFactor) &&
