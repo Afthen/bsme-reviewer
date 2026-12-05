@@ -419,7 +419,7 @@
     },
     {
       "id": 21,
-      "q": "Which mathematical representation is used for classical control engineering in?",
+      "q": "Which mathematical representation is used for classical control engineering?",
       "options": [
         "Ordinary differential equations",
         "Finite-state machines only",
@@ -555,7 +555,7 @@
     },
     {
       "id": 30,
-      "q": "Which behavior is listed as a possible feature of nonlinear systems in?",
+      "q": "Which behavior is listed as a possible feature of nonlinear systems?",
       "options": [
         "Limit cycles",
         "Only a single equilibrium point",
@@ -660,7 +660,7 @@
     },
     {
       "id": 37,
-      "q": "Which statement defines an open-loop control system in?",
+      "q": "Which statement defines an open-loop control system?",
       "options": [
         "The output has no effect on the control action",
         "The output is measured and returned to the input",
@@ -720,7 +720,7 @@
     },
     {
       "id": 41,
-      "q": "Which home-heating arrangement is identified as open-loop in?",
+      "q": "Which home-heating arrangement is identified as open-loop?",
       "options": [
         "Heating without sensing, feedback, and control",
         "Heating with measured room temperature returned to a controller",
@@ -1143,7 +1143,7 @@
     },
     {
       "id": 69,
-      "q": "How is an uncontrolled variable defined in?",
+      "q": "How is an uncontrolled variable defined?",
       "options": [
         "A process variable that is not controlled",
         "The variable being maintained at the setpoint",
@@ -1697,7 +1697,7 @@
     },
     {
       "id": 104,
-      "q": "What is regulatory control, as defined in?",
+      "q": "What is regulatory control, as defined?",
       "options": [
         "Control when a disturbance causes the controlled variable to deviate from its setpoint",
         "Control when setpoint is the dominant disturbance",
@@ -1712,7 +1712,7 @@
     },
     {
       "id": 105,
-      "q": "What is servo control, as defined in?",
+      "q": "What is servo control, as defined?",
       "options": [
         "Control when the setpoint itself is the most important disturbance",
         "Control that never changes its setpoint",
@@ -1788,7 +1788,7 @@
     },
     {
       "id": 110,
-      "q": "Which notation is used for the Laplace transform of f(t) in?",
+      "q": "Which notation is used for the Laplace transform of f(t)?",
       "options": [
         "L{f(t)} or F(s)",
         "F(t) or L{s}",
