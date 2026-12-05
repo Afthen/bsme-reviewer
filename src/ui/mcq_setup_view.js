@@ -259,3 +259,14 @@ export function renderMcqSetupView(stage, context) {
   card.appendChild(bottomRow);
   stage.appendChild(card);
 }
+
+export function renderMcqLauncherTimerControl(mode, seconds, onChange) {
+  if (!["study", "exam"].includes(mode)) {
+    throw new TypeError("MCQ launcher timer mode must be study or exam.");
+  }
+  return createTimerInputBlock(
+    mode,
+    () => seconds,
+    (_mode, value) => onChange?.(value)
+  );
+}
