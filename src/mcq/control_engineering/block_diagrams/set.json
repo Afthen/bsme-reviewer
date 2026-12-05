@@ -289,7 +289,7 @@
     },
     {
       "id": 12,
-      "q": "What determines the characteristic equation of a feedback system in?",
+      "q": "What determines the characteristic equation of a feedback system?",
       "options": [
         "The denominator of the closed-loop transfer function",
         "The numerator of the forward transfer function only",
