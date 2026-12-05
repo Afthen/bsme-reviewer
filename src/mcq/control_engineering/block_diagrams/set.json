@@ -106,7 +106,7 @@
         "A time-history graph of the measured output"
       ],
       "answer": "A shorthand pictorial representation of a system's cause-and-effect relationship",
-      "explanation": "The source defines a block diagram as a shorthand pictorial representation of cause and effect.",
+      "explanation": "The defines a block diagram as a shorthand pictorial representation of cause and effect.",
       "sourcePage": [
         3
       ],
@@ -115,7 +115,7 @@
     },
     {
       "id": 2,
-      "q": "Which symbol is used in the source to represent addition or subtraction of signals?",
+      "q": "Which symbol is used to represent addition or subtraction of signals?",
       "options": [
         "A small circle called a summing point",
         "A rectangle called a transfer block",
@@ -123,7 +123,7 @@
         "A diamond called a takeoff point"
       ],
       "answer": "A small circle called a summing point",
-      "explanation": "The source says addition and subtraction are represented by a small circle called a summing point.",
+      "explanation": "The says addition and subtraction are represented by a small circle called a summing point.",
       "sourcePage": [
         3
       ],
@@ -149,7 +149,7 @@
     },
     {
       "id": 4,
-      "q": "In the source's first example, how is $x_3$ expressed in terms of two inputs and a constant?",
+      "q": "First example, how is $x_3$ expressed in terms of two inputs and a constant?",
       "options": [
         "$x_3=a_1x_1+a_2x_2-5$",
         "$x_3=a_1+a_2+x_1x_2$",
@@ -157,7 +157,7 @@
         "$x_3=x_1+x_2-5a_1a_2$"
       ],
       "answer": "$x_3=a_1x_1+a_2x_2-5$",
-      "explanation": "The page-4 example shows two weighted input paths summed with a subtractive constant input.",
+      "explanation": "The concept shows two weighted input paths summed with a subtractive constant input.",
       "sourcePage": [
         4
       ]
@@ -172,7 +172,7 @@
         "The reference input"
       ],
       "answer": "The direct or forward transfer function",
-      "explanation": "The canonical-form slide defines G as the direct transfer function, also called the forward transfer function.",
+      "explanation": "The canonical-form example defines G as the direct transfer function, also called the forward transfer function.",
       "sourcePage": [
         6
       ],
@@ -189,7 +189,7 @@
         "The error signal"
       ],
       "answer": "The feedback transfer function",
-      "explanation": "The slide identifies H as the feedback transfer function.",
+      "explanation": "The concept identifies H as the feedback transfer function.",
       "sourcePage": [
         6
       ],
@@ -206,7 +206,7 @@
         "$1+G(s)+H(s)$"
       ],
       "answer": "$G(s)H(s)$",
-      "explanation": "The source defines the loop transfer function as the product GH.",
+      "explanation": "The defines the loop transfer function as the product GH.",
       "sourcePage": [
         6,
         8
@@ -216,7 +216,7 @@
     },
     {
       "id": 8,
-      "q": "For the standard negative-feedback canonical system shown in the source, what is the closed-loop transfer function?",
+      "q": "For the standard negative-feedback canonical system shown, what is the closed-loop transfer function?",
       "options": [
         "$\\frac{G(s)}{1+G(s)H(s)}$",
         "$\\frac{G(s)}{1-G(s)H(s)}$",
@@ -243,7 +243,7 @@
         "$1+G(s)H(s)$"
       ],
       "answer": "$\\frac{1}{1+G(s)H(s)}$",
-      "explanation": "The source's canonical-form slide gives the error ratio as 1/(1+GH).",
+      "explanation": "The canonical-form example gives the error ratio as 1/(1+GH).",
       "sourcePage": [
         6,
         8
@@ -261,7 +261,7 @@
         "$G(s)+H(s)$"
       ],
       "answer": "$\\frac{G(s)H(s)}{1+G(s)H(s)}$",
-      "explanation": "The source identifies the primary feedback ratio as GH/(1+GH).",
+      "explanation": "The identifies the primary feedback ratio as GH/(1+GH).",
       "sourcePage": [
         6,
         8
@@ -289,7 +289,7 @@
     },
     {
       "id": 12,
-      "q": "What determines the characteristic equation of a feedback system in the supplied material?",
+      "q": "What determines the characteristic equation of a feedback system in?",
       "options": [
         "The denominator of the closed-loop transfer function",
         "The numerator of the forward transfer function only",
@@ -297,7 +297,7 @@
         "The number of summing points"
       ],
       "answer": "The denominator of the closed-loop transfer function",
-      "explanation": "The source says the denominator of the closed-loop transfer function determines the characteristic equation.",
+      "explanation": "The says the denominator of the closed-loop transfer function determines the characteristic equation.",
       "sourcePage": [
         6,
         7
@@ -315,7 +315,7 @@
         "$G(s)H(s)=1$"
       ],
       "answer": "$1+G(s)H(s)=0$",
-      "explanation": "The source's characteristic-equation slide and example use 1+GH=0 for negative feedback.",
+      "explanation": "The characteristic-equation example and example use 1+GH=0 for negative feedback.",
       "sourcePage": [
         6,
         7,
@@ -326,7 +326,7 @@
     },
     {
       "id": 14,
-      "q": "What is identified as the open-loop transfer function in the source's worked canonical example?",
+      "q": "What is identified as the open-loop transfer function worked canonical example?",
       "options": [
         "$G(s)H(s)$",
         "$G(s)$ only",
@@ -344,7 +344,7 @@
     },
     {
       "id": 15,
-      "q": "What is identified as the feed-forward transfer function in the source's worked example?",
+      "q": "What is identified as the feed-forward transfer function worked example?",
       "options": [
         "$G(s)$",
         "$H(s)$",
@@ -370,7 +370,7 @@
         "It is a physical drawing rather than a mathematical model"
       ],
       "answer": "It may contain several feedback or feed-forward loops and multiple inputs",
-      "explanation": "The source says practical diagrams can be complicated and contain multiple loops and inputs.",
+      "explanation": "The says practical diagrams can be complicated and contain multiple loops and inputs.",
       "sourcePage": [
         9
       ]
@@ -385,7 +385,7 @@
         "Change the values of all transfer functions"
       ],
       "answer": "Reduce a multiple-loop linear feedback system to canonical form",
-      "explanation": "The source states that systematic reduction can bring multiple-loop linear feedback systems to canonical form.",
+      "explanation": "The states that systematic reduction can bring multiple-loop linear feedback systems to canonical form.",
       "sourcePage": [
         9
       ]
@@ -451,7 +451,7 @@
         "$1+G$"
       ],
       "answer": "$1/G$",
-      "explanation": "The source's rule inserts an inverse block in the side input when the summing point is moved ahead of G.",
+      "explanation": "The rule inserts an inverse block in the side input when the summing point is moved ahead of G.",
       "sourcePage": [
         11
       ],
@@ -502,7 +502,7 @@
         "$GH$"
       ],
       "answer": "$\\frac{G}{1+GH}$",
-      "explanation": "The feedback-loop reduction rule shown in the source gives G/(1+GH) for negative feedback.",
+      "explanation": "The feedback-loop reduction rule shown gives G/(1+GH) for negative feedback.",
       "sourcePage": [
         13
       ],
@@ -536,7 +536,7 @@
         "Changing system poles without changing the transfer function"
       ],
       "answer": "Moving summing points and moving pickoff points across blocks",
-      "explanation": "The source separately illustrates moving summing points and pickoff points relative to a block.",
+      "explanation": "The separately illustrates moving summing points and pickoff points relative to a block.",
       "sourcePage": [
         11,
         12
@@ -544,7 +544,7 @@
     },
     {
       "id": 27,
-      "q": "What does the source demonstrate can be done with two neighboring summing points?",
+      "q": "What does the demonstrate can be done with two neighboring summing points?",
       "options": [
         "Their order can be swapped",
         "They must always be merged into a transfer block",
@@ -599,7 +599,7 @@
         "They are left unchanged and ignored"
       ],
       "answer": "They are eliminated using the feedback-reduction rule",
-      "explanation": "The continuation slide says to eliminate the remaining minor feedback loops using the feedback-loop rule.",
+      "explanation": "The continuation example says to eliminate the remaining minor feedback loops using the feedback-loop rule.",
       "sourcePage": [
         16
       ]
@@ -614,14 +614,14 @@
         "The reference input is removed"
       ],
       "answer": "Remaining cascade-connected blocks are combined",
-      "explanation": "The example then combines remaining cascade blocks to complete the reduction.",
+      "explanation": "The concept then combines remaining cascade blocks to complete the reduction.",
       "sourcePage": [
         16
       ]
     },
     {
       "id": 32,
-      "q": "Which set of quantities does the source's final block-diagram activity ask the learner to determine?",
+      "q": "Which set of quantities does the block-diagram activity ask the learner to determine?",
       "options": [
         "Open-loop, feed-forward, control, feedback, error, and closed-loop transfer functions, plus the characteristic equation",
         "Only the sensor range and actuator power",
@@ -680,7 +680,7 @@
         "A characteristic equation"
       ],
       "answer": "A takeoff point",
-      "explanation": "The source distinguishes a takeoff point from the summing point used for addition or subtraction.",
+      "explanation": "The distinguishes a takeoff point from the summing point used for addition or subtraction.",
       "sourcePage": [
         3
       ],
@@ -689,7 +689,7 @@
     },
     {
       "id": 36,
-      "q": "Which transfer-function relationship is the denominator condition associated with closed-loop poles in the source's examples?",
+      "q": "Which transfer-function relationship is the denominator condition associated with closed-loop poles examples?",
       "options": [
         "$1+G(s)H(s)=0$",
         "$G(s)+H(s)=1$",
@@ -697,7 +697,7 @@
         "$G(s)/H(s)=0$"
       ],
       "answer": "$1+G(s)H(s)=0$",
-      "explanation": "The example identifies the characteristic equation as 1+GH=0; the source then asks for closed-loop poles and zeros.",
+      "explanation": "The characteristic equation is the characteristic equation as 1+GH=0; the then asks for closed-loop poles and zeros.",
       "sourcePage": [
         6,
         7,
@@ -708,7 +708,7 @@
     },
     {
       "id": 37,
-      "q": "In the source's second block-diagram example, which expression defines $x_2$?",
+      "q": "Second block-diagram example, which expression defines $x_2$?",
       "options": [
         "$x_2=a_1\\frac{dx_1}{dt}+\\frac{1}{b}\\int x_1\\,dt$",
         "$x_2=a_1x_1+b\\frac{dx_1}{dt}$",
@@ -716,7 +716,7 @@
         "$x_2=a_1\\frac{d^2x_1}{dt^2}+b\\int x_1\\,dt$"
       ],
       "answer": "$x_2=a_1\\frac{dx_1}{dt}+\\frac{1}{b}\\int x_1\\,dt$",
-      "explanation": "The page-5 example writes x2 as the sum of a1 times the derivative of x1 and 1/b times the integral of x1.",
+      "explanation": "The concept writes x2 as the sum of a1 times the derivative of x1 and 1/b times the integral of x1.",
       "sourcePage": [
         5
       ],
@@ -725,7 +725,7 @@
     },
     {
       "id": 38,
-      "q": "In the source's second block-diagram example, what is the sign of the term involving $b x_1$ in the expression for $x_3$?",
+      "q": "Second block-diagram example, what is the sign of the term involving $b x_1$ in the expression for $x_3$?",
       "options": [
         "Negative: $-b x_1$",
         "Positive: $+b x_1$",
@@ -733,7 +733,7 @@
         "The term is absent"
       ],
       "answer": "Negative: $-b x_1$",
-      "explanation": "The page-5 expression is x3 = a d²x1/dt² + 3 dx1/dt − b x1.",
+      "explanation": "The expression is x3 = a d²x1/dt² + 3 dx1/dt − b x1.",
       "sourcePage": [
         5
       ],
@@ -755,11 +755,11 @@
         17
       ],
       "diagramId": "activity-5-block-diagram",
-      "diagramAlt": "Activity 5 source-derived diagram with forward path and feedback branches"
+      "diagramAlt": "Activity 5 diagram with forward path and feedback branches"
     },
     {
       "id": 40,
-      "q": "Which operation does the derivative-block symbol on page 3 represent?",
+      "q": "Which operation does the derivative-block symbol on represent?",
       "options": [
         "Differentiation of its input signal with respect to time",
         "Integration of its input signal over time",
@@ -767,7 +767,7 @@
         "Comparison of two signals at a summing junction"
       ],
       "answer": "Differentiation of its input signal with respect to time",
-      "explanation": "The source symbol guide labels the derivative block as d/dt.",
+      "explanation": "The symbol guide labels the derivative block as d/dt.",
       "sourcePage": [
         3
       ],
@@ -776,12 +776,12 @@
     },
     {
       "id": 41,
-      "q": "In the page-4 weighted-signal diagram, which expression represents x3?",
+      "q": "In the weighted-signal diagram, which expression represents x3?",
       "options": [
-        "x3 = a1 + a2 + x1x2",
-        "x3 = a1x1 − a2x2 + 5",
-        "x3 = x1 + x2 − 5a1a2",
-        "x3 = a1x1 + a2x2 − 5"
+        "X3 = a1 + a2 + x1x2",
+        "X3 = a1x1 − a2x2 + 5",
+        "X3 = x1 + x2 − 5a1a2",
+        "X3 = a1x1 + a2x2 − 5"
       ],
       "answer": "x3 = a1x1 + a2x2 − 5",
       "explanation": "Each input is multiplied by its path gain, the contributions are summed, and the constant enters with a negative sign.",
@@ -793,7 +793,7 @@
     },
     {
       "id": 42,
-      "q": "Which pair of signal operations appears in the page-5 block-diagram example for x2?",
+      "q": "Which pair of signal operations appears in the block-diagram example for x2?",
       "options": [
         "A derivative term and a second derivative term only",
         "A feedback ratio and a characteristic equation",
@@ -810,7 +810,7 @@
     },
     {
       "id": 43,
-      "q": "In the canonical negative-feedback system on page 6, how is the error signal E formed?",
+      "q": "In the canonical negative-feedback system on, how is the error signal E formed?",
       "options": [
         "E = C − R",
         "E = R − B",
@@ -827,7 +827,7 @@
     },
     {
       "id": 44,
-      "q": "For the page-8 numerical example with K = 10 and H(s) = 0.1, what is the reduced closed-loop transfer function?",
+      "q": "For the numerical example with K = 10 and H(s) = 0.1, what is the reduced closed-loop transfer function?",
       "options": [
         "C(s)/R(s) = 10/(11s + 2)",
         "C(s)/R(s) = 10/(11s + 1)",
@@ -844,7 +844,7 @@
     },
     {
       "id": 45,
-      "q": "When two transfer-function blocks are connected in cascade as on page 10, what is their equivalent transfer function?",
+      "q": "When two transfer-function blocks are connected in cascade as on, what is their equivalent transfer function?",
       "options": [
         "The sum of the two transfer functions",
         "The difference of the two transfer functions",
@@ -861,7 +861,7 @@
     },
     {
       "id": 46,
-      "q": "When two parallel block outputs are added as on page 10, what is their equivalent transfer function?",
+      "q": "When two parallel block outputs are added as on, what is their equivalent transfer function?",
       "options": [
         "The ratio of the two transfer functions",
         "The reciprocal of their sum",
@@ -912,7 +912,7 @@
     },
     {
       "id": 49,
-      "q": "What is the equivalent transfer function of the standard negative-feedback loop reduced on page 13?",
+      "q": "What is the equivalent transfer function of the standard negative-feedback loop reduced on?",
       "options": [
         "G/(1 − GH)",
         "GH/(1 + G)",
@@ -920,7 +920,7 @@
         "G/(1 + GH)"
       ],
       "answer": "G/(1 + GH)",
-      "explanation": "The source gives G/(1 + GH) for the standard negative-feedback loop.",
+      "explanation": "The gives G/(1 + GH) for the standard negative-feedback loop.",
       "sourcePage": [
         13
       ],
@@ -929,7 +929,7 @@
     },
     {
       "id": 50,
-      "q": "In the multi-loop reduction example on pages 14–16, what is the stated overall strategy?",
+      "q": "In the multi-loop reduction example, what is the stated overall strategy?",
       "options": [
         "Remove feedback signals without changing the forward path",
         "Replace every transfer function with a physical component",
