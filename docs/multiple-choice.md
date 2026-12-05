@@ -30,3 +30,10 @@ Use `npm run clean:mcqs` to sanitize repository MCQ banks and `npm test` to run 
 ## Control Engineering diagram presentation
 
 The shared `renderMcqQuestionMedia` boundary wraps every recursive Control Engineering diagram in a native keyboard-operable expand/collapse button. The compact state is a bounded preview; expansion reveals the complete SVG without changing its semantic model, layout, viewBox, or provenance. The control exposes `aria-expanded` and `aria-controls`, and is shared by Study, Exam, and graded Summary. Schematic node, edge, and annotation labels use one rendered-width-relative font-size ratio, keeping their CSS-pixel size consistent across diagram extents; the renderer expands its viewBox around the resulting text bounds. Non-Control-Engineering media and other spatial renderer consumers retain their existing presentation.
+
+
+## MCQ mathematical presentation
+
+- All authored MCQ math is normalized at the MCQ-owned typesetMcqMath boundary before the shared KaTeX auto-renderer runs. Within recognized TeX delimiters, \frac and \tfrac are promoted to \dfrac, so inline as well as display math uses a full-height stacked numerator and denominator. Prose outside math delimiters is unchanged.
+- The shared typesetMath helper and Generated Problem's direct rendering/derivation path are not modified by this policy. Generated Problem intentionally retains its existing mix of compact and full-size fractions.
+- The recursive SVG renderer currently emits diagram labels as plain SVG text and does not typeset TeX. The 27 Control Engineering semantic diagrams must therefore remain equation-free in their learner-facing label/description/composition fields until an SVG-native math-label representation is introduced. A regression test rejects raw TeX delimiters and fraction macros in those fields, preventing a fraction from silently appearing as compressed or unrendered SVG text. Any future equation-bearing diagram must add a genuine full-height SVG math representation and bounds/accessibility tests before its equation is admitted.
