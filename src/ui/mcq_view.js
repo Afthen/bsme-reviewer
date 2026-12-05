@@ -38,7 +38,8 @@ let mcqMode = "study"; // "study" | "exam"
 
 // Batch counts
 let studyBatchSize = 25;
-let setCounts = {}; // setId -> number (for Exam Mode)
+let setCounts = {}; // setId -> number (for standalone Exam Mode)
+let examPooledBatchSize = null; // one total count across selected banks for Study Launcher Test mode
 
 // Timer config (0 = disabled)
 let studyTimerSeconds = 0;
@@ -168,6 +169,7 @@ function syncBatchCounts() {
 
 function getSelectedQuestionCount() {
   if (mcqMode === "study") return studyBatchSize;
+  if (examPooledBatchSize !== null) return examPooledBatchSize;
   return activeSets.reduce((sum, s) => sum + (setCounts[s.id] || 0), 0);
 }
 
@@ -228,6 +230,8 @@ export function renderMcqSets(sets = []) {
   answers = {};
   timedOutItems = new Set();
   examSubmitted = false;
+  examPooledBatchSize = null;
+  studyCompletionHandler = null;
   mcqTimer.setLocked(false);
   isPaused = false;
   unansweredPromptOpen = false;
@@ -249,11 +253,15 @@ export function getMcqStudySnapshot() {
   return {
     version: 1,
     phase,
+    mcqMode,
     currentIndex,
     answers: { ...answers },
     timedOutItems: [...timedOutItems],
     studyBatchSize,
     studyTimerSeconds,
+    examTimerSeconds,
+    examPooledBatchSize,
+    examSubmitted,
     remainingSeconds: mcqTimer.getRemainingSeconds(),
     elapsedSeconds: mcqTimer.getElapsedSeconds(),
     sessionItems: sessionItems.map(item => ({
@@ -280,16 +288,20 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete) {
   });
 
   activeSets = Array.isArray(sets) ? sets : [];
-  mcqMode = "study";
+  mcqMode = snapshot.mcqMode === "exam" ? "exam" : "study";
   sessionItems = restoreSessionItems(packed, snapshot.sessionItems);
   studyBatchSize = Math.max(1, Math.min(Math.trunc(Number(snapshot.studyBatchSize) || sessionItems.length), sessionItems.length));
   studyTimerSeconds = Math.max(0, Math.floor(Number(snapshot.studyTimerSeconds) || 0));
+  examTimerSeconds = Math.max(0, Math.floor(Number(snapshot.examTimerSeconds) || 0));
+  examPooledBatchSize = mcqMode === "exam" && Number.isSafeInteger(snapshot.examPooledBatchSize) && snapshot.examPooledBatchSize > 0
+    ? Math.min(snapshot.examPooledBatchSize, getTotalAvailableQuestions())
+    : null;
   currentIndex = Math.max(0, Math.min(Math.trunc(Number(snapshot.currentIndex) || 0), sessionItems.length - 1));
   answers = snapshot.answers && typeof snapshot.answers === "object" && !Array.isArray(snapshot.answers)
     ? { ...snapshot.answers }
     : {};
   timedOutItems = new Set(Array.isArray(snapshot.timedOutItems) ? snapshot.timedOutItems.filter(Number.isSafeInteger) : []);
-  examSubmitted = false;
+  examSubmitted = mcqMode === "exam" && snapshot.examSubmitted === true;
   unansweredPromptOpen = false;
   studyCompletionHandler = typeof onComplete === "function" ? onComplete : null;
   mcqTimer.setLocked(false);
@@ -302,22 +314,29 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete) {
     // immediately with the ordinary Pause control if they want to stop.
     phase = "active";
     isPaused = false;
-    mcqTimer.setRemainingSeconds(Math.max(0, Number(snapshot.remainingSeconds) || studyTimerSeconds));
+    const fallbackSeconds = mcqMode === "study" ? studyTimerSeconds : examTimerSeconds;
+    const savedRemaining = Number.isFinite(snapshot.remainingSeconds)
+      ? Math.max(0, snapshot.remainingSeconds)
+      : fallbackSeconds;
+    mcqTimer.setRemainingSeconds(savedRemaining);
     resumeTimerOnUnpause = false;
-    if (timedOutItems.has(currentIndex) && answers[currentIndex] === undefined) {
+    if (mcqMode === "study" && timedOutItems.has(currentIndex) && answers[currentIndex] === undefined) {
       mcqTimer.setLocked(true);
     }
   }
   mcqTimer.beginSession();
   mcqTimer.setElapsedSeconds(snapshot.elapsedSeconds);
   renderMcqShell();
-  if (phase === "active" && isTimerEnabled() &&
-      answers[currentIndex] === undefined && !timedOutItems.has(currentIndex)) {
+  if (phase === "active" && isTimerEnabled()) {
     const remaining = mcqTimer.getRemainingSeconds();
-    if (remaining > 0) startCountdown(remaining, handleStudyTimerExpire);
-    else {
+    if (mcqMode === "study" && (answers[currentIndex] !== undefined || timedOutItems.has(currentIndex))) {
+      mcqTimer.setLocked(timedOutItems.has(currentIndex) && answers[currentIndex] === undefined);
+    } else if (remaining > 0) {
+      startCountdown(remaining, mcqMode === "study" ? handleStudyTimerExpire : handleExamTimerExpire);
+    } else {
       mcqTimer.setLocked(true);
-      handleStudyTimerExpire();
+      if (mcqMode === "study") handleStudyTimerExpire();
+      else handleExamTimerExpire();
     }
   }
   document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
@@ -326,7 +345,23 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete) {
 export function startMcqStudyActivity(sets, count, onComplete) {
   activeSets = Array.isArray(sets) ? sets : [];
   mcqMode = "study";
+  examPooledBatchSize = null;
   studyBatchSize = Math.max(1, Math.min(Math.trunc(Number(count) || 1), getTotalAvailableQuestions()));
+  studyCompletionHandler = typeof onComplete === "function" ? onComplete : null;
+  resumeTimerOnUnpause = false;
+  syncBatchCounts();
+  startNewMcqBatch();
+}
+
+/** Launch the existing scrollable Exam renderer from the Study activity launcher. */
+export function startMcqExamActivity(sets, count, totalTimerSeconds, onComplete) {
+  activeSets = Array.isArray(sets) ? sets : [];
+  mcqMode = "exam";
+  const total = getTotalAvailableQuestions();
+  examPooledBatchSize = total > 0
+    ? Math.max(1, Math.min(Math.trunc(Number(count) || 1), total))
+    : 0;
+  examTimerSeconds = Math.max(0, Math.min(359999, Math.floor(Number(totalTimerSeconds) || 0)));
   studyCompletionHandler = typeof onComplete === "function" ? onComplete : null;
   resumeTimerOnUnpause = false;
   syncBatchCounts();
@@ -346,6 +381,8 @@ export function startNewMcqBatch(customItems = null) {
     let packed = [];
     if (mcqMode === "study") {
       packed = selectBatch(activeSets, studyBatchSize);
+    } else if (examPooledBatchSize !== null) {
+      packed = selectBatch(activeSets, examPooledBatchSize);
     } else {
       for (const s of activeSets) {
         const count = setCounts[s.id] || 0;
