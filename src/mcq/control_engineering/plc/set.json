@@ -342,7 +342,7 @@
     },
     {
       "id": 18,
-      "q": "Which three attributes are used to describe PLCs in?",
+      "q": "Which three attributes are used to describe PLCs?",
       "options": [
         "Reprogrammable, reusable, and reliable",
         "Disposable, fixed, and fragile",
@@ -612,7 +612,7 @@
     },
     {
       "id": 36,
-      "q": "What is the primary benefit of modular I/O highlighted in?",
+      "q": "What is the primary benefit of modular I/O highlighted?",
       "options": [
         "Greater options and flexibility in selecting modules",
         "Lower flexibility than fixed I/O",
@@ -789,7 +789,7 @@
     },
     {
       "id": 47,
-      "q": "What is the processor's microprocessor responsible for in?",
+      "q": "What is the processor's microprocessor responsible for?",
       "options": [
         "Implementing logic and controlling communication among modules",
         "Converting pneumatic signals to current",
@@ -1270,7 +1270,7 @@
     },
     {
       "id": 79,
-      "q": "Which additional objective of PLC use is stated in?",
+      "q": "Which additional objective of PLC use is stated?",
       "options": [
         "Reduce human effort by allowing control without continuous manual operation",
         "Require an operator to adjust every output continuously",
