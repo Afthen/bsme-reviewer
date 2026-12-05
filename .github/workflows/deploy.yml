@@ -24,7 +24,28 @@ jobs:
           ref: main
           path: main-source
 
+      - name: Detect optional development branch
+        id: dev_ref
+        shell: bash
+        run: |
+          set +e
+          git -C main-source ls-remote --exit-code origin refs/heads/dev >/dev/null
+          status=$?
+          set -e
+
+          if [[ "$status" -eq 0 ]]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Development ref exists; include the isolated preview."
+          elif [[ "$status" -eq 2 ]]; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Development ref is absent; continue with the production-only build."
+          else
+            echo "Unable to determine whether the development ref exists (git ls-remote exit $status)." >&2
+            exit "$status"
+          fi
+
       - name: Check out development source
+        if: steps.dev_ref.outputs.exists == 'true'
         uses: actions/checkout@v6
         with:
           ref: dev
@@ -34,14 +55,13 @@ jobs:
         with:
           node-version-file: main-source/.nvmrc
           cache: npm
-          cache-dependency-path: |
-            main-source/package-lock.json
-            dev-source/package-lock.json
+          cache-dependency-path: main-source/package-lock.json
 
       - name: Install production dependencies
         run: npm ci --prefix main-source
 
       - name: Install development dependencies
+        if: steps.dev_ref.outputs.exists == 'true'
         run: npm ci --prefix dev-source
 
       - name: Generate production registries and run the full production suite
@@ -50,20 +70,26 @@ jobs:
           npm test --prefix main-source
 
       - name: Generate development registries and run the full development suite
+        if: steps.dev_ref.outputs.exists == 'true'
         run: |
           npm run gen:registry --prefix dev-source
           npm test --prefix dev-source
 
-      - name: Assemble production site and isolated development preview
+      - name: Assemble production site and optional isolated development preview
+        env:
+          DEV_EXISTS: ${{ steps.dev_ref.outputs.exists }}
         run: |
           export MAIN_SHA="$(git -C main-source rev-parse HEAD)"
-          export DEV_SHA="$(git -C dev-source rev-parse HEAD)"
-          builder_source=main-source
-          if [[ ! -f "$builder_source/scripts/assemble_pages_preview.js" ]]; then
-            builder_source=dev-source
+          if [[ "$DEV_EXISTS" == "true" ]]; then
+            export DEV_SHA="$(git -C dev-source rev-parse HEAD)"
+            node main-source/scripts/assemble_pages_preview.js main-source dev-source _site
+            test -f _site/previews/dev/index.html
+          else
+            node main-source/scripts/assemble_pages_preview.js main-source "" _site
+            test ! -e _site/previews/dev
           fi
-          node "$builder_source/scripts/assemble_pages_preview.js" main-source dev-source _site
-
+          test -f _site/index.html
+          test -f _site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v5
         with:

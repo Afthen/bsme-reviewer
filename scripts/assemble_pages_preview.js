@@ -167,13 +167,42 @@ export async function assemblePagesPreview({
   mainSha,
   devSha
 }) {
-  if (!mainSource || !devSource || !outputDir) {
-    throw new TypeError("Production source, development source, and output directory are required.");
+  if (!mainSource || !outputDir) {
+    throw new TypeError("Production source and output directory are required.");
   }
 
   const mainRoot = path.resolve(mainSource);
-  const devRoot = path.resolve(devSource);
   const outputRoot = path.resolve(outputDir);
+  const productionSha = requireCommitSha(mainSha, "mainSha");
+  const relativeMainOutput = path.relative(mainRoot, outputRoot);
+  if (!relativeMainOutput || (!relativeMainOutput.startsWith("..") && !path.isAbsolute(relativeMainOutput))) {
+    throw new Error("The Pages output directory cannot be inside the production source directory.");
+  }
+
+  // A missing dev branch removes only the preview; production remains shippable.
+  if (!devSource) {
+    if (devSha) {
+      throw new TypeError("devSha cannot be provided without a development source.");
+    }
+    await fs.access(path.join(mainRoot, "index.html"));
+    await fs.rm(outputRoot, { recursive: true, force: true });
+    await fs.mkdir(outputRoot, { recursive: true });
+    await copySourceTree(mainRoot, outputRoot);
+    await fs.writeFile(path.join(outputRoot, ".nojekyll"), "", "utf8");
+    return {
+      productionSha,
+      developmentSha: null,
+      outputDir: outputRoot,
+      previewDir: null,
+      previewUrlPath: null
+    };
+  }
+
+  if (!devSha) {
+    throw new TypeError("devSha is required when a development source is provided.");
+  }
+
+  const devRoot = path.resolve(devSource);
   if (mainRoot === devRoot) throw new Error("Production and development sources must be different directories.");
   for (const source of [mainRoot, devRoot]) {
     const relativeOutput = path.relative(source, outputRoot);
@@ -182,7 +211,6 @@ export async function assemblePagesPreview({
     }
   }
 
-  const productionSha = requireCommitSha(mainSha, "mainSha");
   const developmentSha = requireCommitSha(devSha, "devSha");
 
   await Promise.all([
