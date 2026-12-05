@@ -716,7 +716,7 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           };
         },initialSvgPng.toString("base64"));
         console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,rasterReport}));
-        const mountedFrameProbe=await page.evaluate(async()=>{
+        const mountedFrameCloneProbe=await page.evaluate(async()=>{
           const original=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
           if(!original)return {available:false};
           const originalChildren=[...original.childNodes];
@@ -724,18 +724,21 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           original.replaceWith(replacement);
           const afterPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
           await afterPaint();
-          originalChildren.forEach(child=>replacement.appendChild(child));
+          const freshChildren=originalChildren.map(child=>child.cloneNode(true));
+          replacement.append(...freshChildren);
           await afterPaint();
           return {
             available:true,
             rootConnected:replacement.isConnected,
             originalChildCount:originalChildren.length,
-            childrenPreserved:originalChildren.every((child,index)=>replacement.childNodes[index]===child),
+            freshChildCount:freshChildren.length,
+            childTags:freshChildren.map(child=>child.tagName),
+            allFresh: freshChildren.every((child,index)=>child!==originalChildren[index]),
             viewBox:replacement.getAttribute("viewBox")
           };
         });
-        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-after-mounted-root-frame.png`});
-        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,mountedFrameProbe}));
+        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-after-mounted-root-frame-fresh-children.png`});
+        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,mountedFrameCloneProbe}));
         if(!rasterReport.passed){
           throw new Error(viewport.name+"/diesel-cycle: SVG geometry exists but the pre-probe screenshot contains insufficient painted pixels "+JSON.stringify(rasterReport));
         }
