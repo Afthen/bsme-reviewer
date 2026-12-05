@@ -194,6 +194,6 @@ test("Study Modes toggle immediately and selected modes launch directly without 
   assert.doesNotMatch(html, /id="study-session-setup"|topic-dropdown-container/);
   assert.doesNotMatch(html, /id="app-mode-switch"/);
   assert.doesNotMatch(app, /app-mode-switch|renderStudySetupView|study-session-setup/);
-  assert.match(app, /buildStudyActivityRecipe\(\[activityType\]\)/);
+  assert.match(app, /buildStudyActivityRecipe\(\[activityType\],\s*\{\s*mcqBlockSize:\s*studyMcqSettings\.questionCount\s*\}\)/);
   assert.match(launcher, /onStart\(activity\.id\)/);
 });

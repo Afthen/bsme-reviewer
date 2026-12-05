@@ -511,3 +511,145 @@
 
 
 
+
+
+/* Direct Study/Test launcher controls */
+.study-launcher-mode-section {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 auto 1rem;
+  max-width: 860px;
+}
+
+.study-launcher-mode-label,
+.study-launcher-setting-label {
+  color: var(--text-muted, #777);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.study-launcher-mode-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border, #d0d7de);
+  border-radius: 6px;
+  background: var(--bg, #f6f8fa);
+}
+
+.study-launcher-mode-choice {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.9rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted, #656d76);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.study-launcher-mode-choice:hover,
+.study-launcher-mode-choice:focus-visible {
+  color: var(--text, #1f2328);
+  outline-offset: 2px;
+}
+
+.study-launcher-mode-choice.active,
+.study-launcher-mode-choice[aria-pressed="true"] {
+  background: var(--card, #fff);
+  color: var(--text, #1f2328);
+  box-shadow: 0 1px 2px rgba(31, 35, 40, 0.12);
+}
+
+.study-launcher-actions {
+  display: flex;
+  min-width: min(100%, 19rem);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.study-launcher-mcq-settings {
+  display: flex;
+  width: 100%;
+  align-items: flex-end;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.study-launcher-setting {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.study-launcher-number-input {
+  box-sizing: border-box;
+  width: 5.5rem;
+  min-height: 2.15rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--border, #d0d7de);
+  border-radius: 5px;
+  background: var(--bg, #fff);
+  color: var(--text, #1f2328);
+  font: inherit;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-launcher-setting .mcq-timer-field-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+}
+
+.study-launcher-timer-setting .mcq-timer-input {
+  width: 6.2rem;
+  min-height: 2.15rem;
+}
+
+.study-launcher-actions .study-launcher-start {
+  min-height: 2.4rem;
+}
+
+@media (max-width: 600px) {
+  .study-launcher-mode-section {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .study-launcher-mode-switch {
+    width: 100%;
+  }
+
+  .study-launcher-mode-choice {
+    flex: 1;
+  }
+
+  .study-launcher-actions {
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+  }
+
+  .study-launcher-mcq-settings {
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .study-launcher-setting {
+    flex: 1 1 7rem;
+  }
+
+  .study-launcher-actions .study-launcher-start {
+    width: 100%;
+  }
+}

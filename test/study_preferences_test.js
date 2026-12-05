@@ -5,10 +5,18 @@ import {
   APP_MODE_STORAGE_KEY,
   STUDY_ACTIVITY_STORAGE_KEY,
   DEFAULT_STUDY_ACTIVITY_TYPES,
+  STUDY_LAUNCH_MODE_STORAGE_KEY,
+  STUDY_MCQ_SETTINGS_STORAGE_KEY,
+  DEFAULT_STUDY_MCQ_SETTINGS,
   loadStudyActivityTypes,
   saveStudyActivityTypes,
   loadAppMode,
   saveAppMode,
+  loadStudyLaunchMode,
+  saveStudyLaunchMode,
+  loadStudyMcqSettings,
+  saveStudyMcqSettings,
+  normalizeStudyMcqSettings,
 } from "../src/core/study_preferences.js";
 import { STUDY_ACTIVITY_TYPES } from "../src/core/study_session.js";
 
@@ -74,4 +82,50 @@ test("Study Modes persistence fails safely when storage throws or is unavailable
 
 test("Study Modes derive their canonical option inventory and default order from the activity engine", () => {
   assert.deepEqual(DEFAULT_STUDY_ACTIVITY_TYPES, STUDY_ACTIVITY_TYPES);
+});
+
+
+test("Study/Test launch preference persists independently of selected Study activities", () => {
+  const storage = createStorage();
+  assert.equal(loadStudyLaunchMode(storage), "study");
+  assert.equal(saveStudyLaunchMode("test", storage).success, true);
+  assert.equal(storage.getItem(STUDY_LAUNCH_MODE_STORAGE_KEY), "test");
+  assert.equal(loadStudyLaunchMode(storage), "test");
+  assert.deepEqual(loadStudyActivityTypes(storage), DEFAULT_STUDY_ACTIVITY_TYPES);
+  assert.equal(saveStudyLaunchMode("unknown", storage).reason, "invalid_launch_mode");
+  storage.setItem(STUDY_LAUNCH_MODE_STORAGE_KEY, "{broken");
+  assert.equal(loadStudyLaunchMode(storage), "study");
+});
+
+test("Study MCQ count and mode-specific timers round-trip with safe bounds", () => {
+  const storage = createStorage();
+  assert.deepEqual(loadStudyMcqSettings(storage), DEFAULT_STUDY_MCQ_SETTINGS);
+  const configured = {
+    questionCount: 42,
+    studyTimerSeconds: 95,
+    testTimerSeconds: 3725
+  };
+  assert.equal(saveStudyMcqSettings(configured, storage).success, true);
+  assert.deepEqual(JSON.parse(storage.getItem(STUDY_MCQ_SETTINGS_STORAGE_KEY)), configured);
+  assert.deepEqual(loadStudyMcqSettings(storage), configured);
+  assert.deepEqual(normalizeStudyMcqSettings({
+    questionCount: 50000, studyTimerSeconds: 99999, testTimerSeconds: 999999
+  }), {
+    questionCount: 10000, studyTimerSeconds: 5999, testTimerSeconds: 359999
+  });
+  assert.equal(normalizeStudyMcqSettings({ questionCount: 0, studyTimerSeconds: 0, testTimerSeconds: 0 }), null);
+  storage.setItem(STUDY_MCQ_SETTINGS_STORAGE_KEY, "{broken");
+  assert.deepEqual(loadStudyMcqSettings(storage), DEFAULT_STUDY_MCQ_SETTINGS);
+});
+
+test("Study launcher preferences fail safely when browser storage is unavailable", () => {
+  const failingStorage = {
+    getItem() { throw new Error("storage unavailable"); },
+    setItem() { throw new Error("quota exceeded"); }
+  };
+  assert.equal(loadStudyLaunchMode(failingStorage), "study");
+  assert.deepEqual(loadStudyMcqSettings(failingStorage), DEFAULT_STUDY_MCQ_SETTINGS);
+  assert.equal(saveStudyLaunchMode("test", failingStorage).success, false);
+  assert.equal(saveStudyMcqSettings(DEFAULT_STUDY_MCQ_SETTINGS, failingStorage).success, false);
+  assert.equal(saveStudyMcqSettings(DEFAULT_STUDY_MCQ_SETTINGS, null).reason, "storage_unavailable");
 });

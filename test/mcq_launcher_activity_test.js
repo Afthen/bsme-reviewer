@@ -1,0 +1,220 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  startMcqStudyActivity,
+  startMcqExamActivity,
+  getMcqStudySnapshot,
+  restoreMcqStudyActivity,
+  cancelMcqStudyActivity
+} from "../src/ui/mcq_view.js";
+
+class FakeClassList {
+  constructor() { this.values = new Set(); }
+  add(...names) { names.forEach(name => this.values.add(name)); }
+  remove(...names) { names.forEach(name => this.values.delete(name)); }
+  contains(name) { return this.values.has(name); }
+  toggle(name, force) {
+    const next = force === undefined ? !this.values.has(name) : Boolean(force);
+    if (next) this.values.add(name);
+    else this.values.delete(name);
+    return next;
+  }
+}
+
+class FakeElement {
+  constructor(tagName = "div") {
+    this.tagName = String(tagName).toUpperCase();
+    this.children = [];
+    this.attributes = {};
+    this.dataset = {};
+    this.listeners = {};
+    this.classList = new FakeClassList();
+    this.style = {};
+    this._className = "";
+    this._textContent = "";
+    this._innerHTML = "";
+    this.id = "";
+    this.disabled = false;
+  }
+  set className(value) {
+    this._className = String(value);
+    this.classList.values = new Set(this._className.split(/\\s+/).filter(Boolean));
+  }
+  get className() { return this._className; }
+  set textContent(value) {
+    this._textContent = String(value ?? "");
+    this.children = [];
+  }
+  get textContent() {
+    return this._textContent + this.children.map(child => child.textContent).join("");
+  }
+  set innerHTML(value) {
+    this._innerHTML = String(value ?? "");
+    if (this._innerHTML === "") this.children = [];
+  }
+  get innerHTML() { return this._innerHTML; }
+  append(...nodes) { nodes.forEach(node => this.appendChild(node)); }
+  appendChild(node) { this.children.push(node); return node; }
+  replaceChildren(...nodes) { this.children = [...nodes]; }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  getAttribute(name) { return this.attributes[name] ?? null; }
+  addEventListener(type, callback) { (this.listeners[type] ||= []).push(callback); }
+  remove() {
+    if (this.parentElement) {
+      this.parentElement.children = this.parentElement.children.filter(child => child !== this);
+    }
+  }
+  scrollIntoView() {}
+  focus() {}
+  setSelectionRange() {}
+  querySelectorAll() { return []; }
+  click() {
+    if (this.disabled) return;
+    for (const callback of this.listeners.click || []) callback({ target: this });
+  }
+}
+
+function findById(root, id) {
+  const pending = [root];
+  while (pending.length) {
+    const element = pending.shift();
+    if (element.id === id) return element;
+    pending.push(...element.children);
+  }
+  return null;
+}
+
+function makeBank(id, questionId) {
+  return {
+    id,
+    title: id,
+    baseUrl: null,
+    questions: [{
+      id: questionId,
+      q: `Question ${id}`,
+      options: ["Correct", "Wrong A", "Wrong B", "Wrong C"],
+      answer: "A"
+    }]
+  };
+}
+
+function installEnvironment(t) {
+  const previous = {
+    document: globalThis.document,
+    CustomEvent: globalThis.CustomEvent,
+    setInterval: globalThis.setInterval,
+    clearInterval: globalThis.clearInterval,
+    queueMicrotask: globalThis.queueMicrotask
+  };
+  const root = new FakeElement("div");
+  root.id = "view-mcq";
+  root.classList.add("active");
+  let tick = null;
+  const microtasks = [];
+  globalThis.document = {
+    createElement: tag => new FakeElement(tag),
+    getElementById(id) {
+      const pending = [root];
+      while (pending.length) {
+        const element = pending.shift();
+        if (element.id === id) return element;
+        pending.push(...element.children);
+      }
+      return null;
+    },
+    addEventListener() {},
+    dispatchEvent() {},
+    querySelector() { return null; },
+    querySelectorAll() { return []; }
+  };
+  globalThis.CustomEvent = class CustomEvent {
+    constructor(type) { this.type = type; }
+  };
+  globalThis.setInterval = callback => {
+    tick = callback;
+    return 71;
+  };
+  globalThis.clearInterval = () => {};
+  globalThis.queueMicrotask = callback => microtasks.push(callback);
+
+  t.after(() => {
+    for (const callback of microtasks) callback();
+    cancelMcqStudyActivity();
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  });
+  return { root, tick: () => tick?.() };
+}
+
+test("launcher Study starts one pooled flashcard batch with the exact count and per-question timer", t => {
+  const { root } = installEnvironment(t);
+  const banks = [makeBank("bank-a", 1), makeBank("bank-b", 2), makeBank("bank-c", 3)];
+  const completed = [];
+  assert.equal(startMcqStudyActivity(banks, 2, result => completed.push(result), 75), true);
+  const snapshot = getMcqStudySnapshot();
+  assert.equal(snapshot.mcqMode, "study");
+  assert.equal(snapshot.studyLauncherBatchSize, 2);
+  assert.equal(snapshot.studyTimerSeconds, 75);
+  assert.equal(snapshot.sessionItems.length, 2);
+  assert.equal(snapshot.phase, "active");
+  assert.ok(root.children.length > 0);
+  assert.deepEqual(completed, []);
+});
+
+test("launcher Test pools all selected banks and keeps a zero timer disabled", t => {
+  const { root } = installEnvironment(t);
+  const banks = [makeBank("bank-a", 1), makeBank("bank-b", 2)];
+  assert.equal(startMcqExamActivity(banks, 2, 0, () => {}), true);
+  const snapshot = getMcqStudySnapshot();
+  assert.equal(snapshot.mcqMode, "exam");
+  assert.equal(snapshot.examPooledBatchSize, 2);
+  assert.equal(snapshot.examTimerSeconds, 0);
+  assert.equal(snapshot.sessionItems.length, 2);
+  assert.deepEqual(new Set(snapshot.sessionItems.map(item => item.setId)), new Set(["bank-a", "bank-b"]));
+  assert.equal(root.children.length > 0, true);
+  assert.equal(findById(root, "mcq-timer-pill"), null);
+});
+
+test("interrupted launcher Test restores its pooled questions and total-timer state", t => {
+  const { root } = installEnvironment(t);
+  const banks = [makeBank("bank-a", 1), makeBank("bank-b", 2)];
+  assert.equal(startMcqExamActivity(banks, 2, 90, () => {}), true);
+  const saved = getMcqStudySnapshot();
+  saved.remainingSeconds = 37;
+  cancelMcqStudyActivity();
+
+  let completed = null;
+  assert.doesNotThrow(() => restoreMcqStudyActivity(banks, saved, result => { completed = result; }));
+  const restored = getMcqStudySnapshot();
+  assert.equal(restored.mcqMode, "exam");
+  assert.equal(restored.examTimerSeconds, 90);
+  assert.equal(restored.examPooledBatchSize, 2);
+  assert.equal(restored.sessionItems.length, 2);
+  assert.equal(restored.remainingSeconds, 37);
+  assert.equal(restored.phase, "active");
+  assert.equal(completed, null);
+  assert.ok(root.children.length > 0);
+});
+
+test("Test total-timer expiry submits once and transitions to the existing graded summary", t => {
+  const { tick } = installEnvironment(t);
+  const banks = [makeBank("bank-a", 1), makeBank("bank-b", 2)];
+  assert.equal(startMcqExamActivity(banks, 2, 1, () => {}), true);
+  assert.equal(typeof tick, "function");
+  tick();
+  const snapshot = getMcqStudySnapshot();
+  assert.equal(snapshot.phase, "summary");
+  assert.equal(snapshot.mcqMode, "exam");
+  assert.equal(snapshot.examSubmitted, true);
+  assert.equal(snapshot.sessionItems.length, 2);
+  assert.equal(snapshot.remainingSeconds, 0);
+});
+
+test("launcher does not start an MCQ activity when selected banks contain no questions", t => {
+  installEnvironment(t);
+  assert.equal(startMcqStudyActivity([{ id: "empty", title: "Empty", questions: [] }], 10, () => {}, 30), false);
+  assert.equal(startMcqExamActivity([{ id: "empty", title: "Empty", questions: [] }], 10, 60, () => {}), false);
+  assert.equal(getMcqStudySnapshot(), null);
+});

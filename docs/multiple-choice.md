@@ -16,7 +16,11 @@ Multiple-choice review remains an independent question-bank domain, not a genera
 ## Engine boundaries
 
 - Standalone MCQ Study and Exam workflows belong to the MCQ system.
-- The activity launcher starts MCQ Review directly when that Study Mode is enabled and one or more banks are selected.
+- The Study Launcher starts MCQ Review directly when that activity is selected and one or more banks contain questions. It pools the selected banks in one MCQ-owned selection pool and uses the launcher question-count preference, bounded by the available question total.
+- In Study launch mode, MCQ Review uses the existing one-question-at-a-time flashcard workflow. Its timer duration is per question and restarts when the learner moves to another question.
+- In Test launch mode, MCQ Review uses the existing scrollable Exam sheet over the same selected-bank pool. Answers are not graded until the learner submits or the total-test timer expires; expiry submits once and transitions to the existing graded summary. Unanswered questions remain unanswered and are not written as incorrect mastery attempts.
+- The MCQ launcher stores the question count, Study per-question duration, and Test total duration separately from the Study/Test selector and the sidebar activity selection. A timer duration of zero means disabled.
+- Interrupted launcher MCQ sessions restore the selected question projections, answers, mode, count, remaining timer, and elapsed time through the existing MCQ snapshot/source-fingerprint validation path. Restore resolves every saved question against the current set of participating selected banks.
 - The MCQ engine owns question selection, answer grading, timers, answer/checkpoint restoration, and question-level mastery.
 - Do not merge MCQ question-bank mastery or architecture into generated-problem formula mastery. The generated-problem curriculum and MCQ bank registry remain independent.
 
