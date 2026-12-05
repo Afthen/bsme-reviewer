@@ -302,7 +302,7 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete) {
     ? Math.min(snapshot.studyLauncherBatchSize, getTotalAvailableQuestions())
     : null;
   studyTimerSeconds = Math.max(0, Math.min(5999, Math.floor(Number(snapshot.studyTimerSeconds) || 0)));
-  examTimerSeconds = Math.max(0, Math.floor(Number(snapshot.examTimerSeconds) || 0));
+  examTimerSeconds = Math.max(0, Math.min(359999, Math.floor(Number(snapshot.examTimerSeconds) || 0)));
   examPooledBatchSize = mcqMode === "exam" && Number.isSafeInteger(snapshot.examPooledBatchSize) && snapshot.examPooledBatchSize > 0
     ? Math.min(snapshot.examPooledBatchSize, getTotalAvailableQuestions())
     : null;
