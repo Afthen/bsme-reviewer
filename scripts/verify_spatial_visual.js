@@ -716,6 +716,26 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           };
         },initialSvgPng.toString("base64"));
         console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,rasterReport}));
+        const mountedFrameProbe=await page.evaluate(async()=>{
+          const original=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
+          if(!original)return {available:false};
+          const originalChildren=[...original.childNodes];
+          const replacement=original.cloneNode(false);
+          original.replaceWith(replacement);
+          const afterPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+          await afterPaint();
+          originalChildren.forEach(child=>replacement.appendChild(child));
+          await afterPaint();
+          return {
+            available:true,
+            rootConnected:replacement.isConnected,
+            originalChildCount:originalChildren.length,
+            childrenPreserved:originalChildren.every((child,index)=>replacement.childNodes[index]===child),
+            viewBox:replacement.getAttribute("viewBox")
+          };
+        });
+        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-after-mounted-root-frame.png`});
+        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,mountedFrameProbe}));
         if(!rasterReport.passed){
           throw new Error(viewport.name+"/diesel-cycle: SVG geometry exists but the pre-probe screenshot contains insufficient painted pixels "+JSON.stringify(rasterReport));
         }
