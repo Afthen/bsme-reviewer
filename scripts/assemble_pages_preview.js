@@ -202,9 +202,7 @@ export async function assemblePagesPreview({
     throw new TypeError("devSha is required when a development source is provided.");
   }
 
-  const mainRoot = path.resolve(mainSource);
   const devRoot = path.resolve(devSource);
-  const outputRoot = path.resolve(outputDir);
   if (mainRoot === devRoot) throw new Error("Production and development sources must be different directories.");
   for (const source of [mainRoot, devRoot]) {
     const relativeOutput = path.relative(source, outputRoot);
@@ -213,7 +211,6 @@ export async function assemblePagesPreview({
     }
   }
 
-  const productionSha = requireCommitSha(mainSha, "mainSha");
   const developmentSha = requireCommitSha(devSha, "devSha");
 
   await Promise.all([
