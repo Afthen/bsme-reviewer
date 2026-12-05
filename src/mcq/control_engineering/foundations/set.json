@@ -472,7 +472,7 @@
         "Open-loop systems only"
       ],
       "answer": "Multiple Input Multiple Output (MIMO)",
-      "explanation": "Modern control is applied to MIMO systems in.",
+      "explanation": "Modern control methods are used for multiple-input, multiple-output (MIMO) systems.",
       "sourcePage": [
         7,
         9
