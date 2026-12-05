@@ -637,6 +637,34 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         const svgBox=await svgLocator.boundingBox();
         await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg.png`});
         if(svgBox&&svgBox.width>0&&svgBox.height>0)await page.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-viewport.png`,clip:svgBox});
+        const panelAnimationBeforeWait=await page.evaluate(()=>{
+          const panel=document.getElementById("view-problem");
+          return {
+            className:panel?.className||null,
+            opacity:panel?getComputedStyle(panel).opacity:null,
+            transform:panel?getComputedStyle(panel).transform:null,
+            animations:(panel?.getAnimations({subtree:true})||[]).map(animation=>({
+              playState:animation.playState,
+              currentTime:animation.currentTime,
+              effect:animation.effect?.getTiming?.()||null
+            }))
+          };
+        });
+        await page.waitForTimeout(250);
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        const panelAnimationAfterWait=await page.evaluate(()=>{
+          const panel=document.getElementById("view-problem");
+          return {
+            opacity:panel?getComputedStyle(panel).opacity:null,
+            transform:panel?getComputedStyle(panel).transform:null,
+            animations:(panel?.getAnimations({subtree:true})||[]).map(animation=>({
+              playState:animation.playState,
+              currentTime:animation.currentTime
+            }))
+          };
+        });
+        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-after-panel-animation.png`});
+        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,panelAnimationBeforeWait,panelAnimationAfterWait}));
         const exactCloneProbe=await page.evaluate(()=>{
           const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
           if(!svg)return {available:false};
