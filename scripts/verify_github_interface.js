@@ -288,7 +288,7 @@ async function verifyControlEngineeringDiagramPresentation(viewport) {
       const { renderMcqQuestionMedia } = await import("/src/ui/mcq_question_media.js");
       const harness = document.createElement("main");
       harness.id = "mcq-diagram-surface-visual";
-      harness.style.cssText = "display:grid;gap:1rem;margin:1rem auto;max-width:900px;padding:1rem";
+      harness.style.cssText = "display:grid;gap:1rem;margin:1rem 0;padding:1rem;width:100%;max-width:none";
       for (const [surface, className] of [
         ["study", "mcq-instant-card"],
         ["exam", "mcq-exam-list"],
