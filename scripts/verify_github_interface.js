@@ -286,18 +286,15 @@ async function verifyControlEngineeringDiagramPresentation(viewport) {
         return response.json();
       });
       const { renderMcqQuestionMedia } = await import("/src/ui/mcq_question_media.js");
-      // The real renderer sizes labels from the visible MCQ stage width.
-      // Reveal that stage in this isolated visual fixture before constructing media.
-      const mcqView = document.getElementById("view-mcq");
-      const mcqStage = document.getElementById("mcq-stage");
-      if (mcqView) mcqView.style.display = "block";
-      if (mcqStage) {
-        mcqStage.style.display = "block";
-        mcqStage.style.width = "100%";
-      }
+      const previousStage = document.getElementById("mcq-stage");
+      if (previousStage) previousStage.id = "mcq-stage-original";
       const harness = document.createElement("main");
       harness.id = "mcq-diagram-surface-visual";
       harness.style.cssText = "display:grid;gap:1rem;margin:1rem 0;padding:1rem;width:100%;max-width:none";
+      const sizingStage = document.createElement("div");
+      sizingStage.id = "mcq-stage";
+      sizingStage.style.cssText = "display:block;width:100%;height:0;visibility:hidden";
+      harness.appendChild(sizingStage);
       for (const [surface, className] of [
         ["study", "mcq-instant-card"],
         ["exam", "mcq-exam-list"],
