@@ -331,21 +331,28 @@ async function verifyPrincipleApplicationInstance(viewport) {
     if (setup.title !== "Ideal Brayton Cycle — Net Specific Work" || setup.stepCount !== 1) {
       throw new Error("Canonical Brayton problem did not mount in the application renderer: " + JSON.stringify(setup));
     }
-    // The real application keeps solution bodies collapsed initially. Open
-    // this step without answering/revealing it so the learner-visible derivation
-    // can be inspected in its actual expanded presentation state.
-    await page.locator("#step-item-0 .solution-summary").click();
+    // The real application keeps solution bodies collapsed initially.
+    // Expand only the presentation container: a summary click on an unanswered
+    // row intentionally reveals its answer, which this check must not do.
+    await page.evaluate(() => {
+      document.getElementById("step-item-0")?.classList.add("open");
+    });
     await page.waitForFunction(() => {
       const section = document.querySelector(".solution-derivation-layers");
       const rect = section?.getBoundingClientRect();
       const style = section ? getComputedStyle(section) : null;
+      const instanceLabel = document.querySelector(".solution-derivation-instance-label");
+      const instanceRect = instanceLabel?.getBoundingClientRect();
+      const answerInput = document.querySelector("#step-item-0 .step-ans-input");
       return Boolean(
         section &&
         rect && rect.width > 0 && rect.height > 0 &&
+        instanceRect && instanceRect.width > 0 && instanceRect.height > 0 &&
         style?.display !== "none" &&
         style?.visibility !== "hidden" &&
         section.querySelectorAll(".katex").length >= 2 &&
-        document.querySelector(".solution-derivation-instance-label")?.textContent.trim() === "Instance"
+        instanceLabel?.textContent.trim() === "Instance" &&
+        answerInput && !answerInput.disabled && !answerInput.value
       );
     }, null, { timeout: 15000 });
     const sample = await page.evaluate(() => {
@@ -384,6 +391,11 @@ async function verifyPrincipleApplicationInstance(viewport) {
     fs.mkdirSync("github-interface-artifacts", { recursive: true });
     await page.screenshot({
       path: "github-interface-artifacts/derivation-layers-" + viewport.name + ".png",
+      fullPage: true
+    });
+    await page.locator(".solution-derivation-instance-label").scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: "github-interface-artifacts/derivation-instance-" + viewport.name + ".png",
       fullPage: true
     });
     console.log(JSON.stringify({
