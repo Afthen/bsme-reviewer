@@ -647,7 +647,14 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
             return clone;
           });
           svg.append(...exactClones);
-          return {available:true,targetCount:targets.length,exactCloneCount:exactClones.length,attributesPreserved:exactClones.every((clone,index)=>clone.outerHTML===targets[index].cloneNode(true).outerHTML.replace("</","</"))};
+          const attributesPreserved=exactClones.every((clone,index)=>{
+            const diagnosticId=clone.getAttribute("data-diagnostic-exact-clone");
+            clone.removeAttribute("data-diagnostic-exact-clone");
+            const matches=clone.outerHTML===targets[index].outerHTML;
+            clone.setAttribute("data-diagnostic-exact-clone",diagnosticId);
+            return matches;
+          });
+          return {available:true,targetCount:targets.length,exactCloneCount:exactClones.length,attributesPreserved};
         });
         console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,exactCloneProbe}));
         await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-exact-clone-probe.png`});
@@ -677,21 +684,6 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
             element.style.setProperty("fill","none","important");
             return element;
           };
-          for(const element of targets){
-            element.removeAttribute("class");
-            element.removeAttribute("vector-effect");
-            element.removeAttribute("marker-start");
-            element.removeAttribute("marker-mid");
-            element.removeAttribute("marker-end");
-            element.style.setProperty("stroke","#d000ff","important");
-            element.style.setProperty("stroke-width","0.025","important");
-            element.style.setProperty("stroke-dasharray","none","important");
-            element.style.setProperty("stroke-opacity","1","important");
-            element.style.setProperty("opacity","1","important");
-            element.style.setProperty("visibility","visible","important");
-            element.style.setProperty("display","inline","important");
-            element.style.setProperty("fill","none","important");
-          }
           const ns="http://www.w3.org/2000/svg";
           const probePath=document.createElementNS(ns,"path");
           probePath.setAttribute("d","M 0 -0.2 L 0.55 -0.9 L 1.15 -0.3");
@@ -744,6 +736,9 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         await diagram.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-diagram-paint-probe.png`});
         await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-clone-probe.png`});
         await diagram.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-diagram-clone-probe.png`});
+        await page.evaluate(()=>{
+          document.querySelectorAll("#p-spatial-diagram [data-diagnostic-clone], #p-spatial-diagram [data-diagnostic-probe]").forEach(element=>element.remove());
+        });
       }
       await diagram.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-diagram.png`});
       await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}.png`,fullPage:true});
