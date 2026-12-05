@@ -368,6 +368,9 @@ async function verifyPrincipleApplicationInstance(viewport) {
       const instanceLabel = instanceLabelElement?.textContent.trim() || null;
       const instanceElement = instanceLabelElement?.nextElementSibling;
       const instanceMath = instanceElement?.textContent.trim() || "";
+      const instanceScroll = instanceElement?.classList.contains("solution-math-display")
+        ? instanceElement
+        : instanceElement?.closest(".solution-math-display");
       const rect = section?.getBoundingClientRect();
       return {
         labels,
@@ -376,7 +379,14 @@ async function verifyPrincipleApplicationInstance(viewport) {
         visible: Boolean(rect && rect.width > 0 && rect.height > 0),
         instanceLabel,
         instanceMath,
-        answerInput: document.querySelector("#step-item-0 .step-ans-input")?.value ?? null
+        answerInput: document.querySelector("#step-item-0 .step-ans-input")?.value ?? null,
+        instanceViewportWidth: instanceScroll?.clientWidth || 0,
+        instanceContentWidth: instanceScroll?.scrollWidth || 0,
+        instanceScrollMaximum: instanceScroll
+          ? Math.max(0, instanceScroll.scrollWidth - instanceScroll.clientWidth)
+          : 0,
+        pageHasHorizontalOverflow:
+          document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
       };
     });
     if (sample.labels.join("|") !== "Principle|Application" ||
@@ -386,7 +396,9 @@ async function verifyPrincipleApplicationInstance(viewport) {
         sample.instanceLabel !== "Instance" ||
         !sample.instanceMath ||
         sample.answerInput !== "" ||
-        sample.instanceMath.includes("385.622")) {
+        sample.instanceMath.includes("385.622") ||
+        sample.pageHasHorizontalOverflow ||
+        (viewport.isMobile && sample.instanceScrollMaximum <= 0)) {
       throw new Error("Principle/Application/Instance browser output is incomplete: " + JSON.stringify(sample));
     }
     if (errors.length) throw new Error("Derivation layer browser errors: " + errors.join("; "));
@@ -401,6 +413,29 @@ async function verifyPrincipleApplicationInstance(viewport) {
       path: "github-interface-artifacts/derivation-instance-" + viewport.name + ".png",
       fullPage: true
     });
+    if (viewport.isMobile) {
+      await page.evaluate(() => {
+        const label = document.querySelector(".solution-derivation-instance-label");
+        const next = label?.nextElementSibling;
+        const scroller = next?.classList.contains("solution-math-display")
+          ? next
+          : next?.closest(".solution-math-display");
+        if (!scroller) throw new Error("Mobile Instance has no bounded horizontal scroll container.");
+        scroller.scrollLeft = scroller.scrollWidth;
+      });
+      await page.waitForFunction(() => {
+        const label = document.querySelector(".solution-derivation-instance-label");
+        const next = label?.nextElementSibling;
+        const scroller = next?.classList.contains("solution-math-display")
+          ? next
+          : next?.closest(".solution-math-display");
+        return Boolean(scroller && scroller.scrollLeft > 0);
+      }, null, { timeout: 3000 });
+      await page.screenshot({
+        path: "github-interface-artifacts/derivation-instance-mobile-end.png",
+        fullPage: true
+      });
+    }
     console.log(JSON.stringify({
       check: "principle-application-instance",
       viewport: viewport.name,
