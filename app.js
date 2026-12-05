@@ -20,7 +20,7 @@ import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/probl
 import {
   saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY
 } from "./src/core/problem_session.js";
-import { renderMcqSets, startMcqStudyActivity, cancelMcqStudyActivity, getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT } from "./src/ui/mcq_view.js";
+import { renderMcqSets, startMcqStudyActivity, startMcqExamActivity, cancelMcqStudyActivity, getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT } from "./src/ui/mcq_view.js";
 import { initSidebarView, openSidebar } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import {
@@ -33,7 +33,11 @@ import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js
 import { renderStudyLauncherView } from "./src/ui/study_launcher_view.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
 import { buildStudyActivityRecipe } from "./src/core/study_activity_recipe.js";
-import { loadStudyActivityTypes, saveStudyActivityTypes } from "./src/core/study_preferences.js";
+import {
+  loadStudyActivityTypes, saveStudyActivityTypes,
+  loadStudyLaunchMode, saveStudyLaunchMode,
+  loadStudyMcqSettings, saveStudyMcqSettings
+} from "./src/core/study_preferences.js";
 import { generateUnitConversionExercise } from "./src/core/unit_conversion_activity.js";
 import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
 import { initializeThemeController } from "./src/ui/theme_controller.js";
@@ -119,6 +123,8 @@ function loadSelectedMcqIds() {
 let appMode = "study";
 let selectedTopicIds = loadSelectedTopicIds();
 let selectedStudyActivityTypes = loadStudyActivityTypes();
+let studyLaunchMode = loadStudyLaunchMode();
+let studyMcqSettings = loadStudyMcqSettings();
 let selectedMcqIds = loadSelectedMcqIds();
 let customMcqManifests = [];
 const liveMcqMastery = new Map();
@@ -149,6 +155,14 @@ async function getSelectedTopics() {
 
 function getAllMcqManifests() {
   return [...MCQ_MANIFEST, ...customMcqManifests];
+}
+
+function getSelectedMcqQuestionCountMax() {
+  const counts = new Map(getAllMcqManifests().map(manifest => [
+    manifest.id,
+    Number.isSafeInteger(manifest.count) ? Math.max(0, manifest.count) : 0
+  ]));
+  return selectedMcqIds.reduce((total, id) => total + (counts.get(id) || 0), 0);
 }
 
 function getCurriculumTreeOptions(overrides = {}) {
@@ -203,6 +217,24 @@ function updateStudyActivitySelector() {
   });
 }
 
+function updateStudyLaunchMode(mode) {
+  const saved = saveStudyLaunchMode(mode);
+  if (!saved.success) console.warn("Study launch mode could not be persisted:", saved.reason);
+  studyLaunchMode = mode;
+  renderStudyHome();
+}
+
+function updateStudyMcqSettings(patch) {
+  const next = { ...studyMcqSettings, ...patch };
+  const saved = saveStudyMcqSettings(next);
+  if (!saved.success) {
+    console.warn("Study MCQ settings could not be persisted:", saved.reason);
+    return;
+  }
+  studyMcqSettings = saved.value;
+  renderStudyHome();
+}
+
 function renderStudyHome() {
   const root = document.getElementById("view-study");
   if (!root) return;
@@ -216,7 +248,12 @@ function renderStudyHome() {
   renderStudyLauncherView(root, {
     topicCount: selectedTopicIds.length,
     mcqBankCount: selectedMcqIds.length,
+    mcqQuestionCountMax: getSelectedMcqQuestionCountMax(),
     selectedActivityTypes: selectedStudyActivityTypes,
+    launchMode: studyLaunchMode,
+    mcqSettings: studyMcqSettings,
+    onLaunchModeChange: updateStudyLaunchMode,
+    onMcqSettingsChange: updateStudyMcqSettings,
     onStart: startStudySession,
     onOpenCurriculum: openSidebar
   });
@@ -320,7 +357,9 @@ async function startStudySession(activityType) {
       sessionId,
       topicIds: selectedTopicIds,
       mcqBankIds: selectedMcqIds,
-      recipe: buildStudyActivityRecipe([activityType]),
+      recipe: buildStudyActivityRecipe([activityType], {
+        mcqBlockSize: studyMcqSettings.questionCount
+      }),
       rounds: 1,
       seed: sessionId
     });
@@ -498,9 +537,12 @@ async function renderCurrentStudyActivity() {
   }
 
   if (activity.type === "mcq") {
-    const bank = await getMcqSetById(activity.bankId);
-    if (!bank || !Array.isArray(bank.questions) || bank.questions.length === 0) {
-      completeCurrentStudyActivity("skipped", { reason: "missing-or-empty-mcq-bank" });
+    const banks = (await getSelectedMcqSets()).filter(bank =>
+      bank && Array.isArray(bank.questions) && bank.questions.length > 0
+    );
+    const totalQuestions = banks.reduce((sum, bank) => sum + bank.questions.length, 0);
+    if (totalQuestions === 0) {
+      completeCurrentStudyActivity("skipped", { reason: "missing-or-empty-mcq-banks" });
       return;
     }
     studyActivePanel = "view-mcq";
@@ -513,16 +555,18 @@ async function renderCurrentStudyActivity() {
       : null;
     if (savedSnapshot) {
       try {
-        restoreMcqStudyActivity([bank], savedSnapshot, onComplete);
+        restoreMcqStudyActivity(banks, savedSnapshot, onComplete);
       } catch (error) {
         renderStudyActivityError(error, () => {
           const checkpoint = checkpointStudyActivity(studyState, null);
           if (checkpoint.success) studyState = checkpoint.state;
           persistStudyState();
-          startMcqStudyActivity([bank], activity.blockSize, onComplete);
+          startMcqActivityForLauncher(banks, activity, onComplete, savedSnapshot.mcqMode);
         });
       }
-    } else startMcqStudyActivity([bank], activity.blockSize, onComplete);
+    } else {
+      startMcqActivityForLauncher(banks, activity, onComplete);
+    }
     return;
   }
 
@@ -630,6 +674,32 @@ async function getSelectedMcqSets() {
     Promise.all(customIds.map(loadCustomSet))
   ]);
   return [...repoSets, ...customSets.filter(Boolean)];
+}
+
+function startMcqActivityForLauncher(banks, activity, onComplete, savedMode = null) {
+  const totalQuestions = banks.reduce((sum, bank) => sum + (bank.questions?.length || 0), 0);
+  if (totalQuestions < 1) return false;
+  const requestedCount = Math.max(1, Math.min(
+    totalQuestions,
+    Math.trunc(Number(studyMcqSettings.questionCount) || activity.blockSize || 1)
+  ));
+  const launchMode = savedMode === "exam" ? "test"
+    : savedMode === "study" ? "study"
+      : studyLaunchMode;
+  if (launchMode === "test") {
+    return startMcqExamActivity(
+      banks,
+      requestedCount,
+      studyMcqSettings.testTimerSeconds,
+      onComplete
+    );
+  }
+  return startMcqStudyActivity(
+    banks,
+    requestedCount,
+    onComplete,
+    studyMcqSettings.studyTimerSeconds
+  );
 }
 
 function clearSelectionPrompt() {
