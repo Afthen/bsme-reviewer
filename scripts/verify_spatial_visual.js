@@ -549,7 +549,9 @@ try{
         const cycleCurves=[...figure.querySelectorAll("polyline.spatial-svg-polyline.spatial-cycle-compression, polyline.spatial-svg-polyline.spatial-cycle-expansion")];
         const cycleArrows=[...figure.querySelectorAll("line.spatial-svg-arrow")];
         const cycleAxes=[...figure.querySelectorAll("line.spatial-svg-arrow.spatial-cycle-axis")];
-        const cycleGeometryVisible=cycleCurves.length===2&&cycleCurves.every(curve=>{const b=curve.getBBox(),style=getComputedStyle(curve);return b.width>0&&b.height>0&&style.stroke!=="none"&&parseFloat(style.strokeWidth)>0&&curve.getAttribute("vector-effect")==="non-scaling-stroke";});
+        const cycleCurveStyles=cycleCurves.map(curve=>{const style=getComputedStyle(curve),box=curve.getBoundingClientRect(),bounds=curve.getBBox();return {stroke:style.stroke,strokeWidth:style.strokeWidth,strokeOpacity:style.strokeOpacity,opacity:style.opacity,visibility:style.visibility,display:style.display,fill:style.fill,vectorEffect:style.vectorEffect,points:curve.getAttribute("points"),bounds:{x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height},rect:{x:box.x,y:box.y,width:box.width,height:box.height}};});
+        const figureBackground=getComputedStyle(figure).backgroundColor;
+        const cycleGeometryVisible=cycleCurves.length===2&&cycleCurves.every(curve=>{const b=curve.getBBox(),style=getComputedStyle(curve);return b.width>0&&b.height>0&&style.stroke!=="none"&&style.stroke!=="rgba(0, 0, 0, 0)"&&parseFloat(style.strokeWidth)>0&&Number(style.strokeOpacity)>0.1&&Number(style.opacity)>0.1&&style.visibility!=="hidden"&&style.display!=="none"&&curve.getAttribute("vector-effect")==="non-scaling-stroke";});
         const schematicNodes=figure.querySelectorAll("rect.spatial-svg-node").length;
         const schematicEdges=[...figure.querySelectorAll("polyline.spatial-svg-edge")];
         const accessible=svg?(()=>{const ids=(svg.getAttribute("aria-labelledby")||"").split(/\s+/);return ids.length===2&&ids.every(id=>document.getElementById(id));})():false;
@@ -557,7 +559,7 @@ try{
         return {
           renderer:isProjection?"projection-layout":"legacy-model",model,projection,diagnostics:Number(figure?.dataset.spatialDiagnostics||0),accessible,pitchTangent,physicalCircleCount:circleData.length,concentricCircles,
           schematicNodes,schematicEdges:schematicEdges.length,routedArrowheads:schematicEdges.filter(edge=>edge.hasAttribute("marker-end")).length,bevelPolygons,windFlowCount:windFlows.length,
-          cycleCurveCount:cycleCurves.length,cycleArrowCount:cycleArrows.length,cycleAxisCount:cycleAxes.length,cycleGeometryVisible,
+          cycleCurveCount:cycleCurves.length,cycleArrowCount:cycleArrows.length,cycleAxisCount:cycleAxes.length,cycleGeometryVisible,cycleCurveStyles,figureBackground,
           windFlowsHaveArrowheads:windFlows.length===3&&windFlows.every(line=>line.getAttribute("marker-end")?.startsWith("url(#")),
           windEquipmentLabelsClear,gridLabelClear,rotorDriveConnected:Boolean(rotorDrive),rotorDriveHorizontal:isHorizontal(rotorDrive),
           mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),electricalExportHorizontal:isHorizontal(electricalExport),
