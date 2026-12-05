@@ -22,6 +22,22 @@ export function renderMcqQuestionMedia(item, documentRef = globalThis.document) 
       document: documentRef,
       className: "spatial-svg-figure mcq-spatial-diagram"
     });
+    const syncLabelSize = () => {
+      const svg = figure.querySelector("svg");
+      const renderedWidth = svg?.getBoundingClientRect().width;
+      const viewBoxWidth = svg?.viewBox?.baseVal?.width;
+      if (!svg || !renderedWidth || !viewBoxWidth) return;
+      const fontSize = 16 * viewBoxWidth / renderedWidth;
+      for (const label of svg.querySelectorAll("text")) {
+        label.setAttribute("font-size", String(fontSize));
+      }
+    };
+    syncLabelSize();
+    const ResizeObserverRef = documentRef.defaultView?.ResizeObserver;
+    if (ResizeObserverRef) {
+      const labelSizeObserver = new ResizeObserverRef(syncLabelSize);
+      labelSizeObserver.observe(figure);
+    }
     figure.dataset.diagramId = item.diagramId || item.diagram.id;
     if (item.item?.id !== undefined) figure.dataset.questionId = String(item.item.id);
 
