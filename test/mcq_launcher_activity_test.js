@@ -4,6 +4,7 @@ import {
   startMcqStudyActivity,
   startMcqExamActivity,
   getMcqStudySnapshot,
+  restoreMcqStudyActivity,
   cancelMcqStudyActivity
 } from "../src/ui/mcq_view.js";
 
@@ -174,6 +175,27 @@ test("launcher Test pools all selected banks and keeps a zero timer disabled", t
   assert.deepEqual(new Set(snapshot.sessionItems.map(item => item.setId)), new Set(["bank-a", "bank-b"]));
   assert.equal(root.children.length > 0, true);
   assert.equal(findById(root, "mcq-timer-pill"), null);
+});
+
+test("interrupted launcher Test restores its pooled questions and total-timer state", t => {
+  const { root } = installEnvironment(t);
+  const banks = [makeBank("bank-a", 1), makeBank("bank-b", 2)];
+  assert.equal(startMcqExamActivity(banks, 2, 90, () => {}), true);
+  const saved = getMcqStudySnapshot();
+  saved.remainingSeconds = 37;
+  cancelMcqStudyActivity();
+
+  let completed = null;
+  assert.doesNotThrow(() => restoreMcqStudyActivity(banks, saved, result => { completed = result; }));
+  const restored = getMcqStudySnapshot();
+  assert.equal(restored.mcqMode, "exam");
+  assert.equal(restored.examTimerSeconds, 90);
+  assert.equal(restored.examPooledBatchSize, 2);
+  assert.equal(restored.sessionItems.length, 2);
+  assert.equal(restored.remainingSeconds, 37);
+  assert.equal(restored.phase, "active");
+  assert.equal(completed, null);
+  assert.ok(root.children.length > 0);
 });
 
 test("Test total-timer expiry submits once and transitions to the existing graded summary", t => {
