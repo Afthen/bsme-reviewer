@@ -328,9 +328,25 @@ async function verifyControlEngineeringDiagramPresentation(viewport) {
       const figure = root.locator("figure.mcq-spatial-diagram");
       await toggle.waitFor({ state: "visible" });
       const compactHeight = await figure.evaluate(node => node.getBoundingClientRect().height);
-      const labelHeight = await figure.locator("text").first().evaluate(node => node.getBoundingClientRect().height);
-      if (labelHeight < 12 || labelHeight > 21) {
-        throw new Error(`${surface}: diagram labels do not match the MCQ body-text scale (${labelHeight}px)`);
+      const labelSizing = await figure.locator("svg").evaluate(svg => {
+        const box = svg.getBoundingClientRect();
+        const viewBox = svg.viewBox.baseVal;
+        const labels = [...svg.querySelectorAll("text")];
+        const renderedSizes = labels.map(label => {
+          const declaredSize = Number.parseFloat(label.getAttribute("font-size") || getComputedStyle(label).fontSize);
+          return declaredSize * box.width / viewBox.width;
+        });
+        return {
+          svgWidth: box.width,
+          viewBoxWidth: viewBox.width,
+          labelCount: labels.length,
+          renderedSizes
+        };
+      });
+      if (!labelSizing.labelCount || labelSizing.renderedSizes.some(size =>
+        !Number.isFinite(size) || size < 14 || size > 18
+      )) {
+        throw new Error(`${surface}: diagram labels do not match the 16px MCQ body-text scale (${JSON.stringify(labelSizing)})`);
       }
       if (viewport.isMobile) await toggle.tap();
       else {
