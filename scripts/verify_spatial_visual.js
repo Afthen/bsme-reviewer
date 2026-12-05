@@ -637,17 +637,27 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         const svgBox=await svgLocator.boundingBox();
         await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg.png`});
         if(svgBox&&svgBox.width>0&&svgBox.height>0)await page.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-viewport.png`,clip:svgBox});
-        const probe=await page.evaluate(()=>{
+        const exactCloneProbe=await page.evaluate(()=>{
           const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
-          const figure=svg?.closest("figure");
-          if(!svg||!figure)return {available:false};
-          const targets=[...svg.querySelectorAll(".spatial-cycle-compression, .spatial-cycle-expansion, .spatial-cycle-heat, .spatial-cycle-rejection, .spatial-cycle-direction, .spatial-cycle-axis")].filter(element=>!element.hasAttribute("data-diagnostic-exact-clone"));
+          if(!svg)return {available:false};
+          const targets=[...svg.querySelectorAll(".spatial-cycle-compression, .spatial-cycle-expansion, .spatial-cycle-heat, .spatial-cycle-rejection, .spatial-cycle-direction, .spatial-cycle-axis")];
           const exactClones=targets.map((element,index)=>{
             const clone=element.cloneNode(true);
             clone.setAttribute("data-diagnostic-exact-clone",String(index));
             return clone;
           });
           svg.append(...exactClones);
+          return {available:true,targetCount:targets.length,exactCloneCount:exactClones.length,attributesPreserved:exactClones.every((clone,index)=>clone.outerHTML===targets[index].cloneNode(true).outerHTML.replace("</","</"))};
+        });
+        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,exactCloneProbe}));
+        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-exact-clone-probe.png`});
+        await diagram.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-diagram-exact-clone-probe.png`});
+        const probe=await page.evaluate(()=>{
+          const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
+          const figure=svg?.closest("figure");
+          if(!svg||!figure)return {available:false};
+          svg.querySelectorAll("[data-diagnostic-exact-clone]").forEach(element=>element.remove());
+          const targets=[...svg.querySelectorAll(".spatial-cycle-compression, .spatial-cycle-expansion, .spatial-cycle-heat, .spatial-cycle-rejection, .spatial-cycle-direction, .spatial-cycle-axis")];
           const originalClones=targets.map(element=>element.cloneNode(true));
           const originalCompression=targets.find(element=>element.getAttribute("data-spatial-node")==="compression-curve");
           const originalXaxis=targets.find(element=>element.getAttribute("data-spatial-node")==="x-axis");
@@ -720,7 +730,7 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           applyDiagnosticPaint(freshLine);
           svg.append(...clones,freshPolyline,freshPath,freshLine);
           return {
-            available:true,targetCount:targets.length,exactCloneCount:exactClones.length,cloneCount:clones.length,
+            available:true,targetCount:targets.length,exactClonesRemovedBeforeNormalization:!svg.querySelector("[data-diagnostic-exact-clone]"),cloneCount:clones.length,
             path:probePath.outerHTML,rect:probeRect.outerHTML,
             freshPolyline:freshPolyline.outerHTML,freshPath:freshPath.outerHTML,freshLine:freshLine.outerHTML,
             viewBox:svg.getAttribute("viewBox"),
@@ -730,8 +740,6 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           };
         });
         console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,paintProbe:probe}));
-        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-exact-clone-probe.png`});
-        await diagram.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-diagram-exact-clone-probe.png`});
         await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-paint-probe.png`});
         await diagram.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-diagram-paint-probe.png`});
         await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-clone-probe.png`});
