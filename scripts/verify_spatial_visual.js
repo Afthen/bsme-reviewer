@@ -716,11 +716,12 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           };
         },initialSvgPng.toString("base64"));
         console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,rasterReport}));
-        const mountedFrameCloneProbe=await page.evaluate(async()=>{
+        const mountedCreatedRootProbe=await page.evaluate(async()=>{
           const original=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
           if(!original)return {available:false};
           const originalChildren=[...original.childNodes];
-          const replacement=original.cloneNode(false);
+          const replacement=document.createElementNS("http://www.w3.org/2000/svg","svg");
+          for(const attribute of original.attributes)replacement.setAttribute(attribute.name,attribute.value);
           original.replaceWith(replacement);
           const afterPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
           await afterPaint();
@@ -730,15 +731,17 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           return {
             available:true,
             rootConnected:replacement.isConnected,
+            rootCreatedWithCreateElementNS:true,
             originalChildCount:originalChildren.length,
             freshChildCount:freshChildren.length,
             childTags:freshChildren.map(child=>child.tagName),
-            allFresh: freshChildren.every((child,index)=>child!==originalChildren[index]),
+            allFresh:freshChildren.every((child,index)=>child!==originalChildren[index]),
+            style:replacement.getAttribute("style"),
             viewBox:replacement.getAttribute("viewBox")
           };
         });
-        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-after-mounted-root-frame-fresh-children.png`});
-        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,mountedFrameCloneProbe}));
+        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-after-created-root-frame.png`});
+        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,mountedCreatedRootProbe}));
         if(!rasterReport.passed){
           throw new Error(viewport.name+"/diesel-cycle: SVG geometry exists but the pre-probe screenshot contains insufficient painted pixels "+JSON.stringify(rasterReport));
         }
