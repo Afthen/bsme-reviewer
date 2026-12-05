@@ -39,7 +39,8 @@ let mcqMode = "study"; // "study" | "exam"
 // Batch counts
 let studyBatchSize = 25;
 let setCounts = {}; // setId -> number (for standalone Exam Mode)
-let examPooledBatchSize = null; // one total count across selected banks for Study Launcher Test mode
+let studyLauncherBatchSize = null; // exact pooled count chosen in the direct Study launcher
+let examPooledBatchSize = null; // exact pooled count chosen in Study Launcher Test mode
 
 // Timer config (0 = disabled)
 let studyTimerSeconds = 0;
@@ -168,7 +169,7 @@ function syncBatchCounts() {
 }
 
 function getSelectedQuestionCount() {
-  if (mcqMode === "study") return studyBatchSize;
+  if (mcqMode === "study") return studyLauncherBatchSize ?? studyBatchSize;
   if (examPooledBatchSize !== null) return examPooledBatchSize;
   return activeSets.reduce((sum, s) => sum + (setCounts[s.id] || 0), 0);
 }
@@ -207,7 +208,10 @@ function togglePause() {
   if (!paused && resumeTimerOnUnpause) {
     resumeTimerOnUnpause = false;
     if (isTimerEnabled() && sessionItems.length > 0) {
-      startCountdown(mcqTimer.getRemainingSeconds(), handleStudyTimerExpire);
+      startCountdown(
+        mcqTimer.getRemainingSeconds(),
+        mcqMode === "study" ? handleStudyTimerExpire : handleExamTimerExpire
+      );
     }
   }
   document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
@@ -230,6 +234,7 @@ export function renderMcqSets(sets = []) {
   answers = {};
   timedOutItems = new Set();
   examSubmitted = false;
+  studyLauncherBatchSize = null;
   examPooledBatchSize = null;
   studyCompletionHandler = null;
   mcqTimer.setLocked(false);
@@ -258,6 +263,7 @@ export function getMcqStudySnapshot() {
     answers: { ...answers },
     timedOutItems: [...timedOutItems],
     studyBatchSize,
+    studyLauncherBatchSize,
     studyTimerSeconds,
     examTimerSeconds,
     examPooledBatchSize,
@@ -291,7 +297,11 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete) {
   mcqMode = snapshot.mcqMode === "exam" ? "exam" : "study";
   sessionItems = restoreSessionItems(packed, snapshot.sessionItems);
   studyBatchSize = Math.max(1, Math.min(Math.trunc(Number(snapshot.studyBatchSize) || sessionItems.length), sessionItems.length));
-  studyTimerSeconds = Math.max(0, Math.floor(Number(snapshot.studyTimerSeconds) || 0));
+  studyLauncherBatchSize = mcqMode === "study" &&
+    Number.isSafeInteger(snapshot.studyLauncherBatchSize) && snapshot.studyLauncherBatchSize > 0
+    ? Math.min(snapshot.studyLauncherBatchSize, getTotalAvailableQuestions())
+    : null;
+  studyTimerSeconds = Math.max(0, Math.min(5999, Math.floor(Number(snapshot.studyTimerSeconds) || 0)));
   examTimerSeconds = Math.max(0, Math.floor(Number(snapshot.examTimerSeconds) || 0));
   examPooledBatchSize = mcqMode === "exam" && Number.isSafeInteger(snapshot.examPooledBatchSize) && snapshot.examPooledBatchSize > 0
     ? Math.min(snapshot.examPooledBatchSize, getTotalAvailableQuestions())
@@ -342,30 +352,40 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete) {
   document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
 }
 
-export function startMcqStudyActivity(sets, count, onComplete) {
-  activeSets = Array.isArray(sets) ? sets : [];
+export function startMcqStudyActivity(sets, count, onComplete, perQuestionTimerSeconds = 0) {
+  const nextSets = Array.isArray(sets) ? sets : [];
+  const total = nextSets.reduce((sum, set) => sum + getSetMax(set), 0);
+  if (total < 1) return false;
+
+  activeSets = nextSets;
   mcqMode = "study";
   examPooledBatchSize = null;
-  studyBatchSize = Math.max(1, Math.min(Math.trunc(Number(count) || 1), getTotalAvailableQuestions()));
+  studyBatchSize = Math.max(1, Math.min(Math.trunc(Number(count) || 1), total));
+  studyLauncherBatchSize = studyBatchSize;
+  studyTimerSeconds = Math.max(0, Math.min(5999, Math.floor(Number(perQuestionTimerSeconds) || 0)));
   studyCompletionHandler = typeof onComplete === "function" ? onComplete : null;
   resumeTimerOnUnpause = false;
   syncBatchCounts();
   startNewMcqBatch();
+  return true;
 }
 
 /** Launch the existing scrollable Exam renderer from the Study activity launcher. */
 export function startMcqExamActivity(sets, count, totalTimerSeconds, onComplete) {
-  activeSets = Array.isArray(sets) ? sets : [];
+  const nextSets = Array.isArray(sets) ? sets : [];
+  const total = nextSets.reduce((sum, set) => sum + getSetMax(set), 0);
+  if (total < 1) return false;
+
+  activeSets = nextSets;
   mcqMode = "exam";
-  const total = getTotalAvailableQuestions();
-  examPooledBatchSize = total > 0
-    ? Math.max(1, Math.min(Math.trunc(Number(count) || 1), total))
-    : 0;
+  studyLauncherBatchSize = null;
+  examPooledBatchSize = Math.max(1, Math.min(Math.trunc(Number(count) || 1), total));
   examTimerSeconds = Math.max(0, Math.min(359999, Math.floor(Number(totalTimerSeconds) || 0)));
   studyCompletionHandler = typeof onComplete === "function" ? onComplete : null;
   resumeTimerOnUnpause = false;
   syncBatchCounts();
   startNewMcqBatch();
+  return true;
 }
 
 export function startNewMcqBatch(customItems = null) {
@@ -377,10 +397,12 @@ export function startNewMcqBatch(customItems = null) {
   if (Array.isArray(customItems)) {
     sessionItems = customItems;
   } else {
-    syncBatchCounts();
+    if (studyLauncherBatchSize === null && examPooledBatchSize === null) {
+      syncBatchCounts();
+    }
     let packed = [];
     if (mcqMode === "study") {
-      packed = selectBatch(activeSets, studyBatchSize);
+      packed = selectBatch(activeSets, studyLauncherBatchSize ?? studyBatchSize);
     } else if (examPooledBatchSize !== null) {
       packed = selectBatch(activeSets, examPooledBatchSize);
     } else {
@@ -440,9 +462,9 @@ function startStudyItemTimer() {
 }
 
 function handleExamTimerExpire() {
-  const stage = document.getElementById("mcq-stage");
-  if (stage && phase === "active" && mcqMode === "exam") {
-    renderExamView(stage);
+  if (phase === "active" && mcqMode === "exam") {
+    // A total-test timeout is a submission boundary, not merely a locked sheet.
+    submitExamSheet();
   }
 }
 
