@@ -16,7 +16,7 @@ export function renderMcqQuestionMedia(item, documentRef = globalThis.document) 
     const view = createControlEngineeringDiagramView(item.diagram, {
       description: item.diagramAlt
     });
-    const figure = renderSpatialSvg({ ...view, labelFontSizeRatio: 0.028 }, {
+    const figure = renderSpatialSvg({ ...view, labelFontSizeRatio: 0.04 }, {
       document: documentRef,
       className: "spatial-svg-figure mcq-spatial-diagram"
     });
