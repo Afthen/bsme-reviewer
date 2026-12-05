@@ -677,7 +677,20 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
               const y=matrix.b*point.x+matrix.d*point.y+matrix.f;
               if(hasInkNear(x,y))painted++;
             }
-            return {samples:count,painted,ratio:painted/count};
+            const bounds=element.getBBox();
+            const screenRect=element.getBoundingClientRect();
+            const finiteBounds=[bounds.x,bounds.y,bounds.width,bounds.height].every(Number.isFinite);
+            const intersectsViewport=screenRect.right>=rect.left&&screenRect.left<=rect.right&&
+              screenRect.bottom>=rect.top&&screenRect.top<=rect.bottom&&
+              (screenRect.width>0||screenRect.height>0);
+            return {
+              samples:count,painted,ratio:painted/count,
+              finiteBounds,
+              nonDegenerate:length>0&&(bounds.width>0||bounds.height>0),
+              intersectsViewport,
+              bounds:{x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height},
+              screenRect:{x:screenRect.x,y:screenRect.y,width:screenRect.width,height:screenRect.height}
+            };
           };
           const curves=[...svg.querySelectorAll("polyline.spatial-cycle-compression, polyline.spatial-cycle-expansion")];
           const straightSegments=[...svg.querySelectorAll("line.spatial-cycle-heat, line.spatial-cycle-rejection")];
@@ -693,7 +706,8 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
             id,kind,...sampleElement(element),markerEnd:element.getAttribute("marker-end")
           }));
           const threshold=entry=>entry.kind==="curve"?entry.painted>=7:entry.kind==="direction"?entry.painted>=3:entry.painted>=4;
-          const passed=curves.length===2&&straightSegments.length===2&&directions.length===4&&axes.length===2&&geometry.length===10&&geometry.every(threshold);
+          const passed=curves.length===2&&straightSegments.length===2&&directions.length===4&&axes.length===2&&geometry.length===10&&
+            geometry.every(entry=>threshold(entry)&&entry.finiteBounds&&entry.nonDegenerate&&entry.intersectsViewport);
           return {
             available:true,passed,canvas:{width:canvas.width,height:canvas.height},
             svg:{width:rect.width,height:rect.height},scale:{x:scaleX,y:scaleY},
@@ -702,152 +716,6 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           };
         },initialSvgPng.toString("base64"));
         console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,rasterReport}));
-        const panelAnimationBeforeWait=await page.evaluate(()=>{
-          const panel=document.getElementById("view-problem");
-          return {
-            className:panel?.className||null,
-            opacity:panel?getComputedStyle(panel).opacity:null,
-            transform:panel?getComputedStyle(panel).transform:null,
-            animations:(panel?.getAnimations({subtree:true})||[]).map(animation=>({
-              playState:animation.playState,
-              currentTime:animation.currentTime,
-              effect:animation.effect?.getTiming?.()||null
-            }))
-          };
-        });
-        await page.waitForTimeout(250);
-        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-        const panelAnimationAfterWait=await page.evaluate(()=>{
-          const panel=document.getElementById("view-problem");
-          return {
-            opacity:panel?getComputedStyle(panel).opacity:null,
-            transform:panel?getComputedStyle(panel).transform:null,
-            animations:(panel?.getAnimations({subtree:true})||[]).map(animation=>({
-              playState:animation.playState,
-              currentTime:animation.currentTime
-            }))
-          };
-        });
-        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-after-panel-animation.png`});
-        const mountedRootProbe=await page.evaluate(()=>{
-          const original=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
-          if(!original)return {available:false};
-          const children=[...original.childNodes];
-          const replacement=original.cloneNode(false);
-          original.replaceWith(replacement);
-          children.forEach(child=>replacement.appendChild(child));
-          return {
-            available:true,
-            rootConnected:replacement.isConnected,
-            childCount:replacement.childNodes.length,
-            sameChildNodes:children.every((child,index)=>replacement.childNodes[index]===child),
-            viewBox:replacement.getAttribute("viewBox")
-          };
-        });
-        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-after-mounted-root-rebuild.png`});
-        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,panelAnimationBeforeWait,panelAnimationAfterWait,mountedRootProbe}));
-        const exactCloneProbe=await page.evaluate(()=>{
-          const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
-          if(!svg)return {available:false};
-          const targets=[...svg.querySelectorAll(".spatial-cycle-compression, .spatial-cycle-expansion, .spatial-cycle-heat, .spatial-cycle-rejection, .spatial-cycle-direction, .spatial-cycle-axis")];
-          const exactClones=targets.map((element,index)=>{
-            const clone=element.cloneNode(true);
-            clone.setAttribute("data-diagnostic-exact-clone",String(index));
-            return clone;
-          });
-          svg.append(...exactClones);
-          const attributesPreserved=exactClones.every((clone,index)=>{
-            const diagnosticId=clone.getAttribute("data-diagnostic-exact-clone");
-            clone.removeAttribute("data-diagnostic-exact-clone");
-            const matches=clone.outerHTML===targets[index].outerHTML;
-            clone.setAttribute("data-diagnostic-exact-clone",diagnosticId);
-            return matches;
-          });
-          return {available:true,targetCount:targets.length,exactCloneCount:exactClones.length,attributesPreserved};
-        });
-        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,exactCloneProbe}));
-        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-exact-clone-probe.png`});
-        await diagram.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-diagram-exact-clone-probe.png`});
-        const probe=await page.evaluate(()=>{
-          const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
-          const figure=svg?.closest("figure");
-          if(!svg||!figure)return {available:false};
-          svg.querySelectorAll("[data-diagnostic-exact-clone]").forEach(element=>element.remove());
-          const targets=[...svg.querySelectorAll(".spatial-cycle-compression, .spatial-cycle-expansion, .spatial-cycle-heat, .spatial-cycle-rejection, .spatial-cycle-direction, .spatial-cycle-axis")];
-          const originalClones=targets.map(element=>element.cloneNode(true));
-          const originalCompression=targets.find(element=>element.getAttribute("data-spatial-node")==="compression-curve");
-          const originalXaxis=targets.find(element=>element.getAttribute("data-spatial-node")==="x-axis");
-          const applyDiagnosticPaint=element=>{
-            element.removeAttribute("class");
-            element.removeAttribute("vector-effect");
-            element.removeAttribute("marker-start");
-            element.removeAttribute("marker-mid");
-            element.removeAttribute("marker-end");
-            element.style.setProperty("stroke","#d000ff","important");
-            element.style.setProperty("stroke-width","0.025","important");
-            element.style.setProperty("stroke-dasharray","none","important");
-            element.style.setProperty("stroke-opacity","1","important");
-            element.style.setProperty("opacity","1","important");
-            element.style.setProperty("visibility","visible","important");
-            element.style.setProperty("display","inline","important");
-            element.style.setProperty("fill","none","important");
-            return element;
-          };
-          const ns="http://www.w3.org/2000/svg";
-          const probePath=document.createElementNS(ns,"path");
-          probePath.setAttribute("d","M 0 -0.2 L 0.55 -0.9 L 1.15 -0.3");
-          probePath.setAttribute("fill","none");
-          probePath.setAttribute("stroke","#ff00ff");
-          probePath.setAttribute("stroke-width","0.025");
-          probePath.setAttribute("stroke-linecap","round");
-          probePath.setAttribute("stroke-linejoin","round");
-          probePath.setAttribute("data-diagnostic-probe","path");
-          const probeRect=document.createElementNS(ns,"rect");
-          probeRect.setAttribute("x","0.2");probeRect.setAttribute("y","-0.65");
-          probeRect.setAttribute("width","0.25");probeRect.setAttribute("height","0.12");
-          probeRect.setAttribute("fill","#00d4ff");
-          probeRect.setAttribute("data-diagnostic-probe","rect");
-          svg.append(probePath,probeRect);
-
-          const clones=originalClones.map((clone,index)=>{
-            applyDiagnosticPaint(clone);
-            clone.setAttribute("data-diagnostic-clone",String(index));
-            return clone;
-          });
-          const points=(originalCompression?.getAttribute("points")||"").trim();
-          const pairs=points.split(" ").filter(Boolean).map(pair=>pair.split(",").map(Number));
-          if(!pairs.length||pairs.some(pair=>pair.length!==2||pair.some(value=>!Number.isFinite(value))))throw new Error("Fresh Diesel path probe received non-finite or malformed point coordinates.");
-          const freshPolyline=document.createElementNS(ns,"polyline");
-          freshPolyline.setAttribute("points",points);
-          freshPolyline.setAttribute("data-diagnostic-probe","fresh-polyline");
-          applyDiagnosticPaint(freshPolyline);
-          const freshPath=document.createElementNS(ns,"path");
-          freshPath.setAttribute("d",pairs.map((pair,index)=>`${index?"L":"M"} ${pair[0]} ${pair[1]}`).join(" "));
-          freshPath.setAttribute("data-diagnostic-probe","fresh-path-from-compression");
-          applyDiagnosticPaint(freshPath);
-          const freshLine=document.createElementNS(ns,"line");
-          for(const name of ["x1","y1","x2","y2"])freshLine.setAttribute(name,originalXaxis?.getAttribute(name)||"0");
-          freshLine.setAttribute("data-diagnostic-probe","fresh-axis-line");
-          applyDiagnosticPaint(freshLine);
-          svg.append(...clones,freshPolyline,freshPath,freshLine);
-          return {
-            available:true,targetCount:targets.length,exactClonesRemovedBeforeNormalization:!svg.querySelector("[data-diagnostic-exact-clone]"),cloneCount:clones.length,
-            path:probePath.outerHTML,rect:probeRect.outerHTML,
-            freshPolyline:freshPolyline.outerHTML,freshPath:freshPath.outerHTML,freshLine:freshLine.outerHTML,
-            viewBox:svg.getAttribute("viewBox"),
-            computedPathStroke:getComputedStyle(probePath).stroke,
-            computedOriginalStrokes:targets.slice(0,2).map(element=>getComputedStyle(element).stroke),
-            computedCloneStrokes:clones.slice(0,2).map(element=>getComputedStyle(element).stroke)
-          };
-        });
-        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,paintProbe:probe}));
-        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-paint-probe.png`});
-        await diagram.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-diagram-paint-probe.png`});
-        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-clone-probe.png`});
-        await diagram.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-diagram-clone-probe.png`});
-        await page.evaluate(()=>{
-          document.querySelectorAll("#p-spatial-diagram [data-diagnostic-clone], #p-spatial-diagram [data-diagnostic-probe]").forEach(element=>element.remove());
-        });
         if(!rasterReport.passed){
           throw new Error(viewport.name+"/diesel-cycle: SVG geometry exists but the pre-probe screenshot contains insufficient painted pixels "+JSON.stringify(rasterReport));
         }

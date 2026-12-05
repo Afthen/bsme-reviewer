@@ -77,10 +77,29 @@ class FakeElement {
     this.style = {};
     this.className = "";
     this.textContent = "";
+    this.parentNode = null;
+    this.connected = false;
+    this.appendedChildConnectionStates = [];
   }
+  get isConnected() { return this.connected || Boolean(this.parentNode?.isConnected); }
   setAttribute(name, value) { this.attributes.set(name, String(value)); }
   getAttribute(name) { return this.attributes.get(name) ?? null; }
-  append(...children) { this.children.push(...children); }
+  appendChild(child) {
+    if (child.parentNode) child.parentNode.removeChild(child);
+    child.parentNode = this;
+    this.children.push(child);
+    this.appendedChildConnectionStates.push(this.isConnected);
+    return child;
+  }
+  append(...children) { children.forEach(child => this.appendChild(child)); }
+  removeChild(child) {
+    const index = this.children.indexOf(child);
+    if (index < 0) throw new Error("Child is not attached to this fake element.");
+    this.children.splice(index, 1);
+    child.parentNode = null;
+    return child;
+  }
+  remove() { if (this.parentNode) this.parentNode.removeChild(this); }
   querySelectorAll(tagName) {
     const found = [];
     const visit = node => {
@@ -226,6 +245,39 @@ test("DOM renderer uses text nodes, stable IDs, accessible metadata, and respons
   assert.equal(firstSvg.querySelectorAll("marker")[0].querySelectorAll("path")[0].getAttribute("fill"), "#57606a");
   assert.notEqual(firstSvg.querySelectorAll("marker")[0].getAttribute("id"), second.children[0].querySelectorAll("marker")[0].getAttribute("id"));
   assert.equal(first.querySelectorAll("figcaption").length, 0);
+});
+
+test("mounted rendering connects the SVG root before appending geometry children and rolls back on failure", () => {
+  const input = renderInput(physicalView());
+  const mount = new FakeElement("div");
+  mount.connected = true;
+  const figure = renderSpatialSvg(input, { document: fakeDocument, mountInto: mount });
+  const svg = figure.children[0];
+
+  assert.equal(mount.children.length, 1);
+  assert.equal(mount.children[0], figure);
+  assert.equal(figure.parentNode, mount);
+  assert.equal(svg.isConnected, true);
+  assert.ok(svg.appendedChildConnectionStates.length > 0);
+  assert.ok(svg.appendedChildConnectionStates.every(Boolean),
+    "title, description, and geometry nodes are appended only after the SVG is connected");
+  assert.equal(svg.querySelectorAll("circle").length, 2);
+
+  const failingDocument = {
+    createElement: tag => new FakeElement(tag),
+    createElementNS: (_namespace, tag) => {
+      if (tag === "polyline") throw new Error("simulated SVG element creation failure");
+      return new FakeElement(tag);
+    }
+  };
+  const failedMount = new FakeElement("div");
+  failedMount.connected = true;
+  assert.throws(
+    () => renderSpatialSvg(renderInput(schematicView()), { document: failingDocument, mountInto: failedMount }),
+    /simulated SVG element creation failure/
+  );
+  assert.equal(failedMount.children.length, 0,
+    "failed mounted rendering removes its partial figure from the live problem slot");
 });
 
 test("caption is exposed as a figure caption and renderer has no legacy/domain imports", async () => {

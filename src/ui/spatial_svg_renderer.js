@@ -378,10 +378,13 @@ export function createSpatialSvgRenderPlan(input) {
 }
 
 /** Render a validated render plan into an accessible SVG figure. */
-export function renderSpatialSvg(input, { document: documentRef = globalThis.document, className = "spatial-svg-figure" } = {}) {
+export function renderSpatialSvg(input, { document: documentRef = globalThis.document, className = "spatial-svg-figure", mountInto = null } = {}) {
   if (!documentRef || typeof documentRef.createElement !== "function" ||
       typeof documentRef.createElementNS !== "function") {
     fail("missing-document", "document", "SVG rendering requires a DOM document");
+  }
+  if (mountInto !== null && (!mountInto || typeof mountInto.appendChild !== "function")) {
+    fail("invalid-mount-target", "mountInto", "Mounted SVG rendering requires a DOM element with appendChild()");
   }
   const plan = createSpatialSvgRenderPlan(input);
   const prefix = `spatial-svg-${encodeId(plan.projectionId)}-${++renderInstanceSequence}`;
@@ -402,7 +405,14 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
   svg.style.height = "auto";
   svg.style.aspectRatio = `${plan.viewBox.width} / ${plan.viewBox.height}`;
 
-  const title = documentRef.createElementNS(SVG_NS, "title");
+  try {
+    // In mounted mode, connect the empty SVG root before creating any SVG child
+    // nodes. Some browser SVG paint paths do not reliably rasterize a subtree
+    // whose geometry was assembled while disconnected and mounted afterward.
+    figure.append(svg);
+    if (mountInto) mountInto.appendChild(figure);
+
+    const title = documentRef.createElementNS(SVG_NS, "title");
   title.setAttribute("id", `${prefix}-title`);
   title.textContent = plan.title;
   const description = documentRef.createElementNS(SVG_NS, "desc");
@@ -557,7 +567,6 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     svg.append(element);
   }
 
-  figure.append(svg);
   if (plan.caption) {
     const caption = documentRef.createElement("figcaption");
     caption.className = "spatial-svg-caption";
@@ -566,4 +575,8 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
   }
   figure.dataset.spatialDiagnostics = String(plan.diagnostics.length);
   return figure;
+  } catch (error) {
+    if (mountInto && figure.parentNode) figure.parentNode.removeChild(figure);
+    throw error;
+  }
 }
