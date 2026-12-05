@@ -1154,7 +1154,7 @@
       "options": [
         "Parts or software from one manufacturer may not be combinable with another manufacturer's parts",
         "Every PLC can use every manufacturer's modules interchangeably",
-        "PLC programs are always open-",
+        "PLC programs are always open-source",
         "All PLC manufacturers use identical hardware"
       ],
       "answer": "Parts or software from one manufacturer may not be combinable with another manufacturer's parts",
