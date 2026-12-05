@@ -560,7 +560,7 @@ try{
             const computed=getComputedStyle(node),rect=node.getBoundingClientRect();
             return {tag:node.tagName,className:node.getAttribute("class"),id:node.id,zIndex:computed.zIndex,position:computed.position,pointerEvents:computed.pointerEvents,background:computed.backgroundColor,opacity:computed.opacity,visibility:computed.visibility,display:computed.display,rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}};
           }):[];
-          return {outerHTML:element.outerHTML,className:element.getAttribute("class"),stroke:style.stroke,strokeWidth:style.strokeWidth,strokeOpacity:style.strokeOpacity,opacity:style.opacity,visibility:style.visibility,display:style.display,clipPath:style.clipPath,mask:style.mask,filter:style.filter,vectorEffect:style.vectorEffect,client,bounds:{x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height},rect:{x:box.x,y:box.y,width:box.width,height:box.height},stack,screenMatrix:matrix?{a:matrix.a,b:matrix.b,c:matrix.c,d:matrix.d,e:matrix.e,f:matrix.f}:null};
+          return {outerHTML:element.outerHTML,className:element.getAttribute("class"),stroke:style.stroke,strokeWidth:style.strokeWidth,strokeOpacity:style.strokeOpacity,strokeDasharray:style.strokeDasharray,strokeDashoffset:style.strokeDashoffset,strokeLinecap:style.strokeLinecap,strokeLinejoin:style.strokeLinejoin,strokeMiterlimit:style.strokeMiterlimit,opacity:style.opacity,visibility:style.visibility,display:style.display,fill:style.fill,fillOpacity:style.fillOpacity,color:style.color,paintOrder:style.paintOrder,shapeRendering:style.shapeRendering,mixBlendMode:style.mixBlendMode,clipPath:style.clipPath,mask:style.mask,filter:style.filter,vectorEffect:style.vectorEffect,markerStart:style.markerStart,markerMid:style.markerMid,markerEnd:style.markerEnd,client,bounds:{x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height},rect:{x:box.x,y:box.y,width:box.width,height:box.height},stack,screenMatrix:matrix?{a:matrix.a,b:matrix.b,c:matrix.c,d:matrix.d,e:matrix.e,f:matrix.f}:null};
         };
         const cycleCurveDebug=cycleElements.map(describeCycleElement);
         const svgChildSummary=[...svg.children].map(child=>({tag:child.tagName,className:child.getAttribute("class"),id:child.id,fill:child.getAttribute("fill"),stroke:child.getAttribute("stroke"),opacity:getComputedStyle(child).opacity}));
@@ -580,7 +580,7 @@ try{
         return {
           renderer:isProjection?"projection-layout":"legacy-model",model,projection,diagnostics:Number(figure?.dataset.spatialDiagnostics||0),accessible,pitchTangent,physicalCircleCount:circleData.length,concentricCircles,
           schematicNodes,schematicEdges:schematicEdges.length,routedArrowheads:schematicEdges.filter(edge=>edge.hasAttribute("marker-end")).length,bevelPolygons,windFlowCount:windFlows.length,
-          cycleCurveCount:cycleCurves.length,cycleArrowCount:cycleArrows.length,cycleAxisCount:cycleAxes.length,cycleGeometryVisible,cycleCurveStyles,figureBackground,cycleCurveDebug,svgChildSummary,ancestorLayers,figureRect:{x:figureRect.x,y:figureRect.y,width:figureRect.width,height:figureRect.height},svgRect:{x:svgRect.x,y:svgRect.y,width:svgRect.width,height:svgRect.height},scroll:{x:scrollX,y:scrollY},
+          cycleCurveCount:cycleCurves.length,cycleArrowCount:cycleArrows.length,cycleAxisCount:cycleAxes.length,cycleGeometryVisible,cycleCurveStyles,figureBackground,cycleCurveDebug,svgChildSummary,ancestorLayers,svgAttributes:{viewBox:svg.getAttribute("viewBox"),preserveAspectRatio:svg.getAttribute("preserveAspectRatio"),style:svg.getAttribute("style"),width:svg.getAttribute("width"),height:svg.getAttribute("height")},figureRect:{x:figureRect.x,y:figureRect.y,width:figureRect.width,height:figureRect.height},svgRect:{x:svgRect.x,y:svgRect.y,width:svgRect.width,height:svgRect.height},scroll:{x:scrollX,y:scrollY},
           windFlowsHaveArrowheads:windFlows.length===3&&windFlows.every(line=>line.getAttribute("marker-end")?.startsWith("url(#")),
           windEquipmentLabelsClear,gridLabelClear,rotorDriveConnected:Boolean(rotorDrive),rotorDriveHorizontal:isHorizontal(rotorDrive),
           mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),electricalExportHorizontal:isHorizontal(electricalExport),
@@ -632,6 +632,12 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         return {scroll:{x:scrollX,y:scrollY},viewport:{width:innerWidth,height:innerHeight},figure:rect(figure),svg:rect(svg),elements,layers};
       });
       console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,postScroll}));
+      if(scenario.name==="diesel-cycle"){
+        const svgLocator=page.locator("#p-spatial-diagram svg");
+        const svgBox=await svgLocator.boundingBox();
+        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg.png`});
+        if(svgBox&&svgBox.width>0&&svgBox.height>0)await page.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-viewport.png`,clip:svgBox});
+      }
       await diagram.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-diagram.png`});
       await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}.png`,fullPage:true});
       console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,...report}));
