@@ -548,7 +548,7 @@
         "A system whose output is always constant"
       ],
       "answer": "A system that cannot be represented by linear ordinary differential equations",
-      "explanation": "Defines nonlinear-control subject matter by its inability to be represented with linear ODEs.",
+      "explanation": "Nonlinear control addresses systems that cannot be represented by linear ordinary differential equations.",
       "sourcePage": [
         11
       ]
@@ -886,7 +886,7 @@
     },
     {
       "id": 52,
-      "q": "Which other advantage of closed-loop systems is stated?",
+      "q": "Which other advantage do closed-loop systems offer?",
       "options": [
         "They are less affected by noise",
         "They cannot oscillate",
@@ -1697,7 +1697,7 @@
     },
     {
       "id": 104,
-      "q": "What is regulatory control, as defined?",
+      "q": "What is regulatory control?",
       "options": [
         "Control when a disturbance causes the controlled variable to deviate from its setpoint",
         "Control when setpoint is the dominant disturbance",
@@ -1712,7 +1712,7 @@
     },
     {
       "id": 105,
-      "q": "What is servo control, as defined?",
+      "q": "What is servo control?",
       "options": [
         "Control when the setpoint itself is the most important disturbance",
         "Control that never changes its setpoint",
@@ -1781,7 +1781,7 @@
         "A function of spatial coordinate x only"
       ],
       "answer": "A complex function of the variable s",
-      "explanation": "Describes transformation from a real time variable t to a complex function of s.",
+      "explanation": "The unilateral Laplace transform maps a real-time function of t to a complex function of s.",
       "sourcePage": [
         44
       ]
