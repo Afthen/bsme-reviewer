@@ -315,6 +315,12 @@ async function verifyPrincipleApplicationInstance(viewport) {
         idealBraytonTopic.equations,
         null
       );
+      // renderProblemView owns the real problem panel content; this isolated
+      // browser harness activates that panel exactly as the application router does.
+      document.querySelectorAll("main > .panel-view").forEach(view => view.classList.remove("active"));
+      document.getElementById("view-problem")?.classList.add("active");
+      const sessionBar = document.getElementById("study-session-bar");
+      if (sessionBar) sessionBar.hidden = true;
       return {
         title: document.getElementById("p-title")?.textContent.trim() || "",
         stepCount: document.querySelectorAll("#p-solution-flow .solution-item").length,
@@ -324,12 +330,19 @@ async function verifyPrincipleApplicationInstance(viewport) {
     if (setup.title !== "Ideal Brayton Cycle — Net Specific Work" || setup.stepCount !== 1) {
       throw new Error("Canonical Brayton problem did not mount in the application renderer: " + JSON.stringify(setup));
     }
-    await page.waitForFunction(
-      () => document.querySelectorAll(".solution-derivation-layers .katex").length >= 2 &&
-        document.querySelector(".solution-derivation-instance-label")?.textContent.trim() === "Instance",
-      null,
-      { timeout: 15000 }
-    );
+    await page.waitForFunction(() => {
+      const section = document.querySelector(".solution-derivation-layers");
+      const rect = section?.getBoundingClientRect();
+      const style = section ? getComputedStyle(section) : null;
+      return Boolean(
+        section &&
+        rect && rect.width > 0 && rect.height > 0 &&
+        style?.display !== "none" &&
+        style?.visibility !== "hidden" &&
+        section.querySelectorAll(".katex").length >= 2 &&
+        document.querySelector(".solution-derivation-instance-label")?.textContent.trim() === "Instance"
+      );
+    }, null, { timeout: 15000 });
     const sample = await page.evaluate(() => {
       const section = document.querySelector(".solution-derivation-layers");
       const layers = [...(section?.querySelectorAll(".solution-derivation-layer") || [])];
@@ -339,12 +352,16 @@ async function verifyPrincipleApplicationInstance(viewport) {
       const equations = layers.map(layer =>
         layer.querySelector(".solution-derivation-layer-equation")?.textContent.trim()
       );
-      const instanceLabel = document.querySelector(".solution-derivation-instance-label")?.textContent.trim() || null;
-      const instanceMath = document.querySelector("#math-display-0")?.textContent.trim() || "";
+      const instanceLabelElement = document.querySelector(".solution-derivation-instance-label");
+      const instanceLabel = instanceLabelElement?.textContent.trim() || null;
+      const instanceElement = instanceLabelElement?.nextElementSibling;
+      const instanceMath = instanceElement?.textContent.trim() || "";
+      const rect = section?.getBoundingClientRect();
       return {
         labels,
         equations,
         renderedMath: section?.querySelectorAll(".katex").length || 0,
+        visible: Boolean(rect && rect.width > 0 && rect.height > 0),
         instanceLabel,
         instanceMath
       };
