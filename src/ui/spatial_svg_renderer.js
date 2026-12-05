@@ -129,6 +129,12 @@ export function createSpatialSvgRenderPlan(input) {
   if (!finite(paddingRatio) || paddingRatio < 0 || paddingRatio > 0.25) {
     fail("invalid-padding", "paddingRatio", "Padding ratio must be finite and between 0 and 0.25");
   }
+  const labelFontSizeRatio = input.labelFontSizeRatio;
+  if (labelFontSizeRatio !== undefined &&
+      (!finite(labelFontSizeRatio) || labelFontSizeRatio < 0.005 || labelFontSizeRatio > 0.08)) {
+    fail("invalid-label-font-size", "labelFontSizeRatio", "Label font-size ratio must be finite and between 0.005 and 0.08");
+  }
+  const consistentLabelFontSize = labelFontSizeRatio === undefined ? null : span * labelFontSizeRatio;
 
   const normalized = normalizeBounds(layout.bounds);
   const span = Math.max(normalized.maxX - normalized.minX, normalized.maxY - normalized.minY, 1);
@@ -211,7 +217,7 @@ export function createSpatialSvgRenderPlan(input) {
         x: anchor.x,
         y: anchor.y,
         anchor: labelAnchor,
-        fontSize: Math.max(
+        fontSize: consistentLabelFontSize ?? Math.max(
           semanticClass === "physical-geometry" ? span * 0.025 : span * 0.008,
           Math.min(defaultFont, span * (semanticClass === "physical-geometry" ? 0.06 : 0.04))
         )
@@ -245,7 +251,7 @@ export function createSpatialSvgRenderPlan(input) {
     const midpoint = points[Math.floor(points.length / 2)];
     const edgeLabel = labelText ? {
       id: `edge-${edge.id}`, text: labelText, x: midpoint.x, y: midpoint.y - span * 0.012,
-      anchor: "middle", fontSize: span * 0.018
+      anchor: "middle", fontSize: consistentLabelFontSize ?? span * 0.018
     } : null;
     if (edgeLabel) labels.push(edgeLabel);
     edges.push({ id: edge.id, points, label: edgeLabel });
@@ -269,7 +275,7 @@ export function createSpatialSvgRenderPlan(input) {
         x: position.x + (annotation.offset?.x ?? 0),
         y: position.y + (annotation.offset?.y ?? 0),
         anchor: annotation.anchor ?? "middle",
-        fontSize: annotation.fontSize ?? span * 0.02
+        fontSize: consistentLabelFontSize ?? annotation.fontSize ?? span * 0.02
       };
       if (!["start", "middle", "end"].includes(label.anchor) || !finite(label.x) || !finite(label.y) || !finite(label.fontSize) || label.fontSize <= 0) {
         fail("invalid-annotation", path, "Label annotation presentation values are invalid");
@@ -296,7 +302,7 @@ export function createSpatialSvgRenderPlan(input) {
       const label = {
         id: `${annotation.id}-label`, text: annotation.label,
         x: (da.x + db.x) / 2, y: (da.y + db.y) / 2 - span * 0.012,
-        anchor: "middle", fontSize: span * 0.018
+        anchor: "middle", fontSize: consistentLabelFontSize ?? span * 0.018
       };
       labels.push(label);
       annotations.push({ id: annotation.id, kind: "dimension", a, b, da, db, label });
