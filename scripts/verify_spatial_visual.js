@@ -635,8 +635,73 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
       if(scenario.name==="diesel-cycle"){
         const svgLocator=page.locator("#p-spatial-diagram svg");
         const svgBox=await svgLocator.boundingBox();
-        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg.png`});
+        const initialSvgPng=await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg.png`});
         if(svgBox&&svgBox.width>0&&svgBox.height>0)await page.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-viewport.png`,clip:svgBox});
+        const rasterReport=await page.evaluate(async pngBase64=>{
+          const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
+          if(!svg)return {available:false,passed:false,reason:"Diesel SVG missing"};
+          const rect=svg.getBoundingClientRect();
+          const image=new Image();
+          image.src="data:image/png;base64,"+pngBase64;
+          await image.decode();
+          const canvas=document.createElement("canvas");
+          canvas.width=image.naturalWidth;
+          canvas.height=image.naturalHeight;
+          const context=canvas.getContext("2d",{willReadFrequently:true});
+          if(!context||!canvas.width||!canvas.height)return {available:false,passed:false,reason:"Screenshot raster could not be decoded"};
+          context.drawImage(image,0,0);
+          const scaleX=canvas.width/rect.width,scaleY=canvas.height/rect.height;
+          const hasInkNear=(clientX,clientY)=>{
+            const px=Math.round((clientX-rect.left)*scaleX);
+            const py=Math.round((clientY-rect.top)*scaleY);
+            const radiusX=Math.max(2,Math.ceil(scaleX*2));
+            const radiusY=Math.max(2,Math.ceil(scaleY*2));
+            const left=Math.max(0,px-radiusX),top=Math.max(0,py-radiusY);
+            const right=Math.min(canvas.width,px+radiusX+1),bottom=Math.min(canvas.height,py+radiusY+1);
+            if(right<=left||bottom<=top)return false;
+            const pixels=context.getImageData(left,top,right-left,bottom-top).data;
+            for(let index=0;index<pixels.length;index+=4){
+              if(pixels[index+3]>16&&Math.min(pixels[index],pixels[index+1],pixels[index+2])<230)return true;
+            }
+            return false;
+          };
+          const sampleElement=element=>{
+            const length=element.getTotalLength(),matrix=element.getScreenCTM();
+            if(!matrix||!Number.isFinite(length)||length<=0)return {samples:0,painted:0,ratio:0};
+            const count=element.matches("polyline.spatial-cycle-compression, polyline.spatial-cycle-expansion")?9:5;
+            let painted=0;
+            for(let index=0;index<count;index++){
+              const fraction=(index+1)/(count+1);
+              const point=element.getPointAtLength(length*fraction);
+              const x=matrix.a*point.x+matrix.c*point.y+matrix.e;
+              const y=matrix.b*point.x+matrix.d*point.y+matrix.f;
+              if(hasInkNear(x,y))painted++;
+            }
+            return {samples:count,painted,ratio:painted/count};
+          };
+          const curves=[...svg.querySelectorAll("polyline.spatial-cycle-compression, polyline.spatial-cycle-expansion")];
+          const straightSegments=[...svg.querySelectorAll("line.spatial-cycle-heat, line.spatial-cycle-rejection")];
+          const directions=[...svg.querySelectorAll("line.spatial-cycle-direction")];
+          const axes=[...svg.querySelectorAll("line.spatial-cycle-axis")];
+          const entries=[
+            ...curves.map((element,index)=>({id:index===0?"compression-curve":"expansion-curve",element,kind:"curve"})),
+            ...straightSegments.map((element,index)=>({id:index===0?"heat-addition":"heat-rejection",element,kind:"segment"})),
+            ...directions.map((element,index)=>({id:"process-direction-"+(index+1),element,kind:"direction"})),
+            ...axes.map((element,index)=>({id:index===0?"x-axis":"y-axis",element,kind:"axis"}))
+          ];
+          const geometry=entries.map(({id,element,kind})=>({
+            id,kind,...sampleElement(element),markerEnd:element.getAttribute("marker-end")
+          }));
+          const threshold=entry=>entry.kind==="curve"?entry.painted>=7:entry.kind==="direction"?entry.painted>=3:entry.painted>=4;
+          const passed=curves.length===2&&straightSegments.length===2&&directions.length===4&&axes.length===2&&geometry.length===10&&geometry.every(threshold);
+          return {
+            available:true,passed,canvas:{width:canvas.width,height:canvas.height},
+            svg:{width:rect.width,height:rect.height},scale:{x:scaleX,y:scaleY},
+            counts:{curves:curves.length,straightSegments:straightSegments.length,directions:directions.length,axes:axes.length},
+            geometry
+          };
+        },initialSvgPng.toString("base64"));
+        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,rasterReport}));
         const panelAnimationBeforeWait=await page.evaluate(()=>{
           const panel=document.getElementById("view-problem");
           return {
@@ -783,6 +848,9 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         await page.evaluate(()=>{
           document.querySelectorAll("#p-spatial-diagram [data-diagnostic-clone], #p-spatial-diagram [data-diagnostic-probe]").forEach(element=>element.remove());
         });
+        if(!rasterReport.passed){
+          throw new Error(viewport.name+"/diesel-cycle: SVG geometry exists but the pre-probe screenshot contains insufficient painted pixels "+JSON.stringify(rasterReport));
+        }
       }
       await diagram.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-diagram.png`});
       await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}.png`,fullPage:true});
