@@ -283,6 +283,11 @@ try {
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     if (overflow) throw new Error(`${viewport.name}: Study/Test launcher introduces horizontal page overflow.`);
+    fs.mkdirSync("browser-artifacts", { recursive: true });
+    await page.screenshot({
+      path: `browser-artifacts/study-test-launcher-${viewport.name}-test.png`,
+      fullPage: true
+    });
 
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
@@ -305,6 +310,10 @@ try {
     if (restoredStudy.join(",") !== "problem,mcq,equation-selection,unit-conversion" || errors.length) {
       throw new Error(`${viewport.name}: switching back to Study did not restore all selected activity rows: ${JSON.stringify(restoredStudy)}`);
     }
+    await page.screenshot({
+      path: `browser-artifacts/study-test-launcher-${viewport.name}-study.png`,
+      fullPage: true
+    });
     console.log(JSON.stringify({
       check: "study-test-launcher-responsive-persistence",
       viewport: viewport.name,
