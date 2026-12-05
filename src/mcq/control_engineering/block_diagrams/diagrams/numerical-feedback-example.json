@@ -1,0 +1,754 @@
+{
+  "schemaVersion": 1,
+  "id": "numerical-feedback-example",
+  "title": "Numerical negative-feedback example",
+  "description": "For K=10 and H=0.1, the closed-loop transfer is 10/(11s+2).",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/Block Diagrams in Control systems.pdf",
+    "pages": [
+      8
+    ],
+    "questionIds": [
+      44
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "numerical-feedback-example",
+    "definitions": [
+      {
+        "id": "component-block",
+        "domain": {
+          "id": "control-engineering.block",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "block",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -85,
+                "y": -40,
+                "width": 170,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-gain",
+        "domain": {
+          "id": "control-engineering.gain",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "gain",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -35,
+                "width": 140,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-input",
+        "domain": {
+          "id": "control-engineering.input",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "input",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -55,
+                "y": -28,
+                "width": 110,
+                "height": 56
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-output",
+        "domain": {
+          "id": "control-engineering.output",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "output",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -80,
+                "y": -40,
+                "width": 160,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-sum",
+        "domain": {
+          "id": "control-engineering.sum",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "sum",
+            "data": {
+              "geometry": {
+                "kind": "circle",
+                "center": {
+                  "x": 0,
+                  "y": 0
+                },
+                "radius": 36
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-reference",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "reference"
+            }
+          },
+          {
+            "id": "anchor-sum",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "sum"
+            }
+          },
+          {
+            "id": "anchor-forward",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "forward"
+            }
+          },
+          {
+            "id": "anchor-output",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "output"
+            }
+          },
+          {
+            "id": "anchor-feedback",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "feedback"
+            }
+          },
+          {
+            "id": "annotation-closed-loop-transfer",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "closed-loop-transfer",
+                "kind": "label",
+                "text": "C(s)/R(s) = 10/(11s+2)",
+                "position": {
+                  "x": 650,
+                  "y": 555
+                },
+                "fontSize": 20
+              }
+            }
+          },
+          {
+            "id": "annotation-closed-loop-pole",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "closed-loop-pole",
+                "kind": "label",
+                "text": "s = −2/11",
+                "position": {
+                  "x": 650,
+                  "y": 590
+                },
+                "fontSize": 16
+              }
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "reference-sum",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-reference"
+            },
+            "to": {
+              "entityId": "anchor-sum"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 155,
+                  "y": 275
+                },
+                {
+                  "x": 214.5,
+                  "y": 275
+                },
+                {
+                  "x": 214.5,
+                  "y": 275
+                },
+                {
+                  "x": 274,
+                  "y": 275
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "sum-forward",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-sum"
+            },
+            "to": {
+              "entityId": "anchor-forward"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 346,
+                  "y": 275
+                },
+                {
+                  "x": 430.5,
+                  "y": 275
+                },
+                {
+                  "x": 430.5,
+                  "y": 275
+                },
+                {
+                  "x": 515,
+                  "y": 275
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "forward-output",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-forward"
+            },
+            "to": {
+              "entityId": "anchor-output"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 685,
+                  "y": 275
+                },
+                {
+                  "x": 817.5,
+                  "y": 275
+                },
+                {
+                  "x": 817.5,
+                  "y": 275
+                },
+                {
+                  "x": 950,
+                  "y": 275
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "output-feedback",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-output"
+            },
+            "to": {
+              "entityId": "anchor-feedback"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 950,
+                  "y": 275
+                },
+                {
+                  "x": 680,
+                  "y": 275
+                },
+                {
+                  "x": 680,
+                  "y": 540
+                },
+                {
+                  "x": 760,
+                  "y": 540
+                },
+                {
+                  "x": 760,
+                  "y": 470
+                },
+                {
+                  "x": 720,
+                  "y": 470
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "feedback-sum",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-feedback"
+            },
+            "to": {
+              "entityId": "anchor-sum"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 580,
+                  "y": 470
+                },
+                {
+                  "x": 306,
+                  "y": 470
+                },
+                {
+                  "x": 306,
+                  "y": 545
+                },
+                {
+                  "x": 386,
+                  "y": 545
+                },
+                {
+                  "x": 386,
+                  "y": 275
+                },
+                {
+                  "x": 346,
+                  "y": 275
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "reference",
+            "definitionId": "component-input",
+            "parameters": {
+              "label": {
+                "literal": "R(s)"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 100,
+                "y": 275,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "sum",
+            "definitionId": "component-sum",
+            "parameters": {
+              "label": {
+                "literal": "Σ"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 310,
+                "y": 275,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "forward",
+            "definitionId": "component-block",
+            "parameters": {
+              "label": {
+                "literal": "G(s)=10/(11s+1)"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 600,
+                "y": 275,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "output",
+            "definitionId": "component-output",
+            "parameters": {
+              "label": {
+                "literal": "C(s)"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 1030,
+                "y": 275,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "feedback",
+            "definitionId": "component-gain",
+            "parameters": {
+              "label": {
+                "literal": "H(s)=0.1"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 650,
+                "y": 470,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "reference-sum",
+            "from": {
+              "instanceId": "reference",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "sum",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "sum-forward",
+            "from": {
+              "instanceId": "sum",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "forward",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "forward-output",
+            "from": {
+              "instanceId": "forward",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "output",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "output-feedback",
+            "from": {
+              "instanceId": "output",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "feedback",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "feedback-sum",
+            "from": {
+              "instanceId": "feedback",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "sum",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

@@ -1,8 +1,9 @@
 # Spatial domain semantics and solver boundaries — Phase 2
 
-**Status:** Design contract for the next-generation platform. This document extends the Phase 1 recursive composition contract; it does not replace the current production spatial-model pipeline or claim that the described solvers/layout engines already exist.
+**Status:** Governing contract for the recursive composition/projection/layout/renderer path. That path is in production for migrated process/schematic views and selected physical adapters; the explicit legacy physical-model path remains for not-yet-migrated consumers. No silent fallback is allowed.
 
-**Parent plan:** [Recursive, domain-neutral spatial diagram platform](https://github.com/Afthen/bsme-reviewer/issues/268)  
+**Current candidate:** [#292 — Single-merge candidate](https://github.com/Afthen/bsme-reviewer/issues/292)  
+**Historical platform origin:** [#268 — Recursive, domain-neutral spatial diagram platform](https://github.com/Afthen/bsme-reviewer/issues/268)  
 **Phase workstream:** [#273 — Define domain semantics, constraint classes, and solver boundaries](https://github.com/Afthen/bsme-reviewer/issues/273)  
 **Composition contract:** [Spatial Composition](spatial-composition.md)
 
@@ -20,7 +21,7 @@ No downstream layer may revise upstream truth. In particular:
 - A physical projection may not stretch, rotate, mirror, or relocate components in ways that contradict its declared physical frame or relationships.
 - A solver may not silently drop constraints, convert hard constraints to preferences, invent unknown values, or report an unsupported state as solved.
 
-The Phase 1 `spatial_composition.js` prototype is a structural composition validator and 2D transform resolver. Its opaque domain records are deliberately not a substitute for domain validation. It does not solve geometry, select a layout, or render a diagram.
+The `spatial_composition.js` layer validates recursive ownership, typed ports, relationships/connections, constraints, and transforms, then resolves instance paths and composed 2D transforms. Its opaque domain records are deliberately not a substitute for domain validation. It does not solve domain geometry, select a layout, or render a diagram; production views pair it with a domain projection, a capability-selected layout strategy, and the terminal renderer.
 
 ## 2. Layer ownership and one-way data flow
 
@@ -273,7 +274,7 @@ These slices are deliberately not a universal solver benchmark. They demonstrate
 
 ## 8. Migration boundary and compatibility
 
-All current topic adapters and the current SVG renderer remain on the legacy `spatial_model.js` path until the vertical slices and renderer boundary are independently accepted.
+Historical status at the time this Phase 2 note was written: all topic adapters were still on the legacy `spatial_model.js` path. That boundary has since advanced: Phase 5 established the projection/layout SVG renderer, PR #284 migrated four production consumers, and candidate #292 is carrying the combustion migration plus the remaining adapters. Unmigrated topics retain an explicit `legacy-model` variant; migrated topics use `projection-layout`, with no silent fallback.
 
 Migration is one-way:
 1. The canonical topic system remains the source of engineering values.
@@ -292,7 +293,7 @@ A migrated adapter is accepted only when:
 - desktop/mobile visual evidence passes;
 - the production consumer has one authoritative path.
 
-The separate static Control Engineering MCQ SVG assets remain outside this generated-diagram migration.
+Owner decision (2026-12-05): the 27 static Control Engineering MCQ SVG assets are included in the recursive spatial-model platform under [#299](https://github.com/Afthen/bsme-reviewer/issues/299), within the single-merge candidate [#292](https://github.com/Afthen/bsme-reviewer/issues/292). Preserve MCQ bank identity, question semantics, source-page provenance, and the independent MCQ registry while replacing hand-authored SVG output with model-derived rendering.
 
 ## 9. Rejected alternatives and dead ends
 
@@ -303,13 +304,18 @@ The separate static Control Engineering MCQ SVG assets remain outside this gener
 - One universal nonlinear solver or layout engine for all domains.
 - Silently relaxing hard physical/structural constraints or widening tolerances to force success.
 - Using SVG output as an independent physical oracle.
-- Migrating existing topic adapters before the two vertical slices and renderer boundary are proven.
+- Migrating remaining topic adapters before the vertical slices and renderer boundary are proven. That gate is now satisfied for the accepted process-flow and combustion slices; remaining legacy adapters are tracked under #280/#292.
 - Building 3D/CAD or alternate renderer backends without a validated product requirement.
 
-## 10. Phase boundary and next work
+## 10. Phase history and current work
 
-Phase 2 establishes semantics, ownership, constraint classes, operation capabilities, diagnostics, and independent oracles. It does not implement the general layout engine.
+The original sequence is complete through the Phase 5 renderer boundary: Phase 2 established semantics/ownership/constraints and independent oracles; Phase 3 established capability-selected physical-preservation and DAG schematic strategies; Phase 4's spur-gear and open-feedwater-heater vertical slices are recorded in [Spatial Vertical Slices](spatial-vertical-slices.md); Phase 5 moved SVG behind the validated projection/layout boundary. Phase 6 is now the production-adapter migration stream.
 
-Phase 3 defines pluggable domain-aware layout strategies, including physical geometry preservation and topology-oriented schematic arrangement. Phase 4's spur-gear and open-feedwater-heater vertical slices are implemented in [Spatial Vertical Slices](spatial-vertical-slices.md). Phase 5 moves SVG behind the validated projection/layout boundary. Only after that boundary is proven may Phase 6 migrate production adapters.
+**Current migration state (2026-12-05):** the recursive process-view path and combustion process view are production and exact-head verified. PR #284 migrated four production consumers. [#280](https://github.com/Afthen/bsme-reviewer/issues/280) tracks eight remaining legacy adapter modules serving nine consumers; [#289](https://github.com/Afthen/bsme-reviewer/issues/289) owns the bevel-gear/shaft-span increment and the Diesel T–v increment remains in #280. [#299](https://github.com/Afthen/bsme-reviewer/issues/299) adds Control Engineering MCQ diagrams to the recursive platform, including cyclic schematic topology. All of this work is integrated through the one candidate branch in #292.
 
-**Explicit unsupported capabilities at this phase boundary:** general nonlinear solving, 3D composition/transforms, automatic dimensional unit conversion inside generic composition, arbitrary derived parameter expressions, global port-type coercion, automatic constraint relaxation, universal graph/process layout, and physical CAD/B-rep generation.
+**Explicit unsupported capabilities:** general nonlinear solving, 3D composition/transforms, automatic dimensional unit conversion inside generic composition, arbitrary derived parameter expressions, global port-type coercion, automatic constraint relaxation, universal graph/process layout, and physical CAD/B-rep generation. New layout strategies must declare their capabilities; unsupported cases fail explicitly.
+
+
+## Additional domain proof and bounded claim
+
+[Spatial Extension Guide](spatial-extension-guide.md) records an open-belt-drive extension with an independent pitch-length/speed-ratio oracle and explicit omission of belt wrap/contact geometry. It demonstrates one additional domain using existing contracts; it does not establish a belt-contact solver or universal domain semantics.

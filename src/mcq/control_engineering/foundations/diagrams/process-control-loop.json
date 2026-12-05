@@ -1,0 +1,938 @@
+{
+  "schemaVersion": 1,
+  "id": "process-control-loop",
+  "title": "Process-control loop",
+  "description": "Sensor and transmitter feed a controller; controller output passes through a transducer and valve to the process.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/8404686 - Introduction to Control Engineering.pdf",
+    "pages": [
+      40
+    ],
+    "questionIds": [
+      96,
+      100,
+      101,
+      102,
+      103,
+      128,
+      129
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "process-control-loop",
+    "definitions": [
+      {
+        "id": "component-controller",
+        "domain": {
+          "id": "control-engineering.controller",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "controller",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -75,
+                "y": -40,
+                "width": 150,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-process",
+        "domain": {
+          "id": "control-engineering.process",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "process",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -95,
+                "y": -55,
+                "width": 190,
+                "height": 110
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-sensor",
+        "domain": {
+          "id": "control-engineering.sensor",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "sensor",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -65,
+                "y": -35,
+                "width": 130,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-transducer",
+        "domain": {
+          "id": "control-engineering.transducer",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "transducer",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -35,
+                "width": 140,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-transmitter",
+        "domain": {
+          "id": "control-engineering.transmitter",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "transmitter",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -35,
+                "width": 140,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-valve",
+        "domain": {
+          "id": "control-engineering.valve",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "valve",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -62.5,
+                "y": -35,
+                "width": 125,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-process",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "process"
+            }
+          },
+          {
+            "id": "anchor-sensor",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "sensor"
+            }
+          },
+          {
+            "id": "anchor-transmitter",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "transmitter"
+            }
+          },
+          {
+            "id": "anchor-controller",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "controller"
+            }
+          },
+          {
+            "id": "anchor-transducer",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "transducer"
+            }
+          },
+          {
+            "id": "anchor-valve",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "valve"
+            }
+          },
+          {
+            "id": "annotation-sensor-signal",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "sensor-signal",
+                "kind": "label",
+                "text": "P · F · L · T · pH",
+                "position": {
+                  "x": 850,
+                  "y": 570
+                },
+                "fontSize": 14
+              }
+            }
+          },
+          {
+            "id": "annotation-transmitter-signal",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "transmitter-signal",
+                "kind": "label",
+                "text": "4–20 mA / 1–5 V",
+                "position": {
+                  "x": 640,
+                  "y": 570
+                },
+                "fontSize": 14
+              }
+            }
+          },
+          {
+            "id": "annotation-controller-signal",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "controller-signal",
+                "kind": "label",
+                "text": "PID / fuzzy",
+                "position": {
+                  "x": 430,
+                  "y": 390
+                },
+                "fontSize": 14
+              }
+            }
+          },
+          {
+            "id": "annotation-transducer-signal",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "transducer-signal",
+                "kind": "label",
+                "text": "I/P",
+                "position": {
+                  "x": 210,
+                  "y": 390
+                },
+                "fontSize": 14
+              }
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "process-sensor",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-process"
+            },
+            "to": {
+              "entityId": "anchor-sensor"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 945,
+                  "y": 300
+                },
+                {
+                  "x": 875,
+                  "y": 300
+                },
+                {
+                  "x": 875,
+                  "y": 590
+                },
+                {
+                  "x": 955,
+                  "y": 590
+                },
+                {
+                  "x": 955,
+                  "y": 500
+                },
+                {
+                  "x": 915,
+                  "y": 500
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "sensor-transmitter",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-sensor"
+            },
+            "to": {
+              "entityId": "anchor-transmitter"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 785,
+                  "y": 500
+                },
+                {
+                  "x": 670,
+                  "y": 500
+                },
+                {
+                  "x": 670,
+                  "y": 410
+                },
+                {
+                  "x": 750,
+                  "y": 410
+                },
+                {
+                  "x": 750,
+                  "y": 500
+                },
+                {
+                  "x": 710,
+                  "y": 500
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "transmitter-controller",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-transmitter"
+            },
+            "to": {
+              "entityId": "anchor-controller"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 570,
+                  "y": 500
+                },
+                {
+                  "x": 465,
+                  "y": 500
+                },
+                {
+                  "x": 465,
+                  "y": 590
+                },
+                {
+                  "x": 545,
+                  "y": 590
+                },
+                {
+                  "x": 545,
+                  "y": 300
+                },
+                {
+                  "x": 505,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "controller-transducer",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-controller"
+            },
+            "to": {
+              "entityId": "anchor-transducer"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 355,
+                  "y": 300
+                },
+                {
+                  "x": 240,
+                  "y": 300
+                },
+                {
+                  "x": 240,
+                  "y": 210
+                },
+                {
+                  "x": 320,
+                  "y": 210
+                },
+                {
+                  "x": 320,
+                  "y": 300
+                },
+                {
+                  "x": 280,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "transducer-valve",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-transducer"
+            },
+            "to": {
+              "entityId": "anchor-valve"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 280,
+                  "y": 300
+                },
+                {
+                  "x": 418.75,
+                  "y": 300
+                },
+                {
+                  "x": 418.75,
+                  "y": 120
+                },
+                {
+                  "x": 557.5,
+                  "y": 120
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "valve-process",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-valve"
+            },
+            "to": {
+              "entityId": "anchor-process"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 682.5,
+                  "y": 120
+                },
+                {
+                  "x": 813.75,
+                  "y": 120
+                },
+                {
+                  "x": 813.75,
+                  "y": 300
+                },
+                {
+                  "x": 945,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "process",
+            "definitionId": "component-process",
+            "parameters": {
+              "label": {
+                "literal": "Process"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 1040,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "sensor",
+            "definitionId": "component-sensor",
+            "parameters": {
+              "label": {
+                "literal": "Sensor"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 850,
+                "y": 500,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "transmitter",
+            "definitionId": "component-transmitter",
+            "parameters": {
+              "label": {
+                "literal": "Transmitter"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 640,
+                "y": 500,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "controller",
+            "definitionId": "component-controller",
+            "parameters": {
+              "label": {
+                "literal": "Controller"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 430,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "transducer",
+            "definitionId": "component-transducer",
+            "parameters": {
+              "label": {
+                "literal": "I/P transducer"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 210,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "valve",
+            "definitionId": "component-valve",
+            "parameters": {
+              "label": {
+                "literal": "Control valve"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 620,
+                "y": 120,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "process-sensor",
+            "from": {
+              "instanceId": "process",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "sensor",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "sensor-transmitter",
+            "from": {
+              "instanceId": "sensor",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "transmitter",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "transmitter-controller",
+            "from": {
+              "instanceId": "transmitter",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "controller",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "controller-transducer",
+            "from": {
+              "instanceId": "controller",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "transducer",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "transducer-valve",
+            "from": {
+              "instanceId": "transducer",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "valve",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "valve-process",
+            "from": {
+              "instanceId": "valve",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "process",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

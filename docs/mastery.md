@@ -38,6 +38,9 @@ Formula mastery saves persist formula evidence and work vectors only. They must 
 
 ## Mastery hierarchy display
 
+The shared curriculum uses one student-facing mastery row for generated-topic and MCQ-bank leaves. Each leaf reads only its authoritative evidence source. A subtree containing only MCQ banks may show a question-count-weighted MCQ aggregate; a mixed subtree never averages MCQ question evidence with formula evidence. This is a view projection only and does not merge or mutate the independent ledgers.
+
+
 The mastery sidebar uses a recursive, material-weighted descendant percentage for each subject, category, and topic. Each canonical formula identity contributes its material weight to the denominator; assessed identities contribute their current internal mastery to the numerator, while unassessed identities contribute zero. Evidence coverage is shown separately as assessed/total. This is a display projection only: it does not modify stored mastery, posterior evidence, learning, or forgetting calculations.
 
 

@@ -338,6 +338,80 @@ export function createPhysicalPreservationStrategy() {
 }
 
 /**
+ * Declared schematic strategy: preserve semantic component geometry and
+ * explicitly routed connections. Unlike a DAG arranger, this accepts cyclic
+ * feedback topology because it does not infer a topological order.
+ */
+/**
+ * State-plot strategy: preserve declared thermodynamic/engineering plot
+ * coordinates and closed process paths. It does not rescale either axis or
+ * infer a new path from process names.
+ */
+export function createStatePlotPreservationStrategy() {
+  return freeze({
+    id: "spatial.state-plot.preserve-declared-geometry",
+    version: "1",
+    capabilities: {
+      operations: ["layout"],
+      representationClasses: ["state-plot"],
+      dimensions: [2],
+      features: ["preserve-declared-geometry", "preserve-cyclic-paths", "deterministic-order"]
+    },
+    resolve({ projection }) {
+      const placements = projection.nodes.map((node, index) => {
+        if (!node.geometry) fail("missing-state-plot-geometry", `projection.nodes[${index}].geometry`, "State-plot nodes require declared geometry");
+        if (!node.bounds) fail("missing-state-plot-bounds", `projection.nodes[${index}].bounds`, "State-plot nodes require declared bounds");
+        return { id: node.id, geometry: clone(node.geometry), bounds: clone(node.bounds) };
+      });
+      return {
+        schemaVersion: 1,
+        projectionId: projection.id,
+        placements,
+        edges: clone(projection.edges ?? []),
+        routes: [],
+        bounds: boundsOf(placements.map(item => ({ id: item.id, ...item.bounds }))),
+        diagnostics: []
+      };
+    }
+  });
+}
+
+export function createDeclaredSchematicStrategy() {
+  return freeze({
+    id: "spatial.schematic.preserve-declared-geometry",
+    version: "1",
+    capabilities: {
+      operations: ["layout"],
+      representationClasses: ["schematic-topology"],
+      dimensions: [2],
+      features: ["preserve-declared-geometry", "preserve-declared-routes", "routes-every-edge", "cyclic-topology", "deterministic-order"]
+    },
+    resolve({ projection }) {
+      const placements = projection.nodes.map((node, index) => {
+        if (!node.geometry) fail("missing-schematic-geometry", `projection.nodes[${index}].geometry`, "Declared schematic nodes require semantic presentation geometry");
+        if (!node.bounds) fail("missing-schematic-bounds", `projection.nodes[${index}].bounds`, "Declared schematic nodes require presentation bounds");
+        return { id: node.id, geometry: clone(node.geometry), bounds: clone(node.bounds) };
+      });
+      const routes = (projection.edges ?? []).map((edge, index) => {
+        if (!Array.isArray(edge.route) || edge.route.length < 2) {
+          fail("missing-schematic-route", `projection.edges[${index}].route`, "Every declared schematic connection requires at least two route points");
+        }
+        return { id: edge.id, points: clone(edge.route) };
+      });
+      return {
+        schemaVersion: 1,
+        projectionId: projection.id,
+        placements,
+        edges: clone(projection.edges ?? []),
+        routes,
+        bounds: boundsOf(placements.map(item => ({ id: item.id, ...item.bounds }))),
+        diagnostics: []
+      };
+    }
+  });
+}
+
+/**
  * Directed acyclic graph strategy: assign deterministic left-to-right layers,
  * stable vertical order, and orthogonal routes. Cyclic graphs are explicitly
  * unsupported by this strategy; other strategies may support them.

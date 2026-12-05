@@ -42,10 +42,12 @@ test("Study Modes use a Primer checkbox ActionList with immediate independent mu
   assert.doesNotMatch(selector, /aria-pressed/);
   assert.doesNotMatch(studyCss, /study-topic-tags|study-topic-tag/);
   assert.match(css, /\.study-modes-list\s*\{[\s\S]*?flex-wrap:\s*wrap/);
-  assert.match(css, /\.study-mode-choice\s*\{[\s\S]*?min-height:\s*32px[\s\S]*?border-radius:\s*999px/);
+  assert.match(css, /\.study-mode-choice\s*\{[\s\S]*?min-height:\s*36px[\s\S]*?white-space:\s*nowrap[\s\S]*?border-radius:\s*999px/);
   assert.match(css, /\.study-mode-choice\.is-selected \.study-mode-choice-check-icon/);
   assert.match(selector, /createOcticon\("check"/);
   assert.match(css, /\.study-mode-choice-check-icon/);
+  assert.match(css, /#study-activity-selector\.study-topic-selector[^}]*padding:\s*0\.9rem/);
+  assert.doesNotMatch(css, /\.topic-mastery-disclosure::before/);
   assert.doesNotMatch(css, /content:\s*["'](?:✓|◐|☰|✕|▸|▾)["']/);
   assert.doesNotMatch(selector, /[✓◐☰✕▸▾]/);
 });

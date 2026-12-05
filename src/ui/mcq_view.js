@@ -23,6 +23,8 @@ import { renderMcqSetupView, renderMcqBatchCountSection } from "./mcq_setup_view
 import { renderMcqStudyView } from "./mcq_study_view.js";
 import { renderMcqExamView, renderMcqExamListDom } from "./mcq_exam_view.js";
 import { renderMcqSummaryView } from "./mcq_summary_view.js";
+import { typesetMath } from "./math_typesetting.js";
+import { renderMcqQuestionMedia } from "./mcq_question_media.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const DECADE_1_MULTS = [1, 1.5, 2, 2.5, 5, 7.5];
@@ -86,15 +88,8 @@ function createMcqBreadcrumbs(labels) {
 }
 
 function typeset(el) {
-  if (typeof window !== "undefined" && typeof window.renderMathInElement === "function" && el) {
-    window.renderMathInElement(el, {
-      delimiters: [
-        { left: "$$", right: "$$", display: true },
-        { left: "$", right: "$", display: false }
-      ],
-      throwOnError: false,
-      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
-    });
+  if (typeof window !== "undefined" && el) {
+    typesetMath(el, window.renderMathInElement);
   }
 }
 
@@ -303,14 +298,28 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete) {
     isPaused = false;
     resumeTimerOnUnpause = false;
   } else {
+    // Interrupted Study work resumes by default. The learner can pause
+    // immediately with the ordinary Pause control if they want to stop.
     phase = "active";
-    isPaused = true;
+    isPaused = false;
     mcqTimer.setRemainingSeconds(Math.max(0, Number(snapshot.remainingSeconds) || studyTimerSeconds));
-    resumeTimerOnUnpause = isTimerEnabled();
+    resumeTimerOnUnpause = false;
+    if (timedOutItems.has(currentIndex) && answers[currentIndex] === undefined) {
+      mcqTimer.setLocked(true);
+    }
   }
   mcqTimer.beginSession();
   mcqTimer.setElapsedSeconds(snapshot.elapsedSeconds);
   renderMcqShell();
+  if (phase === "active" && isTimerEnabled() &&
+      answers[currentIndex] === undefined && !timedOutItems.has(currentIndex)) {
+    const remaining = mcqTimer.getRemainingSeconds();
+    if (remaining > 0) startCountdown(remaining, handleStudyTimerExpire);
+    else {
+      mcqTimer.setLocked(true);
+      handleStudyTimerExpire();
+    }
+  }
   document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
 }
 
@@ -551,17 +560,7 @@ function renderSetupView(stage) {
   });
 }
 
-function renderQuestionMedia(item) {
-  if (!item.imageSrc) return null;
-  const wrap = document.createElement("div");
-  wrap.className = "mcq-image-wrap";
-  const img = document.createElement("img");
-  img.src = item.imageSrc;
-  img.alt = item.imageAlt || "Question diagram";
-  img.loading = "lazy";
-  wrap.appendChild(img);
-  return wrap;
-}
+const renderQuestionMedia = renderMcqQuestionMedia;
 
 function renderStudyView(stage) {
   renderMcqStudyView(stage, {

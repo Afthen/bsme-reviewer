@@ -1,14 +1,20 @@
 # Spatial Models
 
-The next-generation recursive composition contract is specified separately in [Spatial Composition](spatial-composition.md). It is a renderer-independent Phase 1 prototype and does not replace the current production 2D model described below.
+The repository has two explicit production paths: the legacy flat physical-coordinate model described below for adapters not yet migrated, and the recursive composition → domain projection → capability-selected layout → SVG renderer path described in [Spatial Composition](spatial-composition.md) and [Spatial Domain Semantics](spatial-domain-semantics.md). On the single #292 candidate, the recursive path is selected by migrated process/schematic views and physical Shaft Span and Bevel Gear views; remaining legacy consumers are tracked in [#280](https://github.com/Afthen/bsme-reviewer/issues/280). New diagram families must use the recursive path. No silent fallback or parallel hand-authored SVG source is permitted.
 
 ## Purpose
 
-Engineering diagrams must communicate the same physical relationships as the generated problem. The diagram is a projection of the physical state, not an independent illustration.
+Engineering diagrams must communicate the same relationships as the generated problem. A physical diagram is a projection of physical state; a schematic is a projection of domain topology and declared presentation geometry. Neither is an independent illustration.
 
-The source of truth is a high-level spatial model in engineering world coordinates. SVG is generated only at the final presentation boundary. Editing SVG strings to repair geometry is an architectural error; repair the model, constraints, projection, or label layout instead.
+Physical models use engineering world coordinates. Recursive schematic models use typed component composition and an explicit diagram frame. In both paths, SVG is generated only at the final presentation boundary. Editing SVG strings to repair geometry is an architectural error; repair the model, constraints, projection, layout strategy, or label placement instead.
 
-## Model contract
+## Recursive Control Engineering MCQ schematics
+
+The Control Engineering MCQ banks use the recursive composition path. Their bank-local diagram JSON files are the sole diagram source of truth; each contains component definitions and body entities, typed input/output ports, root instances/transforms, semantic relationships, typed connections, and explicit presentation routes. The domain adapter derives a validated schematic projection from the resolved composition and selects `createDeclaredSchematicStrategy`, which preserves declared geometry/routes and explicitly supports cyclic topology. The terminal renderer generates accessible SVG for the shared MCQ Study, Exam, and Summary review surfaces.
+
+These are schematic diagrams, not physical-scale models. Their component positions and routes are explicit presentation geometry; they do not assert equipment dimensions or physical coordinates. The 27 legacy SVG comparison assets were removed after exact-head browser visual acceptance; question data references only recursive models. Source PDF page attribution and question IDs remain in each model's provenance record.
+
+## Physical model contract
 
 A spatial model declares:
 
@@ -46,7 +52,7 @@ The shaft rigidity/deflection topic creates a planar beam span with bearing poin
 - A to B = (L)
 - Constraint: (L = a + b)
 
-The bearing and load glyphs are conventional symbols, not dimensionally scaled. The span and dimension locations are proportional to the supplied lengths.
+The production adapter builds a recursive component composition and uses `createPhysicalSpatialView`; the topic exposes only `createSpatialView`, with no parallel flat-model fallback. The bearing and load glyphs are conventional symbols, not dimensionally scaled. The span and dimension locations are proportional to the supplied lengths. SI, US, and mixed-unit dimensions are normalized independently to millimetres before geometry is projected.
 
 ### External spur-gear pitch mesh
 
@@ -66,7 +72,7 @@ The straight bevel-gear adapter represents a right-angle intersecting-shaft pair
 - The shaft axes are perpendicular, and the pinion/gear pitch-cone angles satisfy `δ₁ + δ₂ = 90°`.
 - Outer cone distance is checked independently from both outer pitch diameters: `R = D₁/(2 sin δ₁) = D₂/(2 sin δ₂)`.
 - Face width is shown along the common cone generator and constrained by the topic's generated `b ≤ R/3` and module-based limit.
-- The drawing is an axial-section pitch-cone schematic, not a 3D solid or tooth-contact rendering; tooth profiles, bearings, shafts, and end geometry are explicitly omitted.
+- The production adapter builds a recursive component composition and uses `createPhysicalSpatialView`; the topic exposes only `createSpatialView`, with no parallel flat-model fallback. The drawing is an axial-section pitch-cone schematic, not a 3D solid or tooth-contact rendering; tooth profiles, bearings, shafts, and end geometry are explicitly omitted.
 
 ### Thick-walled cylinder radial section
 
@@ -81,7 +87,7 @@ The model shows only the radial cross-section. Vessel length and end closures ar
 
 ### Powerplant process and cycle schematics
 
-Powerplant adapters use the same spatial-model contract but represent process topology rather than scale equipment geometry. Their coordinate unit is explicitly `process-layout`; stream widths, equipment proportions, and component positions are not physical dimensions.
+Migrated Powerplant process adapters (Boiler, Open Feedwater Heater, and Combustion) use recursive typed-port compositions and explicit routed projections. Remaining legacy Powerplant adapters still use the flat spatial-model contract and are scheduled under #280. Their coordinate unit is explicitly `process-layout`; stream widths, equipment proportions, and component positions are not physical dimensions.
 
 - **Boiler process flow:** fuel and combustion air enter the furnace; feedwater enters the heat-transfer section; steam and flue gas leave through distinct paths. The schematic does not claim to show internal boiler passes, pressure boundaries, or controls.
 - **Ideal Brayton plant:** compressor, combustor, turbine, and shaft-power transfer are represented as a connected gas-turbine process. It is not a T–s plot.
@@ -89,7 +95,7 @@ Powerplant adapters use the same spatial-model contract but represent process to
 - **Ideal Diesel cycle T–v plot:** state coordinates are generated from the ideal-cycle relations. All absolute temperatures are normalized to kelvin before applying isentropic temperature-volume relations; sampled °C/°F values must never be used directly in absolute-temperature ratios.
 - **Open feedwater heater:** extraction steam and feedwater enter a direct-contact mixer and leave as one mixed stream. The two inlet mass rates and outlet rate are taken from the same generated system.
 - **Closed feedwater heater:** extraction steam and feedwater follow separate paths across a heat-transfer surface. The schematic must not depict direct mixing.
-- **Combustion:** fuel and actual air enter a C–H–O–S combustor; the wet flue-gas products are shown separately by species. Wet-basis composition must not be confused with dry-basis fractions.
+- **Combustion:** the recursive `combustion-process-flow-projection` models fuel and actual air entering a C–H–O–S combustor and wet flue-gas products leaving by species. Its independent oracle checks oxygen demand, air supply, elemental product flows, total molar flows, mass closure, and wet-basis mole fractions. The four-node/three-edge drawing is schematic topology, not scale geometry; wet-basis composition must not be confused with dry-basis fractions.
 - **Plant energy balance:** fuel energy input is balanced against gross generation and the stated heat exits at the chosen boundary. Auxiliary power is subtracted from gross generation to obtain net export; it is not counted a second time as an additional boundary loss.
 - **Natural-draft chimney:** hot flue gas rises through the stack; ambient-air and flue-gas density difference drives draft, while flow resistance reduces available draft. The chimney dimensions are labeled from the generated system, but the stack glyph is not to scale.
 - **Wind turbine:** three parallel, directional wind streams enter at distinct points on the rotor's upstream circumference. The rotor disc is visibly separate from the nacelle. The rotor hub connects across a visible gap to the low-speed shaft and drivetrain; a mechanical transfer connects the drivetrain to the generator on a shared centerline; electrical export leaves the generator on that centerline. The drivetrain and generator labels sit above their equipment glyphs rather than crossing the boxes or flow lines. Rotor diameter and generated wind/output quantities are sourced from the system; equipment glyph proportions are schematic. The model must not converge separate inlet streams on one blade/hub point or omit the rotor-to-drivetrain shaft connection.
@@ -151,7 +157,7 @@ The current adversarial regression set attacks these failure classes:
 - **Numeric scale:** tiny geometry (down to 1e-12 model units), large finite geometry (through 1e150), overflow rejection, mixed-unit shaft dimensions, SI/US gear and vessel dimensions, near-tangent and coincident circles, and a 1e24 circle-radius ratio.
 - **Topology:** reversed polygon winding, non-adjacent edge touches, collinear overlaps, self-intersections, near-degenerate polygons, thin large-span polygons, and translated polygons.
 - **Metamorphic invariants:** translation, rotation, reflection, and uniform scaling preserve independently calculated distances/areas and normalized projections. Seeded spur-gear generation repeats exactly for seeds 1, 2, 7, 42, and 2026.
-- **Rendered output:** nine fixture scenes include multilingual CJK/Arabic/Latin labels at frame edges and forced label collisions with visible leaders. Browser checks cover 320×720 and 390×844 at DPR 2, 768×1024, 900×500, 1440×1000, and 2560×1440. Real generated-problem views are checked at desktop/mobile for shaft, spur gears, and thick-walled cylinders. Assertions inspect actual browser text boxes, clipping, SVG marker-ID uniqueness, opaque default polygon fills, and horizontal overflow—not just SVG source strings.
+- **Rendered output:** nine fixture scenes include multilingual CJK/Arabic/Latin labels at frame edges and forced label collisions with visible leaders. Browser checks cover 320×720 and 390×844 at DPR 2, 768×1024, 900×500, 1440×1000, and 2560×1440. Real generated-problem views are checked at desktop/mobile for shaft span, spur gears, straight bevel gears, and thick-walled cylinders. Assertions inspect actual browser text boxes, clipping, SVG marker-ID uniqueness, opaque default polygon fills, and horizontal overflow—not just SVG source strings.
 
 ### Remaining blind spots
 
@@ -160,3 +166,8 @@ The current adversarial regression set attacks these failure classes:
 - Text-width estimation is an approximation. Browser-level overlap and clipping checks cover selected CJK, Arabic, and Latin samples, not every script, font fallback, or shaping engine.
 - The viewport suite is representative rather than exhaustive. It does not cover every browser, device-pixel ratio, zoom level, or operating-system font configuration.
 - Arithmetic beyond the finite floating-point envelope is rejected explicitly; arbitrary-precision geometry is not supported.
+
+
+## SVG-native evidence and extension boundary
+
+The [SVG evidence atlas](spatial-svg-atlas.md) composes completed renderer outputs only; it preserves source viewBoxes and identities and does not become an engineering model. The [Spatial Extension Guide](spatial-extension-guide.md) records the minimal extension workflow and the executable open-belt-drive example. The example's belt length is an approximate pitch-length relation and its drawing intentionally omits belt wrap/contact geometry; it does not establish a general belt-contact solver.

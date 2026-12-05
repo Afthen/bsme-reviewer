@@ -1,0 +1,428 @@
+{
+  "schemaVersion": 1,
+  "id": "relay-vs-plc",
+  "title": "Relay panel versus PLC panel",
+  "description": "The comparison shows fewer discrete components and simpler wiring with a PLC panel.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/Programmable_Logic_Control_PLC.pdf",
+    "pages": [
+      9
+    ],
+    "questionIds": [
+      85,
+      96
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "relay-vs-plc",
+    "definitions": [
+      {
+        "id": "component-cpu",
+        "domain": {
+          "id": "control-engineering.cpu",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "cpu",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -45,
+                "width": 140,
+                "height": 90
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-note",
+        "domain": {
+          "id": "control-engineering.note",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "note",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -105,
+                "y": -35,
+                "width": 210,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-panel",
+        "domain": {
+          "id": "control-engineering.panel",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "panel",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -105,
+                "y": -60,
+                "width": 210,
+                "height": 120
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-relay-panel",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "relay-panel"
+            }
+          },
+          {
+            "id": "anchor-relay-details",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "relay-details"
+            }
+          },
+          {
+            "id": "anchor-plc-panel",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "plc-panel"
+            }
+          },
+          {
+            "id": "anchor-plc-details",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "plc-details"
+            }
+          },
+          {
+            "id": "annotation-comparison",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "comparison",
+                "kind": "label",
+                "text": "Less wiring · fewer components · reduced cabinet space",
+                "position": {
+                  "x": 600,
+                  "y": 570
+                },
+                "fontSize": 16
+              }
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "relay-panel-detail",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-relay-panel"
+            },
+            "to": {
+              "entityId": "anchor-relay-details"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 300,
+                  "y": 320
+                },
+                {
+                  "x": 300,
+                  "y": 415
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "plc-panel-detail",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-plc-panel"
+            },
+            "to": {
+              "entityId": "anchor-plc-details"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 850,
+                  "y": 320
+                },
+                {
+                  "x": 850,
+                  "y": 405
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "relay-panel",
+            "definitionId": "component-panel",
+            "parameters": {
+              "label": {
+                "literal": "Relay panel"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 300,
+                "y": 260,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "relay-details",
+            "definitionId": "component-note",
+            "parameters": {
+              "label": {
+                "literal": "Many relays + connections"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 300,
+                "y": 450,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "plc-panel",
+            "definitionId": "component-panel",
+            "parameters": {
+              "label": {
+                "literal": "PLC panel"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 850,
+                "y": 260,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "plc-details",
+            "definitionId": "component-cpu",
+            "parameters": {
+              "label": {
+                "literal": "Programmable controller · CPU + I/O"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 850,
+                "y": 450,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "relay-panel-detail",
+            "from": {
+              "instanceId": "relay-panel",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "relay-details",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "plc-panel-detail",
+            "from": {
+              "instanceId": "plc-panel",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "plc-details",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

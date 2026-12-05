@@ -201,8 +201,51 @@ function recursiveDisplayScore(summary) {
   return materialWeight > 0 ? scoreSum / materialWeight : 0;
 }
 
-export function sortTopicMasteryTree(tree = [], summaries = new Map()) {
-  const scoreOf = node => recursiveDisplayScore(summaries.get(node.id));
+function mcqMasteryEntry(mcqMasteryById, id) {
+  return mcqMasteryById instanceof Map ? mcqMasteryById.get(id) : mcqMasteryById?.[id];
+}
+
+function aggregateMcqMastery(ids, mcqMasteryById) {
+  let total = 0;
+  let observed = 0;
+  let weightedScore = 0;
+  for (const id of ids || []) {
+    const entry = mcqMasteryEntry(mcqMasteryById, id);
+    if (!entry) continue;
+    const bankTotal = Math.max(0, Math.trunc(Number(entry.total) || 0));
+    const bankObserved = Math.max(0, Math.min(bankTotal, Math.trunc(Number(entry.seen) || 0)));
+    const bankScore = Math.max(0, Math.min(1, Number(entry.mastery) || 0));
+    total += bankTotal;
+    observed += bankObserved;
+    weightedScore += bankScore * bankTotal;
+  }
+  return {
+    score: total > 0 ? weightedScore / total : 0,
+    total,
+    observed,
+    hasEvidence: observed > 0
+  };
+}
+
+function masteryPresentationForNode(node, summary, mcqMasteryById) {
+  const topicIds = Array.isArray(node.topicIds) ? node.topicIds : [];
+  const mcqIds = Array.isArray(node.mcqIds) ? node.mcqIds : [];
+  // Pure-MCQ subtrees get an MCQ-only aggregate. Mixed parents continue to
+  // display generated-problem mastery only; unlike evidence domains are never
+  // averaged together.
+  if (topicIds.length === 0 && mcqIds.length > 0) {
+    return aggregateMcqMastery(mcqIds, mcqMasteryById);
+  }
+  return {
+    score: recursiveDisplayScore(summary),
+    total: Math.max(0, Number(summary?.total) || 0),
+    observed: Math.max(0, Number(summary?.observed) || 0),
+    hasEvidence: Boolean(summary?.hasEvidence)
+  };
+}
+
+export function sortTopicMasteryTree(tree = [], summaries = new Map(), mcqMasteryById = new Map()) {
+  const scoreOf = node => masteryPresentationForNode(node, summaries.get(node.id), mcqMasteryById).score;
   const compareText = (left, right) => {
     const a = String(left ?? "");
     const b = String(right ?? "");
@@ -267,7 +310,7 @@ export function renderTopicMasteryTree(container, options = {}) {
 
   const tree = buildTopicMasteryTree(manifest, topics, mcqManifests);
   const summaries = summarizeTopicMasteryTree(tree, getMastery);
-  sortTopicMasteryTree(tree, summaries);
+  sortTopicMasteryTree(tree, summaries, mcqMasteryById);
   const selectedTopics = new Set(selectedTopicIds);
   const selectedMcqs = new Set(selectedMcqIds);
   container.innerHTML = "";
@@ -285,11 +328,12 @@ export function renderTopicMasteryTree(container, options = {}) {
   }
 
   function renderNode(node, depth = 0) {
-    const summary = summaries.get(node.id);
+    const summary = summaries.get(node.id) || { score: 0, observed: 0, total: 0, hasEvidence: false };
     const isBranch = node.children.length > 0;
     const isExpanded = isBranch && nodeIsExpanded(node, expansionState);
     const wrapper = document.createElement("div");
-    wrapper.className = `topic-mastery-node topic-mastery-${node.type}`;
+    const typeClass = node.type === "mcq-set" ? "topic-mastery-topic topic-mastery-mcq-set" : `topic-mastery-${node.type}`;
+    wrapper.className = `topic-mastery-node ${typeClass}`;
     wrapper.setAttribute("role", "treeitem");
     wrapper.setAttribute("aria-level", String(depth + 1));
     wrapper.setAttribute("aria-label", node.label);
@@ -378,30 +422,17 @@ export function renderTopicMasteryTree(container, options = {}) {
 
     const percentage = document.createElement("span");
     percentage.className = "topic-mastery-percentage";
-    const displayScore = recursiveDisplayScore(summary);
-    const mcqMastery = node.type === "mcq-set"
-      ? (mcqMasteryById instanceof Map ? mcqMasteryById.get(node.mcqId) : mcqMasteryById?.[node.mcqId])
-      : null;
+    const mastery = masteryPresentationForNode(node, summary, mcqMasteryById);
+    const { score, observed, total, hasEvidence } = mastery;
     const isMcqBank = node.type === "mcq-set";
-    const mcqHasEvidence = isMcqBank && Number(mcqMastery?.seen) > 0;
-    const hasEvidence = isMcqBank ? mcqHasEvidence : summary.hasEvidence;
-    const score = isMcqBank
-      ? Math.max(0, Math.min(1, Number(mcqMastery?.mastery) || 0))
-      : displayScore;
-    const observed = isMcqBank ? Number(mcqMastery?.seen) || 0 : summary.observed;
-    const total = isMcqBank ? Number(mcqMastery?.total) || 0 : summary.total;
     percentage.textContent = node.type === "formula"
       ? (hasEvidence ? `${Math.round(score * 100)}%` : "—")
       : (total > 0 ? `${Math.round(score * 100)}% · ${observed}/${total}` : "—");
-    percentage.title = isMcqBank
-      ? (mcqHasEvidence
-        ? `${observed} of ${total} questions practiced; percentage reflects the practiced questions`
-        : "No questions practiced yet")
-      : node.type === "formula"
-        ? (hasEvidence ? `${Math.round(score * 100)}% mastery from ${summary.attempts ?? "some"} observations` : "Not yet assessed")
-        : (summary.total > 0
-          ? `${summary.observed} of ${summary.total} formulas assessed; unassessed material contributes 0% to aggregate mastery`
-          : "No formula material");
+    percentage.title = node.type === "formula"
+      ? (hasEvidence ? `${Math.round(score * 100)}% mastery from ${summary.attempts ?? "some"} observations` : "Not yet assessed")
+      : (total > 0
+        ? `${observed} of ${total} items practiced; unassessed items contribute 0% to aggregate mastery`
+        : "No mastery items in this branch yet");
     row.appendChild(percentage);
     wrapper.appendChild(row);
 

@@ -1,6 +1,6 @@
 # Recursive spatial composition contract — Phase 1
 
-**Status:** Executable schema/validator prototype. This is a renderer-independent composition contract, not a production migration of the existing flat spatial model.
+**Status:** Executable schema/validator/resolver used by recursive production-view adapters on the single #292 candidate branch. The contract remains renderer-independent; `main` receives these consumer migrations only when the candidate is merged.
 
 **Domain semantics:** See [Spatial Domain Semantics](spatial-domain-semantics.md) for the next-layer ownership, representation, constraint, solver-capability, diagnostic, and independent-oracle contract.
 
@@ -16,7 +16,7 @@ The contract has three separate graph structures. Domain identifiers and represe
 
 A connection or relationship cycle is not recursive containment. No global diagram-type catalogue or topic-name dispatch is involved.
 
-The prototype lives in `src/core/spatial_composition.js`. It validates the contract, creates an immutable canonical snapshot, and resolves instance paths and affine transforms. It does not replace or adapt `src/core/spatial_model.js`, the current topic adapters, or the SVG renderer.
+The validator/resolver lives in `src/core/spatial_composition.js`. It validates the contract, creates an immutable canonical snapshot, and resolves nested instance paths and affine transforms. `src/core/spatial_component_factory.js` constructs domain-owned reusable component compositions, while `src/core/spatial_physical_view.js` projects physical component geometry through shared transforms and the physical-preservation strategy. These adapters do not change the composition contract or introduce topic-name dispatch.
 
 ## Version 1 data shape
 
@@ -178,6 +178,11 @@ The connection and domain-relationship graphs may contain cycles. Whether a part
 - **No generic constraint solver:** domain constraints are preserved as typed records and reference-checked; solving, propagation, validation-only status, tolerances, and underdetermination belong to Phase 2.
 - **No layout algorithm:** composition determines ownership and transforms, not the placement of unconstrained components.
 - **No resource cap is silently imposed:** containment cycles are rejected. Practical memory/time budgets belong to the execution environment and must be reported if introduced.
-- **No production adapter migration:** existing flat spatial models and renderers remain authoritative until a later vertical-slice proves a one-way migration boundary.
+- **Incremental migration only:** on the #292 candidate, recursive consumers are migrated one family at a time. The accepted physical bevel/shaft views and recursive process views select the projection/layout renderer directly; unmigrated adapters remain explicitly legacy until their independent domain and visual oracles pass.
 
-Phase 2 domain semantics and solver boundaries are specified in [Spatial Domain Semantics](spatial-domain-semantics.md). The prototype remains structural only and is not connected to production diagram generation. Phase 3 strategy interfaces and the first physical-preservation/schematic-DAG strategies are specified in [Spatial Layout Strategies](spatial-layout-strategies.md); they remain opt-in and do not alter existing production consumers.
+Phase 2 domain semantics and solver boundaries are specified in [Spatial Domain Semantics](spatial-domain-semantics.md). Phase 3 strategy interfaces and physical-preservation/schematic-DAG strategies are specified in [Spatial Layout Strategies](spatial-layout-strategies.md). The composition validator remains structural; domain adapters own independent engineering checks, and selected consumers use the validated projection/layout pipeline.
+
+
+## Extension proof
+
+The executable open-belt-drive extension in [Spatial Extension Guide](spatial-extension-guide.md) uses an independently owned `mechanical.open-belt-drive` domain, one reusable pulley definition instantiated twice, typed flexible-belt contact ports, and a domain-owned validator. It adds no central diagram-family catalogue or topic-name dispatch.

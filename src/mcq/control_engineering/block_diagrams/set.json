@@ -6,8 +6,8 @@
   "source": {
     "title": "Block Diagrams in Control Systems",
     "file": "control systems/Block Diagrams in Control systems.pdf",
-    "coverage": "PDF pages 3–17. Every instructional page is represented; the deck's diagram-led worked examples and block-reduction operations have matching local SVG study figures.",
-    "note": "This lecture deck is image-based. Questions were checked against rendered source pages and equations. Local SVGs are source-derived vector redraws of block-diagram symbols, worked systems, and reduction rules, preserving signal topology for spatial reasoning; they are not raster crops.",
+    "coverage": "PDF pages 3–17. Every instructional page is represented; diagram-led worked examples and block-reduction operations have matching recursive semantic models.",
+    "note": "Questions are grounded in the supplied lecture PDF and attributed by PDF page. Each selected figure is an authoritative recursive semantic composition with typed signal ports, explicit connections and routes; the shared spatial pipeline generates its accessible SVG presentation.",
     "pageCount": 17,
     "instructionalPages": [
       3,
@@ -29,58 +29,69 @@
     "diagramPages": [
       {
         "page": 3,
-        "asset": "assets/block-diagram-symbols.svg",
-        "kind": "vector redraw"
+        "id": "block-diagram-symbols",
+        "model": "diagrams/block-diagram-symbols.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 4,
-        "asset": "assets/weighted-sum.svg",
-        "kind": "vector redraw"
+        "id": "weighted-sum",
+        "model": "diagrams/weighted-sum.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 5,
-        "asset": "assets/derivative-integral-paths.svg",
-        "kind": "vector redraw"
+        "id": "derivative-integral-paths",
+        "model": "diagrams/derivative-integral-paths.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 6,
-        "asset": "assets/canonical-feedback.svg",
-        "kind": "vector redraw"
+        "id": "canonical-feedback",
+        "model": "diagrams/canonical-feedback.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 8,
-        "asset": "assets/numerical-feedback-example.svg",
-        "kind": "vector redraw"
+        "id": "numerical-feedback-example",
+        "model": "diagrams/numerical-feedback-example.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 10,
-        "asset": "assets/cascade-parallel.svg",
-        "kind": "vector redraw"
+        "id": "cascade-parallel",
+        "model": "diagrams/cascade-parallel.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 11,
-        "asset": "assets/summing-point-moves.svg",
-        "kind": "vector redraw"
+        "id": "summing-point-moves",
+        "model": "diagrams/summing-point-moves.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 12,
-        "asset": "assets/pickoff-point-moves.svg",
-        "kind": "vector redraw"
+        "id": "pickoff-point-moves",
+        "model": "diagrams/pickoff-point-moves.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 13,
-        "asset": "assets/feedback-reduction.svg",
-        "kind": "vector redraw"
+        "id": "feedback-reduction",
+        "model": "diagrams/feedback-reduction.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 14,
-        "asset": "assets/reduction-sequence.svg",
-        "kind": "vector redraw"
+        "id": "reduction-sequence",
+        "model": "diagrams/reduction-sequence.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 17,
-        "asset": "assets/activity-5-block-diagram.svg",
-        "kind": "vector redraw"
+        "id": "activity-5-block-diagram",
+        "model": "diagrams/activity-5-block-diagram.json",
+        "kind": "recursive spatial model"
       }
     ]
   },
@@ -99,10 +110,8 @@
       "sourcePage": [
         3
       ],
-      "image": {
-        "src": "./assets/block-diagram-symbols.svg",
-        "alt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
-      }
+      "diagramId": "block-diagram-symbols",
+      "diagramAlt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
     },
     {
       "id": 2,
@@ -118,10 +127,8 @@
       "sourcePage": [
         3
       ],
-      "image": {
-        "src": "./assets/block-diagram-symbols.svg",
-        "alt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
-      }
+      "diagramId": "block-diagram-symbols",
+      "diagramAlt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
     },
     {
       "id": 3,
@@ -137,10 +144,8 @@
       "sourcePage": [
         3
       ],
-      "image": {
-        "src": "./assets/block-diagram-symbols.svg",
-        "alt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
-      }
+      "diagramId": "block-diagram-symbols",
+      "diagramAlt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
     },
     {
       "id": 4,
@@ -171,10 +176,8 @@
       "sourcePage": [
         6
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 6,
@@ -190,10 +193,8 @@
       "sourcePage": [
         6
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 7,
@@ -210,71 +211,63 @@
         6,
         8
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 8,
       "q": "For the standard negative-feedback canonical system shown in the source, what is the closed-loop transfer function?",
       "options": [
-        "$\\\\frac{G(s)}{1+G(s)H(s)}$",
-        "$\\\\frac{G(s)}{1-G(s)H(s)}$",
-        "$\\\\frac{H(s)}{1+G(s)}$",
+        "$\\frac{G(s)}{1+G(s)H(s)}$",
+        "$\\frac{G(s)}{1-G(s)H(s)}$",
+        "$\\frac{H(s)}{1+G(s)}$",
         "$G(s)H(s)$"
       ],
-      "answer": "$\\\\frac{G(s)}{1+G(s)H(s)}$",
+      "answer": "$\\frac{G(s)}{1+G(s)H(s)}$",
       "explanation": "For the standard negative-feedback example, the forward transfer function is divided by 1+GH.",
       "sourcePage": [
         6,
         7,
         8
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 9,
       "q": "For the standard negative-feedback canonical system, what is the error ratio $E(s)/R(s)$?",
       "options": [
-        "$\\\\frac{1}{1+G(s)H(s)}$",
-        "$\\\\frac{G(s)}{1+G(s)H(s)}$",
-        "$\\\\frac{G(s)H(s)}{1+G(s)H(s)}$",
+        "$\\frac{1}{1+G(s)H(s)}$",
+        "$\\frac{G(s)}{1+G(s)H(s)}$",
+        "$\\frac{G(s)H(s)}{1+G(s)H(s)}$",
         "$1+G(s)H(s)$"
       ],
-      "answer": "$\\\\frac{1}{1+G(s)H(s)}$",
+      "answer": "$\\frac{1}{1+G(s)H(s)}$",
       "explanation": "The source's canonical-form slide gives the error ratio as 1/(1+GH).",
       "sourcePage": [
         6,
         8
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 10,
       "q": "For the standard negative-feedback canonical system, what is the primary feedback ratio $B(s)/R(s)$?",
       "options": [
-        "$\\\\frac{G(s)H(s)}{1+G(s)H(s)}$",
-        "$\\\\frac{1}{1+G(s)H(s)}$",
-        "$\\\\frac{G(s)}{1+G(s)H(s)}$",
+        "$\\frac{G(s)H(s)}{1+G(s)H(s)}$",
+        "$\\frac{1}{1+G(s)H(s)}$",
+        "$\\frac{G(s)}{1+G(s)H(s)}$",
         "$G(s)+H(s)$"
       ],
-      "answer": "$\\\\frac{G(s)H(s)}{1+G(s)H(s)}$",
+      "answer": "$\\frac{G(s)H(s)}{1+G(s)H(s)}$",
       "explanation": "The source identifies the primary feedback ratio as GH/(1+GH).",
       "sourcePage": [
         6,
         8
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 11,
@@ -291,10 +284,8 @@
         6,
         7
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 12,
@@ -311,10 +302,8 @@
         6,
         7
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 13,
@@ -332,10 +321,8 @@
         7,
         8
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 14,
@@ -352,10 +339,8 @@
         6,
         8
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 15,
@@ -372,10 +357,8 @@
         6,
         8
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 16,
@@ -421,10 +404,8 @@
       "sourcePage": [
         10
       ],
-      "image": {
-        "src": "./assets/cascade-parallel.svg",
-        "alt": "Cascade multiplication and parallel addition of transfer blocks"
-      }
+      "diagramId": "cascade-parallel",
+      "diagramAlt": "Cascade multiplication and parallel addition of transfer blocks"
     },
     {
       "id": 19,
@@ -440,10 +421,8 @@
       "sourcePage": [
         10
       ],
-      "image": {
-        "src": "./assets/cascade-parallel.svg",
-        "alt": "Cascade multiplication and parallel addition of transfer blocks"
-      }
+      "diagramId": "cascade-parallel",
+      "diagramAlt": "Cascade multiplication and parallel addition of transfer blocks"
     },
     {
       "id": 20,
@@ -459,10 +438,8 @@
       "sourcePage": [
         11
       ],
-      "image": {
-        "src": "./assets/summing-point-moves.svg",
-        "alt": "Equivalent summing-point movement across a transfer block"
-      }
+      "diagramId": "summing-point-moves",
+      "diagramAlt": "Equivalent summing-point movement across a transfer block"
     },
     {
       "id": 21,
@@ -478,10 +455,8 @@
       "sourcePage": [
         11
       ],
-      "image": {
-        "src": "./assets/summing-point-moves.svg",
-        "alt": "Equivalent summing-point movement across a transfer block"
-      }
+      "diagramId": "summing-point-moves",
+      "diagramAlt": "Equivalent summing-point movement across a transfer block"
     },
     {
       "id": 22,
@@ -497,10 +472,8 @@
       "sourcePage": [
         12
       ],
-      "image": {
-        "src": "./assets/pickoff-point-moves.svg",
-        "alt": "Equivalent pickoff-point movement across a transfer block"
-      }
+      "diagramId": "pickoff-point-moves",
+      "diagramAlt": "Equivalent pickoff-point movement across a transfer block"
     },
     {
       "id": 23,
@@ -516,48 +489,42 @@
       "sourcePage": [
         12
       ],
-      "image": {
-        "src": "./assets/pickoff-point-moves.svg",
-        "alt": "Equivalent pickoff-point movement across a transfer block"
-      }
+      "diagramId": "pickoff-point-moves",
+      "diagramAlt": "Equivalent pickoff-point movement across a transfer block"
     },
     {
       "id": 24,
       "q": "What is the equivalent transfer function for a standard negative-feedback loop with forward path $G$ and feedback path $H$?",
       "options": [
-        "$\\\\frac{G}{1+GH}$",
-        "$\\\\frac{G}{1-GH}$",
+        "$\\frac{G}{1+GH}$",
+        "$\\frac{G}{1-GH}$",
         "$G+H$",
         "$GH$"
       ],
-      "answer": "$\\\\frac{G}{1+GH}$",
+      "answer": "$\\frac{G}{1+GH}$",
       "explanation": "The feedback-loop reduction rule shown in the source gives G/(1+GH) for negative feedback.",
       "sourcePage": [
         13
       ],
-      "image": {
-        "src": "./assets/feedback-reduction.svg",
-        "alt": "Negative-feedback reduction G over one plus GH"
-      }
+      "diagramId": "feedback-reduction",
+      "diagramAlt": "Negative-feedback reduction G over one plus GH"
     },
     {
       "id": 25,
       "q": "What is the equivalent transfer function for a standard negative-feedback loop with unity feedback?",
       "options": [
-        "$\\\\frac{G}{1+G}$",
-        "$\\\\frac{G}{1-G}$",
+        "$\\frac{G}{1+G}$",
+        "$\\frac{G}{1-G}$",
         "$1+G$",
         "$G^2$"
       ],
-      "answer": "$\\\\frac{G}{1+G}$",
+      "answer": "$\\frac{G}{1+G}$",
       "explanation": "For unity feedback H=1, the negative-feedback reduction becomes G/(1+G).",
       "sourcePage": [
         13
       ],
-      "image": {
-        "src": "./assets/feedback-reduction.svg",
-        "alt": "Negative-feedback reduction G over one plus GH"
-      }
+      "diagramId": "feedback-reduction",
+      "diagramAlt": "Negative-feedback reduction G over one plus GH"
     },
     {
       "id": 26,
@@ -681,31 +648,27 @@
       "sourcePage": [
         6
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 34,
       "q": "What is the closed-loop transfer function for the canonical form when the feedback transfer function is unity?",
       "options": [
-        "$\\\\frac{G(s)}{1+G(s)}$",
-        "$\\\\frac{1}{1+G(s)}$",
+        "$\\frac{G(s)}{1+G(s)}$",
+        "$\\frac{1}{1+G(s)}$",
         "$G(s)+1$",
         "$G(s)$"
       ],
-      "answer": "$\\\\frac{G(s)}{1+G(s)}$",
+      "answer": "$\\frac{G(s)}{1+G(s)}$",
       "explanation": "Setting H(s)=1 in the negative-feedback formula gives G/(1+G).",
       "sourcePage": [
         6,
         8,
         13
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 35,
@@ -721,10 +684,8 @@
       "sourcePage": [
         3
       ],
-      "image": {
-        "src": "./assets/block-diagram-symbols.svg",
-        "alt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
-      }
+      "diagramId": "block-diagram-symbols",
+      "diagramAlt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
     },
     {
       "id": 36,
@@ -742,29 +703,25 @@
         7,
         8
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 37,
       "q": "In the source's second block-diagram example, which expression defines $x_2$?",
       "options": [
-        "$x_2=a_1\\\\frac{dx_1}{dt}+\\\\frac{1}{b}\\\\int x_1\\\\,dt$",
-        "$x_2=a_1x_1+b\\\\frac{dx_1}{dt}$",
-        "$x_2=\\\\frac{d^2x_1}{dt^2}-bx_1$",
-        "$x_2=a_1\\\\frac{d^2x_1}{dt^2}+b\\\\int x_1\\\\,dt$"
+        "$x_2=a_1\\frac{dx_1}{dt}+\\frac{1}{b}\\int x_1\\,dt$",
+        "$x_2=a_1x_1+b\\frac{dx_1}{dt}$",
+        "$x_2=\\frac{d^2x_1}{dt^2}-bx_1$",
+        "$x_2=a_1\\frac{d^2x_1}{dt^2}+b\\int x_1\\,dt$"
       ],
-      "answer": "$x_2=a_1\\\\frac{dx_1}{dt}+\\\\frac{1}{b}\\\\int x_1\\\\,dt$",
+      "answer": "$x_2=a_1\\frac{dx_1}{dt}+\\frac{1}{b}\\int x_1\\,dt$",
       "explanation": "The page-5 example writes x2 as the sum of a1 times the derivative of x1 and 1/b times the integral of x1.",
       "sourcePage": [
         5
       ],
-      "image": {
-        "src": "./assets/derivative-integral-paths.svg",
-        "alt": "Derivative and integral paths in a block-diagram equation"
-      }
+      "diagramId": "derivative-integral-paths",
+      "diagramAlt": "Derivative and integral paths in a block-diagram equation"
     },
     {
       "id": 38,
@@ -780,30 +737,25 @@
       "sourcePage": [
         5
       ],
-      "image": {
-        "src": "./assets/derivative-integral-paths.svg",
-        "alt": "Derivative and integral paths in a block-diagram equation"
-      }
+      "diagramId": "derivative-integral-paths",
+      "diagramAlt": "Derivative and integral paths in a block-diagram equation"
     },
     {
       "id": 39,
       "q": "In Activity 5, what is the forward-path transfer function from the second summing point to output $C$?",
       "options": [
-        "$\\\\frac{K}{s+1}$",
+        "$\\frac{K}{s+1}$",
         "$K(s+1)$",
-        "$\\\\frac{1}{K(s+1)}$",
-        "$\\\\frac{K}{s}$"
+        "$\\frac{1}{K(s+1)}$",
+        "$\\frac{K}{s}$"
       ],
-      "answer": "$\\\\frac{K}{s+1}$",
+      "answer": "$\\frac{K}{s+1}$",
       "explanation": "Following the forward path from the second summing point to C passes through K and then 1/(s+1). Cascade-connected blocks multiply, giving K/(s+1).",
       "sourcePage": [
         17
       ],
-      "image": {
-        "src": "./assets/activity-5-block-diagram.svg",
-        "alt": "Activity 5 source-derived diagram with forward path and feedback branches"
-      },
-      "imageAlt": "Activity 5 control-system block diagram with two summing points, forward blocks K and 1 over s plus 1, and two feedback branches."
+      "diagramId": "activity-5-block-diagram",
+      "diagramAlt": "Activity 5 source-derived diagram with forward path and feedback branches"
     },
     {
       "id": 40,
@@ -819,10 +771,8 @@
       "sourcePage": [
         3
       ],
-      "image": {
-        "src": "./assets/block-diagram-symbols.svg",
-        "alt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
-      }
+      "diagramId": "block-diagram-symbols",
+      "diagramAlt": "Block diagram transfer block, summing point, takeoff point, and derivative symbol"
     },
     {
       "id": 41,
@@ -838,10 +788,8 @@
       "sourcePage": [
         4
       ],
-      "image": {
-        "src": "./assets/weighted-sum.svg",
-        "alt": "Weighted input paths and summing point"
-      }
+      "diagramId": "weighted-sum",
+      "diagramAlt": "Weighted input paths and summing point"
     },
     {
       "id": 42,
@@ -857,10 +805,8 @@
       "sourcePage": [
         5
       ],
-      "image": {
-        "src": "./assets/derivative-integral-paths.svg",
-        "alt": "Derivative and integral paths in a block-diagram equation"
-      }
+      "diagramId": "derivative-integral-paths",
+      "diagramAlt": "Derivative and integral paths in a block-diagram equation"
     },
     {
       "id": 43,
@@ -876,10 +822,8 @@
       "sourcePage": [
         6
       ],
-      "image": {
-        "src": "./assets/canonical-feedback.svg",
-        "alt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
-      }
+      "diagramId": "canonical-feedback",
+      "diagramAlt": "Canonical negative-feedback system with reference, error, forward path, output, and feedback path"
     },
     {
       "id": 44,
@@ -895,10 +839,8 @@
       "sourcePage": [
         8
       ],
-      "image": {
-        "src": "./assets/numerical-feedback-example.svg",
-        "alt": "Numerical negative-feedback example and reduced transfer function"
-      }
+      "diagramId": "numerical-feedback-example",
+      "diagramAlt": "Numerical negative-feedback example and reduced transfer function"
     },
     {
       "id": 45,
@@ -914,10 +856,8 @@
       "sourcePage": [
         10
       ],
-      "image": {
-        "src": "./assets/cascade-parallel.svg",
-        "alt": "Cascade multiplication and parallel addition of transfer blocks"
-      }
+      "diagramId": "cascade-parallel",
+      "diagramAlt": "Cascade multiplication and parallel addition of transfer blocks"
     },
     {
       "id": 46,
@@ -933,10 +873,8 @@
       "sourcePage": [
         10
       ],
-      "image": {
-        "src": "./assets/cascade-parallel.svg",
-        "alt": "Cascade multiplication and parallel addition of transfer blocks"
-      }
+      "diagramId": "cascade-parallel",
+      "diagramAlt": "Cascade multiplication and parallel addition of transfer blocks"
     },
     {
       "id": 47,
@@ -952,10 +890,8 @@
       "sourcePage": [
         11
       ],
-      "image": {
-        "src": "./assets/summing-point-moves.svg",
-        "alt": "Equivalent summing-point movement across a transfer block"
-      }
+      "diagramId": "summing-point-moves",
+      "diagramAlt": "Equivalent summing-point movement across a transfer block"
     },
     {
       "id": 48,
@@ -971,10 +907,8 @@
       "sourcePage": [
         12
       ],
-      "image": {
-        "src": "./assets/pickoff-point-moves.svg",
-        "alt": "Equivalent pickoff-point movement across a transfer block"
-      }
+      "diagramId": "pickoff-point-moves",
+      "diagramAlt": "Equivalent pickoff-point movement across a transfer block"
     },
     {
       "id": 49,
@@ -990,10 +924,8 @@
       "sourcePage": [
         13
       ],
-      "image": {
-        "src": "./assets/feedback-reduction.svg",
-        "alt": "Negative-feedback reduction G over one plus GH"
-      }
+      "diagramId": "feedback-reduction",
+      "diagramAlt": "Negative-feedback reduction G over one plus GH"
     },
     {
       "id": 50,
@@ -1011,10 +943,8 @@
         15,
         16
       ],
-      "image": {
-        "src": "./assets/reduction-sequence.svg",
-        "alt": "Three-stage multi-loop reduction process"
-      }
+      "diagramId": "reduction-sequence",
+      "diagramAlt": "Three-stage multi-loop reduction process"
     }
   ]
 }

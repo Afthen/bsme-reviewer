@@ -141,3 +141,8 @@ The current proof is limited to 2D physical-geometry preservation and schematic 
 - Moving physical geometry to satisfy aesthetic spacing.
 - Treating a successful layout result as proof that domain constraints were solved.
 - Adding force-directed, nonlinear, 3D, CAD, or alternate renderer implementations without a concrete independently testable requirement.
+
+
+## Extension example
+
+The open-belt-drive example in [Spatial Extension Guide](spatial-extension-guide.md) supplies the existing physical-preservation strategy explicitly after domain validation. This is an example of capability-based reuse, not a new built-in strategy or a central strategy registry.

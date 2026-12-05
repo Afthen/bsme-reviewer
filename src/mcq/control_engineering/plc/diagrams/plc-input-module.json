@@ -1,0 +1,734 @@
+{
+  "schemaVersion": 1,
+  "id": "plc-input-module",
+  "title": "PLC input module",
+  "description": "Field switches and sensors feed an input module that conditions signals for the CPU.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/Programmable_Logic_Control_PLC.pdf",
+    "pages": [
+      18
+    ],
+    "questionIds": [
+      38,
+      39,
+      40,
+      94
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "plc-input-module",
+    "definitions": [
+      {
+        "id": "component-block",
+        "domain": {
+          "id": "control-engineering.block",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "block",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -85,
+                "y": -40,
+                "width": 170,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-cpu",
+        "domain": {
+          "id": "control-engineering.cpu",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "cpu",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -45,
+                "width": 140,
+                "height": 90
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-module",
+        "domain": {
+          "id": "control-engineering.module",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "module",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -75,
+                "y": -45,
+                "width": 150,
+                "height": 90
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-sensor",
+        "domain": {
+          "id": "control-engineering.sensor",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "sensor",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -65,
+                "y": -35,
+                "width": 130,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-switch",
+        "domain": {
+          "id": "control-engineering.switch",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "switch",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -60,
+                "y": -35,
+                "width": 120,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-switch",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "switch"
+            }
+          },
+          {
+            "id": "anchor-limit",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "limit"
+            }
+          },
+          {
+            "id": "anchor-sensor",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "sensor"
+            }
+          },
+          {
+            "id": "anchor-input-module",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "input-module"
+            }
+          },
+          {
+            "id": "anchor-conditioning",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "conditioning"
+            }
+          },
+          {
+            "id": "anchor-cpu",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "cpu"
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "switch-input",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-switch"
+            },
+            "to": {
+              "entityId": "anchor-input-module"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 180,
+                  "y": 150
+                },
+                {
+                  "x": 312.5,
+                  "y": 150
+                },
+                {
+                  "x": 312.5,
+                  "y": 300
+                },
+                {
+                  "x": 445,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "limit-input",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-limit"
+            },
+            "to": {
+              "entityId": "anchor-input-module"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 180,
+                  "y": 300
+                },
+                {
+                  "x": 312.5,
+                  "y": 300
+                },
+                {
+                  "x": 312.5,
+                  "y": 300
+                },
+                {
+                  "x": 445,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "sensor-input",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-sensor"
+            },
+            "to": {
+              "entityId": "anchor-input-module"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 185,
+                  "y": 450
+                },
+                {
+                  "x": 315,
+                  "y": 450
+                },
+                {
+                  "x": 315,
+                  "y": 300
+                },
+                {
+                  "x": 445,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "input-conditioning",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-input-module"
+            },
+            "to": {
+              "entityId": "anchor-conditioning"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 595,
+                  "y": 300
+                },
+                {
+                  "x": 665,
+                  "y": 300
+                },
+                {
+                  "x": 665,
+                  "y": 300
+                },
+                {
+                  "x": 735,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "conditioning-cpu",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-conditioning"
+            },
+            "to": {
+              "entityId": "anchor-cpu"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 905,
+                  "y": 300
+                },
+                {
+                  "x": 967.5,
+                  "y": 300
+                },
+                {
+                  "x": 967.5,
+                  "y": 300
+                },
+                {
+                  "x": 1030,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "switch",
+            "definitionId": "component-switch",
+            "parameters": {
+              "label": {
+                "literal": "Switch / button"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 120,
+                "y": 150,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "limit",
+            "definitionId": "component-switch",
+            "parameters": {
+              "label": {
+                "literal": "Limit switch"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 120,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "sensor",
+            "definitionId": "component-sensor",
+            "parameters": {
+              "label": {
+                "literal": "Analog sensor"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 120,
+                "y": 450,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "input-module",
+            "definitionId": "component-module",
+            "parameters": {
+              "label": {
+                "literal": "INPUT MODULE"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 520,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "conditioning",
+            "definitionId": "component-block",
+            "parameters": {
+              "label": {
+                "literal": "Signal conditioning"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 820,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "cpu",
+            "definitionId": "component-cpu",
+            "parameters": {
+              "label": {
+                "literal": "PLC CPU"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 1100,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "switch-input",
+            "from": {
+              "instanceId": "switch",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "input-module",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "limit-input",
+            "from": {
+              "instanceId": "limit",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "input-module",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "sensor-input",
+            "from": {
+              "instanceId": "sensor",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "input-module",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "input-conditioning",
+            "from": {
+              "instanceId": "input-module",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "conditioning",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "conditioning-cpu",
+            "from": {
+              "instanceId": "conditioning",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "cpu",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

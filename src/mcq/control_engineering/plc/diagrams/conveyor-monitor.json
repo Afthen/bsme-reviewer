@@ -1,0 +1,705 @@
+{
+  "schemaVersion": 1,
+  "id": "conveyor-monitor",
+  "title": "PLC conveyor monitoring",
+  "description": "Sensors monitor a conveyor process and communicate status through a PLC to a computer display.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/Programmable_Logic_Control_PLC.pdf",
+    "pages": [
+      10
+    ],
+    "questionIds": [
+      86
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "conveyor-monitor",
+    "definitions": [
+      {
+        "id": "component-controller",
+        "domain": {
+          "id": "control-engineering.controller",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "controller",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -75,
+                "y": -40,
+                "width": 150,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-cpu",
+        "domain": {
+          "id": "control-engineering.cpu",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "cpu",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -45,
+                "width": 140,
+                "height": 90
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-device",
+        "domain": {
+          "id": "control-engineering.device",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "device",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -40,
+                "width": 140,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-process",
+        "domain": {
+          "id": "control-engineering.process",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "process",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -95,
+                "y": -55,
+                "width": 190,
+                "height": 110
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-sensor",
+        "domain": {
+          "id": "control-engineering.sensor",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "sensor",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -65,
+                "y": -35,
+                "width": 130,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-conveyor",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "conveyor"
+            }
+          },
+          {
+            "id": "anchor-sensors",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "sensors"
+            }
+          },
+          {
+            "id": "anchor-plc",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "plc"
+            }
+          },
+          {
+            "id": "anchor-monitor",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "monitor"
+            }
+          },
+          {
+            "id": "anchor-pc",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "pc"
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "conveyor-sensors",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-conveyor"
+            },
+            "to": {
+              "entityId": "anchor-sensors"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 275,
+                  "y": 340
+                },
+                {
+                  "x": 340,
+                  "y": 340
+                },
+                {
+                  "x": 340,
+                  "y": 170
+                },
+                {
+                  "x": 405,
+                  "y": 170
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "sensors-plc",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-sensors"
+            },
+            "to": {
+              "entityId": "anchor-plc"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 535,
+                  "y": 170
+                },
+                {
+                  "x": 592.5,
+                  "y": 170
+                },
+                {
+                  "x": 592.5,
+                  "y": 340
+                },
+                {
+                  "x": 650,
+                  "y": 340
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "plc-conveyor",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-plc"
+            },
+            "to": {
+              "entityId": "anchor-conveyor"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 650,
+                  "y": 340
+                },
+                {
+                  "x": 235,
+                  "y": 340
+                },
+                {
+                  "x": 235,
+                  "y": 560
+                },
+                {
+                  "x": 315,
+                  "y": 560
+                },
+                {
+                  "x": 315,
+                  "y": 340
+                },
+                {
+                  "x": 275,
+                  "y": 340
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "plc-monitor",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-plc"
+            },
+            "to": {
+              "entityId": "anchor-monitor"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 790,
+                  "y": 340
+                },
+                {
+                  "x": 847.5,
+                  "y": 340
+                },
+                {
+                  "x": 847.5,
+                  "y": 340
+                },
+                {
+                  "x": 905,
+                  "y": 340
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "monitor-pc",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-monitor"
+            },
+            "to": {
+              "entityId": "anchor-pc"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 980,
+                  "y": 380
+                },
+                {
+                  "x": 980,
+                  "y": 480
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "conveyor",
+            "definitionId": "component-process",
+            "parameters": {
+              "label": {
+                "literal": "Conveyor process"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 180,
+                "y": 340,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "sensors",
+            "definitionId": "component-sensor",
+            "parameters": {
+              "label": {
+                "literal": "Sensors"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 470,
+                "y": 170,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "plc",
+            "definitionId": "component-cpu",
+            "parameters": {
+              "label": {
+                "literal": "PLC"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 720,
+                "y": 340,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "monitor",
+            "definitionId": "component-controller",
+            "parameters": {
+              "label": {
+                "literal": "Monitor / control"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 980,
+                "y": 340,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "pc",
+            "definitionId": "component-device",
+            "parameters": {
+              "label": {
+                "literal": "PC monitor"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 980,
+                "y": 520,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "conveyor-sensors",
+            "from": {
+              "instanceId": "conveyor",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "sensors",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "sensors-plc",
+            "from": {
+              "instanceId": "sensors",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "plc",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "plc-conveyor",
+            "from": {
+              "instanceId": "plc",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "conveyor",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "plc-monitor",
+            "from": {
+              "instanceId": "plc",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "monitor",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "monitor-pc",
+            "from": {
+              "instanceId": "monitor",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "pc",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

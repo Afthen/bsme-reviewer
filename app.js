@@ -715,7 +715,7 @@ function renderMcqEmptyPrompt() {
 
   const body = document.createElement("p");
   body.textContent =
-    "Open the shared curriculum hierarchy to select a question bank or import your own .json / .zip reviewer.";
+    "Open the shared curriculum hierarchy to select one or more available question banks.";
 
   const btn = document.createElement("button");
   btn.type = "button";

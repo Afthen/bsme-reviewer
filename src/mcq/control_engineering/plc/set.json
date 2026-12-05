@@ -7,7 +7,7 @@
     "title": "Programmable Logic Control (PLC)",
     "file": "control systems/Programmable_Logic_Control_PLC.pdf",
     "coverage": "PDF pages 2–29. All instructional pages are represented, including the historical progression, relay-panel comparison, conveyor-monitoring diagram, PLC architecture, rack, input, and output diagrams.",
-    "note": "Questions are based on the supplied PLC lecture PDF and attributed by PDF page. Local SVGs are vector redraws of selected source diagrams for scalable study display, not raster crops.",
+    "note": "Questions are grounded in the supplied lecture PDF and attributed by PDF page. Each selected figure is an authoritative recursive semantic composition with typed signal ports, explicit connections and routes; the shared spatial pipeline generates its accessible SVG presentation.",
     "pageCount": 30,
     "instructionalPages": [
       2,
@@ -42,38 +42,45 @@
     "diagramPages": [
       {
         "page": 5,
-        "asset": "assets/control-evolution.svg",
-        "kind": "vector redraw"
+        "id": "control-evolution",
+        "model": "diagrams/control-evolution.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 9,
-        "asset": "assets/relay-vs-plc.svg",
-        "kind": "vector redraw"
+        "id": "relay-vs-plc",
+        "model": "diagrams/relay-vs-plc.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 10,
-        "asset": "assets/conveyor-monitor.svg",
-        "kind": "vector redraw"
+        "id": "conveyor-monitor",
+        "model": "diagrams/conveyor-monitor.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 14,
-        "asset": "assets/plc-architecture.svg",
-        "kind": "vector redraw"
+        "id": "plc-architecture",
+        "model": "diagrams/plc-architecture.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 17,
-        "asset": "assets/plc-io-rack.svg",
-        "kind": "vector redraw"
+        "id": "plc-io-rack",
+        "model": "diagrams/plc-io-rack.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 18,
-        "asset": "assets/plc-input-module.svg",
-        "kind": "vector redraw"
+        "id": "plc-input-module",
+        "model": "diagrams/plc-input-module.json",
+        "kind": "recursive spatial model"
       },
       {
         "page": 19,
-        "asset": "assets/plc-output-module.svg",
-        "kind": "vector redraw"
+        "id": "plc-output-module",
+        "model": "diagrams/plc-output-module.json",
+        "kind": "recursive spatial model"
       }
     ]
   },
@@ -632,10 +639,8 @@
       "sourcePage": [
         17
       ],
-      "image": {
-        "src": "./assets/plc-io-rack.svg",
-        "alt": "PLC rack showing processor, power supply, and I/O modules"
-      }
+      "diagramId": "plc-io-rack",
+      "diagramAlt": "PLC rack showing processor, power supply, and I/O modules"
     },
     {
       "id": 38,
@@ -651,10 +656,8 @@
       "sourcePage": [
         18
       ],
-      "image": {
-        "src": "./assets/plc-input-module.svg",
-        "alt": "Input field devices connected through a PLC input module"
-      }
+      "diagramId": "plc-input-module",
+      "diagramAlt": "Input field devices connected through a PLC input module"
     },
     {
       "id": 39,
@@ -670,10 +673,8 @@
       "sourcePage": [
         18
       ],
-      "image": {
-        "src": "./assets/plc-input-module.svg",
-        "alt": "Input field devices connected through a PLC input module"
-      }
+      "diagramId": "plc-input-module",
+      "diagramAlt": "Input field devices connected through a PLC input module"
     },
     {
       "id": 40,
@@ -689,10 +690,8 @@
       "sourcePage": [
         18
       ],
-      "image": {
-        "src": "./assets/plc-input-module.svg",
-        "alt": "Input field devices connected through a PLC input module"
-      }
+      "diagramId": "plc-input-module",
+      "diagramAlt": "Input field devices connected through a PLC input module"
     },
     {
       "id": 41,
@@ -708,10 +707,8 @@
       "sourcePage": [
         19
       ],
-      "image": {
-        "src": "./assets/plc-output-module.svg",
-        "alt": "PLC output module connected to actuators and indicators"
-      }
+      "diagramId": "plc-output-module",
+      "diagramAlt": "PLC output module connected to actuators and indicators"
     },
     {
       "id": 42,
@@ -727,10 +724,8 @@
       "sourcePage": [
         19
       ],
-      "image": {
-        "src": "./assets/plc-output-module.svg",
-        "alt": "PLC output module connected to actuators and indicators"
-      }
+      "diagramId": "plc-output-module",
+      "diagramAlt": "PLC output module connected to actuators and indicators"
     },
     {
       "id": 43,
@@ -1347,10 +1342,8 @@
       "sourcePage": [
         5
       ],
-      "image": {
-        "src": "./assets/control-evolution.svg",
-        "alt": "Manual, hard-wired, electronic, and PLC control progression"
-      }
+      "diagramId": "control-evolution",
+      "diagramAlt": "Manual, hard-wired, electronic, and PLC control progression"
     },
     {
       "id": 84,
@@ -1366,10 +1359,8 @@
       "sourcePage": [
         5
       ],
-      "image": {
-        "src": "./assets/control-evolution.svg",
-        "alt": "Manual, hard-wired, electronic, and PLC control progression"
-      }
+      "diagramId": "control-evolution",
+      "diagramAlt": "Manual, hard-wired, electronic, and PLC control progression"
     },
     {
       "id": 85,
@@ -1385,10 +1376,8 @@
       "sourcePage": [
         9
       ],
-      "image": {
-        "src": "./assets/relay-vs-plc.svg",
-        "alt": "Relay-panel and PLC-panel comparison"
-      }
+      "diagramId": "relay-vs-plc",
+      "diagramAlt": "Relay-panel and PLC-panel comparison"
     },
     {
       "id": 86,
@@ -1404,10 +1393,8 @@
       "sourcePage": [
         10
       ],
-      "image": {
-        "src": "./assets/conveyor-monitor.svg",
-        "alt": "Conveyor process monitored through sensors, PLC, and computer display"
-      }
+      "diagramId": "conveyor-monitor",
+      "diagramAlt": "Conveyor process monitored through sensors, PLC, and computer display"
     },
     {
       "id": 87,
@@ -1439,10 +1426,8 @@
         2,
         14
       ],
-      "image": {
-        "src": "./assets/plc-architecture.svg",
-        "alt": "PLC architecture with input and output modules"
-      }
+      "diagramId": "plc-architecture",
+      "diagramAlt": "PLC architecture with input and output modules"
     },
     {
       "id": 89,
@@ -1458,10 +1443,8 @@
       "sourcePage": [
         14
       ],
-      "image": {
-        "src": "./assets/plc-architecture.svg",
-        "alt": "PLC architecture signal path"
-      }
+      "diagramId": "plc-architecture",
+      "diagramAlt": "PLC architecture signal path"
     },
     {
       "id": 90,
@@ -1477,10 +1460,8 @@
       "sourcePage": [
         14
       ],
-      "image": {
-        "src": "./assets/plc-architecture.svg",
-        "alt": "PLC architecture showing the input module"
-      }
+      "diagramId": "plc-architecture",
+      "diagramAlt": "PLC architecture showing the input module"
     },
     {
       "id": 91,
@@ -1496,10 +1477,8 @@
       "sourcePage": [
         14
       ],
-      "image": {
-        "src": "./assets/plc-architecture.svg",
-        "alt": "PLC architecture showing the output module"
-      }
+      "diagramId": "plc-architecture",
+      "diagramAlt": "PLC architecture showing the output module"
     },
     {
       "id": 92,
@@ -1515,10 +1494,8 @@
       "sourcePage": [
         14
       ],
-      "image": {
-        "src": "./assets/plc-architecture.svg",
-        "alt": "PLC architecture with programming device"
-      }
+      "diagramId": "plc-architecture",
+      "diagramAlt": "PLC architecture with programming device"
     },
     {
       "id": 93,
@@ -1534,10 +1511,8 @@
       "sourcePage": [
         17
       ],
-      "image": {
-        "src": "./assets/plc-io-rack.svg",
-        "alt": "PLC rack with power supply, CPU, input and output modules"
-      }
+      "diagramId": "plc-io-rack",
+      "diagramAlt": "PLC rack with power supply, CPU, input and output modules"
     },
     {
       "id": 94,
@@ -1553,10 +1528,8 @@
       "sourcePage": [
         18
       ],
-      "image": {
-        "src": "./assets/plc-input-module.svg",
-        "alt": "Input field devices connected through a PLC input module"
-      }
+      "diagramId": "plc-input-module",
+      "diagramAlt": "Input field devices connected through a PLC input module"
     },
     {
       "id": 95,
@@ -1572,10 +1545,8 @@
       "sourcePage": [
         19
       ],
-      "image": {
-        "src": "./assets/plc-output-module.svg",
-        "alt": "PLC output module connected to actuators and indicators"
-      }
+      "diagramId": "plc-output-module",
+      "diagramAlt": "PLC output module connected to actuators and indicators"
     },
     {
       "id": 96,
@@ -1591,10 +1562,8 @@
       "sourcePage": [
         9
       ],
-      "image": {
-        "src": "./assets/relay-vs-plc.svg",
-        "alt": "Relay-panel and PLC-panel comparison"
-      }
+      "diagramId": "relay-vs-plc",
+      "diagramAlt": "Relay-panel and PLC-panel comparison"
     }
   ]
 }

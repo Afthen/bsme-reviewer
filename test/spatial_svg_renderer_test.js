@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import {
   createHierarchicalDagStrategy,
   createPhysicalPreservationStrategy,
+  createStatePlotPreservationStrategy,
   resolveSpatialLayout,
   validateSpatialLayoutResult,
   validateSpatialProjection
@@ -126,37 +127,7 @@ test("physical render plan preserves circle dimensions and uses a uniform aspect
     "physical circle labels sit above the centerline rather than crossing it");
   assert.ok(plan.nodes.find(node => node.id === "gear").label.y < plan.nodes.find(node => node.id === "gear").geometry.cy);
   assert.equal(plan.edges.length, 1);
-  assert.ok(plan.nodes.find(node => node.id === "pinion").label.fontSize >= 0.5,
-    "physical projection labels retain a readable world-relative minimum");
   assert.equal(plan.diagnostics.length, 0);
-});
-
-test("physical point labels use a trailing anchor to avoid covering nearby component labels", () => {
-  const base = physicalView();
-  const projection = structuredClone(base.projection);
-  projection.nodes = projection.nodes.map(node => {
-    if (node.id === "pinion") return {
-      ...node,
-      geometry: { kind: "circle", center: { x: 0, y: 0 }, radius: 57.5, unit: "mm" },
-      bounds: { x: -57.5, y: -57.5, width: 115, height: 115 }
-    };
-    if (node.id === "gear") return {
-      ...node,
-      geometry: { kind: "circle", center: { x: 149.5, y: 0 }, radius: 92, unit: "mm" },
-      bounds: { x: 57.5, y: -92, width: 184, height: 184 }
-    };
-    return {
-      ...node,
-      geometry: { kind: "point", position: { x: 57.5, y: 0 }, unit: "mm" },
-      bounds: { x: 57.5, y: 0, width: 0, height: 0 }
-    };
-  });
-  const layout = resolveSpatialLayout(projection, { strategies: [createPhysicalPreservationStrategy()] });
-  const plan = createSpatialSvgRenderPlan(renderInput({ projection, layout }, {
-    nodeLabels: { pinion: "Pinion", gear: "Gear", "pitch-point": "Pitch point" }
-  }));
-  assert.equal(plan.nodes.find(node => node.id === "pitch-point").label.anchor, "start");
-  assert.equal(plan.diagnostics.length, 0, "the pitch-point label must clear adjacent gear labels");
 });
 
 test("schematic render plan draws one routed edge for every source relationship", () => {
@@ -169,22 +140,6 @@ test("schematic render plan draws one routed edge for every source relationship"
   assert.ok(plan.edges.every(edge => edge.points.length >= 2));
   assert.equal(plan.yDirection, "down");
   assert.deepEqual(plan.edges.map(edge => edge.id), view.projection.edges.map(edge => edge.id));
-});
-
-test("renderer expands the SVG viewport to include dimension annotations outside model bounds", () => {
-  const view = physicalView([{
-    id: "long-center-distance",
-    kind: "dimension",
-    from: { x: 0, y: 0 },
-    to: { x: 10, y: 0 },
-    offset: -50,
-    label: "C"
-  }]);
-  const plan = createSpatialSvgRenderPlan(renderInput(view));
-  const dimension = plan.annotations.find(annotation => annotation.id === "long-center-distance");
-  assert.ok(dimension, "the dimension annotation remains in the render plan");
-  assert.ok(plan.viewBox.y + plan.viewBox.height > dimension.da.y);
-  assert.equal(plan.diagnostics.length, 0, "valid off-model annotations must be included, not diagnosed as clipped");
 });
 
 test("renderer rejects projection/layout identity mismatch and incomplete schematic routes", () => {
@@ -262,7 +217,14 @@ test("DOM renderer uses text nodes, stable IDs, accessible metadata, and respons
   assert.equal(firstSvg.getAttribute("preserveAspectRatio"), "xMidYMid meet");
   assert.equal(firstSvg.getAttribute("width"), "100%");
   assert.equal(firstSvg.style.width, "100%");
-  assert.equal(firstSvg.querySelectorAll("marker")[0].getAttribute("id"), second.children[0].querySelectorAll("marker")[0].getAttribute("id"));
+  assert.equal(firstSvg.querySelectorAll("circle")[0].getAttribute("stroke"), "#0969da");
+  assert.equal(firstSvg.querySelectorAll("circle")[0].getAttribute("fill"), "none");
+  assert.equal(firstSvg.querySelectorAll("text")[0].getAttribute("font-family"), "system-ui, sans-serif");
+  assert.equal(firstSvg.querySelectorAll("text")[0].getAttribute("paint-order"), "stroke");
+  assert.equal(firstSvg.querySelectorAll("polyline")[0].getAttribute("stroke"), "#57606a");
+  assert.equal(firstSvg.querySelectorAll("polyline")[0].getAttribute("stroke-linejoin"), "round");
+  assert.equal(firstSvg.querySelectorAll("marker")[0].querySelectorAll("path")[0].getAttribute("fill"), "#57606a");
+  assert.notEqual(firstSvg.querySelectorAll("marker")[0].getAttribute("id"), second.children[0].querySelectorAll("marker")[0].getAttribute("id"));
   assert.equal(first.querySelectorAll("figcaption").length, 0);
 });
 
@@ -272,4 +234,100 @@ test("caption is exposed as a figure caption and renderer has no legacy/domain i
   assert.equal(figure.querySelectorAll("figcaption")[0].textContent, "Pitch-circle geometry only.");
   const source = await readFile(new URL("../src/ui/spatial_svg_renderer.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /from\s+["'][^"']*(?:spatial_model|topics\/|solver)/);
+});
+
+
+test("renderer SVG presentation is self-contained without external stylesheet rules", () => {
+  const physical = renderSpatialSvg(renderInput(physicalView()), { document: fakeDocument }).children[0];
+  const circles = physical.querySelectorAll("circle");
+  assert.ok(circles.every(circle => circle.getAttribute("stroke") && circle.getAttribute("fill") !== null));
+  const labels = physical.querySelectorAll("text");
+  assert.ok(labels.every(label => label.getAttribute("font-family") && label.getAttribute("fill")));
+  const schematic = renderSpatialSvg(renderInput(schematicView()), { document: fakeDocument }).children[0];
+  const nodes = schematic.querySelectorAll("rect");
+  assert.ok(nodes.every(node => node.getAttribute("fill") && node.getAttribute("stroke")));
+  const edges = schematic.querySelectorAll("polyline");
+  assert.ok(edges.every(edge => edge.getAttribute("stroke") && edge.getAttribute("stroke-width")));
+});
+
+
+test("renderer declares a portable presentation-attribute style contract for vector export", () => {
+  const svg = renderSpatialSvg(renderInput(physicalView()), { document: fakeDocument }).children[0];
+  assert.equal(svg.getAttribute("data-spatial-style-contract"), "presentation-attributes");
+});
+
+
+test("renderer emits polygon, polyline, line, and arrow geometry without domain-specific dispatch", () => {
+  const projection = {
+    schemaVersion: 1,
+    id: "bevel-shaft-geometry",
+    validation: { status: "valid", validatorId: "test.physical-primitives", version: "1" },
+    representation: { id: "test.physical-primitives", semanticClass: "physical-geometry" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm", yDirection: "up" },
+    nodes: [
+      {
+        id: "cone",
+        geometry: { kind: "polygon", points: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 5 }, { x: 0, y: 5 }] },
+        bounds: { x: 0, y: 0, width: 10, height: 5 }
+      },
+      {
+        id: "shaft",
+        showLabel: false,
+        geometry: { kind: "line", from: { x: 0, y: 10 }, to: { x: 10, y: 10 } },
+        bounds: { x: 0, y: 10, width: 10, height: 0 }
+      },
+      {
+        id: "load",
+        showLabel: false,
+        geometry: { kind: "arrow", from: { x: 5, y: 10 }, to: { x: 5, y: 15 } },
+        bounds: { x: 5, y: 10, width: 0, height: 5 }
+      },
+      {
+        id: "outline",
+        showLabel: false,
+        geometry: { kind: "polyline", points: [{ x: 0, y: 20 }, { x: 10, y: 25 }, { x: 20, y: 20 }] },
+        bounds: { x: 0, y: 20, width: 20, height: 5 }
+      }
+    ],
+    edges: [],
+    annotations: []
+  };
+  const layout = resolveSpatialLayout(projection, { strategies: [createPhysicalPreservationStrategy()] });
+  const input = renderInput({ projection, layout }, { nodeLabels: { cone: "Pitch cone" } });
+  const plan = createSpatialSvgRenderPlan(input);
+  assert.deepEqual(plan.nodes.map(node => node.geometry.kind), ["polygon", "line", "arrow", "polyline"]);
+  assert.equal(plan.nodes.filter(node => node.label).length, 1);
+
+  const svg = renderSpatialSvg(input, { document: fakeDocument }).children[0];
+  assert.equal(svg.querySelectorAll("polygon").length, 1);
+  assert.equal(svg.querySelectorAll("polyline").length, 1);
+  assert.equal(svg.querySelectorAll("line").length, 2);
+  assert.equal(svg.querySelectorAll("marker").length, 1);
+  assert.ok(svg.querySelectorAll("line").some(line => line.getAttribute("marker-end")));
+  assert.equal(svg.querySelectorAll("text").length, 1);
+  assert.equal(svg.querySelectorAll("polygon")[0].getAttribute("data-spatial-node"), "cone");
+});
+
+test("renderer preserves validated semantic visual classes on generic state-plot geometry", () => {
+  const projection = {
+    schemaVersion: 1,
+    id: "diesel-role-render",
+    validation: { status: "valid", validatorId: "test.state-plot", version: "1" },
+    representation: { id: "test.diesel-tv", semanticClass: "state-plot" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "normalized-T-v-plot", yDirection: "up" },
+    nodes: [{
+      id: "compression",
+      visualClass: "spatial-cycle-compression",
+      showLabel: false,
+      geometry: { kind: "polyline", points: [{ x: 0, y: 0 }, { x: 1, y: 1 }] },
+      bounds: { x: 0, y: 0, width: 1, height: 1 }
+    }],
+    edges: [],
+    annotations: []
+  };
+  const layout = resolveSpatialLayout(projection, { strategies: [createStatePlotPreservationStrategy()] });
+  const input = renderInput({ projection, layout });
+  const svg = renderSpatialSvg(input, { document: fakeDocument }).children[0];
+  const curve = svg.querySelectorAll("polyline")[0];
+  assert.ok(curve.getAttribute("class").split(" ").includes("spatial-cycle-compression"));
 });

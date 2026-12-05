@@ -694,3 +694,47 @@ test("taxonomy projection IDs encode path segments without delimiter ambiguity",
   const nested = subject.children.map(node => node.children[0]);
   assert.notEqual(nested[0].id, nested[1].id);
 });
+
+
+test("MCQ banks use the same topic mastery presentation and sort by their own evidence", () => {
+  const mcqManifests = [
+    { id: "mcq-high", title: "High mastery bank", subject: "Control Engineering", categoryPath: ["Control"] },
+    { id: "mcq-low", title: "Low mastery bank", subject: "Control Engineering", categoryPath: ["Control"] }
+  ];
+  const mcqMasteryById = new Map([
+    ["mcq-low", { mastery: 0.2, seen: 2, total: 10 }],
+    ["mcq-high", { mastery: 0.8, seen: 8, total: 10 }]
+  ]);
+  const tree = buildTopicMasteryTree([], [], mcqManifests);
+  const summaries = summarizeTopicMasteryTree(tree, () => 0);
+  sortTopicMasteryTree(tree, summaries, mcqMasteryById);
+
+  const category = tree[0].children[0];
+  assert.deepEqual(category.children.map(node => node.mcqId), ["mcq-low", "mcq-high"]);
+
+  withMockDocument(() => {
+    const host = new MockElement();
+    renderTopicMasteryTree(host, {
+      mcqManifests,
+      mcqMasteryById,
+      initialExpandedNodeIds: [tree[0].id, category.id]
+    });
+    const low = findNode(host, "mcq-set", "Low mastery bank");
+    const lowPercentage = low.querySelectorAll(".topic-mastery-percentage")[0];
+    assert.ok(low.classList.contains("topic-mastery-topic"),
+      "MCQ bank leaves receive the same topic styling as generated-topic leaves");
+    assert.equal(lowPercentage.textContent, "20% · 2/10");
+    assert.equal(lowPercentage.title,
+      "2 of 10 items practiced; unassessed items contribute 0% to aggregate mastery");
+
+    const categoryNode = findNode(host, "category", "Control");
+    const categoryPercentage = categoryNode.querySelectorAll(".topic-mastery-percentage")[0];
+    assert.equal(categoryPercentage.textContent, "50% · 10/20",
+      "a pure-MCQ category displays its MCQ-only weighted aggregate");
+
+    const subjectNode = findNode(host, "subject", "Control Engineering");
+    const subjectPercentage = subjectNode.querySelectorAll(".topic-mastery-percentage")[0];
+    assert.equal(subjectPercentage.textContent, "50% · 10/20",
+      "a pure-MCQ subject displays the same aggregate presentation");
+  });
+});

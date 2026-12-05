@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "id": "control-evolution",
+  "title": "Control-system evolution",
+  "description": "The PLC slide shows development from manual control through hard-wired and electronic control to PLC control.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/Programmable_Logic_Control_PLC.pdf",
+    "pages": [
+      5
+    ],
+    "questionIds": [
+      83,
+      84
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "control-evolution",
+    "definitions": [
+      {
+        "id": "component-stage",
+        "domain": {
+          "id": "control-engineering.stage",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "stage",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -90,
+                "y": -40,
+                "width": 180,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-manual",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "manual"
+            }
+          },
+          {
+            "id": "anchor-relay",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "relay"
+            }
+          },
+          {
+            "id": "anchor-electronic",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "electronic"
+            }
+          },
+          {
+            "id": "anchor-plc",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "plc"
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "manual-relay",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-manual"
+            },
+            "to": {
+              "entityId": "anchor-relay"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 240,
+                  "y": 300
+                },
+                {
+                  "x": 300,
+                  "y": 300
+                },
+                {
+                  "x": 300,
+                  "y": 300
+                },
+                {
+                  "x": 360,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "relay-electronic",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-relay"
+            },
+            "to": {
+              "entityId": "anchor-electronic"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 540,
+                  "y": 300
+                },
+                {
+                  "x": 600,
+                  "y": 300
+                },
+                {
+                  "x": 600,
+                  "y": 300
+                },
+                {
+                  "x": 660,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "electronic-plc",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-electronic"
+            },
+            "to": {
+              "entityId": "anchor-plc"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 840,
+                  "y": 300
+                },
+                {
+                  "x": 900,
+                  "y": 300
+                },
+                {
+                  "x": 900,
+                  "y": 300
+                },
+                {
+                  "x": 960,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "manual",
+            "definitionId": "component-stage",
+            "parameters": {
+              "label": {
+                "literal": "Manual control"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 150,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "relay",
+            "definitionId": "component-stage",
+            "parameters": {
+              "label": {
+                "literal": "Hard-wired relay control"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 450,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "electronic",
+            "definitionId": "component-stage",
+            "parameters": {
+              "label": {
+                "literal": "Electronic control"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 750,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "plc",
+            "definitionId": "component-stage",
+            "parameters": {
+              "label": {
+                "literal": "PLC control"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 1050,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "manual-relay",
+            "from": {
+              "instanceId": "manual",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "relay",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "relay-electronic",
+            "from": {
+              "instanceId": "relay",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "electronic",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "electronic-plc",
+            "from": {
+              "instanceId": "electronic",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "plc",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

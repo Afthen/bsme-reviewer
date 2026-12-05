@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 1,
+  "id": "process-control-overview",
+  "title": "Control-system overview",
+  "description": "External disturbances enter a process; manipulated variables act on it and an output results.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/8404686 - Introduction to Control Engineering.pdf",
+    "pages": [
+      3
+    ],
+    "questionIds": [
+      121
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "process-control-overview",
+    "definitions": [
+      {
+        "id": "component-input",
+        "domain": {
+          "id": "control-engineering.input",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "input",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -55,
+                "y": -28,
+                "width": 110,
+                "height": 56
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-output",
+        "domain": {
+          "id": "control-engineering.output",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "output",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -80,
+                "y": -40,
+                "width": 160,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-process",
+        "domain": {
+          "id": "control-engineering.process",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "process",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -95,
+                "y": -55,
+                "width": 190,
+                "height": 110
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-disturbance",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "disturbance"
+            }
+          },
+          {
+            "id": "anchor-manipulated",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "manipulated"
+            }
+          },
+          {
+            "id": "anchor-process",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "process"
+            }
+          },
+          {
+            "id": "anchor-output",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "output"
+            }
+          },
+          {
+            "id": "annotation-disturbance-note",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "disturbance-note",
+                "kind": "label",
+                "text": "Disturbance path",
+                "position": {
+                  "x": 220,
+                  "y": 90
+                },
+                "fontSize": 15
+              }
+            }
+          },
+          {
+            "id": "annotation-control-note",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "control-note",
+                "kind": "label",
+                "text": "Control-action path",
+                "position": {
+                  "x": 220,
+                  "y": 530
+                },
+                "fontSize": 15
+              }
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "disturbance-process",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-disturbance"
+            },
+            "to": {
+              "entityId": "anchor-process"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 275,
+                  "y": 150
+                },
+                {
+                  "x": 415,
+                  "y": 150
+                },
+                {
+                  "x": 415,
+                  "y": 300
+                },
+                {
+                  "x": 555,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "manipulated-process",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-manipulated"
+            },
+            "to": {
+              "entityId": "anchor-process"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 275,
+                  "y": 450
+                },
+                {
+                  "x": 415,
+                  "y": 450
+                },
+                {
+                  "x": 415,
+                  "y": 300
+                },
+                {
+                  "x": 555,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "process-output",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-process"
+            },
+            "to": {
+              "entityId": "anchor-output"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 745,
+                  "y": 300
+                },
+                {
+                  "x": 862.5,
+                  "y": 300
+                },
+                {
+                  "x": 862.5,
+                  "y": 300
+                },
+                {
+                  "x": 980,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "disturbance",
+            "definitionId": "component-input",
+            "parameters": {
+              "label": {
+                "literal": "Disturbances"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 220,
+                "y": 150,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "manipulated",
+            "definitionId": "component-input",
+            "parameters": {
+              "label": {
+                "literal": "Manipulated variables"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 220,
+                "y": 450,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "process",
+            "definitionId": "component-process",
+            "parameters": {
+              "label": {
+                "literal": "Controlled system"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 650,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "output",
+            "definitionId": "component-output",
+            "parameters": {
+              "label": {
+                "literal": "Output"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 1060,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "disturbance-process",
+            "from": {
+              "instanceId": "disturbance",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "process",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "manipulated-process",
+            "from": {
+              "instanceId": "manipulated",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "process",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "process-output",
+            "from": {
+              "instanceId": "process",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "output",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

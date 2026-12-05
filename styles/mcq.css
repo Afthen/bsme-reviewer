@@ -411,6 +411,16 @@
   border-radius: 2px;
 }
 
+.mcq-image-wrap .mcq-spatial-diagram {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+.mcq-image-wrap .mcq-spatial-diagram .spatial-svg-scene {
+  max-height: 360px;
+}
+
 .mcq-options {
   display: grid;
   gap: 0.5rem;
