@@ -331,3 +331,32 @@ test("renderer preserves validated semantic visual classes on generic state-plot
   const curve = svg.querySelectorAll("polyline")[0];
   assert.ok(curve.getAttribute("class").split(" ").includes("spatial-cycle-compression"));
 });
+
+
+test("renderer applies one explicit label size to every label without changing geometry", () => {
+  const view = schematicView();
+  const before = structuredClone(view);
+  const input = renderInput(view, {
+    nodeLabels: { feedwater: "Feedwater", extraction: "Extraction steam", mixer: "Mixer", outlet: "Mixed outlet" },
+    edgeLabels: { "feedwater-extraction": "Steam", "extraction-mixer": "Flow", "mixer-outlet": "Outlet" },
+    labelFontSizeRatio: 0.028
+  });
+  const plan = createSpatialSvgRenderPlan(input);
+  const sizes = [
+    ...plan.nodes.map(node => node.label?.fontSize),
+    ...plan.edges.map(edge => edge.label?.fontSize),
+    ...plan.annotations.map(annotation => annotation.label?.fontSize)
+  ].filter(Number.isFinite);
+  assert.ok(sizes.length >= 4);
+  assert.equal(new Set(sizes).size, 1);
+  assert.ok(plan.viewBox.width > view.layout.bounds.maxX - view.layout.bounds.minX);
+  assert.deepEqual(view, before);
+});
+
+test("renderer rejects an invalid explicit label-size ratio", () => {
+  const view = schematicView();
+  assert.throws(
+    () => createSpatialSvgRenderPlan(renderInput(view, { labelFontSizeRatio: 0.2 })),
+    error => error.code === "invalid-label-font-size"
+  );
+});
