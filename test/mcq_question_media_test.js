@@ -43,6 +43,7 @@ class FakeElement {
   }
 }
 const documentRef = {
+  getElementById: () => null,
   createElement: tag => new FakeElement(tag),
   createElementNS: (_namespace, tag) => new FakeElement(tag)
 };
