@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "block-diagram-symbols",
   "title": "Block-diagram symbols",
-  "description": "The source introduces a transfer block, summing point, takeoff point, and derivative operator.",
+  "description": "A basic block diagram uses transfer blocks, summing points, takeoff points, and derivative operators.",
   "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
   "source": {
     "file": "control systems/Block Diagrams in Control systems.pdf",
