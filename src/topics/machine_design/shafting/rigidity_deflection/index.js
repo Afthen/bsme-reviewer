@@ -4,7 +4,7 @@
 
 import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "./schema.js";
 import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "./relations.js";
-import { createShaftBearingSpanSpatialView } from "./diagram.js";
+import { createShaftBearingSpanSpatialModel } from "./diagram.js";
 import { createShaftRigidityDeflectionSystem } from "./system.js";
 
 export const shaftRigidityDeflectionTopic = Object.freeze({
@@ -22,5 +22,5 @@ export const shaftRigidityDeflectionTopic = Object.freeze({
       .constraints.filter(constraint => constraint.left || constraint.terms)
   ),
   createSystem: createShaftRigidityDeflectionSystem,
-  createSpatialView: createShaftBearingSpanSpatialView
+  createSpatialModel: createShaftBearingSpanSpatialModel
 });

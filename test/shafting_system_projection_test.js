@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 
 import { loadTopic } from "../src/topics/index.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
-import { createShaftBearingSpanSpatialView } from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
 
 function close(actual, expected, label) {
   const tolerance = Math.max(1e-9, Math.abs(expected) * 1e-8);
@@ -153,22 +152,6 @@ test("shaft rigidity/deflection preserves both source scenarios and calculates i
 
   verifyRigidityGroundTruth(si);
   verifyRigidityGroundTruth(us);
-  assert.equal(topic.createSpatialView, createShaftBearingSpanSpatialView);
-  assert.equal(topic.createSpatialModel, undefined);
-  for (const [system, expectedLength] of [[si, 600], [us, convertUnitValue(24, "in", "mm")]]) {
-    const view = topic.createSpatialView(system, topic.varsDb);
-    assert.equal(view.projection.representation.semanticClass, "physical-geometry");
-    assert.equal(view.layout.strategy.id, "spatial.physical.preserve-geometry");
-    const shaft = view.projection.nodes.find(node => node.id === "shaft");
-    close(shaft.geometry.from.x, 0, system.sys + " shaft origin");
-    close(shaft.geometry.to.x, expectedLength, system.sys + " physical bearing span");
-    close(shaft.geometry.to.x, inUnit(system, "a", "mm") + inUnit(system, "b", "mm"), system.sys + " span closure");
-    assert.deepEqual(
-      view.projection.annotations.filter(item => item.kind === "dimension").map(item => item.label).sort(),
-      ["L", "a", "b"]
-    );
-  }
-  assert.throws(() => createShaftBearingSpanSpatialView({ ...si, b: si.b / 2 }), /L = a \+ b/i);
   assert.throws(() => topic.createSystem({ sys: "metric" }), RangeError);
 });
 

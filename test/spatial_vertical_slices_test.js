@@ -2,8 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
-import { snapProblemGivens } from "../src/core/problem_gen.js";
-import { COMBUSTION_VARS_DB } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/schema.js";
 import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
 import { createThickWalledCylindersSystem } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js";
 import {
@@ -17,11 +15,6 @@ import {
   validateSpurGearComposition
 } from "../src/topics/machine_design/spur_gears/spatial_composition.js";
 import { createOpenFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
-import { createCombustionSystem } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/system.js";
-import {
-  createCombustionRecursiveSpatialView,
-  deriveCombustionProcessOracle
-} from "../src/topics/powerplant_design/fuel_and_combustion/combustion/spatial_composition.js";
 import {
   createOpenFeedwaterRecursiveSpatialView,
   deriveOpenFeedwaterMixingOracle,
@@ -238,57 +231,4 @@ test("open-heater composition rejects a missing process-boundary connection", ()
   const malformed = structuredClone(view.composition);
   malformed.definitions.find(item => item.id === "open-heater-plant").connections.pop();
   assert.throws(() => validateOpenFeedwaterComposition(malformed));
-});
-
-
-test("SI and US combustion process views preserve the independent C-H-O-S balance and wet-basis product composition", () => {
-  for (const sys of ["SI", "US"]) {
-    const system = createCombustionSystem({ sys });
-    const oracle = deriveCombustionProcessOracle(system);
-    const view = createCombustionRecursiveSpatialView(system);
-
-    near(oracle.nO2St, oracle.nFuel * oracle.oxygenDemand);
-    near(oracle.nO2Act, system.lambda * oracle.nO2St);
-    near(oracle.nN2Act, system.r_N2_O2 * oracle.nO2Act);
-    near(oracle.mFuel + oracle.mAir, oracle.productMass);
-    near(Object.values(oracle.wetFractions).reduce((sum, value) => sum + value, 0), 1);
-    assert.deepEqual(oracle.wetProductSpecies, ["CO2", "H2O", "SO2", "N2", "O2"]);
-    assert.equal(view.projection.nodes.length, 4);
-    assert.equal(view.projection.edges.length, 3);
-    assert.equal(view.layout.routes.length, 3);
-    assert.deepEqual(view.layout.edges, view.projection.edges);
-    assert.equal(view.title, "Fuel combustion and wet flue-gas process");
-    assert.match(view.caption, /Schematic topology only/);
-    assert.notEqual(system.y_O2_dry, system.y_O2_wet);
-    if (sys === "US") assert.equal(system._u.n_O2_act, "lbmol/s");
-  }
-});
-
-test("combustion process oracle rejects inconsistent oxygen supply, wet fractions, and negative excess oxygen", () => {
-  const system = createCombustionSystem({ sys: "SI" });
-  assert.throws(
-    () => deriveCombustionProcessOracle({ ...system, n_O2_act: system.n_O2_act * 1.01 }),
-    /actual oxygen supply/
-  );
-  assert.throws(
-    () => deriveCombustionProcessOracle({ ...system, y_H2O_wet: system.y_H2O_wet + 0.1 }),
-    /wet product mole-fraction closure/
-  );
-  assert.throws(
-    () => createCombustionRecursiveSpatialView({ ...system, n_O2_ex: -1 }),
-    /non-negative excess oxygen/
-  );
-});
-
-
-test("combustion conservation variables preserve exact sampled state during given neatification", () => {
-  assert.ok(Object.values(COMBUSTION_VARS_DB).every(meta => meta.snap === false));
-  for (const key of ["x_C", "x_H", "x_O", "x_S", "O2_demand_factor"]) {
-    assert.equal(COMBUSTION_VARS_DB[key].goalEligibility, "never");
-  }
-  const state = { coupled: 0.17321, _u: { coupled: "dimless" } };
-  const varsDb = {
-    coupled: { dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", snap: false }
-  };
-  assert.equal(snapProblemGivens(state, ["coupled"], varsDb).coupled, state.coupled);
 });

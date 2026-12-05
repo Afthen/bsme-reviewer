@@ -98,7 +98,7 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     if (spatialView?.kind === "projection-layout") {
       // A declared recursive view must render through its validated projection/layout pair;
       // renderer failure is surfaced rather than silently falling back to the legacy model.
-      renderSpatialSvg(spatialView, { mountInto: spatialSlot });
+      spatialSlot.appendChild(renderSpatialSvg(spatialView));
     } else if (spatialView?.kind === "legacy-model") {
       spatialSlot.appendChild(renderSpatialModel(spatialView.model));
     } else if (spatialView != null) {

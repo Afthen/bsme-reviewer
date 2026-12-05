@@ -17,23 +17,22 @@ h1{font-size:1.35rem;margin:0 0 .4rem}p{color:var(--text-muted);margin:0 0 1rem}
 <div id="scenes"></div>
 </main>
 <script type="module">
-import {createShaftBearingSpanSpatialView} from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
+import {createShaftBearingSpanSpatialModel} from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
 import {createShaftRigidityDeflectionSystem} from "../src/topics/machine_design/shafting/rigidity_deflection/system.js";
 import {createThickWalledCylinderSpatialModel} from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/diagram.js";
 import {createThickWalledCylindersSystem} from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js";
 import {renderSpatialModel} from "../src/ui/spatial_scene_view.js";
-import {renderSpatialSvg} from "../src/ui/spatial_svg_renderer.js";
 import {createSpatialModel} from "../src/core/spatial_model.js";
 import {createSpurGearMeshSpatialModel} from "../src/topics/machine_design/spur_gears/diagram.js";
 import {createGroundTruthSystem} from "../src/topics/machine_design/spur_gears/system.js";
-import {createBevelGearSpatialView} from "../src/topics/machine_design/bevel_gears/diagram.js";
+import {createBevelGearSpatialModel} from "../src/topics/machine_design/bevel_gears/diagram.js";
 import {createBevelGearSystem} from "../src/topics/machine_design/bevel_gears/system.js";
 import {createBoilerProcessSpatialModel} from "../src/topics/powerplant_design/steam_power_plants/boiler/diagram.js";
 import {createBoilerSystem} from "../src/topics/powerplant_design/steam_power_plants/boiler/system.js";
 import {createBraytonPlantSpatialModel} from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/diagram.js";
 import {createIdealBraytonSystem} from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/system.js";
 import {createActualBraytonSystem} from "../src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/system.js";
-import {createDieselCycleTvSpatialView} from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.js";
+import {createDieselCycleTvSpatialModel} from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.js";
 import {createDieselCycleSystem} from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.js";
 import {createOpenFeedwaterSpatialModel} from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/diagram.js";
 import {createOpenFeedwaterSystem} from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
@@ -57,7 +56,7 @@ for(const [label,fraction] of variants){
  const meta=document.createElement("div");meta.className="meta";meta.textContent="L = "+system.L+" mm · a = "+system.a.toFixed(1)+" mm · b = "+system.b.toFixed(1)+" mm";
  card.append(heading,meta);root.append(card);
  const width=sceneWidth();
- card.append(renderSpatialSvg(createShaftBearingSpanSpatialView(system)));
+ card.append(renderSpatialModel(createShaftBearingSpanSpatialModel(system),{width,height:260,padding:30}));
 }
 for(let i=0;i<3;i++){
  const system=createGroundTruthSystem({sys:i===2?"US":"SI"});
@@ -129,7 +128,7 @@ for(const sys of ["SI","US"]){
  const heading=document.createElement("h2");heading.textContent="Straight bevel gear pitch cones · "+sys;
  const meta=document.createElement("div");meta.className="meta";meta.textContent="T1 = "+system.T_1+" · T2 = "+system.T_2+" · δ1 + δ2 = 90° · b = "+system.b.toFixed(2)+" "+system._u.b;
  card.append(heading,meta);root.append(card);
- card.append(renderSpatialSvg(createBevelGearSpatialView(system)));
+ card.append(renderSpatialModel(createBevelGearSpatialModel(system),{width:sceneWidth(),height:300,padding:34}));
 }
 for (const [title,model] of [
   ["Boiler process flow",createBoilerProcessSpatialModel(createBoilerSystem({sys:"SI"}))],
@@ -147,7 +146,7 @@ for (const [title,model] of [
   const heading=document.createElement("h2");heading.textContent="Ideal Diesel cycle · T–v diagram";
   const meta=document.createElement("div");meta.className="meta";meta.textContent="r_k = "+system.r_k+" · r_c = "+system.r_c+" · k = "+system.k;
   card.append(heading,meta);root.append(card);
-  card.append(renderSpatialSvg(createDieselCycleTvSpatialView(system)));
+  card.append(renderSpatialModel(createDieselCycleTvSpatialModel(system),{width:sceneWidth(),height:340,padding:42}));
 }
 for (const [title,model] of [
   ["Open feedwater heater",createOpenFeedwaterSpatialModel(createOpenFeedwaterSystem({sys:"SI"}))],

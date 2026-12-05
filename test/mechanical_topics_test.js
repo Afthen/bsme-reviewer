@@ -207,7 +207,7 @@ test("Helical coil graph retains the core design coverage and systems remain var
 test("Straight bevel gear geometry, force components, and cone schematic satisfy independent checks", async () => {
   const topic = await loadTopic("bevel_gears");
   assert.ok(topic, "Bevel gear topic must be registered");
-  const { createBevelGearSpatialView } = await import("../src/topics/machine_design/bevel_gears/diagram.js");
+  const { createBevelGearSpatialModel } = await import("../src/topics/machine_design/bevel_gears/diagram.js");
   for (const sys of ["SI", "US"]) {
     const s = withSeededRandom(8675309, () => topic.createSystem({ sys }));
     const angle1 = s.delta1 * Math.PI / 180;
@@ -231,11 +231,9 @@ test("Straight bevel gear geometry, force components, and cone schematic satisfy
     assert.ok(s.b <= s.R / 3, sys + " face width must remain within the cone-distance guideline");
     const maxModuleWidth = sys === "SI" ? 8 * s.m : convertUnitValue(8 * s.m, "mm", "in");
     assert.ok(s.b <= maxModuleWidth, sys + " face width must remain within the module guideline");
-    const view = createBevelGearSpatialView(s);
-    assert.equal(view.projection.id, "straight-bevel-gear-pitch-cones-projection");
-    assert.equal(view.layout.strategy.id, "spatial.physical.preserve-geometry");
-    assert.ok(view.projection.nodes.some(node => node.id === "face-width"));
-    assert.ok(view.projection.nodes.some(node => node.geometry.kind === "polygon"));
+    const model = createBevelGearSpatialModel(s);
+    assert.equal(model.id, "straight-bevel-gear-pitch-cones");
+    assert.ok(model.entities.some(entity => entity.id === "face-width"));
   }
 });
 
@@ -253,12 +251,6 @@ test("Every Machine Design topic generates physically valid, equation-consistent
           generateProblem(topic, () => 0.5, { mode })
         );
         const label = `${entry.id} ${mode} seed=${seed}`;
-        if (typeof topic.createSpatialView === "function") {
-          assert.equal(topic.createSpatialModel, undefined, `${label} must not retain a parallel legacy spatial adapter`);
-          assert.equal(problem.spatialView?.kind, "projection-layout", `${label} must render through recursive projection/layout`);
-          assert.equal(problem.spatialView.layout.strategy.id, "spatial.physical.preserve-geometry",
-            `${label} must preserve physical geometry through the generic strategy`);
-        }
 
         assert.ok(problem.solution.length > 0, `${label} must produce a solvable problem`);
         assert.ok(problem.givens.length > 0, `${label} must expose givens`);
@@ -488,7 +480,7 @@ test("Combined axial, bending, and torsion stresses independently reproduce sect
 
 test("Straight bevel gear generator survives broad deterministic SI/US sampling and rejects impossible cones", async () => {
   const topic = await loadTopic("bevel_gears");
-  const { createBevelGearSpatialView } = await import("../src/topics/machine_design/bevel_gears/diagram.js");
+  const { createBevelGearSpatialModel } = await import("../src/topics/machine_design/bevel_gears/diagram.js");
   for (const sys of ["SI", "US"]) {
     for (let seed = 1; seed <= 64; seed++) {
       const s = withSeededRandom(seed * 7919, () => topic.createSystem({ sys }));
@@ -513,8 +505,8 @@ test("Straight bevel gear generator survives broad deterministic SI/US sampling 
   }
 
   const valid = withSeededRandom(8675309, () => topic.createSystem({ sys: "SI" }));
-  assert.throws(() => createBevelGearSpatialView({ ...valid, b: valid.R / 2 }), /face width/i);
-  assert.throws(() => createBevelGearSpatialView({ ...valid, R: valid.R * 1.01 }), /cone distance/i);
-  assert.throws(() => createBevelGearSpatialView({ ...valid, delta2: valid.delta2 + 1 }), /right-angle/i);
+  assert.throws(() => createBevelGearSpatialModel({ ...valid, b: valid.R / 2 }), /face width/i);
+  assert.throws(() => createBevelGearSpatialModel({ ...valid, R: valid.R * 1.01 }), /cone distance/i);
+  assert.throws(() => createBevelGearSpatialModel({ ...valid, delta2: valid.delta2 + 1 }), /right-angle/i);
   assert.throws(() => topic.createSystem({ sys: "MIXED" }), /support SI and US/i);
 });

@@ -1,7 +1,7 @@
 import { BEVEL_GEAR_RELATIONS } from "./relations.js";
 import { BEVEL_GEAR_VARS_DB } from "./schema.js";
 import { createBevelGearSystem } from "./system.js";
-import { createBevelGearSpatialView } from "./diagram.js";
+import { createBevelGearSpatialModel } from "./diagram.js";
 
 export const bevelGearsTopic = Object.freeze({
   id: "bevel_gears",
@@ -11,5 +11,5 @@ export const bevelGearsTopic = Object.freeze({
   varsDb: BEVEL_GEAR_VARS_DB,
   equations: BEVEL_GEAR_RELATIONS,
   createSystem: createBevelGearSystem,
-  createSpatialView: createBevelGearSpatialView
+  createSpatialModel: createBevelGearSpatialModel
 });
