@@ -23,7 +23,7 @@ import { renderMcqSetupView, renderMcqBatchCountSection } from "./mcq_setup_view
 import { renderMcqStudyView } from "./mcq_study_view.js";
 import { renderMcqExamView, renderMcqExamListDom } from "./mcq_exam_view.js";
 import { renderMcqSummaryView } from "./mcq_summary_view.js";
-import { typesetMath } from "./math_typesetting.js";
+import { typesetMcqMath } from "./mcq_math_typesetting.js";
 import { renderMcqQuestionMedia } from "./mcq_question_media.js";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
@@ -91,7 +91,7 @@ function createMcqBreadcrumbs(labels) {
 
 function typeset(el) {
   if (typeof window !== "undefined" && el) {
-    typesetMath(el, window.renderMathInElement);
+    typesetMcqMath(el, window.renderMathInElement);
   }
 }
 

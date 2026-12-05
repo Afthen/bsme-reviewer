@@ -124,7 +124,7 @@
         "Model only static mechanical structures"
       ],
       "answer": "Apply control theory to design systems with desired behavior",
-      "explanation": "The source defines the field around applying control theory to make system behavior controlled and desired.",
+      "explanation": "Control engineering applies control theory to shape system behavior toward desired outcomes.",
       "sourcePage": [
         2
       ]
@@ -154,7 +154,7 @@
         "Only chemical and metallurgical elements"
       ],
       "answer": "Mechanical, electrical, chemical, metallurgical, electronic, or pneumatic elements",
-      "explanation": "The source lists these disciplines as possible integrated system elements.",
+      "explanation": "These disciplines can be integrated into control systems.",
       "sourcePage": [
         2
       ]
@@ -184,7 +184,7 @@
         "Perform the final stability test"
       ],
       "answer": "Set up a mathematical model of the system",
-      "explanation": "The source places mathematical modeling before analysis, design, testing, stability checks, and optimization.",
+      "explanation": "Mathematical modeling precedes analysis, design, testing, stability checks, and optimization.",
       "sourcePage": [
         2
       ]
@@ -244,7 +244,7 @@
         "Optimization problem"
       ],
       "answer": "Stability problem",
-      "explanation": "The source defines stability as the general qualitative analysis of the system.",
+      "explanation": "Stability analysis evaluates the system's qualitative behavior.",
       "sourcePage": [
         4
       ]
@@ -281,7 +281,7 @@
     },
     {
       "id": 12,
-      "q": "Which theory is associated with the conventional, electrically oriented approach described in the source?",
+      "q": "Which theory is associated with the conventional, electrically oriented approach?",
       "options": [
         "Complex-function theory",
         "State-variable theory",
@@ -289,7 +289,7 @@
         "Fuzzy logic"
       ],
       "answer": "Complex-function theory",
-      "explanation": "The source characterizes the conventional approach as electrical-oriented and based on complex-function theory.",
+      "explanation": "The conventional approach is characterized as electrical-oriented and based on complex-function theory.",
       "sourcePage": [
         5
       ]
@@ -311,7 +311,7 @@
     },
     {
       "id": 14,
-      "q": "Which theory forms the basis of the modern approach in the source's conventional-versus-modern comparison?",
+      "q": "Which theory forms the basis of the modern approach in the conventional-versus-modern comparison?",
       "options": [
         "State-variable theory",
         "Complex-function theory",
@@ -349,7 +349,7 @@
         "Only aeronautical and aerospace engineering"
       ],
       "answer": "Aeronautical, chemical, mechanical, environmental, civil, and electrical engineering",
-      "explanation": "The source explicitly states that control engineering is not limited to one discipline.",
+      "explanation": "Control engineering is multidisciplinary.",
       "sourcePage": [
         6
       ]
@@ -364,7 +364,7 @@
         "Mechanical Input Mechanical Output"
       ],
       "answer": "Multiple Input Multiple Output",
-      "explanation": "MIMO is expanded in the source as Multiple Input Multiple Output.",
+      "explanation": "MIMO is expanded in as Multiple Input Multiple Output.",
       "sourcePage": [
         7,
         9
@@ -372,7 +372,7 @@
     },
     {
       "id": 18,
-      "q": "How does the modern-control approach handle higher-order differential equations, according to the source?",
+      "q": "How does the modern-control approach handle higher-order differential equations?",
       "options": [
         "Convert them into first-order differential equations",
         "Convert them into algebraic equations only",
@@ -412,14 +412,14 @@
         "Only the controller output"
       ],
       "answer": "Input, output, and system variables",
-      "explanation": "The source states that state variables describe input, output, and system variables.",
+      "explanation": "State variables describe input, output, and system variables.",
       "sourcePage": [
         9
       ]
     },
     {
       "id": 21,
-      "q": "Which mathematical representation is used for classical control engineering in the source?",
+      "q": "Which mathematical representation is used for classical control engineering?",
       "options": [
         "Ordinary differential equations",
         "Finite-state machines only",
@@ -442,14 +442,14 @@
         "Z, Hilbert, and Mellin transforms"
       ],
       "answer": "Laplace, Fourier, and z transforms",
-      "explanation": "The source lists Laplace, Fourier, and z transforms as examples.",
+      "explanation": "Relevant examples include Laplace, Fourier, and z transforms as examples.",
       "sourcePage": [
         9
       ]
     },
     {
       "id": 23,
-      "q": "Classical control engineering is commonly used for which system type in the provided material?",
+      "q": "Classical control engineering is commonly used for which system type?",
       "options": [
         "Single Input Single Output (SISO)",
         "Multiple Input Multiple Output (MIMO) only",
@@ -457,7 +457,7 @@
         "Systems with no defined input"
       ],
       "answer": "Single Input Single Output (SISO)",
-      "explanation": "The source says the classical method is commonly used in SISO systems.",
+      "explanation": "The classical method is commonly used in SISO systems.",
       "sourcePage": [
         9
       ]
@@ -472,7 +472,7 @@
         "Open-loop systems only"
       ],
       "answer": "Multiple Input Multiple Output (MIMO)",
-      "explanation": "Modern control is applied to MIMO systems in the source.",
+      "explanation": "Modern control methods are used for multiple-input, multiple-output (MIMO) systems.",
       "sourcePage": [
         7,
         9
@@ -518,7 +518,7 @@
         "Convert all nonlinear systems into linear systems"
       ],
       "answer": "Minimize a cost function subject to physical and performance constraints",
-      "explanation": "The source formulates optimal control using a process model and constraints to minimize a cost function.",
+      "explanation": "Optimal control using a process model and constraints to minimize a cost function.",
       "sourcePage": [
         10
       ]
@@ -533,14 +533,14 @@
         "They are removed from the controller model"
       ],
       "answer": "They are adjusted by an adaptation mechanism",
-      "explanation": "The source describes controller parameters as being made adaptive by a mechanism.",
+      "explanation": "Controller parameters is described as being made adaptive by a mechanism.",
       "sourcePage": [
         10
       ]
     },
     {
       "id": 29,
-      "q": "Which system is the focus of nonlinear control engineering in the provided material?",
+      "q": "Which system is the focus of nonlinear control engineering?",
       "options": [
         "A system that cannot be represented by linear ordinary differential equations",
         "A system with one input and one output only",
@@ -548,14 +548,14 @@
         "A system whose output is always constant"
       ],
       "answer": "A system that cannot be represented by linear ordinary differential equations",
-      "explanation": "The source defines nonlinear-control subject matter by its inability to be represented with linear ODEs.",
+      "explanation": "Nonlinear control addresses systems that cannot be represented by linear ordinary differential equations.",
       "sourcePage": [
         11
       ]
     },
     {
       "id": 30,
-      "q": "Which behavior is listed as a possible feature of nonlinear systems in the source?",
+      "q": "Which behavior is listed as a possible feature of nonlinear systems?",
       "options": [
         "Limit cycles",
         "Only a single equilibrium point",
@@ -570,7 +570,7 @@
     },
     {
       "id": 31,
-      "q": "What limitation does the source identify for nonlinear-control analysis?",
+      "q": "What limitation does identify for nonlinear-control analysis?",
       "options": [
         "It requires laborious mathematical analysis",
         "It cannot represent multiple variables",
@@ -585,7 +585,7 @@
     },
     {
       "id": 32,
-      "q": "How does the provided material characterize game theory in relation to control?",
+      "q": "How does characterize game theory in relation to control?",
       "options": [
         "As a study of conflict and cooperation between systems",
         "As a method for eliminating every disturbance",
@@ -593,14 +593,14 @@
         "As a replacement for differential equations"
       ],
       "answer": "As a study of conflict and cooperation between systems",
-      "explanation": "The source describes game theory as studying conflict and cooperation, with competing cost objectives.",
+      "explanation": "Game theory is described as studying conflict and cooperation, with competing cost objectives.",
       "sourcePage": [
         11
       ]
     },
     {
       "id": 33,
-      "q": "What is the stated role of disturbances in the source's game-theory description?",
+      "q": "What is the stated role of disturbances in the game-theory description?",
       "options": [
         "They tend to maximize the cost function",
         "They always minimize the cost function",
@@ -608,7 +608,7 @@
         "They convert the system into open loop"
       ],
       "answer": "They tend to maximize the cost function",
-      "explanation": "The source says disturbances/noise try to maximize the cost function.",
+      "explanation": "Disturbances/noise try to maximize the cost function.",
       "sourcePage": [
         11
       ]
@@ -623,14 +623,14 @@
         "Only the electrical distribution network"
       ],
       "answer": "Process control and monitoring for a facility or piece of equipment",
-      "explanation": "That is the BPCS definition in the source.",
+      "explanation": "A basic process control system (BPCS) performs routine process control.",
       "sourcePage": [
         12
       ]
     },
     {
       "id": 35,
-      "q": "What additional role may a BPCS have in some facilities, according to the source?",
+      "q": "What additional role may a BPCS have in some facilities?",
       "options": [
         "It may form the first layer of protection against unsafe conditions",
         "It replaces every independent safety system",
@@ -638,14 +638,14 @@
         "It eliminates the need for hazard analysis"
       ],
       "answer": "It may form the first layer of protection against unsafe conditions",
-      "explanation": "The source qualifies this role with “in many instances”; it does not say the BPCS replaces all safety systems.",
+      "explanation": "A BPCS may perform this role in some facilities, but it does not replace dedicated safety systems.",
       "sourcePage": [
         12
       ]
     },
     {
       "id": 36,
-      "q": "Which two broad classes of control systems are identified in the source?",
+      "q": "Which two broad classes of control systems are?",
       "options": [
         "Open-loop and closed-loop (feedback) systems",
         "Linear and nonlinear systems only",
@@ -660,7 +660,7 @@
     },
     {
       "id": 37,
-      "q": "Which statement defines an open-loop control system in the source?",
+      "q": "Which statement defines an open-loop control system?",
       "options": [
         "The output has no effect on the control action",
         "The output is measured and returned to the input",
@@ -683,14 +683,14 @@
         "It is compared continuously with the setpoint"
       ],
       "answer": "It is not measured and fed back for comparison with the reference input",
-      "explanation": "The source says the output is neither measured nor fed back for reference comparison.",
+      "explanation": "The output is neither measured nor fed back for reference comparison.",
       "sourcePage": [
         14
       ]
     },
     {
       "id": 39,
-      "q": "What is the source's rule of thumb for identifying an open-loop control system?",
+      "q": "What is the rule of thumb for identifying an open-loop control system?",
       "options": [
         "A system working on a time basis",
         "A system with a digital sensor",
@@ -698,7 +698,7 @@
         "A system using a PID controller"
       ],
       "answer": "A system working on a time basis",
-      "explanation": "The source gives time-based operation as a general rule of thumb for open-loop systems.",
+      "explanation": "Time-based operation as a general rule of thumb for open-loop systems.",
       "sourcePage": [
         14
       ]
@@ -713,14 +713,14 @@
         "A pressure controller with a transmitter"
       ],
       "answer": "Automatic washing machine",
-      "explanation": "The provided examples include an automatic washing machine, traffic signal, TV remote, and heating without feedback.",
+      "explanation": "Examples include an automatic washing machine, traffic signal, TV remote, and heating without feedback.",
       "sourcePage": [
         14
       ]
     },
     {
       "id": 41,
-      "q": "Which home-heating arrangement is identified as open-loop in the source?",
+      "q": "Which home-heating arrangement is identified as open-loop?",
       "options": [
         "Heating without sensing, feedback, and control",
         "Heating with measured room temperature returned to a controller",
@@ -728,7 +728,7 @@
         "Heating with a feedback-controlled valve"
       ],
       "answer": "Heating without sensing, feedback, and control",
-      "explanation": "The source's example explicitly qualifies the home-heating system as having no sensing, feedback, or control.",
+      "explanation": "The example explicitly qualifies the home-heating system as having no sensing, feedback, or control.",
       "sourcePage": [
         14
       ]
@@ -773,7 +773,7 @@
         "The systems always have oscillatory responses"
       ],
       "answer": "The systems may be inaccurate and unreliable",
-      "explanation": "The source lists inaccuracy and unreliability as disadvantages.",
+      "explanation": "Relevant examples include inaccuracy and unreliability as disadvantages.",
       "sourcePage": [
         16
       ]
@@ -856,7 +856,7 @@
     },
     {
       "id": 50,
-      "q": "Which feature distinguishes the source's closed-loop description from its open-loop description?",
+      "q": "Which feature distinguishes the closed-loop description from its open-loop description?",
       "options": [
         "It takes disturbances into account and makes corrective action",
         "It never measures the output",
@@ -879,14 +879,14 @@
         "It has no feedback path"
       ],
       "answer": "It can remain accurate even in the presence of nonlinearities",
-      "explanation": "The source lists accuracy even with nonlinearities among the advantages.",
+      "explanation": "Relevant examples include accuracy even with nonlinearities among the advantages.",
       "sourcePage": [
         18
       ]
     },
     {
       "id": 52,
-      "q": "Which other advantage of closed-loop systems is stated?",
+      "q": "Which other advantage do closed-loop systems offer?",
       "options": [
         "They are less affected by noise",
         "They cannot oscillate",
@@ -916,7 +916,7 @@
     },
     {
       "id": 54,
-      "q": "What response can feedback potentially produce in a closed-loop system, according to the source?",
+      "q": "What response can feedback potentially produce in a closed-loop system?",
       "options": [
         "An oscillatory response",
         "A response with no transient behavior",
@@ -924,7 +924,7 @@
         "A response independent of system dynamics"
       ],
       "answer": "An oscillatory response",
-      "explanation": "The source notes that feedback may lead to an oscillatory response.",
+      "explanation": "Feedback may lead to an oscillatory response.",
       "sourcePage": [
         17,
         19
@@ -932,7 +932,7 @@
     },
     {
       "id": 55,
-      "q": "What effect on overall gain is attributed to feedback in the provided closed-loop description?",
+      "q": "What effect on overall gain is attributed to feedback in a closed-loop system?",
       "options": [
         "It can reduce the overall gain",
         "It necessarily increases gain without limit",
@@ -940,7 +940,7 @@
         "It removes the transfer function"
       ],
       "answer": "It can reduce the overall gain",
-      "explanation": "The source states that feedback brings down the overall gain.",
+      "explanation": "Feedback brings down the overall gain.",
       "sourcePage": [
         17,
         19
@@ -948,7 +948,7 @@
     },
     {
       "id": 56,
-      "q": "Why does the source say closed-loop stability needs careful design?",
+      "q": "Why does say closed-loop stability needs careful design?",
       "options": [
         "Feedback can create stability challenges and oscillatory responses",
         "Feedback eliminates all system dynamics",
@@ -956,7 +956,7 @@
         "A closed-loop system cannot measure output"
       ],
       "answer": "Feedback can create stability challenges and oscillatory responses",
-      "explanation": "The source identifies stability as a major design issue for closed-loop systems.",
+      "explanation": "Stability is a major design issue for closed-loop systems.",
       "sourcePage": [
         19
       ]
@@ -978,7 +978,7 @@
     },
     {
       "id": 58,
-      "q": "How can process-control systems contribute to improved safety, according to the source?",
+      "q": "How can process-control systems contribute to improved safety?",
       "options": [
         "They automatically warn of abnormalities",
         "They eliminate every hazard in the plant",
@@ -986,7 +986,7 @@
         "They prevent every operator error"
       ],
       "answer": "They automatically warn of abnormalities",
-      "explanation": "The source specifically mentions warnings of abnormalities to minimize accident risk.",
+      "explanation": "Specifically, warnings of abnormalities to minimize accident risk.",
       "sourcePage": [
         21
       ]
@@ -1001,7 +1001,7 @@
         "It guarantees every product is identical"
       ],
       "answer": "It keeps variations in product quality to a minimum",
-      "explanation": "The source links consistent quality to reduced variation and wastage.",
+      "explanation": "Consistent quality is linked to reduced variation and wastage.",
       "sourcePage": [
         21
       ]
@@ -1031,14 +1031,14 @@
         "A measurement of employee attendance"
       ],
       "answer": "An early warning of rising emissions",
-      "explanation": "The source names early warning of an emissions rise.",
+      "explanation": "Named contributors include early warning of an emissions rise.",
       "sourcePage": [
         21
       ]
     },
     {
       "id": 62,
-      "q": "Why does the source say process variables need to be controlled?",
+      "q": "Why does say process variables need to be controlled?",
       "options": [
         "Processes are dynamic and change over time",
         "All process variables are constant",
@@ -1046,7 +1046,7 @@
         "A controller must always change the setpoint"
       ],
       "answer": "Processes are dynamic and change over time",
-      "explanation": "The source describes a dynamic process as having time-dependent behavior.",
+      "explanation": "A dynamic process is described as having time-dependent behavior.",
       "sourcePage": [
         22
       ]
@@ -1061,7 +1061,7 @@
         "Remove all disturbances from the environment"
       ],
       "answer": "Maintain selected variables within specified limits",
-      "explanation": "The source gives maintaining variables within a limit as the control-system function.",
+      "explanation": "Maintaining variables within a limit as the control-system function.",
       "sourcePage": [
         22
       ]
@@ -1083,7 +1083,7 @@
     },
     {
       "id": 65,
-      "q": "What is automatic control in the source's definition?",
+      "q": "What is automatic control in the definition?",
       "options": [
         "Maintaining process variables at desired operating values without operator intervention",
         "Manually changing a valve after every measurement",
@@ -1143,7 +1143,7 @@
     },
     {
       "id": 69,
-      "q": "How is an uncontrolled variable defined in the source?",
+      "q": "How is an uncontrolled variable defined?",
       "options": [
         "A process variable that is not controlled",
         "The variable being maintained at the setpoint",
@@ -1151,7 +1151,7 @@
         "The difference between setpoint and measurement"
       ],
       "answer": "A process variable that is not controlled",
-      "explanation": "The source defines uncontrolled variables as process variables that are not controlled.",
+      "explanation": "Uncontrolled variables is defined as process variables that are not controlled.",
       "sourcePage": [
         26
       ]
@@ -1300,7 +1300,7 @@
     },
     {
       "id": 79,
-      "q": "Which heat-exchanger stream is labeled uncontrolled in the source diagram?",
+      "q": "Which heat-exchanger stream is labeled uncontrolled in diagram?",
       "options": [
         "Steam leaving the heat exchanger",
         "Steam entering the heat exchanger",
@@ -1318,7 +1318,7 @@
     },
     {
       "id": 80,
-      "q": "Which of the following is the measurement element in the source's three-part control-system breakdown?",
+      "q": "Which of the following is the measurement element in the three-part control-system breakdown?",
       "options": [
         "Sensor-transmitter combination",
         "Feedback controller",
@@ -1333,7 +1333,7 @@
     },
     {
       "id": 81,
-      "q": "Which component performs the decision function in the source's M-D-A breakdown?",
+      "q": "Which component performs the decision function in the M-D-A breakdown?",
       "options": [
         "Feedback controller",
         "Sensor-transmitter combination",
@@ -1348,7 +1348,7 @@
     },
     {
       "id": 82,
-      "q": "Which component performs the action function in the source's M-D-A breakdown?",
+      "q": "Which component performs the action function in the M-D-A breakdown?",
       "options": [
         "Control valve as a final control element",
         "Sensor-transmitter combination",
@@ -1380,7 +1380,7 @@
     },
     {
       "id": 84,
-      "q": "Which letter is used for pressure as the first letter in the provided P&ID measurement code table?",
+      "q": "Which letter is used for pressure as the first letter in the P&ID measurement code table?",
       "options": [
         "P",
         "T",
@@ -1395,7 +1395,7 @@
     },
     {
       "id": 85,
-      "q": "Which letter is used for temperature as the first letter in the provided P&ID measurement code table?",
+      "q": "Which letter is used for temperature as the first letter in the P&ID measurement code table?",
       "options": [
         "T",
         "P",
@@ -1410,7 +1410,7 @@
     },
     {
       "id": 86,
-      "q": "Which letter is used for flow as the first letter in the provided P&ID measurement code table?",
+      "q": "Which letter is used for flow as the first letter in the P&ID measurement code table?",
       "options": [
         "F",
         "L",
@@ -1425,7 +1425,7 @@
     },
     {
       "id": 87,
-      "q": "Which letter is used for level as the first letter in the provided P&ID measurement code table?",
+      "q": "Which letter is used for level as the first letter in the P&ID measurement code table?",
       "options": [
         "L",
         "T",
@@ -1440,7 +1440,7 @@
     },
     {
       "id": 88,
-      "q": "In the device-letter portion of the provided P&ID table, what does C represent?",
+      "q": "In the device-letter portion of the P&ID table, what does C represent?",
       "options": [
         "Controller",
         "Transmitter",
@@ -1455,7 +1455,7 @@
     },
     {
       "id": 89,
-      "q": "In the device-letter portion of the provided P&ID table, what does T represent?",
+      "q": "In the device-letter portion of the P&ID table, what does T represent?",
       "options": [
         "Transmitter",
         "Controller",
@@ -1470,7 +1470,7 @@
     },
     {
       "id": 90,
-      "q": "Which condition letter is used for high in the provided P&ID table?",
+      "q": "Which condition letter is used for high in the P&ID table?",
       "options": [
         "H",
         "L",
@@ -1485,7 +1485,7 @@
     },
     {
       "id": 91,
-      "q": "Which condition letter is used for low in the provided P&ID table?",
+      "q": "Which condition letter is used for low in the P&ID table?",
       "options": [
         "L",
         "H",
@@ -1508,7 +1508,7 @@
         "0–100 psig"
       ],
       "answer": "3–15 psig",
-      "explanation": "The source lists 3–15 psig for pneumatic signals.",
+      "explanation": "Relevant examples include 3–15 psig for pneumatic signals.",
       "sourcePage": [
         37
       ]
@@ -1523,7 +1523,7 @@
         "0–100 mA"
       ],
       "answer": "4–20 mA",
-      "explanation": "The source lists 4–20 mA as an electrical signal range.",
+      "explanation": "Relevant examples include 4–20 mA as an electrical signal range.",
       "sourcePage": [
         37
       ]
@@ -1538,14 +1538,14 @@
         "0–10 V"
       ],
       "answer": "1–5 V",
-      "explanation": "The source lists 1–5 V as an electrical signal range.",
+      "explanation": "Relevant examples include 1–5 V as an electrical signal range.",
       "sourcePage": [
         37
       ]
     },
     {
       "id": 95,
-      "q": "In the source's pneumatic example, what pressure range represents 0–100% signal?",
+      "q": "In the pneumatic example, what pressure range represents 0–100% signal?",
       "options": [
         "3–15 psig",
         "0–15 psig",
@@ -1568,7 +1568,7 @@
         "To directly measure product quality"
       ],
       "answer": "To communicate between the devices",
-      "explanation": "The source says these devices use signals to communicate.",
+      "explanation": "These devices use signals to communicate.",
       "sourcePage": [
         38,
         40
@@ -1688,7 +1688,7 @@
         "Binary and ternary"
       ],
       "answer": "Linear and equal percentage",
-      "explanation": "These are the two valve characteristics named in the source diagram.",
+      "explanation": "These are the two valve characteristics named in diagram.",
       "sourcePage": [
         40
       ],
@@ -1697,7 +1697,7 @@
     },
     {
       "id": 104,
-      "q": "What is regulatory control, as defined in the source?",
+      "q": "What is regulatory control?",
       "options": [
         "Control when a disturbance causes the controlled variable to deviate from its setpoint",
         "Control when setpoint is the dominant disturbance",
@@ -1712,7 +1712,7 @@
     },
     {
       "id": 105,
-      "q": "What is servo control, as defined in the source?",
+      "q": "What is servo control?",
       "options": [
         "Control when the setpoint itself is the most important disturbance",
         "Control that never changes its setpoint",
@@ -1727,7 +1727,7 @@
     },
     {
       "id": 106,
-      "q": "Which mathematical model types are identified in the control-system dynamics slide?",
+      "q": "Which mathematical model types are identified in the control-system dynamics diagram?",
       "options": [
         "First- and second-order differential equations and transfer functions",
         "Only algebraic equations and Boolean logic",
@@ -1735,14 +1735,14 @@
         "Only lookup tables and state diagrams"
       ],
       "answer": "First- and second-order differential equations and transfer functions",
-      "explanation": "The slide identifies first- and second-order differential equations and transfer functions.",
+      "explanation": "The diagram identifies first- and second-order differential equations and transfer functions.",
       "sourcePage": [
         42
       ]
     },
     {
       "id": 107,
-      "q": "Which transform is specifically named in the source for forming a system transfer function?",
+      "q": "Which transform is specifically named in for forming a system transfer function?",
       "options": [
         "Laplace transform",
         "Fourier series only",
@@ -1750,7 +1750,7 @@
         "Discrete cosine transform"
       ],
       "answer": "Laplace transform",
-      "explanation": "The control-system dynamics slide connects transfer functions with the Laplace transform.",
+      "explanation": "The control-system dynamics diagram connects transfer functions with the Laplace transform.",
       "sourcePage": [
         42,
         43
@@ -1766,14 +1766,14 @@
         "It determines the physical sensor range"
       ],
       "answer": "It is used together with Laplace-transform properties to analyze dynamic control systems",
-      "explanation": "The source notes that both Laplace properties and inverse transforms are used in dynamic-system analysis.",
+      "explanation": "Both Laplace properties and inverse transforms are used in dynamic-system analysis.",
       "sourcePage": [
         43
       ]
     },
     {
       "id": 109,
-      "q": "In the provided definition, what does the Laplace transform convert f(t) into?",
+      "q": ", what does the Laplace transform convert f(t) into?",
       "options": [
         "A complex function of the variable s",
         "A time-independent scalar only",
@@ -1781,14 +1781,14 @@
         "A function of spatial coordinate x only"
       ],
       "answer": "A complex function of the variable s",
-      "explanation": "The source describes transformation from a real time variable t to a complex function of s.",
+      "explanation": "The unilateral Laplace transform maps a real-time function of t to a complex function of s.",
       "sourcePage": [
         44
       ]
     },
     {
       "id": 110,
-      "q": "Which notation is used for the Laplace transform of f(t) in the source?",
+      "q": "Which notation is used for the Laplace transform of f(t)?",
       "options": [
         "L{f(t)} or F(s)",
         "F(t) or L{s}",
@@ -1796,14 +1796,14 @@
         "x(t) or y(t)"
       ],
       "answer": "L{f(t)} or F(s)",
-      "explanation": "Both notations are explicitly provided.",
+      "explanation": "Both notations are valid.",
       "sourcePage": [
         44
       ]
     },
     {
       "id": 111,
-      "q": "Which integral gives the unilateral Laplace transform shown in the source?",
+      "q": "Which integral gives the unilateral Laplace transform?",
       "options": [
         "$F(s)=\\int_{0}^{\\infty} f(t)e^{-st}\\,dt$",
         "$F(s)=\\int_{-\\infty}^{0} f(t)e^{st}\\,dt$",
@@ -1811,7 +1811,7 @@
         "$F(s)=\\int_{0}^{t} f(t)e^{st}\\,dt$"
       ],
       "answer": "$F(s)=\\int_{0}^{\\infty} f(t)e^{-st}\\,dt$",
-      "explanation": "The source's Laplace-transform definition integrates f(t)e^{-st} from zero to infinity.",
+      "explanation": "The Laplace-transform definition integrates f(t)e^{-st} from zero to infinity.",
       "sourcePage": [
         44,
         46
@@ -1819,7 +1819,7 @@
     },
     {
       "id": 112,
-      "q": "According to the supplied history slide, which early device was used to measure time in ancient Greek and Arab civilizations?",
+      "q": "According to diagram, which early device was used to measure time in ancient Greek and Arab civilizations?",
       "options": [
         "Water clocks",
         "Steam governors",
@@ -1827,14 +1827,14 @@
         "Digital counters"
       ],
       "answer": "Water clocks",
-      "explanation": "The slide describes water clocks as being designed and implemented to measure time from the third century BC.",
+      "explanation": "The diagram describes water clocks as being designed and implemented to measure time from the third century BC.",
       "sourcePage": [
         8
       ]
     },
     {
       "id": 113,
-      "q": "Which device does the supplied history slide identify as the first automatic system, and in what year?",
+      "q": "Which device does diagram identify as the first automatic system, and in what year?",
       "options": [
         "Watt's flyball governor, 1788",
         "Maxwell's thermostat, 1868",
@@ -1842,14 +1842,14 @@
         "A PLC, 1968"
       ],
       "answer": "Watt's flyball governor, 1788",
-      "explanation": "The source identifies the Watt flyball governor in 1788 as the first automatic system.",
+      "explanation": "The Watt flyball governor in 1788 is the first automatic system.",
       "sourcePage": [
         8
       ]
     },
     {
       "id": 114,
-      "q": "Who is credited in the supplied history slide with mathematically modeling the governor in 1868?",
+      "q": "Who is credited diagram with mathematically modeling the governor in 1868?",
       "options": [
         "James Clerk Maxwell",
         "James Watt",
@@ -1857,7 +1857,7 @@
         "Joseph Fourier"
       ],
       "answer": "James Clerk Maxwell",
-      "explanation": "The history slide attributes mathematical modeling of the governor to Maxwell in 1868.",
+      "explanation": "The history diagram attributes mathematical modeling of the governor to Maxwell in 1868.",
       "sourcePage": [
         8
       ]
@@ -1872,14 +1872,14 @@
         "Nyquist, Bode, and Shannon"
       ],
       "answer": "Euler, Laplace, and Fourier",
-      "explanation": "The source names Leonhard Euler, Pierre-Simon Laplace, and Joseph Fourier.",
+      "explanation": "Named contributors include Leonhard Euler, Pierre-Simon Laplace, and Joseph Fourier.",
       "sourcePage": [
         8
       ]
     },
     {
       "id": 116,
-      "q": "Which first-letter code represents analysis in the supplied P&ID naming table?",
+      "q": "Which first-letter code represents analysis in the P&ID naming table?",
       "options": [
         "A",
         "P",
@@ -1894,7 +1894,7 @@
     },
     {
       "id": 117,
-      "q": "Which device code represents an indicator in the supplied P&ID table?",
+      "q": "Which device code represents an indicator in the P&ID table?",
       "options": [
         "I",
         "C",
@@ -1909,7 +1909,7 @@
     },
     {
       "id": 118,
-      "q": "Which device code represents a recorder in the supplied P&ID table?",
+      "q": "Which device code represents a recorder in the P&ID table?",
       "options": [
         "R",
         "A",
@@ -1932,14 +1932,14 @@
         "Mechanical displacement only"
       ],
       "answer": "Digital/discrete",
-      "explanation": "The source lists pneumatic, electrical, and digital/discrete signal types.",
+      "explanation": "Relevant examples include pneumatic, electrical, and digital/discrete signal types.",
       "sourcePage": [
         37
       ]
     },
     {
       "id": 120,
-      "q": "Which device code represents a gauge in the supplied P&ID table?",
+      "q": "Which device code represents a gauge in the P&ID table?",
       "options": [
         "G",
         "A",
@@ -1954,7 +1954,7 @@
     },
     {
       "id": 121,
-      "q": "In the system overview on page 3, what do external arrows entering the system from outside represent?",
+      "q": "In the system overview on, what do external arrows entering the system from outside represent?",
       "options": [
         "Manipulated variables",
         "The system output",
@@ -1971,7 +1971,7 @@
     },
     {
       "id": 122,
-      "q": "In the comparison table on page 20, which defining feature distinguishes closed-loop control from open-loop control?",
+      "q": "In the comparison table on, which defining feature distinguishes closed-loop control from open-loop control?",
       "options": [
         "The controller acts only on a fixed time schedule",
         "The system contains no control element",
@@ -1988,7 +1988,7 @@
     },
     {
       "id": 123,
-      "q": "In the black-box representation on page 25, what does the output represent?",
+      "q": "In the black-box representation on, what does the output represent?",
       "options": [
         "The setpoint before it enters the system",
         "The system response to its input",
@@ -2005,7 +2005,7 @@
     },
     {
       "id": 124,
-      "q": "Which manufacturing application is used on page 32 as an example of numerical control?",
+      "q": "Which manufacturing application is used on as an example of numerical control?",
       "options": [
         "A CNC machine tool",
         "A manual globe valve",
@@ -2013,7 +2013,7 @@
         "A pneumatic pressure regulator"
       ],
       "answer": "A CNC machine tool",
-      "explanation": "The source uses a computer numerical-control machine tool as a manufacturing example.",
+      "explanation": "A computer numerical-control machine tool as a manufacturing example.",
       "sourcePage": [
         32
       ],
@@ -2022,7 +2022,7 @@
     },
     {
       "id": 125,
-      "q": "In the page-35 P&ID symbols, what does the shaded manual-valve symbol indicate?",
+      "q": "In the P&ID symbols, what does the shaded manual-valve symbol indicate?",
       "options": [
         "The manual valve is always open",
         "The valve is controlled by a PID algorithm",
@@ -2030,7 +2030,7 @@
         "The manual valve is always closed"
       ],
       "answer": "The manual valve is always closed",
-      "explanation": "The source legend identifies the shaded manual-valve symbol as closed.",
+      "explanation": "Legend identifies the shaded manual-valve symbol as closed.",
       "sourcePage": [
         35
       ],
@@ -2039,7 +2039,7 @@
     },
     {
       "id": 126,
-      "q": "In the page-35 P&ID symbols, what does the unshaded manual-valve symbol indicate?",
+      "q": "In the P&ID symbols, what does the unshaded manual-valve symbol indicate?",
       "options": [
         "The valve is a pressure transmitter",
         "The valve is an electronic controller",
@@ -2047,7 +2047,7 @@
         "The manual valve is always closed"
       ],
       "answer": "The manual valve is always open",
-      "explanation": "The source legend identifies the unshaded manual-valve symbol as open.",
+      "explanation": "Legend identifies the unshaded manual-valve symbol as open.",
       "sourcePage": [
         35
       ],
@@ -2056,7 +2056,7 @@
     },
     {
       "id": 127,
-      "q": "Which group contains the final control elements illustrated on page 35?",
+      "q": "Which group contains the final control elements illustrated on?",
       "options": [
         "Summing point, takeoff point, and transfer block",
         "Control valve, manual valve, and solenoid valve",
@@ -2064,7 +2064,7 @@
         "PLC processor, power supply, and I/O rack"
       ],
       "answer": "Control valve, manual valve, and solenoid valve",
-      "explanation": "The page-35 symbol set illustrates control, manual, and solenoid valves.",
+      "explanation": "The symbol set illustrates control, manual, and solenoid valves.",
       "sourcePage": [
         35
       ],
@@ -2073,7 +2073,7 @@
     },
     {
       "id": 128,
-      "q": "In the process-control loop on page 40, which component converts the controller output into the signal form required by the final control element?",
+      "q": "In the process-control loop on, which component converts the controller output into the signal form required by the final control element?",
       "options": [
         "The transducer",
         "The process sensor",
@@ -2090,7 +2090,7 @@
     },
     {
       "id": 129,
-      "q": "Which controller types are identified in the process-control loop diagram on page 40?",
+      "q": "Which controller types are identified in the process-control loop diagram on?",
       "options": [
         "Open-loop and closed-loop controllers",
         "Pneumatic and hydraulic controllers",
@@ -2098,7 +2098,7 @@
         "PID and fuzzy-logic controllers"
       ],
       "answer": "PID and fuzzy-logic controllers",
-      "explanation": "The source lists PID and fuzzy logic as controller examples.",
+      "explanation": "Relevant examples include PID and fuzzy logic as controller examples.",
       "sourcePage": [
         40
       ],
@@ -2107,7 +2107,7 @@
     },
     {
       "id": 130,
-      "q": "Which conversion does the I/P transducer on page 39 perform?",
+      "q": "Which conversion does the I/P transducer on perform?",
       "options": [
         "Digital data to analog voltage",
         "Analog voltage to digital data",
@@ -2124,7 +2124,7 @@
     },
     {
       "id": 131,
-      "q": "Which conversion does the D/A transducer on page 39 perform?",
+      "q": "Which conversion does the D/A transducer on perform?",
       "options": [
         "Pneumatic pressure to electrical current",
         "Digital signal to analog signal",
@@ -2141,7 +2141,7 @@
     },
     {
       "id": 132,
-      "q": "Which conversion does the P/I transducer on page 39 perform?",
+      "q": "Which conversion does the P/I transducer on perform?",
       "options": [
         "Pneumatic pressure to electrical current",
         "Electrical current to pneumatic pressure",
@@ -2158,7 +2158,7 @@
     },
     {
       "id": 133,
-      "q": "The worked example on page 45 applies the Laplace transform to which time-domain input?",
+      "q": "The worked example on applies the Laplace transform to which time-domain input?",
       "options": [
         "A unit impulse, δ(t)",
         "A ramp input, f(t) = t",
@@ -2166,7 +2166,7 @@
         "A constant unit input, f(t) = 1"
       ],
       "answer": "A constant unit input, f(t) = 1",
-      "explanation": "The source example begins with the constant input 1. The slide's printed final sign is inconsistent, so this item tests the input rather than repeating that result.",
+      "explanation": "The worked transform begins with a constant input of 1. This item tests the input because the printed final sign in that worked solution is inconsistent.",
       "sourcePage": [
         45
       ],
@@ -2183,7 +2183,7 @@
         "The steam leaving the heat exchanger"
       ],
       "answer": "The steam supplied to the heat exchanger",
-      "explanation": "The source example regulates outlet-fluid temperature by manipulating the steam entering the exchanger.",
+      "explanation": "Outlet-fluid temperature is regulated by manipulating the steam entering the heat exchanger.",
       "sourcePage": [
         29,
         30,

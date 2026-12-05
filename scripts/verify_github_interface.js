@@ -57,9 +57,9 @@ async function closeSidebar(page) {
   await page.waitForTimeout(250);
 }
 
-async function createPage(viewport, theme = "light", activityTypes = [], selectedTopicId = topicId, randomSeed = null) {
+async function createPage(viewport, theme = "light", activityTypes = [], selectedTopicId = topicId, randomSeed = null, selectedBankId = mcqBankId) {
   const context = await browser.newContext({
-    viewport: viewport.isMobile ? { width: 390, height: 844 } : { width: 1440, height: 960 },
+    viewport: { width: viewport.width || (viewport.isMobile ? 390 : 1440), height: viewport.isMobile ? 844 : 960 },
     ...(viewport.isMobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {})
   });
   const page = await context.newPage();
@@ -78,7 +78,7 @@ async function createPage(viewport, theme = "light", activityTypes = [], selecte
         return state / 4294967296;
       };
     }
-  }, { topic: selectedTopicId, bank: mcqBankId, themeMode: theme, activityTypes, randomSeed });
+  }, { topic: selectedTopicId, bank: selectedBankId, themeMode: theme, activityTypes, randomSeed });
   await page.goto(url, { waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
   await openSidebar(page);
@@ -265,6 +265,123 @@ async function capture(viewport, scenario, theme = "light") {
   }
 }
 
+
+
+
+async function verifyControlEngineeringDiagramPresentation(viewport) {
+  const { context, page, errors } = await createPage(
+    viewport, "light", ["mcq"], topicId, 0x308f1a1, "mcq_control_engineering_block_diagrams_01"
+  );
+  try {
+    await closeSidebar(page);
+    await page.evaluate(async () => {
+      const bank = await fetch("/src/mcq/control_engineering/block_diagrams/set.json").then(response => {
+        if (!response.ok) throw new Error("Could not load the Control Engineering block-diagram bank");
+        return response.json();
+      });
+      const question = bank.questions.find(item => item.diagramId === "activity-5-block-diagram");
+      if (!question) throw new Error("Activity 5 diagram question is missing");
+      const entry = bank.source.diagramPages.find(item => item.id === question.diagramId);
+      const model = await fetch(`/src/mcq/control_engineering/block_diagrams/${entry.model}`).then(response => {
+        if (!response.ok) throw new Error("Could not load the recursive block-diagram model");
+        return response.json();
+      });
+      const mediaModuleUrl = new URL("/src/ui/mcq_question_media.js", window.location.origin);
+      const { renderMcqQuestionMedia } = await import(mediaModuleUrl.href);
+      const previousStage = document.getElementById("mcq-stage");
+      if (previousStage) previousStage.id = "mcq-stage-original";
+      const harness = document.createElement("main");
+      harness.id = "mcq-diagram-surface-visual";
+      harness.style.cssText = "display:grid;gap:1rem;margin:1rem 0;padding:1rem;width:100%;max-width:none";
+      const sizingStage = document.createElement("div");
+      sizingStage.id = "mcq-stage";
+      sizingStage.style.cssText = "display:block;width:100%;height:0;visibility:hidden";
+      harness.appendChild(sizingStage);
+      document.body.appendChild(harness);
+      for (const [surface, className] of [
+        ["study", "mcq-instant-card"],
+        ["exam", "mcq-exam-list"],
+        ["summary", "mcq-summary-card"]
+      ]) {
+        const section = document.createElement("section");
+        section.id = `mcq-diagram-surface-${surface}`;
+        section.className = className;
+        harness.appendChild(section);
+        sizingStage.style.width = `${section.clientWidth}px`;
+        const heading = document.createElement("h2");
+        heading.textContent = surface === "summary" ? "Graded Summary Review" : `${surface[0].toUpperCase()}${surface.slice(1)} Review`;
+        const prompt = document.createElement("div");
+        prompt.className = "mcq-question-text";
+        prompt.textContent = question.q;
+        const media = renderMcqQuestionMedia({
+          diagram: model,
+          diagramId: question.diagramId,
+          diagramAlt: question.diagramAlt,
+          item: { id: question.id }
+        }, document);
+        section.append(heading, prompt, media);
+      }
+    });
+
+    const surfaces = ["study", "exam", "summary"];
+    for (const surface of surfaces) {
+      const root = page.locator(`#mcq-diagram-surface-${surface}`);
+      const toggle = root.locator(".mcq-diagram-toggle");
+      const figure = root.locator("figure.mcq-spatial-diagram");
+      await toggle.waitFor({ state: "visible" });
+      const compactHeight = await figure.evaluate(node => node.getBoundingClientRect().height);
+      const labelSizing = await figure.locator("svg").evaluate(svg => {
+        const box = svg.getBoundingClientRect();
+        const viewBox = svg.viewBox.baseVal;
+        const labels = [...svg.querySelectorAll("text")];
+        const renderedSizes = labels.map(label => {
+          const declaredSize = Number.parseFloat(label.getAttribute("font-size") || getComputedStyle(label).fontSize);
+          return declaredSize * box.width / viewBox.width;
+        });
+        return {
+          svgWidth: box.width,
+          viewBoxWidth: viewBox.width,
+          labelCount: labels.length,
+          renderedSizes
+        };
+      });
+      if (!labelSizing.labelCount || labelSizing.renderedSizes.some(size =>
+        !Number.isFinite(size) || size < 14 || size > 18
+      )) {
+        throw new Error(`${surface}: diagram labels do not match the 16px MCQ body-text scale (${JSON.stringify(labelSizing)})`);
+      }
+      if (viewport.isMobile) await toggle.tap();
+      else {
+        await toggle.focus();
+        await page.keyboard.press("Enter");
+      }
+      await page.waitForFunction(
+        element => element?.getAttribute("aria-expanded") === "true",
+        await toggle.elementHandle()
+      );
+      const expandedHeight = await figure.evaluate(node => node.getBoundingClientRect().height);
+      if (expandedHeight < compactHeight || await toggle.getAttribute("aria-controls") !== await figure.getAttribute("id")) {
+        throw new Error(`${surface}: diagram expansion or accessible control relationship failed`);
+      }
+      await page.screenshot({
+        path: `github-interface-artifacts/mcq-diagram-${surface}-${viewport.name}.png`,
+        fullPage: true
+      });
+      await toggle.click();
+      if (await toggle.getAttribute("aria-expanded") !== "false") {
+        throw new Error(`${surface}: diagram did not collapse`);
+      }
+    }
+    const overflow = await page.evaluate(() =>
+      document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    if (overflow) throw new Error(`${viewport.name}: expandable Control Engineering diagrams cause horizontal page overflow`);
+    if (errors.length) throw new Error(`Control Engineering diagram page errors: ${errors.join("\\n")}`);
+    console.log(JSON.stringify({ check: "control-engineering-expandable-diagrams", viewport: viewport.name, surfaces }));
+  } finally {
+    await context.close();
+  }
+}
 
 async function verifyPrincipleApplicationInstance(viewport) {
   const { context, page, errors } = await createPage(
@@ -458,13 +575,15 @@ try {
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   for (const viewport of [
     { name: "desktop", isMobile: false },
-    { name: "mobile", isMobile: true }
+    { name: "mobile", isMobile: true },
+    { name: "narrow-mobile", isMobile: true, width: 320 }
   ]) {
     for (const scenario of ["sidebar", "problem", "mcq", "equation-selection", "unit-conversion"]) {
       await capture(viewport, scenario, "light");
     }
     await capture(viewport, "problem", "dark");
     await verifyPrincipleApplicationInstance(viewport);
+    await verifyControlEngineeringDiagramPresentation(viewport);
   }
   console.log("GitHub Primer and Principle/Application/Instance desktop/mobile browser checks passed.");
 } finally {

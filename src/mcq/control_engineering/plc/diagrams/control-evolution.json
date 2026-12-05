@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "control-evolution",
   "title": "Control-system evolution",
-  "description": "The PLC slide shows development from manual control through hard-wired and electronic control to PLC control.",
+  "description": "Control technology progressed from manual operation through hard-wired and electronic control to programmable logic controllers.",
   "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
   "source": {
     "file": "control systems/Programmable_Logic_Control_PLC.pdf",

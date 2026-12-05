@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "laplace-unit-input",
   "title": "Laplace transform of a unit input",
-  "description": "The worked example begins with a constant unit input; the slide's final sign inconsistency is not repeated.",
+  "description": "The worked Laplace-transform example begins with a constant unit input. The displayed final sign is inconsistent, so the question focuses on the input.",
   "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
   "source": {
     "file": "control systems/8404686 - Introduction to Control Engineering.pdf",
