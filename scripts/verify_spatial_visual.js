@@ -642,6 +642,25 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           const figure=svg?.closest("figure");
           if(!svg||!figure)return {available:false};
           const targets=[...svg.querySelectorAll(".spatial-cycle-compression, .spatial-cycle-expansion, .spatial-cycle-heat, .spatial-cycle-rejection, .spatial-cycle-direction, .spatial-cycle-axis")];
+          const originalClones=targets.map(element=>element.cloneNode(true));
+          const originalCompression=targets.find(element=>element.getAttribute("data-spatial-node")==="compression-curve");
+          const originalXaxis=targets.find(element=>element.getAttribute("data-spatial-node")==="x-axis");
+          const applyDiagnosticPaint=element=>{
+            element.removeAttribute("class");
+            element.removeAttribute("vector-effect");
+            element.removeAttribute("marker-start");
+            element.removeAttribute("marker-mid");
+            element.removeAttribute("marker-end");
+            element.style.setProperty("stroke","#d000ff","important");
+            element.style.setProperty("stroke-width","0.025","important");
+            element.style.setProperty("stroke-dasharray","none","important");
+            element.style.setProperty("stroke-opacity","1","important");
+            element.style.setProperty("opacity","1","important");
+            element.style.setProperty("visibility","visible","important");
+            element.style.setProperty("display","inline","important");
+            element.style.setProperty("fill","none","important");
+            return element;
+          };
           for(const element of targets){
             element.removeAttribute("class");
             element.removeAttribute("vector-effect");
@@ -672,17 +691,42 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           probeRect.setAttribute("fill","#00d4ff");
           probeRect.setAttribute("data-diagnostic-probe","rect");
           svg.append(probePath,probeRect);
+
+          const clones=originalClones.map((clone,index)=>{
+            applyDiagnosticPaint(clone);
+            clone.setAttribute("data-diagnostic-clone",String(index));
+            return clone;
+          });
+          const points=(originalCompression?.getAttribute("points")||"").trim();
+          const pairs=points.split(/\\s+/).filter(Boolean).map(pair=>pair.split(",").map(Number));
+          const freshPolyline=document.createElementNS(ns,"polyline");
+          freshPolyline.setAttribute("points",points);
+          freshPolyline.setAttribute("data-diagnostic-probe","fresh-polyline");
+          applyDiagnosticPaint(freshPolyline);
+          const freshPath=document.createElementNS(ns,"path");
+          freshPath.setAttribute("d",pairs.map((pair,index)=>`${index?"L":"M"} ${pair[0]} ${pair[1]}`).join(" "));
+          freshPath.setAttribute("data-diagnostic-probe","fresh-path-from-compression");
+          applyDiagnosticPaint(freshPath);
+          const freshLine=document.createElementNS(ns,"line");
+          for(const name of ["x1","y1","x2","y2"])freshLine.setAttribute(name,originalXaxis?.getAttribute(name)||"0");
+          freshLine.setAttribute("data-diagnostic-probe","fresh-axis-line");
+          applyDiagnosticPaint(freshLine);
+          svg.append(...clones,freshPolyline,freshPath,freshLine);
           return {
-            available:true,targetCount:targets.length,
+            available:true,targetCount:targets.length,cloneCount:clones.length,
             path:probePath.outerHTML,rect:probeRect.outerHTML,
+            freshPolyline:freshPolyline.outerHTML,freshPath:freshPath.outerHTML,freshLine:freshLine.outerHTML,
             viewBox:svg.getAttribute("viewBox"),
             computedPathStroke:getComputedStyle(probePath).stroke,
-            computedOriginalStrokes:targets.slice(0,2).map(element=>getComputedStyle(element).stroke)
+            computedOriginalStrokes:targets.slice(0,2).map(element=>getComputedStyle(element).stroke),
+            computedCloneStrokes:clones.slice(0,2).map(element=>getComputedStyle(element).stroke)
           };
         });
         console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,paintProbe:probe}));
         await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-paint-probe.png`});
         await diagram.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-diagram-paint-probe.png`});
+        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-clone-probe.png`});
+        await diagram.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-diagram-clone-probe.png`});
       }
       await diagram.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-diagram.png`});
       await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}.png`,fullPage:true});
