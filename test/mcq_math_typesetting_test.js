@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { normalizeMcqFractionStyle, typesetMcqMath } from "../src/ui/mcq_math_typesetting.js";
 
 test("inline and display MCQ fractions use full-height dfrac semantics", () => {
@@ -52,7 +53,7 @@ async function collectMcqBanks(directory) {
 }
 
 test("every learner-facing MCQ bank fraction is promoted to full-height style", async () => {
-  const root = new URL("../src/mcq/", import.meta.url).pathname;
+  const root = fileURLToPath(new URL("../src/mcq/", import.meta.url));
   const bankFiles = await collectMcqBanks(root);
   assert.ok(bankFiles.length > 0, "No MCQ bank source files were found");
   let questionCount = 0;
