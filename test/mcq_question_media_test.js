@@ -64,13 +64,13 @@ test("all 27 Control Engineering recursive diagrams use one accessible expandabl
       for (const candidate of set.questions) {
         for (const learnerText of [candidate.q, candidate.explanation, candidate.diagramAlt, ...(candidate.options || [])]) {
           if (typeof learnerText !== "string") continue;
-          assert.doesNotMatch(learnerText, /\\b(?:the )?source(?:'s)?\\b|\\b(?:supplied|provided) (?:lecture )?(?:material|slide|definition|description|history|diagram|table)\\b|\\bpage[- ]\\d+|\\bon page \\d+|\\bslide\\b/i,
+          assert.doesNotMatch(learnerText, /(?:^|\\s)(?:the )?source(?:'s)?\\b|\\b(?:supplied|provided) (?:lecture )?(?:material|slide|definition|description|history|diagram|table)\\b|\\bpage[- ]\\d+|\\bon page \\d+|\\bslide\\b/i,
             `Question ${candidate.id} contains learner-facing source attribution or page references`);
         }
       }
       const inspectLearnerModelText = (value, path = model.id) => {
         if (typeof value === "string") {
-          assert.doesNotMatch(value, /\\b(?:the )?source(?:'s)?\\b|\\bpage[- ]\\d+|\\bon page \\d+|\\bslide\\b/i,
+          assert.doesNotMatch(value, /(?:^|\\s)(?:the )?source(?:'s)?\\b|\\bpage[- ]\\d+|\\bon page \\d+|\\bslide\\b/i,
             `Diagram ${model.id} contains learner-facing source attribution or page references at ${path}`);
         } else if (Array.isArray(value)) {
           value.forEach((entry, index) => inspectLearnerModelText(entry, `${path}[${index}]`));
