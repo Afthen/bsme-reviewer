@@ -78,6 +78,37 @@ test("Pages assembly keeps main at root and places dev under an isolated preview
   assert.equal(metadata.storageNamespace, PREVIEW_STORAGE_NAMESPACE);
 });
 
+test("Pages assembly publishes production from main alone when dev is absent", async t => {
+  const { main, output } = await fixture(t);
+  const mainSha = "15b12bafe5534c125e4511f0c4874a734aedb550";
+  const result = await assemblePagesPreview({
+    mainSource: main,
+    outputDir: output,
+    mainSha
+  });
+
+  assert.equal(result.productionSha, mainSha);
+  assert.equal(result.developmentSha, null);
+  assert.equal(result.previewDir, null);
+  assert.equal(result.previewUrlPath, null);
+  assert.equal(
+    await fs.readFile(path.join(output, "index.html"), "utf8"),
+    await fs.readFile(path.join(main, "index.html"), "utf8")
+  );
+  assert.equal(await fs.readFile(path.join(output, "app.js"), "utf8"), "window.build = 'production';");
+  assert.equal(await fs.readFile(path.join(output, ".nojekyll"), "utf8"), "");
+  await assert.rejects(fs.access(path.join(output, "previews", "dev")));
+  await assert.rejects(
+    assemblePagesPreview({
+      mainSource: main,
+      outputDir: output,
+      mainSha,
+      devSha: "bd9cb7738ab197509b7921ff6c7c79db30a6a100"
+    }),
+    /devSha cannot be provided without a development source/
+  );
+});
+
 test("preview storage shim partitions localStorage and IndexedDB without clearing production data", async () => {
   class MemoryStorage {
     values = new Map();
