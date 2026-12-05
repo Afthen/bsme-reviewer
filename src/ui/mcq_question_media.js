@@ -16,10 +16,9 @@ export function renderMcqQuestionMedia(item, documentRef = globalThis.document) 
     const view = createControlEngineeringDiagramView(item.diagram, {
       description: item.diagramAlt
     });
-    const figure = renderSpatialSvg(view, {
+    const figure = renderSpatialSvg({ ...view, labelFontSizeRatio: 0.028 }, {
       document: documentRef,
-      className: "spatial-svg-figure mcq-spatial-diagram",
-      labelFontSizeRatio: 0.028
+      className: "spatial-svg-figure mcq-spatial-diagram"
     });
     figure.dataset.diagramId = item.diagramId || item.diagram.id;
     if (item.item?.id !== undefined) figure.dataset.questionId = String(item.item.id);
