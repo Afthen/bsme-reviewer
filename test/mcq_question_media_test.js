@@ -60,6 +60,19 @@ test("all 27 Control Engineering recursive diagrams use one accessible expandabl
     const set = JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), "utf8"));
     for (const entry of set.source.diagramPages) {
       const model = JSON.parse(await readFile(new URL(`../src/mcq/control_engineering/${bank}/${entry.model}`, import.meta.url), "utf8"));
+      const inspectDiagramMath = (value, path = model.id) => {
+        if (typeof value === "string") {
+          assert.doesNotMatch(value, /\\(?:frac|dfrac|tfrac|cfrac)\b|\\\[|\\\(|\$/,
+            "Diagram " + model.id + " contains math that the plain SVG text renderer cannot typeset at " + path);
+        } else if (Array.isArray(value)) {
+          value.forEach((entry, index) => inspectDiagramMath(entry, path + "[" + index + "]"));
+        } else if (value && typeof value === "object") {
+          for (const [key, entry] of Object.entries(value)) {
+            if (key !== "source") inspectDiagramMath(entry, path + "." + key);
+          }
+        }
+      };
+      inspectDiagramMath({ title: model.title, description: model.description, caption: model.caption, composition: model.composition });
       const question = set.questions.find(item => item.diagramId === model.id);
       assert.ok(question, `No question references ${model.id}`);
       for (const candidate of set.questions) {
