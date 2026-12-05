@@ -2,17 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { withSeededRandom } from "./matrix_helpers.js";
 import { createSpatialModel, validateSpatialModel, getSpatialBounds, projectSpatialModel, solveSpatialModel } from "../src/core/spatial_model.js";
-import { createShaftBearingSpanSpatialView } from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
+import { createShaftBearingSpanSpatialModel } from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
 import { createShaftRigidityDeflectionSystem } from "../src/topics/machine_design/shafting/rigidity_deflection/system.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
-import { createBevelGearSpatialView } from "../src/topics/machine_design/bevel_gears/diagram.js";
+import { createBevelGearSpatialModel } from "../src/topics/machine_design/bevel_gears/diagram.js";
 import { createBevelGearSystem } from "../src/topics/machine_design/bevel_gears/system.js";
 import { createBoilerProcessSpatialModel } from "../src/topics/powerplant_design/steam_power_plants/boiler/diagram.js";
 import { createBoilerSystem } from "../src/topics/powerplant_design/steam_power_plants/boiler/system.js";
 import { createBraytonPlantSpatialModel } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/diagram.js";
 import { createIdealBraytonSystem } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/system.js";
-import { createDieselCycleTvSpatialView } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.js";
+import { createDieselCycleTvSpatialModel } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.js";
 import { createDieselCycleSystem } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.js";
 import { createOpenFeedwaterSpatialModel } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/diagram.js";
 import { createOpenFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
@@ -57,23 +57,22 @@ test("world-to-screen projection preserves the same scale on both planar axes",(
   assert.ok(Math.abs(sx-sy)<1e-12, "projection must not distort physical aspect ratio");
   assert.deepEqual(getSpatialBounds(model),{minX:0,minY:0,maxX:100,maxY:50,width:100,height:50});
 });
-test("shaft-span recursive physical view preserves L=a+b in SI and US display systems",()=>{
+test("shaft-span diagram preserves L=a+b in SI and US display systems",()=>{
   for(const mode of ["SI","US"]){
     const system=createShaftRigidityDeflectionSystem({sys:mode});
-    const view=createShaftBearingSpanSpatialView(system);
-    const nodes=new Map(view.projection.nodes.map(node=>[node.id,node]));
+    const model=createShaftBearingSpanSpatialModel(system);
+    const points=new Map(model.entities.filter(e=>e.type==="point").map(p=>[p.id,p]));
     const toMm=(key)=>convertUnitValue(system[key],system._u[key],"mm",DIMENSIONS.LENGTH);
-    assert.ok(Math.abs(nodes.get("shaft").geometry.to.x-toMm("L"))<1e-7);
-    assert.ok(Math.abs(nodes.get("load").geometry.from.x-toMm("a"))<1e-7);
+    assert.ok(Math.abs(points.get("load-point").x-toMm("a"))<1e-7);
+    assert.ok(Math.abs(points.get("bearing-b").x-toMm("L"))<1e-7);
     assert.ok(Math.abs(toMm("a")+toMm("b")-toMm("L"))<1e-7);
-    assert.equal(view.layout.strategy.id,"spatial.physical.preserve-geometry");
-    assert.deepEqual(view.projection.annotations.filter(item=>item.kind==="dimension").map(item=>item.label).sort(),["L","a","b"]);
-    assert.ok(view.composition.definitions.some(definition=>definition.id==="definition-support-a"));
+    assert.equal(model.constraints.length,7);
+    assert.equal(model.entities.find(entity=>entity.id==="label-P").text,Number.isFinite(system.F_v)?"F_v":Number.isFinite(system.F)?"F":"P");
   }
 });
-test("shaft-span recursive physical view rejects a geometrically inconsistent state",()=>{
+test("shaft-span diagram rejects a geometrically inconsistent state",()=>{
   const system=createShaftRigidityDeflectionSystem({sys:"SI"});
-  assert.throws(()=>createShaftBearingSpanSpatialView({...system,b:system.b+10}),/L = a \+ b/);
+  assert.throws(()=>createShaftBearingSpanSpatialModel({...system,b:system.b+10}),/L = a \+ b/);
 });
 
 test("constraint propagation solves explicitly determined 2D coordinates without guessing",()=>{
@@ -138,36 +137,44 @@ test("randomized spur-gear pitch geometry remains tangent and dimensionally cohe
   }
 });
 
-test("straight bevel-gear recursive physical view preserves both pitch cones and their shared rolling generator in SI and US",()=>{
+test("straight bevel-gear axial section independently preserves both pitch cones and their shared rolling generator in SI and US",()=>{
   for(const mode of ["SI","US"])for(const seed of [1,2,7,42,2026]){
     const system=withSeededRandom(seed,()=>createBevelGearSystem({sys:mode}));
-    const view=createBevelGearSpatialView(system);
-    const nodes=new Map(view.projection.nodes.map(node=>[node.id,node]));
+    const model=createBevelGearSpatialModel(system);
+    const points=new Map(model.entities.filter(entity=>entity.type==="point").map(point=>[point.id,point]));
     const lengthMm=key=>convertUnitValue(system[key],system._u[key],"mm",DIMENSIONS.LENGTH);
     const D1=lengthMm("D_P1"),D2=lengthMm("D_P2"),R=lengthMm("R"),b=lengthMm("b");
     const delta1=system.delta1*Math.PI/180,delta2=system.delta2*Math.PI/180;
     const referenceR1=D1/(2*Math.sin(delta1)),referenceR2=D2/(2*Math.sin(delta2));
+    const inner=R-b;
     const near=(actual,expected,message)=>assert.ok(Math.abs(actual-expected)<1e-7,message+" (actual "+actual+", expected "+expected+")");
     near(R,referenceR1,"cone distance from pinion pitch diameter");
     near(R,referenceR2,"cone distance from gear pitch diameter");
     near(delta1+delta2,Math.PI/2,"right-angle shaft pitch-cone angle sum");
     assert.ok(b<=R/3+1e-7,"face width remains within the documented R/3 bound");
-    const pinion=nodes.get("pinion-cone").geometry.points;
-    const gear=nodes.get("gear-cone").geometry.points;
-    const face=nodes.get("face-width").geometry;
-    near(pinion[2].x,R*Math.cos(delta1),"outer pinion-generator x");
-    near(pinion[2].y,R*Math.sin(delta1),"outer pinion-generator y");
-    near(gear[2].x,R*Math.sin(delta2),"outer gear-generator x");
-    near(gear[2].y,R*Math.cos(delta2),"outer gear-generator y");
-    near(pinion[3].x,(R-b)*Math.cos(delta1),"inner pinion-generator x");
-    near(pinion[3].y,(R-b)*Math.sin(delta1),"inner pinion-generator y");
-    near(gear[3].x,(R-b)*Math.sin(delta2),"inner gear-generator x");
-    near(gear[3].y,(R-b)*Math.cos(delta2),"inner gear-generator y");
-    near(Math.hypot(pinion[2].x-gear[2].x,pinion[2].y-gear[2].y),0,"common outer rolling-generator endpoint");
-    near(Math.hypot(pinion[3].x-gear[3].x,pinion[3].y-gear[3].y),0,"common inner rolling-generator endpoint");
-    near(Math.hypot(face.to.x-face.from.x,face.to.y-face.from.y),b,"physical face width");
-    assert.equal(view.layout.strategy.id,"spatial.physical.preserve-geometry");
-    assert.equal(view.projection.nodes.filter(node=>node.geometry.kind==="polygon").length,2);
+    near(points.get("outer-pitch").x,R*Math.cos(delta1),"outer pinion-generator x");
+    near(points.get("outer-pitch").y,R*Math.sin(delta1),"outer pinion-generator y");
+    near(points.get("outer-gear-check").x,R*Math.sin(delta2),"outer gear-generator x");
+    near(points.get("outer-gear-check").y,R*Math.cos(delta2),"outer gear-generator y");
+    near(points.get("inner-pitch").x,inner*Math.cos(delta1),"inner pinion-generator x");
+    near(points.get("inner-pitch").y,inner*Math.sin(delta1),"inner pinion-generator y");
+    near(points.get("inner-gear-check").x,inner*Math.sin(delta2),"inner gear-generator x");
+    near(points.get("inner-gear-check").y,inner*Math.cos(delta2),"inner gear-generator y");
+    const outerPinion=points.get("outer-pitch"),outerGear=points.get("outer-gear-check");
+    const innerPinion=points.get("inner-pitch"),innerGear=points.get("inner-gear-check");
+    near(Math.hypot(outerPinion.x,outerPinion.y),R,"outer pinion cone generator length");
+    near(Math.hypot(outerGear.x,outerGear.y),R,"outer gear cone generator length");
+    near(Math.hypot(outerPinion.x-outerGear.x,outerPinion.y-outerGear.y),0,"common outer rolling-generator endpoint");
+    near(Math.hypot(innerPinion.x-innerGear.x,innerPinion.y-innerGear.y),0,"common inner rolling-generator endpoint");
+    near(Math.hypot(outerPinion.x-innerPinion.x,outerPinion.y-innerPinion.y),b,"physical face width");
+    const pinionAxis=points.get("pinion-axis-end"),gearAxis=points.get("gear-axis-end");
+    near(pinionAxis.y,0,"pinion shaft centerline is horizontal");
+    near(gearAxis.x,0,"gear shaft centerline is vertical");
+    near(pinionAxis.x*gearAxis.x+pinionAxis.y*gearAxis.y,0,"perpendicular shaft centerline dot product");
+    assert.ok(model.constraints.some(c=>c.type==="coincident"&&c.a==="outer-pitch"&&c.b==="outer-gear-check"));
+    assert.ok(model.constraints.some(c=>c.type==="coincident"&&c.a==="inner-pitch"&&c.b==="inner-gear-check"));
+    assert.ok(model.constraints.some(c=>c.type==="perpendicular"&&c.a==="apex"&&c.b==="pinion-axis-end"&&c.c==="apex"&&c.d==="gear-axis-end"));
+    assert.equal(model.constraints.length,8);
   }
 });
 
@@ -374,12 +381,11 @@ test("translation, reflection, and uniform scaling preserve independent distance
 test("mixed-unit shaft geometry normalizes each dimension independently",()=>{
   const base=createShaftRigidityDeflectionSystem({sys:"SI"});
   const system={...base,L:1,a:1,b:8.56,_u:{...base._u,L:"m",a:"yd",b:"cm"}};
-  const view=createShaftBearingSpanSpatialView(system);
-  const nodes=new Map(view.projection.nodes.map(node=>[node.id,node]));
-  assert.ok(Math.abs(nodes.get("load").geometry.from.x-914.4)<1e-8);
-  assert.ok(Math.abs(nodes.get("shaft").geometry.to.x-1000)<1e-8);
+  const model=createShaftBearingSpanSpatialModel(system);
+  const points=new Map(model.entities.filter(e=>e.type==="point").map(p=>[p.id,p]));
+  assert.ok(Math.abs(points.get("load-point").x-914.4)<1e-8);
+  assert.ok(Math.abs(points.get("bearing-b").x-1000)<1e-8);
 });
-
 test("near-tangent and coincident circles remain numerically stable",()=>{
   const base={id:"circle-pairs",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
     {id:"a",type:"point",x:0,y:0},{id:"b",type:"point",x:2+1e-8,y:0},
@@ -489,50 +495,41 @@ test("Brayton plant schematic preserves compressor, combustor, turbine, and shaf
   assert.ok(projectSpatialModel(model, { width: 720, height: 360 }).scale > 0);
 });
 
-test("Diesel-cycle T-v recursive state plot follows the generated cycle state and process constraints", () => {
+test("Diesel-cycle T-v diagram follows the generated cycle state and process constraints", () => {
   for (const sys of ["SI", "US"]) {
     const system = createDieselCycleSystem({ sys });
-    const view = createDieselCycleTvSpatialView(system);
-    assert.equal(view.projection.id, "diesel-cycle-tv-diagram-projection");
-    assert.equal(view.projection.frame.unit, "normalized-T-v-plot");
-    assert.equal(view.projection.representation.semanticClass, "state-plot");
-    assert.equal(view.layout.strategy.id, "spatial.state-plot.preserve-declared-geometry");
-    const nodes = new Map(view.projection.nodes.map(node => [node.id, node]));
-    const compression = nodes.get("compression-curve").geometry.points;
-    const expansion = nodes.get("expansion-curve").geometry.points;
-    const heatAddition = nodes.get("heat-addition").geometry;
-    const heatRejection = nodes.get("heat-rejection").geometry;
-    const temperature = key => convertUnitValue(system[key], system._u?.[key] || "K", "K", DIMENSIONS.TEMPERATURE);
-    const T1 = temperature("T_1"), T2 = temperature("T_2"), T3 = temperature("T_3"), T4 = temperature("T_4");
-    const temperatureScale = Math.max(T3, T4);
-    const expected = [
-      { point: compression[0], v: system.r_k, t: T1 },
-      { point: compression[10], v: 1, t: T2 },
-      { point: heatAddition.to, v: system.r_c, t: T3 },
-      { point: expansion[10], v: system.r_k, t: T4 }
+    const model = createDieselCycleTvSpatialModel(system);
+    assert.equal(validateSpatialModel(model), true);
+    assert.equal(model.id, "diesel-cycle-tv-diagram");
+    const point = id => model.entities.find(e => e.id === id);
+    const states = [
+      ["state-1", system.r_k, convertUnitValue(system.T_1, system._u.T_1, "K", DIMENSIONS.TEMPERATURE)],
+      ["state-2", 1, convertUnitValue(system.T_2, system._u.T_2, "K", DIMENSIONS.TEMPERATURE)],
+      ["state-3", system.r_c, convertUnitValue(system.T_3, system._u.T_3, "K", DIMENSIONS.TEMPERATURE)],
+      ["state-4", system.r_k, convertUnitValue(system.T_4, system._u.T_4, "K", DIMENSIONS.TEMPERATURE)]
     ];
-    assert.equal(compression.length, 11);
-    assert.equal(expansion.length, 11);
-    for (const state of expected) {
-      assert.ok(Math.abs(state.point.x - 1.16 * state.v / system.r_k) < 1e-8);
-      assert.ok(Math.abs(state.point.y - state.t / temperatureScale) < 1e-8);
+    const temperatureScale = Math.max(states[2][2], states[3][2]);
+    assert.equal(model.coordinateSystem.unit, "normalized-T-v-plot");
+    for (const [id, v, t] of states) {
+      const labelId = id === "state-1" ? "compression-0" :
+        id === "state-2" ? "compression-10" :
+        id === "state-3" ? "state-3" : "expansion-10";
+      const state = point(labelId);
+      assert.ok(Math.abs(state.x - 1.16 * v / system.r_k) < 1e-8);
+      assert.ok(Math.abs(state.y - t / temperatureScale) < 1e-8);
     }
-    assert.deepEqual(heatAddition.from, compression[10]);
-    assert.deepEqual(expansion[0], heatAddition.to);
-    assert.deepEqual(heatRejection.from, expansion[10]);
-    assert.deepEqual(heatRejection.to, compression[0]);
-    assert.equal(nodes.get("compression-curve").visualClass, "spatial-cycle-compression");
-    const root = view.composition.definitions.find(definition => definition.id === "diagram-root");
-    assert.equal(root.relationships.length, 4);
-    assert.deepEqual(root.relationships.map(item => item.data.state).sort(), ["1", "2", "3", "4"]);
-    assert.equal(view.projection.annotations.length, 6);
+    assert.equal(model.entities.filter(e => e.id.startsWith("compression-leg-")).length, 10);
+    assert.equal(model.entities.filter(e => e.id.startsWith("expansion-leg-")).length, 10);
+    assert.ok(model.entities.some(e => e.id === "heat-addition"));
+    assert.ok(model.entities.some(e => e.id === "heat-rejection"));
+    assert.ok(projectSpatialModel(model,{width:720,height:420}).scale>0);
   }
 });
 
-test("Diesel-cycle state plot fails closed on impossible ratios and state temperatures", () => {
+test("Diesel-cycle diagram fails closed on impossible ratios and state temperatures", () => {
   const valid = createDieselCycleSystem({ sys: "SI" });
-  assert.throws(() => createDieselCycleTvSpatialView({ ...valid, r_c: valid.r_k }), RangeError);
-  assert.throws(() => createDieselCycleTvSpatialView({ ...valid, T_2: valid.T_2 * 2 }), RangeError);
+  assert.throws(() => createDieselCycleTvSpatialModel({ ...valid, r_c: valid.r_k }), RangeError);
+  assert.throws(() => createDieselCycleTvSpatialModel({ ...valid, T_2: valid.T_2 * 2 }), RangeError);
 });
 
 test("open feedwater-heater schematic has two inlets and one mixed outlet in SI and US", () => {
