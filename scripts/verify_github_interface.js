@@ -273,10 +273,16 @@ async function verifyPrincipleApplicationInstance(viewport) {
   try {
     await closeSidebar(page);
     const setup = await page.evaluate(async () => {
-      const { idealBraytonTopic } = await import(
-        "./src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js"
-      );
-      const { renderProblemView } = await import("./src/ui/problem_view.js");
+      const topicModuleUrl = new URL(
+        "/src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js",
+        window.location.origin
+      ).href;
+      const problemViewModuleUrl = new URL(
+        "/src/ui/problem_view.js",
+        window.location.origin
+      ).href;
+      const { idealBraytonTopic } = await import(topicModuleUrl);
+      const { renderProblemView } = await import(problemViewModuleUrl);
       const system = idealBraytonTopic.createSystem({ sys: "SI" });
       const relation = idealBraytonTopic.equations.find(
         equation => equation.id === "eq_brayton_ideal_wnet"
