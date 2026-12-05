@@ -546,6 +546,10 @@ try{
         const circleData=physicalCircles.map(circle=>({x:Number(circle.getAttribute("cx")),y:Number(circle.getAttribute("cy")),r:Number(circle.getAttribute("r"))}));
         const pitchTangent=circleData.length===2&&Math.abs(Math.hypot(circleData[1].x-circleData[0].x,circleData[1].y-circleData[0].y)-(circleData[0].r+circleData[1].r))<1e-6;
         const concentricCircles=circleData.length===2&&Math.abs(circleData[1].x-circleData[0].x)<1e-6&&Math.abs(circleData[1].y-circleData[0].y)<1e-6&&circleData[0].r<circleData[1].r;
+        const cycleCurves=[...figure.querySelectorAll("polyline.spatial-svg-polyline.spatial-cycle-compression, polyline.spatial-svg-polyline.spatial-cycle-expansion")];
+        const cycleArrows=[...figure.querySelectorAll("line.spatial-svg-arrow")];
+        const cycleAxes=[...figure.querySelectorAll("line.spatial-svg-arrow.spatial-cycle-axis")];
+        const cycleGeometryVisible=cycleCurves.length===2&&cycleCurves.every(curve=>{const b=curve.getBBox(),style=getComputedStyle(curve);return b.width>0&&b.height>0&&style.stroke!=="none"&&parseFloat(style.strokeWidth)>0&&curve.getAttribute("vector-effect")==="non-scaling-stroke";});
         const schematicNodes=figure.querySelectorAll("rect.spatial-svg-node").length;
         const schematicEdges=[...figure.querySelectorAll("polyline.spatial-svg-edge")];
         const accessible=svg?(()=>{const ids=(svg.getAttribute("aria-labelledby")||"").split(/\s+/);return ids.length===2&&ids.every(id=>document.getElementById(id));})():false;
@@ -553,6 +557,7 @@ try{
         return {
           renderer:isProjection?"projection-layout":"legacy-model",model,projection,diagnostics:Number(figure?.dataset.spatialDiagnostics||0),accessible,pitchTangent,physicalCircleCount:circleData.length,concentricCircles,
           schematicNodes,schematicEdges:schematicEdges.length,routedArrowheads:schematicEdges.filter(edge=>edge.hasAttribute("marker-end")).length,bevelPolygons,windFlowCount:windFlows.length,
+          cycleCurveCount:cycleCurves.length,cycleArrowCount:cycleArrows.length,cycleAxisCount:cycleAxes.length,cycleGeometryVisible,
           windFlowsHaveArrowheads:windFlows.length===3&&windFlows.every(line=>line.getAttribute("marker-end")?.startsWith("url(#")),
           windEquipmentLabelsClear,gridLabelClear,rotorDriveConnected:Boolean(rotorDrive),rotorDriveHorizontal:isHorizontal(rotorDrive),
           mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),electricalExportHorizontal:isHorizontal(electricalExport),
@@ -564,6 +569,7 @@ try{
       if(report.renderer!==scenario.viewKind)throw new Error(viewport.name+"/"+scenario.name+": unexpected spatial renderer "+report.renderer);
 if(scenario.viewKind==="projection-layout"&&report.projection!==scenario.viewId)throw new Error(viewport.name+"/"+scenario.name+": unexpected spatial projection "+report.projection);
 if(scenario.viewKind==="legacy-model"&&report.model!==scenario.viewId)throw new Error(viewport.name+"/"+scenario.name+": unexpected legacy spatial model "+report.model);
+if(scenario.name==="diesel-cycle"&&(!report.cycleGeometryVisible||report.cycleArrowCount<6||report.cycleAxisCount!==2))throw new Error(viewport.name+"/diesel-cycle: T-v curves, process arrows, or axes are not visibly rendered "+JSON.stringify(report));
 if(scenario.name==="spur-gears"&&(report.physicalCircleCount!==2||!report.pitchTangent))throw new Error(viewport.name+"/spur-gears: physical pitch circles are not tangent "+JSON.stringify(report));
 if(scenario.name==="thick-cylinder"&&(report.physicalCircleCount!==2||!report.concentricCircles))throw new Error(viewport.name+"/thick-cylinder: radial boundaries are not concentric "+JSON.stringify(report));
 if((scenario.name==="open-feedwater"||scenario.name==="boiler"||scenario.name==="combustion")&&(report.schematicNodes!==4||report.schematicEdges!==3||report.routedArrowheads!==3))throw new Error(viewport.name+"/"+scenario.name+": process topology/routes are incomplete "+JSON.stringify(report));

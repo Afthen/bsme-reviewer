@@ -436,6 +436,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     polyline.setAttribute("fill", "none");
     polyline.setAttribute("stroke", "#57606a");
     polyline.setAttribute("stroke-width", "1.5");
+    polyline.setAttribute("vector-effect", "non-scaling-stroke");
     polyline.setAttribute("stroke-linejoin", "round");
     polyline.setAttribute("stroke-linecap", "round");
     polyline.setAttribute("class", "spatial-svg-edge");
@@ -453,6 +454,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       line.setAttribute("class", "spatial-svg-leader");
       line.setAttribute("stroke", "#6e7781");
       line.setAttribute("stroke-width", "0.4");
+      line.setAttribute("vector-effect", "non-scaling-stroke");
       line.setAttribute("fill", "none");
       line.setAttribute("data-leader-for", annotation.id);
       svg.append(line);
@@ -470,6 +472,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
         line.setAttribute("class", className);
         line.setAttribute("stroke", className === "spatial-svg-dimension" ? "#6e7781" : "#6e7781");
         line.setAttribute("stroke-width", className === "spatial-svg-dimension" ? "0.5" : "0.4");
+        line.setAttribute("vector-effect", "non-scaling-stroke");
         line.setAttribute("fill", "none");
         if (className === "spatial-svg-dimension") {
           line.setAttribute("marker-start", `url(#${prefix}-arrow)`);
@@ -525,6 +528,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       shape.setAttribute("stroke-linecap", "round");
       if (geometry.kind === "arrow") shape.setAttribute("marker-end", `url(#${prefix}-arrow)`);
     }
+    shape.setAttribute("vector-effect", "non-scaling-stroke");
     shape.setAttribute("data-spatial-node", node.id);
     svg.append(shape);
   }

@@ -330,4 +330,5 @@ test("renderer preserves validated semantic visual classes on generic state-plot
   const svg = renderSpatialSvg(input, { document: fakeDocument }).children[0];
   const curve = svg.querySelectorAll("polyline")[0];
   assert.ok(curve.getAttribute("class").split(" ").includes("spatial-cycle-compression"));
+  assert.equal(curve.getAttribute("vector-effect"), "non-scaling-stroke");
 });
