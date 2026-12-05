@@ -136,8 +136,6 @@ export function createSpatialSvgRenderPlan(input) {
       (!finite(labelFontSizeRatio) || labelFontSizeRatio < 0.005 || labelFontSizeRatio > 0.08)) {
     fail("invalid-label-font-size", "labelFontSizeRatio", "Label font-size ratio must be finite and between 0.005 and 0.08");
   }
-  const consistentLabelFontSize = labelFontSizeRatio === undefined ? null : span * labelFontSizeRatio;
-
   const margin = span * paddingRatio;
   const minX = normalized.minX - margin;
   const maxX = normalized.maxX + margin;
@@ -149,6 +147,9 @@ export function createSpatialSvgRenderPlan(input) {
     width: maxX - minX,
     height: maxY - minY
   };
+  // SVG scales uniformly to the available width; sizing from viewBox width
+  // keeps learner-facing text at a stable CSS-pixel size across diagram extents.
+  const consistentLabelFontSize = labelFontSizeRatio === undefined ? null : viewBox.width * labelFontSizeRatio;
   const toPoint = point => ({ x: point.x, y: svgY(point.y, yDirection) });
 
   const nodesById = new Map(projection.nodes.map(node => [node.id, node]));
