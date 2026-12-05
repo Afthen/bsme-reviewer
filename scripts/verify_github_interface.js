@@ -315,6 +315,26 @@ async function verifyPrincipleApplicationInstance(viewport) {
         idealBraytonTopic.equations,
         null
       );
+      const { buildSolutionDerivationLayers } = await import("./src/core/solution_derivation.js");
+      const { findLearnerAvailableDerivation, getLearnerVisibleEquationDerivation } =
+        await import("./src/core/learner_knowledge.js");
+      const knownVariables = new Set(givens);
+      const learnerDerivation = findLearnerAvailableDerivation({
+        step,
+        knownVariables,
+        relations: idealBraytonTopic.equations,
+        varsDb: idealBraytonTopic.varsDb,
+        system
+      });
+      const visibleGraph = getLearnerVisibleEquationDerivation(step, learnerDerivation);
+      const directLayers = buildSolutionDerivationLayers({
+        step: learnerDerivation || step,
+        derivation: visibleGraph,
+        equations: idealBraytonTopic.equations,
+        relations: idealBraytonTopic.equations,
+        system,
+        varsDb: idealBraytonTopic.varsDb
+      });
       // renderProblemView owns the real problem panel content; this isolated
       // browser harness activates that panel exactly as the application router does.
       document.querySelectorAll("main > .panel-view").forEach(view => view.classList.remove("active"));
@@ -324,12 +344,25 @@ async function verifyPrincipleApplicationInstance(viewport) {
       return {
         title: document.getElementById("p-title")?.textContent.trim() || "",
         stepCount: document.querySelectorAll("#p-solution-flow .solution-item").length,
-        relationId: relation.id
+        relationId: relation.id,
+        stepDerivation: Boolean(step.derivation),
+        derivationNodeIds: step.derivation?.nodes?.map(node => node.id) || [],
+        derivationEdges: step.derivation?.edges?.length || 0,
+        learnerDerivationId: learnerDerivation?.id || null,
+        visibleGraph: Boolean(visibleGraph),
+        directLayers: directLayers ? {
+          principleTex: directLayers.principleTex,
+          applicationFormula: directLayers.applicationFormula
+        } : null,
+        insertedLayers: document.querySelectorAll("#view-problem .solution-derivation-layers").length,
+        insertedMath: document.querySelectorAll("#view-problem .solution-math-display").length,
+        activeProblem: document.getElementById("view-problem")?.className
       };
     });
     if (setup.title !== "Ideal Brayton Cycle — Net Specific Work" || setup.stepCount !== 1) {
       throw new Error("Canonical Brayton problem did not mount in the application renderer: " + JSON.stringify(setup));
     }
+    console.log(JSON.stringify({ check: "principle-application-instance-fixture", viewport: viewport.name, setup, pageErrors: errors }));
     await page.waitForFunction(() => {
       const section = document.querySelector(".solution-derivation-layers");
       const rect = section?.getBoundingClientRect();
