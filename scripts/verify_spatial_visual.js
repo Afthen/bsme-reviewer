@@ -664,7 +664,23 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           };
         });
         await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-after-panel-animation.png`});
-        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,panelAnimationBeforeWait,panelAnimationAfterWait}));
+        const mountedRootProbe=await page.evaluate(()=>{
+          const original=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
+          if(!original)return {available:false};
+          const children=[...original.childNodes];
+          const replacement=original.cloneNode(false);
+          original.replaceWith(replacement);
+          children.forEach(child=>replacement.appendChild(child));
+          return {
+            available:true,
+            rootConnected:replacement.isConnected,
+            childCount:replacement.childNodes.length,
+            sameChildNodes:children.every((child,index)=>replacement.childNodes[index]===child),
+            viewBox:replacement.getAttribute("viewBox")
+          };
+        });
+        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-after-mounted-root-rebuild.png`});
+        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,panelAnimationBeforeWait,panelAnimationAfterWait,mountedRootProbe}));
         const exactCloneProbe=await page.evaluate(()=>{
           const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
           if(!svg)return {available:false};
