@@ -551,13 +551,27 @@ try{
         const cycleAxes=[...figure.querySelectorAll("line.spatial-svg-arrow.spatial-cycle-axis")];
         const cycleCurveStyles=cycleCurves.map(curve=>{const style=getComputedStyle(curve),box=curve.getBoundingClientRect(),bounds=curve.getBBox();return {stroke:style.stroke,strokeWidth:style.strokeWidth,strokeOpacity:style.strokeOpacity,opacity:style.opacity,visibility:style.visibility,display:style.display,fill:style.fill,vectorEffect:style.vectorEffect,points:curve.getAttribute("points"),bounds:{x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height},rect:{x:box.x,y:box.y,width:box.width,height:box.height}};});
         const figureBackground=getComputedStyle(figure).backgroundColor;
-        const cycleCurveDebug=cycleCurves.map(curve=>{
-          const total=curve.getTotalLength(),point=curve.getPointAtLength(total/2),matrix=curve.getScreenCTM();
-          const screen=svg.createSVGPoint();screen.x=point.x;screen.y=point.y;
-          const hit=matrix?document.elementFromPoint(matrix.a*screen.x+matrix.c*screen.y+matrix.e,matrix.b*screen.x+matrix.d*screen.y+matrix.f):null;
-          return {outerHTML:curve.outerHTML,hitTag:hit?.tagName||null,hitClass:hit?.getAttribute("class")||null,hitId:hit?.id||null,screenMatrix:matrix?{a:matrix.a,b:matrix.b,c:matrix.c,d:matrix.d,e:matrix.e,f:matrix.f}:null};
-        });
+        const cycleElements=[...cycleCurves,...figure.querySelectorAll("line.spatial-svg-line.spatial-cycle-heat, line.spatial-svg-line.spatial-cycle-rejection, line.spatial-svg-arrow.spatial-cycle-direction, line.spatial-svg-arrow.spatial-cycle-axis")];
+        const describeCycleElement=element=>{
+          const total=element.getTotalLength(),point=element.getPointAtLength(total/2),matrix=element.getScreenCTM();
+          const client=matrix?{x:matrix.a*point.x+matrix.c*point.y+matrix.e,y:matrix.b*point.x+matrix.d*point.y+matrix.f}:null;
+          const box=element.getBoundingClientRect(),bounds=element.getBBox(),style=getComputedStyle(element);
+          const stack=client?document.elementsFromPoint(client.x,client.y).slice(0,8).map(node=>{
+            const computed=getComputedStyle(node),rect=node.getBoundingClientRect();
+            return {tag:node.tagName,className:node.getAttribute("class"),id:node.id,zIndex:computed.zIndex,position:computed.position,pointerEvents:computed.pointerEvents,background:computed.backgroundColor,opacity:computed.opacity,visibility:computed.visibility,display:computed.display,rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}};
+          }):[];
+          return {outerHTML:element.outerHTML,className:element.getAttribute("class"),stroke:style.stroke,strokeWidth:style.strokeWidth,strokeOpacity:style.strokeOpacity,opacity:style.opacity,visibility:style.visibility,display:style.display,clipPath:style.clipPath,mask:style.mask,filter:style.filter,vectorEffect:style.vectorEffect,client,bounds:{x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height},rect:{x:box.x,y:box.y,width:box.width,height:box.height},stack,screenMatrix:matrix?{a:matrix.a,b:matrix.b,c:matrix.c,d:matrix.d,e:matrix.e,f:matrix.f}:null};
+        };
+        const cycleCurveDebug=cycleElements.map(describeCycleElement);
         const svgChildSummary=[...svg.children].map(child=>({tag:child.tagName,className:child.getAttribute("class"),id:child.id,fill:child.getAttribute("fill"),stroke:child.getAttribute("stroke"),opacity:getComputedStyle(child).opacity}));
+        const describeLayer=node=>{
+          const style=getComputedStyle(node),rect=node.getBoundingClientRect();
+          const pseudo=selector=>{const computed=getComputedStyle(node,selector);return {content:computed.content,display:computed.display,position:computed.position,zIndex:computed.zIndex,pointerEvents:computed.pointerEvents,background:computed.backgroundColor,opacity:computed.opacity,clipPath:computed.clipPath,transform:computed.transform};};
+          return {tag:node.tagName,id:node.id,className:node.getAttribute("class"),position:style.position,zIndex:style.zIndex,pointerEvents:style.pointerEvents,background:style.backgroundColor,opacity:style.opacity,visibility:style.visibility,display:style.display,overflow:style.overflow,clipPath:style.clipPath,mask:style.mask,filter:style.filter,transform:style.transform,rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},before:pseudo("::before"),after:pseudo("::after")};
+        };
+        const ancestorLayers=[];
+        for(let node=svg;node&&ancestorLayers.length<10;node=node.parentElement)ancestorLayers.push(describeLayer(node));
+        const figureRect=figure.getBoundingClientRect(),svgRect=svg.getBoundingClientRect();
         const cycleGeometryVisible=cycleCurves.length===2&&cycleCurves.every(curve=>{const b=curve.getBBox(),style=getComputedStyle(curve);return b.width>0&&b.height>0&&style.stroke!=="none"&&style.stroke!=="rgba(0, 0, 0, 0)"&&parseFloat(style.strokeWidth)>0&&Number(style.strokeOpacity)>0.1&&Number(style.opacity)>0.1&&style.visibility!=="hidden"&&style.display!=="none"&&curve.getAttribute("vector-effect")==="non-scaling-stroke";});
         const schematicNodes=figure.querySelectorAll("rect.spatial-svg-node").length;
         const schematicEdges=[...figure.querySelectorAll("polyline.spatial-svg-edge")];
@@ -566,7 +580,7 @@ try{
         return {
           renderer:isProjection?"projection-layout":"legacy-model",model,projection,diagnostics:Number(figure?.dataset.spatialDiagnostics||0),accessible,pitchTangent,physicalCircleCount:circleData.length,concentricCircles,
           schematicNodes,schematicEdges:schematicEdges.length,routedArrowheads:schematicEdges.filter(edge=>edge.hasAttribute("marker-end")).length,bevelPolygons,windFlowCount:windFlows.length,
-          cycleCurveCount:cycleCurves.length,cycleArrowCount:cycleArrows.length,cycleAxisCount:cycleAxes.length,cycleGeometryVisible,cycleCurveStyles,figureBackground,cycleCurveDebug,svgChildSummary,
+          cycleCurveCount:cycleCurves.length,cycleArrowCount:cycleArrows.length,cycleAxisCount:cycleAxes.length,cycleGeometryVisible,cycleCurveStyles,figureBackground,cycleCurveDebug,svgChildSummary,ancestorLayers,figureRect:{x:figureRect.x,y:figureRect.y,width:figureRect.width,height:figureRect.height},svgRect:{x:svgRect.x,y:svgRect.y,width:svgRect.width,height:svgRect.height},scroll:{x:scrollX,y:scrollY},
           windFlowsHaveArrowheads:windFlows.length===3&&windFlows.every(line=>line.getAttribute("marker-end")?.startsWith("url(#")),
           windEquipmentLabelsClear,gridLabelClear,rotorDriveConnected:Boolean(rotorDrive),rotorDriveHorizontal:isHorizontal(rotorDrive),
           mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),electricalExportHorizontal:isHorizontal(electricalExport),
@@ -602,6 +616,22 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
       if(errors.length)throw new Error(viewport.name+"/"+scenario.name+": browser errors "+errors.join("; "));
       const diagram=page.locator("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure");
       await diagram.scrollIntoViewIfNeeded();
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const postScroll=await page.evaluate(()=>{
+        const figure=document.querySelector("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure"),svg=figure?.querySelector("svg");
+        if(!figure||!svg)return null;
+        const rect=node=>{const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+        const styleSummary=node=>{const s=getComputedStyle(node),r=rect(node);return {tag:node.tagName,className:node.getAttribute("class"),id:node.id,zIndex:s.zIndex,position:s.position,pointerEvents:s.pointerEvents,background:s.backgroundColor,opacity:s.opacity,visibility:s.visibility,display:s.display,overflow:s.overflow,rect:r};};
+        const paths=[...figure.querySelectorAll("polyline.spatial-cycle-compression, polyline.spatial-cycle-expansion, line.spatial-cycle-heat, line.spatial-cycle-rejection, line.spatial-cycle-direction, line.spatial-cycle-axis")];
+        const elements=paths.map(element=>{
+          const length=element.getTotalLength(),point=element.getPointAtLength(length/2),matrix=element.getScreenCTM();
+          const x=matrix?matrix.a*point.x+matrix.c*point.y+matrix.e:NaN,y=matrix?matrix.b*point.x+matrix.d*point.y+matrix.f:NaN;
+          return {className:element.getAttribute("class"),rect:rect(element),clientPoint:{x,y},stack:Number.isFinite(x)&&Number.isFinite(y)?document.elementsFromPoint(x,y).slice(0,8).map(styleSummary):[]};
+        });
+        const layers=[];for(let node=svg;node&&layers.length<10;node=node.parentElement)layers.push(styleSummary(node));
+        return {scroll:{x:scrollX,y:scrollY},viewport:{width:innerWidth,height:innerHeight},figure:rect(figure),svg:rect(svg),elements,layers};
+      });
+      console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,postScroll}));
       await diagram.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-diagram.png`});
       await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}.png`,fullPage:true});
       console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,...report}));
