@@ -637,6 +637,52 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         const svgBox=await svgLocator.boundingBox();
         await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg.png`});
         if(svgBox&&svgBox.width>0&&svgBox.height>0)await page.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-viewport.png`,clip:svgBox});
+        const probe=await page.evaluate(()=>{
+          const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
+          const figure=svg?.closest("figure");
+          if(!svg||!figure)return {available:false};
+          const targets=[...svg.querySelectorAll(".spatial-cycle-compression, .spatial-cycle-expansion, .spatial-cycle-heat, .spatial-cycle-rejection, .spatial-cycle-direction, .spatial-cycle-axis")];
+          for(const element of targets){
+            element.removeAttribute("class");
+            element.removeAttribute("vector-effect");
+            element.removeAttribute("marker-start");
+            element.removeAttribute("marker-mid");
+            element.removeAttribute("marker-end");
+            element.style.setProperty("stroke","#d000ff","important");
+            element.style.setProperty("stroke-width","0.025","important");
+            element.style.setProperty("stroke-dasharray","none","important");
+            element.style.setProperty("stroke-opacity","1","important");
+            element.style.setProperty("opacity","1","important");
+            element.style.setProperty("visibility","visible","important");
+            element.style.setProperty("display","inline","important");
+            element.style.setProperty("fill","none","important");
+          }
+          const ns="http://www.w3.org/2000/svg";
+          const probePath=document.createElementNS(ns,"path");
+          probePath.setAttribute("d","M 0 -0.2 L 0.55 -0.9 L 1.15 -0.3");
+          probePath.setAttribute("fill","none");
+          probePath.setAttribute("stroke","#ff00ff");
+          probePath.setAttribute("stroke-width","0.025");
+          probePath.setAttribute("stroke-linecap","round");
+          probePath.setAttribute("stroke-linejoin","round");
+          probePath.setAttribute("data-diagnostic-probe","path");
+          const probeRect=document.createElementNS(ns,"rect");
+          probeRect.setAttribute("x","0.2");probeRect.setAttribute("y","-0.65");
+          probeRect.setAttribute("width","0.25");probeRect.setAttribute("height","0.12");
+          probeRect.setAttribute("fill","#00d4ff");
+          probeRect.setAttribute("data-diagnostic-probe","rect");
+          svg.append(probePath,probeRect);
+          return {
+            available:true,targetCount:targets.length,
+            path:probePath.outerHTML,rect:probeRect.outerHTML,
+            viewBox:svg.getAttribute("viewBox"),
+            computedPathStroke:getComputedStyle(probePath).stroke,
+            computedOriginalStrokes:targets.slice(0,2).map(element=>getComputedStyle(element).stroke)
+          };
+        });
+        console.log(JSON.stringify({appScenario:scenario.name,viewport:viewport.name,paintProbe:probe}));
+        await svgLocator.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-svg-paint-probe.png`});
+        await diagram.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-diagram-paint-probe.png`});
       }
       await diagram.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-diagram.png`});
       await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}.png`,fullPage:true});
