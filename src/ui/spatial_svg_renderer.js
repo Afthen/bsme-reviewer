@@ -129,6 +129,8 @@ export function createSpatialSvgRenderPlan(input) {
   if (!finite(paddingRatio) || paddingRatio < 0 || paddingRatio > 0.25) {
     fail("invalid-padding", "paddingRatio", "Padding ratio must be finite and between 0 and 0.25");
   }
+  const normalized = normalizeBounds(layout.bounds);
+  const span = Math.max(normalized.maxX - normalized.minX, normalized.maxY - normalized.minY, 1);
   const labelFontSizeRatio = input.labelFontSizeRatio;
   if (labelFontSizeRatio !== undefined &&
       (!finite(labelFontSizeRatio) || labelFontSizeRatio < 0.005 || labelFontSizeRatio > 0.08)) {
@@ -136,8 +138,6 @@ export function createSpatialSvgRenderPlan(input) {
   }
   const consistentLabelFontSize = labelFontSizeRatio === undefined ? null : span * labelFontSizeRatio;
 
-  const normalized = normalizeBounds(layout.bounds);
-  const span = Math.max(normalized.maxX - normalized.minX, normalized.maxY - normalized.minY, 1);
   const margin = span * paddingRatio;
   const minX = normalized.minX - margin;
   const maxX = normalized.maxX + margin;
