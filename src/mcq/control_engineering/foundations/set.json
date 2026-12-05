@@ -7,7 +7,7 @@
     "title": "8404686 - Introduction to Control Engineering",
     "file": "control systems/8404686 - Introduction to Control Engineering.pdf",
     "coverage": "PDF pages 2–46. All instructional pages are represented, including image-based process diagrams, final-control-element symbols, and the page-20 comparison table.",
-    "note": "Questions are grounded in the supplied lecture PDF and attributed by PDF page. Each selected figure is an authoritative recursive semantic composition with typed signal ports, explicit connections and routes; the shared spatial pipeline generates its accessible SVG presentation.",
+    "note": "Questions are grounded in the supplied lecture PDF and attributed by PDF page. Each selected figure is an authoritative recursive semantic composition with typed signal ports, explicit connections and routes; the shared spatial pipeline generates its accessible SVG presentation. Supplemental principles questions are separately marked with provenance= supplemental_principles and have no fabricated PDF page references.",
     "pageCount": 47,
     "instructionalPages": [
       2,
@@ -111,7 +111,8 @@
         "model": "diagrams/laplace-unit-input.json",
         "kind": "recursive spatial model"
       }
-    ]
+    ],
+    "supplementalCoverage": "Questions 135–174 are supplemental, independently authored control-system principles and application questions. They extend beyond the supplied lecture PDF and intentionally carry no sourcePage attribution."
   },
   "questions": [
     {
@@ -2191,6 +2192,566 @@
       ],
       "diagramId": "heat-exchanger-feedback",
       "diagramAlt": "Heat-exchanger feedback control with controlled outlet temperature, steam manipulated input, and process disturbance"
+    },
+    {
+      "id": 135,
+      "q": "A physical process is represented by a model with input u(t) and output y(t). Which statement best describes the model's purpose?",
+      "options": [
+        "Describe how the output depends on the input and the system's internal dynamics",
+        "Guarantee that every real disturbance can be measured",
+        "Replace the need to define the system boundary",
+        "Describe only the physical dimensions of the equipment"
+      ],
+      "answer": "Describe how the output depends on the input and the system's internal dynamics",
+      "explanation": "A system model captures the input-output relationship and, when needed, the internal dynamics that govern the response.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 136,
+      "q": "A temperature-control system includes a heater, a vessel, and the fluid being heated. Which element is the plant?",
+      "options": [
+        "The vessel and fluid whose temperature is being controlled",
+        "The temperature setpoint entered by the operator",
+        "The controller's output signal",
+        "The sensor's electrical conversion circuit"
+      ],
+      "answer": "The vessel and fluid whose temperature is being controlled",
+      "explanation": "The plant is the process or physical system acted upon by the controller.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 137,
+      "q": "In a tracking control problem, what does the reference signal represent?",
+      "options": [
+        "The desired value or trajectory that the output should follow",
+        "The measured output after sensor calibration",
+        "The unmeasured load acting on the plant",
+        "The actuator's maximum physical capability"
+      ],
+      "answer": "The desired value or trajectory that the output should follow",
+      "explanation": "The reference defines the target against which the measured output is compared.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 138,
+      "q": "For a negative-feedback system, the error signal is formed from which pair of signals?",
+      "options": [
+        "Reference input minus the measured feedback signal",
+        "Measured feedback signal minus the plant disturbance",
+        "Controller output minus actuator position",
+        "Plant output plus the reference input"
+      ],
+      "answer": "Reference input minus the measured feedback signal",
+      "explanation": "With the usual negative-feedback sign convention, e(t) = r(t) − y_m(t).",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 139,
+      "q": "A sudden increase in material feed causes a process temperature to fall. In control-system terminology, the increase in material feed is:",
+      "options": [
+        "A disturbance acting on the process",
+        "The reference signal",
+        "The controller output",
+        "The measured error"
+      ],
+      "answer": "A disturbance acting on the process",
+      "explanation": "A disturbance is an external influence that changes the plant response independently of the commanded control action.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 140,
+      "q": "Why is negative feedback commonly used in regulation systems?",
+      "options": [
+        "It drives the measured output toward the reference by acting against the error",
+        "It guarantees zero response time for every plant",
+        "It removes the need for sensors",
+        "It makes the plant independent of all parameter changes"
+      ],
+      "answer": "It drives the measured output toward the reference by acting against the error",
+      "explanation": "Negative feedback opposes deviations from the reference; it does not guarantee perfect or instantaneous regulation.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 141,
+      "q": "What is the principal risk of applying positive feedback around a system with sufficient loop gain?",
+      "options": [
+        "The feedback can reinforce deviations and cause instability",
+        "The measured output must equal the reference at all times",
+        "The actuator becomes unnecessary",
+        "All disturbances are rejected without measurement"
+      ],
+      "answer": "The feedback can reinforce deviations and cause instability",
+      "explanation": "Positive feedback reinforces the fed-back signal; depending on loop gain and phase, it can produce growing oscillations or instability.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 142,
+      "q": "A fan runs at a fixed speed even when room temperature changes. Which limitation is most directly illustrated?",
+      "options": [
+        "The control action does not respond to the actual controlled output",
+        "The sensor has excessive measurement noise",
+        "The controller has integral windup",
+        "The feedback loop has excessive bandwidth"
+      ],
+      "answer": "The control action does not respond to the actual controlled output",
+      "explanation": "Without output feedback, a fixed command cannot automatically correct output changes caused by varying conditions.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 143,
+      "q": "A feedback controller receives a constant sensor reading even though the actual process temperature is rising. What is the most direct consequence?",
+      "options": [
+        "The controller acts on an incorrect representation of the process output",
+        "The reference signal automatically changes to match the process",
+        "The plant becomes open-loop by definition",
+        "The disturbance is necessarily eliminated"
+      ],
+      "answer": "The controller acts on an incorrect representation of the process output",
+      "explanation": "A failed or biased measurement corrupts the feedback information, so the controller may calculate the wrong error and issue an unsuitable command.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 144,
+      "q": "A sensor signal contains rapid random fluctuations that are not present in the actual process variable. These fluctuations are best described as:",
+      "options": [
+        "Measurement noise",
+        "A setpoint trajectory",
+        "Actuator saturation",
+        "A plant pole"
+      ],
+      "answer": "Measurement noise",
+      "explanation": "Measurement noise is unwanted variation introduced in the sensing or signal-acquisition path.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 145,
+      "q": "Which statement best distinguishes a controller from a final control element?",
+      "options": [
+        "The controller computes a control action; the final control element physically changes the process",
+        "The controller measures the process; the final control element sets the reference",
+        "Both terms refer only to the process sensor",
+        "The final control element calculates the control error"
+      ],
+      "answer": "The controller computes a control action; the final control element physically changes the process",
+      "explanation": "The controller determines the command from the error and control law; an actuator or final control element applies that command to the plant.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 146,
+      "q": "In an automatic tank-level system, which device is functioning as the sensor?",
+      "options": [
+        "The level transmitter that measures liquid level",
+        "The control valve that changes inlet flow",
+        "The controller that compares level with its setpoint",
+        "The tank that stores the liquid"
+      ],
+      "answer": "The level transmitter that measures liquid level",
+      "explanation": "A sensor or transmitter measures the controlled variable and provides a signal for feedback.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 147,
+      "q": "In a valve-operated flow-control loop, what is the actuator's primary function?",
+      "options": [
+        "Convert the controller command into physical valve movement",
+        "Determine the desired flow setpoint",
+        "Calculate the process transfer function",
+        "Measure the fluid temperature"
+      ],
+      "answer": "Convert the controller command into physical valve movement",
+      "explanation": "The actuator converts a control signal or energy input into mechanical action that positions the final control element.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 148,
+      "q": "A model predicts the output from the current input without accounting for stored energy or past states. Which class of model is being assumed?",
+      "options": [
+        "A static model",
+        "A dynamic model",
+        "A state-space model with memory",
+        "A distributed-parameter model"
+      ],
+      "answer": "A static model",
+      "explanation": "A static model has no representation of time-dependent storage or state evolution; a dynamic model captures how past conditions affect present behavior.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 149,
+      "q": "For a continuous-time linear system, what does the system order ordinarily indicate?",
+      "options": [
+        "The highest derivative of the output in its governing differential equation",
+        "The number of sensors installed in the plant",
+        "The number of independent reference inputs",
+        "The number of feedback branches in every possible diagram"
+      ],
+      "answer": "The highest derivative of the output in its governing differential equation",
+      "explanation": "For a standard differential-equation model, system order is the highest derivative order and corresponds to the number of independent dynamic states under a minimal realization.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 150,
+      "q": "Which property allows the superposition principle to be applied to a system?",
+      "options": [
+        "Linearity",
+        "Time variance",
+        "Actuator saturation",
+        "Hysteresis"
+      ],
+      "answer": "Linearity",
+      "explanation": "A linear system satisfies additivity and homogeneity, allowing responses to combined inputs to be formed from the corresponding individual responses.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 151,
+      "q": "A system's governing parameters do not change with time, and a time shift in the input produces the same time shift in the output. The system is:",
+      "options": [
+        "Time-invariant",
+        "Time-varying",
+        "Noncausal",
+        "Unstable by definition"
+      ],
+      "answer": "Time-invariant",
+      "explanation": "Time invariance means the system's input-output behavior does not depend explicitly on the absolute time at which an input is applied.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 152,
+      "q": "Which statement describes a causal physical control system?",
+      "options": [
+        "Its output at a given time depends only on present and past inputs",
+        "Its output requires knowledge of future input values",
+        "Its output is independent of all inputs",
+        "Its output always equals its reference signal"
+      ],
+      "answer": "Its output at a given time depends only on present and past inputs",
+      "explanation": "Causality excludes dependence on future input values and is a basic requirement for realizable real-time control systems.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 153,
+      "q": "For a linear time-invariant system, the transfer function is defined using which condition?",
+      "options": [
+        "Zero initial conditions",
+        "Maximum actuator saturation",
+        "A permanently unit-valued input",
+        "A zero disturbance for all possible operating conditions"
+      ],
+      "answer": "Zero initial conditions",
+      "explanation": "The transfer function is the ratio of the Laplace transform of output to input under zero initial conditions.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 154,
+      "q": "For a continuous-time LTI system, which pole condition guarantees asymptotic stability?",
+      "options": [
+        "Every pole has a strictly negative real part",
+        "At least one pole has a positive real part",
+        "Every pole lies on the imaginary axis",
+        "The system has at least one finite zero"
+      ],
+      "answer": "Every pole has a strictly negative real part",
+      "explanation": "For a continuous-time LTI system, all poles must lie strictly in the left half of the complex plane for asymptotic stability.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 155,
+      "q": "A continuous-time LTI system has a pole with a positive real part. What does this indicate?",
+      "options": [
+        "The natural response contains a growing exponential component",
+        "The system is necessarily asymptotically stable",
+        "The steady-state error is exactly zero",
+        "The system has no transient response"
+      ],
+      "answer": "The natural response contains a growing exponential component",
+      "explanation": "A pole in the right half-plane produces an exponentially growing natural-response component, indicating instability.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 156,
+      "q": "A stable system has one pole much closer to the imaginary axis than its other poles. Which pole usually dominates the long-term transient response?",
+      "options": [
+        "The pole closest to the imaginary axis",
+        "The pole with the largest negative real part",
+        "Any finite zero, regardless of location",
+        "The pole with the greatest imaginary part only"
+      ],
+      "answer": "The pole closest to the imaginary axis",
+      "explanation": "The slowest-decaying mode is associated with the dominant pole, usually the stable pole closest to the imaginary axis.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 157,
+      "q": "In a transfer-function model, what is a zero?",
+      "options": [
+        "A value of s that makes the transfer-function numerator zero",
+        "A value of s that makes the denominator zero",
+        "A pole that always causes instability",
+        "The initial value of the system output"
+      ],
+      "answer": "A value of s that makes the transfer-function numerator zero",
+      "explanation": "Transfer-function zeros are roots of the numerator; poles are roots of the denominator after common factors are cancelled.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 158,
+      "q": "Which part of a system response describes the behavior before the output has settled to its final value?",
+      "options": [
+        "The transient response",
+        "The steady-state response only",
+        "The reference signal",
+        "The sensor calibration curve"
+      ],
+      "answer": "The transient response",
+      "explanation": "The transient response captures the time-dependent behavior as the system moves from its initial condition toward its long-term behavior.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 159,
+      "q": "After a sufficiently long time following a step input, which response component describes the remaining output behavior?",
+      "options": [
+        "The steady-state response",
+        "The initial transient only",
+        "The actuator's deadband",
+        "The sensor's sampling interval"
+      ],
+      "answer": "The steady-state response",
+      "explanation": "Steady-state behavior is the response remaining after transient effects have decayed or settled.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 160,
+      "q": "For a step-response test, what does steady-state error measure?",
+      "options": [
+        "The difference between the reference and output after transient effects have settled",
+        "The maximum output reached during the transient",
+        "The time required to first reach the reference",
+        "The difference between two successive sensor samples"
+      ],
+      "answer": "The difference between the reference and output after transient effects have settled",
+      "explanation": "Steady-state error is the persistent difference between the desired value and the actual output in the long-time limit.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 161,
+      "q": "For an underdamped step response, what is overshoot?",
+      "options": [
+        "The amount by which the output exceeds its final value during the transient",
+        "The time taken for the output to first leave its initial value",
+        "The final difference between reference and output",
+        "The ratio of sensor noise to measurement range"
+      ],
+      "answer": "The amount by which the output exceeds its final value during the transient",
+      "explanation": "Overshoot quantifies the peak excursion beyond the final value, commonly expressed as a percentage of the response change.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 162,
+      "q": "In a step-response specification, settling time is the time required for the output to:",
+      "options": [
+        "Enter and remain within a specified tolerance band around its final value",
+        "First reach any nonzero value",
+        "Reach its maximum overshoot",
+        "Become exactly equal to the input at every instant"
+      ],
+      "answer": "Enter and remain within a specified tolerance band around its final value",
+      "explanation": "Settling time is defined relative to a stated tolerance band, such as 2% or 5% of the final-value change.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 163,
+      "q": "Which statement best describes rise time in a conventional step-response specification?",
+      "options": [
+        "The time taken for the response to rise between two specified percentages of its final change",
+        "The time taken to remain inside the settling band",
+        "The time between two disturbance events",
+        "The time required for the actuator to reach its mechanical stop"
+      ],
+      "answer": "The time taken for the response to rise between two specified percentages of its final change",
+      "explanation": "Rise time is measured between defined lower and upper response percentages; the exact convention must be stated.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 164,
+      "q": "A controller maintains acceptable performance despite moderate uncertainty in plant parameters. This is an example of:",
+      "options": [
+        "Robustness",
+        "Causality violation",
+        "Open-loop operation",
+        "Measurement quantization"
+      ],
+      "answer": "Robustness",
+      "explanation": "Robustness describes the ability to preserve desired behavior despite bounded uncertainty or variation in the plant and operating conditions.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 165,
+      "q": "A small change in a plant parameter causes a large change in closed-loop behavior. Which concept is most directly implicated?",
+      "options": [
+        "Sensitivity to parameter variation",
+        "Perfect disturbance rejection",
+        "Time invariance",
+        "Actuator resolution"
+      ],
+      "answer": "Sensitivity to parameter variation",
+      "explanation": "Sensitivity measures how strongly a system characteristic changes in response to a change in a parameter or input.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 166,
+      "q": "A measured load disturbance is available before it significantly affects the controlled output. Which strategy can use this information to act in advance?",
+      "options": [
+        "Feedforward control",
+        "Pure output-feedback control using only the resulting error",
+        "Increasing sensor noise",
+        "Removing the reference signal"
+      ],
+      "answer": "Feedforward control",
+      "explanation": "Feedforward uses a measured disturbance or command to calculate a compensating action before the resulting output error develops; it generally complements rather than replaces feedback.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 167,
+      "q": "Why can a long delay in a feedback loop make control more difficult?",
+      "options": [
+        "The controller acts on information that is increasingly outdated, which can reduce stability margins",
+        "The delay guarantees faster disturbance rejection",
+        "The delay eliminates phase lag from the plant",
+        "The delay makes the system independent of its model"
+      ],
+      "answer": "The controller acts on information that is increasingly outdated, which can reduce stability margins",
+      "explanation": "Dead time adds phase lag and means corrective action is based on older process information, often limiting achievable feedback gain and stability.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 168,
+      "q": "A control valve reaches its fully open position while the controller continues demanding more opening. Which nonlinearity is occurring?",
+      "options": [
+        "Actuator saturation",
+        "Linear superposition",
+        "Time invariance",
+        "Ideal differentiation"
+      ],
+      "answer": "Actuator saturation",
+      "explanation": "Saturation occurs when the actuator reaches a physical limit and cannot produce the additional control effort requested.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 169,
+      "q": "An integral controller continues accumulating error while its actuator is saturated. What problem may result?",
+      "options": [
+        "Integral windup",
+        "Perfect steady-state tracking",
+        "Pole-zero cancellation",
+        "Sensor linearization"
+      ],
+      "answer": "Integral windup",
+      "explanation": "Integral windup occurs when the integrator accumulates error despite the actuator being unable to follow the command, potentially causing prolonged recovery after saturation ends.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 170,
+      "q": "What is the principal effect of proportional control action?",
+      "options": [
+        "It produces a control effort proportional to the present error",
+        "It accumulates error indefinitely over time",
+        "It responds only to the rate of change of error",
+        "It measures the disturbance independently of the output"
+      ],
+      "answer": "It produces a control effort proportional to the present error",
+      "explanation": "Proportional action scales the current error; increasing proportional gain often speeds response but can increase overshoot or reduce stability margin.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 171,
+      "q": "What is the defining feature of integral control action?",
+      "options": [
+        "It responds to the accumulated error over time",
+        "It responds only to the instantaneous error",
+        "It predicts future error from its derivative",
+        "It directly measures the plant output without a sensor"
+      ],
+      "answer": "It responds to the accumulated error over time",
+      "explanation": "Integral action accumulates error and can remove persistent steady-state error for suitable stable closed-loop systems.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 172,
+      "q": "Why is derivative control action often sensitive to measurement noise?",
+      "options": [
+        "Differentiation emphasizes rapid signal changes, including high-frequency noise",
+        "Integration removes every high-frequency component",
+        "Derivative action forces the actuator to remain saturated",
+        "Differentiation converts every disturbance into a constant bias"
+      ],
+      "answer": "Differentiation emphasizes rapid signal changes, including high-frequency noise",
+      "explanation": "Differentiation amplifies high-frequency components, so practical derivative action is usually filtered and often applied to the measured output.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 173,
+      "q": "What is the purpose of combining proportional, integral, and derivative actions in a PID controller?",
+      "options": [
+        "Balance response speed, steady-state accuracy, and transient damping through complementary actions",
+        "Eliminate the need to model or measure the plant",
+        "Guarantee stability for every plant and every gain setting",
+        "Make the control loop operate without an actuator"
+      ],
+      "answer": "Balance response speed, steady-state accuracy, and transient damping through complementary actions",
+      "explanation": "P, I, and D actions contribute different dynamic effects; their gains must be selected for the actual plant because PID does not guarantee stability automatically.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
+    },
+    {
+      "id": 174,
+      "q": "What trade-off can arise when feedback-loop bandwidth is increased substantially?",
+      "options": [
+        "Faster tracking may come at the cost of greater sensitivity to high-frequency measurement noise",
+        "The system becomes independent of sensor quality",
+        "All actuator limits disappear",
+        "The plant's physical time constants become zero"
+      ],
+      "answer": "Faster tracking may come at the cost of greater sensitivity to high-frequency measurement noise",
+      "explanation": "Higher bandwidth can improve tracking and disturbance rejection over a wider frequency range, but it may also pass more measurement noise and reduce robustness to unmodeled high-frequency dynamics.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles"
     }
   ]
 }

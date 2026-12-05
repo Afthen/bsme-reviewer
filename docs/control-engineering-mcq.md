@@ -4,9 +4,13 @@ These three banks are based on the owner's supplied PDFs in the source-only bran
 
 | Bank | Questions | PDF page coverage | Diagram-backed questions |
 |---|---:|---|---|
-| Introduction to Control Engineering | 134 | 2–46 (every instructional page) | Process overview, open/closed-loop comparison, black-box model, CNC example, heat exchanger, P&ID symbols, transducer conversions, process-control loop, Laplace setup |
+| Introduction to Control Engineering | 174 (134 lecture-grounded + 40 supplemental principles) | 2–46 (every instructional page; supplemental questions have no PDF page attribution) | Process overview, open/closed-loop comparison, black-box model, CNC example, heat exchanger, P&ID symbols, transducer conversions, process-control loop, Laplace setup |
 | Programmable Logic Controllers | 96 | 2–29 (every instructional page) | Control evolution, relay-vs-PLC, conveyor monitoring, PLC architecture, rack, input module, output module |
 | Block Diagrams in Control Systems | 50 | 3–17 (every instructional page) | Block symbols, weighted-sum paths, derivative/integral paths, canonical feedback, numerical feedback, cascade/parallel, summing/pickoff moves, feedback reduction, multi-loop reduction, Activity 5 |
+
+## Supplemental principles expansion
+
+The Foundations bank includes 40 separately classified principles questions (IDs 135–174) covering system boundaries and signals, feedback polarity, sensors and actuators, dynamic-system properties, transfer functions, poles and zeros, stability, time response, robustness, feedforward, delays, saturation, integral windup, and PID action. These questions extend the lecture bank with standard control-engineering principles; they are marked `provenance: "supplemental_principles"` and intentionally have an empty `sourcePage` array. They must never be presented as content sourced from a specific PDF page.
 
 ## Source and figure handling
 
