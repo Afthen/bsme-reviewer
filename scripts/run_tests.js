@@ -96,6 +96,7 @@ const availableTestFiles = [
   "test/spatial_svg_renderer_test.js",
   "test/mcq_mastery_storage_test.js",
   "test/mcq_question_media_test.js",
+  "test/mcq_math_typesetting_test.js",
   "test/unit_conversion_flags_test.js",
   "test/merged_branch_cleanup_test.js"
 ].filter(f => fs.existsSync(path.join(ROOT, f)));
