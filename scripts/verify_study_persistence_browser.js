@@ -65,9 +65,12 @@ async function closeStudySidebar(page) {
   await page.waitForTimeout(250);
 }
 
-async function createStudyPage({ mobile = false, selectedTopicId = topicId } = {}) {
+async function createStudyPage({ mobile = false, selectedTopicId = topicId, width = null } = {}) {
   const context = await browser.newContext({
-    viewport: mobile ? { width: 390, height: 844 } : { width: 1365, height: 900 },
+    viewport: {
+      width: Number.isSafeInteger(width) ? width : (mobile ? 390 : 1365),
+      height: mobile ? 844 : 900
+    },
     ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {})
   });
   const page = await context.newPage();
@@ -229,6 +232,233 @@ try {
       throw new Error("Study Modes or direct activity availability did not survive refresh: " + JSON.stringify({ selected, errors }));
     }
     console.log(JSON.stringify({ check: "study-modes-and-unified-curriculum-refresh", selected, curriculumLeaves }));
+    await context.close();
+  }
+
+
+  // Study/Test is a persisted launch preference, independent of the selected
+  // activity set. Test hides only unsupported rows and preserves those choices.
+  for (const viewport of [
+    { name: "desktop", mobile: false, width: 1365 },
+    { name: "mobile", mobile: true, width: 390 },
+    { name: "narrow-mobile", mobile: true, width: 320 }
+  ]) {
+    const { context, page, errors } = await createStudyPage({
+      mobile: viewport.mobile,
+      width: viewport.width
+    });
+    await openStudySidebar(page);
+    const actions = page.locator("#study-activity-selector .study-modes-actions button");
+    await actions.filter({ hasText: "Clear" }).click();
+    for (const type of ["problem", "mcq", "equation-selection", "unit-conversion"]) {
+      await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
+    }
+    await closeStudySidebar(page);
+
+    const selectorBeforeList = await page.evaluate(() => {
+      const selector = document.querySelector("#view-study .study-launcher-mode-section");
+      const list = document.querySelector("#view-study .study-launcher-list");
+      return Boolean(selector && list &&
+        (selector.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING));
+    });
+    if (!selectorBeforeList) throw new Error(`${viewport.name}: Study/Test selector must precede the activity list.`);
+
+    const testMode = page.locator('#view-study .study-launcher-mode-choice[data-launch-mode="test"]');
+    await testMode.focus();
+    await testMode.press("Enter");
+    await page.waitForFunction(() => localStorage.getItem("bsme.studyLaunchMode.v1") === "test");
+    const testState = await page.evaluate(() => ({
+      launchMode: localStorage.getItem("bsme.studyLaunchMode.v1"),
+      selected: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]"),
+      visible: [...document.querySelectorAll("#view-study .study-launcher-item")]
+        .map(item => item.dataset.activityType),
+      pressed: document.querySelector('#view-study .study-launcher-mode-choice[data-launch-mode="test"]')
+        ?.getAttribute("aria-pressed")
+    }));
+    if (testState.launchMode !== "test" ||
+        testState.selected.join(",") !== "problem,mcq,equation-selection,unit-conversion" ||
+        testState.visible.join(",") !== "problem,mcq" ||
+        testState.pressed !== "true" || errors.length) {
+      throw new Error(`${viewport.name}: Test filtering changed the selected activity set or exposed an unsupported row: ${JSON.stringify({ testState, errors })}`);
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    if (overflow) throw new Error(`${viewport.name}: Study/Test launcher introduces horizontal page overflow.`);
+
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const restoredTest = await page.evaluate(() => ({
+      launchMode: localStorage.getItem("bsme.studyLaunchMode.v1"),
+      selected: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]"),
+      visible: [...document.querySelectorAll("#view-study .study-launcher-item")]
+        .map(item => item.dataset.activityType)
+    }));
+    if (restoredTest.launchMode !== "test" ||
+        restoredTest.selected.join(",") !== "problem,mcq,equation-selection,unit-conversion" ||
+        restoredTest.visible.join(",") !== "problem,mcq") {
+      throw new Error(`${viewport.name}: Test launch preference or hidden Study selections did not survive refresh: ${JSON.stringify(restoredTest)}`);
+    }
+    await page.locator('#view-study .study-launcher-mode-choice[data-launch-mode="study"]').click();
+    await page.waitForFunction(() => localStorage.getItem("bsme.studyLaunchMode.v1") === "study");
+    const restoredStudy = await page.locator("#view-study .study-launcher-item").evaluateAll(
+      items => items.map(item => item.dataset.activityType)
+    );
+    if (restoredStudy.join(",") !== "problem,mcq,equation-selection,unit-conversion" || errors.length) {
+      throw new Error(`${viewport.name}: switching back to Study did not restore all selected activity rows: ${JSON.stringify(restoredStudy)}`);
+    }
+    console.log(JSON.stringify({
+      check: "study-test-launcher-responsive-persistence",
+      viewport: viewport.name,
+      selectorBeforeList,
+      testRows: testState.visible,
+      studyRowsAfterSwitch: restoredStudy,
+      selectionsPreserved: true
+    }));
+    await context.close();
+  }
+
+  // Inline MCQ settings persist independently by launch mode. The Test path
+  // pools selected banks through the existing Exam sheet and submits on timeout.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await openStudySidebar(page);
+    const actions = page.locator("#study-activity-selector .study-modes-actions button");
+    await actions.filter({ hasText: "Clear" }).click();
+    for (const type of ["problem", "mcq", "equation-selection", "unit-conversion"]) {
+      await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
+    }
+    await closeStudySidebar(page);
+
+    const questionCount = page.locator("#view-study .study-launcher-question-setting input");
+    await questionCount.fill("3");
+    await questionCount.press("Tab");
+    await page.waitForFunction(() => {
+      try { return JSON.parse(localStorage.getItem("bsme.studyMcqSettings.v1") || "null")?.questionCount === 3; }
+      catch { return false; }
+    });
+
+    await page.locator('#view-study .study-launcher-mode-choice[data-launch-mode="study"]').click();
+    let timer = page.locator("#view-study .study-launcher-timer-setting .mcq-timer-input");
+    await timer.focus();
+    await timer.pressSequentially("0005");
+    await timer.press("Tab");
+    await page.waitForFunction(() => {
+      try { return JSON.parse(localStorage.getItem("bsme.studyMcqSettings.v1") || "null")?.studyTimerSeconds === 5; }
+      catch { return false; }
+    });
+
+    await page.locator('#view-study .study-launcher-mode-choice[data-launch-mode="test"]').click();
+    timer = page.locator("#view-study .study-launcher-timer-setting .mcq-timer-input");
+    await timer.focus();
+    await timer.pressSequentially("000001");
+    await timer.press("Tab");
+    await page.waitForFunction(() => {
+      try {
+        const settings = JSON.parse(localStorage.getItem("bsme.studyMcqSettings.v1") || "null");
+        return settings?.testTimerSeconds === 1 && settings?.studyTimerSeconds === 5 &&
+          settings?.questionCount === 3;
+      } catch { return false; }
+    });
+
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const restoredSettings = await page.evaluate(() => ({
+      mode: localStorage.getItem("bsme.studyLaunchMode.v1"),
+      activityTypes: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]"),
+      settings: JSON.parse(localStorage.getItem("bsme.studyMcqSettings.v1") || "null"),
+      questionMax: document.querySelector("#view-study .study-launcher-question-setting input")?.max,
+      timerLabel: document.querySelector("#view-study .study-launcher-timer-setting .study-launcher-setting-label")?.textContent
+    }));
+    if (restoredSettings.mode !== "test" ||
+        restoredSettings.activityTypes.join(",") !== "problem,mcq,equation-selection,unit-conversion" ||
+        restoredSettings.settings?.questionCount !== 3 ||
+        restoredSettings.settings?.studyTimerSeconds !== 5 ||
+        restoredSettings.settings?.testTimerSeconds !== 1 ||
+        restoredSettings.questionMax !== "32" ||
+        restoredSettings.timerLabel !== "Total test timer") {
+      throw new Error("MCQ launcher settings or independent activity preferences did not restore: " + JSON.stringify(restoredSettings));
+    }
+
+    await page.locator('#view-study .study-launcher-item[data-activity-type="mcq"] .study-launcher-start').click();
+    await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
+    const pooledExam = await page.evaluate(() => ({
+      rows: document.querySelectorAll("#mcq-stage .mcq-exam-list .mcq-exam-item").length,
+      mode: document.querySelector("#mcq-toolbar-progress")?.textContent || "",
+      timer: document.getElementById("mcq-timer-pill")?.textContent || null,
+      questionBankIds: [...new Set([...document.querySelectorAll("#mcq-stage .mcq-exam-item")].map(row =>
+        row.dataset.setId || row.getAttribute("data-set-id") || ""
+      ))]
+    }));
+    if (pooledExam.rows !== 3 || pooledExam.timer !== "00:01") {
+      throw new Error("Test launch did not start the requested three-question pooled Exam with its total timer: " + JSON.stringify(pooledExam));
+    }
+    await page.waitForFunction(
+      () => document.getElementById("mcq-summary-title")?.textContent === "Exam Complete",
+      null,
+      { timeout: 10000 }
+    );
+    const completedExam = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      const mcq = session?.currentActivityState?.mcq;
+      return {
+        title: document.getElementById("mcq-summary-title")?.textContent || null,
+        stats: document.querySelector(".mcq-summary-stats")?.textContent || "",
+        mode: mcq?.mcqMode || null,
+        submitted: mcq?.examSubmitted ?? null,
+        count: mcq?.sessionItems?.length ?? null,
+        timerSeconds: mcq?.examTimerSeconds ?? null
+      };
+    });
+    if (completedExam.title !== "Exam Complete" ||
+        completedExam.mode !== "exam" || completedExam.submitted !== true ||
+        completedExam.count !== 3 || completedExam.timerSeconds !== 1 ||
+        !completedExam.stats.includes("Answered: 0/3") || errors.length) {
+      throw new Error("Test total-timer expiry did not submit and persist the MCQ-owned exam summary: " + JSON.stringify({ completedExam, errors }));
+    }
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const summaryRestored = await page.locator("#mcq-summary-title").textContent();
+    if (summaryRestored !== "Exam Complete" || errors.length) {
+      throw new Error("The completed Test exam summary did not restore after refresh.");
+    }
+    console.log(JSON.stringify({
+      check: "study-test-mcq-pooled-exam-settings-timeout-refresh",
+      restoredSettings,
+      pooledExamRows: pooledExam.rows,
+      completedExam,
+      summaryRestored
+    }));
+    await context.close();
+  }
+
+  // Problem Generation remains an independent activity that is directly launchable in Test mode.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await openStudySidebar(page);
+    const actions = page.locator("#study-activity-selector .study-modes-actions button");
+    await actions.filter({ hasText: "Clear" }).click();
+    for (const type of ["problem", "mcq", "equation-selection", "unit-conversion"]) {
+      await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
+    }
+    await closeStudySidebar(page);
+    await page.locator('#view-study .study-launcher-mode-choice[data-launch-mode="test"]').click();
+    await page.locator('#view-study .study-launcher-item[data-activity-type="problem"] .study-launcher-start').click();
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const problemTest = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        title: document.querySelector("#p-title")?.textContent || "",
+        queueTypes: (session?.queue || []).map(item => item.type),
+        selected: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]"),
+        mode: localStorage.getItem("bsme.studyLaunchMode.v1")
+      };
+    });
+    if (!problemTest.title.trim() || problemTest.queueTypes.join(",") !== "problem" ||
+        problemTest.mode !== "test" ||
+        problemTest.selected.join(",") !== "problem,mcq,equation-selection,unit-conversion" ||
+        errors.length) {
+      throw new Error("Problem Generation did not remain independently launchable in Test mode: " + JSON.stringify({ problemTest, errors }));
+    }
+    console.log(JSON.stringify({ check: "study-test-problem-generation-independent", problemTest }));
     await context.close();
   }
 
