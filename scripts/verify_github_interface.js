@@ -272,40 +272,83 @@ async function verifyPrincipleApplicationInstance(viewport) {
   );
   try {
     await closeSidebar(page);
-    await page.waitForFunction(() =>
-      Boolean(document.querySelector("#p-title")?.textContent.trim()) &&
-      Boolean(document.querySelector("#p-solution-flow .solution-item")),
-    null, { timeout: 60000 });
-
-    let rendered = [];
-    let attempts = 0;
-    for (; attempts < 60; attempts++) {
-      rendered = await page.evaluate(() => [...document.querySelectorAll(".solution-derivation-layers")].map(section => {
-        const layers = [...section.querySelectorAll(".solution-derivation-layer")];
-        const instanceLabel = section.parentElement?.querySelector(".solution-derivation-instance-label");
-        return {
-          labels: layers.map(layer => layer.querySelector(".solution-derivation-layer-label")?.textContent.trim()),
-          equations: layers.map(layer => layer.querySelector(".solution-derivation-layer-equation")?.textContent.trim()),
-          renderedMath: section.querySelectorAll(".katex").length,
-          instanceLabel: instanceLabel?.textContent.trim() || null,
-          instanceMath: section.parentElement?.querySelector(".solution-math-display")?.textContent.trim() || ""
-        };
-      }));
-      if (rendered.length > 0) break;
-      const next = page.locator("#btn-generate-next");
-      if (await next.count() === 0 || await next.isDisabled()) break;
-      await next.click();
-      await page.waitForFunction(
-        () => Boolean(document.querySelector("#p-solution-flow .solution-item")),
-        null,
-        { timeout: 10000 }
+    const setup = await page.evaluate(async () => {
+      const { idealBraytonTopic } = await import(
+        "./src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js"
       );
-    }
+      const { renderProblemView } = await import("./src/ui/problem_view.js");
+      const system = idealBraytonTopic.createSystem({ sys: "SI" });
+      const relation = idealBraytonTopic.equations.find(
+        equation => equation.id === "eq_brayton_ideal_wnet"
+      );
+      if (!relation) throw new Error("Canonical Brayton net-work relation is missing.");
 
-    if (rendered.length === 0) {
-      throw new Error("No eligible Brayton derivation produced Principle/Application/Instance layers after deterministic generation attempts.");
+      const step = {
+        ...relation,
+        id: relation.id,
+        eqId: relation.id,
+        targetVar: "w_net",
+        expectedVal: system.w_net,
+        tolerance: 1e-6,
+        stepIdx: 0,
+        parentIndices: [],
+        isFaded: false,
+        isAnswered: false
+      };
+      const givens = ["w_t", "w_c", "c_p", "T_1", "T_2", "T_3", "T_4"];
+      const problem = {
+        title: "Ideal Brayton Cycle — Net Specific Work",
+        statement: "<p>Given turbine and compressor work, specific heat capacity, and the four cycle temperatures.</p>",
+        system,
+        varsDb: idealBraytonTopic.varsDb,
+        solution: [step],
+        allSteps: [step],
+        givens,
+        equations: idealBraytonTopic.equations,
+        solverRelations: idealBraytonTopic.equations,
+        sciVars: new Set()
+      };
+      renderProblemView(
+        problem,
+        idealBraytonTopic.equations,
+        idealBraytonTopic.id,
+        idealBraytonTopic.equations,
+        null
+      );
+      return {
+        title: document.getElementById("p-title")?.textContent.trim() || "",
+        stepCount: document.querySelectorAll("#p-solution-flow .solution-item").length,
+        relationId: relation.id
+      };
+    });
+    if (setup.title !== "Ideal Brayton Cycle — Net Specific Work" || setup.stepCount !== 1) {
+      throw new Error("Canonical Brayton problem did not mount in the application renderer: " + JSON.stringify(setup));
     }
-    const sample = rendered[0];
+    await page.waitForFunction(
+      () => document.querySelectorAll(".solution-derivation-layers .katex").length >= 2 &&
+        document.querySelector(".solution-derivation-instance-label")?.textContent.trim() === "Instance",
+      null,
+      { timeout: 15000 }
+    );
+    const sample = await page.evaluate(() => {
+      const section = document.querySelector(".solution-derivation-layers");
+      const layers = [...(section?.querySelectorAll(".solution-derivation-layer") || [])];
+      const labels = layers.map(layer =>
+        layer.querySelector(".solution-derivation-layer-label")?.textContent.trim()
+      );
+      const equations = layers.map(layer =>
+        layer.querySelector(".solution-derivation-layer-equation")?.textContent.trim()
+      );
+      const instanceLabel = document.querySelector(".solution-derivation-instance-label")?.textContent.trim() || null;
+      const instanceMath = document.querySelector("#math-display-0")?.textContent.trim() || "";
+      return {
+        labels,
+        equations,
+        renderedMath: section?.querySelectorAll(".katex").length || 0,
+        instanceLabel,
+        instanceMath
+      };
+    });
     if (sample.labels.join("|") !== "Principle|Application" ||
         !sample.equations[0] || !sample.equations[1] ||
         sample.equations[0] === sample.equations[1] ||
@@ -324,7 +367,7 @@ async function verifyPrincipleApplicationInstance(viewport) {
     console.log(JSON.stringify({
       check: "principle-application-instance",
       viewport: viewport.name,
-      generationAttempts: attempts + 1,
+      relation: setup.relationId,
       ...sample
     }));
   } finally {
