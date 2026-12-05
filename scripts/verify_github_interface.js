@@ -273,6 +273,7 @@ async function verifyControlEngineeringDiagramPresentation(viewport) {
     viewport, "light", ["mcq"], topicId, 0x308f1a1, "mcq_control_engineering_block_diagrams_01"
   );
   try {
+    await closeSidebar(page);
     await page.evaluate(async () => {
       const bank = await fetch("/src/mcq/control_engineering/block_diagrams/set.json").then(response => {
         if (!response.ok) throw new Error("Could not load the Control Engineering block-diagram bank");
