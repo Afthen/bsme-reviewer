@@ -57,7 +57,7 @@ async function closeSidebar(page) {
   await page.waitForTimeout(250);
 }
 
-async function createPage(viewport, theme = "light", activityTypes = []) {
+async function createPage(viewport, theme = "light", activityTypes = [], selectedTopicId = topicId, randomSeed = null) {
   const context = await browser.newContext({
     viewport: viewport.isMobile ? { width: 390, height: 844 } : { width: 1440, height: 960 },
     ...(viewport.isMobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {})
@@ -65,13 +65,20 @@ async function createPage(viewport, theme = "light", activityTypes = []) {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.stack || error.message));
-  await page.addInitScript(({ topic, bank, themeMode, activityTypes }) => {
+  await page.addInitScript(({ topic, bank, themeMode, activityTypes, randomSeed }) => {
     localStorage.clear();
     localStorage.setItem("bsme.selectedTopicIds", JSON.stringify([topic]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify([bank]));
     localStorage.setItem("bsme.themeMode", themeMode);
     localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(activityTypes));
-  }, { topic: topicId, bank: mcqBankId, themeMode: theme, activityTypes });
+    if (Number.isSafeInteger(randomSeed)) {
+      let state = randomSeed >>> 0;
+      Math.random = () => {
+        state = (state * 1664525 + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+    }
+  }, { topic: selectedTopicId, bank: mcqBankId, themeMode: theme, activityTypes, randomSeed });
   await page.goto(url, { waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
   await openSidebar(page);
@@ -258,6 +265,194 @@ async function capture(viewport, scenario, theme = "light") {
   }
 }
 
+
+async function verifyPrincipleApplicationInstance(viewport) {
+  const { context, page, errors } = await createPage(
+    viewport, "light", [], "powerplant_design_brayton_ideal", 0x5eed250
+  );
+  try {
+    await closeSidebar(page);
+    const setup = await page.evaluate(async () => {
+      const topicModuleUrl = new URL(
+        "/src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js",
+        window.location.origin
+      ).href;
+      const problemViewModuleUrl = new URL(
+        "/src/ui/problem_view.js",
+        window.location.origin
+      ).href;
+      const { idealBraytonTopic } = await import(topicModuleUrl);
+      const { renderProblemView } = await import(problemViewModuleUrl);
+      const system = idealBraytonTopic.createSystem({ sys: "SI" });
+      const relation = idealBraytonTopic.equations.find(
+        equation => equation.id === "eq_brayton_ideal_wnet"
+      );
+      if (!relation) throw new Error("Canonical Brayton net-work relation is missing.");
+
+      const step = {
+        ...relation,
+        id: relation.id,
+        eqId: relation.id,
+        targetVar: "w_net",
+        expectedVal: system.w_net,
+        tolerance: 1e-6,
+        stepIdx: 0,
+        parentIndices: [],
+        isFaded: false,
+        isAnswered: false
+      };
+      const givens = ["w_t", "w_c", "c_p", "T_1", "T_2", "T_3", "T_4"];
+      const problem = {
+        title: "Ideal Brayton Cycle — Net Specific Work",
+        statement: "<p>Given turbine and compressor work, specific heat capacity, and the four cycle temperatures.</p>",
+        system,
+        varsDb: idealBraytonTopic.varsDb,
+        solution: [step],
+        allSteps: [step],
+        givens,
+        equations: idealBraytonTopic.equations,
+        solverRelations: idealBraytonTopic.equations,
+        sciVars: new Set()
+      };
+      renderProblemView(
+        problem,
+        idealBraytonTopic.equations,
+        idealBraytonTopic.id,
+        idealBraytonTopic.equations,
+        null
+      );
+      // renderProblemView owns the real problem panel content; this isolated
+      // browser harness activates that panel exactly as the application router does.
+      document.querySelectorAll("main > .panel-view").forEach(view => view.classList.remove("active"));
+      document.getElementById("view-problem")?.classList.add("active");
+      const sessionBar = document.getElementById("study-session-bar");
+      if (sessionBar) sessionBar.hidden = true;
+      return {
+        title: document.getElementById("p-title")?.textContent.trim() || "",
+        stepCount: document.querySelectorAll("#p-solution-flow .solution-item").length,
+        relationId: relation.id,
+        activeProblem: document.getElementById("view-problem")?.className
+      };
+    });
+    if (setup.title !== "Ideal Brayton Cycle — Net Specific Work" || setup.stepCount !== 1) {
+      throw new Error("Canonical Brayton problem did not mount in the application renderer: " + JSON.stringify(setup));
+    }
+    // The real application keeps solution bodies collapsed initially.
+    // Expand only the presentation container: a summary click on an unanswered
+    // row intentionally reveals its answer, which this check must not do.
+    await page.evaluate(() => {
+      document.getElementById("step-item-0")?.classList.add("open");
+    });
+    await page.waitForFunction(() => {
+      const section = document.querySelector(".solution-derivation-layers");
+      const rect = section?.getBoundingClientRect();
+      const style = section ? getComputedStyle(section) : null;
+      const instanceLabel = document.querySelector(".solution-derivation-instance-label");
+      const instanceRect = instanceLabel?.getBoundingClientRect();
+      const answerInput = document.querySelector("#step-item-0 .step-ans-input");
+      return Boolean(
+        section &&
+        rect && rect.width > 0 && rect.height > 0 &&
+        instanceRect && instanceRect.width > 0 && instanceRect.height > 0 &&
+        style?.display !== "none" &&
+        style?.visibility !== "hidden" &&
+        section.querySelectorAll(".katex").length >= 2 &&
+        instanceLabel?.textContent.trim() === "Instance" &&
+        answerInput && !answerInput.disabled && !answerInput.value
+      );
+    }, null, { timeout: 15000 });
+    const sample = await page.evaluate(() => {
+      const section = document.querySelector(".solution-derivation-layers");
+      const layers = [...(section?.querySelectorAll(".solution-derivation-layer") || [])];
+      const labels = layers.map(layer =>
+        layer.querySelector(".solution-derivation-layer-label")?.textContent.trim()
+      );
+      const equations = layers.map(layer =>
+        layer.querySelector(".solution-derivation-layer-equation")?.textContent.trim()
+      );
+      const instanceLabelElement = document.querySelector(".solution-derivation-instance-label");
+      const instanceLabel = instanceLabelElement?.textContent.trim() || null;
+      const instanceElement = instanceLabelElement?.nextElementSibling;
+      const instanceMath = instanceElement?.textContent.trim() || "";
+      const instanceScroll = instanceElement?.classList.contains("solution-math-display")
+        ? instanceElement
+        : instanceElement?.closest(".solution-math-display");
+      const rect = section?.getBoundingClientRect();
+      return {
+        labels,
+        equations,
+        renderedMath: section?.querySelectorAll(".katex").length || 0,
+        visible: Boolean(rect && rect.width > 0 && rect.height > 0),
+        instanceLabel,
+        instanceMath,
+        answerInput: document.querySelector("#step-item-0 .step-ans-input")?.value ?? null,
+        instanceViewportWidth: instanceScroll?.clientWidth || 0,
+        instanceContentWidth: instanceScroll?.scrollWidth || 0,
+        instanceScrollMaximum: instanceScroll
+          ? Math.max(0, instanceScroll.scrollWidth - instanceScroll.clientWidth)
+          : 0,
+        pageHasHorizontalOverflow:
+          document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+      };
+    });
+    if (sample.labels.join("|") !== "Principle|Application" ||
+        !sample.equations[0] || !sample.equations[1] ||
+        sample.equations[0] === sample.equations[1] ||
+        sample.renderedMath < 2 ||
+        sample.instanceLabel !== "Instance" ||
+        !sample.instanceMath ||
+        sample.answerInput !== "" ||
+        sample.instanceMath.includes("385.622") ||
+        sample.pageHasHorizontalOverflow ||
+        (viewport.isMobile && sample.instanceScrollMaximum <= 0)) {
+      throw new Error("Principle/Application/Instance browser output is incomplete: " + JSON.stringify(sample));
+    }
+    if (errors.length) throw new Error("Derivation layer browser errors: " + errors.join("; "));
+
+    fs.mkdirSync("github-interface-artifacts", { recursive: true });
+    await page.screenshot({
+      path: "github-interface-artifacts/derivation-layers-" + viewport.name + ".png",
+      fullPage: true
+    });
+    await page.locator(".solution-derivation-instance-label").scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: "github-interface-artifacts/derivation-instance-" + viewport.name + ".png",
+      fullPage: true
+    });
+    if (viewport.isMobile) {
+      await page.evaluate(() => {
+        const label = document.querySelector(".solution-derivation-instance-label");
+        const next = label?.nextElementSibling;
+        const scroller = next?.classList.contains("solution-math-display")
+          ? next
+          : next?.closest(".solution-math-display");
+        if (!scroller) throw new Error("Mobile Instance has no bounded horizontal scroll container.");
+        scroller.scrollLeft = scroller.scrollWidth;
+      });
+      await page.waitForFunction(() => {
+        const label = document.querySelector(".solution-derivation-instance-label");
+        const next = label?.nextElementSibling;
+        const scroller = next?.classList.contains("solution-math-display")
+          ? next
+          : next?.closest(".solution-math-display");
+        return Boolean(scroller && scroller.scrollLeft > 0);
+      }, null, { timeout: 3000 });
+      await page.screenshot({
+        path: "github-interface-artifacts/derivation-instance-mobile-end.png",
+        fullPage: true
+      });
+    }
+    console.log(JSON.stringify({
+      check: "principle-application-instance",
+      viewport: viewport.name,
+      relation: setup.relationId,
+      ...sample
+    }));
+  } finally {
+    await context.close();
+  }
+}
+
 try {
   await waitForServer();
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
@@ -269,8 +464,9 @@ try {
       await capture(viewport, scenario, "light");
     }
     await capture(viewport, "problem", "dark");
+    await verifyPrincipleApplicationInstance(viewport);
   }
-  console.log("GitHub Primer desktop/mobile browser checks passed.");
+  console.log("GitHub Primer and Principle/Application/Instance desktop/mobile browser checks passed.");
 } finally {
   await browser?.close();
   server.kill("SIGTERM");
