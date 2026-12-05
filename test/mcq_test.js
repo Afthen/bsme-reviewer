@@ -101,7 +101,7 @@ export async function runMcqTests() {
     {
       id: "mcq_control_engineering_foundations_01",
       path: "src/mcq/control_engineering/foundations/set.json",
-      category: "Foundations & Process Control", minQuestions: 134, pageCount: 47,
+      category: "Foundations & Process Control", minQuestions: 174, pageCount: 47,
       requiredPages: Array.from({ length: 45 }, (_, index) => index + 2)
     },
     {
@@ -175,8 +175,12 @@ export async function runMcqTests() {
       }
       assert.ok(typeof question.explanation === "string" && question.explanation.trim(),
         `Question ${question.id} in ${expected.id} lacks an explanation`);
-      assert.ok(Array.isArray(question.sourcePage) && question.sourcePage.length > 0,
-        `Question ${question.id} in ${expected.id} lacks source page attribution`);
+      if (question.provenance === "supplemental_principles") {
+        assert.deepEqual(question.sourcePage, [], `Supplemental question ${question.id} must not claim a PDF page`);
+      } else {
+        assert.ok(Array.isArray(question.sourcePage) && question.sourcePage.length > 0,
+          `Question ${question.id} in ${expected.id} lacks source page attribution`);
+      }
       if (question.diagramId) {
         assert.ok(!question.image, `Question ${question.id} still depends on a static SVG asset`);
         assert.ok(typeof question.diagramAlt === "string" && question.diagramAlt.trim(),
@@ -226,6 +230,13 @@ export async function runMcqTests() {
   // Authored explanations and page references survive session projection and
   // participate in the source fingerprint used to reject stale restorations.
   const foundationSet = loadedControlBanks.get("mcq_control_engineering_foundations_01");
+
+  const supplementalFoundations = foundationSet.questions.filter(question => question.provenance === "supplemental_principles");
+  assert.equal(supplementalFoundations.length, 40, "Foundations bank must retain its separately attributed principles expansion");
+  assert.deepEqual(supplementalFoundations.map(question => question.id), Array.from({ length: 40 }, (_, index) => index + 135));
+  assert.ok(supplementalFoundations.every(question => Array.isArray(question.sourcePage) && question.sourcePage.length === 0));
+  assert.ok(foundationSet.questions.filter(question => question.id <= 134).every(question => !question.provenance),
+    "Existing lecture-grounded questions must retain their original provenance classification");
   const provenanceQuestion = foundationSet.questions[0];
   const provenanceEntry = {
     setId: foundationSet.id,
