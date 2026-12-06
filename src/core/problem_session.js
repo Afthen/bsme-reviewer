@@ -25,14 +25,13 @@ export function ensureProblemMeasurementId(problem) {
 
 function measurementFingerprintToken(value) {
   const text = String(value ?? "");
-  let first = 2166136261;
-  let second = 5381;
+  const mask = 0xffffffffffffffffn;
+  let hash = 0xcbf29ce484222325n;
   for (let index = 0; index < text.length; index++) {
-    const code = text.charCodeAt(index);
-    first = Math.imul(first ^ code, 16777619);
-    second = Math.imul(second, 33) ^ code;
+    hash ^= BigInt(text.charCodeAt(index));
+    hash = (hash * 0x100000001b3n) & mask;
   }
-  return `${(first >>> 0).toString(36)}-${(second >>> 0).toString(36)}-${text.length.toString(36)}`;
+  return `${hash.toString(36)}-${text.length.toString(36)}`;
 }
 
 export function createProblemMeasurementEventId(problem, step, stepIndex, source, fingerprint) {
