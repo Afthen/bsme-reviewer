@@ -30,6 +30,9 @@ import { createChimneySystem } from "../src/topics/powerplant_design/steam_power
 import { createChimneyRecursiveSpatialView, deriveChimneyDraftOracle } from "../src/topics/powerplant_design/steam_power_plants/chimney/spatial_composition.js";
 import { createActualBraytonSystem } from "../src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/system.js";
 import { actualBraytonTopic } from "../src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/index.js";
+import { idealBraytonTopic } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js";
+import { createBraytonRecursiveSpatialView } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/spatial_composition.js";
+import { createWindPowerRecursiveSpatialView } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/spatial_composition.js";
 
 test("spatial model validates referenced geometry and immutable source data",()=>{
   const input={id:"line",coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},entities:[
@@ -713,15 +716,79 @@ test("chimney recursive schematic remains renderable for a partially recomputed 
   }
 });
 
-test("actual Brayton topic reuses the canonical gas-turbine component topology", () => {
-  for (const sys of ["SI","US"]) {
-    const system=createActualBraytonSystem({sys});
-    const model=actualBraytonTopic.createSpatialModel(system);
-    assert.equal(validateSpatialModel(model),true);
-    assert.equal(model.id,"brayton-gas-turbine-process");
-    assert.ok(model.entities.some(e=>e.id==="compressor"&&e.type==="polygon"));
-    assert.ok(model.entities.some(e=>e.id==="turbine"&&e.type==="polygon"));
-    assert.ok(model.entities.some(e=>e.id==="power-name"&&e.type==="label"&&e.text.includes("Net power")));
+test("ideal and actual Brayton topics share one typed recursive process topology", () => {
+  for (const sys of ["SI", "US"]) {
+    const ideal = idealBraytonTopic.createSpatialView(createIdealBraytonSystem({ sys }));
+    const actual = actualBraytonTopic.createSpatialView(createActualBraytonSystem({ sys }));
+    for (const view of [ideal, actual]) {
+      assert.equal(view.projection.id, "brayton-gas-turbine-process-projection");
+      assert.equal(view.projection.nodes.length, 7);
+      assert.equal(view.projection.edges.length, 7);
+      assert.equal(view.layout.strategy.id, "spatial.schematic.preserve-declared-geometry");
+      assert.equal(view.layout.routes.length, 7);
+      assert.match(view.caption, /not a T–s diagram/);
+      const root = view.composition.definitions.find(definition => definition.id === "diagram-root");
+      assert.equal(root.connections.length, 7);
+      assert.equal(root.relationships.length, 7);
+      const edges = new Map(view.projection.edges.map(edge => [edge.id, edge]));
+      assert.equal(edges.get("air-flow").visualClass, "spatial-flow-air");
+      assert.equal(edges.get("fuel-flow").visualClass, "spatial-flow-fuel");
+      assert.equal(edges.get("combustion-gas-flow").visualClass, "spatial-flow-gas");
+      assert.equal(edges.get("common-shaft").directed, false);
+      assert.deepEqual(edges.get("common-shaft").route, [
+        { x: 2, y: -3 }, { x: 2, y: -3.6 }, { x: 8, y: -3.6 }, { x: 8, y: -3 }
+      ]);
+      assert.equal(edges.get("net-shaft-power").directed, true);
+      assert.equal(edges.get("net-shaft-power").visualClass, "spatial-flow-power");
+    }
+    assert.deepEqual(ideal.projection.nodes.map(node => node.id), actual.projection.nodes.map(node => node.id));
+    assert.deepEqual(ideal.projection.edges.map(edge => edge.id), actual.projection.edges.map(edge => edge.id));
+  }
+});
+
+test("recursive wind schematic preserves three wind streams and the mechanical/electrical conversion chain", () => {
+  for (const sys of ["SI", "US"]) {
+    const system = createWindPowerSystem({ sys, count: 12 });
+    const view = createWindPowerRecursiveSpatialView(system);
+    assert.equal(view.projection.id, "wind-turbine-energy-conversion-projection");
+    assert.equal(view.projection.nodes.length, 12);
+    assert.equal(view.projection.edges.length, 6);
+    assert.equal(view.layout.strategy.id, "spatial.schematic.preserve-declared-geometry");
+    assert.equal(view.layout.routes.length, 6);
+
+    const nodes = new Map(view.projection.nodes.map(node => [node.id, node]));
+    const edges = new Map(view.projection.edges.map(edge => [edge.id, edge]));
+    const rotor = nodes.get("rotor");
+    assert.equal(rotor.geometry.kind, "circle");
+    assert.deepEqual(rotor.geometry.center, { x: 3.4, y: -4.5 });
+    assert.equal(rotor.geometry.radius, 2.5);
+    assert.equal(nodes.get("nacelle").geometry.kind, "rectangle");
+    assert.equal(nodes.get("generator").geometry.kind, "rectangle");
+    assert.equal(nodes.get("tower").geometry.kind, "line");
+    assert.equal(nodes.get("tower-base").geometry.kind, "line");
+
+    const windFlows = ["wind-flow-upper", "wind-flow-center", "wind-flow-lower"].map(id => edges.get(id));
+    assert.ok(windFlows.every(edge => edge.directed && edge.visualClass === "spatial-flow-wind"));
+    assert.ok(windFlows.every(edge => edge.route.length === 2 && edge.route[0].y === edge.route[1].y));
+    assert.equal(new Set(windFlows.map(edge => edge.route[1].y)).size, 3);
+
+    const rotorShaft = edges.get("rotor-low-speed-shaft");
+    assert.equal(rotorShaft.directed, false);
+    assert.equal(rotorShaft.visualClass, "spatial-shaft spatial-rotor-drive-shaft");
+    assert.deepEqual(rotorShaft.route, [{ x: 3.4, y: -4.5 }, { x: 6, y: -4.5 }]);
+    assert.equal(edges.get("mechanical-transfer").directed, true);
+    assert.equal(edges.get("electrical-export").directed, true);
+    assert.equal(edges.get("mechanical-transfer").visualClass, "spatial-flow-power spatial-mechanical-transfer");
+    assert.equal(edges.get("electrical-export").visualClass, "spatial-flow-power spatial-electrical-export");
+
+    const root = view.composition.definitions.find(definition => definition.id === "diagram-root");
+    assert.equal(root.connections.length, 6);
+    assert.equal(root.relationships.length, 6);
+    assert.ok(view.caption.includes(system._u.D_rotor));
+    assert.ok(view.caption.includes(system._u.V_wind));
+    assert.ok(view.caption.includes(system._u.P_output));
+    assert.match(view.caption, /not to scale/);
+    assert.throws(() => createWindPowerRecursiveSpatialView({ ...system, f_operating: 1.1 }), /operating factor/);
   }
 });
 
