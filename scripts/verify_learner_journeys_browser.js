@@ -370,7 +370,8 @@ async function runMcqJourney({ name, viewport, mobile = false, seed }) {
     await options.first().waitFor({ state: "visible", timeout: 60000 });
     const question = (await page.locator("#mcq-stage .mcq-question-text").innerText()).trim();
     assert.ok(question.length > 0, "the MCQ prompt must be visible");
-    await options.first().click();
+    await options.first().focus();
+    await options.first().press("Enter");
     await page.waitForFunction(() =>
       [...document.querySelectorAll("#mcq-stage .mcq-option-btn")]
         .some(button => button.classList.contains("correct") || button.classList.contains("wrong"))
