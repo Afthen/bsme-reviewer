@@ -10,6 +10,40 @@ const LEGACY_SESSION_VERSION = 2;
 const SESSION_VERSION = 3;
 const SET_TAG = "__bsmeProblemSessionType";
 
+export function ensureProblemMeasurementId(problem) {
+  if (!problem || typeof problem !== "object") {
+    throw new TypeError("A problem object is required for measurement identity.");
+  }
+  if (!problem._measurementProblemId) {
+    const random = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    problem._measurementProblemId = `problem-${random}`;
+  }
+  return problem._measurementProblemId;
+}
+
+function measurementFingerprintToken(value) {
+  const text = String(value ?? "");
+  let first = 2166136261;
+  let second = 5381;
+  for (let index = 0; index < text.length; index++) {
+    const code = text.charCodeAt(index);
+    first = Math.imul(first ^ code, 16777619);
+    second = Math.imul(second, 33) ^ code;
+  }
+  return `${(first >>> 0).toString(36)}-${(second >>> 0).toString(36)}-${text.length.toString(36)}`;
+}
+
+export function createProblemMeasurementEventId(problem, step, stepIndex, source, fingerprint) {
+  if (!step || typeof source !== "string" || !source.trim()) {
+    throw new TypeError("A step and measurement source are required.");
+  }
+  const problemId = ensureProblemMeasurementId(problem);
+  const identity = measurementFingerprintToken(JSON.stringify([source, fingerprint ?? source]));
+  return `${problemId}:step:${step.stepIdx ?? stepIndex}:${identity}`;
+}
+
 function resolveStorage(storage) {
   if (storage) return storage;
   try {
