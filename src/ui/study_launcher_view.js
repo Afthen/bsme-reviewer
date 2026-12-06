@@ -188,16 +188,6 @@ export function renderStudyLauncherView(root, {
       element("h2", "study-launcher-item-title", activity.title),
       element("p", "study-launcher-item-detail", activity.detail)
     );
-    const actions = element("div", "study-launcher-actions");
-    if (activity.id === "mcq") {
-      actions.appendChild(renderMcqSettings(
-        activity,
-        launchMode,
-        mcqSettings,
-        mcqQuestionCountMax,
-        onMcqSettingsChange
-      ));
-    }
     const missingScope = activity.scope === "topics" && topicCount === 0
       ? "Select at least one curriculum topic first."
       : activity.scope === "banks" && mcqBankCount === 0
@@ -205,7 +195,18 @@ export function renderStudyLauncherView(root, {
         : activity.scope === "banks" && mcqQuestionCountMax === 0
           ? "The selected question banks contain no available questions."
           : "";
-    item.append(copy, actions);
+    item.appendChild(copy);
+    if (activity.id === "mcq") {
+      const actions = element("div", "study-launcher-actions");
+      actions.appendChild(renderMcqSettings(
+        activity,
+        launchMode,
+        mcqSettings,
+        mcqQuestionCountMax,
+        onMcqSettingsChange
+      ));
+      item.appendChild(actions);
+    }
     if (missingScope) item.appendChild(element("p", "study-launcher-requirement", missingScope));
     list.appendChild(item);
   }
@@ -218,7 +219,7 @@ export function renderStudyLauncherView(root, {
   goal.appendChild(element("span", "study-launcher-goal-label", "Session goal"));
   const goalSelect = element("select", "study-launcher-goal-select");
   goalSelect.setAttribute("aria-label", "Number of study cycles");
-  for (const rounds of [1, 2, 3, 5]) {
+  for (const rounds of [1, 2, 3, 4, 5]) {
     const option = element("option", "", rounds === 1 ? "1 cycle" : `${rounds} cycles`);
     option.value = String(rounds);
     option.selected = rounds === sessionRounds;
@@ -236,8 +237,18 @@ export function renderStudyLauncherView(root, {
     (activity.scope === "topics" && topicCount === 0) ||
     (activity.scope === "banks" && (mcqBankCount === 0 || mcqQuestionCountMax === 0))
   );
+  const coverage = [];
+  if (available.some(activity => activity.scope === "topics")) {
+    coverage.push(`${topicCount} selected topic(s) per topic-based mode`);
+  }
+  if (available.some(activity => activity.id === "mcq")) {
+    coverage.push(`${mcqBankCount} selected bank(s) pooled in MCQ Review`);
+  }
+  if (available.some(activity => activity.id === "unit-conversion")) {
+    coverage.push("one Unit Conversion activity");
+  }
   const summary = element("p", "study-launcher-session-summary",
-    `One cycle covers ${topicCount} selected topic(s), ${mcqBankCount} selected bank(s), and each available mode. Your goal: ${sessionRounds} cycle(s).`
+    `One cycle: ${coverage.join("; ") || "select at least one Study Mode"}. Goal: ${sessionRounds} cycle(s).`
   );
   sessionControls.appendChild(summary);
   if (scopeProblems.length > 0) {

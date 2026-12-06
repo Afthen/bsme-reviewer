@@ -997,7 +997,7 @@ dialog {
 
 @media (max-width: 600px) {
   .study-launcher { padding-top: 4px; }
-  .study-launcher-item { padding: 14px; }
+  .study-launcher-item { grid-template-columns: minmax(0, 1fr); padding: 14px; }
   .study-launcher-item-title { font-size: 16px; }
   .study-launcher-session-controls { grid-template-columns: 1fr; align-items: stretch; }
   .study-launcher-session-summary { grid-row: 2; }
