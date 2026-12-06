@@ -4,7 +4,7 @@
 import { CHIMNEY_VARS_DB } from "./schema.js";
 import { CHIMNEY_RELATIONS } from "./relations.js";
 import { createChimneySystem } from "./system.js";
-import { createChimneySpatialModel } from "./diagram.js";
+import { createChimneyRecursiveSpatialView } from "./spatial_composition.js";
 export const chimneyTopic = Object.freeze({
   id:"powerplant_design_chimney",
   title:"Chimney Draft",
@@ -15,5 +15,5 @@ export const chimneyTopic = Object.freeze({
   varsDb:CHIMNEY_VARS_DB,
   equations:CHIMNEY_RELATIONS,
   createSystem:createChimneySystem,
-  createSpatialModel:createChimneySpatialModel
+  createSpatialView: createChimneyRecursiveSpatialView
 });
