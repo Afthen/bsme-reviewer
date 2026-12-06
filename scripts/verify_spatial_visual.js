@@ -8,25 +8,6 @@ import { DEFAULT_QUADRATURE_METHOD } from "../src/core/numerical_quadrature.js";
 
 const port=4178,base=`http://127.0.0.1:${port}`;
 
-async function countPaintedPixels(page, png) {
-  return page.evaluate(async source => {
-    const image = new Image();
-    image.src = "data:image/png;base64," + source;
-    await image.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
-    const context = canvas.getContext("2d", { willReadFrequently: true });
-    context.drawImage(image, 0, 0);
-    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-    let painted = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i + 3] > 0 && (data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245)) painted++;
-    }
-    return { width: canvas.width, height: canvas.height, paintedPixels: painted };
-  }, png.toString("base64"));
-}
-
 async function countPixelDifference(page, baselinePng, samplePng) {
   return page.evaluate(async ({ baseline, sample }) => {
     async function decode(source) {
