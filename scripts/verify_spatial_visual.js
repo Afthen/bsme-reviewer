@@ -243,8 +243,9 @@ try{
         windSession:scenario.name==="wind"?windProblemSession:null,
         problemSessionKey:PROBLEM_SESSION_STORAGE_KEY
       });
-      const page=await context.newPage(),errors=[];
+      const page=await context.newPage(),errors=[],consoleErrors=[];
       page.on("pageerror",e=>errors.push(e.message));
+      page.on("console",message=>{if(message.type()==="error")consoleErrors.push(message.text());});
       await page.goto(base+"/index.html",{waitUntil:"domcontentloaded"});
       // Start the selected mode directly from the activity launcher.
       await page.evaluate(() => {
@@ -275,7 +276,19 @@ try{
       }, null, { timeout: 5000 });
       // Wait for the CSS width/flex transition to settle before measuring SVGs.
       await page.waitForTimeout(250);
-      await page.waitForSelector("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure",{timeout:60000});
+      try {
+        await page.waitForSelector("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure",{timeout:60000});
+      } catch (error) {
+        const state=await page.evaluate(()=>({
+          selectedTopics:localStorage.getItem("bsme.selectedTopicIds"),
+          sessionKeys:Object.keys(localStorage).filter(key=>/problem/i.test(key)),
+          spatialSlot:document.querySelector("#p-spatial-diagram")?.innerHTML.slice(0,2500)??null,
+          title:document.querySelector("#p-title")?.textContent??null,
+          bodyTail:document.body.innerText.slice(-1400)
+        }));
+        await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-failure.png`,fullPage:true});
+        throw new Error(`${scenario.name}/${viewport.name}: no diagram rendered; pageErrors=${JSON.stringify(errors)}; consoleErrors=${JSON.stringify(consoleErrors)}; state=${JSON.stringify(state)}; cause=${error.message}`);
+      }
       await page.evaluate(()=>document.fonts?.ready);
       const report=await page.evaluate(viewKind=>{
         const figure=document.querySelector("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure"),svg=figure?.querySelector("svg");
