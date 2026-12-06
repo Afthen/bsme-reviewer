@@ -256,8 +256,14 @@ export function createSpatialSvgRenderPlan(input) {
     } : null;
     if (edgeLabel) labels.push(edgeLabel);
     const visualClass = edge.visualClass;
-    if (visualClass !== undefined && (typeof visualClass !== "string" || !/^[a-z][a-z0-9-]*(?:\\s+[a-z][a-z0-9-]*)*$/.test(visualClass))) {
-      fail("invalid-visual-class", `projection.edges[${edge.id}].visualClass`, "Visual classes must be one safe CSS class token");
+    const visualClassTokens = typeof visualClass === "string" ? visualClass.split(/\s+/) : [];
+    if (visualClass !== undefined && (
+      typeof visualClass !== "string" ||
+      !visualClass.trim() ||
+      visualClass.trim() !== visualClass ||
+      visualClassTokens.some(token => !/^[a-z][a-z0-9-]*$/.test(token))
+    )) {
+      fail("invalid-visual-class", `projection.edges[${edge.id}].visualClass`, "Visual classes must be whitespace-separated safe CSS class tokens");
     }
     if (edge.directed !== undefined && typeof edge.directed !== "boolean") {
       fail("invalid-edge-direction", `projection.edges[${edge.id}].directed`, "Edge directed must be boolean when supplied");
