@@ -206,6 +206,70 @@ async function runMcqJourney({ name, viewport, mobile = false, seed }) {
   });
 }
 
+
+async function runMcqMasterySelectionJourney() {
+  const bankId = "mcq_pipe_cns_01_psychrometrics";
+  const masterySeed = {
+    "bsme.selectedTopicIds": JSON.stringify([topicId]),
+    "bsme.selectedMcqIds": JSON.stringify([bankId]),
+    "me_mcq_mastery": JSON.stringify({
+      [`${bankId}::1`]: { attempts: [true], seen: 1 }
+    })
+  };
+  return withBrowserCase({
+    name: "journey-mcq-mastery-selection-persistence",
+    viewport: { width: 390, height: 844 },
+    mobile: true,
+    storageSeed: masterySeed,
+    seed: 32018
+  }, async ({ page }) => {
+    const hamburger = page.locator("#btn-hamburger");
+    if (await hamburger.getAttribute("aria-expanded") !== "true") await hamburger.click();
+    const category = page.getByRole("button", { name: "Expand PIPE-CNS-01", exact: true });
+    await category.waitFor({ state: "visible", timeout: 30000 });
+    await category.click();
+
+    const bank = page.locator(`.topic-mastery-mcq-set[data-mcq-id="${bankId}"]`);
+    await bank.waitFor({ state: "visible", timeout: 30000 });
+    const mastery = (await bank.locator(".topic-mastery-percentage").innerText()).trim();
+    assert.match(mastery, /^100% · 1\/25$/,
+      "the PIPE-CNS bank leaf must visibly show its own question-level mastery projection");
+    assert.equal(await bank.locator(".topic-mastery-bar-fill").evaluate(node => node.style.width), "100%",
+      "the MCQ bank progress bar must reflect its independent evidence");
+
+    const checkbox = bank.locator(".topic-mastery-checkbox");
+    assert.equal(await checkbox.isChecked(), true, "the seeded bank selection must be visible as selected");
+    await checkbox.uncheck();
+    await page.waitForFunction(id =>
+      !JSON.parse(localStorage.getItem("bsme.selectedMcqIds") || "[]").includes(id),
+    bankId);
+    await checkbox.check();
+    await page.waitForFunction(id =>
+      JSON.parse(localStorage.getItem("bsme.selectedMcqIds") || "[]").includes(id),
+    bankId);
+    const selectedTopics = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]")
+    );
+    assert.deepEqual(selectedTopics, [topicId],
+      "changing MCQ bank selection must not mutate generated-problem topic selection");
+
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const reopened = page.locator(`.topic-mastery-mcq-set[data-mcq-id="${bankId}"]`);
+    await reopened.waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await reopened.locator(".topic-mastery-checkbox").isChecked(), true,
+      "the MCQ bank selection must restore after refresh");
+    assert.equal((await reopened.locator(".topic-mastery-percentage").innerText()).trim(), mastery,
+      "the MCQ bank's own mastery projection must restore after refresh");
+    const finalTopics = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]")
+    );
+    assert.deepEqual(finalTopics, [topicId],
+      "MCQ persistence must remain isolated from formula-topic selection");
+    return { bankId, mastery, selectedAfterReload: true, topicSelectionIsolated: true };
+  });
+}
+
 const results = [];
 results.push(await runProblemJourney());
 results.push(await runEquationJourney({
@@ -241,5 +305,6 @@ results.push(await runMcqJourney({
   mobile: true,
   seed: 32017
 }));
+results.push(await runMcqMasterySelectionJourney());
 
 console.log(JSON.stringify({ check: "real-learner-journeys", cases: results.length, results }));
