@@ -253,6 +253,49 @@ export function getSetMastery(setObj) {
   return getSetsReviewSummary([setObj])[0]?.mastery ?? 0;
 }
 
+/**
+ * Build a bank-level projection directly from the MCQ ledger and manifest
+ * denominators. This avoids loading every bank's question payload merely to
+ * display progress in the curriculum tree.
+ */
+export function getMcqManifestReviewSummary(manifests = []) {
+  if (!Array.isArray(manifests) || manifests.length === 0) return [];
+  const summaries = new Map();
+  for (const manifest of manifests) {
+    const total = Number.isSafeInteger(manifest?.count) ? Math.max(0, manifest.count) : 0;
+    summaries.set(manifest.id, {
+      id: manifest.id,
+      total,
+      seen: 0,
+      weak: 0,
+      mastery: 0,
+      _practiced: 0,
+      _masterySum: 0
+    });
+  }
+
+  const store = readMcqMasteryStore();
+  for (const [key, record] of Object.entries(store)) {
+    const separator = key.indexOf("::");
+    if (separator <= 0) continue;
+    const summary = summaries.get(key.slice(0, separator));
+    if (!summary) continue;
+    const mastery = questionMasteryFromRecord(record);
+    if (record?.seen > 0) summary.seen++;
+    if (Array.isArray(record?.attempts) && record.attempts.length > 0) {
+      summary._practiced++;
+      summary._masterySum += mastery;
+      if (mastery < phi(-1)) summary.weak++;
+    }
+  }
+
+  return [...summaries.values()].map(({ _practiced, _masterySum, ...summary }) => ({
+    ...summary,
+    mastery: _practiced > 0 ? _masterySum / _practiced : 0
+  }));
+}
+
+
 export function getSetStats(setObj) {
   const summary = getSetsReviewSummary([setObj])[0];
   return summary

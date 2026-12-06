@@ -285,7 +285,8 @@ export function materializeStudyQueue(plan, { masteryScores = {} } = {}) {
           topicId = entry.topicId || plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
         }
       } else if (entry.type === "mcq") {
-        bankId = plan.scope.mcqBankIds[Math.floor(random() * plan.scope.mcqBankIds.length)];
+        // MCQ is one pooled activity over the complete selected bank scope.
+        bankId = null;
       }
 
       group.items.push({
@@ -481,7 +482,8 @@ function validateMaterializedQueue(plan, queue) {
     if (recipeSlots.has(slot)) return false;
 
     if (item.type === "mcq") {
-      if (!plan.scope.mcqBankIds.includes(item.bankId) || item.topicId !== null) return false;
+      if ((item.bankId !== null && !plan.scope.mcqBankIds.includes(item.bankId)) ||
+          item.topicId !== null) return false;
     } else if (item.type === "problem" || item.type === "equation-selection") {
       if (!plan.scope.topicIds.includes(item.topicId) || item.bankId !== null ||
           (recipeEntry.topicId && item.topicId !== recipeEntry.topicId)) return false;

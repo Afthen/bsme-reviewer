@@ -105,7 +105,7 @@ function renderMcqSettings(activity, launchMode, settings, maximum, onChange) {
 }
 
 /**
- * Present selected Study Modes as directly launchable activities.
+ * Present selected Study Modes as one learner-controlled Study session.
  * Study/Test is a separate launch preference; it never rewrites sidebar mode selection.
  */
 export function renderStudyLauncherView(root, {
@@ -115,8 +115,10 @@ export function renderStudyLauncherView(root, {
   selectedActivityTypes = [],
   launchMode = "study",
   mcqSettings = { questionCount: 25, studyTimerSeconds: 0, testTimerSeconds: 0 },
+  sessionRounds = 1,
   onLaunchModeChange = () => {},
   onMcqSettingsChange = () => {},
+  onSessionRoundsChange = () => {},
   onStart = () => {},
   onOpenCurriculum = () => {}
 } = {}) {
@@ -142,7 +144,7 @@ export function renderStudyLauncherView(root, {
   const heading = element("div", "primer-page-header-content");
   heading.append(
     element("h1", "study-launcher-title", "Study"),
-    element("p", "study-launcher-description", "Choose an activity and start directly. Your curriculum selections remain independent.")
+    element("p", "study-launcher-description", "Choose the modes and curriculum you want to cover. One session cycles through the selected scope; you can end it whenever you are ready.")
   );
   header.append(breadcrumbs, heading);
   root.appendChild(header);
@@ -196,28 +198,71 @@ export function renderStudyLauncherView(root, {
         onMcqSettingsChange
       ));
     }
-    const button = element("button", "study-launcher-start btn btn-primary", "Start");
-    button.type = "button";
-    button.setAttribute("aria-label", "Start " + activity.title);
-    button.appendChild(createOcticon("arrow-right"));
     const missingScope = activity.scope === "topics" && topicCount === 0
       ? "Select at least one curriculum topic first."
       : activity.scope === "banks" && mcqBankCount === 0
         ? "Select at least one question bank first."
-        : "";
-    button.disabled = Boolean(missingScope);
-    if (missingScope) button.title = missingScope;
-    button.addEventListener("click", () => onStart(activity.id));
-    actions.appendChild(button);
+        : activity.scope === "banks" && mcqQuestionCountMax === 0
+          ? "The selected question banks contain no available questions."
+          : "";
     item.append(copy, actions);
     if (missingScope) item.appendChild(element("p", "study-launcher-requirement", missingScope));
     list.appendChild(item);
   }
 
   if (available.length > 0) root.appendChild(list);
+
+  const sessionControls = element("section", "study-launcher-session-controls");
+  sessionControls.setAttribute("aria-label", "Study session goal");
+  const goal = element("label", "study-launcher-goal");
+  goal.appendChild(element("span", "study-launcher-goal-label", "Session goal"));
+  const goalSelect = element("select", "study-launcher-goal-select");
+  goalSelect.setAttribute("aria-label", "Number of study cycles");
+  for (const rounds of [1, 2, 3, 5]) {
+    const option = element("option", "", rounds === 1 ? "1 cycle" : `${rounds} cycles`);
+    option.value = String(rounds);
+    option.selected = rounds === sessionRounds;
+    goalSelect.appendChild(option);
+  }
+  goalSelect.value = String(sessionRounds);
+  goalSelect.addEventListener("change", () => {
+    const value = Number(goalSelect.value);
+    if (Number.isSafeInteger(value)) onSessionRoundsChange(value);
+  });
+  goal.appendChild(goalSelect);
+  sessionControls.appendChild(goal);
+
+  const scopeProblems = available.filter(activity =>
+    (activity.scope === "topics" && topicCount === 0) ||
+    (activity.scope === "banks" && (mcqBankCount === 0 || mcqQuestionCountMax === 0))
+  );
+  const summary = element("p", "study-launcher-session-summary",
+    `One cycle covers ${topicCount} selected topic(s), ${mcqBankCount} selected bank(s), and each available mode. Your goal: ${sessionRounds} cycle(s).`
+  );
+  sessionControls.appendChild(summary);
+  if (scopeProblems.length > 0) {
+    sessionControls.appendChild(element("p", "study-launcher-requirement",
+      `Complete the required curriculum scope for: ${scopeProblems.map(activity => activity.title).join(", ")}.`
+    ));
+  }
+  const start = element("button", "study-launcher-start btn btn-primary", "Start Study session");
+  start.type = "button";
+  start.setAttribute("aria-label", "Start Study session");
+  start.appendChild(createOcticon("arrow-right"));
+  start.disabled = available.length === 0 || scopeProblems.length > 0;
+  if (available.length === 0) start.title = "Select at least one Study Mode.";
+  else if (scopeProblems.length > 0) start.title = "Complete the required curriculum selection before starting.";
+  start.addEventListener("click", () => onStart({
+    activityTypes: available.map(activity => activity.id),
+    rounds: sessionRounds
+  }));
+  sessionControls.appendChild(start);
+  root.appendChild(sessionControls);
+
   return {
     launchMode,
     availableActivityTypes: available.map(activity => activity.id),
-    selectedActivityTypes: [...selected]
+    selectedActivityTypes: [...selected],
+    sessionRounds
   };
 }

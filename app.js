@@ -8,7 +8,7 @@ import { MCQ_MANIFEST, hasMcqSet, loadMcqSets } from "./src/mcq/index.js";
 import {
   listCustomManifests, loadCustomSet, deleteCustomSet
 } from "./src/mcq/custom_store.js";
-import { getSetsReviewSummary } from "./src/mcq/engine.js";
+import { getMcqManifestReviewSummary } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
 import { pickWeakestTopic } from "./src/core/topic_mix.js";
 import {
@@ -36,7 +36,8 @@ import { buildStudyActivityRecipe } from "./src/core/study_activity_recipe.js";
 import {
   loadStudyActivityTypes, saveStudyActivityTypes,
   loadStudyLaunchMode, saveStudyLaunchMode,
-  loadStudyMcqSettings, saveStudyMcqSettings
+  loadStudyMcqSettings, saveStudyMcqSettings,
+  loadStudySessionRounds, saveStudySessionRounds
 } from "./src/core/study_preferences.js";
 import { generateUnitConversionExercise } from "./src/core/unit_conversion_activity.js";
 import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
@@ -125,6 +126,7 @@ let selectedTopicIds = loadSelectedTopicIds();
 let selectedStudyActivityTypes = loadStudyActivityTypes();
 let studyLaunchMode = loadStudyLaunchMode();
 let studyMcqSettings = loadStudyMcqSettings();
+let studySessionRounds = loadStudySessionRounds();
 let selectedMcqIds = loadSelectedMcqIds();
 let customMcqManifests = [];
 const liveMcqMastery = new Map();
@@ -188,9 +190,8 @@ async function deleteImportedMcqSet(id) {
   await deleteCustomSet(id);
   selectedMcqIds = selectedMcqIds.filter(value => value !== id);
   try { localStorage.setItem(SELECTED_MCQS_KEY, JSON.stringify(selectedMcqIds)); } catch (_) {}
-  liveMcqMastery.delete(id);
   customMcqManifests = await listCustomManifests();
-  refreshCurriculumSelector();
+  refreshMcqMasteryProjection();
   if (appMode === "study") {
     if (!studyState || studyState.status !== "active") renderStudyHome();
   } else {
@@ -224,6 +225,16 @@ function updateStudyLaunchMode(mode) {
   renderStudyHome();
 }
 
+function updateStudySessionRounds(rounds) {
+  const saved = saveStudySessionRounds(rounds);
+  if (!saved.success) {
+    console.warn("Study session goal could not be persisted:", saved.reason);
+    return;
+  }
+  studySessionRounds = saved.value;
+  renderStudyHome();
+}
+
 function updateStudyMcqSettings(patch) {
   const next = { ...studyMcqSettings, ...patch };
   const saved = saveStudyMcqSettings(next);
@@ -252,8 +263,10 @@ function renderStudyHome() {
     selectedActivityTypes: selectedStudyActivityTypes,
     launchMode: studyLaunchMode,
     mcqSettings: studyMcqSettings,
+    sessionRounds: studySessionRounds,
     onLaunchModeChange: updateStudyLaunchMode,
     onMcqSettingsChange: updateStudyMcqSettings,
+    onSessionRoundsChange: updateStudySessionRounds,
     onStart: startStudySession,
     onOpenCurriculum: openSidebar
   });
@@ -275,8 +288,8 @@ function renderStudySessionBar() {
     ? ({ problem: "Problem solving", mcq: "Question review", "equation-selection": "Equation identification", "unit-conversion": "Unit conversion" }[current.type] || current.type)
     : "Session complete";
   left.textContent = current
-    ? `Activity ${studyState.cursor + 1} / ${studyState.queue.length} · ${label}`
-    : `Completed ${studyState.outcomes.length} activities`;
+    ? `Cycle ${current.round} / ${studyState.plan.rounds} · Activity ${studyState.cursor + 1} / ${studyState.queue.length} · ${label}`
+    : `Completed ${studyState.outcomes.length} activities across ${studyState.plan.rounds} cycle(s)`;
   bar.appendChild(left);
 
   if (current) {
@@ -350,17 +363,19 @@ function resumeStudySessionFromStorage() {
   renderCurrentStudyActivity();
 }
 
-async function startStudySession(activityType) {
+async function startStudySession({ activityTypes = [], rounds = studySessionRounds } = {}) {
   const sessionId = `study-${Date.now().toString(36)}`;
   try {
+    const recipe = buildStudyActivityRecipe(activityTypes, {
+      mcqBlockSize: studyMcqSettings.questionCount,
+      topicIds: selectedTopicIds
+    });
     const plan = createStudyPlan({
       sessionId,
       topicIds: selectedTopicIds,
       mcqBankIds: selectedMcqIds,
-      recipe: buildStudyActivityRecipe([activityType], {
-        mcqBlockSize: studyMcqSettings.questionCount
-      }),
-      rounds: 1,
+      recipe,
+      rounds,
       seed: sessionId
     });
     const queue = materializeStudyQueue(plan);
@@ -421,9 +436,9 @@ function renderStudySummary() {
   const completed = studyState.outcomes.filter(outcome => outcome.status === "completed").length;
   const skipped = studyState.outcomes.filter(outcome => outcome.status === "skipped").length;
   const heading = document.createElement("h1");
-  heading.textContent = "Activity complete";
+  heading.textContent = "Study session complete";
   const summary = document.createElement("p");
-  summary.textContent = `${completed} activities completed · ${skipped} skipped · ${studyState.outcomes.length} of ${studyState.queue.length} attempted`;
+  summary.textContent = `${completed} activities completed · ${skipped} skipped · ${studyState.outcomes.length} of ${studyState.queue.length} attempted across ${studyState.plan.rounds} cycle(s)`;
   root.append(heading, summary);
   const breakdown = document.createElement("ul");
   for (const type of ["problem", "equation-selection", "unit-conversion", "mcq"]) {
@@ -537,7 +552,7 @@ async function renderCurrentStudyActivity() {
   }
 
   if (activity.type === "mcq") {
-    const banks = (await getSelectedMcqSets()).filter(bank =>
+    const banks = (await getSelectedMcqSets(studyState.plan.scope.mcqBankIds)).filter(bank =>
       bank && Array.isArray(bank.questions) && bank.questions.length > 0
     );
     const totalQuestions = banks.reduce((sum, bank) => sum + bank.questions.length, 0);
@@ -669,9 +684,9 @@ async function getMcqSetById(id) {
   return null;
 }
 
-async function getSelectedMcqSets() {
-  const repoIds = selectedMcqIds.filter(hasMcqSet);
-  const customIds = selectedMcqIds.filter(id => customMcqManifests.some(m => m.id === id));
+async function getSelectedMcqSets(ids = selectedMcqIds) {
+  const repoIds = ids.filter(hasMcqSet);
+  const customIds = ids.filter(id => customMcqManifests.some(m => m.id === id));
   const [repoSets, customSets] = await Promise.all([
     loadMcqSets(repoIds),
     Promise.all(customIds.map(loadCustomSet))
@@ -684,7 +699,7 @@ function startMcqActivityForLauncher(banks, activity, onComplete, savedMode = nu
   if (totalQuestions < 1) return false;
   const requestedCount = Math.max(1, Math.min(
     totalQuestions,
-    Math.trunc(Number(studyMcqSettings.questionCount) || activity.blockSize || 1)
+    Math.trunc(Number(activity.blockSize) || Number(studyMcqSettings.questionCount) || 1)
   ));
   const launchMode = savedMode === "exam" ? "test"
     : savedMode === "study" ? "study"
@@ -814,9 +829,9 @@ async function refreshMcqMode() {
   refreshMcqMasteryProjection(sets);
 }
 
-function refreshMcqMasteryProjection(sets) {
+function refreshMcqMasteryProjection() {
   liveMcqMastery.clear();
-  for (const summary of getSetsReviewSummary(sets)) {
+  for (const summary of getMcqManifestReviewSummary(getAllMcqManifests())) {
     liveMcqMastery.set(summary.id, summary);
   }
   refreshCurriculumSelector();
@@ -860,7 +875,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   initTopicMasteryTree(getCurriculumTreeOptions({
     initialExpandedNodeIds: ["subject:Machine Design", "subject:PIPE-CNS"]
   }));
-  refreshMcqMasteryProjection(await getSelectedMcqSets());
+  refreshMcqMasteryProjection();
   markAppPerformance("topic-tree-initialized");
   setupHeaderActions();
 
@@ -895,13 +910,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     persistStudyState();
   });
 
-  document.addEventListener(MASTERY_CHANGED_EVENT, async () => {
-    if (studyCurrentActivity?.type === "mcq") {
-      const sets = await getSelectedMcqSets();
-      refreshMcqMasteryProjection(sets);
-    } else {
-      refreshCurriculumSelector();
-    }
+  document.addEventListener(MASTERY_CHANGED_EVENT, () => {
+    refreshMcqMasteryProjection();
   });
 
   const btnBack = document.getElementById("btn-back-to-problem");
@@ -931,7 +941,7 @@ async function onCurriculumSelectionChange(selection = {}) {
   refreshCurriculumSelector();
 
   if (appMode === "study") {
-    if (mcqsChanged) refreshMcqMasteryProjection(await getSelectedMcqSets());
+    if (mcqsChanged) refreshMcqMasteryProjection();
     if (!studyState || studyState.status !== "active") renderStudyHome();
     return;
   }
