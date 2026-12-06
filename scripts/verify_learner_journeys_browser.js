@@ -268,6 +268,16 @@ async function runMcqMasterySelectionJourney() {
 
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
+    const reopenedDrawer = page.locator("#sidebar-drawer");
+    const reopenedSubject = reopenedDrawer.locator('.topic-mastery-node[data-node-id="subject:PIPE-CNS"]');
+    if (await reopenedSubject.getAttribute("aria-expanded") !== "true") {
+      await reopenedSubject.locator(".topic-mastery-disclosure").click();
+    }
+    const reopenedCategory = reopenedDrawer.locator(".topic-mastery-category")
+      .filter({ hasText: "PIPE-CNS-01" }).first();
+    if (await reopenedCategory.getAttribute("aria-expanded") !== "true") {
+      await reopenedCategory.locator(".topic-mastery-disclosure").click();
+    }
     const reopened = page.locator(`.topic-mastery-mcq-set[data-mcq-id="${bankId}"]`);
     await reopened.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await reopened.locator(".topic-mastery-checkbox").isChecked(), true,
