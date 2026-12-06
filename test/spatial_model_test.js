@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { withSeededRandom } from "./matrix_helpers.js";
 import { createSpatialModel, validateSpatialModel, getSpatialBounds, projectSpatialModel, solveSpatialModel } from "../src/core/spatial_model.js";
 import { generateProblem } from "../src/core/problem_gen.js";
+import { loadAllTopics } from "../src/topics/index.js";
 import { createShaftBearingSpanSpatialView } from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
 import { createShaftRigidityDeflectionSystem } from "../src/topics/machine_design/shafting/rigidity_deflection/system.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
@@ -577,4 +578,12 @@ test("generated-problem topics cannot register a legacy spatial-model adapter", 
     }),
     error => error instanceof TypeError && /recursive createSpatialView adapter/.test(error.message)
   );
+});
+
+
+test("every registered topic uses only the recursive spatial adapter contract", async () => {
+  const topics = await loadAllTopics();
+  const spatialTopics = topics.filter(topic => typeof topic.createSpatialView === "function");
+  assert.equal(spatialTopics.length, 13);
+  assert.ok(spatialTopics.every(topic => typeof topic.createSpatialModel !== "function"));
 });
