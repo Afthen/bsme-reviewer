@@ -46,6 +46,10 @@ The renderer requires an explicit `projection.frame.yDirection`:
 
 The SVG viewBox uses one uniform world-coordinate transform and `preserveAspectRatio="xMidYMid meet"`. It never applies independent horizontal and vertical scale factors. The physical circle radius remains unchanged in the render plan.
 
+### Stroke and marker scaling
+
+Geometry coordinates are representation-owned and may span very different magnitudes: a physical assembly can use hundreds of millimetres, while a normalized state plot can use coordinates near 0–1. Stroke thickness is presentation, not domain geometry, so every stroked SVG primitive and text halo uses `vector-effect="non-scaling-stroke"`; its visible width remains in screen pixels rather than expanding with the coordinate transform. Arrow markers use `markerUnits="userSpaceOnUse"` and a size derived from the render viewBox, keeping arrowheads proportional to the rendered figure instead of multiplying their size by a world-coordinate stroke width. This prevents normalized state plots from having axes, curves, points, labels, or markers obscure one another while preserving the declared geometry and uniform viewBox transform.
+
 ## 3. Presentation labels and annotations
 
 Node labels may be supplied in `nodeLabels`, keyed by projection node ID; a projection node's optional `label` is the fallback, then its stable ID. Edge labels may be supplied in `edgeLabels`. All label values are plain text.
