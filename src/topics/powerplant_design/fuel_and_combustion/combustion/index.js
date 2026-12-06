@@ -4,7 +4,7 @@
 import { COMBUSTION_VARS_DB } from "./schema.js";
 import { COMBUSTION_RELATIONS } from "./relations.js";
 import { createCombustionSystem } from "./system.js";
-import { createCombustionSpatialModel } from "./diagram.js";
+import { createCombustionRecursiveSpatialView } from "./spatial_composition.js";
 
 export const combustionTopic = Object.freeze({
   id: "powerplant_design_combustion",
@@ -16,5 +16,5 @@ export const combustionTopic = Object.freeze({
   varsDb: COMBUSTION_VARS_DB,
   equations: COMBUSTION_RELATIONS,
   createSystem: createCombustionSystem,
-  createSpatialModel: createCombustionSpatialModel
+  createSpatialView: createCombustionRecursiveSpatialView
 });
