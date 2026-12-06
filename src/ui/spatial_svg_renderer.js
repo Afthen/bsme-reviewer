@@ -226,7 +226,7 @@ export function createSpatialSvgRenderPlan(input) {
       labels.push(label);
     }
     const visualClass = source.visualClass;
-    if (visualClass !== undefined && (typeof visualClass !== "string" || !/^[a-z][a-z0-9-]*(?:\\s+[a-z][a-z0-9-]*)*$/.test(visualClass))) {
+    if (visualClass !== undefined && (typeof visualClass !== "string" || !/^[a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]*)*$/.test(visualClass))) {
       fail("invalid-visual-class", `projection.nodes[${placement.id}].visualClass`, "Visual classes must be one safe CSS class token");
     }
     return { id: placement.id, geometry: rendered, label, ...(visualClass ? { visualClass } : {}) };
