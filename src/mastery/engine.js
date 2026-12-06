@@ -82,13 +82,103 @@ function masteryKey(target) {
     : (target?.masteryId || target?.eqId || target?.id);
   return raw ? (resolveMasteryKey(raw) || raw) : null;
 }
+const MEASUREMENT_SOURCES = Object.freeze([
+  "direct-numerical", "answer-reveal", "inferred-prerequisite", "equation-selection"
+]);
+function emptyMeasurement() {
+  return {
+    sources: {
+      "direct-numerical": { attempts: 0, correct: 0, incorrect: 0, partial: 0 },
+      "answer-reveal": { attempts: 0, revealed: 0 },
+      "inferred-prerequisite": { attempts: 0, correct: 0, incorrect: 0 },
+      "equation-selection": { attempts: 0, correct: 0, incorrect: 0 }
+    },
+    diagnostics: {}
+  };
+}
+function copyMeasurement(value) {
+  const result = emptyMeasurement();
+  if (!value || typeof value !== "object") return result;
+  for (const source of MEASUREMENT_SOURCES) {
+    const incoming = value.sources?.[source];
+    if (!incoming || typeof incoming !== "object") continue;
+    for (const key of Object.keys(result.sources[source])) {
+      const count = incoming[key];
+      if (Number.isSafeInteger(count) && count >= 0) result.sources[source][key] = count;
+    }
+  }
+  for (const [key, count] of Object.entries(value.diagnostics || {})) {
+    if (typeof key === "string" && Number.isSafeInteger(count) && count >= 0) {
+      result.diagnostics[key] = count;
+    }
+  }
+  return result;
+}
+function measurementDiagnosticKeys(diagnostic, source) {
+  const values = Array.isArray(diagnostic) ? diagnostic : diagnostic ? [diagnostic] : [];
+  const keys = [];
+  const equationReasons = new Set([
+    "unknown_equation", "invalid_prefix", "equation_already_used",
+    "ineligible_relation", "invalid_output_variable", "output_already_known",
+    "prerequisites_not_known", "not_isolatable", "not_target_relevant"
+  ]);
+  for (const item of values) {
+    const code = item?.code;
+    if (code === "wrong-variable" &&
+        ["another-required", "given", "dag-connected"].includes(item.role)) {
+      keys.push(`wrong-variable:${item.role}`);
+    } else if (code === "equivalent-unit") {
+      keys.push("equivalent-unit");
+    } else if (code === "unknown") {
+      keys.push("unknown");
+    } else if (source === "equation-selection" && equationReasons.has(code)) {
+      keys.push(`equation-selection:${code}`);
+    }
+  }
+  return keys;
+}
+function addMeasurementEvent(prior, options, success, partial, defaultSource) {
+  const measurement = copyMeasurement(prior);
+  const source = MEASUREMENT_SOURCES.includes(options?.source)
+    ? options.source
+    : defaultSource;
+  if (!MEASUREMENT_SOURCES.includes(source)) return measurement;
+  const counters = measurement.sources[source];
+  counters.attempts++;
+  if (source === "answer-reveal") {
+    counters.revealed++;
+  } else if (partial && source === "direct-numerical") {
+    counters.partial++;
+  } else if (success) {
+    counters.correct++;
+  } else {
+    counters.incorrect++;
+  }
+  for (const key of measurementDiagnosticKeys(options?.diagnostic, source)) {
+    measurement.diagnostics[key] = (measurement.diagnostics[key] || 0) + 1;
+  }
+  return measurement;
+}
+function mergeMeasurementTotals(target, incoming) {
+  for (const source of MEASUREMENT_SOURCES) {
+    for (const key of Object.keys(target.sources[source])) {
+      target.sources[source][key] += incoming.sources[source][key];
+    }
+  }
+  for (const [key, count] of Object.entries(incoming.diagnostics)) {
+    target.diagnostics[key] = (target.diagnostics[key] || 0) + count;
+  }
+  return target;
+}
+
 
 function preservedEquationSelectionMetadata(record = {}) {
   return {
     equationSelectionAttempts: Math.max(0, Math.trunc(Number(record.equationSelectionAttempts) || 0)),
     equationSelectionSuccesses: Math.max(0, Math.trunc(Number(record.equationSelectionSuccesses) || 0)),
     equationSelectionFailures: Math.max(0, Math.trunc(Number(record.equationSelectionFailures) || 0)),
-    processedEventIds: Array.isArray(record.processedEventIds) ? [...record.processedEventIds] : []
+    processedEventIds: Array.isArray(record.processedEventIds) ? [...record.processedEventIds] : [],
+    measurement: copyMeasurement(record.measurement)
   };
 }
 
@@ -118,6 +208,7 @@ function aggregateRecord(key, complexity) {
   let successes = 0, failures = 0, attempts = 0, partialAttempts = 0;
   let equationSelectionAttempts = 0, equationSelectionSuccesses = 0, equationSelectionFailures = 0;
   let weightedRetention = 0, mass = 0;
+  const measurement = emptyMeasurement();
   for (const shard of Object.values(masteryReplicas)) {
     const record = shard.records?.[key];
     if (!record) continue;
@@ -127,13 +218,14 @@ function aggregateRecord(key, complexity) {
     equationSelectionAttempts += evidence.equationSelectionAttempts;
     equationSelectionSuccesses += evidence.equationSelectionSuccesses;
     equationSelectionFailures += evidence.equationSelectionFailures;
+    mergeMeasurementTotals(measurement, copyMeasurement(record.measurement));
     const evidenceMass = evidence.successes + evidence.failures;
     weightedRetention += evidence.retention * evidenceMass; mass += evidenceMass;
   }
   if (!attempts && !successes && !failures) return null;
   return { successes, failures, attempts, partialAttempts,
     equationSelectionAttempts, equationSelectionSuccesses, equationSelectionFailures,
-    lastWork: masteryWork, retention: mass ? weightedRetention / mass : 1 };
+    measurement, lastWork: masteryWork, retention: mass ? weightedRetention / mass : 1 };
 }
 function refreshAggregateState() {
   const keys = new Set();
@@ -224,6 +316,7 @@ export function getMasteryDetails(equation, _topic = null) {
     equationSelectionAttempts: evidence.equationSelectionAttempts,
     equationSelectionSuccesses: evidence.equationSelectionSuccesses,
     equationSelectionFailures: evidence.equationSelectionFailures,
+    measurement: copyMeasurement(record?.measurement),
     successes: evidence.successes,
     failures: evidence.failures,
     observedMastery: evidenceMass > 0
@@ -275,6 +368,13 @@ function decayAndRecord(key, target, success, onlyExisting = false, evidenceOpti
     equationSelectionSuccesses: old.equationSelectionSuccesses + (isEquationSelection && success ? 1 : 0),
     equationSelectionFailures: old.equationSelectionFailures + (isEquationSelection && !success ? 1 : 0),
     processedEventIds: eventId ? [...processedEventIds, eventId] : processedEventIds,
+    measurement: addMeasurementEvent(
+      priorRecord?.measurement,
+      evidenceOptions.measurement,
+      Boolean(success),
+      partial,
+      isEquationSelection ? "equation-selection" : "direct-numerical"
+    ),
     lastWorkVector: { ...masteryWorkVector }
   };
   touchLocalShard(); refreshAggregateState();
@@ -340,9 +440,9 @@ function applyAncestorEvidence(entries = [], success, onlyExisting = false) {
 export function recordAttempt(target, success, _topic = null, evidenceOptions = {}) {
   const key = masteryKey(target);
   if (!key || !isMasteryEligible(target)) return false;
-  decayAndRecord(key, target, Boolean(success), false, evidenceOptions);
-  saveMastery();
-  return true;
+  const changed = decayAndRecord(key, target, Boolean(success), false, evidenceOptions);
+  if (changed) saveMastery();
+  return changed;
 }
 
 /**
@@ -350,11 +450,14 @@ export function recordAttempt(target, success, _topic = null, evidenceOptions = 
  * Its policy is intentionally fixed here: phi(-2) evidence and phi(-2)
  * material-work exposure. A stable event ID is required for crash-safe replay.
  */
-export function recordEquationSelectionAttempt(target, success, { eventId } = {}) {
+export function recordEquationSelectionAttempt(target, success, { eventId, diagnostic } = {}) {
   const key = masteryKey(target);
   if (!key || !isMasteryEligible(target) ||
       typeof eventId !== "string" || !eventId.trim()) return false;
-  const changed = decayAndRecord(key, target, Boolean(success), false, { eventId }, "equation-selection");
+  const changed = decayAndRecord(key, target, Boolean(success), false, {
+    eventId,
+    measurement: { source: "equation-selection", diagnostic }
+  }, "equation-selection");
   if (changed) saveMastery();
   return changed;
 }
