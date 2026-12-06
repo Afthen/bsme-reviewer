@@ -101,6 +101,12 @@ Migrated Powerplant process adapters (Boiler, Open Feedwater Heater, Closed Feed
 
 These adapters must read the generated topic system rather than invent independent illustrative flow values. A schematic may omit construction detail, but its caption must identify that omission and the physical boundary it represents.
 
+## Independent extensibility proof — open-belt drive
+
+The Phase 8 proof in `src/spatial_extensions/open_belt_drive.js` adds a new `mechanical.open-belt-drive` domain without changing shared composition, projection, layout, or renderer dispatch. It reuses one pulley definition for two parameterized instances, connects their public flexible-belt ports, validates rigid poses and center distance, and computes an independent approximate pitch length from primary diameters and center distance. The renderer receives a physical-geometry projection through the existing physical-preservation strategy.
+
+The proof intentionally shows pitch circles and their center-distance relationship only. It does not draw belt wrap geometry or claim contact-angle, belt elasticity, slip, tension, or dynamic behavior. The approximation is not a substitute for a belt-path/contact solution. Positive, infeasible, malformed, and altered-transform cases are tested in `test/spatial_extension_proof_test.js`; responsive output is included in the renderer visual fixture.
+
 ## Rendering contract
 
 The renderer:
