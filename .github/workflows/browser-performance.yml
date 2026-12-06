@@ -47,6 +47,8 @@ permissions:
 jobs:
   browser-baseline:
     runs-on: ubuntu-24.04
+    env:
+      PLAYWRIGHT_VERSION: 1.56.1
     timeout-minutes: 20
     steps:
       - name: Checkout exact verification head
@@ -70,13 +72,13 @@ jobs:
       - name: Generate topic and equation registries
         run: npm run gen:registry
       - name: Install pinned Playwright package
-        run: npm install --no-save --no-package-lock playwright@1.56.1
+        run: npm install --no-save --no-package-lock "playwright@$PLAYWRIGHT_VERSION"
       - name: Restore pinned Playwright Chromium cache
         id: playwright-cache
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-ubuntu-24.04-playwright-1.56.1-chromium
+          key: ${{ runner.os }}-ubuntu-24.04-playwright-${{ env.PLAYWRIGHT_VERSION }}-chromium
       - name: Install pinned Chromium browser only
         run: npx playwright install chromium
       - name: Verify runner-provided Chromium dependencies
