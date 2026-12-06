@@ -36,7 +36,7 @@ export function createSpatialCompositionFromComponents({
     if (!component.geometry || typeof component.geometry !== "object" || Array.isArray(component.geometry)) {
       throw new TypeError(`Spatial component [${component.id}] requires a geometry object.`);
     }
-    if (component.visualClass !== undefined && (typeof component.visualClass !== "string" || !/^[a-z][a-z0-9-]*(?:\\s+[a-z][a-z0-9-]*)*$/.test(component.visualClass))) {
+    if (component.visualClass !== undefined && (typeof component.visualClass !== "string" || !/^[a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]*)*$/.test(component.visualClass))) {
       throw new TypeError(`Spatial component [${component.id}] visualClass must be one safe CSS class token.`);
     }
     if (component.ports !== undefined && !Array.isArray(component.ports)) {
