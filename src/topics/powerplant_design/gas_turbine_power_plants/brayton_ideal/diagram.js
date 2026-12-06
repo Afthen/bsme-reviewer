@@ -1,4 +1,9 @@
 /**
+ * Legacy comparison oracle only. The topic manifest must select the recursive
+ * spatial_composition.js adapter; this module is not a production render path.
+ * Remove after Phase 6 final inventory acceptance replaces its comparison tests.
+ */
+/**
  * Conceptual gas-turbine plant flow schematic.
  * Component placement is topological, not a scaled thermodynamic state plot.
  */
