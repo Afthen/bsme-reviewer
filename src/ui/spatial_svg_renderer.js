@@ -11,6 +11,7 @@ import {
 import { getSpatialGeometryBounds } from "../core/spatial_geometry.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const preserveStrokePixels = element => element.setAttribute("vector-effect", "non-scaling-stroke");
 let renderInstanceSequence = 0;
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const plain = value => Boolean(value) && typeof value === "object" && !Array.isArray(value) &&
@@ -404,6 +405,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     fail("missing-document", "document", "SVG rendering requires a DOM document");
   }
   const plan = createSpatialSvgRenderPlan(input);
+  const markerSize = plan.viewBox.width * 0.02;
   const prefix = `spatial-svg-${encodeId(plan.projectionId)}-${++renderInstanceSequence}`;
   const figure = documentRef.createElement("figure");
   figure.className = className;
@@ -437,8 +439,9 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     marker.setAttribute("viewBox", "0 0 10 10");
     marker.setAttribute("refX", "9");
     marker.setAttribute("refY", "5");
-    marker.setAttribute("markerWidth", "6");
-    marker.setAttribute("markerHeight", "6");
+    marker.setAttribute("markerUnits", "userSpaceOnUse");
+    marker.setAttribute("markerWidth", String(markerSize));
+    marker.setAttribute("markerHeight", String(markerSize));
     marker.setAttribute("orient", "auto-start-reverse");
     const arrow = documentRef.createElementNS(SVG_NS, "path");
     arrow.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
@@ -460,6 +463,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     polyline.setAttribute("stroke-linecap", "round");
     polyline.setAttribute("class", ["spatial-svg-edge", edge.visualClass].filter(Boolean).join(" "));
     if (edge.directed) polyline.setAttribute("marker-end", `url(#${prefix}-arrow)`);
+    preserveStrokePixels(polyline);
     svg.append(polyline);
   }
 
@@ -475,6 +479,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       line.setAttribute("stroke-width", "0.4");
       line.setAttribute("fill", "none");
       line.setAttribute("data-leader-for", annotation.id);
+      preserveStrokePixels(line);
       svg.append(line);
     } else if (annotation.kind === "dimension") {
       for (const [a, b, className] of [
@@ -495,6 +500,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
           line.setAttribute("marker-start", `url(#${prefix}-arrow)`);
           line.setAttribute("marker-end", `url(#${prefix}-arrow)`);
         }
+        preserveStrokePixels(line);
         svg.append(line);
       }
     }
@@ -546,6 +552,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       if (geometry.kind === "arrow") shape.setAttribute("marker-end", `url(#${prefix}-arrow)`);
     }
     shape.setAttribute("data-spatial-node", node.id);
+    preserveStrokePixels(shape);
     svg.append(shape);
   }
 
@@ -567,6 +574,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     element.setAttribute("stroke-linejoin", "round");
     element.setAttribute("class", "spatial-svg-label");
     element.setAttribute("data-spatial-label", label.id);
+    preserveStrokePixels(element);
     const warning = plan.diagnostics.some(item => item.path === label.id);
     if (warning) element.setAttribute("data-overlap-warning", "true");
     element.textContent = label.text;
