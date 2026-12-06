@@ -32,7 +32,7 @@ Polygons must have nonzero area and cannot self-intersect. All visible reference
 
 ## Coordinate and unit rules
 
-1. Topic adapters read the already-resolved generated physical state.
+1. Topic adapters read the already-resolved generated problem state. The generator resolves the selected solution path; fields outside that path may retain their canonical source values or independently selected givens. A diagram adapter must validate only the state relationships it actually depends on and must not require unrelated equations to be globally re-solved. Keep full independent domain oracles as separate canonical-system tests rather than making ordinary rendering fail on unrelated partial-state differences.
 2. Convert all geometry into one declared world unit at the adapter boundary.
 3. Construct positions and dimensions from physical values and declared relationships.
 4. Validate constraints before rendering.
@@ -87,7 +87,7 @@ The model shows only the radial cross-section. Vessel length and end closures ar
 
 ### Powerplant process and cycle schematics
 
-Migrated Powerplant process adapters (Boiler, Open Feedwater Heater, and Combustion) use recursive typed-port compositions and explicit routed projections. Remaining legacy Powerplant adapters still use the flat spatial-model contract and are scheduled under #280. Their coordinate unit is explicitly `process-layout`; stream widths, equipment proportions, and component positions are not physical dimensions.
+Migrated Powerplant process adapters (Boiler, Open Feedwater Heater, Closed Feedwater Heater, Combustion, Plant Energy Balance, and Chimney) use recursive typed-port compositions and explicit routed projections. Ideal/Actual Brayton and Wind remain on the explicit legacy path and are scheduled under #280. Their coordinate unit is explicitly `process-layout`; stream widths, equipment proportions, and component positions are not physical dimensions.
 
 - **Boiler process flow:** fuel and combustion air enter the furnace; feedwater enters the heat-transfer section; steam and flue gas leave through distinct paths. The schematic does not claim to show internal boiler passes, pressure boundaries, or controls.
 - **Ideal Brayton plant:** compressor, combustor, turbine, and shaft-power transfer are represented as a connected gas-turbine process. It is not a T–s plot.
