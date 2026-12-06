@@ -698,6 +698,21 @@ test("chimney schematic distinguishes boiler flue entry, hot-gas rise, and avail
   }
 });
 
+test("chimney recursive schematic remains renderable for a partially recomputed problem state", async () => {
+  const { createChimneyRecursiveSpatialView, deriveChimneyDraftOracle } = await import("../src/topics/powerplant_design/steam_power_plants/chimney/spatial_composition.js");
+  for (const sys of ["SI", "US"]) {
+    const system = createChimneySystem({ sys });
+    const oracle = deriveChimneyDraftOracle(system);
+    assert.ok(oracle.available > 0);
+    const partiallyResolved = { ...system, V_gas: system.V_gas * 1.01 };
+    const view = createChimneyRecursiveSpatialView(partiallyResolved);
+    assert.equal(view.projection.id, "chimney-natural-draft-flow-projection");
+    assert.equal(view.projection.edges.length, 2);
+    assert.equal(view.layout.routes.length, 2);
+    assert.match(view.caption, /Conceptual flue-gas path/);
+  }
+});
+
 test("actual Brayton topic reuses the canonical gas-turbine component topology", () => {
   for (const sys of ["SI","US"]) {
     const system=createActualBraytonSystem({sys});
