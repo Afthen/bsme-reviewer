@@ -55,18 +55,22 @@ export function deriveChimneyDraftOracle(system) {
 }
 
 export function createChimneyRecursiveSpatialView(system, { configuration = {} } = {}) {
-  const oracle = deriveChimneyDraftOracle(system);
+  // Problem generation resolves only the selected solution path. The spatial
+  // schematic must therefore not demand global closure from every dependent
+  // field in that partially recomputed state; the independent oracle remains
+  // available for canonical-system validation in domain tests.
+  const height = normalize(system, "h_chimney", "m", DIMENSIONS.LENGTH);
   const view = createProcessFlowSpatialView({
     id: "chimney-natural-draft-flow",
     representationId: "process.natural-draft-chimney",
     validation: { status: "valid", validatorId: "powerplant.chimney.natural-draft-balance", version: "1" },
     title: "Natural-draft chimney process flow",
     description: "Hot flue gas leaves the boiler, rises through the chimney stack, and exits to atmosphere. Cooler ambient air outside the stack establishes the density head that drives natural draft.",
-    caption: `Natural draft = ${oracle.draft.toFixed(1)} Pa; flow loss = ${oracle.loss.toFixed(1)} Pa; available draft = ${oracle.available.toFixed(1)} Pa. Conceptual topology; stack dimensions are not drawn to scale.`,
+    caption: "Conceptual flue-gas path and buoyancy-draft arrangement; stack dimensions are not drawn to scale.",
     nodes: [
       { id: "ambient-air", label: "Ambient air", kind: "ambient-reference", order: 5, size: { width: 124, height: 48 }, ports: [] },
       { id: "boiler", label: "Boiler / hot flue gas", kind: "boiler-source", order: 10, size: { width: 144, height: 58 }, ports: [{ id: "gas-out", typeId: "flue-gas.mass-flow", direction: "out" }] },
-      { id: "stack", label: `Chimney stack (H=${normalize(system, "h_chimney", "m", DIMENSIONS.LENGTH).toFixed(1)} m)`, kind: "chimney-stack", order: 20, size: { width: 166, height: 72 }, ports: [{ id: "gas-in", typeId: "flue-gas.mass-flow", direction: "in" }, { id: "gas-out", typeId: "flue-gas.mass-flow", direction: "out" }] },
+      { id: "stack", label: `Chimney stack (H=${height.toFixed(1)} m)`, kind: "chimney-stack", order: 20, size: { width: 166, height: 72 }, ports: [{ id: "gas-in", typeId: "flue-gas.mass-flow", direction: "in" }, { id: "gas-out", typeId: "flue-gas.mass-flow", direction: "out" }] },
       { id: "flue-exit", label: "Flue gas out", kind: "atmospheric-outlet", order: 30, size: { width: 124, height: 48 }, ports: [{ id: "gas-in", typeId: "flue-gas.mass-flow", direction: "in" }] }
     ],
     edges: [
@@ -75,5 +79,5 @@ export function createChimneyRecursiveSpatialView(system, { configuration = {} }
     ],
     configuration
   });
-  return Object.freeze({ ...view, oracle });
+  return view;
 }
