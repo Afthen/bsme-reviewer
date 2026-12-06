@@ -12,7 +12,7 @@ import { createBoilerProcessSpatialModel } from "../src/topics/powerplant_design
 import { createBoilerSystem } from "../src/topics/powerplant_design/steam_power_plants/boiler/system.js";
 import { createBraytonPlantSpatialModel } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/diagram.js";
 import { createIdealBraytonSystem } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/system.js";
-import { createDieselCycleTvSpatialModel } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.js";
+import { createDieselCycleTvSpatialView } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.js";
 import { createDieselCycleSystem } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.js";
 import { createOpenFeedwaterSpatialModel } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/diagram.js";
 import { createOpenFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
@@ -495,41 +495,58 @@ test("Brayton plant schematic preserves compressor, combustor, turbine, and shaf
   assert.ok(projectSpatialModel(model, { width: 720, height: 360 }).scale > 0);
 });
 
-test("Diesel-cycle T-v diagram follows the generated cycle state and process constraints", () => {
+test("Diesel-cycle T-v recursive state plot preserves state geometry, cycle continuity, and closure", () => {
   for (const sys of ["SI", "US"]) {
     const system = createDieselCycleSystem({ sys });
-    const model = createDieselCycleTvSpatialModel(system);
-    assert.equal(validateSpatialModel(model), true);
-    assert.equal(model.id, "diesel-cycle-tv-diagram");
-    const point = id => model.entities.find(e => e.id === id);
-    const states = [
-      ["state-1", system.r_k, convertUnitValue(system.T_1, system._u.T_1, "K", DIMENSIONS.TEMPERATURE)],
-      ["state-2", 1, convertUnitValue(system.T_2, system._u.T_2, "K", DIMENSIONS.TEMPERATURE)],
-      ["state-3", system.r_c, convertUnitValue(system.T_3, system._u.T_3, "K", DIMENSIONS.TEMPERATURE)],
-      ["state-4", system.r_k, convertUnitValue(system.T_4, system._u.T_4, "K", DIMENSIONS.TEMPERATURE)]
+    const view = createDieselCycleTvSpatialView(system);
+    assert.equal(view.projection.id, "diesel-cycle-tv-diagram-projection");
+    assert.equal(view.projection.frame.unit, "normalized-T-v-plot");
+    assert.equal(view.projection.representation.semanticClass, "state-plot");
+    assert.equal(view.layout.strategy.id, "spatial.state-plot.preserve-declared-geometry");
+    const nodes = new Map(view.projection.nodes.map(node => [node.id, node]));
+    const compression = nodes.get("compression-curve").geometry.points;
+    const expansion = nodes.get("expansion-curve").geometry.points;
+    const heatAddition = nodes.get("heat-addition").geometry;
+    const heatRejection = nodes.get("heat-rejection").geometry;
+    const temperature = key => convertUnitValue(system[key], system._u?.[key] || "K", "K", DIMENSIONS.TEMPERATURE);
+    const T1 = temperature("T_1"), T2 = temperature("T_2"), T3 = temperature("T_3"), T4 = temperature("T_4");
+    const temperatureScale = Math.max(T3, T4);
+    const expected = [
+      { id: "state-1", point: compression[0], v: system.r_k, t: T1 },
+      { id: "state-2", point: compression[10], v: 1, t: T2 },
+      { id: "state-3", point: heatAddition.to, v: system.r_c, t: T3 },
+      { id: "state-4", point: expansion[10], v: system.r_k, t: T4 }
     ];
-    const temperatureScale = Math.max(states[2][2], states[3][2]);
-    assert.equal(model.coordinateSystem.unit, "normalized-T-v-plot");
-    for (const [id, v, t] of states) {
-      const labelId = id === "state-1" ? "compression-0" :
-        id === "state-2" ? "compression-10" :
-        id === "state-3" ? "state-3" : "expansion-10";
-      const state = point(labelId);
-      assert.ok(Math.abs(state.x - 1.16 * v / system.r_k) < 1e-8);
-      assert.ok(Math.abs(state.y - t / temperatureScale) < 1e-8);
+    assert.equal(compression.length, 11);
+    assert.equal(expansion.length, 11);
+    for (const state of expected) {
+      assert.ok(Math.abs(state.point.x - 1.16 * state.v / system.r_k) < 1e-8);
+      assert.ok(Math.abs(state.point.y - state.t / temperatureScale) < 1e-8);
+      const marker = nodes.get(state.id);
+      assert.equal(marker.geometry.kind, "point");
+      assert.ok(Math.hypot(marker.geometry.position.x - state.point.x, marker.geometry.position.y - state.point.y) < 1e-10);
     }
-    assert.equal(model.entities.filter(e => e.id.startsWith("compression-leg-")).length, 10);
-    assert.equal(model.entities.filter(e => e.id.startsWith("expansion-leg-")).length, 10);
-    assert.ok(model.entities.some(e => e.id === "heat-addition"));
-    assert.ok(model.entities.some(e => e.id === "heat-rejection"));
-    assert.ok(projectSpatialModel(model,{width:720,height:420}).scale>0);
+    assert.deepEqual(heatAddition.from, compression[10]);
+    assert.deepEqual(expansion[0], heatAddition.to);
+    assert.deepEqual(heatRejection.from, expansion[10]);
+    assert.deepEqual(heatRejection.to, compression[0]);
+    assert.equal(nodes.get("compression-curve").visualClass, "spatial-cycle-compression");
+    assert.equal(nodes.get("expansion-curve").visualClass, "spatial-cycle-expansion");
+    assert.equal(nodes.get("heat-addition").visualClass, "spatial-cycle-heat");
+    assert.equal(nodes.get("heat-rejection").visualClass, "spatial-cycle-rejection");
+    const root = view.composition.definitions.find(definition => definition.id === "diagram-root");
+    assert.equal(root.relationships.length, 4);
+    assert.deepEqual(root.relationships.map(item => item.data.state).sort(), ["1", "2", "3", "4"]);
+    assert.equal(view.projection.annotations.length, 6);
+    assert.equal(view.projection.nodes.length, 14);
+    assert.equal(view.layout.placements.length, 14);
   }
 });
 
-test("Diesel-cycle diagram fails closed on impossible ratios and state temperatures", () => {
+test("Diesel-cycle state plot fails closed on impossible ratios and state temperatures", () => {
   const valid = createDieselCycleSystem({ sys: "SI" });
-  assert.throws(() => createDieselCycleTvSpatialModel({ ...valid, r_c: valid.r_k }), RangeError);
-  assert.throws(() => createDieselCycleTvSpatialModel({ ...valid, T_2: valid.T_2 * 2 }), RangeError);
+  assert.throws(() => createDieselCycleTvSpatialView({ ...valid, r_c: valid.r_k }), RangeError);
+  assert.throws(() => createDieselCycleTvSpatialView({ ...valid, T_2: valid.T_2 * 2 }), RangeError);
 });
 
 test("open feedwater-heater schematic has two inlets and one mixed outlet in SI and US", () => {
