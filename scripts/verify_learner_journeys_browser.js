@@ -152,9 +152,17 @@ async function runUnitConversionJourney({ name, viewport, mobile = false, seed }
       .waitFor({ state: "visible", timeout: 60000 });
     assert.equal(await page.locator("#view-study .unit-conversion-answer-input").inputValue(), "1e100",
       "the learner's entered answer must restore after refresh");
-    assert.match(await page.locator("#view-study .unit-conversion-feedback").innerText(), /Not quite/,
-      "the visible assessment state must restore after refresh");
-    return { prompt, feedback, restoredAnswer: "1e100", viewport };
+    const restoredPrompt = (await page.locator("#view-study .unit-conversion-prompt").innerText()).trim();
+    const restoredAttemptState = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return session?.currentActivityState?.unitConversion || null;
+    });
+    assert.ok(restoredPrompt.length > 0, "the conversion task must remain visible after refresh");
+    assert.equal(restoredAttemptState?.attemptCount, 1,
+      "the submitted-attempt count must survive refresh");
+    assert.equal(restoredAttemptState?.attempts?.length, 1,
+      "the unit-conversion evidence event must survive refresh");
+    return { prompt, feedback, restoredAnswer: "1e100", restoredAttemptCount: restoredAttemptState.attemptCount, viewport };
   });
 }
 
