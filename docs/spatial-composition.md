@@ -1,6 +1,6 @@
 # Recursive spatial composition contract — Phase 1
 
-**Status:** Executable schema/validator/resolver used by recursive production-view adapters on the single #292 candidate branch. The contract remains renderer-independent; `main` receives these consumer migrations only when the candidate is merged.
+**Status:** Executable schema/validator/resolver used by recursive production-view adapters on the single #267 candidate branch. The contract remains renderer-independent; `main` receives these consumer migrations only when the candidate is merged. A Phase 8 open-belt-drive extension proof also exercises the same open contracts without adding central domain dispatch.
 
 **Domain semantics:** See [Spatial Domain Semantics](spatial-domain-semantics.md) for the next-layer ownership, representation, constraint, solver-capability, diagnostic, and independent-oracle contract.
 
