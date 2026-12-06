@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { generateProblem } from "../src/core/problem_gen.js";
 import { PROBLEM_SESSION_STORAGE_KEY, saveProblemSession } from "../src/core/problem_session.js";
@@ -130,6 +130,13 @@ try{
       const schematic=figures.find(figure=>figure.dataset.spatialProjection==="open-feedwater-heater-flow");
       const brayton=figures.find(figure=>figure.dataset.spatialProjection==="brayton-gas-turbine-process-projection");
       const wind=figures.find(figure=>figure.dataset.spatialProjection==="wind-turbine-energy-conversion-projection");
+      const belt=figures.find(figure=>figure.dataset.spatialProjection==="open-belt-drive-pitch-projection");
+      const atlasSvg=document.querySelector("#spatial-atlas > svg");
+      const atlasSources=atlasSvg?[...atlasSvg.querySelectorAll("svg[data-spatial-atlas-source]")]:[];
+      const atlasIds=atlasSvg?[...atlasSvg.querySelectorAll("[id]")].map(node=>node.id):[];
+      const atlasReferences=atlasSvg?[...atlasSvg.querySelectorAll("[aria-labelledby], [aria-describedby]")].flatMap(node=>
+        ["aria-labelledby","aria-describedby"].flatMap(name=>(node.getAttribute(name)||"").split(/\\s+/).filter(Boolean))
+      ):[];
       const labels=[...document.querySelectorAll(".spatial-svg-label")];
       const overlapping=[];
       for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
@@ -142,6 +149,15 @@ try{
       });
       return {
         figureCount:figures.length,
+        atlas: {
+          diagramCount: atlasSources.length,
+          pageCount: window.spatialAtlasManifest?.pageCount ?? 0,
+          totalEntries: window.spatialAtlasManifest?.totalEntries ?? 0,
+          duplicateIds: atlasIds.filter((id,index)=>atlasIds.indexOf(id)!==index),
+          unresolvedReferences: atlasReferences.filter(id=>!atlasIds.includes(id)),
+          sourceViewBoxes: atlasSources.map(svg=>svg.getAttribute("viewBox"))
+        },
+        extensionCircles:belt?.querySelectorAll("circle.spatial-svg-physical-circle").length||0,
         physicalCircles:physical?.querySelectorAll("circle.spatial-svg-physical-circle").length||0,
         physicalPoint:physical?.querySelectorAll("circle.spatial-svg-point").length||0,
         schematicNodes:schematic?.querySelectorAll("rect.spatial-svg-node").length||0,
@@ -168,7 +184,9 @@ try{
         viewBoxes:svgs.map(svg=>svg.getAttribute("viewBox"))
       };
     });
-    if(report.figureCount!==4)throw new Error(viewport.name+": expected four recursive SVG figures "+JSON.stringify(report));
+    if(report.figureCount!==5)throw new Error(viewport.name+": expected five recursive SVG figures including the new extension "+JSON.stringify(report));
+    if(report.extensionCircles!==2)throw new Error(viewport.name+": open-belt extension geometry is incomplete "+JSON.stringify(report));
+    if(report.atlas.diagramCount!==5||report.atlas.totalEntries!==5||report.atlas.pageCount!==1||report.atlas.duplicateIds.length||report.atlas.unresolvedReferences.length)throw new Error(viewport.name+": SVG-native atlas identity/accessibility/manifest is incomplete "+JSON.stringify(report.atlas));
     if(report.physicalCircles!==2||report.physicalPoint!==1)throw new Error(viewport.name+": physical pitch geometry is incomplete "+JSON.stringify(report));
     if(report.schematicNodes!==4||report.schematicEdges!==3||report.routedArrowheads!==3)throw new Error(viewport.name+": schematic topology/routing is incomplete "+JSON.stringify(report));
     if(report.braytonEquipment!==3||report.braytonEdges!==7||report.braytonArrowheads!==6||!report.braytonShaft||!report.braytonNetPower)throw new Error(viewport.name+": recursive Brayton process topology is incomplete "+JSON.stringify(report));
@@ -180,7 +198,18 @@ try{
     if(report.widths.some(width=>width<(viewport.name==="narrow-mobile"?220:240)))throw new Error(viewport.name+": recursive SVG is below its readable width "+JSON.stringify(report));
     if(errors.length)throw new Error(viewport.name+": renderer browser errors "+errors.join("; "));
     await page.screenshot({path:`artifacts/recursive-svg-${viewport.name}.png`,fullPage:true});
+    const atlasFigure=page.locator("#spatial-atlas > svg");
+    await atlasFigure.screenshot({path:`artifacts/spatial-svg-atlas-${viewport.name}.png`});
+    const atlasEvidence=await page.evaluate(()=>({
+      svg:new XMLSerializer().serializeToString(document.querySelector("#spatial-atlas > svg")),
+      manifest:window.spatialAtlasManifest
+    }));
+    if(viewport.name==="desktop") {
+      await writeFile("artifacts/spatial-svg-atlas.svg",atlasEvidence.svg,"utf8");
+      await writeFile("artifacts/spatial-svg-atlas-manifest.json",JSON.stringify(atlasEvidence.manifest,null,2),"utf8");
+    }
     console.log(JSON.stringify({recursiveSvgViewport:viewport.name,...report}));
+    console.log(JSON.stringify({atlasViewport:viewport.name,entries:report.atlas.diagramCount,pages:report.atlas.pageCount,sourceViewBoxes:report.atlas.sourceViewBoxes}));
     await page.close();
   }
 
