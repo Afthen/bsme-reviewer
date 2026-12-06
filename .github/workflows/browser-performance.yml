@@ -13,6 +13,7 @@ on:
       - "scripts/benchmark_browser_startup.js"
       - "scripts/browser_test_harness.js"
       - "scripts/verify_browser_harness.js"
+      - "scripts/verify_learner_journeys_browser.js"
       - "scripts/verify_equation_selection_browser.js"
       - "scripts/verify_study_persistence_browser.js"
       - "scripts/verify_pressure_unit_browser.js"
@@ -32,6 +33,7 @@ on:
       - "scripts/benchmark_browser_startup.js"
       - "scripts/browser_test_harness.js"
       - "scripts/verify_browser_harness.js"
+      - "scripts/verify_learner_journeys_browser.js"
       - "scripts/verify_equation_selection_browser.js"
       - "scripts/verify_study_persistence_browser.js"
       - "scripts/verify_pressure_unit_browser.js"
@@ -96,6 +98,8 @@ jobs:
           key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
       - name: Verify canonical Playwright harness readiness and context isolation
         run: node scripts/verify_browser_harness.js
+      - name: Verify real learner journeys across independent activities
+        run: node scripts/verify_learner_journeys_browser.js
       - name: Verify equation-identification KaTeX and DAG interaction
         run: node scripts/verify_equation_selection_browser.js
       - name: Verify app-mode and Study activity refresh persistence
