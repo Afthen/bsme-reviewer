@@ -251,6 +251,26 @@ async function capture(viewport, scenario, theme = "light") {
       throw new Error(`${scenario}: expected one bottom-of-list launch action and no per-activity Start buttons (got ${launcherActions} / ${perActivityActions}).`);
     }
     if (scenario === "sidebar") {
+      const bankProgress = await page.evaluate(() => {
+        for (let index = 0; index < 200; index++) {
+          const collapsed = document.querySelector(
+            ".topic-mastery-node[aria-expanded='false'] > .topic-mastery-row > .topic-mastery-disclosure"
+          );
+          if (!collapsed) break;
+          collapsed.click();
+        }
+        return [...document.querySelectorAll(".topic-mastery-mcq-set")].map(node => ({
+          id: node.dataset.mcqId || "",
+          text: node.textContent || ""
+        }));
+      });
+      const requiredBanks = bankProgress.filter(bank =>
+        bank.id.startsWith("mcq_cse_") || bank.id.startsWith("mcq_pipe_cns_")
+      );
+      if (requiredBanks.length < 2 || requiredBanks.some(bank =>
+          !/Not assessed · 0\/\d+|\d+% · \d+\/\d+/.test(bank.text))) {
+        throw new Error("PIPE-CNS and Civil Service banks must expose their denominator and assessment state before selection: " + JSON.stringify(requiredBanks.slice(0, 8)));
+      }
       await page.waitForTimeout(250);
     } else {
       const clear = page.locator("#study-activity-selector .study-modes-actions button").filter({ hasText: "Clear" });

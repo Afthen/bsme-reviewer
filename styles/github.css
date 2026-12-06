@@ -1936,7 +1936,6 @@ button[data-octicon] > .octicon { margin-right: 6px; }
 .btn > .octicon + span,
 .menu-mini-btn > .octicon + span,
 .topic-mastery-remove > .octicon + span { margin-left: 6px; }
-.study-launcher-start > .octicon,
 .unit-conversion-check > .octicon { margin-left: 6px; }
 .mcq-setup-bottom .btn-generate-next > .octicon { margin-left: 4px; }
 
