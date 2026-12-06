@@ -218,19 +218,22 @@ async function runMcqMasterySelectionJourney() {
   };
   return withBrowserCase({
     name: "journey-mcq-mastery-selection-persistence",
-    viewport: { width: 390, height: 844 },
-    mobile: true,
+    viewport: { width: 1365, height: 900 },
     storageSeed: masterySeed,
     seed: 32018
   }, async ({ page }) => {
     const hamburger = page.locator("#btn-hamburger");
     if (await hamburger.getAttribute("aria-expanded") !== "true") await hamburger.click();
-    const category = page.locator(".topic-mastery-category")
-      .filter({ hasText: "PIPE-CNS-01" }).first();
-    await category.waitFor({ state: "visible", timeout: 30000 });
-    await category.locator(".topic-mastery-disclosure").click();
-
+    const drawer = page.locator("#sidebar-drawer");
+    await page.waitForFunction(() =>
+      document.querySelector("#sidebar-drawer")?.getAttribute("aria-hidden") === "false"
+    );
     const bank = page.locator(`.topic-mastery-mcq-set[data-mcq-id="${bankId}"]`);
+    for (let attempt = 0; attempt < 30 && !(await bank.isVisible().catch(() => false)); attempt++) {
+      const collapsed = drawer.locator('.topic-mastery-node[aria-expanded="false"] .topic-mastery-disclosure').first();
+      if (await collapsed.count() === 0) break;
+      await collapsed.click();
+    }
     await bank.waitFor({ state: "visible", timeout: 30000 });
     const mastery = (await bank.locator(".topic-mastery-percentage").innerText()).trim();
     assert.match(mastery, /^\d+% · 1\/32$/,
