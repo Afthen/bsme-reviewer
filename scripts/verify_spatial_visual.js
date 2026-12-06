@@ -168,7 +168,7 @@ try{
       {name:"boiler",topicId:"powerplant_design_boiler",viewKind:"projection-layout",viewId:"boiler-process-flow-projection"},
       {name:"brayton",topicId:"powerplant_design_brayton_ideal",viewKind:"legacy-model",viewId:"brayton-gas-turbine-process"},
       {name:"actual-brayton",topicId:"powerplant_design_actual_brayton",viewKind:"legacy-model",viewId:"brayton-gas-turbine-process"},
-      {name:"diesel-cycle",topicId:"powerplant_design_diesel_cycle",viewKind:"legacy-model",viewId:"diesel-cycle-tv-diagram"},
+      {name:"diesel-cycle",topicId:"powerplant_design_diesel_cycle",viewKind:"projection-layout",viewId:"diesel-cycle-tv-diagram-projection"},
       {name:"open-feedwater",topicId:"powerplant_design_open_feedwater_heater",viewKind:"projection-layout",viewId:"open-feedwater-heater-flow"},
       {name:"closed-feedwater",topicId:"powerplant_design_closed_feedwater_heater",viewKind:"legacy-model",viewId:"closed-feedwater-heater-flow"},
       {name:"plant-energy",topicId:"powerplant_design_energy_balance",viewKind:"legacy-model",viewId:"powerplant-energy-balance-boundary"},
@@ -265,15 +265,44 @@ try{
           mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),electricalExportHorizontal:isHorizontal(electricalExport),
           title:document.querySelector("#p-title")?.textContent?.trim(),statement:document.querySelector("#p-statement")?.textContent?.trim(),
           width:svg?.getBoundingClientRect().width||0,warnings,labels,overlappingLabels,duplicateMarkerIds,clipped,
-          dieselPaintStructure: model==="diesel-cycle-tv-diagram" ? {
-            compressionSegments:figure.querySelectorAll("line.spatial-cycle-compression").length,
-            expansionSegments:figure.querySelectorAll("line.spatial-cycle-expansion").length,
-            heatAdditionSegments:figure.querySelectorAll("line.spatial-cycle-heat").length,
-            heatRejectionSegments:figure.querySelectorAll("line.spatial-cycle-rejection").length,
-            directionArrows:figure.querySelectorAll("line.spatial-cycle-direction").length,
-            axes:figure.querySelectorAll("line.spatial-cycle-axis").length,
-            stateLabels:[...figure.querySelectorAll("text.spatial-label")].filter(node=>/^state-[1-4]-label$/.test(node.dataset.spatialLabel||"")).length
-          } : null,
+          dieselPaintStructure: projection==="diesel-cycle-tv-diagram-projection" ? (() => {
+            const byId = id => figure.querySelector(`[data-spatial-node="${id}"]`);
+            const compression = byId("compression-curve"), expansion = byId("expansion-curve");
+            const heatAddition = byId("heat-addition"), heatRejection = byId("heat-rejection");
+            const directions = [...figure.querySelectorAll("line.spatial-cycle-direction")];
+            const axes = [...figure.querySelectorAll("line.spatial-cycle-axis")];
+            const statePoints = [...figure.querySelectorAll("circle.spatial-cycle-state")];
+            const stateLabels = [...figure.querySelectorAll("text.spatial-svg-label")].filter(node => /^state-[1-4]-label$/.test(node.dataset.spatialLabel || ""));
+            const parsePoints = node => (node?.getAttribute("points") || "").trim().split(/\\s+/).filter(Boolean).map(pair => pair.split(",").map(Number));
+            const line = node => node ? {
+              from: [Number(node.getAttribute("x1")), Number(node.getAttribute("y1"))],
+              to: [Number(node.getAttribute("x2")), Number(node.getAttribute("y2"))]
+            } : null;
+            const close = (a,b) => Boolean(a&&b&&Math.hypot(a[0]-b[0],a[1]-b[1]) < 1e-6);
+            const cp = parsePoints(compression), ep = parsePoints(expansion);
+            const ha = line(heatAddition), hr = line(heatRejection);
+            const markers = new Map(statePoints.map(node => [node.dataset.spatialNode, [Number(node.getAttribute("cx")),Number(node.getAttribute("cy"))]]));
+            const cycleContinuity = cp.length===11&&ep.length===11&&ha&&hr&&
+              close(cp.at(-1),ha.from)&&close(ha.to,ep[0])&&close(ep.at(-1),hr.from)&&close(hr.to,cp[0]);
+            const statePointsMatch = markers.size===4&&
+              close(markers.get("state-1"),cp[0])&&close(markers.get("state-2"),cp.at(-1))&&
+              close(markers.get("state-3"),ha?.to)&&close(markers.get("state-4"),ep.at(-1));
+            const paintable = node => {
+              if(!node)return false;
+              const style=getComputedStyle(node);
+              const box=node.getBBox?.();
+              return style.display!=="none"&&style.visibility!=="hidden"&&Number(style.opacity)>0&&
+                style.stroke!=="none"&&Number.parseFloat(style.strokeWidth)>0&&
+                Boolean(box&&Number.isFinite(box.width)&&Number.isFinite(box.height)&&(box.width>0||box.height>0));
+            };
+            return {
+              compressionSegments:Math.max(0,cp.length-1),expansionSegments:Math.max(0,ep.length-1),
+              heatAdditionSegments:heatAddition?1:0,heatRejectionSegments:heatRejection?1:0,
+              directionArrows:directions.length,axes:axes.length,stateLabels:stateLabels.length,
+              statePoints:statePoints.length,cycleContinuity,statePointsMatch,
+              eachPrimitivePaintable:[compression,expansion,heatAddition,heatRejection,...directions,...axes,...statePoints].every(paintable)
+            };
+          })() : null,
           horizontalOverflow:document.documentElement.scrollWidth>innerWidth,devicePixelRatio,viewBox:svg?.getAttribute("viewBox")
         };
       },scenario.viewKind);
@@ -285,33 +314,37 @@ if(scenario.name==="thick-cylinder"&&(report.physicalCircleCount!==2||!report.co
 if((scenario.name==="open-feedwater"||scenario.name==="boiler")&&(report.schematicNodes!==4||report.schematicEdges!==3||report.routedArrowheads!==3))throw new Error(viewport.name+"/"+scenario.name+": process topology/routes are incomplete "+JSON.stringify(report));
 if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnostics!==0))throw new Error(viewport.name+"/"+scenario.name+": recursive SVG accessibility/diagnostics failed "+JSON.stringify(report));
       if(scenario.name==="diesel-cycle") {
-        const expected = { compressionSegments:10, expansionSegments:10, heatAdditionSegments:1, heatRejectionSegments:1, directionArrows:4, axes:2, stateLabels:4 };
+        const expected = {
+          compressionSegments:10, expansionSegments:10, heatAdditionSegments:1, heatRejectionSegments:1,
+          directionArrows:4, axes:2, stateLabels:4, statePoints:4,
+          cycleContinuity:true, statePointsMatch:true, eachPrimitivePaintable:true
+        };
         for (const [key, value] of Object.entries(expected)) {
           if (report.dieselPaintStructure?.[key] !== value) {
-            throw new Error(viewport.name+"/diesel-cycle: incomplete T-v primitives "+JSON.stringify(report.dieselPaintStructure));
+            throw new Error(viewport.name+"/diesel-cycle: incomplete or invalid T-v primitives "+JSON.stringify(report.dieselPaintStructure));
           }
         }
-        const originalSvg = page.locator("#p-spatial-diagram .spatial-figure svg");
+        const originalSvg = page.locator("#p-spatial-diagram .spatial-svg-figure svg");
         const originalPng = await originalSvg.screenshot();
         const originalPixels = await countPaintedPixels(page, originalPng);
         await page.evaluate(() => {
-          const original = document.querySelector("#p-spatial-diagram .spatial-figure");
-          if (!original) throw new Error("Diesel original figure is missing before clone probe.");
+          const original = document.querySelector("#p-spatial-diagram .spatial-svg-figure");
+          if (!original) throw new Error("Diesel original recursive figure is missing before clone probe.");
           const clone = original.cloneNode(true);
           clone.dataset.paintProbe = "exact-clone";
           original.after(clone);
         });
         const cloneSvg = page.locator('#p-spatial-diagram [data-paint-probe="exact-clone"] svg');
-        await page.evaluate(() => document.querySelector("#p-spatial-diagram .spatial-figure")?.remove());
+        await page.evaluate(() => document.querySelector("#p-spatial-diagram .spatial-svg-figure")?.remove());
         const clonePng = await cloneSvg.screenshot();
         const clonePixels = await countPaintedPixels(page, clonePng);
         await page.evaluate(({original, clone}) => {
           document.documentElement.dataset.dieselPaintProbe = JSON.stringify({original, clone});
         }, {original:originalPixels,clone:clonePixels});
         await page.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-exact-clone.png`,fullPage:true});
-        console.log(JSON.stringify({dieselPaintProbe:viewport.name,original:originalPixels,exactClone:clonePixels}));
-        if (originalPixels.paintedPixels < 20) {
-          throw new Error(viewport.name+"/diesel-cycle: mounted SVG produced fewer than 20 non-background pixels; exact-clone probe="+JSON.stringify(clonePixels));
+        console.log(JSON.stringify({dieselPaintProbe:viewport.name,original:originalPixels,exactClone:clonePixels,structure:report.dieselPaintStructure}));
+        if (originalPixels.paintedPixels < 20 || clonePixels.paintedPixels < 20) {
+          throw new Error(viewport.name+"/diesel-cycle: mounted or exact-clone recursive SVG produced fewer than 20 non-background pixels; "+JSON.stringify({original:originalPixels,clone:clonePixels}));
         }
       }
       if(scenario.name==="bevel-gears"&&(
