@@ -469,7 +469,7 @@ try {
     });
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-    await page.locator('#view-study .study-launcher-item[data-activity-type="mcq"] .study-launcher-start').click();
+    await page.locator('#view-study .study-launcher-start').click();
     await page.locator("#mcq-stage .mcq-instant-card").waitFor({ state: "visible", timeout: 60000 });
     await page.waitForFunction(() => document.getElementById("mcq-timer-pill")?.textContent === "00:05");
     const firstCard = await page.evaluate(() => ({
@@ -502,7 +502,7 @@ try {
     }
     await closeStudySidebar(page);
     await page.locator('#view-study .study-launcher-mode-choice[data-launch-mode="test"]').click();
-    await page.locator('#view-study .study-launcher-item[data-activity-type="problem"] .study-launcher-start').click();
+    await page.locator('#view-study .study-launcher-start').click();
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     const problemTest = await page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
@@ -513,7 +513,7 @@ try {
         mode: localStorage.getItem("bsme.studyLaunchMode.v1")
       };
     });
-    if (!problemTest.title.trim() || problemTest.queueTypes.join(",") !== "problem" ||
+    if (!problemTest.title.trim() || problemTest.queueTypes.join(",") !== "problem,mcq" ||
         problemTest.mode !== "test" ||
         problemTest.selected.join(",") !== "problem,mcq,equation-selection,unit-conversion" ||
         errors.length) {
@@ -756,23 +756,27 @@ try {
     await context.close();
   }
 
-  // Multiple modes remain selected together, but each direct launch owns an independent activity.
+  // One continuous queue cycles through all selected modes and all selected topics.
   {
     const { context, page, errors } = await createStudyPage();
     await openStudySidebar(page);
     const actions = page.locator("#study-activity-selector .study-modes-actions button");
     await actions.filter({ hasText: "Clear" }).click();
-    for (const type of ["mcq", "equation-selection", "problem"]) {
+    for (const type of ["equation-selection", "problem", "mcq"]) {
       await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
     }
     await closeStudySidebar(page);
+    await page.evaluate(() => localStorage.setItem("bsme.studySessionRounds.v1", "2"));
     const available = await page.locator("#view-study .study-launcher-item").evaluateAll(
       items => items.map(item => item.dataset.activityType)
     );
-    if (!["mcq", "equation-selection", "problem"].every(type => available.includes(type))) {
-      throw new Error("Selected modes were not all available in the direct launcher: " + JSON.stringify(available));
+    if (!["equation-selection", "problem", "mcq"].every(type => available.includes(type))) {
+      throw new Error("Selected modes were not all available in the session launcher: " + JSON.stringify(available));
     }
-    await page.locator('#view-study .study-launcher-item[data-activity-type="equation-selection"] .study-launcher-start').click();
+    if (await page.locator("#view-study .study-launcher-start").count() !== 1) {
+      throw new Error("Study launcher must expose exactly one primary launch action.");
+    }
+    await page.locator("#view-study .study-launcher-start").click();
     await page.locator("#view-study .equation-selection-choice").first().waitFor({ state: "visible", timeout: 60000 });
 
     const queueSnapshot = () => page.evaluate(() => {
@@ -782,22 +786,27 @@ try {
         status: session?.status ?? null,
         currentActivityId: session?.currentActivityState?.activityId ?? null,
         selectedEquationIds: session?.currentActivityState?.selectedEquationIds ?? null,
+        rounds: session?.plan?.rounds ?? null,
         queue: (session?.queue || []).map(item => ({
           type: item.type,
+          round: item.round,
           activityId: item.activityId,
           topicId: item.topicId,
-          bundleId: item.bundleId ?? null,
-          bundleRole: item.bundleRole ?? null,
-          sequenceGroup: item.sequenceGroup ?? null
+          bankId: item.bankId,
+          bundleId: item.bundleId ?? null
         })),
         selectedModes: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]")
       };
     });
 
     const before = await queueSnapshot();
-    if (before.queue.length !== 1 || before.queue[0].type !== "equation-selection" ||
-        before.queue[0].bundleId !== null || before.selectedModes.join(",") !== "mcq,equation-selection,problem") {
-      throw new Error("Direct activity launch changed other selected modes or created a mixed-mode queue: " + JSON.stringify(before));
+    const expectedCycle = ["equation-selection", "problem", "mcq"];
+    if (before.rounds !== 2 || before.queue.length !== expectedCycle.length * 2 ||
+        before.queue.slice(0, 3).map(item => item.type).join(",") !== expectedCycle.join(",") ||
+        before.queue.slice(3, 6).map(item => item.type).join(",") !== expectedCycle.join(",") ||
+        before.queue[0].bundleId !== null ||
+        before.selectedModes.join(",") !== expectedCycle.join(",")) {
+      throw new Error("Session did not freeze the selected mode order and two-cycle goal: " + JSON.stringify(before));
     }
 
     await resumeAfterRefresh(page);
@@ -805,7 +814,7 @@ try {
     const afterResume = await queueSnapshot();
     if (JSON.stringify(afterResume.queue) !== JSON.stringify(before.queue) ||
         afterResume.selectedModes.join(",") !== before.selectedModes.join(",") || errors.length) {
-      throw new Error("Direct activity state or other mode selections changed on refresh: " + JSON.stringify({ before, afterResume, errors }));
+      throw new Error("Mixed-mode queue or selected scope changed on refresh: " + JSON.stringify({ before, afterResume, errors }));
     }
 
     const firstStep = await page.evaluate(() => {
@@ -827,16 +836,28 @@ try {
       { timeout: 60000 }
     );
     const afterStepRefresh = await queueSnapshot();
-    if (afterStepRefresh.queue.length !== 1 ||
+    if (afterStepRefresh.queue.length !== 6 ||
         afterStepRefresh.currentActivityId !== afterStepRefresh.queue[0].activityId ||
         afterStepRefresh.selectedEquationIds?.length !== 1 ||
-        afterStepRefresh.selectedModes.join(",") !== "mcq,equation-selection,problem" || errors.length) {
-      throw new Error("Independent equation activity checkpoint did not survive refresh: " + JSON.stringify({ afterStepRefresh, errors }));
+        afterStepRefresh.selectedModes.join(",") !== expectedCycle.join(",") || errors.length) {
+      throw new Error("Equation checkpoint did not survive within the mixed session: " + JSON.stringify({ afterStepRefresh, errors }));
     }
-    console.log(JSON.stringify({ check: "multi-mode-direct-launch-refresh", queue: afterStepRefresh.queue, selectedModes: afterStepRefresh.selectedModes }));
+
+    await page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click();
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const afterProblem = await queueSnapshot();
+    if (afterProblem.cursor !== 1 || afterProblem.queue[afterProblem.cursor]?.type !== "problem") {
+      throw new Error("Skipping equation identification did not advance to the next queued mode: " + JSON.stringify(afterProblem));
+    }
+    await page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click();
+    await page.locator("#mcq-stage .mcq-instant-card").waitFor({ state: "visible", timeout: 60000 });
+    const afterMcq = await queueSnapshot();
+    if (afterMcq.cursor !== 2 || afterMcq.queue[afterMcq.cursor]?.type !== "mcq" || errors.length) {
+      throw new Error("The mixed session did not advance from problem generation to MCQ review: " + JSON.stringify({ afterMcq, errors }));
+    }
+    console.log(JSON.stringify({ check: "mixed-mode-session-cycle-and-refresh", queue: afterMcq.queue, selectedModes: afterMcq.selectedModes }));
     await context.close();
   }
-
   // Unit conversion: preserve the learner's typed value and attempt state.
   {
     const { context, page, errors } = await createStudyPage();
