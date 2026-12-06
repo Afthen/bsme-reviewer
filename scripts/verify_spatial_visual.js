@@ -27,6 +27,38 @@ async function countPaintedPixels(page, png) {
   }, png.toString("base64"));
 }
 
+async function countPixelDifference(page, baselinePng, samplePng) {
+  return page.evaluate(async ({ baseline, sample }) => {
+    async function decode(source) {
+      const image = new Image();
+      image.src = "data:image/png;base64," + source;
+      await image.decode();
+      return image;
+    }
+    const [a, b] = await Promise.all([decode(baseline), decode(sample)]);
+    if (a.naturalWidth !== b.naturalWidth || a.naturalHeight !== b.naturalHeight) {
+      throw new Error("Isolated SVG pixel samples must have identical dimensions.");
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = a.naturalWidth;
+    canvas.height = a.naturalHeight;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    context.drawImage(a, 0, 0);
+    const before = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(b, 0, 0);
+    const after = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let changed = 0;
+    for (let i = 0; i < before.length; i += 4) {
+      if (Math.abs(before[i] - after[i]) > 8 ||
+          Math.abs(before[i + 1] - after[i + 1]) > 8 ||
+          Math.abs(before[i + 2] - after[i + 2]) > 8 ||
+          Math.abs(before[i + 3] - after[i + 3]) > 8) changed++;
+    }
+    return { width: canvas.width, height: canvas.height, changedPixels: changed };
+  }, { baseline: baselinePng.toString("base64"), sample: samplePng.toString("base64") });
+}
+
 // The Wind Powerplant topic has a stochastic interval-count sampler. Keep the
 // real-app visual test deterministic and bounded by materializing one standard
 // 12-interval problem before the desktop/mobile browser contexts are created.
@@ -344,18 +376,40 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         const originalPng = await originalSvg.screenshot();
         const originalPixels = await countPaintedPixels(page, originalPng);
         const primitivePixelEvidence = {};
+        await page.evaluate(() => {
+          const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
+          for(const child of svg.children) {
+            if(["defs","title","desc"].includes(child.tagName.toLowerCase()))continue;
+            child.dataset.paintProbeOriginalVisibility=child.style.visibility;
+            child.style.visibility="hidden";
+          }
+        });
+        const blankPng=await originalSvg.screenshot();
         for (const id of ["compression-curve","expansion-curve","heat-addition","heat-rejection","compression-direction","state-1","x-axis"]) {
           await page.evaluate(targetId => {
             const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
-            for(const child of svg.children) {
-              if(["defs","title","desc"].includes(child.tagName.toLowerCase())||child.dataset.spatialNode===targetId)continue;
-              child.dataset.paintProbePreviousVisibility=child.style.visibility;
-              child.style.visibility="hidden";
-            }
+            const target=[...svg.children].find(child=>child.dataset.spatialNode===targetId);
+            if(!target)throw new Error("Missing isolated Diesel primitive "+targetId);
+            target.style.visibility=target.dataset.paintProbeOriginalVisibility||"visible";
           },id);
           const isolatedPng=await originalSvg.screenshot();
-          primitivePixelEvidence[id]=await countPaintedPixels(page,isolatedPng);
-          await page.evaluate(() => {
+          primitivePixelEvidence[id]=await countPixelDifference(page,blankPng,isolatedPng);
+          await page.evaluate(targetId => {
+            const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
+            const target=[...svg.children].find(child=>child.dataset.spatialNode===targetId);
+            target.style.visibility="hidden";
+          },id);
+        }
+        await page.evaluate(() => {
+          const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
+          for(const child of svg.children) {
+            if(child.dataset.paintProbeOriginalVisibility===undefined)continue;
+            child.style.visibility=child.dataset.paintProbeOriginalVisibility;
+            delete child.dataset.paintProbeOriginalVisibility;
+          }
+        });
+        console.log(JSON.stringify({dieselPrimitivePixelEvidence:viewport.name,primitivePixelEvidence}));
+        await page.evaluate(() => {
             const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
             for(const child of svg.children) {
               if(child.dataset.paintProbePreviousVisibility===undefined)continue;
@@ -382,7 +436,7 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         await page.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-exact-clone.png`,fullPage:true});
         console.log(JSON.stringify({dieselPaintProbe:viewport.name,original:originalPixels,exactClone:clonePixels,structure:report.dieselPaintStructure}));
         if (originalPixels.paintedPixels < 20 || clonePixels.paintedPixels < 20 ||
-            Object.values(primitivePixelEvidence).some(item=>item.paintedPixels<1)) {
+            Object.values(primitivePixelEvidence).some(item=>item.changedPixels<1)) {
           throw new Error(viewport.name+"/diesel-cycle: mounted or exact-clone SVG contains primitives with no isolated painted pixels; "+JSON.stringify({original:originalPixels,clone:clonePixels,primitivePixelEvidence}));
         }
       }
