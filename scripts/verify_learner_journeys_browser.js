@@ -212,7 +212,11 @@ async function runPartialProblemGradingJourney() {
     await page.waitForFunction(() =>
       document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-partial")
     , null, { timeout: 30000 });
-    const feedback = (await page.locator("#p-solution-flow .answer-feedback-partial").first().innerText()).trim();
+    const feedbackNode = page.locator("#p-solution-flow .answer-feedback-partial").first();
+    await feedbackNode.waitFor({ state: "attached", timeout: 30000 });
+    await feedbackNode.scrollIntoViewIfNeeded();
+    assert.equal(await feedbackNode.isVisible(), true, "partial-credit feedback must be visible to the learner");
+    const feedback = (await feedbackNode.textContent()).trim();
     assert.match(feedback, /Partial credit:/,
       "a physically correct value assigned to a connected but different variable must receive partial credit");
     assert.match(feedback, /given in this problem/i,
@@ -224,7 +228,10 @@ async function runPartialProblemGradingJourney() {
     assert.equal(await restored.evaluate(input => input.classList.contains("state-partial")), true,
       "partial-answer status must restore visibly after refresh");
     assert.equal(await restored.inputValue(), alternateText);
-    const restoredFeedback = (await page.locator("#p-solution-flow .answer-feedback-partial").first().innerText()).trim();
+    const restoredFeedbackNode = page.locator("#p-solution-flow .answer-feedback-partial").first();
+    await restoredFeedbackNode.waitFor({ state: "attached", timeout: 30000 });
+    assert.equal(await restoredFeedbackNode.isVisible(), true, "restored partial-credit feedback must remain visible");
+    const restoredFeedback = (await restoredFeedbackNode.textContent()).trim();
     assert.equal(restoredFeedback, feedback,
       "the learner's partial-credit diagnostic must survive refresh");
     return { target, alternateGiven, feedback, restoredPartialState: true };
