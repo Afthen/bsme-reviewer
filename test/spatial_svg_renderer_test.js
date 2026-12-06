@@ -9,6 +9,8 @@ import {
   validateSpatialLayoutResult,
   validateSpatialProjection
 } from "../src/core/spatial_layout.js";
+import { createSpatialCompositionFromComponents } from "../src/core/spatial_component_factory.js";
+import { createDeclaredSchematicSpatialView } from "../src/core/spatial_schematic_view.js";
 import {
   createSpatialSvgRenderPlan,
   renderSpatialSvg
@@ -359,4 +361,38 @@ test("renderer rejects an invalid explicit label-size ratio", () => {
     () => createSpatialSvgRenderPlan(renderInput(view, { labelFontSizeRatio: 0.2 })),
     error => error.code === "invalid-label-font-size"
   );
+});test("declared schematic render plan preserves per-edge visual classes and direction", () => {
+  const composition = createSpatialCompositionFromComponents({
+    id: "edge-style-regression",
+    domainId: "test.edge-style",
+    representation: "schematic-topology",
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "schematic-layout", handedness: "right" },
+    components: [
+      { id: "a", geometry: { kind: "rectangle", x: 0, y: 0, width: 2, height: 1 } },
+      { id: "b", geometry: { kind: "rectangle", x: 4, y: 0, width: 2, height: 1 } }
+    ],
+    relationships: [
+      { id: "flow", kind: "flow", from: "a", to: "b", data: { directed: true, route: [{ x: 2, y: 0.5 }, { x: 4, y: 0.5 }], visualClass: "spatial-flow-wind" } },
+      { id: "shaft", kind: "shaft", from: "a", to: "b", data: { directed: false, route: [{ x: 2, y: 0.8 }, { x: 4, y: 0.8 }], visualClass: "spatial-shaft" } }
+    ]
+  });
+  const view = createDeclaredSchematicSpatialView({
+    id: "edge-style-regression",
+    title: "Edge style regression",
+    description: "Declared edge classes and direction are retained."
+    , composition
+  });
+  const plan = createSpatialSvgRenderPlan({
+    projection: view.projection,
+    layout: view.layout,
+    title: view.title,
+    description: view.description,
+    caption: view.caption
+  });
+  const edges = new Map(plan.edges.map(edge => [edge.id, edge]));
+  assert.equal(edges.get("flow").directed, true);
+  assert.equal(edges.get("flow").visualClass, "spatial-flow-wind");
+  assert.equal(edges.get("shaft").directed, false);
+  assert.equal(edges.get("shaft").visualClass, "spatial-shaft");
 });
+
