@@ -208,6 +208,30 @@ export function mergeUnitConversionFlags(current = EMPTY_UNIT_CONVERSION_FLAGS, 
 function validCounter(value) {
   return Number.isFinite(value) && value >= 0;
 }
+const MEASUREMENT_COUNTERS = Object.freeze({
+  "direct-numerical": ["attempts", "correct", "incorrect", "partial"],
+  "answer-reveal": ["attempts", "revealed"],
+  "inferred-prerequisite": ["attempts", "correct", "incorrect"],
+  "equation-selection": ["attempts", "correct", "incorrect"]
+});
+function validMeasurementMetadata(value) {
+  if (value === undefined) return true;
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      !value.sources || typeof value.sources !== "object" || Array.isArray(value.sources) ||
+      !value.diagnostics || typeof value.diagnostics !== "object" || Array.isArray(value.diagnostics)) return false;
+  for (const [source, counters] of Object.entries(MEASUREMENT_COUNTERS)) {
+    const actual = value.sources[source];
+    if (!actual || typeof actual !== "object" || Array.isArray(actual) ||
+        Object.keys(actual).some(key => !counters.includes(key)) ||
+        counters.some(key => !Number.isSafeInteger(actual[key]) || actual[key] < 0)) return false;
+    if (actual.attempts !== counters.slice(1).reduce((sum, key) => sum + actual[key], 0)) return false;
+  }
+  if (Object.keys(value.sources).some(source => !Object.hasOwn(MEASUREMENT_COUNTERS, source))) return false;
+  const diagnosticPattern = /^(unknown|equivalent-unit|wrong-variable:(another-required|given|dag-connected)|equation-selection:(unknown_equation|invalid_prefix|equation_already_used|ineligible_relation|invalid_output_variable|output_already_known|prerequisites_not_known|not_isolatable|not_target_relevant))$/;
+  return Object.entries(value.diagnostics).every(([key, count]) =>
+    diagnosticPattern.test(key) && Number.isSafeInteger(count) && count >= 0
+  );
+}
 function validReplicaMap(value, validateShard) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   return Object.entries(value).every(([id, shard]) =>
@@ -230,7 +254,8 @@ export function validateMasteryReplicas(replicas) {
       (record.processedEventIds === undefined ||
         (Array.isArray(record.processedEventIds) &&
           record.processedEventIds.every(id => typeof id === "string" && id.length > 0) &&
-          new Set(record.processedEventIds).size === record.processedEventIds.length))
+          new Set(record.processedEventIds).size === record.processedEventIds.length)) &&
+      validMeasurementMetadata(record.measurement)
     )
   );
 }
