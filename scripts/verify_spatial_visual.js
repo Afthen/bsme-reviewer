@@ -355,12 +355,6 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         }
         const originalSvg = page.locator("#p-spatial-diagram .spatial-svg-figure svg");
         await originalSvg.scrollIntoViewIfNeeded();
-        const svgBox=await originalSvg.boundingBox();
-        if(!svgBox)throw new Error("Diesel SVG has no browser bounding box.");
-        const svgClip={
-          x:Math.max(0,Math.floor(svgBox.x)),y:Math.max(0,Math.floor(svgBox.y)),
-          width:Math.ceil(svgBox.width),height:Math.ceil(svgBox.height)
-        };
         await page.evaluate(() => {
           const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
           for(const child of svg.children) {
@@ -369,7 +363,7 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
             child.style.visibility="hidden";
           }
         });
-        const blankPng=await page.screenshot({clip:svgClip});
+        const blankPng=await page.screenshot({animations:"disabled"});
         const primitivePixelEvidence = {};
         for (const id of ["compression-curve","expansion-curve","heat-addition","heat-rejection","compression-direction","state-1","x-axis"]) {
           await page.evaluate(targetId => {
@@ -378,7 +372,7 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
             if(!target)throw new Error("Missing isolated Diesel primitive "+targetId);
             target.style.visibility=target.dataset.paintProbeOriginalVisibility||"visible";
           },id);
-          const isolatedPng=await page.screenshot({clip:svgClip});
+          const isolatedPng=await page.screenshot({animations:"disabled"});
           primitivePixelEvidence[id]=await countPixelDifference(page,blankPng,isolatedPng);
           await page.evaluate(targetId => {
             const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
@@ -394,7 +388,7 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
             delete child.dataset.paintProbeOriginalVisibility;
           }
         });
-        const originalPng=await page.screenshot({clip:svgClip});
+        const originalPng=await page.screenshot({animations:"disabled"});
         const originalPixels=await countPixelDifference(page,blankPng,originalPng);
         console.log(JSON.stringify({dieselPrimitivePixelEvidence:viewport.name,primitivePixelEvidence}));
         await page.evaluate(() => {
@@ -406,7 +400,7 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         });
         const cloneSvg = page.locator('#p-spatial-diagram [data-paint-probe="exact-clone"] svg');
         await page.evaluate(() => document.querySelector("#p-spatial-diagram .spatial-svg-figure")?.remove());
-        const clonePng = await page.screenshot({clip:svgClip});
+        const clonePng = await page.screenshot({animations:"disabled"});
         const clonePixels = await countPixelDifference(page, blankPng, clonePng);
         await page.evaluate(({original, clone}) => {
           document.documentElement.dataset.dieselPaintProbe = JSON.stringify({original, clone});
