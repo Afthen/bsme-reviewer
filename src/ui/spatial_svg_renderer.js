@@ -248,14 +248,21 @@ export function createSpatialSvgRenderPlan(input) {
       }
       points = [toPoint(from.center), toPoint(to.center)];
     }
-    const labelText = edgeLabels[edge.id] ?? "";
+    const labelText = edgeLabels[edge.id] ?? edge.label ?? "";
     const midpoint = points[Math.floor(points.length / 2)];
     const edgeLabel = labelText ? {
       id: `edge-${edge.id}`, text: labelText, x: midpoint.x, y: midpoint.y - span * 0.012,
       anchor: "middle", fontSize: consistentLabelFontSize ?? span * 0.018
     } : null;
     if (edgeLabel) labels.push(edgeLabel);
-    edges.push({ id: edge.id, points, label: edgeLabel });
+    const visualClass = edge.visualClass;
+    if (visualClass !== undefined && (typeof visualClass !== "string" || !/^[a-z][a-z0-9-]*$/.test(visualClass))) {
+      fail("invalid-visual-class", `projection.edges[${edge.id}].visualClass`, "Visual classes must be one safe CSS class token");
+    }
+    if (edge.directed !== undefined && typeof edge.directed !== "boolean") {
+      fail("invalid-edge-direction", `projection.edges[${edge.id}].directed`, "Edge directed must be boolean when supplied");
+    }
+    edges.push({ id: edge.id, points, label: edgeLabel, directed: edge.directed !== false, ...(visualClass ? { visualClass } : {}) });
   }
 
   const annotations = [];
@@ -445,8 +452,8 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     polyline.setAttribute("stroke-width", "1.5");
     polyline.setAttribute("stroke-linejoin", "round");
     polyline.setAttribute("stroke-linecap", "round");
-    polyline.setAttribute("class", "spatial-svg-edge");
-    if (plan.yDirection === "down") polyline.setAttribute("marker-end", `url(#${prefix}-arrow)`);
+    polyline.setAttribute("class", ["spatial-svg-edge", edge.visualClass].filter(Boolean).join(" "));
+    if (edge.directed) polyline.setAttribute("marker-end", `url(#${prefix}-arrow)`);
     svg.append(polyline);
   }
 
