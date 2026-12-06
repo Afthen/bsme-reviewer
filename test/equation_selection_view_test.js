@@ -98,6 +98,8 @@ test("equation identification requires a meaningful equation/output pair and rec
 
   second.click();
   assert.deepEqual(view.getSelectedEquationIds(), []);
+  assert.deepEqual(attempts[0].diagnostic, { code: "prerequisites_not_known" },
+    "the persisted classification must be the assessor's observed reason");
   assert.match(root.children.find(node => node.className === "equation-selection-feedback").textContent,
     /multiple undetermined quantities/);
 
