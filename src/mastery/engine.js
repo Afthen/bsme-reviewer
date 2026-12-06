@@ -45,6 +45,16 @@ let mcqReplicas = {};
 function totalWork(vector = masteryWorkVector) {
   return Object.values(vector).reduce((sum, value) => sum + (Number(value) || 0), 0);
 }
+function reconcileWorkVectorFromReplicas() {
+  for (const shard of Object.values(masteryReplicas)) {
+    for (const record of Object.values(shard.records || {})) {
+      for (const [deviceId, coordinate] of Object.entries(record.lastWorkVector || {})) {
+        if (!Number.isFinite(coordinate) || coordinate < 0) continue;
+        masteryWorkVector[deviceId] = Math.max(masteryWorkVector[deviceId] || 0, coordinate);
+      }
+    }
+  }
+}
 function localShard() {
   if (!masteryDeviceId) masteryDeviceId = getMasteryDeviceId();
   if (!masteryReplicas[masteryDeviceId]) masteryReplicas[masteryDeviceId] = { revision: 0, records: {} };
@@ -476,6 +486,7 @@ export function loadMastery() {
   masteryDeviceId = getMasteryDeviceId();
   masteryReplicas = readMasteryReplicas();
   masteryWorkVector = readMasteryWorkVector();
+  reconcileWorkVectorFromReplicas();
   masteryWork = totalWork();
   mcqReplicas = readMcqMasteryReplicas();
 
