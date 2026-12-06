@@ -858,7 +858,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   hydrateOcticons(document);
   markAppPerformance("app-init-start");
   const themeToggle = document.getElementById("theme-toggle");
-  if (themeToggle) initializeThemeController({ button: themeToggle });
+  initializeThemeController({ button: themeToggle });
   if (masteryModelHasFullInventory) configureMasteryModel(equationManifest);
   loadMastery();
   const savedStudy = loadStudySession();

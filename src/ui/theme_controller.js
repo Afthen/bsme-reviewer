@@ -20,7 +20,7 @@ export function initializeThemeController({
   mediaQuery = globalThis.matchMedia?.("(prefers-color-scheme: dark)") || null,
   iconFactory = createOcticon
 } = {}) {
-  if (!root || !button) throw new TypeError("Theme controller requires a document root and toggle button.");
+  if (!root) throw new TypeError("Theme controller requires a document root.");
 
   let mode = "system";
   try {
@@ -48,13 +48,15 @@ export function initializeThemeController({
     const iconName = mode === "system"
       ? "device-desktop"
       : resolvedTheme === "dark" ? "moon" : "sun";
-    button.replaceChildren(iconFactory(iconName));
-    button.title = mode === "system"
-      ? `Following device appearance (${resolvedTheme}). Activate to cycle Light, Dark, and System.`
-      : `Using ${mode} appearance. Activate to cycle Light, Dark, and System.`;
-    button.setAttribute("aria-label", button.title);
-    button.setAttribute("aria-pressed", mode === "system" ? "false" : "true");
-    button.dataset.themeMode = mode;
+    if (button) {
+      button.replaceChildren(iconFactory(iconName));
+      button.title = mode === "system"
+        ? `Following device appearance (${resolvedTheme}). Activate to cycle Light, Dark, and System.`
+        : `Using ${mode} appearance. Activate to cycle Light, Dark, and System.`;
+      button.setAttribute("aria-label", button.title);
+      button.setAttribute("aria-pressed", mode === "system" ? "false" : "true");
+      button.dataset.themeMode = mode;
+    }
   }
 
   function setMode(nextMode) {
@@ -73,7 +75,7 @@ export function initializeThemeController({
     if (mode === "system") update();
   }
 
-  button.addEventListener("click", handleClick);
+  button?.addEventListener("click", handleClick);
   if (mediaQuery?.addEventListener) mediaQuery.addEventListener("change", handleSystemChange);
   else mediaQuery?.addListener?.(handleSystemChange);
   update();
@@ -83,7 +85,7 @@ export function initializeThemeController({
     getResolvedTheme: () => resolvedTheme,
     setMode,
     dispose() {
-      button.removeEventListener?.("click", handleClick);
+      button?.removeEventListener?.("click", handleClick);
       if (mediaQuery?.removeEventListener) mediaQuery.removeEventListener("change", handleSystemChange);
       else mediaQuery?.removeListener?.(handleSystemChange);
     }

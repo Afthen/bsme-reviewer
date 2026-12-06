@@ -174,7 +174,7 @@ body > header {
   background: #25292e;
   color: #ffffff;
 }
-.header-left, .header-actions { min-width: 0; display: flex; align-items: center; gap: 10px; }
+.header-left { min-width: 0; display: flex; align-items: center; gap: 10px; }
 .app-brand { color: #ffffff; font-size: 16px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
 .app-sidebar-toggle {
   display: inline-grid;
@@ -189,22 +189,7 @@ body > header {
   color: #ffffff;
   font-size: 17px;
 }
-.app-sidebar-toggle:hover, .theme-toggle:hover { background: rgba(255, 255, 255, .12); color: #ffffff; }
-.theme-toggle {
-  display: inline-grid;
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  place-items: center;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: #ffffff;
-  font-size: 0;
-}
-
+.app-sidebar-toggle:hover { background: rgba(255, 255, 255, .12); color: #ffffff; }
 .workspace {
   display: flex;
   min-height: 0;
@@ -922,22 +907,13 @@ dialog {
   line-height: 1.4;
 }
 .study-launcher-start {
-  min-width: 64px;
+  display: inline-flex;
+  min-width: 168px;
   min-height: 44px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--mastery-accent);
-  font-size: 15px;
-  font-weight: 600;
-  transition: background-color 120ms ease, opacity 120ms ease;
-}
-.study-launcher-start:hover:not(:disabled),
-.study-launcher-start:active:not(:disabled) { background: var(--bgColor-muted); }
-.study-launcher-start:disabled {
-  background: transparent;
-  color: var(--fgColor-subtle);
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
 }
 .study-launcher-requirement, .study-launcher-empty {
   grid-column: 1 / -1;
@@ -967,11 +943,65 @@ dialog {
 }
 .study-launcher-empty-action:hover,
 .study-launcher-empty-action:active { background: var(--bgColor-muted); }
+
+.study-launcher-session-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px;
+  background: var(--bgColor-default);
+}
+.study-launcher-goal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fgColor-default);
+  font-size: 13px;
+  font-weight: 600;
+}
+.study-launcher-goal-select {
+  min-height: 36px;
+  padding: 5px 28px 5px 9px;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px;
+  background: var(--bgColor-default);
+  color: var(--fgColor-default);
+  font: inherit;
+}
+.study-launcher-session-summary {
+  margin: 0;
+  color: var(--fgColor-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.study-launcher-session-controls .study-launcher-requirement {
+  grid-column: 1 / -1;
+}
+#view-problem .problem-header > #p-title {
+  grid-area: title;
+  margin: 0 0 12px;
+  color: var(--fgColor-default);
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+#view-problem #p-statement {
+  color: var(--fgColor-default);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
 @media (max-width: 600px) {
   .study-launcher { padding-top: 4px; }
   .study-launcher-item { padding: 14px; }
   .study-launcher-item-title { font-size: 16px; }
-  .study-launcher-start { min-width: 68px; }
+  .study-launcher-session-controls { grid-template-columns: 1fr; align-items: stretch; }
+  .study-launcher-session-summary { grid-row: 2; }
+  .study-launcher-session-controls .study-launcher-start { width: 100%; }
 }
 
 /* MCQ, equation-identification, and conversion surfaces share the same card language. */
@@ -1641,7 +1671,22 @@ button[data-octicon] > .octicon { margin-right: 6px; }
   color: var(--fgColor-default);
   font-weight: 600;
 }
-.primer-navlist-item > .octicon { width: 16px; height: 16px; color: currentColor; }
+.primer-navlist-icon {
+  display: inline-flex;
+  width: 16px;
+  min-width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+.primer-navlist-icon > .octicon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  color: currentColor;
+}
 
 .primer-breadcrumbs {
   margin: 0 0 8px;
