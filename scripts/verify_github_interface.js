@@ -100,8 +100,19 @@ async function assertPlatformStyles(page, viewport, label, errors) {
     const modeChoices = [...document.querySelectorAll("#study-activity-selector .study-mode-choice")];
     const selectedChoices = modeChoices.filter(choice => choice.getAttribute("aria-checked") === "true");
     const selectedChoice = selectedChoices[0];
-    const themeIcon = themeButton?.querySelector(".octicon");
     const selectedCheck = selectedChoice?.querySelector(".study-mode-choice-check-icon");
+    const navIconMetrics = [...document.querySelectorAll(".primer-navlist-icon")].map(slot => {
+      const slotRect = slot.getBoundingClientRect();
+      const icon = slot.querySelector(".octicon");
+      const iconRect = icon?.getBoundingClientRect();
+      return {
+        hasIcon: Boolean(icon),
+        width: iconRect?.width ?? 0,
+        height: iconRect?.height ?? 0,
+        dx: iconRect ? Math.abs((slotRect.left + slotRect.right) / 2 - (iconRect.left + iconRect.right) / 2) : Infinity,
+        dy: iconRect ? Math.abs((slotRect.top + slotRect.bottom) / 2 - (iconRect.top + iconRect.bottom) / 2) : Infinity
+      };
+    });
     const navList = document.querySelector(".primer-navlist");
     const breadcrumbs = document.querySelector(".primer-breadcrumbs");
     const tree = document.querySelector("#weight-bars-el [role='tree']");
@@ -122,9 +133,8 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       headerMaterial: header.backdropFilter || header.webkitBackdropFilter,
       cardRadius: card ? getComputedStyle(card).borderRadius : null,
       buttonRadius: primaryButton ? getComputedStyle(primaryButton).borderRadius : null,
-      themeToggleIconClass: themeIcon?.getAttribute("class") || null,
-      themeToggleIconWidth: themeIcon ? getComputedStyle(themeIcon).width : null,
-      themeToggleIconHeight: themeIcon ? getComputedStyle(themeIcon).height : null,
+      themeTogglePresent: Boolean(themeButton),
+      navIconMetrics,
       modeChoiceCount: modeChoices.length,
       modeGroupDisplay: modeGroup ? getComputedStyle(modeGroup).display : null,
       modeGroupDirection: modeGroup ? getComputedStyle(modeGroup).flexDirection : null,
@@ -172,10 +182,12 @@ async function assertPlatformStyles(page, viewport, label, errors) {
   if (result.headerBackground !== "rgb(37, 41, 46)" || result.headerMaterial !== "none") {
     throw new Error(`${label}: GitHub global header treatment missing: ${JSON.stringify(result)}`);
   }
-  const expectedThemeIcon = result.theme === "dark" ? "octicon-moon" : "octicon-sun";
-  if (!String(result.themeToggleIconClass).includes(expectedThemeIcon) ||
-      result.themeToggleIconWidth !== "16px" || result.themeToggleIconHeight !== "16px") {
-    throw new Error(`${label}: Primer appearance control is missing its local Octicon: ${JSON.stringify(result)}`);
+  if (result.themeTogglePresent) {
+    throw new Error(`${label}: the owner-requested global theme-toggle control is still present.`);
+  }
+  if (!result.navIconMetrics.length || result.navIconMetrics.some(metric =>
+      !metric.hasIcon || metric.width !== 16 || metric.height !== 16 || metric.dx > 1 || metric.dy > 1)) {
+    throw new Error(`${label}: sidebar navigation icons are not centered in their fixed 16px slots: ${JSON.stringify(result.navIconMetrics)}`);
   }
   if (!result.cardRadius || Number.parseFloat(result.cardRadius) > 8 ||
       !result.buttonRadius || Number.parseFloat(result.buttonRadius) > 8) {
@@ -233,6 +245,11 @@ async function assertPlatformStyles(page, viewport, label, errors) {
 async function capture(viewport, scenario, theme = "light") {
   const { context, page, errors } = await createPage(viewport, theme, scenario === "sidebar" ? ["problem"] : []);
   try {
+    const launcherActions = await page.locator("#view-study .study-launcher-start").count();
+    const perActivityActions = await page.locator("#view-study .study-launcher-item .study-launcher-start").count();
+    if (launcherActions !== 1 || perActivityActions !== 0) {
+      throw new Error(`${scenario}: expected one bottom-of-list launch action and no per-activity Start buttons (got ${launcherActions} / ${perActivityActions}).`);
+    }
     if (scenario === "sidebar") {
       await page.waitForTimeout(250);
     } else {
@@ -250,6 +267,31 @@ async function capture(viewport, scenario, theme = "light") {
         "unit-conversion": "#view-study .unit-conversion-answer-input"
       };
       await page.locator(readySelectors[scenario]).first().waitFor({ state: "visible", timeout: 60000 });
+      if (scenario === "problem") {
+        const problemLayout = await page.evaluate(() => {
+          const title = document.getElementById("p-title");
+          const statement = document.getElementById("p-statement");
+          const titleRect = title?.getBoundingClientRect();
+          const statementRect = statement?.getBoundingClientRect();
+          const statementStyle = statement ? getComputedStyle(statement) : null;
+          return {
+            title: title?.textContent?.trim() || "",
+            titleLeft: titleRect?.left ?? null,
+            titleTop: titleRect?.top ?? null,
+            statementLeft: statementRect?.left ?? null,
+            statementTop: statementRect?.top ?? null,
+            statementFontSize: statementStyle ? Number.parseFloat(statementStyle.fontSize) : 0,
+            statementColor: statementStyle?.color || "",
+            expectedColor: getComputedStyle(document.documentElement).getPropertyValue("--fgColor-default").trim()
+          };
+        });
+        if (!problemLayout.title || problemLayout.statementFontSize < 16 ||
+            problemLayout.statementColor !== problemLayout.expectedColor ||
+            Math.abs(problemLayout.titleLeft - problemLayout.statementLeft) > 1 ||
+            problemLayout.titleTop >= problemLayout.statementTop) {
+          throw new Error(`${viewport.name}: problem title/statement layout is not readable and aligned: ${JSON.stringify(problemLayout)}`);
+        }
+      }
       await page.waitForTimeout(300);
     }
     const label = `${scenario}-${viewport.name}-${theme}`;

@@ -1603,8 +1603,6 @@ button > .octicon + span,
 button > span + .octicon,
 a > .octicon + span { margin-left: 6px; }
 button[data-octicon] > .octicon { margin-right: 6px; }
-.theme-toggle::before { content: none; display: none; }
-.theme-toggle > .octicon,
 .app-sidebar-toggle > .octicon,
 .sidebar-close > .octicon { width: 16px; height: 16px; }
 
