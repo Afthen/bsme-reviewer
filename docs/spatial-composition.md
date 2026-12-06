@@ -16,7 +16,7 @@ The contract has three separate graph structures. Domain identifiers and represe
 
 A connection or relationship cycle is not recursive containment. No global diagram-type catalogue or topic-name dispatch is involved.
 
-The validator/resolver lives in `src/core/spatial_composition.js`. It validates the contract, creates an immutable canonical snapshot, and resolves nested instance paths and affine transforms. `src/core/spatial_component_factory.js` constructs domain-owned reusable component compositions, while `src/core/spatial_physical_view.js` projects physical component geometry through shared transforms and the physical-preservation strategy. These adapters do not change the composition contract or introduce topic-name dispatch.
+The validator/resolver lives in `src/core/spatial_composition.js`. It validates the contract, creates an immutable canonical snapshot, and resolves nested instance paths and affine transforms. `src/core/spatial_component_factory.js` constructs domain-owned reusable component compositions, while `src/core/spatial_component_view.js` resolves their renderer-neutral geometry. `src/core/spatial_physical_view.js` and `src/core/spatial_state_plot_view.js` select representation-specific preservation strategies for physical geometry and state plots. These adapters do not change the composition contract or introduce topic-name dispatch.
 
 ## Version 1 data shape
 
