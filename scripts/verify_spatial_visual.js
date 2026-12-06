@@ -8,6 +8,25 @@ import { DEFAULT_QUADRATURE_METHOD } from "../src/core/numerical_quadrature.js";
 
 const port=4178,base=`http://127.0.0.1:${port}`;
 
+async function countPaintedPixels(page, png) {
+  return page.evaluate(async source => {
+    const image = new Image();
+    image.src = "data:image/png;base64," + source;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    let painted = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] > 0 && (data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245)) painted++;
+    }
+    return { width: canvas.width, height: canvas.height, paintedPixels: painted };
+  }, png.toString("base64"));
+}
+
 // The Wind Powerplant topic has a stochastic interval-count sampler. Keep the
 // real-app visual test deterministic and bounded by materializing one standard
 // 12-interval problem before the desktop/mobile browser contexts are created.
@@ -140,7 +159,7 @@ try{
   }
 
   // Verify the actual application path as well as the isolated renderer fixture.
-  for(const viewport of [{name:"desktop",width:1440,height:1000,dpr:1},{name:"mobile",width:390,height:844,dpr:2}]){
+  for(const viewport of [{name:"desktop",width:1440,height:1000,dpr:1},{name:"mobile",width:390,height:844,dpr:2},{name:"narrow-mobile",width:320,height:720,dpr:2}]){
     for(const scenario of [
       {name:"shaft",topicId:"shafting_rigidity_deflection",viewKind:"legacy-model",viewId:"shaft-bearing-span"},
       {name:"spur-gears",topicId:"spur_gears",viewKind:"projection-layout",viewId:"spur-gear-pitch-projection"},
@@ -246,6 +265,15 @@ try{
           mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),electricalExportHorizontal:isHorizontal(electricalExport),
           title:document.querySelector("#p-title")?.textContent?.trim(),statement:document.querySelector("#p-statement")?.textContent?.trim(),
           width:svg?.getBoundingClientRect().width||0,warnings,labels,overlappingLabels,duplicateMarkerIds,clipped,
+          dieselPaintStructure: model==="diesel-cycle-tv-diagram" ? {
+            compressionSegments:figure.querySelectorAll("line.spatial-cycle-compression").length,
+            expansionSegments:figure.querySelectorAll("line.spatial-cycle-expansion").length,
+            heatAdditionSegments:figure.querySelectorAll("line.spatial-cycle-heat").length,
+            heatRejectionSegments:figure.querySelectorAll("line.spatial-cycle-rejection").length,
+            directionArrows:figure.querySelectorAll("line.spatial-cycle-direction").length,
+            axes:figure.querySelectorAll("line.spatial-cycle-axis").length,
+            stateLabels:[...figure.querySelectorAll("text.spatial-label")].filter(node=>/^state-[1-4]-label$/.test(node.dataset.spatialLabel||"")).length
+          } : null,
           horizontalOverflow:document.documentElement.scrollWidth>innerWidth,devicePixelRatio,viewBox:svg?.getAttribute("viewBox")
         };
       },scenario.viewKind);
@@ -256,6 +284,37 @@ if(scenario.name==="spur-gears"&&(report.physicalCircleCount!==2||!report.pitchT
 if(scenario.name==="thick-cylinder"&&(report.physicalCircleCount!==2||!report.concentricCircles))throw new Error(viewport.name+"/thick-cylinder: radial boundaries are not concentric "+JSON.stringify(report));
 if((scenario.name==="open-feedwater"||scenario.name==="boiler")&&(report.schematicNodes!==4||report.schematicEdges!==3||report.routedArrowheads!==3))throw new Error(viewport.name+"/"+scenario.name+": process topology/routes are incomplete "+JSON.stringify(report));
 if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnostics!==0))throw new Error(viewport.name+"/"+scenario.name+": recursive SVG accessibility/diagnostics failed "+JSON.stringify(report));
+      if(scenario.name==="diesel-cycle") {
+        const expected = { compressionSegments:10, expansionSegments:10, heatAdditionSegments:1, heatRejectionSegments:1, directionArrows:4, axes:2, stateLabels:4 };
+        for (const [key, value] of Object.entries(expected)) {
+          if (report.dieselPaintStructure?.[key] !== value) {
+            throw new Error(viewport.name+"/diesel-cycle: incomplete T-v primitives "+JSON.stringify(report.dieselPaintStructure));
+          }
+        }
+        const originalSvg = page.locator("#p-spatial-diagram .spatial-figure svg");
+        const originalPng = await originalSvg.screenshot();
+        const originalPixels = await countPaintedPixels(page, originalPng);
+        await page.evaluate(() => {
+          const original = document.querySelector("#p-spatial-diagram .spatial-figure");
+          if (!original) throw new Error("Diesel original figure is missing before clone probe.");
+          const clone = original.cloneNode(true);
+          clone.dataset.paintProbe = "exact-clone";
+          original.after(clone);
+        });
+        const cloneSvg = page.locator('#p-spatial-diagram [data-paint-probe="exact-clone"] svg');
+        await page.evaluate(() => document.querySelector("#p-spatial-diagram .spatial-figure")?.remove());
+        const clonePng = await cloneSvg.screenshot();
+        const clonePixels = await countPaintedPixels(page, clonePng);
+        await page.evaluate(() => document.querySelector("#p-spatial-diagram [data-paint-probe='exact-clone']")?.remove());
+        await page.evaluate(({original, clone}) => {
+          document.documentElement.dataset.dieselPaintProbe = JSON.stringify({original, clone});
+        }, {original:originalPixels,clone:clonePixels});
+        await page.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-exact-clone.png`,fullPage:true});
+        console.log(JSON.stringify({dieselPaintProbe:viewport.name,original:originalPixels,exactClone:clonePixels}));
+        if (originalPixels.paintedPixels < 20) {
+          throw new Error(viewport.name+"/diesel-cycle: mounted SVG produced fewer than 20 non-background pixels; exact-clone probe="+JSON.stringify(clonePixels));
+        }
+      }
       if(scenario.name==="bevel-gears"&&(
         report.bevelPolygons.length!==2||
         report.bevelPolygons.some(p=>p.fill==="rgba(0, 0, 0, 0)"||p.stroke==="none"||p.fill==="rgb(0, 0, 0)")
