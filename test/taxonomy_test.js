@@ -42,7 +42,9 @@ import { recordQuestionAttempt, getQuestionRecord } from "../src/mcq/engine.js";
 import {
   STORAGE_KEY_MASTERY,
   STORAGE_KEY_MASTERY_WORK,
+  STORAGE_KEY_MASTERY_VECTOR,
   STORAGE_KEY_LEGACY_MASTERY,
+  validateMasteryReplicas,
   readMasteryStore,
   readMasteryWorkClock
 } from "../src/mastery/storage.js";
@@ -776,4 +778,125 @@ test("malformed version-6 unit mastery is rejected atomically", () => {
   assert.equal(importMasteryJSON(JSON.stringify(malformed)).success, false);
   assert.equal(getMasteryDetails(easy, topic).attempts, before.attempts);
   assert.equal(getMasteryDetails(easy, topic).score, before.score);
+});
+
+
+test("formula measurement attribution separates direct, revealed, inferred, and equation-selection evidence", () => {
+  const topic = { id: "measurement_topic", equations: [easy] };
+  reset([topic]);
+
+  const direct = {
+    eventId: "measurement:direct:correct",
+    measurement: { source: "direct-numerical" }
+  };
+  assert.equal(recordAttempt(easy, true, topic.id, direct), true);
+  const workAfterFirst = getMasteryWorkClock();
+  assert.equal(recordAttempt(easy, true, topic.id, direct), false,
+    "replaying one event identity must not add mastery or measurement evidence");
+  assert.equal(getMasteryWorkClock(), workAfterFirst);
+
+  recordAttempt(easy, false, topic.id, {
+    eventId: "measurement:direct:wrong",
+    measurement: { source: "direct-numerical", diagnostic: { code: "unknown" } }
+  });
+  recordAttempt(easy, false, topic.id, {
+    eventId: "measurement:direct:partial",
+    partial: true,
+    measurement: {
+      source: "direct-numerical",
+      diagnostic: [{ code: "wrong-variable", role: "given" }, { code: "equivalent-unit" }]
+    }
+  });
+  recordAttempt(easy, false, topic.id, {
+    eventId: "measurement:reveal",
+    measurement: { source: "answer-reveal" }
+  });
+  recordAttempt(easy, true, topic.id, {
+    eventId: "measurement:inferred",
+    measurement: { source: "inferred-prerequisite" }
+  });
+  recordEquationSelectionAttempt(easy, false, {
+    eventId: "measurement:equation-selection",
+    diagnostic: { code: "not_isolatable" }
+  });
+
+  const measurement = getMasteryDetails(easy, topic).measurement;
+  assert.deepEqual(measurement.sources["direct-numerical"], {
+    attempts: 3, correct: 1, incorrect: 1, partial: 1
+  });
+  assert.deepEqual(measurement.sources["answer-reveal"], {
+    attempts: 1, revealed: 1
+  });
+  assert.deepEqual(measurement.sources["inferred-prerequisite"], {
+    attempts: 1, correct: 1, incorrect: 0
+  });
+  assert.deepEqual(measurement.sources["equation-selection"], {
+    attempts: 1, correct: 0, incorrect: 1
+  });
+  assert.deepEqual(measurement.diagnostics, {
+    unknown: 1,
+    "wrong-variable:given": 1,
+    "equivalent-unit": 1,
+    "equation-selection:not_isolatable": 1
+  });
+
+  const payload = exportMasteryJSON();
+  reset([topic]);
+  assert.equal(importMasteryJSON(payload).success, true);
+  assert.deepEqual(getMasteryDetails(easy, topic).measurement, measurement,
+    "measurement attribution must survive portable mastery export/import");
+});
+
+test("formula replica validation rejects malformed measurement counters", () => {
+  const record = {
+    successes: 1,
+    failures: 0,
+    attempts: 1,
+    partialAttempts: 0,
+    lastWorkVector: { device: 1 },
+    measurement: {
+      sources: {
+        "direct-numerical": { attempts: 1, correct: 1, incorrect: 0, partial: 0 },
+        "answer-reveal": { attempts: 0, revealed: 0 },
+        "inferred-prerequisite": { attempts: 0, correct: 0, incorrect: 0 },
+        "equation-selection": { attempts: 0, correct: 0, incorrect: 0 }
+      },
+      diagnostics: {}
+    }
+  };
+  const valid = { device: { revision: 1, records: { eq: record } } };
+  assert.equal(validateMasteryReplicas(valid), true);
+  const invalid = structuredClone(valid);
+  invalid.device.records.eq.measurement.sources["direct-numerical"].correct = 2;
+  assert.equal(validateMasteryReplicas(invalid), false);
+});
+
+test("loading reconciles a replica committed before an interrupted work-vector write", () => {
+  const topic = { id: "measurement_recovery_topic", equations: [easy] };
+  reset([topic]);
+  const originalSetItem = localStorage.setItem;
+  let interrupted = false;
+  localStorage.setItem = function(key, value) {
+    if (key === STORAGE_KEY_MASTERY_VECTOR && !interrupted) {
+      interrupted = true;
+      throw new Error("simulated interrupted work-vector write");
+    }
+    return originalSetItem.call(this, key, value);
+  };
+
+  assert.throws(() => recordAttempt(easy, true, topic.id, {
+    eventId: "measurement:crash-window",
+    measurement: { source: "direct-numerical" }
+  }), /simulated interrupted work-vector write/);
+  localStorage.setItem = originalSetItem;
+
+  const persistedVectorBeforeRecovery = JSON.parse(
+    localStorage.getItem(STORAGE_KEY_MASTERY_VECTOR) || "{}"
+  );
+  assert.equal(Object.values(persistedVectorBeforeRecovery).reduce((sum, value) => sum + value, 0), 0);
+  loadMastery();
+  assert.ok(getMasteryWorkClock() > 0,
+    "the authoritative replica lastWorkVector must repair the stale work-vector projection");
+  assert.equal(getMasteryDetails(easy, topic).attempts, 1,
+    "recovery must not duplicate the already committed evidence event");
 });

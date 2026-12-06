@@ -18,8 +18,8 @@ permissions:
   contents: read
 
 concurrency:
-  # A delayed synchronize event must not cancel the full ready_for_review gate.
-  # Repeated runs of the same event type still supersede one another.
+  # Full checks run on ready PR opens, ready_for_review, and ready-head synchronize events.
+  # Draft PRs retain targeted-only checks until marked ready for review.
   group: tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event.action || github.event_name }}
   cancel-in-progress: true
 
@@ -188,6 +188,7 @@ jobs:
       github.event_name == 'push' ||
       (github.event_name == 'pull_request' && (
         github.event.action == 'ready_for_review' ||
+        (github.event.action == 'synchronize' && github.event.pull_request.draft == false) ||
         ((github.event.action == 'opened' || github.event.action == 'reopened') && github.event.pull_request.draft == false)
       )) ||
       (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
@@ -240,6 +241,7 @@ jobs:
       github.event_name == 'push' ||
       (github.event_name == 'pull_request' && (
         github.event.action == 'ready_for_review' ||
+        (github.event.action == 'synchronize' && github.event.pull_request.draft == false) ||
         ((github.event.action == 'opened' || github.event.action == 'reopened') && github.event.pull_request.draft == false)
       )) ||
       (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
@@ -287,6 +289,7 @@ jobs:
         github.event_name == 'push' ||
         (github.event_name == 'pull_request' && (
           github.event.action == 'ready_for_review' ||
+          (github.event.action == 'synchronize' && github.event.pull_request.draft == false) ||
           ((github.event.action == 'opened' || github.event.action == 'reopened') && github.event.pull_request.draft == false)
         )) ||
         (github.event_name == 'workflow_dispatch' && inputs.test_files == '')

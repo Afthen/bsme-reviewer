@@ -137,8 +137,8 @@ function feedbackForAssessment(result, varsDb) {
 }
 
 /**
- * onAttempt receives { masteryId, success, eventId } for each assessed
- * equation/output choice. onComplete receives the validated symbolic path.
+ * onAttempt receives { masteryId, success, eventId, diagnostic } for each
+ * assessed equation/output choice. onComplete receives the validated symbolic path.
  */
 export function renderEquationSelectionView(root, exercise, {
   activityId = "equation-selection",
@@ -268,7 +268,8 @@ export function renderEquationSelectionView(root, exercise, {
       onAttempt({
         masteryId,
         success: result.valid,
-        eventId: eventId(relation.id, targetVar, result.valid ? "success" : "failure")
+        eventId: eventId(relation.id, targetVar, result.valid ? "success" : "failure"),
+        diagnostic: result.valid ? null : { code: result.reason || "unknown" }
       });
     }
 

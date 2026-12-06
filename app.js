@@ -639,8 +639,11 @@ async function renderCurrentStudyActivity() {
       if (checkpoint.success) studyState = checkpoint.state;
       persistStudyState();
     },
-    onAttempt: ({ masteryId, success, eventId }) => {
-      recordEquationSelectionAttempt(masteryId, success, { eventId });
+    onAttempt: ({ masteryId, success, eventId, diagnostic }) => {
+      recordEquationSelectionAttempt(masteryId, success, {
+        eventId,
+        diagnostic: diagnostic?.code ? diagnostic : null
+      });
     },
     onComplete: () => {
       const next = document.createElement("button");
@@ -861,12 +864,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   markAppPerformance("topic-tree-initialized");
   setupHeaderActions();
 
-  document.addEventListener(PROBLEM_SESSION_CHANGED_EVENT, () => {
+  document.addEventListener(PROBLEM_SESSION_CHANGED_EVENT, event => {
     if (appMode === "problems" && currentTopic && currentProblem) {
-      saveProblemSession(currentTopic.id, currentProblem);
+      event.detail.persisted = saveProblemSession(currentTopic.id, currentProblem);
     } else if (appMode === "study" && studyCurrentActivity &&
         ["problem", "equation-selection"].includes(studyCurrentActivity.type) && currentTopic && currentProblem) {
-      saveProblemSession(currentTopic.id, currentProblem, undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY);
+      event.detail.persisted = saveProblemSession(
+        currentTopic.id, currentProblem, undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY
+      );
       const checkpoint = checkpointStudyActivity(studyState, {
         activityId: studyCurrentActivity.activityId,
         topicId: currentTopic.id,
