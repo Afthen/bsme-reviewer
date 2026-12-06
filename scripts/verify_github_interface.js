@@ -323,6 +323,7 @@ async function capture(viewport, scenario, theme = "light") {
       await page.waitForTimeout(300);
     }
     const label = `${scenario}-${viewport.name}-${theme}`;
+    await page.locator(".primer-navlist-icon > .octicon").first().waitFor({ state: "attached", timeout: 10000 });
     const report = await assertPlatformStyles(page, viewport, label, errors);
     fs.mkdirSync("github-interface-artifacts", { recursive: true });
     await page.screenshot({
