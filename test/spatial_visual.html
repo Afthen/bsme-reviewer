@@ -29,9 +29,6 @@ import {createBevelGearSpatialModel} from "../src/topics/machine_design/bevel_ge
 import {createBevelGearSystem} from "../src/topics/machine_design/bevel_gears/system.js";
 import {createBoilerProcessSpatialModel} from "../src/topics/powerplant_design/steam_power_plants/boiler/diagram.js";
 import {createBoilerSystem} from "../src/topics/powerplant_design/steam_power_plants/boiler/system.js";
-import {createBraytonPlantSpatialModel} from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/diagram.js";
-import {createIdealBraytonSystem} from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/system.js";
-import {createActualBraytonSystem} from "../src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/system.js";
 import {createDieselCycleTvSpatialModel} from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.js";
 import {createDieselCycleSystem} from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.js";
 import {createOpenFeedwaterSpatialModel} from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/diagram.js";
@@ -42,8 +39,6 @@ import {createPowerplantEnergyBalanceSpatialModel} from "../src/topics/powerplan
 import {createPowerplantEnergyBalanceSystem} from "../src/topics/powerplant_design/plant_operation/energy_balance/system.js";
 import {createCombustionSpatialModel} from "../src/topics/powerplant_design/fuel_and_combustion/combustion/diagram.js";
 import {createCombustionSystem} from "../src/topics/powerplant_design/fuel_and_combustion/combustion/system.js";
-import {createWindPowerSpatialModel} from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/diagram.js";
-import {createWindPowerSystem} from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js";
 import {createChimneySpatialModel} from "../src/topics/powerplant_design/steam_power_plants/chimney/diagram.js";
 import {createChimneySystem} from "../src/topics/powerplant_design/steam_power_plants/chimney/system.js";
 const root=document.getElementById("scenes"),base=createShaftRigidityDeflectionSystem({sys:"SI"});
@@ -131,8 +126,7 @@ for(const sys of ["SI","US"]){
  card.append(renderSpatialModel(createBevelGearSpatialModel(system),{width:sceneWidth(),height:300,padding:34}));
 }
 for (const [title,model] of [
-  ["Boiler process flow",createBoilerProcessSpatialModel(createBoilerSystem({sys:"SI"}))],
-  ["Brayton gas-turbine process",createBraytonPlantSpatialModel(createIdealBraytonSystem({sys:"SI"}))]
+  ["Boiler process flow",createBoilerProcessSpatialModel(createBoilerSystem({sys:"SI"}))]
 ]) {
   const card=document.createElement("article");card.className="scene-card";
   const heading=document.createElement("h2");heading.textContent=title;
@@ -175,28 +169,12 @@ for (const [title,model] of [
   card.append(renderSpatialModel(createCombustionSpatialModel(system),{width:sceneWidth(),height:340,padding:34}));
 }
 {
-  const system=createWindPowerSystem({sys:"SI",count:12});
-  const card=document.createElement("article");card.className="scene-card";
-  const heading=document.createElement("h2");heading.textContent="Wind turbine energy conversion";
-  const meta=document.createElement("div");meta.className="meta";meta.textContent="Powerplant Design · renewable power";
-  card.append(heading,meta);root.append(card);
-  card.append(renderSpatialModel(createWindPowerSpatialModel(system),{width:sceneWidth(),height:340,padding:34}));
-}
-{
   const system=createChimneySystem({sys:"SI"});
   const card=document.createElement("article");card.className="scene-card";
   const heading=document.createElement("h2");heading.textContent="Natural-draft chimney";
   const meta=document.createElement("div");meta.className="meta";meta.textContent="Powerplant Design · steam power plants";
   card.append(heading,meta);root.append(card);
   card.append(renderSpatialModel(createChimneySpatialModel(system),{width:sceneWidth(),height:360,padding:34}));
-}
-{
-  const system=createActualBraytonSystem({sys:"SI"});
-  const card=document.createElement("article");card.className="scene-card";
-  const heading=document.createElement("h2");heading.textContent="Actual Brayton gas-turbine process";
-  const meta=document.createElement("div");meta.className="meta";meta.textContent="Powerplant Design · actual gas-turbine cycle";
-  card.append(heading,meta);root.append(card);
-  card.append(renderSpatialModel(createBraytonPlantSpatialModel(system),{width:sceneWidth(),height:300,padding:34}));
 }
 document.documentElement.dataset.spatialReady="true";
 </script></body></html>
