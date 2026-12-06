@@ -584,6 +584,6 @@ test("generated-problem topics cannot register a legacy spatial-model adapter", 
 test("every registered topic uses only the recursive spatial adapter contract", async () => {
   const topics = await loadAllTopics();
   const spatialTopics = topics.filter(topic => typeof topic.createSpatialView === "function");
-  assert.equal(spatialTopics.length, 13);
+  assert.equal(spatialTopics.length, 14);
   assert.ok(spatialTopics.every(topic => typeof topic.createSpatialModel !== "function"));
 });
