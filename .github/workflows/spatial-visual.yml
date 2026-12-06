@@ -9,6 +9,7 @@ on:
       - "src/core/spatial_component_view.js"
       - "src/core/spatial_physical_view.js"
       - "src/core/spatial_state_plot_view.js"
+      - "src/core/spatial_schematic_view.js"
       - "src/core/spatial_geometry.js"
       - "src/core/spatial_layout.js"
       - "src/ui/spatial_scene_view.js"
