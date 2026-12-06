@@ -73,3 +73,23 @@ test("unsupported or geometrically invalid transforms fail explicitly", () => {
     error => error.code === "invalid-spatial-geometry"
   );
 });
+
+
+test("derived bounds and transformed radii reject finite-input overflow", () => {
+  assert.throws(
+    () => getSpatialGeometryBounds({ kind: "circle", center: { x: 1e308, y: 0 }, radius: 1e308 }),
+    error => error.code === "invalid-spatial-geometry"
+  );
+  assert.throws(
+    () => getSpatialGeometryBounds({ kind: "rectangle", x: 1e308, y: 0, width: 1e308, height: 1 }),
+    error => error.code === "invalid-spatial-geometry"
+  );
+  assert.throws(
+    () => getSpatialGeometryBounds({ kind: "polyline", points: [{ x: -1e308, y: 0 }, { x: 1e308, y: 0 }] }),
+    error => error.code === "invalid-spatial-geometry"
+  );
+  assert.throws(
+    () => transformSpatialGeometry({ kind: "circle", center: { x: 0, y: 0 }, radius: 2 }, [1e308, 0, 0, 1e308, 0, 0]),
+    error => error.code === "invalid-spatial-geometry"
+  );
+});
