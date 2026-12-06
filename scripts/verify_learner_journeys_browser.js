@@ -133,7 +133,7 @@ const shaftVariableNames = {
   theta_A: "Slope at Bearing A",
   theta_B: "Slope at Bearing B",
   U_b: "Flexural Strain Energy",
-  M: "Peak Bending Moment",
+  M: "Resultant Bending Moment",
   sigma_b: "Bending Stress",
   sigma_allow: "Allowable Bending Stress",
   Z_str: "Strength-Required Section Modulus",
@@ -201,7 +201,7 @@ async function runPartialProblemGradingJourney() {
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     const answer = page.locator("#p-solution-flow .step-ans-input").first();
     await answer.waitFor({ state: "visible", timeout: 30000 });
-    const target = await answer.evaluate(targetVariableFromInput);
+    const target = await answer.evaluate(targetVariableFromInput, shaftVariableNames);
     assert.ok(target, "the visible target must map to the independent shaft oracle");
     const alternateGiven = target === "L" ? { variable: "a", value: 360 } : { variable: "L", value: 600 };
     await answer.fill(`${alternateGiven.variable}=${alternateGiven.value}`);
