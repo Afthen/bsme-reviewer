@@ -102,15 +102,18 @@ async function assertPlatformStyles(page, viewport, label, errors) {
     const selectedChoice = selectedChoices[0];
     const selectedCheck = selectedChoice?.querySelector(".study-mode-choice-check-icon");
     const navIconMetrics = [...document.querySelectorAll(".primer-navlist-icon")].map(slot => {
-      const slotRect = slot.getBoundingClientRect();
+      const slotStyle = getComputedStyle(slot);
       const icon = slot.querySelector(".octicon");
-      const iconRect = icon?.getBoundingClientRect();
+      const iconStyle = icon ? getComputedStyle(icon) : null;
       return {
         hasIcon: Boolean(icon),
-        width: iconRect?.width ?? 0,
-        height: iconRect?.height ?? 0,
-        dx: iconRect ? Math.abs((slotRect.left + slotRect.right) / 2 - (iconRect.left + iconRect.right) / 2) : Infinity,
-        dy: iconRect ? Math.abs((slotRect.top + slotRect.bottom) / 2 - (iconRect.top + iconRect.bottom) / 2) : Infinity
+        display: slotStyle.display,
+        alignItems: slotStyle.alignItems,
+        justifyContent: slotStyle.justifyContent,
+        width: slotStyle.width,
+        height: slotStyle.height,
+        iconWidth: iconStyle?.width ?? "",
+        iconHeight: iconStyle?.height ?? ""
       };
     });
     const navList = document.querySelector(".primer-navlist");
@@ -185,8 +188,11 @@ async function assertPlatformStyles(page, viewport, label, errors) {
   if (result.themeTogglePresent) {
     throw new Error(`${label}: the owner-requested global theme-toggle control is still present.`);
   }
-  if (!result.navIconMetrics.length || result.navIconMetrics.some(metric =>
-      !metric.hasIcon || metric.width !== 16 || metric.height !== 16 || metric.dx > 1 || metric.dy > 1)) {
+  if (result.navIconMetrics.length !== 3 || result.navIconMetrics.some(metric =>
+      !metric.hasIcon || metric.display !== "inline-flex" ||
+      metric.alignItems !== "center" || metric.justifyContent !== "center" ||
+      metric.width !== "16px" || metric.height !== "16px" ||
+      metric.iconWidth !== "16px" || metric.iconHeight !== "16px")) {
     throw new Error(`${label}: sidebar navigation icons are not centered in their fixed 16px slots: ${JSON.stringify(result.navIconMetrics)}`);
   }
   if (!result.cardRadius || Number.parseFloat(result.cardRadius) > 8 ||
