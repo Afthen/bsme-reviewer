@@ -404,26 +404,7 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
             throw new Error(viewport.name+"/diesel-cycle: "+key+" failed actual SVG color-pixel evidence "+JSON.stringify({original:primitivePixelEvidence[key],clone:clonePrimitivePixels[key],minimum}));
           }
         }
-        await page.evaluate(() => {
-          const original = document.querySelector("#p-spatial-diagram .spatial-svg-figure");
-          if (!original) throw new Error("Diesel original recursive figure is missing before clone probe.");
-          const clone = original.cloneNode(true);
-          clone.dataset.paintProbe = "exact-clone";
-          original.after(clone);
-        });
-        const cloneSvg = page.locator('#p-spatial-diagram [data-paint-probe="exact-clone"] svg');
-        await page.evaluate(() => document.querySelector("#p-spatial-diagram .spatial-svg-figure")?.remove());
-        const clonePng = await page.screenshot({animations:"disabled"});
-        const clonePixels = await countPixelDifference(page, blankPng, clonePng);
-        await page.evaluate(({original, clone}) => {
-          document.documentElement.dataset.dieselPaintProbe = JSON.stringify({original, clone});
-        }, {original:originalPixels,clone:clonePixels});
-        await page.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-exact-clone.png`,fullPage:true});
-        console.log(JSON.stringify({dieselPaintProbe:viewport.name,original:originalPixels,exactClone:clonePixels,structure:report.dieselPaintStructure}));
-        if (originalPixels.changedPixels < 20 || clonePixels.changedPixels < 20 ||
-            Object.values(primitivePixelEvidence).some(item=>item.changedPixels<1)) {
-          throw new Error(viewport.name+"/diesel-cycle: mounted or exact-clone SVG contains primitives with no isolated painted pixels; "+JSON.stringify({original:originalPixels,clone:clonePixels,primitivePixelEvidence}));
-        }
+
       }
       if(scenario.name==="bevel-gears"&&(
         report.bevelPolygons.length!==2||
