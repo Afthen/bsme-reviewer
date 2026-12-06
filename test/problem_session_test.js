@@ -5,6 +5,7 @@ import {
   PROBLEM_SESSION_STORAGE_KEY,
   STUDY_PROBLEM_SESSION_STORAGE_KEY,
   saveProblemSession,
+  createProblemMeasurementEventId,
   loadProblemSession,
   restoreProblemSession,
   clearProblemSession
@@ -181,4 +182,29 @@ test("version-2 sessions without diagrams migrate to an explicit null spatial vi
   };
   const restored = loadProblemSession(storage);
   assert.equal(restored.problem.spatialView, null);
+});
+
+
+test("problem measurement identities are stable for identical retries and opaque to raw answers", () => {
+  const problem = { topicId: "measurement_identity_topic" };
+  const step = { stepIdx: 3 };
+  const first = createProblemMeasurementEventId(
+    problem, step, 0, "direct-numerical", "123.45 kPa"
+  );
+  const retry = createProblemMeasurementEventId(
+    problem, step, 0, "direct-numerical", "123.45 kPa"
+  );
+  const changed = createProblemMeasurementEventId(
+    problem, step, 0, "direct-numerical", "123.46 kPa"
+  );
+  const revealed = createProblemMeasurementEventId(
+    problem, step, 0, "answer-reveal", "revealed"
+  );
+
+  assert.equal(first, retry, "an identical retry must reuse its event identity");
+  assert.notEqual(first, changed, "a changed submitted answer is a distinct attempt");
+  assert.notEqual(first, revealed, "answer exposure has a separate source identity");
+  assert.doesNotMatch(first, /123\.45|kPa/,
+    "raw learner answers and units must not be embedded in portable event IDs");
+  assert.match(first, /^problem-.+:step:3:/);
 });
