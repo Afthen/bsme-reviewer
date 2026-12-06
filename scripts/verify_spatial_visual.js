@@ -135,7 +135,7 @@ try{
       const atlasSources=atlasSvg?[...atlasSvg.querySelectorAll("svg[data-spatial-atlas-source]")]:[];
       const atlasIds=atlasSvg?[...atlasSvg.querySelectorAll("[id]")].map(node=>node.id):[];
       const atlasReferences=atlasSvg?[...atlasSvg.querySelectorAll("[aria-labelledby], [aria-describedby]")].flatMap(node=>
-        ["aria-labelledby","aria-describedby"].flatMap(name=>(node.getAttribute(name)||"").split(/\\s+/).filter(Boolean))
+        ["aria-labelledby","aria-describedby"].flatMap(name=>(node.getAttribute(name)||"").split(/\s+/).filter(Boolean))
       ):[];
       const labels=[...document.querySelectorAll(".spatial-svg-label")];
       const overlapping=[];
