@@ -225,14 +225,15 @@ async function runMcqMasterySelectionJourney() {
   }, async ({ page }) => {
     const hamburger = page.locator("#btn-hamburger");
     if (await hamburger.getAttribute("aria-expanded") !== "true") await hamburger.click();
-    const category = page.getByRole("button", { name: "Expand PIPE-CNS-01", exact: true });
+    const category = page.locator(".topic-mastery-category")
+      .filter({ hasText: "PIPE-CNS-01" }).first();
     await category.waitFor({ state: "visible", timeout: 30000 });
-    await category.click();
+    await category.locator(".topic-mastery-disclosure").click();
 
     const bank = page.locator(`.topic-mastery-mcq-set[data-mcq-id="${bankId}"]`);
     await bank.waitFor({ state: "visible", timeout: 30000 });
     const mastery = (await bank.locator(".topic-mastery-percentage").innerText()).trim();
-    assert.match(mastery, /^\d+% · 1\/25$/,
+    assert.match(mastery, /^\d+% · 1\/32$/,
       "the PIPE-CNS bank leaf must visibly show its own question-level mastery projection");
     assert.ok(Number.parseInt(mastery, 10) > 50,
       "one correct attempt must raise the bank's posterior above its neutral prior");
