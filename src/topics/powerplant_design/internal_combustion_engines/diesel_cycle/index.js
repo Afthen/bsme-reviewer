@@ -6,7 +6,7 @@
 import { DIESEL_CYCLE_VARS_DB } from "./schema.js";
 import { DIESEL_CYCLE_RELATIONS } from "./relations.js";
 import { createDieselCycleSystem } from "./system.js";
-import { createDieselCycleTvSpatialModel } from "./diagram.js";
+import { createDieselCycleTvSpatialView } from "./diagram.js";
 
 export const dieselCycleTopic = Object.freeze({
   id: "powerplant_design_diesel_cycle",
@@ -18,5 +18,5 @@ export const dieselCycleTopic = Object.freeze({
   varsDb: DIESEL_CYCLE_VARS_DB,
   equations: DIESEL_CYCLE_RELATIONS,
   createSystem: createDieselCycleSystem,
-  createSpatialModel: createDieselCycleTvSpatialModel
+  createSpatialView: createDieselCycleTvSpatialView
 });
