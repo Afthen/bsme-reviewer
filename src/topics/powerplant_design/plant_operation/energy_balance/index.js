@@ -4,7 +4,7 @@
 import { POWERPLANT_ENERGY_BALANCE_VARS_DB } from "./schema.js";
 import { POWERPLANT_ENERGY_BALANCE_RELATIONS } from "./relations.js";
 import { createPowerplantEnergyBalanceSystem } from "./system.js";
-import { createPowerplantEnergyBalanceSpatialModel } from "./diagram.js";
+import { createPowerplantEnergyBalanceRecursiveSpatialView } from "./spatial_composition.js";
 export const powerplantEnergyBalanceTopic = Object.freeze({
   id:"powerplant_design_energy_balance",
   title:"Powerplant Energy Balance",
@@ -15,5 +15,5 @@ export const powerplantEnergyBalanceTopic = Object.freeze({
   varsDb:POWERPLANT_ENERGY_BALANCE_VARS_DB,
   equations:POWERPLANT_ENERGY_BALANCE_RELATIONS,
   createSystem:createPowerplantEnergyBalanceSystem,
-  createSpatialModel:createPowerplantEnergyBalanceSpatialModel
+  createSpatialView: createPowerplantEnergyBalanceRecursiveSpatialView
 });
