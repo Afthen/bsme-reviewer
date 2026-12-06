@@ -31,8 +31,11 @@ The first renderer boundary is intentionally bounded to the Phase 4 vertical sli
 | Geometry | Meaning | Rendering |
 |---|---|---|
 | `circle` | Domain-owned physical circle with finite center/radius | SVG circle with unchanged radius |
-| `point` | Domain-owned physical point | Presentation marker whose radius is relative to the view extent |
+| `point` | Domain-owned point in its declared representation | Presentation marker whose radius is relative to the view extent |
 | `rectangle` | Layout-owned schematic node bounds | SVG rounded rectangle |
+| `polyline` | Ordered domain-declared path, including a state/process curve | SVG polyline preserving the declared point order |
+| `line` | Explicit state/process segment | SVG line preserving its endpoints |
+| `arrow` | Explicit directed process or axis primitive | SVG line with an arrowhead |
 | Routed edge | Layout-owned ordered route points | SVG polyline; directed schematic routes receive arrowheads |
 
 Physical relation edges are drawn between the supplied circle centers; no center distance, radius, or contact relationship is solved by the renderer. Unknown geometry and unsupported physical edge endpoint kinds fail explicitly.
