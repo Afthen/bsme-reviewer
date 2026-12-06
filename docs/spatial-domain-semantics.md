@@ -72,7 +72,7 @@ The first physical vertical slice is the external spur-gear pitch mesh. Its sema
 
 Coordinates are mapped from domain quantities through explicit axis definitions and projection functions. Axis units, quantity kinds, scales, ranges, and reference conditions are part of the projection contract. Plot coordinates are not automatically physical locations.
 
-A T–v or h–s plot may use numeric coordinates with units and still not be a physical assembly drawing. Axis transforms, logarithmic scales, normalized variables, and domain-specific curves must be explicit. A plot renderer may not infer thermodynamic states from pixel positions.
+A T–v or h–s plot may use numeric coordinates with units and still not be a physical assembly drawing. Axis transforms, logarithmic scales, normalized variables, and domain-specific curves must be explicit. A plot renderer may not infer thermodynamic states from pixel positions. The `state-plot` semantic class uses a declared-coordinate-preservation strategy: it preserves every supplied geometry record and the cyclic process path without selecting new axis coordinates. Axis normalization belongs to the domain projection and must be derived from canonical state quantities. The Diesel T–v adapter independently checks the four generated state temperatures, isentropic path samples, and exact process endpoint continuity before rendering.
 
 ### 3.3 Schematic/process topology
 
