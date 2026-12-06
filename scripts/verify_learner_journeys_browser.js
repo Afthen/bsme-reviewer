@@ -90,13 +90,13 @@ function targetVariableFromInput(input, names) {
 
 async function readDisplayedQuantity(page, variable) {
   const locator = page.locator(`#p-statement .interactive-var[data-var="${variable}"]`);
-  const result = await locator.evaluate(element => {
+  const result = await locator.evaluate((element, variable) => {
     const token = element.closest(".math-token");
     const text = token?.innerText || "";
     const match = text.match(/=\s*([+-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)\s*(.*)$/i);
     const unit = token?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.innerText || "";
     return match ? { value: Number(match[1].replaceAll(",", "")), unit: unit || match[2] } : null;
-  });
+  }, variable);
   assert.ok(result && Number.isFinite(result.value) && result.unit,
     `Visible problem statement must expose a parseable given for ${variable}`);
   return result;
