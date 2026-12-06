@@ -598,7 +598,10 @@ async function renderCurrentStudyActivity() {
     studyState.queue.slice(0, studyState.cursor).some(item => item.bundleId === activity.bundleId);
   const requiresBundleSnapshot = Boolean(activity.bundleId) &&
     (hasMatchingCheckpoint || hasPriorBundleActivity);
-  const shouldRestoreProblem = hasMatchingCheckpoint || Boolean(activity.bundleId);
+  // Per-activity keys are unique to the immutable queue item, so they are safe
+  // to restore even when the last checkpoint did not persist. Bundle keys retain
+  // their existing shared-scenario behavior.
+  const shouldRestoreProblem = Boolean(activity.activityId) || Boolean(activity.bundleId);
   let restoredProblem = shouldRestoreProblem
     ? restoreProblemSession([currentTopic], [activity.topicId], undefined, problemStorageKey)
     : null;
@@ -900,7 +903,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else if (appMode === "study" && studyCurrentActivity &&
         ["problem", "equation-selection"].includes(studyCurrentActivity.type) && currentTopic && currentProblem) {
       event.detail.persisted = saveProblemSession(
-        currentTopic.id, currentProblem, undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY
+        currentTopic.id, currentProblem, undefined, studyProblemSessionStorageKey(studyCurrentActivity)
       );
       const checkpoint = checkpointStudyActivity(studyState, {
         activityId: studyCurrentActivity.activityId,
