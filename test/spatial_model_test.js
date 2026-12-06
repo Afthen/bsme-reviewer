@@ -485,7 +485,7 @@ test("boiler schematic rejects corrupted physical state labels without corruptin
   assert.ok(model.entities.some(entity => entity.id === "steam-name" && entity.text === "Steam"));
 });
 
-test("Brayton plant schematic preserves compressor, combustor, turbine, and shaft topology", () => {
+test("legacy Brayton comparison oracle preserves compressor, combustor, turbine, and shaft topology", () => {
   const model = createBraytonPlantSpatialModel(createIdealBraytonSystem({ sys: "SI" }));
   assert.equal(validateSpatialModel(model), true);
   assert.ok(model.entities.some(e => e.id === "compressor" && e.type === "polygon"));
@@ -620,7 +620,7 @@ test("combustion production view preserves typed streams and independently valid
 });
 
 
-test("wind-turbine schematic connects rotor, drivetrain, generator, and electrical export", () => {
+test("legacy Wind comparison oracle connects rotor, drivetrain, generator, and electrical export", () => {
   for (const sys of ["SI","US"]) {
     const model=createWindPowerSpatialModel(createWindPowerSystem({sys,count:12}));
     assert.equal(validateSpatialModel(model),true);
@@ -812,7 +812,7 @@ test("closed feedwater-heater condensate drain is classified as liquid", () => {
   assert.equal(drain.className,"spatial-flow-water");
 });
 
-test("Brayton common shaft and couplings physically attach to compressor and turbine", () => {
+test("legacy Brayton comparison oracle preserves common shaft and equipment attachments", () => {
   const model=createBraytonPlantSpatialModel(createIdealBraytonSystem({sys:"SI"}));
   const byId=new Map(model.entities.map(e=>[e.id,e]));
   const compressor=byId.get("compressor"), turbine=byId.get("turbine");
