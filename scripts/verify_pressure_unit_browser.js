@@ -98,6 +98,24 @@ async function startProblemSession(page) {
   await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
 }
 
+const pressurePaPerUnit = Object.freeze({
+  pa: 1, "n/m2": 1, "kn/m2": 1000, kpa: 1000, mpa: 1e6, bar: 100000,
+  atm: 101325, at: 98066.5, torr: 101325 / 760, mmhg: 133.3224,
+  "cmhg(0°c)": 1333.22, cmhg: 1333.224, fthg: 40636.66,
+  "inhg(32°f)": 3386.38, "inhg(60°f)": 3376.85, inhg: 3386.389,
+  "mmh2o(4°c)": 9.80638, mmh2o: 9.80665,
+  "cmh2o(4°c)": 98.0638, cmh2o: 98.0665,
+  "inh2o(4°c)": 249.082, "inh2o(60°f)": 248.84, inh2o: 249.0889,
+  "fth2o(4°c)": 2988.98, fth2o: 2989.067, mh2o: 9806.65,
+  "dyn/cm2": 0.1, "pdl/ft2": 1.48816394357, "kgf/cm2": 98066.5,
+  psi: 6894.757293168, "lbf/in2": 6894.757293168, psf: 47.8802589803,
+  "lbf/ft2": 47.8802589803
+});
+
+function normalizedPressureUnit(value) {
+  return value.replace(/\s/g, "").replaceAll("²", "2").replaceAll("^", "").replaceAll("_", "").toLowerCase();
+}
+
 try {
   await waitForServer();
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
@@ -187,6 +205,16 @@ try {
     if (!selectedSource.includes("inH2O") || !Number.isFinite(result) || result <= 0 || result === 1) {
       throw new Error(`Pressure conversion did not commit a valid inH2O conversion at ${viewport.width}px: ${JSON.stringify({ selectedSource, originalTarget, result })}`);
     }
+    const targetUnitKey = normalizedPressureUnit(originalTarget);
+    const targetPaPerUnit = pressurePaPerUnit[targetUnitKey];
+    if (!Number.isFinite(targetPaPerUnit)) {
+      throw new Error(`Independent pressure oracle has no published factor for target unit [${originalTarget}]`);
+    }
+    const expectedResult = 249.0889 / targetPaPerUnit;
+    const relativeError = Math.abs(result - expectedResult) / Math.max(Math.abs(expectedResult), Number.MIN_VALUE);
+    if (relativeError > 1e-4) {
+      throw new Error(`Pressure conversion disagrees with independent NIST-style factor oracle: ${JSON.stringify({ source: "inH2O", target: originalTarget, result, expectedResult, relativeError })}`);
+    }
     if (errors.length) throw new Error(`Browser page errors at ${viewport.width}px: ${JSON.stringify(errors)}`);
 
     console.log(JSON.stringify({
@@ -195,6 +223,8 @@ try {
       source: selectedSource,
       target: originalTarget,
       result,
+      independentExpectedResult: expectedResult,
+      relativeError,
       options: optionLabels.length
     }));
     await context.close();

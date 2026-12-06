@@ -73,7 +73,7 @@ See [Spatial Models](spatial-models.md) for the model contract and visual accept
 - Equation-identification success/failure evidence and work exposure use the approved `phi(-2)` weight. Numerical problem-solving remains full weight. MCQ question mastery remains independent.
 - Unit conversion uses only registered unit choices and canonical conversion semantics, including affine temperature point/delta rules. Its mastery ledger is keyed by physical dimension and quantity kind and remains independent of formula and MCQ mastery.
 - The activity summary reports activity counts and MCQ accuracy without averaging unlike mastery domains.
-- Interrupted activities preserve problem state, equation-path selections, unit-conversion answer/attempt state, and MCQ question projections/answers. MCQ restoration revalidates source fingerprints against the current bank.
+- Interrupted activities preserve problem state, equation-path selections, unit-conversion answer/attempt state, and MCQ question projections/answers. A generated-problem draft preserves its entered value, wrong/partial classification, and learner-visible diagnostic text across refresh; restoration redraws that diagnostic without recording another attempt. MCQ restoration revalidates source fingerprints against the current bank.
 
 ## Data flow and persistence
 

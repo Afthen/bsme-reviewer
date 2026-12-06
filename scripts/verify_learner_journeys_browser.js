@@ -73,6 +73,216 @@ async function runProblemJourney() {
   });
 }
 
+
+const shaftVariableNames = {
+  a: "Load Distance from Bearing A",
+  F: "Resultant Transverse Load",
+  I: "Moment of Inertia",
+  theta_A: "Slope at Bearing A"
+};
+
+function targetVariableFromInput(input, names) {
+  const label = input.getAttribute("aria-label") || "";
+  const displayName = label.replace(/^Answer for\s+/i, "").trim();
+  return Object.entries(names)
+    .find(([, name]) => displayName.toLocaleLowerCase().startsWith(name.toLocaleLowerCase()))?.[0] || null;
+}
+
+async function readDisplayedQuantity(page, variable) {
+  const locator = page.locator(`#p-statement .interactive-var[data-var="${variable}"]`);
+  const result = await locator.evaluate((element, variable) => {
+    const token = element.closest(".math-token");
+    const text = token?.textContent || "";
+    const match = text.match(/=\s*([+-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)\s*(.*)$/i);
+    const unit = token?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.textContent || "";
+    return match ? { value: Number(match[1].replaceAll(",", "")), unit: unit || match[2] } : null;
+  }, variable);
+  assert.ok(result && Number.isFinite(result.value) && result.unit,
+    `Visible problem statement must expose a parseable given for ${variable}; diagnostic=${JSON.stringify(result)}`);
+  return result;
+}
+
+function lengthToMillimetres(quantity) {
+  const unit = quantity.unit.replace(/\s/g, "").toLowerCase();
+  const factors = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8, ftm: 1828.8, yd: 914.4, mi: 1609344, nmi: 1852000, ftus: 304.8006096012192 };
+  assert.ok(Object.hasOwn(factors, unit), `Independent oracle does not support displayed length unit [${quantity.unit}]`);
+  return quantity.value * factors[unit];
+}
+
+function forceToNewtons(quantity) {
+  const unit = quantity.unit.replace(/\s/g, "").replaceAll("·", "*").replaceAll("⋅", "*").replaceAll("²", "2").toLowerCase();
+  if (unit === "n") return quantity.value;
+  if (unit === "kn") return quantity.value * 1000;
+  if (unit === "lbf" || unit === "lb_f") return quantity.value * 4.4482216152605;
+  if (unit === "kgf" || unit === "kg_f") return quantity.value * 9.80665;
+  if (unit.includes("kg") && unit.includes("m") && unit.includes("s2")) return quantity.value;
+  assert.fail(`Independent oracle does not support displayed force unit [${quantity.unit}]`);
+}
+
+function modulusToMPa(quantity) {
+  const unit = quantity.unit.replace(/\s/g, "").replaceAll("²", "2").replaceAll("_", "").toLowerCase();
+  if (unit === "mpa") return quantity.value;
+  if (unit === "gpa") return quantity.value * 1000;
+  if (unit === "pa") return quantity.value / 1e6;
+  if (unit === "ksi" || (unit.includes("klbf") && unit.includes("in2")) || unit.includes("klbfin2")) {
+    return quantity.value * 6.894757293168;
+  }
+  assert.fail(`Independent oracle does not support displayed modulus unit [${quantity.unit}]`);
+}
+
+async function shaftRigidityOracleFromVisibleGivens(page) {
+  // Read only the learner-visible givens, normalize them with independent
+  // conversion constants, then apply textbook mechanics equations here.
+  const [E_display, Fv_display, Fh_display, L_display, b_display, d_display] = await Promise.all([
+    readDisplayedQuantity(page, "E"),
+    readDisplayedQuantity(page, "F_v"),
+    readDisplayedQuantity(page, "F_h"),
+    readDisplayedQuantity(page, "L"),
+    readDisplayedQuantity(page, "b"),
+    readDisplayedQuantity(page, "d")
+  ]);
+  const E = modulusToMPa(E_display);
+  const F_v = forceToNewtons(Fv_display);
+  const F_h = forceToNewtons(Fh_display);
+  const L = lengthToMillimetres(L_display);
+  const b = lengthToMillimetres(b_display);
+  const d = lengthToMillimetres(d_display);
+  const a = L - b;
+  const F = Math.hypot(F_v, F_h);
+  const I = Math.PI * d ** 4 / 64;
+  const theta_A = F * a * b * (L + b) / (6 * E * I * L);
+  assert.ok([a, F, I, theta_A].every(value => Number.isFinite(value) && value > 0),
+    "Independent beam/shaft oracle must produce physically admissible positive values");
+  return { a, F, I, theta_A, L_display };
+}
+
+async function runCorrectProblemGradingJourney() {
+  return withBrowserCase({
+    name: "journey-generated-problem-correct-answer-independent-oracle",
+    viewport: { width: 1365, height: 900 },
+    storageSeed,
+    seed: 32019
+  }, async ({ page }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const answer = page.locator("#p-solution-flow .step-ans-input").first();
+    await answer.waitFor({ state: "visible", timeout: 30000 });
+    const target = await answer.evaluate(targetVariableFromInput, shaftVariableNames);
+    assert.ok(target, 'the visible target must map to the independent shaft oracle');
+    const oracle = await shaftRigidityOracleFromVisibleGivens(page);
+    const expected = oracle[target];
+    assert.ok(Number.isFinite(expected), `Independent oracle must resolve ${target}`);
+    await answer.fill(String(expected));
+    await answer.press("Enter");
+    await page.waitForFunction(() =>
+      document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-correct")
+    , null, { timeout: 30000 });
+    assert.equal(await answer.isDisabled(), true,
+      "a correct numerical answer must visibly commit the step");
+    assert.equal(await answer.evaluate(input => input.classList.contains("state-correct")), true);
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const restored = page.locator("#p-solution-flow .step-ans-input").first();
+    await restored.waitFor({ state: "visible", timeout: 60000 });
+    assert.equal(await restored.evaluate(input => input.classList.contains("state-correct")), true,
+      "the committed correct step must restore visibly after refresh");
+    assert.equal(await restored.isDisabled(), true);
+    return { target, independentlyCalculatedAnswer: expected, visibleGivens: oracle.L_display, restoredCorrectState: true };
+  });
+}
+
+async function runPartialProblemGradingJourney() {
+  return withBrowserCase({
+    name: "journey-generated-problem-partial-credit-wrong-variable",
+    viewport: { width: 390, height: 844 },
+    mobile: true,
+    storageSeed,
+    seed: 32019
+  }, async ({ page }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const answer = page.locator("#p-solution-flow .step-ans-input").first();
+    await answer.waitFor({ state: "visible", timeout: 30000 });
+    const target = await answer.evaluate(targetVariableFromInput, shaftVariableNames);
+    assert.ok(target, "the visible target must map to the independent shaft oracle");
+    const alternateGiven = await readDisplayedQuantity(page, "L");
+    const alternateText = `L=${alternateGiven.value} ${alternateGiven.unit}`;
+    await answer.fill(alternateText);
+    await answer.press("Enter");
+    await page.waitForFunction(() =>
+      document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-partial")
+    , null, { timeout: 30000 });
+    const feedbackId = await answer.getAttribute("aria-describedby");
+    assert.ok(feedbackId, "partial grading must associate its diagnostic with the answer input");
+    const feedbackState = await page.evaluate(id => {
+      const node = document.getElementById(id);
+      if (!node) return null;
+      const style = getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      return {
+        text: node.textContent.trim(),
+        visible: style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0
+      };
+    }, feedbackId);
+    assert.ok(feedbackState, "the accessible partial-credit diagnostic must exist in the live DOM");
+    assert.equal(feedbackState.visible, true, "partial-credit feedback must be visible to the learner");
+    const feedback = feedbackState.text;
+    assert.match(feedback, /Partial credit:/,
+      "a physically correct value assigned to a connected but different variable must receive partial credit");
+    assert.match(feedback, /given in this problem/i,
+      "partial-credit diagnostics must classify the alternate quantity as a given");
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const restored = page.locator("#p-solution-flow .step-ans-input").first();
+    await restored.waitFor({ state: "visible", timeout: 60000 });
+    assert.equal(await restored.evaluate(input => input.classList.contains("state-partial")), true,
+      "partial-answer status must restore visibly after refresh");
+    assert.equal(await restored.inputValue(), alternateText);
+    const restoredFeedbackId = await restored.getAttribute("aria-describedby");
+    assert.equal(restoredFeedbackId, feedbackId, "refresh must preserve the answer's diagnostic association");
+    const restoredFeedbackState = await page.evaluate(id => {
+      const node = document.getElementById(id);
+      if (!node) return null;
+      const style = getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      return {
+        text: node.textContent.trim(),
+        visible: style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0
+      };
+    }, restoredFeedbackId);
+    assert.ok(restoredFeedbackState, "the restored partial-credit diagnostic must exist in the live DOM");
+    assert.equal(restoredFeedbackState.visible, true, "restored partial-credit feedback must remain visible");
+    const restoredFeedback = restoredFeedbackState.text;
+    assert.equal(restoredFeedback, feedback,
+      "the learner's partial-credit diagnostic must survive refresh");
+    return { target, alternateGiven, feedback, restoredPartialState: true };
+  });
+}
+
+async function runUntouchedSkipJourney() {
+  return withBrowserCase({
+    name: "journey-generated-problem-untouched-skip",
+    viewport: { width: 320, height: 740 },
+    mobile: true,
+    storageSeed,
+    seed: 32021
+  }, async ({ page }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const answer = page.locator("#p-solution-flow .step-ans-input").first();
+    await answer.waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await answer.inputValue(), "", "the untouched-skip scenario must not submit or prefill an answer");
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const summary = (await page.locator("#view-study.study-summary").innerText()).trim();
+    assert.match(summary, /Activity complete/);
+    assert.match(summary, /1 skipped/);
+    assert.doesNotMatch(summary, /1 correct|1 incorrect|1 partial/i,
+      "an untouched skip must not be recorded as a learner answer");
+    return { untouchedAnswer: "", summary };
+  });
+}
+
 async function runEquationJourney({ name, viewport, mobile = false, seed }) {
   return withBrowserCase({
     name,
@@ -102,11 +312,20 @@ async function runEquationJourney({ name, viewport, mobile = false, seed }) {
     await choices.nth(knownOutputIndex).click();
     const rejectedFeedback = (await page.locator("#view-study .equation-selection-feedback").innerText()).trim();
     assert.match(rejectedFeedback, /already among the known quantities/i, "an invalid known-output proposal must be visibly rejected");
+    const rejectedChoiceLabel = (await choices.nth(knownOutputIndex).innerText()).trim();
+    const otherChoiceLabels = await choices.evaluateAll((nodes, rejected) =>
+      nodes.map(node => node.innerText.trim()).filter(label => label && label !== rejected),
+    rejectedChoiceLabel);
+    for (const label of otherChoiceLabels) {
+      assert.equal(rejectedFeedback.toLocaleLowerCase().includes(label.toLocaleLowerCase()), false,
+        "rejection feedback must not disclose an uncommitted alternative equation/output");
+    }
 
     let acceptedIndex = -1;
     for (let index = 0; index < choiceCount; index++) {
       if (index === knownOutputIndex || await choices.nth(index).isDisabled()) continue;
-      await choices.nth(index).click();
+      await choices.nth(index).focus();
+      await choices.nth(index).press("Enter");
       const progress = (await page.locator("#view-study .equation-selection-progress").innerText()).trim();
       if (/^1 equation step selected/.test(progress)) {
         acceptedIndex = index;
@@ -179,7 +398,8 @@ async function runMcqJourney({ name, viewport, mobile = false, seed }) {
     await options.first().waitFor({ state: "visible", timeout: 60000 });
     const question = (await page.locator("#mcq-stage .mcq-question-text").innerText()).trim();
     assert.ok(question.length > 0, "the MCQ prompt must be visible");
-    await options.first().click();
+    await options.first().focus();
+    await options.first().press("Enter");
     await page.waitForFunction(() =>
       [...document.querySelectorAll("#mcq-stage .mcq-option-btn")]
         .some(button => button.classList.contains("correct") || button.classList.contains("wrong"))
@@ -294,6 +514,9 @@ async function runMcqMasterySelectionJourney() {
 }
 
 const results = [];
+results.push(await runCorrectProblemGradingJourney());
+results.push(await runPartialProblemGradingJourney());
+results.push(await runUntouchedSkipJourney());
 results.push(await runProblemJourney());
 results.push(await runEquationJourney({
   name: "journey-equation-identification-desktop",
