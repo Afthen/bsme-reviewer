@@ -277,7 +277,7 @@ try{
         const electricalExport=figure.querySelector(".spatial-electrical-export");
         const isHorizontal=line=>{
           if(!line)return false;
-          const points=(line.getAttribute("points")||"").trim().split(/\\s+/).filter(Boolean).map(pair=>pair.split(",").map(Number));
+          const points=(line.getAttribute("points")||"").trim().split(/\s+/).filter(Boolean).map(pair=>pair.split(",").map(Number));
           return points.length>=2&&points.every(point=>Math.abs(point[1]-points[0][1])<1e-6);
         };
         const physicalCircles=[...figure.querySelectorAll("circle.spatial-svg-physical-circle")];
