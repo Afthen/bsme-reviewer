@@ -717,6 +717,8 @@ test("chimney recursive schematic remains renderable for a partially recomputed 
 });
 
 test("ideal and actual Brayton topics share one typed recursive process topology", () => {
+  assert.equal(idealBraytonTopic.createSpatialView, createBraytonRecursiveSpatialView);
+  assert.equal(actualBraytonTopic.createSpatialView, createBraytonRecursiveSpatialView);
   for (const sys of ["SI", "US"]) {
     const ideal = idealBraytonTopic.createSpatialView(createIdealBraytonSystem({ sys }));
     const actual = actualBraytonTopic.createSpatialView(createActualBraytonSystem({ sys }));
