@@ -51,7 +51,7 @@ function legacyFixture(index){
     entities:[
       ...points,
       {id:"frame",type:"polygon",points:["a","b","c","d"]},
-      {id:"centerline",type:"line",from:"a",to:"c"},
+      {id:"centerline",type:"segment",from:"a",to:"c"},
       {id:"label-a",type:"label",at:"a",offset:[8,8],anchor:"start",text:`A${index+1}`},
       {id:"label-c",type:"label",at:"c",offset:[-8,-8],anchor:"end",text:`B${index+1}`}
     ],
