@@ -250,7 +250,7 @@ test("declared schematic composition preserves routed relationships, direction, 
       { id: "target", kind: "target-component", geometry: { kind: "rectangle", x: 4, y: 0, width: 2, height: 1 } }
     ],
     relationships: [
-      { id: "forward", kind: "directed-flow", from: "source", to: "target", data: { directed: true, route: routes.forward, visualClass: "spatial-flow-wind" } },
+      { id: "forward", kind: "directed-flow", from: "source", to: "target", data: { directed: true, route: routes.forward, visualClass: "spatial-flow-wind spatial-mechanical-transfer" } },
       { id: "feedback", kind: "undirected-coupling", from: "target", to: "source", data: { directed: false, route: routes.feedback, visualClass: "spatial-shaft" } }
     ]
   });
@@ -265,7 +265,7 @@ test("declared schematic composition preserves routed relationships, direction, 
   assert.deepEqual(view.projection.edges.map(edge => edge.id).sort(), ["feedback", "forward"]);
   const edges = new Map(view.projection.edges.map(edge => [edge.id, edge]));
   assert.equal(edges.get("forward").directed, true);
-  assert.equal(edges.get("forward").visualClass, "spatial-flow-wind");
+  assert.equal(edges.get("forward").visualClass, "spatial-flow-wind spatial-mechanical-transfer");
   assert.deepEqual(edges.get("forward").route, routes.forward);
   assert.equal(edges.get("feedback").directed, false);
   assert.equal(view.layout.strategy.id, "spatial.schematic.preserve-declared-geometry");
