@@ -150,7 +150,7 @@ const shaftVariableNames = {
 
 function targetVariableFromInput(input, names) {
   const label = input.getAttribute("aria-label") || "";
-  const displayName = label.replace(/^Answer for\\s+/i, "").trim();
+  const displayName = label.replace(/^Answer for\s+/i, "").trim();
   return Object.entries(names)
     .find(([, name]) => name.toLocaleLowerCase() === displayName.toLocaleLowerCase())?.[0] || null;
 }
