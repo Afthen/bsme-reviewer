@@ -372,7 +372,7 @@ test("renderer rejects an invalid explicit label-size ratio", () => {
       { id: "b", geometry: { kind: "rectangle", x: 4, y: 0, width: 2, height: 1 } }
     ],
     relationships: [
-      { id: "flow", kind: "flow", from: "a", to: "b", data: { directed: true, route: [{ x: 2, y: 0.5 }, { x: 4, y: 0.5 }], visualClass: "spatial-flow-wind" } },
+      { id: "flow", kind: "flow", from: "a", to: "b", data: { directed: true, route: [{ x: 2, y: 0.5 }, { x: 4, y: 0.5 }], visualClass: "spatial-flow-wind spatial-mechanical-transfer" } },
       { id: "shaft", kind: "shaft", from: "a", to: "b", data: { directed: false, route: [{ x: 2, y: 0.8 }, { x: 4, y: 0.8 }], visualClass: "spatial-shaft" } }
     ]
   });
@@ -391,7 +391,7 @@ test("renderer rejects an invalid explicit label-size ratio", () => {
   });
   const edges = new Map(plan.edges.map(edge => [edge.id, edge]));
   assert.equal(edges.get("flow").directed, true);
-  assert.equal(edges.get("flow").visualClass, "spatial-flow-wind");
+  assert.equal(edges.get("flow").visualClass, "spatial-flow-wind spatial-mechanical-transfer");
   assert.equal(edges.get("shaft").directed, false);
   assert.equal(edges.get("shaft").visualClass, "spatial-shaft");
 });
