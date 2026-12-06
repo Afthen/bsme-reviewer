@@ -74,85 +74,86 @@ async function runProblemJourney() {
 }
 
 
-function shaftRigidityOracle() {
-  // Independent textbook beam/shaft equations for the deterministic SI source
-  // scenario in the selected topic. This intentionally does not import the
-  // production topic system, generator, relation compiler, or solver.
-  const L = 600;
-  const a = 360;
-  const b = 240;
-  const F_v = 4000;
-  const F_h = 1500;
-  const d = 58;
-  const E_MPa = 200000;
-  const sigma_allow = 120;
-  const delta_allow = 0.25;
-  const F = Math.hypot(F_v, F_h);
-  const I = Math.PI * d ** 4 / 64;
-  const Z = Math.PI * d ** 3 / 32;
-  const delta_v = F_v * a ** 2 * b ** 2 / (3 * E_MPa * I * L);
-  const delta_h = F_h * a ** 2 * b ** 2 / (3 * E_MPa * I * L);
-  const delta = Math.hypot(delta_v, delta_h);
-  const theta_A = F * a * b * (L + b) / (6 * E_MPa * I * L);
-  const theta_B = F * a * b * (L + a) / (6 * E_MPa * I * L);
-  const moment_Nmm = F * a * b / L;
-  const Z_str = moment_Nmm / sigma_allow;
-  const d_str = Math.cbrt(32 * Z_str / Math.PI);
-  const I_rig = F * a ** 2 * b ** 2 / (3 * E_MPa * L * delta_allow);
-  const d_rig = (64 * I_rig / Math.PI) ** 0.25;
-  const theta_allow = 0.001;
-  const I_slope = F * a * b * (L + a) / (6 * E_MPa * L * theta_allow);
-  return {
-    L, a, b, F_v, F_h, F, d, E: 200, I, Z,
-    delta_v, delta_h, delta, theta_A, theta_B,
-    U_b: 0.5 * F * delta / 1000,
-    M: moment_Nmm / 1000,
-    sigma_b: moment_Nmm / Z,
-    sigma_allow, Z_str, d_str, delta_allow, I_rig, d_rig,
-    theta_allow, I_slope,
-    n_delta: delta_allow / delta,
-    n_theta: theta_allow / theta_B,
-    n_str: sigma_allow / (moment_Nmm / Z)
-  };
-}
-
 const shaftVariableNames = {
-  L: "Bearing Span",
   a: "Load Distance from Bearing A",
-  b: "Load Distance from Bearing B",
-  F_v: "Vertical Transverse Load",
-  F_h: "Horizontal Transverse Load",
   F: "Resultant Transverse Load",
-  d: "Shaft Diameter",
-  E: "Modulus of Elasticity",
   I: "Moment of Inertia",
-  Z: "Section Modulus",
-  delta_v: "Vertical Plane Deflection",
-  delta_h: "Horizontal Plane Deflection",
-  delta: "Resultant Shaft Deflection at Load",
-  theta_A: "Slope at Bearing A",
-  theta_B: "Slope at Bearing B",
-  U_b: "Flexural Strain Energy",
-  M: "Resultant Bending Moment",
-  sigma_b: "Bending Stress",
-  sigma_allow: "Allowable Bending Stress",
-  Z_str: "Strength-Required Section Modulus",
-  d_str: "Strength-Governed Shaft Diameter",
-  delta_allow: "Allowable Lateral Deflection",
-  I_rig: "Deflection-Required Moment of Inertia",
-  d_rig: "Deflection-Governed Shaft Diameter",
-  theta_allow: "Allowable Bearing Slope",
-  I_slope: "Slope-Required Moment of Inertia",
-  n_delta: "Deflection Rigidity Factor",
-  n_theta: "Bearing Alignment Factor",
-  n_str: "Bending Strength Margin"
+  theta_A: "Slope at Bearing A"
 };
 
 function targetVariableFromInput(input, names) {
   const label = input.getAttribute("aria-label") || "";
-  const displayName = label.replace(/^Answer for\s+/i, "").trim();
+  const displayName = label.replace(/^Answer for\\s+/i, "").trim();
   return Object.entries(names)
-    .find(([, name]) => name.toLocaleLowerCase() === displayName.toLocaleLowerCase())?.[0] || null;
+    .find(([, name]) => displayName.toLocaleLowerCase().startsWith(name.toLocaleLowerCase()))?.[0] || null;
+}
+
+async function readDisplayedQuantity(page, variable) {
+  const locator = page.locator(`#p-statement .interactive-var[data-var="${variable}"]`);
+  const result = await locator.evaluate(element => {
+    const token = element.closest(".math-token");
+    const text = token?.innerText || "";
+    const match = text.match(/=\\s*([+-]?[0-9][0-9,]*(?:\\.[0-9]+)?(?:e[+-]?[0-9]+)?)\\s*(.*)$/i);
+    const unit = token?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.innerText || "";
+    return match ? { value: Number(match[1].replaceAll(",", "")), unit: unit || match[2] } : null;
+  });
+  assert.ok(result && Number.isFinite(result.value) && result.unit,
+    `Visible problem statement must expose a parseable given for ${variable}`);
+  return result;
+}
+
+function lengthToMillimetres(quantity) {
+  const unit = quantity.unit.replace(/\\s/g, "").toLowerCase();
+  const factors = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 };
+  assert.ok(Object.hasOwn(factors, unit), `Independent oracle does not support displayed length unit [${quantity.unit}]`);
+  return quantity.value * factors[unit];
+}
+
+function forceToNewtons(quantity) {
+  const unit = quantity.unit.replace(/\\s/g, "").replaceAll("·", "*").replaceAll("⋅", "*").replaceAll("²", "2").toLowerCase();
+  if (unit === "n") return quantity.value;
+  if (unit === "kn") return quantity.value * 1000;
+  if (unit === "lbf" || unit === "lb_f") return quantity.value * 4.4482216152605;
+  if (unit === "kgf" || unit === "kg_f") return quantity.value * 9.80665;
+  if (unit.includes("kg") && unit.includes("m/s2")) return quantity.value;
+  assert.fail(`Independent oracle does not support displayed force unit [${quantity.unit}]`);
+}
+
+function modulusToMPa(quantity) {
+  const unit = quantity.unit.replace(/\\s/g, "").replaceAll("²", "2").replaceAll("_", "").toLowerCase();
+  if (unit === "mpa") return quantity.value;
+  if (unit === "gpa") return quantity.value * 1000;
+  if (unit === "pa") return quantity.value / 1e6;
+  if (unit === "ksi" || unit.includes("klbf/in2") || unit.includes("klbfin2")) {
+    return quantity.value * 6.894757293168;
+  }
+  assert.fail(`Independent oracle does not support displayed modulus unit [${quantity.unit}]`);
+}
+
+async function shaftRigidityOracleFromVisibleGivens(page) {
+  // Read only the learner-visible givens, normalize them with independent
+  // conversion constants, then apply textbook mechanics equations here.
+  const [E_display, Fv_display, Fh_display, L_display, b_display, d_display] = await Promise.all([
+    readDisplayedQuantity(page, "E"),
+    readDisplayedQuantity(page, "F_v"),
+    readDisplayedQuantity(page, "F_h"),
+    readDisplayedQuantity(page, "L"),
+    readDisplayedQuantity(page, "b"),
+    readDisplayedQuantity(page, "d")
+  ]);
+  const E = modulusToMPa(E_display);
+  const F_v = forceToNewtons(Fv_display);
+  const F_h = forceToNewtons(Fh_display);
+  const L = lengthToMillimetres(L_display);
+  const b = lengthToMillimetres(b_display);
+  const d = lengthToMillimetres(d_display);
+  const a = L - b;
+  const F = Math.hypot(F_v, F_h);
+  const I = Math.PI * d ** 4 / 64;
+  const theta_A = F * a * b * (L + b) / (6 * E * I * L);
+  assert.ok([a, F, I, theta_A].every(value => Number.isFinite(value) && value > 0),
+    "Independent beam/shaft oracle must produce physically admissible positive values");
+  return { a, F, I, theta_A, L_display };
 }
 
 async function runCorrectProblemGradingJourney() {
@@ -168,7 +169,8 @@ async function runCorrectProblemGradingJourney() {
     await answer.waitFor({ state: "visible", timeout: 30000 });
     const target = await answer.evaluate(targetVariableFromInput, shaftVariableNames);
     assert.ok(target, 'the visible target must map to the independent shaft oracle');
-    const expected = shaftRigidityOracle()[target];
+    const oracle = await shaftRigidityOracleFromVisibleGivens(page);
+    const expected = oracle[target];
     assert.ok(Number.isFinite(expected), `Independent oracle must resolve ${target}`);
     await answer.fill(String(expected));
     await answer.press("Enter");
@@ -185,7 +187,7 @@ async function runCorrectProblemGradingJourney() {
     assert.equal(await restored.evaluate(input => input.classList.contains("state-correct")), true,
       "the committed correct step must restore visibly after refresh");
     assert.equal(await restored.isDisabled(), true);
-    return { target, independentlyCalculatedAnswer: expected, restoredCorrectState: true };
+    return { target, independentlyCalculatedAnswer: expected, visibleGivens: oracle.L_display, restoredCorrectState: true };
   });
 }
 
@@ -203,8 +205,9 @@ async function runPartialProblemGradingJourney() {
     await answer.waitFor({ state: "visible", timeout: 30000 });
     const target = await answer.evaluate(targetVariableFromInput, shaftVariableNames);
     assert.ok(target, "the visible target must map to the independent shaft oracle");
-    const alternateGiven = target === "L" ? { variable: "a", value: 360 } : { variable: "L", value: 600 };
-    await answer.fill(`${alternateGiven.variable}=${alternateGiven.value}`);
+    const alternateGiven = await readDisplayedQuantity(page, "L");
+    const alternateText = `L=${alternateGiven.value} ${alternateGiven.unit}`;
+    await answer.fill(alternateText);
     await answer.press("Enter");
     await page.waitForFunction(() =>
       document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-partial")
@@ -220,7 +223,7 @@ async function runPartialProblemGradingJourney() {
     await restored.waitFor({ state: "visible", timeout: 60000 });
     assert.equal(await restored.evaluate(input => input.classList.contains("state-partial")), true,
       "partial-answer status must restore visibly after refresh");
-    assert.equal(await restored.inputValue(), `${alternateGiven.variable}=${alternateGiven.value}`);
+    assert.equal(await restored.inputValue(), alternateText);
     const restoredFeedback = (await page.locator("#p-solution-flow .answer-feedback-partial").first().innerText()).trim();
     assert.equal(restoredFeedback, feedback,
       "the learner's partial-credit diagnostic must survive refresh");
