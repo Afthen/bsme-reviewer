@@ -113,7 +113,7 @@ const pressurePaPerUnit = Object.freeze({
 });
 
 function normalizedPressureUnit(value) {
-  return value.replace(/\\s/g, "").replaceAll("²", "2").replaceAll("^", "").replaceAll("_", "").toLowerCase();
+  return value.replace(/\s/g, "").replaceAll("²", "2").replaceAll("^", "").replaceAll("_", "").toLowerCase();
 }
 
 try {
