@@ -21,6 +21,7 @@ import { createClosedFeedwaterSystem } from "../src/topics/powerplant_design/ste
 import { createPowerplantEnergyBalanceSpatialModel } from "../src/topics/powerplant_design/plant_operation/energy_balance/diagram.js";
 import { createPowerplantEnergyBalanceSystem } from "../src/topics/powerplant_design/plant_operation/energy_balance/system.js";
 import { createCombustionSpatialModel } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/diagram.js";
+import { createCombustionRecursiveSpatialView } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/spatial_composition.js";
 import { createCombustionSystem } from "../src/topics/powerplant_design/fuel_and_combustion/combustion/system.js";
 import { createWindPowerSpatialModel } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/diagram.js";
 import { createWindPowerSystem } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js";
@@ -595,6 +596,25 @@ test("combustion schematic exposes fuel, actual air, and wet product streams wit
     assert.ok(projectSpatialModel(model,{width:760,height:360}).scale>0);
   }
 });
+test("combustion production view preserves typed streams and independently validated wet products", () => {
+  for (const sys of ["SI", "US"]) {
+    const system = createCombustionSystem({ sys });
+    const view = createCombustionRecursiveSpatialView(system);
+    assert.equal(view.projection.id, "combustion-process-flow-projection");
+    assert.equal(view.projection.representation.semanticClass, "schematic-topology");
+    assert.deepEqual(view.projection.nodes.map(node => node.id), ["fuel", "air", "combustor", "wet-products"]);
+    assert.deepEqual(view.projection.edges.map(edge => edge.id), [
+      "fuel-to-combustor", "air-to-combustor", "combustor-to-wet-products"
+    ]);
+    assert.equal(view.layout.routes.length, 3);
+    assert.deepEqual(view.oracle.wetProductSpecies, ["CO2", "H2O", "SO2", "N2", "O2"]);
+    assert.ok(Math.abs(Object.values(view.oracle.wetFractions).reduce((sum, value) => sum + value, 0) - 1) < 1e-9);
+    assert.ok(Math.abs(view.oracle.mFuel + view.oracle.mAir - view.oracle.productMass) < 1e-8);
+  }
+  const invalid = createCombustionSystem({ sys: "SI" });
+  assert.throws(() => createCombustionRecursiveSpatialView({ ...invalid, n_O2_act: invalid.n_O2_act * 1.1 }), /actual oxygen supply/);
+});
+
 
 test("wind-turbine schematic connects rotor, drivetrain, generator, and electrical export", () => {
   for (const sys of ["SI","US"]) {
