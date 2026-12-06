@@ -231,6 +231,30 @@ async function runPartialProblemGradingJourney() {
   });
 }
 
+async function runUntouchedSkipJourney() {
+  return withBrowserCase({
+    name: "journey-generated-problem-untouched-skip",
+    viewport: { width: 320, height: 740 },
+    mobile: true,
+    storageSeed,
+    seed: 32021
+  }, async ({ page }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const answer = page.locator("#p-solution-flow .step-ans-input").first();
+    await answer.waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await answer.inputValue(), "", "the untouched-skip scenario must not submit or prefill an answer");
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const summary = (await page.locator("#view-study.study-summary").innerText()).trim();
+    assert.match(summary, /Activity complete/);
+    assert.match(summary, /1 skipped/);
+    assert.doesNotMatch(summary, /1 correct|1 incorrect|1 partial/i,
+      "an untouched skip must not be recorded as a learner answer");
+    return { untouchedAnswer: "", summary };
+  });
+}
+
 async function runEquationJourney({ name, viewport, mobile = false, seed }) {
   return withBrowserCase({
     name,
@@ -454,6 +478,7 @@ async function runMcqMasterySelectionJourney() {
 const results = [];
 results.push(await runCorrectProblemGradingJourney());
 results.push(await runPartialProblemGradingJourney());
+results.push(await runUntouchedSkipJourney());
 results.push(await runProblemJourney());
 results.push(await runEquationJourney({
   name: "journey-equation-identification-desktop",
