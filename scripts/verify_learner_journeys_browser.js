@@ -83,7 +83,7 @@ const shaftVariableNames = {
 
 function targetVariableFromInput(input, names) {
   const label = input.getAttribute("aria-label") || "";
-  const displayName = label.replace(/^Answer for\\s+/i, "").trim();
+  const displayName = label.replace(/^Answer for\s+/i, "").trim();
   return Object.entries(names)
     .find(([, name]) => displayName.toLocaleLowerCase().startsWith(name.toLocaleLowerCase()))?.[0] || null;
 }
@@ -93,7 +93,7 @@ async function readDisplayedQuantity(page, variable) {
   const result = await locator.evaluate(element => {
     const token = element.closest(".math-token");
     const text = token?.innerText || "";
-    const match = text.match(/=\\s*([+-]?[0-9][0-9,]*(?:\\.[0-9]+)?(?:e[+-]?[0-9]+)?)\\s*(.*)$/i);
+    const match = text.match(/=\s*([+-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)\s*(.*)$/i);
     const unit = token?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.innerText || "";
     return match ? { value: Number(match[1].replaceAll(",", "")), unit: unit || match[2] } : null;
   });
@@ -103,14 +103,14 @@ async function readDisplayedQuantity(page, variable) {
 }
 
 function lengthToMillimetres(quantity) {
-  const unit = quantity.unit.replace(/\\s/g, "").toLowerCase();
+  const unit = quantity.unit.replace(/\s/g, "").toLowerCase();
   const factors = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 };
   assert.ok(Object.hasOwn(factors, unit), `Independent oracle does not support displayed length unit [${quantity.unit}]`);
   return quantity.value * factors[unit];
 }
 
 function forceToNewtons(quantity) {
-  const unit = quantity.unit.replace(/\\s/g, "").replaceAll("·", "*").replaceAll("⋅", "*").replaceAll("²", "2").toLowerCase();
+  const unit = quantity.unit.replace(/\s/g, "").replaceAll("·", "*").replaceAll("⋅", "*").replaceAll("²", "2").toLowerCase();
   if (unit === "n") return quantity.value;
   if (unit === "kn") return quantity.value * 1000;
   if (unit === "lbf" || unit === "lb_f") return quantity.value * 4.4482216152605;
@@ -120,7 +120,7 @@ function forceToNewtons(quantity) {
 }
 
 function modulusToMPa(quantity) {
-  const unit = quantity.unit.replace(/\\s/g, "").replaceAll("²", "2").replaceAll("_", "").toLowerCase();
+  const unit = quantity.unit.replace(/\s/g, "").replaceAll("²", "2").replaceAll("_", "").toLowerCase();
   if (unit === "mpa") return quantity.value;
   if (unit === "gpa") return quantity.value * 1000;
   if (unit === "pa") return quantity.value / 1e6;
