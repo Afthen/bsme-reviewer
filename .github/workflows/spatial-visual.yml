@@ -48,11 +48,14 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Render and verify desktop/mobile diagrams
         run: node scripts/verify_spatial_visual.js
-      - name: Upload rendered screenshots
+      - name: Upload rendered screenshots and vector atlas evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: ci-014-spatial-visual-review
-          path: artifacts/*.png
+          path: |
+            artifacts/*.png
+            artifacts/spatial-svg-atlas.svg
+            artifacts/spatial-svg-atlas-manifest.json
           if-no-files-found: error
           retention-days: 14
