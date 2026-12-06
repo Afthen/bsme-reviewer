@@ -373,9 +373,13 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           }
         }
         const originalSvg = page.locator("#p-spatial-diagram .spatial-svg-figure svg");
-        const originalPng = await originalSvg.screenshot();
-        const originalPixels = await countPaintedPixels(page, originalPng);
-        const primitivePixelEvidence = {};
+        await originalSvg.scrollIntoViewIfNeeded();
+        const svgBox=await originalSvg.boundingBox();
+        if(!svgBox)throw new Error("Diesel SVG has no browser bounding box.");
+        const svgClip={
+          x:Math.max(0,Math.floor(svgBox.x)),y:Math.max(0,Math.floor(svgBox.y)),
+          width:Math.ceil(svgBox.width),height:Math.ceil(svgBox.height)
+        };
         await page.evaluate(() => {
           const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
           for(const child of svg.children) {
@@ -384,7 +388,8 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
             child.style.visibility="hidden";
           }
         });
-        const blankPng=await originalSvg.screenshot();
+        const blankPng=await page.screenshot({clip:svgClip});
+        const primitivePixelEvidence = {};
         for (const id of ["compression-curve","expansion-curve","heat-addition","heat-rejection","compression-direction","state-1","x-axis"]) {
           await page.evaluate(targetId => {
             const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
@@ -392,7 +397,7 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
             if(!target)throw new Error("Missing isolated Diesel primitive "+targetId);
             target.style.visibility=target.dataset.paintProbeOriginalVisibility||"visible";
           },id);
-          const isolatedPng=await originalSvg.screenshot();
+          const isolatedPng=await page.screenshot({clip:svgClip});
           primitivePixelEvidence[id]=await countPixelDifference(page,blankPng,isolatedPng);
           await page.evaluate(targetId => {
             const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
@@ -408,6 +413,8 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
             delete child.dataset.paintProbeOriginalVisibility;
           }
         });
+        const originalPng=await page.screenshot({clip:svgClip});
+        const originalPixels=await countPixelDifference(page,blankPng,originalPng);
         console.log(JSON.stringify({dieselPrimitivePixelEvidence:viewport.name,primitivePixelEvidence}));
         await page.evaluate(() => {
           const original = document.querySelector("#p-spatial-diagram .spatial-svg-figure");
@@ -418,14 +425,14 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         });
         const cloneSvg = page.locator('#p-spatial-diagram [data-paint-probe="exact-clone"] svg');
         await page.evaluate(() => document.querySelector("#p-spatial-diagram .spatial-svg-figure")?.remove());
-        const clonePng = await cloneSvg.screenshot();
-        const clonePixels = await countPaintedPixels(page, clonePng);
+        const clonePng = await page.screenshot({clip:svgClip});
+        const clonePixels = await countPixelDifference(page, blankPng, clonePng);
         await page.evaluate(({original, clone}) => {
           document.documentElement.dataset.dieselPaintProbe = JSON.stringify({original, clone});
         }, {original:originalPixels,clone:clonePixels});
         await page.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-exact-clone.png`,fullPage:true});
         console.log(JSON.stringify({dieselPaintProbe:viewport.name,original:originalPixels,exactClone:clonePixels,structure:report.dieselPaintStructure}));
-        if (originalPixels.paintedPixels < 20 || clonePixels.paintedPixels < 20 ||
+        if (originalPixels.changedPixels < 20 || clonePixels.changedPixels < 20 ||
             Object.values(primitivePixelEvidence).some(item=>item.changedPixels<1)) {
           throw new Error(viewport.name+"/diesel-cycle: mounted or exact-clone SVG contains primitives with no isolated painted pixels; "+JSON.stringify({original:originalPixels,clone:clonePixels,primitivePixelEvidence}));
         }
