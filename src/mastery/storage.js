@@ -227,7 +227,7 @@ function validMeasurementMetadata(value) {
     if (actual.attempts !== counters.slice(1).reduce((sum, key) => sum + actual[key], 0)) return false;
   }
   if (Object.keys(value.sources).some(source => !Object.hasOwn(MEASUREMENT_COUNTERS, source))) return false;
-  const diagnosticPattern = /^(unknown|equivalent-unit|wrong-variable:(another-required|given|dag-connected)|equation-selection:(unknown_equation|invalid_prefix|equation_already_used|ineligible_relation|invalid_output_variable|output_already_known|prerequisites_not_known|not_isolatable|not_target_relevant))$/;
+  const diagnosticPattern = /^(unknown|equivalent-unit|wrong-variable:(another-required|given|dag-connected)|equation-selection:(unknown_equation|invalid_prefix|equation_already_used|ineligible_relation|invalid_output_variable|output_already_known|prerequisites_not_known|not_isolatable|not_target_relevant|invalid_path|invalid_input|target_is_given|duplicate_or_missing_relation_id|duplicate_equation|redundant_equation|not_yet_applicable|target_unreachable|irrelevant_equation))$/;
   return Object.entries(value.diagnostics).every(([key, count]) =>
     diagnosticPattern.test(key) && Number.isSafeInteger(count) && count >= 0
   );
