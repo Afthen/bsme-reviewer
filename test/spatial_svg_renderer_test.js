@@ -396,3 +396,54 @@ test("renderer rejects an invalid explicit label-size ratio", () => {
   assert.equal(edges.get("shaft").visualClass, "spatial-shaft");
 });
 
+test("normalized state-plot strokes and arrow markers remain screen-sized", () => {
+  const projection = {
+    schemaVersion: 1,
+    id: "normalized-state-plot-presentation",
+    validation: { status: "valid", validatorId: "test.normalized-state-plot", version: "1" },
+    representation: { id: "test.normalized-state-plot", semanticClass: "state-plot" },
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "normalized-state-plot", yDirection: "up" },
+    nodes: [
+      {
+        id: "curve",
+        showLabel: false,
+        geometry: { kind: "polyline", points: [{ x: 0, y: 0 }, { x: 1, y: 0.5 }] },
+        bounds: { x: 0, y: 0, width: 1, height: 0.5 }
+      },
+      {
+        id: "direction",
+        showLabel: false,
+        geometry: { kind: "arrow", from: { x: 0, y: 0 }, to: { x: 1, y: 0 } },
+        bounds: { x: 0, y: 0, width: 1, height: 0 }
+      },
+      {
+        id: "state",
+        showLabel: false,
+        geometry: { kind: "circle", center: { x: 0.5, y: 0.5 }, radius: 0.01 },
+        bounds: { x: 0.49, y: 0.49, width: 0.02, height: 0.02 }
+      }
+    ],
+    edges: [],
+    annotations: [{ id: "axis-label", kind: "label", text: "T (K)", position: { x: 0, y: 1 } }]
+  };
+  const layout = resolveSpatialLayout(projection, { strategies: [createStatePlotPreservationStrategy()] });
+  const input = renderInput({ projection, layout });
+  const plan = createSpatialSvgRenderPlan(input);
+  const svg = renderSpatialSvg(input, { document: fakeDocument }).children[0];
+
+  const stroked = [
+    ...svg.querySelectorAll("polyline"),
+    ...svg.querySelectorAll("line"),
+    ...svg.querySelectorAll("circle"),
+    ...svg.querySelectorAll("text")
+  ];
+  assert.ok(stroked.length >= 4);
+  assert.ok(stroked.every(element => element.getAttribute("vector-effect") === "non-scaling-stroke"));
+
+  const marker = svg.querySelectorAll("marker")[0];
+  assert.equal(marker.getAttribute("markerUnits"), "userSpaceOnUse");
+  assert.equal(Number(marker.getAttribute("markerWidth")), plan.viewBox.width * 0.02);
+  assert.equal(Number(marker.getAttribute("markerHeight")), plan.viewBox.width * 0.02);
+  assert.ok(Number(marker.getAttribute("markerWidth")) < 0.1,
+    "a normalized plot must not expand its arrowhead marker to multiple plot units");
+});
