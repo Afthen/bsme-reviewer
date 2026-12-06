@@ -49,7 +49,9 @@ function testGearView(system) {
 
   const pinionCircle = view.projection.nodes.find(item => item.id === "pinion").geometry;
   const gearCircle = view.projection.nodes.find(item => item.id === "gear").geometry;
-  const pitchPoint = view.projection.nodes.find(item => item.id === "pitch-point").geometry.position;
+  const pitchPointNode = view.projection.nodes.find(item => item.id === "pitch-point");
+  const pitchPoint = pitchPointNode.geometry.position;
+  assert.equal(pitchPointNode.label, "P");
   near(Math.hypot(gearCircle.center.x - pinionCircle.center.x, gearCircle.center.y - pinionCircle.center.y),
     view.oracle.r1 + view.oracle.r2);
   near(Math.hypot(pitchPoint.x - pinionCircle.center.x, pitchPoint.y - pinionCircle.center.y), view.oracle.r1);
