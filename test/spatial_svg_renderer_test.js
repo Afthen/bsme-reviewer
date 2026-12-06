@@ -379,8 +379,8 @@ test("renderer rejects an invalid explicit label-size ratio", () => {
   const view = createDeclaredSchematicSpatialView({
     id: "edge-style-regression",
     title: "Edge style regression",
-    description: "Declared edge classes and direction are retained."
-    , composition
+    description: "Declared edge classes and direction are retained.",
+    composition
   });
   const plan = createSpatialSvgRenderPlan({
     projection: view.projection,
