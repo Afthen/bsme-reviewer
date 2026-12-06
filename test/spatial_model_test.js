@@ -27,6 +27,7 @@ import { createWindPowerSpatialModel } from "../src/topics/powerplant_design/ren
 import { createWindPowerSystem } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js";
 import { createChimneySpatialModel } from "../src/topics/powerplant_design/steam_power_plants/chimney/diagram.js";
 import { createChimneySystem } from "../src/topics/powerplant_design/steam_power_plants/chimney/system.js";
+import { createChimneyRecursiveSpatialView, deriveChimneyDraftOracle } from "../src/topics/powerplant_design/steam_power_plants/chimney/spatial_composition.js";
 import { createActualBraytonSystem } from "../src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/system.js";
 import { actualBraytonTopic } from "../src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/index.js";
 
@@ -699,7 +700,6 @@ test("chimney schematic distinguishes boiler flue entry, hot-gas rise, and avail
 });
 
 test("chimney recursive schematic remains renderable for a partially recomputed problem state", async () => {
-  const { createChimneyRecursiveSpatialView, deriveChimneyDraftOracle } = await import("../src/topics/powerplant_design/steam_power_plants/chimney/spatial_composition.js");
   for (const sys of ["SI", "US"]) {
     const system = createChimneySystem({ sys });
     const oracle = deriveChimneyDraftOracle(system);
