@@ -250,7 +250,7 @@ async function capture(viewport, scenario, theme = "light") {
     if (launcherActions !== 1 || perActivityActions !== 0) {
       throw new Error(`${scenario}: expected one bottom-of-list launch action and no per-activity Start buttons (got ${launcherActions} / ${perActivityActions}).`);
     }
-    if (scenario === "sidebar") {
+    if (scenario === "sidebar" && viewport.name === "desktop" && theme === "light") {
       const bankProgress = await page.evaluate(() => {
         for (let index = 0; index < 200; index++) {
           const collapsed = document.querySelector(
@@ -267,10 +267,12 @@ async function capture(viewport, scenario, theme = "light") {
       const requiredBanks = bankProgress.filter(bank =>
         bank.id.startsWith("mcq_cse_") || bank.id.startsWith("mcq_pipe_cns_")
       );
-      if (requiredBanks.length < 2 || requiredBanks.some(bank =>
+      if (requiredBanks.length < 56 || requiredBanks.some(bank =>
           !/Not assessed · 0\/\d+|\d+% · \d+\/\d+/.test(bank.text))) {
         throw new Error("PIPE-CNS and Civil Service banks must expose their denominator and assessment state before selection: " + JSON.stringify(requiredBanks.slice(0, 8)));
       }
+      await page.waitForTimeout(250);
+    } else if (scenario === "sidebar") {
       await page.waitForTimeout(250);
     } else {
       const clear = page.locator("#study-activity-selector .study-modes-actions button").filter({ hasText: "Clear" });
