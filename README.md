@@ -48,7 +48,7 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Keep generated-problem ground truth independent of the solver.
 - Keep engineering diagrams derived from validated spatial models; SVG is a rendering output, never the physical source of truth.
 - Preserve planar proportions and topology; reject underdetermined or contradictory geometry rather than inventing plausible-looking coordinates.
-- Keep MCQ question-bank mastery and unit-conversion mastery separate from generated-problem formula mastery.
+- Keep MCQ question-bank mastery and unit-conversion mastery separate from generated-problem formula mastery. Project every bank's denominator and ledger evidence independently of current selection; an unattempted populated bank is "Not assessed", not observed 0% mastery, and checkbox selection never changes the low-to-high mastery order.
 - Keep internal activity-progress orchestration thin; visible Study Modes remain independent multi-select controls, while one bottom-of-launcher CTA creates a finite session over all selected modes and curriculum scope. The queue is orchestration only and never merges the engines or evidence ledgers.
 - Keep the Study/Test launch preference separate from selected Study activity types and Curriculum scope. Test presentation filters to selected Problem Generation and MCQ Review without clearing hidden activity selections.
 - Keep launcher MCQ question count and Study per-question / Test total-timer preferences independently persisted; zero means the timer is disabled.
