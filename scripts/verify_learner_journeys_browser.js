@@ -148,13 +148,11 @@ const shaftVariableNames = {
   n_str: "Bending Strength Margin"
 };
 
-function targetVariableFromInput(input) {
+function targetVariableFromInput(input, names) {
   const label = input.getAttribute("aria-label") || "";
-  const displayName = label.replace(/^Answer for\s+/i, "").trim();
-  const match = Object.entries(shaftVariableNames)
-    .find(([, name]) => name.toLocaleLowerCase() === displayName.toLocaleLowerCase());
-  assert.ok(match, `No independent oracle mapping exists for generated target: ${label}`);
-  return match[0];
+  const displayName = label.replace(/^Answer for\\s+/i, "").trim();
+  return Object.entries(names)
+    .find(([, name]) => name.toLocaleLowerCase() === displayName.toLocaleLowerCase())?.[0] || null;
 }
 
 async function runCorrectProblemGradingJourney() {
@@ -168,7 +166,8 @@ async function runCorrectProblemGradingJourney() {
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     const answer = page.locator("#p-solution-flow .step-ans-input").first();
     await answer.waitFor({ state: "visible", timeout: 30000 });
-    const target = await answer.evaluate(targetVariableFromInput);
+    const target = await answer.evaluate(targetVariableFromInput, shaftVariableNames);
+    assert.ok(target, 'the visible target must map to the independent shaft oracle');
     const expected = shaftRigidityOracle()[target];
     assert.ok(Number.isFinite(expected), `Independent oracle must resolve ${target}`);
     await answer.fill(String(expected));
@@ -203,6 +202,7 @@ async function runPartialProblemGradingJourney() {
     const answer = page.locator("#p-solution-flow .step-ans-input").first();
     await answer.waitFor({ state: "visible", timeout: 30000 });
     const target = await answer.evaluate(targetVariableFromInput);
+    assert.ok(target, "the visible target must map to the independent shaft oracle");
     const alternateGiven = target === "L" ? { variable: "a", value: 360 } : { variable: "L", value: 600 };
     await answer.fill(`${alternateGiven.variable}=${alternateGiven.value}`);
     await answer.press("Enter");
