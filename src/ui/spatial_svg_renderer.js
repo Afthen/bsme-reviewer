@@ -11,6 +11,7 @@ import {
 import { getSpatialGeometryBounds } from "../core/spatial_geometry.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const preserveStrokePixels = element => element.setAttribute("vector-effect", "non-scaling-stroke");
 let renderInstanceSequence = 0;
 const finite = value => typeof value === "number" && Number.isFinite(value);
 const plain = value => Boolean(value) && typeof value === "object" && !Array.isArray(value) &&
@@ -226,7 +227,7 @@ export function createSpatialSvgRenderPlan(input) {
       labels.push(label);
     }
     const visualClass = source.visualClass;
-    if (visualClass !== undefined && (typeof visualClass !== "string" || !/^[a-z][a-z0-9-]*$/.test(visualClass))) {
+    if (visualClass !== undefined && (typeof visualClass !== "string" || !/^[a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]*)*$/.test(visualClass))) {
       fail("invalid-visual-class", `projection.nodes[${placement.id}].visualClass`, "Visual classes must be one safe CSS class token");
     }
     return { id: placement.id, geometry: rendered, label, ...(visualClass ? { visualClass } : {}) };
@@ -248,14 +249,27 @@ export function createSpatialSvgRenderPlan(input) {
       }
       points = [toPoint(from.center), toPoint(to.center)];
     }
-    const labelText = edgeLabels[edge.id] ?? "";
+    const labelText = edgeLabels[edge.id] ?? edge.label ?? "";
     const midpoint = points[Math.floor(points.length / 2)];
     const edgeLabel = labelText ? {
       id: `edge-${edge.id}`, text: labelText, x: midpoint.x, y: midpoint.y - span * 0.012,
       anchor: "middle", fontSize: consistentLabelFontSize ?? span * 0.018
     } : null;
     if (edgeLabel) labels.push(edgeLabel);
-    edges.push({ id: edge.id, points, label: edgeLabel });
+    const visualClass = edge.visualClass;
+    const visualClassTokens = typeof visualClass === "string" ? visualClass.split(/\s+/) : [];
+    if (visualClass !== undefined && (
+      typeof visualClass !== "string" ||
+      !visualClass.trim() ||
+      visualClass.trim() !== visualClass ||
+      visualClassTokens.some(token => !/^[a-z][a-z0-9-]*$/.test(token))
+    )) {
+      fail("invalid-visual-class", `projection.edges[${edge.id}].visualClass`, "Visual classes must be whitespace-separated safe CSS class tokens");
+    }
+    if (edge.directed !== undefined && typeof edge.directed !== "boolean") {
+      fail("invalid-edge-direction", `projection.edges[${edge.id}].directed`, "Edge directed must be boolean when supplied");
+    }
+    edges.push({ id: edge.id, points, label: edgeLabel, directed: semanticClass === "schematic-topology" && edge.directed !== false, ...(visualClass ? { visualClass } : {}) });
   }
 
   const annotations = [];
@@ -391,6 +405,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     fail("missing-document", "document", "SVG rendering requires a DOM document");
   }
   const plan = createSpatialSvgRenderPlan(input);
+  const markerSize = plan.viewBox.width * 0.02;
   const prefix = `spatial-svg-${encodeId(plan.projectionId)}-${++renderInstanceSequence}`;
   const figure = documentRef.createElement("figure");
   figure.className = className;
@@ -424,8 +439,9 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     marker.setAttribute("viewBox", "0 0 10 10");
     marker.setAttribute("refX", "9");
     marker.setAttribute("refY", "5");
-    marker.setAttribute("markerWidth", "6");
-    marker.setAttribute("markerHeight", "6");
+    marker.setAttribute("markerUnits", "userSpaceOnUse");
+    marker.setAttribute("markerWidth", String(markerSize));
+    marker.setAttribute("markerHeight", String(markerSize));
     marker.setAttribute("orient", "auto-start-reverse");
     const arrow = documentRef.createElementNS(SVG_NS, "path");
     arrow.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
@@ -445,8 +461,9 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     polyline.setAttribute("stroke-width", "1.5");
     polyline.setAttribute("stroke-linejoin", "round");
     polyline.setAttribute("stroke-linecap", "round");
-    polyline.setAttribute("class", "spatial-svg-edge");
-    if (plan.yDirection === "down") polyline.setAttribute("marker-end", `url(#${prefix}-arrow)`);
+    polyline.setAttribute("class", ["spatial-svg-edge", edge.visualClass].filter(Boolean).join(" "));
+    if (edge.directed) polyline.setAttribute("marker-end", `url(#${prefix}-arrow)`);
+    preserveStrokePixels(polyline);
     svg.append(polyline);
   }
 
@@ -462,6 +479,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       line.setAttribute("stroke-width", "0.4");
       line.setAttribute("fill", "none");
       line.setAttribute("data-leader-for", annotation.id);
+      preserveStrokePixels(line);
       svg.append(line);
     } else if (annotation.kind === "dimension") {
       for (const [a, b, className] of [
@@ -482,6 +500,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
           line.setAttribute("marker-start", `url(#${prefix}-arrow)`);
           line.setAttribute("marker-end", `url(#${prefix}-arrow)`);
         }
+        preserveStrokePixels(line);
         svg.append(line);
       }
     }
@@ -533,6 +552,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
       if (geometry.kind === "arrow") shape.setAttribute("marker-end", `url(#${prefix}-arrow)`);
     }
     shape.setAttribute("data-spatial-node", node.id);
+    preserveStrokePixels(shape);
     svg.append(shape);
   }
 
@@ -554,6 +574,7 @@ export function renderSpatialSvg(input, { document: documentRef = globalThis.doc
     element.setAttribute("stroke-linejoin", "round");
     element.setAttribute("class", "spatial-svg-label");
     element.setAttribute("data-spatial-label", label.id);
+    preserveStrokePixels(element);
     const warning = plan.diagnostics.some(item => item.path === label.id);
     if (warning) element.setAttribute("data-overlap-warning", "true");
     element.textContent = label.text;

@@ -8,12 +8,12 @@ const MOLAR_FLOW = DIMENSIONS.MOLAR_FLOW;
 const MOLAR_MASS = DIMENSIONS.MOLAR_MASS;
 const DIMLESS = DIMENSIONS.DIMENSIONLESS;
 
-export const COMBUSTION_VARS_DB = Object.freeze({
+const combustionVariables = {
   n_fuel: { name: "Fuel Molar Flow Rate", symbol: "\\dot n_f", dimension: MOLAR_FLOW, unit: "kmol/s" },
-  x_C: { name: "Carbon Atoms per Fuel Molecule", symbol: "x_C", dimension: DIMLESS, unit: "dimless" },
-  x_H: { name: "Hydrogen Atoms per Fuel Molecule", symbol: "x_H", dimension: DIMLESS, unit: "dimless" },
-  x_O: { name: "Oxygen Atoms per Fuel Molecule", symbol: "x_O", dimension: DIMLESS, unit: "dimless" },
-  x_S: { name: "Sulfur Atoms per Fuel Molecule", symbol: "x_S", dimension: DIMLESS, unit: "dimless" },
+  x_C: { name: "Carbon Atoms per Fuel Molecule", symbol: "x_C", dimension: DIMLESS, unit: "dimless", goalEligibility: "never" },
+  x_H: { name: "Hydrogen Atoms per Fuel Molecule", symbol: "x_H", dimension: DIMLESS, unit: "dimless", goalEligibility: "never" },
+  x_O: { name: "Oxygen Atoms per Fuel Molecule", symbol: "x_O", dimension: DIMLESS, unit: "dimless", goalEligibility: "never" },
+  x_S: { name: "Sulfur Atoms per Fuel Molecule", symbol: "x_S", dimension: DIMLESS, unit: "dimless", goalEligibility: "never" },
   M_C: { name: "Atomic Molar Mass of Carbon", symbol: "M_C", dimension: MOLAR_MASS, unit: "kg/kmol", isConstant: true, constantClass: "reference_property", goalEligibility: "sampled-only" },
   M_H: { name: "Atomic Molar Mass of Hydrogen", symbol: "M_H", dimension: MOLAR_MASS, unit: "kg/kmol", isConstant: true, constantClass: "reference_property", goalEligibility: "sampled-only" },
   M_O: { name: "Atomic Molar Mass of Oxygen", symbol: "M_O", dimension: MOLAR_MASS, unit: "kg/kmol", isConstant: true, constantClass: "reference_property", goalEligibility: "sampled-only" },
@@ -24,7 +24,7 @@ export const COMBUSTION_VARS_DB = Object.freeze({
   r_N2_O2: { name: "Dry-Air Nitrogen-to-Oxygen Molar Ratio", symbol: "r_{N2/O2}", dimension: DIMLESS, unit: "dimless", isConstant: true },
   lambda: { name: "Excess-Air Factor", symbol: "\\lambda", dimension: DIMLESS, unit: "dimless" },
   n_O2_st: { name: "Stoichiometric Oxygen Flow", symbol: "\\dot n_{O2,st}", dimension: MOLAR_FLOW, unit: "kmol/s" },
-  O2_demand_factor: { name: "Stoichiometric Oxygen Demand per Mole of Fuel", symbol: "a_{O2}", dimension: DIMLESS, unit: "dimless" },
+  O2_demand_factor: { name: "Stoichiometric Oxygen Demand per Mole of Fuel", symbol: "a_{O2}", dimension: DIMLESS, unit: "dimless", goalEligibility: "never" },
   n_O2_act: { name: "Actual Oxygen Supply", symbol: "\\dot n_{O2,act}", dimension: MOLAR_FLOW, unit: "kmol/s" },
   n_N2_st: { name: "Stoichiometric Nitrogen Supplied with Air", symbol: "\\dot n_{N2,st}", dimension: MOLAR_FLOW, unit: "kmol/s" },
   n_N2_act: { name: "Nitrogen Supplied with Air", symbol: "\\dot n_{N2}", dimension: MOLAR_FLOW, unit: "kmol/s" },
@@ -51,4 +51,10 @@ export const COMBUSTION_VARS_DB = Object.freeze({
   m_f: POWERPLANT_BASE_VARS.m_f,
   HV: POWERPLANT_BASE_VARS.HV,
   Q_f: POWERPLANT_BASE_VARS.Q_f
-});
+};
+
+ // Every field belongs to the same conservation-coupled scenario. Independent
+ // neatification can break the C-H-O-S balances even when each value is valid.
+export const COMBUSTION_VARS_DB = Object.freeze(Object.fromEntries(
+  Object.entries(combustionVariables).map(([key, meta]) => [key, Object.freeze({ ...meta, snap: false })])
+));

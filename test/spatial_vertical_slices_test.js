@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
+import { createSpatialCompositionFromComponents } from "../src/core/spatial_component_factory.js";
+import { createDeclaredSchematicSpatialView } from "../src/core/spatial_schematic_view.js";
 import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
 import { createThickWalledCylindersSystem } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js";
 import {
@@ -47,7 +49,9 @@ function testGearView(system) {
 
   const pinionCircle = view.projection.nodes.find(item => item.id === "pinion").geometry;
   const gearCircle = view.projection.nodes.find(item => item.id === "gear").geometry;
-  const pitchPoint = view.projection.nodes.find(item => item.id === "pitch-point").geometry.position;
+  const pitchPointNode = view.projection.nodes.find(item => item.id === "pitch-point");
+  const pitchPoint = pitchPointNode.geometry.position;
+  assert.equal(pitchPointNode.label, "P");
   near(Math.hypot(gearCircle.center.x - pinionCircle.center.x, gearCircle.center.y - pinionCircle.center.y),
     view.oracle.r1 + view.oracle.r2);
   near(Math.hypot(pitchPoint.x - pinionCircle.center.x, pitchPoint.y - pinionCircle.center.y), view.oracle.r1);
@@ -231,4 +235,62 @@ test("open-heater composition rejects a missing process-boundary connection", ()
   const malformed = structuredClone(view.composition);
   malformed.definitions.find(item => item.id === "open-heater-plant").connections.pop();
   assert.throws(() => validateOpenFeedwaterComposition(malformed));
+});
+
+test("declared schematic composition preserves routed relationships, direction, and reusable geometry", () => {
+  const routes = {
+    forward: [{ x: 2, y: 0.5 }, { x: 3, y: 0.5 }, { x: 4, y: 0.5 }],
+    feedback: [{ x: 5, y: 1 }, { x: 5, y: 2 }, { x: 1, y: 2 }, { x: 1, y: 1 }]
+  };
+  const composition = createSpatialCompositionFromComponents({
+    id: "declared-schematic-regression",
+    domainId: "test.declared-schematic",
+    representation: "schematic-topology",
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "schematic-layout", handedness: "right" },
+    components: [
+      { id: "source", kind: "source-component", geometry: { kind: "rectangle", x: 0, y: 0, width: 2, height: 1 } },
+      { id: "target", kind: "target-component", geometry: { kind: "rectangle", x: 4, y: 0, width: 2, height: 1 } }
+    ],
+    relationships: [
+      { id: "forward", kind: "directed-flow", from: "source", to: "target", data: { directed: true, route: routes.forward, visualClass: "spatial-flow-wind spatial-mechanical-transfer" } },
+      { id: "feedback", kind: "undirected-coupling", from: "target", to: "source", data: { directed: false, route: routes.feedback, visualClass: "spatial-shaft" } }
+    ]
+  });
+  const view = createDeclaredSchematicSpatialView({
+    id: "declared-schematic-regression",
+    title: "Declared schematic regression",
+    description: "Two reusable components connected by declared directed and undirected routes.",
+    composition
+  });
+  assert.equal(view.projection.representation.semanticClass, "schematic-topology");
+  assert.equal(view.projection.frame.yDirection, "down");
+  assert.deepEqual(view.projection.edges.map(edge => edge.id).sort(), ["feedback", "forward"]);
+  const edges = new Map(view.projection.edges.map(edge => [edge.id, edge]));
+  assert.equal(edges.get("forward").directed, true);
+  assert.equal(edges.get("forward").visualClass, "spatial-flow-wind spatial-mechanical-transfer");
+  assert.deepEqual(edges.get("forward").route, routes.forward);
+  assert.equal(edges.get("feedback").directed, false);
+  assert.equal(view.layout.strategy.id, "spatial.schematic.preserve-declared-geometry");
+  assert.equal(view.layout.routes.length, 2);
+  assert.deepEqual(view.layout.routes.find(route => route.id === "feedback").points, routes.feedback);
+});
+
+test("declared schematic composition rejects relationships without complete finite routes", () => {
+  const composition = createSpatialCompositionFromComponents({
+    id: "invalid-declared-schematic",
+    domainId: "test.invalid-schematic",
+    representation: "schematic-topology",
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "schematic-layout", handedness: "right" },
+    components: [
+      { id: "a", geometry: { kind: "rectangle", x: 0, y: 0, width: 2, height: 1 } },
+      { id: "b", geometry: { kind: "rectangle", x: 4, y: 0, width: 2, height: 1 } }
+    ],
+    relationships: [{ id: "missing-route", kind: "flow", from: "a", to: "b" }]
+  });
+  assert.throws(() => createDeclaredSchematicSpatialView({
+    id: "invalid-declared-schematic",
+    title: "Invalid declared schematic",
+    description: "A route is deliberately omitted.",
+    composition
+  }), /route points/);
 });

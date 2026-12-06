@@ -17,6 +17,7 @@ import { createDemandHierarchyRelations } from "../src/topics/powerplant_design/
 import { createDemandHierarchyVarsDb } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/schema.js";
 import { closeEnergyRateBalance } from "../src/topics/powerplant_design/common/energy_rate_balance.js";
 import { buildProblemStatementDocument } from "../src/core/problem_statement.js";
+import { snapProblemGivens } from "../src/core/problem_gen.js";
 
 const IDS = [
   "powerplant_design_combustion",
@@ -139,6 +140,15 @@ test("Combustion keeps elemental composition as source data and solves oxygen fl
   const state = topic.createSystem({ sys: "SI" });
   assert.equal(state.O2_demand_factor, state.x_C + state.x_H/4 - state.x_O/2 + state.x_S);
   assert.equal(state.n_O2_st, state.n_fuel * state.O2_demand_factor);
+});
+
+test("Combustion conservation-coupled givens are excluded from independent neatification", async () => {
+  const topic = await loadTopic("powerplant_design_combustion");
+  const state = topic.createSystem({ sys: "SI" });
+  const numericKeys = Object.keys(topic.varsDb).filter(key => Number.isFinite(state[key]));
+  const snapped = snapProblemGivens(state, numericKeys, topic.varsDb, topic, [], null);
+  for (const key of numericKeys) assert.equal(snapped[key], state[key], key + " must preserve the canonical combustion balance");
+  assert.ok(Object.values(topic.varsDb).every(meta => meta.snap === false));
 });
 
 test("Combustion ground truth closes C/H/O/S balances and dry-product mole fractions in SI and US", async () => {

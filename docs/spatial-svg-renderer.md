@@ -31,8 +31,11 @@ The first renderer boundary is intentionally bounded to the Phase 4 vertical sli
 | Geometry | Meaning | Rendering |
 |---|---|---|
 | `circle` | Domain-owned physical circle with finite center/radius | SVG circle with unchanged radius |
-| `point` | Domain-owned physical point | Presentation marker whose radius is relative to the view extent |
+| `point` | Domain-owned point in its declared representation | Presentation marker whose radius is relative to the view extent |
 | `rectangle` | Layout-owned schematic node bounds | SVG rounded rectangle |
+| `polyline` | Ordered domain-declared path, including a state/process curve | SVG polyline preserving the declared point order |
+| `line` | Explicit state/process segment | SVG line preserving its endpoints |
+| `arrow` | Explicit directed process or axis primitive | SVG line with an arrowhead |
 | Routed edge | Layout-owned ordered route points | SVG polyline; directed schematic routes receive arrowheads |
 
 Physical relation edges are drawn between the supplied circle centers; no center distance, radius, or contact relationship is solved by the renderer. Unknown geometry and unsupported physical edge endpoint kinds fail explicitly.
@@ -42,6 +45,10 @@ The renderer requires an explicit `projection.frame.yDirection`:
 - `down` for top-down schematic layouts; routed coordinates are passed through.
 
 The SVG viewBox uses one uniform world-coordinate transform and `preserveAspectRatio="xMidYMid meet"`. It never applies independent horizontal and vertical scale factors. The physical circle radius remains unchanged in the render plan.
+
+### Stroke and marker scaling
+
+Geometry coordinates are representation-owned and may span very different magnitudes: a physical assembly can use hundreds of millimetres, while a normalized state plot can use coordinates near 0–1. Stroke thickness is presentation, not domain geometry, so every stroked SVG primitive and text halo uses `vector-effect="non-scaling-stroke"`; its visible width remains in screen pixels rather than expanding with the coordinate transform. Arrow markers use `markerUnits="userSpaceOnUse"` and a size derived from the render viewBox, keeping arrowheads proportional to the rendered figure instead of multiplying their size by a world-coordinate stroke width. This prevents normalized state plots from having axes, curves, points, labels, or markers obscure one another while preserving the declared geometry and uniform viewBox transform.
 
 ## 3. Presentation labels and annotations
 

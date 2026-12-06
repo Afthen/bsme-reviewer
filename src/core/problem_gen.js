@@ -132,7 +132,7 @@ export function snapProblemGivens(system, givens = [], varsDb = {}, topic = null
   for (const key of Array.isArray(givens) ? givens : []) {
     const meta = varsDb[key] || CONSTANTS_DB[key] || {};
     const value = system[key];
-    if (!Number.isFinite(value) || meta.isInteger || meta.domain?.integer || meta.isConstant) continue;
+    if (!Number.isFinite(value) || meta.snap === false || meta.isInteger || meta.domain?.integer || meta.isConstant) continue;
     const displayUnit = system._u?.[key] || meta.unit;
     if (meta.typical && (!meta.unit || !meta.dimension)) continue;
     try {
@@ -773,6 +773,9 @@ export class ProblemGenerationDepthError extends Error {
 }
 
 export function generateProblem(topic, getMastery = () => 0, options = {}) {
+  if (typeof topic?.createSpatialModel === "function") {
+    throw new TypeError(`Topic [${topic.id}] must use the recursive createSpatialView adapter; legacy createSpatialModel registration is no longer supported.`);
+  }
   const systemOptions = options?.systemOptions ?? {};
   if (!systemOptions || typeof systemOptions !== "object" || Array.isArray(systemOptions)) {
     throw new TypeError("Problem generation systemOptions must be an object when supplied.");
@@ -801,7 +804,7 @@ export function generateProblem(topic, getMastery = () => 0, options = {}) {
 
 function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   const systemOptions = options?.systemOptions ?? {};
-  let { title, varsDb, createSystem, createSpatialModel, createSpatialView } = topic;
+  let { title, varsDb, createSystem, createSpatialView } = topic;
   let equations = topic.equations || [];
   let relations = topic.solverRelations || getSolverRelations(equations);
   if (typeof topic.instantiate === "function" &&
@@ -820,12 +823,14 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     if (!inst?.varsDb || typeof inst.createSystem !== "function") {
       throw new Error("Topic [" + topic.id + "] returned an incomplete instantiation for count [" + n + "].");
     }
+    if (typeof inst.createSpatialModel === "function") {
+      throw new TypeError(`Topic [${topic.id}] instantiation must use the recursive createSpatialView adapter; legacy createSpatialModel registration is no longer supported.`);
+    }
     varsDb = inst.varsDb;
     equations = inst.equations || equations;
     validateEquationDerivations(equations);
     relations = inst.solverRelations || getSolverRelations(equations);
     createSystem = inst.createSystem;
-    createSpatialModel = inst.createSpatialModel || createSpatialModel;
     createSpatialView = inst.createSpatialView || createSpatialView;
   }
 
@@ -882,9 +887,6 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
 
   const visibleGoals = resolved.solution.filter(s => !s.isFaded).map(s => s.targetVar);
   const statement = buildProblemStatement(statementGivens, visibleGoals, resolved.S_display, varsDb, topic);
-  if (typeof createSpatialView === "function" && typeof createSpatialModel === "function") {
-    throw new TypeError(`Topic [${topic.id}] must declare one authoritative spatial adapter, not both recursive-view and legacy-model adapters.`);
-  }
   const spatialView = typeof createSpatialView === "function"
     ? (() => {
         const view = createSpatialView(resolved.S_truth, varsDb);
@@ -900,9 +902,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
           caption: typeof view.caption === "string" ? view.caption : ""
         };
       })()
-    : typeof createSpatialModel === "function"
-      ? { kind: "legacy-model", model: createSpatialModel(resolved.S_truth, varsDb) }
-      : null;
+    : null;
 
   return {
     title: problemTitle,

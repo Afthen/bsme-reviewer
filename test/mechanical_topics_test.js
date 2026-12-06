@@ -207,7 +207,7 @@ test("Helical coil graph retains the core design coverage and systems remain var
 test("Straight bevel gear geometry, force components, and cone schematic satisfy independent checks", async () => {
   const topic = await loadTopic("bevel_gears");
   assert.ok(topic, "Bevel gear topic must be registered");
-  const { createBevelGearSpatialModel } = await import("../src/topics/machine_design/bevel_gears/diagram.js");
+  const { createBevelGearSpatialView } = await import("../src/topics/machine_design/bevel_gears/diagram.js");
   for (const sys of ["SI", "US"]) {
     const s = withSeededRandom(8675309, () => topic.createSystem({ sys }));
     const angle1 = s.delta1 * Math.PI / 180;
@@ -231,9 +231,9 @@ test("Straight bevel gear geometry, force components, and cone schematic satisfy
     assert.ok(s.b <= s.R / 3, sys + " face width must remain within the cone-distance guideline");
     const maxModuleWidth = sys === "SI" ? 8 * s.m : convertUnitValue(8 * s.m, "mm", "in");
     assert.ok(s.b <= maxModuleWidth, sys + " face width must remain within the module guideline");
-    const model = createBevelGearSpatialModel(s);
-    assert.equal(model.id, "straight-bevel-gear-pitch-cones");
-    assert.ok(model.entities.some(entity => entity.id === "face-width"));
+    const view = createBevelGearSpatialView(s);
+    assert.equal(view.projection.id, "straight-bevel-gear-pitch-cones-projection");
+    assert.ok(view.projection.nodes.some(node => node.id === "face-width"));
   }
 });
 
@@ -480,7 +480,7 @@ test("Combined axial, bending, and torsion stresses independently reproduce sect
 
 test("Straight bevel gear generator survives broad deterministic SI/US sampling and rejects impossible cones", async () => {
   const topic = await loadTopic("bevel_gears");
-  const { createBevelGearSpatialModel } = await import("../src/topics/machine_design/bevel_gears/diagram.js");
+  const { createBevelGearSpatialView } = await import("../src/topics/machine_design/bevel_gears/diagram.js");
   for (const sys of ["SI", "US"]) {
     for (let seed = 1; seed <= 64; seed++) {
       const s = withSeededRandom(seed * 7919, () => topic.createSystem({ sys }));
@@ -505,8 +505,8 @@ test("Straight bevel gear generator survives broad deterministic SI/US sampling 
   }
 
   const valid = withSeededRandom(8675309, () => topic.createSystem({ sys: "SI" }));
-  assert.throws(() => createBevelGearSpatialModel({ ...valid, b: valid.R / 2 }), /face width/i);
-  assert.throws(() => createBevelGearSpatialModel({ ...valid, R: valid.R * 1.01 }), /cone distance/i);
-  assert.throws(() => createBevelGearSpatialModel({ ...valid, delta2: valid.delta2 + 1 }), /right-angle/i);
+  assert.throws(() => createBevelGearSpatialView({ ...valid, b: valid.R / 2 }), /face width/i);
+  assert.throws(() => createBevelGearSpatialView({ ...valid, R: valid.R * 1.01 }), /cone distance/i);
+  assert.throws(() => createBevelGearSpatialView({ ...valid, delta2: valid.delta2 + 1 }), /right-angle/i);
   assert.throws(() => topic.createSystem({ sys: "MIXED" }), /support SI and US/i);
 });

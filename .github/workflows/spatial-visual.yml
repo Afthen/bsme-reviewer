@@ -4,11 +4,19 @@ on:
     branches: [main]
     paths:
       - "src/core/spatial_model.js"
+      - "src/core/spatial_composition.js"
+      - "src/core/spatial_component_factory.js"
+      - "src/core/spatial_component_view.js"
+      - "src/core/spatial_physical_view.js"
+      - "src/core/spatial_state_plot_view.js"
+      - "src/core/spatial_schematic_view.js"
+      - "src/core/spatial_geometry.js"
       - "src/core/spatial_layout.js"
       - "src/ui/spatial_scene_view.js"
       - "src/ui/spatial_svg_renderer.js"
       - "src/topics/**/spatial_composition.js"
       - "src/topics/**/diagram.js"
+      - "src/topics/**/index.js"
       - "src/topics/machine_design/spur_gears/**"
       - "src/topics/machine_design/shafting/rigidity_deflection/**"
       - "src/core/problem_gen.js"
@@ -16,6 +24,7 @@ on:
       - "index.html"
       - "styles/problem.css"
       - "test/spatial_visual.html"
+      - "test/spatial_*_test.js"
       - "test/spatial_renderer_visual.html"
       - "scripts/verify_spatial_visual.js"
       - ".github/workflows/spatial-visual.yml"
@@ -39,11 +48,14 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Render and verify desktop/mobile diagrams
         run: node scripts/verify_spatial_visual.js
-      - name: Upload rendered screenshots
+      - name: Upload rendered screenshots and vector atlas evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: ci-014-spatial-visual-review
-          path: artifacts/*.png
+          path: |
+            artifacts/*.png
+            artifacts/spatial-svg-atlas.svg
+            artifacts/spatial-svg-atlas-manifest.json
           if-no-files-found: error
           retention-days: 14

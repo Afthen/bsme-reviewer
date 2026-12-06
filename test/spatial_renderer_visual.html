@@ -18,12 +18,22 @@
   .spatial-svg-physical-circle { fill: none; stroke: #0969da; stroke-width: .5; }
   .spatial-svg-point { fill: #cf222e; stroke: none; }
   .spatial-svg-node { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .spatial-equipment { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .spatial-diagram-anchor { fill: none; stroke: none; }
+  .spatial-rotor-disc { fill: none; stroke: #57606a; stroke-width: 1.5; }
+  .spatial-flow-air, .spatial-flow-wind, .spatial-flow-gas { fill: none; stroke: #57606a; stroke-width: 1.5; }
+  .spatial-flow-fuel { fill: none; stroke: #bf8700; stroke-width: 1.8; }
+  .spatial-flow-power { fill: none; stroke: #8250df; stroke-width: 1.8; }
+  .spatial-shaft, .spatial-stack { fill: none; stroke: #24292f; stroke-width: 2; stroke-linecap: round; }
   .spatial-svg-edge { fill: none; stroke: #57606a; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
   .spatial-svg-arrowhead { fill: #57606a; }
   .spatial-svg-label { fill: #24292f; font-family: system-ui, sans-serif; font-weight: 600; paint-order: stroke; stroke: white; stroke-width: .45; stroke-linejoin: round; }
   .spatial-svg-leader, .spatial-svg-extension { stroke: #6e7781; stroke-width: .4; fill: none; }
   .spatial-svg-dimension { stroke: #6e7781; stroke-width: .5; fill: none; }
   .spatial-svg-caption { margin-top: 8px; color: #57606a; font-size: .82rem; }
+  #spatial-atlas > svg { display: block; width: 100%; height: auto; }
+  .spatial-atlas-frame { fill: #ffffff; stroke: #d0d7de; stroke-width: 1; }
+  .spatial-atlas-title { fill: #24292f; font: 600 14px system-ui, sans-serif; }
   @media (max-width: 680px) {
     body { padding: 12px; }
     .visual-grid { grid-template-columns: minmax(0, 1fr); }
@@ -38,10 +48,16 @@
 </main>
 <script type="module">
 import { renderSpatialSvg } from "../src/ui/spatial_svg_renderer.js";
+import { composeSpatialSvgAtlas } from "../src/ui/spatial_svg_atlas.js";
+import { createOpenBeltSpatialView } from "../src/spatial_extensions/open_belt_drive.js";
 import { createSpurGearRecursiveSpatialView } from "../src/topics/machine_design/spur_gears/spatial_composition.js";
 import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
 import { createOpenFeedwaterRecursiveSpatialView } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/spatial_composition.js";
 import { createOpenFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
+import { createBraytonRecursiveSpatialView } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/spatial_composition.js";
+import { createIdealBraytonSystem } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/system.js";
+import { createWindPowerRecursiveSpatialView } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/spatial_composition.js";
+import { createWindPowerSystem } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js";
 
 const root = document.getElementById("scenes");
 const gear = createSpurGearRecursiveSpatialView(createGroundTruthSystem({ sys: "SI" }));
@@ -75,6 +91,83 @@ heaterCard.append(renderSpatialSvg({
   nodeLabels: { feedwater: "Feedwater", extraction: "Extraction steam", mixer: "Mixer", outlet: "Mixed outlet" }
 }));
 root.append(heaterCard);
+
+function appendProcessCard(headingText, view) {
+  const card = document.createElement("article");
+  card.className = "visual-card";
+  const heading = document.createElement("h2");
+  heading.textContent = headingText;
+  card.append(heading);
+  card.append(renderSpatialSvg({
+    projection: view.projection,
+    layout: view.layout,
+    title: view.title,
+    description: view.description,
+    caption: view.caption,
+    nodeLabels: view.nodeLabels
+  }));
+  root.append(card);
+}
+
+const brayton = createBraytonRecursiveSpatialView(createIdealBraytonSystem({ sys: "SI" }));
+const wind = createWindPowerRecursiveSpatialView(createWindPowerSystem({ sys: "SI", count: 12 }));
+appendProcessCard("Schematic — shared ideal/actual Brayton process", brayton);
+appendProcessCard("Schematic — wind turbine energy conversion", wind);
+
+const belt = createOpenBeltSpatialView({ driverPitchDiameter: 120, drivenPitchDiameter: 240, centerDistance: 500 });
+const beltCard = document.createElement("article");
+beltCard.className = "visual-card";
+const beltHeading = document.createElement("h2");
+beltHeading.textContent = "Extension proof — open-belt drive";
+beltCard.append(beltHeading);
+beltCard.append(renderSpatialSvg({
+  projection: belt.projection,
+  layout: belt.layout,
+  title: "Open-belt pulley pitch geometry",
+  description: "A new mechanical domain reusing two parameterized pulley components and a typed flexible-belt connection.",
+  caption: belt.projection.caption,
+  nodeLabels: { "driver-pulley": "Driver", "driven-pulley": "Driven" }
+}));
+root.append(beltCard);
+
+const atlasSection = document.createElement("section");
+atlasSection.className = "visual-card";
+atlasSection.id = "spatial-atlas";
+atlasSection.style.gridColumn = "1 / -1";
+const atlasHeading = document.createElement("h2");
+atlasHeading.textContent = "SVG-native multiscale evidence atlas";
+atlasSection.append(atlasHeading);
+const compactAtlas = window.matchMedia("(max-width: 680px)").matches;
+const atlas = composeSpatialSvgAtlas({
+  atlasId: "recursive-renderer-phase-six-eight",
+  diagrams: [
+    { id: gear.projection.id, title: "Physical — external spur-gear pitch mesh", order: 1, svg: gearCard.querySelector("svg"),
+      metadata: { projectionId: gear.projection.id, semanticClass: gear.projection.representation.semanticClass,
+        nodeIds: gear.projection.nodes.map(node => node.id), edgeIds: gear.projection.edges.map(edge => edge.id) } },
+    { id: heater.projection.id, title: "Schematic — direct-contact open feedwater heater", order: 2, svg: heaterCard.querySelector("svg"),
+      metadata: { projectionId: heater.projection.id, semanticClass: heater.projection.representation.semanticClass,
+        nodeIds: heater.projection.nodes.map(node => node.id), edgeIds: heater.projection.edges.map(edge => edge.id) } },
+    { id: belt.projection.id, title: "Extension proof — open-belt pulley pitch geometry", order: 3, svg: beltCard.querySelector("svg"),
+      metadata: { projectionId: belt.projection.id, semanticClass: belt.projection.representation.semanticClass,
+        nodeIds: belt.projection.nodes.map(node => node.id), edgeIds: belt.projection.edges.map(edge => edge.id) } },
+    { id: brayton.projection.id, title: "Schematic — ideal/actual Brayton process", order: 4, svg: root.querySelector('[data-spatial-projection="brayton-gas-turbine-process-projection"] svg'),
+      metadata: { projectionId: brayton.projection.id, semanticClass: brayton.projection.representation.semanticClass,
+        nodeIds: brayton.projection.nodes.map(node => node.id), edgeIds: brayton.projection.edges.map(edge => edge.id) } },
+    { id: wind.projection.id, title: "Schematic — wind turbine energy conversion", order: 5, svg: root.querySelector('[data-spatial-projection="wind-turbine-energy-conversion-projection"] svg'),
+      metadata: { projectionId: wind.projection.id, semanticClass: wind.projection.representation.semanticClass,
+        nodeIds: wind.projection.nodes.map(node => node.id), edgeIds: wind.projection.edges.map(edge => edge.id) } }
+  ],
+  document,
+  layout: compactAtlas
+    ? { columns: 1, cellWidth: 320, cellHeight: 280, titleHeight: 52, titleFontSize: 14, gap: 12, padding: 12 }
+    : { columns: 2, cellWidth: 500, cellHeight: 320, titleHeight: 36, titleFontSize: 14, gap: 18, padding: 18 },
+  limits: { maxEntriesPerPage: 6, maxTotalEntries: 32, maxDimension: 1600, maxArea: 1800000,
+    maxSourceElements: 12000, maxTotalSourceElements: 100000, maxSourceDepth: 256,
+    maxMetadataChars: 50000, maxSourceTextChars: 200000 }
+});
+window.spatialAtlasManifest = atlas.manifest;
+for (const page of atlas.pages) atlasSection.append(page.svg);
+root.append(atlasSection);
 document.documentElement.dataset.spatialReady = "true";
 </script>
 </body>

@@ -4,7 +4,7 @@
 import { IDEAL_BRAYTON_VARS_DB } from "./schema.js";
 import { IDEAL_BRAYTON_RELATIONS } from "./relations.js";
 import { createIdealBraytonSystem } from "./system.js";
-import { createBraytonPlantSpatialModel } from "./diagram.js";
+import { createBraytonRecursiveSpatialView } from "./spatial_composition.js";
 export const idealBraytonTopic = Object.freeze({
   id:"powerplant_design_brayton_ideal",
   title:"Ideal Brayton Cycle",
@@ -15,5 +15,5 @@ export const idealBraytonTopic = Object.freeze({
   varsDb:IDEAL_BRAYTON_VARS_DB,
   equations:IDEAL_BRAYTON_RELATIONS,
   createSystem:createIdealBraytonSystem,
-  createSpatialModel:createBraytonPlantSpatialModel
+  createSpatialView:createBraytonRecursiveSpatialView
 });

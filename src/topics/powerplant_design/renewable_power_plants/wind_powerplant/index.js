@@ -9,7 +9,7 @@ import {
 import { createWindPowerVarsDb } from "./schema.js";
 import { createWindPowerRelations } from "./relations.js";
 import { createWindPowerSystem } from "./system.js";
-import { createWindPowerSpatialModel } from "./diagram.js";
+import { createWindPowerRecursiveSpatialView } from "./spatial_composition.js";
 import { WIND_POWERPLANT_CURRICULUM } from "./curriculum.js";
 
 function sampleIntervalCount() {
@@ -40,7 +40,7 @@ export const windPowerTopic = Object.freeze({
   varsDb: createWindPowerVarsDb(),
   equations: createWindPowerRelations(),
   createSystem: createFactory(12, DEFAULT_QUADRATURE_METHOD),
-  createSpatialModel: createWindPowerSpatialModel,
+  createSpatialView: createWindPowerRecursiveSpatialView,
   countRange: sampleIntervalCount,
   instantiate: (count, method = sampleMethod()) => ({
     intervalCount: count,

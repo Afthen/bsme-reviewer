@@ -76,9 +76,10 @@ jobs:
                 selected["test/problem_session_test.js"]=1
                 selected["test/unit_catalog_test.js"]=1
                 selected["test/run_test.js"]=1 ;;
-              src/core/problem_gen.js)
+              src/core/problem_gen.js|src/topics/powerplant_design/fuel_and_combustion/combustion/schema.js)
                 selected["test/unit_catalog_test.js"]=1
                 selected["test/physical_constraints_test.js"]=1
+                selected["test/powerplant_design_topics_test.js"]=1
                 selected["test/run_test.js"]=1 ;;
               src/core/physical_constraints.js|src/core/graph_solver.js|src/core/relation_builder.js)
                 selected["test/physical_constraints_test.js"]=1
@@ -88,11 +89,12 @@ jobs:
               src/topics/machine_design/common/*_schema.js|src/topics/hvac/common/*_schema.js|src/topics/machine_design/shafting/rigidity_deflection/schema.js|src/topics/machine_design/shafting/rigidity_deflection/relations.js)
                 selected["test/physical_constraints_test.js"]=1
                 selected["test/run_test.js"]=1 ;;
-              src/core/spatial_layout.js|src/ui/spatial_svg_renderer.js|src/topics/**/spatial_composition.js|test/spatial_svg_renderer_test.js)
+              src/core/spatial_layout.js|src/core/spatial_composition.js|src/core/spatial_component_factory.js|src/core/spatial_component_view.js|src/core/spatial_physical_view.js|src/core/spatial_state_plot_view.js|src/core/spatial_schematic_view.js|src/core/spatial_process_view.js|src/ui/spatial_svg_renderer.js|src/topics/**/spatial_composition.js|test/spatial_svg_renderer_test.js)
                  selected["test/spatial_layout_test.js"]=1
                  selected["test/spatial_vertical_slices_test.js"]=1
-                 selected["test/spatial_svg_renderer_test.js"]=1 ;;
-              src/core/spatial_model.js|src/ui/spatial_scene_view.js|src/topics/machine_design/shafting/rigidity_deflection/diagram.js|src/topics/machine_design/spur_gears/diagram.js|src/topics/machine_design/pressure_vessels/thick_walled_cylinders/diagram.js|src/topics/powerplant_design/**/diagram.js)
+                 selected["test/spatial_svg_renderer_test.js"]=1
+                 selected["test/spatial_model_test.js"]=1 ;;
+              src/core/spatial_model.js|src/ui/spatial_scene_view.js|src/topics/machine_design/**/diagram.js|src/topics/powerplant_design/**/diagram.js|src/topics/**/index.js)
                 selected["test/spatial_model_test.js"]=1 ;;
               src/core/study_preferences.js|src/core/study_session.js|src/core/study_activity_recipe.js|src/ui/study_launcher_view.js|src/ui/study_activity_selector.js|test/study_preferences_test.js|test/study_launcher_view_test.js|test/study_activity_selector_test.js|test/study_activity_recipe_test.js|test/study_session_test.js)
                 selected["test/study_preferences_test.js"]=1
