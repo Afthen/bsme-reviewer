@@ -989,6 +989,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations, equations = rel
       feedback.setAttribute("aria-live", "polite");
       const unitNote = variableResult.unitClass === "equivalent-unit" ? " It also uses a different but compatible unit scale." : "";
       feedback.textContent = `That value matches ${otherMeta.name || variableResult.variable} (${roleLabel}), not ${meta.name || step.targetVar}.${unitNote} Partial credit: ${(variableResult.credit * 100).toFixed(1)}%.`;
+      step.draftFeedback = feedback.textContent;
       inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
       inputEl.insertAdjacentElement("afterend", feedback);
       inputEl.setAttribute("aria-describedby", feedback.id);
