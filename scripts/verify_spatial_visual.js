@@ -172,7 +172,7 @@ try{
       {name:"open-feedwater",topicId:"powerplant_design_open_feedwater_heater",viewKind:"projection-layout",viewId:"open-feedwater-heater-flow"},
       {name:"closed-feedwater",topicId:"powerplant_design_closed_feedwater_heater",viewKind:"legacy-model",viewId:"closed-feedwater-heater-flow"},
       {name:"plant-energy",topicId:"powerplant_design_energy_balance",viewKind:"legacy-model",viewId:"powerplant-energy-balance-boundary"},
-      {name:"combustion",topicId:"powerplant_design_combustion",viewKind:"legacy-model",viewId:"fuel-combustion-flow"},
+      {name:"combustion",topicId:"powerplant_design_combustion",viewKind:"projection-layout",viewId:"combustion-process-flow-projection"},
       {name:"wind",topicId:"powerplant_design_wind_powerplant",viewKind:"legacy-model",viewId:"wind-turbine-energy-conversion"},
       {name:"chimney",topicId:"powerplant_design_chimney",viewKind:"legacy-model",viewId:"chimney-natural-draft-flow"}
     ]){
