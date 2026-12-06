@@ -273,7 +273,7 @@ try{
             const axes = [...figure.querySelectorAll("line.spatial-cycle-axis")];
             const statePoints = [...figure.querySelectorAll("circle.spatial-cycle-state")];
             const stateLabels = [...figure.querySelectorAll("text.spatial-svg-label")].filter(node => /^state-[1-4]-label$/.test(node.dataset.spatialLabel || ""));
-            const parsePoints = node => (node?.getAttribute("points") || "").trim().split(/\\s+/).filter(Boolean).map(pair => pair.split(",").map(Number));
+            const parsePoints = node => (node?.getAttribute("points") || "").trim().split(/\s+/).filter(Boolean).map(pair => pair.split(",").map(Number));
             const line = node => node ? {
               from: [Number(node.getAttribute("x1")), Number(node.getAttribute("y1"))],
               to: [Number(node.getAttribute("x2")), Number(node.getAttribute("y2"))]
