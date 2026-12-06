@@ -6,7 +6,7 @@ const desktop = await withBrowserCase({
   viewport: { width: 1365, height: 900 },
   seed: 32001
 }, async ({ page }) => {
-  assert.match(await page.title(), /BSME Reviewer/i, "the real application title must load");
+  assert.match(await page.title(), /Engineering Reviewer/i, "the real application title must load");
   assert.equal(await page.locator("body").isVisible(), true, "the application document must be visible");
   const ready = await page.evaluate(() =>
     performance.getEntriesByName("bsme:app-ready").length > 0
@@ -27,7 +27,7 @@ const mobile = await withBrowserCase({
     localStorage.getItem("__bsme_browser_harness_isolation")
   );
   assert.equal(leakedValue, null, "a new browser context must not inherit another case's localStorage");
-  assert.match(await page.title(), /BSME Reviewer/i);
+  assert.match(await page.title(), /Engineering Reviewer/i);
   return { title: await page.title(), viewport: page.viewportSize(), isolated: true };
 });
 
