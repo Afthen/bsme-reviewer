@@ -156,6 +156,16 @@ function applyAncestorFeedback(activeProblem, ancestorFeedback, success, topicSc
 export function renderProblemView(activeProblem, relations = [], topicId = "spur_gears", equations = [], topicReference = null) {
   if (!activeProblem) return;
   replayPendingMeasurementEvents(activeProblem);
+  for (const [index, step] of activeProblem.solution.entries()) {
+    if (!step._pendingPrerequisiteInference || !step.isAnswered || step.isRevealed) continue;
+    const inferred = creditInferredPrerequisites(
+      step, activeProblem, relations, activeProblem.topicId || "common"
+    );
+    if (inferred !== null) {
+      delete step._pendingPrerequisiteInference;
+      notifyProblemSessionChanged();
+    }
+  }
 
   document.getElementById("p-title").textContent = activeProblem.title;
   document.getElementById("p-statement").innerHTML = activeProblem.statement;
@@ -851,12 +861,18 @@ function creditInferredPrerequisites(step, activeProblem, relations, topicScope)
     delete ancestor.draftStatus;
     delete ancestor.draftFeedback;
     const inferredIndex = activeProblem.solution.indexOf(ancestor);
-    recordProblemMeasurement(activeProblem, ancestor, inferredIndex, {
+    const recorded = recordProblemMeasurement(activeProblem, ancestor, inferredIndex, {
       targets: stepMasteryTargets(ancestor, false, activeProblem),
       success: true,
       source: "inferred-prerequisite",
       fingerprint: "inferred"
     });
+    if (!recorded) {
+      ancestor.isAnswered = false;
+      delete ancestor.isInferred;
+      delete ancestor.userVal;
+      return null;
+    }
     applyAncestorFeedback(
       activeProblem,
       ancestor.fadedAncestorFeedback || ancestor.fadedAncestorEqIds || [],
@@ -911,6 +927,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations, equations = rel
     delete step.draftStatus;
     delete step.draftFeedback;
 
+    step._pendingPrerequisiteInference = true;
     recordProblemMeasurement(activeProblem, step, idx, {
       targets: stepMasteryTargets(step, true, activeProblem),
       success: true,
@@ -922,7 +939,11 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations, equations = rel
     const inferredPrerequisites = creditInferredPrerequisites(
       step, activeProblem, relations, topicScope
     );
-    inferredPrerequisites.forEach(inferred => {
+    if (inferredPrerequisites !== null) {
+      delete step._pendingPrerequisiteInference;
+      notifyProblemSessionChanged();
+    }
+    (inferredPrerequisites || []).forEach(inferred => {
       const inferredIndex = activeSteps.indexOf(inferred);
       const inferredInput = document.querySelector(`#step-item-${inferredIndex} .step-ans-input`);
       if (!inferredInput) return;
