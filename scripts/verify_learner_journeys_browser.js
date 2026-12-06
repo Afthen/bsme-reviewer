@@ -212,11 +212,21 @@ async function runPartialProblemGradingJourney() {
     await page.waitForFunction(() =>
       document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-partial")
     , null, { timeout: 30000 });
-    const feedbackNode = page.locator("#p-solution-flow .answer-feedback-partial").first();
-    await feedbackNode.waitFor({ state: "attached", timeout: 30000 });
-    await feedbackNode.scrollIntoViewIfNeeded();
-    assert.equal(await feedbackNode.isVisible(), true, "partial-credit feedback must be visible to the learner");
-    const feedback = (await feedbackNode.textContent()).trim();
+    const feedbackId = await answer.getAttribute("aria-describedby");
+    assert.ok(feedbackId, "partial grading must associate its diagnostic with the answer input");
+    const feedbackState = await page.evaluate(id => {
+      const node = document.getElementById(id);
+      if (!node) return null;
+      const style = getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      return {
+        text: node.textContent.trim(),
+        visible: style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0
+      };
+    }, feedbackId);
+    assert.ok(feedbackState, "the accessible partial-credit diagnostic must exist in the live DOM");
+    assert.equal(feedbackState.visible, true, "partial-credit feedback must be visible to the learner");
+    const feedback = feedbackState.text;
     assert.match(feedback, /Partial credit:/,
       "a physically correct value assigned to a connected but different variable must receive partial credit");
     assert.match(feedback, /given in this problem/i,
@@ -228,10 +238,21 @@ async function runPartialProblemGradingJourney() {
     assert.equal(await restored.evaluate(input => input.classList.contains("state-partial")), true,
       "partial-answer status must restore visibly after refresh");
     assert.equal(await restored.inputValue(), alternateText);
-    const restoredFeedbackNode = page.locator("#p-solution-flow .answer-feedback-partial").first();
-    await restoredFeedbackNode.waitFor({ state: "attached", timeout: 30000 });
-    assert.equal(await restoredFeedbackNode.isVisible(), true, "restored partial-credit feedback must remain visible");
-    const restoredFeedback = (await restoredFeedbackNode.textContent()).trim();
+    const restoredFeedbackId = await restored.getAttribute("aria-describedby");
+    assert.equal(restoredFeedbackId, feedbackId, "refresh must preserve the answer's diagnostic association");
+    const restoredFeedbackState = await page.evaluate(id => {
+      const node = document.getElementById(id);
+      if (!node) return null;
+      const style = getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      return {
+        text: node.textContent.trim(),
+        visible: style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0
+      };
+    }, restoredFeedbackId);
+    assert.ok(restoredFeedbackState, "the restored partial-credit diagnostic must exist in the live DOM");
+    assert.equal(restoredFeedbackState.visible, true, "restored partial-credit feedback must remain visible");
+    const restoredFeedback = restoredFeedbackState.text;
     assert.equal(restoredFeedback, feedback,
       "the learner's partial-credit diagnostic must survive refresh");
     return { target, alternateGiven, feedback, restoredPartialState: true };
