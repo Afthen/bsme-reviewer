@@ -308,52 +308,33 @@ try{
             };
             const primitives=[compression,expansion,heatAddition,heatRejection,...directions,...axes,...statePoints];
             const primitiveStyles=primitives.map(node=>{
-              const style=getComputedStyle(node),box=node.getBBox(),rect=node.getBoundingClientRect();
+              const rect=node.getBoundingClientRect();
               return {
-                id:node.dataset.spatialNode,tag:node.tagName,
-                stroke:style.stroke,strokeWidth:style.strokeWidth,strokeOpacity:style.strokeOpacity,
-                fill:style.fill,fillOpacity:style.fillOpacity,opacity:style.opacity,
-                display:style.display,visibility:style.visibility,strokeDasharray:style.strokeDasharray,
-                strokeDashoffset:style.strokeDashoffset,pointerEvents:style.pointerEvents,mixBlendMode:style.mixBlendMode,
-                bbox:{x:box.x,y:box.y,width:box.width,height:box.height},
-                clientRect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},
-                hitTest:(()=>{
-                  let local;
-                  if(node.tagName.toLowerCase()==="circle") local={x:Number(node.getAttribute("cx")),y:Number(node.getAttribute("cy"))};
-                  else if(typeof node.getTotalLength==="function") local=node.getPointAtLength(node.getTotalLength()/2);
-                  else return null;
-                  const screen=new DOMPoint(local.x,local.y).matrixTransform(node.getScreenCTM());
-                  const hit=document.elementFromPoint(screen.x,screen.y);
-                  return {x:screen.x,y:screen.y,tag:hit?.tagName,className:hit?.getAttribute?.("class"),same:hit===node};
-                })()
+                id:node.dataset.spatialNode,
+                vectorEffect:node.getAttribute("vector-effect"),
+                clientRect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}
               };
             });
-            const stateLabelDetails=stateLabels.map(node=>{
-              const style=getComputedStyle(node),rect=node.getBoundingClientRect();
-              return {id:node.dataset.spatialLabel,text:node.textContent,fill:style.fill,opacity:style.opacity,rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}};
-            });
+            const strokeElements=[...svg.querySelectorAll("[stroke]")];
+            const markerElements=[...svg.querySelectorAll("marker")];
+            const screenSizedStrokes=strokeElements.length>0&&
+              strokeElements.every(node=>node.getAttribute("vector-effect")==="non-scaling-stroke")&&
+              markerElements.length>0&&markerElements.every(marker=>
+                marker.getAttribute("markerUnits")==="userSpaceOnUse"&&
+                Number(marker.getAttribute("markerWidth"))<0.1&&
+                Number(marker.getAttribute("markerHeight"))<0.1
+              );
             return {
               compressionSegments:Math.max(0,cp.length-1),expansionSegments:Math.max(0,ep.length-1),
               heatAdditionSegments:heatAddition?1:0,heatRejectionSegments:heatRejection?1:0,
               directionArrows:directions.length,axes:axes.length,stateLabels:stateLabels.length,
               statePoints:statePoints.length,cycleContinuity,statePointsMatch,
-              eachPrimitivePaintable:primitives.every(paintable),primitiveStyles,stateLabelDetails
+              eachPrimitivePaintable:primitives.every(paintable),screenSizedStrokes,primitiveStyles
             };
           })() : null,
-          svgDiagnostics: svg ? {
-            ancestors: [svg, figure, figure.parentElement, figure.parentElement?.parentElement].filter(Boolean).map(node => {
-              const style=getComputedStyle(node);
-              return {tag:node.tagName,id:node.id,className:node.getAttribute("class"),display:style.display,visibility:style.visibility,opacity:style.opacity,overflow:style.overflow,clipPath:style.clipPath,mask:style.mask,filter:style.filter,transform:style.transform,background:style.backgroundColor};
-            }),
-            children: [...svg.children].map(node => {
-              const style=getComputedStyle(node);
-              return {tag:node.tagName,id:node.id,className:node.getAttribute("class"),fill:style.fill,stroke:style.stroke,strokeWidth:style.strokeWidth,vectorEffect:style.vectorEffect,clipPath:style.clipPath,mask:style.mask,filter:style.filter,display:style.display,visibility:style.visibility,opacity:style.opacity};
-            })
-          } : null,
           horizontalOverflow:document.documentElement.scrollWidth>innerWidth,devicePixelRatio,viewBox:svg?.getAttribute("viewBox")
         };
       },scenario.viewKind);
-      if(scenario.name==="diesel-cycle") console.log(JSON.stringify({dieselSvgTree:report.svgDiagnostics}));
       if(report.renderer!==scenario.viewKind)throw new Error(viewport.name+"/"+scenario.name+": unexpected spatial renderer "+report.renderer);
 if(scenario.viewKind==="projection-layout"&&report.projection!==scenario.viewId)throw new Error(viewport.name+"/"+scenario.name+": unexpected spatial projection "+report.projection);
 if(scenario.viewKind==="legacy-model"&&report.model!==scenario.viewId)throw new Error(viewport.name+"/"+scenario.name+": unexpected legacy spatial model "+report.model);
@@ -365,7 +346,7 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         const expected = {
           compressionSegments:10, expansionSegments:10, heatAdditionSegments:1, heatRejectionSegments:1,
           directionArrows:4, axes:2, stateLabels:4, statePoints:4,
-          cycleContinuity:true, statePointsMatch:true, eachPrimitivePaintable:true
+          cycleContinuity:true, statePointsMatch:true, eachPrimitivePaintable:true, screenSizedStrokes:true
         };
         for (const [key, value] of Object.entries(expected)) {
           if (report.dieselPaintStructure?.[key] !== value) {
@@ -375,7 +356,6 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         const originalSvg = page.locator("#p-spatial-diagram .spatial-svg-figure svg");
         const originalPng = await originalSvg.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-mounted-svg.png`});
         const svgRect = report.svgRect;
-        console.log(JSON.stringify({dieselSvgDiagnostics:viewport.name,svgRect,viewBox:report.viewBox,primitives:report.dieselPaintStructure.primitiveStyles}));
         const primitiveById = new Map(report.dieselPaintStructure.primitiveStyles.map(item => [item.id,item]));
         const regionFor = (id,padding=4) => {
           const rect=primitiveById.get(id)?.clientRect;
