@@ -73,6 +73,161 @@ async function runProblemJourney() {
   });
 }
 
+
+function shaftRigidityOracle() {
+  // Independent textbook beam/shaft equations for the deterministic SI source
+  // scenario in the selected topic. This intentionally does not import the
+  // production topic system, generator, relation compiler, or solver.
+  const L = 600;
+  const a = 360;
+  const b = 240;
+  const F_v = 4000;
+  const F_h = 1500;
+  const d = 58;
+  const E_MPa = 200000;
+  const sigma_allow = 120;
+  const delta_allow = 0.25;
+  const F = Math.hypot(F_v, F_h);
+  const I = Math.PI * d ** 4 / 64;
+  const Z = Math.PI * d ** 3 / 32;
+  const delta_v = F_v * a ** 2 * b ** 2 / (3 * E_MPa * I * L);
+  const delta_h = F_h * a ** 2 * b ** 2 / (3 * E_MPa * I * L);
+  const delta = Math.hypot(delta_v, delta_h);
+  const theta_A = F * a * b * (L + b) / (6 * E_MPa * I * L);
+  const theta_B = F * a * b * (L + a) / (6 * E_MPa * I * L);
+  const moment_Nmm = F * a * b / L;
+  const Z_str = moment_Nmm / sigma_allow;
+  const d_str = Math.cbrt(32 * Z_str / Math.PI);
+  const I_rig = F * a ** 2 * b ** 2 / (3 * E_MPa * L * delta_allow);
+  const d_rig = (64 * I_rig / Math.PI) ** 0.25;
+  const theta_allow = 0.001;
+  const I_slope = F * a * b * (L + a) / (6 * E_MPa * L * theta_allow);
+  return {
+    L, a, b, F_v, F_h, F, d, E: 200, I, Z,
+    delta_v, delta_h, delta, theta_A, theta_B,
+    U_b: 0.5 * F * delta / 1000,
+    M: moment_Nmm / 1000,
+    sigma_b: moment_Nmm / Z,
+    sigma_allow, Z_str, d_str, delta_allow, I_rig, d_rig,
+    theta_allow, I_slope,
+    n_delta: delta_allow / delta,
+    n_theta: theta_allow / theta_B,
+    n_str: sigma_allow / (moment_Nmm / Z)
+  };
+}
+
+const shaftVariableNames = {
+  L: "Bearing Span",
+  a: "Load Distance from Bearing A",
+  b: "Load Distance from Bearing B",
+  F_v: "Vertical Transverse Load",
+  F_h: "Horizontal Transverse Load",
+  F: "Resultant Transverse Load",
+  d: "Shaft Diameter",
+  E: "Modulus of Elasticity",
+  I: "Area Moment of Inertia",
+  Z: "Section Modulus",
+  delta_v: "Vertical Plane Deflection",
+  delta_h: "Horizontal Plane Deflection",
+  delta: "Resultant Shaft Deflection at Load",
+  theta_A: "Slope at Bearing A",
+  theta_B: "Slope at Bearing B",
+  U_b: "Flexural Strain Energy",
+  M: "Peak Bending Moment",
+  sigma_b: "Bending Stress",
+  sigma_allow: "Allowable Bending Stress",
+  Z_str: "Strength-Required Section Modulus",
+  d_str: "Strength-Governed Shaft Diameter",
+  delta_allow: "Allowable Lateral Deflection",
+  I_rig: "Deflection-Required Moment of Inertia",
+  d_rig: "Deflection-Governed Shaft Diameter",
+  theta_allow: "Allowable Bearing Slope",
+  I_slope: "Slope-Required Moment of Inertia",
+  n_delta: "Deflection Rigidity Factor",
+  n_theta: "Bearing Alignment Factor",
+  n_str: "Bending Strength Margin"
+};
+
+function targetVariableFromInput(input) {
+  const label = input.getAttribute("aria-label") || "";
+  const displayName = label.replace(/^Answer for\s+/i, "").trim();
+  const match = Object.entries(shaftVariableNames)
+    .find(([, name]) => name.toLocaleLowerCase() === displayName.toLocaleLowerCase());
+  assert.ok(match, `No independent oracle mapping exists for generated target: ${label}`);
+  return match[0];
+}
+
+async function runCorrectProblemGradingJourney() {
+  return withBrowserCase({
+    name: "journey-generated-problem-correct-answer-independent-oracle",
+    viewport: { width: 1365, height: 900 },
+    storageSeed,
+    seed: 32019
+  }, async ({ page }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const answer = page.locator("#p-solution-flow .step-ans-input").first();
+    await answer.waitFor({ state: "visible", timeout: 30000 });
+    const target = await answer.evaluate(targetVariableFromInput);
+    const expected = shaftRigidityOracle()[target];
+    assert.ok(Number.isFinite(expected), `Independent oracle must resolve ${target}`);
+    await answer.fill(String(expected));
+    await answer.press("Enter");
+    await page.waitForFunction(() =>
+      document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-correct")
+    , null, { timeout: 30000 });
+    assert.equal(await answer.isDisabled(), true,
+      "a correct numerical answer must visibly commit the step");
+    assert.equal(await answer.evaluate(input => input.classList.contains("state-correct")), true);
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const restored = page.locator("#p-solution-flow .step-ans-input").first();
+    await restored.waitFor({ state: "visible", timeout: 60000 });
+    assert.equal(await restored.evaluate(input => input.classList.contains("state-correct")), true,
+      "the committed correct step must restore visibly after refresh");
+    assert.equal(await restored.isDisabled(), true);
+    return { target, independentlyCalculatedAnswer: expected, restoredCorrectState: true };
+  });
+}
+
+async function runPartialProblemGradingJourney() {
+  return withBrowserCase({
+    name: "journey-generated-problem-partial-credit-wrong-variable",
+    viewport: { width: 390, height: 844 },
+    mobile: true,
+    storageSeed,
+    seed: 32020
+  }, async ({ page }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const answer = page.locator("#p-solution-flow .step-ans-input").first();
+    await answer.waitFor({ state: "visible", timeout: 30000 });
+    const target = await answer.evaluate(targetVariableFromInput);
+    const alternateGiven = target === "L" ? { variable: "a", value: 360 } : { variable: "L", value: 600 };
+    await answer.fill(`${alternateGiven.variable}=${alternateGiven.value}`);
+    await answer.press("Enter");
+    await page.waitForFunction(() =>
+      document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-partial")
+    , null, { timeout: 30000 });
+    const feedback = (await page.locator("#p-solution-flow .answer-feedback-partial").first().innerText()).trim();
+    assert.match(feedback, /Partial credit:/,
+      "a physically correct value assigned to a connected but different variable must receive partial credit");
+    assert.match(feedback, /given in this problem/i,
+      "partial-credit diagnostics must classify the alternate quantity as a given");
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const restored = page.locator("#p-solution-flow .step-ans-input").first();
+    await restored.waitFor({ state: "visible", timeout: 60000 });
+    assert.equal(await restored.evaluate(input => input.classList.contains("state-partial")), true,
+      "partial-answer status must restore visibly after refresh");
+    assert.equal(await restored.inputValue(), `${alternateGiven.variable}=${alternateGiven.value}`);
+    const restoredFeedback = (await page.locator("#p-solution-flow .answer-feedback-partial").first().innerText()).trim();
+    assert.equal(restoredFeedback, feedback,
+      "the learner's partial-credit diagnostic must survive refresh");
+    return { target, alternateGiven, feedback, restoredPartialState: true };
+  });
+}
+
 async function runEquationJourney({ name, viewport, mobile = false, seed }) {
   return withBrowserCase({
     name,
@@ -294,6 +449,8 @@ async function runMcqMasterySelectionJourney() {
 }
 
 const results = [];
+results.push(await runCorrectProblemGradingJourney());
+results.push(await runPartialProblemGradingJourney());
 results.push(await runProblemJourney());
 results.push(await runEquationJourney({
   name: "journey-equation-identification-desktop",
