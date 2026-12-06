@@ -313,9 +313,19 @@ try{
                 id:node.dataset.spatialNode,tag:node.tagName,
                 stroke:style.stroke,strokeWidth:style.strokeWidth,strokeOpacity:style.strokeOpacity,
                 fill:style.fill,fillOpacity:style.fillOpacity,opacity:style.opacity,
-                display:style.display,visibility:style.visibility,
+                display:style.display,visibility:style.visibility,strokeDasharray:style.strokeDasharray,
+                strokeDashoffset:style.strokeDashoffset,pointerEvents:style.pointerEvents,mixBlendMode:style.mixBlendMode,
                 bbox:{x:box.x,y:box.y,width:box.width,height:box.height},
-                clientRect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}
+                clientRect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},
+                hitTest:(()=>{
+                  let local;
+                  if(node.tagName.toLowerCase()==="circle") local={x:Number(node.getAttribute("cx")),y:Number(node.getAttribute("cy"))};
+                  else if(typeof node.getTotalLength==="function") local=node.getPointAtLength(node.getTotalLength()/2);
+                  else return null;
+                  const screen=new DOMPoint(local.x,local.y).matrixTransform(node.getScreenCTM());
+                  const hit=document.elementFromPoint(screen.x,screen.y);
+                  return {x:screen.x,y:screen.y,tag:hit?.tagName,className:hit?.getAttribute?.("class"),same:hit===node};
+                })()
               };
             });
             const stateLabelDetails=stateLabels.map(node=>{
