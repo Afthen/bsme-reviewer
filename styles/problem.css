@@ -635,6 +635,8 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 .spatial-svg-physical-circle { fill: none; stroke: var(--accent-math); stroke-width: 2; }
 .spatial-svg-point { fill: var(--accent-math); stroke: var(--panel); stroke-width: 1; }
+.spatial-svg-point.spatial-diagram-anchor { fill: none; stroke: none; }
+.spatial-svg-node.spatial-rotor-disc { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
 .spatial-svg-node { fill: color-mix(in srgb, var(--accent-math) 8%, var(--panel)); stroke: var(--accent-math); stroke-width: 1.5; stroke-linejoin: round; }
 .spatial-svg-edge { fill: none; stroke: var(--text-muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .spatial-svg-arrowhead { fill: var(--text-muted); }
