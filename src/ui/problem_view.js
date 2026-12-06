@@ -96,16 +96,28 @@ function replayPendingMeasurementEvents(activeProblem) {
   }
 }
 
+function measurementFingerprintToken(value) {
+  const text = String(value ?? "");
+  let first = 2166136261;
+  let second = 5381;
+  for (let index = 0; index < text.length; index++) {
+    const code = text.charCodeAt(index);
+    first = Math.imul(first ^ code, 16777619);
+    second = Math.imul(second, 33) ^ code;
+  }
+  return `${(first >>> 0).toString(36)}-${(second >>> 0).toString(36)}-${text.length.toString(36)}`;
+}
+
 function recordProblemMeasurement(activeProblem, step, stepIndex, {
   targets,
   success,
   partial = false,
   source = "direct-numerical",
-  diagnostic = null
+  diagnostic = null,
+  fingerprint = source
 }) {
-  const sequence = Math.max(0, Math.trunc(Number(step._measurementAttemptSequence) || 0)) + 1;
-  step._measurementAttemptSequence = sequence;
-  const eventId = `${measurementProblemId(activeProblem)}:step:${step.stepIdx ?? stepIndex}:attempt:${sequence}`;
+  const identity = measurementFingerprintToken(JSON.stringify([source, fingerprint]));
+  const eventId = `${measurementProblemId(activeProblem)}:step:${step.stepIdx ?? stepIndex}:${identity}`;
   if (!Array.isArray(activeProblem._pendingMeasurementEvents)) {
     activeProblem._pendingMeasurementEvents = [];
   }
@@ -862,7 +874,8 @@ function creditInferredPrerequisites(step, activeProblem, relations, topicScope)
     recordProblemMeasurement(activeProblem, ancestor, inferredIndex, {
       targets: stepMasteryTargets(ancestor, false, activeProblem),
       success: true,
-      source: "inferred-prerequisite"
+      source: "inferred-prerequisite",
+      fingerprint: "inferred"
     });
     applyAncestorFeedback(
       activeProblem,
@@ -921,7 +934,8 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations, equations = rel
     recordProblemMeasurement(activeProblem, step, idx, {
       targets: stepMasteryTargets(step, true, activeProblem),
       success: true,
-      source: "direct-numerical"
+      source: "direct-numerical",
+      fingerprint: raw
     });
 
     applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], true, topicScope);
@@ -996,7 +1010,8 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations, equations = rel
       success: false,
       partial: true,
       source: "direct-numerical",
-      diagnostic: diagnostics
+      diagnostic: diagnostics,
+      fingerprint: raw
     });
     applyAncestorFeedback(
       activeProblem,
@@ -1018,7 +1033,8 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations, equations = rel
       targets: stepMasteryTargets(step, true, activeProblem),
       success: false,
       source: "direct-numerical",
-      diagnostic: diagnostics
+      diagnostic: diagnostics,
+      fingerprint: raw
     });
 
     applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], false, topicScope);
@@ -1057,7 +1073,8 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations, openedBy = "au
   recordProblemMeasurement(activeProblem, step, idx, {
     targets: stepMasteryTargets(step, true, activeProblem),
     success: false,
-    source: "answer-reveal"
+    source: "answer-reveal",
+    fingerprint: "revealed"
   });
 
   applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], false, topicScope);
