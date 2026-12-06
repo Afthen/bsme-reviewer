@@ -284,11 +284,20 @@ async function runEquationJourney({ name, viewport, mobile = false, seed }) {
     await choices.nth(knownOutputIndex).click();
     const rejectedFeedback = (await page.locator("#view-study .equation-selection-feedback").innerText()).trim();
     assert.match(rejectedFeedback, /already among the known quantities/i, "an invalid known-output proposal must be visibly rejected");
+    const rejectedChoiceLabel = (await choices.nth(knownOutputIndex).innerText()).trim();
+    const otherChoiceLabels = await choices.evaluateAll((nodes, rejected) =>
+      nodes.map(node => node.innerText.trim()).filter(label => label && label !== rejected),
+    rejectedChoiceLabel);
+    for (const label of otherChoiceLabels) {
+      assert.equal(rejectedFeedback.toLocaleLowerCase().includes(label.toLocaleLowerCase()), false,
+        "rejection feedback must not disclose an uncommitted alternative equation/output");
+    }
 
     let acceptedIndex = -1;
     for (let index = 0; index < choiceCount; index++) {
       if (index === knownOutputIndex || await choices.nth(index).isDisabled()) continue;
-      await choices.nth(index).click();
+      await choices.nth(index).focus();
+      await choices.nth(index).press("Enter");
       const progress = (await page.locator("#view-study .equation-selection-progress").innerText()).trim();
       if (/^1 equation step selected/.test(progress)) {
         acceptedIndex = index;
