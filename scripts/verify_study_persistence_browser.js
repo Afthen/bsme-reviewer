@@ -114,7 +114,7 @@ async function startRecipe(page, recipe) {
   await actions.filter({ hasText: "Clear" }).click();
   await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
   await closeStudySidebar(page);
-  await page.locator(`#view-study .study-launcher-item[data-activity-type="${type}"] .study-launcher-start`).click();
+  await page.locator("#view-study .study-launcher-start").click();
 }
 
 async function resumeAfterRefresh(page) {
@@ -396,7 +396,7 @@ try {
       throw new Error("MCQ launcher settings or independent activity preferences did not restore: " + JSON.stringify(restoredSettings));
     }
 
-    await page.locator('#view-study .study-launcher-item[data-activity-type="mcq"] .study-launcher-start').click();
+    await page.locator("#view-study .study-launcher-start").click();
     await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
     const pooledExam = await page.evaluate(() => ({
       rows: document.querySelectorAll("#mcq-stage .mcq-exam-list .mcq-exam-item").length,

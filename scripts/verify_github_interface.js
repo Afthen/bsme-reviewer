@@ -240,7 +240,7 @@ async function capture(viewport, scenario, theme = "light") {
       await clear.click();
       await page.locator(`#study-activity-selector [data-activity-type="${scenario}"]`).click();
       await closeSidebar(page);
-      const start = page.locator(`#view-study .study-launcher-item[data-activity-type="${scenario}"] .study-launcher-start`);
+      const start = page.locator("#view-study .study-launcher-start");
       await start.waitFor({ state: "visible", timeout: 10000 });
       await start.click();
       const readySelectors = {

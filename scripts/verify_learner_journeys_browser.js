@@ -20,9 +20,7 @@ async function chooseActivity(page, activityType) {
   await page.waitForFunction(() =>
     document.getElementById("btn-hamburger")?.getAttribute("aria-expanded") === "false"
   );
-  const start = page.locator(
-    `#view-study .study-launcher-item[data-activity-type="${activityType}"] .study-launcher-start`
-  );
+  const start = page.locator("#view-study .study-launcher-start");
   await start.waitFor({ state: "visible", timeout: 15000 });
   await start.click();
 }

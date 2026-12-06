@@ -10,7 +10,7 @@ import { MCQ_MANIFEST, loadMcqSet } from "../src/mcq/index.js";
 import {
   buildSessionItems, restoreSessionItems, McqSourceChangedError, classifyOptionsGrid, getQuestionMastery,
   recordQuestionAttempt, getSetMastery, getSetStats,
-  getSetsReviewSummary, selectBatch
+  getSetsReviewSummary, getMcqManifestReviewSummary, selectBatch
 } from "../src/mcq/engine.js";
 import { readMcqMasteryStore, writeMcqMasteryStore } from "../src/mastery/storage.js";
 import { parseZipArchive } from "../src/mcq/zip_reader.js";
@@ -432,6 +432,14 @@ export async function runMcqTests() {
     assert.deepEqual(summary, {
       id: setId, total: 2, seen: 1, weak: 1, mastery: oneCorrect
     });
+    const manifestSummaries = getMcqManifestReviewSummary([
+      { id: setId, count: 5 },
+      { id: "unassessed-bank", count: 3 }
+    ]);
+    assert.deepEqual(manifestSummaries, [
+      { id: setId, total: 5, seen: 1, weak: 1, mastery: oneCorrect },
+      { id: "unassessed-bank", total: 3, seen: 0, weak: 0, mastery: 0 }
+    ], "Bank progress is projected for every manifest, not only selected banks.");
     assert.deepEqual(getSetStats(set), { total: 2, seen: 1, weak: 1 });
     assert.equal(getSetMastery(null), 0);
     assert.deepEqual(getSetStats(null), { total: 0, seen: 0, weak: 0 });

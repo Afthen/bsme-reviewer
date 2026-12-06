@@ -258,9 +258,7 @@ async function measureInteractions(browser, device) {
     }, null, { timeout: 5000 });
     await page.waitForTimeout(250);
 
-    const problemStart = page.locator(
-      '#view-study .study-launcher-item[data-activity-type="problem"] .study-launcher-start'
-    );
+    const problemStart = page.locator("#view-study .study-launcher-start");
     await problemStart.waitFor({ state: "visible", timeout: 60000 });
     const problemModeGenerationMs = await measure(
       () => problemStart.click(),
