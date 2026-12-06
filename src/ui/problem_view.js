@@ -39,7 +39,93 @@ const sessionDerivationOverrides = new WeakMap();
 const sessionAvoidedFactors = new WeakMap();
 
 function notifyProblemSessionChanged() {
-  document.dispatchEvent(new CustomEvent(PROBLEM_SESSION_CHANGED_EVENT));
+  const detail = { persisted: true };
+  document.dispatchEvent(new CustomEvent(PROBLEM_SESSION_CHANGED_EVENT, { detail }));
+  return detail.persisted === true;
+}
+
+function measurementProblemId(problem) {
+  if (!problem._measurementProblemId) {
+    const random = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    problem._measurementProblemId = `problem-${random}`;
+  }
+  return problem._measurementProblemId;
+}
+
+function stepMasteryTargets(step, includeConstants, activeProblem) {
+  const targets = Array.isArray(step.systemEqIds) && step.systemEqIds.length
+    ? [...step.systemEqIds]
+    : [step.masteryId || step.eqId || step.id];
+  if (targets.some(target => typeof target !== "string" || !target.trim())) {
+    throw new TypeError("A measured problem step requires canonical mastery identities.");
+  }
+  if (includeConstants) {
+    for (const nodeKey of step.nodes || []) {
+      const meta = activeProblem.varsDb?.[nodeKey] || CONSTANTS_DB[nodeKey];
+      if (meta?.isConstant) targets.push(`const_${nodeKey}`);
+    }
+  }
+  return [...new Set(targets)];
+}
+
+function replayPendingMeasurementEvents(activeProblem) {
+  const pending = Array.isArray(activeProblem?._pendingMeasurementEvents)
+    ? activeProblem._pendingMeasurementEvents
+    : [];
+  for (const event of [...pending]) {
+    try {
+      for (const target of event.targets) {
+        recordAttempt(target, event.success, event.topicScope, {
+          eventId: event.eventId,
+          partial: event.partial === true,
+          measurement: {
+            source: event.source,
+            diagnostic: event.diagnostic
+          }
+        });
+      }
+      activeProblem._pendingMeasurementEvents =
+        activeProblem._pendingMeasurementEvents.filter(item => item.eventId !== event.eventId);
+      notifyProblemSessionChanged();
+    } catch (error) {
+      console.error("Pending mastery measurement could not be replayed:", error);
+      break;
+    }
+  }
+}
+
+function recordProblemMeasurement(activeProblem, step, stepIndex, {
+  targets,
+  success,
+  partial = false,
+  source = "direct-numerical",
+  diagnostic = null
+}) {
+  const sequence = Math.max(0, Math.trunc(Number(step._measurementAttemptSequence) || 0)) + 1;
+  step._measurementAttemptSequence = sequence;
+  const eventId = `${measurementProblemId(activeProblem)}:step:${step.stepIdx ?? stepIndex}:attempt:${sequence}`;
+  if (!Array.isArray(activeProblem._pendingMeasurementEvents)) {
+    activeProblem._pendingMeasurementEvents = [];
+  }
+  activeProblem._pendingMeasurementEvents.push({
+    eventId,
+    targets,
+    success: Boolean(success),
+    partial: Boolean(partial),
+    topicScope: activeProblem.topicId || "common",
+    source,
+    diagnostic
+  });
+  if (!notifyProblemSessionChanged()) {
+    activeProblem._pendingMeasurementEvents =
+      activeProblem._pendingMeasurementEvents.filter(item => item.eventId !== eventId);
+    console.error("Mastery evidence was not recorded because its pending identity could not be persisted.");
+    return false;
+  }
+  replayPendingMeasurementEvents(activeProblem);
+  return true;
 }
 
 function resolveMeta(varKey, varsDb = {}) {
@@ -77,6 +163,7 @@ function applyAncestorFeedback(activeProblem, ancestorFeedback, success, topicSc
 
 export function renderProblemView(activeProblem, relations = [], topicId = "spur_gears", equations = [], topicReference = null) {
   if (!activeProblem) return;
+  replayPendingMeasurementEvents(activeProblem);
 
   document.getElementById("p-title").textContent = activeProblem.title;
   document.getElementById("p-statement").innerHTML = activeProblem.statement;
@@ -771,11 +858,12 @@ function creditInferredPrerequisites(step, activeProblem, relations, topicScope)
     delete ancestor.draftValue;
     delete ancestor.draftStatus;
     delete ancestor.draftFeedback;
-    if (ancestor.systemEqIds) {
-      ancestor.systemEqIds.forEach(id => recordAttempt(id, true, topicScope));
-    } else {
-      recordAttempt(ancestor, true, topicScope);
-    }
+    const inferredIndex = activeProblem.solution.indexOf(ancestor);
+    recordProblemMeasurement(activeProblem, ancestor, inferredIndex, {
+      targets: stepMasteryTargets(ancestor, false, activeProblem),
+      success: true,
+      source: "inferred-prerequisite"
+    });
     applyAncestorFeedback(
       activeProblem,
       ancestor.fadedAncestorFeedback || ancestor.fadedAncestorEqIds || [],
@@ -830,17 +918,10 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations, equations = rel
     delete step.draftStatus;
     delete step.draftFeedback;
 
-    if (step.systemEqIds) {
-      step.systemEqIds.forEach(id => recordAttempt(id, true, topicScope));
-    } else {
-      recordAttempt(step, true, topicScope);
-    }
-
-    (step.nodes || []).forEach(nodeKey => {
-      const vMeta = activeProblem.varsDb[nodeKey] || CONSTANTS_DB[nodeKey];
-      if (vMeta?.isConstant) {
-        recordAttempt(`const_${nodeKey}`, true, topicScope);
-      }
+    recordProblemMeasurement(activeProblem, step, idx, {
+      targets: stepMasteryTargets(step, true, activeProblem),
+      success: true,
+      source: "direct-numerical"
     });
 
     applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], true, topicScope);
@@ -905,16 +986,17 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations, equations = rel
       step.draftFeedback = feedback.textContent;
       inputEl.insertAdjacentElement("afterend", feedback);
     }
-    if (step.systemEqIds) {
-      step.systemEqIds.forEach(id => recordAttempt(id, false, topicScope, { partial: true }));
-    } else {
-      recordAttempt(step, false, topicScope, { partial: true });
+    const diagnostics = [];
+    if (variableResult?.status === "wrong-variable") {
+      diagnostics.push({ code: "wrong-variable", role: variableResult.role });
     }
-    (step.nodes || []).forEach(nodeKey => {
-      const vMeta = activeProblem.varsDb[nodeKey] || CONSTANTS_DB[nodeKey];
-      if (vMeta?.isConstant) {
-        recordAttempt(`const_${nodeKey}`, false, topicScope, { partial: true });
-      }
+    if (answerClass === "equivalent-unit") diagnostics.push({ code: "equivalent-unit" });
+    recordProblemMeasurement(activeProblem, step, idx, {
+      targets: stepMasteryTargets(step, true, activeProblem),
+      success: false,
+      partial: true,
+      source: "direct-numerical",
+      diagnostic: diagnostics
     });
     applyAncestorFeedback(
       activeProblem,
@@ -929,17 +1011,14 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations, equations = rel
     delete step.draftFeedback;
     inputEl.classList.add("state-wrong", "shake-trigger");
 
-    if (step.systemEqIds) {
-      step.systemEqIds.forEach(id => recordAttempt(id, false, topicScope));
-    } else {
-      recordAttempt(step, false, topicScope);
-    }
-
-    (step.nodes || []).forEach(nodeKey => {
-      const vMeta = activeProblem.varsDb[nodeKey] || CONSTANTS_DB[nodeKey];
-      if (vMeta?.isConstant) {
-        recordAttempt(`const_${nodeKey}`, false, topicScope);
-      }
+    const diagnostics = variableResult?.status === "wrong-variable"
+      ? [{ code: "wrong-variable", role: variableResult.role }]
+      : [{ code: "unknown" }];
+    recordProblemMeasurement(activeProblem, step, idx, {
+      targets: stepMasteryTargets(step, true, activeProblem),
+      success: false,
+      source: "direct-numerical",
+      diagnostic: diagnostics
     });
 
     applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], false, topicScope);
@@ -975,17 +1054,10 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations, openedBy = "au
   inputEl.classList.add("state-revealed");
   inputEl.disabled = true;
 
-  if (step.systemEqIds) {
-    step.systemEqIds.forEach(id => recordAttempt(id, false, topicScope));
-  } else {
-    recordAttempt(step, false, topicScope);
-  }
-
-  (step.nodes || []).forEach(nodeKey => {
-    const vMeta = activeProblem.varsDb[nodeKey] || CONSTANTS_DB[nodeKey];
-    if (vMeta?.isConstant) {
-      recordAttempt(`const_${nodeKey}`, false, topicScope);
-    }
+  recordProblemMeasurement(activeProblem, step, idx, {
+    targets: stepMasteryTargets(step, true, activeProblem),
+    success: false,
+    source: "answer-reveal"
   });
 
   applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], false, topicScope);
