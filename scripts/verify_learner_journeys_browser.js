@@ -104,7 +104,7 @@ async function readDisplayedQuantity(page, variable) {
 
 function lengthToMillimetres(quantity) {
   const unit = quantity.unit.replace(/\s/g, "").toLowerCase();
-  const factors = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 };
+  const factors = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8, ftm: 1828.8, yd: 914.4, mi: 1609344, nmi: 1852000, ftus: 304.8006096012192 };
   assert.ok(Object.hasOwn(factors, unit), `Independent oracle does not support displayed length unit [${quantity.unit}]`);
   return quantity.value * factors[unit];
 }
