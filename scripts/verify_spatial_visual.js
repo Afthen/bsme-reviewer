@@ -352,8 +352,9 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           }
         }
         const originalSvg = page.locator("#p-spatial-diagram .spatial-svg-figure svg");
-        const originalPng = await originalSvg.screenshot();
+        const originalPng = await originalSvg.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-mounted-svg.png`});
         const svgRect = report.svgRect;
+        console.log(JSON.stringify({dieselSvgDiagnostics:viewport.name,svgRect,viewBox:report.viewBox,primitives:report.dieselPaintStructure.primitiveStyles}));
         const primitiveById = new Map(report.dieselPaintStructure.primitiveStyles.map(item => [item.id,item]));
         const regionFor = (id,padding=4) => {
           const rect=primitiveById.get(id)?.clientRect;
