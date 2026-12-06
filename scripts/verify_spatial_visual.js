@@ -410,16 +410,6 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         });
         console.log(JSON.stringify({dieselPrimitivePixelEvidence:viewport.name,primitivePixelEvidence}));
         await page.evaluate(() => {
-            const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
-            for(const child of svg.children) {
-              if(child.dataset.paintProbePreviousVisibility===undefined)continue;
-              child.style.visibility=child.dataset.paintProbePreviousVisibility;
-              delete child.dataset.paintProbePreviousVisibility;
-            }
-          });
-        }
-        console.log(JSON.stringify({dieselPrimitivePixelEvidence:viewport.name,primitivePixelEvidence}));
-        await page.evaluate(() => {
           const original = document.querySelector("#p-spatial-diagram .spatial-svg-figure");
           if (!original) throw new Error("Diesel original recursive figure is missing before clone probe.");
           const clone = original.cloneNode(true);
