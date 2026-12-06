@@ -107,18 +107,22 @@ test("MCQ mastery appears on its typed leaf inside the shared curriculum tree", 
   });
 });
 
-test("unassessed MCQ banks remain visible in the same tree without fabricated mastery", () => {
+test("unassessed MCQ banks show their denominator and an explicit not-assessed progress state", () => {
   withMockDocument(() => {
     const host = new MockElement();
     renderTopicMasteryTree(host, {
-      mcqManifests: [{ id: "new-bank", title: "New Bank", subject: "PIPE-CNS" }]
+      mcqManifests: [{ id: "new-bank", title: "New Bank", subject: "PIPE-CNS", count: 12 }],
+      mcqMasteryById: new Map([["new-bank", { mastery: 0, seen: 0, total: 12 }]])
     });
     expandAllNodes(host);
     const leaf = host.querySelectorAll(".topic-mastery-mcq-set")[0];
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
-    assert.equal(percentage.textContent, "—");
-    assert.equal(leaf.children.some(child => child.classList.contains("topic-mastery-bar")), false);
+    assert.equal(percentage.textContent, "Not assessed · 0/12");
+    assert.equal(percentage.title, "Not assessed: 0 of 12 items attempted");
+    const bar = leaf.children.find(child => child.classList.contains("topic-mastery-bar"));
+    assert.ok(bar);
+    assert.equal(bar.children[0].style.width, "0%");
   });
 });
 

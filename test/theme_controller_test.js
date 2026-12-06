@@ -101,9 +101,9 @@ test("Primer accent is derived from the exact maximum-mastery color", () => {
 });
 
 
-test("theme controller keeps system/theme application working without a visible toggle button", () => {
-  const root = new FakeRoot();
-  const storage = createStorage({ "bsme.themeMode": "dark" });
+test("theme controller preserves system and saved appearance without a visible toggle button", () => {
+  const root = { dataset: {}, style: { values: {}, setProperty(name, value) { this.values[name] = value; } } };
+  const storage = createStorage("dark");
   const mediaQuery = new FakeMediaQuery(false);
   const controller = initializeThemeController({ root, storage, mediaQuery });
   assert.equal(controller.getMode(), "dark");
@@ -111,7 +111,7 @@ test("theme controller keeps system/theme application working without a visible 
   assert.equal(root.dataset.theme, "dark");
   controller.setMode("system");
   assert.equal(root.dataset.theme, "light");
-  mediaQuery.setMatches(true);
+  mediaQuery.change(true);
   assert.equal(root.dataset.theme, "dark");
   controller.dispose();
 });
