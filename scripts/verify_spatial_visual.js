@@ -8,38 +8,34 @@ import { DEFAULT_QUADRATURE_METHOD } from "../src/core/numerical_quadrature.js";
 
 const port=4178,base=`http://127.0.0.1:${port}`;
 
-async function countPixelDifference(page, baselinePng, samplePng) {
-  return page.evaluate(async ({ baseline, sample }) => {
-    async function decode(source) {
-      const image = new Image();
-      image.src = "data:image/png;base64," + source;
-      await image.decode();
-      return image;
-    }
-    const [a, b] = await Promise.all([decode(baseline), decode(sample)]);
-    if (a.naturalWidth !== b.naturalWidth || a.naturalHeight !== b.naturalHeight) {
-      throw new Error("Isolated SVG pixel samples must have identical dimensions.");
-    }
+async function countColorPixels(page, png, color, tolerance, region, svgRect) {
+  return page.evaluate(async ({ source, color, tolerance, region, svgRect }) => {
+    const image = new Image();
+    image.src = "data:image/png;base64," + source;
+    await image.decode();
     const canvas = document.createElement("canvas");
-    canvas.width = a.naturalWidth;
-    canvas.height = a.naturalHeight;
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
     const context = canvas.getContext("2d", { willReadFrequently: true });
-    context.drawImage(a, 0, 0);
-    const before = context.getImageData(0, 0, canvas.width, canvas.height).data;
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(b, 0, 0);
-    const after = context.getImageData(0, 0, canvas.width, canvas.height).data;
-    let changed = 0;
-    for (let i = 0; i < before.length; i += 4) {
-      if (Math.abs(before[i] - after[i]) > 8 ||
-          Math.abs(before[i + 1] - after[i + 1]) > 8 ||
-          Math.abs(before[i + 2] - after[i + 2]) > 8 ||
-          Math.abs(before[i + 3] - after[i + 3]) > 8) changed++;
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    const scaleX = canvas.width / svgRect.width;
+    const scaleY = canvas.height / svgRect.height;
+    const left = Math.max(0, Math.floor(region.x * scaleX));
+    const top = Math.max(0, Math.floor(region.y * scaleY));
+    const right = Math.min(canvas.width, Math.ceil((region.x + region.width) * scaleX));
+    const bottom = Math.min(canvas.height, Math.ceil((region.y + region.height) * scaleY));
+    let pixels = 0;
+    for (let y = top; y < bottom; y++) {
+      for (let x = left; x < right; x++) {
+        const i = (y * canvas.width + x) * 4;
+        if (data[i + 3] > 0 &&
+            Math.hypot(data[i] - color[0], data[i + 1] - color[1], data[i + 2] - color[2]) <= tolerance) pixels++;
+      }
     }
-    return { width: canvas.width, height: canvas.height, changedPixels: changed };
-  }, { baseline: baselinePng.toString("base64"), sample: samplePng.toString("base64") });
+    return { pixels, region: { left, top, right, bottom } };
+  }, { source: png.toString("base64"), color, tolerance, region, svgRect });
 }
-
 // The Wind Powerplant topic has a stochastic interval-count sampler. Keep the
 // real-app visual test deterministic and bounded by materializing one standard
 // 12-interval problem before the desktop/mobile browser contexts are created.
@@ -277,7 +273,9 @@ try{
           windEquipmentLabelsClear,gridLabelClear,rotorDriveConnected:Boolean(rotorDrive),rotorDriveHorizontal:isHorizontal(rotorDrive),
           mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),electricalExportHorizontal:isHorizontal(electricalExport),
           title:document.querySelector("#p-title")?.textContent?.trim(),statement:document.querySelector("#p-statement")?.textContent?.trim(),
-          width:svg?.getBoundingClientRect().width||0,warnings,labels,overlappingLabels,duplicateMarkerIds,clipped,
+          width:svg?.getBoundingClientRect().width||0,
+          svgRect:svg?(()=>{const r=svg.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})():null,
+          warnings,labels,overlappingLabels,duplicateMarkerIds,clipped,
           dieselPaintStructure: projection==="diesel-cycle-tv-diagram-projection" ? (() => {
             const byId = id => figure.querySelector(`[data-spatial-node="${id}"]`);
             const compression = byId("compression-curve"), expansion = byId("expansion-curve");
@@ -354,43 +352,58 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
           }
         }
         const originalSvg = page.locator("#p-spatial-diagram .spatial-svg-figure svg");
-        await originalSvg.scrollIntoViewIfNeeded();
+        const originalPng = await originalSvg.screenshot();
+        const svgRect = report.svgRect;
+        const primitiveById = new Map(report.dieselPaintStructure.primitiveStyles.map(item => [item.id,item]));
+        const regionFor = (id,padding=4) => {
+          const rect=primitiveById.get(id)?.clientRect;
+          if(!rect||!svgRect)throw new Error("Missing SVG bounds for Diesel primitive "+id);
+          return {
+            x:Math.max(0,rect.x-svgRect.x-padding),
+            y:Math.max(0,rect.y-svgRect.y-padding),
+            width:Math.max(8,rect.width+padding*2),
+            height:Math.max(8,rect.height+padding*2)
+          };
+        };
+        const primitivePixelEvidence = {
+          compressionCurve:await countColorPixels(page,originalPng,[36,86,166],50,regionFor("compression-curve"),svgRect),
+          expansionCurve:await countColorPixels(page,originalPng,[36,86,166],50,regionFor("expansion-curve"),svgRect),
+          heatAddition:await countColorPixels(page,originalPng,[36,86,166],50,regionFor("heat-addition"),svgRect),
+          heatRejection:await countColorPixels(page,originalPng,[71,84,103],50,regionFor("heat-rejection"),svgRect),
+          compressionDirection:await countColorPixels(page,originalPng,[36,86,166],50,regionFor("compression-direction"),svgRect),
+          statePoint:await countColorPixels(page,originalPng,[36,86,166],50,regionFor("state-1"),svgRect),
+          xAxis:await countColorPixels(page,originalPng,[71,84,103],50,regionFor("x-axis"),svgRect)
+        };
         await page.evaluate(() => {
-          const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
-          for(const child of svg.children) {
-            if(["defs","title","desc"].includes(child.tagName.toLowerCase()))continue;
-            child.dataset.paintProbeOriginalVisibility=child.style.visibility;
-            child.style.visibility="hidden";
-          }
+          const original = document.querySelector("#p-spatial-diagram .spatial-svg-figure");
+          if (!original) throw new Error("Diesel original recursive figure is missing before clone probe.");
+          const clone = original.cloneNode(true);
+          clone.dataset.paintProbe = "exact-clone";
+          original.after(clone);
         });
-        const blankPng=await page.screenshot({animations:"disabled"});
-        const primitivePixelEvidence = {};
-        for (const id of ["compression-curve","expansion-curve","heat-addition","heat-rejection","compression-direction","state-1","x-axis"]) {
-          await page.evaluate(targetId => {
-            const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
-            const target=[...svg.children].find(child=>child.dataset.spatialNode===targetId);
-            if(!target)throw new Error("Missing isolated Diesel primitive "+targetId);
-            target.style.visibility=target.dataset.paintProbeOriginalVisibility||"visible";
-          },id);
-          const isolatedPng=await page.screenshot({animations:"disabled"});
-          primitivePixelEvidence[id]=await countPixelDifference(page,blankPng,isolatedPng);
-          await page.evaluate(targetId => {
-            const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
-            const target=[...svg.children].find(child=>child.dataset.spatialNode===targetId);
-            target.style.visibility="hidden";
-          },id);
+        const cloneSvg = page.locator('#p-spatial-diagram [data-paint-probe="exact-clone"] svg');
+        await page.evaluate(() => document.querySelector("#p-spatial-diagram .spatial-svg-figure")?.remove());
+        const clonePng = await cloneSvg.screenshot();
+        const clonePrimitivePixels = {
+          compressionCurve:await countColorPixels(page,clonePng,[36,86,166],50,regionFor("compression-curve"),svgRect),
+          expansionCurve:await countColorPixels(page,clonePng,[36,86,166],50,regionFor("expansion-curve"),svgRect),
+          heatAddition:await countColorPixels(page,clonePng,[36,86,166],50,regionFor("heat-addition"),svgRect),
+          heatRejection:await countColorPixels(page,clonePng,[71,84,103],50,regionFor("heat-rejection"),svgRect),
+          compressionDirection:await countColorPixels(page,clonePng,[36,86,166],50,regionFor("compression-direction"),svgRect),
+          statePoint:await countColorPixels(page,clonePng,[36,86,166],50,regionFor("state-1"),svgRect),
+          xAxis:await countColorPixels(page,clonePng,[71,84,103],50,regionFor("x-axis"),svgRect)
+        };
+        await page.evaluate(({original, clone}) => {
+          document.documentElement.dataset.dieselPaintProbe = JSON.stringify({original, clone});
+        }, {original:primitivePixelEvidence,clone:clonePrimitivePixels});
+        await page.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-exact-clone.png`,fullPage:true});
+        console.log(JSON.stringify({dieselPrimitivePixelEvidence:viewport.name,original:primitivePixelEvidence,exactClone:clonePrimitivePixels}));
+        const pixelMinimums={compressionCurve:30,expansionCurve:30,heatAddition:10,heatRejection:5,compressionDirection:5,statePoint:3,xAxis:10};
+        for(const [key,minimum] of Object.entries(pixelMinimums)) {
+          if(primitivePixelEvidence[key].pixels<minimum||clonePrimitivePixels[key].pixels<minimum) {
+            throw new Error(viewport.name+"/diesel-cycle: "+key+" failed actual SVG color-pixel evidence "+JSON.stringify({original:primitivePixelEvidence[key],clone:clonePrimitivePixels[key],minimum}));
+          }
         }
-        await page.evaluate(() => {
-          const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
-          for(const child of svg.children) {
-            if(child.dataset.paintProbeOriginalVisibility===undefined)continue;
-            child.style.visibility=child.dataset.paintProbeOriginalVisibility;
-            delete child.dataset.paintProbeOriginalVisibility;
-          }
-        });
-        const originalPng=await page.screenshot({animations:"disabled"});
-        const originalPixels=await countPixelDifference(page,blankPng,originalPng);
-        console.log(JSON.stringify({dieselPrimitivePixelEvidence:viewport.name,primitivePixelEvidence}));
         await page.evaluate(() => {
           const original = document.querySelector("#p-spatial-diagram .spatial-svg-figure");
           if (!original) throw new Error("Diesel original recursive figure is missing before clone probe.");
