@@ -125,7 +125,7 @@ const shaftVariableNames = {
   F: "Resultant Transverse Load",
   d: "Shaft Diameter",
   E: "Modulus of Elasticity",
-  I: "Area Moment of Inertia",
+  I: "Moment of Inertia",
   Z: "Section Modulus",
   delta_v: "Vertical Plane Deflection",
   delta_h: "Horizontal Plane Deflection",
