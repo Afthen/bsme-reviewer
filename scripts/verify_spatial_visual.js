@@ -8,6 +8,23 @@ import { DEFAULT_QUADRATURE_METHOD } from "../src/core/numerical_quadrature.js";
 
 const port=4178,base=`http://127.0.0.1:${port}`;
 
+function seedFor(value) {
+  let hash = 2166136261;
+  for (const character of value) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  return hash >>> 0;
+}
+
+function withSeededRandom(seed, callback) {
+  const original = Math.random;
+  let state = seed >>> 0;
+  Math.random = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+  try { return callback(); }
+  finally { Math.random = original; }
+}
+
 async function countColorPixels(page, png, color, tolerance, region, svgRect) {
   return page.evaluate(async ({ source, color, tolerance, region, svgRect }) => {
     const image = new Image();
@@ -42,7 +59,7 @@ async function countColorPixels(page, png, color, tolerance, region, svgRect) {
 const windSourceTopic=await loadTopic("powerplant_design_wind_powerplant");
 if(typeof windSourceTopic.instantiate!=="function")throw new Error("Wind Powerplant topic must expose its canonical indexed instantiation.");
 const windTopic={...windSourceTopic,...windSourceTopic.instantiate(12,DEFAULT_QUADRATURE_METHOD)};
-const windProblem=generateProblem(windTopic,()=>0,{mode:"SI",generationProfile:{disableFading:true}});
+const windProblem=withSeededRandom(seedFor("wind-session"),()=>generateProblem(windTopic,()=>0,{mode:"SI",generationProfile:{disableFading:true}}));
 if(windProblem?.spatialView?.kind!=="projection-layout"||windProblem.spatialView.projection.id!=="wind-turbine-energy-conversion-projection") {
   throw new Error("Could not create the deterministic Wind Powerplant recursive-view problem session.");
 }
@@ -232,7 +249,12 @@ try{
       {name:"chimney",topicId:"powerplant_design_chimney",viewKind:"projection-layout",viewId:"chimney-natural-draft-flow-projection"}
     ]){
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
-      await context.addInitScript(({topicId,windSession,problemSessionKey})=>{
+      await context.addInitScript(({topicId,windSession,problemSessionKey,seed})=>{
+        let state=seed>>>0;
+        Math.random=()=>{
+          state=(Math.imul(state,1664525)+1013904223)>>>0;
+          return state/0x100000000;
+        };
         localStorage.setItem("bsme.selectedTopicIds",JSON.stringify([topicId]));
         localStorage.setItem("bsme.studyActivityTypes.v1",JSON.stringify(["problem"]));
         if(topicId==="powerplant_design_wind_powerplant"&&windSession) {
@@ -241,7 +263,8 @@ try{
       },{
         topicId:scenario.topicId,
         windSession:scenario.name==="wind"?windProblemSession:null,
-        problemSessionKey:PROBLEM_SESSION_STORAGE_KEY
+        problemSessionKey:PROBLEM_SESSION_STORAGE_KEY,
+        seed:seedFor(`${scenario.name}:${viewport.name}`)
       });
       const page=await context.newPage(),errors=[],consoleErrors=[];
       page.on("pageerror",e=>errors.push(e.message));
