@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { withSeededRandom } from "./matrix_helpers.js";
 import { createSpatialModel, validateSpatialModel, getSpatialBounds, projectSpatialModel, solveSpatialModel } from "../src/core/spatial_model.js";
+import { generateProblem } from "../src/core/problem_gen.js";
 import { createShaftBearingSpanSpatialView } from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
 import { createShaftRigidityDeflectionSystem } from "../src/topics/machine_design/shafting/rigidity_deflection/system.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
@@ -850,4 +851,15 @@ test("process-layout labels use coordinate-scale offsets rather than display-pix
       );
     }
   }
+});
+
+
+test("generated-problem topics cannot register a legacy spatial-model adapter", () => {
+  assert.throws(
+    () => generateProblem({
+      id: "legacy-spatial-adapter",
+      createSpatialModel() { return { id: "legacy", entities: [], constraints: [] }; }
+    }),
+    error => error instanceof TypeError && /recursive createSpatialView adapter/.test(error.message)
+  );
 });
