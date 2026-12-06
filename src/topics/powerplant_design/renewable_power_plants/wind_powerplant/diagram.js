@@ -1,4 +1,9 @@
 /**
+ * Legacy comparison oracle only. The topic manifest must select the recursive
+ * spatial_composition.js adapter; this module is not a production render path.
+ * Remove after Phase 6 final inventory acceptance replaces its comparison tests.
+ */
+/**
  * Wind-turbine energy-conversion schematic.
  * Rotor, drivetrain, generator, and electrical export are topology glyphs,
  * not dimensionally scaled equipment drawings.
