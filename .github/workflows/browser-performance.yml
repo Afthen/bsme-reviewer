@@ -11,6 +11,10 @@ on:
       - "src/cas/units/**"
       - "styles/**"
       - "scripts/benchmark_browser_startup.js"
+      - "scripts/browser_test_harness.js"
+      - "scripts/verify_browser_harness.js"
+      - "scripts/verify_learner_journeys_browser.js"
+      - "scripts/verify_equation_selection_browser.js"
       - "scripts/verify_study_persistence_browser.js"
       - "scripts/verify_pressure_unit_browser.js"
       - "scripts/verify_github_interface.js"
@@ -27,6 +31,10 @@ on:
       - "src/cas/units/**"
       - "styles/**"
       - "scripts/benchmark_browser_startup.js"
+      - "scripts/browser_test_harness.js"
+      - "scripts/verify_browser_harness.js"
+      - "scripts/verify_learner_journeys_browser.js"
+      - "scripts/verify_equation_selection_browser.js"
       - "scripts/verify_study_persistence_browser.js"
       - "scripts/verify_pressure_unit_browser.js"
       - "scripts/verify_github_interface.js"
@@ -39,9 +47,22 @@ permissions:
 jobs:
   browser-baseline:
     runs-on: ubuntu-24.04
+    env:
+      PLAYWRIGHT_VERSION: 1.56.1
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout exact verification head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify checked-out SHA
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          echo "Expected verification SHA: $EXPECTED_SHA"
+          echo "Checked out SHA: $actual_sha"
+          test "$actual_sha" = "$EXPECTED_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -51,13 +72,13 @@ jobs:
       - name: Generate topic and equation registries
         run: npm run gen:registry
       - name: Install pinned Playwright package
-        run: npm install --no-save --no-package-lock playwright@1.56.1
+        run: npm install --no-save --no-package-lock "playwright@$PLAYWRIGHT_VERSION"
       - name: Restore pinned Playwright Chromium cache
         id: playwright-cache
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-ubuntu-24.04-playwright-1.56.1-chromium
+          key: ${{ runner.os }}-ubuntu-24.04-playwright-${{ env.PLAYWRIGHT_VERSION }}-chromium
       - name: Install pinned Chromium browser only
         run: npx playwright install chromium
       - name: Verify runner-provided Chromium dependencies
@@ -77,6 +98,10 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
+      - name: Verify canonical Playwright harness readiness and context isolation
+        run: node scripts/verify_browser_harness.js
+      - name: Verify real learner journeys across independent activities
+        run: node scripts/verify_learner_journeys_browser.js
       - name: Verify equation-identification KaTeX and DAG interaction
         run: node scripts/verify_equation_selection_browser.js
       - name: Verify app-mode and Study activity refresh persistence
@@ -97,7 +122,7 @@ jobs:
           path: |
             browser-performance.json
             browser-performance.log
-            browser-artifacts/*.png
-            github-interface-artifacts/*.png
+            browser-artifacts/**
+            github-interface-artifacts/**
           if-no-files-found: warn
           retention-days: 30
