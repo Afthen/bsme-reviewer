@@ -15,6 +15,7 @@ import { buildSolutionDerivationLayers } from "../core/solution_derivation.js";
 import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
 import { unitToTex, getRegisteredUnitReferences, getUnitAtomBag, convertUnitValue, isCanonicalScaleFactor } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
+import { createProblemMeasurementEventId } from "../core/problem_session.js";
 import {
   recordAttempt, penalizeAncestors, reinforceAncestors, phi,
   getUnitConversionFactorFlags, setUnitConversionFactorFlag
@@ -42,16 +43,6 @@ function notifyProblemSessionChanged() {
   const detail = { persisted: true };
   document.dispatchEvent(new CustomEvent(PROBLEM_SESSION_CHANGED_EVENT, { detail }));
   return detail.persisted === true;
-}
-
-function measurementProblemId(problem) {
-  if (!problem._measurementProblemId) {
-    const random = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-      ? crypto.randomUUID()
-      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-    problem._measurementProblemId = `problem-${random}`;
-  }
-  return problem._measurementProblemId;
 }
 
 function stepMasteryTargets(step, includeConstants, activeProblem) {
@@ -96,18 +87,6 @@ function replayPendingMeasurementEvents(activeProblem) {
   }
 }
 
-function measurementFingerprintToken(value) {
-  const text = String(value ?? "");
-  let first = 2166136261;
-  let second = 5381;
-  for (let index = 0; index < text.length; index++) {
-    const code = text.charCodeAt(index);
-    first = Math.imul(first ^ code, 16777619);
-    second = Math.imul(second, 33) ^ code;
-  }
-  return `${(first >>> 0).toString(36)}-${(second >>> 0).toString(36)}-${text.length.toString(36)}`;
-}
-
 function recordProblemMeasurement(activeProblem, step, stepIndex, {
   targets,
   success,
@@ -116,8 +95,9 @@ function recordProblemMeasurement(activeProblem, step, stepIndex, {
   diagnostic = null,
   fingerprint = source
 }) {
-  const identity = measurementFingerprintToken(JSON.stringify([source, fingerprint]));
-  const eventId = `${measurementProblemId(activeProblem)}:step:${step.stepIdx ?? stepIndex}:${identity}`;
+  const eventId = createProblemMeasurementEventId(
+    activeProblem, step, stepIndex, source, fingerprint
+  );
   if (!Array.isArray(activeProblem._pendingMeasurementEvents)) {
     activeProblem._pendingMeasurementEvents = [];
   }
