@@ -84,7 +84,7 @@ const relationships = [
   { id: "fuel-flow", kind: "fuel-flow", from: "fuel-source", to: "combustor", data: { directed: true, visualClass: "spatial-flow-fuel", route: route([5, -4], [5, -3]) } },
   { id: "combustion-gas-flow", kind: "combustion-gas-flow", from: "combustor", to: "turbine", data: { directed: true, visualClass: "spatial-flow-gas", route: route([6, -2], [7, -2]) } },
   { id: "exhaust-flow", kind: "exhaust-flow", from: "turbine", to: "exhaust-sink", data: { directed: true, visualClass: "spatial-flow-gas", route: route([9, -2], [10, -2]) } },
-  { id: "common-shaft", kind: "mechanical-shaft-coupling", from: "compressor", to: "turbine", data: { directed: false, visualClass: "spatial-shaft", route: route([2, -3], [2, -3.6], [8, -3.6], [8, -3]) } },
+  { id: "common-shaft", kind: "mechanical-shaft-coupling", from: "compressor", to: "turbine", data: { directed: false, visualClass: "spatial-shaft", route: route([2, -1], [2, -0.4], [8, -0.4], [8, -1]) } },
   { id: "net-shaft-power", kind: "net-shaft-power-output", from: "turbine", to: "net-power-sink", data: { directed: true, visualClass: "spatial-flow-power", route: route([8, -3], [8, -4]) } }
 ];
 
