@@ -295,12 +295,28 @@ try{
                 style.stroke!=="none"&&Number.parseFloat(style.strokeWidth)>0&&
                 Boolean(box&&Number.isFinite(box.width)&&Number.isFinite(box.height)&&(box.width>0||box.height>0));
             };
+            const primitives=[compression,expansion,heatAddition,heatRejection,...directions,...axes,...statePoints];
+            const primitiveStyles=primitives.map(node=>{
+              const style=getComputedStyle(node),box=node.getBBox(),rect=node.getBoundingClientRect();
+              return {
+                id:node.dataset.spatialNode,tag:node.tagName,
+                stroke:style.stroke,strokeWidth:style.strokeWidth,strokeOpacity:style.strokeOpacity,
+                fill:style.fill,fillOpacity:style.fillOpacity,opacity:style.opacity,
+                display:style.display,visibility:style.visibility,
+                bbox:{x:box.x,y:box.y,width:box.width,height:box.height},
+                clientRect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}
+              };
+            });
+            const stateLabelDetails=stateLabels.map(node=>{
+              const style=getComputedStyle(node),rect=node.getBoundingClientRect();
+              return {id:node.dataset.spatialLabel,text:node.textContent,fill:style.fill,opacity:style.opacity,rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height}};
+            });
             return {
               compressionSegments:Math.max(0,cp.length-1),expansionSegments:Math.max(0,ep.length-1),
               heatAdditionSegments:heatAddition?1:0,heatRejectionSegments:heatRejection?1:0,
               directionArrows:directions.length,axes:axes.length,stateLabels:stateLabels.length,
               statePoints:statePoints.length,cycleContinuity,statePointsMatch,
-              eachPrimitivePaintable:[compression,expansion,heatAddition,heatRejection,...directions,...axes,...statePoints].every(paintable)
+              eachPrimitivePaintable:primitives.every(paintable),primitiveStyles,stateLabelDetails
             };
           })() : null,
           horizontalOverflow:document.documentElement.scrollWidth>innerWidth,devicePixelRatio,viewBox:svg?.getAttribute("viewBox")
@@ -327,6 +343,28 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         const originalSvg = page.locator("#p-spatial-diagram .spatial-svg-figure svg");
         const originalPng = await originalSvg.screenshot();
         const originalPixels = await countPaintedPixels(page, originalPng);
+        const primitivePixelEvidence = {};
+        for (const id of ["compression-curve","expansion-curve","heat-addition","heat-rejection","compression-direction","state-1","x-axis"]) {
+          await page.evaluate(targetId => {
+            const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
+            for(const child of svg.children) {
+              if(["defs","title","desc"].includes(child.tagName.toLowerCase())||child.dataset.spatialNode===targetId)continue;
+              child.dataset.paintProbePreviousVisibility=child.style.visibility;
+              child.style.visibility="hidden";
+            }
+          },id);
+          const isolatedPng=await originalSvg.screenshot();
+          primitivePixelEvidence[id]=await countPaintedPixels(page,isolatedPng);
+          await page.evaluate(() => {
+            const svg=document.querySelector("#p-spatial-diagram .spatial-svg-figure svg");
+            for(const child of svg.children) {
+              if(child.dataset.paintProbePreviousVisibility===undefined)continue;
+              child.style.visibility=child.dataset.paintProbePreviousVisibility;
+              delete child.dataset.paintProbePreviousVisibility;
+            }
+          });
+        }
+        console.log(JSON.stringify({dieselPrimitivePixelEvidence:viewport.name,primitivePixelEvidence}));
         await page.evaluate(() => {
           const original = document.querySelector("#p-spatial-diagram .spatial-svg-figure");
           if (!original) throw new Error("Diesel original recursive figure is missing before clone probe.");
@@ -343,8 +381,9 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         }, {original:originalPixels,clone:clonePixels});
         await page.screenshot({path:`artifacts/app-diesel-cycle-${viewport.name}-exact-clone.png`,fullPage:true});
         console.log(JSON.stringify({dieselPaintProbe:viewport.name,original:originalPixels,exactClone:clonePixels,structure:report.dieselPaintStructure}));
-        if (originalPixels.paintedPixels < 20 || clonePixels.paintedPixels < 20) {
-          throw new Error(viewport.name+"/diesel-cycle: mounted or exact-clone recursive SVG produced fewer than 20 non-background pixels; "+JSON.stringify({original:originalPixels,clone:clonePixels}));
+        if (originalPixels.paintedPixels < 20 || clonePixels.paintedPixels < 20 ||
+            Object.values(primitivePixelEvidence).some(item=>item.paintedPixels<1)) {
+          throw new Error(viewport.name+"/diesel-cycle: mounted or exact-clone SVG contains primitives with no isolated painted pixels; "+JSON.stringify({original:originalPixels,clone:clonePixels,primitivePixelEvidence}));
         }
       }
       if(scenario.name==="bevel-gears"&&(
