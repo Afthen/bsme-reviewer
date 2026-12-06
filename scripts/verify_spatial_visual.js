@@ -286,11 +286,17 @@ try{
         const concentricCircles=circleData.length===2&&Math.abs(circleData[1].x-circleData[0].x)<1e-6&&Math.abs(circleData[1].y-circleData[0].y)<1e-6&&circleData[0].r<circleData[1].r;
         const schematicNodes=figure.querySelectorAll("rect.spatial-svg-node").length;
         const schematicEdges=[...figure.querySelectorAll("polyline.spatial-svg-edge")];
+        const braytonEquipmentCount=figure.querySelectorAll("rect.spatial-svg-node.spatial-equipment").length;
+        const braytonEdges=[...figure.querySelectorAll("polyline.spatial-svg-edge")];
+        const braytonFlowCount=braytonEdges.filter(edge=>["spatial-flow-air","spatial-flow-fuel","spatial-flow-gas"].some(className=>edge.classList.contains(className))).length;
+        const braytonShaft=figure.querySelector("polyline.spatial-shaft");
+        const braytonNetPower=figure.querySelector("polyline.spatial-flow-power");
         const accessible=svg?(()=>{const ids=(svg.getAttribute("aria-labelledby")||"").split(/\s+/);return ids.length===2&&ids.every(id=>document.getElementById(id));})():false;
         const clipped=[...figure.querySelectorAll(labelSelector)].filter(n=>{const r=n.getBoundingClientRect(),box=n.closest("svg").getBoundingClientRect();return r.left<box.left-1||r.right>box.right+1||r.top<box.top-1||r.bottom>box.bottom+1;}).map(n=>n.textContent);
         return {
           renderer:isProjection?"projection-layout":"legacy-model",model,projection,diagnostics:Number(figure?.dataset.spatialDiagnostics||0),accessible,pitchTangent,physicalCircleCount:circleData.length,concentricCircles,
-          schematicNodes,schematicEdges:schematicEdges.length,routedArrowheads:schematicEdges.filter(edge=>edge.hasAttribute("marker-end")).length,bevelPolygons,windFlowCount:windFlows.length,
+          schematicNodes,schematicEdges:schematicEdges.length,routedArrowheads:schematicEdges.filter(edge=>edge.hasAttribute("marker-end")).length,bevelPolygons,
+          braytonEquipmentCount,braytonEdgeCount:braytonEdges.length,braytonFlowCount,braytonShaftUndirected:Boolean(braytonShaft&&!braytonShaft.hasAttribute("marker-end")),braytonNetPowerDirected:Boolean(braytonNetPower&&braytonNetPower.hasAttribute("marker-end")),windFlowCount:windFlows.length,
           windFlowsHaveArrowheads:windFlows.length===3&&windFlows.every(line=>line.getAttribute("marker-end")?.startsWith("url(#")),
           windEquipmentLabelsClear,gridLabelClear,rotorDriveConnected:Boolean(rotorDrive),rotorDriveHorizontal:isHorizontal(rotorDrive),
           mechanicalTransferHorizontal:isHorizontal(mechanicalTransfer),electricalExportHorizontal:isHorizontal(electricalExport),
@@ -434,6 +440,10 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         report.bevelPolygons.length!==2||
         report.bevelPolygons.some(p=>p.fill==="rgba(0, 0, 0, 0)"||p.stroke==="none"||p.fill==="rgb(0, 0, 0)")
       ))throw new Error(viewport.name+"/bevel-gears: pitch-cone polygons are not visibly styled "+JSON.stringify(report.bevelPolygons));
+      if((scenario.name==="brayton"||scenario.name==="actual-brayton")&&(
+        report.braytonEquipmentCount!==3||report.braytonEdgeCount!==7||report.braytonFlowCount!==5||
+        !report.braytonShaftUndirected||!report.braytonNetPowerDirected
+      ))throw new Error(viewport.name+"/"+scenario.name+": generated Brayton process topology/shaft semantics failed "+JSON.stringify(report));
       if(scenario.name==="wind"&&(
         report.windFlowCount!==3||!report.windFlowsHaveArrowheads||!report.windEquipmentLabelsClear||!report.gridLabelClear||!report.rotorDriveConnected||
         !report.rotorDriveHorizontal||!report.mechanicalTransferHorizontal||!report.electricalExportHorizontal
