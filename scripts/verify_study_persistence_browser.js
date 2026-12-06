@@ -795,6 +795,9 @@ try {
           bankId: item.bankId,
           bundleId: item.bundleId ?? null
         })),
+        problemSnapshotKeys: Object.keys(localStorage)
+          .filter(key => key.startsWith("bsme.studyProblemSession:"))
+          .sort(),
         selectedModes: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]")
       };
     });
@@ -846,13 +849,15 @@ try {
     await page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click();
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     const afterProblem = await queueSnapshot();
-    if (afterProblem.cursor !== 1 || afterProblem.queue[afterProblem.cursor]?.type !== "problem") {
-      throw new Error("Skipping equation identification did not advance to the next queued mode: " + JSON.stringify(afterProblem));
+    if (afterProblem.cursor !== 1 || afterProblem.queue[afterProblem.cursor]?.type !== "problem" ||
+        afterProblem.problemSnapshotKeys.length < 2) {
+      throw new Error("Skipping equation identification did not advance to Problem Generation with an independent problem snapshot: " + JSON.stringify(afterProblem));
     }
     await page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click();
     await page.locator("#mcq-stage .mcq-instant-card").waitFor({ state: "visible", timeout: 60000 });
     const afterMcq = await queueSnapshot();
-    if (afterMcq.cursor !== 2 || afterMcq.queue[afterMcq.cursor]?.type !== "mcq" || errors.length) {
+    if (afterMcq.cursor !== 2 || afterMcq.queue[afterMcq.cursor]?.type !== "mcq" ||
+        afterMcq.queue[afterMcq.cursor]?.bankId !== null || errors.length) {
       throw new Error("The mixed session did not advance from problem generation to MCQ review: " + JSON.stringify({ afterMcq, errors }));
     }
     console.log(JSON.stringify({ check: "mixed-mode-session-cycle-and-refresh", queue: afterMcq.queue, selectedModes: afterMcq.selectedModes }));
