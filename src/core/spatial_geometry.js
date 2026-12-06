@@ -30,6 +30,16 @@ function validateMatrix(matrix, path) {
   }
 }
 
+function checkedBounds(bounds, path) {
+  if (![bounds.x, bounds.y, bounds.width, bounds.height].every(Number.isFinite) ||
+      bounds.width < 0 || bounds.height < 0 ||
+      !Number.isFinite(bounds.x + bounds.width) ||
+      !Number.isFinite(bounds.y + bounds.height)) {
+    fail(path, "derived geometry bounds must remain finite and non-negative");
+  }
+  return bounds;
+}
+
 function pointsBounds(points, path) {
   if (!Array.isArray(points) || points.length === 0) fail(path, "at least one point is required");
   points.forEach((point, index) => finitePoint(point, `${path}[${index}]`));
@@ -37,7 +47,7 @@ function pointsBounds(points, path) {
   const ys = points.map(point => point.y);
   const minX = Math.min(...xs), maxX = Math.max(...xs);
   const minY = Math.min(...ys), maxY = Math.max(...ys);
-  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+  return checkedBounds({ x: minX, y: minY, width: maxX - minX, height: maxY - minY }, path);
 }
 
 /**
@@ -63,11 +73,11 @@ export function transformSpatialGeometry(geometry, matrix, path = "geometry") {
       fail(path, "circle geometry requires a nonzero uniform orthogonal transform");
     }
     if (!Number.isFinite(geometry.radius) || geometry.radius <= 0) fail(`${path}.radius`, "radius must be positive");
-    return {
-      ...geometry,
-      center: transformPoint(matrix, geometry.center, `${path}.center`),
-      radius: geometry.radius * xScale
-    };
+    const radius = geometry.radius * xScale;
+    if (!Number.isFinite(radius) || radius <= 0) fail(`${path}.radius`, "transformed radius must remain positive and finite");
+    const center = transformPoint(matrix, geometry.center, `${path}.center`);
+    checkedBounds({ x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2 }, path);
+    return { ...geometry, center, radius };
   }
   if (geometry.kind === "rectangle") {
     for (const key of ["x", "y", "width", "height"]) {
@@ -117,19 +127,24 @@ export function getSpatialGeometryBounds(geometry, path = "geometry") {
   if (geometry.kind === "circle") {
     finitePoint(geometry.center, `${path}.center`);
     if (!Number.isFinite(geometry.radius) || geometry.radius <= 0) fail(`${path}.radius`, "radius must be positive");
-    return {
+    return checkedBounds({
       x: geometry.center.x - geometry.radius,
       y: geometry.center.y - geometry.radius,
       width: geometry.radius * 2,
       height: geometry.radius * 2
-    };
+    }, path);
   }
   if (geometry.kind === "rectangle") {
     for (const key of ["x", "y", "width", "height"]) {
       if (!Number.isFinite(geometry[key])) fail(`${path}.${key}`, "rectangle coordinates and dimensions must be finite");
     }
     if (geometry.width <= 0 || geometry.height <= 0) fail(path, "rectangle dimensions must be positive");
-    return { x: geometry.x, y: geometry.y, width: geometry.width, height: geometry.height };
+    return pointsBounds([
+      { x: geometry.x, y: geometry.y },
+      { x: geometry.x + geometry.width, y: geometry.y },
+      { x: geometry.x + geometry.width, y: geometry.y + geometry.height },
+      { x: geometry.x, y: geometry.y + geometry.height }
+    ], path);
   }
   if (geometry.kind === "line" || geometry.kind === "arrow") {
     return pointsBounds([geometry.from, geometry.to], path);
