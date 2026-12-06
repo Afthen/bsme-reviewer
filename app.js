@@ -341,15 +341,16 @@ function persistStudyState() {
 }
 
 function studyProblemSessionStorageKey(activity) {
-  return activity?.bundleId
-    ? `${STUDY_PROBLEM_SESSION_STORAGE_KEY}:${activity.bundleId}`
+  if (activity?.bundleId) return `${STUDY_PROBLEM_SESSION_STORAGE_KEY}:${activity.bundleId}`;
+  return activity?.activityId
+    ? `${STUDY_PROBLEM_SESSION_STORAGE_KEY}:${activity.activityId}`
     : STUDY_PROBLEM_SESSION_STORAGE_KEY;
 }
 
 function clearStudyProblemSessions(session) {
   const keys = new Set([STUDY_PROBLEM_SESSION_STORAGE_KEY]);
   for (const activity of session?.queue || []) {
-    if (activity?.bundleId) keys.add(studyProblemSessionStorageKey(activity));
+    if (activity) keys.add(studyProblemSessionStorageKey(activity));
   }
   for (const key of keys) clearProblemSession(undefined, key);
 }
@@ -598,9 +599,20 @@ async function renderCurrentStudyActivity() {
   const requiresBundleSnapshot = Boolean(activity.bundleId) &&
     (hasMatchingCheckpoint || hasPriorBundleActivity);
   const shouldRestoreProblem = hasMatchingCheckpoint || Boolean(activity.bundleId);
-  const restoredProblem = shouldRestoreProblem
+  let restoredProblem = shouldRestoreProblem
     ? restoreProblemSession([currentTopic], [activity.topicId], undefined, problemStorageKey)
     : null;
+  // Version-1 sessions saved before per-activity snapshot keys used the shared
+  // Study key. Migrate only the currently checkpointed activity; never reuse
+  // that legacy snapshot for a different queued activity.
+  if (!restoredProblem && hasMatchingCheckpoint && !activity.bundleId) {
+    restoredProblem = restoreProblemSession(
+      [currentTopic], [activity.topicId], undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY
+    );
+    if (restoredProblem) {
+      saveProblemSession(currentTopic.id, restoredProblem.problem, undefined, problemStorageKey);
+    }
+  }
   if (requiresBundleSnapshot && !restoredProblem) {
     renderStudyActivityError(new Error(
       "The linked scenario for this Study bundle could not be restored. The exercise was not regenerated."
@@ -829,11 +841,15 @@ async function refreshMcqMode() {
   refreshMcqMasteryProjection(sets);
 }
 
-function refreshMcqMasteryProjection() {
+function loadMcqMasteryProjection() {
   liveMcqMastery.clear();
   for (const summary of getMcqManifestReviewSummary(getAllMcqManifests())) {
     liveMcqMastery.set(summary.id, summary);
   }
+}
+
+function refreshMcqMasteryProjection() {
+  loadMcqMasteryProjection();
   refreshCurriculumSelector();
 }
 
@@ -864,6 +880,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const savedStudy = loadStudySession();
   if (savedStudy.success && savedStudy.state.status === "paused") studyState = savedStudy.state;
   customMcqManifests = await listCustomManifests();
+  loadMcqMasteryProjection();
   markAppPerformance("custom-mcq-manifests-ready");
   initSidebarView();
   document.addEventListener("bsme:sidebar-opened", () => {
@@ -875,7 +892,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   initTopicMasteryTree(getCurriculumTreeOptions({
     initialExpandedNodeIds: ["subject:Machine Design", "subject:PIPE-CNS"]
   }));
-  refreshMcqMasteryProjection();
   markAppPerformance("topic-tree-initialized");
   setupHeaderActions();
 
