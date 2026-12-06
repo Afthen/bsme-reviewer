@@ -307,3 +307,71 @@ test("keeps domain representations and domain-defined parameter types open", () 
   model.root.parameters = { projection: { horizontalAxis: "h", verticalAxis: "s" } };
   assert.equal(validateSpatialComposition(model), true);
 });
+
+
+test("deep recursive containment resolves iteratively with stable full instance paths", () => {
+  const depth = 48;
+  const definitions = Array.from({ length: depth }, (_, index) => ({
+    id: `level-${String(index).padStart(2, "0")}`,
+    domain: { id: "stress.recursive-chain", representation: "abstract-graph" },
+    frame: frame(),
+    instances: index === depth - 1 ? [] : [{
+      id: `child-${String(index + 1).padStart(2, "0")}`,
+      definitionId: `level-${String(index + 1).padStart(2, "0")}`,
+      transform: { translation: { x: 1, y: 0, unit: "m" } }
+    }]
+  }));
+  const model = {
+    schemaVersion: 1,
+    id: "deep-containment-chain",
+    definitions,
+    root: { id: "root", definitionId: "level-00", parameters: {} }
+  };
+  assert.equal(validateSpatialComposition(model), true);
+  const resolved = resolveSpatialComposition(model);
+  assert.equal(resolved.instances.length, depth);
+  const leaf = resolved.instances.find(instance => instance.definitionId === `level-${String(depth - 1).padStart(2, "0")}`);
+  assert.equal(leaf.path.length, depth);
+  assert.equal(leaf.matrix[4], depth - 1);
+});
+
+test("broad reusable fan-out is deterministic under definition and instance reordering", () => {
+  const fanOut = 512;
+  const leaf = {
+    id: "leaf",
+    domain: { id: "stress.fan-out", representation: "abstract-graph" },
+    frame: frame(),
+    entities: [{ id: "anchor", kind: "junction" }]
+  };
+  const assembly = {
+    id: "assembly",
+    domain: { id: "stress.fan-out", representation: "abstract-graph" },
+    frame: frame(),
+    instances: Array.from({ length: fanOut }, (_, index) => ({
+      id: `leaf-${String(index).padStart(4, "0")}`,
+      definitionId: "leaf",
+      transform: { translation: { x: index, y: 0, unit: "m" } }
+    }))
+  };
+  const model = {
+    schemaVersion: 1,
+    id: "broad-reusable-fan-out",
+    definitions: [leaf, assembly],
+    root: { id: "root", definitionId: "assembly", parameters: {} }
+  };
+  const reordered = structuredClone(model);
+  reordered.definitions.reverse();
+  reordered.definitions.find(definition => definition.id === "assembly").instances.reverse();
+  const first = resolveSpatialComposition(model);
+  const second = resolveSpatialComposition(reordered);
+  assert.equal(first.instances.length, fanOut + 1);
+  assert.deepEqual(first, second);
+  assert.equal(first.instances.at(-1).path.length, 2);
+});
+
+test("public-port exposure rejects a child port with changed direction", () => {
+  const model = fixture();
+  const module = model.definitions.find(definition => definition.id === "module");
+  module.exposes[0].childPortId = "output";
+  expectCode(() => validateSpatialComposition(model), "incompatible-exposure");
+});
