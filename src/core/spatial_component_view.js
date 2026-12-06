@@ -103,6 +103,37 @@ export function createDeclaredComponentView({
   const annotations = (root.entities ?? [])
     .filter(entity => entity.data?.annotation)
     .map(entity => entity.data.annotation);
+  const anchorToComponent = new Map((root.entities ?? [])
+    .filter(entity => entity.kind === "physical-component-anchor")
+    .map(entity => [entity.id, entity.data?.instanceId]));
+  const edges = semanticClass === "schematic-topology"
+    ? (root.relationships ?? []).map((relationship, index) => {
+        const from = anchorToComponent.get(relationship.from?.entityId);
+        const to = anchorToComponent.get(relationship.to?.entityId);
+        if (!from || !to) fail(`composition.root.relationships[${index}]`, "schematic relationships must resolve to component anchors");
+        const data = relationship.data ?? {};
+        if (!Array.isArray(data.route) || data.route.length < 2 ||
+            data.route.some(point => !point || !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
+          fail(`composition.root.relationships[${index}].data.route`, "schematic relationships require at least two finite root-frame route points");
+        }
+        if (data.directed !== undefined && typeof data.directed !== "boolean") {
+          fail(`composition.root.relationships[${index}].data.directed`, "directed must be boolean when supplied");
+        }
+        const visualClass = validVisualClass(data.visualClass, `composition.root.relationships[${index}].data.visualClass`);
+        if (data.label !== undefined && (typeof data.label !== "string" || !data.label.trim())) {
+          fail(`composition.root.relationships[${index}].data.label`, "edge labels must be non-empty text");
+        }
+        return {
+          id: relationship.id,
+          from,
+          to,
+          directed: data.directed ?? true,
+          route: data.route.map(point => ({ x: point.x, y: point.y })),
+          ...(data.label !== undefined ? { label: data.label } : {}),
+          ...(visualClass !== undefined ? { visualClass } : {})
+        };
+      })
+    : [];
   const projection = freeze({
     schemaVersion: 1,
     id: `${id}-projection`,
@@ -116,10 +147,11 @@ export function createDeclaredComponentView({
       yDirection
     },
     nodes,
-    edges: [],
+    edges,
     annotations
   });
-  const layout = resolveSpatialLayout(projection, { strategies: [strategy] });
+  const requiredFeatures = semanticClass === "schematic-topology" ? ["routes-every-edge"] : [];
+  const layout = resolveSpatialLayout(projection, { strategies: [strategy], requiredFeatures });
   return freeze({
     composition,
     projection,
