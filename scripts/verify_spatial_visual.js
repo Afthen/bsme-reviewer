@@ -330,9 +330,20 @@ try{
               eachPrimitivePaintable:primitives.every(paintable),primitiveStyles,stateLabelDetails
             };
           })() : null,
+          svgDiagnostics: svg ? {
+            ancestors: [svg, figure, figure.parentElement, figure.parentElement?.parentElement].filter(Boolean).map(node => {
+              const style=getComputedStyle(node);
+              return {tag:node.tagName,id:node.id,className:node.getAttribute("class"),display:style.display,visibility:style.visibility,opacity:style.opacity,overflow:style.overflow,clipPath:style.clipPath,mask:style.mask,filter:style.filter,transform:style.transform,background:style.backgroundColor};
+            }),
+            children: [...svg.children].map(node => {
+              const style=getComputedStyle(node);
+              return {tag:node.tagName,id:node.id,className:node.getAttribute("class"),fill:style.fill,stroke:style.stroke,strokeWidth:style.strokeWidth,vectorEffect:style.vectorEffect,clipPath:style.clipPath,mask:style.mask,filter:style.filter,display:style.display,visibility:style.visibility,opacity:style.opacity};
+            })
+          } : null,
           horizontalOverflow:document.documentElement.scrollWidth>innerWidth,devicePixelRatio,viewBox:svg?.getAttribute("viewBox")
         };
       },scenario.viewKind);
+      if(scenario.name==="diesel-cycle") console.log(JSON.stringify({dieselSvgTree:report.svgDiagnostics}));
       if(report.renderer!==scenario.viewKind)throw new Error(viewport.name+"/"+scenario.name+": unexpected spatial renderer "+report.renderer);
 if(scenario.viewKind==="projection-layout"&&report.projection!==scenario.viewId)throw new Error(viewport.name+"/"+scenario.name+": unexpected spatial projection "+report.projection);
 if(scenario.viewKind==="legacy-model"&&report.model!==scenario.viewId)throw new Error(viewport.name+"/"+scenario.name+": unexpected legacy spatial model "+report.model);
