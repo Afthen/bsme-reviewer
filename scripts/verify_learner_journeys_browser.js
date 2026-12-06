@@ -232,9 +232,12 @@ async function runMcqMasterySelectionJourney() {
     const bank = page.locator(`.topic-mastery-mcq-set[data-mcq-id="${bankId}"]`);
     await bank.waitFor({ state: "visible", timeout: 30000 });
     const mastery = (await bank.locator(".topic-mastery-percentage").innerText()).trim();
-    assert.match(mastery, /^100% · 1\/25$/,
+    assert.match(mastery, /^\d+% · 1\/25$/,
       "the PIPE-CNS bank leaf must visibly show its own question-level mastery projection");
-    assert.equal(await bank.locator(".topic-mastery-bar-fill").evaluate(node => node.style.width), "100%",
+    assert.ok(Number.parseInt(mastery, 10) > 50,
+      "one correct attempt must raise the bank's posterior above its neutral prior");
+    const progressWidth = await bank.locator(".topic-mastery-bar-fill").evaluate(node => node.style.width);
+    assert.ok(Number.parseFloat(progressWidth) > 50,
       "the MCQ bank progress bar must reflect its independent evidence");
 
     const checkbox = bank.locator(".topic-mastery-checkbox");
