@@ -262,7 +262,7 @@ export function createSpatialSvgRenderPlan(input) {
     if (edge.directed !== undefined && typeof edge.directed !== "boolean") {
       fail("invalid-edge-direction", `projection.edges[${edge.id}].directed`, "Edge directed must be boolean when supplied");
     }
-    edges.push({ id: edge.id, points, label: edgeLabel, directed: edge.directed !== false, ...(visualClass ? { visualClass } : {}) });
+    edges.push({ id: edge.id, points, label: edgeLabel, directed: semanticClass === "schematic-topology" && edge.directed !== false, ...(visualClass ? { visualClass } : {}) });
   }
 
   const annotations = [];
