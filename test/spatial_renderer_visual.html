@@ -18,6 +18,13 @@
   .spatial-svg-physical-circle { fill: none; stroke: #0969da; stroke-width: .5; }
   .spatial-svg-point { fill: #cf222e; stroke: none; }
   .spatial-svg-node { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .spatial-equipment { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .spatial-diagram-anchor { fill: none; stroke: none; }
+  .spatial-rotor-disc { fill: none; stroke: #57606a; stroke-width: 1.5; }
+  .spatial-flow-air, .spatial-flow-wind, .spatial-flow-gas { fill: none; stroke: #57606a; stroke-width: 1.5; }
+  .spatial-flow-fuel { fill: none; stroke: #bf8700; stroke-width: 1.8; }
+  .spatial-flow-power { fill: none; stroke: #8250df; stroke-width: 1.8; }
+  .spatial-shaft, .spatial-stack { fill: none; stroke: #24292f; stroke-width: 2; stroke-linecap: round; }
   .spatial-svg-edge { fill: none; stroke: #57606a; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
   .spatial-svg-arrowhead { fill: #57606a; }
   .spatial-svg-label { fill: #24292f; font-family: system-ui, sans-serif; font-weight: 600; paint-order: stroke; stroke: white; stroke-width: .45; stroke-linejoin: round; }
@@ -42,6 +49,10 @@ import { createSpurGearRecursiveSpatialView } from "../src/topics/machine_design
 import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
 import { createOpenFeedwaterRecursiveSpatialView } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/spatial_composition.js";
 import { createOpenFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
+import { createBraytonRecursiveSpatialView } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/spatial_composition.js";
+import { createIdealBraytonSystem } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/system.js";
+import { createWindPowerRecursiveSpatialView } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/spatial_composition.js";
+import { createWindPowerSystem } from "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js";
 
 const root = document.getElementById("scenes");
 const gear = createSpurGearRecursiveSpatialView(createGroundTruthSystem({ sys: "SI" }));
@@ -75,6 +86,30 @@ heaterCard.append(renderSpatialSvg({
   nodeLabels: { feedwater: "Feedwater", extraction: "Extraction steam", mixer: "Mixer", outlet: "Mixed outlet" }
 }));
 root.append(heaterCard);
+
+function appendProcessCard(headingText, view) {
+  const card = document.createElement("article");
+  card.className = "visual-card";
+  const heading = document.createElement("h2");
+  heading.textContent = headingText;
+  card.append(heading);
+  card.append(renderSpatialSvg({
+    projection: view.projection,
+    layout: view.layout,
+    title: view.title,
+    description: view.description,
+    caption: view.caption,
+    nodeLabels: view.nodeLabels
+  }));
+  root.append(card);
+}
+
+appendProcessCard("Schematic — shared ideal/actual Brayton process", createBraytonRecursiveSpatialView(
+  createIdealBraytonSystem({ sys: "SI" })
+));
+appendProcessCard("Schematic — wind turbine energy conversion", createWindPowerRecursiveSpatialView(
+  createWindPowerSystem({ sys: "SI", count: 12 })
+));
 document.documentElement.dataset.spatialReady = "true";
 </script>
 </body>
