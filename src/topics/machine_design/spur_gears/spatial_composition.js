@@ -283,6 +283,7 @@ export function createSpurGearRecursiveSpatialView(system) {
       circleNode("gear", center2, r2),
       {
         id: "pitch-point",
+        label: "P",
         geometry: { kind: "point", position: pitchPoint, unit: "mm" },
         bounds: { x: pitchPoint.x, y: pitchPoint.y, width: 0, height: 0 }
       }
