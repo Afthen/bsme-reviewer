@@ -305,7 +305,6 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
         await page.evaluate(() => document.querySelector("#p-spatial-diagram .spatial-figure")?.remove());
         const clonePng = await cloneSvg.screenshot();
         const clonePixels = await countPaintedPixels(page, clonePng);
-        await page.evaluate(() => document.querySelector("#p-spatial-diagram [data-paint-probe='exact-clone']")?.remove());
         await page.evaluate(({original, clone}) => {
           document.documentElement.dataset.dieselPaintProbe = JSON.stringify({original, clone});
         }, {original:originalPixels,clone:clonePixels});
