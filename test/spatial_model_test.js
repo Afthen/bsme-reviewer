@@ -738,7 +738,7 @@ test("ideal and actual Brayton topics share one typed recursive process topology
       assert.equal(edges.get("combustion-gas-flow").visualClass, "spatial-flow-gas");
       assert.equal(edges.get("common-shaft").directed, false);
       assert.deepEqual(edges.get("common-shaft").route, [
-        { x: 2, y: -3 }, { x: 2, y: -3.6 }, { x: 8, y: -3.6 }, { x: 8, y: -3 }
+        { x: 2, y: -1 }, { x: 2, y: -0.4 }, { x: 8, y: -0.4 }, { x: 8, y: -1 }
       ]);
       assert.equal(edges.get("net-shaft-power").directed, true);
       assert.equal(edges.get("net-shaft-power").visualClass, "spatial-flow-power");
