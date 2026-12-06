@@ -1,6 +1,6 @@
 # Spatial Models
 
-The repository has two explicit production paths: the legacy flat physical-coordinate model described below for adapters not yet migrated, and the recursive composition → domain projection → capability-selected layout → SVG renderer path described in [Spatial Composition](spatial-composition.md) and [Spatial Domain Semantics](spatial-domain-semantics.md). On the single #292 candidate, the recursive path is selected by migrated process/schematic views and physical Shaft Span and Bevel Gear views; remaining legacy consumers are tracked in [#280](https://github.com/Afthen/bsme-reviewer/issues/280). New diagram families must use the recursive path. No silent fallback or parallel hand-authored SVG source is permitted.
+The repository has two explicit production paths: the legacy flat physical-coordinate model described below for adapters not yet migrated, and the recursive composition → domain projection → capability-selected layout → SVG renderer path described in [Spatial Composition](spatial-composition.md) and [Spatial Domain Semantics](spatial-domain-semantics.md). On the current spatial migration candidate, the recursive path is selected by migrated process/schematic views, physical Shaft Span and Bevel Gear views, and the Diesel T–v state plot; remaining legacy consumers are tracked in [#280](https://github.com/Afthen/bsme-reviewer/issues/280). New diagram families must use the recursive path. No silent fallback or parallel hand-authored SVG source is permitted.
 
 ## Purpose
 
