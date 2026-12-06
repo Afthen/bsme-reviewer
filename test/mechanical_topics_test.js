@@ -232,7 +232,7 @@ test("Straight bevel gear geometry, force components, and cone schematic satisfy
     const maxModuleWidth = sys === "SI" ? 8 * s.m : convertUnitValue(8 * s.m, "mm", "in");
     assert.ok(s.b <= maxModuleWidth, sys + " face width must remain within the module guideline");
     const view = createBevelGearSpatialView(s);
-    assert.equal(view.projection.id, "straight-bevel-gear-pitch-cones");
+    assert.equal(view.projection.id, "straight-bevel-gear-pitch-cones-projection");
     assert.ok(view.projection.nodes.some(node => node.id === "face-width"));
   }
 });
