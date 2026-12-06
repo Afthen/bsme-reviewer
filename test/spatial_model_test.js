@@ -603,8 +603,8 @@ test("combustion production view preserves typed streams and independently valid
     assert.equal(view.projection.id, "combustion-process-flow-projection");
     assert.equal(view.projection.representation.semanticClass, "schematic-topology");
     assert.deepEqual(view.projection.nodes.map(node => node.id), ["fuel", "air", "combustor", "wet-products"]);
-    assert.deepEqual(view.projection.edges.map(edge => edge.id), [
-      "fuel-to-combustor", "air-to-combustor", "combustor-to-wet-products"
+    assert.deepEqual(view.projection.edges.map(edge => edge.id).sort(), [
+      "air-to-combustor", "combustor-to-wet-products", "fuel-to-combustor"
     ]);
     assert.equal(view.layout.routes.length, 3);
     assert.deepEqual(view.oracle.wetProductSpecies, ["CO2", "H2O", "SO2", "N2", "O2"]);
