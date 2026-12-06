@@ -115,7 +115,7 @@ function forceToNewtons(quantity) {
   if (unit === "kn") return quantity.value * 1000;
   if (unit === "lbf" || unit === "lb_f") return quantity.value * 4.4482216152605;
   if (unit === "kgf" || unit === "kg_f") return quantity.value * 9.80665;
-  if (unit.includes("kg") && unit.includes("m/s2")) return quantity.value;
+  if (unit.includes("kg") && unit.includes("m") && unit.includes("s2")) return quantity.value;
   assert.fail(`Independent oracle does not support displayed force unit [${quantity.unit}]`);
 }
 
@@ -124,7 +124,7 @@ function modulusToMPa(quantity) {
   if (unit === "mpa") return quantity.value;
   if (unit === "gpa") return quantity.value * 1000;
   if (unit === "pa") return quantity.value / 1e6;
-  if (unit === "ksi" || unit.includes("klbf/in2") || unit.includes("klbfin2")) {
+  if (unit === "ksi" || (unit.includes("klbf") && unit.includes("in2")) || unit.includes("klbfin2")) {
     return quantity.value * 6.894757293168;
   }
   assert.fail(`Independent oracle does not support displayed modulus unit [${quantity.unit}]`);
