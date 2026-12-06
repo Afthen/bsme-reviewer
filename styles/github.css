@@ -1273,17 +1273,14 @@ dialog {
 .study-launcher-item-title { color: var(--fgColor-default); font-size: 14px; font-weight: 600; }
 .study-launcher-item-detail { color: var(--fgColor-muted); font-size: 12px; line-height: 1.45; }
 .study-launcher-start {
-  min-height: 32px;
-  padding: 5px 12px;
-  border: 1px solid var(--borderColor-default);
-  border-radius: 6px;
-  background: var(--bgColor-muted);
-  color: var(--fgColor-default);
-  font-size: 13px;
-  font-weight: 500;
+  display: inline-flex;
+  min-width: 168px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
 }
-.study-launcher-start:hover:not(:disabled) { background: var(--bgColor-muted); border-color: var(--borderColor-emphasis); }
-.study-launcher-start:disabled { background: var(--bgColor-muted); color: var(--fgColor-subtle); }
 .study-launcher-requirement { color: var(--fgColor-muted); font-size: 12px; }
 .study-launcher-empty {
   display: flex;
@@ -1769,7 +1766,7 @@ button[data-octicon] > .octicon { margin-right: 6px; }
 .study-launcher-item:hover { background: var(--bgColor-muted); }
 .study-launcher-item-title { margin: 0 0 3px; color: var(--fgColor-default); font-size: 14px; font-weight: 600; }
 .study-launcher-item-detail { margin: 0; color: var(--fgColor-muted); font-size: 13px; }
-.study-launcher-start { display: inline-flex; min-height: 32px; align-items: center; justify-content: center; gap: 6px; }
+.study-launcher-start { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; }
 .study-launcher-start > .octicon { width: 14px; height: 14px; }
 .primer-blankslate {
   display: flex;
@@ -1952,9 +1949,14 @@ button[data-octicon] > .octicon { margin-right: 6px; }
   .primer-underline-nav { gap: 12px; }
   .mcq-setup-bottom { align-items: stretch; flex-direction: column; }
 }
+@media (max-width: 600px) {
+  .study-launcher-item { grid-template-columns: minmax(0, 1fr); }
+  .study-launcher-actions { width: 100%; min-width: 0; }
+  .study-launcher-session-controls .study-launcher-start { width: 100%; }
+}
 @media (max-width: 420px) {
   .study-launcher-item { grid-template-columns: minmax(0, 1fr); }
-  .study-launcher-start { justify-self: start; }
+  .study-launcher-start { justify-self: stretch; }
   .primer-navlist { padding-bottom: 10px; }
 }
 

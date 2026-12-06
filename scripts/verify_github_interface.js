@@ -282,7 +282,7 @@ async function capture(viewport, scenario, theme = "light") {
             statementTop: statementRect?.top ?? null,
             statementFontSize: statementStyle ? Number.parseFloat(statementStyle.fontSize) : 0,
             statementColor: statementStyle?.color || "",
-            expectedColor: getComputedStyle(document.documentElement).getPropertyValue("--fgColor-default").trim()
+            expectedColor: getComputedStyle(document.body).color
           };
         });
         if (!problemLayout.title || problemLayout.statementFontSize < 16 ||
