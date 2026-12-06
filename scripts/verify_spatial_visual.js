@@ -171,10 +171,10 @@ try{
       {name:"diesel-cycle",topicId:"powerplant_design_diesel_cycle",viewKind:"projection-layout",viewId:"diesel-cycle-tv-diagram-projection"},
       {name:"open-feedwater",topicId:"powerplant_design_open_feedwater_heater",viewKind:"projection-layout",viewId:"open-feedwater-heater-flow"},
       {name:"closed-feedwater",topicId:"powerplant_design_closed_feedwater_heater",viewKind:"projection-layout",viewId:"closed-feedwater-heater-flow-projection"},
-      {name:"plant-energy",topicId:"powerplant_design_energy_balance",viewKind:"legacy-model",viewId:"powerplant-energy-balance-boundary"},
+      {name:"plant-energy",topicId:"powerplant_design_energy_balance",viewKind:"projection-layout",viewId:"powerplant-energy-balance-boundary-projection"},
       {name:"combustion",topicId:"powerplant_design_combustion",viewKind:"projection-layout",viewId:"combustion-process-flow-projection"},
       {name:"wind",topicId:"powerplant_design_wind_powerplant",viewKind:"legacy-model",viewId:"wind-turbine-energy-conversion"},
-      {name:"chimney",topicId:"powerplant_design_chimney",viewKind:"legacy-model",viewId:"chimney-natural-draft-flow"}
+      {name:"chimney",topicId:"powerplant_design_chimney",viewKind:"projection-layout",viewId:"chimney-natural-draft-flow-projection"}
     ]){
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
       await context.addInitScript(({topicId,windSession,problemSessionKey})=>{
