@@ -18,8 +18,8 @@ permissions:
   contents: read
 
 concurrency:
-  # A delayed synchronize event must not cancel the full ready_for_review gate.
-  # Repeated runs of the same event type still supersede one another.
+  # Full checks run on ready PR opens, ready_for_review, and ready-head synchronize events.
+  # Draft PRs retain targeted-only checks until marked ready for review.
   group: tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event.action || github.event_name }}
   cancel-in-progress: true
 
