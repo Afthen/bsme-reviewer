@@ -77,7 +77,7 @@ test("one session-level question quota controls all selected activities", t => {
   find(root, "study-launcher-start").click();
   assert.deepEqual(started, {
     activityTypes: ["problem", "mcq", "unit-conversion"],
-    questionQuota: 18
+    questionQuota: 22
   });
 });
 
@@ -187,7 +187,7 @@ test("Test mode preserves hidden Study-only selections and exposes one whole-ses
   assert.equal(timerInput.value, "1:00:00");
   assert.match(timer.children[0].textContent, /Total Test time limit/);
   find(root, "study-launcher-start").click();
-  assert.deepEqual(started, { activityTypes: ["problem", "mcq"], questionQuota: 30 });
+  assert.deepEqual(started, { activityTypes: ["problem", "mcq"], questionQuota: 45 });
 });
 
 test("MCQ-only scope announces an exact availability cap before launch", t => {
