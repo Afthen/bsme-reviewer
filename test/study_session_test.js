@@ -452,6 +452,23 @@ test("immutable plans snapshot selected modes separately from eligible recipe mo
   assert.equal(validateStudyPlan(plan), true);
   assert.equal(validateStudyPlan({ ...plan, eligibleActivityTypes: ["unit-conversion"] }), false);
   assert.equal(validateStudyPlan({ ...plan, selectedActivityTypes: ["problem"] }), false);
+
+  const unitPlan = createStudyPlan({
+    sessionId: "quota-hidden-study-only",
+    recipe: [{ type: "unit-conversion" }],
+    questionQuota: 1,
+    selectedActivityTypes: ["problem", "unit-conversion"],
+    eligibleActivityTypes: ["unit-conversion"]
+  });
+  assert.equal(validateStudyPlan({ ...unitPlan, launchMode: "test" }), false);
+  assert.throws(() => createStudyPlan({
+    sessionId: "quota-invalid-test-mode",
+    recipe: [{ type: "unit-conversion" }],
+    questionQuota: 1,
+    launchMode: "test",
+    selectedActivityTypes: ["unit-conversion"],
+    eligibleActivityTypes: ["unit-conversion"]
+  }), /Test sessions may only include/);
 });
 
 test("session question quota is allocated deterministically across activity lanes", () => {
