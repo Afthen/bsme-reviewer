@@ -178,6 +178,73 @@ async function runProductionMcqDispatcherJourney() {
   });
 }
 
+async function runSubmittedMcqTimeoutJourney() {
+  return withBrowserCase({
+    name: "journey-submitted-mcq-remains-completed-at-session-deadline",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 1, testTimerSeconds: 60 })
+    },
+    seed: 32023
+  }, async ({ page }) => {
+    await waitForApp(page);
+    const started = await page.evaluate(async () => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      dispatchStudyCommand("activity-selection", { activityTypes: ["mcq"] });
+      dispatchStudyCommand("launch-mode", { mode: "test" });
+      dispatchStudyCommand("settings", { questionCount: 1, testTimerSeconds: 60 });
+      return dispatchStudyCommand("start", { activityTypes: ["mcq"], questionQuota: 1 });
+    });
+    assert.equal(started?.success, true);
+    await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
+    const letter = (await page.locator("#mcq-stage .mcq-option-btn .mcq-option-key").first().innerText()).trim();
+    await page.evaluate(async selectedLetter => {
+      const { dispatchMcqCommand } = await import(new URL("/src/ui/mcq_view.js", location.origin).href);
+      dispatchMcqCommand("answer", { letter: selectedLetter });
+      dispatchMcqCommand("submit");
+    }, letter);
+    await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });
+    const checkpoint = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return session?.currentActivityState?.mcq;
+    });
+    assert.equal(checkpoint?.phase, "summary");
+    assert.equal(checkpoint?.examSubmitted, true);
+    assert.equal(checkpoint?.result?.total, 1);
+
+    await page.evaluate(() => {
+      const now = Date.now();
+      Date.now = () => now + 60000;
+    });
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 10000 });
+    const ended = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        status: session?.status,
+        reason: session?.endReason,
+        cursor: session?.cursor,
+        outcomes: session?.outcomes?.length,
+        type: session?.outcomes?.[0]?.type,
+        result: session?.outcomes?.[0]?.status,
+        correct: session?.outcomes?.[0]?.correct,
+        total: session?.outcomes?.[0]?.total
+      };
+    });
+    assert.deepEqual(ended, {
+      status: "ended",
+      reason: "completed",
+      cursor: 1,
+      outcomes: 1,
+      type: "mcq",
+      result: "completed",
+      correct: checkpoint.result.correct,
+      total: 1
+    });
+    return { letter, checkpoint: checkpoint.result, ended };
+  });
+}
+
 async function runMixedScopeFallbackJourney() {
   return withBrowserCase({
     name: "journey-mixed-scope-fallback-to-eligible-lanes",
@@ -827,6 +894,7 @@ results.push(await runCorrectProblemGradingJourney());
 results.push(await runPartialProblemGradingJourney());
 results.push(await runProductionStudyDispatcherJourney());
 results.push(await runProductionMcqDispatcherJourney());
+results.push(await runSubmittedMcqTimeoutJourney());
 results.push(await runMixedScopeFallbackJourney());
 results.push(await runUntouchedSkipJourney());
 results.push(await runEarlyEndJourney());
