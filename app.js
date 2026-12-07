@@ -499,10 +499,10 @@ function completeCurrentStudyActivity(status = "completed", details = {}) {
   if (!current) return;
   if (current.type === "mcq") cancelMcqStudyActivity();
   const transition = completeStudyActivity(studyState, {
+    ...details,
     activityId: current.activityId,
     type: current.type,
-    status,
-    ...details
+    status
   });
   if (!transition.success) return;
   studyState = transition.state;
