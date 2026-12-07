@@ -16,12 +16,12 @@ Multiple-choice review remains an independent question-bank domain, not a genera
 ## Engine boundaries
 
 - Standalone MCQ Study and Exam workflows belong to the MCQ system.
-- A unified Study session includes one MCQ Review activity per cycle when MCQ is selected and one or more selected banks contain questions. It pools the complete selected-bank scope in one MCQ-owned selection pool and uses the launcher's question-count preference, bounded by the available question total. The shared session queue does not own MCQ question selection, grading, scoring, or mastery.
-- In Study launch mode, MCQ Review uses the existing one-question-at-a-time flashcard workflow. Its timer duration is per question and restarts when the learner moves to another question.
-- In Test launch mode, MCQ Review uses the existing scrollable Exam sheet over the same selected-bank pool. Answers are not graded until the learner submits or the total-test timer expires; expiry submits once and transitions to the existing graded summary. Unanswered questions remain unanswered and are not written as incorrect mastery attempts.
-- The MCQ launcher stores the question count, Study per-question duration, and Test total duration separately from the Study/Test selector and the sidebar activity selection. A timer duration of zero means disabled.
-- Interrupted launcher MCQ sessions restore the selected question projections, answers, mode, count, remaining timer, and elapsed time through the existing MCQ snapshot/source-fingerprint validation path. Restore resolves every saved question against the current set of participating selected banks.
-- The MCQ engine owns question selection, answer grading, timers, answer/checkpoint restoration, and question-level mastery.
+- A unified Study/Test session represents every selected-bank MCQ item as one question unit with a bank-scoped `(bankId, questionId)` identity. The session planner snapshots the unique selected MCQ references and allocates one MCQ question per lane turn. It does not own answer grading, scoring, or mastery.
+- In Study mode, MCQ Review uses the existing one-question-at-a-time flashcard workflow with no countdown, timeout, or forced advance. The learner controls progression.
+- In Test mode, MCQ Review uses the existing exam presentation for the current queue item. The MCQ engine does not own the Test deadline; the session orchestrator enforces one optional whole-session deadline across all eligible Test activities. Expiry checkpoints the active MCQ state and ends the session without submitting unanswered work as incorrect.
+- The session-settings owner stores one question quota and one optional Test time limit independently from the Study/Test selector, activity selection, and curriculum scope. Legacy MCQ-owned count/timer preferences migrate non-destructively; legacy per-question Study timer values are ignored.
+- Interrupted sessions restore the immutable queue, selected MCQ identities, active question projection, answers, and whole-Test deadline. Restore resolves each saved MCQ identity against its selected bank and validates the current source fingerprint.
+- The MCQ engine owns question rendering, answer grading, question-level mastery, and its own standalone Exam timer. Study has no MCQ-owned timer; the shared session orchestrator owns Test time.
 - Do not merge MCQ question-bank mastery or architecture into generated-problem formula mastery. The generated-problem curriculum and MCQ bank registry remain independent.
 
 Use `npm run clean:mcqs` to sanitize repository MCQ banks and `npm test` to run the canonical test pipeline.
