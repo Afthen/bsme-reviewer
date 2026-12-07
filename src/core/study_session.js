@@ -58,6 +58,10 @@ function createRandom(seed) {
   };
 }
 
+export function createStudySeededRandom(seed) {
+  return createRandom(seed);
+}
+
 function deepFreeze(value) {
   if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
   Object.freeze(value);
