@@ -200,6 +200,11 @@ test("Study Modes toggle immediately and launch through one continuous session",
   assert.ok(app.includes("mcqBankIds: selectedBanks.map(bank => bank.id)"));
   assert.ok(app.includes("questionQuota: launchSnapshot.questionQuota"));
   assert.ok(app.includes("launchMode: launchSnapshot.launchMode"));
+  assert.ok(app.includes("selectedActivityTypes: [...selectedStudyActivityTypes]"));
+  assert.ok(app.includes("selectedActivityTypes: launchSnapshot.selectedActivityTypes"));
+  assert.ok(app.includes("eligibleActivityTypes: launchSnapshot.activityTypes"));
+  assert.ok(app.includes("mcqBankIds: launchSnapshot.selectedMcqIds"));
+  assert.ok(app.includes("eligibleMcqBanks.map(bank => bank.id)"));
   assert.ok(app.includes("if (studyLaunchPending || studyState?.status === \"active\""));
   assert.ok(app.includes("studyLaunchPending = false;"));
   assert.match(app, /createStudyCommandDispatcher/);
