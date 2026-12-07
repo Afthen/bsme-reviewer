@@ -169,6 +169,8 @@ jobs:
                 selected["test/mcq_setup_view_test.js"]=1 ;;
               src/ui/mcq_timer.js)
                 selected["test/mcq_timer_test.js"]=1 ;;
+              src/ui/spatial_svg_atlas.js)
+                selected["test/spatial_svg_atlas_test.js"]=1 ;;
               src/ui/study_topic_tags.js)
                 selected["test/study_topic_tags_test.js"]=1 ;;
               src/ui/theme_controller.js)
