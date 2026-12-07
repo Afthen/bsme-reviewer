@@ -141,8 +141,8 @@ const studyCommands = createStudyCommandDispatcher({
   "launch-mode": payload => updateStudyLaunchMode(payload.mode),
   settings: payload => updateStudySessionSettings(payload),
   start: payload => startStudySession(payload),
-  complete: payload => completeCurrentStudyActivity(payload.status, payload.details || {}),
-  skip: () => skipCurrentStudyActivity(),
+  complete: payload => completeCurrentStudyActivity(payload.status, payload.details || {}, payload.activityId),
+  skip: payload => skipCurrentStudyActivity(payload.activityId),
   finish: () => endStudySessionEarly(),
   restore: () => resumeStudySessionFromStorage(),
   timeout: () => expireTestStudySession(),
@@ -329,7 +329,7 @@ function renderStudySessionBar() {
     skip.className = "btn";
     skip.textContent = "Skip";
     skip.disabled = studyState.presentedActivityId !== current.activityId;
-    skip.addEventListener("click", () => studyCommands.dispatch("skip"));
+    skip.addEventListener("click", () => studyCommands.dispatch("skip", { activityId: current.activityId }));
     const end = document.createElement("button");
     end.type = "button";
     end.className = "btn";
@@ -501,18 +501,18 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
     studyLaunchPending = false;
   }
 }
-function skipCurrentStudyActivity() {
+function skipCurrentStudyActivity(activityId) {
   const current = getCurrentStudyActivity(studyState);
-  if (!current) return;
+  if (!current || current.activityId !== activityId) return { success: false, reason: "activity_mismatch" };
   const details = current.type === "unit-conversion"
     ? { attempts: studyState.currentActivityState?.unitConversion?.attempts?.length || 0 }
     : {};
-  studyCommands.dispatch("complete", { status: "skipped", details });
+  return studyCommands.dispatch("complete", { activityId, status: "skipped", details });
 }
 
-function completeCurrentStudyActivity(status = "completed", details = {}) {
+function completeCurrentStudyActivity(status = "completed", details = {}, activityId) {
   const current = getCurrentStudyActivity(studyState);
-  if (!current) return;
+  if (!current || current.activityId !== activityId) return { success: false, reason: "activity_mismatch" };
   if (current.type === "mcq") cancelMcqStudyActivity();
   const outcomeDetails = status === "skipped" && studyState.currentActivityState
     ? { ...details, partialState: studyState.currentActivityState }
@@ -665,6 +665,7 @@ async function renderCurrentStudyActivity() {
         next.className = "btn-generate-next";
         next.textContent = "Continue to next activity";
         next.addEventListener("click", () => studyCommands.dispatch("complete", {
+          activityId: activity.activityId,
           status: "completed", details: { ...result, attempts: attempts.length }
         }));
         root.appendChild(next);
@@ -693,6 +694,7 @@ async function renderCurrentStudyActivity() {
     setActivePanel("view-mcq");
     const onComplete = result => {
       studyCommands.dispatch("complete", {
+        activityId: activity.activityId,
         status: result.status === "skipped" ? "skipped" : "completed", details: result
       });
     };
@@ -818,7 +820,9 @@ async function renderCurrentStudyActivity() {
       next.type = "button";
       next.className = "btn-generate-next";
       next.textContent = "Continue to next activity";
-      next.addEventListener("click", () => studyCommands.dispatch("complete", { status: "completed" }));
+      next.addEventListener("click", () => studyCommands.dispatch("complete", {
+        activityId: activity.activityId, status: "completed"
+      }));
       root.appendChild(next);
     }
   });
@@ -933,6 +937,10 @@ function renderTopicBadge(topic) {
 
 function renderCurrentProblem() {
   if (!currentTopic || !currentProblem) return;
+  const nextButton = document.getElementById("btn-generate-next");
+  if (nextButton && studyCurrentActivity?.type === "problem") {
+    nextButton.dataset.studyActivityId = studyCurrentActivity.activityId;
+  }
   renderProblemView(
     currentProblem,
     currentProblem.solverRelations || currentTopic.solverRelations,
@@ -1245,7 +1253,10 @@ function setupHeaderActions() {
   if (nextBtn) {
     nextBtn.addEventListener("click", () => {
       if (appMode === "study" && studyCurrentActivity?.type === "problem") {
-        if (!nextBtn.disabled) studyCommands.dispatch("complete", { status: "completed" });
+        if (!nextBtn.disabled) studyCommands.dispatch("complete", {
+          activityId: nextBtn.dataset.studyActivityId,
+          status: "completed"
+        });
       } else {
         generateNewProblem();
       }
