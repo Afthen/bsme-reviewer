@@ -498,8 +498,11 @@ function completeCurrentStudyActivity(status = "completed", details = {}) {
   const current = getCurrentStudyActivity(studyState);
   if (!current) return;
   if (current.type === "mcq") cancelMcqStudyActivity();
+  const outcomeDetails = status === "skipped" && studyState.currentActivityState
+    ? { ...details, partialState: studyState.currentActivityState }
+    : details;
   const transition = completeStudyActivity(studyState, {
-    ...details,
+    ...outcomeDetails,
     activityId: current.activityId,
     type: current.type,
     status
