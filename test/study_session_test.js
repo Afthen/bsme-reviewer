@@ -659,3 +659,23 @@ test("repeated quota passes produce distinct linked-bundle identities", () => {
   assert.equal(queue[0].bundleId, queue[1].bundleId);
   assert.equal(queue[2].bundleId, queue[3].bundleId);
 });
+
+
+test("legacy session plans restore with an inferred immutable launch mode", () => {
+  const plan = createStudyPlan({
+    sessionId: "legacy-test-plan",
+    topicIds: ["topic-a"],
+    recipe: [{ type: "problem" }],
+    questionQuota: 1,
+    testTimeLimitSeconds: 30,
+    launchMode: "test"
+  });
+  const queue = materializeStudyQueue(plan);
+  const state = createStudySessionState(plan, queue, 1000);
+  const legacy = { ...state, plan: { ...state.plan } };
+  delete legacy.plan.launchMode;
+  const restored = restoreStudySession(legacy);
+  assert.equal(restored.success, true);
+  assert.equal(restored.state.plan.launchMode, "test");
+  assert.equal(restored.state.plan.testTimeLimitSeconds, 30);
+});

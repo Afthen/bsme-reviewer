@@ -217,9 +217,10 @@ export function renderStudyLauncherView(root, {
       `Complete the required curriculum scope for: ${scopeProblems.map(activity => activity.title).join(", ")}.`
     ));
   }
-  const start = element("button", "study-launcher-start btn btn-primary", "Start Study session");
+  const startLabel = launchMode === "test" ? "Start Test session" : "Start Study session";
+  const start = element("button", "study-launcher-start btn btn-primary", startLabel);
   start.type = "button";
-  start.setAttribute("aria-label", "Start Study session");
+  start.setAttribute("aria-label", startLabel);
   start.appendChild(createOcticon("arrow-right"));
   start.disabled = available.length === 0 || scopeProblems.length > 0;
   if (available.length === 0) start.title = "Select at least one Study Mode.";

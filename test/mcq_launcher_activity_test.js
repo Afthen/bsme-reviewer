@@ -156,7 +156,6 @@ test("launcher Study starts one pooled flashcard batch with the exact count and 
   const snapshot = getMcqStudySnapshot();
   assert.equal(snapshot.mcqMode, "study");
   assert.equal(snapshot.studyLauncherBatchSize, 2);
-  assert.equal(snapshot.studyTimerSeconds, 0);
   assert.equal(findById(root, "mcq-timer-pill"), null);
   assert.equal(snapshot.sessionItems.length, 2);
   assert.equal(snapshot.phase, "active");

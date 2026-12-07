@@ -265,7 +265,6 @@ export function getMcqStudySnapshot() {
     timedOutItems: [...timedOutItems],
     studyBatchSize,
     studyLauncherBatchSize,
-    studyTimerSeconds: 0,
     examTimerSeconds,
     examPooledBatchSize,
     examSubmitted,

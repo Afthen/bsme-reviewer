@@ -299,7 +299,8 @@ export function validateStudyPlan(plan) {
       new Set(plan.mcqQuestions.map(ref => ref.bankId + "::" + ref.questionId)).size === plan.mcqQuestions.length
     )) &&
     Number.isSafeInteger(plan.testTimeLimitSeconds ?? 0) && (plan.testTimeLimitSeconds ?? 0) >= 0 && (plan.testTimeLimitSeconds ?? 0) <= 359999 &&
-    ["study", "test"].includes(plan.launchMode) && (plan.launchMode === "test" || plan.testTimeLimitSeconds === 0) &&
+    ["study", "test"].includes(plan.launchMode ?? (plan.testTimeLimitSeconds > 0 ? "test" : "study")) &&
+    ((plan.launchMode ?? (plan.testTimeLimitSeconds > 0 ? "test" : "study")) === "test" || (plan.testTimeLimitSeconds ?? 0) === 0) &&
     ["fixed", "adaptive"].includes(plan.strategy) &&
     typeof plan.seed === "string" &&
     generationProfile && Number.isSafeInteger(generationProfile.minimumSteps) &&
@@ -603,9 +604,16 @@ export function finishStudySession(state, now = Date.now(), reason = "finished-e
 
 export function restoreStudySession(state) {
   if (!validateStudySessionState(state)) return { success: false, reason: "invalid_session" };
+  const legacyLaunchMode = state.plan.launchMode ??
+    (state.plan.testTimeLimitSeconds > 0 ? "test" : "study");
+  const migratedPlan = {
+    ...state.plan,
+    testTimeLimitSeconds: state.plan.testTimeLimitSeconds ?? 0,
+    launchMode: legacyLaunchMode
+  };
   const restored = {
     ...state,
-    plan: deepFreeze(state.plan),
+    plan: deepFreeze(migratedPlan),
     queue: deepFreeze(state.queue.map(item => ({ ...item }))),
     status: state.status === "ended" ? "ended" : "paused",
     pausedAt: state.status === "ended" ? state.pausedAt : (state.pausedAt ?? Date.now())
