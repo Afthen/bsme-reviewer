@@ -63,6 +63,10 @@ const mcqCommands = createStudyCommandDispatcher({
   submit: () => submitExamSheet()
 });
 
+export function dispatchMcqCommand(command, payload) {
+  return mcqCommands.dispatch(command, payload);
+}
+
 const mcqTimer = createMcqTimer({
   getPhase: () => phase,
   getMode: () => mcqMode,
