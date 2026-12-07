@@ -167,10 +167,10 @@ function applyShufflePartition(entries, shuffleGroups) {
   return finalEntries;
 }
 
-export function shuffleArray(arr, random = Math.random) {
+export function shuffleArray(arr) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
+    const j = Math.floor(Math.random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
@@ -331,7 +331,7 @@ export function classifyOptionsGrid(options = []) {
   return "cols-1";
 }
 
-export function selectBatch(sets = [], size = 25, { random = Math.random } = {}) {
+export function selectBatch(sets = [], size = 25) {
   const store = readMcqMasteryStore();
   const pool = [];
   for (const setObj of sets) {
@@ -349,9 +349,9 @@ export function selectBatch(sets = [], size = 25, { random = Math.random } = {})
     }
   }
 
-  const fresh = shuffleArray(pool.filter(p => p.seen === 0), random);
+  const fresh = shuffleArray(pool.filter(p => p.seen === 0));
   const seen = pool.filter(p => p.seen > 0);
-  seen.sort((a, b) => (a.mastery - b.mastery) || (random() - 0.5));
+  seen.sort((a, b) => (a.mastery - b.mastery) || (Math.random() - 0.5));
 
   const ordered = [...fresh, ...seen];
   const limit = size > 0 ? Math.min(size, ordered.length) : ordered.length;

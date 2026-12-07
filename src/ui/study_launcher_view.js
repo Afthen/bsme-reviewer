@@ -62,45 +62,44 @@ function renderLaunchModeSelector(root, launchMode, onChange) {
   root.appendChild(section);
 }
 
-function renderQuestionCountControl(settings, maximum, onChange) {
+function renderQuestionCountControl(settings, onChange) {
   const wrap = element("label", "study-launcher-setting study-launcher-question-setting");
-  wrap.appendChild(element("span", "study-launcher-setting-label", "Questions"));
+  wrap.appendChild(element("span", "study-launcher-setting-label", "Questions per session"));
   const input = element("input", "study-launcher-number-input");
   input.type = "number";
   input.inputMode = "numeric";
   input.min = "1";
-  input.max = String(Math.max(1, maximum));
+  input.max = "10000";
   input.step = "1";
-  input.value = String(Math.max(1, Math.min(Math.trunc(settings.questionCount) || 1, maximum || 1)));
-  input.setAttribute("aria-label", "Number of MCQ questions");
+  input.value = String(Math.max(1, Math.min(Math.trunc(settings.questionCount) || 1, 10000)));
+  input.setAttribute("aria-label", "Questions per session");
   input.addEventListener("change", () => {
     const value = Number(input.value);
-    if (!Number.isSafeInteger(value) || value < 1) {
-      input.value = String(Math.max(1, Math.min(Math.trunc(settings.questionCount) || 1, maximum || 1)));
+    if (!Number.isSafeInteger(value) || value < 1 || value > 10000) {
+      input.value = String(Math.max(1, Math.min(Math.trunc(settings.questionCount) || 1, 10000)));
       return;
     }
-    onChange({ questionCount: Math.min(maximum || value, value) });
+    onChange({ questionCount: value });
   });
   wrap.appendChild(input);
   return wrap;
 }
 
-function renderMcqSettings(activity, launchMode, settings, maximum, onChange) {
-  if (activity.id !== "mcq") return null;
-  const wrap = element("div", "study-launcher-mcq-settings");
-  wrap.appendChild(renderQuestionCountControl(settings, maximum, onChange));
-
-  const timerKey = launchMode === "study" ? "studyTimerSeconds" : "testTimerSeconds";
-  const timerMode = launchMode === "study" ? "study" : "exam";
-  const timerLabel = launchMode === "study" ? "Timer per question" : "Total test timer";
-  const timer = element("div", "study-launcher-setting study-launcher-timer-setting");
-  timer.appendChild(element("span", "study-launcher-setting-label", timerLabel));
-  timer.appendChild(renderMcqLauncherTimerControl(
-    timerMode,
-    settings[timerKey],
-    value => onChange({ [timerKey]: value })
-  ));
-  wrap.appendChild(timer);
+function renderSessionSettings(launchMode, settings, onChange) {
+  const wrap = element("section", "study-launcher-session-settings");
+  wrap.setAttribute("aria-label", "Session settings");
+  wrap.appendChild(renderQuestionCountControl(settings, onChange));
+  if (launchMode === "test") {
+    const timer = element("label", "study-launcher-setting study-launcher-timer-setting");
+    timer.appendChild(element("span", "study-launcher-setting-label", "Total Test time limit"));
+    timer.appendChild(renderMcqLauncherTimerControl(
+      "exam",
+      settings.testTimerSeconds,
+      value => onChange({ testTimerSeconds: value }),
+      "Total Test session time limit"
+    ));
+    wrap.appendChild(timer);
+  }
   return wrap;
 }
 
@@ -114,11 +113,9 @@ export function renderStudyLauncherView(root, {
   mcqQuestionCountMax = 10000,
   selectedActivityTypes = [],
   launchMode = "study",
-  mcqSettings = { questionCount: 25, studyTimerSeconds: 0, testTimerSeconds: 0 },
-  sessionRounds = 1,
+  sessionSettings = { questionCount: 25, testTimerSeconds: 0 },
   onLaunchModeChange = () => {},
-  onMcqSettingsChange = () => {},
-  onSessionRoundsChange = () => {},
+  onSessionSettingsChange = () => {},
   onStart = () => {},
   onOpenCurriculum = () => {}
 } = {}) {
@@ -144,7 +141,7 @@ export function renderStudyLauncherView(root, {
   const heading = element("div", "primer-page-header-content");
   heading.append(
     element("h1", "study-launcher-title", "Study"),
-    element("p", "study-launcher-description", "Choose the modes and curriculum you want to cover. One session cycles through the selected scope; you can end it whenever you are ready.")
+    element("p", "study-launcher-description", "Choose the activities and curriculum for one finite session. Each activity contributes learner-facing questions to the same session quota.")
   );
   header.append(breadcrumbs, heading);
   root.appendChild(header);
@@ -196,17 +193,6 @@ export function renderStudyLauncherView(root, {
           ? "The selected question banks contain no available questions."
           : "";
     item.appendChild(copy);
-    if (activity.id === "mcq") {
-      const actions = element("div", "study-launcher-actions");
-      actions.appendChild(renderMcqSettings(
-        activity,
-        launchMode,
-        mcqSettings,
-        mcqQuestionCountMax,
-        onMcqSettingsChange
-      ));
-      item.appendChild(actions);
-    }
     if (missingScope) item.appendChild(element("p", "study-launcher-requirement", missingScope));
     list.appendChild(item);
   }
@@ -214,28 +200,17 @@ export function renderStudyLauncherView(root, {
   if (available.length > 0) root.appendChild(list);
 
   const sessionControls = element("section", "study-launcher-session-controls");
-  sessionControls.setAttribute("aria-label", "Study session goal");
-  const goal = element("label", "study-launcher-goal");
-  goal.appendChild(element("span", "study-launcher-goal-label", "Session goal"));
-  const goalSelect = element("select", "study-launcher-goal-select");
-  goalSelect.setAttribute("aria-label", "Number of study cycles");
-  for (const rounds of [1, 2, 3, 4, 5]) {
-    const option = element("option", "", rounds === 1 ? "1 cycle" : `${rounds} cycles`);
-    option.value = String(rounds);
-    option.selected = rounds === sessionRounds;
-    goalSelect.appendChild(option);
-  }
-  goalSelect.value = String(sessionRounds);
-  goalSelect.addEventListener("change", () => {
-    const value = Number(goalSelect.value);
-    if (Number.isSafeInteger(value)) onSessionRoundsChange(value);
-  });
-  goal.appendChild(goalSelect);
-  sessionControls.appendChild(goal);
+  sessionControls.setAttribute("aria-label", "Session settings");
+  sessionControls.appendChild(renderSessionSettings(launchMode, sessionSettings, onSessionSettingsChange));
+  const summary = element("p", "study-launcher-session-summary",
+    `Session quota: ${sessionSettings.questionCount} questions. MCQ questions are counted individually; other selected activities contribute one question per task.`
+  );
+  sessionControls.appendChild(summary);
 
   const scopeProblems = available.filter(activity =>
     (activity.scope === "topics" && topicCount === 0) ||
-    (activity.scope === "banks" && (mcqBankCount === 0 || mcqQuestionCountMax === 0))
+    (activity.scope === "banks" && mcqBankCount === 0) ||
+    (activity.id === "mcq" && mcqQuestionCountMax === 0 && available.length === 1)
   );
   const coverage = [];
   if (available.some(activity => activity.scope === "topics")) {
@@ -265,7 +240,7 @@ export function renderStudyLauncherView(root, {
   else if (scopeProblems.length > 0) start.title = "Complete the required curriculum selection before starting.";
   start.addEventListener("click", () => onStart({
     activityTypes: available.map(activity => activity.id),
-    rounds: sessionRounds
+    questionQuota: sessionSettings.questionCount
   }));
   sessionControls.appendChild(start);
   root.appendChild(sessionControls);
@@ -274,6 +249,6 @@ export function renderStudyLauncherView(root, {
     launchMode,
     availableActivityTypes: available.map(activity => activity.id),
     selectedActivityTypes: [...selected],
-    sessionRounds
+    sessionSettings: { ...sessionSettings }
   };
 }

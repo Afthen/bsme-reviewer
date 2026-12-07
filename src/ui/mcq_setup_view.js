@@ -73,7 +73,7 @@ export function renderMcqBatchCountSection(context, onAnyChange = () => {}) {
   return wrap;
 }
 
-function createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds) {
+function createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds, labelOverride = null) {
   const wrap = document.createElement("div");
   wrap.className = "mcq-timer-field-wrap";
 
@@ -90,7 +90,7 @@ function createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds) {
   input.inputMode = "numeric";
   input.className = `mcq-timer-input ${getSeconds() === 0 ? "is-off" : ""}`;
   input.value = formatTimeTrimmed(getSeconds());
-  input.setAttribute("aria-label", mode === "study" ? "Timer per question" : "Total exam timer");
+  input.setAttribute("aria-label", labelOverride || (mode === "study" ? "Timer per question" : "Total exam timer"));
 
   const sublabel = document.createElement("span");
   sublabel.className = "mcq-timer-sublabel";
@@ -260,13 +260,14 @@ export function renderMcqSetupView(stage, context) {
   stage.appendChild(card);
 }
 
-export function renderMcqLauncherTimerControl(mode, seconds, onChange) {
+export function renderMcqLauncherTimerControl(mode, seconds, onChange, labelOverride = null) {
   if (!["study", "exam"].includes(mode)) {
     throw new TypeError("MCQ launcher timer mode must be study or exam.");
   }
   return createTimerInputBlock(
     mode,
     () => seconds,
-    (_mode, value) => onChange?.(value)
+    (_mode, value) => onChange?.(value),
+    labelOverride
   );
 }

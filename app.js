@@ -8,7 +8,7 @@ import { MCQ_MANIFEST, hasMcqSet, loadMcqSets } from "./src/mcq/index.js";
 import {
   listCustomManifests, loadCustomSet, deleteCustomSet
 } from "./src/mcq/custom_store.js";
-import { getMcqManifestReviewSummary, selectBatch } from "./src/mcq/engine.js";
+import { getMcqManifestReviewSummary } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
 import { pickWeakestTopic } from "./src/core/topic_mix.js";
 import {
@@ -24,7 +24,7 @@ import { renderMcqSets, startMcqStudyActivity, startMcqExamActivity, cancelMcqSt
 import { initSidebarView, openSidebar } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import {
-  createStudyPlan, materializeStudyQueue, createStudySessionState, createStudySeededRandom,
+  createStudyPlan, materializeStudyQueue, createStudySessionState,
   getCurrentStudyActivity, completeStudyActivity, finishStudySession,
   checkpointStudyActivity, loadStudySession, resumeStudySession, saveStudySession
 } from "./src/core/study_session.js";
@@ -368,26 +368,15 @@ async function startStudySession({ activityTypes = [], rounds = studySessionRoun
   const sessionId = `study-${Date.now().toString(36)}`;
   try {
     const recipe = buildStudyActivityRecipe(activityTypes, {
-      mcqBlockSize: 1,
+      mcqBlockSize: studyMcqSettings.questionCount,
       topicIds: selectedTopicIds
     });
-    const selectedBanks = activityTypes.includes("mcq")
-      ? (await getSelectedMcqSets(selectedMcqIds)).filter(bank => Array.isArray(bank.questions))
-      : [];
-    const availableMcqCount = selectedBanks.reduce((sum, bank) => sum + bank.questions.length, 0);
-    const mcqQuestions = availableMcqCount > 0
-      ? selectBatch(selectedBanks, availableMcqCount, { random: createStudySeededRandom(sessionId) })
-        .map(entry => ({ bankId: entry.setId, questionId: entry.item.id }))
-      : [];
-    const questionQuota = Math.max(1, Math.min(10000, Math.trunc(Number(studyMcqSettings.questionCount) || 1)));
     const plan = createStudyPlan({
       sessionId,
       topicIds: selectedTopicIds,
       mcqBankIds: selectedMcqIds,
       recipe,
-      questionQuota,
-      mcqQuestions,
-      testTimeLimitSeconds: studyLaunchMode === "test" ? studyMcqSettings.testTimerSeconds : 0,
+      rounds,
       seed: sessionId
     });
     const queue = materializeStudyQueue(plan);
@@ -567,13 +556,11 @@ async function renderCurrentStudyActivity() {
     const banks = (await getSelectedMcqSets(studyState.plan.scope.mcqBankIds)).filter(bank =>
       bank && Array.isArray(bank.questions) && bank.questions.length > 0
     );
-    const selectedBank = banks.find(bank => bank.id === activity.bankId);
-    const selectedQuestion = selectedBank?.questions?.find(question => question.id === activity.questionId);
-    if (!selectedQuestion) {
-      completeCurrentStudyActivity("skipped", { reason: "selected-mcq-question-unavailable" });
+    const totalQuestions = banks.reduce((sum, bank) => sum + bank.questions.length, 0);
+    if (totalQuestions === 0) {
+      completeCurrentStudyActivity("skipped", { reason: "missing-or-empty-mcq-banks" });
       return;
     }
-    const activityBanks = [{ ...selectedBank, questions: [selectedQuestion] }];
     studyActivePanel = "view-mcq";
     setActivePanel("view-mcq");
     const onComplete = result => {
@@ -584,17 +571,17 @@ async function renderCurrentStudyActivity() {
       : null;
     if (savedSnapshot) {
       try {
-        restoreMcqStudyActivity(activityBanks, savedSnapshot, onComplete);
+        restoreMcqStudyActivity(banks, savedSnapshot, onComplete);
       } catch (error) {
         renderStudyActivityError(error, () => {
           const checkpoint = checkpointStudyActivity(studyState, null);
           if (checkpoint.success) studyState = checkpoint.state;
           persistStudyState();
-          startMcqActivityForLauncher(activityBanks, activity, onComplete, savedSnapshot.mcqMode);
+          startMcqActivityForLauncher(banks, activity, onComplete, savedSnapshot.mcqMode);
         });
       }
     } else {
-      startMcqActivityForLauncher(activityBanks, activity, onComplete);
+      startMcqActivityForLauncher(banks, activity, onComplete);
     }
     return;
   }
@@ -736,7 +723,7 @@ function startMcqActivityForLauncher(banks, activity, onComplete, savedMode = nu
     return startMcqExamActivity(
       banks,
       requestedCount,
-      0,
+      studyMcqSettings.testTimerSeconds,
       onComplete
     );
   }
@@ -744,7 +731,7 @@ function startMcqActivityForLauncher(banks, activity, onComplete, savedMode = nu
     banks,
     requestedCount,
     onComplete,
-    0
+    studyMcqSettings.studyTimerSeconds
   );
 }
 
