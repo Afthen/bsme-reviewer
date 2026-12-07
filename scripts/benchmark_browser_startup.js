@@ -218,6 +218,7 @@ async function measureInteractions(browser, device) {
     await page.addInitScript(() => {
       localStorage.setItem("bsme.selectedTopicIds", JSON.stringify(["shafting_rigidity_deflection"]));
       localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(["problem"]));
+      localStorage.setItem("bsme.studySessionSettings.v1", JSON.stringify({ questionCount: 1, testTimerSeconds: 0 }));
     });
     await page.goto(URL, { waitUntil: "load", timeout: 60000 });
     await page.waitForFunction(
