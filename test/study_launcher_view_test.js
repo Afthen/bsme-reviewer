@@ -163,6 +163,33 @@ test("Test mode preserves hidden Study-only selections and exposes one whole-ses
   assert.deepEqual(started, { activityTypes: ["problem", "mcq"], questionQuota: 30 });
 });
 
+test("MCQ-only scope announces an exact availability cap before launch", t => {
+  installDom(t);
+  const root = new FakeElement();
+  renderStudyLauncherView(root, {
+    mcqBankCount: 2,
+    mcqQuestionCountMax: 3,
+    selectedActivityTypes: ["mcq"],
+    sessionSettings: { questionCount: 12, testTimerSeconds: 0 }
+  });
+  assert.match(find(root, "study-launcher-session-summary").textContent, /3 unique available questions/);
+  assert.match(find(root, "study-launcher-session-summary").textContent, /capped at 3/);
+});
+
+test("mixed sessions announce redistribution when the MCQ pool is smaller than the quota", t => {
+  installDom(t);
+  const root = new FakeElement();
+  renderStudyLauncherView(root, {
+    topicCount: 1,
+    mcqBankCount: 1,
+    mcqQuestionCountMax: 2,
+    selectedActivityTypes: ["problem", "mcq"],
+    sessionSettings: { questionCount: 12, testTimerSeconds: 0 }
+  });
+  assert.match(find(root, "study-launcher-session-summary").textContent, /2 available questions/);
+  assert.match(find(root, "study-launcher-session-summary").textContent, /other selected activities will fill/);
+});
+
 test("Test-only timer is absent in Study regardless of selected MCQ activity", t => {
   installDom(t);
   const root = new FakeElement();
