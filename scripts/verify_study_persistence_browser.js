@@ -643,11 +643,13 @@ try {
         firstCard.cursor !== 0 || firstCard.queue !== 3 || errors.length) {
       throw new Error("Study did not remain untimed with one MCQ question per queue slot: " + JSON.stringify({ firstCard, errors }));
     }
-    await page.locator("#mcq-stage .mcq-nav-row button").last().click();
+    await page.locator("#mcq-stage .mcq-nav-row .btn-generate-next").click();
+    await page.getByRole("button", { name: "Continue Study", exact: true }).waitFor({ state: "visible", timeout: 30000 });
+    await page.getByRole("button", { name: "Continue Study", exact: true }).click();
     await page.waitForFunction(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return session?.cursor === 1 && session?.currentActivityState?.mcq?.sessionItems?.length === 1;
-    });
+    }, null, { timeout: 30000 });
     const secondCard = await page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return {
