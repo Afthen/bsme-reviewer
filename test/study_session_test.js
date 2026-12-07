@@ -504,17 +504,21 @@ test("quota plans reject duplicate bank-scoped question identities and malformed
 test("production Study command dispatcher validates intents and invokes the registered handler", () => {
   const calls = [];
   const dispatcher = createStudyCommandDispatcher({
+    "activity-selection": payload => { calls.push(["activity-selection", payload]); return { selected: true }; },
     start: payload => { calls.push(["start", payload]); return { success: true }; },
     answer: payload => { calls.push(["answer", payload]); return { accepted: true }; },
     submit: payload => { calls.push(["submit", payload]); return { submitted: true }; },
     complete: payload => { calls.push(["complete", payload]); return { success: true }; }
   });
+  const selection = { activityTypes: ["problem", "mcq"] };
+  assert.deepEqual(dispatcher.dispatch("activity-selection", selection), { selected: true });
   const start = { activityTypes: ["problem", "mcq"], questionQuota: 8 };
   assert.deepEqual(dispatcher.dispatch("start", start), { success: true });
   assert.deepEqual(dispatcher.dispatch("answer", { letter: "B" }), { accepted: true });
   assert.deepEqual(dispatcher.dispatch("submit"), { submitted: true });
   assert.deepEqual(dispatcher.dispatch("complete", { status: "skipped", details: {} }), { success: true });
   assert.deepEqual(calls, [
+    ["activity-selection", selection],
     ["start", start],
     ["answer", { letter: "B" }],
     ["submit", undefined],
@@ -522,6 +526,7 @@ test("production Study command dispatcher validates intents and invokes the regi
   ]);
   assert.equal(dispatcher.dispatch("start", { activityTypes: [], questionQuota: 0 }).reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("answer", {}).reason, "invalid_payload");
+  assert.equal(dispatcher.dispatch("activity-selection", { activityTypes: ["mcq", "mcq"] }).reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("not-a-command").reason, "unknown_command");
   assert.equal(dispatcher.dispatch("finish").reason, "handler_unavailable");
 });
@@ -583,6 +588,9 @@ test("whole-Test deadline survives restore and timeout leaves the exposed unansw
   assert.equal(state.testDeadlineAt, 11000);
   assert.equal(state.timedOutActivityId, null);
   const presented = markStudyActivityPresented(state, queue[0].activityId, 2000);
+  const earlyTimeout = finishStudySession(presented.state, 10000, "test-timeout");
+  assert.equal(earlyTimeout.success, false);
+  assert.equal(earlyTimeout.reason, "test_deadline_not_reached");
   const checkpoint = checkpointStudyActivity(presented.state, {
     activityId: queue[0].activityId,
     topicId: "topic-a",
