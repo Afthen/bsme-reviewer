@@ -406,6 +406,7 @@ try {
         questionId: session?.queue?.[session?.cursor]?.questionId ?? null,
         mcqCount: mcq?.sessionItems?.length ?? null,
         presentedActivityId: session?.presentedActivityId ?? null,
+        currentActivityId: session?.queue?.[session?.cursor]?.activityId ?? null,
         mcqTimer: document.getElementById("mcq-timer-pill")?.textContent || null,
         sessionTimer: document.querySelector("#study-session-bar .study-session-timer")?.textContent || null,
         mcqExamTimerSeconds: mcq?.examTimerSeconds ?? null
@@ -414,7 +415,7 @@ try {
     if (firstQuestion.queueLength !== 58 || firstQuestion.quota !== 58 ||
         firstQuestion.cursor !== 0 || firstQuestion.type !== "mcq" ||
         !firstQuestion.bankId || !firstQuestion.questionId ||
-        firstQuestion.mcqCount !== 1 || firstQuestion.presentedActivityId !== session?.queue?.[session?.cursor]?.activityId || firstQuestion.mcqTimer !== null ||
+        firstQuestion.mcqCount !== 1 || firstQuestion.presentedActivityId !== firstQuestion.currentActivityId || firstQuestion.mcqTimer !== null ||
         firstQuestion.mcqExamTimerSeconds !== 0 || !firstQuestion.sessionTimer) {
       throw new Error("Test session did not expose one identified MCQ question under the whole-session deadline: " + JSON.stringify(firstQuestion));
     }
