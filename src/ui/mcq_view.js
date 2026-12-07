@@ -59,7 +59,9 @@ let studyCompletionHandler = null;
 let resumeTimerOnUnpause = false;
 
 const mcqCommands = createStudyCommandDispatcher({
-  answer: payload => selectStudyOption(payload.letter),
+  answer: payload => mcqMode === "exam"
+    ? selectExamOption(payload.index ?? currentIndex, payload.letter)
+    : selectStudyOption(payload.letter),
   submit: () => submitExamSheet()
 });
 
@@ -630,7 +632,9 @@ function renderStudyView(stage) {
 }
 
 function selectStudyOption(letter) {
-  if (isPaused || answers[currentIndex] !== undefined || timedOutItems.has(currentIndex)) return;
+  if (isPaused || phase !== "active" || answers[currentIndex] !== undefined || timedOutItems.has(currentIndex)) {
+    return { success: false, reason: "question_not_answerable" };
+  }
   stopTimer();
   answers[currentIndex] = letter;
 
@@ -641,6 +645,23 @@ function selectStudyOption(letter) {
 
   const stage = document.getElementById("mcq-stage");
   if (stage) renderStudyView(stage);
+  return { success: true };
+}
+
+function selectExamOption(index, letter) {
+  if (isPaused || phase !== "active" || mcqMode !== "exam") {
+    return { success: false, reason: "exam_not_active" };
+  }
+  const item = sessionItems[index];
+  if (!item || typeof letter !== "string" || LETTERS.indexOf(letter) < 0 ||
+      LETTERS.indexOf(letter) >= item.options.length) {
+    return { success: false, reason: "invalid_answer" };
+  }
+  if (answers[index] === letter) delete answers[index];
+  else answers[index] = letter;
+  document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
+  document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
+  return { success: true };
 }
 
 function createExamViewContext() {
@@ -656,12 +677,7 @@ function createExamViewContext() {
     renderQuestionMedia,
     onToggleAnswer(index, letter) {
       if (isPaused) return;
-      if (answers[index] === letter) {
-        delete answers[index];
-      } else {
-        answers[index] = letter;
-        document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
-      }
+      dispatchMcqCommand("answer", { index, letter });
       // The view clears the prompt after observing that it was open.
     },
     onClearUnansweredPrompt() {
@@ -696,7 +712,9 @@ function renderExamView(stage) {
 
 
 function submitExamSheet() {
-  if (examSubmitted) return;
+  if (examSubmitted || phase !== "active" || mcqMode !== "exam") {
+    return { success: false, reason: "exam_not_submittable" };
+  }
   examSubmitted = true;
 
   sessionItems.forEach((item, idx) => {
@@ -707,6 +725,7 @@ function submitExamSheet() {
   document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
 
   finishSession();
+  return { success: true };
 }
 
 function finishSession() {
