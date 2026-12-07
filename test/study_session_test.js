@@ -764,7 +764,9 @@ test("pre-exposure preparation failures are bounded, persisted, and never consum
   assert.equal(restored.success, true);
   assert.equal(restored.state.preparationFailures[queue[0].activityId], STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT);
 
-  const presented = markStudyActivityPresented(restored.state, queue[0].activityId, 300);
+  const resumed = resumeStudySession(restored.state, 250);
+  assert.equal(resumed.success, true);
+  const presented = markStudyActivityPresented(resumed.state, queue[0].activityId, 300);
   assert.equal(presented.success, true);
   assert.deepEqual(presented.state.preparationFailures, {});
   assert.equal(validateStudySessionState(presented.state), true);
