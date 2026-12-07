@@ -775,7 +775,8 @@ try {
       await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
     }
     await closeStudySidebar(page);
-    await page.evaluate(() => localStorage.setItem("bsme.studySessionRounds.v1", "2"));
+    await page.locator("#view-study .study-launcher-goal-select").selectOption("2");
+    await page.waitForFunction(() => localStorage.getItem("bsme.studySessionRounds.v1") === "2");
     const available = await page.locator("#view-study .study-launcher-item").evaluateAll(
       items => items.map(item => item.dataset.activityType)
     );
