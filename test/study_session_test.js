@@ -373,6 +373,65 @@ test("all Study activity types preserve their in-progress checkpoint across refr
 });
 
 
+function independentQuotaOracle(lanes, quota) {
+  const counts = lanes.map(() => 0);
+  let total = 0;
+  while (total < quota) {
+    let progressed = false;
+    for (let index = 0; index < lanes.length && total < quota; index++) {
+      const capacity = lanes[index].capacity;
+      if (capacity !== null && counts[index] >= capacity) continue;
+      counts[index]++;
+      total++;
+      progressed = true;
+    }
+    if (!progressed) break;
+  }
+  return Object.fromEntries(lanes.map((lane, index) => [lane.id, counts[index]]));
+}
+
+test("mixed queue lane counts match an independent round-robin capacity oracle", () => {
+  const lanes = [
+    { id: "problem-a", capacity: null },
+    { id: "problem-b", capacity: null },
+    { id: "equation-a", capacity: null },
+    { id: "unit", capacity: null },
+    { id: "mcq-bank-a", capacity: 2 },
+    { id: "mcq-bank-b", capacity: 1 }
+  ];
+  const expected = independentQuotaOracle(lanes, 17);
+  const plan = createStudyPlan({
+    sessionId: "quota-independent-oracle",
+    topicIds: ["topic-a", "topic-b"],
+    mcqBankIds: ["bank-a", "bank-b"],
+    recipe: [
+      { type: "problem", topicId: "topic-a" },
+      { type: "problem", topicId: "topic-b" },
+      { type: "equation-selection", topicId: "topic-a" },
+      { type: "unit-conversion" },
+      { type: "mcq", bankId: "bank-a" },
+      { type: "mcq", bankId: "bank-b" }
+    ],
+    questionQuota: 17,
+    mcqQuestions: [
+      { bankId: "bank-a", questionId: "same" },
+      { bankId: "bank-a", questionId: "second" },
+      { bankId: "bank-b", questionId: "same" }
+    ]
+  });
+  const queue = materializeStudyQueue(plan);
+  const actual = {
+    "problem-a": queue.filter(item => item.type === "problem" && item.topicId === "topic-a").length,
+    "problem-b": queue.filter(item => item.type === "problem" && item.topicId === "topic-b").length,
+    "equation-a": queue.filter(item => item.type === "equation-selection" && item.topicId === "topic-a").length,
+    unit: queue.filter(item => item.type === "unit-conversion").length,
+    "mcq-bank-a": queue.filter(item => item.type === "mcq" && item.bankId === "bank-a").length,
+    "mcq-bank-b": queue.filter(item => item.type === "mcq" && item.bankId === "bank-b").length
+  };
+  assert.deepEqual(actual, expected);
+  assert.equal(queue.length, 17);
+});
+
 test("session question quota is allocated deterministically across activity lanes", () => {
   const plan = createStudyPlan({
     sessionId: "quota-mixed",
