@@ -102,12 +102,39 @@ test("launcher blocks missing topic or bank scope but redistributes an empty MCQ
   assert.equal(find(mcqOnly, "study-launcher-start").disabled, true);
 
   const missingTopics = new FakeElement();
-  renderStudyLauncherView(missingTopics, {
+  let topicFallback = null;
+  const topicView = renderStudyLauncherView(missingTopics, {
     mcqBankCount: 1,
     mcqQuestionCountMax: 20,
+    selectedActivityTypes: ["problem", "mcq"],
+    onStart: config => { topicFallback = config; }
+  });
+  assert.deepEqual(topicView.eligibleActivityTypes, ["mcq"]);
+  assert.equal(find(missingTopics, "study-launcher-start").disabled, false);
+  find(missingTopics, "study-launcher-start").click();
+  assert.deepEqual(topicFallback.activityTypes, ["mcq"]);
+
+  const missingBanks = new FakeElement();
+  let bankFallback = null;
+  const bankView = renderStudyLauncherView(missingBanks, {
+    topicCount: 2,
+    mcqBankCount: 0,
+    mcqQuestionCountMax: 0,
+    selectedActivityTypes: ["problem", "mcq"],
+    onStart: config => { bankFallback = config; }
+  });
+  assert.deepEqual(bankView.eligibleActivityTypes, ["problem"]);
+  find(missingBanks, "study-launcher-start").click();
+  assert.deepEqual(bankFallback.activityTypes, ["problem"]);
+
+  const noEligibleScope = new FakeElement();
+  renderStudyLauncherView(noEligibleScope, {
+    topicCount: 0,
+    mcqBankCount: 0,
+    mcqQuestionCountMax: 0,
     selectedActivityTypes: ["problem", "mcq"]
   });
-  assert.equal(find(missingTopics, "study-launcher-start").disabled, true);
+  assert.equal(find(noEligibleScope, "study-launcher-start").disabled, true);
 });
 
 test("empty selection keeps one disabled launch action and offers navigation to Study Modes", t => {
