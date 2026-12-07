@@ -436,6 +436,56 @@ test("mixed quota redistributes capacity after the selected MCQ pool is exhauste
   assert.equal(queue.filter(item => item.type === "problem").length, 4);
 });
 
+test("short linked recipes honor the exact session quota without discarding their available prefix", () => {
+  const recipe = [
+    { type: "mcq", blockSize: 5, sequenceGroup: "lesson" },
+    { type: "equation-selection", bundle: "scenario", bundleRole: "choose", sequenceGroup: "lesson" },
+    { type: "problem", bundle: "scenario", bundleRole: "apply", sequenceGroup: "lesson" }
+  ];
+  const oneQuestion = createStudyPlan({
+    sessionId: "quota-linked-one",
+    topicIds: ["topic-a"],
+    mcqBankIds: ["bank-a"],
+    recipe,
+    questionQuota: 1,
+    mcqQuestions: [{ bankId: "bank-a", questionId: "q1" }]
+  });
+  const oneQueue = materializeStudyQueue(oneQuestion);
+  assert.equal(oneQueue.length, 1);
+  assert.equal(oneQueue[0].type, "mcq");
+
+  const twoQuestions = createStudyPlan({
+    sessionId: "quota-linked-two",
+    topicIds: ["topic-a"],
+    mcqBankIds: ["bank-a"],
+    recipe,
+    questionQuota: 2,
+    mcqQuestions: [{ bankId: "bank-a", questionId: "q1" }]
+  });
+  const twoQueue = materializeStudyQueue(twoQuestions);
+  assert.equal(twoQueue.length, 2);
+  assert.deepEqual(twoQueue.map(item => item.type), ["mcq", "equation-selection"]);
+});
+
+test("empty MCQ inventory inside a linked recipe redistributes quota to its other activities", () => {
+  const plan = createStudyPlan({
+    sessionId: "quota-linked-empty-mcq",
+    topicIds: ["topic-a"],
+    mcqBankIds: ["bank-a"],
+    recipe: [
+      { type: "mcq", sequenceGroup: "lesson" },
+      { type: "equation-selection", bundle: "scenario", bundleRole: "choose", sequenceGroup: "lesson" },
+      { type: "problem", bundle: "scenario", bundleRole: "apply", sequenceGroup: "lesson" }
+    ],
+    questionQuota: 2,
+    mcqQuestions: []
+  });
+  const queue = materializeStudyQueue(plan);
+  assert.deepEqual(queue.map(item => item.type), ["equation-selection", "problem"]);
+  assert.equal(queue[0].bundleId, queue[1].bundleId);
+  assert.equal(validateStudySessionState(createStudySessionState(plan, queue)), true);
+});
+
 test("quota plans reject duplicate bank-scoped question identities and malformed time limits", () => {
   assert.throws(() => createStudyPlan({
     sessionId: "quota-duplicate", mcqBankIds: ["bank-a"], recipe: [{ type: "mcq" }],
