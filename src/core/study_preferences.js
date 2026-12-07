@@ -152,7 +152,12 @@ export function loadStudySessionSettings(storage) {
       const legacy = normalizeStudyMcqSettings(JSON.parse(legacyRaw));
       if (legacy) {
         const migrated = { questionCount: legacy.questionCount, testTimerSeconds: legacy.testTimerSeconds };
-        target?.setItem(STUDY_SESSION_SETTINGS_STORAGE_KEY, JSON.stringify(migrated));
+        try {
+          target?.setItem(STUDY_SESSION_SETTINGS_STORAGE_KEY, JSON.stringify(migrated));
+        } catch (_) {
+          // Keep the readable legacy value for this runtime even when migration
+          // cannot be persisted (for example, a full or read-only storage area).
+        }
         return migrated;
       }
     }
