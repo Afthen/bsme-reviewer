@@ -673,6 +673,8 @@ async function renderCurrentStudyActivity() {
       ? studyState.currentActivityState.mcq
       : null;
     if (savedSnapshot) {
+      // The snapshot proves this question was exposed before the interruption.
+      markCurrentStudyActivityPresented(activity.activityId);
       try {
         restoreMcqStudyActivity(activityBanks, savedSnapshot, onComplete);
       } catch (error) {
@@ -680,14 +682,14 @@ async function renderCurrentStudyActivity() {
           const checkpoint = checkpointStudyCommand(null);
           if (checkpoint.success) studyState = checkpoint.state;
           persistStudyState();
-          startMcqActivityForLauncher(activityBanks, activity, onComplete, savedSnapshot.mcqMode);
+          const started = startMcqActivityForLauncher(activityBanks, activity, onComplete, savedSnapshot.mcqMode);
+          if (started) markCurrentStudyActivityPresented(activity.activityId);
         });
       }
     } else {
-      startMcqActivityForLauncher(activityBanks, activity, onComplete);
-    }
-    if (studyState?.status === "active" && getCurrentStudyActivity(studyState)?.activityId === activity.activityId) {
-      markCurrentStudyActivityPresented(activity.activityId);
+      const started = startMcqActivityForLauncher(activityBanks, activity, onComplete);
+      if (started) markCurrentStudyActivityPresented(activity.activityId);
+      else renderStudyActivityError(new Error("The selected MCQ question could not be started. Retry the activity; the question slot has not been consumed."));
     }
     return;
   }
