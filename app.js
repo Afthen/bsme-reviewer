@@ -768,8 +768,7 @@ async function renderCurrentStudyActivityUnsafe() {
     const selectedBank = banks.find(bank => bank.id === activity.bankId);
     const selectedQuestion = selectedBank?.questions?.find(question => String(question.id) === activity.questionId);
     if (!selectedQuestion) {
-      renderStudyActivityError(new Error("The selected MCQ question is no longer available in its bank. Retry the activity or end the session; the question slot has not been consumed."));
-      return;
+      throw new Error("The selected MCQ question is no longer available in its bank.");
     }
     const activityBanks = [{ ...selectedBank, questions: [selectedQuestion] }];
     studyActivePanel = "view-mcq";
@@ -800,7 +799,7 @@ async function renderCurrentStudyActivityUnsafe() {
     } else {
       const started = startMcqActivityForLauncher(activityBanks, activity, onComplete);
       if (started) markCurrentStudyActivityPresented(activity.activityId);
-      else renderStudyActivityError(new Error("The selected MCQ question could not be started. Retry the activity; the question slot has not been consumed."));
+      else throw new Error("The selected MCQ question could not be started.");
     }
     return;
   }
@@ -810,8 +809,7 @@ async function renderCurrentStudyActivityUnsafe() {
       getCurrentStudyActivity(studyState)?.activityId !== activity.activityId) return;
   currentTopic = topics[0] || null;
   if (!currentTopic) {
-    renderStudyActivityError(new Error("The selected topic is no longer available. Retry the activity or end the session; the question slot has not been consumed."));
-    return;
+    throw new Error("The selected topic is no longer available.");
   }
   const hasMatchingCheckpoint = studyState.currentActivityState?.activityId === activity.activityId;
   const problemStorageKey = studyProblemSessionStorageKey(activity);
@@ -838,19 +836,11 @@ async function renderCurrentStudyActivityUnsafe() {
     }
   }
   if (requiresBundleSnapshot && !restoredProblem) {
-    renderStudyActivityError(new Error(
-      "The linked scenario for this Study bundle could not be restored. The exercise was not regenerated."
-    ));
-    return;
+    throw new Error("The linked scenario for this Study bundle could not be restored. The exercise was not regenerated.");
   }
-  try {
-    currentProblem = restoredProblem?.problem || generateProblem(currentTopic, masteryFor(currentTopic), {
-      generationProfile: studyState.plan.generationProfile
-    });
-  } catch (error) {
-    renderStudyActivityError(error);
-    return;
-  }
+  currentProblem = restoredProblem?.problem || generateProblem(currentTopic, masteryFor(currentTopic), {
+    generationProfile: studyState.plan.generationProfile
+  });
   if (!restoredProblem) {
     saveProblemSession(currentTopic.id, currentProblem, undefined, problemStorageKey);
   }
