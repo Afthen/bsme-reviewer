@@ -642,16 +642,19 @@ test("a generated question slot cannot be skipped or completed before it is pres
   const presented = markStudyActivityPresented(state, queue[0].activityId, 300);
   assert.equal(presented.success, true);
   assert.equal(presented.state.presentedActivityId, queue[0].activityId);
+  const partialState = { checkpoint: { step: 2, enteredValue: "12.5" } };
   const skipped = completeStudyActivity(presented.state, {
     activityId: queue[0].activityId,
     type: "problem",
-    status: "skipped"
+    status: "skipped",
+    partialState
   }, 400);
   assert.equal(skipped.success, true);
   assert.equal(skipped.state.status, "ended");
   assert.equal(skipped.state.cursor, 1);
   assert.equal(skipped.state.presentedActivityId, null);
   assert.equal(skipped.state.outcomes.length, 1);
+  assert.deepEqual(skipped.state.outcomes[0].partialState, partialState);
 });
 
 
