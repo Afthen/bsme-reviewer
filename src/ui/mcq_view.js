@@ -437,7 +437,7 @@ export function startNewMcqBatch(customItems = null) {
 function handleExamTimerExpire() {
   if (phase === "active" && mcqMode === "exam") {
     // A standalone Exam timeout remains owned by the MCQ engine.
-    mcqCommands.dispatch("submit", { reason: "timer" });
+    dispatchMcqCommand("submit", { reason: "timer" });
   }
 }
 
@@ -599,7 +599,7 @@ function renderStudyView(stage) {
     letters: LETTERS,
     getQuestionMastery,
     renderQuestionMedia,
-    onSelectOption: letter => mcqCommands.dispatch("answer", { letter }),
+    onSelectOption: letter => dispatchMcqCommand("answer", { letter }),
     onPrevious() {
       if (currentIndex <= 0 || isPaused) return;
       currentIndex--;
@@ -682,9 +682,9 @@ function renderExamView(stage) {
           ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
         return;
       }
-      mcqCommands.dispatch("submit", { reason: "manual" });
+      dispatchMcqCommand("submit", { reason: "manual" });
     },
-    onSubmit: () => mcqCommands.dispatch("submit", { reason: "manual" })
+    onSubmit: () => dispatchMcqCommand("submit", { reason: "manual" })
   });
 }
 
@@ -775,11 +775,11 @@ function handleKeyDown(e) {
   if (LETTERS.includes(k)) {
     const item = sessionItems[currentIndex];
     const idx = LETTERS.indexOf(k);
-    if (item && idx < item.options.length) mcqCommands.dispatch("answer", { letter: k });
+    if (item && idx < item.options.length) dispatchMcqCommand("answer", { letter: k });
   } else if (["1", "2", "3", "4"].includes(k)) {
     const letter = LETTERS[Number(k) - 1];
     const item = sessionItems[currentIndex];
-    if (item && Number(k) <= item.options.length) mcqCommands.dispatch("answer", { letter });
+    if (item && Number(k) <= item.options.length) dispatchMcqCommand("answer", { letter });
   } else if (e.key === "ArrowRight") {
     if (currentIndex < sessionItems.length - 1) {
       currentIndex++;
