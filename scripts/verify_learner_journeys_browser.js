@@ -56,7 +56,7 @@ async function runProductionStudyDispatcherJourney() {
       });
       return {
         selection: selection?.success,
-        mode,
+        mode: mode?.success,
         settings: settings?.success,
         start: start?.success,
         selected: start?.state?.plan?.selectedActivityTypes,
@@ -64,7 +64,7 @@ async function runProductionStudyDispatcherJourney() {
       };
     });
     assert.equal(dispatched.selection, true);
-    assert.equal(dispatched.mode, "study");
+    assert.equal(dispatched.mode, true);
     assert.equal(dispatched.settings, true);
     assert.equal(dispatched.start, true);
     assert.deepEqual(dispatched.selected, ["unit-conversion"]);
