@@ -250,7 +250,7 @@ try {
     await openStudySidebar(page);
     const actions = page.locator("#study-activity-selector .study-modes-actions button");
     await actions.filter({ hasText: "Clear" }).click();
-    for (const type of ["problem", "mcq", "equation-selection", "unit-conversion"]) {
+    for (const type of ["mcq", "problem", "equation-selection", "unit-conversion"]) {
       await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
     }
     await closeStudySidebar(page);
@@ -276,7 +276,7 @@ try {
         ?.getAttribute("aria-pressed")
     }));
     if (testState.launchMode !== "test" ||
-        testState.selected.join(",") !== "problem,mcq,equation-selection,unit-conversion" ||
+        testState.selected.join(",") !== "mcq,problem,equation-selection,unit-conversion" ||
         testState.visible.join(",") !== "problem,mcq" ||
         testState.pressed !== "true" || errors.length) {
       throw new Error(`${viewport.name}: Test filtering changed the selected activity set or exposed an unsupported row: ${JSON.stringify({ testState, errors })}`);
