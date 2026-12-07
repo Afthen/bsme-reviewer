@@ -318,7 +318,7 @@ function materializeQuestionQuotaQueue(plan) {
         let bundleId = null;
         if (entry.type === "problem" || entry.type === "equation-selection") {
           if (entry.bundle) {
-            bundleId = plan.sessionId + ":round:1:bundle:" + entry.bundle;
+            bundleId = plan.sessionId + ":quota-pass:" + (pass + 1) + ":bundle:" + entry.bundle;
             if (!bundleTopics.has(bundleId)) {
               bundleTopics.set(bundleId, plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)]);
             }
