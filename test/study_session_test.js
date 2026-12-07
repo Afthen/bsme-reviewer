@@ -432,6 +432,28 @@ test("mixed queue lane counts match an independent round-robin capacity oracle",
   assert.equal(queue.length, 17);
 });
 
+test("immutable plans snapshot selected modes separately from eligible recipe modes", () => {
+  const plan = createStudyPlan({
+    sessionId: "quota-selected-eligible",
+    topicIds: ["topic-a"],
+    mcqBankIds: ["bank-empty", "bank-live"],
+    recipe: [
+      { type: "problem", topicId: "topic-a" },
+      { type: "mcq", bankId: "bank-live" }
+    ],
+    questionQuota: 4,
+    selectedActivityTypes: ["problem", "mcq", "equation-selection", "unit-conversion"],
+    eligibleActivityTypes: ["problem", "mcq"],
+    mcqQuestions: [{ bankId: "bank-live", questionId: "q1" }]
+  });
+  assert.deepEqual(plan.selectedActivityTypes, ["problem", "mcq", "equation-selection", "unit-conversion"]);
+  assert.deepEqual(plan.eligibleActivityTypes, ["problem", "mcq"]);
+  assert.deepEqual(plan.scope.mcqBankIds, ["bank-empty", "bank-live"]);
+  assert.equal(validateStudyPlan(plan), true);
+  assert.equal(validateStudyPlan({ ...plan, eligibleActivityTypes: ["unit-conversion"] }), false);
+  assert.equal(validateStudyPlan({ ...plan, selectedActivityTypes: ["problem"] }), false);
+});
+
 test("session question quota is allocated deterministically across activity lanes", () => {
   const plan = createStudyPlan({
     sessionId: "quota-mixed",
