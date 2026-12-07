@@ -433,6 +433,7 @@ describe("CI changed-path existence semantics", () => {
     const workflow = fs.readFileSync(path.resolve(".github/workflows/tests.yml"), "utf8");
     assert.ok(workflow.includes("git diff --name-only -z"));
     assert.ok(workflow.includes("node scripts/filter_existing_changed_paths.js"));
+    assert.ok(workflow.includes('done < "$changed_paths_file"'));
     assert.ok(workflow.includes("while IFS= read -r -d '' file"));
   });
 });
