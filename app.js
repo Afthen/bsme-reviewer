@@ -25,6 +25,7 @@ import { initSidebarView, openSidebar } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState, createStudySeededRandom,
+  markStudyActivityPresented,
   getCurrentStudyActivity, completeStudyActivity, finishStudySession,
   checkpointStudyActivity, loadStudySession, resumeStudySession, saveStudySession
 } from "./src/core/study_session.js";
@@ -305,7 +306,7 @@ function renderStudySessionBar() {
     : "Session complete";
   left.textContent = current
     ? `Question ${studyState.cursor + 1} / ${studyState.queue.length} · ${label}`
-    : `Presented ${studyState.outcomes.length + (studyState.timedOutActivityId ? 1 : 0)} of ${studyState.queue.length} questions`;
+    : `Presented ${studyState.outcomes.length + (studyState.presentedActivityId ? 1 : 0)} of ${studyState.queue.length} questions`;
   bar.appendChild(left);
   if (studyState.testDeadlineAt) {
     const timer = document.createElement("span");
@@ -320,6 +321,7 @@ function renderStudySessionBar() {
     skip.type = "button";
     skip.className = "btn";
     skip.textContent = "Skip";
+    skip.disabled = studyState.presentedActivityId !== current.activityId;
     skip.addEventListener("click", () => studyCommands.dispatch("skip"));
     const end = document.createElement("button");
     end.type = "button";
@@ -360,6 +362,15 @@ function persistStudyState() {
 
 function checkpointStudyCommand(snapshot) {
   return studyCommands.dispatch("checkpoint", { snapshot });
+}
+
+function markCurrentStudyActivityPresented(activityId) {
+  const transition = markStudyActivityPresented(studyState, activityId);
+  if (!transition.success) return false;
+  studyState = transition.state;
+  persistStudyState();
+  renderStudySessionBar();
+  return true;
 }
 
 function formatStudySessionTime(seconds) {
@@ -521,7 +532,7 @@ function renderStudySummary() {
   const heading = document.createElement("h1");
   heading.textContent = "Study session complete";
   const summary = document.createElement("p");
-  const presented = studyState.outcomes.length + (studyState.timedOutActivityId ? 1 : 0);
+  const presented = studyState.outcomes.length + (studyState.presentedActivityId ? 1 : 0);
   summary.textContent = studyState.endReason === "test-timeout"
     ? `Time expired · ${completed} completed · ${skipped} skipped · ${presented} of ${studyState.queue.length} questions presented. Unanswered work was not graded as incorrect.`
     : `${completed} questions completed · ${skipped} skipped · ${presented} of ${studyState.queue.length} presented`;
@@ -634,6 +645,7 @@ async function renderCurrentStudyActivity() {
     });
     studyActivePanel = "view-study";
     setActivePanel("view-study");
+    markCurrentStudyActivityPresented(activity.activityId);
     return;
   }
 
@@ -641,10 +653,12 @@ async function renderCurrentStudyActivity() {
     const banks = (await getSelectedMcqSets(studyState.plan.scope.mcqBankIds)).filter(bank =>
       bank && Array.isArray(bank.questions) && bank.questions.length > 0
     );
+    if (!studyState || studyState.status !== "active" ||
+        getCurrentStudyActivity(studyState)?.activityId !== activity.activityId) return;
     const selectedBank = banks.find(bank => bank.id === activity.bankId);
     const selectedQuestion = selectedBank?.questions?.find(question => String(question.id) === activity.questionId);
     if (!selectedQuestion) {
-      studyCommands.dispatch("complete", { status: "skipped", details: { reason: "selected-mcq-question-unavailable" } });
+      renderStudyActivityError(new Error("The selected MCQ question is no longer available in its bank. Retry the activity or end the session; the question slot has not been consumed."));
       return;
     }
     const activityBanks = [{ ...selectedBank, questions: [selectedQuestion] }];
@@ -672,13 +686,18 @@ async function renderCurrentStudyActivity() {
     } else {
       startMcqActivityForLauncher(activityBanks, activity, onComplete);
     }
+    if (studyState?.status === "active" && getCurrentStudyActivity(studyState)?.activityId === activity.activityId) {
+      markCurrentStudyActivityPresented(activity.activityId);
+    }
     return;
   }
 
   const topics = await loadTopics([activity.topicId]);
+  if (!studyState || studyState.status !== "active" ||
+      getCurrentStudyActivity(studyState)?.activityId !== activity.activityId) return;
   currentTopic = topics[0] || null;
   if (!currentTopic) {
-    studyCommands.dispatch("complete", { status: "skipped", details: { reason: "missing-topic" } });
+    renderStudyActivityError(new Error("The selected topic is no longer available. Retry the activity or end the session; the question slot has not been consumed."));
     return;
   }
   const hasMatchingCheckpoint = studyState.currentActivityState?.activityId === activity.activityId;
@@ -738,6 +757,7 @@ async function renderCurrentStudyActivity() {
     setActivePanel("view-problem");
     renderCurrentProblem();
     updateProblemContinueButton();
+    markCurrentStudyActivityPresented(activity.activityId);
     return;
   }
 
@@ -775,6 +795,7 @@ async function renderCurrentStudyActivity() {
   });
   studyActivePanel = "view-study";
   setActivePanel("view-study");
+  markCurrentStudyActivityPresented(activity.activityId);
 }
 
 async function getMcqSetById(id) {
