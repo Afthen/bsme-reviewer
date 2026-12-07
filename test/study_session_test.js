@@ -641,3 +641,21 @@ test("a generated question slot cannot be skipped or completed before it is pres
   assert.equal(skipped.state.presentedActivityId, null);
   assert.equal(skipped.state.outcomes.length, 1);
 });
+
+
+test("repeated quota passes produce distinct linked-bundle identities", () => {
+  const plan = createStudyPlan({
+    sessionId: "quota-bundle-passes",
+    topicIds: ["topic-a"],
+    recipe: [
+      { type: "equation-selection", topicId: "topic-a", bundle: "pair-a", bundleRole: "choose" },
+      { type: "problem", topicId: "topic-a", bundle: "pair-a", bundleRole: "apply" }
+    ],
+    questionQuota: 4
+  });
+  const queue = materializeStudyQueue(plan);
+  assert.equal(queue.length, 4);
+  assert.notEqual(queue[0].bundleId, queue[2].bundleId);
+  assert.equal(queue[0].bundleId, queue[1].bundleId);
+  assert.equal(queue[2].bundleId, queue[3].bundleId);
+});
