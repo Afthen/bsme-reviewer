@@ -418,7 +418,9 @@ test("MCQ-only quota caps to unique bank-scoped question references", () => {
     ]
   });
   const queue = materializeStudyQueue(plan);
-  assert.equal(queue.length, 2);
+  assert.equal(plan.questionQuota, 10);
+  assert.equal(plan.realizableQuestionQuota, 2);
+  assert.equal(queue.length, plan.realizableQuestionQuota);
   assert.deepEqual(queue.map(item => item.bankId), ["bank-a", "bank-b"]);
 });
 
@@ -432,6 +434,7 @@ test("mixed quota redistributes capacity after the selected MCQ pool is exhauste
     mcqQuestions: [{ bankId: "bank-a", questionId: "only-question" }]
   });
   const queue = materializeStudyQueue(plan);
+  assert.equal(plan.realizableQuestionQuota, 5);
   assert.equal(queue.length, 5);
   assert.equal(queue.filter(item => item.type === "mcq").length, 1);
   assert.equal(queue.filter(item => item.type === "problem").length, 4);
