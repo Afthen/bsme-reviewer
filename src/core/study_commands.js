@@ -1,12 +1,23 @@
+import { STUDY_ACTIVITY_TYPES } from "./study_session.js";
+
 export const STUDY_COMMANDS = Object.freeze([
   "activity-selection", "launch-mode", "settings", "start", "answer", "submit", "checkpoint",
   "complete", "skip", "finish", "restore", "timeout"
 ]);
 
+function isRecord(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function validActivityTypes(value, { allowEmpty = false } = {}) {
+  return Array.isArray(value) && (allowEmpty || value.length > 0) &&
+    value.every(type => STUDY_ACTIVITY_TYPES.includes(type)) &&
+    new Set(value).size === value.length;
+}
+
 function validPayload(command, payload) {
-  if (command === "activity-selection") return payload && Array.isArray(payload.activityTypes) &&
-    payload.activityTypes.every(type => typeof type === "string" && type.trim()) &&
-    new Set(payload.activityTypes).size === payload.activityTypes.length;
+  if (command === "activity-selection") return isRecord(payload) &&
+    validActivityTypes(payload.activityTypes, { allowEmpty: true });
   if (command === "launch-mode") return payload && ["study", "test"].includes(payload.mode);
   if (command === "settings") return payload && typeof payload === "object" &&
     Object.keys(payload).length > 0 &&
@@ -14,16 +25,16 @@ function validPayload(command, payload) {
       (key === "questionCount" && Number.isSafeInteger(value) && value >= 1 && value <= 10000) ||
       (key === "testTimerSeconds" && Number.isSafeInteger(value) && value >= 0 && value <= 359999)
     );
-  if (command === "start") return payload && Array.isArray(payload.activityTypes) &&
-    payload.activityTypes.length > 0 && Number.isSafeInteger(payload.questionQuota) &&
+  if (command === "start") return isRecord(payload) &&
+    validActivityTypes(payload.activityTypes) && Number.isSafeInteger(payload.questionQuota) &&
     payload.questionQuota >= 1 && payload.questionQuota <= 10000;
   if (command === "answer") return payload && typeof payload.letter === "string" && payload.letter.length > 0;
   if (command === "submit") return payload === undefined || payload === null ||
     (typeof payload === "object" && !Array.isArray(payload));
-  if (command === "checkpoint") return payload && typeof payload === "object" &&
-    (payload.snapshot === null || (payload.snapshot && typeof payload.snapshot === "object"));
+  if (command === "checkpoint") return isRecord(payload) &&
+    (payload.snapshot === null || isRecord(payload.snapshot));
   if (command === "complete") return payload && ["completed", "skipped", "abandoned"].includes(payload.status) &&
-    (payload.details === undefined || (payload.details && typeof payload.details === "object"));
+    (payload.details === undefined || isRecord(payload.details));
   return payload === undefined || payload === null;
 }
 
