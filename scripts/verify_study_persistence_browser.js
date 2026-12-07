@@ -387,12 +387,15 @@ try {
       throw new Error("Session-level settings or independent activity preferences did not restore: " + JSON.stringify(restoredSettings));
     }
 
-    await openStudySidebar(page);
-    const selectorActions = page.locator("#study-activity-selector .study-modes-actions button");
-    await selectorActions.filter({ hasText: "Clear" }).click();
-    await page.locator('#study-activity-selector [data-activity-type="mcq"]').click();
-    await closeStudySidebar(page);
+    const selectedBeforeTest = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]")
+    );
+    if (selectedBeforeTest.join(",") !== "problem,mcq,equation-selection,unit-conversion") {
+      throw new Error("The Test fixture must retain all four selected modes before eligibility filtering: " + JSON.stringify(selectedBeforeTest));
+    }
     await page.locator("#view-study .study-launcher-start").click();
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
     await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
     const firstQuestion = await page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
@@ -419,7 +422,7 @@ try {
         firstQuestion.selectedActivityTypes?.join(",") !== "problem,mcq,equation-selection,unit-conversion" ||
         firstQuestion.eligibleActivityTypes?.join(",") !== "problem,mcq" ||
         firstQuestion.selectedBankScope?.includes(mcqBankId) !== true ||
-        firstQuestion.cursor !== 0 || firstQuestion.type !== "mcq" ||
+        firstQuestion.cursor !== 1 || firstQuestion.type !== "mcq" ||
         !firstQuestion.bankId || !firstQuestion.questionId ||
         firstQuestion.mcqCount !== 1 || firstQuestion.presentedActivityId !== firstQuestion.currentActivityId || firstQuestion.mcqTimer !== null ||
         firstQuestion.mcqExamTimerSeconds !== 0 || !firstQuestion.sessionTimer) {
@@ -443,8 +446,8 @@ try {
       };
     });
     if (timedOut.status !== "ended" || timedOut.reason !== "test-timeout" ||
-        timedOut.cursor !== 0 || timedOut.outcomes !== 0 ||
-        timedOut.timedOutActivityId === null || timedOut.mcqSubmitted !== false ||
+        timedOut.cursor !== 1 || timedOut.outcomes !== 1 ||
+        timedOut.timedOutActivityId !== firstQuestion.currentActivityId || timedOut.mcqSubmitted !== false ||
         !timedOut.summary.includes("Unanswered work was not graded as incorrect") || errors.length) {
       throw new Error("Whole-session Test timeout incorrectly graded or advanced unanswered MCQ work: " + JSON.stringify({ timedOut, errors }));
     }
