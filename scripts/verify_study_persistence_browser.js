@@ -786,7 +786,7 @@ try {
       throw new Error("Study launcher must expose exactly one primary launch action.");
     }
     await page.locator("#view-study .study-launcher-start").click();
-    await page.locator("#view-study .equation-selection-choice").first().waitFor({ state: "visible", timeout: 60000 });
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
 
     const queueSnapshot = () => page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
@@ -812,21 +812,36 @@ try {
     });
 
     const before = await queueSnapshot();
-    const expectedCycle = ["equation-selection", "problem", "mcq"];
+    const expectedCycle = ["problem", "mcq", "equation-selection"];
     if (before.rounds !== 2 || before.queue.length !== expectedCycle.length * 2 ||
         before.queue.slice(0, 3).map(item => item.type).join(",") !== expectedCycle.join(",") ||
         before.queue.slice(3, 6).map(item => item.type).join(",") !== expectedCycle.join(",") ||
         before.queue[0].bundleId !== null ||
-        before.selectedModes.join(",") !== expectedCycle.join(",")) {
-      throw new Error("Session did not freeze the selected mode order and two-cycle goal: " + JSON.stringify(before));
+        !expectedCycle.every(type => before.selectedModes.includes(type))) {
+      throw new Error("Session did not freeze the selected modes in canonical order and two-cycle goal: " + JSON.stringify(before));
     }
 
     await resumeAfterRefresh(page);
-    await page.locator("#view-study .equation-selection-choice").first().waitFor({ state: "visible", timeout: 60000 });
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     const afterResume = await queueSnapshot();
     if (JSON.stringify(afterResume.queue) !== JSON.stringify(before.queue) ||
         afterResume.selectedModes.join(",") !== before.selectedModes.join(",") || errors.length) {
       throw new Error("Mixed-mode queue or selected scope changed on refresh: " + JSON.stringify({ before, afterResume, errors }));
+    }
+
+    await page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click();
+    await page.locator("#mcq-stage .mcq-instant-card").waitFor({ state: "visible", timeout: 60000 });
+    const afterMcq = await queueSnapshot();
+    if (afterMcq.cursor !== 1 || afterMcq.queue[afterMcq.cursor]?.type !== "mcq" ||
+        afterMcq.queue[afterMcq.cursor]?.bankId !== null) {
+      throw new Error("Skipping Problem Generation did not advance to the pooled MCQ activity: " + JSON.stringify(afterMcq));
+    }
+
+    await page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click();
+    await page.locator("#view-study .equation-selection-choice").first().waitFor({ state: "visible", timeout: 60000 });
+    const afterEquation = await queueSnapshot();
+    if (afterEquation.cursor !== 2 || afterEquation.queue[afterEquation.cursor]?.type !== "equation-selection") {
+      throw new Error("Skipping MCQ did not advance to Equation Identification: " + JSON.stringify(afterEquation));
     }
 
     const firstStep = await page.evaluate(() => {
@@ -849,27 +864,20 @@ try {
     );
     const afterStepRefresh = await queueSnapshot();
     if (afterStepRefresh.queue.length !== 6 ||
-        afterStepRefresh.currentActivityId !== afterStepRefresh.queue[0].activityId ||
+        afterStepRefresh.currentActivityId !== afterStepRefresh.queue[2].activityId ||
         afterStepRefresh.selectedEquationIds?.length !== 1 ||
-        afterStepRefresh.selectedModes.join(",") !== expectedCycle.join(",") || errors.length) {
+        !expectedCycle.every(type => afterStepRefresh.selectedModes.includes(type)) || errors.length) {
       throw new Error("Equation checkpoint did not survive within the mixed session: " + JSON.stringify({ afterStepRefresh, errors }));
     }
 
     await page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click();
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
-    const afterProblem = await queueSnapshot();
-    if (afterProblem.cursor !== 1 || afterProblem.queue[afterProblem.cursor]?.type !== "problem" ||
-        afterProblem.problemSnapshotKeys.length < 2) {
-      throw new Error("Skipping equation identification did not advance to Problem Generation with an independent problem snapshot: " + JSON.stringify(afterProblem));
+    const nextRound = await queueSnapshot();
+    if (nextRound.cursor !== 3 || nextRound.queue[nextRound.cursor]?.type !== "problem" ||
+        nextRound.queue[nextRound.cursor]?.round !== 2 || nextRound.problemSnapshotKeys.length < 2) {
+      throw new Error("The session did not start its second cycle with an independent problem snapshot: " + JSON.stringify(nextRound));
     }
-    await page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click();
-    await page.locator("#mcq-stage .mcq-instant-card").waitFor({ state: "visible", timeout: 60000 });
-    const afterMcq = await queueSnapshot();
-    if (afterMcq.cursor !== 2 || afterMcq.queue[afterMcq.cursor]?.type !== "mcq" ||
-        afterMcq.queue[afterMcq.cursor]?.bankId !== null || errors.length) {
-      throw new Error("The mixed session did not advance from problem generation to MCQ review: " + JSON.stringify({ afterMcq, errors }));
-    }
-    console.log(JSON.stringify({ check: "mixed-mode-session-cycle-and-refresh", queue: afterMcq.queue, selectedModes: afterMcq.selectedModes }));
+    console.log(JSON.stringify({ check: "mixed-mode-session-cycle-and-refresh", queue: nextRound.queue, selectedModes: nextRound.selectedModes }));
     await context.close();
   }
   // Unit conversion: preserve the learner's typed value and attempt state.
