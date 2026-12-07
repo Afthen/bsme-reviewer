@@ -337,7 +337,7 @@ try {
     await openStudySidebar(page);
     const actions = page.locator("#study-activity-selector .study-modes-actions button");
     await actions.filter({ hasText: "Clear" }).click();
-    for (const type of ["mcq", "problem", "equation-selection", "unit-conversion"]) {
+    for (const type of ["problem", "mcq", "equation-selection", "unit-conversion"]) {
       await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
     }
     await closeStudySidebar(page);
@@ -379,7 +379,7 @@ try {
       timerLabel: document.querySelector("#view-study .study-launcher-timer-setting .study-launcher-setting-label")?.textContent
     }));
     if (restoredSettings.mode !== "test" ||
-        restoredSettings.activityTypes.join(",") !== "mcq,problem,equation-selection,unit-conversion" ||
+        restoredSettings.activityTypes.join(",") !== "problem,mcq,equation-selection,unit-conversion" ||
         restoredSettings.settings?.questionCount !== 58 ||
         restoredSettings.settings?.testTimerSeconds !== 10 ||
         restoredSettings.questionMax !== "10000" ||
@@ -390,7 +390,7 @@ try {
     const selectedBeforeTest = await page.evaluate(() =>
       JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]")
     );
-    if (selectedBeforeTest.join(",") !== "mcq,problem,equation-selection,unit-conversion") {
+    if (selectedBeforeTest.join(",") !== "problem,mcq,equation-selection,unit-conversion") {
       throw new Error("The Test fixture must retain all four selected modes before eligibility filtering: " + JSON.stringify(selectedBeforeTest));
     }
     await page.locator("#view-study .study-launcher-start").click();
