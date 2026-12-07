@@ -8,6 +8,11 @@ import {
   STUDY_LAUNCH_MODE_STORAGE_KEY,
   STUDY_MCQ_SETTINGS_STORAGE_KEY,
   DEFAULT_STUDY_MCQ_SETTINGS,
+  STUDY_SESSION_ROUNDS_STORAGE_KEY,
+  DEFAULT_STUDY_SESSION_ROUNDS,
+  loadStudySessionRounds,
+  saveStudySessionRounds,
+  normalizeStudySessionRounds,
   loadStudyActivityTypes,
   saveStudyActivityTypes,
   loadAppMode,
@@ -128,4 +133,18 @@ test("Study launcher preferences fail safely when browser storage is unavailable
   assert.equal(saveStudyLaunchMode("test", failingStorage).success, false);
   assert.equal(saveStudyMcqSettings(DEFAULT_STUDY_MCQ_SETTINGS, failingStorage).success, false);
   assert.equal(saveStudyMcqSettings(DEFAULT_STUDY_MCQ_SETTINGS, null).reason, "storage_unavailable");
+});
+
+
+test("Study session cycle goal persists independently with bounded safe defaults", () => {
+  const storage = createStorage();
+  assert.equal(loadStudySessionRounds(storage), DEFAULT_STUDY_SESSION_ROUNDS);
+  assert.equal(saveStudySessionRounds(3, storage).success, true);
+  assert.equal(storage.getItem(STUDY_SESSION_ROUNDS_STORAGE_KEY), "3");
+  assert.equal(loadStudySessionRounds(storage), 3);
+  assert.equal(normalizeStudySessionRounds(0), null);
+  assert.equal(normalizeStudySessionRounds(6), null);
+  assert.equal(saveStudySessionRounds(6, storage).reason, "invalid_session_rounds");
+  storage.setItem(STUDY_SESSION_ROUNDS_STORAGE_KEY, "{broken");
+  assert.equal(loadStudySessionRounds(storage), DEFAULT_STUDY_SESSION_ROUNDS);
 });

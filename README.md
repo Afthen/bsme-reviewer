@@ -6,7 +6,7 @@ The project has two independent learning engines coordinated by a unified Study 
 
 - **Generated Problems** — multi-step engineering problems built from topic equation inventories, shared algebra and unit engines, and independent numerical ground truth.
 - **Multiple-Choice Review** — repository question banks with separate study and exam workflows. Previously imported local banks remain available to existing users, but new bank uploads are no longer exposed in the student interface.
-- **Study activities** — independently multi-selectable modes with direct launch actions. Each activity retains its own engine, progress state, scoring, and mastery ledger.
+- **Study activities** — independently multi-selectable modes orchestrated by one continuous session queue. Each cycle covers the selected topic scope for topic-based modes, pools the selected MCQ banks into one MCQ activity, and includes each selected mode without merging its engine, scoring, or mastery ledger.
 
 The application uses native browser ES modules. It is a local browser application; generated-problem progress is stored in `localStorage`. Previously imported MCQ banks remain on-device in `IndexedDB` for existing users; the student interface no longer offers bank uploads.
 
@@ -48,8 +48,8 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Keep generated-problem ground truth independent of the solver.
 - Keep engineering diagrams derived from validated spatial models; SVG is a rendering output, never the physical source of truth.
 - Preserve planar proportions and topology; reject underdetermined or contradictory geometry rather than inventing plausible-looking coordinates.
-- Keep MCQ question-bank mastery and unit-conversion mastery separate from generated-problem formula mastery.
-- Keep internal activity-progress orchestration thin; visible Study Modes are immediate multi-select controls with direct per-activity launch actions, not a session builder.
+- Keep MCQ question-bank mastery and unit-conversion mastery separate from generated-problem formula mastery. Project every bank's denominator and ledger evidence independently of current selection; an unattempted populated bank is "Not assessed", not observed 0% mastery, and checkbox selection never changes the low-to-high mastery order.
+- Keep internal activity-progress orchestration thin; visible Study Modes remain independent multi-select controls, while one bottom-of-launcher CTA creates a finite session over all selected modes and curriculum scope. The queue is orchestration only and never merges the engines or evidence ledgers.
 - Keep the Study/Test launch preference separate from selected Study activity types and Curriculum scope. Test presentation filters to selected Problem Generation and MCQ Review without clearing hidden activity selections.
 - Keep launcher MCQ question count and Study per-question / Test total-timer preferences independently persisted; zero means the timer is disabled.
 - Keep Study Modes selection independent from curriculum content selection; persist each state under its own owner. One typed curriculum projection displays generated-problem topic leaves and MCQ-bank leaves together, while their registries, IDs, and mastery ledgers remain separate. Modes are independent and can be selected together in user-defined order.

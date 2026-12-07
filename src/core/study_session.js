@@ -77,8 +77,18 @@ function normalizeRecipe(recipe) {
     if (entry.bundle && !["problem", "equation-selection"].includes(entry.type)) {
       throw new TypeError("Only problem and equation-selection activities can share a scenario bundle.");
     }
+    const topicId = typeof entry.topicId === "string" && entry.topicId.trim()
+      ? entry.topicId.trim()
+      : null;
+    if (entry.topicId !== undefined && entry.topicId !== null && !topicId) {
+      throw new TypeError("Recipe topicId must be a non-empty string when supplied.");
+    }
+    if (topicId && !["problem", "equation-selection"].includes(entry.type)) {
+      throw new TypeError("Only problem and equation-selection activities may pin a topicId.");
+    }
     return {
       type: entry.type,
+      ...(topicId ? { topicId } : {}),
       blockSize: entry.type === "mcq"
         ? Math.max(1, Math.trunc(Number(entry.blockSize) || 5))
         : null,
@@ -119,6 +129,9 @@ function isNormalizedRecipe(recipe) {
 
   for (const [index, entry] of recipe.entries()) {
     if (!entry || !STUDY_ACTIVITY_TYPES.includes(entry.type)) return false;
+    if (entry.topicId !== undefined &&
+        (typeof entry.topicId !== "string" || !entry.topicId.trim() ||
+          !["problem", "equation-selection"].includes(entry.type))) return false;
     if (entry.type === "mcq") {
       if (!Number.isSafeInteger(entry.blockSize) || entry.blockSize < 1 || entry.bundle !== null) return false;
     } else if (entry.blockSize !== null) {
@@ -171,6 +184,9 @@ export function createStudyPlan({
   }
 
   const normalizedRecipe = normalizeRecipe(recipe);
+  if (normalizedRecipe.some(entry => entry.topicId && !topicIds.includes(entry.topicId))) {
+    throw new TypeError("A recipe topicId must belong to the selected topic scope.");
+  }
   if (normalizedRecipe.some(entry => ["problem", "equation-selection"].includes(entry.type)) && topicIds.length === 0) {
     throw new TypeError("Problem and equation-selection activities require at least one selected topic.");
   }
@@ -224,6 +240,7 @@ export function validateStudyPlan(plan) {
     typeof plan.sessionId === "string" && plan.sessionId.trim().length > 0 &&
     plan.scope && isIdList(plan.scope.topicIds) && isIdList(plan.scope.mcqBankIds) &&
     isNormalizedRecipe(plan.recipe) &&
+    plan.recipe.every(entry => !entry.topicId || plan.scope.topicIds.includes(entry.topicId)) &&
     (plan.recipe.every(entry => !["problem", "equation-selection"].includes(entry.type)) || plan.scope.topicIds.length > 0) &&
     (plan.recipe.every(entry => entry.type !== "mcq") || plan.scope.mcqBankIds.length > 0) &&
     Number.isSafeInteger(plan.rounds) && plan.rounds > 0 &&
@@ -265,10 +282,11 @@ export function materializeStudyQueue(plan, { masteryScores = {} } = {}) {
           }
           topicId = bundleTopics.get(bundleId);
         } else {
-          topicId = plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
+          topicId = entry.topicId || plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
         }
       } else if (entry.type === "mcq") {
-        bankId = plan.scope.mcqBankIds[Math.floor(random() * plan.scope.mcqBankIds.length)];
+        // MCQ is one pooled activity over the complete selected bank scope.
+        bankId = null;
       }
 
       group.items.push({
@@ -464,9 +482,11 @@ function validateMaterializedQueue(plan, queue) {
     if (recipeSlots.has(slot)) return false;
 
     if (item.type === "mcq") {
-      if (!plan.scope.mcqBankIds.includes(item.bankId) || item.topicId !== null) return false;
+      if ((item.bankId !== null && !plan.scope.mcqBankIds.includes(item.bankId)) ||
+          item.topicId !== null) return false;
     } else if (item.type === "problem" || item.type === "equation-selection") {
-      if (!plan.scope.topicIds.includes(item.topicId) || item.bankId !== null) return false;
+      if (!plan.scope.topicIds.includes(item.topicId) || item.bankId !== null ||
+          (recipeEntry.topicId && item.topicId !== recipeEntry.topicId)) return false;
     } else if (item.type === "unit-conversion") {
       if (item.topicId !== null || item.bankId !== null) return false;
     }

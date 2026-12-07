@@ -615,10 +615,6 @@
   min-height: 2.15rem;
 }
 
-.study-launcher-actions .study-launcher-start {
-  min-height: 2.4rem;
-}
-
 @media (max-width: 600px) {
   .study-launcher-mode-section {
     align-items: flex-start;
@@ -647,9 +643,5 @@
 
   .study-launcher-setting {
     flex: 1 1 7rem;
-  }
-
-  .study-launcher-actions .study-launcher-start {
-    width: 100%;
   }
 }

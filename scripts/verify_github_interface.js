@@ -100,8 +100,22 @@ async function assertPlatformStyles(page, viewport, label, errors) {
     const modeChoices = [...document.querySelectorAll("#study-activity-selector .study-mode-choice")];
     const selectedChoices = modeChoices.filter(choice => choice.getAttribute("aria-checked") === "true");
     const selectedChoice = selectedChoices[0];
-    const themeIcon = themeButton?.querySelector(".octicon");
     const selectedCheck = selectedChoice?.querySelector(".study-mode-choice-check-icon");
+    const navIconMetrics = [...document.querySelectorAll(".primer-navlist-icon")].map(slot => {
+      const slotStyle = getComputedStyle(slot);
+      const icon = slot.querySelector(".octicon");
+      const iconStyle = icon ? getComputedStyle(icon) : null;
+      return {
+        hasIcon: Boolean(icon),
+        display: slotStyle.display,
+        alignItems: slotStyle.alignItems,
+        justifyContent: slotStyle.justifyContent,
+        width: slotStyle.width,
+        height: slotStyle.height,
+        iconWidth: iconStyle?.width ?? "",
+        iconHeight: iconStyle?.height ?? ""
+      };
+    });
     const navList = document.querySelector(".primer-navlist");
     const breadcrumbs = document.querySelector(".primer-breadcrumbs");
     const tree = document.querySelector("#weight-bars-el [role='tree']");
@@ -122,9 +136,8 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       headerMaterial: header.backdropFilter || header.webkitBackdropFilter,
       cardRadius: card ? getComputedStyle(card).borderRadius : null,
       buttonRadius: primaryButton ? getComputedStyle(primaryButton).borderRadius : null,
-      themeToggleIconClass: themeIcon?.getAttribute("class") || null,
-      themeToggleIconWidth: themeIcon ? getComputedStyle(themeIcon).width : null,
-      themeToggleIconHeight: themeIcon ? getComputedStyle(themeIcon).height : null,
+      themeTogglePresent: Boolean(themeButton),
+      navIconMetrics,
       modeChoiceCount: modeChoices.length,
       modeGroupDisplay: modeGroup ? getComputedStyle(modeGroup).display : null,
       modeGroupDirection: modeGroup ? getComputedStyle(modeGroup).flexDirection : null,
@@ -172,10 +185,15 @@ async function assertPlatformStyles(page, viewport, label, errors) {
   if (result.headerBackground !== "rgb(37, 41, 46)" || result.headerMaterial !== "none") {
     throw new Error(`${label}: GitHub global header treatment missing: ${JSON.stringify(result)}`);
   }
-  const expectedThemeIcon = result.theme === "dark" ? "octicon-moon" : "octicon-sun";
-  if (!String(result.themeToggleIconClass).includes(expectedThemeIcon) ||
-      result.themeToggleIconWidth !== "16px" || result.themeToggleIconHeight !== "16px") {
-    throw new Error(`${label}: Primer appearance control is missing its local Octicon: ${JSON.stringify(result)}`);
+  if (result.themeTogglePresent) {
+    throw new Error(`${label}: the owner-requested global theme-toggle control is still present.`);
+  }
+  if (result.navIconMetrics.length !== 3 || result.navIconMetrics.some(metric =>
+      !metric.hasIcon || metric.display !== "flex" ||
+      metric.alignItems !== "center" || metric.justifyContent !== "center" ||
+      metric.width !== "16px" || metric.height !== "16px" ||
+      metric.iconWidth !== "16px" || metric.iconHeight !== "16px")) {
+    throw new Error(`${label}: sidebar navigation icons are not centered in their fixed 16px slots: ${JSON.stringify(result.navIconMetrics)}`);
   }
   if (!result.cardRadius || Number.parseFloat(result.cardRadius) > 8 ||
       !result.buttonRadius || Number.parseFloat(result.buttonRadius) > 8) {
@@ -233,14 +251,41 @@ async function assertPlatformStyles(page, viewport, label, errors) {
 async function capture(viewport, scenario, theme = "light") {
   const { context, page, errors } = await createPage(viewport, theme, scenario === "sidebar" ? ["problem"] : []);
   try {
-    if (scenario === "sidebar") {
+    const launcherActions = await page.locator("#view-study .study-launcher-start").count();
+    const perActivityActions = await page.locator("#view-study .study-launcher-item .study-launcher-start").count();
+    if (launcherActions !== 1 || perActivityActions !== 0) {
+      throw new Error(`${scenario}: expected one bottom-of-list launch action and no per-activity Start buttons (got ${launcherActions} / ${perActivityActions}).`);
+    }
+    if (scenario === "sidebar" && viewport.name === "desktop" && theme === "light") {
+      const bankProgress = await page.evaluate(() => {
+        for (let index = 0; index < 200; index++) {
+          const collapsed = document.querySelector(
+            ".topic-mastery-node[aria-expanded='false'] > .topic-mastery-row > .topic-mastery-disclosure"
+          );
+          if (!collapsed) break;
+          collapsed.click();
+        }
+        return [...document.querySelectorAll(".topic-mastery-mcq-set")].map(node => ({
+          id: node.dataset.mcqId || "",
+          text: node.textContent || ""
+        }));
+      });
+      const requiredBanks = bankProgress.filter(bank =>
+        bank.id.startsWith("mcq_cse_") || bank.id.startsWith("mcq_pipe_cns_")
+      );
+      if (requiredBanks.length < 56 || requiredBanks.some(bank =>
+          !/Not assessed · 0\/\d+|\d+% · \d+\/\d+/.test(bank.text))) {
+        throw new Error("PIPE-CNS and Civil Service banks must expose their denominator and assessment state before selection: " + JSON.stringify(requiredBanks.slice(0, 8)));
+      }
+      await page.waitForTimeout(250);
+    } else if (scenario === "sidebar") {
       await page.waitForTimeout(250);
     } else {
       const clear = page.locator("#study-activity-selector .study-modes-actions button").filter({ hasText: "Clear" });
       await clear.click();
       await page.locator(`#study-activity-selector [data-activity-type="${scenario}"]`).click();
       await closeSidebar(page);
-      const start = page.locator(`#view-study .study-launcher-item[data-activity-type="${scenario}"] .study-launcher-start`);
+      const start = page.locator("#view-study .study-launcher-start");
       await start.waitFor({ state: "visible", timeout: 10000 });
       await start.click();
       const readySelectors = {
@@ -250,9 +295,35 @@ async function capture(viewport, scenario, theme = "light") {
         "unit-conversion": "#view-study .unit-conversion-answer-input"
       };
       await page.locator(readySelectors[scenario]).first().waitFor({ state: "visible", timeout: 60000 });
+      if (scenario === "problem") {
+        const problemLayout = await page.evaluate(() => {
+          const title = document.getElementById("p-title");
+          const statement = document.getElementById("p-statement");
+          const titleRect = title?.getBoundingClientRect();
+          const statementRect = statement?.getBoundingClientRect();
+          const statementStyle = statement ? getComputedStyle(statement) : null;
+          return {
+            title: title?.textContent?.trim() || "",
+            titleLeft: titleRect?.left ?? null,
+            titleTop: titleRect?.top ?? null,
+            statementLeft: statementRect?.left ?? null,
+            statementTop: statementRect?.top ?? null,
+            statementFontSize: statementStyle ? Number.parseFloat(statementStyle.fontSize) : 0,
+            statementColor: statementStyle?.color || "",
+            expectedColor: getComputedStyle(document.body).color
+          };
+        });
+        if (!problemLayout.title || problemLayout.statementFontSize < 16 ||
+            problemLayout.statementColor !== problemLayout.expectedColor ||
+            Math.abs(problemLayout.titleLeft - problemLayout.statementLeft) > 1 ||
+            problemLayout.titleTop >= problemLayout.statementTop) {
+          throw new Error(`${viewport.name}: problem title/statement layout is not readable and aligned: ${JSON.stringify(problemLayout)}`);
+        }
+      }
       await page.waitForTimeout(300);
     }
     const label = `${scenario}-${viewport.name}-${theme}`;
+    await page.locator(".primer-navlist-icon > .octicon").first().waitFor({ state: "attached", timeout: 10000 });
     const report = await assertPlatformStyles(page, viewport, label, errors);
     fs.mkdirSync("github-interface-artifacts", { recursive: true });
     await page.screenshot({

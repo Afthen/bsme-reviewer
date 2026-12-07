@@ -51,13 +51,24 @@ test("Study Modes use a Primer checkbox ActionList with immediate independent mu
   assert.doesNotMatch(css, /content:\s*["'](?:✓|◐|☰|✕|▸|▾)["']/);
   assert.doesNotMatch(selector, /[✓◐☰✕▸▾]/);
 });
-test("the visible session builder and superseded iOS stylesheet are absent", () => {
+test("the unified launcher has one session CTA, a cycle goal, and no global theme toggle", () => {
   const css = read("../styles/github.css");
   const app = read("../app.js");
   const html = read("../index.html");
+  const launcher = read("../src/ui/study_launcher_view.js");
   const studyCss = read("../styles/study.css");
   assert.match(html, /styles\/github\.css/);
   assert.doesNotMatch(html, /styles\/ios\.css/);
+  assert.match(launcher, /Start Study session/);
+  assert.match(launcher, /Session goal/);
+  assert.match(launcher, /onStart\(\{[\s\S]*activityTypes:[\s\S]*rounds:/);
+  assert.doesNotMatch(launcher, /Start " \+ activity\.title/);
+  assert.doesNotMatch(html, /id="theme-toggle"/);
+  assert.doesNotMatch(css, /\.theme-toggle/);
+  assert.match(html, /class="primer-navlist-icon"/);
+  assert.match(css, /\.primer-navlist-icon\s*\{/);
+  assert.match(css, /#view-problem #p-statement\s*\{[\s\S]*font-size:\s*1rem/);
+  assert.match(css, /#view-problem \.problem-header > #p-title\s*\{/);
   assert.doesNotMatch(css, /Build your study session|study-session-setup|study-setup-title/);
   assert.doesNotMatch(studyCss, /Build your study session|study-session-setup|study-setup-title/);
   assert.doesNotMatch(app, /study-session-setup|study-setup|topic-dropdown-container|setupMcqSelector/);

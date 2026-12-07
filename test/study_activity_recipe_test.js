@@ -51,3 +51,36 @@ test("invalid, duplicate, and empty mode selections are rejected", () => {
   assert.throws(() => buildStudyActivityRecipe(["problem", "unknown"]), /unique supported/);
   assert.throws(() => buildStudyActivityRecipe(["mcq", "mcq"]), /unique supported/);
 });
+
+
+test("one cycle round-robins selected modes and visits every selected topic", () => {
+  const topics = ["topic-a", "topic-b", "topic-c"];
+  const recipe = buildStudyActivityRecipe(
+    ["problem", "mcq", "equation-selection", "unit-conversion"],
+    { topicIds: topics, mcqBlockSize: 12 }
+  );
+  assert.deepEqual(recipe, [
+    { type: "problem", topicId: "topic-a" },
+    { type: "mcq", blockSize: 12 },
+    { type: "equation-selection", topicId: "topic-a" },
+    { type: "unit-conversion" },
+    { type: "problem", topicId: "topic-b" },
+    { type: "equation-selection", topicId: "topic-b" },
+    { type: "problem", topicId: "topic-c" },
+    { type: "equation-selection", topicId: "topic-c" }
+  ]);
+  const plan = createStudyPlan({
+    sessionId: "complete-scope-cycle",
+    topicIds: topics,
+    mcqBankIds: ["bank-a", "bank-b"],
+    recipe,
+    rounds: 2,
+    seed: "complete-scope-cycle"
+  });
+  const queue = materializeStudyQueue(plan);
+  assert.equal(queue.length, recipe.length * 2);
+  assert.deepEqual(queue.slice(0, recipe.length).map(item => [item.type, item.topicId]), recipe.map(item => [item.type, item.topicId || null]));
+  assert.ok(queue.filter(item => item.type === "mcq").every(item => item.bankId === null));
+  assert.ok(queue.filter(item => item.type === "problem" || item.type === "equation-selection")
+    .every(item => topics.includes(item.topicId)));
+});

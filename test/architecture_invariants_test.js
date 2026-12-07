@@ -186,7 +186,7 @@ test("shared common relations remain canonical and topic-agnostic", async () => 
 });
 
 
-test("Study Modes toggle immediately and selected modes launch directly without a session-builder panel", () => {
+test("Study Modes toggle immediately and launch through one continuous session", () => {
   const html = read("../index.html");
   const app = read("../app.js");
   const launcher = read("../src/ui/study_launcher_view.js");
@@ -194,6 +194,9 @@ test("Study Modes toggle immediately and selected modes launch directly without 
   assert.doesNotMatch(html, /id="study-session-setup"|topic-dropdown-container/);
   assert.doesNotMatch(html, /id="app-mode-switch"/);
   assert.doesNotMatch(app, /app-mode-switch|renderStudySetupView|study-session-setup/);
-  assert.match(app, /buildStudyActivityRecipe\(\[activityType\],\s*\{\s*mcqBlockSize:\s*studyMcqSettings\.questionCount\s*\}\)/);
-  assert.match(launcher, /onStart\(activity\.id\)/);
+  assert.match(app, /buildStudyActivityRecipe\(activityTypes,\s*\{(?=[^}]*topicIds:\s*selectedTopicIds)(?=[^}]*mcqBlockSize:\s*studyMcqSettings\.questionCount)[^}]*\}\)/);
+  assert.match(launcher, /Start Study session/);
+  assert.match(launcher, /Session goal/);
+  assert.match(launcher, /onStart\(\{\s*activityTypes:[\s\S]*rounds:\s*sessionRounds\s*\}\)/);
+  assert.doesNotMatch(launcher, /Start " \+ activity\.title/);
 });

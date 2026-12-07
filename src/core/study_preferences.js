@@ -4,6 +4,10 @@ export const APP_MODE_STORAGE_KEY = "bsme.appMode";
 export const STUDY_ACTIVITY_STORAGE_KEY = "bsme.studyActivityTypes.v1";
 export const STUDY_LAUNCH_MODE_STORAGE_KEY = "bsme.studyLaunchMode.v1";
 export const STUDY_MCQ_SETTINGS_STORAGE_KEY = "bsme.studyMcqSettings.v1";
+export const STUDY_SESSION_ROUNDS_STORAGE_KEY = "bsme.studySessionRounds.v1";
+export const DEFAULT_STUDY_SESSION_ROUNDS = 1;
+export const MIN_STUDY_SESSION_ROUNDS = 1;
+export const MAX_STUDY_SESSION_ROUNDS = 5;
 export const DEFAULT_STUDY_ACTIVITY_TYPES = Object.freeze([...STUDY_ACTIVITY_TYPES]);
 export const STUDY_LAUNCH_MODES = Object.freeze(["study", "test"]);
 export const DEFAULT_STUDY_LAUNCH_MODE = "study";
@@ -120,6 +124,38 @@ export function saveStudyMcqSettings(settings, storage) {
     const target = storageOrDefault(storage);
     if (!target || typeof target.setItem !== "function") return { success: false, reason: "storage_unavailable" };
     target.setItem(STUDY_MCQ_SETTINGS_STORAGE_KEY, JSON.stringify(normalized));
+    return { success: true, value: normalized };
+  } catch (error) {
+    return { success: false, reason: "storage_write_failed", error };
+  }
+}
+
+export function normalizeStudySessionRounds(value) {
+  if (!Number.isSafeInteger(value) ||
+      value < MIN_STUDY_SESSION_ROUNDS ||
+      value > MAX_STUDY_SESSION_ROUNDS) return null;
+  return value;
+}
+
+export function loadStudySessionRounds(storage) {
+  try {
+    const raw = storageOrDefault(storage)?.getItem(STUDY_SESSION_ROUNDS_STORAGE_KEY);
+    if (raw === null || raw === undefined) return DEFAULT_STUDY_SESSION_ROUNDS;
+    return normalizeStudySessionRounds(JSON.parse(raw)) ?? DEFAULT_STUDY_SESSION_ROUNDS;
+  } catch (_) {
+    return DEFAULT_STUDY_SESSION_ROUNDS;
+  }
+}
+
+export function saveStudySessionRounds(rounds, storage) {
+  const normalized = normalizeStudySessionRounds(rounds);
+  if (normalized === null) return { success: false, reason: "invalid_session_rounds" };
+  try {
+    const target = storageOrDefault(storage);
+    if (!target || typeof target.setItem !== "function") {
+      return { success: false, reason: "storage_unavailable" };
+    }
+    target.setItem(STUDY_SESSION_ROUNDS_STORAGE_KEY, JSON.stringify(normalized));
     return { success: true, value: normalized };
   } catch (error) {
     return { success: false, reason: "storage_write_failed", error };

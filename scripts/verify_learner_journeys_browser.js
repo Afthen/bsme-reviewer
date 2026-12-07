@@ -20,9 +20,7 @@ async function chooseActivity(page, activityType) {
   await page.waitForFunction(() =>
     document.getElementById("btn-hamburger")?.getAttribute("aria-expanded") === "false"
   );
-  const start = page.locator(
-    `#view-study .study-launcher-item[data-activity-type="${activityType}"] .study-launcher-start`
-  );
+  const start = page.locator("#view-study .study-launcher-start");
   await start.waitFor({ state: "visible", timeout: 15000 });
   await start.click();
 }
@@ -67,7 +65,7 @@ async function runProblemJourney() {
     await page.getByRole("button", { name: "Skip", exact: true }).click();
     await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
     const summary = (await page.locator("#view-study.study-summary").innerText()).trim();
-    assert.match(summary, /Activity complete/);
+    assert.match(summary, /Study session complete/);
     assert.match(summary, /1 skipped/);
     return { title, feedbackState, progression: "skipped activity and reached summary" };
   });
@@ -275,7 +273,7 @@ async function runUntouchedSkipJourney() {
     await page.getByRole("button", { name: "Skip", exact: true }).click();
     await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
     const summary = (await page.locator("#view-study.study-summary").innerText()).trim();
-    assert.match(summary, /Activity complete/);
+    assert.match(summary, /Study session complete/);
     assert.match(summary, /1 skipped/);
     assert.doesNotMatch(summary, /1 correct|1 incorrect|1 partial/i,
       "an untouched skip must not be recorded as a learner answer");

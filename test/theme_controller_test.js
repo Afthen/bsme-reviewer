@@ -99,3 +99,19 @@ test("Primer accent is derived from the exact maximum-mastery color", () => {
   assert.equal(root.style.values["--mastery-accent"], getOklabMasteryColor(1));
   controller.dispose();
 });
+
+
+test("theme controller preserves system and saved appearance without a visible toggle button", () => {
+  const root = { dataset: {}, style: { values: {}, setProperty(name, value) { this.values[name] = value; } } };
+  const storage = createStorage("dark");
+  const mediaQuery = new FakeMediaQuery(false);
+  const controller = initializeThemeController({ root, storage, mediaQuery });
+  assert.equal(controller.getMode(), "dark");
+  assert.equal(controller.getResolvedTheme(), "dark");
+  assert.equal(root.dataset.theme, "dark");
+  controller.setMode("system");
+  assert.equal(root.dataset.theme, "light");
+  mediaQuery.change(true);
+  assert.equal(root.dataset.theme, "dark");
+  controller.dispose();
+});
