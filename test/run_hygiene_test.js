@@ -306,6 +306,48 @@ describe("Hygiene: Strict Δ Compound Units & Registry Integrity", () => {
 });
 
 // ============================================================================
+// TARGETED CI SOURCE-TO-TEST COVERAGE CONTRACT
+// ============================================================================
+describe("CI targeted source-to-test mappings", () => {
+  const workflow = fs.readFileSync(path.resolve(".github/workflows/tests.yml"), "utf8");
+  const caseLines = workflow.split(/\\r?\\n/);
+
+  function mappingBodyFor(sourcePath) {
+    const index = caseLines.findIndex(line =>
+      line.trim().split("|").some(pattern => pattern === sourcePath || pattern === `${sourcePath})`)
+    );
+    assert.notEqual(index, -1, `No targeted workflow case pattern for ${sourcePath}`);
+    const end = caseLines.findIndex((line, position) => position > index && line.includes(";;"));
+    assert.notEqual(end, -1, `Unterminated targeted workflow case for ${sourcePath}`);
+    return caseLines.slice(index, end + 1).join("\\n");
+  }
+
+  const directMappings = [["src/core/equation_path.js","test/equation_path_test.js"],["src/core/learner_knowledge.js","test/learner_knowledge_test.js"],["src/core/numerical_quadrature.js","test/numerical_quadrature_test.js"],["src/core/solution_derivation.js","test/solution_derivation_test.js"],["src/core/unit_catalog.js","test/unit_catalog_test.js"],["src/core/unit_conversion_activity.js","test/unit_conversion_activity_test.js"],["src/core/unit_forms.js","test/unit_forms_test.js"],["src/ui/equation_selection_view.js","test/equation_selection_view_test.js"],["src/ui/mcq_math_typesetting.js","test/mcq_math_typesetting_test.js"],["src/ui/mcq_question_media.js","test/mcq_question_media_test.js"],["src/ui/mcq_setup_view.js","test/mcq_setup_view_test.js"],["src/ui/mcq_timer.js","test/mcq_timer_test.js"],["src/ui/study_topic_tags.js","test/study_topic_tags_test.js"],["src/ui/theme_controller.js","test/theme_controller_test.js"],["src/ui/topic_reference_view.js","test/topic_reference_view_test.js"],["src/ui/unit_conversion_view.js","test/unit_conversion_view_test.js"],["src/ui/xmb_model.js","test/xmb_model_test.js"]];
+  for (const [sourcePath, testPath] of directMappings) {
+    test(`${sourcePath} selects ${testPath}`, () => {
+      assert.match(mappingBodyFor(sourcePath), new RegExp(testPath.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")));
+    });
+  }
+
+  for (const [sourcePath, testPath] of [
+    ["src/core/spatial_composition.js", "test/spatial_composition_test.js"],
+    ["src/core/spatial_geometry.js", "test/spatial_geometry_test.js"],
+    ["src/core/spatial_process_view.js", "test/spatial_process_view_test.js"]
+  ]) {
+    test(`${sourcePath} selects its dedicated spatial suite`, () => {
+      assert.match(mappingBodyFor(sourcePath), new RegExp(testPath.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")));
+    });
+  }
+
+  test("the explicit matrix shard list contains every shard exactly once", () => {
+    const matrix = workflow.match(/shard:\\s*\\[([^\\]]+)\\]/);
+    assert.ok(matrix, "workflow must declare a derivation matrix shard list");
+    const shards = matrix[1].split(",").map(value => Number(value.trim()));
+    assert.deepEqual(shards, Array.from({ length: 16 }, (_, index) => index));
+  });
+});
+
+// ============================================================================
 // CI TEST PARTITION CONTRACTS
 // ============================================================================
 describe("CI test partition contracts", () => {
