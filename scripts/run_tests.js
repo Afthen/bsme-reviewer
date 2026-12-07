@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn, execFileSync } from "node:child_process";
 import { selectTestFiles } from "./test_file_selection.js";
+import { discoverTestFiles, validateHelperImports, validateTestInventory } from "./test_inventory.js";
 
 const ROOT = process.cwd();
 const TMP_DIR = path.join(ROOT, "tmp");
@@ -101,7 +102,22 @@ const availableTestFiles = [
   "test/mcq_math_typesetting_test.js",
   "test/unit_conversion_flags_test.js",
   "test/merged_branch_cleanup_test.js"
-].filter(f => fs.existsSync(path.join(ROOT, f)));
+];
+
+const helperTestFiles = {
+  "test/mcq_test.js": "test/run_test.js",
+  "test/topic_mix_test.js": "test/run_test.js"
+};
+const discoveredTestFiles = discoverTestFiles(ROOT);
+const inventorySummary = validateTestInventory({
+  listedTestFiles: availableTestFiles,
+  discoveredTestFiles,
+  helperTestFiles
+});
+validateHelperImports(helperTestFiles, ROOT);
+console.log(
+  `Validated test inventory: ${inventorySummary.standaloneCount} standalone suites, ${inventorySummary.helperCount} helper suites.`
+);
 
 const parseTestFileList = value => value
   ? value.split(/[\s,]+/).filter(Boolean)
