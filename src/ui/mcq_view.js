@@ -272,6 +272,12 @@ export function getMcqStudySnapshot() {
     examTimerSeconds,
     examPooledBatchSize,
     examSubmitted,
+    result: phase === "summary" ? {
+      correct: sessionItems.reduce((sum, item, index) => sum + (answers[index] === item.answer ? 1 : 0), 0),
+      total: sessionItems.length,
+      answered: Object.keys(answers).length,
+      unanswered: Math.max(0, sessionItems.length - Object.keys(answers).length)
+    } : null,
     remainingSeconds: mcqTimer.getRemainingSeconds(),
     elapsedSeconds: mcqTimer.getElapsedSeconds(),
     sessionItems: sessionItems.map(item => ({
