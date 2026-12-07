@@ -1,7 +1,7 @@
 import { createOcticon } from "./octicons.js";
 
 /**
- * MCQ setup screen: mode selection, batch sizing, and timer configuration.
+ * MCQ setup screen: mode selection, batch sizing, and standalone Exam timer configuration.
  *
  * This renderer owns setup DOM and input mechanics. MCQ session selection,
  * question-bank statistics, and transition decisions are supplied as data or
