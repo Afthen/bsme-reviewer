@@ -474,3 +474,82 @@ test("production Study command dispatcher validates intents and invokes the regi
   assert.equal(dispatcher.dispatch("not-a-command").reason, "unknown_command");
   assert.equal(dispatcher.dispatch("finish").reason, "handler_unavailable");
 });
+
+
+test("MCQ-only question quotas cap to unique content and an empty pool cannot start", () => {
+  const plan = createStudyPlan({
+    sessionId: "quota-empty-mcq",
+    mcqBankIds: ["bank-a"],
+    recipe: [{ type: "mcq" }],
+    questionQuota: 7,
+    mcqQuestions: []
+  });
+  assert.deepEqual(materializeStudyQueue(plan), []);
+  assert.throws(() => createStudySessionState(plan, []), /non-empty materialized queue/);
+});
+
+test("question quota supports one question, large bounds, and each independent activity type", () => {
+  const types = [
+    ["problem", ["topic-a"], []],
+    ["equation-selection", ["topic-a"], []],
+    ["unit-conversion", [], []],
+    ["mcq", [], ["bank-a"]]
+  ];
+  for (const [type, topicIds, mcqBankIds] of types) {
+    const mcqQuestions = type === "mcq" ? [{ bankId: "bank-a", questionId: "q1" }] : [];
+    const plan = createStudyPlan({
+      sessionId: "quota-one-" + type,
+      topicIds,
+      mcqBankIds,
+      recipe: [{ type }],
+      questionQuota: 1,
+      mcqQuestions
+    });
+    const queue = materializeStudyQueue(plan);
+    assert.equal(queue.length, 1, type);
+    assert.equal(queue[0].type, type);
+    assert.equal(queue[0].questionCount, 1);
+  }
+  assert.throws(() => createStudyPlan({
+    sessionId: "quota-too-large",
+    topicIds: ["topic-a"],
+    recipe: [{ type: "problem" }],
+    questionQuota: 10001
+  }), /1 through 10000/);
+});
+
+test("whole-Test deadline survives restore and timeout leaves the exposed unanswered slot ungraded", () => {
+  const plan = createStudyPlan({
+    sessionId: "quota-timeout",
+    topicIds: ["topic-a"],
+    recipe: [{ type: "problem" }, { type: "equation-selection" }],
+    questionQuota: 2,
+    testTimeLimitSeconds: 10
+  });
+  const queue = materializeStudyQueue(plan);
+  const state = createStudySessionState(plan, queue, 1000);
+  assert.equal(state.testDeadlineAt, 11000);
+  assert.equal(state.timedOutActivityId, null);
+  const checkpoint = checkpointStudyActivity(state, {
+    activityId: queue[0].activityId,
+    topicId: "topic-a",
+    partialWork: { step: 1 }
+  }, 4000);
+  const timeout = finishStudySession(checkpoint.state, 11000, "test-timeout");
+  assert.equal(timeout.success, true);
+  assert.equal(timeout.state.status, "ended");
+  assert.equal(timeout.state.endReason, "test-timeout");
+  assert.equal(timeout.state.cursor, 0);
+  assert.deepEqual(timeout.state.outcomes, []);
+  assert.equal(timeout.state.timedOutActivityId, queue[0].activityId);
+  assert.equal(timeout.state.currentActivityState.partialWork.step, 1);
+  assert.equal(validateStudySessionState(timeout.state), true);
+  const restored = restoreStudySession(timeout.state);
+  assert.equal(restored.success, true);
+  assert.equal(restored.state.status, "ended");
+  assert.equal(restored.state.endReason, "test-timeout");
+  assert.equal(restored.state.timedOutActivityId, queue[0].activityId);
+
+  const corrupted = { ...timeout.state, timedOutActivityId: queue[1].activityId };
+  assert.equal(validateStudySessionState(corrupted), false);
+});
