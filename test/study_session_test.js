@@ -687,3 +687,27 @@ test("legacy session plans restore with an inferred immutable launch mode", () =
   assert.equal(restored.state.plan.launchMode, "test");
   assert.equal(restored.state.plan.testTimeLimitSeconds, 30);
 });
+
+
+test("quota checkpoints reject stale activity snapshots without overwriting the current task", () => {
+  const plan = createStudyPlan({
+    sessionId: "quota-checkpoint-identity",
+    topicIds: ["topic-a"],
+    recipe: [{ type: "problem" }, { type: "problem" }],
+    questionQuota: 2
+  });
+  const state = createStudySessionState(plan);
+  const stale = checkpointStudyActivity(state, {
+    activityId: "another-session:q1:a1",
+    partialWork: { step: 1 }
+  });
+  assert.equal(stale.success, false);
+  assert.equal(stale.reason, "activity_mismatch");
+  assert.equal(stale.state.currentActivityState, null);
+  const current = checkpointStudyActivity(state, {
+    activityId: state.queue[0].activityId,
+    partialWork: { step: 1 }
+  });
+  assert.equal(current.success, true);
+  assert.deepEqual(current.state.currentActivityState.partialWork, { step: 1 });
+});
