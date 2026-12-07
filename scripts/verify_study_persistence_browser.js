@@ -400,6 +400,9 @@ try {
       return {
         queueLength: session?.queue?.length ?? null,
         quota: session?.plan?.questionQuota ?? null,
+        selectedActivityTypes: session?.plan?.selectedActivityTypes ?? null,
+        eligibleActivityTypes: session?.plan?.eligibleActivityTypes ?? null,
+        selectedBankScope: session?.plan?.scope?.mcqBankIds ?? null,
         cursor: session?.cursor ?? null,
         type: session?.queue?.[session?.cursor]?.type ?? null,
         bankId: session?.queue?.[session?.cursor]?.bankId ?? null,
@@ -413,6 +416,9 @@ try {
       };
     });
     if (firstQuestion.queueLength !== 58 || firstQuestion.quota !== 58 ||
+        firstQuestion.selectedActivityTypes?.join(",") !== "problem,mcq,equation-selection,unit-conversion" ||
+        firstQuestion.eligibleActivityTypes?.join(",") !== "problem,mcq" ||
+        firstQuestion.selectedBankScope?.includes(mcqBankId) !== true ||
         firstQuestion.cursor !== 0 || firstQuestion.type !== "mcq" ||
         !firstQuestion.bankId || !firstQuestion.questionId ||
         firstQuestion.mcqCount !== 1 || firstQuestion.presentedActivityId !== firstQuestion.currentActivityId || firstQuestion.mcqTimer !== null ||
