@@ -244,7 +244,7 @@ export function renderStudyLauncherView(root, {
   return {
     launchMode,
     availableActivityTypes: available.map(activity => activity.id),
-    selectedActivityTypes: [...selected],
+    selectedActivityTypes: [...selectedActivityTypes],
     sessionSettings: { ...sessionSettings }
   };
 }
