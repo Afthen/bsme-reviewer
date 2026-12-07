@@ -517,6 +517,12 @@ export function checkpointStudyActivity(state, snapshot, now = Date.now()) {
   if (!state || state.status !== "active") {
     return { success: false, reason: "session_not_active", state };
   }
+  const current = state.queue[state.cursor] || null;
+  if (!current) return { success: false, reason: "queue_exhausted", state };
+  if (state.plan.questionQuota !== undefined &&
+      (!snapshot || snapshot.activityId !== current.activityId)) {
+    return { success: false, reason: "activity_mismatch", state };
+  }
   return {
     success: true,
     state: { ...state, currentActivityState: snapshot ?? null, updatedAt: now }
