@@ -370,7 +370,11 @@ function materializeQuestionQuotaQueue(plan) {
     return null;
   };
 
-  const targetQuota = plan.realizableQuestionQuota ?? plan.questionQuota;
+  const targetQuota = plan.realizableQuestionQuota ?? (
+    plan.recipe.every(entry => entry.type === "mcq")
+      ? Math.min(plan.questionQuota, plan.mcqQuestions.length)
+      : plan.questionQuota
+  );
   while (queue.length < targetQuota) {
     let progressed = false;
     for (const group of groups) {
