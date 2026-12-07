@@ -390,7 +390,7 @@ try {
     const selectedBeforeTest = await page.evaluate(() =>
       JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]")
     );
-    if (selectedBeforeTest.join(",") !== "problem,mcq,equation-selection,unit-conversion") {
+    if (selectedBeforeTest.join(",") !== "mcq,problem,equation-selection,unit-conversion") {
       throw new Error("The Test fixture must retain all four selected modes before eligibility filtering: " + JSON.stringify(selectedBeforeTest));
     }
     await page.locator("#view-study .study-launcher-start").click();
