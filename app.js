@@ -537,7 +537,7 @@ function completeCurrentStudyActivity(status = "completed", details = {}, activi
     type: current.type,
     status
   });
-  if (!transition.success) return;
+  if (!transition.success) return transition;
   studyState = transition.state;
   studyCurrentActivity = null;
   if (studyState.status === "ended") {
@@ -547,19 +547,21 @@ function completeCurrentStudyActivity(status = "completed", details = {}, activi
   persistStudyState();
   if (studyState.status === "ended") renderStudySummary();
   else renderCurrentStudyActivity();
+  return transition;
 }
 
 function endStudySessionEarly() {
-  if (!studyState) return;
+  if (!studyState) return { success: false, reason: "session_unavailable" };
   stopStudySessionTimer();
   if (getCurrentStudyActivity(studyState)?.type === "mcq") cancelMcqStudyActivity();
   const transition = finishStudySession(studyState);
-  if (!transition.success) return;
+  if (!transition.success) return transition;
   studyState = transition.state;
   studyCurrentActivity = null;
   clearStudyProblemSessions(studyState);
   persistStudyState();
   renderStudySummary();
+  return transition;
 }
 
 function renderStudySummary() {
