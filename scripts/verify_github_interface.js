@@ -189,7 +189,7 @@ async function assertPlatformStyles(page, viewport, label, errors) {
     throw new Error(`${label}: the owner-requested global theme-toggle control is still present.`);
   }
   if (result.navIconMetrics.length !== 3 || result.navIconMetrics.some(metric =>
-      !metric.hasIcon || metric.display !== "inline-flex" ||
+      !metric.hasIcon || metric.display !== "flex" ||
       metric.alignItems !== "center" || metric.justifyContent !== "center" ||
       metric.width !== "16px" || metric.height !== "16px" ||
       metric.iconWidth !== "16px" || metric.iconHeight !== "16px")) {
