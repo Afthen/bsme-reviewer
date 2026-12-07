@@ -360,12 +360,12 @@ try {
     await page.locator('#view-study .study-launcher-mode-choice[data-launch-mode="test"]').click();
     const timer = page.locator("#view-study .study-launcher-timer-setting .mcq-timer-input");
     await timer.focus();
-    await timer.pressSequentially("000003");
+    await timer.pressSequentially("000010");
     await timer.press("Tab");
     await page.waitForFunction(() => {
       try {
         const settings = JSON.parse(localStorage.getItem("bsme.studySessionSettings.v1") || "null");
-        return settings?.testTimerSeconds === 3 && settings?.questionCount === 58;
+        return settings?.testTimerSeconds === 10 && settings?.questionCount === 58;
       } catch { return false; }
     });
 
@@ -381,7 +381,7 @@ try {
     if (restoredSettings.mode !== "test" ||
         restoredSettings.activityTypes.join(",") !== "mcq,problem,equation-selection,unit-conversion" ||
         restoredSettings.settings?.questionCount !== 58 ||
-        restoredSettings.settings?.testTimerSeconds !== 3 ||
+        restoredSettings.settings?.testTimerSeconds !== 10 ||
         restoredSettings.questionMax !== "10000" ||
         restoredSettings.timerLabel !== "Total Test time limit") {
       throw new Error("Session-level settings or independent activity preferences did not restore: " + JSON.stringify(restoredSettings));
@@ -405,6 +405,7 @@ try {
         bankId: session?.queue?.[session?.cursor]?.bankId ?? null,
         questionId: session?.queue?.[session?.cursor]?.questionId ?? null,
         mcqCount: mcq?.sessionItems?.length ?? null,
+        presentedActivityId: session?.presentedActivityId ?? null,
         mcqTimer: document.getElementById("mcq-timer-pill")?.textContent || null,
         sessionTimer: document.querySelector("#study-session-bar .study-session-timer")?.textContent || null,
         mcqExamTimerSeconds: mcq?.examTimerSeconds ?? null
@@ -413,14 +414,14 @@ try {
     if (firstQuestion.queueLength !== 58 || firstQuestion.quota !== 58 ||
         firstQuestion.cursor !== 0 || firstQuestion.type !== "mcq" ||
         !firstQuestion.bankId || !firstQuestion.questionId ||
-        firstQuestion.mcqCount !== 1 || firstQuestion.mcqTimer !== null ||
+        firstQuestion.mcqCount !== 1 || firstQuestion.presentedActivityId !== session?.queue?.[session?.cursor]?.activityId || firstQuestion.mcqTimer !== null ||
         firstQuestion.mcqExamTimerSeconds !== 0 || !firstQuestion.sessionTimer) {
       throw new Error("Test session did not expose one identified MCQ question under the whole-session deadline: " + JSON.stringify(firstQuestion));
     }
     await page.waitForFunction(
       () => document.querySelector("#view-study h1")?.textContent === "Study session complete",
       null,
-      { timeout: 10000 }
+      { timeout: 20000 }
     );
     const timedOut = await page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
