@@ -465,7 +465,7 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
     const plan = createStudyPlan({
       sessionId,
       topicIds: selectedTopicIds,
-      mcqBankIds: selectedMcqIds,
+      mcqBankIds: selectedBanks.map(bank => bank.id),
       recipe,
       questionQuota: normalizedQuota,
       mcqQuestions,

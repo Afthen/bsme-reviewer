@@ -575,7 +575,8 @@ test("whole-Test deadline survives restore and timeout leaves the exposed unansw
     topicIds: ["topic-a"],
     recipe: [{ type: "problem" }, { type: "equation-selection" }],
     questionQuota: 2,
-    testTimeLimitSeconds: 10
+    testTimeLimitSeconds: 10,
+    launchMode: "test"
   });
   const queue = materializeStudyQueue(plan);
   const state = createStudySessionState(plan, queue, 1000);

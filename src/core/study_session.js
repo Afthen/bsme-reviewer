@@ -84,15 +84,25 @@ function normalizeRecipe(recipe) {
     const topicId = typeof entry.topicId === "string" && entry.topicId.trim()
       ? entry.topicId.trim()
       : null;
+    const bankId = typeof entry.bankId === "string" && entry.bankId.trim()
+      ? entry.bankId.trim()
+      : null;
     if (entry.topicId !== undefined && entry.topicId !== null && !topicId) {
       throw new TypeError("Recipe topicId must be a non-empty string when supplied.");
+    }
+    if (entry.bankId !== undefined && entry.bankId !== null && !bankId) {
+      throw new TypeError("Recipe bankId must be a non-empty string when supplied.");
     }
     if (topicId && !["problem", "equation-selection"].includes(entry.type)) {
       throw new TypeError("Only problem and equation-selection activities may pin a topicId.");
     }
+    if (bankId && entry.type !== "mcq") {
+      throw new TypeError("Only MCQ activities may pin a bankId.");
+    }
     return {
       type: entry.type,
       ...(topicId ? { topicId } : {}),
+      ...(bankId ? { bankId } : {}),
       blockSize: entry.type === "mcq"
         ? Math.max(1, Math.trunc(Number(entry.blockSize) || 5))
         : null,
@@ -136,6 +146,8 @@ function isNormalizedRecipe(recipe) {
     if (entry.topicId !== undefined &&
         (typeof entry.topicId !== "string" || !entry.topicId.trim() ||
           !["problem", "equation-selection"].includes(entry.type))) return false;
+    if (entry.bankId !== undefined &&
+        (typeof entry.bankId !== "string" || !entry.bankId.trim() || entry.type !== "mcq")) return false;
     if (entry.type === "mcq") {
       if (!Number.isSafeInteger(entry.blockSize) || entry.blockSize < 1 || entry.bundle !== null) return false;
     } else if (entry.blockSize !== null) {
@@ -269,6 +281,7 @@ export function validateStudyPlan(plan) {
     plan.scope && isIdList(plan.scope.topicIds) && isIdList(plan.scope.mcqBankIds) &&
     isNormalizedRecipe(plan.recipe) &&
     plan.recipe.every(entry => !entry.topicId || plan.scope.topicIds.includes(entry.topicId)) &&
+    plan.recipe.every(entry => !entry.bankId || (entry.type === "mcq" && plan.scope.mcqBankIds.includes(entry.bankId))) &&
     (plan.recipe.every(entry => !["problem", "equation-selection"].includes(entry.type)) || plan.scope.topicIds.length > 0) &&
     (plan.recipe.every(entry => entry.type !== "mcq") || plan.scope.mcqBankIds.length > 0) &&
     Number.isSafeInteger(plan.rounds) && plan.rounds > 0 &&
@@ -280,6 +293,7 @@ export function validateStudyPlan(plan) {
       new Set(plan.mcqQuestions.map(ref => ref.bankId + "::" + ref.questionId)).size === plan.mcqQuestions.length
     )) &&
     Number.isSafeInteger(plan.testTimeLimitSeconds ?? 0) && (plan.testTimeLimitSeconds ?? 0) >= 0 && (plan.testTimeLimitSeconds ?? 0) <= 359999 &&
+    ["study", "test"].includes(plan.launchMode) && (plan.launchMode === "test" || plan.testTimeLimitSeconds === 0) &&
     ["fixed", "adaptive"].includes(plan.strategy) &&
     typeof plan.seed === "string" &&
     generationProfile && Number.isSafeInteger(generationProfile.minimumSteps) &&
@@ -302,9 +316,41 @@ function materializeQuestionQuotaQueue(plan) {
 
   const random = createRandom(plan.seed);
   const bundleTopics = new Map();
+  const questionsByBank = new Map();
+  for (const ref of plan.mcqQuestions) {
+    if (!questionsByBank.has(ref.bankId)) questionsByBank.set(ref.bankId, []);
+    questionsByBank.get(ref.bankId).push(ref);
+  }
+  const bankCursors = new Map();
+  const consumed = new Set();
   const queue = [];
-  let mcqCursor = 0;
+  let pooledCursor = 0;
   let pass = 0;
+  const nextMcq = entry => {
+    if (entry.bankId) {
+      const refs = questionsByBank.get(entry.bankId) || [];
+      let cursor = bankCursors.get(entry.bankId) || 0;
+      while (cursor < refs.length) {
+        const ref = refs[cursor++];
+        const key = ref.bankId + "::" + ref.questionId;
+        if (consumed.has(key)) continue;
+        bankCursors.set(entry.bankId, cursor);
+        consumed.add(key);
+        return ref;
+      }
+      bankCursors.set(entry.bankId, cursor);
+      return null;
+    }
+    while (pooledCursor < plan.mcqQuestions.length) {
+      const ref = plan.mcqQuestions[pooledCursor++];
+      const key = ref.bankId + "::" + ref.questionId;
+      if (consumed.has(key)) continue;
+      consumed.add(key);
+      return ref;
+    }
+    return null;
+  };
+
   while (queue.length < plan.questionQuota) {
     let progressed = false;
     for (const group of groups) {
@@ -312,7 +358,11 @@ function materializeQuestionQuotaQueue(plan) {
       let groupProgressed = false;
       for (const { entry, recipeIndex } of group.entries) {
         if (queue.length >= plan.questionQuota) break;
-        if (entry.type === "mcq" && mcqCursor >= plan.mcqQuestions.length) continue;
+        let mcqRef = null;
+        if (entry.type === "mcq") {
+          mcqRef = nextMcq(entry);
+          if (!mcqRef) continue;
+        }
         const questionNumber = queue.length + 1;
         let topicId = null;
         let bankId = null;
@@ -329,9 +379,8 @@ function materializeQuestionQuotaQueue(plan) {
             topicId = entry.topicId || plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
           }
         } else if (entry.type === "mcq") {
-          const ref = plan.mcqQuestions[mcqCursor++];
-          bankId = ref.bankId;
-          questionId = ref.questionId;
+          bankId = mcqRef.bankId;
+          questionId = mcqRef.questionId;
         }
         queue.push({
           activityId: plan.sessionId + ":q" + questionNumber + ":a" + (recipeIndex + 1),
