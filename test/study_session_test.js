@@ -563,7 +563,7 @@ test("quota plans reject duplicate bank-scoped question identities and malformed
 });
 
 
-test("production Study command dispatcher validates intents and invokes the registered handler", () => {
+test("shared Study command dispatcher validates intents and invokes registered handlers", () => {
   const calls = [];
   const dispatcher = createStudyCommandDispatcher({
     "activity-selection": payload => { calls.push(["activity-selection", payload]); return { selected: true }; },
@@ -587,8 +587,13 @@ test("production Study command dispatcher validates intents and invokes the regi
     ["complete", { status: "skipped", details: {} }]
   ]);
   assert.equal(dispatcher.dispatch("start", { activityTypes: [], questionQuota: 0 }).reason, "invalid_payload");
+  assert.equal(dispatcher.dispatch("start", { activityTypes: ["unknown"], questionQuota: 1 }).reason, "invalid_payload");
+  assert.equal(dispatcher.dispatch("start", { activityTypes: ["mcq", "mcq"], questionQuota: 1 }).reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("answer", {}).reason, "invalid_payload");
+  assert.equal(dispatcher.dispatch("complete", { status: "skipped", details: [] }).reason, "invalid_payload");
+  assert.equal(dispatcher.dispatch("checkpoint", { snapshot: [] }).reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("activity-selection", { activityTypes: ["mcq", "mcq"] }).reason, "invalid_payload");
+  assert.deepEqual(dispatcher.dispatch("activity-selection", { activityTypes: [] }), { selected: true });
   assert.equal(dispatcher.dispatch("not-a-command").reason, "unknown_command");
   assert.equal(dispatcher.dispatch("finish").reason, "handler_unavailable");
 });
