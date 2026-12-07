@@ -194,11 +194,12 @@ test("Study Modes toggle immediately and launch through one continuous session",
   assert.doesNotMatch(html, /id="study-session-setup"|topic-dropdown-container/);
   assert.doesNotMatch(html, /id="app-mode-switch"/);
   assert.doesNotMatch(app, /app-mode-switch|renderStudySetupView|study-session-setup/);
-  assert.match(app, /buildStudyActivityRecipe\\(activityTypes,\\s*\\{(?=[^}]*topicIds:\\s*selectedTopicIds)[^}]*\\}\\)/);
-  assert.match(app, /mcqBankIds:\\s*selectedMcqIds/);
-  assert.match(app, /questionQuota:\\s*normalizedQuota/);
+  assert.ok(app.includes("buildStudyActivityRecipe(activityTypes, {"));
+  assert.ok(app.includes("topicIds: selectedTopicIds"));
+  assert.ok(app.includes("mcqBankIds: selectedMcqIds"));
+  assert.ok(app.includes("questionQuota: normalizedQuota"));
   assert.match(launcher, /Start Study session/);
   assert.match(launcher, /Questions per session/);
-  assert.match(launcher, /questionQuota:\\s*sessionSettings\\.questionCount/);
+  assert.ok(launcher.includes("questionQuota: sessionSettings.questionCount"));
   assert.doesNotMatch(launcher, /Start " \+ activity\.title/);
 });
