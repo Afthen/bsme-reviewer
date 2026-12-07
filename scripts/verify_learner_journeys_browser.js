@@ -46,7 +46,7 @@ async function runProductionStudyDispatcherJourney() {
   }, async ({ page }) => {
     await waitForApp(page);
     const dispatched = await page.evaluate(async () => {
-      const { dispatchStudyCommand } = await import("/app.js");
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
       const selection = dispatchStudyCommand("activity-selection", { activityTypes: ["unit-conversion"] });
       const mode = dispatchStudyCommand("launch-mode", { mode: "study" });
       const settings = dispatchStudyCommand("settings", { questionCount: 2, testTimerSeconds: 0 });
@@ -87,7 +87,7 @@ async function runProductionStudyDispatcherJourney() {
     assert.equal(before.presented, before.current);
 
     const skipped = await page.evaluate(async () => {
-      const { dispatchStudyCommand } = await import("/app.js");
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return dispatchStudyCommand("skip", { activityId: session.queue[session.cursor].activityId });
     });
@@ -100,7 +100,7 @@ async function runProductionStudyDispatcherJourney() {
     assert.deepEqual(afterSkip, { cursor: 1, outcomes: 1, current: "unit-conversion" });
 
     await page.evaluate(async () => {
-      const { dispatchStudyCommand } = await import("/app.js");
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
       dispatchStudyCommand("finish");
     });
     await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
@@ -135,7 +135,7 @@ async function runProductionMcqDispatcherJourney() {
   }, async ({ page }) => {
     await waitForApp(page);
     const dispatched = await page.evaluate(async () => {
-      const { dispatchStudyCommand } = await import("/app.js");
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
       dispatchStudyCommand("activity-selection", { activityTypes: ["mcq"] });
       dispatchStudyCommand("launch-mode", { mode: "test" });
       dispatchStudyCommand("settings", { questionCount: 1, testTimerSeconds: 0 });
@@ -147,7 +147,7 @@ async function runProductionMcqDispatcherJourney() {
     await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
     const letter = (await page.locator("#mcq-stage .mcq-option-btn .mcq-option-key").first().innerText()).trim();
     const commands = await page.evaluate(async selectedLetter => {
-      const { dispatchMcqCommand } = await import("/src/ui/mcq_view.js");
+      const { dispatchMcqCommand } = await import(new URL("/src/ui/mcq_view.js", location.origin).href);
       const answer = dispatchMcqCommand("answer", { letter: selectedLetter });
       const submit = dispatchMcqCommand("submit");
       return { answer, submit };
