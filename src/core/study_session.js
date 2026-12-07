@@ -307,10 +307,10 @@ function materializeQuestionQuotaQueue(plan) {
     let progressed = false;
     for (const group of groups) {
       if (queue.length >= plan.questionQuota) break;
-      if (queue.length + group.entries.length > plan.questionQuota) continue;
-      const mcqInGroup = group.entries.filter(({ entry }) => entry.type === "mcq").length;
-      if (mcqCursor + mcqInGroup > plan.mcqQuestions.length) continue;
-      for (const { entry, recipeIndex } of group.entries) {
+      const entries = group.entries.slice(0, plan.questionQuota - queue.length);
+      let groupProgressed = false;
+      for (const { entry, recipeIndex } of entries) {
+        if (entry.type === "mcq" && mcqCursor >= plan.mcqQuestions.length) continue;
         const questionNumber = queue.length + 1;
         let topicId = null;
         let bankId = null;
@@ -345,8 +345,9 @@ function materializeQuestionQuotaQueue(plan) {
           bundleRole: entry.bundleRole,
           sequenceGroup: entry.sequenceGroup
         });
+        groupProgressed = true;
       }
-      progressed = true;
+      progressed ||= groupProgressed;
     }
     if (!progressed) break;
     pass++;
