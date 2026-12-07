@@ -56,12 +56,11 @@ jobs:
           fi
           echo "Resolved merge base: $merge_base"
           echo "Changed-file comparison base: origin/$GITHUB_BASE_REF"
-          changed_files="$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD")"
+          changed_paths_file="$RUNNER_TEMP/bsme-changed-paths"
+          git diff --name-only -z "origin/$GITHUB_BASE_REF...HEAD" | node scripts/filter_existing_changed_paths.js > "$changed_paths_file"
           declare -A selected=()
-          while IFS= read -r file; do
+          while IFS= read -r -d '' file; do
             [[ -z "$file" ]] && continue
-            # Deleted paths occur in git diff --name-only but cannot be run as tests.
-            [[ -f "$file" ]] || continue
             case "$file" in
               src/ui/topic_mastery_tree.js|src/mastery/aggregation.js)
                 selected["test/topic_mastery_tree_test.js"]=1 ;;
