@@ -212,20 +212,6 @@ export function renderStudyLauncherView(root, {
     (activity.scope === "banks" && mcqBankCount === 0) ||
     (activity.id === "mcq" && mcqQuestionCountMax === 0 && available.length === 1)
   );
-  const coverage = [];
-  if (available.some(activity => activity.scope === "topics")) {
-    coverage.push(`${topicCount} selected topic(s) per topic-based mode`);
-  }
-  if (available.some(activity => activity.id === "mcq")) {
-    coverage.push(`${mcqBankCount} selected bank(s) pooled in MCQ Review`);
-  }
-  if (available.some(activity => activity.id === "unit-conversion")) {
-    coverage.push("one Unit Conversion activity");
-  }
-  const summary = element("p", "study-launcher-session-summary",
-    `One cycle: ${coverage.join("; ") || "select at least one Study Mode"}. Goal: ${sessionRounds} cycle(s).`
-  );
-  sessionControls.appendChild(summary);
   if (scopeProblems.length > 0) {
     sessionControls.appendChild(element("p", "study-launcher-requirement",
       `Complete the required curriculum scope for: ${scopeProblems.map(activity => activity.title).join(", ")}.`
