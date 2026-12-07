@@ -253,8 +253,8 @@ function updateStudySessionSettings(patch) {
     console.warn("Study session settings could not be persisted:", saved.reason);
     return;
   }
-  studySessionSettings = saved.value;
-  renderStudyHome();
+  Object.assign(studySessionSettings, saved.value);
+  return saved;
 }
 
 function updateStudyMcqSettings(patch) {
