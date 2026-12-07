@@ -131,6 +131,12 @@ let studyMcqSettings = loadStudyMcqSettings();
 let studySessionSettings = loadStudySessionSettings();
 let studySessionTimerHandle = null;
 const studyCommands = createStudyCommandDispatcher({
+  "activity-selection": payload => {
+    const saved = saveStudyActivityTypes(payload.activityTypes);
+    if (saved.success) selectedStudyActivityTypes = saved.value;
+    if (!studyState || studyState.status !== "active") renderStudyHome();
+    return saved;
+  },
   "launch-mode": payload => updateStudyLaunchMode(payload.mode),
   settings: payload => updateStudySessionSettings(payload),
   start: payload => startStudySession(payload),
@@ -228,11 +234,7 @@ function updateStudyActivitySelector() {
   root.hidden = false;
   renderStudyActivitySelector(root, {
     selectedActivityTypes: selectedStudyActivityTypes,
-    onSelectionChange: types => {
-      const saved = saveStudyActivityTypes(types);
-      if (saved.success) selectedStudyActivityTypes = saved.value;
-      if (!studyState || studyState.status !== "active") renderStudyHome();
-    }
+    onSelectionChange: types => studyCommands.dispatch("activity-selection", { activityTypes: types })
   });
 }
 
