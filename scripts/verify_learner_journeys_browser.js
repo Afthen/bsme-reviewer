@@ -388,11 +388,15 @@ async function runUnitConversionJourney({ name, viewport, mobile = false, seed }
 }
 
 async function runMcqJourney({ name, viewport, mobile = false, seed }) {
+  const mcqStorageSeed = {
+    ...storageSeed,
+    "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+  };
   return withBrowserCase({
     name,
     viewport,
     mobile,
-    storageSeed,
+    storageSeed: mcqStorageSeed,
     seed
   }, async ({ page }) => {
     await chooseActivity(page, "mcq");
