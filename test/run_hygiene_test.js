@@ -15,7 +15,8 @@ import { CONSTANTS_DB } from "../src/core/constants_registry.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.js";
 import { isReservedMathToken } from "../src/cas/algebra.js";
-import { selectTestFiles } from "../scripts/test_file_selection.js";
+import { selectTestFiles, filterExistingChangedPaths } from "../scripts/test_file_selection.js";
+import { validateTestInventory, validateHelperImports } from "../scripts/test_inventory.js";
 import {
   buildMatrixWorkItems,
   estimateMatrixWorkItemWeight,
@@ -345,6 +346,94 @@ describe("CI targeted source-to-test mappings", () => {
     assert.ok(matrix, "workflow must declare a derivation matrix shard list");
     const shards = matrix[1].split(",").map(value => Number(value.trim()));
     assert.deepEqual(shards, Array.from({ length: 16 }, (_, index) => index));
+  });
+});
+
+// TEST INVENTORY AND CHANGED-PATH INTEGRITY
+// ============================================================================
+describe("CI test inventory integrity", () => {
+  const helpers = { "test/helper_test.js": "test/run_test.js" };
+
+  test("accepts a complete standalone inventory with explicitly owned helpers", () => {
+    assert.deepEqual(
+      validateTestInventory({
+        listedTestFiles: ["test/a_test.js", "test/run_test.js"],
+        discoveredTestFiles: ["test/a_test.js", "test/helper_test.js", "test/run_test.js"],
+        helperTestFiles: helpers
+      }),
+      { standaloneCount: 2, helperCount: 1, discoveredCount: 3 }
+    );
+  });
+
+  test("rejects an unregistered newly added test", () => {
+    assert.throws(() => validateTestInventory({
+      listedTestFiles: ["test/a_test.js"],
+      discoveredTestFiles: ["test/a_test.js", "test/new_test.js"]
+    }), /unclassified test files.*test\/new_test\.js/);
+  });
+
+  test("rejects stale and duplicate inventory entries", () => {
+    assert.throws(() => validateTestInventory({
+      listedTestFiles: ["test/a_test.js", "test/removed_test.js"],
+      discoveredTestFiles: ["test/a_test.js"]
+    }), /stale inventory paths.*test\/removed_test\.js/);
+    assert.throws(() => validateTestInventory({
+      listedTestFiles: ["test/a_test.js", "test/a_test.js"],
+      discoveredTestFiles: ["test/a_test.js"]
+    }), /duplicate inventory entries.*test\/a_test\.js/);
+  });
+
+  test("rejects missing helpers and helpers with invalid owners", () => {
+    assert.throws(() => validateTestInventory({
+      listedTestFiles: ["test/run_test.js"],
+      discoveredTestFiles: ["test/run_test.js"],
+      helperTestFiles: helpers
+    }), /missing helper suites/);
+    assert.throws(() => validateTestInventory({
+      listedTestFiles: ["test/a_test.js"],
+      discoveredTestFiles: ["test/a_test.js", "test/helper_test.js"],
+      helperTestFiles: helpers
+    }), /invalid helper owners/);
+  });
+
+  test("requires every helper to be imported exactly once by its declared owner", () => {
+    const fixtureRoot = fs.mkdtempSync(path.join(process.cwd(), "tmp", "helper-owner-"));
+    fs.mkdirSync(path.join(fixtureRoot, "test"), { recursive: true });
+    const owner = path.join(fixtureRoot, "test/run_test.js");
+    try {
+      fs.writeFileSync(owner, 'import { run } from "./helper_test.js";');
+      assert.equal(validateHelperImports(helpers, fixtureRoot), true);
+      fs.writeFileSync(owner, 'import "./helper_test.js";\nimport "./helper_test.js";');
+      assert.throws(() => validateHelperImports(helpers, fixtureRoot), /found 2 references/);
+    } finally {
+      fs.rmSync(fixtureRoot, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("CI changed-path existence semantics", () => {
+  test("retains added, modified, and rename-destination paths while excluding deleted and old rename paths", () => {
+    const fixtureRoot = fs.mkdtempSync(path.join(process.cwd(), "tmp", "changed-paths-"));
+    try {
+      fs.mkdirSync(path.join(fixtureRoot, "renamed"), { recursive: true });
+      for (const file of ["added.js", "modified.js", "renamed/new.js"]) {
+        fs.writeFileSync(path.join(fixtureRoot, file), "");
+      }
+      const changed = ["added.js", "modified.js", "deleted.js", "renamed/old.js", "renamed/new.js"];
+      assert.deepEqual(
+        filterExistingChangedPaths(changed, file => fs.statSync(path.join(fixtureRoot, file), { throwIfNoEntry: false })?.isFile() ?? false),
+        ["added.js", "modified.js", "renamed/new.js"]
+      );
+    } finally {
+      fs.rmSync(fixtureRoot, { recursive: true, force: true });
+    }
+  });
+
+  test("targeted workflow delegates NUL-safe changed paths to the tested filter", () => {
+    const workflow = fs.readFileSync(path.resolve(".github/workflows/tests.yml"), "utf8");
+    assert.ok(workflow.includes("git diff --name-only -z"));
+    assert.ok(workflow.includes("node scripts/filter_existing_changed_paths.js"));
+    assert.ok(workflow.includes("while IFS= read -r -d '' file"));
   });
 });
 
