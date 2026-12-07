@@ -221,6 +221,7 @@ test("submitted Test snapshot retains its graded result for the session orchestr
   const snapshot = getMcqStudySnapshot();
   assert.equal(snapshot.phase, "summary");
   assert.equal(snapshot.examSubmitted, true);
+  assert.equal(snapshot.answers[0], "A");
   assert.deepEqual(snapshot.result, {
     correct: 1,
     total: 1,
