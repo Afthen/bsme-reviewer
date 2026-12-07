@@ -443,7 +443,7 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
     const availableMcqCount = selectedBanks.reduce((sum, bank) => sum + bank.questions.length, 0);
     const mcqQuestions = availableMcqCount > 0
       ? selectBatch(selectedBanks, availableMcqCount, { random: createStudySeededRandom(sessionId) })
-        .map(entry => ({ bankId: entry.setId, questionId: entry.item.id }))
+        .map(entry => ({ bankId: entry.setId, questionId: String(entry.item.id) }))
       : [];
     const normalizedQuota = Math.max(1, Math.min(10000, Math.trunc(Number(questionQuota) || 1)));
     const plan = createStudyPlan({
@@ -642,7 +642,7 @@ async function renderCurrentStudyActivity() {
       bank && Array.isArray(bank.questions) && bank.questions.length > 0
     );
     const selectedBank = banks.find(bank => bank.id === activity.bankId);
-    const selectedQuestion = selectedBank?.questions?.find(question => question.id === activity.questionId);
+    const selectedQuestion = selectedBank?.questions?.find(question => String(question.id) === activity.questionId);
     if (!selectedQuestion) {
       studyCommands.dispatch("complete", { status: "skipped", details: { reason: "selected-mcq-question-unavailable" } });
       return;
