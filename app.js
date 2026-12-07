@@ -655,6 +655,22 @@ function updateProblemContinueButton() {
 }
 
 async function renderCurrentStudyActivity() {
+  const requestedActivityId = getCurrentStudyActivity(studyState)?.activityId;
+  try {
+    return await renderCurrentStudyActivityUnsafe();
+  } catch (error) {
+    // Async preparation can fail after a previous activity has already
+    // advanced. Only surface the failure if this queue item is still current;
+    // failed preparation never consumes its question slot.
+    if (requestedActivityId && studyState?.status === "active" &&
+        getCurrentStudyActivity(studyState)?.activityId === requestedActivityId) {
+      renderStudyActivityError(error);
+    }
+    return { success: false, reason: "activity_preparation_failed", error };
+  }
+}
+
+async function renderCurrentStudyActivityUnsafe() {
   const activity = getCurrentStudyActivity(studyState);
   if (!activity) {
     renderStudySummary();
