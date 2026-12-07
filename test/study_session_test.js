@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createStudyCommandDispatcher } from "../src/core/study_commands.js";
 import {
   createStudyPlan,
+  validateStudyPlan,
   materializeStudyQueue,
   createStudySessionState,
   markStudyActivityPresented,
