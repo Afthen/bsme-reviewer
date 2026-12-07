@@ -260,9 +260,11 @@ async function runEarlyEndJourney() {
         queueLength: session?.queue?.length,
         presented: session?.presentedActivityId,
         current: session?.queue?.[session?.cursor]?.activityId,
-        outcomes: session?.outcomes?.length
+        outcomes: session?.outcomes?.length,
+        problemSnapshotKeys: Object.keys(localStorage).filter(key => key.startsWith("bsme.studyProblemSession:")).sort()
       };
     });
+    assert.ok(before.problemSnapshotKeys.length > 0, "the active generated problem must have a durable snapshot");
     assert.equal(before.status, "active");
     assert.equal(before.cursor, 0);
     assert.equal(before.quota, 3);
@@ -281,6 +283,7 @@ async function runEarlyEndJourney() {
         queueLength: session?.queue?.length,
         presented: session?.presentedActivityId,
         outcomes: session?.outcomes?.length,
+        problemSnapshotKeys: Object.keys(localStorage).filter(key => key.startsWith("bsme.studyProblemSession:")).sort(),
         summary: document.querySelector("#view-study.study-summary p")?.textContent || ""
       };
     });
@@ -290,6 +293,8 @@ async function runEarlyEndJourney() {
     assert.equal(ended.queueLength, 3);
     assert.equal(ended.presented, before.presented);
     assert.equal(ended.outcomes, 0);
+    assert.deepEqual(ended.problemSnapshotKeys, before.problemSnapshotKeys,
+      "early end must preserve the exposed problem's partial work");
     assert.match(ended.summary, /1 of 3 presented/);
 
     await page.reload({ waitUntil: "load", timeout: 60000 });
@@ -297,10 +302,28 @@ async function runEarlyEndJourney() {
     await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
     const restored = await page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
-      return { reason: session?.endReason, cursor: session?.cursor, outcomes: session?.outcomes?.length };
+      return {
+        reason: session?.endReason,
+        cursor: session?.cursor,
+        outcomes: session?.outcomes?.length,
+        problemSnapshotKeys: Object.keys(localStorage).filter(key => key.startsWith("bsme.studyProblemSession:")).sort()
+      };
     });
-    assert.deepEqual(restored, { reason: "finished-early", cursor: 0, outcomes: 0 });
-    return { before, ended, restored };
+    assert.deepEqual(restored, {
+      reason: "finished-early", cursor: 0, outcomes: 0,
+      problemSnapshotKeys: before.problemSnapshotKeys
+    });
+
+    await page.getByRole("button", { name: "Back to study activities", exact: true }).click();
+    await page.locator("#view-study .study-launcher-start").click();
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const nextSessionKeys = await page.evaluate(() =>
+      Object.keys(localStorage).filter(key => key.startsWith("bsme.studyProblemSession:")).sort()
+    );
+    assert.equal(nextSessionKeys.length, 1);
+    assert.equal(nextSessionKeys.some(key => before.problemSnapshotKeys.includes(key)), false,
+      "starting a new session must retire archived partial snapshots from the prior session");
+    return { before, ended, restored, nextSessionKeys };
   });
 }
 
