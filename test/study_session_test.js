@@ -504,22 +504,26 @@ test("session question quota is allocated deterministically across activity lane
   assert.equal(new Set(first.map(item => item.activityId)).size, first.length);
 });
 
-test("MCQ-only quota caps to unique bank-scoped question references", () => {
-  const plan = createStudyPlan({
-    sessionId: "quota-mcq-only",
-    mcqBankIds: ["bank-a", "bank-b"],
-    recipe: [{ type: "mcq" }],
-    questionQuota: 10,
-    mcqQuestions: [
-      { bankId: "bank-a", questionId: "same-id" },
-      { bankId: "bank-b", questionId: "same-id" }
-    ]
-  });
-  const queue = materializeStudyQueue(plan);
-  assert.equal(plan.questionQuota, 10);
-  assert.equal(plan.realizableQuestionQuota, 2);
-  assert.equal(queue.length, plan.realizableQuestionQuota);
-  assert.deepEqual(queue.map(item => item.bankId), ["bank-a", "bank-b"]);
+test("MCQ-only quota caps to unique bank-scoped question references below, at, and above pool size", () => {
+  const mcqQuestions = [
+    { bankId: "bank-a", questionId: "same-id" },
+    { bankId: "bank-b", questionId: "same-id" }
+  ];
+  for (const [questionQuota, expected] of [[1, 1], [2, 2], [3, 2], [10, 2]]) {
+    const plan = createStudyPlan({
+      sessionId: "quota-mcq-only-" + questionQuota,
+      mcqBankIds: ["bank-a", "bank-b"],
+      recipe: [{ type: "mcq" }],
+      questionQuota,
+      mcqQuestions
+    });
+    const queue = materializeStudyQueue(plan);
+    assert.equal(plan.questionQuota, questionQuota);
+    assert.equal(plan.realizableQuestionQuota, expected);
+    assert.equal(queue.length, expected);
+    assert.deepEqual(queue.map(item => item.bankId), ["bank-a", "bank-b"].slice(0, expected));
+    assert.equal(new Set(queue.map(item => item.bankId + "::" + item.questionId)).size, expected);
+  }
 });
 
 test("mixed quota redistributes capacity after the selected MCQ pool is exhausted", () => {
