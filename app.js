@@ -408,7 +408,31 @@ function startStudySessionTimer() {
 function expireTestStudySession() {
   if (!studyState || studyState.status !== "active" || !studyState.testDeadlineAt) return;
   stopStudySessionTimer();
-  if (studyCurrentActivity?.type === "mcq") cancelMcqStudyActivity();
+  const current = getCurrentStudyActivity(studyState);
+  if (current?.type === "mcq") {
+    const snapshot = studyState.currentActivityState?.activityId === current.activityId
+      ? studyState.currentActivityState.mcq
+      : null;
+    cancelMcqStudyActivity();
+    // A submitted Test sheet is already assessed by the MCQ engine. Preserve
+    // that completed outcome even if the learner has not yet dismissed its
+    // summary when the whole-session deadline arrives.
+    if (snapshot?.mcqMode === "exam" && snapshot.phase === "summary" && snapshot.examSubmitted) {
+      const completed = completeStudyActivity(studyState, {
+        activityId: current.activityId,
+        type: current.type,
+        status: "completed",
+        ...(snapshot.result || {}),
+        submittedBeforeDeadline: true
+      }, Date.now());
+      if (completed.success) studyState = completed.state;
+    }
+  }
+  if (studyState.status === "ended") {
+    persistStudyState();
+    renderStudySummary();
+    return;
+  }
   const transition = finishStudySession(studyState, Date.now(), "test-timeout");
   if (!transition.success) return;
   studyState = transition.state;
