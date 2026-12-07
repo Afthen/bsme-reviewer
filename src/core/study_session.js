@@ -210,8 +210,14 @@ export function createStudyPlan({
   if (new Set(mcqQuestionKeys).size !== mcqQuestionKeys.length) {
     throw new TypeError("MCQ question references must be unique within their bank-scoped identity.");
   }
+  if (!["study", "test"].includes(launchMode)) {
+    throw new TypeError("Study session launchMode must be study or test.");
+  }
   if (!Number.isSafeInteger(testTimeLimitSeconds) || testTimeLimitSeconds < 0 || testTimeLimitSeconds > 359999) {
     throw new RangeError("Test session time limit must be an integer from 0 through 359999 seconds.");
+  }
+  if (launchMode === "study" && testTimeLimitSeconds !== 0) {
+    throw new TypeError("Study sessions cannot have a Test time limit.");
   }
   if (!["fixed", "adaptive"].includes(strategy)) {
     throw new TypeError("Study strategy must be fixed or adaptive.");

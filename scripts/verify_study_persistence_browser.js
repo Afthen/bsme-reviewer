@@ -420,7 +420,7 @@ try {
       throw new Error("Test session did not expose one identified MCQ question under the whole-session deadline: " + JSON.stringify(firstQuestion));
     }
     await page.waitForFunction(
-      () => document.querySelector("#view-study h1")?.textContent === "Study session complete",
+      () => document.querySelector("#view-study h1")?.textContent === "Test session complete",
       null,
       { timeout: 20000 }
     );
@@ -449,7 +449,7 @@ try {
       return { status: session?.status, reason: session?.endReason, title: document.querySelector("#view-study h1")?.textContent };
     });
     if (restoredTimeout.status !== "ended" || restoredTimeout.reason !== "test-timeout" ||
-        restoredTimeout.title !== "Study session complete" || errors.length) {
+        restoredTimeout.title !== "Test session complete" || errors.length) {
       throw new Error("Timed-out Test session did not restore its terminal summary: " + JSON.stringify({ restoredTimeout, errors }));
     }
     console.log(JSON.stringify({ check: "study-test-session-quota-and-whole-timer", restoredSettings, firstQuestion, timedOut, restoredTimeout }));
