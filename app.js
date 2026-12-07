@@ -20,7 +20,11 @@ import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/probl
 import {
   saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY
 } from "./src/core/problem_session.js";
-import { renderMcqSets, startMcqStudyActivity, startMcqExamActivity, cancelMcqStudyActivity, getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT } from "./src/ui/mcq_view.js";
+import {
+  renderMcqSets, startMcqStudyActivity, startMcqExamActivity, cancelMcqStudyActivity,
+  getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT,
+  handleMcqAnswerCommand, handleMcqSubmitCommand
+} from "./src/ui/mcq_view.js";
 import { initSidebarView, openSidebar } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import {
@@ -32,7 +36,7 @@ import {
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
 import { renderStudyLauncherView } from "./src/ui/study_launcher_view.js";
-import { createStudyCommandDispatcher } from "./src/core/study_commands.js";
+import { configureStudyCommandDispatcher } from "./src/core/study_commands.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
 import { buildStudyActivityRecipe } from "./src/core/study_activity_recipe.js";
 import {
@@ -131,7 +135,7 @@ let studyMcqSettings = loadStudyMcqSettings();
 let studySessionSettings = loadStudySessionSettings();
 let studySessionTimerHandle = null;
 let studyLaunchPending = false;
-const studyCommands = createStudyCommandDispatcher({
+const studyCommands = configureStudyCommandDispatcher({
   "activity-selection": payload => {
     const saved = saveStudyActivityTypes(payload.activityTypes);
     if (saved.success) selectedStudyActivityTypes = saved.value;
@@ -141,6 +145,8 @@ const studyCommands = createStudyCommandDispatcher({
   "launch-mode": payload => updateStudyLaunchMode(payload.mode),
   settings: payload => updateStudySessionSettings(payload),
   start: payload => startStudySession(payload),
+  answer: payload => handleMcqAnswerCommand(payload),
+  submit: payload => handleMcqSubmitCommand(payload),
   complete: payload => completeCurrentStudyActivity(payload.status, payload.details || {}, payload.activityId),
   skip: payload => skipCurrentStudyActivity(payload.activityId),
   finish: () => endStudySessionEarly(),
