@@ -444,13 +444,14 @@ function resumeStudySessionFromStorage() {
 async function startStudySession({ activityTypes = [], questionQuota = studySessionSettings.questionCount } = {}) {
   const sessionId = `study-${Date.now().toString(36)}`;
   try {
+    const selectedBanks = activityTypes.includes("mcq")
+      ? (await getSelectedMcqSets(selectedMcqIds)).filter(bank => Array.isArray(bank.questions) && bank.questions.length > 0)
+      : [];
     const recipe = buildStudyActivityRecipe(activityTypes, {
       mcqBlockSize: 1,
-      topicIds: selectedTopicIds
+      topicIds: selectedTopicIds,
+      mcqBankIds: selectedBanks.map(bank => bank.id)
     });
-    const selectedBanks = activityTypes.includes("mcq")
-      ? (await getSelectedMcqSets(selectedMcqIds)).filter(bank => Array.isArray(bank.questions))
-      : [];
     const availableMcqCount = selectedBanks.reduce((sum, bank) => sum + bank.questions.length, 0);
     const mcqQuestions = availableMcqCount > 0
       ? selectBatch(selectedBanks, availableMcqCount, { random: createStudySeededRandom(sessionId) })

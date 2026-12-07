@@ -84,3 +84,17 @@ test("one cycle round-robins selected modes and visits every selected topic", ()
   assert.ok(queue.filter(item => item.type === "problem" || item.type === "equation-selection")
     .every(item => topics.includes(item.topicId)));
 });
+
+
+test("MCQ banks become independent ordered lanes in the heterogeneous recipe", () => {
+  const recipe = buildStudyActivityRecipe(
+    ["problem", "mcq", "unit-conversion"],
+    { topicIds: ["topic-a"], mcqBankIds: ["bank-a", "bank-b"] }
+  );
+  assert.deepEqual(recipe, [
+    { type: "problem", topicId: "topic-a" },
+    { type: "mcq", bankId: "bank-a", blockSize: 1 },
+    { type: "unit-conversion" },
+    { type: "mcq", bankId: "bank-b", blockSize: 1 }
+  ]);
+});

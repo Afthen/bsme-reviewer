@@ -2,7 +2,8 @@ import { STUDY_ACTIVITY_TYPES } from "./study_session.js";
 
 export function buildStudyActivityRecipe(activityTypes, {
   mcqBlockSize = 5,
-  topicIds = []
+  topicIds = [],
+  mcqBankIds = []
 } = {}) {
   if (!Array.isArray(activityTypes) || activityTypes.length === 0) {
     throw new TypeError("Study mode selection must be a non-empty ordered array.");
@@ -20,10 +21,20 @@ export function buildStudyActivityRecipe(activityTypes, {
     throw new TypeError("Study topic scope must contain unique non-empty topic IDs.");
   }
 
+  if (!Array.isArray(mcqBankIds) ||
+      mcqBankIds.some(id => typeof id !== "string" || !id.trim()) ||
+      new Set(mcqBankIds).size !== mcqBankIds.length) {
+    throw new TypeError("Study MCQ scope must contain unique non-empty bank IDs.");
+  }
+
   const topicScope = [...topicIds];
+  const bankScope = [...mcqBankIds];
   const slotsByMode = activityTypes.map(type => {
     if (["problem", "equation-selection"].includes(type) && topicScope.length > 0) {
       return topicScope.map(topicId => ({ type, topicId }));
+    }
+    if (type === "mcq" && bankScope.length > 0) {
+      return bankScope.map(bankId => ({ type, bankId, blockSize: Math.min(10000, mcqBlockSize) }));
     }
     return [{
       type,
@@ -31,9 +42,8 @@ export function buildStudyActivityRecipe(activityTypes, {
     }];
   });
 
-  // Round-robin across the selected modes. Topic-based modes visit every
-  // selected topic once per cycle; MCQ reviews pool every selected bank, and
-  // unit conversion remains its own topic-independent activity.
+  // Round-robin across selected modes, topics, and MCQ banks. Every bank
+  // is an independent producer lane so exhaustion redistributes fairly.
   const recipe = [];
   const cycleLength = Math.max(...slotsByMode.map(slots => slots.length));
   for (let index = 0; index < cycleLength; index++) {
