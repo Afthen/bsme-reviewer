@@ -580,8 +580,6 @@ test("whole-Test deadline survives restore and timeout leaves the exposed unansw
   const queue = materializeStudyQueue(plan);
   const state = createStudySessionState(plan, queue, 1000);
   assert.equal(state.testDeadlineAt, 11000);
-  const presented = markStudyActivityPresented(state, queue[0].activityId, 1500);
-  assert.equal(presented.success, true);
   assert.equal(state.timedOutActivityId, null);
   const presented = markStudyActivityPresented(state, queue[0].activityId, 2000);
   const checkpoint = checkpointStudyActivity(presented.state, {
