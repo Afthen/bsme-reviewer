@@ -79,7 +79,10 @@ function renderQuestionCountControl(settings, onChange) {
       input.value = String(Math.max(1, Math.min(Math.trunc(settings.questionCount) || 1, 10000)));
       return;
     }
-    onChange({ questionCount: value });
+    const saved = onChange({ questionCount: value });
+    if (saved?.success === false) {
+      input.value = String(Math.max(1, Math.min(Math.trunc(settings.questionCount) || 1, 10000)));
+    }
   });
   wrap.appendChild(input);
   return wrap;
@@ -101,6 +104,22 @@ function renderSessionSettings(launchMode, settings, onChange) {
     wrap.appendChild(timer);
   }
   return wrap;
+}
+
+function buildSessionSummaryText(available, mcqQuestionCountMax, questionCount) {
+  const mcqSelected = available.some(activity => activity.id === "mcq");
+  const mcqOnly = available.length === 1 && available[0].id === "mcq";
+  if (mcqOnly && mcqQuestionCountMax < questionCount) {
+    return mcqQuestionCountMax > 0
+      ? `MCQ-only scope contains ${mcqQuestionCountMax} unique available questions; this session will be capped at ${mcqQuestionCountMax}.`
+      : "The selected MCQ banks contain no available questions.";
+  }
+  if (mcqSelected && !mcqOnly && mcqQuestionCountMax < questionCount) {
+    return mcqQuestionCountMax > 0
+      ? `MCQ scope contains ${mcqQuestionCountMax} available questions; the other selected activities will fill the remaining session quota.`
+      : "No selected MCQ questions are available; the other selected activities will fill the session quota.";
+  }
+  return `Session quota: ${questionCount} questions. MCQ questions are counted individually; other selected activities contribute one question per task.`;
 }
 
 /**
@@ -200,20 +219,16 @@ export function renderStudyLauncherView(root, {
 
   const sessionControls = element("section", "study-launcher-session-controls");
   sessionControls.setAttribute("aria-label", "Session settings");
-  sessionControls.appendChild(renderSessionSettings(launchMode, sessionSettings, onSessionSettingsChange));
-  const mcqSelected = available.some(activity => activity.id === "mcq");
-  const mcqOnly = available.length === 1 && available[0].id === "mcq";
-  let summaryText = `Session quota: ${sessionSettings.questionCount} questions. MCQ questions are counted individually; other selected activities contribute one question per task.`;
-  if (mcqOnly && mcqQuestionCountMax < sessionSettings.questionCount) {
-    summaryText = mcqQuestionCountMax > 0
-      ? `MCQ-only scope contains ${mcqQuestionCountMax} unique available questions; this session will be capped at ${mcqQuestionCountMax}.`
-      : "The selected MCQ banks contain no available questions.";
-  } else if (mcqSelected && !mcqOnly && mcqQuestionCountMax < sessionSettings.questionCount) {
-    summaryText = mcqQuestionCountMax > 0
-      ? `MCQ scope contains ${mcqQuestionCountMax} available questions; the other selected activities will fill the remaining session quota.`
-      : "No selected MCQ questions are available; the other selected activities will fill the session quota.";
-  }
-  const summary = element("p", "study-launcher-session-summary", summaryText);
+  let summary = null;
+  const onSettingsChange = patch => {
+    const saved = onSessionSettingsChange(patch);
+    if (saved?.success !== false) Object.assign(sessionSettings, patch);
+    if (summary) summary.textContent = buildSessionSummaryText(available, mcqQuestionCountMax, sessionSettings.questionCount);
+    return saved;
+  };
+  sessionControls.appendChild(renderSessionSettings(launchMode, sessionSettings, onSettingsChange));
+  summary = element("p", "study-launcher-session-summary",
+    buildSessionSummaryText(available, mcqQuestionCountMax, sessionSettings.questionCount));
   sessionControls.appendChild(summary);
 
   const scopeProblems = available.filter(activity =>
