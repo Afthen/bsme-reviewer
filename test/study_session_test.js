@@ -7,6 +7,8 @@ import {
   materializeStudyQueue,
   createStudySessionState,
   markStudyActivityPresented,
+  recordStudyPreparationFailure,
+  STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT,
   getCurrentStudyActivity,
   checkpointStudyActivity,
   pauseStudySession,
@@ -734,6 +736,39 @@ test("whole-Test deadline survives restore and timeout leaves the exposed unansw
   assert.equal(validateStudySessionState(corrupted), false);
 });
 
+
+test("pre-exposure preparation failures are bounded, persisted, and never consume a question slot", () => {
+  const plan = createStudyPlan({
+    sessionId: "quota-preparation-failures",
+    topicIds: ["topic-a"],
+    recipe: [{ type: "problem", topicId: "topic-a" }],
+    questionQuota: 1
+  });
+  const queue = materializeStudyQueue(plan);
+  let state = createStudySessionState(plan, queue, 100);
+  for (let count = 1; count <= STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT; count++) {
+    const failure = recordStudyPreparationFailure(state, queue[0].activityId, 100 + count);
+    assert.equal(failure.success, true);
+    state = failure.state;
+    assert.equal(state.preparationFailures[queue[0].activityId], count);
+    assert.equal(state.cursor, 0);
+    assert.equal(state.presentedActivityId, null);
+    assert.deepEqual(state.outcomes, []);
+  }
+  const exhausted = recordStudyPreparationFailure(state, queue[0].activityId, 200);
+  assert.equal(exhausted.success, false);
+  assert.equal(exhausted.reason, "retry_limit_reached");
+  assert.equal(exhausted.state.preparationFailures[queue[0].activityId], STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT);
+  assert.equal(validateStudySessionState(exhausted.state), true);
+  const restored = restoreStudySession(exhausted.state);
+  assert.equal(restored.success, true);
+  assert.equal(restored.state.preparationFailures[queue[0].activityId], STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT);
+
+  const presented = markStudyActivityPresented(restored.state, queue[0].activityId, 300);
+  assert.equal(presented.success, true);
+  assert.deepEqual(presented.state.preparationFailures, {});
+  assert.equal(validateStudySessionState(presented.state), true);
+});
 
 test("a generated question slot cannot be skipped or completed before it is presented", () => {
   const plan = createStudyPlan({
