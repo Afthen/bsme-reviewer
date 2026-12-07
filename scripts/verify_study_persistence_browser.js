@@ -974,6 +974,8 @@ try {
         currentActivityId: session?.currentActivityState?.activityId ?? null,
         selectedEquationIds: session?.currentActivityState?.selectedEquationIds ?? null,
         questionQuota: session?.plan?.questionQuota ?? null,
+        planSelectedModes: session?.plan?.selectedActivityTypes ?? null,
+        planEligibleModes: session?.plan?.eligibleActivityTypes ?? null,
         queue: (session?.queue || []).map(item => ({
           type: item.type,
           round: item.round,
@@ -994,6 +996,8 @@ try {
     const before = await queueSnapshot();
     const expectedCycle = ["problem", "mcq", "equation-selection"];
     if (before.questionQuota !== 6 || before.queue.length !== 6 ||
+        before.planSelectedModes.join(",") !== expectedCycle.join(",") ||
+        before.planEligibleModes.join(",") !== expectedCycle.join(",") ||
         before.queue.slice(0, 3).map(item => item.type).join(",") !== expectedCycle.join(",") ||
         before.queue.slice(3, 6).map(item => item.type).join(",") !== expectedCycle.join(",") ||
         before.queue[0].bundleId !== null ||
@@ -1007,6 +1011,8 @@ try {
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     const afterResume = await queueSnapshot();
     if (JSON.stringify(afterResume.queue) !== JSON.stringify(before.queue) ||
+        afterResume.planSelectedModes.join(",") !== before.planSelectedModes.join(",") ||
+        afterResume.planEligibleModes.join(",") !== before.planEligibleModes.join(",") ||
         afterResume.selectedModes.join(",") !== before.selectedModes.join(",") || errors.length) {
       throw new Error("Mixed-mode queue or selected scope changed on refresh: " + JSON.stringify({ before, afterResume, errors }));
     }
