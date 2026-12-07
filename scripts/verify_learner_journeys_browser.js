@@ -256,6 +256,73 @@ async function runSubmittedMcqTimeoutJourney() {
   });
 }
 
+async function runUnansweredMcqTimeoutJourney() {
+  return withBrowserCase({
+    name: "journey-unanswered-mcq-is-not-graded-at-session-deadline",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 1, testTimerSeconds: 60 })
+    },
+    seed: 32024
+  }, async ({ page }) => {
+    await waitForApp(page);
+    const started = await page.evaluate(async () => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      dispatchStudyCommand("activity-selection", { activityTypes: ["mcq"] });
+      dispatchStudyCommand("launch-mode", { mode: "test" });
+      dispatchStudyCommand("settings", { questionCount: 1, testTimerSeconds: 60 });
+      return dispatchStudyCommand("start", { activityTypes: ["mcq"], questionQuota: 1 });
+    });
+    assert.equal(started?.success, true);
+    await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
+    const before = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        activityId: session?.queue?.[session?.cursor]?.activityId,
+        presentedActivityId: session?.presentedActivityId,
+        outcomes: session?.outcomes?.length,
+        answers: session?.currentActivityState?.mcq?.answers,
+        examSubmitted: session?.currentActivityState?.mcq?.examSubmitted
+      };
+    });
+    assert.equal(before.presentedActivityId, before.activityId);
+    assert.equal(before.outcomes, 0);
+    assert.deepEqual(before.answers, {});
+    assert.equal(before.examSubmitted, false);
+
+    await page.evaluate(() => {
+      const now = Date.now();
+      Date.now = () => now + 60000;
+    });
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 10000 });
+    const ended = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        status: session?.status,
+        reason: session?.endReason,
+        cursor: session?.cursor,
+        outcomes: session?.outcomes?.length,
+        presented: session?.presentedActivityId,
+        timedOut: session?.timedOutActivityId,
+        answers: session?.currentActivityState?.mcq?.answers,
+        examSubmitted: session?.currentActivityState?.mcq?.examSubmitted
+      };
+    });
+    assert.deepEqual(ended, {
+      status: "ended",
+      reason: "test-timeout",
+      cursor: 0,
+      outcomes: 0,
+      presented: before.activityId,
+      timedOut: before.activityId,
+      answers: {},
+      examSubmitted: false
+    });
+    return { before, ended };
+  });
+}
+
 async function runMixedScopeFallbackJourney() {
   return withBrowserCase({
     name: "journey-mixed-scope-fallback-to-eligible-lanes",
@@ -906,6 +973,7 @@ results.push(await runPartialProblemGradingJourney());
 results.push(await runProductionStudyDispatcherJourney());
 results.push(await runProductionMcqDispatcherJourney());
 results.push(await runSubmittedMcqTimeoutJourney());
+results.push(await runUnansweredMcqTimeoutJourney());
 results.push(await runMixedScopeFallbackJourney());
 results.push(await runUntouchedSkipJourney());
 results.push(await runEarlyEndJourney());
