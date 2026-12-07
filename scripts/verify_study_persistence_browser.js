@@ -554,7 +554,7 @@ try {
       throw new Error("Refreshing Problem Test changed its immutable queue, exposure, or absolute deadline: " + JSON.stringify({ beforeRefresh, afterRefresh, errors }));
     }
     await page.waitForFunction(
-      () => document.querySelector("#view-study h1")?.textContent === "Study session complete",
+      () => document.querySelector("#view-study h1")?.textContent === "Test session complete",
       null,
       { timeout: 20000 }
     );
