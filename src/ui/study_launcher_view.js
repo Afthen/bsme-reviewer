@@ -106,9 +106,12 @@ function renderSessionSettings(launchMode, settings, onChange) {
   return wrap;
 }
 
-function buildSessionSummaryText(available, mcqQuestionCountMax, questionCount) {
-  const mcqSelected = available.some(activity => activity.id === "mcq");
-  const mcqOnly = available.length === 1 && available[0].id === "mcq";
+function buildSessionSummaryText(available, eligible, mcqQuestionCountMax, questionCount) {
+  const mcqSelected = eligible.some(activity => activity.id === "mcq");
+  const mcqOnly = eligible.length === 1 && eligible[0].id === "mcq";
+  if (eligible.length === 0 && available.length === 1 && available[0].id === "mcq" && mcqQuestionCountMax === 0) {
+    return "The selected MCQ banks contain no available questions.";
+  }
   if (mcqOnly && mcqQuestionCountMax < questionCount) {
     return mcqQuestionCountMax > 0
       ? `MCQ-only scope contains ${mcqQuestionCountMax} unique available questions; this session will be capped at ${mcqQuestionCountMax}.`
@@ -171,6 +174,12 @@ export function renderStudyLauncherView(root, {
   const available = selectedActivityTypes
     .map(id => ACTIVITIES.find(activity => activity.id === id))
     .filter(activity => activity && (launchMode !== "test" || testActivities.has(activity.id)));
+  const eligible = available.filter(activity =>
+    activity.scope === "none" ||
+    (activity.scope === "topics" && topicCount > 0) ||
+    (activity.scope === "banks" && mcqBankCount > 0 && mcqQuestionCountMax > 0)
+  );
+  const unavailable = available.filter(activity => !eligible.includes(activity));
   const list = element("section", "study-launcher-list primer-action-list");
   list.setAttribute("aria-label", launchMode === "test" ? "Available test activities" : "Available study activities");
   list.setAttribute("role", "list");
@@ -223,20 +232,14 @@ export function renderStudyLauncherView(root, {
   const onSettingsChange = patch => {
     const saved = onSessionSettingsChange(patch);
     if (saved?.success !== false) Object.assign(sessionSettings, patch);
-    if (summary) summary.textContent = buildSessionSummaryText(available, mcqQuestionCountMax, sessionSettings.questionCount);
+    if (summary) summary.textContent = buildSessionSummaryText(available, eligible, mcqQuestionCountMax, sessionSettings.questionCount);
     return saved;
   };
   sessionControls.appendChild(renderSessionSettings(launchMode, sessionSettings, onSettingsChange));
   summary = element("p", "study-launcher-session-summary",
-    buildSessionSummaryText(available, mcqQuestionCountMax, sessionSettings.questionCount));
+    buildSessionSummaryText(available, eligible, mcqQuestionCountMax, sessionSettings.questionCount));
   sessionControls.appendChild(summary);
 
-  const eligible = available.filter(activity =>
-    activity.scope === "none" ||
-    (activity.scope === "topics" && topicCount > 0) ||
-    (activity.scope === "banks" && mcqBankCount > 0 && mcqQuestionCountMax > 0)
-  );
-  const unavailable = available.filter(activity => !eligible.includes(activity));
   if (unavailable.length > 0) {
     sessionControls.appendChild(element("p", "study-launcher-requirement",
       `These selected activities have no available scope and will be omitted from this session: ${unavailable.map(activity => activity.title).join(", ")}.`
