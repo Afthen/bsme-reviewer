@@ -287,6 +287,12 @@ function reorderGroups(groups, masteryScores, seed) {
 
 export function validateStudyPlan(plan) {
   const generationProfile = plan?.generationProfile;
+  const expectedRealizableQuota = plan?.questionQuota === undefined
+    ? null
+    : plan.recipe?.every(entry => entry.type === "mcq")
+      ? Math.min(plan.questionQuota, plan.mcqQuestions?.length ?? 0)
+      : plan.questionQuota;
+  const realizableQuota = plan?.realizableQuestionQuota ?? expectedRealizableQuota;
   return Boolean(
     plan && plan.version === STUDY_SESSION_VERSION &&
     typeof plan.sessionId === "string" && plan.sessionId.trim().length > 0 &&
@@ -299,12 +305,10 @@ export function validateStudyPlan(plan) {
     Number.isSafeInteger(plan.rounds) && plan.rounds > 0 &&
     (plan.questionQuota === undefined || (
       Number.isSafeInteger(plan.questionQuota) && plan.questionQuota > 0 && plan.questionQuota <= 10000 &&
-      Number.isSafeInteger(plan.realizableQuestionQuota ?? plan.questionQuota) &&
-      (plan.realizableQuestionQuota ?? plan.questionQuota) >= 0 &&
-      (plan.realizableQuestionQuota ?? plan.questionQuota) <= plan.questionQuota &&
-      (plan.recipe.every(entry => entry.type === "mcq")
-        ? (plan.realizableQuestionQuota ?? plan.questionQuota) === Math.min(plan.questionQuota, plan.mcqQuestions?.length ?? 0)
-        : (plan.realizableQuestionQuota ?? plan.questionQuota) === plan.questionQuota) &&
+      Number.isSafeInteger(realizableQuota) &&
+      realizableQuota >= 0 &&
+      realizableQuota <= plan.questionQuota &&
+      realizableQuota === expectedRealizableQuota &&
       plan.rounds === 1 && Array.isArray(plan.mcqQuestions) &&
       plan.mcqQuestions.every(ref => ref && typeof ref.bankId === "string" &&
         plan.scope.mcqBankIds.includes(ref.bankId) && typeof ref.questionId === "string" && ref.questionId.trim()) &&
@@ -318,6 +322,13 @@ export function validateStudyPlan(plan) {
     generationProfile && Number.isSafeInteger(generationProfile.minimumSteps) &&
     generationProfile.minimumSteps >= 1 && generationProfile.disableFading === true
   );
+}
+
+function expectedRealizableQuotaForPlan(plan) {
+  if (plan.questionQuota === undefined) return null;
+  return plan.recipe.every(entry => entry.type === "mcq")
+    ? Math.min(plan.questionQuota, plan.mcqQuestions.length)
+    : plan.questionQuota;
 }
 
 function materializeQuestionQuotaQueue(plan) {
@@ -370,11 +381,7 @@ function materializeQuestionQuotaQueue(plan) {
     return null;
   };
 
-  const targetQuota = plan.realizableQuestionQuota ?? (
-    plan.recipe.every(entry => entry.type === "mcq")
-      ? Math.min(plan.questionQuota, plan.mcqQuestions.length)
-      : plan.questionQuota
-  );
+  const targetQuota = plan.realizableQuestionQuota ?? expectedRealizableQuotaForPlan(plan);
   while (queue.length < targetQuota) {
     let progressed = false;
     for (const group of groups) {
