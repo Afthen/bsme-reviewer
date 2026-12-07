@@ -320,13 +320,14 @@ export function validateStudyPlan(plan) {
     : [];
   const selectedTypes = plan?.selectedActivityTypes ?? recipeActivityTypes;
   const eligibleTypes = plan?.eligibleActivityTypes ?? recipeActivityTypes;
+  const effectiveLaunchMode = plan?.launchMode ?? (plan?.testTimeLimitSeconds > 0 ? "test" : "study");
   return Boolean(
     plan && plan.version === STUDY_SESSION_VERSION &&
     isActivityTypeList(selectedTypes) && isActivityTypeList(eligibleTypes) &&
     eligibleTypes.length === recipeActivityTypes.length &&
     eligibleTypes.every((type, index) => type === recipeActivityTypes[index]) &&
     eligibleTypes.every(type => selectedTypes.includes(type)) &&
-    ((plan.launchMode ?? "study") !== "test" || eligibleTypes.every(type => ["problem", "mcq"].includes(type))) &&
+    (effectiveLaunchMode !== "test" || eligibleTypes.every(type => ["problem", "mcq"].includes(type))) &&
     typeof plan.sessionId === "string" && plan.sessionId.trim().length > 0 &&
     plan.scope && isIdList(plan.scope.topicIds) && isIdList(plan.scope.mcqBankIds) &&
     isNormalizedRecipe(plan.recipe) &&
