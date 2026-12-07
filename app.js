@@ -130,6 +130,7 @@ let studyLaunchMode = loadStudyLaunchMode();
 let studyMcqSettings = loadStudyMcqSettings();
 let studySessionSettings = loadStudySessionSettings();
 let studySessionTimerHandle = null;
+let studyLaunchPending = false;
 const studyCommands = createStudyCommandDispatcher({
   "activity-selection": payload => {
     const saved = saveStudyActivityTypes(payload.activityTypes);
@@ -448,14 +449,26 @@ function resumeStudySessionFromStorage() {
 }
 
 async function startStudySession({ activityTypes = [], questionQuota = studySessionSettings.questionCount } = {}) {
+  if (studyLaunchPending || studyState?.status === "active" || studyState?.status === "paused") {
+    return { success: false, reason: "session_already_active" };
+  }
+  studyLaunchPending = true;
+  const launchSnapshot = {
+    activityTypes: [...activityTypes],
+    topicIds: [...selectedTopicIds],
+    selectedMcqIds: [...selectedMcqIds],
+    launchMode: studyLaunchMode,
+    questionQuota: Math.max(1, Math.min(10000, Math.trunc(Number(questionQuota) || 1))),
+    testTimerSeconds: studySessionSettings.testTimerSeconds
+  };
   const sessionId = `study-${Date.now().toString(36)}`;
   try {
-    const selectedBanks = activityTypes.includes("mcq")
-      ? (await getSelectedMcqSets(selectedMcqIds)).filter(bank => Array.isArray(bank.questions) && bank.questions.length > 0)
+    const selectedBanks = launchSnapshot.activityTypes.includes("mcq")
+      ? (await getSelectedMcqSets(launchSnapshot.selectedMcqIds)).filter(bank => Array.isArray(bank.questions) && bank.questions.length > 0)
       : [];
-    const recipe = buildStudyActivityRecipe(activityTypes, {
+    const recipe = buildStudyActivityRecipe(launchSnapshot.activityTypes, {
       mcqBlockSize: 1,
-      topicIds: selectedTopicIds,
+      topicIds: launchSnapshot.topicIds,
       mcqBankIds: selectedBanks.map(bank => bank.id)
     });
     const availableMcqCount = selectedBanks.reduce((sum, bank) => sum + bank.questions.length, 0);
@@ -463,16 +476,15 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
       ? selectBatch(selectedBanks, availableMcqCount, { random: createStudySeededRandom(sessionId) })
         .map(entry => ({ bankId: entry.setId, questionId: String(entry.item.id) }))
       : [];
-    const normalizedQuota = Math.max(1, Math.min(10000, Math.trunc(Number(questionQuota) || 1)));
     const plan = createStudyPlan({
       sessionId,
-      topicIds: selectedTopicIds,
+      topicIds: launchSnapshot.topicIds,
       mcqBankIds: selectedBanks.map(bank => bank.id),
       recipe,
-      questionQuota: normalizedQuota,
+      questionQuota: launchSnapshot.questionQuota,
       mcqQuestions,
-      testTimeLimitSeconds: studyLaunchMode === "test" ? studySessionSettings.testTimerSeconds : 0,
-      launchMode: studyLaunchMode,
+      testTimeLimitSeconds: launchSnapshot.launchMode === "test" ? launchSnapshot.testTimerSeconds : 0,
+      launchMode: launchSnapshot.launchMode,
       seed: sessionId
     });
     const queue = materializeStudyQueue(plan);
@@ -481,8 +493,12 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
     persistStudyState();
     startStudySessionTimer();
     await renderCurrentStudyActivity();
+    return { success: true, state: studyState };
   } catch (error) {
     renderStudyActivityError(error, renderStudyHome);
+    return { success: false, reason: "session_start_failed", error };
+  } finally {
+    studyLaunchPending = false;
   }
 }
 function skipCurrentStudyActivity() {
