@@ -194,10 +194,13 @@ test("Study Modes toggle immediately and launch through one continuous session",
   assert.doesNotMatch(html, /id="study-session-setup"|topic-dropdown-container/);
   assert.doesNotMatch(html, /id="app-mode-switch"/);
   assert.doesNotMatch(app, /app-mode-switch|renderStudySetupView|study-session-setup/);
-  assert.ok(app.includes("buildStudyActivityRecipe(activityTypes, {"));
-  assert.ok(app.includes("topicIds: selectedTopicIds"));
-  assert.ok(app.includes("mcqBankIds: selectedBanks.map(bank => bank.id)"));
-  assert.ok(app.includes("questionQuota: normalizedQuota"));
+  assert.ok(app.includes("buildStudyActivityRecipe(launchSnapshot.activityTypes, {"));
+  assert.ok(app.includes("topicIds: launchSnapshot.topicIds"));
+  assert.ok(app.includes("getSelectedMcqSets(launchSnapshot.selectedMcqIds)"));
+  assert.ok(app.includes("questionQuota: launchSnapshot.questionQuota"));
+  assert.ok(app.includes("launchMode: launchSnapshot.launchMode"));
+  assert.ok(app.includes("if (studyLaunchPending || studyState?.status === \"active\""));
+  assert.ok(app.includes("studyLaunchPending = false;"));
   assert.match(app, /createStudyCommandDispatcher/);
   assert.match(app, /studyCommands\.dispatch\("start"/);
   assert.match(read("../src/ui/mcq_view.js"), /mcqCommands\.dispatch\("answer"/);
