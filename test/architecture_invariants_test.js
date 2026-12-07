@@ -198,6 +198,10 @@ test("Study Modes toggle immediately and launch through one continuous session",
   assert.ok(app.includes("topicIds: selectedTopicIds"));
   assert.ok(app.includes("mcqBankIds: selectedBanks.map(bank => bank.id)"));
   assert.ok(app.includes("questionQuota: normalizedQuota"));
+  assert.match(app, /createStudyCommandDispatcher/);
+  assert.match(app, /studyCommands\.dispatch\("start"/);
+  assert.match(read("../src/ui/mcq_view.js"), /mcqCommands\.dispatch\("answer"/);
+  assert.match(read("../src/ui/mcq_view.js"), /mcqCommands\.dispatch\("submit"/);
   assert.match(launcher, /Start Study session/);
   assert.match(launcher, /Questions per session/);
   assert.ok(launcher.includes("questionQuota: sessionSettings.questionCount"));
