@@ -456,6 +456,153 @@ try {
     await context.close();
   }
 
+  // Mixed Test sessions redistribute MCQ exhaustion to Problem Generation.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await page.evaluate(() => {
+      localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(["problem", "mcq"]));
+      localStorage.setItem("bsme.studyLaunchMode.v1", "test");
+      localStorage.setItem("bsme.studySessionSettings.v1", JSON.stringify({ questionCount: 100, testTimerSeconds: 0 }));
+    });
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-study .study-launcher-start").click();
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const mixed = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        requested: session?.plan?.questionQuota,
+        realizable: session?.plan?.realizableQuestionQuota,
+        queueLength: session?.queue?.length,
+        mcqCount: session?.queue?.filter(item => item.type === "mcq").length,
+        problemCount: session?.queue?.filter(item => item.type === "problem").length
+      };
+    });
+    if (mixed.requested !== 100 || mixed.realizable !== 100 || mixed.queueLength !== 100 ||
+        mixed.mcqCount <= 0 || mixed.mcqCount >= 100 || mixed.problemCount !== 100 - mixed.mcqCount || errors.length) {
+      throw new Error("Mixed Test did not redistribute exhausted MCQ capacity across Problem Generation: " + JSON.stringify({ mixed, errors }));
+    }
+    console.log(JSON.stringify({ check: "mixed-test-mcq-exhaustion-redistribution", mixed }));
+    await context.close();
+  }
+
+  // MCQ-only Test sessions cap the realized queue to the unique available pool.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await page.evaluate(() => {
+      localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(["mcq"]));
+      localStorage.setItem("bsme.studyLaunchMode.v1", "test");
+      localStorage.setItem("bsme.studySessionSettings.v1", JSON.stringify({ questionCount: 1000, testTimerSeconds: 0 }));
+    });
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const notice = await page.locator("#view-study .study-launcher-session-summary").innerText();
+    if (!/unique available questions/.test(notice) || !/capped at/.test(notice)) {
+      throw new Error("MCQ-only launcher did not disclose its exact realizable cap: " + notice);
+    }
+    await page.locator("#view-study .study-launcher-start").click();
+    await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
+    const capped = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        requested: session?.plan?.questionQuota,
+        realizable: session?.plan?.realizableQuestionQuota,
+        selectedUnique: session?.plan?.mcqQuestions?.length,
+        queueLength: session?.queue?.length,
+        queueUnique: new Set((session?.queue || []).map(item => item.bankId + "::" + item.questionId)).size
+      };
+    });
+    if (capped.requested !== 1000 || capped.realizable !== capped.selectedUnique ||
+        capped.queueLength !== capped.realizable || capped.queueUnique !== capped.realizable ||
+        capped.realizable <= 0 || capped.realizable >= capped.requested || errors.length) {
+      throw new Error("MCQ-only queue did not cap to unique available questions: " + JSON.stringify({ capped, errors }));
+    }
+    console.log(JSON.stringify({ check: "mcq-only-realizable-quota-cap", notice, capped }));
+    await context.close();
+  }
+
+  // Test's one absolute deadline also governs generated problems and survives refresh.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await page.evaluate(() => {
+      localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(["problem"]));
+      localStorage.setItem("bsme.studyLaunchMode.v1", "test");
+      localStorage.setItem("bsme.studySessionSettings.v1", JSON.stringify({ questionCount: 5, testTimerSeconds: 12 }));
+    });
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    if (await page.locator("#view-study .study-launcher-start").innerText() !== "Start Test session") {
+      throw new Error("Test launcher CTA does not identify the Test session.");
+    }
+    await page.locator("#view-study .study-launcher-start").click();
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const beforeRefresh = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        deadline: session?.testDeadlineAt,
+        quota: session?.plan?.questionQuota,
+        realizable: session?.plan?.realizableQuestionQuota,
+        queue: session?.queue,
+        cursor: session?.cursor,
+        presented: session?.presentedActivityId,
+        current: session?.queue?.[session?.cursor]?.activityId,
+        checkpoint: session?.currentActivityState?.activityId
+      };
+    });
+    if (!beforeRefresh.deadline || beforeRefresh.quota !== 5 || beforeRefresh.realizable !== 5 ||
+        beforeRefresh.cursor !== 0 || beforeRefresh.presented !== beforeRefresh.current ||
+        beforeRefresh.checkpoint !== beforeRefresh.current) {
+      throw new Error("Problem Test did not expose and checkpoint its first question: " + JSON.stringify(beforeRefresh));
+    }
+    await page.waitForTimeout(1000);
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const afterRefresh = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        deadline: session?.testDeadlineAt,
+        queue: session?.queue,
+        cursor: session?.cursor,
+        presented: session?.presentedActivityId,
+        checkpoint: session?.currentActivityState?.activityId
+      };
+    });
+    if (afterRefresh.deadline !== beforeRefresh.deadline ||
+        JSON.stringify(afterRefresh.queue) !== JSON.stringify(beforeRefresh.queue) ||
+        afterRefresh.cursor !== beforeRefresh.cursor ||
+        afterRefresh.presented !== beforeRefresh.presented ||
+        afterRefresh.checkpoint !== beforeRefresh.checkpoint || errors.length) {
+      throw new Error("Problem Test refresh changed the queue, checkpoint, or absolute deadline: " + JSON.stringify({ beforeRefresh, afterRefresh, errors }));
+    }
+    await page.waitForFunction(
+      () => document.querySelector("#view-study h1")?.textContent === "Test session complete",
+      null,
+      { timeout: 20000 }
+    );
+    const expired = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        status: session?.status,
+        reason: session?.endReason,
+        cursor: session?.cursor,
+        outcomes: session?.outcomes?.length,
+        timedOut: session?.timedOutActivityId,
+        presented: session?.presentedActivityId,
+        checkpoint: session?.currentActivityState?.activityId,
+        summary: document.querySelector("#view-study p")?.textContent || ""
+      };
+    });
+    if (expired.status !== "ended" || expired.reason !== "test-timeout" ||
+        expired.cursor !== 0 || expired.outcomes !== 0 ||
+        expired.timedOut !== expired.presented || expired.timedOut !== expired.checkpoint ||
+        !expired.summary.includes("Unanswered work was not graded as incorrect") || errors.length) {
+      throw new Error("Problem Test timeout fabricated an outcome or lost its active checkpoint: " + JSON.stringify({ expired, errors }));
+    }
+    console.log(JSON.stringify({ check: "problem-test-deadline-refresh-recovery", beforeRefresh, afterRefresh, expired }));
+    await context.close();
+  }
+
   // Study remains one-question-at-a-time and learner-paced; legacy per-question timer data is ignored.
   {
     const { context, page, errors } = await createStudyPage();
