@@ -5,6 +5,7 @@ import {
   createStudyPlan,
   materializeStudyQueue,
   createStudySessionState,
+  markStudyActivityPresented,
   getCurrentStudyActivity,
   checkpointStudyActivity,
   pauseStudySession,
@@ -579,6 +580,8 @@ test("whole-Test deadline survives restore and timeout leaves the exposed unansw
   const queue = materializeStudyQueue(plan);
   const state = createStudySessionState(plan, queue, 1000);
   assert.equal(state.testDeadlineAt, 11000);
+  const presented = markStudyActivityPresented(state, queue[0].activityId, 1500);
+  assert.equal(presented.success, true);
   assert.equal(state.timedOutActivityId, null);
   const presented = markStudyActivityPresented(state, queue[0].activityId, 2000);
   const checkpoint = checkpointStudyActivity(presented.state, {
@@ -603,4 +606,39 @@ test("whole-Test deadline survives restore and timeout leaves the exposed unansw
 
   const corrupted = { ...timeout.state, timedOutActivityId: queue[1].activityId };
   assert.equal(validateStudySessionState(corrupted), false);
+});
+
+
+test("a generated question slot cannot be skipped or completed before it is presented", () => {
+  const plan = createStudyPlan({
+    sessionId: "quota-exposure",
+    topicIds: ["topic-a"],
+    recipe: [{ type: "problem", topicId: "topic-a" }],
+    questionQuota: 1
+  });
+  const queue = materializeStudyQueue(plan);
+  const state = createStudySessionState(plan, queue, 100);
+  const premature = completeStudyActivity(state, {
+    activityId: queue[0].activityId,
+    type: "problem",
+    status: "skipped"
+  }, 200);
+  assert.equal(premature.success, false);
+  assert.equal(premature.reason, "activity_not_presented");
+  assert.equal(premature.state.cursor, 0);
+  assert.deepEqual(premature.state.outcomes, []);
+
+  const presented = markStudyActivityPresented(state, queue[0].activityId, 300);
+  assert.equal(presented.success, true);
+  assert.equal(presented.state.presentedActivityId, queue[0].activityId);
+  const skipped = completeStudyActivity(presented.state, {
+    activityId: queue[0].activityId,
+    type: "problem",
+    status: "skipped"
+  }, 400);
+  assert.equal(skipped.success, true);
+  assert.equal(skipped.state.status, "ended");
+  assert.equal(skipped.state.cursor, 1);
+  assert.equal(skipped.state.presentedActivityId, null);
+  assert.equal(skipped.state.outcomes.length, 1);
 });
