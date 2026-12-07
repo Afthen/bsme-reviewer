@@ -708,6 +708,19 @@ test("whole-Test deadline survives restore and timeout leaves the exposed unansw
   const state = createStudySessionState(plan, queue, 1000);
   assert.equal(state.testDeadlineAt, 11000);
   assert.equal(state.timedOutActivityId, null);
+  assert.equal(validateStudySessionState({ ...state, testDeadlineAt: 11001 }), false);
+
+  const studyPlan = createStudyPlan({
+    sessionId: "quota-untimed-study",
+    topicIds: ["topic-a"],
+    recipe: [{ type: "problem", topicId: "topic-a" }],
+    questionQuota: 1,
+    launchMode: "study",
+    testTimeLimitSeconds: 0
+  });
+  const studyState = createStudySessionState(studyPlan, materializeStudyQueue(studyPlan), 1000);
+  assert.equal(studyState.testDeadlineAt, null);
+  assert.equal(validateStudySessionState({ ...studyState, testDeadlineAt: 2000 }), false);
   const presented = markStudyActivityPresented(state, queue[0].activityId, 2000);
   const earlyTimeout = finishStudySession(presented.state, 10000, "test-timeout");
   assert.equal(earlyTimeout.success, false);
