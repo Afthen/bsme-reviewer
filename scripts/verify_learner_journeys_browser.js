@@ -423,11 +423,21 @@ async function runMcqJourney({ name, viewport, mobile = false, seed }) {
       .waitFor({ state: "visible", timeout: 60000 });
     const selectedAfter = await selectedKey();
     assert.equal(selectedAfter, selectedBefore, "the selected MCQ answer and grading state must restore visibly");
-    await page.locator("#mcq-stage .mcq-nav-row button").filter({ hasText: "Next" }).click();
-    await page.waitForFunction(() =>
-      /^2 \/ /.test(document.getElementById("mcq-toolbar-progress")?.textContent || "")
-    );
-    const progress = (await page.locator("#mcq-toolbar-progress").innerText()).trim();
+    await page.locator("#mcq-stage .mcq-nav-row button").last().click();
+    await page.locator("#mcq-stage button").filter({ hasText: "Continue Study" })
+      .waitFor({ state: "visible", timeout: 30000 });
+    await page.locator("#mcq-stage button").filter({ hasText: "Continue Study" }).click();
+    await page.waitForFunction(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return session?.cursor === 1 && session?.status === "active";
+    }, null, { timeout: 30000 });
+    await page.locator("#mcq-stage .mcq-option-btn").first()
+      .waitFor({ state: "visible", timeout: 30000 });
+    const progress = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return { cursor: session?.cursor, quota: session?.plan?.questionQuota };
+    });
+    assert.deepEqual(progress, { cursor: 1, quota: 2 });
     return { question, selectedAnswer: selectedAfter, progress, viewport };
   });
 }
