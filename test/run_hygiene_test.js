@@ -306,7 +306,6 @@ describe("Hygiene: Strict Δ Compound Units & Registry Integrity", () => {
 });
 
 // ============================================================================
-// ============================================================================
 // TARGETED CI SOURCE-TO-TEST COVERAGE CONTRACT
 // ============================================================================
 describe("CI targeted source-to-test mappings", () => {
@@ -323,7 +322,8 @@ describe("CI targeted source-to-test mappings", () => {
     return caseLines.slice(index, end + 1).join("\n");
   }
 
-  const directMappings = [["src/core/equation_path.js","test/equation_path_test.js"],["src/core/learner_knowledge.js","test/learner_knowledge_test.js"],["src/core/numerical_quadrature.js","test/numerical_quadrature_test.js"],["src/core/solution_derivation.js","test/solution_derivation_test.js"],["src/core/unit_catalog.js","test/unit_catalog_test.js"],["src/core/unit_conversion_activity.js","test/unit_conversion_activity_test.js"],["src/core/unit_forms.js","test/unit_forms_test.js"],["src/ui/equation_selection_view.js","test/equation_selection_view_test.js"],["src/ui/mcq_math_typesetting.js","test/mcq_math_typesetting_test.js"],["src/ui/mcq_question_media.js","test/mcq_question_media_test.js"],["src/ui/mcq_setup_view.js","test/mcq_setup_view_test.js"],["src/ui/mcq_timer.js","test/mcq_timer_test.js"],["src/ui/study_topic_tags.js","test/study_topic_tags_test.js"],["src/ui/theme_controller.js","test/theme_controller_test.js"],["src/ui/topic_reference_view.js","test/topic_reference_view_test.js"],["src/ui/unit_conversion_view.js","test/unit_conversion_view_test.js"],["src/ui/xmb_model.js","test/xmb_model_test.js"]];
+  const directMappings = [["src/core/equation_path.js","test/equation_path_test.js"],["src/core/learner_knowledge.js","test/learner_knowledge_test.js"],["src/core/numerical_quadrature.js","test/numerical_quadrature_test.js"],["src/core/solution_derivation.js","test/solution_derivation_test.js"],["src/core/unit_catalog.js","test/unit_catalog_test.js"],["src/core/unit_conversion_activity.js","test/unit_conversion_activity_test.js"],["src/core/unit_forms.js","test/unit_forms_test.js"],["src/ui/equation_selection_view.js","test/equation_selection_view_test.js"],["src/ui/mcq_math_typesetting.js","test/mcq_math_typesetting_test.js"],["src/ui/mcq_question_media.js","test/mcq_question_media_test.js"],["src/ui/mcq_setup_view.js","test/mcq_setup_view_test.js"],["src/ui/mcq_timer.js","test/mcq_timer_test.js"],["src/ui/study_topic_tags.js","test/study_topic_tags_test.js"],
+    ["src/ui/spatial_svg_atlas.js", "test/spatial_svg_atlas_test.js"],["src/ui/theme_controller.js","test/theme_controller_test.js"],["src/ui/topic_reference_view.js","test/topic_reference_view_test.js"],["src/ui/unit_conversion_view.js","test/unit_conversion_view_test.js"],["src/ui/xmb_model.js","test/xmb_model_test.js"]];
   for (const [sourcePath, testPath] of directMappings) {
     test(`${sourcePath} selects ${testPath}`, () => {
       assert.ok(mappingBodyFor(sourcePath).includes(testPath));
