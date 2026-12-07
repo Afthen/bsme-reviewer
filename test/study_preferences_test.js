@@ -151,6 +151,21 @@ test("session question count and Test-only timer migrate non-destructively from 
   assert.ok(storage.getItem(STUDY_MCQ_SETTINGS_STORAGE_KEY), "legacy preference remains available to older standalone MCQ state");
 });
 
+test("readable legacy session settings survive a failed migration write", () => {
+  const storage = {
+    getItem(key) {
+      return key === STUDY_MCQ_SETTINGS_STORAGE_KEY
+        ? JSON.stringify({ questionCount: 17, studyTimerSeconds: 60, testTimerSeconds: 900 })
+        : null;
+    },
+    setItem() { throw new Error("storage is read-only"); }
+  };
+  assert.deepEqual(loadStudySessionSettings(storage), {
+    questionCount: 17,
+    testTimerSeconds: 900
+  });
+});
+
 test("session settings validate bounds, recover corruption, and preserve safe defaults", () => {
   const storage = createStorage();
   assert.deepEqual(loadStudySessionSettings(storage), DEFAULT_STUDY_SESSION_SETTINGS);
