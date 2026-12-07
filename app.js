@@ -245,9 +245,13 @@ function updateStudyActivitySelector() {
 
 function updateStudyLaunchMode(mode) {
   const saved = saveStudyLaunchMode(mode);
-  if (!saved.success) console.warn("Study launch mode could not be persisted:", saved.reason);
-  studyLaunchMode = mode;
+  if (!saved.success) {
+    console.warn("Study launch mode could not be persisted:", saved.reason);
+    return saved;
+  }
+  studyLaunchMode = saved.value;
   renderStudyHome();
+  return saved;
 }
 
 function updateStudySessionSettings(patch) {
