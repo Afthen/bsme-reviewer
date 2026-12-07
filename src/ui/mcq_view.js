@@ -19,6 +19,7 @@ import {
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 import { createOcticon } from "./octicons.js";
 import { createMcqTimer, formatClock } from "./mcq_timer.js";
+import { createStudyCommandDispatcher } from "../core/study_commands.js";
 import { renderMcqSetupView, renderMcqBatchCountSection } from "./mcq_setup_view.js";
 import { renderMcqStudyView } from "./mcq_study_view.js";
 import { renderMcqExamView, renderMcqExamListDom } from "./mcq_exam_view.js";
@@ -429,8 +430,8 @@ export function startNewMcqBatch(customItems = null) {
 
 function handleExamTimerExpire() {
   if (phase === "active" && mcqMode === "exam") {
-    // A total-test timeout is a submission boundary, not merely a locked sheet.
-    submitExamSheet();
+    // A standalone Exam timeout remains owned by the MCQ engine.
+    mcqCommands.dispatch("submit", { reason: "timer" });
   }
 }
 
@@ -675,9 +676,9 @@ function renderExamView(stage) {
           ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
         return;
       }
-      mcqCommands.dispatch("submit", { reason: "timer" });
+      mcqCommands.dispatch("submit", { reason: "manual" });
     },
-    onSubmit: submitExamSheet
+    onSubmit: () => mcqCommands.dispatch("submit", { reason: "manual" })
   });
 }
 

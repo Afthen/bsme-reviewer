@@ -358,6 +358,10 @@ function persistStudyState() {
   if (studyState) saveStudySession(studyState);
 }
 
+function checkpointStudyCommand(snapshot) {
+  return studyCommands.dispatch("checkpoint", { snapshot });
+}
+
 function formatStudySessionTime(seconds) {
   const safe = Math.max(0, Math.floor(seconds));
   const hours = Math.floor(safe / 3600);
@@ -596,7 +600,7 @@ async function renderCurrentStudyActivity() {
     const savedSnapshot = hasMatchingCheckpoint ? studyState.currentActivityState.unitConversion : null;
     let attempts = [...(savedSnapshot?.attempts || [])];
     const saveUnitSnapshot = snapshot => {
-      const checkpoint = checkpointStudyActivity(studyState, {
+      const checkpoint = checkpointStudyCommand({
         activityId: activity.activityId,
         unitConversion: { ...snapshot, attempts }
       });
@@ -609,7 +613,7 @@ async function renderCurrentStudyActivity() {
       onAttempt: attempt => {
         recordUnitConversionAttempt(attempt.skillId, attempt.success, { eventId: attempt.eventId });
         attempts.push(attempt);
-        const checkpoint = checkpointStudyActivity(studyState, {
+        const checkpoint = checkpointStudyCommand({
           activityId: activity.activityId,
           unitConversion: { ...(studyState.currentActivityState?.unitConversion || {}), attempts }
         });
@@ -640,7 +644,7 @@ async function renderCurrentStudyActivity() {
     const selectedBank = banks.find(bank => bank.id === activity.bankId);
     const selectedQuestion = selectedBank?.questions?.find(question => question.id === activity.questionId);
     if (!selectedQuestion) {
-      completeCurrentStudyActivity("skipped", { reason: "selected-mcq-question-unavailable" });
+      studyCommands.dispatch("complete", { status: "skipped", details: { reason: "selected-mcq-question-unavailable" } });
       return;
     }
     const activityBanks = [{ ...selectedBank, questions: [selectedQuestion] }];
@@ -659,7 +663,7 @@ async function renderCurrentStudyActivity() {
         restoreMcqStudyActivity(activityBanks, savedSnapshot, onComplete);
       } catch (error) {
         renderStudyActivityError(error, () => {
-          const checkpoint = checkpointStudyActivity(studyState, null);
+          const checkpoint = checkpointStudyCommand(null);
           if (checkpoint.success) studyState = checkpoint.state;
           persistStudyState();
           startMcqActivityForLauncher(activityBanks, activity, onComplete, savedSnapshot.mcqMode);
@@ -674,7 +678,7 @@ async function renderCurrentStudyActivity() {
   const topics = await loadTopics([activity.topicId]);
   currentTopic = topics[0] || null;
   if (!currentTopic) {
-    completeCurrentStudyActivity("skipped", { reason: "missing-topic" });
+    studyCommands.dispatch("complete", { status: "skipped", details: { reason: "missing-topic" } });
     return;
   }
   const hasMatchingCheckpoint = studyState.currentActivityState?.activityId === activity.activityId;
@@ -718,7 +722,7 @@ async function renderCurrentStudyActivity() {
   if (!restoredProblem) {
     saveProblemSession(currentTopic.id, currentProblem, undefined, problemStorageKey);
   }
-  const checkpoint = checkpointStudyActivity(studyState, {
+  const checkpoint = checkpointStudyCommand({
     activityId: activity.activityId,
     topicId: currentTopic.id,
     hasProblemSnapshot: true,
@@ -745,7 +749,7 @@ async function renderCurrentStudyActivity() {
       ? (studyState.currentActivityState?.selectedEquationIds || [])
       : [],
     onSnapshot: selectedEquationIds => {
-      const checkpoint = checkpointStudyActivity(studyState, {
+      const checkpoint = checkpointStudyCommand({
         activityId: activity.activityId,
         topicId: currentTopic.id,
         hasProblemSnapshot: true,
@@ -989,7 +993,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       event.detail.persisted = saveProblemSession(
         currentTopic.id, currentProblem, undefined, studyProblemSessionStorageKey(studyCurrentActivity)
       );
-      const checkpoint = checkpointStudyActivity(studyState, {
+      const checkpoint = checkpointStudyCommand({
         activityId: studyCurrentActivity.activityId,
         topicId: currentTopic.id,
         hasProblemSnapshot: true
@@ -1004,7 +1008,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (appMode !== "study" || studyCurrentActivity?.type !== "mcq" || !studyState) return;
     const snapshot = getMcqStudySnapshot();
     if (!snapshot) return;
-    const checkpoint = checkpointStudyActivity(studyState, {
+    const checkpoint = checkpointStudyCommand({
       activityId: studyCurrentActivity.activityId,
       mcq: snapshot
     });
@@ -1191,7 +1195,7 @@ function setupHeaderActions() {
   if (nextBtn) {
     nextBtn.addEventListener("click", () => {
       if (appMode === "study" && studyCurrentActivity?.type === "problem") {
-        if (!nextBtn.disabled) completeCurrentStudyActivity("completed");
+        if (!nextBtn.disabled) studyCommands.dispatch("complete", { status: "completed" });
       } else {
         generateNewProblem();
       }
