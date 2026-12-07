@@ -84,3 +84,30 @@ test("one cycle round-robins selected modes and visits every selected topic", ()
   assert.ok(queue.filter(item => item.type === "problem" || item.type === "equation-selection")
     .every(item => topics.includes(item.topicId)));
 });
+
+
+test("MCQ banks become independent ordered lanes in the heterogeneous recipe", () => {
+  const recipe = buildStudyActivityRecipe(
+    ["problem", "mcq", "unit-conversion"],
+    { topicIds: ["topic-a"], mcqBankIds: ["bank-a", "bank-b"] }
+  );
+  assert.deepEqual(recipe, [
+    { type: "problem", topicId: "topic-a" },
+    { type: "mcq", bankId: "bank-a", blockSize: 5 },
+    { type: "unit-conversion" },
+    { type: "mcq", bankId: "bank-b", blockSize: 5 }
+  ]);
+});
+
+
+test("an explicitly empty MCQ inventory removes only the unavailable lane in a mixed recipe", () => {
+  const recipe = buildStudyActivityRecipe(
+    ["mcq", "problem", "unit-conversion"],
+    { topicIds: ["topic-a"], mcqBankIds: [] }
+  );
+  assert.deepEqual(recipe, [
+    { type: "problem", topicId: "topic-a" },
+    { type: "unit-conversion" }
+  ]);
+  assert.deepEqual(buildStudyActivityRecipe(["mcq"], { mcqBankIds: [] }), []);
+});

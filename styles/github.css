@@ -946,7 +946,7 @@ dialog {
 
 .study-launcher-session-controls {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   margin-top: 16px;
@@ -955,7 +955,14 @@ dialog {
   border-radius: 6px;
   background: var(--bgColor-default);
 }
-.study-launcher-goal {
+.study-launcher-session-settings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  grid-column: 1 / -1;
+}
+.study-launcher-setting {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -963,15 +970,17 @@ dialog {
   font-size: 13px;
   font-weight: 600;
 }
-.study-launcher-goal-select {
+.study-launcher-number-input {
+  width: 88px;
   min-height: 36px;
-  padding: 5px 28px 5px 9px;
+  padding: 5px 9px;
   border: 1px solid var(--borderColor-default);
   border-radius: 6px;
   background: var(--bgColor-default);
   color: var(--fgColor-default);
   font: inherit;
 }
+.study-launcher-timer-setting .mcq-timer-field-wrap { margin: 0; }
 .study-launcher-session-summary {
   margin: 0;
   color: var(--fgColor-muted);

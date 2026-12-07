@@ -1,6 +1,10 @@
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import {
+  STUDY_MCQ_SETTINGS_STORAGE_KEY,
+  STUDY_SESSION_SETTINGS_STORAGE_KEY
+} from "../src/core/study_preferences.js";
 
 const PORT = Number(process.env.BROWSER_BENCH_PORT || 4173);
 const URL = `http://127.0.0.1:${PORT}/`;
@@ -215,16 +219,24 @@ async function measureInteractions(browser, device) {
     });
     const client = await context.newCDPSession(page);
     await client.send("Emulation.setCPUThrottlingRate", { rate: CPU_THROTTLE });
-    await page.addInitScript(() => {
+    await page.addInitScript(settingsStorageKey => {
       localStorage.setItem("bsme.selectedTopicIds", JSON.stringify(["shafting_rigidity_deflection"]));
       localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(["problem"]));
-    });
+      localStorage.setItem(settingsStorageKey, JSON.stringify({ questionCount: 1, testTimerSeconds: 0 }));
+    }, STUDY_MCQ_SETTINGS_STORAGE_KEY);
     await page.goto(URL, { waitUntil: "load", timeout: 60000 });
     await page.waitForFunction(
       () => performance.getEntriesByName("bsme:app-ready").length > 0,
       null,
       { timeout: 60000 }
     );
+    const sessionSettings = await page.evaluate(key => {
+      try { return JSON.parse(localStorage.getItem(key)); }
+      catch { return null; }
+    }, STUDY_SESSION_SETTINGS_STORAGE_KEY);
+    if (sessionSettings?.questionCount !== 1) {
+      throw new Error(`Browser benchmark fixture failed to apply its one-question session quota: ${JSON.stringify(sessionSettings)}`);
+    }
     await page.evaluate(() => {
       window.__bsmeInteractionLongTasks = [];
       try {

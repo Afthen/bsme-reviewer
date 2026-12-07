@@ -8,7 +8,7 @@ import { MCQ_MANIFEST, hasMcqSet, loadMcqSets } from "./src/mcq/index.js";
 import {
   listCustomManifests, loadCustomSet, deleteCustomSet
 } from "./src/mcq/custom_store.js";
-import { getMcqManifestReviewSummary } from "./src/mcq/engine.js";
+import { getMcqManifestReviewSummary, selectBatch } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
 import { pickWeakestTopic } from "./src/core/topic_mix.js";
 import {
@@ -20,24 +20,30 @@ import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/probl
 import {
   saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY
 } from "./src/core/problem_session.js";
-import { renderMcqSets, startMcqStudyActivity, startMcqExamActivity, cancelMcqStudyActivity, getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT } from "./src/ui/mcq_view.js";
+import {
+  renderMcqSets, startMcqStudyActivity, startMcqExamActivity, cancelMcqStudyActivity,
+  getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT,
+  handleMcqAnswerCommand, handleMcqSubmitCommand
+} from "./src/ui/mcq_view.js";
 import { initSidebarView, openSidebar } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import {
-  createStudyPlan, materializeStudyQueue, createStudySessionState,
+  createStudyPlan, materializeStudyQueue, createStudySessionState, createStudySeededRandom,
+  markStudyActivityPresented, recordStudyPreparationFailure, STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT,
   getCurrentStudyActivity, completeStudyActivity, finishStudySession,
   checkpointStudyActivity, loadStudySession, resumeStudySession, saveStudySession
 } from "./src/core/study_session.js";
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
 import { renderStudyLauncherView } from "./src/ui/study_launcher_view.js";
+import { configureStudyCommandDispatcher } from "./src/core/study_commands.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
 import { buildStudyActivityRecipe } from "./src/core/study_activity_recipe.js";
 import {
   loadStudyActivityTypes, saveStudyActivityTypes,
   loadStudyLaunchMode, saveStudyLaunchMode,
-  loadStudyMcqSettings, saveStudyMcqSettings,
-  loadStudySessionRounds, saveStudySessionRounds
+  loadStudyMcqSettings,
+  loadStudySessionSettings, saveStudySessionSettings
 } from "./src/core/study_preferences.js";
 import { generateUnitConversionExercise } from "./src/core/unit_conversion_activity.js";
 import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
@@ -126,7 +132,36 @@ let selectedTopicIds = loadSelectedTopicIds();
 let selectedStudyActivityTypes = loadStudyActivityTypes();
 let studyLaunchMode = loadStudyLaunchMode();
 let studyMcqSettings = loadStudyMcqSettings();
-let studySessionRounds = loadStudySessionRounds();
+let studySessionSettings = loadStudySessionSettings();
+let studySessionTimerHandle = null;
+let studyLaunchPending = false;
+const studyCommands = configureStudyCommandDispatcher({
+  "activity-selection": payload => {
+    const saved = saveStudyActivityTypes(payload.activityTypes);
+    if (saved.success) selectedStudyActivityTypes = saved.value;
+    if (!studyState || studyState.status !== "active") renderStudyHome();
+    return saved;
+  },
+  "launch-mode": payload => updateStudyLaunchMode(payload.mode),
+  settings: payload => updateStudySessionSettings(payload),
+  start: payload => startStudySession(payload),
+  answer: payload => handleMcqAnswerCommand(payload),
+  submit: payload => handleMcqSubmitCommand(payload),
+  complete: payload => completeCurrentStudyActivity(payload.status, payload.details || {}, payload.activityId),
+  skip: payload => skipCurrentStudyActivity(payload.activityId),
+  finish: () => endStudySessionEarly(),
+  restore: () => resumeStudySessionFromStorage(),
+  timeout: () => expireTestStudySession(),
+  checkpoint: payload => {
+    const transition = checkpointStudyActivity(studyState, payload.snapshot);
+    if (transition.success) { studyState = transition.state; persistStudyState(); }
+    return transition;
+  }
+});
+export function dispatchStudyCommand(command, payload) {
+  return studyCommands.dispatch(command, payload);
+}
+
 let selectedMcqIds = loadSelectedMcqIds();
 let customMcqManifests = [];
 const liveMcqMastery = new Map();
@@ -210,40 +245,30 @@ function updateStudyActivitySelector() {
   root.hidden = false;
   renderStudyActivitySelector(root, {
     selectedActivityTypes: selectedStudyActivityTypes,
-    onSelectionChange: types => {
-      const saved = saveStudyActivityTypes(types);
-      if (saved.success) selectedStudyActivityTypes = saved.value;
-      if (!studyState || studyState.status !== "active") renderStudyHome();
-    }
+    onSelectionChange: types => studyCommands.dispatch("activity-selection", { activityTypes: types })
   });
 }
 
 function updateStudyLaunchMode(mode) {
   const saved = saveStudyLaunchMode(mode);
-  if (!saved.success) console.warn("Study launch mode could not be persisted:", saved.reason);
-  studyLaunchMode = mode;
+  if (!saved.success) {
+    console.warn("Study launch mode could not be persisted:", saved.reason);
+    return saved;
+  }
+  studyLaunchMode = saved.value;
   renderStudyHome();
+  return saved;
 }
 
-function updateStudySessionRounds(rounds) {
-  const saved = saveStudySessionRounds(rounds);
+function updateStudySessionSettings(patch) {
+  const next = { ...studySessionSettings, ...patch };
+  const saved = saveStudySessionSettings(next);
   if (!saved.success) {
-    console.warn("Study session goal could not be persisted:", saved.reason);
-    return;
+    console.warn("Study session settings could not be persisted:", saved.reason);
+    return saved;
   }
-  studySessionRounds = saved.value;
-  renderStudyHome();
-}
-
-function updateStudyMcqSettings(patch) {
-  const next = { ...studyMcqSettings, ...patch };
-  const saved = saveStudyMcqSettings(next);
-  if (!saved.success) {
-    console.warn("Study MCQ settings could not be persisted:", saved.reason);
-    return;
-  }
-  studyMcqSettings = saved.value;
-  renderStudyHome();
+  Object.assign(studySessionSettings, saved.value);
+  return saved;
 }
 
 function renderStudyHome() {
@@ -252,7 +277,11 @@ function renderStudyHome() {
   // Recover interrupted work by default. A learner who wants a different
   // activity can use End session, then return to the Study launcher.
   if (studyState?.status === "paused") {
-    resumeStudySessionFromStorage();
+    studyCommands.dispatch("restore");
+    return;
+  }
+  if (studyState?.status === "ended") {
+    renderStudySummary();
     return;
   }
   root.classList.remove("study-summary", "study-activity-error", "study-launcher", "equation-selection-activity", "unit-conversion-activity");
@@ -262,12 +291,10 @@ function renderStudyHome() {
     mcqQuestionCountMax: getSelectedMcqQuestionCountMax(),
     selectedActivityTypes: selectedStudyActivityTypes,
     launchMode: studyLaunchMode,
-    mcqSettings: studyMcqSettings,
-    sessionRounds: studySessionRounds,
-    onLaunchModeChange: updateStudyLaunchMode,
-    onMcqSettingsChange: updateStudyMcqSettings,
-    onSessionRoundsChange: updateStudySessionRounds,
-    onStart: startStudySession,
+    sessionSettings: studySessionSettings,
+    onLaunchModeChange: mode => studyCommands.dispatch("launch-mode", { mode }),
+    onSessionSettingsChange: patch => studyCommands.dispatch("settings", patch),
+    onStart: config => studyCommands.dispatch("start", config),
     onOpenCurriculum: openSidebar
   });
   const bar = document.getElementById("study-session-bar");
@@ -288,21 +315,29 @@ function renderStudySessionBar() {
     ? ({ problem: "Problem solving", mcq: "Question review", "equation-selection": "Equation identification", "unit-conversion": "Unit conversion" }[current.type] || current.type)
     : "Session complete";
   left.textContent = current
-    ? `Cycle ${current.round} / ${studyState.plan.rounds} · Activity ${studyState.cursor + 1} / ${studyState.queue.length} · ${label}`
-    : `Completed ${studyState.outcomes.length} activities across ${studyState.plan.rounds} cycle(s)`;
+    ? `Question ${studyState.cursor + 1} / ${studyState.queue.length} · ${label}`
+    : `Presented ${studyState.outcomes.length + (studyState.presentedActivityId ? 1 : 0)} of ${studyState.queue.length} questions`;
   bar.appendChild(left);
+  if (studyState.testDeadlineAt) {
+    const timer = document.createElement("span");
+    timer.className = "study-session-timer";
+    timer.setAttribute("aria-live", "polite");
+    timer.textContent = "Time remaining: " + formatStudySessionTime(Math.max(0, Math.ceil((studyState.testDeadlineAt - Date.now()) / 1000)));
+    bar.appendChild(timer);
+  }
 
   if (current) {
     const skip = document.createElement("button");
     skip.type = "button";
     skip.className = "btn";
     skip.textContent = "Skip";
-    skip.addEventListener("click", skipCurrentStudyActivity);
+    skip.disabled = studyState.presentedActivityId !== current.activityId;
+    skip.addEventListener("click", () => studyCommands.dispatch("skip", { activityId: current.activityId }));
     const end = document.createElement("button");
     end.type = "button";
     end.className = "btn";
     end.textContent = "End session";
-    end.addEventListener("click", endStudySessionEarly);
+    end.addEventListener("click", () => studyCommands.dispatch("finish"));
     bar.append(skip, end);
   }
 }
@@ -319,17 +354,14 @@ function renderStudyActivityError(error, retry = renderCurrentStudyActivity) {
   message.textContent = error?.message || "An unexpected error occurred while preparing this activity.";
   const actions = document.createElement("div");
   actions.className = "study-activity-error-actions";
-  const retryButton = document.createElement("button");
-  retryButton.type = "button";
-  retryButton.className = "btn";
-  retryButton.textContent = "Retry activity";
-  retryButton.addEventListener("click", retry);
-  const skipButton = document.createElement("button");
-  skipButton.type = "button";
-  skipButton.className = "btn";
-  skipButton.textContent = "Skip activity";
-  skipButton.addEventListener("click", () => completeCurrentStudyActivity("skipped", { reason: "activity-preparation-failed" }));
-  actions.append(retryButton, skipButton);
+  if (typeof retry === "function") {
+    const retryButton = document.createElement("button");
+    retryButton.type = "button";
+    retryButton.className = "btn";
+    retryButton.textContent = "Retry activity";
+    retryButton.addEventListener("click", retry);
+    actions.appendChild(retryButton);
+  }
   root.append(title, message, actions);
   studyActivePanel = "view-study";
   setActivePanel("view-study");
@@ -338,6 +370,82 @@ function renderStudyActivityError(error, retry = renderCurrentStudyActivity) {
 
 function persistStudyState() {
   if (studyState) saveStudySession(studyState);
+}
+
+function checkpointStudyCommand(snapshot) {
+  return studyCommands.dispatch("checkpoint", { snapshot });
+}
+
+function markCurrentStudyActivityPresented(activityId) {
+  const transition = markStudyActivityPresented(studyState, activityId);
+  if (!transition.success) return false;
+  studyState = transition.state;
+  persistStudyState();
+  renderStudySessionBar();
+  return true;
+}
+
+function formatStudySessionTime(seconds) {
+  const safe = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const remainder = safe % 60;
+  return hours > 0
+    ? [hours, minutes, remainder].map(value => String(value).padStart(2, "0")).join(":")
+    : [minutes, remainder].map(value => String(value).padStart(2, "0")).join(":");
+}
+
+function stopStudySessionTimer() {
+  if (studySessionTimerHandle !== null) clearInterval(studySessionTimerHandle);
+  studySessionTimerHandle = null;
+}
+
+function startStudySessionTimer() {
+  stopStudySessionTimer();
+  if (!studyState || studyState.status !== "active" || !studyState.testDeadlineAt) return;
+  const tick = () => {
+    const remaining = Math.max(0, Math.ceil((studyState.testDeadlineAt - Date.now()) / 1000));
+    const timer = document.querySelector("#study-session-bar .study-session-timer");
+    if (timer) timer.textContent = "Time remaining: " + formatStudySessionTime(remaining);
+    if (remaining <= 0) studyCommands.dispatch("timeout");
+  };
+  tick();
+  if (studyState?.status === "active") studySessionTimerHandle = setInterval(tick, 250);
+}
+
+function expireTestStudySession() {
+  if (!studyState || studyState.status !== "active" || !studyState.testDeadlineAt) return;
+  stopStudySessionTimer();
+  const current = getCurrentStudyActivity(studyState);
+  if (current?.type === "mcq") {
+    const snapshot = studyState.currentActivityState?.activityId === current.activityId
+      ? studyState.currentActivityState.mcq
+      : null;
+    cancelMcqStudyActivity();
+    // A submitted Test sheet is already assessed by the MCQ engine. Preserve
+    // that completed outcome even if the learner has not yet dismissed its
+    // summary when the whole-session deadline arrives.
+    if (snapshot?.mcqMode === "exam" && snapshot.phase === "summary" && snapshot.examSubmitted) {
+      const completed = completeStudyActivity(studyState, {
+        activityId: current.activityId,
+        type: current.type,
+        status: "completed",
+        ...(snapshot.result || {}),
+        submittedBeforeDeadline: true
+      }, Date.now());
+      if (completed.success) studyState = completed.state;
+    }
+  }
+  if (studyState.status === "ended") {
+    persistStudyState();
+    renderStudySummary();
+    return;
+  }
+  const transition = finishStudySession(studyState, Date.now(), "test-timeout");
+  if (!transition.success) return;
+  studyState = transition.state;
+  persistStudyState();
+  renderStudySummary();
 }
 
 function studyProblemSessionStorageKey(activity) {
@@ -355,77 +463,143 @@ function clearStudyProblemSessions(session) {
   for (const key of keys) clearProblemSession(undefined, key);
 }
 
+function clearArchivedStudyProblemSessions() {
+  const prefix = STUDY_PROBLEM_SESSION_STORAGE_KEY + ":";
+  const keys = [];
+  try {
+    const storage = globalThis.localStorage;
+    for (let index = 0; index < storage.length; index++) {
+      const key = storage.key(index);
+      if (key === STUDY_PROBLEM_SESSION_STORAGE_KEY || key?.startsWith(prefix)) keys.push(key);
+    }
+  } catch (_) {
+    return;
+  }
+  for (const key of keys) clearProblemSession(undefined, key);
+}
+
 function resumeStudySessionFromStorage() {
   if (!studyState || studyState.status !== "paused") return;
   const transition = resumeStudySession(studyState);
   if (!transition.success) return;
   studyState = transition.state;
+  if (studyState.testDeadlineAt && studyState.testDeadlineAt <= Date.now()) {
+    expireTestStudySession();
+    return;
+  }
   persistStudyState();
+  startStudySessionTimer();
   renderCurrentStudyActivity();
 }
 
-async function startStudySession({ activityTypes = [], rounds = studySessionRounds } = {}) {
+async function startStudySession({ activityTypes = [], questionQuota = studySessionSettings.questionCount } = {}) {
+  if (studyLaunchPending || studyState?.status === "active" || studyState?.status === "paused") {
+    return { success: false, reason: "session_already_active" };
+  }
+  clearArchivedStudyProblemSessions();
+  studyLaunchPending = true;
+  const launchSnapshot = {
+    activityTypes: [...activityTypes],
+    selectedActivityTypes: [...selectedStudyActivityTypes],
+    topicIds: [...selectedTopicIds],
+    selectedMcqIds: [...selectedMcqIds],
+    launchMode: studyLaunchMode,
+    questionQuota: Math.max(1, Math.min(10000, Math.trunc(Number(questionQuota) || 1))),
+    testTimerSeconds: studySessionSettings.testTimerSeconds
+  };
   const sessionId = `study-${Date.now().toString(36)}`;
   try {
-    const recipe = buildStudyActivityRecipe(activityTypes, {
-      mcqBlockSize: studyMcqSettings.questionCount,
-      topicIds: selectedTopicIds
+    const selectedBanks = launchSnapshot.activityTypes.includes("mcq")
+      ? await getSelectedMcqSets(launchSnapshot.selectedMcqIds)
+      : [];
+    const eligibleMcqBanks = selectedBanks.filter(bank =>
+      bank && Array.isArray(bank.questions) && bank.questions.length > 0
+    );
+    const recipe = buildStudyActivityRecipe(launchSnapshot.activityTypes, {
+      mcqBlockSize: 1,
+      topicIds: launchSnapshot.topicIds,
+      mcqBankIds: eligibleMcqBanks.map(bank => bank.id)
     });
+    const availableMcqCount = eligibleMcqBanks.reduce((sum, bank) => sum + bank.questions.length, 0);
+    const mcqQuestions = availableMcqCount > 0
+      ? selectBatch(eligibleMcqBanks, availableMcqCount, { random: createStudySeededRandom(sessionId) })
+        .map(entry => ({ bankId: entry.setId, questionId: String(entry.item.id) }))
+      : [];
     const plan = createStudyPlan({
       sessionId,
-      topicIds: selectedTopicIds,
-      mcqBankIds: selectedMcqIds,
+      topicIds: launchSnapshot.topicIds,
+      mcqBankIds: launchSnapshot.selectedMcqIds,
       recipe,
-      rounds,
+      questionQuota: launchSnapshot.questionQuota,
+      selectedActivityTypes: launchSnapshot.selectedActivityTypes,
+      eligibleActivityTypes: launchSnapshot.activityTypes,
+      mcqQuestions,
+      testTimeLimitSeconds: launchSnapshot.launchMode === "test" ? launchSnapshot.testTimerSeconds : 0,
+      launchMode: launchSnapshot.launchMode,
       seed: sessionId
     });
     const queue = materializeStudyQueue(plan);
     studyState = createStudySessionState(plan, queue);
     studyCurrentActivity = null;
     persistStudyState();
+    startStudySessionTimer();
     await renderCurrentStudyActivity();
+    return { success: true, state: studyState };
   } catch (error) {
     renderStudyActivityError(error, renderStudyHome);
+    return { success: false, reason: "session_start_failed", error };
+  } finally {
+    studyLaunchPending = false;
   }
 }
-function skipCurrentStudyActivity() {
+function skipCurrentStudyActivity(activityId) {
   const current = getCurrentStudyActivity(studyState);
-  if (!current) return;
+  if (!current || current.activityId !== activityId) return { success: false, reason: "activity_mismatch" };
   const details = current.type === "unit-conversion"
     ? { attempts: studyState.currentActivityState?.unitConversion?.attempts?.length || 0 }
     : {};
-  completeCurrentStudyActivity("skipped", details);
+  return studyCommands.dispatch("complete", { activityId, status: "skipped", details });
 }
 
-function completeCurrentStudyActivity(status = "completed", details = {}) {
+function completeCurrentStudyActivity(status = "completed", details = {}, activityId) {
   const current = getCurrentStudyActivity(studyState);
-  if (!current) return;
+  if (!current || current.activityId !== activityId) return { success: false, reason: "activity_mismatch" };
   if (current.type === "mcq") cancelMcqStudyActivity();
+  const outcomeDetails = status === "skipped" && studyState.currentActivityState
+    ? { ...details, partialState: studyState.currentActivityState }
+    : details;
   const transition = completeStudyActivity(studyState, {
+    ...outcomeDetails,
     activityId: current.activityId,
     type: current.type,
-    status,
-    ...details
+    status
   });
-  if (!transition.success) return;
+  if (!transition.success) return transition;
   studyState = transition.state;
   studyCurrentActivity = null;
-  if (studyState.status === "ended") clearStudyProblemSessions(studyState);
+  if (studyState.status === "ended") {
+    stopStudySessionTimer();
+    clearStudyProblemSessions(studyState);
+  }
   persistStudyState();
   if (studyState.status === "ended") renderStudySummary();
   else renderCurrentStudyActivity();
+  return transition;
 }
 
 function endStudySessionEarly() {
-  if (!studyState) return;
+  if (!studyState) return { success: false, reason: "session_unavailable" };
+  stopStudySessionTimer();
   if (getCurrentStudyActivity(studyState)?.type === "mcq") cancelMcqStudyActivity();
   const transition = finishStudySession(studyState);
-  if (!transition.success) return;
+  if (!transition.success) return transition;
   studyState = transition.state;
   studyCurrentActivity = null;
-  clearStudyProblemSessions(studyState);
+  // Keep the active problem snapshot available alongside the ended session's
+  // partial checkpoint. A subsequent new session clears archived Study keys.
   persistStudyState();
   renderStudySummary();
+  return transition;
 }
 
 function renderStudySummary() {
@@ -437,9 +611,12 @@ function renderStudySummary() {
   const completed = studyState.outcomes.filter(outcome => outcome.status === "completed").length;
   const skipped = studyState.outcomes.filter(outcome => outcome.status === "skipped").length;
   const heading = document.createElement("h1");
-  heading.textContent = "Study session complete";
+  heading.textContent = studyState.plan.launchMode === "test" ? "Test session complete" : "Study session complete";
   const summary = document.createElement("p");
-  summary.textContent = `${completed} activities completed · ${skipped} skipped · ${studyState.outcomes.length} of ${studyState.queue.length} attempted across ${studyState.plan.rounds} cycle(s)`;
+  const presented = studyState.outcomes.length + (studyState.presentedActivityId ? 1 : 0);
+  summary.textContent = studyState.endReason === "test-timeout"
+    ? `Time expired · ${completed} completed · ${skipped} skipped · ${presented} of ${studyState.queue.length} questions presented. Unanswered work was not graded as incorrect.`
+    : `${completed} questions completed · ${skipped} skipped · ${presented} of ${studyState.queue.length} presented`;
   root.append(heading, summary);
   const breakdown = document.createElement("ul");
   for (const type of ["problem", "equation-selection", "unit-conversion", "mcq"]) {
@@ -469,6 +646,7 @@ function renderStudySummary() {
     breakdown.appendChild(score);
   }
   root.appendChild(breakdown);
+  stopStudySessionTimer();
   const again = document.createElement("button");
   again.type = "button";
   again.className = "btn-generate-next";
@@ -498,6 +676,34 @@ function updateProblemContinueButton() {
 }
 
 async function renderCurrentStudyActivity() {
+  const requestedActivityId = getCurrentStudyActivity(studyState)?.activityId;
+  try {
+    return await renderCurrentStudyActivityUnsafe();
+  } catch (error) {
+    // Async preparation can fail after a previous activity has already
+    // advanced. Only surface the failure if this queue item is still current;
+    // failed preparation never consumes its question slot.
+    if (requestedActivityId && studyState?.status === "active" &&
+        getCurrentStudyActivity(studyState)?.activityId === requestedActivityId) {
+      const failure = recordStudyPreparationFailure(studyState, requestedActivityId);
+      if (failure.success) {
+        studyState = failure.state;
+        persistStudyState();
+      }
+      const failures = studyState.preparationFailures?.[requestedActivityId] || 0;
+      if (failures >= STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT) {
+        renderStudyActivityError(new Error(
+          `${error?.message || "The activity could not be loaded."} This activity failed to prepare ${failures} times. No question slot was consumed; end the session to preserve the remaining queue.`
+        ), null);
+      } else {
+        renderStudyActivityError(error);
+      }
+    }
+    return { success: false, reason: "activity_preparation_failed", error };
+  }
+}
+
+async function renderCurrentStudyActivityUnsafe() {
   const activity = getCurrentStudyActivity(studyState);
   if (!activity) {
     renderStudySummary();
@@ -514,7 +720,7 @@ async function renderCurrentStudyActivity() {
     const savedSnapshot = hasMatchingCheckpoint ? studyState.currentActivityState.unitConversion : null;
     let attempts = [...(savedSnapshot?.attempts || [])];
     const saveUnitSnapshot = snapshot => {
-      const checkpoint = checkpointStudyActivity(studyState, {
+      const checkpoint = checkpointStudyCommand({
         activityId: activity.activityId,
         unitConversion: { ...snapshot, attempts }
       });
@@ -527,7 +733,7 @@ async function renderCurrentStudyActivity() {
       onAttempt: attempt => {
         recordUnitConversionAttempt(attempt.skillId, attempt.success, { eventId: attempt.eventId });
         attempts.push(attempt);
-        const checkpoint = checkpointStudyActivity(studyState, {
+        const checkpoint = checkpointStudyCommand({
           activityId: activity.activityId,
           unitConversion: { ...(studyState.currentActivityState?.unitConversion || {}), attempts }
         });
@@ -540,15 +746,16 @@ async function renderCurrentStudyActivity() {
         next.type = "button";
         next.className = "btn-generate-next";
         next.textContent = "Continue to next activity";
-        next.addEventListener("click", () => completeCurrentStudyActivity("completed", {
-          ...result,
-          attempts: attempts.length
+        next.addEventListener("click", () => studyCommands.dispatch("complete", {
+          activityId: activity.activityId,
+          status: "completed", details: { ...result, attempts: attempts.length }
         }));
         root.appendChild(next);
       }
     });
     studyActivePanel = "view-study";
     setActivePanel("view-study");
+    markCurrentStudyActivityPresented(activity.activityId);
     return;
   }
 
@@ -556,41 +763,53 @@ async function renderCurrentStudyActivity() {
     const banks = (await getSelectedMcqSets(studyState.plan.scope.mcqBankIds)).filter(bank =>
       bank && Array.isArray(bank.questions) && bank.questions.length > 0
     );
-    const totalQuestions = banks.reduce((sum, bank) => sum + bank.questions.length, 0);
-    if (totalQuestions === 0) {
-      completeCurrentStudyActivity("skipped", { reason: "missing-or-empty-mcq-banks" });
-      return;
+    if (!studyState || studyState.status !== "active" ||
+        getCurrentStudyActivity(studyState)?.activityId !== activity.activityId) return;
+    const selectedBank = banks.find(bank => bank.id === activity.bankId);
+    const selectedQuestion = selectedBank?.questions?.find(question => String(question.id) === activity.questionId);
+    if (!selectedQuestion) {
+      throw new Error("The selected MCQ question is no longer available in its bank.");
     }
+    const activityBanks = [{ ...selectedBank, questions: [selectedQuestion] }];
     studyActivePanel = "view-mcq";
     setActivePanel("view-mcq");
     const onComplete = result => {
-      completeCurrentStudyActivity(result.status === "skipped" ? "skipped" : "completed", result);
+      studyCommands.dispatch("complete", {
+        activityId: activity.activityId,
+        status: result.status === "skipped" ? "skipped" : "completed", details: result
+      });
     };
     const savedSnapshot = studyState.currentActivityState?.activityId === activity.activityId
       ? studyState.currentActivityState.mcq
       : null;
     if (savedSnapshot) {
+      // The snapshot proves this question was exposed before the interruption.
+      markCurrentStudyActivityPresented(activity.activityId);
       try {
-        restoreMcqStudyActivity(banks, savedSnapshot, onComplete);
+        restoreMcqStudyActivity(activityBanks, savedSnapshot, onComplete);
       } catch (error) {
         renderStudyActivityError(error, () => {
-          const checkpoint = checkpointStudyActivity(studyState, null);
+          const checkpoint = checkpointStudyCommand(null);
           if (checkpoint.success) studyState = checkpoint.state;
           persistStudyState();
-          startMcqActivityForLauncher(banks, activity, onComplete, savedSnapshot.mcqMode);
+          const started = startMcqActivityForLauncher(activityBanks, activity, onComplete, savedSnapshot.mcqMode);
+          if (started) markCurrentStudyActivityPresented(activity.activityId);
         });
       }
     } else {
-      startMcqActivityForLauncher(banks, activity, onComplete);
+      const started = startMcqActivityForLauncher(activityBanks, activity, onComplete);
+      if (started) markCurrentStudyActivityPresented(activity.activityId);
+      else throw new Error("The selected MCQ question could not be started.");
     }
     return;
   }
 
   const topics = await loadTopics([activity.topicId]);
+  if (!studyState || studyState.status !== "active" ||
+      getCurrentStudyActivity(studyState)?.activityId !== activity.activityId) return;
   currentTopic = topics[0] || null;
   if (!currentTopic) {
-    completeCurrentStudyActivity("skipped", { reason: "missing-topic" });
-    return;
+    throw new Error("The selected topic is no longer available.");
   }
   const hasMatchingCheckpoint = studyState.currentActivityState?.activityId === activity.activityId;
   const problemStorageKey = studyProblemSessionStorageKey(activity);
@@ -617,23 +836,15 @@ async function renderCurrentStudyActivity() {
     }
   }
   if (requiresBundleSnapshot && !restoredProblem) {
-    renderStudyActivityError(new Error(
-      "The linked scenario for this Study bundle could not be restored. The exercise was not regenerated."
-    ));
-    return;
+    throw new Error("The linked scenario for this Study bundle could not be restored. The exercise was not regenerated.");
   }
-  try {
-    currentProblem = restoredProblem?.problem || generateProblem(currentTopic, masteryFor(currentTopic), {
-      generationProfile: studyState.plan.generationProfile
-    });
-  } catch (error) {
-    renderStudyActivityError(error);
-    return;
-  }
+  currentProblem = restoredProblem?.problem || generateProblem(currentTopic, masteryFor(currentTopic), {
+    generationProfile: studyState.plan.generationProfile
+  });
   if (!restoredProblem) {
     saveProblemSession(currentTopic.id, currentProblem, undefined, problemStorageKey);
   }
-  const checkpoint = checkpointStudyActivity(studyState, {
+  const checkpoint = checkpointStudyCommand({
     activityId: activity.activityId,
     topicId: currentTopic.id,
     hasProblemSnapshot: true,
@@ -649,6 +860,7 @@ async function renderCurrentStudyActivity() {
     setActivePanel("view-problem");
     renderCurrentProblem();
     updateProblemContinueButton();
+    markCurrentStudyActivityPresented(activity.activityId);
     return;
   }
 
@@ -660,7 +872,7 @@ async function renderCurrentStudyActivity() {
       ? (studyState.currentActivityState?.selectedEquationIds || [])
       : [],
     onSnapshot: selectedEquationIds => {
-      const checkpoint = checkpointStudyActivity(studyState, {
+      const checkpoint = checkpointStudyCommand({
         activityId: activity.activityId,
         topicId: currentTopic.id,
         hasProblemSnapshot: true,
@@ -680,12 +892,15 @@ async function renderCurrentStudyActivity() {
       next.type = "button";
       next.className = "btn-generate-next";
       next.textContent = "Continue to next activity";
-      next.addEventListener("click", () => completeCurrentStudyActivity("completed"));
+      next.addEventListener("click", () => studyCommands.dispatch("complete", {
+        activityId: activity.activityId, status: "completed"
+      }));
       root.appendChild(next);
     }
   });
   studyActivePanel = "view-study";
   setActivePanel("view-study");
+  markCurrentStudyActivityPresented(activity.activityId);
 }
 
 async function getMcqSetById(id) {
@@ -723,15 +938,14 @@ function startMcqActivityForLauncher(banks, activity, onComplete, savedMode = nu
     return startMcqExamActivity(
       banks,
       requestedCount,
-      studyMcqSettings.testTimerSeconds,
+      0,
       onComplete
     );
   }
   return startMcqStudyActivity(
     banks,
     requestedCount,
-    onComplete,
-    studyMcqSettings.studyTimerSeconds
+    onComplete
   );
 }
 
@@ -795,6 +1009,10 @@ function renderTopicBadge(topic) {
 
 function renderCurrentProblem() {
   if (!currentTopic || !currentProblem) return;
+  const nextButton = document.getElementById("btn-generate-next");
+  if (nextButton && studyCurrentActivity?.type === "problem") {
+    nextButton.dataset.studyActivityId = studyCurrentActivity.activityId;
+  }
   renderProblemView(
     currentProblem,
     currentProblem.solverRelations || currentTopic.solverRelations,
@@ -880,7 +1098,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (masteryModelHasFullInventory) configureMasteryModel(equationManifest);
   loadMastery();
   const savedStudy = loadStudySession();
-  if (savedStudy.success && savedStudy.state.status === "paused") studyState = savedStudy.state;
+  if (savedStudy.success && ["paused", "ended"].includes(savedStudy.state.status)) studyState = savedStudy.state;
   customMcqManifests = await listCustomManifests();
   loadMcqMasteryProjection();
   markAppPerformance("custom-mcq-manifests-ready");
@@ -905,7 +1123,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       event.detail.persisted = saveProblemSession(
         currentTopic.id, currentProblem, undefined, studyProblemSessionStorageKey(studyCurrentActivity)
       );
-      const checkpoint = checkpointStudyActivity(studyState, {
+      const checkpoint = checkpointStudyCommand({
         activityId: studyCurrentActivity.activityId,
         topicId: currentTopic.id,
         hasProblemSnapshot: true
@@ -920,7 +1138,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (appMode !== "study" || studyCurrentActivity?.type !== "mcq" || !studyState) return;
     const snapshot = getMcqStudySnapshot();
     if (!snapshot) return;
-    const checkpoint = checkpointStudyActivity(studyState, {
+    const checkpoint = checkpointStudyCommand({
       activityId: studyCurrentActivity.activityId,
       mcq: snapshot
     });
@@ -1107,7 +1325,10 @@ function setupHeaderActions() {
   if (nextBtn) {
     nextBtn.addEventListener("click", () => {
       if (appMode === "study" && studyCurrentActivity?.type === "problem") {
-        if (!nextBtn.disabled) completeCurrentStudyActivity("completed");
+        if (!nextBtn.disabled) studyCommands.dispatch("complete", {
+          activityId: nextBtn.dataset.studyActivityId,
+          status: "completed"
+        });
       } else {
         generateNewProblem();
       }

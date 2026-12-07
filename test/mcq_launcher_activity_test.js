@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   startMcqStudyActivity,
   startMcqExamActivity,
+  dispatchMcqCommand,
   getMcqStudySnapshot,
   restoreMcqStudyActivity,
   cancelMcqStudyActivity
@@ -148,15 +149,15 @@ function installEnvironment(t) {
   return { root, tick: () => tick?.() };
 }
 
-test("launcher Study starts one pooled flashcard batch with the exact count and per-question timer", t => {
+test("launcher Study starts one pooled flashcard batch with the exact count and no countdown", t => {
   const { root } = installEnvironment(t);
   const banks = [makeBank("bank-a", 1), makeBank("bank-b", 2), makeBank("bank-c", 3)];
   const completed = [];
-  assert.equal(startMcqStudyActivity(banks, 2, result => completed.push(result), 75), true);
+  assert.equal(startMcqStudyActivity(banks, 2, result => completed.push(result)), true);
   const snapshot = getMcqStudySnapshot();
   assert.equal(snapshot.mcqMode, "study");
   assert.equal(snapshot.studyLauncherBatchSize, 2);
-  assert.equal(snapshot.studyTimerSeconds, 75);
+  assert.equal(findById(root, "mcq-timer-pill"), null);
   assert.equal(snapshot.sessionItems.length, 2);
   assert.equal(snapshot.phase, "active");
   assert.ok(root.children.length > 0);
@@ -212,9 +213,42 @@ test("Test total-timer expiry submits once and transitions to the existing grade
   assert.equal(snapshot.remainingSeconds, 0);
 });
 
+test("Test answer commands update the indexed answer checkpoint without submitting the sheet", t => {
+  installEnvironment(t);
+  const banks = [makeBank("bank-a", 1), makeBank("bank-b", 2)];
+  assert.equal(startMcqExamActivity(banks, 2, 0, () => {}), true);
+  const answer = dispatchMcqCommand("answer", { index: 1, letter: "B" });
+  assert.deepEqual(answer, { success: true });
+  const snapshot = getMcqStudySnapshot();
+  assert.equal(snapshot.phase, "active");
+  assert.equal(snapshot.examSubmitted, false);
+  assert.equal(snapshot.answers[1], "B");
+  assert.equal(snapshot.result, null);
+});
+
+test("submitted Test snapshot retains its graded result for the session orchestrator", t => {
+  installEnvironment(t);
+  assert.equal(startMcqExamActivity([makeBank("bank-a", 1)], 1, 0, () => {}), true);
+  const initial = getMcqStudySnapshot();
+  const correctDisplayIndex = initial.sessionItems[0].displayedOptionIndices.indexOf(0);
+  const correctLetter = String.fromCharCode(65 + correctDisplayIndex);
+  assert.equal(dispatchMcqCommand("answer", { index: 0, letter: correctLetter }).success, true);
+  assert.equal(dispatchMcqCommand("submit").success, true);
+  const snapshot = getMcqStudySnapshot();
+  assert.equal(snapshot.phase, "summary");
+  assert.equal(snapshot.examSubmitted, true);
+  assert.equal(snapshot.answers[0], correctLetter);
+  assert.deepEqual(snapshot.result, {
+    correct: 1,
+    total: 1,
+    answered: 1,
+    unanswered: 0
+  });
+});
+
 test("launcher does not start an MCQ activity when selected banks contain no questions", t => {
   installEnvironment(t);
-  assert.equal(startMcqStudyActivity([{ id: "empty", title: "Empty", questions: [] }], 10, () => {}, 30), false);
+  assert.equal(startMcqStudyActivity([{ id: "empty", title: "Empty", questions: [] }], 10, () => {}), false);
   assert.equal(startMcqExamActivity([{ id: "empty", title: "Empty", questions: [] }], 10, 60, () => {}), false);
   assert.equal(getMcqStudySnapshot(), null);
 });

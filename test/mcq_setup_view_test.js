@@ -51,14 +51,10 @@ function flatten(root) {
   return [root, ...root.children.flatMap(flatten)];
 }
 
-test("setup renderer emits MCQ mode, question count, and start through callbacks", () => {
+test("standalone MCQ Study is untimed while standalone Exam retains its timer", () => {
   withDocument(() => {
-    const stage = new Element("div");
-    let selectedMode = null;
-    let started = false;
     let studyBatch = 10;
-    let setCount = 3;
-    let timer = 120;
+    let started = false;
     const context = {
       mode: "study",
       sets: [{ id: "set-a", title: "Set A" }],
@@ -71,41 +67,31 @@ test("setup renderer emits MCQ mode, question count, and start through callbacks
       getSetMax: () => 20,
       studyBatchSize: 10,
       setStudyBatchSize: value => { studyBatch = value; },
-      getSetCount: () => setCount,
-      setSetCount: (_, value) => { setCount = value; },
-      getTimerSeconds: () => timer,
-      setTimerSeconds: (_, value) => { timer = value; },
-      onModeChange: value => { selectedMode = value; },
+      getSetCount: () => 3,
+      setSetCount: () => {},
+      getTimerSeconds: () => 120,
+      setTimerSeconds: () => {},
+      onModeChange: () => {},
       onStart: () => { started = true; }
     };
-    renderMcqSetupView(stage, context);
-    const elements = flatten(stage);
-    assert.ok(elements.some(element => element.textContent.includes("Quiz Setup")));
-    const modeCards = elements.filter(element =>
-      element.className?.split(/\s+/).includes("mcq-mode-card")
-    );
-    const modeTabs = elements.find(element => element.attributes.role === "tablist");
-    assert.equal(modeCards.length, 2);
-    assert.equal(modeTabs.attributes["aria-label"], "Multiple-choice mode");
-    assert.deepEqual(modeCards.map(tab => tab.attributes.role), ["tab", "tab"]);
-    assert.equal(modeCards.filter(tab => tab.attributes["aria-selected"] === "true").length, 1);
-    let prevented = false;
-    modeTabs.listeners.keydown[0]({
-      target: modeCards[0],
-      key: "ArrowRight",
-      preventDefault() { prevented = true; }
-    });
-    assert.equal(prevented, true);
-    assert.equal(modeCards[1].focused, true);
-    assert.equal(selectedMode, "exam");
-    const start = elements.find(element => element.textContent === "Start Study Session");
-    start.listeners.click[0]();
+    const studyStage = new Element("div");
+    renderMcqSetupView(studyStage, context);
+    const studyElements = flatten(studyStage);
+    assert.ok(studyElements.some(element => element.textContent.includes("Quiz Setup")));
+    assert.equal(studyElements.some(element => element.className?.includes("mcq-timer-input")), false);
+    const start = studyElements.find(element => element.className?.includes("btn-generate-next"));
+    assert.ok(start);
+    start.click();
     assert.equal(started, true);
-    const countPills = elements.filter(element => element.className?.includes("mcq-count-pill"));
-    assert.ok(countPills.length > 0);
-    countPills[1].listeners.click[0]();
+    const countPills = studyElements.filter(element => element.className?.includes("mcq-count-pill"));
+    assert.ok(countPills.length > 1);
+    countPills[1].click();
     assert.equal(studyBatch, 5);
-    const timerInput = elements.find(element => element.className?.includes("mcq-timer-input"));
+
+    const examStage = new Element("div");
+    renderMcqSetupView(examStage, { ...context, mode: "exam" });
+    const examElements = flatten(examStage);
+    const timerInput = examElements.find(element => element.className?.includes("mcq-timer-input"));
     assert.ok(timerInput);
     assert.equal(timerInput.value, "2:00");
   });

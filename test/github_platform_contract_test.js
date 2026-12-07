@@ -51,7 +51,7 @@ test("Study Modes use a Primer checkbox ActionList with immediate independent mu
   assert.doesNotMatch(css, /content:\s*["'](?:✓|◐|☰|✕|▸|▾)["']/);
   assert.doesNotMatch(selector, /[✓◐☰✕▸▾]/);
 });
-test("the unified launcher has one session CTA, a cycle goal, and no global theme toggle", () => {
+test("the unified launcher has one session CTA, a session question quota, and no global theme toggle", () => {
   const css = read("../styles/github.css");
   const app = read("../app.js");
   const html = read("../index.html");
@@ -60,8 +60,8 @@ test("the unified launcher has one session CTA, a cycle goal, and no global them
   assert.match(html, /styles\/github\.css/);
   assert.doesNotMatch(html, /styles\/ios\.css/);
   assert.match(launcher, /Start Study session/);
-  assert.match(launcher, /Session goal/);
-  assert.match(launcher, /onStart\(\{[\s\S]*activityTypes:[\s\S]*rounds:/);
+  assert.match(launcher, /Questions per session/);
+  assert.match(launcher, /questionQuota:/);
   assert.doesNotMatch(launcher, /Start " \+ activity\.title/);
   assert.doesNotMatch(html, /id="theme-toggle"/);
   assert.doesNotMatch(css, /\.theme-toggle/);

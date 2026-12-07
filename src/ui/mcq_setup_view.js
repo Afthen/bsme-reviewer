@@ -1,7 +1,7 @@
 import { createOcticon } from "./octicons.js";
 
 /**
- * MCQ setup screen: mode selection, batch sizing, and timer configuration.
+ * MCQ setup screen: mode selection, batch sizing, and standalone Exam timer configuration.
  *
  * This renderer owns setup DOM and input mechanics. MCQ session selection,
  * question-bank statistics, and transition decisions are supplied as data or
@@ -73,7 +73,7 @@ export function renderMcqBatchCountSection(context, onAnyChange = () => {}) {
   return wrap;
 }
 
-function createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds) {
+function createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds, labelOverride = null) {
   const wrap = document.createElement("div");
   wrap.className = "mcq-timer-field-wrap";
 
@@ -90,7 +90,7 @@ function createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds) {
   input.inputMode = "numeric";
   input.className = `mcq-timer-input ${getSeconds() === 0 ? "is-off" : ""}`;
   input.value = formatTimeTrimmed(getSeconds());
-  input.setAttribute("aria-label", mode === "study" ? "Timer per question" : "Total exam timer");
+  input.setAttribute("aria-label", labelOverride || (mode === "study" ? "Timer per question" : "Total exam timer"));
 
   const sublabel = document.createElement("span");
   sublabel.className = "mcq-timer-sublabel";
@@ -247,7 +247,7 @@ export function renderMcqSetupView(stage, context) {
   bottomRow.className = "mcq-setup-bottom";
   const timerWrap = document.createElement("div");
   timerWrap.className = "mcq-setup-timer-group";
-  timerWrap.appendChild(createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds));
+  if (mode === "exam") timerWrap.appendChild(createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds));
   const start = document.createElement("button");
   start.type = "button";
   start.className = "btn-generate-next";
@@ -255,18 +255,20 @@ export function renderMcqSetupView(stage, context) {
   start.textContent = mode === "study" ? "Start Study Session" : "Start Exam";
   start.appendChild(createOcticon("arrow-right"));
   start.addEventListener("click", () => onStart?.());
-  bottomRow.append(timerWrap, start);
+  if (mode === "exam") bottomRow.append(timerWrap, start);
+  else bottomRow.appendChild(start);
   card.appendChild(bottomRow);
   stage.appendChild(card);
 }
 
-export function renderMcqLauncherTimerControl(mode, seconds, onChange) {
+export function renderMcqLauncherTimerControl(mode, seconds, onChange, labelOverride = null) {
   if (!["study", "exam"].includes(mode)) {
     throw new TypeError("MCQ launcher timer mode must be study or exam.");
   }
   return createTimerInputBlock(
     mode,
     () => seconds,
-    (_mode, value) => onChange?.(value)
+    (_mode, value) => onChange?.(value),
+    labelOverride
   );
 }

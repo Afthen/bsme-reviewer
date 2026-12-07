@@ -2,7 +2,7 @@
  * src/ui/mcq_view.js
  * Multiple-Choice Quiz View:
  * - Setup Lobby: infinite-step pill rows (pooled in Study, per-set in Exam), calculator-style timer (0 = off)
- * - Study Mode: 1-question-at-a-time, 2x2 or 1x4 layout, per-item timer, pause, keyboard shortcuts
+ * - Study Mode: one question at a time, untimed, pause, and keyboard shortcuts
  * - Exam Mode: scrollable borderless-option sheet, click-to-unselect, unanswered guard, total timer, pause
  * - Summary View: score, time, Retry Missed, New Batch with pill picker, graded review
  */
@@ -19,6 +19,10 @@ import {
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 import { createOcticon } from "./octicons.js";
 import { createMcqTimer, formatClock } from "./mcq_timer.js";
+import {
+  configureStudyCommandDispatcher,
+  dispatchStudyCommand
+} from "../core/study_commands.js";
 import { renderMcqSetupView, renderMcqBatchCountSection } from "./mcq_setup_view.js";
 import { renderMcqStudyView } from "./mcq_study_view.js";
 import { renderMcqExamView, renderMcqExamListDom } from "./mcq_exam_view.js";
@@ -42,8 +46,7 @@ let setCounts = {}; // setId -> number (for standalone Exam Mode)
 let studyLauncherBatchSize = null; // exact pooled count chosen in the direct Study launcher
 let examPooledBatchSize = null; // exact pooled count chosen in Study Launcher Test mode
 
-// Timer config (0 = disabled)
-let studyTimerSeconds = 0;
+// Only standalone Exam has an MCQ-owned timer. Study is always learner-paced.
 let examTimerSeconds = 0;
 
 // Pause is session workflow state; countdown/session-time state belongs to mcq_timer.
@@ -58,12 +61,32 @@ let keyHandlerBound = false;
 let studyCompletionHandler = null;
 let resumeTimerOnUnpause = false;
 
+export function handleMcqAnswerCommand(payload) {
+  return mcqMode === "exam"
+    ? selectExamOption(payload.index ?? currentIndex, payload.letter)
+    : selectStudyOption(payload.letter);
+}
+
+export function handleMcqSubmitCommand() {
+  return submitExamSheet();
+}
+
+export function dispatchMcqCommand(command, payload) {
+  return dispatchStudyCommand(command, payload);
+}
+
+// Standalone MCQ consumers receive the same command bus; app.js replaces this
+// minimal handler set with the complete Study/Test handler set at startup.
+configureStudyCommandDispatcher({
+  answer: handleMcqAnswerCommand,
+  submit: handleMcqSubmitCommand
+});
+
 const mcqTimer = createMcqTimer({
   getPhase: () => phase,
   getMode: () => mcqMode,
   getPaused: () => isPaused,
   setPaused: value => { isPaused = value; },
-  getStudyTimerSeconds: () => studyTimerSeconds,
   getExamTimerSeconds: () => examTimerSeconds
 });
 
@@ -207,11 +230,8 @@ function togglePause() {
   document.getElementById("mcq-stage")?.classList.toggle("is-paused", paused);
   if (!paused && resumeTimerOnUnpause) {
     resumeTimerOnUnpause = false;
-    if (isTimerEnabled() && sessionItems.length > 0) {
-      startCountdown(
-        mcqTimer.getRemainingSeconds(),
-        mcqMode === "study" ? handleStudyTimerExpire : handleExamTimerExpire
-      );
+    if (mcqMode === "exam" && isTimerEnabled() && sessionItems.length > 0) {
+      startCountdown(mcqTimer.getRemainingSeconds(), handleExamTimerExpire);
     }
   }
   document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
@@ -264,10 +284,15 @@ export function getMcqStudySnapshot() {
     timedOutItems: [...timedOutItems],
     studyBatchSize,
     studyLauncherBatchSize,
-    studyTimerSeconds,
     examTimerSeconds,
     examPooledBatchSize,
     examSubmitted,
+    result: phase === "summary" ? {
+      correct: sessionItems.reduce((sum, item, index) => sum + (answers[index] === item.answer ? 1 : 0), 0),
+      total: sessionItems.length,
+      answered: Object.keys(answers).length,
+      unanswered: Math.max(0, sessionItems.length - Object.keys(answers).length)
+    } : null,
     remainingSeconds: mcqTimer.getRemainingSeconds(),
     elapsedSeconds: mcqTimer.getElapsedSeconds(),
     sessionItems: sessionItems.map(item => ({
@@ -301,8 +326,10 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete) {
     Number.isSafeInteger(snapshot.studyLauncherBatchSize) && snapshot.studyLauncherBatchSize > 0
     ? Math.min(snapshot.studyLauncherBatchSize, getTotalAvailableQuestions())
     : null;
-  studyTimerSeconds = Math.max(0, Math.min(5999, Math.floor(Number(snapshot.studyTimerSeconds) || 0)));
-  examTimerSeconds = Math.max(0, Math.min(359999, Math.floor(Number(snapshot.examTimerSeconds) || 0)));
+  // Ignore all legacy timer state in Study; only standalone Exam owns an MCQ timer.
+  examTimerSeconds = mcqMode === "exam"
+    ? Math.max(0, Math.min(359999, Math.floor(Number(snapshot.examTimerSeconds) || 0)))
+    : 0;
   examPooledBatchSize = mcqMode === "exam" && Number.isSafeInteger(snapshot.examPooledBatchSize) && snapshot.examPooledBatchSize > 0
     ? Math.min(snapshot.examPooledBatchSize, getTotalAvailableQuestions())
     : null;
@@ -310,7 +337,9 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete) {
   answers = snapshot.answers && typeof snapshot.answers === "object" && !Array.isArray(snapshot.answers)
     ? { ...snapshot.answers }
     : {};
-  timedOutItems = new Set(Array.isArray(snapshot.timedOutItems) ? snapshot.timedOutItems.filter(Number.isSafeInteger) : []);
+  timedOutItems = mcqMode === "exam"
+    ? new Set(Array.isArray(snapshot.timedOutItems) ? snapshot.timedOutItems.filter(Number.isSafeInteger) : [])
+    : new Set();
   examSubmitted = mcqMode === "exam" && snapshot.examSubmitted === true;
   unansweredPromptOpen = false;
   studyCompletionHandler = typeof onComplete === "function" ? onComplete : null;
@@ -324,45 +353,38 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete) {
     // immediately with the ordinary Pause control if they want to stop.
     phase = "active";
     isPaused = false;
-    const fallbackSeconds = mcqMode === "study" ? studyTimerSeconds : examTimerSeconds;
-    const savedRemaining = Number.isFinite(snapshot.remainingSeconds)
+    const savedRemaining = mcqMode === "exam" && Number.isFinite(snapshot.remainingSeconds)
       ? Math.max(0, snapshot.remainingSeconds)
-      : fallbackSeconds;
+      : examTimerSeconds;
     mcqTimer.setRemainingSeconds(savedRemaining);
     resumeTimerOnUnpause = false;
-    if (mcqMode === "study" && timedOutItems.has(currentIndex) && answers[currentIndex] === undefined) {
-      mcqTimer.setLocked(true);
-    }
+    // Legacy Study timeout locks are deliberately discarded during migration.
   }
   mcqTimer.beginSession();
   mcqTimer.setElapsedSeconds(snapshot.elapsedSeconds);
   renderMcqShell();
-  if (phase === "active" && isTimerEnabled()) {
+  if (phase === "active" && mcqMode === "exam" && isTimerEnabled()) {
     const remaining = mcqTimer.getRemainingSeconds();
-    if (mcqMode === "study" && (answers[currentIndex] !== undefined || timedOutItems.has(currentIndex))) {
-      mcqTimer.setLocked(timedOutItems.has(currentIndex) && answers[currentIndex] === undefined);
-    } else if (remaining > 0) {
-      startCountdown(remaining, mcqMode === "study" ? handleStudyTimerExpire : handleExamTimerExpire);
-    } else {
+    if (remaining > 0) startCountdown(remaining, handleExamTimerExpire);
+    else {
       mcqTimer.setLocked(true);
-      if (mcqMode === "study") handleStudyTimerExpire();
-      else handleExamTimerExpire();
+      handleExamTimerExpire();
     }
   }
   document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
 }
 
-export function startMcqStudyActivity(sets, count, onComplete, perQuestionTimerSeconds = 0) {
+export function startMcqStudyActivity(sets, count, onComplete) {
   const nextSets = Array.isArray(sets) ? sets : [];
   const total = nextSets.reduce((sum, set) => sum + getSetMax(set), 0);
   if (total < 1) return false;
 
   activeSets = nextSets;
   mcqMode = "study";
+  examTimerSeconds = 0;
   examPooledBatchSize = null;
   studyBatchSize = Math.max(1, Math.min(Math.trunc(Number(count) || 1), total));
   studyLauncherBatchSize = studyBatchSize;
-  studyTimerSeconds = Math.max(0, Math.min(5999, Math.floor(Number(perQuestionTimerSeconds) || 0)));
   studyCompletionHandler = typeof onComplete === "function" ? onComplete : null;
   resumeTimerOnUnpause = false;
   syncBatchCounts();
@@ -426,45 +448,17 @@ export function startNewMcqBatch(customItems = null) {
   unansweredPromptOpen = false;
   mcqTimer.beginSession();
 
-  if (isTimerEnabled() && sessionItems.length > 0) {
-    if (mcqMode === "study") {
-      startStudyItemTimer();
-    } else {
-      startCountdown(examTimerSeconds, handleExamTimerExpire);
-    }
+  if (mcqMode === "exam" && isTimerEnabled() && sessionItems.length > 0) {
+    startCountdown(examTimerSeconds, handleExamTimerExpire);
   }
 
   renderMcqShell();
 }
 
-function handleStudyTimerExpire() {
-  timedOutItems.add(currentIndex);
-  const stage = document.getElementById("mcq-stage");
-  if (stage && phase === "active" && mcqMode === "study") {
-    renderStudyView(stage);
-  }
-}
-
-function startStudyItemTimer() {
-  if (!isTimerEnabled()) {
-    stopTimer();
-    mcqTimer.setLocked(false);
-    return;
-  }
-  if (answers[currentIndex] !== undefined || timedOutItems.has(currentIndex)) {
-    stopTimer();
-    const locked = timedOutItems.has(currentIndex) && answers[currentIndex] === undefined;
-    mcqTimer.setLocked(locked);
-    if (locked) mcqTimer.setRemainingSeconds(0);
-    return;
-  }
-  startCountdown(studyTimerSeconds, handleStudyTimerExpire);
-}
-
 function handleExamTimerExpire() {
   if (phase === "active" && mcqMode === "exam") {
-    // A total-test timeout is a submission boundary, not merely a locked sheet.
-    submitExamSheet();
+    // A standalone Exam timeout remains owned by the MCQ engine.
+    dispatchMcqCommand("submit", { reason: "timer" });
   }
 }
 
@@ -604,13 +598,8 @@ function renderSetupView(stage) {
     setStudyBatchSize(value) { studyBatchSize = value; },
     getSetCount(id) { return setCounts[id] || 0; },
     setSetCount(id, value) { setCounts[id] = value; },
-    getTimerSeconds(mode) {
-      return mode === "study" ? studyTimerSeconds : examTimerSeconds;
-    },
-    setTimerSeconds(mode, value) {
-      if (mode === "study") studyTimerSeconds = value;
-      else examTimerSeconds = value;
-    },
+    getTimerSeconds() { return examTimerSeconds; },
+    setTimerSeconds(_mode, value) { examTimerSeconds = value; },
     onModeChange(mode) {
       mcqMode = mode;
       renderSetupView(stage);
@@ -631,11 +620,10 @@ function renderStudyView(stage) {
     letters: LETTERS,
     getQuestionMastery,
     renderQuestionMedia,
-    onSelectOption: selectStudyOption,
+    onSelectOption: letter => dispatchMcqCommand("answer", { letter }),
     onPrevious() {
       if (currentIndex <= 0 || isPaused) return;
       currentIndex--;
-      startStudyItemTimer();
       renderStudyView(stage);
       updateTimerDisplay();
       document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
@@ -644,7 +632,6 @@ function renderStudyView(stage) {
       if (isPaused) return;
       if (currentIndex < sessionItems.length - 1) {
         currentIndex++;
-        startStudyItemTimer();
         renderStudyView(stage);
         updateTimerDisplay();
         document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
@@ -658,7 +645,9 @@ function renderStudyView(stage) {
 }
 
 function selectStudyOption(letter) {
-  if (isPaused || answers[currentIndex] !== undefined || timedOutItems.has(currentIndex)) return;
+  if (isPaused || phase !== "active" || answers[currentIndex] !== undefined || timedOutItems.has(currentIndex)) {
+    return { success: false, reason: "question_not_answerable" };
+  }
   stopTimer();
   answers[currentIndex] = letter;
 
@@ -669,6 +658,23 @@ function selectStudyOption(letter) {
 
   const stage = document.getElementById("mcq-stage");
   if (stage) renderStudyView(stage);
+  return { success: true };
+}
+
+function selectExamOption(index, letter) {
+  if (isPaused || phase !== "active" || mcqMode !== "exam") {
+    return { success: false, reason: "exam_not_active" };
+  }
+  const item = sessionItems[index];
+  if (!item || typeof letter !== "string" || LETTERS.indexOf(letter) < 0 ||
+      LETTERS.indexOf(letter) >= item.options.length) {
+    return { success: false, reason: "invalid_answer" };
+  }
+  if (answers[index] === letter) delete answers[index];
+  else answers[index] = letter;
+  document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
+  document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
+  return { success: true };
 }
 
 function createExamViewContext() {
@@ -684,12 +690,7 @@ function createExamViewContext() {
     renderQuestionMedia,
     onToggleAnswer(index, letter) {
       if (isPaused) return;
-      if (answers[index] === letter) {
-        delete answers[index];
-      } else {
-        answers[index] = letter;
-        document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
-      }
+      dispatchMcqCommand("answer", { index, letter });
       // The view clears the prompt after observing that it was open.
     },
     onClearUnansweredPrompt() {
@@ -716,15 +717,17 @@ function renderExamView(stage) {
           ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
         return;
       }
-      submitExamSheet();
+      dispatchMcqCommand("submit", { reason: "manual" });
     },
-    onSubmit: submitExamSheet
+    onSubmit: () => dispatchMcqCommand("submit", { reason: "manual" })
   });
 }
 
 
 function submitExamSheet() {
-  if (examSubmitted) return;
+  if (examSubmitted || phase !== "active" || mcqMode !== "exam") {
+    return { success: false, reason: "exam_not_submittable" };
+  }
   examSubmitted = true;
 
   sessionItems.forEach((item, idx) => {
@@ -735,6 +738,7 @@ function submitExamSheet() {
   document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
 
   finishSession();
+  return { success: true };
 }
 
 function finishSession() {
@@ -809,22 +813,20 @@ function handleKeyDown(e) {
   if (LETTERS.includes(k)) {
     const item = sessionItems[currentIndex];
     const idx = LETTERS.indexOf(k);
-    if (item && idx < item.options.length) selectStudyOption(k);
+    if (item && idx < item.options.length) dispatchMcqCommand("answer", { letter: k });
   } else if (["1", "2", "3", "4"].includes(k)) {
     const letter = LETTERS[Number(k) - 1];
     const item = sessionItems[currentIndex];
-    if (item && Number(k) <= item.options.length) selectStudyOption(letter);
+    if (item && Number(k) <= item.options.length) dispatchMcqCommand("answer", { letter });
   } else if (e.key === "ArrowRight") {
     if (currentIndex < sessionItems.length - 1) {
       currentIndex++;
-      startStudyItemTimer();
       renderStudyView(stage);
       updateTimerDisplay();
     }
   } else if (e.key === "ArrowLeft") {
     if (currentIndex > 0) {
       currentIndex--;
-      startStudyItemTimer();
       renderStudyView(stage);
       updateTimerDisplay();
     }

@@ -453,6 +453,24 @@ export async function runMcqTests() {
     assert.equal(fresh.seen, 0);
     assert.equal(fresh.mastery, 0);
 
+    const seeded = seed => {
+      let state = seed >>> 0;
+      return () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+    };
+    const laneBanks = [
+      { id: "__quota_bank_a__", questions: [{ id: 1 }, { id: 2 }] },
+      { id: "__quota_bank_b__", questions: [{ id: 1 }, { id: 3 }] }
+    ];
+    const firstPlanSelection = selectBatch(laneBanks, 4, { random: seeded(7123) });
+    const secondPlanSelection = selectBatch(laneBanks, 4, { random: seeded(7123) });
+    assert.deepEqual(firstPlanSelection, secondPlanSelection,
+      "the same seed and bank scope must produce the same MCQ lane order");
+    assert.equal(new Set(firstPlanSelection.map(entry => `${entry.setId}::${entry.item.id}`)).size, 4,
+      "identical question IDs in different banks remain distinct identities");
+
     recordQuestionAttempt(setId, 1, false);
     assert.ok(getQuestionMastery(setId, 1) < oneCorrect, "A wrong response should lower the estimate");
   } finally {
