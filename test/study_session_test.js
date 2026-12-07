@@ -580,7 +580,8 @@ test("whole-Test deadline survives restore and timeout leaves the exposed unansw
   const state = createStudySessionState(plan, queue, 1000);
   assert.equal(state.testDeadlineAt, 11000);
   assert.equal(state.timedOutActivityId, null);
-  const checkpoint = checkpointStudyActivity(state, {
+  const presented = markStudyActivityPresented(state, queue[0].activityId, 2000);
+  const checkpoint = checkpointStudyActivity(presented.state, {
     activityId: queue[0].activityId,
     topicId: "topic-a",
     partialWork: { step: 1 }
