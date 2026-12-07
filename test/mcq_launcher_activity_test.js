@@ -213,6 +213,19 @@ test("Test total-timer expiry submits once and transitions to the existing grade
   assert.equal(snapshot.remainingSeconds, 0);
 });
 
+test("Test answer commands update the indexed answer checkpoint without submitting the sheet", t => {
+  installEnvironment(t);
+  const banks = [makeBank("bank-a", 1), makeBank("bank-b", 2)];
+  assert.equal(startMcqExamActivity(banks, 2, 0, () => {}), true);
+  const answer = dispatchMcqCommand("answer", { index: 1, letter: "B" });
+  assert.deepEqual(answer, { success: true });
+  const snapshot = getMcqStudySnapshot();
+  assert.equal(snapshot.phase, "active");
+  assert.equal(snapshot.examSubmitted, false);
+  assert.equal(snapshot.answers[1], "B");
+  assert.equal(snapshot.result, null);
+});
+
 test("submitted Test snapshot retains its graded result for the session orchestrator", t => {
   installEnvironment(t);
   assert.equal(startMcqExamActivity([makeBank("bank-a", 1)], 1, 0, () => {}), true);
