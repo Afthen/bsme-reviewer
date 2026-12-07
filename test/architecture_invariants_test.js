@@ -196,7 +196,7 @@ test("Study Modes toggle immediately and launch through one continuous session",
   assert.doesNotMatch(app, /app-mode-switch|renderStudySetupView|study-session-setup/);
   assert.ok(app.includes("buildStudyActivityRecipe(activityTypes, {"));
   assert.ok(app.includes("topicIds: selectedTopicIds"));
-  assert.ok(app.includes("mcqBankIds: selectedMcqIds"));
+  assert.ok(app.includes("mcqBankIds: selectedBanks.map(bank => bank.id)"));
   assert.ok(app.includes("questionQuota: normalizedQuota"));
   assert.match(launcher, /Start Study session/);
   assert.match(launcher, /Questions per session/);
