@@ -570,6 +570,7 @@ test("shared Study command dispatcher validates intents and invokes registered h
     start: payload => { calls.push(["start", payload]); return { success: true }; },
     answer: payload => { calls.push(["answer", payload]); return { accepted: true }; },
     submit: payload => { calls.push(["submit", payload]); return { submitted: true }; },
+    skip: payload => { calls.push(["skip", payload]); return { success: true }; },
     complete: payload => { calls.push(["complete", payload]); return { success: true }; }
   });
   const selection = { activityTypes: ["problem", "mcq"] };
@@ -578,19 +579,23 @@ test("shared Study command dispatcher validates intents and invokes registered h
   assert.deepEqual(dispatcher.dispatch("start", start), { success: true });
   assert.deepEqual(dispatcher.dispatch("answer", { letter: "B" }), { accepted: true });
   assert.deepEqual(dispatcher.dispatch("submit"), { submitted: true });
-  assert.deepEqual(dispatcher.dispatch("complete", { status: "skipped", details: {} }), { success: true });
+  assert.deepEqual(dispatcher.dispatch("skip", { activityId: "session:q1:a1" }), { success: true });
+  assert.deepEqual(dispatcher.dispatch("complete", { activityId: "session:q1:a1", status: "skipped", details: {} }), { success: true });
   assert.deepEqual(calls, [
     ["activity-selection", selection],
     ["start", start],
     ["answer", { letter: "B" }],
     ["submit", undefined],
-    ["complete", { status: "skipped", details: {} }]
+    ["skip", { activityId: "session:q1:a1" }],
+    ["complete", { activityId: "session:q1:a1", status: "skipped", details: {} }]
   ]);
   assert.equal(dispatcher.dispatch("start", { activityTypes: [], questionQuota: 0 }).reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("start", { activityTypes: ["unknown"], questionQuota: 1 }).reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("start", { activityTypes: ["mcq", "mcq"], questionQuota: 1 }).reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("answer", {}).reason, "invalid_payload");
-  assert.equal(dispatcher.dispatch("complete", { status: "skipped", details: [] }).reason, "invalid_payload");
+  assert.equal(dispatcher.dispatch("skip").reason, "invalid_payload");
+  assert.equal(dispatcher.dispatch("complete", { status: "skipped" }).reason, "invalid_payload");
+  assert.equal(dispatcher.dispatch("complete", { activityId: "session:q1:a1", status: "skipped", details: [] }).reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("checkpoint", { snapshot: [] }).reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("activity-selection", { activityTypes: ["mcq", "mcq"] }).reason, "invalid_payload");
   assert.deepEqual(dispatcher.dispatch("activity-selection", { activityTypes: [] }), { selected: true });
