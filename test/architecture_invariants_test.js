@@ -216,8 +216,8 @@ test("Study Modes toggle immediately and launch through one continuous session",
   assert.match(app, /current\.activityId !== activityId/);
   assert.match(app, /activityId: activity\.activityId/);
   assert.match(app, /studyCommands\.dispatch\("skip", \{ activityId: current\.activityId \}\)/);
-  assert.match(read("../src/ui/mcq_view.js"), /mcqCommands\.dispatch\("answer"/);
-  assert.match(read("../src/ui/mcq_view.js"), /mcqCommands\.dispatch\("submit"/);
+  assert.match(read("../src/ui/mcq_view.js"), /dispatchMcqCommand\("answer"/);
+  assert.match(read("../src/ui/mcq_view.js"), /dispatchMcqCommand\("submit"/);
   assert.match(launcher, /Start Study session/);
   assert.match(launcher, /Questions per session/);
   assert.ok(launcher.includes("questionQuota: sessionSettings.questionCount"));
