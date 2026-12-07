@@ -93,8 +93,8 @@ test("MCQ banks become independent ordered lanes in the heterogeneous recipe", (
   );
   assert.deepEqual(recipe, [
     { type: "problem", topicId: "topic-a" },
-    { type: "mcq", bankId: "bank-a", blockSize: 1 },
+    { type: "mcq", bankId: "bank-a", blockSize: 5 },
     { type: "unit-conversion" },
-    { type: "mcq", bankId: "bank-b", blockSize: 1 }
+    { type: "mcq", bankId: "bank-b", blockSize: 5 }
   ]);
 });
