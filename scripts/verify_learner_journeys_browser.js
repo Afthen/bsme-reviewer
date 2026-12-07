@@ -213,6 +213,17 @@ async function runSubmittedMcqTimeoutJourney() {
     assert.equal(checkpoint?.examSubmitted, true);
     assert.equal(checkpoint?.result?.total, 1);
 
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });
+    const restoredCheckpoint = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return session?.currentActivityState?.mcq;
+    });
+    assert.equal(restoredCheckpoint?.phase, "summary");
+    assert.equal(restoredCheckpoint?.examSubmitted, true);
+    assert.deepEqual(restoredCheckpoint?.result, checkpoint.result);
+
     await page.evaluate(() => {
       const now = Date.now();
       Date.now = () => now + 60000;
