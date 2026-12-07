@@ -185,7 +185,7 @@ jobs:
               *)
                 selected["test/run_hygiene_test.js"]=1 ;;
             esac
-          done <<< "$changed_files"
+          done < "$changed_paths_file"
 
           files="$(printf '%s\n' "${!selected[@]}" | sort | xargs)"
           echo "files=$files" >> "$GITHUB_OUTPUT"
