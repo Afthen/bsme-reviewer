@@ -60,3 +60,15 @@ export function createStudyCommandDispatcher(handlers = {}) {
     }
   });
 }
+
+
+let activeStudyCommandDispatcher = createStudyCommandDispatcher();
+
+export function configureStudyCommandDispatcher(handlers = {}) {
+  activeStudyCommandDispatcher = createStudyCommandDispatcher(handlers);
+  return activeStudyCommandDispatcher;
+}
+
+export function dispatchStudyCommand(command, payload) {
+  return activeStudyCommandDispatcher.dispatch(command, payload);
+}
