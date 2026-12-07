@@ -421,7 +421,7 @@ describe("CI changed-path existence semantics", () => {
       }
       const changed = ["added.js", "modified.js", "deleted.js", "renamed/old.js", "renamed/new.js"];
       assert.deepEqual(
-        filterExistingChangedPaths(changed, file => fs.statSync(path.join(fixtureRoot, file), { throwIfNoEntry: false })?.isFile() ?? false),
+        filterExistingChangedPaths(changed, file => fs.existsSync(path.join(fixtureRoot, file)) && fs.statSync(path.join(fixtureRoot, file)).isFile()),
         ["added.js", "modified.js", "renamed/new.js"]
       );
     } finally {
