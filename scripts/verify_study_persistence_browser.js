@@ -502,6 +502,85 @@ try {
     await context.close();
   }
 
+  // The same Test deadline governs Problem Generation and survives refresh without grading unfinished work.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await page.evaluate(() => {
+      localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(["problem"]));
+      localStorage.setItem("bsme.studyLaunchMode.v1", "test");
+      localStorage.setItem("bsme.studySessionSettings.v1", JSON.stringify({ questionCount: 5, testTimerSeconds: 12 }));
+    });
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-study .study-launcher-start").click();
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const beforeRefresh = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        deadline: session?.testDeadlineAt ?? null,
+        quota: session?.plan?.questionQuota ?? null,
+        queue: session?.queue ?? [],
+        cursor: session?.cursor ?? null,
+        presented: session?.presentedActivityId ?? null,
+        current: session?.queue?.[session?.cursor]?.activityId ?? null,
+        timer: document.querySelector("#study-session-bar .study-session-timer")?.textContent || null
+      };
+    });
+    if (!beforeRefresh.deadline || beforeRefresh.quota !== 5 || beforeRefresh.cursor !== 0 ||
+        beforeRefresh.presented !== beforeRefresh.current || !beforeRefresh.timer) {
+      throw new Error("Problem Test session did not start with an exposed question and whole-session deadline: " + JSON.stringify(beforeRefresh));
+    }
+    await page.waitForTimeout(1000);
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const afterRefresh = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        deadline: session?.testDeadlineAt ?? null,
+        quota: session?.plan?.questionQuota ?? null,
+        queue: session?.queue ?? [],
+        cursor: session?.cursor ?? null,
+        presented: session?.presentedActivityId ?? null,
+        current: session?.queue?.[session?.cursor]?.activityId ?? null,
+        timer: document.querySelector("#study-session-bar .study-session-timer")?.textContent || null
+      };
+    });
+    if (afterRefresh.deadline !== beforeRefresh.deadline ||
+        JSON.stringify(afterRefresh.queue) !== JSON.stringify(beforeRefresh.queue) ||
+        afterRefresh.cursor !== beforeRefresh.cursor ||
+        afterRefresh.presented !== beforeRefresh.presented ||
+        !afterRefresh.timer || errors.length) {
+      throw new Error("Refreshing Problem Test changed its immutable queue, exposure, or absolute deadline: " + JSON.stringify({ beforeRefresh, afterRefresh, errors }));
+    }
+    await page.waitForFunction(
+      () => document.querySelector("#view-study h1")?.textContent === "Study session complete",
+      null,
+      { timeout: 20000 }
+    );
+    const expired = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        status: session?.status ?? null,
+        reason: session?.endReason ?? null,
+        cursor: session?.cursor ?? null,
+        outcomes: session?.outcomes?.length ?? null,
+        presented: session?.presentedActivityId ?? null,
+        timedOut: session?.timedOutActivityId ?? null,
+        snapshot: session?.currentActivityState?.activityId ?? null,
+        summary: document.querySelector("#view-study p")?.textContent || ""
+      };
+    });
+    if (expired.status !== "ended" || expired.reason !== "test-timeout" ||
+        expired.cursor !== 0 || expired.outcomes !== 0 ||
+        expired.presented !== expired.timedOut || expired.snapshot !== expired.timedOut ||
+        !expired.summary.includes("Unanswered work was not graded as incorrect") || errors.length) {
+      throw new Error("Problem Test timeout fabricated a completed/incorrect outcome or lost its checkpoint: " + JSON.stringify({ expired, errors }));
+    }
+    console.log(JSON.stringify({ check: "problem-test-deadline-refresh-recovery", beforeRefresh, afterRefresh, expired }));
+    await context.close();
+  }
+
   // Study remains one-question-at-a-time and learner-paced; legacy per-question timer data is ignored.
   {
     const { context, page, errors } = await createStudyPage();
