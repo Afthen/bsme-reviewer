@@ -171,11 +171,13 @@
   background: var(--surface, #fff);
 }
 
-.study-session-progress {
+.study-session-progress,
+.study-session-timer {
   font-size: 0.86rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.study-session-timer { color: var(--fgColor-muted, #656d76); }
 
 .study-session-bar .btn {
   min-height: 2.4rem;
