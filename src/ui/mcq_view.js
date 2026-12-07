@@ -2,7 +2,7 @@
  * src/ui/mcq_view.js
  * Multiple-Choice Quiz View:
  * - Setup Lobby: infinite-step pill rows (pooled in Study, per-set in Exam), calculator-style timer (0 = off)
- * - Study Mode: 1-question-at-a-time, 2x2 or 1x4 layout, per-item timer, pause, keyboard shortcuts
+ * - Study Mode: one question at a time, untimed, pause, and keyboard shortcuts
  * - Exam Mode: scrollable borderless-option sheet, click-to-unselect, unanswered guard, total timer, pause
  * - Summary View: score, time, Retry Missed, New Batch with pill picker, graded review
  */
