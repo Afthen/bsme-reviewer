@@ -274,6 +274,10 @@ function renderStudyHome() {
     studyCommands.dispatch("restore");
     return;
   }
+  if (studyState?.status === "ended") {
+    renderStudySummary();
+    return;
+  }
   root.classList.remove("study-summary", "study-activity-error", "study-launcher", "equation-selection-activity", "unit-conversion-activity");
   renderStudyLauncherView(root, {
     topicCount: selectedTopicIds.length,
@@ -466,6 +470,7 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
       questionQuota: normalizedQuota,
       mcqQuestions,
       testTimeLimitSeconds: studyLaunchMode === "test" ? studySessionSettings.testTimerSeconds : 0,
+      launchMode: studyLaunchMode,
       seed: sessionId
     });
     const queue = materializeStudyQueue(plan);
@@ -531,7 +536,7 @@ function renderStudySummary() {
   const completed = studyState.outcomes.filter(outcome => outcome.status === "completed").length;
   const skipped = studyState.outcomes.filter(outcome => outcome.status === "skipped").length;
   const heading = document.createElement("h1");
-  heading.textContent = "Study session complete";
+  heading.textContent = studyState.plan.launchMode === "test" ? "Test session complete" : "Study session complete";
   const summary = document.createElement("p");
   const presented = studyState.outcomes.length + (studyState.presentedActivityId ? 1 : 0);
   summary.textContent = studyState.endReason === "test-timeout"
@@ -992,7 +997,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (masteryModelHasFullInventory) configureMasteryModel(equationManifest);
   loadMastery();
   const savedStudy = loadStudySession();
-  if (savedStudy.success && savedStudy.state.status === "paused") studyState = savedStudy.state;
+  if (savedStudy.success && ["paused", "ended"].includes(savedStudy.state.status)) studyState = savedStudy.state;
   customMcqManifests = await listCustomManifests();
   loadMcqMasteryProjection();
   markAppPerformance("custom-mcq-manifests-ready");
