@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createStudyCommandDispatcher } from "../src/core/study_commands.js";
 import {
   createStudyPlan,
   materializeStudyQueue,
@@ -446,4 +447,30 @@ test("quota plans reject duplicate bank-scoped question identities and malformed
     sessionId: "quota-time", topicIds: ["topic-a"], recipe: [{ type: "problem" }],
     questionQuota: 1, testTimeLimitSeconds: -1
   }), /Test session time limit/);
+});
+
+
+test("production Study command dispatcher validates intents and invokes the registered handler", () => {
+  const calls = [];
+  const dispatcher = createStudyCommandDispatcher({
+    start: payload => { calls.push(["start", payload]); return { success: true }; },
+    answer: payload => { calls.push(["answer", payload]); return { accepted: true }; },
+    submit: payload => { calls.push(["submit", payload]); return { submitted: true }; },
+    complete: payload => { calls.push(["complete", payload]); return { success: true }; }
+  });
+  const start = { activityTypes: ["problem", "mcq"], questionQuota: 8 };
+  assert.deepEqual(dispatcher.dispatch("start", start), { success: true });
+  assert.deepEqual(dispatcher.dispatch("answer", { letter: "B" }), { accepted: true });
+  assert.deepEqual(dispatcher.dispatch("submit"), { submitted: true });
+  assert.deepEqual(dispatcher.dispatch("complete", { status: "skipped", details: {} }), { success: true });
+  assert.deepEqual(calls, [
+    ["start", start],
+    ["answer", { letter: "B" }],
+    ["submit", undefined],
+    ["complete", { status: "skipped", details: {} }]
+  ]);
+  assert.equal(dispatcher.dispatch("start", { activityTypes: [], questionQuota: 0 }).reason, "invalid_payload");
+  assert.equal(dispatcher.dispatch("answer", {}).reason, "invalid_payload");
+  assert.equal(dispatcher.dispatch("not-a-command").reason, "unknown_command");
+  assert.equal(dispatcher.dispatch("finish").reason, "handler_unavailable");
 });

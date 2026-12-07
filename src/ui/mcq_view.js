@@ -57,6 +57,11 @@ let keyHandlerBound = false;
 let studyCompletionHandler = null;
 let resumeTimerOnUnpause = false;
 
+const mcqCommands = createStudyCommandDispatcher({
+  answer: payload => selectStudyOption(payload.letter),
+  submit: () => submitExamSheet()
+});
+
 const mcqTimer = createMcqTimer({
   getPhase: () => phase,
   getMode: () => mcqMode,
@@ -587,7 +592,7 @@ function renderStudyView(stage) {
     letters: LETTERS,
     getQuestionMastery,
     renderQuestionMedia,
-    onSelectOption: selectStudyOption,
+    onSelectOption: letter => mcqCommands.dispatch("answer", { letter }),
     onPrevious() {
       if (currentIndex <= 0 || isPaused) return;
       currentIndex--;
@@ -670,7 +675,7 @@ function renderExamView(stage) {
           ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
         return;
       }
-      submitExamSheet();
+      mcqCommands.dispatch("submit", { reason: "timer" });
     },
     onSubmit: submitExamSheet
   });
@@ -763,11 +768,11 @@ function handleKeyDown(e) {
   if (LETTERS.includes(k)) {
     const item = sessionItems[currentIndex];
     const idx = LETTERS.indexOf(k);
-    if (item && idx < item.options.length) selectStudyOption(k);
+    if (item && idx < item.options.length) mcqCommands.dispatch("answer", { letter: k });
   } else if (["1", "2", "3", "4"].includes(k)) {
     const letter = LETTERS[Number(k) - 1];
     const item = sessionItems[currentIndex];
-    if (item && Number(k) <= item.options.length) selectStudyOption(letter);
+    if (item && Number(k) <= item.options.length) mcqCommands.dispatch("answer", { letter });
   } else if (e.key === "ArrowRight") {
     if (currentIndex < sessionItems.length - 1) {
       currentIndex++;
