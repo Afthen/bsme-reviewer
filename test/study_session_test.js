@@ -383,7 +383,7 @@ test("session question quota is allocated deterministically across activity lane
       { type: "equation-selection", topicId: "topic-b" },
       { type: "unit-conversion" }
     ],
-    questionQuota: 9,
+    questionQuota: 12,
     mcqQuestions: [
       { bankId: "bank-a", questionId: "q1" },
       { bankId: "bank-b", questionId: "q1" },
@@ -394,7 +394,7 @@ test("session question quota is allocated deterministically across activity lane
   const first = materializeStudyQueue(plan);
   const second = materializeStudyQueue(plan);
   assert.deepEqual(first, second);
-  assert.equal(first.length, 9);
+  assert.equal(first.length, 12);
   assert.deepEqual(first.slice(0, 4).map(item => item.type), [
     "problem", "mcq", "equation-selection", "unit-conversion"
   ]);

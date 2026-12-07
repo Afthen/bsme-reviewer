@@ -5,7 +5,8 @@ const topicId = "shafting_rigidity_deflection";
 const bankId = "mcq_pipe_cns_01_psychrometrics";
 const storageSeed = {
   "bsme.selectedTopicIds": JSON.stringify([topicId]),
-  "bsme.selectedMcqIds": JSON.stringify([bankId])
+  "bsme.selectedMcqIds": JSON.stringify([bankId]),
+  "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 1, testTimerSeconds: 0 })
 };
 
 async function chooseActivity(page, activityType) {
