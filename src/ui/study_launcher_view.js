@@ -231,14 +231,15 @@ export function renderStudyLauncherView(root, {
     buildSessionSummaryText(available, mcqQuestionCountMax, sessionSettings.questionCount));
   sessionControls.appendChild(summary);
 
-  const scopeProblems = available.filter(activity =>
-    (activity.scope === "topics" && topicCount === 0) ||
-    (activity.scope === "banks" && mcqBankCount === 0) ||
-    (activity.id === "mcq" && mcqQuestionCountMax === 0 && available.length === 1)
+  const eligible = available.filter(activity =>
+    activity.scope === "none" ||
+    (activity.scope === "topics" && topicCount > 0) ||
+    (activity.scope === "banks" && mcqBankCount > 0 && mcqQuestionCountMax > 0)
   );
-  if (scopeProblems.length > 0) {
+  const unavailable = available.filter(activity => !eligible.includes(activity));
+  if (unavailable.length > 0) {
     sessionControls.appendChild(element("p", "study-launcher-requirement",
-      `Complete the required curriculum scope for: ${scopeProblems.map(activity => activity.title).join(", ")}.`
+      `These selected activities have no available scope and will be omitted from this session: ${unavailable.map(activity => activity.title).join(", ")}.`
     ));
   }
   const startLabel = launchMode === "test" ? "Start Test session" : "Start Study session";
@@ -246,11 +247,11 @@ export function renderStudyLauncherView(root, {
   start.type = "button";
   start.setAttribute("aria-label", startLabel);
   start.appendChild(createOcticon("arrow-right"));
-  start.disabled = available.length === 0 || scopeProblems.length > 0;
+  start.disabled = eligible.length === 0;
   if (available.length === 0) start.title = "Select at least one Study Mode.";
-  else if (scopeProblems.length > 0) start.title = "Complete the required curriculum selection before starting.";
+  else if (eligible.length === 0) start.title = "At least one selected activity needs an available curriculum or question-bank scope.";
   start.addEventListener("click", () => onStart({
-    activityTypes: available.map(activity => activity.id),
+    activityTypes: eligible.map(activity => activity.id),
     questionQuota: sessionSettings.questionCount
   }));
   sessionControls.appendChild(start);
@@ -259,6 +260,7 @@ export function renderStudyLauncherView(root, {
   return {
     launchMode,
     availableActivityTypes: available.map(activity => activity.id),
+    eligibleActivityTypes: eligible.map(activity => activity.id),
     selectedActivityTypes: [...selectedActivityTypes],
     sessionSettings: { ...sessionSettings }
   };
