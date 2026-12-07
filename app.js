@@ -442,6 +442,21 @@ function clearStudyProblemSessions(session) {
   for (const key of keys) clearProblemSession(undefined, key);
 }
 
+function clearArchivedStudyProblemSessions() {
+  const storage = globalThis.localStorage;
+  const prefix = STUDY_PROBLEM_SESSION_STORAGE_KEY + ":";
+  const keys = [];
+  try {
+    for (let index = 0; index < storage.length; index++) {
+      const key = storage.key(index);
+      if (key === STUDY_PROBLEM_SESSION_STORAGE_KEY || key?.startsWith(prefix)) keys.push(key);
+    }
+  } catch (_) {
+    return;
+  }
+  for (const key of keys) clearProblemSession(undefined, key);
+}
+
 function resumeStudySessionFromStorage() {
   if (!studyState || studyState.status !== "paused") return;
   const transition = resumeStudySession(studyState);
@@ -460,6 +475,7 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
   if (studyLaunchPending || studyState?.status === "active" || studyState?.status === "paused") {
     return { success: false, reason: "session_already_active" };
   }
+  clearArchivedStudyProblemSessions();
   studyLaunchPending = true;
   const launchSnapshot = {
     activityTypes: [...activityTypes],
@@ -558,7 +574,8 @@ function endStudySessionEarly() {
   if (!transition.success) return transition;
   studyState = transition.state;
   studyCurrentActivity = null;
-  clearStudyProblemSessions(studyState);
+  // Keep the active problem snapshot available alongside the ended session's
+  // partial checkpoint. A subsequent new session clears archived Study keys.
   persistStudyState();
   renderStudySummary();
   return transition;
