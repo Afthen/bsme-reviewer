@@ -41,6 +41,9 @@ async function runProblemJourney() {
     storageSeed,
     seed: 32011
   }, async ({ page }) => {
+    await page.evaluate(() => localStorage.setItem("bsme.studySessionSettings.v1", JSON.stringify({ questionCount: 1, testTimerSeconds: 0 })));
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
     await chooseActivity(page, "problem");
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     const title = (await page.locator("#p-title").innerText()).trim();
