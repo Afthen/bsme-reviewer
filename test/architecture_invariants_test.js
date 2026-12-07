@@ -190,6 +190,9 @@ test("Study Modes toggle immediately and launch through one continuous session",
   const html = read("../index.html");
   const app = read("../app.js");
   const launcher = read("../src/ui/study_launcher_view.js");
+  const mcqView = read("../src/ui/mcq_view.js");
+  assert.match(app, /export function dispatchStudyCommand\(command, payload\)/);
+  assert.match(mcqView, /export function dispatchMcqCommand\(command, payload\)/);
   assert.match(html, /id="study-activity-selector"/);
   assert.doesNotMatch(html, /id="study-session-setup"|topic-dropdown-container/);
   assert.doesNotMatch(html, /id="app-mode-switch"/);
