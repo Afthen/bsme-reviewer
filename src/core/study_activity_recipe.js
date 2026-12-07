@@ -3,7 +3,7 @@ import { STUDY_ACTIVITY_TYPES } from "./study_session.js";
 export function buildStudyActivityRecipe(activityTypes, {
   mcqBlockSize = 5,
   topicIds = [],
-  mcqBankIds = []
+  mcqBankIds = null
 } = {}) {
   if (!Array.isArray(activityTypes) || activityTypes.length === 0) {
     throw new TypeError("Study mode selection must be a non-empty ordered array.");
@@ -21,19 +21,19 @@ export function buildStudyActivityRecipe(activityTypes, {
     throw new TypeError("Study topic scope must contain unique non-empty topic IDs.");
   }
 
-  if (!Array.isArray(mcqBankIds) ||
+  if (mcqBankIds !== null && (!Array.isArray(mcqBankIds) ||
       mcqBankIds.some(id => typeof id !== "string" || !id.trim()) ||
-      new Set(mcqBankIds).size !== mcqBankIds.length) {
+      new Set(mcqBankIds).size !== mcqBankIds.length)) {
     throw new TypeError("Study MCQ scope must contain unique non-empty bank IDs.");
   }
 
   const topicScope = [...topicIds];
-  const bankScope = [...mcqBankIds];
+  const bankScope = Array.isArray(mcqBankIds) ? [...mcqBankIds] : null;
   const slotsByMode = activityTypes.map(type => {
     if (["problem", "equation-selection"].includes(type) && topicScope.length > 0) {
       return topicScope.map(topicId => ({ type, topicId }));
     }
-    if (type === "mcq" && bankScope.length > 0) {
+    if (type === "mcq" && bankScope !== null) {
       return bankScope.map(bankId => ({ type, bankId, blockSize: Math.min(10000, mcqBlockSize) }));
     }
     return [{

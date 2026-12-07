@@ -98,3 +98,16 @@ test("MCQ banks become independent ordered lanes in the heterogeneous recipe", (
     { type: "mcq", bankId: "bank-b", blockSize: 5 }
   ]);
 });
+
+
+test("an explicitly empty MCQ inventory removes only the unavailable lane in a mixed recipe", () => {
+  const recipe = buildStudyActivityRecipe(
+    ["mcq", "problem", "unit-conversion"],
+    { topicIds: ["topic-a"], mcqBankIds: [] }
+  );
+  assert.deepEqual(recipe, [
+    { type: "problem", topicId: "topic-a" },
+    { type: "unit-conversion" }
+  ]);
+  assert.deepEqual(buildStudyActivityRecipe(["mcq"], { mcqBankIds: [] }), []);
+});
