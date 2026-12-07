@@ -455,6 +455,7 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
   studyLaunchPending = true;
   const launchSnapshot = {
     activityTypes: [...activityTypes],
+    selectedActivityTypes: [...selectedStudyActivityTypes],
     topicIds: [...selectedTopicIds],
     selectedMcqIds: [...selectedMcqIds],
     launchMode: studyLaunchMode,
@@ -464,24 +465,29 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
   const sessionId = `study-${Date.now().toString(36)}`;
   try {
     const selectedBanks = launchSnapshot.activityTypes.includes("mcq")
-      ? (await getSelectedMcqSets(launchSnapshot.selectedMcqIds)).filter(bank => Array.isArray(bank.questions) && bank.questions.length > 0)
+      ? await getSelectedMcqSets(launchSnapshot.selectedMcqIds)
       : [];
+    const eligibleMcqBanks = selectedBanks.filter(bank =>
+      bank && Array.isArray(bank.questions) && bank.questions.length > 0
+    );
     const recipe = buildStudyActivityRecipe(launchSnapshot.activityTypes, {
       mcqBlockSize: 1,
       topicIds: launchSnapshot.topicIds,
-      mcqBankIds: selectedBanks.map(bank => bank.id)
+      mcqBankIds: eligibleMcqBanks.map(bank => bank.id)
     });
-    const availableMcqCount = selectedBanks.reduce((sum, bank) => sum + bank.questions.length, 0);
+    const availableMcqCount = eligibleMcqBanks.reduce((sum, bank) => sum + bank.questions.length, 0);
     const mcqQuestions = availableMcqCount > 0
-      ? selectBatch(selectedBanks, availableMcqCount, { random: createStudySeededRandom(sessionId) })
+      ? selectBatch(eligibleMcqBanks, availableMcqCount, { random: createStudySeededRandom(sessionId) })
         .map(entry => ({ bankId: entry.setId, questionId: String(entry.item.id) }))
       : [];
     const plan = createStudyPlan({
       sessionId,
       topicIds: launchSnapshot.topicIds,
-      mcqBankIds: selectedBanks.map(bank => bank.id),
+      mcqBankIds: launchSnapshot.selectedMcqIds,
       recipe,
       questionQuota: launchSnapshot.questionQuota,
+      selectedActivityTypes: launchSnapshot.selectedActivityTypes,
+      eligibleActivityTypes: launchSnapshot.activityTypes,
       mcqQuestions,
       testTimeLimitSeconds: launchSnapshot.launchMode === "test" ? launchSnapshot.testTimerSeconds : 0,
       launchMode: launchSnapshot.launchMode,
