@@ -456,6 +456,52 @@ try {
     await context.close();
   }
 
+  // The same Test deadline governs generated-problem activity, not only MCQ.
+  {
+    const { context, page, errors } = await createStudyPage();
+    await page.evaluate(() => {
+      localStorage.setItem("bsme.studyLaunchMode.v1", "test");
+      localStorage.setItem("bsme.studyActivityTypes.v1", JSON.stringify(["problem"]));
+      localStorage.setItem("bsme.studySessionSettings.v1", JSON.stringify({ questionCount: 2, testTimerSeconds: 2 }));
+    });
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
+    if (await page.locator("#view-study .study-launcher-start").innerText() !== "Start Test session") {
+      throw new Error("Test launcher did not identify its launch action as a Test session.");
+    }
+    await page.locator("#view-study .study-launcher-start").click();
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    await page.locator("#view-study h1").filter({ hasText: "Test session complete" })
+      .waitFor({ state: "visible", timeout: 10000 });
+    const timedOutProblem = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        status: session?.status,
+        reason: session?.endReason,
+        cursor: session?.cursor,
+        outcomes: session?.outcomes?.length,
+        timedOutActivityId: session?.timedOutActivityId,
+        currentActivityId: session?.queue?.[session?.cursor]?.activityId,
+        checkpointActivityId: session?.currentActivityState?.activityId
+      };
+    });
+    if (timedOutProblem.status !== "ended" || timedOutProblem.reason !== "test-timeout" ||
+        timedOutProblem.cursor !== 0 || timedOutProblem.outcomes !== 0 ||
+        timedOutProblem.timedOutActivityId !== timedOutProblem.currentActivityId ||
+        timedOutProblem.checkpointActivityId !== timedOutProblem.currentActivityId || errors.length) {
+      throw new Error("Test deadline did not preserve the active generated-problem checkpoint: " + JSON.stringify({ timedOutProblem, errors }));
+    }
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const restoredProblemTimeout = await page.locator("#view-study h1").innerText();
+    if (restoredProblemTimeout !== "Test session complete" || errors.length) {
+      throw new Error("Timed-out generated-problem Test session did not restore its terminal summary.");
+    }
+    console.log(JSON.stringify({ check: "test-deadline-during-generated-problem", timedOutProblem, restoredProblemTimeout }));
+    await context.close();
+  }
+
   // Study remains one-question-at-a-time and learner-paced; legacy per-question timer data is ignored.
   {
     const { context, page, errors } = await createStudyPage();
