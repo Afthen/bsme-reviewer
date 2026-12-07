@@ -1,7 +1,10 @@
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
-import { STUDY_MCQ_SETTINGS_STORAGE_KEY } from "../src/core/study_preferences.js";
+import {
+  STUDY_MCQ_SETTINGS_STORAGE_KEY,
+  STUDY_SESSION_SETTINGS_STORAGE_KEY
+} from "../src/core/study_preferences.js";
 
 const PORT = Number(process.env.BROWSER_BENCH_PORT || 4173);
 const URL = `http://127.0.0.1:${PORT}/`;
@@ -230,7 +233,7 @@ async function measureInteractions(browser, device) {
     const sessionSettings = await page.evaluate(key => {
       try { return JSON.parse(localStorage.getItem(key)); }
       catch { return null; }
-    }, STUDY_MCQ_SETTINGS_STORAGE_KEY);
+    }, STUDY_SESSION_SETTINGS_STORAGE_KEY);
     if (sessionSettings?.questionCount !== 1) {
       throw new Error(`Browser benchmark fixture failed to apply its one-question session quota: ${JSON.stringify(sessionSettings)}`);
     }
