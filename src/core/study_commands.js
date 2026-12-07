@@ -1,9 +1,12 @@
 export const STUDY_COMMANDS = Object.freeze([
-  "launch-mode", "settings", "start", "answer", "submit", "checkpoint",
+  "activity-selection", "launch-mode", "settings", "start", "answer", "submit", "checkpoint",
   "complete", "skip", "finish", "restore", "timeout"
 ]);
 
 function validPayload(command, payload) {
+  if (command === "activity-selection") return payload && Array.isArray(payload.activityTypes) &&
+    payload.activityTypes.every(type => typeof type === "string" && type.trim()) &&
+    new Set(payload.activityTypes).size === payload.activityTypes.length;
   if (command === "launch-mode") return payload && ["study", "test"].includes(payload.mode);
   if (command === "settings") return payload && typeof payload === "object" &&
     Object.keys(payload).length > 0 &&
