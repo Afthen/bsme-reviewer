@@ -247,7 +247,13 @@ export function createStudyPlan({
     recipeId: typeof recipe === "string" ? recipe : "custom",
     recipe: normalizedRecipe,
     rounds: questionQuota === null ? rounds : 1,
-    ...(questionQuota === null ? {} : { questionQuota, mcqQuestions: mcqQuestions.map(ref => ({ bankId: ref.bankId, questionId: ref.questionId })) }),
+    ...(questionQuota === null ? {} : {
+      questionQuota,
+      realizableQuestionQuota: normalizedRecipe.every(entry => entry.type === "mcq")
+        ? Math.min(questionQuota, mcqQuestions.length)
+        : questionQuota,
+      mcqQuestions: mcqQuestions.map(ref => ({ bankId: ref.bankId, questionId: ref.questionId }))
+    }),
     testTimeLimitSeconds,
     launchMode,
     strategy,
@@ -293,6 +299,12 @@ export function validateStudyPlan(plan) {
     Number.isSafeInteger(plan.rounds) && plan.rounds > 0 &&
     (plan.questionQuota === undefined || (
       Number.isSafeInteger(plan.questionQuota) && plan.questionQuota > 0 && plan.questionQuota <= 10000 &&
+      Number.isSafeInteger(plan.realizableQuestionQuota ?? plan.questionQuota) &&
+      (plan.realizableQuestionQuota ?? plan.questionQuota) >= 0 &&
+      (plan.realizableQuestionQuota ?? plan.questionQuota) <= plan.questionQuota &&
+      (plan.recipe.every(entry => entry.type === "mcq")
+        ? (plan.realizableQuestionQuota ?? plan.questionQuota) === Math.min(plan.questionQuota, plan.mcqQuestions?.length ?? 0)
+        : (plan.realizableQuestionQuota ?? plan.questionQuota) === plan.questionQuota) &&
       plan.rounds === 1 && Array.isArray(plan.mcqQuestions) &&
       plan.mcqQuestions.every(ref => ref && typeof ref.bankId === "string" &&
         plan.scope.mcqBankIds.includes(ref.bankId) && typeof ref.questionId === "string" && ref.questionId.trim()) &&
@@ -358,13 +370,14 @@ function materializeQuestionQuotaQueue(plan) {
     return null;
   };
 
-  while (queue.length < plan.questionQuota) {
+  const targetQuota = plan.realizableQuestionQuota ?? plan.questionQuota;
+  while (queue.length < targetQuota) {
     let progressed = false;
     for (const group of groups) {
-      if (queue.length >= plan.questionQuota) break;
+      if (queue.length >= targetQuota) break;
       let groupProgressed = false;
       for (const { entry, recipeIndex } of group.entries) {
-        if (queue.length >= plan.questionQuota) break;
+        if (queue.length >= targetQuota) break;
         let mcqRef = null;
         if (entry.type === "mcq") {
           mcqRef = nextMcq(entry);
@@ -409,7 +422,7 @@ function materializeQuestionQuotaQueue(plan) {
     }
     if (!progressed) break;
     pass++;
-    if (pass > plan.questionQuota + plan.recipe.length) throw new Error("Study question allocation exceeded its bounded pass count.");
+    if (pass > targetQuota + plan.recipe.length) throw new Error("Study question allocation exceeded its bounded pass count.");
   }
   return deepFreeze(queue);
 }
@@ -619,6 +632,13 @@ export function restoreStudySession(state) {
   const migratedPlan = {
     ...state.plan,
     testTimeLimitSeconds: state.plan.testTimeLimitSeconds ?? 0,
+    ...(state.plan.questionQuota === undefined ? {} : {
+      realizableQuestionQuota: state.plan.realizableQuestionQuota ?? (
+        state.plan.recipe.every(entry => entry.type === "mcq")
+          ? Math.min(state.plan.questionQuota, state.plan.mcqQuestions?.length ?? 0)
+          : state.plan.questionQuota
+      )
+    }),
     launchMode: legacyLaunchMode
   };
   const restored = {
