@@ -152,6 +152,10 @@ const studyCommands = createStudyCommandDispatcher({
     return transition;
   }
 });
+export function dispatchStudyCommand(command, payload) {
+  return studyCommands.dispatch(command, payload);
+}
+
 let selectedMcqIds = loadSelectedMcqIds();
 let customMcqManifests = [];
 const liveMcqMastery = new Map();
