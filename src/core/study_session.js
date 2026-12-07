@@ -830,7 +830,15 @@ export function validateStudySessionState(state) {
   if (state.status === "ended" &&
       !["completed", "finished-early", "test-timeout"].includes(state.endReason)) return false;
   if (state.status !== "ended" && state.endReason !== null) return false;
+  if (!Number.isFinite(state.createdAt) || !Number.isFinite(state.updatedAt)) return false;
   if (state.testDeadlineAt !== undefined && state.testDeadlineAt !== null && !Number.isFinite(state.testDeadlineAt)) return false;
+  const launchMode = state.plan.launchMode ?? (state.plan.testTimeLimitSeconds > 0 ? "test" : "study");
+  const expectedTestDeadline = launchMode === "test" && state.plan.testTimeLimitSeconds > 0
+    ? state.createdAt + state.plan.testTimeLimitSeconds * 1000
+    : null;
+  if (expectedTestDeadline === null
+    ? state.testDeadlineAt != null
+    : state.testDeadlineAt !== expectedTestDeadline) return false;
   if (state.presentedActivityId !== undefined && state.presentedActivityId !== null &&
       state.presentedActivityId !== state.queue[state.cursor]?.activityId) return false;
   const preparationFailures = state.preparationFailures ?? {};
