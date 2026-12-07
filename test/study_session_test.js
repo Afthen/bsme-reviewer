@@ -622,6 +622,7 @@ test("shared Study command dispatcher validates intents and invokes registered h
   const start = { activityTypes: ["problem", "mcq"], questionQuota: 8 };
   assert.deepEqual(dispatcher.dispatch("start", start), { success: true });
   assert.deepEqual(dispatcher.dispatch("answer", { letter: "B" }), { accepted: true });
+  assert.deepEqual(dispatcher.dispatch("answer", { letter: "C", index: 1 }), { accepted: true });
   assert.deepEqual(dispatcher.dispatch("submit"), { submitted: true });
   assert.deepEqual(dispatcher.dispatch("skip", { activityId: "session:q1:a1" }), { success: true });
   assert.deepEqual(dispatcher.dispatch("complete", { activityId: "session:q1:a1", status: "skipped", details: {} }), { success: true });
@@ -629,6 +630,7 @@ test("shared Study command dispatcher validates intents and invokes registered h
     ["activity-selection", selection],
     ["start", start],
     ["answer", { letter: "B" }],
+    ["answer", { letter: "C", index: 1 }],
     ["submit", undefined],
     ["skip", { activityId: "session:q1:a1" }],
     ["complete", { activityId: "session:q1:a1", status: "skipped", details: {} }]
@@ -637,6 +639,7 @@ test("shared Study command dispatcher validates intents and invokes registered h
   assert.equal(dispatcher.dispatch("start", { activityTypes: ["unknown"], questionQuota: 1 }).reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("start", { activityTypes: ["mcq", "mcq"], questionQuota: 1 }).reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("answer", {}).reason, "invalid_payload");
+  assert.equal(dispatcher.dispatch("answer", { letter: "A", index: -1 }).reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("skip").reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("complete", { status: "skipped" }).reason, "invalid_payload");
   assert.equal(dispatcher.dispatch("complete", { activityId: "session:q1:a1", status: "skipped", details: [] }).reason, "invalid_payload");
