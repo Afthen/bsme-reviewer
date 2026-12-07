@@ -1050,10 +1050,11 @@ try {
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     const nextRound = await queueSnapshot();
     if (nextRound.cursor !== 3 || nextRound.queue[nextRound.cursor]?.type !== "problem" ||
-        nextRound.queue[nextRound.cursor]?.round !== 2 || nextRound.problemSnapshotKeys.length < 2) {
-      throw new Error("The session did not start its second cycle with an independent problem snapshot: " + JSON.stringify(nextRound));
+        nextRound.queue[nextRound.cursor]?.activityId !== before.queue[3]?.activityId ||
+        nextRound.queue[nextRound.cursor]?.questionCount !== 1 || nextRound.problemSnapshotKeys.length < 2) {
+      throw new Error("The next round-robin allocation did not retain its independent problem identity and snapshot: " + JSON.stringify(nextRound));
     }
-    console.log(JSON.stringify({ check: "mixed-mode-session-cycle-and-refresh", queue: nextRound.queue, selectedModes: nextRound.selectedModes }));
+    console.log(JSON.stringify({ check: "mixed-mode-session-allocation-and-refresh", queue: nextRound.queue, selectedModes: nextRound.selectedModes }));
     await context.close();
   }
   // Unit conversion: preserve the learner's typed value and attempt state.
