@@ -34,6 +34,63 @@ async function waitForApp(page) {
   );
 }
 
+async function runMixedScopeFallbackJourney() {
+  return withBrowserCase({
+    name: "journey-mixed-scope-fallback-to-eligible-lanes",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.selectedTopicIds": "[]",
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studyActivityTypes.v1": JSON.stringify(["problem", "mcq", "unit-conversion"]),
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+    },
+    seed: 32020
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
+    const start = page.locator("#view-study .study-launcher-start");
+    assert.equal(await start.isEnabled(), true,
+      "the eligible unit-conversion lane should remain launchable when Problem and MCQ scopes are unavailable");
+    const warning = await page.locator("#view-study .study-launcher-session-controls .study-launcher-requirement").last().textContent();
+    assert.match(warning || "", /will be omitted from this session/);
+    await start.click();
+    await page.locator("#view-study .unit-conversion-answer-input").waitFor({ state: "visible", timeout: 60000 });
+    const before = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        queue: (session?.queue || []).map(item => item.type),
+        cursor: session?.cursor,
+        quota: session?.plan?.questionQuota,
+        scope: session?.plan?.scope,
+        selected: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]")
+      };
+    });
+    assert.deepEqual(before.queue, ["unit-conversion", "unit-conversion"]);
+    assert.equal(before.cursor, 0);
+    assert.equal(before.quota, 2);
+    assert.deepEqual(before.scope.topicIds, []);
+    assert.deepEqual(before.scope.mcqBankIds, []);
+    assert.deepEqual(before.selected, ["problem", "mcq", "unit-conversion"]);
+
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await page.locator("#view-study .unit-conversion-answer-input").waitFor({ state: "visible", timeout: 60000 });
+    const afterSkip = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return { cursor: session?.cursor, queueLength: session?.queue?.length, current: session?.queue?.[session?.cursor]?.type };
+    });
+    assert.deepEqual(afterSkip, { cursor: 1, queueLength: 2, current: "unit-conversion" });
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const ended = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return { status: session?.status, cursor: session?.cursor, outcomes: session?.outcomes?.length };
+    });
+    assert.deepEqual(ended, { status: "ended", cursor: 2, outcomes: 2 });
+    return { before, afterSkip, ended };
+  });
+}
+
 async function runEarlyEndJourney() {
   return withBrowserCase({
     name: "journey-early-end-preserves-unpresented-quota",
@@ -597,6 +654,7 @@ async function runMcqMasterySelectionJourney() {
 const results = [];
 results.push(await runCorrectProblemGradingJourney());
 results.push(await runPartialProblemGradingJourney());
+results.push(await runMixedScopeFallbackJourney());
 results.push(await runUntouchedSkipJourney());
 results.push(await runEarlyEndJourney());
 results.push(await runProblemJourney());
