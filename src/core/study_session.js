@@ -244,6 +244,9 @@ export function createStudyPlan({
       eligibleTypes.some(type => !selectedTypes.includes(type))) {
     throw new TypeError("Study plan selected and eligible activity types must be valid, ordered, and consistent with the recipe.");
   }
+  if (launchMode === "test" && eligibleTypes.some(type => !["problem", "mcq"].includes(type))) {
+    throw new TypeError("Test sessions may only include Problem Generation and MCQ Review activities.");
+  }
   if (normalizedRecipe.some(entry => entry.topicId && !topicIds.includes(entry.topicId))) {
     throw new TypeError("A recipe topicId must belong to the selected topic scope.");
   }
@@ -323,6 +326,7 @@ export function validateStudyPlan(plan) {
     eligibleTypes.length === recipeActivityTypes.length &&
     eligibleTypes.every((type, index) => type === recipeActivityTypes[index]) &&
     eligibleTypes.every(type => selectedTypes.includes(type)) &&
+    ((plan.launchMode ?? "study") !== "test" || eligibleTypes.every(type => ["problem", "mcq"].includes(type))) &&
     typeof plan.sessionId === "string" && plan.sessionId.trim().length > 0 &&
     plan.scope && isIdList(plan.scope.topicIds) && isIdList(plan.scope.mcqBankIds) &&
     isNormalizedRecipe(plan.recipe) &&
