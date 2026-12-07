@@ -9,7 +9,6 @@ export const STUDY_LAUNCH_MODES = Object.freeze(["study", "test"]);
 export const DEFAULT_STUDY_LAUNCH_MODE = "study";
 export const DEFAULT_STUDY_MCQ_SETTINGS = Object.freeze({
   questionCount: 25,
-  studyTimerSeconds: 0,
   testTimerSeconds: 0
 });
 export const APP_MODES = Object.freeze(["study", "problems", "mcq"]);
@@ -97,7 +96,6 @@ export function normalizeStudyMcqSettings(value) {
   if (!Number.isSafeInteger(value.questionCount) || value.questionCount < 1) return null;
   return {
     questionCount: Math.min(10000, value.questionCount),
-    studyTimerSeconds: normalizeSeconds(value.studyTimerSeconds, 5999, 0),
     testTimerSeconds: normalizeSeconds(value.testTimerSeconds, 359999, 0)
   };
 }

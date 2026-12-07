@@ -798,8 +798,7 @@ function startMcqActivityForLauncher(banks, activity, onComplete, savedMode = nu
   return startMcqStudyActivity(
     banks,
     requestedCount,
-    onComplete,
-    0
+    onComplete
   );
 }
 

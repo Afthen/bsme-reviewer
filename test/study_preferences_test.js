@@ -107,18 +107,17 @@ test("Study MCQ count and mode-specific timers round-trip with safe bounds", () 
   assert.deepEqual(loadStudyMcqSettings(storage), DEFAULT_STUDY_MCQ_SETTINGS);
   const configured = {
     questionCount: 42,
-    studyTimerSeconds: 95,
     testTimerSeconds: 3725
   };
   assert.equal(saveStudyMcqSettings(configured, storage).success, true);
   assert.deepEqual(JSON.parse(storage.getItem(STUDY_MCQ_SETTINGS_STORAGE_KEY)), configured);
   assert.deepEqual(loadStudyMcqSettings(storage), configured);
   assert.deepEqual(normalizeStudyMcqSettings({
-    questionCount: 50000, studyTimerSeconds: 99999, testTimerSeconds: 999999
+    questionCount: 50000, testTimerSeconds: 999999
   }), {
-    questionCount: 10000, studyTimerSeconds: 5999, testTimerSeconds: 359999
+    questionCount: 10000, testTimerSeconds: 359999
   });
-  assert.equal(normalizeStudyMcqSettings({ questionCount: 0, studyTimerSeconds: 0, testTimerSeconds: 0 }), null);
+  assert.equal(normalizeStudyMcqSettings({ questionCount: 0, testTimerSeconds: 0 }), null);
   storage.setItem(STUDY_MCQ_SETTINGS_STORAGE_KEY, "{broken");
   assert.deepEqual(loadStudyMcqSettings(storage), DEFAULT_STUDY_MCQ_SETTINGS);
 });

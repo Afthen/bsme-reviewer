@@ -148,15 +148,16 @@ function installEnvironment(t) {
   return { root, tick: () => tick?.() };
 }
 
-test("launcher Study starts one pooled flashcard batch with the exact count and per-question timer", t => {
+test("launcher Study starts one pooled flashcard batch with the exact count and no countdown", t => {
   const { root } = installEnvironment(t);
   const banks = [makeBank("bank-a", 1), makeBank("bank-b", 2), makeBank("bank-c", 3)];
   const completed = [];
-  assert.equal(startMcqStudyActivity(banks, 2, result => completed.push(result), 75), true);
+  assert.equal(startMcqStudyActivity(banks, 2, result => completed.push(result)), true);
   const snapshot = getMcqStudySnapshot();
   assert.equal(snapshot.mcqMode, "study");
   assert.equal(snapshot.studyLauncherBatchSize, 2);
-  assert.equal(snapshot.studyTimerSeconds, 75);
+  assert.equal(snapshot.studyTimerSeconds, 0);
+  assert.equal(findById(root, "mcq-timer-pill"), null);
   assert.equal(snapshot.sessionItems.length, 2);
   assert.equal(snapshot.phase, "active");
   assert.ok(root.children.length > 0);
@@ -214,7 +215,7 @@ test("Test total-timer expiry submits once and transitions to the existing grade
 
 test("launcher does not start an MCQ activity when selected banks contain no questions", t => {
   installEnvironment(t);
-  assert.equal(startMcqStudyActivity([{ id: "empty", title: "Empty", questions: [] }], 10, () => {}, 30), false);
+  assert.equal(startMcqStudyActivity([{ id: "empty", title: "Empty", questions: [] }], 10, () => {}), false);
   assert.equal(startMcqExamActivity([{ id: "empty", title: "Empty", questions: [] }], 10, 60, () => {}), false);
   assert.equal(getMcqStudySnapshot(), null);
 });
