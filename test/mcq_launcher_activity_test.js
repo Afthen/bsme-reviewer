@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   startMcqStudyActivity,
   startMcqExamActivity,
+  dispatchMcqCommand,
   getMcqStudySnapshot,
   restoreMcqStudyActivity,
   cancelMcqStudyActivity
@@ -210,6 +211,22 @@ test("Test total-timer expiry submits once and transitions to the existing grade
   assert.equal(snapshot.examSubmitted, true);
   assert.equal(snapshot.sessionItems.length, 2);
   assert.equal(snapshot.remainingSeconds, 0);
+});
+
+test("submitted Test snapshot retains its graded result for the session orchestrator", t => {
+  installEnvironment(t);
+  assert.equal(startMcqExamActivity([makeBank("bank-a", 1)], 1, 0, () => {}), true);
+  assert.equal(dispatchMcqCommand("answer", { letter: "A" }).success, true);
+  assert.equal(dispatchMcqCommand("submit").success, true);
+  const snapshot = getMcqStudySnapshot();
+  assert.equal(snapshot.phase, "summary");
+  assert.equal(snapshot.examSubmitted, true);
+  assert.deepEqual(snapshot.result, {
+    correct: 1,
+    total: 1,
+    answered: 1,
+    unanswered: 0
+  });
 });
 
 test("launcher does not start an MCQ activity when selected banks contain no questions", t => {
