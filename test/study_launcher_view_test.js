@@ -81,7 +81,7 @@ test("one session-level question quota controls all selected activities", t => {
   });
 });
 
-test("launcher blocks missing topic or bank scope but redistributes an empty MCQ pool in mixed sessions", t => {
+test("launcher omits unavailable lanes and redistributes mixed quota across eligible scopes", t => {
   installDom(t);
   const root = new FakeElement();
   renderStudyLauncherView(root, {
