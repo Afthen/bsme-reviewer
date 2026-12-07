@@ -677,6 +677,9 @@ try {
       await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
     }
     await closeStudySidebar(page);
+    const quotaInput = page.getByRole("spinbutton", { name: "Questions per session" });
+    await quotaInput.fill("2");
+    await quotaInput.press("Tab");
     await page.locator('#view-study .study-launcher-mode-choice[data-launch-mode="test"]').click();
     await page.locator('#view-study .study-launcher-start').click();
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
