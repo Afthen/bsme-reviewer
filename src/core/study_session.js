@@ -586,6 +586,10 @@ export function completeStudyActivity(state, result, now = Date.now()) {
 export function finishStudySession(state, now = Date.now(), reason = "finished-early") {
   if (!state || state.status === "ended") return { success: false, reason: "session_already_ended", state };
   if (!["finished-early", "test-timeout"].includes(reason)) return { success: false, reason: "invalid_end_reason", state };
+  if (reason === "test-timeout" &&
+      (!Number.isFinite(state.testDeadlineAt) || now < state.testDeadlineAt)) {
+    return { success: false, reason: "test_deadline_not_reached", state };
+  }
   const current = state.queue[state.cursor] || null;
   return {
     success: true,
