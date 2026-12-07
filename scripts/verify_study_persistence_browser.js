@@ -396,6 +396,15 @@ try {
       throw new Error("MCQ launcher settings or independent activity preferences did not restore: " + JSON.stringify(restoredSettings));
     }
 
+    // The activity list has a canonical display/queue order (Problem before
+    // MCQ), independent of selection click order. Isolate MCQ through the real
+    // selector so this subcase exercises the pooled exam as the first queue item.
+    await openStudySidebar(page);
+    const selectorActions = page.locator("#study-activity-selector .study-modes-actions button");
+    await selectorActions.filter({ hasText: "Clear" }).click();
+    await page.locator('#study-activity-selector [data-activity-type="mcq"]').click();
+    await closeStudySidebar(page);
+
     await page.locator("#view-study .study-launcher-start").click();
     await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
     const pooledExam = await page.evaluate(() => ({
