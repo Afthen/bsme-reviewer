@@ -28,7 +28,8 @@ function validPayload(command, payload) {
   if (command === "start") return isRecord(payload) &&
     validActivityTypes(payload.activityTypes) && Number.isSafeInteger(payload.questionQuota) &&
     payload.questionQuota >= 1 && payload.questionQuota <= 10000;
-  if (command === "answer") return payload && typeof payload.letter === "string" && payload.letter.length > 0;
+  if (command === "answer") return payload && typeof payload.letter === "string" && payload.letter.length > 0 &&
+    (payload.index === undefined || (Number.isSafeInteger(payload.index) && payload.index >= 0));
   if (command === "submit") return payload === undefined || payload === null ||
     (typeof payload === "object" && !Array.isArray(payload));
   if (command === "checkpoint") return isRecord(payload) &&
