@@ -25,7 +25,7 @@ import { initSidebarView, openSidebar } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState, createStudySeededRandom,
-  markStudyActivityPresented,
+  markStudyActivityPresented, recordStudyPreparationFailure, STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT,
   getCurrentStudyActivity, completeStudyActivity, finishStudySession,
   checkpointStudyActivity, loadStudySession, resumeStudySession, saveStudySession
 } from "./src/core/study_session.js";
@@ -348,12 +348,14 @@ function renderStudyActivityError(error, retry = renderCurrentStudyActivity) {
   message.textContent = error?.message || "An unexpected error occurred while preparing this activity.";
   const actions = document.createElement("div");
   actions.className = "study-activity-error-actions";
-  const retryButton = document.createElement("button");
-  retryButton.type = "button";
-  retryButton.className = "btn";
-  retryButton.textContent = "Retry activity";
-  retryButton.addEventListener("click", retry);
-  actions.appendChild(retryButton);
+  if (typeof retry === "function") {
+    const retryButton = document.createElement("button");
+    retryButton.type = "button";
+    retryButton.className = "btn";
+    retryButton.textContent = "Retry activity";
+    retryButton.addEventListener("click", retry);
+    actions.appendChild(retryButton);
+  }
   root.append(title, message, actions);
   studyActivePanel = "view-study";
   setActivePanel("view-study");
@@ -677,7 +679,19 @@ async function renderCurrentStudyActivity() {
     // failed preparation never consumes its question slot.
     if (requestedActivityId && studyState?.status === "active" &&
         getCurrentStudyActivity(studyState)?.activityId === requestedActivityId) {
-      renderStudyActivityError(error);
+      const failure = recordStudyPreparationFailure(studyState, requestedActivityId);
+      if (failure.success) {
+        studyState = failure.state;
+        persistStudyState();
+      }
+      const failures = studyState.preparationFailures?.[requestedActivityId] || 0;
+      if (failures >= STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT) {
+        renderStudyActivityError(new Error(
+          `${error?.message || "The activity could not be loaded."} This activity failed to prepare ${failures} times. No question slot was consumed; end the session to preserve the remaining queue.`
+        ), null);
+      } else {
+        renderStudyActivityError(error);
+      }
     }
     return { success: false, reason: "activity_preparation_failed", error };
   }
