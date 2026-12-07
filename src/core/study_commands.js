@@ -33,7 +33,11 @@ function validPayload(command, payload) {
     (typeof payload === "object" && !Array.isArray(payload));
   if (command === "checkpoint") return isRecord(payload) &&
     (payload.snapshot === null || isRecord(payload.snapshot));
-  if (command === "complete") return payload && ["completed", "skipped", "abandoned"].includes(payload.status) &&
+  if (command === "skip") return isRecord(payload) &&
+    typeof payload.activityId === "string" && payload.activityId.trim().length > 0;
+  if (command === "complete") return isRecord(payload) &&
+    typeof payload.activityId === "string" && payload.activityId.trim().length > 0 &&
+    ["completed", "skipped", "abandoned"].includes(payload.status) &&
     (payload.details === undefined || isRecord(payload.details));
   return payload === undefined || payload === null;
 }
