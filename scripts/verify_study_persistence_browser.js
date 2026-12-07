@@ -496,7 +496,7 @@ try {
         firstCard.cursor !== 0 || firstCard.queue !== 3 || errors.length) {
       throw new Error("Study did not remain untimed with one MCQ question per queue slot: " + JSON.stringify({ firstCard, errors }));
     }
-    await page.locator("#mcq-stage .mcq-nav-row button").filter({ hasText: "Next" }).click();
+    await page.locator("#mcq-stage .mcq-nav-row button").last().click();
     await page.waitForFunction(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return session?.cursor === 1 && session?.currentActivityState?.mcq?.sessionItems?.length === 1;
