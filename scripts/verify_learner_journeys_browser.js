@@ -62,6 +62,8 @@ async function runMixedScopeFallbackJourney() {
         queue: (session?.queue || []).map(item => item.type),
         cursor: session?.cursor,
         quota: session?.plan?.questionQuota,
+        selectedActivityTypes: session?.plan?.selectedActivityTypes,
+        eligibleActivityTypes: session?.plan?.eligibleActivityTypes,
         scope: session?.plan?.scope,
         selected: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]")
       };
@@ -69,6 +71,8 @@ async function runMixedScopeFallbackJourney() {
     assert.deepEqual(before.queue, ["unit-conversion", "unit-conversion"]);
     assert.equal(before.cursor, 0);
     assert.equal(before.quota, 2);
+    assert.deepEqual(before.selectedActivityTypes, ["problem", "mcq", "unit-conversion"]);
+    assert.deepEqual(before.eligibleActivityTypes, ["unit-conversion"]);
     assert.deepEqual(before.scope.topicIds, []);
     assert.deepEqual(before.scope.mcqBankIds, []);
     assert.deepEqual(before.selected, ["problem", "mcq", "unit-conversion"]);
