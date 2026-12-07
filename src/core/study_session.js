@@ -38,6 +38,12 @@ function isIdList(value) {
     value.every(id => typeof id === "string" && id.trim().length > 0);
 }
 
+function isActivityTypeList(value) {
+  return Array.isArray(value) && value.length > 0 &&
+    value.every(type => STUDY_ACTIVITY_TYPES.includes(type)) &&
+    new Set(value).size === value.length;
+}
+
 function hashSeed(value) {
   let hash = 2166136261;
   for (const char of String(value)) {
@@ -179,6 +185,8 @@ export function createStudyPlan({
   recipe = "balanced-mix",
   rounds = 1,
   questionQuota = null,
+  selectedActivityTypes = null,
+  eligibleActivityTypes = null,
   mcqQuestions = [],
   testTimeLimitSeconds = 0,
   launchMode = "study",
@@ -227,6 +235,15 @@ export function createStudyPlan({
   }
 
   const normalizedRecipe = normalizeRecipe(recipe);
+  const recipeActivityTypes = [...new Set(normalizedRecipe.map(entry => entry.type))];
+  const selectedTypes = selectedActivityTypes === null ? recipeActivityTypes : selectedActivityTypes;
+  const eligibleTypes = eligibleActivityTypes === null ? recipeActivityTypes : eligibleActivityTypes;
+  if (!isActivityTypeList(selectedTypes) || !isActivityTypeList(eligibleTypes) ||
+      eligibleTypes.length !== recipeActivityTypes.length ||
+      eligibleTypes.some((type, index) => type !== recipeActivityTypes[index]) ||
+      eligibleTypes.some(type => !selectedTypes.includes(type))) {
+    throw new TypeError("Study plan selected and eligible activity types must be valid, ordered, and consistent with the recipe.");
+  }
   if (normalizedRecipe.some(entry => entry.topicId && !topicIds.includes(entry.topicId))) {
     throw new TypeError("A recipe topicId must belong to the selected topic scope.");
   }
@@ -245,6 +262,8 @@ export function createStudyPlan({
       mcqBankIds: [...new Set(mcqBankIds)]
     },
     recipeId: typeof recipe === "string" ? recipe : "custom",
+    selectedActivityTypes: [...selectedTypes],
+    eligibleActivityTypes: [...eligibleTypes],
     recipe: normalizedRecipe,
     rounds: questionQuota === null ? rounds : 1,
     ...(questionQuota === null ? {} : {
@@ -293,8 +312,17 @@ export function validateStudyPlan(plan) {
       ? Math.min(plan.questionQuota, plan.mcqQuestions?.length ?? 0)
       : plan.questionQuota;
   const realizableQuota = plan?.realizableQuestionQuota ?? expectedRealizableQuota;
+  const recipeActivityTypes = Array.isArray(plan?.recipe)
+    ? [...new Set(plan.recipe.map(entry => entry.type))]
+    : [];
+  const selectedTypes = plan?.selectedActivityTypes ?? recipeActivityTypes;
+  const eligibleTypes = plan?.eligibleActivityTypes ?? recipeActivityTypes;
   return Boolean(
     plan && plan.version === STUDY_SESSION_VERSION &&
+    isActivityTypeList(selectedTypes) && isActivityTypeList(eligibleTypes) &&
+    eligibleTypes.length === recipeActivityTypes.length &&
+    eligibleTypes.every((type, index) => type === recipeActivityTypes[index]) &&
+    eligibleTypes.every(type => selectedTypes.includes(type)) &&
     typeof plan.sessionId === "string" && plan.sessionId.trim().length > 0 &&
     plan.scope && isIdList(plan.scope.topicIds) && isIdList(plan.scope.mcqBankIds) &&
     isNormalizedRecipe(plan.recipe) &&
