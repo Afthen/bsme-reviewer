@@ -89,11 +89,14 @@ jobs:
               src/topics/machine_design/common/*_schema.js|src/topics/hvac/common/*_schema.js|src/topics/machine_design/shafting/rigidity_deflection/schema.js|src/topics/machine_design/shafting/rigidity_deflection/relations.js)
                 selected["test/physical_constraints_test.js"]=1
                 selected["test/run_test.js"]=1 ;;
-              src/core/spatial_layout.js|src/core/spatial_composition.js|src/core/spatial_component_factory.js|src/core/spatial_component_view.js|src/core/spatial_physical_view.js|src/core/spatial_state_plot_view.js|src/core/spatial_schematic_view.js|src/core/spatial_process_view.js|src/ui/spatial_svg_renderer.js|src/topics/**/spatial_composition.js|test/spatial_svg_renderer_test.js)
+              src/core/spatial_layout.js|src/core/spatial_geometry.js|src/core/spatial_composition.js|src/core/spatial_component_factory.js|src/core/spatial_component_view.js|src/core/spatial_physical_view.js|src/core/spatial_state_plot_view.js|src/core/spatial_schematic_view.js|src/core/spatial_process_view.js|src/ui/spatial_svg_renderer.js|src/topics/**/spatial_composition.js|test/spatial_svg_renderer_test.js)
                  selected["test/spatial_layout_test.js"]=1
                  selected["test/spatial_vertical_slices_test.js"]=1
                  selected["test/spatial_svg_renderer_test.js"]=1
-                 selected["test/spatial_model_test.js"]=1 ;;
+                 selected["test/spatial_model_test.js"]=1 
+                 selected["test/spatial_composition_test.js"]=1
+                 selected["test/spatial_geometry_test.js"]=1
+                 selected["test/spatial_process_view_test.js"]=1;;
               src/core/spatial_model.js|src/ui/spatial_scene_view.js|src/topics/machine_design/**/diagram.js|src/topics/powerplant_design/**/diagram.js|src/topics/**/index.js)
                 selected["test/spatial_model_test.js"]=1 ;;
               src/core/study_preferences.js|src/core/study_session.js|src/core/study_activity_recipe.js|src/ui/study_launcher_view.js|src/ui/study_activity_selector.js|test/study_preferences_test.js|test/study_launcher_view_test.js|test/study_activity_selector_test.js|test/study_activity_recipe_test.js|test/study_session_test.js)
@@ -142,6 +145,40 @@ jobs:
                 selected["$file"]=1 ;;
               docs/*|README.md|package.json|package-lock.json|.nvmrc|.github/workflows/*)
                 ;;
+              src/core/equation_path.js)
+                selected["test/equation_path_test.js"]=1 ;;
+              src/core/learner_knowledge.js)
+                selected["test/learner_knowledge_test.js"]=1 ;;
+              src/core/numerical_quadrature.js)
+                selected["test/numerical_quadrature_test.js"]=1 ;;
+              src/core/solution_derivation.js)
+                selected["test/solution_derivation_test.js"]=1 ;;
+              src/core/unit_catalog.js)
+                selected["test/unit_catalog_test.js"]=1 ;;
+              src/core/unit_conversion_activity.js)
+                selected["test/unit_conversion_activity_test.js"]=1 ;;
+              src/core/unit_forms.js)
+                selected["test/unit_forms_test.js"]=1 ;;
+              src/ui/equation_selection_view.js)
+                selected["test/equation_selection_view_test.js"]=1 ;;
+              src/ui/mcq_math_typesetting.js)
+                selected["test/mcq_math_typesetting_test.js"]=1 ;;
+              src/ui/mcq_question_media.js)
+                selected["test/mcq_question_media_test.js"]=1 ;;
+              src/ui/mcq_setup_view.js)
+                selected["test/mcq_setup_view_test.js"]=1 ;;
+              src/ui/mcq_timer.js)
+                selected["test/mcq_timer_test.js"]=1 ;;
+              src/ui/study_topic_tags.js)
+                selected["test/study_topic_tags_test.js"]=1 ;;
+              src/ui/theme_controller.js)
+                selected["test/theme_controller_test.js"]=1 ;;
+              src/ui/topic_reference_view.js)
+                selected["test/topic_reference_view_test.js"]=1 ;;
+              src/ui/unit_conversion_view.js)
+                selected["test/unit_conversion_view_test.js"]=1 ;;
+              src/ui/xmb_model.js)
+                selected["test/xmb_model_test.js"]=1 ;;
               src/*)
                 selected["test/run_test.js"]=1 ;;
               *)
