@@ -229,12 +229,15 @@ test("Test answer commands update the indexed answer checkpoint without submitti
 test("submitted Test snapshot retains its graded result for the session orchestrator", t => {
   installEnvironment(t);
   assert.equal(startMcqExamActivity([makeBank("bank-a", 1)], 1, 0, () => {}), true);
-  assert.equal(dispatchMcqCommand("answer", { index: 0, letter: "A" }).success, true);
+  const initial = getMcqStudySnapshot();
+  const correctDisplayIndex = initial.sessionItems[0].displayedOptionIndices.indexOf(0);
+  const correctLetter = String.fromCharCode(65 + correctDisplayIndex);
+  assert.equal(dispatchMcqCommand("answer", { index: 0, letter: correctLetter }).success, true);
   assert.equal(dispatchMcqCommand("submit").success, true);
   const snapshot = getMcqStudySnapshot();
   assert.equal(snapshot.phase, "summary");
   assert.equal(snapshot.examSubmitted, true);
-  assert.equal(snapshot.answers[0], "A");
+  assert.equal(snapshot.answers[0], correctLetter);
   assert.deepEqual(snapshot.result, {
     correct: 1,
     total: 1,
