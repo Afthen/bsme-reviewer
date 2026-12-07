@@ -148,11 +148,10 @@ export function renderStudyLauncherView(root, {
 
   renderLaunchModeSelector(root, launchMode, onLaunchModeChange);
 
-  const selected = new Set(selectedActivityTypes);
   const testActivities = new Set(["problem", "mcq"]);
-  const available = ACTIVITIES.filter(activity =>
-    selected.has(activity.id) && (launchMode !== "test" || testActivities.has(activity.id))
-  );
+  const available = selectedActivityTypes
+    .map(id => ACTIVITIES.find(activity => activity.id === id))
+    .filter(activity => activity && (launchMode !== "test" || testActivities.has(activity.id)));
   const list = element("section", "study-launcher-list primer-action-list");
   list.setAttribute("aria-label", launchMode === "test" ? "Available test activities" : "Available study activities");
   list.setAttribute("role", "list");

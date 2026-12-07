@@ -204,3 +204,28 @@ test("Test-only timer is absent in Study regardless of selected MCQ activity", t
   assert.equal(find(root, "study-launcher-question-setting").children[1].value, "20");
   assert.equal(find(root, "study-launcher-mode-choice").attributes["aria-pressed"], "true");
 });
+
+
+test("launcher preserves selected activity order in Study and filtered Test queues", t => {
+  installDom(t);
+  const selected = ["equation-selection", "problem", "mcq", "unit-conversion"];
+  const studyRoot = new FakeElement();
+  const study = renderStudyLauncherView(studyRoot, {
+    topicCount: 2,
+    mcqBankCount: 1,
+    mcqQuestionCountMax: 20,
+    selectedActivityTypes: selected
+  });
+  assert.deepEqual(study.availableActivityTypes, selected);
+  assert.deepEqual(all(studyRoot, "study-launcher-item").map(item => item.dataset.activityType), selected);
+
+  const testRoot = new FakeElement();
+  const test = renderStudyLauncherView(testRoot, {
+    topicCount: 2,
+    mcqBankCount: 1,
+    mcqQuestionCountMax: 20,
+    selectedActivityTypes: selected,
+    launchMode: "test"
+  });
+  assert.deepEqual(test.availableActivityTypes, ["problem", "mcq"]);
+});

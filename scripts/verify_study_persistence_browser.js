@@ -914,7 +914,7 @@ try {
     await openStudySidebar(page);
     const actions = page.locator("#study-activity-selector .study-modes-actions button");
     await actions.filter({ hasText: "Clear" }).click();
-    for (const type of ["equation-selection", "problem", "mcq"]) {
+    for (const type of ["problem", "mcq", "equation-selection"]) {
       await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
     }
     await closeStudySidebar(page);
