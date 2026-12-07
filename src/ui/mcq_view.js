@@ -19,7 +19,10 @@ import {
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 import { createOcticon } from "./octicons.js";
 import { createMcqTimer, formatClock } from "./mcq_timer.js";
-import { createStudyCommandDispatcher } from "../core/study_commands.js";
+import {
+  configureStudyCommandDispatcher,
+  dispatchStudyCommand
+} from "../core/study_commands.js";
 import { renderMcqSetupView, renderMcqBatchCountSection } from "./mcq_setup_view.js";
 import { renderMcqStudyView } from "./mcq_study_view.js";
 import { renderMcqExamView, renderMcqExamListDom } from "./mcq_exam_view.js";
@@ -58,16 +61,26 @@ let keyHandlerBound = false;
 let studyCompletionHandler = null;
 let resumeTimerOnUnpause = false;
 
-const mcqCommands = createStudyCommandDispatcher({
-  answer: payload => mcqMode === "exam"
+export function handleMcqAnswerCommand(payload) {
+  return mcqMode === "exam"
     ? selectExamOption(payload.index ?? currentIndex, payload.letter)
-    : selectStudyOption(payload.letter),
-  submit: () => submitExamSheet()
-});
+    : selectStudyOption(payload.letter);
+}
+
+export function handleMcqSubmitCommand() {
+  return submitExamSheet();
+}
 
 export function dispatchMcqCommand(command, payload) {
-  return mcqCommands.dispatch(command, payload);
+  return dispatchStudyCommand(command, payload);
 }
+
+// Standalone MCQ consumers receive the same command bus; app.js replaces this
+// minimal handler set with the complete Study/Test handler set at startup.
+configureStudyCommandDispatcher({
+  answer: handleMcqAnswerCommand,
+  submit: handleMcqSubmitCommand
+});
 
 const mcqTimer = createMcqTimer({
   getPhase: () => phase,
