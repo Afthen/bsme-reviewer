@@ -34,6 +34,71 @@ async function waitForApp(page) {
   );
 }
 
+async function runEarlyEndJourney() {
+  return withBrowserCase({
+    name: "journey-early-end-preserves-unpresented-quota",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 3, testTimerSeconds: 0 })
+    },
+    seed: 32019
+  }, async ({ page }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const before = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        status: session?.status,
+        cursor: session?.cursor,
+        quota: session?.plan?.questionQuota,
+        queueLength: session?.queue?.length,
+        presented: session?.presentedActivityId,
+        current: session?.queue?.[session?.cursor]?.activityId,
+        outcomes: session?.outcomes?.length
+      };
+    });
+    assert.equal(before.status, "active");
+    assert.equal(before.cursor, 0);
+    assert.equal(before.quota, 3);
+    assert.equal(before.queueLength, 3);
+    assert.equal(before.presented, before.current);
+    assert.equal(before.outcomes, 0);
+
+    await page.getByRole("button", { name: "End session", exact: true }).click();
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const ended = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        status: session?.status,
+        reason: session?.endReason,
+        cursor: session?.cursor,
+        queueLength: session?.queue?.length,
+        presented: session?.presentedActivityId,
+        outcomes: session?.outcomes?.length,
+        summary: document.querySelector("#view-study.study-summary p")?.textContent || ""
+      };
+    });
+    assert.equal(ended.status, "ended");
+    assert.equal(ended.reason, "finished-early");
+    assert.equal(ended.cursor, 0);
+    assert.equal(ended.queueLength, 3);
+    assert.equal(ended.presented, before.presented);
+    assert.equal(ended.outcomes, 0);
+    assert.match(ended.summary, /1 of 3 presented/);
+
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const restored = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return { reason: session?.endReason, cursor: session?.cursor, outcomes: session?.outcomes?.length };
+    });
+    assert.deepEqual(restored, { reason: "finished-early", cursor: 0, outcomes: 0 });
+    return { before, ended, restored };
+  });
+}
+
 async function runProblemJourney() {
   return withBrowserCase({
     name: "journey-generated-problem-desktop",
@@ -533,6 +598,7 @@ const results = [];
 results.push(await runCorrectProblemGradingJourney());
 results.push(await runPartialProblemGradingJourney());
 results.push(await runUntouchedSkipJourney());
+results.push(await runEarlyEndJourney());
 results.push(await runProblemJourney());
 results.push(await runEquationJourney({
   name: "journey-equation-identification-desktop",
