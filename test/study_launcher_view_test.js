@@ -46,55 +46,68 @@ function all(root, className) {
 }
 function find(root, className) { return all(root, className)[0] || null; }
 
-test("one bottom-of-list CTA launches all selected modes as one finite session", t => {
+test("one session-level question quota controls all selected activities", t => {
   installDom(t);
   const root = new FakeElement();
   let started = null;
-  let changedRounds = null;
+  let settingsPatch = null;
   const view = renderStudyLauncherView(root, {
     topicCount: 2,
     mcqBankCount: 1,
+    mcqQuestionCountMax: 120,
     selectedActivityTypes: ["problem", "mcq", "unit-conversion"],
-    sessionRounds: 2,
+    sessionSettings: { questionCount: 18, testTimerSeconds: 0 },
     onStart: config => { started = config; },
-    onSessionRoundsChange: value => { changedRounds = value; }
+    onSessionSettingsChange: patch => { settingsPatch = patch; }
   });
   assert.deepEqual(view.availableActivityTypes, ["problem", "mcq", "unit-conversion"]);
-  assert.equal(view.sessionRounds, 2);
-  assert.equal(find(root, "study-launcher-title").textContent, "Study");
+  assert.equal(view.sessionSettings.questionCount, 18);
   assert.equal(all(root, "study-launcher-start").length, 1);
   assert.equal(all(root, "study-launcher-item").length, 3);
-  assert.equal(all(root, "study-launcher-item").some(item => find(item, "study-launcher-start")), false);
-
-  const goal = find(root, "study-launcher-goal-select");
-  assert.equal(goal.value, "2");
-  goal.value = "3";
-  goal.change();
-  assert.equal(changedRounds, 3);
-
+  const count = find(root, "study-launcher-question-setting").children[1];
+  assert.equal(count.value, "18");
+  assert.equal(count.max, "10000");
+  count.value = "22";
+  count.change();
+  assert.deepEqual(settingsPatch, { questionCount: 22 });
+  assert.equal(find(root, "study-launcher-timer-setting"), null);
   const list = find(root, "study-launcher-list");
   const controls = find(root, "study-launcher-session-controls");
-  assert.ok(root.children.indexOf(controls) > root.children.indexOf(list), "goal and launch action follow the activity list");
+  assert.ok(root.children.indexOf(controls) > root.children.indexOf(list));
   find(root, "study-launcher-start").click();
   assert.deepEqual(started, {
     activityTypes: ["problem", "mcq", "unit-conversion"],
-    rounds: 2
+    questionQuota: 18
   });
 });
 
-test("the single launch action blocks the whole session when any selected mode lacks its required scope", t => {
+test("launcher blocks missing topic or bank scope but redistributes an empty MCQ pool in mixed sessions", t => {
   installDom(t);
   const root = new FakeElement();
   renderStudyLauncherView(root, {
-    topicCount: 0,
-    mcqBankCount: 0,
-    selectedActivityTypes: ["problem", "mcq", "equation-selection", "unit-conversion"]
+    topicCount: 1,
+    mcqBankCount: 1,
+    mcqQuestionCountMax: 0,
+    selectedActivityTypes: ["problem", "mcq"],
+    sessionSettings: { questionCount: 10, testTimerSeconds: 0 }
   });
-  const start = find(root, "study-launcher-start");
-  assert.equal(all(root, "study-launcher-start").length, 1);
-  assert.equal(start.disabled, true);
-  assert.match(start.title, /curriculum selection/);
-  assert.match(find(root, "study-launcher-session-controls").children.map(child => child.textContent).join(" "), /Complete the required curriculum scope/);
+  assert.equal(find(root, "study-launcher-start").disabled, false);
+
+  const mcqOnly = new FakeElement();
+  renderStudyLauncherView(mcqOnly, {
+    mcqBankCount: 1,
+    mcqQuestionCountMax: 0,
+    selectedActivityTypes: ["mcq"]
+  });
+  assert.equal(find(mcqOnly, "study-launcher-start").disabled, true);
+
+  const missingTopics = new FakeElement();
+  renderStudyLauncherView(missingTopics, {
+    mcqBankCount: 1,
+    mcqQuestionCountMax: 20,
+    selectedActivityTypes: ["problem", "mcq"]
+  });
+  assert.equal(find(missingTopics, "study-launcher-start").disabled, true);
 });
 
 test("empty selection keeps one disabled launch action and offers navigation to Study Modes", t => {
@@ -112,7 +125,7 @@ test("empty selection keeps one disabled launch action and offers navigation to 
   assert.equal(find(root, "study-launcher-start").disabled, true);
 });
 
-test("Test mode filters unsupported activities without clearing their selections", t => {
+test("Test mode preserves hidden Study-only selections and exposes one whole-session timer", t => {
   installDom(t);
   const root = new FakeElement();
   let nextMode = null;
@@ -125,10 +138,9 @@ test("Test mode filters unsupported activities without clearing their selections
     mcqQuestionCountMax: 120,
     selectedActivityTypes: selected,
     launchMode: "test",
-    sessionRounds: 1,
-    mcqSettings: { questionCount: 30, studyTimerSeconds: 90, testTimerSeconds: 3600 },
+    sessionSettings: { questionCount: 30, testTimerSeconds: 3600 },
     onLaunchModeChange: value => { nextMode = value; },
-    onMcqSettingsChange: value => { settingsPatch = value; },
+    onSessionSettingsChange: value => { settingsPatch = value; },
     onStart: value => { started = value; }
   });
   assert.deepEqual(view.availableActivityTypes, ["problem", "mcq"]);
@@ -137,26 +149,21 @@ test("Test mode filters unsupported activities without clearing their selections
   assert.deepEqual(modeChoices.map(button => button.attributes["aria-pressed"]), ["false", "true"]);
   modeChoices[0].click();
   assert.equal(nextMode, "study");
-
-  const mcq = find(root, "study-launcher-mcq-settings");
-  const count = mcq.children.find(child => child.className.includes("study-launcher-question-setting")).children[1];
+  const count = find(root, "study-launcher-question-setting").children[1];
   assert.equal(count.value, "30");
-  assert.equal(count.max, "120");
   count.value = "45";
   count.change();
   assert.deepEqual(settingsPatch, { questionCount: 45 });
-
-  const timer = mcq.children.find(child => child.className.includes("study-launcher-timer-setting"));
+  const timer = find(root, "study-launcher-timer-setting");
   const timerInput = timer.children.find(child => child.className.includes("mcq-timer-field-wrap")).children[0];
-  assert.equal(timerInput.getAttribute("aria-label"), "Total exam timer");
+  assert.equal(timerInput.getAttribute("aria-label"), "Total Test session time limit");
   assert.equal(timerInput.value, "1:00:00");
-  assert.match(timer.children[0].textContent, /Total test timer/);
-
+  assert.match(timer.children[0].textContent, /Total Test time limit/);
   find(root, "study-launcher-start").click();
-  assert.deepEqual(started, { activityTypes: ["problem", "mcq"], rounds: 1 });
+  assert.deepEqual(started, { activityTypes: ["problem", "mcq"], questionQuota: 30 });
 });
 
-test("Study launcher displays the per-question timer without rewriting the test timer", t => {
+test("Test-only timer is absent in Study regardless of selected MCQ activity", t => {
   installDom(t);
   const root = new FakeElement();
   renderStudyLauncherView(root, {
@@ -164,12 +171,9 @@ test("Study launcher displays the per-question timer without rewriting the test 
     mcqQuestionCountMax: 40,
     selectedActivityTypes: ["mcq"],
     launchMode: "study",
-    mcqSettings: { questionCount: 20, studyTimerSeconds: 125, testTimerSeconds: 3600 }
+    sessionSettings: { questionCount: 20, testTimerSeconds: 3600 }
   });
-  const timer = find(root, "study-launcher-timer-setting");
-  assert.match(timer.children[0].textContent, /Timer per question/);
-  const input = timer.children.find(child => child.className.includes("mcq-timer-field-wrap")).children[0];
-  assert.equal(input.getAttribute("aria-label"), "Timer per question");
-  assert.equal(input.value, "2:05");
+  assert.equal(find(root, "study-launcher-timer-setting"), null);
+  assert.equal(find(root, "study-launcher-question-setting").children[1].value, "20");
   assert.equal(find(root, "study-launcher-mode-choice").attributes["aria-pressed"], "true");
 });
