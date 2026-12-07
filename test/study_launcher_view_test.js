@@ -113,6 +113,8 @@ test("launcher omits unavailable lanes and redistributes mixed quota across elig
   assert.equal(find(missingTopics, "study-launcher-start").disabled, false);
   find(missingTopics, "study-launcher-start").click();
   assert.deepEqual(topicFallback.activityTypes, ["mcq"]);
+  assert.match(find(missingTopics, "study-launcher-session-summary").textContent, /MCQ-only scope contains 20 unique available questions/);
+  assert.doesNotMatch(find(missingTopics, "study-launcher-session-summary").textContent, /other selected activities will fill/);
 
   const missingBanks = new FakeElement();
   let bankFallback = null;
