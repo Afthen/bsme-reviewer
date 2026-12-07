@@ -213,5 +213,9 @@ test("Study Modes toggle immediately and launch through one continuous session",
   assert.match(launcher, /Start Study session/);
   assert.match(launcher, /Questions per session/);
   assert.ok(launcher.includes("questionQuota: sessionSettings.questionCount"));
+  assert.match(launcher, /Object\.assign\(sessionSettings, patch\)/);
+  assert.match(launcher, /buildSessionSummaryText\(available, mcqQuestionCountMax, sessionSettings\.questionCount\)/);
+  assert.match(app, /Object\.assign\(studySessionSettings, saved\.value\)/);
+  assert.doesNotMatch(app.match(/function updateStudySessionSettings\(patch\) \{[\s\S]*?\n\}/)?.[0] || "", /renderStudyHome\(\)/);
   assert.doesNotMatch(launcher, /Start " \+ activity\.title/);
 });
