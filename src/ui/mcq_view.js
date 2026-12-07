@@ -565,13 +565,8 @@ function renderSetupView(stage) {
     setStudyBatchSize(value) { studyBatchSize = value; },
     getSetCount(id) { return setCounts[id] || 0; },
     setSetCount(id, value) { setCounts[id] = value; },
-    getTimerSeconds(mode) {
-      return mode === "study" ? studyTimerSeconds : examTimerSeconds;
-    },
-    setTimerSeconds(mode, value) {
-      if (mode === "study") studyTimerSeconds = value;
-      else examTimerSeconds = value;
-    },
+    getTimerSeconds() { return examTimerSeconds; },
+    setTimerSeconds(_mode, value) { examTimerSeconds = value; },
     onModeChange(mode) {
       mcqMode = mode;
       renderSetupView(stage);
@@ -596,7 +591,6 @@ function renderStudyView(stage) {
     onPrevious() {
       if (currentIndex <= 0 || isPaused) return;
       currentIndex--;
-      startStudyItemTimer();
       renderStudyView(stage);
       updateTimerDisplay();
       document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
@@ -605,7 +599,6 @@ function renderStudyView(stage) {
       if (isPaused) return;
       if (currentIndex < sessionItems.length - 1) {
         currentIndex++;
-        startStudyItemTimer();
         renderStudyView(stage);
         updateTimerDisplay();
         document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
@@ -778,14 +771,12 @@ function handleKeyDown(e) {
   } else if (e.key === "ArrowRight") {
     if (currentIndex < sessionItems.length - 1) {
       currentIndex++;
-      startStudyItemTimer();
       renderStudyView(stage);
       updateTimerDisplay();
     }
   } else if (e.key === "ArrowLeft") {
     if (currentIndex > 0) {
       currentIndex--;
-      startStudyItemTimer();
       renderStudyView(stage);
       updateTimerDisplay();
     }
