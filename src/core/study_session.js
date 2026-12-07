@@ -307,9 +307,9 @@ function materializeQuestionQuotaQueue(plan) {
     let progressed = false;
     for (const group of groups) {
       if (queue.length >= plan.questionQuota) break;
-      const entries = group.entries.slice(0, plan.questionQuota - queue.length);
       let groupProgressed = false;
-      for (const { entry, recipeIndex } of entries) {
+      for (const { entry, recipeIndex } of group.entries) {
+        if (queue.length >= plan.questionQuota) break;
         if (entry.type === "mcq" && mcqCursor >= plan.mcqQuestions.length) continue;
         const questionNumber = queue.length + 1;
         let topicId = null;
