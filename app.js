@@ -456,10 +456,10 @@ function clearStudyProblemSessions(session) {
 }
 
 function clearArchivedStudyProblemSessions() {
-  const storage = globalThis.localStorage;
   const prefix = STUDY_PROBLEM_SESSION_STORAGE_KEY + ":";
   const keys = [];
   try {
+    const storage = globalThis.localStorage;
     for (let index = 0; index < storage.length; index++) {
       const key = storage.key(index);
       if (key === STUDY_PROBLEM_SESSION_STORAGE_KEY || key?.startsWith(prefix)) keys.push(key);
