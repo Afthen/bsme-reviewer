@@ -147,9 +147,9 @@ async function runProductionMcqDispatcherJourney() {
     await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
     const letter = (await page.locator("#mcq-stage .mcq-option-btn .mcq-option-key").first().innerText()).trim();
     const commands = await page.evaluate(async selectedLetter => {
-      const { dispatchMcqCommand } = await import(new URL("/src/ui/mcq_view.js", location.origin).href);
-      const answer = dispatchMcqCommand("answer", { letter: selectedLetter });
-      const submit = dispatchMcqCommand("submit");
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      const answer = dispatchStudyCommand("answer", { letter: selectedLetter });
+      const submit = dispatchStudyCommand("submit");
       return { answer, submit };
     }, letter);
     await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });
@@ -200,9 +200,9 @@ async function runSubmittedMcqTimeoutJourney() {
     await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
     const letter = (await page.locator("#mcq-stage .mcq-option-btn .mcq-option-key").first().innerText()).trim();
     await page.evaluate(async selectedLetter => {
-      const { dispatchMcqCommand } = await import(new URL("/src/ui/mcq_view.js", location.origin).href);
-      dispatchMcqCommand("answer", { letter: selectedLetter });
-      dispatchMcqCommand("submit");
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      dispatchStudyCommand("answer", { letter: selectedLetter });
+      dispatchStudyCommand("submit");
     }, letter);
     await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });
     const checkpoint = await page.evaluate(() => {
