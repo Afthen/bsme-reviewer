@@ -429,6 +429,7 @@ export function createStudySessionState(plan, queue = materializeStudyQueue(plan
     queue: frozenQueue,
     cursor: 0,
     currentActivityState: null,
+    presentedActivityId: null,
     outcomes: [],
     status: "active",
     endReason: null,
@@ -444,6 +445,14 @@ export function createStudySessionState(plan, queue = materializeStudyQueue(plan
 export function getCurrentStudyActivity(state) {
   if (!state || state.status !== "active") return null;
   return state.queue[state.cursor] || null;
+}
+
+export function markStudyActivityPresented(state, activityId, now = Date.now()) {
+  if (!state || state.status !== "active") return { success: false, reason: "session_not_active", state };
+  const current = state.queue[state.cursor];
+  if (!current || current.activityId !== activityId) return { success: false, reason: "activity_not_current", state };
+  if (state.presentedActivityId === activityId) return { success: true, state };
+  return { success: true, state: { ...state, presentedActivityId: activityId, updatedAt: now } };
 }
 
 export function checkpointStudyActivity(state, snapshot, now = Date.now()) {
@@ -487,6 +496,9 @@ export function completeStudyActivity(state, result, now = Date.now()) {
   if (result.activityId !== current.activityId || result.type !== current.type) {
     return { success: false, reason: "activity_mismatch", state };
   }
+  if (state.plan.questionQuota !== undefined && state.presentedActivityId !== current.activityId) {
+    return { success: false, reason: "activity_not_presented", state };
+  }
 
   const normalized = {
     ...result,
@@ -503,6 +515,7 @@ export function completeStudyActivity(state, result, now = Date.now()) {
       ...state,
       cursor,
       currentActivityState: null,
+      presentedActivityId: null,
       outcomes: [...state.outcomes, normalized],
       status: finished ? "ended" : state.status,
       endReason: finished ? "completed" : state.endReason,
@@ -522,7 +535,9 @@ export function finishStudySession(state, now = Date.now(), reason = "finished-e
       ...state,
       status: "ended",
       endReason: reason,
-      timedOutActivityId: reason === "test-timeout" ? current?.activityId || null : null,
+      timedOutActivityId: reason === "test-timeout" && state.presentedActivityId === current?.activityId
+        ? current.activityId
+        : null,
       endedAt: now,
       updatedAt: now
     }
@@ -649,9 +664,11 @@ export function validateStudySessionState(state) {
       !["completed", "finished-early", "test-timeout"].includes(state.endReason)) return false;
   if (state.status !== "ended" && state.endReason !== null) return false;
   if (state.testDeadlineAt !== undefined && state.testDeadlineAt !== null && !Number.isFinite(state.testDeadlineAt)) return false;
+  if (state.presentedActivityId !== undefined && state.presentedActivityId !== null &&
+      state.presentedActivityId !== state.queue[state.cursor]?.activityId) return false;
   if (state.endReason === "test-timeout" &&
-      (!Number.isFinite(state.testDeadlineAt) || !state.timedOutActivityId ||
-        state.timedOutActivityId !== state.queue[state.cursor]?.activityId)) return false;
+      (!Number.isFinite(state.testDeadlineAt) ||
+        state.timedOutActivityId !== (state.presentedActivityId || null))) return false;
   if (state.endReason !== "test-timeout" && state.timedOutActivityId != null) return false;
 
   return state.outcomes.every((outcome, index) =>
