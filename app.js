@@ -38,7 +38,7 @@ import { buildStudyActivityRecipe } from "./src/core/study_activity_recipe.js";
 import {
   loadStudyActivityTypes, saveStudyActivityTypes,
   loadStudyLaunchMode, saveStudyLaunchMode,
-  loadStudyMcqSettings, saveStudyMcqSettings,
+  loadStudyMcqSettings,
   loadStudySessionSettings, saveStudySessionSettings
 } from "./src/core/study_preferences.js";
 import { generateUnitConversionExercise } from "./src/core/unit_conversion_activity.js";
@@ -259,21 +259,10 @@ function updateStudySessionSettings(patch) {
   const saved = saveStudySessionSettings(next);
   if (!saved.success) {
     console.warn("Study session settings could not be persisted:", saved.reason);
-    return;
+    return saved;
   }
   Object.assign(studySessionSettings, saved.value);
   return saved;
-}
-
-function updateStudyMcqSettings(patch) {
-  const next = { ...studyMcqSettings, ...patch };
-  const saved = saveStudyMcqSettings(next);
-  if (!saved.success) {
-    console.warn("Study MCQ settings could not be persisted:", saved.reason);
-    return;
-  }
-  studyMcqSettings = saved.value;
-  renderStudyHome();
 }
 
 function renderStudyHome() {
