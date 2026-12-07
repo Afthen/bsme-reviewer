@@ -791,8 +791,10 @@ try {
       await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
     }
     await closeStudySidebar(page);
-    await page.locator("#view-study .study-launcher-goal-select").selectOption("2");
-    await page.waitForFunction(() => localStorage.getItem("bsme.studySessionRounds.v1") === "2");
+    const quota = page.locator("#view-study .study-launcher-question-setting input");
+    await quota.fill("6");
+    await quota.press("Tab");
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("bsme.studySessionSettings.v1") || "null")?.questionCount === 6);
     const available = await page.locator("#view-study .study-launcher-item").evaluateAll(
       items => items.map(item => item.dataset.activityType)
     );
@@ -812,13 +814,15 @@ try {
         status: session?.status ?? null,
         currentActivityId: session?.currentActivityState?.activityId ?? null,
         selectedEquationIds: session?.currentActivityState?.selectedEquationIds ?? null,
-        rounds: session?.plan?.rounds ?? null,
+        questionQuota: session?.plan?.questionQuota ?? null,
         queue: (session?.queue || []).map(item => ({
           type: item.type,
           round: item.round,
           activityId: item.activityId,
           topicId: item.topicId,
           bankId: item.bankId,
+          questionId: item.questionId,
+          questionCount: item.questionCount,
           bundleId: item.bundleId ?? null
         })),
         problemSnapshotKeys: Object.keys(localStorage)
@@ -830,12 +834,14 @@ try {
 
     const before = await queueSnapshot();
     const expectedCycle = ["problem", "mcq", "equation-selection"];
-    if (before.rounds !== 2 || before.queue.length !== expectedCycle.length * 2 ||
+    if (before.questionQuota !== 6 || before.queue.length !== 6 ||
         before.queue.slice(0, 3).map(item => item.type).join(",") !== expectedCycle.join(",") ||
         before.queue.slice(3, 6).map(item => item.type).join(",") !== expectedCycle.join(",") ||
         before.queue[0].bundleId !== null ||
+        !before.queue.every(item => item.questionCount === 1) ||
+        !before.queue[1].bankId || !before.queue[1].questionId ||
         !expectedCycle.every(type => before.selectedModes.includes(type))) {
-      throw new Error("Session did not freeze the selected modes in canonical order and two-cycle goal: " + JSON.stringify(before));
+      throw new Error("Session did not freeze the selected modes in canonical round-robin order and six-question quota: " + JSON.stringify(before));
     }
 
     await resumeAfterRefresh(page);
@@ -850,8 +856,8 @@ try {
     await page.locator("#mcq-stage .mcq-instant-card").waitFor({ state: "visible", timeout: 60000 });
     const afterMcq = await queueSnapshot();
     if (afterMcq.cursor !== 1 || afterMcq.queue[afterMcq.cursor]?.type !== "mcq" ||
-        afterMcq.queue[afterMcq.cursor]?.bankId !== null) {
-      throw new Error("Skipping Problem Generation did not advance to the pooled MCQ activity: " + JSON.stringify(afterMcq));
+        !afterMcq.queue[afterMcq.cursor]?.bankId || !afterMcq.queue[afterMcq.cursor]?.questionId) {
+      throw new Error("Skipping Problem Generation did not advance to its uniquely identified MCQ question: " + JSON.stringify(afterMcq));
     }
 
     await page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click();
