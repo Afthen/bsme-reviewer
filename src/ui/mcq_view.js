@@ -301,8 +301,10 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete) {
     Number.isSafeInteger(snapshot.studyLauncherBatchSize) && snapshot.studyLauncherBatchSize > 0
     ? Math.min(snapshot.studyLauncherBatchSize, getTotalAvailableQuestions())
     : null;
-  // Ignore legacy per-question Study timer state; Study has no countdown.
-  examTimerSeconds = Math.max(0, Math.min(359999, Math.floor(Number(snapshot.examTimerSeconds) || 0)));
+  // Ignore all legacy timer state in Study; only standalone Exam owns an MCQ timer.
+  examTimerSeconds = mcqMode === "exam"
+    ? Math.max(0, Math.min(359999, Math.floor(Number(snapshot.examTimerSeconds) || 0)))
+    : 0;
   examPooledBatchSize = mcqMode === "exam" && Number.isSafeInteger(snapshot.examPooledBatchSize) && snapshot.examPooledBatchSize > 0
     ? Math.min(snapshot.examPooledBatchSize, getTotalAvailableQuestions())
     : null;
@@ -354,6 +356,7 @@ export function startMcqStudyActivity(sets, count, onComplete) {
 
   activeSets = nextSets;
   mcqMode = "study";
+  examTimerSeconds = 0;
   examPooledBatchSize = null;
   studyBatchSize = Math.max(1, Math.min(Math.trunc(Number(count) || 1), total));
   studyLauncherBatchSize = studyBatchSize;
