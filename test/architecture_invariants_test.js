@@ -210,7 +210,9 @@ test("Study Modes toggle immediately and launch through one continuous session",
   assert.ok(app.includes("eligibleMcqBanks.map(bank => bank.id)"));
   assert.ok(app.includes("if (studyLaunchPending || studyState?.status === \"active\""));
   assert.ok(app.includes("studyLaunchPending = false;"));
-  assert.match(app, /createStudyCommandDispatcher/);
+  assert.match(app, /configureStudyCommandDispatcher/);
+  assert.match(app, /answer: payload => handleMcqAnswerCommand\(payload\)/);
+  assert.match(app, /submit: payload => handleMcqSubmitCommand\(payload\)/);
   assert.match(app, /studyCommands\.dispatch\("start"/);
   assert.match(app, /completeCurrentStudyActivity\(payload\.status, payload\.details \|\| \{\}, payload\.activityId\)/);
   assert.match(app, /current\.activityId !== activityId/);
@@ -218,11 +220,14 @@ test("Study Modes toggle immediately and launch through one continuous session",
   assert.match(app, /studyCommands\.dispatch\("skip", \{ activityId: current\.activityId \}\)/);
   assert.match(read("../src/ui/mcq_view.js"), /dispatchMcqCommand\("answer"/);
   assert.match(read("../src/ui/mcq_view.js"), /dispatchMcqCommand\("submit"/);
+  assert.match(read("../src/ui/mcq_view.js"), /dispatchStudyCommand\(command, payload\)/);
+  assert.match(read("../src/core/study_commands.js"), /let activeStudyCommandDispatcher/);
+  assert.doesNotMatch(read("../src/ui/mcq_view.js"), /createStudyCommandDispatcher/);
   assert.match(launcher, /Start Study session/);
   assert.match(launcher, /Questions per session/);
   assert.ok(launcher.includes("questionQuota: sessionSettings.questionCount"));
   assert.match(launcher, /Object\.assign\(sessionSettings, patch\)/);
-  assert.match(launcher, /buildSessionSummaryText\(available, mcqQuestionCountMax, sessionSettings\.questionCount\)/);
+  assert.match(launcher, /buildSessionSummaryText\(available, eligible, mcqQuestionCountMax, sessionSettings\.questionCount\)/);
   assert.match(app, /Object\.assign\(studySessionSettings, saved\.value\)/);
   assert.doesNotMatch(app.match(/function updateStudySessionSettings\(patch\) \{[\s\S]*?\n\}/)?.[0] || "", /renderStudyHome\(\)/);
   assert.doesNotMatch(launcher, /Start " \+ activity\.title/);
