@@ -350,8 +350,10 @@ export function selectBatch(sets = [], size = 25, { random = Math.random } = {})
   }
 
   const fresh = shuffleArray(pool.filter(p => p.seen === 0), random);
-  const seen = pool.filter(p => p.seen > 0);
-  seen.sort((a, b) => (a.mastery - b.mastery) || (random() - 0.5));
+  const seen = pool.filter(p => p.seen > 0)
+    .map(item => ({ item, tieBreak: random() }))
+    .sort((a, b) => (a.item.mastery - b.item.mastery) || (a.tieBreak - b.tieBreak))
+    .map(entry => entry.item);
 
   const ordered = [...fresh, ...seen];
   const limit = size > 0 ? Math.min(size, ordered.length) : ordered.length;
