@@ -31,3 +31,14 @@ export function selectTestFiles(availableTestFiles, {
   }
   return selected;
 }
+
+/**
+ * Keep only changed paths that still resolve to regular files.
+ * Added, modified, and rename-destination paths survive; deleted/old rename paths do not.
+ */
+export function filterExistingChangedPaths(changedPaths, fileExists) {
+  if (!Array.isArray(changedPaths) || typeof fileExists !== "function") {
+    throw new TypeError("Changed paths and a file-existence predicate are required.");
+  }
+  return changedPaths.filter(file => typeof file === "string" && file.length > 0 && fileExists(file));
+}
