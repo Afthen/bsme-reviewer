@@ -6,6 +6,7 @@
  */
 
 export const STUDY_SESSION_VERSION = 1;
+export const STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT = 3;
 export const STUDY_SESSION_STORAGE_KEY = "bsme.studySession.v1";
 
 export const STUDY_ACTIVITY_TYPES = Object.freeze([
@@ -545,6 +546,7 @@ export function createStudySessionState(plan, queue = materializeStudyQueue(plan
     cursor: 0,
     currentActivityState: null,
     presentedActivityId: null,
+    preparationFailures: {},
     outcomes: [],
     status: "active",
     endReason: null,
@@ -562,12 +564,37 @@ export function getCurrentStudyActivity(state) {
   return state.queue[state.cursor] || null;
 }
 
+export function recordStudyPreparationFailure(state, activityId, now = Date.now()) {
+  if (!state || state.status !== "active") return { success: false, reason: "session_not_active", state };
+  const current = state.queue[state.cursor];
+  if (!current || current.activityId !== activityId) return { success: false, reason: "activity_not_current", state };
+  if (state.presentedActivityId === activityId) return { success: false, reason: "activity_already_presented", state };
+  const failures = state.preparationFailures || {};
+  const count = Number(failures[activityId]) || 0;
+  if (count >= STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT) {
+    return { success: false, reason: "retry_limit_reached", state };
+  }
+  return {
+    success: true,
+    state: {
+      ...state,
+      preparationFailures: { ...failures, [activityId]: count + 1 },
+      updatedAt: now
+    }
+  };
+}
+
 export function markStudyActivityPresented(state, activityId, now = Date.now()) {
   if (!state || state.status !== "active") return { success: false, reason: "session_not_active", state };
   const current = state.queue[state.cursor];
   if (!current || current.activityId !== activityId) return { success: false, reason: "activity_not_current", state };
   if (state.presentedActivityId === activityId) return { success: true, state };
-  return { success: true, state: { ...state, presentedActivityId: activityId, updatedAt: now } };
+  const preparationFailures = { ...(state.preparationFailures || {}) };
+  delete preparationFailures[activityId];
+  return {
+    success: true,
+    state: { ...state, presentedActivityId: activityId, preparationFailures, updatedAt: now }
+  };
 }
 
 export function checkpointStudyActivity(state, snapshot, now = Date.now()) {
@@ -687,6 +714,7 @@ export function restoreStudySession(state) {
   };
   const restored = {
     ...state,
+    preparationFailures: state.preparationFailures ?? {},
     plan: deepFreeze(migratedPlan),
     queue: deepFreeze(state.queue.map(item => ({ ...item }))),
     status: state.status === "ended" ? "ended" : "paused",
@@ -805,6 +833,12 @@ export function validateStudySessionState(state) {
   if (state.testDeadlineAt !== undefined && state.testDeadlineAt !== null && !Number.isFinite(state.testDeadlineAt)) return false;
   if (state.presentedActivityId !== undefined && state.presentedActivityId !== null &&
       state.presentedActivityId !== state.queue[state.cursor]?.activityId) return false;
+  const preparationFailures = state.preparationFailures ?? {};
+  if (!preparationFailures || typeof preparationFailures !== "object" || Array.isArray(preparationFailures) ||
+      Object.entries(preparationFailures).some(([activityId, count]) =>
+        !state.queue.some(item => item.activityId === activityId) ||
+        !Number.isSafeInteger(count) || count < 1 || count > STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT
+      )) return false;
   if (state.endReason === "test-timeout" &&
       (!Number.isFinite(state.testDeadlineAt) ||
         state.timedOutActivityId !== (state.presentedActivityId || null))) return false;
