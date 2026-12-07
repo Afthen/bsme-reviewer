@@ -247,7 +247,7 @@ export function renderMcqSetupView(stage, context) {
   bottomRow.className = "mcq-setup-bottom";
   const timerWrap = document.createElement("div");
   timerWrap.className = "mcq-setup-timer-group";
-  timerWrap.appendChild(createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds));
+  if (mode === "exam") timerWrap.appendChild(createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds));
   const start = document.createElement("button");
   start.type = "button";
   start.className = "btn-generate-next";
@@ -255,7 +255,8 @@ export function renderMcqSetupView(stage, context) {
   start.textContent = mode === "study" ? "Start Study Session" : "Start Exam";
   start.appendChild(createOcticon("arrow-right"));
   start.addEventListener("click", () => onStart?.());
-  bottomRow.append(timerWrap, start);
+  if (mode === "exam") bottomRow.append(timerWrap, start);
+  else bottomRow.appendChild(start);
   card.appendChild(bottomRow);
   stage.appendChild(card);
 }

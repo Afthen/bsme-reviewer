@@ -56,7 +56,6 @@ export function createMcqTimer({
   getMode = () => "study",
   getPaused = () => false,
   setPaused = () => {},
-  getStudyTimerSeconds = () => 0,
   getExamTimerSeconds = () => 0
 } = {}) {
   let remainingSeconds = 0;
@@ -135,7 +134,7 @@ export function createMcqTimer({
   }
 
   function isEnabled() {
-    return (getMode() === "study" ? getStudyTimerSeconds() : getExamTimerSeconds()) > 0;
+    return getMode() === "exam" && getExamTimerSeconds() > 0;
   }
 
   return Object.freeze({
