@@ -1,4 +1,4 @@
-<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@fa913e7854afc9fb604a853e4e99ca86a01a6e83ddb1d76d516c197bd626639b -->
+<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@9f2e97b9cbef7281c80cc677668af1c2921a3da219ef6bbafce3c4245c61fc75 -->
 
 # CORE_RULES.md
 > Canonical universal ruleset. Any synchronized copies are derived read-only snapshots.
@@ -108,6 +108,18 @@
     - **Restart before execution:** A fresh or rebooted agent must follow E-01, inspect the relevant Master Plan, queue, task issue and latest checkpoint, then reconcile the record against actual GitHub state and the available working tree: branch/PR state, exact heads and commits, changed files, issue bodies and complete relevant comment threads, check results, and any surviving uncommitted work. Identify and record discrepancies or missing state before continuing. Never trust a checkpoint over contradictory current evidence, silently discard surviving work, assume an unavailable working tree was clean, or repeat an operation merely because its outcome was not recorded.
     - **One canonical checkpoint, not a second plan:** Update the existing canonical issue reply/body or relevant execution record in place under M-05/M-07. Do not create a competing Master Plan, duplicate status index, or generic handoff document. The checkpoint supplements rather than replaces self-explanatory implementation artifacts, commit/PR descriptions, tests, and evidence.
 
+    - **E-17 — Bounded, evidence-led implementation and verification loop:**
+      - **Invariant:** Preserve semantic correctness, regression coverage, independent verification, and approval boundaries while minimizing avoidable implementation and feedback work.
+      - **Scope:** Applies to implementation and verification work across code, documents, layouts, APIs, and other repository artifacts. An isolated probe is required only when materially uncertain behavior could change the design or result; known, direct changes do not require a speculative fixture.
+      - **Failure:** Violations cause production artifacts to become the experiment, repeated or unrelated rebuilds, speculative correction chains, duplicated shared structures, or weakened final verification in pursuit of speed.
+      - **Smallest coherent increment:** Choose the smallest implementation increment that satisfies the governing model and produces independently inspectable evidence. Do not turn a localized request into a broad redesign; widen scope only when diagnosis demonstrates a necessary dependency, violated invariant, or shared responsibility.
+      - **Resolve uncertainty before production churn:** When compiler, layout, rendering, API, or tool behavior materially affects the design and is not yet established, construct the smallest isolated fixture or probe that exercises that behavior. Validate it against an independently observable expectation before applying the result to production artifacts. Skip this step when the behavior is already known and the change is direct.
+      - **Reuse at the semantic boundary:** Reuse existing components and shared models when they represent a genuinely recurring structure or responsibility. Create a reusable component when repeated instances need the same behavior or constraints; do not duplicate recurring patterns, but do not introduce speculative abstractions for a single incidental use.
+      - **Dependency-aware feedback:** During implementation, run the narrowest relevant compile, test, audit, or render check and inspect the affected output. Re-run checks when their inputs or dependencies change, when a failure diagnosis requires broader context, or when the next integration boundary requires it. Do not repeatedly rebuild unrelated artifacts or regenerate derived outputs whose source dependencies have not changed.
+      - **Diagnose before correcting:** On a failed check, inspect the diagnostic and identify the cause before editing again. Do not stack speculative fixes or repeat unchanged commands without a reason. E-07 governs repeated failure on the same root cause: after the second failure, stop guessing, record the dead end and open question, and yield.
+      - **Preserve the integration gate:** Targeted iteration checks are a feedback strategy, not a replacement for verification. At the exact final commit, run the complete required suite once under E-08; after any subsequent change, rerun the affected checks and re-establish the exact final-head gate. Never omit, weaken, suppress, or fabricate a required check.
+      - **Measure friction without optimizing away correctness:** Iteration count, corrective churn, elapsed time, repeated builds, and unrelated work are diagnostic signals for finding process bottlenecks—not performance targets or grounds for arbitrary time quotas. Never reward speed at the expense of semantic correctness, regression coverage, independent verification, or approval boundaries.
+
 ---
 
 ## 4. Rule Governance
@@ -141,6 +153,7 @@
 | E-14 | Desired outcomes/invariants remain authoritative while implementation plans remain revisable | Material replans are reconciled in canonical issue bodies; stale approaches are not followed blindly; no unauthorized goal/priority change |
 | E-15 | Proactive discovery and reconciliation stay within authorized priorities and bounded scope | Findings are recorded and prioritized; no silent scope expansion; scheduled automation is not misrepresented as an always-on agent |
 | E-16 | Event-based checkpoints after each bounded increment and before/after consequential operations; restart reconciliation against actual state | Checkpoint contains exact state, evidence, unfinished work, blockers, and next action; a fresh agent identifies discrepancies before resuming |
+| E-17 | Preserve correctness and approval boundaries while reducing avoidable iteration work; apply probes only to material uncertainty | Isolated probe evidence when needed, dependency-relevant feedback checks, diagnosed failures, semantic reuse where warranted, and the complete E-08 exact-head gate demonstrate bounded iteration without unnecessary work or reduced verification |
 
 ---
 
