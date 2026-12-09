@@ -99,6 +99,55 @@ An `EMPTY` slot is valid. It does not authorize automatic promotion, merging, de
 - Apply adversarial verification to relevant boundaries: zero/near-zero, sign changes, extremes, precision, malformed/missing/duplicate/contradictory data, alternate paths, stale state, interrupted operations, and recovery. Preserve every discovered counterexample as a regression. Never weaken a test to obtain a green result.
 - Static inspection is not test execution. Do not claim a test, browser check, visual inspection, physical validation, or deployment unless exact evidence was observed.
 
+
+## Codespaces execution protocol
+
+Every Codespaces task or probe recorded in an issue must include its complete repository-preparation sequence **inside the runnable command block**, before any task-specific command. State the exact target branch and expected baseline SHA in the issue text and repeat the branch selection in the code block; never rely on a separate setup block or an assumed current checkout.
+
+### Required preflight sequence
+
+1. Start from the repository root and inspect the current branch and worktree.
+2. Preserve any tracked or untracked user changes before switching branches. If the worktree is dirty, create a clearly named stash with `git stash push --include-untracked`; do not discard, overwrite, or silently relocate user work. Report the stash name so it can be restored deliberately.
+3. Fetch and prune remote refs with `git fetch --prune origin`.
+4. Explicitly switch to the issue's named target branch. If no local branch exists, create it tracking the matching `origin/<branch>`.
+5. Update only with fast-forward semantics (`git pull --ff-only`); never force-pull, reset, or rewrite local history to make the checkout match.
+6. Verify the active branch, worktree status, exact `HEAD` SHA, and required runtime/tool versions before running the probe.
+7. Keep probe changes isolated. Do not commit temporary instrumentation or generated artifacts unless the issue explicitly authorizes a product change. After execution, record results and inspect `git status`; retain or revert only the task's own temporary changes, never unrelated user work.
+
+### Copy-ready shell preflight
+
+Every issue's task-specific shell block must begin with this pattern, substituting its exact branch and issue-specific stash label:
+
+```sh
+set -euo pipefail
+TARGET_BRANCH="main"
+STASH_LABEL="pre-codespaces-ISSUE-<number>-$(date -u +%Y%m%dT%H%M%SZ)"
+
+# Inspect first; preserve rather than discard any existing work.
+git status --short --branch
+if [[ -n "$(git status --porcelain)" ]]; then
+  git stash push --include-untracked -m "$STASH_LABEL"
+  echo "Preserved pre-existing work in stash: $STASH_LABEL"
+fi
+
+# Refresh remote knowledge and switch explicitly to the requested branch.
+git fetch --prune origin
+if git show-ref --verify --quiet "refs/heads/$TARGET_BRANCH"; then
+  git switch "$TARGET_BRANCH"
+else
+  git switch --track -c "$TARGET_BRANCH" "origin/$TARGET_BRANCH"
+fi
+git pull --ff-only origin "$TARGET_BRANCH"
+
+# Fail closed if the checkout is not what this issue requested.
+test "$(git branch --show-current)" = "$TARGET_BRANCH"
+git status --short --branch
+git rev-parse HEAD
+node --version
+```
+
+Do not use destructive cleanup shortcuts such as `git reset --hard`, `git clean -fd`, or force checkout as generic preparation. A clean worktree is achieved by preserving existing work, not deleting it. If the target branch is not available remotely, stop and report the missing ref instead of silently switching to another branch.
+
 ## Performance measurement
 
 - Profile before optimizing. Correctness tests and coverage must remain intact.
