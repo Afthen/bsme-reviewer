@@ -61,6 +61,31 @@ If a product rule is missing from its owning specification, update that specific
 - `ai/operating-system` is a separate control-plane branch containing only its designated entry-point/dashboard material. Never integrate it into product `main`.
 - Do not merge, push to `main`, modify protected governance/workflow files, or deploy except under the explicit approval requirements in `CORE_RULES.md` and the current operating contract in issue #145.
 
+## Active integration queue (E-12)
+
+The canonical live queue field is the **Active integration slot** section in [Issue #145 — AI Work Hub](https://github.com/Afthen/bsme-reviewer/issues/145). Keep volatile candidate state there, not in this file. This section defines only BSME's recording and transition procedure; the universal invariant remains in `CORE_RULES.md` E-12.
+
+Maintain these fields together in #145:
+
+- **Active integration candidate:** exactly one PR entry, or `EMPTY`. When occupied, identify the PR, branch, governing Master Plan issue, target/base, and the exact head SHA selected for final integration work.
+- **Other open PRs (non-active):** list every other open PR with exactly one local status: `focused`, `queued`, or `blocked`. Include the dependency or concrete blocker/next event where relevant. Draft PRs remain non-active unless explicitly selected.
+- **Last slot transition:** record the date, previous and new designation, reason, and the relevant PR/base/head evidence. Update this with the slot field in the same issue-body edit.
+
+### Status and transition procedure
+
+- `focused`: implementation or review is still being developed; it is not undergoing final integration.
+- `queued`: a reviewable PR is waiting for explicit promotion to the active slot. Queue order is informational, not an automatic promotion order.
+- `blocked`: a named prerequisite, dependency, owner-assisted acceptance, or required evidence is outstanding. State the blocker and the event that will clear it.
+- `active`: reserved for the single PR explicitly named in **Active integration candidate**. No other PR may carry this status.
+
+Promote a queued PR only after inspecting its governing issue/plan and relevant dependency graph; confirming its target and base against the current `main` (or intended stack parent); checking the exact PR head and complete diff; confirming applicable exact-head checks, reviews, complete comment/review threads, and absence of unresolved blockers; and recording the designation in #145. Revalidate the exact base/head immediately before integration. A promotion is a queue decision, not merge approval.
+
+Before replacing an active candidate, explicitly release or demote it in #145 first. Record the transition and then designate the successor in the same canonical queue update; never leave two active entries, even transiently in the recorded state. Do not promote automatically because a PR is next in a list, has passing checks, is marked ready, or is the only open PR.
+
+Release the slot when the candidate merges, closes/withdraws, or is deliberately returned to focused/queued work. Immediately reconcile #145's active field and non-active PR list after a PR opens, changes status/base/head, merges, or closes. If a selected candidate's base or head changes, mark its prior exact-head validation stale and do not continue final integration until the new state is revalidated. For stacked PRs, only one stack member may occupy the slot; revalidate and retarget each successor after its parent changes or merges.
+
+An `EMPTY` slot is valid. It does not authorize automatic promotion, merging, default-branch writes, or bypassing any I-10 approval gate.
+
 ## Runtime and verification
 
 - **Replaceable toolchain baseline:** Node.js 22.16.0 is pinned by `.nvmrc`; `package.json` and `package-lock.json` require `>=22.16.0`. Treat this as current tooling configuration, not a permanent architectural invariant.
