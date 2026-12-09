@@ -1,0 +1,1016 @@
+import assert from "node:assert/strict";
+import { withBrowserCase } from "./browser_test_harness.js";
+
+const topicId = "shafting_rigidity_deflection";
+const bankId = "mcq_pipe_cns_01_psychrometrics";
+const storageSeed = {
+  "bsme.selectedTopicIds": JSON.stringify([topicId]),
+  "bsme.selectedMcqIds": JSON.stringify([bankId]),
+  "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 1, testTimerSeconds: 0 })
+};
+
+async function chooseActivity(page, activityType) {
+  const hamburger = page.locator("#btn-hamburger");
+  if (await hamburger.getAttribute("aria-expanded") !== "true") await hamburger.click();
+  await page.locator("#study-activity-selector .study-modes-actions button")
+    .filter({ hasText: "Clear" }).click();
+  await page.locator(`#study-activity-selector [data-activity-type="${activityType}"]`).click();
+  if (await hamburger.getAttribute("aria-expanded") === "true") {
+    await page.locator("#btn-close-sidebar").click();
+  }
+  await page.waitForFunction(() =>
+    document.getElementById("btn-hamburger")?.getAttribute("aria-expanded") === "false"
+  );
+  const start = page.locator("#view-study .study-launcher-start");
+  await start.waitFor({ state: "visible", timeout: 15000 });
+  await start.click();
+}
+
+async function waitForApp(page) {
+  await page.waitForFunction(
+    () => performance.getEntriesByName("bsme:app-ready").length > 0,
+    null,
+    { timeout: 60000 }
+  );
+}
+
+async function runProductionStudyDispatcherJourney() {
+  return withBrowserCase({
+    name: "journey-production-study-command-dispatch",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+    },
+    seed: 32021
+  }, async ({ page }) => {
+    await waitForApp(page);
+    const dispatched = await page.evaluate(async () => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      const selection = dispatchStudyCommand("activity-selection", { activityTypes: ["unit-conversion"] });
+      const mode = dispatchStudyCommand("launch-mode", { mode: "study" });
+      const settings = dispatchStudyCommand("settings", { questionCount: 2, testTimerSeconds: 0 });
+      const start = await dispatchStudyCommand("start", {
+        activityTypes: ["unit-conversion"],
+        questionQuota: 2
+      });
+      return {
+        selection: selection?.success,
+        mode: mode?.success,
+        settings: settings?.success,
+        start: start?.success,
+        selected: start?.state?.plan?.selectedActivityTypes,
+        eligible: start?.state?.plan?.eligibleActivityTypes
+      };
+    });
+    assert.equal(dispatched.selection, true);
+    assert.equal(dispatched.mode, true);
+    assert.equal(dispatched.settings, true);
+    assert.equal(dispatched.start, true);
+    assert.deepEqual(dispatched.selected, ["unit-conversion"]);
+    assert.deepEqual(dispatched.eligible, ["unit-conversion"]);
+    await page.locator("#view-study .unit-conversion-answer-input").waitFor({ state: "visible", timeout: 60000 });
+
+    const before = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        cursor: session?.cursor,
+        quota: session?.plan?.questionQuota,
+        queueLength: session?.queue?.length,
+        presented: session?.presentedActivityId,
+        current: session?.queue?.[session?.cursor]?.activityId
+      };
+    });
+    assert.equal(before.cursor, 0);
+    assert.equal(before.quota, 2);
+    assert.equal(before.queueLength, 2);
+    assert.equal(before.presented, before.current);
+
+    const skipped = await page.evaluate(async () => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return dispatchStudyCommand("skip", { activityId: session.queue[session.cursor].activityId });
+    });
+    assert.equal(skipped?.success, true);
+    await page.locator("#view-study .unit-conversion-answer-input").waitFor({ state: "visible", timeout: 60000 });
+    const afterSkip = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return { cursor: session?.cursor, outcomes: session?.outcomes?.length, current: session?.queue?.[session?.cursor]?.type };
+    });
+    assert.deepEqual(afterSkip, { cursor: 1, outcomes: 1, current: "unit-conversion" });
+
+    await page.evaluate(async () => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      dispatchStudyCommand("finish");
+    });
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const ended = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        status: session?.status,
+        reason: session?.endReason,
+        cursor: session?.cursor,
+        outcomes: session?.outcomes?.length,
+        presented: session?.presentedActivityId
+      };
+    });
+    assert.equal(ended.status, "ended");
+    assert.equal(ended.reason, "finished-early");
+    assert.equal(ended.cursor, 1);
+    assert.equal(ended.outcomes, 1);
+    assert.ok(ended.presented);
+    return { dispatched, before, afterSkip, ended };
+  });
+}
+
+async function runProductionMcqDispatcherJourney() {
+  return withBrowserCase({
+    name: "journey-production-mcq-command-dispatch",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 1, testTimerSeconds: 0 })
+    },
+    seed: 32022
+  }, async ({ page }) => {
+    await waitForApp(page);
+    const dispatched = await page.evaluate(async () => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      dispatchStudyCommand("activity-selection", { activityTypes: ["mcq"] });
+      dispatchStudyCommand("launch-mode", { mode: "test" });
+      dispatchStudyCommand("settings", { questionCount: 1, testTimerSeconds: 0 });
+      const start = await dispatchStudyCommand("start", { activityTypes: ["mcq"], questionQuota: 1 });
+      return { success: start?.success, eligible: start?.state?.plan?.eligibleActivityTypes };
+    });
+    assert.equal(dispatched.success, true);
+    assert.deepEqual(dispatched.eligible, ["mcq"]);
+    await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
+    const letter = (await page.locator("#mcq-stage .mcq-option-btn .mcq-option-key").first().innerText()).trim();
+    const commands = await page.evaluate(async selectedLetter => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      const answer = dispatchStudyCommand("answer", { letter: selectedLetter });
+      const submit = dispatchStudyCommand("submit");
+      return { answer, submit };
+    }, letter);
+    await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });
+    assert.ok(commands);
+    assert.equal(await page.getByRole("button", { name: "Continue Study", exact: true }).count(), 1);
+    await page.getByRole("button", { name: "Continue Study", exact: true }).click();
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const ended = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        status: session?.status,
+        cursor: session?.cursor,
+        outcomes: session?.outcomes?.length,
+        type: session?.outcomes?.[0]?.type,
+        result: session?.outcomes?.[0]?.status
+      };
+    });
+    assert.deepEqual(ended, {
+      status: "ended",
+      cursor: 1,
+      outcomes: 1,
+      type: "mcq",
+      result: "completed"
+    });
+    return { dispatched, letter, ended };
+  });
+}
+
+async function runSubmittedMcqTimeoutJourney() {
+  return withBrowserCase({
+    name: "journey-submitted-mcq-remains-completed-at-session-deadline",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 1, testTimerSeconds: 60 })
+    },
+    seed: 32023
+  }, async ({ page }) => {
+    await waitForApp(page);
+    const started = await page.evaluate(async () => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      dispatchStudyCommand("activity-selection", { activityTypes: ["mcq"] });
+      dispatchStudyCommand("launch-mode", { mode: "test" });
+      dispatchStudyCommand("settings", { questionCount: 1, testTimerSeconds: 60 });
+      return dispatchStudyCommand("start", { activityTypes: ["mcq"], questionQuota: 1 });
+    });
+    assert.equal(started?.success, true);
+    await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
+    const letter = (await page.locator("#mcq-stage .mcq-option-btn .mcq-option-key").first().innerText()).trim();
+    await page.evaluate(async selectedLetter => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      dispatchStudyCommand("answer", { letter: selectedLetter });
+      dispatchStudyCommand("submit");
+    }, letter);
+    await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });
+    const checkpoint = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return session?.currentActivityState?.mcq;
+    });
+    assert.equal(checkpoint?.phase, "summary");
+    assert.equal(checkpoint?.examSubmitted, true);
+    assert.equal(checkpoint?.result?.total, 1);
+
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });
+    const restoredCheckpoint = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return session?.currentActivityState?.mcq;
+    });
+    assert.equal(restoredCheckpoint?.phase, "summary");
+    assert.equal(restoredCheckpoint?.examSubmitted, true);
+    assert.deepEqual(restoredCheckpoint?.result, checkpoint.result);
+
+    await page.evaluate(() => {
+      const now = Date.now();
+      Date.now = () => now + 60000;
+    });
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 10000 });
+    const ended = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        status: session?.status,
+        reason: session?.endReason,
+        cursor: session?.cursor,
+        outcomes: session?.outcomes?.length,
+        type: session?.outcomes?.[0]?.type,
+        result: session?.outcomes?.[0]?.status,
+        correct: session?.outcomes?.[0]?.correct,
+        total: session?.outcomes?.[0]?.total
+      };
+    });
+    assert.deepEqual(ended, {
+      status: "ended",
+      reason: "completed",
+      cursor: 1,
+      outcomes: 1,
+      type: "mcq",
+      result: "completed",
+      correct: checkpoint.result.correct,
+      total: 1
+    });
+    return { letter, checkpoint: checkpoint.result, ended };
+  });
+}
+
+async function runUnansweredMcqTimeoutJourney() {
+  return withBrowserCase({
+    name: "journey-unanswered-mcq-is-not-graded-at-session-deadline",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 1, testTimerSeconds: 60 })
+    },
+    seed: 32024
+  }, async ({ page }) => {
+    await waitForApp(page);
+    const started = await page.evaluate(async () => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      dispatchStudyCommand("activity-selection", { activityTypes: ["mcq"] });
+      dispatchStudyCommand("launch-mode", { mode: "test" });
+      dispatchStudyCommand("settings", { questionCount: 1, testTimerSeconds: 60 });
+      return dispatchStudyCommand("start", { activityTypes: ["mcq"], questionQuota: 1 });
+    });
+    assert.equal(started?.success, true);
+    await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
+    const before = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        activityId: session?.queue?.[session?.cursor]?.activityId,
+        presentedActivityId: session?.presentedActivityId,
+        outcomes: session?.outcomes?.length,
+        answers: session?.currentActivityState?.mcq?.answers,
+        examSubmitted: session?.currentActivityState?.mcq?.examSubmitted
+      };
+    });
+    assert.equal(before.presentedActivityId, before.activityId);
+    assert.equal(before.outcomes, 0);
+    assert.deepEqual(before.answers, {});
+    assert.equal(before.examSubmitted, false);
+
+    await page.evaluate(() => {
+      const now = Date.now();
+      Date.now = () => now + 60000;
+    });
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 10000 });
+    const ended = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        status: session?.status,
+        reason: session?.endReason,
+        cursor: session?.cursor,
+        outcomes: session?.outcomes?.length,
+        presented: session?.presentedActivityId,
+        timedOut: session?.timedOutActivityId,
+        answers: session?.currentActivityState?.mcq?.answers,
+        examSubmitted: session?.currentActivityState?.mcq?.examSubmitted
+      };
+    });
+    assert.deepEqual(ended, {
+      status: "ended",
+      reason: "test-timeout",
+      cursor: 0,
+      outcomes: 0,
+      presented: before.activityId,
+      timedOut: before.activityId,
+      answers: {},
+      examSubmitted: false
+    });
+    return { before, ended };
+  });
+}
+
+async function runMixedScopeFallbackJourney() {
+  return withBrowserCase({
+    name: "journey-mixed-scope-fallback-to-eligible-lanes",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.selectedTopicIds": "[]",
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studyActivityTypes.v1": JSON.stringify(["problem", "mcq", "unit-conversion"]),
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+    },
+    seed: 32020
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
+    const start = page.locator("#view-study .study-launcher-start");
+    assert.equal(await start.isEnabled(), true,
+      "the eligible unit-conversion lane should remain launchable when Problem and MCQ scopes are unavailable");
+    const warning = await page.locator("#view-study .study-launcher-session-controls .study-launcher-requirement").last().textContent();
+    assert.match(warning || "", /will be omitted from this session/);
+    await start.click();
+    await page.locator("#view-study .unit-conversion-answer-input").waitFor({ state: "visible", timeout: 60000 });
+    const before = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        queue: (session?.queue || []).map(item => item.type),
+        cursor: session?.cursor,
+        quota: session?.plan?.questionQuota,
+        selectedActivityTypes: session?.plan?.selectedActivityTypes,
+        eligibleActivityTypes: session?.plan?.eligibleActivityTypes,
+        scope: session?.plan?.scope,
+        selected: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]")
+      };
+    });
+    assert.deepEqual(before.queue, ["unit-conversion", "unit-conversion"]);
+    assert.equal(before.cursor, 0);
+    assert.equal(before.quota, 2);
+    assert.deepEqual(before.selectedActivityTypes, ["problem", "mcq", "unit-conversion"]);
+    assert.deepEqual(before.eligibleActivityTypes, ["unit-conversion"]);
+    assert.deepEqual(before.scope.topicIds, []);
+    assert.deepEqual(before.scope.mcqBankIds, []);
+    assert.deepEqual(before.selected, ["problem", "mcq", "unit-conversion"]);
+
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await page.locator("#view-study .unit-conversion-answer-input").waitFor({ state: "visible", timeout: 60000 });
+    const afterSkip = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return { cursor: session?.cursor, queueLength: session?.queue?.length, current: session?.queue?.[session?.cursor]?.type };
+    });
+    assert.deepEqual(afterSkip, { cursor: 1, queueLength: 2, current: "unit-conversion" });
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const ended = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return { status: session?.status, cursor: session?.cursor, outcomes: session?.outcomes?.length };
+    });
+    assert.deepEqual(ended, { status: "ended", cursor: 2, outcomes: 2 });
+    return { before, afterSkip, ended };
+  });
+}
+
+async function runEarlyEndJourney() {
+  return withBrowserCase({
+    name: "journey-early-end-preserves-unpresented-quota",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 3, testTimerSeconds: 0 })
+    },
+    seed: 32019
+  }, async ({ page }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const before = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        status: session?.status,
+        cursor: session?.cursor,
+        quota: session?.plan?.questionQuota,
+        queueLength: session?.queue?.length,
+        presented: session?.presentedActivityId,
+        current: session?.queue?.[session?.cursor]?.activityId,
+        outcomes: session?.outcomes?.length,
+        problemSnapshotKeys: Object.keys(localStorage).filter(key => key.startsWith("bsme.studyProblemSession:")).sort()
+      };
+    });
+    assert.ok(before.problemSnapshotKeys.length > 0, "the active generated problem must have a durable snapshot");
+    assert.equal(before.status, "active");
+    assert.equal(before.cursor, 0);
+    assert.equal(before.quota, 3);
+    assert.equal(before.queueLength, 3);
+    assert.equal(before.presented, before.current);
+    assert.equal(before.outcomes, 0);
+
+    await page.getByRole("button", { name: "End session", exact: true }).click();
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const ended = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        status: session?.status,
+        reason: session?.endReason,
+        cursor: session?.cursor,
+        queueLength: session?.queue?.length,
+        presented: session?.presentedActivityId,
+        outcomes: session?.outcomes?.length,
+        problemSnapshotKeys: Object.keys(localStorage).filter(key => key.startsWith("bsme.studyProblemSession:")).sort(),
+        summary: document.querySelector("#view-study.study-summary p")?.textContent || ""
+      };
+    });
+    assert.equal(ended.status, "ended");
+    assert.equal(ended.reason, "finished-early");
+    assert.equal(ended.cursor, 0);
+    assert.equal(ended.queueLength, 3);
+    assert.equal(ended.presented, before.presented);
+    assert.equal(ended.outcomes, 0);
+    assert.deepEqual(ended.problemSnapshotKeys, before.problemSnapshotKeys,
+      "early end must preserve the exposed problem's partial work");
+    assert.match(ended.summary, /1 of 3 presented/);
+
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const restored = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return {
+        reason: session?.endReason,
+        cursor: session?.cursor,
+        outcomes: session?.outcomes?.length,
+        problemSnapshotKeys: Object.keys(localStorage).filter(key => key.startsWith("bsme.studyProblemSession:")).sort()
+      };
+    });
+    assert.deepEqual(restored, {
+      reason: "finished-early", cursor: 0, outcomes: 0,
+      problemSnapshotKeys: before.problemSnapshotKeys
+    });
+
+    await page.getByRole("button", { name: "Back to study activities", exact: true }).click();
+    await page.locator("#view-study .study-launcher-start").click();
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const nextSessionKeys = await page.evaluate(() =>
+      Object.keys(localStorage).filter(key => key.startsWith("bsme.studyProblemSession:")).sort()
+    );
+    assert.equal(nextSessionKeys.length, 1);
+    assert.equal(nextSessionKeys.some(key => before.problemSnapshotKeys.includes(key)), false,
+      "starting a new session must retire archived partial snapshots from the prior session");
+    return { before, ended, restored, nextSessionKeys };
+  });
+}
+
+async function runProblemJourney() {
+  return withBrowserCase({
+    name: "journey-generated-problem-desktop",
+    viewport: { width: 1365, height: 900 },
+    storageSeed,
+    seed: 32011
+  }, async ({ page }) => {
+    await page.evaluate(() => localStorage.setItem("bsme.studySessionSettings.v1", JSON.stringify({ questionCount: 1, testTimerSeconds: 0 })));
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const title = (await page.locator("#p-title").innerText()).trim();
+    assert.ok(title.length > 0, "a generated problem title must be visible");
+
+    const answer = page.locator("#p-solution-flow .step-ans-input").first();
+    await answer.waitFor({ state: "visible", timeout: 30000 });
+    await answer.fill("1e100");
+    await answer.press("Enter");
+    await page.waitForFunction(() => {
+      const input = document.querySelector("#p-solution-flow .step-ans-input");
+      return input?.classList.contains("state-wrong") ||
+        input?.classList.contains("state-partial");
+    }, null, { timeout: 30000 });
+    const feedbackState = await answer.evaluate(input => ({
+      wrong: input.classList.contains("state-wrong"),
+      partial: input.classList.contains("state-partial"),
+      value: input.value
+    }));
+    assert.equal(feedbackState.value, "1e100");
+    assert.ok(feedbackState.wrong || feedbackState.partial, "an invalid numerical answer must receive visible assessment");
+
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const summary = (await page.locator("#view-study.study-summary").innerText()).trim();
+    assert.match(summary, /Study session complete/);
+    assert.match(summary, /1 skipped/);
+    return { title, feedbackState, progression: "skipped activity and reached summary" };
+  });
+}
+
+
+const shaftVariableNames = {
+  a: "Load Distance from Bearing A",
+  F: "Resultant Transverse Load",
+  I: "Moment of Inertia",
+  theta_A: "Slope at Bearing A"
+};
+
+function targetVariableFromInput(input, names) {
+  const label = input.getAttribute("aria-label") || "";
+  const displayName = label.replace(/^Answer for\s+/i, "").trim();
+  return Object.entries(names)
+    .find(([, name]) => displayName.toLocaleLowerCase().startsWith(name.toLocaleLowerCase()))?.[0] || null;
+}
+
+async function readDisplayedQuantity(page, variable) {
+  const locator = page.locator(`#p-statement .interactive-var[data-var="${variable}"]`);
+  const result = await locator.evaluate((element, variable) => {
+    const token = element.closest(".math-token");
+    const text = token?.textContent || "";
+    const match = text.match(/=\s*([+-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)\s*(.*)$/i);
+    const unit = token?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.textContent || "";
+    return match ? { value: Number(match[1].replaceAll(",", "")), unit: unit || match[2] } : null;
+  }, variable);
+  assert.ok(result && Number.isFinite(result.value) && result.unit,
+    `Visible problem statement must expose a parseable given for ${variable}; diagnostic=${JSON.stringify(result)}`);
+  return result;
+}
+
+function lengthToMillimetres(quantity) {
+  const unit = quantity.unit.replace(/\s/g, "").toLowerCase();
+  const factors = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8, ftm: 1828.8, yd: 914.4, mi: 1609344, nmi: 1852000, ftus: 304.8006096012192 };
+  assert.ok(Object.hasOwn(factors, unit), `Independent oracle does not support displayed length unit [${quantity.unit}]`);
+  return quantity.value * factors[unit];
+}
+
+function forceToNewtons(quantity) {
+  const unit = quantity.unit.replace(/\s/g, "").replaceAll("·", "*").replaceAll("⋅", "*").replaceAll("²", "2").toLowerCase();
+  if (unit === "n") return quantity.value;
+  if (unit === "kn") return quantity.value * 1000;
+  if (unit === "lbf" || unit === "lb_f") return quantity.value * 4.4482216152605;
+  if (unit === "kgf" || unit === "kg_f") return quantity.value * 9.80665;
+  if (unit.includes("kg") && unit.includes("m") && unit.includes("s2")) return quantity.value;
+  assert.fail(`Independent oracle does not support displayed force unit [${quantity.unit}]`);
+}
+
+function modulusToMPa(quantity) {
+  const unit = quantity.unit.replace(/\s/g, "").replaceAll("²", "2").replaceAll("_", "").toLowerCase();
+  if (unit === "mpa") return quantity.value;
+  if (unit === "gpa") return quantity.value * 1000;
+  if (unit === "pa") return quantity.value / 1e6;
+  if (unit === "ksi" || (unit.includes("klbf") && unit.includes("in2")) || unit.includes("klbfin2")) {
+    return quantity.value * 6.894757293168;
+  }
+  assert.fail(`Independent oracle does not support displayed modulus unit [${quantity.unit}]`);
+}
+
+async function shaftRigidityOracleFromVisibleGivens(page) {
+  // Read only the learner-visible givens, normalize them with independent
+  // conversion constants, then apply textbook mechanics equations here.
+  const [E_display, Fv_display, Fh_display, L_display, b_display, d_display] = await Promise.all([
+    readDisplayedQuantity(page, "E"),
+    readDisplayedQuantity(page, "F_v"),
+    readDisplayedQuantity(page, "F_h"),
+    readDisplayedQuantity(page, "L"),
+    readDisplayedQuantity(page, "b"),
+    readDisplayedQuantity(page, "d")
+  ]);
+  const E = modulusToMPa(E_display);
+  const F_v = forceToNewtons(Fv_display);
+  const F_h = forceToNewtons(Fh_display);
+  const L = lengthToMillimetres(L_display);
+  const b = lengthToMillimetres(b_display);
+  const d = lengthToMillimetres(d_display);
+  const a = L - b;
+  const F = Math.hypot(F_v, F_h);
+  const I = Math.PI * d ** 4 / 64;
+  const theta_A = F * a * b * (L + b) / (6 * E * I * L);
+  assert.ok([a, F, I, theta_A].every(value => Number.isFinite(value) && value > 0),
+    "Independent beam/shaft oracle must produce physically admissible positive values");
+  return { a, F, I, theta_A, L_display };
+}
+
+async function runCorrectProblemGradingJourney() {
+  return withBrowserCase({
+    name: "journey-generated-problem-correct-answer-independent-oracle",
+    viewport: { width: 1365, height: 900 },
+    storageSeed,
+    seed: 32019
+  }, async ({ page }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const answer = page.locator("#p-solution-flow .step-ans-input").first();
+    await answer.waitFor({ state: "visible", timeout: 30000 });
+    const target = await answer.evaluate(targetVariableFromInput, shaftVariableNames);
+    assert.ok(target, 'the visible target must map to the independent shaft oracle');
+    const oracle = await shaftRigidityOracleFromVisibleGivens(page);
+    const expected = oracle[target];
+    assert.ok(Number.isFinite(expected), `Independent oracle must resolve ${target}`);
+    await answer.fill(String(expected));
+    await answer.press("Enter");
+    await page.waitForFunction(() =>
+      document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-correct")
+    , null, { timeout: 30000 });
+    assert.equal(await answer.isDisabled(), true,
+      "a correct numerical answer must visibly commit the step");
+    assert.equal(await answer.evaluate(input => input.classList.contains("state-correct")), true);
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const restored = page.locator("#p-solution-flow .step-ans-input").first();
+    await restored.waitFor({ state: "visible", timeout: 60000 });
+    assert.equal(await restored.evaluate(input => input.classList.contains("state-correct")), true,
+      "the committed correct step must restore visibly after refresh");
+    assert.equal(await restored.isDisabled(), true);
+    return { target, independentlyCalculatedAnswer: expected, visibleGivens: oracle.L_display, restoredCorrectState: true };
+  });
+}
+
+async function runPartialProblemGradingJourney() {
+  return withBrowserCase({
+    name: "journey-generated-problem-partial-credit-wrong-variable",
+    viewport: { width: 390, height: 844 },
+    mobile: true,
+    storageSeed,
+    seed: 32019
+  }, async ({ page }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const answer = page.locator("#p-solution-flow .step-ans-input").first();
+    await answer.waitFor({ state: "visible", timeout: 30000 });
+    const target = await answer.evaluate(targetVariableFromInput, shaftVariableNames);
+    assert.ok(target, "the visible target must map to the independent shaft oracle");
+    const alternateGiven = await readDisplayedQuantity(page, "L");
+    const alternateText = `L=${alternateGiven.value} ${alternateGiven.unit}`;
+    await answer.fill(alternateText);
+    await answer.press("Enter");
+    await page.waitForFunction(() =>
+      document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-partial")
+    , null, { timeout: 30000 });
+    const feedbackId = await answer.getAttribute("aria-describedby");
+    assert.ok(feedbackId, "partial grading must associate its diagnostic with the answer input");
+    const feedbackState = await page.evaluate(id => {
+      const node = document.getElementById(id);
+      if (!node) return null;
+      const style = getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      return {
+        text: node.textContent.trim(),
+        visible: style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0
+      };
+    }, feedbackId);
+    assert.ok(feedbackState, "the accessible partial-credit diagnostic must exist in the live DOM");
+    assert.equal(feedbackState.visible, true, "partial-credit feedback must be visible to the learner");
+    const feedback = feedbackState.text;
+    assert.match(feedback, /Partial credit:/,
+      "a physically correct value assigned to a connected but different variable must receive partial credit");
+    assert.match(feedback, /given in this problem/i,
+      "partial-credit diagnostics must classify the alternate quantity as a given");
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const restored = page.locator("#p-solution-flow .step-ans-input").first();
+    await restored.waitFor({ state: "visible", timeout: 60000 });
+    assert.equal(await restored.evaluate(input => input.classList.contains("state-partial")), true,
+      "partial-answer status must restore visibly after refresh");
+    assert.equal(await restored.inputValue(), alternateText);
+    const restoredFeedbackId = await restored.getAttribute("aria-describedby");
+    assert.equal(restoredFeedbackId, feedbackId, "refresh must preserve the answer's diagnostic association");
+    const restoredFeedbackState = await page.evaluate(id => {
+      const node = document.getElementById(id);
+      if (!node) return null;
+      const style = getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      return {
+        text: node.textContent.trim(),
+        visible: style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0
+      };
+    }, restoredFeedbackId);
+    assert.ok(restoredFeedbackState, "the restored partial-credit diagnostic must exist in the live DOM");
+    assert.equal(restoredFeedbackState.visible, true, "restored partial-credit feedback must remain visible");
+    const restoredFeedback = restoredFeedbackState.text;
+    assert.equal(restoredFeedback, feedback,
+      "the learner's partial-credit diagnostic must survive refresh");
+    return { target, alternateGiven, feedback, restoredPartialState: true };
+  });
+}
+
+async function runUntouchedSkipJourney() {
+  return withBrowserCase({
+    name: "journey-generated-problem-untouched-skip",
+    viewport: { width: 320, height: 740 },
+    mobile: true,
+    storageSeed,
+    seed: 32021
+  }, async ({ page }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const answer = page.locator("#p-solution-flow .step-ans-input").first();
+    await answer.waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await answer.inputValue(), "", "the untouched-skip scenario must not submit or prefill an answer");
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const summary = (await page.locator("#view-study.study-summary").innerText()).trim();
+    assert.match(summary, /Study session complete/);
+    assert.match(summary, /1 skipped/);
+    assert.doesNotMatch(summary, /1 correct|1 incorrect|1 partial/i,
+      "an untouched skip must not be recorded as a learner answer");
+    return { untouchedAnswer: "", summary };
+  });
+}
+
+async function runEquationJourney({ name, viewport, mobile = false, seed }) {
+  return withBrowserCase({
+    name,
+    viewport,
+    mobile,
+    storageSeed,
+    seed
+  }, async ({ page }) => {
+    await chooseActivity(page, "equation-selection");
+    const choices = page.locator("#view-study .equation-selection-choice");
+    await choices.first().waitFor({ state: "visible", timeout: 60000 });
+    const givenLabels = await page.locator(
+      "#view-study .equation-selection-scope .equation-selection-variables"
+    ).first().locator(".equation-selection-variable").evaluateAll(nodes =>
+      nodes.map(node => (node.getAttribute("title") || node.textContent || "").trim())
+    );
+    const choiceCount = await choices.count();
+    let knownOutputIndex = -1;
+    for (let index = 0; index < choiceCount; index++) {
+      const label = (await choices.nth(index).innerText()).trim();
+      if (givenLabels.includes(label)) {
+        knownOutputIndex = index;
+        break;
+      }
+    }
+    assert.notEqual(knownOutputIndex, -1, "the visible equation inventory must include a proposal to solve for an already-given quantity");
+    await choices.nth(knownOutputIndex).click();
+    const rejectedFeedback = (await page.locator("#view-study .equation-selection-feedback").innerText()).trim();
+    assert.match(rejectedFeedback, /already among the known quantities/i, "an invalid known-output proposal must be visibly rejected");
+    const rejectedChoiceLabel = (await choices.nth(knownOutputIndex).innerText()).trim();
+    const otherChoiceLabels = await choices.evaluateAll((nodes, rejected) =>
+      nodes.map(node => node.innerText.trim()).filter(label => label && label !== rejected),
+    rejectedChoiceLabel);
+    for (const label of otherChoiceLabels) {
+      assert.equal(rejectedFeedback.toLocaleLowerCase().includes(label.toLocaleLowerCase()), false,
+        "rejection feedback must not disclose an uncommitted alternative equation/output");
+    }
+
+    let acceptedIndex = -1;
+    for (let index = 0; index < choiceCount; index++) {
+      if (index === knownOutputIndex || await choices.nth(index).isDisabled()) continue;
+      await choices.nth(index).focus();
+      await choices.nth(index).press("Enter");
+      const progress = (await page.locator("#view-study .equation-selection-progress").innerText()).trim();
+      if (/^1 equation step selected/.test(progress)) {
+        acceptedIndex = index;
+        break;
+      }
+    }
+    assert.notEqual(acceptedIndex, -1, "a valid equation/output proposal must be accepted through a real browser click");
+    const acceptedFeedback = (await page.locator("#view-study .equation-selection-feedback").innerText()).trim();
+    assert.match(acceptedFeedback, /Good reasoning|Correct\./);
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-study .equation-selection-step").first()
+      .waitFor({ state: "visible", timeout: 60000 });
+    assert.equal(await page.locator("#view-study .equation-selection-step").count(), 1,
+      "the accepted equation prefix must restore visibly after refresh");
+    return { rejectedFeedback, acceptedFeedback, restoredSteps: 1, viewport };
+  });
+}
+
+async function runUnitConversionJourney({ name, viewport, mobile = false, seed }) {
+  return withBrowserCase({
+    name,
+    viewport,
+    mobile,
+    seed,
+    storageSeed
+  }, async ({ page }) => {
+    await chooseActivity(page, "unit-conversion");
+    const answer = page.locator("#view-study .unit-conversion-answer-input");
+    await answer.waitFor({ state: "visible", timeout: 60000 });
+    const prompt = (await page.locator("#view-study .unit-conversion-prompt").innerText()).trim();
+    assert.ok(prompt.length > 0, "the source quantity and requested target unit must be visible");
+    await answer.fill("1e100");
+    await page.locator("#view-study .unit-conversion-check").click();
+    await page.waitForFunction(() =>
+      document.querySelector("#view-study .unit-conversion-feedback")?.textContent.includes("Not quite")
+    );
+    const feedback = (await page.locator("#view-study .unit-conversion-feedback").innerText()).trim();
+    assert.match(feedback, /Not quite/);
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-study .unit-conversion-answer-input")
+      .waitFor({ state: "visible", timeout: 60000 });
+    assert.equal(await page.locator("#view-study .unit-conversion-answer-input").inputValue(), "1e100",
+      "the learner's entered answer must restore after refresh");
+    const restoredPrompt = (await page.locator("#view-study .unit-conversion-prompt").innerText()).trim();
+    const restoredAttemptState = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return session?.currentActivityState?.unitConversion || null;
+    });
+    assert.ok(restoredPrompt.length > 0, "the conversion task must remain visible after refresh");
+    assert.equal(restoredAttemptState?.attemptCount, 1,
+      "the submitted-attempt count must survive refresh");
+    assert.equal(restoredAttemptState?.attempts?.length, 1,
+      "the unit-conversion evidence event must survive refresh");
+    return { prompt, feedback, restoredAnswer: "1e100", restoredAttemptCount: restoredAttemptState.attemptCount, viewport };
+  });
+}
+
+async function runMcqJourney({ name, viewport, mobile = false, seed }) {
+  const mcqStorageSeed = {
+    ...storageSeed,
+    "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+  };
+  return withBrowserCase({
+    name,
+    viewport,
+    mobile,
+    storageSeed: mcqStorageSeed,
+    seed
+  }, async ({ page }) => {
+    await chooseActivity(page, "mcq");
+    const options = page.locator("#mcq-stage .mcq-option-btn");
+    await options.first().waitFor({ state: "visible", timeout: 60000 });
+    const question = (await page.locator("#mcq-stage .mcq-question-text").innerText()).trim();
+    assert.ok(question.length > 0, "the MCQ prompt must be visible");
+    await options.first().focus();
+    await options.first().press("Enter");
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll("#mcq-stage .mcq-option-btn")]
+        .some(button => button.classList.contains("correct") || button.classList.contains("wrong"))
+    );
+    const selectedKey = async () => {
+      const wrong = page.locator("#mcq-stage .mcq-option-btn.wrong").first();
+      const correct = page.locator("#mcq-stage .mcq-option-btn.correct").first();
+      const selected = await wrong.count() ? wrong : correct;
+      return (await selected.locator(".mcq-option-key").innerText()).trim();
+    };
+    const selectedBefore = await selectedKey();
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#mcq-stage .mcq-option-btn").first()
+      .waitFor({ state: "visible", timeout: 60000 });
+    const selectedAfter = await selectedKey();
+    assert.equal(selectedAfter, selectedBefore, "the selected MCQ answer and grading state must restore visibly");
+    await page.locator("#mcq-stage .mcq-nav-row button").last().click();
+    await page.locator("#mcq-stage button").filter({ hasText: "Continue Study" })
+      .waitFor({ state: "visible", timeout: 30000 });
+    await page.locator("#mcq-stage button").filter({ hasText: "Continue Study" }).click();
+    await page.waitForFunction(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return session?.cursor === 1 && session?.status === "active";
+    }, null, { timeout: 30000 });
+    await page.locator("#mcq-stage .mcq-option-btn").first()
+      .waitFor({ state: "visible", timeout: 30000 });
+    const progress = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return { cursor: session?.cursor, quota: session?.plan?.questionQuota };
+    });
+    assert.deepEqual(progress, { cursor: 1, quota: 2 });
+    return { question, selectedAnswer: selectedAfter, progress, viewport };
+  });
+}
+
+
+async function runMcqMasterySelectionJourney() {
+  const bankId = "mcq_pipe_cns_01_psychrometrics";
+  const masterySeed = {
+    "bsme.selectedTopicIds": JSON.stringify([topicId]),
+    "bsme.selectedMcqIds": JSON.stringify([bankId]),
+    "me_mcq_mastery": JSON.stringify({
+      [`${bankId}::1`]: { attempts: [true], seen: 1 }
+    })
+  };
+  return withBrowserCase({
+    name: "journey-mcq-mastery-selection-persistence",
+    viewport: { width: 1365, height: 900 },
+    storageSeed: masterySeed,
+    seed: 32018
+  }, async ({ page }) => {
+    const hamburger = page.locator("#btn-hamburger");
+    if (await hamburger.getAttribute("aria-expanded") !== "true") await hamburger.click();
+    const drawer = page.locator("#sidebar-drawer");
+    await page.waitForFunction(() =>
+      document.querySelector("#sidebar-drawer")?.getAttribute("aria-hidden") === "false"
+    );
+    const subject = drawer.locator('.topic-mastery-node[data-node-id="subject:PIPE-CNS"]');
+    await subject.scrollIntoViewIfNeeded();
+    if (await subject.getAttribute("aria-expanded") !== "true") {
+      await subject.locator(".topic-mastery-disclosure").click();
+    }
+    const category = drawer.locator(".topic-mastery-category")
+      .filter({ hasText: "PIPE-CNS-01" }).first();
+    await category.scrollIntoViewIfNeeded();
+    if (await category.getAttribute("aria-expanded") !== "true") {
+      await category.locator(".topic-mastery-disclosure").click();
+    }
+    const bank = page.locator(`.topic-mastery-mcq-set[data-mcq-id="${bankId}"]`);
+    await bank.waitFor({ state: "visible", timeout: 30000 });
+    const mastery = (await bank.locator(".topic-mastery-percentage").innerText()).trim();
+    assert.match(mastery, /^\d+% · 1\/32$/,
+      "the PIPE-CNS bank leaf must visibly show its own question-level mastery projection");
+    assert.ok(Number.parseInt(mastery, 10) > 50,
+      "one correct attempt must raise the bank's posterior above its neutral prior");
+    const progressWidth = await bank.locator(".topic-mastery-bar-fill").evaluate(node => node.style.width);
+    assert.ok(Number.parseFloat(progressWidth) > 50,
+      "the MCQ bank progress bar must reflect its independent evidence");
+
+    const checkbox = bank.locator(".topic-mastery-checkbox");
+    assert.equal(await checkbox.isChecked(), true, "the seeded bank selection must be visible as selected");
+    await checkbox.uncheck();
+    await page.waitForFunction(id =>
+      !JSON.parse(localStorage.getItem("bsme.selectedMcqIds") || "[]").includes(id),
+    bankId);
+    await checkbox.check();
+    await page.waitForFunction(id =>
+      JSON.parse(localStorage.getItem("bsme.selectedMcqIds") || "[]").includes(id),
+    bankId);
+    const selectedTopics = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]")
+    );
+    assert.deepEqual(selectedTopics, [topicId],
+      "changing MCQ bank selection must not mutate generated-problem topic selection");
+
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    const reopenedDrawer = page.locator("#sidebar-drawer");
+    const reopenedSubject = reopenedDrawer.locator('.topic-mastery-node[data-node-id="subject:PIPE-CNS"]');
+    if (await reopenedSubject.getAttribute("aria-expanded") !== "true") {
+      await reopenedSubject.locator(".topic-mastery-disclosure").click();
+    }
+    const reopenedCategory = reopenedDrawer.locator(".topic-mastery-category")
+      .filter({ hasText: "PIPE-CNS-01" }).first();
+    if (await reopenedCategory.getAttribute("aria-expanded") !== "true") {
+      await reopenedCategory.locator(".topic-mastery-disclosure").click();
+    }
+    const reopened = page.locator(`.topic-mastery-mcq-set[data-mcq-id="${bankId}"]`);
+    await reopened.waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await reopened.locator(".topic-mastery-checkbox").isChecked(), true,
+      "the MCQ bank selection must restore after refresh");
+    assert.equal((await reopened.locator(".topic-mastery-percentage").innerText()).trim(), mastery,
+      "the MCQ bank's own mastery projection must restore after refresh");
+    const finalTopics = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]")
+    );
+    assert.deepEqual(finalTopics, [topicId],
+      "MCQ persistence must remain isolated from formula-topic selection");
+    return { bankId, mastery, selectedAfterReload: true, topicSelectionIsolated: true };
+  });
+}
+
+const results = [];
+results.push(await runCorrectProblemGradingJourney());
+results.push(await runPartialProblemGradingJourney());
+results.push(await runProductionStudyDispatcherJourney());
+results.push(await runProductionMcqDispatcherJourney());
+results.push(await runSubmittedMcqTimeoutJourney());
+results.push(await runUnansweredMcqTimeoutJourney());
+results.push(await runMixedScopeFallbackJourney());
+results.push(await runUntouchedSkipJourney());
+results.push(await runEarlyEndJourney());
+results.push(await runProblemJourney());
+results.push(await runEquationJourney({
+  name: "journey-equation-identification-desktop",
+  viewport: { width: 1365, height: 900 },
+  seed: 32012
+}));
+results.push(await runEquationJourney({
+  name: "journey-equation-identification-mobile",
+  viewport: { width: 390, height: 844 },
+  mobile: true,
+  seed: 32013
+}));
+results.push(await runUnitConversionJourney({
+  name: "journey-unit-conversion-desktop",
+  viewport: { width: 1365, height: 900 },
+  seed: 32014
+}));
+results.push(await runUnitConversionJourney({
+  name: "journey-unit-conversion-narrow-mobile",
+  viewport: { width: 320, height: 740 },
+  mobile: true,
+  seed: 32015
+}));
+results.push(await runMcqJourney({
+  name: "journey-mcq-desktop",
+  viewport: { width: 1365, height: 900 },
+  seed: 32016
+}));
+results.push(await runMcqJourney({
+  name: "journey-mcq-mobile",
+  viewport: { width: 390, height: 844 },
+  mobile: true,
+  seed: 32017
+}));
+results.push(await runMcqMasterySelectionJourney());
+
+console.log(JSON.stringify({ check: "real-learner-journeys", cases: results.length, results }));

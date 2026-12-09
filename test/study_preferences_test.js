@@ -8,6 +8,11 @@ import {
   STUDY_LAUNCH_MODE_STORAGE_KEY,
   STUDY_MCQ_SETTINGS_STORAGE_KEY,
   DEFAULT_STUDY_MCQ_SETTINGS,
+  STUDY_SESSION_SETTINGS_STORAGE_KEY,
+  DEFAULT_STUDY_SESSION_SETTINGS,
+  loadStudySessionSettings,
+  saveStudySessionSettings,
+  normalizeStudySessionSettings,
   loadStudyActivityTypes,
   saveStudyActivityTypes,
   loadAppMode,
@@ -102,18 +107,17 @@ test("Study MCQ count and mode-specific timers round-trip with safe bounds", () 
   assert.deepEqual(loadStudyMcqSettings(storage), DEFAULT_STUDY_MCQ_SETTINGS);
   const configured = {
     questionCount: 42,
-    studyTimerSeconds: 95,
     testTimerSeconds: 3725
   };
   assert.equal(saveStudyMcqSettings(configured, storage).success, true);
   assert.deepEqual(JSON.parse(storage.getItem(STUDY_MCQ_SETTINGS_STORAGE_KEY)), configured);
   assert.deepEqual(loadStudyMcqSettings(storage), configured);
   assert.deepEqual(normalizeStudyMcqSettings({
-    questionCount: 50000, studyTimerSeconds: 99999, testTimerSeconds: 999999
+    questionCount: 50000, testTimerSeconds: 999999
   }), {
-    questionCount: 10000, studyTimerSeconds: 5999, testTimerSeconds: 359999
+    questionCount: 10000, testTimerSeconds: 359999
   });
-  assert.equal(normalizeStudyMcqSettings({ questionCount: 0, studyTimerSeconds: 0, testTimerSeconds: 0 }), null);
+  assert.equal(normalizeStudyMcqSettings({ questionCount: 0, testTimerSeconds: 0 }), null);
   storage.setItem(STUDY_MCQ_SETTINGS_STORAGE_KEY, "{broken");
   assert.deepEqual(loadStudyMcqSettings(storage), DEFAULT_STUDY_MCQ_SETTINGS);
 });
@@ -128,4 +132,60 @@ test("Study launcher preferences fail safely when browser storage is unavailable
   assert.equal(saveStudyLaunchMode("test", failingStorage).success, false);
   assert.equal(saveStudyMcqSettings(DEFAULT_STUDY_MCQ_SETTINGS, failingStorage).success, false);
   assert.equal(saveStudyMcqSettings(DEFAULT_STUDY_MCQ_SETTINGS, null).reason, "storage_unavailable");
+});
+
+
+
+test("session question count and Test-only timer migrate non-destructively from legacy MCQ preferences", () => {
+  const storage = createStorage({
+    [STUDY_MCQ_SETTINGS_STORAGE_KEY]: JSON.stringify({
+      questionCount: 42, studyTimerSeconds: 95, testTimerSeconds: 3725
+    })
+  });
+  assert.deepEqual(loadStudySessionSettings(storage), {
+    questionCount: 42, testTimerSeconds: 3725
+  });
+  assert.deepEqual(JSON.parse(storage.getItem(STUDY_SESSION_SETTINGS_STORAGE_KEY)), {
+    questionCount: 42, testTimerSeconds: 3725
+  });
+  assert.ok(storage.getItem(STUDY_MCQ_SETTINGS_STORAGE_KEY), "legacy preference remains available to older standalone MCQ state");
+});
+
+test("readable legacy session settings survive a failed migration write", () => {
+  const storage = {
+    getItem(key) {
+      return key === STUDY_MCQ_SETTINGS_STORAGE_KEY
+        ? JSON.stringify({ questionCount: 17, studyTimerSeconds: 60, testTimerSeconds: 900 })
+        : null;
+    },
+    setItem() { throw new Error("storage is read-only"); }
+  };
+  assert.deepEqual(loadStudySessionSettings(storage), {
+    questionCount: 17,
+    testTimerSeconds: 900
+  });
+});
+
+test("session settings validate bounds, recover corruption, and preserve safe defaults", () => {
+  const storage = createStorage();
+  assert.deepEqual(loadStudySessionSettings(storage), DEFAULT_STUDY_SESSION_SETTINGS);
+  assert.equal(saveStudySessionSettings({ questionCount: 10001, testTimerSeconds: 0 }, storage).success, true);
+  assert.deepEqual(loadStudySessionSettings(storage), { questionCount: 10000, testTimerSeconds: 0 });
+  assert.deepEqual(normalizeStudySessionSettings({ questionCount: 0, testTimerSeconds: 0 }), null);
+  assert.deepEqual(normalizeStudySessionSettings({ questionCount: 5, testTimerSeconds: -1 }), null);
+  assert.deepEqual(normalizeStudySessionSettings({ questionCount: 5, testTimerSeconds: 999999 }), {
+    questionCount: 5, testTimerSeconds: 359999
+  });
+  storage.setItem(STUDY_SESSION_SETTINGS_STORAGE_KEY, "{broken");
+  assert.deepEqual(loadStudySessionSettings(storage), DEFAULT_STUDY_SESSION_SETTINGS);
+});
+
+test("session settings fail safely when storage is unavailable", () => {
+  const failingStorage = {
+    getItem() { throw new Error("storage unavailable"); },
+    setItem() { throw new Error("quota exceeded"); }
+  };
+  assert.deepEqual(loadStudySessionSettings(failingStorage), DEFAULT_STUDY_SESSION_SETTINGS);
+  assert.equal(saveStudySessionSettings(DEFAULT_STUDY_SESSION_SETTINGS, failingStorage).success, false);
+  assert.equal(saveStudySessionSettings(DEFAULT_STUDY_SESSION_SETTINGS, null).reason, "storage_unavailable");
 });

@@ -6,6 +6,7 @@
  */
 
 export const STUDY_SESSION_VERSION = 1;
+export const STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT = 3;
 export const STUDY_SESSION_STORAGE_KEY = "bsme.studySession.v1";
 
 export const STUDY_ACTIVITY_TYPES = Object.freeze([
@@ -38,6 +39,12 @@ function isIdList(value) {
     value.every(id => typeof id === "string" && id.trim().length > 0);
 }
 
+function isActivityTypeList(value) {
+  return Array.isArray(value) && value.length > 0 &&
+    value.every(type => STUDY_ACTIVITY_TYPES.includes(type)) &&
+    new Set(value).size === value.length;
+}
+
 function hashSeed(value) {
   let hash = 2166136261;
   for (const char of String(value)) {
@@ -56,6 +63,10 @@ function createRandom(seed) {
     value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
     return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+export function createStudySeededRandom(seed) {
+  return createRandom(seed);
 }
 
 function deepFreeze(value) {
@@ -77,8 +88,28 @@ function normalizeRecipe(recipe) {
     if (entry.bundle && !["problem", "equation-selection"].includes(entry.type)) {
       throw new TypeError("Only problem and equation-selection activities can share a scenario bundle.");
     }
+    const topicId = typeof entry.topicId === "string" && entry.topicId.trim()
+      ? entry.topicId.trim()
+      : null;
+    const bankId = typeof entry.bankId === "string" && entry.bankId.trim()
+      ? entry.bankId.trim()
+      : null;
+    if (entry.topicId !== undefined && entry.topicId !== null && !topicId) {
+      throw new TypeError("Recipe topicId must be a non-empty string when supplied.");
+    }
+    if (entry.bankId !== undefined && entry.bankId !== null && !bankId) {
+      throw new TypeError("Recipe bankId must be a non-empty string when supplied.");
+    }
+    if (topicId && !["problem", "equation-selection"].includes(entry.type)) {
+      throw new TypeError("Only problem and equation-selection activities may pin a topicId.");
+    }
+    if (bankId && entry.type !== "mcq") {
+      throw new TypeError("Only MCQ activities may pin a bankId.");
+    }
     return {
       type: entry.type,
+      ...(topicId ? { topicId } : {}),
+      ...(bankId ? { bankId } : {}),
       blockSize: entry.type === "mcq"
         ? Math.max(1, Math.trunc(Number(entry.blockSize) || 5))
         : null,
@@ -119,6 +150,11 @@ function isNormalizedRecipe(recipe) {
 
   for (const [index, entry] of recipe.entries()) {
     if (!entry || !STUDY_ACTIVITY_TYPES.includes(entry.type)) return false;
+    if (entry.topicId !== undefined &&
+        (typeof entry.topicId !== "string" || !entry.topicId.trim() ||
+          !["problem", "equation-selection"].includes(entry.type))) return false;
+    if (entry.bankId !== undefined &&
+        (typeof entry.bankId !== "string" || !entry.bankId.trim() || entry.type !== "mcq")) return false;
     if (entry.type === "mcq") {
       if (!Number.isSafeInteger(entry.blockSize) || entry.blockSize < 1 || entry.bundle !== null) return false;
     } else if (entry.blockSize !== null) {
@@ -149,6 +185,12 @@ export function createStudyPlan({
   mcqBankIds = [],
   recipe = "balanced-mix",
   rounds = 1,
+  questionQuota = null,
+  selectedActivityTypes = null,
+  eligibleActivityTypes = null,
+  mcqQuestions = [],
+  testTimeLimitSeconds = 0,
+  launchMode = "study",
   strategy = "fixed",
   seed = sessionId,
   minimumEquationSteps = 2,
@@ -163,6 +205,29 @@ export function createStudyPlan({
   if (!Number.isSafeInteger(rounds) || rounds < 1) {
     throw new RangeError("Study rounds must be a positive integer.");
   }
+  if (questionQuota !== null && (!Number.isSafeInteger(questionQuota) || questionQuota < 1 || questionQuota > 10000)) {
+    throw new RangeError("Study question quota must be an integer from 1 through 10000.");
+  }
+  if (!Array.isArray(mcqQuestions) || mcqQuestions.some(ref =>
+    !ref || typeof ref.bankId !== "string" || !ref.bankId.trim() ||
+    typeof ref.questionId !== "string" || !ref.questionId.trim() ||
+    !mcqBankIds.includes(ref.bankId)
+  )) {
+    throw new TypeError("MCQ question references must use selected bank IDs and non-empty question IDs.");
+  }
+  const mcqQuestionKeys = mcqQuestions.map(ref => ref.bankId + "::" + ref.questionId);
+  if (new Set(mcqQuestionKeys).size !== mcqQuestionKeys.length) {
+    throw new TypeError("MCQ question references must be unique within their bank-scoped identity.");
+  }
+  if (!["study", "test"].includes(launchMode)) {
+    throw new TypeError("Study session launchMode must be study or test.");
+  }
+  if (!Number.isSafeInteger(testTimeLimitSeconds) || testTimeLimitSeconds < 0 || testTimeLimitSeconds > 359999) {
+    throw new RangeError("Test session time limit must be an integer from 0 through 359999 seconds.");
+  }
+  if (launchMode === "study" && testTimeLimitSeconds !== 0) {
+    throw new TypeError("Study sessions cannot have a Test time limit.");
+  }
   if (!["fixed", "adaptive"].includes(strategy)) {
     throw new TypeError("Study strategy must be fixed or adaptive.");
   }
@@ -171,6 +236,21 @@ export function createStudyPlan({
   }
 
   const normalizedRecipe = normalizeRecipe(recipe);
+  const recipeActivityTypes = [...new Set(normalizedRecipe.map(entry => entry.type))];
+  const selectedTypes = selectedActivityTypes === null ? recipeActivityTypes : selectedActivityTypes;
+  const eligibleTypes = eligibleActivityTypes === null ? recipeActivityTypes : eligibleActivityTypes;
+  if (!isActivityTypeList(selectedTypes) || !isActivityTypeList(eligibleTypes) ||
+      eligibleTypes.length !== recipeActivityTypes.length ||
+      eligibleTypes.some((type, index) => type !== recipeActivityTypes[index]) ||
+      eligibleTypes.some(type => !selectedTypes.includes(type))) {
+    throw new TypeError("Study plan selected and eligible activity types must be valid, ordered, and consistent with the recipe.");
+  }
+  if (launchMode === "test" && eligibleTypes.some(type => !["problem", "mcq"].includes(type))) {
+    throw new TypeError("Test sessions may only include Problem Generation and MCQ Review activities.");
+  }
+  if (normalizedRecipe.some(entry => entry.topicId && !topicIds.includes(entry.topicId))) {
+    throw new TypeError("A recipe topicId must belong to the selected topic scope.");
+  }
   if (normalizedRecipe.some(entry => ["problem", "equation-selection"].includes(entry.type)) && topicIds.length === 0) {
     throw new TypeError("Problem and equation-selection activities require at least one selected topic.");
   }
@@ -186,8 +266,19 @@ export function createStudyPlan({
       mcqBankIds: [...new Set(mcqBankIds)]
     },
     recipeId: typeof recipe === "string" ? recipe : "custom",
+    selectedActivityTypes: [...selectedTypes],
+    eligibleActivityTypes: [...eligibleTypes],
     recipe: normalizedRecipe,
-    rounds,
+    rounds: questionQuota === null ? rounds : 1,
+    ...(questionQuota === null ? {} : {
+      questionQuota,
+      realizableQuestionQuota: normalizedRecipe.every(entry => entry.type === "mcq")
+        ? Math.min(questionQuota, mcqQuestions.length)
+        : questionQuota,
+      mcqQuestions: mcqQuestions.map(ref => ({ bankId: ref.bankId, questionId: ref.questionId }))
+    }),
+    testTimeLimitSeconds,
+    launchMode,
     strategy,
     seed: String(seed ?? sessionId),
     generationProfile: { minimumSteps: minimumEquationSteps, disableFading: true },
@@ -219,14 +310,47 @@ function reorderGroups(groups, masteryScores, seed) {
 
 export function validateStudyPlan(plan) {
   const generationProfile = plan?.generationProfile;
+  const expectedRealizableQuota = plan?.questionQuota === undefined
+    ? null
+    : plan.recipe?.every(entry => entry.type === "mcq")
+      ? Math.min(plan.questionQuota, plan.mcqQuestions?.length ?? 0)
+      : plan.questionQuota;
+  const realizableQuota = plan?.realizableQuestionQuota ?? expectedRealizableQuota;
+  const recipeActivityTypes = Array.isArray(plan?.recipe)
+    ? [...new Set(plan.recipe.map(entry => entry.type))]
+    : [];
+  const selectedTypes = plan?.selectedActivityTypes ?? recipeActivityTypes;
+  const eligibleTypes = plan?.eligibleActivityTypes ?? recipeActivityTypes;
+  const effectiveLaunchMode = plan?.launchMode ?? (plan?.testTimeLimitSeconds > 0 ? "test" : "study");
   return Boolean(
     plan && plan.version === STUDY_SESSION_VERSION &&
+    isActivityTypeList(selectedTypes) && isActivityTypeList(eligibleTypes) &&
+    eligibleTypes.length === recipeActivityTypes.length &&
+    eligibleTypes.every((type, index) => type === recipeActivityTypes[index]) &&
+    eligibleTypes.every(type => selectedTypes.includes(type)) &&
+    (effectiveLaunchMode !== "test" || eligibleTypes.every(type => ["problem", "mcq"].includes(type))) &&
     typeof plan.sessionId === "string" && plan.sessionId.trim().length > 0 &&
     plan.scope && isIdList(plan.scope.topicIds) && isIdList(plan.scope.mcqBankIds) &&
     isNormalizedRecipe(plan.recipe) &&
+    plan.recipe.every(entry => !entry.topicId || plan.scope.topicIds.includes(entry.topicId)) &&
+    plan.recipe.every(entry => !entry.bankId || (entry.type === "mcq" && plan.scope.mcqBankIds.includes(entry.bankId))) &&
     (plan.recipe.every(entry => !["problem", "equation-selection"].includes(entry.type)) || plan.scope.topicIds.length > 0) &&
     (plan.recipe.every(entry => entry.type !== "mcq") || plan.scope.mcqBankIds.length > 0) &&
     Number.isSafeInteger(plan.rounds) && plan.rounds > 0 &&
+    (plan.questionQuota === undefined || (
+      Number.isSafeInteger(plan.questionQuota) && plan.questionQuota > 0 && plan.questionQuota <= 10000 &&
+      Number.isSafeInteger(realizableQuota) &&
+      realizableQuota >= 0 &&
+      realizableQuota <= plan.questionQuota &&
+      realizableQuota === expectedRealizableQuota &&
+      plan.rounds === 1 && Array.isArray(plan.mcqQuestions) &&
+      plan.mcqQuestions.every(ref => ref && typeof ref.bankId === "string" &&
+        plan.scope.mcqBankIds.includes(ref.bankId) && typeof ref.questionId === "string" && ref.questionId.trim()) &&
+      new Set(plan.mcqQuestions.map(ref => ref.bankId + "::" + ref.questionId)).size === plan.mcqQuestions.length
+    )) &&
+    Number.isSafeInteger(plan.testTimeLimitSeconds ?? 0) && (plan.testTimeLimitSeconds ?? 0) >= 0 && (plan.testTimeLimitSeconds ?? 0) <= 359999 &&
+    ["study", "test"].includes(plan.launchMode ?? (plan.testTimeLimitSeconds > 0 ? "test" : "study")) &&
+    ((plan.launchMode ?? (plan.testTimeLimitSeconds > 0 ? "test" : "study")) === "test" || (plan.testTimeLimitSeconds ?? 0) === 0) &&
     ["fixed", "adaptive"].includes(plan.strategy) &&
     typeof plan.seed === "string" &&
     generationProfile && Number.isSafeInteger(generationProfile.minimumSteps) &&
@@ -234,10 +358,125 @@ export function validateStudyPlan(plan) {
   );
 }
 
+function expectedRealizableQuotaForPlan(plan) {
+  if (plan.questionQuota === undefined) return null;
+  return plan.recipe.every(entry => entry.type === "mcq")
+    ? Math.min(plan.questionQuota, plan.mcqQuestions.length)
+    : plan.questionQuota;
+}
+
+function materializeQuestionQuotaQueue(plan) {
+  const groups = [];
+  for (let index = 0; index < plan.recipe.length; index++) {
+    const entry = plan.recipe[index];
+    const key = recipeGroupKey(entry, index);
+    let group = groups[groups.length - 1];
+    if (!group || group.key !== key) {
+      group = { key, entries: [] };
+      groups.push(group);
+    }
+    group.entries.push({ entry, recipeIndex: index });
+  }
+
+  const random = createRandom(plan.seed);
+  const bundleTopics = new Map();
+  const questionsByBank = new Map();
+  for (const ref of plan.mcqQuestions) {
+    if (!questionsByBank.has(ref.bankId)) questionsByBank.set(ref.bankId, []);
+    questionsByBank.get(ref.bankId).push(ref);
+  }
+  const bankCursors = new Map();
+  const consumed = new Set();
+  const queue = [];
+  let pooledCursor = 0;
+  let pass = 0;
+  const nextMcq = entry => {
+    if (entry.bankId) {
+      const refs = questionsByBank.get(entry.bankId) || [];
+      let cursor = bankCursors.get(entry.bankId) || 0;
+      while (cursor < refs.length) {
+        const ref = refs[cursor++];
+        const key = ref.bankId + "::" + ref.questionId;
+        if (consumed.has(key)) continue;
+        bankCursors.set(entry.bankId, cursor);
+        consumed.add(key);
+        return ref;
+      }
+      bankCursors.set(entry.bankId, cursor);
+      return null;
+    }
+    while (pooledCursor < plan.mcqQuestions.length) {
+      const ref = plan.mcqQuestions[pooledCursor++];
+      const key = ref.bankId + "::" + ref.questionId;
+      if (consumed.has(key)) continue;
+      consumed.add(key);
+      return ref;
+    }
+    return null;
+  };
+
+  const targetQuota = plan.realizableQuestionQuota ?? expectedRealizableQuotaForPlan(plan);
+  while (queue.length < targetQuota) {
+    let progressed = false;
+    for (const group of groups) {
+      if (queue.length >= targetQuota) break;
+      let groupProgressed = false;
+      for (const { entry, recipeIndex } of group.entries) {
+        if (queue.length >= targetQuota) break;
+        let mcqRef = null;
+        if (entry.type === "mcq") {
+          mcqRef = nextMcq(entry);
+          if (!mcqRef) continue;
+        }
+        const questionNumber = queue.length + 1;
+        let topicId = null;
+        let bankId = null;
+        let questionId = null;
+        let bundleId = null;
+        if (entry.type === "problem" || entry.type === "equation-selection") {
+          if (entry.bundle) {
+            bundleId = plan.sessionId + ":quota-pass:" + (pass + 1) + ":bundle:" + entry.bundle;
+            if (!bundleTopics.has(bundleId)) {
+              bundleTopics.set(bundleId, plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)]);
+            }
+            topicId = bundleTopics.get(bundleId);
+          } else {
+            topicId = entry.topicId || plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
+          }
+        } else if (entry.type === "mcq") {
+          bankId = mcqRef.bankId;
+          questionId = mcqRef.questionId;
+        }
+        queue.push({
+          activityId: plan.sessionId + ":q" + questionNumber + ":a" + (recipeIndex + 1),
+          type: entry.type,
+          round: 1,
+          recipeIndex,
+          topicId,
+          bankId,
+          questionId,
+          blockSize: entry.type === "mcq" ? 1 : null,
+          questionCount: 1,
+          bundleId,
+          bundleRole: entry.bundleRole,
+          sequenceGroup: entry.sequenceGroup
+        });
+        groupProgressed = true;
+      }
+      progressed ||= groupProgressed;
+    }
+    if (!progressed) break;
+    pass++;
+    if (pass > targetQuota + plan.recipe.length) throw new Error("Study question allocation exceeded its bounded pass count.");
+  }
+  return deepFreeze(queue);
+}
+
 export function materializeStudyQueue(plan, { masteryScores = {} } = {}) {
   if (!validateStudyPlan(plan)) {
     throw new TypeError("Unsupported Study plan.");
   }
+  if (plan.questionQuota !== undefined) return materializeQuestionQuotaQueue(plan);
   const random = createRandom(plan.seed);
   const queue = [];
   for (let round = 0; round < plan.rounds; round++) {
@@ -265,10 +504,11 @@ export function materializeStudyQueue(plan, { masteryScores = {} } = {}) {
           }
           topicId = bundleTopics.get(bundleId);
         } else {
-          topicId = plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
+          topicId = entry.topicId || plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
         }
       } else if (entry.type === "mcq") {
-        bankId = plan.scope.mcqBankIds[Math.floor(random() * plan.scope.mcqBankIds.length)];
+        // MCQ is one pooled activity over the complete selected bank scope.
+        bankId = null;
       }
 
       group.items.push({
@@ -305,9 +545,13 @@ export function createStudySessionState(plan, queue = materializeStudyQueue(plan
     queue: frozenQueue,
     cursor: 0,
     currentActivityState: null,
+    presentedActivityId: null,
+    preparationFailures: {},
     outcomes: [],
     status: "active",
     endReason: null,
+    testDeadlineAt: plan.testTimeLimitSeconds > 0 ? now + plan.testTimeLimitSeconds * 1000 : null,
+    timedOutActivityId: null,
     createdAt: now,
     updatedAt: now,
     pausedAt: null,
@@ -320,9 +564,48 @@ export function getCurrentStudyActivity(state) {
   return state.queue[state.cursor] || null;
 }
 
+export function recordStudyPreparationFailure(state, activityId, now = Date.now()) {
+  if (!state || state.status !== "active") return { success: false, reason: "session_not_active", state };
+  const current = state.queue[state.cursor];
+  if (!current || current.activityId !== activityId) return { success: false, reason: "activity_not_current", state };
+  if (state.presentedActivityId === activityId) return { success: false, reason: "activity_already_presented", state };
+  const failures = state.preparationFailures || {};
+  const count = Number(failures[activityId]) || 0;
+  if (count >= STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT) {
+    return { success: false, reason: "retry_limit_reached", state };
+  }
+  return {
+    success: true,
+    state: {
+      ...state,
+      preparationFailures: { ...failures, [activityId]: count + 1 },
+      updatedAt: now
+    }
+  };
+}
+
+export function markStudyActivityPresented(state, activityId, now = Date.now()) {
+  if (!state || state.status !== "active") return { success: false, reason: "session_not_active", state };
+  const current = state.queue[state.cursor];
+  if (!current || current.activityId !== activityId) return { success: false, reason: "activity_not_current", state };
+  if (state.presentedActivityId === activityId) return { success: true, state };
+  const preparationFailures = { ...(state.preparationFailures || {}) };
+  delete preparationFailures[activityId];
+  return {
+    success: true,
+    state: { ...state, presentedActivityId: activityId, preparationFailures, updatedAt: now }
+  };
+}
+
 export function checkpointStudyActivity(state, snapshot, now = Date.now()) {
   if (!state || state.status !== "active") {
     return { success: false, reason: "session_not_active", state };
+  }
+  const current = state.queue[state.cursor] || null;
+  if (!current) return { success: false, reason: "queue_exhausted", state };
+  if (state.plan.questionQuota !== undefined &&
+      (!snapshot || snapshot.activityId !== current.activityId)) {
+    return { success: false, reason: "activity_mismatch", state };
   }
   return {
     success: true,
@@ -361,6 +644,9 @@ export function completeStudyActivity(state, result, now = Date.now()) {
   if (result.activityId !== current.activityId || result.type !== current.type) {
     return { success: false, reason: "activity_mismatch", state };
   }
+  if (state.plan.questionQuota !== undefined && state.presentedActivityId !== current.activityId) {
+    return { success: false, reason: "activity_not_presented", state };
+  }
 
   const normalized = {
     ...result,
@@ -377,6 +663,7 @@ export function completeStudyActivity(state, result, now = Date.now()) {
       ...state,
       cursor,
       currentActivityState: null,
+      presentedActivityId: null,
       outcomes: [...state.outcomes, normalized],
       status: finished ? "ended" : state.status,
       endReason: finished ? "completed" : state.endReason,
@@ -386,19 +673,49 @@ export function completeStudyActivity(state, result, now = Date.now()) {
   };
 }
 
-export function finishStudySession(state, now = Date.now()) {
+export function finishStudySession(state, now = Date.now(), reason = "finished-early") {
   if (!state || state.status === "ended") return { success: false, reason: "session_already_ended", state };
+  if (!["finished-early", "test-timeout"].includes(reason)) return { success: false, reason: "invalid_end_reason", state };
+  if (reason === "test-timeout" &&
+      (!Number.isFinite(state.testDeadlineAt) || now < state.testDeadlineAt)) {
+    return { success: false, reason: "test_deadline_not_reached", state };
+  }
+  const current = state.queue[state.cursor] || null;
   return {
     success: true,
-    state: { ...state, status: "ended", endReason: "finished-early", endedAt: now, updatedAt: now }
+    state: {
+      ...state,
+      status: "ended",
+      endReason: reason,
+      timedOutActivityId: reason === "test-timeout" && state.presentedActivityId === current?.activityId
+        ? current.activityId
+        : null,
+      endedAt: now,
+      updatedAt: now
+    }
   };
 }
 
 export function restoreStudySession(state) {
   if (!validateStudySessionState(state)) return { success: false, reason: "invalid_session" };
+  const legacyLaunchMode = state.plan.launchMode ??
+    (state.plan.testTimeLimitSeconds > 0 ? "test" : "study");
+  const migratedPlan = {
+    ...state.plan,
+    testTimeLimitSeconds: state.plan.testTimeLimitSeconds ?? 0,
+    ...(state.plan.questionQuota === undefined ? {} : {
+      realizableQuestionQuota: state.plan.realizableQuestionQuota ?? (
+        state.plan.recipe.every(entry => entry.type === "mcq")
+          ? Math.min(state.plan.questionQuota, state.plan.mcqQuestions?.length ?? 0)
+          : state.plan.questionQuota
+      )
+    }),
+    launchMode: legacyLaunchMode
+  };
   const restored = {
     ...state,
-    plan: deepFreeze(state.plan),
+    preparationFailures: state.preparationFailures ?? {},
+    plan: deepFreeze(migratedPlan),
     queue: deepFreeze(state.queue.map(item => ({ ...item }))),
     status: state.status === "ended" ? "ended" : "paused",
     pausedAt: state.status === "ended" ? state.pausedAt : (state.pausedAt ?? Date.now())
@@ -407,6 +724,10 @@ export function restoreStudySession(state) {
 }
 
 function validateMaterializedQueue(plan, queue) {
+  if (plan.questionQuota !== undefined) {
+    const expected = materializeQuestionQuotaQueue(plan);
+    return JSON.stringify(queue) === JSON.stringify(expected);
+  }
   const expectedLength = plan.recipe.length * plan.rounds;
   if (!Array.isArray(queue) || queue.length !== expectedLength) return false;
 
@@ -464,9 +785,11 @@ function validateMaterializedQueue(plan, queue) {
     if (recipeSlots.has(slot)) return false;
 
     if (item.type === "mcq") {
-      if (!plan.scope.mcqBankIds.includes(item.bankId) || item.topicId !== null) return false;
+      if ((item.bankId !== null && !plan.scope.mcqBankIds.includes(item.bankId)) ||
+          item.topicId !== null) return false;
     } else if (item.type === "problem" || item.type === "equation-selection") {
-      if (!plan.scope.topicIds.includes(item.topicId) || item.bankId !== null) return false;
+      if (!plan.scope.topicIds.includes(item.topicId) || item.bankId !== null ||
+          (recipeEntry.topicId && item.topicId !== recipeEntry.topicId)) return false;
     } else if (item.type === "unit-conversion") {
       if (item.topicId !== null || item.bankId !== null) return false;
     }
@@ -505,8 +828,29 @@ export function validateStudySessionState(state) {
 
   if (state.status === "active" && state.cursor >= state.queue.length) return false;
   if (state.status === "ended" &&
-      !["completed", "finished-early"].includes(state.endReason)) return false;
+      !["completed", "finished-early", "test-timeout"].includes(state.endReason)) return false;
   if (state.status !== "ended" && state.endReason !== null) return false;
+  if (!Number.isFinite(state.createdAt) || !Number.isFinite(state.updatedAt)) return false;
+  if (state.testDeadlineAt !== undefined && state.testDeadlineAt !== null && !Number.isFinite(state.testDeadlineAt)) return false;
+  const launchMode = state.plan.launchMode ?? (state.plan.testTimeLimitSeconds > 0 ? "test" : "study");
+  const expectedTestDeadline = launchMode === "test" && state.plan.testTimeLimitSeconds > 0
+    ? state.createdAt + state.plan.testTimeLimitSeconds * 1000
+    : null;
+  if (expectedTestDeadline === null
+    ? state.testDeadlineAt != null
+    : state.testDeadlineAt !== expectedTestDeadline) return false;
+  if (state.presentedActivityId !== undefined && state.presentedActivityId !== null &&
+      state.presentedActivityId !== state.queue[state.cursor]?.activityId) return false;
+  const preparationFailures = state.preparationFailures ?? {};
+  if (!preparationFailures || typeof preparationFailures !== "object" || Array.isArray(preparationFailures) ||
+      Object.entries(preparationFailures).some(([activityId, count]) =>
+        !state.queue.some(item => item.activityId === activityId) ||
+        !Number.isSafeInteger(count) || count < 1 || count > STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT
+      )) return false;
+  if (state.endReason === "test-timeout" &&
+      (!Number.isFinite(state.testDeadlineAt) ||
+        state.timedOutActivityId !== (state.presentedActivityId || null))) return false;
+  if (state.endReason !== "test-timeout" && state.timedOutActivityId != null) return false;
 
   return state.outcomes.every((outcome, index) =>
     outcome && outcome.activityId === state.queue[index]?.activityId &&

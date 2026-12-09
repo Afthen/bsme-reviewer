@@ -1,6 +1,6 @@
 /**
- * Countdown timers and session elapsed-time state for MCQ practice and exams.
- * The MCQ workflow supplies its phase, mode, pause state, and expiry callback.
+ * Countdown and elapsed-time state for standalone MCQ exams.
+ * Unified Study is untimed; Test session deadlines are owned by the Study orchestrator.
  */
 
 export function formatClock(seconds) {
@@ -56,7 +56,6 @@ export function createMcqTimer({
   getMode = () => "study",
   getPaused = () => false,
   setPaused = () => {},
-  getStudyTimerSeconds = () => 0,
   getExamTimerSeconds = () => 0
 } = {}) {
   let remainingSeconds = 0;
@@ -135,7 +134,7 @@ export function createMcqTimer({
   }
 
   function isEnabled() {
-    return (getMode() === "study" ? getStudyTimerSeconds() : getExamTimerSeconds()) > 0;
+    return getMode() === "exam" && getExamTimerSeconds() > 0;
   }
 
   return Object.freeze({

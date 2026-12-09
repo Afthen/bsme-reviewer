@@ -167,10 +167,10 @@ function applyShufflePartition(entries, shuffleGroups) {
   return finalEntries;
 }
 
-export function shuffleArray(arr) {
+export function shuffleArray(arr, random = Math.random) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
@@ -253,6 +253,49 @@ export function getSetMastery(setObj) {
   return getSetsReviewSummary([setObj])[0]?.mastery ?? 0;
 }
 
+/**
+ * Build a bank-level projection directly from the MCQ ledger and manifest
+ * denominators. This avoids loading every bank's question payload merely to
+ * display progress in the curriculum tree.
+ */
+export function getMcqManifestReviewSummary(manifests = []) {
+  if (!Array.isArray(manifests) || manifests.length === 0) return [];
+  const summaries = new Map();
+  for (const manifest of manifests) {
+    const total = Number.isSafeInteger(manifest?.count) ? Math.max(0, manifest.count) : 0;
+    summaries.set(manifest.id, {
+      id: manifest.id,
+      total,
+      seen: 0,
+      weak: 0,
+      mastery: 0,
+      _practiced: 0,
+      _masterySum: 0
+    });
+  }
+
+  const store = readMcqMasteryStore();
+  for (const [key, record] of Object.entries(store)) {
+    const separator = key.indexOf("::");
+    if (separator <= 0) continue;
+    const summary = summaries.get(key.slice(0, separator));
+    if (!summary) continue;
+    const mastery = questionMasteryFromRecord(record);
+    if (record?.seen > 0) summary.seen++;
+    if (Array.isArray(record?.attempts) && record.attempts.length > 0) {
+      summary._practiced++;
+      summary._masterySum += mastery;
+      if (mastery < phi(-1)) summary.weak++;
+    }
+  }
+
+  return [...summaries.values()].map(({ _practiced, _masterySum, ...summary }) => ({
+    ...summary,
+    mastery: _practiced > 0 ? _masterySum / _practiced : 0
+  }));
+}
+
+
 export function getSetStats(setObj) {
   const summary = getSetsReviewSummary([setObj])[0];
   return summary
@@ -288,7 +331,7 @@ export function classifyOptionsGrid(options = []) {
   return "cols-1";
 }
 
-export function selectBatch(sets = [], size = 25) {
+export function selectBatch(sets = [], size = 25, { random = Math.random } = {}) {
   const store = readMcqMasteryStore();
   const pool = [];
   for (const setObj of sets) {
@@ -306,9 +349,11 @@ export function selectBatch(sets = [], size = 25) {
     }
   }
 
-  const fresh = shuffleArray(pool.filter(p => p.seen === 0));
-  const seen = pool.filter(p => p.seen > 0);
-  seen.sort((a, b) => (a.mastery - b.mastery) || (Math.random() - 0.5));
+  const fresh = shuffleArray(pool.filter(p => p.seen === 0), random);
+  const seen = pool.filter(p => p.seen > 0)
+    .map(item => ({ item, tieBreak: random() }))
+    .sort((a, b) => (a.item.mastery - b.item.mastery) || (a.tieBreak - b.tieBreak))
+    .map(entry => entry.item);
 
   const ordered = [...fresh, ...seen];
   const limit = size > 0 ? Math.min(size, ordered.length) : ordered.length;

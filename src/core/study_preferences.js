@@ -9,7 +9,6 @@ export const STUDY_LAUNCH_MODES = Object.freeze(["study", "test"]);
 export const DEFAULT_STUDY_LAUNCH_MODE = "study";
 export const DEFAULT_STUDY_MCQ_SETTINGS = Object.freeze({
   questionCount: 25,
-  studyTimerSeconds: 0,
   testTimerSeconds: 0
 });
 export const APP_MODES = Object.freeze(["study", "problems", "mcq"]);
@@ -97,7 +96,6 @@ export function normalizeStudyMcqSettings(value) {
   if (!Number.isSafeInteger(value.questionCount) || value.questionCount < 1) return null;
   return {
     questionCount: Math.min(10000, value.questionCount),
-    studyTimerSeconds: normalizeSeconds(value.studyTimerSeconds, 5999, 0),
     testTimerSeconds: normalizeSeconds(value.testTimerSeconds, 359999, 0)
   };
 }
@@ -120,6 +118,62 @@ export function saveStudyMcqSettings(settings, storage) {
     const target = storageOrDefault(storage);
     if (!target || typeof target.setItem !== "function") return { success: false, reason: "storage_unavailable" };
     target.setItem(STUDY_MCQ_SETTINGS_STORAGE_KEY, JSON.stringify(normalized));
+    return { success: true, value: normalized };
+  } catch (error) {
+    return { success: false, reason: "storage_write_failed", error };
+  }
+}
+
+export const STUDY_SESSION_SETTINGS_STORAGE_KEY = "bsme.studySessionSettings.v1";
+export const DEFAULT_STUDY_SESSION_SETTINGS = Object.freeze({
+  questionCount: 25,
+  testTimerSeconds: 0
+});
+
+export function normalizeStudySessionSettings(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      !Number.isSafeInteger(value.questionCount) || value.questionCount < 1 ||
+      !Number.isSafeInteger(value.testTimerSeconds) || value.testTimerSeconds < 0) return null;
+  return {
+    questionCount: Math.min(10000, value.questionCount),
+    testTimerSeconds: Math.min(359999, value.testTimerSeconds)
+  };
+}
+
+export function loadStudySessionSettings(storage) {
+  const target = storageOrDefault(storage);
+  try {
+    const raw = target?.getItem(STUDY_SESSION_SETTINGS_STORAGE_KEY);
+    if (raw !== null && raw !== undefined) {
+      return normalizeStudySessionSettings(JSON.parse(raw)) ?? { ...DEFAULT_STUDY_SESSION_SETTINGS };
+    }
+    const legacyRaw = target?.getItem(STUDY_MCQ_SETTINGS_STORAGE_KEY);
+    if (legacyRaw !== null && legacyRaw !== undefined) {
+      const legacy = normalizeStudyMcqSettings(JSON.parse(legacyRaw));
+      if (legacy) {
+        const migrated = { questionCount: legacy.questionCount, testTimerSeconds: legacy.testTimerSeconds };
+        try {
+          target?.setItem(STUDY_SESSION_SETTINGS_STORAGE_KEY, JSON.stringify(migrated));
+        } catch (_) {
+          // Keep the readable legacy value for this runtime even when migration
+          // cannot be persisted (for example, a full or read-only storage area).
+        }
+        return migrated;
+      }
+    }
+    return { ...DEFAULT_STUDY_SESSION_SETTINGS };
+  } catch (_) {
+    return { ...DEFAULT_STUDY_SESSION_SETTINGS };
+  }
+}
+
+export function saveStudySessionSettings(settings, storage) {
+  const normalized = normalizeStudySessionSettings(settings);
+  if (!normalized) return { success: false, reason: "invalid_session_settings" };
+  try {
+    const target = storageOrDefault(storage);
+    if (!target || typeof target.setItem !== "function") return { success: false, reason: "storage_unavailable" };
+    target.setItem(STUDY_SESSION_SETTINGS_STORAGE_KEY, JSON.stringify(normalized));
     return { success: true, value: normalized };
   } catch (error) {
     return { success: false, reason: "storage_write_failed", error };

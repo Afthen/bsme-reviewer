@@ -9,6 +9,62 @@ Mastery evidence belongs to canonical equation identities, not to category or su
 - Shared formula identities have one global evidence posterior.
 - Their material is apportioned across owning topic references so aggregation does not double-count them.
 
+## Measurement and diagnostic evidence
+
+The formula replica record is the sole owner of both mastery sufficient statistics and their source-attributed measurement counters. Measurement metadata is an aggregate projection inside that record, not a second event store. Legacy records without measurement metadata remain valid and report empty measurement counters.
+
+### Event identity and attempt boundaries
+
+- A generated-problem numerical submission is eligible only after the existing parser and assessor accept the input for grading. Blank input is an answer reveal, not a numerical submission; an unparseable input creates no attempt.
+- A problem instance receives a stable local identifier. A step event identity is derived from that identifier, the stable step identity, the source, and a deterministic compact fingerprint of the submitted input. The fingerprint is an identity token, not a cryptographic privacy mechanism; raw answers are not copied into mastery event IDs.
+- Before writing formula evidence, the problem snapshot stores a pending event containing its identity, canonical formula targets, outcome, source, and supported diagnostic facts. The snapshot is synchronously persisted before evidence writes. The event is cleared from the snapshot only after every target write has been attempted. A pending prerequisite-inference marker is persisted with a correct direct answer so restore can finish inferred credits if interruption occurs between the direct event and those derived credits.
+- Formula replica records deduplicate the event ID per canonical formula identity. If a browser interruption occurs partway through a multi-formula event, replay applies only the missing target writes. Re-submitting an identical answer for the same step reuses the same event identity; a different answer receives a different identity.
+- Formula evidence and its work coordinate are written to separate localStorage keys. The replica record's per-device `lastWorkVector` is authoritative for recovery: loading reconciles the stored work vector upward from all replica records before computing total work. This repairs the known crash window after a replica write but before the work-vector write. It is a replay/reconciliation guarantee, not a claim that localStorage provides a multi-key transaction.
+- Equation-selection choices retain their existing deterministic activity/equation/output/outcome identity and are deduplicated by the same formula replica mechanism.
+
+### Source and outcome semantics
+
+Each formula record carries bounded integer counters by source:
+
+| Source | Counted outcomes | Independent numerical-retrieval numerator? |
+|---|---|---|
+| Direct numerical submission | Correct, incorrect, partial | Correct only |
+| Answer reveal | Revealed | Never |
+| Inferred prerequisite | Correct, incorrect | Never |
+| Equation selection | Correct, incorrect | Never |
+
+For direct numerical submissions, attempts equal correct + incorrect + partial. Partial outcomes remain visible as a separate class and continue to use the existing half-weight failure evidence; they are not silently converted to correct or ordinary incorrect outcomes. Answer reveals remain ordinary failure evidence for the existing mastery score, but their measurement source is separate. Inferred prerequisite credit and equation-selection evidence likewise retain their existing mastery weighting while remaining excluded from the independent numerical-retrieval numerator.
+
+Generation, passive viewing, refresh, restore, untouched skip, abandonment, and duplicate replay create no new measurement event. There is no distinct hint-request producer in the current application; no hinted event is fabricated. A future hint feature must add an explicit source before hint exposure can be classified.
+
+### Diagnostic provenance
+
+Only classifications emitted by current authoritative assessors are persisted:
+
+- Wrong-variable role: another required variable, a given, or a DAG-connected variable.
+- Equivalent-unit result: the submitted value is recognized as equivalent under a compatible unit scale.
+- Equation-selection reason: the assessor's existing categorical reason, such as unknown equation, invalid prefix, already-used equation, ineligible relation, invalid output variable, already-known output, missing prerequisites, non-isolatable relation, or irrelevant target.
+- Unknown: an ordinary incorrect numerical answer for which no supported cause is available.
+
+No diagnosis is inferred from numerical distance. Sign, algebra, substitution, arithmetic, rounding, physical-model, and conceptual causes remain unknown unless a future independent assessor explicitly establishes them. No raw answer, expected value, or hidden ground truth is stored in measurement metadata.
+
+### Baseline protocol (specification, not an efficacy claim)
+
+A future baseline should use a stratified set of representative topic leaves from Machine Design, HVAC/Air Conditioning, and Powerplant Design. Include both short and multi-step solution paths, a range of formula complexities, and the applicable SI, US, and mixed-unit contexts. Report the sampled topics and canonical formula identities rather than treating a subject label as a homogeneous population.
+
+For each sampled target, prepare at least two equivalent but non-identical forms: preserve the governing concept, solution depth, and approximate numerical difficulty while changing the physical values, givens, and surface context. Generate and validate each form independently; do not reuse an answer or numeric instance as a transfer item.
+
+Report four outcomes separately:
+
+1. **Immediate performance:** first direct numerical submission per target before reveal or inferred credit; report correct, incorrect, and partial counts.
+2. **Delayed recall:** repeat an equivalent target after a prespecified 24-hour window (±4 hours) and a 7-day window (±1 day). Record intervening practice exposure; do not describe a practiced item as an unpracticed retention test.
+3. **Independent solving:** use a fresh problem with no answer reveal and no inferred prerequisite credit. Count only direct numerical submissions in the independent numerator; report equation-selection results separately.
+4. **Transfer:** use non-identical forms with changed values and context. Distinguish near transfer within the same canonical formula family from broader transfer to a different topic or representation. Do not equate recognition of an equation with successful numerical transfer.
+
+For every reported cell, include the number of learners, attempts, unique targets, topic/formula coverage, delay window, unit context, prior/intervening practice, missing observations, and the assessment conditions. Report raw denominators and 95% Wilson intervals for proportions; show small samples and attrition rather than suppressing them. Compare like-for-like groups and do not infer causation from uncontrolled pre/post differences.
+
+This candidate implements local aggregate evidence only. It does not collect learner identities, raw answers, timestamps, or cohort data, and it does not upload measurement data. Any empirical study requires a separately approved collection design, informed participation, data minimization, and an explicit retention/deletion policy. Passing software tests does not establish durable learning, retention, transfer, or efficacy.
+
 ## Selection and scaffolding
 
 - Problem selection uses mastery and formula complexity to prioritize weak material.

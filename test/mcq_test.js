@@ -10,7 +10,7 @@ import { MCQ_MANIFEST, loadMcqSet } from "../src/mcq/index.js";
 import {
   buildSessionItems, restoreSessionItems, McqSourceChangedError, classifyOptionsGrid, getQuestionMastery,
   recordQuestionAttempt, getSetMastery, getSetStats,
-  getSetsReviewSummary, selectBatch
+  getSetsReviewSummary, getMcqManifestReviewSummary, selectBatch
 } from "../src/mcq/engine.js";
 import { readMcqMasteryStore, writeMcqMasteryStore } from "../src/mastery/storage.js";
 import { parseZipArchive } from "../src/mcq/zip_reader.js";
@@ -432,6 +432,14 @@ export async function runMcqTests() {
     assert.deepEqual(summary, {
       id: setId, total: 2, seen: 1, weak: 1, mastery: oneCorrect
     });
+    const manifestSummaries = getMcqManifestReviewSummary([
+      { id: setId, count: 5 },
+      { id: "unassessed-bank", count: 3 }
+    ]);
+    assert.deepEqual(manifestSummaries, [
+      { id: setId, total: 5, seen: 1, weak: 1, mastery: oneCorrect },
+      { id: "unassessed-bank", total: 3, seen: 0, weak: 0, mastery: 0 }
+    ], "Bank progress is projected for every manifest, not only selected banks.");
     assert.deepEqual(getSetStats(set), { total: 2, seen: 1, weak: 1 });
     assert.equal(getSetMastery(null), 0);
     assert.deepEqual(getSetStats(null), { total: 0, seen: 0, weak: 0 });
@@ -444,6 +452,24 @@ export async function runMcqTests() {
     assert.equal(practiced.mastery, oneCorrect);
     assert.equal(fresh.seen, 0);
     assert.equal(fresh.mastery, 0);
+
+    const seeded = seed => {
+      let state = seed >>> 0;
+      return () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+    };
+    const laneBanks = [
+      { id: "__quota_bank_a__", questions: [{ id: 1 }, { id: 2 }] },
+      { id: "__quota_bank_b__", questions: [{ id: 1 }, { id: 3 }] }
+    ];
+    const firstPlanSelection = selectBatch(laneBanks, 4, { random: seeded(7123) });
+    const secondPlanSelection = selectBatch(laneBanks, 4, { random: seeded(7123) });
+    assert.deepEqual(firstPlanSelection, secondPlanSelection,
+      "the same seed and bank scope must produce the same MCQ lane order");
+    assert.equal(new Set(firstPlanSelection.map(entry => `${entry.setId}::${entry.item.id}`)).size, 4,
+      "identical question IDs in different banks remain distinct identities");
 
     recordQuestionAttempt(setId, 1, false);
     assert.ok(getQuestionMastery(setId, 1) < oneCorrect, "A wrong response should lower the estimate");

@@ -15,7 +15,8 @@ import { CONSTANTS_DB } from "../src/core/constants_registry.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.js";
 import { isReservedMathToken } from "../src/cas/algebra.js";
-import { selectTestFiles } from "../scripts/test_file_selection.js";
+import { selectTestFiles, filterExistingChangedPaths } from "../scripts/test_file_selection.js";
+import { validateTestInventory, validateHelperImports } from "../scripts/test_inventory.js";
 import {
   buildMatrixWorkItems,
   estimateMatrixWorkItemWeight,
@@ -306,6 +307,137 @@ describe("Hygiene: Strict Δ Compound Units & Registry Integrity", () => {
 });
 
 // ============================================================================
+// TARGETED CI SOURCE-TO-TEST COVERAGE CONTRACT
+// ============================================================================
+describe("CI targeted source-to-test mappings", () => {
+  const workflow = fs.readFileSync(path.resolve(".github/workflows/tests.yml"), "utf8");
+  const caseLines = workflow.split(/\r?\n/);
+
+  function mappingBodyFor(sourcePath) {
+    const index = caseLines.findIndex(line =>
+      line.trim().split("|").some(pattern => pattern === sourcePath || pattern === `${sourcePath})`)
+    );
+    assert.notEqual(index, -1, `No targeted workflow case pattern for ${sourcePath}`);
+    const end = caseLines.findIndex((line, position) => position > index && line.includes(";;"));
+    assert.notEqual(end, -1, `Unterminated targeted workflow case for ${sourcePath}`);
+    return caseLines.slice(index, end + 1).join("\n");
+  }
+
+  const directMappings = [["src/core/equation_path.js","test/equation_path_test.js"],["src/core/learner_knowledge.js","test/learner_knowledge_test.js"],["src/core/numerical_quadrature.js","test/numerical_quadrature_test.js"],["src/core/solution_derivation.js","test/solution_derivation_test.js"],["src/core/unit_catalog.js","test/unit_catalog_test.js"],["src/core/unit_conversion_activity.js","test/unit_conversion_activity_test.js"],["src/core/unit_forms.js","test/unit_forms_test.js"],["src/ui/equation_selection_view.js","test/equation_selection_view_test.js"],["src/ui/mcq_math_typesetting.js","test/mcq_math_typesetting_test.js"],["src/ui/mcq_question_media.js","test/mcq_question_media_test.js"],["src/ui/mcq_setup_view.js","test/mcq_setup_view_test.js"],["src/ui/mcq_timer.js","test/mcq_timer_test.js"],["src/ui/study_topic_tags.js","test/study_topic_tags_test.js"],
+    ["src/ui/spatial_svg_atlas.js", "test/spatial_svg_atlas_test.js"],["src/ui/theme_controller.js","test/theme_controller_test.js"],["src/ui/topic_reference_view.js","test/topic_reference_view_test.js"],["src/ui/unit_conversion_view.js","test/unit_conversion_view_test.js"],["src/ui/xmb_model.js","test/xmb_model_test.js"]];
+  for (const [sourcePath, testPath] of directMappings) {
+    test(`${sourcePath} selects ${testPath}`, () => {
+      assert.ok(mappingBodyFor(sourcePath).includes(testPath));
+    });
+  }
+
+  for (const [sourcePath, testPath] of [
+    ["src/core/spatial_composition.js", "test/spatial_composition_test.js"],
+    ["src/core/spatial_geometry.js", "test/spatial_geometry_test.js"],
+    ["src/core/spatial_process_view.js", "test/spatial_process_view_test.js"]
+  ]) {
+    test(`${sourcePath} selects its dedicated spatial suite`, () => {
+      assert.ok(mappingBodyFor(sourcePath).includes(testPath));
+    });
+  }
+
+  test("the explicit matrix shard list contains every shard exactly once", () => {
+    const matrix = workflow.match(/shard:\s*\[([^\]]+)\]/);
+    assert.ok(matrix, "workflow must declare a derivation matrix shard list");
+    const shards = matrix[1].split(",").map(value => Number(value.trim()));
+    assert.deepEqual(shards, Array.from({ length: 16 }, (_, index) => index));
+  });
+});
+
+// TEST INVENTORY AND CHANGED-PATH INTEGRITY
+// ============================================================================
+describe("CI test inventory integrity", () => {
+  const helpers = { "test/helper_test.js": "test/run_test.js" };
+
+  test("accepts a complete standalone inventory with explicitly owned helpers", () => {
+    assert.deepEqual(
+      validateTestInventory({
+        listedTestFiles: ["test/a_test.js", "test/run_test.js"],
+        discoveredTestFiles: ["test/a_test.js", "test/helper_test.js", "test/run_test.js"],
+        helperTestFiles: helpers
+      }),
+      { standaloneCount: 2, helperCount: 1, discoveredCount: 3 }
+    );
+  });
+
+  test("rejects an unregistered newly added test", () => {
+    assert.throws(() => validateTestInventory({
+      listedTestFiles: ["test/a_test.js"],
+      discoveredTestFiles: ["test/a_test.js", "test/new_test.js"]
+    }), /unclassified test files.*test\/new_test\.js/);
+  });
+
+  test("rejects stale and duplicate inventory entries", () => {
+    assert.throws(() => validateTestInventory({
+      listedTestFiles: ["test/a_test.js", "test/removed_test.js"],
+      discoveredTestFiles: ["test/a_test.js"]
+    }), /stale inventory paths.*test\/removed_test\.js/);
+    assert.throws(() => validateTestInventory({
+      listedTestFiles: ["test/a_test.js", "test/a_test.js"],
+      discoveredTestFiles: ["test/a_test.js"]
+    }), /duplicate inventory entries.*test\/a_test\.js/);
+  });
+
+  test("rejects missing helpers and helpers with invalid owners", () => {
+    assert.throws(() => validateTestInventory({
+      listedTestFiles: ["test/run_test.js"],
+      discoveredTestFiles: ["test/run_test.js"],
+      helperTestFiles: helpers
+    }), /missing helper suites/);
+    assert.throws(() => validateTestInventory({
+      listedTestFiles: ["test/a_test.js"],
+      discoveredTestFiles: ["test/a_test.js", "test/helper_test.js"],
+      helperTestFiles: helpers
+    }), /invalid helper owners/);
+  });
+
+  test("requires every helper to be imported exactly once by its declared owner", () => {
+    const fixtureRoot = fs.mkdtempSync(path.join(process.cwd(), "tmp", "helper-owner-"));
+    fs.mkdirSync(path.join(fixtureRoot, "test"), { recursive: true });
+    const owner = path.join(fixtureRoot, "test/run_test.js");
+    try {
+      fs.writeFileSync(owner, 'import { run } from "./helper_test.js";');
+      assert.equal(validateHelperImports(helpers, fixtureRoot), true);
+      fs.writeFileSync(owner, 'import "./helper_test.js";\nimport "./helper_test.js";');
+      assert.throws(() => validateHelperImports(helpers, fixtureRoot), /found 2 references/);
+    } finally {
+      fs.rmSync(fixtureRoot, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("CI changed-path existence semantics", () => {
+  test("retains added, modified, and rename-destination paths while excluding deleted and old rename paths", () => {
+    const fixtureRoot = fs.mkdtempSync(path.join(process.cwd(), "tmp", "changed-paths-"));
+    try {
+      fs.mkdirSync(path.join(fixtureRoot, "renamed"), { recursive: true });
+      for (const file of ["added.js", "modified.js", "renamed/new.js"]) {
+        fs.writeFileSync(path.join(fixtureRoot, file), "");
+      }
+      const changed = ["added.js", "modified.js", "deleted.js", "renamed/old.js", "renamed/new.js"];
+      assert.deepEqual(
+        filterExistingChangedPaths(changed, file => fs.existsSync(path.join(fixtureRoot, file)) && fs.statSync(path.join(fixtureRoot, file)).isFile()),
+        ["added.js", "modified.js", "renamed/new.js"]
+      );
+    } finally {
+      fs.rmSync(fixtureRoot, { recursive: true, force: true });
+    }
+  });
+
+  test("targeted workflow delegates NUL-safe changed paths to the tested filter", () => {
+    const workflow = fs.readFileSync(path.resolve(".github/workflows/tests.yml"), "utf8");
+    assert.ok(workflow.includes("git diff --name-only -z"));
+    assert.ok(workflow.includes("node scripts/filter_existing_changed_paths.js"));
+    assert.ok(workflow.includes('done < "$changed_paths_file"'));
+    assert.ok(workflow.includes("while IFS= read -r -d '' file"));
+  });
+});
+
 // CI TEST PARTITION CONTRACTS
 // ============================================================================
 describe("CI test partition contracts", () => {

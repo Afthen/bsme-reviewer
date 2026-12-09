@@ -290,9 +290,9 @@ try{
         }
         overlay?.classList.remove("active");
       });
-      await page.locator('#view-study .study-launcher-item[data-activity-type="problem"] .study-launcher-start')
+      await page.locator("#view-study .study-launcher-start")
         .waitFor({ state: "visible", timeout: 30000 });
-      await page.locator('#view-study .study-launcher-item[data-activity-type="problem"] .study-launcher-start').click();
+      await page.locator("#view-study .study-launcher-start").click();
       await page.waitForFunction(() => {
         const drawer = document.getElementById("sidebar-drawer");
         return drawer?.classList.contains("collapsed") && !drawer.classList.contains("open");

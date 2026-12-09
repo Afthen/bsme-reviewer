@@ -427,12 +427,16 @@ export function renderTopicMasteryTree(container, options = {}) {
     const isMcqBank = node.type === "mcq-set";
     percentage.textContent = node.type === "formula"
       ? (hasEvidence ? `${Math.round(score * 100)}%` : "—")
-      : (total > 0 ? `${Math.round(score * 100)}% · ${observed}/${total}` : "—");
+      : total > 0
+        ? (hasEvidence ? `${Math.round(score * 100)}% · ${observed}/${total}` : `Not assessed · 0/${total}`)
+        : (isMcqBank ? "No questions" : "—");
     percentage.title = node.type === "formula"
       ? (hasEvidence ? `${Math.round(score * 100)}% mastery from ${summary.attempts ?? "some"} observations` : "Not yet assessed")
       : (total > 0
-        ? `${observed} of ${total} items practiced; unassessed items contribute 0% to aggregate mastery`
-        : "No mastery items in this branch yet");
+        ? (hasEvidence
+          ? `${observed} of ${total} items practiced; unassessed items contribute 0% to aggregate mastery`
+          : `Not assessed: 0 of ${total} items attempted`)
+        : (isMcqBank ? "This question bank contains no questions" : "No mastery items in this branch yet"));
     row.appendChild(percentage);
     wrapper.appendChild(row);
 

@@ -33,52 +33,13 @@ test("study and exam digit buffers round-trip their configured durations", () =>
   assert.equal(digitBufferToSeconds(exam, "exam"), 3725);
 });
 
-test("paused countdown preserves remaining time and expires exactly once", () => {
-  const original = {
-    setInterval: globalThis.setInterval,
-    clearInterval: globalThis.clearInterval,
-    document: globalThis.document
-  };
-  let tick;
-  let clearCount = 0;
-  let paused = false;
-  let expiries = 0;
-  const pill = { textContent: "", classList: { toggle() {} } };
-  globalThis.setInterval = fn => { tick = fn; return 7; };
-  globalThis.clearInterval = id => { if (id === 7) clearCount++; };
-  globalThis.document = {
-    getElementById(id) {
-      if (id === "view-mcq") return { classList: { contains: name => name === "active" } };
-      if (id === "mcq-timer-pill") return pill;
-      return null;
-    }
-  };
-  try {
-    const timer = createMcqTimer({
-      getPhase: () => "active",
-      getMode: () => "study",
-      getPaused: () => paused,
-      getStudyTimerSeconds: () => 2
-    });
-    timer.startCountdown(2, () => expiries++);
-    assert.equal(timer.getRemainingSeconds(), 2);
-    paused = true;
-    tick();
-    assert.equal(timer.getRemainingSeconds(), 2);
-    paused = false;
-    tick();
-    assert.equal(timer.getRemainingSeconds(), 1);
-    tick();
-    assert.equal(timer.getRemainingSeconds(), 0);
-    assert.equal(timer.isLocked(), true);
-    assert.equal(expiries, 1);
-    assert.ok(clearCount >= 1);
-  } finally {
-    globalThis.setInterval = original.setInterval;
-    globalThis.clearInterval = original.clearInterval;
-    if (original.document === undefined) delete globalThis.document;
-    else globalThis.document = original.document;
-  }
+test("Study mode never enables an MCQ-owned countdown", () => {
+  const timer = createMcqTimer({
+    getPhase: () => "active",
+    getMode: () => "study",
+    getExamTimerSeconds: () => 0
+  });
+  assert.equal(timer.isEnabled(), false);
 });
 
 test("leaving the MCQ view stops the countdown without expiring it", () => {
