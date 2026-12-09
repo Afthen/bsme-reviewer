@@ -15,8 +15,8 @@ This file contains **repository operating rules only**: where work belongs, how 
 | Product overview and product-wide invariants | [`README.md`](README.md) |
 | Stable product and subsystem contracts | The relevant file under [`docs/`](docs/) |
 | Live repository operating policy and issue index | [Issue #145 — AI Work Hub](https://github.com/Afthen/bsme-reviewer/issues/145) |
-| Structural product roadmap | [Issue #292 — Unified Master Plan](https://github.com/Afthen/bsme-reviewer/issues/292) |
-| Open PR inventory and exact-head review evidence | [Issue #149 — Product PR Portfolio](https://github.com/Afthen/bsme-reviewer/issues/149) |
+| Live structural roadmap and candidate Master Plan root index | [Issue #145 — AI Work Hub](https://github.com/Afthen/bsme-reviewer/issues/145) |
+| Live open PR/branch inventory and exact-head review evidence | [Issue #145 — AI Work Hub](https://github.com/Afthen/bsme-reviewer/issues/145) |
 | Requirements, decisions, progress, blockers, and task-specific evidence | The relevant task/workstream issue and PR |
 
 Do not create competing project-context files, duplicate issue indexes, or copy volatile operating state into this file. Issue #145 owns the live issue index, volatile status, and current execution coordination. This file owns stable repository workflow; consult #145 for current task sequencing and status.
