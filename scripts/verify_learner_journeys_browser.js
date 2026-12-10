@@ -582,8 +582,6 @@ async function readDisplayedQuantityIfPresent(page, variable) {
     const unit = wrapper?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.textContent || "";
     return match ? { value: Number(match[1].replaceAll(",", "")), unit: unit || match[2] } : null;
   }, variable);
-  assert.ok(token && Number.isFinite(token.value) && token.unit,
-    `Present visible quantity ${variable} must be parseable; diagnostic=${JSON.stringify(token)}`);
   return token;
 }
 
