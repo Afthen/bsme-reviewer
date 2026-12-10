@@ -14,7 +14,7 @@ import {
 } from "../src/core/equation.js";
 
 const varsDb = {
-  length: { name: "Length", symbol: "L", unit: "m", dimension: DIMENSIONS.LENGTH },
+  length: { name: "Length", symbol: "L", aliases: ["L"], unit: "m", dimension: DIMENSIONS.LENGTH },
   duration: { name: "Duration", symbol: "t", unit: "s", dimension: DIMENSIONS.TIME },
   distance: { name: "Distance", unit: "m", dimension: DIMENSIONS.LENGTH },
   area: { name: "Area", unit: "m^2", dimension: DIMENSIONS.AREA },
