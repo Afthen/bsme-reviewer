@@ -4,6 +4,7 @@
  */
 
 import { DIMENSIONS } from "../../../core/dimensions.js";
+import { CONSTANTS_DB } from "../../../core/constants_registry.js";
 
 export const TOWER_VARS_DB = Object.freeze({
   "m_w":     { name: "Water Mass Flow", symbol: "\\dot{m}_w", dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s", aliases: ["Water Mass Flow", "Circulating Water Rate", "Cooling Water Rate", "Condenser Water Flow Rate", "Warm Water Rate"] },
@@ -23,11 +24,11 @@ export const TOWER_VARS_DB = Object.freeze({
   "h_2":     { name: "Leaving Air Enthalpy", symbol: "h_2", dimension: DIMENSIONS.SPECIFIC_ENERGY, unit: "kJ/kg", aliases: ["Leaving Air Enthalpy", "Exhaust Air Enthalpy"] },
   "W_1":     { name: "Entering Humidity Ratio", symbol: "W_1", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", aliases: ["Entering Humidity Ratio", "Entering Moisture Content"] },
   "W_2":     { name: "Leaving Humidity Ratio", symbol: "W_2", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", aliases: ["Leaving Humidity Ratio", "Exhaust Moisture Content"] },
-  "v_1":     { name: "Entering Air Specific Volume", symbol: "v_1", dimension: DIMENSIONS.VOLUME, unit: "m^3/kg", aliases: ["Entering Air Specific Volume", "Inlet Air Specific Volume"] },
+  "v_1":     { name: "Entering Air Specific Volume", symbol: "v_1", dimension: DIMENSIONS.SPECIFIC_VOLUME, unit: "m^3/kg", aliases: ["Entering Air Specific Volume", "Inlet Air Specific Volume"] },
   "V_a":     { name: "Entering Air Volume Flow", symbol: "V_a", dimension: DIMENSIONS.VOLUME_FLOW, unit: "m^3/s", aliases: ["Entering Air Volume Flow", "Air Volume Flow Rate", "Tower Fan Capacity"] },
   "V_w":     { name: "Circulating Water Volume Flow", symbol: "V_w", dimension: DIMENSIONS.VOLUME_FLOW, unit: "L/s", aliases: ["Circulating Water Volume Flow", "Condenser Water Volume Rate", "Pump Water Flow Rate"] },
   "rho_w":   { name: "Water Density", symbol: "\\rho_w", dimension: DIMENSIONS.DENSITY, unit: "kg/m^3", aliases: ["Water Density", "Density of Circulating Water"] },
-  "c_pw":    { name: "Specific Heat of Water", symbol: "c_{pw}", dimension: DIMENSIONS.SPECIFIC_ENERGY, unit: "kJ/kg-ΔK", isConstant: true, aliases: ["Specific Heat of Water", "Water Specific Heat", "c_{pw}"] },
+  "c_pw":    CONSTANTS_DB.c_pw,
   "R_ct":    { name: "Cooling Range", symbol: "Range", dimension: DIMENSIONS.TEMPERATURE, unit: "Δ°C", aliases: ["Cooling Range", "Range", "Water Temperature Drop", "Actual Cooling"] },
   "A_ct":    { name: "Cooling Approach", symbol: "Approach", dimension: DIMENSIONS.TEMPERATURE, unit: "Δ°C", aliases: ["Cooling Approach", "Approach", "Tower Approach"] },
   "Q_rej":   { name: "Heat Rejected", symbol: "Q_{rej}", dimension: DIMENSIONS.POWER, unit: "kW", aliases: ["Heat Rejected", "Cooling Tower Heat Load", "Heat Removed from Water", "Heat Absorbed by Air", "Q_{rej}", "q_{rej}"] }
