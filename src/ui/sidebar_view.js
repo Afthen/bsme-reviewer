@@ -42,7 +42,7 @@ export function initSidebarView() {
   };
 
   const syncAccessibility = open => {
-    const mobileModal = open && !isDesktopLayout();
+    const mobileModal = open && !isDesktopLayout() && drawer.classList.contains("open");
     hamburger?.setAttribute("aria-expanded", String(open));
     drawer.setAttribute("aria-hidden", String(!open));
     drawer.inert = !open;
@@ -59,8 +59,13 @@ export function initSidebarView() {
   syncCurrentAccessibility = syncAccessibility;
 
   const close = ({ restoreFocus = true } = {}) => {
-    if (isDesktopLayout()) drawer.classList.add("collapsed");
-    else drawer.classList.remove("open");
+    if (isDesktopLayout()) {
+      drawer.classList.add("collapsed");
+      drawer.classList.remove("open");
+    } else {
+      drawer.classList.remove("open");
+      drawer.classList.remove("collapsed");
+    }
     overlay.classList.remove("active");
     syncAccessibility(false);
     if (restoreFocus) hamburger?.focus();
@@ -69,6 +74,7 @@ export function initSidebarView() {
   const toggle = () => {
     if (isDesktopLayout()) {
       const opening = drawer.classList.contains("collapsed");
+      drawer.classList.remove("open");
       drawer.classList.toggle("collapsed", !opening);
       overlay.classList.remove("active");
       syncAccessibility(opening);
@@ -79,6 +85,7 @@ export function initSidebarView() {
       return;
     }
     const opening = !drawer.classList.contains("open");
+    drawer.classList.remove("collapsed");
     drawer.classList.toggle("open", opening);
     overlay.classList.toggle("active", opening);
     syncAccessibility(opening);
@@ -173,6 +180,18 @@ export function initSidebarView() {
       ? !drawer.classList.contains("collapsed")
       : drawer.classList.contains("open")
   );
+  window.addEventListener?.("resize", () => {
+    if (isDesktopLayout()) {
+      drawer.classList.remove("open");
+      overlay.classList.remove("active");
+      syncAccessibility(!drawer.classList.contains("collapsed"));
+    } else {
+      drawer.classList.remove("collapsed");
+      const open = drawer.classList.contains("open");
+      overlay.classList.toggle("active", open);
+      syncAccessibility(open);
+    }
+  });
   initialized = true;
 }
 
@@ -183,9 +202,10 @@ export function openSidebar() {
   const closeButton = document.getElementById("btn-close-sidebar");
   if (!drawer) return;
   if (isDesktopLayout()) {
-    drawer.classList.remove("collapsed");
+    drawer.classList.remove("collapsed", "open");
     overlay?.classList.remove("active");
   } else {
+    drawer.classList.remove("collapsed");
     drawer.classList.add("open");
     overlay?.classList.add("active");
   }
