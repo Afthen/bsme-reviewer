@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadAllTopics } from "../src/topics/index.js";
 import { validateTopic } from "./validator.js";
-import { createValidatorRng, deriveValidatorSeed } from "./validator_rng.js";
+import { createValidatorRng, deriveValidatorSeed } from "../scripts/validator_rng.js";
 
 const topics = await loadAllTopics();
 const dryer = topics.find(topic => topic.id.includes("dryer"));
