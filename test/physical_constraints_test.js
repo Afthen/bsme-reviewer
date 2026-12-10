@@ -423,6 +423,65 @@ test("neatification recomputes derived linear geometry before rejecting a given 
 });
 
 
+
+
+test("domainless non-abstract physical values must be finite when present", () => {
+  const varsDb = {
+    x: { unit: "m", dimension: "length" },
+    abstractX: { isAbstract: true }
+  };
+  for (const value of [NaN, Infinity, -Infinity, null, "2"]) {
+    assert.throws(
+      () => validatePhysicalState({ x: value }, varsDb),
+      error => error instanceof PhysicalDomainError &&
+        error.details.variable === "x" &&
+        error.details.reason === "not-finite"
+    );
+  }
+  assert.equal(validatePhysicalState({ x: -2 }, varsDb), true,
+    "finite negative domainless values remain valid");
+  assert.equal(validatePhysicalState({ abstractX: NaN }, varsDb), true,
+    "abstract values retain their existing exemption");
+  assert.equal(validatePhysicalState({}, varsDb), true,
+    "an absent domainless variable is allowed in a partial state");
+});
+
+test("problem generation rejects domainless non-finite values in SI, US, and MIXED modes", () => {
+  const validSource = shaftRigidityDeflectionTopic.createSystem({ sys: "SI" });
+  const varsDb = {
+    ...shaftRigidityDeflectionTopic.varsDb,
+    unboundedProbe: { unit: "dimless", dimension: "dimensionless" }
+  };
+  for (const mode of ["SI", "US", "MIXED"]) {
+    for (const value of [NaN, Infinity, -Infinity]) {
+      const invalidTopic = {
+        ...shaftRigidityDeflectionTopic,
+        varsDb,
+        createSystem: ({ sys }) => ({
+          ...shaftRigidityDeflectionTopic.createSystem({ sys }),
+          unboundedProbe: value
+        })
+      };
+      assert.throws(
+        () => generateProblem(invalidTopic, () => 0, { mode }),
+        error => error instanceof PhysicalDomainError &&
+          error.details.variable === "unboundedProbe" &&
+          error.details.reason === "not-finite",
+        `mode=${mode}, value=${String(value)}`
+      );
+    }
+  }
+  const finiteNegativeTopic = {
+    ...shaftRigidityDeflectionTopic,
+    varsDb,
+    createSystem: ({ sys }) => ({
+      ...shaftRigidityDeflectionTopic.createSystem({ sys }),
+      unboundedProbe: -2
+    })
+  };
+  assert.doesNotThrow(() => generateProblem(finiteNegativeTopic, () => 0, { mode: "SI" }));
+});
+
 test("linear constraint tolerance remains finite under large cancelling terms", () => {
   const varsDb = Object.fromEntries(["a", "b", "c"].map(key => [
     key,
