@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { loadTopic } from "../src/topics/index.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { withSeededRandom } from "./matrix_helpers.js";
+import { buildProblemStatement } from "../src/core/problem_statement.js";
 
 function close(actual, expected, label) {
   const tolerance = Math.max(1e-10, Math.abs(expected) * 1e-8);
@@ -103,5 +104,13 @@ test("industrial dryer preserves SI and US source cases while calculating all ba
 
   verifyDryerGroundTruth(si);
   verifyDryerGroundTruth(us);
+
+  const learnerStatement = buildProblemStatement(
+    ["t_a2", "t_evap", "h_fg"], ["Q_evap"], si, topic.varsDb, topic
+  );
+  assert.match(learnerStatement, /Heated Air Temperature/);
+  assert.match(learnerStatement, /Representative Moisture Evaporation Temperature/);
+  assert.match(learnerStatement, /Latent Heat at 38°C Representative Evaporation State/);
+
   assert.throws(() => topic.createSystem({ sys: "metric" }), RangeError);
 });
