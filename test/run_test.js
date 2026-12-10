@@ -1031,9 +1031,9 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     };
     const step = {
       targetVar: "m_drift",
-      baseFormula: "m_drift = f_drift * m_w / 100",
-      rhsExpr: "f_drift * m_w / 100",
-      canonicalTex: "\\dot{m}_{drift} = \\frac{f_{drift}}{100} \\dot{m}_w",
+      baseFormula: "m_drift = f_drift * m_w",
+      rhsExpr: "f_drift * m_w",
+      canonicalTex: "\\dot{m}_{drift} = f_{drift} \\dot{m}_w",
       expectedVal: 0.2
     };
     const derivation = buildAlignedDerivation(step, system, [step], topic.varsDb, topic.solverRelations);
