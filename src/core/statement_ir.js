@@ -234,6 +234,8 @@ export function buildStatementIR({
     payload: { topicId: topicConfig.id || null, title: topicConfig.title || null, noun: systemNoun }
   };
 
+  let metadataSupported = true;
+  const metadataReasons = [];
   const occurrenceByVariable = new Map();
   const givenFacts = givens.map(variable => {
     if (typeof variable !== "string" || !variable.trim()) {
@@ -242,6 +244,10 @@ export function buildStatementIR({
     const occurrence = occurrenceByVariable.get(variable) || 0;
     occurrenceByVariable.set(variable, occurrence + 1);
     const meta = metaFor(variable, varsDb, constantsDb);
+    if (!Object.keys(meta).length) {
+      metadataSupported = false;
+      metadataReasons.push("missing-variable-metadata:" + variable);
+    }
     const display = displayFor(variable, meta, displayMeta);
     const unit = system._u?.[variable] || meta.unit || "";
     return {
@@ -272,6 +278,10 @@ export function buildStatementIR({
     const occurrence = goalOccurrence.get(variable) || 0;
     goalOccurrence.set(variable, occurrence + 1);
     const meta = metaFor(variable, varsDb, constantsDb);
+    if (!Object.keys(meta).length) {
+      metadataSupported = false;
+      metadataReasons.push("missing-variable-metadata:" + variable);
+    }
     const display = displayFor(variable, meta, displayMeta);
     return {
       id: "goal:" + variable + ":" + occurrence,
@@ -310,10 +320,11 @@ export function buildStatementIR({
     })),
     validation: {
       valid: true,
-      supported: collectionResult.supported && selected.supported,
+      supported: metadataSupported && collectionResult.supported && selected.supported,
+      metadataSupported,
       collectionsSupported: collectionResult.supported,
       selectedPathSupported: selected.supported,
-      reasons: [...collectionResult.reasons, ...selected.reasons]
+      reasons: [...metadataReasons, ...collectionResult.reasons, ...selected.reasons]
     }
   };
   const validation = validateStatementIR(ir);
@@ -341,6 +352,7 @@ export function validateStatementIR(ir) {
     byId.set(fact.id, fact);
     if (fact.kind === "given" &&
         (!Object.prototype.hasOwnProperty.call(fact.payload, "value") ||
+         !Number.isFinite(fact.payload.value) ||
          typeof fact.payload.variable !== "string" || typeof fact.payload.unit !== "string")) {
       errors.push("invalid-given-fact:" + fact.id);
     }
