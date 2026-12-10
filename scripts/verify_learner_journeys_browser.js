@@ -724,6 +724,123 @@ async function runPartialProblemGradingJourney() {
   });
 }
 
+async function runRatioPercentagePartialFeedbackJourney(theme) {
+  return withBrowserCase({
+    name: "journey-ratio-percentage-partial-warning-" + theme,
+    viewport: { width: 1365, height: 900 },
+    storageSeed: { ...storageSeed, "bsme.themeMode": theme },
+    seed: theme === "dark" ? 65002 : 65001
+  }, async ({ page }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const setup = await page.evaluate(async () => {
+      const [{ loadAllTopics }, { generateProblem }, { renderProblemView }] = await Promise.all([
+        import("/src/topics/index.js"),
+        import("/src/core/problem_gen.js"),
+        import("/src/ui/problem_view.js")
+      ]);
+      const topics = await loadAllTopics();
+      let selected = null;
+      for (const topic of topics) {
+        const percentVars = Object.entries(topic.varsDb || {})
+          .filter(([, meta]) => meta?.unit === "%")
+          .map(([key]) => key);
+        if (percentVars.length === 0) continue;
+        for (let attempt = 0; attempt < 12; attempt++) {
+          let problem;
+          try {
+            problem = generateProblem(topic, () => 0, {
+              mode: "SI",
+              generationProfile: { disableFading: true }
+            });
+          } catch {
+            continue;
+          }
+          const activeSteps = problem.solution.filter(step => !step.isFaded);
+          const activeIndex = activeSteps.findIndex(step => percentVars.includes(step.targetVar));
+          if (activeIndex < 0) continue;
+          const step = activeSteps[activeIndex];
+          step.expectedVal = 65;
+          step.isAnswered = false;
+          step.isRevealed = false;
+          delete step.draftValue;
+          delete step.draftStatus;
+          delete step.draftFeedback;
+          problem.system[step.targetVar] = 65;
+          problem.system._u ||= {};
+          problem.system._u[step.targetVar] = "%";
+          selected = { topic, problem, activeIndex, targetVar: step.targetVar };
+          break;
+        }
+        if (selected) break;
+      }
+      if (!selected) {
+        throw new Error("No generated problem exposed a percentage target within the deterministic search budget.");
+      }
+      const { topic, problem, activeIndex, targetVar } = selected;
+      renderProblemView(
+        problem,
+        topic.solverRelations || topic.equations || [],
+        topic.id,
+        topic.equations || []
+      );
+      return { topicId: topic.id, targetVar, activeIndex, expected: 65, unit: problem.system._u[targetVar] };
+    });
+
+    const answer = page.locator("#step-item-" + setup.activeIndex + " .step-ans-input");
+    await answer.waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await answer.getAttribute("data-required-unit"), "%",
+      "the generated percentage target must expose its required answer frame");
+    await answer.fill("0.65");
+    await answer.press("Enter");
+    await page.waitForFunction(index =>
+      document.querySelector("#step-item-" + index + " .step-ans-input")?.classList.contains("state-partial"),
+    setup.activeIndex, { timeout: 30000 });
+
+    const feedback = page.locator("#step-item-" + setup.activeIndex + " .answer-feedback-partial");
+    await feedback.waitFor({ state: "visible", timeout: 30000 });
+    const state = await answer.evaluate(input => {
+      const id = input.getAttribute("aria-describedby");
+      const node = id ? document.getElementById(id) : null;
+      if (!node) return null;
+      const style = getComputedStyle(node);
+      const probe = document.createElement("span");
+      probe.style.borderLeft = "3px solid var(--warning)";
+      document.body.appendChild(probe);
+      const warningColor = getComputedStyle(probe).borderLeftColor;
+      probe.remove();
+      return {
+        inputClasses: [...input.classList],
+        describedBy: id,
+        feedbackText: node.textContent.trim(),
+        role: node.getAttribute("role"),
+        live: node.getAttribute("aria-live"),
+        visible: style.display !== "none" && style.visibility !== "hidden"
+          && node.getBoundingClientRect().width > 0 && node.getBoundingClientRect().height > 0,
+        borderLeftColor: style.borderLeftColor,
+        warningColor,
+        backgroundColor: style.backgroundColor,
+        theme: document.documentElement.dataset.theme
+      };
+    });
+    assert.ok(state, "the ratio/percentage feedback must be associated with the answer input");
+    assert.ok(state.inputClasses.includes("state-partial"), "0.65 for 65% must render partial state");
+    assert.ok(!state.inputClasses.includes("state-wrong"), "ratio/percentage equivalence must not render danger state");
+    assert.ok(!state.inputClasses.includes("state-correct"), "ratio/percentage equivalence must not render full-success state");
+    assert.match(state.feedbackText, /correct after unit conversion/i);
+    assert.match(state.feedbackText, /Partial credit:/);
+    assert.equal(state.role, "status");
+    assert.equal(state.live, "polite");
+    assert.equal(state.visible, true);
+    assert.equal(state.borderLeftColor, state.warningColor,
+      "partial feedback must use the rendered warning color in the active theme");
+    assert.notEqual(state.backgroundColor, "rgba(0, 0, 0, 0)",
+      "partial feedback must have a visible rendered background");
+    assert.equal(state.theme, theme);
+    return { ...setup, ...state };
+  });
+}
+
 async function runUntouchedSkipJourney() {
   return withBrowserCase({
     name: "journey-generated-problem-untouched-skip",
@@ -995,6 +1112,8 @@ async function runMcqMasterySelectionJourney() {
 const results = [];
 results.push(await runCorrectProblemGradingJourney());
 results.push(await runPartialProblemGradingJourney());
+results.push(await runRatioPercentagePartialFeedbackJourney("light"));
+results.push(await runRatioPercentagePartialFeedbackJourney("dark"));
 results.push(await runProductionStudyDispatcherJourney());
 results.push(await runProductionMcqDispatcherJourney());
 results.push(await runSubmittedMcqTimeoutJourney());
