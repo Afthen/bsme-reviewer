@@ -182,12 +182,28 @@ test("temperature differences derived from energy and heat-capacity terms use th
     Q: { unit: "J", dimension: DIMENSIONS.ENERGY },
     m: { unit: "kg", dimension: DIMENSIONS.MASS },
     cp: { unit: "J/(kg*ΔK)", dimension: DIMENSIONS.SPECIFIC_HEAT_CAPACITY },
-    dT: { unit: "Δ°C", dimension: DIMENSIONS.TEMPERATURE }
+    dT: { unit: "Δ°C", dimension: DIMENSIONS.TEMPERATURE },
+    T_in: { unit: "°C", dimension: DIMENSIONS.TEMPERATURE },
+    T_out: { unit: "°C", dimension: DIMENSIONS.TEMPERATURE }
   };
   assert.equal(
     auditExpressionDimensions("Q / (m * cp)", "dT", thermalVars).status,
     "consistent"
   );
+
+  const state = {
+    sys: "SI",
+    Q: 4180,
+    m: 1,
+    cp: 4180,
+    T_in: 20,
+    _u: { Q: "J", m: "kg", cp: "J/(kg*ΔK)", T_in: "°C" }
+  };
+  const heatedPoint = evaluatePhysicalAST(
+    parseMathAST("T_in + Q / (m * cp)"), state, "T_out", thermalVars
+  );
+  assert.equal(heatedPoint.dimensionalAudit.status, "consistent");
+  assert.ok(Math.abs(heatedPoint.value - 21) < 1e-10);
 });
 
 test("known mismatches are excluded for non-strict equations while unknown legacy audits remain eligible", () => {
