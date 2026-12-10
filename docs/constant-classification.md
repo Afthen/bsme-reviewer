@@ -10,6 +10,7 @@ The legacy isConstant flag remains a behavioral compatibility flag: it controls 
 - environmental_parameter: local conditions such as gravitational acceleration. Standard gravity is a conventional reference value, not a universal local value.
 - reference_property: tabulated reference data such as atomic/molar masses. These may depend on isotopic/material convention and must not be treated as arbitrary universal values.
 - counting_convention: exact definitional counts such as one revolution per cycle.
+- empirical_coefficient: calibrated coefficients belonging to a named empirical relation. Their units, system-specific representation, and source or synthetic-assumption basis must be explicit; they are not dimensionless merely because a published form prints a bare number.
 
 ## Goal eligibility contract
 
