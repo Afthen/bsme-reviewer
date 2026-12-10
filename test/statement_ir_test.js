@@ -392,3 +392,41 @@ test("freezing the IR does not freeze nested source metadata", () => {
   assert.equal(Object.isFrozen(dimension), false);
   assert.equal(Object.isFrozen(dimension.exponents), false);
 });
+
+test("selected-path relations require operands from givens or earlier visible steps", () => {
+  const valid = scalarIR({
+    selectedPath: [
+      { stepIndex: 0, relationId: "eq_h", target: "h", nodes: ["h", "t_db", "t_wb"], visible: true },
+      { stepIndex: 1, relationId: "eq_v", target: "v", nodes: ["v", "h", "t_wb"], visible: true }
+    ]
+  });
+  assert.equal(valid.validation.selectedPathSupported, true);
+  assert.equal(valid.selectedRelationFactIds.length, 2);
+  assert.equal(validateStatementIR(valid).valid, true);
+
+  const hiddenDependency = scalarIR({
+    selectedPath: [
+      { stepIndex: 0, relationId: "eq_hidden_h", target: "h", nodes: ["h", "t_db"], visible: false },
+      { stepIndex: 1, relationId: "eq_v", target: "v", nodes: ["v", "h"], visible: true }
+    ]
+  });
+  assert.equal(hiddenDependency.validation.selectedPathSupported, false);
+  assert.deepEqual(hiddenDependency.selectedRelationFactIds, []);
+  assert.ok(hiddenDependency.validation.reasons.includes("selected-path-dependency-unavailable:h"));
+  assert.equal(validateStatementComposition(
+    hiddenDependency, composeStatementIR(hiddenDependency, () => 0).selected
+  ).valid, true);
+
+  const outOfOrder = {
+    id: "selected-before-givens",
+    root: paragraphOf("root:selected-before-givens", [
+      asFact(valid, valid.systemFactId),
+      sequenceOf(valid, valid.selectedRelationFactIds, "selectedPath"),
+      paragraphOf("root:givens", valid.scalarGivenFactIds.map(id => asFact(valid, id))),
+      paragraphOf("root:goals", valid.goalFactIds.map(id => asFact(valid, id)))
+    ])
+  };
+  const validation = validateStatementComposition(valid, outOfOrder);
+  assert.equal(validation.valid, false);
+  assert.ok(validation.errors.includes("composition-selected-path-dependency:selectedRelation:0:eq_h"));
+});
