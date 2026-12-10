@@ -8,6 +8,7 @@ import {
   DimensionalContractError
 } from "../src/cas/units/dimensional_analysis.js";
 import { evaluatePhysicalAST } from "../src/cas/units/index.js";
+import { generateProblem } from "../src/core/problem_gen.js";
 import {
   admitSolverEquations,
   getSolverRelations
@@ -187,6 +188,34 @@ test("valid strict empirical relations remain solver-capable and retain equation
   assert.equal(admitted.dimensionalAudit.base.status, "consistent");
   assert.equal(relations.length, 1);
   assert.strictEqual(relations[0], admitted);
+});
+
+test("problem generation cannot re-admit an excluded equation through a supplied relation list", () => {
+  const invalid = {
+    id: "strict-generator-bypass",
+    name: "Invalid strict relation",
+    baseFormula: "distance = duration",
+    nodes: ["distance", "duration"],
+    requiredUnits: { distance: "m", duration: "s" },
+    solverCapable: true
+  };
+  const topic = {
+    id: "strict-generator-bypass-topic",
+    title: "Strict generator bypass",
+    varsDb,
+    equations: [invalid],
+    solverRelations: [invalid],
+    createSystem: ({ sys }) => ({
+      sys,
+      distance: 3,
+      duration: 5,
+      _u: { distance: "m", duration: "s" }
+    })
+  };
+  assert.throws(
+    () => generateProblem(topic, () => 0, { mode: "SI" }),
+    /Failed to generate valid problem/
+  );
 });
 
 test("one invalid system variant excludes the strict equation from every solver frame", () => {
