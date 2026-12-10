@@ -347,7 +347,7 @@ function renderCollectionNode(ir, collectionFact, node) {
     }];
   }
 
-  return rows.map(row => {
+  return rows.map((row, rowIndex) => {
     const content = [{
       type: "text",
       text: payload.rowLabel + " " + (row.rowName || String(row.index)) + ": "
@@ -362,7 +362,11 @@ function renderCollectionNode(ir, collectionFact, node) {
     });
     content.push({ type: "text", text: "." });
     const rowFactIds = row.cellFactIds.filter(Boolean);
-    return paragraphBlock(content, [collectionFact.id, ...rowFactIds], "collection");
+    return paragraphBlock(
+      content,
+      [...(rowIndex === 0 ? [collectionFact.id] : []), ...rowFactIds],
+      "collection"
+    );
   });
 }
 
