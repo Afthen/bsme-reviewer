@@ -4,6 +4,7 @@
  */
 
 import { DIMENSIONS } from "../../../core/dimensions.js";
+import { CONSTANTS_DB } from "../../../core/constants_registry.js";
 
 export const HVAC_BASE_VARS = Object.freeze({
   // --- Pressures ---
@@ -125,7 +126,7 @@ export const HVAC_BASE_VARS = Object.freeze({
     nameAliases: ["Specific Volume of Moist Air", "Moist Air Specific Volume"],
     symbolAliases: ["v", "V_s"],
     aliases: ["Specific Volume of Moist Air", "Moist Air Specific Volume", "v"],
-    dimension: DIMENSIONS.VOLUME,
+    dimension: DIMENSIONS.SPECIFIC_VOLUME,
     unit: "m^3/kg"
   },
 
@@ -190,8 +191,8 @@ export const HVAC_BASE_VARS = Object.freeze({
   "V_m": { name: "Mixed Air Volume", symbol: "V_m", dimension: DIMENSIONS.VOLUME_FLOW, unit: "m^3/s", aliases: ["Mixed Air Volume Flow", "Entering Coil Volume Flow"] },
   "V_s": { name: "Supply Air Volume", symbol: "V_s", dimension: DIMENSIONS.VOLUME_FLOW, unit: "m^3/s", aliases: ["Supply Air Volume Flow", "Supply Fan Capacity"] },
   "V_r": { name: "Return Air Volume", symbol: "V_r", dimension: DIMENSIONS.VOLUME_FLOW, unit: "m^3/s", aliases: ["Return Air Volume Flow", "Return Fan Capacity"] },
-  "v_o": { name: "Outside Air Specific Volume", symbol: "v_o", dimension: DIMENSIONS.VOLUME, unit: "m^3/kg", aliases: ["Specific Volume of Outside Air"] },
-  "v_m": { name: "Mixed Air Specific Volume", symbol: "v_m", dimension: DIMENSIONS.VOLUME, unit: "m^3/kg", aliases: ["Specific Volume of Mixed Air"] },
-  "v_s": { name: "Supply Air Specific Volume", symbol: "v_s", dimension: DIMENSIONS.VOLUME, unit: "m^3/kg", aliases: ["Specific Volume of Supply Air"] },
-  "c_pa": { name: "Specific Heat of Air", symbol: "c_{pa}", dimension: DIMENSIONS.SPECIFIC_ENERGY, unit: "kJ/kg-ΔK", isConstant: true, constantClass: "material_property", goalEligibility: "sampled-only", aliases: ["Specific Heat of Air", "Air Specific Heat", "c_{pa}"] }
+  "v_o": { name: "Outside Air Specific Volume", symbol: "v_o", dimension: DIMENSIONS.SPECIFIC_VOLUME, unit: "m^3/kg", aliases: ["Specific Volume of Outside Air"] },
+  "v_m": { name: "Mixed Air Specific Volume", symbol: "v_m", dimension: DIMENSIONS.SPECIFIC_VOLUME, unit: "m^3/kg", aliases: ["Specific Volume of Mixed Air"] },
+  "v_s": { name: "Supply Air Specific Volume", symbol: "v_s", dimension: DIMENSIONS.SPECIFIC_VOLUME, unit: "m^3/kg", aliases: ["Specific Volume of Supply Air"] },
+  "c_pa": CONSTANTS_DB.c_pa
 });
