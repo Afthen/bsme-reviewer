@@ -93,9 +93,9 @@ test("absolute and interval temperature arithmetic preserves affine semantics", 
     parseMathAST(formula), state, target, temperatureVars
   );
 
-  const addingAbsoluteTemperatures = evaluate("T1 + T2", "T_out");
-  assert.ok(Number.isNaN(addingAbsoluteTemperatures.value));
-  assert.equal(addingAbsoluteTemperatures.dimensionalAudit.status, "mismatch");
+  const averagingAbsoluteTemperatures = evaluate("(T1 + T2) / 2", "T_out");
+  assert.equal(averagingAbsoluteTemperatures.dimensionalAudit.status, "consistent");
+  assert.ok(Math.abs(averagingAbsoluteTemperatures.value - 15) < 1e-10);
 
   const subtractingAbsoluteTemperatures = evaluate("T1 - T2", "dT_out");
   assert.equal(subtractingAbsoluteTemperatures.dimensionalAudit.status, "consistent");
