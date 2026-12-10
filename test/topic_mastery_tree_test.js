@@ -270,8 +270,8 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
 
     const machine = findNode(host, "subject", "Machine Design");
     const air = findNode(host, "subject", "Air Conditioning");
-    assert.equal(percentageFor(machine), "50% · 3/4");
-    assert.equal(percentageFor(air), "—");
+    assert.equal(percentageFor(machine), "50% · 3/4 · 1 not assessed");
+    assert.match(percentageFor(air), /^Not assessed · 0\//);
     assert.equal(childTreeNodes(machine).length, 0, "subjects are collapsed on first render");
 
     disclosureFor(machine).click();
@@ -723,9 +723,9 @@ test("MCQ banks use the same topic mastery presentation and sort by their own ev
     const lowPercentage = low.querySelectorAll(".topic-mastery-percentage")[0];
     assert.ok(low.classList.contains("topic-mastery-topic"),
       "MCQ bank leaves receive the same topic styling as generated-topic leaves");
-    assert.equal(lowPercentage.textContent, "20% · 2/10");
+    assert.equal(lowPercentage.textContent, "20% · 2/10 · 8 not assessed");
     assert.equal(lowPercentage.title,
-      "2 of 10 items practiced; unassessed items contribute 0% to aggregate mastery");
+      "2 of 10 items currently retain evidence; 0 previously assessed but decayed; 8 never assessed.");
 
     const categoryNode = findNode(host, "category", "Control");
     const categoryPercentage = categoryNode.querySelectorAll(".topic-mastery-percentage")[0];
