@@ -300,12 +300,22 @@ try{
       // Wait for the CSS width/flex transition to settle before measuring SVGs.
       await page.waitForTimeout(250);
       try {
-        await page.waitForSelector("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure",{timeout:60000});
+        await page.waitForSelector("#view-problem.active #p-spatial-diagram .spatial-figure, #view-problem.active #p-spatial-diagram .spatial-svg-figure",{state:"visible",timeout:60000});
       } catch (error) {
         const state=await page.evaluate(()=>({
           selectedTopics:localStorage.getItem("bsme.selectedTopicIds"),
           sessionKeys:Object.keys(localStorage).filter(key=>/problem/i.test(key)),
+          activeProblemView:document.querySelector("#view-problem")?.classList.contains("active")??false,
+          spatialSlotCount:document.querySelectorAll("#p-spatial-diagram").length,
           spatialSlot:document.querySelector("#p-spatial-diagram")?.innerHTML.slice(0,2500)??null,
+          figureDiagnostics:[...document.querySelectorAll("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure")].map(figure=>({
+            className:figure.className,
+            rect:(()=>{const r=figure.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})(),
+            display:getComputedStyle(figure).display,
+            visibility:getComputedStyle(figure).visibility,
+            opacity:getComputedStyle(figure).opacity,
+            parentDisplay:getComputedStyle(figure.parentElement).display
+          })),
           title:document.querySelector("#p-title")?.textContent??null,
           bodyTail:document.body.innerText.slice(-1400)
         }));
@@ -314,7 +324,7 @@ try{
       }
       await page.evaluate(()=>document.fonts?.ready);
       const report=await page.evaluate(viewKind=>{
-        const figure=document.querySelector("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure"),svg=figure?.querySelector("svg");
+        const figure=document.querySelector("#view-problem.active #p-spatial-diagram .spatial-figure, #view-problem.active #p-spatial-diagram .spatial-svg-figure"),svg=figure?.querySelector("svg");
         const projection=figure?.dataset.spatialProjection;
         const model=figure?.dataset.spatialModel;
         const isProjection=viewKind==="projection-layout";
