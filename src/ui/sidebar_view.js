@@ -116,9 +116,14 @@ export function initSidebarView() {
       "[tabindex]:not([tabindex='-1'])"
     ].join(",");
     const focusable = Array.from(drawer.querySelectorAll(focusableSelector))
-      .filter(element => !element.hidden &&
-        element.getAttribute("aria-hidden") !== "true" &&
-        element.getAttribute("tabindex") !== "-1");
+      .filter(element => {
+        const style = window.getComputedStyle?.(element);
+        return !element.hidden &&
+          element.getAttribute("aria-hidden") !== "true" &&
+          element.getAttribute("tabindex") !== "-1" &&
+          style?.display !== "none" &&
+          style?.visibility !== "hidden";
+      });
     if (focusable.length === 0) {
       event.preventDefault();
       closeButton?.focus();
