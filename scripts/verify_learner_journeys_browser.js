@@ -575,13 +575,13 @@ function modulusToMPa(quantity) {
 async function readDisplayedQuantityIfPresent(page, variable) {
   const locator = page.locator(`#p-statement .interactive-var[data-var="${variable}"]`);
   if (await locator.count() === 0) return null;
-  const token = locator.first().evaluate(element => {
+  const token = locator.first().evaluate((element, variable) => {
     const wrapper = element.closest(".math-token");
     const text = wrapper?.textContent || "";
     const match = text.match(/=\\s*([+-]?[0-9][0-9,]*(?:\\.[0-9]+)?(?:e[+-]?[0-9]+)?)\\s*(.*)$/i);
     const unit = wrapper?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.textContent || "";
     return match ? { value: Number(match[1].replaceAll(",", "")), unit: unit || match[2] } : null;
-  });
+  }, variable);
   return token;
 }
 
