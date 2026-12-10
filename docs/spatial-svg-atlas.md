@@ -2,10 +2,10 @@
 
 **Status:** Implemented as a terminal verification/evidence compositor. It is not a production diagram renderer, a domain model, or a source of engineering truth.
 
-**Parent plan:** [#267 — Remaining generated-problem spatial migration and platform completion](https://github.com/Afthen/bsme-reviewer/issues/267)  
+**Historical platform origin:** [#267](https://github.com/Afthen/bsme-reviewer/issues/267)  
 **Phase workstream:** [#281 — Adversarial verification and spatial platform robustness](https://github.com/Afthen/bsme-reviewer/issues/281)  
 **Implementation task:** [#287 — SVG-native multiscale evidence atlas](https://github.com/Afthen/bsme-reviewer/issues/287)  
-**Implementation candidate:** [#314](https://github.com/Afthen/bsme-reviewer/pull/314); historical preflight [#288](https://github.com/Afthen/bsme-reviewer/pull/288) is superseded and must not merge separately.
+**Implementation delivery:** PR [#314](https://github.com/Afthen/bsme-reviewer/pull/314) is complete and merged; it is historical provenance, not an active candidate. The current runtime contract is [Spatial Models](spatial-models.md) and [Spatial SVG Renderer](spatial-svg-renderer.md). Historical preflight [#288](https://github.com/Afthen/bsme-reviewer/pull/288) is superseded.
 
 ## 1. Purpose and boundary
 
@@ -132,7 +132,7 @@ This first version provides page overviews and per-diagram addressability. It do
 - `test/spatial_svg_atlas_test.js` covers deterministic ordering, multi-page partitioning, source immutability, viewBox preservation, ID namespacing/reference rewriting, accessibility, external-resource rejection, unsupported active content, malformed input, metadata limits, source depth/element/text budgets, extreme aspect ratios, hostile title text, and impossible layout budgets.
 - `test/spatial_svg_renderer_test.js` asserts that the upstream renderer emits portable presentation-attribute styling.
 - `test/spatial_renderer_visual.html` composes five independently rendered sources: spur-gear physical geometry, open-feedwater schematic topology, open-belt extension proof, shared Brayton process schematic, and Wind energy-conversion schematic.
-- `scripts/verify_spatial_visual.js` checks page IDs/references and manifest consistency, captures desktop/mobile/narrow-mobile raster derivatives, and writes an SVG page plus JSON manifest under `artifacts/`. The exact current candidate visual artifact was manually inspected at desktop/mobile/narrow-mobile; the five diagrams remain separately rendered in the real application visual matrix.
+- `scripts/verify_spatial_visual.js` checks page IDs/references and manifest consistency, captures desktop/mobile/narrow-mobile raster derivatives, and writes an SVG page plus JSON manifest under `artifacts/`. The Phase 7 delivery artifact was manually inspected at desktop/mobile/narrow-mobile; the five diagrams remain separately rendered in the real application visual matrix.
 
 The current workflow upload allowlist retains `artifacts/*.png` only. The generated `.svg` and `.json` are produced in the runner but are not retained as downloadable workflow artifacts until the workflow allowlist is explicitly approved and updated. Do not describe those vector files as uploaded artifacts before that change is authorized and verified.
 

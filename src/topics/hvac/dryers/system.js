@@ -18,29 +18,29 @@ const US_UNITS = Object.freeze({
   Q_h: "Btu/min", h_fg: "Btu/lb_m", Q_evap: "Btu/min", eta_d: "%"
 });
 
-export function createDryerSystem({ sys = "SI" } = {}) {
+export function createDryerSystem({ sys = "SI", rng = Math.random } = {})
   const isUS = sys === "US";
   // Fixed representative evaporation state; h_fg is a rounded educational value
   // (2400 kJ/kg) within 0.5% of the ASHRAE 38°C reference (2411 kJ/kg).
   const t_evap = 38;
   const h_fg = 2400;
 
-  const M_w1 = [55, 60, 65][Math.floor(Math.random() * 3)];
-  const M_w2 = [10, 12, 15][Math.floor(Math.random() * 3)];
+  const M_w1 = [55, 60, 65][Math.floor(rng() * 3)];
+  const M_w2 = [10, 12, 15][Math.floor(rng() * 3)];
   const W_1 = 0.012;
   const W_2 = 0.032;
 
   const source = isUS
     ? {
         m_f: convertUnitValue(
-          [100, 120, 150][Math.floor(Math.random() * 3)],
+          [100, 120, 150][Math.floor(rng() * 3)],
           "lb_m/min",
           "kg/s"
         ),
         v_1: convertUnitValue(13.9, "ft^3/lb_m", "m^3/kg"),
         t_a1: convertUnitValue(80, "°F", "°C"),
         t_a2: convertUnitValue(
-          [185, 200, 220][Math.floor(Math.random() * 3)],
+          [185, 200, 220][Math.floor(rng() * 3)],
           "°F",
           "°C"
         ),
@@ -51,10 +51,10 @@ export function createDryerSystem({ sys = "SI" } = {}) {
         ),
       }
     : {
-        m_f: [1, 1.5, 2][Math.floor(Math.random() * 3)],
+        m_f: [1, 1.5, 2][Math.floor(rng() * 3)],
         v_1: 0.87,
         t_a1: 28,
-        t_a2: [85, 95, 105][Math.floor(Math.random() * 3)],
+        t_a2: [85, 95, 105][Math.floor(rng() * 3)],
         c_pa: 1.0062
       };
 
