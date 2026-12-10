@@ -350,7 +350,7 @@ function renderCollectionNode(ir, collectionFact, node) {
   return rows.map((row, rowIndex) => {
     const content = [{
       type: "text",
-      text: payload.rowLabel + " " + (row.rowName || String(row.index)) + ": "
+      text: (rowIndex === 0 ? payload.title + " — " : "") + payload.rowLabel + " " + (row.rowName || String(row.index)) + ": "
     }];
     columns.forEach((column, index) => {
       if (index) content.push({ type: "text", text: ", " });
