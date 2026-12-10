@@ -15,8 +15,8 @@ export const SHAFT_ASME_VARS_DB = Object.freeze({
   "M_h": SHAFT_BASE_VARS.M_h,
   "M_v": SHAFT_BASE_VARS.M_v,
   "M": SHAFT_BASE_VARS.M,
-  "S_y": { ...SHAFT_BASE_VARS.S_y, name: "Synthetic Exercise Yield Strength", aliases: ["Synthetic Exercise Yield Strength", "Yield Strength"] },
-  "S_ut": { ...SHAFT_BASE_VARS.S_ut, name: "Synthetic Exercise Ultimate Tensile Strength", aliases: ["Synthetic Exercise Ultimate Tensile Strength", "Ultimate Tensile Strength"] },
+  "S_y": { ...SHAFT_BASE_VARS.S_y, name: "Synthetic Exercise Yield Strength", nameAliases: ["Synthetic Exercise Yield Strength", "Yield Strength"], aliases: ["Synthetic Exercise Yield Strength", "Yield Strength"] },
+  "S_ut": { ...SHAFT_BASE_VARS.S_ut, name: "Synthetic Exercise Ultimate Tensile Strength", nameAliases: ["Synthetic Exercise Ultimate Tensile Strength", "Ultimate Tensile Strength"], aliases: ["Synthetic Exercise Ultimate Tensile Strength", "Ultimate Tensile Strength"] },
   "S_sy_lim": {
     name: "ASA B17C Yield Shear Bound (30% of Synthetic Sy)",
     symbol: "S_{s,y}",
@@ -36,7 +36,7 @@ export const SHAFT_ASME_VARS_DB = Object.freeze({
     aliases: ["ASA B17C Governing Unkeyed Allowable Shear Stress", "Unkeyed Code Shear Stress"]
   },
   "k_key": {
-    name: "ASME Keyway Reduction Factor",
+    name: "Synthetic ASA B17C Keyway Reduction Factor (Illustrative 0.75)",
     symbol: "k_{key}",
     dimension: DIMENSIONS.DIMENSIONLESS,
     unit: "dimless",
@@ -45,13 +45,13 @@ export const SHAFT_ASME_VARS_DB = Object.freeze({
     aliases: ["Synthetic ASA B17C Keyway Reduction Factor", "Keyway Stress Derating Factor"]
   },
   "S_s": {
-    name: "ASME Design Allowable Shear Stress",
+    name: "ASA B17C Design Allowable Shear Stress",
     symbol: "S_s",
     dimension: DIMENSIONS.STRESS,
     unit: "MPa",
-    nameAliases: ["ASME Design Allowable Shear Stress", "Code Allowable Shear Stress"],
+    nameAliases: ["ASA B17C Design Allowable Shear Stress", "Code Allowable Shear Stress"],
     symbolAliases: ["S_s", "\\tau_{allow}"],
-    aliases: ["ASME Design Allowable Shear Stress", "Code Allowable Shear Stress"]
+    aliases: ["ASA B17C Design Allowable Shear Stress", "Code Allowable Shear Stress"]
   },
   "C_m": {
     name: "Synthetic ASA B17C Bending Shock Factor",
@@ -90,22 +90,22 @@ export const SHAFT_ASME_VARS_DB = Object.freeze({
     aliases: ["Shock-Factored Torque", "Weighted Twisting Moment"]
   },
   "T_e": {
-    name: "ASME Equivalent Twisting Moment",
+    name: "ASA B17C Equivalent Twisting Moment",
     symbol: "T_e",
     dimension: DIMENSIONS.TORQUE,
     unit: "N-m",
-    nameAliases: ["ASME Equivalent Twisting Moment", "Code Equivalent Torque"],
+    nameAliases: ["ASA B17C Equivalent Twisting Moment", "Code Equivalent Torque"],
     symbolAliases: ["T_e"],
-    aliases: ["ASME Equivalent Twisting Moment", "Code Equivalent Torque"]
+    aliases: ["ASA B17C Equivalent Twisting Moment", "Code Equivalent Torque"]
   },
   "M_e": {
-    name: "ASME Equivalent Bending Moment",
+    name: "ASA B17C Equivalent Bending Moment",
     symbol: "M_e",
     dimension: DIMENSIONS.TORQUE,
     unit: "N-m",
-    nameAliases: ["ASME Equivalent Bending Moment", "Code Equivalent Moment"],
+    nameAliases: ["ASA B17C Equivalent Bending Moment", "Code Equivalent Moment"],
     symbolAliases: ["M_e"],
-    aliases: ["ASME Equivalent Bending Moment", "Code Equivalent Moment"]
+    aliases: ["ASA B17C Equivalent Bending Moment", "Code Equivalent Moment"]
   },
   "Z_p": SHAFT_BASE_VARS.Z_p,
   "d": SHAFT_BASE_VARS.d,
