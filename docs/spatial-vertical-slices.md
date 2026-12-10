@@ -1,6 +1,6 @@
 # Recursive spatial vertical slices — Phase 4
 
-**Status:** Two executable, opt-in topic adapters now use the shared recursive composition and capability-based layout contracts. Neither adapter is wired into the production problem renderer.
+**Status:** Historical record of the two original recursive vertical-slice examples (spur-gear pitch mesh and open-feedwater heater). Their adapters are now part of the production recursive spatial path; see [Spatial Models](spatial-models.md) for the canonical current inventory.
 
 **Parent plan:** [Recursive, domain-neutral spatial diagram platform](https://github.com/Afthen/bsme-reviewer/issues/268)  
 **Phase workstream:** [#277 — Physical and schematic recursive spatial vertical slices](https://github.com/Afthen/bsme-reviewer/issues/277)  
@@ -16,7 +16,7 @@ Both slices follow the same one-way sequence:
 
 The topic system remains the source of engineering values. Composition carries reusable definitions, parameterized instances, frames, typed ports, connections, and exposures. Projection derives the view-specific semantics. Layout resolves presentation-only degrees of freedom. The two topic adapters do not call the legacy `createSpatialModel` path.
 
-The Phase 4 output is still not a rendered diagram. The existing `spatial_scene_view.js` renderer and production topic `diagram.js` adapters remain authoritative until the Phase 5 renderer boundary and later Phase 6 migration are accepted.
+This section records the original Phase 4 renderer-neutral proof. Subsequent renderer and migration phases integrated the recursive adapters into generated-problem production views. The current consumer inventory and legacy compatibility boundary are maintained in [Spatial Models](spatial-models.md).
 
 ## 2. Physical vertical slice — spur-gear pitch mesh
 
