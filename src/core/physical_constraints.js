@@ -246,8 +246,11 @@ export function validateRelationConstraints(state, relation, varsDb = {}) {
         rightFactor,
         unit: state?._u?.[left] || leftMeta.unit
       };
+      const rightDescription = rightVariable
+        ? (rightFactor === 1 ? rightVariable : String(rightFactor) + " * " + rightVariable)
+        : String(constraint.right);
       throw new PhysicalDomainError(
-        `Equation [${relation.name || relation.id}] physical constraint failed: ${left} ${operator} ${rightVariable || constraint.right}.`,
+        `Equation [${relation.name || relation.id}] physical constraint failed: ${left} ${operator} ${rightDescription}.`,
         details
       );
     }
