@@ -12,7 +12,7 @@ import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
 import { createDemandHierarchySystem } from "./demand_hierarchy/system.js";
 import { createVariableLoadsVarsDb } from "./schema.js";
 
-const randomBetween = (min, max) => min + Math.random() * (max - min);
+const randomBetween = (rng, min, max) => min + rng() * (max - min);
 
 export function createVariableLoadsSystem({
   sys = "SI",
@@ -21,7 +21,8 @@ export function createVariableLoadsSystem({
   hierarchy = DEFAULT_DEMAND_HIERARCHY,
   loadSamples = null,
   timeStep = null,
-  ratedCapacity = null
+  ratedCapacity = null,
+  rng = Math.random
 } = {}) {
   const intervalCount = count ?? (
     Array.isArray(loadSamples) ? loadSamples.length - 1 : 12
@@ -48,16 +49,16 @@ export function createVariableLoadsSystem({
     const hierarchyRoot = Object.prototype.hasOwnProperty.call(hierarchy, "peakLoad")
       ? hierarchy
       : { ...hierarchy, peakLoad: observedPeak };
-    demand = createDemandHierarchySystem(hierarchyRoot, randomBetween);
+    demand = createDemandHierarchySystem(hierarchyRoot, (min, max) => randomBetween(rng, min, max));
     const mismatch = Math.abs(demand.rootPeak - observedPeak);
     if (mismatch > Math.max(1, observedPeak) * 1e-10) {
       throw new RangeError("The demand hierarchy root peak must match the load-profile peak.");
     }
     samples = [...loadSamples];
   } else {
-    demand = createDemandHierarchySystem(hierarchy, randomBetween);
-    const firstHarmonic = randomBetween(0.12, 0.22);
-    const secondHarmonic = randomBetween(0.06, 0.12);
+    demand = createDemandHierarchySystem(hierarchy, (min, max) => randomBetween(rng, min, max));
+    const firstHarmonic = randomBetween(rng, 0.12, 0.22);
+    const secondHarmonic = randomBetween(rng, 0.06, 0.12);
     const baselineFraction = 1 - firstHarmonic - secondHarmonic;
     samples = Array.from({ length: intervalCount + 1 }, (_, index) => {
       const phase = 2 * Math.PI * index / intervalCount;
@@ -71,7 +72,7 @@ export function createVariableLoadsSystem({
   }
 
   const Max_Load = demand.rootPeak;
-  const dt = timeStep ?? randomBetween(0.5, 2);
+  const dt = timeStep ?? randomBetween(rng, 0.5, 2);
   if (!Number.isFinite(dt) || dt <= 0) {
     throw new RangeError("Uniform load-sample spacing must be positive and finite.");
   }
@@ -79,7 +80,7 @@ export function createVariableLoadsSystem({
   const N_intervals = intervalCount;
   const E_total = integrateUniform(samples, dt, method);
   const Avg_Load = E_total / Hours_Period;
-  const Rated_Cap = ratedCapacity ?? Max_Load * randomBetween(1.05, 1.35);
+  const Rated_Cap = ratedCapacity ?? Max_Load * randomBetween(rng, 1.05, 1.35);
   if (!Number.isFinite(Rated_Cap) || Rated_Cap <= Max_Load) {
     throw new RangeError("Plant rated capacity must be finite and exceed coincident peak load.");
   }
