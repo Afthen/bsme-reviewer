@@ -328,6 +328,20 @@ test("Lewis form factors use pressure angle and helical formative teeth", async 
   assert.equal(minimumFullDepthPinionTeeth(20), 18);
   assert.equal(minimumFullDepthPinionTeeth(14.5), 32);
 
+  // Interpolation is an explicit approximation between finite source rows.
+  // The source's separate RACK row is not continuous with the last finite-N
+  // value; preserve that distinction rather than smoothing it away.
+  close(lookupLewisFormFactor(14.5, 21), 0.2875, "14.5° midpoint interpolation 20–22");
+  close(lookupLewisFormFactor(20, 21), 0.325, "20° midpoint interpolation 20–22");
+  close(lookupLewisFormFactor(14.5, 300), 0.382, "14.5° finite 300-tooth source row");
+  close(lookupLewisFormFactor(20, 300), 0.471, "20° finite 300-tooth source row");
+  close(lookupLewisFormFactor(14.5, 300.001), 0.390, "14.5° separate rack-limit row");
+  close(lookupLewisFormFactor(20, 300.001), 0.484, "20° separate rack-limit row");
+  assert.throws(() => lookupLewisFormFactor(25, 20), RangeError);
+  assert.throws(() => lookupLewisFormFactor(20, 15), RangeError);
+  assert.throws(() => minimumFullDepthPinionTeeth(0), RangeError);
+  assert.throws(() => minimumFullDepthPinionTeeth(90), RangeError);
+
   for (const [id, pressureAngleKey] of [
     ["spur_gears", "phi"],
     ["helical_gears", "phi_n"]
