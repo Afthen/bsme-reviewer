@@ -896,8 +896,8 @@ test("compound unit formatting preserves fractional exponents in typed derived u
   assert.equal(usBag.isUnknown, false);
   assert.deepEqual(siBag.dimMap, { M: 0.5, L: -0.5 });
   assert.deepEqual(usBag.dimMap, siBag.dimMap);
-  assert.match(unitToTex(siUnit), /\\^\\{0\\.5\\}/,
+  assert.ok(unitToTex(siUnit).includes("^{0.5}"),
     "SI Buckingham coefficient units must render the square-root exponent");
-  assert.match(unitToTex(usUnit), /\\^\\{0\\.5\\}/,
+  assert.ok(unitToTex(usUnit).includes("^{0.5}"),
     "US Buckingham coefficient units must render the square-root exponent");
 });
