@@ -50,11 +50,12 @@ test("drift-inclusive COC satisfies independent water and dissolved-solids balan
 test("US generator's complete discrete temperature/COC sample space excludes exactly the infeasible combinations", () => {
   const infeasible = [];
   const driftFraction = COOLING_TOWER_SYNTHETIC_ASSUMPTIONS.driftFractionPercent / 100;
+  const usSpecificHeat = convertUnitValue(COOLING_TOWER_SYNTHETIC_ASSUMPTIONS.waterSpecificHeatKJPerKgK, "kJ/(kg*ΔK)", "Btu/(lb_m*Δ°R)");
   for (const t1 of [96, 100, 105]) {
     for (const t2 of [85, 88, 90]) {
       const range = t1 - t2;
       const evaporationPerCirculatingMass =
-        (1.0 * range / (58.0 - 41.5)) * (0.028 - 0.015);
+        (usSpecificHeat * range / (58.0 - 41.5)) * (0.028 - 0.015);
       for (const coc of [3, 4, 5]) {
         const blowdownPerCirculatingMass =
           evaporationPerCirculatingMass / (coc - 1) - driftFraction;
@@ -107,5 +108,7 @@ test("cooling tower COC relation explicitly includes drift in the concentrated o
   const relation = COOLING_TOWER_RELATIONS.find(item => item.id === "eq_ct_coc");
   assert.ok(relation);
   assert.equal(relation.baseFormula, "COC = 1 + m_evap / (m_bd + m_drift)");
+  const drift = COOLING_TOWER_RELATIONS.find(item => item.id === "eq_ct_drift");
+  assert.equal(drift.baseFormula, "m_drift = f_drift * m_w / 100");
   assert.ok(relation.nodes.includes("m_drift"));
 });
