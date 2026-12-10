@@ -79,6 +79,7 @@ test("bearing-span constraints survive relation compilation and enter solver ste
 });
 
 test("problem generation rejects impossible bearing geometry before exposing a negative span", () => {
+  const validSource = shaftRigidityDeflectionTopic.createSystem({ sys: "SI" });
   const invalidTopic = {
     ...shaftRigidityDeflectionTopic,
     createSystem: () => ({
