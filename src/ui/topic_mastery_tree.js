@@ -486,8 +486,10 @@ export function renderTopicMasteryTree(container, options = {}) {
 
     if (node.type === "formula") {
       row.title = summary.hasEvidence
-        ? `${node.label} — ${Math.round(recursiveDisplayScore(summary) * 100)}% mastery, ${summary.attempts ?? "some"} observations`
-        : `${node.label} — not yet assessed`;
+        ? `${node.label} — ${Math.round(recursiveDisplayScore(summary) * 100)}% selection mastery from retained evidence`
+        : summary.hasAttempts
+          ? `${node.label} — previously assessed; evidence decayed below the retention threshold`
+          : `${node.label} — never assessed`;
     } else if (node.type === "mcq-set" && node.bank?.isCustom && onDeleteMcqSet) {
       const remove = document.createElement("button");
       remove.type = "button";
