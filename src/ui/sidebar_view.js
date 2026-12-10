@@ -18,9 +18,41 @@ export function initSidebarView() {
   const closeButton = document.getElementById("btn-close-sidebar");
   if (!drawer || !overlay) return;
 
+  const previousInert = new Map();
+  const setInert = (element, inert) => {
+    if (inert) {
+      if (!previousInert.has(element)) previousInert.set(element, Boolean(element.inert));
+      element.inert = true;
+    } else if (previousInert.has(element)) {
+      element.inert = previousInert.get(element);
+      previousInert.delete(element);
+    }
+  };
+
+  const syncBackgroundInert = modalOpen => {
+    const workspace = drawer.parentElement;
+    const roots = Array.from(document.body?.children || [])
+      .filter(element => element !== overlay && !element.contains?.(drawer));
+    const workspaceSiblings = Array.from(workspace?.children || [])
+      .filter(element => element !== drawer);
+    for (const element of [...roots, ...workspaceSiblings]) {
+      setInert(element, modalOpen);
+    }
+  };
+
   const syncAccessibility = open => {
+    const mobileModal = open && !isDesktopLayout();
     hamburger?.setAttribute("aria-expanded", String(open));
     drawer.setAttribute("aria-hidden", String(!open));
+    drawer.inert = !open;
+    if (mobileModal) {
+      drawer.setAttribute("role", "dialog");
+      drawer.setAttribute("aria-modal", "true");
+    } else {
+      drawer.removeAttribute("role");
+      drawer.removeAttribute("aria-modal");
+    }
+    syncBackgroundInert(mobileModal);
   };
 
   const close = ({ restoreFocus = true } = {}) => {
@@ -28,7 +60,7 @@ export function initSidebarView() {
     else drawer.classList.remove("open");
     overlay.classList.remove("active");
     syncAccessibility(false);
-    if (restoreFocus && !isDesktopLayout()) hamburger?.focus();
+    if (restoreFocus) hamburger?.focus();
   };
 
   const toggle = () => {
@@ -64,12 +96,49 @@ export function initSidebarView() {
     });
   });
   drawer.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !isDesktopLayout() && drawer.classList.contains("open")) {
+    const mobileOpen = !isDesktopLayout() && drawer.classList.contains("open");
+    if (event.key === "Escape" && mobileOpen) {
       event.preventDefault();
       close();
+      return;
+    }
+    if (event.key !== "Tab" || !mobileOpen) return;
+
+    const focusableSelector = [
+      "a[href]",
+      "button:not([disabled])",
+      "input:not([disabled])",
+      "select:not([disabled])",
+      "textarea:not([disabled])",
+      "[tabindex]:not([tabindex='-1'])"
+    ].join(",");
+    const focusable = Array.from(drawer.querySelectorAll(focusableSelector))
+      .filter(element => !element.hidden &&
+        element.getAttribute("aria-hidden") !== "true" &&
+        element.getAttribute("tabindex") !== "-1");
+    if (focusable.length === 0) {
+      event.preventDefault();
+      closeButton?.focus();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || !drawer.contains(active))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || !drawer.contains(active))) {
+      event.preventDefault();
+      first.focus();
     }
   });
-  syncAccessibility(isDesktopLayout() ? !drawer.classList.contains("collapsed") : drawer.classList.contains("open"));
+
+  syncAccessibility(
+    isDesktopLayout()
+      ? !drawer.classList.contains("collapsed")
+      : drawer.classList.contains("open")
+  );
   initialized = true;
 }
 
@@ -88,6 +157,21 @@ export function openSidebar() {
   }
   hamburger?.setAttribute("aria-expanded", "true");
   drawer.setAttribute("aria-hidden", "false");
+  drawer.inert = false;
+  if (!isDesktopLayout()) {
+    drawer.setAttribute("role", "dialog");
+    drawer.setAttribute("aria-modal", "true");
+    const workspace = drawer.parentElement;
+    for (const element of Array.from(document.body?.children || [])) {
+      if (element !== overlay && !element.contains?.(drawer)) element.inert = true;
+    }
+    for (const element of Array.from(workspace?.children || [])) {
+      if (element !== drawer) element.inert = true;
+    }
+  } else {
+    drawer.removeAttribute("role");
+    drawer.removeAttribute("aria-modal");
+  }
   document.dispatchEvent(new CustomEvent("bsme:sidebar-opened"));
   if (!isDesktopLayout()) closeButton?.focus();
 }
