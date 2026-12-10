@@ -939,3 +939,29 @@ test("loading reconciles a replica committed before an interrupted work-vector w
   assert.equal(getMasteryDetails(easy, topic).attempts, 1,
     "recovery must not duplicate the already committed evidence event");
 });
+
+
+test("portable mastery imports preserve endpoint-normalized selection evidence", () => {
+  const topic = { id: "selection_import_topic", equations: [easy, hard] };
+  reset([topic]);
+  const initial = getMasteryDetails(easy, topic);
+  while (getMasteryDetails(easy, topic).attempts < initial.complexity) {
+    recordAttempt(easy, true, topic.id);
+  }
+  const before = getMasteryDetails(easy, topic);
+  assert.equal(before.selectionMastery, 1);
+  assert.equal(before.evidenceState, "retained");
+
+  const payload = exportMasteryJSON();
+  reset([topic]);
+  assert.equal(importMasteryJSON(payload).success, true);
+
+  const after = getMasteryDetails(easy, topic);
+  assert.equal(after.hasAttempts, true);
+  assert.equal(after.hasEvidence, true);
+  assert.equal(after.evidenceState, "retained");
+  assert.equal(after.selectionEvidenceCoverage, before.selectionEvidenceCoverage);
+  assert.equal(after.selectionMastery, before.selectionMastery);
+  assert.equal(after.score, before.score,
+    "portable import must preserve the Bayesian posterior independently of selection mastery");
+});
