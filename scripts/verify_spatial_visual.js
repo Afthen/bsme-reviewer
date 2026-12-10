@@ -289,7 +289,7 @@ try{
       await page.locator("#view-study .study-launcher-start").click();
       await page.waitForFunction(() => {
         const drawer = document.getElementById("sidebar-drawer");
-        return drawer?.classList.contains("collapsed") && !drawer.classList.contains("open");
+        return drawer?.getAttribute("aria-hidden") === "true" && drawer.inert === true;
       }, null, { timeout: 5000 });
       // Wait for the CSS width/flex transition to settle before measuring SVGs.
       await page.waitForTimeout(250);
