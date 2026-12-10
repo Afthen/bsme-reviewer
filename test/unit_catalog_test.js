@@ -885,3 +885,19 @@ test("NIST volume and capacity units preserve U.S., Imperial, dry, liquid, and s
   assert.equal(convertUnitValue(1, "liq_pt", "qt"), 0.5);
   assert.ok(Math.abs(convertUnitValue(1, "acre_ft", "acre*ftUS") - 1) < 1e-10);
 });
+
+test("compound unit formatting preserves fractional exponents in typed derived units", () => {
+  const siUnit = "N^0.5*s/m";
+  const usUnit = "lb_f^0.5*min/ft";
+  const siBag = getUnitAtomBag(siUnit);
+  const usBag = getUnitAtomBag(usUnit);
+
+  assert.equal(siBag.isUnknown, false);
+  assert.equal(usBag.isUnknown, false);
+  assert.deepEqual(siBag.dimMap, { M: 0.5, L: -0.5 });
+  assert.deepEqual(usBag.dimMap, siBag.dimMap);
+  assert.match(unitToTex(siUnit), /\\^\\{0\\.5\\}/,
+    "SI Buckingham coefficient units must render the square-root exponent");
+  assert.match(unitToTex(usUnit), /\\^\\{0\\.5\\}/,
+    "US Buckingham coefficient units must render the square-root exponent");
+});
