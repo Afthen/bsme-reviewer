@@ -10,6 +10,18 @@ import { auditEquationEntity } from "../cas/units/dimensional_analysis.js";
 import { parseMathAST, getAstIdentifiers } from "../cas/ast.js";
 import { resolveCanonicalKey, isReservedMathToken } from "../cas/algebra.js";
 
+const EMPTY_VARS_DB = Object.freeze({});
+const DIMENSIONAL_ADMISSION_CACHE = new WeakMap();
+
+function cacheDimensionalAdmission(equation, varsDb, result) {
+  let bySchema = DIMENSIONAL_ADMISSION_CACHE.get(equation);
+  if (!bySchema) {
+    bySchema = new WeakMap();
+    DIMENSIONAL_ADMISSION_CACHE.set(equation, bySchema);
+  }
+  bySchema.set(varsDb, result);
+}
+
 export function defineEquation(spec = {}, options = {}) {
   const { id, name, canonicalTex } = spec;
   if (typeof id !== "string" || !id.trim()) throw new Error("Equation requires a non-empty globally unique id.");
@@ -108,10 +120,13 @@ function auditStrictSurface(formula, units, varsDb, surface, audit) {
  * A strict equation is admitted only when every strict base/system surface has
  * a complete registered unit map and a consistent dimensional audit.
  */
-export function applyDimensionalSolverAdmission(equation, varsDb = {}) {
+export function applyDimensionalSolverAdmission(equation, varsDb = EMPTY_VARS_DB) {
   if (!equation || typeof equation !== "object" || !Array.isArray(equation.nodes)) return equation;
+  const schema = varsDb && typeof varsDb === "object" ? varsDb : EMPTY_VARS_DB;
+  const cached = DIMENSIONAL_ADMISSION_CACHE.get(equation)?.get(schema);
+  if (cached) return cached;
 
-  const dimensionalAudit = auditEquationEntity(equation, varsDb);
+  const dimensionalAudit = auditEquationEntity(equation, schema);
   const strict = isStrictDimensionalEquation(equation);
   const baseIsStrict = equation.requiredUnits != null || equation.unitContract?.strict === true;
   const audits = [];
@@ -119,7 +134,7 @@ export function applyDimensionalSolverAdmission(equation, varsDb = {}) {
     audits.push(auditStrictSurface(
       equation.baseFormula,
       strictUnitsFor(equation),
-      varsDb,
+      schema,
       "base",
       dimensionalAudit.base
     ));
@@ -136,7 +151,7 @@ export function applyDimensionalSolverAdmission(equation, varsDb = {}) {
       ? auditStrictSurface(
           variant.baseFormula || variant.formula,
           strictUnitsFor(equation, variant),
-          varsDb,
+          schema,
           system,
           variantAudit
         )
@@ -161,7 +176,7 @@ export function applyDimensionalSolverAdmission(equation, varsDb = {}) {
         ? "non-strict-dimensional-audit-unknown"
         : null;
 
-  return Object.freeze({
+  const result = Object.freeze({
     ...equation,
     dimensionalAudit,
     solverCapable: admitted,
@@ -179,6 +194,9 @@ export function applyDimensionalSolverAdmission(equation, varsDb = {}) {
       })
     } : {})
   });
+  cacheDimensionalAdmission(equation, schema, result);
+  cacheDimensionalAdmission(result, schema, result);
+  return result;
 }
 
 export function isSolverEquation(equation) {
@@ -196,7 +214,7 @@ export function getSolverRelations(equations = [], varsDb = {}) {
         continue;
       }
       if (!equation) continue;
-      const admitted = applyDimensionalSolverAdmission(equation, varsDb || {});
+      const admitted = applyDimensionalSolverAdmission(equation, varsDb || EMPTY_VARS_DB);
       if (isSolverEquation(admitted)) relations.push(admitted);
     }
   };
