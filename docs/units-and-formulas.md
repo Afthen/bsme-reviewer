@@ -13,6 +13,9 @@ Register dimensions, atomic units, scales, aliases, prefixes, quantity kinds, an
 - Affine offsets belong in the unit registry.
 - Unit conversions occur at representation boundaries, not inside physical equations.
 - Strict unit contracts describe both the required evaluation frame and the required answer unit.
+- Dimensional audits are enforcement, not display-only diagnostics: AST evaluation rejects known incompatible operand/output dimensions before returning a numeric result, and explicit strict unit contracts fail closed when their dimensional audit is mismatched, unknown, incomplete, or unregistered.
+- Strict empirical equations remain solver-capable only when the base equation and every declared system variant have a consistent dimensional audit. Excluded equations remain in the canonical equation inventory with an inspectable solver-admission reason; they are not silently relabeled as empirical to bypass a strict contract.
+- Runtime dimensional checks use the active state units, with strict `requiredUnits` taking precedence. Absolute-temperature points and temperature intervals retain distinct affine semantics; subtraction of two absolute temperatures produces an interval, while an interval-valued expression cannot satisfy an absolute-temperature target.
 - Avoid hardcoded conversion factors in topic equations and unit-string conditionals.
 
 - A derivation's calculation frame is inferred from the complete RHS after token-level conversions. If that compound result unit differs from the boxed target unit, render a final conversion row before boxing. Compound result-frame conversions must decompose through the canonical unit registry rather than introducing an opaque composite scalar.
