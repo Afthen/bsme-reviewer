@@ -462,27 +462,33 @@ export function validateStatementIR(ir) {
   }
 
   const allGivenIds = ir.facts.filter(fact => fact.kind === "given").map(fact => fact.id).sort();
-  const collectionCellIds = (ir.collections || []).flatMap(collection =>
-    collection.rows.flatMap(row => row.cellFactIds.filter(Boolean))
+  const collectionList = Array.isArray(ir.collections) ? ir.collections : [];
+  const scalarGivenIds = Array.isArray(ir.scalarGivenFactIds) ? ir.scalarGivenFactIds : [];
+  const collectionCellIds = collectionList.flatMap(collection =>
+    (Array.isArray(collection.rows) ? collection.rows : [])
+      .flatMap(row => (Array.isArray(row.cellFactIds) ? row.cellFactIds : []).filter(Boolean))
   );
-  const coveredGivenIds = [...ir.scalarGivenFactIds, ...collectionCellIds].sort();
+  const coveredGivenIds = [...scalarGivenIds, ...collectionCellIds].sort();
   if (JSON.stringify(allGivenIds) !== JSON.stringify(coveredGivenIds)) {
     errors.push("given-fact-coverage-mismatch");
   }
   const collectionFacts = ir.facts.filter(fact => fact.kind === "collection").map(fact => fact.id).sort();
-  if (JSON.stringify(collectionFacts) !== JSON.stringify([...ir.collectionFactIds].sort())) {
+  const collectionIndexIds = Array.isArray(ir.collectionFactIds) ? ir.collectionFactIds : [];
+  if (JSON.stringify(collectionFacts) !== JSON.stringify([...collectionIndexIds].sort())) {
     errors.push("collection-fact-index-mismatch");
   }
   const goalFacts = ir.facts.filter(fact => fact.kind === "goal").map(fact => fact.id).sort();
-  if (JSON.stringify(goalFacts) !== JSON.stringify([...ir.goalFactIds].sort())) {
+  const goalIndexIds = Array.isArray(ir.goalFactIds) ? ir.goalFactIds : [];
+  if (JSON.stringify(goalFacts) !== JSON.stringify([...goalIndexIds].sort())) {
     errors.push("goal-fact-index-mismatch");
   }
   const selectedFacts = ir.facts.filter(fact => fact.kind === "selectedRelation" && fact.visibility).map(fact => fact.id);
-  if (JSON.stringify(selectedFacts) !== JSON.stringify(ir.selectedRelationFactIds)) {
+  const selectedIndexIds = Array.isArray(ir.selectedRelationFactIds) ? ir.selectedRelationFactIds : [];
+  if (JSON.stringify(selectedFacts) !== JSON.stringify(selectedIndexIds)) {
     errors.push("selected-relation-index-mismatch");
   }
 
-  for (const collection of ir.collections || []) {
+  for (const collection of (Array.isArray(ir.collections) ? ir.collections : [])) {
     const fact = byId.get(collection.factId);
     if (!fact || fact.kind !== "collection" || fact.payload.id !== collection.id ||
         JSON.stringify(fact.payload.rows) !== JSON.stringify(collection.rows)) {
