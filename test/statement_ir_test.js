@@ -304,3 +304,73 @@ test("repeated explicit givens receive unique occurrence identities", () => {
   assert.equal(validateStatementIR(ir).valid, true);
   assert.equal(validateStatementComposition(ir, composeStatementIR(ir, () => 0).selected).valid, true);
 });
+
+test("empty and single-fact statements remain valid bounded snapshots", () => {
+  const empty = buildStatementIR({ givens: [], visibleGoals: [], system: {}, varsDb: {} });
+  assert.deepEqual(empty.visibleFactIds, [empty.systemFactId]);
+  assert.equal(validateStatementComposition(empty, composeStatementIR(empty, () => 0).selected).valid, true);
+
+  const single = buildStatementIR({
+    givens: ["t_db"],
+    visibleGoals: ["h"],
+    system: { t_db: 25, h: 48, _u: { t_db: "°C", h: "kJ/kg" } },
+    varsDb: scalarVars
+  });
+  assert.equal(single.facts.filter(fact => fact.kind === "given").length, 1);
+  assert.equal(single.facts.filter(fact => fact.kind === "goal").length, 1);
+  assert.equal(validateStatementComposition(single, composeStatementIR(single, () => 0).selected).valid, true);
+});
+
+test("selected process stages retain their declared order across every composition", () => {
+  const ir = buildStatementIR({
+    givens: ["t_db"],
+    visibleGoals: ["h", "v"],
+    system: { t_db: 30, h: 55, v: 0.9, _u: { t_db: "°C", h: "kJ/kg", v: "m^3/kg" } },
+    varsDb: scalarVars,
+    selectedPath: [
+      { stepIndex: 0, relationId: "eq_stage_one", target: "h", nodes: ["h", "t_db"], visible: true },
+      { stepIndex: 1, relationId: "eq_stage_two", target: "v", nodes: ["v", "h"], visible: true }
+    ]
+  });
+  for (const candidate of composeAlternatives(ir)) {
+    const sequence = candidate.root.children.find(node => node.kind === "sequence");
+    assert.ok(sequence);
+    assert.deepEqual(sequence.children.map(node => node.factId), [
+      "selectedRelation:0:eq_stage_one",
+      "selectedRelation:1:eq_stage_two"
+    ]);
+  }
+});
+
+test("topic equation inventory alone cannot create selected-relation facts", () => {
+  const ir = buildStatementIR({
+    givens: ["t_db", "t_wb"],
+    visibleGoals: ["h"],
+    system: { t_db: 30, t_wb: 20, h: 55, _u: { t_db: "°C", t_wb: "°C", h: "kJ/kg" } },
+    varsDb: scalarVars,
+    topicConfig: {
+      id: "inventory-only",
+      equations: [{ id: "eq_air_enthalpy", nodes: ["h", "t_db", "t_wb"], baseFormula: "not projected" }]
+    }
+  });
+  assert.equal(ir.selectedRelationFactIds.length, 0);
+  assert.equal(ir.facts.some(fact => fact.kind === "selectedRelation"), false);
+  assert.doesNotMatch(JSON.stringify(ir), /not projected/);
+});
+
+test("sparse declared collections preserve empty cells without inventing values", () => {
+  const varsDb = {
+    A_1: { unit: "m", statementCollection: { id: "sparse", index: 1, columnId: "a", title: "Sparse set", rowLabel: "Row", columnLabel: "A", columnOrder: 0 } },
+    B_1: { unit: "s", statementCollection: { id: "sparse", index: 1, columnId: "b", title: "Sparse set", rowLabel: "Row", columnLabel: "B", columnOrder: 1 } },
+    A_2: { unit: "m", statementCollection: { id: "sparse", index: 2, columnId: "a", title: "Sparse set", rowLabel: "Row", columnLabel: "A", columnOrder: 0 } }
+  };
+  const ir = buildStatementIR({
+    givens: ["A_1", "B_1", "A_2"],
+    visibleGoals: [],
+    system: { A_1: 1, B_1: 2, A_2: 3, _u: { A_1: "m", B_1: "s", A_2: "m" } },
+    varsDb
+  });
+  assert.equal(ir.validation.collectionsSupported, true);
+  assert.deepEqual(ir.collections[0].rows[1].cellFactIds, ["given:A_2:0", null]);
+  assert.equal(validateStatementComposition(ir, composeStatementIR(ir, () => 0).selected).valid, true);
+});
