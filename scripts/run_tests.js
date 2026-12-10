@@ -32,6 +32,7 @@ if (fs.existsSync(genReg)) {
 const availableTestFiles = [
   "test/validator_contract_test.js",
   "test/validator_rng_test.js",
+  "test/strict_answer_frame_test.js",
   "test/mastery_selection_test.js",
   "test/run_test.js",
   "test/problem_statement_test.js",
@@ -83,7 +84,6 @@ const availableTestFiles = [
   "test/xmb_model_test.js",
   "test/unit_forms_test.js",
   "test/unit_conversion_view_test.js",
-  "test/strict_answer_frame_test.js",
   "test/unit_conversion_activity_test.js",
   "test/theme_contrast_test.js",
   "test/theme_controller_test.js",
