@@ -32,35 +32,28 @@ async function waitForApp(page) {
 }
 
 async function openStudySidebar(page) {
-  await page.evaluate(() => {
+  // Exercise the real control so aria-hidden, inert, modal semantics, and
+  // overlay state are synchronized together with the visual drawer class.
+  await page.locator("#btn-hamburger").click();
+  await page.waitForFunction(() => {
     const drawer = document.getElementById("sidebar-drawer");
-    if (window.matchMedia("(min-width: 769px)").matches) drawer?.classList.remove("collapsed");
-    else drawer?.classList.add("open");
-  });
+    const overlay = document.getElementById("sidebar-overlay");
+    const mobile = window.matchMedia("(max-width: 768px)").matches;
+    return drawer?.getAttribute("aria-hidden") === "false" &&
+      drawer.inert === false &&
+      (!mobile || (drawer.getAttribute("aria-modal") === "true" && overlay?.classList.contains("active")));
+  }, null, { timeout: 5000 });
 }
 
 async function closeStudySidebar(page) {
-  // Set the same final state as the close button without coupling this
-  // persistence test to pointer hit-testing during concurrent CSS transitions.
-  await page.evaluate(() => {
-    const drawer = document.getElementById("sidebar-drawer");
-    const overlay = document.getElementById("sidebar-overlay");
-    if (!drawer) return;
-    if (window.matchMedia("(min-width: 769px)").matches) {
-      drawer.classList.add("collapsed");
-      drawer.classList.remove("open");
-    } else {
-      drawer.classList.remove("open");
-      drawer.classList.add("collapsed");
-    }
-    overlay?.classList.remove("active");
-  });
+  await page.locator("#btn-close-sidebar").click();
   await page.waitForFunction(() => {
     const drawer = document.getElementById("sidebar-drawer");
-    return !drawer || (
-      drawer.classList.contains("collapsed") &&
-      !drawer.classList.contains("open")
-    );
+    const overlay = document.getElementById("sidebar-overlay");
+    return drawer?.getAttribute("aria-hidden") === "true" &&
+      drawer.inert === true &&
+      !drawer.classList.contains("open") &&
+      !overlay?.classList.contains("active");
   }, null, { timeout: 5000 });
   await page.waitForTimeout(250);
 }
