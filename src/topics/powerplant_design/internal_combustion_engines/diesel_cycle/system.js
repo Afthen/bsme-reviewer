@@ -4,9 +4,9 @@
 import { DIESEL_CYCLE_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 
-export function createDieselCycleSystem({ sys = "SI" } = {}) {
-  const r_k = [14.0, 16.0, 18.0, 20.0, 22.0][Math.floor(Math.random() * 5)];
-  const r_c = [1.5, 2.0, 2.5, 3.0][Math.floor(Math.random() * 4)];
+export function createDieselCycleSystem({ sys = "SI", rng = Math.random } = {}) {
+  const r_k = [14.0, 16.0, 18.0, 20.0, 22.0][Math.floor(rng() * 5)];
+  const r_c = [1.5, 2.0, 2.5, 3.0][Math.floor(rng() * 4)];
   const r_e = r_k / r_c;
   const k = 1.4;
   const c_p = 1.0062;
