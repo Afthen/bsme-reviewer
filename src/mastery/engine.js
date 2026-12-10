@@ -320,13 +320,16 @@ export function getMasteryDetails(equation, _topic = null) {
   const score = total > 0 ? alpha / total : 0.5;
   const hasEvidence = evidenceMass > Number.EPSILON * priorStrength;
   const hasAttempts = evidence.attempts > 0;
-  // Selection mastery is an endpoint-normalized evidence index, separate
-  // from the Bayesian posterior mean. Evidence coverage saturates at one
-  // prior-strength of retained mass; all-correct evidence can therefore
-  // reach exactly 100%, while unseen/fully-decayed material remains zero.
-  const selectionEvidenceCoverage = Math.max(0, Math.min(1, evidenceMass / priorStrength));
+  // Selection mastery is separate from the Bayesian posterior mean. Historical
+  // attempt coverage saturates at one complexity-scaled attempt per prior unit;
+  // the observed evidence ratio is then discounted by the existing work-clock
+  // retention. This permits exact 100% after sufficient all-correct evidence,
+  // while continued practice elsewhere decays selection mastery toward zero.
+  const selectionEvidenceCoverage = Math.max(0, Math.min(1, evidence.attempts / priorStrength));
   const selectionMastery = hasEvidence && evidenceMass > 0
-    ? Math.max(0, Math.min(1, (evidence.successes / evidenceMass) * selectionEvidenceCoverage))
+    ? Math.max(0, Math.min(1,
+      (evidence.successes / evidenceMass) * selectionEvidenceCoverage * evidence.retention
+    ))
     : 0;
 
   return {
