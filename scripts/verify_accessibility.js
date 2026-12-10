@@ -71,7 +71,37 @@ async function scan(page, label) {
           summary: node.failureSummary
         }))
       })),
-      visibleControls
+      visibleControls,
+      // These are final computed styles after the complete GitHub theme
+      // cascade, not token-only declarations. Transparent backgrounds and
+      // focus-only states still require separate manual/interactive review.
+      renderedStyleSamples: [...document.querySelectorAll(
+        "button,a[href],input,select,textarea,[role='button'],[role='checkbox'],[role='treeitem'],[role='tab'],svg,[data-octicon],.badge,.study-launcher-item"
+      )].filter(element => {
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 &&
+          style.display !== "none" && style.visibility !== "hidden";
+      }).map(element => {
+        const style = getComputedStyle(element);
+        return {
+          tag: element.tagName,
+          id: element.id || null,
+          className: typeof element.className === "string" ? element.className : null,
+          role: element.getAttribute("role"),
+          text: (element.innerText || element.textContent || "").trim().slice(0, 100),
+          color: style.color,
+          backgroundColor: style.backgroundColor,
+          borderColor: style.borderColor,
+          outlineColor: style.outlineColor,
+          outlineStyle: style.outlineStyle,
+          outlineWidth: style.outlineWidth,
+          boxShadow: style.boxShadow,
+          opacity: style.opacity,
+          fontSize: style.fontSize,
+          fontWeight: style.fontWeight
+        };
+      })
     };
   }, { label, tags });
   return result;
