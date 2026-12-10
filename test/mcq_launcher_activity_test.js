@@ -334,3 +334,42 @@ test("standalone MCQ Study summary retains batch selection and retry controls", 
   assert.match(text, /Back to Setup/);
   assert.equal(elements.some(element => element.className === "mcq-summary-batch"), true);
 });
+
+
+test("shared Test queue reports activity completion without MCQ-local controls", t => {
+  const { root } = installEnvironment(t);
+  renderMcqSummaryView(root, {
+    mode: "exam",
+    correct: 2,
+    total: 3,
+    percent: 67,
+    answered: 2,
+    unanswered: 1,
+    elapsedTime: "01:20",
+    selectedQuestionCount: 10,
+    missedCount: 2,
+    onRetryMissed: () => {},
+    onBackToSetup: () => {},
+    onNewBatch: () => {},
+    onContinueStudy: () => {},
+    examListContext: {
+      sessionItems: [],
+      letters: [],
+      isLocked: false,
+      getAnswer: () => undefined,
+      isPaused: () => false,
+      onToggleAnswer: () => {},
+      getAnsweredCount: () => 0,
+      getIsUnansweredPromptOpen: () => false,
+      onClearUnansweredPrompt: () => {},
+      renderQuestionMedia: () => null
+    }
+  });
+
+  const elements = allElements(root);
+  const text = elements.map(element => element.textContent).join(" ");
+  assert.match(text, /Activity Complete/);
+  assert.doesNotMatch(text, /Exam Complete|Retry Missed|New Batch|Next Batch Questions/);
+  assert.ok(elements.some(element => element.textContent === "Continue Study"));
+  assert.ok(elements.some(element => element.textContent === "Skip this activity"));
+});
