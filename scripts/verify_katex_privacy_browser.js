@@ -41,11 +41,14 @@ try {
       fallbackCount: nodes.length,
       rawTexVisible: nodes.some(node => node.textContent.includes("$") && /[a-z]/i.test(node.textContent)),
       renderedMathCount: root.querySelectorAll(".katex").length,
-      fallbackTitles: nodes.filter(node => node.title).length
+      fallbackTitles: nodes.filter(node => node.title).length,
+      accessibleFallbackCount: nodes.filter(node => node.getAttribute("aria-label")?.includes("Math renderer unavailable")).length
     };
   });
   assert.ok(fallback.fallbackCount > 0, "math should receive the explicit fallback class");
   assert.equal(fallback.rawTexVisible, true, "literal TeX fallback must remain visible to the learner");
+  assert.ok(fallback.fallbackTitles > 0, "fallback must explain why source notation is shown");
+  assert.equal(fallback.accessibleFallbackCount, fallback.fallbackCount, "fallback reason must be exposed to assistive technology");
   assert.equal(fallback.renderedMathCount, 0, "blocked KaTeX must not leave partially rendered math");
   assert.deepEqual(pageErrors, [], "offline math assets must not cause uncaught application errors");
   console.log(JSON.stringify({ check: "katex-cdn-privacy-and-offline-fallback", externalRequests: external, fallback, pageErrors }));
