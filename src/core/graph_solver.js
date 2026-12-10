@@ -102,8 +102,8 @@ export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery
 /**
  * Variant-aware reachability check passing system context S.
  */
-export function canSolveTarget(givensArray, targetVar, relations = [], S = {}) {
-  const steps = solveDAG(givensArray, S, relations, {}, () => 0);
+export function canSolveTarget(givensArray, targetVar, relations = [], S = {}, varsDb = {}) {
+  const steps = solveDAG(givensArray, S, relations, varsDb, () => 0);
   return steps.some(s => s.targetVar === targetVar);
 }
 
