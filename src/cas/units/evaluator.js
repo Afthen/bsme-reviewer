@@ -42,6 +42,27 @@ export function evaluatePhysicalAST(node, S, targetVar, varsDb = {}, requiredUni
     node, targetVar, varsDb, effectiveUnits, targetUnit
   );
   const hasStrictUnitContract = Boolean(requiredUnits && typeof requiredUnits === "object");
+  if (hasStrictUnitContract) {
+    const requiredTokens = new Set([
+      targetVar,
+      ...getAstIdentifiers(node).filter(token => !isReservedMathToken(token))
+    ]);
+    const missing = [...requiredTokens].filter(token => {
+      const canonical = resolveCanonicalKey(token, varsDb);
+      return !Object.hasOwn(requiredUnits, token) && !Object.hasOwn(requiredUnits, canonical);
+    });
+    if (missing.length) {
+      return {
+        value: NaN,
+        unitAnalysis: null,
+        dimensionalAudit: {
+          status: "unknown",
+          reason: `Strict unit contract omits required token(s): ${missing.sort().join(", ")}.`,
+          unresolved: missing.sort()
+        }
+      };
+    }
+  }
   if ((hasStrictUnitContract && dimensionalAudit.status !== "consistent") ||
       (!hasStrictUnitContract && dimensionalAudit.status === "mismatch")) {
     return { value: NaN, unitAnalysis: null, dimensionalAudit };
