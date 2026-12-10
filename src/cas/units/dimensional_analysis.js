@@ -132,7 +132,9 @@ function inferNode(node, varsDb, unitOverrides, state) {
     const dimensions = { ...bag.dimMap };
     return {
       dimensions,
-      temperatureKind: isTemperatureDimension(dimensions) ? bag.kind : null
+      temperatureKind: isTemperatureDimension(dimensions)
+        ? (bag.kind === "point" && bag.offset === 0 ? "absolute" : bag.kind)
+        : null
     };
   }
   if (node.type === "binary") {
@@ -155,19 +157,27 @@ function inferNode(node, varsDb, unitOverrides, state) {
       if (node.op === "+") {
         if (leftKind === "point" || rightKind === "point") {
           temperatureKind = "point";
+        } else if (leftKind === "absolute" || rightKind === "absolute") {
+          temperatureKind = "absolute";
         } else if (leftKind === "delta" || rightKind === "delta") {
           temperatureKind = "delta";
         }
       } else {
-        if (leftKind === "point" && rightKind === "point") {
+        const leftAbsolute = leftKind === "point" || leftKind === "absolute";
+        const rightAbsolute = rightKind === "point" || rightKind === "absolute";
+        if (leftAbsolute && rightAbsolute) {
           temperatureKind = "delta";
-        } else if (leftKind === "point") {
+        } else if (leftKind === "point" && rightKind === "delta") {
           temperatureKind = "point";
-        } else if (rightKind === "point") {
+        } else if (leftKind === "absolute" && rightKind === "delta") {
+          temperatureKind = "absolute";
+        } else if (leftKind === "delta" && rightAbsolute) {
           state.errors.push("Cannot subtract an absolute temperature from a temperature interval");
           return null;
-        } else if (leftKind === "delta") {
+        } else if (leftKind === "delta" && rightKind === "delta") {
           temperatureKind = "delta";
+        } else {
+          temperatureKind = leftKind;
         }
       }
       return { dimensions: left.dimensions, temperatureKind };
@@ -280,9 +290,12 @@ export function auditExpressionDimensions(exprOrAst, targetVar, varsDb = {}, uni
   }
 
   const dimensionsMatch = sameDimensions(inferred.dimensions, outputBag.dimMap);
+  const outputTemperatureKind = outputBag.kind === "point" && outputBag.offset === 0
+    ? "absolute"
+    : outputBag.kind;
   const temperatureKindMatches = !isTemperatureDimension(inferred.dimensions) ||
     inferred.temperatureKind === "linear" ||
-    inferred.temperatureKind === outputBag.kind;
+    inferred.temperatureKind === outputTemperatureKind;
   const consistent = dimensionsMatch && temperatureKindMatches;
   return Object.freeze({
     status: consistent ? "consistent" : "mismatch",
