@@ -206,16 +206,18 @@ export async function loadTopic(id) {
   if (!Array.isArray(equations)) {
     throw new Error("Topic [" + id + "] must expose its canonical equations array.");
   }
-  const solverRelations = getSolverRelations(equations, loadedTopic.varsDb || {});
-  const admittedEquations = equations.map(equation =>
-    Array.isArray(equation) ? equation : (solverRelations.find(relation => relation.id === equation.id) || equation)
-  );
+  const admittedEquations = applySolverAdmission(equations, loadedTopic.varsDb || {});
   validateEquationDerivations(admittedEquations);
+  const solverRelations = getSolverRelations(admittedEquations);
+  const solverExclusions = Object.freeze(admittedEquations.filter(equation =>
+    equation?.solverAdmission && !equation.solverAdmission.admitted
+  ));
   // The solver graph is a derived projection; equation identity lives only in equations.
   const normalizedTopic = Object.freeze({
     ...loadedTopic,
-    equations: admittedEquations,
-    solverRelations
+    equations: Object.freeze(admittedEquations),
+    solverRelations,
+    solverExclusions
   });
   CACHE.set(id, normalizedTopic);
   return normalizedTopic;
