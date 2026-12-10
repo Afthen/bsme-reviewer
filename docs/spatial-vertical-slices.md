@@ -97,13 +97,13 @@ The system's derived `m_out` and `h_out` are checked against the independent rec
 
 **Historical Phase 4 evidence note:** the original visual workflow re-captured the then-existing production diagrams on desktop/mobile; those screenshots verified the legacy renderer at that stage and did not depict the new adapters. Subsequent Phase 5/6 work integrated the recursive adapters into production. Current consumers are listed only in [Spatial Models](spatial-models.md).
 
-## 5. Explicit migration boundary
+## 5. Current production boundary and compatibility
 
-- No existing production topic adapter is changed.
-- No runtime consumer selects the new adapter yet.
-- No fallback path between new and legacy models is introduced.
+- The recursive composition/projection/layout/renderer path is the production path for all 14 current spatial consumers; see [Spatial Models](spatial-models.md) for the canonical inventory.
+- The flat `spatial_model.js` path remains only for saved version-2 session compatibility and migration-era comparison tests.
+- No silent fallback is permitted between the recursive and compatibility paths.
 - No SVG output is treated as a semantic or physical oracle.
-- Phase 5 must define and implement the renderer boundary for validated projections/layout results. Only after that is proven may Phase 6 begin production adapter migration.
+- The Phase 5 renderer boundary and Phase 6 production-adapter migration are complete; the chronology above is retained as historical evidence, not as pending work.
 
 ## 6. Rejected alternatives
 
