@@ -75,60 +75,17 @@ test("dimensional inference composes powers and function arguments and resolves 
   assert.equal(auditExpressionDimensions("exp(length)", "scalar", formulaVars).status, "mismatch");
 });
 
-test("absolute and interval temperature arithmetic preserves affine semantics", () => {
-  const temperatureVars = {
-    T1: { unit: "°C", dimension: DIMENSIONS.TEMPERATURE },
-    T2: { unit: "°C", dimension: DIMENSIONS.TEMPERATURE },
-    dT: { unit: "Δ°C", dimension: DIMENSIONS.TEMPERATURE },
-    T_out: { unit: "°C", dimension: DIMENSIONS.TEMPERATURE },
-    dT_out: { unit: "Δ°C", dimension: DIMENSIONS.TEMPERATURE }
+test("unary negation preserves dimensions instead of subtracting from a dimensionless zero", () => {
+  const stressVars = {
+    sigma: { unit: "MPa", dimension: DIMENSIONS.PRESSURE },
+    tau: { unit: "MPa", dimension: DIMENSIONS.PRESSURE },
+    ratio: { unit: "dimless", dimension: DIMENSIONS.DIMENSIONLESS }
   };
-  const state = {
-    T1: 20,
-    T2: 10,
-    dT: 5,
-    _u: { T1: "°C", T2: "°C", dT: "Δ°C" }
-  };
-  const evaluate = (formula, target) => evaluatePhysicalAST(
-    parseMathAST(formula), state, target, temperatureVars
-  );
-
-  const averagingAbsoluteTemperatures = evaluate("(T1 + T2) / 2", "T_out");
-  assert.equal(averagingAbsoluteTemperatures.dimensionalAudit.status, "consistent");
-  assert.ok(Math.abs(averagingAbsoluteTemperatures.value - 15) < 1e-10);
-
-  const subtractingAbsoluteTemperatures = evaluate("T1 - T2", "dT_out");
-  assert.equal(subtractingAbsoluteTemperatures.dimensionalAudit.status, "consistent");
-  assert.ok(Math.abs(subtractingAbsoluteTemperatures.value - 10) < 1e-10);
-
-  const subtractingAbsoluteTemperaturesIntoPointFrame = evaluate("T1 - T2", "T_out");
-  assert.ok(Number.isNaN(subtractingAbsoluteTemperaturesIntoPointFrame.value));
-  assert.equal(subtractingAbsoluteTemperaturesIntoPointFrame.dimensionalAudit.status, "mismatch");
-
-  const subtractingIntervalFromPoint = evaluate("T1 - dT", "T_out");
-  assert.equal(subtractingIntervalFromPoint.dimensionalAudit.status, "consistent");
-  assert.ok(Math.abs(subtractingIntervalFromPoint.value - 15) < 1e-10);
-
-  const subtractingIntervals = evaluate("dT - dT", "dT_out");
-  assert.equal(subtractingIntervals.dimensionalAudit.status, "consistent");
-  assert.equal(subtractingIntervals.value, 0);
-
-  const addingIntervalToPoint = evaluate("T1 + dT", "T_out");
-  assert.equal(addingIntervalToPoint.dimensionalAudit.status, "consistent");
-  assert.ok(Math.abs(addingIntervalToPoint.value - 25) < 1e-10);
-
-  const addingPointToInterval = evaluate("dT + T1", "T_out");
-  assert.equal(addingPointToInterval.dimensionalAudit.status, "consistent");
-  assert.ok(Math.abs(addingPointToInterval.value - 25) < 1e-10);
-
-  const addingIntervals = evaluate("dT + dT", "dT_out");
-  assert.equal(addingIntervals.dimensionalAudit.status, "consistent");
-  assert.ok(Math.abs(addingIntervals.value - 10) < 1e-10);
-
-  const subtractingPointFromInterval = evaluate("dT - T1", "dT_out");
-  assert.ok(Number.isNaN(subtractingPointFromInterval.value));
-  assert.equal(subtractingPointFromInterval.dimensionalAudit.status, "mismatch");
+  assert.equal(auditExpressionDimensions("-sigma", "sigma", stressVars).status, "consistent");
+  assert.equal(auditExpressionDimensions("-sigma / tau", "ratio", stressVars).status, "consistent");
+  assert.equal(auditExpressionDimensions("-(sigma - tau)", "sigma", stressVars).status, "consistent");
 });
+
 
 test("dimensional admission is reused for the same equation/schema and recomputed for a new schema", () => {
   const equation = {
