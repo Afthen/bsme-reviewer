@@ -12,15 +12,15 @@ import { createWindPowerSystem } from "./system.js";
 import { createWindPowerRecursiveSpatialView } from "./spatial_composition.js";
 import { WIND_POWERPLANT_CURRICULUM } from "./curriculum.js";
 
-function sampleIntervalCount() {
-  const u = Math.random();
+function sampleIntervalCount(rng = Math.random) {
+  const u = rng();
   const blocks = 1 + Math.floor(Math.log1p(-u) / Math.log(0.5));
   return commonQuadratureIntervalMultiple() * blocks;
 }
 
-function sampleMethod() {
+function sampleMethod(rng = Math.random) {
   const methods = Object.keys(QUADRATURE_RULES);
-  return methods[Math.floor(Math.random() * methods.length)];
+  return methods[Math.floor(rng() * methods.length)];
 }
 
 function createFactory(count, method) {
@@ -42,9 +42,9 @@ export const windPowerTopic = Object.freeze({
   createSystem: createFactory(12, DEFAULT_QUADRATURE_METHOD),
   createSpatialView: createWindPowerRecursiveSpatialView,
   countRange: sampleIntervalCount,
-  instantiate: (count, method = sampleMethod()) => ({
+  instantiate: (count, method = null, rng = Math.random) => ({
     intervalCount: count,
-    quadratureMethod: method,
+    quadratureMethod: method || sampleMethod(rng),
     varsDb: createWindPowerVarsDb(count),
     equations: createWindPowerRelations(count, method),
     createSystem: createFactory(count, method)
