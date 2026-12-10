@@ -62,7 +62,7 @@ test("angle, count, and percentage retain semantic units without false physical 
 
 test("dimensional inference composes powers and function arguments and resolves aliases", () => {
   const formulaVars = {
-    length: { unit: "m", dimension: DIMENSIONS.LENGTH, nameAliases: ["radius"] },
+    length: { unit: "m", dimension: DIMENSIONS.LENGTH, aliases: ["radius"] },
     area: { unit: "m^2", dimension: DIMENSIONS.AREA },
     angle: { unit: "rad", dimension: DIMENSIONS.ANGLE },
     scalar: { unit: "dimless", dimension: DIMENSIONS.DIMENSIONLESS }
