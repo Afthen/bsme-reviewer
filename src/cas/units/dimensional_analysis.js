@@ -26,8 +26,19 @@ function scaleDimensions(a = {}, factor = 1) {
     .filter(([, exponent]) => Math.abs(exponent) >= 1e-12));
 }
 
+// Plane angle, count, and percentage are named semantic quantities but
+// dimensionless in physical dimensional algebra. Their quantity kinds remain
+// available from the unit registry for unit-selection and conversion checks.
+function physicalDimensions(map = ZERO) {
+  const projected = { ...map };
+  delete projected.Ang;
+  delete projected.C;
+  delete projected.Pct;
+  return projected;
+}
+
 function sameDimensions(a, b) {
-  return isDimEqual(a || ZERO, b || ZERO);
+  return isDimEqual(physicalDimensions(a || ZERO), physicalDimensions(b || ZERO));
 }
 
 function selectedUnitFor(token, canonicalKey, varsDb, unitOverrides) {
@@ -78,7 +89,7 @@ function inferNode(node, varsDb, unitOverrides, state) {
       state.unknown.add(node.name);
       return null;
     }
-    return bag.dimMap;
+    return physicalDimensions(bag.dimMap);
   }
   if (node.type === "binary") {
     const left = inferNode(node.left, varsDb, unitOverrides, state);
@@ -92,12 +103,7 @@ function inferNode(node, varsDb, unitOverrides, state) {
       return left;
     }
     if (node.op === "*" || node.op === "/") {
-      const physical = map => {
-        const projected = { ...map };
-        delete projected.Ang;
-        return projected;
-      };
-      return mergeDimensions(physical(left), physical(right), node.op === "*" ? 1 : -1);
+      return mergeDimensions(left, right, node.op === "*" ? 1 : -1);
     }
     if (node.op === "^") {
       if (Object.keys(right).length) {
