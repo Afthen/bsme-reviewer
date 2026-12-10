@@ -1005,14 +1005,14 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     const topic = ALL_TOPICS.find(t => t.id === "hvac_cooling_tower");
     assert.ok(topic, "cooling tower topic must exist");
     const S = {
-      m_evap: 78.7879, m_bd: 2363.64, COC: 3,
-      _u: { m_evap: "lb_m/min", m_bd: "lb_m/h", COC: "dimless" }
+      m_evap: 78.7879, m_bd: 2363.64, m_drift: 0, COC: 3,
+      _u: { m_evap: "lb_m/min", m_bd: "lb_m/h", m_drift: "lb_m/min", COC: "dimless" }
     };
     const step = {
       targetVar: "COC",
-      baseFormula: "COC = 1 + m_evap / m_bd",
-      rhsExpr: "1 + m_evap / m_bd",
-      canonicalTex: "\\text{COC} = 1 + \\frac{\\dot{m}_{evap}}{\\dot{m}_{bd}}",
+      baseFormula: "COC = 1 + m_evap / (m_bd + m_drift)",
+      rhsExpr: "1 + m_evap / (m_bd + m_drift)",
+      canonicalTex: "\\text{COC} = 1 + \\frac{\\dot{m}_{evap}}{\\dot{m}_{bd}+\\dot{m}_{drift}}",
       expectedVal: 3
     };
     const deriv = buildAlignedDerivation(step, S, [step], topic.varsDb, []);
