@@ -300,7 +300,23 @@ try{
       // Wait for the CSS width/flex transition to settle before measuring SVGs.
       await page.waitForTimeout(250);
       const activeView=page.locator("#view-problem.active");
-      await activeView.waitFor({state:"visible",timeout:60000});
+      try {
+        await activeView.waitFor({state:"visible",timeout:60000});
+      } catch (error) {
+        const state=await page.evaluate(()=>({
+          activeViewIds:[...document.querySelectorAll(".view.active")].map(view=>view.id),
+          problemViewClass:document.getElementById("view-problem")?.className??null,
+          studyViewClass:document.getElementById("view-study")?.className??null,
+          selectedTopics:localStorage.getItem("bsme.selectedTopicIds"),
+          sessionKeys:Object.keys(localStorage).filter(key=>/problem|study/i.test(key)),
+          title:document.querySelector("#p-title")?.textContent??null,
+          launcherText:document.querySelector("#view-study")?.innerText?.slice(0,1200)??null,
+          bodyTail:document.body.innerText.slice(-1800),
+          problemSlot:document.getElementById("p-spatial-diagram")?.innerHTML.slice(0,1000)??null
+        }));
+        await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-active-view-failure.png`,fullPage:true});
+        throw new Error(`${scenario.name}/${viewport.name}: problem view did not activate; pageErrors=${JSON.stringify(errors)}; consoleErrors=${JSON.stringify(consoleErrors)}; state=${JSON.stringify(state)}; cause=${error.message}`);
+      }
       const diagram=page.locator("#view-problem.active #p-spatial-diagram .spatial-figure, #view-problem.active #p-spatial-diagram .spatial-svg-figure").first();
       await diagram.waitFor({state:"attached",timeout:60000});
       await diagram.scrollIntoViewIfNeeded();
