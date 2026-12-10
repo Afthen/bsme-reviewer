@@ -1,0 +1,117 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { DIMENSIONS } from "../src/core/dimensions.js";
+import { applyDimensionalSolverAdmission, getSolverRelations } from "../src/core/equation.js";
+import { solveDAG, canSolveTarget } from "../src/core/graph_solver.js";
+import { loadAllTopics } from "../src/topics/index.js";
+
+const varsDb = {
+  F: { name: "Force", unit: "N", dimension: DIMENSIONS.FORCE },
+  m: { name: "Mass", unit: "kg", dimension: DIMENSIONS.MASS },
+  a: { name: "Acceleration", unit: "m/s^2", dimension: DIMENSIONS.ACCELERATION }
+};
+
+function newtonEquation(overrides = {}) {
+  return {
+    id: "eq_strict_newton_law",
+    name: "Newton's second law",
+    canonicalTex: "F = ma",
+    baseFormula: "F = m * a",
+    nodes: ["F", "m", "a"],
+    requiredUnits: { F: "N", m: "kg", a: "m/s^2" },
+    variants: {
+      US: {
+        baseFormula: "F = m * a",
+        nodes: ["F", "m", "a"],
+        requiredUnits: { F: "lb_f", m: "slug", a: "ft/s^2" }
+      }
+    },
+    ...overrides
+  };
+}
+
+test("strict dimensional admission accepts complete consistent base and system contracts", () => {
+  const admitted = applyDimensionalSolverAdmission(newtonEquation(), varsDb);
+  assert.equal(admitted.solverCapable, true);
+  assert.equal(admitted.solverAdmission.admitted, true);
+  assert.equal(admitted.solverAdmission.strict, true);
+  assert.deepEqual(admitted.solverAdmission.audits.map(audit => audit.status), [
+    "consistent",
+    "consistent"
+  ]);
+});
+
+test("strict dimensional admission rejects incomplete, mismatched, and unregistered contracts", () => {
+  const incomplete = applyDimensionalSolverAdmission(newtonEquation({
+    variants: {},
+    requiredUnits: { F: "N", m: "kg" }
+  }), varsDb);
+  assert.equal(incomplete.solverCapable, false);
+  assert.match(incomplete.solverAdmission.reason, /omits required token.*a/i);
+
+  const mismatched = applyDimensionalSolverAdmission(newtonEquation({
+    variants: {},
+    requiredUnits: { F: "N", m: "kg", a: "s" }
+  }), varsDb);
+  assert.equal(mismatched.solverCapable, false);
+  assert.match(mismatched.solverAdmission.reason, /dimensionally incompatible|dimensions differ/i);
+
+  const unregistered = applyDimensionalSolverAdmission(newtonEquation({
+    variants: {},
+    requiredUnits: { F: "N", m: "kg", a: "unregistered_acceleration_unit" }
+  }), varsDb);
+  assert.equal(unregistered.solverCapable, false);
+  assert.match(unregistered.solverAdmission.reason, /unregistered|unknown/i);
+});
+
+test("a failed strict system variant excludes the whole equation and cannot be re-admitted", () => {
+  const invalid = newtonEquation({
+    variants: {
+      US: {
+        baseFormula: "F = m * a",
+        nodes: ["F", "m", "a"],
+        requiredUnits: { F: "lb_f", m: "slug", a: "ft" }
+      }
+    }
+  });
+  const excluded = applyDimensionalSolverAdmission(invalid, varsDb);
+  assert.equal(excluded.solverCapable, false);
+  assert.equal(excluded.solverAdmission.admitted, false);
+  assert.ok(excluded.solverExclusion);
+  assert.deepEqual(getSolverRelations([excluded], varsDb), []);
+  assert.deepEqual(solveDAG(["m", "a"], { sys: "SI", F: 10, m: 2, a: 5 }, [invalid], varsDb), []);
+  assert.equal(
+    canSolveTarget(["m", "a"], "F", [invalid], { sys: "SI", F: 10, m: 2, a: 5 }, varsDb),
+    false
+  );
+});
+
+test("valid strict equations remain reachable through the shared graph boundary", () => {
+  const valid = newtonEquation();
+  const system = { sys: "SI", F: 10, m: 2, a: 5 };
+  const relations = getSolverRelations([valid], varsDb);
+  assert.equal(relations.length, 1);
+  assert.equal(relations[0].solverAdmission.admitted, true);
+  const steps = solveDAG(["m", "a"], system, relations, varsDb);
+  assert.equal(steps.length, 1);
+  assert.equal(steps[0].targetVar, "F");
+  assert.equal(canSolveTarget(["m", "a"], "F", [valid], system, varsDb), true);
+});
+
+test("loaded topics expose explicit strict exclusions and never include them in solver relations", async () => {
+  const topics = await loadAllTopics();
+  const exclusions = topics.flatMap(topic =>
+    (topic.solverExclusions || []).map(equation => ({ topic, equation }))
+  );
+  assert.ok(exclusions.length > 0, "the audited inventory should expose known strict exclusions");
+  for (const { topic, equation } of exclusions) {
+    assert.equal(equation.solverCapable, false, `${topic.id}/${equation.id}`);
+    assert.equal(equation.solverAdmission?.admitted, false, `${topic.id}/${equation.id}`);
+    assert.ok(equation.solverAdmission?.reason, `${topic.id}/${equation.id} needs an inspectable reason`);
+    assert.ok(
+      !topic.solverRelations.some(relation => relation.id === equation.id),
+      `${topic.id}/${equation.id} must not enter solverRelations`
+    );
+  }
+});
