@@ -46,8 +46,8 @@ export function createCheckedValidatorRng(rng, caseLabel = "validator sample") {
     throw new TypeError(`${caseLabel}: RNG must be a function.`);
   }
   return () => {
-    const value = Number(rng());
-    if (!Number.isFinite(value) || value < 0 || value >= 1) {
+    const value = rng();
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value >= 1) {
       throw new RangeError(`${caseLabel}: RNG must return a finite value in [0, 1); received ${String(value)}.`);
     }
     return value;
