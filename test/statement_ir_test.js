@@ -1,0 +1,219 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  asFact,
+  asTable,
+  buildStatementIR,
+  composeAlternatives,
+  composeStatementIR,
+  createStatementChooser,
+  groupExplicit,
+  paragraphOf,
+  sequenceOf,
+  validateStatementComposition,
+  validateStatementIR
+} from "../src/core/statement_ir.js";
+
+const scalarVars = {
+  t_db: { name: "Dry-bulb temperature", symbol: "T_{db}", unit: "°C", dimension: "Temperature" },
+  t_wb: { name: "Wet-bulb temperature", symbol: "T_{wb}", unit: "°C", dimension: "Temperature" },
+  h: { name: "Moist-air enthalpy", symbol: "h", unit: "kJ/kg", dimension: "Specific Energy" },
+  v: { name: "Specific volume", symbol: "v", unit: "m^3/kg", dimension: "Specific Volume" }
+};
+
+function scalarIR(extra = {}) {
+  return buildStatementIR({
+    givens: ["t_db", "t_wb"],
+    visibleGoals: ["h", "v"],
+    system: { t_db: 30, t_wb: 20, h: 55, v: 0.9, _u: { t_db: "°C", t_wb: "°C", h: "kJ/kg", v: "m^3/kg" } },
+    varsDb: scalarVars,
+    topicConfig: { id: "hvac-air-properties", title: "Air Properties", noun: "moist-air system" },
+    ...extra
+  });
+}
+
+test("statement IR preserves explicit givens, hides goal values, and validates selected-path facts", () => {
+  const ir = scalarIR({
+    selectedPath: [
+      { stepIndex: 0, relationId: "eq_air_enthalpy", target: "h", nodes: ["h", "t_db", "t_wb"], visible: true },
+      { stepIndex: 1, relationId: "eq_hidden", target: "v", nodes: ["v", "t_db"], visible: false }
+    ]
+  });
+  assert.equal(validateStatementIR(ir).valid, true);
+  assert.equal(ir.facts.filter(fact => fact.kind === "given").length, 2);
+  assert.equal(ir.facts.filter(fact => fact.kind === "goal").length, 2);
+  assert.equal(ir.facts.find(fact => fact.kind === "goal").payload.value, undefined);
+  assert.equal(ir.selectedRelationFactIds.length, 1);
+  assert.equal(ir.facts.find(fact => fact.id === "selectedRelation:1:eq_hidden").visibility, false);
+  assert.ok(ir.visibleFactIds.includes("given:t_db:0"));
+  assert.ok(!ir.visibleFactIds.includes("selectedRelation:1:eq_hidden"));
+
+  const candidates = composeAlternatives(ir);
+  assert.ok(candidates.length >= 1 && candidates.length <= 8);
+  for (const candidate of candidates) {
+    assert.equal(validateStatementComposition(ir, candidate).valid, true);
+  }
+  const sequence = sequenceOf(ir, ir.selectedRelationFactIds, "selectedPath");
+  assert.equal(sequence.kind, "sequence");
+  assert.throws(() => sequenceOf(ir, ir.selectedRelationFactIds, "arbitrary"), /ordering source/);
+});
+
+test("statement collection facts preserve explicit row and column order", () => {
+  const varsDb = {
+    T_1: { name: "Outdoor temperature", symbol: "T_1", unit: "°C", dimension: "Temperature",
+      statementCollection: { id: "air-profile", index: 1, columnId: "temperature", title: "Air profile", rowLabel: "Stream", columnLabel: "Temperature", columnOrder: 0, rowName: "Outdoor" } },
+    P_1: { name: "Outdoor pressure", symbol: "P_1", unit: "kPa", dimension: "Pressure",
+      statementCollection: { id: "air-profile", index: 1, columnId: "pressure", title: "Air profile", rowLabel: "Stream", columnLabel: "Pressure", columnOrder: 1, rowName: "Outdoor" } },
+    T_2: { name: "Return temperature", symbol: "T_2", unit: "°C", dimension: "Temperature",
+      statementCollection: { id: "air-profile", index: 2, columnId: "temperature", title: "Air profile", rowLabel: "Stream", columnLabel: "Temperature", columnOrder: 0, rowName: "Return" } },
+    P_2: { name: "Return pressure", symbol: "P_2", unit: "kPa", dimension: "Pressure",
+      statementCollection: { id: "air-profile", index: 2, columnId: "pressure", title: "Air profile", rowLabel: "Stream", columnLabel: "Pressure", columnOrder: 1, rowName: "Return" } }
+  };
+  const ir = buildStatementIR({
+    givens: ["P_2", "T_1", "P_1", "T_2"],
+    visibleGoals: [],
+    system: { T_1: 30, P_1: 101, T_2: 22, P_2: 99, _u: { T_1: "°C", P_1: "kPa", T_2: "°C", P_2: "kPa" } },
+    varsDb
+  });
+  assert.equal(ir.validation.collectionsSupported, true);
+  assert.deepEqual(ir.scalarGivenFactIds, []);
+  assert.equal(ir.collections.length, 1);
+  assert.deepEqual(ir.collections[0].rows.map(row => row.index), [1, 2]);
+  assert.deepEqual(ir.facts.find(fact => fact.kind === "collection").payload.columns.map(column => column.id),
+    ["temperature", "pressure"]);
+  assert.deepEqual(ir.collections[0].rows[0].cellFactIds, ["given:T_1:0", "given:P_1:0"]);
+
+  const row = groupExplicit(ir, "air-profile", 1);
+  assert.deepEqual(row.children.map(child => child.factId), ["given:T_1:0", "given:P_1:0"]);
+  const table = asTable(ir, "air-profile");
+  assert.equal(table.kind, "table");
+  assert.equal(table.rows.length, 2);
+  const candidates = composeAlternatives(ir);
+  assert.ok(candidates.some(candidate => candidate.root.children.some(node => node.kind === "table")));
+  assert.ok(candidates.every(candidate => validateStatementComposition(ir, candidate).valid));
+});
+
+test("malformed collection metadata fails closed to scalar facts", () => {
+  const varsDb = {
+    a: { name: "A", symbol: "A", unit: "m", dimension: "Length",
+      statementCollection: { id: "set", index: 0, columnId: "a", title: "Set", rowLabel: "Row", columnLabel: "A", columnOrder: 0 } },
+    b: { name: "B", symbol: "B", unit: "m", dimension: "Length",
+      statementCollection: { id: "set", index: 0, columnId: "b", title: "Different title", rowLabel: "Row", columnLabel: "B", columnOrder: 1 } }
+  };
+  const ir = buildStatementIR({
+    givens: ["a", "b"],
+    visibleGoals: ["c"],
+    system: { a: 1, b: 2, c: 3, _u: { a: "m", b: "m", c: "m" } },
+    varsDb: { ...varsDb, c: { name: "C", symbol: "C", unit: "m", dimension: "Length" } }
+  });
+  assert.equal(ir.validation.collectionsSupported, false);
+  assert.deepEqual(ir.collectionFactIds, []);
+  assert.equal(ir.scalarGivenFactIds.length, 2);
+  assert.equal(validateStatementIR(ir).valid, true);
+  const candidate = composeStatementIR(ir, () => 0).selected;
+  assert.equal(validateStatementComposition(ir, candidate).valid, true);
+  assert.equal(candidate.root.children.some(node => node.kind === "table"), false);
+});
+
+test("invalid selected-path projections are omitted rather than inferred", () => {
+  const ir = scalarIR({
+    selectedPath: [{
+      stepIndex: 0,
+      relationId: "eq_bad",
+      target: "h",
+      nodes: ["t_db", "t_wb"],
+      visible: true
+    }]
+  });
+  assert.equal(ir.validation.selectedPathSupported, false);
+  assert.deepEqual(ir.selectedRelationFactIds, []);
+  assert.equal(validateStatementIR(ir).valid, true);
+  const candidate = composeStatementIR(ir, () => 0).selected;
+  assert.equal(validateStatementComposition(ir, candidate).valid, true);
+  assert.equal(JSON.stringify(candidate).includes("eq_bad"), false);
+});
+
+test("statement snapshots and compositions are deeply immutable and do not mutate frozen inputs", () => {
+  const system = Object.freeze({
+    t_db: 30,
+    t_wb: 20,
+    h: 55,
+    v: 0.9,
+    _u: Object.freeze({ t_db: "°C", t_wb: "°C", h: "kJ/kg", v: "m^3/kg" })
+  });
+  const varsDb = Object.freeze(Object.fromEntries(
+    Object.entries(scalarVars).map(([key, value]) => [key, Object.freeze({ ...value })])
+  ));
+  const ir = buildStatementIR({
+    givens: Object.freeze(["t_db", "t_wb"]),
+    visibleGoals: Object.freeze(["h"]),
+    system,
+    varsDb,
+    topicConfig: Object.freeze({ id: "frozen-topic", title: "Frozen Topic" })
+  });
+  assert.ok(Object.isFrozen(ir));
+  assert.ok(Object.isFrozen(ir.facts));
+  assert.ok(Object.isFrozen(ir.facts[0].payload));
+  assert.throws(() => { ir.facts[0].payload.name = "mutated"; }, TypeError);
+  const composition = composeStatementIR(ir, createStatementChooser("fixed-seed"));
+  assert.ok(Object.isFrozen(composition));
+  assert.ok(Object.isFrozen(composition.selected.root));
+  assert.throws(() => { composition.selected.root.id = "mutated"; }, TypeError);
+  assert.equal(system.t_db, 30);
+  assert.equal(varsDb.t_db.name, "Dry-bulb temperature");
+});
+
+test("composition chooser is seeded independently and candidates remain bounded", () => {
+  const ir = scalarIR({
+    selectedPath: [{ stepIndex: 0, relationId: "eq_h", target: "h", nodes: ["h", "t_db", "t_wb"], visible: true }]
+  });
+  const a = createStatementChooser("alpha");
+  const b = createStatementChooser("alpha");
+  const c = createStatementChooser("beta");
+  assert.equal(a(), b());
+  assert.notEqual(createStatementChooser("alpha")(), c());
+  const candidates = composeAlternatives(ir);
+  assert.ok(candidates.length > 1 && candidates.length <= 8);
+  const first = composeStatementIR(ir, () => 0);
+  const last = composeStatementIR(ir, () => 0.999999);
+  assert.notDeepEqual(first.selected, last.selected);
+  assert.deepEqual(
+    composeStatementIR(ir, createStatementChooser("repeat")).selected,
+    composeStatementIR(ir, createStatementChooser("repeat")).selected
+  );
+});
+
+test("composition validator rejects dangling facts, duplicate references, and cycles", () => {
+  const ir = scalarIR();
+  const dangling = {
+    id: "dangling",
+    root: { id: "root", kind: "paragraph", children: [{ id: "missing", kind: "fact", factId: "missing-fact" }] }
+  };
+  assert.equal(validateStatementComposition(ir, dangling).valid, false);
+
+  const duplicate = {
+    id: "duplicate",
+    root: {
+      id: "root",
+      kind: "paragraph",
+      children: [
+        { id: "one", kind: "fact", factId: ir.systemFactId },
+        { id: "two", kind: "fact", factId: ir.systemFactId }
+      ]
+    }
+  };
+  assert.equal(validateStatementComposition(ir, duplicate).valid, false);
+
+  const cycleRoot = { id: "cycle", kind: "paragraph", children: [] };
+  cycleRoot.children.push(cycleRoot);
+  assert.equal(validateStatementComposition(ir, { id: "cycle", root: cycleRoot }).valid, false);
+});
+
+test("composition primitives reject hidden facts and arbitrary groupings", () => {
+  const ir = scalarIR({
+    selectedPath: [{ stepIndex: 0, relationId: "eq_hidden", target: "h", nodes: ["h", "t_db"], visible: false }]
+  });
+  assert.throws(() => asFact(ir, "selectedRelation:0:eq_hidden"), /hidden/);
+  assert.throws(() => groupExplicit(ir, "not-a-collection", 0), /explicit collection row/);
+  assert.equal(paragraphOf("p", [asFact(ir, ir.systemFactId)]).kind, "paragraph");
+});
