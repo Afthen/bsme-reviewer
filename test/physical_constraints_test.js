@@ -554,3 +554,15 @@ test("ventilated-psychrometer coefficient matches the independent pressure-sensi
   assert.ok(lowerPressure > siVaporPressure,
     "at fixed dry-/wet-bulb readings, lower total pressure must increase inferred vapor pressure");
 });
+
+
+test("ventilated-psychrometer reading cannot exceed the simultaneous dry-bulb reading", () => {
+  const relation = AIR_PROPERTIES_RELATIONS.find(item => item.id === "eq_carrier_pv");
+  assert.equal(relation.name, "Ventilated-Psychrometer Vapor Pressure Equation");
+  const valid = { t_db: 30, t_wb: 20, _u: { t_db: "°C", t_wb: "°C" } };
+  assert.equal(validateRelationConstraints(valid, relation, AIR_PROPERTIES_VARS_DB), true);
+  assert.throws(
+    () => validateRelationConstraints({ ...valid, t_wb: 30.01 }, relation, AIR_PROPERTIES_VARS_DB),
+    error => error instanceof PhysicalDomainError && error.details.operator === "<="
+  );
+});
