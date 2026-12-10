@@ -22,5 +22,13 @@ export const AIR_PROPERTIES_VARS_DB = Object.freeze({
   "SHR":   HVAC_BASE_VARS.SHR,
   "Q_s":   { ...HVAC_BASE_VARS.Q_s, typical: [15, 35] },
   "Q_l":   { ...HVAC_BASE_VARS.Q_l, typical: [5, 15] },
-  "Q_t":   HVAC_BASE_VARS.Q_t
+  "Q_t":   HVAC_BASE_VARS.Q_t,
+  "P_ref": HVAC_BASE_VARS.P_ref,
+  "T_const": HVAC_BASE_VARS.T_const,
+  "T_scale": HVAC_BASE_VARS.T_scale,
+  "c_pa": HVAC_BASE_VARS.c_pa,
+  "c_pv": HVAC_BASE_VARS.c_pv,
+  "h_fg": HVAC_BASE_VARS.h_fg,
+  "R_da": HVAC_BASE_VARS.R_da,
+  "T_ref": HVAC_BASE_VARS.T_ref
 });
