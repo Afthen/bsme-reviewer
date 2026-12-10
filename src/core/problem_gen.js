@@ -802,6 +802,19 @@ export function generateProblem(topic, getMastery = () => 0, options = {}) {
   throw lastError || new Error(`Failed to generate valid problem after ${MAX_DRAW_ATTEMPTS} draws (${topic.id})`);
 }
 
+export function projectSolutionPathForStatement(solution = []) {
+  if (!Array.isArray(solution)) {
+    throw new TypeError("A statement selected-path projection requires a solution-step array.");
+  }
+  return Object.freeze(solution.map((step, index) => Object.freeze({
+    stepIndex: Number.isSafeInteger(step?.stepIdx) ? step.stepIdx : index,
+    relationId: step?.eqId || step?.id,
+    target: step?.targetVar,
+    nodes: Object.freeze(Array.isArray(step?.nodes) ? [...step.nodes] : []),
+    visible: step?.isFaded !== true
+  })));
+}
+
 function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   const systemOptions = options?.systemOptions ?? {};
   let { title, varsDb, createSystem, createSpatialView } = topic;
@@ -886,13 +899,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   });
 
   const visibleGoals = resolved.solution.filter(s => !s.isFaded).map(s => s.targetVar);
-  const selectedPath = Object.freeze((resolved.solution || []).map((step, index) => Object.freeze({
-    stepIndex: Number.isSafeInteger(step.stepIdx) ? step.stepIdx : index,
-    relationId: step.eqId || step.id,
-    target: step.targetVar,
-    nodes: Object.freeze(Array.isArray(step.nodes) ? [...step.nodes] : []),
-    visible: step.isFaded !== true
-  })));
+  const selectedPath = projectSolutionPathForStatement(resolved.solution || []);
   const statementContext = Object.freeze({
     selectedPath,
     ...(options.statementSeed !== undefined ? { seed: options.statementSeed } : {})
