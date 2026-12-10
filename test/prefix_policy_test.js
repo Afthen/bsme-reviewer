@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { BASE_UNITS, PREFIXES, PREFIX_SYMBOLS, UNIT_FORM_REGISTRY, SUBSTITUTION_GRAPH, getRegisteredUnitReferences, parseUnitToSemanticAST, getUnitAtomBag, isDimEqual, resolveUnitTokenUncached, isCanonicalScaleFactor, buildCompoundTokenConversions, unitToTex, unitToCancelledTex, convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSION_TOKEN_PALETTES, inferUnitSystem } from "../src/core/unit_sampler.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
-import { canComposeUnit, isRegisteredUnitChoice } from "../src/core/unit_catalog.js";
+import { canComposeUnit, isRegisteredUnitChoice, getCategoriesForComposition } from "../src/core/unit_catalog.js";
 
 const resolvesAs = (code, key, symbol) => {
   const ast = parseUnitToSemanticAST(`${code}${symbol}`);
@@ -65,7 +65,7 @@ test("Parser prefixes, picker prefixes, and sampler forms are separate contracts
   const meter = getCategoriesForComposition({ sideState: { num: [], den: [] } })
     .flatMap(category => category.entries).find(entry => entry.unit === "m");
   assert.ok(meter.prefixOptions.includes("k"), "units without an override retain parser-prefix picker defaults");
-  assert.deepEqual(DIMENSION_TOKEN_PALETTES.SI.T.map(entry => entry.unit), ["s", "ms", "min"],
+  assert.deepEqual(DIMENSION_TOKEN_PALETTES.SI[DIMENSIONS.TIME].map(entry => entry.unit), ["s", "ms", "min"],
     "sampler eligibility remains independently bounded to the practical time profile");
 });
 
