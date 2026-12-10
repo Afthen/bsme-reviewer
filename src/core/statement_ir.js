@@ -27,6 +27,14 @@ export function createStatementChooser(seed = 0) {
   };
 }
 
+function cloneSnapshotValue(value) {
+  if (Array.isArray(value)) return value.map(cloneSnapshotValue);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, cloneSnapshotValue(child)]));
+  }
+  return value;
+}
+
 function metaFor(variable, varsDb, constantsDb) {
   return varsDb?.[variable] || constantsDb?.[variable] || {};
 }
@@ -262,7 +270,7 @@ export function buildStatementIR({
         symbol: display.symbol,
         value: system[variable],
         unit,
-        dimension: meta.dimension || null,
+        dimension: cloneSnapshotValue(meta.dimension || null),
         collectionId: meta.statementCollection?.id || null
       }
     };
