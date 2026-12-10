@@ -229,7 +229,7 @@ test("legacy browser mastery histories migrate into v4 once without erasing v4 e
     "a subsequent load must not import the same legacy history a second time");
 });
 
-test("an unseen formula is the neutral prior; a first failure lowers mastery", () => {
+test("unseen material starts at zero selection mastery and repeated failures retain maximum weakness", () => {
   const topic = { id: "neutral_prior_topic", equations: [easy] };
   reset([topic]);
 
@@ -244,8 +244,11 @@ test("an unseen formula is the neutral prior; a first failure lowers mastery", (
   assert.equal(unseen.posteriorAlpha, unseen.posteriorBeta);
 
   recordAttempt(easy, false, topic.id);
+  recordAttempt(easy, false, topic.id);
+  recordAttempt(easy, false, topic.id);
   const failed = getMasteryDetails(easy, topic);
   assert.equal(failed.hasAttempts, true);
+  assert.equal(failed.attempts, 3, "repeated failures remain distinct historical attempts");
   assert.ok(failed.score < 0.5);
   assert.ok(failed.posteriorBeta > failed.posteriorAlpha);
   assert.equal(failed.evidenceState, "retained");
