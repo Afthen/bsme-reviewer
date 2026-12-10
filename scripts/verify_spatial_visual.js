@@ -528,7 +528,6 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
       if(report.duplicateMarkerIds.length)throw new Error(viewport.name+"/"+scenario.name+": duplicate SVG marker IDs "+report.duplicateMarkerIds.join(", "));
       if(report.horizontalOverflow)throw new Error(viewport.name+"/"+scenario.name+": app has horizontal overflow.");
       if(errors.length)throw new Error(viewport.name+"/"+scenario.name+": browser errors "+errors.join("; "));
-      const diagram=page.locator("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure");
       await diagram.scrollIntoViewIfNeeded();
       await diagram.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-diagram.png`});
       await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}.png`,fullPage:true});
