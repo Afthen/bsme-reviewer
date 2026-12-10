@@ -50,8 +50,8 @@ export function renderMcqSummaryView(stage, context) {
   title.className = "mcq-summary-title";
   title.id = "mcq-summary-title";
   card.setAttribute("aria-labelledby", title.id);
-  const isSharedStudy = typeof onContinueStudy === "function";
-  title.textContent = isSharedStudy
+  const isSharedQueueActivity = typeof onContinueStudy === "function";
+  title.textContent = isSharedQueueActivity
     ? "Activity Complete"
     : (mode === "study" ? "Study Session Complete" : "Exam Complete");
   const score = document.createElement("div");
@@ -67,7 +67,7 @@ export function renderMcqSummaryView(stage, context) {
   top.append(title, score, stats);
   card.appendChild(top);
 
-  if (!isSharedStudy) {
+  if (!isSharedQueueActivity) {
     const batchWrap = document.createElement("div");
     batchWrap.className = "mcq-summary-batch";
     const batchHeader = document.createElement("div");
@@ -85,12 +85,11 @@ export function renderMcqSummaryView(stage, context) {
       totalBadge.textContent = `Total: ${getSelectedQuestionCount()}`;
     }));
     card.appendChild(batchWrap);
-  
   }
 
   const actions = document.createElement("div");
   actions.className = "mcq-exam-banner-actions";
-  if (!isSharedStudy && missedCount > 0) {
+  if (!isSharedQueueActivity && missedCount > 0) {
     const retry = document.createElement("button");
     retry.type = "button";
     retry.className = "btn";
@@ -99,7 +98,7 @@ export function renderMcqSummaryView(stage, context) {
     actions.appendChild(retry);
   }
 
-  if (isSharedStudy) {
+  if (isSharedQueueActivity) {
     const next = document.createElement("button");
     next.type = "button";
     next.className = "btn-generate-next";
@@ -111,7 +110,7 @@ export function renderMcqSummaryView(stage, context) {
   const back = document.createElement("button");
   back.type = "button";
   back.className = "btn";
-  back.textContent = isSharedStudy ? "Skip this activity" : "Back to Setup";
+  back.textContent = isSharedQueueActivity ? "Skip this activity" : "Back to Setup";
   back.addEventListener("click", onBackToSetup);
 
   const fresh = document.createElement("button");
@@ -120,7 +119,7 @@ export function renderMcqSummaryView(stage, context) {
   fresh.textContent = "New Batch";
   fresh.addEventListener("click", onNewBatch);
   actions.appendChild(back);
-  if (!isSharedStudy) actions.appendChild(fresh);
+  if (!isSharedQueueActivity) actions.appendChild(fresh);
   card.appendChild(actions);
   stage.appendChild(card);
 
