@@ -14,6 +14,7 @@ import { resolveCanonicalKey, isReservedMathToken } from "../algebra.js";
 import { solveUnitAlgebra } from "./analysis.js";
 import { getUnitAtomBag, valueToCoherentBase, formatValueInUnit, convertUnitValue } from "./definitions.js";
 import { DIMENSIONS } from "../../core/dimensions.js";
+import { auditExpressionDimensions, DimensionalContractError } from "./dimensional_analysis.js";
 
 export function isExpressionInDegrees(node, S, varsDb) {
   if (!node) return false;
@@ -35,6 +36,21 @@ export function evaluatePhysicalAST(node, S, targetVar, varsDb = {}, requiredUni
   if (!node) return { value: NaN, unitAnalysis: null };
   const cTarget = resolveCanonicalKey(targetVar, varsDb);
   const targetUnit = S._u?.[cTarget] || S._u?.[targetVar] || varsDb[cTarget]?.unit || varsDb[targetVar]?.unit || "dimless";
+
+  // Dimensional admissibility is enforced before either evaluation branch can
+  // expose a numeric result. Pure expressions reject known mismatches; explicit
+  // requiredUnits contracts fail closed on both mismatch and unknown analysis.
+  const dimensionalAudit = auditExpressionDimensions(
+    node, targetVar, varsDb, requiredUnits, S._u || null
+  );
+  const strictContract = Boolean(requiredUnits && typeof requiredUnits === "object");
+  if (dimensionalAudit.status === "mismatch" ||
+      (strictContract && dimensionalAudit.status !== "consistent")) {
+    throw new DimensionalContractError(dimensionalAudit, {
+      targetVar,
+      requiredUnits: strictContract ? requiredUnits : null
+    });
+  }
 
   // 1. Empirical formulas with requiredUnits (e.g. Buckingham, Carrier, Liley, BSFC):
   //    Inputs convert into requiredUnits via preConversions; result converts into targetUnit
