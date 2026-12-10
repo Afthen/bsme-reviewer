@@ -237,6 +237,50 @@ test("Straight bevel gear geometry, force components, and cone schematic satisfy
   }
 });
 
+test("Straight bevel gear equations reproduce an independent fixed right-angle design oracle", async () => {
+  const topic = await loadTopic("bevel_gears");
+  const state = {
+    sys: "SI",
+    T_1: 20, T_2: 60, m: 3, Sigma: 90, phi: 20, M_t: 100,
+    _u: {
+      T_1: "teeth", T_2: "teeth", m: "mm", Sigma: "deg", phi: "deg",
+      M_t: "N*m", delta1: "deg", delta2: "deg",
+      D_P1: "mm", D_P2: "mm", R: "mm", b: "mm",
+      D_m1: "m", D_m2: "m", W_t: "N", W_r: "N", W_a: "N"
+    }
+  };
+  const evaluate = (id, target) => {
+    const relation = topic.equations.find(item => item.id === id);
+    assert.ok(relation, "missing bevel relation " + id);
+    const rhs = relation.baseFormula.slice(relation.baseFormula.indexOf("=") + 1).trim();
+    const result = evaluatePhysicalAST(
+      parseMathAST(rhs), state, target, topic.varsDb, relation.requiredUnits
+    );
+    assert.ok(Number.isFinite(result.value), id + " must evaluate finitely");
+    state[target] = result.value;
+    return result.value;
+  };
+
+  close(evaluate("eq_bevel_pitch_angle_1", "delta1"), 18.43494882292201, "independent pinion cone angle");
+  close(evaluate("eq_bevel_pitch_angle_2", "delta2"), 71.56505117707799, "independent gear cone angle");
+  close(evaluate("eq_bevel_pitch_diameter_1", "D_P1"), 60, "independent pinion outer pitch diameter");
+  close(evaluate("eq_bevel_pitch_diameter_2", "D_P2"), 180, "independent gear outer pitch diameter");
+  close(evaluate("eq_bevel_cone_distance_1", "R"), 94.86832980505137, "independent outer cone distance");
+  state.b = Math.min(state.R / 4, 8 * state.m);
+  close(state.b, 23.717082451262844, "project conservative face-width bound");
+  state._u.D_m1 = "m";
+  state._u.D_m2 = "m";
+  close(evaluate("eq_bevel_mean_diameter_1", "D_m1"), 0.0525, "independent mean pinion pitch diameter");
+  close(evaluate("eq_bevel_mean_diameter_2", "D_m2"), 0.1575, "independent mean gear pitch diameter");
+
+  // Independent torque balance: W_t = 2 M_t / D_m1.
+  state.W_t = 2 * state.M_t / state.D_m1;
+  close(state.W_t, 3809.5238095238096, "independent tangential tooth load");
+  close(evaluate("eq_bevel_tangential_load", "M_t"), 100, "torque reconstructed from tangential load");
+  close(evaluate("eq_bevel_radial_load", "W_r"), 1315.399932327158, "independent radial tooth load");
+  close(evaluate("eq_bevel_axial_load", "W_a"), 438.46664410905265, "independent axial thrust");
+});
+
 test("Every Machine Design topic generates physically valid, equation-consistent SI, US, and mixed problems", async () => {
   const machineDesign = TOPIC_MANIFEST.filter(entry => entry.subject === "Machine Design");
   assert.ok(machineDesign.length > 0, "Machine Design must expose registered leaf topics");
