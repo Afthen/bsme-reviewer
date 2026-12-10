@@ -111,6 +111,12 @@ function numericConstant(node) {
   return null;
 }
 
+function isZeroLiteral(node) {
+  if (!node) return false;
+  if (node.type === "group") return isZeroLiteral(node.expr);
+  return node.type === "num" && Number(node.val) === 0;
+}
+
 function inferNode(node, varsDb, unitOverrides, state) {
   if (!node) return null;
   if (node.type === "num") return { dimensions: {}, temperatureKind: null };
@@ -148,6 +154,10 @@ function inferNode(node, varsDb, unitOverrides, state) {
     }
     if (!left) return null;
     if (node.op === "+" || node.op === "-") {
+      // Literal zero is the additive identity and is dimension-polymorphic.
+      // This also covers symbolic rearrangements that materialize a zero term.
+      if (isZeroLiteral(node.left)) return right;
+      if (isZeroLiteral(node.right)) return left;
       if (!sameDimensions(left.dimensions, right.dimensions)) {
         state.errors.push(`Cannot ${node.op === "+" ? "add" : "subtract"} unlike dimensions: ${JSON.stringify(physicalDimensions(left.dimensions))} vs ${JSON.stringify(physicalDimensions(right.dimensions))}`);
         return null;
