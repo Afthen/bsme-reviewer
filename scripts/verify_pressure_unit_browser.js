@@ -29,30 +29,33 @@ async function waitForApp(page) {
 }
 
 async function openStudySidebar(page) {
-  await page.evaluate(() => {
+  const isOpen = await page.evaluate(() => {
     const drawer = document.getElementById("sidebar-drawer");
-    if (window.matchMedia("(min-width: 769px)").matches) drawer?.classList.remove("collapsed");
-    else drawer?.classList.add("open");
+    return matchMedia("(min-width: 769px)").matches
+      ? !drawer?.classList.contains("collapsed")
+      : drawer?.classList.contains("open");
   });
+  if (!isOpen) await page.locator("#btn-hamburger").click();
+  await page.waitForFunction(() => {
+    const drawer = document.getElementById("sidebar-drawer");
+    const mobile = matchMedia("(max-width: 768px)").matches;
+    return drawer?.getAttribute("aria-hidden") === "false" &&
+      drawer.inert === false &&
+      (!mobile || drawer.getAttribute("aria-modal") === "true");
+  }, null, { timeout: 5000 });
 }
 
 async function closeStudySidebar(page) {
-  await page.evaluate(() => {
+  const isOpen = await page.evaluate(() => {
     const drawer = document.getElementById("sidebar-drawer");
-    const overlay = document.getElementById("sidebar-overlay");
-    if (!drawer) return;
-    if (window.matchMedia("(min-width: 769px)").matches) {
-      drawer.classList.add("collapsed");
-      drawer.classList.remove("open");
-    } else {
-      drawer.classList.remove("open");
-      drawer.classList.add("collapsed");
-    }
-    overlay?.classList.remove("active");
+    return matchMedia("(min-width: 769px)").matches
+      ? !drawer?.classList.contains("collapsed")
+      : drawer?.classList.contains("open");
   });
+  if (isOpen) await page.locator("#btn-close-sidebar").click();
   await page.waitForFunction(() => {
     const drawer = document.getElementById("sidebar-drawer");
-    return !drawer || (drawer.classList.contains("collapsed") && !drawer.classList.contains("open"));
+    return drawer?.getAttribute("aria-hidden") === "true" && drawer.inert === true;
   }, null, { timeout: 5000 });
   await page.waitForTimeout(250);
 }
