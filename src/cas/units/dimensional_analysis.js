@@ -296,9 +296,6 @@ export function auditExpressionDimensions(exprOrAst, targetVar, varsDb = {}, uni
   }
 
   const dimensionsMatch = sameDimensions(inferred.dimensions, outputBag.dimMap);
-  const outputTemperatureKind = outputBag.kind === "point" && outputBag.offset === 0
-    ? "absolute"
-    : outputBag.kind;
   // Absolute/interval temperature arithmetic is governed by the unit-frame
   // conversion contract. This audit enforces physical dimensions, not affine
   // quantity-kind algebra.
