@@ -25,8 +25,9 @@ The legacy isConstant flag remains a behavioral compatibility flag: it controls 
 - The shared constants registry classifies specific heats as material_property and g as environmental_parameter.
 - Shaft schemas classify g as environmental_parameter; spring schemas classify E and G as material_property.
 - HVAC dry-air and water-vapor specific heats (`c_pa`, `c_pv`), the dry-air gas constant (`R_da`), and latent heat of vaporization (`h_fg`) are classified as `material_property`.
-- Psychrometric reference pressure (`P_ref`) and the 0°C enthalpy reference (`T_ref`) are `reference_property` constants.
-- The Liley temperature scale (`T_const`) and Carrier temperature scale (`T_scale`) are `empirical_coefficient` constants with explicit temperature-interval units.
+- The 0°C enthalpy reference (`T_ref`) remains a `reference_property` constant.
+- The former Liley reference pressure (`P_ref`) and Liley temperature scale (`T_const`) have been retired from the shared registry with the phase-aware ASHRAE F17 Hyland–Wexler Air Properties integration.
+- The Carrier temperature scale (`T_scale`) remains an `empirical_coefficient` constant with an explicit temperature-interval unit until the dedicated Carrier wet-bulb coefficient correction is delivered under #431.
 - Diesel-cycle specific-heat ratio is classified as state_dependent_property.
 - Atomic/molar-mass reference entries are classified as reference_property.
 - Stefan-Boltzmann sigma and the one-cycle convention are never goal-eligible.
