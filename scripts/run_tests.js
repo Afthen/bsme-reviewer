@@ -109,7 +109,8 @@ const availableTestFiles = [
 
 const helperTestFiles = {
   "test/mcq_test.js": "test/run_test.js",
-  "test/topic_mix_test.js": "test/run_test.js"
+  "test/topic_mix_test.js": "test/run_test.js",
+  "test/validator_rng.js": "test/validator_rng_test.js"
 };
 const discoveredTestFiles = discoverTestFiles(ROOT);
 const inventorySummary = validateTestInventory({
