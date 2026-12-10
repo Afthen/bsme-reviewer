@@ -59,6 +59,7 @@ const availableTestFiles = [
   "test/problem_session_test.js",
   "test/topic_mastery_tree_test.js",
   "test/architecture_invariants_test.js",
+  "test/local_run_documentation_test.js",
   "test/powerplant_design_topics_test.js",
   "test/steam_properties_test.js",
   "test/numerical_quadrature_test.js",
