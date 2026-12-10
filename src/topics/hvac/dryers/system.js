@@ -18,7 +18,7 @@ const US_UNITS = Object.freeze({
   Q_h: "Btu/min", h_fg: "Btu/lb_m", Q_evap: "Btu/min", eta_d: "%"
 });
 
-export function createDryerSystem({ sys = "SI", rng = Math.random } = {})
+export function createDryerSystem({ sys = "SI", rng = Math.random } = {}) {
   const isUS = sys === "US";
   // Fixed representative evaporation state; h_fg is a rounded educational value
   // (2400 kJ/kg) within 0.5% of the ASHRAE 38°C reference (2411 kJ/kg).
