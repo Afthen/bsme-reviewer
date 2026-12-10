@@ -271,7 +271,7 @@ describe("Universal Physical Invariant & Round-Trip Property Suite", () => {
       T_scale: { dimension: "Temperature", unit: "K" },
       T_const: { dimension: "Temperature", unit: "K" },
       P_ref: { dimension: "Pressure / Stress", unit: "kPa" },
-      T_offset: { dimension: "Temperature", unit: "K" }
+
     };
     const S_carrier = {
       P_wb: 2.6389, P_t: 101.325, t_db: 311.15, t_wb: 71.6,
@@ -281,8 +281,8 @@ describe("Universal Physical Invariant & Round-Trip Property Suite", () => {
     const resPv = evaluatePhysicalAST(carrierNode, S_carrier, "P_v", db_psychro, carrierReq);
     assert.ok(Math.abs(resPv.value - 1.5581) < 0.01, `Expected P_v ~1.558 kPa, got ${resPv.value}`);
 
-    const dpNode = parseMathAST("(T_const / (14.43509 - ln(P_v / P_ref))) - T_offset");
-    const S_dp = { P_v: resPv.value, T_const: 5333.33, P_ref: 100, T_offset: 273.15, _u: { P_v: "kPa", t_dp: "°F", T_const: "K", P_ref: "kPa", T_offset: "K" } };
+    const dpNode = parseMathAST("T_const / (14.43509 - ln(P_v / P_ref))");
+    const S_dp = { P_v: resPv.value, T_const: 5333.33, P_ref: 100, _u: { P_v: "kPa", t_dp: "°F", T_const: "K", P_ref: "kPa" } };
     const resDp = evaluatePhysicalAST(dpNode, S_dp, "t_dp", db_psychro, { t_dp: "°C", P_v: "kPa", T_const: "K", P_ref: "kPa", T_offset: "K" });
     assert.ok(Math.abs(resDp.value - 56.55) < 0.2, `Expected t_dp ~56.55 °F, got ${resDp.value}`);
 
