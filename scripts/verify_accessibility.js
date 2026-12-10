@@ -90,6 +90,7 @@ for (const viewport of viewports) {
         await page.addScriptTag({ content: axeSource });
 
         if (scenario.activity) {
+          if (viewport.mobile) await page.locator("#btn-hamburger").click();
           await page.locator("#study-activity-selector .study-modes-actions button")
             .filter({ hasText: "Clear" }).click();
           await page.locator(
