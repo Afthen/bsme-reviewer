@@ -803,12 +803,13 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
 
       for (const d of prob.distractors) {
         const canSubstitute = minimalGivens.length === 0
-          ? canSolveTarget([d], goalVar, prob.solverRelations, prob.system)
+          ? canSolveTarget([d], goalVar, prob.solverRelations, prob.system, prob.varsDb)
           : minimalGivens.some(g => canSolveTarget(
               minimalGivens.filter(v => v !== g).concat(d),
               goalVar,
               prob.solverRelations,
-              prob.system
+              prob.system,
+              prob.varsDb
             ));
         assert.strictEqual(
           canSubstitute,
