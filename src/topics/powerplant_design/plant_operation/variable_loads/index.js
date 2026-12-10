@@ -31,7 +31,8 @@ function createSystemFactory({ count, method, hierarchy }) {
       hierarchy,
       loadSamples,
       timeStep,
-      ratedCapacity
+      ratedCapacity,
+      rng
     });
 }
 
@@ -50,19 +51,18 @@ export const variableLoadsTopic = Object.freeze({
     hierarchy: DEFAULT_DEMAND_HIERARCHY
   }),
   countRange: sampleUnboundedIntervalCount,
-  instantiate: (
-    count,
-    method = sampleQuadratureMethod(),
-    hierarchy = DEFAULT_DEMAND_HIERARCHY
-  ) => ({
-    intervalCount: count,
-    quadratureMethod: method || sampleQuadratureMethod(rng),
-    varsDb: createVariableLoadsVarsDb(count, hierarchy),
-    equations: createVariableLoadsRelations(count, hierarchy, method),
-    createSystem: createSystemFactory({
-      count,
-      method: (method || sampleQuadratureMethod(rng)) === "all" ? DEFAULT_QUADRATURE_METHOD : (method || sampleQuadratureMethod(rng)),
-      hierarchy
-    })
-  })
+  instantiate: (count, method = null, hierarchy = DEFAULT_DEMAND_HIERARCHY, rng = Math.random) => {
+    const resolvedMethod = method || sampleQuadratureMethod(rng);
+    return {
+      intervalCount: count,
+      quadratureMethod: resolvedMethod,
+      varsDb: createVariableLoadsVarsDb(count, hierarchy),
+      equations: createVariableLoadsRelations(count, hierarchy, resolvedMethod),
+      createSystem: createSystemFactory({
+        count,
+        method: resolvedMethod === "all" ? DEFAULT_QUADRATURE_METHOD : resolvedMethod,
+        hierarchy
+      })
+    };
+  }
 });
