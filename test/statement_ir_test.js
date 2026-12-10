@@ -13,6 +13,7 @@ import {
   validateStatementComposition,
   validateStatementIR
 } from "../src/core/statement_ir.js";
+import { projectSolutionPathForStatement } from "../src/core/problem_gen.js";
 
 const scalarVars = {
   t_db: { name: "Dry-bulb temperature", symbol: "T_{db}", unit: "°C", dimension: "Temperature" },
@@ -216,4 +217,37 @@ test("composition primitives reject hidden facts and arbitrary groupings", () =>
   assert.throws(() => asFact(ir, "selectedRelation:0:eq_hidden"), /hidden/);
   assert.throws(() => groupExplicit(ir, "not-a-collection", 0), /explicit collection row/);
   assert.equal(paragraphOf("p", [asFact(ir, ir.systemFactId)]).kind, "paragraph");
+});
+
+test("problem generation passes only a frozen, bounded selected-path projection", () => {
+  const solution = Object.freeze([
+    Object.freeze({
+      stepIdx: 3,
+      eqId: "eq_enthalpy",
+      targetVar: "h",
+      nodes: Object.freeze(["h", "t_db", "W"]),
+      isFaded: false,
+      expectedVal: 91.2,
+      rhsExpr: "c_pa*t_db + W*h_fg",
+      answer: 91.2
+    }),
+    Object.freeze({
+      id: "eq_specific_volume",
+      targetVar: "v",
+      nodes: Object.freeze(["v", "T", "P"]),
+      isFaded: true,
+      expectedVal: 0.88,
+      answer: 0.88
+    })
+  ]);
+  const projection = projectSolutionPathForStatement(solution);
+  assert.ok(Object.isFrozen(projection));
+  assert.ok(projection.every(step => Object.isFrozen(step) && Object.isFrozen(step.nodes)));
+  assert.deepEqual(projection, [
+    { stepIndex: 3, relationId: "eq_enthalpy", target: "h", nodes: ["h", "t_db", "W"], visible: true },
+    { stepIndex: 1, relationId: "eq_specific_volume", target: "v", nodes: ["v", "T", "P"], visible: false }
+  ]);
+  const serialized = JSON.stringify(projection);
+  assert.doesNotMatch(serialized, /expectedVal|rhsExpr|answer/);
+  assert.equal(solution[0].expectedVal, 91.2);
 });
