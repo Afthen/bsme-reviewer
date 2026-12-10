@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { DIMENSIONS } from "../src/core/dimensions.js";
+import { auditExpressionDimensions } from "../src/cas/units/dimensional_analysis.js";
 import { applyDimensionalSolverAdmission, getSolverRelations } from "../src/core/equation.js";
 import { solveDAG, canSolveTarget } from "../src/core/graph_solver.js";
 import { loadAllTopics } from "../src/topics/index.js";
@@ -30,6 +31,32 @@ function newtonEquation(overrides = {}) {
     ...overrides
   };
 }
+
+test("angle, count, and percentage retain semantic units without false physical dimensions", () => {
+  const semanticVars = {
+    mass: { unit: "kg", dimension: DIMENSIONS.MASS },
+    fraction: { unit: "%", dimension: DIMENSIONS.DIMENSIONLESS },
+    massOut: { unit: "kg", dimension: DIMENSIONS.MASS },
+    toothPitch: { unit: "mm", dimension: DIMENSIONS.LENGTH },
+    toothCount: { unit: "teeth", dimension: DIMENSIONS.COUNT },
+    pitchDiameter: { unit: "mm", dimension: DIMENSIONS.LENGTH },
+    torque: { unit: "N*m", dimension: DIMENSIONS.TORQUE },
+    torsionalStiffness: { unit: "N*m/rad", dimension: DIMENSIONS.TORSIONAL_STIFFNESS },
+    twist: { unit: "rad", dimension: DIMENSIONS.ANGLE }
+  };
+  assert.equal(
+    auditExpressionDimensions("mass * (1 - fraction)", "massOut", semanticVars).status,
+    "consistent"
+  );
+  assert.equal(
+    auditExpressionDimensions("toothPitch * toothCount", "pitchDiameter", semanticVars).status,
+    "consistent"
+  );
+  assert.equal(
+    auditExpressionDimensions("torque / torsionalStiffness", "twist", semanticVars).status,
+    "consistent"
+  );
+});
 
 test("strict dimensional admission accepts complete consistent base and system contracts", () => {
   const admitted = applyDimensionalSolverAdmission(newtonEquation(), varsDb);
