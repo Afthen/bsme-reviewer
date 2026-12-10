@@ -109,6 +109,6 @@ test("cooling tower COC relation explicitly includes drift in the concentrated o
   assert.ok(relation);
   assert.equal(relation.baseFormula, "COC = 1 + m_evap / (m_bd + m_drift)");
   const drift = COOLING_TOWER_RELATIONS.find(item => item.id === "eq_ct_drift");
-  assert.equal(drift.baseFormula, "m_drift = f_drift * m_w / 100");
+  assert.equal(drift.baseFormula, "m_drift = f_drift * m_w");
   assert.ok(relation.nodes.includes("m_drift"));
 });
