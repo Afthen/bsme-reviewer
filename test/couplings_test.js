@@ -235,9 +235,11 @@ test("Single Cardan ground-truth output speed uses the verified ratio in both un
     const system = topic.createSystem({ sys });
     close(system.beta, 20, sys + " fixture operating angle remains unchanged");
     close(system.theta_in, 35, sys + " fixture input angle remains unchanged");
+    const expectedRatio = calculateCardanVelocityRatio(system.beta, system.theta_in);
+    close(system.R_v, expectedRatio, sys + " reported ratio must use the verified helper");
     close(
       system.omega_out,
-      calculateCardanVelocityRatio(system.beta, system.theta_in) * system.omega_in,
+      expectedRatio * system.omega_in,
       sys + " output angular velocity must equal verified ratio times input speed"
     );
   }
