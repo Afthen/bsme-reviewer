@@ -6,7 +6,9 @@
  * remain available to taxonomy, derivations, and reference resolution.
  */
 import { defineRelation } from "./relation_builder.js";
-import { applySolverAdmission } from "./solver_admission.js";
+import { auditEquationEntity } from "../cas/units/dimensional_analysis.js";
+import { getAstIdentifiers } from "../cas/ast.js";
+import { resolveCanonicalKey, isReservedMathToken } from "../cas/algebra.js";
 
 export function defineEquation(spec = {}, options = {}) {
   const { id, name, canonicalTex } = spec;
@@ -45,21 +47,146 @@ export function defineEquation(spec = {}, options = {}) {
   });
 }
 
+function isStrictDimensionalEquation(equation) {
+  return Boolean(
+    equation?.requiredUnits != null ||
+    equation?.unitContract?.strict === true ||
+    Object.values(equation?.variants || {}).some(variant =>
+      variant?.requiredUnits != null || variant?.unitContract?.strict === true
+    )
+  );
+}
+
+function strictUnitsFor(equation, variant = null) {
+  if (variant?.requiredUnits != null) return variant.requiredUnits;
+  if (variant?.unitContract?.strict) return variant.unitContract.units ?? null;
+  if (equation.requiredUnits != null) return equation.requiredUnits;
+  if (equation.unitContract?.strict) return equation.unitContract.units ?? null;
+  return null;
+}
+
+function auditStrictSurface(formula, units, varsDb, surface, audit) {
+  if (!units || typeof units !== "object" || Array.isArray(units) || Object.keys(units).length === 0) {
+    return Object.freeze({ status: "unknown", surface, reason: "Strict unit contract is missing or empty." });
+  }
+  if (typeof formula !== "string" || !formula.includes("=")) {
+    return Object.freeze({ status: "unknown", surface, reason: "Strict equation surface has no auditable equality formula." });
+  }
+
+  const separator = formula.indexOf("=");
+  const lhs = parseMathAST(formula.slice(0, separator).trim());
+  const rhs = parseMathAST(formula.slice(separator + 1).trim());
+  if (!lhs || lhs.type !== "id" || !rhs) {
+    return Object.freeze({ status: "unknown", surface, reason: "Strict equation surface requires one declared output and a parseable RHS." });
+  }
+
+  const requiredTokens = new Set([
+    lhs.name,
+    ...getAstIdentifiers(rhs).filter(token => !isReservedMathToken(token))
+  ]);
+  const missing = [];
+  for (const token of requiredTokens) {
+    const canonical = resolveCanonicalKey(token, varsDb);
+    if (!Object.hasOwn(units, token) && !Object.hasOwn(units, canonical)) missing.push(token);
+  }
+  if (missing.length) {
+    return Object.freeze({
+      status: "unknown",
+      surface,
+      missingUnits: Object.freeze(missing.sort()),
+      reason: `Strict unit contract omits required token(s): ${missing.sort().join(", ")}.`
+    });
+  }
+  return Object.freeze({ ...audit, surface });
+}
+
+/**
+ * Attach the authoritative dimensional audit and solver-admission decision.
+ * A strict equation is admitted only when every strict base/system surface has
+ * a complete registered unit map and a consistent dimensional audit.
+ */
+export function applyDimensionalSolverAdmission(equation, varsDb = {}) {
+  if (!equation || typeof equation !== "object" || !Array.isArray(equation.nodes)) return equation;
+  const dimensionalAudit = auditEquationEntity(equation, varsDb);
+  if (!isStrictDimensionalEquation(equation)) {
+    return Object.freeze({ ...equation, dimensionalAudit });
+  }
+
+  const failures = [];
+  const audits = [];
+  const baseIsStrict = equation.requiredUnits != null || equation.unitContract?.strict === true;
+  if (baseIsStrict) {
+    const baseAudit = auditStrictSurface(
+      equation.baseFormula,
+      strictUnitsFor(equation),
+      varsDb,
+      "base",
+      dimensionalAudit.base
+    );
+    audits.push(baseAudit);
+    if (baseAudit.status !== "consistent") failures.push(baseAudit);
+  }
+
+  for (const [system, variant] of Object.entries(equation.variants || {})) {
+    const variantIsStrict = variant?.requiredUnits != null ||
+      variant?.unitContract?.strict === true || baseIsStrict;
+    if (!variantIsStrict) continue;
+    const variantAudit = auditStrictSurface(
+      variant.baseFormula || variant.formula,
+      strictUnitsFor(equation, variant),
+      varsDb,
+      system,
+      dimensionalAudit.variants[system] || { status: "unknown", reason: "Variant audit is missing." }
+    );
+    audits.push(variantAudit);
+    if (variantAudit.status !== "consistent") failures.push(variantAudit);
+  }
+
+  const admitted = failures.length === 0 && audits.length > 0;
+  const reason = admitted ? null : failures.length
+    ? failures.map(failure => `${failure.surface}: ${failure.reason || failure.status}`).join("; ")
+    : "Strict contract has no auditable formula surface.";
+  return Object.freeze({
+    ...equation,
+    dimensionalAudit,
+    solverCapable: equation.solverCapable !== false && admitted,
+    solverAdmission: Object.freeze({
+      admitted,
+      strict: true,
+      reason,
+      audits: Object.freeze(audits)
+    }),
+    ...(!admitted ? {
+      solverExclusion: Object.freeze({
+        code: "STRICT_DIMENSIONAL_AUDIT_FAILED",
+        message: reason,
+        failures: Object.freeze(failures)
+      })
+    } : {})
+  });
+}
+
 export function isSolverEquation(equation) {
   return Boolean(equation && equation.solverCapable !== false &&
     typeof equation.baseFormula === "string" && Array.isArray(equation.nodes));
 }
 
 export function getSolverRelations(equations = [], varsDb = null) {
-  const candidates = varsDb ? applySolverAdmission(equations, varsDb) : equations;
   const relations = [];
   const visit = items => {
     for (const equation of Array.isArray(items) ? items : []) {
-      if (Array.isArray(equation)) visit(equation);
-      else if (isSolverEquation(equation)) relations.push(equation);
+      if (Array.isArray(equation)) {
+        visit(equation);
+        continue;
+      }
+      if (!equation) continue;
+      const admitted = varsDb
+        ? applyDimensionalSolverAdmission(equation, varsDb)
+        : equation;
+      if (isSolverEquation(admitted)) relations.push(admitted);
     }
   };
-  visit(candidates);
+  visit(equations);
   return Object.freeze(relations);
 }
 
