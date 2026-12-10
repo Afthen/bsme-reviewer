@@ -1,6 +1,6 @@
 # Recursive spatial vertical slices — Phase 4
 
-**Status:** Two executable, opt-in topic adapters now use the shared recursive composition and capability-based layout contracts. Neither adapter is wired into the production problem renderer.
+**Status:** Historical record of the two original recursive vertical-slice examples (spur-gear pitch mesh and open-feedwater heater). Their adapters are now part of the production recursive spatial path; see [Spatial Models](spatial-models.md) for the canonical current inventory.
 
 **Parent plan:** [Recursive, domain-neutral spatial diagram platform](https://github.com/Afthen/bsme-reviewer/issues/268)  
 **Phase workstream:** [#277 — Physical and schematic recursive spatial vertical slices](https://github.com/Afthen/bsme-reviewer/issues/277)  
@@ -16,7 +16,7 @@ Both slices follow the same one-way sequence:
 
 The topic system remains the source of engineering values. Composition carries reusable definitions, parameterized instances, frames, typed ports, connections, and exposures. Projection derives the view-specific semantics. Layout resolves presentation-only degrees of freedom. The two topic adapters do not call the legacy `createSpatialModel` path.
 
-The Phase 4 output is still not a rendered diagram. The existing `spatial_scene_view.js` renderer and production topic `diagram.js` adapters remain authoritative until the Phase 5 renderer boundary and later Phase 6 migration are accepted.
+This section records the original Phase 4 renderer-neutral proof. Subsequent renderer and migration phases integrated the recursive adapters into generated-problem production views. The current consumer inventory and legacy compatibility boundary are maintained in [Spatial Models](spatial-models.md).
 
 ## 2. Physical vertical slice — spur-gear pitch mesh
 
@@ -95,15 +95,15 @@ The system's derived `m_out` and `h_out` are checked against the independent rec
 - rejection of invalid gear center distance, physical scale, displaced gear centers, inconsistent outlet enthalpy, missing exposures, and missing process connections;
 - invariance of schematic topology and thermodynamic balances under layout-spacing changes.
 
-The full repository spatial visual verification workflow also passed on the Phase 4 PR and re-captured the existing production problem diagrams on desktop/mobile. Those screenshots verify that the unchanged legacy renderer remains intact; they do not depict the new adapters, which are not yet connected to a renderer.
+**Historical Phase 4 evidence note:** the original visual workflow re-captured the then-existing production diagrams on desktop/mobile; those screenshots verified the legacy renderer at that stage and did not depict the new adapters. Subsequent Phase 5/6 work integrated the recursive adapters into production. Current consumers are listed only in [Spatial Models](spatial-models.md).
 
-## 5. Explicit migration boundary
+## 5. Current production boundary and compatibility
 
-- No existing production topic adapter is changed.
-- No runtime consumer selects the new adapter yet.
-- No fallback path between new and legacy models is introduced.
+- The recursive composition/projection/layout/renderer path is the production path for all 14 current spatial consumers; see [Spatial Models](spatial-models.md) for the canonical inventory.
+- The flat `spatial_model.js` path remains only for saved version-2 session compatibility and migration-era comparison tests.
+- No silent fallback is permitted between the recursive and compatibility paths.
 - No SVG output is treated as a semantic or physical oracle.
-- Phase 5 must define and implement the renderer boundary for validated projections/layout results. Only after that is proven may Phase 6 begin production adapter migration.
+- The Phase 5 renderer boundary and Phase 6 production-adapter migration are complete; the chronology above is retained as historical evidence, not as pending work.
 
 ## 6. Rejected alternatives
 

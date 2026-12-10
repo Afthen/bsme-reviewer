@@ -1,6 +1,6 @@
 # Spatial layout strategies — Phase 3
 
-**Status:** Executable opt-in strategy boundary and two bounded strategies. This does not migrate production topic adapters or replace the current `spatial_model.js` / SVG path.
+**Status:** Production capability-selected strategy boundary for recursive spatial adapters. The module remains renderer-independent; domain projections select a compatible strategy, which resolves presentation-only layout while preserving declared physical/state-plot invariants.
 
 **Parent plan:** [Recursive, domain-neutral spatial diagram platform](https://github.com/Afthen/bsme-reviewer/issues/268)  
 **Phase workstream:** [#275 — Domain-aware layout strategy architecture](https://github.com/Afthen/bsme-reviewer/issues/275)  
