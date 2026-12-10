@@ -1003,9 +1003,13 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations, equations = rel
       inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
       const feedback = document.createElement("span");
       feedback.className = "answer-feedback answer-feedback-partial";
+      feedback.id = `answer-feedback-${idx}`;
+      feedback.setAttribute("role", "status");
+      feedback.setAttribute("aria-live", "polite");
       feedback.textContent = `The value is correct after unit conversion, but the submitted unit scale differs from the requested unit. Partial credit: ${(phi(-1) * 100).toFixed(1)}%.`;
       step.draftFeedback = feedback.textContent;
       inputEl.insertAdjacentElement("afterend", feedback);
+      inputEl.setAttribute("aria-describedby", feedback.id);
     }
     const diagnostics = [];
     if (variableResult?.status === "wrong-variable") {
