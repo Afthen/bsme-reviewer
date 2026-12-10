@@ -41,7 +41,9 @@ export function evaluatePhysicalAST(node, S, targetVar, varsDb = {}, requiredUni
   const dimensionalAudit = auditExpressionDimensions(
     node, targetVar, varsDb, effectiveUnits, targetUnit
   );
-  if (dimensionalAudit.status !== "consistent") {
+  const hasStrictUnitContract = Boolean(requiredUnits && typeof requiredUnits === "object");
+  if ((hasStrictUnitContract && dimensionalAudit.status !== "consistent") ||
+      (!hasStrictUnitContract && dimensionalAudit.status === "mismatch")) {
     return { value: NaN, unitAnalysis: null, dimensionalAudit };
   }
 
