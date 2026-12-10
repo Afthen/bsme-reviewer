@@ -256,7 +256,7 @@ test("Boiler efficiency respects the answered Q_flow/Q_f frontier and learner ov
     [],
     {}
   );
-  const boxedValue = result => result.tex.match(/\\\\boxed\\{([^}]*)\\}/)?.[1];
+  const boxedValue = result => result.tex.match(/\\boxed\{([^}]*)\}/)?.[1];
   assert.equal(boxedValue(knownTargetResult), boxedValue(expectedLearnerResult),
     "known target must use the learner-projected value before hidden expectedVal");
 });
