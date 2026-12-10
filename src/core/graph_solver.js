@@ -30,6 +30,7 @@ export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery
   while (keepPropagating) {
     keepPropagating = false;
     for (const eq of sortedRelations) {
+      if (eq?.solverCapable === false || eq?.solverExclusion) continue;
       if (usedEquations.has(eq.id)) continue;
 
       const activeVariant = (eq.variants && S && S.sys && eq.variants[S.sys]) ? eq.variants[S.sys] : null;
