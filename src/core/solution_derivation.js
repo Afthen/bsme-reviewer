@@ -8,7 +8,7 @@ import {
   getAstIdentifiers, unwrapGroup
 } from "../cas/ast.js";
 import { astToLatex } from "../cas/latex.js";
-import { isolateVariable } from "../cas/algebra.js";
+import { isolateVariable, resolveCanonicalKey } from "../cas/algebra.js";
 import { getDerivationGraph } from "./equation.js";
 
 function activeEquation(equation, system) {
@@ -93,7 +93,8 @@ export function buildSolutionDerivationLayers({
   equations = [],
   relations = [],
   system = {},
-  varsDb = {}
+  varsDb = {},
+  knownVariables = []
 } = {}) {
   if (!step?.targetVar || !derivation || !Array.isArray(equations)) return null;
 
@@ -109,6 +110,13 @@ export function buildSolutionDerivationLayers({
   const targetNode = graph.nodes.find(node => targetIds.has(node.equationId));
   if (!targetNode) return null;
 
+  const knownValues = knownVariables instanceof Set || Array.isArray(knownVariables)
+    ? [...knownVariables]
+    : [];
+  const learnerKnown = new Set(knownValues
+    .map(key => resolveCanonicalKey(key, varsDb))
+    .filter(Boolean));
+
   const composed = new Map();
   const requiredUnits = {};
   if (!mergeUnitRequirements(requiredUnits, unitRequirements(step))) return null;
@@ -120,11 +128,22 @@ export function buildSolutionDerivationLayers({
       : activeEquation(inventory.get(node.equationId), system);
     const parts = equationParts(sourceEquation);
     if (!parts) return null;
-    if (!isTarget && !mergeUnitRequirements(requiredUnits, unitRequirements(sourceEquation))) return null;
+    const outputIsLearnerKnown = !isTarget &&
+      learnerKnown.has(resolveCanonicalKey(parts.outputVar, varsDb));
+    if (!isTarget && !outputIsLearnerKnown &&
+        !mergeUnitRequirements(requiredUnits, unitRequirements(sourceEquation))) return null;
 
     let lhs = parts.lhs;
     let rhs = parts.rhs;
     const incoming = graph.edges.filter(edge => edge.to === node.id);
+
+    // A demonstrated parent output is a leaf in the learner's current
+    // derivation frontier. Its own source equation is not expanded here.
+    if (outputIsLearnerKnown) {
+      composed.set(node.id, { lhs, rhs, outputVar: parts.outputVar });
+      continue;
+    }
+
     for (const edge of incoming) {
       const parent = composed.get(edge.from);
       if (!parent) return null;
@@ -135,6 +154,10 @@ export function buildSolutionDerivationLayers({
       // operations are not inferred from prose; only explicit substitutions
       // are composed here.
       if (occurrences === 0) return null;
+
+      // Preserve already-known parent outputs as symbolic leaves. Only
+      // unresolved parent outputs are recursively substituted.
+      if (learnerKnown.has(resolveCanonicalKey(parent.outputVar, varsDb))) continue;
       lhs = substituteIdentifier(lhs, parent.outputVar, parent.rhs);
       rhs = substituteIdentifier(rhs, parent.outputVar, parent.rhs);
     }
