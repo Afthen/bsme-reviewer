@@ -26,4 +26,4 @@ The banks remain repository-owned MCQ sources under `src/mcq/control_engineering
 
 The three MCQ banks retain independent identities, answer keys, grading, progress, and mastery. Their curriculum/mastery display is a projection only and does not merge MCQ evidence with generated-problem formula or unit-conversion evidence. Control Engineering TeX is normalized and rendered through the shared math typesetting boundary; bank records retain canonical TeX rather than surface-specific HTML.
 
-The current migration and acceptance evidence are tracked by [#299](https://github.com/Afthen/bsme-reviewer/issues/299) and integrated through the single candidate [#292](https://github.com/Afthen/bsme-reviewer/issues/292).
+Control Engineering MCQ diagram JSON is the source of truth. The shared recursive composition, semantic projection, capability-selected layout, and SVG renderer produce the Study, Exam, and graded Summary diagrams. See [Spatial Models](spatial-models.md) for the current runtime boundary. Issues #299 and #292 remain historical delivery provenance, not current implementation status.

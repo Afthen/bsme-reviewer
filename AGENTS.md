@@ -61,39 +61,39 @@ If a product rule is missing from its owning specification, update that specific
 - `ai/operating-system` is a separate control-plane branch containing only its designated entry-point/dashboard material. Never integrate it into product `main`.
 - Do not merge, push to `main`, modify protected governance/workflow files, or deploy except under the explicit approval requirements in `CORE_RULES.md` and the current operating contract in issue #145.
 
-## Active integration queue (E-12)
+## Integration candidate queue (E-12)
 
-The canonical live queue field is the **Active integration slot** section in [Issue #145 — AI Work Hub](https://github.com/Afthen/bsme-reviewer/issues/145). Keep volatile candidate state there, not in this file. This section defines only BSME's recording and transition procedure; the universal invariant remains in `CORE_RULES.md` E-12.
+The canonical live candidate-status and target-branch merge-gate authority is [Issue #145 — AI Work Hub](https://github.com/Afthen/bsme-reviewer/issues/145). Keep volatile candidate state there, not in this file. This section defines BSME's recording and transition procedure; the universal invariant is in the synchronized `CORE_RULES.md` E-12.
 
 ### Candidate throughput and integration boundary
 
-- **Independent work may coexist:** The one-agent rule in `CORE_RULES.md` M-08 limits concurrent reasoning/execution agents, not the number of independently actionable workstreams. The single integration slot in E-12 limits final-integration sequencing, not focused development.
-- **Multiple focused candidates are permitted:** The single agent may move sequentially between independently actionable candidates, maintaining separate focused branches and multiple open or draft PRs. Each candidate retains its own governing Master Plan issue, scope, dependencies, and evidence. Do not bundle unrelated candidates merely to preserve a one-PR queue.
-- **Blocked work does not freeze unrelated work:** When a candidate is waiting on a concrete dependency, owner-controlled evidence, review, or other blocker, record it as blocked and proceed to another candidate only when that work is genuinely independent and within the authorized priority envelope. Resume the blocked candidate when its stated clearing event occurs.
-- **One final-integration candidate:** At most one PR may be designated `active` and occupy the final-integration slot. Other candidates may be `focused`, `queued`, or `blocked`; they must not perform competing final-integration sequencing while the slot is occupied. An empty slot does not trigger automatic promotion.
-- **Use stacks only for real dependencies:** Use native stacked branches/PRs when a reviewable increment technically depends on an earlier unmerged increment. Keep unrelated candidates on independent branches. Maintain explicit parent/base relationships and apply E-13's exact-head, diff, checks, and post-merge retarget/revalidation requirements to every affected stack member.
-- **Keep the live inventory complete:** Record every active implementation branch and every open PR in #145, including draft PRs and their candidate root, branch/PR, status, dependencies, blocker/next event, and exact head when available. Keep the single active-slot field and the non-active inventory synchronized after branch/PR creation, status/base/head changes, merge, or closure.
+- **No artificial candidate cap:** Multiple independent PRs may undergo final review, dependency/base validation, exact-head verification, required review, and integration preparation at the same time. Do not designate a single active integration candidate or impose a fixed concurrency number.
+- **Single-agent execution remains:** `CORE_RULES.md` M-08 still limits the connected repository ecosystem to exactly one reasoning/execution agent. That agent switches between candidates sequentially; deterministic CI, scripts, and ordinary tools may run independently where safe.
+- **Blocked work does not freeze unrelated candidates:** Record a concrete blocker and clearing event, then proceed to independently actionable work within the authorized priority envelope. A candidate waiting on owner-controlled evidence does not block unrelated candidates.
+- **Readiness is not merge permission:** A candidate is `integration-ready` only after its dependency graph, intended target/base, exact head, complete diff, required exact-head checks/reviews, and unresolved discussions have been inspected. This status does not grant I-10 approval.
+- **Serialize target mutations, not candidate preparation:** The merge gate is target-specific. At most one merge/write operation to a given target branch may be in flight. Immediately before a mutation, refresh the target and candidate refs, verify dependency order and full diff, confirm exact-head checks/reviews and discussion state, and satisfy I-10 approval. Record the result before releasing the gate.
+- **Revalidate after every merge:** After a target mutation, refresh the target head and revalidate every affected candidate. Any changed base/head invalidates affected exact-head evidence and requires applicable checks to rerun. For stacked PRs, retarget successors after parent integration and verify their diff excludes already-integrated parent changes.
+- **Use stacks only for real dependencies:** Use native stacked branches/PRs when an independently reviewable increment technically depends on an earlier unmerged increment. Keep unrelated candidates on independent branches. Maintain explicit parent/base relationships and apply E-13's exact-head, diff, checks, and post-merge revalidation requirements.
+- **Keep the live inventory complete:** Record every active implementation branch and every open PR in #145, including draft PRs, candidate root, branch/PR, status, target/base, dependencies, blocker/next event, and exact head where available. Reconcile after branch/PR creation, status/base/head changes, merge, or closure.
+
+### Queue fields and statuses
 
 Maintain these fields together in #145:
 
-- **Active integration candidate:** exactly one PR entry, or `EMPTY`. When occupied, identify the PR, branch, governing Master Plan issue, target/base, and the exact head SHA selected for final integration work.
-- **Other open PRs (non-active):** list every other open PR with exactly one local status: `focused`, `queued`, or `blocked`. Include the dependency or concrete blocker/next event where relevant. Draft PRs remain non-active unless explicitly selected.
-- **Last slot transition:** record the date, previous and new designation, reason, and the relevant PR/base/head evidence. Update this with the slot field in the same issue-body edit.
+- **Target merge gate:** one state per target branch, such as `OPEN` or `HELD — PR #N`, with the current mutation and exact target/head recorded while held. Never represent this as an active-candidate slot.
+- **Candidate inventory:** every open PR with candidate root, branch, target/base, exact head, dependencies, status, readiness evidence, and blocker/next event.
+- **Last target mutation:** record date, PR, target branch, pre-merge target SHA, exact PR head, resulting merge SHA, checks/review evidence, and affected candidates requiring revalidation.
 
-### Status and transition procedure
+Use these statuses:
 
-- `focused`: implementation or review is still being developed; it is not undergoing final integration.
-- `queued`: a reviewable PR is waiting for explicit promotion to the active slot. Queue order is informational, not an automatic promotion order.
-- `blocked`: a named prerequisite, dependency, owner-assisted acceptance, or required evidence is outstanding. State the blocker and the event that will clear it.
-- `active`: reserved for the single PR explicitly named in **Active integration candidate**. No other PR may carry this status.
+- `focused`: implementation or review is still being developed.
+- `queued`: a reviewable PR is waiting on a named prerequisite, verification, review, dependency, priority decision, or merge-gate turn.
+- `blocked`: a concrete prerequisite or owner-controlled action is outstanding; state the clearing event.
+- `integration-ready`: dependency/base/head/diff/check/review/discussion requirements are verified; multiple independent candidates may hold this status simultaneously.
+- `merge-gate-held`: one specific target mutation is in progress under the serialized target gate.
+- `merged` / `withdrawn`: terminal states reflecting actual GitHub state.
 
-Promote a queued PR only after inspecting its governing issue/plan and relevant dependency graph; confirming its target and base against the current `main` (or intended stack parent); checking the exact PR head and complete diff; confirming applicable exact-head checks, reviews, complete comment/review threads, and absence of unresolved blockers; and recording the designation in #145. Revalidate the exact base/head immediately before integration. A promotion is a queue decision, not merge approval.
-
-Before replacing an active candidate, explicitly release or demote it in #145 first. Record the transition and then designate the successor in the same canonical queue update; never leave two active entries, even transiently in the recorded state. Do not promote automatically because a PR is next in a list, has passing checks, is marked ready, or is the only open PR.
-
-Release the slot when the candidate merges, closes/withdraws, or is deliberately returned to focused/queued work. Immediately reconcile #145's active field and non-active PR list after a PR opens, changes status/base/head, merges, or closes. If a selected candidate's base or head changes, mark its prior exact-head validation stale and do not continue final integration until the new state is revalidated. For stacked PRs, only one stack member may occupy the slot; revalidate and retarget each successor after its parent changes or merges.
-
-An `EMPTY` slot is valid. It does not authorize automatic promotion, merging, default-branch writes, or bypassing any I-10 approval gate.
+A candidate may become `integration-ready` when its evidence is complete; no promotion ceremony or slot reassignment is needed. Before merging, acquire/confirm the target-specific gate, re-fetch all relevant state, satisfy I-10, and perform at most one target mutation. Release the gate only after recording the actual result and revalidating affected candidates. Queue order is informational, never automatic approval. No queue status or gate position authorizes merging, default-branch writes, workflow/rules changes, or settings changes.
 
 ## Runtime and verification
 

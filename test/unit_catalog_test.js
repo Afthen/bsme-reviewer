@@ -516,7 +516,7 @@ test("Percentage answers expressed as unitless ratios receive partial credit", (
   assert.equal(classifyAnswer(65, 65, tolerance, "%", null), "correct");
   assert.equal(classifyAnswer(0.64, 65, tolerance, "%", null), "incorrect");
   assert.equal(classifyAnswer(0.65, 65, tolerance, "N", DIMENSIONS.FORCE, "%"), "incorrect", "an explicitly submitted percent unit cannot satisfy a force target");
-  assert.equal(classifyAnswer(0.65, 65, tolerance, "N", DIMENSIONS.FORCE, "hN"), "equivalent-unit", "a registered hectonewton is a valid alternate force unit");
+  assert.equal(classifyAnswer(0.65, 65, tolerance, "N", DIMENSIONS.FORCE, "hN"), "incorrect", "a registered alternate force frame is not accepted");
   assert.equal(classifyAnswer(0.65, 65, tolerance, "%", null, "ratio"), "equivalent-unit");
   assert.equal(classifyAnswer(65, 0.65, tolerance, "ratio", null, "%"), "equivalent-unit");
 });
@@ -690,15 +690,16 @@ test("US customary standards and mixed-unit ratios resolve through the shared re
     "klbm is mass and kip is force; the registry must not conflate them");
 });
 
-test("answer grading distinguishes exact, alternate-unit equivalent, and incorrect values", () => {
-  assert.equal(classifyAnswer(1000, 1000, 1e-6, "N", DIMENSIONS.FORCE), "correct");
-  assert.equal(classifyAnswer(1, 1000, 1e-6, "N", DIMENSIONS.FORCE), "equivalent-unit");
-  assert.equal(classifyAnswer(850, 1000, 1e-6, "N", DIMENSIONS.FORCE), "incorrect");
-  assert.equal(classifyAnswer(1, 9.80665, 1e-6, "N", DIMENSIONS.FORCE), "equivalent-unit");
+test("answer grading requires the exact requested dimensioned frame", () => {
+  assert.equal(classifyAnswer(1000, 1000, 1e-6, "N", DIMENSIONS.FORCE, "N"), "correct");
+  assert.equal(classifyAnswer(1, 1000, 1e-6, "N", DIMENSIONS.FORCE), "incorrect", "missing units are not inferred");
+  assert.equal(classifyAnswer(850, 1000, 1e-6, "N", DIMENSIONS.FORCE, "N"), "incorrect");
+  assert.equal(classifyAnswer(1, 1000, 1e-6, "N", DIMENSIONS.FORCE, "kN"), "incorrect");
+  assert.equal(classifyAnswer(1, 9.80665, 1e-6, "N", DIMENSIONS.FORCE, "kg_f"), "incorrect");
 });
 
 
-test("answer grading awards scale-equivalence partial credit across physical dimensions", () => {
+test("answer grading rejects alternate registered frames across physical dimensions", () => {
   const cases = [
     { value: 100, candidate: "cm", target: "m", dimension: DIMENSIONS.LENGTH },
     { value: 1, candidate: "bar", target: "kPa", dimension: DIMENSIONS.PRESSURE },
@@ -709,8 +710,8 @@ test("answer grading awards scale-equivalence partial credit across physical dim
     assert.notEqual(expected, item.value, `${item.candidate} and ${item.target} must exercise a scale difference`);
     assert.equal(
       classifyAnswer(item.value, expected, 1e-5, item.target, item.dimension),
-      "equivalent-unit",
-      `${item.value} ${item.candidate} should earn partial credit against ${expected} ${item.target}`
+      "incorrect",
+      `${item.value} ${item.candidate} must not satisfy the required ${item.target} frame`
     );
     assert.equal(
       classifyAnswer(item.value, expected * 1.1, 1e-5, item.target, item.dimension),
@@ -723,10 +724,10 @@ test("answer grading awards scale-equivalence partial credit across physical dim
 test("answer input accepts explicit compound units without leaking the matched unit", () => {
   assert.deepEqual(parseAnswerInput("7,000 gr/lbm"), { value: 7000, unit: "gr/lbm" });
   assert.deepEqual(parseAnswerInput("1 000 N"), { value: 1000, unit: "N" });
-  assert.equal(classifyAnswer(7000, 1, 1e-6, "kg/kg", null, "gr/lbm"), "equivalent-unit");
-  assert.equal(classifyAnswer(7000, 1, 1e-6, "kg/kg", null), "equivalent-unit");
+  assert.equal(classifyAnswer(7000, 1, 1e-6, "kg/kg", null, "gr/lbm"), "incorrect");
+  assert.equal(classifyAnswer(7000, 1, 1e-6, "kg/kg", null), "incorrect");
   assert.equal(classifyAnswer(1000, 1000, 1e-6, "N", DIMENSIONS.FORCE, "N"), "correct");
-  assert.equal(classifyAnswer(1, 1000, 1e-6, "N", DIMENSIONS.FORCE, "kN"), "equivalent-unit");
+  assert.equal(classifyAnswer(1, 1000, 1e-6, "N", DIMENSIONS.FORCE, "kN"), "incorrect");
   assert.equal(classifyAnswer(1, 1, 1e-6, "N", DIMENSIONS.FORCE, "kN"), "incorrect");
 });
 
@@ -792,8 +793,7 @@ test("variable-aware partial credit distinguishes required, given, and DAG-only 
   assert.equal(given.role, "given");
   assert.equal(related.role, "dag-connected");
   assert.ok(required.credit > given.credit && given.credit > related.credit);
-  assert.equal(converted.unitClass, "equivalent-unit");
-  assert.ok(converted.credit < required.credit);
+  assert.equal(converted, null, "a different unit frame cannot earn variable-aware partial credit");
   assert.equal(classifyVariableAnswer({ variable: "missing", value: 65, unit: "m" }, step, problem, tol), null);
   assert.equal(classifyVariableAnswer({ variable: "y", value: 64, unit: "m" }, step, problem, tol), null);
   problem.varsDb.disconnected = { symbol: "q", name: "Unconnected length", unit: "m", dimension: DIMENSIONS.LENGTH };
