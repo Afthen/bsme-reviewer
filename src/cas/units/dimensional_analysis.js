@@ -149,7 +149,7 @@ function inferNode(node, varsDb, unitOverrides, state) {
     if (!left) return null;
     if (node.op === "+" || node.op === "-") {
       if (!sameDimensions(left.dimensions, right.dimensions)) {
-        state.errors.push(`Cannot ${node.op === "+" ? "add" : "subtract"} unlike dimensions`);
+        state.errors.push(`Cannot ${node.op === "+" ? "add" : "subtract"} unlike dimensions: ${JSON.stringify(physicalDimensions(left.dimensions))} vs ${JSON.stringify(physicalDimensions(right.dimensions))}`);
         return null;
       }
 
