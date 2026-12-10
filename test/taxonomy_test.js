@@ -38,6 +38,7 @@ import {
   formulaComplexity
 } from "../src/mastery/material.js";
 import { phi } from "../src/mastery/constants.js";
+import { generateAutonomousProblem } from "../src/core/problem_gen.js";
 import { recordQuestionAttempt, getQuestionRecord } from "../src/mcq/engine.js";
 import {
   STORAGE_KEY_MASTERY,
@@ -964,4 +965,45 @@ test("portable mastery imports preserve endpoint-normalized selection evidence",
   assert.equal(after.selectionMastery, before.selectionMastery);
   assert.equal(after.score, before.score,
     "portable import must preserve the Bayesian posterior independently of selection mastery");
+});
+
+
+test("partial attempts are half-weight failures, not fractional correctness", () => {
+  const topic = { id: "partial_selection_topic", equations: [easy, hard] };
+  reset([topic]);
+  recordAttempt(easy, false, topic.id, { partial: true });
+  const details = getMasteryDetails(easy, topic);
+  assert.equal(details.hasAttempts, true);
+  assert.equal(details.hasEvidence, true);
+  assert.equal(details.evidenceState, "retained");
+  assert.equal(details.partialAttempts, 1);
+  assert.equal(details.retainedEvidenceMass, 0.5);
+  assert.equal(details.observedMastery, 0);
+  assert.equal(details.selectionMastery, 0);
+  assert.equal(details.selectionWeakness, 1);
+});
+
+test("the real mastery engine's endpoint score drives autonomous relation selection", () => {
+  const easyRelation = { id: "eq_selector_easy", baseFormula: "x = a + b", nodes: ["x", "a", "b"] };
+  const unseenRelation = { id: "eq_selector_unseen", baseFormula: "y = c + d", nodes: ["y", "c", "d"] };
+  const topic = { id: "selector_mastery_integration", equations: [easyRelation, unseenRelation] };
+  reset([topic]);
+
+  const initial = getMasteryDetails(easyRelation, topic);
+  while (getMasteryDetails(easyRelation, topic).attempts < initial.complexity) {
+    recordAttempt(easyRelation, true, topic.id);
+  }
+  assert.equal(getMasteryDetails(easyRelation, topic).selectionMastery, 1);
+  assert.equal(getMasteryDetails(unseenRelation, topic).selectionMastery, 0);
+
+  const result = generateAutonomousProblem(
+    [easyRelation, unseenRelation],
+    { x: 3, a: 1, b: 2, y: 7, c: 3, d: 4 },
+    {},
+    relation => getDecayedMastery(relation, topic),
+    topic
+  );
+  assert.ok(result, "the unseen relation must remain generatable");
+  assert.equal(result.targetEqId, unseenRelation.id,
+    "a fully mastered relation has zero selection weakness and must not be selected while unseen material remains");
 });
