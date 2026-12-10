@@ -7,7 +7,8 @@ import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "../src/topics/machine_desig
 import { solveDAG } from "../src/core/graph_solver.js";
 import { shaftRigidityDeflectionTopic } from "../src/topics/machine_design/shafting/rigidity_deflection/index.js";
 import { generateProblem, snapProblemGivens } from "../src/core/problem_gen.js";
-import { convertUnitValue } from "../src/cas/units/index.js";
+import { convertUnitValue, evaluatePhysicalAST } from "../src/cas/units/index.js";
+import { parseMathAST } from "../src/cas/ast.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 import { thickWalledCylindersTopic } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/index.js";
 import { shaftOverhungDesignTopic } from "../src/topics/machine_design/shafting/overhung_design/index.js";
@@ -509,4 +510,34 @@ test("linear constraint tolerance remains finite under large cancelling terms", 
 
   const consistent = { a: 1e308, b: -1e308, c: 0, _u: {} };
   assert.equal(validateRelationConstraints(consistent, relation, varsDb), true);
+});
+
+
+test("Air Properties humidity ratio and specific volume match an independent 25°C, 50% RH reference state", () => {
+  const pressure = 101.325;
+  const vaporPressure = 1.5849;
+  const state = {
+    t_db: 25,
+    P_t: pressure,
+    P_v: vaporPressure,
+    R_da: getConstantValue("R_da"),
+    _u: { t_db: "°C", P_t: "kPa", P_v: "kPa", R_da: "kJ/kg-ΔK" }
+  };
+  const humidityRelation = AIR_PROPERTIES_RELATIONS.find(item => item.id === "eq_humidity_ratio");
+  const volumeRelation = AIR_PROPERTIES_RELATIONS.find(item => item.id === "eq_specific_volume");
+  const evaluate = (relation, target) => {
+    const rhs = relation.baseFormula.slice(relation.baseFormula.indexOf("=") + 1).trim();
+    return evaluatePhysicalAST(
+      parseMathAST(rhs), state, target, AIR_PROPERTIES_VARS_DB, relation.requiredUnits
+    ).value;
+  };
+
+  // ASHRAE psychrometric reference state: 25°C, 50% RH, 101.325 kPa.
+  // Pv=1.5849 kPa; reference W≈0.009883 kg/kg_da and v≈0.858 m³/kg_da.
+  const humidityRatio = evaluate(humidityRelation, "W");
+  const specificVolume = evaluate(volumeRelation, "v");
+  assert.ok(Math.abs(humidityRatio - 0.0098829) <= 2e-6,
+    "humidity ratio must agree with the independent psychrometric reference");
+  assert.ok(Math.abs(specificVolume - 0.8580) <= 2e-4,
+    "specific volume must agree with the independent psychrometric reference");
 });
