@@ -63,7 +63,7 @@ export function createDryerSystem({ sys = "SI" } = {}) {
   const X_1 = w1Frac / (1 - w1Frac);
   const X_2 = w2Frac / (1 - w2Frac);
 
-  const { m_f, v_1, t_a1, t_a2, c_pa, h_fg } = source;
+  const { m_f, v_1, t_a1, t_a2, c_pa } = source;
   const m_s = m_f * (1 - w1Frac);
   const m_p = m_s / (1 - w2Frac);
   const m_w = m_f - m_p;
