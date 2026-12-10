@@ -81,7 +81,7 @@ test("stochastic topic modules have no direct global Math.random calls", async (
   ];
   for (const path of files) {
     const source = await readFile(new URL(path, import.meta.url), "utf8");
-    assert.doesNotMatch(source, /Math\\.random\\s*\\(\\s*\\)/, `${path} must consume injected rng`);
+    assert.doesNotMatch(source, /Math\.random\s*\(\s*\)/, `${path} must consume injected rng`);
   }
 });
 
