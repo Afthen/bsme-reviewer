@@ -7,7 +7,7 @@
  */
 import { defineRelation } from "./relation_builder.js";
 import { auditEquationEntity } from "../cas/units/dimensional_analysis.js";
-import { getAstIdentifiers } from "../cas/ast.js";
+import { parseMathAST, getAstIdentifiers } from "../cas/ast.js";
 import { resolveCanonicalKey, isReservedMathToken } from "../cas/algebra.js";
 
 export function defineEquation(spec = {}, options = {}) {
