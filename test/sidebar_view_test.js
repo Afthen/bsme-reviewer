@@ -251,7 +251,19 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
     getElementById: id => elements.get(id) || null,
     dispatchEvent: event => events.push(event.type)
   };
-  globalThis.window = { matchMedia: () => ({ matches: true }), innerWidth: 1200 };
+  const windowListeners = new Map();
+  globalThis.window = {
+    matchMedia: () => ({ matches: true }),
+    innerWidth: 1200,
+    addEventListener(type, callback) {
+      if (!windowListeners.has(type)) windowListeners.set(type, []);
+      windowListeners.get(type).push(callback);
+    }
+  };
+  const resizeTo = matches => {
+    globalThis.window.matchMedia = () => ({ matches });
+    for (const callback of windowListeners.get("resize") || []) callback();
+  };
   globalThis.CustomEvent = class { constructor(type) { this.type = type; } };
 
   try {
@@ -312,6 +324,26 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
     assert.equal(header.inert, false);
     assert.equal(main.inert, false);
     assert.equal(document.activeElement, hamburger);
+
+    // A viewport transition must translate the same open state between the
+    // desktop column and mobile modal, releasing/reapplying background inert.
+    openSidebar();
+    assert.equal(drawer.classList.contains("open"), true);
+    resizeTo(true);
+    assert.equal(drawer.classList.contains("open"), false);
+    assert.equal(drawer.classList.contains("collapsed"), false);
+    assert.equal(drawer.getAttribute("aria-modal"), null);
+    assert.equal(header.inert, false);
+    assert.equal(main.inert, false);
+
+    resizeTo(false);
+    assert.equal(drawer.classList.contains("open"), true);
+    assert.equal(drawer.getAttribute("aria-modal"), "true");
+    assert.equal(header.inert, true);
+    assert.equal(main.inert, true);
+    closeButton.click();
+    assert.equal(drawer.classList.contains("open"), false);
+    assert.equal(header.inert, false);
     assert.ok(events.includes("bsme:sidebar-opened"));
   } finally {
     if (previousDocument === undefined) delete globalThis.document;
