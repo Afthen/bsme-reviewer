@@ -504,6 +504,18 @@ test("typed Buckingham coefficients preserve production equations and SI/US phys
 
     const siActual = evaluateVariant("SI", siState);
     const usActual = evaluateVariant("US", usState);
+
+    // A strict relation's requiredUnits are a complete unit frame even when
+    // the caller has no explicit S._u map and the target schema has no default unit.
+    const siVariant = equation.variants.SI;
+    const siRhs = siVariant.baseFormula.slice(siVariant.baseFormula.indexOf("=") + 1);
+    const siStateWithoutUnitFrame = { ...siState };
+    delete siStateWithoutUnitFrame._u;
+    const noFrameResult = evaluatePhysicalAST(
+      parseMathAST(siRhs), siStateWithoutUnitFrame, "F_D", topic.varsDb, siVariant.requiredUnits
+    );
+    assert.equal(noFrameResult.dimensionalAudit?.status, "consistent");
+    assert.ok(Math.abs(noFrameResult.value - siActual) < 1e-8 * Math.max(1, Math.abs(siActual)));
     // Independently evaluated reference outputs for the stated physical input
     // state and the cited Buckingham relation; the published coefficients are rounded.
     const reference = helical

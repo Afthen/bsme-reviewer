@@ -35,7 +35,9 @@ export function isExpressionInDegrees(node, S, varsDb) {
 export function evaluatePhysicalAST(node, S, targetVar, varsDb = {}, requiredUnits = null) {
   if (!node) return { value: NaN, unitAnalysis: null };
   const cTarget = resolveCanonicalKey(targetVar, varsDb);
-  const targetUnit = S._u?.[cTarget] || S._u?.[targetVar] || varsDb[cTarget]?.unit || varsDb[targetVar]?.unit || "dimless";
+  const targetUnit = S._u?.[cTarget] || S._u?.[targetVar] ||
+    requiredUnits?.[cTarget] || requiredUnits?.[targetVar] ||
+    varsDb[cTarget]?.unit || varsDb[targetVar]?.unit || "dimless";
 
   const effectiveUnits = { ...(S._u || {}), ...(requiredUnits || {}) };
   const dimensionalAudit = auditExpressionDimensions(
