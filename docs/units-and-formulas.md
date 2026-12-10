@@ -187,3 +187,7 @@ The converter UI is a projection of the unit registry, not a second unit catalog
 - The dial may not invent prefixes, suffixes, compound expressions, or dimensionally coincident substitutes. Register a selectable form in `UNIT_FORM_REGISTRY` before exposing it as a converter choice.
 - The existing spring/gesture model supplies motion; the dial model owns selection and commits a new side only after the motion settles.
 - UI labels and ordering are derived from registry metadata. Do not add unit-name switch statements to the dial.
+
+### Parser, picker, and sampler eligibility
+
+Standards-based parser/conversion prefix permission is independent of UI picker eligibility and problem-generation sampler eligibility. Base-unit metadata may optionally declare `pickerPrefixes`; when omitted, the picker inherits the parser-valid prefix set. A contextual override narrows only the picker projection and must not alter parsing or conversion. Sampler eligibility remains governed by the existing unit-form profiles and dimension token palettes. For time, `ks` remains valid and convertible under the SI prefix registry, is excluded from picker choices by the seconds `pickerPrefixes` metadata, and remains absent from the practical time sampler profile (`s`, `ms`, `min`). Do not implement contextual exclusions as UI-specific token checks.
