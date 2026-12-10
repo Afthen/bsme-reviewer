@@ -1,38 +1,40 @@
 /**
  * src/topics/hvac/common/psychrometric_base_relations.js
- * Universal psychrometric and air property relations (Sta. Maria / Carrier / Liley formulation).
- * Binds requiredUnits contracts to empirical formulas to lock physical unit scaling.
+ * Shared psychrometric relations. Saturation/dew-frost properties use the
+ * phase-aware ASHRAE F17 Hyland-Wexler helper; algebraic Carrier/air-property
+ * relations remain solver-capable where their formulas are explicitly valid.
  */
 
 export const PSYCHROMETRIC_BASE_RELATIONS = Object.freeze([
-  // 1. Liley Saturation Pressure at Dry-Bulb Temp (Psat = L(tdb))
+  // 1. Phase-aware ASHRAE F17 forward saturation property.
+  // The piecewise Hyland-Wexler evaluator is not an algebraic solver relation.
   {
     id: "eq_psat_db",
-    name: "Saturation Vapor Pressure at Dry-Bulb",
-    canonicalTex: "P_{sat} = P_{ref} e^{14.43509 - \\frac{T_L}{t_{db}}}",
-    baseFormula: "P_sat = P_ref * exp(14.43509 - T_const / t_db)",
-    nodes: ["P_sat", "P_ref", "T_const", "t_db"],
-    classification: "empirical", requiredUnits: { P_sat: "kPa", P_ref: "kPa", T_const: "ΔK", t_db: "K" }
+    name: "Phase-Aware Saturation Vapor Pressure at Dry-Bulb",
+    canonicalTex: "P_{sat} = P_{ws}(T_{db})",
+    classification: "empirical",
+    requiredUnits: { P_sat: "kPa", t_db: "°C" },
+    provenance: "ASHRAE Handbook—Fundamentals, Chapter 1, Hyland–Wexler saturation-pressure correlations; shared phase-aware helper in common/saturation_pressure.js."
   },
 
-  // 2. Liley Saturation Pressure at Wet-Bulb Temp (Pwb = L(twb))
+  // 2. Phase-aware ASHRAE F17 forward saturation property at wet-bulb.
   {
     id: "eq_pwb_wb",
-    name: "Saturation Vapor Pressure at Wet-Bulb",
-    canonicalTex: "P_{wb} = P_{ref} e^{14.43509 - \\frac{T_L}{t_{wb}}}",
-    baseFormula: "P_wb = P_ref * exp(14.43509 - T_const / t_wb)",
-    nodes: ["P_wb", "P_ref", "T_const", "t_wb"],
-    classification: "empirical", requiredUnits: { P_wb: "kPa", P_ref: "kPa", T_const: "ΔK", t_wb: "K" }
+    name: "Phase-Aware Saturation Vapor Pressure at Wet-Bulb",
+    canonicalTex: "P_{wb} = P_{ws}(T_{wb})",
+    classification: "empirical",
+    requiredUnits: { P_wb: "kPa", t_wb: "°C" },
+    provenance: "ASHRAE Handbook—Fundamentals, Chapter 1, Hyland–Wexler saturation-pressure correlations; shared phase-aware helper in common/saturation_pressure.js."
   },
 
-  // 3. Liley Saturation Pressure at Dew-Point Temp (Pv = L(tdp))
+  // 3. Bounded inverse of the same phase-aware property; returns dew or frost point.
   {
     id: "eq_pv_dp",
-    name: "Vapor Pressure from Dew Point (Liley)",
-    canonicalTex: "P_v = P_{ref} e^{14.43509 - \\frac{T_L}{t_{dp}}}",
-    baseFormula: "P_v = P_ref * exp(14.43509 - T_const / t_dp)",
-    nodes: ["P_v", "P_ref", "T_const", "t_dp"],
-    classification: "empirical", requiredUnits: { P_v: "kPa", P_ref: "kPa", T_const: "ΔK", t_dp: "K" }
+    name: "Dew/Frost Point from Water-Vapor Pressure",
+    canonicalTex: "T_{dp/fp} = P_{ws}^{-1}(P_v)",
+    classification: "empirical",
+    requiredUnits: { P_v: "kPa", t_dp: "°C" },
+    provenance: "ASHRAE Handbook—Fundamentals, Chapter 1, Hyland–Wexler saturation-pressure correlations; bounded inverse bisection in common/saturation_pressure.js."
   },
 
   // 4. Carrier's Equation for Actual Vapor Pressure
