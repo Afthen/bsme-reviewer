@@ -41,18 +41,32 @@ export function createValidatorRng(seed) {
   };
 }
 
+export function createCheckedValidatorRng(rng, caseLabel = "validator sample") {
+  if (typeof rng !== "function") {
+    throw new TypeError(`${caseLabel}: RNG must be a function.`);
+  }
+  return () => {
+    const value = Number(rng());
+    if (!Number.isFinite(value) || value < 0 || value >= 1) {
+      throw new RangeError(`${caseLabel}: RNG must return a finite value in [0, 1); received ${String(value)}.`);
+    }
+    return value;
+  };
+}
+
 export function createValidatorCase({ rootSeed, topicId, systemMode, sampleIndex = 0 }) {
   const normalizedRootSeed = normalizeValidatorSeed(rootSeed);
   const derivedSeed = deriveValidatorSeed({
     rootSeed: normalizedRootSeed, topicId, systemMode, sampleIndex
   });
+  const caseLabel = `topicId=${topicId}, mode=${systemMode}, sampleIndex=${sampleIndex}, derivedSeed=${derivedSeed}`;
   return Object.freeze({
     rootSeed: normalizedRootSeed,
     derivedSeed,
     topicId,
     systemMode,
     sampleIndex,
-    rng: createValidatorRng(derivedSeed)
+    rng: createCheckedValidatorRng(createValidatorRng(derivedSeed), caseLabel)
   });
 }
 
@@ -75,7 +89,7 @@ export function projectValidatorInputs(system) {
   }
   const values = {};
   for (const key of Object.keys(system).sort()) {
-    if (key === "sys" || key === "_u") continue;
+    if (key === "sys" || key === "_u" || key.startsWith("_")) continue;
     const value = system[key];
     if (typeof value === "number" || typeof value === "string" || typeof value === "boolean" || value === null) {
       values[key] = Number.isFinite(value) || typeof value !== "number"
