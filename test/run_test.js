@@ -1313,10 +1313,10 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     assertOracleMatches(derivCenter, 127.701, "helical_cos_single_deg_oracle", hDb, "mm");
 
     // 2. Empirical requiredUnits with cos(psi)^2 and rad -> ° preConversion
-    const reqUnits = { V_m: "m/s", b: "mm", W_t: "N", C_d: "N", psi: "°", F_D: "N" };
+    const reqUnits = { V_m: "m/s", b: "mm", W_t: "N", C_d: "N/mm", psi: "°", F_D: "N" };
     const fdRhs = "W_t + (21 * V_m * (W_t + b * C_d * cos(psi)^2) * cos(psi)) / (21 * V_m + sqrt(W_t + b * C_d * cos(psi)^2))";
     const psiRad = (20 * Math.PI) / 180;
-    const S_fd = { W_t: 1000, V_m: 5, b: 40, C_d: 400, psi: psiRad, F_D: 7546.92, _u: { W_t: "N", V_m: "m/s", b: "mm", C_d: "N", psi: "rad", F_D: "N" } };
+    const S_fd = { W_t: 1000, V_m: 5, b: 40, C_d: 400, psi: psiRad, F_D: 7546.92, _u: { W_t: "N", V_m: "m/s", b: "mm", C_d: "N/mm", psi: "rad", F_D: "N" } };
     const evalFd = evaluatePhysicalAST(parseMathAST(fdRhs), S_fd, "F_D", hDb, reqUnits);
     assert.ok(Math.abs(evalFd.value - 7546.924) < 0.05, `Expected F_D ~7546.92 N from rad input, got ${evalFd.value}`);
 
