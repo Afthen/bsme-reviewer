@@ -37,9 +37,9 @@ export const SHAFT_ASME_RELATIONS = compileRelations([
   }),
   defineRelation({
     id: "eq_shaft_asme_ss_base",
-    name: "ASA B17C Governing Unkeyed Shear Stress (0.18 Sut)",
-    canonicalTex: "S_{s0} = 0.18 S_{ut}",
-    formula: "S_s0 = 0.18 * S_ut"
+    name: "ASA B17C Governing Unkeyed Shear Stress (Minimum of 0.30 Sy and 0.18 Sut)",
+    canonicalTex: "S_{s0} = \\min(0.30 S_y, 0.18 S_{ut})",
+    formula: "S_s0 = 0.5 * (S_sy_lim + 0.18 * S_ut - abs(S_sy_lim - 0.18 * S_ut))"
   }),
   defineRelation({
     id: "eq_shaft_asme_ss_key",
