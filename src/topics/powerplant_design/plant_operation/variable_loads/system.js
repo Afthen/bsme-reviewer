@@ -12,8 +12,6 @@ import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
 import { createDemandHierarchySystem } from "./demand_hierarchy/system.js";
 import { createVariableLoadsVarsDb } from "./schema.js";
 
-const randomBetween = (min, max) => min + Math.random() * (max - min);
-
 export function createVariableLoadsSystem({
   sys = "SI",
   count = null,
@@ -21,8 +19,10 @@ export function createVariableLoadsSystem({
   hierarchy = DEFAULT_DEMAND_HIERARCHY,
   loadSamples = null,
   timeStep = null,
-  ratedCapacity = null
+  ratedCapacity = null,
+  rng = Math.random
 } = {}) {
+  const randomBetween = (min, max) => min + rng() * (max - min);
   const intervalCount = count ?? (
     Array.isArray(loadSamples) ? loadSamples.length - 1 : 12
   );

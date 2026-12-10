@@ -18,6 +18,41 @@ function topicFor({ formula = "x = 2", nodes = ["x"], values = {} } = {}) {
 }
 
 describe("topic validator finite-comparison contract", () => {
+  it("records stable replay identity and sampled physical inputs without patching Math.random", () => {
+    const originalRandom = Math.random;
+    const topic = topicFor({ formula: "x = y", nodes: ["x", "y"], values: { x: 2, y: 2 } });
+    const first = validateTopic(topic, { rootSeed: 1234 });
+    const second = validateTopic(topic, { rootSeed: 1234 });
+    assert.equal(Math.random, originalRandom);
+    assert.deepEqual(first.sampleCases, second.sampleCases);
+    assert.deepEqual(first.sampleCases.map(sample => sample.systemMode), ["SI", "US"]);
+    for (const sample of first.sampleCases) {
+      assert.equal(sample.rootSeed, 1234);
+      assert.equal(sample.topicId, topic.id);
+      assert.ok(Number.isSafeInteger(sample.derivedSeed));
+      assert.deepEqual(sample.inputs, {
+        sys: sample.systemMode,
+        values: { x: 2, y: 2 },
+        units: {}
+      });
+      assert.deepEqual(sample.errors, []);
+    }
+  });
+
+  it("reports the deterministic case seed when a topic factory throws", () => {
+    const topic = topicFor();
+    topic.createSystem = ({ sys }) => {
+      if (sys === "SI") throw new Error("injected factory failure");
+      return { sys, x: 2 };
+    };
+    const report = validateTopic(topic, { rootSeed: 99 });
+    const failed = report.sampleCases.find(sample => sample.systemMode === "SI");
+    assert.equal(failed.rootSeed, 99);
+    assert.equal(failed.inputs, null);
+    assert.match(failed.errors[0], /derivedSeed=\d+/);
+    assert.match(failed.errors[0], /topicId=validator-finite-comparison-contract/);
+  });
+
   it("rejects missing, null, string, NaN, and infinite expected values", () => {
     const cases = [
       ["missing", {}],

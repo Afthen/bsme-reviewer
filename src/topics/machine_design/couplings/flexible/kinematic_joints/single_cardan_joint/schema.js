@@ -8,6 +8,7 @@ export const UNIVERSAL_JOINT_VARS_DB = Object.freeze({
   beta: {
     name: "Universal Joint Operating Angle", symbol: "\\beta",
     dimension: DIMENSIONS.ANGLE, unit: "°",
+    domain: { min: 0, minInclusive: true, max: 90, maxInclusive: false },
     nameAliases: ["Universal Joint Operating Angle"], symbolAliases: ["\\beta"],
     aliases: ["Universal Joint Operating Angle", "Joint Operating Angle"]
   },
