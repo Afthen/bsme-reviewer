@@ -137,7 +137,7 @@ function derivationEdges(derivation, nodes) {
 }
 
 /** Validate equation identities and all derivation graph references in one topic. */
-(derivation) {
+function derivationNodes(derivation) {
   if (!derivation || typeof derivation !== "object") return [];
   if (Array.isArray(derivation.nodes)) return derivation.nodes;
   if (Array.isArray(derivation.steps)) return derivation.steps.map((step, index) => ({
