@@ -427,8 +427,14 @@ test("psychrometric empirical relations remain admitted and evaluate with typed 
     );
     const dewPointStep = dewPointSteps.find(step => step.targetVar === "t_dp");
     assert.ok(dewPointStep, "the typed Liley relation must remain invertible for dew point");
-    assert.ok(Math.abs(dewPointStep.value - state.t_dp) < 1e-6 * Math.max(1, Math.abs(state.t_dp)),
-      "the inverse Liley solver result must match the ground-truth dew point");
+    assert.ok(dewPointStep.rhsExpr && !dewPointStep.rhsExpr.includes("t_dp"),
+      "the inverse Liley step must isolate dew point from the logarithmic relation");
+    const inverseResult = evaluatePhysicalAST(
+      parseMathAST(dewPointStep.rhsExpr), state, "t_dp", topic.varsDb, dewPointRelation.requiredUnits
+    );
+    assert.equal(inverseResult.dimensionalAudit?.status, "consistent");
+    assert.ok(Math.abs(inverseResult.value - state.t_dp) < 1e-6 * Math.max(1, Math.abs(state.t_dp)),
+      "the inverse Liley expression must match the ground-truth dew point");
   }
 });
 
