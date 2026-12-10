@@ -1,0 +1,141 @@
+import fs from "node:fs";
+import { mkdir } from "node:fs/promises";
+import { withBrowserCase } from "./browser_test_harness.js";
+
+const axeSource = fs.readFileSync(
+  new URL("../node_modules/axe-core/axe.min.js", import.meta.url),
+  "utf8"
+);
+const scenarios = [
+  { id: "launcher", ready: "#view-study .study-launcher-start" },
+  { id: "problem", activity: "problem", ready: "#view-problem #p-title" },
+  { id: "mcq", activity: "mcq", ready: "#mcq-stage .mcq-option-btn" },
+  { id: "equation-selection", activity: "equation-selection", ready: "#view-study .equation-selection-choice" },
+  { id: "unit-conversion", activity: "unit-conversion", ready: "#view-study .unit-conversion-answer-input" }
+];
+const viewports = [
+  { id: "desktop", viewport: { width: 1365, height: 900 }, mobile: false },
+  { id: "mobile", viewport: { width: 390, height: 844 }, mobile: true }
+];
+const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+const reports = [];
+
+async function scan(page, label) {
+  const result = await page.evaluate(async ({ label, tags }) => {
+    const axeResult = await window.axe.run(document, {
+      runOnly: { type: "tag", values: tags },
+      resultTypes: ["violations", "incomplete"]
+    });
+    const visibleControls = [...document.querySelectorAll(
+      "a[href],button,input,select,textarea,[role='button'],[role='checkbox'],[role='treeitem'],[role='tab']"
+    )].filter(element => {
+      const style = getComputedStyle(element);
+      const rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 &&
+        style.display !== "none" && style.visibility !== "hidden";
+    }).map(element => ({
+      tag: element.tagName,
+      id: element.id || null,
+      role: element.getAttribute("role"),
+      name: element.getAttribute("aria-label") ||
+        element.getAttribute("title") ||
+        (element.innerText || element.textContent || "").trim().slice(0, 120),
+      tabIndex: element.tabIndex,
+      disabled: Boolean(element.disabled),
+      inert: Boolean(element.closest("[inert]"))
+    }));
+    return {
+      label,
+      title: document.title,
+      theme: document.documentElement.dataset.theme || null,
+      url: location.pathname,
+      violations: axeResult.violations.map(item => ({
+        id: item.id,
+        impact: item.impact,
+        help: item.help,
+        helpUrl: item.helpUrl,
+        description: item.description,
+        nodes: item.nodes.map(node => ({
+          target: node.target,
+          html: node.html,
+          failureSummary: node.failureSummary
+        }))
+      })),
+      incomplete: axeResult.incomplete.map(item => ({
+        id: item.id,
+        impact: item.impact,
+        help: item.help,
+        nodes: item.nodes.map(node => ({
+          target: node.target,
+          html: node.html,
+          summary: node.failureSummary
+        }))
+      })),
+      visibleControls
+    };
+  }, { label, tags });
+  return result;
+}
+
+for (const viewport of viewports) {
+  for (const scenario of scenarios) {
+    const report = await withBrowserCase(
+      {
+        name: `axe-${viewport.id}-${scenario.id}`,
+        viewport: viewport.viewport,
+        mobile: viewport.mobile,
+        artifactsDirectory: "accessibility-artifacts/browser-failures"
+      },
+      async ({ page }) => {
+        await page.addScriptTag({ content: axeSource });
+
+        if (scenario.activity) {
+          await page.locator("#study-activity-selector .study-modes-actions button")
+            .filter({ hasText: "Clear" }).click();
+          await page.locator(
+            `#study-activity-selector [data-activity-type="${scenario.activity}"]`
+          ).click();
+          await page.locator("#btn-close-sidebar").click();
+          await page.locator("#view-study .study-launcher-start")
+            .waitFor({ state: "visible", timeout: 15000 });
+          await page.locator("#view-study .study-launcher-start").click();
+          await page.locator(scenario.ready).first()
+            .waitFor({ state: "visible", timeout: 60000 });
+        } else {
+          await page.locator(scenario.ready).first()
+            .waitFor({ state: "visible", timeout: 15000 });
+        }
+
+        const label = `${viewport.id}/${scenario.id}`;
+        return scan(page, label);
+      }
+    );
+    reports.push(report);
+    const violations = report.violations.reduce((sum, item) => sum + item.nodes.length, 0);
+    console.log(JSON.stringify({
+      scenario: report.label,
+      violationRules: report.violations.length,
+      violationNodes: violations,
+      incompleteRules: report.incomplete.length
+    }));
+  }
+}
+
+const outputDirectory = process.env.A11Y_OUT || "accessibility-artifacts";
+await mkdir(outputDirectory, { recursive: true });
+const outputPath = `${outputDirectory}/axe-baseline.json`;
+fs.writeFileSync(outputPath, JSON.stringify({
+  generatedAt: new Date().toISOString(),
+  axeVersion: "4.10.3",
+  tags,
+  note: "Diagnostic baseline only. Axe findings require human triage; zero automated findings do not establish WCAG conformance.",
+  reports
+}, null, 2));
+const totals = reports.reduce((result, report) => {
+  result.scenarios += 1;
+  result.violationRules += report.violations.length;
+  result.violationNodes += report.violations.reduce((sum, item) => sum + item.nodes.length, 0);
+  result.incompleteRules += report.incomplete.length;
+  return result;
+}, { scenarios: 0, violationRules: 0, violationNodes: 0, incompleteRules: 0 });
+console.log(JSON.stringify({ outputPath, totals }, null, 2));
