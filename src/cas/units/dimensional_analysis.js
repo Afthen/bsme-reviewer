@@ -50,7 +50,7 @@ function validateSelectedUnit(token, varsDb, unitOverrides) {
   const canonicalKey = resolveCanonicalKey(token, varsDb);
   const meta = varsDb[canonicalKey] || varsDb[token] || {};
   const selectedUnit = selectedUnitFor(token, canonicalKey, varsDb, unitOverrides);
-  const declaredUnit = meta.unit;
+  const declaredUnit = meta.unit || unitOverrides?.[canonicalKey] || unitOverrides?.[token];
   if (!selectedUnit || !declaredUnit) {
     return { status: "unknown", message: `Variable "${token}" has no complete declared/selected unit contract.` };
   }
@@ -254,7 +254,7 @@ function inferNode(node, varsDb, unitOverrides, state) {
       }
       return { dimensions: {}, temperatureKind: null };
     }
-    if (["exp", "log"].includes(node.fn)) {
+    if (["exp", "log", "ln"].includes(node.fn)) {
       if (!isDimensionless(arg.dimensions)) {
         state.errors.push(`${node.fn} requires a dimensionless argument`);
         return null;
