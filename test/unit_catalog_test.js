@@ -72,6 +72,17 @@ test("physical AST evaluation fails closed on dimensionally incompatible pure an
   );
   assert.ok(Number.isNaN(targetFrameMismatch.value));
   assert.equal(targetFrameMismatch.dimensionalAudit.status, "mismatch");
+
+  const incompleteContract = evaluatePhysicalAST(
+    parseMathAST("a + b"),
+    system,
+    "x",
+    varsDb,
+    { a: "cm", x: "cm" }
+  );
+  assert.ok(Number.isNaN(incompleteContract.value));
+  assert.equal(incompleteContract.dimensionalAudit.status, "unknown");
+  assert.match(incompleteContract.dimensionalAudit.reason, /omits required token.*b/i);
 });
 
 test("valid strict empirical unit contracts remain numerically evaluable", () => {
