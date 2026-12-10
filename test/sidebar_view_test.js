@@ -287,7 +287,8 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
 
     // A mobile drawer is a modal dialog: background roots become inert, the
     // drawer remains active, and Tab/Shift+Tab wrap within its focusables.
-    globalThis.window.matchMedia = () => ({ matches: false });
+    hamburger.click(); // close the expanded desktop sidebar before changing layouts
+    resizeTo(false);
     hamburger.click();
     assert.equal(drawer.classList.contains("open"), true);
     assert.equal(overlay.classList.contains("active"), true);
