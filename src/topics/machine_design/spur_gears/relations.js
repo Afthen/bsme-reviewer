@@ -71,17 +71,17 @@ export const GEAR_RELATION_GRAPH = [
     nodes: ["F_D", "W_t", "V_m", "b", "C_d", "k_buck"],
     variants: {
       US: {
-        canonicalTex: "F_D = F_t + \\frac{k_B v (b C_d + F_t)}{0.05 v + \\sqrt{b C_d + F_t}}",
+        canonicalTex: "F_D = F_t + \\frac{k_B v (b C_d + F_t)}{k_B v + \\sqrt{b C_d + F_t}}",
         baseFormula: "F_D = W_t + (k_buck * V_m * (b * C_d + W_t)) / (k_buck * V_m + sqrt(b * C_d + W_t))",
         requiredUnits: { V_m: "ft/min", b: "in", W_t: "lb", C_d: "lb_f/in", k_buck: "lb_f^0.5*min/ft", F_D: "lb" }
       },
       SI: {
-        canonicalTex: "F_D = F_t + \\frac{k_B v (b C_d + F_t)}{21 v + \\sqrt{b C_d + F_t}}",
+        canonicalTex: "F_D = F_t + \\frac{k_B v (b C_d + F_t)}{k_B v + \\sqrt{b C_d + F_t}}",
         baseFormula: "F_D = W_t + (k_buck * V_m * (b * C_d + W_t)) / (k_buck * V_m + sqrt(b * C_d + W_t))",
         requiredUnits: { V_m: "m/s", b: "mm", W_t: "N", C_d: "N/mm", k_buck: "N^0.5*s/m", F_D: "N" }
       }
     },
-    canonicalTex: "F_D = F_t + \\frac{k_B v (b C_d + F_t)}{0.05 v + \\sqrt{b C_d + F_t}}",
+    canonicalTex: "F_D = F_t + \\frac{k_B v (b C_d + F_t)}{k_B v + \\sqrt{b C_d + F_t}}",
     baseFormula: "F_D = W_t + (k_buck * V_m * (b * C_d + W_t)) / (k_buck * V_m + sqrt(b * C_d + W_t))",
     requiredUnits: { V_m: "ft/min", b: "in", W_t: "lb", C_d: "lb_f/in", k_buck: "lb_f^0.5*min/ft", F_D: "lb" }
   },
