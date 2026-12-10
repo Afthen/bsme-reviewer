@@ -13,7 +13,7 @@ import { buildAlignedDerivationWithAnalysis } from "../core/derivation.js";
 import { renderEquationDerivation, renderSolutionDerivationLayers } from "./equation_derivation_view.js";
 import { buildSolutionDerivationLayers } from "../core/solution_derivation.js";
 import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
-import { unitToTex, getRegisteredUnitReferences, getUnitAtomBag, convertUnitValue, isCanonicalScaleFactor } from "../cas/units/index.js";
+import { unitToTex, getRegisteredUnitReferences, getUnitAtomBag, parseUnitToSemanticAST, convertUnitValue, isCanonicalScaleFactor } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
 import { createProblemMeasurementEventId } from "../core/problem_session.js";
 import {
@@ -681,6 +681,17 @@ export function parseAnswerInput(raw) {
   };
 }
 
+/** Canonical semantic identity of a registered unit frame, independent of aliases. */
+function unitFrameSignature(unit, dimension) {
+  const factors = parseUnitToSemanticAST(unit, dimension)
+    .map(factor => ({ base: factor.base, prefix: factor.prefix || null, power: factor.power }))
+    .sort((a, b) => a.base.localeCompare(b.base)
+      || String(a.prefix).localeCompare(String(b.prefix))
+      || a.power - b.power);
+  const bag = getUnitAtomBag(unit, dimension);
+  if (bag.isUnknown) throw new Error("Unknown unit frame: " + unit);
+  return JSON.stringify({ factors, kind: bag.kind, quantityKind: bag.quantityKind });
+}
 /**
  * Classify numeric input against the required answer frame.
  * Dimensioned quantities require the requested registered unit frame explicitly.
@@ -708,14 +719,16 @@ export function classifyAnswer(value, expected, tolerance, targetUnit, dimension
 
   if (!submittedUnit) {
     if (!targetIsDimensionless) return "incorrect";
+    if (targetIsPercent && !isAnswerCorrect(value, expected, tolerance)
+      && isAnswerCorrect(value * 100, expected, tolerance)) return "equivalent-unit";
     return isAnswerCorrect(value, expected, tolerance) ? "correct" : "incorrect";
   }
 
   // For dimensioned answers, representation identity is part of correctness.
   // Validate the submitted frame, but never convert an alternate frame into full credit.
   if (!targetIsDimensionless) {
-    if (submittedUnit !== targetUnit) return "incorrect";
     try {
+      if (unitFrameSignature(submittedUnit, dimension) !== unitFrameSignature(targetUnit, dimension)) return "incorrect";
       convertUnitValue(value, submittedUnit, targetUnit, dimension);
       return isAnswerCorrect(value, expected, tolerance) ? "correct" : "incorrect";
     } catch {
@@ -725,8 +738,8 @@ export function classifyAnswer(value, expected, tolerance, targetUnit, dimension
 
   // A dimensionless target may still be represented by an explicitly registered
   // dimensionless unit. Exact target-frame values are correct; other units fail.
-  if (submittedUnit !== targetUnit) return "incorrect";
   try {
+    if (unitFrameSignature(submittedUnit, dimension) !== unitFrameSignature(targetUnit, dimension)) return "incorrect";
     convertUnitValue(value, submittedUnit, targetUnit, dimension);
     return isAnswerCorrect(value, expected, tolerance) ? "correct" : "incorrect";
   } catch {
