@@ -375,3 +375,75 @@ test("Carrier dew-point logarithm requires a dimensionless typed pressure ratio"
   assert.ok(Math.abs(result.value - 286.7876) < 0.01,
     "the typed Carrier dew-point relation must preserve its independent Kelvin result");
 });
+
+test("typed Buckingham coefficients preserve production equations and SI/US physical-state parity", async () => {
+  const topics = await loadAllTopics();
+  const newtonsPerPoundForce = 4.4482216152605;
+  const poundsForcePerNewton = 1 / newtonsPerPoundForce;
+  const inchesPerMillimetre = 1 / 25.4;
+  const feetPerMetre = 3.28083989501312;
+  const deformationSI = 400;
+  const deformationUS = deformationSI * poundsForcePerNewton / inchesPerMillimetre;
+
+  const siState = {
+    sys: "SI", W_t: 1000, V_m: 10, b: 10, C_d: deformationSI,
+    k_buck: 21, psi: 20,
+    _u: { W_t: "N", V_m: "m/s", b: "mm", C_d: "N/mm", k_buck: "N^0.5*s/m", psi: "°", F_D: "N" }
+  };
+  const usState = {
+    sys: "US",
+    W_t: 1000 / newtonsPerPoundForce,
+    V_m: 10 * 60 * feetPerMetre,
+    b: 10 / 25.4,
+    C_d: deformationUS,
+    k_buck: 0.05,
+    psi: 20,
+    _u: { W_t: "lb", V_m: "ft/min", b: "in", C_d: "lb_f/in", k_buck: "lb_f^0.5*min/ft", psi: "°", F_D: "lb" }
+  };
+
+  for (const [topicId, equationId, helical] of [
+    ["spur_gears", "eq_spur_buckingham", false],
+    ["helical_gears", "eq_helical_buckingham", true]
+  ]) {
+    const topic = topics.find(item => item.id === topicId);
+    assert.ok(topic, `Missing loaded topic [${topicId}]`);
+    const equation = topic.equations.find(item => item.id === equationId);
+    assert.ok(equation, `Missing production equation [${equationId}]`);
+    assert.equal(equation.solverAdmission?.admitted, true,
+      `${equationId} must remain solver-admissible with typed empirical coefficients`);
+    assert.ok(equation.nodes.includes("k_buck"),
+      `${equationId} must expose its coefficient as an explicit typed input`);
+
+    const evaluateVariant = (system, state) => {
+      const variant = equation.variants[system];
+      assert.ok(variant?.requiredUnits?.k_buck,
+        `${equationId}/${system} must declare the coefficient unit`);
+      const rhs = variant.baseFormula.slice(variant.baseFormula.indexOf("=") + 1);
+      const result = evaluatePhysicalAST(
+        parseMathAST(rhs), state, "F_D", topic.varsDb, variant.requiredUnits
+      );
+      assert.equal(result.dimensionalAudit?.status, "consistent",
+        `${equationId}/${system}: ${JSON.stringify(result.dimensionalAudit)}`);
+      assert.ok(Number.isFinite(result.value));
+      return result.value;
+    };
+
+    const siActual = evaluateVariant("SI", siState);
+    const usActual = evaluateVariant("US", usState);
+    const cosine = Math.cos(20 * Math.PI / 180);
+    const siInner = siState.W_t + siState.b * siState.C_d * (helical ? cosine ** 2 : 1);
+    const usInner = usState.W_t + usState.b * usState.C_d * (helical ? cosine ** 2 : 1);
+    const siExpected = siState.W_t +
+      (siState.k_buck * siState.V_m * siInner * (helical ? cosine : 1)) /
+      (siState.k_buck * siState.V_m + Math.sqrt(siInner));
+    const usExpected = usState.W_t +
+      (usState.k_buck * usState.V_m * usInner * (helical ? cosine : 1)) /
+      (usState.k_buck * usState.V_m + Math.sqrt(usInner));
+
+    assert.ok(Math.abs(siActual - siExpected) < 1e-8 * Math.max(1, siExpected));
+    assert.ok(Math.abs(usActual - usExpected) < 1e-8 * Math.max(1, usExpected));
+    const usNormalised = usActual * newtonsPerPoundForce;
+    assert.ok(Math.abs(usNormalised - siActual) / siActual < 0.003,
+      `${equationId}: SI/US physical-state mismatch: SI=${siActual} N, US=${usNormalised} N`);
+  }
+});
