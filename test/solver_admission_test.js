@@ -10,6 +10,7 @@ import { solveDAG, canSolveTarget } from "../src/core/graph_solver.js";
 import { loadAllTopics } from "../src/topics/index.js";
 import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
 import { createGroundTruthHelicalSystem } from "../src/topics/machine_design/helical_gears/system.js";
+import { createAirPropertiesSystem } from "../src/topics/hvac/air_properties/system.js";
 
 const varsDb = {
   F: { name: "Force", unit: "N", dimension: DIMENSIONS.FORCE },
@@ -338,7 +339,7 @@ test("Carrier dew-point logarithm requires a dimensionless typed pressure ratio"
   const carrierVars = {
     P_v: { name: "Water vapor pressure", unit: "kPa", dimension: DIMENSIONS.PRESSURE },
     P_ref: { name: "Reference pressure", unit: "kPa", dimension: DIMENSIONS.PRESSURE },
-    T_const: { name: "Empirical temperature coefficient", unit: "K", dimension: DIMENSIONS.TEMPERATURE },
+    T_const: { name: "Empirical temperature coefficient", unit: "ΔK", dimension: DIMENSIONS.TEMPERATURE },
     t_dp: { name: "Dew-point temperature", unit: "K", dimension: DIMENSIONS.TEMPERATURE },
     scalar: { name: "Dimensionless result", unit: "dimless", dimension: DIMENSIONS.DIMENSIONLESS }
   };
@@ -359,12 +360,12 @@ test("Carrier dew-point logarithm requires a dimensionless typed pressure ratio"
     P_v: 1.558,
     P_ref: 100,
     T_const: 5333.33,
-    _u: { P_v: "kPa", P_ref: "kPa", T_const: "K", t_dp: "K" }
+    _u: { P_v: "kPa", P_ref: "kPa", T_const: "ΔK", t_dp: "K" }
   };
   const requiredUnits = {
     P_v: "kPa",
     P_ref: "kPa",
-    T_const: "K",
+    T_const: "ΔK",
     t_dp: "K"
   };
   const result = evaluatePhysicalAST(
@@ -379,6 +380,56 @@ test("Carrier dew-point logarithm requires a dimensionless typed pressure ratio"
   assert.ok(Number.isFinite(result.value));
   assert.ok(Math.abs(result.value - 286.7876) < 0.01,
     "the typed Carrier dew-point relation must preserve its independent Kelvin result");
+});
+
+test("psychrometric empirical relations remain admitted and evaluate with typed coefficients", async () => {
+  const topics = await loadAllTopics();
+  const topic = topics.find(item => item.id === "hvac_air_properties");
+  assert.ok(topic, "Air Properties topic must load");
+  const relationIds = [
+    "eq_psat_db",
+    "eq_pwb_wb",
+    "eq_pv_dp",
+    "eq_carrier_pv",
+    "eq_air_enthalpy",
+    "eq_specific_volume"
+  ];
+
+  for (const sys of ["SI", "US"]) {
+    const state = createAirPropertiesSystem({ sys });
+    for (const relationId of relationIds) {
+      const relation = topic.equations.find(item => item.id === relationId);
+      assert.ok(relation, "Missing psychrometric production relation " + relationId);
+      const admission = topic.equationAdmissions?.[relationId];
+      assert.equal(admission?.solverAdmission?.admitted, true,
+        relationId + " must remain solver-admissible: " + admission?.solverAdmission?.reason);
+      assert.strictEqual(topic.solverRelations.find(item => item.id === relationId), relation,
+        relationId + " must retain canonical equation identity");
+
+      const target = relation.nodes[0];
+      const rhs = relation.baseFormula.slice(relation.baseFormula.indexOf("=") + 1);
+      const result = evaluatePhysicalAST(
+        parseMathAST(rhs), state, target, topic.varsDb, relation.requiredUnits
+      );
+      assert.equal(result.dimensionalAudit?.status, "consistent",
+        relationId + "/" + sys + ": " + JSON.stringify(result.dimensionalAudit));
+      assert.ok(Number.isFinite(result.value));
+      assert.ok(Math.abs(result.value - state[target]) < 1e-7 * Math.max(1, Math.abs(state[target])),
+        relationId + "/" + sys + " must reproduce independent ground truth");
+    }
+
+    const dewPointRelation = topic.equations.find(item => item.id === "eq_pv_dp");
+    const dewPointSteps = solveDAG(
+      ["P_v", "P_ref", "T_const"],
+      state,
+      [dewPointRelation],
+      topic.varsDb
+    );
+    const dewPointStep = dewPointSteps.find(step => step.targetVar === "t_dp");
+    assert.ok(dewPointStep, "the typed Liley relation must remain invertible for dew point");
+    assert.ok(Math.abs(dewPointStep.value - state.t_dp) < 1e-6 * Math.max(1, Math.abs(state.t_dp)),
+      "the inverse Liley solver result must match the ground-truth dew point");
+  }
 });
 
 test("typed Buckingham coefficients preserve production equations and SI/US physical-state parity", async () => {

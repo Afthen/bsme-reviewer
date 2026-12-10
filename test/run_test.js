@@ -268,14 +268,14 @@ describe("Universal Physical Invariant & Round-Trip Property Suite", () => {
       t_db: { dimension: "Temperature", unit: "°C" },
       t_wb: { dimension: "Temperature", unit: "°C" },
       t_dp: { dimension: "Temperature", unit: "°C" },
-      T_scale: { dimension: "Temperature", unit: "K" },
+      T_scale: { dimension: "Temperature", unit: "ΔK" },
 
     };
     const S_carrier = {
       P_wb: 2.6389, P_t: 101.325, t_db: 311.15, t_wb: 71.6,
-      T_scale: 1500, _u: { P_wb: "kPa", P_t: "kPa", t_db: "K", t_wb: "°F", T_scale: "K", P_v: "kPa" }
+      T_scale: 1500, _u: { P_wb: "kPa", P_t: "kPa", t_db: "K", t_wb: "°F", T_scale: "ΔK", P_v: "kPa" }
     };
-    const carrierReq = { P_v: "kPa", P_wb: "kPa", P_t: "kPa", t_db: "°C", t_wb: "°C", T_scale: "K" };
+    const carrierReq = { P_v: "kPa", P_wb: "kPa", P_t: "kPa", t_db: "°C", t_wb: "°C", T_scale: "ΔK" };
     const resPv = evaluatePhysicalAST(carrierNode, S_carrier, "P_v", db_psychro, carrierReq);
     assert.ok(Math.abs(resPv.value - 1.5581) < 0.01, `Expected P_v ~1.558 kPa, got ${resPv.value}`);
 
