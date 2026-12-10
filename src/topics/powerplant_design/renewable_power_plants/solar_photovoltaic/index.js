@@ -38,11 +38,14 @@ export const solarPvTopic = Object.freeze({
   equations: createSolarPvRelations(),
   createSystem: createFactory(12, DEFAULT_QUADRATURE_METHOD),
   countRange: sampleIntervalCount,
-  instantiate: (count, method = null, rng = Math.random) => ({
-    intervalCount: count,
-    quadratureMethod: method || sampleMethod(rng),
-    varsDb: createSolarPvVarsDb(count),
-    equations: createSolarPvRelations(count, method),
-    createSystem: createFactory(count, method)
-  })
+  instantiate: (count, method = null, rng = Math.random) => {
+    const resolvedMethod = method || sampleMethod(rng);
+    return {
+      intervalCount: count,
+      quadratureMethod: resolvedMethod,
+      varsDb: createSolarPvVarsDb(count),
+      equations: createSolarPvRelations(count, resolvedMethod),
+      createSystem: createFactory(count, resolvedMethod)
+    };
+  }
 });
