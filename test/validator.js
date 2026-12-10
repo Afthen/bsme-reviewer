@@ -20,7 +20,7 @@ import { astHasVariable, parseMathAST } from "../src/cas/ast.js";
 import { isolateVariable } from "../src/cas/algebra.js";
 import { getUnitAtomBag, hasPointTempInCompound, evaluatePhysicalAST } from "../src/cas/units/index.js";
 import { solveDAG, pruneSolutionPath } from "../src/core/graph_solver.js";
-import { createValidatorCase, projectValidatorInputs } from "./validator_rng.js";
+import { createValidatorCase, projectValidatorInputs } from "../scripts/validator_rng.js";
 
 export function validateTopic(topic, { rootSeed = 20261210, sampleIndex = 0 } = {}) {
   const { id, title, varsDb, createSystem } = topic;
