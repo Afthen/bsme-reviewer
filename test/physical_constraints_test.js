@@ -52,7 +52,7 @@ test("the reported L=600 mm, b=239.747 cm configuration is rejected", () => {
   };
   assert.throws(
     () => validatePhysicalState(invalidState, SHAFT_RIGIDITY_DEFLECTION_VARS_DB, ["L", "a", "b"]),
-    /Physical domain violation for a/
+    /Physical state violation for a/
   );
   assert.throws(
     () => validateRelationConstraints(invalidState, spanRelation, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
@@ -422,6 +422,65 @@ test("neatification recomputes derived linear geometry before rejecting a given 
   assert.notEqual(snapped.z, source.z, "a stale dependent x must not block snapping z");
 });
 
+
+test("domainless non-abstract physical values must be finite when present", () => {
+  const varsDb = {
+    x: { unit: "m", dimension: "length" },
+    abstractX: { isAbstract: true }
+  };
+  for (const value of [NaN, Infinity, -Infinity, null, "2"]) {
+    assert.throws(
+      () => validatePhysicalState({ x: value }, varsDb),
+      error => error instanceof PhysicalDomainError &&
+        error.details.variable === "x" &&
+        error.details.reason === "not-finite"
+    );
+  }
+  assert.equal(validatePhysicalState({ x: -2 }, varsDb), true,
+    "finite negative domainless values remain valid");
+  assert.equal(validatePhysicalState({ abstractX: NaN }, varsDb), true,
+    "abstract values retain their existing exemption");
+  assert.equal(validatePhysicalState({}, varsDb), true,
+    "an absent domainless variable is allowed in a partial state");
+});
+
+test("problem generation rejects domainless non-finite values in SI, US, and MIXED modes", () => {
+  const validSource = shaftRigidityDeflectionTopic.createSystem({ sys: "SI" });
+  const varsDb = {
+    ...shaftRigidityDeflectionTopic.varsDb,
+    unboundedProbe: { unit: "dimless", dimension: "dimensionless" }
+  };
+  for (const mode of ["SI", "US", "MIXED"]) {
+    for (const value of [NaN, Infinity, -Infinity]) {
+      const invalidTopic = {
+        ...shaftRigidityDeflectionTopic,
+        varsDb,
+        createSystem: ({ sys }) => ({
+          ...shaftRigidityDeflectionTopic.createSystem({ sys }),
+          unboundedProbe: value
+        })
+      };
+      assert.throws(
+        () => generateProblem(invalidTopic, () => 0, { mode }),
+        error => error instanceof PhysicalDomainError &&
+          error.details.variable === "unboundedProbe" &&
+          error.details.reason === "not-finite",
+        `mode=${mode}, value=${String(value)}`
+      );
+    }
+  }
+  const finiteNegativeTopic = {
+    ...shaftRigidityDeflectionTopic,
+    varsDb,
+    createSystem: ({ sys }) => ({
+      ...shaftRigidityDeflectionTopic.createSystem({ sys }),
+      unboundedProbe: -2
+    })
+  };
+  const finiteNegativeProblem = generateProblem(finiteNegativeTopic, () => 0, { mode: "SI" });
+  assert.ok(finiteNegativeProblem, "finite negative domainless state must remain generatable");
+  assert.equal(finiteNegativeProblem.system.unboundedProbe, -2);
+});
 
 test("linear constraint tolerance remains finite under large cancelling terms", () => {
   const varsDb = Object.fromEntries(["a", "b", "c"].map(key => [

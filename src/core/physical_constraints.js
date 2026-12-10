@@ -76,12 +76,24 @@ export function inspectPhysicalDomain(value, meta = {}, activeUnit = meta.unit, 
 export function validatePhysicalState(state, varsDb = {}, keys = Object.keys(varsDb)) {
   for (const key of keys) {
     const meta = varsDb[key] || {};
-    if (!meta.domain || meta.isAbstract) continue;
+    if (meta.isAbstract) continue;
+
     const value = state?.[key];
-    const violation = inspectPhysicalDomain(value, meta, state?._u?.[key] || meta.unit, { variable: key, name: meta.name });
+    const isPresent = value !== undefined;
+    // Partial states are valid at intermediate solver boundaries. A declared
+    // domain still requires its variable to exist; otherwise validate every
+    // present physical value for numeric finiteness, even without a domain.
+    if (!isPresent && !meta.domain) continue;
+
+    const violation = meta.domain
+      ? inspectPhysicalDomain(value, meta, state?._u?.[key] || meta.unit, { variable: key, name: meta.name })
+      : (typeof value !== "number" || !Number.isFinite(value))
+        ? { variable: key, name: meta.name, reason: "not-finite", value }
+        : null;
+
     if (violation) {
       throw new PhysicalDomainError(
-        `Physical domain violation for ${key}: ${violation.reason} (${String(value)} ${state?._u?.[key] || meta.unit || ""}).`,
+        `Physical state violation for ${key}: ${violation.reason} (${String(value)} ${state?._u?.[key] || meta.unit || ""}).`,
         violation
       );
     }
