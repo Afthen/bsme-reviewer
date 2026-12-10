@@ -4,10 +4,13 @@ import assert from "node:assert/strict";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { parseMathAST } from "../src/cas/ast.js";
 import { evaluatePhysicalAST } from "../src/cas/units/evaluator.js";
+import { convertUnitValue } from "../src/cas/units/index.js";
 import { auditExpressionDimensions } from "../src/cas/units/dimensional_analysis.js";
 import { applyDimensionalSolverAdmission, getSolverRelations } from "../src/core/equation.js";
 import { solveDAG, canSolveTarget } from "../src/core/graph_solver.js";
 import { loadAllTopics } from "../src/topics/index.js";
+import { isGoalEligibleParameter } from "../src/core/problem_gen.js";
+import { saturationPressurePa, dewFrostPointFromPressurePa } from "../src/topics/hvac/common/saturation_pressure.js";
 import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
 import { createGroundTruthHelicalSystem } from "../src/topics/machine_design/helical_gears/system.js";
 import { createAirPropertiesSystem } from "../src/topics/hvac/air_properties/system.js";
@@ -382,59 +385,90 @@ test("Carrier dew-point logarithm requires a dimensionless typed pressure ratio"
     "the typed Carrier dew-point relation must preserve its independent Kelvin result");
 });
 
-test("psychrometric empirical relations remain admitted and evaluate with typed coefficients", async () => {
+test("Air Properties uses phase-aware saturation and inverse properties in its production state", async () => {
   const topics = await loadAllTopics();
   const topic = topics.find(item => item.id === "hvac_air_properties");
   assert.ok(topic, "Air Properties topic must load");
-  const relationIds = [
-    "eq_psat_db",
-    "eq_pwb_wb",
-    "eq_pv_dp",
+
+  for (const historicalId of ["eq_psat_db", "eq_pwb_wb", "eq_pv_dp"]) {
+    const historical = topic.equations.find(item => item.id === historicalId);
+    assert.ok(historical, "Historical Liley reference must remain visible: " + historicalId);
+    assert.equal(historical.classification, "historical");
+    assert.equal(historical.solverCapable, false);
+    assert.match(historical.name, /Historical Liley/);
+    assert.equal(topic.solverRelations.some(item => item.id === historicalId), false,
+      historicalId + " must not enter the production solver graph");
+  }
+
+  const productionRelationIds = [
     "eq_carrier_pv",
+    "eq_humidity_ratio",
+    "eq_relative_humidity",
     "eq_air_enthalpy",
+    "eq_dalton_pressure",
     "eq_specific_volume"
   ];
+  const cases = [
+    { values: [1, 0, 0, 0], phase: "ice" },
+    { values: [1, 1, 0, 0], phase: "liquid" }
+  ];
+  const toSI = (state, key, unit) =>
+    convertUnitValue(state[key], state._u[key], unit, topic.varsDb[key].dimension);
+  const close = (actual, expected, tolerance, message) =>
+    assert.ok(Math.abs(actual - expected) <= tolerance,
+      message + ": expected " + expected + ", received " + actual);
 
   for (const sys of ["SI", "US"]) {
-    const state = createAirPropertiesSystem({ sys });
-    for (const relationId of relationIds) {
-      const relation = topic.equations.find(item => item.id === relationId);
-      assert.ok(relation, "Missing psychrometric production relation " + relationId);
-      const admission = topic.equationAdmissions?.[relationId];
-      assert.equal(admission?.solverAdmission?.admitted, true,
-        relationId + " must remain solver-admissible: " + admission?.solverAdmission?.reason);
-      assert.strictEqual(topic.solverRelations.find(item => item.id === relationId), relation,
-        relationId + " must retain canonical equation identity");
+    for (const item of cases) {
+      let drawIndex = 0;
+      const rng = () => item.values[drawIndex++] ?? 0.5;
+      const state = createAirPropertiesSystem({ sys, rng });
+      const t_db_C = toSI(state, "t_db", "°C");
+      const t_wb_C = toSI(state, "t_wb", "°C");
+      const t_db_K = convertUnitValue(t_db_C, "°C", "K", DIMENSIONS.TEMPERATURE);
+      const t_wb_K = convertUnitValue(t_wb_C, "°C", "K", DIMENSIONS.TEMPERATURE);
+      const P_sat_kPa = toSI(state, "P_sat", "kPa");
+      const P_wb_kPa = toSI(state, "P_wb", "kPa");
+      const P_v_kPa = toSI(state, "P_v", "kPa");
 
-      const target = relation.nodes[0];
-      const rhs = relation.baseFormula.slice(relation.baseFormula.indexOf("=") + 1);
-      const result = evaluatePhysicalAST(
-        parseMathAST(rhs), state, target, topic.varsDb, relation.requiredUnits
-      );
-      assert.equal(result.dimensionalAudit?.status, "consistent",
-        relationId + "/" + sys + ": " + JSON.stringify(result.dimensionalAudit));
-      assert.ok(Number.isFinite(result.value));
-      assert.ok(Math.abs(result.value - state[target]) < 1e-7 * Math.max(1, Math.abs(state[target])),
-        relationId + "/" + sys + " must reproduce independent ground truth");
+      close(P_sat_kPa, saturationPressurePa(t_db_K, "auto") / 1000, 1e-10,
+        "dry-bulb saturation pressure must use the shared phase-aware property");
+      close(P_wb_kPa, saturationPressurePa(t_wb_K, "auto") / 1000, 1e-10,
+        "wet-bulb saturation pressure must use the shared phase-aware property");
+
+      const inverse = dewFrostPointFromPressurePa(P_v_kPa * 1000);
+      const t_dp_C = toSI(state, "t_dp", "°C");
+      close(t_dp_C, convertUnitValue(inverse.temperatureK, "K", "°C", DIMENSIONS.TEMPERATURE), 1e-9,
+        "dew/frost point must use the shared inverse property");
+      assert.equal(inverse.phase, item.phase);
+      assert.equal(state._names.t_dp,
+        item.phase === "ice" ? "Frost Point Temperature" : "Dew Point Temperature");
+
+      for (const key of ["P_sat", "P_wb", "t_dp"]) {
+        assert.equal(isGoalEligibleParameter(key, topic.varsDb, state), false,
+          key + " is a generated property, not a solver-selected target");
+      }
+
+      // The US case also protects the existing Δ°R coefficient/unit contract.
+      for (const relationId of productionRelationIds) {
+        const relation = topic.equations.find(entry => entry.id === relationId);
+        assert.ok(relation, "Missing production relation " + relationId);
+        assert.equal(topic.equationAdmissions?.[relationId]?.solverAdmission?.admitted, true,
+          relationId + " must remain solver-admissible");
+        assert.strictEqual(topic.solverRelations.find(entry => entry.id === relationId), relation,
+          relationId + " must preserve canonical solver identity");
+        const target = relation.nodes[0];
+        const rhs = relation.baseFormula.slice(relation.baseFormula.indexOf("=") + 1);
+        const result = evaluatePhysicalAST(
+          parseMathAST(rhs), state, target, topic.varsDb, relation.requiredUnits
+        );
+        assert.equal(result.dimensionalAudit?.status, "consistent",
+          relationId + "/" + sys + ": " + JSON.stringify(result.dimensionalAudit));
+        assert.ok(Number.isFinite(result.value));
+        close(result.value, state[target], 1e-7 * Math.max(1, Math.abs(state[target])),
+          relationId + "/" + sys + " must reproduce the generated physical state");
+      }
     }
-
-    const dewPointRelation = topic.equations.find(item => item.id === "eq_pv_dp");
-    const dewPointSteps = solveDAG(
-      ["P_v", "P_ref", "T_const"],
-      state,
-      [dewPointRelation],
-      topic.varsDb
-    );
-    const dewPointStep = dewPointSteps.find(step => step.targetVar === "t_dp");
-    assert.ok(dewPointStep, "the typed Liley relation must remain invertible for dew point");
-    assert.ok(dewPointStep.rhsExpr && !dewPointStep.rhsExpr.includes("t_dp"),
-      "the inverse Liley step must isolate dew point from the logarithmic relation");
-    const inverseResult = evaluatePhysicalAST(
-      parseMathAST(dewPointStep.rhsExpr), state, "t_dp", topic.varsDb, dewPointRelation.requiredUnits
-    );
-    assert.equal(inverseResult.dimensionalAudit?.status, "consistent");
-    assert.ok(Math.abs(inverseResult.value - state.t_dp) < 1e-6 * Math.max(1, Math.abs(state.t_dp)),
-      "the inverse Liley expression must match the ground-truth dew point");
   }
 });
 
