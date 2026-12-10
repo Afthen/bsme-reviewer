@@ -544,5 +544,10 @@ test("Historical ASA B17C allowable shear uses the governing minimum on both sid
     close(state.S_sy_lim, 0.30 * state.S_y, sys + " yield shear limit");
     close(state.S_s0, Math.min(state.S_sy_lim, 0.18 * state.S_ut), sys + " ground-truth governing minimum");
     close(state.S_s, state.k_key * state.S_s0, sys + " keyway-adjusted allowable");
+    assert.match(state._names.S_y, /Synthetic Exercise Yield Strength/);
+    assert.match(state._names.S_ut, /Synthetic Exercise Ultimate Tensile Strength/);
+    assert.match(state._names.C_m, /Synthetic ASA B17C Bending Shock Factor/);
+    assert.match(state._names.C_t, /Synthetic ASA B17C Torsional Shock Factor/);
+    assert.match(state._names.k_key, /Synthetic ASA B17C Keyway Reduction Factor/);
   }
 });
