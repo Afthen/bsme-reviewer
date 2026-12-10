@@ -378,12 +378,15 @@ export function buildProblemStatementDocument(
 ) {
   system._displayNames = system._displayNames || {};
   system._displaySymbols = system._displaySymbols || {};
-  const chooser = typeof statementContext.chooseComposition === "function"
+  const seed = statementContext.seed ?? nextStatementSeed(topicConfig);
+  const displayChooser = createStatementChooser(String(seed) + ":display");
+  const compositionChooser = typeof statementContext.chooseComposition === "function"
     ? statementContext.chooseComposition
-    : createStatementChooser(statementContext.seed ?? nextStatementSeed(topicConfig));
+    : createStatementChooser(String(seed) + ":composition");
+  const blockChooser = createStatementChooser(String(seed) + ":blocks");
 
   function chooseIndex(length) {
-    const choice = chooser();
+    const choice = displayChooser();
     if (!Number.isFinite(choice) || choice < 0 || choice >= 1) {
       throw new RangeError("A statement display choice must be in the interval [0, 1).");
     }
@@ -417,12 +420,12 @@ export function buildProblemStatementDocument(
     displayMeta,
     selectedPath: statementContext.selectedPath
   });
-  const composition = composeStatementIR(ir, chooser);
+  const composition = composeStatementIR(ir, compositionChooser);
 
   if (typeof topicConfig.statementComposer === "function") {
     const custom = topicConfig.statementComposer(
       givens, visibleGoals, system, varsDb, composeProblemStatementBlocks,
-      statementContext, ir, composition, chooser
+      statementContext, ir, composition, compositionChooser
     );
     if (!Array.isArray(custom)) {
       throw new TypeError("A topic statementComposer must return an ordered semantic block array.");
@@ -470,7 +473,7 @@ export function buildProblemStatementDocument(
       { type: "text", text: "." }
     ]
   };
-  return attachStatementMetadata(composeProblemStatementBlocks(opening, contentBlocks, closing, chooser), ir, composition);
+  return attachStatementMetadata(composeProblemStatementBlocks(opening, contentBlocks, closing, blockChooser), ir, composition);
 }
 
 export function buildProblemStatement(givens, visibleGoals, system, varsDb = {}, topicConfig = {}, statementContext = {}) {
