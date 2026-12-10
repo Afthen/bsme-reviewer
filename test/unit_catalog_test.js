@@ -44,7 +44,7 @@ test("specific volume is a first-class quantity kind with SI and US registered f
     const bag = getUnitAtomBag(unit, DIMENSIONS.SPECIFIC_VOLUME);
     assert.equal(bag.isUnknown, false, `${unit} must be registered`);
     assert.deepEqual(bag.dimMap, expected, `${unit} must represent L^3/M`);
-    assert.ok(isRegisteredUnitChoice(unit, DIMENSIONS.SPECIFIC_VOLUME),
+    assert.ok(isRegisteredUnitChoice(unit),
       `${unit} must be a selectable specific-volume form`);
   }
   const siPerUs = convertUnitValue(1, "ft^3/lb_m", "m^3/kg", DIMENSIONS.SPECIFIC_VOLUME);
