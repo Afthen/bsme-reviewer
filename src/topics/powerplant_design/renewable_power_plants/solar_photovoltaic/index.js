@@ -22,8 +22,8 @@ function sampleMethod(rng = Math.random) {
 }
 
 function createFactory(count, method) {
-  return ({ sys, ...options } = {}) => createSolarPvSystem({
-    ...options, sys, count, method
+  return ({ sys, rng = Math.random, ...options } = {}) => createSolarPvSystem({
+    ...options, sys, rng, count, method
   });
 }
 
