@@ -30,7 +30,7 @@ export function validateTopic(topic, { rootSeed = 20261210, samplesPerSystem = 3
     title,
     errors: [],
     warnings: [],
-    testedRelations: relations.length,
+    testedRelations: 0,
     passedRelations: 0,
     testedPairs: 0,
     passedPairs: 0,
@@ -102,6 +102,7 @@ export function validateTopic(topic, { rootSeed = 20261210, samplesPerSystem = 3
     try {
       S = createSystem({ sys, rng });
     } catch (err) {
+      report.samples.push({ system: sys, sampleIndex, seed, error: err.message });
       report.errors.push(context + " createSystem threw error: " + err.message);
       continue;
     }
@@ -128,6 +129,7 @@ export function validateTopic(topic, { rootSeed = 20261210, samplesPerSystem = 3
       }
     }
 
+    report.testedRelations += relations.length;
     for (const rel of relations) {
       let relationPassed = true;
       const activeVariant = (rel.variants && rel.variants[sys]) ? rel.variants[sys] : null;
