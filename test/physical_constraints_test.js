@@ -12,6 +12,9 @@ import { parseMathAST } from "../src/cas/ast.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 import { thickWalledCylindersTopic } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/index.js";
 import { shaftOverhungDesignTopic } from "../src/topics/machine_design/shafting/overhung_design/index.js";
+import { AIR_PROPERTIES_VARS_DB } from "../src/topics/hvac/air_properties/schema.js";
+import { AIR_PROPERTIES_RELATIONS } from "../src/topics/hvac/air_properties/relations.js";
+import { getConstantValue } from "../src/core/constants_registry.js";
 
 const spanRelation = SHAFT_RIGIDITY_DEFLECTION_RELATIONS.find(
   relation => relation.id === "eq_shaft_rdef_span"
