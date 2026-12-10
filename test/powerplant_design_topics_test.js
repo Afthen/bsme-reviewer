@@ -506,7 +506,9 @@ test("Boiler steam-duty, equivalent evaporation, and fuel efficiency reconcile",
   assert.equal(bhpEquation.variants.US.formula,"BHP_boiler = Q_flow");
   assert.equal(bhpEquation.requiredUnits.Q_flow,"kW");
   assert.equal(bhpEquation.variants.US.requiredUnits.Q_flow,"Btu/s");
-  assert.equal(bhpEquation.requiredUnits.BHP_boiler,"boiler_hp");
+  assert.equal(bhpEquation.requiredUnits.BHP_boiler,"kW");
+  assert.equal(bhpEquation.variants.SI.requiredUnits.BHP_boiler,"kW");
+  assert.equal(bhpEquation.variants.US.requiredUnits.BHP_boiler,"Btu/s");
   assert.ok(!bhpEquation.baseFormula.includes("9.810555"));
   assert.ok(!bhpEquation.baseFormula.includes("9.298611"));
   const s=topic.createSystem({sys:"SI"});
