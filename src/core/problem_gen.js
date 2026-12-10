@@ -20,7 +20,7 @@ import {
 } from "./unit_sampler.js";
 import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dimensions.js";
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
-import { getSolverRelations, validateEquationDerivations } from "./equation.js";
+import { admitSolverEquations, getSolverRelations, validateEquationDerivations } from "./equation.js";
 import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "./physical_constraints.js";
 import { CONSTANTS_DB } from "./constants_registry.js";
 
@@ -805,8 +805,10 @@ export function generateProblem(topic, getMastery = () => 0, options = {}) {
 function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   const systemOptions = options?.systemOptions ?? {};
   let { title, varsDb, createSystem, createSpatialView } = topic;
-  let equations = topic.equations || [];
-  let relations = topic.solverRelations || getSolverRelations(equations);
+  let equations = admitSolverEquations(topic.equations || [], varsDb || {});
+  // Canonical equations are the sole source for solver projection. A supplied
+  // relation list cannot re-admit an equation excluded by its dimensional audit.
+  let relations = getSolverRelations(equations.length ? equations : (topic.solverRelations || []), varsDb || {});
   if (typeof topic.instantiate === "function" &&
       (Array.isArray(topic.countRange) || typeof topic.countRange === "function")) {
     let n;
@@ -827,9 +829,9 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
       throw new TypeError(`Topic [${topic.id}] instantiation must use the recursive createSpatialView adapter; legacy createSpatialModel registration is no longer supported.`);
     }
     varsDb = inst.varsDb;
-    equations = inst.equations || equations;
+    equations = admitSolverEquations(inst.equations || equations, varsDb || {});
     validateEquationDerivations(equations);
-    relations = inst.solverRelations || getSolverRelations(equations);
+    relations = getSolverRelations(equations.length ? equations : (inst.solverRelations || []), varsDb || {});
     createSystem = inst.createSystem;
     createSpatialView = inst.createSpatialView || createSpatialView;
   }
