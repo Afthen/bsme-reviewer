@@ -229,6 +229,20 @@ test("Single Cardan velocity ratio matches an independent coordinate-derivative 
   }
 });
 
+test("Single Cardan ground-truth output speed uses the verified ratio in both unit modes", async () => {
+  const topic = await loadTopic("couplings_flexible_universal_joint");
+  for (const sys of ["SI", "US"]) {
+    const system = topic.createSystem({ sys });
+    close(system.beta, 20, sys + " fixture operating angle remains unchanged");
+    close(system.theta_in, 35, sys + " fixture input angle remains unchanged");
+    close(
+      system.omega_out,
+      calculateCardanVelocityRatio(system.beta, system.theta_in) * system.omega_in,
+      sys + " output angular velocity must equal verified ratio times input speed"
+    );
+  }
+});
+
 test("Single Cardan kinematics stay finite near singularity and reject the singular operating angle", () => {
   const beta = 89.9;
   const peak = calculateCardanVelocityRatio(beta, 90);
