@@ -391,7 +391,7 @@ function buildSingleGraphPath(targetNode, goalVar, relations, S, targetMastery, 
   for (let i = 0; i < minimalGivens.length; i++) {
     const candidate = minimalGivens[i];
     const reducedSet = minimalGivens.filter(v => v !== candidate);
-    if (canSolveTarget(reducedSet, goalVar, relations, S)) {
+    if (canSolveTarget(reducedSet, goalVar, relations, S, varsDb)) {
       minimalGivens = reducedSet;
       i--;
     }
