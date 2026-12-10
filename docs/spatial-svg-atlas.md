@@ -2,10 +2,10 @@
 
 **Status:** Implemented as a terminal verification/evidence compositor. It is not a production diagram renderer, a domain model, or a source of engineering truth.
 
-**Parent plan:** [#267 — Remaining generated-problem spatial migration and platform completion](https://github.com/Afthen/bsme-reviewer/issues/267)  
+**Historical platform origin:** [#267](https://github.com/Afthen/bsme-reviewer/issues/267)  
 **Phase workstream:** [#281 — Adversarial verification and spatial platform robustness](https://github.com/Afthen/bsme-reviewer/issues/281)  
 **Implementation task:** [#287 — SVG-native multiscale evidence atlas](https://github.com/Afthen/bsme-reviewer/issues/287)  
-**Implementation candidate:** [#314](https://github.com/Afthen/bsme-reviewer/pull/314); historical preflight [#288](https://github.com/Afthen/bsme-reviewer/pull/288) is superseded and must not merge separately.
+**Implementation delivery:** PR [#314](https://github.com/Afthen/bsme-reviewer/pull/314) is complete and merged; it is historical provenance, not an active candidate. The current runtime contract is [Spatial Models](spatial-models.md) and [Spatial SVG Renderer](spatial-svg-renderer.md). Historical preflight [#288](https://github.com/Afthen/bsme-reviewer/pull/288) is superseded.
 
 ## 1. Purpose and boundary
 
