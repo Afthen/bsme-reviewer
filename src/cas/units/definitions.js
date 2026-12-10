@@ -468,6 +468,13 @@ const UNIT_FORM_PROFILES = Object.freeze([
   }),
   Object.freeze({
     system: "SI",
+    dimension: DIMENSIONS.SPECIFIC_VOLUME,
+    units: Object.freeze([
+      { unit: "m^3/kg", tokens: 2, roles: ["picker", "sampler", "scale", "factor"] }
+    ])
+  }),
+  Object.freeze({
+    system: "SI",
     dimension: DIMENSIONS.MASS_FLOW,
     units: Object.freeze([
       { unit: "kg/s", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  },
@@ -696,6 +703,13 @@ const UNIT_FORM_PROFILES = Object.freeze([
     dimension: DIMENSIONS.SPECIFIC_ENERGY,
     units: Object.freeze([
       { unit: "Btu/lb_m", tokens: 2, roles: ["picker", "sampler", "scale", "factor"]  }
+    ])
+  }),
+  Object.freeze({
+    system: "US",
+    dimension: DIMENSIONS.SPECIFIC_VOLUME,
+    units: Object.freeze([
+      { unit: "ft^3/lb_m", tokens: 2, roles: ["picker", "sampler", "scale", "factor"] }
     ])
   }),
   Object.freeze({
