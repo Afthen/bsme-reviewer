@@ -299,38 +299,24 @@ try{
       }, null, { timeout: 5000 });
       // Wait for the CSS width/flex transition to settle before measuring SVGs.
       await page.waitForTimeout(250);
-      try {
-        await page.waitForFunction(() => {
-        const view = document.getElementById("view-problem");
-        const slot = document.getElementById("p-spatial-diagram");
-        const figure = slot?.querySelector(".spatial-figure, .spatial-svg-figure");
-        if (!view?.classList.contains("active") || !figure) return false;
-        const rect = figure.getBoundingClientRect();
-        const style = getComputedStyle(figure);
-        return rect.width > 0 && rect.height > 0 &&
-          style.display !== "none" && style.visibility !== "hidden" &&
-          Number(style.opacity) > 0;
-      }, null, { timeout: 60000 });
-      } catch (error) {
+      const activeView=page.locator("#view-problem.active");
+      await activeView.waitFor({state:"visible",timeout:60000});
+      const diagram=page.locator("#view-problem.active #p-spatial-diagram .spatial-figure, #view-problem.active #p-spatial-diagram .spatial-svg-figure").first();
+      await diagram.waitFor({state:"attached",timeout:60000});
+      await diagram.scrollIntoViewIfNeeded();
+      const visible=await diagram.isVisible();
+      if(!visible) {
         const state=await page.evaluate(()=>({
-          selectedTopics:localStorage.getItem("bsme.selectedTopicIds"),
-          sessionKeys:Object.keys(localStorage).filter(key=>/problem/i.test(key)),
           activeProblemView:document.querySelector("#view-problem")?.classList.contains("active")??false,
-          spatialSlotCount:document.querySelectorAll("#p-spatial-diagram").length,
-          spatialSlot:document.querySelector("#p-spatial-diagram")?.innerHTML.slice(0,2500)??null,
           figureDiagnostics:[...document.querySelectorAll("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure")].map(figure=>({
-            className:figure.className,
             rect:(()=>{const r=figure.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})(),
             display:getComputedStyle(figure).display,
             visibility:getComputedStyle(figure).visibility,
-            opacity:getComputedStyle(figure).opacity,
-            parentDisplay:getComputedStyle(figure.parentElement).display
-          })),
-          title:document.querySelector("#p-title")?.textContent??null,
-          bodyTail:document.body.innerText.slice(-1400)
+            opacity:getComputedStyle(figure).opacity
+          }))
         }));
         await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-failure.png`,fullPage:true});
-        throw new Error(`${scenario.name}/${viewport.name}: no diagram rendered; pageErrors=${JSON.stringify(errors)}; consoleErrors=${JSON.stringify(consoleErrors)}; state=${JSON.stringify(state)}; cause=${error.message}`);
+        throw new Error(`${scenario.name}/${viewport.name}: diagram attached but not visible; state=${JSON.stringify(state)}`);
       }
       await page.evaluate(()=>document.fonts?.ready);
       const report=await page.evaluate(viewKind=>{
