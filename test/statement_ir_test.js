@@ -430,3 +430,27 @@ test("selected-path relations require operands from givens or earlier visible st
   assert.equal(validation.valid, false);
   assert.ok(validation.errors.includes("composition-selected-path-dependency:selectedRelation:0:eq_h"));
 });
+
+test("IR validator rejects unresolved source pointers, goal values, and hidden indexed relations", () => {
+  const ir = scalarIR({
+    selectedPath: [{
+      stepIndex: 0,
+      relationId: "eq_h",
+      target: "h",
+      nodes: ["h", "t_db", "t_wb"],
+      visible: true
+    }]
+  });
+
+  const badGivenSource = JSON.parse(JSON.stringify(ir));
+  badGivenSource.facts.find(fact => fact.kind === "given").source.variable = "not-t_db";
+  assert.equal(validateStatementIR(badGivenSource).valid, false);
+
+  const leakingGoal = JSON.parse(JSON.stringify(ir));
+  leakingGoal.facts.find(fact => fact.kind === "goal").payload.value = 55;
+  assert.equal(validateStatementIR(leakingGoal).valid, false);
+
+  const hiddenIndexedRelation = JSON.parse(JSON.stringify(ir));
+  hiddenIndexedRelation.facts.find(fact => fact.kind === "selectedRelation").visibility = false;
+  assert.equal(validateStatementIR(hiddenIndexedRelation).valid, false);
+});
