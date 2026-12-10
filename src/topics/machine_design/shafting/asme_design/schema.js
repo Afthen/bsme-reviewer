@@ -27,13 +27,13 @@ export const SHAFT_ASME_VARS_DB = Object.freeze({
     aliases: ["ASME Yield Shear Limit (30% Sy)", "Code Yield Shear Bound"]
   },
   "S_s0": {
-    name: "ASME Unkeyed Allowable Shear Stress",
+    name: "ASA B17C Governing Unkeyed Allowable Shear Stress (Minimum Branch)",
     symbol: "S_{s0}",
     dimension: DIMENSIONS.STRESS,
     unit: "MPa",
-    nameAliases: ["ASME Unkeyed Allowable Shear Stress", "Unkeyed Code Shear Stress"],
+    nameAliases: ["ASA B17C Governing Unkeyed Allowable Shear Stress", "Unkeyed Code Shear Stress"],
     symbolAliases: ["S_{s0}"],
-    aliases: ["ASME Unkeyed Allowable Shear Stress", "Unkeyed Code Shear Stress"]
+    aliases: ["ASA B17C Governing Unkeyed Allowable Shear Stress", "Unkeyed Code Shear Stress"]
   },
   "k_key": {
     name: "ASME Keyway Reduction Factor",
