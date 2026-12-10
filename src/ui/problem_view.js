@@ -238,9 +238,15 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
     input.inputMode = "decimal";
     input.autocomplete = "off";
     input.className = "step-ans-input";
-    input.placeholder = "Enter value...";
-    input.title = "To label a different quantity, enter its symbol followed by = and the value.";
-    input.setAttribute("aria-label", "Answer for " + (activeProblem.system._displayNames?.[step.targetVar] || meta.name || step.targetVar));
+    const requiredAnswerUnit = activeProblem.system._u?.[step.targetVar] || meta.unit || "";
+    const requiresExplicitUnit = requiredAnswerUnit && !["dimless", "ratio"].includes(requiredAnswerUnit);
+    input.placeholder = requiresExplicitUnit ? "Value in " + requiredAnswerUnit : "Enter value...";
+    input.title = requiresExplicitUnit
+      ? "Enter the answer in " + requiredAnswerUnit + ". Alternate units are not accepted."
+      : "To label a different quantity, enter its symbol followed by = and the value.";
+    if (requiresExplicitUnit) input.setAttribute("data-required-unit", requiredAnswerUnit);
+    input.setAttribute("aria-label", "Answer for " + (activeProblem.system._displayNames?.[step.targetVar] || meta.name || step.targetVar)
+      + (requiresExplicitUnit ? " in " + requiredAnswerUnit : ""));
 
     const isSciStep = Boolean(
       activeProblem.sciVars?.has(step.targetVar) ||
