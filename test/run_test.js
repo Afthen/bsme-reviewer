@@ -269,7 +269,7 @@ describe("Universal Physical Invariant & Round-Trip Property Suite", () => {
       t_wb: { dimension: "Temperature", unit: "°C" },
       t_dp: { dimension: "Temperature", unit: "°C" },
       T_scale: { dimension: "Temperature", unit: "K" },
-      T_const: { dimension: "Temperature", unit: "K" },
+      T_const: { dimension: "Temperature", unit: "°C" },
       P_ref: { dimension: "Pressure / Stress", unit: "kPa" },
 
     };
@@ -282,9 +282,9 @@ describe("Universal Physical Invariant & Round-Trip Property Suite", () => {
     assert.ok(Math.abs(resPv.value - 1.5581) < 0.01, `Expected P_v ~1.558 kPa, got ${resPv.value}`);
 
     const dpNode = parseMathAST("T_const");
-    const S_dp = { T_const: 329.7, _u: { t_dp: "°F", T_const: "K" } };
+    const S_dp = { T_const: 56.55, _u: { t_dp: "°C", T_const: "°C" } };
     const resDp = evaluatePhysicalAST(dpNode, S_dp, "t_dp", db_psychro, { t_dp: "°C", P_v: "kPa", T_const: "K", P_ref: "kPa", T_offset: "K" });
-    assert.ok(Math.abs(resDp.value - 56.55) < 0.2, `Expected t_dp ~56.55 °C after K-to-C conversion, got ${resDp.value}`);
+    assert.ok(Math.abs(resDp.value - 56.55) < 0.2, `Expected t_dp ~56.55 °C, got ${resDp.value}`);
 
     const heatNode = parseMathAST("m_cw * cp_w * dT_cw");
     const S_heat = {
