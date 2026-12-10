@@ -11,19 +11,19 @@ import { VARIABLE_LOADS_VARS_DB, createVariableLoadsVarsDb } from "./schema.js";
 import { VARIABLE_LOADS_RELATIONS, createVariableLoadsRelations } from "./relations.js";
 import { createVariableLoadsSystem } from "./system.js";
 
-function sampleUnboundedIntervalCount() {
-  const u = Math.random();
+function sampleUnboundedIntervalCount(rng = Math.random) {
+  const u = rng();
   const positiveBlockCount = 1 + Math.floor(Math.log1p(-u) / Math.log(0.5));
   return commonQuadratureIntervalMultiple() * positiveBlockCount;
 }
 
-function sampleQuadratureMethod() {
+function sampleQuadratureMethod(rng = Math.random) {
   const methods = Object.keys(QUADRATURE_RULES);
-  return methods[Math.floor(Math.random() * methods.length)];
+  return methods[Math.floor(rng() * methods.length)];
 }
 
 function createSystemFactory({ count, method, hierarchy }) {
-  return ({ sys, loadSamples, timeStep, ratedCapacity } = {}) =>
+  return ({ sys, loadSamples, timeStep, ratedCapacity, rng = Math.random } = {}) =>
     createVariableLoadsSystem({
       sys,
       count,
@@ -31,7 +31,8 @@ function createSystemFactory({ count, method, hierarchy }) {
       hierarchy,
       loadSamples,
       timeStep,
-      ratedCapacity
+      ratedCapacity,
+      rng
     });
 }
 
