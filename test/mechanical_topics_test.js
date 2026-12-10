@@ -281,6 +281,52 @@ test("Straight bevel gear equations reproduce an independent fixed right-angle d
   close(evaluate("eq_bevel_axial_load", "W_a"), 438.46664410905265, "independent axial thrust");
 });
 
+test("Straight bevel gear oracle preserves the same physical design in US units", async () => {
+  const topic = await loadTopic("bevel_gears");
+  const state = {
+    sys: "US",
+    T_1: 20, T_2: 60,
+    P_d: convertUnitValue(1 / 3, "teeth/mm", "teeth/in"),
+    Sigma: 90, phi: 20,
+    M_t: convertUnitValue(100, "N*m", "lb-in"),
+    _u: {
+      T_1: "teeth", T_2: "teeth", P_d: "teeth/in",
+      Sigma: "deg", phi: "deg", M_t: "lb-in",
+      delta1: "deg", delta2: "deg", D_P1: "in", D_P2: "in",
+      R: "in", b: "in", D_m1: "in", D_m2: "in",
+      W_t: "lb", W_r: "lb", W_a: "lb"
+    }
+  };
+  const evaluate = (id, target) => {
+    const relation = topic.equations.find(item => item.id === id);
+    assert.ok(relation, "missing bevel relation " + id);
+    const active = relation.variants?.US || relation;
+    const rhs = active.baseFormula.slice(active.baseFormula.indexOf("=") + 1).trim();
+    const result = evaluatePhysicalAST(
+      parseMathAST(rhs), state, target, topic.varsDb, active.requiredUnits || relation.requiredUnits
+    );
+    assert.ok(Number.isFinite(result.value), id + " US must evaluate finitely");
+    state[target] = result.value;
+    return result.value;
+  };
+
+  close(evaluate("eq_bevel_pitch_angle_1", "delta1"), 18.43494882292201, "US pinion cone angle");
+  close(evaluate("eq_bevel_pitch_angle_2", "delta2"), 71.56505117707799, "US gear cone angle");
+  close(convertUnitValue(evaluate("eq_bevel_pitch_diameter_1", "D_P1"), "in", "mm"), 60, "US pinion diameter in SI");
+  close(convertUnitValue(evaluate("eq_bevel_pitch_diameter_2", "D_P2"), "in", "mm"), 180, "US gear diameter in SI");
+  close(convertUnitValue(evaluate("eq_bevel_cone_distance_1", "R"), "in", "mm"), 94.86832980505137, "US cone distance in SI");
+  state.b = Math.min(state.R / 4, convertUnitValue(24, "mm", "in"));
+  close(convertUnitValue(state.b, "in", "mm"), 23.717082451262844, "US conservative face-width bound in SI");
+  close(convertUnitValue(evaluate("eq_bevel_mean_diameter_1", "D_m1"), "in", "m"), 0.0525, "US mean pinion diameter in SI");
+  close(convertUnitValue(evaluate("eq_bevel_mean_diameter_2", "D_m2"), "in", "m"), 0.1575, "US mean gear diameter in SI");
+
+  state.W_t = 2 * state.M_t / state.D_m1;
+  close(convertUnitValue(state.W_t, "lb", "N"), 3809.5238095238096, "US tangential load in SI");
+  close(convertUnitValue(evaluate("eq_bevel_tangential_load", "M_t"), "lb-in", "N*m"), 100, "US torque reconstruction in SI");
+  close(convertUnitValue(evaluate("eq_bevel_radial_load", "W_r"), "lb", "N"), 1315.399932327158, "US radial load in SI");
+  close(convertUnitValue(evaluate("eq_bevel_axial_load", "W_a"), "lb", "N"), 438.46664410905265, "US axial thrust in SI");
+});
+
 test("Every Machine Design topic generates physically valid, equation-consistent SI, US, and mixed problems", async () => {
   const machineDesign = TOPIC_MANIFEST.filter(entry => entry.subject === "Machine Design");
   assert.ok(machineDesign.length > 0, "Machine Design must expose registered leaf topics");
