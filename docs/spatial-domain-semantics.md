@@ -273,7 +273,7 @@ These slices are deliberately not a universal solver benchmark. They demonstrate
 
 ## 8. Migration boundary and compatibility
 
-Historical status at the time this Phase 2 note was written: all topic adapters were still on the legacy `spatial_model.js` path. That boundary has since advanced: Phase 5 established the projection/layout SVG renderer, PR #284 migrated four production consumers, and candidate #292 is carrying the combustion migration plus the remaining adapters. Unmigrated topics retain an explicit `legacy-model` variant; migrated topics use `projection-layout`, with no silent fallback.
+**Historical migration snapshot (2026-12-05; superseded by the current runtime contract):** all topic adapters were still on the legacy `spatial_model.js` path when this note was written. Phase 5 subsequently established the projection/layout SVG renderer; PR #284 migrated four production consumers, and candidate #292 then carried the next migration increments. These statements describe the migration sequence at that date, not current runtime status. The current consumer inventory and compatibility boundary are in [Spatial Models](spatial-models.md).
 
 Migration is one-way:
 1. The canonical topic system remains the source of engineering values.
@@ -292,7 +292,7 @@ A migrated adapter is accepted only when:
 - desktop/mobile visual evidence passes;
 - the production consumer has one authoritative path.
 
-Owner decision (2026-12-05): the 27 static Control Engineering MCQ SVG assets are included in the recursive spatial-model platform under [#299](https://github.com/Afthen/bsme-reviewer/issues/299), within the single-merge candidate [#292](https://github.com/Afthen/bsme-reviewer/issues/292). Preserve MCQ bank identity, question semantics, source-page provenance, and the independent MCQ registry while replacing hand-authored SVG output with model-derived rendering.
+**Historical owner decision (2026-12-05):** the 27 static Control Engineering MCQ SVG assets were brought into the recursive spatial-model migration under [#299](https://github.com/Afthen/bsme-reviewer/issues/299) and [#292](https://github.com/Afthen/bsme-reviewer/issues/292). That migration is complete; preserve MCQ bank identity, question semantics, source-page provenance, and the independent MCQ registry. See [Control Engineering MCQ coverage](control-engineering-mcq.md) for the shipped runtime boundary.
 
 ## 9. Rejected alternatives and dead ends
 
@@ -303,14 +303,14 @@ Owner decision (2026-12-05): the 27 static Control Engineering MCQ SVG assets ar
 - One universal nonlinear solver or layout engine for all domains.
 - Silently relaxing hard physical/structural constraints or widening tolerances to force success.
 - Using SVG output as an independent physical oracle.
-- Migrating remaining topic adapters before the vertical slices and renderer boundary are proven. That gate is now satisfied for the accepted process-flow and combustion slices; remaining legacy adapters are tracked under #280/#292.
+- Migrating production adapters before the vertical slices and renderer boundary were proven was rejected as premature sequencing. That gate was later satisfied, and the recursive production migration is now complete for all 14 spatial consumers; see [Spatial Models](spatial-models.md).
 - Building 3D/CAD or alternate renderer backends without a validated product requirement.
 
 ## 10. Phase history and current work
 
-The original sequence is complete through the Phase 5 renderer boundary: Phase 2 established semantics/ownership/constraints and independent oracles; Phase 3 established capability-selected physical-preservation and DAG schematic strategies; Phase 4's spur-gear and open-feedwater-heater vertical slices are recorded in [Spatial Vertical Slices](spatial-vertical-slices.md); Phase 5 moved SVG behind the validated projection/layout boundary. Phase 6 is now the production-adapter migration stream.
+The original phase sequence is complete: Phase 2 established semantics/ownership/constraints and independent oracles; Phase 3 established capability-selected physical-preservation and DAG schematic strategies; Phase 4's spur-gear and open-feedwater-heater vertical slices are recorded in [Spatial Vertical Slices](spatial-vertical-slices.md); Phase 5 moved SVG behind the validated projection/layout boundary; Phase 6 completed production-adapter migration; Phase 7 delivered the evidence atlas.
 
-**Current migration state (2026-12-05):** the recursive process-view path and combustion process view are production and exact-head verified. PR #284 migrated four production consumers. [#280](https://github.com/Afthen/bsme-reviewer/issues/280) tracks eight remaining legacy adapter modules serving nine consumers; [#289](https://github.com/Afthen/bsme-reviewer/issues/289) owns the bevel-gear/shaft-span increment and the Diesel T–v increment remains in #280. [#299](https://github.com/Afthen/bsme-reviewer/issues/299) adds Control Engineering MCQ diagrams to the recursive platform, including cyclic schematic topology. All of this work is integrated through the one candidate branch in #292.
+**Historical migration snapshot (2026-12-05):** at that point, the recursive process/combustion views and four PR #284 consumers were production, while #280, #289, #299, and #292 tracked subsequent increments. Those issue/branch references are historical provenance, not current queue state. The later migration completed; all 14 current spatial consumers use `createSpatialView`, and the flat `spatial_model.js` path remains only for saved v2-session compatibility and migration-era tests. See [Spatial Models](spatial-models.md) for the live inventory.
 
 **Explicit unsupported capabilities:** general nonlinear solving, 3D composition/transforms, automatic dimensional unit conversion inside generic composition, arbitrary derived parameter expressions, global port-type coercion, automatic constraint relaxation, universal graph/process layout, and physical CAD/B-rep generation. New layout strategies must declare their capabilities; unsupported cases fail explicitly.
 
