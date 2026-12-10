@@ -374,3 +374,21 @@ test("sparse declared collections preserve empty cells without inventing values"
   assert.deepEqual(ir.collections[0].rows[1].cellFactIds, ["given:A_2:0", null]);
   assert.equal(validateStatementComposition(ir, composeStatementIR(ir, () => 0).selected).valid, true);
 });
+
+test("freezing the IR does not freeze nested source metadata", () => {
+  const dimension = { family: "length", exponents: { L: 1 } };
+  const varsDb = { x: { name: "Length", symbol: "L", unit: "m", dimension } };
+  const ir = buildStatementIR({
+    givens: ["x"],
+    visibleGoals: [],
+    system: { x: 2, _u: { x: "m" } },
+    varsDb
+  });
+  const snapshotDimension = ir.facts.find(fact => fact.kind === "given").payload.dimension;
+  assert.notStrictEqual(snapshotDimension, dimension);
+  assert.notStrictEqual(snapshotDimension.exponents, dimension.exponents);
+  assert.ok(Object.isFrozen(snapshotDimension));
+  assert.ok(Object.isFrozen(snapshotDimension.exponents));
+  assert.equal(Object.isFrozen(dimension), false);
+  assert.equal(Object.isFrozen(dimension.exponents), false);
+});
