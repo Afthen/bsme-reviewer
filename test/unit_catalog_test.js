@@ -71,6 +71,31 @@ test("HVAC schemas use specific-volume and canonical specific-heat metadata", ()
   assert.equal(TOWER_VARS_DB.c_pw.dimension, DIMENSIONS.SPECIFIC_HEAT_CAPACITY);
 });
 
+
+test("loaded HVAC cooling-tower and dryer equations audit with corrected quantity kinds", async () => {
+  const topics = await loadAllTopics();
+  const tower = topics.find(topic => topic.id === "hvac_cooling_tower");
+  const dryer = topics.find(topic => topic.id === "hvac_dryers");
+  assert.ok(tower, "cooling-tower topic must load");
+  assert.ok(dryer, "dryer topic must load");
+
+  const audit = (topic, id) => {
+    const relation = topic.solverRelations.find(item => item.id === id);
+    assert.ok(relation, `${topic.id} must expose ${id}`);
+    const result = auditEquationDimensions(
+      relation.baseFormula,
+      topic.varsDb,
+      relation.requiredUnits || null
+    );
+    assert.equal(result.status, "consistent", `${topic.id}/${id}: ${JSON.stringify(result)}`);
+  };
+
+  audit(tower, "eq_ct_heat_water");
+  audit(tower, "eq_ct_air_vol");
+  audit(dryer, "eq_dryer_air_vol");
+  audit(dryer, "eq_dryer_heater");
+});
+
 test("specific heat and specific volume flow products are dimensionally consistent in SI, US, and mixed frames", () => {
   const frames = {
     SI: {
