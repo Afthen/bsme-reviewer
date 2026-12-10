@@ -77,6 +77,7 @@ const availableTestFiles = [
   "test/section_d_test.js",
   "test/sibling_markup_test.js",
   "test/memo_equivalence_test.js",
+  "test/dimensional_admission_test.js",
   "test/unit_catalog_test.js",
   "test/xmb_model_test.js",
   "test/unit_forms_test.js",
