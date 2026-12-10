@@ -195,8 +195,6 @@ export const HVAC_BASE_VARS = Object.freeze({
   "v_m": { name: "Mixed Air Specific Volume", symbol: "v_m", dimension: DIMENSIONS.SPECIFIC_VOLUME, unit: "m^3/kg", aliases: ["Specific Volume of Mixed Air"] },
   "v_s": { name: "Supply Air Specific Volume", symbol: "v_s", dimension: DIMENSIONS.SPECIFIC_VOLUME, unit: "m^3/kg", aliases: ["Specific Volume of Supply Air"] },
   "c_pa": CONSTANTS_DB.c_pa,
-  "P_ref": CONSTANTS_DB.P_ref,
-  "T_const": CONSTANTS_DB.T_const,
   "T_scale": CONSTANTS_DB.T_scale,
   "c_pv": CONSTANTS_DB.c_pv,
   "h_fg": CONSTANTS_DB.h_fg,
