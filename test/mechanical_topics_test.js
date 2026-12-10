@@ -9,7 +9,7 @@ import { validateTopic } from "./validator.js";
 import { generateProblem } from "../src/core/problem_gen.js";
 import { validatePhysicalState, validateTopicConstraints } from "../src/core/physical_constraints.js";
 import { evaluatePhysicalAST, convertUnitValue } from "../src/cas/units/index.js";
-import { parseMathAST } from "../src/cas/ast.js";
+import { parseMathAST, evalAST } from "../src/cas/ast.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../src/topics/machine_design/common/gear_form_factors.js";
 
@@ -509,4 +509,40 @@ test("Straight bevel gear generator survives broad deterministic SI/US sampling 
   assert.throws(() => createBevelGearSpatialView({ ...valid, R: valid.R * 1.01 }), /cone distance/i);
   assert.throws(() => createBevelGearSpatialView({ ...valid, delta2: valid.delta2 + 1 }), /right-angle/i);
   assert.throws(() => topic.createSystem({ sys: "MIXED" }), /support SI and US/i);
+});
+
+test("Historical ASA B17C allowable shear uses the governing minimum on both sides of the 0.60 material ratio", async () => {
+  const topic = await loadTopic("shafting_asme_design");
+  assert.ok(topic, "Historical ASA B17C shafting topic must load");
+  const relation = topic.solverRelations.find(item => item.id === "eq_shaft_asme_ss_base");
+  assert.ok(relation, "Governing allowable shear relation must exist");
+  const expression = relation.baseFormula.split("=")[1].trim();
+  const ast = parseMathAST(expression);
+  assert.ok(ast, "Governing allowable shear expression must parse");
+
+  const fixtures = [
+    { label: "below boundary", yieldStrength: 300, ultimateStrength: 625, ratio: 0.48, governing: "yield" },
+    { label: "at boundary", yieldStrength: 375, ultimateStrength: 625, ratio: 0.60, governing: "equal" },
+    { label: "above boundary/current fixture", yieldStrength: 530, ultimateStrength: 625, ratio: 0.848, governing: "ultimate" }
+  ];
+  for (const fixture of fixtures) {
+    const yieldLimit = 0.30 * fixture.yieldStrength;
+    const ultimateLimit = 0.18 * fixture.ultimateStrength;
+    const expected = Math.min(yieldLimit, ultimateLimit);
+    const actual = evalAST(ast, {
+      S_sy_lim: yieldLimit,
+      S_ut: fixture.ultimateStrength
+    });
+    close(actual, expected, fixture.label + " independent minimum oracle");
+    if (fixture.governing === "yield") assert.ok(yieldLimit < ultimateLimit, fixture.label + " yield branch");
+    if (fixture.governing === "equal") close(yieldLimit, ultimateLimit, fixture.label + " branch equality");
+    if (fixture.governing === "ultimate") assert.ok(ultimateLimit < yieldLimit, fixture.label + " ultimate branch");
+  }
+
+  for (const sys of ["SI", "US"]) {
+    const state = withSeededRandom(401, () => topic.createSystem({ sys }));
+    close(state.S_sy_lim, 0.30 * state.S_y, sys + " yield shear limit");
+    close(state.S_s0, Math.min(state.S_sy_lim, 0.18 * state.S_ut), sys + " ground-truth governing minimum");
+    close(state.S_s, state.k_key * state.S_s0, sys + " keyway-adjusted allowable");
+  }
 });
