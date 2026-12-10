@@ -20,7 +20,7 @@ import { astHasVariable, parseMathAST } from "../src/cas/ast.js";
 import { isolateVariable } from "../src/cas/algebra.js";
 import { getUnitAtomBag, hasPointTempInCompound, evaluatePhysicalAST } from "../src/cas/units/index.js";
 import { solveDAG, pruneSolutionPath } from "../src/core/graph_solver.js";
-import { createValidatorRng, deriveValidatorSeed } from "./validator_rng.js";
+import { createValidatorRng, deriveValidatorSeed } from "../scripts/validator_rng.js";
 
 function serializeSampleValue(value) {
   if (typeof value === "number") return Number.isFinite(value) ? value : String(value);
