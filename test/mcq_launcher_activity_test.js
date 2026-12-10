@@ -393,8 +393,11 @@ test("standalone MCQ Exam summary retains its own completion and review controls
       sets: [{ id: "set-a", title: "Set A" }],
       totalAvailable: 10,
       studyBatchSize: 5,
+      getSetMax: () => 10,
+      getSetCount: () => 5,
       getBatchSteps: max => [5, max],
-      setStudyBatchSize: () => {}
+      setStudyBatchSize: () => {},
+      setSetCount: () => {}
     },
     onBatchCountChange: () => {},
     missedCount: 2,
