@@ -107,6 +107,9 @@ export function applyDimensionalSolverAdmission(equation, varsDb = {}) {
   return Object.freeze({
     ...equation,
     dimensionalAudit,
+    ...(equation.requiredUnits && !equation.unitContract
+      ? { unitContract: Object.freeze({ strict: true, units: equation.requiredUnits }) }
+      : {}),
     solverCapable: equation.solverCapable !== false && !excluded,
     ...(excluded ? {
       solverExclusion: Object.freeze({
@@ -130,6 +133,7 @@ export function getSolverRelations(equations = [], varsDb = null) {
       relations.push(...getSolverRelations(equation, varsDb));
       continue;
     }
+    if (!equation) continue;
     const admitted = varsDb
       ? applyDimensionalSolverAdmission(equation, varsDb)
       : equation;
