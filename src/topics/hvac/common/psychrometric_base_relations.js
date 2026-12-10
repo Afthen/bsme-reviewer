@@ -51,7 +51,8 @@ export const PSYCHROMETRIC_BASE_RELATIONS = Object.freeze([
     name: "Humidity Ratio Definition",
     canonicalTex: "W = \\frac{0.622 P_v}{P_t - P_v}",
     baseFormula: "W = 0.622 * P_v / (P_t - P_v)",
-    nodes: ["W", "P_v", "P_t"]
+    nodes: ["W", "P_v", "P_t"],
+    constraints: [{ left: "P_v", operator: "<", rightVariable: "P_t" }]
   },
 
   // 6. Relative Humidity - Pure Ratio Equation
@@ -89,6 +90,7 @@ export const PSYCHROMETRIC_BASE_RELATIONS = Object.freeze([
     canonicalTex: "v = \\frac{R_{da} t_{db}}{P_t - P_v}",
     baseFormula: "v = R_da * t_db / (P_t - P_v)",
     nodes: ["v", "R_da", "t_db", "P_t", "P_v"],
+    constraints: [{ left: "P_v", operator: "<", rightVariable: "P_t" }],
     classification: "empirical", requiredUnits: { v: "m^3/kg", R_da: "kJ/kg-ΔK", t_db: "K", P_t: "kPa", P_v: "kPa" }
   },
 
