@@ -269,6 +269,8 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
   try {
     initSidebarView();
     assert.equal(drawer.inert, false, "expanded desktop sidebar is available to keyboard users");
+    assert.equal(hamburger.getAttribute("aria-expanded"), "true");
+    assert.equal(drawer.getAttribute("aria-hidden"), "false");
 
     // Collapsing the desktop sidebar makes descendants inert and closing from
     // its own close button restores focus to the hamburger toggle.
@@ -276,12 +278,14 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
     assert.equal(drawer.classList.contains("collapsed"), true);
     assert.equal(drawer.inert, true);
     assert.equal(drawer.getAttribute("aria-hidden"), "true");
+    assert.equal(hamburger.getAttribute("aria-expanded"), "false");
     closeButton.click();
     assert.equal(document.activeElement, hamburger);
 
     hamburger.click();
     assert.equal(drawer.classList.contains("collapsed"), false);
     assert.equal(drawer.inert, false);
+    assert.equal(hamburger.getAttribute("aria-expanded"), "true");
     openSidebar();
     assert.equal(drawer.classList.contains("collapsed"), false);
 
@@ -310,6 +314,7 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
     assert.equal(drawer.getAttribute("aria-hidden"), "true");
     assert.equal(drawer.getAttribute("role"), null);
     assert.equal(drawer.getAttribute("aria-modal"), null);
+    assert.equal(hamburger.getAttribute("aria-expanded"), "false");
     assert.equal(drawer.inert, true);
     assert.equal(header.inert, false);
     assert.equal(main.inert, false);
@@ -319,6 +324,7 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
     openSidebar();
     assert.equal(drawer.classList.contains("open"), true);
     assert.equal(drawer.getAttribute("aria-modal"), "true");
+    assert.equal(hamburger.getAttribute("aria-expanded"), "true");
     assert.equal(header.inert, true);
     closeButton.click();
     assert.equal(drawer.classList.contains("open"), false);
