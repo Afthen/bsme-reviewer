@@ -31,14 +31,23 @@ export function deriveValidatorSeed({ rootSeed, topicId, systemMode, sampleIndex
   return hash >>> 0;
 }
 
-export function createValidatorRng(seed) {
-  let state = normalizeValidatorSeed(seed);
+/**
+ * Shared Mulberry32 PRNG used by the derivation matrix and the all-topic validator.
+ * Matrix callers retain their historical bitwise seed coercion; validator callers
+ * apply the stricter unsigned-32-bit contract before reaching this primitive.
+ */
+export function mulberry32(seed) {
+  let state = seed | 0;
   return () => {
     state = (state + 0x6D2B79F5) | 0;
     let value = Math.imul(state ^ (state >>> 15), 1 | state);
     value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
     return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+export function createValidatorRng(seed) {
+  return mulberry32(normalizeValidatorSeed(seed));
 }
 
 export function createCheckedValidatorRng(rng, caseLabel = "validator sample") {

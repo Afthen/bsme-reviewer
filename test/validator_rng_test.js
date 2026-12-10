@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { loadAllTopics } from "../src/topics/index.js";
+import { mulberry32 as matrixMulberry32, withSeededRandom } from "./matrix_helpers.js";
 import {
   createCheckedValidatorRng,
   createValidatorCase,
@@ -28,6 +29,13 @@ describe("explicit validator RNG contract", () => {
     );
   });
 
+  it("shares the exact Mulberry32 primitive with the derivation matrix", () => {
+    assert.deepEqual(
+      Array.from({ length: 16 }, createValidatorRng(12345)),
+      Array.from({ length: 16 }, matrixMulberry32(12345))
+    );
+  });
+
   it("produces identical streams for the same seed and independent streams for different seeds", () => {
     const a = createValidatorRng(42);
     const b = createValidatorRng(42);
@@ -43,6 +51,15 @@ describe("explicit validator RNG contract", () => {
       assert.throws(() => rng(), /topicId=test, mode=SI.*RNG must return/);
     }
     assert.equal(createCheckedValidatorRng(() => 0.25)(), 0.25);
+  });
+
+  it("preserves matrix RNG restoration when a seeded callback throws", () => {
+    const originalRandom = Math.random;
+    assert.throws(() => withSeededRandom(77, () => {
+      Math.random();
+      throw new Error("intentional matrix callback failure");
+    }), /intentional matrix callback failure/);
+    assert.equal(Math.random, originalRandom);
   });
 
   it("does not mutate ambient Math.random", () => {
