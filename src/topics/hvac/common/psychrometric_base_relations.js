@@ -35,13 +35,14 @@ export const PSYCHROMETRIC_BASE_RELATIONS = Object.freeze([
     classification: "empirical", requiredUnits: { P_v: "kPa", P_ref: "kPa", T_const: "ΔK", t_dp: "K" }
   },
 
-  // 4. Carrier's Equation for Actual Vapor Pressure
+  // 4. Ventilated-psychrometer equation for actual vapor pressure (ASCE-EWRI coefficient)
   {
     id: "eq_carrier_pv",
-    name: "Carrier's Vapor Pressure Equation",
+    name: "Ventilated-Psychrometer Vapor Pressure Equation",
     canonicalTex: "P_v = P_{wb} - \\frac{P_t (t_{db} - t_{wb})}{T_{scale}}",
     baseFormula: "P_v = P_wb - (P_t * (t_db - t_wb)) / T_scale",
     nodes: ["P_v", "P_wb", "P_t", "t_db", "t_wb", "T_scale"],
+    constraints: [{ left: "t_wb", operator: "<=", rightVariable: "t_db" }],
     classification: "empirical", requiredUnits: { P_v: "kPa", P_wb: "kPa", P_t: "kPa", t_db: "°C", t_wb: "°C", T_scale: "ΔK" }
   },
 
