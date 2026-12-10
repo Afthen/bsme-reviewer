@@ -346,7 +346,7 @@ test("statement collections use semantic row labels when supplied", () => {
   assert.deepEqual(table.rows[0].cells.slice(1).map(cell => cell.content[0].children[0].variable), ["peak", "sum"]);
 });
 
-test("statement collections reject inconsistent semantic row labels", () => {
+test("statement collections fall back to scalar facts when semantic row labels conflict", () => {
   const varsDb = {
     peak: {
       unit: "kW",
@@ -365,12 +365,12 @@ test("statement collections reject inconsistent semantic row labels", () => {
       }
     }
   };
-  assert.throws(
-    () => buildProblemStatementDocument(
-      ["peak", "sum"], [],
-      { peak: 90, sum: 110, _u: { peak: "kW", sum: "kW" } },
-      varsDb
-    ),
-    /inconsistent row labels/
+  const document = buildProblemStatementDocument(
+    ["peak", "sum"], [],
+    { peak: 90, sum: 110, _u: { peak: "kW", sum: "kW" } },
+    varsDb
   );
+  assert.equal(document.some(block => block.type === "table"), false);
+  assert.equal(document.statementIR.validation.collectionsSupported, false);
+  assert.equal(document.statementIR.scalarGivenFactIds.length, 2);
 });
