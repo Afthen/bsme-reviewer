@@ -9,7 +9,7 @@
  *    variables are 100% absent from the isolated right-hand side.
  * 2. Ground-Truth Numerical Fidelity:
  *    Every invertible (equation, target) pair is evaluated through the physical
- *    unit engine against ground truth S. Relative error must remain <= 0.1%.
+ *    unit engine against finite ground truth S. Relative error must remain <= 0.1%.
  * 3. Multi-Hop Graph Solvability:
  *    Ensures that the DAG solver can connect given variables across multiple
  *    hops to reach solution targets cleanly.
@@ -134,23 +134,30 @@ export function validateTopic(topic) {
         }
 
         const expectedVal = S[targetVar];
-        if (typeof expectedVal === "number" && !isNaN(expectedVal)) {
-          const { value: computedVal } = evaluatePhysicalAST(rhsAst, S, targetVar, varsDb, requiredUnits);
+        if (!Number.isFinite(expectedVal)) {
+          report.errors.push(
+            `[${sys}] Invalid ground truth on [${rel.id}] solving "${targetVar}": expected a finite number, received ${String(expectedVal)}.`
+          );
+          relationPassed = false;
+          continue;
+        }
 
-          if (isNaN(computedVal)) {
-            report.errors.push(`[${sys}] Evaluation NaN: [${rel.id}] "${targetVar} = ${isolated.isolatedRhs}" returned NaN with ground truth S`);
-            relationPassed = false;
-            continue;
-          }
+        const { value: computedVal } = evaluatePhysicalAST(rhsAst, S, targetVar, varsDb, requiredUnits);
+        if (!Number.isFinite(computedVal)) {
+          report.errors.push(
+            `[${sys}] Non-finite evaluation on [${rel.id}] solving "${targetVar}": computed ${String(computedVal)}, expected ${expectedVal}.`
+          );
+          relationPassed = false;
+          continue;
+        }
 
-          const denom = Math.abs(expectedVal) || 1;
-          const relErr = Math.abs(computedVal - expectedVal) / denom;
+        const denom = Math.abs(expectedVal) || 1;
+        const relErr = Math.abs(computedVal - expectedVal) / denom;
 
-          if (relErr > 0.001) {
-            report.errors.push(`[${sys}] Numerical mismatch on [${rel.id}] solving "${targetVar}": computed ${computedVal}, expected ${expectedVal} (relErr: ${(relErr * 100).toFixed(3)}%)`);
-            relationPassed = false;
-            continue;
-          }
+        if (relErr > 0.001) {
+          report.errors.push(`[${sys}] Numerical mismatch on [${rel.id}] solving "${targetVar}": computed ${computedVal}, expected ${expectedVal} (relErr: ${(relErr * 100).toFixed(3)}%)`);
+          relationPassed = false;
+          continue;
         }
 
         report.passedPairs++;

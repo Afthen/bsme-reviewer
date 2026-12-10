@@ -30,6 +30,7 @@ if (fs.existsSync(genReg)) {
 
 // 2. Build test file suite
 const availableTestFiles = [
+  "test/validator_contract_test.js",
   "test/mastery_selection_test.js",
   "test/run_test.js",
   "test/problem_statement_test.js",
