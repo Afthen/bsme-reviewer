@@ -188,6 +188,13 @@ The converter UI is a projection of the unit registry, not a second unit catalog
 - The existing spring/gesture model supplies motion; the dial model owns selection and commits a new side only after the motion settles.
 - UI labels and ordering are derived from registry metadata. Do not add unit-name switch statements to the dial.
 
+### Learner answer-frame contract
+
+The required answer unit is part of the grading frame for dimensioned quantities, not merely a display preference. A submitted dimensioned value must explicitly use the requested registered unit frame; a physically convertible alternate frame (including affine temperature units such as °C for a K target) is incorrect. Unitless input is not assigned a guessed unit from numeric coincidence or alternate-unit search. Incompatible dimensions remain incorrect independently of representation.
+
+The sole intentional alternate-frame warning is the dimensionless ratio/percentage bridge: an equivalent explicit ratio for a percentage target, or percentage for a ratio target, receives the existing partial/warning classification (`equivalent-unit`), never full correctness. Exact requested-frame answers remain correct. This policy governs answer classification and must remain aligned with learner feedback and mastery evidence.
+
+
 ### Parser, picker, and sampler eligibility
 
 Standards-based parser/conversion prefix permission is independent of UI picker eligibility and problem-generation sampler eligibility. Base-unit metadata may optionally declare `pickerPrefixes`; when omitted, the picker inherits the parser-valid prefix set. A contextual override narrows only the picker projection and must not alter parsing or conversion. Sampler eligibility remains governed by the existing unit-form profiles and dimension token palettes. For time, `ks` remains valid and convertible under the SI prefix registry, is excluded from picker choices by the seconds `pickerPrefixes` metadata, and remains absent from the practical time sampler profile (`s`, `ms`, `min`). Do not implement contextual exclusions as UI-specific token checks.
