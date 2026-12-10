@@ -607,8 +607,9 @@ async function runCorrectProblemGradingJourney() {
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     const answer = page.locator("#p-solution-flow .step-ans-input").first();
     await answer.waitFor({ state: "visible", timeout: 30000 });
+    const targetLabel = await answer.getAttribute("aria-label");
     const target = await answer.evaluate(targetVariableFromInput, shaftVariableNames);
-    assert.ok(target, 'the visible target must map to the independent shaft oracle');
+    assert.ok(target, `the visible target [${targetLabel}] must map to the independent shaft oracle`);
     const oracle = await shaftRigidityOracleFromVisibleGivens(page);
     const expected = oracle[target];
     assert.ok(Number.isFinite(expected), `Independent oracle must resolve ${target}`);
