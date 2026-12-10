@@ -682,76 +682,56 @@ export function parseAnswerInput(raw) {
 }
 
 /**
- * Classify numeric input against the required unit. Explicit input units are
- * converted directly; unitless input also checks registered alternate units
- * and mixed-unit numerator/denominator ratios. No matched unit is disclosed.
+ * Classify numeric input against the required answer frame.
+ * Dimensioned quantities require the requested registered unit frame explicitly.
+ * The only alternate-frame warning is the dimensionless ratio/percentage bridge.
  */
 export function classifyAnswer(value, expected, tolerance, targetUnit, dimension, submittedUnit = "") {
   if (!Number.isFinite(value) || !targetUnit) return "incorrect";
 
-  // Percent is a scaled dimensionless ratio: 1 = 100%. The unit registry
-  // keeps "%" visibly distinct for presentation, so bridge it explicitly here
-  // rather than treating it as a physically independent dimension.
   const isPercentUnit = unit => unit === "%" || unit === "\\%";
   const isRatioUnit = unit => !unit || unit === "dimless" || unit === "ratio";
   const targetIsPercent = isPercentUnit(targetUnit);
+  const targetIsRatio = isRatioUnit(targetUnit);
+  const targetIsDimensionless = targetIsPercent || targetIsRatio
+    || !dimension || Object.keys(dimension).length === 0;
 
-  if (submittedUnit) {
+  // Ratio/percentage is a deliberate dimensionless representation exception.
+  if (targetIsDimensionless && submittedUnit) {
     if (targetIsPercent && isRatioUnit(submittedUnit)) {
-      return isAnswerCorrect(value * 100, expected, tolerance)
-        ? "equivalent-unit"
-        : "incorrect";
+      return isAnswerCorrect(value * 100, expected, tolerance) ? "equivalent-unit" : "incorrect";
     }
-    if (isRatioUnit(targetUnit) && isPercentUnit(submittedUnit)) {
-      return isAnswerCorrect(value / 100, expected, tolerance)
-        ? "equivalent-unit"
-        : "incorrect";
+    if (targetIsRatio && isPercentUnit(submittedUnit)) {
+      return isAnswerCorrect(value / 100, expected, tolerance) ? "equivalent-unit" : "incorrect";
     }
-  } else if (targetIsPercent && !isAnswerCorrect(value, expected, tolerance)) {
-    if (isAnswerCorrect(value * 100, expected, tolerance)) return "equivalent-unit";
   }
 
-  if (submittedUnit) {
+  if (!submittedUnit) {
+    if (!targetIsDimensionless) return "incorrect";
+    return isAnswerCorrect(value, expected, tolerance) ? "correct" : "incorrect";
+  }
+
+  // For dimensioned answers, representation identity is part of correctness.
+  // Validate the submitted frame, but never convert an alternate frame into full credit.
+  if (!targetIsDimensionless) {
+    if (submittedUnit !== targetUnit) return "incorrect";
     try {
-      const converted = convertUnitValue(value, submittedUnit, targetUnit, dimension);
-      if (!isAnswerCorrect(converted, expected, tolerance)) return "incorrect";
-      const zero = convertUnitValue(0, submittedUnit, targetUnit, dimension);
-      const one = convertUnitValue(1, submittedUnit, targetUnit, dimension);
-      const sameRepresentation = Math.abs(zero) <= 1e-12 && Math.abs(one - 1) <= 1e-12;
-      return sameRepresentation ? "correct" : "equivalent-unit";
+      convertUnitValue(value, submittedUnit, targetUnit, dimension);
+      return isAnswerCorrect(value, expected, tolerance) ? "correct" : "incorrect";
     } catch {
       return "incorrect";
     }
   }
 
-  if (isAnswerCorrect(value, expected, tolerance)) return "correct";
-  const references = getRegisteredUnitReferences();
-  const candidates = new Set();
-  for (const reference of references) {
-    const candidateUnit = reference?.unit;
-    if (!candidateUnit || candidateUnit === targetUnit || candidateUnit.includes("/")) continue;
-    if (targetIsPercent && !isPercentUnit(candidateUnit)) continue;
-    if (isPercentUnit(candidateUnit) && !targetIsPercent && !isRatioUnit(targetUnit)) continue;
-    if (dimension) {
-      const candidateBag = getUnitAtomBag(candidateUnit, reference.dimension || undefined);
-      const targetDimensionMap = getUnitAtomBag(targetUnit, dimension).dimMap;
-      if (candidateBag.isUnknown || !sameDimensionMap(candidateBag.dimMap, targetDimensionMap)) continue;
-    }
-    candidates.add(candidateUnit);
+  // A dimensionless target may still be represented by an explicitly registered
+  // dimensionless unit. Exact target-frame values are correct; other units fail.
+  if (submittedUnit !== targetUnit) return "incorrect";
+  try {
+    convertUnitValue(value, submittedUnit, targetUnit, dimension);
+    return isAnswerCorrect(value, expected, tolerance) ? "correct" : "incorrect";
+  } catch {
+    return "incorrect";
   }
-  for (const candidate of compoundRatioCandidates(targetUnit, references)) {
-    candidates.add(candidate);
-  }
-
-  for (const candidateUnit of candidates) {
-    try {
-      const converted = convertUnitValue(value, candidateUnit, targetUnit, dimension);
-      if (isAnswerCorrect(converted, expected, tolerance)) return "equivalent-unit";
-    } catch {
-      // The converter rejects dimensionally or semantically incompatible candidates.
-    }
-  }
-  return "incorrect";
 }
 
 /**
