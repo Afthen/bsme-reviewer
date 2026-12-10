@@ -4,9 +4,9 @@
 import { MIXED_AIR_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 
-export function createMixedAirSystem({ sys = "SI" } = {}) {
-  const m_o = [1.5, 2.0, 2.5][Math.floor(Math.random() * 3)];
-  const m_r = [6.0, 7.5, 8.0][Math.floor(Math.random() * 3)];
+export function createMixedAirSystem({ sys = "SI", rng = Math.random } = {}) {
+  const m_o = [1.5, 2.0, 2.5][Math.floor(rng() * 3)];
+  const m_r = [6.0, 7.5, 8.0][Math.floor(rng() * 3)];
   const m_m = m_o + m_r;
   const y = m_o / m_m;
 
