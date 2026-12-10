@@ -159,6 +159,53 @@ test("composition stops at learner-known parent outputs and expands only unknown
   assert.equal(allKnown, null, "all-known parents should not create duplicate Principle/Application layers");
 });
 
+test("known intermediate output stops expansion of its entire prerequisite branch", () => {
+  const root = defineRelation({
+    id: "eq_test_frontier_root", name: "Root source",
+    formula: "a = x + 1", canonicalTex: "a=x+1"
+  });
+  const parent = defineRelation({
+    id: "eq_test_frontier_parent", name: "Parent intermediate",
+    formula: "b = 2 * a", canonicalTex: "b=2a"
+  });
+  const target = defineRelation({
+    id: "eq_test_frontier_nested_target", name: "Nested target",
+    formula: "z = b + y", canonicalTex: "z=b+y",
+    derivation: {
+      nodes: [
+        { id: "root", equationId: root.id },
+        { id: "parent", equationId: parent.id },
+        { id: "target", equationId: "eq_test_frontier_nested_target" }
+      ],
+      edges: [
+        { from: "root", to: "parent", operation: "substitute a" },
+        { from: "parent", to: "target", operation: "substitute b" }
+      ]
+    }
+  });
+  const args = {
+    step: { ...target, targetVar: "z", eqId: target.id, expectedVal: 12 },
+    equations: [root, parent, target],
+    system: { sys: "SI", x: 3, a: 4, b: 8, y: 4, z: 12 },
+    varsDb: dimensionless
+  };
+
+  const aKnown = buildSolutionDerivationLayers({ ...args, knownVariables: ["a"] });
+  assert.ok(aKnown);
+  assert.match(aKnown.applicationFormula, /a/);
+  assert.match(aKnown.applicationFormula, /y/);
+  assert.doesNotMatch(aKnown.applicationFormula, /x|\\bb\\b/);
+
+  const bKnown = buildSolutionDerivationLayers({ ...args, knownVariables: ["b"] });
+  assert.equal(bKnown, null, "a known intermediate output must stop its entire prerequisite branch");
+
+  const noneKnown = buildSolutionDerivationLayers({ ...args, knownVariables: [] });
+  assert.ok(noneKnown);
+  assert.match(noneKnown.applicationFormula, /x/);
+  assert.match(noneKnown.applicationFormula, /y/);
+  assert.doesNotMatch(noneKnown.applicationFormula, /\\ba\\b|\\bb\\b/);
+});
+
 test("Boiler efficiency respects the answered Q_flow/Q_f frontier and learner overrides", () => {
   const system = boilerTopic.createSystem({ sys: "US" });
   const target = boilerTopic.equations.find(equation => equation.id === "eq_boiler_efficiency");
