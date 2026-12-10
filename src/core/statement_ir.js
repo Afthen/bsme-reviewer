@@ -307,7 +307,24 @@ export function buildStatementIR({
     };
   });
 
-  const selected = normalizeSelectedPath(selectedPath, varsDb, constantsDb);
+  let selected = normalizeSelectedPath(selectedPath, varsDb, constantsDb);
+  if (selected.supported) {
+    const availableOperands = new Set(givenFacts.map(fact => fact.payload.variable));
+    for (const fact of selected.facts) {
+      if (!fact.visibility) continue;
+      const missingOperands = fact.payload.operands.filter(variable => !availableOperands.has(variable));
+      if (missingOperands.length) {
+        selected = {
+          supported: false,
+          reasons: missingOperands.map(variable => "selected-path-dependency-unavailable:" + variable),
+          facts: [],
+          factIds: []
+        };
+        break;
+      }
+      availableOperands.add(fact.payload.target);
+    }
+  }
   const selectedFacts = selected.facts;
   const facts = [systemFact, ...givenFacts, ...collectionFacts, ...goalFacts, ...selectedFacts];
   const visibleFactIds = facts.filter(fact => fact.visibility).map(fact => fact.id);
@@ -551,6 +568,7 @@ export function validateStatementComposition(ir, candidate) {
   const active = new Set();
   const seenFacts = [];
   const byId = new Map(ir.facts.map(fact => [fact.id, fact]));
+  const availableVariables = new Set();
   const collectionById = new Map((ir.collections || []).map(collection => [collection.id, collection]));
 
   function visit(node) {
@@ -568,8 +586,18 @@ export function validateStatementComposition(ir, candidate) {
 
     if (node.kind === "fact") {
       const fact = byId.get(node.factId);
-      if (!fact || !fact.visibility) errors.push("composition-dangling-or-hidden-fact:" + node.factId);
-      else seenFacts.push(node.factId);
+      if (!fact || !fact.visibility) {
+        errors.push("composition-dangling-or-hidden-fact:" + node.factId);
+      } else {
+        seenFacts.push(node.factId);
+        if (fact.kind === "given") {
+          availableVariables.add(fact.payload.variable);
+        } else if (fact.kind === "selectedRelation") {
+          const missing = fact.payload.operands.filter(variable => !availableVariables.has(variable));
+          if (missing.length) errors.push("composition-selected-path-dependency:" + node.factId);
+          availableVariables.add(fact.payload.target);
+        }
+      }
     } else if (node.kind === "table") {
       const fact = byId.get(node.collectionFactId);
       if (!fact || fact.kind !== "collection" || !fact.visibility) {
@@ -594,7 +622,7 @@ export function validateStatementComposition(ir, candidate) {
       const row = collection?.rows.find(item => item.index === node.rowIndex);
       const actualIds = (node.children || []).map(child => child?.factId);
       const expectedIds = row?.cellFactIds.filter(Boolean) || [];
-      if (!row || JSON.stringify(actualIds) !== JSON.stringify(expectedIds)) {
+      if (!row || node.groupId !== node.collectionId + ":" + node.rowIndex || JSON.stringify(actualIds) !== JSON.stringify(expectedIds)) {
         errors.push("composition-group-not-explicit:" + node.groupId);
       }
       for (const child of node.children || []) visit(child);
@@ -634,7 +662,6 @@ export function composeAlternatives(ir) {
     ["source-order", [system, givenParagraph, ...tables, selectedPath, goalParagraph]],
     ["collections-first", [system, ...tables, givenParagraph, selectedPath, goalParagraph]],
     ["goals-first", [system, goalParagraph, givenParagraph, ...tables, selectedPath]],
-    ["selected-path-first", [system, selectedPath, givenParagraph, ...tables, goalParagraph]]
   ];
   const candidates = [];
   const signatures = new Set();
