@@ -1,0 +1,551 @@
+const FACT_KINDS = new Set(["system", "given", "goal", "collection", "selectedRelation"]);
+const NODE_KINDS = new Set(["fact", "group", "paragraph", "table", "sequence"]);
+
+function freezeDeep(value, seen = new WeakSet()) {
+  if (!value || typeof value !== "object" || seen.has(value)) return value;
+  seen.add(value);
+  for (const child of Object.values(value)) freezeDeep(child, seen);
+  return Object.freeze(value);
+}
+
+function seedHash(seed) {
+  if (typeof seed === "number" && Number.isFinite(seed)) return seed >>> 0;
+  const text = String(seed ?? "statement");
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+export function createStatementChooser(seed = 0) {
+  let state = seedHash(seed) || 0x9e3779b9;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+}
+
+function metaFor(variable, varsDb, constantsDb) {
+  return varsDb?.[variable] || constantsDb?.[variable] || {};
+}
+
+function displayFor(variable, meta, displayMeta) {
+  const display = displayMeta?.[variable] || {};
+  return {
+    name: display.name || meta.name || variable,
+    symbol: display.symbol || meta.symbol || variable
+  };
+}
+
+function makeCollectionFacts(givenFacts, factById, varsDb, constantsDb) {
+  const groups = new Map();
+  let supported = true;
+  const reasons = [];
+  const collectionFactIds = [];
+  const scalarGivenFactIds = [];
+
+  for (const fact of givenFacts) {
+    const collection = metaFor(fact.payload.variable, varsDb, constantsDb).statementCollection;
+    if (!collection) {
+      scalarGivenFactIds.push(fact.id);
+      continue;
+    }
+    const valid = collection && typeof collection.id === "string" && collection.id.trim() &&
+      Number.isSafeInteger(collection.index) && collection.index >= 0 &&
+      typeof collection.columnId === "string" && collection.columnId.trim() &&
+      typeof collection.title === "string" && collection.title.trim() &&
+      typeof collection.rowLabel === "string" && collection.rowLabel.trim() &&
+      typeof collection.columnLabel === "string" && collection.columnLabel.trim() &&
+      Number.isSafeInteger(collection.columnOrder) &&
+      (collection.rowName === undefined || (typeof collection.rowName === "string" && collection.rowName.trim()));
+    if (!valid) {
+      supported = false;
+      reasons.push("incomplete-collection-metadata:" + fact.payload.variable);
+      continue;
+    }
+
+    if (!groups.has(collection.id)) {
+      groups.set(collection.id, {
+        id: collection.id,
+        title: collection.title,
+        rowLabel: collection.rowLabel,
+        columns: new Map(),
+        rows: new Map(),
+        factIds: []
+      });
+    }
+    const group = groups.get(collection.id);
+    if (group.title !== collection.title || group.rowLabel !== collection.rowLabel) {
+      supported = false;
+      reasons.push("inconsistent-collection-metadata:" + collection.id);
+      continue;
+    }
+    const column = group.columns.get(collection.columnId);
+    if (column && (column.label !== collection.columnLabel || column.order !== collection.columnOrder)) {
+      supported = false;
+      reasons.push("inconsistent-collection-column:" + collection.id + ":" + collection.columnId);
+      continue;
+    }
+    if (!column) group.columns.set(collection.columnId, {
+      id: collection.columnId,
+      label: collection.columnLabel,
+      order: collection.columnOrder
+    });
+    if (!group.rows.has(collection.index)) {
+      group.rows.set(collection.index, {
+        index: collection.index,
+        rowName: collection.rowName || null,
+        cells: new Map()
+      });
+    }
+    const row = group.rows.get(collection.index);
+    if (row.rowName !== (collection.rowName || null) || row.cells.has(collection.columnId)) {
+      supported = false;
+      reasons.push("inconsistent-or-duplicate-collection-cell:" + collection.id + ":" + collection.index);
+      continue;
+    }
+    row.cells.set(collection.columnId, fact.id);
+    group.factIds.push(fact.id);
+  }
+
+  if (!supported) {
+    return {
+      supported: false,
+      reasons,
+      collections: [],
+      collectionFactIds: [],
+      scalarGivenFactIds: givenFacts.map(fact => fact.id)
+    };
+  }
+
+  const collections = [];
+  for (const group of groups.values()) {
+    const columns = [...group.columns.values()].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+    if (new Set(columns.map(column => column.order)).size !== columns.length) {
+      return {
+        supported: false,
+        reasons: ["duplicate-column-order:" + group.id],
+        collections: [],
+        collectionFactIds: [],
+        scalarGivenFactIds: givenFacts.map(fact => fact.id)
+      };
+    }
+    const rows = [...group.rows.values()].sort((a, b) => a.index - b.index).map(row => ({
+      index: row.index,
+      rowName: row.rowName,
+      cellFactIds: columns.map(column => row.cells.get(column.id) || null)
+    }));
+    const factId = "collection:" + group.id;
+    const collectionFact = {
+      id: factId,
+      kind: "collection",
+      factClass: "explicit",
+      source: { type: "statementCollection", collectionId: group.id },
+      visibility: true,
+      payload: {
+        id: group.id,
+        title: group.title,
+        rowLabel: group.rowLabel,
+        columns,
+        rows,
+        cellFactIds: rows.flatMap(row => row.cellFactIds.filter(Boolean))
+      }
+    };
+    collections.push(collectionFact);
+    collectionFactIds.push(factId);
+    for (const factIdInGroup of group.factIds) {
+      const index = scalarGivenFactIds.indexOf(factIdInGroup);
+      if (index >= 0) scalarGivenFactIds.splice(index, 1);
+    }
+  }
+  return { supported: true, reasons, collections, collectionFactIds, scalarGivenFactIds };
+}
+
+function normalizeSelectedPath(selectedPath, varsDb, constantsDb) {
+  if (selectedPath === undefined || selectedPath === null) {
+    return { supported: true, reasons: [], facts: [], factIds: [] };
+  }
+  if (!Array.isArray(selectedPath)) {
+    return { supported: false, reasons: ["selected-path-not-array"], facts: [], factIds: [] };
+  }
+  const facts = [];
+  for (let index = 0; index < selectedPath.length; index++) {
+    const step = selectedPath[index];
+    const stepIndex = Number.isSafeInteger(step?.stepIndex) ? step.stepIndex : index;
+    const relationId = step?.relationId;
+    const target = step?.target;
+    const nodes = step?.nodes;
+    if (typeof relationId !== "string" || !relationId.trim() ||
+        typeof target !== "string" || !target.trim() ||
+        !Array.isArray(nodes) || nodes.length === 0 ||
+        nodes.some(node => typeof node !== "string" || !node.trim()) ||
+        new Set(nodes).size !== nodes.length || !nodes.includes(target) ||
+        nodes.some(node => !varsDb?.[node] && !constantsDb?.[node]) ||
+        typeof step?.visible !== "boolean") {
+      return { supported: false, reasons: ["invalid-selected-path-step:" + index], facts: [], factIds: [] };
+    }
+    facts.push({
+      id: "selectedRelation:" + stepIndex + ":" + relationId,
+      kind: "selectedRelation",
+      factClass: "explicit",
+      source: { type: "selectedPath", stepIndex, relationId },
+      visibility: step.visible,
+      payload: {
+        relationId,
+        target,
+        nodes: [...nodes],
+        operands: nodes.filter(node => node !== target)
+      }
+    });
+  }
+  const visibleFacts = facts.filter(fact => fact.visibility);
+  return {
+    supported: true,
+    reasons: [],
+    facts,
+    factIds: visibleFacts.map(fact => fact.id)
+  };
+}
+
+export function buildStatementIR({
+  givens = [],
+  visibleGoals = [],
+  system = {},
+  varsDb = {},
+  constantsDb = {},
+  topicConfig = {},
+  displayMeta = {},
+  selectedPath
+} = {}) {
+  if (!Array.isArray(givens) || !Array.isArray(visibleGoals) || !system || typeof system !== "object") {
+    throw new TypeError("Statement IR requires given/goal arrays and a system value object.");
+  }
+
+  const systemFactId = "system:" + (topicConfig.id || topicConfig.title || "system");
+  const systemNoun = topicConfig.noun || (topicConfig.title || "Mechanical") + " system";
+  const systemFact = {
+    id: systemFactId,
+    kind: "system",
+    factClass: "explicit",
+    source: { type: "topic", topicId: topicConfig.id || null },
+    visibility: true,
+    payload: { topicId: topicConfig.id || null, title: topicConfig.title || null, noun: systemNoun }
+  };
+
+  const occurrenceByVariable = new Map();
+  const givenFacts = givens.map(variable => {
+    if (typeof variable !== "string" || !variable.trim()) {
+      throw new TypeError("Every explicit given must identify a canonical variable key.");
+    }
+    const occurrence = occurrenceByVariable.get(variable) || 0;
+    occurrenceByVariable.set(variable, occurrence + 1);
+    const meta = metaFor(variable, varsDb, constantsDb);
+    const display = displayFor(variable, meta, displayMeta);
+    const unit = system._u?.[variable] || meta.unit || "";
+    return {
+      id: "given:" + variable + ":" + occurrence,
+      kind: "given",
+      factClass: "explicit",
+      source: { type: "given", variable, occurrence },
+      visibility: true,
+      payload: {
+        variable,
+        name: display.name,
+        symbol: display.symbol,
+        value: system[variable],
+        unit,
+        dimension: meta.dimension || null,
+        collectionId: meta.statementCollection?.id || null
+      }
+    };
+  });
+
+  const collectionResult = makeCollectionFacts(givenFacts, null, varsDb, constantsDb);
+  const collectionFacts = collectionResult.collections;
+  const goalOccurrence = new Map();
+  const goalFacts = visibleGoals.map(variable => {
+    if (typeof variable !== "string" || !variable.trim()) {
+      throw new TypeError("Every visible goal must identify a canonical variable key.");
+    }
+    const occurrence = goalOccurrence.get(variable) || 0;
+    goalOccurrence.set(variable, occurrence + 1);
+    const meta = metaFor(variable, varsDb, constantsDb);
+    const display = displayFor(variable, meta, displayMeta);
+    return {
+      id: "goal:" + variable + ":" + occurrence,
+      kind: "goal",
+      factClass: "explicit",
+      source: { type: "visibleGoal", variable, occurrence },
+      visibility: true,
+      payload: {
+        variable,
+        name: display.name,
+        symbol: display.symbol,
+        unit: system._u?.[variable] || meta.unit || "",
+        dimension: meta.dimension || null
+      }
+    };
+  });
+
+  const selected = normalizeSelectedPath(selectedPath, varsDb, constantsDb);
+  const selectedFacts = selected.facts;
+  const facts = [systemFact, ...givenFacts, ...collectionFacts, ...goalFacts, ...selectedFacts];
+  const visibleFactIds = facts.filter(fact => fact.visibility).map(fact => fact.id);
+  const ir = {
+    version: 1,
+    topicId: topicConfig.id || null,
+    systemFactId,
+    facts,
+    visibleFactIds,
+    scalarGivenFactIds: collectionResult.scalarGivenFactIds,
+    collectionFactIds: collectionResult.collectionFactIds,
+    goalFactIds: goalFacts.map(fact => fact.id),
+    selectedRelationFactIds: selected.factIds,
+    collections: collectionFacts.map(fact => ({
+      id: fact.payload.id,
+      factId: fact.id,
+      rows: fact.payload.rows
+    })),
+    validation: {
+      valid: true,
+      supported: collectionResult.supported && selected.supported,
+      collectionsSupported: collectionResult.supported,
+      selectedPathSupported: selected.supported,
+      reasons: [...collectionResult.reasons, ...selected.reasons]
+    }
+  };
+  const validation = validateStatementIR(ir);
+  if (!validation.valid) {
+    throw new TypeError("Invalid statement IR: " + validation.errors.join("; "));
+  }
+  return freezeDeep(ir);
+}
+
+export function validateStatementIR(ir) {
+  const errors = [];
+  if (!ir || ir.version !== 1 || !Array.isArray(ir.facts) || !Array.isArray(ir.visibleFactIds)) {
+    return { valid: false, errors: ["invalid-ir-envelope"] };
+  }
+  const byId = new Map();
+  for (const fact of ir.facts) {
+    if (!fact || typeof fact.id !== "string" || !fact.id ||
+        !FACT_KINDS.has(fact.kind) || typeof fact.visibility !== "boolean" ||
+        !fact.source || typeof fact.source !== "object" ||
+        !fact.payload || typeof fact.payload !== "object") {
+      errors.push("invalid-fact-shape");
+      continue;
+    }
+    if (byId.has(fact.id)) errors.push("duplicate-fact-id:" + fact.id);
+    byId.set(fact.id, fact);
+    if (fact.kind === "given" &&
+        (!Object.prototype.hasOwnProperty.call(fact.payload, "value") ||
+         typeof fact.payload.variable !== "string" || typeof fact.payload.unit !== "string")) {
+      errors.push("invalid-given-fact:" + fact.id);
+    }
+    if (fact.kind === "goal" && Object.prototype.hasOwnProperty.call(fact.payload, "value")) {
+      errors.push("goal-leaks-value:" + fact.id);
+    }
+    if (fact.kind === "selectedRelation" &&
+        (Object.prototype.hasOwnProperty.call(fact.payload, "value") ||
+         !Array.isArray(fact.payload.nodes) ||
+         !fact.payload.nodes.includes(fact.payload.target))) {
+      errors.push("invalid-selected-relation:" + fact.id);
+    }
+  }
+  const expectedVisible = ir.facts.filter(fact => fact?.visibility === true).map(fact => fact.id).sort();
+  const actualVisible = [...ir.visibleFactIds].sort();
+  if (JSON.stringify(expectedVisible) !== JSON.stringify(actualVisible)) errors.push("visible-fact-index-mismatch");
+  for (const id of [...ir.scalarGivenFactIds, ...ir.collectionFactIds, ...ir.goalFactIds, ...ir.selectedRelationFactIds]) {
+    if (!byId.has(id)) errors.push("dangling-fact-index:" + id);
+  }
+  for (const collection of ir.collections || []) {
+    const fact = byId.get(collection.factId);
+    if (!fact || fact.kind !== "collection") errors.push("dangling-collection:" + collection.id);
+    for (const row of collection.rows || []) {
+      for (const factId of row.cellFactIds || []) {
+        if (factId !== null && byId.get(factId)?.kind !== "given") errors.push("invalid-collection-cell:" + factId);
+      }
+    }
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+export function asFact(ir, factId) {
+  const fact = ir.facts.find(item => item.id === factId);
+  if (!fact || !fact.visibility) throw new RangeError("Cannot compose absent or hidden statement fact: " + factId);
+  return { id: "node:fact:" + factId, kind: "fact", factId };
+}
+
+export function paragraphOf(id, children) {
+  return { id, kind: "paragraph", children: children.filter(Boolean) };
+}
+
+export function groupExplicit(ir, collectionId, rowIndex) {
+  const collection = ir.collections.find(item => item.id === collectionId);
+  const row = collection?.rows.find(item => item.index === rowIndex);
+  if (!row) throw new RangeError("Cannot group facts without an explicit collection row.");
+  const factIds = row.cellFactIds.filter(Boolean);
+  return {
+    id: "node:group:" + collectionId + ":" + rowIndex,
+    kind: "group",
+    groupId: collectionId + ":" + rowIndex,
+    collectionId,
+    rowIndex,
+    children: factIds.map(factId => asFact(ir, factId))
+  };
+}
+
+export function asTable(ir, collectionId) {
+  const collection = ir.collections.find(item => item.id === collectionId);
+  if (!collection) throw new RangeError("Cannot render an absent statement collection: " + collectionId);
+  return {
+    id: "node:table:" + collectionId,
+    kind: "table",
+    collectionFactId: collection.factId,
+    rows: collection.rows.map(row => groupExplicit(ir, collectionId, row.index))
+  };
+}
+
+export function sequenceOf(ir, factIds, orderSource) {
+  if (orderSource !== "selectedPath") {
+    throw new RangeError("Statement sequences require an explicit selected-path ordering source.");
+  }
+  return {
+    id: "node:sequence:" + orderSource,
+    kind: "sequence",
+    orderSource,
+    children: factIds.map(factId => asFact(ir, factId))
+  };
+}
+
+export function validateStatementComposition(ir, candidate) {
+  const errors = [];
+  const nodeIds = new Set();
+  const active = new Set();
+  const seenFacts = [];
+  const byId = new Map(ir.facts.map(fact => [fact.id, fact]));
+  const collectionById = new Map((ir.collections || []).map(collection => [collection.id, collection]));
+
+  function visit(node) {
+    if (!node || typeof node !== "object" || !NODE_KINDS.has(node.kind) || typeof node.id !== "string") {
+      errors.push("invalid-composition-node");
+      return;
+    }
+    if (active.has(node)) {
+      errors.push("composition-cycle:" + node.id);
+      return;
+    }
+    if (nodeIds.has(node.id)) errors.push("duplicate-composition-node-id:" + node.id);
+    nodeIds.add(node.id);
+    active.add(node);
+
+    if (node.kind === "fact") {
+      const fact = byId.get(node.factId);
+      if (!fact || !fact.visibility) errors.push("composition-dangling-or-hidden-fact:" + node.factId);
+      else seenFacts.push(node.factId);
+    } else if (node.kind === "table") {
+      const fact = byId.get(node.collectionFactId);
+      if (!fact || fact.kind !== "collection" || !fact.visibility) {
+        errors.push("composition-invalid-table-fact:" + node.collectionFactId);
+      } else {
+        seenFacts.push(node.collectionFactId);
+      }
+      const collection = [...collectionById.values()].find(item => item.factId === node.collectionFactId);
+      if (!collection || !Array.isArray(node.rows) || node.rows.length !== collection.rows.length) {
+        errors.push("composition-invalid-table-rows:" + node.id);
+      } else {
+        node.rows.forEach((rowNode, index) => {
+          if (rowNode?.kind !== "group" || rowNode.collectionId !== collection.id ||
+              rowNode.rowIndex !== collection.rows[index].index) {
+            errors.push("composition-table-row-order:" + node.id);
+          }
+          visit(rowNode);
+        });
+      }
+    } else if (node.kind === "group") {
+      const collection = collectionById.get(node.collectionId);
+      const row = collection?.rows.find(item => item.index === node.rowIndex);
+      const actualIds = (node.children || []).map(child => child?.factId);
+      const expectedIds = row?.cellFactIds.filter(Boolean) || [];
+      if (!row || JSON.stringify(actualIds) !== JSON.stringify(expectedIds)) {
+        errors.push("composition-group-not-explicit:" + node.groupId);
+      }
+      for (const child of node.children || []) visit(child);
+    } else if (node.kind === "sequence") {
+      if (node.orderSource !== "selectedPath") errors.push("composition-sequence-without-order-source:" + node.id);
+      const actualIds = (node.children || []).map(child => child?.factId);
+      if (JSON.stringify(actualIds) !== JSON.stringify(ir.selectedRelationFactIds)) {
+        errors.push("composition-selected-path-order-mismatch");
+      }
+      for (const child of node.children || []) visit(child);
+    } else {
+      if (!Array.isArray(node.children)) errors.push("composition-children-missing:" + node.id);
+      for (const child of node.children || []) visit(child);
+    }
+    active.delete(node);
+  }
+
+  if (!candidate?.root) errors.push("composition-root-missing");
+  else visit(candidate.root);
+  const expected = [...ir.visibleFactIds].sort();
+  const actual = [...seenFacts].sort();
+  if (JSON.stringify(expected) !== JSON.stringify(actual)) errors.push("composition-fact-coverage-mismatch");
+  return { valid: errors.length === 0, errors };
+}
+
+export function composeAlternatives(ir) {
+  const system = asFact(ir, ir.systemFactId);
+  const scalarGivens = ir.scalarGivenFactIds.map(id => asFact(ir, id));
+  const tables = ir.collections.map(collection => asTable(ir, collection.id));
+  const selectedPath = ir.selectedRelationFactIds.length
+    ? sequenceOf(ir, ir.selectedRelationFactIds, "selectedPath")
+    : null;
+  const goals = ir.goalFactIds.map(id => asFact(ir, id));
+  const givenParagraph = scalarGivens.length ? paragraphOf("node:paragraph:givens", scalarGivens) : null;
+  const goalParagraph = goals.length ? paragraphOf("node:paragraph:goals", goals) : null;
+  const layouts = [
+    ["source-order", [system, givenParagraph, ...tables, selectedPath, goalParagraph]],
+    ["collections-first", [system, ...tables, givenParagraph, selectedPath, goalParagraph]],
+    ["goals-first", [system, goalParagraph, givenParagraph, ...tables, selectedPath]],
+    ["selected-path-first", [system, selectedPath, givenParagraph, ...tables, goalParagraph]]
+  ];
+  const candidates = [];
+  const signatures = new Set();
+  for (const [id, children] of layouts) {
+    const root = paragraphOf("node:root:" + id, children);
+    const signature = JSON.stringify(root.children.map(node => ({
+      kind: node.kind,
+      factId: node.factId || null,
+      collectionFactId: node.collectionFactId || null,
+      children: node.children?.map(child => child.factId || child.id) || null
+    })));
+    if (signatures.has(signature)) continue;
+    signatures.add(signature);
+    const candidate = freezeDeep({ id, root });
+    if (validateStatementComposition(ir, candidate).valid) candidates.push(candidate);
+    if (candidates.length >= 8) break;
+  }
+  return candidates;
+}
+
+export function composeStatementIR(ir, chooser = createStatementChooser(0)) {
+  const candidates = composeAlternatives(ir);
+  if (!candidates.length) throw new TypeError("No valid statement composition candidate is available.");
+  const choice = chooser();
+  if (!Number.isFinite(choice) || choice < 0 || choice >= 1) {
+    throw new RangeError("A statement composition choice must be in the interval [0, 1).");
+  }
+  const selectedIndex = Math.min(candidates.length - 1, Math.floor(choice * candidates.length));
+  return freezeDeep({ candidates, selectedIndex, selected: candidates[selectedIndex] });
+}
+
+export function attachStatementMetadata(document, ir, composition) {
+  if (!Array.isArray(document)) throw new TypeError("Statement metadata can only be attached to a block array.");
+  Object.defineProperties(document, {
+    statementIR: { value: ir, enumerable: false, configurable: false, writable: false },
+    statementComposition: { value: composition, enumerable: false, configurable: false, writable: false }
+  });
+  return document;
+}
