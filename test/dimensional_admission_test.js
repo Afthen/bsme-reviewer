@@ -18,7 +18,7 @@ const varsDb = {
   duration: { name: "Duration", symbol: "t", unit: "s", dimension: DIMENSIONS.TIME },
   distance: { name: "Distance", unit: "m", dimension: DIMENSIONS.LENGTH },
   area: { name: "Area", unit: "m^2", dimension: DIMENSIONS.AREA },
-  lengthTime: { name: "Length-time product", unit: "m*s", dimension: DIMENSIONS.LENGTH_TIME },
+  lengthTime: { name: "Length-time product", unit: "m*s" },
   timeOut: { name: "Elapsed time", unit: "s", dimension: DIMENSIONS.TIME },
   T1: { name: "Initial absolute temperature", unit: "°C", dimension: DIMENSIONS.TEMPERATURE },
   T2: { name: "Final absolute temperature", unit: "°C", dimension: DIMENSIONS.TEMPERATURE },
