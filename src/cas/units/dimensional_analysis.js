@@ -71,12 +71,20 @@ function validateSelectedUnit(token, varsDb, unitOverrides) {
   return { status: "consistent" };
 }
 
+function isTemperatureDimension(dimensions = ZERO) {
+  return sameDimensions(dimensions, { Th: 1 });
+}
+
+function isDimensionless(dimensions = ZERO) {
+  return Object.keys(dimensions).length === 0;
+}
+
 function inferNode(node, varsDb, unitOverrides, state) {
   if (!node) return null;
-  if (node.type === "num") return {};
+  if (node.type === "num") return { dimensions: {}, temperatureKind: null };
   if (node.type === "group") return inferNode(node.expr, varsDb, unitOverrides, state);
   if (node.type === "id") {
-    if (["pi", "e"].includes(node.name)) return {};
+    if (["pi", "e"].includes(node.name)) return { dimensions: {}, temperatureKind: null };
     const canonicalKey = resolveCanonicalKey(node.name, varsDb);
     const meta = varsDb[canonicalKey] || varsDb[node.name] || {};
     const unit = selectedUnitFor(node.name, canonicalKey, varsDb, unitOverrides);
@@ -89,24 +97,81 @@ function inferNode(node, varsDb, unitOverrides, state) {
       state.unknown.add(node.name);
       return null;
     }
-    return physicalDimensions(bag.dimMap);
+    const dimensions = physicalDimensions(bag.dimMap);
+    return {
+      dimensions,
+      temperatureKind: isTemperatureDimension(dimensions) ? bag.kind : null
+    };
   }
   if (node.type === "binary") {
     const left = inferNode(node.left, varsDb, unitOverrides, state);
     const right = inferNode(node.right, varsDb, unitOverrides, state);
     if (!left || !right) return null;
     if (node.op === "+" || node.op === "-") {
-      if (!sameDimensions(left, right)) {
+      if (!sameDimensions(left.dimensions, right.dimensions)) {
         state.errors.push(`Cannot ${node.op === "+" ? "add" : "subtract"} unlike dimensions`);
         return null;
       }
-      return left;
+
+      if (!isTemperatureDimension(left.dimensions)) {
+        return { dimensions: left.dimensions, temperatureKind: null };
+      }
+
+      const leftKind = left.temperatureKind || "linear";
+      const rightKind = right.temperatureKind || "linear";
+      let temperatureKind = "linear";
+      if (node.op === "+") {
+        if (leftKind === "point" && rightKind === "point") {
+          state.errors.push("Cannot add two absolute temperatures");
+          return null;
+        }
+        if ((leftKind === "point" && rightKind === "delta") ||
+            (leftKind === "delta" && rightKind === "point")) {
+          temperatureKind = "point";
+        } else if (leftKind === "delta" && rightKind === "delta") {
+          temperatureKind = "delta";
+        } else if (leftKind !== "linear" || rightKind !== "linear") {
+          state.errors.push("Cannot add affine temperature to an unclassified temperature expression");
+          return null;
+        }
+      } else {
+        if (leftKind === "point" && rightKind === "point") {
+          temperatureKind = "delta";
+        } else if (leftKind === "point" && rightKind === "delta") {
+          temperatureKind = "point";
+        } else if (leftKind === "delta" && rightKind === "delta") {
+          temperatureKind = "delta";
+        } else if (leftKind === "delta" && rightKind === "point") {
+          state.errors.push("Cannot subtract an absolute temperature from a temperature interval");
+          return null;
+        } else if (leftKind !== "linear" || rightKind !== "linear") {
+          state.errors.push("Cannot subtract affine and unclassified temperature expressions");
+          return null;
+        }
+      }
+      return { dimensions: left.dimensions, temperatureKind };
     }
     if (node.op === "*" || node.op === "/") {
-      return mergeDimensions(left, right, node.op === "*" ? 1 : -1);
+      const dimensions = mergeDimensions(
+        left.dimensions,
+        right.dimensions,
+        node.op === "*" ? 1 : -1
+      );
+      let temperatureKind = null;
+      if (isTemperatureDimension(dimensions)) {
+        if (isTemperatureDimension(left.dimensions) && isDimensionless(right.dimensions)) {
+          temperatureKind = left.temperatureKind;
+        } else if (node.op === "*" &&
+            isTemperatureDimension(right.dimensions) && isDimensionless(left.dimensions)) {
+          temperatureKind = right.temperatureKind;
+        } else {
+          temperatureKind = "linear";
+        }
+      }
+      return { dimensions, temperatureKind };
     }
     if (node.op === "^") {
-      if (Object.keys(right).length) {
+      if (!isDimensionless(right.dimensions)) {
         state.errors.push("Dimensional exponents must be dimensionless");
         return null;
       }
@@ -115,27 +180,39 @@ function inferNode(node, varsDb, unitOverrides, state) {
         state.unknown.add("non-literal exponent");
         return null;
       }
-      return scaleDimensions(left, exponent);
+      const dimensions = scaleDimensions(left.dimensions, exponent);
+      return {
+        dimensions,
+        temperatureKind: isTemperatureDimension(dimensions)
+          ? (exponent === 1 ? left.temperatureKind : "linear")
+          : null
+      };
     }
   }
   if (node.type === "call") {
     const arg = inferNode(node.arg, varsDb, unitOverrides, state);
     if (!arg) return null;
-    if (node.fn === "sqrt") return scaleDimensions(arg, 0.5);
+    if (node.fn === "sqrt") {
+      const dimensions = scaleDimensions(arg.dimensions, 0.5);
+      return {
+        dimensions,
+        temperatureKind: isTemperatureDimension(dimensions) ? "linear" : null
+      };
+    }
     if (["sin", "cos", "tan"].includes(node.fn)) {
-      const keys = Object.keys(arg);
-      if (keys.length && !(keys.length === 1 && keys[0] === "Ang" && arg.Ang === 1)) {
+      const keys = Object.keys(arg.dimensions);
+      if (keys.length && !(keys.length === 1 && keys[0] === "Ang" && arg.dimensions.Ang === 1)) {
         state.errors.push(`${node.fn} requires an angle or dimensionless argument`);
         return null;
       }
-      return {};
+      return { dimensions: {}, temperatureKind: null };
     }
     if (["exp", "log"].includes(node.fn)) {
-      if (Object.keys(arg).length) {
+      if (!isDimensionless(arg.dimensions)) {
         state.errors.push(`${node.fn} requires a dimensionless argument`);
         return null;
       }
-      return {};
+      return { dimensions: {}, temperatureKind: null };
     }
   }
   state.unknown.add(node.type || "unsupported AST node");
@@ -181,14 +258,21 @@ export function auditExpressionDimensions(exprOrAst, targetVar, varsDb = {}, uni
     });
   }
 
-  const consistent = sameDimensions(inferred, outputBag.dimMap);
+  const dimensionsMatch = sameDimensions(inferred.dimensions, outputBag.dimMap);
+  const temperatureKindMatches = !isTemperatureDimension(inferred.dimensions) ||
+    inferred.temperatureKind === outputBag.kind;
+  const consistent = dimensionsMatch && temperatureKindMatches;
   return Object.freeze({
     status: consistent ? "consistent" : "mismatch",
     output: canonicalTarget,
     outputUnit: targetUnit,
-    inferredDimension: Object.freeze(inferred),
+    inferredDimension: Object.freeze(inferred.dimensions),
     declaredDimension: Object.freeze({ ...outputBag.dimMap }),
-    ...(consistent ? {} : { reason: "Right-hand side and output dimensions differ." })
+    ...(!dimensionsMatch
+      ? { reason: "Right-hand side and output dimensions differ." }
+      : !temperatureKindMatches
+        ? { reason: `Right-hand side temperature kind [${inferred.temperatureKind}] does not match output unit kind [${outputBag.kind}].` }
+        : {})
   });
 }
 
