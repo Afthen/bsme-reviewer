@@ -65,6 +65,15 @@ If a product rule is missing from its owning specification, update that specific
 
 The canonical live queue field is the **Active integration slot** section in [Issue #145 — AI Work Hub](https://github.com/Afthen/bsme-reviewer/issues/145). Keep volatile candidate state there, not in this file. This section defines only BSME's recording and transition procedure; the universal invariant remains in `CORE_RULES.md` E-12.
 
+### Candidate throughput and integration boundary
+
+- **Independent work may coexist:** The one-agent rule in `CORE_RULES.md` M-08 limits concurrent reasoning/execution agents, not the number of independently actionable workstreams. The single integration slot in E-12 limits final-integration sequencing, not focused development.
+- **Multiple focused candidates are permitted:** The single agent may move sequentially between independently actionable candidates, maintaining separate focused branches and multiple open or draft PRs. Each candidate retains its own governing Master Plan issue, scope, dependencies, and evidence. Do not bundle unrelated candidates merely to preserve a one-PR queue.
+- **Blocked work does not freeze unrelated work:** When a candidate is waiting on a concrete dependency, owner-controlled evidence, review, or other blocker, record it as blocked and proceed to another candidate only when that work is genuinely independent and within the authorized priority envelope. Resume the blocked candidate when its stated clearing event occurs.
+- **One final-integration candidate:** At most one PR may be designated `active` and occupy the final-integration slot. Other candidates may be `focused`, `queued`, or `blocked`; they must not perform competing final-integration sequencing while the slot is occupied. An empty slot does not trigger automatic promotion.
+- **Use stacks only for real dependencies:** Use native stacked branches/PRs when a reviewable increment technically depends on an earlier unmerged increment. Keep unrelated candidates on independent branches. Maintain explicit parent/base relationships and apply E-13's exact-head, diff, checks, and post-merge retarget/revalidation requirements to every affected stack member.
+- **Keep the live inventory complete:** Record every active implementation branch and every open PR in #145, including draft PRs and their candidate root, branch/PR, status, dependencies, blocker/next event, and exact head when available. Keep the single active-slot field and the non-active inventory synchronized after branch/PR creation, status/base/head changes, merge, or closure.
+
 Maintain these fields together in #145:
 
 - **Active integration candidate:** exactly one PR entry, or `EMPTY`. When occupied, identify the PR, branch, governing Master Plan issue, target/base, and the exact head SHA selected for final integration work.
