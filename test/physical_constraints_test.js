@@ -11,6 +11,8 @@ import { convertUnitValue } from "../src/cas/units/index.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 import { thickWalledCylindersTopic } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/index.js";
 import { shaftOverhungDesignTopic } from "../src/topics/machine_design/shafting/overhung_design/index.js";
+import { AIR_PROPERTIES_VARS_DB } from "../src/topics/hvac/air_properties/schema.js";
+import { AIR_PROPERTIES_RELATIONS } from "../src/topics/hvac/air_properties/relations.js";
 
 const spanRelation = SHAFT_RIGIDITY_DEFLECTION_RELATIONS.find(
   relation => relation.id === "eq_shaft_rdef_span"
@@ -509,4 +511,45 @@ test("linear constraint tolerance remains finite under large cancelling terms", 
 
   const consistent = { a: 1e308, b: -1e308, c: 0, _u: {} };
   assert.equal(validateRelationConstraints(consistent, relation, varsDb), true);
+});
+
+
+test("Air Properties enforces RH saturation and positive specific volume domains", () => {
+  const valid = {
+    P_v: 2, P_t: 101.325, P_a: 99.325, RH: 0.75, W: 0.012,
+    v: 0.84, _u: { P_v: "kPa", P_t: "kPa", P_a: "kPa", RH: "ratio", W: "dimless", v: "m^3/kg" }
+  };
+  assert.equal(validatePhysicalState(valid, AIR_PROPERTIES_VARS_DB, ["RH", "v"]), true);
+  assert.throws(
+    () => validatePhysicalState({ ...valid, RH: 1.001 }, AIR_PROPERTIES_VARS_DB, ["RH"]),
+    error => error instanceof PhysicalDomainError && error.details.variable === "RH"
+  );
+  assert.throws(
+    () => validatePhysicalState({ ...valid, v: 0 }, AIR_PROPERTIES_VARS_DB, ["v"]),
+    error => error instanceof PhysicalDomainError && error.details.variable === "v"
+  );
+  assert.equal(inspectPhysicalDomain(1, AIR_PROPERTIES_VARS_DB.RH, "ratio"), null);
+});
+
+test("Humidity-ratio and specific-volume relations reject vapor pressure at or above total pressure", () => {
+  const humidity = AIR_PROPERTIES_RELATIONS.find(relation => relation.id === "eq_humidity_ratio");
+  const volume = AIR_PROPERTIES_RELATIONS.find(relation => relation.id === "eq_specific_volume");
+  assert.ok(humidity?.constraints?.length);
+  assert.ok(volume?.constraints?.length);
+  const valid = {
+    P_v: 0.1, P_t: 14.696, _u: { P_v: "psi", P_t: "psi" }
+  };
+  assert.equal(validateRelationConstraints(valid, humidity, AIR_PROPERTIES_VARS_DB), true);
+  for (const relation of [humidity, volume]) {
+    assert.throws(
+      () => validateRelationConstraints({ ...valid, P_v: 14.696 }, relation, AIR_PROPERTIES_VARS_DB),
+      error => error instanceof PhysicalDomainError && error.details.operator === "<"
+    );
+    assert.throws(
+      () => validateRelationConstraints({ ...valid, P_v: 15 }, relation, AIR_PROPERTIES_VARS_DB),
+      error => error instanceof PhysicalDomainError && error.details.operator === "<"
+    );
+  }
+  const mixedUnits = { P_v: 0.1, P_t: 101.325, _u: { P_v: "psi", P_t: "kPa" } };
+  assert.equal(validateRelationConstraints(mixedUnits, humidity, AIR_PROPERTIES_VARS_DB), true);
 });
