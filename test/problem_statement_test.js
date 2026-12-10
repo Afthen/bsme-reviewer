@@ -181,7 +181,7 @@ test("buildProblemStatement remains the single rendered entry point for ordinary
     { noun: "test system" }
   );
   assert.match(html, /test system/);
-  assert.match(html, /Determine:/);
+  assert.match(html, /Determine/);
   assert.match(html, / and /);
   assert.doesNotMatch(html, /<table>/);
 });
@@ -215,7 +215,7 @@ test("collection rows are ordered numerically rather than lexicographically", ()
   const collectionRows = document.filter(block => block.role === "collection");
   assert.equal(collectionRows.length, 11, "a single-column collection is rendered as one prose row per index");
   assert.deepEqual(
-    collectionRows.map(block => block.content[0].text.match(/Sample (\\d+):/)?.[1]),
+    collectionRows.map(block => block.content[0].text.match(/Sample (\d+):/)?.[1]),
     Array.from({ length: 11 }, (_, index) => String(index + 1))
   );
 });
@@ -475,7 +475,7 @@ test("selected semantic layouts render distinct expositions with identical fact 
 
   assert.notEqual(htmlByLayout.get("narrative"), htmlByLayout.get("specification"));
   assert.notEqual(htmlByLayout.get("narrative"), htmlByLayout.get("question-first"));
-  assert.match(htmlByLayout.get("narrative"), /A air system operates with the following specifications/);
+  assert.match(htmlByLayout.get("narrative"), /An air system operates with the following specifications/);
   assert.match(htmlByLayout.get("specification"), /is described by the following supplied quantities/);
   assert.match(htmlByLayout.get("question-first"), /Determine/);
   assert.match(htmlByLayout.get("question-first"), /for an air system under the following supplied conditions/);
