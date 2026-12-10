@@ -11,18 +11,18 @@ import { POWERPLANT_ENERGY_BALANCE_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 import { closeEnergyRateBalance } from "../../common/energy_rate_balance.js";
 
-const randomBetween = (min, max) => min + Math.random() * (max - min);
+const randomBetween = (rng, min, max) => min + rng() * (max - min);
 
-function createSyntheticInputs() {
-  const m_f = randomBetween(0.25, 0.45);
-  const HV = randomBetween(42000, 50000);
+function createSyntheticInputs(rng = Math.random) {
+  const m_f = randomBetween(rng, 0.25, 0.45);
+  const HV = randomBetween(rng, 42000, 50000);
   const Q_f = m_f * HV;
 
   // Synthetic ranges are exercise-generation bounds, not cited plant-performance data.
-  const P_gross = Q_f * randomBetween(0.30, 0.38);
-  const Q_cond = Q_f * randomBetween(0.42, 0.48);
-  const Q_stack = Q_f * randomBetween(0.05, 0.08);
-  const P_aux = P_gross * randomBetween(0.03, 0.08);
+  const P_gross = Q_f * randomBetween(rng, 0.30, 0.38);
+  const Q_cond = Q_f * randomBetween(rng, 0.42, 0.48);
+  const Q_stack = Q_f * randomBetween(rng, 0.05, 0.08);
+  const P_aux = P_gross * randomBetween(rng, 0.03, 0.08);
 
   return { m_f, HV, P_gross, P_aux, Q_cond, Q_stack, Q_other: null };
 }
@@ -33,12 +33,12 @@ function requireNonnegativeFinite(value, name, { positive = false } = {}) {
   }
 }
 
-export function createPowerplantEnergyBalanceSystem({ sys = "SI", inputs } = {}) {
+export function createPowerplantEnergyBalanceSystem({ sys = "SI", inputs, rng = Math.random } = {}) {
   if (sys !== "SI" && sys !== "US") {
     throw new RangeError("Powerplant energy balance supports SI or US output.");
   }
 
-  const source = inputs === undefined ? createSyntheticInputs() : inputs;
+  const source = inputs === undefined ? createSyntheticInputs(rng) : inputs;
   if (!source || typeof source !== "object" || Array.isArray(source)) {
     throw new TypeError("Energy-balance inputs must be an object of SI values.");
   }
