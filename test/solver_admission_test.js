@@ -130,6 +130,29 @@ test("absolute and interval temperature arithmetic preserves affine semantics", 
   assert.equal(subtractingPointFromInterval.dimensionalAudit.status, "mismatch");
 });
 
+test("dimensional admission is reused for the same equation/schema and recomputed for a new schema", () => {
+  const equation = {
+    id: "cacheable-newton-relation",
+    nodes: ["F", "m", "a"],
+    baseFormula: "F = m * a",
+    requiredUnits: { F: "N", m: "kg", a: "m/s^2" }
+  };
+  const varsDb = {
+    F: { unit: "N", dimension: DIMENSIONS.FORCE },
+    m: { unit: "kg", dimension: DIMENSIONS.MASS },
+    a: { unit: "m/s^2", dimension: DIMENSIONS.ACCELERATION }
+  };
+  const admitted = applyDimensionalSolverAdmission(equation, varsDb);
+  assert.equal(admitted.solverAdmission.admitted, true);
+  assert.strictEqual(applyDimensionalSolverAdmission(admitted, varsDb), admitted);
+  assert.strictEqual(getSolverRelations([admitted], varsDb)[0], admitted);
+
+  const equivalentSchema = { ...varsDb };
+  const recomputed = applyDimensionalSolverAdmission(admitted, equivalentSchema);
+  assert.notStrictEqual(recomputed, admitted);
+  assert.equal(recomputed.solverAdmission.admitted, true);
+});
+
 test("pure and strict empirical evaluators reject mismatches before exposing numeric values", () => {
   const dimensionalVars = {
     length: { unit: "m", dimension: DIMENSIONS.LENGTH },
