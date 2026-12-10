@@ -344,7 +344,10 @@ describe("Whole-Cycle Problem Synthesis & Natural Step Fading", () => {
     }
 
     assert.ok(getDecayedMastery(knownEq, topic) > FADING_THRESHOLD);
-    assert.equal(getDecayedMastery(unseenEq, topic), 0.5);
+    assert.equal(getDecayedMastery(unseenEq, topic), 0);
+    assert.equal(getMasteryDetails(unseenEq, topic).score, 0.5,
+      "Bayesian posterior remains neutral for unseen material");
+    assert.equal(getMasteryDetails(unseenEq, topic).selectionMastery, 0);
     assert.equal(getMasteryDetails(unseenEq, topic).hasAttempts, false);
   });
 
