@@ -79,7 +79,6 @@ test("bearing-span constraints survive relation compilation and enter solver ste
 });
 
 test("problem generation rejects impossible bearing geometry before exposing a negative span", () => {
-  const validSource = shaftRigidityDeflectionTopic.createSystem({ sys: "SI" });
   const invalidTopic = {
     ...shaftRigidityDeflectionTopic,
     createSystem: () => ({
@@ -423,8 +422,6 @@ test("neatification recomputes derived linear geometry before rejecting a given 
 });
 
 
-
-
 test("domainless non-abstract physical values must be finite when present", () => {
   const varsDb = {
     x: { unit: "m", dimension: "length" },
@@ -479,7 +476,9 @@ test("problem generation rejects domainless non-finite values in SI, US, and MIX
       unboundedProbe: -2
     })
   };
-  assert.doesNotThrow(() => generateProblem(finiteNegativeTopic, () => 0, { mode: "SI" }));
+  const finiteNegativeProblem = generateProblem(finiteNegativeTopic, () => 0, { mode: "SI" });
+  assert.ok(finiteNegativeProblem, "finite negative domainless state must remain generatable");
+  assert.equal(finiteNegativeProblem.system.unboundedProbe, -2);
 });
 
 test("linear constraint tolerance remains finite under large cancelling terms", () => {
