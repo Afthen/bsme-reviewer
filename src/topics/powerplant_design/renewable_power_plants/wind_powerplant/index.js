@@ -42,11 +42,14 @@ export const windPowerTopic = Object.freeze({
   createSystem: createFactory(12, DEFAULT_QUADRATURE_METHOD),
   createSpatialView: createWindPowerRecursiveSpatialView,
   countRange: sampleIntervalCount,
-  instantiate: (count, method = null, rng = Math.random) => ({
-    intervalCount: count,
-    quadratureMethod: method || sampleMethod(rng),
-    varsDb: createWindPowerVarsDb(count),
-    equations: createWindPowerRelations(count, method),
-    createSystem: createFactory(count, method)
-  })
+  instantiate: (count, method = null, rng = Math.random) => {
+    const resolvedMethod = method || sampleMethod(rng);
+    return {
+      intervalCount: count,
+      quadratureMethod: resolvedMethod,
+      varsDb: createWindPowerVarsDb(count),
+      equations: createWindPowerRelations(count, resolvedMethod),
+      createSystem: createFactory(count, resolvedMethod)
+    };
+  }
 });
