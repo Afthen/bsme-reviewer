@@ -180,18 +180,6 @@ export function initSidebarView() {
       ? !drawer.classList.contains("collapsed")
       : drawer.classList.contains("open")
   );
-  window.addEventListener?.("resize", () => {
-    if (isDesktopLayout()) {
-      drawer.classList.remove("open");
-      overlay.classList.remove("active");
-      syncAccessibility(!drawer.classList.contains("collapsed"));
-    } else {
-      drawer.classList.remove("collapsed");
-      const open = drawer.classList.contains("open");
-      overlay.classList.toggle("active", open);
-      syncAccessibility(open);
-    }
-  });
   initialized = true;
 }
 
