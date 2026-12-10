@@ -8,18 +8,18 @@ import { GEAR_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "../../../cas/units/index.js";
 import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../common/gear_form_factors.js";
 
-export function createGroundTruthSystem({ sys = null } = {}) {
-  const selectedSys = sys || (Math.random() < 0.5 ? "SI" : "US");
+export function createGroundTruthSystem({ sys = null , rng = Math.random} = {}) {
+  const selectedSys = sys || (rng() < 0.5 ? "SI" : "US");
   const isSI = selectedSys === "SI";
   const currentSys = selectedSys;
-  const phi = Math.random() < 0.5 ? 20 : 14.5;
+  const phi = rng() < 0.5 ? 20 : 14.5;
   const kc = phi === 14.5 ? 0.157 : 0.25;
 
   const eligiblePinionTeeth = [16, 18, 20, 24, 25, 28, 30, 32].filter(
     teeth => teeth >= minimumFullDepthPinionTeeth(phi)
   );
-  const T_1 = eligiblePinionTeeth[Math.floor(Math.random() * eligiblePinionTeeth.length)];
-  const VR_target = [2, 2.5, 3, 4][Math.floor(Math.random() * 4)];
+  const T_1 = eligiblePinionTeeth[Math.floor(rng() * eligiblePinionTeeth.length)];
+  const VR_target = [2, 2.5, 3, 4][Math.floor(rng() * 4)];
   const T_2 = Math.round(T_1 * VR_target);
   const VR = T_2 / T_1;
   const Y = lookupLewisFormFactor(phi, T_1);
@@ -33,9 +33,9 @@ export function createGroundTruthSystem({ sys = null } = {}) {
   let S = {};
 
   if (isSI) {
-    const m = [2, 2.5, 3, 4, 5, 6, 8][Math.floor(Math.random() * 7)];
+    const m = [2, 2.5, 3, 4, 5, 6, 8][Math.floor(rng() * 7)];
     const P_d = convertUnitValue(1 / m, "teeth/mm", "teeth/in");
-    const n_1 = [600, 900, 1150, 1200, 1750, 1800][Math.floor(Math.random() * 6)];
+    const n_1 = [600, 900, 1150, 1200, 1750, 1800][Math.floor(rng() * 6)];
     const n_2 = n_1 / VR;
     const D_P1 = T_1 * m;
     const D_P2 = T_2 * m;
@@ -59,7 +59,7 @@ export function createGroundTruthSystem({ sys = null } = {}) {
     const omega_1 = convertUnitValue(n_1, "rpm", "rad/s");
     const radius_m = convertUnitValue(D_P1 / 2, "mm", "m");
     const V_m = radius_m * omega_1;
-    const P = [5, 10, 15, 20, 25, 30, 45, 55][Math.floor(Math.random() * 8)];
+    const P = [5, 10, 15, 20, 25, 30, 45, 55][Math.floor(rng() * 8)];
     const W_t = convertUnitValue(P, "kW", "W") / V_m;
     const M_t = W_t * radius_m;
     const W_r = W_t * Math.tan(phiRad);
@@ -93,11 +93,11 @@ export function createGroundTruthSystem({ sys = null } = {}) {
       F_D, C_d, k_buck, k_f, S_n, F_s, N_sf, Q, K_w, F_w, _u, _names
     };
   } else {
-    const P_d = [2, 3, 4, 5, 6, 8, 10, 12][Math.floor(Math.random() * 8)];
+    const P_d = [2, 3, 4, 5, 6, 8, 10, 12][Math.floor(rng() * 8)];
     const m = convertUnitValue(1 / P_d, "in/teeth", "mm/teeth");
-    const n_1 = [600, 900, 1150, 1200, 1750, 1800, 3600][Math.floor(Math.random() * 7)];
+    const n_1 = [600, 900, 1150, 1200, 1750, 1800, 3600][Math.floor(rng() * 7)];
     const n_2 = n_1 / VR;
-    const b = [1.5, 1.75, 2.0, 2.25, 2.5][Math.floor(Math.random() * 5)];
+    const b = [1.5, 1.75, 2.0, 2.25, 2.5][Math.floor(rng() * 5)];
     const D_P1 = T_1 / P_d;
     const D_P2 = T_2 / P_d;
     const C = (D_P1 + D_P2) / 2;
@@ -119,7 +119,7 @@ export function createGroundTruthSystem({ sys = null } = {}) {
     const omega_1 = convertUnitValue(n_1, "rpm", "rad/s");
     const radius_ft = convertUnitValue(D_P1 / 2, "in", "ft");
     const V_m = convertUnitValue(radius_ft * omega_1, "ft/s", "ft/min");
-    const W_t = [150, 250, 350, 500, 650, 800, 1000][Math.floor(Math.random() * 7)];
+    const W_t = [150, 250, 350, 500, 650, 800, 1000][Math.floor(rng() * 7)];
     const M_t = (W_t * D_P1) / 2;
     const P = convertUnitValue(W_t * V_m, "lb_f*ft/min", "hp");
     const W_r = W_t * Math.tan(phiRad);

@@ -1,6 +1,7 @@
 /**
- * Shared independent operating point for coupling design examples.
- * K_s is illustrative input, not a universal recommendation.
+ * Two independent synthetic operating scenarios, not paired SI/US projections.
+ * SI uses 20 kW; US uses 25 hp. K_s=1.25 is illustrative, not a sourced
+ * application factor or a universal design recommendation. See docs/coupling-model-boundaries.md.
  */
 import { COUPLING_BASE_VARS } from "./schema.js";
 import { convertUnitValue } from "../../../../cas/units/index.js";
