@@ -9,6 +9,8 @@ import { DIMENSIONS } from "../../../core/dimensions.js";
 export const HELICAL_VARS_DB = Object.freeze({
   ...BASE_GEAR_VARS,
 
+  "k_buck": { name: "Buckingham Dynamic-Load Coefficient", symbol: "k_B", dimension: DIMENSIONS.BUCKINGHAM_COEFFICIENT, unit: "N^0.5*s/m", isConstant: true, constantClass: "empirical_coefficient", goalEligibility: "never", baseVar: "k_buck", aliases: ["Buckingham Dynamic-Load Coefficient", "k_buck"] },
+
   // 3D Angles & Pitches
   "psi":   { name: "Helix Angle", symbol: "\\psi", dimension: DIMENSIONS.ANGLE, unit: "deg", baseVar: "psi", aliases: ["Helix Angle", "Tooth Spiral Angle", "Spiral Angle", "psi", "\\psi"] },
   "phi":   { name: "Transverse Pressure Angle", symbol: "\\phi", dimension: DIMENSIONS.ANGLE, unit: "deg", baseVar: "phi", aliases: ["Transverse Pressure Angle", "Tangential Pressure Angle", "Apparent Pressure Angle", "phi", "\\phi"] },
