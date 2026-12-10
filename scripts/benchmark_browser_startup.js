@@ -135,12 +135,13 @@ async function measureViewport(browser, device) {
       };
     });
 
-    await page.evaluate(() => {
-      const drawer = document.getElementById("sidebar-drawer");
-      if (!drawer) return;
-      if (window.matchMedia("(min-width: 769px)").matches) drawer.classList.add("collapsed");
-      else drawer.classList.remove("open");
-    });
+    const sidebarDrawer = page.locator("#sidebar-drawer");
+    if (await sidebarDrawer.getAttribute("aria-hidden") !== "true") {
+      await page.locator("#btn-close-sidebar").click();
+    }
+    await page.waitForFunction(() =>
+      document.querySelector("#sidebar-drawer")?.getAttribute("aria-hidden") === "true"
+    );
     const previousTreeMarks = await page.evaluate(
       () => performance.getEntriesByName("bsme:topic-tree-ready").length
     );
