@@ -1,4 +1,4 @@
-<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@b379a1caa0db7473027c2a02634a63406301c6a9366627209b3cb4b07b10f836 -->
+<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@b8a436ecdfa1e56ab557d599ed25ae575ed9ffa42ce08b8d3305b6dfe7183b0b -->
 
 # CORE_RULES.md
 > Canonical universal ruleset. Any synchronized copies are derived read-only snapshots.

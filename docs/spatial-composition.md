@@ -1,6 +1,6 @@
 # Recursive spatial composition contract — Phase 1
 
-**Status:** Executable schema/validator/resolver used by recursive production-view adapters on the single #267 candidate branch. The contract remains renderer-independent; `main` receives these consumer migrations only when the candidate is merged. A Phase 8 open-belt-drive extension proof also exercises the same open contracts without adding central domain dispatch.
+**Status:** Executable schema/validator/resolver used by recursive production-view adapters on `main`. The contract remains renderer-independent; production adapters compose, project, lay out, and render through the shared downstream boundaries. The open-belt-drive example remains a historical extension proof.
 
 **Domain semantics:** See [Spatial Domain Semantics](spatial-domain-semantics.md) for the next-layer ownership, representation, constraint, solver-capability, diagnostic, and independent-oracle contract.
 
@@ -178,7 +178,7 @@ The connection and domain-relationship graphs may contain cycles. Whether a part
 - **No generic constraint solver:** domain constraints are preserved as typed records and reference-checked; solving, propagation, validation-only status, tolerances, and underdetermination belong to Phase 2.
 - **No layout algorithm:** composition determines ownership and transforms, not the placement of unconstrained components.
 - **No resource cap is silently imposed:** containment cycles are rejected. Practical memory/time budgets belong to the execution environment and must be reported if introduced.
-- **Incremental migration only:** under #280, recursive consumers are migrated one family at a time. The accepted physical bevel/shaft views, Diesel state plot, and migrated process views select the projection/layout renderer directly; unmigrated adapters remain explicitly legacy until their independent domain and visual oracles pass. Because problem generation resolves a selected solution path rather than recomputing every topic equation, a view adapter must not demand unrelated global equation closure from the partially resolved state. Independent full-domain oracles belong in canonical-system tests.
+- **Historical migration record:** #280 and its successor workstreams migrated recursive consumers in bounded families. The current generated-problem runtime uses the recursive composition/projection/layout/renderer path for all 14 spatial consumers; see [Spatial Models](spatial-models.md) for the single canonical inventory. The flat `spatial_model.js` path remains only for saved version-2 session compatibility and migration-era comparison tests. Because problem generation resolves a selected solution path rather than recomputing every topic equation, a view adapter must not demand unrelated global equation closure from the partially resolved state. Independent full-domain oracles belong in canonical-system tests.
 
 Phase 2 domain semantics and solver boundaries are specified in [Spatial Domain Semantics](spatial-domain-semantics.md). Phase 3 strategy interfaces and physical-preservation/schematic-DAG strategies are specified in [Spatial Layout Strategies](spatial-layout-strategies.md). The composition validator remains structural; domain adapters own independent engineering checks, and selected consumers use the validated projection/layout pipeline.
 
