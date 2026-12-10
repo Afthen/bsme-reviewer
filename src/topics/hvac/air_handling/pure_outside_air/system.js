@@ -4,8 +4,8 @@
 import { PURE_AIR_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 
-export function createPureAirSystem({ sys = "SI" } = {}) {
-  const m_o = [2.5, 3.0, 4.0, 5.0, 6.0][Math.floor(Math.random() * 5)];
+export function createPureAirSystem({ sys = "SI" , rng = Math.random} = {}) {
+  const m_o = [2.5, 3.0, 4.0, 5.0, 6.0][Math.floor(rng() * 5)];
   const h_o = 85.0;
   const h_s = 40.0;
   const q_c = m_o * (h_o - h_s);

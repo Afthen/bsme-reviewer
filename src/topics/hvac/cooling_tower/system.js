@@ -8,7 +8,7 @@ import { convertUnitValue } from "../../../cas/units/index.js";
 import { sampleSystemMode } from "../../../core/unit_sampler.js";
 import { COOLING_TOWER_SYNTHETIC_ASSUMPTIONS } from "./assumptions.js";
 
-export function createCoolingTowerSystem({ sys = null } = {}) {
+export function createCoolingTowerSystem({ sys = null, rng = Math.random } = {}) {
   const mode = sampleSystemMode(sys);
   const isUS = mode === "US";
 
@@ -19,8 +19,8 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
 
   if (isUS) {
     // Pure US Imperial
-    t_w1 = [96.0, 100.0, 105.0][Math.floor(Math.random() * 3)]; // °F
-    t_w2 = [85.0, 88.0, 90.0][Math.floor(Math.random() * 3)];    // °F
+    t_w1 = [96.0, 100.0, 105.0][Math.floor(rng() * 3)]; // °F
+    t_w2 = [85.0, 88.0, 90.0][Math.floor(rng() * 3)];    // °F
     t_wb1 = 78.0;                                                // °F
 
     R_ct = t_w1 - t_w2;
@@ -31,7 +31,7 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     h_2 = 58.0; W_2 = 0.028; // Btu/lb, dimless
     v_1 = 14.0;              // ft^3/lbm
 
-    m_w = [8000.0, 10000.0, 12000.0][Math.floor(Math.random() * 3)]; // lb/min
+    m_w = [8000.0, 10000.0, 12000.0][Math.floor(rng() * 3)]; // lb/min
     c_pw = convertUnitValue(COOLING_TOWER_SYNTHETIC_ASSUMPTIONS.waterSpecificHeatKJPerKgK, "kJ/(kg*ΔK)", "Btu/(lb_m*Δ°R)");
     rho_w = convertUnitValue(COOLING_TOWER_SYNTHETIC_ASSUMPTIONS.waterDensityKgPerM3, "kg/m^3", "lb_m/ft^3");
 
@@ -50,7 +50,7 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     if (feasibleCOC.length === 0) {
       throw new RangeError("No sampled cycles-of-concentration value is feasible for the selected evaporation and drift losses.");
     }
-    COC = feasibleCOC[Math.floor(Math.random() * feasibleCOC.length)];
+    COC = feasibleCOC[Math.floor(rng() * feasibleCOC.length)];
     m_bd = m_evap / (COC - 1) - m_drift;          // lb/min; drift is part of concentrated outlet
     m_mu = m_evap + m_bd + m_drift;               // lb/min
 
@@ -64,8 +64,8 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     };
   } else {
     // Pure SI
-    t_w1 = [34.0, 36.0, 38.0][Math.floor(Math.random() * 3)]; // °C
-    t_w2 = [27.0, 29.0, 30.0][Math.floor(Math.random() * 3)]; // °C
+    t_w1 = [34.0, 36.0, 38.0][Math.floor(rng() * 3)]; // °C
+    t_w2 = [27.0, 29.0, 30.0][Math.floor(rng() * 3)]; // °C
     t_wb1 = 24.0;                                             // °C
 
     R_ct = t_w1 - t_w2;
@@ -76,7 +76,7 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     h_2 = 95.0; W_2 = 0.027; // kJ/kg, dimless
     v_1 = 0.875;             // m^3/kg
 
-    m_w = [80.0, 100.0, 120.0][Math.floor(Math.random() * 3)]; // kg/s
+    m_w = [80.0, 100.0, 120.0][Math.floor(rng() * 3)]; // kg/s
     c_pw = COOLING_TOWER_SYNTHETIC_ASSUMPTIONS.waterSpecificHeatKJPerKgK; // kJ/(kg*ΔK), fixed at 25°C
     rho_w = COOLING_TOWER_SYNTHETIC_ASSUMPTIONS.waterDensityKgPerM3; // kg/m^3, fixed at 25°C
 
@@ -95,7 +95,7 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     if (feasibleCOC.length === 0) {
       throw new RangeError("No sampled cycles-of-concentration value is feasible for the selected evaporation and drift losses.");
     }
-    COC = feasibleCOC[Math.floor(Math.random() * feasibleCOC.length)];
+    COC = feasibleCOC[Math.floor(rng() * feasibleCOC.length)];
     m_bd = m_evap / (COC - 1) - m_drift; // kg/s; drift is part of concentrated outlet
     m_mu = m_evap + m_bd + m_drift;  // kg/s
 

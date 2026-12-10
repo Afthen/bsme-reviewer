@@ -187,3 +187,9 @@ The converter UI is a projection of the unit registry, not a second unit catalog
 - The dial may not invent prefixes, suffixes, compound expressions, or dimensionally coincident substitutes. Register a selectable form in `UNIT_FORM_REGISTRY` before exposing it as a converter choice.
 - The existing spring/gesture model supplies motion; the dial model owns selection and commits a new side only after the motion settles.
 - UI labels and ordering are derived from registry metadata. Do not add unit-name switch statements to the dial.
+
+### Learner answer-frame contract
+
+The required answer unit is part of the grading frame for dimensioned quantities, not merely a display preference. A submitted dimensioned value must explicitly use the requested registered unit frame; a physically convertible alternate frame (including affine temperature units such as °C for a K target) is incorrect. Unitless input is not assigned a guessed unit from numeric coincidence or alternate-unit search. Incompatible dimensions remain incorrect independently of representation.
+
+The sole intentional alternate-frame warning is the dimensionless ratio/percentage bridge: an equivalent explicit ratio for a percentage target, or percentage for a ratio target, receives the existing partial/warning classification (`equivalent-unit`), never full correctness. Exact requested-frame answers remain correct. This policy governs answer classification and must remain aligned with learner feedback and mastery evidence.
