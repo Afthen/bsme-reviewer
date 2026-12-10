@@ -8,7 +8,7 @@ import { HELICAL_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "../../../cas/units/index.js";
 import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../common/gear_form_factors.js";
 
-export function createGroundTruthHelicalSystem({ sys = null, rng = Math.random } = {})
+export function createGroundTruthHelicalSystem({ sys = null, rng = Math.random } = {}) {
   const selectedSys = sys || (rng() < 0.5 ? "SI" : "US");
   const isSI = selectedSys === "SI";
   const currentSys = selectedSys;
