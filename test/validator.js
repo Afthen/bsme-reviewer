@@ -22,6 +22,17 @@ import { getUnitAtomBag, hasPointTempInCompound, evaluatePhysicalAST } from "../
 import { solveDAG, pruneSolutionPath } from "../src/core/graph_solver.js";
 import { createValidatorRng, deriveValidatorSeed } from "./validator_rng.js";
 
+function serializeSampleValue(value) {
+  if (typeof value === "number") return Number.isFinite(value) ? value : String(value);
+  if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+  if (Array.isArray(value)) return value.map(serializeSampleValue);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value)
+      .filter(([, child]) => typeof child !== "function" && typeof child !== "undefined")
+      .map(([key, child]) => [key, serializeSampleValue(child)]));
+  }
+  return undefined;
+}
 export function validateTopic(topic, { rootSeed = 20261210, samplesPerSystem = 3 } = {}) {
   const { id, title, varsDb, createSystem } = topic;
   const relations = topic.solverRelations;
@@ -115,8 +126,7 @@ export function validateTopic(topic, { rootSeed = 20261210, samplesPerSystem = 3
       system: sys,
       sampleIndex,
       seed,
-      values: Object.fromEntries(Object.entries(S).filter(([, value]) => Number.isFinite(value)).sort(([a], [b]) => a.localeCompare(b))),
-      units: { ...(S._u || {}) }
+      state: serializeSampleValue(S)
     });
 
     for (const [k, meta] of Object.entries(varsDb)) {
