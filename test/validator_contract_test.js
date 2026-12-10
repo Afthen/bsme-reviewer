@@ -29,7 +29,7 @@ describe("topic validator finite-comparison contract", () => {
     ];
 
     for (const [label, values] of cases) {
-      const report = validateTopic(topicFor({ values }));
+      const report = validateTopic(topicFor({ values }), { samplesPerSystem: 1 });
       assert.equal(report.testedPairs, 2, label);
       assert.equal(report.passedPairs, 0, label);
       assert.equal(report.passedRelations, 0, label);
@@ -43,7 +43,7 @@ describe("topic validator finite-comparison contract", () => {
         formula: "x = y",
         nodes: ["x", "y"],
         values: { x: 2, y: value }
-      }));
+      }), { samplesPerSystem: 1 });
       assert.equal(report.passedPairs, 0, String(value));
       assert.equal(report.passedRelations, 0, String(value));
       assert.ok(report.errors.some(error => error.includes("Non-finite evaluation")), String(value));
@@ -56,7 +56,7 @@ describe("topic validator finite-comparison contract", () => {
         formula: "x = y",
         nodes: ["x", "y"],
         values: { x: value, y: value }
-      }));
+      }), { samplesPerSystem: 1 });
       assert.equal(report.errors.length, 0, String(value));
       assert.equal(report.testedPairs, 4, String(value));
       assert.equal(report.passedPairs, 4, String(value));
