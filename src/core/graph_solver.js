@@ -4,6 +4,7 @@
  * Dynamically resolves SI/US variants and requiredUnits contracts.
  */
 import { isolateVariable } from "../cas/algebra.js";
+import { applyDimensionalSolverAdmission, isSolverEquation } from "./equation.js";
 import { FADING_THRESHOLD, phi } from "../mastery/constants.js";
 
 export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery = () => 0) {
@@ -17,7 +18,11 @@ export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery
   // COMPLEXITY-AWARE SORTING: 
   // We prioritize relations that lead to higher-difficulty algebraic structures 
   // to ensure the engine explores the most challenging paths first.
-  const sortedRelations = [...relations].sort((a, b) => {
+  const admittedRelations = (Array.isArray(relations) ? relations : [])
+    .filter(Boolean)
+    .map(eq => applyDimensionalSolverAdmission(eq, varsDb))
+    .filter(isSolverEquation);
+  const sortedRelations = admittedRelations.sort((a, b) => {
     const getDiff = (r) => {
       const variant = (r.variants && S && S.sys && r.variants[S.sys]) ? r.variants[S.sys] : null;
       const nodes = variant?.nodes || r.nodes;
@@ -30,7 +35,6 @@ export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery
   while (keepPropagating) {
     keepPropagating = false;
     for (const eq of sortedRelations) {
-      if (eq?.solverCapable === false || eq?.solverExclusion) continue;
       if (usedEquations.has(eq.id)) continue;
 
       const activeVariant = (eq.variants && S && S.sys && eq.variants[S.sys]) ? eq.variants[S.sys] : null;
@@ -43,7 +47,7 @@ export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery
         const inputVars = eqNodes.filter(n => n !== targetVar);
         const baseFormula = activeVariant?.baseFormula || eq.baseFormula || (eq.canonical ? `${eq.canonical.lhs} = ${eq.canonical.rhs}` : "");
         const canonicalTex = activeVariant?.canonicalTex || eq.canonicalTex || eq.canonical?.tex || eq.baseFormula || baseFormula;
-        const requiredUnits = activeVariant?.requiredUnits || eq.requiredUnits || null;
+        const requiredUnits = activeVariant?.requiredUnits || activeVariant?.unitContract?.units || eq.requiredUnits || eq.unitContract?.units || null;
 
         const isolated = isolateVariable(baseFormula, targetVar, varsDb);
         if (!isolated.success) {
