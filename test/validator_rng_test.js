@@ -8,7 +8,7 @@ import {
   deriveValidatorSeed,
   normalizeValidatorSeed,
   projectValidatorInputs
-} from "./validator_rng.js";
+} from "../scripts/validator_rng.js";
 
 describe("explicit validator RNG contract", () => {
   it("derives stable seeds from root, topic identity, mode, and sample index", () => {
