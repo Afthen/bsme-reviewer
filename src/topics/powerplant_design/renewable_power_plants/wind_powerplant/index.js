@@ -24,8 +24,8 @@ function sampleMethod(rng = Math.random) {
 }
 
 function createFactory(count, method) {
-  return ({ sys, ...options } = {}) => createWindPowerSystem({
-    ...options, sys, count, method
+  return ({ sys, rng = Math.random, ...options } = {}) => createWindPowerSystem({
+    ...options, sys, rng, count, method
   });
 }
 
