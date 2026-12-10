@@ -376,6 +376,6 @@ test("Air Properties statement identifies wet-bulb input as a ventilated-psychro
     { noun: "moist-air sample" }
   );
   assert.match(html, /Idealized Ventilated-Psychrometer Wet-Bulb Reading/);
-  assert.match(html, /Total Pressure/);
+  assert.match(html, /Barometric Pressure/);
   assert.match(html, /Dry-Bulb Temperature/);
 });
