@@ -50,7 +50,10 @@ export function renderMcqSummaryView(stage, context) {
   title.className = "mcq-summary-title";
   title.id = "mcq-summary-title";
   card.setAttribute("aria-labelledby", title.id);
-  title.textContent = mode === "study" ? "Study Session Complete" : "Exam Complete";
+  const isSharedStudy = mode === "study" && typeof onContinueStudy === "function";
+  title.textContent = mode === "study"
+    ? (isSharedStudy ? "Activity Complete" : "Study Session Complete")
+    : "Exam Complete";
   const score = document.createElement("div");
   score.className = "mcq-exam-score";
   score.textContent = `Score: ${correct} / ${total} (${percent}%)`;
@@ -64,27 +67,30 @@ export function renderMcqSummaryView(stage, context) {
   top.append(title, score, stats);
   card.appendChild(top);
 
-  const batchWrap = document.createElement("div");
-  batchWrap.className = "mcq-summary-batch";
-  const batchHeader = document.createElement("div");
-  batchHeader.className = "mcq-setup-section-head";
-  const batchLabel = document.createElement("span");
-  batchLabel.className = "mcq-setup-label";
-  batchLabel.textContent = "Next Batch Questions";
-  const totalBadge = document.createElement("span");
-  totalBadge.className = "mcq-count-total-badge";
-  totalBadge.textContent = `Total: ${selectedQuestionCount}`;
-  batchHeader.append(batchLabel, totalBadge);
-  batchWrap.appendChild(batchHeader);
-  batchWrap.appendChild(renderMcqBatchCountSection(batchCountContext, () => {
-    onBatchCountChange?.();
-    totalBadge.textContent = `Total: ${getSelectedQuestionCount()}`;
-  }));
-  card.appendChild(batchWrap);
+  if (!isSharedStudy) {
+    const batchWrap = document.createElement("div");
+    batchWrap.className = "mcq-summary-batch";
+    const batchHeader = document.createElement("div");
+    batchHeader.className = "mcq-setup-section-head";
+    const batchLabel = document.createElement("span");
+    batchLabel.className = "mcq-setup-label";
+    batchLabel.textContent = "Next Batch Questions";
+    const totalBadge = document.createElement("span");
+    totalBadge.className = "mcq-count-total-badge";
+    totalBadge.textContent = `Total: ${selectedQuestionCount}`;
+    batchHeader.append(batchLabel, totalBadge);
+    batchWrap.appendChild(batchHeader);
+    batchWrap.appendChild(renderMcqBatchCountSection(batchCountContext, () => {
+      onBatchCountChange?.();
+      totalBadge.textContent = `Total: ${getSelectedQuestionCount()}`;
+    }));
+    card.appendChild(batchWrap);
+  
+  }
 
   const actions = document.createElement("div");
   actions.className = "mcq-exam-banner-actions";
-  if (missedCount > 0) {
+  if (!isSharedStudy && missedCount > 0) {
     const retry = document.createElement("button");
     retry.type = "button";
     retry.className = "btn";
