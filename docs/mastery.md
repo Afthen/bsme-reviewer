@@ -71,7 +71,7 @@ The Bayesian posterior and the selection mastery index are separate quantities:
 
 - `score` / `posteriorMean` remains the symmetric-prior Beta posterior mean. It describes the evidence posterior and may be 0.5 when no retained evidence exists.
 - `selectionMastery` is the endpoint-normalized score used for weakness weighting, problem selection, cognitive fading, and the curriculum mastery percentage.
-- Let (E = successes + failures), (p = successes/E) when (E>0), and (C) be the formula's intrinsic complexity/prior strength. Retained-evidence coverage is (r = clamp(E/C, 0, 1)). Selection mastery is (M_s = r p) when evidence is retained, otherwise (M_s=0). Selection weakness is (W_s=1-M_s).
+- Let `E = successes + failures`, `p = successes/E` when `E > 0`, `A` be the historical attempt count, `C` be the formula's intrinsic complexity/prior strength, and `d` be the existing material-work retention multiplier. Attempt coverage is `r = clamp(A/C, 0, 1)`. Selection mastery is `M_s = r * p * d` when evidence is retained, otherwise `M_s = 0`. Selection weakness is `W_s = 1 - M_s`.
 - This makes unseen material exactly 0% mastery / maximum weakness, allows fully correct evidence to reach exactly 100% once historical attempts reach the complexity-scaled coverage threshold, and reduces mastery continuously as the existing material-work retention multiplier decays. No nonzero weakness floor is added after 100% mastery.
 - The transform is an explicit selection policy, not a calibrated probability of competence or a claim of learning efficacy. The posterior remains available separately for statistical summaries and uncertainty.
 
