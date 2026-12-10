@@ -122,10 +122,11 @@ function inferNode(node, varsDb, unitOverrides, state) {
       let temperatureKind = "linear";
       if (node.op === "+") {
         if (leftKind === "point" && rightKind === "point") {
-          state.errors.push("Cannot add two absolute temperatures");
-          return null;
-        }
-        if ((leftKind === "point" && rightKind === "delta") ||
+          // Absolute-temperature arithmetic is evaluated in the coherent
+          // absolute scale (K); preserve a point result so affine averages
+          // such as (T1 + T2) / 2 remain valid.
+          temperatureKind = "point";
+        } else if ((leftKind === "point" && rightKind === "delta") ||
             (leftKind === "delta" && rightKind === "point")) {
           temperatureKind = "point";
         } else if (leftKind === "delta" && rightKind === "delta") {
