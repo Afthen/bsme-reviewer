@@ -15,5 +15,6 @@ export const thinWalledCylindersTopic = Object.freeze({
   noun: "thin-walled cylindrical pressure vessel",
   varsDb: THIN_WALLED_CYLINDERS_VARS_DB,
   equations: THIN_WALLED_CYLINDERS_RELATIONS,
+  constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }],
   createSystem: createThinWalledCylindersSystem
 });
