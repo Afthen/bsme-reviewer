@@ -417,8 +417,11 @@ test("SI prefixes cover SI atoms and affine temperature prefixes preserve their 
   near(convertUnitValue(1000, "mΔK", "ΔK"), 1);
   for (const unit of ["mA", "kV", "µF", "mT", "ks", "m°C", "mK", "mΔ°C", "mΔK"]) {
     assert.equal(getUnitAtomBag(unit).isUnknown, false, `${unit} must resolve`);
+  }
+  for (const unit of ["mA", "kV", "µF", "mT", "m°C", "mK", "mΔ°C", "mΔK"]) {
     assert.ok(isRegisteredUnitChoice(unit), `${unit} must be selectable`);
   }
+  assert.equal(isRegisteredUnitChoice("ks"), false, "kiloseconds remain parseable but are not offered as picker choices");
   for (const unit of ["kmin", "kin", "kft", "mhp", "kBtu", "MBtu", "kdeg", "m°F"]) {
     assert.equal(getUnitAtomBag(unit).isUnknown, true, `${unit} must remain disallowed`);
   }
