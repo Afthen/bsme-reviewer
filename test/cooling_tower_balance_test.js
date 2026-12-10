@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createCoolingTowerSystem } from "../src/topics/hvac/cooling_tower/system.js";
 import { COOLING_TOWER_RELATIONS } from "../src/topics/hvac/cooling_tower/relations.js";
 import { withSeededRandom } from "./matrix_helpers.js";
+import { TOWER_VARS_DB } from "../src/topics/hvac/cooling_tower/schema.js";
+import { PhysicalDomainError, validatePhysicalState } from "../src/core/physical_constraints.js";
 
 function close(actual, expected, label, rel = 1e-10) {
   assert.ok(Number.isFinite(actual), label + " must be finite");
@@ -52,6 +54,20 @@ test("Generated SI, US, and mixed cooling-tower states satisfy drift-inclusive b
       );
     }
   }
+});
+
+test("Cooling-tower physical domains reject negative blowdown and COC at or below one", () => {
+  const valid = withSeededRandom(41, () => createCoolingTowerSystem({ sys: "SI" }));
+  assert.equal(validatePhysicalState(valid, TOWER_VARS_DB), true);
+
+  assert.throws(
+    () => validatePhysicalState({ ...valid, m_bd: -0.01 }, TOWER_VARS_DB),
+    PhysicalDomainError
+  );
+  assert.throws(
+    () => validatePhysicalState({ ...valid, COC: 1 }, TOWER_VARS_DB),
+    PhysicalDomainError
+  );
 });
 
 test("Zero-drift limit reduces to the conventional evaporation/blowdown relation", () => {
