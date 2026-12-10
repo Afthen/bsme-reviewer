@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { TOPIC_MANIFEST, loadTopic } from "../src/topics/index.js";
+import { calculateCardanVelocityRatio } from "../src/topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/system.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
 
 const EXPECTED_PATHS = {
@@ -176,3 +177,82 @@ test("SI and US coupling fixtures are independent synthetic scenarios, not unit 
   assert.ok(Math.abs(siStiffnessInUS - us.k_tc) > 100000,
     "the hypothetical stiffness fixtures are not equivalent SI/US projections");
 });
+
+test("Single Cardan velocity ratio matches an independent coordinate-derivative sweep", async () => {
+  const topic = await loadTopic("couplings_flexible_universal_joint");
+  assert.deepEqual(topic.varsDb.beta.domain, {
+    min: 0, minInclusive: true, max: 90, maxInclusive: false
+  });
+
+  const operatingAngles = [0, 10, 25, 45, 70];
+  const stepRadians = 1e-5;
+  for (const betaDegrees of operatingAngles) {
+    const beta = betaDegrees * Math.PI / 180;
+    const outputAngle = theta => Math.atan2(
+      Math.cos(beta) * Math.sin(theta),
+      Math.cos(theta)
+    );
+    const sweep = [];
+    for (let thetaDegrees = 0; thetaDegrees < 360; thetaDegrees += 1) {
+      const theta = thetaDegrees * Math.PI / 180;
+      const ratio = calculateCardanVelocityRatio(betaDegrees, thetaDegrees);
+      const before = outputAngle(theta - stepRadians);
+      const after = outputAngle(theta + stepRadians);
+      const wrappedDelta = Math.atan2(Math.sin(after - before), Math.cos(after - before));
+      const independentDerivative = wrappedDelta / (2 * stepRadians);
+      const tolerance = Math.max(1, Math.abs(ratio)) * 2e-8;
+      assert.ok(
+        Math.abs(ratio - independentDerivative) <= tolerance,
+        "beta=" + betaDegrees + " theta=" + thetaDegrees +
+          " ratio=" + ratio + " independent derivative=" + independentDerivative
+      );
+      close(
+        calculateCardanVelocityRatio(betaDegrees, thetaDegrees + 360),
+        ratio,
+        "360-degree periodicity beta=" + betaDegrees + " theta=" + thetaDegrees
+      );
+      sweep.push({ thetaDegrees, ratio });
+    }
+
+    const minimum = Math.min(...sweep.map(point => point.ratio));
+    const maximum = Math.max(...sweep.map(point => point.ratio));
+    close(minimum, Math.cos(beta), "minimum ratio cos(beta), beta=" + betaDegrees);
+    close(maximum, 1 / Math.cos(beta), "maximum ratio sec(beta), beta=" + betaDegrees);
+    for (const thetaDegrees of [0, 180]) {
+      close(calculateCardanVelocityRatio(betaDegrees, thetaDegrees), minimum,
+        "minimum extremum beta=" + betaDegrees + " theta=" + thetaDegrees);
+    }
+    for (const thetaDegrees of [90, 270]) {
+      close(calculateCardanVelocityRatio(betaDegrees, thetaDegrees), maximum,
+        "maximum extremum beta=" + betaDegrees + " theta=" + thetaDegrees);
+    }
+  }
+});
+
+test("Single Cardan ground-truth output speed uses the verified ratio in both unit modes", async () => {
+  const topic = await loadTopic("couplings_flexible_universal_joint");
+  for (const sys of ["SI", "US"]) {
+    const system = topic.createSystem({ sys });
+    close(system.beta, 20, sys + " fixture operating angle remains unchanged");
+    close(system.theta_in, 35, sys + " fixture input angle remains unchanged");
+    const expectedRatio = calculateCardanVelocityRatio(system.beta, system.theta_in);
+    close(system.R_v, expectedRatio, sys + " reported ratio must use the verified helper");
+    close(
+      system.omega_out,
+      expectedRatio * system.omega_in,
+      sys + " output angular velocity must equal verified ratio times input speed"
+    );
+  }
+});
+
+test("Single Cardan kinematics stay finite near singularity and reject the singular operating angle", () => {
+  const beta = 89.9;
+  const peak = calculateCardanVelocityRatio(beta, 90);
+  assert.ok(Number.isFinite(peak) && peak > 500, "near-singular peak must remain finite and large");
+  close(peak, 1 / Math.cos(beta * Math.PI / 180), "near-singular secant peak");
+  assert.throws(() => calculateCardanVelocityRatio(90, 90), RangeError);
+  assert.throws(() => calculateCardanVelocityRatio(90.001, 0), RangeError);
+  assert.throws(() => calculateCardanVelocityRatio(-0.001, 0), RangeError);
+  assert.throws(() => calculateCardanVelocityRatio(20, NaN), RangeError);
+});
+
