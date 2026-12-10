@@ -392,7 +392,7 @@ async function runEarlyEndJourney() {
       ...storageSeed,
       "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 3, testTimerSeconds: 0 })
     },
-    seed: 32019
+    seed: 32020
   }, async ({ page }) => {
     await chooseActivity(page, "problem");
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
