@@ -515,7 +515,9 @@ async function runProblemJourney() {
 
 
 const shaftVariableNames = {
+  L: "Bearing Span",
   a: "Load Distance from Bearing A",
+  b: "Load Distance from Bearing B",
   F: "Resultant Transverse Load",
   I: "Moment of Inertia",
   theta_A: "Slope at Bearing A"
@@ -570,30 +572,45 @@ function modulusToMPa(quantity) {
   assert.fail(`Independent oracle does not support displayed modulus unit [${quantity.unit}]`);
 }
 
-async function shaftRigidityOracleFromVisibleGivens(page) {
-  // Read only the learner-visible givens, normalize them with independent
-  // conversion constants, then apply textbook mechanics equations here.
-  const [E_display, Fv_display, Fh_display, L_display, b_display, d_display] = await Promise.all([
+async function readDisplayedQuantityIfPresent(page, variable) {
+  const locator = page.locator(`#p-statement .interactive-var[data-var="${variable}"]`);
+  if (await locator.count() === 0) return null;
+  const token = locator.first().evaluate(element => {
+    const wrapper = element.closest(".math-token");
+    const text = wrapper?.textContent || "";
+    const match = text.match(/=\\s*([+-]?[0-9][0-9,]*(?:\\.[0-9]+)?(?:e[+-]?[0-9]+)?)\\s*(.*)$/i);
+    const unit = wrapper?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.textContent || "";
+    return match ? { value: Number(match[1].replaceAll(",", "")), unit: unit || match[2] } : null;
+  });
+  return token;
+}
+
+async function shaftRigidityOracleFromVisibleGivens(page, target) {
+  // Read only learner-visible givens. If the requested target is a span,
+  // reconstruct that span from the other two visible span quantities.
+  const [E_display, Fv_display, Fh_display, L_display, a_display, b_display, d_display] = await Promise.all([
     readDisplayedQuantity(page, "E"),
     readDisplayedQuantity(page, "F_v"),
     readDisplayedQuantity(page, "F_h"),
-    readDisplayedQuantity(page, "L"),
-    readDisplayedQuantity(page, "b"),
+    readDisplayedQuantityIfPresent(page, "L"),
+    readDisplayedQuantityIfPresent(page, "a"),
+    readDisplayedQuantityIfPresent(page, "b"),
     readDisplayedQuantity(page, "d")
   ]);
   const E = modulusToMPa(E_display);
   const F_v = forceToNewtons(Fv_display);
   const F_h = forceToNewtons(Fh_display);
-  const L = lengthToMillimetres(L_display);
-  const b = lengthToMillimetres(b_display);
   const d = lengthToMillimetres(d_display);
-  const a = L - b;
+  const L = L_display ? lengthToMillimetres(L_display)
+    : lengthToMillimetres(a_display) + lengthToMillimetres(b_display);
+  const a = a_display ? lengthToMillimetres(a_display) : L - lengthToMillimetres(b_display);
+  const b = b_display ? lengthToMillimetres(b_display) : L - a;
   const F = Math.hypot(F_v, F_h);
   const I = Math.PI * d ** 4 / 64;
   const theta_A = F * a * b * (L + b) / (6 * E * I * L);
-  assert.ok([a, F, I, theta_A].every(value => Number.isFinite(value) && value > 0),
+  assert.ok([L, a, b, F, I, theta_A].every(value => Number.isFinite(value) && value > 0),
     "Independent beam/shaft oracle must produce physically admissible positive values");
-  return { a, F, I, theta_A, L_display };
+  return { L, a, b, F, I, theta_A, L_display };
 }
 
 async function runCorrectProblemGradingJourney() {
@@ -610,7 +627,7 @@ async function runCorrectProblemGradingJourney() {
     const targetLabel = await answer.getAttribute("aria-label");
     const target = await answer.evaluate(targetVariableFromInput, shaftVariableNames);
     assert.ok(target, `the visible target [${targetLabel}] must map to the independent shaft oracle`);
-    const oracle = await shaftRigidityOracleFromVisibleGivens(page);
+    const oracle = await shaftRigidityOracleFromVisibleGivens(page, target);
     const expected = oracle[target];
     assert.ok(Number.isFinite(expected), `Independent oracle must resolve ${target}`);
     await answer.fill(String(expected));
