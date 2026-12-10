@@ -142,10 +142,11 @@ export function validateTopic(topic) {
           continue;
         }
 
-        const { value: computedVal } = evaluatePhysicalAST(rhsAst, S, targetVar, varsDb, requiredUnits);
+        const evaluated = evaluatePhysicalAST(rhsAst, S, targetVar, varsDb, requiredUnits);
+        const { value: computedVal } = evaluated;
         if (!Number.isFinite(computedVal)) {
           report.errors.push(
-            `[${sys}] Non-finite evaluation on [${rel.id}] solving "${targetVar}": computed ${String(computedVal)}, expected ${expectedVal}.`
+            `[${sys}] Non-finite evaluation on [${rel.id}] solving "${targetVar}": computed ${String(computedVal)}, expected ${expectedVal}; dimensionalAudit=${JSON.stringify(evaluated.dimensionalAudit || null)}.`
           );
           relationPassed = false;
           continue;
