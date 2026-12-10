@@ -18,7 +18,7 @@ export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery
   // COMPLEXITY-AWARE SORTING: 
   // We prioritize relations that lead to higher-difficulty algebraic structures 
   // to ensure the engine explores the most challenging paths first.
-  const sortedRelations = getSolverRelations(relations, varsDb).sort((a, b) => {
+  const sortedRelations = [...getSolverRelations(relations, varsDb)].sort((a, b) => {
     const getDiff = (r) => {
       const variant = (r.variants && S && S.sys && r.variants[S.sys]) ? r.variants[S.sys] : null;
       const nodes = variant?.nodes || r.nodes;
