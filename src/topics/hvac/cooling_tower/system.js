@@ -7,7 +7,7 @@ import { TOWER_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "../../../cas/units/index.js";
 import { sampleSystemMode } from "../../../core/unit_sampler.js";
 
-export function createCoolingTowerSystem({ sys = null } = {}) {
+export function createCoolingTowerSystem({ sys = null, rng = Math.random } = {}) {
   const mode = sampleSystemMode(sys);
   const isUS = mode === "US";
 
@@ -18,8 +18,8 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
 
   if (isUS) {
     // Pure US Imperial
-    t_w1 = [96.0, 100.0, 105.0][Math.floor(Math.random() * 3)]; // °F
-    t_w2 = [85.0, 88.0, 90.0][Math.floor(Math.random() * 3)];    // °F
+    t_w1 = [96.0, 100.0, 105.0][Math.floor(rng() * 3)]; // °F
+    t_w2 = [85.0, 88.0, 90.0][Math.floor(rng() * 3)];    // °F
     t_wb1 = 78.0;                                                // °F
 
     R_ct = t_w1 - t_w2;
@@ -30,7 +30,7 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     h_2 = 58.0; W_2 = 0.028; // Btu/lb, dimless
     v_1 = 14.0;              // ft^3/lbm
 
-    m_w = [8000.0, 10000.0, 12000.0][Math.floor(Math.random() * 3)]; // lb/min
+    m_w = [8000.0, 10000.0, 12000.0][Math.floor(rng() * 3)]; // lb/min
     c_pw = 1.0;   // Btu/(lb-Δ°F)
     rho_w = 62.4; // lb/ft^3 (water at ~85 °F)
 
@@ -43,7 +43,7 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     m_evap = m_a * (W_2 - W_1);                   // lb/min
     f_drift = 0.2;                                // %
     m_drift = (f_drift / 100) * m_w;              // lb/min
-    COC = [3.0, 4.0, 5.0][Math.floor(Math.random() * 3)];
+    COC = [3.0, 4.0, 5.0][Math.floor(rng() * 3)];
     m_bd = m_evap / (COC - 1);                    // lb/min
     m_mu = m_evap + m_bd + m_drift;               // lb/min
 
@@ -57,8 +57,8 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     };
   } else {
     // Pure SI
-    t_w1 = [34.0, 36.0, 38.0][Math.floor(Math.random() * 3)]; // °C
-    t_w2 = [27.0, 29.0, 30.0][Math.floor(Math.random() * 3)]; // °C
+    t_w1 = [34.0, 36.0, 38.0][Math.floor(rng() * 3)]; // °C
+    t_w2 = [27.0, 29.0, 30.0][Math.floor(rng() * 3)]; // °C
     t_wb1 = 24.0;                                             // °C
 
     R_ct = t_w1 - t_w2;
@@ -69,7 +69,7 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     h_2 = 95.0; W_2 = 0.027; // kJ/kg, dimless
     v_1 = 0.875;             // m^3/kg
 
-    m_w = [80.0, 100.0, 120.0][Math.floor(Math.random() * 3)]; // kg/s
+    m_w = [80.0, 100.0, 120.0][Math.floor(rng() * 3)]; // kg/s
     c_pw = 4.187;  // kJ/kg-ΔK
     rho_w = 1000.0; // kg/m^3
 
@@ -82,7 +82,7 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     m_evap = m_a * (W_2 - W_1);      // kg/s
     f_drift = 0.2;                   // %
     m_drift = (f_drift / 100) * m_w; // kg/s
-    COC = [3.0, 4.0, 5.0][Math.floor(Math.random() * 3)];
+    COC = [3.0, 4.0, 5.0][Math.floor(rng() * 3)];
     m_bd = m_evap / (COC - 1);       // kg/s
     m_mu = m_evap + m_bd + m_drift;  // kg/s
 
