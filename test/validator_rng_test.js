@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  createCheckedValidatorRng,
   createValidatorCase,
   createValidatorRng,
   deriveValidatorSeed,
@@ -32,6 +33,15 @@ describe("explicit validator RNG contract", () => {
     const c = createValidatorRng(43);
     assert.deepEqual(Array.from({ length: 8 }, a), Array.from({ length: 8 }, b));
     assert.notDeepEqual(Array.from({ length: 8 }, createValidatorRng(42)), Array.from({ length: 8 }, c));
+  });
+
+  it("rejects missing and out-of-range injected RNG draws with case context", () => {
+    assert.throws(() => createCheckedValidatorRng(null), /RNG must be a function/);
+    for (const value of [NaN, Infinity, -0.1, 1, 2]) {
+      const rng = createCheckedValidatorRng(() => value, "topicId=test, mode=SI");
+      assert.throws(() => rng(), /topicId=test, mode=SI.*RNG must return/);
+    }
+    assert.equal(createCheckedValidatorRng(() => 0.25)(), 0.25);
   });
 
   it("does not mutate ambient Math.random", () => {
