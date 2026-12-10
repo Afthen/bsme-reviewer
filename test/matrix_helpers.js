@@ -6,6 +6,7 @@
  */
 
 import { parseMathAST } from "../src/cas/ast.js";
+import { mulberry32 } from "../scripts/validator_rng.js";
 import { isolateVariable } from "../src/cas/algebra.js";
 import { buildAlignedDerivationWithAnalysis } from "../src/core/derivation.js";
 import { candidateUnitsFor, retainsSufficientSigFigs } from "../src/core/unit_sampler.js";
@@ -19,14 +20,7 @@ export const SEEDS = [1, 2];
 export const GEN_SEEDS = [1, 2, 3, 4, 5, 6];
 const MAX_LEVELS = 5;
 
-export function mulberry32(a) {
-  return () => {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export { mulberry32 };
 
 export function withSeededRandom(seed, fn) {
   const orig = Math.random;
