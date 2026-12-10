@@ -496,3 +496,40 @@ test("selected relation facts cannot bypass the ordered selected-path sequence",
   ));
   assert.ok(validation.errors.includes("composition-selected-sequence-count-invalid"));
 });
+
+
+test("IR validator rejects malformed nested records without throwing", () => {
+  const withNullFact = structuredClone(scalarIR());
+  withNullFact.facts.push(null);
+  assert.equal(validateStatementIR(withNullFact).valid, false);
+
+  const withMalformedRelation = structuredClone(scalarIR({
+    selectedPath: [{
+      stepIndex: 0, relationId: "eq_h", target: "h",
+      nodes: ["h", "t_db", "t_wb"], visible: true
+    }]
+  }));
+  withMalformedRelation.facts.find(fact => fact.kind === "selectedRelation").payload.operands = null;
+  assert.equal(validateStatementIR(withMalformedRelation).valid, false);
+
+  const withMalformedCollection = structuredClone(buildStatementIR({
+    givens: ["T_1", "P_1"],
+    visibleGoals: [],
+    system: { T_1: 30, P_1: 101, _u: { T_1: "°C", P_1: "kPa" } },
+    varsDb: {
+      T_1: { unit: "°C", statementCollection: {
+        id: "air", index: 1, columnId: "temperature", title: "Air",
+        rowLabel: "Stream", columnLabel: "Temperature", columnOrder: 0
+      } },
+      P_1: { unit: "kPa", statementCollection: {
+        id: "air", index: 1, columnId: "pressure", title: "Air",
+        rowLabel: "Stream", columnLabel: "Pressure", columnOrder: 1
+      } }
+    }
+  }));
+  const collectionFact = withMalformedCollection.facts.find(fact => fact.kind === "collection");
+  collectionFact.payload.columns = [null];
+  collectionFact.payload.rows = [null];
+  withMalformedCollection.collections = [null];
+  assert.equal(validateStatementIR(withMalformedCollection).valid, false);
+});
