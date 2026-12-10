@@ -19,6 +19,9 @@ import { CONSTANTS_DB } from "../src/core/constants_registry.js";
 import { loadAllTopics } from "../src/topics/index.js";
 import { evalLatexMathToNumber, validateStatementLatex } from "./latex_oracle.js";
 import { auditEquationDimensions } from "../src/cas/units/dimensional_analysis.js";
+import { HVAC_BASE_VARS } from "../src/topics/hvac/common/hvac_base_schema.js";
+import { TOWER_VARS_DB } from "../src/topics/hvac/cooling_tower/schema.js";
+import { DRYER_VARS_DB } from "../src/topics/hvac/dryers/schema.js";
 import { isAnswerCorrect, classifyAnswer, parseAnswerInput, classifyVariableAnswer } from "../src/ui/problem_view.js";
 import { withSeededRandom, collectSteps, restate, checkStep } from "./matrix_helpers.js";
 
@@ -29,6 +32,112 @@ test("Every registered base unit lands in exactly one category", () => {
   const seen = new Map();
   cats.forEach(c => c.entries.filter(e => e.kind === "base").forEach(e => seen.set(e.id, (seen.get(e.id) || 0) + 1)));
   for (const key of Object.keys(BASE_UNITS)) assert.equal(seen.get(key), 1, `${key} must appear once`);
+});
+
+
+test("specific volume is a first-class quantity kind with SI and US registered forms", () => {
+  assert.equal(DIMENSIONS.SPECIFIC_VOLUME, "Specific Volume");
+  for (const [unit, expected] of [
+    ["m^3/kg", { L: 3, M: -1 }],
+    ["ft^3/lb_m", { L: 3, M: -1 }]
+  ]) {
+    const bag = getUnitAtomBag(unit, DIMENSIONS.SPECIFIC_VOLUME);
+    assert.equal(bag.isUnknown, false, `${unit} must be registered`);
+    assert.deepEqual(bag.dimMap, expected, `${unit} must represent L^3/M`);
+    assert.ok(isRegisteredUnitChoice(unit),
+      `${unit} must be a selectable specific-volume form`);
+  }
+  const siPerUs = convertUnitValue(1, "ft^3/lb_m", "m^3/kg", DIMENSIONS.SPECIFIC_VOLUME);
+  assert.ok(Math.abs(siPerUs - 0.0624279605761) < 1e-12);
+});
+
+test("HVAC schemas use specific-volume and canonical specific-heat metadata", () => {
+  for (const schema of [HVAC_BASE_VARS, TOWER_VARS_DB, DRYER_VARS_DB]) {
+    for (const [key, meta] of Object.entries(schema)) {
+      if (meta.name?.toLowerCase().includes("specific volume")) {
+        assert.equal(meta.dimension, DIMENSIONS.SPECIFIC_VOLUME, key);
+      }
+    }
+  }
+  assert.equal(HVAC_BASE_VARS.v.dimension, DIMENSIONS.SPECIFIC_VOLUME);
+  for (const key of ["v_o", "v_m", "v_s"]) {
+    assert.equal(HVAC_BASE_VARS[key].dimension, DIMENSIONS.SPECIFIC_VOLUME);
+  }
+  assert.equal(TOWER_VARS_DB.v_1.dimension, DIMENSIONS.SPECIFIC_VOLUME);
+  assert.equal(DRYER_VARS_DB.v_1.dimension, DIMENSIONS.SPECIFIC_VOLUME);
+  assert.strictEqual(HVAC_BASE_VARS.c_pa, CONSTANTS_DB.c_pa);
+  assert.strictEqual(TOWER_VARS_DB.c_pw, CONSTANTS_DB.c_pw);
+  assert.equal(HVAC_BASE_VARS.c_pa.dimension, DIMENSIONS.SPECIFIC_HEAT_CAPACITY);
+  assert.equal(TOWER_VARS_DB.c_pw.dimension, DIMENSIONS.SPECIFIC_HEAT_CAPACITY);
+});
+
+
+test("loaded HVAC cooling-tower and dryer equations audit with corrected quantity kinds", async () => {
+  const topics = await loadAllTopics();
+  const tower = topics.find(topic => topic.id === "hvac_cooling_tower");
+  const dryer = topics.find(topic => topic.id === "hvac_dryers");
+  assert.ok(tower, "cooling-tower topic must load");
+  assert.ok(dryer, "dryer topic must load");
+
+  const audit = (topic, id) => {
+    const relation = topic.solverRelations.find(item => item.id === id);
+    assert.ok(relation, `${topic.id} must expose ${id}`);
+    const result = auditEquationDimensions(
+      relation.baseFormula,
+      topic.varsDb,
+      relation.requiredUnits || null
+    );
+    assert.equal(result.status, "consistent", `${topic.id}/${id}: ${JSON.stringify(result)}`);
+  };
+
+  audit(tower, "eq_ct_heat_water");
+  audit(tower, "eq_ct_air_vol");
+  audit(dryer, "eq_dryer_air_vol");
+  audit(dryer, "eq_dryer_heater");
+});
+
+test("specific heat and specific volume flow products are dimensionally consistent in SI, US, and mixed frames", () => {
+  const frames = {
+    SI: {
+      heat: { Q: "kW", m_dot: "kg/s", cp: "kJ/kg-ΔK", T1: "K", T2: "K" },
+      volume: { V: "m^3/s", m_dot: "kg/s", v: "m^3/kg" }
+    },
+    US: {
+      heat: { Q: "Btu/min", m_dot: "lb_m/min", cp: "Btu/(lb_m*Δ°F)", T1: "°F", T2: "°F" },
+      volume: { V: "cfm", m_dot: "lb_m/min", v: "ft^3/lb_m" }
+    },
+    MIXED: {
+      heat: { Q: "kW", m_dot: "lb_m/s", cp: "kJ/kg-ΔK", T1: "K", T2: "K" },
+      volume: { V: "m^3/s", m_dot: "lb_m/s", v: "m^3/kg" }
+    }
+  };
+  for (const [mode, units] of Object.entries(frames)) {
+    const heatVars = Object.fromEntries(Object.entries(units.heat).map(([key, unit]) => [
+      key,
+      {
+        unit,
+        dimension: key === "Q" ? DIMENSIONS.POWER
+          : key === "m_dot" ? DIMENSIONS.MASS_FLOW
+            : key === "cp" ? DIMENSIONS.SPECIFIC_HEAT_CAPACITY
+              : DIMENSIONS.TEMPERATURE
+      }
+    ]));
+    const volumeVars = Object.fromEntries(Object.entries(units.volume).map(([key, unit]) => [
+      key,
+      { unit, dimension: key === "V" ? DIMENSIONS.VOLUME_FLOW
+        : key === "m_dot" ? DIMENSIONS.MASS_FLOW : DIMENSIONS.SPECIFIC_VOLUME }
+    ]));
+    assert.equal(
+      auditEquationDimensions("Q = m_dot * cp * (T2 - T1)", heatVars).status,
+      "consistent",
+      `${mode}: mass flow × specific heat × temperature interval must resolve to power`
+    );
+    assert.equal(
+      auditEquationDimensions("V = m_dot * v", volumeVars).status,
+      "consistent",
+      `${mode}: mass flow × specific volume must resolve to volume flow`
+    );
+  }
 });
 
 test("Pressure catalog covers SI prefixes and source-defined engineering pressure standards", () => {

@@ -9,6 +9,7 @@ Use the [Engineering Unit Inventory](engineering-unit-inventory.md) as the detai
 Register dimensions, atomic units, scales, aliases, prefixes, quantity kinds, and selectable unit forms in `src/cas/units/definitions.js`.
 
 - Absolute temperatures and temperature intervals are different quantity kinds.
+- Specific volume (L³/M) is distinct from volume (L³) and density (M/L³); register it as its own quantity kind with SI `m^3/kg` and US `ft^3/lb_m` forms.
 - Affine offsets belong in the unit registry.
 - Unit conversions occur at representation boundaries, not inside physical equations.
 - Strict unit contracts describe both the required evaluation frame and the required answer unit.

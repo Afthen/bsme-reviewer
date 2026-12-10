@@ -49,6 +49,7 @@ export const DIMENSIONS = Object.freeze({
   ENERGY_PER_AREA: "Energy per Area / Irradiation",
   SPECIFIC_ENERGY: "Specific Energy / Enthalpy",
   SPECIFIC_HEAT_CAPACITY: "Specific Heat Capacity",
+  SPECIFIC_VOLUME: "Specific Volume",
   DYNAMIC_VISCOSITY: "Dynamic Viscosity",
   KINEMATIC_VISCOSITY: "Kinematic Viscosity",
   SPECIFIC_GAS_CONSTANT: "Specific Gas Constant",
