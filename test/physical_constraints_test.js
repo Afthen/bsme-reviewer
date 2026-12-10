@@ -7,10 +7,14 @@ import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "../src/topics/machine_desig
 import { solveDAG } from "../src/core/graph_solver.js";
 import { shaftRigidityDeflectionTopic } from "../src/topics/machine_design/shafting/rigidity_deflection/index.js";
 import { generateProblem, snapProblemGivens } from "../src/core/problem_gen.js";
-import { convertUnitValue } from "../src/cas/units/index.js";
+import { convertUnitValue, evaluatePhysicalAST } from "../src/cas/units/index.js";
+import { parseMathAST } from "../src/cas/ast.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 import { thickWalledCylindersTopic } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/index.js";
 import { shaftOverhungDesignTopic } from "../src/topics/machine_design/shafting/overhung_design/index.js";
+import { AIR_PROPERTIES_RELATIONS } from "../src/topics/hvac/air_properties/relations.js";
+import { AIR_PROPERTIES_VARS_DB } from "../src/topics/hvac/air_properties/schema.js";
+import { getConstantValue } from "../src/core/constants_registry.js";
 
 const spanRelation = SHAFT_RIGIDITY_DEFLECTION_RELATIONS.find(
   relation => relation.id === "eq_shaft_rdef_span"
@@ -509,4 +513,44 @@ test("linear constraint tolerance remains finite under large cancelling terms", 
 
   const consistent = { a: 1e308, b: -1e308, c: 0, _u: {} };
   assert.equal(validateRelationConstraints(consistent, relation, varsDb), true);
+});
+
+
+test("ventilated-psychrometer coefficient matches the independent pressure-sensitive reference", () => {
+  const relation = AIR_PROPERTIES_RELATIONS.find(item => item.id === "eq_carrier_pv");
+  assert.ok(relation);
+  const rhs = relation.baseFormula.slice(relation.baseFormula.indexOf("=") + 1).trim();
+  const evaluate = state => evaluatePhysicalAST(
+    parseMathAST(rhs), state, "P_v", AIR_PROPERTIES_VARS_DB, relation.requiredUnits
+  ).value;
+  const scaleSI = getConstantValue("T_scale", "SI");
+  const scaleUS = getConstantValue("T_scale", "US");
+  assert.ok(Math.abs(1 / scaleSI - 0.000662) < 1e-12,
+    "the SI reciprocal scale must encode the ventilated psychrometer coefficient");
+  assert.ok(Math.abs(scaleUS / scaleSI - 1.8) < 1e-12,
+    "the US scale must be the same physical temperature interval");
+
+  const si = {
+    P_wb: 2.3388, P_t: 101.325, t_db: 30, t_wb: 20, T_scale: scaleSI,
+    _u: { P_wb: "kPa", P_t: "kPa", t_db: "°C", t_wb: "°C", T_scale: "ΔK" }
+  };
+  const us = {
+    P_wb: convertUnitValue(2.3388, "kPa", "psi"),
+    P_t: convertUnitValue(101.325, "kPa", "psi"),
+    t_db: convertUnitValue(30, "°C", "°F"),
+    t_wb: convertUnitValue(20, "°C", "°F"),
+    T_scale: scaleUS,
+    _u: { P_wb: "psi", P_t: "psi", t_db: "°F", t_wb: "°F", T_scale: "Δ°R" }
+  };
+  const expected = 1.6680285;
+  const siVaporPressure = evaluate(si);
+  const usVaporPressure = evaluate(us);
+  assert.ok(Math.abs(siVaporPressure - expected) < 1e-6,
+    "SI psychrometer reading must match the ASCE ventilated coefficient reference");
+  assert.ok(Math.abs(usVaporPressure - siVaporPressure) < 1e-10,
+    "US inputs must produce the same physical vapor pressure through the unit registry");
+
+  const lowerPressure = evaluate({ ...si, P_t: 80 });
+  assert.ok(lowerPressure > siVaporPressure,
+    "at fixed dry-/wet-bulb readings, lower total pressure must increase inferred vapor pressure");
 });
