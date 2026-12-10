@@ -46,6 +46,7 @@ const availableTestFiles = [
   "test/hvac_mixed_air_reference_test.js",
   "test/hvac_dryers_projection_test.js",
   "test/hvac_saturation_properties_test.js",
+  "test/hvac_bypass_adp_test.js",
   "test/sidebar_view_test.js",
   "test/mcq_timer_test.js",
   "test/mcq_launcher_activity_test.js",
