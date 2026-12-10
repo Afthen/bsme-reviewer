@@ -1,8 +1,7 @@
 # Spatial domain semantics and solver boundaries — Phase 2
 
-**Status:** Governing contract for the recursive composition/projection/layout/renderer path. That path is in production for migrated process/schematic views and selected physical adapters; the explicit legacy physical-model path remains for not-yet-migrated consumers. No silent fallback is allowed.
+**Status:** Governing contract for the recursive composition/projection/layout/renderer path used by all 14 current spatial consumers in generated-problem views. The flat `spatial_model.js` path remains only for saved version-2 session compatibility and migration-era comparison tests. See [Spatial Models](spatial-models.md) for the live consumer/runtime inventory.
 
-**Current candidate:** [#292 — Single-merge candidate](https://github.com/Afthen/bsme-reviewer/issues/292)  
 **Historical platform origin:** [#268 — Recursive, domain-neutral spatial diagram platform](https://github.com/Afthen/bsme-reviewer/issues/268)  
 **Phase workstream:** [#273 — Define domain semantics, constraint classes, and solver boundaries](https://github.com/Afthen/bsme-reviewer/issues/273)  
 **Composition contract:** [Spatial Composition](spatial-composition.md)
