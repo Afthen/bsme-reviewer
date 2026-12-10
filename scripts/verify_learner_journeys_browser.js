@@ -633,7 +633,11 @@ async function runCorrectProblemGradingJourney() {
     const oracle = await shaftRigidityOracleFromVisibleGivens(page, target);
     const expected = oracle[target];
     assert.ok(Number.isFinite(expected), `Independent oracle must resolve ${target}`);
-    await answer.fill(String(expected));
+    const requiredUnit = await answer.getAttribute("data-required-unit");
+    assert.ok(requiredUnit, `The answer control must expose the required unit for ${target}`);
+    assert.ok((await answer.getAttribute("placeholder")).includes(requiredUnit),
+      `The answer placeholder must communicate the required unit ${requiredUnit}`);
+    await answer.fill(`${expected} ${requiredUnit}`);
     await answer.press("Enter");
     await page.waitForFunction(() =>
       document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-correct")
