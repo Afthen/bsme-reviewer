@@ -735,9 +735,9 @@ async function runRatioPercentagePartialFeedbackJourney(theme) {
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     const setup = await page.evaluate(async () => {
       const [{ loadAllTopics }, { generateProblem }, { renderProblemView }] = await Promise.all([
-        import("/src/topics/index.js"),
-        import("/src/core/problem_gen.js"),
-        import("/src/ui/problem_view.js")
+        import("../src/topics/index.js"),
+        import("../src/core/problem_gen.js"),
+        import("../src/ui/problem_view.js")
       ]);
       const topics = await loadAllTopics();
       let selected = null;
