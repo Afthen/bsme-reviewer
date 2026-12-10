@@ -7,6 +7,7 @@
 import { parseMathAST } from "../ast.js";
 import { resolveCanonicalKey } from "../algebra.js";
 import { getUnitAtomBag, getUnitKind, isDimEqual } from "./definitions.js";
+import { analyzeTempAST } from "./analysis.js";
 
 const ZERO = Object.freeze({});
 
@@ -116,55 +117,6 @@ function inferNode(node, varsDb, requiredUnits, activeUnits, state) {
   return null;
 }
 
-function inferTemperatureState(node, varsDb, requiredUnits, activeUnits, state) {
-  const none = () => "none";
-  if (!node || node.type === "num") return none();
-  if (node.type === "group") return inferTemperatureState(node.expr, varsDb, requiredUnits, activeUnits, state);
-  if (node.type === "id") {
-    if (["pi", "e"].includes(node.name)) return none();
-    const { key, meta } = canonicalMeta(node.name, varsDb);
-    const unit = unitFor(node.name, key, meta, requiredUnits, activeUnits);
-    if (!unit) return none();
-    const kind = getUnitKind(unit, meta.dimension);
-    return kind === "point" || kind === "delta" ? kind : "none";
-  }
-  if (node.type === "call") {
-    const arg = inferTemperatureState(node.arg, varsDb, requiredUnits, activeUnits, state);
-    if (arg === "point" || arg === "delta") {
-      state.errors.push(`${node.fn} cannot operate on an absolute temperature or temperature interval`);
-    }
-    return "none";
-  }
-  if (node.type !== "binary") return none();
-
-  const left = inferTemperatureState(node.left, varsDb, requiredUnits, activeUnits, state);
-  const right = inferTemperatureState(node.right, varsDb, requiredUnits, activeUnits, state);
-  if (node.op === "+" || node.op === "-") {
-    if (left === "point" && right === "point") {
-      if (node.op === "+") {
-        state.errors.push("Absolute temperatures cannot be added");
-        return "none";
-      }
-      return "delta";
-    }
-    if (left === "point" && right === "delta") return "point";
-    if (left === "delta" && right === "point") {
-      if (node.op === "+") return "point";
-      state.errors.push("A temperature interval cannot subtract an absolute temperature");
-      return "none";
-    }
-    if (left === "delta" && right === "delta") return "delta";
-    return "none";
-  }
-  if (node.op === "*" || node.op === "/" || node.op === "^") {
-    if (left === "point" || right === "point") {
-      state.errors.push("Absolute temperatures cannot be multiplied, divided, or exponentiated");
-    }
-    return "none";
-  }
-  return none();
-}
-
 /**
  * Infer an expression's dimension and compare it with its target variable.
  * activeUnits is normally the runtime state's _u map; requiredUnits overrides it.
@@ -201,13 +153,19 @@ export function auditExpressionDimensions(
       unresolved: Object.freeze([...state.unknown])
     });
   }
-  const temperatureState = { errors: [] };
-  const inferredTemperature = inferTemperatureState(ast, varsDb, requiredUnits, activeUnits, temperatureState);
-  state.errors.push(...temperatureState.errors);
+  const inferredTemperature = analyzeTempAST(ast, token => {
+    const { key, meta } = canonicalMeta(token, varsDb);
+    return unitFor(token, key, meta, requiredUnits, activeUnits);
+  }, varsDb).tempState;
   const temperatureTargetKind = getUnitKind(targetUnit, targetMeta.dimension);
+  const temperatureKindMatches = temperatureTargetKind === "point"
+    ? inferredTemperature === "point" || inferredTemperature === "abs"
+    : temperatureTargetKind === "delta"
+      ? inferredTemperature === "delta"
+      : true;
   if (Object.keys(inferred).length === 1 && inferred.Th === 1 &&
       (temperatureTargetKind === "point" || temperatureTargetKind === "delta") &&
-      inferredTemperature !== temperatureTargetKind) {
+      !temperatureKindMatches) {
     state.errors.push(`Expression temperature kind ${inferredTemperature} does not match target kind ${temperatureTargetKind}`);
   }
   if (state.errors.length) {
