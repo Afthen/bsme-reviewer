@@ -212,13 +212,13 @@ test("one invalid system variant excludes the strict equation from every solver 
   assert.deepEqual(getSolverRelations([admitted]), []);
 });
 
-test("raw strict equations fail closed when solver projection lacks a variable schema", () => {
+test("raw strict equations fail closed when their dimensional audit is unknown", () => {
   const equation = {
     id: "strict-no-schema",
     name: "No schema",
     baseFormula: "timeOut = duration",
     nodes: ["timeOut", "duration"],
-    requiredUnits: { timeOut: "s", duration: "s" },
+    unitContract: { strict: true },
     solverCapable: true
   };
   assert.deepEqual(getSolverRelations([equation]), []);
