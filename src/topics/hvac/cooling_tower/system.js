@@ -57,7 +57,7 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     _u = {
       t_w1: "°F", t_w2: "°F", t_wb1: "°F", R_ct: "Δ°F", A_ct: "Δ°F", eta_ct: "%",
       h_1: "Btu/lb_m", h_2: "Btu/lb_m", W_1: "dimless", W_2: "dimless", v_1: "ft^3/lb_m",
-      m_w: "lb_m/min", c_pw: "Btu/(lb_m*Δ°F)", rho_w: "lb_m/ft^3",
+      m_w: "lb_m/min", c_pw: "Btu/(lb_m*Δ°R)", rho_w: "lb_m/ft^3",
       Q_rej: "Btu/min", m_a: "lb_m/min", LG: "dimless", V_a: "cfm", V_w: "gpm",
       m_evap: "lb_m/min", f_drift: "%", m_drift: "lb_m/min", COC: "dimless",
       m_bd: "lb_m/min", m_mu: "lb_m/min"
@@ -102,7 +102,7 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     _u = {
       t_w1: "°C", t_w2: "°C", t_wb1: "°C", R_ct: "Δ°C", A_ct: "Δ°C", eta_ct: "%",
       h_1: "kJ/kg", h_2: "kJ/kg", W_1: "dimless", W_2: "dimless", v_1: "m^3/kg",
-      m_w: "kg/s", c_pw: "kJ/kg-ΔK", rho_w: "kg/m^3",
+      m_w: "kg/s", c_pw: "kJ/(kg*ΔK)", rho_w: "kg/m^3",
       Q_rej: "kW", m_a: "kg/s", LG: "dimless", V_a: "m^3/s", V_w: "L/s",
       m_evap: "kg/s", f_drift: "%", m_drift: "kg/s", COC: "dimless",
       m_bd: "kg/s", m_mu: "kg/s"
