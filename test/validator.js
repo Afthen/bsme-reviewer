@@ -20,8 +20,9 @@ import { astHasVariable, parseMathAST } from "../src/cas/ast.js";
 import { isolateVariable } from "../src/cas/algebra.js";
 import { getUnitAtomBag, hasPointTempInCompound, evaluatePhysicalAST } from "../src/cas/units/index.js";
 import { solveDAG, pruneSolutionPath } from "../src/core/graph_solver.js";
+import { createValidatorRng, deriveValidatorSeed } from "./validator_rng.js";
 
-export function validateTopic(topic) {
+export function validateTopic(topic, { rootSeed = 20261210, samplesPerSystem = 3 } = {}) {
   const { id, title, varsDb, createSystem } = topic;
   const relations = topic.solverRelations;
   const report = {
@@ -32,7 +33,10 @@ export function validateTopic(topic) {
     testedRelations: relations.length,
     passedRelations: 0,
     testedPairs: 0,
-    passedPairs: 0
+    passedPairs: 0,
+    rootSeed,
+    samplesPerSystem,
+    samples: []
   };
 
   // 1. Duplicate Relation ID Check
@@ -85,27 +89,42 @@ export function validateTopic(topic) {
 
   // 3. Deterministic Dual-System Verification (Tests BOTH SI and US)
   const systemsToTest = ["SI", "US"];
+  if (!Number.isSafeInteger(samplesPerSystem) || samplesPerSystem < 1) {
+    throw new RangeError("samplesPerSystem must be a positive safe integer.");
+  }
 
   for (const sys of systemsToTest) {
+    for (let sampleIndex = 0; sampleIndex < samplesPerSystem; sampleIndex++) {
+    const seed = deriveValidatorSeed(rootSeed, id, sys, sampleIndex);
+    const rng = createValidatorRng(rootSeed, id, sys, sampleIndex);
+    const context = "[" + sys + " sample=" + sampleIndex + " seed=" + seed + "]";
     let S;
     try {
-      S = createSystem({ sys });
+      S = createSystem({ sys, rng });
     } catch (err) {
-      report.errors.push(`createSystem({ sys: "${sys}" }) threw error: ${err.message}`);
+      report.errors.push(context + " createSystem threw error: " + err.message);
       continue;
     }
 
     if (S.sys !== sys) {
-      report.errors.push(`[${sys}] createSystem returned sys "${S.sys ?? "undefined"}" instead of the requested system.`);
+      report.errors.push(context + " createSystem returned sys \"" + (S.sys ?? "undefined") + "\" instead of the requested system.");
     }
+
+    report.samples.push({
+      system: sys,
+      sampleIndex,
+      seed,
+      values: Object.fromEntries(Object.entries(S).filter(([, value]) => Number.isFinite(value)).sort(([a], [b]) => a.localeCompare(b))),
+      units: { ...(S._u || {}) }
+    });
 
     for (const [k, meta] of Object.entries(varsDb)) {
       if (meta.isAbstract) continue;
       if (S[k] === undefined && !k.startsWith("_")) {
-        report.warnings.push(`[${sys}] Variable "${k}" in varsDb was not defined in S.`);
+        report.warnings.push(context + " Variable \"" + k + "\" in varsDb was not defined in S.");
       }
       if (meta.unit && (!S._u || !S._u[k])) {
-        report.warnings.push(`[${sys}] Variable "${k}" has no unit in S._u.`);
+        report.warnings.push(context + " Variable \"" + k + "\" has no unit in S._u.");
       }
     }
 
@@ -128,7 +147,7 @@ export function validateTopic(topic) {
         report.testedPairs++;
         const rhsAst = parseMathAST(isolated.isolatedRhs);
         if (astHasVariable(rhsAst, targetVar)) {
-          report.errors.push(`[${sys}] Self-reference: [${rel.id}] target "${targetVar}" still present in RHS: "${isolated.isolatedRhs}"`);
+          report.errors.push(context + " Self-reference: [" + rel.id + "] target \"" + targetVar + "\" still present in RHS: \"" + isolated.isolatedRhs + "\"");
           relationPassed = false;
           continue;
         }
@@ -136,7 +155,7 @@ export function validateTopic(topic) {
         const expectedVal = S[targetVar];
         if (!Number.isFinite(expectedVal)) {
           report.errors.push(
-            `[${sys}] Invalid ground truth on [${rel.id}] solving "${targetVar}": expected a finite number, received ${String(expectedVal)}.`
+            context + " Invalid ground truth on [" + rel.id + "] solving \"" + targetVar + "\": expected a finite number, received " + String(expectedVal) + "."
           );
           relationPassed = false;
           continue;
@@ -146,7 +165,7 @@ export function validateTopic(topic) {
         const { value: computedVal } = evaluated;
         if (!Number.isFinite(computedVal)) {
           report.errors.push(
-            `[${sys}] Non-finite evaluation on [${rel.id}] solving "${targetVar}": computed ${String(computedVal)}, expected ${expectedVal}; dimensionalAudit=${JSON.stringify(evaluated.dimensionalAudit || null)}.`
+            context + " Non-finite evaluation on [" + rel.id + "] solving \"" + targetVar + "\": computed " + String(computedVal) + ", expected " + expectedVal + "; dimensionalAudit=" + JSON.stringify(evaluated.dimensionalAudit || null) + "."
           );
           relationPassed = false;
           continue;
@@ -156,7 +175,7 @@ export function validateTopic(topic) {
         const relErr = Math.abs(computedVal - expectedVal) / denom;
 
         if (relErr > 0.001) {
-          report.errors.push(`[${sys}] Numerical mismatch on [${rel.id}] solving "${targetVar}": computed ${computedVal}, expected ${expectedVal} (relErr: ${(relErr * 100).toFixed(3)}%)`);
+          report.errors.push(context + " Numerical mismatch on [" + rel.id + "] solving \"" + targetVar + "\": computed " + computedVal + ", expected " + expectedVal + " (relErr: " + (relErr * 100).toFixed(3) + "%)");
           relationPassed = false;
           continue;
         }
@@ -184,11 +203,12 @@ export function validateTopic(topic) {
         const required = pruneSolutionPath(steps, goalVar);
 
         if (required.length === 0) {
-          report.errors.push(`[${sys}] solveDAG failed to solve for target "${goalVar}" via relation [${relForGoal.id}]`);
+          report.errors.push(context + " solveDAG failed to solve for target \"" + goalVar + "\" via relation [" + relForGoal.id + "]");
         }
       } catch (err) {
-        report.errors.push(`[${sys}] solveDAG crashed testing goal "${goalVar}": ${err.message}`);
+        report.errors.push(context + " solveDAG crashed testing goal \"" + goalVar + "\": " + err.message);
       }
+    }
     }
   }
 
