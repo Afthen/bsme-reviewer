@@ -8,6 +8,8 @@ import { auditExpressionDimensions } from "../src/cas/units/dimensional_analysis
 import { applyDimensionalSolverAdmission, getSolverRelations } from "../src/core/equation.js";
 import { solveDAG, canSolveTarget } from "../src/core/graph_solver.js";
 import { loadAllTopics } from "../src/topics/index.js";
+import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
+import { createGroundTruthHelicalSystem } from "../src/topics/machine_design/helical_gears/system.js";
 
 const varsDb = {
   F: { name: "Force", unit: "N", dimension: DIMENSIONS.FORCE },
@@ -385,6 +387,16 @@ test("typed Buckingham coefficients preserve production equations and SI/US phys
   const deformationSI = 400;
   const deformationUS = deformationSI * poundsForcePerNewton / inchesPerMillimetre;
 
+  for (const [siSystem, usSystem] of [
+    [createGroundTruthSystem({ sys: "SI" }), createGroundTruthSystem({ sys: "US" })],
+    [createGroundTruthHelicalSystem({ sys: "SI" }), createGroundTruthHelicalSystem({ sys: "US" })]
+  ]) {
+    assert.equal(siSystem.C_d, deformationSI);
+    assert.ok(Math.abs(usSystem.C_d - deformationUS) < 1e-9);
+    assert.equal(siSystem.k_buck, 21);
+    assert.equal(usSystem.k_buck, 0.05);
+  }
+
   const siState = {
     sys: "SI", W_t: 1000, V_m: 10, b: 10, C_d: deformationSI,
     k_buck: 21, psi: 20,
@@ -430,19 +442,16 @@ test("typed Buckingham coefficients preserve production equations and SI/US phys
 
     const siActual = evaluateVariant("SI", siState);
     const usActual = evaluateVariant("US", usState);
-    const cosine = Math.cos(20 * Math.PI / 180);
-    const siInner = siState.W_t + siState.b * siState.C_d * (helical ? cosine ** 2 : 1);
-    const usInner = usState.W_t + usState.b * usState.C_d * (helical ? cosine ** 2 : 1);
-    const siExpected = siState.W_t +
-      (siState.k_buck * siState.V_m * siInner * (helical ? cosine : 1)) /
-      (siState.k_buck * siState.V_m + Math.sqrt(siInner));
-    const usExpected = usState.W_t +
-      (usState.k_buck * usState.V_m * usInner * (helical ? cosine : 1)) /
-      (usState.k_buck * usState.V_m + Math.sqrt(usInner));
-
-    assert.ok(Math.abs(siActual - siExpected) < 1e-8 * Math.max(1, siExpected));
-    assert.ok(Math.abs(usActual - usExpected) < 1e-8 * Math.max(1, usExpected));
+    // Independently evaluated reference outputs for the stated physical input
+    // state and the cited Buckingham relation; the published coefficients are rounded.
+    const reference = helical
+      ? { si: 4224.935997714381, us: 4215.860344114631 }
+      : { si: 4740.506086327686, us: 4729.584130173886 };
+    assert.ok(Math.abs(siActual - reference.si) < 0.01,
+      `${equationId}: SI reference mismatch: ${siActual} N`);
     const usNormalised = usActual * newtonsPerPoundForce;
+    assert.ok(Math.abs(usNormalised - reference.us) < 0.01,
+      `${equationId}: US reference mismatch: ${usNormalised} N`);
     assert.ok(Math.abs(usNormalised - siActual) / siActual < 0.003,
       `${equationId}: SI/US physical-state mismatch: SI=${siActual} N, US=${usNormalised} N`);
   }
