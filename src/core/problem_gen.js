@@ -21,6 +21,7 @@ import {
 import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dimensions.js";
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
 import { getSolverRelations, validateEquationDerivations } from "./equation.js";
+import { applySolverAdmission } from "./solver_admission.js";
 import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "./physical_constraints.js";
 import { CONSTANTS_DB } from "./constants_registry.js";
 
@@ -806,7 +807,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   const systemOptions = options?.systemOptions ?? {};
   let { title, varsDb, createSystem, createSpatialView } = topic;
   let equations = topic.equations || [];
-  let relations = topic.solverRelations || getSolverRelations(equations);
+  let relations = applySolverAdmission(topic.solverRelations || getSolverRelations(equations), varsDb);
   if (typeof topic.instantiate === "function" &&
       (Array.isArray(topic.countRange) || typeof topic.countRange === "function")) {
     let n;
@@ -829,7 +830,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     varsDb = inst.varsDb;
     equations = inst.equations || equations;
     validateEquationDerivations(equations);
-    relations = inst.solverRelations || getSolverRelations(equations);
+    relations = applySolverAdmission(inst.solverRelations || getSolverRelations(equations), varsDb);
     createSystem = inst.createSystem;
     createSpatialView = inst.createSpatialView || createSpatialView;
   }
