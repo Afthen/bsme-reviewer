@@ -95,7 +95,7 @@ The system's derived `m_out` and `h_out` are checked against the independent rec
 - rejection of invalid gear center distance, physical scale, displaced gear centers, inconsistent outlet enthalpy, missing exposures, and missing process connections;
 - invariance of schematic topology and thermodynamic balances under layout-spacing changes.
 
-The full repository spatial visual verification workflow also passed on the Phase 4 PR and re-captured the existing production problem diagrams on desktop/mobile. Those screenshots verify that the unchanged legacy renderer remains intact; they do not depict the new adapters, which are not yet connected to a renderer.
+**Historical Phase 4 evidence note:** the original visual workflow re-captured the then-existing production diagrams on desktop/mobile; those screenshots verified the legacy renderer at that stage and did not depict the new adapters. Subsequent Phase 5/6 work integrated the recursive adapters into production. Current consumers are listed only in [Spatial Models](spatial-models.md).
 
 ## 5. Explicit migration boundary
 
