@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { renderMcqSummaryView } from "../src/ui/mcq_summary_view.js";
 import {
   startMcqStudyActivity,
   startMcqExamActivity,
@@ -251,4 +252,85 @@ test("launcher does not start an MCQ activity when selected banks contain no que
   assert.equal(startMcqStudyActivity([{ id: "empty", title: "Empty", questions: [] }], 10, () => {}), false);
   assert.equal(startMcqExamActivity([{ id: "empty", title: "Empty", questions: [] }], 10, 60, () => {}), false);
   assert.equal(getMcqStudySnapshot(), null);
+});
+
+
+function allElements(root) {
+  const result = [];
+  const pending = [root];
+  while (pending.length) {
+    const current = pending.shift();
+    result.push(current);
+    pending.push(...current.children);
+  }
+  return result;
+}
+
+test("shared Study MCQ summary reports activity completion and delegates the queue", t => {
+  const { root } = installEnvironment(t);
+  let continued = 0;
+  renderMcqSummaryView(root, {
+    mode: "study",
+    correct: 3,
+    total: 4,
+    percent: 75,
+    answered: 4,
+    unanswered: 0,
+    elapsedTime: "00:42",
+    selectedQuestionCount: 10,
+    missedCount: 1,
+    onRetryMissed: () => {},
+    onBackToSetup: () => {},
+    onNewBatch: () => {},
+    onContinueStudy: () => { continued++; }
+  });
+
+  const elements = allElements(root);
+  const text = elements.map(element => element.textContent).join(" ");
+  assert.match(text, /Activity Complete/);
+  assert.doesNotMatch(text, /Study Session Complete|Next Batch Questions|Retry Missed|New Batch/);
+  assert.ok(elements.some(element => element.textContent === "Continue Study"));
+  assert.ok(elements.some(element => element.textContent === "Skip this activity"));
+  assert.equal(elements.some(element => element.className === "mcq-summary-batch"), false);
+  const continueButton = elements.find(element => element.textContent === "Continue Study");
+  continueButton.click();
+  assert.equal(continued, 1);
+});
+
+test("standalone MCQ Study summary retains batch selection and retry controls", t => {
+  const { root } = installEnvironment(t);
+  const batchCountContext = {
+    mode: "study",
+    sets: [{ id: "set-a", title: "Set A" }],
+    totalAvailable: 10,
+    studyBatchSize: 5,
+    getBatchSteps: max => [5, max],
+    setStudyBatchSize: () => {}
+  };
+  renderMcqSummaryView(root, {
+    mode: "study",
+    correct: 3,
+    total: 4,
+    percent: 75,
+    answered: 4,
+    unanswered: 0,
+    elapsedTime: "00:42",
+    selectedQuestionCount: 5,
+    getSelectedQuestionCount: () => 5,
+    batchCountContext,
+    onBatchCountChange: () => {},
+    missedCount: 1,
+    onRetryMissed: () => {},
+    onBackToSetup: () => {},
+    onNewBatch: () => {}
+  });
+
+  const elements = allElements(root);
+  const text = elements.map(element => element.textContent).join(" ");
+  assert.match(text, /Study Session Complete/);
+  assert.match(text, /Next Batch Questions/);
+  assert.match(text, /Retry Missed \(1\)/);
+  assert.match(text, /New Batch/);
+  assert.match(text, /Back to Setup/);
+  assert.equal(elements.some(element => element.className === "mcq-summary-batch"), true);
 });
