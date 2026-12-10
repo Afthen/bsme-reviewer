@@ -375,7 +375,7 @@ test("Air Properties statement identifies wet-bulb input as a ventilated-psychro
     AIR_PROPERTIES_VARS_DB,
     { noun: "moist-air sample" }
   );
-  assert.match(html, /Idealized Ventilated-Psychrometer Wet-Bulb Reading|Ventilated Psychrometer Wet-Bulb Reading/);
+  assert.match(html, /Ventilated-Psychrometer Wet-Bulb Reading \(2–10 m\/s airflow\)/);
   assert.match(html, /Barometric Pressure|Total Atmospheric Pressure|Atmospheric Pressure/);
   assert.match(html, /Dry-Bulb Temperature|Dry Bulb Temp/);
 });
