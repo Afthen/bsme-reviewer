@@ -327,6 +327,8 @@ test("Lewis form factors use pressure angle and helical formative teeth", async 
   close(lookupLewisFormFactor(20, 20), 0.320, "20° Lewis Y at 20 teeth");
   assert.equal(minimumFullDepthPinionTeeth(convertUnitValue(20, "°", "rad")), 18);
   assert.equal(minimumFullDepthPinionTeeth(convertUnitValue(14.5, "°", "rad")), 32);
+  assert.equal(minimumFullDepthPinionTeeth(Math.PI / 9), 18, "20° represented directly in canonical radians");
+  assert.throws(() => minimumFullDepthPinionTeeth(20), RangeError, "degree values must not be silently reinterpreted as radians");
 
   for (const [id, pressureAngleKey] of [
     ["spur_gears", "phi"],
