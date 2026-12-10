@@ -1,6 +1,8 @@
 /**
- * Independent SI/US ground truth for a linearized flexible coupling element.
- * Stiffness is a hypothetical measured/catalog input, not a universal rating.
+ * Independent synthetic SI/US scenarios for a linearized flexible element.
+ * The 25,000 N-m/rad and 20,000 lbf-in/rad stiffness values are hypothetical,
+ * not unit-equivalent or sourced catalog data; no operating envelope is claimed.
+ * See docs/coupling-model-boundaries.md.
  */
 import { FLEXIBLE_TORSION_VARS_DB } from "./schema.js";
 import { createCouplingBaseState } from "../../common/system_base.js";
