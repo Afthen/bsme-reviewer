@@ -328,3 +328,50 @@ test("loaded topics enforce every mismatch/strict-unknown audit at the solver bo
     assert.ok(!topic.solverRelations.some(relation => relation.id === equation.id));
   }
 });
+
+test("Carrier dew-point logarithm requires a dimensionless typed pressure ratio", () => {
+  const carrierVars = {
+    P_v: { name: "Water vapor pressure", unit: "kPa", dimension: DIMENSIONS.PRESSURE },
+    P_ref: { name: "Reference pressure", unit: "kPa", dimension: DIMENSIONS.PRESSURE },
+    T_const: { name: "Empirical temperature coefficient", unit: "K", dimension: DIMENSIONS.TEMPERATURE },
+    t_dp: { name: "Dew-point temperature", unit: "K", dimension: DIMENSIONS.TEMPERATURE },
+    scalar: { name: "Dimensionless result", unit: "dimless", dimension: DIMENSIONS.DIMENSIONLESS }
+  };
+
+  assert.equal(
+    auditExpressionDimensions("ln(P_v / P_ref)", "scalar", carrierVars).status,
+    "consistent",
+    "the logarithm of a ratio of explicitly typed pressures must be admissible"
+  );
+  assert.equal(
+    auditExpressionDimensions("ln(P_v)", "scalar", carrierVars).status,
+    "mismatch",
+    "a dimensional pressure must not be passed directly to ln"
+  );
+
+  const state = {
+    sys: "SI",
+    P_v: 1.558,
+    P_ref: 100,
+    T_const: 5333.33,
+    _u: { P_v: "kPa", P_ref: "kPa", T_const: "K", t_dp: "K" }
+  };
+  const requiredUnits = {
+    P_v: "kPa",
+    P_ref: "kPa",
+    T_const: "K",
+    t_dp: "K"
+  };
+  const result = evaluatePhysicalAST(
+    parseMathAST("T_const / (14.43509 - ln(P_v / P_ref))"),
+    state,
+    "t_dp",
+    carrierVars,
+    requiredUnits
+  );
+
+  assert.equal(result.dimensionalAudit.status, "consistent");
+  assert.ok(Number.isFinite(result.value));
+  assert.ok(Math.abs(result.value - 286.7876) < 0.01,
+    "the typed Carrier dew-point relation must preserve its independent Kelvin result");
+});
