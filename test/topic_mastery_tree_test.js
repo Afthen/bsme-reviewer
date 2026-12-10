@@ -738,3 +738,98 @@ test("MCQ banks use the same topic mastery presentation and sort by their own ev
       "a pure-MCQ subject displays the same aggregate presentation");
   });
 });
+
+test("mastery tree distinguishes never-assessed, evidence-decayed, and retained formula states", () => {
+  withMockDocument(() => {
+    const stateManifest = [{
+      id: "selection_state_topic",
+      title: "Selection State Topic",
+      subject: "Engineering",
+      categoryPath: ["Learning"]
+    }];
+    const stateTopics = [{
+      id: "selection_state_topic",
+      equations: [
+        { id: "eq_retained_state", name: "Retained evidence" },
+        { id: "eq_decayed_state", name: "Decayed evidence" },
+        { id: "eq_unassessed_state", name: "Never assessed" }
+      ]
+    }];
+    const observations = new Map([
+      ["eq_retained_state", {
+        score: 0.8,
+        selectionMastery: 0.5,
+        hasEvidence: true,
+        hasAttempts: true,
+        attempts: 4
+      }],
+      ["eq_decayed_state", {
+        score: 0.5,
+        selectionMastery: 0,
+        hasEvidence: false,
+        hasAttempts: true,
+        attempts: 7
+      }],
+      ["eq_unassessed_state", {
+        score: 0.5,
+        selectionMastery: 0,
+        hasEvidence: false,
+        hasAttempts: false,
+        attempts: 0
+      }]
+    ]);
+    const lookup = equation => observations.get(equation.id);
+    const tree = buildTopicMasteryTree(stateManifest, stateTopics);
+    const summaries = summarizeTopicMasteryTree(tree, lookup);
+    const summary = summaries.get("topic:selection_state_topic");
+    assert.equal(summary.observed, 1);
+    assert.equal(summary.attempted, 2);
+    assert.equal(summary.decayed, 1);
+    assert.equal(summary.unassessed, 1);
+    assert.equal(summary.score, 0.6, "posterior aggregation remains separate");
+    assert.ok(Math.abs(summary.selectionMastery - (0.5 / 3)) < 1e-12,
+      "selection aggregation includes zero contributions from decayed and never-assessed leaves");
+
+    const host = new MockElement();
+    renderTopicMasteryTree(host, {
+      manifest: stateManifest,
+      topics: stateTopics,
+      selectedTopicIds: [],
+      initialExpandedNodeIds: [
+        "subject:Engineering",
+        "category:Engineering:[\"Learning\"]",
+        "topic:selection_state_topic"
+      ],
+      getMastery: lookup
+    });
+    const subject = findNode(host, "subject", "Engineering");
+    const topic = findNode(host, "topic", "Selection State Topic");
+    assert.equal(percentageFor(subject), "17% · 1/3 · 1 decayed · 1 not assessed");
+    assert.equal(percentageFor(topic), "17% · 1/3 · 1 decayed · 1 not assessed");
+    assert.equal(percentageFor(findNode(host, "formula", "Retained evidence")), "50%");
+    assert.equal(percentageFor(findNode(host, "formula", "Decayed evidence")), "Evidence decayed");
+    assert.equal(percentageFor(findNode(host, "formula", "Never assessed")), "—");
+  });
+});
+
+test("curriculum sibling sorting uses endpoint selection mastery rather than Bayesian posterior", () => {
+  const tree = [{
+    id: "subject:Engineering",
+    label: "Engineering",
+    type: "subject",
+    topicIds: ["posterior_high", "selection_high"],
+    mcqIds: [],
+    children: [
+      { id: "topic:posterior_high", label: "Posterior High", type: "topic", topicIds: ["posterior_high"], mcqIds: [], children: [] },
+      { id: "topic:selection_high", label: "Selection High", type: "topic", topicIds: ["selection_high"], mcqIds: [], children: [] }
+    ]
+  }];
+  const summaries = new Map([
+    ["topic:posterior_high", { score: 0.95, selectionMastery: 0.1, total: 1, observed: 1, attempted: 1, decayed: 0, unassessed: 0, hasEvidence: true }],
+    ["topic:selection_high", { score: 0.6, selectionMastery: 0.9, total: 1, observed: 1, attempted: 1, decayed: 0, unassessed: 0, hasEvidence: true }],
+    ["subject:Engineering", { score: 0.775, selectionMastery: 0.5, total: 2, observed: 2, attempted: 2, decayed: 0, unassessed: 0, hasEvidence: true }]
+  ]);
+  sortTopicMasteryTree(tree, summaries);
+  assert.deepEqual(tree[0].children.map(node => node.label), ["Posterior High", "Selection High"],
+    "the lower selection score sorts first even when its posterior mean is higher");
+});
