@@ -130,6 +130,53 @@ test("absolute and interval temperature arithmetic preserves affine semantics", 
   assert.equal(subtractingPointFromInterval.dimensionalAudit.status, "mismatch");
 });
 
+test("pure and strict empirical evaluators reject mismatches before exposing numeric values", () => {
+  const dimensionalVars = {
+    length: { unit: "m", dimension: DIMENSIONS.LENGTH },
+    duration: { unit: "s", dimension: DIMENSIONS.TIME },
+    distance: { unit: "m", dimension: DIMENSIONS.LENGTH }
+  };
+  const pureState = {
+    sys: "SI",
+    length: 2,
+    duration: 3,
+    _u: { length: "m", duration: "s", distance: "m" }
+  };
+  const pureMismatch = evaluatePhysicalAST(
+    parseMathAST("length + duration"), pureState, "distance", dimensionalVars
+  );
+  assert.ok(Number.isNaN(pureMismatch.value));
+  assert.equal(pureMismatch.dimensionalAudit.status, "mismatch");
+
+  const empiricalVars = {
+    t: { unit: "s", dimension: DIMENSIONS.TIME },
+    L: { unit: "m", dimension: DIMENSIONS.LENGTH }
+  };
+  const empiricalState = { sys: "SI", t: 5, L: 5, _u: { t: "s", L: "m" } };
+  const empiricalMismatch = evaluatePhysicalAST(
+    parseMathAST("t"), empiricalState, "L", empiricalVars, { t: "s", L: "m" }
+  );
+  assert.ok(Number.isNaN(empiricalMismatch.value));
+  assert.equal(empiricalMismatch.dimensionalAudit.status, "mismatch");
+
+  const validState = {
+    sys: "SI",
+    F: 10,
+    m: 2,
+    a: 5,
+    _u: { F: "N", m: "kg", a: "m/s^2" }
+  };
+  const validEmpirical = evaluatePhysicalAST(
+    parseMathAST("m * a"),
+    validState,
+    "F",
+    varsDb,
+    { F: "N", m: "kg", a: "m/s^2" }
+  );
+  assert.equal(validEmpirical.dimensionalAudit.status, "consistent");
+  assert.equal(validEmpirical.value, 10);
+});
+
 test("temperature differences derived from energy and heat-capacity terms use the declared interval frame", () => {
   const thermalVars = {
     Q: { unit: "J", dimension: DIMENSIONS.ENERGY },
