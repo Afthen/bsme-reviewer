@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { parseMathAST } from "../src/cas/ast.js";
+import { convertUnitValue } from "../src/cas/units/index.js";
+import { saturationPressurePa, dewFrostPointFromPressurePa } from "../src/topics/hvac/common/saturation_pressure.js";
 import { evaluatePhysicalAST } from "../src/cas/units/evaluator.js";
 import { auditExpressionDimensions } from "../src/cas/units/dimensional_analysis.js";
 import { applyDimensionalSolverAdmission, getSolverRelations } from "../src/core/equation.js";
@@ -335,51 +337,109 @@ test("loaded topics enforce every mismatch/strict-unknown audit at the solver bo
   }
 });
 
-test("Carrier dew-point logarithm requires a dimensionless typed pressure ratio", () => {
-  const carrierVars = {
+test("psychrometric logarithms accept only dimensionless pressure ratios", () => {
+  const pressureVars = {
     P_v: { name: "Water vapor pressure", unit: "kPa", dimension: DIMENSIONS.PRESSURE },
-    P_ref: { name: "Reference pressure", unit: "kPa", dimension: DIMENSIONS.PRESSURE },
-    T_const: { name: "Empirical temperature coefficient", unit: "ΔK", dimension: DIMENSIONS.TEMPERATURE },
-    t_dp: { name: "Dew-point temperature", unit: "K", dimension: DIMENSIONS.TEMPERATURE },
+    P_sat: { name: "Saturation vapor pressure", unit: "kPa", dimension: DIMENSIONS.PRESSURE },
     scalar: { name: "Dimensionless result", unit: "dimless", dimension: DIMENSIONS.DIMENSIONLESS }
   };
-
   assert.equal(
-    auditExpressionDimensions("ln(P_v / P_ref)", "scalar", carrierVars).status,
+    auditExpressionDimensions("ln(P_v / P_sat)", "scalar", pressureVars).status,
     "consistent",
-    "the logarithm of a ratio of explicitly typed pressures must be admissible"
+    "the logarithm of a ratio of explicitly typed pressures is dimensionless"
   );
   assert.equal(
-    auditExpressionDimensions("ln(P_v)", "scalar", carrierVars).status,
+    auditExpressionDimensions("ln(P_v)", "scalar", pressureVars).status,
     "mismatch",
     "a dimensional pressure must not be passed directly to ln"
   );
+});
 
-  const state = {
-    sys: "SI",
-    P_v: 1.558,
-    P_ref: 100,
-    T_const: 5333.33,
-    _u: { P_v: "kPa", P_ref: "kPa", T_const: "ΔK", t_dp: "K" }
+test("Air Properties uses the shared phase-aware saturation and inverse properties in SI and US", () => {
+  const withRandomSequence = (sys, sequence) => {
+    const originalRandom = Math.random;
+    let index = 0;
+    Math.random = () => sequence[index++] ?? 0.5;
+    try {
+      return createAirPropertiesSystem({ sys });
+    } finally {
+      Math.random = originalRandom;
+    }
   };
-  const requiredUnits = {
-    P_v: "kPa",
-    P_ref: "kPa",
-    T_const: "ΔK",
-    t_dp: "K"
-  };
-  const result = evaluatePhysicalAST(
-    parseMathAST("T_const / (14.43509 - ln(P_v / P_ref))"),
-    state,
-    "t_dp",
-    carrierVars,
-    requiredUnits
-  );
+  const toPa = (state, key) => convertUnitValue(state[key], state._u[key], "Pa");
+  const toK = (state, key) => convertUnitValue(state[key], state._u[key], "K");
+  const cases = [
+    { label: "frost", sequence: [0.999, 0, 0.5, 0.5], phase: "ice", resultLabel: "Frost Point Temperature" },
+    { label: "dew", sequence: [0, 0.5, 0.5, 0.5], phase: "liquid", resultLabel: "Dew Point Temperature" }
+  ];
 
-  assert.equal(result.dimensionalAudit.status, "consistent");
-  assert.ok(Number.isFinite(result.value));
-  assert.ok(Math.abs(result.value - 286.7876) < 0.01,
-    "the typed Carrier dew-point relation must preserve its independent Kelvin result");
+  for (const item of cases) {
+    const si = withRandomSequence("SI", item.sequence);
+    const us = withRandomSequence("US", item.sequence);
+    for (const state of [si, us]) {
+      const dryBulbK = toK(state, "t_db");
+      const wetBulbK = toK(state, "t_wb");
+      const vaporPressurePa = toPa(state, "P_v");
+      const inverse = dewFrostPointFromPressurePa(vaporPressurePa);
+
+      assert.ok(Math.abs(toPa(state, "P_sat") - saturationPressurePa(dryBulbK)) < 1e-6,
+        item.label + " dry-bulb saturation pressure uses the shared ASHRAE property");
+      assert.ok(Math.abs(toPa(state, "P_wb") - saturationPressurePa(wetBulbK)) < 1e-6,
+        item.label + " wet-bulb saturation pressure uses the shared ASHRAE property");
+      assert.equal(inverse.phase, item.phase);
+      assert.ok(Math.abs(toK(state, "t_dp") - inverse.temperatureK) < 1e-7,
+        item.label + " inverse dew/frost point uses the same shared property");
+      assert.equal(state._names.t_dp, item.resultLabel);
+    }
+
+    for (const key of ["P_sat", "P_wb", "P_v"]) {
+      assert.ok(Math.abs(toPa(si, key) - toPa(us, key)) < 1e-6,
+        item.label + " " + key + " retains SI/US physical-state parity");
+    }
+    assert.ok(Math.abs(toK(si, "t_dp") - toK(us, "t_dp")) < 1e-7,
+      item.label + " dew/frost point retains SI/US physical-state parity");
+  }
+});
+
+test("phase-aware saturation and inverse property equations remain visible but outside the algebraic solver", async () => {
+  const topics = await loadAllTopics();
+  const topic = topics.find(item => item.id === "hvac_air_properties");
+  assert.ok(topic, "Air Properties topic must load");
+  const propertyIds = ["eq_psat_db", "eq_pwb_wb", "eq_pv_dp"];
+  for (const relationId of propertyIds) {
+    const equation = topic.equations.find(item => item.id === relationId);
+    assert.ok(equation, "Missing phase-aware property equation " + relationId);
+    assert.equal(equation.solverCapable, false, relationId + " is evaluated by the bounded shared property helper");
+    assert.equal(topic.solverRelations.some(item => item.id === relationId), false,
+      relationId + " must not expose an algebraic approximation as the property evaluator");
+    assert.equal(topic.equationAdmissions?.[relationId]?.solverAdmission?.reason,
+      "equation-explicitly-non-solver-capable");
+  }
+
+  const solverRelationIds = ["eq_carrier_pv", "eq_air_enthalpy", "eq_specific_volume"];
+  for (const sys of ["SI", "US"]) {
+    const state = createAirPropertiesSystem({ sys });
+    for (const relationId of solverRelationIds) {
+      const relation = topic.equations.find(item => item.id === relationId);
+      assert.ok(relation, "Missing psychrometric solver relation " + relationId);
+      const admission = topic.equationAdmissions?.[relationId];
+      assert.equal(admission?.solverAdmission?.admitted, true,
+        relationId + " must remain solver-admissible: " + admission?.solverAdmission?.reason);
+      assert.strictEqual(topic.solverRelations.find(item => item.id === relationId), relation,
+        relationId + " must retain canonical equation identity");
+
+      const target = relation.nodes[0];
+      const rhs = relation.baseFormula.slice(relation.baseFormula.indexOf("=") + 1);
+      const result = evaluatePhysicalAST(
+        parseMathAST(rhs), state, target, topic.varsDb, relation.requiredUnits
+      );
+      assert.equal(result.dimensionalAudit?.status, "consistent",
+        relationId + "/" + sys + ": " + JSON.stringify(result.dimensionalAudit));
+      assert.ok(Number.isFinite(result.value));
+      assert.ok(Math.abs(result.value - state[target]) < 1e-7 * Math.max(1, Math.abs(state[target])),
+        relationId + "/" + sys + " must reproduce the generated state");
+    }
+  }
 });
 
 test("psychrometric empirical relations remain admitted and evaluate with typed coefficients", async () => {
