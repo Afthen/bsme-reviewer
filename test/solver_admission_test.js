@@ -394,7 +394,8 @@ test("Air Properties uses phase-aware saturation and inverse properties in its p
     const historical = topic.equations.find(item => item.id === historicalId);
     assert.ok(historical, "Historical Liley reference must remain visible: " + historicalId);
     assert.equal(historical.classification, "historical");
-    assert.equal(historical.solverCapable, false);
+    assert.equal(historical.baseFormula, undefined);
+    assert.equal(historical.nodes, undefined);
     assert.match(historical.name, /Historical Liley/);
     assert.equal(topic.solverRelations.some(item => item.id === historicalId), false,
       historicalId + " must not enter the production solver graph");
