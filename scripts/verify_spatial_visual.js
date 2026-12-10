@@ -300,7 +300,17 @@ try{
       // Wait for the CSS width/flex transition to settle before measuring SVGs.
       await page.waitForTimeout(250);
       try {
-        await page.waitForSelector("#view-problem.active #p-spatial-diagram .spatial-figure, #view-problem.active #p-spatial-diagram .spatial-svg-figure",{state:"visible",timeout:60000});
+        await page.waitForFunction(() => {
+        const view = document.getElementById("view-problem");
+        const slot = document.getElementById("p-spatial-diagram");
+        const figure = slot?.querySelector(".spatial-figure, .spatial-svg-figure");
+        if (!view?.classList.contains("active") || !figure) return false;
+        const rect = figure.getBoundingClientRect();
+        const style = getComputedStyle(figure);
+        return rect.width > 0 && rect.height > 0 &&
+          style.display !== "none" && style.visibility !== "hidden" &&
+          Number(style.opacity) > 0;
+      }, null, { timeout: 60000 });
       } catch (error) {
         const state=await page.evaluate(()=>({
           selectedTopics:localStorage.getItem("bsme.selectedTopicIds"),
@@ -324,7 +334,8 @@ try{
       }
       await page.evaluate(()=>document.fonts?.ready);
       const report=await page.evaluate(viewKind=>{
-        const figure=document.querySelector("#view-problem.active #p-spatial-diagram .spatial-figure, #view-problem.active #p-spatial-diagram .spatial-svg-figure"),svg=figure?.querySelector("svg");
+        const view=document.getElementById("view-problem"),figure=document.getElementById("p-spatial-diagram")?.querySelector(".spatial-figure, .spatial-svg-figure"),svg=figure?.querySelector("svg");
+        if(!view?.classList.contains("active")||!figure)throw new Error("Active problem view must contain a rendered spatial figure.");
         const projection=figure?.dataset.spatialProjection;
         const model=figure?.dataset.spatialModel;
         const isProjection=viewKind==="projection-layout";
