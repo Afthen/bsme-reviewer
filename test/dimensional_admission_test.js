@@ -116,8 +116,9 @@ test("absolute and delta temperature arithmetic retains affine semantics", () =>
   assert.equal(auditExpressionDimensions("T1 - T2", "dT", varsDb).status, "consistent");
   assert.equal(auditExpressionDimensions("T1 + dT", "T3", varsDb).status, "consistent");
   assert.equal(auditExpressionDimensions("dT + T1", "T3", varsDb).status, "consistent");
-  assert.equal(auditExpressionDimensions("T1 + T2", "T3", varsDb).status, "mismatch");
-  assert.equal(auditExpressionDimensions("dT - T1", "T3", varsDb).status, "mismatch");
+  assert.equal(auditExpressionDimensions("T1 - T2", "T3", varsDb).status, "mismatch");
+  assert.equal(auditExpressionDimensions("T1 + T2", "dT", varsDb).status, "mismatch");
+  assert.equal(auditExpressionDimensions("T1 + dT", "dT", varsDb).status, "mismatch");
 
   const difference = evaluatePhysicalAST(
     parseMathAST("T1 - T2"),
