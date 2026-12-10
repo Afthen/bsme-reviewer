@@ -111,9 +111,10 @@ function auditStrictSurface(formula, units, varsDb, surface, audit) {
 export function applyDimensionalSolverAdmission(equation, varsDb = {}) {
   if (!equation || typeof equation !== "object" || !Array.isArray(equation.nodes)) return equation;
   const dimensionalAudit = auditEquationEntity(equation, varsDb);
-  if (!isStrictDimensionalEquation(equation)) {
-    return Object.freeze({ ...equation, dimensionalAudit });
-  }
+  if (!isStrictDimensionalEquation(equation)) return equation;
+  // Topic loading records the canonical decision once. Reuse it downstream so
+  // graph projections preserve equation identity and excluded nodes stay excluded.
+  if (equation.solverAdmission?.strict === true && equation.dimensionalAudit) return equation;
 
   const failures = [];
   const audits = [];
