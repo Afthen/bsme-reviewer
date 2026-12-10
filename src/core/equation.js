@@ -6,7 +6,7 @@
  * remain available to taxonomy, derivations, and reference resolution.
  */
 import { defineRelation } from "./relation_builder.js";
-import { auditEquationEntity } from "../cas/units/dimensional_analysis.js";
+import { applySolverAdmission } from "./solver_admission.js";
 
 export function defineEquation(spec = {}, options = {}) {
   const { id, name, canonicalTex } = spec;
@@ -45,100 +45,21 @@ export function defineEquation(spec = {}, options = {}) {
   });
 }
 
-/**
- * Attach the authoritative dimensional audit and fail closed for strict
- * solver contracts whose base equation or any system variant is not auditable.
- * Equations remain in the canonical inventory; only their solver projection is
- * excluded, with a machine-readable reason.
- */
-export function applyDimensionalSolverAdmission(equation, varsDb = {}) {
-  const dimensionalAudit = auditEquationEntity(equation, varsDb);
-  const variants = Object.entries(equation.variants || {});
-  const hasStrictContract = equation.requiredUnits != null ||
-    equation.unitContract?.strict === true ||
-    variants.some(([, variant]) =>
-      variant.requiredUnits != null || variant.unitContract?.strict === true
-    );
-
-  if (!hasStrictContract) {
-    return Object.freeze({ ...equation, dimensionalAudit });
-  }
-
-  const failures = [];
-  const baseUnitMap = equation.requiredUnits ??
-    (equation.unitContract?.strict ? equation.unitContract.units : null);
-  if (baseUnitMap && Object.keys(baseUnitMap).length === 0) {
-    failures.push({ scope: "base", status: "unknown", reason: "Strict unit contract is empty." });
-  } else if (equation.unitContract?.strict && !baseUnitMap) {
-    failures.push({ scope: "base", status: "unknown", reason: "Strict unit contract has no unit map." });
-  }
-  if (dimensionalAudit.base.status !== "consistent") {
-    failures.push({
-      scope: "base",
-      status: dimensionalAudit.base.status,
-      reason: dimensionalAudit.base.reason ||
-        dimensionalAudit.base.errors?.join("; ") ||
-        dimensionalAudit.base.unresolved?.join(", ") ||
-        "Base equation dimensional audit did not pass."
-    });
-  }
-
-  for (const [system, variant] of variants) {
-    const unitMap = variant.requiredUnits ??
-      (variant.unitContract?.strict ? variant.unitContract.units : null);
-    if (unitMap && Object.keys(unitMap).length === 0) {
-      failures.push({ scope: system, status: "unknown", reason: "Strict variant unit contract is empty." });
-    } else if (variant.unitContract?.strict && !unitMap) {
-      failures.push({ scope: system, status: "unknown", reason: "Strict variant unit contract has no unit map." });
-    }
-    const audit = dimensionalAudit.variants[system];
-    if (!audit || audit.status !== "consistent") {
-      failures.push({
-        scope: system,
-        status: audit?.status || "unknown",
-        reason: audit?.reason || audit?.errors?.join("; ") ||
-          audit?.unresolved?.join(", ") ||
-          "System variant dimensional audit did not pass."
-      });
-    }
-  }
-
-  const excluded = failures.length > 0;
-  return Object.freeze({
-    ...equation,
-    dimensionalAudit,
-    ...(equation.requiredUnits && !equation.unitContract
-      ? { unitContract: Object.freeze({ strict: true, units: equation.requiredUnits }) }
-      : {}),
-    solverCapable: equation.solverCapable !== false && !excluded,
-    ...(excluded ? {
-      solverExclusion: Object.freeze({
-        code: "STRICT_DIMENSIONAL_AUDIT_FAILED",
-        message: "Strict dimensional contract is not fully consistent across the base equation and system variants.",
-        failures: Object.freeze(failures.map(failure => Object.freeze(failure)))
-      })
-    } : {})
-  });
-}
-
 export function isSolverEquation(equation) {
   return Boolean(equation && equation.solverCapable !== false &&
     typeof equation.baseFormula === "string" && Array.isArray(equation.nodes));
 }
 
 export function getSolverRelations(equations = [], varsDb = null) {
+  const candidates = varsDb ? applySolverAdmission(equations, varsDb) : equations;
   const relations = [];
-  for (const equation of Array.isArray(equations) ? equations : []) {
-    if (Array.isArray(equation)) {
-      relations.push(...getSolverRelations(equation, varsDb));
-      continue;
+  const visit = items => {
+    for (const equation of Array.isArray(items) ? items : []) {
+      if (Array.isArray(equation)) visit(equation);
+      else if (isSolverEquation(equation)) relations.push(equation);
     }
-    if (!equation) continue;
-    const admitted = varsDb
-      ? applyDimensionalSolverAdmission(equation, varsDb)
-      : equation;
-    if (isSolverEquation(admitted)) relations.push(admitted);
-  }
+  };
+  visit(candidates);
   return Object.freeze(relations);
 }
 
