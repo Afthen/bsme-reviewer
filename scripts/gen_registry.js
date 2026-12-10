@@ -212,7 +212,7 @@ export async function loadTopic(id) {
     : applyDimensionalSolverAdmission(equation, varsDb);
   const admittedEquations = equations.map(admit);
   validateEquationDerivations(admittedEquations);
-  const solverRelations = getSolverRelations(admittedEquations);
+  const solverRelations = getSolverRelations(admittedEquations, varsDb);
   const solverExclusions = Object.freeze(admittedEquations.flat(Infinity).filter(equation =>
     equation?.solverExclusion
   ));
