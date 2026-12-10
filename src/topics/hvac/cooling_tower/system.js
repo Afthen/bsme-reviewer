@@ -7,6 +7,23 @@ import { TOWER_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "../../../cas/units/index.js";
 import { sampleSystemMode } from "../../../core/unit_sampler.js";
 
+const COC_CANDIDATES = Object.freeze([3.0, 4.0, 5.0]);
+
+function sampleFeasibleCOC(m_evap, m_drift) {
+  if (!Number.isFinite(m_evap) || m_evap <= 0 ||
+      !Number.isFinite(m_drift) || m_drift < 0) {
+    throw new RangeError("Cooling-tower evaporation and drift must define a finite nonnegative loss state.");
+  }
+  const maximumCOC = m_drift > 0 ? 1 + m_evap / m_drift : Infinity;
+  const feasible = COC_CANDIDATES.filter(coc => coc <= maximumCOC);
+  if (feasible.length === 0) {
+    throw new RangeError(
+      `No feasible cooling-tower COC for evaporation ${m_evap} and drift ${m_drift}; blowdown would be negative.`
+    );
+  }
+  return feasible[Math.floor(Math.random() * feasible.length)];
+}
+
 export function createCoolingTowerSystem({ sys = null } = {}) {
   const mode = sampleSystemMode(sys);
   const isUS = mode === "US";
@@ -43,8 +60,8 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     m_evap = m_a * (W_2 - W_1);                   // lb/min
     f_drift = 0.2;                                // %
     m_drift = (f_drift / 100) * m_w;              // lb/min
-    COC = [3.0, 4.0, 5.0][Math.floor(Math.random() * 3)];
-    m_bd = m_evap / (COC - 1);                    // lb/min
+    COC = sampleFeasibleCOC(m_evap, m_drift);
+    m_bd = m_evap / (COC - 1) - m_drift;          // lb/min; drift carries dissolved solids too
     m_mu = m_evap + m_bd + m_drift;               // lb/min
 
     _u = {
@@ -82,8 +99,8 @@ export function createCoolingTowerSystem({ sys = null } = {}) {
     m_evap = m_a * (W_2 - W_1);      // kg/s
     f_drift = 0.2;                   // %
     m_drift = (f_drift / 100) * m_w; // kg/s
-    COC = [3.0, 4.0, 5.0][Math.floor(Math.random() * 3)];
-    m_bd = m_evap / (COC - 1);       // kg/s
+    COC = sampleFeasibleCOC(m_evap, m_drift);
+    m_bd = m_evap / (COC - 1) - m_drift; // kg/s; drift carries dissolved solids too
     m_mu = m_evap + m_bd + m_drift;  // kg/s
 
     _u = {
