@@ -99,7 +99,7 @@ export function renderMcqSummaryView(stage, context) {
     actions.appendChild(retry);
   }
 
-  if (typeof onContinueStudy === "function") {
+  if (isSharedStudy) {
     const next = document.createElement("button");
     next.type = "button";
     next.className = "btn-generate-next";
@@ -111,7 +111,7 @@ export function renderMcqSummaryView(stage, context) {
   const back = document.createElement("button");
   back.type = "button";
   back.className = "btn";
-  back.textContent = typeof onContinueStudy === "function" ? "Skip this activity" : "Back to Setup";
+  back.textContent = isSharedStudy ? "Skip this activity" : "Back to Setup";
   back.addEventListener("click", onBackToSetup);
 
   const fresh = document.createElement("button");
@@ -120,7 +120,7 @@ export function renderMcqSummaryView(stage, context) {
   fresh.textContent = "New Batch";
   fresh.addEventListener("click", onNewBatch);
   actions.appendChild(back);
-  if (typeof onContinueStudy !== "function") actions.appendChild(fresh);
+  if (!isSharedStudy) actions.appendChild(fresh);
   card.appendChild(actions);
   stage.appendChild(card);
 
