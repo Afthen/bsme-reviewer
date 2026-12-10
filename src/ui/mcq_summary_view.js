@@ -50,10 +50,10 @@ export function renderMcqSummaryView(stage, context) {
   title.className = "mcq-summary-title";
   title.id = "mcq-summary-title";
   card.setAttribute("aria-labelledby", title.id);
-  const isSharedStudy = mode === "study" && typeof onContinueStudy === "function";
-  title.textContent = mode === "study"
-    ? (isSharedStudy ? "Activity Complete" : "Study Session Complete")
-    : "Exam Complete";
+  const isSharedStudy = typeof onContinueStudy === "function";
+  title.textContent = isSharedStudy
+    ? "Activity Complete"
+    : (mode === "study" ? "Study Session Complete" : "Exam Complete");
   const score = document.createElement("div");
   score.className = "mcq-exam-score";
   score.textContent = `Score: ${correct} / ${total} (${percent}%)`;
