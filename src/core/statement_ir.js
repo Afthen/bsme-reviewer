@@ -504,6 +504,16 @@ export function validateStatementIR(ir) {
   if (JSON.stringify(selectedFacts) !== JSON.stringify(selectedIndexIds)) {
     errors.push("selected-relation-index-mismatch");
   }
+  const availableOperandVariables = new Set(
+    ir.facts.filter(fact => fact.kind === "given" && fact.visibility).map(fact => fact.payload.variable)
+  );
+  for (const id of selectedIndexIds) {
+    const relationFact = byId.get(id);
+    if (!relationFact || relationFact.kind !== "selectedRelation") continue;
+    const missing = relationFact.payload.operands.filter(variable => !availableOperandVariables.has(variable));
+    if (missing.length) errors.push("selected-relation-dependency-unavailable:" + id);
+    availableOperandVariables.add(relationFact.payload.target);
+  }
 
   for (const collection of (Array.isArray(ir.collections) ? ir.collections : [])) {
     const fact = byId.get(collection.factId);
