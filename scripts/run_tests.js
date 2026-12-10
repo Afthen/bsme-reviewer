@@ -82,6 +82,7 @@ const availableTestFiles = [
   "test/xmb_model_test.js",
   "test/unit_forms_test.js",
   "test/unit_conversion_view_test.js",
+  "test/strict_answer_frame_test.js",
   "test/unit_conversion_activity_test.js",
   "test/theme_contrast_test.js",
   "test/theme_controller_test.js",
