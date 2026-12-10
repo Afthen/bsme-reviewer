@@ -39,12 +39,15 @@ test("existing SI and US thin-wall examples satisfy the conservative educational
 
 test("membrane stress solver steps carry and enforce the thin-wall applicability guard", () => {
   const cases = [
-    { topic: thinWalledCylindersTopic, relationId: "eq_pv_cyl_sigma_h", target: "sigma_h" },
-    { topic: thinWalledSpheresTopic, relationId: "eq_pv_sph_sigma", target: "sigma_s" }
+    { topic: thinWalledCylindersTopic, relationIds: ["eq_pv_cyl_sigma_h", "eq_pv_cyl_sigma_L", "eq_pv_cyl_stress_ratio", "eq_pv_cyl_tau_max_in", "eq_pv_cyl_tau_max", "eq_pv_cyl_delta_D", "eq_pv_cyl_delta_L"], target: "sigma_h" },
+    { topic: thinWalledSpheresTopic, relationIds: ["eq_pv_sph_sigma", "eq_pv_sph_tau_max", "eq_pv_sph_delta_D"], target: "sigma_s" }
   ];
   for (const item of cases) {
-    const relation = item.topic.equations.find(candidate => candidate.id === item.relationId);
-    assert.ok(relation?.constraints?.some(constraint => constraint.rightFactor === 0.1), item.topic.id + " relation guard");
+    for (const relationId of item.relationIds) {
+      const guarded = item.topic.equations.find(candidate => candidate.id === relationId);
+      assert.ok(guarded?.constraints?.some(constraint => constraint.rightFactor === 0.1), item.topic.id + " relation guard " + relationId);
+    }
+    const relation = item.topic.equations.find(candidate => candidate.id === item.relationIds[0]);
     const system = item.topic.createSystem({ sys: "SI" });
     const steps = solveDAG(["p_i", "r_i", "t"], system, item.topic.equations, item.topic.varsDb);
     const step = steps.find(candidate => candidate.targetVar === item.target);
