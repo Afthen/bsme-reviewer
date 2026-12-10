@@ -7,14 +7,13 @@ import { makeDraw } from "../../../core/unit_sampler.js";
 import { convertUnitValue } from "../../../cas/units/index.js";
 import { projectTopicSystem } from "../../../core/topic_system_projection.js";
 import { getConstantValue } from "../../../core/constants_registry.js";
+import { saturationPressurePa, dewFrostPointFromPressurePa } from "../common/saturation_pressure.js";
 
 export function createAirPropertiesSystem({ sys = "SI" } = {}) {
   const draw = makeDraw(AIR_PROPERTIES_VARS_DB);
   const t_db = draw("t_db");
   const t_wb = draw("t_wb", { hi: Math.min(AIR_PROPERTIES_VARS_DB.t_wb.typical[1], t_db - 3) });
   const P_t = 101.325;
-  const P_ref = getConstantValue("P_ref");
-  const T_const = getConstantValue("T_const");
   const T_scale = getConstantValue("T_scale");
   const c_pa = getConstantValue("c_pa");
   const c_pv = getConstantValue("c_pv");
@@ -24,11 +23,11 @@ export function createAirPropertiesSystem({ sys = "SI" } = {}) {
   const t_db_K = convertUnitValue(t_db, "°C", "K");
   const t_wb_K = convertUnitValue(t_wb, "°C", "K");
 
-  const P_sat = P_ref * Math.exp(14.43509 - T_const / t_db_K);
-  const P_wb = P_ref * Math.exp(14.43509 - T_const / t_wb_K);
+  const P_sat = convertUnitValue(saturationPressurePa(t_db_K), "Pa", "kPa");
+  const P_wb = convertUnitValue(saturationPressurePa(t_wb_K), "Pa", "kPa");
   const P_v = P_wb - (P_t * (t_db - t_wb)) / T_scale;
-  const t_dp_K = T_const / (14.43509 - Math.log(P_v / P_ref));
-  const t_dp = convertUnitValue(t_dp_K, "K", "°C");
+  const dewFrostPoint = dewFrostPointFromPressurePa(convertUnitValue(P_v, "kPa", "Pa"));
+  const t_dp = convertUnitValue(dewFrostPoint.temperatureK, "K", "°C");
 
   const W = (0.622 * P_v) / (P_t - P_v);
   const RH = P_v / P_sat;
@@ -40,16 +39,27 @@ export function createAirPropertiesSystem({ sys = "SI" } = {}) {
   const Q_t = Q_s + Q_l;
   const SHR = Q_s / Q_t;
 
-  return projectTopicSystem(AIR_PROPERTIES_VARS_DB, {
+  const projected = projectTopicSystem(AIR_PROPERTIES_VARS_DB, {
     P_v, P_sat, P_wb, P_t, P_a, t_db, t_wb, t_dp, W, RH, h, v, SHR, Q_s, Q_l, Q_t,
-    P_ref, T_const, T_scale, c_pa, c_pv, h_fg, R_da, T_ref
+    T_scale, c_pa, c_pv, h_fg, R_da, T_ref
   }, sys, {
     P_v: "psi", P_sat: "psi", P_wb: "psi", P_t: "psi", P_a: "psi",
     t_db: "°F", t_wb: "°F", t_dp: "°F",
     h: "Btu/lb_m", v: "ft^3/lb_m",
-    P_ref: "psi", T_const: "Δ°R", T_scale: "Δ°R",
+    T_scale: "Δ°R",
     c_pa: "Btu/(lb_m*Δ°R)", c_pv: "Btu/(lb_m*Δ°R)",
     h_fg: "Btu/lb_m", R_da: "Btu/(lb_m*Δ°R)", T_ref: "°F",
     Q_s: "Btu/s", Q_l: "Btu/s", Q_t: "Btu/s"
   });
+  return {
+    ...projected,
+    _names: {
+      ...projected._names,
+      t_dp: dewFrostPoint.phase === "ice"
+        ? "Frost Point Temperature"
+        : dewFrostPoint.phase === "boundary"
+          ? "Dew/Frost Point Temperature"
+          : "Dew Point Temperature"
+    }
+  };
 }
