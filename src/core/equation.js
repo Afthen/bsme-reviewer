@@ -110,59 +110,67 @@ function auditStrictSurface(formula, units, varsDb, surface, audit) {
  */
 export function applyDimensionalSolverAdmission(equation, varsDb = {}) {
   if (!equation || typeof equation !== "object" || !Array.isArray(equation.nodes)) return equation;
-  const dimensionalAudit = auditEquationEntity(equation, varsDb);
-  if (!isStrictDimensionalEquation(equation)) return equation;
-  // Topic loading records the canonical decision once. Reuse it downstream so
-  // graph projections preserve equation identity and excluded nodes stay excluded.
-  if (equation.solverAdmission?.strict === true && equation.dimensionalAudit) return equation;
 
-  const failures = [];
-  const audits = [];
+  const dimensionalAudit = auditEquationEntity(equation, varsDb);
+  const strict = isStrictDimensionalEquation(equation);
   const baseIsStrict = equation.requiredUnits != null || equation.unitContract?.strict === true;
+  const audits = [];
   if (baseIsStrict) {
-    const baseAudit = auditStrictSurface(
+    audits.push(auditStrictSurface(
       equation.baseFormula,
       strictUnitsFor(equation),
       varsDb,
       "base",
       dimensionalAudit.base
-    );
-    audits.push(baseAudit);
-    if (baseAudit.status !== "consistent") failures.push(baseAudit);
+    ));
+  } else {
+    audits.push(Object.freeze({ ...dimensionalAudit.base, surface: "base" }));
   }
 
   for (const [system, variant] of Object.entries(equation.variants || {})) {
     const variantIsStrict = variant?.requiredUnits != null ||
       variant?.unitContract?.strict === true || baseIsStrict;
-    if (!variantIsStrict) continue;
-    const variantAudit = auditStrictSurface(
-      variant.baseFormula || variant.formula,
-      strictUnitsFor(equation, variant),
-      varsDb,
-      system,
-      dimensionalAudit.variants[system] || { status: "unknown", reason: "Variant audit is missing." }
-    );
-    audits.push(variantAudit);
-    if (variantAudit.status !== "consistent") failures.push(variantAudit);
+    const variantAudit = dimensionalAudit.variants[system] ||
+      { status: "unknown", reason: "Variant audit is missing." };
+    audits.push(variantIsStrict
+      ? auditStrictSurface(
+          variant.baseFormula || variant.formula,
+          strictUnitsFor(equation, variant),
+          varsDb,
+          system,
+          variantAudit
+        )
+      : Object.freeze({ ...variantAudit, surface: system }));
   }
 
-  const admitted = failures.length === 0 && audits.length > 0;
-  const reason = admitted ? null : failures.length
-    ? failures.map(failure => `${failure.surface}: ${failure.reason || failure.status}`).join("; ")
-    : "Strict contract has no auditable formula surface.";
+  // A known mismatch is never solver-admissible, even without an explicit
+  // requiredUnits map. Unknown audits remain compatible only for legacy,
+  // non-strict equations; strict contracts fail closed on every unknown.
+  const failures = audits.filter(audit =>
+    audit.status === "mismatch" || (strict && audit.status !== "consistent")
+  );
+  const admitted = equation.solverCapable !== false && failures.length === 0;
+  const reason = admitted
+    ? audits.some(audit => audit.status === "unknown")
+      ? "non-strict-dimensional-audit-unknown"
+      : null
+    : failures.map(failure =>
+        `${failure.surface}: ${failure.reason || failure.status}`
+      ).join("; ");
+
   return Object.freeze({
     ...equation,
     dimensionalAudit,
-    solverCapable: equation.solverCapable !== false && admitted,
+    solverCapable: admitted,
     solverAdmission: Object.freeze({
       admitted,
-      strict: true,
+      strict,
       reason,
       audits: Object.freeze(audits)
     }),
     ...(!admitted ? {
       solverExclusion: Object.freeze({
-        code: "STRICT_DIMENSIONAL_AUDIT_FAILED",
+        code: strict ? "STRICT_DIMENSIONAL_AUDIT_FAILED" : "DIMENSIONAL_MISMATCH",
         message: reason,
         failures: Object.freeze(failures)
       })
@@ -172,6 +180,7 @@ export function applyDimensionalSolverAdmission(equation, varsDb = {}) {
 
 export function isSolverEquation(equation) {
   return Boolean(equation && equation.solverCapable !== false &&
+    equation.solverAdmission?.admitted !== false &&
     typeof equation.baseFormula === "string" && Array.isArray(equation.nodes));
 }
 
