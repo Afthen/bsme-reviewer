@@ -25,7 +25,7 @@ test("same root seed reproduces every recorded SI and US validator sample withou
   assert.deepEqual(first.samples, second.samples);
   assert.equal(first.samples.length, 4);
   assert.deepEqual(first.samples.map(sample => sample.system), ["SI", "SI", "US", "US"]);
-  assert.ok(first.samples.every(sample => Number.isSafeInteger(sample.seed) && Object.keys(sample.values).length > 0));
+  assert.ok(first.samples.every(sample => Number.isSafeInteger(sample.seed) && Object.keys(sample.state).length > 0));
 });
 
 test("different root seeds produce different stochastic system samples", () => {
