@@ -375,22 +375,29 @@ test("sparse declared collections preserve empty cells without inventing values"
   assert.equal(validateStatementComposition(ir, composeStatementIR(ir, () => 0).selected).valid, true);
 });
 
-test("freezing the IR does not freeze nested source metadata", () => {
-  const dimension = { family: "length", exponents: { L: 1 } };
-  const varsDb = { x: { name: "Length", symbol: "L", unit: "m", dimension } };
+test("freezing the IR does not freeze nested source metadata for givens or goals", () => {
+  const givenDimension = { family: "length", exponents: { L: 1 } };
+  const goalDimension = { family: "time", exponents: { T: 1 } };
+  const varsDb = {
+    x: { name: "Length", symbol: "L", unit: "m", dimension: givenDimension },
+    t: { name: "Time", symbol: "t", unit: "s", dimension: goalDimension }
+  };
   const ir = buildStatementIR({
     givens: ["x"],
-    visibleGoals: [],
-    system: { x: 2, _u: { x: "m" } },
+    visibleGoals: ["t"],
+    system: { x: 2, t: 5, _u: { x: "m", t: "s" } },
     varsDb
   });
-  const snapshotDimension = ir.facts.find(fact => fact.kind === "given").payload.dimension;
-  assert.notStrictEqual(snapshotDimension, dimension);
-  assert.notStrictEqual(snapshotDimension.exponents, dimension.exponents);
-  assert.ok(Object.isFrozen(snapshotDimension));
-  assert.ok(Object.isFrozen(snapshotDimension.exponents));
-  assert.equal(Object.isFrozen(dimension), false);
-  assert.equal(Object.isFrozen(dimension.exponents), false);
+  const givenSnapshot = ir.facts.find(fact => fact.kind === "given").payload.dimension;
+  const goalSnapshot = ir.facts.find(fact => fact.kind === "goal").payload.dimension;
+  for (const [snapshot, source] of [[givenSnapshot, givenDimension], [goalSnapshot, goalDimension]]) {
+    assert.notStrictEqual(snapshot, source);
+    assert.notStrictEqual(snapshot.exponents, source.exponents);
+    assert.ok(Object.isFrozen(snapshot));
+    assert.ok(Object.isFrozen(snapshot.exponents));
+    assert.equal(Object.isFrozen(source), false);
+    assert.equal(Object.isFrozen(source.exponents), false);
+  }
 });
 
 test("selected-path relations require operands from givens or earlier visible steps", () => {
