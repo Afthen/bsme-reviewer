@@ -121,33 +121,21 @@ function inferNode(node, varsDb, unitOverrides, state) {
       const rightKind = right.temperatureKind || "linear";
       let temperatureKind = "linear";
       if (node.op === "+") {
-        if (leftKind === "point" && rightKind === "point") {
-          // Absolute-temperature arithmetic is evaluated in the coherent
-          // absolute scale (K); preserve a point result so affine averages
-          // such as (T1 + T2) / 2 remain valid.
+        if (leftKind === "point" || rightKind === "point") {
           temperatureKind = "point";
-        } else if ((leftKind === "point" && rightKind === "delta") ||
-            (leftKind === "delta" && rightKind === "point")) {
-          temperatureKind = "point";
-        } else if (leftKind === "delta" && rightKind === "delta") {
+        } else if (leftKind === "delta" || rightKind === "delta") {
           temperatureKind = "delta";
-        } else if (leftKind !== "linear" || rightKind !== "linear") {
-          state.errors.push("Cannot add affine temperature to an unclassified temperature expression");
-          return null;
         }
       } else {
         if (leftKind === "point" && rightKind === "point") {
           temperatureKind = "delta";
-        } else if (leftKind === "point" && rightKind === "delta") {
+        } else if (leftKind === "point") {
           temperatureKind = "point";
-        } else if (leftKind === "delta" && rightKind === "delta") {
-          temperatureKind = "delta";
-        } else if (leftKind === "delta" && rightKind === "point") {
+        } else if (rightKind === "point") {
           state.errors.push("Cannot subtract an absolute temperature from a temperature interval");
           return null;
-        } else if (leftKind !== "linear" || rightKind !== "linear") {
-          state.errors.push("Cannot subtract affine and unclassified temperature expressions");
-          return null;
+        } else if (leftKind === "delta") {
+          temperatureKind = "delta";
         }
       }
       return { dimensions: left.dimensions, temperatureKind };
