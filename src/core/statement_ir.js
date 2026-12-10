@@ -443,7 +443,7 @@ export function validateStatementIR(ir) {
           if (factId === null) continue;
           flattenedCells.push(factId);
           const cellFact = byId.get(factId) || ir.facts.find(item => item && item.id === factId);
-          if (cellFact?.kind !== "given" || cellFact.payload.collectionId !== fact.payload.id) {
+          if (cellFact?.kind !== "given" || cellFact.payload?.collectionId !== fact.payload.id) {
             errors.push("invalid-collection-cell:" + factId);
           }
         }

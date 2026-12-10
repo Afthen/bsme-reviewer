@@ -533,3 +533,37 @@ test("IR validator rejects malformed nested records without throwing", () => {
   withMalformedCollection.collections = [null];
   assert.equal(validateStatementIR(withMalformedCollection).valid, false);
 });
+
+
+test("collection validation rejects a malformed referenced given without throwing", () => {
+  const ir = buildStatementIR({
+    givens: ["T_1", "P_1"],
+    visibleGoals: [],
+    system: { T_1: 30, P_1: 101, _u: { T_1: "°C", P_1: "kPa" } },
+    varsDb: {
+      T_1: { unit: "°C", statementCollection: {
+        id: "air", index: 1, columnId: "temperature", title: "Air",
+        rowLabel: "Stream", columnLabel: "Temperature", columnOrder: 0
+      } },
+      P_1: { unit: "kPa", statementCollection: {
+        id: "air", index: 1, columnId: "pressure", title: "Air",
+        rowLabel: "Stream", columnLabel: "Pressure", columnOrder: 1
+      } }
+    }
+  });
+  const collection = ir.facts.find(fact => fact.kind === "collection");
+  const row = collection.payload.rows[0];
+  row.cellFactIds[0] = "given:malformed:0";
+  collection.payload.cellFactIds[0] = "given:malformed:0";
+  ir.collections[0].rows[0].cellFactIds[0] = "given:malformed:0";
+  ir.facts.push({
+    id: "given:malformed:0",
+    kind: "given",
+    factClass: "explicit",
+    source: { type: "given", variable: "malformed", occurrence: 0 },
+    visibility: true,
+    payload: null
+  });
+  ir.visibleFactIds.push("given:malformed:0");
+  assert.equal(validateStatementIR(ir).valid, false);
+});
