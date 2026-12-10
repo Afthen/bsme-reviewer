@@ -399,3 +399,27 @@ test("repeated canonical variables retain one seeded display alias and symbol", 
   assert.equal(facts[0].payload.name, facts[1].payload.name);
   assert.equal(facts[0].payload.symbol, facts[1].payload.symbol);
 });
+
+test("composition selection is independent of display-alias cache state", () => {
+  const varsDb = {
+    x: {
+      name: "Temperature",
+      symbol: "T",
+      nameAliases: ["Dry-bulb temperature", "Air temperature"],
+      symbolAliases: ["T_{db}", "T_a"],
+      unit: "°C",
+      dimension: "Temperature"
+    },
+    y: { name: "Pressure", symbol: "P", unit: "kPa", dimension: "Pressure" }
+  };
+  const systemA = { x: 30, y: 100, _u: { x: "°C", y: "kPa" } };
+  const systemB = {
+    x: 30, y: 100, _u: { x: "°C", y: "kPa" },
+    _displayNames: { x: "pre-cached label" },
+    _displaySymbols: { x: "T_{cached}" }
+  };
+  const context = { seed: "composition-stream-isolation" };
+  const first = buildProblemStatementDocument(["x"], ["y"], systemA, varsDb, {}, context);
+  const second = buildProblemStatementDocument(["x"], ["y"], systemB, varsDb, {}, context);
+  assert.deepEqual(first.statementComposition.selected, second.statementComposition.selected);
+});
