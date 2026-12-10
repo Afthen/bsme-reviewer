@@ -704,8 +704,14 @@ export function classifyAnswer(value, expected, tolerance, targetUnit, dimension
   const isRatioUnit = unit => !unit || unit === "dimless" || unit === "ratio";
   const targetIsPercent = isPercentUnit(targetUnit);
   const targetIsRatio = isRatioUnit(targetUnit);
-  const targetIsDimensionless = targetIsPercent || targetIsRatio
-    || !dimension || Object.keys(dimension).length === 0;
+  let targetIsDimensionless = targetIsPercent || targetIsRatio;
+  if (!targetIsDimensionless) {
+    try {
+      targetIsDimensionless = Object.keys(getUnitAtomBag(targetUnit, dimension).dimMap).length === 0;
+    } catch {
+      return "incorrect";
+    }
+  }
 
   // Ratio/percentage is a deliberate dimensionless representation exception.
   if (targetIsDimensionless && submittedUnit) {
