@@ -6,10 +6,10 @@ import { PP_FUEL_ENERGY_RATE, PP_FLOW_ENERGY_RATE } from "../../common/physical_
 
 const boilerHorsepowerUnits = {
   formula: "BHP_boiler = Q_flow",
-  requiredUnits: { Q_flow: "kW", BHP_boiler: "boiler_hp" },
+  requiredUnits: { Q_flow: "kW", BHP_boiler: "kW" },
   variants: {
-    SI: { formula: "BHP_boiler = Q_flow", requiredUnits: { Q_flow: "kW", BHP_boiler: "boiler_hp" } },
-    US: { formula: "BHP_boiler = Q_flow", requiredUnits: { Q_flow: "Btu/s", BHP_boiler: "boiler_hp" } }
+    SI: { formula: "BHP_boiler = Q_flow", requiredUnits: { Q_flow: "kW", BHP_boiler: "kW" } },
+    US: { formula: "BHP_boiler = Q_flow", requiredUnits: { Q_flow: "Btu/s", BHP_boiler: "Btu/s" } }
   }
 };
 export const BOILER_RELATIONS = Object.freeze([
