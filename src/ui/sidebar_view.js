@@ -4,6 +4,7 @@
  * the same navigation as an overlay drawer. This module owns visibility only.
  */
 let initialized = false;
+let syncCurrentAccessibility = null;
 
 function isDesktopLayout() {
   if (typeof window === "undefined") return false;
@@ -54,6 +55,8 @@ export function initSidebarView() {
     }
     syncBackgroundInert(mobileModal);
   };
+
+  syncCurrentAccessibility = syncAccessibility;
 
   const close = ({ restoreFocus = true } = {}) => {
     if (isDesktopLayout()) drawer.classList.add("collapsed");
@@ -143,9 +146,9 @@ export function initSidebarView() {
 }
 
 export function openSidebar() {
+  initSidebarView();
   const drawer = document.getElementById("sidebar-drawer");
   const overlay = document.getElementById("sidebar-overlay");
-  const hamburger = document.getElementById("btn-hamburger");
   const closeButton = document.getElementById("btn-close-sidebar");
   if (!drawer) return;
   if (isDesktopLayout()) {
@@ -155,23 +158,7 @@ export function openSidebar() {
     drawer.classList.add("open");
     overlay?.classList.add("active");
   }
-  hamburger?.setAttribute("aria-expanded", "true");
-  drawer.setAttribute("aria-hidden", "false");
-  drawer.inert = false;
-  if (!isDesktopLayout()) {
-    drawer.setAttribute("role", "dialog");
-    drawer.setAttribute("aria-modal", "true");
-    const workspace = drawer.parentElement;
-    for (const element of Array.from(document.body?.children || [])) {
-      if (element !== overlay && !element.contains?.(drawer)) element.inert = true;
-    }
-    for (const element of Array.from(workspace?.children || [])) {
-      if (element !== drawer) element.inert = true;
-    }
-  } else {
-    drawer.removeAttribute("role");
-    drawer.removeAttribute("aria-modal");
-  }
+  syncCurrentAccessibility?.(true);
   document.dispatchEvent(new CustomEvent("bsme:sidebar-opened"));
   if (!isDesktopLayout()) closeButton?.focus();
 }
