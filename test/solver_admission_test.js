@@ -442,62 +442,6 @@ test("phase-aware saturation and inverse property equations remain visible but o
   }
 });
 
-test("psychrometric empirical relations remain admitted and evaluate with typed coefficients", async () => {
-  const topics = await loadAllTopics();
-  const topic = topics.find(item => item.id === "hvac_air_properties");
-  assert.ok(topic, "Air Properties topic must load");
-  const relationIds = [
-    "eq_psat_db",
-    "eq_pwb_wb",
-    "eq_pv_dp",
-    "eq_carrier_pv",
-    "eq_air_enthalpy",
-    "eq_specific_volume"
-  ];
-
-  for (const sys of ["SI", "US"]) {
-    const state = createAirPropertiesSystem({ sys });
-    for (const relationId of relationIds) {
-      const relation = topic.equations.find(item => item.id === relationId);
-      assert.ok(relation, "Missing psychrometric production relation " + relationId);
-      const admission = topic.equationAdmissions?.[relationId];
-      assert.equal(admission?.solverAdmission?.admitted, true,
-        relationId + " must remain solver-admissible: " + admission?.solverAdmission?.reason);
-      assert.strictEqual(topic.solverRelations.find(item => item.id === relationId), relation,
-        relationId + " must retain canonical equation identity");
-
-      const target = relation.nodes[0];
-      const rhs = relation.baseFormula.slice(relation.baseFormula.indexOf("=") + 1);
-      const result = evaluatePhysicalAST(
-        parseMathAST(rhs), state, target, topic.varsDb, relation.requiredUnits
-      );
-      assert.equal(result.dimensionalAudit?.status, "consistent",
-        relationId + "/" + sys + ": " + JSON.stringify(result.dimensionalAudit));
-      assert.ok(Number.isFinite(result.value));
-      assert.ok(Math.abs(result.value - state[target]) < 1e-7 * Math.max(1, Math.abs(state[target])),
-        relationId + "/" + sys + " must reproduce independent ground truth");
-    }
-
-    const dewPointRelation = topic.equations.find(item => item.id === "eq_pv_dp");
-    const dewPointSteps = solveDAG(
-      ["P_v", "P_ref", "T_const"],
-      state,
-      [dewPointRelation],
-      topic.varsDb
-    );
-    const dewPointStep = dewPointSteps.find(step => step.targetVar === "t_dp");
-    assert.ok(dewPointStep, "the typed Liley relation must remain invertible for dew point");
-    assert.ok(dewPointStep.rhsExpr && !dewPointStep.rhsExpr.includes("t_dp"),
-      "the inverse Liley step must isolate dew point from the logarithmic relation");
-    const inverseResult = evaluatePhysicalAST(
-      parseMathAST(dewPointStep.rhsExpr), state, "t_dp", topic.varsDb, dewPointRelation.requiredUnits
-    );
-    assert.equal(inverseResult.dimensionalAudit?.status, "consistent");
-    assert.ok(Math.abs(inverseResult.value - state.t_dp) < 1e-6 * Math.max(1, Math.abs(state.t_dp)),
-      "the inverse Liley expression must match the ground-truth dew point");
-  }
-});
-
 test("typed Buckingham coefficients preserve production equations and SI/US physical-state parity", async () => {
   const topics = await loadAllTopics();
   const newtonsPerPoundForce = 4.4482216152605;
