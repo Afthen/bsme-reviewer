@@ -6,6 +6,7 @@
  * remain available to taxonomy, derivations, and reference resolution.
  */
 import { defineRelation } from "./relation_builder.js";
+import { auditEquationEntity } from "../cas/units/dimensional_analysis.js";
 
 export function defineEquation(spec = {}, options = {}) {
   const { id, name, canonicalTex } = spec;
@@ -44,21 +45,99 @@ export function defineEquation(spec = {}, options = {}) {
   });
 }
 
+function hasStrictUnitContract(equation) {
+  return Boolean(equation.requiredUnits || equation.unitContract?.strict ||
+    Object.values(equation.variants || {}).some(variant =>
+      variant.requiredUnits || variant.unitContract?.strict
+    ));
+}
+
+function admitOneEquation(equation, varsDb) {
+  if (!equation || typeof equation !== "object") return equation;
+  const dimensionalAudit = auditEquationEntity(equation, varsDb);
+  const strict = hasStrictUnitContract(equation);
+  const audits = [
+    { system: "base", ...dimensionalAudit.base },
+    ...Object.entries(dimensionalAudit.variants).map(([system, result]) => ({ system, ...result }))
+  ];
+  const failedAudits = strict
+    ? audits.filter(result => result.status !== "consistent")
+    : [];
+  const solverCapable = equation.solverCapable !== false && failedAudits.length === 0;
+  const solverAdmission = Object.freeze({
+    eligible: solverCapable,
+    reason: failedAudits.length
+      ? "strict-dimensional-contract-unverified"
+      : equation.solverCapable === false
+        ? "equation-declared-non-solver"
+        : null,
+    ...(failedAudits.length ? { failedAudits: Object.freeze(failedAudits) } : {})
+  });
+  return Object.freeze({
+    ...equation,
+    dimensionalAudit,
+    solverCapable,
+    solverAdmission
+  });
+}
+
+/**
+ * Attach the authoritative dimensional audit and strict-contract admission
+ * decision to every equation while preserving nested inventory groupings.
+ */
+export function admitSolverEquations(equations = [], varsDb = {}) {
+  return Object.freeze((Array.isArray(equations) ? equations : []).map(equation =>
+    Array.isArray(equation)
+      ? admitSolverEquations(equation, varsDb)
+      : admitOneEquation(equation, varsDb)
+  ));
+}
+
 export function isSolverEquation(equation) {
   return Boolean(equation && equation.solverCapable !== false &&
+    equation.solverAdmission?.eligible !== false &&
     typeof equation.baseFormula === "string" && Array.isArray(equation.nodes));
 }
 
-export function getSolverRelations(equations = []) {
+export function getSolverRelations(equations = [], varsDb = null) {
   const relations = [];
-  for (const equation of Array.isArray(equations) ? equations : []) {
-    if (Array.isArray(equation)) relations.push(...getSolverRelations(equation));
-    else if (isSolverEquation(equation)) relations.push(equation);
+  function collect(items) {
+    for (const equation of Array.isArray(items) ? items : []) {
+      if (Array.isArray(equation)) {
+        collect(equation);
+        continue;
+      }
+      // Raw strict equations fail closed when no schema is supplied. Already
+      // admitted canonical entities retain identity for the solver projection.
+      const admitted = equation?.solverAdmission
+        ? equation
+        : admitOneEquation(equation, varsDb || {});
+      if (isSolverEquation(admitted)) relations.push(admitted);
+    }
   }
+  collect(equations);
   return Object.freeze(relations);
 }
 
 function derivationNodes(derivation) {
+  if (!derivation || typeof derivation !== "object") return [];
+  if (Array.isArray(derivation.nodes)) return derivation.nodes;
+  if (Array.isArray(derivation.steps)) return derivation.steps.map((step, index) => ({
+    ...step, id: step.id || `step_${index + 1}`
+  }));
+  return [];
+}
+
+function derivationEdges(derivation, nodes) {
+  if (Array.isArray(derivation?.edges)) return derivation.edges;
+  if (!Array.isArray(derivation?.steps)) return [];
+  return nodes.slice(1).map((node, index) => ({
+    from: nodes[index].id, to: node.id, operation: "continues"
+  }));
+}
+
+/** Validate equation identities and all derivation graph references in one topic. */
+(derivation) {
   if (!derivation || typeof derivation !== "object") return [];
   if (Array.isArray(derivation.nodes)) return derivation.nodes;
   if (Array.isArray(derivation.steps)) return derivation.steps.map((step, index) => ({
