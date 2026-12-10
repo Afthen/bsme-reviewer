@@ -58,6 +58,37 @@ test("angle, count, and percentage retain semantic units without false physical 
   );
 });
 
+test("known mismatches are excluded for non-strict equations while unknown legacy audits remain eligible", () => {
+  const mismatch = {
+    id: "non-strict-known-mismatch",
+    name: "Dimensionally invalid non-strict equation",
+    canonicalTex: "F = m + a",
+    baseFormula: "F = m + a",
+    nodes: ["F", "m", "a"],
+    solverCapable: true
+  };
+  const excluded = applyDimensionalSolverAdmission(mismatch, varsDb);
+  assert.equal(excluded.dimensionalAudit.base.status, "mismatch");
+  assert.equal(excluded.solverCapable, false);
+  assert.equal(excluded.solverAdmission.admitted, false);
+  assert.equal(excluded.solverExclusion.code, "DIMENSIONAL_MISMATCH");
+  assert.deepEqual(getSolverRelations([excluded], varsDb), []);
+
+  const unknown = {
+    id: "non-strict-unknown-audit",
+    name: "Legacy unknown equation",
+    canonicalTex: "F = m * unknown",
+    baseFormula: "F = m * unknown",
+    nodes: ["F", "m", "unknown"],
+    solverCapable: true
+  };
+  const preserved = applyDimensionalSolverAdmission(unknown, varsDb);
+  assert.equal(preserved.dimensionalAudit.base.status, "unknown");
+  assert.equal(preserved.solverCapable, true);
+  assert.equal(preserved.solverAdmission.admitted, true);
+  assert.equal(preserved.solverAdmission.reason, "non-strict-dimensional-audit-unknown");
+});
+
 test("strict dimensional admission accepts complete consistent base and system contracts", () => {
   const admitted = applyDimensionalSolverAdmission(newtonEquation(), varsDb);
   assert.equal(admitted.solverCapable, true);
