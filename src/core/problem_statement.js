@@ -8,6 +8,12 @@
 import { CONSTANTS_DB } from "./constants_registry.js";
 import { formatGivenValue } from "./dimensions.js";
 import { unitToTex } from "../cas/units/definitions.js";
+import {
+  buildStatementIR,
+  composeStatementIR,
+  createStatementChooser,
+  attachStatementMetadata
+} from "./statement_ir.js";
 
 const BLOCK_RENDERERS = new Map();
 const INLINE_RENDERERS = new Map();
@@ -360,32 +366,80 @@ function buildGoalContent(visibleGoals, system, varsDb, getPolymorphicMeta) {
   return joinGoalGroups(goals);
 }
 
-export function buildProblemStatementDocument(givens, visibleGoals, system, varsDb = {}, topicConfig = {}) {
-  if (typeof topicConfig.statementComposer === "function") {
-    const custom = topicConfig.statementComposer(givens, visibleGoals, system, varsDb, composeProblemStatementBlocks);
-    if (!Array.isArray(custom)) {
-      throw new TypeError("A topic statementComposer must return an ordered semantic block array.");
-    }
-    return custom;
-  }
+let statementSeedCounter = 0;
 
+function nextStatementSeed(topicConfig) {
+  statementSeedCounter = (statementSeedCounter + 1) >>> 0;
+  return (topicConfig.id || topicConfig.title || "topic") + ":" + Date.now() + ":" + statementSeedCounter;
+}
+
+export function buildProblemStatementDocument(
+  givens, visibleGoals, system, varsDb = {}, topicConfig = {}, statementContext = {}
+) {
   system._displayNames = system._displayNames || {};
   system._displaySymbols = system._displaySymbols || {};
+  const chooser = typeof statementContext.chooseComposition === "function"
+    ? statementContext.chooseComposition
+    : createStatementChooser(statementContext.seed ?? nextStatementSeed(topicConfig));
+
+  function chooseIndex(length) {
+    const choice = chooser();
+    if (!Number.isFinite(choice) || choice < 0 || choice >= 1) {
+      throw new RangeError("A statement display choice must be in the interval [0, 1).");
+    }
+    return Math.floor(choice * length);
+  }
 
   function getPolymorphicMeta(variable) {
     const meta = varsDb[variable] || CONSTANTS_DB[variable] || {};
     if (!system._displayNames[variable]) {
       const names = meta.nameAliases?.length ? meta.nameAliases : [meta.name || variable];
-      system._displayNames[variable] = names[Math.floor(Math.random() * names.length)];
+      system._displayNames[variable] = names[chooseIndex(names.length)];
     }
     if (!system._displaySymbols[variable]) {
       const symbols = meta.symbolAliases?.length ? meta.symbolAliases : [meta.symbol || variable];
-      system._displaySymbols[variable] = symbols[Math.floor(Math.random() * symbols.length)];
+      system._displaySymbols[variable] = symbols[chooseIndex(symbols.length)];
     }
     return { name: system._displayNames[variable], symbol: system._displaySymbols[variable] };
   }
 
-  const grouped = collectionGroups(givens, varsDb, system, getPolymorphicMeta);
+  const displayMeta = {};
+  for (const variable of new Set([...givens, ...visibleGoals])) {
+    displayMeta[variable] = getPolymorphicMeta(variable);
+  }
+  const ir = buildStatementIR({
+    givens,
+    visibleGoals,
+    system,
+    varsDb,
+    constantsDb: CONSTANTS_DB,
+    topicConfig,
+    displayMeta,
+    selectedPath: statementContext.selectedPath
+  });
+  const composition = composeStatementIR(ir, chooser);
+
+  if (typeof topicConfig.statementComposer === "function") {
+    const custom = topicConfig.statementComposer(
+      givens, visibleGoals, system, varsDb, composeProblemStatementBlocks,
+      statementContext, ir, composition, chooser
+    );
+    if (!Array.isArray(custom)) {
+      throw new TypeError("A topic statementComposer must return an ordered semantic block array.");
+    }
+    return attachStatementMetadata([...custom], ir, composition);
+  }
+
+  let grouped;
+  if (ir.validation.collectionsSupported) {
+    try {
+      grouped = collectionGroups(givens, varsDb, system, getPolymorphicMeta);
+    } catch {
+      grouped = { scalarGivens: [...givens], tables: [] };
+    }
+  } else {
+    grouped = { scalarGivens: [...givens], tables: [] };
+  }
   const scalarGroups = grouped.scalarGivens.map(variable =>
     formatGivenContent(variable, system, varsDb, getPolymorphicMeta, true)
   );
@@ -416,11 +470,11 @@ export function buildProblemStatementDocument(givens, visibleGoals, system, vars
       { type: "text", text: "." }
     ]
   };
-  return composeProblemStatementBlocks(opening, contentBlocks, closing);
+  return attachStatementMetadata(composeProblemStatementBlocks(opening, contentBlocks, closing, chooser), ir, composition);
 }
 
-export function buildProblemStatement(givens, visibleGoals, system, varsDb = {}, topicConfig = {}) {
+export function buildProblemStatement(givens, visibleGoals, system, varsDb = {}, topicConfig = {}, statementContext = {}) {
   return renderProblemStatementDocument(
-    buildProblemStatementDocument(givens, visibleGoals, system, varsDb, topicConfig)
+    buildProblemStatementDocument(givens, visibleGoals, system, varsDb, topicConfig, statementContext)
   );
 }
