@@ -227,14 +227,14 @@ test("Boiler efficiency respects the answered Q_flow/Q_f frontier and learner ov
   const flowKnown = buildSolutionDerivationLayers({ ...args, knownVariables: ["Q_flow"] });
   assert.ok(flowKnown);
   assert.match(flowKnown.applicationFormula, /Q_flow/);
-  assert.match(flowKnown.applicationFormula, /m_f|HV/);
+  assert.match(flowKnown.applicationFormula, /\bm_f\b|\bHV\b);
   assert.doesNotMatch(flowKnown.applicationFormula, /m_flow|h_out|h_in/);
 
   const fuelKnown = buildSolutionDerivationLayers({ ...args, knownVariables: ["Q_f"] });
   assert.ok(fuelKnown);
   assert.match(fuelKnown.applicationFormula, /Q_f/);
   assert.match(fuelKnown.applicationFormula, /m_flow|h_out|h_in/);
-  assert.doesNotMatch(fuelKnown.applicationFormula, /m_f|HV/);
+  assert.doesNotMatch(fuelKnown.applicationFormula, /\bm_f\b|\bHV\b);
 
   const fullyExpanded = buildSolutionDerivationLayers({ ...args, knownVariables: [] });
   assert.ok(fullyExpanded);
@@ -275,7 +275,7 @@ test("Boiler efficiency respects the answered Q_flow/Q_f frontier and learner ov
   };
   assert.ok(instance.tex.includes(formatKnown("Q_flow", submittedQFlow)));
   assert.ok(instance.tex.includes(formatKnown("Q_f", submittedQF)));
-  assert.doesNotMatch(instance.tex, /m_flow|h_out|h_in|m_f|HV/);
+  assert.doesNotMatch(instance.tex, /\bm_flow\b|\bh_out\b|\bh_in\b|\bm_f\b|\bHV\b/);
   assert.equal(instance.tex.includes("\\boxed{"), false, "hidden boiler-efficiency target must remain suppressed");
 
   // If the target is learner-known (e.g. explicit reveal/given), prefer the
