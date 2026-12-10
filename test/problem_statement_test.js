@@ -52,7 +52,7 @@ test("indexed topic collections compose into accessible tables without topic-spe
   assert.match(html, /<th scope="row">1<\/th>/);
   assert.match(html, /interactive-unit/);
   assert.match(html, /Array Collection Area/);
-  assert.match(html, /Determine:/);
+  assert.match(html, /Determine/);
 });
 
 test("the statement document renderer preserves arbitrary block order", () => {
@@ -212,9 +212,10 @@ test("collection rows are ordered numerically rather than lexicographically", ()
     system._u[variable] = "kW/m^2";
   });
   const document = buildProblemStatementDocument(givens, [], system, varsDb);
-  const table = document.find(block => block.type === "table");
+  const collectionRows = document.filter(block => block.role === "collection");
+  assert.equal(collectionRows.length, 11, "a single-column collection is rendered as one prose row per index");
   assert.deepEqual(
-    table.rows.map(row => row.cells[0].text),
+    collectionRows.map(block => block.content[0].text.match(/Sample (\\d+):/)?.[1]),
     Array.from({ length: 11 }, (_, index) => String(index + 1))
   );
 });
@@ -342,9 +343,12 @@ test("statement collections use semantic row labels when supplied", () => {
     { peak: 90, sum: 110, _u: { peak: "kW", sum: "kW" } },
     varsDb
   );
-  const table = document.find(block => block.type === "table");
-  assert.equal(table.rows[0].cells[0].text, "Feeder A-1");
-  assert.deepEqual(table.rows[0].cells.slice(1).map(cell => cell.content[0].children[0].variable), ["peak", "sum"]);
+  const row = document.find(block => block.role === "collection");
+  assert.ok(row, "a one-row collection should use a compact prose representation");
+  assert.match(row.content[0].text, /Demand — Demand node Feeder A-1:/);
+  const serialized = JSON.stringify(row.content);
+  assert.ok(serialized.indexOf('"variable":"peak"') < serialized.indexOf('"variable":"sum"'),
+    "declared column order must be preserved in prose");
 });
 
 test("statement collections fall back to scalar facts when semantic row labels conflict", () => {
