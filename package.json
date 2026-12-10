@@ -15,6 +15,7 @@
     "test": "node scripts/run_tests.js",
     "test:targeted": "node scripts/run_tests.js",
     "check:contrast": "node scripts/check_contrast.js",
+    "audit:a11y": "node scripts/verify_accessibility.js",
     "audit:duplicates": "npx jscpd@5.4.3 src/ styles/",
     "audit:dead-code": "npm run gen:registry && npx knip@6.49.0",
     "audit": "npm test && npm run audit:duplicates && npm run audit:dead-code",
@@ -22,6 +23,7 @@
     "bench:app": "node scripts/benchmark_app_hotspots.js"
   },
   "devDependencies": {
+    "axe-core": "4.10.3",
     "katex": "0.19.1"
   }
 }
