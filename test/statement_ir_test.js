@@ -42,6 +42,10 @@ test("statement IR preserves explicit givens, hides goal values, and validates s
   });
   assert.equal(validateStatementIR(ir).valid, true);
   assert.equal(ir.facts.filter(fact => fact.kind === "given").length, 2);
+  const dryBulbFact = ir.facts.find(fact => fact.kind === "given" && fact.payload.variable === "t_db");
+  assert.equal(dryBulbFact.payload.value, 30);
+  assert.equal(dryBulbFact.payload.unit, "°C");
+  assert.deepEqual(dryBulbFact.source, { type: "given", variable: "t_db", occurrence: 0 });
   assert.equal(ir.facts.filter(fact => fact.kind === "goal").length, 2);
   assert.equal(ir.facts.find(fact => fact.kind === "goal").payload.value, undefined);
   assert.equal(ir.selectedRelationFactIds.length, 1);
@@ -250,4 +254,53 @@ test("problem generation passes only a frozen, bounded selected-path projection"
   const serialized = JSON.stringify(projection);
   assert.doesNotMatch(serialized, /expectedVal|rhsExpr|answer/);
   assert.equal(solution[0].expectedVal, 91.2);
+});
+
+test("unknown variable metadata falls back without inventing relation facts", () => {
+  const ir = buildStatementIR({
+    givens: ["known"],
+    visibleGoals: ["unknown"],
+    system: { known: 12, unknown: 18, _u: { known: "m", unknown: "m" } },
+    varsDb: { known: { name: "Known length", symbol: "L", unit: "m", dimension: "Length" } }
+  });
+  assert.equal(ir.validation.metadataSupported, false);
+  assert.equal(ir.validation.supported, false);
+  assert.ok(ir.validation.reasons.includes("missing-variable-metadata:unknown"));
+  assert.equal(ir.facts.find(fact => fact.kind === "goal").payload.value, undefined);
+  assert.equal(ir.selectedRelationFactIds.length, 0);
+  const candidate = composeStatementIR(ir, () => 0).selected;
+  assert.equal(validateStatementComposition(ir, candidate).valid, true);
+});
+
+test("mixed-discipline facts retain canonical identities, exact values, and units", () => {
+  const varsDb = {
+    omega: { name: "Angular velocity", symbol: "ω", unit: "rad/s", dimension: "Angular Velocity" },
+    P: { name: "Shaft power", symbol: "P", unit: "kW", dimension: "Power" },
+    T: { name: "Temperature", symbol: "T", unit: "°C", dimension: "Temperature" }
+  };
+  const ir = buildStatementIR({
+    givens: ["omega", "P"],
+    visibleGoals: ["T"],
+    system: { omega: 12.5, P: 4.2, T: 75, _u: { omega: "rad/s", P: "kW", T: "°C" } },
+    varsDb,
+    topicConfig: { id: "mixed-mechanical-system", noun: "coupled mechanical system" }
+  });
+  assert.equal(ir.validation.metadataSupported, true);
+  assert.equal(ir.facts.find(fact => fact.kind === "given" && fact.payload.variable === "omega").payload.value, 12.5);
+  assert.equal(ir.facts.find(fact => fact.kind === "given" && fact.payload.variable === "P").payload.unit, "kW");
+  assert.equal(ir.facts.find(fact => fact.kind === "goal").payload.variable, "T");
+  assert.equal(ir.facts.find(fact => fact.kind === "goal").payload.value, undefined);
+  assert.equal(validateStatementComposition(ir, composeStatementIR(ir, () => 0).selected).valid, true);
+});
+
+test("repeated explicit givens receive unique occurrence identities", () => {
+  const ir = buildStatementIR({
+    givens: ["t_db", "t_db"],
+    visibleGoals: [],
+    system: { t_db: 30, _u: { t_db: "°C" } },
+    varsDb: scalarVars
+  });
+  assert.deepEqual(ir.scalarGivenFactIds, ["given:t_db:0", "given:t_db:1"]);
+  assert.equal(validateStatementIR(ir).valid, true);
+  assert.equal(validateStatementComposition(ir, composeStatementIR(ir, () => 0).selected).valid, true);
 });
