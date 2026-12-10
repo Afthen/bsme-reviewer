@@ -37,7 +37,7 @@ describe("explicit validator RNG contract", () => {
 
   it("rejects missing and out-of-range injected RNG draws with case context", () => {
     assert.throws(() => createCheckedValidatorRng(null), /RNG must be a function/);
-    for (const value of [NaN, Infinity, -0.1, 1, 2]) {
+    for (const value of [NaN, Infinity, -0.1, 1, 2, "0.5"]) {
       const rng = createCheckedValidatorRng(() => value, "topicId=test, mode=SI");
       assert.throws(() => rng(), /topicId=test, mode=SI.*RNG must return/);
     }
