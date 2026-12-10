@@ -95,7 +95,7 @@ export function createGroundTruthHelicalSystem({ sys = null } = {}) {
     const _u = {
       D_P1: "mm", D_P2: "mm", C: "mm", P_c: "mm", P_cn: "mm", P_a: "mm", L_lead: "mm", b: "mm",
       m: "mm", m_n: "mm", V_m: "m/s", P: "kW", M_t: "N-m", W_t: "N", W_r: "N", F_a: "N", W: "N",
-      s: "MPa", F_s: "N", F_D: "N", C_d: "N/mm", F_w: "N", K_w: "MPa",
+      s: "MPa", F_s: "N", F_D: "N", C_d: "N/mm", k_buck: "N^0.5*s/m", F_w: "N", K_w: "MPa",
       phi: "°", phi_n: "°", psi: "°", n_1: "rpm", n_2: "rpm", P_d: "teeth/in", P_dn: "teeth/in",
       T_1: "teeth", T_2: "teeth", T: "teeth", T_v: "teeth",
       VR: "dimless", Y: "dimless", m_F: "dimless", k_f: "dimless", Q: "dimless"
@@ -104,7 +104,7 @@ export function createGroundTruthHelicalSystem({ sys = null } = {}) {
     S = {
       sys: currentSys, psi, phi_n, phi, T_1, T_2, T_v, VR, n_1, n_2, D_P1, D_P2, C,
       m, m_n, P_d, P_dn, P_c, P_cn, P_a, L_lead, m_F, b, V_m, P, W_t, M_t, F_a, W_r, W,
-      s, Y, k_f, F_s, F_D, C_d, Q, K_w, F_w, _u, _names
+      s, Y, k_f, F_s, F_D, C_d, k_buck, Q, K_w, F_w, _u, _names
     };
   } else {
     const P_dn = [8, 10, 12, 16][Math.floor(Math.random() * 4)];
@@ -138,7 +138,8 @@ export function createGroundTruthHelicalSystem({ sys = null } = {}) {
 
     const s = 25000;
     const F_s = (s * b * Y) / (k_f * P_dn);
-    const C_d = 400;
+    // Synthetic reference assumption: 400 N/mm, projected into the US frame.
+    const C_d = convertUnitValue(400, "N/mm", "lb_f/in");
     const k_buck = 0.05;
     const F_D = W_t + (k_buck * V_m * (W_t + b * C_d * (Math.cos(psiRad) ** 2)) * Math.cos(psiRad)) /
                       (k_buck * V_m + Math.sqrt(W_t + b * C_d * (Math.cos(psiRad) ** 2)));
@@ -148,7 +149,7 @@ export function createGroundTruthHelicalSystem({ sys = null } = {}) {
     const _u = {
       D_P1: "in", D_P2: "in", C: "in", P_c: "in", P_cn: "in", P_a: "in", L_lead: "in", b: "in",
       m: "mm", m_n: "mm", P_d: "teeth/in", P_dn: "teeth/in", V_m: "ft/min", P: "hp", M_t: "lb-in",
-      W_t: "lb", W_r: "lb", F_a: "lb", W: "lb", s: "psi", F_s: "lb", F_D: "lb", C_d: "lb_f/in", F_w: "lb", K_w: "psi",
+      W_t: "lb", W_r: "lb", F_a: "lb", W: "lb", s: "psi", F_s: "lb", F_D: "lb", C_d: "lb_f/in", k_buck: "lb_f^0.5*min/ft", F_w: "lb", K_w: "psi",
       phi: "°", phi_n: "°", psi: "°", n_1: "rpm", n_2: "rpm",
       T_1: "teeth", T_2: "teeth", T: "teeth", T_v: "teeth",
       VR: "dimless", Y: "dimless", m_F: "dimless", k_f: "dimless", Q: "dimless"
@@ -157,7 +158,7 @@ export function createGroundTruthHelicalSystem({ sys = null } = {}) {
     S = {
       sys: currentSys, psi, phi_n, phi, T_1, T_2, T_v, VR, n_1, n_2, D_P1, D_P2, C,
       m, m_n, P_d, P_dn, P_c, P_cn, P_a, L_lead, m_F, b, V_m, P, W_t, M_t, F_a, W_r, W,
-      s, Y, k_f, F_s, F_D, C_d, Q, K_w, F_w, _u, _names
+      s, Y, k_f, F_s, F_D, C_d, k_buck, Q, K_w, F_w, _u, _names
     };
   }
 
