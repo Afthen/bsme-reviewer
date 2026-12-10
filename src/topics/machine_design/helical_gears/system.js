@@ -47,7 +47,6 @@ export function createGroundTruthHelicalSystem({ sys = null } = {}) {
   const T_2 = Math.round(T_1 * VR_target);
   const VR = T_2 / T_1;
   const Y = lookupLewisFormFactor(phi_n, T_v);
-  const k_f = 1.45;
   const Q = (2 * T_2) / (T_1 + T_2);
 
   const _names = {};
