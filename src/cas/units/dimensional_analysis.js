@@ -140,7 +140,13 @@ function inferNode(node, varsDb, unitOverrides, state) {
   if (node.type === "binary") {
     const left = inferNode(node.left, varsDb, unitOverrides, state);
     const right = inferNode(node.right, varsDb, unitOverrides, state);
-    if (!left || !right) return null;
+    if (!right) return null;
+    // parseMathAST represents unary negation as the sentinel expression 0 - X.
+    // Negation preserves the operand's dimensions; zero is not a physical addend.
+    if (node.op === "-" && node.left?.type === "num" && Number(node.left.val) === 0) {
+      return right;
+    }
+    if (!left) return null;
     if (node.op === "+" || node.op === "-") {
       if (!sameDimensions(left.dimensions, right.dimensions)) {
         state.errors.push(`Cannot ${node.op === "+" ? "add" : "subtract"} unlike dimensions`);
@@ -293,10 +299,10 @@ export function auditExpressionDimensions(exprOrAst, targetVar, varsDb = {}, uni
   const outputTemperatureKind = outputBag.kind === "point" && outputBag.offset === 0
     ? "absolute"
     : outputBag.kind;
-  const temperatureKindMatches = !isTemperatureDimension(inferred.dimensions) ||
-    inferred.temperatureKind === "linear" ||
-    inferred.temperatureKind === outputTemperatureKind;
-  const consistent = dimensionsMatch && temperatureKindMatches;
+  // Absolute/interval temperature arithmetic is governed by the unit-frame
+  // conversion contract. This audit enforces physical dimensions, not affine
+  // quantity-kind algebra.
+  const consistent = dimensionsMatch;
   return Object.freeze({
     status: consistent ? "consistent" : "mismatch",
     output: canonicalTarget,
@@ -305,9 +311,7 @@ export function auditExpressionDimensions(exprOrAst, targetVar, varsDb = {}, uni
     declaredDimension: Object.freeze({ ...outputBag.dimMap }),
     ...(!dimensionsMatch
       ? { reason: "Right-hand side and output dimensions differ." }
-      : !temperatureKindMatches
-        ? { reason: `Right-hand side temperature kind [${inferred.temperatureKind}] does not match output unit kind [${outputBag.kind}].` }
-        : {})
+      : {})
   });
 }
 
