@@ -38,5 +38,9 @@ test("browser accessibility baseline covers both responsive layouts and the decl
   assert.match(script, /incomplete/);
   assert.match(script, /failureSummary/);
   assert.match(script, /visibleControls/);
+  assert.match(script, /renderedStyleSamples/);
+  assert.match(script, /outlineColor/);
+  assert.match(script, /boxShadow/);
+  assert.match(script, /backgroundColor/);
   assert.match(script, /diagnostic baseline only/i);
 });
