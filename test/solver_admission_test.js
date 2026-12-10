@@ -327,10 +327,14 @@ test("loaded topics enforce every mismatch/strict-unknown audit at the solver bo
         assert.equal(equation.solverCapable, false, `${topic.id}/${equation.id}`);
         assert.ok(equation.solverExclusion?.message, `${topic.id}/${equation.id} needs an inspectable exclusion`);
         assert.ok(!relationIds.has(equation.id), `${topic.id}/${equation.id} must not enter solverRelations`);
+      } else if (equation.solverCapable === false) {
+        assert.equal(admission.admitted, false, `${topic.id}/${equation.id}`);
+        assert.equal(admission.reason, "equation-explicitly-non-solver-capable", `${topic.id}/${equation.id}`);
+        assert.equal(equation.solverExclusion, undefined, `${topic.id}/${equation.id} is not a dimensional exclusion`);
       } else if (admission.strict) {
         assert.ok(audits.every(audit => audit.status === "consistent"), `${topic.id}/${equation.id}`);
-        assert.equal(admission.admitted, equation.solverCapable !== false, `${topic.id}/${equation.id}`);
-      } else if (audits.some(audit => audit.status === "unknown") && equation.solverCapable !== false) {
+        assert.equal(admission.admitted, true, `${topic.id}/${equation.id}`);
+      } else if (audits.some(audit => audit.status === "unknown")) {
         assert.equal(admission.admitted, true, `${topic.id}/${equation.id}`);
         assert.equal(admission.reason, "non-strict-dimensional-audit-unknown", `${topic.id}/${equation.id}`);
       }
