@@ -20,8 +20,9 @@ import { astHasVariable, parseMathAST } from "../src/cas/ast.js";
 import { isolateVariable } from "../src/cas/algebra.js";
 import { getUnitAtomBag, hasPointTempInCompound, evaluatePhysicalAST } from "../src/cas/units/index.js";
 import { solveDAG, pruneSolutionPath } from "../src/core/graph_solver.js";
+import { createValidatorCase, projectValidatorInputs } from "./validator_rng.js";
 
-export function validateTopic(topic) {
+export function validateTopic(topic, { rootSeed = 20261210, sampleIndex = 0 } = {}) {
   const { id, title, varsDb, createSystem } = topic;
   const relations = topic.solverRelations;
   const report = {
@@ -32,7 +33,8 @@ export function validateTopic(topic) {
     testedRelations: relations.length,
     passedRelations: 0,
     testedPairs: 0,
-    passedPairs: 0
+    passedPairs: 0,
+    sampleCases: []
   };
 
   // 1. Duplicate Relation ID Check
@@ -87,13 +89,26 @@ export function validateTopic(topic) {
   const systemsToTest = ["SI", "US"];
 
   for (const sys of systemsToTest) {
+    const sampleCase = createValidatorCase({ rootSeed, topicId: id, systemMode: sys, sampleIndex });
+    const errorStart = report.errors.length;
     let S;
     try {
-      S = createSystem({ sys });
+      S = createSystem({ sys, rng: sampleCase.rng });
     } catch (err) {
-      report.errors.push(`createSystem({ sys: "${sys}" }) threw error: ${err.message}`);
+      const message = `createSystem({ sys: "${sys}" }) threw error: ${err.message}; replay rootSeed=${sampleCase.rootSeed}, derivedSeed=${sampleCase.derivedSeed}, topicId=${id}, mode=${sys}, sampleIndex=${sampleIndex}`;
+      report.errors.push(message);
+      report.sampleCases.push({
+        rootSeed: sampleCase.rootSeed, derivedSeed: sampleCase.derivedSeed,
+        topicId: id, systemMode: sys, sampleIndex, inputs: null, errors: [message]
+      });
       continue;
     }
+    const sampleRecord = {
+      rootSeed: sampleCase.rootSeed, derivedSeed: sampleCase.derivedSeed,
+      topicId: id, systemMode: sys, sampleIndex,
+      inputs: projectValidatorInputs(S), errors: []
+    };
+    report.sampleCases.push(sampleRecord);
 
     if (S.sys !== sys) {
       report.errors.push(`[${sys}] createSystem returned sys "${S.sys ?? "undefined"}" instead of the requested system.`);
@@ -190,6 +205,7 @@ export function validateTopic(topic) {
         report.errors.push(`[${sys}] solveDAG crashed testing goal "${goalVar}": ${err.message}`);
       }
     }
+    sampleRecord.errors = report.errors.slice(errorStart);
   }
 
   return report;
