@@ -97,7 +97,10 @@ function auditStrictSurface(formula, units, varsDb, surface, audit) {
       reason: `Strict unit contract omits required token(s): ${missing.sort().join(", ")}.`
     });
   }
-  return Object.freeze({ ...audit, surface });
+  const auditReason = audit.reason || audit.errors?.join("; ") ||
+    (audit.unresolved?.length ? `Unknown or unregistered unit/token(s): ${audit.unresolved.join(", ")}.` : "") ||
+    (audit.status !== "consistent" ? `Dimensional audit status: ${audit.status}.` : null);
+  return Object.freeze({ ...audit, surface, ...(auditReason ? { reason: auditReason } : {}) });
 }
 
 /**
