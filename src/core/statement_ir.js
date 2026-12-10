@@ -39,7 +39,7 @@ function displayFor(variable, meta, displayMeta) {
   };
 }
 
-function makeCollectionFacts(givenFacts, factById, varsDb, constantsDb) {
+function makeCollectionFacts(givenFacts, varsDb, constantsDb) {
   const groups = new Map();
   let supported = true;
   const reasons = [];
@@ -268,7 +268,7 @@ export function buildStatementIR({
     };
   });
 
-  const collectionResult = makeCollectionFacts(givenFacts, null, varsDb, constantsDb);
+  const collectionResult = makeCollectionFacts(givenFacts, varsDb, constantsDb);
   const collectionFacts = collectionResult.collections;
   const goalOccurrence = new Map();
   const goalFacts = visibleGoals.map(variable => {
@@ -350,40 +350,139 @@ export function validateStatementIR(ir) {
     }
     if (byId.has(fact.id)) errors.push("duplicate-fact-id:" + fact.id);
     byId.set(fact.id, fact);
-    if (fact.kind === "given" &&
-        (!Object.prototype.hasOwnProperty.call(fact.payload, "value") ||
-         !Number.isFinite(fact.payload.value) ||
-         typeof fact.payload.variable !== "string" || typeof fact.payload.unit !== "string")) {
-      errors.push("invalid-given-fact:" + fact.id);
-    }
-    if (fact.kind === "goal" && Object.prototype.hasOwnProperty.call(fact.payload, "value")) {
-      errors.push("goal-leaks-value:" + fact.id);
-    }
-    if (fact.kind === "selectedRelation" &&
-        (Object.prototype.hasOwnProperty.call(fact.payload, "value") ||
-         !Array.isArray(fact.payload.nodes) ||
-         !fact.payload.nodes.includes(fact.payload.target))) {
-      errors.push("invalid-selected-relation:" + fact.id);
+
+    if (fact.kind === "system") {
+      if (fact.source.type !== "topic" || fact.source.topicId !== fact.payload.topicId) {
+        errors.push("unresolved-system-source:" + fact.id);
+      }
+    } else if (fact.kind === "given") {
+      const occurrence = fact.source.occurrence;
+      if (!Object.prototype.hasOwnProperty.call(fact.payload, "value") ||
+          !Number.isFinite(fact.payload.value) ||
+          typeof fact.payload.variable !== "string" || typeof fact.payload.unit !== "string") {
+        errors.push("invalid-given-fact:" + fact.id);
+      }
+      if (fact.source.type !== "given" || fact.source.variable !== fact.payload.variable ||
+          !Number.isSafeInteger(occurrence) || occurrence < 0 ||
+          fact.id !== "given:" + fact.payload.variable + ":" + occurrence) {
+        errors.push("unresolved-given-source:" + fact.id);
+      }
+    } else if (fact.kind === "goal") {
+      const occurrence = fact.source.occurrence;
+      if (Object.prototype.hasOwnProperty.call(fact.payload, "value") ||
+          typeof fact.payload.variable !== "string" || typeof fact.payload.unit !== "string") {
+        errors.push("goal-leaks-value-or-has-invalid-identity:" + fact.id);
+      }
+      if (fact.source.type !== "visibleGoal" || fact.source.variable !== fact.payload.variable ||
+          !Number.isSafeInteger(occurrence) || occurrence < 0 ||
+          fact.id !== "goal:" + fact.payload.variable + ":" + occurrence) {
+        errors.push("unresolved-goal-source:" + fact.id);
+      }
+    } else if (fact.kind === "collection") {
+      if (typeof fact.payload.id !== "string" || !Array.isArray(fact.payload.columns) ||
+          !Array.isArray(fact.payload.rows) ||
+          fact.source.type !== "statementCollection" ||
+          fact.source.collectionId !== fact.payload.id ||
+          fact.id !== "collection:" + fact.payload.id) {
+        errors.push("invalid-collection-fact:" + fact.id);
+      }
+      const columnIds = (fact.payload.columns || []).map(column => column.id);
+      const columnOrders = (fact.payload.columns || []).map(column => column.order);
+      if (new Set(columnIds).size !== columnIds.length ||
+          new Set(columnOrders).size !== columnOrders.length) {
+        errors.push("duplicate-collection-column:" + fact.id);
+      }
+      const rowIndexes = (fact.payload.rows || []).map(row => row.index);
+      if (new Set(rowIndexes).size !== rowIndexes.length) errors.push("duplicate-collection-row:" + fact.id);
+      const flattenedCells = [];
+      for (const row of fact.payload.rows || []) {
+        if (!Array.isArray(row.cellFactIds) || row.cellFactIds.length !== columnIds.length) {
+          errors.push("invalid-collection-row-shape:" + fact.id);
+          continue;
+        }
+        for (const factId of row.cellFactIds) {
+          if (factId === null) continue;
+          flattenedCells.push(factId);
+          const cellFact = byId.get(factId) || ir.facts.find(item => item.id === factId);
+          if (cellFact?.kind !== "given" || cellFact.payload.collectionId !== fact.payload.id) {
+            errors.push("invalid-collection-cell:" + factId);
+          }
+        }
+      }
+      if (JSON.stringify(flattenedCells) !== JSON.stringify(fact.payload.cellFactIds || [])) {
+        errors.push("collection-cell-index-mismatch:" + fact.id);
+      }
+    } else if (fact.kind === "selectedRelation") {
+      if (Object.prototype.hasOwnProperty.call(fact.payload, "value") ||
+          !Array.isArray(fact.payload.nodes) ||
+          !fact.payload.nodes.includes(fact.payload.target) ||
+          JSON.stringify(fact.payload.operands) !== JSON.stringify(
+            fact.payload.nodes.filter(node => node !== fact.payload.target)
+          )) {
+        errors.push("invalid-selected-relation:" + fact.id);
+      }
+      if (fact.source.type !== "selectedPath" ||
+          fact.source.relationId !== fact.payload.relationId ||
+          !Number.isSafeInteger(fact.source.stepIndex) || fact.source.stepIndex < 0 ||
+          fact.id !== "selectedRelation:" + fact.source.stepIndex + ":" + fact.payload.relationId) {
+        errors.push("unresolved-selected-path-source:" + fact.id);
+      }
     }
   }
+
   const expectedVisible = ir.facts.filter(fact => fact?.visibility === true).map(fact => fact.id).sort();
   const actualVisible = [...ir.visibleFactIds].sort();
   if (JSON.stringify(expectedVisible) !== JSON.stringify(actualVisible)) errors.push("visible-fact-index-mismatch");
-  for (const id of [...ir.scalarGivenFactIds, ...ir.collectionFactIds, ...ir.goalFactIds, ...ir.selectedRelationFactIds]) {
-    if (!byId.has(id)) errors.push("dangling-fact-index:" + id);
+
+  const indexKinds = [
+    ["scalarGivenFactIds", "given"],
+    ["collectionFactIds", "collection"],
+    ["goalFactIds", "goal"],
+    ["selectedRelationFactIds", "selectedRelation"]
+  ];
+  for (const [field, kind] of indexKinds) {
+    if (!Array.isArray(ir[field])) {
+      errors.push("invalid-fact-index:" + field);
+      continue;
+    }
+    for (const id of ir[field]) {
+      const fact = byId.get(id);
+      if (!fact || fact.kind !== kind || (kind === "selectedRelation" && !fact.visibility)) {
+        errors.push("dangling-or-mistyped-fact-index:" + field + ":" + id);
+      }
+    }
   }
+
+  const allGivenIds = ir.facts.filter(fact => fact.kind === "given").map(fact => fact.id).sort();
+  const collectionCellIds = (ir.collections || []).flatMap(collection =>
+    collection.rows.flatMap(row => row.cellFactIds.filter(Boolean))
+  );
+  const coveredGivenIds = [...ir.scalarGivenFactIds, ...collectionCellIds].sort();
+  if (JSON.stringify(allGivenIds) !== JSON.stringify(coveredGivenIds)) {
+    errors.push("given-fact-coverage-mismatch");
+  }
+  const collectionFacts = ir.facts.filter(fact => fact.kind === "collection").map(fact => fact.id).sort();
+  if (JSON.stringify(collectionFacts) !== JSON.stringify([...ir.collectionFactIds].sort())) {
+    errors.push("collection-fact-index-mismatch");
+  }
+  const goalFacts = ir.facts.filter(fact => fact.kind === "goal").map(fact => fact.id).sort();
+  if (JSON.stringify(goalFacts) !== JSON.stringify([...ir.goalFactIds].sort())) {
+    errors.push("goal-fact-index-mismatch");
+  }
+  const selectedFacts = ir.facts.filter(fact => fact.kind === "selectedRelation" && fact.visibility).map(fact => fact.id);
+  if (JSON.stringify(selectedFacts) !== JSON.stringify(ir.selectedRelationFactIds)) {
+    errors.push("selected-relation-index-mismatch");
+  }
+
   for (const collection of ir.collections || []) {
     const fact = byId.get(collection.factId);
-    if (!fact || fact.kind !== "collection") errors.push("dangling-collection:" + collection.id);
-    for (const row of collection.rows || []) {
-      for (const factId of row.cellFactIds || []) {
-        if (factId !== null && byId.get(factId)?.kind !== "given") errors.push("invalid-collection-cell:" + factId);
-      }
+    if (!fact || fact.kind !== "collection" || fact.payload.id !== collection.id ||
+        JSON.stringify(fact.payload.rows) !== JSON.stringify(collection.rows)) {
+      errors.push("dangling-or-mismatched-collection:" + collection.id);
     }
   }
   return { valid: errors.length === 0, errors };
 }
-
 export function asFact(ir, factId) {
   const fact = ir.facts.find(item => item.id === factId);
   if (!fact || !fact.visibility) throw new RangeError("Cannot compose absent or hidden statement fact: " + factId);
