@@ -11,9 +11,8 @@ import { POWERPLANT_ENERGY_BALANCE_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 import { closeEnergyRateBalance } from "../../common/energy_rate_balance.js";
 
-const randomBetween = (min, max) => min + Math.random() * (max - min);
-
-function createSyntheticInputs() {
+function createSyntheticInputs(rng) {
+  const randomBetween = (min, max) => min + rng() * (max - min);
   const m_f = randomBetween(0.25, 0.45);
   const HV = randomBetween(42000, 50000);
   const Q_f = m_f * HV;
@@ -33,12 +32,12 @@ function requireNonnegativeFinite(value, name, { positive = false } = {}) {
   }
 }
 
-export function createPowerplantEnergyBalanceSystem({ sys = "SI", inputs } = {}) {
+export function createPowerplantEnergyBalanceSystem({ sys = "SI", inputs, rng = Math.random } = {}) {
   if (sys !== "SI" && sys !== "US") {
     throw new RangeError("Powerplant energy balance supports SI or US output.");
   }
 
-  const source = inputs === undefined ? createSyntheticInputs() : inputs;
+  const source = inputs === undefined ? createSyntheticInputs(rng) : inputs;
   if (!source || typeof source !== "object" || Array.isArray(source)) {
     throw new TypeError("Energy-balance inputs must be an object of SI values.");
   }

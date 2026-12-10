@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { TOPIC_MANIFEST, loadTopic } from "../src/topics/index.js";
 import { calculateCardanVelocityRatio } from "../src/topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/system.js";
+import { convertUnitValue } from "../src/cas/units/index.js";
 
 const EXPECTED_PATHS = {
   couplings_rigid_flange: ["Couplings", "Rigid"],
@@ -155,6 +156,28 @@ test("Shared common relations receive isolated metadata in every coupling leaf",
   }
 });
 
+test("SI and US coupling fixtures are independent synthetic scenarios, not unit projections", async () => {
+  const baseTopic = await loadTopic("couplings_rigid_flange");
+  const siBase = baseTopic.createSystem({ sys: "SI" });
+  const usBase = baseTopic.createSystem({ sys: "US" });
+  const siPowerW = convertUnitValue(siBase.P, "kW", "W");
+  const usPowerW = convertUnitValue(usBase.P, "hp", "W");
+  assert.equal(siBase.n_op, usBase.n_op);
+  assert.equal(siBase.P, 20);
+  assert.equal(usBase.P, 25);
+  assert.ok(Math.abs(siPowerW - usPowerW) > 1000,
+    "20 kW and 25 hp must remain explicitly distinct synthetic operating scenarios");
+
+  const flexible = await loadTopic("couplings_flexible_torsional_behavior");
+  const si = flexible.createSystem({ sys: "SI" });
+  const us = flexible.createSystem({ sys: "US" });
+  const siStiffnessInUS = convertUnitValue(si.k_tc, "N-m/rad", "lb_f-in/rad");
+  assert.equal(si.k_tc, 25000);
+  assert.equal(us.k_tc, 20000);
+  assert.ok(Math.abs(siStiffnessInUS - us.k_tc) > 100000,
+    "the hypothetical stiffness fixtures are not equivalent SI/US projections");
+});
+
 test("Single Cardan velocity ratio matches an independent coordinate-derivative sweep", async () => {
   const topic = await loadTopic("couplings_flexible_universal_joint");
   assert.deepEqual(topic.varsDb.beta.domain, {
@@ -216,3 +239,4 @@ test("Single Cardan kinematics stay finite near singularity and reject the singu
   assert.throws(() => calculateCardanVelocityRatio(-0.001, 0), RangeError);
   assert.throws(() => calculateCardanVelocityRatio(20, NaN), RangeError);
 });
+
