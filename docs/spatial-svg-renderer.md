@@ -1,6 +1,6 @@
 # Spatial SVG renderer — Phase 5
 
-**Status:** Production renderer for recursive consumers on the single #292 candidate branch. It accepts validated semantic projections and layout results; unmigrated topic consumers remain explicitly on the legacy renderer until their migration is accepted.
+**Status:** Production renderer for the recursive generated-problem spatial path on `main`. It consumes validated semantic projections and layout results; see [Spatial Models](spatial-models.md) for the canonical current consumer inventory.
 
 **Parent plan:** [Recursive, domain-neutral spatial diagram platform](https://github.com/Afthen/bsme-reviewer/issues/268)  
 **Phase workstream:** [#279 — SVG renderer boundary](https://github.com/Afthen/bsme-reviewer/issues/279)  
@@ -74,7 +74,7 @@ SVG IDs combine the projection identity, local semantic IDs, and a per-render in
 - `test/spatial_renderer_visual.html` and `scripts/verify_spatial_visual.js` exercise both Phase 4 slices at desktop, mobile, and narrow-mobile widths.
 - `Spatial Diagram Visual Verification` captures and uploads rendered artifacts. The existing legacy fixture and generated-problem app-path checks remain in place.
 - `Browser Performance Baseline` remains required because the new renderer and core validation boundary are browser-facing.
-- On the #292 candidate, the recursive renderer is selected by the migrated MCQ diagram media path, bevel gears, shaft span, spur gears, thick-walled cylinders, boiler, open-feedwater heater, and combustion views. Remaining topic consumers still use `spatial_scene_view.js` until Phase 6 migration with independent domain oracles and visual acceptance.
+- The recursive renderer is used by the current generated-problem spatial consumers listed in [Spatial Models](spatial-models.md). The list is maintained only in that canonical inventory; this renderer guide does not duplicate a second consumer registry. The flat legacy renderer remains only for saved version-2 session compatibility and migration-era comparison tests.
 
 ## 6. Explicit limitations
 
