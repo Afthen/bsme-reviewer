@@ -179,9 +179,14 @@ function normalizeSelectedPath(selectedPath, varsDb, constantsDb) {
     return { supported: false, reasons: ["selected-path-not-array"], facts: [], factIds: [] };
   }
   const facts = [];
+  let previousStepIndex = -1;
   for (let index = 0; index < selectedPath.length; index++) {
     const step = selectedPath[index];
     const stepIndex = Number.isSafeInteger(step?.stepIndex) ? step.stepIndex : index;
+    if (stepIndex <= previousStepIndex) {
+      return { supported: false, reasons: ["selected-path-step-order-invalid:" + index], facts: [], factIds: [] };
+    }
+    previousStepIndex = stepIndex;
     const relationId = step?.relationId;
     const target = step?.target;
     const nodes = step?.nodes;
@@ -581,7 +586,8 @@ export function validateStatementComposition(ir, candidate) {
   const availableVariables = new Set();
   const collectionById = new Map((ir.collections || []).map(collection => [collection.id, collection]));
 
-  function visit(node) {
+  let selectedSequenceCount = 0;
+  function visit(node, insideSelectedSequence = false) {
     if (!node || typeof node !== "object" || !NODE_KINDS.has(node.kind) || typeof node.id !== "string") {
       errors.push("invalid-composition-node");
       return;
@@ -600,6 +606,9 @@ export function validateStatementComposition(ir, candidate) {
         errors.push("composition-dangling-or-hidden-fact:" + node.factId);
       } else {
         seenFacts.push(node.factId);
+        if (fact.kind === "selectedRelation" && !insideSelectedSequence) {
+          errors.push("composition-selected-relation-outside-sequence:" + node.factId);
+        }
         if (fact.kind === "given") {
           availableVariables.add(fact.payload.variable);
         } else if (fact.kind === "selectedRelation") {
@@ -635,23 +644,31 @@ export function validateStatementComposition(ir, candidate) {
       if (!row || node.groupId !== node.collectionId + ":" + node.rowIndex || JSON.stringify(actualIds) !== JSON.stringify(expectedIds)) {
         errors.push("composition-group-not-explicit:" + node.groupId);
       }
-      for (const child of node.children || []) visit(child);
+      for (const child of node.children || []) visit(child, insideSelectedSequence);
     } else if (node.kind === "sequence") {
+      selectedSequenceCount += 1;
+      if (insideSelectedSequence) errors.push("composition-nested-selected-sequence:" + node.id);
       if (node.orderSource !== "selectedPath") errors.push("composition-sequence-without-order-source:" + node.id);
       const actualIds = (node.children || []).map(child => child?.factId);
       if (JSON.stringify(actualIds) !== JSON.stringify(ir.selectedRelationFactIds)) {
         errors.push("composition-selected-path-order-mismatch");
       }
-      for (const child of node.children || []) visit(child);
+      for (const child of node.children || []) visit(child, true);
     } else {
       if (!Array.isArray(node.children)) errors.push("composition-children-missing:" + node.id);
-      for (const child of node.children || []) visit(child);
+      for (const child of node.children || []) visit(child, insideSelectedSequence);
     }
     active.delete(node);
   }
 
   if (!candidate?.root) errors.push("composition-root-missing");
   else visit(candidate.root);
+  if (ir.selectedRelationFactIds.length && selectedSequenceCount !== 1) {
+    errors.push("composition-selected-sequence-count-invalid");
+  }
+  if (!ir.selectedRelationFactIds.length && selectedSequenceCount !== 0) {
+    errors.push("composition-unexpected-selected-sequence");
+  }
   const expected = [...ir.visibleFactIds].sort();
   const actual = [...seenFacts].sort();
   if (JSON.stringify(expected) !== JSON.stringify(actual)) errors.push("composition-fact-coverage-mismatch");

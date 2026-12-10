@@ -461,3 +461,38 @@ test("IR validator rejects unresolved source pointers, goal values, and hidden i
   hiddenIndexedRelation.facts.find(fact => fact.kind === "selectedRelation").visibility = false;
   assert.equal(validateStatementIR(hiddenIndexedRelation).valid, false);
 });
+
+test("selected-path source indexes must be strictly increasing", () => {
+  const ir = scalarIR({
+    selectedPath: [
+      { stepIndex: 2, relationId: "eq_later", target: "h", nodes: ["h", "t_db"], visible: true },
+      { stepIndex: 1, relationId: "eq_earlier", target: "v", nodes: ["v", "t_wb"], visible: true }
+    ]
+  });
+  assert.equal(ir.validation.selectedPathSupported, false);
+  assert.deepEqual(ir.selectedRelationFactIds, []);
+  assert.ok(ir.validation.reasons.includes("selected-path-step-order-invalid:1"));
+});
+
+test("selected relation facts cannot bypass the ordered selected-path sequence", () => {
+  const ir = scalarIR({
+    selectedPath: [
+      { stepIndex: 0, relationId: "eq_h", target: "h", nodes: ["h", "t_db", "t_wb"], visible: true }
+    ]
+  });
+  const unordered = {
+    id: "unordered-selected-relations",
+    root: paragraphOf("root:unordered-selected-relations", [
+      asFact(ir, ir.systemFactId),
+      paragraphOf("root:unordered-givens", ir.scalarGivenFactIds.map(id => asFact(ir, id))),
+      ...ir.selectedRelationFactIds.map(id => asFact(ir, id)),
+      paragraphOf("root:unordered-goals", ir.goalFactIds.map(id => asFact(ir, id)))
+    ])
+  };
+  const validation = validateStatementComposition(ir, unordered);
+  assert.equal(validation.valid, false);
+  assert.ok(validation.errors.includes(
+    "composition-selected-relation-outside-sequence:" + ir.selectedRelationFactIds[0]
+  ));
+  assert.ok(validation.errors.includes("composition-selected-sequence-count-invalid"));
+});
