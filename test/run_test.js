@@ -1021,6 +1021,26 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     assertDerivationMatchesAnswer(deriv, 3, "coc_rate_mismatch");
   });
 
+  test("Cooling tower drift percentage converts to a mass-loss fraction exactly once", () => {
+    const topic = ALL_TOPICS.find(item => item.id === "hvac_cooling_tower");
+    const system = {
+      f_drift: 0.2,
+      m_w: 100,
+      m_drift: 0.2,
+      _u: { f_drift: "%", m_w: "kg/s", m_drift: "kg/s" }
+    };
+    const step = {
+      targetVar: "m_drift",
+      baseFormula: "m_drift = f_drift * m_w / 100",
+      rhsExpr: "f_drift * m_w / 100",
+      canonicalTex: "\\dot{m}_{drift} = \\frac{f_{drift}}{100} \\dot{m}_w",
+      expectedVal: 0.2
+    };
+    const derivation = buildAlignedDerivation(step, system, [step], topic.varsDb, topic.solverRelations);
+    validateDerivationLatex(derivation);
+    assertDerivationMatchesAnswer(derivation, 0.2, "cooling_tower_drift_percent_to_fraction", topic.varsDb, "kg/s");
+  });
+
   test("Regression: empirical °C-contract target boxed in °R shows the offset/scale conversion row", () => {
     const topic = TOPICS.hvac_air_properties;
     const S = { P_wb: 2.99321, t_wb: 535, _u: { P_wb: "kPa", t_wb: "°R" } };
