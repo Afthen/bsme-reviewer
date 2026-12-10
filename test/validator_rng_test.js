@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { loadAllTopics } from "../src/topics/index.js";
+import { mulberry32 as matrixMulberry32 } from "./matrix_helpers.js";
 import {
   createCheckedValidatorRng,
   createValidatorCase,
@@ -25,6 +26,13 @@ describe("explicit validator RNG contract", () => {
     assert.notEqual(
       deriveValidatorSeed(input),
       deriveValidatorSeed({ ...input, sampleIndex: 1 })
+    );
+  });
+
+  it("shares the exact Mulberry32 primitive with the derivation matrix", () => {
+    assert.deepEqual(
+      Array.from({ length: 16 }, createValidatorRng(12345)),
+      Array.from({ length: 16 }, matrixMulberry32(12345))
     );
   });
 
