@@ -205,7 +205,7 @@ export function isSolverEquation(equation) {
     typeof equation.baseFormula === "string" && Array.isArray(equation.nodes));
 }
 
-export function getSolverRelations(equations = [], varsDb = {}) {
+export function getSolverRelations(equations = [], varsDb = EMPTY_VARS_DB) {
   const relations = [];
   const visit = items => {
     for (const equation of Array.isArray(items) ? items : []) {
