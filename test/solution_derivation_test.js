@@ -230,6 +230,35 @@ test("Boiler efficiency respects the answered Q_flow/Q_f frontier and learner ov
   assert.ok(instance.tex.includes(formatKnown("Q_f", submittedQF)));
   assert.doesNotMatch(instance.tex, /m_flow|h_out|h_in|m_f|HV/);
   assert.equal(instance.tex.includes("\\boxed{"), false, "hidden boiler-efficiency target must remain suppressed");
+
+  // If the target is learner-known (e.g. explicit reveal/given), prefer the
+  // learner-projected value over the hidden expectedVal still attached to step.
+  const knownTargetValue = system.eta_B * 1.000123;
+  const knownTargetSystem = { ...learnerSystem, eta_B: knownTargetValue };
+  const knownTargetStep = { ...safeFallbackStep, expectedVal: system.eta_B };
+  const knownTargetResult = buildAlignedDerivationWithAnalysis(
+    knownTargetStep,
+    knownTargetSystem,
+    [],
+    boilerTopic.varsDb,
+    boilerTopic.equations,
+    new Set(["Q_flow", "Q_f", "eta_B"]),
+    [],
+    {}
+  );
+  const expectedLearnerResult = buildAlignedDerivationWithAnalysis(
+    { ...safeFallbackStep, expectedVal: knownTargetValue },
+    knownTargetSystem,
+    [],
+    boilerTopic.varsDb,
+    boilerTopic.equations,
+    new Set(["Q_flow", "Q_f", "eta_B"]),
+    [],
+    {}
+  );
+  const boxedValue = result => result.tex.match(/\\\\boxed\\{([^}]*)\\}/)?.[1];
+  assert.equal(boxedValue(knownTargetResult), boxedValue(expectedLearnerResult),
+    "known target must use the learner-projected value before hidden expectedVal");
 });
 
 test("composition respects the active SI/US formula variant", () => {
