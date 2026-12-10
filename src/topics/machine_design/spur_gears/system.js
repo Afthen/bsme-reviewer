@@ -81,7 +81,7 @@ export function createGroundTruthSystem({ sys = null } = {}) {
       D_P1: "mm", D_P2: "mm", C: "mm", a: "mm", d: "mm", c: "mm", h: "mm", h_k: "mm",
       D_o: "mm", D_r: "mm", D_b: "mm", b: "mm", p_b: "mm", P_c: "mm", t: "mm", m: "mm", B: "mm",
       S_space: "mm", V_m: "m/s", P: "kW", M_t: "N-m", W_t: "N", W_r: "N", W: "N", s: "MPa",
-      F_D: "N", C_d: "N/mm", F_s: "N", S_n: "MPa", F_w: "N", K_w: "MPa",
+      F_D: "N", C_d: "N/mm", k_buck: "N^0.5*s/m", F_s: "N", S_n: "MPa", F_w: "N", K_w: "MPa",
       phi: "deg", n_1: "rpm", n_2: "rpm", P_d: "teeth/in",
       T_1: "teeth", T_2: "teeth", T: "teeth",
       VR: "dimless", Y: "dimless", y_form: "dimless", k_f: "dimless", Q: "dimless", N_sf: "dimless"
@@ -90,7 +90,7 @@ export function createGroundTruthSystem({ sys = null } = {}) {
     S = {
       sys: currentSys, P_d, m, phi, T_1, T_2, VR, n_1, n_2, D_P1, D_P2, C,
       P_c, a, d, c, h, h_k, D_o, D_r, D_b, t, S_space, B, p_b, b, V_m, P, W_t, M_t, W_r, W, s, Y, y_form,
-      F_D, C_d, k_f, S_n, F_s, N_sf, Q, K_w, F_w, _u, _names
+      F_D, C_d, k_buck, k_f, S_n, F_s, N_sf, Q, K_w, F_w, _u, _names
     };
   } else {
     const P_d = [2, 3, 4, 5, 6, 8, 10, 12][Math.floor(Math.random() * 8)];
@@ -125,7 +125,8 @@ export function createGroundTruthSystem({ sys = null } = {}) {
     const W_r = W_t * Math.tan(phiRad);
     const W = W_t / Math.cos(phiRad);
     const s = (W_t * P_d) / (b * Y);
-    const C_d = 400;
+    // Synthetic reference assumption: 400 N/mm, projected into the US frame.
+    const C_d = convertUnitValue(400, "N/mm", "lb_f/in");
     const k_buck = 0.05;
     const F_D = W_t + (k_buck * V_m * (b * C_d + W_t)) / (k_buck * V_m + Math.sqrt(b * C_d + W_t));
 
@@ -141,7 +142,7 @@ export function createGroundTruthSystem({ sys = null } = {}) {
       D_P1: "in", D_P2: "in", C: "in", a: "in", d: "in", c: "in", h: "in", h_k: "in",
       D_o: "in", D_r: "in", D_b: "in", b: "in", p_b: "in", P_c: "in", t: "in", m: "mm", B: "in",
       S_space: "in", V_m: "ft/min", P: "hp", M_t: "lb-in", W_t: "lb", W_r: "lb", W: "lb", s: "psi",
-      F_D: "lb", C_d: "lb_f/in", F_s: "lb", S_n: "psi", F_w: "lb", K_w: "psi",
+      F_D: "lb", C_d: "lb_f/in", k_buck: "lb_f^0.5*min/ft", F_s: "lb", S_n: "psi", F_w: "lb", K_w: "psi",
       phi: "deg", n_1: "rpm", n_2: "rpm", P_d: "teeth/in",
       T_1: "teeth", T_2: "teeth", T: "teeth",
       VR: "dimless", Y: "dimless", y_form: "dimless", k_f: "dimless", Q: "dimless", N_sf: "dimless"
@@ -150,7 +151,7 @@ export function createGroundTruthSystem({ sys = null } = {}) {
     S = {
       sys: currentSys, P_d, m, phi, T_1, T_2, VR, n_1, n_2, D_P1, D_P2, C,
       P_c, a, d, c, h, h_k, D_o, D_r, D_b, t, S_space, B, p_b, b, V_m, P, W_t, M_t, W_r, W, s, Y, y_form,
-      F_D, C_d, k_f, S_n, F_s, N_sf, Q, K_w, F_w, _u, _names
+      F_D, C_d, k_buck, k_f, S_n, F_s, N_sf, Q, K_w, F_w, _u, _names
     };
   }
 
