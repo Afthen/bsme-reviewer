@@ -33,6 +33,18 @@ The application uses native browser ES modules. It is a local browser applicatio
 | [Constant Classification](docs/constant-classification.md) | Scientific parameter classes, goal eligibility, and sampled physical values. |
 | [Multiple-Choice Review](docs/multiple-choice.md) | MCQ bank layout, imports, persistence, and separation from generated-problem mastery. |
 
+## Local static run
+
+From a clean checkout, generate the topic registry before serving the application:
+
+```sh
+npm ci
+npm run gen:registry
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000` in a browser. The app uses native ES modules and must be served over HTTP; do not open `index.html` through `file://`. The generated topic registry is derived output—never hand-edit `src/topics/index.js`. For Playwright setup, supported browser versions, and verification commands, follow [Browser Testing](docs/browser-testing.md).
+
 ## Unit converter
 
 Interactive unit conversion uses an in-place dial over the fraction slot being edited. Vertical navigation follows equivalent forms declared by the unit decomposition registry; horizontal navigation selects registered variants for the focused slot. The dial does not create prefixes or compound expressions outside the unit catalog contract. The converter card starts from a neutral value of 1; the caller cannot pass a generated problem answer into its initial value. It presents the value, source unit, converted result, target unit, and factor-label derivation together.
