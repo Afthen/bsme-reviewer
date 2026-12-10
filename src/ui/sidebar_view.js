@@ -142,6 +142,32 @@ export function initSidebarView() {
     }
   });
 
+  let previousDesktopLayout = isDesktopLayout();
+  window.addEventListener?.("resize", () => {
+    const desktopLayout = isDesktopLayout();
+    if (desktopLayout === previousDesktopLayout) return;
+
+    // Preserve whether the navigation was open while translating between the
+    // desktop persistent column and the mobile modal drawer.
+    const wasOpen = previousDesktopLayout
+      ? !drawer.classList.contains("collapsed")
+      : drawer.classList.contains("open");
+    previousDesktopLayout = desktopLayout;
+
+    if (desktopLayout) {
+      drawer.classList.remove("open");
+      drawer.classList.toggle("collapsed", !wasOpen);
+      overlay.classList.remove("active");
+    } else {
+      drawer.classList.remove("collapsed");
+      drawer.classList.toggle("open", wasOpen);
+      overlay.classList.toggle("active", wasOpen);
+    }
+    syncAccessibility(wasOpen);
+    if (!wasOpen && drawer.contains(document.activeElement)) hamburger?.focus();
+    else if (wasOpen && !desktopLayout) closeButton?.focus();
+  });
+
   syncAccessibility(
     isDesktopLayout()
       ? !drawer.classList.contains("collapsed")
