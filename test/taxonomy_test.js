@@ -1006,4 +1006,19 @@ test("the real mastery engine's endpoint score drives autonomous relation select
   assert.ok(result, "the unseen relation must remain generatable");
   assert.equal(result.targetEqId, unseenRelation.id,
     "a fully mastered relation has zero selection weakness and must not be selected while unseen material remains");
+
+  const unseenInitial = getMasteryDetails(unseenRelation, topic);
+  while (getMasteryDetails(unseenRelation, topic).attempts < unseenInitial.complexity) {
+    recordAttempt(unseenRelation, true, topic.id);
+  }
+  assert.equal(getMasteryDetails(unseenRelation, topic).selectionMastery, 1);
+  const allMasteredFallback = generateAutonomousProblem(
+    [easyRelation, unseenRelation],
+    { x: 3, a: 1, b: 2, y: 7, c: 3, d: 4 },
+    {},
+    relation => getDecayedMastery(relation, topic),
+    topic
+  );
+  assert.ok(allMasteredFallback, "the material-weight fallback must keep generation reachable when every selection weakness is zero");
+  assert.ok([easyRelation.id, unseenRelation.id].includes(allMasteredFallback.targetEqId));
 });
