@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { loadAllTopics } from "../src/topics/index.js";
 import {
   createCheckedValidatorRng,
   createValidatorCase,
@@ -65,6 +66,21 @@ describe("explicit validator RNG contract", () => {
     assert.throws(() => deriveValidatorSeed({
       rootSeed: 1, topicId: "x", systemMode: "SI", sampleIndex: -1
     }), /sampleIndex/);
+  });
+
+  it("samples distinct valid physical states across root seeds for a stochastic topic", async () => {
+    const topics = await loadAllTopics();
+    const topic = topics.find(item => item.id === "hvac_cooling_tower");
+    assert.ok(topic, "cooling-tower topic must remain in the all-topic registry");
+    const projections = new Set();
+    for (const rootSeed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const sample = createValidatorCase({
+        rootSeed, topicId: topic.id, systemMode: "SI", sampleIndex: 0
+      });
+      const system = topic.createSystem({ sys: "SI", rng: sample.rng });
+      projections.add(JSON.stringify(projectValidatorInputs(system)));
+    }
+    assert.ok(projections.size > 1, "distinct root seeds must exercise distinct valid cooling-tower states");
   });
 
   it("projects physical values and unit frames in stable key order", () => {
