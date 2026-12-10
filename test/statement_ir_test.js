@@ -536,7 +536,7 @@ test("IR validator rejects malformed nested records without throwing", () => {
 
 
 test("collection validation rejects a malformed referenced given without throwing", () => {
-  const ir = buildStatementIR({
+  const ir = structuredClone(buildStatementIR({
     givens: ["T_1", "P_1"],
     visibleGoals: [],
     system: { T_1: 30, P_1: 101, _u: { T_1: "°C", P_1: "kPa" } },
@@ -550,7 +550,7 @@ test("collection validation rejects a malformed referenced given without throwin
         rowLabel: "Stream", columnLabel: "Pressure", columnOrder: 1
       } }
     }
-  });
+  }));
   const collection = ir.facts.find(fact => fact.kind === "collection");
   const row = collection.payload.rows[0];
   row.cellFactIds[0] = "given:malformed:0";
