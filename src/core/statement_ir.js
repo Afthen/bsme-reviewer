@@ -416,35 +416,49 @@ export function validateStatementIR(ir) {
           fact.id !== "collection:" + fact.payload.id) {
         errors.push("invalid-collection-fact:" + fact.id);
       }
-      const columnIds = (fact.payload.columns || []).map(column => column.id);
-      const columnOrders = (fact.payload.columns || []).map(column => column.order);
+      const columns = Array.isArray(fact.payload.columns) ? fact.payload.columns : [];
+      const rows = Array.isArray(fact.payload.rows) ? fact.payload.rows : [];
+      const validColumns = columns.every(column => column && typeof column === "object" &&
+        typeof column.id === "string" && column.id.trim() && typeof column.label === "string" &&
+        Number.isSafeInteger(column.order));
+      if (!validColumns) errors.push("invalid-collection-column-shape:" + fact.id);
+      const columnIds = columns.filter(Boolean).map(column => column.id);
+      const columnOrders = columns.filter(Boolean).map(column => column.order);
       if (new Set(columnIds).size !== columnIds.length ||
           new Set(columnOrders).size !== columnOrders.length) {
         errors.push("duplicate-collection-column:" + fact.id);
       }
-      const rowIndexes = (fact.payload.rows || []).map(row => row.index);
+      const validRows = rows.every(row => row && typeof row === "object" &&
+        Number.isSafeInteger(row.index) && (row.rowName === null || typeof row.rowName === "string"));
+      if (!validRows) errors.push("invalid-collection-row-metadata:" + fact.id);
+      const rowIndexes = rows.filter(Boolean).map(row => row.index);
       if (new Set(rowIndexes).size !== rowIndexes.length) errors.push("duplicate-collection-row:" + fact.id);
       const flattenedCells = [];
-      for (const row of fact.payload.rows || []) {
-        if (!Array.isArray(row.cellFactIds) || row.cellFactIds.length !== columnIds.length) {
+      for (const row of rows) {
+        if (!row || !Array.isArray(row.cellFactIds) || row.cellFactIds.length !== columnIds.length) {
           errors.push("invalid-collection-row-shape:" + fact.id);
           continue;
         }
         for (const factId of row.cellFactIds) {
           if (factId === null) continue;
           flattenedCells.push(factId);
-          const cellFact = byId.get(factId) || ir.facts.find(item => item.id === factId);
+          const cellFact = byId.get(factId) || ir.facts.find(item => item && item.id === factId);
           if (cellFact?.kind !== "given" || cellFact.payload.collectionId !== fact.payload.id) {
             errors.push("invalid-collection-cell:" + factId);
           }
         }
       }
-      if (JSON.stringify(flattenedCells) !== JSON.stringify(fact.payload.cellFactIds || [])) {
+      if (!Array.isArray(fact.payload.cellFactIds) ||
+          JSON.stringify(flattenedCells) !== JSON.stringify(fact.payload.cellFactIds)) {
         errors.push("collection-cell-index-mismatch:" + fact.id);
       }
     } else if (fact.kind === "selectedRelation") {
       if (Object.prototype.hasOwnProperty.call(fact.payload, "value") ||
+          typeof fact.payload.relationId !== "string" || !fact.payload.relationId ||
+          typeof fact.payload.target !== "string" ||
           !Array.isArray(fact.payload.nodes) ||
+          !Array.isArray(fact.payload.operands) ||
+          fact.payload.nodes.some(node => typeof node !== "string" || !node) ||
           !fact.payload.nodes.includes(fact.payload.target) ||
           JSON.stringify(fact.payload.operands) !== JSON.stringify(
             fact.payload.nodes.filter(node => node !== fact.payload.target)
@@ -460,7 +474,8 @@ export function validateStatementIR(ir) {
     }
   }
 
-  const expectedVisible = ir.facts.filter(fact => fact?.visibility === true).map(fact => fact.id).sort();
+  const expectedVisible = ir.facts.filter(fact => fact && fact.visibility === true && typeof fact.id === "string")
+    .map(fact => fact.id).sort();
   const actualVisible = [...ir.visibleFactIds].sort();
   if (JSON.stringify(expectedVisible) !== JSON.stringify(actualVisible)) errors.push("visible-fact-index-mismatch");
 
@@ -483,44 +498,58 @@ export function validateStatementIR(ir) {
     }
   }
 
-  const allGivenIds = ir.facts.filter(fact => fact.kind === "given").map(fact => fact.id).sort();
+  const allGivenIds = ir.facts.filter(fact => fact && fact.kind === "given").map(fact => fact.id).sort();
   const collectionList = Array.isArray(ir.collections) ? ir.collections : [];
   const scalarGivenIds = Array.isArray(ir.scalarGivenFactIds) ? ir.scalarGivenFactIds : [];
   const collectionCellIds = collectionList.flatMap(collection =>
-    (Array.isArray(collection.rows) ? collection.rows : [])
-      .flatMap(row => (Array.isArray(row.cellFactIds) ? row.cellFactIds : []).filter(Boolean))
+    collection && Array.isArray(collection.rows)
+      ? collection.rows.flatMap(row => row && Array.isArray(row.cellFactIds)
+        ? row.cellFactIds.filter(id => id !== null && id !== undefined)
+        : [])
+      : []
   );
   const coveredGivenIds = [...scalarGivenIds, ...collectionCellIds].sort();
   if (JSON.stringify(allGivenIds) !== JSON.stringify(coveredGivenIds)) {
     errors.push("given-fact-coverage-mismatch");
   }
-  const collectionFacts = ir.facts.filter(fact => fact.kind === "collection").map(fact => fact.id).sort();
+  const collectionFacts = ir.facts.filter(fact => fact && fact.kind === "collection").map(fact => fact.id).sort();
   const collectionIndexIds = Array.isArray(ir.collectionFactIds) ? ir.collectionFactIds : [];
   if (JSON.stringify(collectionFacts) !== JSON.stringify([...collectionIndexIds].sort())) {
     errors.push("collection-fact-index-mismatch");
   }
-  const goalFacts = ir.facts.filter(fact => fact.kind === "goal").map(fact => fact.id).sort();
+  const goalFacts = ir.facts.filter(fact => fact && fact.kind === "goal").map(fact => fact.id).sort();
   const goalIndexIds = Array.isArray(ir.goalFactIds) ? ir.goalFactIds : [];
   if (JSON.stringify(goalFacts) !== JSON.stringify([...goalIndexIds].sort())) {
     errors.push("goal-fact-index-mismatch");
   }
-  const selectedFacts = ir.facts.filter(fact => fact.kind === "selectedRelation" && fact.visibility).map(fact => fact.id);
+  const selectedFacts = ir.facts.filter(fact => fact && fact.kind === "selectedRelation" && fact.visibility).map(fact => fact.id);
   const selectedIndexIds = Array.isArray(ir.selectedRelationFactIds) ? ir.selectedRelationFactIds : [];
   if (JSON.stringify(selectedFacts) !== JSON.stringify(selectedIndexIds)) {
     errors.push("selected-relation-index-mismatch");
   }
   const availableOperandVariables = new Set(
-    ir.facts.filter(fact => fact.kind === "given" && fact.visibility).map(fact => fact.payload.variable)
+    ir.facts.filter(fact => fact && fact.kind === "given" && fact.visibility && fact.payload)
+      .map(fact => fact.payload.variable)
   );
   for (const id of selectedIndexIds) {
     const relationFact = byId.get(id);
     if (!relationFact || relationFact.kind !== "selectedRelation") continue;
+    if (!Array.isArray(relationFact.payload?.operands)) {
+      errors.push("invalid-selected-relation-operands:" + id);
+      continue;
+    }
     const missing = relationFact.payload.operands.filter(variable => !availableOperandVariables.has(variable));
     if (missing.length) errors.push("selected-relation-dependency-unavailable:" + id);
-    availableOperandVariables.add(relationFact.payload.target);
+    if (typeof relationFact.payload.target === "string") availableOperandVariables.add(relationFact.payload.target);
   }
 
-  for (const collection of (Array.isArray(ir.collections) ? ir.collections : [])) {
+  for (const collection of collectionList) {
+    if (!collection || typeof collection !== "object" ||
+        typeof collection.id !== "string" || typeof collection.factId !== "string" ||
+        !Array.isArray(collection.rows)) {
+      errors.push("invalid-collection-index-entry");
+      continue;
+    }
     const fact = byId.get(collection.factId);
     if (!fact || fact.kind !== "collection" || fact.payload.id !== collection.id ||
         JSON.stringify(fact.payload.rows) !== JSON.stringify(collection.rows)) {
