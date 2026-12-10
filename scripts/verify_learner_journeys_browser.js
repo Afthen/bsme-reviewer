@@ -603,6 +603,16 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
       "Independent shaft oracle requires visible given " + variable);
     return quantity;
   };
+  if (target === "F") {
+    const F_v = forceToNewtons(requireQuantity(Fv_display, "F_v"));
+    const F_h = forceToNewtons(requireQuantity(Fh_display, "F_h"));
+    return { F: Math.hypot(F_v, F_h) };
+  }
+  if (target === "I") {
+    const d = lengthToMillimetres(requireQuantity(d_display, "d"));
+    return { I: Math.PI * d ** 4 / 64 };
+  }
+
   const availableSpans = [L_display, a_display, b_display].filter(Boolean).length;
   assert.ok(availableSpans >= 2,
     `Independent shaft oracle needs at least two visible span quantities; target=${target}, visible=${JSON.stringify({ L: L_display, a: a_display, b: b_display })}`);
@@ -610,19 +620,8 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
     : lengthToMillimetres(a_display) + lengthToMillimetres(b_display);
   const a = a_display ? lengthToMillimetres(a_display) : L - lengthToMillimetres(b_display);
   const b = b_display ? lengthToMillimetres(b_display) : L - a;
-  if (target === "L") return { L, a, b };
-  if (target === "a") return { L, a, b };
-  if (target === "b") return { L, a, b };
+  if (target === "L" || target === "a" || target === "b") return { L, a, b };
 
-  if (target === "F") {
-    const F_v = forceToNewtons(requireQuantity(Fv_display, "F_v"));
-    const F_h = forceToNewtons(requireQuantity(Fh_display, "F_h"));
-    return { L, a, b, F: Math.hypot(F_v, F_h) };
-  }
-  if (target === "I") {
-    const d = lengthToMillimetres(requireQuantity(d_display, "d"));
-    return { L, a, b, I: Math.PI * d ** 4 / 64 };
-  }
   if (target === "theta_A") {
     const E = modulusToMPa(requireQuantity(E_display, "E"));
     const F_v = forceToNewtons(requireQuantity(Fv_display, "F_v"));
