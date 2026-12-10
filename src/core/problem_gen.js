@@ -21,7 +21,6 @@ import {
 import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "./dimensions.js";
 import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../cas/units/definitions.js";
 import { getSolverRelations, validateEquationDerivations } from "./equation.js";
-import { applySolverAdmission } from "./solver_admission.js";
 import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "./physical_constraints.js";
 import { CONSTANTS_DB } from "./constants_registry.js";
 
@@ -344,7 +343,7 @@ function buildSingleGraphPath(targetNode, goalVar, relations, S, targetMastery, 
         const newInputs = rawNewInputs.filter(inp => !currentProduced.has(inp));
         const candidateSet = Array.from(new Set([...bestGivens.filter(x => x !== g), ...newInputs]));
 
-        if (candidateSet.length <= fib(8) && canSolveTarget(candidateSet, goalVar, relations, S)) {
+        if (candidateSet.length <= fib(8) && canSolveTarget(candidateSet, goalVar, relations, S, varsDb)) {
           const testSteps = solveDAG(candidateSet, S, relations, varsDb, () => 0);
           const testRequired = pruneSolutionPath(testSteps, goalVar);
 
@@ -408,8 +407,8 @@ function buildSingleGraphPath(targetNode, goalVar, relations, S, targetMastery, 
     const candidateDistractors = Object.keys(S).filter(k => {
       if (k.startsWith("_") || finalUsedVars.has(k) || typeof S[k] !== "number" || isNaN(S[k])) return false;
       const isAlternative = minimalGivens.length === 0
-        ? canSolveTarget([k], goalVar, relations, S)
-        : minimalGivens.some(g => canSolveTarget(minimalGivens.filter(v => v !== g).concat(k), goalVar, relations, S));
+        ? canSolveTarget([k], goalVar, relations, S, varsDb)
+        : minimalGivens.some(g => canSolveTarget(minimalGivens.filter(v => v !== g).concat(k), goalVar, relations, S, varsDb));
       return !isAlternative;
     });
     if (candidateDistractors.length > 0) {
@@ -807,7 +806,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   const systemOptions = options?.systemOptions ?? {};
   let { title, varsDb, createSystem, createSpatialView } = topic;
   let equations = topic.equations || [];
-  let relations = applySolverAdmission(topic.solverRelations || getSolverRelations(equations), varsDb);
+  let relations = getSolverRelations(topic.solverRelations || equations, varsDb);
   if (typeof topic.instantiate === "function" &&
       (Array.isArray(topic.countRange) || typeof topic.countRange === "function")) {
     let n;
@@ -830,7 +829,7 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     varsDb = inst.varsDb;
     equations = inst.equations || equations;
     validateEquationDerivations(equations);
-    relations = applySolverAdmission(inst.solverRelations || getSolverRelations(equations), varsDb);
+    relations = getSolverRelations(inst.solverRelations || equations, varsDb);
     createSystem = inst.createSystem;
     createSpatialView = inst.createSpatialView || createSpatialView;
   }
