@@ -4,7 +4,7 @@
 import { BYPASS_AIR_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 
-export function createBypassAirSystem({ sys = "SI" } = {}) {
+export function createBypassAirSystem({ sys = "SI" , rng = Math.random} = {}) {
   const m_o = 2.0;
   const m_r = 8.0;
   const m_m = m_o + m_r;
@@ -19,7 +19,7 @@ export function createBypassAirSystem({ sys = "SI" } = {}) {
 
   const t_adp = 10.0;
   const h_adp = 30.0;
-  const BF = [0.1, 0.15, 0.2, 0.25][Math.floor(Math.random() * 4)];
+  const BF = [0.1, 0.15, 0.2, 0.25][Math.floor(rng() * 4)];
   const CF = 1 - BF;
   const t_s = t_adp + BF * (t_m - t_adp);
   const h_s = h_adp + BF * (h_m - h_adp);
