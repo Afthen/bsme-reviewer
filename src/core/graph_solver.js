@@ -42,7 +42,7 @@ export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery
         const inputVars = eqNodes.filter(n => n !== targetVar);
         const baseFormula = activeVariant?.baseFormula || eq.baseFormula || (eq.canonical ? `${eq.canonical.lhs} = ${eq.canonical.rhs}` : "");
         const canonicalTex = activeVariant?.canonicalTex || eq.canonicalTex || eq.canonical?.tex || eq.baseFormula || baseFormula;
-        const requiredUnits = activeVariant?.requiredUnits || eq.requiredUnits || null;
+        const requiredUnits = activeVariant?.requiredUnits || activeVariant?.unitContract?.units || eq.requiredUnits || eq.unitContract?.units || null;
 
         const isolated = isolateVariable(baseFormula, targetVar, varsDb);
         if (!isolated.success) {
