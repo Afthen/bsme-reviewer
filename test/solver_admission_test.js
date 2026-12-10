@@ -105,6 +105,14 @@ test("absolute and interval temperature arithmetic preserves affine semantics", 
   assert.ok(Number.isNaN(subtractingAbsoluteTemperaturesIntoPointFrame.value));
   assert.equal(subtractingAbsoluteTemperaturesIntoPointFrame.dimensionalAudit.status, "mismatch");
 
+  const subtractingIntervalFromPoint = evaluate("T1 - dT", "T_out");
+  assert.equal(subtractingIntervalFromPoint.dimensionalAudit.status, "consistent");
+  assert.ok(Math.abs(subtractingIntervalFromPoint.value - 15) < 1e-10);
+
+  const subtractingIntervals = evaluate("dT - dT", "dT_out");
+  assert.equal(subtractingIntervals.dimensionalAudit.status, "consistent");
+  assert.equal(subtractingIntervals.value, 0);
+
   const addingIntervalToPoint = evaluate("T1 + dT", "T_out");
   assert.equal(addingIntervalToPoint.dimensionalAudit.status, "consistent");
   assert.ok(Math.abs(addingIntervalToPoint.value - 25) < 1e-10);
@@ -120,6 +128,19 @@ test("absolute and interval temperature arithmetic preserves affine semantics", 
   const subtractingPointFromInterval = evaluate("dT - T1", "dT_out");
   assert.ok(Number.isNaN(subtractingPointFromInterval.value));
   assert.equal(subtractingPointFromInterval.dimensionalAudit.status, "mismatch");
+});
+
+test("temperature differences derived from energy and heat-capacity terms use the declared interval frame", () => {
+  const thermalVars = {
+    Q: { unit: "J", dimension: DIMENSIONS.ENERGY },
+    m: { unit: "kg", dimension: DIMENSIONS.MASS },
+    cp: { unit: "J/(kg*ΔK)", dimension: DIMENSIONS.SPECIFIC_HEAT_CAPACITY },
+    dT: { unit: "Δ°C", dimension: DIMENSIONS.TEMPERATURE }
+  };
+  assert.equal(
+    auditExpressionDimensions("Q / (m * cp)", "dT", thermalVars).status,
+    "consistent"
+  );
 });
 
 test("known mismatches are excluded for non-strict equations while unknown legacy audits remain eligible", () => {
