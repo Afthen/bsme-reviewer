@@ -149,14 +149,17 @@ export function applyDimensionalSolverAdmission(equation, varsDb = {}) {
   const failures = audits.filter(audit =>
     audit.status === "mismatch" || (strict && audit.status !== "consistent")
   );
-  const admitted = equation.solverCapable !== false && failures.length === 0;
-  const reason = admitted
-    ? audits.some(audit => audit.status === "unknown")
-      ? "non-strict-dimensional-audit-unknown"
-      : null
-    : failures.map(failure =>
+  const explicitlyNonSolver = equation.solverCapable === false;
+  const admitted = !explicitlyNonSolver && failures.length === 0;
+  const reason = failures.length
+    ? failures.map(failure =>
         `${failure.surface}: ${failure.reason || failure.status}`
-      ).join("; ");
+      ).join("; ")
+    : explicitlyNonSolver
+      ? "equation-explicitly-non-solver-capable"
+      : audits.some(audit => audit.status === "unknown")
+        ? "non-strict-dimensional-audit-unknown"
+        : null;
 
   return Object.freeze({
     ...equation,
@@ -168,7 +171,7 @@ export function applyDimensionalSolverAdmission(equation, varsDb = {}) {
       reason,
       audits: Object.freeze(audits)
     }),
-    ...(!admitted ? {
+    ...(failures.length ? {
       solverExclusion: Object.freeze({
         code: strict ? "STRICT_DIMENSIONAL_AUDIT_FAILED" : "DIMENSIONAL_MISMATCH",
         message: reason,
