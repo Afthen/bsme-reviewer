@@ -8,10 +8,13 @@ import {
 test("Hyland-Wexler forward property matches independent ice and liquid reference points", () => {
   const iceMinusOne = saturationPressurePa(272.15, "ice");
   const waterAtZero = saturationPressurePa(273.15, "liquid");
+  const waterAtThirtyEight = saturationPressurePa(311.15, "liquid");
   const waterAtForty = saturationPressurePa(313.15, "liquid");
 
   assert.ok(Math.abs(iceMinusOne - 562.67) < 0.1, "−1°C ice saturation reference");
   assert.ok(Math.abs(waterAtZero - 611.213) < 0.01, "0°C liquid-water saturation reference");
+  assert.ok(Math.abs(waterAtThirtyEight - 6632.37) / 6632.37 < 0.0002,
+    "38°C liquid-water reference agrees with independent IAPWS-IF97 within the published correlation tolerance");
   assert.ok(Math.abs(waterAtForty - 7384.4) / 7384.4 < 0.0002,
     "40°C liquid-water reference agrees with IAPWS within the published correlation tolerance");
 });
@@ -43,9 +46,14 @@ test("inverse property returns liquid dew point, ice frost point, and an explici
 });
 
 test("phase and inverse ranges fail closed outside the published ASHRAE domain", () => {
+  assert.doesNotThrow(() => saturationPressurePa(173.15, "ice"));
+  assert.doesNotThrow(() => saturationPressurePa(473.15, "liquid"));
+  assert.throws(() => saturationPressurePa(173.149, "ice"), RangeError);
+  assert.throws(() => saturationPressurePa(473.151, "liquid"), RangeError);
   assert.throws(() => saturationPressurePa(170, "ice"), RangeError);
   assert.throws(() => saturationPressurePa(474, "liquid"), RangeError);
   assert.throws(() => saturationPressurePa(273.15, "steam"), RangeError);
   assert.throws(() => dewFrostPointFromPressurePa(0), RangeError);
+  assert.throws(() => dewFrostPointFromPressurePa(1e-9), RangeError);
   assert.throws(() => dewFrostPointFromPressurePa(2e6), RangeError);
 });
