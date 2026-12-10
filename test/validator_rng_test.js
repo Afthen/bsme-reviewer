@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { loadAllTopics } from "../src/topics/index.js";
 import { validateTopic } from "./validator.js";
 import { createValidatorRng, deriveValidatorSeed } from "../scripts/validator_rng.js";
@@ -57,6 +58,31 @@ test("stochastic topic factories consume the injected RNG rather than global ran
     }
   }
   assert.strictEqual(Math.random, originalRandom, "factory injection must not mutate global Math.random");
+});
+
+test("stochastic topic modules have no direct global Math.random calls", async () => {
+  const files = [
+    "../src/topics/hvac/dryers/system.js",
+    "../src/topics/hvac/cooling_tower/system.js",
+    "../src/topics/machine_design/spur_gears/system.js",
+    "../src/topics/machine_design/bevel_gears/system.js",
+    "../src/topics/machine_design/helical_gears/system.js",
+    "../src/topics/hvac/air_handling/pure_outside_air/system.js",
+    "../src/topics/hvac/air_handling/outside_air_with_return/system.js",
+    "../src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.js",
+    "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.js",
+    "../src/topics/powerplant_design/internal_combustion_engines/diesel_engine/system.js",
+    "../src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/system.js",
+    "../src/topics/powerplant_design/plant_operation/energy_balance/system.js",
+    "../src/topics/powerplant_design/plant_operation/variable_loads/system.js",
+    "../src/topics/powerplant_design/plant_operation/variable_loads/index.js",
+    "../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/index.js",
+    "../src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/index.js"
+  ];
+  for (const path of files) {
+    const source = await readFile(new URL(path, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /Math\\.random\\s*\\(\\s*\\)/, `${path} must consume injected rng`);
+  }
 });
 
 test("seeded RNG streams are deterministic and bounded", () => {
