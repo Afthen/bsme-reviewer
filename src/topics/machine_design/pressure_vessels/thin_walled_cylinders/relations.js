@@ -47,13 +47,15 @@ export const THIN_WALLED_CYLINDERS_RELATIONS = compileRelations([
     id: "eq_pv_cyl_sigma_h",
     name: "Circumferential (Hoop) Stress",
     canonicalTex: "\\sigma_h = \\frac{p_i r_i}{t}",
-    formula: "sigma_h = (p_i * r_i) / t"
+    formula: "sigma_h = (p_i * r_i) / t",
+    constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }]
   }),
   defineRelation({
     id: "eq_pv_cyl_sigma_L",
     name: "Longitudinal (Axial) Stress",
     canonicalTex: "\\sigma_L = \\frac{p_i r_i}{2 t}",
-    formula: "sigma_L = (p_i * r_i) / (2 * t)"
+    formula: "sigma_L = (p_i * r_i) / (2 * t)",
+    constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }]
   }),
   defineRelation({
     id: "eq_pv_cyl_stress_ratio",
