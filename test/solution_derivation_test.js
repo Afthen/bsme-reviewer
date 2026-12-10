@@ -227,14 +227,14 @@ test("Boiler efficiency respects the answered Q_flow/Q_f frontier and learner ov
   const flowKnown = buildSolutionDerivationLayers({ ...args, knownVariables: ["Q_flow"] });
   assert.ok(flowKnown);
   assert.match(flowKnown.applicationFormula, /Q_flow/);
-  assert.match(flowKnown.applicationFormula, /\bm_f\b|\bHV\b);
+  assert.match(flowKnown.applicationFormula, /\bm_f\b|\bHV\b/);
   assert.doesNotMatch(flowKnown.applicationFormula, /m_flow|h_out|h_in/);
 
   const fuelKnown = buildSolutionDerivationLayers({ ...args, knownVariables: ["Q_f"] });
   assert.ok(fuelKnown);
   assert.match(fuelKnown.applicationFormula, /Q_f/);
   assert.match(fuelKnown.applicationFormula, /m_flow|h_out|h_in/);
-  assert.doesNotMatch(fuelKnown.applicationFormula, /\bm_f\b|\bHV\b);
+  assert.doesNotMatch(fuelKnown.applicationFormula, /\bm_f\b|\bHV\b/);
 
   const fullyExpanded = buildSolutionDerivationLayers({ ...args, knownVariables: [] });
   assert.ok(fullyExpanded);
