@@ -261,6 +261,7 @@ export function auditExpressionDimensions(exprOrAst, targetVar, varsDb = {}, uni
 
   const dimensionsMatch = sameDimensions(inferred.dimensions, outputBag.dimMap);
   const temperatureKindMatches = !isTemperatureDimension(inferred.dimensions) ||
+    inferred.temperatureKind === "linear" ||
     inferred.temperatureKind === outputBag.kind;
   const consistent = dimensionsMatch && temperatureKindMatches;
   return Object.freeze({
