@@ -72,11 +72,43 @@ function validateSelectedUnit(token, varsDb, unitOverrides) {
 }
 
 function isTemperatureDimension(dimensions = ZERO) {
-  return sameDimensions(dimensions, { Th: 1 });
+  return isDimEqual(dimensions || ZERO, { Th: 1 });
 }
 
 function isDimensionless(dimensions = ZERO) {
-  return Object.keys(dimensions).length === 0;
+  return Object.keys(physicalDimensions(dimensions || ZERO)).length === 0;
+}
+
+function numericConstant(node) {
+  if (!node) return null;
+  if (node.type === "num") {
+    const value = Number(node.val);
+    return Number.isFinite(value) ? value : null;
+  }
+  if (node.type === "group") return numericConstant(node.expr);
+  if (node.type === "id") {
+    if (node.name === "pi") return Math.PI;
+    if (node.name === "e") return Math.E;
+    return null;
+  }
+  if (node.type === "call" && node.fn === "sqrt") {
+    const value = numericConstant(node.arg);
+    return value !== null && value >= 0 ? Math.sqrt(value) : null;
+  }
+  if (node.type === "binary") {
+    const left = numericConstant(node.left);
+    const right = numericConstant(node.right);
+    if (left === null || right === null) return null;
+    let value;
+    if (node.op === "+") value = left + right;
+    else if (node.op === "-") value = left - right;
+    else if (node.op === "*") value = left * right;
+    else if (node.op === "/") value = right === 0 ? null : left / right;
+    else if (node.op === "^") value = left ** right;
+    else return null;
+    return Number.isFinite(value) ? value : null;
+  }
+  return null;
 }
 
 function inferNode(node, varsDb, unitOverrides, state) {
@@ -97,7 +129,7 @@ function inferNode(node, varsDb, unitOverrides, state) {
       state.unknown.add(node.name);
       return null;
     }
-    const dimensions = physicalDimensions(bag.dimMap);
+    const dimensions = { ...bag.dimMap };
     return {
       dimensions,
       temperatureKind: isTemperatureDimension(dimensions) ? bag.kind : null
@@ -164,7 +196,7 @@ function inferNode(node, varsDb, unitOverrides, state) {
         state.errors.push("Dimensional exponents must be dimensionless");
         return null;
       }
-      const exponent = Number(node.right?.val);
+      const exponent = numericConstant(node.right);
       if (!Number.isFinite(exponent)) {
         state.unknown.add("non-literal exponent");
         return null;
