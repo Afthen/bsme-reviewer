@@ -171,7 +171,7 @@ export function isSolverEquation(equation) {
     typeof equation.baseFormula === "string" && Array.isArray(equation.nodes));
 }
 
-export function getSolverRelations(equations = [], varsDb = null) {
+export function getSolverRelations(equations = [], varsDb = {}) {
   const relations = [];
   const visit = items => {
     for (const equation of Array.isArray(items) ? items : []) {
@@ -180,9 +180,7 @@ export function getSolverRelations(equations = [], varsDb = null) {
         continue;
       }
       if (!equation) continue;
-      const admitted = varsDb
-        ? applyDimensionalSolverAdmission(equation, varsDb)
-        : equation;
+      const admitted = applyDimensionalSolverAdmission(equation, varsDb || {});
       if (isSolverEquation(admitted)) relations.push(admitted);
     }
   };
