@@ -421,8 +421,10 @@ test("typed Buckingham coefficients preserve production equations and SI/US phys
     assert.ok(topic, `Missing loaded topic [${topicId}]`);
     const equation = topic.equations.find(item => item.id === equationId);
     assert.ok(equation, `Missing production equation [${equationId}]`);
-    assert.equal(equation.solverAdmission?.admitted, true,
+    assert.equal(topic.equationAdmissions?.[equationId]?.solverAdmission?.admitted, true,
       `${equationId} must remain solver-admissible with typed empirical coefficients`);
+    assert.strictEqual(topic.solverRelations.find(item => item.id === equationId), equation,
+      `${equationId} solver projection must preserve canonical equation identity`);
     assert.ok(equation.nodes.includes("k_buck"),
       `${equationId} must expose its coefficient as an explicit typed input`);
 

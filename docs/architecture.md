@@ -36,6 +36,12 @@ New generated problems carry only the `projection-layout` spatial-view variant a
 
 See [Spatial Models](spatial-models.md) for the model contract and visual acceptance checklist.
 
+## Canonical equation identity and dimensional admission
+
+A topic's `equations` array is the canonical inventory. Shared equation entities imported by multiple topic leaves must remain the same object across those leaves; a solver graph is an identity-preserving filtered projection of that inventory, not a second collection of enriched clones.
+
+Dimensional admission is topic-schema-specific metadata. Store it in the topic's `equationAdmissions` sidecar, keyed by equation ID, and in the admission cache keyed by canonical equation identity plus schema identity. Never attach topic-specific admission data to, or replace, a shared canonical relation. The generated mastery equation projection must read the corresponding sidecar so its `solverCapable` flag reflects the active schema's admission decision. This keeps canonical identity, per-topic capability, and learner-facing metadata separate without duplicating equation definitions.
+
 ## Topics and taxonomy
 
 - Topic source folders are the canonical generated-problem curriculum structure. `scripts/gen_registry.js` generates runtime manifests. The Pages build and browser-performance workflow run it before serving/publishing, so the generated equation-material manifest is available at startup and the mastery sidebar does not need to dynamically import every topic leaf.

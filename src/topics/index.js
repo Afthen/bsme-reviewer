@@ -154,18 +154,38 @@ export async function loadTopic(id) {
     throw new Error(`Topic [${id}] must expose its canonical equations array.`);
   }
   const varsDb = loadedTopic.varsDb || {};
-  const admit = equation => Array.isArray(equation)
-    ? equation.map(admit)
-    : applyDimensionalSolverAdmission(equation, varsDb);
-  const admittedEquations = equations.map(admit);
-  validateEquationDerivations(admittedEquations);
-  const solverRelations = getSolverRelations(admittedEquations, varsDb);
-  const solverExclusions = Object.freeze(admittedEquations.flat(Infinity).filter(equation =>
-    equation?.solverExclusion
-  ));
+  const equationAdmissions = {};
+  const collectAdmissions = items => {
+    for (const equation of Array.isArray(items) ? items : []) {
+      if (Array.isArray(equation)) {
+        collectAdmissions(equation);
+        continue;
+      }
+      if (!equation || typeof equation !== "object" || !Array.isArray(equation.nodes)) continue;
+      equationAdmissions[equation.id] = applyDimensionalSolverAdmission(equation, varsDb);
+    }
+  };
+  collectAdmissions(equations);
+
+  // Keep the canonical topic inventory and its shared relation objects intact.
+  // Admission decisions are schema-specific sidecar metadata, never replacements.
+  const canonicalEquations = Object.isFrozen(equations)
+    ? equations
+    : Object.freeze([...equations]);
+  validateEquationDerivations(canonicalEquations);
+  const solverRelations = getSolverRelations(canonicalEquations, varsDb);
+  const admissionEntries = Object.entries(equationAdmissions);
+  const solverExclusions = Object.freeze(admissionEntries
+    .filter(([, admission]) => admission?.solverAdmission?.admitted === false)
+    .map(([equationId, admission]) => Object.freeze({
+      equationId,
+      reason: admission.solverAdmission.reason,
+      failures: admission.solverAdmission.audits.filter(audit => audit.status !== "consistent")
+    })));
   const normalizedTopic = Object.freeze({
     ...loadedTopic,
-    equations: Object.freeze(admittedEquations),
+    equations: canonicalEquations,
+    equationAdmissions: Object.freeze(equationAdmissions),
     solverRelations,
     solverExclusions
   });

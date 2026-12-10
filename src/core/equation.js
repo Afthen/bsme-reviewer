@@ -195,7 +195,6 @@ export function applyDimensionalSolverAdmission(equation, varsDb = EMPTY_VARS_DB
     } : {})
   });
   cacheDimensionalAdmission(equation, schema, result);
-  cacheDimensionalAdmission(result, schema, result);
   return result;
 }
 
@@ -214,8 +213,13 @@ export function getSolverRelations(equations = [], varsDb = EMPTY_VARS_DB) {
         continue;
       }
       if (!equation) continue;
-      const admitted = applyDimensionalSolverAdmission(equation, varsDb || EMPTY_VARS_DB);
-      if (isSolverEquation(admitted)) relations.push(admitted);
+      const admission = applyDimensionalSolverAdmission(equation, varsDb || EMPTY_VARS_DB);
+      if (admission?.solverAdmission?.admitted && isSolverEquation(equation)) {
+        // The solver graph is a projection of the canonical inventory. Keep
+        // the original entity identity; dimensional metadata lives in the
+        // schema-keyed admission cache, not on a topic-specific equation clone.
+        relations.push(equation);
+      }
     }
   };
   visit(equations);

@@ -807,10 +807,6 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
   let { title, varsDb, createSystem, createSpatialView } = topic;
   let equations = topic.equations || [];
   let relations = getSolverRelations(topic.solverRelations || equations, varsDb);
-  const bindAdmittedRelations = inventory => inventory.map(equation =>
-    relations.find(relation => relation.id === equation.id) || equation
-  );
-  equations = bindAdmittedRelations(equations);
   if (typeof topic.instantiate === "function" &&
       (Array.isArray(topic.countRange) || typeof topic.countRange === "function")) {
     let n;
@@ -834,7 +830,6 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     equations = inst.equations || equations;
     validateEquationDerivations(equations);
     relations = getSolverRelations(inst.solverRelations || equations, varsDb);
-    equations = bindAdmittedRelations(equations);
     createSystem = inst.createSystem;
     createSpatialView = inst.createSpatialView || createSpatialView;
   }

@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { buildEquationMaterialProjection } from "../src/mastery/material.js";
+import { applyDimensionalSolverAdmission } from "../src/core/equation.js";
 
 const TOPICS_ROOT = path.resolve("src/topics");
 const OUT_FILE = path.join(TOPICS_ROOT, "index.js");
@@ -105,6 +106,12 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
   seenIds.add(topic.id);
 
   const topicEquations = topic.equations;
+  const equationAdmissions = {};
+  for (const equation of topicEquations.flat(Infinity)) {
+    if (equation && typeof equation.id === "string" && Array.isArray(equation.nodes)) {
+      equationAdmissions[equation.id] = applyDimensionalSolverAdmission(equation, topic.varsDb || {});
+    }
+  }
   for (const equation of topicEquations) {
     if (!equation || typeof equation.id !== "string") continue;
     const existing = equationDefinitions.get(equation.id);
@@ -133,10 +140,11 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
         canonicalTex: equation.canonicalTex || "",
         kind: equation.kind || "governing",
         mastery: equation.mastery !== false,
-        solverCapable: equation.solverCapable !== false &&
+        solverCapable: (equationAdmissions[equation.id]?.solverAdmission?.admitted ?? equation.solverCapable !== false) &&
           typeof equation.baseFormula === "string" && Array.isArray(equation.nodes)
       })),
-    sourceEquations: topicEquations
+    sourceEquations: topicEquations,
+    equationAdmissions
   });
 }
 
@@ -144,7 +152,8 @@ entries.sort((a, b) => a.id.localeCompare(b.id));
 
 const materialProjection = buildEquationMaterialProjection(entries.map(entry => ({
   id: entry.id,
-  equations: entry.sourceEquations
+  equations: entry.sourceEquations,
+  equationAdmissions: entry.equationAdmissions
 })));
 const materialByTopic = new Map(
   materialProjection.topics.map(topic => [topic.id, topic])
