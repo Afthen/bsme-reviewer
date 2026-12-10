@@ -103,11 +103,11 @@ test("dimensional admission is reused for the same equation/schema and recompute
   };
   const admitted = applyDimensionalSolverAdmission(equation, varsDb);
   assert.equal(admitted.solverAdmission.admitted, true);
-  assert.strictEqual(applyDimensionalSolverAdmission(admitted, varsDb), admitted);
-  assert.strictEqual(getSolverRelations([admitted], varsDb)[0], admitted);
+  assert.strictEqual(applyDimensionalSolverAdmission(equation, varsDb), admitted);
+  assert.strictEqual(getSolverRelations([equation], varsDb)[0], equation);
 
   const equivalentSchema = { ...varsDb };
-  const recomputed = applyDimensionalSolverAdmission(admitted, equivalentSchema);
+  const recomputed = applyDimensionalSolverAdmission(equation, equivalentSchema);
   assert.notStrictEqual(recomputed, admitted);
   assert.equal(recomputed.solverAdmission.admitted, true);
 });
@@ -280,7 +280,8 @@ test("valid strict equations remain reachable through the shared graph boundary"
   const system = { sys: "SI", F: 10, m: 2, a: 5 };
   const relations = getSolverRelations([valid], varsDb);
   assert.equal(relations.length, 1);
-  assert.equal(relations[0].solverAdmission.admitted, true);
+  assert.strictEqual(relations[0], valid);
+  assert.equal(applyDimensionalSolverAdmission(valid, varsDb).solverAdmission.admitted, true);
   const steps = solveDAG(["m", "a"], system, relations, varsDb);
   assert.equal(steps.length, 1);
   assert.equal(steps[0].targetVar, "F");
@@ -290,7 +291,7 @@ test("valid strict equations remain reachable through the shared graph boundary"
 test("loaded topics enforce every mismatch/strict-unknown audit at the solver boundary", async () => {
   const topics = await loadAllTopics();
   const exclusions = topics.flatMap(topic =>
-    (topic.solverExclusions || []).map(equation => ({ topic, equation }))
+    (topic.solverExclusions || []).map(exclusion => ({ topic, exclusion }))
   );
   assert.ok(exclusions.length > 0, "the audited inventory should expose known exclusions");
 
@@ -298,36 +299,38 @@ test("loaded topics enforce every mismatch/strict-unknown audit at the solver bo
     const relationIds = new Set((topic.solverRelations || []).map(relation => relation.id));
     for (const equation of (topic.equations || []).flat(Infinity)) {
       if (!Array.isArray(equation?.nodes)) continue;
-      const admission = equation.solverAdmission;
-      assert.ok(admission, `${topic.id}/${equation.id} must carry one admission decision`);
+      const admissionRecord = topic.equationAdmissions?.[equation.id];
+      const admission = admissionRecord?.solverAdmission;
+      assert.ok(admission, topic.id + "/" + equation.id + " must carry one sidecar admission decision");
       const audits = admission.audits || [];
       const hasForbiddenAudit = audits.some(audit =>
         audit.status === "mismatch" || (admission.strict && audit.status !== "consistent")
       );
       if (hasForbiddenAudit) {
-        assert.equal(admission.admitted, false, `${topic.id}/${equation.id}`);
-        assert.equal(equation.solverCapable, false, `${topic.id}/${equation.id}`);
-        assert.ok(equation.solverExclusion?.message, `${topic.id}/${equation.id} needs an inspectable exclusion`);
-        assert.ok(!relationIds.has(equation.id), `${topic.id}/${equation.id} must not enter solverRelations`);
+        assert.equal(admission.admitted, false, topic.id + "/" + equation.id);
+        assert.equal(admissionRecord.solverCapable, false, topic.id + "/" + equation.id);
+        assert.ok(admissionRecord.solverExclusion?.message, topic.id + "/" + equation.id + " needs an inspectable exclusion");
+        assert.ok(!relationIds.has(equation.id), topic.id + "/" + equation.id + " must not enter solverRelations");
       } else if (equation.solverCapable === false) {
-        assert.equal(admission.admitted, false, `${topic.id}/${equation.id}`);
-        assert.equal(admission.reason, "equation-explicitly-non-solver-capable", `${topic.id}/${equation.id}`);
-        assert.equal(equation.solverExclusion, undefined, `${topic.id}/${equation.id} is not a dimensional exclusion`);
+        assert.equal(admission.admitted, false, topic.id + "/" + equation.id);
+        assert.equal(admission.reason, "equation-explicitly-non-solver-capable", topic.id + "/" + equation.id);
+        assert.equal(admissionRecord.solverExclusion, undefined, topic.id + "/" + equation.id + " is not a dimensional exclusion");
       } else if (admission.strict) {
-        assert.ok(audits.every(audit => audit.status === "consistent"), `${topic.id}/${equation.id}`);
-        assert.equal(admission.admitted, true, `${topic.id}/${equation.id}`);
+        assert.ok(audits.every(audit => audit.status === "consistent"), topic.id + "/" + equation.id);
+        assert.equal(admission.admitted, true, topic.id + "/" + equation.id);
       } else if (audits.some(audit => audit.status === "unknown")) {
-        assert.equal(admission.admitted, true, `${topic.id}/${equation.id}`);
-        assert.equal(admission.reason, "non-strict-dimensional-audit-unknown", `${topic.id}/${equation.id}`);
+        assert.equal(admission.admitted, true, topic.id + "/" + equation.id);
+        assert.equal(admission.reason, "non-strict-dimensional-audit-unknown", topic.id + "/" + equation.id);
       }
     }
   }
 
-  for (const { topic, equation } of exclusions) {
-    assert.equal(equation.solverCapable, false, `${topic.id}/${equation.id}`);
-    assert.equal(equation.solverAdmission?.admitted, false, `${topic.id}/${equation.id}`);
-    assert.ok(equation.solverAdmission?.reason, `${topic.id}/${equation.id} needs an inspectable reason`);
-    assert.ok(!topic.solverRelations.some(relation => relation.id === equation.id));
+  for (const { topic, exclusion } of exclusions) {
+    const admissionRecord = topic.equationAdmissions?.[exclusion.equationId];
+    assert.equal(admissionRecord?.solverCapable, false, topic.id + "/" + exclusion.equationId);
+    assert.equal(admissionRecord?.solverAdmission?.admitted, false, topic.id + "/" + exclusion.equationId);
+    assert.ok(admissionRecord?.solverAdmission?.reason, topic.id + "/" + exclusion.equationId + " needs an inspectable reason");
+    assert.ok(!topic.solverRelations.some(relation => relation.id === exclusion.equationId));
   }
 });
 

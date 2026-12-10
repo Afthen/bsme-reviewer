@@ -177,7 +177,7 @@ export function applyDimensionalSolverAdmission(equation, varsDb = EMPTY_VARS_DB
         : null;
 
   const result = Object.freeze({
-    ...equation,
+    equationId: equation.id,
     dimensionalAudit,
     solverCapable: admitted,
     solverAdmission: Object.freeze({
@@ -200,7 +200,6 @@ export function applyDimensionalSolverAdmission(equation, varsDb = EMPTY_VARS_DB
 
 export function isSolverEquation(equation) {
   return Boolean(equation && equation.solverCapable !== false &&
-    equation.solverAdmission?.admitted !== false &&
     typeof equation.baseFormula === "string" && Array.isArray(equation.nodes));
 }
 
