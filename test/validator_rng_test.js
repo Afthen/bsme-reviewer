@@ -34,6 +34,31 @@ test("different root seeds produce different stochastic system samples", () => {
   assert.notDeepEqual(first.samples, second.samples);
 });
 
+test("stochastic topic factories consume the injected RNG rather than global randomness", () => {
+  const fixtures = [
+    dryer,
+    topics.find(topic => /Cooling Tower/i.test(topic.title)),
+    topics.find(topic => /Spur Gears/i.test(topic.title)),
+    topics.find(topic => /Variable Loads/i.test(topic.title))
+  ];
+  assert.ok(fixtures.every(Boolean), "all stochastic integration fixtures must exist");
+  const originalRandom = Math.random;
+  for (const topic of fixtures) {
+    for (const system of ["SI", "US"]) {
+      const left = topic.createSystem({
+        sys: system,
+        rng: createValidatorRng(73, topic.id, system, 2)
+      });
+      const right = topic.createSystem({
+        sys: system,
+        rng: createValidatorRng(73, topic.id, system, 2)
+      });
+      assert.deepEqual(left, right, `${topic.id}/${system} must replay exactly`);
+    }
+  }
+  assert.strictEqual(Math.random, originalRandom, "factory injection must not mutate global Math.random");
+});
+
 test("seeded RNG streams are deterministic and bounded", () => {
   const a = createValidatorRng(5, dryer.id, "SI", 0);
   const b = createValidatorRng(5, dryer.id, "SI", 0);
