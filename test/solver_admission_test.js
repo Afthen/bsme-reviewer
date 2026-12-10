@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { DIMENSIONS } from "../src/core/dimensions.js";
+import { parseMathAST } from "../src/cas/ast.js";
+import { evaluatePhysicalAST } from "../src/cas/units/evaluator.js";
 import { auditExpressionDimensions } from "../src/cas/units/dimensional_analysis.js";
 import { applyDimensionalSolverAdmission, getSolverRelations } from "../src/core/equation.js";
 import { solveDAG, canSolveTarget } from "../src/core/graph_solver.js";
@@ -56,6 +58,68 @@ test("angle, count, and percentage retain semantic units without false physical 
     auditExpressionDimensions("torque / torsionalStiffness", "twist", semanticVars).status,
     "consistent"
   );
+});
+
+test("dimensional inference composes powers and function arguments and resolves aliases", () => {
+  const formulaVars = {
+    length: { unit: "m", dimension: DIMENSIONS.LENGTH, nameAliases: ["radius"] },
+    area: { unit: "m^2", dimension: DIMENSIONS.AREA },
+    angle: { unit: "rad", dimension: DIMENSIONS.ANGLE },
+    scalar: { unit: "dimless", dimension: DIMENSIONS.DIMENSIONLESS }
+  };
+  assert.equal(auditExpressionDimensions("length^2", "area", formulaVars).status, "consistent");
+  assert.equal(auditExpressionDimensions("sqrt(area)", "length", formulaVars).status, "consistent");
+  assert.equal(auditExpressionDimensions("radius^2", "area", formulaVars).status, "consistent");
+  assert.equal(auditExpressionDimensions("sin(angle)", "scalar", formulaVars).status, "consistent");
+  assert.equal(auditExpressionDimensions("sin(length)", "scalar", formulaVars).status, "mismatch");
+  assert.equal(auditExpressionDimensions("exp(length)", "scalar", formulaVars).status, "mismatch");
+});
+
+test("absolute and interval temperature arithmetic preserves affine semantics", () => {
+  const temperatureVars = {
+    T1: { unit: "°C", dimension: DIMENSIONS.TEMPERATURE },
+    T2: { unit: "°C", dimension: DIMENSIONS.TEMPERATURE },
+    dT: { unit: "Δ°C", dimension: DIMENSIONS.TEMPERATURE },
+    T_out: { unit: "°C", dimension: DIMENSIONS.TEMPERATURE },
+    dT_out: { unit: "Δ°C", dimension: DIMENSIONS.TEMPERATURE }
+  };
+  const state = {
+    T1: 20,
+    T2: 10,
+    dT: 5,
+    _u: { T1: "°C", T2: "°C", dT: "Δ°C" }
+  };
+  const evaluate = (formula, target) => evaluatePhysicalAST(
+    parseMathAST(formula), state, target, temperatureVars
+  );
+
+  const addingAbsoluteTemperatures = evaluate("T1 + T2", "T_out");
+  assert.ok(Number.isNaN(addingAbsoluteTemperatures.value));
+  assert.equal(addingAbsoluteTemperatures.dimensionalAudit.status, "mismatch");
+
+  const subtractingAbsoluteTemperatures = evaluate("T1 - T2", "dT_out");
+  assert.equal(subtractingAbsoluteTemperatures.dimensionalAudit.status, "consistent");
+  assert.ok(Math.abs(subtractingAbsoluteTemperatures.value - 10) < 1e-10);
+
+  const subtractingAbsoluteTemperaturesIntoPointFrame = evaluate("T1 - T2", "T_out");
+  assert.ok(Number.isNaN(subtractingAbsoluteTemperaturesIntoPointFrame.value));
+  assert.equal(subtractingAbsoluteTemperaturesIntoPointFrame.dimensionalAudit.status, "mismatch");
+
+  const addingIntervalToPoint = evaluate("T1 + dT", "T_out");
+  assert.equal(addingIntervalToPoint.dimensionalAudit.status, "consistent");
+  assert.ok(Math.abs(addingIntervalToPoint.value - 25) < 1e-10);
+
+  const addingPointToInterval = evaluate("dT + T1", "T_out");
+  assert.equal(addingPointToInterval.dimensionalAudit.status, "consistent");
+  assert.ok(Math.abs(addingPointToInterval.value - 25) < 1e-10);
+
+  const addingIntervals = evaluate("dT + dT", "dT_out");
+  assert.equal(addingIntervals.dimensionalAudit.status, "consistent");
+  assert.ok(Math.abs(addingIntervals.value - 10) < 1e-10);
+
+  const subtractingPointFromInterval = evaluate("dT - T1", "dT_out");
+  assert.ok(Number.isNaN(subtractingPointFromInterval.value));
+  assert.equal(subtractingPointFromInterval.dimensionalAudit.status, "mismatch");
 });
 
 test("known mismatches are excluded for non-strict equations while unknown legacy audits remain eligible", () => {
