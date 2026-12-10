@@ -553,6 +553,16 @@ test("ventilated-psychrometer coefficient matches the independent pressure-sensi
   const lowerPressure = evaluate({ ...si, P_t: 80 });
   assert.ok(lowerPressure > siVaporPressure,
     "at fixed dry-/wet-bulb readings, lower total pressure must increase inferred vapor pressure");
+
+  // FAO-56 worked aspirated-psychrometer example: 25.6°C dry bulb,
+  // 19.5°C wet bulb, 87.9 kPa pressure, 2.267 kPa saturation pressure.
+  const faoExample = {
+    P_wb: 2.267, P_t: 87.9, t_db: 25.6, t_wb: 19.5, T_scale: scaleSI,
+    _u: { P_wb: "kPa", P_t: "kPa", t_db: "°C", t_wb: "°C", T_scale: "ΔK" }
+  };
+  assert.ok(Math.abs(evaluate(faoExample) - 1.91204222) < 1e-7,
+    "FAO aspirated-psychrometer worked example must reproduce its independent vapor pressure");
+
 });
 
 
