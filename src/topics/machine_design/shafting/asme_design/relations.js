@@ -49,25 +49,25 @@ export const SHAFT_ASME_RELATIONS = compileRelations([
   }),
   defineRelation({
     id: "eq_shaft_asme_mf",
-    name: "ASME Factored Bending Moment",
+    name: "ASA B17C Factored Bending Moment",
     canonicalTex: "M_f = K_m M",
     formula: "M_f = C_m * M"
   }),
   defineRelation({
     id: "eq_shaft_asme_tf",
-    name: "ASME Factored Torque",
+    name: "ASA B17C Factored Torque",
     canonicalTex: "T_f = K_t T",
     formula: "T_f = C_t * T"
   }),
   defineRelation({
     id: "eq_shaft_asme_te",
-    name: "ASME Equivalent Twisting Moment",
+    name: "ASA B17C Equivalent Twisting Moment",
     canonicalTex: "T_e = \\sqrt{M_f^2 + T_f^2}",
     formula: "T_e = sqrt((M_f^2) + (T_f^2))"
   }),
   defineRelation({
     id: "eq_shaft_asme_me",
-    name: "ASME Equivalent Bending Moment",
+    name: "ASA B17C Equivalent Bending Moment",
     canonicalTex: "M_e = \\frac{1}{2}(M_f + T_e)",
     formula: "M_e = 0.5 * (M_f + T_e)"
   }),
