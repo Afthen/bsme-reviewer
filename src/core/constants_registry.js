@@ -76,20 +76,6 @@ export const CONSTANTS_DB = Object.freeze({
     goalEligibility: "sampled-only",
     aliases: ["Specific Heat at Constant Volume", "c_v"]
   },
-  "P_ref": {
-    name: "Psychrometric Reference Pressure", symbol: "P_{ref}",
-    dimension: DIMENSIONS.PRESSURE, unit: "kPa", valueSI: 100, valueUS: 14.5037738,
-    unitSI: "kPa", unitUS: "psi", isConstant: true,
-    constantClass: "reference_property", goalEligibility: "never",
-    aliases: ["Psychrometric Reference Pressure", "P_ref"]
-  },
-  "T_const": {
-    name: "Liley Empirical Temperature Scale", symbol: "T_{L}",
-    dimension: DIMENSIONS.TEMPERATURE, unit: "ΔK", valueSI: 5333.33, valueUS: 9599.994,
-    unitSI: "ΔK", unitUS: "Δ°R", isConstant: true,
-    constantClass: "empirical_coefficient", goalEligibility: "never",
-    aliases: ["Liley Empirical Temperature Scale", "T_const"]
-  },
   "T_scale": {
     name: "Carrier Empirical Temperature Scale", symbol: "T_{scale}",
     dimension: DIMENSIONS.TEMPERATURE, unit: "ΔK", valueSI: 1500, valueUS: 2700,
