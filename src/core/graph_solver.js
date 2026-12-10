@@ -4,6 +4,7 @@
  * Dynamically resolves SI/US variants and requiredUnits contracts.
  */
 import { isolateVariable } from "../cas/algebra.js";
+import { getSolverRelations } from "./equation.js";
 import { FADING_THRESHOLD, phi } from "../mastery/constants.js";
 
 export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery = () => 0) {
@@ -17,7 +18,7 @@ export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery
   // COMPLEXITY-AWARE SORTING: 
   // We prioritize relations that lead to higher-difficulty algebraic structures 
   // to ensure the engine explores the most challenging paths first.
-  const sortedRelations = [...relations].sort((a, b) => {
+  const sortedRelations = [...getSolverRelations(relations, varsDb)].sort((a, b) => {
     const getDiff = (r) => {
       const variant = (r.variants && S && S.sys && r.variants[S.sys]) ? r.variants[S.sys] : null;
       const nodes = variant?.nodes || r.nodes;
@@ -42,7 +43,7 @@ export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery
         const inputVars = eqNodes.filter(n => n !== targetVar);
         const baseFormula = activeVariant?.baseFormula || eq.baseFormula || (eq.canonical ? `${eq.canonical.lhs} = ${eq.canonical.rhs}` : "");
         const canonicalTex = activeVariant?.canonicalTex || eq.canonicalTex || eq.canonical?.tex || eq.baseFormula || baseFormula;
-        const requiredUnits = activeVariant?.requiredUnits || eq.requiredUnits || null;
+        const requiredUnits = activeVariant?.requiredUnits || activeVariant?.unitContract?.units || eq.requiredUnits || eq.unitContract?.units || null;
 
         const isolated = isolateVariable(baseFormula, targetVar, varsDb);
         if (!isolated.success) {
@@ -101,8 +102,8 @@ export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery
 /**
  * Variant-aware reachability check passing system context S.
  */
-export function canSolveTarget(givensArray, targetVar, relations = [], S = {}) {
-  const steps = solveDAG(givensArray, S, relations, {}, () => 0);
+export function canSolveTarget(givensArray, targetVar, relations = [], S = {}, varsDb = {}) {
+  const steps = solveDAG(givensArray, S, relations, varsDb, () => 0);
   return steps.some(s => s.targetVar === targetVar);
 }
 

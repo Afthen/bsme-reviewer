@@ -9,6 +9,8 @@ import { DIMENSIONS } from "../../../core/dimensions.js";
 export const GEAR_VARS_DB = Object.freeze({
   ...BASE_GEAR_VARS,
 
+  "k_buck": { name: "Buckingham Dynamic-Load Coefficient", symbol: "k_B", dimension: DIMENSIONS.BUCKINGHAM_COEFFICIENT, unit: "N^0.5*s/m", isConstant: true, constantClass: "empirical_coefficient", goalEligibility: "never", baseVar: "k_buck", aliases: ["Buckingham Dynamic-Load Coefficient", "k_buck"] },
+
   "a": { name: "Addendum", symbol: "a", dimension: DIMENSIONS.LENGTH, baseVar: "a", aliases: ["Addendum", "Addendum Height"] },
   "d": { name: "Dedendum", symbol: "d", dimension: DIMENSIONS.LENGTH, baseVar: "d", aliases: ["Dedendum", "Dedendum Depth"] },
   "c": { name: "Tooth Clearance", symbol: "c", dimension: DIMENSIONS.LENGTH, baseVar: "c", aliases: ["Tooth Clearance", "Clearance"] },

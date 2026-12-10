@@ -121,6 +121,7 @@ export function buildEquationMaterialProjection(topics = []) {
           const materialWeight = equation.mastery === false || !family || duplicateInTopic
             ? 0
             : family.complexity / family.contexts.size;
+          const admission = topic.equationAdmissions?.[equation.id] || null;
           return Object.freeze({
             id: equation.id,
             masteryId: key,
@@ -129,7 +130,9 @@ export function buildEquationMaterialProjection(topics = []) {
             kind: equation.kind || "governing",
             mastery: equation.mastery !== false,
             assessable: Boolean(family),
-            solverCapable: equation.solverCapable !== false &&
+            solverCapable: (admission
+              ? admission.solverAdmission?.admitted === true
+              : equation.solverCapable !== false) &&
               typeof equation.baseFormula === "string" &&
               Array.isArray(equation.nodes),
             complexity,

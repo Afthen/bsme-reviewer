@@ -40,6 +40,8 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 ## Project invariants
 
 - Fix root causes rather than symptoms.
+- Audit dimensional validity before equation evaluation or solver admission. Strict unit contracts fail closed on mismatches or unresolved units; known mismatches are never evaluated. Dimensionful empirical coefficients and reference quantities are explicit typed variables, not dimensionless numeric literals.
+- Preserve canonical equation identity across topic leaves. Topic-specific dimensional admission belongs in a sidecar keyed by equation identity and schema; solver relations are identity-preserving filtered projections of the canonical inventory.
 - Keep physical equations free of unit-conversion logic.
 - Maintain one canonical source for topics, equations, and a source-backed engineering-wide unit catalog.
 - Compose generated problem statements from ordered semantic blocks and typed inline segments; structured collections become tables through shared metadata rather than topic-specific markup.

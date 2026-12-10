@@ -299,22 +299,45 @@ try{
       }, null, { timeout: 5000 });
       // Wait for the CSS width/flex transition to settle before measuring SVGs.
       await page.waitForTimeout(250);
+      const activeView=page.locator("#view-problem.active");
       try {
-        await page.waitForSelector("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure",{timeout:60000});
+        await activeView.waitFor({state:"visible",timeout:60000});
       } catch (error) {
         const state=await page.evaluate(()=>({
+          activeViewIds:[...document.querySelectorAll(".view.active")].map(view=>view.id),
+          problemViewClass:document.getElementById("view-problem")?.className??null,
+          studyViewClass:document.getElementById("view-study")?.className??null,
           selectedTopics:localStorage.getItem("bsme.selectedTopicIds"),
-          sessionKeys:Object.keys(localStorage).filter(key=>/problem/i.test(key)),
-          spatialSlot:document.querySelector("#p-spatial-diagram")?.innerHTML.slice(0,2500)??null,
+          sessionKeys:Object.keys(localStorage).filter(key=>/problem|study/i.test(key)),
           title:document.querySelector("#p-title")?.textContent??null,
-          bodyTail:document.body.innerText.slice(-1400)
+          launcherText:document.querySelector("#view-study")?.innerText?.slice(0,1200)??null,
+          bodyTail:document.body.innerText.slice(-1800),
+          problemSlot:document.getElementById("p-spatial-diagram")?.innerHTML.slice(0,1000)??null
+        }));
+        await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-active-view-failure.png`,fullPage:true});
+        throw new Error(`${scenario.name}/${viewport.name}: problem view did not activate; pageErrors=${JSON.stringify(errors)}; consoleErrors=${JSON.stringify(consoleErrors)}; state=${JSON.stringify(state)}; cause=${error.message}`);
+      }
+      const diagram=page.locator("#view-problem.active #p-spatial-diagram .spatial-figure, #view-problem.active #p-spatial-diagram .spatial-svg-figure").first();
+      await diagram.waitFor({state:"attached",timeout:60000});
+      await diagram.scrollIntoViewIfNeeded();
+      const visible=await diagram.isVisible();
+      if(!visible) {
+        const state=await page.evaluate(()=>({
+          activeProblemView:document.querySelector("#view-problem")?.classList.contains("active")??false,
+          figureDiagnostics:[...document.querySelectorAll("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure")].map(figure=>({
+            rect:(()=>{const r=figure.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})(),
+            display:getComputedStyle(figure).display,
+            visibility:getComputedStyle(figure).visibility,
+            opacity:getComputedStyle(figure).opacity
+          }))
         }));
         await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-failure.png`,fullPage:true});
-        throw new Error(`${scenario.name}/${viewport.name}: no diagram rendered; pageErrors=${JSON.stringify(errors)}; consoleErrors=${JSON.stringify(consoleErrors)}; state=${JSON.stringify(state)}; cause=${error.message}`);
+        throw new Error(`${scenario.name}/${viewport.name}: diagram attached but not visible; state=${JSON.stringify(state)}`);
       }
       await page.evaluate(()=>document.fonts?.ready);
       const report=await page.evaluate(viewKind=>{
-        const figure=document.querySelector("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure"),svg=figure?.querySelector("svg");
+        const view=document.getElementById("view-problem"),figure=document.getElementById("p-spatial-diagram")?.querySelector(".spatial-figure, .spatial-svg-figure"),svg=figure?.querySelector("svg");
+        if(!view?.classList.contains("active")||!figure)throw new Error("Active problem view must contain a rendered spatial figure.");
         const projection=figure?.dataset.spatialProjection;
         const model=figure?.dataset.spatialModel;
         const isProjection=viewKind==="projection-layout";
@@ -521,7 +544,6 @@ if(scenario.viewKind==="projection-layout"&&(!report.accessible||report.diagnost
       if(report.duplicateMarkerIds.length)throw new Error(viewport.name+"/"+scenario.name+": duplicate SVG marker IDs "+report.duplicateMarkerIds.join(", "));
       if(report.horizontalOverflow)throw new Error(viewport.name+"/"+scenario.name+": app has horizontal overflow.");
       if(errors.length)throw new Error(viewport.name+"/"+scenario.name+": browser errors "+errors.join("; "));
-      const diagram=page.locator("#p-spatial-diagram .spatial-figure, #p-spatial-diagram .spatial-svg-figure");
       await diagram.scrollIntoViewIfNeeded();
       await diagram.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-diagram.png`});
       await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}.png`,fullPage:true});

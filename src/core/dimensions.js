@@ -12,6 +12,7 @@ export const DIMENSIONS = Object.freeze({
   STRESS: "Pressure / Stress",
   MODULUS: "Elastic / Shear Modulus",
   STIFFNESS: "Spring Rate / Stiffness",
+  BUCKINGHAM_COEFFICIENT: "Buckingham Empirical Coefficient",
   VELOCITY: "Linear Velocity",
   VELOCITY_CUBED: "Linear Velocity Cubed",
   ACCELERATION: "Linear Acceleration",

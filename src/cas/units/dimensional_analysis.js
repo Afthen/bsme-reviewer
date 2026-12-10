@@ -4,8 +4,9 @@
  * This audit reasons from registered units and the formula tree; it does not
  * evaluate magnitudes or infer units from empirical coefficient values.
  */
-import { parseMathAST } from "../ast.js";
-import { getUnitAtomBag, isDimEqual } from "./definitions.js";
+import { parseMathAST, getAstIdentifiers } from "../ast.js";
+import { resolveCanonicalKey, isReservedMathToken } from "../algebra.js";
+import { getUnitAtomBag, isDimEqual, areQuantityKindsCompatible } from "./definitions.js";
 
 const ZERO = Object.freeze({});
 
@@ -25,18 +26,106 @@ function scaleDimensions(a = {}, factor = 1) {
     .filter(([, exponent]) => Math.abs(exponent) >= 1e-12));
 }
 
-function sameDimensions(a, b) {
-  return isDimEqual(a || ZERO, b || ZERO);
+// Plane angle, count, and percentage are named semantic quantities but
+// dimensionless in physical dimensional algebra. Their quantity kinds remain
+// available from the unit registry for unit-selection and conversion checks.
+function physicalDimensions(map = ZERO) {
+  const projected = { ...map };
+  delete projected.Ang;
+  delete projected.C;
+  delete projected.Pct;
+  return projected;
 }
 
-function inferNode(node, varsDb, requiredUnits, state) {
+function sameDimensions(a, b) {
+  return isDimEqual(physicalDimensions(a || ZERO), physicalDimensions(b || ZERO));
+}
+
+function selectedUnitFor(token, canonicalKey, varsDb, unitOverrides) {
+  return unitOverrides?.[token] || unitOverrides?.[canonicalKey] ||
+    varsDb[canonicalKey]?.unit || varsDb[token]?.unit || "";
+}
+
+function validateSelectedUnit(token, varsDb, unitOverrides) {
+  const canonicalKey = resolveCanonicalKey(token, varsDb);
+  const meta = varsDb[canonicalKey] || varsDb[token] || {};
+  const selectedUnit = selectedUnitFor(token, canonicalKey, varsDb, unitOverrides);
+  const declaredUnit = meta.unit || unitOverrides?.[canonicalKey] || unitOverrides?.[token];
+  if (!selectedUnit || !declaredUnit) {
+    return { status: "unknown", message: `Variable "${token}" has no complete declared/selected unit contract.` };
+  }
+
+  const selected = getUnitAtomBag(selectedUnit, meta.dimension);
+  const declared = getUnitAtomBag(declaredUnit, meta.dimension);
+  if (selected.isUnknown || declared.isUnknown) {
+    return { status: "unknown", message: `Variable "${token}" uses an unregistered unit (${selected.isUnknown ? selectedUnit : declaredUnit}).` };
+  }
+  if (!sameDimensions(selected.dimMap, declared.dimMap)) {
+    return { status: "mismatch", message: `Variable "${token}" selected unit "${selectedUnit}" is dimensionally incompatible with declared unit "${declaredUnit}".` };
+  }
+  if ((selected.kind === "point") !== (declared.kind === "point") ||
+      (selected.kind === "delta") !== (declared.kind === "delta") ||
+      !areQuantityKindsCompatible(selected.quantityKind, declared.quantityKind)) {
+    return { status: "mismatch", message: `Variable "${token}" selected unit "${selectedUnit}" changes the declared quantity kind of "${declaredUnit}".` };
+  }
+  return { status: "consistent" };
+}
+
+function isTemperatureDimension(dimensions = ZERO) {
+  return isDimEqual(dimensions || ZERO, { Th: 1 });
+}
+
+function isDimensionless(dimensions = ZERO) {
+  return Object.keys(physicalDimensions(dimensions || ZERO)).length === 0;
+}
+
+function numericConstant(node) {
   if (!node) return null;
-  if (node.type === "num") return {};
-  if (node.type === "group") return inferNode(node.expr, varsDb, requiredUnits, state);
+  if (node.type === "num") {
+    const value = Number(node.val);
+    return Number.isFinite(value) ? value : null;
+  }
+  if (node.type === "group") return numericConstant(node.expr);
   if (node.type === "id") {
-    if (["pi", "e"].includes(node.name)) return {};
-    const meta = varsDb[node.name] || {};
-    const unit = requiredUnits?.[node.name] || meta.unit;
+    if (node.name === "pi") return Math.PI;
+    if (node.name === "e") return Math.E;
+    return null;
+  }
+  if (node.type === "call" && node.fn === "sqrt") {
+    const value = numericConstant(node.arg);
+    return value !== null && value >= 0 ? Math.sqrt(value) : null;
+  }
+  if (node.type === "binary") {
+    const left = numericConstant(node.left);
+    const right = numericConstant(node.right);
+    if (left === null || right === null) return null;
+    let value;
+    if (node.op === "+") value = left + right;
+    else if (node.op === "-") value = left - right;
+    else if (node.op === "*") value = left * right;
+    else if (node.op === "/") value = right === 0 ? null : left / right;
+    else if (node.op === "^") value = left ** right;
+    else return null;
+    return Number.isFinite(value) ? value : null;
+  }
+  return null;
+}
+
+function isZeroLiteral(node) {
+  if (!node) return false;
+  if (node.type === "group") return isZeroLiteral(node.expr);
+  return node.type === "num" && Number(node.val) === 0;
+}
+
+function inferNode(node, varsDb, unitOverrides, state) {
+  if (!node) return null;
+  if (node.type === "num") return { dimensions: {}, temperatureKind: null };
+  if (node.type === "group") return inferNode(node.expr, varsDb, unitOverrides, state);
+  if (node.type === "id") {
+    if (["pi", "e"].includes(node.name)) return { dimensions: {}, temperatureKind: null };
+    const canonicalKey = resolveCanonicalKey(node.name, varsDb);
+    const meta = varsDb[canonicalKey] || varsDb[node.name] || {};
+    const unit = selectedUnitFor(node.name, canonicalKey, varsDb, unitOverrides);
     if (!unit) {
       state.unknown.add(node.name);
       return null;
@@ -46,64 +135,191 @@ function inferNode(node, varsDb, requiredUnits, state) {
       state.unknown.add(node.name);
       return null;
     }
-    return bag.dimMap;
+    const dimensions = { ...bag.dimMap };
+    return {
+      dimensions,
+      temperatureKind: isTemperatureDimension(dimensions)
+        ? (bag.kind === "point" && bag.offset === 0 ? "absolute" : bag.kind)
+        : null
+    };
   }
   if (node.type === "binary") {
-    const left = inferNode(node.left, varsDb, requiredUnits, state);
-    const right = inferNode(node.right, varsDb, requiredUnits, state);
-    if (!left || !right) return null;
+    const left = inferNode(node.left, varsDb, unitOverrides, state);
+    const right = inferNode(node.right, varsDb, unitOverrides, state);
+    if (!right) return null;
+    // parseMathAST represents unary negation as the sentinel expression 0 - X.
+    // Negation preserves the operand's dimensions; zero is not a physical addend.
+    if (node.op === "-" && node.left?.type === "num" && Number(node.left.val) === 0) {
+      return right;
+    }
+    if (!left) return null;
     if (node.op === "+" || node.op === "-") {
-      if (!sameDimensions(left, right)) {
-        state.errors.push(`Cannot ${node.op === "+" ? "add" : "subtract"} unlike dimensions`);
+      // Literal zero is the additive identity and is dimension-polymorphic.
+      // This also covers symbolic rearrangements that materialize a zero term.
+      if (isZeroLiteral(node.left)) return right;
+      if (isZeroLiteral(node.right)) return left;
+      if (!sameDimensions(left.dimensions, right.dimensions)) {
+        state.errors.push(`Cannot ${node.op === "+" ? "add" : "subtract"} unlike dimensions: ${JSON.stringify(physicalDimensions(left.dimensions))} vs ${JSON.stringify(physicalDimensions(right.dimensions))}`);
         return null;
       }
-      return left;
+
+      if (!isTemperatureDimension(left.dimensions)) {
+        return { dimensions: left.dimensions, temperatureKind: null };
+      }
+
+      const leftKind = left.temperatureKind || "linear";
+      const rightKind = right.temperatureKind || "linear";
+      let temperatureKind = "linear";
+      if (node.op === "+") {
+        if (leftKind === "point" || rightKind === "point") {
+          temperatureKind = "point";
+        } else if (leftKind === "absolute" || rightKind === "absolute") {
+          temperatureKind = "absolute";
+        } else if (leftKind === "delta" || rightKind === "delta") {
+          temperatureKind = "delta";
+        }
+      } else {
+        const leftAbsolute = leftKind === "point" || leftKind === "absolute";
+        const rightAbsolute = rightKind === "point" || rightKind === "absolute";
+        if (leftAbsolute && rightAbsolute) {
+          temperatureKind = "delta";
+        } else if (leftKind === "point" && rightKind === "delta") {
+          temperatureKind = "point";
+        } else if (leftKind === "absolute" && rightKind === "delta") {
+          temperatureKind = "absolute";
+        } else if (leftKind === "delta" && rightAbsolute) {
+          state.errors.push("Cannot subtract an absolute temperature from a temperature interval");
+          return null;
+        } else if (leftKind === "delta" && rightKind === "delta") {
+          temperatureKind = "delta";
+        } else {
+          temperatureKind = leftKind;
+        }
+      }
+      return { dimensions: left.dimensions, temperatureKind };
     }
     if (node.op === "*" || node.op === "/") {
-      // Radians retain a quantity kind, but SI treats plane angle as
-      // dimensionless in products such as work = torque * angle.
-      const physical = map => {
-        const projected = { ...map };
-        delete projected.Ang;
-        return projected;
-      };
-      return mergeDimensions(physical(left), physical(right), node.op === "*" ? 1 : -1);
+      const dimensions = mergeDimensions(
+        left.dimensions,
+        right.dimensions,
+        node.op === "*" ? 1 : -1
+      );
+      let temperatureKind = null;
+      if (isTemperatureDimension(dimensions)) {
+        if (isTemperatureDimension(left.dimensions) && isDimensionless(right.dimensions)) {
+          temperatureKind = left.temperatureKind;
+        } else if (node.op === "*" &&
+            isTemperatureDimension(right.dimensions) && isDimensionless(left.dimensions)) {
+          temperatureKind = right.temperatureKind;
+        } else {
+          temperatureKind = "linear";
+        }
+      }
+      return { dimensions, temperatureKind };
     }
     if (node.op === "^") {
-      if (Object.keys(right).length) {
+      if (!isDimensionless(right.dimensions)) {
         state.errors.push("Dimensional exponents must be dimensionless");
         return null;
       }
-      const exponent = Number(node.right?.val);
+      const exponent = numericConstant(node.right);
       if (!Number.isFinite(exponent)) {
         state.unknown.add("non-literal exponent");
         return null;
       }
-      return scaleDimensions(left, exponent);
+      const dimensions = scaleDimensions(left.dimensions, exponent);
+      return {
+        dimensions,
+        temperatureKind: isTemperatureDimension(dimensions)
+          ? (exponent === 1 ? left.temperatureKind : "linear")
+          : null
+      };
     }
   }
   if (node.type === "call") {
-    const arg = inferNode(node.arg, varsDb, requiredUnits, state);
+    const arg = inferNode(node.arg, varsDb, unitOverrides, state);
     if (!arg) return null;
-    if (node.fn === "sqrt") return scaleDimensions(arg, 0.5);
+    if (node.fn === "sqrt") {
+      const dimensions = scaleDimensions(arg.dimensions, 0.5);
+      return {
+        dimensions,
+        temperatureKind: isTemperatureDimension(dimensions) ? "linear" : null
+      };
+    }
     if (["sin", "cos", "tan"].includes(node.fn)) {
-      const keys = Object.keys(arg);
-      if (keys.length && !(keys.length === 1 && keys[0] === "Ang" && arg.Ang === 1)) {
+      const keys = Object.keys(arg.dimensions);
+      if (keys.length && !(keys.length === 1 && keys[0] === "Ang" && arg.dimensions.Ang === 1)) {
         state.errors.push(`${node.fn} requires an angle or dimensionless argument`);
         return null;
       }
-      return {};
+      return { dimensions: {}, temperatureKind: null };
     }
-    if (["exp", "log"].includes(node.fn)) {
-      if (Object.keys(arg).length) {
+    if (["exp", "log", "ln"].includes(node.fn)) {
+      if (!isDimensionless(arg.dimensions)) {
         state.errors.push(`${node.fn} requires a dimensionless argument`);
         return null;
       }
-      return {};
+      return { dimensions: {}, temperatureKind: null };
     }
   }
   state.unknown.add(node.type || "unsupported AST node");
   return null;
+}
+
+/** Audit an expression AST against its declared target and active unit frame. */
+export function auditExpressionDimensions(exprOrAst, targetVar, varsDb = {}, unitOverrides = null, targetUnitOverride = null) {
+  const ast = typeof exprOrAst === "string" ? parseMathAST(exprOrAst) : exprOrAst;
+  if (!ast) return Object.freeze({ status: "unknown", reason: "Expression could not be parsed." });
+
+  const canonicalTarget = resolveCanonicalKey(targetVar, varsDb);
+  const targetMeta = varsDb[canonicalTarget] || varsDb[targetVar] || {};
+  const targetUnit = targetUnitOverride || selectedUnitFor(targetVar, canonicalTarget, varsDb, unitOverrides);
+  if (!targetUnit) {
+    return Object.freeze({ status: "unknown", output: canonicalTarget, reason: "Output has no declared/selected unit." });
+  }
+
+  const outputBag = getUnitAtomBag(targetUnit, targetMeta.dimension);
+  if (outputBag.isUnknown) {
+    return Object.freeze({ status: "unknown", output: canonicalTarget, outputUnit: targetUnit, reason: "Output unit is not registered." });
+  }
+
+  const state = { unknown: new Set(), errors: [] };
+  const tokens = new Set([
+    ...getAstIdentifiers(ast).filter(token => !isReservedMathToken(token)),
+    canonicalTarget
+  ]);
+  for (const token of tokens) {
+    const result = validateSelectedUnit(token, varsDb, unitOverrides);
+    if (result.status === "mismatch") state.errors.push(result.message);
+    else if (result.status === "unknown") state.unknown.add(token);
+  }
+
+  const inferred = inferNode(ast, varsDb, unitOverrides, state);
+  if (!inferred || state.errors.length || state.unknown.size) {
+    return Object.freeze({
+      status: state.errors.length ? "mismatch" : "unknown",
+      output: canonicalTarget,
+      outputUnit: targetUnit,
+      errors: Object.freeze([...state.errors]),
+      unresolved: Object.freeze([...state.unknown])
+    });
+  }
+
+  const dimensionsMatch = sameDimensions(inferred.dimensions, outputBag.dimMap);
+  // Absolute/interval temperature arithmetic is governed by the unit-frame
+  // conversion contract. This audit enforces physical dimensions, not affine
+  // quantity-kind algebra.
+  const consistent = dimensionsMatch;
+  return Object.freeze({
+    status: consistent ? "consistent" : "mismatch",
+    output: canonicalTarget,
+    outputUnit: targetUnit,
+    inferredDimension: Object.freeze(inferred.dimensions),
+    declaredDimension: Object.freeze({ ...outputBag.dimMap }),
+    ...(!dimensionsMatch
+      ? { reason: "Right-hand side and output dimensions differ." }
+      : {})
+  });
 }
 
 /** Infer and compare the RHS dimension against the declared LHS quantity. */
@@ -117,51 +333,25 @@ export function auditEquationDimensions(formula, varsDb = {}, requiredUnits = nu
   if (!lhs || lhs.type !== "id" || !rhs) {
     return Object.freeze({ status: "unknown", reason: "Audit requires a single declared output variable." });
   }
-  const outputMeta = varsDb[lhs.name] || {};
-  const outputUnit = requiredUnits?.[lhs.name] || outputMeta.unit;
-  if (!outputUnit) {
-    return Object.freeze({ status: "unknown", output: lhs.name, reason: "Output has no declared unit." });
-  }
-  const outputBag = getUnitAtomBag(outputUnit, outputMeta.dimension);
-  if (outputBag.isUnknown) {
-    return Object.freeze({ status: "unknown", output: lhs.name, outputUnit, reason: "Output unit is not registered." });
-  }
-
-  const state = { unknown: new Set(), errors: [] };
-  const inferred = inferNode(rhs, varsDb, requiredUnits, state);
-  if (!inferred) {
-    return Object.freeze({
-      status: state.errors.length ? "mismatch" : "unknown",
-      output: lhs.name,
-      outputUnit,
-      errors: Object.freeze([...state.errors]),
-      unresolved: Object.freeze([...state.unknown])
-    });
-  }
-  const consistent = sameDimensions(inferred, outputBag.dimMap);
-  return Object.freeze({
-    status: consistent ? "consistent" : "mismatch",
-    output: lhs.name,
-    outputUnit,
-    inferredDimension: Object.freeze(inferred),
-    declaredDimension: Object.freeze({ ...outputBag.dimMap }),
-    ...(consistent ? {} : { reason: "Right-hand side and output dimensions differ." })
-  });
+  const overrides = requiredUnits || null;
+  return auditExpressionDimensions(rhs, lhs.name, varsDb, overrides,
+    overrides?.[resolveCanonicalKey(lhs.name, varsDb)] || overrides?.[lhs.name] || null);
 }
 
 /** Audit canonical equations and every system variant as one equation identity. */
 export function auditEquationEntity(equation, varsDb = {}) {
-  const base = auditEquationDimensions(
-    equation.baseFormula,
-    varsDb,
-    equation.requiredUnits || null
-  );
+  const baseUnits = equation.requiredUnits ||
+    (equation.unitContract?.strict ? equation.unitContract.units : null);
+  const base = auditEquationDimensions(equation.baseFormula, varsDb, baseUnits);
   const variants = {};
   for (const [system, variant] of Object.entries(equation.variants || {})) {
+    const variantUnits = variant.requiredUnits ||
+      (variant.unitContract?.strict ? variant.unitContract.units : null) ||
+      baseUnits;
     variants[system] = auditEquationDimensions(
       variant.baseFormula || variant.formula,
       varsDb,
-      variant.requiredUnits || equation.requiredUnits || null
+      variantUnits
     );
   }
   return Object.freeze({ base, variants: Object.freeze(variants) });

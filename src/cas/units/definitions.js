@@ -1124,7 +1124,7 @@ export function semanticASTToTex(factors, inline = false, cancelMode = "none") {
     const prefix = factor.prefix ? PREFIX_TEX_SYMBOLS[factor.prefix] || PREFIX_DISPLAY_SYMBOLS[factor.prefix] || factor.prefix : "";
     const symbolTex = unitAtomSymbolTex(factor.base, prefix);
     const exponent = Math.abs(factor.power);
-    const exponentTex = exponent > 1 ? `^{${exponent}}` : "";
+    const exponentTex = exponent !== 1 ? `^{${exponent}}` : "";
     const cancelInside = !!meta?.texRender?.powerInsideCancellation;
 
     let termTex = `${symbolTex}${exponentTex}`;

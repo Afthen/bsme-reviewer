@@ -13,6 +13,7 @@ The generated-problem curriculum focuses on Mechanical Engineering subjects, inc
 - Each topic is a **leaf module** containing its variable schema, canonical equation inventory, and independent ground-truth generator.
 - Generated problem statements are ordered documents of semantic content blocks with typed inline segments, not monolithic topic-authored HTML. The shared composer derives tabular blocks from variable collection metadata and chooses a semantic insertion slot; renderers own presentation. Topic modules declare data meaning, never table markup or fixed layout.
 - The equation inventory includes solver-capable and derivation-only equations. The solver uses a derived projection; it does not replace or redefine the canonical inventory.
+- Every equation is dimensionally audited against its topic schema and active unit contract before numeric evaluation or solver admission. Known mismatches are retained in the canonical inventory with inspectable exclusion metadata, but cannot enter the solver projection; unknown legacy audits remain explicitly distinguishable from verified equations.
 - The shared AST-based formula and algebra engine handles symbolic operations. Do not use `eval`, `new Function`, regex-based formula rewriting, or a runtime CAS dependency.
 - The graph/problem engine selects reachable targets dynamically. Topics do not hardcode fixed givens, starting points, or goal lists.
 - `system.js` computes physical ground truth independently of the solver. It may use the unit converter at representation boundaries, but must not call the solver to calculate the physical result.
@@ -34,6 +35,12 @@ New generated problems carry only the `projection-layout` spatial-view variant a
 - Projection uses one scale factor for both planar axes. Label placement is collision-aware, and desktop/mobile browser screenshots are required to verify the rendered result. A passing SVG parse or source-code review is not visual acceptance.
 
 See [Spatial Models](spatial-models.md) for the model contract and visual acceptance checklist.
+
+## Canonical equation identity and dimensional admission
+
+A topic's `equations` array is the canonical inventory. Shared equation entities imported by multiple topic leaves must remain the same object across those leaves; a solver graph is an identity-preserving filtered projection of that inventory, not a second collection of enriched clones.
+
+Dimensional admission is topic-schema-specific metadata. Store it in the topic's `equationAdmissions` sidecar, keyed by equation ID, and in the admission cache keyed by canonical equation identity plus schema identity. Never attach topic-specific admission data to, or replace, a shared canonical relation. The generated mastery equation projection must read the corresponding sidecar so its `solverCapable` flag reflects the active schema's admission decision. This keeps canonical identity, per-topic capability, and learner-facing metadata separate without duplicating equation definitions.
 
 ## Topics and taxonomy
 

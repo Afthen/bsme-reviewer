@@ -64,22 +64,22 @@ export const HELICAL_RELATION_GRAPH = [
   { 
     id: "eq_helical_buckingham", 
     name: "Buckingham Dynamic Load (Helical)", 
-    nodes: ["F_D", "W_t", "V_m", "psi", "b", "C_d"],
+    nodes: ["F_D", "W_t", "V_m", "psi", "b", "C_d", "k_buck"],
     variants: {
       US: {
-        canonicalTex: "F_D = F_t + \\frac{0.05 v (F_t + b C_d \\cos^2\\psi) \\cos\\psi}{0.05 v + \\sqrt{F_t + b C_d \\cos^2\\psi}}",
-        baseFormula: "F_D = W_t + (0.05 * V_m * (W_t + b * C_d * cos(psi)^2) * cos(psi)) / (0.05 * V_m + sqrt(W_t + b * C_d * cos(psi)^2))",
-        requiredUnits: { V_m: "ft/min", b: "in", W_t: "lb", C_d: "lb_f/in", psi: "°", F_D: "lb" }
+        canonicalTex: "F_D = F_t + \\frac{k_B v (F_t + b C_d \\cos^2\\psi) \\cos\\psi}{k_B v + \\sqrt{F_t + b C_d \\cos^2\\psi}}",
+        baseFormula: "F_D = W_t + (k_buck * V_m * (W_t + b * C_d * cos(psi)^2) * cos(psi)) / (k_buck * V_m + sqrt(W_t + b * C_d * cos(psi)^2))",
+        requiredUnits: { V_m: "ft/min", b: "in", W_t: "lb", C_d: "lb_f/in", psi: "°", k_buck: "lb_f^0.5*min/ft", F_D: "lb" }
       },
       SI: {
-        canonicalTex: "F_D = F_t + \\frac{21 v (F_t + b C_d \\cos^2\\psi) \\cos\\psi}{21 v + \\sqrt{F_t + b C_d \\cos^2\\psi}}",
-        baseFormula: "F_D = W_t + (21 * V_m * (W_t + b * C_d * cos(psi)^2) * cos(psi)) / (21 * V_m + sqrt(W_t + b * C_d * cos(psi)^2))",
-        requiredUnits: { V_m: "m/s", b: "mm", W_t: "N", C_d: "N/mm", psi: "°", F_D: "N" }
+        canonicalTex: "F_D = F_t + \\frac{k_B v (F_t + b C_d \\cos^2\\psi) \\cos\\psi}{k_B v + \\sqrt{F_t + b C_d \\cos^2\\psi}}",
+        baseFormula: "F_D = W_t + (k_buck * V_m * (W_t + b * C_d * cos(psi)^2) * cos(psi)) / (k_buck * V_m + sqrt(W_t + b * C_d * cos(psi)^2))",
+        requiredUnits: { V_m: "m/s", b: "mm", W_t: "N", C_d: "N/mm", psi: "°", k_buck: "N^0.5*s/m", F_D: "N" }
       }
     },
-    canonicalTex: "F_D = F_t + \\frac{0.05 v (F_t + b C_d \\cos^2\\psi) \\cos\\psi}{0.05 v + \\sqrt{F_t + b C_d \\cos^2\\psi}}",
-    baseFormula: "F_D = W_t + (0.05 * V_m * (W_t + b * C_d * cos(psi)^2) * cos(psi)) / (0.05 * V_m + sqrt(W_t + b * C_d * cos(psi)^2))",
-    requiredUnits: { V_m: "ft/min", b: "in", W_t: "lb", C_d: "lb_f/in", psi: "°", F_D: "lb" }
+    canonicalTex: "F_D = F_t + \\frac{k_B v (F_t + b C_d \\cos^2\\psi) \\cos\\psi}{k_B v + \\sqrt{F_t + b C_d \\cos^2\\psi}}",
+    baseFormula: "F_D = W_t + (k_buck * V_m * (W_t + b * C_d * cos(psi)^2) * cos(psi)) / (k_buck * V_m + sqrt(W_t + b * C_d * cos(psi)^2))",
+    requiredUnits: { V_m: "ft/min", b: "in", W_t: "lb", C_d: "lb_f/in", psi: "°", k_buck: "lb_f^0.5*min/ft", F_D: "lb" }
   },
 
   { id: "eq_helical_ratio_factor", name: "Ratio Factor for Gearing", canonicalTex: "Q = \\frac{2 T_2}{T_1 + T_2}", baseFormula: "Q = (2 * T_2) / (T_1 + T_2)", nodes: ["Q", "T_1", "T_2"] },

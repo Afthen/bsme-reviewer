@@ -6,6 +6,21 @@
  * remain available to taxonomy, derivations, and reference resolution.
  */
 import { defineRelation } from "./relation_builder.js";
+import { auditEquationEntity } from "../cas/units/dimensional_analysis.js";
+import { parseMathAST, getAstIdentifiers } from "../cas/ast.js";
+import { resolveCanonicalKey, isReservedMathToken } from "../cas/algebra.js";
+
+const EMPTY_VARS_DB = Object.freeze({});
+const DIMENSIONAL_ADMISSION_CACHE = new WeakMap();
+
+function cacheDimensionalAdmission(equation, varsDb, result) {
+  let bySchema = DIMENSIONAL_ADMISSION_CACHE.get(equation);
+  if (!bySchema) {
+    bySchema = new WeakMap();
+    DIMENSIONAL_ADMISSION_CACHE.set(equation, bySchema);
+  }
+  bySchema.set(varsDb, result);
+}
 
 export function defineEquation(spec = {}, options = {}) {
   const { id, name, canonicalTex } = spec;
@@ -44,17 +59,169 @@ export function defineEquation(spec = {}, options = {}) {
   });
 }
 
+function isStrictDimensionalEquation(equation) {
+  return Boolean(
+    equation?.requiredUnits != null ||
+    equation?.unitContract?.strict === true ||
+    Object.values(equation?.variants || {}).some(variant =>
+      variant?.requiredUnits != null || variant?.unitContract?.strict === true
+    )
+  );
+}
+
+function strictUnitsFor(equation, variant = null) {
+  if (variant?.requiredUnits != null) return variant.requiredUnits;
+  if (variant?.unitContract?.strict) return variant.unitContract.units ?? null;
+  if (equation.requiredUnits != null) return equation.requiredUnits;
+  if (equation.unitContract?.strict) return equation.unitContract.units ?? null;
+  return null;
+}
+
+function auditStrictSurface(formula, units, varsDb, surface, audit) {
+  if (!units || typeof units !== "object" || Array.isArray(units) || Object.keys(units).length === 0) {
+    return Object.freeze({ status: "unknown", surface, reason: "Strict unit contract is missing or empty." });
+  }
+  if (typeof formula !== "string" || !formula.includes("=")) {
+    return Object.freeze({ status: "unknown", surface, reason: "Strict equation surface has no auditable equality formula." });
+  }
+
+  const separator = formula.indexOf("=");
+  const lhs = parseMathAST(formula.slice(0, separator).trim());
+  const rhs = parseMathAST(formula.slice(separator + 1).trim());
+  if (!lhs || lhs.type !== "id" || !rhs) {
+    return Object.freeze({ status: "unknown", surface, reason: "Strict equation surface requires one declared output and a parseable RHS." });
+  }
+
+  const requiredTokens = new Set([
+    lhs.name,
+    ...getAstIdentifiers(rhs).filter(token => !isReservedMathToken(token))
+  ]);
+  const missing = [];
+  for (const token of requiredTokens) {
+    const canonical = resolveCanonicalKey(token, varsDb);
+    if (!Object.hasOwn(units, token) && !Object.hasOwn(units, canonical)) missing.push(token);
+  }
+  if (missing.length) {
+    return Object.freeze({
+      status: "unknown",
+      surface,
+      missingUnits: Object.freeze(missing.sort()),
+      reason: `Strict unit contract omits required token(s): ${missing.sort().join(", ")}.`
+    });
+  }
+  const auditReason = audit.reason || audit.errors?.join("; ") ||
+    (audit.unresolved?.length ? `Unknown or unregistered unit/token(s): ${audit.unresolved.join(", ")}.` : "") ||
+    (audit.status !== "consistent" ? `Dimensional audit status: ${audit.status}.` : null);
+  return Object.freeze({ ...audit, surface, ...(auditReason ? { reason: auditReason } : {}) });
+}
+
+/**
+ * Attach the authoritative dimensional audit and solver-admission decision.
+ * A strict equation is admitted only when every strict base/system surface has
+ * a complete registered unit map and a consistent dimensional audit.
+ */
+export function applyDimensionalSolverAdmission(equation, varsDb = EMPTY_VARS_DB) {
+  if (!equation || typeof equation !== "object" || !Array.isArray(equation.nodes)) return equation;
+  const schema = varsDb && typeof varsDb === "object" ? varsDb : EMPTY_VARS_DB;
+  const cached = DIMENSIONAL_ADMISSION_CACHE.get(equation)?.get(schema);
+  if (cached) return cached;
+
+  const dimensionalAudit = auditEquationEntity(equation, schema);
+  const strict = isStrictDimensionalEquation(equation);
+  const baseIsStrict = equation.requiredUnits != null || equation.unitContract?.strict === true;
+  const audits = [];
+  if (baseIsStrict) {
+    audits.push(auditStrictSurface(
+      equation.baseFormula,
+      strictUnitsFor(equation),
+      schema,
+      "base",
+      dimensionalAudit.base
+    ));
+  } else {
+    audits.push(Object.freeze({ ...dimensionalAudit.base, surface: "base" }));
+  }
+
+  for (const [system, variant] of Object.entries(equation.variants || {})) {
+    const variantIsStrict = variant?.requiredUnits != null ||
+      variant?.unitContract?.strict === true || baseIsStrict;
+    const variantAudit = dimensionalAudit.variants[system] ||
+      { status: "unknown", reason: "Variant audit is missing." };
+    audits.push(variantIsStrict
+      ? auditStrictSurface(
+          variant.baseFormula || variant.formula,
+          strictUnitsFor(equation, variant),
+          schema,
+          system,
+          variantAudit
+        )
+      : Object.freeze({ ...variantAudit, surface: system }));
+  }
+
+  // A known mismatch is never solver-admissible, even without an explicit
+  // requiredUnits map. Unknown audits remain compatible only for legacy,
+  // non-strict equations; strict contracts fail closed on every unknown.
+  const failures = audits.filter(audit =>
+    audit.status === "mismatch" || (strict && audit.status !== "consistent")
+  );
+  const explicitlyNonSolver = equation.solverCapable === false;
+  const admitted = !explicitlyNonSolver && failures.length === 0;
+  const reason = failures.length
+    ? failures.map(failure =>
+        `${failure.surface}: ${failure.reason || failure.status}`
+      ).join("; ")
+    : explicitlyNonSolver
+      ? "equation-explicitly-non-solver-capable"
+      : audits.some(audit => audit.status === "unknown")
+        ? "non-strict-dimensional-audit-unknown"
+        : null;
+
+  const result = Object.freeze({
+    equationId: equation.id,
+    dimensionalAudit,
+    solverCapable: admitted,
+    solverAdmission: Object.freeze({
+      admitted,
+      strict,
+      reason,
+      audits: Object.freeze(audits)
+    }),
+    ...(failures.length ? {
+      solverExclusion: Object.freeze({
+        code: strict ? "STRICT_DIMENSIONAL_AUDIT_FAILED" : "DIMENSIONAL_MISMATCH",
+        message: reason,
+        failures: Object.freeze(failures)
+      })
+    } : {})
+  });
+  cacheDimensionalAdmission(equation, schema, result);
+  return result;
+}
+
 export function isSolverEquation(equation) {
   return Boolean(equation && equation.solverCapable !== false &&
     typeof equation.baseFormula === "string" && Array.isArray(equation.nodes));
 }
 
-export function getSolverRelations(equations = []) {
+export function getSolverRelations(equations = [], varsDb = EMPTY_VARS_DB) {
   const relations = [];
-  for (const equation of Array.isArray(equations) ? equations : []) {
-    if (Array.isArray(equation)) relations.push(...getSolverRelations(equation));
-    else if (isSolverEquation(equation)) relations.push(equation);
-  }
+  const visit = items => {
+    for (const equation of Array.isArray(items) ? items : []) {
+      if (Array.isArray(equation)) {
+        visit(equation);
+        continue;
+      }
+      if (!equation) continue;
+      const admission = applyDimensionalSolverAdmission(equation, varsDb || EMPTY_VARS_DB);
+      if (admission?.solverAdmission?.admitted && isSolverEquation(equation)) {
+        // The solver graph is a projection of the canonical inventory. Keep
+        // the original entity identity; dimensional metadata lives in the
+        // schema-keyed admission cache, not on a topic-specific equation clone.
+        relations.push(equation);
+      }
+    }
+  };
+  visit(equations);
   return Object.freeze(relations);
 }
 

@@ -5,9 +5,10 @@
  */
 
 import { test } from "node:test";
+import { parseMathAST } from "../src/cas/ast.js";
 import assert from "node:assert/strict";
 import {
-  BASE_UNITS, UNIT_FORM_REGISTRY, PREFIXES, getUnitAtomBag, isDimEqual, parseUnitToSemanticAST, convertUnitValue, getUnitQuantityKind, unitToTex
+  BASE_UNITS, UNIT_FORM_REGISTRY, PREFIXES, getUnitAtomBag, isDimEqual, parseUnitToSemanticAST, convertUnitValue, getUnitQuantityKind, unitToTex, evaluatePhysicalAST
 } from "../src/cas/units/index.js";
 import {
   getCategories, ENTRY_BY_ID, composeUnit, chipsFromUnit, buildConversion,
@@ -34,6 +35,73 @@ test("Every registered base unit lands in exactly one category", () => {
   for (const key of Object.keys(BASE_UNITS)) assert.equal(seen.get(key), 1, `${key} must appear once`);
 });
 
+
+
+test("physical AST evaluation fails closed on dimensionally incompatible pure and required-unit expressions", () => {
+  const varsDb = {
+    x: { name: "Length output", dimension: DIMENSIONS.LENGTH, unit: "m" },
+    a: { name: "Length input A", dimension: DIMENSIONS.LENGTH, unit: "m" },
+    b: { name: "Length input B", dimension: DIMENSIONS.LENGTH, unit: "m" },
+    t: { name: "Time input", dimension: DIMENSIONS.TIME, unit: "s" }
+  };
+  const system = { x: 2, a: 1, b: 1, t: 1, _u: { x: "m", a: "m", b: "m", t: "s" } };
+
+  const pureAddMismatch = evaluatePhysicalAST(parseMathAST("a + t"), system, "x", varsDb);
+  assert.ok(Number.isNaN(pureAddMismatch.value));
+  assert.equal(pureAddMismatch.dimensionalAudit.status, "mismatch");
+
+  const pureProductMismatch = evaluatePhysicalAST(parseMathAST("a * t"), system, "x", varsDb);
+  assert.ok(Number.isNaN(pureProductMismatch.value));
+  assert.equal(pureProductMismatch.dimensionalAudit.status, "mismatch");
+
+  const empiricalContractMismatch = evaluatePhysicalAST(
+    parseMathAST("a + b"),
+    system,
+    "x",
+    varsDb,
+    { a: "s", b: "s", x: "m" }
+  );
+  assert.ok(Number.isNaN(empiricalContractMismatch.value));
+  assert.equal(empiricalContractMismatch.dimensionalAudit.status, "mismatch");
+
+  const targetFrameMismatch = evaluatePhysicalAST(
+    parseMathAST("a + b"),
+    { ...system, _u: { ...system._u, x: "s" } },
+    "x",
+    varsDb
+  );
+  assert.ok(Number.isNaN(targetFrameMismatch.value));
+  assert.equal(targetFrameMismatch.dimensionalAudit.status, "mismatch");
+
+  const incompleteContract = evaluatePhysicalAST(
+    parseMathAST("a + b"),
+    system,
+    "x",
+    varsDb,
+    { a: "cm", x: "cm" }
+  );
+  assert.ok(Number.isNaN(incompleteContract.value));
+  assert.equal(incompleteContract.dimensionalAudit.status, "unknown");
+  assert.match(incompleteContract.dimensionalAudit.reason, /omits required token.*b/i);
+});
+
+test("valid strict empirical unit contracts remain numerically evaluable", () => {
+  const varsDb = {
+    x: { name: "Length output", dimension: DIMENSIONS.LENGTH, unit: "m" },
+    a: { name: "Length input A", dimension: DIMENSIONS.LENGTH, unit: "m" },
+    b: { name: "Length input B", dimension: DIMENSIONS.LENGTH, unit: "m" }
+  };
+  const system = { x: 2, a: 1, b: 1, _u: { x: "m", a: "m", b: "m" } };
+  const result = evaluatePhysicalAST(
+    parseMathAST("a + b"),
+    system,
+    "x",
+    varsDb,
+    { a: "cm", b: "cm", x: "cm" }
+  );
+  assert.equal(result.dimensionalAudit.status, "consistent");
+  assert.ok(Math.abs(result.value - 2) < 1e-12);
+});
 
 test("specific volume is a first-class quantity kind with SI and US registered forms", () => {
   assert.equal(DIMENSIONS.SPECIFIC_VOLUME, "Specific Volume");
@@ -816,4 +884,20 @@ test("NIST volume and capacity units preserve U.S., Imperial, dry, liquid, and s
   assert.equal(convertUnitValue(1, "dry_qt", "dry_pt"), 2);
   assert.equal(convertUnitValue(1, "liq_pt", "qt"), 0.5);
   assert.ok(Math.abs(convertUnitValue(1, "acre_ft", "acre*ftUS") - 1) < 1e-10);
+});
+
+test("compound unit formatting preserves fractional exponents in typed derived units", () => {
+  const siUnit = "N^0.5*s/m";
+  const usUnit = "lb_f^0.5*min/ft";
+  const siBag = getUnitAtomBag(siUnit);
+  const usBag = getUnitAtomBag(usUnit);
+
+  assert.equal(siBag.isUnknown, false);
+  assert.equal(usBag.isUnknown, false);
+  assert.deepEqual(siBag.dimMap, { M: 0.5, L: -0.5 });
+  assert.deepEqual(usBag.dimMap, siBag.dimMap);
+  assert.ok(unitToTex(siUnit).includes("^{0.5}"),
+    "SI Buckingham coefficient units must render the square-root exponent");
+  assert.ok(unitToTex(usUnit).includes("^{0.5}"),
+    "US Buckingham coefficient units must render the square-root exponent");
 });

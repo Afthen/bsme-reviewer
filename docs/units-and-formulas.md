@@ -139,6 +139,21 @@ Sources:
 
 Do not use `eval`, `new Function`, regex-based formula rewriting, or a runtime CAS dependency.
 
+### Dimensional inference and evaluation admission
+
+The shared AST dimensional audit is an executable validity boundary, not advisory metadata.
+
+- Infer dimensions compositionally through addition/subtraction, multiplication/division, literal powers, square roots, and supported mathematical functions. Resolve identifiers and aliases against the active topic schema and unit frame.
+- Unary negation preserves the operand's dimension. The parser represents it as `0 - x`; that parser sentinel must not be interpreted as subtracting a dimensionless physical quantity.
+- Literal zero is the additive identity and may combine with a dimensional expression. This exception applies only to the literal numeric zero (including a parenthesized zero), not to arbitrary dimensionless constants.
+- Trigonometric functions accept angle or dimensionless arguments and return dimensionless results. `exp`, `log`, and `ln` require dimensionless arguments and return dimensionless results. Dimensional exponents must be dimensionless and statically evaluable.
+- Every nonzero numeric literal is dimensionless. If an empirical coefficient carries units, represent it as an explicitly declared variable/parameter with a registered unit and include it in the required-unit contract; do not silently assign units to a bare number.
+- A required-unit map is the authoritative evaluation frame for its listed variables, including schema variables whose canonical metadata intentionally omits a default display unit. Every selected/declared unit must still resolve to a registered unit compatible with the variable's declared dimension.
+- A known dimensional mismatch must not expose a numeric result to a solver or learner. Unknown/incomplete strict contracts fail closed; legacy non-strict equations may remain explicitly classified as unknown, but never as dimensionally verified.
+- Solver admission is a projection of the canonical equation inventory. Excluded equations remain inspectable with their audit/exclusion metadata, while the active solver relation list must reference the exact admitted equation objects in that inventory.
+
+Absolute-temperature and temperature-interval conversion/quantity-kind semantics remain owned by the unit registry and evaluator's unit-frame boundary. The dimensional audit verifies physical dimension compatibility; it does not replace affine temperature conversion rules or infer a physical range from a unit.
+
 ## Empirical relations and sources
 
 Empirical correlations must be explicitly classified. A strict unit requirement alone does not make a relation empirical; dimensional consistency alone does not prove a relation universal.

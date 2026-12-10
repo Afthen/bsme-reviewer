@@ -45,7 +45,7 @@ export async function handleGraph(arg, { remaining }) {
   lines.push(`Givens: [${givens.join(", ")}]`);
 
   if (opts.target) {
-    const reachable = canSolveTarget(givens, opts.target, topic.solverRelations, S);
+    const reachable = canSolveTarget(givens, opts.target, topic.solverRelations, S, topic.varsDb);
     lines.push(`Target: ${opts.target} -> Reachable: ${reachable ? "YES" : "NO"}`);
   }
 
