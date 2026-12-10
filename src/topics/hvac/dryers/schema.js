@@ -19,7 +19,7 @@ export const DRYER_VARS_DB = Object.freeze({
   "m_a":    { name: "Drying Air Mass Flow", symbol: "\\dot{m}_a", dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s", aliases: ["Drying Air Mass Flow", "Dry Air Flow Rate", "Dryer Air Mass Rate"] },
   "W_1":    { name: "Entering Air Humidity Ratio", symbol: "W_1", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", aliases: ["Entering Air Humidity Ratio", "Inlet Air Moisture Content"] },
   "W_2":    { name: "Exhaust Air Humidity Ratio", symbol: "W_2", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", aliases: ["Exhaust Air Humidity Ratio", "Leaving Air Moisture Content"] },
-  "v_1":    { name: "Entering Air Specific Volume", symbol: "v_1", dimension: DIMENSIONS.VOLUME, unit: "m^3/kg", aliases: ["Entering Air Specific Volume", "Ambient Air Specific Volume"] },
+  "v_1":    { name: "Entering Air Specific Volume", symbol: "v_1", dimension: DIMENSIONS.SPECIFIC_VOLUME, unit: "m^3/kg", aliases: ["Entering Air Specific Volume", "Ambient Air Specific Volume"] },
   "V_a":    { name: "Entering Air Volume Flow", symbol: "V_a", dimension: DIMENSIONS.VOLUME_FLOW, unit: "m^3/s", aliases: ["Entering Air Volume Flow", "Dryer Blower Capacity", "Inlet Air Volume Rate"] },
   "t_a1":   { name: "Ambient Air Temperature", symbol: "t_{a1}", dimension: DIMENSIONS.TEMPERATURE, unit: "°C", aliases: ["Ambient Air Temperature", "Entering Heater Air Temp"] },
   "t_a2":   { name: "Heated Air Temperature", symbol: "t_{a2}", dimension: DIMENSIONS.TEMPERATURE, unit: "°C", aliases: ["Heated Air Temperature", "Entering Dryer Air Temp"] },
