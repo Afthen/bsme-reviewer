@@ -52,7 +52,7 @@ test("the reported L=600 mm, b=239.747 cm configuration is rejected", () => {
   };
   assert.throws(
     () => validatePhysicalState(invalidState, SHAFT_RIGIDITY_DEFLECTION_VARS_DB, ["L", "a", "b"]),
-    /Physical domain violation for a/
+    /Physical state violation for a/
   );
   assert.throws(
     () => validateRelationConstraints(invalidState, spanRelation, SHAFT_RIGIDITY_DEFLECTION_VARS_DB),
