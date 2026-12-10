@@ -169,7 +169,7 @@ A caller selects a strategy from the declared representation and required operat
 
 Validation is pure and non-mutating. Propagation is deterministic and may assign only values logically determined by the supported rules. If propagation reaches a fixed point with unresolved required variables, the result is underdetermined—not solved. If two supported rules force incompatible values, it is contradictory.
 
-The current legacy `spatial_model.js` solver is a limited propagation solver: it propagates coincident/horizontal/vertical coordinates, explicit offsets, and directed distances when enough coordinates are known. Other recognized constraints are validated but are not a general solver language. The new Phase 1 composition resolver only composes transforms and parameters. Neither should be described as a general geometric solver.
+The retained `spatial_model.js` compatibility solver is a limited propagation solver used for saved version-2 sessions and migration-era tests: it propagates coincident/horizontal/vertical coordinates, explicit offsets, and directed distances when enough coordinates are known. Other recognized constraints are validated but are not a general solver language. The Phase 1 composition resolver only composes transforms and parameters. Neither should be described as a general geometric solver.
 
 ### 5.2 Numerical tolerances
 
