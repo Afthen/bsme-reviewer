@@ -578,10 +578,12 @@ async function readDisplayedQuantityIfPresent(page, variable) {
   const token = locator.first().evaluate((element, variable) => {
     const wrapper = element.closest(".math-token");
     const text = wrapper?.textContent || "";
-    const match = text.match(/=\\s*([+-]?[0-9][0-9,]*(?:\\.[0-9]+)?(?:e[+-]?[0-9]+)?)\\s*(.*)$/i);
+    const match = text.match(/=\s*([+-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)\s*(.*)$/i);
     const unit = wrapper?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.textContent || "";
     return match ? { value: Number(match[1].replaceAll(",", "")), unit: unit || match[2] } : null;
   }, variable);
+  assert.ok(token && Number.isFinite(token.value) && token.unit,
+    `Present visible quantity ${variable} must be parseable; diagnostic=${JSON.stringify(token)}`);
   return token;
 }
 
@@ -601,6 +603,9 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
   const F_v = forceToNewtons(Fv_display);
   const F_h = forceToNewtons(Fh_display);
   const d = lengthToMillimetres(d_display);
+  const availableSpans = [L_display, a_display, b_display].filter(Boolean).length;
+  assert.ok(availableSpans >= 2,
+    `Independent shaft oracle needs at least two visible span quantities; target=${target}, visible=${JSON.stringify({ L: L_display, a: a_display, b: b_display })}`);
   const L = L_display ? lengthToMillimetres(L_display)
     : lengthToMillimetres(a_display) + lengthToMillimetres(b_display);
   const a = a_display ? lengthToMillimetres(a_display) : L - lengthToMillimetres(b_display);
