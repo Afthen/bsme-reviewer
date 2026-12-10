@@ -234,7 +234,12 @@ test("an unseen formula is the neutral prior; a first failure lowers mastery", (
 
   const unseen = getMasteryDetails(easy, topic);
   assert.equal(unseen.hasAttempts, false);
-  assert.equal(unseen.score, 0.5);
+  assert.equal(unseen.hasEvidence, false);
+  assert.equal(unseen.evidenceState, "unassessed");
+  assert.equal(unseen.score, 0.5, "Bayesian posterior remains the neutral prior");
+  assert.equal(unseen.selectionMastery, 0, "unseen material has zero selection mastery");
+  assert.equal(unseen.selectionWeakness, 1, "unseen material retains maximum selection weakness");
+  assert.equal(getDecayedMastery(easy, topic), 0);
   assert.equal(unseen.posteriorAlpha, unseen.posteriorBeta);
 
   recordAttempt(easy, false, topic.id);
@@ -242,7 +247,9 @@ test("an unseen formula is the neutral prior; a first failure lowers mastery", (
   assert.equal(failed.hasAttempts, true);
   assert.ok(failed.score < 0.5);
   assert.ok(failed.posteriorBeta > failed.posteriorAlpha);
-  assert.equal(getDecayedMastery(easy, topic), failed.score);
+  assert.equal(failed.evidenceState, "retained");
+  assert.equal(failed.selectionMastery, 0, "all-failure retained evidence remains maximum weakness");
+  assert.equal(getDecayedMastery(easy, topic), failed.selectionMastery);
 });
 
 test("the same correct observation moves an easy formula more than a hard formula", () => {
@@ -327,7 +334,39 @@ test("fully forgotten evidence converges to the same neutral estimate as unseen 
   assert.equal(forgotten.score, 0.5);
   assert.equal(forgotten.hasEvidence, false);
   assert.equal(forgotten.hasAttempts, true);
+  assert.equal(forgotten.evidenceState, "decayed");
+  assert.equal(forgotten.selectionMastery, 0);
+  assert.equal(forgotten.selectionWeakness, 1);
   assert.equal(forgotten.attempts, 10);
+});
+
+test("fully correct material reaches the exact selection endpoint and then decays with work exposure", () => {
+  const topic = { id: "selection_endpoint_topic", equations: [easy, hard] };
+  reset([topic]);
+  const initial = getMasteryDetails(easy, topic);
+  assert.equal(initial.selectionMastery, 0);
+
+  while (getMasteryDetails(easy, topic).attempts < initial.complexity) {
+    recordAttempt(easy, true, topic.id);
+  }
+  const mastered = getMasteryDetails(easy, topic);
+  assert.equal(mastered.observedMastery, 1);
+  assert.equal(mastered.selectionEvidenceCoverage, 1);
+  assert.equal(mastered.decayMultiplier, 1);
+  assert.equal(mastered.selectionMastery, 1,
+    "all-correct evidence at the complexity-scaled attempt threshold reaches exact 100%");
+  assert.equal(mastered.selectionWeakness, 0);
+  assert.equal(getDecayedMastery(easy, topic), 1);
+
+  recordAttempt(hard, true, topic.id);
+  const decayed = getMasteryDetails(easy, topic);
+  assert.equal(decayed.hasAttempts, true);
+  assert.equal(decayed.hasEvidence, true);
+  assert.ok(decayed.decayMultiplier < 1);
+  assert.ok(decayed.selectionMastery < 1,
+    "work on another formula reduces selection mastery through the existing decay clock");
+  assert.ok(decayed.selectionMastery > 0);
+  assert.equal(getDecayedMastery(easy, topic), decayed.selectionMastery);
 });
 
 test("changing the active review pool changes only future exposure increments", () => {
