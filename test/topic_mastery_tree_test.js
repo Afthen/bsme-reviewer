@@ -281,8 +281,8 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
     const shaftConnections = findNode(host, "category", "Shaft Connections");
     disclosureFor(shaftConnections).click();
     const keyTopic = findNode(host, "topic", "Shaft Keys");
-    assert.equal(percentageFor(keys), "40% · 2/3");
-    assert.equal(percentageFor(shaftConnections), "40% · 2/3");
+    assert.equal(percentageFor(keys), "40% · 2/3 · 1 not assessed");
+    assert.equal(percentageFor(shaftConnections), "40% · 2/3 · 1 not assessed");
     assert.equal(percentageFor(keyTopic), "60% · 2/2");
     assert.ok(checkboxFor(machine));
     assert.ok(checkboxFor(keys));
