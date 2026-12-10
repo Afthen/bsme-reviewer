@@ -32,9 +32,13 @@ async function waitForApp(page) {
 }
 
 async function openStudySidebar(page) {
-  // Exercise the real control so aria-hidden, inert, modal semantics, and
-  // overlay state are synchronized together with the visual drawer class.
-  await page.locator("#btn-hamburger").click();
+  const isOpen = await page.evaluate(() => {
+    const drawer = document.getElementById("sidebar-drawer");
+    return matchMedia("(min-width: 769px)").matches
+      ? !drawer?.classList.contains("collapsed")
+      : drawer?.classList.contains("open");
+  });
+  if (!isOpen) await page.locator("#btn-hamburger").click();
   await page.waitForFunction(() => {
     const drawer = document.getElementById("sidebar-drawer");
     const overlay = document.getElementById("sidebar-overlay");
