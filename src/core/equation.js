@@ -119,23 +119,6 @@ export function getSolverRelations(equations = [], varsDb = null) {
   return Object.freeze(relations);
 }
 
-function derivationNodes(derivation) {
-  if (!derivation || typeof derivation !== "object") return [];
-  if (Array.isArray(derivation.nodes)) return derivation.nodes;
-  if (Array.isArray(derivation.steps)) return derivation.steps.map((step, index) => ({
-    ...step, id: step.id || `step_${index + 1}`
-  }));
-  return [];
-}
-
-function derivationEdges(derivation, nodes) {
-  if (Array.isArray(derivation?.edges)) return derivation.edges;
-  if (!Array.isArray(derivation?.steps)) return [];
-  return nodes.slice(1).map((node, index) => ({
-    from: nodes[index].id, to: node.id, operation: "continues"
-  }));
-}
-
 /** Validate equation identities and all derivation graph references in one topic. */
 function derivationNodes(derivation) {
   if (!derivation || typeof derivation !== "object") return [];
