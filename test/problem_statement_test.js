@@ -374,3 +374,28 @@ test("statement collections fall back to scalar facts when semantic row labels c
   assert.equal(document.statementIR.validation.collectionsSupported, false);
   assert.equal(document.statementIR.scalarGivenFactIds.length, 2);
 });
+
+test("repeated canonical variables retain one seeded display alias and symbol", () => {
+  const varsDb = {
+    x: {
+      name: "Temperature",
+      symbol: "T",
+      nameAliases: ["Dry-bulb temperature", "Air temperature"],
+      symbolAliases: ["T_{db}", "T_a"],
+      unit: "°C",
+      dimension: "Temperature"
+    }
+  };
+  const document = buildProblemStatementDocument(
+    ["x", "x"],
+    [],
+    { x: 30, _u: { x: "°C" } },
+    varsDb,
+    {},
+    { seed: "repeated-alias-contract" }
+  );
+  const facts = document.statementIR.facts.filter(fact => fact.kind === "given");
+  assert.equal(facts.length, 2);
+  assert.equal(facts[0].payload.name, facts[1].payload.name);
+  assert.equal(facts[0].payload.symbol, facts[1].payload.symbol);
+});
