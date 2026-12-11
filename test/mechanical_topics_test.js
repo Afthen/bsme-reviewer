@@ -868,3 +868,98 @@ test("Beer & Johnston composite circular shafts and OpenStax power-speed oracle"
   close(evaluateTopicRelation(topic, "eq_stress_tor_power", powerState),
     90000, "rotational mechanical power");
 });
+
+
+test("Beer & Johnston Problem 2.53 preserves dissimilar-material series-bar thermal compatibility", async () => {
+  const axial = await loadTopic("stress_axial_members");
+  const thermal = await loadTopic("stress_thermal_stress");
+
+  // Beer, Johnston, DeWolf & Mazurek, Mechanics of Materials, 6th ed.,
+  // Problem 2.53. Steel AB: L=24 in, d=0.25 in, E=29e6 psi,
+  // alpha=6.5e-6/F. Aluminum BC: L=32 in, d=0.50 in,
+  // E=10.4e6 psi, alpha=13.3e-6/F. Temperature rise is 70 F.
+  // Source data and independent recomputation: #410 comment 7577940185;
+  // corrected intermediate arithmetic: comment 7577507614.
+  const source = {
+    Ls: 24,
+    ds: 0.25,
+    Es: 29e6,
+    alphaS: 6.5e-6,
+    La: 32,
+    da: 0.50,
+    Ea: 10.4e6,
+    alphaA: 13.3e-6,
+    dT: 70
+  };
+  const As = Math.PI * source.ds ** 2 / 4;
+  const Aa = Math.PI * source.da ** 2 / 4;
+  const steelThermal = {
+    alpha_1: source.alphaS,
+    L: source.Ls,
+    dT: source.dT,
+    delta_th: 0.01092,
+    _u: { alpha_1: "1/degF", L: "in", dT: "degF", delta_th: "in" }
+  };
+  const aluminumThermal = {
+    alpha_1: source.alphaA,
+    L: source.La,
+    dT: source.dT,
+    delta_th: 0.029792,
+    _u: { alpha_1: "1/degF", L: "in", dT: "degF", delta_th: "in" }
+  };
+  close(evaluateTopicRelation(thermal, "eq_stress_th_exp_direct", steelThermal),
+    0.01092, "steel free thermal expansion");
+  close(evaluateTopicRelation(thermal, "eq_stress_th_exp_direct", aluminumThermal),
+    0.029792, "aluminum free thermal expansion");
+
+  const kSteel = As * source.Es / source.Ls;
+  const kAluminum = Aa * source.Ea / source.La;
+  const compliance = 1 / kSteel + 1 / kAluminum;
+  const kSeries = 1 / compliance;
+  const reaction = -(0.01092 + 0.029792) / compliance;
+  const steelMechanical = reaction / kSteel;
+  const aluminumMechanical = reaction / kAluminum;
+  const steelNet = 0.01092 + steelMechanical;
+  const aluminumNet = 0.029792 + aluminumMechanical;
+
+  const steelState = {
+    A_1: As, E_1: source.Es, L_1: source.Ls,
+    k_1: kSteel, P: reaction, R_1: reaction,
+    sigma_1: -25495.72093023256,
+    _u: {
+      A_1: "in^2", E_1: "psi", L_1: "in",
+      k_1: "lbf/in", P: "lbf", R_1: "lbf", sigma_1: "psi"
+    }
+  };
+  const aluminumState = {
+    A_2: Aa, E_2: source.Ea, L_2: source.La,
+    k_2: kAluminum, P: reaction, R_2: reaction,
+    sigma_2: -6373.93023255814,
+    _u: {
+      A_2: "in^2", E_2: "psi", L_2: "in",
+      k_2: "lbf/in", P: "lbf", R_2: "lbf", sigma_2: "psi"
+    }
+  };
+  close(evaluateTopicRelation(axial, "eq_stress_ax_stiff1", steelState),
+    kSteel, "steel segment axial stiffness");
+  close(evaluateTopicRelation(axial, "eq_stress_ax_stiff2", aluminumState),
+    kAluminum, "aluminum segment axial stiffness");
+  close(1 / kSeries, 1 / kSteel + 1 / kAluminum,
+    "series compliance identity");
+  close(evaluateTopicRelation(axial, "eq_stress_ax_ser1", steelState),
+    steelMechanical, "steel mechanical shortening");
+  close(evaluateTopicRelation(axial, "eq_stress_ax_ser2", aluminumState),
+    aluminumMechanical, "aluminum mechanical shortening");
+  close(evaluateTopicRelation(axial, "eq_stress_ax_stress1", steelState),
+    -25495.72093023256, "steel compressive stress");
+  close(evaluateTopicRelation(axial, "eq_stress_ax_stress2", aluminumState),
+    -6373.93023255814, "aluminum compressive stress");
+
+  close(reaction, -1251.51827456866, "common compressive series force");
+  close(steelNet, -0.0101799069767442, "steel net segment displacement");
+  close(aluminumNet, 0.0101799069767442, "aluminum net segment displacement");
+  close(steelNet + aluminumNet, 0,
+    "fixed-support total displacement compatibility");
+  close(steelMechanical + aluminumMechanical,
+    -0.040712, "total mechanical shortening cancels free thermal expansion");
+});
