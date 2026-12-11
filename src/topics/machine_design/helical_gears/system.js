@@ -21,7 +21,7 @@ export function createGroundTruthHelicalSystem({ sys = null, rng = Math.random }
   for (const candidatePsi of [15, 20, 25, 30]) {
     const candidatePsiRad = convertUnitValue(candidatePsi, "°", "rad");
     for (const candidatePressureAngle of [14.5, 20]) {
-      const minimumFormativeTeeth = minimumFullDepthPinionTeeth(candidatePressureAngle);
+      const minimumFormativeTeeth = minimumFullDepthPinionTeeth(convertUnitValue(candidatePressureAngle, "°", "rad"));
       for (const candidateTeeth of [15, 17, 19, 21, 23]) {
         const formativeTeeth = candidateTeeth / Math.pow(Math.cos(candidatePsiRad), 3);
         if (formativeTeeth >= minimumFormativeTeeth) {

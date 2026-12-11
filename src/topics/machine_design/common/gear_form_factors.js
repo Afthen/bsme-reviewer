@@ -26,10 +26,10 @@ const TABLES = Object.freeze({
   ])
 });
 
-export function minimumFullDepthPinionTeeth(pressureAngleDeg) {
-  const angle = Number(pressureAngleDeg);
-  if (!(angle > 0 && angle < 90)) throw new RangeError("Pressure angle must be between 0° and 90°.");
-  return Math.ceil(2 / (Math.sin((angle * Math.PI) / 180) ** 2));
+export function minimumFullDepthPinionTeeth(pressureAngleRad) {
+  const angle = Number(pressureAngleRad);
+  if (!(angle > 0 && angle < Math.PI / 2)) throw new RangeError("Pressure angle must be between 0 and π/2 radians.");
+  return Math.ceil(2 / (Math.sin(angle) ** 2));
 }
 
 export function lookupLewisFormFactor(pressureAngleDeg, formativeTeeth) {

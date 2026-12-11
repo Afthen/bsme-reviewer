@@ -20,7 +20,7 @@ export function createGroundTruthSystem({ sys = null, rng = Math.random } = {}) 
   const kc = phi === 14.5 ? 0.157 : 0.25;
 
   const eligiblePinionTeeth = [16, 18, 20, 24, 25, 28, 30, 32].filter(
-    teeth => teeth >= minimumFullDepthPinionTeeth(phi)
+    teeth => teeth >= minimumFullDepthPinionTeeth(convertUnitValue(phi, "°", "rad"))
   );
   const T_1 = eligiblePinionTeeth[Math.floor(rng() * eligiblePinionTeeth.length)];
   const VR_target = [2, 2.5, 3, 4][Math.floor(rng() * 4)];
