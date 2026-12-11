@@ -1856,8 +1856,9 @@ test("axial, torsion, and combined-loading source states are invariant across SI
 test("NCEES/Hibbeler T-section shear-flow fixture preserves web-width and neutral-axis geometry", async () => {
   const beam = await loadTopic("stress_beam_bending_shear");
 
-  // NCEES FE Reference Handbook, "Stresses in Beams": q = VQ/I and
-  // tau = VQ/(I b), with the local width b taken at the neutral axis.
+  // NCEES FE Reference Handbook 10.0, "Stresses in Beams," printed p. 140:
+  // q = VQ/I and tau_xy = VQ/(I b), with b the local width at the NA.
+  // Source: https://www.cee.msstate.edu/wp-content/uploads/fe-handbook-10-0-1.pdf#page=140
   // This is an independently recomputed handbook-equation fixture, not a
   // separately published worked numerical example. The T section has a
   // 100 x 20 mm flange and a 10 x 80 mm web below it (100 mm overall depth).
