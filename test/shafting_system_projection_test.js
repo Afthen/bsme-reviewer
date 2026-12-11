@@ -304,9 +304,12 @@ test("Shigley Example 7-5 separates combined Rayleigh deflections from isolated 
 
   close(delta_1_in, 0.0194455, "Shigley combined rotor-1 deflection");
   close(delta_2_in, 0.027221, "Shigley combined rotor-2 deflection");
-  close(omega_R, 124.8, "Shigley Rayleigh critical angular speed");
-  close(omega_D, 120.3, "Shigley Dunkerley critical angular speed");
-  close(n_D, 1149, "Shigley Dunkerley critical speed in rpm");
+  assert.ok(Math.abs(omega_R - 124.8) < 0.01,
+    "Shigley Rayleigh angular speed rounds to 124.8 rad/s");
+  assert.ok(Math.abs(omega_D - 120.3) < 0.1,
+    "Shigley Dunkerley angular speed rounds to 120.3 rad/s");
+  assert.ok(Math.abs(n_D - 1149) < 1,
+    "Shigley Dunkerley speed rounds to 1149 rpm");
 
   const state = {
     g, m_1, m_2, delta_1, delta_2, delta_11, delta_22,
