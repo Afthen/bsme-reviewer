@@ -1,8 +1,10 @@
 /**
  * src/topics/machine_design/shafting/torsional_vibration/relations.js
  * Two-Rotor Stepped-Shaft Torsional Vibration: Equivalent Inertia, Equivalent Length,
- * Natural Frequency, Nodal Plane Location, and Dynamic Vibratory Shear Stress.
- * References: Rao (Mechanical Vibrations, Ch. 2 & 4), Shigley (Ch. 7), Mott (Ch. 12).
+ * Natural Frequency, Equivalent-Shaft Nodal Coordinates, and Dynamic Vibratory Shear Stress.
+ * Node distances are coordinates on the torsionally equivalent uniform shaft, not physical
+ * distances along the original stepped shaft. References: Rao (Mechanical Vibrations, Ch. 2 & 4),
+ * Shigley (Ch. 7), Mott (Ch. 12).
  */
 
 import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
@@ -71,8 +73,8 @@ export const SHAFT_TORSIONAL_VIB_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_shaft_tv_omegant",
     name: "Torsional Natural Angular Frequency",
-    canonicalTex: "\\omega_{nt} = \\sqrt{\\frac{G J_1}{L_{eq} I_{eq}}}",
-    formula: "omega_nt = sqrt((G * J_1) / (L_eq * I_eq))"
+    canonicalTex: "\\omega_{nt} = \\sqrt{\\frac{k_{t,eq}}{I_{eq}}}",
+    formula: "omega_nt = sqrt(k_teq / I_eq)"
   }),
   defineRelation({
     id: "eq_shaft_tv_fnt",
@@ -88,15 +90,15 @@ export const SHAFT_TORSIONAL_VIB_RELATIONS = compileRelations([
   }),
   defineRelation({
     id: "eq_shaft_tv_node_bal",
-    name: "Two-Rotor Nodal Inertia Balance",
+    name: "Equivalent-Shaft Two-Rotor Nodal Inertia Balance",
     canonicalTex: "L_{n1} I_{m1} = L_{n2} I_{m2}",
     formula: "L_n1 * I_m1 = L_n2 * I_m2"
   }),
   defineRelation({
     id: "eq_shaft_tv_node_sum",
-    name: "Nodal Span Partition",
-    canonicalTex: "L_{tot} = L_{n1} + L_{n2}",
-    formula: "L_tot = L_n1 + L_n2"
+    name: "Equivalent-Shaft Nodal Span Partition",
+    canonicalTex: "L_{eq} = L_{n1} + L_{n2}",
+    formula: "L_eq = L_n1 + L_n2"
   }),
   defineRelation({
     id: "eq_shaft_tv_tosc",

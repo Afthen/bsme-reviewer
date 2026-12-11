@@ -91,11 +91,11 @@ export const CONSTANTS_DB = Object.freeze({
     aliases: ["Liley Empirical Temperature Scale", "T_const"]
   },
   "T_scale": {
-    name: "Carrier Empirical Temperature Scale", symbol: "T_{scale}",
-    dimension: DIMENSIONS.TEMPERATURE, unit: "ΔK", valueSI: 1500, valueUS: 2700,
+    name: "Ventilated Psychrometer Equivalent Temperature Scale", symbol: "T_{scale}",
+    dimension: DIMENSIONS.TEMPERATURE, unit: "ΔK", valueSI: 1510.5740181268882, valueUS: 2719.0332326283987,
     unitSI: "ΔK", unitUS: "Δ°R", isConstant: true,
     constantClass: "empirical_coefficient", goalEligibility: "never",
-    aliases: ["Carrier Empirical Temperature Scale", "T_scale"]
+    aliases: ["Ventilated Psychrometer Equivalent Temperature Scale", "T_scale"]
   },
   "c_pv": {
     name: "Specific Heat of Water Vapor", symbol: "c_{pv}",

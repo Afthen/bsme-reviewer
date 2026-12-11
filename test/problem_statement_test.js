@@ -11,6 +11,7 @@ import {
 import { createSolarPvVarsDb } from "../src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js";
 import { validateStatementLatex } from "./latex_oracle.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
+import { AIR_PROPERTIES_VARS_DB } from "../src/topics/hvac/air_properties/schema.js";
 
 test("indexed topic collections compose into accessible tables without topic-specific markup", () => {
   const varsDb = createSolarPvVarsDb(2);
@@ -422,4 +423,20 @@ test("composition selection is independent of display-alias cache state", () => 
   const first = buildProblemStatementDocument(["x"], ["y"], systemA, varsDb, {}, context);
   const second = buildProblemStatementDocument(["x"], ["y"], systemB, varsDb, {}, context);
   assert.deepEqual(first.statementComposition.selected, second.statementComposition.selected);
+});
+
+test("Air Properties statement identifies wet-bulb input as a ventilated-psychrometer reading", () => {
+  const html = buildProblemStatement(
+    ["t_db", "t_wb", "P_t"],
+    ["P_v"],
+    {
+      t_db: 30, t_wb: 20, P_t: 101.325,
+      _u: { t_db: "°C", t_wb: "°C", P_t: "kPa" }
+    },
+    AIR_PROPERTIES_VARS_DB,
+    { noun: "moist-air sample" }
+  );
+  assert.match(html, /Ventilated-Psychrometer Wet-Bulb Reading \(2–10 m\/s airflow\)/);
+  assert.match(html, /Barometric Pressure|Total Atmospheric Pressure|Atmospheric Pressure/);
+  assert.match(html, /Dry-Bulb Temperature|Dry Bulb Temp/);
 });

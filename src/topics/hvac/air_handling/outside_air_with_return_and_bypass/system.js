@@ -3,6 +3,9 @@
  */
 import { BYPASS_AIR_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
+import { convertUnitValue } from "../../../../cas/units/index.js";
+import { getConstantValue } from "../../../../core/constants_registry.js";
+import { saturationPressurePa } from "../../common/saturation_pressure.js";
 
 export function createBypassAirSystem({ sys = "SI" , rng = Math.random} = {}) {
   const m_o = 2.0;
@@ -18,7 +21,20 @@ export function createBypassAirSystem({ sys = "SI" , rng = Math.random} = {}) {
   const h_m = ((m_o * h_o) + (m_r * h_r)) / m_m;
 
   const t_adp = 10.0;
-  const h_adp = 30.0;
+  // The educational coil fixture fixes standard atmospheric pressure, matching
+  // the Air Properties topic's declared 101.325 kPa psychrometric context.
+  const P_t = 101.325;
+  const t_adp_K = convertUnitValue(t_adp, "°C", "K");
+  const P_ws = saturationPressurePa(t_adp_K, "liquid") / 1000;
+  if (!(P_ws > 0 && P_ws < P_t)) {
+    throw new RangeError("Saturated ADP vapor pressure must be positive and below total pressure.");
+  }
+  const W_adp = 0.622 * P_ws / (P_t - P_ws);
+  const c_pa = getConstantValue("c_pa");
+  const c_pv = getConstantValue("c_pv");
+  const h_fg = getConstantValue("h_fg");
+  const T_ref = getConstantValue("T_ref");
+  const h_adp = c_pa * (t_adp - T_ref) + W_adp * (h_fg + c_pv * (t_adp - T_ref));
   const BF = [0.1, 0.15, 0.2, 0.25][Math.floor(rng() * 4)];
   const CF = 1 - BF;
   const t_s = t_adp + BF * (t_m - t_adp);
@@ -32,7 +48,6 @@ export function createBypassAirSystem({ sys = "SI" , rng = Math.random} = {}) {
   const v_s = 0.82;
   const V_s = m_m * v_s;
 
-  const c_pa = 1.0062;
   const t_rh = t_s + 6.0;
   const q_rh = m_m * c_pa * (t_rh - t_s);
   const h_rh = h_s + (q_rh / m_m);
