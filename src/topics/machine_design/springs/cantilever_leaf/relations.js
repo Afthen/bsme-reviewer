@@ -1,9 +1,13 @@
 /**
  * src/topics/machine_design/springs/cantilever_leaf/relations.js
- * Invertible Cantilever Leaf Spring relations (Video Problem 4).
- * Rectangular-section identities follow the exact area integrals:
- * I = n*b*t^3/12 and Z = I/(t/2). The lecture deflection relation remains
- * a separate physical path rather than silently changing its coefficient.
+ * Invertible relations for a graduated-length multi-leaf cantilever spring.
+ * The graduated-leaf deflection is δ = 6 F L^3/(n E b t^3) = S L^2/(E t),
+ * Khurmi & Gupta, A Textbook of Machine Design, 14th ed. (2005), Ch. 23,
+ * p. 869, Fig. 23.29, eq. (vi). The same-length arrangement instead uses
+ * δ = 4 F L^3/(n E b t^3) = 2 S L^2/(3 E t), p. 868, Fig. 23.28, eq. (iv).
+ * Do not interchange these coefficients or imply that this topic models both
+ * arrangements. Rectangular-section identities use I = n*b*t^3/12 and Z = I/(t/2).
+ * Source scan: https://d2t1xqejof9utc.cloudfront.net/files/12615/CH-23.PDF?1338278308=#page=49
  */
 
 import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";

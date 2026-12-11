@@ -77,6 +77,60 @@ test("New topic schemas, SI/US ground truth, and relation graphs validate", asyn
     }
   }
 });
+test("Cantilever leaf topic declares graduated-length geometry and matches independent deflection oracles", async () => {
+  const topic = await loadTopic("springs_cantilever_leaf");
+  assert.equal(topic.noun, "graduated-length cantilever leaf spring");
+
+  const deflectionRelation = topic.equations.find(equation =>
+    equation.id === "eq_cantilever_leaf_deflection");
+  const stressRelation = topic.equations.find(equation =>
+    equation.id === "eq_cantilever_leaf_stress");
+  assert.ok(deflectionRelation, "graduated-length deflection relation must be in the canonical inventory");
+  assert.ok(stressRelation, "graduated-length bending-stress relation must be in the canonical inventory");
+
+  const fixtures = {
+    US: { F: 375, L: 13, S: 50000, E: 30e6, delta: 1.25, n: 6 },
+    SI: { F: 1800, L: 350, S: 350, E: 207000, delta: 30, n: 6 }
+  };
+
+  for (const sys of ["SI", "US"]) {
+    const state = topic.createSystem({ sys });
+    const fixture = fixtures[sys];
+    const t = fixture.S * fixture.L ** 2 / (fixture.delta * fixture.E);
+    const b = 6 * fixture.F * fixture.L / (fixture.n * fixture.S * t ** 2);
+
+    close(state.t, t, sys + " independently calculated leaf thickness");
+    close(state.b, b, sys + " independently calculated leaf width");
+
+    // Independent textbook oracle for graduated leaves: eq. (vi), p. 869.
+    const graduatedStress = 6 * fixture.F * fixture.L / (fixture.n * b * t ** 2);
+    const graduatedDeflection = 6 * fixture.F * fixture.L ** 3 /
+      (fixture.n * fixture.E * b * t ** 3);
+    close(graduatedStress, fixture.S, sys + " graduated-leaf bending stress");
+    close(graduatedDeflection, fixture.delta, sys + " graduated-leaf deflection");
+
+    // Same-length leaves use eq. (iv), p. 868: the coefficient is 4, not 6.
+    const sameLengthDeflection = 4 * fixture.F * fixture.L ** 3 /
+      (fixture.n * fixture.E * b * t ** 3);
+    close(sameLengthDeflection, fixture.delta * (2 / 3),
+      sys + " same-length coefficient contrast");
+    assert.ok(Math.abs(graduatedDeflection - sameLengthDeflection) >
+      Math.abs(graduatedDeflection) * 0.3,
+    sys + " same-length and graduated-length formulas must remain distinct");
+
+    const evaluateRelation = (relation, target) => {
+      const expression = relation.baseFormula.split("=")[1].trim();
+      return evaluatePhysicalAST(parseMathAST(expression), state, target, topic.varsDb);
+    };
+    const evaluatedDeflection = evaluateRelation(deflectionRelation, "delta");
+    const evaluatedStress = evaluateRelation(stressRelation, "S");
+    assert.ok(Number.isFinite(evaluatedDeflection.value), sys + " compiled deflection relation must evaluate");
+    assert.ok(Number.isFinite(evaluatedStress.value), sys + " compiled stress relation must evaluate");
+    close(evaluatedDeflection.value, fixture.delta, sys + " compiled graduated-leaf deflection");
+    close(evaluatedStress.value, fixture.S, sys + " compiled graduated-leaf stress");
+  }
+});
+
 
 test("Shaft-key shear, bearing, and torque capacities match independent arithmetic", async () => {
   const topic = await loadTopic("keys_shaft_keys");
