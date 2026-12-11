@@ -320,7 +320,7 @@ test("ASME shells and heads normalize US inputs to SI before projection", async 
   close(convertUnitValue(us.t_nom, "in", "mm"), tHoop + cA, "shell nominal thickness with corrosion allowance");
 });
 
-test("thick-walled cylinder scenario inputs normalize to SI before Lamé calculations", async () => {
+test("thick-walled cylinder scenarios match independent Lamé and closed-end displacement oracles", async () => {
   const topic = await loadTopic("pv_thick_walled_cylinders");
   assert.ok(topic, "Missing thick-walled cylinders topic");
   const si = topic.createSystem({ sys: "SI" });
@@ -342,32 +342,59 @@ test("thick-walled cylinder scenario inputs normalize to SI before Lamé calcula
     assert.equal(us._u[key], unit, `US unit mismatch for ${key}`);
   }
 
-  const close = (actual, expected, label) => {
-    const tolerance = Math.max(1e-9, Math.abs(expected) * 1e-9);
-    assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: expected ${expected}, received ${actual}`);
+  // Independent Shigley 10th ed. §3-16 Lamé oracle (Eqs. 3-49 to 3-51):
+  // A = p*a²/(b²-a²), B = p*a²*b²/(b²-a²);
+  // hoop = A + B/r², radial signed = A - B/r², closed-end axial = A.
+  // Outer displacement is independently evaluated from 3D Hooke's law:
+  // u_o = r_o/E * (sigma_theta,o - nu*sigma_z).
+  const fixtures = {
+    SI: { p: 60, a: 100, b: 200, E: 205000, nu: 0.30, Sy: 450, stressUnit: "MPa", lengthUnit: "mm" },
+    US: { p: 10000, a: 4, b: 8, E: 29500000, nu: 0.30, Sy: 65000, stressUnit: "psi", lengthUnit: "in" }
   };
-  const ri = convertUnitValue(us.r_i, "in", "mm");
-  const ro = convertUnitValue(us.r_o, "in", "mm");
-  const pressure = convertUnitValue(us.p_i, "psi", "MPa");
-  const expectedInnerHoop = (pressure * (ro ** 2 + ri ** 2)) / (ro ** 2 - ri ** 2);
+  const close = (actual, expected, label) => {
+    const tolerance = Math.max(1e-8, Math.abs(expected) * 1e-8);
+    assert.ok(Number.isFinite(actual) && Math.abs(actual - expected) <= tolerance,
+      `${label}: expected ${expected}, received ${actual}`);
+  };
+  const inUnit = (system, key, unit) => convertUnitValue(system[key], system._u[key], unit);
 
-  close(ri, convertUnitValue(4, "in", "mm"), "US inner radius input");
-  close(pressure, convertUnitValue(10000, "psi", "MPa"), "US internal pressure input");
-  close(convertUnitValue(us.sigma_t_i, "psi", "MPa"), expectedInnerHoop, "US inner hoop stress projection");
+  for (const [sys, state] of [["SI", si], ["US", us]]) {
+    const fixture = fixtures[sys];
+    const a2 = fixture.a ** 2;
+    const b2 = fixture.b ** 2;
+    const denominator = b2 - a2;
+    const lameA = fixture.p * a2 / denominator;
+    const lameB = fixture.p * a2 * b2 / denominator;
+    const hoopInner = lameA + lameB / a2;
+    const hoopOuter = lameA + lameB / b2;
+    const radialInnerMagnitude = fixture.p;
+    const longitudinal = lameA;
+    const maxShearAtBore = (hoopInner + radialInnerMagnitude) / 2;
+    const outerDisplacement = fixture.b / fixture.E * (hoopOuter - fixture.nu * longitudinal);
+    const outerDiameterGrowth = 2 * outerDisplacement;
+    const rankineFactor = fixture.Sy / hoopInner;
 
-  for (const system of [si, us]) {
-    const riValue = inUnit(system, "r_i", "mm");
-    const roValue = inUnit(system, "r_o", "mm");
-    const pValue = inUnit(system, "p_i", "MPa");
-    const eValue = inUnit(system, "E", "MPa");
-    const lameA = (pValue * riValue ** 2) / (roValue ** 2 - riValue ** 2);
-    close(inUnit(system, "sigma_L", "MPa"), lameA, "closed-end longitudinal stress");
-    close(inUnit(system, "sigma_t_o", "MPa"), 2 * lameA, "outer hoop stress");
-    close(
-      inUnit(system, "u_o", "mm"),
-      (lameA * roValue * (2 - system.nu)) / eValue,
-      "closed-end outer radial displacement"
-    );
+    close(inUnit(state, "sigma_t_i", fixture.stressUnit), hoopInner, sys + " inner hoop stress");
+    close(inUnit(state, "sigma_t_o", fixture.stressUnit), hoopOuter, sys + " outer hoop stress");
+    close(inUnit(state, "sigma_r_i", fixture.stressUnit), radialInnerMagnitude,
+      sys + " positive radial-compression magnitude");
+    assert.ok(state.sigma_r_i > 0, sys + " radial compression is stored as a positive magnitude");
+    close(inUnit(state, "sigma_L", fixture.stressUnit), longitudinal, sys + " closed-end longitudinal stress");
+    close(inUnit(state, "tau_max_i", fixture.stressUnit), maxShearAtBore,
+      sys + " maximum shear from hoop tension and radial compression");
+    close(inUnit(state, "u_o", fixture.lengthUnit), outerDisplacement,
+      sys + " outer radial displacement from 3D Hooke law");
+    close(inUnit(state, "delta_D_o", fixture.lengthUnit), outerDiameterGrowth,
+      sys + " outer diametral expansion");
+    close(inUnit(state, "n_s", "dimless"), rankineFactor,
+      sys + " Rankine maximum-principal-stress yield factor");
+    close(inUnit(state, "sigma_allow", fixture.stressUnit), fixture.Sy / rankineFactor,
+      sys + " allowable stress identity");
+
+    // Explicitly preserve the closed-end Lamé identities.
+    close(hoopOuter, 2 * longitudinal, sys + " outer hoop / longitudinal relation");
+    close(inUnit(state, "sigma_t_o", fixture.stressUnit),
+      2 * inUnit(state, "sigma_L", fixture.stressUnit), sys + " compiled outer hoop/axial state");
   }
 });
 
