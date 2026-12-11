@@ -99,8 +99,8 @@ test("MCQ mastery appears on its typed leaf inside the shared curriculum tree", 
     const leaf = host.querySelectorAll(".topic-mastery-mcq-set")[0];
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
-    assert.equal(percentage.textContent, "20% · 2/10");
-    assert.equal(percentage.title, "2 of 10 items practiced; unassessed items contribute 0% to aggregate mastery");
+    assert.equal(percentage.textContent, "20% · 2/10 · 8 not assessed");
+    assert.equal(percentage.title, "2 of 10 items currently retain evidence; 0 previously assessed but decayed; 8 never assessed.");
     const bar = leaf.children.find(child => child.classList.contains("topic-mastery-bar"));
     assert.equal(bar.className, "topic-mastery-bar", "MCQ leaves use the same student-facing progress bar");
     assert.equal(bar.children[0].style.width, "20%");
@@ -119,7 +119,7 @@ test("unassessed MCQ banks show their denominator and an explicit not-assessed p
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
     assert.equal(percentage.textContent, "Not assessed · 0/12");
-    assert.equal(percentage.title, "Not assessed: 0 of 12 items attempted");
+    assert.equal(percentage.title, "Not assessed: 0 of 12 items have attempt history.");
     const bar = leaf.children.find(child => child.classList.contains("topic-mastery-bar"));
     assert.ok(bar);
     assert.equal(bar.children[0].style.width, "0%");
