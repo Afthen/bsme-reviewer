@@ -1717,3 +1717,138 @@ test("connection, material-property, and stress-concentration source states are 
       "US stress-concentration " + relation);
   }
 });
+
+
+test("axial, torsion, and combined-loading source states are invariant across SI and US frames", async () => {
+  const axial = await loadTopic("stress_axial_members");
+  const torsion = await loadTopic("stress_torsion");
+  const combined = await loadTopic("stress_combined_loading");
+
+  // Same Beer & Johnston Problem 2.53 steel/aluminum series-bar state.
+  const axialSI = {
+    A_1: 31.669217443593606, E_1: 199.94796150188247,
+    L_1: 609.6, k_1: 10.387459760837271,
+    P: -5.567030640829831, R_1: -5.567030640829831,
+    sigma_1: -175.78680782830617, delta_1_ser: -0.5359376372093022,
+    A_2: 126.67686977437442, E_2: 71.70547584895095,
+    L_2: 812.8, k_2: 11.175473949590441,
+    R_2: -5.567030640829831,
+    sigma_2: -43.94670195707654, delta_2_ser: -0.4981471627906977,
+    _u: {
+      A_1: "mm^2", E_1: "GPa", L_1: "mm", k_1: "kN/mm",
+      P: "kN", R_1: "kN", sigma_1: "MPa", delta_1_ser: "mm",
+      A_2: "mm^2", E_2: "GPa", L_2: "mm", k_2: "kN/mm",
+      R_2: "kN", sigma_2: "MPa", delta_2_ser: "mm"
+    }
+  };
+  const axialUS = {
+    A_1: convertUnitValue(axialSI.A_1, "mm^2", "in^2"),
+    E_1: convertUnitValue(axialSI.E_1, "GPa", "ksi"),
+    L_1: convertUnitValue(axialSI.L_1, "mm", "in"),
+    k_1: convertUnitValue(axialSI.k_1, "kN/mm", "kip/in"),
+    P: convertUnitValue(axialSI.P, "kN", "kip"),
+    R_1: convertUnitValue(axialSI.R_1, "kN", "kip"),
+    sigma_1: convertUnitValue(axialSI.sigma_1, "MPa", "ksi"),
+    delta_1_ser: convertUnitValue(axialSI.delta_1_ser, "mm", "in"),
+    A_2: convertUnitValue(axialSI.A_2, "mm^2", "in^2"),
+    E_2: convertUnitValue(axialSI.E_2, "GPa", "ksi"),
+    L_2: convertUnitValue(axialSI.L_2, "mm", "in"),
+    k_2: convertUnitValue(axialSI.k_2, "kN/mm", "kip/in"),
+    R_2: convertUnitValue(axialSI.R_2, "kN", "kip"),
+    sigma_2: convertUnitValue(axialSI.sigma_2, "MPa", "ksi"),
+    delta_2_ser: convertUnitValue(axialSI.delta_2_ser, "mm", "in"),
+    _u: {
+      A_1: "in^2", E_1: "ksi", L_1: "in", k_1: "kip/in",
+      P: "kip", R_1: "kip", sigma_1: "ksi", delta_1_ser: "in",
+      A_2: "in^2", E_2: "ksi", L_2: "in", k_2: "kip/in",
+      R_2: "kip", sigma_2: "ksi", delta_2_ser: "in"
+    }
+  };
+  for (const [relation, key, usUnit, siUnit] of [
+    ["eq_stress_ax_stiff1", "k_1", "kip/in", "kN/mm"],
+    ["eq_stress_ax_ser1", "delta_1_ser", "in", "mm"],
+    ["eq_stress_ax_stress1", "sigma_1", "ksi", "MPa"],
+    ["eq_stress_ax_stiff2", "k_2", "kip/in", "kN/mm"],
+    ["eq_stress_ax_ser2", "delta_2_ser", "in", "mm"],
+    ["eq_stress_ax_stress2", "sigma_2", "ksi", "MPa"]
+  ]) {
+    const siValue = evaluateTopicRelation(axial, relation, axialSI);
+    const usValue = evaluateTopicRelation(axial, relation, axialUS);
+    close(convertUnitValue(usValue, usUnit, siUnit), siValue,
+      "SI/US axial equivalence for " + relation, 1e-7);
+  }
+
+  // Same Beer & Johnston composite-shaft solid-steel segment, using the
+  // same 1 kN·m total-torque compatibility state in both unit frames.
+  const kSteel = 94556;
+  const kAl = 108162;
+  const ratio = kSteel / kAl;
+  const Tsteel = 1000 * ratio / (1 + ratio);
+  const theta = Tsteel * 0.5 / (77e9 * 0.614e-6);
+  const torsionSI = {
+    T_1: Tsteel, L_1: 0.5, G_1: 77e9, J_1: 0.614e-6,
+    theta,
+    _u: { T_1: "N-m", L_1: "m", G_1: "Pa", J_1: "m^4", theta: "rad" }
+  };
+  const torsionUS = {
+    T_1: convertUnitValue(Tsteel, "N-m", "lb_f-in"),
+    L_1: convertUnitValue(0.5, "m", "in"),
+    G_1: convertUnitValue(77e9, "Pa", "ksi"),
+    J_1: convertUnitValue(0.614e-6, "m^4", "in^4"),
+    theta,
+    _u: { T_1: "lb_f-in", L_1: "in", G_1: "ksi", J_1: "in^4", theta: "rad" }
+  };
+  const twistSI = evaluateTopicRelation(torsion, "eq_stress_tor_solid_twist", torsionSI);
+  const twistUS = evaluateTopicRelation(torsion, "eq_stress_tor_solid_twist", torsionUS);
+  close(twistUS, twistSI, "SI/US solid-shaft twist equivalence");
+
+  // Same published circular-shaft combined bending/torsion state.
+  const d = 50, c = 25;
+  const I = Math.PI * d ** 4 / 64;
+  const J = Math.PI * d ** 4 / 32;
+  const sigma = 80.0205589075155;
+  const tau = 29.9873377576026;
+  const combinedSI = {
+    M: 982, T: 736, c, I, J,
+    sigma_x: sigma, tau_t: tau,
+    sigma_avg: sigma / 2,
+    tau_max: Math.sqrt((sigma / 2) ** 2 + tau ** 2),
+    sigma_1: sigma / 2 + Math.sqrt((sigma / 2) ** 2 + tau ** 2),
+    sigma_2: sigma / 2 - Math.sqrt((sigma / 2) ** 2 + tau ** 2),
+    sigma_vm: Math.sqrt(sigma ** 2 + 3 * tau ** 2),
+    _u: {
+      M: "N-m", T: "N-m", c: "mm", I: "mm^4", J: "mm^4",
+      sigma_x: "MPa", tau_t: "MPa", sigma_avg: "MPa",
+      tau_max: "MPa", sigma_1: "MPa", sigma_2: "MPa", sigma_vm: "MPa"
+    }
+  };
+  const combinedUS = {
+    M: convertUnitValue(982, "N-m", "lb_f-in"),
+    T: convertUnitValue(736, "N-m", "lb_f-in"),
+    c: convertUnitValue(c, "mm", "in"),
+    I: convertUnitValue(I, "mm^4", "in^4"),
+    J: convertUnitValue(J, "mm^4", "in^4"),
+    sigma_x: convertUnitValue(sigma, "MPa", "ksi"),
+    tau_t: convertUnitValue(tau, "MPa", "ksi"),
+    sigma_avg: convertUnitValue(sigma / 2, "MPa", "ksi"),
+    tau_max: convertUnitValue(combinedSI.tau_max, "MPa", "ksi"),
+    sigma_1: convertUnitValue(combinedSI.sigma_1, "MPa", "ksi"),
+    sigma_2: convertUnitValue(combinedSI.sigma_2, "MPa", "ksi"),
+    sigma_vm: convertUnitValue(combinedSI.sigma_vm, "MPa", "ksi"),
+    _u: {
+      M: "lb_f-in", T: "lb_f-in", c: "in", I: "in^4", J: "in^4",
+      sigma_x: "ksi", tau_t: "ksi", sigma_avg: "ksi",
+      tau_max: "ksi", sigma_1: "ksi", sigma_2: "ksi", sigma_vm: "ksi"
+    }
+  };
+  for (const [relation, key] of [
+    ["eq_stress_comb_p1", "sigma_1"],
+    ["eq_stress_comb_p2", "sigma_2"],
+    ["eq_stress_comb_vm", "sigma_vm"]
+  ]) {
+    const siValue = evaluateTopicRelation(combined, relation, combinedSI);
+    const usValue = evaluateTopicRelation(combined, relation, combinedUS);
+    close(convertUnitValue(usValue, "ksi", "MPa"), siValue,
+      "SI/US combined-loading equivalence for " + relation, 1e-7);
+  }
+});
