@@ -38,6 +38,7 @@ import {
   formulaComplexity
 } from "../src/mastery/material.js";
 import { phi } from "../src/mastery/constants.js";
+import { generateAutonomousProblem } from "../src/core/problem_gen.js";
 import { recordQuestionAttempt, getQuestionRecord } from "../src/mcq/engine.js";
 import {
   STORAGE_KEY_MASTERY,
@@ -228,21 +229,31 @@ test("legacy browser mastery histories migrate into v4 once without erasing v4 e
     "a subsequent load must not import the same legacy history a second time");
 });
 
-test("an unseen formula is the neutral prior; a first failure lowers mastery", () => {
+test("unseen material starts at zero selection mastery and repeated failures retain maximum weakness", () => {
   const topic = { id: "neutral_prior_topic", equations: [easy] };
   reset([topic]);
 
   const unseen = getMasteryDetails(easy, topic);
   assert.equal(unseen.hasAttempts, false);
-  assert.equal(unseen.score, 0.5);
+  assert.equal(unseen.hasEvidence, false);
+  assert.equal(unseen.evidenceState, "unassessed");
+  assert.equal(unseen.score, 0.5, "Bayesian posterior remains the neutral prior");
+  assert.equal(unseen.selectionMastery, 0, "unseen material has zero selection mastery");
+  assert.equal(unseen.selectionWeakness, 1, "unseen material retains maximum selection weakness");
+  assert.equal(getDecayedMastery(easy, topic), 0);
   assert.equal(unseen.posteriorAlpha, unseen.posteriorBeta);
 
   recordAttempt(easy, false, topic.id);
+  recordAttempt(easy, false, topic.id);
+  recordAttempt(easy, false, topic.id);
   const failed = getMasteryDetails(easy, topic);
   assert.equal(failed.hasAttempts, true);
+  assert.equal(failed.attempts, 3, "repeated failures remain distinct historical attempts");
   assert.ok(failed.score < 0.5);
   assert.ok(failed.posteriorBeta > failed.posteriorAlpha);
-  assert.equal(getDecayedMastery(easy, topic), failed.score);
+  assert.equal(failed.evidenceState, "retained");
+  assert.equal(failed.selectionMastery, 0, "all-failure retained evidence remains maximum weakness");
+  assert.equal(getDecayedMastery(easy, topic), failed.selectionMastery);
 });
 
 test("the same correct observation moves an easy formula more than a hard formula", () => {
@@ -327,7 +338,39 @@ test("fully forgotten evidence converges to the same neutral estimate as unseen 
   assert.equal(forgotten.score, 0.5);
   assert.equal(forgotten.hasEvidence, false);
   assert.equal(forgotten.hasAttempts, true);
+  assert.equal(forgotten.evidenceState, "decayed");
+  assert.equal(forgotten.selectionMastery, 0);
+  assert.equal(forgotten.selectionWeakness, 1);
   assert.equal(forgotten.attempts, 10);
+});
+
+test("fully correct material reaches the exact selection endpoint and then decays with work exposure", () => {
+  const topic = { id: "selection_endpoint_topic", equations: [easy, hard] };
+  reset([topic]);
+  const initial = getMasteryDetails(easy, topic);
+  assert.equal(initial.selectionMastery, 0);
+
+  while (getMasteryDetails(easy, topic).attempts < initial.complexity) {
+    recordAttempt(easy, true, topic.id);
+  }
+  const mastered = getMasteryDetails(easy, topic);
+  assert.equal(mastered.observedMastery, 1);
+  assert.equal(mastered.selectionEvidenceCoverage, 1);
+  assert.equal(mastered.decayMultiplier, 1);
+  assert.equal(mastered.selectionMastery, 1,
+    "all-correct evidence at the complexity-scaled attempt threshold reaches exact 100%");
+  assert.equal(mastered.selectionWeakness, 0);
+  assert.equal(getDecayedMastery(easy, topic), 1);
+
+  recordAttempt(hard, true, topic.id);
+  const decayed = getMasteryDetails(easy, topic);
+  assert.equal(decayed.hasAttempts, true);
+  assert.equal(decayed.hasEvidence, true);
+  assert.ok(decayed.decayMultiplier < 1);
+  assert.ok(decayed.selectionMastery < 1,
+    "work on another formula reduces selection mastery through the existing decay clock");
+  assert.ok(decayed.selectionMastery > 0);
+  assert.equal(getDecayedMastery(easy, topic), decayed.selectionMastery);
 });
 
 test("changing the active review pool changes only future exposure increments", () => {
@@ -899,4 +942,86 @@ test("loading reconciles a replica committed before an interrupted work-vector w
     "the authoritative replica lastWorkVector must repair the stale work-vector projection");
   assert.equal(getMasteryDetails(easy, topic).attempts, 1,
     "recovery must not duplicate the already committed evidence event");
+});
+
+
+test("portable mastery imports preserve endpoint-normalized selection evidence", () => {
+  const topic = { id: "selection_import_topic", equations: [easy, hard] };
+  reset([topic]);
+  const initial = getMasteryDetails(easy, topic);
+  while (getMasteryDetails(easy, topic).attempts < initial.complexity) {
+    recordAttempt(easy, true, topic.id);
+  }
+  const before = getMasteryDetails(easy, topic);
+  assert.equal(before.selectionMastery, 1);
+  assert.equal(before.evidenceState, "retained");
+
+  const payload = exportMasteryJSON();
+  reset([topic]);
+  assert.equal(importMasteryJSON(payload).success, true);
+
+  const after = getMasteryDetails(easy, topic);
+  assert.equal(after.hasAttempts, true);
+  assert.equal(after.hasEvidence, true);
+  assert.equal(after.evidenceState, "retained");
+  assert.equal(after.selectionEvidenceCoverage, before.selectionEvidenceCoverage);
+  assert.equal(after.selectionMastery, before.selectionMastery);
+  assert.equal(after.score, before.score,
+    "portable import must preserve the Bayesian posterior independently of selection mastery");
+});
+
+
+test("partial attempts are half-weight failures, not fractional correctness", () => {
+  const topic = { id: "partial_selection_topic", equations: [easy, hard] };
+  reset([topic]);
+  recordAttempt(easy, false, topic.id, { partial: true });
+  const details = getMasteryDetails(easy, topic);
+  assert.equal(details.hasAttempts, true);
+  assert.equal(details.hasEvidence, true);
+  assert.equal(details.evidenceState, "retained");
+  assert.equal(details.partialAttempts, 1);
+  assert.equal(details.retainedEvidenceMass, 0.5);
+  assert.equal(details.observedMastery, 0);
+  assert.equal(details.selectionMastery, 0);
+  assert.equal(details.selectionWeakness, 1);
+});
+
+test("the real mastery engine's endpoint score drives autonomous relation selection", () => {
+  const easyRelation = { id: "eq_selector_easy", baseFormula: "x = a + b", nodes: ["x", "a", "b"] };
+  const unseenRelation = { id: "eq_selector_unseen", baseFormula: "y = c + d", nodes: ["y", "c", "d"] };
+  const topic = { id: "selector_mastery_integration", equations: [easyRelation, unseenRelation] };
+  reset([topic]);
+
+  const initial = getMasteryDetails(easyRelation, topic);
+  while (getMasteryDetails(easyRelation, topic).attempts < initial.complexity) {
+    recordAttempt(easyRelation, true, topic.id);
+  }
+  assert.equal(getMasteryDetails(easyRelation, topic).selectionMastery, 1);
+  assert.equal(getMasteryDetails(unseenRelation, topic).selectionMastery, 0);
+
+  const result = generateAutonomousProblem(
+    [easyRelation, unseenRelation],
+    { x: 3, a: 1, b: 2, y: 7, c: 3, d: 4 },
+    {},
+    relation => getDecayedMastery(relation, topic),
+    topic
+  );
+  assert.ok(result, "the unseen relation must remain generatable");
+  assert.equal(result.targetEqId, unseenRelation.id,
+    "a fully mastered relation has zero selection weakness and must not be selected while unseen material remains");
+
+  const unseenInitial = getMasteryDetails(unseenRelation, topic);
+  while (getMasteryDetails(unseenRelation, topic).attempts < unseenInitial.complexity) {
+    recordAttempt(unseenRelation, true, topic.id);
+  }
+  assert.equal(getMasteryDetails(unseenRelation, topic).selectionMastery, 1);
+  const allMasteredFallback = generateAutonomousProblem(
+    [easyRelation, unseenRelation],
+    { x: 3, a: 1, b: 2, y: 7, c: 3, d: 4 },
+    {},
+    relation => getDecayedMastery(relation, topic),
+    topic
+  );
+  assert.ok(allMasteredFallback, "the material-weight fallback must keep generation reachable when every selection weakness is zero");
+  assert.ok([easyRelation.id, unseenRelation.id].includes(allMasteredFallback.targetEqId));
 });

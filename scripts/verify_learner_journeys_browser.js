@@ -586,21 +586,33 @@ async function readDisplayedQuantityIfPresent(page, variable) {
 }
 
 async function shaftRigidityOracleFromVisibleGivens(page, target) {
-  // Read only learner-visible givens. If the requested target is a span,
-  // reconstruct that span from the other two visible span quantities.
+  // Read only learner-visible givens and calculate only the independent
+  // quantity required by the current target. Endpoint mastery can legitimately
+  // change which reachable shaft variable is selected first.
   const [E_display, Fv_display, Fh_display, L_display, a_display, b_display, d_display] = await Promise.all([
-    readDisplayedQuantity(page, "E"),
-    readDisplayedQuantity(page, "F_v"),
-    readDisplayedQuantity(page, "F_h"),
+    readDisplayedQuantityIfPresent(page, "E"),
+    readDisplayedQuantityIfPresent(page, "F_v"),
+    readDisplayedQuantityIfPresent(page, "F_h"),
     readDisplayedQuantityIfPresent(page, "L"),
     readDisplayedQuantityIfPresent(page, "a"),
     readDisplayedQuantityIfPresent(page, "b"),
-    readDisplayedQuantity(page, "d")
+    readDisplayedQuantityIfPresent(page, "d")
   ]);
-  const E = modulusToMPa(E_display);
-  const F_v = forceToNewtons(Fv_display);
-  const F_h = forceToNewtons(Fh_display);
-  const d = lengthToMillimetres(d_display);
+  const requireQuantity = (quantity, variable) => {
+    assert.ok(quantity && Number.isFinite(quantity.value) && quantity.unit,
+      "Independent shaft oracle requires visible given " + variable);
+    return quantity;
+  };
+  if (target === "F") {
+    const F_v = forceToNewtons(requireQuantity(Fv_display, "F_v"));
+    const F_h = forceToNewtons(requireQuantity(Fh_display, "F_h"));
+    return { F: Math.hypot(F_v, F_h) };
+  }
+  if (target === "I") {
+    const d = lengthToMillimetres(requireQuantity(d_display, "d"));
+    return { I: Math.PI * d ** 4 / 64 };
+  }
+
   const availableSpans = [L_display, a_display, b_display].filter(Boolean).length;
   assert.ok(availableSpans >= 2,
     `Independent shaft oracle needs at least two visible span quantities; target=${target}, visible=${JSON.stringify({ L: L_display, a: a_display, b: b_display })}`);
@@ -608,12 +620,21 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
     : lengthToMillimetres(a_display) + lengthToMillimetres(b_display);
   const a = a_display ? lengthToMillimetres(a_display) : L - lengthToMillimetres(b_display);
   const b = b_display ? lengthToMillimetres(b_display) : L - a;
-  const F = Math.hypot(F_v, F_h);
-  const I = Math.PI * d ** 4 / 64;
-  const theta_A = F * a * b * (L + b) / (6 * E * I * L);
-  assert.ok([L, a, b, F, I, theta_A].every(value => Number.isFinite(value) && value > 0),
-    "Independent beam/shaft oracle must produce physically admissible positive values");
-  return { L, a, b, F, I, theta_A, L_display };
+  if (target === "L" || target === "a" || target === "b") return { L, a, b };
+
+  if (target === "theta_A") {
+    const E = modulusToMPa(requireQuantity(E_display, "E"));
+    const F_v = forceToNewtons(requireQuantity(Fv_display, "F_v"));
+    const F_h = forceToNewtons(requireQuantity(Fh_display, "F_h"));
+    const d = lengthToMillimetres(requireQuantity(d_display, "d"));
+    const F = Math.hypot(F_v, F_h);
+    const I = Math.PI * d ** 4 / 64;
+    const theta_A = F * a * b * (L + b) / (6 * E * I * L);
+    assert.ok([L, a, b, F, I, theta_A].every(value => Number.isFinite(value) && value > 0),
+      "Independent beam/shaft oracle must produce physically admissible positive values");
+    return { L, a, b, F, I, theta_A };
+  }
+  assert.fail("Independent shaft oracle does not support target " + target);
 }
 
 async function runCorrectProblemGradingJourney() {
@@ -1058,7 +1079,7 @@ async function runMcqMasterySelectionJourney() {
     const bank = page.locator(`.topic-mastery-mcq-set[data-mcq-id="${bankId}"]`);
     await bank.waitFor({ state: "visible", timeout: 30000 });
     const mastery = (await bank.locator(".topic-mastery-percentage").innerText()).trim();
-    assert.match(mastery, /^\d+% · 1\/32$/,
+    assert.match(mastery, /^\d+% · 1\/32 · 31 not assessed$/,
       "the PIPE-CNS bank leaf must visibly show its own question-level mastery projection");
     assert.ok(Number.parseInt(mastery, 10) > 50,
       "one correct attempt must raise the bank's posterior above its neutral prior");
