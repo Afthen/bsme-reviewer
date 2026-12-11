@@ -1970,4 +1970,32 @@ test("Hibbeler Example 10.4 composite rectangle with circular void", async () =>
   // Hibbeler reports the composite result rounded to approximately 101 x 10^6 mm^4.
   assert.ok(Math.abs(compositeAboutBottom - 101000000) / 101000000 < 0.002,
     "independent recomputation must agree with the source's rounded composite result");
+
+  // Project the identical rectangle and void to US units through the registry.
+  const rectangleUS = {
+    A: convertUnitValue(rectangle.A, "mm^2", "in^2"),
+    I: convertUnitValue(rectangle.I, "mm^4", "in^4"),
+    d_y: convertUnitValue(rectangle.d_y, "mm", "in"),
+    _u: { A: "in^2", I: "in^4", d_y: "in", I_off: "in^4" }
+  };
+  const circularVoidUS = {
+    A: convertUnitValue(circularVoid.A, "mm^2", "in^2"),
+    I: convertUnitValue(circularVoid.I, "mm^4", "in^4"),
+    d_y: convertUnitValue(circularVoid.d_y, "mm", "in"),
+    _u: { A: "in^2", I: "in^4", d_y: "in", I_off: "in^4" }
+  };
+  const rectangleAboutBottomUS = evaluateTopicRelation(
+    beam, "eq_stress_beam_parallel_axis", rectangleUS
+  );
+  const voidAboutBottomUS = evaluateTopicRelation(
+    beam, "eq_stress_beam_parallel_axis", circularVoidUS
+  );
+  const compositeAboutBottomUS = rectangleAboutBottomUS - voidAboutBottomUS;
+
+  close(convertUnitValue(rectangleAboutBottomUS, "in^4", "mm^4"),
+    rectangleAboutBottom, "same rectangle parallel-axis result in SI and US");
+  close(convertUnitValue(voidAboutBottomUS, "in^4", "mm^4"),
+    voidAboutBottom, "same circular-void parallel-axis result in SI and US");
+  close(convertUnitValue(compositeAboutBottomUS, "in^4", "mm^4"),
+    compositeAboutBottom, "same net composite section in SI and US");
 });
