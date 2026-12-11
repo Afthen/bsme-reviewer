@@ -53,8 +53,9 @@ export function createShaftCriticalSpeedSystem({ sys = "SI" } = {}) {
       g: "ft/s^2", m_1: "lb_m", m_2: "lb_m", W_1: "lb_f",
       delta_1: "in", delta_2: "in", delta_11: "in", delta_22: "in", k_1: "lb_f/in",
       omega_1: "rad/s", omega_2: "rad/s", omega_D: "rad/s", omega_R: "rad/s",
+      omega_1: "rad/s", omega_2: "rad/s", omega_R: "rad/s", omega_D: "rad/s",
       f_1: "Hz", f_2: "Hz", f_D: "Hz", f_R: "Hz",
-      omega_D: "rad/s", n_D: "rpm", n_op: "rpm", omega: "rad/s", f_op: "Hz",
+      n_D: "rpm", n_op: "rpm", omega: "rad/s", f_op: "Hz",
       r_cr: "dimless", r_1: "dimless", e_unb: "in", F_u: "lb_f", y_w: "in", F_dyn: "lb_f"
     };
   } else {
