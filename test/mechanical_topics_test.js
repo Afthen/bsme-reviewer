@@ -405,6 +405,54 @@ test("Fatigue criteria independently reproduce Marin, Basquin, and mean-stress s
     close(s.n_y, s.S_y / (sigmaA + sigmaM), sys + " Langer first-cycle yield factor");
   }
 });
+test("Shigley Example 6-2 independently validates polished-specimen Basquin strength and life", async () => {
+  const topic = await loadTopic("stress_fatigue");
+
+  // Budynas & Nisbett, Shigley's Mechanical Engineering Design, 10th ed. (2015),
+  // Chapter 6, Example 6-2: polished rotating-beam specimen, 1050 HR steel.
+  // Sut=90 kpsi, Se'=45 kpsi, f≈0.86 at 10^3 cycles, Ne=10^6 cycles.
+  // This is a separate reference state, not the generated notched-bar fixture.
+  const S_ut = 90;
+  const S_ep = 45;
+  const S_e = 45;
+  const f_fat = 0.86;
+  const N_c = 1e4;
+  const stressAtLife = 55;
+  const a_f = (f_fat * S_ut) ** 2 / S_e;
+  const b_f = -Math.log((f_fat * S_ut) / S_e) / (3 * Math.log(10));
+  const S_f = a_f * N_c ** b_f;
+  const life = (stressAtLife / a_f) ** (1 / b_f);
+
+  const state = {
+    S_ut, S_ep, S_e, f_fat, N_c, a_f, b_f, S_f,
+    _u: {
+      S_ut: "ksi", S_ep: "ksi", S_e: "ksi", f_fat: "dimless",
+      N_c: "dimless", a_f: "ksi", b_f: "dimless", S_f: "ksi"
+    }
+  };
+  const expectedRelations = [
+    ["eq_stress_fat_uncorrected_se", "S_ep", S_ep],
+    ["eq_stress_fat_basquin_a", "a_f", a_f],
+    ["eq_stress_fat_basquin_b", "b_f", b_f],
+    ["eq_stress_fat_sn_life", "S_f", S_f]
+  ];
+  const relationMap = new Map(topic.equations.map(relation => [relation.id, relation]));
+  for (const [id, target, expected] of expectedRelations) {
+    const relation = relationMap.get(id);
+    assert.ok(relation, "Missing canonical fatigue relation " + id);
+    const rhs = relation.baseFormula.split("=")[1].trim();
+    const result = evaluatePhysicalAST(parseMathAST(rhs), state, target, topic.varsDb);
+    close(result.value, expected, "Shigley Example 6-2 compiled relation " + id);
+  }
+
+  close(S_ep, 0.5 * S_ut, "uncorrected polished-specimen endurance limit");
+  assert.ok(Math.abs(a_f - 133.1) / 133.1 < 0.0005, "Basquin coefficient matches published 133.1 kpsi");
+  assert.ok(Math.abs(b_f - (-0.0785)) / 0.0785 < 0.0002, "Basquin exponent matches published -0.0785");
+  assert.ok(Math.abs(S_f - 64.6) / 64.6 < 0.00001, "fatigue strength at 10^4 cycles matches 64.6 kpsi");
+  assert.ok(N_c >= 1e3 && N_c <= 1e6, "reference life remains within the stated Basquin interval");
+  assert.ok(Math.abs(life - 77500) / 77500 < 0.002,
+    "completely reversed 55-kpsi stress life matches the published 77,500-cycle estimate");
+});
 
 test("Mohr-circle transformation independently reproduces 2D and 3D stress invariants", async () => {
   const topic = await loadTopic("stress_transformation_mohr");
