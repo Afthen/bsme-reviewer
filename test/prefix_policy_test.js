@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { BASE_UNITS, PREFIXES, PREFIX_SYMBOLS, UNIT_FORM_REGISTRY, SUBSTITUTION_GRAPH, getRegisteredUnitReferences, parseUnitToSemanticAST, getUnitAtomBag, isDimEqual, resolveUnitTokenUncached, isCanonicalScaleFactor, buildCompoundTokenConversions, unitToTex, unitToCancelledTex, convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSION_TOKEN_PALETTES, inferUnitSystem } from "../src/core/unit_sampler.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
-import { canComposeUnit, isRegisteredUnitChoice } from "../src/core/unit_catalog.js";
+import { canComposeUnit, isRegisteredUnitChoice, getCategoriesForComposition } from "../src/core/unit_catalog.js";
 
 const resolvesAs = (code, key, symbol) => {
   const ast = parseUnitToSemanticAST(`${code}${symbol}`);
@@ -47,6 +47,26 @@ test("SI-prefixed seconds are valid while non-SI prefixed forms remain rejected"
   for (const bad of ["kmin", "kin", "kft", "mhp", "kBtu", "MBtu", "kdeg", "m°F"]) {
     assert.equal(getUnitAtomBag(bad).isUnknown, true, `${bad} must be unknown`);
   }
+});
+
+test("Parser prefixes, picker prefixes, and sampler forms are separate contracts", () => {
+  assert.ok(BASE_UNITS.second.prefixes.includes("k"), "kilo-seconds remain standards-parseable");
+  assert.deepEqual(BASE_UNITS.second.pickerPrefixes, ["m"], "time picker exposes only the useful milli prefix");
+  assert.ok(Math.abs(getUnitAtomBag("ks").scale - 1000) < 1e-12, "ks remains convertible");
+  assert.equal(convertUnitValue(1, "ks", "s"), 1000, "ks to s conversion remains valid");
+  assert.equal(isRegisteredUnitChoice("ks"), false, "ks is not a registered picker choice");
+  assert.equal(isRegisteredUnitChoice("ms"), true, "ms remains a registered picker choice");
+  const time = getCategoriesForComposition({ sideState: { num: [], den: [] } })
+    .find(category => category.label === "Time");
+  assert.ok(time, "time category remains available");
+  const seconds = time.entries.find(entry => entry.unit === "s");
+  assert.ok(seconds, "seconds remain available");
+  assert.deepEqual(seconds.prefixOptions, [null, "m"], "picker shows unprefixed seconds and milliseconds only");
+  const meter = getCategoriesForComposition({ sideState: { num: [], den: [] } })
+    .flatMap(category => category.entries).find(entry => entry.unit === "m");
+  assert.ok(meter.prefixOptions.includes("k"), "units without an override retain parser-prefix picker defaults");
+  assert.deepEqual(DIMENSION_TOKEN_PALETTES.SI[DIMENSIONS.TIME].map(entry => entry.unit), ["s", "ms", "min"],
+    "sampler eligibility remains independently bounded to the practical time profile");
 });
 
 test("Every unit string in the sampler palettes parses as a known unit", () => {
