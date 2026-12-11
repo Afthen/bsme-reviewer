@@ -675,6 +675,7 @@ try {
         sessionTimer: document.querySelector("#study-session-bar .study-session-timer")?.textContent || null
       };
     });
+    // MCQ question IDs are local to a bank; compare the bank-scoped identity.
     if (secondCard.cursor !== 1 || !selectedBanks.includes(secondCard.bankId) ||
         (secondCard.bankId === firstCard.bankId && secondCard.questionId === firstCard.questionId) ||
         secondCard.timer !== null || secondCard.sessionTimer !== null || errors.length) {
