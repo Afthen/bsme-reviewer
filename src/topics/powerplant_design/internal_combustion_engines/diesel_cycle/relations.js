@@ -1,6 +1,15 @@
 /**
  * src/topics/powerplant_design/diesel_cycle/relations.js
  * Invertible Air-Standard Diesel relations using lowercase notation for specific energy.
+ * Independent cold-air-standard numerical oracle: Çengel & Boles, Thermodynamics:
+ * An Engineering Approach, 5th ed. (McGraw-Hill, 2006), Ch. 9, Problem 9-50E
+ * (repeat of 9-49E with constant room-temperature specific heats), printed p. 542.
+ * The solution uses cp=0.240 and cv=0.171 Btu/(lbm·°R), k=1.4, T1=540°R
+ * (rounded from 80°F), compression ratio 18.2, and T3=3000°R. It reports
+ * rc≈1.741, T4≈1173°R, qout≈108 Btu/lbm, and eta≈64.6%. These source values
+ * are independent of the generator's separate SI fixture constants.
+ * Source problem: https://abdulkadir.blog.uma.ac.id/wp-content/uploads/sites/445/2019/09/Thermodynamics-an-engineering-approach-5th-edition.pdf#page=567
+ * Solution: https://www.kocaelimakine.com/wp-content/uploads/2018/01/yunus-cengel-termodinamik-besinci-baski-cozumleri-chap09_P001.pdf#page=26.
  */
 
 export const DIESEL_CYCLE_RELATIONS = Object.freeze([
