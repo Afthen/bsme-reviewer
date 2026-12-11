@@ -1145,3 +1145,53 @@ test("Shigley Problem 2-6/2-7 tensile-test data validate engineering and fractur
   close(evaluateTopicRelation(topic, "eq_stress_mat_eng_stress", ultimate),
     85.6, "engineering ultimate strength from maximum load", 1e-3);
 });
+
+
+test("Hibbeler Fig. 1-25 distinguishes single-bolt shear capacity from plate tear-out capacity", async () => {
+  const topic = await loadTopic("stress_shear_and_bearing");
+
+  // Hibbeler, Mechanics of Materials, 11th ed., §1.7, Fig. 1-25,
+  // printed p. 73. Plate tear-out: two 20 mm x 15 mm shear planes and
+  // allowable shear 30 MPa give P=18 kN. Bolt single shear: d=10 mm,
+  // allowable shear 80 MPa gives P=6.28 kN. The source comparison and
+  // geometry are documented at #410 comment 7577059591.
+  const boltArea = Math.PI * 10 ** 2 / 4;
+  const boltCapacity = 80 * boltArea / 1000;
+  const bolt = {
+    F: boltCapacity,
+    d: 10,
+    n_s: 1,
+    n_f: 1,
+    A_s: boltArea,
+    tau: 80,
+    _u: {
+      F: "kN", d: "mm", n_s: "dimless", n_f: "dimless",
+      A_s: "mm^2", tau: "MPa"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_sb_shear_area", bolt),
+    boltArea, "single-shear bolt cross-sectional area");
+  close(evaluateTopicRelation(topic, "eq_stress_sb_direct_shear", bolt),
+    80, "single-shear bolt stress at allowable capacity");
+
+  const plate = {
+    F: 18,
+    e_edge: 20,
+    t: 15,
+    n_f: 1,
+    A_tear: 600,
+    tau_tear: 30,
+    _u: {
+      F: "kN", e_edge: "mm", t: "mm",
+      n_f: "dimless", A_tear: "mm^2", tau_tear: "MPa"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_sb_tear_area", plate),
+    600, "two-plane plate tear-out area");
+  close(evaluateTopicRelation(topic, "eq_stress_sb_tear_stress", plate),
+    30, "plate tear-out stress at allowable capacity");
+  close(boltCapacity, 6.283185307179586,
+    "single-shear bolt capacity");
+  assert.ok(boltCapacity < 18,
+    "bolt single shear governs before plate tear-out for the source geometry");
+});
