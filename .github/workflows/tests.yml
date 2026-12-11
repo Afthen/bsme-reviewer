@@ -18,9 +18,8 @@ permissions:
   contents: read
 
 concurrency:
-  # Full checks run on ready PR opens, ready_for_review, and ready-head synchronize events.
-  # Draft PRs retain targeted-only checks until marked ready for review.
-  group: tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event.action || github.event_name }}
+  # One run per branch: newer commits supersede checks for older heads, including draft PRs.
+  group: tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -205,8 +204,8 @@ jobs:
         if: steps.targets.outputs.files != ''
         env:
           BSME_TEST_FILES: ${{ steps.targets.outputs.files }}
-          # The targeted job is a fast smoke test; the full ready_for_review
-          # gate runs every shard. LPT places the lightest work in shard 15.
+          # Fast smoke test; the full audit and all matrix shards run in parallel.
+          # LPT places the lightest work in shard 15.
           MATRIX_SHARD_INDEX: "15"
           MATRIX_SHARD_TOTAL: "16"
         run: npm run test:targeted
@@ -224,13 +223,8 @@ jobs:
   matrix:
     if: >-
       github.event_name == 'push' ||
-      (github.event_name == 'pull_request' && (
-        github.event.action == 'ready_for_review' ||
-        (github.event.action == 'synchronize' && github.event.pull_request.draft == false) ||
-        ((github.event.action == 'opened' || github.event.action == 'reopened') && github.event.pull_request.draft == false)
-      )) ||
-      (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
-    strategy:
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && inputs.test_files == '')    strategy:
       fail-fast: false
       max-parallel: 16
       matrix:
@@ -277,13 +271,8 @@ jobs:
   rest:
     if: >-
       github.event_name == 'push' ||
-      (github.event_name == 'pull_request' && (
-        github.event.action == 'ready_for_review' ||
-        (github.event.action == 'synchronize' && github.event.pull_request.draft == false) ||
-        ((github.event.action == 'opened' || github.event.action == 'reopened') && github.event.pull_request.draft == false)
-      )) ||
-      (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
-    runs-on: ubuntu-latest
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && inputs.test_files == '')    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout exact verification head
@@ -323,16 +312,9 @@ jobs:
   full:
     if: >-
       always() &&
-      (
-        github.event_name == 'push' ||
-        (github.event_name == 'pull_request' && (
-          github.event.action == 'ready_for_review' ||
-          (github.event.action == 'synchronize' && github.event.pull_request.draft == false) ||
-          ((github.event.action == 'opened' || github.event.action == 'reopened') && github.event.pull_request.draft == false)
-        )) ||
-        (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
-      )
-    needs: [matrix, rest]
+      (github.event_name == 'push' ||
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && inputs.test_files == ''))    needs: [matrix, rest]
     runs-on: ubuntu-latest
     steps:
       - name: Require every matrix shard and the remaining audit to pass
