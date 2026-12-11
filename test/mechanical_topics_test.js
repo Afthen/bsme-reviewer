@@ -1194,4 +1194,38 @@ test("Hibbeler Fig. 1-25 distinguishes single-bolt shear capacity from plate tea
     "single-shear bolt capacity");
   assert.ok(boltCapacity < 18,
     "bolt single shear governs before plate tear-out for the source geometry");
+
+  // Adjacent idealized case (not a published numerical source example):
+  // two equal-load-sharing bolts in one row, each in single shear. This
+  // exercises fastener count independently of the source's one-bolt case.
+  const twoFasteners = {
+    F: 10,
+    d: 10,
+    n_s: 1,
+    n_f: 2,
+    A_s: boltArea,
+    tau: 63.6619772368,
+    t: 10,
+    A_b: 100,
+    sigma_br: 50,
+    w: 60,
+    A_net: 400,
+    sigma_net: 25,
+    _u: {
+      F: "kN", d: "mm", n_s: "dimless", n_f: "dimless",
+      A_s: "mm^2", tau: "MPa", t: "mm",
+      A_b: "mm^2", sigma_br: "MPa", w: "mm",
+      A_net: "mm^2", sigma_net: "MPa"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_sb_direct_shear", twoFasteners),
+    63.6619772368, "two-fastener equal-load-sharing shear stress");
+  close(evaluateTopicRelation(topic, "eq_stress_sb_bearing_area", twoFasteners),
+    100, "two-fastener projected bearing area per bolt");
+  close(evaluateTopicRelation(topic, "eq_stress_sb_bearing_stress", twoFasteners),
+    50, "two-fastener bearing stress");
+  close(evaluateTopicRelation(topic, "eq_stress_sb_net_area", twoFasteners),
+    400, "net section through two fastener holes");
+  close(evaluateTopicRelation(topic, "eq_stress_sb_net_stress", twoFasteners),
+    25, "two-hole net-section tensile stress");
 });
