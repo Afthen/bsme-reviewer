@@ -792,8 +792,7 @@ test("Synthetic flat-plate solar collector assumptions match independent thermal
     })) close(si(key, "W", DIMENSIONS.POWER), value, key + " independent energy oracle");
     close(si("T_w_out", "K", DIMENSIONS.TEMPERATURE), expected.T_w_out,
       "water outlet absolute temperature");
-    close(si("eta_c", "dimless", DIMENSIONS.DIMENSIONLESS), expected.eta_c,
-      "collector efficiency");
+    close(state.eta_c, expected.eta_c, "collector efficiency");
     for (const [key, value] of Object.entries({
       q_gain: expected.q_gain,
       q_rad: expected.q_rad,
@@ -807,6 +806,7 @@ test("Synthetic flat-plate solar collector assumptions match independent thermal
     close(state.epsilon_plate, expected.epsilon_plate, "opaque-plate total emissivity");
     close(state.rho_plate, expected.rho_plate, "opaque-plate reflectivity");
     close(state.alpha_plate, expected.alpha_plate, "opaque-plate absorptivity");
+    assert.equal(state.tau_plate, 0, "opaque plate has zero transmissivity");
     close(state.alpha_plate + state.rho_plate + state.tau_plate, 1,
       "opaque-plate radiative-property conservation");
 
@@ -821,12 +821,6 @@ test("Synthetic flat-plate solar collector assumptions match independent thermal
         si("T_sky", "K", DIMENSIONS.TEMPERATURE) ** 4);
     close(si("q_rad", "W/m^2", DIMENSIONS.IRRADIANCE),
       radiativeFromProjectedAbsoluteTemperatures, "Stefan-Boltzmann absolute-temperature closure");
-    assert.ok(Math.abs(convertUnitValue(state.q_gain, state._u.q_gain, "W/m^2", DIMENSIONS.IRRADIANCE) - 0.87 * 720) < 1e-9);
-    assert.ok(Math.abs(convertUnitValue(state.q_conv, state._u.q_conv, "W/m^2", DIMENSIONS.IRRADIANCE) - 10 * 45) < 1e-9);
-    assert.ok(Math.abs(state.epsilon_plate - 0.661) < 0.002);
-    assert.ok(Math.abs(state.rho_plate - 0.32) < 1e-12);
-    assert.ok(Math.abs(state.alpha_plate - 0.68) < 1e-12);
-    assert.equal(state.tau_plate, 0);
   }
   const ids = topic.equations.map(equation => equation.id);
   for (const id of [
