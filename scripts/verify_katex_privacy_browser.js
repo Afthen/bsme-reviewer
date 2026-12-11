@@ -27,7 +27,7 @@ try {
   assert.equal(await page.evaluate(() => Boolean(window.katex || window.renderMathInElement)), false, "blocked CDN assets must remain unavailable");
 
   const fallback = await page.evaluate(async () => {
-    const { renderEquationSelectionView } = await import("/src/ui/equation_selection_view.js");
+    const { renderEquationSelectionView } = await import("../src/ui/equation_selection_view.js");
     const root = document.createElement("main");
     document.body.appendChild(root);
     renderEquationSelectionView(root, {
