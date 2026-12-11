@@ -11,7 +11,7 @@ export const shaftTorsionalVibTopic = Object.freeze({
   title: "Torsional Vibration & Multi-Rotor Dynamics",
   subject: "Machine Design",
   category: "Shafting",
-  noun: "two-rotor torsionally vibrating shaft",
+  noun: "two-rotor stepped shaft with equivalent-shaft nodal coordinates",
   varsDb: SHAFT_TORSIONAL_VIB_VARS_DB,
   equations: SHAFT_TORSIONAL_VIB_RELATIONS,
   createSystem: createShaftTorsionalVibSystem

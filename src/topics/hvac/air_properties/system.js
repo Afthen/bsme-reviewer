@@ -7,9 +7,10 @@ import { makeDraw } from "../../../core/unit_sampler.js";
 import { convertUnitValue } from "../../../cas/units/index.js";
 import { projectTopicSystem } from "../../../core/topic_system_projection.js";
 import { getConstantValue } from "../../../core/constants_registry.js";
+import { saturationPressurePa, dewFrostPointFromPressurePa } from "../common/saturation_pressure.js";
 
-export function createAirPropertiesSystem({ sys = "SI" } = {}) {
-  const draw = makeDraw(AIR_PROPERTIES_VARS_DB);
+export function createAirPropertiesSystem({ sys = "SI", rng = Math.random } = {}) {
+  const draw = makeDraw(AIR_PROPERTIES_VARS_DB, rng);
   const t_db = draw("t_db");
   const t_wb = draw("t_wb", { hi: Math.min(AIR_PROPERTIES_VARS_DB.t_wb.typical[1], t_db - 3) });
   const P_t = 101.325;
@@ -24,11 +25,11 @@ export function createAirPropertiesSystem({ sys = "SI" } = {}) {
   const t_db_K = convertUnitValue(t_db, "°C", "K");
   const t_wb_K = convertUnitValue(t_wb, "°C", "K");
 
-  const P_sat = P_ref * Math.exp(14.43509 - T_const / t_db_K);
-  const P_wb = P_ref * Math.exp(14.43509 - T_const / t_wb_K);
+  const P_sat = saturationPressurePa(t_db_K, "auto") / 1000;
+  const P_wb = saturationPressurePa(t_wb_K, "auto") / 1000;
   const P_v = P_wb - (P_t * (t_db - t_wb)) / T_scale;
-  const t_dp_K = T_const / (14.43509 - Math.log(P_v / P_ref));
-  const t_dp = convertUnitValue(t_dp_K, "K", "°C");
+  const dewFrostPoint = dewFrostPointFromPressurePa(P_v * 1000);
+  const t_dp = convertUnitValue(dewFrostPoint.temperatureK, "K", "°C");
 
   const W = (0.622 * P_v) / (P_t - P_v);
   const RH = P_v / P_sat;
@@ -40,7 +41,7 @@ export function createAirPropertiesSystem({ sys = "SI" } = {}) {
   const Q_t = Q_s + Q_l;
   const SHR = Q_s / Q_t;
 
-  return projectTopicSystem(AIR_PROPERTIES_VARS_DB, {
+  const projected = projectTopicSystem(AIR_PROPERTIES_VARS_DB, {
     P_v, P_sat, P_wb, P_t, P_a, t_db, t_wb, t_dp, W, RH, h, v, SHR, Q_s, Q_l, Q_t,
     P_ref, T_const, T_scale, c_pa, c_pv, h_fg, R_da, T_ref
   }, sys, {
@@ -52,4 +53,10 @@ export function createAirPropertiesSystem({ sys = "SI" } = {}) {
     h_fg: "Btu/lb_m", R_da: "Btu/(lb_m*Δ°R)", T_ref: "°F",
     Q_s: "Btu/s", Q_l: "Btu/s", Q_t: "Btu/s"
   });
+  projected._names.t_dp = dewFrostPoint.phase === "ice"
+    ? "Frost Point Temperature"
+    : dewFrostPoint.phase === "boundary"
+      ? "Dew/Frost Point Temperature (0°C phase boundary)"
+      : "Dew Point Temperature";
+  return projected;
 }
