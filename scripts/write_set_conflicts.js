@@ -115,7 +115,7 @@ async function fetchPages(url, token) {
     if (!Array.isArray(page)) throw new Error("Expected a paginated array from " + next);
     values.push(...page);
     const link = response.headers.get("link") || "";
-    const match = link.split(",").map(part => part.match(/<([^>]+)>;\\s*rel="next"/)).find(Boolean);
+    const match = link.split(",").map(part => part.match(/<([^>]+)>;\s*rel="next"/)).find(Boolean);
     next = match?.[1] || null;
   }
   return values;

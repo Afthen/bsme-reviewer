@@ -592,11 +592,11 @@ describe("CI test partition contracts", () => {
 // ============================================================================
 describe("Hygiene: E-18 write-set collision preflight", () => {
   const declaration = (paths, resources = [], depends_on = []) =>
-    "<!-- write-set:start -->\\n" + JSON.stringify({ paths, resources, depends_on }) +
-    "\\n<!-- write-set:end -->";
+    "<!-- write-set:start -->\n" + JSON.stringify({ paths, resources, depends_on }) +
+    "\n<!-- write-set:end -->";
 
   test("normalizes case, Unicode, and Windows separators while rejecting traversal", () => {
-    assert.equal(normalizeRepoPath("SRC\\\\Topics\\\\HVAC\\\\Air.js"), "src/topics/hvac/air.js");
+    assert.equal(normalizeRepoPath(String.raw`SRC\Topics\HVAC\Air.js`), "src/topics/hvac/air.js");
     assert.throws(() => normalizeRepoPath("../secret.js"), /non-normalized/);
     assert.throws(() => normalizeRepoPath("/absolute/file.js"), /absolute/);
   });
