@@ -3,6 +3,10 @@
  * Lateral Critical Speed (Rayleigh & Dunkerley Two-Rotor Bounds), Operating Margin,
  * Rotating Unbalance Force, and Jeffcott Undamped Whirl Response.
  * References: Shigley (Ch. 7, Eqs. 7-22 & 7-23), Norton (Ch. 10), Rao (Mechanical Vibrations).
+ * The canonical equations show the physical 2*pi and 60 conversion factors.
+ * Executable formulas intentionally use identity expressions between variables
+ * with distinct declared units; the unit-aware evaluator performs those exact
+ * conversions. Do not duplicate conversion factors in the executable AST.
  */
 
 import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
@@ -45,19 +49,19 @@ export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
     id: "eq_shaft_cr_f1",
     name: "Rotor 1 Critical Frequency from Angular Frequency",
     canonicalTex: "f_1 = \\frac{\\omega_1}{2\\pi}",
-    formula: "f_1 = omega_1 / (2 * pi)"
+    formula: "f_1 = omega_1"
   }),
   defineRelation({
     id: "eq_shaft_cr_f2",
     name: "Rotor 2 Critical Frequency from Angular Frequency",
     canonicalTex: "f_2 = \\frac{\\omega_2}{2\\pi}",
-    formula: "f_2 = omega_2 / (2 * pi)"
+    formula: "f_2 = omega_2"
   }),
   defineRelation({
     id: "eq_shaft_cr_fR",
     name: "Rayleigh Critical Frequency from Angular Frequency",
     canonicalTex: "f_R = \\frac{\\omega_R}{2\\pi}",
-    formula: "f_R = omega_R / (2 * pi)"
+    formula: "f_R = omega_R"
   }),
   defineRelation({
     id: "eq_shaft_cr_rayleigh",
@@ -69,19 +73,19 @@ export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
     id: "eq_shaft_cr_omega_d",
     name: "Dunkerley Critical Frequency from Angular Speed",
     canonicalTex: "f_D = \\frac{\\omega_D}{2\\pi}",
-    formula: "f_D = omega_D / (2 * pi)"
+    formula: "f_D = omega_D"
   }),
   defineRelation({
     id: "eq_shaft_cr_nd",
     name: "Dunkerley Critical Speed (RPM)",
     canonicalTex: "n_D = 60 f_D",
-    formula: "n_D = 60 * f_D"
+    formula: "n_D = f_D"
   }),
   defineRelation({
     id: "eq_shaft_cr_fop",
     name: "Angular Velocity from Operating Frequency",
     canonicalTex: "\\omega = 2\\pi f_{op}",
-    formula: "omega = 2 * pi * f_op"
+    formula: "omega = f_op"
   }),
   defineRelation({
     id: "eq_shaft_cr_rcr",
