@@ -47,31 +47,36 @@ export const THIN_WALLED_CYLINDERS_RELATIONS = compileRelations([
     id: "eq_pv_cyl_sigma_h",
     name: "Circumferential (Hoop) Stress",
     canonicalTex: "\\sigma_h = \\frac{p_i r_i}{t}",
-    formula: "sigma_h = (p_i * r_i) / t"
+    formula: "sigma_h = (p_i * r_i) / t",
+    constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }]
   }),
   defineRelation({
     id: "eq_pv_cyl_sigma_L",
     name: "Longitudinal (Axial) Stress",
     canonicalTex: "\\sigma_L = \\frac{p_i r_i}{2 t}",
-    formula: "sigma_L = (p_i * r_i) / (2 * t)"
+    formula: "sigma_L = (p_i * r_i) / (2 * t)",
+    constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }]
   }),
   defineRelation({
     id: "eq_pv_cyl_stress_ratio",
     name: "Hoop to Longitudinal Stress Ratio",
     canonicalTex: "\\sigma_h = 2 \\sigma_L",
-    formula: "sigma_h = 2 * sigma_L"
+    formula: "sigma_h = 2 * sigma_L",
+    constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }]
   }),
   defineRelation({
     id: "eq_pv_cyl_tau_max_in",
     name: "Maximum In-Plane Shear Stress",
     canonicalTex: "\\tau_{max,in} = \\frac{\\sigma_h - \\sigma_L}{2}",
-    formula: "tau_max_in = (sigma_h - sigma_L) / 2"
+    formula: "tau_max_in = (sigma_h - sigma_L) / 2",
+    constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }]
   }),
   defineRelation({
     id: "eq_pv_cyl_tau_max",
     name: "Maximum Absolute Shear Stress",
     canonicalTex: "\\tau_{max} = \\frac{\\sigma_h}{2}",
-    formula: "tau_max = sigma_h / 2"
+    formula: "tau_max = sigma_h / 2",
+    constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }]
   }),
   defineRelation({
     id: "eq_pv_cyl_blowoff_force",
@@ -83,13 +88,15 @@ export const THIN_WALLED_CYLINDERS_RELATIONS = compileRelations([
     id: "eq_pv_cyl_delta_D",
     name: "Diametral Expansion (Biaxial Hooke's Law)",
     canonicalTex: "\\Delta D = \\frac{D_i (\\sigma_h - \\nu \\sigma_L)}{E}",
-    formula: "delta_D = (D_i * (sigma_h - nu * sigma_L)) / E"
+    formula: "delta_D = (D_i * (sigma_h - nu * sigma_L)) / E",
+    constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }]
   }),
   defineRelation({
     id: "eq_pv_cyl_delta_L",
     name: "Longitudinal Elongation (Biaxial Hooke's Law)",
     canonicalTex: "\\Delta L = \\frac{L (\\sigma_L - \\nu \\sigma_h)}{E}",
-    formula: "delta_L = (L * (sigma_L - nu * sigma_h)) / E"
+    formula: "delta_L = (L * (sigma_L - nu * sigma_h)) / E",
+    constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }]
   }),
   defineRelation({
     id: "eq_pv_cyl_safety_factor",
