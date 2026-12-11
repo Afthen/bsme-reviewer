@@ -11,7 +11,7 @@ export const shaftCriticalSpeedTopic = Object.freeze({
   title: "Lateral Critical Speed & Whirling Unbalance",
   subject: "Machine Design",
   category: "Shafting",
-  noun: "high-speed rotating rotor shaft",
+  noun: "two-rotor shaft with combined and isolated static deflections",
   varsDb: SHAFT_CRITICAL_SPEED_VARS_DB,
   equations: SHAFT_CRITICAL_SPEED_RELATIONS,
   createSystem: createShaftCriticalSpeedSystem
