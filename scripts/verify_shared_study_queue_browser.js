@@ -162,6 +162,7 @@ async function runFinalMcqQueue() {
 async function showStandaloneMcq(page, mode) {
   await waitForApp(page);
   const setup = await page.evaluate(async bankId => {
+    localStorage.setItem("bsme.studySessionSettings.v1", JSON.stringify({ questionCount: 1, testTimerSeconds: 0 }));
     document.querySelectorAll(".panel-view").forEach(panel => {
       panel.classList.toggle("active", panel.id === "view-mcq");
     });
