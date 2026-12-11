@@ -65,6 +65,29 @@ For every reported cell, include the number of learners, attempts, unique target
 
 This candidate implements local aggregate evidence only. It does not collect learner identities, raw answers, timestamps, or cohort data, and it does not upload measurement data. Any empirical study requires a separately approved collection design, informed participation, data minimization, and an explicit retention/deletion policy. Passing software tests does not establish durable learning, retention, transfer, or efficacy.
 
+## Endpoint-normalized selection mastery
+
+The Bayesian posterior and the selection mastery index are separate quantities:
+
+- `score` / `posteriorMean` remains the symmetric-prior Beta posterior mean. It describes the evidence posterior and may be 0.5 when no retained evidence exists.
+- `selectionMastery` is the endpoint-normalized score used for weakness weighting, problem selection, cognitive fading, and the curriculum mastery percentage.
+- Let `E = successes + failures`, `p = successes/E` when `E > 0`, `A` be the historical attempt count, `C` be the formula's intrinsic complexity/prior strength, and `d` be the existing material-work retention multiplier. Attempt coverage is `r = clamp(A/C, 0, 1)`. Selection mastery is `M_s = r * p * d` when evidence is retained, otherwise `M_s = 0`. Selection weakness is `W_s = 1 - M_s`. The complexity-scaled coverage threshold is a transparent selection heuristic: more structurally complex formulas require proportionally more attempts before reaching the exact mastered endpoint, so one correct attempt cannot immediately eliminate a complex item from practice. It is not a calibrated competence estimate.
+- This makes unseen material exactly 0% mastery / maximum weakness, allows fully correct evidence to reach exactly 100% once historical attempts reach the complexity-scaled coverage threshold, and reduces mastery continuously as the existing material-work retention multiplier decays. No nonzero weakness floor is added after 100% mastery.
+- The existing `partial: true` attempt flag is a half-weight incorrect observation (0.5 failure evidence) and still advances one full practice-work attempt. It is not a fractional-correctness score; the current evidence contract has no fractional-success input. A future partial-credit model must add an explicit score/evidence field rather than reinterpret this flag.
+- The transform is an explicit selection policy, not a calibrated probability of competence or a claim of learning efficacy. The posterior remains available separately for statistical summaries and uncertainty.
+
+### Evidence-state semantics
+
+Do not collapse historical attempts and currently retained evidence:
+
+| State | Predicate | Learner-facing label |
+|---|---|---|
+| Never assessed | `hasAttempts === false` | `—` / “Not assessed” |
+| Previously assessed, evidence decayed | `hasAttempts === true && hasEvidence === false` | “Evidence decayed” / “Reassess” |
+| Evidence retained | `hasEvidence === true` | Selection mastery percentage |
+
+Parent summaries preserve all three counts independently. Their selection percentage is the material-weighted mean of descendant selection mastery, where never-assessed and fully decayed identities contribute zero. If a subtree contains both decayed and never-assessed material, its label exposes both counts rather than calling the entire subtree unassessed. Posterior aggregation remains separate and identity-aware.
+
 ## Selection and scaffolding
 
 - Problem selection uses mastery and formula complexity to prioritize weak material.
@@ -97,7 +120,7 @@ Formula mastery saves persist formula evidence and work vectors only. They must 
 The shared curriculum uses one student-facing mastery row for generated-topic and MCQ-bank leaves. Each leaf reads only its authoritative evidence source. A subtree containing only MCQ banks may show a question-count-weighted MCQ aggregate; a mixed subtree never averages MCQ question evidence with formula evidence. This is a view projection only and does not merge or mutate the independent ledgers.
 
 
-The mastery sidebar uses a recursive, material-weighted descendant percentage for each subject, category, and topic. Each canonical formula identity contributes its material weight to the denominator; assessed identities contribute their current internal mastery to the numerator, while unassessed identities contribute zero. Evidence coverage is shown separately as assessed/total. This is a display projection only: it does not modify stored mastery, posterior evidence, learning, or forgetting calculations.
+The mastery sidebar uses a recursive, material-weighted descendant percentage for each subject, category, and topic. Each canonical formula identity contributes its material weight to the denominator; its endpoint-normalized selection mastery contributes to the numerator, while never-assessed and fully decayed identities contribute zero. Coverage separately distinguishes retained evidence, historical-but-decayed attempts, and never-assessed material. The Bayesian posterior remains a separate statistic. This is a display/selection projection only: it does not modify stored evidence or claim calibrated learning.
 
 
 Partial-credit attempts remain in the ordinary attempt count and are tracked separately by a cumulative partial-attempt count. Their failure evidence is weighted at one half, while the normal practice-work exposure clock still advances. This classification survives mastery export/import.

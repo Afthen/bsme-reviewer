@@ -319,12 +319,29 @@ export function getMasteryDetails(equation, _topic = null) {
   const total = alpha + beta;
   const score = total > 0 ? alpha / total : 0.5;
   const hasEvidence = evidenceMass > Number.EPSILON * priorStrength;
+  const hasAttempts = evidence.attempts > 0;
+  // Selection mastery is separate from the Bayesian posterior mean. Historical
+  // attempt coverage saturates at one complexity-scaled attempt per prior unit;
+  // the observed evidence ratio is then discounted by the existing work-clock
+  // retention. This permits exact 100% after sufficient all-correct evidence,
+  // while continued practice elsewhere decays selection mastery toward zero.
+  const selectionEvidenceCoverage = Math.max(0, Math.min(1, evidence.attempts / priorStrength));
+  const selectionMastery = hasEvidence && evidenceMass > 0
+    ? Math.max(0, Math.min(1,
+      (evidence.successes / evidenceMass) * selectionEvidenceCoverage * evidence.retention
+    ))
+    : 0;
 
   return {
     key,
     complexity,
-    hasAttempts: evidence.attempts > 0,
+    hasAttempts,
     hasEvidence,
+    evidenceState: hasEvidence ? "retained" : hasAttempts ? "decayed" : "unassessed",
+    selectionMastery,
+    selectionWeakness: 1 - selectionMastery,
+    selectionEvidenceCoverage,
+    retainedEvidenceMass: evidenceMass,
     attempts: evidence.attempts,
     partialAttempts: evidence.partialAttempts,
     equationSelectionAttempts: evidence.equationSelectionAttempts,
@@ -347,9 +364,14 @@ export function getMasteryDetails(equation, _topic = null) {
 }
 
 /** Numeric mastery contract used by graph planning and cognitive fading. */
+export function getSelectionMastery(equation, topic = null) {
+  return getMasteryDetails(equation, topic).selectionMastery;
+}
+
+/** Numeric endpoint-normalized mastery contract used by selection and fading. */
 export function getDecayedMastery(equation, topic = null, options = {}) {
   const details = getMasteryDetails(equation, topic);
-  return options?.details ? details : details.score;
+  return options?.details ? details : details.selectionMastery;
 }
 
 function decayAndRecord(key, target, success, onlyExisting = false, evidenceOptions = {}, source = "problem") {
