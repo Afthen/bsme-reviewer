@@ -1245,3 +1245,79 @@ test("Hibbeler Fig. 1-25 distinguishes single-bolt shear capacity from plate tea
   close(evaluateTopicRelation(topic, "eq_stress_sb_net_stress", twoFasteners),
     25, "two-hole net-section tensile stress");
 });
+
+
+test("Published 50 mm circular-shaft bending/torsion case reproduces principal and von Mises stresses", async () => {
+  const topic = await loadTopic("stress_combined_loading");
+
+  // NCEES-style combined-loading worked illustration recorded in #410
+  // comment 7577040000: solid circular shaft d=50 mm, M=982 N·m,
+  // T=736 N·m. Independent section calculations give sigma_b=80 MPa
+  // and tau_t=30 MPa; plane-stress results are sigma_1=90 MPa,
+  // sigma_2=-10 MPa, tau_max=50 MPa, and sigma_vm=sqrt(9100) MPa.
+  const d = 50;
+  const c = 25;
+  const I = Math.PI * d ** 4 / 64;
+  const J = Math.PI * d ** 4 / 32;
+  const section = {
+    d, c, I, J,
+    A: Math.PI * d ** 2 / 4,
+    Z_p: J / c,
+    _u: {
+      d: "mm", c: "mm", I: "mm^4", J: "mm^4",
+      A: "mm^2", Z_p: "mm^3"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_comb_area", section),
+    Math.PI * 50 ** 2 / 4, "solid circular shaft area");
+  close(evaluateTopicRelation(topic, "eq_stress_comb_inertia", section),
+    I, "solid circular bending inertia");
+  close(evaluateTopicRelation(topic, "eq_stress_comb_polar_j", section),
+    J, "solid circular polar moment");
+  close(evaluateTopicRelation(topic, "eq_stress_comb_polar_zp", section),
+    J / c, "solid circular polar section modulus");
+
+  const bending = {
+    M: 982,
+    c,
+    I,
+    sigma_b: 80,
+    _u: { M: "N-m", c: "mm", I: "mm^4", sigma_b: "MPa" }
+  };
+  const torsion = {
+    T: 736,
+    c,
+    J,
+    tau_t: 30,
+    _u: { T: "N-m", c: "mm", J: "mm^4", tau_t: "MPa" }
+  };
+  close(evaluateTopicRelation(topic, "eq_base_flexure_stress", bending),
+    80, "outer-fiber bending stress");
+  close(evaluateTopicRelation(topic, "eq_stress_comb_torsion_j", torsion),
+    30, "outer-fiber torsional shear stress");
+
+  const combined = {
+    sigma_x: 80,
+    tau_t: 30,
+    sigma_avg: 40,
+    tau_max: 50,
+    sigma_1: 90,
+    sigma_2: -10,
+    sigma_vm: Math.sqrt(9100),
+    _u: {
+      sigma_x: "MPa", tau_t: "MPa", sigma_avg: "MPa",
+      tau_max: "MPa", sigma_1: "MPa", sigma_2: "MPa",
+      sigma_vm: "MPa"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_comb_avg", combined),
+    40, "Mohr-circle average normal stress");
+  close(evaluateTopicRelation(topic, "eq_stress_comb_taumax", combined),
+    50, "maximum in-plane shear stress");
+  close(evaluateTopicRelation(topic, "eq_stress_comb_p1", combined),
+    90, "major principal stress");
+  close(evaluateTopicRelation(topic, "eq_stress_comb_p2", combined),
+    -10, "minor principal stress");
+  close(evaluateTopicRelation(topic, "eq_stress_comb_vm", combined),
+    Math.sqrt(9100), "bending-plus-torsion von Mises stress");
+});
