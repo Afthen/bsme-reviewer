@@ -452,7 +452,7 @@ test("problem generation rejects domainless non-finite values in SI, US, and MIX
   const validSource = shaftRigidityDeflectionTopic.createSystem({ sys: "SI" });
   const varsDb = {
     ...shaftRigidityDeflectionTopic.varsDb,
-    unboundedProbe: { unit: "dimless", dimension: "dimensionless" }
+    unboundedProbe: { unit: "dimless", dimension: "dimensionless", snap: false }
   };
   for (const mode of ["SI", "US", "MIXED"]) {
     for (const value of [NaN, Infinity, -Infinity]) {
