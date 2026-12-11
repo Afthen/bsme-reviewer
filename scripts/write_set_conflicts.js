@@ -121,13 +121,23 @@ async function fetchPages(url, token) {
   return values;
 }
 
-async function targetChangedFiles(repo, baseSha, headSha, token) {
-  const compare = await (await apiGet("https://api.github.com/repos/" + repo + "/compare/" + baseSha + "..." + headSha, token)).json();
+export async function collectTargetBranchChanges(repo, baseRef, headSha, getJson) {
+  const branchUrl = "https://api.github.com/repos/" + repo + "/branches/" + encodeURIComponent(baseRef);
+  const branch = await getJson(branchUrl);
+  const targetSha = branch.commit?.sha;
+  if (!targetSha) throw new Error("Could not resolve current target branch SHA; fail closed");
+  const compare = await getJson("https://api.github.com/repos/" + repo + "/compare/" + targetSha + "..." + headSha);
   if (!compare.merge_base_commit?.sha || compare.too_large) throw new Error("Cannot establish a complete merge base/target diff; fail closed");
-  if (compare.merge_base_commit.sha === baseSha) return [];
-  const targetCompare = await (await apiGet("https://api.github.com/repos/" + repo + "/compare/" + compare.merge_base_commit.sha + "..." + baseSha, token)).json();
+  if (compare.merge_base_commit.sha === targetSha) return [];
+  const targetCompare = await getJson("https://api.github.com/repos/" + repo + "/compare/" + compare.merge_base_commit.sha + "..." + targetSha);
   if (targetCompare.too_large) throw new Error("Target-side diff is too large to validate; fail closed");
   return targetCompare.files || [];
+}
+
+async function targetChangedFiles(repo, baseRef, headSha, token) {
+  return collectTargetBranchChanges(repo, baseRef, headSha, url =>
+    apiGet(url, token).then(response => response.json())
+  );
 }
 
 async function main() {
@@ -143,7 +153,7 @@ async function main() {
   const candidateRaw = prs.find(pr => pr.number === eventPR.number);
   if (!candidateRaw) throw new Error("Candidate PR is no longer open");
   const candidateFiles = await fetchPages(root + "/pulls/" + candidateRaw.number + "/files?per_page=100", token);
-  const targetFiles = await targetChangedFiles(repo, candidateRaw.base.sha, candidateRaw.head.sha, token);
+  const targetFiles = await targetChangedFiles(repo, candidateRaw.base.ref, candidateRaw.head.sha, token);
   const peerPRs = prs.filter(pr => pr.number !== candidateRaw.number && pr.base.ref === candidateRaw.base.ref);
   const peers = await Promise.all(peerPRs.map(async pr => ({
     number: pr.number,
