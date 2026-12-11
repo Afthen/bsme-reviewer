@@ -12,6 +12,7 @@ import {
   buildStatementIR,
   composeStatementIR,
   createStatementChooser,
+  validateStatementComposition,
   attachStatementMetadata
 } from "./statement_ir.js";
 
@@ -183,16 +184,28 @@ export function composeProblemStatementBlocks(openingBlock, contentBlocks, closi
   return blocks;
 }
 
-function formatGivenContent(variable, system, varsDb, getPolymorphicMeta, includeName) {
-  const meta = varsDb[variable] || CONSTANTS_DB[variable] || {};
-  const unit = system._u?.[variable] || meta.unit || "";
-  const poly = getPolymorphicMeta(variable);
-  const isScientific = Boolean(system._sciVars && system._sciVars.has(variable));
-  const formattedValue = formatGivenValue(system[variable], meta, true, unit, { scientific: isScientific });
+function formatGivenFactContent(fact, includeName = true) {
+  if (!fact || fact.kind !== "given") {
+    throw new TypeError("Only explicit given facts can be formatted as supplied quantities.");
+  }
+  const payload = fact.payload;
+  const meta = {
+    isConstant: payload.isConstant,
+    display: payload.display,
+    unit: payload.unit,
+    dimension: payload.dimension
+  };
+  const formattedValue = formatGivenValue(
+    payload.value,
+    meta,
+    true,
+    payload.unit,
+    { scientific: payload.scientific }
+  );
   const assignment = [{
     type: "variable",
-    variable,
-    symbol: poly.symbol
+    variable: payload.variable,
+    symbol: payload.symbol
   }, {
     type: "text",
     text: " = "
@@ -201,117 +214,47 @@ function formatGivenContent(variable, system, varsDb, getPolymorphicMeta, includ
     tex: formattedValue
   }];
 
-  if (unit && unit !== "dimless" && unit !== "ratio") {
-    const unitTex = unit === "%"
+  if (payload.unit && payload.unit !== "dimless" && payload.unit !== "ratio") {
+    const unitTex = payload.unit === "%"
       ? "\\%"
-      : (unit.startsWith("°") ? unitToTex(unit, true, meta.dimension) : "\\," + unitToTex(unit, true, meta.dimension));
-    assignment.push({ type: "unit", variable, tex: unitTex });
+      : (payload.unit.startsWith("°")
+        ? unitToTex(payload.unit, true, payload.dimension)
+        : "\\," + unitToTex(payload.unit, true, payload.dimension));
+    assignment.push({ type: "unit", variable: payload.variable, tex: unitTex });
   }
 
-  const segments = [{ type: "math-group", children: assignment }];
-  if (!includeName) return segments;
-  return [{ type: "text", text: poly.name + "\u00a0" }, ...segments];
+  const math = { type: "math-group", children: assignment };
+  return includeName
+    ? [{ type: "text", text: payload.name + "\u00a0" }, math]
+    : [math];
 }
 
-function collectionGroups(givens, varsDb, system, getPolymorphicMeta) {
-  const groups = new Map();
-  const scalarGivens = [];
-
-  for (const variable of givens) {
-    const meta = varsDb[variable] || CONSTANTS_DB[variable] || {};
-    const collection = meta.statementCollection;
-    if (!collection) {
-      scalarGivens.push(variable);
-      continue;
-    }
-
-    if (typeof collection.id !== "string" || !collection.id.trim() ||
-        !Number.isSafeInteger(collection.index) || collection.index < 0 ||
-        typeof collection.columnId !== "string" || !collection.columnId.trim() ||
-        typeof collection.title !== "string" || !collection.title.trim() ||
-        typeof collection.rowLabel !== "string" || !collection.rowLabel.trim() ||
-        typeof collection.columnLabel !== "string" || !collection.columnLabel.trim() ||
-        !Number.isSafeInteger(collection.columnOrder) ||
-        (collection.rowName !== undefined &&
-          (typeof collection.rowName !== "string" || !collection.rowName.trim()))) {
-      throw new TypeError("Variable [" + variable + "] has incomplete statementCollection metadata.");
-    }
-
-    if (!groups.has(collection.id)) {
-      groups.set(collection.id, {
-        id: collection.id,
-        title: collection.title,
-        rowLabel: collection.rowLabel,
-        columns: new Map(),
-        rows: new Map()
-      });
-    }
-    const group = groups.get(collection.id);
-    if (group.title !== collection.title || group.rowLabel !== collection.rowLabel) {
-      throw new TypeError("Statement collection [" + collection.id + "] has inconsistent table metadata.");
-    }
-
-    const existingColumn = group.columns.get(collection.columnId);
-    if (existingColumn) {
-      if (existingColumn.label !== collection.columnLabel ||
-          existingColumn.order !== collection.columnOrder) {
-        throw new TypeError("Statement collection [" + collection.id + "] has inconsistent column metadata.");
-      }
-    } else {
-      group.columns.set(collection.columnId, {
-        id: collection.columnId,
-        label: collection.columnLabel,
-        order: collection.columnOrder
-      });
-    }
-
-    if (!group.rows.has(collection.index)) {
-      group.rows.set(collection.index, {
-        index: collection.index,
-        rowName: collection.rowName || null,
-        cells: new Map()
-      });
-    }
-    const row = group.rows.get(collection.index);
-    if (row.rowName !== (collection.rowName || null)) {
-      throw new TypeError("Statement collection [" + collection.id + "] has inconsistent row labels at index " +
-        collection.index + ".");
-    }
-    if (row.cells.has(collection.columnId)) {
-      throw new TypeError("Statement collection [" + collection.id + "] has a duplicate cell at index " +
-        collection.index + " for column [" + collection.columnId + "].");
-    }
-    row.cells.set(
-      collection.columnId,
-      { content: formatGivenContent(variable, system, varsDb, getPolymorphicMeta, false) }
-    );
+function formatGoalFactContent(fact) {
+  if (!fact || fact.kind !== "goal") {
+    throw new TypeError("Only visible goal facts can be formatted as requested outputs.");
   }
-
-  return {
-    scalarGivens,
-    tables: [...groups.values()].map(group => {
-      const columns = [...group.columns.values()]
-        .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
-      if (new Set(columns.map(column => column.order)).size !== columns.length) {
-        throw new TypeError("Statement collection [" + group.id + "] has duplicate column orders.");
-      }
-      const rows = [...group.rows.values()]
-        .sort((a, b) => a.index - b.index)
-        .map(row => ({
-          cells: [
-            { text: row.rowName || String(row.index) },
-            ...columns.map(column => row.cells.get(column.id) || { text: "—" })
-          ]
-        }));
-      return {
-        type: "table",
-        caption: group.title,
-        columns: [{ id: "row", label: group.rowLabel, rowHeader: true }, ...columns],
-        rows
-      };
-    })
-  };
+  const payload = fact.payload;
+  const segments = [{
+    type: "strong",
+    children: [{ type: "text", text: payload.name }]
+  }, {
+    type: "text",
+    text: " "
+  }, {
+    type: "math-group",
+    children: [{ type: "variable", variable: payload.variable, symbol: payload.symbol }]
+  }];
+  if (payload.unit && payload.unit !== "dimless" && payload.unit !== "ratio") {
+    segments.push({ type: "text", text: " in " });
+    segments.push({
+      type: "unit",
+      variable: payload.variable,
+      tex: unitToTex(payload.unit, true, payload.dimension)
+    });
+  }
+  return segments;
 }
+
 function joinInlineGroups(groups) {
   const result = [];
   groups.forEach((group, index) => {
@@ -335,35 +278,161 @@ function joinGoalGroups(groups) {
   return result;
 }
 
-function buildGoalContent(visibleGoals, system, varsDb, getPolymorphicMeta) {
-  const goals = visibleGoals.map((variable, index) => {
-    const poly = getPolymorphicMeta(variable);
-    const meta = varsDb[variable] || CONSTANTS_DB[variable] || {};
-    const unit = system._u?.[variable] || meta.unit || "";
-    const segments = [];
-    if (visibleGoals.length > 1) {
-      segments.push({ type: "text", text: "(" + (index + 1) + ") " });
-    }
-    segments.push({
-      type: "strong",
-      children: [{ type: "text", text: poly.name }]
+function paragraphBlock(content, sourceFactIds, role) {
+  return {
+    type: "paragraph",
+    role,
+    content,
+    sourceFactIds: [...sourceFactIds]
+  };
+}
+
+function renderSystemFact(fact, layout) {
+  const noun = fact.payload.noun || fact.payload.title || "system";
+  const article = "aeiou".includes((noun[0] || "").toLowerCase()) ? "An" : "A";
+  const text = layout === "specification"
+    ? article + " " + noun + " is described by the following supplied quantities:"
+    : article + " " + noun + " operates with the following specifications:";
+  return paragraphBlock([{ type: "text", text }], [fact.id], "system");
+}
+
+function renderGoalsParagraph(goalFacts, systemFact, layout) {
+  const goalGroups = goalFacts.map(formatGoalFactContent);
+  const content = [];
+  if (layout === "question-first") {
+    const noun = systemFact.payload.noun || systemFact.payload.title || "system";
+    const article = "aeiou".includes((noun[0] || "").toLowerCase()) ? "an" : "a";
+    content.push({ type: "text", text: "Determine " });
+    content.push(...joinGoalGroups(goalGroups));
+    content.push({
+      type: "text",
+      text: " for " + article + " " + noun + " under the following supplied conditions."
     });
-    segments.push({ type: "text", text: " " });
-    segments.push({
-      type: "math-group",
-      children: [{ type: "variable", variable, symbol: poly.symbol }]
+    return paragraphBlock(content, [systemFact.id, ...goalFacts.map(fact => fact.id)], "goals");
+  }
+  content.push({ type: "text", text: "Determine: " });
+  content.push(...joinGoalGroups(goalGroups));
+  content.push({ type: "text", text: "." });
+  return paragraphBlock(content, goalFacts.map(fact => fact.id), "goals");
+}
+
+function renderCollectionNode(ir, collectionFact, node) {
+  const payload = collectionFact.payload;
+  const byId = new Map(ir.facts.map(fact => [fact.id, fact]));
+  const columns = payload.columns;
+  const rows = payload.rows;
+  const sourceFactIds = [collectionFact.id, ...payload.cellFactIds];
+  const useTable = rows.length >= 2 && columns.length >= 2;
+
+  if (useTable) {
+    return [{
+      type: "table",
+      caption: payload.title,
+      columns: [
+        { id: "row", label: payload.rowLabel, rowHeader: true },
+        ...columns.map(column => ({ id: column.id, label: column.label }))
+      ],
+      rows: rows.map(row => ({
+        cells: [
+          { text: row.rowName || String(row.index) },
+          ...columns.map(column => {
+            const factId = row.cellFactIds[columns.findIndex(item => item.id === column.id)];
+            const fact = factId ? byId.get(factId) : null;
+            return fact ? { content: formatGivenFactContent(fact, false) } : { text: "—" };
+          })
+        ]
+      })),
+      sourceFactIds,
+      role: "collection"
+    }];
+  }
+
+  return rows.map((row, rowIndex) => {
+    const content = [{
+      type: "text",
+      text: (rowIndex === 0 ? payload.title + " — " : "") + payload.rowLabel + " " + (row.rowName || String(row.index)) + ": "
+    }];
+    columns.forEach((column, index) => {
+      if (index) content.push({ type: "text", text: ", " });
+      content.push({ type: "text", text: column.label + " = " });
+      const factId = row.cellFactIds[index];
+      const fact = factId ? byId.get(factId) : null;
+      if (fact) content.push(...formatGivenFactContent(fact, false));
+      else content.push({ type: "text", text: "—" });
     });
-    if (unit && unit !== "dimless" && unit !== "ratio") {
-      segments.push({ type: "text", text: " in " });
-      segments.push({
-        type: "unit",
-        variable,
-        tex: unitToTex(unit, true, meta.dimension)
-      });
-    }
-    return segments;
+    content.push({ type: "text", text: "." });
+    const rowFactIds = row.cellFactIds.filter(Boolean);
+    return paragraphBlock(
+      content,
+      [...(rowIndex === 0 ? [collectionFact.id] : []), ...rowFactIds],
+      "collection"
+    );
   });
-  return joinGoalGroups(goals);
+}
+
+export function renderProblemStatementComposition(ir, candidate) {
+  const validation = validateStatementComposition(ir, candidate);
+  if (!validation.valid) {
+    throw new TypeError("Cannot render an invalid statement composition: " + validation.errors.join(", "));
+  }
+  const byId = new Map(ir.facts.map(fact => [fact.id, fact]));
+  const systemFact = byId.get(ir.systemFactId);
+  const blocks = [];
+
+  for (const node of candidate.root.children) {
+    if (node.kind === "fact") {
+      const fact = byId.get(node.factId);
+      if (fact.kind === "system" && candidate.layout !== "question-first") {
+        blocks.push(renderSystemFact(fact, candidate.layout));
+      }
+      continue;
+    }
+
+    if (node.kind === "paragraph") {
+      const facts = node.children.map(child => byId.get(child.factId));
+      if (node.role === "givens") {
+        const content = joinInlineGroups(facts.map(fact => formatGivenFactContent(fact, true)));
+        if (content.length) {
+          content.push({ type: "text", text: "." });
+          blocks.push(paragraphBlock(content, facts.map(fact => fact.id), "givens"));
+        }
+      } else if (node.role === "given") {
+        const fact = facts[0];
+        blocks.push(paragraphBlock(
+          [...formatGivenFactContent(fact, true), { type: "text", text: "." }],
+          [fact.id],
+          "given"
+        ));
+      } else if (node.role === "goals") {
+        blocks.push(renderGoalsParagraph(facts, systemFact, candidate.layout));
+      } else {
+        throw new TypeError("Unsupported semantic paragraph role: " + String(node.role));
+      }
+      continue;
+    }
+
+    if (node.kind === "table") {
+      const collectionFact = byId.get(node.collectionFactId);
+      blocks.push(...renderCollectionNode(ir, collectionFact, node));
+      continue;
+    }
+
+    if (node.kind === "sequence") {
+      // The selected solution path constrains composition order but is not student-facing content.
+      continue;
+    }
+
+    throw new TypeError("Unsupported semantic composition node: " + String(node.kind));
+  }
+
+  const expectedFactIds = ir.visibleFactIds.filter(id =>
+    byId.get(id)?.kind !== "selectedRelation"
+  ).sort();
+  const actualFactIds = blocks.flatMap(block => block.sourceFactIds || []).sort();
+  if (JSON.stringify(expectedFactIds) !== JSON.stringify(actualFactIds)) {
+    throw new TypeError("Rendered statement facts do not match the visible explicit fact projection.");
+  }
+  return blocks;
 }
 
 let statementSeedCounter = 0;
@@ -383,7 +452,6 @@ export function buildProblemStatementDocument(
   const compositionChooser = typeof statementContext.chooseComposition === "function"
     ? statementContext.chooseComposition
     : createStatementChooser(String(seed) + ":composition");
-  const blockChooser = createStatementChooser(String(seed) + ":blocks");
 
   function chooseIndex(length) {
     const choice = displayChooser();
@@ -433,47 +501,11 @@ export function buildProblemStatementDocument(
     return attachStatementMetadata([...custom], ir, composition);
   }
 
-  let grouped;
-  if (ir.validation.collectionsSupported) {
-    try {
-      grouped = collectionGroups(givens, varsDb, system, getPolymorphicMeta);
-    } catch {
-      grouped = { scalarGivens: [...givens], tables: [] };
-    }
-  } else {
-    grouped = { scalarGivens: [...givens], tables: [] };
-  }
-  const scalarGroups = grouped.scalarGivens.map(variable =>
-    formatGivenContent(variable, system, varsDb, getPolymorphicMeta, true)
+  return attachStatementMetadata(
+    renderProblemStatementComposition(ir, composition.selected),
+    ir,
+    composition
   );
-  const systemNoun = topicConfig.noun || (topicConfig.title || "Mechanical") + " system";
-  const article = "aeiou".includes((systemNoun[0] || "").toLowerCase()) ? "An" : "A";
-
-  const opening = {
-    type: "paragraph",
-    content: [{
-      type: "text",
-      text: article + " " + systemNoun + " operates with the following specifications:"
-    }]
-  };
-  const contentBlocks = [];
-  if (scalarGroups.length) {
-    contentBlocks.push({
-      type: "paragraph",
-      content: [...joinInlineGroups(scalarGroups), { type: "text", text: "." }]
-    });
-  }
-  contentBlocks.push(...grouped.tables);
-
-  const closing = {
-    type: "paragraph",
-    content: [
-      { type: "text", text: "Determine: " },
-      ...buildGoalContent(visibleGoals, system, varsDb, getPolymorphicMeta),
-      { type: "text", text: "." }
-    ]
-  };
-  return attachStatementMetadata(composeProblemStatementBlocks(opening, contentBlocks, closing, blockChooser), ir, composition);
 }
 
 export function buildProblemStatement(givens, visibleGoals, system, varsDb = {}, topicConfig = {}, statementContext = {}) {

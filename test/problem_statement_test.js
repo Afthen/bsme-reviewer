@@ -5,6 +5,7 @@ import {
   buildProblemStatementDocument,
   composeProblemStatementBlocks,
   renderProblemStatementDocument,
+  renderProblemStatementComposition,
   registerProblemStatementBlockRenderer,
   registerProblemStatementInlineRenderer
 } from "../src/core/problem_statement.js";
@@ -52,7 +53,7 @@ test("indexed topic collections compose into accessible tables without topic-spe
   assert.match(html, /<th scope="row">1<\/th>/);
   assert.match(html, /interactive-unit/);
   assert.match(html, /Array Collection Area/);
-  assert.match(html, /Determine:/);
+  assert.match(html, /Determine/);
 });
 
 test("the statement document renderer preserves arbitrary block order", () => {
@@ -181,7 +182,7 @@ test("buildProblemStatement remains the single rendered entry point for ordinary
     { noun: "test system" }
   );
   assert.match(html, /test system/);
-  assert.match(html, /Determine:/);
+  assert.match(html, /Determine/);
   assert.match(html, / and /);
   assert.doesNotMatch(html, /<table>/);
 });
@@ -212,9 +213,10 @@ test("collection rows are ordered numerically rather than lexicographically", ()
     system._u[variable] = "kW/m^2";
   });
   const document = buildProblemStatementDocument(givens, [], system, varsDb);
-  const table = document.find(block => block.type === "table");
+  const collectionRows = document.filter(block => block.role === "collection");
+  assert.equal(collectionRows.length, 11, "a single-column collection is rendered as one prose row per index");
   assert.deepEqual(
-    table.rows.map(row => row.cells[0].text),
+    collectionRows.map(block => block.content[0].text.match(/Sample (\d+):/)?.[1]),
     Array.from({ length: 11 }, (_, index) => String(index + 1))
   );
 });
@@ -342,9 +344,12 @@ test("statement collections use semantic row labels when supplied", () => {
     { peak: 90, sum: 110, _u: { peak: "kW", sum: "kW" } },
     varsDb
   );
-  const table = document.find(block => block.type === "table");
-  assert.equal(table.rows[0].cells[0].text, "Feeder A-1");
-  assert.deepEqual(table.rows[0].cells.slice(1).map(cell => cell.content[0].children[0].variable), ["peak", "sum"]);
+  const row = document.find(block => block.role === "collection");
+  assert.ok(row, "a one-row collection should use a compact prose representation");
+  assert.match(row.content[0].text, /Demand — Demand node Feeder A-1:/);
+  const serialized = JSON.stringify(row.content);
+  assert.ok(serialized.indexOf('"variable":"peak"') < serialized.indexOf('"variable":"sum"'),
+    "declared column order must be preserved in prose");
 });
 
 test("statement collections fall back to scalar facts when semantic row labels conflict", () => {
@@ -423,6 +428,115 @@ test("composition selection is independent of display-alias cache state", () => 
   const first = buildProblemStatementDocument(["x"], ["y"], systemA, varsDb, {}, context);
   const second = buildProblemStatementDocument(["x"], ["y"], systemB, varsDb, {}, context);
   assert.deepEqual(first.statementComposition.selected, second.statementComposition.selected);
+});
+
+
+test("selected semantic layouts render distinct expositions with identical fact projections", () => {
+  const varsDb = {
+    t_db: { name: "Dry-bulb temperature", symbol: "T_{db}", unit: "°C", dimension: "Temperature" },
+    p: { name: "Air pressure", symbol: "P", unit: "kPa", dimension: "Pressure" },
+    h: { name: "Specific enthalpy", symbol: "h", unit: "kJ/kg", dimension: "SpecificEnergy" }
+  };
+  const document = buildProblemStatementDocument(
+    ["t_db", "p"],
+    ["h"],
+    { t_db: 30, p: 101.3, h: 55, _u: { t_db: "°C", p: "kPa", h: "kJ/kg" } },
+    varsDb,
+    { noun: "air system" },
+    {
+      seed: "semantic-layout-projection",
+      selectedPath: [{
+        stepIndex: 0,
+        relationId: "eq_hidden_enthalpy",
+        target: "h",
+        nodes: ["h", "t_db", "p"],
+        visible: true
+      }]
+    }
+  );
+
+  const candidates = document.statementComposition.candidates;
+  assert.deepEqual(candidates.map(candidate => candidate.layout), [
+    "narrative", "specification", "question-first"
+  ]);
+  const expectedFactIds = document.statementIR.visibleFactIds.filter(id =>
+    document.statementIR.facts.find(fact => fact.id === id)?.kind !== "selectedRelation"
+  ).sort();
+  const htmlByLayout = new Map();
+
+  for (const candidate of candidates) {
+    const blocks = renderProblemStatementComposition(document.statementIR, candidate);
+    const actualFactIds = blocks.flatMap(block => block.sourceFactIds || []).sort();
+    assert.deepEqual(actualFactIds, expectedFactIds);
+    const html = renderProblemStatementDocument(blocks);
+    assert.doesNotMatch(html, /eq_hidden_enthalpy/);
+    assert.doesNotMatch(html, /55(?:\.0+)?/);
+    htmlByLayout.set(candidate.layout, html);
+  }
+
+  assert.notEqual(htmlByLayout.get("narrative"), htmlByLayout.get("specification"));
+  assert.notEqual(htmlByLayout.get("narrative"), htmlByLayout.get("question-first"));
+  assert.match(htmlByLayout.get("narrative"), /An air system operates with the following specifications/);
+  assert.match(htmlByLayout.get("specification"), /is described by the following supplied quantities/);
+  assert.match(htmlByLayout.get("question-first"), /Determine/);
+  assert.match(htmlByLayout.get("question-first"), /for an air system under the following supplied conditions/);
+});
+
+test("single-row collections render as ordered prose instead of an oversized table", () => {
+  const varsDb = createSolarPvVarsDb(1);
+  const document = buildProblemStatementDocument(
+    ["G_1", "P_dc_1"],
+    ["E_gen"],
+    {
+      G_1: 0.42,
+      P_dc_1: 20,
+      E_gen: 18.5,
+      _u: { G_1: "kW/m^2", P_dc_1: "kW", E_gen: "kWh" }
+    },
+    varsDb,
+    { noun: "photovoltaic array" },
+    { seed: "single-row-collection-prose" }
+  );
+  assert.equal(document.some(block => block.type === "table"), false);
+  const collectionBlocks = document.filter(block => block.role === "collection");
+  assert.equal(collectionBlocks.length, 1);
+  const html = renderProblemStatementDocument(document);
+  assert.match(html, /Solar photovoltaic operating profile/);
+  assert.match(html, /Plane-of-array irradiance/);
+  assert.match(html, /PV DC power/);
+  assert.match(html, /0\.42/);
+  assert.match(html, /20/);
+});
+
+test("semantic renderer escapes hostile system, variable, and collection labels", () => {
+  const varsDb = {
+    x: {
+      name: "<img src=x onerror=alert(1)>",
+      symbol: "x</span><script>alert(2)</script>",
+      unit: "m",
+      dimension: "Length"
+    },
+    y: {
+      name: "<svg onload=alert(3)>",
+      symbol: "Y<script>alert(4)</script>",
+      unit: "m^2",
+      dimension: "Area"
+    }
+  };
+  const html = buildProblemStatement(
+    ["x"],
+    ["y"],
+    { x: 2, y: 4, _u: { x: "m", y: "m^2" } },
+    varsDb,
+    { noun: "<script>alert(5)</script>" },
+    { seed: "hostile-semantic-labels" }
+  );
+  assert.match(html, /&lt;script&gt;/);
+  assert.match(html, /&lt;img/);
+  assert.match(html, /&lt;svg/);
+  assert.doesNotMatch(html, /<script>/);
+  assert.doesNotMatch(html, /<img src=x/);
+  assert.doesNotMatch(html, /<svg onload=/);
 });
 
 test("Air Properties statement identifies wet-bulb input as a ventilated-psychrometer reading", () => {
