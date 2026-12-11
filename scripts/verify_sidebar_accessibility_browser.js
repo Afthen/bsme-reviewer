@@ -12,7 +12,7 @@ for (const scenario of scenarios) {
       name: `sidebar-accessibility-${scenario.id}`,
       viewport: scenario.viewport,
       mobile: scenario.mobile,
-      artifactsDirectory: "accessibility-artifacts/sidebar"
+      artifactsDirectory: "github-interface-artifacts/sidebar-accessibility"
     },
     async ({ page }) => {
       const drawer = page.locator("#sidebar-drawer");
