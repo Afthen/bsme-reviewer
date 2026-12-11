@@ -1,8 +1,11 @@
 /**
  * Thick-walled cylinder ground truth using Lamé theory.
  *
- * The SI and US scenarios retain their original material, geometry, and
+ * The SI and US scenarios retain separate illustrative material, geometry, and
  * pressure inputs. US inputs are normalized to SI before shared equations.
+ * sigma_r_i is stored as the positive magnitude of compressive radial stress;
+ * the signed tensor component at the bore is -p_i. Consequently, the maximum
+ * shear calculation uses hoop tension minus signed radial compression.
  */
 import { THICK_WALLED_CYLINDERS_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "../../../../cas/units/index.js";
