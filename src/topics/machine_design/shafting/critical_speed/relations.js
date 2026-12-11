@@ -44,8 +44,8 @@ export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_shaft_cr_dunkerley",
     name: "Dunkerley Lower-Bound Critical Angular Frequency",
-    canonicalTex: "\\frac{1}{\\omega_D^2} = \\frac{1}{\\omega_1^2} + \\frac{1}{\\omega_2^2}",
-    formula: "1 / (omega_D^2) = 1 / (omega_1^2) + 1 / (omega_2^2)"
+    canonicalTex: "\\omega_D = \\frac{1}{\\sqrt{\\frac{1}{\\omega_1^2} + \\frac{1}{\\omega_2^2}}}",
+    formula: "omega_D = 1 / sqrt(1 / (omega_1^2) + 1 / (omega_2^2))"
   }),
   defineRelation({
     id: "eq_shaft_cr_f1",
