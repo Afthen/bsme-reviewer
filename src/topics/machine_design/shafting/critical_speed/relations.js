@@ -4,6 +4,8 @@
  * Rotating Unbalance Force, and Jeffcott Undamped Whirl Response.
  * References: Shigley (Ch. 7, Eqs. 7-22 & 7-23), Norton (Ch. 10), Rao (Mechanical Vibrations).
  * The canonical equations show the physical 2*pi and 60 conversion factors.
+ * Rayleigh uses combined static deflections delta_1 and delta_2; Dunkerley uses
+ * isolated self-deflections delta_11 and delta_22 for the single-rotor speeds.
  * Executable formulas intentionally use identity expressions between variables
  * with distinct declared units; the unit-aware evaluator performs those exact
  * conversions. Do not duplicate conversion factors in the executable AST.
@@ -30,14 +32,14 @@ export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
   defineRelation({
     id: "eq_shaft_cr_omega1",
     name: "Rotor 1 Isolated Lateral Critical Angular Frequency",
-    canonicalTex: "\\omega_1 = \\sqrt{\\frac{g}{\\delta_1}}",
-    formula: "omega_1 = sqrt(g / delta_1)"
+    canonicalTex: "\\omega_1 = \\sqrt{\\frac{g}{\\delta_{11}}}",
+    formula: "omega_1 = sqrt(g / delta_11)"
   }),
   defineRelation({
     id: "eq_shaft_cr_omega2",
     name: "Rotor 2 Isolated Lateral Critical Angular Frequency",
-    canonicalTex: "\\omega_2 = \\sqrt{\\frac{g}{\\delta_2}}",
-    formula: "omega_2 = sqrt(g / delta_2)"
+    canonicalTex: "\\omega_2 = \\sqrt{\\frac{g}{\\delta_{22}}}",
+    formula: "omega_2 = sqrt(g / delta_22)"
   }),
   defineRelation({
     id: "eq_shaft_cr_dunkerley",
