@@ -643,6 +643,7 @@ try {
         mode: document.querySelector(".mcq-mode-badge")?.textContent || "",
         cursor: session?.cursor ?? null,
         queue: session?.queue?.length ?? null,
+        bankId: session?.queue?.[0]?.bankId ?? null,
         questionId: session?.queue?.[0]?.questionId ?? null
       };
     });
@@ -663,12 +664,14 @@ try {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return {
         cursor: session?.cursor ?? null,
+        bankId: session?.queue?.[1]?.bankId ?? null,
         questionId: session?.queue?.[1]?.questionId ?? null,
         timer: document.getElementById("mcq-timer-pill")?.textContent || null,
         sessionTimer: document.querySelector("#study-session-bar .study-session-timer")?.textContent || null
       };
     });
-    if (secondCard.cursor !== 1 || secondCard.questionId === firstCard.questionId ||
+    if (secondCard.cursor !== 1 ||
+        (secondCard.bankId === firstCard.bankId && secondCard.questionId === firstCard.questionId) ||
         secondCard.timer !== null || secondCard.sessionTimer !== null || errors.length) {
       throw new Error("Advancing Study did not move to a distinct untimed MCQ question: " + JSON.stringify({ firstCard, secondCard, errors }));
     }
