@@ -32,28 +32,28 @@ async function waitForApp(page) {
 }
 
 async function openSidebar(page) {
-  await page.evaluate(() => {
+  const isOpen = await page.evaluate(() => {
     const drawer = document.getElementById("sidebar-drawer");
-    if (window.matchMedia("(min-width: 769px)").matches) drawer?.classList.remove("collapsed");
-    else drawer?.classList.add("open");
+    return matchMedia("(min-width: 769px)").matches
+      ? !drawer?.classList.contains("collapsed")
+      : drawer?.classList.contains("open");
   });
+  if (!isOpen) await page.locator("#btn-hamburger").click();
   await page.locator("#study-activity-selector").waitFor({ state: "visible", timeout: 10000 });
 }
 
 async function closeSidebar(page) {
-  await page.evaluate(() => {
+  const isOpen = await page.evaluate(() => {
     const drawer = document.getElementById("sidebar-drawer");
-    const overlay = document.getElementById("sidebar-overlay");
-    if (!drawer) return;
-    if (window.matchMedia("(min-width: 769px)").matches) {
-      drawer.classList.add("collapsed");
-      drawer.classList.remove("open");
-    } else {
-      drawer.classList.remove("open");
-      drawer.classList.add("collapsed");
-    }
-    overlay?.classList.remove("active");
+    return matchMedia("(min-width: 769px)").matches
+      ? !drawer?.classList.contains("collapsed")
+      : drawer?.classList.contains("open");
   });
+  if (isOpen) await page.locator("#btn-close-sidebar").click();
+  await page.waitForFunction(() => {
+    const drawer = document.getElementById("sidebar-drawer");
+    return drawer?.getAttribute("aria-hidden") === "true" && drawer.inert === true;
+  }, null, { timeout: 5000 });
   await page.waitForTimeout(250);
 }
 
@@ -661,3 +661,6 @@ try {
   await browser?.close();
   server.kill("SIGTERM");
 }
+
+// Run the dedicated responsive keyboard/focus and modal-isolation acceptance probe.
+await import("./verify_sidebar_accessibility_browser.js");
