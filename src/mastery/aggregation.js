@@ -17,6 +17,8 @@ function normalizeObservation(value) {
     return {
       score: Math.max(0, Math.min(1, value)),
       hasEvidence: true,
+      hasAttempts: true,
+      selectionMastery: Math.max(0, Math.min(1, value)),
       attempts: null,
       variance: 0
     };
@@ -32,9 +34,17 @@ function normalizeObservation(value) {
     const hasEvidence = typeof value.hasEvidence === "boolean"
       ? value.hasEvidence
       : value.hasAttempts === true;
+    const hasAttempts = typeof value.hasAttempts === "boolean"
+      ? value.hasAttempts
+      : hasEvidence || (Number.isFinite(value.attempts) && value.attempts > 0);
     const rawScore = hasEvidence
       ? (Number.isFinite(value.score) ? value.score : posteriorMean)
       : 0.5;
+    const rawSelectionMastery = hasEvidence
+      ? (Number.isFinite(value.selectionMastery)
+        ? value.selectionMastery
+        : rawScore)
+      : 0;
     const variance = Number.isFinite(value.posteriorVariance)
       ? Math.max(0, value.posteriorVariance)
       : (Number.isFinite(alpha) && Number.isFinite(beta) && alpha > 0 && beta > 0
@@ -44,19 +54,22 @@ function normalizeObservation(value) {
     return {
       score: Number.isFinite(rawScore) ? Math.max(0, Math.min(1, rawScore)) : 0.5,
       hasEvidence,
+      hasAttempts,
+      selectionMastery: Math.max(0, Math.min(1, rawSelectionMastery)),
       attempts: Number.isFinite(value.attempts) ? value.attempts : null,
       variance
     };
   }
 
-  return { score: 0.5, hasEvidence: false, attempts: null, variance: 0 };
+  return { score: 0.5, hasEvidence: false, hasAttempts: false, selectionMastery: 0, attempts: null, variance: 0 };
 }
 
 function assertSamePosterior(key, left, right) {
   const close = (a, b) =>
     Math.abs(a - b) <= 1e-10 * Math.max(1, Math.abs(a), Math.abs(b));
-  if (!close(left.score, right.score) || !close(left.variance, right.variance) ||
-      left.hasEvidence !== right.hasEvidence) {
+  if (!close(left.score, right.score) || !close(left.selectionMastery, right.selectionMastery) ||
+      !close(left.variance, right.variance) || left.hasEvidence !== right.hasEvidence ||
+      left.hasAttempts !== right.hasAttempts) {
     throw new Error(
       `Mastery identity "${key}" resolved to different posterior states inside one recursive aggregate.`
     );
@@ -74,8 +87,12 @@ function finalizeContributions(contributions = new Map()) {
   let scoreSum = 0;
   let materialWeight = 0;
   let observed = 0;
+  let attempted = 0;
+  let decayed = 0;
+  let unassessed = 0;
   let observedMaterialWeight = 0;
   let observedScoreSum = 0;
+  let selectionMasterySum = 0;
   let varianceMass = 0;
   let weaknessMass = 0;
 
@@ -83,8 +100,12 @@ function finalizeContributions(contributions = new Map()) {
     const weight = contribution.weight;
     scoreSum += weight * contribution.score;
     materialWeight += weight;
-    weaknessMass += weight * (1 - contribution.score);
+    selectionMasterySum += weight * contribution.selectionMastery;
+    weaknessMass += weight * (1 - contribution.selectionMastery);
     varianceMass += weight * weight * contribution.variance;
+    if (contribution.hasAttempts) attempted++;
+    else unassessed++;
+    if (contribution.hasAttempts && !contribution.hasEvidence) decayed++;
     if (contribution.hasEvidence) {
       observed++;
       observedMaterialWeight += weight;
@@ -101,6 +122,8 @@ function finalizeContributions(contributions = new Map()) {
   return {
     score,
     scoreSum,
+    selectionMastery: materialWeight > 0 ? selectionMasterySum / materialWeight : 0,
+    selectionWeakness: materialWeight > 0 ? weaknessMass / materialWeight : 1,
     observedScore: observedMaterialWeight > 0
       ? observedScoreSum / observedMaterialWeight
       : null,
@@ -109,8 +132,12 @@ function finalizeContributions(contributions = new Map()) {
     weaknessMass,
     observedMaterialWeight,
     observed,
+    attempted,
+    decayed,
+    unassessed,
     total,
     hasEvidence: observed > 0,
+    hasAttempts: attempted > 0,
     attempts: total === 1
       ? contributions.values().next().value.attempts
       : null,
@@ -173,6 +200,8 @@ export function summarizeMasteryMaterial(material = [], getMastery = () => 0) {
       weight,
       score: observation.score,
       hasEvidence: observation.hasEvidence,
+      hasAttempts: observation.hasAttempts,
+      selectionMastery: observation.selectionMastery,
       attempts: observation.attempts,
       variance: observation.variance
     };
