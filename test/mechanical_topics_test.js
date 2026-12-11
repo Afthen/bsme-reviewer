@@ -1085,3 +1085,63 @@ test("Shigley generic titanium-alloy elastic constants satisfy the isotropic E-G
   assert.ok(Math.abs(identityE - 114) / 114 < 0.005,
     "computed E must agree with the rounded generic titanium-alloy table value");
 });
+
+
+test("Shigley Problem 2-6/2-7 tensile-test data validate engineering and fracture-property relations", async () => {
+  const topic = await loadTopic("stress_material_properties");
+
+  // Shigley, Mechanical Engineering Design, 10th ed., Chapter 2,
+  // Problems 2-6 and 2-7, printed pp. 80-81. Specimen d0=0.503 in,
+  // L0=2 in. Source table includes 1000 lbf / 0.0004 in in the elastic
+  // region and final neck area Af=0.1077 in^2 at 14800 lbf. The solution
+  // reports A0=0.1987 in^2, E=30.5 Mpsi, Su=85.6 kpsi, and RA=45.8%.
+  // Source problem/data: https://www.mechfamily-ju.com/storage/images/files/file_1731443577xeDvd.pdf#page=103
+  // Independent solution values: https://studylib.net/doc/28257807/shigley-solution
+  const A0 = Math.PI * 0.503 ** 2 / 4;
+  const elasticPoint = {
+    d_0: 0.503,
+    A_0: A0,
+    F: 1,
+    sigma: 1 / A0,
+    L_0: 2,
+    delta: 0.0004,
+    epsilon: 0.0002,
+    eps_t: Math.log(1.0002),
+    _u: {
+      d_0: "in", A_0: "in^2", F: "kip", sigma: "ksi",
+      L_0: "in", delta: "in", epsilon: "dimless", eps_t: "dimless"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_mat_area_0", elasticPoint),
+    A0, "original tensile-specimen area");
+  close(evaluateTopicRelation(topic, "eq_stress_mat_eng_stress", elasticPoint),
+    1 / A0, "engineering stress at 1000 lbf");
+  close(evaluateTopicRelation(topic, "eq_stress_mat_eng_strain", elasticPoint),
+    0.0002, "engineering strain at 1000 lbf");
+  close(evaluateTopicRelation(topic, "eq_stress_mat_true_strain", elasticPoint),
+    Math.log(1.0002), "logarithmic strain in uniform elastic deformation");
+
+  const fracture = {
+    A_0: 0.1987,
+    A_f: 0.1077,
+    pct_RA: 45.8,
+    eps_f_true: Math.log(0.1987 / 0.1077),
+    _u: {
+      A_0: "in^2", A_f: "in^2",
+      pct_RA: "%", eps_f_true: "dimless"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_mat_pct_ra", fracture),
+    45.8, "percent reduction in area at fracture");
+  close(evaluateTopicRelation(topic, "eq_stress_mat_true_fracture_strain", fracture),
+    0.61245, "true fracture strain from the measured neck area", 2e-5);
+
+  const ultimate = {
+    F: 17,
+    A_0: 0.1987,
+    sigma: 85.6,
+    _u: { F: "kip", A_0: "in^2", sigma: "ksi" }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_mat_eng_stress", ultimate),
+    85.6, "engineering ultimate strength from maximum load", 1e-3);
+});
