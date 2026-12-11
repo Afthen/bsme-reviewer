@@ -1321,3 +1321,99 @@ test("Published 50 mm circular-shaft bending/torsion case reproduces principal a
   close(evaluateTopicRelation(topic, "eq_stress_comb_vm", combined),
     Math.sqrt(9100), "bending-plus-torsion von Mises stress");
 });
+
+
+test("Subramanian Examples 3.31-3.32 validate yielding-gap and elastic-spring thermal restraint", async () => {
+  const topic = await loadTopic("stress_thermal_stress");
+
+  // R. Subramanian, Strength of Materials, 2nd ed., Examples 3.31-3.32,
+  // printed pp. 113-114. Example 3.31: steel d=20 mm, L=1.5 m,
+  // E=200 GPa, alpha=12 um/(m·°C), 27→50°C; a 0.1 mm support yield
+  // reduces the restrained expansion from 0.414 to 0.314 mm and the
+  // compressive stress magnitude from 55.2 to 41.9 MPa.
+  const yielding = {
+    T_i: 27,
+    T_f: 50,
+    dT: 23,
+    alpha_1: 12,
+    L: 1.5,
+    delta_th: 0.414,
+    delta_gap: 0.1,
+    delta_res: 0.314,
+    eps_res: 0.00020933333333333333,
+    E: 200,
+    sigma_part: 41.86666666666667,
+    sigma_th: 55.2,
+    _u: {
+      T_i: "°C", T_f: "°C", dT: "Δ°C",
+      alpha_1: "um/(m*Δ°C)", L: "m",
+      delta_th: "mm", delta_gap: "mm", delta_res: "mm",
+      eps_res: "dimless", E: "GPa",
+      sigma_part: "MPa", sigma_th: "MPa"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_th_dt", yielding),
+    23, "temperature rise in yielding-support example");
+  close(evaluateTopicRelation(topic, "eq_stress_th_exp_direct", yielding),
+    0.414, "free thermal expansion before support yields");
+  close(evaluateTopicRelation(topic, "eq_stress_th_gap_disp", yielding),
+    0.314, "expansion remaining after 0.1 mm support yield");
+  close(evaluateTopicRelation(topic, "eq_stress_th_gap_strain", yielding),
+    0.00020933333333333333, "partially restrained strain");
+  close(evaluateTopicRelation(topic, "eq_stress_th_gap_stress", yielding),
+    41.86666666666667, "partially restrained stress magnitude");
+  close(evaluateTopicRelation(topic, "eq_stress_th_stress_direct", yielding),
+    55.2, "fully restrained stress magnitude for comparison");
+  // These topic relations represent positive stress magnitudes; the source
+  // physical state is compressive because heating is restrained.
+
+  // Example 3.32: steel d=12 mm, L=1.5 m, E=200 GPa,
+  // alpha=11.6e-6/°C, ΔT=20°C, spring k=10 kN/mm.
+  const area = Math.PI * 12 ** 2 / 4;
+  const kBar = area * 200 / 1.5 / 1000;
+  const kSpring = 10;
+  const kCombined = 1 / (1 / kBar + 1 / kSpring);
+  const deltaThermal = 0.348;
+  const force = kCombined * deltaThermal;
+  const springDeflection = force / kSpring;
+  const barShortening = force / kBar;
+  const springState = {
+    alpha_1: 11.6,
+    dT: 20,
+    L: 1.5,
+    A: area,
+    E: 200,
+    delta_th: deltaThermal,
+    k_b: kBar,
+    k_s: kSpring,
+    k_comb: kCombined,
+    P_el: force,
+    delta_sp: springDeflection,
+    sigma_el: 18.501059519044425,
+    P_app: force,
+    delta_mech: barShortening,
+    _u: {
+      alpha_1: "um/(m*Δ°C)", dT: "Δ°C", L: "m",
+      A: "mm^2", E: "GPa", delta_th: "mm",
+      k_b: "kN/mm", k_s: "kN/mm", k_comb: "kN/mm",
+      P_el: "kN", delta_sp: "mm", sigma_el: "MPa",
+      P_app: "kN", delta_mech: "mm"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_th_exp_direct", springState),
+    0.348, "free expansion before spring restraint");
+  close(evaluateTopicRelation(topic, "eq_stress_th_bar_stiff", springState),
+    kBar, "bar axial stiffness");
+  close(1 / kCombined, 1 / kBar + 1 / kSpring,
+    "bar/spring series-compliance identity");
+  close(evaluateTopicRelation(topic, "eq_stress_th_el_force", springState),
+    force, "spring-restraint force");
+  close(evaluateTopicRelation(topic, "eq_stress_th_el_sp_disp", springState),
+    springDeflection, "spring compression");
+  close(evaluateTopicRelation(topic, "eq_stress_th_el_stress", springState),
+    18.501059519044425, "elastic-restraint stress magnitude");
+  close(evaluateTopicRelation(topic, "eq_stress_th_mech_disp", springState),
+    barShortening, "bar compression under spring force");
+  close(springDeflection + barShortening, deltaThermal,
+    "spring movement plus bar compression equals free thermal expansion");
+});
