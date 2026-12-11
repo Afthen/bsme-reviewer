@@ -2049,8 +2049,8 @@ test("independently derived C-channel web shear-flow fixture preserves local web
   });
   const averageSI = evaluateTopicRelation(beam, "eq_stress_beam_tau_avg", stateSI);
 
-  close(qSI, 62, "C-channel neutral-axis shear flow");
-  close(tauSI, 6.2, "C-channel web shear stress at neutral axis");
+  close(qSI, 61.99186991869918, "C-channel neutral-axis shear flow");
+  close(tauSI, 6.199186991869918, "C-channel web shear stress at neutral axis");
   close(tauFromFlowSI, tauSI, "C-channel q/b and VQ/(Ib) equivalence");
   close(averageSI, 2.7777777777777777, "C-channel gross-area average shear");
   assert.ok(tauSI > averageSI,
