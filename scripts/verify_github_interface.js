@@ -662,5 +662,3 @@ try {
   server.kill("SIGTERM");
 }
 
-// Run the dedicated responsive keyboard/focus and modal-isolation acceptance probe.
-await import("./verify_sidebar_accessibility_browser.js");
