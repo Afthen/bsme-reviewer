@@ -941,10 +941,27 @@ test("Beer & Johnston Problem 2.53 preserves dissimilar-material series-bar ther
     10.387459760837271, "steel segment axial stiffness");
   close(evaluateTopicRelation(axial, "eq_stress_ax_stiff2", aluminumState),
     11.175473949590441, "aluminum segment axial stiffness");
-  close(1 / (1 / steelState.k_1 + 1 / aluminumState.k_2),
-    1 / steelState.k_1 + 1 / aluminumState.k_2 === 0 ? 0 :
-      1 / (1 / steelState.k_1 + 1 / aluminumState.k_2),
-    "series stiffness reciprocal consistency");
+  const kSeries = 5.383533962427289;
+  close(1 / kSeries, 1 / steelState.k_1 + 1 / aluminumState.k_2,
+    "series compliance identity");
+  const seriesState = {
+    k_1: steelState.k_1,
+    k_2: aluminumState.k_2,
+    k_ser: kSeries,
+    delta_1_ser: steelState.delta_1_ser,
+    delta_2_ser: aluminumState.delta_2_ser,
+    delta_ser: -1.0340848,
+    P: -5.567030640829831,
+    _u: {
+      k_1: "kN/mm", k_2: "kN/mm", k_ser: "kN/mm",
+      delta_1_ser: "mm", delta_2_ser: "mm",
+      delta_ser: "mm", P: "kN"
+    }
+  };
+  close(evaluateTopicRelation(axial, "eq_stress_ax_ser_tot", seriesState),
+    -1.0340848, "sum of segment mechanical shortenings");
+  close(evaluateTopicRelation(axial, "eq_stress_ax_ser_stiff", seriesState),
+    -1.0340848, "equivalent series-stiffness shortening");
   close(evaluateTopicRelation(axial, "eq_stress_ax_ser1", steelState),
     -0.5359376372093022, "steel mechanical shortening");
   close(evaluateTopicRelation(axial, "eq_stress_ax_ser2", aluminumState),
