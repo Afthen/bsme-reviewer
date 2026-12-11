@@ -135,13 +135,13 @@ export const SHAFT_TORSIONAL_VIB_VARS_DB = Object.freeze({
     aliases: ["Section 2 Polar Moment of Inertia", "Second Segment Polar Area Moment"]
   },
   "L_eq": {
-    name: "Torsionally Equivalent Shaft Length",
+    name: "Torsionally Equivalent Shaft Length (Referred to Section 1)",
     symbol: "L_{eq}",
     dimension: DIMENSIONS.LENGTH,
     unit: "mm",
-    nameAliases: ["Torsionally Equivalent Shaft Length", "Equivalent Uniform Length"],
+    nameAliases: ["Torsionally Equivalent Shaft Length (Referred to Section 1)", "Equivalent Uniform Length at Section 1 Reference"],
     symbolAliases: ["L_{eq}"],
-    aliases: ["Torsionally Equivalent Shaft Length", "Equivalent Uniform Length"]
+    aliases: ["Torsionally Equivalent Shaft Length (Referred to Section 1)", "Equivalent Uniform Length at Section 1 Reference"]
   },
   "k_t1": {
     name: "Section 1 Torsional Stiffness",
@@ -198,22 +198,22 @@ export const SHAFT_TORSIONAL_VIB_VARS_DB = Object.freeze({
     aliases: ["Torsional Critical Speed", "Torsional Critical RPM"]
   },
   "L_n1": {
-    name: "Node Distance from Rotor 1",
+    name: "Equivalent-Shaft Node Distance from Rotor 1",
     symbol: "L_{n1}",
     dimension: DIMENSIONS.LENGTH,
     unit: "mm",
-    nameAliases: ["Node Distance from Rotor 1", "Primary Nodal Span"],
+    nameAliases: ["Equivalent-Shaft Node Distance from Rotor 1", "Rotor 1 to Nodal Plane in Equivalent Shaft"],
     symbolAliases: ["L_{n1}"],
-    aliases: ["Node Distance from Rotor 1", "Primary Nodal Span"]
+    aliases: ["Equivalent-Shaft Node Distance from Rotor 1", "Rotor 1 to Nodal Plane in Equivalent Shaft"]
   },
   "L_n2": {
-    name: "Node Distance from Rotor 2",
+    name: "Equivalent-Shaft Node Distance from Rotor 2",
     symbol: "L_{n2}",
     dimension: DIMENSIONS.LENGTH,
     unit: "mm",
-    nameAliases: ["Node Distance from Rotor 2", "Secondary Nodal Span"],
+    nameAliases: ["Equivalent-Shaft Node Distance from Rotor 2", "Rotor 2 to Nodal Plane in Equivalent Shaft"],
     symbolAliases: ["L_{n2}"],
-    aliases: ["Node Distance from Rotor 2", "Secondary Nodal Span"]
+    aliases: ["Equivalent-Shaft Node Distance from Rotor 2", "Rotor 2 to Nodal Plane in Equivalent Shaft"]
   },
   "theta_osc": {
     name: "Oscillatory Relative Twist Angle",
