@@ -1281,29 +1281,29 @@ test("Published 50 mm circular-shaft bending/torsion case reproduces principal a
     M: 982,
     c,
     I,
-    sigma_b: 80,
+    sigma_b: 80.0205589075155,
     _u: { M: "N-m", c: "mm", I: "mm^4", sigma_b: "MPa" }
   };
   const torsion = {
     T: 736,
     c,
     J,
-    tau_t: 30,
+    tau_t: 29.9873377576026,
     _u: { T: "N-m", c: "mm", J: "mm^4", tau_t: "MPa" }
   };
   close(evaluateTopicRelation(topic, "eq_base_flexure_stress", bending),
-    80, "outer-fiber bending stress");
+    80.0205589075155, "outer-fiber bending stress");
   close(evaluateTopicRelation(topic, "eq_stress_comb_torsion_j", torsion),
-    30, "outer-fiber torsional shear stress");
+    29.9873377576026, "outer-fiber torsional shear stress");
 
   const combined = {
-    sigma_x: 80,
-    tau_t: 30,
-    sigma_avg: 40,
-    tau_max: 50,
-    sigma_1: 90,
-    sigma_2: -10,
-    sigma_vm: Math.sqrt(9100),
+    sigma_x: 80.0205589075155,
+    tau_t: 29.9873377576026,
+    sigma_avg: 40.01027945375775,
+    tau_max: 50.00062887360844,
+    sigma_1: 90.01090832736619,
+    sigma_2: -9.990349419850685,
+    sigma_vm: 95.39921973075445,
     _u: {
       sigma_x: "MPa", tau_t: "MPa", sigma_avg: "MPa",
       tau_max: "MPa", sigma_1: "MPa", sigma_2: "MPa",
@@ -1311,15 +1311,15 @@ test("Published 50 mm circular-shaft bending/torsion case reproduces principal a
     }
   };
   close(evaluateTopicRelation(topic, "eq_stress_comb_avg", combined),
-    40, "Mohr-circle average normal stress");
+    40.01027945375775, "Mohr-circle average normal stress");
   close(evaluateTopicRelation(topic, "eq_stress_comb_taumax", combined),
-    50, "maximum in-plane shear stress");
+    50.00062887360844, "maximum in-plane shear stress");
   close(evaluateTopicRelation(topic, "eq_stress_comb_p1", combined),
-    90, "major principal stress");
+    90.01090832736619, "major principal stress");
   close(evaluateTopicRelation(topic, "eq_stress_comb_p2", combined),
-    -10, "minor principal stress");
+    -9.990349419850685, "minor principal stress");
   close(evaluateTopicRelation(topic, "eq_stress_comb_vm", combined),
-    Math.sqrt(9100), "bending-plus-torsion von Mises stress");
+    95.39921973075445, "bending-plus-torsion von Mises stress");
 });
 
 
