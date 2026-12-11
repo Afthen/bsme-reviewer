@@ -156,8 +156,9 @@ test("Mott Example Problem 3-16 independently validates single-load shaft deflec
       }
     };
 
-    close(delta, fixture.publishedDeflection,
-      fixture.name + " rounded published deflection", 0.01);
+    assert.ok(Math.abs(delta - fixture.publishedDeflection) <= 0.00005,
+      fixture.name + " rounded published deflection: expected " +
+      fixture.publishedDeflection + ", received " + delta);
 
     const expected = new Map([
       ["eq_shaft_rdef_span", L],
