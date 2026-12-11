@@ -193,3 +193,12 @@ The converter UI is a projection of the unit registry, not a second unit catalog
 The required answer unit is part of the grading frame for dimensioned quantities, not merely a display preference. A submitted dimensioned value must explicitly use the requested registered unit frame; a physically convertible alternate frame (including affine temperature units such as °C for a K target) is incorrect. Unitless input is not assigned a guessed unit from numeric coincidence or alternate-unit search. Incompatible dimensions remain incorrect independently of representation.
 
 The sole intentional alternate-frame warning is the dimensionless ratio/percentage bridge: an equivalent explicit ratio for a percentage target, or percentage for a ratio target, receives the existing partial/warning classification (`equivalent-unit`), never full correctness. Exact requested-frame answers remain correct. This policy governs answer classification and must remain aligned with learner feedback and mastery evidence.
+
+
+## HVAC psychrometric saturation properties
+
+The production Air Properties model uses the shared phase-aware saturation-pressure service backed by the ASHRAE Hyland–Wexler ice/liquid formulation. Temperatures are passed as absolute kelvin and pressures are returned in pascals; the service validity domain is −100°C to 0°C over ice and 0°C to 200°C over liquid water. The 0°C branch convention is explicit: automatic forward evaluation selects liquid water at exactly 0°C, while inverse pressures in the narrow ice/liquid boundary gap return the shared 0°C phase boundary.
+
+Dry-bulb and wet-bulb saturation pressures, plus the inverse dew/frost point from actual vapor pressure, use this service. A below-zero inverse is labeled **Frost Point Temperature**; the 0°C shared boundary is labeled **Dew/Frost Point Temperature**. The Liley 0–38°C equations remain only as separately named historical references and are excluded from the production solver graph.
+
+Downstream humidity ratio, relative humidity, and moist-air enthalpy continue to use the Air Properties definitions and constants registry. The Carrier wet-bulb relation consumes the generated wet-bulb saturation pressure; it must not embed a second saturation-pressure correlation. The fixed Air Properties teaching fixture uses total pressure 101.325 kPa.

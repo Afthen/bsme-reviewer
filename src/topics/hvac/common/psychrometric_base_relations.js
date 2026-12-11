@@ -1,38 +1,53 @@
 /**
  * src/topics/hvac/common/psychrometric_base_relations.js
- * Universal psychrometric and air property relations (Sta. Maria / Carrier / Liley formulation).
- * Binds requiredUnits contracts to empirical formulas to lock physical unit scaling.
+ * Universal psychrometric and air property relations.
+ * Production saturation and inverse properties use the shared phase-aware helper;
+ * Liley equations remain only as historical, non-solver teaching references.
  */
 
 export const PSYCHROMETRIC_BASE_RELATIONS = Object.freeze([
-  // 1. Liley Saturation Pressure at Dry-Bulb Temp (Psat = L(tdb))
+  // Historical Liley approximations are retained for reference only. They are not
+  // production property relations and must never enter the solver graph.
   {
     id: "eq_psat_db",
-    name: "Saturation Vapor Pressure at Dry-Bulb",
-    canonicalTex: "P_{sat} = P_{ref} e^{14.43509 - \\frac{T_L}{t_{db}}}",
-    baseFormula: "P_sat = P_ref * exp(14.43509 - T_const / t_db)",
-    nodes: ["P_sat", "P_ref", "T_const", "t_db"],
-    classification: "empirical", requiredUnits: { P_sat: "kPa", P_ref: "kPa", T_const: "ΔK", t_db: "K" }
+    name: "Historical Liley Saturation Pressure at Dry-Bulb (0–38°C only)",
+    canonicalTex: "P_{sat} = P_{ref} e^{14.43509 - \\frac{T_{const}}{t_{db}}}",
+    kind: "empirical",
+    classification: "historical",
+    mastery: false,
+    provenance: {
+      source: "P. E. Liley (1980), Mechanical Engineering News 17(4), 19–20; cited by Balmer (2011), Modern Engineering Thermodynamics, Ch. 12, Problem 64.",
+      validity: "0–38°C",
+      status: "Historical teaching approximation only; excluded from production generator and solver."
+    }
   },
 
-  // 2. Liley Saturation Pressure at Wet-Bulb Temp (Pwb = L(twb))
   {
     id: "eq_pwb_wb",
-    name: "Saturation Vapor Pressure at Wet-Bulb",
-    canonicalTex: "P_{wb} = P_{ref} e^{14.43509 - \\frac{T_L}{t_{wb}}}",
-    baseFormula: "P_wb = P_ref * exp(14.43509 - T_const / t_wb)",
-    nodes: ["P_wb", "P_ref", "T_const", "t_wb"],
-    classification: "empirical", requiredUnits: { P_wb: "kPa", P_ref: "kPa", T_const: "ΔK", t_wb: "K" }
+    name: "Historical Liley Saturation Pressure at Wet-Bulb (0–38°C only)",
+    canonicalTex: "P_{wb} = P_{ref} e^{14.43509 - \\frac{T_{const}}{t_{wb}}}",
+    kind: "empirical",
+    classification: "historical",
+    mastery: false,
+    provenance: {
+      source: "P. E. Liley (1980), Mechanical Engineering News 17(4), 19–20; cited by Balmer (2011), Modern Engineering Thermodynamics, Ch. 12, Problem 64.",
+      validity: "0–38°C",
+      status: "Historical teaching approximation only; excluded from production generator and solver."
+    }
   },
 
-  // 3. Liley Saturation Pressure at Dew-Point Temp (Pv = L(tdp))
   {
     id: "eq_pv_dp",
-    name: "Vapor Pressure from Dew Point (Liley)",
-    canonicalTex: "P_v = P_{ref} e^{14.43509 - \\frac{T_L}{t_{dp}}}",
-    baseFormula: "P_v = P_ref * exp(14.43509 - T_const / t_dp)",
-    nodes: ["P_v", "P_ref", "T_const", "t_dp"],
-    classification: "empirical", requiredUnits: { P_v: "kPa", P_ref: "kPa", T_const: "ΔK", t_dp: "K" }
+    name: "Historical Liley Vapor Pressure from Dew Point (0–38°C only)",
+    canonicalTex: "P_v = P_{ref} e^{14.43509 - \\frac{T_{const}}{t_{dp}}}",
+    kind: "empirical",
+    classification: "historical",
+    mastery: false,
+    provenance: {
+      source: "P. E. Liley (1980), Mechanical Engineering News 17(4), 19–20; cited by Balmer (2011), Modern Engineering Thermodynamics, Ch. 12, Problem 64.",
+      validity: "0–38°C",
+      status: "Historical teaching approximation only; excluded from production generator and solver."
+    }
   },
 
   // 4. Carrier's Equation for Actual Vapor Pressure
