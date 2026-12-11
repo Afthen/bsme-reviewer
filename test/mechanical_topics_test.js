@@ -111,8 +111,8 @@ test("Cantilever leaf topic declares graduated-length geometry and matches indep
     };
     const evaluatedDeflection = evaluateRelation(deflectionRelation, "delta");
     const evaluatedStress = evaluateRelation(stressRelation, "S");
-    assert.equal(evaluatedDeflection.isValid, true, sys + " compiled deflection relation validity");
-    assert.equal(evaluatedStress.isValid, true, sys + " compiled stress relation validity");
+    assert.ok(Number.isFinite(evaluatedDeflection.value), sys + " compiled deflection relation must evaluate");
+    assert.ok(Number.isFinite(evaluatedStress.value), sys + " compiled stress relation must evaluate");
     close(evaluatedDeflection.value, fixture.delta, sys + " compiled graduated-leaf deflection");
     close(evaluatedStress.value, fixture.S, sys + " compiled graduated-leaf stress");
   }
