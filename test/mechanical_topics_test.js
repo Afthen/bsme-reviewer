@@ -850,6 +850,21 @@ test("Beer & Johnston composite circular shafts and OpenStax power-speed oracle"
     kSteel + kAl, "parallel torsional stiffness sum");
   close(evaluateTopicRelation(topic, "eq_stress_tor_equil", composite),
     totalTorque, "composite torque equilibrium");
+  close(evaluateTopicRelation(topic, "eq_stress_tor_twist_eq", composite),
+    theta, "composite junction twist from total torque/equivalent stiffness");
+  const steelTwistState = {
+    T_1: T_steel, L_1: 0.5, G_1: 77e9, J_1: 0.614e-6,
+    theta,
+    _u: { T_1: "N-m", L_1: "m", G_1: "Pa", J_1: "m^4", theta: "rad" }
+  };
+  const aluminumTwistState = {
+    T_2: T_al, k_t2: kAl, theta,
+    _u: { T_2: "N-m", k_t2: "N-m/rad", theta: "rad" }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_tor_solid_twist", steelTwistState),
+    theta, "solid steel segment angle of twist");
+  close(evaluateTopicRelation(topic, "eq_stress_tor_hollow_torque", aluminumTwistState),
+    T_al, "hollow aluminum torque from compatible twist");
   close(T_steel / kSteel, T_al / kAl,
     "both composite members have the same twist");
 
