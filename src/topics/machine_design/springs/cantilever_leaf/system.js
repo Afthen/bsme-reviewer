@@ -1,6 +1,9 @@
 /**
  * src/topics/machine_design/springs/cantilever_leaf/system.js
- * Ground truth generator for Cantilever Leaf Springs (mirrors Video Problem 4).
+ * Ground truth generator for a graduated-length multi-leaf cantilever spring.
+ * The US fixture is transcribed from an unauthenticated public slide reproduction;
+ * treat it as illustrative, not as a verified institutional lecture example. The SI
+ * fixture is a separate illustrative case, not a unit-converted counterpart of US.
  */
 
 import { CANTILEVER_LEAF_VARS_DB } from "./schema.js";
@@ -12,7 +15,7 @@ export function createCantileverLeafSystem({ sys = "SI" } = {}) {
   let F, L, delta, S, n_leaves, b, t, E, k, M, I, Z, SPE, _u;
 
   if (isUS) {
-    // Problem 4 exact values: 6-leaf steel, 13 in long, 375 lb, delta = 1.25 in, S = 50,000 psi
+    // Illustrative six-leaf US fixture transcribed from an unauthenticated slide reproduction.
     n_leaves = 6;
     L = 13.0; // in
     F = 375.0; // lb
@@ -36,7 +39,7 @@ export function createCantileverLeafSystem({ sys = "SI" } = {}) {
       SPE: "in-lb", M: "lb-in", I: "in^4", Z: "in^3"
     };
   } else {
-    // SI metric counterpart
+    // Separate illustrative SI fixture; it is not the same physical scenario as the US fixture.
     n_leaves = 6;
     L = 350.0; // mm
     F = 1800.0; // N

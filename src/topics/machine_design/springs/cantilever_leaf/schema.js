@@ -1,6 +1,7 @@
 /**
  * src/topics/machine_design/springs/cantilever_leaf/schema.js
- * Cantilever leaf spring schema (Lecture Video Problem 4).
+ * Graduated-length cantilever leaf spring schema. The existing numerical fixtures
+ * are illustrative; the reproduced slide source is not authenticated.
  */
 
 import { SPRING_BASE_VARS } from "../common/schema.js";
