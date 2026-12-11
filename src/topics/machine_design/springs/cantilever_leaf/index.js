@@ -12,7 +12,7 @@ export const cantileverLeafTopic = Object.freeze({
   title: "Cantilever Leaf Springs",
   subject: "Machine Design",
   category: "Springs",
-  noun: "cantilever leaf spring",
+  noun: "graduated-length cantilever leaf spring",
   varsDb: CANTILEVER_LEAF_VARS_DB,
   equations: CANTILEVER_LEAF_RELATIONS,
   createSystem: createCantileverLeafSystem
