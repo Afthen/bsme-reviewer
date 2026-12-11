@@ -276,6 +276,9 @@ export function buildStatementIR({
         value: system[variable],
         unit,
         dimension: cloneSnapshotValue(meta.dimension || null),
+        isConstant: Boolean(meta.isConstant),
+        display: meta.display ?? null,
+        scientific: Boolean(system._sciVars && system._sciVars.has(variable)),
         collectionId: meta.statementCollection?.id || null
       }
     };
@@ -389,7 +392,9 @@ export function validateStatementIR(ir) {
       const occurrence = fact.source.occurrence;
       if (!Object.prototype.hasOwnProperty.call(fact.payload, "value") ||
           !Number.isFinite(fact.payload.value) ||
-          typeof fact.payload.variable !== "string" || typeof fact.payload.unit !== "string") {
+          typeof fact.payload.variable !== "string" || typeof fact.payload.unit !== "string" ||
+          typeof fact.payload.isConstant !== "boolean" || typeof fact.payload.scientific !== "boolean" ||
+          !(fact.payload.display === null || typeof fact.payload.display === "string" || typeof fact.payload.display === "number")) {
         errors.push("invalid-given-fact:" + fact.id);
       }
       if (fact.source.type !== "given" || fact.source.variable !== fact.payload.variable ||
@@ -564,8 +569,8 @@ export function asFact(ir, factId) {
   return { id: "node:fact:" + factId, kind: "fact", factId };
 }
 
-export function paragraphOf(id, children) {
-  return { id, kind: "paragraph", children: children.filter(Boolean) };
+export function paragraphOf(id, children, role = null) {
+  return { id, kind: "paragraph", role, children: children.filter(Boolean) };
 }
 
 export function groupExplicit(ir, collectionId, rowIndex) {
@@ -690,6 +695,9 @@ export function validateStatementComposition(ir, candidate) {
     active.delete(node);
   }
 
+  if (!["narrative", "specification", "question-first"].includes(candidate?.layout)) {
+    errors.push("composition-layout-unsupported");
+  }
   if (!candidate?.root) errors.push("composition-root-missing");
   else visit(candidate.root);
   if (ir.selectedRelationFactIds.length && selectedSequenceCount !== 1) {
@@ -712,32 +720,58 @@ export function composeAlternatives(ir) {
     ? sequenceOf(ir, ir.selectedRelationFactIds, "selectedPath")
     : null;
   const goals = ir.goalFactIds.map(id => asFact(ir, id));
-  const givenParagraph = scalarGivens.length ? paragraphOf("node:paragraph:givens", scalarGivens) : null;
-  const goalParagraph = goals.length ? paragraphOf("node:paragraph:goals", goals) : null;
+  const givenParagraph = scalarGivens.length
+    ? paragraphOf("node:paragraph:givens", scalarGivens, "givens")
+    : null;
+  const goalParagraph = goals.length
+    ? paragraphOf("node:paragraph:goals", goals, "goals")
+    : null;
+
   const layouts = [
-    ["source-order", [system, givenParagraph, ...tables, selectedPath, goalParagraph]],
-    ["collections-first", [system, ...tables, givenParagraph, selectedPath, goalParagraph]],
-    ["goals-first", [system, goalParagraph, givenParagraph, ...tables, selectedPath]],
+    {
+      id: "narrative",
+      children: [system, givenParagraph, ...tables, selectedPath, goalParagraph]
+    },
+    ...(scalarGivens.length > 1 ? [{
+      id: "specification",
+      children: [
+        system,
+        ...scalarGivens.map((fact, index) =>
+          paragraphOf("node:paragraph:given:" + index, [fact], "given")
+        ),
+        ...tables,
+        selectedPath,
+        goalParagraph
+      ]
+    }] : []),
+    ...(goalParagraph ? [{
+      id: "question-first",
+      children: [goalParagraph, system, givenParagraph, ...tables, selectedPath]
+    }] : [])
   ];
+
   const candidates = [];
   const signatures = new Set();
-  for (const [id, children] of layouts) {
-    const root = paragraphOf("node:root:" + id, children);
-    const signature = JSON.stringify(root.children.map(node => ({
-      kind: node.kind,
-      factId: node.factId || null,
-      collectionFactId: node.collectionFactId || null,
-      children: node.children?.map(child => child.factId || child.id) || null
-    })));
+  for (const layout of layouts) {
+    const root = paragraphOf("node:root:" + layout.id, layout.children, "root");
+    const signature = JSON.stringify({
+      layout: layout.id,
+      children: root.children.map(node => ({
+        kind: node.kind,
+        role: node.role || null,
+        factId: node.factId || null,
+        collectionFactId: node.collectionFactId || null,
+        children: node.children?.map(child => child.factId || child.id) || null
+      }))
+    });
     if (signatures.has(signature)) continue;
     signatures.add(signature);
-    const candidate = freezeDeep({ id, root });
+    const candidate = freezeDeep({ id: layout.id, layout: layout.id, root });
     if (validateStatementComposition(ir, candidate).valid) candidates.push(candidate);
     if (candidates.length >= 8) break;
   }
   return candidates;
 }
-
 export function composeStatementIR(ir, chooser = createStatementChooser(0)) {
   const candidates = composeAlternatives(ir);
   if (!candidates.length) throw new TypeError("No valid statement composition candidate is available.");
