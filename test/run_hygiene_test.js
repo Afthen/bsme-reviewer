@@ -5,6 +5,7 @@
  */
 
 import { test, describe } from "node:test";
+import { analyzeWriteSetConflicts, normalizeRepoPath, parseWriteSetDeclaration } from "../scripts/write_set_conflicts.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -582,5 +583,116 @@ describe("CI test partition contracts", () => {
     assert.throws(() => selectMatrixWorkShard(workItems, 0, 0, weights), /shard total/);
     assert.throws(() => selectMatrixWorkShard(workItems, 2, 2, weights), /shard index/);
     assert.throws(() => selectMatrixWorkShard([workItems[0]], 1, 2, [weights[0]]), /contains no work items/);
+  });
+});
+
+
+// ============================================================================
+// 9. E-18 WRITE-SET COLLISION PREFLIGHT
+// ============================================================================
+describe("Hygiene: E-18 write-set collision preflight", () => {
+  const declaration = (paths, resources = [], depends_on = []) =>
+    "<!-- write-set:start -->\n" + JSON.stringify({ paths, resources, depends_on }) +
+    "\n<!-- write-set:end -->";
+
+  test("normalizes case, Unicode, and Windows separators while rejecting traversal", () => {
+    assert.equal(normalizeRepoPath(String.raw`SRC\Topics\HVAC\Air.js`), "src/topics/hvac/air.js");
+    assert.throws(() => normalizeRepoPath("../secret.js"), /non-normalized/);
+    assert.throws(() => normalizeRepoPath("/absolute/file.js"), /absolute/);
+  });
+
+  test("disjoint write sets remain concurrently eligible", () => {
+    const result = analyzeWriteSetConflicts({
+      number: 1, baseRef: "main", mergeable: true,
+      body: declaration(["src/topics/hvac/air.js"], ["topic:hvac/air"]),
+      files: [{ filename: "src/topics/hvac/air.js" }]
+    }, [{
+      number: 2, baseRef: "main", createdAt: "2026-01-01T00:00:00Z",
+      body: declaration(["src/topics/machine_design/shaft.js"], ["topic:machine_design/shaft"]),
+      files: [{ filename: "src/topics/machine_design/shaft.js" }]
+    }]);
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.conflicts, []);
+  });
+
+  test("same-path and case-folded rename collisions are blocked", () => {
+    const result = analyzeWriteSetConflicts({
+      number: 1, baseRef: "main", mergeable: true,
+      body: declaration(["test/Mechanical_Topics_Test.js"]),
+      files: [{ filename: "test/Mechanical_Topics_Test.js" }]
+    }, [{
+      number: 2, baseRef: "main", createdAt: "2026-01-01T00:00:00Z",
+      body: declaration(["test/mechanical_topics_test.js"]),
+      files: [{ filename: "test/mechanical_topics_test.js", previous_filename: "test/old_mechanical_test.js" }]
+    }]);
+    assert.equal(result.ok, false);
+    assert.ok(result.conflicts.some(item => item.kind === "path"));
+  });
+
+  test("shared semantic resources collide even when changed paths are disjoint", () => {
+    const result = analyzeWriteSetConflicts({
+      number: 1, baseRef: "main", mergeable: true,
+      body: declaration(["src/a.js"], ["generated:topic-registry"]),
+      files: [{ filename: "src/a.js" }]
+    }, [{
+      number: 2, baseRef: "main", createdAt: "2026-01-01T00:00:00Z",
+      body: declaration(["src/b.js"], ["generated:topic-registry"]),
+      files: [{ filename: "src/b.js" }]
+    }]);
+    assert.equal(result.ok, false);
+    assert.ok(result.conflicts.some(item => item.kind === "resource"));
+  });
+
+  test("different target branches are not serialized by a false path collision", () => {
+    const result = analyzeWriteSetConflicts({
+      number: 1, baseRef: "main", mergeable: true,
+      body: declaration(["src/shared.js"]),
+      files: [{ filename: "src/shared.js" }]
+    }, [{
+      number: 2, baseRef: "feat/parent", createdAt: "2026-01-01T00:00:00Z",
+      body: declaration(["src/shared.js"]),
+      files: [{ filename: "src/shared.js" }]
+    }]);
+    assert.equal(result.ok, true);
+  });
+
+  test("undeclared changed paths, target overlap, and unresolved mergeability fail closed", () => {
+    const result = analyzeWriteSetConflicts({
+      number: 1, baseRef: "main", mergeable: null,
+      body: declaration(["src/declared.js"]),
+      files: [{ filename: "src/undeclared.js" }]
+    }, [], [{ filename: "src/undeclared.js" }]);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some(item => item.startsWith("candidate-write-set-incomplete")));
+    assert.ok(result.errors.some(item => item.startsWith("candidate-mergeability-unknown")));
+    assert.ok(result.conflicts.some(item => item.kind === "target-path"));
+  });
+
+  test("legacy peers are reported as incomplete semantic-resource coverage", () => {
+    const result = analyzeWriteSetConflicts({
+      number: 1, baseRef: "main", mergeable: true,
+      body: declaration(["src/a.js"]),
+      files: [{ filename: "src/a.js" }]
+    }, [{
+      number: 2, baseRef: "main", createdAt: "2026-01-01T00:00:00Z",
+      body: "legacy PR body",
+      files: [{ filename: "src/b.js" }]
+    }]);
+    assert.equal(result.ok, true);
+    assert.ok(result.warnings.some(item => item.includes("PR #2")));
+  });
+
+  test("missing declarations on post-policy peers block integration", () => {
+    const result = analyzeWriteSetConflicts({
+      number: 1, baseRef: "main", mergeable: true,
+      body: declaration(["src/a.js"]),
+      files: [{ filename: "src/a.js" }]
+    }, [{
+      number: 2, baseRef: "main", createdAt: "2026-12-12T00:00:01Z",
+      body: "missing",
+      files: [{ filename: "src/b.js" }]
+    }]);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some(item => item === "peer-write-set-missing: PR #2"));
   });
 });
