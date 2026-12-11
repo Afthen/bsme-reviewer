@@ -621,3 +621,76 @@ test("Beer & Johnston Example 2.06 fixed-end stepped bar matches independent the
   close(thermalState.delta_th + axialState.delta_ser, 0,
     "free thermal expansion must be cancelled by the compressive compatibility reaction");
 });
+
+
+test("NCEES/Hibbeler simply supported rectangular beam fixture matches bending and transverse-shear oracles", async () => {
+  // NCEES FE Reference Handbook, "Stresses in Beams" and simply-supported
+  // center-load tables; source and provenance note are recorded in issue
+  // #410 comment 7577066118. This is a fixture recomputed from handbook
+  // equations, not a separately published worked numerical example.
+  const topic = await loadTopic("stress_beam_bending_shear");
+  const state = {
+    F: 1.0, // kN = 1000 N
+    V: 0.5, // kN = 500 N
+    L: 2.0, // m
+    M: 0.5, // kN·m = 500 N·m
+    b: 50,
+    h: 100,
+    A: 5000,
+    c: 50,
+    I: 4166666.666666667,
+    Z: 83333.33333333333,
+    sigma_b: 6.0,
+    Q_max: 62500,
+    tau_avg: 0.1,
+    tau_max: 0.15,
+    q_flow: 7.5,
+    _u: {
+      F: "kN",
+      V: "kN",
+      L: "m",
+      M: "kN-m",
+      b: "mm",
+      h: "mm",
+      A: "mm^2",
+      c: "mm",
+      I: "mm^4",
+      Z: "mm^3",
+      sigma_b: "MPa",
+      Q_max: "mm^3",
+      tau_avg: "MPa",
+      tau_max: "MPa",
+      q_flow: "N/mm"
+    }
+  };
+
+  close(evaluateTopicRelation(topic, "eq_stress_beam_mid_shear", state), 0.5,
+    "center-load support shear");
+  close(evaluateTopicRelation(topic, "eq_stress_beam_mid_moment", state), 0.5,
+    "center-load maximum bending moment");
+  close(evaluateTopicRelation(topic, "eq_stress_beam_rect_area", state), 5000,
+    "rectangular cross-sectional area");
+  close(evaluateTopicRelation(topic, "eq_stress_beam_half_depth", state), 50,
+    "extreme-fiber distance");
+  close(evaluateTopicRelation(topic, "eq_stress_beam_rect_inertia", state), 4166666.666666667,
+    "rectangular second moment of area");
+  close(evaluateTopicRelation(topic, "eq_stress_beam_rect_z", state), 83333.33333333333,
+    "rectangular section modulus");
+  close(evaluateTopicRelation(topic, "eq_base_flexure_stress", state), 6,
+    "extreme-fiber bending stress");
+  close(evaluateTopicRelation(topic, "eq_stress_beam_rect_q", state), 62500,
+    "first moment of area at the neutral axis");
+  close(evaluateTopicRelation(topic, "eq_stress_beam_tau_avg", state), 0.1,
+    "average section shear stress");
+  close(evaluateTopicRelation(topic, "eq_stress_beam_tau_rect_max", state), 0.15,
+    "maximum rectangular shear stress");
+  close(evaluateTopicRelation(topic, "eq_stress_beam_shear_flow", state), 7.5,
+    "neutral-axis shear flow");
+  close(evaluateTopicRelation(topic, "eq_stress_beam_tau_flow", state), 0.15,
+    "shear-flow-derived neutral-axis stress");
+  close(evaluateTopicRelation(topic, "eq_stress_beam_tau_vqib", state), 0.15,
+    "VQ/(Ib) neutral-axis stress");
+
+  assert.ok(state.tau_max > state.tau_avg,
+    "rectangular maximum shear must not be confused with average V/A");
+});
