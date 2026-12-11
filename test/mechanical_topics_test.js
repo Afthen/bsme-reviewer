@@ -1132,7 +1132,7 @@ test("Shigley Problem 2-6/2-7 tensile-test data validate engineering and fractur
     }
   };
   close(evaluateTopicRelation(topic, "eq_stress_mat_pct_ra", fracture),
-    45.8, "percent reduction in area at fracture");
+    45.8, "percent reduction in area at fracture", 1e-4);
   close(evaluateTopicRelation(topic, "eq_stress_mat_true_fracture_strain", fracture),
     0.61245, "true fracture strain from the measured neck area", 2e-5);
 
