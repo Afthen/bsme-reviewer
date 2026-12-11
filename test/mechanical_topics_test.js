@@ -1852,3 +1852,65 @@ test("axial, torsion, and combined-loading source states are invariant across SI
       "SI/US combined-loading equivalence for " + relation, 1e-7);
   }
 });
+
+test("NCEES/Hibbeler T-section shear-flow fixture preserves web-width and neutral-axis geometry", async () => {
+  const beam = await loadTopic("stress_beam_bending_shear");
+
+  // NCEES FE Reference Handbook, "Stresses in Beams": q = VQ/I and
+  // tau = VQ/(I b), with the local width b taken at the neutral axis.
+  // This is an independently recomputed handbook-equation fixture, not a
+  // separately published worked numerical example. The T section has a
+  // 100 x 20 mm flange and a 10 x 80 mm web below it (100 mm overall depth).
+  const flangeArea = 100 * 20;
+  const webArea = 10 * 80;
+  const neutralAxis = (flangeArea * 90 + webArea * 40) / (flangeArea + webArea);
+  const inertia =
+    (100 * 20 ** 3) / 12 + flangeArea * (90 - neutralAxis) ** 2 +
+    (10 * 80 ** 3) / 12 + webArea * (neutralAxis - 40) ** 2;
+  const webAboveNa = 10 * (80 - neutralAxis);
+  const firstMoment =
+    flangeArea * (90 - neutralAxis) +
+    webAboveNa * ((neutralAxis + 80) / 2 - neutralAxis);
+
+  close(neutralAxis, 75.71428571428571, "T-section neutral axis from bottom");
+  close(inertia, 1921904.7619047621, "T-section centroidal second moment");
+  close(firstMoment, 28663.265306122463, "T-section first moment above neutral axis");
+
+  const stateSI = {
+    V: 5,
+    Q_max: firstMoment,
+    I: inertia,
+    b: 10,
+    _u: { V: "kN", Q_max: "mm^3", I: "mm^4", b: "mm", q_flow: "N/mm", tau_max: "MPa" }
+  };
+  const shearFlowSI = evaluateTopicRelation(beam, "eq_stress_beam_shear_flow", stateSI);
+  const shearStressSI = evaluateTopicRelation(beam, "eq_stress_beam_tau_vqib", stateSI);
+  const shearStressFromFlowSI = evaluateTopicRelation(beam, "eq_stress_beam_tau_flow", {
+    ...stateSI,
+    q_flow: shearFlowSI
+  });
+  close(shearFlowSI, 74.56994195101235, "T-section neutral-axis shear flow");
+  close(shearStressSI, 7.456994195101235, "T-section web shear stress at neutral axis");
+  close(shearStressFromFlowSI, shearStressSI, "q/b and VQ/(Ib) must agree at the same web location");
+
+  // Express the same physical T-section and shear force in US units.
+  const stateUS = {
+    V: convertUnitValue(5, "kN", "kip"),
+    Q_max: convertUnitValue(firstMoment, "mm^3", "in^3"),
+    I: convertUnitValue(inertia, "mm^4", "in^4"),
+    b: convertUnitValue(10, "mm", "in"),
+    _u: { V: "kip", Q_max: "in^3", I: "in^4", b: "in", q_flow: "lb_f/in", tau_max: "ksi" }
+  };
+  const shearFlowUS = evaluateTopicRelation(beam, "eq_stress_beam_shear_flow", stateUS);
+  const shearStressUS = evaluateTopicRelation(beam, "eq_stress_beam_tau_vqib", stateUS);
+  const shearStressFromFlowUS = evaluateTopicRelation(beam, "eq_stress_beam_tau_flow", {
+    ...stateUS,
+    q_flow: shearFlowUS
+  });
+  close(convertUnitValue(shearFlowUS, "lb_f/in", "N/mm"), shearFlowSI,
+    "same T-section shear flow in SI and US");
+  close(convertUnitValue(shearStressUS, "ksi", "MPa"), shearStressSI,
+    "same T-section web shear stress in SI and US");
+  close(shearStressFromFlowUS, shearStressUS,
+    "US q/b and VQ/(Ib) must agree at the same web location");
+});
