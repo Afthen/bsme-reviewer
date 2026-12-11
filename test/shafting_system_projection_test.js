@@ -269,3 +269,101 @@ test("critical-speed relations convert angular frequency, cyclic frequency, and 
       id + " dimensional contract");
   }
 });
+
+test("Shigley Example 7-5 separates combined Rayleigh deflections from isolated Dunkerley deflections", async () => {
+  const topic = await loadTopic("shafting_critical_speed");
+  assert.ok(topic, "critical-speed topic must be registered");
+
+  // Shigley's Mechanical Engineering Design, 10th ed., Ch. 7, Example 7-5.
+  // Published influence coefficients (in/lbf): delta11=2.061e-4,
+  // delta22=3.534e-4, delta12=delta21=2.224e-4; gear weights are 35 and 55 lbf.
+  const W1 = convertUnitValue(35, "lb_f", "N");
+  const W2 = convertUnitValue(55, "lb_f", "N");
+  const g = 9.80665;
+  const m_1 = W1 / g;
+  const m_2 = W2 / g;
+  const alpha11 = 2.061e-4;
+  const alpha22 = 3.534e-4;
+  const alpha12 = 2.224e-4;
+  const delta_11_in = 35 * alpha11;
+  const delta_22_in = 55 * alpha22;
+  const delta_1_in = 35 * alpha11 + 55 * alpha12;
+  const delta_2_in = 35 * alpha12 + 55 * alpha22;
+  const delta_11 = convertUnitValue(delta_11_in, "in", "m");
+  const delta_22 = convertUnitValue(delta_22_in, "in", "m");
+  const delta_1 = convertUnitValue(delta_1_in, "in", "m");
+  const delta_2 = convertUnitValue(delta_2_in, "in", "m");
+  const omega_1 = Math.sqrt(g / delta_11);
+  const omega_2 = Math.sqrt(g / delta_22);
+  const omega_R = Math.sqrt(
+    g * (m_1 * delta_1 + m_2 * delta_2) /
+    (m_1 * delta_1 ** 2 + m_2 * delta_2 ** 2)
+  );
+  const omega_D = 1 / Math.hypot(1 / omega_1, 1 / omega_2);
+  const f_1 = omega_1 / (2 * Math.PI);
+  const f_2 = omega_2 / (2 * Math.PI);
+  const f_R = omega_R / (2 * Math.PI);
+  const f_D = omega_D / (2 * Math.PI);
+  const n_D = 60 * f_D;
+
+  close(delta_1_in, 0.0194455, "Shigley combined rotor-1 deflection");
+  close(delta_2_in, 0.027221, "Shigley combined rotor-2 deflection");
+  assert.ok(Math.abs(omega_R - 124.8) < 0.01,
+    "Shigley Rayleigh angular speed rounds to 124.8 rad/s");
+  assert.ok(Math.abs(omega_D - 120.3) < 0.1,
+    "Shigley Dunkerley angular speed rounds to 120.3 rad/s");
+  assert.ok(Math.abs(n_D - 1149) < 1,
+    "Shigley Dunkerley speed rounds to 1149 rpm");
+
+  const state = {
+    g, m_1, m_2, delta_1, delta_2, delta_11, delta_22,
+    omega_1, omega_2, omega_R, omega_D, f_1, f_2, f_R, f_D, n_D,
+    _u: {
+      g: "m/s^2", m_1: "kg", m_2: "kg",
+      delta_1: "m", delta_2: "m", delta_11: "m", delta_22: "m",
+      omega_1: "rad/s", omega_2: "rad/s", omega_R: "rad/s", omega_D: "rad/s",
+      f_1: "Hz", f_2: "Hz", f_R: "Hz", f_D: "Hz", n_D: "rpm"
+    }
+  };
+  const expected = [
+    ["eq_shaft_cr_omega1", "omega_1", omega_1],
+    ["eq_shaft_cr_omega2", "omega_2", omega_2],
+    ["eq_shaft_cr_rayleigh", "omega_R", omega_R],
+    ["eq_shaft_cr_dunkerley", "omega_D", omega_D],
+    ["eq_shaft_cr_f1", "f_1", f_1],
+    ["eq_shaft_cr_f2", "f_2", f_2],
+    ["eq_shaft_cr_fR", "f_R", f_R],
+    ["eq_shaft_cr_omega_d", "f_D", f_D],
+    ["eq_shaft_cr_nd", "n_D", n_D]
+  ];
+  const relations = new Map(topic.equations.map(item => [item.id, item]));
+  for (const [id, target, value] of expected) {
+    const relation = relations.get(id);
+    assert.ok(relation, "missing Shigley Example 7-5 relation " + id);
+    const rhs = relation.baseFormula.split("=")[1]?.trim();
+    assert.ok(rhs, "malformed Shigley relation " + id);
+    const result = evaluatePhysicalAST(parseMathAST(rhs), state, target, topic.varsDb);
+    close(result.value, value, "Shigley compiled " + id);
+  }
+  assert.ok(omega_R > omega_D,
+    "Rayleigh should be the higher estimate and Dunkerley the lower estimate");
+});
+
+test("critical-speed generator keeps combined and isolated deflections separate and SI/US equivalent", async () => {
+  const topic = await loadTopic("shafting_critical_speed");
+  const si = topic.createSystem({ sys: "SI" });
+  const us = topic.createSystem({ sys: "US" });
+  for (const key of ["delta_11", "delta_22"]) {
+    close(convertUnitValue(si[key], si._u[key], "mm"),
+      convertUnitValue(us[key], us._u[key], "mm"),
+      key + " SI/US parity");
+  }
+  for (const key of ["omega_1", "omega_2", "omega_D", "omega_R"]) {
+    assert.equal(si._u[key], "rad/s", key + " SI output unit");
+    assert.equal(us._u[key], "rad/s", key + " US output unit");
+  }
+  assert.ok(si.delta_11 < si.delta_1 && si.delta_22 < si.delta_2,
+    "isolated self-deflections remain distinct from combined total deflections");
+  assert.ok(us.delta_11 < us.delta_1 && us.delta_22 < us.delta_2,
+    "US isolated self-deflections remain distinct from combined total deflections");
+});
