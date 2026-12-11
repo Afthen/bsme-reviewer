@@ -68,6 +68,8 @@ export function createShaftCriticalSpeedSystem({ sys = "SI" } = {}) {
     delta_22 = 0.10; // mm, synthetic isolated self-sag
     k_1 = W_1 / delta_1; // N/mm
 
+    const d1_m = convertUnitValue(delta_1, "mm", "m");
+    const d2_m = convertUnitValue(delta_2, "mm", "m");
     const d11_m = convertUnitValue(delta_11, "mm", "m");
     const d22_m = convertUnitValue(delta_22, "mm", "m");
     omega_1 = Math.sqrt(g / d11_m);
