@@ -1144,6 +1144,22 @@ test("Shigley Problem 2-6/2-7 tensile-test data validate engineering and fractur
   };
   close(evaluateTopicRelation(topic, "eq_stress_mat_eng_stress", ultimate),
     85.6, "engineering ultimate strength from maximum load", 1e-3);
+
+  // Shigley Problem 2-17 reuses Problem 2-6's E=30.5 Mpsi and
+  // 0.2%-offset Sy=45.6 kpsi to calculate modulus of resilience.
+  const resilience = {
+    E: 30500,
+    S_y: 45.6,
+    eps_y: 45.6 / 30500,
+    u_r: (45.6 ** 2) / (2 * 30500),
+    _u: { E: "ksi", S_y: "ksi", eps_y: "dimless", u_r: "ksi" }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_mat_yield_strain", resilience),
+    0.0014950819672131148, "yield strain from Shigley tensile-test result");
+  close(evaluateTopicRelation(topic, "eq_stress_mat_resilience_e", resilience),
+    0.03408786885245902, "modulus of resilience from strength and modulus");
+  close(evaluateTopicRelation(topic, "eq_stress_mat_resilience", resilience),
+    0.03408786885245902, "equivalent triangular stress-strain resilience");
 });
 
 
