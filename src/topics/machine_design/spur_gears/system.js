@@ -6,12 +6,16 @@
 
 import { GEAR_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "../../../cas/units/index.js";
+import { SPUR_GEAR_SYNTHETIC_ASSUMPTIONS } from "../common/gear_design_assumptions.js";
 import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../common/gear_form_factors.js";
 
-export function createGroundTruthSystem({ sys = null , rng = Math.random} = {}) {
+export function createGroundTruthSystem({ sys = null, rng = Math.random } = {}) {
   const selectedSys = sys || (rng() < 0.5 ? "SI" : "US");
   const isSI = selectedSys === "SI";
   const currentSys = selectedSys;
+  const { S_n_MPa, k_f, K_w_MPa } = SPUR_GEAR_SYNTHETIC_ASSUMPTIONS;
+  const S_n = isSI ? S_n_MPa : convertUnitValue(S_n_MPa, "MPa", "psi");
+  const K_w = isSI ? K_w_MPa : convertUnitValue(K_w_MPa, "MPa", "psi");
   const phi = rng() < 0.5 ? 20 : 14.5;
   const kc = phi === 14.5 ? 0.157 : 0.25;
 
@@ -69,12 +73,9 @@ export function createGroundTruthSystem({ sys = null , rng = Math.random} = {}) 
     const k_buck = 21;
     const F_D = W_t + (k_buck * V_m * (b * C_d + W_t)) / (k_buck * V_m + Math.sqrt(b * C_d + W_t));
 
-    const k_f = 1.45;
-    const S_n = 250;
     const F_s = (S_n * b * m * Y) / k_f;
     const N_sf = F_s / F_D;
     const Q = (2 * T_2) / (T_1 + T_2);
-    const K_w = 0.55;
     const F_w = D_P1 * b * Q * K_w;
 
     const _u = {
@@ -130,12 +131,9 @@ export function createGroundTruthSystem({ sys = null , rng = Math.random} = {}) 
     const k_buck = 0.05;
     const F_D = W_t + (k_buck * V_m * (b * C_d + W_t)) / (k_buck * V_m + Math.sqrt(b * C_d + W_t));
 
-    const k_f = 1.45;
-    const S_n = 35000;
     const F_s = (S_n * b * Y) / (k_f * P_d);
     const N_sf = F_s / F_D;
     const Q = (2 * T_2) / (T_1 + T_2);
-    const K_w = 80;
     const F_w = D_P1 * b * Q * K_w;
 
     const _u = {
