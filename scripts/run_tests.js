@@ -40,6 +40,7 @@ const availableTestFiles = [
   "test/problem_statement_test.js",
   "test/topic_system_contract_test.js",
   "test/shafting_system_projection_test.js",
+  "test/shaft_torsional_vibration_reference_test.js",
   "test/shaft_application_reference_test.js",
   "test/topic_reference_view_test.js",
   "test/physical_constraints_test.js",
