@@ -55,7 +55,8 @@ const KIND_LABELS = Object.freeze({
   "tooth-count": "Tooth count"
 });
 
-const prefixCodesFor = meta => [...(meta.prefixes || "")];
+const parserPrefixCodesFor = meta => [...(meta.prefixes || "")];
+const pickerPrefixCodesFor = meta => [...(meta.pickerPrefixes ?? parserPrefixCodesFor(meta))];
 
 function buildCatalog() {
   const cats = new Map();
@@ -78,7 +79,7 @@ function buildCatalog() {
   for (const [id, meta] of Object.entries(BASE_UNITS)) {
     catFor(getUnitAtomBag(meta.symbol)).entries.push({
       id, kind: "base", unit: meta.symbol, label: meta.displaySymbol || meta.symbol,
-      subtitle: id.replace(/_/g, " "), prefixes: prefixCodesFor(meta)
+      subtitle: id.replace(/_/g, " "), prefixes: pickerPrefixCodesFor(meta)
     });
   }
 
@@ -133,7 +134,7 @@ function registerChoice(unit) {
 }
 for (const meta of Object.values(BASE_UNITS)) {
   registerChoice(meta.symbol);
-  for (const code of meta.prefixes || "") registerChoice(`${code}${meta.symbol}`);
+  for (const code of pickerPrefixCodesFor(meta)) registerChoice(`${code}${meta.symbol}`);
 }
 for (const form of UNIT_FORM_REGISTRY) {
   if (form.roles.includes("picker")) registerChoice(form.unit);
@@ -199,7 +200,7 @@ export function getCategoriesForComposition({ sideState, row = "num", index = nu
         continue;
       }
       const meta = BASE_UNITS[original.id];
-      const prefixOptions = [null, ...(meta.prefixes || "")].filter(prefix => {
+      const prefixOptions = [null, ...pickerPrefixCodesFor(meta)].filter(prefix => {
         const candidate = cloneSide(source);
         const chip = { entryId: original.id, prefix, power: 1 };
         if (index === null) candidate[row].push(chip);
