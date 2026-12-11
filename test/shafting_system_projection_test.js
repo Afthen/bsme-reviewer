@@ -208,12 +208,12 @@ test("shared shaft relation graphs preserve rpm-to-rad/s conversion across every
     assert.ok(topic, "missing shared shaft relation consumer " + id);
     const relation = topic.equations.find(item => item.id === "eq_base_shaft_omega");
     assert.ok(relation, id + " must include the shared angular-velocity relation");
-    assert.equal(relation.requiredUnits?.n_op, "rpm", id + " rpm input unit");
-    assert.equal(relation.requiredUnits?.omega, "rad/s", id + " angular output unit");
+    assert.equal(topic.varsDb.n_op.unit, "rpm", id + " schema rpm input unit");
+    assert.equal(topic.varsDb.omega.unit, "rad/s", id + " schema angular output unit");
     const rhs = relation.baseFormula.split("=")[1]?.trim();
     assert.ok(rhs, id + " shared angular-velocity relation must be an equality");
     const result = evaluatePhysicalAST(
-      parseMathAST(rhs), state, "omega", topic.varsDb, relation.requiredUnits || null
+      parseMathAST(rhs), state, "omega", topic.varsDb
     );
     close(result.value, omega, id + " rpm-to-rad/s compiled relation");
     assert.equal(result.dimensionalAudit?.status, "consistent",
