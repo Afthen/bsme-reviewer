@@ -113,6 +113,7 @@ export function createCoolingTowerSystem({ sys = null, rng = Math.random } = {})
   for (const [k, meta] of Object.entries(TOWER_VARS_DB)) {
     _names[k] = meta.aliases?.[0] || meta.name;
   }
+  _names.c_pw = "Liquid Water Specific Heat (Fixed 25°C Reference)";
 
   return {
     sys: mode,

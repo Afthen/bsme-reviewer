@@ -28,7 +28,7 @@ export const TOWER_VARS_DB = Object.freeze({
   "V_a":     { name: "Entering Air Volume Flow", symbol: "V_a", dimension: DIMENSIONS.VOLUME_FLOW, unit: "m^3/s", aliases: ["Entering Air Volume Flow", "Air Volume Flow Rate", "Tower Fan Capacity"] },
   "V_w":     { name: "Circulating Water Volume Flow", symbol: "V_w", dimension: DIMENSIONS.VOLUME_FLOW, unit: "L/s", aliases: ["Circulating Water Volume Flow", "Condenser Water Volume Rate", "Pump Water Flow Rate"] },
   "rho_w":   { name: "Liquid Water Density (Fixed 25°C Reference)", symbol: "\\rho_w", dimension: DIMENSIONS.DENSITY, unit: "kg/m^3", aliases: ["Liquid Water Density at 25°C", "Water Density", "Density of Circulating Water"] },
-  "c_pw":    { ...CONSTANTS_DB.c_pw, name: "Liquid Water Specific Heat (Fixed 25°C Reference)", aliases: ["Liquid Water Specific Heat at 25°C", "Specific Heat of Water"] },
+  "c_pw":    CONSTANTS_DB.c_pw,
   "R_ct":    { name: "Cooling Range", symbol: "Range", dimension: DIMENSIONS.TEMPERATURE, unit: "Δ°C", aliases: ["Cooling Range", "Range", "Water Temperature Drop", "Actual Cooling"] },
   "A_ct":    { name: "Cooling Approach", symbol: "Approach", dimension: DIMENSIONS.TEMPERATURE, unit: "Δ°C", aliases: ["Cooling Approach", "Approach", "Tower Approach"] },
   "Q_rej":   { name: "Heat Rejected", symbol: "Q_{rej}", dimension: DIMENSIONS.POWER, unit: "kW", aliases: ["Heat Rejected", "Cooling Tower Heat Load", "Heat Removed from Water", "Heat Absorbed by Air", "Q_{rej}", "q_{rej}"] }
