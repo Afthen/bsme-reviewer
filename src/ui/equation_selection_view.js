@@ -52,10 +52,13 @@ function setMathText(element, formula, { displayMode = false } = {}) {
       window.katex.render(source, element, {
         displayMode, throwOnError: false, strict: "warn", output: "htmlAndMathml"
       });
+      element.classList?.remove("equation-selection-math-fallback");
+      delete element.dataset.mathFallback;
       element.dataset.mathRendered = "true";
       return true;
     } catch (_) {}
   }
+  element.classList?.add("equation-selection-math-fallback");
   element.textContent = "$" + source + "$";
   element.title = "Math renderer unavailable; showing source notation.";
   element.setAttribute?.("aria-label", "Math renderer unavailable. Source notation: " + source);
