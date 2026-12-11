@@ -46,7 +46,7 @@ export function createShaftAsmeSystem({ sys = "SI" } = {}) {
 
   const { S_ut, S_y, M_h, M_v, T } = source;
   const S_sy_lim = 0.30 * S_y;
-  const S_s0 = 0.18 * S_ut;
+  const S_s0 = Math.min(S_sy_lim, 0.18 * S_ut);
   const S_s = k_key * S_s0;
 
   const M = Math.hypot(M_h, M_v);
