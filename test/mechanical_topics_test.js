@@ -1925,3 +1925,49 @@ test("NCEES/Hibbeler T-section shear-flow fixture preserves web-width and neutra
   close(shearStressFromFlowUS, shearStressUS,
     "US q/b and VQ/(Ib) must agree at the same web location");
 });
+
+test("Hibbeler Example 10.4 composite rectangle with circular void", async () => {
+  const beam = await loadTopic("stress_beam_bending_shear");
+
+  // Hibbeler, Engineering Mechanics: Statics, 12th ed., Example 10.4 / Fig. 10-8.
+  // A 100 x 150 mm rectangle contains a centered circular hole of radius 25 mm.
+  // Evaluate the composite second moment about the bottom x-axis. The source
+  // extract and independent recomputation are recorded in issue #410 comment
+  // 7578063163. The hole contribution is subtracted, not added as material.
+  const width = 100;
+  const height = 150;
+  const radius = 25;
+  const offset = height / 2;
+
+  const rectangle = {
+    A: width * height,
+    I: width * height ** 3 / 12,
+    d_y: offset,
+    _u: { A: "mm^2", I: "mm^4", d_y: "mm", I_off: "mm^4" }
+  };
+  const circularVoid = {
+    A: Math.PI * radius ** 2,
+    I: Math.PI * radius ** 4 / 4,
+    d_y: offset,
+    _u: { A: "mm^2", I: "mm^4", d_y: "mm", I_off: "mm^4" }
+  };
+
+  const rectangleAboutBottom = evaluateTopicRelation(
+    beam, "eq_stress_beam_parallel_axis", rectangle
+  );
+  const voidAboutBottom = evaluateTopicRelation(
+    beam, "eq_stress_beam_parallel_axis", circularVoid
+  );
+  const compositeAboutBottom = rectangleAboutBottom - voidAboutBottom;
+
+  close(rectangleAboutBottom, 112500000,
+    "rectangle second moment about bottom axis");
+  close(voidAboutBottom, 11351457.830353746,
+    "circular-hole second moment about bottom axis");
+  close(compositeAboutBottom, 101148542.16964625,
+    "net composite second moment after subtracting the void");
+
+  // Hibbeler reports the composite result rounded to approximately 101 x 10^6 mm^4.
+  assert.ok(Math.abs(compositeAboutBottom - 101000000) / 101000000 < 0.002,
+    "independent recomputation must agree with the source's rounded composite result");
+});
