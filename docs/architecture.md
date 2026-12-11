@@ -106,3 +106,16 @@ For the rationale behind these boundaries, see [Engineering Philosophy](engineer
 ## Spatial extension proof
 
 The spatial platform is extended by domain-owned modules rather than a central diagram-family switch. A domain extension defines its own reusable components, typed ports, domain oracle/validator, and semantic projection, then supplies an existing capability-compatible layout strategy and renderer. The executable open-belt-drive example in `src/spatial_extensions/open_belt_drive.js` demonstrates a new mechanical domain using reusable pulley instances, a typed flexible-belt connection, independently derived pitch-length/speed-ratio data, physical-preservation layout, and the generic SVG renderer. Its test is `test/spatial_extension_proof_test.js`. This is an extension proof, not a production generated-problem topic adapter or a claim that the renderer draws belt wrap/contact geometry. See [Spatial Extension Guide](spatial-extension-guide.md).
+
+
+### Semantic statement IR (Phase 1)
+
+The statement composer builds a frozen, versioned intermediate representation before producing the existing semantic block document. Its facts are bounded to system identity, explicit givens, visible goals, declared collections, and the selected solution-path projection. Given facts preserve canonical variable keys, display aliases, exact values, and units. Goal facts intentionally contain no numeric value. Selected-relation facts contain only the selected relation ID, target key, operand keys, source order, and visibility; they do not contain formulas or computed answers.
+
+Composition nodes are limited to `fact`, `group`, `paragraph`, `table`, and `sequence`. A group is valid only for cells sharing an explicitly declared collection row; a table preserves declared collection row/column order; a sequence is permitted only for the explicitly selected solution-path order. Each visible selected relation must consume only explicit givens or targets produced by earlier visible steps; hidden steps cannot supply operands, and no candidate may move the selected sequence ahead of its givens/collections. Independent presentation groups may be rearranged, but source-declared order is preserved. The composer validates unique identities, references, coverage, visibility, and cycles, and considers no more than eight candidate layouts.
+
+Display-alias selection, composition selection, and legacy block placement use separate seeded chooser streams. Composition selection is independent of alias-cache state and the problem generator's physical RNG. An explicit `statementSeed` may be supplied for reproducibility; the default seed is ephemeral and is not persisted as problem identity or mastery state. The IR and selected composition are attached as non-enumerable diagnostic metadata to the semantic block array; the renderer continues to receive the existing ordered block document and returns the same HTML-string boundary.
+
+The custom topic extension contract preserves its original first five arguments and adds optional context:
+`statementComposer(givens, visibleGoals, system, varsDb, composeBlocks, statementContext, statementIR, statementComposition, chooser)`.
+A custom composer remains authoritative and must return semantic blocks, not HTML. Existing composers that accept only the original five arguments remain compatible.

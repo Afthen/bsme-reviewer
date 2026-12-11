@@ -57,3 +57,20 @@ The generic composer groups values by collection and index, sorts rows numerical
 
 The rendered statement remains an HTML string at the generated-problem boundary for compatibility with problem-session persistence and existing derivation audits.
 Inline segment types are handled by a central renderer registry. Extensions register a renderer for a semantic type and receive the child-rendering function for nested segments; unregistered types fail explicitly. The generated problem still receives rendered HTML, not the intermediate document.
+
+
+### Semantic statement snapshot and custom composer contract
+
+Before generic or topic-specific composition, the shared builder creates a frozen statement IR. The snapshot contains only permitted presentation facts: system identity, explicit givens (including exact value and unit), visible goals (never their numeric answer), valid declared collection tables, and the selected solution-path projection. The selected-path projection is a frozen list of `stepIndex`, `relationId`, `target`, `nodes`, and `visible`; formulas, right-hand-side expressions, expected values, and solver answer payloads are not projected into it.
+
+The composition layer accepts only five node kinds:
+
+- `fact`: a reference to one visible IR fact
+- `group`: facts sharing an explicit collection identity and row
+- `paragraph`: an ordered presentation grouping of fact/group/table/sequence nodes
+- `table`: a declared collection with its source row and column order
+- `sequence`: an ordered list only when a source contract declares order (currently the selected solution path)
+
+The validator rejects duplicate IDs, dangling references, hidden facts, duplicate fact use, cycles, unsupported grouping, and incomplete fact coverage. Invalid collection metadata falls back to scalar givens rather than an inferred table. Invalid selected-path metadata is omitted rather than reconstructed from the topic's full equation catalog. Candidate layouts are capped at eight and selected through a dedicated seeded chooser. Display aliases and legacy block placement use separate streams, so composition selection is independent of alias-cache state and does not consume the problem generator's physical random stream.
+
+The topic-specific extension signature is backward compatible: the original first five arguments remain unchanged, followed by `statementContext`, `statementIR`, `statementComposition`, and `chooser`. A custom composer remains authoritative and returns an ordered semantic block array. Existing five-argument composers continue to work; new composers should consume the frozen IR/context rather than infer relationships from the full topic equation inventory. The Phase 1 IR is diagnostic/compositional infrastructure; the existing semantic block renderer and HTML-string output remain unchanged.

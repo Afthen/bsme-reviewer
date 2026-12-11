@@ -655,7 +655,9 @@ try {
         firstCard.progress !== "1 / 1" || firstCard.timer !== null ||
         firstCard.sessionTimer !== null || !firstCard.mode.includes("Study") ||
         firstCard.cursor !== 0 || firstCard.queue !== 3 ||
-        !selectedBanks.includes(firstCard.bankId) || errors.length) {
+        !selectedBanks.includes(firstCard.bankId) ||
+        firstCard.questionId === null || firstCard.questionId === undefined ||
+        String(firstCard.questionId).length === 0 || errors.length) {
       throw new Error("Study did not remain untimed with one MCQ question per queue slot: " + JSON.stringify({ firstCard, errors }));
     }
     await page.locator("#mcq-stage .mcq-nav-row .btn-generate-next").click();
@@ -677,6 +679,8 @@ try {
     });
     // MCQ question IDs are local to a bank; compare the bank-scoped identity.
     if (secondCard.cursor !== 1 || !selectedBanks.includes(secondCard.bankId) ||
+        secondCard.questionId === null || secondCard.questionId === undefined ||
+        String(secondCard.questionId).length === 0 ||
         (secondCard.bankId === firstCard.bankId && secondCard.questionId === firstCard.questionId) ||
         secondCard.timer !== null || secondCard.sessionTimer !== null || errors.length) {
       throw new Error("Advancing Study did not move to a distinct untimed MCQ question: " + JSON.stringify({ firstCard, secondCard, errors }));

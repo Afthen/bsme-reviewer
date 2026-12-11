@@ -41,6 +41,10 @@ test("indexed topic collections compose into accessible tables without topic-spe
   assert.equal(table.rows.length, 2);
   assert.equal(table.rows[0].cells.length, 3);
   assert.equal(table.columns[0].rowHeader, true);
+  assert.ok(Object.isFrozen(document.statementIR));
+  assert.ok(Object.isFrozen(document.statementComposition));
+  assert.equal(document.statementIR.validation.valid, true);
+  assert.equal(document.statementIR.facts.find(fact => fact.kind === "goal").payload.value, undefined);
 
   const html = renderProblemStatementDocument(document);
   assert.match(html, /<table>/);
@@ -85,21 +89,32 @@ test("the composer can place data blocks at different valid positions", () => {
   );
 });
 
-test("topic-specific composition must return semantic blocks rather than an HTML string", () => {
+test("topic-specific composition remains authoritative and receives the immutable statement context", () => {
+  let received = null;
   const topicConfig = {
-    statementComposer: (_givens, _goals, _system, _varsDb, compose) => compose(
-      { type: "paragraph", content: [{ type: "text", text: "Context" }] },
-      [{
-        type: "table",
-        columns: [{ label: "Sample" }],
-        rows: [{ cells: [{ text: "1" }] }]
-      }],
-      { type: "paragraph", content: [{ type: "text", text: "Task" }] },
-      () => 0
-    )
+    statementComposer: (_givens, _goals, _system, _varsDb, compose, context, ir, composition, chooser) => {
+      received = { context, ir, composition, chooser };
+      return compose(
+        { type: "paragraph", content: [{ type: "text", text: "Context" }] },
+        [{
+          type: "table",
+          columns: [{ label: "Sample" }],
+          rows: [{ cells: [{ text: "1" }] }]
+        }],
+        { type: "paragraph", content: [{ type: "text", text: "Task" }] },
+        () => 0
+      );
+    }
   };
-  const document = buildProblemStatementDocument([], [], {}, {}, topicConfig);
+  const context = Object.freeze({ selectedPath: Object.freeze([]), seed: 7 });
+  const document = buildProblemStatementDocument([], [], {}, {}, topicConfig, context);
   assert.deepEqual(document.map(block => block.type), ["paragraph", "table", "paragraph"]);
+  assert.ok(received);
+  assert.strictEqual(received.context, context);
+  assert.ok(Object.isFrozen(received.ir));
+  assert.ok(Object.isFrozen(received.composition));
+  assert.equal(typeof received.chooser, "function");
+  assert.strictEqual(document.statementIR, received.ir);
   assert.throws(
     () => buildProblemStatementDocument([], [], {}, {}, { statementComposer: () => "<p>raw HTML</p>" }),
     /ordered semantic block array/
@@ -232,18 +247,15 @@ test("collection metadata rejects inconsistent definitions and duplicate cells",
     }
   };
 
-  assert.throws(
-    () => buildProblemStatementDocument(["G_1", "P_dc_1"], [], system, inconsistent),
-    /inconsistent table metadata/
-  );
-  assert.throws(
-    () => buildProblemStatementDocument(["G_1", "P_dc_1"], [], system, incomplete),
-    /incomplete statementCollection metadata/
-  );
-  assert.throws(
-    () => buildProblemStatementDocument(["G_1", "G_1"], [], system, varsDb),
-    /duplicate cell/
-  );
+  for (const invalidVarsDb of [inconsistent, incomplete, varsDb]) {
+    const givens = invalidVarsDb === varsDb ? ["G_1", "G_1"] : ["G_1", "P_dc_1"];
+    const document = buildProblemStatementDocument(givens, [], system, invalidVarsDb);
+    assert.equal(document.some(block => block.type === "table"), false,
+      "unsupported collection metadata must not be guessed into a table");
+    assert.equal(document.statementIR.validation.collectionsSupported, false);
+    assert.equal(document.statementIR.scalarGivenFactIds.length, givens.length,
+      "fallback preserves every explicit given as a scalar fact");
+  }
 });
 
 test("table renderer rejects rows whose cell count differs from the column count", () => {
@@ -274,10 +286,10 @@ test("collection metadata rejects duplicate column ordering", () => {
       }
     }
   };
-  assert.throws(
-    () => buildProblemStatementDocument(["G_1", "P_dc_1"], [], system, duplicateOrder),
-    /duplicate column orders/
-  );
+  const document = buildProblemStatementDocument(["G_1", "P_dc_1"], [], system, duplicateOrder);
+  assert.equal(document.some(block => block.type === "table"), false);
+  assert.equal(document.statementIR.validation.collectionsSupported, false);
+  assert.equal(document.statementIR.scalarGivenFactIds.length, 2);
 });
 
 
@@ -335,7 +347,7 @@ test("statement collections use semantic row labels when supplied", () => {
   assert.deepEqual(table.rows[0].cells.slice(1).map(cell => cell.content[0].children[0].variable), ["peak", "sum"]);
 });
 
-test("statement collections reject inconsistent semantic row labels", () => {
+test("statement collections fall back to scalar facts when semantic row labels conflict", () => {
   const varsDb = {
     peak: {
       unit: "kW",
@@ -354,14 +366,63 @@ test("statement collections reject inconsistent semantic row labels", () => {
       }
     }
   };
-  assert.throws(
-    () => buildProblemStatementDocument(
-      ["peak", "sum"], [],
-      { peak: 90, sum: 110, _u: { peak: "kW", sum: "kW" } },
-      varsDb
-    ),
-    /inconsistent row labels/
+  const document = buildProblemStatementDocument(
+    ["peak", "sum"], [],
+    { peak: 90, sum: 110, _u: { peak: "kW", sum: "kW" } },
+    varsDb
   );
+  assert.equal(document.some(block => block.type === "table"), false);
+  assert.equal(document.statementIR.validation.collectionsSupported, false);
+  assert.equal(document.statementIR.scalarGivenFactIds.length, 2);
+});
+
+test("repeated canonical variables retain one seeded display alias and symbol", () => {
+  const varsDb = {
+    x: {
+      name: "Temperature",
+      symbol: "T",
+      nameAliases: ["Dry-bulb temperature", "Air temperature"],
+      symbolAliases: ["T_{db}", "T_a"],
+      unit: "°C",
+      dimension: "Temperature"
+    }
+  };
+  const document = buildProblemStatementDocument(
+    ["x", "x"],
+    [],
+    { x: 30, _u: { x: "°C" } },
+    varsDb,
+    {},
+    { seed: "repeated-alias-contract" }
+  );
+  const facts = document.statementIR.facts.filter(fact => fact.kind === "given");
+  assert.equal(facts.length, 2);
+  assert.equal(facts[0].payload.name, facts[1].payload.name);
+  assert.equal(facts[0].payload.symbol, facts[1].payload.symbol);
+});
+
+test("composition selection is independent of display-alias cache state", () => {
+  const varsDb = {
+    x: {
+      name: "Temperature",
+      symbol: "T",
+      nameAliases: ["Dry-bulb temperature", "Air temperature"],
+      symbolAliases: ["T_{db}", "T_a"],
+      unit: "°C",
+      dimension: "Temperature"
+    },
+    y: { name: "Pressure", symbol: "P", unit: "kPa", dimension: "Pressure" }
+  };
+  const systemA = { x: 30, y: 100, _u: { x: "°C", y: "kPa" } };
+  const systemB = {
+    x: 30, y: 100, _u: { x: "°C", y: "kPa" },
+    _displayNames: { x: "pre-cached label" },
+    _displaySymbols: { x: "T_{cached}" }
+  };
+  const context = { seed: "composition-stream-isolation" };
+  const first = buildProblemStatementDocument(["x"], ["y"], systemA, varsDb, {}, context);
+  const second = buildProblemStatementDocument(["x"], ["y"], systemB, varsDb, {}, context);
+  assert.deepEqual(first.statementComposition.selected, second.statementComposition.selected);
 });
 
 test("Air Properties statement identifies wet-bulb input as a ventilated-psychrometer reading", () => {
