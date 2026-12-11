@@ -783,3 +783,88 @@ test("Pytel/Hibbeler bolted-connection fixture separates double shear, bearing, 
   close(evaluateTopicRelation(topic, "eq_stress_sb_bearing_stress", outerPlate),
     20, "bearing stress in each outer plate");
 });
+
+
+test("Beer & Johnston composite circular shafts and OpenStax power-speed oracle", async () => {
+  const topic = await loadTopic("stress_torsion");
+
+  // Beer, Johnston & DeWolf, Mechanics of Materials, 8th ed., Ch. 3:
+  // hollow aluminum tube ro/ri = 38/30 mm, G=27 GPa; solid steel
+  // shaft r=25 mm, G=77 GPa; both L=0.5 m and share one twist.
+  // Source values and scope limitation are recorded in issue #410
+  // comment 7577073282. Torque ratio is checked; disputed source torque
+  // totals/allowable-load arithmetic are deliberately not asserted.
+  const aluminum = {
+    D_o: 76,
+    D_i: 60,
+    G_2: 27e9,
+    L_2: 0.5,
+    J_2: 2.003e-6,
+    k_t2: 108162,
+    _u: { D_o: "mm", D_i: "mm", G_2: "Pa", L_2: "m", J_2: "m^4", k_t2: "N-m/rad" }
+  };
+  const steel = {
+    d_1: 50,
+    G_1: 77e9,
+    L_1: 0.5,
+    J_1: 0.614e-6,
+    k_t1: 94556,
+    _u: { d_1: "mm", G_1: "Pa", L_1: "m", J_1: "m^4", k_t1: "N-m/rad" }
+  };
+
+  close(evaluateTopicRelation(topic, "eq_stress_tor_hollow_j", aluminum),
+    Math.PI * ((0.038 ** 4) - (0.030 ** 4)) / 2,
+    "hollow aluminum polar moment");
+  close(evaluateTopicRelation(topic, "eq_stress_tor_solid_j", steel),
+    Math.PI * (0.025 ** 4) / 2,
+    "solid steel polar moment");
+  close(evaluateTopicRelation(topic, "eq_stress_tor_hollow_stiff", aluminum),
+    108162, "hollow aluminum torsional stiffness");
+  close(evaluateTopicRelation(topic, "eq_stress_tor_solid_stiff", steel),
+    94556, "solid steel torsional stiffness");
+
+  const kAl = evaluateTopicRelation(topic, "eq_stress_tor_hollow_stiff", aluminum);
+  const kSteel = evaluateTopicRelation(topic, "eq_stress_tor_solid_stiff", steel);
+  const ratio = kSteel / kAl;
+  close(ratio, 0.874, "source composite-shaft torque-sharing ratio", 1e-3);
+
+  const totalTorque = 1000;
+  const T_al = totalTorque / (1 + ratio);
+  const T_steel = totalTorque - T_al;
+  const theta = totalTorque / (kAl + kSteel);
+  const composite = {
+    T_0: totalTorque,
+    T_1: T_steel,
+    T_2: T_al,
+    k_t1: kSteel,
+    k_t2: kAl,
+    k_teq: kSteel + kAl,
+    theta,
+    _u: {
+      T_0: "N-m", T_1: "N-m", T_2: "N-m",
+      k_t1: "N-m/rad", k_t2: "N-m/rad", k_teq: "N-m/rad",
+      theta: "rad"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_tor_keq", composite),
+    kSteel + kAl, "parallel torsional stiffness sum");
+  close(evaluateTopicRelation(topic, "eq_stress_tor_equil", composite),
+    totalTorque, "composite torque equilibrium");
+  close(T_steel / kSteel, T_al / kAl,
+    "both composite members have the same twist");
+
+  // OpenStax University Physics Vol. 1, §10.8, Example 10.19:
+  // 90 kW at 300 rpm. NCEES FE Handbook independently gives P=T*omega
+  // and the rpm-to-rad/s convention. Provenance: #410 comment 7577511871.
+  const n = 300;
+  const omega = convertUnitValue(n, "rpm", "rad/s");
+  close(omega, 10 * Math.PI, "300 rpm to angular velocity");
+  const powerState = {
+    P: 90000,
+    T_0: 90000 / omega,
+    omega,
+    _u: { P: "W", T_0: "N-m", omega: "rad/s" }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_tor_power", powerState),
+    90000, "rotational mechanical power");
+});
