@@ -749,7 +749,7 @@ test("PV rejects malformed irradiance profiles and nonphysical system inputs", a
   assert.throws(() => create({ inverterRatedPower: -1 }), RangeError);
 });
 
-test("Flat-plate solar collector heat balance and lecture radiation examples reconcile", async () => {
+test("Synthetic flat-plate solar collector assumptions match independent thermal and radiative oracles", async () => {
   const topic = await loadTopic("powerplant_design_flat_plate_solar_collector");
   for (const sys of ["SI", "US"]) {
     const state = topic.createSystem({ sys });
@@ -759,13 +759,69 @@ test("Flat-plate solar collector heat balance and lecture radiation examples rec
       state.Q_useful - state.m_dot * state.c_p * (state.T_w_out - state.T_w_in)
     ) < Math.abs(state.Q_useful) * 1e-10);
     assert.ok(state.eta_c > 0 && state.eta_c < 1);
-    assert.ok(Math.abs(convertUnitValue(state.q_net, state._u.q_net, "W/m^2", DIMENSIONS.IRRADIANCE) - 140.82461822864502) < 1e-9);
-    assert.ok(Math.abs(convertUnitValue(state.q_gain, state._u.q_gain, "W/m^2", DIMENSIONS.IRRADIANCE) - 0.87 * 720) < 1e-9);
-    assert.ok(Math.abs(convertUnitValue(state.q_conv, state._u.q_conv, "W/m^2", DIMENSIONS.IRRADIANCE) - 10 * 45) < 1e-9);
-    assert.ok(Math.abs(state.epsilon_plate - 0.661) < 0.002);
-    assert.ok(Math.abs(state.rho_plate - 0.32) < 1e-12);
-    assert.ok(Math.abs(state.alpha_plate - 0.68) < 1e-12);
-    assert.equal(state.tau_plate, 0);
+
+    // Independent oracle: calculate expected SI values from the declared synthetic
+    // inputs and governing energy/radiation balances, without using system outputs
+    // as inputs to the expected-value calculation.
+    const expected = {
+      Q_abs: 0.90 * 0.95 * 4 * 800,
+      Q_loss: 4.5 * 4 * (330.15 - 298.15),
+      Q_useful: (0.90 * 0.95 * 4 * 800) - (4.5 * 4 * (330.15 - 298.15)),
+      T_w_out: 298.15 + ((0.90 * 0.95 * 4 * 800) - (4.5 * 4 * (330.15 - 298.15))) / (0.1 * 4180),
+      eta_c: ((0.90 * 0.95 * 4 * 800) - (4.5 * 4 * (330.15 - 298.15))) / (4 * 800),
+      q_gain: 0.87 * 720,
+      q_rad: 0.09 * 5.67e-8 * (343.15 ** 4 - 288.15 ** 4),
+      q_conv: 10 * (343.15 - 298.15),
+      E_B: 5.67e-8 * 700 ** 4,
+      epsilon_plate: 9000 / (5.67e-8 * 700 ** 4),
+      rho_plate: 800 / 2500,
+      alpha_plate: 1 - (800 / 2500)
+    };
+    expected.q_loss_surface = expected.q_rad + expected.q_conv;
+    expected.q_net = expected.q_gain - expected.q_loss_surface;
+
+    const si = (key, unit, dimension) =>
+      convertUnitValue(state[key], state._u[key], unit, dimension);
+    const close = (actual, target, label, tolerance = 1e-9) => {
+      assert.ok(Math.abs(actual - target) <= Math.max(1, Math.abs(target)) * tolerance,
+        label + ": expected " + target + ", received " + actual);
+    };
+    for (const [key, value] of Object.entries({
+      Q_abs: expected.Q_abs,
+      Q_loss: expected.Q_loss,
+      Q_useful: expected.Q_useful
+    })) close(si(key, "W", DIMENSIONS.POWER), value, key + " independent energy oracle");
+    close(si("T_w_out", "K", DIMENSIONS.TEMPERATURE), expected.T_w_out,
+      "water outlet absolute temperature");
+    close(state.eta_c, expected.eta_c, "collector efficiency");
+    for (const [key, value] of Object.entries({
+      q_gain: expected.q_gain,
+      q_rad: expected.q_rad,
+      q_conv: expected.q_conv,
+      q_loss_surface: expected.q_loss_surface,
+      q_net: expected.q_net
+    })) close(si(key, "W/m^2", DIMENSIONS.IRRADIANCE), value,
+      key + " independent surface-flux oracle");
+    close(si("E_B", "W/m^2", DIMENSIONS.IRRADIANCE), expected.E_B,
+      "blackbody emissive power at 700 K");
+    close(state.epsilon_plate, expected.epsilon_plate, "opaque-plate total emissivity");
+    close(state.rho_plate, expected.rho_plate, "opaque-plate reflectivity");
+    close(state.alpha_plate, expected.alpha_plate, "opaque-plate absorptivity");
+    assert.equal(state.tau_plate, 0, "opaque plate has zero transmissivity");
+    close(state.alpha_plate + state.rho_plate + state.tau_plate, 1,
+      "opaque-plate radiative-property conservation");
+
+    // Convert every radiation temperature back to absolute K before evaluating T^4.
+    // This proves that the US °R projection describes the same physical radiation state.
+    close(si("T_s", "K", DIMENSIONS.TEMPERATURE), 343.15, "absorber absolute temperature");
+    close(si("T_sky", "K", DIMENSIONS.TEMPERATURE), 288.15, "sky absolute temperature");
+    close(si("T_air", "K", DIMENSIONS.TEMPERATURE), 298.15, "air absolute temperature");
+    close(si("T_plate", "K", DIMENSIONS.TEMPERATURE), 700, "opaque-plate absolute temperature");
+    const radiativeFromProjectedAbsoluteTemperatures =
+      0.09 * 5.67e-8 * (si("T_s", "K", DIMENSIONS.TEMPERATURE) ** 4 -
+        si("T_sky", "K", DIMENSIONS.TEMPERATURE) ** 4);
+    close(si("q_rad", "W/m^2", DIMENSIONS.IRRADIANCE),
+      radiativeFromProjectedAbsoluteTemperatures, "Stefan-Boltzmann absolute-temperature closure");
   }
   const ids = topic.equations.map(equation => equation.id);
   for (const id of [
