@@ -32,6 +32,19 @@ function close(actual, expected, label, rel = 1e-9) {
     label + ": expected " + expected + ", received " + actual);
 }
 
+function evaluateTopicRelation(topic, relationId, system) {
+  const relation = topic.solverRelations.find(item => item.id === relationId);
+  assert.ok(relation, "Missing relation " + relationId);
+  const [lhs, rhs] = relation.baseFormula.split("=");
+  assert.ok(lhs && rhs, relationId + " must be a single equality");
+  const targetVar = lhs.trim();
+  const result = evaluatePhysicalAST(
+    parseMathAST(rhs.trim()), system, targetVar, topic.varsDb, relation.requiredUnits || null
+  );
+  assert.equal(result.dimensionalAudit?.status, "consistent", relationId + " dimensional contract");
+  return result.value;
+}
+
 test("Mechanical Keys, Threaded Members, and Springs use folder-derived recursive paths", () => {
   for (const [id, expectedPath] of Object.entries(TOPIC_PATHS)) {
     const entry = TOPIC_MANIFEST.find(item => item.id === id);
@@ -509,4 +522,102 @@ test("Straight bevel gear generator survives broad deterministic SI/US sampling 
   assert.throws(() => createBevelGearSpatialView({ ...valid, R: valid.R * 1.01 }), /cone distance/i);
   assert.throws(() => createBevelGearSpatialView({ ...valid, delta2: valid.delta2 + 1 }), /right-angle/i);
   assert.throws(() => topic.createSystem({ sys: "MIXED" }), /support SI and US/i);
+});
+
+
+test("Beer & Johnston Example 2.06 fixed-end stepped bar matches independent thermal and series-axial oracles", async () => {
+  // Beer, Johnston, DeWolf & Mazurek, Mechanics of Materials, 6th ed.,
+  // Chapter 2, Example 2.06 / Figures 2.33–2.34. Source extract and
+  // independently calculated values are recorded in issue #410 comment 7577053709.
+  const thermal = await loadTopic("stress_thermal_stress");
+  const thermalState = {
+    T_i: 175,
+    T_f: 250,
+    dT: 75,
+    alpha_1: 6.5,
+    L: 24,
+    eps_th: 0.0004875,
+    delta_th: 0.0117,
+    _u: {
+      T_i: "°F",
+      T_f: "°F",
+      dT: "Δ°F",
+      alpha_1: "uin/(in*Δ°F)",
+      L: "in",
+      eps_th: "dimless",
+      delta_th: "in"
+    }
+  };
+
+  close(evaluateTopicRelation(thermal, "eq_stress_th_dt", thermalState), 75,
+    "published temperature rise");
+  close(evaluateTopicRelation(thermal, "eq_stress_th_strain", thermalState), 0.0004875,
+    "published free thermal strain");
+  close(evaluateTopicRelation(thermal, "eq_stress_th_exp_direct", thermalState), 0.0117,
+    "published free thermal expansion");
+
+  const axial = await loadTopic("stress_axial_members");
+  const reaction = -11.31; // kip; compressive reaction from the rigid-support compatibility.
+  const axialState = {
+    P: reaction,
+    R_1: reaction,
+    R_2: reaction,
+    A_1: 0.6,
+    A_2: 1.2,
+    L_1: 12,
+    L_2: 12,
+    E_1: 29000,
+    E_2: 29000,
+    k_1: 1450,
+    k_2: 2900,
+    k_ser: 966.6666666666666,
+    delta_1_ser: -0.0078,
+    delta_2_ser: -0.0039,
+    delta_ser: -0.0117,
+    sigma_1: -18.85,
+    sigma_2: -9.425,
+    _u: {
+      P: "kip",
+      R_1: "kip",
+      R_2: "kip",
+      A_1: "in^2",
+      A_2: "in^2",
+      L_1: "in",
+      L_2: "in",
+      E_1: "ksi",
+      E_2: "ksi",
+      k_1: "kip/in",
+      k_2: "kip/in",
+      k_ser: "kip/in",
+      delta_1_ser: "in",
+      delta_2_ser: "in",
+      delta_ser: "in",
+      sigma_1: "ksi",
+      sigma_2: "ksi"
+    }
+  };
+
+  close(evaluateTopicRelation(axial, "eq_stress_ax_stiff1", axialState), 1450,
+    "segment 1 axial stiffness");
+  close(evaluateTopicRelation(axial, "eq_stress_ax_stiff2", axialState), 2900,
+    "segment 2 axial stiffness");
+  close(1 / axialState.k_ser, 1 / axialState.k_1 + 1 / axialState.k_2,
+    "series compliance identity");
+  close(evaluateTopicRelation(axial, "eq_stress_ax_ser1", axialState), -0.0078,
+    "segment 1 compressive shortening");
+  close(evaluateTopicRelation(axial, "eq_stress_ax_ser2", axialState), -0.0039,
+    "segment 2 compressive shortening");
+  close(evaluateTopicRelation(axial, "eq_stress_ax_ser_tot", axialState), -0.0117,
+    "total series shortening");
+  close(evaluateTopicRelation(axial, "eq_stress_ax_ser_stiff", axialState), -0.0117,
+    "equivalent series-stiffness shortening");
+  close(evaluateTopicRelation(axial, "eq_stress_ax_stress1", axialState), -18.85,
+    "segment 1 compressive stress");
+  close(evaluateTopicRelation(axial, "eq_stress_ax_stress2", axialState), -9.425,
+    "segment 2 compressive stress");
+
+  assert.ok(axialState.sigma_1 < 0 && axialState.sigma_2 < 0,
+    "both stepped-bar segments must remain in compression");
+  close(thermalState.delta_th + axialState.delta_ser, 0,
+    "free thermal expansion must be cancelled by the compressive compatibility reaction");
 });
