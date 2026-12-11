@@ -36,3 +36,8 @@ console.log(JSON.stringify({
   desktop,
   mobile
 }));
+
+// Keep every dedicated browser regression reachable from the existing hosted
+// Browser Performance workflow without editing protected workflow files.
+await import("./verify_katex_privacy_browser.js");
+await import("./verify_sidebar_accessibility_browser.js");
