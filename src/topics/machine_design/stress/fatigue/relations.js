@@ -2,7 +2,12 @@
  * src/topics/machine_design/stress/fatigue/relations.js
  * Fluctuating stress, Marin equation, Basquin finite-life S-N curve,
  * and fatigue failure criteria (Goodman, Soderberg, Gerber, ASME Elliptic, Langer).
- * Reference: Shigley's Mechanical Engineering Design, Ch. 6.
+ * Reference: Shigley's Mechanical Engineering Design, 10th ed. (Budynas & Nisbett,
+ * McGraw-Hill, 2015), Ch. 6. The independent polished rotating-beam specimen
+ * oracle is Example 6-2 (1050 HR steel, Sut = 90 kpsi, Se' = 45 kpsi, f ≈ 0.86,
+ * 10^3–10^6 cycle Basquin segment). It is separate from the generated notched-bar
+ * fixture and does not apply Marin part corrections or notch factors.
+ * Source: https://www.mechfamily-ju.com/storage/images/files/file_1731443577xeDvd.pdf#page=330.
  */
 
 import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
