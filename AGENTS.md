@@ -84,6 +84,22 @@ The canonical live candidate-status and target-branch merge-gate authority is [I
 - **Concurrency remains the default:** Keep disjoint implementation, review, test, and preparation work moving concurrently. Serialize only the overlapping write/resource or same-target mutation. A blocked candidate must not hold unrelated candidates.
 - **Required evidence:** Record the ownership declaration and collision-preflight result in the canonical task issue/PR. The eventual automated gate must test both cases: disjoint write sets are allowed concurrently; overlapping paths/resources are rejected before merge. A manual review alone is not a substitute once an automated checker exists.
 
+#### Machine-readable write-set declarations and preflight
+
+- Every implementation PR body must contain one `write-set` block:
+  ```text
+  <!-- write-set:start -->
+  {"paths":["src/module/file.js"],"resources":["topic:subject/leaf"],"depends_on":[]}
+  <!-- write-set:end -->
+  ```
+- `paths` must enumerate every changed repository path, including both old and new paths for a rename. The declaration may include additional planned paths, but may never omit an actual changed path.
+- `resources` names semantic/shared ownership beyond exact paths: topic leaves, shared topic modules, generated registries, test inventories, browser probes, central contracts, and public APIs. Use stable, specific keys; declare an empty array only when no additional shared resource is affected.
+- `depends_on` lists the PR numbers whose unmerged work this candidate technically requires. Stacked candidates target the parent branch; unrelated candidates target `main`.
+- The tested collision engine is `scripts/write_set_conflicts.js`; its regression coverage is in `test/run_hygiene_test.js`. It compares actual paths and renames, declared shared resources, target-branch changes since the merge base, and open PRs with the same target. It fails closed on missing/incomplete candidate declarations, unresolved mergeability, target overlap, and detected collisions.
+- All currently open PRs were backfilled with declarations. New PRs created on/after 2026-12-12 must declare write sets; missing peer declarations after that cutoff block integration.
+- **Enforcement status:** the engine is implemented and tested, but the required GitHub Actions pre-merge gate is not yet wired because editing `.github/workflows/` is separately approval-gated under I-10. Until that protected gate is authorized and enabled, manually run the same path/resource/target preflight and do not describe the engine as an automatic merge blocker. Known collisions remain blocked regardless of a green product test suite.
+
+
 ### Candidate throughput and integration boundary
 
 - **No artificial candidate cap:** Multiple independent PRs may undergo final review, dependency/base validation, exact-head verification, required review, and integration preparation at the same time. Do not designate a single active integration candidate or impose a fixed concurrency number.
