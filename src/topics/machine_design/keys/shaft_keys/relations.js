@@ -3,7 +3,12 @@
  *
  * Reference: R.S. Khurmi & J.K. Gupta, A Textbook of Machine Design,
  * §13.9 "Strength of a Sunk Key", p. 475. The model neglects fit stresses and
- * assumes uniform force distribution along the engaged key length.
+ * assumes uniform force distribution along the engaged key length with half-
+ * height bearing area. Independent published oracle: Shigley's Mechanical
+ * Engineering Design, 10th ed., Ch. 18, Case Study Part 8, "Key Design".
+ * The Shigley example is a square 3/8-in key in 1020 CD steel (S_y = 57 ksi),
+ * with T = 3240 lbf-in, d_s = 1.625 in, L_k = 0.75 in, and design factor 2.
+ * Source extract: https://www.mechfamily-ju.com/storage/images/files/file_1731443577xeDvd.pdf#page=963
  */
 import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
 

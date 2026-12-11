@@ -1,5 +1,10 @@
 /**
  * Independent shaft-key ground truth (illustrative steel sunk-key cases).
+ * The modeled load path assumes uniform tangential force over the engaged key
+ * length and the elementary half-height bearing area; it omits fit stress,
+ * nonuniform contact, rounded-end effective length, fatigue, and keyway effects.
+ * Shigley Case Study Part 8 is used only as an independent test oracle; it does
+ * not replace these generated SI/US fixtures.
  */
 import { SHAFT_KEYS_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "../../../../cas/units/index.js";

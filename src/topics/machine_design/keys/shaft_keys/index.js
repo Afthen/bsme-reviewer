@@ -11,7 +11,7 @@ export const shaftKeysTopic = Object.freeze({
   subject: "Machine Design",
   category: "Keys",
   categoryPath: Object.freeze(["Keys"]),
-  noun: "shaft-and-hub connection secured by a sunk key",
+  noun: "shaft-and-hub connection secured by a uniformly loaded sunk key",
   varsDb: SHAFT_KEYS_VARS_DB,
   equations: SHAFT_KEYS_RELATIONS,
   createSystem: createShaftKeysSystem
