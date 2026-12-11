@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { loadTopic } from "../src/topics/index.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { withSeededRandom } from "./matrix_helpers.js";
+import { buildProblemStatement } from "../src/core/problem_statement.js";
 
 function close(actual, expected, label) {
   const tolerance = Math.max(1e-10, Math.abs(expected) * 1e-8);
@@ -32,6 +33,7 @@ function verifyDryerGroundTruth(system) {
   const v1 = inUnit(system, "v_1", "m^3/kg");
   const ta1 = inUnit(system, "t_a1", "°C");
   const ta2 = inUnit(system, "t_a2", "°C");
+  const tEvap = inUnit(system, "t_evap", "°C");
   const cpa = inUnit(system, "c_pa", "kJ/kg-ΔK");
   const hfg = inUnit(system, "h_fg", "kJ/kg");
 
@@ -44,6 +46,9 @@ function verifyDryerGroundTruth(system) {
   close(mAir, mWater / (W2 - W1), "drying air mass flow");
   close(inUnit(system, "V_a", "m^3/s"), mAir * v1, "entering air volume flow");
   close(inUnit(system, "Q_h", "kW"), mAir * cpa * (ta2 - ta1), "air heater heat input");
+  close(tEvap, 38, "representative evaporation temperature");
+  close(hfg, 2400, "rounded latent heat at 38°C");
+  assert.ok(Math.abs(hfg - 2411) / 2411 <= 0.005, "latent heat must remain within 0.5% of the independent ASHRAE 38°C reference");
   close(inUnit(system, "Q_evap", "kW"), mWater * hfg, "evaporative heat load");
   close(
     inUnit(system, "eta_d", "%"),
@@ -75,18 +80,22 @@ test("industrial dryer preserves SI and US source cases while calculating all ba
   close(us.v_1, 13.9, "US source specific volume");
   close(si.t_a1, 28, "SI source ambient temperature");
   close(us.t_a1, 80, "US source ambient temperature");
+  close(si.t_evap, 38, "SI representative evaporation temperature");
+  close(us.t_evap, convertUnitValue(38, "°C", "°F"), "US representative evaporation temperature");
   oneOf(si.t_a2, [85, 95, 105], "SI source heated temperature");
   oneOf(us.t_a2, [185, 200, 220], "US source heated temperature");
   close(si.c_pa, 1.0062, "SI source air specific heat");
   close(us.c_pa, 0.24, "US source air specific heat");
   close(si.h_fg, 2400, "SI source latent heat");
-  close(us.h_fg, 1030, "US source latent heat");
+  close(us.h_fg, convertUnitValue(si.h_fg, "kJ/kg", "Btu/lb_m"), "US latent heat projected from canonical SI");
 
   assert.equal(si._u.m_f, "kg/s");
   assert.equal(us._u.m_f, "lb_m/min");
   assert.equal(si._u.V_a, "m^3/s");
   assert.equal(us._u.V_a, "cfm");
   assert.equal(si._u.t_a1, "°C");
+  assert.equal(si._u.t_evap, "°C");
+  assert.equal(us._u.t_evap, "°F");
   assert.equal(us._u.t_a1, "°F");
   assert.equal(si._u.c_pa, "kJ/kg-ΔK");
   assert.equal(us._u.c_pa, "Btu/(lb_m*Δ°F)");
@@ -95,5 +104,13 @@ test("industrial dryer preserves SI and US source cases while calculating all ba
 
   verifyDryerGroundTruth(si);
   verifyDryerGroundTruth(us);
+
+  const learnerStatement = buildProblemStatement(
+    ["t_a2", "t_evap", "h_fg"], ["Q_evap"], si, topic.varsDb, topic
+  );
+  assert.match(learnerStatement, /Heated Air Temperature/);
+  assert.match(learnerStatement, /Representative Moisture Evaporation Temperature/);
+  assert.match(learnerStatement, /Latent Heat at 38°C Representative Evaporation State/);
+
   assert.throws(() => topic.createSystem({ sys: "metric" }), RangeError);
 });

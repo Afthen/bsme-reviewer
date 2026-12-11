@@ -14,12 +14,16 @@ const US_UNITS = Object.freeze({
   M_w1: "%", M_w2: "%", X_1: "dimless", X_2: "dimless",
   m_a: "lb_m/min", W_1: "dimless", W_2: "dimless",
   v_1: "ft^3/lb_m", V_a: "cfm",
-  t_a1: "°F", t_a2: "°F", c_pa: "Btu/(lb_m*Δ°F)",
+  t_a1: "°F", t_a2: "°F", t_evap: "°F", c_pa: "Btu/(lb_m*Δ°F)",
   Q_h: "Btu/min", h_fg: "Btu/lb_m", Q_evap: "Btu/min", eta_d: "%"
 });
 
-export function createDryerSystem({ sys = "SI" , rng = Math.random} = {}) {
+export function createDryerSystem({ sys = "SI", rng = Math.random } = {}) {
   const isUS = sys === "US";
+  // Fixed representative evaporation state; h_fg is a rounded educational value
+  // (2400 kJ/kg) within 0.5% of the ASHRAE 38°C reference (2411 kJ/kg).
+  const t_evap = 38;
+  const h_fg = 2400;
 
   const M_w1 = [55, 60, 65][Math.floor(rng() * 3)];
   const M_w2 = [10, 12, 15][Math.floor(rng() * 3)];
@@ -45,15 +49,13 @@ export function createDryerSystem({ sys = "SI" , rng = Math.random} = {}) {
           "Btu/(lb_m*Δ°F)",
           "kJ/kg-ΔK"
         ),
-        h_fg: convertUnitValue(1030, "Btu/lb_m", "kJ/kg")
       }
     : {
         m_f: [1, 1.5, 2][Math.floor(rng() * 3)],
         v_1: 0.87,
         t_a1: 28,
         t_a2: [85, 95, 105][Math.floor(rng() * 3)],
-        c_pa: 1.0062,
-        h_fg: 2400
+        c_pa: 1.0062
       };
 
   const w1Frac = M_w1 / 100;
@@ -61,7 +63,7 @@ export function createDryerSystem({ sys = "SI" , rng = Math.random} = {}) {
   const X_1 = w1Frac / (1 - w1Frac);
   const X_2 = w2Frac / (1 - w2Frac);
 
-  const { m_f, v_1, t_a1, t_a2, c_pa, h_fg } = source;
+  const { m_f, v_1, t_a1, t_a2, c_pa } = source;
   const m_s = m_f * (1 - w1Frac);
   const m_p = m_s / (1 - w2Frac);
   const m_w = m_f - m_p;
@@ -74,7 +76,7 @@ export function createDryerSystem({ sys = "SI" , rng = Math.random} = {}) {
 
   const values = {
     m_f, m_p, m_s, m_w, M_w1, M_w2, X_1, X_2,
-    m_a, W_1, W_2, v_1, V_a, t_a1, t_a2, c_pa,
+    m_a, W_1, W_2, v_1, V_a, t_a1, t_a2, t_evap, c_pa,
     Q_h, h_fg, Q_evap, eta_d
   };
 

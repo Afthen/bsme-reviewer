@@ -23,9 +23,10 @@ export const DRYER_VARS_DB = Object.freeze({
   "V_a":    { name: "Entering Air Volume Flow", symbol: "V_a", dimension: DIMENSIONS.VOLUME_FLOW, unit: "m^3/s", aliases: ["Entering Air Volume Flow", "Dryer Blower Capacity", "Inlet Air Volume Rate"] },
   "t_a1":   { name: "Ambient Air Temperature", symbol: "t_{a1}", dimension: DIMENSIONS.TEMPERATURE, unit: "°C", aliases: ["Ambient Air Temperature", "Entering Heater Air Temp"] },
   "t_a2":   { name: "Heated Air Temperature", symbol: "t_{a2}", dimension: DIMENSIONS.TEMPERATURE, unit: "°C", aliases: ["Heated Air Temperature", "Entering Dryer Air Temp"] },
+  "t_evap": { name: "Representative Moisture Evaporation Temperature", symbol: "t_{evap}", dimension: DIMENSIONS.TEMPERATURE, unit: "°C", aliases: ["Evaporation Temperature", "Moisture Evaporation State"] },
   "c_pa":   HVAC_BASE_VARS.c_pa,
   "Q_h":    { name: "Air Heater Heat Input", symbol: "Q_h", dimension: DIMENSIONS.POWER, unit: "kW", aliases: ["Air Heater Heat Input", "Heat Supplied to Air", "Dryer Heating Load"] },
-  "h_fg":   { name: "Latent Heat of Vaporization", symbol: "h_{fg}", dimension: DIMENSIONS.SPECIFIC_ENERGY, unit: "kJ/kg", aliases: ["Latent Heat of Vaporization", "Enthalpy of Evaporation"] },
+  "h_fg":   { name: "Latent Heat at 38°C Representative Evaporation State", symbol: "h_{fg}", dimension: DIMENSIONS.SPECIFIC_ENERGY, unit: "kJ/kg", aliases: ["Latent Heat of Vaporization at 38°C", "Enthalpy of Evaporation"] },
   "Q_evap": { name: "Evaporative Heat Load", symbol: "Q_{evap}", dimension: DIMENSIONS.POWER, unit: "kW", aliases: ["Evaporative Heat Load", "Heat Used for Evaporation", "Latent Drying Load"] },
   "eta_d":  { name: "Dryer Thermal Efficiency", symbol: "\\eta_d", dimension: DIMENSIONS.PERCENTAGE, unit: "%", aliases: ["Dryer Thermal Efficiency", "Drying Efficiency"] }
 });
