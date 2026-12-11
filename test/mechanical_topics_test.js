@@ -1522,3 +1522,104 @@ test("Subramanian Example 3.37 validates bonded copper/aluminum parallel-bar the
   close(1.3818438086480778 * 1000 / A_al,
     6.872727272727273, "aluminum compressive stress magnitude");
 });
+
+
+test("thermal-restraint and rectangular-beam source states are invariant across SI and US frames", async () => {
+  const thermal = await loadTopic("stress_thermal_stress");
+  const beam = await loadTopic("stress_beam_bending_shear");
+
+  // Same Subramanian Example 3.31 physical state, expressed in SI and US.
+  const thermalSI = {
+    alpha_1: 12, dT: 23, L: 1.5, delta_th: 0.414,
+    delta_gap: 0.1, delta_res: 0.314,
+    E: 200, eps_res: 0.00020933333333333333,
+    sigma_part: 41.86666666666667,
+    _u: {
+      alpha_1: "um/(m*Δ°C)", dT: "Δ°C", L: "m",
+      delta_th: "mm", delta_gap: "mm", delta_res: "mm",
+      E: "GPa", eps_res: "dimless", sigma_part: "MPa"
+    }
+  };
+  const thermalUS = {
+    alpha_1: convertUnitValue(12, "um/(m*Δ°C)", "uin/(in*Δ°F)"),
+    dT: convertUnitValue(23, "Δ°C", "Δ°F"),
+    L: convertUnitValue(1.5, "m", "in"),
+    delta_th: convertUnitValue(0.414, "mm", "in"),
+    delta_gap: convertUnitValue(0.1, "mm", "in"),
+    delta_res: convertUnitValue(0.314, "mm", "in"),
+    E: convertUnitValue(200, "GPa", "ksi"),
+    eps_res: 0.00020933333333333333,
+    sigma_part: convertUnitValue(41.86666666666667, "MPa", "ksi"),
+    _u: {
+      alpha_1: "uin/(in*Δ°F)", dT: "Δ°F", L: "in",
+      delta_th: "in", delta_gap: "in", delta_res: "in",
+      E: "ksi", eps_res: "dimless", sigma_part: "ksi"
+    }
+  };
+  const thermalSIExpansion = evaluateTopicRelation(thermal, "eq_stress_th_exp_direct", thermalSI);
+  const thermalUSExpansion = evaluateTopicRelation(thermal, "eq_stress_th_exp_direct", thermalUS);
+  close(convertUnitValue(thermalUSExpansion, "in", "mm"),
+    thermalSIExpansion, "SI/US free thermal expansion equivalence");
+  const thermalSIDisplacement = evaluateTopicRelation(thermal, "eq_stress_th_gap_disp", thermalSI);
+  const thermalUSDisplacement = evaluateTopicRelation(thermal, "eq_stress_th_gap_disp", thermalUS);
+  close(convertUnitValue(thermalUSDisplacement, "in", "mm"),
+    thermalSIDisplacement, "SI/US restrained-displacement equivalence");
+  const thermalSIStress = evaluateTopicRelation(thermal, "eq_stress_th_gap_stress", thermalSI);
+  const thermalUSStress = evaluateTopicRelation(thermal, "eq_stress_th_gap_stress", thermalUS);
+  close(convertUnitValue(thermalUSStress, "ksi", "MPa"),
+    thermalSIStress, "SI/US partially restrained stress equivalence");
+
+  // Same NCEES/Hibbeler rectangular center-load beam fixture in SI and US.
+  const beamSI = {
+    F: 1, V: 0.5, L: 2, M: 0.5,
+    b: 50, h: 100, A: 5000, c: 50,
+    I: 4166666.666666667, Z: 83333.33333333333,
+    sigma_b: 6, Q_max: 62500, tau_avg: 0.1, tau_max: 0.15, q_flow: 7.5,
+    _u: {
+      F: "kN", V: "kN", L: "m", M: "kN-m",
+      b: "mm", h: "mm", A: "mm^2", c: "mm",
+      I: "mm^4", Z: "mm^3", sigma_b: "MPa",
+      Q_max: "mm^3", tau_avg: "MPa", tau_max: "MPa",
+      q_flow: "N/mm"
+    }
+  };
+  const beamUS = {
+    F: convertUnitValue(beamSI.F, "kN", "kip"),
+    V: convertUnitValue(beamSI.V, "kN", "kip"),
+    L: convertUnitValue(beamSI.L, "m", "in"),
+    M: convertUnitValue(beamSI.M, "kN-m", "lb_f-in"),
+    b: convertUnitValue(beamSI.b, "mm", "in"),
+    h: convertUnitValue(beamSI.h, "mm", "in"),
+    A: convertUnitValue(beamSI.A, "mm^2", "in^2"),
+    c: convertUnitValue(beamSI.c, "mm", "in"),
+    I: convertUnitValue(beamSI.I, "mm^4", "in^4"),
+    Z: convertUnitValue(beamSI.Z, "mm^3", "in^3"),
+    sigma_b: convertUnitValue(beamSI.sigma_b, "MPa", "ksi"),
+    Q_max: convertUnitValue(beamSI.Q_max, "mm^3", "in^3"),
+    tau_avg: convertUnitValue(beamSI.tau_avg, "MPa", "ksi"),
+    tau_max: convertUnitValue(beamSI.tau_max, "MPa", "ksi"),
+    q_flow: convertUnitValue(beamSI.q_flow, "N/mm", "lb_f/in"),
+    _u: {
+      F: "kip", V: "kip", L: "in", M: "lb_f-in",
+      b: "in", h: "in", A: "in^2", c: "in",
+      I: "in^4", Z: "in^3", sigma_b: "ksi",
+      Q_max: "in^3", tau_avg: "ksi", tau_max: "ksi",
+      q_flow: "lb_f/in"
+    }
+  };
+  const beamComparisons = [
+    ["eq_stress_beam_mid_shear", "V", "kip", "kN"],
+    ["eq_stress_beam_mid_moment", "M", "lb_f-in", "kN-m"],
+    ["eq_stress_beam_rect_inertia", "I", "in^4", "mm^4"],
+    ["eq_base_flexure_stress", "sigma_b", "ksi", "MPa"],
+    ["eq_stress_beam_rect_q", "Q_max", "in^3", "mm^3"],
+    ["eq_stress_beam_tau_rect_max", "tau_max", "ksi", "MPa"],
+    ["eq_stress_beam_shear_flow", "q_flow", "lb_f/in", "N/mm"]
+  ];
+  for (const [relation, key, usUnit, siUnit] of beamComparisons) {
+    const siValue = evaluateTopicRelation(beam, relation, beamSI);
+    const usValue = evaluateTopicRelation(beam, relation, beamUS);
+    close(convertUnitValue(usValue, usUnit, siUnit), siValue,
+      "SI/US equivalence for " + relation, 1e-7);
+  }
+});
