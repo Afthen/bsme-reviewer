@@ -1006,20 +1006,40 @@ describe("Regression Invariants (Distractors & Constant Unit Coupling)", () => {
     const topic = ALL_TOPICS.find(t => t.id === "hvac_cooling_tower");
     assert.ok(topic, "cooling tower topic must exist");
     const S = {
-      m_evap: 78.7879, m_bd: 2363.64, COC: 3,
-      _u: { m_evap: "lb_m/min", m_bd: "lb_m/h", COC: "dimless" }
+      m_evap: 78.7879, m_bd: 2363.64, m_drift: 0, COC: 3,
+      _u: { m_evap: "lb_m/min", m_bd: "lb_m/h", m_drift: "lb_m/min", COC: "dimless" }
     };
     const step = {
       targetVar: "COC",
-      baseFormula: "COC = 1 + m_evap / m_bd",
-      rhsExpr: "1 + m_evap / m_bd",
-      canonicalTex: "\\text{COC} = 1 + \\frac{\\dot{m}_{evap}}{\\dot{m}_{bd}}",
+      baseFormula: "COC = 1 + m_evap / (m_bd + m_drift)",
+      rhsExpr: "1 + m_evap / (m_bd + m_drift)",
+      canonicalTex: "\\text{COC} = 1 + \\frac{\\dot{m}_{evap}}{\\dot{m}_{bd}+\\dot{m}_{drift}}",
       expectedVal: 3
     };
     const deriv = buildAlignedDerivation(step, S, [step], topic.varsDb, []);
     validateDerivationLatex(deriv);
     assert.ok(!deriv.includes("\\cfrac{\\cancel{\\text{min}}}{60"), `min/h factor must multiply by 60, not divide: ${deriv}`);
     assertDerivationMatchesAnswer(deriv, 3, "coc_rate_mismatch");
+  });
+
+  test("Cooling tower drift percentage converts to a mass-loss fraction exactly once", () => {
+    const topic = ALL_TOPICS.find(item => item.id === "hvac_cooling_tower");
+    const system = {
+      f_drift: 0.2,
+      m_w: 100,
+      m_drift: 0.2,
+      _u: { f_drift: "%", m_w: "kg/s", m_drift: "kg/s" }
+    };
+    const step = {
+      targetVar: "m_drift",
+      baseFormula: "m_drift = f_drift * m_w",
+      rhsExpr: "f_drift * m_w",
+      canonicalTex: "\\dot{m}_{drift} = f_{drift} \\dot{m}_w",
+      expectedVal: 0.2
+    };
+    const derivation = buildAlignedDerivation(step, system, [step], topic.varsDb, topic.solverRelations);
+    validateDerivationLatex(derivation);
+    assertDerivationMatchesAnswer(derivation, 0.2, "cooling_tower_drift_percent_to_fraction", topic.varsDb, "kg/s");
   });
 
   test("Regression: empirical °C-contract target boxed in °R shows the offset/scale conversion row", () => {
