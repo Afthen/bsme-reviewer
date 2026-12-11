@@ -985,3 +985,78 @@ test("Beer & Johnston Problem 2.53 preserves dissimilar-material series-bar ther
   close(steelNet + aluminumNet, 0,
     "fixed-support total displacement compatibility");
 });
+
+
+test("Shigley shoulder-fillet chart readouts remain separate from notch-sensitivity factors", async () => {
+  const topic = await loadTopic("stress_concentration");
+
+  // Shigley Mechanical Engineering Design, 10th ed., shaft fatigue example,
+  // printed pp. 368-369: D/d=1.50, r/d=0.10, Kt=1.68 (bending),
+  // Kts=1.42 (torsion), q=0.85, qs=0.88. The chart readouts and separate
+  // notch-sensitivity data are documented in #410 comments 7577566644
+  // and 7577577578. The topic relations calculate Kf/Kfs; they do not
+  // perform the chart lookup or validate interpolation.
+  const exampleA = {
+    D_maj: 1.65,
+    d_min: 1.1,
+    r_fil: 0.11,
+    ratio_Dd: 1.5,
+    ratio_rd: 0.1,
+    K_t: 1.68,
+    K_ts: 1.42,
+    q: 0.85,
+    q_s: 0.88,
+    K_f: 1.578,
+    K_fs: 1.3696,
+    _u: {
+      D_maj: "in", d_min: "in", r_fil: "in",
+      ratio_Dd: "dimless", ratio_rd: "dimless",
+      K_t: "dimless", K_ts: "dimless", q: "dimless",
+      q_s: "dimless", K_f: "dimless", K_fs: "dimless"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_sc_dd_ratio", exampleA),
+    1.5, "Shigley example A shoulder diameter ratio");
+  close(evaluateTopicRelation(topic, "eq_stress_sc_rd_ratio", exampleA),
+    0.1, "Shigley example A fillet ratio");
+  close(evaluateTopicRelation(topic, "eq_stress_sc_kf", exampleA),
+    1.578, "example A fatigue normal concentration factor");
+  close(evaluateTopicRelation(topic, "eq_stress_sc_kfs", exampleA),
+    1.3696, "example A fatigue shear concentration factor");
+  assert.equal(Math.round(exampleA.K_f * 100) / 100, 1.58);
+  assert.equal(Math.round(exampleA.K_fs * 100) / 100, 1.37);
+
+  // Shigley 10th ed., shaft case study, printed p. 368: D/d=2.0/1.625,
+  // r/d=0.16/1.625, Kt=1.60, Kts=1.35, q=0.82, qs=0.85.
+  // This is a rounded/interpolated geometry ratio, not an exact chart
+  // curve label. Do not imply the equations interpolate the source charts.
+  const exampleB = {
+    D_maj: 2.0,
+    d_min: 1.625,
+    r_fil: 0.16,
+    ratio_Dd: 2 / 1.625,
+    ratio_rd: 0.16 / 1.625,
+    K_t: 1.60,
+    K_ts: 1.35,
+    q: 0.82,
+    q_s: 0.85,
+    K_f: 1.492,
+    K_fs: 1.2975,
+    _u: {
+      D_maj: "in", d_min: "in", r_fil: "in",
+      ratio_Dd: "dimless", ratio_rd: "dimless",
+      K_t: "dimless", K_ts: "dimless", q: "dimless",
+      q_s: "dimless", K_f: "dimless", K_fs: "dimless"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_sc_dd_ratio", exampleB),
+    2 / 1.625, "Shigley example B shoulder diameter ratio");
+  close(evaluateTopicRelation(topic, "eq_stress_sc_rd_ratio", exampleB),
+    0.16 / 1.625, "Shigley example B fillet ratio");
+  close(evaluateTopicRelation(topic, "eq_stress_sc_kf", exampleB),
+    1.492, "example B fatigue normal concentration factor");
+  close(evaluateTopicRelation(topic, "eq_stress_sc_kfs", exampleB),
+    1.2975, "example B fatigue shear concentration factor");
+  assert.equal(Math.round(exampleB.K_f * 100) / 100, 1.49);
+  assert.equal(Math.round(exampleB.K_fs * 100) / 100, 1.30);
+});
