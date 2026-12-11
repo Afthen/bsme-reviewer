@@ -208,6 +208,8 @@ test("equation identification keeps readable math source when KaTeX is unavailab
     .children.find(node => node.dataset.equationId === "eq-x");
   const renderedFormula = equationCard.children.find(node => node.className === "equation-selection-formula");
   assert.equal(renderedFormula.dataset.mathFallback, "true");
+  assert.equal(renderedFormula.classList.contains("equation-selection-math-fallback"), true,
+    "offline source notation must carry the explicit fallback class");
   assert.equal(renderedFormula.textContent, "$x = a + b$");
 });
 

@@ -46,16 +46,11 @@ Study must have no timer control, countdown DOM, per-question timeout state, or 
 The planner and command-dispatch unit tests complement these journeys but do not replace them. Browser checks must assert the rendered question, visible progress, timer ownership, and persisted state; a passing pure planner test is not evidence that the production launcher or engine adapters work.
 
 
-## GitHub Codespaces
+## Hosted verification (no Codespaces required)
 
-The repository-owned `.devcontainer/devcontainer.json` prepares a Codespace for the same browser harness used by CI. Create a Codespace from the branch or PR to use this environment. Its post-create script:
+The canonical GitHub Actions workflow installs the pinned Playwright/Chromium toolchain and runs the browser harness on the exact PR head. The harness dispatcher also runs the dedicated KaTeX privacy/offline-fallback and sidebar keyboard/focus probes, so both regressions are part of the existing hosted browser gate without editing protected workflow files.
 
-1. Reads the exact Node version from `.nvmrc`, installs it through the image's `nvm`, and verifies the active runtime.
-2. Runs `npm ci`.
-3. Reads `PLAYWRIGHT_VERSION` from the canonical browser workflow rather than maintaining a second Playwright version pin.
-4. Installs that Playwright package without changing `package.json` or `package-lock.json`, installs Chromium system dependencies and the matching browser, generates registries, and verifies the shared browser harness.
-
-The first creation downloads Node/browser packages and Chromium system dependencies; allow the post-create command to finish before running tests. If setup fails, preserve the complete terminal output and the exact Codespace image/runtime details. Do not bypass a failed version or dependency check.
+No Codespaces creation, terminal handoff, or owner-run Codespaces command is required for repository verification. Use the hosted workflow artifacts for screenshots, traces, and diagnostics. CI viewport emulation remains distinct from validation on a physical mobile device.
 
 ### Verification commands
 
@@ -80,4 +75,4 @@ npm test
 npm run audit
 ```
 
-The browser harness writes failure screenshots, traces, and diagnostics under `browser-artifacts/`; the spatial visual verifier writes rendered evidence under `artifacts/`. Keep these outputs attached to the corresponding audit finding or PR when they are material evidence. Codespaces viewport emulation remains distinct from validation on a physical mobile device.
+The browser harness writes failure screenshots, traces, and diagnostics under `browser-artifacts/`; the spatial visual verifier writes rendered evidence under `artifacts/`. Keep these outputs attached to the corresponding audit finding or PR when they are material evidence. CI viewport emulation remains distinct from validation on a physical mobile device.
