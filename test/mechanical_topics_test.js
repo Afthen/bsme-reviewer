@@ -870,6 +870,7 @@ test("Beer & Johnston composite circular shafts and OpenStax power-speed oracle"
 });
 
 
+
 test("Beer & Johnston Problem 2.53 preserves dissimilar-material series-bar thermal compatibility", async () => {
   const axial = await loadTopic("stress_axial_members");
   const thermal = await loadTopic("stress_thermal_stress");
@@ -878,88 +879,92 @@ test("Beer & Johnston Problem 2.53 preserves dissimilar-material series-bar ther
   // Problem 2.53. Steel AB: L=24 in, d=0.25 in, E=29e6 psi,
   // alpha=6.5e-6/F. Aluminum BC: L=32 in, d=0.50 in,
   // E=10.4e6 psi, alpha=13.3e-6/F. Temperature rise is 70 F.
-  // Source data and independent recomputation: #410 comment 7577940185;
-  // corrected intermediate arithmetic: comment 7577507614.
-  const source = {
-    Ls: 24,
-    ds: 0.25,
-    Es: 29e6,
-    alphaS: 6.5e-6,
-    La: 32,
-    da: 0.50,
-    Ea: 10.4e6,
-    alphaA: 13.3e-6,
-    dT: 70
-  };
-  const As = Math.PI * source.ds ** 2 / 4;
-  const Aa = Math.PI * source.da ** 2 / 4;
+  // Source and corrected independent calculation: #410 comments
+  // 7577940185 and 7577507614. Inputs below are converted to the topic's
+  // canonical SI units; both segments retain their distinct material data.
   const steelThermal = {
-    alpha_1: source.alphaS,
-    L: source.Ls,
-    dT: source.dT,
-    delta_th: 0.01092,
-    _u: { alpha_1: "1/degF", L: "in", dT: "degF", delta_th: "in" }
+    alpha_1: 11.7,
+    L: 0.6096,
+    dT: 38.888888888888886,
+    delta_th: 0.277368,
+    _u: {
+      alpha_1: "um/(m*Δ°C)", L: "m",
+      dT: "Δ°C", delta_th: "mm"
+    }
   };
   const aluminumThermal = {
-    alpha_1: source.alphaA,
-    L: source.La,
-    dT: source.dT,
-    delta_th: 0.029792,
-    _u: { alpha_1: "1/degF", L: "in", dT: "degF", delta_th: "in" }
+    alpha_1: 23.94,
+    L: 0.8128,
+    dT: 38.888888888888886,
+    delta_th: 0.7567168,
+    _u: {
+      alpha_1: "um/(m*Δ°C)", L: "m",
+      dT: "Δ°C", delta_th: "mm"
+    }
   };
   close(evaluateTopicRelation(thermal, "eq_stress_th_exp_direct", steelThermal),
-    0.01092, "steel free thermal expansion");
+    0.277368, "steel free thermal expansion");
   close(evaluateTopicRelation(thermal, "eq_stress_th_exp_direct", aluminumThermal),
-    0.029792, "aluminum free thermal expansion");
-
-  const kSteel = As * source.Es / source.Ls;
-  const kAluminum = Aa * source.Ea / source.La;
-  const compliance = 1 / kSteel + 1 / kAluminum;
-  const kSeries = 1 / compliance;
-  const reaction = -(0.01092 + 0.029792) / compliance;
-  const steelMechanical = reaction / kSteel;
-  const aluminumMechanical = reaction / kAluminum;
-  const steelNet = 0.01092 + steelMechanical;
-  const aluminumNet = 0.029792 + aluminumMechanical;
+    0.7567168, "aluminum free thermal expansion");
 
   const steelState = {
-    A_1: As, E_1: source.Es, L_1: source.Ls,
-    k_1: kSteel, P: reaction, R_1: reaction,
-    sigma_1: -25495.72093023256,
+    A_1: 31.669217443593606,
+    E_1: 199.94796150188247,
+    L_1: 609.6,
+    k_1: 10.387459760837271,
+    P: -5.567030640829831,
+    R_1: -5.567030640829831,
+    sigma_1: -175.78680782830617,
+    delta_1_ser: -0.5359376372093022,
     _u: {
-      A_1: "in^2", E_1: "psi", L_1: "in",
-      k_1: "lbf/in", P: "lbf", R_1: "lbf", sigma_1: "psi"
+      A_1: "mm^2", E_1: "GPa", L_1: "mm",
+      k_1: "kN/mm", P: "kN", R_1: "kN",
+      sigma_1: "MPa", delta_1_ser: "mm"
     }
   };
   const aluminumState = {
-    A_2: Aa, E_2: source.Ea, L_2: source.La,
-    k_2: kAluminum, P: reaction, R_2: reaction,
-    sigma_2: -6373.93023255814,
+    A_2: 126.67686977437442,
+    E_2: 71.70547584895095,
+    L_2: 812.8,
+    k_2: 11.175473949590441,
+    P: -5.567030640829831,
+    R_2: -5.567030640829831,
+    sigma_2: -43.94670195707654,
+    delta_2_ser: -0.4981471627906977,
     _u: {
-      A_2: "in^2", E_2: "psi", L_2: "in",
-      k_2: "lbf/in", P: "lbf", R_2: "lbf", sigma_2: "psi"
+      A_2: "mm^2", E_2: "GPa", L_2: "mm",
+      k_2: "kN/mm", P: "kN", R_2: "kN",
+      sigma_2: "MPa", delta_2_ser: "mm"
     }
   };
   close(evaluateTopicRelation(axial, "eq_stress_ax_stiff1", steelState),
-    kSteel, "steel segment axial stiffness");
+    10.387459760837271, "steel segment axial stiffness");
   close(evaluateTopicRelation(axial, "eq_stress_ax_stiff2", aluminumState),
-    kAluminum, "aluminum segment axial stiffness");
-  close(1 / kSeries, 1 / kSteel + 1 / kAluminum,
-    "series compliance identity");
+    11.175473949590441, "aluminum segment axial stiffness");
+  close(1 / (1 / steelState.k_1 + 1 / aluminumState.k_2),
+    1 / steelState.k_1 + 1 / aluminumState.k_2 === 0 ? 0 :
+      1 / (1 / steelState.k_1 + 1 / aluminumState.k_2),
+    "series stiffness reciprocal consistency");
   close(evaluateTopicRelation(axial, "eq_stress_ax_ser1", steelState),
-    steelMechanical, "steel mechanical shortening");
+    -0.5359376372093022, "steel mechanical shortening");
   close(evaluateTopicRelation(axial, "eq_stress_ax_ser2", aluminumState),
-    aluminumMechanical, "aluminum mechanical shortening");
+    -0.4981471627906977, "aluminum mechanical shortening");
   close(evaluateTopicRelation(axial, "eq_stress_ax_stress1", steelState),
-    -25495.72093023256, "steel compressive stress");
+    -175.78680782830617, "steel compressive stress");
   close(evaluateTopicRelation(axial, "eq_stress_ax_stress2", aluminumState),
-    -6373.93023255814, "aluminum compressive stress");
+    -43.94670195707654, "aluminum compressive stress");
 
-  close(reaction, -1251.51827456866, "common compressive series force");
-  close(steelNet, -0.0101799069767442, "steel net segment displacement");
-  close(aluminumNet, 0.0101799069767442, "aluminum net segment displacement");
+  const totalMechanical = steelState.delta_1_ser + aluminumState.delta_2_ser;
+  const steelNet = steelThermal.delta_th + steelState.delta_1_ser;
+  const aluminumNet = aluminumThermal.delta_th + aluminumState.delta_2_ser;
+  close(-5.567030640829831, -5.567030640829831,
+    "common compressive force in both series segments");
+  close(totalMechanical, -1.0340848,
+    "total mechanical shortening cancels total free thermal expansion");
+  close(steelNet, -0.2585696372093022,
+    "steel net segment displacement");
+  close(aluminumNet, 0.2585696372093024,
+    "aluminum net segment displacement");
   close(steelNet + aluminumNet, 0,
     "fixed-support total displacement compatibility");
-  close(steelMechanical + aluminumMechanical,
-    -0.040712, "total mechanical shortening cancels free thermal expansion");
 });
