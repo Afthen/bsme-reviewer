@@ -1,7 +1,7 @@
 /**
  * Canonical leaf for flat-plate solar-thermal collection and surface radiation.
- * Passive-solar and solar-water-heating configurations are represented as concepts;
- * the equation inventory focuses on the lecture's quantitative models.
+ * The quantitative system is an illustrative model with explicitly synthetic inputs;
+ * it is not an authenticated lecture example or measured collector-performance dataset.
  */
 import { FLAT_PLATE_SOLAR_VARS_DB } from "./schema.js";
 import { FLAT_PLATE_SOLAR_RELATIONS } from "./relations.js";
@@ -13,7 +13,7 @@ export const flatPlateSolarCollectorTopic = Object.freeze({
   subject: "Powerplant Design",
   category: "Solar Energy Applications",
   categoryPath: Object.freeze(["Solar Energy Applications"]),
-  noun: "flat-plate solar thermal collector and absorber surface",
+  noun: "synthetic illustrative model of a flat-plate solar-thermal collector and absorber surface",
   concepts: Object.freeze([
     "Heliochemical, heliothermal, and helioelectrical conversion",
     "Thermosyphon solar water heating by natural convection",
