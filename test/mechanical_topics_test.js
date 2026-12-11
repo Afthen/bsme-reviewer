@@ -1893,6 +1893,16 @@ test("NCEES/Hibbeler T-section shear-flow fixture preserves web-width and neutra
   close(shearStressSI, 7.456994195101235, "T-section web shear stress at neutral axis");
   close(shearStressFromFlowSI, shearStressSI, "q/b and VQ/(Ib) must agree at the same web location");
 
+  // Gross-area average shear is not the local web stress at the neutral axis.
+  const averageShearSI = evaluateTopicRelation(beam, "eq_stress_beam_tau_avg", {
+    V: 5, A: flangeArea + webArea,
+    _u: { V: "kN", A: "mm^2", tau_avg: "MPa" }
+  });
+  close(averageShearSI, 1.7857142857142858, "T-section gross-area average shear");
+  if (Math.abs(averageShearSI - shearStressSI) < 1) {
+    throw new Error("T-section local web shear must not be replaced by gross-area average shear");
+  }
+
   // Express the same physical T-section and shear force in US units.
   const stateUS = {
     V: convertUnitValue(5, "kN", "kip"),
