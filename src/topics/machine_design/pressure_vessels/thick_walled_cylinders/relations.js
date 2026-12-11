@@ -1,7 +1,11 @@
 /**
  * src/topics/machine_design/pressure_vessels/thick_walled_cylinders/relations.js
  * Canonical Lamé equations for thick cylinders under internal pressure (p_o = 0).
- * Reference: Shigley's Mechanical Engineering Design Sec. 3.16.
+ * Reference: Shigley's Mechanical Engineering Design, 10th ed., §3-16,
+ * Eqs. (3-49)–(3-51), textbook p. 151 in the linked extract.
+ * sigma_r_i is represented as a positive compressive magnitude (the signed
+ * radial stress is -p_i); tau_max_i therefore uses (sigma_t_i + sigma_r_i)/2.
+ * Extract: https://jinliuchao.github.io/files/Course_Materials/Undergraduate_Course/MEMS1028/Mechanical_Engineering_Design_10th_Edition.pdf#page=151
  */
 
 import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
