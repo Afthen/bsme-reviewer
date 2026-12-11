@@ -1101,6 +1101,47 @@ test("Shigley generic titanium-alloy elastic constants satisfy the isotropic E-G
     "computed E must agree with the rounded generic titanium-alloy table value");
 });
 
+test("MAPTIS annealed Ti-6Al-4V sheet data expose an isotropic-elastic applicability mismatch", async () => {
+  const topic = await loadTopic("stress_material_properties");
+
+  // NASA/MSFC EUSO trade-study memorandum, MAPTIS record 30554:
+  // Ti-6Al-4V annealed sheet, AMS 6945, A-basis, 0.02–0.025 in.
+  // Same-record elastic data: E=110.0 GPa, G=42.7 GPa, nu=0.31.
+  // Source and applicability analysis: #410 comment 7607334970.
+  // This is a negative applicability fixture, not an exact isotropic oracle:
+  // preserve the source tuple and expose the isotropic relation's residual.
+  const sourceSI = {
+    E: 110.0,
+    G: 42.7,
+    nu: 0.31,
+    _u: { E: "GPa", G: "GPa", nu: "dimless" }
+  };
+  const predictedSI = evaluateTopicRelation(
+    topic, "eq_base_elastic_e_g_nu", sourceSI
+  );
+  close(predictedSI, 111.874,
+    "isotropic E prediction from same-record MAPTIS G and Poisson ratio");
+  const residualSI = (predictedSI - sourceSI.E) / sourceSI.E;
+  assert.ok(residualSI > 0.017 && residualSI < 0.018,
+    "source E must remain distinct from the isotropic prediction by about 1.70%");
+
+  const sourceUS = {
+    E: convertUnitValue(sourceSI.E, "GPa", "ksi"),
+    G: convertUnitValue(sourceSI.G, "GPa", "ksi"),
+    nu: sourceSI.nu,
+    _u: { E: "ksi", G: "ksi", nu: "dimless" }
+  };
+  const predictedUS = evaluateTopicRelation(
+    topic, "eq_base_elastic_e_g_nu", sourceUS
+  );
+  close(convertUnitValue(predictedUS, "ksi", "GPa"), predictedSI,
+    "same MAPTIS isotropic prediction in SI and US");
+  const sourceEUS = convertUnitValue(sourceUS.E, "ksi", "GPa");
+  close(sourceEUS, sourceSI.E, "same MAPTIS source E in SI and US");
+  close((predictedUS - sourceUS.E) / sourceUS.E, residualSI,
+    "same MAPTIS isotropic-identity residual in SI and US");
+});
+
 
 test("Shigley Problem 2-6/2-7 tensile-test data validate engineering and fracture-property relations", async () => {
   const topic = await loadTopic("stress_material_properties");
