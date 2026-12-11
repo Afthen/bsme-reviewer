@@ -81,7 +81,7 @@ Unit-conversion practice has its own ledger keyed by physical dimension and quan
 
 Learners can also flag a specific non-canonical conversion factor from a displayed derivation. A flag is scoped to its equation, target, target unit, system mode, and full unit frame. Flagging does not create a wrong answer, attempt, or mastery event. Explicit unflags are retained as mergeable tombstones. Flags are carried by the portable mastery payload independently of formula and unit-conversion mastery.
 
-The portable mastery payload is version 7. Version-5 and version-6 payloads remain importable: version 5 has no unit-conversion ledger, version 6 adds that ledger, and both older versions import with an empty factor-flag set.
+The portable mastery payload is version 7. Version-4 through version-7 payloads remain importable: version 5 has no unit-conversion ledger, version 6 adds that ledger, and versions before 7 import with an empty factor-flag set. The payload is a progress-transfer format, not a full application backup; see [Local Data and Privacy](local-data-and-privacy.md) for its complete include/exclude inventory and compatibility boundary.
 
 Keep MCQ question-bank mastery separate from formula mastery and unit-conversion mastery. The Study session summary must not average these unlike domains. See [Multiple-Choice Review](multiple-choice.md).
 
