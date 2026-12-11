@@ -676,8 +676,12 @@ test("NCEES/Hibbeler simply supported rectangular beam fixture matches bending a
     "rectangular second moment of area");
   close(evaluateTopicRelation(topic, "eq_stress_beam_rect_z", state), 83333.33333333333,
     "rectangular section modulus");
+  close(evaluateTopicRelation(topic, "eq_base_section_modulus", state), 83333.33333333333,
+    "rectangular section modulus from I/c");
   close(evaluateTopicRelation(topic, "eq_base_flexure_stress", state), 6,
-    "extreme-fiber bending stress");
+    "extreme-fiber bending stress from Mc/I");
+  close(evaluateTopicRelation(topic, "eq_base_flexure_z", state), 6,
+    "extreme-fiber bending stress from M/Z");
   close(evaluateTopicRelation(topic, "eq_stress_beam_rect_q", state), 62500,
     "first moment of area at the neutral axis");
   close(evaluateTopicRelation(topic, "eq_stress_beam_tau_avg", state), 0.1,
@@ -693,4 +697,29 @@ test("NCEES/Hibbeler simply supported rectangular beam fixture matches bending a
 
   assert.ok(state.tau_max > state.tau_avg,
     "rectangular maximum shear must not be confused with average V/A");
+
+  // Beer & Johnston 6th ed., §12.5, Example 12-5: composite cover plate,
+  // wide-flange, and channel section. The source inputs and provenance are
+  // recorded in issue #410 comment 7577502347.
+  const components = [
+    { area: 3.0, centroidalI: 0.063, offset: 11.28, expected: 381.7782 },
+    { area: 20.8, centroidalI: 1170.0, offset: 1.80, expected: 1237.392 },
+    { area: 8.82, centroidalI: 3.94, offset: 8.084, expected: 580.33631392 }
+  ];
+  const componentInertias = components.map((part, index) => evaluateTopicRelation(
+    topic,
+    "eq_stress_beam_parallel_axis",
+    {
+      A: part.area,
+      I: part.centroidalI,
+      d_y: part.offset,
+      I_off: part.expected,
+      _u: { A: "in^2", I: "in^4", d_y: "in", I_off: "in^4" }
+    }
+  ));
+  components.forEach((part, index) => close(componentInertias[index], part.expected,
+    "parallel-axis contribution " + (index + 1)));
+  close(componentInertias.reduce((sum, value) => sum + value, 0), 2200,
+    "composite centroidal inertia rounded to the source's 2200 in^4", 5e-4);
+
 });
