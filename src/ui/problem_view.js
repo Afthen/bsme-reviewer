@@ -555,10 +555,16 @@ function refreshStepDerivations(activeProblem, relations, equations = relations)
         derivation: visibleEquationDerivation,
         equations,
         relations,
-        system: activeProblem.system,
-        varsDb: activeProblem.varsDb
+        // The composer needs only the active unit-system selector. Learner
+        // knowledge is supplied separately and never inferred from ground truth.
+        system: { sys: activeProblem.system?.sys },
+        varsDb: activeProblem.varsDb,
+        knownVariables
       });
-      const instanceStep = solutionLayers?.instanceStep || selectedDerivation;
+      const instanceStep = solutionLayers?.instanceStep || {
+        ...selectedDerivation,
+        suppressTargetResultUntilKnown: true
+      };
       if (solutionLayers && body) {
         const layersView = renderSolutionDerivationLayers(solutionLayers);
         if (layersView) body.insertBefore(layersView, mathDiv);
