@@ -11,6 +11,7 @@ export const EQ_BASE_SHAFT_OMEGA = defineRelation({
   name: "Shaft Angular Velocity from RPM",
   canonicalTex: "\\omega = \\frac{2\\pi n_{op}}{60}",
   formula: "omega = n_op",
+  requiredUnits: { omega: "rad/s", n_op: "rad/s" }
 });
 
 export const EQ_BASE_SHAFT_POWER = defineRelation({
