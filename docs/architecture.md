@@ -87,7 +87,9 @@ Dimensional admission is topic-schema-specific metadata. Store it in the topic's
 ## Data flow and persistence
 
 - The browser app uses native ES modules; there is no bundler.
-- KaTeX is loaded from jsDelivr; ordinary static-asset requests disclose request metadata, but the asset URLs do not carry learner records. See [Local Data and Privacy](local-data-and-privacy.md) for the current network boundary.
+- KaTeX 0.19.1 CSS, core JavaScript, and auto-render are loaded from exact version-pinned jsDelivr URLs with the official per-asset Subresource Integrity hashes and `crossorigin="anonymous"`. The static contract test fails on URL, version, hash, load-order, or attribute drift.
+- Learner mastery, answers, and session records remain in browser-local storage and are not sent to the CDN. Loading the three static KaTeX assets still exposes ordinary request metadata (including IP address and request timing) to jsDelivr; this is not a claim of zero third-party network disclosure.
+- If the CDN is unavailable, math-dependent views remain usable and show the literal TeX source as a fallback. This is graceful degradation, not offline math rendering. Run `node scripts/verify_katex_privacy_browser.js` to verify the external-request boundary and blocked-CDN fallback in a real browser.
 - Formula, MCQ, and unit-conversion evidence use separate browser-local ledgers. Preferences and active problem/Study sessions are also stored in `localStorage`; previously imported MCQ banks remain in a separate IndexedDB store. See [Local Data and Privacy](local-data-and-privacy.md) for the canonical key/store inventory, portable export scope, and deletion limitations.
 - The application is a local browser application, not a server-backed multi-user service.
 
