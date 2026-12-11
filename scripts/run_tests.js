@@ -45,6 +45,7 @@ const availableTestFiles = [
   "test/shaft_application_reference_test.js",
   "test/topic_reference_view_test.js",
   "test/physical_constraints_test.js",
+  "test/thin_wall_applicability_test.js",
   "test/cooling_tower_balance_test.js",
   "test/hvac_mixed_air_reference_test.js",
   "test/hvac_dryers_projection_test.js",

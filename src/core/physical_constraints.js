@@ -202,6 +202,10 @@ export function validateRelationConstraints(state, relation, varsDb = {}) {
     // Relational constraints compare two quantities in the left variable's
     // canonical unit: { left: "b", operator: "<", rightVariable: "L" }.
     const { left, operator, rightVariable } = constraint;
+    const rightFactor = constraint.rightFactor ?? 1;
+    if (!Number.isFinite(rightFactor)) {
+      throw new TypeError("Relation [" + relation.id + "] has an invalid relational constraint factor.");
+    }
     if (!left || !["<", "<=", ">", ">=", "==", "!="].includes(operator)) {
       throw new TypeError(`Relation [${relation.id}] has an invalid physical constraint.`);
     }
@@ -220,6 +224,7 @@ export function validateRelationConstraints(state, relation, varsDb = {}) {
         rightValue = convertUnitValue(rightValue, fromUnit, toUnit, leftMeta.dimension);
       }
     }
+    rightValue *= rightFactor;
     const validNumbers = Number.isFinite(leftValue) && Number.isFinite(rightValue);
     const valid = validNumbers && ({
       "<": leftValue < rightValue,
@@ -238,10 +243,14 @@ export function validateRelationConstraints(state, relation, varsDb = {}) {
         operator,
         rightVariable: rightVariable || null,
         rightValue,
+        rightFactor,
         unit: state?._u?.[left] || leftMeta.unit
       };
+      const rightDescription = rightVariable
+        ? (rightFactor === 1 ? rightVariable : String(rightFactor) + " * " + rightVariable)
+        : String(constraint.right);
       throw new PhysicalDomainError(
-        `Equation [${relation.name || relation.id}] physical constraint failed: ${left} ${operator} ${rightVariable || constraint.right}.`,
+        `Equation [${relation.name || relation.id}] physical constraint failed: ${left} ${operator} ${rightDescription}.`,
         details
       );
     }

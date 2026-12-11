@@ -15,5 +15,8 @@ export const thinWalledSpheresTopic = Object.freeze({
   noun: "thin-walled spherical pressure vessel",
   varsDb: THIN_WALLED_SPHERES_VARS_DB,
   equations: THIN_WALLED_SPHERES_RELATIONS,
+  // Conservative educational membrane-theory applicability: t/r_i < 0.1 (r_i/t > 10).
+  // This is not a pressure-vessel code-design acceptance criterion.
+  constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }],
   createSystem: createThinWalledSpheresSystem
 });
