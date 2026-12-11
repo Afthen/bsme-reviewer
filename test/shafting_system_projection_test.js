@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { loadTopic } from "../src/topics/index.js";
-import { convertUnitValue } from "../src/cas/units/index.js";
+import { convertUnitValue, evaluatePhysicalAST } from "../src/cas/units/index.js";
+import { parseMathAST } from "../src/cas/ast.js";
 
 function close(actual, expected, label) {
   const tolerance = Math.max(1e-9, Math.abs(expected) * 1e-8);
@@ -178,4 +179,89 @@ test("static combined shaft strength preserves both source scenarios and calcula
   verifyStaticStrengthGroundTruth(si);
   verifyStaticStrengthGroundTruth(us);
   assert.throws(() => topic.createSystem({ sys: "metric" }), RangeError);
+});
+
+
+test("shared shaft relation graphs preserve rpm-to-rad/s conversion across every consumer", async () => {
+  const consumerIds = [
+    "shafting_asme_design",
+    "shafting_critical_speed",
+    "shafting_rigidity_torsion",
+    "shafting_overhung_design",
+    "shafting_power_and_loads",
+    "shafting_static_combined_strength",
+    "couplings_rigid_flange",
+    "couplings_rigid_sleeve",
+    "couplings_flexible_bushed_pin",
+    "couplings_flexible_torsional_behavior",
+    "couplings_flexible_universal_joint"
+  ];
+  const n_op = 1200;
+  const omega = 2 * Math.PI * n_op / 60;
+  const state = {
+    n_op, omega,
+    _u: { n_op: "rpm", omega: "rad/s" }
+  };
+
+  for (const id of consumerIds) {
+    const topic = await loadTopic(id);
+    assert.ok(topic, "missing shared shaft relation consumer " + id);
+    const relation = topic.equations.find(item => item.id === "eq_base_shaft_omega");
+    assert.ok(relation, id + " must include the shared angular-velocity relation");
+    assert.equal(relation.requiredUnits?.n_op, "rpm", id + " rpm input unit");
+    assert.equal(relation.requiredUnits?.omega, "rad/s", id + " angular output unit");
+    const rhs = relation.baseFormula.split("=")[1]?.trim();
+    assert.ok(rhs, id + " shared angular-velocity relation must be an equality");
+    const result = evaluatePhysicalAST(
+      parseMathAST(rhs), state, "omega", topic.varsDb, relation.requiredUnits || null
+    );
+    close(result.value, omega, id + " rpm-to-rad/s compiled relation");
+    assert.equal(result.dimensionalAudit?.status, "consistent",
+      id + " shared angular-velocity dimensional contract");
+  }
+});
+
+test("critical-speed relations convert angular frequency, cyclic frequency, and rpm correctly", async () => {
+  const topic = await loadTopic("shafting_critical_speed");
+  const omega_1 = 211.1;
+  const omega_2 = 264.7;
+  const omega_R = 300;
+  const omega_D = 150;
+  const f_op = 20;
+  const expected = [
+    ["eq_shaft_cr_f1", "f_1", omega_1 / (2 * Math.PI), "Hz"],
+    ["eq_shaft_cr_f2", "f_2", omega_2 / (2 * Math.PI), "Hz"],
+    ["eq_shaft_cr_fR", "f_R", omega_R / (2 * Math.PI), "Hz"],
+    ["eq_shaft_cr_omega_d", "f_D", omega_D / (2 * Math.PI), "Hz"],
+    ["eq_shaft_cr_nd", "n_D", 60 * omega_D / (2 * Math.PI), "rpm"],
+    ["eq_shaft_cr_fop", "omega", 2 * Math.PI * f_op, "rad/s"]
+  ];
+  const state = {
+    omega_1, omega_2, omega_R, omega_D,
+    f_1: omega_1 / (2 * Math.PI),
+    f_2: omega_2 / (2 * Math.PI),
+    f_R: omega_R / (2 * Math.PI),
+    f_D: omega_D / (2 * Math.PI),
+    n_D: 60 * omega_D / (2 * Math.PI),
+    f_op, omega: 2 * Math.PI * f_op,
+    _u: {
+      omega_1: "rad/s", omega_2: "rad/s", omega_R: "rad/s", omega_D: "rad/s",
+      f_1: "Hz", f_2: "Hz", f_R: "Hz", f_D: "Hz",
+      n_D: "rpm", f_op: "Hz", omega: "rad/s"
+    }
+  };
+  const relations = new Map(topic.equations.map(item => [item.id, item]));
+  for (const [id, target, value, unit] of expected) {
+    const relation = relations.get(id);
+    assert.ok(relation, "missing critical-speed conversion relation " + id);
+    const rhs = relation.baseFormula.split("=")[1]?.trim();
+    assert.ok(rhs, "critical-speed conversion must be an equality " + id);
+    const result = evaluatePhysicalAST(
+      parseMathAST(rhs), state, target, topic.varsDb, relation.requiredUnits || null
+    );
+    close(result.value, value, id + " compiled conversion");
+    assert.equal(state._u[target], unit, id + " expected output unit");
+    assert.equal(result.dimensionalAudit?.status, "consistent",
+      id + " dimensional contract");
+  }
 });
