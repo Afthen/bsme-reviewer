@@ -468,8 +468,10 @@ test("Lewis form factors use pressure angle and helical formative teeth", async 
   close(lookupLewisFormFactor(14.5, 20), 0.283, "14.5° Lewis Y at 20 teeth");
   close(lookupLewisFormFactor(20, 16), 0.295, "20° Lewis Y at 16 teeth");
   close(lookupLewisFormFactor(20, 20), 0.320, "20° Lewis Y at 20 teeth");
-  assert.equal(minimumFullDepthPinionTeeth(20), 18);
-  assert.equal(minimumFullDepthPinionTeeth(14.5), 32);
+  assert.equal(minimumFullDepthPinionTeeth(convertUnitValue(20, "°", "rad")), 18);
+  assert.equal(minimumFullDepthPinionTeeth(convertUnitValue(14.5, "°", "rad")), 32);
+  assert.equal(minimumFullDepthPinionTeeth(Math.PI / 9), 18, "20° represented directly in canonical radians");
+  assert.throws(() => minimumFullDepthPinionTeeth(20), RangeError, "degree values must not be silently reinterpreted as radians");
 
   for (const [id, pressureAngleKey] of [
     ["spur_gears", "phi"],
@@ -480,7 +482,7 @@ test("Lewis form factors use pressure angle and helical formative teeth", async 
       const system = withSeededRandom(seed, () => topic.createSystem({ sys: "SI" }));
       const formativeTeeth = id === "helical_gears" ? system.T_v : system.T_1;
       assert.ok(
-        formativeTeeth >= minimumFullDepthPinionTeeth(system[pressureAngleKey]),
+        formativeTeeth >= minimumFullDepthPinionTeeth(convertUnitValue(system[pressureAngleKey], "°", "rad")),
         `${id} seed=${seed} must avoid standard full-depth pinion undercut`
       );
       close(
