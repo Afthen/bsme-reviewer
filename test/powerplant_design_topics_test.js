@@ -6,7 +6,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { TOPIC_MANIFEST, loadTopic } from "../src/topics/index.js";
 import { auditEquationEntity } from "../src/cas/units/dimensional_analysis.js";
-import { getUnitAtomBag, convertUnitValue } from "../src/cas/units/index.js";
+import { getUnitAtomBag, convertUnitValue, evaluatePhysicalAST } from "../src/cas/units/index.js";
+import { parseMathAST } from "../src/cas/ast.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { PLANT_ECONOMICS_RELATIONS } from "../src/topics/powerplant_design/common/plant_economics_relations.js";
 import { integrateUniform, QUADRATURE_RULES, commonQuadratureIntervalMultiple } from "../src/core/numerical_quadrature.js";
@@ -1107,4 +1108,100 @@ test("Powerplant demand hierarchy givens compose into a named-row table", () => 
   ]);
   assert.equal(table.rows[0].cells.length, 4);
   assert.equal(table.rows[1].cells.length, 4);
+});
+
+
+test("Cengel Problem 9-50E independently validates the cold-air-standard Diesel cycle relations", async () => {
+  const topic = await loadTopic("powerplant_design_diesel_cycle");
+  assert.equal(topic.noun, "ideal air-standard Diesel cycle");
+
+  // Çengel & Boles, Thermodynamics: An Engineering Approach, 5th ed. (2006),
+  // Ch. 9, Problem 9-50E / solution, printed p. 542 / solution p. 9-26.
+  // The published solution rounds 80°F to 540°R and uses room-temperature
+  // constant specific heats. Do not substitute createDieselCycleSystem values.
+  const r_k = 18.2;
+  const T_1 = 540;
+  const T_3 = 3000;
+  const k = 1.4;
+  const c_p = 0.240;
+  const c_v = 0.171;
+
+  // Independent state reconstruction from the specified compression and
+  // cutoff conditions, followed by process energy balances.
+  const T_2 = T_1 * r_k ** (k - 1);
+  const r_c = T_3 / T_2;
+  const r_e = r_k / r_c;
+  const T_4 = T_3 / r_e ** (k - 1);
+  const Q_A = c_p * (T_3 - T_2);
+  const Q_R = c_v * (T_4 - T_1);
+  const W_net = Q_A - Q_R;
+  const e_th = W_net / Q_A;
+  // The source rounds cp and cv independently (cp/cv = 1.4035, while k=1.4).
+  // Thus the energy-balance efficiency and the closed-form cold-air formula
+  // differ slightly before rounding; both reproduce the published 64.6%.
+  const e_th_full = 1 - (1 / r_k ** (k - 1)) *
+    ((r_c ** k - 1) / (k * (r_c - 1)));
+
+  const state = {
+    r_k, r_c, r_e, k, T_1, T_2, T_3, T_4,
+    c_p, c_v, Q_A, Q_R, W_net, e_th,
+    _u: {
+      r_k: "dimless", r_c: "dimless", r_e: "dimless", k: "dimless",
+      T_1: "°R", T_2: "°R", T_3: "°R", T_4: "°R",
+      c_p: "Btu/(lb_m*Δ°R)", c_v: "Btu/(lb_m*Δ°R)",
+      Q_A: "Btu/lb_m", Q_R: "Btu/lb_m", W_net: "Btu/lb_m",
+      e_th: "dimless"
+    }
+  };
+
+  const expected = [
+    ["eq_diesel_rk", "r_k", r_k],
+    ["eq_diesel_t2", "T_2", T_2],
+    ["eq_diesel_t3", "T_3", T_3],
+    ["eq_diesel_t4", "T_4", T_4],
+    ["eq_diesel_qa", "Q_A", Q_A],
+    ["eq_diesel_qr", "Q_R", Q_R],
+    ["eq_diesel_wnet", "W_net", W_net],
+    ["eq_diesel_eth_basic", "e_th", e_th],
+    ["eq_diesel_eth_full", "e_th", e_th_full]
+  ];
+  const relations = new Map(topic.equations.map(relation => [relation.id, relation]));
+  const closeDiesel = (actual, value, label, tolerance = 1e-9) => {
+    assert.ok(Number.isFinite(actual), label + " must be finite");
+    assert.ok(Math.abs(actual - value) <= Math.max(1, Math.abs(value)) * tolerance,
+      label + ": expected " + value + ", received " + actual);
+  };
+
+  for (const [id, target, value] of expected) {
+    const relation = relations.get(id);
+    assert.ok(relation, "Missing Diesel relation " + id);
+    const rhs = relation.baseFormula.split("=")[1]?.trim();
+    assert.ok(rhs, "Malformed Diesel equality " + id);
+    const evaluationState = id === "eq_diesel_eth_full"
+      ? { ...state, e_th: e_th_full }
+      : state;
+    const result = evaluatePhysicalAST(
+      parseMathAST(rhs), evaluationState, target, topic.varsDb, relation.requiredUnits || null
+    );
+    // Variable-exponent isentropic relations can be numerically valid while
+    // the conservative dimensional analyzer reports "unknown" for k - 1.
+    assert.notEqual(result.dimensionalAudit?.status, "inconsistent",
+      id + " must not have a contradictory dimensional contract");
+    closeDiesel(result.value, value, "compiled " + id);
+  }
+
+  // Source-rounded checkpoints: the solution rounds state 2 before reporting
+  // the cutoff ratio and subsequent process results.
+  closeDiesel(T_2, 1724, "published state-2 temperature", 0.001);
+  closeDiesel(r_c, 1.741, "published cutoff ratio", 0.001);
+  closeDiesel(T_4, 1173, "published state-4 temperature", 0.001);
+  closeDiesel(Q_A, 306, "published heat input", 0.005);
+  closeDiesel(Q_R, 108, "published heat rejection", 0.01);
+  closeDiesel(e_th, 0.646, "published energy-balance thermal efficiency", 0.002);
+  closeDiesel(e_th_full, 0.646, "published closed-form thermal efficiency", 0.002);
+  closeDiesel(W_net, Q_A - Q_R, "cycle first-law energy closure");
+  closeDiesel(e_th, 1 - Q_R / Q_A, "heat-engine efficiency identity");
+  assert.ok(T_3 > T_2 && T_4 > T_1, "state temperatures follow the stated heat-addition/rejection sequence");
+  assert.ok(Q_A > Q_R && W_net > 0 && e_th > 0 && e_th < 1,
+    "cold-air-standard Diesel cycle has positive net work and bounded efficiency");
 });
