@@ -5,7 +5,7 @@
  */
 
 import { test, describe } from "node:test";
-import { analyzeWriteSetConflicts, normalizeRepoPath, parseWriteSetDeclaration } from "../scripts/write_set_conflicts.js";
+import { analyzeWriteSetConflicts, collectTargetBranchChanges, normalizeRepoPath, parseWriteSetDeclaration } from "../scripts/write_set_conflicts.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -680,6 +680,26 @@ describe("Hygiene: E-18 write-set collision preflight", () => {
     }]);
     assert.equal(result.ok, true);
     assert.ok(result.warnings.some(item => item.includes("PR #2")));
+  });
+
+
+  test("target-branch preflight resolves the live branch SHA instead of the PR's stale base snapshot", async () => {
+    const calls = [];
+    const getJson = async url => {
+      calls.push(url);
+      if (url.endsWith("/branches/main")) return { commit: { sha: "live-target-sha" } };
+      if (url.endsWith("/compare/live-target-sha...candidate-head")) {
+        return { merge_base_commit: { sha: "shared-ancestor" }, too_large: false };
+      }
+      if (url.endsWith("/compare/shared-ancestor...live-target-sha")) {
+        return { files: [{ filename: "src/changed-on-main.js" }], too_large: false };
+      }
+      throw new Error("Unexpected URL: " + url);
+    };
+    const files = await collectTargetBranchChanges("owner/repo", "main", "candidate-head", getJson);
+    assert.deepEqual(files.map(file => file.filename), ["src/changed-on-main.js"]);
+    assert.ok(calls.some(url => url.endsWith("/branches/main")));
+    assert.ok(calls.every(url => !url.includes("stale-base-sha")));
   });
 
   test("missing declarations on post-policy peers block integration", () => {
