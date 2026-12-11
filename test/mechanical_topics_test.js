@@ -2119,3 +2119,82 @@ test("independently derived C-channel web shear-flow fixture preserves local web
   close(convertUnitValue(averageUS, "ksi", "MPa"), averageSI,
     "C-channel average shear SI/US equivalence");
 });
+
+test("independently derived I-section web shear-flow fixture preserves symmetric flange/web geometry and local web width", async () => {
+  const beam = await loadTopic("stress_beam_bending_shear");
+
+  // NCEES FE Reference Handbook, "Stresses in Beams": q = VQ/I and
+  // tau = VQ/(I b). This is an independently derived I-section geometry
+  // fixture using the handbook equations, not a published worked example.
+  // Geometry: 10 x 100 mm web between 80 x 10 mm top/bottom flanges.
+  const webWidth = 10;
+  const webHeight = 100;
+  const flangeWidth = 80;
+  const flangeThickness = 10;
+  const flangeArea = flangeWidth * flangeThickness;
+  const upperWebArea = webWidth * (webHeight / 2);
+  const flangeCentroidOffset = webHeight / 2 + flangeThickness / 2;
+  const upperWebCentroidOffset = webHeight / 4;
+
+  const inertiaWeb = webWidth * webHeight ** 3 / 12;
+  const inertiaFlanges = 2 * (
+    flangeWidth * flangeThickness ** 3 / 12 +
+    flangeArea * flangeCentroidOffset ** 2
+  );
+  const inertia = inertiaWeb + inertiaFlanges;
+  const firstMoment = flangeArea * flangeCentroidOffset +
+    upperWebArea * upperWebCentroidOffset;
+  const grossArea = webWidth * webHeight + 2 * flangeArea;
+
+  close(inertia, 5686666.666666667, "I-section centroidal second moment");
+  close(firstMoment, 56500, "I-section first moment above neutral axis");
+  close(grossArea, 2600, "I-section gross area");
+
+  const stateSI = {
+    V: 10,
+    Q_max: firstMoment,
+    I: inertia,
+    b: webWidth,
+    A: grossArea,
+    _u: {
+      V: "kN", Q_max: "mm^3", I: "mm^4", b: "mm",
+      A: "mm^2", q_flow: "N/mm", tau_max: "MPa", tau_avg: "MPa"
+    }
+  };
+  const qSI = evaluateTopicRelation(beam, "eq_stress_beam_shear_flow", stateSI);
+  const tauSI = evaluateTopicRelation(beam, "eq_stress_beam_tau_vqib", stateSI);
+  const tauFromFlowSI = evaluateTopicRelation(beam, "eq_stress_beam_tau_flow", {
+    ...stateSI,
+    q_flow: qSI
+  });
+  const averageSI = evaluateTopicRelation(beam, "eq_stress_beam_tau_avg", stateSI);
+
+  close(qSI, 99.35521688159439, "I-section neutral-axis shear flow");
+  close(tauSI, 9.935521688159439, "I-section web shear stress at neutral axis");
+  close(tauFromFlowSI, tauSI, "I-section q/b and VQ/(Ib) equivalence");
+  close(averageSI, 3.8461538461538463, "I-section gross-area average shear");
+  assert.ok(tauSI > averageSI,
+    "local web shear at the neutral axis must exceed gross-area average shear in this case");
+
+  const stateUS = {
+    V: convertUnitValue(10, "kN", "kip"),
+    Q_max: convertUnitValue(firstMoment, "mm^3", "in^3"),
+    I: convertUnitValue(inertia, "mm^4", "in^4"),
+    b: convertUnitValue(webWidth, "mm", "in"),
+    A: convertUnitValue(grossArea, "mm^2", "in^2"),
+    _u: {
+      V: "kip", Q_max: "in^3", I: "in^4", b: "in",
+      A: "in^2", q_flow: "lb_f/in", tau_max: "ksi", tau_avg: "ksi"
+    }
+  };
+  const qUS = evaluateTopicRelation(beam, "eq_stress_beam_shear_flow", stateUS);
+  const tauUS = evaluateTopicRelation(beam, "eq_stress_beam_tau_vqib", stateUS);
+  const averageUS = evaluateTopicRelation(beam, "eq_stress_beam_tau_avg", stateUS);
+
+  close(convertUnitValue(qUS, "lb_f/in", "N/mm"), qSI,
+    "I-section shear-flow SI/US equivalence");
+  close(convertUnitValue(tauUS, "ksi", "MPa"), tauSI,
+    "I-section local web shear SI/US equivalence");
+  close(convertUnitValue(averageUS, "ksi", "MPa"), averageSI,
+    "I-section average shear SI/US equivalence");
+});
