@@ -183,19 +183,20 @@ async function showStandaloneMcq(page, mode) {
 
 async function wrongDisplayedOption(page) {
   return page.evaluate(async bankId => {
-    const [{ loadMcqSets }, mcq] = await Promise.all([
-      import(new URL("/src/mcq/index.js", location.origin).href),
-      import(new URL("/src/ui/mcq_view.js", location.origin).href)
-    ]);
+    const { loadMcqSets } = await import(new URL("/src/mcq/index.js", location.origin).href);
     const [set] = await loadMcqSets([bankId]);
-    const snapshot = mcq.getMcqStudySnapshot();
-    const projection = snapshot?.sessionItems?.[0];
-    const question = set.questions.find(item => String(item.id) === String(projection?.questionId));
-    if (!question || !projection) throw new Error("Cannot resolve the standalone question fixture.");
-    const correctSourceIndex = question.options.indexOf(question.answer);
-    const correctDisplayedIndex = projection.displayedOptionIndices.indexOf(correctSourceIndex);
-    if (correctDisplayedIndex < 0) throw new Error("Correct option is missing from the displayed question.");
-    return (correctDisplayedIndex + 1) % question.options.length;
+    const prompt = document.querySelector("#mcq-stage .mcq-question-text")?.textContent?.trim();
+    const question = set.questions.find(item => {
+      const source = document.createElement("div");
+      source.innerHTML = item.q;
+      return source.textContent.trim() === prompt;
+    });
+    if (!question) throw new Error("Cannot resolve the rendered standalone question fixture.");
+    const displayedOptions = [...document.querySelectorAll("#mcq-stage .mcq-option-btn .mcq-option-text")]
+      .map(node => node.textContent.trim());
+    const correctDisplayedIndex = displayedOptions.indexOf(question.answer.trim());
+    if (correctDisplayedIndex < 0) throw new Error("Correct option is missing from the rendered question.");
+    return (correctDisplayedIndex + 1) % displayedOptions.length;
   }, bankId);
 }
 
