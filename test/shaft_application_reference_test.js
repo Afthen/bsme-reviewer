@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generateProblem } from "../src/core/problem_gen.js";
 
-import { convertUnitValue } from "../src/cas/units/index.js";
+import { convertUnitValue, evaluatePhysicalAST } from "../src/cas/units/index.js";
+import { parseMathAST } from "../src/cas/ast.js";
 import { shaftRigidityTorsionTopic } from "../src/topics/machine_design/shafting/rigidity_torsion/index.js";
 import { SHAFT_APPLICATION_ALLOWABLE_STRESS_REFERENCE } from "../src/topics/machine_design/shafting/rigidity_torsion/system.js";
 
