@@ -57,6 +57,8 @@ function setMathText(element, formula, { displayMode = false } = {}) {
     } catch (_) {}
   }
   element.textContent = "$" + source + "$";
+  element.title = "Math renderer unavailable; showing source notation.";
+  element.setAttribute?.("aria-label", "Math renderer unavailable. Source notation: " + source);
   element.dataset.mathFallback = "true";
   return false;
 }
