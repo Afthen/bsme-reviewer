@@ -184,6 +184,9 @@ export function summarizeTopicMasteryTree(tree, getMastery = () => 0) {
  * left untouched. Equal scores use stable label/id tie-breaks.
  */
 function recursiveDisplayScore(summary) {
+  if (Number.isFinite(summary?.selectionMastery)) {
+    return Math.max(0, Math.min(1, summary.selectionMastery));
+  }
   const contributions = summary?.contributions;
   if (!(contributions instanceof Map)) return 0;
 
@@ -194,9 +197,12 @@ function recursiveDisplayScore(summary) {
       ? Math.max(0, contribution.weight)
       : 0;
     materialWeight += weight;
-    if (contribution?.hasEvidence && Number.isFinite(contribution.score)) {
-      scoreSum += weight * Math.max(0, Math.min(1, contribution.score));
-    }
+    const selectionMastery = Number.isFinite(contribution?.selectionMastery)
+      ? contribution.selectionMastery
+      : (contribution?.hasEvidence && Number.isFinite(contribution.score)
+        ? contribution.score
+        : 0);
+    scoreSum += weight * Math.max(0, Math.min(1, selectionMastery));
   }
   return materialWeight > 0 ? scoreSum / materialWeight : 0;
 }
@@ -223,6 +229,9 @@ function aggregateMcqMastery(ids, mcqMasteryById) {
     score: total > 0 ? weightedScore / total : 0,
     total,
     observed,
+    attempted: observed,
+    decayed: 0,
+    unassessed: Math.max(0, total - observed),
     hasEvidence: observed > 0
   };
 }
@@ -240,6 +249,9 @@ function masteryPresentationForNode(node, summary, mcqMasteryById) {
     score: recursiveDisplayScore(summary),
     total: Math.max(0, Number(summary?.total) || 0),
     observed: Math.max(0, Number(summary?.observed) || 0),
+    attempted: Math.max(0, Number(summary?.attempted) || 0),
+    decayed: Math.max(0, Number(summary?.decayed) || 0),
+    unassessed: Math.max(0, Number(summary?.unassessed) || 0),
     hasEvidence: Boolean(summary?.hasEvidence)
   };
 }
@@ -423,19 +435,33 @@ export function renderTopicMasteryTree(container, options = {}) {
     const percentage = document.createElement("span");
     percentage.className = "topic-mastery-percentage";
     const mastery = masteryPresentationForNode(node, summary, mcqMasteryById);
-    const { score, observed, total, hasEvidence } = mastery;
+    const { score, observed, total, hasEvidence, attempted, decayed, unassessed } = mastery;
     const isMcqBank = node.type === "mcq-set";
+    const coverageDetail = [
+      decayed > 0 ? `${decayed} decayed` : null,
+      unassessed > 0 ? `${unassessed} not assessed` : null
+    ].filter(Boolean).join(" · ");
     percentage.textContent = node.type === "formula"
-      ? (hasEvidence ? `${Math.round(score * 100)}%` : "—")
+      ? (hasEvidence ? `${Math.round(score * 100)}%` : attempted > 0 ? "Evidence decayed" : "—")
       : total > 0
-        ? (hasEvidence ? `${Math.round(score * 100)}% · ${observed}/${total}` : `Not assessed · 0/${total}`)
+        ? (hasEvidence
+          ? `${Math.round(score * 100)}% · ${observed}/${total}${coverageDetail ? ` · ${coverageDetail}` : ""}`
+          : decayed > 0
+            ? `Evidence decayed · ${decayed}/${total}${unassessed > 0 ? ` · ${unassessed} not assessed` : ""}`
+            : `Not assessed · 0/${total}`)
         : (isMcqBank ? "No questions" : "—");
     percentage.title = node.type === "formula"
-      ? (hasEvidence ? `${Math.round(score * 100)}% mastery from ${summary.attempts ?? "some"} observations` : "Not yet assessed")
+      ? (hasEvidence
+        ? `${Math.round(score * 100)}% selection mastery from retained evidence; Bayesian posterior remains a separate statistic`
+        : attempted > 0
+          ? "Previously assessed, but discounted evidence has decayed below the retention threshold. Reassess to restore selection evidence."
+          : "Never assessed")
       : (total > 0
         ? (hasEvidence
-          ? `${observed} of ${total} items practiced; unassessed items contribute 0% to aggregate mastery`
-          : `Not assessed: 0 of ${total} items attempted`)
+          ? `${observed} of ${total} items currently retain evidence; ${decayed} previously assessed but decayed; ${unassessed} never assessed.`
+          : decayed > 0
+            ? `${decayed} previously assessed but evidence decayed; ${unassessed} never assessed.`
+            : `Not assessed: 0 of ${total} items have attempt history.`)
         : (isMcqBank ? "This question bank contains no questions" : "No mastery items in this branch yet"));
     row.appendChild(percentage);
     wrapper.appendChild(row);
@@ -460,8 +486,10 @@ export function renderTopicMasteryTree(container, options = {}) {
 
     if (node.type === "formula") {
       row.title = summary.hasEvidence
-        ? `${node.label} — ${Math.round(recursiveDisplayScore(summary) * 100)}% mastery, ${summary.attempts ?? "some"} observations`
-        : `${node.label} — not yet assessed`;
+        ? `${node.label} — ${Math.round(recursiveDisplayScore(summary) * 100)}% selection mastery from retained evidence`
+        : summary.hasAttempts
+          ? `${node.label} — previously assessed; evidence decayed below the retention threshold`
+          : `${node.label} — never assessed`;
     } else if (node.type === "mcq-set" && node.bank?.isCustom && onDeleteMcqSet) {
       const remove = document.createElement("button");
       remove.type = "button";

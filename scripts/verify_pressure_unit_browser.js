@@ -57,7 +57,7 @@ async function closeStudySidebar(page) {
   await page.waitForTimeout(250);
 }
 
-async function createStudyPage(viewport) {
+async function createStudyPage(viewport, randomSeed = 0x6d2b79f5) {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
     ...(viewport.isMobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {})
@@ -65,13 +65,13 @@ async function createStudyPage(viewport) {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.stack || error.message));
-  await page.addInitScript(() => {
-    let state = 0x6d2b79f5;
+  await page.addInitScript(seed => {
+    let state = seed >>> 0;
     Math.random = () => {
       state = (state * 1664525 + 1013904223) >>> 0;
       return state / 4294967296;
     };
-  });
+  }, randomSeed);
   await page.goto(url, { waitUntil: "load", timeout: 60000 });
   await waitForApp(page);
   await openStudySidebar(page);
@@ -96,6 +96,27 @@ async function startProblemSession(page) {
   await start.waitFor({ state: "visible", timeout: 10000 });
   await start.click();
   await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+}
+
+async function createStudyProblemWithPressureGiven(viewport) {
+  const attempts = 32;
+  const rejected = [];
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const seed = (0x6d2b79f5 + Math.imul(attempt, 0x9e3779b9)) >>> 0;
+    const { context, page, errors } = await createStudyPage(viewport, seed);
+    await startProblemSession(page);
+    const pressureUnit = page.locator('.interactive-unit[data-var="p_i"]').first();
+    if (await pressureUnit.isVisible().catch(() => false)) {
+      const problemTitle = (await page.locator("#view-problem #p-title").textContent() || "").trim();
+      return { context, page, errors, pressureUnit, seed, problemTitle };
+    }
+    const problemTitle = (await page.locator("#view-problem #p-title").textContent().catch(() => null) || "(unknown)").trim();
+    rejected.push({ seed, problemTitle });
+    await context.close();
+  }
+  throw new Error(
+    `Could not generate a thick-wall problem with p_i as a visible given after ${attempts} deterministic seeds: ${JSON.stringify(rejected)}`
+  );
 }
 
 const pressurePaPerUnit = Object.freeze({
@@ -123,11 +144,8 @@ try {
     { width: 1365, height: 900, isMobile: false },
     { width: 390, height: 844, isMobile: true }
   ]) {
-    const { context, page, errors } = await createStudyPage(viewport);
-    await startProblemSession(page);
-
-    const pressureUnit = page.locator('.interactive-unit[data-var="p_i"]').first();
-    await pressureUnit.waitFor({ state: "visible", timeout: 60000 });
+    const { context, page, errors, pressureUnit, seed, problemTitle } =
+      await createStudyProblemWithPressureGiven(viewport);
     await pressureUnit.click();
 
     const converter = page.locator("#view-unit-card");
@@ -220,6 +238,9 @@ try {
     console.log(JSON.stringify({
       check: "pressure-unit-dial-click-and-convert",
       viewport: viewport.width,
+      seed,
+      problemTitle,
+      variable: await pressureUnit.getAttribute("data-var"),
       source: selectedSource,
       target: originalTarget,
       result,
