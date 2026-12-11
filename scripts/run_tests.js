@@ -65,6 +65,7 @@ const availableTestFiles = [
   "test/learner_knowledge_test.js",
   "test/solution_derivation_test.js",
   "test/unit_converter_privacy_test.js",
+  "test/katex_asset_integrity_test.js",
   "test/study_session_test.js",
   "test/study_preferences_test.js",
   "test/problem_session_test.js",
