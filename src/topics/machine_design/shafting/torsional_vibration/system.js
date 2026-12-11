@@ -3,7 +3,8 @@
  *
  * Each SI/US scenario retains its own rotor, material, and shaft inputs. US
  * inputs are normalized to SI before the common inertia, stiffness, and
- * natural-frequency equations are evaluated.
+ * natural-frequency equations are evaluated. L_n1/L_n2 are equivalent-shaft
+ * nodal coordinates; they are not physical distances along the stepped shaft.
  */
 import { SHAFT_TORSIONAL_VIB_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "../../../../cas/units/index.js";
@@ -63,15 +64,12 @@ export function createShaftTorsionalVibSystem({ sys = "SI" } = {}) {
   const k_t2 = convertUnitValue((G_MPa * J_2) / L_2, "N*mm/rad", "N-m/rad");
   const k_teq = 1 / (1 / k_t1 + 1 / k_t2);
 
-  const G_Pa = convertUnitValue(G, "GPa", "Pa");
-  const J1_m4 = convertUnitValue(J_1, "mm^4", "m^4");
-  const Leq_m = convertUnitValue(L_eq, "mm", "m");
-  const omega_nt = Math.sqrt((G_Pa * J1_m4) / (Leq_m * I_eq));
+  const omega_nt = Math.sqrt(k_teq / I_eq);
   const f_nt = convertUnitValue(omega_nt, "rad/s", "Hz");
   const n_ct = convertUnitValue(omega_nt, "rad/s", "rpm");
 
-  const L_n1 = (L_tot * I_m2) / (I_m1 + I_m2);
-  const L_n2 = L_tot - L_n1;
+  const L_n1 = (L_eq * I_m2) / (I_m1 + I_m2);
+  const L_n2 = L_eq - L_n1;
   const T_osc = k_teq * theta_osc;
   const tau_osc = (16 * convertUnitValue(T_osc, "N-m", "N-mm")) / (Math.PI * Math.pow(d_1, 3));
 
