@@ -14,12 +14,21 @@ This file contains **repository operating rules only**: where work belongs, how 
 | Repository-specific development, verification, and delivery workflow | This file |
 | Product overview and product-wide invariants | [`README.md`](README.md) |
 | Stable product and subsystem contracts | The relevant file under [`docs/`](docs/) |
-| Live repository operating policy and issue index | [Issue #145 — AI Work Hub](https://github.com/Afthen/bsme-reviewer/issues/145) |
-| Live structural roadmap and candidate Master Plan root index | [Issue #145 — AI Work Hub](https://github.com/Afthen/bsme-reviewer/issues/145) |
-| Live open PR/branch inventory and exact-head review evidence | [Issue #145 — AI Work Hub](https://github.com/Afthen/bsme-reviewer/issues/145) |
-| Requirements, decisions, progress, blockers, and task-specific evidence | The relevant task/workstream issue and PR |
+| Stable repository operating policy | This file |
+| Live discovery index, structural roadmap roots, open PR/branch inventory, and current execution coordination | [Issue #145 — AI Work Hub](https://github.com/Afthen/bsme-reviewer/issues/145) |
+| Requirements, decisions, implementation evidence, progress, blockers, and task-specific history | The relevant task/workstream issue, PR, commits, reviews, and checks |
 
-Do not create competing project-context files, duplicate issue indexes, or copy volatile operating state into this file. Issue #145 owns the live issue index, volatile status, and current execution coordination. This file owns stable repository workflow; consult #145 for current task sequencing and status.
+Do not create competing project-context files, duplicate issue indexes, or copy volatile operating state into this file. Issue #145 is a compact, read-only discovery index: it points agents to authoritative GitHub records but is not a second home for requirements, implementation details, review evidence, or historical chronology. This file owns stable repository workflow; consult #145 for current task sequencing and status.
+
+## GitHub-native reconstruction and index maintenance
+
+- **No chat-history dependency:** At the start of every task or resumed session, reconstruct relevant context from the repository's current GitHub state. Treat prior chat, summaries, and remembered status as navigation hints only; verify against live records before acting.
+- **Follow the evidence chain:** Read the relevant issue and its parent/child or cross-linked issues; inspect linked PRs and their complete current diffs; inspect relevant commits, review conversations, issue comments, check runs, and deployment evidence when they bear on the task. Use closed issues and merged PRs as historical evidence when needed, not as a substitute for current state.
+- **Keep each fact in its authoritative home:** Requirements, scope, acceptance criteria, decisions, and blockers belong in the owning issue. Implementation belongs in code and commits. Review feedback and resolution belong in PR review threads. Verification belongs in checks and explicitly recorded test evidence. Completion is established by actual GitHub state and the required delivery evidence. Do not copy these details into #145.
+- **Validate the index; do not trust it blindly:** At startup and every safe execution checkpoint, compare #145 against live GitHub state for relevant open issues, open/draft PRs, active implementation branches, base/head SHAs, dependencies, blockers, and next transitions. If the index conflicts with GitHub, GitHub's native records win; correct #145 when authorized and safe, and record only the minimum pointer/status needed for discovery.
+- **Refresh after material changes:** Reconcile #145 after creating, closing, reopening, or materially updating an issue; opening, closing, merging, retargeting, or materially updating a PR; creating or deleting an active implementation branch; changing a dependency; or changing a candidate's base/head or merge-readiness. Include exact current head/base evidence where the index tracks it. Do not churn the index for routine commits or status noise that does not change its discovery value.
+- **Recover history selectively:** When a task depends on why a decision was made or what was tried, retrieve the relevant issue/PR discussion, review thread, or commit history. Do not reconstruct chronology from chat when the native record exists, and do not dump unrelated history into the live index.
+- **Preserve protected boundaries:** This rule does not override approval requirements for modifying protected governance/workflow files, direct default-branch writes, repository settings, or deployments.
 
 ## Product documentation map
 
