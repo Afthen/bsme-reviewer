@@ -93,6 +93,82 @@ test("Shaft-key shear, bearing, and torque capacities match independent arithmet
     close(s.L_crush, (2 * s.F_t) / (s.sigma_allow * s.h), sys + " required bearing length");
   }
 });
+test("Shigley square sunk-key case independently validates compiled shear and bearing relations", async () => {
+  const topic = await loadTopic("keys_shaft_keys");
+  assert.equal(topic.noun, "shaft-and-hub connection secured by a uniformly loaded sunk key");
+
+  // Shigley, Mechanical Engineering Design, 10th ed., Ch. 18,
+  // Case Study Part 8: 3240 lbf-in, 1.625-in shaft, 3/8-in square key,
+  // 1020 CD steel (S_y=57 ksi), n=2, selected length 0.75 in.
+  const T = 3240;
+  const d_s = 1.625;
+  const b = 0.375;
+  const h = 0.375;
+  const L_k = 0.75;
+  const S_y = 57000;
+  const n_d = 2;
+  const F_t = 2 * T / d_s;
+  const tau_k = F_t / (b * L_k);
+  const sigma_c = F_t / ((h / 2) * L_k);
+  const S_sy = Math.sqrt(1 / 3) * S_y;
+  const tau_allow = S_sy / n_d;
+  const sigma_allow = S_y / n_d;
+  const T_shear = tau_allow * b * L_k * d_s / 2;
+  const T_crush = sigma_allow * h * L_k * d_s / 4;
+  const L_shear = F_t / (tau_allow * b);
+  const L_crush = F_t / (sigma_allow * (h / 2));
+  const n_shear = S_sy / tau_k;
+  const n_crush = S_y / sigma_c;
+
+  const state = {
+    T, F_t, d_s, b, h, L_k, tau_k, sigma_c, S_sy, S_y, n_d,
+    tau_allow, sigma_allow, T_shear, T_crush, L_shear, L_crush,
+    n_shear, n_crush,
+    _u: {
+      T: "lb-in", F_t: "lb_f", d_s: "in", b: "in", h: "in", L_k: "in",
+      tau_k: "psi", sigma_c: "psi", S_sy: "psi", S_y: "psi",
+      n_d: "dimless", tau_allow: "psi", sigma_allow: "psi",
+      T_shear: "lb-in", T_crush: "lb-in", L_shear: "in", L_crush: "in",
+      n_shear: "dimless", n_crush: "dimless"
+    }
+  };
+
+  const relationIds = [
+    ["eq_keys_tangential_force", "T", T],
+    ["eq_keys_shear_stress", "tau_k", tau_k],
+    ["eq_keys_bearing_stress", "sigma_c", sigma_c],
+    ["eq_keys_allowable_shear", "tau_allow", tau_allow],
+    ["eq_keys_allowable_bearing", "sigma_allow", sigma_allow],
+    ["eq_keys_shear_capacity", "T_shear", T_shear],
+    ["eq_keys_bearing_capacity", "T_crush", T_crush],
+    ["eq_keys_required_shear_length", "L_shear", L_shear],
+    ["eq_keys_required_bearing_length", "L_crush", L_crush],
+    ["eq_keys_shear_factor_safety", "n_shear", n_shear],
+    ["eq_keys_bearing_factor_safety", "n_crush", n_crush]
+  ];
+  const relationMap = new Map(topic.equations.map(relation => [relation.id, relation]));
+  for (const [id, target, expected] of relationIds) {
+    const relation = relationMap.get(id);
+    assert.ok(relation, "Missing canonical key relation " + id);
+    const rhs = relation.baseFormula.split("=")[1].trim();
+    const evaluated = evaluatePhysicalAST(parseMathAST(rhs), state, target, topic.varsDb);
+    close(evaluated.value, expected, "Shigley oracle compiled relation " + id);
+  }
+
+  close(F_t, 3987.6923076923076, "Shigley tangential force");
+  close(tau_k / 1000, 14.178461538461539, "Shigley key shear stress in ksi");
+  close(sigma_c / 1000, 28.356923076923078, "Shigley key bearing stress in ksi");
+  close(n_crush, 2.010091145833333, "Shigley bearing factor of safety");
+  close(L_crush, 0.7462348178137652, "Shigley minimum bearing length");
+  assert.ok(L_k >= Math.max(L_shear, L_crush), "selected 0.75-in key meets both strength lengths");
+  assert.ok(L_k < 1.5 && L_k < 2.0, "selected key fits both stated hub lengths");
+  assert.ok(n_crush < n_shear, "bearing governs under the current von-Mises shear-yield basis");
+
+  // Under maximum-shear-stress theory, shear yield is Sy/2 and the square-key
+  // shear and bearing factors coincide; this is not the active von-Mises basis.
+  const n_shearTresca = (S_y / 2) / tau_k;
+  close(n_shearTresca, n_crush, "Shigley square-key Tresca shear/bearing equality");
+});
 
 test("Square-thread power screw raising/lowering, efficiency, and self-locking are consistent", async () => {
   const topic = await loadTopic("threaded_power_screws_square");
