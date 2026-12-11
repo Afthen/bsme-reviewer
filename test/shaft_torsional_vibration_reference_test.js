@@ -108,44 +108,65 @@ test("NPTEL Theory & Practice of Rotor Dynamics Example 6.3 validates equivalent
     "compiled equivalent-shaft nodal inertia balance");
 });
 
-test("torsional generator partitions the equivalent shaft, preserves SI/US parity, and keeps physical length distinct", async () => {
+test("torsional generator independently satisfies equivalent-shaft equations in SI and US", async () => {
   const topic = await loadTopic("shafting_torsional_vibration");
   const si = topic.createSystem({ sys: "SI" });
   const us = topic.createSystem({ sys: "US" });
 
-  for (const key of ["L_tot", "L_eq", "L_n1", "L_n2"]) {
-    close(inUnit(si, key, "mm"), inUnit(us, key, "mm"),
-      key + " SI/US length parity");
-  }
-  for (const key of ["I_m1", "I_m2", "I_eq"]) {
-    close(inUnit(si, key, "kg*m^2"), inUnit(us, key, "kg*m^2"),
-      key + " SI/US inertia parity");
-  }
-  for (const key of ["k_teq"]) {
-    close(inUnit(si, key, "N-m/rad"), inUnit(us, key, "N-m/rad"),
-      key + " SI/US stiffness parity");
-  }
-  for (const key of ["omega_nt", "f_nt", "n_ct"]) {
-    close(si[key], us[key], key + " SI/US frequency parity");
+  function verifySystem(system, label) {
+    const toSI = (key, unit) => inUnit(system, key, unit);
+    const m_1 = toSI("m_1", "kg");
+    const m_2 = toSI("m_2", "kg");
+    const R_1 = toSI("R_1", "m");
+    const R_2 = toSI("R_2", "m");
+    const G = toSI("G", "Pa");
+    const d_1 = toSI("d_1", "m");
+    const d_2 = toSI("d_2", "m");
+    const L_1 = toSI("L_1", "m");
+    const L_2 = toSI("L_2", "m");
+
+    const I_m1 = 0.5 * m_1 * R_1 ** 2;
+    const I_m2 = 0.5 * m_2 * R_2 ** 2;
+    const I_eq = 1 / (1 / I_m1 + 1 / I_m2);
+    const J_1 = Math.PI * d_1 ** 4 / 32;
+    const J_2 = Math.PI * d_2 ** 4 / 32;
+    const L_tot = L_1 + L_2;
+    const L_eq = L_1 + L_2 * (J_1 / J_2);
+    const k_t1 = G * J_1 / L_1;
+    const k_t2 = G * J_2 / L_2;
+    const k_teq = 1 / (1 / k_t1 + 1 / k_t2);
+    const L_n1 = L_eq * I_m2 / (I_m1 + I_m2);
+    const L_n2 = L_eq * I_m1 / (I_m1 + I_m2);
+    const omega_nt = Math.sqrt(k_teq / I_eq);
+    const f_nt = convertUnitValue(omega_nt, "rad/s", "Hz");
+    const n_ct = convertUnitValue(omega_nt, "rad/s", "rpm");
+
+    for (const [key, value, unit] of [
+      ["I_m1", I_m1, "kg*m^2"], ["I_m2", I_m2, "kg*m^2"],
+      ["I_eq", I_eq, "kg*m^2"], ["J_1", J_1, "m^4"],
+      ["J_2", J_2, "m^4"], ["L_tot", L_tot, "m"],
+      ["L_eq", L_eq, "m"], ["k_t1", k_t1, "N-m/rad"],
+      ["k_t2", k_t2, "N-m/rad"], ["k_teq", k_teq, "N-m/rad"],
+      ["L_n1", L_n1, "m"], ["L_n2", L_n2, "m"],
+      ["omega_nt", omega_nt, "rad/s"], ["f_nt", f_nt, "Hz"],
+      ["n_ct", n_ct, "rpm"]
+    ]) {
+      close(toSI(key, unit), value, label + " " + key + " governing-equation check");
+    }
+
+    close(L_n1 + L_n2, L_eq, label + " equivalent node spans partition L_eq");
+    close(L_n1 * I_m1, L_n2 * I_m2, label + " equivalent-shaft nodal inertia balance");
+    assert.ok(Math.abs(L_eq - L_tot) > 1e-6,
+      label + " equivalent length must remain distinct from physical length");
+    close(omega_nt, Math.sqrt(k_teq / I_eq),
+      label + " natural frequency from equivalent stiffness and inertia");
   }
 
-  close(si.L_n1 + si.L_n2, si.L_eq,
-    "SI equivalent node distances partition L_eq");
-  close(us.L_n1 + us.L_n2, us.L_eq,
-    "US equivalent node distances partition L_eq");
-  assert.ok(Math.abs(si.L_eq - si.L_tot) > 1e-6,
-    "SI equivalent shaft length must remain distinct from physical shaft length");
-  assert.ok(Math.abs(us.L_eq - us.L_tot) > 1e-6,
-    "US equivalent shaft length must remain distinct from physical shaft length");
-  close(si.L_n1 * si.I_m1, si.L_n2 * si.I_m2,
-    "SI equivalent-shaft nodal inertia balance");
-  close(us.L_n1 * us.I_m1, us.L_n2 * us.I_m2,
-    "US equivalent-shaft nodal inertia balance");
-  close(si.omega_nt, Math.sqrt(si.k_teq / si.I_eq),
-    "SI natural frequency from equivalent stiffness and inertia");
-  close(us.omega_nt, Math.sqrt(inUnit(us, "k_teq", "N-m/rad") /
-    inUnit(us, "I_eq", "kg*m^2")),
-    "US natural frequency from equivalent stiffness and inertia");
+  // The repository intentionally uses distinct SI and US scenarios rather than
+  // exact unit-converted duplicates. Validate each against the same equations;
+  // do not assert cross-system numerical parity for unlike physical inputs.
+  verifySystem(si, "SI");
+  verifySystem(us, "US");
   assert.equal(topic.varsDb.L_n1.name, "Equivalent-Shaft Node Distance from Rotor 1");
   assert.equal(topic.varsDb.L_n2.name, "Equivalent-Shaft Node Distance from Rotor 2");
 });
