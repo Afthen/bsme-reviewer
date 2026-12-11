@@ -47,13 +47,15 @@ export const THIN_WALLED_SPHERES_RELATIONS = compileRelations([
     id: "eq_pv_sph_sigma",
     name: "Spherical Membrane Stress",
     canonicalTex: "\\sigma_s = \\frac{p_i r_i}{2 t}",
-    formula: "sigma_s = (p_i * r_i) / (2 * t)"
+    formula: "sigma_s = (p_i * r_i) / (2 * t)",
+    constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }]
   }),
   defineRelation({
     id: "eq_pv_sph_tau_max",
     name: "Maximum Absolute Shear Stress",
     canonicalTex: "\\tau_{max} = \\frac{\\sigma_s}{2}",
-    formula: "tau_max = sigma_s / 2"
+    formula: "tau_max = sigma_s / 2",
+    constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }]
   }),
   defineRelation({
     id: "eq_pv_sph_sep_force",
@@ -65,7 +67,8 @@ export const THIN_WALLED_SPHERES_RELATIONS = compileRelations([
     id: "eq_pv_sph_delta_D",
     name: "Spherical Diametral Expansion",
     canonicalTex: "\\Delta D = \\frac{D_i \\sigma_s (1 - \\nu)}{E}",
-    formula: "delta_D = (D_i * sigma_s * (1 - nu)) / E"
+    formula: "delta_D = (D_i * sigma_s * (1 - nu)) / E",
+    constraints: [{ left: "t", operator: "<", rightVariable: "r_i", rightFactor: 0.1 }]
   }),
   defineRelation({
     id: "eq_pv_sph_safety_factor",
