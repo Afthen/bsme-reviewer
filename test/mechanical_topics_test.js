@@ -1623,3 +1623,97 @@ test("thermal-restraint and rectangular-beam source states are invariant across 
       "SI/US equivalence for " + relation, 1e-7);
   }
 });
+
+
+test("connection, material-property, and stress-concentration source states are invariant across SI and US frames", async () => {
+  const connection = await loadTopic("stress_shear_and_bearing");
+  const material = await loadTopic("stress_material_properties");
+  const concentration = await loadTopic("stress_concentration");
+
+  const boltSI = {
+    F: 80 * Math.PI * 10 ** 2 / 4 / 1000,
+    d: 10, n_s: 1, n_f: 1,
+    A_s: Math.PI * 10 ** 2 / 4, tau: 80,
+    _u: { F: "kN", d: "mm", n_s: "dimless", n_f: "dimless", A_s: "mm^2", tau: "MPa" }
+  };
+  const boltUS = {
+    F: convertUnitValue(boltSI.F, "kN", "kip"),
+    d: convertUnitValue(boltSI.d, "mm", "in"),
+    n_s: 1, n_f: 1,
+    A_s: convertUnitValue(boltSI.A_s, "mm^2", "in^2"),
+    tau: convertUnitValue(boltSI.tau, "MPa", "ksi"),
+    _u: { F: "kip", d: "in", n_s: "dimless", n_f: "dimless", A_s: "in^2", tau: "ksi" }
+  };
+  const boltTauSI = evaluateTopicRelation(connection, "eq_stress_sb_direct_shear", boltSI);
+  const boltTauUS = evaluateTopicRelation(connection, "eq_stress_sb_direct_shear", boltUS);
+  close(convertUnitValue(boltTauUS, "ksi", "MPa"), boltTauSI,
+    "single-shear bolt SI/US stress equivalence");
+
+  const tearSI = {
+    F: 18, e_edge: 20, t: 15, n_f: 1,
+    A_tear: 600, tau_tear: 30,
+    _u: { F: "kN", e_edge: "mm", t: "mm", n_f: "dimless", A_tear: "mm^2", tau_tear: "MPa" }
+  };
+  const tearUS = {
+    F: convertUnitValue(18, "kN", "kip"),
+    e_edge: convertUnitValue(20, "mm", "in"),
+    t: convertUnitValue(15, "mm", "in"),
+    n_f: 1,
+    A_tear: convertUnitValue(600, "mm^2", "in^2"),
+    tau_tear: convertUnitValue(30, "MPa", "ksi"),
+    _u: { F: "kip", e_edge: "in", t: "in", n_f: "dimless", A_tear: "in^2", tau_tear: "ksi" }
+  };
+  const tearStressSI = evaluateTopicRelation(connection, "eq_stress_sb_tear_stress", tearSI);
+  const tearStressUS = evaluateTopicRelation(connection, "eq_stress_sb_tear_stress", tearUS);
+  close(convertUnitValue(tearStressUS, "ksi", "MPa"), tearStressSI,
+    "plate tear-out SI/US stress equivalence");
+
+  const titaniumSI = { E: 114, G: 42.4, nu: 0.340,
+    _u: { E: "GPa", G: "GPa", nu: "dimless" } };
+  const titaniumUS = {
+    E: convertUnitValue(114, "GPa", "ksi"),
+    G: convertUnitValue(42.4, "GPa", "ksi"),
+    nu: 0.340,
+    _u: { E: "ksi", G: "ksi", nu: "dimless" }
+  };
+  const Esi = evaluateTopicRelation(material, "eq_base_elastic_e_g_nu", titaniumSI);
+  const Eus = evaluateTopicRelation(material, "eq_base_elastic_e_g_nu", titaniumUS);
+  close(convertUnitValue(Eus, "ksi", "GPa"), Esi,
+    "generic titanium elastic identity SI/US equivalence");
+
+  const notchSI = {
+    D_maj: 41.91, d_min: 27.94, r_fil: 2.794,
+    ratio_Dd: 1.5, ratio_rd: 0.1,
+    K_t: 1.68, K_ts: 1.42, q: 0.85, q_s: 0.88,
+    K_f: 1.578, K_fs: 1.3696,
+    _u: {
+      D_maj: "mm", d_min: "mm", r_fil: "mm",
+      ratio_Dd: "dimless", ratio_rd: "dimless",
+      K_t: "dimless", K_ts: "dimless", q: "dimless",
+      q_s: "dimless", K_f: "dimless", K_fs: "dimless"
+    }
+  };
+  const notchUS = {
+    D_maj: 1.65, d_min: 1.1, r_fil: 0.11,
+    ratio_Dd: 1.5, ratio_rd: 0.1,
+    K_t: 1.68, K_ts: 1.42, q: 0.85, q_s: 0.88,
+    K_f: 1.578, K_fs: 1.3696,
+    _u: {
+      D_maj: "in", d_min: "in", r_fil: "in",
+      ratio_Dd: "dimless", ratio_rd: "dimless",
+      K_t: "dimless", K_ts: "dimless", q: "dimless",
+      q_s: "dimless", K_f: "dimless", K_fs: "dimless"
+    }
+  };
+  for (const [relation, expected] of [
+    ["eq_stress_sc_dd_ratio", 1.5],
+    ["eq_stress_sc_rd_ratio", 0.1],
+    ["eq_stress_sc_kf", 1.578],
+    ["eq_stress_sc_kfs", 1.3696]
+  ]) {
+    close(evaluateTopicRelation(concentration, relation, notchSI), expected,
+      "SI stress-concentration " + relation);
+    close(evaluateTopicRelation(concentration, relation, notchUS), expected,
+      "US stress-concentration " + relation);
+  }
+});
