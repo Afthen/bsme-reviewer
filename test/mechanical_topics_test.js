@@ -1060,3 +1060,28 @@ test("Shigley shoulder-fillet chart readouts remain separate from notch-sensitiv
   assert.equal(Math.round(exampleB.K_f * 100) / 100, 1.49);
   assert.equal(Math.round(exampleB.K_fs * 100) / 100, 1.30);
 });
+
+
+test("Shigley generic titanium-alloy elastic constants satisfy the isotropic E-G-nu identity within table rounding", async () => {
+  const topic = await loadTopic("stress_material_properties");
+
+  // Shigley Mechanical Engineering Design, 10th ed., Table A-5,
+  // printed p. 1016: generic "Titanium alloys" row E=114 GPa,
+  // G=42.4 GPa, nu=0.340. It is not a Ti-6Al-4V-specific row.
+  // Shigley Table A-24(c) lists annealed Ti-6Al-4V strengths separately;
+  // those values are deliberately not combined with this generic elastic
+  // tuple. Source correction/provenance: #410 comment 7577085173.
+  const genericTitanium = {
+    E: 114,
+    G: 42.4,
+    nu: 0.340,
+    _u: { E: "GPa", G: "GPa", nu: "dimless" }
+  };
+  const identityE = evaluateTopicRelation(
+    topic, "eq_base_elastic_e_g_nu", genericTitanium
+  );
+  close(identityE, 113.632,
+    "isotropic elastic identity from published G and Poisson ratio");
+  assert.ok(Math.abs(identityE - 114) / 114 < 0.005,
+    "computed E must agree with the rounded generic titanium-alloy table value");
+});
