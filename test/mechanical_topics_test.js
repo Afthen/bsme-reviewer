@@ -723,3 +723,63 @@ test("NCEES/Hibbeler simply supported rectangular beam fixture matches bending a
     "composite centroidal inertia rounded to the source's 2200 in^4", 5e-4);
 
 });
+
+
+test("Pytel/Hibbeler bolted-connection fixture separates double shear, bearing, and net-section tension", async () => {
+  // Textbook sample fixture and source provenance are recorded in issue
+  // #410 comment 7577059591. The 10 kip load acts on a 3 in x 0.5 in plate
+  // with one 0.5 in hole; the bolt is in double shear.
+  const topic = await loadTopic("stress_shear_and_bearing");
+  const middlePlate = {
+    F: 10,
+    d: 0.5,
+    n_s: 2,
+    n_f: 1,
+    t: 0.5,
+    w: 3,
+    A_s: Math.PI * 0.5 ** 2 / 4,
+    tau: 25.4647908947,
+    A_b: 0.25,
+    sigma_br: 40,
+    A_net: 1.25,
+    sigma_net: 8,
+    _u: {
+      F: "kip",
+      d: "in",
+      n_s: "dimless",
+      n_f: "dimless",
+      t: "in",
+      w: "in",
+      A_s: "in^2",
+      tau: "ksi",
+      A_b: "in^2",
+      sigma_br: "ksi",
+      A_net: "in^2",
+      sigma_net: "ksi"
+    }
+  };
+
+  close(evaluateTopicRelation(topic, "eq_stress_sb_shear_area", middlePlate),
+    Math.PI * 0.5 ** 2 / 4, "single fastener shear-plane area");
+  close(evaluateTopicRelation(topic, "eq_stress_sb_direct_shear", middlePlate),
+    25.4647908947, "double-shear bolt average stress");
+  close(evaluateTopicRelation(topic, "eq_stress_sb_bearing_area", middlePlate),
+    0.25, "middle-plate projected bearing area");
+  close(evaluateTopicRelation(topic, "eq_stress_sb_bearing_stress", middlePlate),
+    40, "middle-plate bearing stress");
+  close(evaluateTopicRelation(topic, "eq_stress_sb_net_area", middlePlate),
+    1.25, "net-section area after one hole");
+  close(evaluateTopicRelation(topic, "eq_stress_sb_net_stress", middlePlate),
+    8, "net-section tensile stress");
+
+  // Each outer plate carries half the total load, so its bearing stress is
+  // 5 kip / (0.5 in * 0.5 in) = 20 ksi. Do not encode the two outer plates
+  // as two fasteners: n_f remains one.
+  const outerPlate = {
+    ...middlePlate,
+    F: 5,
+    sigma_br: 20
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_sb_bearing_stress", outerPlate),
+    20, "bearing stress in each outer plate");
+});
