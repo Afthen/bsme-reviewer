@@ -354,6 +354,10 @@ test("critical-speed generator keeps combined and isolated deflections separate 
       convertUnitValue(us[key], us._u[key], "mm"),
       key + " SI/US parity");
   }
+  for (const key of ["omega_1", "omega_2", "omega_D", "omega_R"]) {
+    assert.equal(si._u[key], "rad/s", key + " SI output unit");
+    assert.equal(us._u[key], "rad/s", key + " US output unit");
+  }
   assert.ok(si.delta_11 < si.delta_1 && si.delta_22 < si.delta_2,
     "isolated self-deflections remain distinct from combined total deflections");
   assert.ok(us.delta_11 < us.delta_1 && us.delta_22 < us.delta_2,
