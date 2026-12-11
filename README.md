@@ -8,7 +8,7 @@ The project has two independent learning engines coordinated by a unified Study 
 - **Multiple-Choice Review** — repository question banks with separate study and exam workflows. Previously imported local banks remain available to existing users, but new bank uploads are no longer exposed in the student interface.
 - **Study activities** — independently multi-selectable modes orchestrated by one immutable, finite question queue. A deterministic round-robin planner allocates the session-wide question quota across eligible activity/topic/bank lanes; each generated problem, equation-identification task, unit-conversion prompt, and MCQ item counts as one learner-facing question. MCQ bank identities remain bank-scoped, and each activity retains its own engine, scoring, and mastery ledger.
 
-The application uses native browser ES modules. It is a local browser application; generated-problem progress is stored in `localStorage`. Previously imported MCQ banks remain on-device in `IndexedDB` for existing users; the student interface no longer offers bank uploads.
+The application uses native browser ES modules. It is a local browser application; generated-problem progress is stored in `localStorage`. Previously imported MCQ banks remain on-device in `IndexedDB` for existing users; the student interface no longer offers bank uploads. Learner records are not uploaded to the KaTeX asset CDN. The three version-pinned KaTeX 0.19.1 assets use verified SRI, but their requests still disclose ordinary network metadata such as IP address and request timing to jsDelivr. If the CDN is unavailable, math is shown as literal TeX source; this is not full offline rendering.
 
 ## Documentation
 

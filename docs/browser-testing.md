@@ -66,6 +66,7 @@ node --test test/<focused_test>.js
 node scripts/verify_browser_harness.js
 node scripts/verify_learner_journeys_browser.js
 node scripts/verify_equation_selection_browser.js
+node scripts/verify_katex_privacy_browser.js
 node scripts/verify_study_persistence_browser.js
 node scripts/verify_pressure_unit_browser.js
 node scripts/verify_github_interface.js
