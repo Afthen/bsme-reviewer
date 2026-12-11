@@ -13,7 +13,7 @@ export const AIR_PROPERTIES_VARS_DB = Object.freeze({
   "P_a":   HVAC_BASE_VARS.P_a,
   // typical: problem-design ranges in the canonical unit (not textbook table values; review)
   "t_db":  { ...HVAC_BASE_VARS.t_db, typical: [28, 40] },
-  "t_wb":  { ...HVAC_BASE_VARS.t_wb, typical: [18, 30] },
+  "t_wb":  { ...HVAC_BASE_VARS.t_wb, name: "Ventilated-Psychrometer Wet-Bulb Reading (2–10 m/s airflow)", nameAliases: ["Ventilated-Psychrometer Wet-Bulb Reading (2–10 m/s airflow)"], aliases: ["Ventilated Psychrometer Wet-Bulb Reading", "Aspirated Psychrometer Wet-Bulb Reading"], typical: [18, 30] },
   "t_dp": {
     ...HVAC_BASE_VARS.t_dp,
     name: "Dew/Frost Point Temperature",
