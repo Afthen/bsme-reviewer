@@ -270,33 +270,23 @@ try{
       page.on("pageerror",e=>errors.push(e.message));
       page.on("console",message=>{if(message.type()==="error")consoleErrors.push(message.text());});
       await page.goto(base+"/index.html",{waitUntil:"domcontentloaded"});
-      // Start the selected mode directly from the activity launcher.
-      await page.evaluate(() => {
-        const drawer = document.getElementById("sidebar-drawer");
-        if (window.matchMedia("(min-width: 769px)").matches) drawer?.classList.remove("collapsed");
-        else drawer?.classList.add("open");
-      });
+      // Use the real sidebar controls so inert/ARIA state matches visibility.
+      await page.waitForFunction(() =>
+        performance.getEntriesByName("bsme:app-ready").length > 0,
+      null, { timeout: 60000 });
+      const hamburger = page.locator("#btn-hamburger");
+      if (await hamburger.getAttribute("aria-expanded") !== "true") await hamburger.click();
+      await page.waitForFunction(() =>
+        document.querySelector("#sidebar-drawer")?.getAttribute("aria-hidden") === "false"
+      );
       await page.locator("#study-activity-selector").waitFor({ state: "visible", timeout: 10000 });
-      await page.evaluate(() => {
-        const drawer = document.getElementById("sidebar-drawer");
-        const overlay = document.getElementById("sidebar-overlay");
-        if (!drawer) return;
-        if (window.matchMedia("(min-width: 769px)").matches) {
-          drawer.classList.add("collapsed");
-          drawer.classList.remove("open");
-        } else {
-          drawer.classList.remove("open");
-          drawer.classList.add("collapsed");
-        }
-        overlay?.classList.remove("active");
-      });
+      await page.locator("#btn-close-sidebar").click();
+      await page.waitForFunction(() =>
+        document.querySelector("#sidebar-drawer")?.getAttribute("aria-hidden") === "true"
+      );
       await page.locator("#view-study .study-launcher-start")
         .waitFor({ state: "visible", timeout: 30000 });
       await page.locator("#view-study .study-launcher-start").click();
-      await page.waitForFunction(() => {
-        const drawer = document.getElementById("sidebar-drawer");
-        return drawer?.classList.contains("collapsed") && !drawer.classList.contains("open");
-      }, null, { timeout: 5000 });
       // Wait for the CSS width/flex transition to settle before measuring SVGs.
       await page.waitForTimeout(250);
       const activeView=page.locator("#view-problem.active");

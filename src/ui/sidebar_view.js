@@ -4,6 +4,7 @@
  * the same navigation as an overlay drawer. This module owns visibility only.
  */
 let initialized = false;
+let syncCurrentAccessibility = null;
 
 function isDesktopLayout() {
   if (typeof window === "undefined") return false;
@@ -18,22 +19,62 @@ export function initSidebarView() {
   const closeButton = document.getElementById("btn-close-sidebar");
   if (!drawer || !overlay) return;
 
-  const syncAccessibility = open => {
-    hamburger?.setAttribute("aria-expanded", String(open));
-    drawer.setAttribute("aria-hidden", String(!open));
+  const previousInert = new Map();
+  const setInert = (element, inert) => {
+    if (inert) {
+      if (!previousInert.has(element)) previousInert.set(element, Boolean(element.inert));
+      element.inert = true;
+    } else if (previousInert.has(element)) {
+      element.inert = previousInert.get(element);
+      previousInert.delete(element);
+    }
   };
 
+  const syncBackgroundInert = modalOpen => {
+    const workspace = drawer.parentElement;
+    const roots = Array.from(document.body?.children || [])
+      .filter(element => element !== overlay && !element.contains?.(drawer));
+    const workspaceSiblings = Array.from(workspace?.children || [])
+      .filter(element => element !== drawer);
+    for (const element of [...roots, ...workspaceSiblings]) {
+      setInert(element, modalOpen);
+    }
+  };
+
+  const syncAccessibility = open => {
+    const mobileModal = open && !isDesktopLayout() && drawer.classList.contains("open");
+    hamburger?.setAttribute("aria-expanded", String(open));
+    drawer.setAttribute("aria-hidden", String(!open));
+    drawer.inert = !open;
+    if (mobileModal) {
+      drawer.setAttribute("role", "dialog");
+      drawer.setAttribute("aria-modal", "true");
+    } else {
+      drawer.removeAttribute("role");
+      drawer.removeAttribute("aria-modal");
+    }
+    syncBackgroundInert(mobileModal);
+  };
+
+  syncCurrentAccessibility = syncAccessibility;
+
   const close = ({ restoreFocus = true } = {}) => {
-    if (isDesktopLayout()) drawer.classList.add("collapsed");
-    else drawer.classList.remove("open");
+    if (isDesktopLayout()) {
+      drawer.classList.add("collapsed");
+      drawer.classList.remove("open");
+    } else {
+      drawer.classList.remove("open");
+      drawer.classList.remove("collapsed");
+    }
     overlay.classList.remove("active");
     syncAccessibility(false);
-    if (restoreFocus && !isDesktopLayout()) hamburger?.focus();
+    if (restoreFocus) hamburger?.focus();
   };
 
   const toggle = () => {
     if (isDesktopLayout()) {
       const opening = drawer.classList.contains("collapsed");
+      drawer.classList.remove("open");
       drawer.classList.toggle("collapsed", !opening);
       overlay.classList.remove("active");
       syncAccessibility(opening);
@@ -44,6 +85,7 @@ export function initSidebarView() {
       return;
     }
     const opening = !drawer.classList.contains("open");
+    drawer.classList.remove("collapsed");
     drawer.classList.toggle("open", opening);
     overlay.classList.toggle("active", opening);
     syncAccessibility(opening);
@@ -64,30 +106,98 @@ export function initSidebarView() {
     });
   });
   drawer.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !isDesktopLayout() && drawer.classList.contains("open")) {
+    const mobileOpen = !isDesktopLayout() && drawer.classList.contains("open");
+    if (event.key === "Escape" && mobileOpen) {
       event.preventDefault();
       close();
+      return;
+    }
+    if (event.key !== "Tab" || !mobileOpen) return;
+
+    const focusableSelector = [
+      "a[href]",
+      "button:not([disabled])",
+      "input:not([disabled])",
+      "select:not([disabled])",
+      "textarea:not([disabled])",
+      "[tabindex]:not([tabindex='-1'])"
+    ].join(",");
+    const focusable = Array.from(drawer.querySelectorAll(focusableSelector))
+      .filter(element => {
+        const style = window.getComputedStyle?.(element);
+        return !element.hidden &&
+          element.getAttribute("aria-hidden") !== "true" &&
+          element.getAttribute("tabindex") !== "-1" &&
+          style?.display !== "none" &&
+          style?.visibility !== "hidden";
+      });
+    if (focusable.length === 0) {
+      event.preventDefault();
+      closeButton?.focus();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || !drawer.contains(active))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || !drawer.contains(active))) {
+      event.preventDefault();
+      first.focus();
     }
   });
-  syncAccessibility(isDesktopLayout() ? !drawer.classList.contains("collapsed") : drawer.classList.contains("open"));
+
+  let previousDesktopLayout = isDesktopLayout();
+  window.addEventListener?.("resize", () => {
+    const desktopLayout = isDesktopLayout();
+    if (desktopLayout === previousDesktopLayout) return;
+
+    // Preserve whether the navigation was open while translating between the
+    // desktop persistent column and the mobile modal drawer.
+    const wasOpen = previousDesktopLayout
+      ? !drawer.classList.contains("collapsed")
+      : drawer.classList.contains("open");
+    previousDesktopLayout = desktopLayout;
+
+    if (desktopLayout) {
+      drawer.classList.remove("open");
+      drawer.classList.toggle("collapsed", !wasOpen);
+      overlay.classList.remove("active");
+    } else {
+      drawer.classList.remove("collapsed");
+      drawer.classList.toggle("open", wasOpen);
+      overlay.classList.toggle("active", wasOpen);
+    }
+    syncAccessibility(wasOpen);
+    if (!wasOpen && drawer.contains(document.activeElement)) hamburger?.focus();
+    else if (wasOpen && !desktopLayout) closeButton?.focus();
+  });
+
+  syncAccessibility(
+    isDesktopLayout()
+      ? !drawer.classList.contains("collapsed")
+      : drawer.classList.contains("open")
+  );
   initialized = true;
 }
 
 export function openSidebar() {
+  initSidebarView();
   const drawer = document.getElementById("sidebar-drawer");
   const overlay = document.getElementById("sidebar-overlay");
-  const hamburger = document.getElementById("btn-hamburger");
   const closeButton = document.getElementById("btn-close-sidebar");
   if (!drawer) return;
   if (isDesktopLayout()) {
-    drawer.classList.remove("collapsed");
+    drawer.classList.remove("collapsed", "open");
     overlay?.classList.remove("active");
   } else {
+    drawer.classList.remove("collapsed");
     drawer.classList.add("open");
     overlay?.classList.add("active");
   }
-  hamburger?.setAttribute("aria-expanded", "true");
-  drawer.setAttribute("aria-hidden", "false");
+  syncCurrentAccessibility?.(true);
   document.dispatchEvent(new CustomEvent("bsme:sidebar-opened"));
   if (!isDesktopLayout()) closeButton?.focus();
 }
