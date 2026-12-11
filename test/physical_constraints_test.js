@@ -544,3 +544,64 @@ test("Air Properties humidity ratio and specific volume match an independent 25�
   assert.ok(Math.abs(specificVolume - 0.8580) <= 2e-4,
     "specific volume must agree with the independent psychrometric reference");
 });
+
+test("ventilated-psychrometer coefficient matches the independent pressure-sensitive reference", () => {
+  const relation = AIR_PROPERTIES_RELATIONS.find(item => item.id === "eq_carrier_pv");
+  assert.ok(relation);
+  const rhs = relation.baseFormula.slice(relation.baseFormula.indexOf("=") + 1).trim();
+  const evaluate = state => evaluatePhysicalAST(
+    parseMathAST(rhs), state, "P_v", AIR_PROPERTIES_VARS_DB, relation.requiredUnits
+  ).value;
+  const scaleSI = getConstantValue("T_scale", "SI");
+  const scaleUS = getConstantValue("T_scale", "US");
+  assert.ok(Math.abs(1 / scaleSI - 0.000662) < 1e-12,
+    "the SI reciprocal scale must encode the ventilated psychrometer coefficient");
+  assert.ok(Math.abs(scaleUS / scaleSI - 1.8) < 1e-12,
+    "the US scale must be the same physical temperature interval");
+
+  const si = {
+    P_wb: 2.3388, P_t: 101.325, t_db: 30, t_wb: 20, T_scale: scaleSI,
+    _u: { P_wb: "kPa", P_t: "kPa", t_db: "°C", t_wb: "°C", T_scale: "ΔK" }
+  };
+  const us = {
+    P_wb: convertUnitValue(2.3388, "kPa", "psi"),
+    P_t: convertUnitValue(101.325, "kPa", "psi"),
+    t_db: convertUnitValue(30, "°C", "°F"),
+    t_wb: convertUnitValue(20, "°C", "°F"),
+    T_scale: scaleUS,
+    _u: { P_wb: "psi", P_t: "psi", t_db: "°F", t_wb: "°F", T_scale: "Δ°R" }
+  };
+  const expected = 1.6680285;
+  const siVaporPressure = evaluate(si);
+  const usVaporPressure = evaluate(us);
+  assert.ok(Math.abs(siVaporPressure - expected) < 1e-6,
+    "SI psychrometer reading must match the ASCE ventilated coefficient reference");
+  assert.ok(Math.abs(usVaporPressure - siVaporPressure) < 1e-10,
+    "US inputs must produce the same physical vapor pressure through the unit registry");
+
+  const lowerPressure = evaluate({ ...si, P_t: 80 });
+  assert.ok(lowerPressure > siVaporPressure,
+    "at fixed dry-/wet-bulb readings, lower total pressure must increase inferred vapor pressure");
+
+  // FAO-56 worked aspirated-psychrometer example: 25.6°C dry bulb,
+  // 19.5°C wet bulb, 87.9 kPa pressure, 2.267 kPa saturation pressure.
+  const faoExample = {
+    P_wb: 2.267, P_t: 87.9, t_db: 25.6, t_wb: 19.5, T_scale: scaleSI,
+    _u: { P_wb: "kPa", P_t: "kPa", t_db: "°C", t_wb: "°C", T_scale: "ΔK" }
+  };
+  assert.ok(Math.abs(evaluate(faoExample) - 1.91204222) < 1e-7,
+    "FAO aspirated-psychrometer worked example must reproduce its independent vapor pressure");
+
+});
+
+
+test("ventilated-psychrometer reading cannot exceed the simultaneous dry-bulb reading", () => {
+  const relation = AIR_PROPERTIES_RELATIONS.find(item => item.id === "eq_carrier_pv");
+  assert.equal(relation.name, "Ventilated-Psychrometer Vapor Pressure Equation");
+  const valid = { t_db: 30, t_wb: 20, _u: { t_db: "°C", t_wb: "°C" } };
+  assert.equal(validateRelationConstraints(valid, relation, AIR_PROPERTIES_VARS_DB), true);
+  assert.throws(
+    () => validateRelationConstraints({ ...valid, t_wb: 30.01 }, relation, AIR_PROPERTIES_VARS_DB),
+    error => error instanceof PhysicalDomainError && error.details.operator === "<="
+  );
+});

@@ -48,22 +48,40 @@ export const SHAFT_CRITICAL_SPEED_VARS_DB = Object.freeze({
     aliases: ["Rotor 1 Weight", "Primary Rotor Gravity Load"]
   },
   "delta_1": {
-    name: "Static Deflection at Rotor 1",
+    name: "Combined Static Deflection at Rotor 1",
     symbol: "\\delta_1",
     dimension: DIMENSIONS.LENGTH,
     unit: "mm",
-    nameAliases: ["Static Deflection at Rotor 1", "Disc 1 Static Sag"],
+    nameAliases: ["Combined Static Deflection at Rotor 1", "Total Disc 1 Static Sag"],
     symbolAliases: ["\\delta_1"],
-    aliases: ["Static Deflection at Rotor 1", "Disc 1 Static Sag"]
+    aliases: ["Combined Static Deflection at Rotor 1", "Total Disc 1 Static Sag"]
   },
   "delta_2": {
-    name: "Static Deflection at Rotor 2",
+    name: "Combined Static Deflection at Rotor 2",
     symbol: "\\delta_2",
     dimension: DIMENSIONS.LENGTH,
     unit: "mm",
-    nameAliases: ["Static Deflection at Rotor 2", "Disc 2 Static Sag"],
+    nameAliases: ["Combined Static Deflection at Rotor 2", "Total Disc 2 Static Sag"],
     symbolAliases: ["\\delta_2"],
-    aliases: ["Static Deflection at Rotor 2", "Disc 2 Static Sag"]
+    aliases: ["Combined Static Deflection at Rotor 2", "Total Disc 2 Static Sag"]
+  },
+  "delta_11": {
+    name: "Isolated Static Deflection at Rotor 1 from Rotor 1 Weight",
+    symbol: "\\delta_{11}",
+    dimension: DIMENSIONS.LENGTH,
+    unit: "mm",
+    nameAliases: ["Rotor 1 Self-Deflection", "Isolated Rotor 1 Static Sag"],
+    symbolAliases: ["\\delta_{11}"],
+    aliases: ["Rotor 1 Self-Deflection", "Isolated Rotor 1 Static Sag"]
+  },
+  "delta_22": {
+    name: "Isolated Static Deflection at Rotor 2 from Rotor 2 Weight",
+    symbol: "\\delta_{22}",
+    dimension: DIMENSIONS.LENGTH,
+    unit: "mm",
+    nameAliases: ["Rotor 2 Self-Deflection", "Isolated Rotor 2 Static Sag"],
+    symbolAliases: ["\\delta_{22}"],
+    aliases: ["Rotor 2 Self-Deflection", "Isolated Rotor 2 Static Sag"]
   },
   "k_1": {
     name: "Shaft Flexural Stiffness at Rotor 1",

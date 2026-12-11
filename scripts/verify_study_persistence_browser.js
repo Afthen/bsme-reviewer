@@ -643,13 +643,19 @@ try {
         mode: document.querySelector(".mcq-mode-badge")?.textContent || "",
         cursor: session?.cursor ?? null,
         queue: session?.queue?.length ?? null,
+        bankId: session?.queue?.[0]?.bankId ?? null,
         questionId: session?.queue?.[0]?.questionId ?? null
       };
     });
+    const selectedBanks = [
+      "mcq_pipe_cns_01_psychrometrics",
+      "mcq_pipe_cns_01_steam_thermo"
+    ];
     if (firstCard.cards !== 1 || firstCard.options < 2 ||
         firstCard.progress !== "1 / 1" || firstCard.timer !== null ||
         firstCard.sessionTimer !== null || !firstCard.mode.includes("Study") ||
-        firstCard.cursor !== 0 || firstCard.queue !== 3 || errors.length) {
+        firstCard.cursor !== 0 || firstCard.queue !== 3 ||
+        !selectedBanks.includes(firstCard.bankId) || errors.length) {
       throw new Error("Study did not remain untimed with one MCQ question per queue slot: " + JSON.stringify({ firstCard, errors }));
     }
     await page.locator("#mcq-stage .mcq-nav-row .btn-generate-next").click();
@@ -663,12 +669,15 @@ try {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return {
         cursor: session?.cursor ?? null,
+        bankId: session?.queue?.[1]?.bankId ?? null,
         questionId: session?.queue?.[1]?.questionId ?? null,
         timer: document.getElementById("mcq-timer-pill")?.textContent || null,
         sessionTimer: document.querySelector("#study-session-bar .study-session-timer")?.textContent || null
       };
     });
-    if (secondCard.cursor !== 1 || secondCard.questionId === firstCard.questionId ||
+    // MCQ question IDs are local to a bank; compare the bank-scoped identity.
+    if (secondCard.cursor !== 1 || !selectedBanks.includes(secondCard.bankId) ||
+        (secondCard.bankId === firstCard.bankId && secondCard.questionId === firstCard.questionId) ||
         secondCard.timer !== null || secondCard.sessionTimer !== null || errors.length) {
       throw new Error("Advancing Study did not move to a distinct untimed MCQ question: " + JSON.stringify({ firstCard, secondCard, errors }));
     }

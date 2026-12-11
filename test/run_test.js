@@ -260,7 +260,7 @@ describe("Universal Physical Invariant & Round-Trip Property Suite", () => {
     const resPower = evaluatePhysicalAST(powerNode, S_power, "IP", db_power);
     assert.ok(Math.abs(resPower.value - 2514416.5) / 2514416.5 < 0.002);
 
-    const carrierNode = parseMathAST("P_wb - (P_t * (t_db - t_wb)) / T_scale");
+    const psychrometerNode = parseMathAST("P_wb - (P_t * (t_db - t_wb)) / T_scale");
     const db_psychro = {
       P_v: { dimension: "Pressure / Stress", unit: "kPa" },
       P_wb: { dimension: "Pressure / Stress", unit: "kPa" },
@@ -269,15 +269,16 @@ describe("Universal Physical Invariant & Round-Trip Property Suite", () => {
       t_wb: { dimension: "Temperature", unit: "°C" },
       t_dp: { dimension: "Temperature", unit: "°C" },
       T_scale: { dimension: "Temperature", unit: "ΔK" },
-
     };
-    const S_carrier = {
+    const S_psychrometer = {
       P_wb: 2.6389, P_t: 101.325, t_db: 311.15, t_wb: 71.6,
-      T_scale: 1500, _u: { P_wb: "kPa", P_t: "kPa", t_db: "K", t_wb: "°F", T_scale: "ΔK", P_v: "kPa" }
+      T_scale: 1510.5740181268882,
+      _u: { P_wb: "kPa", P_t: "kPa", t_db: "K", t_wb: "°F", T_scale: "ΔK", P_v: "kPa" }
     };
-    const carrierReq = { P_v: "kPa", P_wb: "kPa", P_t: "kPa", t_db: "°C", t_wb: "°C", T_scale: "ΔK" };
-    const resPv = evaluatePhysicalAST(carrierNode, S_carrier, "P_v", db_psychro, carrierReq);
-    assert.ok(Math.abs(resPv.value - 1.5581) < 0.01, `Expected P_v ~1.558 kPa, got ${resPv.value}`);
+    const psychrometerReq = { P_v: "kPa", P_wb: "kPa", P_t: "kPa", t_db: "°C", t_wb: "°C", T_scale: "ΔK" };
+    const resPv = evaluatePhysicalAST(psychrometerNode, S_psychrometer, "P_v", db_psychro, psychrometerReq);
+    assert.ok(Math.abs(resPv.value - 1.5656656) < 1e-7,
+      `Expected ventilated-psychrometer P_v 1.5656656 kPa, got ${resPv.value}`);
 
 
 
