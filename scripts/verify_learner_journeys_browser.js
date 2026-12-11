@@ -1179,3 +1179,6 @@ results.push(await runMcqJourney({
 results.push(await runMcqMasterySelectionJourney());
 
 console.log(JSON.stringify({ check: "real-learner-journeys", cases: results.length, results }));
+
+// Execute the real-browser shared Study queue and standalone MCQ acceptance suite.
+await import("./verify_shared_study_queue_browser.js");
