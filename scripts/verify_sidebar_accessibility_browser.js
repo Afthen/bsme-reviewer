@@ -88,7 +88,7 @@ for (const scenario of scenarios) {
 
       // The exported programmatic path must use the same state synchronizer.
       await page.evaluate(async () => {
-        const sidebar = await import("/src/ui/sidebar_view.js");
+        const sidebar = await import("../src/ui/sidebar_view.js");
         sidebar.openSidebar();
       });
       await page.waitForFunction(() => {
