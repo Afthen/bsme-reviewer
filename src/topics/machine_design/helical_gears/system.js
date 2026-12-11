@@ -6,12 +6,16 @@
 
 import { HELICAL_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "../../../cas/units/index.js";
+import { HELICAL_GEAR_SYNTHETIC_ASSUMPTIONS } from "../common/gear_design_assumptions.js";
 import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../common/gear_form_factors.js";
 
-export function createGroundTruthHelicalSystem({ sys = null , rng = Math.random} = {}) {
+export function createGroundTruthHelicalSystem({ sys = null, rng = Math.random } = {}) {
   const selectedSys = sys || (rng() < 0.5 ? "SI" : "US");
   const isSI = selectedSys === "SI";
   const currentSys = selectedSys;
+  const { s_MPa, k_f, K_w_MPa } = HELICAL_GEAR_SYNTHETIC_ASSUMPTIONS;
+  const s = isSI ? s_MPa : convertUnitValue(s_MPa, "MPa", "psi");
+  const K_w = isSI ? K_w_MPa : convertUnitValue(K_w_MPa, "MPa", "psi");
 
   const gearCandidates = [];
   for (const candidatePsi of [15, 20, 25, 30]) {
@@ -43,7 +47,6 @@ export function createGroundTruthHelicalSystem({ sys = null , rng = Math.random}
   const T_2 = Math.round(T_1 * VR_target);
   const VR = T_2 / T_1;
   const Y = lookupLewisFormFactor(phi_n, T_v);
-  const k_f = 1.45;
   const Q = (2 * T_2) / (T_1 + T_2);
 
   const _names = {};
@@ -83,13 +86,11 @@ export function createGroundTruthHelicalSystem({ sys = null , rng = Math.random}
     const W_r = W_t * tanPhi;
     const W = Math.sqrt(W_t ** 2 + W_r ** 2 + F_a ** 2);
 
-    const s = 140;
     const F_s = (s * b * m_n * Y) / k_f;
     const C_d = 400;
     const k_buck = 21;
     const F_D = W_t + (k_buck * V_m * (W_t + b * C_d * (Math.cos(psiRad) ** 2)) * Math.cos(psiRad)) /
                       (k_buck * V_m + Math.sqrt(W_t + b * C_d * (Math.cos(psiRad) ** 2)));
-    const K_w = 0.55;
     const F_w = (D_P1 * b * Q * K_w) / (Math.cos(psiRad) ** 2);
 
     const _u = {
@@ -136,14 +137,12 @@ export function createGroundTruthHelicalSystem({ sys = null , rng = Math.random}
     const W_r = W_t * tanPhi;
     const W = Math.sqrt(W_t ** 2 + W_r ** 2 + F_a ** 2);
 
-    const s = 25000;
     const F_s = (s * b * Y) / (k_f * P_dn);
     // Synthetic reference assumption: 400 N/mm, projected into the US frame.
     const C_d = convertUnitValue(400, "N/mm", "lb_f/in");
     const k_buck = 0.05;
     const F_D = W_t + (k_buck * V_m * (W_t + b * C_d * (Math.cos(psiRad) ** 2)) * Math.cos(psiRad)) /
                       (k_buck * V_m + Math.sqrt(W_t + b * C_d * (Math.cos(psiRad) ** 2)));
-    const K_w = 80;
     const F_w = (D_P1 * b * Q * K_w) / (Math.cos(psiRad) ** 2);
 
     const _u = {
