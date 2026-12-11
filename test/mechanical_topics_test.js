@@ -702,6 +702,73 @@ test("Straight bevel gear generator survives broad deterministic SI/US sampling 
   assert.throws(() => topic.createSystem({ sys: "MIXED" }), /support SI and US/i);
 });
 
+
+test("synthetic gear strength and wear assumptions project canonically across SI and US", async () => {
+  const cases = [
+    { id: "spur_gears", strengthKey: "S_n", strengthMPa: 250 },
+    { id: "helical_gears", strengthKey: "s", strengthMPa: 140 }
+  ];
+  for (const item of cases) {
+    const topic = await loadTopic(item.id);
+    const si = withSeededRandom(17, () => topic.createSystem({ sys: "SI" }));
+    const us = withSeededRandom(17, () => topic.createSystem({ sys: "US" }));
+    close(si[item.strengthKey], item.strengthMPa, item.id + " canonical SI strength");
+    close(us[item.strengthKey], convertUnitValue(item.strengthMPa, "MPa", "psi"), item.id + " registry-projected US strength");
+    close(si.k_f, 1.45, item.id + " synthetic dimensionless stress factor");
+    close(us.k_f, si.k_f, item.id + " dimensionless factor parity");
+    close(si.K_w, 0.55, item.id + " canonical SI wear stress");
+    close(us.K_w, convertUnitValue(0.55, "MPa", "psi"), item.id + " registry-projected US wear stress");
+    assert.match(si._names[item.strengthKey], /Synthetic Endurance\/Design Strength Assumption/);
+    assert.match(si._names.k_f, /Synthetic Stress Reduction Factor/);
+    assert.match(si._names.K_w, /Synthetic Wear\/Load-Stress Factor/);
+    assert.match(us._names[item.strengthKey], /Synthetic Endurance\/Design Strength Assumption/);
+  }
+
+  // Independently compare the complete Lewis beam-strength and wear-load
+  // calculations for one identical physical geometry in SI and US frames.
+  const mmToIn = value => convertUnitValue(value, "mm", "in");
+  const lbToN = value => convertUnitValue(value, "lb_f", "N");
+  const moduleMm = 3;
+  const normalModuleMm = 3;
+  const faceWidthMm = 10;
+  const pitchDiameterMm = 60;
+  const formFactor = 0.3;
+  const ratioFactor = 0.4;
+  const kf = 1.45;
+  const psiRad = convertUnitValue(20, "°", "rad");
+  const cos2 = Math.cos(psiRad) ** 2;
+
+  const spurStrengthSI = 250 * faceWidthMm * moduleMm * formFactor / kf;
+  const spurDiametralPitchUS = convertUnitValue(1 / moduleMm, "teeth/mm", "teeth/in");
+  const spurStrengthUS = lbToN(
+    convertUnitValue(250, "MPa", "psi") * mmToIn(faceWidthMm) * formFactor /
+    (kf * spurDiametralPitchUS)
+  );
+  close(spurStrengthUS, spurStrengthSI, "spur Lewis beam-strength physical parity");
+
+  const spurWearSI = pitchDiameterMm * faceWidthMm * ratioFactor * 0.55;
+  const spurWearUS = lbToN(
+    mmToIn(pitchDiameterMm) * mmToIn(faceWidthMm) * ratioFactor *
+    convertUnitValue(0.55, "MPa", "psi")
+  );
+  close(spurWearUS, spurWearSI, "spur wear-load physical parity");
+
+  const helicalStrengthSI = 140 * faceWidthMm * normalModuleMm * formFactor / kf;
+  const helicalDiametralPitchUS = convertUnitValue(1 / normalModuleMm, "teeth/mm", "teeth/in");
+  const helicalStrengthUS = lbToN(
+    convertUnitValue(140, "MPa", "psi") * mmToIn(faceWidthMm) * formFactor /
+    (kf * helicalDiametralPitchUS)
+  );
+  close(helicalStrengthUS, helicalStrengthSI, "helical Lewis beam-strength physical parity");
+
+  const helicalWearSI = pitchDiameterMm * faceWidthMm * ratioFactor * 0.55 / cos2;
+  const helicalWearUS = lbToN(
+    mmToIn(pitchDiameterMm) * mmToIn(faceWidthMm) * ratioFactor *
+    convertUnitValue(0.55, "MPa", "psi") / cos2
+  );
+  close(helicalWearUS, helicalWearSI, "helical wear-load physical parity");
+});
+
 test("Historical ASA B17C allowable shear uses the governing minimum on both sides of the 0.60 material ratio", async () => {
   const topic = await loadTopic("shafting_asme_design");
   assert.ok(topic, "Historical ASA B17C shafting topic must load");
