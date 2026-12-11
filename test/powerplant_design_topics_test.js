@@ -1136,6 +1136,11 @@ test("Cengel Problem 9-50E independently validates the cold-air-standard Diesel 
   const Q_R = c_v * (T_4 - T_1);
   const W_net = Q_A - Q_R;
   const e_th = W_net / Q_A;
+  // The source rounds cp and cv independently (cp/cv = 1.4035, while k=1.4).
+  // Thus the energy-balance efficiency and the closed-form cold-air formula
+  // differ slightly before rounding; both reproduce the published 64.6%.
+  const e_th_full = 1 - (1 / r_k ** (k - 1)) *
+    ((r_c ** k - 1) / (k * (r_c - 1)));
 
   const state = {
     r_k, r_c, r_e, k, T_1, T_2, T_3, T_4,
@@ -1158,7 +1163,7 @@ test("Cengel Problem 9-50E independently validates the cold-air-standard Diesel 
     ["eq_diesel_qr", "Q_R", Q_R],
     ["eq_diesel_wnet", "W_net", W_net],
     ["eq_diesel_eth_basic", "e_th", e_th],
-    ["eq_diesel_eth_full", "e_th", e_th]
+    ["eq_diesel_eth_full", "e_th", e_th_full]
   ];
   const relations = new Map(topic.equations.map(relation => [relation.id, relation]));
   const closeDiesel = (actual, value, label, tolerance = 1e-9) => {
@@ -1172,8 +1177,11 @@ test("Cengel Problem 9-50E independently validates the cold-air-standard Diesel 
     assert.ok(relation, "Missing Diesel relation " + id);
     const rhs = relation.baseFormula.split("=")[1]?.trim();
     assert.ok(rhs, "Malformed Diesel equality " + id);
+    const evaluationState = id === "eq_diesel_eth_full"
+      ? { ...state, e_th: e_th_full }
+      : state;
     const result = evaluatePhysicalAST(
-      parseMathAST(rhs), state, target, topic.varsDb, relation.requiredUnits || null
+      parseMathAST(rhs), evaluationState, target, topic.varsDb, relation.requiredUnits || null
     );
     // Variable-exponent isentropic relations can be numerically valid while
     // the conservative dimensional analyzer reports "unknown" for k - 1.
@@ -1189,7 +1197,8 @@ test("Cengel Problem 9-50E independently validates the cold-air-standard Diesel 
   closeDiesel(T_4, 1173, "published state-4 temperature", 0.001);
   closeDiesel(Q_A, 306, "published heat input", 0.005);
   closeDiesel(Q_R, 108, "published heat rejection", 0.01);
-  closeDiesel(e_th, 0.646, "published thermal efficiency", 0.002);
+  closeDiesel(e_th, 0.646, "published energy-balance thermal efficiency", 0.002);
+  closeDiesel(e_th_full, 0.646, "published closed-form thermal efficiency", 0.002);
   closeDiesel(W_net, Q_A - Q_R, "cycle first-law energy closure");
   closeDiesel(e_th, 1 - Q_R / Q_A, "heat-engine efficiency identity");
   assert.ok(T_3 > T_2 && T_4 > T_1, "state temperatures follow the stated heat-addition/rejection sequence");
