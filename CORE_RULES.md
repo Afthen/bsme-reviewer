@@ -1,4 +1,4 @@
-<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@b32f8b72fd61d3cee6af7f5b39e4d01d294e68565084e6daa0d662140a8eb685 -->
+<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@5b72c5592e60a6833b4dca98815991d40ca06c4fd28c0fef529c531bc7b1e9fc -->
 
 # CORE_RULES.md
 > Canonical universal ruleset. Any synchronized copies are derived read-only snapshots.
@@ -137,6 +137,18 @@
       - **Diagnose before correcting:** On a failed check, inspect the diagnostic and identify the cause before editing again. Do not stack speculative fixes or repeat unchanged commands without a reason. E-07 governs repeated failure on the same root cause: after the second failure, stop guessing, record the dead end and open question, and yield.
       - **Preserve the integration gate:** Targeted iteration checks are a feedback strategy, not a replacement for verification. At the exact final commit, run the complete required suite once under E-08; after any subsequent change, rerun the affected checks and re-establish the exact final-head gate. Never omit, weaken, suppress, or fabricate a required check.
       - **Measure friction without optimizing away correctness:** Iteration count, corrective churn, elapsed time, repeated builds, and unrelated work are diagnostic signals for finding process bottlenecks—not performance targets or grounds for arbitrary time quotas. Never reward speed at the expense of semantic correctness, regression coverage, independent verification, or approval boundaries.
+
+- **E-18 — Conflict-free concurrent development and pre-integration collision control:**
+  - **Invariant:** Independent development may proceed concurrently, but no candidate may be integrated while it has an unresolved file-ownership, textual, generated-output, or semantic shared-resource collision with another active candidate or the target branch. Preventable conflicts must be detected and resolved before merge preparation reaches the merge operation.
+  - **Scope:** Applies across connected repositories and all concurrent branches, PRs, agents, contributors, and automation. It governs work ownership, shared files/resources, candidate preparation, and integration preflight. It does not impose a global one-candidate or one-task limit.
+  - **Failure:** Overlapping edits, generated-file churn, incompatible schema/API assumptions, lockfile/config contention, or concurrent shared-target mutations are first discovered during merge/rebase, causing avoidable conflict resolution, lost work, repeated audits, or stale exact-head evidence.
+  - **Ownership before implementation:** Every active candidate declares its intended write set at the smallest practical stable boundary (files, directories, modules, generated outputs, schemas, APIs, or other shared resources). Ownership reservations are exclusive for overlapping write sets. Candidates with disjoint write sets may proceed concurrently. A task may not silently expand its write set; it must re-check/reserve newly affected paths before editing them.
+  - **Shared-resource protocol:** Identify shared registries, indexes, manifests, lockfiles, central configuration, public interfaces, generated outputs, and integration-owned files explicitly. Assign one current owner or a serialized mutation queue for each such resource. Contributors work in isolated source inputs where possible; the designated owner regenerates/updates shared outputs after source changes are integrated or through a deterministic conflict-free handoff. Never let independent candidates race to author the same generated artifact.
+  - **Continuous collision detection:** At task start, before expanding scope, before committing, and immediately before integration, compare the candidate's declared and actual changed paths against the target and every relevant active candidate. Detect exact path overlap, rename/case-fold collisions, generated-output overlap, and declared shared-interface/resource overlap. A textual path-disjoint check alone is insufficient where contracts or generated outputs are coupled.
+  - **Fail-closed integration preflight:** Reject/hold integration when ownership is missing, reservations overlap, the target has moved, a candidate's diff changed after validation, or a textual/semantic collision remains unresolved. Reconcile against the latest target and candidate heads, verify the complete resulting diff and dependencies, rerun affected exact-head checks, then release the target-specific merge gate. Never force-push, overwrite, discard, or auto-resolve merely to clear a conflict.
+  - **Concurrency boundary:** Serialize only genuinely shared writes and mutations to the same target branch. Do not serialize independent implementation, review, test, or preparation work merely because another candidate is active. A blocked candidate does not block disjoint candidates.
+  - **Evidence:** The repository must retain machine-readable or otherwise auditable ownership/write-set declarations, overlap-check results, shared-resource ownership, and exact-head preflight evidence. Tests must prove disjoint candidates remain eligible and overlapping candidates are rejected before merge. If a platform or external contributor bypasses these controls, state that absolute prevention cannot be guaranteed and still fail closed when the collision is detected.
+
 ---
 
 ## 4. Rule Governance
@@ -172,6 +184,7 @@
 | E-15 | Proactive discovery and reconciliation stay within authorized priorities and bounded scope | Findings are recorded and prioritized; no silent scope expansion; scheduled automation is not misrepresented as an always-on agent |
 | E-16 | Event-based checkpoints after each bounded increment and before/after consequential operations; restart reconciliation against actual state | Checkpoint contains exact state, evidence, unfinished work, blockers, and next action; a fresh agent identifies discrepancies before resuming |
 | E-17 | Preserve correctness and approval boundaries while reducing avoidable iteration work; apply probes only to material uncertainty | Isolated probe evidence when needed, dependency-relevant feedback checks, diagnosed failures, semantic reuse where warranted, and the complete E-08 exact-head gate demonstrate bounded iteration without unnecessary work or reduced verification |
+| E-18 | Exclusive write-set reservations; continuous active-branch and shared-resource collision detection; fail-closed integration preflight | Disjoint candidates remain concurrently eligible; overlapping paths/resources are blocked before integration; ownership and exact-head preflight evidence is retained |
 
 ---
 
@@ -203,6 +216,7 @@ Local contracts may specialize only rules explicitly permitted by the authority 
 - **Merge gate:** The serialized control for mutating a shared target branch. It permits at most one merge/write operation at a time and requires a fresh target/candidate revalidation immediately before mutation and revalidation of affected candidates afterward.
 - **Queued PR:** An open PR awaiting a named prerequisite, review, verification, dependency, priority decision, or merge-gate turn. Queue position does not waive required checks or protected-change approval and does not imply that unrelated candidates must wait.
 
+- **Conflict-free concurrency:** Concurrent development under E-18, where candidates may proceed independently only while their reserved write sets and shared-resource dependencies do not collide; target mutations remain serialized.
 - **Single-agent execution:** Exactly one reasoning/execution agent is active across the connected repository ecosystem; deterministic automation, CI, tools, and human review are not additional agents.
 - **Level 2 autonomy:** The agent independently investigates, plans, implements, verifies, and prepares integration for owner-directed outcomes within established authority and constraints.
 - **Bounded Level 3 initiative:** The agent proactively discovers and reconciles work, but executes only within the authorized objective and priority envelope; out-of-scope opportunities are recorded and prioritized rather than silently adopted.
