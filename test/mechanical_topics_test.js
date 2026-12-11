@@ -1417,3 +1417,93 @@ test("Subramanian Examples 3.31-3.32 validate yielding-gap and elastic-spring th
   close(springDeflection + barShortening, deltaThermal,
     "spring movement plus bar compression equals free thermal expansion");
 });
+
+
+test("Subramanian Example 3.37 validates bonded copper/aluminum parallel-bar thermal interaction", async () => {
+  const topic = await loadTopic("stress_thermal_stress");
+
+  // R. Subramanian, Strength of Materials, 2nd ed., Example 3.37,
+  // printed pp. 117-118, Fig. 3.35. A 12 mm copper rod and a 20 mm OD,
+  // 4 mm-wall aluminum tube are bonded by rigid end plates; L=400 mm,
+  // T: 20→60°C. Copper: E=120 GPa, alpha=18e-6/°C. Aluminum:
+  // E=70 GPa, alpha=23e-6/°C. Source solution: common extension
+  // 0.3287 mm, equal/opposite interaction force 1381 N, copper tension
+  // 12.21 MPa, aluminum compression 6.88 MPa.
+  // Source: https://studylib.net/doc/27195727/-oxford-higher-education--subramanian--r---strength-of-ma...
+  const A_cu = Math.PI * 12 ** 2 / 4;
+  const A_al = Math.PI * (20 ** 2 - 12 ** 2) / 4;
+  const k_cu = 33.929200658769766;
+  const k_al = 35.18583772020568;
+  const k_comp = 17.27304760810097;
+  const copper = {
+    alpha_1: 18,
+    dT: 40,
+    L: 0.4,
+    A: A_cu,
+    E: 120,
+    k_b: k_cu,
+    delta_th: 0.288,
+    _u: {
+      alpha_1: "um/(m*Δ°C)", dT: "Δ°C", L: "m",
+      A: "mm^2", E: "GPa", k_b: "kN/mm", delta_th: "mm"
+    }
+  };
+  const aluminum = {
+    alpha_1: 23,
+    dT: 40,
+    L: 0.4,
+    A: A_al,
+    E: 70,
+    k_b: k_al,
+    delta_th: 0.368,
+    _u: {
+      alpha_1: "um/(m*Δ°C)", dT: "Δ°C", L: "m",
+      A: "mm^2", E: "GPa", k_b: "kN/mm", delta_th: "mm"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_th_bar_stiff", copper),
+    k_cu, "copper rod axial stiffness");
+  close(evaluateTopicRelation(topic, "eq_stress_th_bar_stiff", aluminum),
+    k_al, "aluminum tube axial stiffness");
+  close(evaluateTopicRelation(topic, "eq_stress_th_exp_direct", copper),
+    0.288, "copper free thermal expansion");
+  close(evaluateTopicRelation(topic, "eq_stress_th_exp_direct", aluminum),
+    0.368, "aluminum free thermal expansion");
+
+  const interaction = {
+    alpha_1: 18,
+    alpha_2: 23,
+    d_alpha: 5,
+    L: 0.4,
+    dT: 40,
+    k_b: k_cu,
+    k_2: k_al,
+    k_comp,
+    P_comp: 1.3818438086480778,
+    _u: {
+      alpha_1: "um/(m*Δ°C)", alpha_2: "um/(m*Δ°C)",
+      d_alpha: "um/(m*Δ°C)", L: "m", dT: "Δ°C",
+      k_b: "kN/mm", k_2: "kN/mm", k_comp: "kN/mm",
+      P_comp: "kN"
+    }
+  };
+  close(evaluateTopicRelation(topic, "eq_stress_th_dalpha", interaction),
+    5, "aluminum-minus-copper expansion coefficient");
+  close(1 / k_comp, 1 / k_cu + 1 / k_al,
+    "parallel-member interaction compliance identity");
+  close(evaluateTopicRelation(topic, "eq_stress_th_comp_force", interaction),
+    1.3818438086480778, "equal-and-opposite composite interaction force");
+
+  const copperMechanical = 0.04072727272727273;
+  const aluminumMechanical = 0.03927272727272728;
+  close(0.288 + copperMechanical, 0.32872727272727276,
+    "copper final extension (tension)");
+  close(0.368 - aluminumMechanical, 0.3287272727272727,
+    "aluminum final extension (compression)");
+  close(0.288 + copperMechanical, 0.368 - aluminumMechanical,
+    "bonded members share a common final extension");
+  close(1.3818438086480778 * 1000 / A_cu,
+    12.218181818181819, "copper tensile stress magnitude");
+  close(1.3818438086480778 * 1000 / A_al,
+    6.872727272727273, "aluminum compressive stress magnitude");
+});
