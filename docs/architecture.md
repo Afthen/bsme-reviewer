@@ -87,9 +87,8 @@ Dimensional admission is topic-schema-specific metadata. Store it in the topic's
 ## Data flow and persistence
 
 - The browser app uses native ES modules; there is no bundler.
-- KaTeX is loaded from a CDN.
-- Generated-problem progress, the selected Study Modes, and active activity progress use browser `localStorage`. Standalone problem practice has its own snapshot key; Study stores each independent problem activity separately and derives a shared snapshot key only for an explicitly bundled activity.
-- Previously imported MCQ banks remain in `IndexedDB` for existing users; new uploads are not offered in the student interface.
+- KaTeX is loaded from jsDelivr; ordinary static-asset requests disclose request metadata, but the asset URLs do not carry learner records. See [Local Data and Privacy](local-data-and-privacy.md) for the current network boundary.
+- Formula, MCQ, and unit-conversion evidence use separate browser-local ledgers. Preferences and active problem/Study sessions are also stored in `localStorage`; previously imported MCQ banks remain in a separate IndexedDB store. See [Local Data and Privacy](local-data-and-privacy.md) for the canonical key/store inventory, portable export scope, and deletion limitations.
 - The application is a local browser application, not a server-backed multi-user service.
 
 For the rationale behind these boundaries, see [Engineering Philosophy](engineering-philosophy.md). For authoring rules, see [Topic Authoring](topic-authoring.md).
