@@ -367,6 +367,8 @@ test("thick-walled cylinder scenarios match independent Lamé and closed-end dis
     const lameB = fixture.p * a2 * b2 / denominator;
     const hoopInner = lameA + lameB / a2;
     const hoopOuter = lameA + lameB / b2;
+    const radialInnerSigned = lameA - lameB / a2;
+    const radialOuterSigned = lameA - lameB / b2;
     const radialInnerMagnitude = fixture.p;
     const longitudinal = lameA;
     const maxShearAtBore = (hoopInner + radialInnerMagnitude) / 2;
@@ -374,6 +376,8 @@ test("thick-walled cylinder scenarios match independent Lamé and closed-end dis
     const outerDiameterGrowth = 2 * outerDisplacement;
     const rankineFactor = fixture.Sy / hoopInner;
 
+    close(radialInnerSigned, -fixture.p, sys + " inner radial boundary condition");
+    close(radialOuterSigned, 0, sys + " zero external-pressure outer radial boundary condition");
     close(inUnit(state, "sigma_t_i", fixture.stressUnit), hoopInner, sys + " inner hoop stress");
     close(inUnit(state, "sigma_t_o", fixture.stressUnit), hoopOuter, sys + " outer hoop stress");
     close(inUnit(state, "sigma_r_i", fixture.stressUnit), radialInnerMagnitude,
