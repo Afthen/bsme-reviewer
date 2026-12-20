@@ -35,7 +35,7 @@ export const TASK_PROFILES = {
       { id: "startup-benchmark", argv: ["node", "scripts/benchmark_browser_startup.js"], timeoutSeconds: 900 },
     ],
     writeRoots: ["src", "types", "test", "tests", "scripts", "docs"],
-    evidencePaths: ["browser-artifacts", "github-interface-artifacts", "browser-performance.json", "browser-performance.log"],
+    evidencePaths: ["browser-artifacts", "github-interface-artifacts", "browser-performance.json"],
   },
 } as const satisfies Record<TaskProfileId, TaskProfile>;
 
