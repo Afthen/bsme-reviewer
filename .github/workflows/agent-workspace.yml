@@ -90,28 +90,6 @@ jobs:
         run: |
           node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const {dispatchPayload,shouldExecuteIssueEdit}=require("./control-plane/scripts/agent-workspace/request.cjs");const body=process.env.ISSUE_BODY||"";const payload=dispatchPayload(body);const digest=crypto.createHash("sha256").update(payload,"utf8").digest("hex");const execute=process.env.ISSUE_ACTION!=="edited"||shouldExecuteIssueEdit(process.env.PREVIOUS_ISSUE_BODY||"",body);fs.appendFileSync(process.env.GITHUB_OUTPUT,"digest="+digest+"\nexecute="+String(execute)+"\n");console.log("Dispatch payload SHA-256: "+digest+"; execute="+execute);'
 
-      - name: Resolve the current task branch directly from GitHub
-        id: target_branch
-        if: steps.node_setup.outcome == 'success' && github.event_name == 'issues' && steps.dispatch_key.outputs.execute == 'true'
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
-        with:
-          github-token: ${{ github.token }}
-          script: |
-            const body = context.payload.issue?.body || "";
-            const match = body.match(/<!-- agent-task:v1 -->\s*\x60{3}json\s*([\s\S]*?)\s*\x60{3}/);
-            if (!match) { core.setOutput("source_sha", context.sha); core.setOutput("commit_sha", context.sha); core.info("No task checkpoint metadata; using the event commit."); return; }
-            const task = JSON.parse(match[1]);
-            if (task.readiness !== "active") throw new Error("workspace execution requires an active DAG task.");
-            const branchValue = task.checkpoint?.branch;
-            const sourceSha = task.checkpoint?.base;
-            if (typeof branchValue !== "string" || !branchValue.trim() || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(sourceSha || "")) throw new Error("task execution requires an exact task branch and immutable source SHA.");
-            const branchRef = branchValue.startsWith("refs/heads/") ? branchValue.slice("refs/heads/".length) : branchValue;
-            if (!branchRef || branchRef === "main" || branchRef.split("/").some(part => !part || part === "." || part === "..")) throw new Error("protected or non-canonical task branch.");
-            const { data: liveBranch } = await github.rest.git.getRef({ owner: context.repo.owner, repo: context.repo.repo, ref: "heads/" + branchRef });
-            core.setOutput("source_sha", sourceSha.toLowerCase());
-            core.setOutput("commit_sha", liveBranch.object.sha.toLowerCase());
-            core.info("Resolved immutable task base " + sourceSha + " and current branch head " + liveBranch.object.sha + ".");
-
       - name: Validate and materialize the request
         id: request
         if: steps.node_setup.outcome == 'success' && (github.event_name == 'workflow_dispatch' || (steps.dispatch_key.outcome == 'success' && steps.dispatch_key.outputs.execute == 'true'))
@@ -129,8 +107,8 @@ jobs:
           REPOSITORY_OWNER: ${{ github.repository_owner }}
           REQUEST_JSON: ${{ inputs.request_json }}
           TASK_ID: ${{ inputs.task_id }}
-          COMMIT_SHA: ${{ steps.target_branch.outputs.commit_sha || inputs.commit_sha || github.sha }}
-          SOURCE_SHA: ${{ steps.target_branch.outputs.source_sha || inputs.commit_sha || github.sha }}
+          COMMIT_SHA: ${{ inputs.commit_sha || github.sha }}
+          SOURCE_SHA: ${{ inputs.commit_sha || github.sha }}
           EXECUTION_PROFILE: ${{ inputs.execution_profile }}
         run: node control-plane/scripts/agent-workspace/request.cjs
 
