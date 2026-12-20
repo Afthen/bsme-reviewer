@@ -1,5 +1,5 @@
 declare module "node:fs" {
-  export interface Stats {
+  export interface Dirent {\n    readonly name: string;\n    isDirectory(): boolean;\n    isFile(): boolean;\n    isSymbolicLink(): boolean;\n  }\n  export interface Stats {
     isSymbolicLink(): boolean;
     isDirectory(): boolean;
     isFile(): boolean;
@@ -12,7 +12,7 @@ declare module "node:fs" {
   export function appendFileSync(path: string, data: string, options?: { encoding?: string }): void;
   export function unlinkSync(path: string): void;
   export function renameSync(oldPath: string, newPath: string): void;
-  export function readFileSync(path: string, encoding: "utf8"): string;
+  export function readFileSync(path: string, encoding: "utf8"): string;\n  export function readFileSync(path: string): Uint8Array;\n  export function readdirSync(path: string, options: { withFileTypes: true }): Dirent[];
 }
 
 declare module "node:path" {
@@ -44,7 +44,7 @@ declare module "node:child_process" {
 
 declare module "node:crypto" {
   export interface Hash {
-    update(data: string): Hash;
+    update(data: string | Uint8Array): Hash;
     digest(encoding: "hex"): string;
   }
   export function createHash(algorithm: "sha256"): Hash;
