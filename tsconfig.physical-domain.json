@@ -10,5 +10,6 @@
     "src/core/physical-domain.ts"
   ],
   "rootDir": "src",
-  "outDir": "src"
+  "outDir": "src",
+  "exclude": []
 }
