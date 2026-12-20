@@ -5,10 +5,11 @@ const {createEventMetadata,validateEventMetadata}=require("../agent-event-metada
 const {extractLeadingFencedCode,isValidIdentifier,isTaskProfileId,isHexSha,isSha256Digest,hasControlCharacters}=require("../structured-text.cjs");
 function pathsOverlap(left,right){return left===right||left.startsWith(right.replace(/\/$/,"")+"/")||right.startsWith(left.replace(/\/$/,"")+"/");}
 const MARKER="<!-- agent-workspace:dispatch:v1 -->",AUTHOR_MARKER="<!-- authored-by:assistant -->";
-const ROOT_FILES=new Set(["index.html","manifest.json","service-worker.js","README.md","package.json","package-lock.json","agent-repo.json"]);
-const ROOT_DIRS=new Set(["css","design","docs","icons","js","scripts","src","tests","types","schemas"]);
-const FORBIDDEN=new Set(["AGENTS.md","CORE_RULES.md","AGENTS.index.json"]);
-const GENERATED_FILES=new Set(["service-worker.js","js/domain.js","js/storage.js","js/view.js","js/movement-form.js","js/ui-controller.js","js/reconciliation-controller.js","js/transaction-controller.js"]);
+const ROOT_FILES=new Set(["index.html","README.md","package.json","package-lock.json","tsconfig.json","tsconfig.physical-domain.json"]);
+const ROOT_DIRS=new Set(["assets","docs","scripts","src","styles","test","tests","types","schemas"]);
+const FORBIDDEN=new Set(["AGENTS.md","CORE_RULES.md"]);
+const GENERATED_FILES=new Set(["src/topics/index.js","src/mcq/index.js"]);
+function validateWriteSetPath(v){if(ROOT_DIRS.has(v)||ROOT_FILES.has(v))return v;return validateFilePath(v);}
 function validateFilePath(v,options={}) {
  if(typeof v!=="string"||!v||v.length>240||v.startsWith("/")||v.includes("\\")||v.includes("\0"))throw Error("file path must be a short relative POSIX path.");
  const p=v.split("/");
@@ -89,7 +90,7 @@ function validateRequest(v,tasks,env=process.env){
  const execution=normalizeExecution(v.execution,v.taskId,env);
  const writeSet=v.writeSet===undefined?[]:v.writeSet;
  if(!Array.isArray(writeSet)||writeSet.length>20)throw Error("writeSet must be an array of at most 20 paths.");
- const normalizedWriteSet=[...new Set(writeSet.map(validateFilePath))];
+ const normalizedWriteSet=[...new Set(writeSet.map(validateWriteSetPath))];
  if(normalizedWriteSet.length!==writeSet.length)throw Error("writeSet contains duplicate paths.");
  const files=v.files===undefined?[]:v.files;
  if(!Array.isArray(files)||files.length>execution.fileBudget)throw Error("files must not exceed the declared execution.fileBudget.");
@@ -139,7 +140,7 @@ function main(env=process.env){
   }else throw Error("unsupported dispatch event.");
   const tasks=JSON.parse(fs.readFileSync(path.join(__dirname,"tasks.json"),"utf8"));
   const r=validateRequest(raw,tasks,env);
-  if(env.GITHUB_EVENT_NAME==="issues"&&r.files.length){
+  if(r.files.length){
    if(!r.writeSet.length)throw Error("file operations require a non-empty request writeSet.");
    validateWriteSet(r.files.map(file=>file.path),r.writeSet);
    validateWriteSet(r.files.map(file=>file.path),tasks.tasks[r.taskId].writePaths||[]);
