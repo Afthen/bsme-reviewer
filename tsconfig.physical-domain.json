@@ -6,5 +6,9 @@
     "rootDir": "src",
     "outDir": "src"
   },
-  "include": ["src/core/physical-domain.ts", "types/engineering.ts"]
+  "include": [
+    "src/core/physical-domain.ts"
+  ],
+  "rootDir": "src",
+  "outDir": "src"
 }
