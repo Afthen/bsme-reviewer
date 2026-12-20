@@ -42,7 +42,8 @@ test("rejects non-exact source revisions and unsafe branch names", () => {
 });
 
 test("rejects path traversal, absolute paths, and paths outside the profile write roots", () => {
-  for (const path of ["../package.json", "/tmp/pwned", "src/../../package.json", ".github/workflows/tests.yml", "scripts/agent-workspace/protocol.ts", "src/bad\\nname.ts"]) {
+  const controlPath = "src/bad" + String.fromCharCode(10) + "name.ts";
+  for (const path of ["../package.json", "/tmp/pwned", "src/../../package.json", ".github/workflows/tests.yml", "scripts/agent-workspace/protocol.ts", controlPath]) {
     const result = validateWorkspaceRequest(validRequest({ files: [{ operation: "write", path, content: "x" }] }));
     assert.equal(result.ok, false, path);
   }
