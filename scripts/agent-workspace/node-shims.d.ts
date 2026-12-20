@@ -1,5 +1,11 @@
 declare module "node:fs" {
-  export interface Dirent {\n    readonly name: string;\n    isDirectory(): boolean;\n    isFile(): boolean;\n    isSymbolicLink(): boolean;\n  }\n  export interface Stats {
+  export interface Dirent {
+    readonly name: string;
+    isDirectory(): boolean;
+    isFile(): boolean;
+    isSymbolicLink(): boolean;
+  }
+  export interface Stats {
     isSymbolicLink(): boolean;
     isDirectory(): boolean;
     isFile(): boolean;
@@ -12,7 +18,9 @@ declare module "node:fs" {
   export function appendFileSync(path: string, data: string, options?: { encoding?: string }): void;
   export function unlinkSync(path: string): void;
   export function renameSync(oldPath: string, newPath: string): void;
-  export function readFileSync(path: string, encoding: "utf8"): string;\n  export function readFileSync(path: string): Uint8Array;\n  export function readdirSync(path: string, options: { withFileTypes: true }): Dirent[];
+  export function readFileSync(path: string, encoding: "utf8"): string;
+  export function readFileSync(path: string): Uint8Array;
+  export function readdirSync(path: string, options: { withFileTypes: true }): Dirent[];
 }
 
 declare module "node:path" {
