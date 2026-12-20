@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+import { inspectCanonicalPhysicalDomain } from "../src/core/physical-domain.js";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -30,4 +31,13 @@ test("generated physical-domain JavaScript matches its TypeScript source", () =>
   }).outputText.trim();
   const actual = readFileSync(outputPath, "utf8").trim();
   assert.equal(actual, expected, "Generated browser runtime must match TypeScript source.");
+});
+
+test("compiled physical-domain evaluator preserves domain semantics", () => {
+  assert.equal(inspectCanonicalPhysicalDomain(0, { positive: true }, {} )?.reason, "below-minimum");
+  assert.equal(inspectCanonicalPhysicalDomain(0, { nonNegative: true }, {}), null);
+  assert.equal(inspectCanonicalPhysicalDomain(10, { max: 10, maxInclusive: false }, {})?.reason, "above-maximum");
+  assert.equal(inspectCanonicalPhysicalDomain(2.5, { integer: true }, {})?.reason, "must-be-integer");
+  assert.equal(inspectCanonicalPhysicalDomain(3, { oneOf: [1, 2] }, {})?.reason, "not-in-allowed-values");
+  assert.equal(inspectCanonicalPhysicalDomain(Number.NaN, {}, {})?.reason, "not-finite");
 });
