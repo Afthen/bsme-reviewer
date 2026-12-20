@@ -114,6 +114,25 @@ jobs:
           AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
         run: node control-plane/.agent-workspace-build/execute.js
 
+      - name: Create artifact integrity manifest and checkpoint
+        if: always() && steps.request.outputs.execute == 'true' && steps.request.outputs.valid == 'true'
+        id: checkpoint
+        continue-on-error: true
+        env:
+          AGENT_WORKSPACE_INTEGRITY_MODE: "write"
+          AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
+          CONTROLLER_SHA: ${{ github.sha }}
+        run: node control-plane/.agent-workspace-build/integrity.js
+
+      - name: Independently verify artifact manifest and checkpoint
+        if: always() && steps.checkpoint.outcome == 'success'
+        id: verify_checkpoint
+        continue-on-error: true
+        env:
+          AGENT_WORKSPACE_INTEGRITY_MODE: "verify"
+          AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
+        run: node control-plane/.agent-workspace-build/integrity.js
+
       - name: Upload request, result, logs, and patch
         if: always() && steps.request.outputs.execute == 'true'
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
@@ -130,7 +149,11 @@ jobs:
           REQUEST_VALID: ${{ steps.request.outputs.valid }}
           TARGET_CHECKOUT: ${{ steps.target.outcome }}
           EXECUTION: ${{ steps.execute.outcome }}
+          CHECKPOINT: ${{ steps.checkpoint.outcome }}
+          VERIFY_CHECKPOINT: ${{ steps.verify_checkpoint.outcome }}
         run: |
           test "$REQUEST_VALID" = "true"
           test "$TARGET_CHECKOUT" = "success"
           test "$EXECUTION" = "success"
+          test "$CHECKPOINT" = "success"
+          test "$VERIFY_CHECKPOINT" = "success"
