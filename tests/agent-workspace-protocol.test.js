@@ -102,16 +102,20 @@ test("parses only a versioned issue dispatch payload and ignores metadata-only e
     taskId: "repository-checks",
     executionProfile: "github-hosted-ephemeral",
     commitSha: "b".repeat(40),
+    sourceBranch: "migration/test-task",
     files: [],
     timeBudgetSeconds: 600,
     outputBudgetBytes: 1024 * 1024,
     fileBudget: 5,
   });
-  const body = "<!-- authored-by:assistant -->\\n<!-- agent-workspace:dispatch:v1 -->\\n\x60\x60\x60json\\n" + payload + "\\n\x60\x60\x60\\n";
+  const newline = String.fromCharCode(10);
+  const body = ["<!-- authored-by:assistant -->", "<!-- agent-workspace:dispatch:v1 -->", "```json", payload, "```", ""].join(newline);
   assert.equal(dispatchPayload(body), payload);
-  assert.equal(shouldExecuteIssueEdit(body, body + "\\nmetadata"), false);
+  assert.equal(shouldExecuteIssueEdit(body, body + newline + "metadata"), false);
   assert.equal(shouldExecuteIssueEdit(body, body.replace('"timeBudgetSeconds":600', '"timeBudgetSeconds":601')), true);
-  assert.equal(parseDispatchRequest(body).ok, true);
+  const parsed = parseDispatchRequest(body);
+  assert.equal(parsed.ok, true);
+  if (parsed.ok) assert.equal(parsed.validation.ok, true);
   assert.equal(parseDispatchRequest("no dispatch").ok, false);
 });
 
