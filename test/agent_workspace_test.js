@@ -136,6 +136,9 @@ test("Level 1 workflow is owner-only, read-only, exact-SHA, and action-pinned", 
   assert.match(workflowText, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
   assert.match(workflowText, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
   assert.match(workflowText, /actions\/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f/);
+  const actionRefs = [...workflowText.matchAll(/^\\s*uses:\\s*([^\\s]+)/gm)].map(match => match[1]);
+  assert.equal(actionRefs.every(reference => /@[a-f0-9]{40}$/.test(reference)), true);
+  assert.match(workflowText, /ref:\\s*\\$\\{\\{\\s*steps\\.request\\.outputs\\.commit_sha\\s*\\}\\}/);
   assert.doesNotMatch(workflowText, /git\s+(?:push|commit|merge)\b/);
 });
 
