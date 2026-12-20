@@ -24,9 +24,11 @@ function isSafeRelativePath(value: unknown): value is string {
 }
 
 function validateFileOperation(value: unknown, roots: readonly string[]): value is FileOperation {
-  if (!isRecord(value) || !isSafeRelativePath(value.path)) return false;
-  if (!roots.some((root) => value.path.startsWith(root + "/"))) return false;
-  if (value.path === "scripts/agent-workspace" || value.path.startsWith("scripts/agent-workspace/")) return false;
+  if (!isRecord(value)) return false;
+  const path = value.path;
+  if (!isSafeRelativePath(path)) return false;
+  if (!roots.some((root) => path.startsWith(root + "/"))) return false;
+  if (path === "scripts/agent-workspace" || path.startsWith("scripts/agent-workspace/")) return false;
   if (value.operation === "write") {
     return Object.keys(value).every((key) => key === "operation" || key === "path" || key === "content")
       && typeof value.content === "string"
