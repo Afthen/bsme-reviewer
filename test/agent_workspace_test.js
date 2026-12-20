@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import crypto from "node:crypto";
 import request from "../scripts/agent-workspace/request.cjs";
 import prepare from "../scripts/agent-workspace/prepare.cjs";
 import executor from "../scripts/agent-workspace/execute.cjs";
@@ -35,6 +36,105 @@ test("workspace request accepts only a registered profile and an exact source SH
   assert.equal(value.files[0].path, "src/core/example.ts");
   assert.equal(request.validateFilePath("app.js"), "app.js");
   assert.deepEqual(value.writeSet, ["src"]);
+});
+
+test("issue dispatch can target an exact feature-branch SHA without changing the trusted controller SHA", () => {
+  const controllerSha = "a".repeat(40);
+  const featureSha = "b".repeat(40);
+  const value = request.validateRequest({
+    schemaVersion: 1,
+    taskId: "repository-checks",
+    executionProfile: "github-hosted-ephemeral",
+    commitSha: featureSha,
+    files: []
+  }, tasks, {
+    SOURCE_SHA: controllerSha,
+    COMMIT_SHA: controllerSha,
+    GITHUB_EVENT_NAME: "issues",
+    GITHUB_RUN_ID: "123456"
+  });
+  assert.equal(value.sourceSha, controllerSha);
+  assert.equal(value.commitSha, featureSha);
+});
+
+test("uploaded normalized request bytes reproduce the checkpoint request digest", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-workspace-checkpoint-"));
+  const input = path.join(root, "input");
+  const output = path.join(root, "output");
+  fs.mkdirSync(input);
+  fs.mkdirSync(output);
+  try {
+    const controllerSha = "a".repeat(40);
+    const featureSha = "b".repeat(40);
+    const body = [
+      "<!-- authored-by:assistant -->",
+      request.MARKER,
+      "",
+      "```json",
+      JSON.stringify({
+        schemaVersion: 1,
+        taskId: "repository-checks",
+        executionProfile: "github-hosted-ephemeral",
+        commitSha: featureSha,
+        files: []
+      }),
+      "```"
+    ].join("\n");
+    request.main({
+      AGENT_WORKSPACE_INPUT: input,
+      AGENT_WORKSPACE_OUTPUT: output,
+      GITHUB_EVENT_NAME: "issues",
+      GITHUB_RUN_ID: "123456",
+      SOURCE_SHA: controllerSha,
+      COMMIT_SHA: controllerSha,
+      CONTROLLER_SHA: controllerSha,
+      ISSUE_USER: "Afthen",
+      REPOSITORY_OWNER: "Afthen",
+      ISSUE_TITLE: "[AGENT WORKSPACE] checkpoint contract test",
+      ISSUE_BODY: body
+    });
+    const inputPath = path.join(input, "request.json");
+    const outputPath = path.join(output, "request.json");
+    const requestBytes = fs.readFileSync(inputPath);
+    assert.deepEqual(fs.readFileSync(outputPath), requestBytes);
+    const normalized = JSON.parse(requestBytes.toString("utf8"));
+    assert.equal(normalized.sourceSha, controllerSha);
+    assert.equal(normalized.commitSha, featureSha);
+
+    fs.writeFileSync(path.join(output, "workspace.patch"), "");
+    const now = new Date().toISOString();
+    fs.writeFileSync(path.join(output, "result.json"), JSON.stringify({
+      schemaVersion: 1,
+      status: "success",
+      requestId: normalized.requestId,
+      taskId: normalized.taskId,
+      executionProfile: normalized.executionProfile,
+      execution: normalized.execution,
+      requestedCommitSha: normalized.commitSha,
+      checkedOutCommitSha: normalized.commitSha,
+      controllerCommitSha: controllerSha,
+      runner: { os: "Linux", nodeVersion: "v22.16.0" },
+      startedAt: now,
+      finishedAt: now,
+      durationMs: 0,
+      commands: [],
+      changedPaths: [],
+      patchFile: "workspace.patch",
+      artifacts: ["workspace.patch"],
+      errors: [],
+      limitations: []
+    }, null, 2) + "\n");
+    checkpoint.createCheckpoint(inputPath, output);
+    const savedCheckpoint = JSON.parse(fs.readFileSync(path.join(output, "checkpoint.json"), "utf8"));
+    assert.equal(
+      savedCheckpoint.requestSha256,
+      crypto.createHash("sha256").update(fs.readFileSync(outputPath)).digest("hex")
+    );
+    manifests.writeManifest(output);
+    assert.equal(checkpointVerifier.verifyCheckpoint(inputPath, output).valid, true);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("workspace request rejects traversal, governance, generated, and workflow paths", () => {

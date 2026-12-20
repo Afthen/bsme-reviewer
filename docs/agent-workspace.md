@@ -25,6 +25,7 @@ Create an issue as the repository owner with a title beginning `[AGENT WORKSPACE
   "schemaVersion": 1,
   "taskId": "full-verification",
   "executionProfile": "github-hosted-ephemeral",
+  "commitSha": "optional exact 40- or 64-character source commit",
   "writeSet": ["src", "test"],
   "files": [],
   "execution": {
@@ -63,7 +64,7 @@ The task profile determines the fixed command list, timeouts, evidence paths, ge
 The versioned request contract is `schemas/agent-workspace/request.v1.schema.json`.
 
 - Only the repository owner can dispatch.
-- The exact triggering source SHA and checkout SHA are recorded separately.
+- The trusted triggering main SHA and checkout SHA are recorded separately. Owner-authored issue requests may specify an optional exact `commitSha` to test a disposable feature-branch commit; it must be a full 40- or 64-character SHA. The controller SHA remains the triggering `main` commit.
 - Maximum 20 file operations.
 - Maximum 48 KiB per written file and 192 KiB combined file content; the issue-dispatch body itself is capped at 64 KiB by the transport.
 - Only relative POSIX paths within approved repository areas are accepted.
@@ -78,7 +79,7 @@ The workflow uses an ephemeral runner and does not claim to be a hostile-code sa
 
 The artifact contains:
 
-- normalized request and request digest
+- exact normalized request bytes (the same bytes hashed into the checkpoint) and request digest
 - machine-readable execution result
 - command logs and exit status
 - exact requested, checked-out, and controller commit SHAs

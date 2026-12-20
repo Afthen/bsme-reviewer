@@ -130,6 +130,11 @@
         "type": "string",
         "maxLength": 240
       }
+    },
+    "commitSha": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$",
+      "description": "Optional exact source checkout commit. For owner-authored issue dispatch, sourceSha remains the trusted triggering main commit while commitSha may target a disposable feature-branch commit."
     }
   },
   "allOf": [
