@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { fileURLToPath } from "node:url";
 
@@ -18,4 +19,15 @@ test("strict TypeScript domain contracts compile without diagnostics", () => {
     getNewLine: () => ts.sys.newLine
   });
   assert.equal(diagnostics.length, 0, message);
+});
+
+test("generated physical-domain JavaScript matches its TypeScript source", () => {
+  const sourcePath = path.join(root, "src/core/physical-domain.ts");
+  const outputPath = path.join(root, "src/core/physical-domain.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated browser runtime must match TypeScript source.");
 });
