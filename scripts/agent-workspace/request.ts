@@ -41,6 +41,8 @@ function writeResult(status: "rejected", errors: readonly string[]): void {
 }
 
 export function prepareWorkspaceRequest(): boolean {
+  output("valid", "false");
+  output("execute", "true");
   const eventName = env("GITHUB_EVENT_NAME");
   const issueBody = env("ISSUE_BODY");
   const previousBody = env("PREVIOUS_ISSUE_BODY");
