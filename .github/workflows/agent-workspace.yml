@@ -79,7 +79,6 @@ jobs:
           CONTROLLER_SHA: ${{ github.sha }}
           DISPATCH_ACTOR: ${{ github.actor }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_OUTPUT: ${{ github.output }}
           ISSUE_ACTION: ${{ github.event.action }}
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
