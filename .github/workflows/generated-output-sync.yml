@@ -1,0 +1,76 @@
+name: Generated Output Sync
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: generated-output-sync-${{ github.event.issue.id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.actor == github.repository_owner && github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, '[GENERATED OUTPUT SYNC]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact main source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund --silent
+
+      - name: Regenerate declared outputs
+        run: |
+          npm run gen:registry --silent
+          npm run build:types --silent
+
+      - name: Verify generated output and regression
+        run: |
+          npm run verify:types --silent
+          npm test --silent
+
+      - name: Push verified generated-output branch
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --check
+          if git diff --quiet -- src/core/physical-domain.js src/topics/index.js src/mcq/index.js; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          unexpected=$(git status --porcelain --untracked-files=all | awk '{print $2}' | grep -Ev '^(src/core/physical-domain.js|src/topics/index.js|src/mcq/index.js)$' || true)
+          if [ -n "$unexpected" ]; then
+            printf 'Unexpected generated-sync changes:\\n%s\\n' "$unexpected" >&2
+            exit 1
+          fi
+
+          branch="chore/generated-output-sync-${GITHUB_RUN_ID}"
+          git switch -c "$branch"
+          git add src/core/physical-domain.js src/topics/index.js src/mcq/index.js
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(generated): synchronize runtime outputs"
+          gh auth setup-git
+          git push --set-upstream origin "$branch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
