@@ -21,14 +21,13 @@ export function dispatchPayload(issueBody: string): string | null {
   if (issueBody.length > MAX_BODY_LENGTH) return null;
   const markerIndex = issueBody.indexOf(DISPATCH_MARKER);
   if (markerIndex < 0) return null;
+  if (markerIndex > 0 && issueBody[markerIndex - 1] !== "\n" && issueBody[markerIndex - 1] !== "\r") return null;
   const afterMarker = issueBody.slice(markerIndex + DISPATCH_MARKER.length);
   const openingFence = afterMarker.match(/^\s*\x60{3}json\s*\r?\n/);
   if (!openingFence) return null;
   const contentStart = openingFence[0].length;
   const closingFence = afterMarker.indexOf("\n\x60\x60\x60", contentStart);
   if (closingFence < 0) return null;
-  const trailing = afterMarker.slice(closingFence + 4).trim();
-  if (trailing.length > 0) return null;
   return afterMarker.slice(contentStart, closingFence).trim();
 }
 
