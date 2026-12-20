@@ -100,11 +100,21 @@ jobs:
 
       - name: Install locked target dependencies without lifecycle scripts
         if: steps.target.outcome == 'success'
+        id: dependencies
         working-directory: workspace
         run: npm ci --ignore-scripts
 
+      - name: Install pinned Playwright and Chromium for browser profiles
+        if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true'
+        id: browser
+        continue-on-error: true
+        working-directory: workspace
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          npx playwright install chromium
+
       - name: Execute registered task and collect patch
-        if: steps.target.outcome == 'success'
+        if: steps.dependencies.outcome == 'success' && (steps.request.outputs.requires_chromium != 'true' || steps.browser.outcome == 'success')
         id: execute
         continue-on-error: true
         env:
@@ -148,12 +158,17 @@ jobs:
         env:
           REQUEST_VALID: ${{ steps.request.outputs.valid }}
           TARGET_CHECKOUT: ${{ steps.target.outcome }}
+          DEPENDENCIES: ${{ steps.dependencies.outcome }}
+          REQUIRES_CHROMIUM: ${{ steps.request.outputs.requires_chromium }}
+          BROWSER: ${{ steps.browser.outcome }}
           EXECUTION: ${{ steps.execute.outcome }}
           CHECKPOINT: ${{ steps.checkpoint.outcome }}
           VERIFY_CHECKPOINT: ${{ steps.verify_checkpoint.outcome }}
         run: |
           test "$REQUEST_VALID" = "true"
           test "$TARGET_CHECKOUT" = "success"
+          test "$DEPENDENCIES" = "success"
+          if [ "$REQUIRES_CHROMIUM" = "true" ]; then test "$BROWSER" = "success"; fi
           test "$EXECUTION" = "success"
           test "$CHECKPOINT" = "success"
           test "$VERIFY_CHECKPOINT" = "success"
