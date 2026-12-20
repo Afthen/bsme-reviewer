@@ -53,4 +53,5 @@ declare const process: {
   readonly env: Record<string, string | undefined>;
   readonly platform: string;
   readonly version: string;
+  exitCode?: number;
 };
