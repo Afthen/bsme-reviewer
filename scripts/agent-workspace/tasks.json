@@ -118,7 +118,8 @@
         "tsconfig.json",
         "tsconfig.physical-domain.json",
         "styles",
-        "assets"
+        "assets",
+        "schemas"
       ]
     },
     "ui-quality": {
