@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "noEmitOnError": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "scripts/agent-workspace",
+    "outDir": ".agent-workspace-build",
+    "declaration": true,
+    "sourceMap": true
+  },
+  "include": ["scripts/agent-workspace/**/*.ts"]
+}
