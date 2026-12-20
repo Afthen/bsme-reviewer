@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { validateWorkspaceRequest } from "../.agent-workspace-build/protocol.js";
+
+const validRequest = (overrides = {}) => ({
+  schemaVersion: 1,
+  taskId: "repository-checks",
+  executionProfile: "github-hosted-ephemeral",
+  commitSha: "a".repeat(40),
+  files: [{ operation: "write", path: "src/example.ts", content: "export const value = 1;\n" }],
+  timeBudgetSeconds: 600,
+  outputBudgetBytes: 1024 * 1024,
+  fileBudget: 5,
+  ...overrides,
+});
+
+test("accepts a bounded registered request", () => {
+  const result = validateWorkspaceRequest(validRequest());
+  assert.equal(result.ok, true);
+  if (result.ok) assert.equal(result.value.files.length, 1);
+});
+
+test("rejects an unknown task profile and unexpected properties", () => {
+  const result = validateWorkspaceRequest(validRequest({ taskId: "arbitrary-shell" , command: "rm -rf /" }));
+  assert.equal(result.ok, false);
+  if (!result.ok) {
+    assert.ok(result.errors.some((error) => error.includes("registered task profile")));
+    assert.ok(result.errors.some((error) => error.includes("Unexpected request property")));
+  }
+});
+
+test("rejects non-exact source revisions", () => {
+  const result = validateWorkspaceRequest(validRequest({ commitSha: "main" }));
+  assert.equal(result.ok, false);
+});
+
+test("rejects path traversal, absolute paths, and paths outside the profile write roots", () => {
+  for (const path of ["../package.json", "/tmp/pwned", "src/../../package.json", ".github/workflows/tests.yml"]) {
+    const result = validateWorkspaceRequest(validRequest({ files: [{ operation: "write", path, content: "x" }] }));
+    assert.equal(result.ok, false, path);
+  }
+});
+
+test("rejects duplicate paths, oversized files, and too many operations", () => {
+  assert.equal(validateWorkspaceRequest(validRequest({
+    files: [
+      { operation: "write", path: "src/a.ts", content: "a" },
+      { operation: "delete", path: "src/a.ts" },
+    ],
+  })).ok, false);
+  assert.equal(validateWorkspaceRequest(validRequest({
+    files: [{ operation: "write", path: "src/a.ts", content: "x".repeat(49 * 1024) }],
+  })).ok, false);
+  assert.equal(validateWorkspaceRequest(validRequest({
+    files: Array.from({ length: 21 }, (_, i) => ({ operation: "delete", path: "src/" + i + ".ts" })),
+  })).ok, false);
+});
+
+test("rejects command-shaped request fields and unbounded execution budgets", () => {
+  assert.equal(validateWorkspaceRequest(validRequest({ timeBudgetSeconds: 999999 })).ok, false);
+  assert.equal(validateWorkspaceRequest(validRequest({ outputBudgetBytes: 999999999 })).ok, false);
+  assert.equal(validateWorkspaceRequest(validRequest({ fileBudget: 0 })).ok, false);
+});
