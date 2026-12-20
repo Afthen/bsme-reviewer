@@ -185,14 +185,13 @@ jobs:
         if: steps.prepare.outcome == 'success'
         continue-on-error: true
         working-directory: workspace
-        run: npm ci --ignore-scripts
-
-      - name: Install the pinned Playwright package for browser tasks
-        id: playwright_package
-        if: steps.dependencies.outcome == 'success' && steps.playwright_package.outcome == 'success' && steps.request.outputs.requires_chromium == 'true'
-        continue-on-error: true
-        working-directory: workspace
-        run: npm install --no-save --no-package-lock playwright@1.58.0
+        env:
+          REQUIRES_CHROMIUM: ${{ steps.request.outputs.requires_chromium }}
+        run: |
+          npm ci --ignore-scripts
+          if [ "$REQUIRES_CHROMIUM" = "true" ]; then
+            npm install --no-save --no-package-lock playwright@1.58.0
+          fi
 
       - name: Disable the unreachable Microsoft apt feed for Playwright dependencies
         id: apt_sources
@@ -202,14 +201,14 @@ jobs:
             sudo mv "$source" "$source.disabled"
           done < <(grep -rl "packages.microsoft.com" /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null || true)
 
-      - name: Install Chromium and Firefox for browser tasks
+      - name: Install Chromium for browser tasks
         id: browser
         if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true' && steps.browser_cache.outputs.cache-hit != 'true'
         continue-on-error: true
         working-directory: workspace
         run: npx playwright install --with-deps chromium
 
-      - name: Install Chromium and Firefox system dependencies from cache
+      - name: Install Chromium system dependencies from cache
         id: browser_deps
         if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true' && steps.browser_cache.outputs.cache-hit == 'true'
         continue-on-error: true
