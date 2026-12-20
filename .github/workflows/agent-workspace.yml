@@ -52,9 +52,6 @@ jobs:
       contents: read
       issues: read
     steps:
-      - name: Configure Git for the repository's SHA-256 object format
-        run: git config --global init.defaultObjectFormat sha256
-
       - name: Initialize durable result fallback
         id: initialize
         env:
@@ -176,9 +173,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.cache/ms-playwright
-          key: agent-workspace-playwright-${{ runner.os }}-chromium-${{ hashFiles('workspace/package-lock.json') }}
+          key: agent-workspace-playwright-${{ runner.os }}-playwright-1.58.0-chromium-${{ hashFiles('workspace/package-lock.json') }}
           restore-keys: |
-            agent-workspace-playwright-${{ runner.os }}-chromium-
+            agent-workspace-playwright-${{ runner.os }}-playwright-1.58.0-chromium-
 
       - name: Install locked dependencies without package lifecycle scripts
         id: dependencies
