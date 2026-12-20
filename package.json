@@ -22,7 +22,8 @@
     "bench:baseline": "node scripts/benchmark_generation.js",
     "bench:app": "node scripts/benchmark_app_hotspots.js",
     "typecheck": "tsc --noEmit --pretty false",
-    "verify:types": "npm run typecheck && node --test tests/typescript.test.js"
+    "verify:types": "npm run typecheck && npm run build:types && node --test tests/typescript.test.js",
+    "build:types": "tsc -p tsconfig.physical-domain.json --pretty false"
   },
   "devDependencies": {
     "axe-core": "4.10.3",
