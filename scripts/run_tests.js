@@ -115,7 +115,8 @@ const availableTestFiles = [
   "test/mcq_question_media_test.js",
   "test/mcq_math_typesetting_test.js",
   "test/unit_conversion_flags_test.js",
-  "test/merged_branch_cleanup_test.js"
+  "test/merged_branch_cleanup_test.js",
+  "test/agent_workspace_test.js"
 ];
 
 const helperTestFiles = {

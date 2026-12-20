@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "tasks": {
+    "repository-checks": {
+      "description": "Run strict TypeScript compilation, generated-output parity, focused semantics, full Node regression, and static repository audits.",
+      "requiresChromium": false,
+      "evidencePaths": [
+        "tmp/test_out.txt"
+      ],
+      "commands": [
+        {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "node-regression-and-static-audits",
+          "argv": [
+            "npm",
+            "run",
+            "audit"
+          ],
+          "timeoutSeconds": 1800
+        }
+      ],
+      "outputPaths": [
+        "src/core/physical-domain.js",
+        "src/topics/index.js",
+        "src/mcq/index.js"
+      ],
+      "writePaths": []
+    },
+    "browser-e2e": {
+      "description": "Run the canonical Chromium browser harness and learner journeys against the exact requested source.",
+      "requiresChromium": true,
+      "evidencePaths": [],
+      "commands": [
+        {
+          "id": "browser-e2e",
+          "argv": [
+            "npm",
+            "run",
+            "browser:e2e"
+          ],
+          "timeoutSeconds": 1800
+        }
+      ],
+      "outputPaths": [
+        "src/core/physical-domain.js",
+        "src/topics/index.js",
+        "src/mcq/index.js"
+      ],
+      "writePaths": []
+    },
+    "full-verification": {
+      "description": "Run strict TypeScript, full regression/static audit, browser learner journeys, and deterministic app/browser benchmarks.",
+      "requiresChromium": true,
+      "evidencePaths": [
+        "tmp/test_out.txt"
+      ],
+      "commands": [
+        {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "node-regression-and-static-audits",
+          "argv": [
+            "npm",
+            "run",
+            "audit"
+          ],
+          "timeoutSeconds": 1800
+        },
+        {
+          "id": "browser-e2e",
+          "argv": [
+            "npm",
+            "run",
+            "browser:e2e"
+          ],
+          "timeoutSeconds": 1800
+        },
+        {
+          "id": "app-hotspot-benchmark",
+          "argv": [
+            "npm",
+            "run",
+            "bench:app"
+          ],
+          "timeoutSeconds": 600
+        }
+      ],
+      "outputPaths": [
+        "src/core/physical-domain.js",
+        "src/topics/index.js",
+        "src/mcq/index.js"
+      ],
+      "writePaths": [
+        "src",
+        "test",
+        "tests",
+        "types",
+        "scripts",
+        "docs",
+        "README.md",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        "tsconfig.physical-domain.json",
+        "styles",
+        "assets",
+        "schemas",
+        "app.js",
+        ".nvmrc",
+        ".gitignore",
+        ".gitattributes",
+        ".jscpd.json",
+        "knip.json",
+        "index.html"
+      ]
+    },
+    "ui-quality": {
+      "description": "Run deterministic contrast, accessibility, and browser-interface checks.",
+      "requiresChromium": true,
+      "evidencePaths": [],
+      "commands": [
+        {
+          "id": "ui-quality",
+          "argv": [
+            "npm",
+            "run",
+            "ui:quality"
+          ],
+          "timeoutSeconds": 1200
+        }
+      ],
+      "outputPaths": [
+        "src/core/physical-domain.js",
+        "src/topics/index.js",
+        "src/mcq/index.js"
+      ],
+      "writePaths": [
+        "src",
+        "test",
+        "tests",
+        "docs",
+        "styles",
+        "assets",
+        "app.js",
+        "index.html"
+      ]
+    }
+  }
+}

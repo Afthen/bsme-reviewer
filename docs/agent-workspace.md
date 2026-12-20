@@ -1,0 +1,97 @@
+# Level 1 GitHub Actions workspace
+
+## Purpose
+
+The Level 1 workspace is a disposable GitHub-hosted runner for repository work that needs a real Node/Chromium environment without Codespaces or a persistent local workspace.
+
+The workflow is intentionally separate from the source branch:
+
+- `control-plane` is checked out from the trusted workflow-triggering `main` commit. It supplies the request parser, task allowlist, executor, and artifact verifier.
+- `workspace` is checked out at the exact requested source commit. Bounded file operations are applied there, then only registered task profiles may execute.
+- The runner has read-only repository and issue permissions, does not persist checkout credentials, receives no repository secrets, and cannot push, commit, merge, or deploy.
+- The runner returns a patch and machine-readable evidence as an Actions artifact. Accepted patches are integrated through a normal feature branch and PR.
+
+## Dispatch
+
+### Issue dispatch
+
+Create an issue as the repository owner with a title beginning `[AGENT WORKSPACE]`. The body must begin with the provenance marker (when present), then the dispatch marker, followed immediately by one fenced JSON request:
+
+<!-- authored-by:assistant -->
+<!-- agent-workspace:dispatch:v1 -->
+
+```json
+{
+  "schemaVersion": 1,
+  "taskId": "full-verification",
+  "executionProfile": "github-hosted-ephemeral",
+  "writeSet": ["src", "test"],
+  "files": [],
+  "execution": {
+    "iteration": 1,
+    "maxIterations": 5,
+    "timeBudgetSeconds": 1800,
+    "outputBudgetBytes": 5242880,
+    "fileBudget": 20
+  }
+}
+```
+
+For code changes, add bounded `files` operations and narrow `writeSet` entries to the smallest relevant paths. The request is rejected if any path is outside either the request's declared write set or the selected task profile's static write-path allowlist.
+
+An issue edit triggers a new run only when the request payload changes. Duplicate issue edits do not create duplicate runs.
+
+### Workflow dispatch
+
+The owner may also dispatch the workflow manually. Select a registered task profile and provide an exact 40- or 64-character commit SHA. A complete `request_json` can carry bounded file operations; without it, the workflow performs verification only.
+
+## Registered task profiles
+
+Task definitions live in `scripts/agent-workspace/tasks.json`, not in the request. The request cannot supply shell commands.
+
+| Profile | Purpose | Chromium |
+|---|---|---|
+| `repository-checks` | Strict TypeScript, generated-output parity, Node regression, static audits | No |
+| `browser-e2e` | Canonical browser harness and learner journeys | Yes |
+| `full-verification` | Strict typing, full regression/audits, browser journeys, deterministic benchmarks | Yes |
+| `ui-quality` | Contrast, accessibility, and browser-interface checks | Yes |
+
+The task profile determines the fixed command list, timeouts, evidence paths, generated output paths, and allowed write paths. Requests cannot override these controls.
+
+## Request and execution limits
+
+The versioned request contract is `schemas/agent-workspace/request.v1.schema.json`.
+
+- Only the repository owner can dispatch.
+- The exact triggering source SHA and checkout SHA are recorded separately.
+- Maximum 20 file operations.
+- Maximum 48 KiB per written file and 192 KiB combined file content; the issue-dispatch body itself is capped at 64 KiB by the transport.
+- Only relative POSIX paths within approved repository areas are accepted.
+- Path traversal, symlinks, `.github`, `.env*`, secrets, `AGENTS.md`, `CORE_RULES.md`, and generated registry files are rejected.
+- Commands come only from the trusted task profile.
+- Each command has a fixed argument vector, timeout, and bounded output capture.
+- No arbitrary shell fragments, secrets, write tokens, OIDC, Git push, Git commit, PR mutation, or deployment are available to the workspace process.
+
+The workflow uses an ephemeral runner and does not claim to be a hostile-code sandbox. Run only repository-authorized work and synthetic fixtures.
+
+## Artifacts and acceptance
+
+The artifact contains:
+
+- normalized request and request digest
+- machine-readable execution result
+- command logs and exit status
+- exact requested, checked-out, and controller commit SHAs
+- changed-path list and generated patch
+- checkpoint with parent/checkpoint correlation
+- SHA-256 artifact manifest
+
+Do not treat dispatch acceptance as execution success. Verify the artifact manifest and checkpoint, inspect the patch, then apply accepted changes to an isolated feature branch. Run normal PR CI on the final exact head. The workspace runner itself never mutates GitHub source state.
+
+## Level 0 fallback
+
+If Actions is unavailable, queued beyond a useful time, or rate-limited, switch to Level 0: read-only GitHub and Firecrawl inspection. Continue issue/PR/branch reconciliation, source analysis, test-gap discovery, CI diagnosis, architecture review, and patch design. Do not bypass the read-only fallback by claiming unperformed writes or tests. Resume Level 1 when it is available and materially advances the task.
+
+## Operational evidence
+
+The first end-to-end request must be a verification-only `repository-checks` dispatch against an exact current `main` SHA. After its artifact is verified, run a second controlled request that changes a disposable test fixture on an isolated branch and returns a patch. Do not declare Level 1 adopted until both round trips succeed and the workflow's permissions, path controls, artifact integrity, and no-write behavior are independently verified.
