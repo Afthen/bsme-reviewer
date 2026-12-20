@@ -1,7 +1,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { dispatchPayload, parseDispatchRequest, shouldExecuteIssueEdit } from "./dispatch.js";
+import { parseDispatchRequest, shouldExecuteIssueEdit } from "./dispatch.js";
 import { validateWorkspaceRequest } from "./protocol.js";
+import type { ValidationResult } from "./types.js";
 
 function env(name: string): string {
   return process.env[name] ?? "";
@@ -52,7 +53,7 @@ export function prepareWorkspaceRequest(): boolean {
     return false;
   }
 
-  let validation;
+  let validation: ValidationResult;
   if (eventName === "issues") {
     const parsed = parseDispatchRequest(issueBody);
     if (!parsed.ok) {
