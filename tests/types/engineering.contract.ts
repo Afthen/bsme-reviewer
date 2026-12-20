@@ -21,9 +21,10 @@ void domain;
 
 // @ts-expect-error strict unit contracts must not accept a false strict flag
 const weakContract: StrictUnitContract = { strict: false, units: {} };
-// @ts-expect-error solver capability is a boolean domain property
 const invalidEquation: EquationDefinition = {
-  id: "bad", name: "bad", canonicalTex: "x=1", solverCapable: "yes"
+  id: "bad", name: "bad", canonicalTex: "x=1",
+  // @ts-expect-error solver capability is a boolean domain property
+  solverCapable: "yes"
 };
 void weakContract;
 void invalidEquation;
