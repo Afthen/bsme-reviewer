@@ -45,6 +45,7 @@ export function executeWorkspace(): number {
   const commandResults: CommandResult[] = [];
   const errors: string[] = [];
   let changedPaths: readonly string[] = [];
+  let checkedOutCommitSha: string | null = null;
   let patchFile: string | null = null;
   let exitCode = 1;
 
@@ -53,7 +54,7 @@ export function executeWorkspace(): number {
   } else {
     const request = validation.value;
     const checkout = run("git", ["rev-parse", "HEAD"], workspaceDirectory, 10_000, 64 * 1024);
-    const checkedOutCommitSha = checkout.output.trim();
+    checkedOutCommitSha = checkout.output.trim();
     if (checkout.result.status !== 0 || checkedOutCommitSha.toLowerCase() !== request.commitSha.toLowerCase()) {
       errors.push("Checked-out HEAD does not match the immutable requested commit SHA.");
     } else {
@@ -98,7 +99,7 @@ export function executeWorkspace(): number {
           }
         }
         if (errors.length === 0 && commandResults.length === profile.commands.length) {
-          const diff = run("git", ["diff", "--binary", "--no-ext-diff"], workspaceDirectory, 30_000, request.outputBudgetBytes);
+          const intent = run("git", ["add", "-N", "--", "."], workspaceDirectory, 30_000, 256 * 1024);\n          if (intent.result.status !== 0) errors.push("Unable to include newly created files in the source patch.");\n          const names = run("git", ["diff", "--name-only", "-z"], workspaceDirectory, 30_000, request.outputBudgetBytes);\n          if (names.result.status === 0) changedPaths = names.output.split("\\0").filter(Boolean);\n          const diff = run("git", ["diff", "--binary", "--no-ext-diff"], workspaceDirectory, 30_000, request.outputBudgetBytes);
           if (diff.result.status !== 0) errors.push("Unable to collect the source patch.");
           else {
             patchFile = "changes.patch";
@@ -116,8 +117,8 @@ export function executeWorkspace(): number {
   const result = {
     schemaVersion: 1,
     status: exitCode === 0 ? "success" : "failure",
-    requestedCommitSha: validation.ok ? validation.value.commitSha : null,
-    checkedOutCommitSha: null,
+    requestedCommitSha: validation.ok ? validation.value.commitSha : null,\n    requestSha256: createHash("sha256").update(requestText).digest("hex"),\n    taskId: validation.ok ? validation.value.taskId : null,
+    checkedOutCommitSha,
     runner: { os: process.platform, nodeVersion: process.version },
     startedAt,
     finishedAt,
