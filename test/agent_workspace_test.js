@@ -1,0 +1,115 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const request = require("../scripts/agent-workspace/request.cjs");
+const prepare = require("../scripts/agent-workspace/prepare.cjs");
+const executor = require("../scripts/agent-workspace/execute.cjs");
+const manifests = require("../scripts/agent-workspace/artifact-manifest.cjs");
+const verifier = require("../scripts/agent-workspace/verify-artifact.cjs");
+const tasks = JSON.parse(fs.readFileSync(new URL("../scripts/agent-workspace/tasks.json", import.meta.url), "utf8"));
+
+test("workspace request accepts only a registered profile and an exact source SHA", () => {
+  const sha = "a".repeat(40);
+  const value = request.validateRequest({
+    schemaVersion: 1,
+    taskId: "full-verification",
+    executionProfile: "github-hosted-ephemeral",
+    writeSet: ["src"],
+    files: [{ operation: "write", path: "src/core/example.ts", content: "export const value = 1;\n" }]
+  }, tasks, {
+    SOURCE_SHA: sha,
+    COMMIT_SHA: sha,
+    GITHUB_EVENT_NAME: "workflow_dispatch",
+    GITHUB_RUN_ID: "123456"
+  });
+  assert.equal(value.sourceSha, sha);
+  assert.equal(value.commitSha, sha);
+  assert.equal(value.files[0].path, "src/core/example.ts");
+  assert.deepEqual(value.writeSet, ["src"]);
+});
+
+test("workspace request rejects traversal, governance, generated, and workflow paths", () => {
+  for (const file of [
+    "../outside.js",
+    "src/../../outside.js",
+    "AGENTS.md",
+    "CORE_RULES.md",
+    ".github/workflows/tests.yml",
+    "src/topics/index.js",
+    "src/mcq/index.js",
+    "src/core/physical-domain.js"
+  ]) {
+    assert.throws(() => request.validateFilePath(file), undefined, file);
+  }
+});
+
+test("workspace write operations must fit both the request and task write sets", () => {
+  assert.equal(request.validateWriteSet(["src/core/feature.ts"], ["src"]), true);
+  assert.throws(() => request.validateWriteSet(["scripts/unsafe.cjs"], ["src"]));
+  assert.throws(() => request.validateWriteSet(["src/core/feature.ts"], []));
+  assert.equal(executor.loadTask("full-verification").requiresChromium, true);
+  assert.throws(() => executor.loadTask("unregistered-task"));
+});
+
+test("issue dispatch parsing is explicit and edits with unchanged payload do not rerun", () => {
+  const body = [
+    "<!-- authored-by:assistant -->",
+    request.MARKER,
+    "",
+    "```json",
+    JSON.stringify({ schemaVersion: 1, taskId: "repository-checks", executionProfile: "github-hosted-ephemeral", files: [] }),
+    "```"
+  ].join("\n");
+  assert.equal(JSON.parse(request.extractIssueRequestText(body)).taskId, "repository-checks");
+  assert.equal(request.shouldExecuteIssueEdit(body, body), false);
+  assert.equal(request.shouldExecuteIssueEdit(body, body.replace("repository-checks", "browser-e2e")), true);
+  assert.throws(() => request.assertAuthorizedActor("someone-else", "Afthen"));
+  assert.equal(request.assertAuthorizedActor("Afthen", "afthen"), undefined);
+});
+
+test("bounded file application refuses symlink traversal and supports create/delete", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-agent-workspace-"));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-agent-outside-"));
+  try {
+    const written = prepare.applyFiles({
+      files: [{ operation: "write", path: "src/core/feature.ts", content: "export const answer = 42;\n" }]
+    }, root);
+    assert.deepEqual(written, ["src/core/feature.ts"]);
+    assert.equal(fs.readFileSync(path.join(root, "src/core/feature.ts"), "utf8"), "export const answer = 42;\n");
+    assert.deepEqual(prepare.applyFiles({
+      files: [{ operation: "delete", path: "src/core/feature.ts" }]
+    }, root), ["src/core/feature.ts"]);
+    fs.symlinkSync(outside, path.join(root, "linked"), "dir");
+    assert.throws(() => prepare.applyFiles({
+      files: [{ operation: "write", path: "linked/escape.ts", content: "no" }]
+    }, root), /symlink/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+});
+
+test("artifact manifest detects changed and missing evidence", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-agent-artifact-"));
+  try {
+    fs.writeFileSync(path.join(root, "result.json"), JSON.stringify({ status: "success" }));
+    const manifest = manifests.createManifest(root);
+    assert.equal(manifests.validateManifest(manifest), true);
+    assert.equal(manifests.verifyManifest(root).fileCount, 1);
+    fs.writeFileSync(path.join(root, "result.json"), "tampered");
+    assert.throws(() => manifests.verifyManifest(root), /digest|hash|integrity/i);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("workspace executor contains no GitHub write or commit operation", () => {
+  const source = fs.readFileSync(new URL("../scripts/agent-workspace/execute.cjs", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /git\s+(?:push|commit|merge)\b|gh\s+(?:pr|issue)\s+(?:create|edit|merge)/i);
+  assert.equal(typeof verifier.verifyArtifact, "function");
+});
