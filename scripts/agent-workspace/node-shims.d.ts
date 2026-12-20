@@ -18,6 +18,7 @@ declare module "node:fs" {
   export function appendFileSync(path: string, data: string, options?: { encoding?: string }): void;
   export function unlinkSync(path: string): void;
   export function renameSync(oldPath: string, newPath: string): void;
+  export function copyFileSync(source: string, destination: string): void;
   export function readFileSync(path: string, encoding: "utf8"): string;
   export function readFileSync(path: string): Uint8Array;
   export function readdirSync(path: string, options: { withFileTypes: true }): Dirent[];
