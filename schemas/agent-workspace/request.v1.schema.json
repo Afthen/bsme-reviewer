@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://afthen.github.io/wallet-money-tracker/schemas/agent-workspace/request.v1.schema.json",
+  "$id": "https://afthen.github.io/bsme-reviewer/schemas/agent-workspace/request.v1.schema.json",
   "title": "Level 1 Workspace Request",
   "type": "object",
   "additionalProperties": false,
@@ -19,9 +19,7 @@
         "repository-checks",
         "browser-e2e",
         "full-verification",
-        "ui-quality",
-        "browser-inspection",
-        "lease-renewal-probe"
+        "ui-quality"
       ]
     },
     "executionProfile": {
@@ -122,6 +120,15 @@
             }
           }
         ]
+      }
+    },
+    "writeSet": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 240
       }
     }
   }
