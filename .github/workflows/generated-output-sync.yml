@@ -59,7 +59,7 @@ jobs:
 
           unexpected=$(git status --porcelain --untracked-files=all | awk '{print $2}' | grep -Ev '^(src/core/physical-domain.js|src/topics/index.js|src/mcq/index.js)$' || true)
           if [ -n "$unexpected" ]; then
-            printf 'Unexpected generated-sync changes:\\n%s\\n' "$unexpected" >&2
+            printf 'Unexpected generated-sync changes:\n%s\n' "$unexpected" >&2
             exit 1
           fi
 
