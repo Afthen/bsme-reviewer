@@ -61,3 +61,30 @@ test("rejects command-shaped request fields and unbounded execution budgets", ()
   assert.equal(validateWorkspaceRequest(validRequest({ outputBudgetBytes: 999999999 })).ok, false);
   assert.equal(validateWorkspaceRequest(validRequest({ fileBudget: 0 })).ok, false);
 });
+
+test("applies bounded file operations without following symlinked parents", async () => {
+  const fs = await import("node:fs");
+  const os = await import("node:os");
+  const pathModule = await import("node:path");
+  const { applyFileOperations } = await import("../.agent-workspace-build/apply.js");
+  const root = fs.mkdtempSync(pathModule.join(os.tmpdir(), "bsme-workspace-"));
+  const outside = fs.mkdtempSync(pathModule.join(os.tmpdir(), "bsme-outside-"));
+  try {
+    const request = {
+      files: [
+        { operation: "write", path: "src/nested/example.ts", content: "export const ok = true;\\n" },
+      ],
+    };
+    const changed = applyFileOperations(root, request);
+    assert.deepEqual(changed, ["src/nested/example.ts"]);
+    assert.equal(fs.readFileSync(pathModule.join(root, "src/nested/example.ts"), "utf8"), "export const ok = true;\\n");
+    fs.symlinkSync(outside, pathModule.join(root, "src", "linked"), "dir");
+    assert.throws(() => applyFileOperations(root, {
+      files: [{ operation: "write", path: "src/linked/escape.txt", content: "no" }],
+    }), /symbolic link/);
+    assert.equal(fs.existsSync(pathModule.join(outside, "escape.txt")), false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+});
