@@ -98,24 +98,22 @@ export function executeWorkspace(): number {
             break;
           }
         }
-        if (errors.length === 0 && commandResults.length === profile.commands.length) {
-          const intent = run("git", ["add", "-N", "--", "."], workspaceDirectory, 30_000, 256 * 1024);
-          if (intent.result.status !== 0) {
-            errors.push("Unable to include newly created files in the source patch.");
+        const intent = run("git", ["add", "-N", "--", "."], workspaceDirectory, 30_000, 256 * 1024);
+        if (intent.result.status !== 0) {
+          errors.push("Unable to include newly created files in the source patch.");
+        } else {
+          const names = run("git", ["diff", "HEAD", "--name-only", "-z"], workspaceDirectory, 30_000, request.outputBudgetBytes);
+          if (names.result.status !== 0) {
+            errors.push("Unable to collect changed file paths.");
           } else {
-            const names = run("git", ["diff", "--name-only", "-z"], workspaceDirectory, 30_000, request.outputBudgetBytes);
-            if (names.result.status !== 0) {
-              errors.push("Unable to collect changed file paths.");
+            changedPaths = names.output.split("\0").filter(Boolean);
+            const diff = run("git", ["diff", "HEAD", "--binary", "--no-ext-diff"], workspaceDirectory, 30_000, request.outputBudgetBytes);
+            if (diff.result.status !== 0) {
+              errors.push("Unable to collect the source patch.");
             } else {
-              changedPaths = names.output.split("\0").filter(Boolean);
-              const diff = run("git", ["diff", "--binary", "--no-ext-diff"], workspaceDirectory, 30_000, request.outputBudgetBytes);
-              if (diff.result.status !== 0) {
-                errors.push("Unable to collect the source patch.");
-              } else {
-                patchFile = "changes.patch";
-                fs.writeFileSync(path.join(outputDirectory, patchFile), diff.output, { encoding: "utf8" });
-                exitCode = 0;
-              }
+              patchFile = "changes.patch";
+              fs.writeFileSync(path.join(outputDirectory, patchFile), diff.output, { encoding: "utf8" });
+              if (errors.length === 0 && commandResults.length === profile.commands.length) exitCode = 0;
             }
           }
         }
