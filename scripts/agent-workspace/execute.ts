@@ -34,6 +34,38 @@ function writeJson(filePath: string, value: unknown): void {
   fs.writeFileSync(filePath, JSON.stringify(value, null, 2) + "\n", { encoding: "utf8" });
 }
 
+function copyEvidenceEntry(root: string, source: string, destination: string): void {
+  const relative = path.relative(root, source);
+  if (relative === "" || relative === ".." || relative.startsWith(".." + path.sep)) {
+    throw new Error("Evidence path escaped the checked-out workspace.");
+  }
+  const stat = fs.lstatSync(source);
+  if (stat.isSymbolicLink()) throw new Error("Evidence output contains a symbolic link.");
+  if (stat.isDirectory()) {
+    fs.mkdirSync(destination, { recursive: true });
+    for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
+      copyEvidenceEntry(root, path.join(source, entry.name), path.join(destination, entry.name));
+    }
+    return;
+  }
+  if (!stat.isFile()) throw new Error("Evidence output contains a non-regular file.");
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  fs.copyFileSync(source, destination);
+}
+
+function copyEvidencePaths(workspaceDirectory: string, outputDirectory: string, evidencePaths: readonly string[]): readonly string[] {
+  const root = fs.realpathSync(workspaceDirectory);
+  const copied: string[] = [];
+  for (const evidencePath of evidencePaths) {
+    const source = path.resolve(root, evidencePath);
+    if (!fs.existsSync(source)) continue;
+    const destination = path.join(outputDirectory, "evidence", evidencePath);
+    copyEvidenceEntry(root, source, destination);
+    copied.push(evidencePath);
+  }
+  return copied;
+}
+
 export function executeWorkspace(): number {
   const requestPath = requiredEnv("AGENT_WORKSPACE_REQUEST");
   const workspaceDirectory = requiredEnv("AGENT_WORKSPACE_DIR");
@@ -53,6 +85,7 @@ export function executeWorkspace(): number {
     errors.push(...validation.errors);
   } else {
     const request = validation.value;
+    const profile = TASK_PROFILES[request.taskId];
     const checkout = run("git", ["rev-parse", "HEAD"], workspaceDirectory, 10_000, 64 * 1024);
     checkedOutCommitSha = checkout.output.trim();
     if (checkout.result.status !== 0 || checkedOutCommitSha.toLowerCase() !== request.commitSha.toLowerCase()) {
@@ -60,7 +93,6 @@ export function executeWorkspace(): number {
     } else {
       try {
         changedPaths = applyFileOperations(workspaceDirectory, request);
-        const profile = TASK_PROFILES[request.taskId];
         const deadline = Date.now() + request.timeBudgetSeconds * 1000;
         let totalOutputBytes = 0;
         for (let index = 0; index < profile.commands.length; index += 1) {
@@ -119,6 +151,11 @@ export function executeWorkspace(): number {
         }
       } catch (error) {
         errors.push(error instanceof Error ? error.message : String(error));
+      }
+      try {
+        copyEvidencePaths(workspaceDirectory, outputDirectory, profile.evidencePaths);
+      } catch (error) {
+        errors.push("Evidence collection failed: " + (error instanceof Error ? error.message : String(error)));
       }
     }
   }
