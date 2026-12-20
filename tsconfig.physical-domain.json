@@ -5,6 +5,7 @@
     "noEmitOnError": true
   },
   "include": [
-    "src/core/physical-domain.ts"
+    "src/core/physical-domain.ts",
+    "src/core/physical_constraints.ts"
   ]
 }
