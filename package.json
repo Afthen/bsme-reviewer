@@ -22,7 +22,7 @@
     "bench:baseline": "node scripts/benchmark_generation.js",
     "bench:app": "node scripts/benchmark_app_hotspots.js",
     "typecheck": "tsc --noEmit --pretty false",
-    "verify:types": "npm run typecheck && npm run build:types && node --test tests/typescript.test.js",
+    "verify:types": "npm run typecheck && npm run build:types && node --test tests/typescript.test.js && npm run workspace:test",
     "build:types": "tsc -p tsconfig.physical-domain.json --pretty false",
     "workspace:build": "tsc -p tsconfig.agent-workspace.json --pretty false",
     "workspace:test": "npm run workspace:build && node --test tests/agent-workspace-protocol.test.js"
@@ -32,4 +32,4 @@
     "katex": "0.19.1",
     "typescript": "5.9.3"
   }
-}
+}\n
