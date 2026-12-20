@@ -30,7 +30,8 @@
       "outputPaths": [
         "src/core/physical-domain.js",
         "src/topics/index.js",
-        "src/mcq/index.js"
+        "src/mcq/index.js",
+        "src/core/dimensions.js"
       ],
       "writePaths": []
     },
@@ -52,7 +53,8 @@
       "outputPaths": [
         "src/core/physical-domain.js",
         "src/topics/index.js",
-        "src/mcq/index.js"
+        "src/mcq/index.js",
+        "src/core/dimensions.js"
       ],
       "writePaths": []
     },
@@ -103,7 +105,8 @@
       "outputPaths": [
         "src/core/physical-domain.js",
         "src/topics/index.js",
-        "src/mcq/index.js"
+        "src/mcq/index.js",
+        "src/core/dimensions.js"
       ],
       "writePaths": [
         "src",
