@@ -4,7 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawn, execFileSync } = require("node:child_process");
-const { validateFilePath, normalizeExecution } = require("./request");
+const { validateFilePath, normalizeExecution } = require("./request.cjs");
 const { validateEventMetadata } = require("../agent-event-metadata.cjs");
 const { isTaskProfileId, isHexSha, isScriptIdentifier, isCommandLogFilename, isPosixRelativePath } = require("../structured-text.cjs");
 
