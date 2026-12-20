@@ -14,6 +14,7 @@ import finalizer from "../scripts/agent-workspace/finalize.cjs";
 import runtime from "../scripts/agent-workspace/execute-runtime.cjs";
 const tasks = JSON.parse(fs.readFileSync(new URL("../scripts/agent-workspace/tasks.json", import.meta.url), "utf8"));
 const workflowText = fs.readFileSync(new URL("../.github/workflows/agent-workspace.yml", import.meta.url), "utf8");
+const syncWorkflowText = fs.readFileSync(new URL("../.github/workflows/generated-output-sync.yml", import.meta.url), "utf8");
 const requestSchema = JSON.parse(fs.readFileSync(new URL("../schemas/agent-workspace/request.v1.schema.json", import.meta.url), "utf8"));
 
 test("workspace request accepts only a registered profile and an exact source SHA", () => {
@@ -145,4 +146,30 @@ test("request schema and trusted task registry expose the same fixed profiles", 
   assert.deepEqual(requestSchema.properties.taskId.enum.sort(), Object.keys(tasks.tasks).sort());
   assert.equal(requestSchema.properties.writeSet.type, "array");
   assert.equal(requestSchema.allOf[0].then.required.includes("writeSet"), true);
+});
+
+test("all repository workflow actions are pinned to immutable commit SHAs", () => {
+  const workflowDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.github/workflows");
+  const workflowFiles = fs.readdirSync(workflowDir).filter(file => /\\.ya?ml$/i.test(file));
+  const unpinned = [];
+  for (const file of workflowFiles) {
+    const lines = fs.readFileSync(path.join(workflowDir, file), "utf8").split("\\n");
+    lines.forEach((line, index) => {
+      const match = line.match(/^\\s*uses:\\s*([^\\s]+)/);
+      if (match && !/@[a-f0-9]{40}$/.test(match[1])) unpinned.push(`${file}:${index + 1}: ${match[1]}`);
+    });
+  }
+  assert.deepEqual(unpinned, []);
+});
+
+test("generated-output sync is owner-only and keeps its write token out of generator steps", () => {
+  assert.match(syncWorkflowText, /github.actor == github.repository_owner/);
+  assert.match(syncWorkflowText, /github.event.issue.user.login == github.repository_owner/);
+  assert.match(syncWorkflowText, /contents:\\s*write/);
+  assert.doesNotMatch(syncWorkflowText, /pull-requests:\\s*write|actions:\\s*write/);
+  assert.match(syncWorkflowText, /persist-credentials:\\s*false/);
+  assert.match(syncWorkflowText, /GH_TOKEN:\\s*\\$\\{\\{\\s*github.token\\s*\\}\\}/);
+  assert.ok(syncWorkflowText.indexOf("GH_TOKEN:") > syncWorkflowText.indexOf("npm run build:types"));
+  assert.match(syncWorkflowText, /npm run gen:registry/);
+  assert.match(syncWorkflowText, /npm run build:types/);
 });
