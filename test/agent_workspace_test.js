@@ -11,6 +11,10 @@ const prepare = require("../scripts/agent-workspace/prepare.cjs");
 const executor = require("../scripts/agent-workspace/execute.cjs");
 const manifests = require("../scripts/agent-workspace/artifact-manifest.cjs");
 const verifier = require("../scripts/agent-workspace/verify-artifact.cjs");
+const checkpoint = require("../scripts/agent-workspace/create-checkpoint.cjs");
+const checkpointVerifier = require("../scripts/agent-workspace/verify-checkpoint.cjs");
+const finalizer = require("../scripts/agent-workspace/finalize.cjs");
+const runtime = require("../scripts/agent-workspace/execute-runtime.cjs");
 const tasks = JSON.parse(fs.readFileSync(new URL("../scripts/agent-workspace/tasks.json", import.meta.url), "utf8"));
 
 test("workspace request accepts only a registered profile and an exact source SHA", () => {
@@ -53,6 +57,7 @@ test("workspace write operations must fit both the request and task write sets",
   assert.throws(() => request.validateWriteSet(["scripts/unsafe.cjs"], ["src"]));
   assert.throws(() => request.validateWriteSet(["src/core/feature.ts"], []));
   assert.equal(executor.loadTask("full-verification").requiresChromium, true);
+  assert.equal(executor.loadTask("full-verification").commands.every(command => command.argv[0] === "npm" && command.argv[1] === "run"), true);
   assert.throws(() => executor.loadTask("unregistered-task"));
 });
 
@@ -114,4 +119,8 @@ test("workspace executor contains no GitHub write or commit operation", () => {
   const source = fs.readFileSync(new URL("../scripts/agent-workspace/execute.cjs", import.meta.url), "utf8");
   assert.doesNotMatch(source, /git\s+(?:push|commit|merge)\b|gh\s+(?:pr|issue)\s+(?:create|edit|merge)/i);
   assert.equal(typeof verifier.verifyArtifact, "function");
+  assert.equal(typeof checkpoint.createCheckpoint, "function");
+  assert.equal(typeof checkpointVerifier.verifyCheckpoint, "function");
+  assert.equal(typeof finalizer.finalize, "function");
+  assert.equal(typeof runtime.runCommand, "function");
 });
