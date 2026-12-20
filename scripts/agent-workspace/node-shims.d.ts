@@ -63,4 +63,5 @@ declare const process: {
   readonly platform: string;
   readonly version: string;
   exitCode?: number;
+  readonly stderr: { write(data: string): boolean };
 };
