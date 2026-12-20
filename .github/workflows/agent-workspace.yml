@@ -1,0 +1,174 @@
+name: Agent development workspace
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_json:
+        description: Complete versioned JSON workspace request; commands must come from registered task profiles.
+        required: true
+        type: string
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: agent-workspace-${{ github.event.issue.id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  execute:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issues' &&
+       (github.event.action == 'opened' ||
+        (github.event.action == 'edited' && github.event.changes.body != null)) &&
+       github.event.issue.user.login == github.repository_owner &&
+       startsWith(github.event.issue.title, '[AGENT WORKSPACE]') &&
+       contains(github.event.issue.body, '<!-- agent-workspace:dispatch:v1 -->')))
+    name: Execute a bounded, isolated development task
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - name: Initialize durable result fallback
+        env:
+          OUTPUT_DIR: ${{ runner.temp }}/agent-workspace-output
+        run: |
+          mkdir -p "$OUTPUT_DIR"
+          cat > "$OUTPUT_DIR/result.json" <<'JSON'
+          {"schemaVersion":1,"status":"failure","errors":["Workspace execution did not reach request validation."],"limitations":["Runner filesystem is ephemeral."]}
+          JSON
+
+      - name: Check out trusted control plane
+        id: control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          path: control-plane
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22.16.0
+          cache: npm
+          cache-dependency-path: control-plane/package-lock.json
+
+      - name: Install trusted control-plane dependencies
+        working-directory: control-plane
+        run: npm ci --ignore-scripts
+
+      - name: Build strict TypeScript workspace control plane
+        working-directory: control-plane
+        run: npm run workspace:build
+
+      - name: Validate and materialize request
+        id: request
+        env:
+          AGENT_WORKSPACE_AUTORUN: "1"
+          AGENT_WORKSPACE_INPUT: ${{ runner.temp }}/agent-workspace-input
+          AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
+          CONTROLLER_SHA: ${{ github.sha }}
+          DISPATCH_ACTOR: ${{ github.actor }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          ISSUE_ACTION: ${{ github.event.action }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+          PREVIOUS_ISSUE_BODY: ${{ github.event.changes.body.from }}
+          REQUEST_JSON: ${{ inputs.request_json }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: node control-plane/.agent-workspace-build/request.js
+
+      - name: Check out the exact requested source commit
+        if: steps.request.outputs.valid == 'true' && steps.request.outputs.execute == 'true'
+        id: target
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ steps.request.outputs.source_branch }}
+          fetch-depth: 1
+          persist-credentials: false
+          path: workspace
+
+      - name: Install locked target dependencies without lifecycle scripts
+        if: steps.target.outcome == 'success'
+        id: dependencies
+        working-directory: workspace
+        run: npm ci --ignore-scripts
+
+      - name: Install pinned Playwright and Chromium for browser profiles
+        if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true'
+        id: browser
+        continue-on-error: true
+        working-directory: workspace
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          npx playwright install chromium
+
+      - name: Execute registered task and collect patch
+        if: steps.dependencies.outcome == 'success' && (steps.request.outputs.requires_chromium != 'true' || steps.browser.outcome == 'success')
+        id: execute
+        continue-on-error: true
+        env:
+          AGENT_WORKSPACE_AUTORUN: "1"
+          AGENT_WORKSPACE_REQUEST: ${{ runner.temp }}/agent-workspace-input/request.json
+          AGENT_WORKSPACE_DIR: ${{ github.workspace }}/workspace
+          AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
+        run: node control-plane/.agent-workspace-build/execute.js
+
+      - name: Create artifact integrity manifest and checkpoint
+        if: always() && steps.request.outputs.execute == 'true' && steps.request.outputs.valid == 'true'
+        id: checkpoint
+        continue-on-error: true
+        env:
+          AGENT_WORKSPACE_INTEGRITY_MODE: "write"
+          AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
+          CONTROLLER_SHA: ${{ github.sha }}
+        run: node control-plane/.agent-workspace-build/integrity.js
+
+      - name: Independently verify artifact manifest and checkpoint
+        if: always() && steps.checkpoint.outcome == 'success'
+        id: verify_checkpoint
+        continue-on-error: true
+        env:
+          AGENT_WORKSPACE_INTEGRITY_MODE: "verify"
+          AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
+        run: node control-plane/.agent-workspace-build/integrity.js
+
+      - name: Upload request, result, logs, and patch
+        if: always() && steps.request.outputs.execute == 'true'
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: agent-workspace-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/agent-workspace-output/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6
+
+      - name: Fail when validation or execution did not succeed
+        if: always() && steps.request.outputs.execute == 'true'
+        env:
+          REQUEST_VALID: ${{ steps.request.outputs.valid }}
+          TARGET_CHECKOUT: ${{ steps.target.outcome }}
+          DEPENDENCIES: ${{ steps.dependencies.outcome }}
+          REQUIRES_CHROMIUM: ${{ steps.request.outputs.requires_chromium }}
+          BROWSER: ${{ steps.browser.outcome }}
+          EXECUTION: ${{ steps.execute.outcome }}
+          CHECKPOINT: ${{ steps.checkpoint.outcome }}
+          VERIFY_CHECKPOINT: ${{ steps.verify_checkpoint.outcome }}
+        run: |
+          test "$REQUEST_VALID" = "true"
+          test "$TARGET_CHECKOUT" = "success"
+          test "$DEPENDENCIES" = "success"
+          if [ "$REQUIRES_CHROMIUM" = "true" ]; then test "$BROWSER" = "success"; fi
+          test "$EXECUTION" = "success"
+          test "$CHECKPOINT" = "success"
+          test "$VERIFY_CHECKPOINT" = "success"
