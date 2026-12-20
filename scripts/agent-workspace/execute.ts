@@ -100,15 +100,23 @@ export function executeWorkspace(): number {
         }
         if (errors.length === 0 && commandResults.length === profile.commands.length) {
           const intent = run("git", ["add", "-N", "--", "."], workspaceDirectory, 30_000, 256 * 1024);
-          if (intent.result.status !== 0) errors.push("Unable to include newly created files in the source patch.");
-          const names = run("git", ["diff", "--name-only", "-z"], workspaceDirectory, 30_000, request.outputBudgetBytes);
-          if (names.result.status === 0) changedPaths = names.output.split("\\0").filter(Boolean);
-          const diff = run("git", ["diff", "--binary", "--no-ext-diff"], workspaceDirectory, 30_000, request.outputBudgetBytes);
-          if (diff.result.status !== 0) errors.push("Unable to collect the source patch.");
-          else {
-            patchFile = "changes.patch";
-            fs.writeFileSync(path.join(outputDirectory, patchFile), diff.output, { encoding: "utf8" });
-            exitCode = 0;
+          if (intent.result.status !== 0) {
+            errors.push("Unable to include newly created files in the source patch.");
+          } else {
+            const names = run("git", ["diff", "--name-only", "-z"], workspaceDirectory, 30_000, request.outputBudgetBytes);
+            if (names.result.status !== 0) {
+              errors.push("Unable to collect changed file paths.");
+            } else {
+              changedPaths = names.output.split("\0").filter(Boolean);
+              const diff = run("git", ["diff", "--binary", "--no-ext-diff"], workspaceDirectory, 30_000, request.outputBudgetBytes);
+              if (diff.result.status !== 0) {
+                errors.push("Unable to collect the source patch.");
+              } else {
+                patchFile = "changes.patch";
+                fs.writeFileSync(path.join(outputDirectory, patchFile), diff.output, { encoding: "utf8" });
+                exitCode = 0;
+              }
+            }
           }
         }
       } catch (error) {
