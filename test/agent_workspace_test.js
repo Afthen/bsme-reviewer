@@ -89,9 +89,9 @@ test("bounded file application refuses symlink traversal and supports create/del
       files: [{ operation: "delete", path: "src/core/feature.ts" }]
     }, root), ["src/core/feature.ts"]);
     if (process.platform !== "win32") {
-      fs.symlinkSync(outside, path.join(root, "linked"), "dir");
+      fs.symlinkSync(outside, path.join(root, "src", "linked"), "dir");
       assert.throws(() => prepare.applyFiles({
-        files: [{ operation: "write", path: "linked/escape.ts", content: "no" }]
+        files: [{ operation: "write", path: "src/linked/escape.ts", content: "no" }]
       }, root), /symlink/);
     }
   } finally {
@@ -104,7 +104,7 @@ test("artifact manifest detects changed and missing evidence", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-agent-artifact-"));
   try {
     fs.writeFileSync(path.join(root, "result.json"), JSON.stringify({ status: "success" }));
-    const manifest = manifests.createManifest(root);
+    const manifest = manifests.writeManifest(root);
     assert.equal(manifests.validateManifest(manifest).schemaVersion, 1);
     assert.equal(manifests.verifyManifest(root).fileCount, 1);
     fs.writeFileSync(path.join(root, "result.json"), "tampered");
