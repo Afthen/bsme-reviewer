@@ -47,6 +47,7 @@ Create an issue titled `[AGENT WORKSPACE] short task description`. The body must
   "taskId": "repository-checks",
   "executionProfile": "github-hosted-ephemeral",
   "commitSha": "40-character-or-64-character-exact-commit-sha",
+  "sourceBranch": "migration/feature-branch",
   "files": [],
   "timeBudgetSeconds": 600,
   "outputBudgetBytes": 1048576,
@@ -75,7 +76,7 @@ Browser E2E, accessibility, visual quality, and performance profiles must be add
 ## Request and execution limits
 
 - Request schema version: 1.
-- Source revision: exact 40- or 64-character hexadecimal commit SHA.
+- Source revision: exact 40- or 64-character hexadecimal commit SHA, paired with a validated short branch name. The branch must currently resolve to that exact SHA; code patches are forbidden against `main`, which is accepted only for read-only verification requests.
 - Maximum file operations: 20.
 - Maximum individual file content: 48 KiB.
 - Maximum combined patch content: 256 KiB.
