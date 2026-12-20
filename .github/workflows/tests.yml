@@ -214,7 +214,7 @@ jobs:
         run: echo "No code or test files changed; targeted test run is not required."
       - name: Upload test log on failure
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: targeted-test-output
           path: tmp/test_out.txt
@@ -234,7 +234,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout exact verification head
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Verify checked-out SHA
@@ -246,7 +246,7 @@ jobs:
           echo "Checked out SHA: $actual_sha"
           test "$actual_sha" = "$EXPECTED_SHA"
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -263,7 +263,7 @@ jobs:
         run: npm test
       - name: Upload matrix test log on failure
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: matrix-test-output-${{ matrix.shard }}
           path: tmp/test_out.txt
@@ -278,7 +278,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout exact verification head
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Verify checked-out SHA
@@ -290,7 +290,7 @@ jobs:
           echo "Checked out SHA: $actual_sha"
           test "$actual_sha" = "$EXPECTED_SHA"
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -305,7 +305,7 @@ jobs:
         run: npm run audit
       - name: Upload remaining test log on failure
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: remaining-test-output
           path: tmp/test_out.txt
@@ -335,11 +335,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout exact triggering source
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
