@@ -3,7 +3,7 @@ export type TaskProfileId = "repository-checks" | "full-verification";
 
 export interface CommandSpec {
   readonly id: string;
-  readonly argv: readonly ["npm", "run", string];
+  readonly argv: readonly string[];
   readonly timeoutSeconds: number;
 }
 
