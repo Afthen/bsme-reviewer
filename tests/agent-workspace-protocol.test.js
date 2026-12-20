@@ -9,6 +9,7 @@ const validRequest = (overrides = {}) => ({
   taskId: "repository-checks",
   executionProfile: "github-hosted-ephemeral",
   commitSha: "a".repeat(40),
+  sourceBranch: "migration/test-task",
   files: [{ operation: "write", path: "src/example.ts", content: "export const value = 1;\n" }],
   timeBudgetSeconds: 600,
   outputBudgetBytes: 1024 * 1024,
@@ -31,9 +32,11 @@ test("rejects an unknown task profile and unexpected properties", () => {
   }
 });
 
-test("rejects non-exact source revisions", () => {
+test("rejects non-exact source revisions and unsafe branch names", () => {
   const result = validateWorkspaceRequest(validRequest({ commitSha: "main" }));
   assert.equal(result.ok, false);
+  assert.equal(validateWorkspaceRequest(validRequest({ sourceBranch: "../main" })).ok, false);
+  assert.equal(validateWorkspaceRequest(validRequest({ sourceBranch: "main", files: [{ operation: "write", path: "src/no.ts", content: "x" }] })).ok, false);
 });
 
 test("rejects path traversal, absolute paths, and paths outside the profile write roots", () => {
