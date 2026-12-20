@@ -5,9 +5,20 @@
  * unit. Unit conversion is deliberately owned by the caller so this module
  * cannot silently mix measurement-scale or dimensional semantics.
  */
-import type { PhysicalDomain } from "../../types/engineering.js";
+export interface PhysicalDomain {
+  readonly min?: number;
+  readonly max?: number;
+  readonly minInclusive?: boolean;
+  readonly maxInclusive?: boolean;
+  readonly positive?: boolean;
+  readonly nonNegative?: boolean;
+  readonly nonzero?: boolean;
+  readonly integer?: boolean;
+  readonly oneOf?: readonly number[];
+}
 
 export type PhysicalDomainViolationReason =
+  | "not-finite"
   | "below-minimum"
   | "above-maximum"
   | "must-be-nonzero"
@@ -54,7 +65,7 @@ export function inspectCanonicalPhysicalDomain<TContext extends Record<string, u
   if (!Number.isFinite(value)) {
     return {
       ...context,
-      reason: "must-be-nonzero",
+      reason: "not-finite",
       value,
       domain
     } as TContext & PhysicalDomainViolation;
