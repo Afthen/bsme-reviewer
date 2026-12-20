@@ -37,7 +37,7 @@ Create an issue as the repository owner with a title beginning `[AGENT WORKSPACE
 }
 ```
 
-For code changes, add bounded `files` operations and narrow `writeSet` entries to the smallest relevant paths. The request is rejected if any path is outside both the request's declared write set and the selected task profile's static write-path allowlist.
+For code changes, add bounded `files` operations and narrow `writeSet` entries to the smallest relevant paths. The request is rejected if any path is outside either the request's declared write set or the selected task profile's static write-path allowlist.
 
 An issue edit triggers a new run only when the request payload changes. Duplicate issue edits do not create duplicate runs.
 
