@@ -149,3 +149,24 @@ test("accepts the registered browser verification profile without allowing calle
   assert.equal(result.ok, true);
   assert.equal(validateWorkspaceRequest(validRequest({ taskId: "browser-e2e", commands: ["sh", "-c", "whoami"] })).ok, false);
 });
+
+test("every workflow pins external actions to immutable SHAs and declares permissions", async () => {
+  const fs = await import("node:fs");
+  const workflowDirectory = ".github/workflows";
+  const files = fs.readdirSync(workflowDirectory).filter((name) => name.endsWith(".yml") || name.endsWith(".yaml"));
+  assert.ok(files.length > 0);
+  for (const name of files) {
+    const source = fs.readFileSync(workflowDirectory + "/" + name, "utf8");
+    assert.match(source, /^permissions:\\s*$/m, name + " must declare explicit permissions");
+    for (const line of source.split(/\\r?\\n/)) {
+      const match = line.match(/^\\s*uses:\\s*([^\\s#]+)/);
+      if (!match) continue;
+      const reference = match[1];
+      if (reference.startsWith("./")) continue;
+      assert.match(reference, /^[^@]+@[a-f0-9]{40}$/i, name + " has a mutable or unpinned action: " + reference);
+    }
+  }
+  const workspace = fs.readFileSync(workflowDirectory + "/agent-workspace.yml", "utf8");
+  assert.match(workspace, /permissions:\\n  contents: read\\n  issues: read/);
+  assert.doesNotMatch(workspace, /contents:\\s*write|issues:\\s*write|pull-requests:\\s*write|id-token:\\s*write/);
+});
