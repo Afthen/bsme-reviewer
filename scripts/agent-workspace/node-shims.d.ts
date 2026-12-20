@@ -9,6 +9,7 @@ declare module "node:fs" {
   export function realpathSync(path: string): string;
   export function mkdirSync(path: string, options?: { recursive?: boolean }): string | undefined;
   export function writeFileSync(path: string, data: string, options?: { flag?: string; encoding?: string }): void;
+  export function appendFileSync(path: string, data: string, options?: { encoding?: string }): void;
   export function unlinkSync(path: string): void;
   export function renameSync(oldPath: string, newPath: string): void;
   export function readFileSync(path: string, encoding: "utf8"): string;
