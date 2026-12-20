@@ -1,6 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseDispatchRequest, shouldExecuteIssueEdit } from "./dispatch.js";
+import { TASK_PROFILES } from "./profiles.js";
 import { validateWorkspaceRequest } from "./protocol.js";
 import type { ValidationResult } from "./types.js";
 
@@ -94,6 +95,7 @@ export function prepareWorkspaceRequest(): boolean {
   output("execute", "true");
   output("commit_sha", request.commitSha);
   output("task_id", request.taskId);
+  output("requires_chromium", String(TASK_PROFILES[request.taskId].requiresChromium));
   return true;
 }
 
