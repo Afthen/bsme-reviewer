@@ -33,6 +33,7 @@ test("workspace request accepts only a registered profile and an exact source SH
   assert.equal(value.sourceSha, sha);
   assert.equal(value.commitSha, sha);
   assert.equal(value.files[0].path, "src/core/example.ts");
+  assert.equal(request.validateFilePath("app.js"), "app.js");
   assert.deepEqual(value.writeSet, ["src"]);
 });
 
