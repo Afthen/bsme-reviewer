@@ -68,6 +68,7 @@ The initial profiles deliberately expose only existing BSME commands:
 |---|---|---|
 | `repository-checks` | `npm run verify:types`, `npm run test:targeted` | No |
 | `full-verification` | `npm run verify:types`, `npm run audit` | No |
+| `browser-e2e` | Registry generation, canonical harness, learner journeys, equation selection, Study persistence, pressure-unit interactions, GitHub interface, startup benchmark | Yes |
 
 Browser E2E, accessibility, visual quality, and performance profiles must be added only after their existing BSME harnesses are wired into the profile registry and independently verified. Do not claim those capabilities are available merely because Wallet has them.
 
