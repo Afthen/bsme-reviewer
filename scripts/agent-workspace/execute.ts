@@ -155,6 +155,7 @@ export function executeWorkspace(): number {
       try {
         copyEvidencePaths(workspaceDirectory, outputDirectory, profile.evidencePaths);
       } catch (error) {
+        exitCode = 1;
         errors.push("Evidence collection failed: " + (error instanceof Error ? error.message : String(error)));
       }
     }
