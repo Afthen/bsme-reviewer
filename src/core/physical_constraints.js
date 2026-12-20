@@ -6,6 +6,7 @@
  * to the canonical unit before comparing.
  */
 import { convertUnitValue } from "../cas/units/definitions.js";
+import { inspectCanonicalPhysicalDomain } from "./physical-domain.js";
 
 export class PhysicalDomainError extends RangeError {
   constructor(message, details = {}) {
@@ -14,18 +15,6 @@ export class PhysicalDomainError extends RangeError {
     this.code = "PHYSICAL_DOMAIN_VIOLATION";
     this.details = details;
   }
-}
-
-function normalizeDomain(domain = {}) {
-  const normalized = { ...domain };
-  if (normalized.positive) {
-    normalized.min = 0;
-    normalized.minInclusive = false;
-  } else if (normalized.nonNegative) {
-    normalized.min = 0;
-    normalized.minInclusive = true;
-  }
-  return normalized;
 }
 
 /**
@@ -49,28 +38,10 @@ export function inspectPhysicalDomain(value, meta = {}, activeUnit = meta.unit, 
     }
   }
 
-  if (Number.isFinite(normalized.min)) {
-    const valid = normalized.minInclusive === false
-      ? canonicalValue > normalized.min
-      : canonicalValue >= normalized.min;
-    if (!valid) return { ...context, reason: "below-minimum", value: canonicalValue, bound: normalized.min, inclusive: normalized.minInclusive !== false, unit: meta.unit, domain };
-  }
-  if (Number.isFinite(normalized.max)) {
-    const valid = normalized.maxInclusive === false
-      ? canonicalValue < normalized.max
-      : canonicalValue <= normalized.max;
-    if (!valid) return { ...context, reason: "above-maximum", value: canonicalValue, bound: normalized.max, inclusive: normalized.maxInclusive !== false, unit: meta.unit, domain };
-  }
-  if (normalized.nonzero && canonicalValue === 0) {
-    return { ...context, reason: "must-be-nonzero", value: canonicalValue, unit: meta.unit, domain };
-  }
-  if (normalized.integer && !Number.isInteger(canonicalValue)) {
-    return { ...context, reason: "must-be-integer", value: canonicalValue, unit: meta.unit, domain };
-  }
-  if (Array.isArray(normalized.oneOf) && !normalized.oneOf.includes(canonicalValue)) {
-    return { ...context, reason: "not-in-allowed-values", value: canonicalValue, allowed: normalized.oneOf, unit: meta.unit, domain };
-  }
-  return null;
+  return inspectCanonicalPhysicalDomain(canonicalValue, domain, {
+    ...context,
+    unit: meta.unit
+  });
 }
 
 export function validatePhysicalState(state, varsDb = {}, keys = Object.keys(varsDb)) {
