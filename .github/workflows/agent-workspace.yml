@@ -9,7 +9,8 @@ on:
         type: string
       task_id:
         description: Repository-defined task profile
-        required: false
+        required: true
+        default: full-verification
         type: choice
         options: [repository-checks, browser-e2e, full-verification, ui-quality]
       execution_profile:
