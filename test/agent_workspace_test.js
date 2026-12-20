@@ -16,6 +16,8 @@ const checkpointVerifier = require("../scripts/agent-workspace/verify-checkpoint
 const finalizer = require("../scripts/agent-workspace/finalize.cjs");
 const runtime = require("../scripts/agent-workspace/execute-runtime.cjs");
 const tasks = JSON.parse(fs.readFileSync(new URL("../scripts/agent-workspace/tasks.json", import.meta.url), "utf8"));
+const workflowText = fs.readFileSync(new URL("../.github/workflows/agent-workspace.yml", import.meta.url), "utf8");
+const requestSchema = JSON.parse(fs.readFileSync(new URL("../schemas/agent-workspace/request.v1.schema.json", import.meta.url), "utf8"));
 
 test("workspace request accepts only a registered profile and an exact source SHA", () => {
   const sha = "a".repeat(40);
@@ -123,4 +125,22 @@ test("workspace executor contains no GitHub write or commit operation", () => {
   assert.equal(typeof checkpointVerifier.verifyCheckpoint, "function");
   assert.equal(typeof finalizer.finalize, "function");
   assert.equal(typeof runtime.runCommand, "function");
+});
+
+test("Level 1 workflow is owner-only, read-only, exact-SHA, and action-pinned", () => {
+  assert.match(workflowText, /github\.actor == github\.repository_owner/);
+  assert.match(workflowText, /contents:\s*read/);
+  assert.match(workflowText, /issues:\s*read/);
+  assert.doesNotMatch(workflowText, /contents:\s*write/);
+  assert.match(workflowText, /persist-credentials:\s*false/);
+  assert.match(workflowText, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
+  assert.match(workflowText, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
+  assert.match(workflowText, /actions\/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f/);
+  assert.doesNotMatch(workflowText, /git\s+(?:push|commit|merge)\b/);
+});
+
+test("request schema and trusted task registry expose the same fixed profiles", () => {
+  assert.deepEqual(requestSchema.properties.taskId.enum.sort(), Object.keys(tasks.tasks).sort());
+  assert.equal(requestSchema.properties.writeSet.type, "array");
+  assert.equal(requestSchema.allOf[0].then.required.includes("writeSet"), true);
 });
