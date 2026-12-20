@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { validateWorkspaceRequest } from "../.agent-workspace-build/protocol.js";
+import { dispatchPayload, shouldExecuteIssueEdit, parseDispatchRequest } from "../.agent-workspace-build/dispatch.js";
 
 const validRequest = (overrides = {}) => ({
   schemaVersion: 1,
@@ -87,4 +88,23 @@ test("applies bounded file operations without following symlinked parents", asyn
     fs.rmSync(root, { recursive: true, force: true });
     fs.rmSync(outside, { recursive: true, force: true });
   }
+});
+
+test("parses only a versioned issue dispatch payload and ignores metadata-only edits", () => {
+  const payload = JSON.stringify({
+    schemaVersion: 1,
+    taskId: "repository-checks",
+    executionProfile: "github-hosted-ephemeral",
+    commitSha: "b".repeat(40),
+    files: [],
+    timeBudgetSeconds: 600,
+    outputBudgetBytes: 1024 * 1024,
+    fileBudget: 5,
+  });
+  const body = "<!-- authored-by:assistant -->\\n<!-- agent-workspace:dispatch:v1 -->\\n\x60\x60\x60json\\n" + payload + "\\n\x60\x60\x60\\n";
+  assert.equal(dispatchPayload(body), payload);
+  assert.equal(shouldExecuteIssueEdit(body, body + "\\nmetadata"), false);
+  assert.equal(shouldExecuteIssueEdit(body, body.replace('"timeBudgetSeconds":600', '"timeBudgetSeconds":601')), true);
+  assert.equal(parseDispatchRequest(body).ok, true);
+  assert.equal(parseDispatchRequest("no dispatch").ok, false);
 });
