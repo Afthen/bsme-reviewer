@@ -20,10 +20,13 @@
     "audit:dead-code": "npm run gen:registry && npx knip@6.49.0",
     "audit": "npm test && npm run audit:duplicates && npm run audit:dead-code",
     "bench:baseline": "node scripts/benchmark_generation.js",
-    "bench:app": "node scripts/benchmark_app_hotspots.js"
+    "bench:app": "node scripts/benchmark_app_hotspots.js",
+    "typecheck": "tsc --noEmit --pretty false",
+    "verify:types": "npm run typecheck && node --test tests/typescript.test.js"
   },
   "devDependencies": {
     "axe-core": "4.10.3",
-    "katex": "0.19.1"
+    "katex": "0.19.1",
+    "typescript": "5.9.3"
   }
 }
