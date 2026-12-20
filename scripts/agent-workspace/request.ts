@@ -94,6 +94,7 @@ export function prepareWorkspaceRequest(): boolean {
   output("valid", "true");
   output("execute", "true");
   output("commit_sha", request.commitSha);
+  output("source_branch", request.sourceBranch);
   output("task_id", request.taskId);
   output("requires_chromium", String(TASK_PROFILES[request.taskId].requiresChromium));
   return true;
