@@ -22,6 +22,8 @@ function isSafeBranch(value: unknown): value is string {
     && !value.includes("..")
     && !value.includes("//")
     && !value.endsWith("/")
+    && !value.startsWith("refs/")
+    && value !== "HEAD"
     && value.split("/").every((part) => part.length > 0 && part !== "." && part !== "..")
     && !["master", "develop", "production"].includes(value);
 }
