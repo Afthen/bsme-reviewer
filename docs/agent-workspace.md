@@ -39,7 +39,6 @@ The runner is disposable. No repository write token, deployment secret, OIDC aut
 
 Create an issue titled `[AGENT WORKSPACE] short task description`. The body must contain the exact marker on its own line, followed immediately by one fenced JSON request. For assistant-authored requests, retain the provenance marker first.
 
-```text
 <!-- authored-by:assistant -->
 <!-- agent-workspace:dispatch:v1 -->
 ```json
