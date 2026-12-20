@@ -6,3 +6,5 @@ tmp/
 *.cpuprofile
 node_modules/
 \n# Ephemeral TypeScript workspace build output\n.agent-workspace-build/\n
+# Ephemeral TypeScript workspace build output
+.agent-workspace-build/
