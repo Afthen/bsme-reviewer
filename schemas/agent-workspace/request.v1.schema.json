@@ -131,5 +131,29 @@
         "maxLength": 240
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "files"
+        ],
+        "properties": {
+          "files": {
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "writeSet"
+        ],
+        "properties": {
+          "writeSet": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
 }
