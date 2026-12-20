@@ -36,6 +36,8 @@ test("rejects non-exact source revisions and unsafe branch names", () => {
   const result = validateWorkspaceRequest(validRequest({ commitSha: "main" }));
   assert.equal(result.ok, false);
   assert.equal(validateWorkspaceRequest(validRequest({ sourceBranch: "../main" })).ok, false);
+  assert.equal(validateWorkspaceRequest(validRequest({ sourceBranch: "refs/heads/main" })).ok, false);
+  assert.equal(validateWorkspaceRequest(validRequest({ sourceBranch: "HEAD" })).ok, false);
   assert.equal(validateWorkspaceRequest(validRequest({ sourceBranch: "main", files: [{ operation: "write", path: "src/no.ts", content: "x" }] })).ok, false);
 });
 
