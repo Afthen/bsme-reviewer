@@ -65,7 +65,7 @@ The versioned request contract is `schemas/agent-workspace/request.v1.schema.jso
 - Only the repository owner can dispatch.
 - The exact triggering source SHA and checkout SHA are recorded separately.
 - Maximum 20 file operations.
-- Maximum 48 KiB per written file and 192 KiB combined request content.
+- Maximum 48 KiB per written file and 192 KiB combined file content; the issue-dispatch body itself is capped at 64 KiB by the transport.
 - Only relative POSIX paths within approved repository areas are accepted.
 - Path traversal, symlinks, `.github`, `.env*`, secrets, `AGENTS.md`, `CORE_RULES.md`, and generated registry files are rejected.
 - Commands come only from the trusted task profile.
