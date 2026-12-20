@@ -133,3 +133,9 @@ test("creates a deterministic artifact manifest and detects post-checkpoint tamp
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("accepts the registered browser verification profile without allowing caller-defined commands", () => {
+  const result = validateWorkspaceRequest(validRequest({ taskId: "browser-e2e" }));
+  assert.equal(result.ok, true);
+  assert.equal(validateWorkspaceRequest(validRequest({ taskId: "browser-e2e", commands: ["sh", "-c", "whoami"] })).ok, false);
+});
