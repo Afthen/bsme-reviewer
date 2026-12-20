@@ -40,60 +40,13 @@
       ],
       "commands": [
         {
-          "id": "browser-harness",
+          "id": "browser-e2e",
           "argv": [
-            "node",
-            "scripts/verify_browser_harness.js"
+            "npm",
+            "run",
+            "browser:e2e"
           ],
-          "timeoutSeconds": 300
-        },
-        {
-          "id": "learner-journeys",
-          "argv": [
-            "node",
-            "scripts/verify_learner_journeys_browser.js"
-          ],
-          "timeoutSeconds": 900
-        },
-        {
-          "id": "equation-selection",
-          "argv": [
-            "node",
-            "scripts/verify_equation_selection_browser.js"
-          ],
-          "timeoutSeconds": 600
-        },
-        {
-          "id": "study-persistence",
-          "argv": [
-            "node",
-            "scripts/verify_study_persistence_browser.js"
-          ],
-          "timeoutSeconds": 600
-        },
-        {
-          "id": "pressure-unit",
-          "argv": [
-            "node",
-            "scripts/verify_pressure_unit_browser.js"
-          ],
-          "timeoutSeconds": 600
-        },
-        {
-          "id": "github-interface",
-          "argv": [
-            "node",
-            "scripts/verify_github_interface.js"
-          ],
-          "timeoutSeconds": 600
-        },
-        {
-          "id": "browser-startup-benchmark",
-          "argv": [
-            "node",
-            "scripts/benchmark_browser_startup.js"
-          ],
-          "timeoutSeconds": 900
+          "timeoutSeconds": 1800
         }
       ],
       "outputPaths": [
@@ -128,52 +81,13 @@
           "timeoutSeconds": 1800
         },
         {
-          "id": "browser-harness",
+          "id": "browser-e2e",
           "argv": [
-            "node",
-            "scripts/verify_browser_harness.js"
+            "npm",
+            "run",
+            "browser:e2e"
           ],
-          "timeoutSeconds": 300
-        },
-        {
-          "id": "learner-journeys",
-          "argv": [
-            "node",
-            "scripts/verify_learner_journeys_browser.js"
-          ],
-          "timeoutSeconds": 900
-        },
-        {
-          "id": "equation-selection",
-          "argv": [
-            "node",
-            "scripts/verify_equation_selection_browser.js"
-          ],
-          "timeoutSeconds": 600
-        },
-        {
-          "id": "study-persistence",
-          "argv": [
-            "node",
-            "scripts/verify_study_persistence_browser.js"
-          ],
-          "timeoutSeconds": 600
-        },
-        {
-          "id": "pressure-unit",
-          "argv": [
-            "node",
-            "scripts/verify_pressure_unit_browser.js"
-          ],
-          "timeoutSeconds": 600
-        },
-        {
-          "id": "github-interface",
-          "argv": [
-            "node",
-            "scripts/verify_github_interface.js"
-          ],
-          "timeoutSeconds": 600
+          "timeoutSeconds": 1800
         },
         {
           "id": "app-hotspot-benchmark",
@@ -183,14 +97,6 @@
             "bench:app"
           ],
           "timeoutSeconds": 600
-        },
-        {
-          "id": "browser-startup-benchmark",
-          "argv": [
-            "node",
-            "scripts/benchmark_browser_startup.js"
-          ],
-          "timeoutSeconds": 900
         }
       ],
       "outputPaths": [
@@ -211,35 +117,18 @@
       ]
     },
     "ui-quality": {
-      "description": "Run deterministic contrast, accessibility, browser-interface, and responsive visual checks.",
+      "description": "Run deterministic contrast, accessibility, and browser-interface checks.",
       "requiresChromium": true,
       "evidencePaths": [],
       "commands": [
         {
-          "id": "contrast",
+          "id": "ui-quality",
           "argv": [
             "npm",
             "run",
-            "check:contrast"
+            "ui:quality"
           ],
-          "timeoutSeconds": 300
-        },
-        {
-          "id": "accessibility",
-          "argv": [
-            "npm",
-            "run",
-            "audit:a11y"
-          ],
-          "timeoutSeconds": 600
-        },
-        {
-          "id": "browser-interface",
-          "argv": [
-            "node",
-            "scripts/verify_github_interface.js"
-          ],
-          "timeoutSeconds": 600
+          "timeoutSeconds": 1200
         }
       ],
       "outputPaths": [
