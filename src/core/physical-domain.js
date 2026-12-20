@@ -25,7 +25,7 @@ export function inspectCanonicalPhysicalDomain(value, domain, context) {
     if (!Number.isFinite(value)) {
         return {
             ...context,
-            reason: "must-be-nonzero",
+            reason: "not-finite",
             value,
             domain
         };
