@@ -17,9 +17,9 @@ The workflow is intentionally separate from the source branch:
 
 Create an issue as the repository owner with a title beginning `[AGENT WORKSPACE]`. The body must begin with the provenance marker (when present), then the dispatch marker, followed immediately by one fenced JSON request:
 
-```text
 <!-- authored-by:assistant -->
 <!-- agent-workspace:dispatch:v1 -->
+
 ```json
 {
   "schemaVersion": 1,
@@ -35,7 +35,6 @@ Create an issue as the repository owner with a title beginning `[AGENT WORKSPACE
     "fileBudget": 20
   }
 }
-```
 ```
 
 For code changes, add bounded `files` operations and narrow `writeSet` entries to the smallest relevant paths. The request is rejected if any path is outside both the request's declared write set and the selected task profile's static write-path allowlist.
