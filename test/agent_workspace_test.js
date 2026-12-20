@@ -111,7 +111,7 @@ test("artifact manifest detects changed and missing evidence", () => {
     assert.equal(manifests.validateManifest(manifest).schemaVersion, 1);
     assert.equal(manifests.verifyManifest(root).fileCount, 1);
     fs.writeFileSync(path.join(root, "result.json"), "tampered");
-    assert.throws(() => manifests.verifyManifest(root), /digest|hash|integrity/i);
+    assert.throws(() => manifests.verifyManifest(root), /SHA-256|size|inventory/i);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
