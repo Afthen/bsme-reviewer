@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "tasks": {
+    "repository-checks": {
+      "description": "Run strict TypeScript compilation, generated-output parity, focused semantics, full Node regression, and static repository audits.",
+      "requiresChromium": false,
+      "evidencePaths": [
+        "tmp/test_out.txt"
+      ],
+      "commands": [
+        {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "node-regression-and-static-audits",
+          "argv": [
+            "npm",
+            "run",
+            "audit"
+          ],
+          "timeoutSeconds": 1800
+        }
+      ],
+      "outputPaths": [
+        "src/core/physical-domain.js"
+      ],
+      "writePaths": []
+    },
+    "browser-e2e": {
+      "description": "Run the canonical Chromium browser harness and learner journeys against the exact requested source.",
+      "requiresChromium": true,
+      "evidencePaths": [
+        "browser-performance.log"
+      ],
+      "commands": [
+        {
+          "id": "browser-harness",
+          "argv": [
+            "node",
+            "scripts/verify_browser_harness.js"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "learner-journeys",
+          "argv": [
+            "node",
+            "scripts/verify_learner_journeys_browser.js"
+          ],
+          "timeoutSeconds": 900
+        },
+        {
+          "id": "equation-selection",
+          "argv": [
+            "node",
+            "scripts/verify_equation_selection_browser.js"
+          ],
+          "timeoutSeconds": 600
+        },
+        {
+          "id": "study-persistence",
+          "argv": [
+            "node",
+            "scripts/verify_study_persistence_browser.js"
+          ],
+          "timeoutSeconds": 600
+        },
+        {
+          "id": "pressure-unit",
+          "argv": [
+            "node",
+            "scripts/verify_pressure_unit_browser.js"
+          ],
+          "timeoutSeconds": 600
+        },
+        {
+          "id": "github-interface",
+          "argv": [
+            "node",
+            "scripts/verify_github_interface.js"
+          ],
+          "timeoutSeconds": 600
+        },
+        {
+          "id": "browser-startup-benchmark",
+          "argv": [
+            "node",
+            "scripts/benchmark_browser_startup.js"
+          ],
+          "timeoutSeconds": 900
+        }
+      ],
+      "outputPaths": [
+        "src/core/physical-domain.js"
+      ],
+      "writePaths": []
+    },
+    "full-verification": {
+      "description": "Run strict TypeScript, full regression/static audit, browser learner journeys, and deterministic app/browser benchmarks.",
+      "requiresChromium": true,
+      "evidencePaths": [
+        "tmp/test_out.txt",
+        "browser-performance.log"
+      ],
+      "commands": [
+        {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "node-regression-and-static-audits",
+          "argv": [
+            "npm",
+            "run",
+            "audit"
+          ],
+          "timeoutSeconds": 1800
+        },
+        {
+          "id": "browser-harness",
+          "argv": [
+            "node",
+            "scripts/verify_browser_harness.js"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "learner-journeys",
+          "argv": [
+            "node",
+            "scripts/verify_learner_journeys_browser.js"
+          ],
+          "timeoutSeconds": 900
+        },
+        {
+          "id": "equation-selection",
+          "argv": [
+            "node",
+            "scripts/verify_equation_selection_browser.js"
+          ],
+          "timeoutSeconds": 600
+        },
+        {
+          "id": "study-persistence",
+          "argv": [
+            "node",
+            "scripts/verify_study_persistence_browser.js"
+          ],
+          "timeoutSeconds": 600
+        },
+        {
+          "id": "pressure-unit",
+          "argv": [
+            "node",
+            "scripts/verify_pressure_unit_browser.js"
+          ],
+          "timeoutSeconds": 600
+        },
+        {
+          "id": "github-interface",
+          "argv": [
+            "node",
+            "scripts/verify_github_interface.js"
+          ],
+          "timeoutSeconds": 600
+        },
+        {
+          "id": "app-hotspot-benchmark",
+          "argv": [
+            "npm",
+            "run",
+            "bench:app"
+          ],
+          "timeoutSeconds": 600
+        },
+        {
+          "id": "browser-startup-benchmark",
+          "argv": [
+            "node",
+            "scripts/benchmark_browser_startup.js"
+          ],
+          "timeoutSeconds": 900
+        }
+      ],
+      "outputPaths": [
+        "src/core/physical-domain.js"
+      ],
+      "writePaths": [
+        "src",
+        "test",
+        "tests",
+        "types",
+        "scripts",
+        "docs",
+        "README.md",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        "tsconfig.physical-domain.json"
+      ]
+    },
+    "ui-quality": {
+      "description": "Run deterministic contrast, accessibility, browser-interface, and responsive visual checks.",
+      "requiresChromium": true,
+      "evidencePaths": [],
+      "commands": [
+        {
+          "id": "contrast",
+          "argv": [
+            "npm",
+            "run",
+            "check:contrast"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "accessibility",
+          "argv": [
+            "npm",
+            "run",
+            "audit:a11y"
+          ],
+          "timeoutSeconds": 600
+        },
+        {
+          "id": "browser-interface",
+          "argv": [
+            "node",
+            "scripts/verify_github_interface.js"
+          ],
+          "timeoutSeconds": 600
+        }
+      ],
+      "outputPaths": [
+        "src/core/physical-domain.js"
+      ],
+      "writePaths": [
+        "src",
+        "test",
+        "tests",
+        "docs"
+      ]
+    }
+  }
+}
