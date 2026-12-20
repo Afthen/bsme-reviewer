@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://afthen.github.io/wallet-money-tracker/schemas/agent-workspace/checkpoint.v1.schema.json",
+  "$id": "https://afthen.github.io/bsme-reviewer/schemas/agent-workspace/checkpoint.v1.schema.json",
   "title": "Level 1 Agent Workspace Checkpoint",
   "type": "object",
   "additionalProperties": false,
