@@ -84,10 +84,12 @@ test("bounded file application refuses symlink traversal and supports create/del
     assert.deepEqual(prepare.applyFiles({
       files: [{ operation: "delete", path: "src/core/feature.ts" }]
     }, root), ["src/core/feature.ts"]);
-    fs.symlinkSync(outside, path.join(root, "linked"), "dir");
-    assert.throws(() => prepare.applyFiles({
-      files: [{ operation: "write", path: "linked/escape.ts", content: "no" }]
-    }, root), /symlink/);
+    if (process.platform !== "win32") {
+      fs.symlinkSync(outside, path.join(root, "linked"), "dir");
+      assert.throws(() => prepare.applyFiles({
+        files: [{ operation: "write", path: "linked/escape.ts", content: "no" }]
+      }, root), /symlink/);
+    }
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
     fs.rmSync(outside, { recursive: true, force: true });
@@ -99,7 +101,7 @@ test("artifact manifest detects changed and missing evidence", () => {
   try {
     fs.writeFileSync(path.join(root, "result.json"), JSON.stringify({ status: "success" }));
     const manifest = manifests.createManifest(root);
-    assert.equal(manifests.validateManifest(manifest), true);
+    assert.equal(manifests.validateManifest(manifest).schemaVersion, 1);
     assert.equal(manifests.verifyManifest(root).fileCount, 1);
     fs.writeFileSync(path.join(root, "result.json"), "tampered");
     assert.throws(() => manifests.verifyManifest(root), /digest|hash|integrity/i);
