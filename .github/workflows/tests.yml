@@ -329,3 +329,21 @@ jobs:
           echo "Remaining tests and audits result: $REST_RESULT"
           test "$MATRIX_RESULT" = "success"
           test "$REST_RESULT" = "success"
+
+  typescript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact triggering source
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Enforce strict TypeScript contracts
+        run: npm run verify:types
