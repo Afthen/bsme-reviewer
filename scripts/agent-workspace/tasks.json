@@ -125,7 +125,8 @@
         ".gitignore",
         ".gitattributes",
         ".jscpd.json",
-        "knip.json"
+        "knip.json",
+        "index.html"
       ]
     },
     "ui-quality": {
@@ -155,7 +156,8 @@
         "docs",
         "styles",
         "assets",
-        "app.js"
+        "app.js",
+        "index.html"
       ]
     }
   }
