@@ -15,6 +15,17 @@ function isExactSha(value: unknown): value is string {
   return typeof value === "string" && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(value);
 }
 
+function isSafeBranch(value: unknown): value is string {
+  return typeof value === "string"
+    && value.length <= 128
+    && /^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(value)
+    && !value.includes("..")
+    && !value.includes("//")
+    && !value.endsWith("/")
+    && value.split("/").every((part) => part.length > 0 && part !== "." && part !== "..")
+    && !["master", "develop", "production"].includes(value);
+}
+
 function isSafeRelativePath(value: unknown): value is string {
   if (typeof value !== "string" || value.length === 0 || value.length > 240) return false;
   if (value.startsWith("/") || value.includes("\\") || value.includes("\0") || /[\u0000-\u001f\u007f]/.test(value)) return false;
@@ -53,16 +64,9 @@ export function validateWorkspaceRequest(input: unknown): ValidationResult {
   if (!isTaskProfileId(input.taskId)) errors.push("taskId is not a registered task profile.");
   if (input.executionProfile !== "github-hosted-ephemeral") errors.push("Unsupported execution profile.");
   if (!isExactSha(input.commitSha)) errors.push("commitSha must be an exact 40- or 64-character hexadecimal SHA.");
-  const validBranch = typeof input.sourceBranch === "string"
-    && input.sourceBranch.length <= 128
-    && /^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(input.sourceBranch)
-    && !input.sourceBranch.includes("..")
-    && !input.sourceBranch.includes("//")
-    && !input.sourceBranch.endsWith("/")
-    && input.sourceBranch.split("/").every((part: string) => part.length > 0 && part !== "." && part !== "..")
-    && !["master", "develop", "production"].includes(input.sourceBranch);
-  if (!validBranch) errors.push("sourceBranch must be a safe, existing short branch name.");
-  if (input.sourceBranch === "main" && Array.isArray(input.files) && input.files.length > 0) {
+  const sourceBranch = isSafeBranch(input.sourceBranch) ? input.sourceBranch : null;
+  if (sourceBranch === null) errors.push("sourceBranch must be a safe, existing short branch name.");
+  if (sourceBranch === "main" && Array.isArray(input.files) && input.files.length > 0) {
     errors.push("Source patch operations are forbidden against main.");
   }
 
@@ -94,7 +98,7 @@ export function validateWorkspaceRequest(input: unknown): ValidationResult {
   }
 
   if (errors.length > 0 || !profile || !isTaskProfileId(input.taskId) || !isExactSha(input.commitSha)
-      || !Array.isArray(input.files) || !validBranch) return { ok: false, errors };
+      || !Array.isArray(input.files) || sourceBranch === null) return { ok: false, errors };
 
   return {
     ok: true,
@@ -103,7 +107,7 @@ export function validateWorkspaceRequest(input: unknown): ValidationResult {
       taskId: input.taskId,
       executionProfile: "github-hosted-ephemeral",
       commitSha: input.commitSha,
-      sourceBranch: input.sourceBranch,
+      sourceBranch,
       files: input.files as FileOperation[],
       timeBudgetSeconds: input.timeBudgetSeconds as number,
       outputBudgetBytes: input.outputBudgetBytes as number,
