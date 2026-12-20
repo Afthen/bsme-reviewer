@@ -152,21 +152,28 @@ test("accepts the registered browser verification profile without allowing calle
 
 test("every workflow pins external actions to immutable SHAs and declares permissions", async () => {
   const fs = await import("node:fs");
+  const newline = String.fromCharCode(10);
   const workflowDirectory = ".github/workflows";
   const files = fs.readdirSync(workflowDirectory).filter((name) => name.endsWith(".yml") || name.endsWith(".yaml"));
   assert.ok(files.length > 0);
   for (const name of files) {
     const source = fs.readFileSync(workflowDirectory + "/" + name, "utf8");
-    assert.match(source, /^permissions:\\s*$/m, name + " must declare explicit permissions");
-    for (const line of source.split(/\\r?\\n/)) {
-      const match = line.match(/^\\s*uses:\\s*([^\\s#]+)/);
-      if (!match) continue;
-      const reference = match[1];
-      if (reference.startsWith("./")) continue;
-      assert.match(reference, /^[^@]+@[a-f0-9]{40}$/i, name + " has a mutable or unpinned action: " + reference);
+    assert.ok(source.split(newline).some((line) => line.trim() === "permissions:"), name + " must declare explicit permissions");
+    for (const line of source.split(newline)) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith("uses:")) continue;
+      const reference = trimmed.slice("uses:".length).trim().split(" ")[0];
+      if (!reference || reference.startsWith("./")) continue;
+      const separator = reference.lastIndexOf("@");
+      assert.ok(separator > 0, name + " has an unpinned action: " + reference);
+      const sha = reference.slice(separator + 1);
+      assert.match(sha, /^[a-f0-9]{40}$/i, name + " has a mutable or unpinned action: " + reference);
     }
   }
   const workspace = fs.readFileSync(workflowDirectory + "/agent-workspace.yml", "utf8");
-  assert.match(workspace, /permissions:\\n  contents: read\\n  issues: read/);
-  assert.doesNotMatch(workspace, /contents:\\s*write|issues:\\s*write|pull-requests:\\s*write|id-token:\\s*write/);
+  assert.ok(workspace.includes(["permissions:", "  contents: read", "  issues: read"].join(newline)));
+  assert.ok(!workspace.includes("contents: write"));
+  assert.ok(!workspace.includes("issues: write"));
+  assert.ok(!workspace.includes("pull-requests: write"));
+  assert.ok(!workspace.includes("id-token: write"));
 });
