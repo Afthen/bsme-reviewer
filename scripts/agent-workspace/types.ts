@@ -33,6 +33,7 @@ export interface WorkspaceRequest {
   readonly taskId: TaskProfileId;
   readonly executionProfile: ExecutionProfile;
   readonly commitSha: string;
+  readonly sourceBranch: string;
   readonly files: readonly FileOperation[];
   readonly timeBudgetSeconds: number;
   readonly outputBudgetBytes: number;
