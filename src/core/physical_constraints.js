@@ -28,7 +28,6 @@ export function inspectPhysicalDomain(value, meta = {}, activeUnit = meta.unit, 
     return { ...context, reason: "not-finite", value, domain };
   }
 
-  const normalized = normalizeDomain(domain);
   let canonicalValue = value;
   if (activeUnit && meta.unit && activeUnit !== meta.unit) {
     try {
