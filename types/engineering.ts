@@ -15,17 +15,9 @@ export interface UnitReference {
   readonly dimension: DimensionVector;
 }
 
-export interface PhysicalDomain {
-  readonly min?: number;
-  readonly max?: number;
-  readonly minInclusive?: boolean;
-  readonly maxInclusive?: boolean;
-  readonly positive?: boolean;
-  readonly nonNegative?: boolean;
-  readonly nonzero?: boolean;
-  readonly integer?: boolean;
-  readonly oneOf?: readonly number[];
-}
+import type { PhysicalDomain } from "../src/core/physical-domain.js";
+export type { PhysicalDomain } from "../src/core/physical-domain.js";
+
 
 export interface StatementCollection {
   readonly id: string;
