@@ -178,7 +178,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: agent-workspace-playwright-${{ runner.os }}-chromium-${{ hashFiles('workspace/package-lock.json') }}
           restore-keys: |
-            agent-workspace-playwright-${{ runner.os }}-chromium-firefox-
+            agent-workspace-playwright-${{ runner.os }}-chromium-
 
       - name: Install locked dependencies without package lifecycle scripts
         id: dependencies
@@ -245,7 +245,7 @@ jobs:
           STEP_EXECUTE: ${{ steps.execute.outcome }}
         run: |
           if [ -f control-plane/scripts/agent-workspace/finalize.cjs ]; then
-            node control-plane/scripts/agent-workspace/finalize.js
+            node control-plane/scripts/agent-workspace/finalize.cjs
           else
             node -e 'const fs=require("node:fs"),p=process.env.AGENT_WORKSPACE_OUTPUT+"/result.json";const r=JSON.parse(fs.readFileSync(p,"utf8"));r.status="failure";r.finishedAt=new Date().toISOString();r.errors=["trusted control-plane checkout failed before finalization"];fs.writeFileSync(p,JSON.stringify(r,null,2)+"\n");'
           fi
