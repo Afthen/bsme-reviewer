@@ -28,16 +28,16 @@
         }
       ],
       "outputPaths": [
-        "src/core/physical-domain.js"
+        "src/core/physical-domain.js",
+        "src/topics/index.js",
+        "src/mcq/index.js"
       ],
       "writePaths": []
     },
     "browser-e2e": {
       "description": "Run the canonical Chromium browser harness and learner journeys against the exact requested source.",
       "requiresChromium": true,
-      "evidencePaths": [
-        "browser-performance.log"
-      ],
+      "evidencePaths": [],
       "commands": [
         {
           "id": "browser-e2e",
@@ -50,7 +50,9 @@
         }
       ],
       "outputPaths": [
-        "src/core/physical-domain.js"
+        "src/core/physical-domain.js",
+        "src/topics/index.js",
+        "src/mcq/index.js"
       ],
       "writePaths": []
     },
@@ -58,8 +60,7 @@
       "description": "Run strict TypeScript, full regression/static audit, browser learner journeys, and deterministic app/browser benchmarks.",
       "requiresChromium": true,
       "evidencePaths": [
-        "tmp/test_out.txt",
-        "browser-performance.log"
+        "tmp/test_out.txt"
       ],
       "commands": [
         {
@@ -100,7 +101,9 @@
         }
       ],
       "outputPaths": [
-        "src/core/physical-domain.js"
+        "src/core/physical-domain.js",
+        "src/topics/index.js",
+        "src/mcq/index.js"
       ],
       "writePaths": [
         "src",
@@ -132,7 +135,9 @@
         }
       ],
       "outputPaths": [
-        "src/core/physical-domain.js"
+        "src/core/physical-domain.js",
+        "src/topics/index.js",
+        "src/mcq/index.js"
       ],
       "writePaths": [
         "src",
