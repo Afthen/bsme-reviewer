@@ -2,14 +2,9 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
-    "noEmitOnError": true,
-    "rootDir": "src",
-    "outDir": "src"
+    "noEmitOnError": true
   },
   "include": [
     "src/core/physical-domain.ts"
-  ],
-  "rootDir": "src",
-  "outDir": "src",
-  "exclude": []
+  ]
 }
