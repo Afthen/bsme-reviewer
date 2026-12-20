@@ -41,3 +41,14 @@ test("compiled physical-domain evaluator preserves domain semantics", () => {
   assert.equal(inspectCanonicalPhysicalDomain(3, { oneOf: [1, 2] }, {})?.reason, "not-in-allowed-values");
   assert.equal(inspectCanonicalPhysicalDomain(Number.NaN, {}, {})?.reason, "not-finite");
 });
+
+test("generated physical-constraints JavaScript matches its TypeScript source", () => {
+  const sourcePath = path.join(root, "src/core/physical_constraints.ts");
+  const outputPath = path.join(root, "src/core/physical_constraints.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated physical-constraints runtime must match TypeScript source.");
+});
