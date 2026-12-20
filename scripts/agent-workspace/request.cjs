@@ -76,14 +76,14 @@ function deriveRequestId(value,sourceSha) {
 }
 function validateRequest(v,tasks,env=process.env){
  if(!v||typeof v!=="object"||Array.isArray(v))throw Error("request must be a JSON object.");
- const allowed=["schemaVersion","taskId","executionProfile","files","execution","retryReason","writeSet"];
+ const allowed=["schemaVersion","taskId","executionProfile","commitSha","files","execution","retryReason","writeSet"];
  if(Object.keys(v).some(k=>!allowed.includes(k)))throw Error("request contains an unknown field.");
  if(v.schemaVersion!==1)throw Error("schemaVersion must equal 1.");
  if(typeof v.taskId!=="string"||!isTaskProfileId(v.taskId)||!tasks.tasks||!Object.hasOwn(tasks.tasks,v.taskId))throw Error("taskId is not registered.");
  if(v.executionProfile!=="github-hosted-ephemeral")throw Error("unsupported execution profile.");
  if(v.retryReason!==undefined&&(typeof v.retryReason!=="string"||!v.retryReason.trim()||v.retryReason.length>256||hasControlCharacters(v.retryReason)))throw Error("retryReason must be non-empty bounded text without control characters.");
  const sourceSha=env.SOURCE_SHA||(env.GITHUB_EVENT_NAME==="issues"?env.GITHUB_SHA:(env.COMMIT_SHA||env.GITHUB_SHA));
- const commitSha=env.COMMIT_SHA||sourceSha;
+ const commitSha=v.commitSha||env.COMMIT_SHA||sourceSha;
  if(typeof sourceSha!=="string"||!isHexSha(sourceSha.toLowerCase()))throw Error("immutable source SHA must be derived from task metadata or the triggering GitHub event.");
  if(typeof commitSha!=="string"||!isHexSha(commitSha.toLowerCase()))throw Error("checkout commit SHA must be an exact task-branch checkpoint.");
  const requestId=deriveRequestId(v,sourceSha+":"+commitSha);
@@ -146,7 +146,7 @@ function main(env=process.env){
    validateWriteSet(r.files.map(file=>file.path),tasks.tasks[r.taskId].writePaths||[]);
   }
   writeJson(path.join(input,"request.json"),r);
-  writeJson(path.join(out,"request.json"),{schemaVersion:1,status:"accepted",requestId:r.requestId,taskId:r.taskId,executionProfile:r.executionProfile,sourceSha:r.sourceSha,commitSha:r.commitSha,execution:r.execution,files:r.files.map(f=>({operation:f.operation,path:f.path,sha256:f.operation==="write"?crypto.createHash("sha256").update(f.content).digest("hex"):null}))});
+  writeJson(path.join(out,"request.json"),r);
   writeJson(path.join(out,"result.json"),{schemaVersion:1,status:"not_started",requestId:r.requestId,taskId:r.taskId,executionProfile:r.executionProfile,execution:r.execution,requestedCommitSha:r.commitSha,checkedOutCommitSha:null,controllerCommitSha:env.CONTROLLER_SHA||null,runner:{os:env.RUNNER_OS||process.platform,nodeVersion:process.version},commands:[],changedPaths:[],patchFile:null,artifacts:[],errors:[],startedAt:started,finishedAt:null,durationMs:0,limitations:["Hosted runner is ephemeral; only declared artifacts persist."]});
   outputs({valid:"true",commit_sha:r.commitSha,task_id:r.taskId,requires_chromium:tasks.tasks[r.taskId].requiresChromium?"true":"false"});
  }catch(e){
