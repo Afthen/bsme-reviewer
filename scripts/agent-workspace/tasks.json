@@ -119,7 +119,13 @@
         "tsconfig.physical-domain.json",
         "styles",
         "assets",
-        "schemas"
+        "schemas",
+        "app.js",
+        ".nvmrc",
+        ".gitignore",
+        ".gitattributes",
+        ".jscpd.json",
+        "knip.json"
       ]
     },
     "ui-quality": {
@@ -148,7 +154,8 @@
         "tests",
         "docs",
         "styles",
-        "assets"
+        "assets",
+        "app.js"
       ]
     }
   }
