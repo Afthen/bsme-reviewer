@@ -1,5 +1,5 @@
 export type ExecutionProfile = "github-hosted-ephemeral";
-export type TaskProfileId = "repository-checks" | "full-verification";
+export type TaskProfileId = "repository-checks" | "full-verification" | "browser-e2e";
 
 export interface CommandSpec {
   readonly id: string;
