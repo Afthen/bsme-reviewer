@@ -17,7 +17,7 @@ function isExactSha(value: unknown): value is string {
 
 function isSafeRelativePath(value: unknown): value is string {
   if (typeof value !== "string" || value.length === 0 || value.length > 240) return false;
-  if (value.startsWith("/") || value.includes("\\") || value.includes("\0")) return false;
+  if (value.startsWith("/") || value.includes("\\") || value.includes("\0") || /[\u0000-\u001f\u007f]/.test(value)) return false;
   const parts = value.split("/");
   return parts.every((part) => part.length > 0 && part !== "." && part !== "..")
     && !/^[a-zA-Z]:/.test(value);
@@ -25,7 +25,8 @@ function isSafeRelativePath(value: unknown): value is string {
 
 function validateFileOperation(value: unknown, roots: readonly string[]): value is FileOperation {
   if (!isRecord(value) || !isSafeRelativePath(value.path)) return false;
-  if (!roots.some((root) => value.path.startsWith(root + "/"))) return false;\n  if (value.path === "scripts/agent-workspace" || value.path.startsWith("scripts/agent-workspace/")) return false;
+  if (!roots.some((root) => value.path.startsWith(root + "/"))) return false;
+  if (value.path === "scripts/agent-workspace" || value.path.startsWith("scripts/agent-workspace/")) return false;
   if (value.operation === "write") {
     return Object.keys(value).every((key) => key === "operation" || key === "path" || key === "content")
       && typeof value.content === "string"
