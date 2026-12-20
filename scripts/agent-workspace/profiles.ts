@@ -21,6 +21,22 @@ export const TASK_PROFILES = {
     writeRoots: ["src", "types", "test", "tests", "scripts", "docs"],
     evidencePaths: ["artifacts"],
   },
+  "browser-e2e": {
+    description: "Run the canonical real-app Playwright learner journeys and desktop/mobile startup benchmark.",
+    requiresChromium: true,
+    commands: [
+      { id: "generate-registries", argv: ["npm", "run", "gen:registry"], timeoutSeconds: 300 },
+      { id: "browser-harness", argv: ["node", "scripts/verify_browser_harness.js"], timeoutSeconds: 600 },
+      { id: "learner-journeys", argv: ["node", "scripts/verify_learner_journeys_browser.js"], timeoutSeconds: 900 },
+      { id: "equation-selection", argv: ["node", "scripts/verify_equation_selection_browser.js"], timeoutSeconds: 600 },
+      { id: "study-persistence", argv: ["node", "scripts/verify_study_persistence_browser.js"], timeoutSeconds: 900 },
+      { id: "pressure-unit", argv: ["node", "scripts/verify_pressure_unit_browser.js"], timeoutSeconds: 600 },
+      { id: "github-interface", argv: ["node", "scripts/verify_github_interface.js"], timeoutSeconds: 600 },
+      { id: "startup-benchmark", argv: ["node", "scripts/benchmark_browser_startup.js"], timeoutSeconds: 900 },
+    ],
+    writeRoots: ["src", "types", "test", "tests", "scripts", "docs"],
+    evidencePaths: ["browser-artifacts", "github-interface-artifacts", "browser-performance.json", "browser-performance.log"],
+  },
 } as const satisfies Record<TaskProfileId, TaskProfile>;
 
 export function isTaskProfileId(value: unknown): value is TaskProfileId {
