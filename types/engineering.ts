@@ -1,3 +1,6 @@
+import type { PhysicalDomain } from "../src/core/physical-domain.js";
+export type { PhysicalDomain } from "../src/core/physical-domain.js";
+
 /**
  * Strict, runtime-independent contracts for BSME engineering domain data.
  * These formalize the semantic boundaries already enforced by the JS engines.
@@ -14,10 +17,6 @@ export interface UnitReference {
   readonly quantityKind: QuantityKind;
   readonly dimension: DimensionVector;
 }
-
-import type { PhysicalDomain } from "../src/core/physical-domain.js";
-export type { PhysicalDomain } from "../src/core/physical-domain.js";
-
 
 export interface StatementCollection {
   readonly id: string;
