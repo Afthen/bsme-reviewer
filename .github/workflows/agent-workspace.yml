@@ -93,7 +93,7 @@ jobs:
         id: target
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ steps.request.outputs.commit_sha }}
+          ref: ${{ steps.request.outputs.source_branch }}
           fetch-depth: 1
           persist-credentials: false
           path: workspace
