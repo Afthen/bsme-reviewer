@@ -605,3 +605,48 @@ test("ventilated-psychrometer reading cannot exceed the simultaneous dry-bulb re
     error => error instanceof PhysicalDomainError && error.details.operator === "<="
   );
 });
+
+test("malformed physical states and each supported constraint variant retain strict runtime guards", () => {
+  assert.throws(
+    () => validatePhysicalState(
+      { L: "not-a-number" },
+      { L: { name: "Length", unit: "m", dimension: "length", domain: { min: 0 } } }
+    ),
+    error => error instanceof PhysicalDomainError && error.details.reason === "not-finite"
+  );
+
+  const varsDb = {
+    a: { name: "A", unit: "m", dimension: "length", domain: { min: 0 } },
+    b: { name: "B", unit: "cm", dimension: "length", domain: { min: 0 } }
+  };
+  const state = { a: 1, b: 100, _u: { b: "cm" } };
+  assert.equal(validateRelationConstraints(state, {
+    id: "typed-constraint-variants",
+    constraints: [
+      { variable: "a", domain: { min: 0 } },
+      { terms: [{ variable: "a", coefficient: 1 }, { variable: "b", coefficient: -1 }], equals: 0 },
+      { left: "a", operator: "<=", rightVariable: "b" }
+    ]
+  }, varsDb), true);
+
+  assert.throws(
+    () => validateRelationConstraints(
+      { a: 1, b: 2 },
+      { id: "malformed-linear", constraints: [
+        { terms: [{ variable: "a", coefficient: 1 }, { variable: "missing", coefficient: 1 }] }
+      ] },
+      { a: varsDb.a }
+    ),
+    TypeError
+  );
+  assert.throws(
+    () => validateRelationConstraints(
+      { a: 1 },
+      { id: "malformed-relational", constraints: [
+        { left: "a", operator: "~=", right: 1 }
+      ] },
+      varsDb
+    ),
+    TypeError
+  );
+});
