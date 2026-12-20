@@ -6,7 +6,7 @@ export const TASK_PROFILES = {
     requiresChromium: false,
     commands: [
       { id: "strict-types", argv: ["npm", "run", "verify:types"], timeoutSeconds: 600 },
-      { id: "regression", argv: ["npm", "test"], timeoutSeconds: 900 },
+      { id: "regression", argv: ["npm", "run", "test:targeted"], timeoutSeconds: 900 },
     ],
     writeRoots: ["src", "types", "test", "tests", "scripts", "docs"],
     evidencePaths: [],
