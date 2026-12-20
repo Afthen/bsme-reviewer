@@ -5,7 +5,7 @@ const {createEventMetadata,validateEventMetadata}=require("../agent-event-metada
 const {extractLeadingFencedCode,isValidIdentifier,isTaskProfileId,isHexSha,isSha256Digest,hasControlCharacters}=require("../structured-text.cjs");
 function pathsOverlap(left,right){return left===right||left.startsWith(right.replace(/\/$/,"")+"/")||right.startsWith(left.replace(/\/$/,"")+"/");}
 const MARKER="<!-- agent-workspace:dispatch:v1 -->",AUTHOR_MARKER="<!-- authored-by:assistant -->";
-const ROOT_FILES=new Set(["index.html","README.md","package.json","package-lock.json","tsconfig.json","tsconfig.physical-domain.json"]);
+const ROOT_FILES=new Set(["index.html","app.js","README.md","package.json","package-lock.json","tsconfig.json","tsconfig.physical-domain.json",".nvmrc",".gitignore",".gitattributes",".jscpd.json","knip.json"]);
 const ROOT_DIRS=new Set(["assets","docs","scripts","src","styles","test","tests","types","schemas"]);
 const FORBIDDEN=new Set(["AGENTS.md","CORE_RULES.md"]);
 const GENERATED_FILES=new Set(["src/topics/index.js","src/mcq/index.js","src/core/physical-domain.js"]);
