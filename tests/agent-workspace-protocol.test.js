@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { validateWorkspaceRequest } from "../.agent-workspace-build/protocol.js";
 import { dispatchPayload, shouldExecuteIssueEdit, parseDispatchRequest } from "../.agent-workspace-build/dispatch.js";
+import { writeArtifactManifest, createCheckpoint, verifyCheckpoint } from "../.agent-workspace-build/integrity.js";
 
 const validRequest = (overrides = {}) => ({
   schemaVersion: 1,
@@ -107,4 +108,28 @@ test("parses only a versioned issue dispatch payload and ignores metadata-only e
   assert.equal(shouldExecuteIssueEdit(body, body.replace('"timeBudgetSeconds":600', '"timeBudgetSeconds":601')), true);
   assert.equal(parseDispatchRequest(body).ok, true);
   assert.equal(parseDispatchRequest("no dispatch").ok, false);
+});
+
+test("creates a deterministic artifact manifest and detects post-checkpoint tampering", async () => {
+  const fs = await import("node:fs");
+  const os = await import("node:os");
+  const pathModule = await import("node:path");
+  const root = fs.mkdtempSync(pathModule.join(os.tmpdir(), "bsme-artifacts-"));
+  try {
+    fs.writeFileSync(pathModule.join(root, "request.json"), JSON.stringify({ schemaVersion: 1 }));
+    fs.writeFileSync(pathModule.join(root, "result.json"), JSON.stringify({
+      schemaVersion: 1,
+      status: "success",
+      requestedCommitSha: "c".repeat(40),
+      checkedOutCommitSha: "c".repeat(40),
+    }));
+    fs.writeFileSync(pathModule.join(root, "command-01.log"), "all checks passed");
+    writeArtifactManifest(root);
+    createCheckpoint(root);
+    assert.equal(verifyCheckpoint(root), true);
+    fs.writeFileSync(pathModule.join(root, "command-01.log"), "tampered");
+    assert.equal(verifyCheckpoint(root), false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
