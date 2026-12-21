@@ -920,6 +920,26 @@ test("HVAC air-handling variants preserve mass/energy balances and SI/US project
   assertClose(bypass.q_c, bypass.m_m * (bypass.h_m - bypass.h_s), "bypass-system cooling load");
   assertClose(bypass.q_rh, bypass.m_m * bypass.c_pa * (bypass.t_rh - bypass.t_s), "reheater sensible heat");
   assertClose(bypass.q_rh, bypass.m_m * (bypass.h_rh - bypass.h_s), "reheater enthalpy balance");
+
+  // Random sources are expected in [0, 1), but clamp defensively so an exact
+  // upper endpoint can never select an undefined fixture value.
+  const pureLow = pureOutsideAirTopic.createSystem({ sys: "SI", rng: () => -1 });
+  const pureHigh = pureOutsideAirTopic.createSystem({ sys: "SI", rng: () => 1 });
+  assert.equal(pureLow.m_o, 2.5);
+  assert.equal(pureHigh.m_o, 6.0);
+
+  const mixedLow = mixedAirTopic.createSystem({ sys: "SI", rng: () => -1 });
+  const mixedHigh = mixedAirTopic.createSystem({ sys: "SI", rng: () => 1 });
+  assert.equal(mixedLow.m_o, 1.5);
+  assert.equal(mixedLow.m_r, 6.0);
+  assert.equal(mixedHigh.m_o, 2.5);
+  assert.equal(mixedHigh.m_r, 8.0);
+
+  const bypassLow = bypassAirTopic.createSystem({ sys: "SI", rng: () => -1 });
+  const bypassHigh = bypassAirTopic.createSystem({ sys: "SI", rng: () => 1 });
+  assert.equal(bypassLow.BF, 0.1);
+  assert.equal(bypassHigh.BF, 0.25);
+
 });
 
 const HVAC_AIR_HANDLING_TYPESCRIPT = [
