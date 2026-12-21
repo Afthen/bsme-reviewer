@@ -204,7 +204,7 @@ export function buildAlignedDerivationWithAnalysis(
   const evalState: DerivationState = { ...S, ...overrides, _u: { ...(S._u || {}) } };
   const activeUnitMap: Record<string, string> = { ...(S._u || {}) };
   const workingVarsDb: Record<string, VariableMetadata | undefined> = { ...varsDb };
-  const rhsAst = parseMathAST(formulaRhs);
+  let rhsAst = parseMathAST(formulaRhs);
   const prepLines: string[] = [];
   const prepScalars: number[] = [];
   const alignedTokens = new Set<string>();
@@ -240,15 +240,15 @@ export function buildAlignedDerivationWithAnalysis(
         const convertedFormatted = fmtSigFig(
           pc.convertedVal, 6, true, sciOptsFor(pc.token, pc.convertedVal, meta)
         );
-        const fromBag = getUnitAtomBag(pc.fromUnit, meta.dimension);
-        const toBag = getUnitAtomBag(convUnit, meta.dimension);
+        const fromBag = getUnitAtomBag(pc.fromUnit, meta.dimension || null);
+        const toBag = getUnitAtomBag(convUnit, meta.dimension || null);
 
         if (fromBag.kind === "point" || toBag.kind === "point") {
           const conversionTex = buildTempConversionExpr(
             pc.rawVal, pc.fromUnit, convUnit, meta.dimension
           );
           prepLines.push(
-            `${sym} &= ${conversionTex} = ${convertedFormatted} \\, ${unitToTex(convUnit, false, meta.dimension)}`
+            `${sym} &= ${conversionTex} = ${convertedFormatted} \\, ${unitToTex(convUnit, false, meta.dimension || null)}`
           );
         } else {
           const conversion = solveUnitAlgebra(
@@ -260,7 +260,7 @@ export function buildAlignedDerivationWithAnalysis(
           );
           prepScalars.push(...(conversion.conversionScalars || []));
           const unitTex = conversion.tokenMarkup?.[pc.token] ||
-            unitToTex(pc.fromUnit, false, meta.dimension);
+            unitToTex(pc.fromUnit, false, meta.dimension || null);
           const factorTex = (conversion.tokenConversions?.[pc.token]?.join("") || "") +
             (conversion.globalConversionTex || "");
           prepLines.push(
@@ -286,8 +286,8 @@ export function buildAlignedDerivationWithAnalysis(
       const meta: VariableMetadata = workingVarsDb[cKey] || workingVarsDb[key] || EMPTY_META;
       if (!currU || !targetU || currU === targetU || alignedTokens.has(key)) return;
 
-      const currBag = getUnitAtomBag(currU, meta.dimension);
-      const targetBag = getUnitAtomBag(targetU, meta.dimension);
+      const currBag = getUnitAtomBag(currU, meta.dimension || null);
+      const targetBag = getUnitAtomBag(targetU, meta.dimension || null);
       if (isDimEqual(currBag.dimMap, targetBag.dimMap) && Math.abs(currBag.scale - targetBag.scale) < 1e-9 && Math.abs(currBag.offset - targetBag.offset) < 1e-9) {
         return;
       }
@@ -299,12 +299,12 @@ export function buildAlignedDerivationWithAnalysis(
       const alignedFormatted = fmtSigFig(alignedVal, 6, true, sciOptsFor(key, alignedVal, meta));
 
       if (currBag.kind === "point" || targetBag.kind === "point") {
-        const exprTex = buildTempConversionExpr(rawVal, currU, targetU, meta.dimension);
-        prepLines.push(`${sym} &= ${exprTex} = ${alignedFormatted} \\, ${unitToTex(targetU, false, meta.dimension)}`);
+        const exprTex = buildTempConversionExpr(rawVal, currU, targetU, meta.dimension || null);
+        prepLines.push(`${sym} &= ${exprTex} = ${alignedFormatted} \\, ${unitToTex(targetU, false, meta.dimension || null)}`);
       } else {
         const singleConv = solveUnitAlgebra(key, { ...evalState, _u: { ...activeUnitMap, [key]: currU } }, key, targetU, workingVarsDb);
         prepScalars.push(...(singleConv.conversionScalars || []));
-        const unitTex = singleConv.tokenMarkup?.[key] || unitToTex(currU, false, meta.dimension);
+        const unitTex = singleConv.tokenMarkup?.[key] || unitToTex(currU, false, meta.dimension || null);
         const convTex = (singleConv.tokenConversions?.[key]?.join("") || "") + (singleConv.globalConversionTex || "");
         prepLines.push(`${sym} &= ${formattedRaw} \\, ${unitTex}${convTex} = ${alignedFormatted} \\, ${unitToTex(targetU, false, meta.dimension)}`);
       }
@@ -339,7 +339,7 @@ export function buildAlignedDerivationWithAnalysis(
 
     // 1b. Align unlifted point-temperature groups that share tokens or have mixed units, plus non-point additive groups
     const unliftedPoints: string[] = [...tempInfo.pointTokens].filter(t => !tempInfo.liftTokens.has(t) && typeof evalState[t] === "number");
-    let rowPointFrame = null;
+    let rowPointFrame: string | null = null;
     if (unliftedPoints.length > 0) {
       const pointUnits: string[] = unliftedPoints.map(t => unitOfKey(t));
       const firstU = pointUnits[0] || "";
@@ -379,7 +379,7 @@ export function buildAlignedDerivationWithAnalysis(
     for (const [dKey, peers] of dimPeers.entries()) {
       const hasRepeated = peers.some(p => countVariableOccurrences(rhsAst, p.key) > 1);
       if (!hasRepeated) continue;
-      let frameU = null;
+      let frameU: string | null = null;
       if (tDimKeyPre && dKey === tDimKeyPre) {
         frameU = rowTargetUnit;
       } else {
@@ -397,7 +397,7 @@ export function buildAlignedDerivationWithAnalysis(
       }
     }
 
-    (function alignAdditiveGroups(node) {
+    const alignAdditiveGroups = (node: MathAst | null): void => {
       if (!node) return;
       if (node.type === "group") { alignAdditiveGroups(node.expr); return; }
       if (node.type === "call") { alignAdditiveGroups(node.arg); return; }
@@ -422,7 +422,7 @@ export function buildAlignedDerivationWithAnalysis(
 
         if (pureIds && leaves.length > 1) {
           const units = leaves.map(l => unitOfKey(l.key));
-          const firstBag = getUnitAtomBag(units[0]);
+          const firstBag = getUnitAtomBag(units[0] || "");
           const allShareUnit = units.every(u => {
             if (u && units[0] && getUnitAtomBag(u).kind !== firstBag.kind) return false;
             if (!u && !units[0]) return true;
@@ -434,12 +434,12 @@ export function buildAlignedDerivationWithAnalysis(
           });
 
           if (!allShareUnit) {
-            const targetBag = targetUnit ? getUnitAtomBag(targetUnit, targetMeta.dimension) : null;
-            const leafBags = units.map(u => getUnitAtomBag(u));
+            const targetBag = targetUnit ? getUnitAtomBag(targetUnit, targetMeta.dimension || null) : null;
+            const leafBags = units.map(u => getUnitAtomBag(u || ""));
             const sameDimAsTarget = !!targetBag && isDimEqual(firstBag.dimMap, targetBag.dimMap);
             const firstPointUnit = units.find((u, i) => leafBags[i].kind === "point");
-            const pointFrame = sameDimAsTarget ? toPointUnit(targetUnit) : firstPointUnit;
-            const deltaFrame = toDeltaUnit(pointFrame || units[0]);
+            const pointFrame = sameDimAsTarget ? toPointUnit(targetUnit) : (firstPointUnit || null);
+            const deltaFrame = toDeltaUnit(pointFrame || units[0] || "");
             leaves.forEach((l, i) => {
               const kind = leafBags[i].kind;
               const frame = kind === "point" ? pointFrame
@@ -454,7 +454,7 @@ export function buildAlignedDerivationWithAnalysis(
 
       alignAdditiveGroups(node.left);
       alignAdditiveGroups(node.right);
-    })(rhsAst);
+    };\n    alignAdditiveGroups(rhsAst);
 
     // 1c. Determine the frame in which the main numeric substitution row evaluates
     if (targetKind === "point") {
