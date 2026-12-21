@@ -6,9 +6,10 @@ import { resolveCanonicalKey } from "./algebra.js";
 export type SubstitutionMap = Readonly<Record<string, string | undefined>>;
 
 export function toLatexSymbol(name: string, varsDb: VariableDatabase = {}): string {
-  const c = resolveCanonicalKey(name, varsDb);
-  if (varsDb[c]?.symbol) return varsDb[c].symbol;
-  if (varsDb[name]?.symbol) return varsDb[name].symbol;
+  const canonicalSymbol = varsDb[resolveCanonicalKey(name, varsDb)]?.symbol;
+  if (canonicalSymbol) return canonicalSymbol;
+  const directSymbol = varsDb[name]?.symbol;
+  if (directSymbol) return directSymbol;
   if (name === "pi") return "\\pi";
   if (name === "phi") return "\\phi";
   if (name === "phin" || name === "phi_n") return "\\phi_n";
@@ -80,14 +81,14 @@ export function astToLatex(node: MathAst | null | undefined, substituteMap: Subs
   if (node.type === "num") return node.val;
 
   if (node.type === "id") {
-    return (substituteMap && substituteMap[node.name] !== undefined)
-      ? substituteMap[node.name]
-      : toLatexSymbol(node.name, varsDb);
+    const substituted = substituteMap?.[node.name];
+    return substituted !== undefined ? substituted : toLatexSymbol(node.name, varsDb);
   }
 
   if (node.type === "group") {
     let innerNode = node.expr;
     while (innerNode && innerNode.type === "group") innerNode = innerNode.expr;
+    if (!innerNode) return "";
 
     // Smart Parens: numbers, variables, function calls, and power expressions do not need outer parens
     if (
@@ -142,9 +143,11 @@ export function astToLatex(node: MathAst | null | undefined, substituteMap: Subs
 
       return rendered.reduce((output, current, index) => {
         if (index === 0) return current.tex;
-        const previousNode = unwrapGroup(rendered[index - 1].factor);
+        const previous = rendered[index - 1];
+        if (!previous) return current.tex;
+        const previousNode = unwrapGroup(previous.factor);
         const currentNode = unwrapGroup(current.factor);
-        const previousCarriesUnit = rendered[index - 1].tex.includes("\\text{");
+        const previousCarriesUnit = previous.tex.includes("\\text{");
         const currentCarriesUnit = current.tex.includes("\\text{");
         const explicitProduct = (
           (previousNode?.type === "num" || previousCarriesUnit) &&
@@ -171,6 +174,7 @@ export function astToLatex(node: MathAst | null | undefined, substituteMap: Subs
       if (uL?.type === "call" && ["cos", "sin", "tan"].includes(uL.fn)) {
         const expTex = stripOuterParens(astToLatex(node.right, substituteMap, varsDb));
         const argInner = unwrapGroup(uL.arg);
+        if (!argInner) return "";
         const isSubstitutedNum = substituteMap !== null && (
           (argInner.type === "id" && substituteMap[argInner.name] !== undefined) ||
           argInner.type === "num"
