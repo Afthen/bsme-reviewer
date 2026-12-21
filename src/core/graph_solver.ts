@@ -227,7 +227,9 @@ export function pruneSolutionPath(
     const stack: Array<{ index: number; depth: number }> = (step.parentIndices || []).map(index => ({ index, depth: 1 }));
 
     while (stack.length > 0) {
-      const current = stack.pop();\n      if (!current) continue;\n      const { index, depth } = current;
+      const current = stack.pop();
+      if (!current) continue;
+      const { index, depth } = current;
       const priorDepth = bestDepthByIndex.get(index);
       if (priorDepth !== undefined && priorDepth <= depth) continue;
       bestDepthByIndex.set(index, depth);
