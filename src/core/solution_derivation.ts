@@ -85,7 +85,8 @@ function structuredCloneAst(node: MathAst | null): MathAst | null {
 }
 
 function unitRequirements(equation: ProblemStep | EquationEntityLike | null | undefined): UnitMap {
-    return equation?.requiredUnits || equation?.unitContract?.units || {};
+    const unitContract = (equation as (ProblemStep & { unitContract?: { units?: UnitMap } }) | null | undefined)?.unitContract;
+    return equation?.requiredUnits || unitContract?.units || {};
 }
 
 function mergeUnitRequirements(target: Record<string, string>, source: UnitMap | undefined): boolean {
