@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 
 const requireFromRepository = createRequire(path.join(process.cwd(), "package.json"));
@@ -210,8 +211,17 @@ test("git status parser rejects rename, copy, unmerged, and control-character pa
 
 
 test("source-derived workflow heredoc terminator survives YAML block indentation", () => {
-  const workflowPath = path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
-  const lines = fs.readFileSync(workflowPath, "utf8").split(/\r?\n/);
+  const workflowPath = ".github/workflows/sync-generated-outputs.yml";
+  let workflowText;
+  try {
+    // The sync workflow checks out the target branch before running this test.
+    // Inspect the trusted main workflow, not a possibly stale target-branch copy.
+    workflowText = execFileSync("git", ["show", `origin/main:${workflowPath}`], { encoding: "utf8" });
+  } catch {
+    // Ordinary PR CI may use a shallow checkout without origin/main.
+    workflowText = fs.readFileSync(path.join(process.cwd(), workflowPath), "utf8");
+  }
+  const lines = workflowText.split(/\r?\n/);
   const conditionalIndex = lines.findIndex(line => line.includes('if [[ "$SOURCE_DERIVED" == "true" ]]'));
   assert.notEqual(conditionalIndex, -1, "source-derived validation conditional must exist");
   const openerIndex = lines.findIndex((line, index) =>
