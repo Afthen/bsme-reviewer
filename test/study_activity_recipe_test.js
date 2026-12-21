@@ -125,3 +125,22 @@ test("shared Study activity registry is immutable and narrows unknown runtime va
   assert.equal(isStudyActivityType("unsupported"), false);
   assert.equal(isStudyActivityType(null), false);
 });
+
+
+test("recipe construction preserves caller-owned scope and caps MCQ blocks", () => {
+  const topicIds = ["topic-a", "topic-b"];
+  const mcqBankIds = ["bank-a", "bank-b"];
+  const recipe = buildStudyActivityRecipe(["problem", "mcq"], {
+    topicIds,
+    mcqBankIds,
+    mcqBlockSize: 20000
+  });
+  assert.deepEqual(topicIds, ["topic-a", "topic-b"]);
+  assert.deepEqual(mcqBankIds, ["bank-a", "bank-b"]);
+  assert.deepEqual(recipe, [
+    { type: "problem", topicId: "topic-a" },
+    { type: "mcq", bankId: "bank-a", blockSize: 10000 },
+    { type: "problem", topicId: "topic-b" },
+    { type: "mcq", bankId: "bank-b", blockSize: 10000 }
+  ]);
+});
