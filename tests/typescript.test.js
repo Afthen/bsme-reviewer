@@ -616,3 +616,22 @@ for (const moduleName of ["study_activity_selector", "study_launcher_view", "stu
     assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
   });
 }
+
+
+test("generated unit catalog JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/core/unit_catalog.ts");
+  const outputPath = path.join(root, "src/core/unit_catalog.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated unit catalog runtime must match TypeScript source.");
+});
+
+test("strict unit catalog source contains no explicit any or TypeScript escape hatch", () => {
+  const source = readFileSync(path.join(root, "src/core/unit_catalog.ts"), "utf8");
+  assert.doesNotMatch(source, /:\s*any\b|Record<[^>]+,\s*any>|\bas\s+any\b|<any>/);
+  assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+  assert.doesNotMatch(source, /\bnew (?:Map|Set)\(\)/, "strict collection types must declare their key and value types");
+});
