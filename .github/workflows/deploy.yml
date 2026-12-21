@@ -36,7 +36,7 @@ jobs:
       contents: read
     outputs:
       candidate_sha: ${{ steps.candidate.outputs.sha }}
-      current: ${{ steps.freshness.outputs.current }}
+      current: ${{ steps.candidate.outputs.current == 'true' && steps.assemble.outcome == 'success' && steps.freshness.outputs.current == 'true' }}
     steps:
       - name: Resolve and validate exact candidate SHA
         id: candidate
@@ -189,7 +189,7 @@ jobs:
           fi
 
       - name: Upload GitHub Pages artifact
-        if: steps.freshness.outputs.current == 'true'
+        if: steps.candidate.outputs.current == 'true' && steps.assemble.outcome == 'success' && steps.freshness.outputs.current == 'true'
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # Wallet-reviewed upload-pages-artifact action
         with:
           path: _site
