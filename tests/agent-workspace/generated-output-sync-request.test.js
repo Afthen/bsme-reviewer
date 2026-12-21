@@ -211,7 +211,7 @@ test("git status parser rejects rename, copy, unmerged, and control-character pa
 
 test("source-derived workflow heredoc terminator survives YAML block indentation", () => {
   const workflowPath = path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
-  const lines = fs.readFileSync(workflowPath, "utf8").split(/\\r?\\n/);
+  const lines = fs.readFileSync(workflowPath, "utf8").split(/\r?\n/);
   const conditionalIndex = lines.findIndex(line => line.includes('if [[ "$SOURCE_DERIVED" == "true" ]]'));
   assert.notEqual(conditionalIndex, -1, "source-derived validation conditional must exist");
   const openerIndex = lines.findIndex((line, index) =>
