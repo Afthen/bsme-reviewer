@@ -12,6 +12,7 @@ import { tokenizeUnitExpr, parseUnitAST, flattenUnitAST } from "../src/cas/units
 import { tokenizeExpr, parseMathAST, astToExprStr, getAstIdentifiers, astHasVariable, countVariableOccurrences, unwrapGroup, evalAST } from "../src/cas/ast.js";
 import { isReservedMathToken, resolveCanonicalKey, flattenFractions, isolateVariable } from "../src/cas/algebra.js";
 import { toLatexSymbol, stripOuterParens, astToLatex, casToTex } from "../src/cas/latex.js";
+import { auditExpressionDimensions, auditEquationDimensions, auditEquationEntity } from "../src/cas/units/dimensional_analysis.js";
 import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } from "../src/cas/units/definitions.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -298,4 +299,36 @@ test("CAS algebra and LaTeX preserve canonical symbols and equation rendering", 
   assert.equal(isolated.success, true);
   assert.equal(getAstIdentifiers(isolated.isolatedAST).includes("x"), false);
   assert.ok(flattenFractions(parseMathAST("A/(B/C)")));
+});
+
+
+test("generated dimensional audit JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/cas/units/dimensional_analysis.ts");
+  const outputPath = path.join(root, "src/cas/units/dimensional_analysis.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated dimensional audit runtime must match TypeScript source.");
+});
+
+test("dimensional audit preserves mismatch, consistency, and equation-variant diagnostics", () => {
+  const varsDb = {
+    x: { name: "Length output", dimension: DIMENSIONS.LENGTH, unit: "m" },
+    a: { name: "Length input A", dimension: DIMENSIONS.LENGTH, unit: "m" },
+    b: { name: "Length input B", dimension: DIMENSIONS.LENGTH, unit: "m" },
+    t: { name: "Time input", dimension: DIMENSIONS.TIME, unit: "s" }
+  };
+  assert.equal(auditExpressionDimensions("a + b", "x", varsDb).status, "consistent");
+  assert.equal(auditExpressionDimensions("a + t", "x", varsDb).status, "mismatch");
+  assert.equal(auditEquationDimensions("x = a + b", varsDb).status, "consistent");
+  assert.equal(auditEquationDimensions("x = a + t", varsDb).status, "mismatch");
+  const entity = auditEquationEntity({
+    baseFormula: "x = a + b",
+    variants: { valid: { baseFormula: "x = a + b" }, invalid: { formula: "x = a + t" } }
+  }, varsDb);
+  assert.equal(entity.base.status, "consistent");
+  assert.equal(entity.variants.valid?.status, "consistent");
+  assert.equal(entity.variants.invalid?.status, "mismatch");
 });

@@ -4,6 +4,8 @@ import type { InversionResult, IsolationResult, VariableDatabase } from "../../s
 import { invertEquationAST, isolateVariable, resolveCanonicalKey } from "../../src/cas/algebra.js";
 import type { SubstitutionMap } from "../../src/cas/latex.js";
 import { astToLatex, casToTex } from "../../src/cas/latex.js";
+import type { DimensionalAuditResult, EquationEntity, EquationEntityAudit, UnitOverrideMap } from "../../src/cas/units/dimensional_analysis.js";
+import { auditEquationDimensions, auditEquationEntity, auditExpressionDimensions } from "../../src/cas/units/dimensional_analysis.js";
 
 const expression: MathAst = {
   type: "binary",
@@ -27,3 +29,10 @@ const substitutions: SubstitutionMap = { x: "2" };
 const latex: string = astToLatex(parseMathAST("x"), substitutions, varsDb);
 const equationLatex: string = casToTex("x + 1 = 2", varsDb);
 void [canonicalKey, isolation, inversion, latex, equationLatex];
+
+const requiredUnits: UnitOverrideMap = { x: "m", a: "m", b: "m" };
+const dimensionalResult: DimensionalAuditResult = auditExpressionDimensions("a + b", "x", varsDb, requiredUnits);
+const equationResult: DimensionalAuditResult = auditEquationDimensions("x = a + b", varsDb, requiredUnits);
+const equationEntity: EquationEntity = { baseFormula: "x = a + b", requiredUnits };
+const equationAudit: EquationEntityAudit = auditEquationEntity(equationEntity, varsDb);
+void [dimensionalResult, equationResult, equationAudit];
