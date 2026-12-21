@@ -9,11 +9,19 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { buildEquationMaterialProjection } from "../src/mastery/material.js";
 import { applyDimensionalSolverAdmission } from "../src/core/equation.js";
+import { writeOrCheckGeneratedOutput } from "./generated_output.js";
 
 const TOPICS_ROOT = path.resolve("src/topics");
 const OUT_FILE = path.join(TOPICS_ROOT, "index.js");
 const MCQ_ROOT = path.resolve("src/mcq");
 const MCQ_OUT_FILE = path.join(MCQ_ROOT, "index.js");
+const CHECK_ONLY = process.argv.includes("--check");
+const staleGeneratedFiles = [];
+
+function emitGeneratedOutput(file, content) {
+  const stalePath = writeOrCheckGeneratedOutput(file, content, { checkOnly: CHECK_ONLY });
+  if (stalePath) staleGeneratedFiles.push(stalePath);
+}
 
 function findLeafIndexes(dir, acc = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -265,8 +273,8 @@ export async function loadAllTopics() {
 }
 `;
 
-fs.writeFileSync(OUT_FILE, output, "utf8");
-console.log(`Generated src/topics/index.js (${entries.length} topics).`);
+emitGeneratedOutput(OUT_FILE, output);
+if (!CHECK_ONLY) console.log(`Generated src/topics/index.js (${entries.length} topics).`);
 
 // --- Auto-discover MCQ sets under src/mcq/ ---
 function findMcqJsonFiles(dir, acc = []) {
@@ -396,6 +404,10 @@ export async function loadMcqSets(ids = []) {
 }
 `;
 
-fs.mkdirSync(MCQ_ROOT, { recursive: true });
-fs.writeFileSync(MCQ_OUT_FILE, mcqOutput, "utf8");
-console.log(`Generated src/mcq/index.js (${mcqEntries.length} MCQ sets).`);
+if (!CHECK_ONLY) fs.mkdirSync(MCQ_ROOT, { recursive: true });
+emitGeneratedOutput(MCQ_OUT_FILE, mcqOutput);
+if (!CHECK_ONLY) console.log(`Generated src/mcq/index.js (${mcqEntries.length} MCQ sets).`);
+if (CHECK_ONLY && staleGeneratedFiles.length > 0) {
+  console.error(`Stale generated registry output:\n${staleGeneratedFiles.sort().map(file => `- ${file}`).join("\n")}`);
+  process.exitCode = 1;
+}
