@@ -18,6 +18,9 @@ import { evaluatePhysicalAST, isExpressionInDegrees } from "../src/cas/units/eva
 import * as unitSystem from "../src/cas/units/index.js";
 import { applyProblemUnitSampling, candidateUnitsFor, makeDraw, sampleByInverseTokens, sampleSystemMode, weightedCandidateOrder } from "../src/core/unit_sampler.js";
 import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } from "../src/cas/units/definitions.js";
+import * as masteryConstants from "../src/mastery/constants.js";
+import { betaVariance, normalizeSelectionMasses, sampleBetaPosterior, sampleCategoricalIndex, samplePosteriorMastery, weightedSampleOrder } from "../src/mastery/statistics.js";
+import { buildEquationMaterialProjection, formulaComplexity } from "../src/mastery/material.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 test("strict TypeScript domain contracts compile without diagnostics", () => {
@@ -398,6 +401,53 @@ test("unit sampler preserves the random draw budget of each selection primitive"
   } finally {
     Math.random = originalRandom;
   }
+});
+
+for (const [name, sourcePath, outputPath] of [
+  ["relation compiler", "src/core/relation_builder.ts", "src/core/relation_builder.js"],
+  ["equation model", "src/core/equation.ts", "src/core/equation.js"],
+  ["DAG solver", "src/core/graph_solver.ts", "src/core/graph_solver.js"],
+  ["mastery constants", "src/mastery/constants.ts", "src/mastery/constants.js"],
+  ["mastery statistics", "src/mastery/statistics.ts", "src/mastery/statistics.js"],
+  ["mastery material", "src/mastery/material.ts", "src/mastery/material.js"]
+]) {
+  test(`generated ${name} JavaScript matches its strict TypeScript source`, () => {
+    const source = readFileSync(path.join(root, sourcePath), "utf8");
+    const expected = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+    }).outputText.trim();
+    const actual = readFileSync(path.join(root, outputPath), "utf8").trim();
+    assert.equal(actual, expected, `Generated ${name} runtime must match TypeScript source.`);
+  });
+}
+
+test("mastery primitives preserve Fibonacci schedules, posterior bounds, and categorical selection", () => {
+  assert.equal(masteryConstants.fib(8), 21);
+  assert.equal(masteryConstants.phi(0), 1);
+  assert.equal(masteryConstants.snapToFibonacci(4), 3);
+  assert.ok(Math.abs(betaVariance(2, 3) - 0.04) < 1e-12);
+  assert.deepEqual(normalizeSelectionMasses([1, 2, 3]), [1 / 6, 2 / 6, 3 / 6]);
+  assert.equal(sampleCategoricalIndex([0.25, 0.75], () => 0.1), 0);
+  const posteriorDraw = sampleBetaPosterior(2, 3, () => 0.5);
+  assert.ok(posteriorDraw >= 0 && posteriorDraw <= 1);
+  assert.equal(posteriorDraw, sampleBetaPosterior(2, 3, () => 0.5));
+  assert.equal(samplePosteriorMastery({ score: 1.4 }), 1);
+  assert.deepEqual(weightedSampleOrder(["a", "bb"], item => item.length, () => 1, () => 0.5), ["bb", "a"]);
+});
+
+test("mastery material projection conserves shared equation identity across topic contexts", () => {
+  const shared = { id: "eq_shared_a", masteryId: "shared_identity", baseFormula: "y = x + z" };
+  const projection = buildEquationMaterialProjection([
+    { id: "topic_a", equations: [shared] },
+    { id: "topic_b", equations: [shared] }
+  ]);
+  assert.equal(projection.materialCount, 1);
+  assert.ok(projection.materialMass > 0);
+  assert.equal(
+    projection.topics.reduce((sum, topic) => sum + topic.equations[0].materialWeight, 0),
+    projection.materialMass
+  );
+  assert.equal(formulaComplexity(shared), projection.topics[0].equations[0].complexity);
 });
 
 test("generated unit-system public barrel matches its strict TypeScript source", () => {
