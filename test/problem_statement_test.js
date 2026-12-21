@@ -563,7 +563,9 @@ test("seeded cross-domain statement corpus preserves valid semantic composition 
   const topicIds = [
     "shafting_rigidity_deflection",
     "hvac_air_properties",
-    "powerplant_design_diesel_cycle"
+    "powerplant_design_diesel_cycle",
+    "powerplant_design_solar_photovoltaic",
+    "powerplant_design_actual_brayton"
   ];
   for (const topicId of topicIds) {
     const topic = await loadTopic(topicId);
