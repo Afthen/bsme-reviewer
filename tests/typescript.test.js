@@ -361,12 +361,12 @@ test("generated unit-system public barrel matches its strict TypeScript source",
 
 test("unit-system public barrel exposes the complete typed unit API", () => {
   for (const name of [
-    "parseUnitAST", "flattenUnitAST", "BASE_UNITS", "getUnitAtomBag",
+    "parseUnitAST", "flattenUnitAST", "getUnitAtomBag",
     "formatPairConversion", "buildCompoundTokenConversions",
     "auditExpressionDimensions", "auditEquationDimensions",
     "analyzeTempAST", "solveUnitAlgebra", "evaluatePhysicalAST"
   ]) assert.equal(typeof unitSystem[name], "function", `${name} must be publicly exported.`);
-  assert.ok(unitSystem.BASE_UNITS);
+  assert.equal(typeof unitSystem.BASE_UNITS, "object");
 });
 
 test("generated physical evaluator JavaScript matches its strict TypeScript source", () => {
