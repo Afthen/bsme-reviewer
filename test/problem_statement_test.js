@@ -563,7 +563,9 @@ test("seeded cross-domain statement corpus preserves valid semantic composition 
   const topicIds = [
     "shafting_rigidity_deflection",
     "hvac_air_properties",
-    "powerplant_design_diesel_cycle"
+    "powerplant_design_diesel_cycle",
+    "powerplant_design_solar_photovoltaic",
+    "powerplant_design_actual_brayton"
   ];
   for (const topicId of topicIds) {
     const topic = await loadTopic(topicId);
@@ -618,4 +620,139 @@ test("seeded cross-domain statement corpus preserves valid semantic composition 
       validateStatementLatex(first.html, `${topicId}:seed-${seed}`);
     }
   }
+});
+
+
+test("empty givens and goals produce a valid context-only statement without invented requirements", () => {
+  const document = buildProblemStatementDocument(
+    [], [], {}, {}, { noun: "test apparatus" }, { seed: "empty-statement-contract" }
+  );
+  assert.equal(document.statementIR.validation.valid, true);
+  assert.equal(document.statementIR.validation.supported, true);
+  assert.deepEqual(document.statementIR.goalFactIds, []);
+  assert.deepEqual(document.statementIR.scalarGivenFactIds, []);
+  assert.equal(document.statementComposition.candidates.length, 1);
+  const html = renderProblemStatementDocument(document);
+  assert.match(html, /test apparatus/);
+  assert.doesNotMatch(html, /Determine|following supplied quantities|specifications/);
+});
+
+test("unknown variables fail closed on metadata while preserving explicit values and hiding goal answers", () => {
+  const document = buildProblemStatementDocument(
+    ["unmapped_input"],
+    ["unmapped_goal"],
+    { unmapped_input: 12, unmapped_goal: 9876 },
+    {},
+    { noun: "unmapped test system" },
+    { seed: "unknown-variable-contract" }
+  );
+  assert.equal(document.statementIR.validation.valid, true);
+  assert.equal(document.statementIR.validation.metadataSupported, false);
+  assert.ok(document.statementIR.validation.reasons.includes("missing-variable-metadata:unmapped_input"));
+  assert.ok(document.statementIR.validation.reasons.includes("missing-variable-metadata:unmapped_goal"));
+  const given = document.statementIR.facts.find(fact => fact.kind === "given");
+  const goal = document.statementIR.facts.find(fact => fact.kind === "goal");
+  assert.equal(given.payload.value, 12);
+  assert.equal(Object.hasOwn(goal.payload, "value"), false);
+  const html = renderProblemStatementDocument(document);
+  assert.match(html, /unmapped_input/);
+  assert.match(html, /unmapped_goal/);
+  assert.match(html, /12/);
+  assert.doesNotMatch(html, /9876/);
+});
+
+test("malformed selected-path metadata is omitted rather than inferred from topic relations", () => {
+  const varsDb = {
+    x: { name: "Length", symbol: "L", unit: "m", dimension: "Length" },
+    y: { name: "Area", symbol: "A", unit: "m^2", dimension: "Area" }
+  };
+  const document = buildProblemStatementDocument(
+    ["x"], ["y"],
+    { x: 2, y: 4, _u: { x: "m", y: "m^2" } },
+    varsDb,
+    {
+      noun: "test assembly",
+      relations: [{ id: "must_not_be_narrated", target: "y", nodes: ["x", "y"] }]
+    },
+    {
+      seed: "invalid-selected-path-contract",
+      selectedPath: [{
+        stepIndex: 0,
+        relationId: "unsupported_relation",
+        target: "y",
+        nodes: ["x", "not_in_schema"],
+        visible: true
+      }]
+    }
+  );
+  assert.equal(document.statementIR.validation.selectedPathSupported, false);
+  assert.ok(document.statementIR.validation.reasons.includes("invalid-selected-path-step:0"));
+  assert.deepEqual(document.statementIR.selectedRelationFactIds, []);
+  const html = renderProblemStatementDocument(document);
+  assert.doesNotMatch(html, /unsupported_relation|must_not_be_narrated|not_in_schema/);
+  assert.match(html, /Length/);
+  assert.match(html, /Area/);
+});
+
+test("mixed-unit givens preserve each variable's own unit identity through semantic rendering", () => {
+  const varsDb = {
+    length: { name: "Length", symbol: "L", unit: "m", dimension: "Length" },
+    pressure: { name: "Pressure", symbol: "P", unit: "kPa", dimension: "Pressure" }
+  };
+  const document = buildProblemStatementDocument(
+    ["length", "pressure"], [],
+    { length: 2.5, pressure: 101.3, _u: { length: "m", pressure: "kPa" } },
+    varsDb,
+    { noun: "combined test system" },
+    { seed: "mixed-unit-statement-contract" }
+  );
+  assert.equal(document.statementIR.validation.valid, true);
+  const html = renderProblemStatementDocument(document);
+  assert.match(html, /Length/);
+  assert.match(html, /Pressure/);
+  assert.match(html, /m/);
+  assert.match(html, /kPa/);
+  assert.match(html, /2\.5/);
+  assert.match(html, /101\.3/);
+});
+
+
+test("cross-domain statement facts remain explicit and independent without a selected relation", async () => {
+  const airTopic = await loadTopic("hvac_air_properties");
+  const dieselTopic = await loadTopic("powerplant_design_diesel_cycle");
+  const airState = airTopic.createSystem({ sys: "SI" });
+  const dieselState = dieselTopic.createSystem({ sys: "SI" });
+  const varsDb = { ...airTopic.varsDb, ...dieselTopic.varsDb };
+  const system = {
+    t_db: airState.t_db,
+    r_k: dieselState.r_k,
+    W_net: dieselState.W_net,
+    _u: {
+      t_db: airState._u.t_db,
+      r_k: dieselState._u.r_k,
+      W_net: dieselState._u.W_net
+    }
+  };
+  const document = buildProblemStatementDocument(
+    ["t_db", "r_k"],
+    ["W_net"],
+    system,
+    varsDb,
+    { noun: "combined thermal-plant and air-handling scenario" },
+    { seed: "cross-domain-independent-facts" }
+  );
+  assert.equal(document.statementIR.validation.valid, true);
+  assert.equal(document.statementIR.validation.supported, true);
+  assert.deepEqual(document.statementIR.selectedRelationFactIds, []);
+  const givens = document.statementIR.facts.filter(fact => fact.kind === "given");
+  const goal = document.statementIR.facts.find(fact => fact.kind === "goal");
+  assert.deepEqual(givens.map(fact => fact.payload.variable).sort(), ["r_k", "t_db"]);
+  assert.equal(givens.find(fact => fact.payload.variable === "t_db").payload.value, airState.t_db);
+  assert.equal(givens.find(fact => fact.payload.variable === "r_k").payload.value, dieselState.r_k);
+  assert.equal(Object.hasOwn(goal.payload, "value"), false);
+  const html = renderProblemStatementDocument(document);
+  assert.match(html, /Dry-Bulb Temperature/i);
+  assert.match(html, /Compression Ratio/i);
+  assert.match(html, /Net Work/i);
+  assert.doesNotMatch(html, /selectedRelation|eq_diesel|eq_psychrometric/);
 });
