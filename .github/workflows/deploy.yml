@@ -160,7 +160,7 @@ jobs:
           set -euo pipefail
           npm ci --prefix dev-source
           npm run verify:types --prefix dev-source
-          npm run gen:registry --prefix dev-source
+          npm run gen:registry --prefix dev-source -- --check
           if [[ -n "$(git -C dev-source status --porcelain)" ]]; then
             git -C dev-source status --short
             echo "Development preview has generated-output drift." >&2
