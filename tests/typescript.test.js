@@ -21,6 +21,7 @@ import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } fr
 import * as masteryConstants from "../src/mastery/constants.js";
 import { betaVariance, normalizeSelectionMasses, sampleBetaPosterior, sampleCategoricalIndex, samplePosteriorMastery, weightedSampleOrder } from "../src/mastery/statistics.js";
 import { buildEquationMaterialProjection, formulaComplexity } from "../src/mastery/material.js";
+import { solveDAG } from "../src/core/graph_solver.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 test("strict TypeScript domain contracts compile without diagnostics", () => {
@@ -420,6 +421,26 @@ for (const [name, sourcePath, outputPath] of [
     assert.equal(actual, expected, `Generated ${name} runtime must match TypeScript source.`);
   });
 }
+
+test("DAG solver exposes the isolated equation text from its typed algebra result", () => {
+  const solverVars = {
+    F: { name: "Force", unit: "N", dimension: DIMENSIONS.FORCE },
+    m: { name: "Mass", unit: "kg", dimension: DIMENSIONS.MASS },
+    a: { name: "Acceleration", unit: "m/s^2", dimension: DIMENSIONS.ACCELERATION }
+  };
+  const relation = {
+    id: "typed_newton_equation",
+    name: "Newton's second law",
+    canonicalTex: "F = ma",
+    baseFormula: "F = m * a",
+    nodes: ["F", "m", "a"],
+    requiredUnits: { F: "N", m: "kg", a: "m/s^2" }
+  };
+  const steps = solveDAG(["m", "a"], { sys: "SI", F: 10, m: 2, a: 5 }, [relation], solverVars);
+  assert.equal(steps.length, 1);
+  assert.equal(steps[0].equationTex, "F = m * a");
+  assert.equal(steps[0].rhsExpr, "m * a");
+});
 
 test("mastery primitives preserve Fibonacci schedules, posterior bounds, and categorical selection", () => {
   assert.equal(masteryConstants.fib(8), 21);
