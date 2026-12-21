@@ -318,7 +318,7 @@ function formatGoalFactContent(fact: GoalFact): InlineSegment[] {
     segments.push({
       type: "unit",
       variable: payload.variable,
-      tex: unitToTex(payload.unit, true, payload.dimension)
+      tex: unitToTex(payload.unit, true, typeof payload.dimension === "string" ? payload.dimension : undefined)
     });
   }
   return segments;
@@ -430,7 +430,7 @@ function renderCollectionNode(ir: StatementIR, collectionFact: CollectionFact, n
       else content.push({ type: "text", text: "—" });
     });
     content.push({ type: "text", text: "." });
-    const rowFactIds = row.cellFactIds.filter(Boolean);
+    const rowFactIds = row.cellFactIds.filter((factId): factId is string => Boolean(factId));
     return paragraphBlock(
       content,
       [...(rowIndex === 0 ? [collectionFact.id] : []), ...rowFactIds],
@@ -542,12 +542,12 @@ export function buildProblemStatementDocument(
     const constantsDb = CONSTANTS_DB as unknown as MetadataDatabase;
     const meta = varsDb[variable] || constantsDb[variable] || {};
     if (!system._displayNames[variable]) {
-      const nameAliases = Array.isArray(meta.nameAliases) ? meta.nameAliases : [];
+      const nameAliases = Array.isArray(meta.nameAliases) ? meta.nameAliases as string[] : [];
       const names: readonly string[] = nameAliases.length ? nameAliases as string[] : [typeof meta.name === "string" ? meta.name : variable];
       system._displayNames[variable] = names[chooseIndex(names.length)];
     }
     if (!system._displaySymbols[variable]) {
-      const symbolAliases = Array.isArray(meta.symbolAliases) ? meta.symbolAliases : [];
+      const symbolAliases = Array.isArray(meta.symbolAliases) ? meta.symbolAliases as string[] : [];
       const symbols: readonly string[] = symbolAliases.length ? symbolAliases as string[] : [meta.symbol || variable];
       system._displaySymbols[variable] = symbols[chooseIndex(symbols.length)];
     }
