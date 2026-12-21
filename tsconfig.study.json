@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "noEmitOnError": true
+  },
+  "include": [
+    "src/core/study_types.ts",
+    "src/core/study_activity_recipe.ts",
+    "src/core/study_commands.ts",
+    "src/core/study_session.ts",
+    "src/core/study_preferences.ts",
+    "src/ui/octicons.d.ts",
+    "src/ui/mcq_setup_view.d.ts",
+    "src/ui/study_activity_selector.ts",
+    "src/ui/study_launcher_view.ts",
+    "src/ui/study_topic_tags.ts",
+    "tests/types/study.contract.ts",
+    "src/core/study_preferences.ts",
+    "src/ui/octicons.d.ts",
+    "src/ui/mcq_setup_view.d.ts",
+    "src/ui/study_activity_selector.ts",
+    "src/ui/study_launcher_view.ts",
+    "src/ui/study_topic_tags.ts"
+  ]
+}

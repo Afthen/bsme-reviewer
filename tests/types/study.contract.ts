@@ -1,4 +1,13 @@
 import {
+  normalizeStudySessionSettings,
+  saveStudyActivityTypes,
+  saveAppMode,
+  type StudyPreferenceStorage
+} from "../../src/core/study_preferences.js";
+import { renderStudyActivitySelector } from "../../src/ui/study_activity_selector.js";
+import { renderStudyLauncherView } from "../../src/ui/study_launcher_view.js";
+import { renderStudyTopicTags } from "../../src/ui/study_topic_tags.js";
+import {
   STUDY_ACTIVITY_TYPES,
   isStudyActivityType,
   type StudyActivityType,
@@ -50,3 +59,27 @@ const state: StudySessionState = createStudySessionState(plan, queue);
 const validPlan: boolean = validateStudyPlan(plan);
 const validState: boolean = validateStudySessionState(state);
 void [validPlan, validState];
+
+const normalizedSessionSettings = normalizeStudySessionSettings({
+  questionCount: 30,
+  testTimerSeconds: 1800
+});
+const preferenceStorage: StudyPreferenceStorage = {
+  getItem: () => null,
+  setItem: () => {}
+};
+const savedModes = saveStudyActivityTypes(["problem", "mcq"], preferenceStorage);
+const savedAppMode = saveAppMode("mcq", preferenceStorage);
+const studyLauncher = (root: HTMLElement) => renderStudyLauncherView(root, {
+  selectedActivityTypes: ["problem", "mcq"],
+  onStart: request => request.questionQuota
+});
+const studySelector = (root: HTMLElement) => renderStudyActivitySelector(root, {
+  selectedActivityTypes: ["problem"],
+  onSelectionChange: selected => selected.length
+});
+const studyTopicTags = (root: HTMLElement) => renderStudyTopicTags(root, {
+  manifest: [{ id: "hvac-air-properties", title: "Air properties" }],
+  selectedTopicIds: ["hvac-air-properties"]
+});
+void [normalizedSessionSettings, savedModes, savedAppMode, studyLauncher, studySelector, studyTopicTags];
