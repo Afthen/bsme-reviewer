@@ -89,12 +89,12 @@ export function defineEquation(spec: EquationSpec = {}, options: RelationOptions
   if (typeof name !== "string" || !name.trim()) throw new Error(`Equation [${id}] requires a non-empty name.`);
   if (typeof canonicalTex !== "string" || !canonicalTex.trim()) throw new Error(`Equation [${id}] requires canonicalTex.`);
 
-  const solverSpec = spec.solver || ((spec.formula || spec.baseFormula) ? spec : null);
+  const solverSpec: RelationSpec | null = spec.solver || ((spec.formula || spec.baseFormula) ? spec as RelationSpec : null);
   const derivation = spec.derivation ?? null;
   const kind = typeof spec.kind === "string" && spec.kind.trim() ? spec.kind : "principle";
 
   if (solverSpec) {
-    const relationSpec = {
+    const relationSpec: RelationSpec = {
       ...spec, ...solverSpec, id, name, canonicalTex,
       formula: solverSpec.formula || solverSpec.baseFormula,
       derivation
@@ -106,7 +106,7 @@ export function defineEquation(spec: EquationSpec = {}, options: RelationOptions
       ...relation, kind, mastery: spec.mastery ?? true, solverCapable: true,
       ...(derivation ? { derivation } : {})
     }));
-    return Array.isArray(compiled) ? Object.freeze(entities) : entities[0];
+    return Array.isArray(compiled) ? Object.freeze(entities) : (entities[0] as CompiledRelation);
   }
 
   const classification = spec.classification || "universal";
@@ -266,19 +266,22 @@ export function isSolverEquation(equation: EquationEntityLike | null | undefined
 
 export function getSolverRelations(equations: readonly unknown[] = [], varsDb: VariableDatabase = EMPTY_VARS_DB): readonly EquationEntityLike[] {
   const relations: EquationEntityLike[] = [];
-  const visit = items => {
-    for (const equation of Array.isArray(items) ? items : []) {
+  const visit = (items: readonly unknown[]): void => {
+    for (const equation of items) {
       if (Array.isArray(equation)) {
         visit(equation);
         continue;
       }
-      if (!equation) continue;
-      const admission = applyDimensionalSolverAdmission(equation, varsDb || EMPTY_VARS_DB);
-      if (admission?.solverAdmission?.admitted && isSolverEquation(equation)) {
+      if (!equation || typeof equation !== "object") continue;
+      const candidate = equation as EquationEntityLike;
+      if (!isSolverEquation(candidate)) continue;
+      const admission = applyDimensionalSolverAdmission(candidate, varsDb || EMPTY_VARS_DB);
+      if (admission && "solverAdmission" in admission &&
+          (admission as SolverAdmissionResult).solverAdmission.admitted) {
         // The solver graph is a projection of the canonical inventory. Keep
         // the original entity identity; dimensional metadata lives in the
         // schema-keyed admission cache, not on a topic-specific equation clone.
-        relations.push(equation);
+        relations.push(candidate);
       }
     }
   };
@@ -288,10 +291,10 @@ export function getSolverRelations(equations: readonly unknown[] = [], varsDb: V
 
 function derivationNodes(derivation: DerivationDefinition | null | undefined): DerivationNode[] {
   if (!derivation || typeof derivation !== "object") return [];
-  if (Array.isArray(derivation.nodes)) return derivation.nodes;
+  if (Array.isArray(derivation.nodes)) return [...derivation.nodes];
   if (Array.isArray(derivation.steps)) return derivation.steps.map((step, index) => ({
     ...step, id: step.id || `step_${index + 1}`
-  }));
+  })) as DerivationNode[];
   return [];
 }
 
@@ -299,7 +302,9 @@ function derivationEdges(derivation: DerivationDefinition | null | undefined, no
   if (Array.isArray(derivation?.edges)) return [...derivation.edges];
   if (!Array.isArray(derivation?.steps)) return [];
   return nodes.slice(1).map((node, index) => ({
-    from: nodes[index].id, to: node.id, operation: "continues"
+    from: nodes[index]?.id ?? "",
+    to: node.id,
+    operation: "continues"
   }));
 }
 
@@ -336,22 +341,23 @@ export function validateEquationDerivations(equations: readonly EquationEntityLi
     }
 
     const edges = derivationEdges(derivation, nodes);
-    const indegree = new Map(nodes.map(node => [node.id, 0]));
-    const outgoing = new Map(nodes.map(node => [node.id, []]));
+    const indegree = new Map<string, number>(nodes.map(node => [node.id, 0]));
+    const outgoing = new Map<string, string[]>(nodes.map(node => [node.id, []]));
     for (const edge of edges) {
       if (!edge || !nodeIds.has(edge.from) || !nodeIds.has(edge.to) || edge.from === edge.to) {
         throw new Error(`Derivation on equation [${ownerId}] has an invalid edge.`);
       }
-      outgoing.get(edge.from).push(edge.to);
-      indegree.set(edge.to, indegree.get(edge.to) + 1);
+      outgoing.get(edge.from)?.push(edge.to);
+      indegree.set(edge.to, (indegree.get(edge.to) ?? 0) + 1);
     }
     const queue = nodes.filter(node => indegree.get(node.id) === 0).map(node => node.id);
     let visited = 0;
     while (queue.length) {
       const id = queue.shift();
+      if (!id) continue;
       visited++;
-      for (const next of outgoing.get(id)) {
-        indegree.set(next, indegree.get(next) - 1);
+      for (const next of outgoing.get(id) ?? []) {
+        indegree.set(next, (indegree.get(next) ?? 0) - 1);
         if (indegree.get(next) === 0) queue.push(next);
       }
     }
@@ -370,21 +376,23 @@ export function validateEquationDerivations(equations: readonly EquationEntityLi
 export function getDerivationGraph(derivation: DerivationDefinition = {}): { nodes: DerivationNode[]; edges: DerivationEdge[]; byId: Map<string, DerivationNode> } {
   const nodes = derivationNodes(derivation);
   const edges = derivationEdges(derivation, nodes);
-  const byId = new Map(nodes.map(node => [node.id, node]));
-  const indegree = new Map(nodes.map(node => [node.id, 0]));
-  const outgoing = new Map(nodes.map(node => [node.id, []]));
+  const byId = new Map<string, DerivationNode>(nodes.map(node => [node.id, node]));
+  const indegree = new Map<string, number>(nodes.map(node => [node.id, 0]));
+  const outgoing = new Map<string, string[]>(nodes.map(node => [node.id, []]));
   for (const edge of edges) {
     if (!byId.has(edge.from) || !byId.has(edge.to)) continue;
-    outgoing.get(edge.from).push(edge.to);
-    indegree.set(edge.to, indegree.get(edge.to) + 1);
+    outgoing.get(edge.from)?.push(edge.to);
+    indegree.set(edge.to, (indegree.get(edge.to) ?? 0) + 1);
   }
   const queue = nodes.filter(node => indegree.get(node.id) === 0).map(node => node.id);
-  const ordered = [];
+  const ordered: DerivationNode[] = [];
   while (queue.length) {
     const id = queue.shift();
-    ordered.push(byId.get(id));
-    for (const next of outgoing.get(id)) {
-      indegree.set(next, indegree.get(next) - 1);
+    if (!id) continue;
+    const node = byId.get(id);
+    if (node) ordered.push(node);
+    for (const next of outgoing.get(id) ?? []) {
+      indegree.set(next, (indegree.get(next) ?? 0) - 1);
       if (indegree.get(next) === 0) queue.push(next);
     }
   }
