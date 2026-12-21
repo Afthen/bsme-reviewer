@@ -36,6 +36,8 @@
     "src/core/problem_session.ts",
     "src/core/equation_path.ts",
     "src/core/learner_knowledge.ts",
-    "src/core/solution_derivation.ts"
+    "src/core/solution_derivation.ts",
+    "src/core/statement_ir.ts",
+    "src/core/statement_types.ts"
   ]
 }
