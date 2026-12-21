@@ -275,15 +275,10 @@ function makeCollectionFacts(givenFacts: readonly GivenFact[], varsDb: MetadataD
       scalarGivenFactIds.push(fact.id);
       continue;
     }
-    const valid = collection && typeof collection.id === "string" && collection.id.trim() &&
-      Number.isSafeInteger(collection.index) && collection.index >= 0 &&
-      typeof collection.columnId === "string" && collection.columnId.trim() &&
-      typeof collection.title === "string" && collection.title.trim() &&
-      typeof collection.rowLabel === "string" && collection.rowLabel.trim() &&
-      typeof collection.columnLabel === "string" && collection.columnLabel.trim() &&
-      Number.isSafeInteger(collection.columnOrder) &&
-      (collection.rowName === undefined || (typeof collection.rowName === "string" && collection.rowName.trim()));
-    if (!valid) {
+    if (!collection.id.trim() || !Number.isSafeInteger(collection.index) || collection.index < 0 ||
+        !collection.columnId.trim() || !collection.title.trim() || !collection.rowLabel.trim() ||
+        !collection.columnLabel.trim() || !Number.isSafeInteger(collection.columnOrder) ||
+        (collection.rowName !== undefined && !collection.rowName.trim())) {
       supported = false;
       reasons.push("incomplete-collection-metadata:" + fact.payload.variable);
       continue;
@@ -373,7 +368,7 @@ function makeCollectionFacts(givenFacts: readonly GivenFact[], varsDb: MetadataD
         rowLabel: group.rowLabel,
         columns,
         rows,
-        cellFactIds: rows.flatMap(row => row.cellFactIds.filter(Boolean))
+        cellFactIds: rows.flatMap(row => row.cellFactIds.filter((id): id is string => Boolean(id)))
       }
     };
     collections.push(collectionFact);
@@ -654,7 +649,7 @@ export function validateStatementIR(input: unknown): ValidationResult {
       if (!validRows) errors.push("invalid-collection-row-metadata:" + fact.id);
       const rowIndexes = rows.filter(Boolean).map(row => row.index);
       if (new Set(rowIndexes).size !== rowIndexes.length) errors.push("duplicate-collection-row:" + fact.id);
-      const flattenedCells = [];
+      const flattenedCells: string[] = [];
       for (const row of rows) {
         if (!row || !Array.isArray(row.cellFactIds) || row.cellFactIds.length !== columnIds.length) {
           errors.push("invalid-collection-row-shape:" + fact.id);
@@ -722,7 +717,7 @@ export function validateStatementIR(input: unknown): ValidationResult {
   const allGivenIds = ir.facts.filter(fact => fact && fact.kind === "given").map(fact => fact.id).sort();
   const collectionList: readonly CollectionIndex[] = Array.isArray(ir.collections) ? ir.collections : [];
   const scalarGivenIds = Array.isArray(ir.scalarGivenFactIds) ? ir.scalarGivenFactIds : [];
-  const collectionCellIds = collectionList.flatMap(collection =>
+  const collectionCellIds: string[] = collectionList.flatMap(collection =>
     collection && Array.isArray(collection.rows)
       ? collection.rows.flatMap(row => row && Array.isArray(row.cellFactIds)
         ? row.cellFactIds.filter(id => id !== null && id !== undefined)
