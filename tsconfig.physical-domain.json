@@ -6,6 +6,7 @@
   },
   "include": [
     "src/core/physical-domain.ts",
-    "src/core/physical_constraints.ts"
+    "src/core/physical_constraints.ts",
+    "src/core/dimensions.ts"
   ]
 }

@@ -31,7 +31,10 @@
         "src/core/physical-domain.js",
         "src/topics/index.js",
         "src/mcq/index.js",
-        "src/core/dimensions.js"
+        "src/core/dimensions.js",
+        "src/core/physical_constraints.js",
+        "src/core/constants_registry.js",
+        "src/cas/units/ast.js"
       ],
       "writePaths": []
     },
@@ -54,7 +57,10 @@
         "src/core/physical-domain.js",
         "src/topics/index.js",
         "src/mcq/index.js",
-        "src/core/dimensions.js"
+        "src/core/dimensions.js",
+        "src/core/physical_constraints.js",
+        "src/core/constants_registry.js",
+        "src/cas/units/ast.js"
       ],
       "writePaths": []
     },
@@ -106,7 +112,10 @@
         "src/core/physical-domain.js",
         "src/topics/index.js",
         "src/mcq/index.js",
-        "src/core/dimensions.js"
+        "src/core/dimensions.js",
+        "src/core/physical_constraints.js",
+        "src/core/constants_registry.js",
+        "src/cas/units/ast.js"
       ],
       "writePaths": [
         "src",
@@ -179,7 +188,10 @@
         }
       ],
       "outputPaths": [
-        "src/core/dimensions.js"
+        "src/core/dimensions.js",
+        "src/core/physical_constraints.js",
+        "src/core/constants_registry.js",
+        "src/cas/units/ast.js"
       ],
       "writePaths": [
         "src",

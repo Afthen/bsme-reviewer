@@ -4,6 +4,7 @@ import path from "node:path";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { inspectCanonicalPhysicalDomain } from "../src/core/physical-domain.js";
+import { DIMENSIONS, DISPLAY_SIG_FIGS, DISPLAY_MAX_DECIMALS, MIN_DISPLAY_MAGNITUDE, MIN_DISPLAY_FLOOR, displayFloorOk, addSeparators, formatScientific, fmtSigFig, formatGivenValue, targetLabel } from "../src/core/dimensions.js";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -51,4 +52,72 @@ test("generated physical-constraints JavaScript matches its TypeScript source", 
   }).outputText.trim();
   const actual = readFileSync(outputPath, "utf8").trim();
   assert.equal(actual, expected, "Generated physical-constraints runtime must match TypeScript source.");
+});
+
+test("generated dimensions JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/core/dimensions.ts");
+  const outputPath = path.join(root, "src/core/dimensions.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated dimensions runtime must match TypeScript source.");
+});
+
+test("dimensions registry and formatter constants preserve their public contract", () => {
+  assert.equal(DIMENSIONS.LENGTH, "Length");
+  assert.equal(DIMENSIONS.STRESS, "Pressure / Stress");
+  assert.equal(DISPLAY_SIG_FIGS, 6);
+  assert.equal(DISPLAY_MAX_DECIMALS, 6);
+  assert.equal(MIN_DISPLAY_MAGNITUDE, 0.0995);
+  assert.equal(MIN_DISPLAY_FLOOR, 0.001);
+});
+
+test("display floor rejects non-finite and sub-floor values", () => {
+  assert.equal(displayFloorOk(0), true);
+  assert.equal(displayFloorOk(1), true);
+  assert.equal(displayFloorOk(-1), true);
+  assert.equal(displayFloorOk(0.0009), false);
+  assert.equal(displayFloorOk(Number.NaN), false);
+  assert.equal(displayFloorOk(Number.POSITIVE_INFINITY), false);
+  assert.equal(displayFloorOk("1"), false);
+});
+
+test("number separators preserve decimals and the KaTeX separator token", () => {
+  assert.equal(addSeparators("1234567.8900"), "1,234,567.8900");
+  assert.equal(addSeparators("-1234567.5", true), "-1{,}234{,}567.5");
+  assert.equal(addSeparators(null), "");
+  assert.equal(addSeparators(undefined), "");
+});
+
+test("scientific notation preserves zero, exponent formatting, and LaTeX output", () => {
+  assert.equal(formatScientific(0), "0");
+  assert.equal(formatScientific(1234, 4), "1.234e3");
+  assert.equal(formatScientific(1e-9, 4, true), "1 \\times 10^{-9}");
+  assert.equal(formatScientific(Number.NaN), "");
+  assert.equal(formatScientific(null), "");
+});
+
+test("significant-figure formatting preserves positional and scientific rules", () => {
+  assert.equal(fmtSigFig(1234567), "1,234,567");
+  assert.equal(fmtSigFig(1.23456789), "1.23457");
+  assert.equal(fmtSigFig(0.0000001), "1e-7");
+  assert.equal(fmtSigFig(1234, 4, true, { scientific: true }), "1.234 \\times 10^{3}");
+  assert.equal(fmtSigFig(Number.NaN), "");
+});
+
+test("constant given formatting preserves matching source display strings", () => {
+  assert.equal(formatGivenValue(9.80665, { isConstant: true, unit: "m/s^2", display: "9.80665" }, true, "m/s^2"), "9.80665");
+  assert.equal(formatGivenValue(9.80665, { isConstant: true, unit: "m/s^2", display: "9.81" }, true, "m/s^2"), "9.80665");
+  assert.equal(formatGivenValue(9.80665, { isConstant: true, unit: "m/s^2", display: "g" }, true, "m/s^2"), "g");
+  assert.equal(formatGivenValue(9.80665, { isConstant: true, unit: "m/s^2", display: "9.80665" }, true, "ft/s^2"), "9.80665");
+});
+
+test("target labels retain dimensionless, degree, percentage, TeX, and interactive-unit output", () => {
+  assert.equal(targetLabel("Ratio", "r", "ratio"), "Ratio (r)");
+  assert.equal(targetLabel("Angle", "theta", "deg"), "Angle (theta) in °");
+  assert.equal(targetLabel("Efficiency", "eta", "%"), "Efficiency (eta) in %");
+  assert.equal(targetLabel("Length", "L", "m", "\\mathrm{m}"), "Length (L) in $\\mathrm{m}$");
+  assert.equal(targetLabel("Length", "L", "m", "\\mathrm{m}", "L"), "Length (L) in <span class=\"interactive-unit\" data-var=\"L\">$\\mathrm{m}$</span>");
 });
