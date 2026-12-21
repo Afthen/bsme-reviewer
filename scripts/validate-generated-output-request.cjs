@@ -2,6 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 
 const REQUEST_MARKER = "<!-- generated-output-sync:v1 -->";
 const TARGET_BRANCH_PATTERN = /^(?:fix|migration)\/[a-z0-9-]+$/;
@@ -124,6 +125,13 @@ function validateSourcePaths(sourcePaths, options = {}) {
     for (const fileName of parsed.fileNames) {
       const relative = path.relative(root, path.resolve(fileName)).split(path.sep).join("/");
       compiledSources.add(relative);
+      const emitted = ts.getOutputFileNames(parsed, path.resolve(fileName), false);
+      for (const emittedPath of emitted) {
+        if (emittedPath.endsWith(".js")) {
+          const relativeOutput = path.relative(root, path.resolve(emittedPath)).split(path.sep).join("/");
+          compiledSources.add("output:" + relative + ":" + relativeOutput);
+        }
+      }
     }
   }
   for (const sourcePath of sourcePaths) {
@@ -137,8 +145,29 @@ function validateSourcePaths(sourcePaths, options = {}) {
     }
     if (!stat.isFile() || stat.isSymbolicLink()) fail("Requested TypeScript source must be a regular file: " + sourcePath);
     if (!compiledSources.has(sourcePath)) fail("Requested TypeScript source is not included in an emitting trusted TypeScript project: " + sourcePath);
+    const expectedOutput = sourcePath.slice(0, -3) + ".js";
+    if (!compiledSources.has("output:" + sourcePath + ":" + expectedOutput)) {
+      fail("Trusted TypeScript project does not emit the expected sibling JavaScript file: " + sourcePath);
+    }
   }
   return outputPaths;
+}
+
+function validateTrustedBuildContract(targetPackage, trustedPackage, targetPackageLock, trustedPackageLockSha256) {
+  const requiredScripts = [
+    "build:types", "build:physical-domain", "build:study", "build:derivation",
+    "build:mcq", "verify:types", "typecheck"
+  ];
+  for (const scriptName of requiredScripts) {
+    if (targetPackage?.scripts?.[scriptName] !== trustedPackage?.scripts?.[scriptName]) {
+      fail("Target branch changed trusted TypeScript build script: " + scriptName);
+    }
+  }
+  const actualLockSha256 = crypto.createHash("sha256").update(targetPackageLock).digest("hex");
+  if (actualLockSha256 !== trustedPackageLockSha256) {
+    fail("Target branch changed package-lock.json; generated-output promotion requires the trusted dependency lock.");
+  }
+  return true;
 }
 
 function validateGeneratedWriteSet(changedPaths, outputPaths, options = {}) {
@@ -174,5 +203,6 @@ module.exports = {
   deriveOutputPaths,
   parseGeneratedOutputRequest,
   validateSourcePaths,
+  validateTrustedBuildContract,
   validateGeneratedWriteSet
 };

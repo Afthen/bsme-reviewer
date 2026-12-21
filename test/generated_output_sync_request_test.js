@@ -1,4 +1,5 @@
 import test from "node:test";
+import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -147,4 +148,24 @@ test("generated write-set validation requires exact source-derived outputs and r
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+
+test("trusted TypeScript build scripts and dependency lock cannot be changed by a target branch", () => {
+  const trusted = { scripts: {
+    "build:types": "npm run build:physical-domain",
+    "build:physical-domain": "tsc -p tsconfig.physical-domain.json",
+    "build:study": "tsc -p tsconfig.study.json",
+    "build:derivation": "tsc -p tsconfig.derivation.json",
+    "build:mcq": "tsc -p tsconfig.mcq.json",
+    "verify:types": "npm run typecheck && node --test tests/typescript.test.js",
+    "typecheck": "tsc --noEmit"
+  }};
+  const lock = Buffer.from("trusted lock");
+  const sha = crypto.createHash("sha256").update(lock).digest("hex");
+  assert.equal(validator.validateTrustedBuildContract({ scripts: { ...trusted.scripts, "test:governance": "node --test" } }, trusted, lock, sha), true);
+  assert.throws(() => validator.validateTrustedBuildContract({
+    scripts: { ...trusted.scripts, "build:types": "node malicious.js" }
+  }, trusted, lock, sha), /changed trusted TypeScript build script/);
+  assert.throws(() => validator.validateTrustedBuildContract({ scripts: trusted.scripts }, trusted, Buffer.from("altered lock"), sha), /changed package-lock/);
 });
