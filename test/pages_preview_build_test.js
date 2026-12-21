@@ -206,3 +206,29 @@ test("preview fails closed when the browser refuses the storage override", () =>
   assert.equal(window.__BSME_PREVIEW_STORAGE_ISOLATED, undefined);
   assert.equal(lockedStorage.getItem("mastery"), "production-progress");
 });
+
+test("Pages deployment is gated by exact successful main CI and strict TypeScript output", async () => {
+  const workflow = await fs.readFile(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  assert.match(workflow, /workflow_run:/);
+  assert.match(workflow, /branches:\s*\n\s*- main/);
+  assert.doesNotMatch(workflow, /^\s*push:/m);
+  assert.match(workflow, /workflows:\s*\n\s*- BSME Reviewer Tests/);
+  assert.match(workflow, /head_branch == 'main'/);
+  assert.match(workflow, /workflow_run\.conclusion == 'success'/);
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.match(workflow, /github\.actor == github\.repository_owner/);
+  assert.match(workflow, /WORKFLOW_SHA:/);
+  assert.match(workflow, /MANUAL_SHA:/);
+  assert.match(workflow, /actions: read/);
+  assert.match(workflow, /Require successful exact-head CI for manual recovery/);
+  assert.match(workflow, /actions\/workflows\/429662238\/runs/);
+  assert.match(workflow, /git ls-remote/);
+  assert.match(workflow, /npm run verify:types --prefix main-source/);
+  assert.match(workflow, /npm run gen:registry --prefix main-source/);
+  assert.match(workflow, /persist-credentials: false/);
+  assert.match(workflow, /actions\/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa/);
+  assert.match(workflow, /actions\/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e/);
+  assert.doesNotMatch(workflow, /npm test --prefix main-source/);
+  assert.match(workflow, /Revalidate exact main head immediately before deployment/);
+  assert.match(workflow, /Main advanced during the build; refusing to promote this artifact/);
+});
