@@ -549,7 +549,7 @@ export function buildStatementIR({
   const selectedFacts: readonly SelectedRelationFact[] = selected.facts;
   const facts: StatementFact[] = [systemFact, ...givenFacts, ...collectionFacts, ...goalFacts, ...selectedFacts];
   const visibleFactIds = facts.filter(fact => fact.visibility).map(fact => fact.id);
-  const ir = {
+  const ir: StatementIR = {
     version: 1,
     topicId: topicConfig.id || null,
     systemFactId,
