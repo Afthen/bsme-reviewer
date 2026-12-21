@@ -54,9 +54,9 @@ export function solveDAG(
   getMastery: MasteryLookup = () => 0
 ): SolutionStep[] {
   const known = new Set(givensArray);
-  const steps = [];
-  const usedEquations = new Set();
-  const producedBy = {};
+  const steps: SolutionStep[] = [];
+  const usedEquations = new Set<string>();
+  const producedBy: Record<string, number> = {};
 
   let keepPropagating = true;
   
@@ -97,8 +97,8 @@ export function solveDAG(
         }
         const expectedVal = S[targetVar];
 
-        const parentIndices = inputVars.map(v => producedBy[v]).filter(idx => idx !== undefined);
-        const ancestorSet = new Set();
+        const parentIndices = inputVars.map(v => producedBy[v]).filter((idx): idx is number => idx !== undefined);
+        const ancestorSet = new Set<number>();
 
         function traceAncestors(pIdx: number): void {
           ancestorSet.add(pIdx);
