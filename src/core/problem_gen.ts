@@ -39,7 +39,7 @@ type VariableMetadata = DynamicRecord & {
   domain?: { integer?: boolean; [key: string]: any };
 };
 type VariableDatabase = AlgebraVariableDatabase;
-type RelationRecord = DynamicRecord;
+type RelationRecord = EquationEntityLike & DynamicRecord;
 type MutableSystem = DynamicRecord;
 type MutableStep = DynamicRecord;
 type MasteryResolver = (entry: unknown) => number | { score?: number };
