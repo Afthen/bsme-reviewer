@@ -600,7 +600,6 @@ function normalizeCommentEvent(record, kind, parentNumber, timestampField) {
 
 function buildCommentReviewPageQuery(entries) {
   const declarations = [
-    ...(entries.some(entry => entry.source !== "thread") ? ["$owner:String!", "$repo:String!"] : []),
     ...entries.flatMap((entry, index) => [
       "$cursor" + index + ":String",
       ...(entry.source === "thread" ? ["$threadId" + index + ":ID!"] : [])
@@ -1085,6 +1084,7 @@ module.exports = {
   trackedPullRequestNumbers,
   eventTrackedPullRequestNumbers,
   captureRepositorySnapshot,
+  buildCommentReviewPageQuery,
   buildTaskGraphSnapshot,
   buildBranchLifecycleSnapshot,
   normalizeCommitRecord,

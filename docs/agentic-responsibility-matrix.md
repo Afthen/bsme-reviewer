@@ -12,7 +12,7 @@
 | Execution | Inspect results, diagnose failures, revise the implementation, and choose the next iteration. | Run on an ephemeral exact-SHA checkout; execute only committed profiles; collect logs, patch, checkpoint, and manifest. | `.github/workflows/agent-workspace.yml`; `scripts/agent-workspace/*.cjs`. |
 | TypeScript and generated output | Author typed source and preserve domain semantics. | Compile with strict options and verify generated JavaScript against TypeScript. | `tsconfig*.json`; `npm run verify:types`; generated-output workflow. |
 | Regression and browser verification | Design complete acceptance scenarios and investigate counterexamples. | Run deterministic Node tests, static audits, Playwright learner journeys, UI quality, and browser-performance checks on exact heads. | `.github/workflows/tests.yml`, `ui-quality.yml`, `browser-performance.yml`. |
-| Task graph and lifecycle | Maintain accurate issue/PR ownership and checkpoints. | Capture read-only issue/PR/branch snapshots, validate task graph and branch relationships, and cache immutable evidence. | `agent-task-graph-core.yml`; `branch-lifecycle-core.yml`; associated `.cjs` validators. |
+| Task graph and lifecycle | Maintain accurate issue/PR ownership and checkpoints. | Capture read-only issue/PR/branch snapshots, validate task graph and branch relationships, and cache immutable evidence. The dedicated audit jobs use `actions:write` only for Actions cache persistence; they have no repository-content, issue, or PR write permission. | `agent-task-graph-core.yml`; `branch-lifecycle-core.yml`; associated `.cjs` validators. |
 | Integration | Review semantic correctness, scope, and user-visible outcomes. | Use short-lived branches and ordinary PRs; verify exact base/head, dependencies, required checks, and unresolved discussions before merge. | GitHub PR and exact-head check records. |
 | Deployment | Distinguish integrated source from production delivery. | Build and deploy the exact merged `main` SHA; verify deployment provenance. | `deploy.yml`; Pages deployment and artifact evidence. |
 
@@ -25,7 +25,8 @@
 5. Learner records, imported question banks, browser profiles, and personal data remain local and are never included in CI artifacts or fixtures.
 6. Static conflict detection is not an atomic lease. GitHub concurrency groups serialize a workflow group only; they do not create a distributed write-ownership database.
 7. A governance capability is not mandatory for unrelated work until its representative end-to-end path is demonstrated. During governance implementation, the bootstrap exception in `AGENTS.md` applies.
-8. A merged PR is not production delivery. Deployment must correspond to the exact merged `main` SHA.
+8. Audit jobs may receive the narrow `actions:write` scope solely to persist immutable checkpoints/evidence caches; they never receive `contents:write`, `issues:write`, or `pull-requests:write`.
+9. A merged PR is not production delivery. Deployment must correspond to the exact merged `main` SHA.
 
 ## Current adoption status
 

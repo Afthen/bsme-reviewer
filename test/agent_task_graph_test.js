@@ -60,3 +60,13 @@ test("queued tasks do not reserve write sets against ready work", () => {
   const ready = wrapped(metadata(21, null, [], ["src/shared.ts"]));
   assert.deepEqual(validateTaskGraph([queued, ready]), []);
 });
+
+
+test("push audits inspect the exact commit from trusted default-branch history without SHA-256 assumptions", () => {
+  const workflow = readFileSync(path.join(root, ".github/workflows/agent-task-graph-core.yml"), "utf8");
+  assert.ok(workflow.includes("ref: ${{ github.event.repository.default_branch }}"));
+  assert.ok(workflow.includes('git checkout --detach "$GITHUB_SHA"'));
+  assert.ok(workflow.includes("actions: write"));
+  assert.doesNotMatch(workflow, /contents:\s*write/);
+  assert.doesNotMatch(workflow, /init\.defaultObjectFormat sha256/);
+});
