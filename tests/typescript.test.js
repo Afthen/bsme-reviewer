@@ -6,6 +6,7 @@ import ts from "typescript";
 import { inspectCanonicalPhysicalDomain } from "../src/core/physical-domain.js";
 import { DIMENSIONS, DISPLAY_SIG_FIGS, DISPLAY_MAX_DECIMALS, MIN_DISPLAY_MAGNITUDE, MIN_DISPLAY_FLOOR, displayFloorOk, addSeparators, formatScientific, fmtSigFig, formatGivenValue, targetLabel } from "../src/core/dimensions.js";
 import { fileURLToPath } from "node:url";
+import { fmtScale, formatPairConversion, formatComponentMismatch, buildCompoundTokenConversions, isCanonicalScaleFactor } from "../src/cas/units/scales.js";
 import { CONSTANTS_DB, getConstantValue } from "../src/core/constants_registry.js";
 import { tokenizeUnitExpr, parseUnitAST, flattenUnitAST } from "../src/cas/units/ast.js";
 import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } from "../src/cas/units/definitions.js";
@@ -198,4 +199,36 @@ test("typed unit registry preserves representative conversion and affine metadat
   assert.equal(getUnitQuantityKind("rpm"), "cyclic-frequency");
   assert.equal(getUnitAtomBag("m/s^2").dimMap.L, 1);
   assert.equal(getUnitAtomBag("m/s^2").dimMap.T, -2);
+});
+
+test("generated unit scales JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/cas/units/scales.ts");
+  const outputPath = path.join(root, "src/cas/units/scales.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated unit scales runtime must match TypeScript source.");
+});
+
+test("typed unit scale presentation preserves canonical factors and component conversion contracts", () => {
+  assert.equal(fmtScale(0.000000123), "1.23 \\times 10^{-7}");
+  assert.equal(isCanonicalScaleFactor(1000), true);
+  assert.equal(isCanonicalScaleFactor(Number.NaN), false);
+  const same = formatPairConversion("m", "m");
+  assert.equal(same.tex, "");
+  assert.equal(same.scalar, null);
+  assert.deepEqual(same.scalars, []);
+  assert.equal(same.isDecomposed, false);
+  const mismatch = formatComponentMismatch("m/h", "cm/min");
+  assert.equal(typeof mismatch.tex, "string");
+  assert.equal(Array.isArray(mismatch.scalars), true);
+  assert.equal(typeof mismatch.isComponentBijection, "boolean");
+  const compound = buildCompoundTokenConversions(
+    [{ tok: "v", uName: "m/s", dim: "Linear Velocity", exp: 1 }],
+    "km/h"
+  );
+  assert.equal(typeof compound.globalConvTex, "string");
+  assert.equal(typeof compound.resolvedUnitsByToken.v, "string");
 });
