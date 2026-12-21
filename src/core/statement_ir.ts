@@ -377,7 +377,7 @@ export function buildStatementIR({
         name: display.name,
         symbol: display.symbol,
         unit: system._u?.[variable] || meta.unit || "",
-        dimension: cloneSnapshotValue(meta.dimension || null)
+        dimension: cloneSnapshotValue(meta.dimension || null) as string | null
       }
     };
   });
