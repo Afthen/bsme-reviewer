@@ -160,6 +160,10 @@ jobs:
                 selected["test/solution_derivation_test.js"]=1 ;;
               src/core/unit_catalog.js)
                 selected["test/unit_catalog_test.js"]=1 ;;
+              src/core/topic_mix.js)
+                selected["test/topic_mix_test.js"]=1 ;;
+              src/core/topic_system_projection.js)
+                selected["test/topic_system_projection_test.js"]=1 ;;
               src/core/unit_conversion_activity.js)
                 selected["test/unit_conversion_activity_test.js"]=1 ;;
               src/core/unit_forms.js)

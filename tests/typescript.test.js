@@ -746,3 +746,25 @@ for (const item of unitDialGeneratedPairs) {
     assert.doesNotMatch(source, /\bas\s+(?:any|unknown|HTMLElement|MathRendererWindow|Readonly<Record)/);
   });
 }
+
+
+const topicCoreGeneratedPairs = [
+  { label: "topic_mix", source: "src/core/topic_mix.ts", output: "src/core/topic_mix.js" },
+  { label: "topic_system_projection", source: "src/core/topic_system_projection.ts", output: "src/core/topic_system_projection.js" }
+];
+
+for (const item of topicCoreGeneratedPairs) {
+  test("generated " + item.label + " JavaScript matches its strict TypeScript source", () => {
+    const source = readFileSync(path.join(root, item.source), "utf8");
+    const expected = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+    }).outputText.trim();
+    const actual = readFileSync(path.join(root, item.output), "utf8").trim();
+    assert.equal(actual, expected, "Generated " + item.label + " runtime must match TypeScript source.");
+  });
+  test("strict " + item.label + " source contains no explicit any or unchecked type assertions", () => {
+    const source = readFileSync(path.join(root, item.source), "utf8");
+    assert.doesNotMatch(source, /:\s*any\b|Record<[^>]+,\s*any>|\bas\s+(?:any|unknown|Record)/);
+    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+  });
+}

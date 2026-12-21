@@ -4,18 +4,21 @@
  */
 export function selectTestFiles(availableTestFiles, {
   requestedTestFiles = null,
-  excludedTestFiles = []
+  excludedTestFiles = [],
+  helperTestFiles = {}
 } = {}) {
   if (!Array.isArray(availableTestFiles) ||
       (requestedTestFiles !== null && !Array.isArray(requestedTestFiles)) ||
-      !Array.isArray(excludedTestFiles)) {
+      !Array.isArray(excludedTestFiles) ||
+      !helperTestFiles || typeof helperTestFiles !== "object" || Array.isArray(helperTestFiles)) {
     throw new TypeError("Test-file selections must be arrays.");
   }
 
+  const normalize = file => helperTestFiles[file] ?? file;
   const requested = requestedTestFiles === null
     ? [...availableTestFiles]
-    : [...new Set(requestedTestFiles)];
-  const excluded = [...new Set(excludedTestFiles)];
+    : [...new Set(requestedTestFiles.map(normalize))];
+  const excluded = [...new Set(excludedTestFiles.map(normalize))];
   const available = new Set(availableTestFiles);
   const unknown = [...new Set([...requested, ...excluded])]
     .filter(file => !available.has(file));

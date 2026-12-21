@@ -35,6 +35,7 @@ const availableTestFiles = [
   "test/problem_statement_test.js",
   "test/statement_ir_test.js",
   "test/topic_system_contract_test.js",
+  "test/topic_system_projection_test.js",
   "test/shafting_system_projection_test.js",
   "test/shaft_torsional_vibration_reference_test.js",
   "test/shaft_application_reference_test.js",
@@ -134,7 +135,8 @@ const requestedTestFiles = parseTestFileList(process.env.BSME_TEST_FILES);
 const excludedTestFiles = parseTestFileList(process.env.BSME_EXCLUDE_TEST_FILES);
 const testFiles = selectTestFiles(availableTestFiles, {
   requestedTestFiles: requestedTestFiles.length > 0 ? requestedTestFiles : null,
-  excludedTestFiles
+  excludedTestFiles,
+  helperTestFiles
 });
 
 const extraArgs = process.argv.slice(2);
