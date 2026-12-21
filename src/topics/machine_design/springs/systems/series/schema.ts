@@ -1,0 +1,12 @@
+/**
+ * Series Spring System schema with dynamic indexed variable expansion.
+ */
+import { SPRING_SYSTEM_BASE_VARS } from "../common/schema.js";
+import { expandIndexedVarsDb } from "../../../../../core/relation_builder.js";
+import type { VariableDatabase } from "../../../../../cas/algebra.js";
+
+export function createSeriesVarsDb(count: number = 3): VariableDatabase {
+  return expandIndexedVarsDb(SPRING_SYSTEM_BASE_VARS, count);
+}
+
+export const SERIES_VARS_DB: VariableDatabase = createSeriesVarsDb(3);

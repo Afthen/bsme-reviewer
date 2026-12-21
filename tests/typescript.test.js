@@ -34,6 +34,12 @@ import { mixedAirTopic } from "../src/topics/hvac/air_handling/outside_air_with_
 import { bypassAirTopic } from "../src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.js";
 import { PSYCHROMETRIC_BASE_RELATIONS } from "../src/topics/hvac/common/psychrometric_base_relations.js";
 import { BASE_GEAR_VARS } from "../src/topics/machine_design/common/gear_base_schema.js";
+import { cantileverLeafTopic } from "../src/topics/machine_design/springs/cantilever_leaf/index.js";
+import { helicalCoilTopic } from "../src/topics/machine_design/springs/helical_coil/index.js";
+import { periodFrequencyTopic } from "../src/topics/machine_design/springs/period_frequency/index.js";
+import { springParallelTopic } from "../src/topics/machine_design/springs/systems/parallel/index.js";
+import { springSeriesTopic } from "../src/topics/machine_design/springs/systems/series/index.js";
+import { createSpringSystemBaseRelations, SPRING_SYSTEM_RATE_EQUATION } from "../src/topics/machine_design/springs/systems/common/relations.js";
 import { BASE_GEAR_RELATIONS } from "../src/topics/machine_design/common/gear_base_relations.js";
 import { STRESS_BASE_VARS } from "../src/topics/machine_design/common/stress_base_schema.js";
 import { SHAFT_BASE_VARS } from "../src/topics/machine_design/common/shaft_base_schema.js";
@@ -966,6 +972,117 @@ const HVAC_AIR_HANDLING_TYPESCRIPT = [
   "src/topics/hvac/dryers/index.ts"
 ];
 for (const relativePath of HVAC_AIR_HANDLING_TYPESCRIPT) {
+  test("generated " + relativePath + " matches strict TypeScript source", () => {
+    const source = readFileSync(path.join(root, relativePath), "utf8");
+    const expected = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.trim();
+    const actual = readFileSync(path.join(root, relativePath.replace(/\.ts$/, ".js")), "utf8").trim();
+    assert.equal(actual, expected);
+  });
+  test("strict " + relativePath + " has no explicit any or compiler escape hatch", () => {
+    const source = readFileSync(path.join(root, relativePath), "utf8");
+    assert.doesNotMatch(source, /:\s*any\b|\bas\s+any\b|<any>/);
+    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+  });
+}
+
+test("individual spring topics preserve their independent SI and US ground truths", () => {
+  for (const sys of ["SI", "US"]) {
+    const leaf = cantileverLeafTopic.createSystem({ sys });
+    assert.equal(leaf.sys, sys);
+    assert.equal(leaf.n_leaves, 6);
+    assert.ok(Math.abs(leaf.k - leaf.F / leaf.delta) < 1e-10);
+    assert.ok(Math.abs(leaf.M - leaf.F * leaf.L * (sys === "SI" ? 0.001 : 1)) < 1e-8);
+    const expectedLeafEnergy = sys === "SI"
+      ? convertUnitValue(0.5 * leaf.F * leaf.delta, "N*mm", "J")
+      : 0.5 * leaf.F * leaf.delta;
+    assert.ok(Math.abs(leaf.SPE - expectedLeafEnergy) < 1e-8);
+
+    const coil = helicalCoilTopic.createSystem({ sys });
+    assert.equal(coil.sys, sys);
+    assert.ok(Math.abs(coil.K_c - coil.K_w / coil.K_s) < 1e-12);
+    assert.ok(Math.abs(coil.delta - coil.F / coil.k) < 1e-10);
+    assert.ok(Math.abs(coil.FL - (coil.n_e * coil.p + coil.k_end * coil.d_w)) < 1e-10);
+    const expectedCoilEnergy = sys === "SI"
+      ? convertUnitValue(0.5 * coil.F * coil.delta, "N*mm", "J")
+      : 0.5 * coil.F * coil.delta;
+    assert.ok(Math.abs(coil.SPE - expectedCoilEnergy) < 1e-8);
+    assert.ok(Math.abs(coil.dF - (coil.F_2 - coil.F_1)) < 1e-12);
+    assert.ok(Math.abs(coil.ddelta - (coil.delta_2 - coil.delta_1)) < 1e-12);
+
+    const period = periodFrequencyTopic.createSystem({ sys });
+    assert.equal(period.sys, sys);
+    assert.ok(Math.abs(period.T_period * period.f - 1) < 1e-12);
+    assert.ok(Math.abs(period.L_p - period.g * Math.pow(period.T_period / (2 * Math.PI), 2)) < 1e-10);
+  }
+});
+
+test("series and parallel spring networks preserve their dynamic 2–4 element contracts", () => {
+  for (const topic of [springSeriesTopic, springParallelTopic]) {
+    assert.deepEqual(topic.countRange, [2, 4]);
+    for (const sys of ["SI", "US"]) {
+      for (const count of [2, 3, 4]) {
+        const instance = topic.instantiate(count);
+        const system = instance.createSystem({ sys });
+        assert.equal(system.sys, sys);
+        const rates = Array.from({ length: count }, (_, index) => system[`k_${index + 1}`]);
+        const forces = Array.from({ length: count }, (_, index) => system[`F_${index + 1}`]);
+        const deflections = Array.from({ length: count }, (_, index) => system[`delta_${index + 1}`]);
+        for (const value of [...rates, ...forces, ...deflections]) assert.ok(Number.isFinite(value));
+        if (topic === springSeriesTopic) {
+          assert.ok(Math.abs(system.k_T - 1 / rates.reduce((sum, rate) => sum + 1 / rate, 0)) < 1e-10);
+          for (const force of forces) assert.ok(Math.abs(force - system.F_T) < 1e-10);
+          assert.ok(Math.abs(system.delta_T - deflections.reduce((sum, value) => sum + value, 0)) < 1e-10);
+        } else {
+          assert.ok(Math.abs(system.k_T - rates.reduce((sum, rate) => sum + rate, 0)) < 1e-10);
+          for (const deflection of deflections) assert.ok(Math.abs(deflection - system.delta_T) < 1e-10);
+          assert.ok(Math.abs(system.F_T - forces.reduce((sum, value) => sum + value, 0)) < 1e-10);
+        }
+      }
+    }
+  }
+});
+
+test("indexed spring-system relations remain identity-stable across repeated instantiation", () => {
+  const first = createSpringSystemBaseRelations(4);
+  const second = createSpringSystemBaseRelations(4);
+  assert.equal(first[0], SPRING_SYSTEM_RATE_EQUATION);
+  assert.equal(second[0], first[0]);
+  assert.equal(first.length, 5);
+  assert.equal(second.length, 5);
+  for (let index = 1; index < first.length; index++) {
+    assert.equal(first[index], second[index]);
+    assert.equal(first[index].id, `eq_base_spring_element_rate__${index}`);
+  }
+});
+
+const MACHINE_DESIGN_SPRINGS_TYPESCRIPT = [
+  "src/topics/machine_design/springs/common/schema.ts",
+  "src/topics/machine_design/springs/common/relations.ts",
+  "src/topics/machine_design/springs/cantilever_leaf/index.ts",
+  "src/topics/machine_design/springs/cantilever_leaf/relations.ts",
+  "src/topics/machine_design/springs/cantilever_leaf/schema.ts",
+  "src/topics/machine_design/springs/cantilever_leaf/system.ts",
+  "src/topics/machine_design/springs/helical_coil/index.ts",
+  "src/topics/machine_design/springs/helical_coil/relations.ts",
+  "src/topics/machine_design/springs/helical_coil/schema.ts",
+  "src/topics/machine_design/springs/helical_coil/system.ts",
+  "src/topics/machine_design/springs/period_frequency/index.ts",
+  "src/topics/machine_design/springs/period_frequency/relations.ts",
+  "src/topics/machine_design/springs/period_frequency/schema.ts",
+  "src/topics/machine_design/springs/period_frequency/system.ts",
+  "src/topics/machine_design/springs/systems/common/relations.ts",
+  "src/topics/machine_design/springs/systems/common/schema.ts",
+  "src/topics/machine_design/springs/systems/common/system_helper.ts",
+  "src/topics/machine_design/springs/systems/parallel/index.ts",
+  "src/topics/machine_design/springs/systems/parallel/relations.ts",
+  "src/topics/machine_design/springs/systems/parallel/schema.ts",
+  "src/topics/machine_design/springs/systems/parallel/system.ts",
+  "src/topics/machine_design/springs/systems/series/index.ts",
+  "src/topics/machine_design/springs/systems/series/relations.ts",
+  "src/topics/machine_design/springs/systems/series/schema.ts",
+  "src/topics/machine_design/springs/systems/series/system.ts"
+];
+for (const relativePath of MACHINE_DESIGN_SPRINGS_TYPESCRIPT) {
   test("generated " + relativePath + " matches strict TypeScript source", () => {
     const source = readFileSync(path.join(root, relativePath), "utf8");
     const expected = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.trim();
