@@ -515,3 +515,22 @@ test("DAG solver emits a concrete equation rendering for isolated target variabl
   assert.equal(steps[0]?.targetVar, "F");
   assert.equal(steps[0]?.equationTex, "F = m * a");
 });
+
+for (const relativePath of [
+  "src/mastery/storage.ts",
+  "src/mastery/engine.ts",
+  "src/mastery/aggregation.ts",
+  "src/mastery/unit_conversion.ts",
+  "src/mastery/index.ts"
+]) {
+  test(`generated ${relativePath.replaceAll("/", " ")} matches its strict TypeScript source`, () => {
+    const sourcePath = path.join(root, relativePath);
+    const outputPath = sourcePath.replace(/\.ts$/, ".js");
+    const source = readFileSync(sourcePath, "utf8");
+    const expected = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+    }).outputText.trim();
+    const actual = readFileSync(outputPath, "utf8").trim();
+    assert.equal(actual, expected, `Generated runtime for ${relativePath} must match TypeScript source.`);
+  });
+}

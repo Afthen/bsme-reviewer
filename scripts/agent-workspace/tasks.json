@@ -242,11 +242,11 @@
         "src/core/derivation.js",
         "src/core/unit_catalog.js",
         "src/core/problem_gen.js",
-        "src/mastery/aggregation.js",
-        "src/mastery/engine.js",
-        "src/mastery/index.js",
         "src/mastery/storage.js",
-        "src/mastery/unit_conversion.js"
+        "src/mastery/engine.js",
+        "src/mastery/aggregation.js",
+        "src/mastery/unit_conversion.js",
+        "src/mastery/index.js"
       ],
       "writePaths": [
         "src",

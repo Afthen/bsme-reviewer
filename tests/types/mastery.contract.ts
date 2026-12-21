@@ -31,3 +31,23 @@ const projection = buildEquationMaterialProjection(topics);
 const complexity: number = formulaComplexity("x = a + b");
 const scale: MaterialScale = getMasteryMaterialScale(complexity);
 void [fibonacciValue, goldenRatio, snappedWindow, variance, posterior, mastery, selectedIndex, order, projection, scale];
+
+import type { MasteryDetails, MasterySummary, MasteryState, UnitConversionFlags } from "../../src/mastery/types.js";
+import { getMasteryDetails, recordAttempt, exportMasteryJSON, importMasteryJSON } from "../../src/mastery/engine.js";
+import { combineMasterySummaries, summarizeMasteryMaterial } from "../../src/mastery/aggregation.js";
+import { readMasteryReplicas, readUnitConversionFlags, validateMasteryReplicas } from "../../src/mastery/storage.js";
+import { recordUnitConversionAttempt, getUnitConversionMastery } from "../../src/mastery/unit_conversion.js";
+import * as masteryApi from "../../src/mastery/index.js";
+
+const details: MasteryDetails = getMasteryDetails("eq_typed");
+const summary: MasterySummary = summarizeMasteryMaterial([], () => details);
+const combined: MasterySummary = combineMasterySummaries([summary]);
+const state: MasteryState = masteryApi.loadMastery();
+const flags: UnitConversionFlags = readUnitConversionFlags();
+const replicaValidator: (value: unknown) => value is ReturnType<typeof readMasteryReplicas> = validateMasteryReplicas;
+const attemptRecorder: typeof recordAttempt = recordAttempt;
+const exporter: typeof exportMasteryJSON = exportMasteryJSON;
+const importer: typeof importMasteryJSON = importMasteryJSON;
+const conversionRecorder: typeof recordUnitConversionAttempt = recordUnitConversionAttempt;
+const conversionLookup: typeof getUnitConversionMastery = getUnitConversionMastery;
+void [combined, state, flags, replicaValidator, attemptRecorder, exporter, importer, conversionRecorder, conversionLookup];
