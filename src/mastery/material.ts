@@ -315,8 +315,8 @@ export function configureMasteryMaterialPool(topics: readonly MaterialTopic[] = 
 }
 
 export function getMasteryMaterialScale(fallbackComplexity: number = 1): MaterialScale {
-  if (activeMaterialPool?.materialCount > 0) return { ...activeMaterialPool };
-  if (configuredModel?.materialCount > 0) {
+  if (activeMaterialPool && activeMaterialPool.materialCount > 0) return { ...activeMaterialPool };
+  if (configuredModel && configuredModel.materialCount > 0) {
     return {
       materialMass: configuredModel.materialMass,
       materialCount: configuredModel.materialCount,
