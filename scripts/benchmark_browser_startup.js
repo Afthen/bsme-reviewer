@@ -1,3 +1,4 @@
+import os from "node:os";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
@@ -20,11 +21,24 @@ function percentile(values, p) {
 
 function summarize(values) {
   if (!values.length) {
-    return { median: null, p95: null, min: null, max: null };
+    return {
+      samples: 0, median: null, p90: null, p95: null,
+      mean: null, standard_deviation: null, median_absolute_deviation: null,
+      min: null, max: null
+    };
   }
+  const median = percentile(values, 0.5);
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const variance = values.reduce((sum, value) => sum + ((value - mean) ** 2), 0) / values.length;
+  const deviations = values.map(value => Math.abs(value - median));
   return {
-    median: Number(percentile(values, 0.5).toFixed(2)),
+    samples: values.length,
+    median: Number(median.toFixed(2)),
+    p90: Number(percentile(values, 0.9).toFixed(2)),
     p95: Number(percentile(values, 0.95).toFixed(2)),
+    mean: Number(mean.toFixed(2)),
+    standard_deviation: Number(Math.sqrt(variance).toFixed(2)),
+    median_absolute_deviation: Number(percentile(deviations, 0.5).toFixed(2)),
     min: Number(Math.min(...values).toFixed(2)),
     max: Number(Math.max(...values).toFixed(2))
   };
@@ -406,7 +420,19 @@ try {
   const report = {
     generated_at: new Date().toISOString(),
     url: URL,
-    environment: "GitHub Actions Linux runner; Chromium; CPU-throttled",
+    environment: {
+      platform: process.platform,
+      os_release: os.release(),
+      architecture: os.arch(),
+      node: process.version,
+      chromium: browser.version(),
+      cpu_model: os.cpus()[0]?.model || null,
+      logical_cpu_count: os.availableParallelism?.() || os.cpus().length,
+      total_memory_bytes: os.totalmem(),
+      cpu_throttle: CPU_THROTTLE,
+      startup_repetitions: REPETITIONS,
+      interaction_repetitions: INTERACTION_REPETITIONS
+    },
     devices: startupDevices,
     interaction_devices: interactionDevices
   };

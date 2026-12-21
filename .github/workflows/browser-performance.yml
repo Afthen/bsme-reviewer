@@ -60,7 +60,9 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       PLAYWRIGHT_VERSION: 1.56.1
-    timeout-minutes: 20
+      BROWSER_BENCH_REPETITIONS: 10
+      BROWSER_INTERACTION_REPETITIONS: 20
+    timeout-minutes: 40
     steps:
       - name: Checkout exact verification head
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

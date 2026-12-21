@@ -11,7 +11,7 @@ permissions:
 jobs:
   baseline:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -22,15 +22,22 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Benchmark generation and derivation
+      - name: Benchmark generation and derivation across all current topic leaves
+        env:
+          BENCH_WARMUP: 3
+          BENCH_ITERATIONS: 10
+          BENCH_TOPIC_COUNT: 1000
         run: |
           set -o pipefail
           npm run bench:baseline | tee generation-baseline.json
       - name: Benchmark MCQ, persistence, and mastery-tree hot paths
         env:
-          BENCH_WARMUP: 1
-          BENCH_ITERATIONS: 3
-          BENCH_EVENTS_PER_QUESTION: 6
+          BENCH_WARMUP: 3
+          BENCH_ITERATIONS: 10
+          BENCH_EVENTS_PER_QUESTION: 24
+          BENCH_UNIT_SKILLS: 24
+          BENCH_UNIT_EVENTS_PER_SKILL: 24
+          BENCH_STUDY_ROUNDS: 50
         run: |
           set -o pipefail
           npm run bench:app | tee app-hotspots-baseline.json
