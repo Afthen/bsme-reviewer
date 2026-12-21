@@ -188,7 +188,7 @@ function lstatIfPresent(filePath) {
   }
 }
 
-function collectPatch(workspace, outputDir, requestedPaths, outputPaths = []) {
+function collectPatch(workspace, outputDir, requestedPaths, outputPaths = [], fileBudget = 20) {
   const allowedPaths = [...new Set([...requestedPaths, ...outputPaths])];
   for (const filePath of allowedPaths) validateFilePath(filePath,{allowGenerated:true});
   let patch = "";
@@ -228,6 +228,7 @@ function collectPatch(workspace, outputDir, requestedPaths, outputPaths = []) {
       cwd: workspace, encoding: "utf8", maxBuffer: PATCH_LIMIT_BYTES + 1
     });
   }
+  validatePatchBudget(changedPaths, fileBudget);
   if (Buffer.byteLength(patch, "utf8") > PATCH_LIMIT_BYTES) throw new Error("Returned patch exceeds 2 MiB.");
   fs.writeFileSync(path.join(outputDir, "workspace.patch"), patch, { flag: "wx" });
   return { patchFile: "workspace.patch", changedPaths };
@@ -379,9 +380,8 @@ async function execute({ requestPath, workspace, outputDir, controllerSha }) {
         break;
       }
     }
-    const collected = collectPatch(workspace, outputDir, requestedPaths, task.outputPaths);
+    const collected = collectPatch(workspace, outputDir, requestedPaths, task.outputPaths, execution.fileBudget);
     changedPaths = collected.changedPaths;
-    validatePatchBudget(changedPaths, execution.fileBudget);
     const patchFile = collected.patchFile;
     artifacts.push(patchFile);
     artifacts.push(...copyEvidence(workspace, outputDir, task.evidencePaths));
