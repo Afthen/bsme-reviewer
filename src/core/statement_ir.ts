@@ -295,6 +295,7 @@ function makeCollectionFacts(givenFacts: readonly GivenFact[], varsDb: MetadataD
       });
     }
     const group = groups.get(collection.id);
+    if (!group) throw new Error("Collection group initialization failed.");
     if (group.title !== collection.title || group.rowLabel !== collection.rowLabel) {
       supported = false;
       reasons.push("inconsistent-collection-metadata:" + collection.id);
@@ -319,6 +320,7 @@ function makeCollectionFacts(givenFacts: readonly GivenFact[], varsDb: MetadataD
       });
     }
     const row = group.rows.get(collection.index);
+    if (!row) throw new Error("Collection row initialization failed.");
     if (row.rowName !== (collection.rowName || null) || row.cells.has(collection.columnId)) {
       supported = false;
       reasons.push("inconsistent-or-duplicate-collection-cell:" + collection.id + ":" + collection.index);
