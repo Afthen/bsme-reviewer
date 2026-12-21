@@ -582,6 +582,20 @@ for (const moduleName of ["study_activity_selector", "study_launcher_view", "stu
   });
 }
 
+
+for (const moduleName of ["custom_store", "engine", "zip_reader"]) {
+  test(`generated MCQ ${moduleName} JavaScript matches its strict TypeScript source`, () => {
+    const sourcePath = path.join(root, `src/mcq/${moduleName}.ts`);
+    const outputPath = path.join(root, `src/mcq/${moduleName}.js`);
+    const source = readFileSync(sourcePath, "utf8");
+    const expected = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+    }).outputText.trim();
+    const actual = readFileSync(outputPath, "utf8").trim();
+    assert.equal(actual, expected, `Generated MCQ ${moduleName} runtime must match TypeScript source.`);
+  });
+}
+
 test("generated graph problem-generator JavaScript matches its strict TypeScript source", () => {
   const sourcePath = path.join(root, "src/core/problem_gen.ts");
   const outputPath = path.join(root, "src/core/problem_gen.js");
@@ -612,6 +626,15 @@ for (const moduleName of ["study_types", "study_activity_recipe", "study_command
 for (const moduleName of ["study_activity_selector", "study_launcher_view", "study_topic_tags"]) {
   test(`strict ${moduleName} source contains no explicit any or TypeScript escape hatch`, () => {
     const source = readFileSync(path.join(root, `src/ui/${moduleName}.ts`), "utf8");
+    assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
+    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+  });
+}
+
+
+for (const moduleName of ["custom_store", "engine", "zip_reader"]) {
+  test(`strict MCQ ${moduleName} source contains no explicit any or TypeScript escape hatch`, () => {
+    const source = readFileSync(path.join(root, `src/mcq/${moduleName}.ts`), "utf8");
     assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
     assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
   });
