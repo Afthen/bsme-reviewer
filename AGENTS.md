@@ -8,6 +8,28 @@
 - GitHub's live issue/PR/branch/check/deployment state is authoritative. Do not rely on chat summaries, stale indexes, or a separate work-hub issue as a substitute for live state.
 - Use the issue dependency graph for planning. Do not create competing master plans, dashboards, duplicate issue inventories, or status diaries.
 
+## Project authority and artifact map
+
+| Surface | Authoritative responsibility |
+|---|---|
+| `CORE_RULES.md` | Derived universal rules snapshot; read-only and never edited locally. |
+| `AGENTS.md` | Repository operating contract, BSME domain invariants, execution modes, and verification gates. |
+| `AGENTS.index.json` | Registry of scoped nested contracts; an empty registry means the root contract governs all paths. |
+| GitHub Issues | Sole planning authority for bounded outcomes, dependencies, decisions, acceptance, blockers, and resumable checkpoints. |
+| Pull requests | Implementation review, exact changed-path ownership, and exact-head verification evidence. |
+| Commits and Actions runs | Immutable source and execution evidence. |
+| `README.md` and `docs/` | Product behavior and stable subsystem contracts; not competing plans or status diaries. |
+| `scripts/agent-workspace/` and `schemas/agent-workspace/` | Level 1 request, task-profile, execution, checkpoint, and artifact-integrity contracts. |
+| `.github/workflows/` | Trusted CI, governance audits, workspace transport, deployment, and cleanup automation. |
+
+## Bounded nested-contract discovery
+
+- Nested `AGENTS.md` files are authoritative only when registered in `AGENTS.index.json`.
+- Load only indexed contracts whose declared directory scope contains the target path, from root to leaf. Do not recursively scan the repository for unregistered policy files.
+- Every nested contract must inherit this root contract and `CORE_RULES.md`, and may specialize only its declared scope.
+- An unindexed ancestor contract, malformed index, missing indexed file, or contradictory scope is an error; do not guess which policy applies.
+- Nested contracts cannot define standing approvals, change authority precedence, or weaken I-01 through I-10.
+
 ## Product invariants
 
 Read the relevant product documentation before changing a subsystem.
@@ -20,6 +42,15 @@ Read the relevant product documentation before changing a subsystem.
 - Runtime validation remains mandatory at untrusted input boundaries. TypeScript types do not validate persisted data, browser input, imports, or external content.
 
 Subsystem references are indexed in the README documentation table. At minimum, consult Architecture, Units and Formulas, Derivations and Display, Learning Design, Local Data and Privacy, and the owning subsystem guide relevant to the change.
+
+## Project execution protocol
+
+- **Planning:** Follow `CORE_RULES.md` M-05. GitHub Issues are the sole planning authority. Decompose only when it improves independent ownership, dependencies, parallel execution, risk control, or verification. Do not create master plans, duplicate dashboards, or issue inventories.
+- **Issue/PR coherence (E-21):** One leaf issue owns one coherent, independently verifiable outcome and one PR delivers it by default. Acceptance scenarios describe the complete outcome, not file-level steps. Do not split by file, module, test, generated JavaScript, or commit. Fold same-outcome discoveries into the existing issue; keep incidental observations in the relevant discussion; create a new issue only for an independently valuable outcome. TypeScript and required generated browser JavaScript are one outcome.
+- **Recursive completion:** Follow `CORE_RULES.md` M-10. Continue through implementation, Actions feedback, diagnosis, revision, exact-head verification, integration, and required deployment checks. A pending workflow is an active wait state, not a reason to stop. A blocker affects only dependent work.
+- **Development and integration:** `main` is the sole canonical product line. Use short-lived feature branches and reviewable PRs. Stack only genuinely dependent, independently reviewable increments. Historical branches are evidence, not parallel product lines; migrate valuable changes or supersede them.
+- **Durable records:** Keep consequential decisions, blockers, failures, and verification evidence in the owning issue, PR, commit, Actions run, or artifact. Do not create duplicate diaries or manual timestamps when GitHub supplies authoritative event times.
+- **Data protection:** Learner progress, imported question banks, browser profiles, and personal data are private. Never upload, log, expose, or commit them. Use synthetic fixtures and redact screenshots/artifacts.
 
 ## Operating model and governance
 
@@ -63,6 +94,18 @@ When Level 1 is unavailable, rate-limited, quota-exhausted, or unable to make pr
 
 Fallback changes the execution mechanism, never the task scope, correctness standard, privacy boundary, or authorization.
 
+## Governance bootstrap mode
+
+Governance automation and rules are themselves ordinary engineering outcomes while they are being built. When the active owner-authorized task is explicitly to implement, repair, migrate, or simplify this repository's governance system:
+
+- Treat incomplete or under-construction governance rules, audits, metadata requirements, queue checks, branch lifecycle checks, and workspace features as implementation targets—not prerequisites that can block their own development.
+- Do not wait for a not-yet-adopted workflow, invent metadata merely to satisfy an unfinished validator, or stop because the system being changed cannot yet validate itself.
+- Use the existing direct GitHub branch/PR path and already-working application CI. Preserve all non-negotiable `CORE_RULES.md` invariants, least privilege, privacy, exact-SHA verification, and ordinary integration safety.
+- Keep the bootstrap exception bounded to the governance implementation task. Do not use it to bypass unrelated product requirements, security controls, required application tests, or deployment verification.
+- Once a governance capability is merged and its representative end-to-end path is demonstrated, use it for unrelated work within its verified scope. Do not treat an unproven feature as mandatory merely because its workflow file exists.
+
+This rule implements the owner's explicit distinction: governance is optional while we are working on governance itself, but governs other work after its relevant path is operational.
+
 ## Strict TypeScript migration
 
 The target is strict TypeScript for application runtime, test support, and repository tooling. JavaScript remains only as an explicitly tracked migration remainder or as compiler-generated browser output.
@@ -90,6 +133,16 @@ Use fast focused checks during iteration, then the authoritative exact-head chec
 - Verify the exact triggering SHA in every relevant workflow. Any later commit invalidates earlier exact-head evidence.
 - Verify Pages artifact creation and successful deployment for the merged `main` SHA. Do not describe a preview or branch build as production delivery.
 - Never claim a check was performed unless its result and exact commit are evidenced.
+
+## Development-enabling tooling and architecture
+
+- Tooling, CI, validators, build/code-generation systems, diagnostics, profiling, workflow automation, and contributor documentation are legitimate first-class engineering outcomes when they solve an observed problem or prevent a recurring regression.
+- Prefer deterministic enforcement over subjective checklists where a property can be reliably tested. Keep feedback fast during iteration and complete exact-head verification before integration.
+- Optimize for end-to-end correctness, engineering value, maintainability, operability, performance, security, and future change cost—not minimal diff size or preservation of sunk costs.
+- Rework, replace, or discard existing implementation, abstractions, tests, automation, and plans when a clearly superior complete design exists. Backward compatibility is not a default goal; preserve engineering semantics, learner data, privacy, and externally meaningful behavior.
+- Keep one authoritative home for each fact and generate derived artifacts rather than maintaining competing copies. Do not add infrastructure without demonstrated value.
+- Keep CI failure-oriented and rate-aware. Avoid duplicate repository-wide snapshots, repeated post-CI audits, unbounded API pagination, noisy logs, and checks that block unrelated work.
+- Never introduce arbitrary shell execution through workspace requests, secrets or write credentials into general-purpose runners, or deployment authority into task executors.
 
 ## Recursive completion and checkpoints
 
