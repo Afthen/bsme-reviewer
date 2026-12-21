@@ -27,9 +27,8 @@ import { CONSTANTS_DB } from "./constants_registry.js";
 import type { EquationEntityLike } from "./equation.js";
 import type { MasteryLookup } from "./graph_solver.js";
 import type { VariableDatabase as AlgebraVariableDatabase } from "../cas/algebra.js";
-import type { VariableDatabase as AlgebraVariableDatabase } from "../cas/algebra.js";
 import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
-import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic, PhysicalRelation, PhysicalVariableMetadata } from "./physical_constraints.js";
+import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic } from "./physical_constraints.js";
 
 
 type DynamicRecord = Record<string, unknown>;
@@ -42,7 +41,7 @@ type VariableMetadata = NonNullable<AlgebraVariableDatabase[string]> & {
   readonly domain?: import("./physical_constraints.js").PhysicalDomain;
   readonly goalEligibility?: "never" | "sampled-only";
 };
-type VariableDatabase = AlgebraVariableDatabase;
+type VariableDatabase = Readonly<Record<string, VariableMetadata | undefined>>;
 type RelationRecord = EquationEntityLike & {
   readonly nodes: readonly string[];
   readonly constraints?: readonly PhysicalConstraint[];
