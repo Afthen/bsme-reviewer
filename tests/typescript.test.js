@@ -24,6 +24,11 @@ import { buildEquationMaterialProjection, formulaComplexity } from "../src/maste
 import { defineEquation, getSolverRelations } from "../src/core/equation.js";
 import { solveDAG } from "../src/core/graph_solver.js";
 import { HVAC_BASE_VARS } from "../src/topics/hvac/common/hvac_base_schema.js";
+import { saturationPressurePa, dewFrostPointFromPressurePa } from "../src/topics/hvac/common/saturation_pressure.js";
+import { AIR_PROPERTIES_VARS_DB } from "../src/topics/hvac/air_properties/schema.js";
+import { AIR_PROPERTIES_RELATIONS } from "../src/topics/hvac/air_properties/relations.js";
+import { airPropertiesTopic } from "../src/topics/hvac/air_properties/index.js";
+import { createAirPropertiesSystem } from "../src/topics/hvac/air_properties/system.js";
 import { PSYCHROMETRIC_BASE_RELATIONS } from "../src/topics/hvac/common/psychrometric_base_relations.js";
 import { BASE_GEAR_VARS } from "../src/topics/machine_design/common/gear_base_schema.js";
 import { BASE_GEAR_RELATIONS } from "../src/topics/machine_design/common/gear_base_relations.js";
@@ -813,6 +818,47 @@ for (const relativePath of [
   "src/topics/machine_design/common/stress_base_relations.ts",
   "src/topics/machine_design/common/shaft_base_schema.ts",
   "src/topics/machine_design/common/shaft_base_relations.ts"
+]) {
+  test("generated " + relativePath + " matches strict TypeScript source", () => {
+    const source = readFileSync(path.join(root, relativePath), "utf8");
+    const expected = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.trim();
+    const actual = readFileSync(path.join(root, relativePath.replace(/\.ts$/, ".js")), "utf8").trim();
+    assert.equal(actual, expected);
+  });
+  test("strict " + relativePath + " has no explicit any or compiler escape hatch", () => {
+    const source = readFileSync(path.join(root, relativePath), "utf8");
+    assert.doesNotMatch(source, /:\s*any\b|\bas\s+any\b|<any>/);
+    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+  });
+}
+
+test("phase-aware saturation helper preserves physical validity and inverse behavior", () => {
+  const icePressure = saturationPressurePa(263.15, "auto");
+  const waterPressure = saturationPressurePa(283.15, "auto");
+  assert.ok(icePressure > 0 && waterPressure > icePressure);
+  assert.equal(dewFrostPointFromPressurePa(icePressure).phase, "ice");
+  assert.equal(dewFrostPointFromPressurePa(waterPressure).phase, "liquid");
+  assert.throws(() => saturationPressurePa(170, "ice"), RangeError);
+  assert.throws(() => saturationPressurePa(500, "liquid"), RangeError);
+});
+test("HVAC Air Properties topic preserves its schema, relation, and system contracts", () => {
+  assert.equal(AIR_PROPERTIES_VARS_DB.t_db.typical[0], 28);
+  assert.equal(AIR_PROPERTIES_VARS_DB.t_dp.domain.max, 200);
+  assert.equal(AIR_PROPERTIES_RELATIONS.length, 11);
+  assert.equal(airPropertiesTopic.id, "hvac_air_properties");
+  const si = createAirPropertiesSystem({ sys: "SI", rng: () => 0.5 });
+  const us = createAirPropertiesSystem({ sys: "US", rng: () => 0.5 });
+  assert.equal(si.sys, "SI");
+  assert.equal(us.sys, "US");
+  assert.ok(Number.isFinite(si.t_dp));
+  assert.ok(Number.isFinite(us.t_dp));
+});
+for (const relativePath of [
+  "src/topics/hvac/common/saturation_pressure.ts",
+  "src/topics/hvac/air_properties/schema.ts",
+  "src/topics/hvac/air_properties/relations.ts",
+  "src/topics/hvac/air_properties/system.ts",
+  "src/topics/hvac/air_properties/index.ts"
 ]) {
   test("generated " + relativePath + " matches strict TypeScript source", () => {
     const source = readFileSync(path.join(root, relativePath), "utf8");
