@@ -269,9 +269,9 @@ jobs:
               echo "Public Pages release verified: $GITHUB_REPOSITORY@$EXPECTED_SHA"
               {
                 echo "### Public Pages release verification"
-                echo "- Expected source: `$EXPECTED_SHA`"
-                echo "- Observed source: `$(jq -r '.sourceSha' <<< "$response")`"
-                echo "- URL: $manifest_url"
+                printf -- '- Expected source: %s\n' "$EXPECTED_SHA"
+                printf -- '- Observed source: %s\n' "$(jq -r '.sourceSha' <<< "$response")"
+                printf -- '- URL: %s\n' "$manifest_url"
               } >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
@@ -282,9 +282,9 @@ jobs:
           echo "Observed response: $response" >&2
           {
             echo "### Public Pages release verification failed"
-            echo "- Expected source: `$EXPECTED_SHA`"
-            echo "- URL: $manifest_url"
-            echo "- Observed response: `$response`"
+            printf -- '- Expected source: %s\n' "$EXPECTED_SHA"
+            printf -- '- URL: %s\n' "$manifest_url"
+            printf -- '- Observed response: %s\n' "$response"
           } >> "$GITHUB_STEP_SUMMARY"
           exit 1
 
