@@ -724,7 +724,7 @@ export function validateStatementIR(input: unknown): ValidationResult {
   const collectionCellIds: string[] = collectionList.flatMap(collection =>
     collection && Array.isArray(collection.rows)
       ? collection.rows.flatMap(row => row && Array.isArray(row.cellFactIds)
-        ? row.cellFactIds.filter(id => id !== null && id !== undefined)
+        ? row.cellFactIds.filter((id): id is string => typeof id === "string")
         : [])
       : []
   );
