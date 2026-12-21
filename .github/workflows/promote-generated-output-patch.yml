@@ -1,0 +1,157 @@
+name: Promote generated output patch
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  actions: read
+  contents: write
+  issues: write
+
+concurrency:
+  group: generated-output-promotion
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, '[GENERATED OUTPUT SYNC]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Parse owner-authored promotion request
+        id: request
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.issue.body || "";
+            const match = body.match(/<!-- generated-output-sync:v1 -->\\s*```json\\s*([\\s\\S]*?)\\s*```/);
+            if (!match) core.setFailed("Missing generated-output-sync:v1 JSON payload.");
+            const request = JSON.parse(match[1]);
+            if (!Number.isSafeInteger(request.runId) || request.runId <= 0) core.setFailed("Invalid source workflow run ID.");
+            if (!/^[0-9a-f]{40}$/.test(request.baseSha || "")) core.setFailed("Invalid base SHA.");
+            core.setOutput("run_id", String(request.runId));
+            core.setOutput("base_sha", request.baseSha);
+
+      - name: Check out exact source main commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.request.outputs.base_sha }}
+          fetch-depth: 0
+
+      - name: Verify source run belongs to this repository and task
+        id: verify
+        uses: actions/github-script@v7
+        env:
+          RUN_ID: ${{ steps.request.outputs.run_id }}
+          BASE_SHA: ${{ steps.request.outputs.base_sha }}
+        with:
+          script: |
+            const runId = Number(process.env.RUN_ID);
+            const baseSha = process.env.BASE_SHA;
+            const { data: run } = await github.rest.actions.getWorkflowRun({
+              owner: context.repo.owner, repo: context.repo.repo, run_id: runId
+            });
+            if (run.head_sha !== baseSha || run.event !== "issues" || run.conclusion !== "success" ||
+                !String(run.path || "").endsWith("/agent-workspace.yml")) {
+              core.setFailed("Source run is not a successful Agent Workspace run on the requested base SHA.");
+            }
+            const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+              owner: context.repo.owner, repo: context.repo.repo, run_id: runId
+            });
+            const artifact = data.artifacts.find(item => item.name.startsWith(`agent-workspace-${runId}-`) && !item.expired);
+            if (!artifact) core.setFailed("Source run has no unexpired Agent Workspace evidence artifact.");
+            core.setOutput("artifact_id", String(artifact.id));
+
+      - name: Download source evidence
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.request.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: evidence
+
+      - name: Verify artifact, request, and strict file allowlist
+        id: evidence
+        env:
+          BASE_SHA: ${{ steps.request.outputs.base_sha }}
+          RUN_ID: ${{ steps.request.outputs.run_id }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path("evidence")
+          request_files = list(root.rglob("request.json"))
+          if len(request_files) != 1:
+              raise SystemExit(f"Expected one request.json, found {len(request_files)}")
+          artifact_dir = request_files[0].parent
+          sums = json.loads((artifact_dir / "SHA256SUMS.json").read_text())
+          for item in sums["files"]:
+              data = (artifact_dir / item["path"]).read_bytes()
+              if len(data) != item["size"] or hashlib.sha256(data).hexdigest() != item["sha256"]:
+                  raise SystemExit(f"Artifact integrity failure: {item['path']}")
+          request = json.loads((artifact_dir / "request.json").read_text())
+          if request.get("taskId") != "repository-checks" or request.get("commitSha") != os.environ["BASE_SHA"]:
+              raise SystemExit("Artifact request does not match the approved task and base SHA.")
+          patch = artifact_dir / "workspace.patch"
+          if not patch.is_file() or patch.stat().st_size == 0:
+              raise SystemExit("Generated-output patch is missing.")
+          allowed = {
+              "src/core/constants_registry.js",
+              "src/core/physical-domain.js",
+              "src/mcq/index.js",
+              "src/topics/index.js",
+          }
+          changed = []
+          for line in patch.read_text().splitlines():
+              if line.startswith("diff --git "):
+                  changed.append(line.split(" b/", 1)[1])
+          if set(changed) != allowed or len(changed) != len(allowed):
+              raise SystemExit(f"Patch paths do not match the exact allowlist: {changed}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"artifact_dir={artifact_dir.as_posix()}\\n")
+          PY
+
+      - name: Confirm main has not advanced and apply deterministic patch
+        env:
+          BASE_SHA: ${{ steps.request.outputs.base_sha }}
+          ARTIFACT_DIR: ${{ steps.evidence.outputs.artifact_dir }}
+        run: |
+          current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          test "$current_main" = "$BASE_SHA"
+          git apply --check "$ARTIFACT_DIR/workspace.patch"
+          git apply "$ARTIFACT_DIR/workspace.patch"
+          expected="$(printf '%s\\n' \
+            src/core/constants_registry.js \
+            src/core/physical-domain.js \
+            src/mcq/index.js \
+            src/topics/index.js | sort)"
+          actual="$(git status --porcelain | sed 's/^...//' | sort)"
+          test "$actual" = "$expected"
+          git diff --check
+
+      - name: Commit generated outputs to a review branch
+        id: commit
+        env:
+          BASE_SHA: ${{ steps.request.outputs.base_sha }}
+        run: |
+          branch="chore/generated-output-sync-${BASE_SHA:0:8}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -- src/core/constants_registry.js src/core/physical-domain.js src/mcq/index.js src/topics/index.js
+          git commit -m "build: synchronize generated outputs"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Report generated-output branch
+        uses: actions/github-script@v7
+        env:
+          BRANCH: ${{ steps.commit.outputs.branch }}
+          COMMIT_SHA: ${{ steps.commit.outputs.commit_sha }}
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `Generated-output patch verified and committed to branch \`${process.env.BRANCH}\` at \`${process.env.COMMIT_SHA}\`. Open a review PR against main; no direct main write was performed.`
+            });
