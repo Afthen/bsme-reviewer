@@ -444,8 +444,10 @@ export function renderProblemStatementComposition(ir: StatementIR, candidate: St
   if (!validation.valid) {
     throw new TypeError("Cannot render an invalid statement composition: " + validation.errors.join(", "));
   }
-  const byId = new Map(ir.facts.map(fact => [fact.id, fact]));
-  const systemFact = byId.get(ir.systemFactId);
+  const byId = new Map<string, StatementFact>(ir.facts.map(fact => [fact.id, fact]));
+  const systemFactCandidate = byId.get(ir.systemFactId);
+  if (!systemFactCandidate || systemFactCandidate.kind !== "system") throw new TypeError("Statement IR has no valid system fact.");
+  const systemFact: SystemFact = systemFactCandidate;
   const blocks: StatementBlock[] = [];
 
   for (const node of candidate.root.children) {
