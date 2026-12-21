@@ -132,7 +132,7 @@ function isValidProblemSession(session: DataRecord | null | undefined): session 
   problem: DataRecord;
 } {
   const problem = session?.problem as DataRecord | null | undefined;
-  return session?.version === SESSION_VERSION &&
+  return !!(session?.version === SESSION_VERSION &&
     typeof session.topicId === "string" &&
     session.topicId.length > 0 &&
     problem &&
@@ -142,7 +142,7 @@ function isValidProblemSession(session: DataRecord | null | undefined): session 
     Array.isArray(problem.equations) &&
     Array.isArray(problem.solverRelations) &&
     problem.system &&
-    typeof problem.system === "object";
+    typeof problem.system === "object");
 }
 
 export function saveProblemSession(
