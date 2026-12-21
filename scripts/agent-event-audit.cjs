@@ -286,7 +286,8 @@ const POST_MIGRATION_REMEDIATION_ALLOWLIST = new Map([
   [767, "b36a14b93b43beb722d24a65706ec285dec31655"],
   [773, "fd388b79be6e7e7141727da079bf441a024e4918"],
   [774, "4b21eb1619b8b6b49fccd762ef2b503c732170a3"],
-  [794, "1caba03c55bd343721513f0c53f4141587112b48"]
+  [794, "1caba03c55bd343721513f0c53f4141587112b48"],
+  [793, "5a08ee9a745c72daac68756f84413928166451f0"]
 ]);
 const SOURCE_COMMIT_REMEDIATION_CUTOFF = "2026-12-21T00:00:00Z";
 const SOURCE_COMMIT_REMEDIATION_ALLOWLIST = new Map();
@@ -367,6 +368,11 @@ function parseRemediationManifest(manifest, errors) {
     }
   }
   return records;
+}
+
+function isForeignMergeCommit(commit, pullRequestNumber, mergeCommitOwners) {
+  const owner = commit && mergeCommitOwners instanceof Map ? mergeCommitOwners.get(commit.sha) : undefined;
+  return Number.isInteger(owner) && owner !== pullRequestNumber;
 }
 
 function sameEventIdentityExceptOccurredAt(left, right) {
@@ -481,6 +487,14 @@ function validateAgentEventSnapshot(snapshot, remediationManifest = null) {
     catch (error) { errors.push(error.message); }
   }
 
+  const mergeCommitOwners = new Map();
+  for (const candidate of snapshot.pullRequests) {
+    if (candidate && Number.isInteger(candidate.number) && candidate.mergeCommitSha &&
+        candidate.mergeCommit && candidate.mergeCommit.sha === candidate.mergeCommitSha &&
+        !mergeCommitOwners.has(candidate.mergeCommitSha)) {
+      mergeCommitOwners.set(candidate.mergeCommitSha, candidate.number);
+    }
+  }
   const seenEventIds = new Map();
   const eventRecords = [];
   let issuesChecked = 0, pullRequestsChecked = 0, commitsChecked = 0;
@@ -512,6 +526,10 @@ function validateAgentEventSnapshot(snapshot, remediationManifest = null) {
         errors.push("PR #" + pr.number + " contains a commit without a source SHA");
         continue;
       }
+      // A PR's commit inventory can include an earlier merged PR's commit
+      // when its base branch was stale. Audit that immutable merge once under
+      // its owning PR, not again as a duplicate event in a later PR.
+      if (isForeignMergeCommit(commit, pr.number, mergeCommitOwners)) continue;
       const committedAfterActivation = typeof commit.committedAt === "string" && Date.parse(commit.committedAt) > Date.parse(effectiveAt);
       if (!auditRelevant || !committedAfterActivation) continue;
       commitsChecked += 1;
@@ -769,6 +787,7 @@ module.exports = {
   parseCommitTrailers,
   validateEventBody,
   validateCommitMetadata,
+  isForeignMergeCommit,
   parseSourceCommitRemediationManifest,
   sameEventIdentityExceptOccurredAt,
   validateWorkflowEvidence,

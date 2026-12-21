@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
-const { EFFECTIVE_PR_NUMBER, parseCommitTrailers, validateAgentEventSnapshot } =
+const { EFFECTIVE_PR_NUMBER, parseCommitTrailers, isForeignMergeCommit, validateAgentEventSnapshot } =
   require("../scripts/agent-event-audit.cjs");
 
 test("event audit activation is bound to the BSME governance adoption PR", () => {
@@ -32,7 +32,7 @@ test("event audit fails closed when its source-native activation record is absen
 test("post-migration trailer remediations are exact, timestamp-free source records", () => {
   const manifest = JSON.parse(readFileSync(new URL("../docs/agent-event-remediations.json", import.meta.url), "utf8"));
   const records = manifest.postMigrationRemediations;
-  assert.equal(records.length, 6);
+  assert.equal(records.length, 7);
   assert.deepEqual(
     records.map(record => [record.pullRequest, record.mergeCommitSha]),
     [
@@ -41,7 +41,8 @@ test("post-migration trailer remediations are exact, timestamp-free source recor
       [767, "b36a14b93b43beb722d24a65706ec285dec31655"],
       [773, "fd388b79be6e7e7141727da079bf441a024e4918"],
       [774, "4b21eb1619b8b6b49fccd762ef2b503c732170a3"],
-      [794, "1caba03c55bd343721513f0c53f4141587112b48"]
+      [794, "1caba03c55bd343721513f0c53f4141587112b48"],
+      [793, "5a08ee9a745c72daac68756f84413928166451f0"]
     ]
   );
   assert.equal(new Set(records.map(record => record.pullRequest)).size, records.length);
@@ -52,4 +53,13 @@ test("post-migration trailer remediations are exact, timestamp-free source recor
     assert.equal(Object.hasOwn(record.eventMetadata, "occurredAt"), false);
     assert.equal(record.eventMetadata.runId, null);
   }
+});
+
+
+test("a PR commit inventory does not re-audit a merge commit owned by another PR", () => {
+  const owners = new Map([["parent-merge-sha", 751]]);
+  assert.equal(isForeignMergeCommit({ sha: "parent-merge-sha" }, 768, owners), true);
+  assert.equal(isForeignMergeCommit({ sha: "parent-merge-sha" }, 751, owners), false);
+  assert.equal(isForeignMergeCommit({ sha: "independent-commit" }, 768, owners), false);
+  assert.equal(isForeignMergeCommit(null, 768, owners), false);
 });
