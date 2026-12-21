@@ -188,7 +188,7 @@ async function assertPlatformStyles(page, viewport, label, errors) {
   if (result.themeTogglePresent) {
     throw new Error(`${label}: the owner-requested global theme-toggle control is still present.`);
   }
-  if (result.navIconMetrics.length !== 3 || result.navIconMetrics.some(metric =>
+  if (result.navIconMetrics.length !== 4 || result.navIconMetrics.some(metric =>
       !metric.hasIcon || metric.display !== "flex" ||
       metric.alignItems !== "center" || metric.justifyContent !== "center" ||
       metric.width !== "16px" || metric.height !== "16px" ||
