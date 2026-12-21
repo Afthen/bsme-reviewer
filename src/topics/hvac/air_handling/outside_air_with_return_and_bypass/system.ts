@@ -36,7 +36,11 @@ export function createBypassAirSystem({ sys = "SI", rng = Math.random }: { sys?:
   const h_fg = getConstantValue("h_fg");
   const T_ref = getConstantValue("T_ref");
   const h_adp = c_pa * (t_adp - T_ref) + W_adp * (h_fg + c_pv * (t_adp - T_ref));
-  const BF = [0.1, 0.15, 0.2, 0.25][Math.floor(rng() * 4)];
+  const choose = <T>(values: readonly T[]): T => {
+    const index = Math.max(0, Math.min(values.length - 1, Math.floor(rng() * values.length)));
+    return values[index]!;
+  };
+  const BF = choose([0.1, 0.15, 0.2, 0.25]);
   const CF = 1 - BF;
   const t_s = t_adp + BF * (t_m - t_adp);
   const h_s = h_adp + BF * (h_m - h_adp);
