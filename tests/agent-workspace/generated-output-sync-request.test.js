@@ -207,3 +207,26 @@ test("git status parser rejects rename, copy, unmerged, and control-character pa
   assert.throws(() => validator.parseGitStatusPaths("UU src/conflict.js\0"), /Unsupported/);
   assert.throws(() => validator.parseGitStatusPaths("?? src/bad\nname.js\0"), /control characters/);
 });
+
+
+test("source-derived workflow heredoc terminator survives YAML block indentation", () => {
+  const workflowPath = path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
+  const lines = fs.readFileSync(workflowPath, "utf8").split(/\\r?\\n/);
+  const conditionalIndex = lines.findIndex(line => line.includes('if [[ "$SOURCE_DERIVED" == "true" ]]'));
+  assert.notEqual(conditionalIndex, -1, "source-derived validation conditional must exist");
+  const openerIndex = lines.findIndex((line, index) =>
+    index > conditionalIndex && line.includes("node --input-type=commonjs <<'NODE'")
+  );
+  assert.notEqual(openerIndex, -1, "source-derived validation here-document must exist");
+  const terminatorIndex = lines.findIndex((line, index) =>
+    index > openerIndex && line.trim() === "NODE"
+  );
+  assert.notEqual(terminatorIndex, -1, "source-derived validation here-document must close");
+  const runBlockIndent = 10;
+  assert.equal(
+    lines[terminatorIndex].match(/^ */)[0].length,
+    runBlockIndent,
+    "YAML strips the run-block indentation; the shell here-document terminator must then start at column zero"
+  );
+  assert.ok(terminatorIndex < lines.findIndex((line, index) => index > terminatorIndex && line.trim() === "fi"));
+});
