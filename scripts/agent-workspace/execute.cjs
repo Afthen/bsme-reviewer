@@ -4,7 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawn, execFileSync } = require("node:child_process");
-const { validateFilePath, normalizeExecution } = require("./request.cjs");
+const { validateFilePath, validateWriteSetPath, normalizeExecution } = require("./request.cjs");
 const { validateEventMetadata } = require("../agent-event-metadata.cjs");
 const { isTaskProfileId, isHexSha, isScriptIdentifier, isCommandLogFilename, isPosixRelativePath } = require("../structured-text.cjs");
 
@@ -238,7 +238,7 @@ function existingWriteSetFiles(workspace, writeSet) {
   if (!Array.isArray(writeSet)) throw new Error("writeSet must be an array.");
   const root = path.resolve(workspace);
   return [...new Set(writeSet)].filter(filePath => {
-    validateFilePath(filePath, { allowGenerated: true });
+    validateWriteSetPath(filePath);
     const target = path.resolve(root, ...filePath.split("/"));
     const relative = path.relative(root, target);
     if (!relative || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) {
