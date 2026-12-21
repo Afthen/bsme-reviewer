@@ -266,6 +266,8 @@
         "src/core/solution_derivation.js",
         "src/core/study_commands.js",
         "src/core/study_types.js",
+        "src/core/study_activity_recipe.js",
+        "src/core/study_session.js",
         "src/core/study_session.js"
       ],
       "writePaths": [
