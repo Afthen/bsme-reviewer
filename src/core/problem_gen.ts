@@ -623,7 +623,7 @@ function cloneSteps(steps: readonly SolutionStep[]): MutableStep[] {
 function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStepsTemplate: readonly SolutionStep[], relations: readonly RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver): RecomputedState | RecomputeFailure {
   const S_truth = cloneSystemState(S_input);
   const allSteps = cloneSteps(allStepsTemplate);
-  S_truth._u ||= {};
+  const truthUnits = S_truth._u ?? (S_truth._u = {});
 
   for (const step of allSteps) {
     const ast = parseMathAST(step.rhsExpr);
@@ -632,8 +632,8 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
     // A strict empirical output unit is part of the answer contract. Pin the
     // expected value and displayed unit to that frame before evaluating.
     if (requiredOutputUnit) {
-      S_truth._u[step.targetVar] = requiredOutputUnit;
-      S_truth._u[canonicalTarget] = requiredOutputUnit;
+      truthUnits[step.targetVar] = requiredOutputUnit;
+      truthUnits[canonicalTarget] = requiredOutputUnit;
     }
     const evaluated = evaluatePhysicalAST(ast, S_truth, step.targetVar, varsDb, step.requiredUnits);
     let value = evaluated.value;
@@ -649,7 +649,7 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
     S_truth[step.targetVar] = value;
     try {
       validatePhysicalState(S_truth, varsDb, [step.targetVar]);
-      validateRelationConstraints(S_truth, step as unknown as PhysicalRelation, varsDb);
+      validateRelationConstraints(S_truth, step as unknown as Parameters<typeof validateRelationConstraints>[1], varsDb);
     } catch (error) {
       return { ok: false, invalidReason: error instanceof Error ? error.message : String(error) };
     }
@@ -659,6 +659,7 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
   const solution = pruneSolutionPath(allSteps, path.goalVar, getMastery) as MutableStep[];
 
   const S_display = cloneSystemState(S_truth);
+  const displayUnits = S_display._u ?? (S_display._u = {});
   path.givens.forEach(g => {
     const val = S_truth[g];
     if (typeof val !== "number") return;
@@ -675,8 +676,8 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
       const hasStrictOutputUnit = Boolean(step.requiredUnits?.[canonicalTarget] || step.requiredUnits?.[step.targetVar]);
       const grp = hasStrictOutputUnit ? null : findCoupledGroup(step.targetVar);
       if (grp) {
-        const currentUnit = S_truth._u?.[step.targetVar];
-        if (!unifiedUnits.has(grp)) {
+        const currentUnit = truthUnits[step.targetVar];
+        if (currentUnit && !unifiedUnits.has(grp)) {
           unifiedUnits.set(grp, currentUnit);
         } else {
           const rawTargetUnit = unifiedUnits.get(grp);
@@ -691,9 +692,9 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
             const meta = varsDb[step.targetVar] || {};
             const newVal = convertUnitValue(step.expectedVal, currentUnit, targetUnit, meta.dimension);
             S_truth[step.targetVar] = newVal;
-            S_truth._u[step.targetVar] = targetUnit;
+            truthUnits[step.targetVar] = targetUnit;
             S_display[step.targetVar] = newVal;
-            S_display._u[step.targetVar] = targetUnit;
+            displayUnits[step.targetVar] = targetUnit;
             step.expectedVal = newVal;
           }
         }
@@ -741,17 +742,21 @@ function trySwitchUnitScale(state: RecomputedState, item: FailingVariable, path:
 
   for (const { u: candU } of scored) {
     const S_next = cloneSystemState(state.S_truth);
-    S_next._u[key] = candU;
-    S_next[key] = convertUnitValue(state.S_truth[key], currU, candU, meta.dimension);
+    const nextUnits = S_next._u ?? (S_next._u = {});
+    const rawValue = state.S_truth[key];
+    if (typeof rawValue !== "number") continue;
+    nextUnits[key] = candU;
+    S_next[key] = convertUnitValue(rawValue, currU, candU, meta.dimension);
 
     if (coupledGrp) {
       for (const s of state.solution) {
         if (!s.isFaded && coupledGrp.has(s.targetVar) && s.targetVar !== key) {
           const sCurrU = S_next._u?.[s.targetVar] || varsDb[s.targetVar]?.unit;
           const sDim = varsDb[s.targetVar]?.dimension;
-          if (sCurrU && sCurrU !== candU) {
-            S_next[s.targetVar] = convertUnitValue(S_next[s.targetVar], sCurrU, candU, sDim);
-            S_next._u[s.targetVar] = candU;
+          const currentValue = S_next[s.targetVar];
+          if (sCurrU && sCurrU !== candU && typeof sDim === "string" && typeof currentValue === "number") {
+            S_next[s.targetVar] = convertUnitValue(currentValue, sCurrU, candU, sDim);
+            nextUnits[s.targetVar] = candU;
           }
         }
       }
@@ -810,7 +815,8 @@ function backsolveVariableToGiven(S_work: MutableSystem, targetKey: string, targ
   candidates.sort((a, b) => (path.givens.includes(b) ? 1 : 0) - (path.givens.includes(a) ? 1 : 0));
 
   for (const inp of candidates) {
-    const inpMeta = varsDb[inp] || CONSTANTS_DB[inp] || {};
+    const constants = CONSTANTS_DB as unknown as VariableDatabase;
+  const inpMeta = varsDb[inp] || constants[inp] || {};
     if (inpMeta.isConstant || inpMeta.isInteger || inpMeta.domain?.integer) continue;
     const iso = isolateVariable(step.baseFormula, inp, varsDb);
     if (!iso.success) continue;
