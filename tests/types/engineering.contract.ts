@@ -28,3 +28,18 @@ const invalidEquation: EquationDefinition = {
 };
 void weakContract;
 void invalidEquation;
+
+import { HVAC_BASE_VARS } from "../../src/topics/hvac/common/hvac_base_schema.js";
+import { PSYCHROMETRIC_BASE_RELATIONS } from "../../src/topics/hvac/common/psychrometric_base_relations.js";
+import { BASE_GEAR_VARS } from "../../src/topics/machine_design/common/gear_base_schema.js";
+import { BASE_GEAR_RELATIONS } from "../../src/topics/machine_design/common/gear_base_relations.js";
+import { STRESS_BASE_VARS } from "../../src/topics/machine_design/common/stress_base_schema.js";
+import { SHAFT_BASE_VARS } from "../../src/topics/machine_design/common/shaft_base_schema.js";
+import type { TopicVariableDefinition } from "../../types/engineering.js";
+const hvacVariable: TopicVariableDefinition = HVAC_BASE_VARS.P_v;
+const gearVariable: TopicVariableDefinition = BASE_GEAR_VARS.D_P1;
+const stressVariable: TopicVariableDefinition = STRESS_BASE_VARS.sigma;
+const shaftVariable: TopicVariableDefinition = SHAFT_BASE_VARS.d;
+const psychrometricRelations: number = PSYCHROMETRIC_BASE_RELATIONS.length;
+const gearRelations: number = BASE_GEAR_RELATIONS.length;
+void [hvacVariable, gearVariable, stressVariable, shaftVariable, psychrometricRelations, gearRelations];

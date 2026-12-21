@@ -93,3 +93,19 @@ export interface SolverAdmission {
   readonly equationId: string;
   readonly reasons: readonly string[];
 }
+
+export interface TopicVariableDefinition {
+  readonly name?: string;
+  readonly symbol?: string;
+  readonly dimension?: string;
+  readonly unit?: string;
+  readonly domain?: Readonly<{ min?: number; max?: number; minInclusive?: boolean; maxInclusive?: boolean; integer?: boolean }>;
+  readonly aliases?: readonly string[];
+  readonly nameAliases?: readonly string[];
+  readonly symbolAliases?: readonly string[];
+  readonly baseVar?: string;
+  readonly isAbstract?: boolean;
+  readonly isInteger?: boolean;
+  readonly isConstant?: boolean;
+  readonly [key: string]: unknown;
+}

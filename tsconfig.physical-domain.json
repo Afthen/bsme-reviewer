@@ -51,6 +51,13 @@
     "src/core/topic_mix.ts",
     "src/core/topic_system_projection.ts",
     "tests/types/topic-selection-projection.contract.ts",
-    "src/topics/hvac/common/hvac_base_schema.ts"
+    "src/topics/hvac/common/hvac_base_schema.ts",
+    "src/topics/hvac/common/psychrometric_base_relations.ts",
+    "src/topics/machine_design/common/gear_base_schema.ts",
+    "src/topics/machine_design/common/gear_base_relations.ts",
+    "src/topics/machine_design/common/stress_base_schema.ts",
+    "src/topics/machine_design/common/stress_base_relations.ts",
+    "src/topics/machine_design/common/shaft_base_schema.ts",
+    "src/topics/machine_design/common/shaft_base_relations.ts"
   ]
 }

@@ -4,19 +4,9 @@
  */
 
 import { DIMENSIONS } from "../../../core/dimensions.js";
+import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 
-interface HvacVariableDefinition {
-  readonly name?: string;
-  readonly symbol?: string;
-  readonly dimension?: string;
-  readonly unit?: string;
-  readonly domain?: Readonly<{ min?: number; max?: number; minInclusive?: boolean; maxInclusive?: boolean; integer?: boolean }>;
-  readonly aliases?: readonly string[];
-  readonly nameAliases?: readonly string[];
-  readonly symbolAliases?: readonly string[];
-  readonly isConstant?: boolean;
-  readonly [key: string]: unknown;
-}
+
 import { CONSTANTS_DB } from "../../../core/constants_registry.js";
 
 export const HVAC_BASE_VARS = Object.freeze({
@@ -215,4 +205,4 @@ export const HVAC_BASE_VARS = Object.freeze({
   "h_fg": CONSTANTS_DB.h_fg,
   "R_da": CONSTANTS_DB.R_da,
   "T_ref": CONSTANTS_DB.T_ref
-} satisfies Readonly<Record<string, HvacVariableDefinition>>);
+} satisfies Readonly<Record<string, TopicVariableDefinition>>);
