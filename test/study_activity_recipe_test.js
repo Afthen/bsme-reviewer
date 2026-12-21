@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildStudyActivityRecipe } from "../src/core/study_activity_recipe.js";
+import { STUDY_ACTIVITY_TYPES, isStudyActivityType } from "../src/core/study_types.js";
 import { createStudyPlan, materializeStudyQueue } from "../src/core/study_session.js";
 
 function materialize(activityTypes, rounds = 1) {
@@ -110,4 +111,17 @@ test("an explicitly empty MCQ inventory removes only the unavailable lane in a m
     { type: "unit-conversion" }
   ]);
   assert.deepEqual(buildStudyActivityRecipe(["mcq"], { mcqBankIds: [] }), []);
+});
+
+
+test("shared Study activity registry is immutable and narrows unknown runtime values", () => {
+  assert.equal(Object.isFrozen(STUDY_ACTIVITY_TYPES), true);
+  assert.deepEqual(STUDY_ACTIVITY_TYPES, [
+    "problem", "mcq", "equation-selection", "unit-conversion"
+  ]);
+  for (const activityType of STUDY_ACTIVITY_TYPES) {
+    assert.equal(isStudyActivityType(activityType), true);
+  }
+  assert.equal(isStudyActivityType("unsupported"), false);
+  assert.equal(isStudyActivityType(null), false);
 });
