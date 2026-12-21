@@ -112,7 +112,14 @@ const availableTestFiles = [
   "test/mcq_math_typesetting_test.js",
   "test/unit_conversion_flags_test.js",
   "test/merged_branch_cleanup_test.js",
-  "test/agent_workspace_test.js"
+  "test/agent_workspace_test.js",
+  "test/agent_task_graph_test.js",
+  "test/branch_lifecycle_report_test.js",
+  "test/audit_workflow_coalescing_test.js",
+  "test/agent_ready_queue_test.js",
+  "test/github_api_budget_test.js",
+  "test/github_task_snapshot_test.js",
+  "test/agent_event_audit_test.js"
 ];
 
 const helperTestFiles = {

@@ -1,0 +1,143 @@
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+const require = createRequire(import.meta.url);
+const __dirname = fileURLToPath(new URL(".", import.meta.url));
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const {
+  REQUIRED_CI_WORKFLOWS,
+  UI_QUALITY_EXACT_PATHS,
+  UI_QUALITY_DIRECTORY_PREFIXES,
+  requiresUiQuality,
+  requiresBrowserPerformance,
+  selectPostCiAudit
+} = require("../scripts/audit-workflow-coalescing.cjs");
+
+const uiWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/ui-quality.yml"), "utf8");
+const taskGraphWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/agent-task-graph-workflow-run.yml"), "utf8");
+const branchLifecycleWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/branch-lifecycle-audit.yml"), "utf8");
+
+function fixture({ uiQualityRequired = true, includeUiRun = true } = {}) {
+  const headSha = "a".repeat(40);
+  const pullRequest = { number: 42, state: "open", head: { sha: headSha } };
+  const regression = {
+    id: 101, name: "BSME Reviewer Tests", event: "pull_request", head_sha: headSha,
+    run_number: 10, run_attempt: 1, status: "completed", conclusion: "success"
+  };
+  const ui = {
+    id: 102, name: "UI Quality", event: "pull_request", head_sha: headSha,
+    run_number: 11, run_attempt: 1, status: "completed", conclusion: "success"
+  };
+  const sourceRun = { ...regression, pull_requests: [{ number: 42 }] };
+  return {
+    sourceRun,
+    pullRequest,
+    workflowRuns: includeUiRun ? [regression, ui] : [regression],
+    uiQualityRequired
+  };
+}
+
+test("UI-quality matcher mirrors the workflow's path-scoped contract", () => {
+  for (const filename of UI_QUALITY_EXACT_PATHS) {
+    assert.ok(uiWorkflow.includes('- "' + filename + '"') || uiWorkflow.includes("- '" + filename + "'"), "workflow path missing: " + filename);
+  }
+  for (const prefix of UI_QUALITY_DIRECTORY_PREFIXES) {
+    if (prefix === "docs/spatial-") assert.ok(uiWorkflow.includes('"docs/spatial-*.md"'));
+    else assert.ok(uiWorkflow.includes('"' + prefix + '**"'), "workflow directory path missing: " + prefix);
+  }
+});
+
+test("post-CI task graph audit is coalesced and branch lifecycle audit is event-driven", () => {
+  assert.match(taskGraphWorkflow, /require\('\.\/scripts\/audit-workflow-coalescing\.cjs'\)/);
+  assert.match(taskGraphWorkflow, /requiresBrowserPerformance/);
+  assert.match(taskGraphWorkflow, /pr\.data\.head\?\.sha !== sourceRun\.head_sha/);
+  assert.match(branchLifecycleWorkflow, /uses: \.\/\.github\/workflows\/branch-lifecycle-core\.yml/);
+  assert.match(branchLifecycleWorkflow, /schedule:/);
+});
+
+test("UI-quality matcher recognizes UI files and ignores unrelated workflow/product files", () => {
+  assert.equal(requiresUiQuality([
+    "src/reconciliation-controller.ts",
+    "styles/app.css",
+    "src/ui/theme_controller.js"
+  ]), true);
+  assert.equal(requiresUiQuality([
+    ".github/workflows/deploy-pages.yml",
+    "scripts/pages-release-decision.js",
+    "tests/deploy-pages-workflow.test.js",
+    "scripts/audit-workflow-coalescing.js"
+  ]), false);
+  assert.equal(requiresUiQuality([{ filename: "index.html" }]), true);
+});
+
+test("non-UI PR can run post-CI audits with Regression success and no UI-quality run", () => {
+  const input = fixture({ uiQualityRequired: false, includeUiRun: false });
+  const decision = selectPostCiAudit(input);
+  assert.deepEqual(decision, {
+    shouldRun: true,
+    reason: "latest-open-pr-head-has-successful-regression-run"
+  });
+});
+
+test("UI-relevant PR still requires both successful exact-head CI runs", () => {
+  const input = fixture({ uiQualityRequired: true, includeUiRun: false });
+  assert.equal(selectPostCiAudit(input).shouldRun, false);
+  input.workflowRuns.push({
+    id: 102, name: "UI Quality", event: "pull_request",
+    head_sha: input.sourceRun.head_sha, run_number: 11, run_attempt: 1,
+    status: "completed", conclusion: "success"
+  });
+  assert.equal(selectPostCiAudit(input).shouldRun, true);
+});
+
+test("non-required UI workflow completion does not independently trigger a non-UI audit", () => {
+  const input = fixture({ uiQualityRequired: false });
+  input.sourceRun = { ...input.workflowRuns[1], pull_requests: [{ number: 42 }] };
+  assert.deepEqual(selectPostCiAudit(input), {
+    shouldRun: false,
+    reason: "source-workflow-is-not-required-for-this-pr"
+  });
+});
+
+test("failed required Regression and stale PR heads remain rejected", () => {
+  const failed = fixture({ uiQualityRequired: false, includeUiRun: false });
+  failed.workflowRuns[0] = { ...failed.workflowRuns[0], conclusion: "failure" };
+  assert.equal(selectPostCiAudit(failed).shouldRun, false);
+
+  const stale = fixture({ uiQualityRequired: false, includeUiRun: false });
+  stale.pullRequest.head.sha = "b".repeat(40);
+  assert.deepEqual(selectPostCiAudit(stale), {
+    shouldRun: false,
+    reason: "source-head-is-stale"
+  });
+});
+
+test("default selection remains conservative and requires both workflows", () => {
+  const input = fixture({ includeUiRun: false });
+  delete input.uiQualityRequired;
+  assert.equal(REQUIRED_CI_WORKFLOWS.length, 3);
+  assert.equal(selectPostCiAudit(input).shouldRun, false);
+});
+
+
+test("browser-performance is required for runtime-affecting paths and must pass on the same PR head", () => {
+  assert.equal(requiresBrowserPerformance(["src/topics/hvac/air_handling/system.ts"]), true);
+  assert.equal(requiresBrowserPerformance(["docs/architecture.md"]), false);
+  const head = "c".repeat(40);
+  const input = fixture({ uiQualityRequired: false, includeUiRun: false });
+  input.sourceRun.head_sha = head;
+  input.pullRequest.head.sha = head;
+  input.workflowRuns[0].head_sha = head;
+  input.browserPerformanceRequired = true;
+  input.workflowRuns.push({
+    id: 103, name: "Browser Performance Baseline", event: "pull_request",
+    head_sha: head, run_number: 12, run_attempt: 1, status: "completed", conclusion: "success"
+  });
+  assert.equal(selectPostCiAudit(input).shouldRun, true);
+  input.workflowRuns[1].conclusion = "failure";
+  assert.equal(selectPostCiAudit(input).shouldRun, false);
+});

@@ -1,0 +1,26 @@
+name: Branch lifecycle audit
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */6 * * *'
+  create:
+  delete:
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+concurrency:
+  group: branch-lifecycle-${{ github.repository }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'repo' }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    uses: ./.github/workflows/branch-lifecycle-core.yml
+    with:
+      caller_event_name: ${{ github.event_name }}
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      actions: read
