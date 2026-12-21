@@ -73,7 +73,7 @@ function parseGeneratedOutputRequest(body, trustedTasks) {
   const allowedKeys = new Set(["targetBranch", "expectedHeadSha", "profile", "sourcePaths"]);
   for (const key of Object.keys(request)) if (!allowedKeys.has(key)) fail("Unsupported generated-output request field: " + key);
   if (typeof request.targetBranch !== "string" || !TARGET_BRANCH_PATTERN.test(request.targetBranch)) {
-    fail("targetBranch must use the feat/*, fix/*, or migration/* branch convention.");
+    fail("targetBranch must use the feat/*, fix/*, migration/*, or test/* branch convention.");
   }
   if (typeof request.expectedHeadSha !== "string" || !SHA1_PATTERN.test(request.expectedHeadSha)) {
     fail("expectedHeadSha must be a full 40-character commit SHA.");
