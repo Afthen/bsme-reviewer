@@ -144,6 +144,16 @@ Use fast focused checks during iteration, then the authoritative exact-head chec
 - Keep CI failure-oriented and rate-aware. Avoid duplicate repository-wide snapshots, repeated post-CI audits, unbounded API pagination, noisy logs, and checks that block unrelated work.
 - Never introduce arbitrary shell execution through workspace requests, secrets or write credentials into general-purpose runners, or deployment authority into task executors.
 
+## Work-centric engineering and concise reporting
+
+- Organize work around BSME's intended learner and engineering outcomes, not agent identity or governance infrastructure. Learner usefulness, engineering correctness, privacy, offline reliability, accessibility, and understandable workflows take precedence over agent convenience.
+- Optimize for the best correct long-term system and forward scalability, not minimal diffs, preservation of sunk costs, or familiarity with existing code. Rework, replace, or discard implementation, tests, abstractions, plans, and tooling when a materially better complete design exists.
+- Backward compatibility is not a default constraint. Preserve engineering meaning, learner data, privacy, security, and externally meaningful behavior; migrate or explicitly cut over stored data and contracts when required.
+- When the next step is clear and authorized, implement it. Do not repeat settled plans, create circular issue discussions, or substitute issue updates for code, tests, tooling, or other required artifacts.
+- Prefer deterministic, reproducible quality checks wherever the property can be measured. Do not rely on AI review or subjective checklists when a reliable validator, regression, benchmark, or workflow can enforce the requirement. Keep fast focused checks for iteration and full exact-head checks for integration.
+- Resolve ordinary engineering choices autonomously within the active authorization. Ask the owner only for genuine product trade-offs, material risk, ambiguity, or approval gates.
+- Keep routine owner-facing chat receipts concise. Report meaningful issue-state transitions as **opened**, **closed**, or **blocked**; do not send standalone "updated" notices for routine edits. Put durable decisions, failure evidence, and checkpoints in the owning GitHub issue or PR.
+
 ## Recursive completion and checkpoints
 
 - Pursue the authorized outcome, not merely the initial checklist. After each meaningful increment, inspect the resulting runtime path, tests, workflows, artifacts, documentation, issue graph, and delivery state for newly exposed in-scope work.

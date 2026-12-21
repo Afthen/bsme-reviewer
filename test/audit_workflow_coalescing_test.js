@@ -43,7 +43,7 @@ function fixture({ uiQualityRequired = true, includeUiRun = true } = {}) {
 
 test("UI-quality matcher mirrors the workflow's path-scoped contract", () => {
   for (const filename of UI_QUALITY_EXACT_PATHS) {
-    assert.ok(uiWorkflow.includes("- '" + filename + "'"), "workflow path missing: " + filename);
+    assert.ok(uiWorkflow.includes('- "' + filename + '"') || uiWorkflow.includes("- '" + filename + "'"), "workflow path missing: " + filename);
   }
   for (const prefix of UI_QUALITY_DIRECTORY_PREFIXES) {
     if (prefix === "docs/spatial-") assert.ok(uiWorkflow.includes('"docs/spatial-*.md"'));
@@ -131,6 +131,7 @@ test("browser-performance is required for runtime-affecting paths and must pass 
   const input = fixture({ uiQualityRequired: false, includeUiRun: false });
   input.sourceRun.head_sha = head;
   input.pullRequest.head.sha = head;
+  input.workflowRuns[0].head_sha = head;
   input.browserPerformanceRequired = true;
   input.workflowRuns.push({
     id: 103, name: "Browser Performance Baseline", event: "pull_request",

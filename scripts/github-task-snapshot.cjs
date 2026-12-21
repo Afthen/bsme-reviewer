@@ -1083,6 +1083,7 @@ module.exports = {
   buildEventCommitsQuery,
   parseTaskMetadata,
   trackedPullRequestNumbers,
+  eventTrackedPullRequestNumbers,
   captureRepositorySnapshot,
   buildTaskGraphSnapshot,
   buildBranchLifecycleSnapshot,
