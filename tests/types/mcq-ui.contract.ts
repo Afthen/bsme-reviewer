@@ -27,7 +27,7 @@ const setupContext: McqSetupContext = {
   getSetCount: () => 5,
   setStudyBatchSize: () => {},
   setSetCount: () => {},
-  getTimerSeconds: () => 0,
+  getTimerSeconds: mode => mode === "exam" ? 300 : 0,
   setTimerSeconds: () => {},
   onModeChange: () => {},
   onStart: () => {}
