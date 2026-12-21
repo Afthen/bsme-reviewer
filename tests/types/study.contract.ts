@@ -9,6 +9,15 @@ import {
   type BuildStudyActivityRecipeOptions
 } from "../../src/core/study_activity_recipe.js";
 import {
+  createStudyPlan,
+  materializeStudyQueue,
+  createStudySessionState,
+  validateStudyPlan,
+  validateStudySessionState,
+  type StudyPlan,
+  type StudySessionState
+} from "../../src/core/study_session.js";
+import {
   createStudyCommandDispatcher,
   type StudyCommandHandlers
 } from "../../src/core/study_commands.js";
@@ -30,3 +39,14 @@ const recognized: boolean = dispatcher.supports("start");
 const validType: boolean = isStudyActivityType(STUDY_ACTIVITY_TYPES[0]);
 
 void [recipeEntry, recipe, recognized, validType];
+
+const plan: StudyPlan = createStudyPlan({
+  sessionId: "study-type-contract",
+  topicIds: ["hvac-air-properties"],
+  recipe: [{ type: "problem", topicId: "hvac-air-properties" }]
+});
+const queue = materializeStudyQueue(plan);
+const state: StudySessionState = createStudySessionState(plan, queue);
+const validPlan: boolean = validateStudyPlan(plan);
+const validState: boolean = validateStudySessionState(state);
+void [validPlan, validState];
