@@ -24,7 +24,6 @@ import { getSolverRelations, validateEquationDerivations } from "./equation.js";
 import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "./physical_constraints.js";
 import { CONSTANTS_DB } from "./constants_registry.js";
 
-import type { VariableDatabase as AlgebraVariableDatabase } from "../cas/algebra.js";
 import type { EquationEntityLike } from "./equation.js";
 import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
 
@@ -106,17 +105,17 @@ function cleanGridCandidates(value: number, meta: VariableMetadata = {}, display
   const magnitude = 10 ** Math.floor(Math.log10(Math.abs(value)));
   const step = magnitude / 20;
   const center = Math.round(value / step);
-  const typicalBounds = Array.isArray(meta.typical) && meta.unit && meta.dimension
-    ? meta.typical.map(bound => convertUnitValue(bound, meta.unit, displayUnit, meta.dimension))
+  const typicalBounds = Array.isArray(meta.typical) && meta.unit && displayUnit && meta.dimension
+    ? meta.typical.map(bound => convertUnitValue(bound, meta.unit as string, displayUnit, meta.dimension as string))
       .sort((a, b) => a - b)
     : null;
-  const candidates: RelationRecord[] = [];
+  const candidates: number[] = [];
   for (let offset = -8; offset <= 8; offset++) {
     const candidate = Number(((center + offset) * step).toPrecision(3));
     if (!Number.isFinite(candidate) || candidate === 0 ||
         Math.sign(candidate) !== Math.sign(value)) continue;
     if (typicalBounds && (candidate < typicalBounds[0] || candidate > typicalBounds[1])) continue;
-    if (meta.domain && inspectPhysicalDomain(candidate, meta, displayUnit)) continue;
+    if (meta.domain && inspectPhysicalDomain(candidate, meta as Parameters<typeof inspectPhysicalDomain>[1], displayUnit)) continue;
     candidates.push(candidate);
   }
   return [...new Set(candidates)].sort((a, b) =>
@@ -147,24 +146,25 @@ function givensConstraintsHold(state: MutableSystem, varsDb: VariableDatabase, t
     // cross-variable invariants against a recomputed state, not stale outputs
     // left over from before the candidate was snapped.
     let constraintState = state;
-    let steps = [];
+    let steps: MutableStep[] = [];
     if (path) {
-      steps = solveDAG(path.givens, state, relations, varsDb, () => 0);
+      steps = solveDAG(path.givens, state, relations as EquationEntityLike[], varsDb, () => 0) as MutableStep[];
       if (steps.length) {
-        const recomputed = recomputeSolutionState(state, path, steps, relations, varsDb, () => 0);
+        const recomputed = recomputeSolutionState(state, path, steps as unknown as ProblemStep[], relations, varsDb, () => 0);
         if (!recomputed.ok) return false;
         constraintState = recomputed.S_truth;
       }
     }
 
-    const topicConstraints = (topic?.constraints || [])
-      .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState));
-    if (topicConstraints.length) {
+    const topicConstraints = topic && Array.isArray(topic.constraints)
+      ? (topic.constraints as DynamicRecord[]).filter((constraint: DynamicRecord) => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState))
+      : [];
+    if (topic && topicConstraints.length) {
       validateRelationConstraints(constraintState, { id: topic.id || "topic", name: topic.title || topic.id, constraints: topicConstraints }, varsDb);
     }
     for (const relation of relations || []) {
-      const applicable = (relation?.constraints || [])
-        .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState));
+      const applicable = (Array.isArray(relation?.constraints) ? relation.constraints as DynamicRecord[] : [])
+        .filter((constraint: DynamicRecord) => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState));
       if (applicable.length) {
         validateRelationConstraints(constraintState, { ...relation, constraints: applicable }, varsDb);
       }
@@ -202,7 +202,8 @@ export function snapProblemGivens(system: MutableSystem, givens: string[] = [], 
   const givenKeys = new Set(Array.isArray(givens) ? givens : []);
   const pending = [];
   for (const key of Array.isArray(givens) ? givens : []) {
-    const meta = varsDb[key] || CONSTANTS_DB[key] || {};
+    const constants = CONSTANTS_DB as unknown as VariableDatabase;
+  const meta = varsDb[key] || constants[key] || {};
     const value = system[key];
     if (!Number.isFinite(value) || meta.snap === false || meta.isInteger || meta.domain?.integer || meta.isConstant) continue;
     const displayUnit = system._u?.[key] || meta.unit;
@@ -282,7 +283,8 @@ export function determineGraphDistance(mastery: number, maxDepth: number = Infin
  * problem and marks them in the system's sampled-parameter set.
  */
 export function isGoalEligibleParameter(key: string, varsDb: VariableDatabase = {}, system: MutableSystem = {} as MutableSystem): boolean {
-  const meta = varsDb[key] || CONSTANTS_DB[key] || {};
+  const constants = CONSTANTS_DB as unknown as VariableDatabase;
+  const meta = varsDb[key] || constants[key] || {};
   if (meta.goalEligibility === "never") return false;
   if (meta.goalEligibility === "sampled-only") {
     return system._sampledParameters instanceof Set &&
@@ -357,7 +359,7 @@ export function generateAutonomousProblem(
     determineGraphDistance(meanMastery, sourceRelations.length),
     requestedMinimumSteps - 1
   );
-  const bestCandidates = [];
+  const bestCandidates: GraphPath[] = [];
 
   for (const { node: targetNode, mastery } of orderedNodes) {
     const candidateGoals = [...targetNode.nodes].sort(() => Math.random() - 0.5);
@@ -398,7 +400,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
   const usedRelIds = new Set([targetNode.id]);
 
   for (let h = 0; h < desiredHops; h++) {
-    const expansions = [];
+    const expansions: Array<{ candidateSet: string[]; required: MutableStep[]; chainLen: number; isLHS: number; relId: string }> = [];
     const currentProduced = new Set(currentRequired.map(s => s.targetVar));
 
     for (const g of bestGivens) {
@@ -416,7 +418,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
         const candidateSet = Array.from(new Set([...bestGivens.filter(x => x !== g), ...newInputs]));
 
         if (candidateSet.length <= fib(8) && canSolveTarget(candidateSet, goalVar, relations, S, varsDb)) {
-          const testSteps = solveDAG(candidateSet, S, relations, varsDb, () => 0);
+          const testSteps = solveDAG(candidateSet, S, relations as EquationEntityLike[], varsDb, () => 0) as MutableStep[];
           const testRequired = pruneSolutionPath(testSteps, goalVar);
 
           if (testRequired.length > currentRequired.length) {
@@ -441,7 +443,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
     if (chosen.relId) usedRelIds.add(chosen.relId);
   }
 
-  const steps = solveDAG(bestGivens, S, relations, varsDb, () => 0);
+  const steps = solveDAG(bestGivens, S, relations as EquationEntityLike[], varsDb, () => 0) as MutableStep[];
   const required = pruneSolutionPath(steps, goalVar);
   if (!required.some(s => s.eqId === targetNode.id)) return null;
 
@@ -469,7 +471,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
     }
   }
 
-  const finalSteps = solveDAG(minimalGivens, S, relations, varsDb, () => 0);
+  const finalSteps = solveDAG(minimalGivens, S, relations as EquationEntityLike[], varsDb, () => 0) as MutableStep[];
   const finalRequired = pruneSolutionPath(finalSteps, goalVar);
   const finalUsedVars = new Set(finalRequired.flatMap(s => s.nodes || [s.targetVar]));
   minimalGivens.forEach(g => finalUsedVars.add(g));
@@ -521,10 +523,11 @@ function valueFailsDisplayTest(val: number, meta: VariableMetadata | undefined =
 }
 
 function collectFailingVars(state: RecomputedState, varsDb: VariableDatabase, givens: string[], includeFaded = false): FailingVariable[] {
-  const failing = [];
-  const seen = new Set();
+  const failing: FailingVariable[] = [];
+  const seen = new Set<string>();
   for (const g of givens) {
-    const meta = varsDb[g] || CONSTANTS_DB[g] || {};
+    const constants = CONSTANTS_DB as unknown as VariableDatabase;
+  const meta = varsDb[g] || constants[g] || {};
     if (valueFailsDisplayTest(state.S_display[g], meta)) {
       failing.push({ key: g, val: state.S_display[g], isGiven: true, meta });
       seen.add(g);
@@ -606,7 +609,8 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
   path.givens.forEach(g => {
     const val = S_truth[g];
     if (typeof val !== "number") return;
-    const meta = varsDb[g] || CONSTANTS_DB[g] || {};
+    const constants = CONSTANTS_DB as unknown as VariableDatabase;
+  const meta = varsDb[g] || constants[g] || {};
     if (meta.isConstant) return;
     S_display[g] = meta.isInteger ? Math.round(val) : parseFloat(val.toPrecision(6));
   });
@@ -728,7 +732,8 @@ function liftTargetAboveFloor(currVal: number, meta: VariableMetadata = {}): num
 }
 
 function backsolveVariableToGiven(S_work: MutableSystem, targetKey: string, targetVal: number, path: GraphPath, allSteps: readonly ProblemStep[], varsDb: VariableDatabase, activeChain: Set<string>): MutableSystem | null {
-  const meta = varsDb[targetKey] || CONSTANTS_DB[targetKey] || {};
+  const constants = CONSTANTS_DB as unknown as VariableDatabase;
+  const meta = varsDb[targetKey] || constants[targetKey] || {};
   // Backsolving must not turn a discrete count into a fractional value.
   if (meta.isConstant || meta.isInteger || meta.domain?.integer) return null;
   if (!Number.isFinite(targetVal)) return null;
@@ -971,7 +976,8 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
   }
 
   const statementGivens = path.givens.filter(g => {
-    const meta = varsDb[g] || CONSTANTS_DB[g] || {};
+    const constants = CONSTANTS_DB as unknown as VariableDatabase;
+  const meta = varsDb[g] || constants[g] || {};
     if (meta.isConstant && fadingMastery({ id: `const_${g}` }) >= FADING_THRESHOLD) return false;
     return true;
   });
