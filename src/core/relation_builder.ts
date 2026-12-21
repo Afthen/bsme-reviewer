@@ -66,6 +66,7 @@ export interface CompiledVariant {
   readonly canonicalTex: string;
   readonly baseFormula: string;
   readonly nodes: readonly string[];
+  readonly classification?: string;
   readonly requiredUnits?: UnitMap;
   readonly unitContract?: { readonly strict: true; readonly units: UnitMap };
   readonly derivation?: DerivationDefinition;
