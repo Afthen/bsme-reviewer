@@ -41,7 +41,7 @@ type VariableMetadata = DynamicRecord & {
 type VariableDatabase = AlgebraVariableDatabase;
 type RelationRecord = EquationEntityLike & DynamicRecord;
 type MutableSystem = DynamicRecord;
-type MutableStep = DynamicRecord;
+type MutableStep = DynamicRecord & { targetVar: string; stepIdx?: number; eqId?: string; id?: string; expectedVal?: number; nodes?: readonly string[]; }
 type MasteryResolver = (entry: unknown) => number | { score?: number };
 type TopicRecord = ProblemTopic & DynamicRecord;
 
@@ -88,7 +88,7 @@ interface RecomputeFailure {
 }
 
 interface SelectedPathStep {
-  stepIndex: number;
+  stepIndex: number | undefined;
   relationId: string | undefined;
   target: string | undefined;
   nodes: readonly string[];
@@ -551,7 +551,7 @@ function cloneSystemState(S: MutableSystem): MutableSystem {
   };
 }
 
-function cloneSteps(steps: readonly MutableStep[]): MutableStep[] {
+function cloneSteps(steps: readonly ProblemStep[]): MutableStep[] {
   return steps.map(s => ({
     ...s,
     nodes: s.nodes ? [...s.nodes] : [],
@@ -564,7 +564,7 @@ function cloneSteps(steps: readonly MutableStep[]): MutableStep[] {
   }));
 }
 
-function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStepsTemplate: readonly MutableStep[], relations: RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver): RecomputedState | RecomputeFailure {
+function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStepsTemplate: readonly ProblemStep[], relations: RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver): RecomputedState | RecomputeFailure {
   const S_truth = cloneSystemState(S_input);
   const allSteps = cloneSteps(allStepsTemplate);
   S_truth._u ||= {};
@@ -727,7 +727,7 @@ function liftTargetAboveFloor(currVal: number, meta: VariableMetadata = {}): num
   return lifted;
 }
 
-function backsolveVariableToGiven(S_work: MutableSystem, targetKey: string, targetVal: number, path: GraphPath, allSteps: MutableStep[], varsDb: VariableDatabase, activeChain: Set<string>): MutableSystem | null {
+function backsolveVariableToGiven(S_work: MutableSystem, targetKey: string, targetVal: number, path: GraphPath, allSteps: readonly ProblemStep[], varsDb: VariableDatabase, activeChain: Set<string>): MutableSystem | null {
   const meta = varsDb[targetKey] || CONSTANTS_DB[targetKey] || {};
   // Backsolving must not turn a discrete count into a fractional value.
   if (meta.isConstant || meta.isInteger || meta.domain?.integer) return null;
