@@ -19,6 +19,12 @@
     "src/ui/mcq_timer.ts",
     "tests/types/mcq-ui.contract.ts",
     "src/ui/unit_conversion_view.ts",
-    "tests/types/unit-conversion-view.contract.ts"
+    "tests/types/unit-conversion-view.contract.ts",
+    "src/ui/xmb_model.ts",
+    "src/ui/unit_dial_model.ts",
+    "src/ui/unit_dial_view.ts",
+    "src/ui/unit_card_view.ts",
+    "src/ui/unit_click_view.ts",
+    "tests/types/unit-dial.contract.ts"
   ]
 }

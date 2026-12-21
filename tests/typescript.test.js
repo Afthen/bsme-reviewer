@@ -596,7 +596,7 @@ test("generated graph problem-generator JavaScript matches its strict TypeScript
 
 test("strict problem-generator source contains no explicit any or TypeScript escape hatch", () => {
   const source = readFileSync(path.join(root, "src/core/problem_gen.ts"), "utf8");
-  assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
+  assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\bas\s+any\\b|<any>/);
   assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
 });
 
@@ -604,7 +604,7 @@ test("strict problem-generator source contains no explicit any or TypeScript esc
 for (const moduleName of ["study_types", "study_activity_recipe", "study_commands", "study_session", "study_preferences"]) {
   test(`strict ${moduleName} source contains no explicit any or TypeScript escape hatch`, () => {
     const source = readFileSync(path.join(root, `src/core/${moduleName}.ts`), "utf8");
-    assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
+    assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\bas\s+any\\b|<any>/);
     assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
   });
 }
@@ -612,7 +612,7 @@ for (const moduleName of ["study_types", "study_activity_recipe", "study_command
 for (const moduleName of ["study_activity_selector", "study_launcher_view", "study_topic_tags"]) {
   test(`strict ${moduleName} source contains no explicit any or TypeScript escape hatch`, () => {
     const source = readFileSync(path.join(root, `src/ui/${moduleName}.ts`), "utf8");
-    assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
+    assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\bas\s+any\\b|<any>/);
     assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
   });
 }
@@ -718,5 +718,31 @@ for (const moduleName of ["unit_conversion_view"]) {
     const source = readFileSync(path.join(root, "src/ui/" + moduleName + ".ts"), "utf8");
     assert.doesNotMatch(source, /:\s*any\b|Record<[^>]+,\s*any>|\bas\s+any\b|<any>/);
     assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+  });
+}
+
+const unitDialGeneratedPairs = [
+  { label: "core unit_forms", source: "src/core/unit_forms.ts", output: "src/core/unit_forms.js" },
+  { label: "UI xmb_model", source: "src/ui/xmb_model.ts", output: "src/ui/xmb_model.js" },
+  { label: "UI unit_dial_model", source: "src/ui/unit_dial_model.ts", output: "src/ui/unit_dial_model.js" },
+  { label: "UI unit_dial_view", source: "src/ui/unit_dial_view.ts", output: "src/ui/unit_dial_view.js" },
+  { label: "UI unit_card_view", source: "src/ui/unit_card_view.ts", output: "src/ui/unit_card_view.js" },
+  { label: "UI unit_click_view", source: "src/ui/unit_click_view.ts", output: "src/ui/unit_click_view.js" }
+];
+
+for (const item of unitDialGeneratedPairs) {
+  test("generated " + item.label + " JavaScript matches its strict TypeScript source", () => {
+    const source = readFileSync(path.join(root, item.source), "utf8");
+    const expected = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+    }).outputText.trim();
+    const actual = readFileSync(path.join(root, item.output), "utf8").trim();
+    assert.equal(actual, expected, "Generated " + item.label + " runtime must match TypeScript source.");
+  });
+  test("strict " + item.label + " source contains no explicit any or TypeScript escape hatch", () => {
+    const source = readFileSync(path.join(root, item.source), "utf8");
+    assert.doesNotMatch(source, /:\s*any\b|Record<[^>]+,\s*any>|\bas\s+any\b|<any>/);
+    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+    assert.doesNotMatch(source, /\bas\s+(?:any|unknown|HTMLElement|MathRendererWindow|Readonly<Record)/);
   });
 }
