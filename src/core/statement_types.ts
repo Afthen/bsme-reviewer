@@ -171,7 +171,7 @@ export interface StatementCompositionNodeBase extends Record<string, unknown> {
   readonly collectionFactId?: string;
   readonly orderSource?: string;
   readonly children?: StatementCompositionNode[];
-  readonly rows?: StatementGroupNode[];
+  readonly rows?: StatementCompositionNode[];
 }
 
 export interface StatementFactNode extends StatementCompositionNodeBase {
