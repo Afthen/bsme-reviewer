@@ -9,12 +9,8 @@ export const STUDY_SESSION_VERSION = 1;
 export const STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT = 3;
 export const STUDY_SESSION_STORAGE_KEY = "bsme.studySession.v1";
 
-export const STUDY_ACTIVITY_TYPES = Object.freeze([
-  "problem",
-  "mcq",
-  "equation-selection",
-  "unit-conversion"
-]);
+import { STUDY_ACTIVITY_TYPES } from "./study_types.js";
+export { STUDY_ACTIVITY_TYPES };
 
 export const STUDY_RECIPES = Object.freeze({
   "balanced-mix": Object.freeze([
