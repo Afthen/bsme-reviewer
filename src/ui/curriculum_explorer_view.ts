@@ -1,0 +1,375 @@
+export type CoverageStatus = "direct" | "related" | "not-in-prc-tos";
+export type CurriculumFilter = "all" | "mesl" | "mele-direct" | "mele-related" | "content-available" | "content-planned";
+
+export interface CurriculumCatalog {
+  curriculum: {
+    courses: Array<{ id: string; title: string; groupId: string; sourceStatus: string; units: number; prerequisiteIds: string[] }>;
+    groups: Array<{ id: string; title: string; programSection: string }>;
+    foundationalSupplement: Array<{ id: string; title: string }>;
+    integrativeScopes: Array<{ id: string; title: string; notes: string; foundationIds: string[]; courseIds: string[]; professionalPracticeTopicIds: string[] }>;
+    electiveOptions: Array<{ id: string; title: string; options: string[] }>;
+    programChoices: string[];
+    creditUnitSummary: { totalMinimumUnits: number; technicalUnits: number; nontechnicalUnits: number; groupUnits: Array<{ groupId: string; units: number }> };
+  };
+  curriculumToLicensure: Array<{ courseId: string; status: CoverageStatus; prcGroupIds: string[]; competencyIds: string[]; notes: string }>;
+  contentCrosswalk: {
+    generatedProblemTopics: Array<{ contentId: string; title: string; primaryCourseId: string; classification: string; prcGroupIds: string[] }>;
+    multipleChoiceBanks: Array<{ contentId: string; title: string; primaryCourseId: string; classification: string; prcGroupIds: string[] }>;
+  };
+  licensure: {
+    examinationGroups: Array<{ id: string; title: string; weightPercent: number; competencies: Array<{ id: string; title: string; weightPercentWithinGroup?: number }> }>;
+    professionalPracticeTopics: Array<{ id: string; title: string }>;
+  };
+}
+
+export interface CourseModel {
+  id: string;
+  title: string;
+  groupId: string;
+  groupTitle: string;
+  units: number;
+  prerequisiteIds: string[];
+  prerequisiteTitles: string[];
+  topicItems: CurriculumCatalog["contentCrosswalk"]["generatedProblemTopics"];
+  mcqItems: CurriculumCatalog["contentCrosswalk"]["multipleChoiceBanks"];
+  prcStatus: CoverageStatus;
+  prcGroupTitles: string[];
+  prcNotes: string;
+  mesl: boolean;
+  hasContent: boolean;
+  searchText: string;
+  sourceStatus: string;
+}
+
+export interface ExplorerModel {
+  totalUnits: number;
+  technicalUnits: number;
+  nontechnicalUnits: number;
+  sampleCourseCount: number;
+  generatedProblemTopicCount: number;
+  mcqBankCount: number;
+  externalSupplementalBankCount: number;
+  foundationCount: number;
+  directPrcCourseCount: number;
+  relatedPrcCourseCount: number;
+  courses: CourseModel[];
+  groups: Array<{ id: string; title: string; units: number; courses: CourseModel[] }>;
+  foundations: Array<{ id: string; title: string }>;
+  meslScope: CurriculumCatalog["curriculum"]["integrativeScopes"][number] | null;
+  meslFoundations: Array<{ id: string; title: string }>;
+  meslCourses: CourseModel[];
+  meslPracticeTopics: Array<{ id: string; title: string }>;
+  prcGroups: Array<{
+    id: string; title: string; weightPercent: number;
+    competencies: Array<{ id: string; title: string; weightPercentWithinGroup?: number }>;
+    directCourseCount: number; relatedCourseCount: number; topicCount: number; mcqBankCount: number;
+  }>;
+  electiveOptions: Array<{ id: string; title: string; options: string[] }>;
+  programChoices: string[];
+}
+
+const REPOSITORY_BANK = "repository-mcq-bank";
+const EXTERNAL_BANK = "external-supplemental-bank";
+const CHED_SAMPLE_PREFIX = "ched-sample-";
+
+export function buildCurriculumExplorerModel(catalog: CurriculumCatalog): ExplorerModel {
+  const groupMap = new Map(catalog.curriculum.groups.map(group => [group.id, group]));
+  const unitMap = new Map(catalog.curriculum.creditUnitSummary.groupUnits.map(group => [group.groupId, group.units]));
+  const prcMap = new Map(catalog.licensure.examinationGroups.map(group => [group.id, group]));
+  const mappingMap = new Map(catalog.curriculumToLicensure.map(mapping => [mapping.courseId, mapping]));
+  const mesl = catalog.curriculum.integrativeScopes.find(scope => scope.id === "mesl-bsme-integrative") ?? null;
+  const meslIds = new Set(mesl?.courseIds ?? []);
+  const titles = new Map(catalog.curriculum.courses.map(course => [course.id, course.title]));
+  const topicsByCourse = new Map<string, typeof catalog.contentCrosswalk.generatedProblemTopics>();
+  const banksByCourse = new Map<string, typeof catalog.contentCrosswalk.multipleChoiceBanks>();
+  for (const item of catalog.contentCrosswalk.generatedProblemTopics) {
+    const list = topicsByCourse.get(item.primaryCourseId) ?? [];
+    list.push(item);
+    topicsByCourse.set(item.primaryCourseId, list);
+  }
+  const banks = catalog.contentCrosswalk.multipleChoiceBanks.filter(item => item.classification === REPOSITORY_BANK);
+  const external = catalog.contentCrosswalk.multipleChoiceBanks.filter(item => item.classification === EXTERNAL_BANK);
+  for (const item of banks) {
+    const list = banksByCourse.get(item.primaryCourseId) ?? [];
+    list.push(item);
+    banksByCourse.set(item.primaryCourseId, list);
+  }
+  const courses: CourseModel[] = catalog.curriculum.courses
+    .filter(course => groupMap.get(course.groupId)?.programSection !== "supplemental")
+    .map(course => {
+      const group = groupMap.get(course.groupId);
+      const mapping = mappingMap.get(course.id);
+      const topicItems = topicsByCourse.get(course.id) ?? [];
+      const mcqItems = banksByCourse.get(course.id) ?? [];
+      const prcGroupTitles = (mapping?.prcGroupIds ?? []).map(id => prcMap.get(id)?.title).filter((value): value is string => value !== undefined);
+      const groupTitle = group?.title ?? course.groupId;
+      const prcNotes = mapping?.notes ?? "No course-level PRC mapping is recorded.";
+      const hasContent = topicItems.length + mcqItems.length > 0;
+      const searchText = [course.title, groupTitle, ...topicItems.map(item => item.title), ...mcqItems.map(item => item.title), ...prcGroupTitles, prcNotes].join(" ").toLowerCase();
+      return {
+        ...course,
+        groupTitle,
+        topicItems,
+        mcqItems,
+        prcStatus: mapping?.status ?? "not-in-prc-tos",
+        prcGroupTitles,
+        prcNotes,
+        mesl: meslIds.has(course.id),
+        hasContent,
+        searchText,
+        prerequisiteTitles: course.prerequisiteIds.map(id => titles.get(id) ?? id)
+      };
+    });
+  const coursesById = new Map(courses.map(course => [course.id, course]));
+  const groups = catalog.curriculum.groups.filter(group => group.programSection !== "supplemental").map(group => ({
+    id: group.id,
+    title: group.title,
+    units: unitMap.get(group.id) ?? 0,
+    courses: courses.filter(course => course.groupId === group.id)
+  }));
+  const prcGroups = catalog.licensure.examinationGroups.map(group => {
+    const mappings = catalog.curriculumToLicensure.filter(mapping => mapping.prcGroupIds.includes(group.id));
+    return {
+      ...group,
+      directCourseCount: mappings.filter(mapping => mapping.status === "direct").length,
+      relatedCourseCount: mappings.filter(mapping => mapping.status === "related").length,
+      topicCount: catalog.contentCrosswalk.generatedProblemTopics.filter(item => item.prcGroupIds.includes(group.id)).length,
+      mcqBankCount: banks.filter(item => item.prcGroupIds.includes(group.id)).length
+    };
+  });
+  const meslFoundations = mesl ? mesl.foundationIds.map(id => catalog.curriculum.foundationalSupplement.find(item => item.id === id)).filter((item): item is { id: string; title: string } => item !== undefined) : [];
+  const meslCourses = mesl ? mesl.courseIds.map(id => coursesById.get(id)).filter((item): item is CourseModel => item !== undefined) : [];
+  const meslPracticeTopics = mesl ? mesl.professionalPracticeTopicIds.map(id => catalog.licensure.professionalPracticeTopics.find(item => item.id === id)).filter((item): item is { id: string; title: string } => item !== undefined) : [];
+  const officialMappings = catalog.curriculumToLicensure.filter(mapping => coursesById.has(mapping.courseId));
+  return {
+    totalUnits: catalog.curriculum.creditUnitSummary.totalMinimumUnits,
+    technicalUnits: catalog.curriculum.creditUnitSummary.technicalUnits,
+    nontechnicalUnits: catalog.curriculum.creditUnitSummary.nontechnicalUnits,
+    sampleCourseCount: courses.filter(course => course.sourceStatus.startsWith(CHED_SAMPLE_PREFIX)).length,
+    generatedProblemTopicCount: catalog.contentCrosswalk.generatedProblemTopics.length,
+    mcqBankCount: banks.length,
+    externalSupplementalBankCount: external.length,
+    foundationCount: catalog.curriculum.foundationalSupplement.length,
+    directPrcCourseCount: officialMappings.filter(mapping => mapping.status === "direct").length,
+    relatedPrcCourseCount: officialMappings.filter(mapping => mapping.status === "related").length,
+    courses,
+    groups,
+    foundations: catalog.curriculum.foundationalSupplement,
+    meslScope: mesl,
+    meslFoundations,
+    meslCourses,
+    meslPracticeTopics,
+    prcGroups,
+    electiveOptions: catalog.curriculum.electiveOptions,
+    programChoices: catalog.curriculum.programChoices
+  };
+}
+
+export function filterCurriculumCourses(courses: CourseModel[], filter: CurriculumFilter, query: string): CourseModel[] {
+  const term = query.trim().toLowerCase();
+  return courses.filter(course => {
+    if (term && !course.searchText.includes(term)) return false;
+    if (filter === "mesl") return course.mesl;
+    if (filter === "mele-direct") return course.prcStatus === "direct";
+    if (filter === "mele-related") return course.prcStatus === "related";
+    if (filter === "content-available") return course.hasContent;
+    if (filter === "content-planned") return !course.hasContent;
+    return true;
+  });
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function list(container: HTMLElement, items: string[], empty = "No entries."): void {
+  if (!items.length) {
+    container.append(el("p", "curriculum-empty-note", empty));
+    return;
+  }
+  const ul = el("ul", "curriculum-detail-list");
+  for (const item of items) ul.append(el("li", "", item));
+  container.append(ul);
+}
+
+function metric(id: string, label: string, value: string, detail: string): HTMLElement {
+  const card = el("article", "curriculum-metric-card");
+  card.dataset.metric = id;
+  card.append(el("p", "curriculum-metric-label", label), el("p", "curriculum-metric-value", value), el("p", "curriculum-metric-detail", detail));
+  return card;
+}
+
+function courseRow(course: CourseModel): HTMLDetailsElement {
+  const details = el("details", "curriculum-course-row");
+  details.dataset.courseId = course.id;
+  details.dataset.prcStatus = course.prcStatus;
+  const summary = el("summary", "curriculum-course-summary");
+  summary.append(el("span", "curriculum-course-title", course.title), el("span", "curriculum-course-units", course.units + " units"));
+  const tags = el("span", "curriculum-course-tags");
+  tags.append(el("span", course.hasContent ? "curriculum-tag curriculum-tag-available" : "curriculum-tag curriculum-tag-planned", course.hasContent ? (course.topicItems.length + course.mcqItems.length) + " content sets" : "No mapped content yet"));
+  const prcLabel = course.prcStatus === "direct" ? "MELE direct" : course.prcStatus === "related" ? "MELE supporting" : "Not in PRC TOS";
+  tags.append(el("span", course.prcStatus === "direct" ? "curriculum-tag curriculum-tag-direct" : "curriculum-tag", prcLabel));
+  if (course.mesl) tags.append(el("span", "curriculum-tag curriculum-tag-mesl", "MESL"));
+  summary.append(tags);
+  const body = el("div", "curriculum-course-details");
+  body.append(el("p", "curriculum-course-content-count", course.topicItems.length + " generated-problem topics · " + course.mcqItems.length + " BSME MCQ banks"));
+  if (course.topicItems.length) {
+    body.append(el("h4", "curriculum-detail-heading", "Generated problems"));
+    list(body, course.topicItems.map(item => item.title));
+  }
+  if (course.mcqItems.length) {
+    body.append(el("h4", "curriculum-detail-heading", "Multiple-choice banks"));
+    list(body, course.mcqItems.map(item => item.title));
+  }
+  body.append(el("p", "curriculum-course-prc-note", (course.prcGroupTitles.length ? course.prcGroupTitles.join(" · ") + ". " : "") + course.prcNotes));
+  if (course.prerequisiteTitles.length) body.append(el("p", "curriculum-course-prerequisites", "Recommended learning prerequisites: " + course.prerequisiteTitles.join(", ") + "."));
+  details.append(summary, body);
+  return details;
+}
+
+export interface CurriculumExplorerOptions { onOpenTopics?: () => void; }
+
+export function renderCurriculumExplorerView(root: HTMLElement, catalog: CurriculumCatalog, options: CurriculumExplorerOptions = {}): ExplorerModel {
+  const model = buildCurriculumExplorerModel(catalog);
+  root.replaceChildren();
+  root.classList.add("curriculum-explorer-panel");
+  const page = el("div", "curriculum-explorer");
+  const header = el("header", "curriculum-explorer-header");
+  const heading = el("div", "curriculum-explorer-heading");
+  heading.append(el("p", "curriculum-eyebrow", "BSME · PHILIPPINES"), el("h1", "curriculum-page-title", "Curriculum"), el("p", "curriculum-page-description", "CHED curriculum structure, MELE coverage, and the practice content currently available in BSME Reviewer."));
+  header.append(heading);
+  if (options.onOpenTopics) {
+    const button = el("button", "btn btn-primary curriculum-open-topics", "Select topics");
+    button.type = "button";
+    button.addEventListener("click", options.onOpenTopics);
+    header.append(button);
+  }
+  page.append(header);
+
+  const metrics = el("section", "curriculum-metrics");
+  metrics.setAttribute("aria-label", "Curriculum summary");
+  metrics.append(
+    metric("units", "CHED sample curriculum", String(model.totalUnits), model.technicalUnits + " technical · " + model.nontechnicalUnits + " non-technical units"),
+    metric("courses", "CHED course entries", String(model.sampleCourseCount), "Required sample curriculum entries"),
+    metric("problem-topics", "Generated-problem topics", String(model.generatedProblemTopicCount), "Mapped to academic courses"),
+    metric("mcq-banks", "BSME MCQ banks", String(model.mcqBankCount), model.externalSupplementalBankCount + " external CSE banks excluded"),
+    metric("foundations", "Supplemental foundations", String(model.foundationCount), "Includes the owner-supplied MESL study scope"),
+    metric("mele-mapping", "MELE course mappings", String(model.directPrcCourseCount + model.relatedPrcCourseCount), model.directPrcCourseCount + " direct · " + model.relatedPrcCourseCount + " supporting")
+  );
+  page.append(metrics);
+
+  const filters = el("section", "curriculum-filters");
+  filters.setAttribute("aria-label", "Search and filter curriculum courses");
+  const searchLabel = el("label", "curriculum-filter-label", "Search courses and mapped content");
+  searchLabel.htmlFor = "curriculum-search";
+  const search = el("input", "curriculum-search-input");
+  search.id = "curriculum-search";
+  search.type = "search";
+  search.placeholder = "Search a course, topic, or PRC area";
+  search.autocomplete = "off";
+  const filterLabel = el("label", "curriculum-filter-label", "Show");
+  filterLabel.htmlFor = "curriculum-filter";
+  const filter = el("select", "curriculum-filter-select");
+  filter.id = "curriculum-filter";
+  const filterOptions: Array<[CurriculumFilter, string]> = [["all", "All courses"], ["mesl", "MESL scope"], ["mele-direct", "Direct MELE coverage"], ["mele-related", "Supporting MELE courses"], ["content-available", "Practice content available"], ["content-planned", "Content not yet available"]];
+  for (const pair of filterOptions) {
+    const option = el("option", "", pair[1]);
+    option.value = pair[0];
+    filter.append(option);
+  }
+  const resultCount = el("p", "curriculum-result-count", model.courses.length + " courses");
+  resultCount.id = "curriculum-result-count";
+  resultCount.setAttribute("role", "status");
+  resultCount.setAttribute("aria-live", "polite");
+  filters.append(searchLabel, search, filterLabel, filter, resultCount);
+  page.append(filters);
+
+  const groupsRoot = el("div", "curriculum-course-groups");
+  groupsRoot.id = "curriculum-course-groups";
+  for (const group of model.groups) {
+    const section = el("section", "curriculum-course-group");
+    section.dataset.groupId = group.id;
+    const headerNode = el("header", "curriculum-group-header");
+    headerNode.append(el("h2", "curriculum-group-title", group.title), el("span", "curriculum-group-units", group.units + " units"));
+    const rows = el("div", "curriculum-course-list");
+    for (const course of group.courses) rows.append(courseRow(course));
+    section.append(headerNode, rows);
+    groupsRoot.append(section);
+  }
+  page.append(groupsRoot);
+
+  const foundations = el("section", "curriculum-reference-section");
+  foundations.id = "curriculum-foundations";
+  foundations.append(el("h2", "curriculum-section-title", "Supplemental mathematical foundations"), el("p", "curriculum-scope-note", "These foundations broaden the reviewer beyond the named CHED sample courses; they are not additional CHED credit-unit requirements."));
+  list(foundations, model.foundations.map(item => item.title));
+  page.append(foundations);
+
+  const mesl = el("section", "curriculum-reference-section");
+  mesl.id = "curriculum-mesl-scope";
+  mesl.append(el("h2", "curriculum-section-title", model.meslScope?.title ?? "MESL / BSME Integrative"), el("p", "curriculum-scope-note", model.meslScope?.notes ?? "Owner-supplied integrative-study grouping; not an official CHED or PRC taxonomy."));
+  const meslGrid = el("div", "curriculum-reference-grid");
+  const meslFoundations = el("article", "curriculum-reference-card");
+  meslFoundations.append(el("h3", "", "Mathematical foundations"));
+  list(meslFoundations, model.meslFoundations.map(item => item.title));
+  const meslCourses = el("article", "curriculum-reference-card");
+  meslCourses.append(el("h3", "", "Engineering courses"));
+  list(meslCourses, model.meslCourses.map(item => item.title));
+  const meslLaws = el("article", "curriculum-reference-card");
+  meslLaws.append(el("h3", "", "Professional practice"));
+  list(meslLaws, model.meslPracticeTopics.map(item => item.title));
+  meslGrid.append(meslFoundations, meslCourses, meslLaws);
+  mesl.append(meslGrid);
+  page.append(mesl);
+
+  const prc = el("section", "curriculum-reference-section");
+  prc.id = "curriculum-prc-groups";
+  prc.append(el("h2", "curriculum-section-title", "MELE examination coverage"), el("p", "curriculum-scope-note", "PRC examination weights are shown separately from CHED academic credit units. Direct and supporting course mappings are distinguished."));
+  const prcList = el("div", "curriculum-prc-list");
+  for (const group of model.prcGroups) {
+    const details = el("details", "curriculum-prc-card");
+    const summary = el("summary", "curriculum-prc-summary");
+    summary.append(el("span", "curriculum-prc-title", group.title), el("span", "curriculum-prc-weight", group.weightPercent + "%"));
+    const body = el("div", "curriculum-prc-details");
+    body.append(el("p", "", group.directCourseCount + " direct course mappings · " + group.relatedCourseCount + " supporting courses · " + group.topicCount + " generated topics · " + group.mcqBankCount + " BSME MCQ banks"));
+    list(body, group.competencies.map(item => item.title + (item.weightPercentWithinGroup === undefined ? "" : " · " + item.weightPercentWithinGroup + "%")));
+    details.append(summary, body);
+    prcList.append(details);
+  }
+  prc.append(prcList);
+  page.append(prc);
+
+  const electives = el("section", "curriculum-reference-section");
+  electives.id = "curriculum-elective-options";
+  electives.append(el("h2", "curriculum-section-title", "Suggested ME elective areas"));
+  const electiveList = el("div", "curriculum-elective-list");
+  for (const cluster of model.electiveOptions) {
+    const details = el("details", "curriculum-elective-card");
+    details.append(el("summary", "", cluster.title));
+    list(details, cluster.options);
+    electiveList.append(details);
+  }
+  electives.append(electiveList);
+  page.append(electives);
+
+  const choices = el("section", "curriculum-reference-section");
+  choices.append(el("h2", "curriculum-section-title", "HEI curriculum choices"), el("p", "curriculum-scope-note", "These choices are institution-dependent and are not additional universal course requirements."));
+  list(choices, model.programChoices);
+  page.append(choices);
+  page.append(el("p", "curriculum-external-note", model.externalSupplementalBankCount + " Civil Service Exam MCQ banks are retained as external supplemental material and are not counted as BSME or MELE coverage."));
+  root.append(page);
+
+  const update = (): void => {
+    const visible = filterCurriculumCourses(model.courses, filter.value as CurriculumFilter, search.value);
+    const visibleIds = new Set(visible.map(course => course.id));
+    for (const row of root.querySelectorAll<HTMLElement>("[data-course-id]")) row.hidden = !visibleIds.has(row.dataset.courseId ?? "");
+    for (const group of root.querySelectorAll<HTMLElement>("[data-group-id]")) group.hidden = group.querySelectorAll("[data-course-id]:not([hidden])").length === 0;
+    resultCount.textContent = visible.length + " of " + model.courses.length + " courses";
+  };
+  search.addEventListener("input", update);
+  filter.addEventListener("change", update);
+  update();
+  return model;
+}

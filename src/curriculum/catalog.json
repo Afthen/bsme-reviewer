@@ -109,7 +109,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "calculus-2",
@@ -120,7 +121,8 @@
           "calculus-1"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "differential-equations",
@@ -131,7 +133,8 @@
           "calculus-2"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "engineering-data-analysis",
@@ -142,7 +145,8 @@
           "calculus-2"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "chemistry-for-engineers",
@@ -151,7 +155,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 4,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "physics-for-engineers",
@@ -160,7 +165,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 4,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "engineering-drawing",
@@ -169,7 +175,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 1,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "computer-aided-drafting",
@@ -178,7 +185,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 1,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "computer-fundamentals-programming",
@@ -187,7 +195,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 1,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "statics-rigid-bodies",
@@ -196,7 +205,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "dynamics-rigid-bodies",
@@ -207,7 +217,8 @@
           "statics-rigid-bodies"
         ],
         "units": 2,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "mechanics-deformable-bodies",
@@ -218,7 +229,8 @@
           "statics-rigid-bodies"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "engineering-economics",
@@ -227,7 +239,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "engineering-management",
@@ -236,7 +249,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 2,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "basic-electrical-engineering",
@@ -245,7 +259,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "basic-electronics",
@@ -254,7 +269,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "dc-ac-machinery",
@@ -265,7 +281,8 @@
           "basic-electrical-engineering"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "technopreneurship",
@@ -274,7 +291,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "me-orientation",
@@ -283,7 +301,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 1,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "workshop-theory-practice",
@@ -292,7 +311,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 1,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "machine-shop-theory",
@@ -301,7 +321,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 2,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "thermodynamics-1",
@@ -310,7 +331,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "thermodynamics-2",
@@ -321,7 +343,8 @@
           "thermodynamics-1"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "advanced-mathematics-me",
@@ -330,7 +353,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "heat-transfer",
@@ -342,7 +366,8 @@
           "calculus-2"
         ],
         "units": 2,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "fluid-mechanics",
@@ -354,7 +379,8 @@
           "physics-for-engineers"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "vibration-engineering",
@@ -366,7 +392,8 @@
           "differential-equations"
         ],
         "units": 2,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "machine-elements",
@@ -378,7 +405,8 @@
           "dynamics-rigid-bodies"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "methods-research-me",
@@ -387,7 +415,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 1,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "refrigeration-systems",
@@ -399,7 +428,8 @@
           "fluid-mechanics"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "airconditioning-ventilation-systems",
@@ -412,7 +442,8 @@
           "heat-transfer"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "fluid-machineries",
@@ -423,7 +454,8 @@
           "fluid-mechanics"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "combustion-engineering",
@@ -434,7 +466,8 @@
           "thermodynamics-1"
         ],
         "units": 2,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "materials-science-engineering-me",
@@ -443,7 +476,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "computer-applications-me",
@@ -452,7 +486,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 1,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "me-laboratory-1",
@@ -461,7 +496,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 1,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "me-laboratory-2",
@@ -472,7 +508,8 @@
           "me-laboratory-1"
         ],
         "units": 2,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "control-engineering",
@@ -484,7 +521,8 @@
           "basic-electronics"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "manufacturing-industrial-processes",
@@ -493,7 +531,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 2,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "basic-occupational-safety-health",
@@ -502,7 +541,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "me-project-study-1",
@@ -511,7 +551,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 1,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "me-project-study-2",
@@ -520,7 +561,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 1,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "related"
       },
       {
         "id": "machine-design-1",
@@ -532,7 +574,8 @@
           "mechanics-deformable-bodies"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "machine-design-2",
@@ -543,7 +586,8 @@
           "machine-design-1"
         ],
         "units": 3,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "industrial-plant-engineering",
@@ -556,7 +600,8 @@
           "manufacturing-industrial-processes"
         ],
         "units": 4,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "power-plant-design-renewable-energy",
@@ -570,7 +615,8 @@
           "combustion-engineering"
         ],
         "units": 4,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "me-laboratory-3",
@@ -581,7 +627,8 @@
           "me-laboratory-2"
         ],
         "units": 2,
-        "prerequisiteStatus": "reviewer-recommended"
+        "prerequisiteStatus": "reviewer-recommended",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "me-laws-ethics-codes-standards",
@@ -590,7 +637,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 2,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "direct"
       },
       {
         "id": "supplemental-general-education",
@@ -599,7 +647,8 @@
         "sourceStatus": "supplemental-not-ched-core",
         "prerequisiteIds": [],
         "units": 0,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "purposive-communication",
@@ -608,7 +657,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "mathematics-modern-world",
@@ -617,7 +667,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "life-works-rizal",
@@ -626,7 +677,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "understanding-self",
@@ -635,7 +687,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "arts-appreciation",
@@ -644,7 +697,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "ethics-general-education",
@@ -653,7 +707,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "readings-philippine-history",
@@ -662,7 +717,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "contemporary-world",
@@ -671,7 +727,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "science-technology-society",
@@ -680,7 +737,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "ge-elective-1",
@@ -689,7 +747,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "ge-elective-2",
@@ -698,7 +757,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "ge-elective-3",
@@ -707,7 +767,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "physical-education-1",
@@ -716,7 +777,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 2,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "physical-education-2",
@@ -725,7 +787,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 2,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "physical-education-3",
@@ -734,7 +797,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 2,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "physical-education-4",
@@ -743,7 +807,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 2,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "nstp-1",
@@ -752,7 +817,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "nstp-2",
@@ -761,7 +827,8 @@
         "sourceStatus": "ched-sample-nontechnical-course",
         "prerequisiteIds": [],
         "units": 3,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       },
       {
         "id": "me-electives",
@@ -770,7 +837,8 @@
         "sourceStatus": "ched-sample-curriculum-course",
         "prerequisiteIds": [],
         "units": 4,
-        "prerequisiteStatus": "not-specified-in-this-catalog"
+        "prerequisiteStatus": "not-specified-in-this-catalog",
+        "prcCoverageStatus": "not-in-prc-tos"
       }
     ],
     "foundationalSupplement": [
@@ -2468,5 +2536,724 @@
         "classification": "repository-mcq-bank"
       }
     ]
-  }
+  },
+  "curriculumToLicensure": [
+    {
+      "courseId": "calculus-1",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences"
+      ],
+      "competencyIds": [
+        "mathematics"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Mathematics competency."
+    },
+    {
+      "courseId": "calculus-2",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences"
+      ],
+      "competencyIds": [
+        "mathematics"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Mathematics competency."
+    },
+    {
+      "courseId": "differential-equations",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences"
+      ],
+      "competencyIds": [
+        "mathematics"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Mathematics competency."
+    },
+    {
+      "courseId": "engineering-data-analysis",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences"
+      ],
+      "competencyIds": [
+        "mathematics"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports mathematical/statistical preparation but is not separately named as a PRC TOS course."
+    },
+    {
+      "courseId": "chemistry-for-engineers",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences"
+      ],
+      "competencyIds": [
+        "chemistry"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Chemistry competency."
+    },
+    {
+      "courseId": "physics-for-engineers",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences"
+      ],
+      "competencyIds": [
+        "physics"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Physics competency."
+    },
+    {
+      "courseId": "engineering-drawing",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-machine-design-materials-shop-practice"
+      ],
+      "competencyIds": [
+        "machine-design"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports machine-design interpretation but is not separately named in the TOS."
+    },
+    {
+      "courseId": "computer-aided-drafting",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-machine-design-materials-shop-practice"
+      ],
+      "competencyIds": [
+        "machine-design"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports machine-design documentation but is not separately named in the TOS."
+    },
+    {
+      "courseId": "computer-fundamentals-programming",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "statics-rigid-bodies",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences"
+      ],
+      "competencyIds": [
+        "strength-of-materials"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Foundational support for strength-of-materials problems; Statics is not separately named in the TOS."
+    },
+    {
+      "courseId": "dynamics-rigid-bodies",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-machine-design-materials-shop-practice"
+      ],
+      "competencyIds": [
+        "kinematics"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Kinematics competency."
+    },
+    {
+      "courseId": "mechanics-deformable-bodies",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences",
+        "prc-machine-design-materials-shop-practice"
+      ],
+      "competencyIds": [
+        "strength-of-materials",
+        "stress-analysis"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Strength of Materials and stress-analysis competencies."
+    },
+    {
+      "courseId": "engineering-economics",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences"
+      ],
+      "competencyIds": [
+        "engineering-economics-me-law-code-ethics"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Engineering Economics, ME Law and Code of Ethics competency."
+    },
+    {
+      "courseId": "engineering-management",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "industrial-plant-engineering"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports industrial-plant management competencies but is not separately named in the TOS."
+    },
+    {
+      "courseId": "basic-electrical-engineering",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "instrumentation-control"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports electrical/instrumentation foundations; not separately named in the TOS."
+    },
+    {
+      "courseId": "basic-electronics",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "instrumentation-control"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports instrumentation/control foundations; not separately named in the TOS."
+    },
+    {
+      "courseId": "dc-ac-machinery",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "power-plant-elements"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports power-plant machinery foundations; not separately named as a course in the TOS."
+    },
+    {
+      "courseId": "technopreneurship",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "me-orientation",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "workshop-theory-practice",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-machine-design-materials-shop-practice"
+      ],
+      "competencyIds": [
+        "shop-practice"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Shop Practice competency."
+    },
+    {
+      "courseId": "machine-shop-theory",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-machine-design-materials-shop-practice"
+      ],
+      "competencyIds": [
+        "shop-practice"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Shop Practice competency."
+    },
+    {
+      "courseId": "thermodynamics-1",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences",
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "thermodynamics"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Thermodynamics competency in both applicable examination groups."
+    },
+    {
+      "courseId": "thermodynamics-2",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences",
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "thermodynamics"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Thermodynamics competency in both applicable examination groups."
+    },
+    {
+      "courseId": "advanced-mathematics-me",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences"
+      ],
+      "competencyIds": [
+        "mathematics"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Mathematics competency."
+    },
+    {
+      "courseId": "heat-transfer",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences",
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "heat-transfer"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Heat Transfer competency."
+    },
+    {
+      "courseId": "fluid-mechanics",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences"
+      ],
+      "competencyIds": [
+        "fluid-mechanics"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Fluid Mechanics competency."
+    },
+    {
+      "courseId": "vibration-engineering",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-machine-design-materials-shop-practice"
+      ],
+      "competencyIds": [
+        "kinematics"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports kinematics/dynamic-system understanding but is not separately named in the TOS."
+    },
+    {
+      "courseId": "machine-elements",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-machine-design-materials-shop-practice"
+      ],
+      "competencyIds": [
+        "machine-design"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Machine Design competency."
+    },
+    {
+      "courseId": "methods-research-me",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "project-feasibility"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports project-feasibility work but is not separately named in the TOS."
+    },
+    {
+      "courseId": "refrigeration-systems",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "refrigeration-engineering-application"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Refrigeration Engineering and Its Application competency."
+    },
+    {
+      "courseId": "airconditioning-ventilation-systems",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "air-conditioning"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Air Conditioning competency."
+    },
+    {
+      "courseId": "fluid-machineries",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "power-plant-elements"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Power Plant Elements competency."
+    },
+    {
+      "courseId": "combustion-engineering",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "fuels-combustion"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Fuels and Combustion competency."
+    },
+    {
+      "courseId": "materials-science-engineering-me",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-machine-design-materials-shop-practice"
+      ],
+      "competencyIds": [
+        "materials-properties"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Materials and Their Properties competency."
+    },
+    {
+      "courseId": "computer-applications-me",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-machine-design-materials-shop-practice"
+      ],
+      "competencyIds": [
+        "machine-design"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports engineering design computation but is not separately named in the TOS."
+    },
+    {
+      "courseId": "me-laboratory-1",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Laboratory course; no direct course-level TOS match."
+    },
+    {
+      "courseId": "me-laboratory-2",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Laboratory course; no direct course-level TOS match."
+    },
+    {
+      "courseId": "control-engineering",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "instrumentation-control"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Instrumentation and Control competency."
+    },
+    {
+      "courseId": "manufacturing-industrial-processes",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-machine-design-materials-shop-practice"
+      ],
+      "competencyIds": [
+        "shop-practice"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports shop/manufacturing practice but is not separately named in the TOS."
+    },
+    {
+      "courseId": "basic-occupational-safety-health",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "industrial-plant-engineering"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports industrial-plant safety context but is not separately named in the TOS."
+    },
+    {
+      "courseId": "me-project-study-1",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "project-feasibility"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports project-feasibility work but is not separately named in the TOS."
+    },
+    {
+      "courseId": "me-project-study-2",
+      "status": "related",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "project-feasibility"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Supports project-feasibility work but is not separately named in the TOS."
+    },
+    {
+      "courseId": "machine-design-1",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-machine-design-materials-shop-practice"
+      ],
+      "competencyIds": [
+        "machine-design"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Machine Design competency."
+    },
+    {
+      "courseId": "machine-design-2",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-machine-design-materials-shop-practice"
+      ],
+      "competencyIds": [
+        "machine-design"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Machine Design competency."
+    },
+    {
+      "courseId": "industrial-plant-engineering",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "industrial-plant-engineering"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Industrial Plant Engineering competency."
+    },
+    {
+      "courseId": "power-plant-design-renewable-energy",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-power-plant-engineering"
+      ],
+      "competencyIds": [
+        "power-plant-design"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC Power Plant Design competency."
+    },
+    {
+      "courseId": "me-laboratory-3",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Laboratory course; no direct course-level TOS match."
+    },
+    {
+      "courseId": "me-laws-ethics-codes-standards",
+      "status": "direct",
+      "prcGroupIds": [
+        "prc-mathematics-economics-basic-sciences"
+      ],
+      "competencyIds": [
+        "engineering-economics-me-law-code-ethics"
+      ],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "PRC ME Law and Code of Ethics competency."
+    },
+    {
+      "courseId": "supplemental-general-education",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "purposive-communication",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "mathematics-modern-world",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "life-works-rizal",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "understanding-self",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "arts-appreciation",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "ethics-general-education",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "readings-philippine-history",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "contemporary-world",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "science-technology-society",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "ge-elective-1",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "ge-elective-2",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "ge-elective-3",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "physical-education-1",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "physical-education-2",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "physical-education-3",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "physical-education-4",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "nstp-1",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "nstp-2",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "No direct course-level match in the PRC TOS; do not count this course as licensure coverage."
+    },
+    {
+      "courseId": "me-electives",
+      "status": "not-in-prc-tos",
+      "prcGroupIds": [],
+      "competencyIds": [],
+      "sourceId": "prc-resolution-57-2013",
+      "notes": "Elective choice varies by HEI; no universal direct PRC TOS mapping is asserted."
+    }
+  ]
 }
