@@ -222,7 +222,13 @@ test("source-derived workflow heredoc terminator survives YAML block indentation
     index > openerIndex && line.trim() === "NODE"
   );
   assert.notEqual(terminatorIndex, -1, "source-derived validation here-document must close");
-  const runBlockIndent = 10;
+  let runBlockIndex = -1;
+  for (let index = 0; index < openerIndex; index++) {
+    if (lines[index].trim() === "run: |") runBlockIndex = index;
+  }
+  assert.notEqual(runBlockIndex, -1, "source-derived shell script must belong to a literal run block");
+  const firstScriptLine = lines.slice(runBlockIndex + 1).find(line => line.trim().length > 0);
+  const runBlockIndent = firstScriptLine.match(/^ */)[0].length;
   assert.equal(
     lines[terminatorIndex].match(/^ */)[0].length,
     runBlockIndent,
