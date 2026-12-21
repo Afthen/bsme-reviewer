@@ -78,7 +78,7 @@ export function openUnitCard({ varKey = "", title = "", unit = "", dimension = n
     document.body.appendChild(overlay);
     let dial = null;
     let closed = false;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousFocus = typeof HTMLElement !== "undefined" && document.activeElement instanceof HTMLElement ? document.activeElement : null;
     function close() {
         if (closed)
             return;
@@ -118,9 +118,9 @@ export function openUnitCard({ varKey = "", title = "", unit = "", dimension = n
         if (!result.canonical)
             train.appendChild(el("div", "uc-warn", "This conversion uses a non-standard factor."));
         if (typeof window !== "undefined") {
-            const mathWindow = window;
-            mathWindow.renderMathInElement?.(train, {
-                delimiters: [{ left: "$", right: "$", display: true }, { left: "$", right: "$", display: false }]
+            window.renderMathInElement?.(train, {
+                delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
+                throwOnError: false
             });
         }
     }

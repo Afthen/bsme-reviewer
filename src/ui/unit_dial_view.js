@@ -65,7 +65,7 @@ export function openUnitDial({ anchor, side, requiredContract = null, focus = { 
         hint.appendChild(group);
     }
     root.append(scrim, stage, hint);
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousFocus = typeof HTMLElement !== "undefined" && document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousBodyOverflow = document.body.style.overflow;
     const anchorVisibility = anchor.style.visibility;
     stage.style.transform = `translate(${window.innerWidth / 2}px, ${window.innerHeight / 2}px)`;

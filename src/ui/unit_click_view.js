@@ -4,7 +4,7 @@
  */
 import { openUnitCard } from "./unit_card_view.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
-const constantRegistry = CONSTANTS_DB;
+const isConstantKey = (key) => Object.prototype.hasOwnProperty.call(CONSTANTS_DB, key);
 export function attachUnitClicks(problem) {
     const S = problem?.system || {};
     const varsDb = problem?.varsDb || {};
@@ -14,7 +14,8 @@ export function attachUnitClicks(problem) {
             return;
         el.addEventListener("click", (e) => {
             e.stopPropagation();
-            const meta = varsDb[varKey] || constantRegistry[varKey] || {};
+            const registered = isConstantKey(varKey) ? CONSTANTS_DB[varKey] : undefined;
+            const meta = varsDb[varKey] || registered || {};
             openUnitCard({
                 varKey,
                 title: S._displayNames?.[varKey] || meta.name || varKey,
