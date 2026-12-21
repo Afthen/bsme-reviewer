@@ -5,7 +5,7 @@ const REPO = "bsme-reviewer";
 const API = "https://api.github.com";
 
 function closingReferences(body) {
-  const matches = [...String(body || "").matchAll(/\\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\\s+#(\\d+)\\b/gi)];
+  const matches = [...String(body || "").matchAll(/\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)\b/gi)];
   return matches.map(match => Number(match[1]));
 }
 
@@ -71,9 +71,9 @@ async function main() {
   if (!token) throw new Error("GITHUB_TOKEN is required");
   const [issues, pulls] = await Promise.all([githubList("issues", token), githubList("pulls", token)]);
   const report = validateIssuePrBijection({ issues, pullRequests: pulls });
-  process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   if (!report.ok) process.exitCode = 1;
 }
 
-if (require.main === module) main().catch(error => { process.stderr.write(error.stack + "\\n"); process.exitCode = 2; });
+if (require.main === module) main().catch(error => { process.stderr.write(error.stack + "\n"); process.exitCode = 2; });
 module.exports = { closingReferences, validateIssuePrBijection };
