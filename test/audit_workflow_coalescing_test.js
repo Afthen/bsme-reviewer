@@ -17,6 +17,7 @@ const {
   SPATIAL_VISUAL_EXACT_PATHS,
   SPATIAL_VISUAL_DIRECTORY_PREFIXES,
   requiresSpatialVisualVerification,
+  hasSuccessfulPostCiAuditMarker,
   selectPostCiAudit
 } = require("../scripts/audit-workflow-coalescing.cjs");
 
@@ -173,12 +174,11 @@ test("branch-lifecycle post-CI audit waits for all path-required BSME workflows"
   assert.match(preflight, /actions:\s*read/);
   assert.doesNotMatch(preflight, /actions:\s*write/);
   assert.match(audit, /actions:\s*write/);
-  assert.ok(branchLifecyclePostCiWorkflow.includes("getWorkflow"));
-  assert.ok(branchLifecyclePostCiWorkflow.includes("display_title === markerTitle"));
-  assert.ok(branchLifecyclePostCiWorkflow.includes("run.status === \"completed\""));
-  assert.ok(branchLifecyclePostCiWorkflow.includes("run.conclusion === \"success\""));
+  assert.ok(branchLifecyclePostCiWorkflow.includes("checks.listForRef"));
+  assert.ok(branchLifecyclePostCiWorkflow.includes("hasSuccessfulPostCiAuditMarker"));
+  assert.ok(branchLifecyclePostCiWorkflow.includes("checks.create"));
+  assert.ok(branchLifecyclePostCiWorkflow.includes("external_id: markerId"));
   assert.ok(!branchLifecyclePostCiWorkflow.includes("actions/cache/save"));
-  assert.ok(!branchLifecyclePostCiWorkflow.includes("mark-complete:"));
 });
 
 test("manual workspace dispatch exposes every registered task profile exactly once", () => {
@@ -237,4 +237,20 @@ test("post-CI waits for spatial visual verification when topic index paths trigg
   });
   input.workflowRuns[1].conclusion = "failure";
   assert.equal(selectPostCiAudit(input).shouldRun, false, "failed spatial visual attempt must defer the audit");
+});
+
+
+test("post-CI completion markers are exact-head successful check runs only", () => {
+  const markerId = "branch-lifecycle-post-ci:745:abc123:validator456";
+  const success = {
+    name: "Branch lifecycle audit completion marker",
+    external_id: markerId,
+    status: "completed",
+    conclusion: "success"
+  };
+  assert.equal(hasSuccessfulPostCiAuditMarker([success], markerId), true);
+  assert.equal(hasSuccessfulPostCiAuditMarker([{ ...success, conclusion: "failure" }], markerId), false);
+  assert.equal(hasSuccessfulPostCiAuditMarker([{ ...success, status: "in_progress" }], markerId), false);
+  assert.equal(hasSuccessfulPostCiAuditMarker([{ ...success, external_id: markerId + "-stale" }], markerId), false);
+  assert.equal(hasSuccessfulPostCiAuditMarker([], markerId), false);
 });

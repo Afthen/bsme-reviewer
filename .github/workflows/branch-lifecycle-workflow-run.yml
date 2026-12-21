@@ -12,6 +12,7 @@ permissions:
   issues: read
   pull-requests: read
   actions: read
+  checks: read
 
 concurrency:
   group: branch-lifecycle-post-ci-${{ github.repository }}-${{ github.event.workflow_run.pull_requests[0].number || 'unassociated' }}
@@ -27,6 +28,7 @@ jobs:
       issues: read
       pull-requests: read
       actions: read
+      checks: read
     outputs:
       should_run: ${{ steps.gate.outputs.should_run }}
     steps:
@@ -47,9 +49,10 @@ jobs:
           SOURCE_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           SOURCE_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           SOURCE_PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          VALIDATOR_SHA: ${{ github.sha }}
         with:
           script: |
-            const { selectPostCiAudit, requiresUiQuality, requiresBrowserPerformance, requiresSpatialVisualVerification } =
+            const { selectPostCiAudit, requiresUiQuality, requiresBrowserPerformance, requiresSpatialVisualVerification, hasSuccessfulPostCiAuditMarker } =
               require("./scripts/audit-workflow-coalescing.cjs");
             const sourceRun = context.payload.workflow_run;
             const pullRequestNumber = Number(process.env.SOURCE_PR_NUMBER);
@@ -76,25 +79,14 @@ jobs:
                 event: "pull_request",
                 per_page: 100
               });
-              const workflow = await github.rest.actions.getWorkflow({
+              const markerId = `branch-lifecycle-post-ci:${pullRequestNumber}:${sourceRun.head_sha}:${process.env.VALIDATOR_SHA}`;
+              const markerChecks = await github.paginate(github.rest.checks.listForRef, {
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                workflow_id: "branch-lifecycle-workflow-run.yml"
-              });
-              const priorAudits = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                workflow_id: workflow.data.id,
-                event: "workflow_run",
+                ref: sourceRun.head_sha,
                 per_page: 100
               });
-              const markerTitle = `Branch lifecycle audit PR #${pullRequestNumber} @ ${sourceRun.head_sha}`;
-              const alreadyCompleted = priorAudits.some(run =>
-                run.id !== context.runId &&
-                run.display_title === markerTitle &&
-                run.status === "completed" &&
-                run.conclusion === "success"
-              );
+              const alreadyCompleted = hasSuccessfulPostCiAuditMarker(markerChecks, markerId);
               decision = selectPostCiAudit({
                 sourceRun,
                 pullRequest: pr.data,
@@ -120,3 +112,52 @@ jobs:
       issues: read
       pull-requests: read
       actions: write
+
+  mark-complete:
+    needs: [preflight, audit]
+    if: needs.preflight.outputs.should_run == 'true' && needs.audit.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      checks: write
+    steps:
+      - name: Publish immutable exact-head completion marker
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
+        env:
+          SOURCE_PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          SOURCE_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          VALIDATOR_SHA: ${{ github.sha }}
+        with:
+          script: |
+            const pullRequestNumber = Number(process.env.SOURCE_PR_NUMBER);
+            const headSha = process.env.SOURCE_HEAD_SHA;
+            const markerId = `branch-lifecycle-post-ci:${pullRequestNumber}:${headSha}:${process.env.VALIDATOR_SHA}`;
+            const existing = await github.paginate(github.rest.checks.listForRef, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: headSha,
+              per_page: 100
+            });
+            if (existing.some(check =>
+              check.name === "Branch lifecycle audit completion marker" &&
+              check.external_id === markerId &&
+              check.status === "completed" &&
+              check.conclusion === "success"
+            )) {
+              core.notice("Exact-head post-CI completion marker already exists.");
+            } else {
+              await github.rest.checks.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: "Branch lifecycle audit completion marker",
+                head_sha: headSha,
+                external_id: markerId,
+                status: "completed",
+                conclusion: "success",
+                completed_at: new Date().toISOString(),
+                output: {
+                  title: "Post-CI branch-lifecycle audit completed",
+                  summary: `The branch-lifecycle audit succeeded for PR #${pullRequestNumber} at exact head ${headSha}, using validator ${process.env.VALIDATOR_SHA}.`
+                }
+              });
+            }

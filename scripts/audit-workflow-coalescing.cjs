@@ -129,4 +129,14 @@ function selectPostCiAudit({ sourceRun, pullRequest, workflowRuns, alreadyComple
   };
 }
 
-module.exports = { REQUIRED_CI_WORKFLOWS, UI_QUALITY_EXACT_PATHS, UI_QUALITY_DIRECTORY_PREFIXES, BROWSER_PERFORMANCE_EXACT_PATHS, BROWSER_PERFORMANCE_DIRECTORY_PREFIXES, SPATIAL_VISUAL_EXACT_PATHS, SPATIAL_VISUAL_DIRECTORY_PREFIXES, requiresUiQuality, requiresBrowserPerformance, requiresSpatialVisualVerification, selectPostCiAudit };
+
+function hasSuccessfulPostCiAuditMarker(checkRuns, markerId) {
+  return (checkRuns || []).some(check =>
+    check.name === "Branch lifecycle audit completion marker" &&
+    check.external_id === markerId &&
+    check.status === "completed" &&
+    check.conclusion === "success"
+  );
+}
+
+module.exports = { REQUIRED_CI_WORKFLOWS, UI_QUALITY_EXACT_PATHS, UI_QUALITY_DIRECTORY_PREFIXES, BROWSER_PERFORMANCE_EXACT_PATHS, BROWSER_PERFORMANCE_DIRECTORY_PREFIXES, SPATIAL_VISUAL_EXACT_PATHS, SPATIAL_VISUAL_DIRECTORY_PREFIXES, requiresUiQuality, requiresBrowserPerformance, requiresSpatialVisualVerification, hasSuccessfulPostCiAuditMarker, selectPostCiAudit };
