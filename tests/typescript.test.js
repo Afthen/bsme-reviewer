@@ -578,3 +578,10 @@ test("generated graph problem-generator JavaScript matches its strict TypeScript
   const actual = readFileSync(outputPath, "utf8").trim();
   assert.equal(actual, expected, "Generated problem-generator runtime must match TypeScript source.");
 });
+
+
+test("strict problem-generator source contains no explicit any or TypeScript escape hatch", () => {
+  const source = readFileSync(path.join(root, "src/core/problem_gen.ts"), "utf8");
+  assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
+  assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+});
