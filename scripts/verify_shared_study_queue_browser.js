@@ -85,7 +85,81 @@ async function runIntermediateMcqQueue() {
       current: "mcq",
       outcomes: []
     });
-    async function showStandaloneMcq(page, mode) {
+    await mkdir("browser-artifacts/shared-study-queue", { recursive: true });
+    await page.screenshot({ path: "browser-artifacts/shared-study-queue/intermediate-mcq-summary.png", fullPage: true });
+    await page.getByRole("button", { name: "Continue Study", exact: true }).click();
+    await page.waitForFunction(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return session?.status === "active" && session?.cursor === 1 &&
+        session?.queue?.[1]?.type === "problem" &&
+        document.querySelector("#view-problem.active .problem-header");
+    }, null, { timeout: 60000 });
+    const advanced = await readSession(page);
+    assert.deepEqual(advanced, {
+      status: "active",
+      cursor: 1,
+      quota: 2,
+      queue: ["mcq", "problem"],
+      presented: advanced.presented,
+      current: "problem",
+      outcomes: [{ type: "mcq", status: "completed" }]
+    });
+    assert.ok(advanced.presented);
+    const progress = (await page.locator("#study-session-bar .study-session-progress").innerText()).trim();
+    assert.match(progress, /Question 2 \/ 2 · Problem solving/);
+    return { started, summaryState, advanced, progress };
+  });
+}
+
+async function runFinalMcqQueue() {
+  return withBrowserCase({
+    name: "shared-study-final-mcq-queue",
+    viewport: { width: 390, height: 844 },
+    mobile: true,
+    storageSeed,
+    seed: 39302
+  }, async ({ page }) => {
+    const started = await startSharedQueue(page, ["problem", "mcq"], 39302);
+    assert.deepEqual(started.queue.map(item => item.type), ["problem", "mcq"]);
+    assert.equal(started.cursor, 0);
+    const skipped = await page.evaluate(async activityId => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      return dispatchStudyCommand("skip", { activityId });
+    }, started.queue[0].activityId);
+    assert.equal(skipped?.success, true);
+    await page.locator("#mcq-stage .mcq-option-btn").first().waitFor({ state: "visible", timeout: 60000 });
+    const before = await readSession(page);
+    assert.equal(before.cursor, 1);
+    assert.equal(before.current, "mcq");
+    assert.deepEqual(before.outcomes, [{ type: "problem", status: "skipped" }]);
+    await finishCurrentMcqStudyActivity(page);
+    const summaryState = await readSession(page);
+    assert.equal(summaryState.status, "active");
+    assert.equal(summaryState.cursor, 1);
+    assert.equal(summaryState.quota, 2);
+    assert.deepEqual(summaryState.queue, ["problem", "mcq"]);
+    assert.deepEqual(summaryState.outcomes, [{ type: "problem", status: "skipped" }]);
+    assert.equal(summaryState.presented, started.queue[1].activityId);
+    await mkdir("browser-artifacts/shared-study-queue", { recursive: true });
+    await page.screenshot({ path: "browser-artifacts/shared-study-queue/final-mcq-activity-summary.png", fullPage: true });
+    await page.getByRole("button", { name: "Continue Study", exact: true }).click();
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const ended = await readSession(page);
+    assert.equal(ended.status, "ended");
+    assert.equal(ended.cursor, 2);
+    assert.equal(ended.quota, 2);
+    assert.deepEqual(ended.queue, ["problem", "mcq"]);
+    assert.deepEqual(ended.outcomes, [
+      { type: "problem", status: "skipped" },
+      { type: "mcq", status: "completed" }
+    ]);
+    assert.equal((await page.locator("#view-study.study-summary h1").innerText()).trim(), "Study session complete");
+    await page.screenshot({ path: "browser-artifacts/shared-study-queue/final-study-session-summary.png", fullPage: true });
+    return { started, before, summaryState, ended };
+  });
+}
+
+async function showStandaloneMcq(page, mode) {
   await waitForApp(page);
   const setup = await page.evaluate(async bankId => {
     localStorage.setItem("bsme.studyMcqSettings.v1", JSON.stringify({ questionCount: 1, testTimerSeconds: 0 }));
@@ -209,79 +283,6 @@ async function runStandaloneMcqExamControls() {
 
 
 
-await mkdir("browser-artifacts/shared-study-queue", { recursive: true });
-    await page.screenshot({ path: "browser-artifacts/shared-study-queue/intermediate-mcq-summary.png", fullPage: true });
-    await page.getByRole("button", { name: "Continue Study", exact: true }).click();
-    await page.waitForFunction(() => {
-      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
-      return session?.status === "active" && session?.cursor === 1 &&
-        session?.queue?.[1]?.type === "problem" &&
-        document.querySelector("#view-problem.active .problem-header");
-    }, null, { timeout: 60000 });
-    const advanced = await readSession(page);
-    assert.deepEqual(advanced, {
-      status: "active",
-      cursor: 1,
-      quota: 2,
-      queue: ["mcq", "problem"],
-      presented: advanced.presented,
-      current: "problem",
-      outcomes: [{ type: "mcq", status: "completed" }]
-    });
-    assert.ok(advanced.presented);
-    const progress = (await page.locator("#study-session-bar .study-session-progress").innerText()).trim();
-    assert.match(progress, /Question 2 \/ 2 · Problem solving/);
-    return { started, summaryState, advanced, progress };
-  });
-}
-
-async function runFinalMcqQueue() {
-  return withBrowserCase({
-    name: "shared-study-final-mcq-queue",
-    viewport: { width: 390, height: 844 },
-    mobile: true,
-    storageSeed,
-    seed: 39302
-  }, async ({ page }) => {
-    const started = await startSharedQueue(page, ["problem", "mcq"], 39302);
-    assert.deepEqual(started.queue.map(item => item.type), ["problem", "mcq"]);
-    assert.equal(started.cursor, 0);
-    const skipped = await page.evaluate(async activityId => {
-      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
-      return dispatchStudyCommand("skip", { activityId });
-    }, started.queue[0].activityId);
-    assert.equal(skipped?.success, true);
-    await page.locator("#mcq-stage .mcq-option-btn").first().waitFor({ state: "visible", timeout: 60000 });
-    const before = await readSession(page);
-    assert.equal(before.cursor, 1);
-    assert.equal(before.current, "mcq");
-    assert.deepEqual(before.outcomes, [{ type: "problem", status: "skipped" }]);
-    await finishCurrentMcqStudyActivity(page);
-    const summaryState = await readSession(page);
-    assert.equal(summaryState.status, "active");
-    assert.equal(summaryState.cursor, 1);
-    assert.equal(summaryState.quota, 2);
-    assert.deepEqual(summaryState.queue, ["problem", "mcq"]);
-    assert.deepEqual(summaryState.outcomes, [{ type: "problem", status: "skipped" }]);
-    assert.equal(summaryState.presented, started.queue[1].activityId);
-    await mkdir("browser-artifacts/shared-study-queue", { recursive: true });
-    await page.screenshot({ path: "browser-artifacts/shared-study-queue/final-mcq-activity-summary.png", fullPage: true });
-    await page.getByRole("button", { name: "Continue Study", exact: true }).click();
-    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
-    const ended = await readSession(page);
-    assert.equal(ended.status, "ended");
-    assert.equal(ended.cursor, 2);
-    assert.equal(ended.quota, 2);
-    assert.deepEqual(ended.queue, ["problem", "mcq"]);
-    assert.deepEqual(ended.outcomes, [
-      { type: "problem", status: "skipped" },
-      { type: "mcq", status: "completed" }
-    ]);
-    assert.equal((await page.locator("#view-study.study-summary h1").innerText()).trim(), "Study session complete");
-    await page.screenshot({ path: "browser-artifacts/shared-study-queue/final-study-session-summary.png", fullPage: true });
-    return { started, before, summaryState, ended };
-  });
-}
 
 await mkdir("browser-artifacts/shared-study-queue", { recursive: true });
 const results = [];
