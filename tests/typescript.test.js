@@ -554,7 +554,7 @@ for (const relativePath of [
 }
 
 
-for (const moduleName of ["statement_ir", "problem_statement", "derivation"]) {
+for (const moduleName of ["statement_ir", "problem_statement", "study_types", "study_activity_recipe", "study_commands", "study_session", "study_preferences"]) {
   test(`generated ${moduleName} JavaScript matches its strict TypeScript source`, () => {
     const sourcePath = path.join(root, `src/core/${moduleName}.ts`);
     const outputPath = path.join(root, `src/core/${moduleName}.js`);
@@ -567,6 +567,20 @@ for (const moduleName of ["statement_ir", "problem_statement", "derivation"]) {
   });
 }
 
+
+
+for (const moduleName of ["study_activity_selector", "study_launcher_view", "study_topic_tags"]) {
+  test(`generated ${moduleName} JavaScript matches its strict TypeScript source`, () => {
+    const sourcePath = path.join(root, `src/ui/${moduleName}.ts`);
+    const outputPath = path.join(root, `src/ui/${moduleName}.js`);
+    const source = readFileSync(sourcePath, "utf8");
+    const expected = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+    }).outputText.trim();
+    const actual = readFileSync(outputPath, "utf8").trim();
+    assert.equal(actual, expected, `Generated ${moduleName} runtime must match TypeScript source.`);
+  });
+}
 
 test("generated graph problem-generator JavaScript matches its strict TypeScript source", () => {
   const sourcePath = path.join(root, "src/core/problem_gen.ts");
@@ -587,8 +601,18 @@ test("strict problem-generator source contains no explicit any or TypeScript esc
 });
 
 
-test("strict derivation source contains no explicit any or TypeScript escape hatch", () => {
-  const source = readFileSync(path.join(root, "src/core/derivation.ts"), "utf8");
-  assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
-  assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-});
+for (const moduleName of ["study_types", "study_activity_recipe", "study_commands", "study_session", "study_preferences"]) {
+  test(`strict ${moduleName} source contains no explicit any or TypeScript escape hatch`, () => {
+    const source = readFileSync(path.join(root, `src/core/${moduleName}.ts`), "utf8");
+    assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
+    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+  });
+}
+
+for (const moduleName of ["study_activity_selector", "study_launcher_view", "study_topic_tags"]) {
+  test(`strict ${moduleName} source contains no explicit any or TypeScript escape hatch`, () => {
+    const source = readFileSync(path.join(root, `src/ui/${moduleName}.ts`), "utf8");
+    assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
+    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+  });
+}
