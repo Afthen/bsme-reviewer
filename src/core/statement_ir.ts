@@ -136,17 +136,18 @@ function makeCollectionFacts(givenFacts: StatementGivenFact[], varsDb: Statement
       continue;
     }
 
-    if (!groups.has(collection.id)) {
-      groups.set(collection.id, {
+    let group = groups.get(collection.id);
+    if (!group) {
+      group = {
         id: collection.id,
         title: collection.title,
         rowLabel: collection.rowLabel,
         columns: new Map(),
         rows: new Map(),
         factIds: []
-      });
+      };
+      groups.set(collection.id, group);
     }
-    const group = groups.get(collection.id);
     if (group.title !== collection.title || group.rowLabel !== collection.rowLabel) {
       supported = false;
       reasons.push("inconsistent-collection-metadata:" + collection.id);
@@ -163,14 +164,15 @@ function makeCollectionFacts(givenFacts: StatementGivenFact[], varsDb: Statement
       label: collection.columnLabel,
       order: collection.columnOrder
     });
-    if (!group.rows.has(collection.index)) {
-      group.rows.set(collection.index, {
+    let row = group.rows.get(collection.index);
+    if (!row) {
+      row = {
         index: collection.index,
         rowName: collection.rowName || null,
         cells: new Map()
-      });
+      };
+      group.rows.set(collection.index, row);
     }
-    const row = group.rows.get(collection.index);
     if (row.rowName !== (collection.rowName || null) || row.cells.has(collection.columnId)) {
       supported = false;
       reasons.push("inconsistent-or-duplicate-collection-cell:" + collection.id + ":" + collection.index);
@@ -220,7 +222,7 @@ function makeCollectionFacts(givenFacts: StatementGivenFact[], varsDb: Statement
         rowLabel: group.rowLabel,
         columns,
         rows,
-        cellFactIds: rows.flatMap(row => row.cellFactIds.filter(Boolean))
+        cellFactIds: rows.flatMap(row => row.cellFactIds.filter((id): id is string => id !== null))
       }
     };
     collections.push(collectionFact);
@@ -456,7 +458,7 @@ export function validateStatementIR(value: unknown): StatementValidationResult {
         errors.push("unresolved-system-source:" + fact.id);
       }
     } else if (fact.kind === "given") {
-      const occurrence = fact.source.occurrence;
+      const occurrence = typeof fact.source.occurrence === "number" ? fact.source.occurrence : Number.NaN;
       if (!Object.prototype.hasOwnProperty.call(fact.payload, "value") ||
           typeof fact.payload.value !== "number" || !Number.isFinite(fact.payload.value) ||
           typeof fact.payload.variable !== "string" || typeof fact.payload.unit !== "string" ||
@@ -539,7 +541,7 @@ export function validateStatementIR(value: unknown): StatementValidationResult {
       }
       if (fact.source.type !== "selectedPath" ||
           fact.source.relationId !== fact.payload.relationId ||
-          !Number.isSafeInteger(fact.source.stepIndex) || fact.source.stepIndex < 0 ||
+          typeof fact.source.stepIndex !== "number" || !Number.isSafeInteger(fact.source.stepIndex) || fact.source.stepIndex < 0 ||
           fact.id !== "selectedRelation:" + fact.source.stepIndex + ":" + fact.payload.relationId) {
         errors.push("unresolved-selected-path-source:" + fact.id);
       }
@@ -601,8 +603,7 @@ export function validateStatementIR(value: unknown): StatementValidationResult {
     errors.push("selected-relation-index-mismatch");
   }
   const availableOperandVariables = new Set<string>(
-    ir.facts.filter(fact => fact && fact.kind === "given" && fact.visibility && fact.payload)
-      .map(fact => fact.payload.variable)
+    ir.facts.flatMap(fact => fact.kind === "given" && fact.visibility ? [fact.payload.variable] : [])
   );
   for (const id of selectedIndexIds) {
     const relationFact = byId.get(id);
@@ -800,11 +801,11 @@ export function composeAlternatives(ir: StatementIR): StatementComposition[] {
 
   const layouts: Array<{ id: StatementLayout; children: Array<StatementCompositionNode | null> }> = [
     {
-      id: "narrative",
+      id: "narrative" as const,
       children: [system, givenParagraph, ...tables, selectedPath, goalParagraph]
     },
     ...(scalarGivens.length > 1 ? [{
-      id: "specification",
+      id: "specification" as const,
       children: [
         system,
         ...scalarGivens.map((fact, index) =>
@@ -816,7 +817,7 @@ export function composeAlternatives(ir: StatementIR): StatementComposition[] {
       ]
     }] : []),
     ...(goalParagraph ? [{
-      id: "question-first",
+      id: "question-first" as const,
       children: [goalParagraph, system, givenParagraph, ...tables, selectedPath]
     }] : [])
   ];
