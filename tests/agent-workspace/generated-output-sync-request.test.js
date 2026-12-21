@@ -55,6 +55,13 @@ test("feature branches are valid generated-output targets", () => {
     sourcePaths: ["src/topics/machine_design/springs/helical_coil/system.ts"]
   }), tasks);
   assert.equal(parsed.targetBranch, "feat/752-machine-design-springs-typescript");
+  const testTarget = validator.parseGeneratedOutputRequest(body({
+    targetBranch: "test/442-adversarial-statement-contract",
+    expectedHeadSha: "f".repeat(40),
+    profile: "typescript-focused",
+    sourcePaths: ["src/core/problem_statement.ts"]
+  }), tasks);
+  assert.equal(testTarget.targetBranch, "test/442-adversarial-statement-contract");
 });
 
 test("legacy profile-only requests retain their trusted output allowlist", () => {
@@ -235,4 +242,14 @@ test("source-derived workflow heredoc terminator survives YAML block indentation
     "YAML strips the run-block indentation; the shell here-document terminator must then start at column zero"
   );
   assert.ok(terminatorIndex < lines.findIndex((line, index) => index > terminatorIndex && line.trim() === "fi"));
+});
+
+
+test("generated-output promotions serialize on one shared branch-mutation queue", () => {
+  const workflow = fs.readFileSync(
+    path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml"),
+    "utf8"
+  );
+  assert.match(workflow, /^  group: generated-output-sync$/m);
+  assert.match(workflow, /^  cancel-in-progress: false$/m);
 });
