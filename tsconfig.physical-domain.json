@@ -41,6 +41,7 @@
     "src/core/statement_types.ts",
     "src/core/problem_statement.ts",
     "src/core/problem_gen.ts",
-    "tests/types/problem-generator.contract.ts"
+    "tests/types/problem-generator.contract.ts",
+    "src/core/derivation.ts"
   ]
 }
