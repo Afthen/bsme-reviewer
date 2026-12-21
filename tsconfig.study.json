@@ -17,6 +17,8 @@
     "tests/types/study.contract.ts",
     "src/ui/mcq_setup_view.ts",
     "src/ui/mcq_timer.ts",
-    "tests/types/mcq-ui.contract.ts"
+    "tests/types/mcq-ui.contract.ts",
+    "src/ui/unit_conversion_view.ts",
+    "tests/types/unit-conversion-view.contract.ts"
   ]
 }
