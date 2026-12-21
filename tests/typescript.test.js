@@ -16,6 +16,7 @@ import { auditExpressionDimensions, auditEquationDimensions, auditEquationEntity
 import { analyzeTempAST, solveUnitAlgebra } from "../src/cas/units/analysis.js";
 import { evaluatePhysicalAST, isExpressionInDegrees } from "../src/cas/units/evaluator.js";
 import * as unitSystem from "../src/cas/units/index.js";
+import { applyProblemUnitSampling, candidateUnitsFor, makeDraw, sampleByInverseTokens, sampleSystemMode, weightedCandidateOrder } from "../src/core/unit_sampler.js";
 import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } from "../src/cas/units/definitions.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -346,6 +347,57 @@ test("generated unit analysis JavaScript matches its strict TypeScript source", 
   }).outputText.trim();
   const actual = readFileSync(outputPath, "utf8").trim();
   assert.equal(actual, expected, "Generated unit analysis runtime must match TypeScript source.");
+});
+
+test("generated unit sampler JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/core/unit_sampler.ts");
+  const outputPath = path.join(root, "src/core/unit_sampler.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated unit sampler runtime must match TypeScript source.");
+});
+
+test("unit sampler preserves forced modes, deterministic injected draws, and display-unit eligibility", () => {
+  assert.equal(sampleSystemMode("SI"), "SI");
+  assert.equal(sampleSystemMode("US"), "US");
+  assert.equal(sampleSystemMode("MIXED"), "MIXED");
+  const draw = makeDraw({ x: { typical: [10, 20] } }, () => 0.5);
+  assert.equal(draw("x"), 15);
+  const candidates = [{ unit: "m", tokens: 1 }, { unit: "km", tokens: 1 }];
+  assert.deepEqual(weightedCandidateOrder(candidates).map(candidate => candidate.unit).sort(), ["km", "m"]);
+  assert.ok(candidateUnitsFor("SI", DIMENSIONS.LENGTH, "m").some(candidate => candidate.unit === "m"));
+  const state = { x: 2, _u: { x: "m" } };
+  const sampled = applyProblemUnitSampling(state, { x: { dimension: DIMENSIONS.LENGTH, unit: "m" } }, "SI");
+  assert.equal(sampled?.sys, "SI");
+  assert.equal(typeof sampled?.x, "number");
+});
+
+test("unit sampler preserves the random draw budget of each selection primitive", () => {
+  const originalRandom = Math.random;
+  let draws = 0;
+  try {
+    Math.random = () => { draws++; return 0.5; };
+    weightedCandidateOrder([
+      { unit: "m", tokens: 1 },
+      { unit: "km", tokens: 2 },
+      { unit: "ft", tokens: 3 }
+    ]);
+    assert.equal(draws, 3, "weighted ordering consumes one draw per candidate");
+    draws = 0;
+    assert.equal(sampleByInverseTokens([{ unit: "m", tokens: 1 }, { unit: "ft", tokens: 2 }]), "m");
+    assert.equal(draws, 1, "inverse-token sampling consumes one draw for multiple candidates");
+    draws = 0;
+    assert.equal(sampleByInverseTokens([{ unit: "m", tokens: 1 }]), "m");
+    assert.equal(draws, 0, "single-candidate sampling consumes no draw");
+    draws = 0;
+    assert.equal(sampleSystemMode(null), "US");
+    assert.equal(draws, 1, "unforced system selection consumes one draw");
+  } finally {
+    Math.random = originalRandom;
+  }
 });
 
 test("generated unit-system public barrel matches its strict TypeScript source", () => {
