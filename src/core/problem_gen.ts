@@ -66,6 +66,7 @@ type MutableStep = SolutionStep & {
 };
 type MasteryResolver = MasteryLookup;
 type TopicRecord = Omit<ProblemTopic, "equations"> & import("./physical_constraints.js").PhysicalTopic & {
+  readonly id: string;
   readonly title?: string;
   readonly varsDb: VariableDatabase;
   readonly equations?: readonly EquationEntityLike[];
