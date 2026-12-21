@@ -16,12 +16,13 @@
     "taskId": {
       "type": "string",
       "enum": [
-        "repository-checks",
         "browser-e2e",
         "derivation-focused",
         "full-verification",
-        "ui-quality",
-        "typescript-focused"
+        "governance-checks",
+        "repository-checks",
+        "typescript-focused",
+        "ui-quality"
       ]
     },
     "executionProfile": {

@@ -399,6 +399,42 @@
         "tests",
         "tsconfig.derivation.json"
       ]
+    },
+    "governance-checks": {
+      "description": "Run repository-local task-graph, branch-lifecycle, API-budget, post-CI coalescing, and ready-queue contract checks without browser or write permissions.",
+      "requiresChromium": false,
+      "evidencePaths": [],
+      "commands": [
+        {
+          "id": "task-graph-contract",
+          "argv": [
+            "npm",
+            "run",
+            "validate:task-graph"
+          ],
+          "timeoutSeconds": 120
+        },
+        {
+          "id": "branch-lifecycle-contract",
+          "argv": [
+            "npm",
+            "run",
+            "validate:branch-lifecycle"
+          ],
+          "timeoutSeconds": 120
+        },
+        {
+          "id": "governance-regressions",
+          "argv": [
+            "npm",
+            "run",
+            "test:governance"
+          ],
+          "timeoutSeconds": 600
+        }
+      ],
+      "outputPaths": [],
+      "writePaths": []
     }
   }
 }

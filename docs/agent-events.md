@@ -1,0 +1,37 @@
+# Agent event metadata
+
+## Purpose
+
+Task metadata describes the intended work item. Event metadata describes a specific source-native occurrence in that work's lifecycle. They are separate contracts: issue numbers, PR numbers, branch names, run IDs, and task IDs must not be treated as interchangeable identities.
+
+The repository uses the shared Wallet-derived event format, adapted to BSME Reviewer. Its universal rules live in `CORE_RULES.md`; this document records only the repository-specific adoption and implementation paths.
+
+## Sources of truth
+
+- GitHub issue and PR creation/update/merge timestamps are authoritative event times.
+- GitHub Actions supplies workflow run IDs and run timestamps.
+- A request/task ID identifies the bounded work item; execution and event IDs identify a particular attempt and occurrence.
+- Commit trailers carry task/execution/event correlation for commits created after the repository's event-trailer activation boundary.
+- No manually invented timestamp or agent identity may replace a source-native GitHub timestamp or controller-owned field.
+
+## Versioned records
+
+Issue and PR bodies may carry a top-level `agent-event:v1` or `agent-event:v2` block. The block contains one fenced JSON object and must be validated against the committed metadata parser. New schema-v3 records omit manually authored `occurredAt` and `recordedAt`; source-native GitHub timestamps remain authoritative.
+
+Recognized commit trailers include `Task-Id`, `Execution-Id`, `Event-Id`, `Run-Id`, and repository-qualified `Run-Reference`. Do not add an agent identifier. A local `Run-Id` must resolve to a workflow run in this repository. A run from another repository uses `Run-Reference: owner/repo#id` and the corresponding schema-v3 `runCorrelation` object.
+
+## Audit and adoption boundary
+
+The event audit is a read-only diagnostic. Historical records created before the BSME adoption PR's source-native merge timestamp are not retroactively rewritten or treated as proof of current compliance. The activation PR and its source-native merge record establish the boundary. Later assistant-authored work is checked against the event contract and commit-trailer policy.
+
+Historical exceptions must never be copied from another repository. Any future BSME remediation must be individually owner-authorized, tied to the exact immutable PR/commit SHA, and documented without rewriting source history. The current remediation manifest is intentionally empty.
+
+## Implementation
+
+- `scripts/agent-event-metadata.cjs` and `scripts/agent-event-metadata.v2.cjs`: parse and validate versioned metadata.
+- `scripts/agent-event-audit.cjs`: validate source-native issue, PR, comment, review, workflow, and commit evidence.
+- `scripts/github-task-snapshot.cjs`: capture read-only repository evidence.
+- `scripts/validate-agent-task-graph.cjs`: run task-graph validation and surface event-audit diagnostics as warnings rather than blocking unrelated product integration.
+- `.github/workflows/agent-task-graph-core.yml`: execute the audit with bounded API budgets and resumable checkpoints.
+
+The audit does not authenticate human authorship from GitHub account identity or marker absence. Markers are routing annotations, not signatures.

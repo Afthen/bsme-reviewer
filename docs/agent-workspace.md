@@ -56,6 +56,7 @@ Task definitions live in `scripts/agent-workspace/tasks.json`, not in the reques
 | `browser-e2e` | Canonical browser harness and learner journeys | Yes |
 | `full-verification` | Strict typing, full regression/audits, browser journeys, deterministic benchmarks | Yes |
 | `ui-quality` | Contrast, accessibility, and browser-interface checks | Yes |
+| `governance-checks` | Task-graph, branch-lifecycle, rate-budget, coalescing, and ready-queue contracts | No |
 
 The task profile determines the fixed command list, timeouts, evidence paths, generated output paths, and allowed write paths. Requests cannot override these controls.
 
