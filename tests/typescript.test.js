@@ -552,3 +552,17 @@ for (const relativePath of [
     assert.equal(actual, expected, `Generated runtime for ${relativePath} must match TypeScript source.`);
   });
 }
+
+
+for (const moduleName of ["statement_ir", "problem_statement"]) {
+  test(`generated ${moduleName} JavaScript matches its strict TypeScript source`, () => {
+    const sourcePath = path.join(root, `src/core/${moduleName}.ts`);
+    const outputPath = path.join(root, `src/core/${moduleName}.js`);
+    const source = readFileSync(sourcePath, "utf8");
+    const expected = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+    }).outputText.trim();
+    const actual = readFileSync(outputPath, "utf8").trim();
+    assert.equal(actual, expected, `Generated ${moduleName} runtime must match TypeScript source.`);
+  });
+}
