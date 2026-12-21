@@ -715,3 +715,44 @@ test("mixed-unit givens preserve each variable's own unit identity through seman
   assert.match(html, /2\.5/);
   assert.match(html, /101\.3/);
 });
+
+
+test("cross-domain statement facts remain explicit and independent without a selected relation", async () => {
+  const airTopic = await loadTopic("hvac_air_properties");
+  const dieselTopic = await loadTopic("powerplant_design_diesel_cycle");
+  const airState = airTopic.createSystem({ sys: "SI" });
+  const dieselState = dieselTopic.createSystem({ sys: "SI" });
+  const varsDb = { ...airTopic.varsDb, ...dieselTopic.varsDb };
+  const system = {
+    t_db: airState.t_db,
+    r_k: dieselState.r_k,
+    W_net: dieselState.W_net,
+    _u: {
+      t_db: airState._u.t_db,
+      r_k: dieselState._u.r_k,
+      W_net: dieselState._u.W_net
+    }
+  };
+  const document = buildProblemStatementDocument(
+    ["t_db", "r_k"],
+    ["W_net"],
+    system,
+    varsDb,
+    { noun: "combined thermal-plant and air-handling scenario" },
+    { seed: "cross-domain-independent-facts" }
+  );
+  assert.equal(document.statementIR.validation.valid, true);
+  assert.equal(document.statementIR.validation.supported, true);
+  assert.deepEqual(document.statementIR.selectedRelationFactIds, []);
+  const givens = document.statementIR.facts.filter(fact => fact.kind === "given");
+  const goal = document.statementIR.facts.find(fact => fact.kind === "goal");
+  assert.deepEqual(givens.map(fact => fact.payload.variable).sort(), ["r_k", "t_db"]);
+  assert.equal(givens.find(fact => fact.payload.variable === "t_db").payload.value, airState.t_db);
+  assert.equal(givens.find(fact => fact.payload.variable === "r_k").payload.value, dieselState.r_k);
+  assert.equal(Object.hasOwn(goal.payload, "value"), false);
+  const html = renderProblemStatementDocument(document);
+  assert.match(html, /Dry-Bulb Temperature/i);
+  assert.match(html, /Compression Ratio/i);
+  assert.match(html, /Net Work/i);
+  assert.doesNotMatch(html, /selectedRelation|eq_diesel|eq_psychrometric/);
+});
