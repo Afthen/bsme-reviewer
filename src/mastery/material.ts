@@ -162,7 +162,7 @@ export function buildEquationMaterialProjection(topics: readonly MaterialTopic[]
         const admission = equation.id ? topic.equationAdmissions?.[equation.id] || null : null;
         return Object.freeze({
           id: equation.id,
-          masteryId: key || undefined,
+          masteryId: key,
           name: equation.name || equation.id || "Unnamed formula",
           canonicalTex: equation.canonicalTex || "",
           kind: equation.kind || "governing",
