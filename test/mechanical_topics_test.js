@@ -2516,6 +2516,7 @@ test("Shigley preloaded-joint relations preserve the before-separation and proof
     "the synthetic proof-load boundary is reached before joint separation");
 
   state.P = proofLoad;
+  state.F_b = state.F_i + state.C * state.P;
   close(evaluateTopicRelation(topic, "eq_thread_joint_bolt_load", state), state.F_p,
     "bolt load at proof boundary");
   close(evaluateTopicRelation(topic, "eq_thread_joint_proof_factor", state), 1,
@@ -2524,13 +2525,16 @@ test("Shigley preloaded-joint relations preserve the before-separation and proof
     "member clamp remains positive at the selected proof boundary");
 
   state.P = proofLoad + 1;
+  state.F_b = state.F_i + state.C * state.P;
   assert.ok(evaluateTopicRelation(topic, "eq_thread_joint_proof_factor", state) < 1,
     "proof factor falls below one immediately beyond the proof boundary");
 
   state.P = separationLoad;
+  state.F_m = state.F_i - (1 - state.C) * state.P;
   close(evaluateTopicRelation(topic, "eq_thread_joint_member_clamp", state), 0,
     "member clamp at separation");
   state.P = separationLoad + 1;
+  state.F_m = state.F_i - (1 - state.C) * state.P;
   assert.ok(evaluateTopicRelation(topic, "eq_thread_joint_member_clamp", state) < 0,
     "negative clamp marks the algebraic post-separation region outside the model's pre-separation validity");
 });
