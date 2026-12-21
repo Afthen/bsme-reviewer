@@ -2,7 +2,7 @@ name: Branch lifecycle audit after PR checks
 
 on:
   workflow_run:
-    workflows: ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline"]
+    workflows: ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline", "Spatial Diagram Visual Verification"]
     types: [completed]
 
 permissions:
@@ -55,7 +55,7 @@ jobs:
           AUDIT_ALREADY_COMPLETED: ${{ steps.marker.outputs.cache-hit }}
         with:
           script: |
-            const { selectPostCiAudit, requiresUiQuality, requiresBrowserPerformance } =
+            const { selectPostCiAudit, requiresUiQuality, requiresBrowserPerformance, requiresSpatialVisualVerification } =
               require("./scripts/audit-workflow-coalescing.cjs");
             const sourceRun = context.payload.workflow_run;
             const pullRequestNumber = Number(process.env.SOURCE_PR_NUMBER);
@@ -89,7 +89,8 @@ jobs:
                 pullRequest: pr.data,
                 workflowRuns,
                 uiQualityRequired: requiresUiQuality(filenames),
-                browserPerformanceRequired: requiresBrowserPerformance(filenames)
+                browserPerformanceRequired: requiresBrowserPerformance(filenames),
+                spatialVisualRequired: requiresSpatialVisualVerification(filenames)
               });
             }
             core.info("Post-CI branch-lifecycle decision: " + JSON.stringify(decision));

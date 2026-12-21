@@ -14,12 +14,16 @@ const {
   UI_QUALITY_DIRECTORY_PREFIXES,
   requiresUiQuality,
   requiresBrowserPerformance,
+  SPATIAL_VISUAL_EXACT_PATHS,
+  SPATIAL_VISUAL_DIRECTORY_PREFIXES,
+  requiresSpatialVisualVerification,
   selectPostCiAudit
 } = require("../scripts/audit-workflow-coalescing.cjs");
 
 const uiWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/ui-quality.yml"), "utf8");
 const taskGraphWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/agent-task-graph-workflow-run.yml"), "utf8");
 const branchLifecycleWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/branch-lifecycle-audit.yml"), "utf8");
+const spatialVisualWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/spatial-visual.yml"), "utf8");
 
 function fixture({ uiQualityRequired = true, includeUiRun = true } = {}) {
   const headSha = "a".repeat(40);
@@ -119,7 +123,7 @@ test("failed required Regression and stale PR heads remain rejected", () => {
 test("default selection remains conservative and requires both workflows", () => {
   const input = fixture({ includeUiRun: false });
   delete input.uiQualityRequired;
-  assert.equal(REQUIRED_CI_WORKFLOWS.length, 3);
+  assert.equal(REQUIRED_CI_WORKFLOWS.length, 4);
   assert.equal(selectPostCiAudit(input).shouldRun, false);
 });
 
@@ -154,9 +158,10 @@ const taskProfiles = JSON.parse(fs.readFileSync(
 )).tasks;
 
 test("branch-lifecycle post-CI audit waits for all path-required BSME workflows", () => {
-  assert.match(branchLifecyclePostCiWorkflow, /workflows: \["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline"\]/);
+  assert.ok(branchLifecyclePostCiWorkflow.includes('workflows: ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline", "Spatial Diagram Visual Verification"]'));
   assert.match(branchLifecyclePostCiWorkflow, /requiresUiQuality/);
   assert.match(branchLifecyclePostCiWorkflow, /requiresBrowserPerformance/);
+  assert.match(branchLifecyclePostCiWorkflow, /requiresSpatialVisualVerification/);
   assert.match(branchLifecyclePostCiWorkflow, /selectPostCiAudit/);
   assert.match(branchLifecyclePostCiWorkflow, /pr\.data\.head\?\.sha !== sourceRun\.head_sha/);
   assert.match(branchLifecyclePostCiWorkflow, /post-ci-branch-lifecycle-v1-/);
@@ -190,4 +195,40 @@ test("read-only workspace performs cache lookup without requesting cache-write a
   const cacheSteps = workspaceWorkflow.split(/(?=      - (?:name|uses):)/g).filter(step => step.includes("uses: actions/cache@"));
   assert.equal(cacheSteps.length, 2, "npm and Playwright caches are the only workspace caches");
   for (const step of cacheSteps) assert.ok(step.includes("lookup-only: true"));
+});
+
+
+test("spatial-visual matcher mirrors the workflow's exact and wildcard path contract", () => {
+  for (const filename of SPATIAL_VISUAL_EXACT_PATHS) {
+    assert.ok(spatialVisualWorkflow.includes('- "' + filename + '"') || spatialVisualWorkflow.includes("- '" + filename + "'"), "workflow path missing: " + filename);
+  }
+  for (const prefix of SPATIAL_VISUAL_DIRECTORY_PREFIXES) {
+    assert.ok(spatialVisualWorkflow.includes('"' + prefix + '**"'), "workflow directory path missing: " + prefix);
+  }
+  assert.ok(spatialVisualWorkflow.includes('"src/topics/**/index.js"'));
+  assert.ok(spatialVisualWorkflow.includes('"src/topics/**/spatial_composition.js"'));
+  assert.ok(spatialVisualWorkflow.includes('"src/topics/**/diagram.js"'));
+  assert.ok(spatialVisualWorkflow.includes('"test/spatial_*_test.js"'));
+  assert.equal(requiresSpatialVisualVerification(["src/topics/hvac/air_handling/pure_outside_air/index.js"]), true);
+  assert.equal(requiresSpatialVisualVerification(["src/topics/machine_design/spur_gears/diagram.js"]), true);
+  assert.equal(requiresSpatialVisualVerification(["docs/architecture.md"]), false);
+});
+
+test("post-CI waits for spatial visual verification when topic index paths trigger it", () => {
+  const input = fixture({ uiQualityRequired: false, includeUiRun: false });
+  input.spatialVisualRequired = true;
+  assert.equal(selectPostCiAudit(input).shouldRun, false, "missing spatial visual run must defer the audit");
+  const spatial = {
+    id: 104, name: "Spatial Diagram Visual Verification", event: "pull_request",
+    head_sha: input.sourceRun.head_sha, run_number: 13, run_attempt: 1,
+    status: "completed", conclusion: "success"
+  };
+  input.workflowRuns.push(spatial);
+  input.sourceRun = { ...spatial, pull_requests: [{ number: 42 }] };
+  assert.deepEqual(selectPostCiAudit(input), {
+    shouldRun: true,
+    reason: "latest-open-pr-head-has-all-required-ci-runs"
+  });
+  input.workflowRuns[2].conclusion = "failure";
+  assert.equal(selectPostCiAudit(input).shouldRun, false, "failed spatial visual attempt must defer the audit");
 });

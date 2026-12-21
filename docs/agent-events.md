@@ -52,8 +52,9 @@ The branch-lifecycle post-CI caller is a separate trigger from the repository-wi
 - `BSME Reviewer Tests` is always required.
 - `UI Quality` is required when the complete changed-path set intersects the UI-quality contract.
 - `Browser Performance Baseline` is required when the complete changed-path set intersects the browser-performance contract.
+- `Spatial Diagram Visual Verification` is required when the complete changed-path set intersects its own workflow path contract, including topic `index.js` files, spatial topic modules, spatial runtime modules, and visual fixtures.
 
-The caller rejects non-PR workflow runs, missing PR associations, closed PRs, stale head SHAs, failed or incomplete required runs, and older attempts superseded by a later attempt. It checks the complete changed-file list and latest workflow runs for the exact source SHA. A successful immutable cache marker keyed by PR number, PR head SHA, and trusted validator SHA coalesces duplicate completions. The marker is written only after the reusable branch-lifecycle audit succeeds. A failed or deferred audit does not create a success marker.
+The caller rejects non-PR workflow runs, missing PR associations, closed PRs, stale head SHAs, failed or incomplete required runs, and older attempts superseded by a later attempt. It checks the complete changed-file list and latest workflow runs for the exact source SHA, including the spatial-visual workflow when its path filter matches. A successful immutable cache marker keyed by PR number, PR head SHA, and trusted validator SHA coalesces duplicate completions. The marker is written only after the reusable branch-lifecycle audit succeeds. A failed or deferred audit does not create a success marker.
 
 The reusable audit receives only the permissions needed by its snapshot/cache path. The preflight remains read-only; cache-write permission is scoped to the audit and marker jobs. The post-CI audit is supplemental repository-wide evidence and must not become a required application check that blocks unrelated product PRs.
 
