@@ -101,7 +101,7 @@ function stripWrappingParens(s: string): string {
 function splitRateParts(unitStr: string): { num: string; den: string } | null {
   if (!unitStr) return null;
   let depth = 0;
-  const cuts = [];
+  const cuts: number[] = [];
   for (let i = 0; i < unitStr.length; i++) {
     const c = unitStr[i];
     if (c === "(") depth++;
@@ -302,7 +302,7 @@ export function formatComponentMismatch(unitA: string, unitB: string, dimA: stri
   const astA = parseUnitToSemanticAST(unitA, dimA);
   const astB = parseUnitToSemanticAST(unitB, dimB);
 
-  const usedB = new Set();
+  const usedB = new Set<number>();
   const pairs: Array<[UnitFactor, UnitFactor]> = [];
   for (const fA of astA) {
     const baseMetaA = BASE_UNITS[fA.base];
@@ -319,8 +319,8 @@ export function formatComponentMismatch(unitA: string, unitB: string, dimA: stri
   }
 
   if (pairs.length === astA.length && usedB.size === astB.length && pairs.length > 0) {
-    const steps = [];
-    const scalars = [];
+    const steps: string[] = [];
+    const scalars: number[] = [];
 
     for (const [fA, matchB] of pairs) {
       if (fA.base === matchB.base && fA.prefix === matchB.prefix) continue;
@@ -446,8 +446,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
 
   const markCancelled = (tok: string, idx: number | null | undefined): void => {
     if (idx === null || idx === undefined) return;
-    if (!cancelledIndicesByToken[tok]) cancelledIndicesByToken[tok] = new Set();
-    cancelledIndicesByToken[tok].add(idx);
+    (cancelledIndicesByToken[tok] ??= new Set<number>()).add(idx);
   };
 
   function registryRatio(fromUnit: string, toUnit: string): number {
@@ -552,7 +551,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
         if (Math.abs(prefixRatio - 1) > 1e-6) {
           scalars.push(parseFloat((prefixRatio > 1 ? prefixRatio : 1 / prefixRatio).toPrecision(6)));
           if (prefixRatio > 1) {
-            conversionsByToken[entry.tok].push(` \\cdot ${fmtScale(prefixRatio)} \\, \\cfrac{\\cancel{${unitToTex(baseForceStr)}}}{\\cancel{${unitToTex(fStr)}}}`);
+            (conversionsByToken[entry.tok] ??= []).push(` \\cdot ${fmtScale(prefixRatio)} \\, \\cfrac{\\cancel{${unitToTex(baseForceStr)}}}{\\cancel{${unitToTex(fStr)}}}`);
           } else {
             conversionsByToken[entry.tok].push(` \\cdot \\cfrac{\\cancel{${unitToTex(baseForceStr)}}}{${fmtScale(1 / prefixRatio)} \\, \\cancel{${unitToTex(fStr)}}}`);
           }
@@ -665,7 +664,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
 
     if (atomPower > 0) {
       if (ratio > 1) {
-        conversionsByToken[tok].push(` \\cdot ${texVal} \\, \\cfrac{${tgtTex}}{${srcTex}}`);
+        (conversionsByToken[tok] ??= []).push(` \\cdot ${texVal} \\, \\cfrac{${tgtTex}}{${srcTex}}`);
       } else {
         conversionsByToken[tok].push(` \\cdot \\cfrac{${tgtTex}}{${texVal} \\, ${srcTex}}`);
       }
@@ -773,7 +772,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
 
       if (tIdx >= 0) {
         usedTargetIndices.add(tIdx);
-        const tAtom = targetAst[tIdx];
+        const tAtom = targetAst[tIdx]!;
         const tgtPow = Math.max(1, Math.round(Math.abs(tAtom.power / src.exp)));
         const srcPow = Math.abs(src.atom.power);
         const srcStr = atomToPoweredUnitString(src.atom, srcPow);
@@ -845,8 +844,9 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
     const families = new Map<string, SourceAtom[]>();
     for (const src of sourceAtoms) {
       if (src.matched) continue;
-      if (!families.has(src.family)) families.set(src.family, []);
-      families.get(src.family).push(src);
+      const familyEntries = families.get(src.family);
+      if (familyEntries) familyEntries.push(src);
+      else families.set(src.family, [src]);
     }
 
     for (const [family, entries] of families) {
@@ -1008,7 +1008,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
   // 3. Residual dimension-family alignment (e.g. D_m / d_w^3 -> mm^-2, G * d_w^4 / D_m^3 -> lb_f/in)
   const stillUnmatched = sourceAtoms.filter(s => !s.matched);
   if (stillUnmatched.length > 0) {
-    const families = new Map();
+    const families = new Map<string, SourceAtom[]>();
     for (const src of stillUnmatched) {
       if (!families.has(src.family)) families.set(src.family, []);
       families.get(src.family).push(src);
@@ -1192,8 +1192,8 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
 
   const resolvedUnitsByToken: Record<string, string> = {};
   for (const entry of tokenEntries) {
-    const nums = [];
-    const dens = [];
+    const nums: string[] = [];
+    const dens: string[] = [];
     for (const src of sourceAtoms) {
       if (src.tok !== entry.tok) continue;
       const uPart = src.resolvedUnit || atomToPoweredUnitString(src.atom, Math.abs(src.atom.power));
