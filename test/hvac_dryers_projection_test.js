@@ -121,7 +121,12 @@ test("industrial dryer discrete samples remain defined at both random-source end
   assert.ok(topic);
   for (const sys of ["SI", "US"]) {
     for (const endpoint of [-1, 1]) {
-      const system = topic.createSystem({ sys, rng: () => endpoint });
+      let system;
+      try {
+        system = topic.createSystem({ sys, rng: () => endpoint });
+      } catch (error) {
+        throw new Error(`${sys} endpoint=${endpoint}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+      }
       verifyDryerGroundTruth(system);
       for (const [key, value] of Object.entries(system)) {
         if (typeof value === "number") assert.ok(Number.isFinite(value), `${sys} endpoint=${endpoint}: ${key} must be finite`);
