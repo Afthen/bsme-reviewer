@@ -72,7 +72,7 @@ function getDisplayMetadata(meta: DerivationMeta): ConstantDisplayMetadata {
   const display = "display" in meta ? meta.display : undefined;
   return {
     isConstant: meta["isConstant"] === true,
-    unit: meta.unit,
+    ...(meta.unit ? { unit: meta.unit } : {}),
     display: typeof display === "string" || typeof display === "number" ? display : null
   };
 }
@@ -136,7 +136,7 @@ function buildUnitFrameConversion(rawVal: number, fromUnit: string, toUnit: stri
     const ratio = fromBag.scale / toBag.scale;
     return { tex: `${formattedRaw} \\,\\cdot ${fmtScale(ratio, true)}`, scalars: [ratio] };
   }
-  let scaleConv = { tex: "", scalars: [] };
+  let scaleConv: { tex: string; scalars: number[] } = { tex: "", scalars: [] };
   if (absFrom !== absTo) {
     const fromAtoms = parseUnitToSemanticAST(absFrom, dimension);
     const toAtoms = parseUnitToSemanticAST(absTo, dimension);
@@ -200,7 +200,7 @@ export function buildAlignedDerivationWithAnalysis(
   const targetSymbol: string = S._displaySymbols?.[canonicalTarget] || S._displaySymbols?.[targetVar] || targetMeta.symbol || targetVar;
   const targetUnit: string = S._u?.[canonicalTarget] || S._u?.[targetVar] || targetMeta.unit || "";
 
-  const formulaRhs: string = rhsExpr || (baseFormula && baseFormula.includes("=") ? baseFormula.split("=")[1].trim() : baseFormula) || "";
+  const formulaRhs: string = rhsExpr || (baseFormula && baseFormula.includes("=") ? (baseFormula.split("=")[1] || "").trim() : baseFormula) || "";
   const evalState: DerivationState = { ...S, ...overrides, _u: { ...(S._u || {}) } };
   const activeUnitMap: Record<string, string> = { ...(S._u || {}) };
   const workingVarsDb: Record<string, VariableMetadata | undefined> = { ...varsDb };
@@ -230,7 +230,7 @@ export function buildAlignedDerivationWithAnalysis(
     if (unitAnalysis.preConversions && unitAnalysis.preConversions.length > 0) {
       unitAnalysis.preConversions.forEach(pc => {
         const meta: DerivationMeta = workingVarsDb[pc.canonicalKey] || workingVarsDb[pc.token] || EMPTY_META;
-        const convUnit = pc.toUnit || pc.targetUnit || "__PRE_CONVERTED__";
+        const convUnit = pc.toUnit || "__PRE_CONVERTED__";
         const sym = S._displaySymbols?.[pc.canonicalKey] ||
           S._displaySymbols?.[pc.token] ||
           toLatexSymbol(pc.token, workingVarsDb);
@@ -293,7 +293,8 @@ export function buildAlignedDerivationWithAnalysis(
       }
 
       const rawVal = evalState[key];
-      const alignedVal = convertUnitValue(rawVal, currU, targetU, meta.dimension);
+      if (typeof rawVal !== "number") return;
+      const alignedVal = convertUnitValue(rawVal, currU, targetU, meta.dimension || null);
       const sym = S._displaySymbols?.[cKey] || S._displaySymbols?.[key] || toLatexSymbol(key, workingVarsDb);
       const formattedRaw = formatGivenValue(rawVal, getDisplayMetadata(meta), true, currU, sciOptsFor(key, rawVal, meta));
       const alignedFormatted = fmtSigFig(alignedVal, 6, true, sciOptsFor(key, alignedVal, meta));
@@ -351,7 +352,8 @@ export function buildAlignedDerivationWithAnalysis(
       } else {
         const counts = new Map<string, number>();
         for (const u of pointUnits) counts.set(u, (counts.get(u) || 0) + 1);
-        rowPointFrame = [...counts.entries()].sort((a, b) => (b[1] - a[1]) || (getUnitOffset(a[0]) - getUnitOffset(b[0])))[0][0];
+        const mostCommonPointFrame = [...counts.entries()].sort((a, b) => (b[1] - a[1]) || (getUnitOffset(a[0]) - getUnitOffset(b[0])))[0];
+        rowPointFrame = mostCommonPointFrame?.[0] ?? null;
       }
       for (const tok of unliftedPoints) {
         alignLeafToUnit(tok, rowPointFrame);
@@ -367,13 +369,13 @@ export function buildAlignedDerivationWithAnalysis(
       if (!u || u === "dimless" || u === "ratio" || u === "%" || u === "\\%") continue;
       const cK = resolveCanonicalKey(k, workingVarsDb);
       const m: VariableMetadata = workingVarsDb[cK] || workingVarsDb[k] || EMPTY_META;
-      const bag = getUnitAtomBag(u, m.dimension);
+      const bag = getUnitAtomBag(u, m.dimension || null);
       const dKey = JSON.stringify(Object.entries(bag.dimMap).sort());
       if (!dimPeers.has(dKey)) dimPeers.set(dKey, []);
       dimPeers.get(dKey).push({ key: k, unit: u, bag, meta: m });
     }
     const tBagPre: UnitAtomBag | null = rowTargetUnit && rowTargetUnit !== "dimless" && rowTargetUnit !== "ratio"
-      ? getUnitAtomBag(rowTargetUnit, targetMeta.dimension)
+      ? getUnitAtomBag(rowTargetUnit, targetMeta.dimension || null)
       : null;
     const tDimKeyPre = tBagPre ? JSON.stringify(Object.entries(tBagPre.dimMap).sort()) : null;
     for (const [dKey, peers] of dimPeers.entries()) {
@@ -385,7 +387,8 @@ export function buildAlignedDerivationWithAnalysis(
       } else {
         const counts = new Map<string, number>();
         for (const p of peers) counts.set(p.unit, (counts.get(p.unit) || 0) + 1);
-        frameU = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+        const mostCommonFrame = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+        frameU = mostCommonFrame?.[0] ?? null;
       }
       if (!frameU) continue;
       for (const p of peers) {
@@ -407,7 +410,7 @@ export function buildAlignedDerivationWithAnalysis(
         const leaves = [];
         let pureIds = true;
         (function walk(n) {
-          const u = n && n.type === "group" ? n.expr : n;
+          const u: MathAst | null = n?.type === "group" ? n.expr : n;
           if (u && u.type === "binary" && (u.op === "+" || u.op === "-")) {
             walk(u.left);
             walk(u.right);
@@ -445,7 +448,7 @@ export function buildAlignedDerivationWithAnalysis(
               const frame = kind === "point" ? pointFrame
                 : kind === "delta" ? deltaFrame
                 : (sameDimAsTarget ? targetUnit : units[0]);
-              alignLeafToUnit(l.key, frame);
+              if (frame) alignLeafToUnit(l.key, frame);
             });
             return;
           }
@@ -461,7 +464,7 @@ export function buildAlignedDerivationWithAnalysis(
       if (tempInfo.tempState === "abs" || (tempInfo.liftTokens.size > 0 && unliftedPoints.length === 0)) {
         rowTargetUnit = absLiftTarget;
       } else if (unliftedPoints.length > 0) {
-        rowTargetUnit = unitOfKey(unliftedPoints[0]);
+        rowTargetUnit = unitOfKey(unliftedPoints[0] || "");
       }
     }
 
@@ -649,7 +652,8 @@ export function buildAlignedDerivationWithAnalysis(
       );
       const testItems = countConversionItems(testAnalysis);
       if (testItems < baselineItems) {
-        const rawVal = evalState[tok];\n        if (typeof rawVal !== "number") continue;\n        if (typeof rawVal !== "number") continue;
+        const rawVal = evalState[tok];
+        if (typeof rawVal !== "number") continue;
         const altVal = formatValueInUnit(
           valueToCoherentBase(rawVal, currU, constEntry.dimension),
           altU,
@@ -707,7 +711,7 @@ export function buildAlignedDerivationWithAnalysis(
   const displayCanonical = canonicalTex || casToTex(baseFormula, varsDb);
 
   const formulaLhs = baseFormula && baseFormula.includes("=")
-    ? baseFormula.split("=")[0].trim()
+    ? (baseFormula.split("=")[0] || "").trim()
     : "";
   const isAlreadyIsolated = formulaLhs !== "" && (
     formulaLhs === targetVar ||
@@ -740,7 +744,7 @@ export function buildAlignedDerivationWithAnalysis(
   const requiredTargetScaleApplied = !!(requiredUnits && typeof requiredUnits === "object"
     && Number.isFinite(unitAnalysis?.numericConversionFactor)
     && Math.abs(unitAnalysis.numericConversionFactor - 1) > 1e-12);
-  const needsPostConv = !suppressTargetResult && !requiredTargetScaleApplied && typeof val === "number" && Number.isFinite(val)
+  const needsPostConv = Boolean(!suppressTargetResult && !requiredTargetScaleApplied && typeof val === "number" && Number.isFinite(val)
     && rowTargetUnit && targetUnit && rowTargetUnit !== targetUnit
     && rowFrameBag && targetFrameBag
     && !rowFrameBag.isUnknown && !targetFrameBag.isUnknown
