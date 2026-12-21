@@ -195,7 +195,8 @@
         "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.js",
         "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/relations.js",
         "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/schema.js",
-        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.js"
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.js",
+        "src/ui/curriculum_explorer_view.js"
       ],
       "writePaths": [
         "src",
@@ -355,7 +356,8 @@
         "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.js",
         "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/relations.js",
         "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/schema.js",
-        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.js"
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.js",
+        "src/ui/curriculum_explorer_view.js"
       ],
       "writePaths": [
         "src",
