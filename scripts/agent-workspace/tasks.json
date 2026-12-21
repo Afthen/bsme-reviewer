@@ -27,17 +27,7 @@
           "timeoutSeconds": 1800
         }
       ],
-      "outputPaths": [
-        "src/core/physical-domain.js",
-        "src/topics/index.js",
-        "src/mcq/index.js",
-        "src/core/dimensions.js",
-        "src/core/physical_constraints.js",
-        "src/core/constants_registry.js",
-        "src/cas/units/ast.js",
-        "src/cas/units/definitions.js",
-        "src/cas/units/scales.js"
-      ],
+      "outputPaths": [],
       "writePaths": []
     },
     "browser-e2e": {
@@ -55,17 +45,7 @@
           "timeoutSeconds": 1800
         }
       ],
-      "outputPaths": [
-        "src/core/physical-domain.js",
-        "src/topics/index.js",
-        "src/mcq/index.js",
-        "src/core/dimensions.js",
-        "src/core/physical_constraints.js",
-        "src/core/constants_registry.js",
-        "src/cas/units/ast.js",
-        "src/cas/units/definitions.js",
-        "src/cas/units/scales.js"
-      ],
+      "outputPaths": [],
       "writePaths": []
     },
     "full-verification": {
@@ -75,6 +55,24 @@
         "tmp/test_out.txt"
       ],
       "commands": [
+        {
+          "id": "build-typescript-runtime",
+          "argv": [
+            "npm",
+            "run",
+            "build:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "generate-registries",
+          "argv": [
+            "npm",
+            "run",
+            "gen:registry"
+          ],
+          "timeoutSeconds": 300
+        },
         {
           "id": "build-types",
           "argv": [
@@ -123,14 +121,33 @@
       ],
       "outputPaths": [
         "src/core/physical-domain.js",
-        "src/topics/index.js",
-        "src/mcq/index.js",
         "src/core/dimensions.js",
         "src/core/physical_constraints.js",
         "src/core/constants_registry.js",
         "src/cas/units/ast.js",
         "src/cas/units/definitions.js",
-        "src/cas/units/scales.js"
+        "src/cas/units/scales.js",
+        "src/core/unit_sampler.js",
+        "src/core/statement_ir.js",
+        "src/core/problem_statement.js",
+        "src/cas/ast.js",
+        "src/cas/algebra.js",
+        "src/cas/latex.js",
+        "src/cas/units/dimensional_analysis.js",
+        "src/cas/units/analysis.js",
+        "src/cas/units/evaluator.js",
+        "src/cas/units/index.js",
+        "src/core/relation_builder.js",
+        "src/core/equation.js",
+        "src/core/graph_solver.js",
+        "src/mastery/constants.js",
+        "src/mastery/statistics.js",
+        "src/mastery/material.js",
+        "src/core/derivation.js",
+        "src/core/unit_catalog.js",
+        "src/core/problem_gen.js",
+        "src/topics/index.js",
+        "src/mcq/index.js"
       ],
       "writePaths": [
         "src",
@@ -171,11 +188,7 @@
           "timeoutSeconds": 1200
         }
       ],
-      "outputPaths": [
-        "src/core/physical-domain.js",
-        "src/topics/index.js",
-        "src/mcq/index.js"
-      ],
+      "outputPaths": [],
       "writePaths": [
         "src",
         "test",
@@ -192,6 +205,15 @@
       "requiresChromium": false,
       "evidencePaths": [],
       "commands": [
+        {
+          "id": "build-typescript-runtime",
+          "argv": [
+            "npm",
+            "run",
+            "build:types"
+          ],
+          "timeoutSeconds": 300
+        },
         {
           "id": "build-types",
           "argv": [
@@ -218,12 +240,32 @@
         "src/core/constants_registry.js",
         "src/cas/units/ast.js",
         "src/cas/units/definitions.js",
-        "src/cas/units/scales.js"
+        "src/cas/units/scales.js",
+        "src/core/unit_sampler.js",
+        "src/core/statement_ir.js",
+        "src/core/problem_statement.js",
+        "src/cas/ast.js",
+        "src/cas/algebra.js",
+        "src/cas/latex.js",
+        "src/cas/units/dimensional_analysis.js",
+        "src/cas/units/analysis.js",
+        "src/cas/units/evaluator.js",
+        "src/cas/units/index.js",
+        "src/core/relation_builder.js",
+        "src/core/equation.js",
+        "src/core/graph_solver.js",
+        "src/mastery/constants.js",
+        "src/mastery/statistics.js",
+        "src/mastery/material.js",
+        "src/core/derivation.js",
+        "src/core/unit_catalog.js",
+        "src/core/problem_gen.js"
       ],
       "writePaths": [
         "src",
         "tests",
-        "tsconfig.physical-domain.json"
+        "tsconfig.physical-domain.json",
+        "types"
       ]
     }
   }
