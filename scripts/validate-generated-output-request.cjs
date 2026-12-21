@@ -66,10 +66,14 @@ function parseGeneratedOutputRequest(body, trustedTasks) {
     fail("Generated-output request JSON is invalid: " + error.message);
   }
   if (!request || typeof request !== "object" || Array.isArray(request)) fail("Generated-output request must be an object.");
+  if (Object.hasOwn(request, "sourcePaths") && Object.hasOwn(request, "outputPaths")) {
+    fail("Do not supply outputPaths when sourcePaths are present; outputs are derived from TypeScript sources.");
+  }
+
   const allowedKeys = new Set(["targetBranch", "expectedHeadSha", "profile", "sourcePaths"]);
   for (const key of Object.keys(request)) if (!allowedKeys.has(key)) fail("Unsupported generated-output request field: " + key);
   if (typeof request.targetBranch !== "string" || !TARGET_BRANCH_PATTERN.test(request.targetBranch)) {
-    fail("targetBranch must use the fix/* or migration/* branch convention.");
+    fail("targetBranch must use the feat/*, fix/*, or migration/* branch convention.");
   }
   if (typeof request.expectedHeadSha !== "string" || !SHA1_PATTERN.test(request.expectedHeadSha)) {
     fail("expectedHeadSha must be a full 40-character commit SHA.");
