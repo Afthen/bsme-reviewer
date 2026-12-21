@@ -26,23 +26,65 @@ import { CONSTANTS_DB } from "./constants_registry.js";
 
 import type { EquationEntityLike } from "./equation.js";
 import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
+import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic } from "./physical_constraints.js";
+import type { SolutionStep } from "./graph_solver.js";
 
 type DynamicRecord = Record<string, unknown>;
-type VariableMetadata = DynamicRecord & {
-  unit?: string;
-  dimension?: string | null;
-  typical?: number[];
-  isInteger?: boolean;
-  isConstant?: boolean;
-  snap?: boolean;
-  domain?: { integer?: boolean; [key: string]: unknown };
+type SystemMode = "SI" | "US" | "MIXED";
+type VariableMetadata = NonNullable<AlgebraVariableDatabase[string]> & {
+  readonly typical?: readonly [number, number];
+  readonly isInteger?: boolean;
+  readonly isConstant?: boolean;
+  readonly snap?: boolean;
+  readonly domain?: import("./physical_constraints.js").PhysicalDomain;
+  readonly goalEligibility?: "never" | "sampled-only";
 };
-type VariableDatabase = AlgebraVariableDatabase;
-type RelationRecord = EquationEntityLike & DynamicRecord;
-type MutableSystem = DynamicRecord;
-type MutableStep = DynamicRecord & { targetVar: string; stepIdx?: number; eqId?: string; id?: string; expectedVal?: number; nodes?: readonly string[]; }
+type VariableDatabase = Readonly<Record<string, VariableMetadata | undefined>>;
+type RelationRecord = EquationEntityLike & {
+  readonly constraints?: readonly import("./physical_constraints.js").PhysicalConstraint[];
+};
+interface MutableSystem extends Record<string, unknown> {
+  _u?: Record<string, string>;
+  _names?: Record<string, string>;
+  _displayNames?: Record<string, string>;
+  _displaySymbols?: Record<string, string>;
+  _sampledParameters?: Set<string>;
+  _sciVars?: Set<string>;
+  sys?: SystemMode;
+}
+type MutableStep = Omit<import("./graph_solver.js").SolutionStep, "expectedVal"> & {
+  expectedVal: number;
+  isAnswered?: boolean;
+  isRevealed?: boolean;
+  userVal?: number;
+};
 type MasteryResolver = (entry: unknown) => number | { score?: number };
-type TopicRecord = ProblemTopic & DynamicRecord;
+type TopicRecord = Omit<ProblemTopic, "equations"> & import("./physical_constraints.js").PhysicalTopic & {
+  readonly title?: string;
+  readonly varsDb: VariableDatabase;
+  readonly equations?: readonly EquationEntityLike[];
+  readonly solverRelations?: readonly EquationEntityLike[];
+  readonly constraints?: readonly import("./physical_constraints.js").PhysicalConstraint[];
+  readonly createSystem: (options: { sys: SystemMode }) => MutableSystem;
+  readonly createSpatialView?: (state: MutableSystem, varsDb: VariableDatabase) => {
+    projection: unknown;
+    layout: unknown;
+    title: string;
+    description: string;
+    caption?: string;
+  };
+  readonly createSpatialModel?: (...args: unknown[]) => unknown;
+  readonly countRange?: readonly [number, number] | (() => number);
+  readonly instantiate?: (count: number) => TopicInstantiation;
+};
+interface TopicInstantiation {
+  readonly varsDb: VariableDatabase;
+  readonly equations?: readonly EquationEntityLike[];
+  readonly solverRelations?: readonly EquationEntityLike[];
+  readonly createSystem: (options: { sys: SystemMode }) => MutableSystem;
+  readonly createSpatialView?: TopicRecord["createSpatialView"];
+  readonly createSpatialModel?: (...args: unknown[]) => unknown;
+}
 
 interface GraphPath {
   goalVar: string;
