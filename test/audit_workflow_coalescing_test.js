@@ -182,5 +182,5 @@ test("already-completed post-CI audits are coalesced without another snapshot", 
 test("read-only workspace performs cache lookup without requesting cache-write authority", () => {
   const cacheSteps = workspaceWorkflow.split(/(?=      - (?:name|uses):)/g).filter(step => step.includes("uses: actions/cache@"));
   assert.equal(cacheSteps.length, 2, "npm and Playwright caches are the only workspace caches");
-  for (const step of cacheSteps) assert.match(step, /lookup-only:\s*true/);
+  for (const step of cacheSteps) assert.ok(step.includes("lookup-only: true"));
 });
