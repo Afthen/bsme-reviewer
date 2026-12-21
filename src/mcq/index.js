@@ -4,6 +4,9 @@
  */
 
 export const MCQ_MANIFEST = Object.freeze([
+  Object.freeze({"id":"mcq_control_engineering_block_diagrams_01","title":"Block Diagrams in Control Systems","subject":"Control Engineering","category":"Block Diagrams & Transfer Functions","count":50}),
+  Object.freeze({"id":"mcq_control_engineering_foundations_01","title":"Introduction to Control Engineering","subject":"Control Engineering","category":"Foundations & Process Control","count":174}),
+  Object.freeze({"id":"mcq_control_engineering_plc_01","title":"Programmable Logic Controllers","subject":"Control Engineering","category":"Programmable Logic Controllers","count":96}),
   Object.freeze({"id":"mcq_cse_analogy_01","title":"Verbal Analogy","subject":"Civil Service Exam","category":"Verbal Ability","count":65}),
   Object.freeze({"id":"mcq_cse_clerical_01","title":"Clerical Operations","subject":"Civil Service Exam","category":"Clerical Ability","count":25}),
   Object.freeze({"id":"mcq_cse_gen_info_01","title":"General Information (Constitution, RA 6713 & Environment)","subject":"Civil Service Exam","category":"General Information","count":86}),
@@ -64,6 +67,9 @@ export const MCQ_MANIFEST = Object.freeze([
 
 const MANIFEST_BY_ID = new Map(MCQ_MANIFEST.map(m => [m.id, m]));
 const PATHS = Object.freeze({
+  "mcq_control_engineering_block_diagrams_01": Object.freeze({ relPath: "./control_engineering/block_diagrams/set.json", baseDir: "./control_engineering/block_diagrams/" }),
+  "mcq_control_engineering_foundations_01": Object.freeze({ relPath: "./control_engineering/foundations/set.json", baseDir: "./control_engineering/foundations/" }),
+  "mcq_control_engineering_plc_01": Object.freeze({ relPath: "./control_engineering/plc/set.json", baseDir: "./control_engineering/plc/" }),
   "mcq_cse_analogy_01": Object.freeze({ relPath: "./civil_service_exam/verbal_analogy/set.json", baseDir: "./civil_service_exam/verbal_analogy/" }),
   "mcq_cse_clerical_01": Object.freeze({ relPath: "./civil_service_exam/clerical_operations/set.json", baseDir: "./civil_service_exam/clerical_operations/" }),
   "mcq_cse_gen_info_01": Object.freeze({ relPath: "./civil_service_exam/general_information/set.json", baseDir: "./civil_service_exam/general_information/" }),
