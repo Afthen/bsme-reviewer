@@ -211,7 +211,7 @@ for (const [key, meta] of Object.entries(RAW_BASE_UNITS)) {
     isDelta: true,
     pointCompanion: key,
     absCompanion: `${absBase}_delta`,
-    texRender: { mode: "delta", pointCompanion: key }
+    texRender: { mode: "delta" as const, pointCompanion: key }
   });
 }
 
