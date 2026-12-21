@@ -29,6 +29,9 @@ import { AIR_PROPERTIES_VARS_DB } from "../src/topics/hvac/air_properties/schema
 import { AIR_PROPERTIES_RELATIONS } from "../src/topics/hvac/air_properties/relations.js";
 import { airPropertiesTopic } from "../src/topics/hvac/air_properties/index.js";
 import { createAirPropertiesSystem } from "../src/topics/hvac/air_properties/system.js";
+import { pureOutsideAirTopic } from "../src/topics/hvac/air_handling/pure_outside_air/index.js";
+import { mixedAirTopic } from "../src/topics/hvac/air_handling/outside_air_with_return/index.js";
+import { bypassAirTopic } from "../src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.js";
 import { PSYCHROMETRIC_BASE_RELATIONS } from "../src/topics/hvac/common/psychrometric_base_relations.js";
 import { BASE_GEAR_VARS } from "../src/topics/machine_design/common/gear_base_schema.js";
 import { BASE_GEAR_RELATIONS } from "../src/topics/machine_design/common/gear_base_relations.js";
@@ -860,6 +863,53 @@ for (const relativePath of [
   "src/topics/hvac/air_properties/system.ts",
   "src/topics/hvac/air_properties/index.ts"
 ]) {
+  test("generated " + relativePath + " matches strict TypeScript source", () => {
+    const source = readFileSync(path.join(root, relativePath), "utf8");
+    const expected = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.trim();
+    const actual = readFileSync(path.join(root, relativePath.replace(/\.ts$/, ".js")), "utf8").trim();
+    assert.equal(actual, expected);
+  });
+  test("strict " + relativePath + " has no explicit any or compiler escape hatch", () => {
+    const source = readFileSync(path.join(root, relativePath), "utf8");
+    assert.doesNotMatch(source, /:\s*any\b|\bas\s+any\b|<any>/);
+    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+  });
+}
+
+test("HVAC air-handling variants preserve their topic and SI/US system contracts", () => {
+  const topics = [
+    [pureOutsideAirTopic, "hvac_pure_outside_air"],
+    [mixedAirTopic, "hvac_mixed_air"],
+    [bypassAirTopic, "hvac_bypass_air"]
+  ];
+  for (const [topic, expectedId] of topics) {
+    assert.equal(topic.id, expectedId);
+    const si = topic.createSystem({ sys: "SI", rng: () => 0.5 });
+    const us = topic.createSystem({ sys: "US", rng: () => 0.5 });
+    assert.equal(si.sys, "SI");
+    assert.equal(us.sys, "US");
+    for (const key of Object.keys(topic.varsDb)) {
+      assert.ok(Number.isFinite(si[key]), `${topic.id} SI ${key} must be finite`);
+      assert.ok(Number.isFinite(us[key]), `${topic.id} US ${key} must be finite`);
+    }
+  }
+});
+
+const HVAC_AIR_HANDLING_TYPESCRIPT = [
+  "src/topics/hvac/air_handling/pure_outside_air/schema.ts",
+  "src/topics/hvac/air_handling/pure_outside_air/relations.ts",
+  "src/topics/hvac/air_handling/pure_outside_air/system.ts",
+  "src/topics/hvac/air_handling/pure_outside_air/index.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return/schema.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return/relations.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return/system.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return/index.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/schema.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/relations.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.ts"
+];
+for (const relativePath of HVAC_AIR_HANDLING_TYPESCRIPT) {
   test("generated " + relativePath + " matches strict TypeScript source", () => {
     const source = readFileSync(path.join(root, relativePath), "utf8");
     const expected = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.trim();
