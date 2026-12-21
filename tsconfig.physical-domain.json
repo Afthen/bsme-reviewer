@@ -25,6 +25,8 @@
     "src/core/graph_solver.ts",
     "src/mastery/constants.ts",
     "src/mastery/statistics.ts",
-    "src/mastery/material.ts"
+    "src/mastery/material.ts",
+    "src/core/statement_ir.ts",
+    "src/core/problem_statement.ts"
   ]
 }
