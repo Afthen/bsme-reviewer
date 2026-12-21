@@ -428,7 +428,9 @@ test("mastery primitives preserve Fibonacci schedules, posterior bounds, and cat
   assert.ok(Math.abs(betaVariance(2, 3) - 0.04) < 1e-12);
   assert.deepEqual(normalizeSelectionMasses([1, 2, 3]), [1 / 6, 2 / 6, 3 / 6]);
   assert.equal(sampleCategoricalIndex([0.25, 0.75], () => 0.1), 0);
-  const posteriorDraw = sampleBetaPosterior(2, 3, () => 0.5);\n  assert.ok(posteriorDraw >= 0 && posteriorDraw <= 1);\n  assert.equal(posteriorDraw, sampleBetaPosterior(2, 3, () => 0.5));
+  const posteriorDraw = sampleBetaPosterior(2, 3, () => 0.5);
+  assert.ok(posteriorDraw >= 0 && posteriorDraw <= 1);
+  assert.equal(posteriorDraw, sampleBetaPosterior(2, 3, () => 0.5));
   assert.equal(samplePosteriorMastery({ score: 1.4 }), 1);
   assert.deepEqual(weightedSampleOrder(["a", "bb"], item => item.length, () => 1, () => 0.5), ["bb", "a"]);
 });
