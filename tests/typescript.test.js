@@ -656,3 +656,24 @@ for (const moduleName of ["engine", "custom_store", "zip_reader"]) {
     assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
   });
 }
+
+for (const moduleName of ["mcq_setup_view", "mcq_timer"]) {
+  test("generated MCQ UI " + moduleName + " JavaScript matches its strict TypeScript source", () => {
+    const sourcePath = path.join(root, "src/ui/" + moduleName + ".ts");
+    const outputPath = path.join(root, "src/ui/" + moduleName + ".js");
+    const source = readFileSync(sourcePath, "utf8");
+    const expected = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+    }).outputText.trim();
+    const actual = readFileSync(outputPath, "utf8").trim();
+    assert.equal(actual, expected, "Generated MCQ UI " + moduleName + " runtime must match TypeScript source.");
+  });
+}
+
+for (const moduleName of ["mcq_setup_view", "mcq_timer"]) {
+  test("strict MCQ UI " + moduleName + " source contains no explicit any or TypeScript escape hatch", () => {
+    const source = readFileSync(path.join(root, "src/ui/" + moduleName + ".ts"), "utf8");
+    assert.doesNotMatch(source, /:\s*any\b|Record<[^>]+,\s*any>|\bas\s+any\b|<any>/);
+    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+  });
+}

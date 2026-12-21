@@ -55,6 +55,7 @@ test("standalone MCQ Study is untimed while standalone Exam retains its timer", 
   withDocument(() => {
     let studyBatch = 10;
     let started = false;
+    const timerModes = [];
     const context = {
       mode: "study",
       sets: [{ id: "set-a", title: "Set A" }],
@@ -69,7 +70,7 @@ test("standalone MCQ Study is untimed while standalone Exam retains its timer", 
       setStudyBatchSize: value => { studyBatch = value; },
       getSetCount: () => 3,
       setSetCount: () => {},
-      getTimerSeconds: () => 120,
+      getTimerSeconds: mode => { timerModes.push(mode); return mode === "exam" ? 120 : 0; },
       setTimerSeconds: () => {},
       onModeChange: () => {},
       onStart: () => { started = true; }
@@ -94,5 +95,7 @@ test("standalone MCQ Study is untimed while standalone Exam retains its timer", 
     const timerInput = examElements.find(element => element.className?.includes("mcq-timer-input"));
     assert.ok(timerInput);
     assert.equal(timerInput.value, "2:00");
+    assert.ok(timerModes.length > 0);
+    assert.ok(timerModes.every(mode => mode === "exam"));
   });
 });
