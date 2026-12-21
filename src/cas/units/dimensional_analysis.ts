@@ -92,7 +92,7 @@ function validateSelectedUnit(token: string, varsDb: VariableDatabase, unitOverr
   const meta = varsDb[canonicalKey] || varsDb[token];
   const dimension = meta?.dimension ?? undefined;
   const selectedUnit = selectedUnitFor(token, canonicalKey, varsDb, unitOverrides);
-  const declaredUnit = meta.unit || unitOverrides?.[canonicalKey] || unitOverrides?.[token];
+  const declaredUnit = meta?.unit || unitOverrides?.[canonicalKey] || unitOverrides?.[token];
   if (!selectedUnit || !declaredUnit) {
     return { status: "unknown", message: `Variable "${token}" has no complete declared/selected unit contract.` };
   }
@@ -141,7 +141,7 @@ function numericConstant(node: MathAst | null | undefined): number | null {
     const left = numericConstant(node.left);
     const right = numericConstant(node.right);
     if (left === null || right === null) return null;
-    let value;
+    let value: number | null = null;
     if (node.op === "+") value = left + right;
     else if (node.op === "-") value = left - right;
     else if (node.op === "*") value = left * right;
@@ -166,13 +166,13 @@ function inferNode(node: MathAst | null | undefined, varsDb: VariableDatabase, u
   if (node.type === "id") {
     if (["pi", "e"].includes(node.name)) return { dimensions: {}, temperatureKind: null };
     const canonicalKey = resolveCanonicalKey(node.name, varsDb);
-    const meta = varsDb[canonicalKey] || varsDb[node.name] || {};
+    const dimension = varsDb[canonicalKey]?.dimension ?? varsDb[node.name]?.dimension;
     const unit = selectedUnitFor(node.name, canonicalKey, varsDb, unitOverrides);
     if (!unit) {
       state.unknown.add(node.name);
       return null;
     }
-    const bag = getUnitAtomBag(unit, meta.dimension);
+    const bag = getUnitAtomBag(unit, dimension);
     if (bag.isUnknown) {
       state.unknown.add(node.name);
       return null;
@@ -211,7 +211,7 @@ function inferNode(node: MathAst | null | undefined, varsDb: VariableDatabase, u
 
       const leftKind = left.temperatureKind || "linear";
       const rightKind = right.temperatureKind || "linear";
-      let temperatureKind = "linear";
+      let temperatureKind: TemperatureKind = "linear";
       if (node.op === "+") {
         if (leftKind === "point" || rightKind === "point") {
           temperatureKind = "point";
@@ -265,7 +265,7 @@ function inferNode(node: MathAst | null | undefined, varsDb: VariableDatabase, u
         return null;
       }
       const exponent = numericConstant(node.right);
-      if (!Number.isFinite(exponent)) {
+      if (exponent === null || !Number.isFinite(exponent)) {
         state.unknown.add("non-literal exponent");
         return null;
       }
@@ -314,13 +314,13 @@ export function auditExpressionDimensions(exprOrAst: string | MathAst | null | u
   if (!ast) return Object.freeze({ status: "unknown", reason: "Expression could not be parsed." });
 
   const canonicalTarget = resolveCanonicalKey(targetVar, varsDb);
-  const targetMeta = varsDb[canonicalTarget] || varsDb[targetVar] || {};
+  const targetDimension = varsDb[canonicalTarget]?.dimension ?? varsDb[targetVar]?.dimension;
   const targetUnit = targetUnitOverride || selectedUnitFor(targetVar, canonicalTarget, varsDb, unitOverrides);
   if (!targetUnit) {
     return Object.freeze({ status: "unknown", output: canonicalTarget, reason: "Output has no declared/selected unit." });
   }
 
-  const outputBag = getUnitAtomBag(targetUnit, targetMeta.dimension);
+  const outputBag = getUnitAtomBag(targetUnit, targetDimension);
   if (outputBag.isUnknown) {
     return Object.freeze({ status: "unknown", output: canonicalTarget, outputUnit: targetUnit, reason: "Output unit is not registered." });
   }
@@ -382,13 +382,13 @@ export function auditEquationDimensions(formula: string, varsDb: VariableDatabas
 
 /** Audit canonical equations and every system variant as one equation identity. */
 export function auditEquationEntity(equation: EquationEntity, varsDb: VariableDatabase = {}): EquationEntityAudit {
-  const baseUnits = equation.requiredUnits ||
-    (equation.unitContract?.strict ? equation.unitContract.units : null);
+  const baseUnits: UnitOverrideMap | null = equation.requiredUnits ??
+    (equation.unitContract?.strict ? equation.unitContract.units ?? null : null);
   const base = auditEquationDimensions(equation.baseFormula, varsDb, baseUnits);
   const variants: Record<string, DimensionalAuditResult> = {};
   for (const [system, variant] of Object.entries(equation.variants || {})) {
-    const variantUnits = variant.requiredUnits ||
-      (variant.unitContract?.strict ? variant.unitContract.units : null) ||
+    const variantUnits: UnitOverrideMap | null = variant.requiredUnits ??
+      (variant.unitContract?.strict ? variant.unitContract.units ?? null : null) ??
       baseUnits;
     variants[system] = auditEquationDimensions(
       variant.baseFormula || variant.formula || "",
