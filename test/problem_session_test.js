@@ -208,3 +208,29 @@ test("problem measurement identities are stable for identical retries and opaque
     "raw learner answers and units must not be embedded in portable event IDs");
   assert.match(first, /^problem-.+:step:3:/);
 });
+
+
+test("problem sessions preserve Set tracking and restore solution-array identity", () => {
+  const values = new Map();
+  const storage = {
+    setItem(key, value) { values.set(key, value); },
+    getItem(key) { return values.get(key) ?? null; },
+    removeItem(key) { values.delete(key); }
+  };
+  const solution = [{ stepIdx: 0, openedScientificNotation: new Set(["x", "y"]) }];
+  const problem = {
+    topicId: "typed_session_topic",
+    statement: "Typed persistence contract",
+    solution,
+    solutionSteps: solution,
+    equations: [],
+    solverRelations: [],
+    system: {}
+  };
+
+  assert.equal(saveProblemSession(problem.topicId, problem, storage), true);
+  const restored = loadProblemSession(storage);
+  assert.ok(restored);
+  assert.equal(restored.problem.solutionSteps, restored.problem.solution);
+  assert.deepEqual(restored.problem.solution[0].openedScientificNotation, new Set(["x", "y"]));
+});
