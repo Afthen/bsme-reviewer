@@ -15,6 +15,9 @@ on:
       - "styles/**"
       - "scripts/browser_test_harness.js"
       - "scripts/verify_accessibility.js"
+      - "scripts/verify_clean_checkout_browser.js"
+      - "README.md"
+      - "docs/spatial-*.md"
       - "scripts/verify_github_interface.js"
       - "scripts/check_contrast.js"
       - "package.json"
@@ -76,6 +79,10 @@ jobs:
         run: npm install --no-save --no-package-lock "playwright@$PLAYWRIGHT_VERSION"
       - name: Install pinned Chromium browser
         run: npx playwright install chromium
+      - name: Verify committed generated registry
+        run: npm run gen:registry -- --check
+      - name: Verify documented clean-checkout static-server path in Chromium
+        run: node scripts/verify_clean_checkout_browser.js
       - name: Run contrast, accessibility, and browser-interface checks
         run: npm run ui:quality
       - name: Upload failure diagnostics
