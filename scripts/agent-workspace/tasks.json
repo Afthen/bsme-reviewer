@@ -170,7 +170,8 @@
         "src/ui/unit_click_view.js",
         "src/ui/xmb_model.js",
         "src/core/topic_mix.js",
-        "src/core/topic_system_projection.js"
+        "src/core/topic_system_projection.js",
+        "src/topics/hvac/common/hvac_base_schema.js"
       ],
       "writePaths": [
         "src",
@@ -305,7 +306,8 @@
         "src/ui/unit_click_view.js",
         "src/ui/xmb_model.js",
         "src/core/topic_mix.js",
-        "src/core/topic_system_projection.js"
+        "src/core/topic_system_projection.js",
+        "src/topics/hvac/common/hvac_base_schema.js"
       ],
       "writePaths": [
         "src",
