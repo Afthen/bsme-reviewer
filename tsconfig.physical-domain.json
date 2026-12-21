@@ -15,6 +15,8 @@
     "src/cas/units/scales.ts",
     "src/cas/algebra.ts",
     "src/cas/latex.ts",
-    "src/cas/units/dimensional_analysis.ts"
+    "src/cas/units/dimensional_analysis.ts",
+    "src/cas/units/analysis.ts",
+    "src/cas/units/evaluator.ts"
   ]
 }
