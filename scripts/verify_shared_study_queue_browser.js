@@ -172,6 +172,10 @@ async function showStandaloneMcq(page, mode) {
     ]);
     const sets = await loadMcqSets([bankId]);
     if (sets.length !== 1 || !sets[0].questions.length) throw new Error("Standalone MCQ fixture bank is unavailable.");
+    // The standalone setup derives its selectable batch size from the loaded bank.
+    // Restrict this fixture to one real source question so the acceptance path
+    // deterministically reaches the summary after a single answer.
+    sets[0].questions = sets[0].questions.slice(0, 1);
     mcq.renderMcqSets(sets);
     return { title: sets[0].title, count: sets[0].questions.length };
   }, bankId);
