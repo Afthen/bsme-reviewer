@@ -9,7 +9,7 @@ import { parseMathAST, astToExprStr, getAstIdentifiers, unwrapGroup } from "../c
 import { isReservedMathToken } from "../cas/algebra.js";
 import { astToLatex } from "../cas/latex.js";
 import type { MathAst } from "../cas/ast.js";
-import type { VariableDatabase } from "../cas/algebra.js";
+import type { VariableDatabase, VariableMetadata } from "../cas/algebra.js";
 
 export type UnitMap = Readonly<Record<string, string>>;
 export interface RelationConstraint {
@@ -164,7 +164,10 @@ function astHasFoldCall(node: MathAst | null): boolean {
 
 function expandFoldCallsAST(node: MathAst | null, count: number): MathAst | null {
   if (!node) return null;
-  if (node.type === "group") return { type: "group", expr: expandFoldCallsAST(node.expr, count) };
+  if (node.type === "group") {
+    const expr = expandFoldCallsAST(node.expr, count);
+    return expr ? { type: "group", expr } : null;
+  }
   if (node.type === "call") {
     if (node.fn === "sum" || node.fn === "prod") {
       const op = node.fn === "sum" ? "+" : "*";
@@ -177,13 +180,18 @@ function expandFoldCallsAST(node: MathAst | null, count: number): MathAst | null
         }
         terms.push(termAst);
       }
-      let acc: MathAst = terms[0] as MathAst;
+      const firstTerm = terms[0];
+      if (!firstTerm) return null;
+      let acc: MathAst = firstTerm;
       for (let i = 1; i < terms.length; i++) {
-        acc = { type: "binary", op, left: acc, right: terms[i] };
+        const term = terms[i];
+        if (!term) return null;
+        acc = { type: "binary", op, left: acc, right: term };
       }
       return { type: "group", expr: acc };
     }
-    return { type: "call", fn: node.fn, arg: expandFoldCallsAST(node.arg, count) };
+    const arg = expandFoldCallsAST(node.arg, count);
+    return arg ? { type: "call", fn: node.fn, arg } : null;
   }
   if (node.type === "binary") {
     return {
@@ -288,8 +296,8 @@ function compileSingleEquation(
   texOverride: string | null = null
 ): CompiledRelation[] {
   const parts = formulaStr.split("=").map(s => s.trim());
-  const lhsAst = parseMathAST(parts[0]);
-  const rhsAst = parseMathAST(parts[1]);
+  const lhsAst = parseMathAST(parts[0] ?? "");
+  const rhsAst = parseMathAST(parts[1] ?? "");
 
   if (!lhsAst || !rhsAst) {
     throw new Error(`Invalid formula in relation [${spec.id}]: "${formulaStr}"`);
@@ -376,6 +384,9 @@ function compileVariantMap(variantsSpec: RelationSpec["variants"], count: number
   const compiled: Record<string, CompiledVariant> = {};
   for (const [sysKey, vSpec] of Object.entries(variantsSpec)) {
     const fStr = vSpec.formula || vSpec.baseFormula;
+    if (typeof fStr !== "string" || !fStr.includes("=")) {
+      throw new Error(`Relation [${spec.id}] variant [${sysKey}] requires a valid equality formula.`);
+    }
     const [res] = compileSingleEquation(
       spec,
       fStr,
@@ -385,6 +396,7 @@ function compileVariantMap(variantsSpec: RelationSpec["variants"], count: number
       spec.masteryId || spec.id,
       vSpec.canonicalTex || null
     );
+    if (!res) throw new Error(`Relation [${spec.id}] variant [${sysKey}] produced no compiled relation.`);
     const variantUnits = vSpec.requiredUnits || spec.requiredUnits;
     const variantClassification = vSpec.classification || spec.classification ||
       "universal";
@@ -423,9 +435,13 @@ export function defineRelation(spec: RelationSpec, options: RelationOptions = {}
       .map(seg => astToEllipsisLatex(parseMathAST(seg), varsDb))
       .join(" = ");
 
-    const out = [];
+    const out: CompiledRelation[] = [];
+    const firstSegment = segments[0];
+    if (!firstSegment) throw new Error(`Relation [${spec.id}] has an empty equality chain.`);
     for (let j = 1; j < segments.length; j++) {
-      const subFormula = `${segments[0]} = ${segments[j]}`;
+      const segment = segments[j];
+      if (!segment) continue;
+      const subFormula = `${firstSegment} = ${segment}`;
       const subId = `${spec.id}__${j}`;
       const entries = compileSingleEquation(spec, subFormula, count, varsDb, subId, spec.masteryId || subId, chainTex);
       entries.forEach(e => {
@@ -443,20 +459,28 @@ export function defineRelation(spec: RelationSpec, options: RelationOptions = {}
   return entries.length === 1 ? entries[0] : entries;
 }
 
+function isCompiledRelation(item: RelationInput): item is CompiledRelation {
+  if (!item || Array.isArray(item)) return false;
+  const candidate = item as RelationSpec | CompiledRelation;
+  return typeof candidate.baseFormula === "string" &&
+    Array.isArray(candidate.nodes) &&
+    !("formula" in candidate && typeof candidate.formula === "string");
+}
+
 export function compileRelations(items: readonly RelationInput[] = [], options: RelationOptions = {}): readonly CompiledRelation[] {
-  const flat = [];
+  const flat: CompiledRelation[] = [];
   for (const item of items) {
     if (!item) continue;
     if (Array.isArray(item)) {
-      flat.push(...compileRelations(item, options));
+      flat.push(...compileRelations(item as readonly RelationInput[], options));
       continue;
     }
     // Already-compiled concrete relation (e.g. spread from a common/ base file)
-    if (item.baseFormula && Array.isArray(item.nodes) && !item.formula) {
+    if (isCompiledRelation(item)) {
       flat.push(item);
       continue;
     }
-    const built = defineRelation(item, options);
+    const built = defineRelation(item as RelationSpec, options);
     if (Array.isArray(built)) flat.push(...built);
     else flat.push(built);
   }
@@ -464,26 +488,29 @@ export function compileRelations(items: readonly RelationInput[] = [], options: 
 }
 
 export function expandIndexedVarsDb(templateDb: VariableDatabase, count: number = DEFAULT_COUNT): VariableDatabase {
-  const out = {};
-  const replaceIdx = (str, i) => typeof str === "string"
-    ? str.replaceAll("{i}", String(i)).replaceAll("_i", `_${i}`)
-    : str;
+  const out: Record<string, VariableMetadata | undefined> = {};
+  const replaceIdx = (value: string | undefined, index: number): string | undefined =>
+    value?.replaceAll("{i}", String(index)).replaceAll("_i", `_${index}`);
 
   for (const [key, meta] of Object.entries(templateDb)) {
+    if (!meta) {
+      out[key] = meta;
+      continue;
+    }
     if (!key.endsWith("_i")) {
       out[key] = meta;
       continue;
     }
     const stem = key.slice(0, -1); // e.g. "k_"
-    for (let i = 1; i <= count; i++) {
-      const concreteKey = `${stem}${i}`;
+    for (let index = 1; index <= count; index++) {
+      const concreteKey = `${stem}${index}`;
       out[concreteKey] = {
         ...meta,
-        name: replaceIdx(meta.name, i),
-        symbol: replaceIdx(meta.symbol, i),
-        ...(meta.aliases ? { aliases: meta.aliases.map(a => replaceIdx(a, i)) } : {}),
-        ...(meta.nameAliases ? { nameAliases: meta.nameAliases.map(a => replaceIdx(a, i)) } : {}),
-        ...(meta.symbolAliases ? { symbolAliases: meta.symbolAliases.map(a => replaceIdx(a, i)) } : {})
+        ...(meta.name !== undefined ? { name: replaceIdx(meta.name, index) } : {}),
+        ...(meta.symbol !== undefined ? { symbol: replaceIdx(meta.symbol, index) } : {}),
+        ...(meta.aliases ? { aliases: meta.aliases.map(alias => replaceIdx(alias, index) ?? alias) } : {}),
+        ...(meta.nameAliases ? { nameAliases: meta.nameAliases.map(alias => replaceIdx(alias, index) ?? alias) } : {}),
+        ...(meta.symbolAliases ? { symbolAliases: meta.symbolAliases.map(alias => replaceIdx(alias, index) ?? alias) } : {})
       };
     }
   }

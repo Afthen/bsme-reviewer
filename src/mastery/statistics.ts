@@ -76,14 +76,13 @@ export interface PosteriorObservation {
 export type MasteryObservation = number | PosteriorObservation | null | undefined;
 
 export function samplePosteriorMastery(observation: MasteryObservation, rng: RandomSource = Math.random): number {
-  if (observation && typeof observation === "object" &&
-      Number.isFinite(observation.posteriorAlpha) &&
-      Number.isFinite(observation.posteriorBeta)) {
-    return sampleBetaPosterior(
-      observation.posteriorAlpha,
-      observation.posteriorBeta,
-      rng
-    );
+  if (observation && typeof observation === "object") {
+    const alpha = observation.posteriorAlpha;
+    const beta = observation.posteriorBeta;
+    if (typeof alpha === "number" && Number.isFinite(alpha) &&
+        typeof beta === "number" && Number.isFinite(beta)) {
+      return sampleBetaPosterior(alpha, beta, rng);
+    }
   }
 
   const raw = typeof observation === "number"
@@ -142,9 +141,10 @@ export function sampleCategoricalIndex(probabilities: readonly number[] = [], rn
   let cumulative = 0;
   let lastPositive = -1;
   for (let index = 0; index < safe.length; index++) {
-    if (!(safe[index] > 0)) continue;
+    const weight = safe[index] ?? 0;
+    if (!(weight > 0)) continue;
     lastPositive = index;
-    cumulative += safe[index];
+    cumulative += weight;
     if (threshold < cumulative) return index;
   }
   return lastPositive;
@@ -158,7 +158,7 @@ export function weightedSampleOrder<T>(
   rng: RandomSource = Math.random
 ): T[] {
   const remaining = Array.isArray(items) ? items.slice() : [];
-  const ordered = [];
+  const ordered: T[] = [];
   while (remaining.length > 0) {
     const probabilities = normalizeSelectionMasses(
       remaining.map(getMass),

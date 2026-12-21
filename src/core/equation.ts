@@ -94,16 +94,17 @@ export function defineEquation(spec: EquationSpec = {}, options: RelationOptions
   if (typeof canonicalTex !== "string" || !canonicalTex.trim()) throw new Error(`Equation [${id}] requires canonicalTex.`);
 
   const solverSpec: RelationSpec | null = spec.solver || ((spec.formula || spec.baseFormula) ? spec as RelationSpec : null);
-  const derivation = spec.derivation ?? null;
+  const derivation = spec.derivation;
   const kind = typeof spec.kind === "string" && spec.kind.trim() ? spec.kind : "principle";
 
   if (solverSpec) {
+    const { solver: _solver, ...baseSpec } = spec;
+    void _solver;
     const relationSpec: RelationSpec = {
-      ...spec, ...solverSpec, id, name, canonicalTex,
+      ...baseSpec, ...solverSpec, id, name, canonicalTex,
       formula: solverSpec.formula || solverSpec.baseFormula,
-      derivation
+      ...(derivation ? { derivation } : {})
     };
-    delete relationSpec.solver;
     const compiled = defineRelation(relationSpec, options);
     const relations = Array.isArray(compiled) ? compiled : [compiled];
     const entities = relations.map(relation => Object.freeze({
@@ -254,7 +255,7 @@ export function applyDimensionalSolverAdmission(equation: EquationEntityLike | n
     ...(failures.length ? {
       solverExclusion: Object.freeze({
         code: strict ? "STRICT_DIMENSIONAL_AUDIT_FAILED" : "DIMENSIONAL_MISMATCH",
-        message: reason,
+        message: reason ?? "Dimensional solver admission failed.",
         failures: Object.freeze(failures)
       })
     } : {})
@@ -370,7 +371,9 @@ export function validateEquationDerivations(equations: readonly EquationEntityLi
 
   for (const equation of equations) {
     validateDerivation(equation.id, equation.derivation);
-    for (const [system, variant] of Object.entries(equation.variants || {})) {
+    const variants = equation.variants ?? {};
+    for (const system of Object.keys(variants)) {
+      const variant = variants[system];
       if (variant?.derivation) validateDerivation(`${equation.id}[${system}]`, variant.derivation);
     }
   }

@@ -112,7 +112,7 @@ export function buildEquationMaterialProjection(topics: readonly MaterialTopic[]
   readonly materialCount: number;
   readonly meanComplexity: number;
 } {
-  const source = Array.isArray(topics) ? topics.filter(Boolean) : [];
+  const source: readonly MaterialTopic[] = topics;
   const families = new Map<string, MaterialFamily>();
 
   for (let index = 0; index < source.length; index++) {
@@ -120,7 +120,7 @@ export function buildEquationMaterialProjection(topics: readonly MaterialTopic[]
     if (!topic) continue;
     const topicId = typeof topic.id === "string" ? topic.id : `topic:${index}`;
     const seen = new Set<string>();
-    for (const equation of Array.isArray(topic.equations) ? topic.equations : []) {
+    for (const equation of topic.equations ?? []) {
       if (!equation || equation.mastery === false) continue;
       const key = equation.masteryId || equation.id;
       if (typeof key !== "string" || !key || seen.has(key)) continue;
@@ -148,8 +148,7 @@ export function buildEquationMaterialProjection(topics: readonly MaterialTopic[]
   const projectedTopics = source.map((topic, index): ProjectedTopic => {
     const topicId = typeof topic.id === "string" ? topic.id : `topic:${index}`;
     const seenMaterial = new Set<string>();
-    const equations = (Array.isArray(topic.equations) ? topic.equations : [])
-      .filter((equation): equation is MaterialEquation => Boolean(equation && typeof equation === "object"))
+    const equations = (topic.equations ?? [])
       .map((equation): ProjectedEquation => {
         const key = equation.masteryId || equation.id || "";
         const family = families.get(key);
@@ -314,8 +313,8 @@ export function configureMasteryMaterialPool(topics: readonly MaterialTopic[] = 
 }
 
 export function getMasteryMaterialScale(fallbackComplexity: number = 1): MaterialScale {
-  if (activeMaterialPool?.materialCount > 0) return { ...activeMaterialPool };
-  if (configuredModel?.materialCount > 0) {
+  if (activeMaterialPool && activeMaterialPool.materialCount > 0) return { ...activeMaterialPool };
+  if (configuredModel && configuredModel.materialCount > 0) {
     return {
       materialMass: configuredModel.materialMass,
       materialCount: configuredModel.materialCount,
