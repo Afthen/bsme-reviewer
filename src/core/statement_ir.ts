@@ -975,15 +975,21 @@ export function composeAlternatives(ir: StatementIR): StatementCompositionCandid
       layout: layout.id,
       children: root.children.map(node => ({
         kind: node.kind,
-        role: node.role || null,
-        factId: node.factId || null,
-        collectionFactId: node.collectionFactId || null,
-        children: node.children?.map(child => child.factId || child.id) || null
+        role: node.kind === "paragraph" ? node.role : null,
+        factId: node.kind === "fact" ? node.factId : null,
+        collectionFactId: node.kind === "table" ? node.collectionFactId : null,
+        children: "children" in node
+          ? node.children.map(child => child.kind === "fact" ? child.factId : child.id)
+          : null
       }))
     });
     if (signatures.has(signature)) continue;
     signatures.add(signature);
-    const candidate = freezeDeep({ id: layout.id, layout: layout.id as StatementLayout, root });
+    const candidate: StatementCompositionCandidate = freezeDeep({
+      id: layout.id,
+      layout: layout.id as StatementLayout,
+      root
+    });
     if (validateStatementComposition(ir, candidate).valid) candidates.push(candidate);
     if (candidates.length >= 8) break;
   }
