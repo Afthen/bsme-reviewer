@@ -22,7 +22,7 @@ Recognized commit trailers include `Task-Id`, `Execution-Id`, `Event-Id`, `Run-I
 
 ## Audit and adoption boundary
 
-The event audit is a read-only diagnostic. Historical records created before the BSME adoption PR's source-native merge timestamp are not retroactively rewritten or treated as proof of current compliance. The activation PR and its source-native merge record establish the boundary. Later assistant-authored work is checked against the event contract and commit-trailer policy.
+The event audit is a read-only diagnostic. Historical records created before the BSME adoption PR's source-native merge timestamp are not retroactively rewritten or treated as proof of current compliance. The final operational-adoption PR is #740; its source-native merge record establishes the boundary. PR #739 is the bootstrap tranche and is intentionally outside the active event-trailer policy. Later assistant-authored work is checked against the event contract and commit-trailer policy.
 
 Historical exceptions must never be copied from another repository. Any future BSME remediation must be individually owner-authorized, tied to the exact immutable PR/commit SHA, and documented without rewriting source history. The current remediation manifest is intentionally empty.
 

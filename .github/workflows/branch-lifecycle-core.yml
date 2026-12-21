@@ -12,6 +12,11 @@ permissions:
   actions: read
 jobs:
   report:
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      actions: write
     if: >-
       inputs.caller_event_name != 'issues' &&
       inputs.caller_event_name != 'pull_request'
@@ -20,7 +25,7 @@ jobs:
       - name: Check out exact triggering source and branch history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.ref_name == github.event.repository.default_branch && github.sha || github.event.repository.default_branch }}
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
           filter: blob:none
       - name: Verify trusted caller workflow definition

@@ -59,3 +59,12 @@ test("trusted branch lifecycle core runs the local CommonJS report and propagate
   assert.ok(workflow.includes("node scripts/branch-lifecycle-report.cjs /tmp/branch-lifecycle-snapshot.json"));
   assert.ok(workflow.includes("set -o pipefail"));
 });
+
+
+test("branch lifecycle audit is repository-read-only and persists only its Actions cache", () => {
+  const workflow = readFileSync(path.join(root, ".github/workflows/branch-lifecycle-core.yml"), "utf8");
+  assert.ok(workflow.includes("ref: ${{ github.event.repository.default_branch }}"));
+  assert.ok(workflow.includes("actions: write"));
+  assert.ok(workflow.includes("contents: read"));
+  assert.doesNotMatch(workflow, /contents:\s*write|issues:\s*write|pull-requests:\s*write/);
+});

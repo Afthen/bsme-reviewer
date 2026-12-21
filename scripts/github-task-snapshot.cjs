@@ -83,14 +83,14 @@ function eventTrackedPullRequestNumbers(issues, pullRequests) {
     const number = parsed.metadata && parsed.metadata.integration && parsed.metadata.integration.pullRequest;
     if (Number.isInteger(number) && number > 0) numbers.add(number);
   }
-  const activation = pullRequests.find(pr => pr.number === 739);
+  const activation = pullRequests.find(pr => pr.number === 740);
   const effectiveAt = activation && activation.mergedAt ? Date.parse(activation.mergedAt) : Number.POSITIVE_INFINITY;
   for (const pr of pullRequests) {
     const body = typeof pr.body === "string" ? pr.body : "";
     const assistantAuthored = body.includes(AUTHORED_MARKER) || body.includes(EVENT_MARKER);
     const createdAfter = typeof pr.createdAt === "string" && Date.parse(pr.createdAt) > effectiveAt;
     const mergedAfter = typeof pr.mergedAt === "string" && Date.parse(pr.mergedAt) > effectiveAt;
-    if (assistantAuthored && (pr.number === 739 || createdAfter || mergedAfter)) numbers.add(pr.number);
+    if (assistantAuthored && (pr.number === 740 || createdAfter || mergedAfter)) numbers.add(pr.number);
   }
   return numbers;
 }
@@ -445,7 +445,7 @@ async function captureWorkflowRuns(graphqlOrRest, owner, repo, issues, pullReque
     let pending = headShas.slice(offset, offset + 10);
     const cursors = new Map(pending.map(sha => [sha, null]));
     while (pending.length) {
-      const variables = { owner, repo };
+      const variables = entries.some(entry => entry.source !== "thread") ? { owner, repo } : {};
       pending.forEach((sha, index) => {
         variables["sha" + index] = sha;
         variables["cursor" + index] = cursors.get(sha);
@@ -600,7 +600,6 @@ function normalizeCommentEvent(record, kind, parentNumber, timestampField) {
 
 function buildCommentReviewPageQuery(entries) {
   const declarations = [
-    ...(entries.some(entry => entry.source !== "thread") ? ["$owner:String!", "$repo:String!"] : []),
     ...entries.flatMap((entry, index) => [
       "$cursor" + index + ":String",
       ...(entry.source === "thread" ? ["$threadId" + index + ":ID!"] : [])
@@ -1085,13 +1084,13 @@ module.exports = {
   trackedPullRequestNumbers,
   eventTrackedPullRequestNumbers,
   captureRepositorySnapshot,
+  buildCommentReviewPageQuery,
   buildTaskGraphSnapshot,
   buildBranchLifecycleSnapshot,
   normalizeCommitRecord,
   listPullRequestCommits,
   listAllCommentPages,
   normalizeCommentEvent,
-  buildCommentReviewPageQuery,
   captureCommentReviewRecords,
   captureWorkflowRuns
 };

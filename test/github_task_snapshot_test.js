@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const {
-  buildTaskGraphSnapshot, buildBranchLifecycleSnapshot, parseTaskMetadata,
+  buildTaskGraphSnapshot, buildBranchLifecycleSnapshot, parseTaskMetadata, buildCommentReviewPageQuery,
   trackedPullRequestNumbers, eventTrackedPullRequestNumbers
 } = require("../scripts/github-task-snapshot.cjs");
 
@@ -54,8 +54,26 @@ test("event-tracked PR inventory starts at the repository adoption PR, not Walle
   const prs = [
     { number: 738, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-20T00:00:00Z", mergedAt: "2026-12-20T01:00:00Z" },
     { number: 739, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-21T10:00:00Z", mergedAt: "2026-12-21T11:00:00Z" },
-    { number: 740, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-21T12:00:00Z", mergedAt: null }
+    { number: 740, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-21T12:00:00Z", mergedAt: "2026-12-21T13:00:00Z" },
+    { number: 741, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-21T14:00:00Z", mergedAt: null }
   ];
-  assert.deepEqual([...trackedPullRequestNumbers([], prs)], [738, 739, 740]);
-  assert.deepEqual([...eventTrackedPullRequestNumbers([], prs)], [739, 740]);
+  assert.deepEqual([...trackedPullRequestNumbers([], prs)], [738, 739, 740, 741]);
+  assert.deepEqual([...eventTrackedPullRequestNumbers([], prs)], [740, 741]);
+});
+
+
+test("comment and review pagination declares each GraphQL variable exactly once", () => {
+  const repositoryQuery = buildCommentReviewPageQuery([
+    { source: "issue", parentNumber: 145, kind: "issue_comment", cursor: "cursor-issue", page: 1 },
+    { source: "pull_request", parentNumber: 411, kind: "pull_request_review", cursor: "cursor-review", page: 1 }
+  ]);
+  const declarations = repositoryQuery.match(/^query\(([^)]*)\)/)?.[1]?.split(",") || [];
+  assert.equal(declarations.filter(item => item.startsWith("$owner:")).length, 1);
+  assert.equal(declarations.filter(item => item.startsWith("$repo:")).length, 1);
+  assert.equal(new Set(declarations).size, declarations.length);
+  const threadQuery = buildCommentReviewPageQuery([
+    { source: "thread", parentNumber: 411, kind: "pull_request_review_comment", threadId: "PRRT_123", cursor: "thread-cursor", page: 1 }
+  ]);
+  assert.doesNotMatch(threadQuery, /\$owner|\$repo/);
+  assert.equal((threadQuery.match(/\$cursor0:String/g) || []).length, 1);
 });

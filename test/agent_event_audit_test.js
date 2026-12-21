@@ -7,7 +7,7 @@ const { EFFECTIVE_PR_NUMBER, parseCommitTrailers, validateAgentEventSnapshot } =
   require("../scripts/agent-event-audit.cjs");
 
 test("event audit activation is bound to the BSME governance adoption PR", () => {
-  assert.equal(EFFECTIVE_PR_NUMBER, 739);
+  assert.equal(EFFECTIVE_PR_NUMBER, 740);
 });
 test("commit trailer parser recognizes event identity without an agent identity field", () => {
   const parsed = parseCommitTrailers("feat: task result\n\nTask-Id: issue-12\nExecution-Id: exec-12\nEvent-Id: evt-12\nRun-Id: 12345");
@@ -24,5 +24,5 @@ test("event audit fails closed when its source-native activation record is absen
     remediations: []
   });
   assert.equal(result.ok, false);
-  assert.ok(result.errors.some(error => error.includes("activation PR #739")));
+  assert.ok(result.errors.some(error => error.includes("activation PR #740")));
 });
