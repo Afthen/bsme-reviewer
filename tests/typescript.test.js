@@ -16,7 +16,7 @@ import { auditExpressionDimensions, auditEquationDimensions, auditEquationEntity
 import { analyzeTempAST, solveUnitAlgebra } from "../src/cas/units/analysis.js";
 import { evaluatePhysicalAST, isExpressionInDegrees } from "../src/cas/units/evaluator.js";
 import * as unitSystem from "../src/cas/units/index.js";
-import { applyProblemUnitSampling, candidateUnitsFor, makeDraw, sampleSystemMode, weightedCandidateOrder } from "../src/core/unit_sampler.js";
+import { applyProblemUnitSampling, candidateUnitsFor, makeDraw, sampleByInverseTokens, sampleSystemMode, weightedCandidateOrder } from "../src/core/unit_sampler.js";
 import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } from "../src/cas/units/definitions.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -373,6 +373,31 @@ test("unit sampler preserves forced modes, deterministic injected draws, and dis
   const sampled = applyProblemUnitSampling(state, { x: { dimension: DIMENSIONS.LENGTH, unit: "m" } }, "SI");
   assert.equal(sampled?.sys, "SI");
   assert.equal(typeof sampled?.x, "number");
+});
+
+test("unit sampler preserves the random draw budget of each selection primitive", () => {
+  const originalRandom = Math.random;
+  let draws = 0;
+  try {
+    Math.random = () => { draws++; return 0.5; };
+    weightedCandidateOrder([
+      { unit: "m", tokens: 1 },
+      { unit: "km", tokens: 2 },
+      { unit: "ft", tokens: 3 }
+    ]);
+    assert.equal(draws, 3, "weighted ordering consumes one draw per candidate");
+    draws = 0;
+    assert.equal(sampleByInverseTokens([{ unit: "m", tokens: 1 }, { unit: "ft", tokens: 2 }]), "m");
+    assert.equal(draws, 1, "inverse-token sampling consumes one draw for multiple candidates");
+    draws = 0;
+    assert.equal(sampleByInverseTokens([{ unit: "m", tokens: 1 }]), "m");
+    assert.equal(draws, 0, "single-candidate sampling consumes no draw");
+    draws = 0;
+    assert.equal(sampleSystemMode(null), "US");
+    assert.equal(draws, 1, "unforced system selection consumes one draw");
+  } finally {
+    Math.random = originalRandom;
+  }
 });
 
 test("generated unit-system public barrel matches its strict TypeScript source", () => {
