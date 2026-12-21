@@ -77,12 +77,9 @@ function trackedPullRequestNumbers(issues, pullRequests) {
 }
 
 function eventTrackedPullRequestNumbers(issues, pullRequests) {
+  // Task-graph linkage may retain pre-activation PRs for dependency inspection.
+  // It must never widen the source-native event-audit activation boundary.
   const numbers = new Set();
-  for (const issue of issues) {
-    const parsed = parseTaskMetadata(issue.body);
-    const number = parsed.metadata && parsed.metadata.integration && parsed.metadata.integration.pullRequest;
-    if (Number.isInteger(number) && number > 0) numbers.add(number);
-  }
   const activation = pullRequests.find(pr => pr.number === 740);
   const effectiveAt = activation && activation.mergedAt ? Date.parse(activation.mergedAt) : Number.POSITIVE_INFINITY;
   for (const pr of pullRequests) {

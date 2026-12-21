@@ -59,6 +59,11 @@ test("event-tracked PR inventory starts at the repository adoption PR, not Walle
   ];
   assert.deepEqual([...trackedPullRequestNumbers([], prs)], [738, 739, 740, 741]);
   assert.deepEqual([...eventTrackedPullRequestNumbers([], prs)], [740, 741]);
+
+  const linkedTask = { ...task, integration: { pullRequest: 739 } };
+  const linkedBody = ["<!-- agent-task:v1 -->", "```json", JSON.stringify(linkedTask), "```", "<!-- /agent-task:v1 -->"].join("\n");
+  assert.ok(trackedPullRequestNumbers([{ body: linkedBody }], prs).has(739));
+  assert.deepEqual([...eventTrackedPullRequestNumbers([{ body: linkedBody }], prs)], [740, 741]);
 });
 
 
