@@ -40,13 +40,14 @@ const BLOCK_RENDERERS = new Map<string, StatementBlockRenderer>();
 const INLINE_RENDERERS = new Map<string, StatementInlineRenderer>();
 
 function escapeHtml(value: unknown): string {
-  return String(value ?? "").replace(/[&<>"']/g, character => ({
+  const entities: Record<string, string> = {
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-  })[character]);
+  };
+  return String(value ?? "").replace(/[&<>"']/g, character => entities[character] ?? character);
 }
 
 function renderInlineContent(segments: unknown = []): string {
@@ -135,6 +136,8 @@ registerProblemStatementBlockRenderer("table", block => {
       !Array.isArray(block.rows) || block.rows.length === 0) {
     throw new TypeError("A statement table requires at least one column and one row.");
   }
+  const columns = block.columns;
+  const rowsData = block.rows;
   if (block.caption !== undefined && typeof block.caption !== "string") {
     throw new TypeError("A statement table caption must be text.");
   }
@@ -145,14 +148,14 @@ registerProblemStatementBlockRenderer("table", block => {
   const caption = block.caption
     ? "<caption>" + escapeHtml(block.caption) + "</caption>"
     : "";
-  const headers = block.columns
+  const headers = columns
     .map(column => '<th scope="col">' + escapeHtml(column.label) + "</th>")
     .join("");
-  const rows = block.rows.map((row, rowIndex) => {
-    if (!row || !Array.isArray(row.cells) || row.cells.length !== block.columns.length) {
+  const rows = rowsData.map((row, rowIndex) => {
+    if (!row || !Array.isArray(row.cells) || row.cells.length !== columns.length) {
       throw new TypeError("Statement table row " + rowIndex + " must provide one cell per column.");
     }
-    const cells = block.columns.map((column, index) => {
+    const cells = columns.map((column, index) => {
       const cell = row.cells[index];
       let content;
       if (Array.isArray(cell?.content)) {
@@ -217,6 +220,7 @@ function formatGivenFactContent(fact: StatementGivenFact, includeName = true): S
     unit: payload.unit,
     dimension: payload.dimension
   };
+  if (typeof payload.value !== "number") throw new TypeError("A given fact must contain a numeric value.");
   const formattedValue = formatGivenValue(
     payload.value,
     meta,
@@ -224,7 +228,7 @@ function formatGivenFactContent(fact: StatementGivenFact, includeName = true): S
     payload.unit,
     { scientific: payload.scientific }
   );
-  const assignment = [{
+  const assignment: StatementInlineSegment[] = [{
     type: "variable",
     variable: payload.variable,
     symbol: payload.symbol
@@ -278,7 +282,7 @@ function formatGoalFactContent(fact: StatementGoalFact): StatementInlineSegment[
 }
 
 function joinInlineGroups(groups: StatementInlineSegment[][]): StatementInlineSegment[] {
-  const result = [];
+  const result: StatementInlineSegment[] = [];
   groups.forEach((group, index) => {
     if (index) result.push({ type: "text", text: ", " });
     result.push(...group);
@@ -360,7 +364,7 @@ function renderCollectionNode(ir: StatementIR, collectionFact: StatementCollecti
           ...columns.map(column => {
             const factId = row.cellFactIds[columns.findIndex(item => item.id === column.id)];
             const fact = factId ? byId.get(factId) : null;
-            return fact ? { content: formatGivenFactContent(fact, false) } : { text: "—" };
+            return fact?.kind === "given" ? { content: formatGivenFactContent(fact, false) } : { text: "—" };
           })
         ]
       })),
@@ -379,11 +383,11 @@ function renderCollectionNode(ir: StatementIR, collectionFact: StatementCollecti
       content.push({ type: "text", text: column.label + " = " });
       const factId = row.cellFactIds[index];
       const fact = factId ? byId.get(factId) : null;
-      if (fact) content.push(...formatGivenFactContent(fact, false));
+      if (fact?.kind === "given") content.push(...formatGivenFactContent(fact, false));
       else content.push({ type: "text", text: "—" });
     });
     content.push({ type: "text", text: "." });
-    const rowFactIds = row.cellFactIds.filter(Boolean);
+    const rowFactIds = row.cellFactIds.filter((id): id is string => Boolean(id));
     return paragraphBlock(
       content,
       [...(rowIndex === 0 ? [collectionFact.id] : []), ...rowFactIds],
@@ -399,12 +403,13 @@ export function renderProblemStatementComposition(ir: StatementIR, candidate: St
   }
   const byId = new Map(ir.facts.map(fact => [fact.id, fact]));
   const systemFact = byId.get(ir.systemFactId);
-  const blocks = [];
+  if (!systemFact || systemFact.kind !== "system") throw new TypeError("Statement IR is missing its system fact.");
+  const blocks: StatementBlock[] = [];
 
   for (const node of candidate.root.children) {
     if (node.kind === "fact") {
       const fact = byId.get(node.factId);
-      if (fact.kind === "system" && candidate.layout !== "question-first") {
+      if (fact?.kind === "system" && candidate.layout !== "question-first") {
         blocks.push(renderSystemFact(fact, candidate.layout));
       }
       continue;
@@ -414,20 +419,23 @@ export function renderProblemStatementComposition(ir: StatementIR, candidate: St
       const facts = node.children.map(child => child.kind === "fact" ? byId.get(child.factId) : undefined)
       .filter((fact): fact is StatementFact => Boolean(fact));
       if (node.role === "givens") {
-        const content = joinInlineGroups(facts.map(fact => formatGivenFactContent(fact, true)));
+        const givenFacts = facts.filter((fact): fact is StatementGivenFact => fact.kind === "given");
+        const content = joinInlineGroups(givenFacts.map(fact => formatGivenFactContent(fact, true)));
         if (content.length) {
           content.push({ type: "text", text: "." });
-          blocks.push(paragraphBlock(content, facts.map(fact => fact.id), "givens"));
+          blocks.push(paragraphBlock(content, givenFacts.map(fact => fact.id), "givens"));
         }
       } else if (node.role === "given") {
-        const fact = facts[0];
+        const fact = facts.find((item): item is StatementGivenFact => item.kind === "given");
+        if (!fact) throw new TypeError("A given paragraph requires an explicit given fact.");
         blocks.push(paragraphBlock(
           [...formatGivenFactContent(fact, true), { type: "text", text: "." }],
           [fact.id],
           "given"
         ));
       } else if (node.role === "goals") {
-        blocks.push(renderGoalsParagraph(facts, systemFact, candidate.layout));
+        const goalFacts = facts.filter((fact): fact is StatementGoalFact => fact.kind === "goal");
+        blocks.push(renderGoalsParagraph(goalFacts, systemFact, candidate.layout));
       } else {
         throw new TypeError("Unsupported semantic paragraph role: " + String(node.role));
       }
@@ -436,6 +444,7 @@ export function renderProblemStatementComposition(ir: StatementIR, candidate: St
 
     if (node.kind === "table") {
       const collectionFact = byId.get(node.collectionFactId);
+      if (collectionFact?.kind !== "collection") throw new TypeError("A statement table requires a collection fact.");
       blocks.push(...renderCollectionNode(ir, collectionFact, node));
       continue;
     }
@@ -476,7 +485,7 @@ export function buildProblemStatementDocument(
     ? statementContext.chooseComposition
     : createStatementChooser(String(seed) + ":composition");
 
-  function chooseIndex(length) {
+  function chooseIndex(length: number): number {
     const choice = displayChooser();
     if (!Number.isFinite(choice) || choice < 0 || choice >= 1) {
       throw new RangeError("A statement display choice must be in the interval [0, 1).");
@@ -484,20 +493,23 @@ export function buildProblemStatementDocument(
     return Math.floor(choice * length);
   }
 
-  function getPolymorphicMeta(variable) {
-    const meta = varsDb[variable] || CONSTANTS_DB[variable] || {};
-    if (!system._displayNames[variable]) {
+  function getPolymorphicMeta(variable: string): StatementDisplayMeta {
+    const constants = CONSTANTS_DB as unknown as StatementVariableDatabase;
+    const meta = varsDb[variable] || constants[variable] || {};
+    const displayNames = system._displayNames ?? (system._displayNames = {});
+    const displaySymbols = system._displaySymbols ?? (system._displaySymbols = {});
+    if (!displayNames[variable]) {
       const names = meta.nameAliases?.length ? meta.nameAliases : [meta.name || variable];
-      system._displayNames[variable] = names[chooseIndex(names.length)];
+      displayNames[variable] = names[chooseIndex(names.length)] ?? variable;
     }
-    if (!system._displaySymbols[variable]) {
+    if (!displaySymbols[variable]) {
       const symbols = meta.symbolAliases?.length ? meta.symbolAliases : [meta.symbol || variable];
-      system._displaySymbols[variable] = symbols[chooseIndex(symbols.length)];
+      displaySymbols[variable] = symbols[chooseIndex(symbols.length)] ?? variable;
     }
-    return { name: system._displayNames[variable], symbol: system._displaySymbols[variable] };
+    return { name: displayNames[variable] ?? variable, symbol: displaySymbols[variable] ?? variable };
   }
 
-  const displayMeta = {};
+  const displayMeta: Record<string, StatementDisplayMeta> = {};
   for (const variable of new Set([...givens, ...visibleGoals])) {
     displayMeta[variable] = getPolymorphicMeta(variable);
   }
