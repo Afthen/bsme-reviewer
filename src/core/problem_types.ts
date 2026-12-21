@@ -9,7 +9,7 @@ export interface ProblemSystem extends Record<string, unknown> {
   readonly _u?: Readonly<Record<string, string>>;
 }
 
-export interface ProblemStep extends Omit<Partial<EquationEntityLike>, "derivation"> {
+export interface ProblemStep extends Omit<Partial<EquationEntityLike>, "derivation" | "nodes"> {
   readonly id?: string;
   readonly eqId?: string;
   readonly masteryId?: string;
@@ -172,7 +172,7 @@ export interface LearnerDerivation extends ProblemStep {
 
 export interface SolutionDerivationInput {
   readonly step?: ProblemStep | null;
-  readonly derivation?: DerivationDefinition;
+  readonly derivation?: DerivationDefinition | null;
   readonly equations?: readonly EquationEntityLike[];
   readonly relations?: readonly EquationEntityLike[];
   readonly system?: ProblemSystem;
