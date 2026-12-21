@@ -83,14 +83,14 @@ function eventTrackedPullRequestNumbers(issues, pullRequests) {
     const number = parsed.metadata && parsed.metadata.integration && parsed.metadata.integration.pullRequest;
     if (Number.isInteger(number) && number > 0) numbers.add(number);
   }
-  const activation = pullRequests.find(pr => pr.number === 0);
+  const activation = pullRequests.find(pr => pr.number === 739);
   const effectiveAt = activation && activation.mergedAt ? Date.parse(activation.mergedAt) : Number.POSITIVE_INFINITY;
   for (const pr of pullRequests) {
     const body = typeof pr.body === "string" ? pr.body : "";
     const assistantAuthored = body.includes(AUTHORED_MARKER) || body.includes(EVENT_MARKER);
     const createdAfter = typeof pr.createdAt === "string" && Date.parse(pr.createdAt) > effectiveAt;
     const mergedAfter = typeof pr.mergedAt === "string" && Date.parse(pr.mergedAt) > effectiveAt;
-    if (assistantAuthored && (pr.number === 0 || createdAfter || mergedAfter)) numbers.add(pr.number);
+    if (assistantAuthored && (pr.number === 739 || createdAfter || mergedAfter)) numbers.add(pr.number);
   }
   return numbers;
 }
