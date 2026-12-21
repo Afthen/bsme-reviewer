@@ -10,6 +10,8 @@ import { fmtScale, formatPairConversion, formatComponentMismatch, buildCompoundT
 import { CONSTANTS_DB, getConstantValue } from "../src/core/constants_registry.js";
 import { tokenizeUnitExpr, parseUnitAST, flattenUnitAST } from "../src/cas/units/ast.js";
 import { tokenizeExpr, parseMathAST, astToExprStr, getAstIdentifiers, astHasVariable, countVariableOccurrences, unwrapGroup, evalAST } from "../src/cas/ast.js";
+import { isReservedMathToken, resolveCanonicalKey, flattenFractions, isolateVariable } from "../src/cas/algebra.js";
+import { toLatexSymbol, stripOuterParens, astToLatex, casToTex } from "../src/cas/latex.js";
 import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } from "../src/cas/units/definitions.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -258,4 +260,42 @@ test("CAS expression AST preserves precedence, traversal, and numerical evaluati
   assert.equal(evalAST(parseMathAST("sin(theta)"), { theta: 90 }, () => Math.PI / 2), 1);
   assert.equal(unwrapGroup(parseMathAST("(x)"))?.type, "id");
   assert.equal(unwrapGroup(undefined), undefined);
+});
+
+
+test("generated CAS algebra JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/cas/algebra.ts");
+  const outputPath = path.join(root, "src/cas/algebra.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated CAS algebra runtime must match TypeScript source.");
+});
+
+test("generated CAS LaTeX JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/cas/latex.ts");
+  const outputPath = path.join(root, "src/cas/latex.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated CAS LaTeX runtime must match TypeScript source.");
+});
+
+test("CAS algebra and LaTeX preserve canonical symbols and equation rendering", () => {
+  const varsDb = { velocity: { aliases: ["v"], symbol: "v" } };
+  assert.equal(isReservedMathToken("sin"), true);
+  assert.equal(isReservedMathToken("velocity"), false);
+  assert.equal(resolveCanonicalKey("v", varsDb), "velocity");
+  assert.equal(toLatexSymbol("pi"), "\\pi");
+  assert.equal(stripOuterParens("\\left(a\\right)"), "a");
+  assert.equal(astToLatex(parseMathAST("a/b")), "\\cfrac{a}{b}");
+  assert.equal(casToTex("pi + phi"), "\\pi + \\phi");
+  const isolated = isolateVariable("y = A * x * B / C", "x");
+  assert.equal(isolated.success, true);
+  assert.equal(getAstIdentifiers(isolated.isolatedAST).includes("x"), false);
+  assert.ok(flattenFractions(parseMathAST("A/(B/C)")));
 });
