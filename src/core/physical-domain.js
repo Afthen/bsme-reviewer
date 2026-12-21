@@ -1,10 +1,3 @@
-/**
- * Canonical physical-domain evaluator.
- *
- * Input values must already be expressed in the variable's canonical schema
- * unit. Unit conversion is deliberately owned by the caller so this module
- * cannot silently mix measurement-scale or dimensional semantics.
- */
 function normalizeDomain(domain) {
     const normalized = { ...domain };
     if (normalized.positive) {
