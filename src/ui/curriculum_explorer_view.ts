@@ -145,7 +145,7 @@ export function buildCurriculumExplorerModel(catalog: CurriculumCatalog): Explor
     totalUnits: catalog.curriculum.creditUnitSummary.totalMinimumUnits,
     technicalUnits: catalog.curriculum.creditUnitSummary.technicalUnits,
     nontechnicalUnits: catalog.curriculum.creditUnitSummary.nontechnicalUnits,
-    sampleCourseCount: courses.filter(course => course.sourceStatus === CHED_COURSE).length,
+    sampleCourseCount: courses.filter(course => course.sourceStatus.startsWith("ched-sample-")).length,
     generatedProblemTopicCount: catalog.contentCrosswalk.generatedProblemTopics.length,
     mcqBankCount: banks.length,
     externalSupplementalBankCount: external.length,
