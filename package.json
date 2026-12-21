@@ -29,7 +29,8 @@
     "build:physical-domain": "tsc -p tsconfig.physical-domain.json --pretty false",
     "build:study": "tsc -p tsconfig.study.json --pretty false",
     "build:derivation": "tsc -p tsconfig.derivation.json --pretty false",
-    "build:mcq": "tsc -p tsconfig.mcq.json --pretty false"
+    "build:mcq": "tsc -p tsconfig.mcq.json --pretty false",
+    "bench:mastery-history": "node scripts/benchmark_mastery_history.js"
   },
   "devDependencies": {
     "axe-core": "4.10.3",
