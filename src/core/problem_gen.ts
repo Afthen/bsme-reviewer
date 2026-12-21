@@ -25,6 +25,7 @@ import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstrain
 import { CONSTANTS_DB } from "./constants_registry.js";
 
 import type { EquationEntityLike } from "./equation.js";
+import type { MasteryLookup } from "./graph_solver.js";
 import type { VariableDatabase as AlgebraVariableDatabase } from "../cas/algebra.js";
 import type { VariableDatabase as AlgebraVariableDatabase } from "../cas/algebra.js";
 import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
