@@ -1,6 +1,6 @@
 const REPOSITORY_BANK = "repository-mcq-bank";
 const EXTERNAL_BANK = "external-supplemental-bank";
-const CHED_COURSE = "ched-sample-curriculum-course";
+const CHED_SAMPLE_PREFIX = "ched-sample-";
 export function buildCurriculumExplorerModel(catalog) {
     const groupMap = new Map(catalog.curriculum.groups.map(group => [group.id, group]));
     const unitMap = new Map(catalog.curriculum.creditUnitSummary.groupUnits.map(group => [group.groupId, group.units]));
@@ -74,7 +74,7 @@ export function buildCurriculumExplorerModel(catalog) {
         totalUnits: catalog.curriculum.creditUnitSummary.totalMinimumUnits,
         technicalUnits: catalog.curriculum.creditUnitSummary.technicalUnits,
         nontechnicalUnits: catalog.curriculum.creditUnitSummary.nontechnicalUnits,
-        sampleCourseCount: courses.filter(course => course.sourceStatus === CHED_COURSE).length,
+        sampleCourseCount: courses.filter(course => course.sourceStatus.startsWith(CHED_SAMPLE_PREFIX)).length,
         generatedProblemTopicCount: catalog.contentCrosswalk.generatedProblemTopics.length,
         mcqBankCount: banks.length,
         externalSupplementalBankCount: external.length,
