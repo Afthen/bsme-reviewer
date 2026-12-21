@@ -42,10 +42,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Install pinned Playwright and Chromium
-        run: |
-          npm install --no-save --no-package-lock playwright@1.56.1
-          npx playwright install --with-deps chromium
+      - name: Install pinned Chromium browser
+        run: node node_modules/playwright-core/cli.js install --with-deps chromium
       - name: Render and verify desktop/mobile diagrams
         run: node scripts/verify_spatial_visual.js
       - name: Upload rendered screenshots and vector atlas evidence

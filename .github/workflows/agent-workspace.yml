@@ -153,10 +153,10 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.cache/ms-playwright
-          key: agent-workspace-playwright-${{ runner.os }}-playwright-1.56.1-chromium-${{ hashFiles('workspace/package-lock.json') }}
+          key: agent-workspace-playwright-${{ runner.os }}-playwright-core-${{ hashFiles('workspace/package-lock.json') }}
           lookup-only: true
           restore-keys: |
-            agent-workspace-playwright-${{ runner.os }}-playwright-1.56.1-chromium-
+            agent-workspace-playwright-${{ runner.os }}-playwright-core-
 
       - name: Install locked dependencies without package lifecycle scripts
         id: dependencies
@@ -167,9 +167,6 @@ jobs:
           REQUIRES_CHROMIUM: ${{ steps.request.outputs.requires_chromium }}
         run: |
           npm ci --ignore-scripts
-          if [ "$REQUIRES_CHROMIUM" = "true" ]; then
-            npm install --no-save --no-package-lock playwright@1.56.1
-          fi
 
       - name: Disable the unreachable Microsoft apt feed for Playwright dependencies
         id: apt_sources
@@ -184,14 +181,14 @@ jobs:
         if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true' && steps.browser_cache.outputs.cache-hit != 'true'
         continue-on-error: true
         working-directory: workspace
-        run: npx playwright install --with-deps chromium
+        run: node node_modules/playwright-core/cli.js install --with-deps chromium
 
       - name: Install Chromium system dependencies from cache
         id: browser_deps
         if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true' && steps.browser_cache.outputs.cache-hit == 'true'
         continue-on-error: true
         working-directory: workspace
-        run: npx playwright install-deps chromium
+        run: node node_modules/playwright-core/cli.js install-deps chromium
 
 
       - name: Execute registered task and collect patch/evidence

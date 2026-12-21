@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
-import { chromium } from "playwright";
+import { chromium } from "playwright-core";
 import { loadTopic } from "../src/topics/index.js";
 import { buildProblemStatement } from "../src/core/problem_statement.js";
 

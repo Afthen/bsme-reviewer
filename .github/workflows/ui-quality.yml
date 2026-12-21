@@ -56,7 +56,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      PLAYWRIGHT_VERSION: 1.56.1
     steps:
       - name: Checkout exact verification head
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,10 +74,8 @@ jobs:
           cache: npm
       - name: Install project dependencies
         run: npm ci
-      - name: Install pinned Playwright package
-        run: npm install --no-save --no-package-lock "playwright@$PLAYWRIGHT_VERSION"
       - name: Install pinned Chromium browser
-        run: npx playwright install chromium
+        run: node node_modules/playwright-core/cli.js install chromium
       - name: Verify committed generated registry
         run: npm run gen:registry -- --check
       - name: Verify documented clean-checkout static-server path in Chromium

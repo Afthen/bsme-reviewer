@@ -1,7 +1,7 @@
 import os from "node:os";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
-import { chromium } from "playwright";
+import { chromium } from "playwright-core";
 import {
   STUDY_MCQ_SETTINGS_STORAGE_KEY,
   STUDY_SESSION_SETTINGS_STORAGE_KEY
