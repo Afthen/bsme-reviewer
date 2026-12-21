@@ -243,7 +243,7 @@ async function runStandaloneMcqStudyControls() {
     await completeStandaloneStudyQuestion(page, false);
     await page.getByRole("button", { name: "New Batch", exact: true }).click();
     await page.locator("#mcq-stage .mcq-option-btn").first().waitFor({ state: "visible", timeout: 30000 });
-    return { setup, retryMissed: true, backToSetup: true, newBatch: true };
+    return { setup, batchSelector: true, backToSetup: true, newBatch: true };
   });
 }
 
