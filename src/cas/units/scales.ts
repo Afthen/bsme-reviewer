@@ -469,13 +469,17 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
       return { unit: baseForceUnit, scale: prefixScale, rank: 2 };
     }
     const massMeta = BASE_UNITS[meta.massCompanion];
+    if (!massMeta) return null;
     const massPrefix = PREFIX_SYMBOLS[meta.massCompanionPrefix ?? ""] || "";
     const massUnit = `${massPrefix}${massMeta.symbol}`;
     const lengthKeys = [bridge.lengthUnit, ...(bridge.alternateLengthUnits || [])];
     const peerLength = peerAst.find(factor => lengthKeys.includes(factor.base));
     const lengthKey = peerLength?.base || bridge.lengthUnit;
-    const lengthUnit = BASE_UNITS[lengthKey].symbol;
-    const timeUnit = BASE_UNITS.second.symbol;
+    const lengthMeta = BASE_UNITS[lengthKey];
+    const secondMeta = BASE_UNITS.second;
+    if (!lengthMeta || !secondMeta) return null;
+    const lengthUnit = lengthMeta.symbol;
+    const timeUnit = secondMeta.symbol;
     const targetUnit = `${massUnit}*${lengthUnit}/${timeUnit}^2`;
     return { unit: targetUnit, scale: registryRatio(baseForceUnit, targetUnit), rank: 2 };
   }
@@ -553,7 +557,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
           if (prefixRatio > 1) {
             (conversionsByToken[entry.tok] ??= []).push(` \\cdot ${fmtScale(prefixRatio)} \\, \\cfrac{\\cancel{${unitToTex(baseForceStr)}}}{\\cancel{${unitToTex(fStr)}}}`);
           } else {
-            conversionsByToken[entry.tok].push(` \\cdot \\cfrac{\\cancel{${unitToTex(baseForceStr)}}}{${fmtScale(1 / prefixRatio)} \\, \\cancel{${unitToTex(fStr)}}}`);
+            (conversionsByToken[entry.tok] ??= []).push(` \\cdot \\cfrac{\\cancel{${unitToTex(baseForceStr)}}}{${fmtScale(1 / prefixRatio)} \\, \\cancel{${unitToTex(fStr)}}}`);
           }
         }
       }
@@ -625,9 +629,9 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
     if (!isCanonicalScaleFactor(directRoot)) {
       const srcAst = parseUnitToSemanticAST(srcStr);
       const tgtAst = parseUnitToSemanticAST(tgtStr);
-      if (srcAst.length === 1 && tgtAst.length === 1 && srcAst[0].base !== tgtAst[0].base && (srcAst[0].prefix || tgtAst[0].prefix)) {
-        const sourceAtom = srcAst[0]!;
-        const targetAtom = tgtAst[0]!;
+      const sourceAtom = srcAst[0];
+      const targetAtom = tgtAst[0];
+      if (sourceAtom && targetAtom && srcAst.length === 1 && tgtAst.length === 1 && sourceAtom.base !== targetAtom.base && (sourceAtom.prefix || targetAtom.prefix)) {
         const bareSrc = atomToPoweredUnitString({ prefix: null, base: sourceAtom.base, power: 1 }, Math.abs(sourceAtom.power));
         const bareTgt = atomToPoweredUnitString({ prefix: null, base: targetAtom.base, power: 1 }, Math.abs(targetAtom.power));
         const steps: Array<[string, string, boolean]> = [];
@@ -735,7 +739,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
         if (!conversionsByToken[src.tok]) conversionsByToken[src.tok] = [];
         if (src.atom.power > 0) {
           if (Math.abs(prod - 1) < 1e-6) {
-            conversionsByToken[src.tok].push(` \\cdot \\cfrac{1}{${unitToTex(tgtStr)} \\cdot \\cancel{${unitToTex(srcStr)}}}`);
+            (conversionsByToken[src.tok] ??= []).push(` \\cdot \\cfrac{1}{${unitToTex(tgtStr)} \\cdot \\cancel{${unitToTex(srcStr)}}}`);
           } else if (prod < 1) {
             const factor = 1 / prod;
             scalars.push(parseFloat(factor.toPrecision(6)));
@@ -1010,8 +1014,9 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
   if (stillUnmatched.length > 0) {
     const families = new Map<string, SourceAtom[]>();
     for (const src of stillUnmatched) {
-      if (!families.has(src.family)) families.set(src.family, []);
-      families.get(src.family).push(src);
+      const familyEntries = families.get(src.family);
+      if (familyEntries) familyEntries.push(src);
+      else families.set(src.family, [src]);
     }
 
     for (const [fam, list] of families.entries()) {
@@ -1252,7 +1257,7 @@ function getRegisteredPairwiseRatios(): number[] {
     if (!meta.forceBridge || !meta.massCompanion) continue;
     const massMeta = BASE_UNITS[meta.massCompanion];
     if (!massMeta) continue;
-    const massPrefix = PREFIX_SYMBOLS[meta.massCompanionPrefix] || "";
+    const massPrefix = PREFIX_SYMBOLS[meta.massCompanionPrefix ?? ""] || "";
     for (const lengthKey of [meta.forceBridge.lengthUnit, ...(meta.forceBridge.alternateLengthUnits || [])]) {
       const lengthMeta = BASE_UNITS[lengthKey];
       if (!lengthMeta) continue;
