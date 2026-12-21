@@ -9,6 +9,7 @@
     "src/core/physical_constraints.ts",
     "src/core/dimensions.ts",
     "src/core/constants_registry.ts",
+    "src/cas/ast.ts",
     "src/cas/units/ast.ts",
     "src/cas/units/definitions.ts",
     "src/cas/units/scales.ts"
