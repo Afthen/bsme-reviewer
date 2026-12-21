@@ -210,6 +210,8 @@ test("preview fails closed when the browser refuses the storage override", () =>
 test("Pages deployment is gated by exact successful main CI and strict TypeScript output", async () => {
   const workflow = await fs.readFile(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
   assert.match(workflow, /workflow_run:/);
+  assert.match(workflow, /branches:\s*\n\s*- main/);
+  assert.doesNotMatch(workflow, /^\s*push:/m);
   assert.match(workflow, /workflows:\s*\n\s*- BSME Reviewer Tests/);
   assert.match(workflow, /head_branch == 'main'/);
   assert.match(workflow, /workflow_run\.conclusion == 'success'/);
