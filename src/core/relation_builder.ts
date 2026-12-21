@@ -9,7 +9,7 @@ import { parseMathAST, astToExprStr, getAstIdentifiers, unwrapGroup } from "../c
 import { isReservedMathToken } from "../cas/algebra.js";
 import { astToLatex } from "../cas/latex.js";
 import type { MathAst } from "../cas/ast.js";
-import type { VariableDatabase } from "../cas/algebra.js";
+import type { VariableDatabase, VariableMetadata } from "../cas/algebra.js";
 
 export type UnitMap = Readonly<Record<string, string>>;
 export interface RelationConstraint {
@@ -179,7 +179,7 @@ function expandFoldCallsAST(node: MathAst | null, count: number): MathAst | null
       }
       let acc: MathAst = terms[0] as MathAst;
       for (let i = 1; i < terms.length; i++) {
-        acc = { type: "binary", op, left: acc, right: terms[i] };
+        acc = { type: "binary", op, left: acc, right: terms[i] as MathAst };
       }
       return { type: "group", expr: acc };
     }
@@ -324,7 +324,7 @@ function compileSingleEquation(
     const chainTex = astToEllipsisLatex(uRhs, varsDb);
     const canonicalTex = texOverride || `${lhsTex} = ${chainTex}`;
 
-    const out = [];
+    const out: CompiledRelation[] = [];
     for (let i = 1; i <= count; i++) {
       const termInst = expandFoldCallsAST(instantiateAST(uRhs.arg, i), count);
       out.push(buildInstantiatedEdge(i, `${astToExprStr(termInst)} = ${lhsStr}`, canonicalTex));
@@ -388,6 +388,7 @@ function compileVariantMap(variantsSpec: RelationSpec["variants"], count: number
     const variantUnits = vSpec.requiredUnits || spec.requiredUnits;
     const variantClassification = vSpec.classification || spec.classification ||
       "universal";
+    const variantConstraints = vSpec.constraints ?? spec.constraints;
     compiled[sysKey] = {
       canonicalTex: res.canonicalTex,
       baseFormula: res.baseFormula,
@@ -440,11 +441,11 @@ export function defineRelation(spec: RelationSpec, options: RelationOptions = {}
   entries.forEach(e => {
     if (compiledVariants) e.variants = compiledVariants;
   });
-  return entries.length === 1 ? entries[0] : entries;
+  return entries.length === 1 ? (entries[0] as CompiledRelation) : entries;
 }
 
 export function compileRelations(items: readonly RelationInput[] = [], options: RelationOptions = {}): readonly CompiledRelation[] {
-  const flat = [];
+  const flat: CompiledRelation[] = [];
   for (const item of items) {
     if (!item) continue;
     if (Array.isArray(item)) {
@@ -456,7 +457,7 @@ export function compileRelations(items: readonly RelationInput[] = [], options: 
       flat.push(item);
       continue;
     }
-    const built = defineRelation(item, options);
+    const built = defineRelation(relation as RelationSpec, options);
     if (Array.isArray(built)) flat.push(...built);
     else flat.push(built);
   }
@@ -481,7 +482,7 @@ export function expandIndexedVarsDb(templateDb: VariableDatabase, count: number 
         ...meta,
         name: replaceIdx(meta.name, i),
         symbol: replaceIdx(meta.symbol, i),
-        ...(meta.aliases ? { aliases: meta.aliases.map(a => replaceIdx(a, i)) } : {}),
+        ...(meta.aliases ? { aliases: meta.aliases.map((a: string) => String(replaceIdx(a, i))) } : {}),
         ...(meta.nameAliases ? { nameAliases: meta.nameAliases.map(a => replaceIdx(a, i)) } : {}),
         ...(meta.symbolAliases ? { symbolAliases: meta.symbolAliases.map(a => replaceIdx(a, i)) } : {})
       };
