@@ -37,3 +37,26 @@ Historical exceptions must never be copied from another repository. Any future B
 - `.github/workflows/agent-task-graph-core.yml`: execute the audit with bounded API budgets and resumable checkpoints.
 
 The audit does not authenticate human authorship from GitHub account identity or marker absence. Markers are routing annotations, not signatures.
+
+
+## Separation of task-graph retention and event-audit scope
+
+The task graph may retain historical issues and pull requests when they are needed to understand dependencies, closing relationships, or integration state. That retention does not make every linked historical record part of the active event-audit population. Event-audit eligibility is determined independently from the BSME activation boundary and source-native creation/merge records. A pre-activation PR referenced by a post-activation issue remains available to task-graph reasoning but is not retroactively required to carry post-activation event metadata.
+
+The BSME activation boundary is the source-native merge record for PR #740. PR #739 is bootstrap history. Do not import Wallet's historical exception list or remediation records. The BSME remediation manifest remains empty unless a future exact-record remediation is separately authorized and documented.
+
+## Post-CI audit coalescing
+
+The branch-lifecycle post-CI caller is a separate trigger from the repository-wide scheduled/push/create/delete audit. It waits for the required BSME workflows on one exact PR head:
+
+- `BSME Reviewer Tests` is always required.
+- `UI Quality` is required when the complete changed-path set intersects the UI-quality contract.
+- `Browser Performance Baseline` is required when the complete changed-path set intersects the browser-performance contract.
+
+The caller rejects non-PR workflow runs, missing PR associations, closed PRs, stale head SHAs, failed or incomplete required runs, and older attempts superseded by a later attempt. It checks the complete changed-file list and latest workflow runs for the exact source SHA. A successful immutable cache marker keyed by PR number, PR head SHA, and trusted validator SHA coalesces duplicate completions. The marker is written only after the reusable branch-lifecycle audit succeeds. A failed or deferred audit does not create a success marker.
+
+The reusable audit receives only the permissions needed by its snapshot/cache path. The preflight remains read-only; cache-write permission is scoped to the audit and marker jobs. The post-CI audit is supplemental repository-wide evidence and must not become a required application check that blocks unrelated product PRs.
+
+## Rate budgets and recovery
+
+Task-graph and branch-lifecycle snapshots use bounded REST/GraphQL pagination, explicit rate-limit classification, finite retry/wait budgets, resumable checkpoints, and immutable evidence caches. A deferred snapshot is not a partial success: it must report the budget/reset reason, preserve the exact source/event identity and completed-page checkpoint, and resume only against that same identity. Cache entries are derived evidence, never authoritative GitHub state; they are immutable, repository-scoped, bounded, and validated against their source keys.

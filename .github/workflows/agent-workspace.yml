@@ -12,7 +12,7 @@ on:
         required: true
         default: full-verification
         type: choice
-        options: [repository-checks, browser-e2e, full-verification, ui-quality]
+        options: [repository-checks, browser-e2e, full-verification, ui-quality, typescript-focused, derivation-focused, governance-checks]
       execution_profile:
         description: Runner backend profile
         required: true

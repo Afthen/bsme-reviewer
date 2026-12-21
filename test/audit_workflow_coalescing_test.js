@@ -141,3 +141,39 @@ test("browser-performance is required for runtime-affecting paths and must pass 
   input.workflowRuns[1].conclusion = "failure";
   assert.equal(selectPostCiAudit(input).shouldRun, false);
 });
+
+
+const branchLifecyclePostCiWorkflow = fs.readFileSync(
+  path.resolve(__dirname, "../.github/workflows/branch-lifecycle-workflow-run.yml"), "utf8"
+);
+const workspaceWorkflow = fs.readFileSync(
+  path.resolve(__dirname, "../.github/workflows/agent-workspace.yml"), "utf8"
+);
+const taskProfiles = JSON.parse(fs.readFileSync(
+  path.resolve(__dirname, "../scripts/agent-workspace/tasks.json"), "utf8"
+)).tasks;
+
+test("branch-lifecycle post-CI audit waits for all path-required BSME workflows", () => {
+  assert.match(branchLifecyclePostCiWorkflow, /workflows: \["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline"\]/);
+  assert.match(branchLifecyclePostCiWorkflow, /requiresUiQuality/);
+  assert.match(branchLifecyclePostCiWorkflow, /requiresBrowserPerformance/);
+  assert.match(branchLifecyclePostCiWorkflow, /selectPostCiAudit/);
+  assert.match(branchLifecyclePostCiWorkflow, /pr\.data\.head\?\.sha !== sourceRun\.head_sha/);
+  assert.match(branchLifecyclePostCiWorkflow, /post-ci-branch-lifecycle-v1-/);
+  assert.match(branchLifecyclePostCiWorkflow, /uses: \.\/\.github\/workflows\/branch-lifecycle-core\.yml/);
+});
+
+test("manual workspace dispatch exposes every registered task profile exactly once", () => {
+  const match = workspaceWorkflow.match(/task_id:[\s\S]*?options:\s*\[([^\]]+)\]/);
+  assert.ok(match, "workflow_dispatch must expose a bounded task profile choice");
+  const exposed = match[1].split(",").map(value => value.trim()).filter(Boolean).sort();
+  assert.deepEqual(exposed, Object.keys(taskProfiles).sort());
+});
+
+test("already-completed post-CI audits are coalesced without another snapshot", () => {
+  const input = fixture({ uiQualityRequired: false, includeUiRun: false });
+  assert.deepEqual(selectPostCiAudit({ ...input, alreadyCompleted: true }), {
+    shouldRun: false,
+    reason: "audit-already-completed-for-this-pr-head"
+  });
+});

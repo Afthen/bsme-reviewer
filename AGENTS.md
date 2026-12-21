@@ -160,3 +160,18 @@ Use fast focused checks during iteration, then the authoritative exact-head chec
 - Continue independent work around a blocker. A pending workflow is an active wait state, not a reason to declare completion.
 - Record consequential discoveries, failures, corrections, decisions, and resumable checkpoints in the owning issue or PR. Keep routine chat status concise.
 - Do not claim background execution. Before yielding, leave the exact current state, evidence, remaining work, blockers, and next action in the canonical task issue.
+
+
+## Wallet-derived implementation cadence
+
+The Wallet repository is the reference for how work is investigated, batched, verified, and completed. Apply the following cadence to BSME without importing Wallet-specific product assumptions:
+
+1. **Understand the complete affected path first.** Trace the user-visible or engineering outcome through its entry points, state/data flow, domain contracts, shared dependencies, generated outputs, tests, CI, and deployment implications. Inspect the full relevant interaction and neighboring failure modes before editing.
+2. **Diagnose causes, not isolated symptoms.** Group observed failures by violated invariant and root cause. Do not turn each assertion, display detail, generated file, or compiler diagnostic into a separate implementation milestone.
+3. **Design complete acceptance scenarios before implementation.** Cover the ordinary path, relevant edge cases, state transitions, failure/recovery behavior, and preserved behavior. Tests should expose the complete contract rather than drive one reactive assertion at a time.
+4. **Implement a coherent outcome in one batch.** Keep related source, types, schemas, tests, generated browser output, documentation, and workflow changes together when they deliver the same independently verifiable outcome. Do not split TypeScript from its compiler-generated JavaScript or split a feature into per-file/per-test PRs.
+5. **Generate, then verify.** Author migrated runtime code in TypeScript, run the committed compiler/build process to generate JavaScript, then run focused semantics, strict type checks, generated-output parity, full regression, browser E2E, UI quality, and performance checks as applicable. Never hand-edit generated output.
+6. **Diagnose CI as a system.** When checks fail, inspect the complete failure set and relevant logs, group failures by cause, fix the underlying issue in a consolidated revision, and rerun the full affected acceptance profile. Avoid serially patching one newly exposed assertion at a time.
+7. **Review the complete final diff.** Remove duplicate abstractions, temporary compatibility paths, stale generated artifacts, unnecessary tests, and accidental scope. Verify the exact final PR head and current base before integration.
+
+A passing partial suite, an updated PR, a queued workflow, or a status report is not completion. Continue through newly exposed in-scope work, integration, exact-main audits, and production deployment evidence. Waiting for a workflow is an active execution state; continue independent work while it runs. Preserve only genuine blockers in the owning issue/PR and do not stop merely because an initial checklist is exhausted.
