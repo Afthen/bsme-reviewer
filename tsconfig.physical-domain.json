@@ -25,6 +25,12 @@
     "src/core/graph_solver.ts",
     "src/mastery/constants.ts",
     "src/mastery/statistics.ts",
-    "src/mastery/material.ts"
+    "src/mastery/material.ts",
+    "src/mastery/types.ts",
+    "src/mastery/storage.ts",
+    "src/mastery/engine.ts",
+    "src/mastery/aggregation.ts",
+    "src/mastery/unit_conversion.ts",
+    "src/mastery/index.ts"
   ]
 }

@@ -1,5 +1,4 @@
 /**
- * src/mastery/index.js
  * Public entry point for the formula mastery model.
  */
 export * from "./constants.js";
@@ -8,11 +7,4 @@ export * from "./material.js";
 export * from "./statistics.js";
 export * from "./engine.js";
 export * from "./aggregation.js";
-
-export {
-  loadUnitConversionMastery,
-  recordUnitConversionAttempt,
-  getUnitConversionMastery,
-  getUnitConversionMasteryStore,
-  getUnitConversionMasteryReplicas
-} from "./unit_conversion.js";
+export { loadUnitConversionMastery, recordUnitConversionAttempt, getUnitConversionMastery, getUnitConversionMasteryStore, getUnitConversionMasteryReplicas } from "./unit_conversion.js";
