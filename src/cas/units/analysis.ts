@@ -344,7 +344,7 @@ export function solveUnitAlgebra(
   function collectAdditiveBranches(node: MathAst | null | undefined): MathAst[] {
     if (!node) return [];
     if (node.type === "group") return collectAdditiveBranches(node.expr);
-    if (isUnaryMinusNode(node)) {
+    if (node.type === "binary" && isUnaryMinusNode(node)) {
       const sub = collectAdditiveBranches(node.right);
       if (sub.length > 1) return sub.map(b => ({ type: "binary", op: "-", left: { type: "num", val: "0" }, right: b }));
       return [node];
