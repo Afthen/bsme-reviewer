@@ -726,18 +726,18 @@ describe("Generated output check mode", () => {
     const outputPath = path.join(fixtureRoot, "src", "topics", "index.js");
     fs.mkdirSync(path.dirname(outputPath), { recursive: true });
     try {
-      fs.writeFileSync(outputPath, "stale output\\n", "utf8");
+      fs.writeFileSync(outputPath, "stale output\n", "utf8");
       assert.equal(
-        writeOrCheckGeneratedOutput(outputPath, "expected output\\n", { checkOnly: true, cwd: fixtureRoot }),
+        writeOrCheckGeneratedOutput(outputPath, "expected output\n", { checkOnly: true, cwd: fixtureRoot }),
         "src/topics/index.js"
       );
-      assert.equal(fs.readFileSync(outputPath, "utf8"), "stale output\\n");
+      assert.equal(fs.readFileSync(outputPath, "utf8"), "stale output\n");
       assert.equal(
-        writeOrCheckGeneratedOutput(outputPath, "stale output\\n", { checkOnly: true, cwd: fixtureRoot }),
+        writeOrCheckGeneratedOutput(outputPath, "stale output\n", { checkOnly: true, cwd: fixtureRoot }),
         null
       );
-      writeOrCheckGeneratedOutput(outputPath, "expected output\\n");
-      assert.equal(fs.readFileSync(outputPath, "utf8"), "expected output\\n");
+      writeOrCheckGeneratedOutput(outputPath, "expected output\n");
+      assert.equal(fs.readFileSync(outputPath, "utf8"), "expected output\n");
     } finally {
       fs.rmSync(fixtureRoot, { recursive: true, force: true });
     }
