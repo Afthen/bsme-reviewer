@@ -76,7 +76,8 @@ function structuredCloneAst(node) {
     return { ...node };
 }
 function unitRequirements(equation) {
-    return equation?.requiredUnits || equation?.unitContract?.units || {};
+    const unitContract = equation?.unitContract;
+    return equation?.requiredUnits || unitContract?.units || {};
 }
 function mergeUnitRequirements(target, source) {
     for (const [key, unit] of Object.entries(source || {})) {
@@ -93,7 +94,7 @@ function mergeUnitRequirements(target, source) {
   * substitutions represented by the authored derivation DAG. Edges requiring
   * cancellation or algebraic rearrangement fail closed to the legacy display.
   */
-export function buildSolutionDerivationLayers({ step, derivation = step?.derivation, equations = [], relations = [], system = {}, varsDb = {} } = {}) {
+export function buildSolutionDerivationLayers({ step, derivation = step?.derivation ?? undefined, equations = [], relations = [], system = {}, varsDb = {} } = {}) {
     if (!step?.targetVar || !derivation || !Array.isArray(equations))
         return null;
     const graph = getDerivationGraph(derivation);
