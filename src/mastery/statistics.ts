@@ -158,7 +158,7 @@ export function weightedSampleOrder<T>(
   rng: RandomSource = Math.random
 ): T[] {
   const remaining = Array.isArray(items) ? items.slice() : [];
-  const ordered = [];
+  const ordered: T[] = [];
   while (remaining.length > 0) {
     const probabilities = normalizeSelectionMasses(
       remaining.map(getMass),
