@@ -117,7 +117,12 @@ test("cooling tower COC relation explicitly includes drift in the concentrated o
 test("cooling-tower sample selection remains defined at both random-source endpoints", () => {
   for (const mode of ["SI", "US", "MIXED"]) {
     for (const endpoint of [-1, 1]) {
-      const system = createCoolingTowerSystem({ sys: mode, rng: () => endpoint });
+      let system;
+      try {
+        system = createCoolingTowerSystem({ sys: mode, rng: () => endpoint });
+      } catch (error) {
+        throw new Error(`${mode} endpoint=${endpoint}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+      }
       for (const [key, value] of Object.entries(system)) {
         if (typeof value === "number") assert.ok(Number.isFinite(value), `${mode} endpoint=${endpoint}: ${key} must be finite`);
       }
