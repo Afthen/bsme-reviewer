@@ -32,6 +32,7 @@ on:
       - "src/ui/**"
       - "src/core/**"
       - "src/cas/**"
+      - "src/mastery/**"
       - "src/topics/index.js"
       - "src/mcq/index.js"
       - "styles/**"
