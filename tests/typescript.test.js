@@ -554,7 +554,7 @@ for (const relativePath of [
 }
 
 
-for (const moduleName of ["statement_ir", "problem_statement"]) {
+for (const moduleName of ["statement_ir", "problem_statement", "derivation"]) {
   test(`generated ${moduleName} JavaScript matches its strict TypeScript source`, () => {
     const sourcePath = path.join(root, `src/core/${moduleName}.ts`);
     const outputPath = path.join(root, `src/core/${moduleName}.js`);
