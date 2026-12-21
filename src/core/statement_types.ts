@@ -34,8 +34,8 @@ export interface StatementSystem extends Record<string, unknown> {
 }
 
 export interface StatementDisplayMeta {
-  readonly name?: string;
-  readonly symbol?: string;
+  readonly name: string;
+  readonly symbol: string;
 }
 
 export interface StatementSource extends Record<string, unknown> {
@@ -169,7 +169,7 @@ export interface StatementCompositionNodeBase extends Record<string, unknown> {
   readonly collectionId?: string;
   readonly rowIndex?: number;
   readonly collectionFactId?: string;
-  readonly orderSource?: "selectedPath";
+  readonly orderSource?: string;
   readonly children?: StatementCompositionNode[];
   readonly rows?: StatementGroupNode[];
 }
@@ -196,12 +196,12 @@ export interface StatementGroupNode extends StatementCompositionNodeBase {
 export interface StatementTableNode extends StatementCompositionNodeBase {
   readonly kind: "table";
   readonly collectionFactId: string;
-  readonly rows: StatementGroupNode[];
+  readonly rows: StatementCompositionNode[];
 }
 
 export interface StatementSequenceNode extends StatementCompositionNodeBase {
   readonly kind: "sequence";
-  readonly orderSource: "selectedPath";
+  readonly orderSource: string;
   readonly children: StatementFactNode[];
 }
 
