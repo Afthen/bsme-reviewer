@@ -206,12 +206,21 @@ async function wrongDisplayedOption(page) {
 }
 
 async function completeStandaloneStudyQuestion(page, chooseWrong = false) {
-  const wrongIndex = await wrongDisplayedOption(page);
-  const optionCount = await page.locator("#mcq-stage .mcq-option-btn").count();
-  const correctIndex = (wrongIndex + optionCount - 1) % optionCount;
-  const index = chooseWrong ? wrongIndex : correctIndex;
-  await page.locator("#mcq-stage .mcq-option-btn").nth(index).click();
-  await page.locator("#mcq-stage .mcq-nav-row button").last().click();
+  for (let question = 0; question < 50; question++) {
+    if (await page.locator("#mcq-stage #mcq-summary-title").count()) return;
+    const wrongIndex = await wrongDisplayedOption(page);
+    const optionCount = await page.locator("#mcq-stage .mcq-option-btn").count();
+    const correctIndex = (wrongIndex + optionCount - 1) % optionCount;
+    const index = chooseWrong && question === 0 ? wrongIndex : correctIndex;
+    await page.locator("#mcq-stage .mcq-option-btn").nth(index).click();
+    await page.locator("#mcq-stage .mcq-nav-row .btn-generate-next").click();
+    await page.waitForFunction(
+      () => document.querySelector("#mcq-stage #mcq-summary-title") ||
+        document.querySelector("#mcq-stage .mcq-option-btn"),
+      null,
+      { timeout: 30000 }
+    );
+  }
   await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });
 }
 
