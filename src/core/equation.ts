@@ -43,7 +43,7 @@ export interface EquationEntityLike {
   readonly provenance?: unknown;
   readonly constraints?: readonly unknown[];
   readonly canonical?: { readonly lhs: string; readonly rhs: string; readonly tex?: string };
-  readonly [key: string]: unknown;
+  readonly constraints?: readonly unknown[];\n  readonly [key: string]: unknown;
 }
 export interface EquationSpec extends Partial<RelationSpec> {
   readonly id?: string;
