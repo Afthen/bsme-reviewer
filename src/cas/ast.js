@@ -1,313 +1,335 @@
 /**
- * src/cas/ast.js
+ * src/cas/ast.ts
  * ============================================================================
- * ARCHITECTURAL PILLAR I: The AST-First Math Compiler
- * ============================================================================
- * Mathematical formulas are structured Abstract Syntax Trees (ASTs).
- * Enforces strict operator precedence during string serialization so
- * denominators (A / (B * C)) preserve their grouping under left-associative math.
- * ============================================================================
+ * ARCHITECTURAL PILLAR I: The AST-first math compiler.
+ * Mathematical formulas are structured abstract syntax trees. Serialization
+ * preserves operator precedence and grouping.
  */
-
 // ========================================================
-// 1. LEXICAL ANALYZER (SCANNER)
+// 1. LEXICAL ANALYZER
 // ========================================================
-
-export function tokenizeExpr(str) {
-  const tokens = [];
-  let i = 0;
-  while (i < str.length) {
-    const ch = str[i];
-    if (ch === " " || ch === "\t" || ch === "\n") {
-      i++;
-      continue;
+export function tokenizeExpr(source) {
+    const tokens = [];
+    let index = 0;
+    while (index < source.length) {
+        const character = source[index];
+        if (character === undefined)
+            break;
+        if (character === " " || character === "\t" || character === "\n") {
+            index += 1;
+            continue;
+        }
+        if ("+-*/^()=,".includes(character)) {
+            tokens.push({ type: "op", val: character });
+            index += 1;
+            continue;
+        }
+        if (/[0-9]/.test(character) || (character === "." && /[0-9]/.test(source[index + 1] ?? ""))) {
+            let value = "";
+            while (index < source.length) {
+                const digit = source[index];
+                if (digit === undefined || !/[0-9.]/.test(digit))
+                    break;
+                value += digit;
+                index += 1;
+            }
+            tokens.push({ type: "num", val: value });
+            continue;
+        }
+        if (/[a-zA-Z_]/.test(character)) {
+            let value = "";
+            while (index < source.length) {
+                const next = source[index];
+                if (next === undefined || !/[a-zA-Z0-9_]/.test(next))
+                    break;
+                value += next;
+                index += 1;
+            }
+            tokens.push({ type: "id", val: value });
+            continue;
+        }
+        index += 1;
     }
-    if ("+-*/^()=,".includes(ch)) {
-      tokens.push({ type: "op", val: ch });
-      i++;
-    } else if (/[0-9]/.test(ch) || (ch === "." && /[0-9]/.test(str[i + 1] || ""))) {
-      let num = "";
-      while (i < str.length && /[0-9.]/.test(str[i])) {
-        num += str[i++];
-      }
-      tokens.push({ type: "num", val: num });
-    } else if (/[a-zA-Z_]/.test(ch)) {
-      let id = "";
-      while (i < str.length && /[a-zA-Z0-9_]/.test(str[i])) {
-        id += str[i++];
-      }
-      tokens.push({ type: "id", val: id });
-    } else {
-      i++;
-    }
-  }
-  return tokens;
+    return tokens;
 }
-
 // ========================================================
-// 2. RECURSIVE DESCENT PARSER (GRAMMAR ENFORCEMENT)
+// 2. RECURSIVE DESCENT PARSER
 // ========================================================
-
-export function parseMathAST(exprStr) {
-  if (!exprStr) return null;
-  const tokens = tokenizeExpr(exprStr);
-  let pos = 0;
-
-  function peek() { return tokens[pos]; }
-  function consume(expectedVal) {
-    const tok = tokens[pos];
-    if (expectedVal && (!tok || tok.val !== expectedVal)) return null;
-    pos++;
-    return tok;
-  }
-
-  function parsePrimary() {
-    const tok = peek();
-    if (!tok) return null;
-
-    if (tok.val === "(") {
-      consume("(");
-      const node = parseAddSub();
-      consume(")");
-      return { type: "group", expr: node };
+export function parseMathAST(expression) {
+    if (!expression)
+        return null;
+    const tokens = tokenizeExpr(expression);
+    let position = 0;
+    function peek() {
+        return tokens[position];
     }
-
-    if (tok.type === "num") {
-      consume();
-      return { type: "num", val: tok.val };
+    function consume(expectedValue) {
+        const token = tokens[position];
+        if (expectedValue && (!token || token.val !== expectedValue))
+            return undefined;
+        position += 1;
+        return token;
     }
-
-    if (tok.type === "id") {
-      consume();
-      if (peek() && peek().val === "(") {
-        consume("(");
-        const arg = parseAddSub();
-        consume(")");
-        return { type: "call", fn: tok.val, arg };
-      }
-      return { type: "id", name: tok.val };
+    function parsePrimary() {
+        const token = peek();
+        if (!token)
+            return null;
+        if (token.val === "(") {
+            consume("(");
+            const expressionNode = parseAddSub();
+            consume(")");
+            return { type: "group", expr: expressionNode };
+        }
+        if (token.type === "num") {
+            consume();
+            return { type: "num", val: token.val };
+        }
+        if (token.type === "id") {
+            consume();
+            if (peek()?.val === "(") {
+                consume("(");
+                const argument = parseAddSub();
+                consume(")");
+                return { type: "call", fn: token.val, arg: argument };
+            }
+            return { type: "id", name: token.val };
+        }
+        return null;
     }
-
-    return null;
-  }
-
-  function parsePower() {
-    const left = parsePrimary();
-    if (peek() && peek().val === "^") {
-      const op = consume().val;
-      const right = parseUnary();
-      return { type: "binary", op, left, right };
+    function parsePower() {
+        const left = parsePrimary();
+        if (peek()?.val === "^") {
+            consume("^");
+            const right = parseUnary();
+            return { type: "binary", op: "^", left, right };
+        }
+        return left;
     }
-    return left;
-  }
-
-  function parseUnary() {
-    if (peek() && peek().val === "-") {
-      consume("-");
-      const right = parseUnary();
-      if (!right) return null;
-      return { type: "binary", op: "-", left: { type: "num", val: "0" }, right };
+    function parseUnary() {
+        if (peek()?.val === "-") {
+            consume("-");
+            const right = parseUnary();
+            if (!right)
+                return null;
+            return { type: "binary", op: "-", left: { type: "num", val: "0" }, right };
+        }
+        return parsePower();
     }
-    return parsePower();
-  }
-
-  function parseMulDiv() {
-    let left = parseUnary();
-    while (peek() && (peek().val === "*" || peek().val === "/")) {
-      const op = consume().val;
-      const right = parseUnary();
-      left = { type: "binary", op, left, right };
+    function parseMulDiv() {
+        let left = parseUnary();
+        while (true) {
+            const operator = peek()?.val;
+            if (operator !== "*" && operator !== "/")
+                break;
+            consume(operator);
+            const right = parseUnary();
+            left = { type: "binary", op: operator, left, right };
+        }
+        return left;
     }
-    return left;
-  }
-
-  function parseAddSub() {
-    let left = parseMulDiv();
-    while (peek() && (peek().val === "+" || peek().val === "-")) {
-      const op = consume().val;
-      const right = parseMulDiv();
-      left = { type: "binary", op, left, right };
+    function parseAddSub() {
+        let left = parseMulDiv();
+        while (true) {
+            const operator = peek()?.val;
+            if (operator !== "+" && operator !== "-")
+                break;
+            consume(operator);
+            const right = parseMulDiv();
+            left = { type: "binary", op: operator, left, right };
+        }
+        return left;
     }
-    return left;
-  }
-
-  const tree = parseAddSub();
-  return pos < tokens.length ? null : tree;
+    const tree = parseAddSub();
+    return position < tokens.length ? null : tree;
 }
-
 /**
- * Re-serializes an AST back into an infix string, enforcing strict
- * mathematical operator precedence and grouping parentheses.
+ * Re-serializes an AST into an infix expression while preserving precedence.
  */
 export function astToExprStr(node) {
-  if (!node) return "";
-  if (node.type === "num") return node.val;
-  if (node.type === "id") return node.name;
-  if (node.type === "group") return `(${astToExprStr(node.expr)})`;
-  if (node.type === "call") return `${node.fn}(${astToExprStr(node.arg)})`;
-
-  if (node.type === "binary") {
-    let leftStr = astToExprStr(node.left);
-    let rightStr = astToExprStr(node.right);
-
-    // 1. Division: Denominator with ANY binary operation MUST be parenthesized: A / (B * C)
-    if (node.op === "/" && node.right.type === "binary") {
-      rightStr = `(${rightStr})`;
+    if (!node)
+        return "";
+    if (node.type === "num")
+        return node.val;
+    if (node.type === "id")
+        return node.name;
+    if (node.type === "group")
+        return `(${astToExprStr(node.expr)})`;
+    if (node.type === "call")
+        return `${node.fn}(${astToExprStr(node.arg)})`;
+    let leftString = astToExprStr(node.left);
+    let rightString = astToExprStr(node.right);
+    if (node.op === "/" && node.right?.type === "binary") {
+        rightString = `(${rightString})`;
     }
-    if (node.op === "/" && node.left.type === "binary" && (node.left.op === "+" || node.left.op === "-")) {
-      leftStr = `(${leftStr})`;
+    if (node.op === "/" &&
+        node.left?.type === "binary" &&
+        (node.left.op === "+" || node.left.op === "-")) {
+        leftString = `(${leftString})`;
     }
-
-    // 2. Multiplication: Additive terms must be parenthesized: (A + B) * C
     if (node.op === "*") {
-      if (node.left.type === "binary" && (node.left.op === "+" || node.left.op === "-")) {
-        leftStr = `(${leftStr})`;
-      }
-      if (node.right.type === "binary" && (node.right.op === "+" || node.right.op === "-")) {
-        rightStr = `(${rightStr})`;
-      }
+        if (node.left?.type === "binary" &&
+            (node.left.op === "+" || node.left.op === "-")) {
+            leftString = `(${leftString})`;
+        }
+        if (node.right?.type === "binary" &&
+            (node.right.op === "+" || node.right.op === "-")) {
+            rightString = `(${rightString})`;
+        }
     }
-
-    // 3. Unary negation sentinel (0 - X) and binary subtraction grouping
-    if (node.op === "-" && node.left.type === "num" && node.left.val === "0") {
-      const needParens = node.right.type === "binary" && (node.right.op === "+" || node.right.op === "-");
-      return needParens ? `-(${rightStr})` : `-${rightStr}`;
+    if (node.op === "-" && node.left?.type === "num" && node.left.val === "0") {
+        const needsParentheses = node.right?.type === "binary" &&
+            (node.right.op === "+" || node.right.op === "-");
+        return needsParentheses ? `-(${rightString})` : `-${rightString}`;
     }
-    if (node.op === "-" && node.right.type === "binary" && (node.right.op === "+" || node.right.op === "-")) {
-      rightStr = `(${rightStr})`;
+    if (node.op === "-" &&
+        node.right?.type === "binary" &&
+        (node.right.op === "+" || node.right.op === "-")) {
+        rightString = `(${rightString})`;
     }
-
-    // 4. Power: Complex base or exponent must be parenthesized: (A / B) ^ (1 / 2)
     if (node.op === "^") {
-      if (node.left.type === "binary") leftStr = `(${leftStr})`;
-      if (node.right.type === "binary") rightStr = `(${rightStr})`;
+        if (node.left?.type === "binary")
+            leftString = `(${leftString})`;
+        if (node.right?.type === "binary")
+            rightString = `(${rightString})`;
     }
-
-    return `${leftStr} ${node.op} ${rightStr}`;
-  }
-
-  return "";
+    return `${leftString} ${node.op} ${rightString}`;
 }
-
 // ========================================================
 // 3. TREE INSPECTION
 // ========================================================
-
 export function getAstIdentifiers(node) {
-  const ids = [];
-  function walk(n) {
-    if (!n) return;
-    if (n.type === "id") ids.push(n.name);
-    if (n.expr) walk(n.expr);
-    if (n.arg) walk(n.arg);
-    if (n.left) walk(n.left);
-    if (n.right) walk(n.right);
-  }
-  walk(node);
-  return ids;
-}
-
-export function astHasVariable(node, targetVar) {
-  if (!node) return false;
-  function walk(n) {
-    if (!n) return false;
-    if (n.type === "id") return n.name === targetVar;
-    if (n.type === "group") return walk(n.expr);
-    if (n.type === "call") return walk(n.arg);
-    if (n.type === "binary") return walk(n.left) || walk(n.right);
-    return false;
-  }
-  return walk(node);
-}
-
-export function countVariableOccurrences(node, targetVar) {
-  if (!node) return 0;
-  let count = 0;
-  function walk(n) {
-    if (!n) return;
-    if (n.type === "id" && n.name === targetVar) count++;
-    if (n.type === "group") walk(n.expr);
-    if (n.type === "call") walk(n.arg);
-    if (n.type === "binary") {
-      walk(n.left);
-      walk(n.right);
+    const identifiers = [];
+    function walk(current) {
+        if (!current)
+            return;
+        switch (current.type) {
+            case "id":
+                identifiers.push(current.name);
+                break;
+            case "group":
+                walk(current.expr);
+                break;
+            case "call":
+                walk(current.arg);
+                break;
+            case "binary":
+                walk(current.left);
+                walk(current.right);
+                break;
+            case "num":
+                break;
+        }
     }
-  }
-  walk(node);
-  return count;
+    walk(node ?? null);
+    return identifiers;
 }
-
+export function astHasVariable(node, targetVariable) {
+    if (!node)
+        return false;
+    function walk(current) {
+        if (!current)
+            return false;
+        switch (current.type) {
+            case "id":
+                return current.name === targetVariable;
+            case "group":
+                return walk(current.expr);
+            case "call":
+                return walk(current.arg);
+            case "binary":
+                return walk(current.left) || walk(current.right);
+            case "num":
+                return false;
+        }
+    }
+    return walk(node);
+}
+export function countVariableOccurrences(node, targetVariable) {
+    let count = 0;
+    function walk(current) {
+        if (!current)
+            return;
+        switch (current.type) {
+            case "id":
+                if (current.name === targetVariable)
+                    count += 1;
+                break;
+            case "group":
+                walk(current.expr);
+                break;
+            case "call":
+                walk(current.arg);
+                break;
+            case "binary":
+                walk(current.left);
+                walk(current.right);
+                break;
+            case "num":
+                break;
+        }
+    }
+    walk(node ?? null);
+    return count;
+}
 export function unwrapGroup(node) {
-  let n = node;
-  while (n && n.type === "group") {
-    n = n.expr;
-  }
-  return n;
+    let current = node;
+    while (current?.type === "group") {
+        current = current.expr;
+    }
+    return current;
 }
-
 // ========================================================
 // 4. NUMERICAL AST EVALUATOR
 // ========================================================
-
-export function evalAST(node, S = {}, unitResolver = null) {
-  if (!node) return NaN;
-
-  if (node.type === "num") {
-    return parseFloat(node.val);
-  }
-
-  if (node.type === "id") {
-    if (node.name === "pi") return Math.PI;
-    if (node.name === "e") return Math.E;
-    const val = S[node.name];
-    return typeof val === "number" ? val : NaN;
-  }
-
-  if (node.type === "group") {
-    return evalAST(node.expr, S, unitResolver);
-  }
-
-  if (node.type === "call") {
-    let a = evalAST(node.arg, S, unitResolver);
-    if (isNaN(a)) return NaN;
-
-    // Trigonometric conversion is delegated to the unit engine. The resolver
-    // returns a converted radian value when the argument is expressed in degrees.
-    if (["sin", "cos", "tan"].includes(node.fn) && unitResolver) {
-      const resolved = unitResolver(node.arg, a);
-      if (typeof resolved === "number") a = resolved;
+export function evalAST(node, state = {}, unitResolver = null) {
+    if (!node)
+        return Number.NaN;
+    if (node.type === "num")
+        return Number.parseFloat(node.val);
+    if (node.type === "id") {
+        if (node.name === "pi")
+            return Math.PI;
+        if (node.name === "e")
+            return Math.E;
+        const value = state[node.name];
+        return typeof value === "number" ? value : Number.NaN;
     }
-
-    switch (node.fn) {
-      case "sin": return Math.sin(a);
-      case "cos": return Math.cos(a);
-      case "tan": return Math.tan(a);
-      case "asin": return Math.asin(a);
-      case "acos": return Math.acos(a);
-      case "atan": return Math.atan(a);
-      case "sqrt": return Math.sqrt(a);
-      case "exp": return Math.exp(a);
-      case "ln":
-      case "log": return Math.log(a);
-      case "abs": return Math.abs(a);
-      default: return NaN;
+    if (node.type === "group")
+        return evalAST(node.expr, state, unitResolver);
+    if (node.type === "call") {
+        let argumentValue = evalAST(node.arg, state, unitResolver);
+        if (Number.isNaN(argumentValue))
+            return Number.NaN;
+        if (["sin", "cos", "tan"].includes(node.fn) && unitResolver) {
+            const resolved = unitResolver(node.arg, argumentValue);
+            if (typeof resolved === "number")
+                argumentValue = resolved;
+        }
+        switch (node.fn) {
+            case "sin": return Math.sin(argumentValue);
+            case "cos": return Math.cos(argumentValue);
+            case "tan": return Math.tan(argumentValue);
+            case "asin": return Math.asin(argumentValue);
+            case "acos": return Math.acos(argumentValue);
+            case "atan": return Math.atan(argumentValue);
+            case "sqrt": return Math.sqrt(argumentValue);
+            case "exp": return Math.exp(argumentValue);
+            case "ln":
+            case "log": return Math.log(argumentValue);
+            case "abs": return Math.abs(argumentValue);
+            default: return Number.NaN;
+        }
     }
-  }
-
-  if (node.type === "binary") {
-    const L = evalAST(node.left, S, unitResolver);
-    const R = evalAST(node.right, S, unitResolver);
-    if (isNaN(L) || isNaN(R)) return NaN;
-
+    const left = evalAST(node.left, state, unitResolver);
+    const right = evalAST(node.right, state, unitResolver);
+    if (Number.isNaN(left) || Number.isNaN(right))
+        return Number.NaN;
     switch (node.op) {
-      case "+": return L + R;
-      case "-": return L - R;
-      case "*": return L * R;
-      case "/": return R !== 0 ? L / R : NaN;
-      case "^": return Math.pow(L, R);
-      default: return NaN;
+        case "+": return left + right;
+        case "-": return left - right;
+        case "*": return left * right;
+        case "/": return right !== 0 ? left / right : Number.NaN;
+        case "^": return Math.pow(left, right);
+        default: return Number.NaN;
     }
-  }
-
-  return NaN;
 }
