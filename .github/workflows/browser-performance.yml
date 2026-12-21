@@ -9,6 +9,8 @@ on:
       - "src/ui/**"
       - "src/core/**"
       - "src/cas/units/**"
+      - "src/topics/index.js"
+      - "src/mcq/index.js"
       - "styles/**"
       - "scripts/benchmark_browser_startup.js"
       - "scripts/browser_test_harness.js"
@@ -29,6 +31,8 @@ on:
       - "src/ui/**"
       - "src/core/**"
       - "src/cas/units/**"
+      - "src/topics/index.js"
+      - "src/mcq/index.js"
       - "styles/**"
       - "scripts/benchmark_browser_startup.js"
       - "scripts/browser_test_harness.js"
@@ -69,8 +73,8 @@ jobs:
           cache: npm
       - name: Install project dependencies
         run: npm ci
-      - name: Generate topic and equation registries
-        run: npm run gen:registry
+      - name: Verify committed topic and equation registries
+        run: npm run gen:registry -- --check
       - name: Install pinned Playwright package
         run: npm install --no-save --no-package-lock "playwright@$PLAYWRIGHT_VERSION"
       - name: Restore pinned Playwright Chromium cache
