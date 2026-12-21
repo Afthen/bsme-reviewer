@@ -178,6 +178,7 @@ export interface SolutionDerivationInput {
   readonly relations?: readonly EquationEntityLike[];
   readonly system?: ProblemSystem;
   readonly varsDb?: VariableDatabase;
+  readonly knownVariables?: readonly string[] | ReadonlySet<string>;
 }
 
 export interface SolutionDerivationLayers {

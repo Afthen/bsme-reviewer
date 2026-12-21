@@ -489,7 +489,7 @@ async function verifyPrincipleApplicationInstance(viewport) {
         isFaded: false,
         isAnswered: false
       };
-      const givens = ["w_t", "w_c", "c_p", "T_1", "T_2", "T_3", "T_4"];
+      const givens = ["c_p", "T_1", "T_2", "T_3", "T_4"];
       const problem = {
         title: "Ideal Brayton Cycle — Net Specific Work",
         statement: "<p>Given turbine and compressor work, specific heat capacity, and the four cycle temperatures.</p>",

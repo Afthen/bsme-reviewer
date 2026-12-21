@@ -634,7 +634,7 @@ export function buildAlignedDerivationWithAnalysis(step, S = {}, allSteps = [], 
     const suppressTargetResult = step.suppressTargetResultUntilKnown === true && !targetIsLearnerKnown;
     const val = suppressTargetResult
         ? undefined
-        : (overrides[canonicalTarget] ?? step.expectedVal ?? S[canonicalTarget]);
+        : (overrides[canonicalTarget] ?? S[canonicalTarget] ?? step.expectedVal);
     const formattedVal = typeof val === "number"
         ? fmtSigFig(val, 6, true, sciOptsFor(canonicalTarget, val, targetMeta))
         : String(val);
