@@ -12,6 +12,67 @@ import { resolveCanonicalKey, isReservedMathToken } from "../cas/algebra.js";
 import type { VariableDatabase } from "../cas/algebra.js";
 import type { DimensionalAuditResult, EquationEntityAudit } from "../cas/units/dimensional_analysis.js";
 import type { CompiledRelation, RelationOptions, RelationSpec, DerivationDefinition, DerivationNode, DerivationEdge, UnitMap } from "./relation_builder.js";
+const EMPTY_VARS_DB: VariableDatabase = Object.freeze({});
+export interface EquationVariantLike {
+  readonly formula?: string;
+  readonly baseFormula?: string;
+  readonly canonicalTex?: string;
+  readonly nodes?: readonly string[];
+  readonly requiredUnits?: UnitMap;
+  readonly unitContract?: { readonly strict?: boolean; readonly units?: UnitMap };
+  readonly derivation?: DerivationDefinition;
+  readonly constraints?: readonly unknown[];
+}
+export interface EquationEntityLike {
+  readonly id: string;
+  readonly name?: string;
+  readonly canonicalTex?: string;
+  readonly baseFormula?: string;
+  readonly nodes?: readonly string[];
+  readonly requiredUnits?: UnitMap;
+  readonly unitContract?: { readonly strict?: boolean; readonly units?: UnitMap };
+  readonly variants?: Readonly<Record<string, EquationVariantLike>>;
+  readonly derivation?: DerivationDefinition;
+  readonly masteryId?: string;
+  readonly mastery?: boolean;
+  readonly solverCapable?: boolean;
+  readonly kind?: string;
+  readonly classification?: string;
+  readonly principle?: string | null;
+  readonly application?: string | null;
+  readonly provenance?: unknown;
+  readonly canonical?: { readonly lhs: string; readonly rhs: string; readonly tex?: string };
+  readonly [key: string]: unknown;
+}
+export interface EquationSpec extends Partial<RelationSpec> {
+  readonly id?: string;
+  readonly name?: string;
+  readonly canonicalTex?: string;
+  readonly solver?: RelationSpec;
+  readonly provenance?: unknown;
+}
+export interface SolverAuditSurface extends DimensionalAuditResult {
+  readonly surface: string;
+  readonly missingUnits?: readonly string[];
+}
+export interface SolverAdmissionResult {
+  readonly equationId?: string;
+  readonly dimensionalAudit?: EquationEntityAudit;
+  readonly solverCapable: boolean;
+  readonly solverAdmission: {
+    readonly admitted: boolean;
+    readonly strict: boolean;
+    readonly reason: string | null;
+    readonly audits: readonly SolverAuditSurface[];
+  };
+  readonly solverExclusion?: {
+    readonly code: string;
+    readonly message: string;
+    readonly failures: readonly SolverAuditSurface[];
+  };
+}
+const DIMENSIONAL_ADMISSION_CACHE = new WeakMap<object, WeakMap<object, SolverAdmissionResult>>();
+
 
 const EMPTY_VARS_DB = Object.freeze({});
 const DIMENSIONAL_ADMISSION_CACHE = new WeakMap();
@@ -132,7 +193,7 @@ export function applyDimensionalSolverAdmission(equation: EquationEntityLike | n
   const dimensionalAudit = auditEquationEntity(equation as EquationEntityLike & { baseFormula: string }, schema);
   const strict = isStrictDimensionalEquation(equation);
   const baseIsStrict = equation.requiredUnits != null || equation.unitContract?.strict === true;
-  const audits = [];
+  const audits: SolverAuditSurface[] = [];
   if (baseIsStrict) {
     audits.push(auditStrictSurface(
       equation.baseFormula,
@@ -238,7 +299,7 @@ function derivationNodes(derivation: DerivationDefinition | null | undefined): D
 }
 
 function derivationEdges(derivation: DerivationDefinition | null | undefined, nodes: readonly DerivationNode[]): DerivationEdge[] {
-  if (Array.isArray(derivation?.edges)) return derivation.edges;
+  if (Array.isArray(derivation?.edges)) return [...derivation.edges];
   if (!Array.isArray(derivation?.steps)) return [];
   return nodes.slice(1).map((node, index) => ({
     from: nodes[index].id, to: node.id, operation: "continues"
