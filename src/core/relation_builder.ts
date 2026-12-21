@@ -171,7 +171,8 @@ function expandFoldCallsAST(node: MathAst | null, count: number): MathAst | null
       const terms: MathAst[] = [];
       for (let i = 1; i <= count; i++) {
         let termAst = expandFoldCallsAST(instantiateAST(node.arg, i), count);
-        if (!termAst) throw new Error("Fold-call expansion produced an empty term.");\n        if (op === "*" && termAst.type === "binary" && (termAst.op === "+" || termAst.op === "-")) {
+        if (!termAst) throw new Error("Fold-call expansion produced an empty term.");
+        if (op === "*" && termAst.type === "binary" && (termAst.op === "+" || termAst.op === "-")) {
           termAst = { type: "group", expr: termAst };
         }
         terms.push(termAst);
