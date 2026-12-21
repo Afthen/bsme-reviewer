@@ -44,6 +44,7 @@
     "src/core/study_types.ts",
     "src/core/study_activity_recipe.ts",
     "src/core/study_commands.ts",
+    "src/core/study_session.ts",
     "tests/types/problem-generator.contract.ts",
     "tests/types/study.contract.ts"
   ]
