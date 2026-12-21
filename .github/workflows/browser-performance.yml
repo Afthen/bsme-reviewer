@@ -10,6 +10,7 @@ on:
       - "src/core/**"
       - "src/cas/**"
       - "src/mastery/**"
+      - "src/topics/index.js"
       - "src/topics/**"
       - "src/mcq/**"
       - "styles/**"

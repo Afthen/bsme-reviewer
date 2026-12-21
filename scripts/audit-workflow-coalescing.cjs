@@ -29,6 +29,15 @@ const BROWSER_PERFORMANCE_DIRECTORY_PREFIXES = Object.freeze([
   "src/ui/", "src/core/", "src/cas/", "src/mastery/", "src/topics/", "src/mcq/", "styles/"
 ]);
 
+function requiresUiQuality(files) {
+  return (files || []).some(file => {
+    const filename = typeof file === "string" ? file : file?.filename;
+    return typeof filename === "string" &&
+      (UI_QUALITY_EXACT_PATHS.includes(filename) ||
+       UI_QUALITY_DIRECTORY_PREFIXES.some(prefix => filename.startsWith(prefix)));
+  });
+}
+
 function requiresBrowserPerformance(files) {
   return (files || []).some(file => {
     const filename = typeof file === "string" ? file : file?.filename;
