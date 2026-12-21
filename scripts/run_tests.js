@@ -17,15 +17,10 @@ const OUT_FILE = path.join(TMP_DIR, "test_out.txt");
 
 fs.mkdirSync(TMP_DIR, { recursive: true });
 
-// 1. Run prerequisite cleanup and registry generation
-const cleanMcqs = path.join(ROOT, "scripts", "clean_mcqs.js");
+// 1. Verify generated registries without mutating committed source files.
 const genReg = path.join(ROOT, "scripts", "gen_registry.js");
-
-if (fs.existsSync(cleanMcqs)) {
-  execFileSync(process.execPath, [cleanMcqs], { cwd: ROOT, stdio: "inherit" });
-}
 if (fs.existsSync(genReg)) {
-  execFileSync(process.execPath, [genReg], { cwd: ROOT, stdio: "inherit" });
+  execFileSync(process.execPath, [genReg, "--check"], { cwd: ROOT, stdio: "inherit" });
 }
 
 // 2. Build test file suite
@@ -130,9 +125,7 @@ const inventorySummary = validateTestInventory({
   helperTestFiles
 });
 validateHelperImports(helperTestFiles, ROOT);
-console.log(
-  `Validated test inventory: ${inventorySummary.standaloneCount} standalone suites, ${inventorySummary.helperCount} helper suites.`
-);
+
 
 const parseTestFileList = value => value
   ? value.split(/[\s,]+/).filter(Boolean)

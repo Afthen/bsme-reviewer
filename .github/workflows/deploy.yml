@@ -114,7 +114,7 @@ jobs:
 
       - name: Generate production registries
         if: steps.candidate.outputs.current == 'true'
-        run: npm run gen:registry --prefix main-source
+        run: npm run gen:registry --prefix main-source -- --check
 
       - name: Reject generated-output drift
         if: steps.candidate.outputs.current == 'true'

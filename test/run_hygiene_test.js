@@ -18,6 +18,7 @@ import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.j
 import { isReservedMathToken } from "../src/cas/algebra.js";
 import { selectTestFiles, filterExistingChangedPaths } from "../scripts/test_file_selection.js";
 import { validateTestInventory, validateHelperImports } from "../scripts/test_inventory.js";
+import { writeOrCheckGeneratedOutput } from "../scripts/generated_output.js";
 import {
   buildMatrixWorkItems,
   estimateMatrixWorkItemWeight,
@@ -714,5 +715,37 @@ describe("Hygiene: E-18 write-set collision preflight", () => {
     }]);
     assert.equal(result.ok, false);
     assert.ok(result.errors.some(item => item === "peer-write-set-missing: PR #2"));
+  });
+});
+
+
+// GENERATED OUTPUT VERIFICATION MUST NEVER REWRITE A STALE FILE
+describe("Generated output check mode", () => {
+  test("reports the exact stale path without modifying the committed file", () => {
+    const fixtureRoot = fs.mkdtempSync(path.join(process.cwd(), "tmp", "generated-output-check-"));
+    const outputPath = path.join(fixtureRoot, "src", "topics", "index.js");
+    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+    try {
+      fs.writeFileSync(outputPath, "stale output\\n", "utf8");
+      assert.equal(
+        writeOrCheckGeneratedOutput(outputPath, "expected output\\n", { checkOnly: true, cwd: fixtureRoot }),
+        "src/topics/index.js"
+      );
+      assert.equal(fs.readFileSync(outputPath, "utf8"), "stale output\\n");
+      assert.equal(
+        writeOrCheckGeneratedOutput(outputPath, "stale output\\n", { checkOnly: true, cwd: fixtureRoot }),
+        null
+      );
+      writeOrCheckGeneratedOutput(outputPath, "expected output\\n");
+      assert.equal(fs.readFileSync(outputPath, "utf8"), "expected output\\n");
+    } finally {
+      fs.rmSync(fixtureRoot, { recursive: true, force: true });
+    }
+  });
+
+  test("the test runner checks registries and never invokes the mutating MCQ cleaner", () => {
+    const runner = fs.readFileSync(path.resolve("scripts/run_tests.js"), "utf8");
+    assert.match(runner, /genReg, "--check"/);
+    assert.doesNotMatch(runner, /clean_mcqs/);
   });
 });

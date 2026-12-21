@@ -27,16 +27,7 @@
           "timeoutSeconds": 1800
         }
       ],
-      "outputPaths": [
-        "src/core/physical-domain.js",
-        "src/topics/index.js",
-        "src/mcq/index.js",
-        "src/core/dimensions.js",
-        "src/core/physical_constraints.js",
-        "src/core/constants_registry.js",
-        "src/cas/units/ast.js",
-        "src/cas/units/definitions.js"
-      ],
+      "outputPaths": [],
       "writePaths": []
     },
     "browser-e2e": {
@@ -54,16 +45,7 @@
           "timeoutSeconds": 1800
         }
       ],
-      "outputPaths": [
-        "src/core/physical-domain.js",
-        "src/topics/index.js",
-        "src/mcq/index.js",
-        "src/core/dimensions.js",
-        "src/core/physical_constraints.js",
-        "src/core/constants_registry.js",
-        "src/cas/units/ast.js",
-        "src/cas/units/definitions.js"
-      ],
+      "outputPaths": [],
       "writePaths": []
     },
     "full-verification": {
@@ -73,6 +55,24 @@
         "tmp/test_out.txt"
       ],
       "commands": [
+        {
+          "id": "build-typescript-runtime",
+          "argv": [
+            "npm",
+            "run",
+            "build:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "generate-registries",
+          "argv": [
+            "npm",
+            "run",
+            "gen:registry"
+          ],
+          "timeoutSeconds": 300
+        },
         {
           "id": "strict-types",
           "argv": [
@@ -118,7 +118,8 @@
         "src/core/physical_constraints.js",
         "src/core/constants_registry.js",
         "src/cas/units/ast.js",
-        "src/cas/units/definitions.js"
+        "src/cas/units/definitions.js",
+        "src/cas/units/scales.js"
       ],
       "writePaths": [
         "src",
@@ -159,11 +160,7 @@
           "timeoutSeconds": 1200
         }
       ],
-      "outputPaths": [
-        "src/core/physical-domain.js",
-        "src/topics/index.js",
-        "src/mcq/index.js"
-      ],
+      "outputPaths": [],
       "writePaths": [
         "src",
         "test",
@@ -181,6 +178,15 @@
       "evidencePaths": [],
       "commands": [
         {
+          "id": "build-typescript-runtime",
+          "argv": [
+            "npm",
+            "run",
+            "build:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
           "id": "strict-types",
           "argv": [
             "npm",
@@ -191,11 +197,13 @@
         }
       ],
       "outputPaths": [
+        "src/core/physical-domain.js",
         "src/core/dimensions.js",
         "src/core/physical_constraints.js",
         "src/core/constants_registry.js",
         "src/cas/units/ast.js",
-        "src/cas/units/definitions.js"
+        "src/cas/units/definitions.js",
+        "src/cas/units/scales.js"
       ],
       "writePaths": [
         "src",
