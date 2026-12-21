@@ -15,6 +15,7 @@ const commands = [
   { label: "dead-code and registry audit", args: ["run", "audit:dead-code"] }
 ];
 
+let failed = false;
 for (const item of commands) {
   const result = spawnSync(npm, item.args, {
     cwd: root,
@@ -27,10 +28,13 @@ for (const item of commands) {
     if (result.stdout) process.stdout.write(result.stdout);
     if (result.stderr) process.stderr.write(result.stderr);
     if (result.error) process.stderr.write(result.error.message + "\n");
-    process.exit(result.status ?? 1);
+    process.exitCode = result.status ?? 1;
+    failed = true;
+    break;
   }
 }
 
+if (failed) process.exit(process.exitCode ?? 1);
 const after = trackedStatus();
 if (before !== after) {
   const changed = after.split("\n").filter(Boolean);
