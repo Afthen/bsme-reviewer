@@ -98,8 +98,6 @@ function isValidProblemSession(session) {
         Array.isArray(problem.solution) &&
         Array.isArray(problem.equations) &&
         Array.isArray(problem.solverRelations) &&
-        Array.isArray(problem.givens) &&
-        isRecord(problem.varsDb) &&
         isRecord(problem.system);
 }
 export function saveProblemSession(topicId, problem, storage, storageKey = PROBLEM_SESSION_STORAGE_KEY) {

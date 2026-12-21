@@ -69,7 +69,9 @@ export function findLearnerAvailableDerivation({ step, knownVariables = [], rela
             canonicalTex: variant.canonicalTex || relation.canonicalTex || baseFormula,
             rhsExpr: isolated.isolatedRhs,
             equationTex: `${step.targetVar} = ${isolated.isolatedRhs}`,
-            requiredUnits: variant.requiredUnits || relation.requiredUnits || {},
+            ...((variant.requiredUnits || relation.requiredUnits)
+                ? { requiredUnits: variant.requiredUnits || relation.requiredUnits }
+                : {}),
             nodes,
             ...(derivation ? { derivation } : {}),
             _usesOriginalEquation: relation.id === (step.eqId || step.id),
