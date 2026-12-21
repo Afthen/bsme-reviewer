@@ -9,23 +9,24 @@ export interface ProblemSystem extends Record<string, unknown> {
   readonly _u?: Readonly<Record<string, string>>;
 }
 
-export interface ProblemStep extends Partial<EquationEntityLike> {
+export interface ProblemStep extends Omit<Partial<EquationEntityLike>, "derivation" | "nodes"> {
   readonly id?: string;
   readonly eqId?: string;
   readonly masteryId?: string;
   readonly targetVar: string;
   readonly stepIdx?: number;
-  readonly expectedVal?: number;
+  readonly expectedVal?: unknown;
   readonly parentIndices?: readonly number[];
   readonly inputVars?: readonly string[];
   readonly rhsExpr?: string;
   readonly equationTex?: string;
   readonly nodes?: readonly string[];
-  readonly requiredUnits?: UnitMap;
+  readonly requiredUnits?: UnitMap | null;
+  readonly unitContract?: { readonly strict?: boolean; readonly units?: UnitMap };
   readonly baseFormula?: string;
   readonly formula?: string;
   readonly canonicalTex?: string;
-  readonly derivation?: DerivationDefinition;
+  readonly derivation?: DerivationDefinition | null;
   readonly principle?: string | null;
   readonly application?: string | null;
   readonly [key: string]: unknown;
@@ -172,7 +173,7 @@ export interface LearnerDerivation extends ProblemStep {
 
 export interface SolutionDerivationInput {
   readonly step?: ProblemStep | null;
-  readonly derivation?: DerivationDefinition;
+  readonly derivation?: DerivationDefinition | null;
   readonly equations?: readonly EquationEntityLike[];
   readonly relations?: readonly EquationEntityLike[];
   readonly system?: ProblemSystem;
