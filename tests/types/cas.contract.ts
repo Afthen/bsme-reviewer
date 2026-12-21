@@ -1,5 +1,9 @@
 import type { BinaryOperator, EvaluationState, MathAst, UnitResolver } from "../../src/cas/ast.js";
 import { astToExprStr, evalAST, parseMathAST } from "../../src/cas/ast.js";
+import type { InversionResult, IsolationResult, VariableDatabase } from "../../src/cas/algebra.js";
+import { invertEquationAST, isolateVariable, resolveCanonicalKey } from "../../src/cas/algebra.js";
+import type { SubstitutionMap } from "../../src/cas/latex.js";
+import { astToLatex, casToTex } from "../../src/cas/latex.js";
 
 const expression: MathAst = {
   type: "binary",
@@ -14,3 +18,12 @@ const serialized: string = astToExprStr(parsed);
 const evaluated: number = evalAST(expression, state, unitResolver);
 
 void [serialized, evaluated];
+
+const varsDb: VariableDatabase = { velocity: { aliases: ["v"], symbol: "v" } };
+const canonicalKey: string = resolveCanonicalKey("v", varsDb);
+const isolation: Readonly<IsolationResult> = isolateVariable("y = x + 1", "x", varsDb);
+const inversion: InversionResult = invertEquationAST(parseMathAST("x + 1"), parseMathAST("2"), "x");
+const substitutions: SubstitutionMap = { x: "2" };
+const latex: string = astToLatex(parseMathAST("x"), substitutions, varsDb);
+const equationLatex: string = casToTex("x + 1 = 2", varsDb);
+void [canonicalKey, isolation, inversion, latex, equationLatex];
