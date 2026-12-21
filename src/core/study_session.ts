@@ -64,7 +64,7 @@ export interface StudyQueueItem {
   recipeIndex: number;
   topicId: string | null;
   bankId: string | null;
-  questionId?: string;
+  questionId?: string | null;
   blockSize: number | null;
   questionCount?: number;
   bundleId: string | null;
@@ -125,7 +125,7 @@ export type StudyRestoreResult =
 
 export type StudyStorageResult =
   | { success: true }
-  | { success: false; reason: "invalid_session" | "storage_write_failed" | "storage_read_failed" | "storage_clear_failed"; error?: unknown };
+  | { success: false; reason: "invalid_session" | "no_session" | "storage_write_failed" | "storage_read_failed" | "storage_clear_failed"; error?: unknown };
 
 interface StudyStorage {
   getItem(key: string): string | null;
@@ -140,7 +140,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export { STUDY_ACTIVITY_TYPES };
 
-export const STUDY_RECIPES: Readonly<Record<string, readonly StudyRecipeEntry[]>> = Object.freeze({
+export const STUDY_RECIPES = Object.freeze({
   "balanced-mix": Object.freeze([
     Object.freeze({ type: "problem" }),
     Object.freeze({ type: "equation-selection" }),
@@ -156,7 +156,7 @@ export const STUDY_RECIPES: Readonly<Record<string, readonly StudyRecipeEntry[]>
   "mcq-focus": Object.freeze([{ type: "mcq", blockSize: 5 }]),
   "equation-selection": Object.freeze([{ type: "equation-selection" }]),
   "unit-conversion": Object.freeze([{ type: "unit-conversion" }])
-});
+}) satisfies Readonly<Record<string, readonly StudyRecipeEntry[]>>;
 
 function isIdList(value: unknown): value is string[] {
   return Array.isArray(value) &&
@@ -411,7 +411,7 @@ export function createStudyPlan({
 }
 
 function weightedPriority(random: () => number, masteryScore: number | undefined): number {
-  const score = Number.isFinite(masteryScore)
+  const score = typeof masteryScore === "number" && Number.isFinite(masteryScore)
     ? Math.max(0, Math.min(1, masteryScore))
     : 0.5;
   const weight = Math.max(Number.EPSILON, 1 - score);
@@ -487,14 +487,19 @@ export function validateStudyPlan(plan: unknown): plan is StudyPlan {
 function expectedRealizableQuotaForPlan(plan: StudyPlan): number | null {
   if (plan.questionQuota === undefined) return null;
   return plan.recipe.every(entry => entry.type === "mcq")
-    ? Math.min(plan.questionQuota, plan.mcqQuestions.length)
+    ? Math.min(plan.questionQuota, plan.mcqQuestions?.length ?? 0)
     : plan.questionQuota;
 }
 
 function materializeQuestionQuotaQueue(plan: StudyPlan): StudyQueueItem[] {
-  const groups = [];
+  interface QuotaGroup {
+    key: string;
+    entries: Array<{ entry: NormalizedStudyRecipeEntry; recipeIndex: number }>;
+  }
+  const groups: QuotaGroup[] = [];
   for (let index = 0; index < plan.recipe.length; index++) {
     const entry = plan.recipe[index];
+    if (!entry) continue;
     const key = recipeGroupKey(entry, index);
     let group = groups[groups.length - 1];
     if (!group || group.key !== key) {
@@ -505,23 +510,25 @@ function materializeQuestionQuotaQueue(plan: StudyPlan): StudyQueueItem[] {
   }
 
   const random = createRandom(plan.seed);
-  const bundleTopics = new Map();
-  const questionsByBank = new Map();
-  for (const ref of plan.mcqQuestions) {
+  const bundleTopics = new Map<string, string>();
+  const questionsByBank = new Map<string, StudyMcqQuestionRef[]>();
+  const mcqQuestions = plan.mcqQuestions ?? [];
+  for (const ref of mcqQuestions) {
     if (!questionsByBank.has(ref.bankId)) questionsByBank.set(ref.bankId, []);
-    questionsByBank.get(ref.bankId).push(ref);
+    questionsByBank.get(ref.bankId)?.push(ref);
   }
-  const bankCursors = new Map();
-  const consumed = new Set();
-  const queue = [];
+  const bankCursors = new Map<string, number>();
+  const consumed = new Set<string>();
+  const queue: StudyQueueItem[] = [];
   let pooledCursor = 0;
   let pass = 0;
-  const nextMcq = entry => {
+  const nextMcq = (entry: NormalizedStudyRecipeEntry): StudyMcqQuestionRef | null => {
     if (entry.bankId) {
-      const refs = questionsByBank.get(entry.bankId) || [];
-      let cursor = bankCursors.get(entry.bankId) || 0;
+      const refs = questionsByBank.get(entry.bankId) ?? [];
+      let cursor = bankCursors.get(entry.bankId) ?? 0;
       while (cursor < refs.length) {
         const ref = refs[cursor++];
+        if (!ref) continue;
         const key = ref.bankId + "::" + ref.questionId;
         if (consumed.has(key)) continue;
         bankCursors.set(entry.bankId, cursor);
@@ -531,8 +538,9 @@ function materializeQuestionQuotaQueue(plan: StudyPlan): StudyQueueItem[] {
       bankCursors.set(entry.bankId, cursor);
       return null;
     }
-    while (pooledCursor < plan.mcqQuestions.length) {
-      const ref = plan.mcqQuestions[pooledCursor++];
+    while (pooledCursor < mcqQuestions.length) {
+      const ref = mcqQuestions[pooledCursor++];
+      if (!ref) continue;
       const key = ref.bankId + "::" + ref.questionId;
       if (consumed.has(key)) continue;
       consumed.add(key);
@@ -541,7 +549,7 @@ function materializeQuestionQuotaQueue(plan: StudyPlan): StudyQueueItem[] {
     return null;
   };
 
-  const targetQuota = plan.realizableQuestionQuota ?? expectedRealizableQuotaForPlan(plan);
+  const targetQuota = plan.realizableQuestionQuota ?? expectedRealizableQuotaForPlan(plan) ?? 0;
   while (queue.length < targetQuota) {
     let progressed = false;
     for (const group of groups) {
@@ -549,27 +557,28 @@ function materializeQuestionQuotaQueue(plan: StudyPlan): StudyQueueItem[] {
       let groupProgressed = false;
       for (const { entry, recipeIndex } of group.entries) {
         if (queue.length >= targetQuota) break;
-        let mcqRef = null;
+        let mcqRef: StudyMcqQuestionRef | null = null;
         if (entry.type === "mcq") {
           mcqRef = nextMcq(entry);
           if (!mcqRef) continue;
         }
-        const questionNumber = queue.length + 1;
-        let topicId = null;
-        let bankId = null;
-        let questionId = null;
-        let bundleId = null;
+        const questionNumber: number = queue.length + 1;
+        let topicId: string | null = null;
+        let bankId: string | null = null;
+        let questionId: string | null = null;
+        let bundleId: string | null = null;
         if (entry.type === "problem" || entry.type === "equation-selection") {
           if (entry.bundle) {
             bundleId = plan.sessionId + ":quota-pass:" + (pass + 1) + ":bundle:" + entry.bundle;
             if (!bundleTopics.has(bundleId)) {
-              bundleTopics.set(bundleId, plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)]);
+              const selectedTopic = plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
+              if (selectedTopic) bundleTopics.set(bundleId, selectedTopic);
             }
-            topicId = bundleTopics.get(bundleId);
+            topicId = bundleTopics.get(bundleId) ?? null;
           } else {
-            topicId = entry.topicId || plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
+            topicId = entry.topicId || plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)] || null;
           }
-        } else if (entry.type === "mcq") {
+        } else if (entry.type === "mcq" && mcqRef) {
           bankId = mcqRef.bankId;
           questionId = mcqRef.questionId;
         }
@@ -604,11 +613,11 @@ export function materializeStudyQueue(plan: StudyPlan, { masteryScores = {} }: {
   }
   if (plan.questionQuota !== undefined) return materializeQuestionQuotaQueue(plan);
   const random = createRandom(plan.seed);
-  const queue = [];
+  const queue: StudyQueueItem[] = [];
   for (let round = 0; round < plan.rounds; round++) {
-    const bundleTopics = new Map();
-    const groups = [];
-    const groupById = new Map();
+    const bundleTopics = new Map<string, string>();
+    const groups: StudyActivityGroup[] = [];
+    const groupById = new Map<string, StudyActivityGroup>();
 
     plan.recipe.forEach((entry, index) => {
       const groupKey = recipeGroupKey(entry, index);
@@ -626,9 +635,10 @@ export function materializeStudyQueue(plan: StudyPlan, { masteryScores = {} }: {
         if (entry.bundle) {
           bundleId = `${plan.sessionId}:round:${round + 1}:bundle:${entry.bundle}`;
           if (!bundleTopics.has(bundleId)) {
-            bundleTopics.set(bundleId, plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)]);
+            const selectedTopic = plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
+            if (selectedTopic) bundleTopics.set(bundleId, selectedTopic);
           }
-          topicId = bundleTopics.get(bundleId);
+          topicId = bundleTopics.get(bundleId) ?? null;
         } else {
           topicId = entry.topicId || plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
         }
@@ -730,7 +740,7 @@ export function checkpointStudyActivity(state: StudySessionState, snapshot: unkn
   const current = state.queue[state.cursor] || null;
   if (!current) return { success: false, reason: "queue_exhausted", state };
   if (state.plan.questionQuota !== undefined &&
-      (!snapshot || snapshot.activityId !== current.activityId)) {
+      (!isRecord(snapshot) || snapshot.activityId !== current.activityId)) {
     return { success: false, reason: "activity_mismatch", state };
   }
   return {
@@ -778,7 +788,7 @@ export function completeStudyActivity(state: StudySessionState, result: StudyAct
     ...result,
     activityId: current.activityId,
     type: current.type,
-    completedAt: Number.isFinite(result.completedAt) ? result.completedAt : now
+    completedAt: typeof result.completedAt === "number" && Number.isFinite(result.completedAt) ? result.completedAt : now
   };
   const cursor = state.cursor + 1;
   const finished = cursor >= state.queue.length;
@@ -803,7 +813,7 @@ export function finishStudySession(state: StudySessionState, now = Date.now(), r
   if (!state || state.status === "ended") return { success: false, reason: "session_already_ended", state };
   if (!["finished-early", "test-timeout"].includes(reason)) return { success: false, reason: "invalid_end_reason", state };
   if (reason === "test-timeout" &&
-      (!Number.isFinite(state.testDeadlineAt) || now < state.testDeadlineAt)) {
+      (typeof state.testDeadlineAt !== "number" || !Number.isFinite(state.testDeadlineAt) || now < state.testDeadlineAt)) {
     return { success: false, reason: "test_deadline_not_reached", state };
   }
   const current = state.queue[state.cursor] || null;
@@ -838,7 +848,7 @@ export function restoreStudySession(state: unknown): StudyRestoreResult {
     }),
     launchMode: legacyLaunchMode
   };
-  const restored = {
+  const restored: StudySessionState = {
     ...state,
     preparationFailures: state.preparationFailures ?? {},
     plan: deepFreeze(migratedPlan),
@@ -856,20 +866,21 @@ function validateMaterializedQueue(plan: StudyPlan, queue: unknown): queue is St
   }
   const expectedLength = plan.recipe.length * plan.rounds;
   if (!Array.isArray(queue) || queue.length !== expectedLength) return false;
+  const items = queue as StudyQueueItem[];
 
-  const activityIds = new Set();
-  const recipeSlots = new Set();
-  const bundleTopics = new Map();
-  const groupMembers = new Map();
+  const activityIds = new Set<string>();
+  const recipeSlots = new Set<string>();
+  const bundleTopics = new Map<string, string | null>();
+  const groupMembers = new Map<string, number[]>();
   plan.recipe.forEach((entry, index) => {
     const key = recipeGroupKey(entry, index);
     if (!groupMembers.has(key)) groupMembers.set(key, []);
     groupMembers.get(key).push(index);
   });
 
-  let activeBlockKey = null;
-  let activeGroupKey = null;
-  let activeBlockIndices = [];
+  let activeBlockKey: string | null = null;
+  let activeGroupKey: string | null = null;
+  let activeBlockIndices: number[] = [];
   const closedBlocks = new Set();
   let lastRound = 0;
   const closeBlock = () => {
@@ -881,7 +892,7 @@ function validateMaterializedQueue(plan: StudyPlan, queue: unknown): queue is St
     return true;
   };
 
-  for (const [position, item] of queue.entries()) {
+  for (const [position, item] of items.entries()) {
     if (!item || typeof item.activityId !== "string" || activityIds.has(item.activityId) ||
         !STUDY_ACTIVITY_TYPES.includes(item.type) ||
         !Number.isSafeInteger(item.round) || item.round < 1 || item.round > plan.rounds ||
@@ -890,6 +901,7 @@ function validateMaterializedQueue(plan: StudyPlan, queue: unknown): queue is St
         item.recipeIndex >= plan.recipe.length) return false;
 
     const recipeEntry = plan.recipe[item.recipeIndex];
+    if (!recipeEntry) return false;
     if (recipeEntry.type !== item.type ||
         item.activityId !== `${plan.sessionId}:r${item.round}:a${item.recipeIndex + 1}` ||
         item.blockSize !== recipeEntry.blockSize ||
@@ -944,7 +956,9 @@ function validateMaterializedQueue(plan: StudyPlan, queue: unknown): queue is St
 }
 
 export function validateStudySessionState(state: unknown): state is StudySessionState {
-  if (!state || candidate.version !== STUDY_SESSION_VERSION ||
+  if (!isRecord(state)) return false;
+  const candidate = state as unknown as StudySessionState;
+  if (candidate.version !== STUDY_SESSION_VERSION ||
       !validateStudyPlan(candidate.plan) ||
       !validateMaterializedQueue(candidate.plan, candidate.queue) ||
       !Number.isSafeInteger(candidate.cursor) || candidate.cursor < 0 || candidate.cursor > candidate.queue.length ||
