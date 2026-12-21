@@ -441,7 +441,7 @@ export function buildAlignedDerivationWithAnalysis(
             const leafBags = units.map(u => getUnitAtomBag(u || ""));
             const sameDimAsTarget = !!targetBag && isDimEqual(firstBag.dimMap, targetBag.dimMap);
             const firstPointUnit = units.find((u, i) => leafBags[i].kind === "point");
-            const pointFrame = sameDimAsTarget ? toPointUnit(targetUnit) : (firstPointUnit || null);
+            const pointFrame: string | null = sameDimAsTarget ? toPointUnit(targetUnit) : (firstPointUnit || null);
             const deltaFrame = toDeltaUnit(pointFrame || units[0] || "");
             leaves.forEach((l, i) => {
               const kind = leafBags[i].kind;
@@ -737,7 +737,7 @@ export function buildAlignedDerivationWithAnalysis(
     : (overrides[canonicalTarget] ?? step.expectedVal ?? S[canonicalTarget]);
   const formattedVal = typeof val === "number"
     ? fmtSigFig(val, 6, true, sciOptsFor(canonicalTarget, val, targetMeta))
-    : val;
+    : String(val);
   const tDim = targetMeta.dimension;
   const rowFrameBag: UnitAtomBag | null = rowTargetUnit ? getUnitAtomBag(rowTargetUnit, tDim || null) : null;
   const targetFrameBag: UnitAtomBag | null = targetUnit ? getUnitAtomBag(targetUnit, tDim || null) : null;
@@ -753,7 +753,7 @@ export function buildAlignedDerivationWithAnalysis(
       || isAngleEquivalentFrame(rowTargetUnit, targetUnit, tDim))
     && (!isAngleEquivalentFrame(rowTargetUnit, targetUnit, tDim)
       || Math.abs(rowFrameBag.scale / targetFrameBag.scale - 1) > 1e-9)
-    && isUnitFrameChange(rowTargetUnit, targetUnit, tDim);
+    && isUnitFrameChange(rowTargetUnit, targetUnit, tDim));
 
   const rows: string[] = [...prepLines];
   const shouldBreakVertical = prepLines.length > 0
@@ -777,7 +777,7 @@ export function buildAlignedDerivationWithAnalysis(
   // Append an explicit conversion row whenever the calculation frame differs
   // from the boxed unit, for both linear scales and affine temperature frames.
   const postConvScalars: number[] = [];
-  if (needsPostConv) {
+  if (needsPostConv && typeof val === "number" && rowFrameBag && targetFrameBag) {
     const rowVal = isAngleEquivalentFrame(rowTargetUnit, targetUnit, tDim)
       ? val * targetFrameBag.scale / rowFrameBag.scale
       : convertUnitValue(val, targetUnit, rowTargetUnit, tDim);
