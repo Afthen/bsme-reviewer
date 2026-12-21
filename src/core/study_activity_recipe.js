@@ -22,7 +22,7 @@ export function buildStudyActivityRecipe(activityTypes, { mcqBlockSize = 5, topi
     }
     const topicScope = [...topicIds];
     const bankScope = mcqBankIds === null ? null : [...mcqBankIds];
-    const slotsByMode = activityTypes.map(type => {
+    const slotsByMode = activityTypes.map((type) => {
         if ((type === "problem" || type === "equation-selection") && topicScope.length > 0) {
             return topicScope.map(topicId => ({ type, topicId }));
         }

@@ -147,6 +147,10 @@
         "src/core/study_commands.js",
         "src/core/study_types.js",
         "src/core/study_session.js",
+        "src/core/study_preferences.js",
+        "src/ui/study_activity_selector.js",
+        "src/ui/study_launcher_view.js",
+        "src/ui/study_topic_tags.js",
         "src/mastery/aggregation.js",
         "src/mastery/engine.js",
         "src/mastery/index.js",
@@ -268,7 +272,10 @@
         "src/core/study_types.js",
         "src/core/study_activity_recipe.js",
         "src/core/study_session.js",
-        "src/core/study_session.js"
+        "src/core/study_preferences.js",
+        "src/ui/study_activity_selector.js",
+        "src/ui/study_launcher_view.js",
+        "src/ui/study_topic_tags.js"
       ],
       "writePaths": [
         "src",
