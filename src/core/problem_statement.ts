@@ -314,8 +314,14 @@ function paragraphBlock(content: StatementInlineSegment[], sourceFactIds: string
     };
 }
 
-function renderSystemFact(fact: StatementSystemFact, layout: StatementLayout): StatementBlock {
+function renderSystemFact(fact: StatementSystemFact, layout: StatementLayout, hasGivens: boolean): StatementBlock {
     const noun = fact.payload.noun || fact.payload.title || "system";
+    if (!hasGivens) {
+        return paragraphBlock([{
+            type: "text",
+            text: "This problem concerns " + noun + "."
+        }], [fact.id], "system");
+    }
     const article = "aeiou".includes((noun[0] || "").toLowerCase()) ? "An" : "A";
     const text = layout === "specification"
         ? article + " " + noun + " is described by the following supplied quantities:"
@@ -411,7 +417,7 @@ export function renderProblemStatementComposition(ir: StatementIR, candidate: St
         if (node.kind === "fact") {
             const fact = byId.get(node.factId);
             if (fact?.kind === "system" && candidate.layout !== "question-first") {
-                blocks.push(renderSystemFact(fact, candidate.layout));
+                blocks.push(renderSystemFact(fact, candidate.layout, ir.facts.some(item => item.kind === "given")));
             }
             continue;
         }
