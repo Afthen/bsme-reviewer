@@ -567,3 +567,26 @@ test("collection validation rejects a malformed referenced given without throwin
   ir.visibleFactIds.push("given:malformed:0");
   assert.equal(validateStatementIR(ir).valid, false);
 });
+
+
+test("IR validation rejects null fact records and null payloads without throwing", () => {
+  const base = buildStatementIR({
+    givens: ["T_1"],
+    visibleGoals: [],
+    system: { T_1: 25 },
+    varsDb: { T_1: { unit: "°C", dimension: "Temperature" } }
+  });
+
+  const nullFact = structuredClone(base);
+  nullFact.facts.push(null);
+  assert.doesNotThrow(() => {
+    assert.equal(validateStatementIR(nullFact).valid, false);
+  });
+
+  const nullPayload = structuredClone(base);
+  const given = nullPayload.facts.find(fact => fact.kind === "given");
+  given.payload = null;
+  assert.doesNotThrow(() => {
+    assert.equal(validateStatementIR(nullPayload).valid, false);
+  });
+});
