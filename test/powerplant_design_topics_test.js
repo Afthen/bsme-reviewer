@@ -1303,7 +1303,7 @@ function assertSameDieselPhysicalState(topic, si, us) {
 test("stationary Diesel engine power, fuel-energy, and efficiency balances close independently", async () => {
   const topic = await loadTopic("powerplant_design_diesel_engine");
   assert.match(topic.noun, /diesel engine/i);
-  const rng = () => sequenceRng([2, 2, 2, 1, 2], [5, 4, 4, 4, 4])();
+  const rng = sequenceRng([2, 2, 2, 1, 2], [5, 4, 4, 4, 4]);
   const si = createDieselEngineSystem({ sys: "SI", rng });
   const us = createDieselEngineSystem({
     sys: "US",
@@ -1329,7 +1329,7 @@ test("stationary Diesel engine power, fuel-energy, and efficiency balances close
   assertDieselRelations(topic, si, [
     ["eq_de_power_bal", "IP", expected.IP],
     ["eq_de_etam", "eta_m", si.BP / expected.IP],
-    ["eq_de_fuel_energy_rate", "Q_f", expected.Q_f],
+    ["eq_base_powerplant_fuel_energy_rate", "Q_f", expected.Q_f],
     ["eq_de_etath", "eta_th", si.BP / expected.Q_f],
     ["eq_de_etaith", "eta_ith", expected.eta_ith],
     ["eq_de_bsfc", "bsfc", expected.bsfc],
