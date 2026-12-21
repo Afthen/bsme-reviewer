@@ -25,7 +25,7 @@ import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstrain
 import { CONSTANTS_DB } from "./constants_registry.js";
 
 import type { EquationEntityLike } from "./equation.js";
-import type { MasteryLookup } from "./graph_solver.js";
+import type { MasteryLookup, SolutionStep } from "./graph_solver.js";
 import type { VariableDatabase as AlgebraVariableDatabase } from "../cas/algebra.js";
 import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
 import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic } from "./physical_constraints.js";
@@ -55,7 +55,7 @@ interface MutableSystem extends Record<string, unknown> {
   _sciVars?: Set<string>;
   sys?: SystemMode;
 }
-type MutableStep = ProblemStep & {
+type MutableStep = SolutionStep & {
   isFaded?: boolean;
   isAnswered?: boolean;
   isRevealed?: boolean;
@@ -173,15 +173,13 @@ function cleanGridCandidates(value: number, meta: VariableMetadata = {}, display
 
 function constraintAppliesOnlyToGivens(constraint: DynamicRecord | null | undefined, givenKeys: ReadonlySet<string>, state: MutableSystem): boolean {
   if (Array.isArray(constraint?.terms)) {
-    // A linear relation is a full-state invariant, not merely a relation
-    // between the current givens. Check it whenever every term is available,
-    // so snapping one given cannot leave unrelated derived values stale.
-    return constraint.terms.every(term => Number.isFinite(state?.[term?.variable]));
+    const terms = constraint.terms as Array<{ variable?: unknown }>;
+    return terms.every(term => typeof term.variable === "string" && Number.isFinite(state[term.variable]));
   }
-  if (constraint?.variable) return givenKeys.has(constraint.variable);
-  if (constraint?.left) {
+  if (typeof constraint?.variable === "string") return givenKeys.has(constraint.variable);
+  if (typeof constraint?.left === "string") {
     return givenKeys.has(constraint.left) &&
-      (!constraint.rightVariable || givenKeys.has(constraint.rightVariable));
+      (typeof constraint.rightVariable !== "string" || givenKeys.has(constraint.rightVariable));
   }
   return false;
 }
@@ -204,17 +202,22 @@ function givensConstraintsHold(state: MutableSystem, varsDb: VariableDatabase, t
       }
     }
 
-    const topicConstraints = topic && Array.isArray(topic.constraints)
-      ? (topic.constraints as DynamicRecord[]).filter((constraint: DynamicRecord) => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState))
+    const topicConstraints = topic?.constraints
+      ? topic.constraints.filter(constraint => constraintAppliesOnlyToGivens(constraint as unknown as DynamicRecord, givenKeys, constraintState))
       : [];
     if (topic && topicConstraints.length) {
-      validateRelationConstraints(constraintState, { id: topic.id || "topic", name: topic.title || topic.id, constraints: topicConstraints }, varsDb);
+      validateRelationConstraints(constraintState, {
+        id: topic.id || "topic",
+        name: topic.title || topic.id,
+        nodes: [],
+        constraints: topicConstraints
+      } as unknown as PhysicalRelation, varsDb);
     }
     for (const relation of relations || []) {
-      const applicable = (Array.isArray(relation?.constraints) ? relation.constraints as DynamicRecord[] : [])
-        .filter((constraint: DynamicRecord) => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState));
+      const applicable = (relation.constraints || [])
+        .filter(constraint => constraintAppliesOnlyToGivens(constraint as unknown as DynamicRecord, givenKeys, constraintState));
       if (applicable.length) {
-        validateRelationConstraints(constraintState, { ...relation, constraints: applicable }, varsDb);
+        validateRelationConstraints(constraintState, relation as unknown as PhysicalRelation, varsDb);
       }
     }
 
@@ -248,12 +251,12 @@ export function snapProblemGivens(system: MutableSystem, givens: string[] = [], 
   if (!system || typeof system !== "object") return system;
   const snapped = { ...system };
   const givenKeys = new Set(Array.isArray(givens) ? givens : []);
-  const pending = [];
+  const pending: Array<{ key: string; candidates: number[] }> = [];
   for (const key of Array.isArray(givens) ? givens : []) {
     const constants = CONSTANTS_DB as unknown as VariableDatabase;
   const meta = varsDb[key] || constants[key] || {};
     const value = system[key];
-    if (!Number.isFinite(value) || meta.snap === false || meta.isInteger || meta.domain?.integer || meta.isConstant) continue;
+    if (typeof value !== "number" || !Number.isFinite(value) || meta.snap === false || meta.isInteger || meta.domain?.integer || meta.isConstant) continue;
     const displayUnit = system._u?.[key] || meta.unit;
     if (meta.typical && (!meta.unit || !meta.dimension)) continue;
     try {
@@ -400,7 +403,7 @@ export function generateAutonomousProblem(
         0
       ) / totalMaterial
     : scoredNodes.reduce((sum, entry) => sum + entry.mastery, 0) / scoredNodes.length;
-  const requestedMinimumSteps = Number.isSafeInteger(generationProfile.minimumSteps)
+  const requestedMinimumSteps = typeof generationProfile.minimumSteps === "number" && Number.isSafeInteger(generationProfile.minimumSteps)
     ? Math.max(1, generationProfile.minimumSteps)
     : 1;
   const desiredHops = Math.max(
@@ -426,7 +429,8 @@ export function generateAutonomousProblem(
 
   if (bestCandidates.length > 0) {
     bestCandidates.sort((a, b) => b.hopDistance - a.hopDistance);
-    if (bestCandidates[0].hopDistance + 1 >= requestedMinimumSteps) return bestCandidates[0];
+    const bestCandidate = bestCandidates[0];
+    if (bestCandidate && bestCandidate.hopDistance + 1 >= requestedMinimumSteps) return bestCandidate;
   }
   if (requestedMinimumSteps > 1) return null;
 
@@ -444,11 +448,11 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
 
   let bestGivens = currentGivens;
   let currentSteps = solveDAG(currentGivens, S, relations, varsDb, () => 0);
-  let currentRequired = pruneSolutionPath(currentSteps, goalVar);
+  let currentRequired: SolutionStep[] = pruneSolutionPath(currentSteps, goalVar);
   const usedRelIds = new Set([targetNode.id]);
 
   for (let h = 0; h < desiredHops; h++) {
-    const expansions: Array<{ candidateSet: string[]; required: MutableStep[]; chainLen: number; isLHS: number; relId: string }> = [];
+    const expansions: Array<{ candidateSet: string[]; required: SolutionStep[]; chainLen: number; isLHS: number; relId: string }> = [];
     const currentProduced = new Set(currentRequired.map(s => s.targetVar));
 
     for (const g of bestGivens) {
@@ -486,6 +490,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
     if (expansions.length === 0) break;
     expansions.sort((a, b) => (b.chainLen - a.chainLen) || (b.isLHS - a.isLHS) || (Math.random() - 0.5));
     const chosen = expansions[0];
+    if (!chosen) break;
     bestGivens = chosen.candidateSet;
     currentRequired = chosen.required;
     if (chosen.relId) usedRelIds.add(chosen.relId);
@@ -496,7 +501,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
   if (!required.some(s => s.eqId === targetNode.id)) return null;
 
   const producedVars = new Set(required.map(s => s.targetVar));
-  const essentialGivensSet = new Set();
+  const essentialGivensSet = new Set<string>();
   required.forEach(step => {
     (step.nodes || []).forEach(n => {
       if (n !== step.targetVar && !producedVars.has(n)) essentialGivensSet.add(n);
@@ -524,7 +529,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
   const finalUsedVars = new Set(finalRequired.flatMap(s => s.nodes || [s.targetVar]));
   minimalGivens.forEach(g => finalUsedVars.add(g));
 
-  let distractors = [];
+  let distractors: string[] = [];
   if (Math.random() < phi(-4)) {
     const candidateDistractors = Object.keys(S).filter(k => {
       if (k.startsWith("_") || finalUsedVars.has(k) || typeof S[k] !== "number" || isNaN(S[k])) return false;
@@ -576,15 +581,16 @@ function collectFailingVars(state: RecomputedState, varsDb: VariableDatabase, gi
   for (const g of givens) {
     const constants = CONSTANTS_DB as unknown as VariableDatabase;
   const meta = varsDb[g] || constants[g] || {};
-    if (valueFailsDisplayTest(state.S_display[g], meta)) {
-      failing.push({ key: g, val: state.S_display[g], isGiven: true, meta });
+    const value = state.S_display[g];
+    if (typeof value === "number" && valueFailsDisplayTest(value, meta)) {
+      failing.push({ key: g, val: value, isGiven: true, meta });
       seen.add(g);
     }
   }
   for (const s of state.solution) {
     if (!includeFaded && s.isFaded) continue;
     const meta = varsDb[s.targetVar] || {};
-    if (!seen.has(s.targetVar) && valueFailsDisplayTest(s.expectedVal, meta)) {
+    if (!seen.has(s.targetVar) && typeof s.expectedVal === "number" && valueFailsDisplayTest(s.expectedVal, meta)) {
       failing.push({ key: s.targetVar, val: s.expectedVal, isGiven: false, meta });
       seen.add(s.targetVar);
     }
@@ -596,23 +602,26 @@ function cloneSystemState(S: MutableSystem): MutableSystem {
   return {
     ...S,
     _u: { ...(S._u || {}) },
-    _names: S._names ? { ...S._names } : undefined,
-    _displayNames: S._displayNames ? { ...S._displayNames } : undefined,
-    _displaySymbols: S._displaySymbols ? { ...S._displaySymbols } : undefined
+    ...(S._names ? { _names: { ...S._names } } : {}),
+    ...(S._displayNames ? { _displayNames: { ...S._displayNames } } : {}),
+    ...(S._displaySymbols ? { _displaySymbols: { ...S._displaySymbols } } : {})
   };
 }
 
 function cloneSteps(steps: readonly SolutionStep[]): MutableStep[] {
-  return steps.map(s => ({
-    ...s,
-    nodes: s.nodes ? [...s.nodes] : [],
-    parentIndices: s.parentIndices ? [...s.parentIndices] : [],
-    ancestorIndices: s.ancestorIndices ? [...s.ancestorIndices] : [],
-    fadedAncestorEqIds: s.fadedAncestorEqIds ? [...s.fadedAncestorEqIds] : [],
-    fadedAncestorFeedback: s.fadedAncestorFeedback
-      ? s.fadedAncestorFeedback.map(entry => ({ ...entry }))
-      : []
-  }));
+  return steps.map(s => {
+    const source = s as SolutionStep & DynamicRecord;
+    return {
+      ...s,
+      nodes: s.nodes ? [...s.nodes] : [],
+      parentIndices: s.parentIndices ? [...s.parentIndices] : [],
+      ancestorIndices: Array.isArray(source.ancestorIndices) ? [...source.ancestorIndices] : [],
+      fadedAncestorEqIds: Array.isArray(source.fadedAncestorEqIds) ? [...source.fadedAncestorEqIds] : [],
+      fadedAncestorFeedback: Array.isArray(source.fadedAncestorFeedback)
+        ? source.fadedAncestorFeedback.map((entry: DynamicRecord) => ({ ...entry }))
+        : []
+    } as MutableStep;
+  });
 }
 
 function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStepsTemplate: readonly SolutionStep[], relations: readonly RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver): RecomputedState | RecomputeFailure {
@@ -644,9 +653,9 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
     S_truth[step.targetVar] = value;
     try {
       validatePhysicalState(S_truth, varsDb, [step.targetVar]);
-      validateRelationConstraints(S_truth, step, varsDb);
+      validateRelationConstraints(S_truth, step as unknown as PhysicalRelation, varsDb);
     } catch (error) {
-      return { ok: false, invalidReason: error.message };
+      return { ok: false, invalidReason: error instanceof Error ? error.message : String(error) };
     }
     step.expectedVal = value;
   }
@@ -663,18 +672,19 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
     S_display[g] = meta.isInteger ? Math.round(val) : parseFloat(val.toPrecision(6));
   });
 
-  const unifiedUnits = new Map();
+  const unifiedUnits = new Map<string, string>();
   solution.forEach(step => {
     if (!step.isFaded) {
       const canonicalTarget = resolveCanonicalKey(step.targetVar, varsDb);
       const hasStrictOutputUnit = Boolean(step.requiredUnits?.[canonicalTarget] || step.requiredUnits?.[step.targetVar]);
       const grp = hasStrictOutputUnit ? null : findCoupledGroup(step.targetVar);
       if (grp) {
-        const currentUnit = S_truth._u[step.targetVar];
+        const currentUnit = S_truth._u?.[step.targetVar];
         if (!unifiedUnits.has(grp)) {
           unifiedUnits.set(grp, currentUnit);
         } else {
           const rawTargetUnit = unifiedUnits.get(grp);
+          if (!currentUnit || !rawTargetUnit) return;
           const curKind = getUnitKind(currentUnit);
           const tgtKind = getUnitKind(rawTargetUnit);
           let targetUnit = rawTargetUnit;
@@ -706,7 +716,7 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
   return { ok: true, S_truth, S_display, allSteps, solution };
 }
 
-function trySwitchUnitScale(state: RecomputedState, item: FailingVariable, path: GraphPath, relations: RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver, targetMode: string): RecomputedState | null {
+function trySwitchUnitScale(state: RecomputedState, item: FailingVariable, path: GraphPath, relations: readonly RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver, targetMode: SystemMode): RecomputedState | null {
   const { key, val, isGiven, meta } = item;
   const canonicalKey = resolveCanonicalKey(key, varsDb);
   const isStrictEquationOutput = state.solution.some(step =>
@@ -827,7 +837,7 @@ function backsolveVariableToGiven(S_work: MutableSystem, targetKey: string, targ
   return null;
 }
 
-function tryBacksolve(state: RecomputedState, item: FailingVariable, path: GraphPath, relations: RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver): RecomputedState | null {
+function tryBacksolve(state: RecomputedState, item: FailingVariable, path: GraphPath, relations: readonly RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver): RecomputedState | null {
   const { key, val, isGiven, meta } = item;
   if (isGiven || meta.isConstant || meta.isInteger || meta.domain?.integer ||
       val === 0 || !Number.isFinite(val)) return null;
@@ -850,7 +860,7 @@ function tryBacksolve(state: RecomputedState, item: FailingVariable, path: Graph
   return nextState;
 }
 
-function resolveDisplayFloor(state: RecomputedState, path: GraphPath, relations: RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver, targetMode: string, depth = 0, backsolvedVars = new Set<string>()): RecomputedState {
+function resolveDisplayFloor(state: RecomputedState, path: GraphPath, relations: readonly RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver, targetMode: SystemMode, depth = 0, backsolvedVars = new Set<string>()): RecomputedState {
   const failing = collectFailingVars(state, varsDb, path.givens, false);
   if (failing.length === 0 || depth >= MAX_FLOOR_RECURSION) {
     return state;
@@ -914,7 +924,7 @@ export function generateProblem(topic: TopicRecord, getMastery: MasteryResolver 
   let lastError = null;
   let depthMisses = 0;
   const profile = options?.generationProfile || {};
-  const minimumSteps = Number.isSafeInteger(profile.minimumSteps)
+  const minimumSteps = typeof profile.minimumSteps === "number" && Number.isSafeInteger(profile.minimumSteps)
     ? Math.max(1, profile.minimumSteps)
     : 1;
   for (let i = 0; i < MAX_DRAW_ATTEMPTS; i++) {
@@ -938,7 +948,7 @@ export function projectSolutionPathForStatement(solution: readonly SolutionStep[
     throw new TypeError("A statement selected-path projection requires a solution-step array.");
   }
   return Object.freeze(solution.map((step: ProblemStep, index) => Object.freeze({
-    stepIndex: Number.isSafeInteger(step?.stepIdx) ? step.stepIdx : index,
+    stepIndex: typeof step?.stepIdx === "number" && Number.isSafeInteger(step.stepIdx) ? step.stepIdx : index,
     relationId: step?.eqId || step?.id,
     target: step?.targetVar,
     nodes: Object.freeze(Array.isArray(step?.nodes) ? [...step.nodes] : []),
@@ -988,7 +998,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
   validateTopicConstraints(S_truth, topic, varsDb);
 
   const generationProfile = options?.generationProfile || {};
-  const minimumSteps = Number.isSafeInteger(generationProfile.minimumSteps)
+  const minimumSteps = typeof generationProfile.minimumSteps === "number" && Number.isSafeInteger(generationProfile.minimumSteps)
     ? Math.max(1, generationProfile.minimumSteps)
     : 1;
   const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic, { minimumSteps });
@@ -999,7 +1009,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
   S_truth = snapProblemGivens(S_truth, path.givens, varsDb, topic, relations, path);
   validatePhysicalState(S_truth, varsDb, path.givens);
   const targetRel = relations.find(r => r.id === path.targetEqId) || relations[relations.length - 1];
-  const problemTitle = targetRel ? targetRel.name : `${title} Problem`;
+  const problemTitle = targetRel?.name || `${title} Problem`;
 
   const initialSteps = solveDAG(path.givens, S_truth, relations, varsDb, () => 0);
   const fadingMastery = generationProfile.disableFading === true ? () => 0 : getMastery;
@@ -1037,7 +1047,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
     ...(options.statementSeed !== undefined ? { seed: options.statementSeed } : {})
   });
   const statement = buildProblemStatement(
-    statementGivens, visibleGoals, resolved.S_display, varsDb, topic, statementContext
+    statementGivens, visibleGoals, resolved.S_display, varsDb, topic as unknown as import("./statement_types.js").StatementTopicConfig, statementContext
   );
   const spatialView = typeof createSpatialView === "function"
     ? (() => {
