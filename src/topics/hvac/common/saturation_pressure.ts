@@ -27,7 +27,7 @@ const K_FREEZING = 273.15;
 const ICE_MIN_K = 173.15;
 const WATER_MAX_K = 473.15;
 
-function saturationIcePa(T) {
+function saturationIcePa(T: number): number {
   const lnP =
     -5674.5359 / T +
     6.3925247 -
@@ -39,7 +39,7 @@ function saturationIcePa(T) {
   return Math.exp(lnP);
 }
 
-function saturationWaterPa(T) {
+function saturationWaterPa(T: number): number {
   const lnP =
     -5800.2206 / T +
     1.3914993 -
@@ -50,11 +50,11 @@ function saturationWaterPa(T) {
   return Math.exp(lnP);
 }
 
-function assertTemperature(T) {
+function assertTemperature(T: number): void {
   if (!Number.isFinite(T)) throw new TypeError("Absolute temperature must be finite.");
 }
 
-function assertPhase(phase) {
+function assertPhase(phase: string): asserts phase is SaturationPhase {
   if (phase !== "ice" && phase !== "liquid" && phase !== "auto") {
     throw new RangeError("Phase must be 'ice', 'liquid', or 'auto'.");
   }
@@ -64,7 +64,7 @@ function assertPhase(phase) {
  * Return phase-aware saturation pressure in Pa for an absolute temperature K.
  * Auto selects ice below 0°C and liquid water at/above 0°C.
  */
-export function saturationPressurePa(temperatureK, phase = "auto") {
+export function saturationPressurePa(temperatureK: number, phase: SaturationPhase = "auto"): number {
   const T = Number(temperatureK);
   assertTemperature(T);
   assertPhase(phase);

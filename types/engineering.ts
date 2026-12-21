@@ -107,7 +107,7 @@ export interface TopicVariableDefinition {
   readonly isAbstract?: boolean;
   readonly isInteger?: boolean;
   readonly isConstant?: boolean;
-  readonly typical?: readonly number[];
+  readonly typical?: readonly [number, number];
   readonly goalEligibility?: "never" | "sampled-only";
   readonly [key: string]: unknown;
 }

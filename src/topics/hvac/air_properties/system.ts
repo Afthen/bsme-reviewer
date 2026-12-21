@@ -16,7 +16,9 @@ export interface AirPropertiesSystemOptions { readonly sys?: TopicSystem; readon
 export function createAirPropertiesSystem({ sys = "SI", rng = Math.random }: AirPropertiesSystemOptions = {}): ProjectedTopicSystem {
   const draw = makeDraw(AIR_PROPERTIES_VARS_DB, rng);
   const t_db = draw("t_db");
-  const t_wb = draw("t_wb", { hi: Math.min(AIR_PROPERTIES_VARS_DB.t_wb.typical[1], t_db - 3) });
+  const wetBulbRange = AIR_PROPERTIES_VARS_DB.t_wb.typical;
+  if (!wetBulbRange) throw new Error("Wet-bulb sampling range is missing.");
+  const t_wb = draw("t_wb", { hi: Math.min(wetBulbRange[1], t_db - 3) });
   const P_t = 101.325;
   const P_ref = getConstantValue("P_ref");
   const T_const = getConstantValue("T_const");
