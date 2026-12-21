@@ -208,3 +208,60 @@ test("problem measurement identities are stable for identical retries and opaque
     "raw learner answers and units must not be embedded in portable event IDs");
   assert.match(first, /^problem-.+:step:3:/);
 });
+
+
+test("problem sessions preserve Set tracking and restore solution-array identity", () => {
+  const values = new Map();
+  const storage = {
+    setItem(key, value) { values.set(key, value); },
+    getItem(key) { return values.get(key) ?? null; },
+    removeItem(key) { values.delete(key); }
+  };
+  const solution = [{ stepIdx: 0, openedScientificNotation: new Set(["x", "y"]) }];
+  const problem = {
+    topicId: "typed_session_topic",
+    statement: "Typed persistence contract",
+    solution,
+    solutionSteps: solution,
+    equations: [],
+    solverRelations: [],
+    system: {},
+    varsDb: {},
+    givens: []
+  };
+
+  assert.equal(saveProblemSession(problem.topicId, problem, storage), true);
+  const restored = loadProblemSession(storage);
+  assert.ok(restored);
+  assert.equal(restored.problem.solutionSteps, restored.problem.solution);
+  assert.deepEqual(restored.problem.solution[0].openedScientificNotation, new Set(["x", "y"]));
+});
+
+
+test("restored problem sessions require an enabled topic and a matching topic record", () => {
+  const values = new Map();
+  const storage = {
+    setItem(key, value) { values.set(key, value); },
+    getItem(key) { return values.get(key) ?? null; },
+    removeItem(key) { values.delete(key); }
+  };
+  const problem = {
+    topicId: "restorable_topic",
+    statement: "A restorable problem",
+    solution: [],
+    equations: [],
+    solverRelations: [],
+    system: {},
+    varsDb: {},
+    givens: []
+  };
+  assert.equal(saveProblemSession(problem.topicId, problem, storage), true);
+
+  const topic = { id: problem.topicId, title: "Restorable topic" };
+  assert.deepEqual(
+    restoreProblemSession([topic], [problem.topicId], storage),
+    { topic, problem: loadProblemSession(storage).problem }
+  );
+  assert.equal(restoreProblemSession([topic], ["another_topic"], storage), null);
+  assert.equal(restoreProblemSession([], [problem.topicId], storage), null);
+});

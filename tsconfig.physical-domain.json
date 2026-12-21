@@ -31,6 +31,11 @@
     "src/mastery/engine.ts",
     "src/mastery/aggregation.ts",
     "src/mastery/unit_conversion.ts",
-    "src/mastery/index.ts"
+    "src/mastery/index.ts",
+    "src/core/problem_types.ts",
+    "src/core/problem_session.ts",
+    "src/core/equation_path.ts",
+    "src/core/learner_knowledge.ts",
+    "src/core/solution_derivation.ts"
   ]
 }
