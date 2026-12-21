@@ -11,7 +11,7 @@
 import { parseMathAST, getAstIdentifiers, countVariableOccurrences, unwrapGroup } from "../cas/ast.js";
 import { resolveCanonicalKey, isReservedMathToken } from "../cas/algebra.js";
 import { casToTex, astToLatex, toLatexSymbol } from "../cas/latex.js";
-import { solveUnitAlgebra, analyzeTempAST, toPointUnit, getUnitAtomBag, getUnitOffset, getUnitKind, getAbsoluteCompanionUnit, toDeltaUnit, parseUnitToSemanticAST, buildCompoundTokenConversions, isCanonicalScaleFactor, isDimEqual, unitToTex, unitToCancelledTex, formatPairConversion, fmtScale, convertUnitValue, valueToCoherentBase, formatValueInUnit } from "../cas/units/index.js";
+import { solveUnitAlgebra, analyzeTempAST, toPointUnit, getUnitAtomBag, getUnitOffset, getUnitKind, getAbsoluteCompanionUnit, toDeltaUnit, parseUnitToSemanticAST, buildCompoundTokenConversions, isDimEqual, unitToTex, unitToCancelledTex, formatPairConversion, fmtScale, convertUnitValue, valueToCoherentBase, formatValueInUnit } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "./constants_registry.js";
 import { DIMENSIONS, fmtSigFig, formatGivenValue, displayFloorOk } from "./dimensions.js";
 const EMPTY_META = Object.freeze({});
