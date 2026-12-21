@@ -10,6 +10,7 @@ import type { PhysicalEvaluationState, TemperatureAnalysis, UnitAnalysisResult }
 import { analyzeTempAST, solveUnitAlgebra } from "../../src/cas/units/analysis.js";
 import type { PhysicalEvaluationResult } from "../../src/cas/units/evaluator.js";
 import { evaluatePhysicalAST, isExpressionInDegrees } from "../../src/cas/units/evaluator.js";
+import { unitToCancelledTex } from "../../src/cas/units/definitions.js";
 
 const expression: MathAst = {
   type: "binary",
@@ -47,3 +48,6 @@ const unitAnalysis: UnitAnalysisResult = solveUnitAlgebra(parseMathAST("x"), phy
 const physicalResult: PhysicalEvaluationResult = evaluatePhysicalAST(parseMathAST("x"), physicalState, "x", varsDb);
 const angleCheck: boolean = isExpressionInDegrees(parseMathAST("x"), physicalState, varsDb);
 void [temperatureAnalysis, unitAnalysis, physicalResult, angleCheck];
+
+const partialCancellation: string = unitToCancelledTex("kg*m", false, null, new Set<number>([0]));
+void partialCancellation;
