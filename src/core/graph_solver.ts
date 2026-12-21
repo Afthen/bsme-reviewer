@@ -125,7 +125,7 @@ export function solveDAG(
           canonicalTex,
           requiredUnits,
           constraints: activeVariant?.constraints || eq.constraints || [],
-          equationTex: isolated.texEquation,
+          equationTex: `${targetVar} = ${isolated.isolatedRhs}`,
           rhsExpr: isolated.isolatedRhs,
           expectedVal,
           nodes: eqNodes,
