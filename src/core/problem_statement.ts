@@ -457,22 +457,23 @@ export function renderProblemStatementComposition(ir: StatementIR, candidate: St
     }
 
     if (node.kind === "paragraph") {
-      const facts = node.children.map(child => byId.get(child.factId));
+      const facts = node.children.flatMap(child => child.kind === "fact" ? [byId.get(child.factId)] : []);
       if (node.role === "givens") {
-        const content = joinInlineGroups(facts.map(fact => formatGivenFactContent(fact, true)));
+        const givenFacts = facts.filter((fact): fact is GivenFact => fact?.kind === "given");\n        const content = joinInlineGroups(givenFacts.map(fact => formatGivenFactContent(fact, true)));
         if (content.length) {
           content.push({ type: "text", text: "." });
-          blocks.push(paragraphBlock(content, facts.map(fact => fact.id), "givens"));
+          blocks.push(paragraphBlock(content, givenFacts.map(fact => fact.id), "givens"));
         }
       } else if (node.role === "given") {
-        const fact = facts[0];
+        const fact = facts.find((candidate): candidate is GivenFact => candidate?.kind === "given");
+        if (!fact) throw new TypeError("A given paragraph requires a given fact.");
         blocks.push(paragraphBlock(
           [...formatGivenFactContent(fact, true), { type: "text", text: "." }],
           [fact.id],
           "given"
         ));
       } else if (node.role === "goals") {
-        blocks.push(renderGoalsParagraph(facts, systemFact, candidate.layout));
+        blocks.push(renderGoalsParagraph(facts.filter((fact): fact is GoalFact => fact?.kind === "goal"), systemFact, candidate.layout));
       } else {
         throw new TypeError("Unsupported semantic paragraph role: " + String(node.role));
       }
@@ -481,6 +482,7 @@ export function renderProblemStatementComposition(ir: StatementIR, candidate: St
 
     if (node.kind === "table") {
       const collectionFact = byId.get(node.collectionFactId);
+      if (!collectionFact || collectionFact.kind !== "collection") throw new TypeError("A table node requires a collection fact.");
       blocks.push(...renderCollectionNode(ir, collectionFact, node));
       continue;
     }
@@ -511,8 +513,13 @@ function nextStatementSeed(topicConfig: ProblemStatementTopicConfig): string {
 }
 
 export function buildProblemStatementDocument(
-  givens, visibleGoals, system, varsDb = {}, topicConfig = {}, statementContext = {}
-) {
+  givens: readonly string[],
+  visibleGoals: readonly string[],
+  system: ProblemStatementSystem,
+  varsDb: MetadataDatabase = {},
+  topicConfig: ProblemStatementTopicConfig = {},
+  statementContext: ProblemStatementContext = {}
+): ProblemStatementDocument {
   system._displayNames = system._displayNames || {};
   system._displaySymbols = system._displaySymbols || {};
   const seed = statementContext.seed ?? nextStatementSeed(topicConfig);
@@ -530,13 +537,13 @@ export function buildProblemStatementDocument(
   }
 
   function getPolymorphicMeta(variable: string): StatementDisplay {
-    const meta = varsDb[variable] || CONSTANTS_DB[variable] || {};
+    const constantsDb = CONSTANTS_DB as unknown as MetadataDatabase;\n    const meta = varsDb[variable] || constantsDb[variable] || {};
     if (!system._displayNames[variable]) {
-      const names = meta.nameAliases?.length ? meta.nameAliases : [meta.name || variable];
+      const nameAliases = Array.isArray(meta.nameAliases) ? meta.nameAliases : [];\n      const names: readonly string[] = nameAliases.length ? nameAliases : [meta.name || variable];
       system._displayNames[variable] = names[chooseIndex(names.length)];
     }
     if (!system._displaySymbols[variable]) {
-      const symbols = meta.symbolAliases?.length ? meta.symbolAliases : [meta.symbol || variable];
+      const symbolAliases = Array.isArray(meta.symbolAliases) ? meta.symbolAliases : [];\n      const symbols: readonly string[] = symbolAliases.length ? symbolAliases : [meta.symbol || variable];
       system._displaySymbols[variable] = symbols[chooseIndex(symbols.length)];
     }
     return { name: system._displayNames[variable], symbol: system._displaySymbols[variable] };
