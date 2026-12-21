@@ -13,6 +13,9 @@ import { createSolarPvVarsDb } from "../src/topics/powerplant_design/renewable_p
 import { validateStatementLatex } from "./latex_oracle.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { AIR_PROPERTIES_VARS_DB } from "../src/topics/hvac/air_properties/schema.js";
+import { generateProblem, projectSolutionPathForStatement } from "../src/core/problem_gen.js";
+import { withSeededRandom } from "./matrix_helpers.js";
+import { loadTopic } from "../src/topics/index.js";
 
 test("indexed topic collections compose into accessible tables without topic-specific markup", () => {
   const varsDb = createSolarPvVarsDb(2);
@@ -553,4 +556,66 @@ test("Air Properties statement identifies wet-bulb input as a ventilated-psychro
   assert.match(html, /Ventilated-Psychrometer Wet-Bulb Reading \(2–10 m\/s airflow\)/);
   assert.match(html, /Barometric Pressure|Total Atmospheric Pressure|Atmospheric Pressure/);
   assert.match(html, /Dry-Bulb Temperature|Dry Bulb Temp/);
+});
+
+
+test("seeded cross-domain statement corpus preserves valid semantic composition and deterministic rendering", async () => {
+  const topicIds = [
+    "shafting_rigidity_deflection",
+    "hvac_air_properties",
+    "powerplant_design_diesel_cycle"
+  ];
+  for (const topicId of topicIds) {
+    const topic = await loadTopic(topicId);
+    assert.ok(topic, `missing corpus topic ${topicId}`);
+    for (const seed of [1, 2, 3]) {
+      const build = () => {
+        const problem = withSeededRandom(seed, () => generateProblem(
+          topic,
+          () => 0,
+          {
+            mode: "SI",
+            statementSeed: seed,
+            generationProfile: { disableFading: true }
+          }
+        ));
+        const visibleGoals = problem.solution
+          .filter(step => step.isFaded !== true)
+          .map(step => step.targetVar);
+        const context = Object.freeze({
+          selectedPath: projectSolutionPathForStatement(problem.solution),
+          seed
+        });
+        const document = buildProblemStatementDocument(
+          problem.givens,
+          visibleGoals,
+          problem.system,
+          problem.varsDb,
+          topic,
+          context
+        );
+        return {
+          document,
+          html: renderProblemStatementDocument(document),
+          generatedHtml: problem.statement
+        };
+      };
+
+      const first = build();
+      const second = build();
+      assert.equal(first.document.statementIR.validation.valid, true,
+        `${topicId} seed ${seed}: semantic IR must validate`);
+      assert.ok(Object.isFrozen(first.document.statementIR));
+      assert.ok(Object.isFrozen(first.document.statementComposition));
+      assert.ok(first.document.length > 0,
+        `${topicId} seed ${seed}: statement composition must not be empty`);
+      assert.equal(first.html, second.html,
+        `${topicId} seed ${seed}: same seed must produce identical semantic rendering`);
+      assert.equal(first.generatedHtml, second.generatedHtml,
+        `${topicId} seed ${seed}: same generation/statement seed must reproduce HTML`);
+      assert.doesNotMatch(first.html, /<script(?:\\s|>)/i,
+        `${topicId} seed ${seed}: generated text must not inject executable markup`);
+      validateStatementLatex(first.html, `${topicId}:seed-${seed}`);
+    }
+  }
 });
