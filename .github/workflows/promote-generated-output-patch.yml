@@ -24,7 +24,7 @@ jobs:
         with:
           script: |
             const body = context.payload.issue.body || "";
-            const match = body.match(/<!-- generated-output-sync:v1 -->\s*```json\s*([\s\\S]*?)\s*```/);
+            const match = body.match(/<!-- generated-output-sync:v1 -->\s*```json\s*([\s\S]*?)\s*```/);
             if (!match) core.setFailed("Missing generated-output-sync:v1 JSON payload.");
             const request = JSON.parse(match[1]);
             if (!Number.isSafeInteger(request.runId) || request.runId <= 0) core.setFailed("Invalid source workflow run ID.");
