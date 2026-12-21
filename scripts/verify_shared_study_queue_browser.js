@@ -132,7 +132,10 @@ async function wrongDisplayedOption(page) {
 }
 
 async function completeStandaloneStudyQuestion(page, chooseWrong = false) {
-  const index = chooseWrong ? await wrongDisplayedOption(page) : 0;
+  const wrongIndex = await wrongDisplayedOption(page);
+  const optionCount = await page.locator("#mcq-stage .mcq-option-btn").count();
+  const correctIndex = (wrongIndex + optionCount - 1) % optionCount;
+  const index = chooseWrong ? wrongIndex : correctIndex;
   await page.locator("#mcq-stage .mcq-option-btn").nth(index).click();
   await page.locator("#mcq-stage .mcq-nav-row button").last().click();
   await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });
