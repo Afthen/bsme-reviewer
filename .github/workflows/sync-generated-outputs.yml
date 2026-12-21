@@ -130,6 +130,13 @@ jobs:
           node "$RUNNER_TEMP/run-generated-output-profile.mjs" "$PROFILE"
 
 
+      - name: Discard incidental TypeScript outputs outside requested write set
+        env:
+          EXPECTED_OUTPUT_PATHS_JSON: ${{ steps.request.outputs.output_paths_json }}
+          TRUSTED_VALIDATOR_PATH: ${{ runner.temp }}/validate-generated-output-request.cjs
+        run: |
+          node -e 'const validator = require(process.env.TRUSTED_VALIDATOR_PATH); const cleaned = validator.cleanUnrequestedTypeScriptOutputs({ root: process.cwd(), outputPaths: JSON.parse(process.env.EXPECTED_OUTPUT_PATHS_JSON) }); console.log("Discarded incidental TypeScript outputs:", cleaned.join(", ") || "none");'
+
       - id: validate_outputs
         name: Validate generated write set
         env:

@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
 
 const requireFromRepository = createRequire(path.join(process.cwd(), "package.json"));
 const ts = requireFromRepository("typescript");
@@ -252,4 +253,46 @@ test("generated-output promotions serialize on one shared branch-mutation queue"
   );
   assert.match(workflow, /^  group: generated-output-sync$/m);
   assert.match(workflow, /^  cancel-in-progress: false$/m);
+});
+
+
+test("incidental compiler siblings are removed without disturbing requested outputs", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "generated-output-cleanup-"));
+  const write = (relativePath, value) => {
+    const absolute = path.join(root, relativePath);
+    fs.mkdirSync(path.dirname(absolute), { recursive: true });
+    fs.writeFileSync(absolute, value);
+  };
+  const git = (...args) => execFileSync("git", args, { cwd: root, stdio: "ignore" });
+  try {
+    write("src/requested.ts", "export const requested: number = 1;\n");
+    write("src/requested.js", "export const requested = 0;\n");
+    write("src/incidental.ts", "export const incidental: number = 2;\n");
+    write("src/incidental.js", "export const incidental = 0;\n");
+    write("tests/types/contract.ts", "export interface Contract { value: number; }\n");
+    git("init");
+    git("config", "user.name", "Generated Output Test");
+    git("config", "user.email", "generated-output-test@example.invalid");
+    git("add", ".");
+    git("commit", "-m", "baseline");
+    write("src/requested.js", "export const requested = 1;\n");
+    write("src/incidental.js", "export const incidental = 2;\n");
+    write("tests/types/contract.js", "export {};\n");
+
+    const cleaned = validator.cleanUnrequestedTypeScriptOutputs({
+      root,
+      outputPaths: ["src/requested.js"]
+    });
+
+    assert.deepEqual(cleaned.sort(), ["src/incidental.js", "tests/types/contract.js"]);
+    assert.equal(fs.readFileSync(path.join(root, "src/requested.js"), "utf8"), "export const requested = 1;\n");
+    assert.equal(fs.readFileSync(path.join(root, "src/incidental.js"), "utf8"), "export const incidental = 0;\n");
+    assert.equal(fs.existsSync(path.join(root, "tests/types/contract.js")), false);
+    assert.deepEqual(
+      validator.parseGitStatusPaths(execFileSync("git", ["status", "--porcelain", "-z"], { cwd: root, encoding: "utf8" })),
+      ["src/requested.js"]
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
