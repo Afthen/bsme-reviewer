@@ -66,8 +66,8 @@ function formatProductFactor(node: MathAst | null | undefined, substituteMap: Su
   if (inner?.type === "num" && unwrapGroup(previousNode)?.type === "num") {
     return tex;
   }
-  if (inner?.type === "binary" && inner.op === "^" &&
-      ["id", "num"].includes(unwrapGroup(inner.left)?.type)) {
+  const baseType = inner?.type === "binary" && inner.op === "^" ? unwrapGroup(inner.left)?.type : undefined;
+  if (inner?.type === "binary" && inner.op === "^" && (baseType === "id" || baseType === "num")) {
     const base = stripOuterParens(astToLatex(inner.left, substituteMap, varsDb));
     const exponent = stripOuterParens(astToLatex(inner.right, substituteMap, varsDb));
     return `(${base})^{${exponent}}`;
