@@ -524,8 +524,8 @@ export function buildProblemStatementDocument(
   topicConfig: ProblemStatementTopicConfig = {},
   statementContext: ProblemStatementContext = {}
 ): ProblemStatementDocument {
-  system._displayNames = system._displayNames || {};
-  system._displaySymbols = system._displaySymbols || {};
+  const displayNames = system._displayNames ?? (system._displayNames = {});
+  const displaySymbols = system._displaySymbols ?? (system._displaySymbols = {});
   const seed = statementContext.seed ?? nextStatementSeed(topicConfig);
   const displayChooser = createStatementChooser(String(seed) + ":display");
   const compositionChooser = typeof statementContext.chooseComposition === "function"
@@ -543,15 +543,15 @@ export function buildProblemStatementDocument(
   function getPolymorphicMeta(variable: string): StatementDisplay {
     const constantsDb = CONSTANTS_DB as unknown as MetadataDatabase;
     const meta = varsDb[variable] || constantsDb[variable] || {};
-    if (!system._displayNames[variable]) {
+    if (!displayNames[variable]) {
       const nameAliases = Array.isArray(meta.nameAliases) ? meta.nameAliases as string[] : [];
       const names: readonly string[] = nameAliases.length ? nameAliases as string[] : [typeof meta.name === "string" ? meta.name : variable];
-      system._displayNames[variable] = names[chooseIndex(names.length)];
+      displayNames[variable] = names[chooseIndex(names.length)] ?? variable;
     }
-    if (!system._displaySymbols[variable]) {
+    if (!displaySymbols[variable]) {
       const symbolAliases = Array.isArray(meta.symbolAliases) ? meta.symbolAliases as string[] : [];
       const symbols: readonly string[] = symbolAliases.length ? symbolAliases as string[] : [meta.symbol || variable];
-      system._displaySymbols[variable] = symbols[chooseIndex(symbols.length)];
+      displaySymbols[variable] = symbols[chooseIndex(symbols.length)] ?? variable;
     }
     const name = system._displayNames[variable];
     const symbol = system._displaySymbols[variable];
@@ -571,7 +571,7 @@ export function buildProblemStatementDocument(
     constantsDb: CONSTANTS_DB as unknown as MetadataDatabase,
     topicConfig,
     displayMeta,
-    selectedPath: statementContext.selectedPath
+    ...(statementContext.selectedPath !== undefined ? { selectedPath: statementContext.selectedPath } : {})
   });
   const composition = composeStatementIR(ir, compositionChooser);
 
