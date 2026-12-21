@@ -106,12 +106,12 @@ const DEFAULT_COUNT = 3;
  * TeX override may be supplied when the customary-unit expression differs.
  */
 export function systemUnitVariants(
-  formula,
-  siUnits,
-  usUnits,
-  usFormula = formula,
-  usCanonicalTex = null
-) {
+  formula: string,
+  siUnits: UnitMap,
+  usUnits: UnitMap,
+  usFormula: string = formula,
+  usCanonicalTex: string | null = null
+): { requiredUnits: UnitMap; variants: { SI: RelationVariantSpec; US: RelationVariantSpec } } {
   const usVariant = {
     formula: usFormula,
     requiredUnits: usUnits,
