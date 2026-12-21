@@ -138,7 +138,20 @@
         "src/core/unit_catalog.js",
         "src/core/problem_gen.js",
         "src/topics/index.js",
-        "src/mcq/index.js"
+        "src/mcq/index.js",
+        "src/core/equation_path.js",
+        "src/core/learner_knowledge.js",
+        "src/core/problem_session.js",
+        "src/core/solution_derivation.js",
+        "src/core/study_activity_recipe.js",
+        "src/core/study_commands.js",
+        "src/core/study_types.js",
+        "src/core/study_session.js",
+        "src/mastery/aggregation.js",
+        "src/mastery/engine.js",
+        "src/mastery/index.js",
+        "src/mastery/storage.js",
+        "src/mastery/unit_conversion.js"
       ],
       "writePaths": [
         "src",
@@ -250,13 +263,54 @@
         "src/core/problem_session.js",
         "src/core/equation_path.js",
         "src/core/learner_knowledge.js",
-        "src/core/solution_derivation.js"
+        "src/core/solution_derivation.js",
+        "src/core/study_commands.js",
+        "src/core/study_types.js",
+        "src/core/study_activity_recipe.js",
+        "src/core/study_session.js",
+        "src/core/study_session.js"
       ],
       "writePaths": [
         "src",
         "tests",
         "tsconfig.physical-domain.json",
         "types"
+      ]
+    },
+    "derivation-focused": {
+      "description": "Build only the aligned-derivation runtime from its strict TypeScript entrypoint, then run repository-wide strict type and generated-output parity verification.",
+      "requiresChromium": false,
+      "evidencePaths": [],
+      "commands": [
+        {
+          "id": "build-derivation-runtime",
+          "argv": [
+            "npx",
+            "tsc",
+            "-p",
+            "tsconfig.derivation.json",
+            "--pretty",
+            "false"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
+          ],
+          "timeoutSeconds": 300
+        }
+      ],
+      "outputPaths": [
+        "src/core/derivation.js"
+      ],
+      "writePaths": [
+        "src",
+        "tests",
+        "tsconfig.derivation.json"
       ]
     }
   }
