@@ -17,6 +17,12 @@ const viewports = [
   { id: "desktop", viewport: { width: 1365, height: 900 }, mobile: false },
   { id: "mobile", viewport: { width: 390, height: 844 }, mobile: true }
 ];
+const storageSeed = {
+  "bsme.selectedTopicIds": JSON.stringify(["shafting_rigidity_deflection"]),
+  "bsme.selectedMcqIds": JSON.stringify(["mcq_pipe_cns_01_psychrometrics"]),
+  "bsme.themeMode": "light",
+  "bsme.studyActivityTypes.v1": JSON.stringify([])
+};
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const reports = [];
 
@@ -114,6 +120,7 @@ for (const viewport of viewports) {
         name: `axe-${viewport.id}-${scenario.id}`,
         viewport: viewport.viewport,
         mobile: viewport.mobile,
+        storageSeed,
         artifactsDirectory: "accessibility-artifacts/browser-failures"
       },
       async ({ page }) => {
