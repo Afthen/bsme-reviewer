@@ -5,7 +5,6 @@
 
 import { openUnitCard } from "./unit_card_view.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
-import type { ConstantMetadata } from "../core/constants_registry.js";
 
 export interface UnitClickSystem {
   _displayNames?: Record<string, string>;
@@ -20,7 +19,8 @@ export interface UnitClickProblem {
   system?: UnitClickSystem;
   varsDb?: Record<string, UnitClickVariable>;
 }
-const constantRegistry = CONSTANTS_DB as Readonly<Record<string, ConstantMetadata>>;
+const isConstantKey = (key:string):key is keyof typeof CONSTANTS_DB =>
+  Object.prototype.hasOwnProperty.call(CONSTANTS_DB,key);
 
 export function attachUnitClicks(problem: UnitClickProblem | null | undefined): void {
   const S = problem?.system || {};
@@ -30,7 +30,8 @@ export function attachUnitClicks(problem: UnitClickProblem | null | undefined): 
     if (!varKey) return;
     el.addEventListener("click", (e:MouseEvent) => {
       e.stopPropagation();
-      const meta: UnitClickVariable = varsDb[varKey] || constantRegistry[varKey] || {};
+      const registered = isConstantKey(varKey) ? CONSTANTS_DB[varKey] : undefined;
+      const meta: UnitClickVariable = varsDb[varKey] || registered || {};
       openUnitCard({
         varKey,
         title: S._displayNames?.[varKey] || meta.name || varKey,

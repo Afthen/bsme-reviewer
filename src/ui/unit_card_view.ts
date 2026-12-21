@@ -13,8 +13,10 @@ import type { UnitDialController } from "./unit_dial_view.js";
 
 export interface UnitCardOptions { varKey?:string; title?:string; unit?:string; dimension?:string|null }
 type UnitCardSide = "from" | "to";
-interface MathRendererWindow extends Window {
-  renderMathInElement?: (root:HTMLElement,options:{delimiters:Array<{left:string;right:string;display:boolean}>})=>void;
+declare global {
+  interface Window {
+    renderMathInElement?: (root:HTMLElement,options:{delimiters:Array<{left:string;right:string;display:boolean}>})=>void;
+  }
 }
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
@@ -82,7 +84,7 @@ export function openUnitCard({ varKey = "", title = "", unit = "", dimension = n
 
   let dial: UnitDialController | null = null;
   let closed = false;
-  const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const previousFocus = typeof HTMLElement !== "undefined" && document.activeElement instanceof HTMLElement ? document.activeElement : null;
   function close(): void {
     if (closed) return;
     closed = true; dial?.close();
@@ -113,8 +115,7 @@ export function openUnitCard({ varKey = "", title = "", unit = "", dimension = n
     train.appendChild(math);
     if (!result.canonical) train.appendChild(el("div", "uc-warn", "This conversion uses a non-standard factor."));
     if (typeof window !== "undefined") {
-      const mathWindow = window as MathRendererWindow;
-      mathWindow.renderMathInElement?.(train, {
+      window.renderMathInElement?.(train, {
       delimiters: [{ left: "$", right: "$", display: true }, { left: "$", right: "$", display: false }]
       });
     }
