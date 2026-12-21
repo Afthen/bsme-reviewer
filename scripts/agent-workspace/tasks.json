@@ -34,7 +34,8 @@
         "src/core/dimensions.js",
         "src/core/physical_constraints.js",
         "src/core/constants_registry.js",
-        "src/cas/units/ast.js"
+        "src/cas/units/ast.js",
+        "src/cas/units/definitions.js"
       ],
       "writePaths": []
     },
@@ -60,7 +61,8 @@
         "src/core/dimensions.js",
         "src/core/physical_constraints.js",
         "src/core/constants_registry.js",
-        "src/cas/units/ast.js"
+        "src/cas/units/ast.js",
+        "src/cas/units/definitions.js"
       ],
       "writePaths": []
     },
@@ -115,7 +117,8 @@
         "src/core/dimensions.js",
         "src/core/physical_constraints.js",
         "src/core/constants_registry.js",
-        "src/cas/units/ast.js"
+        "src/cas/units/ast.js",
+        "src/cas/units/definitions.js"
       ],
       "writePaths": [
         "src",
@@ -191,7 +194,8 @@
         "src/core/dimensions.js",
         "src/core/physical_constraints.js",
         "src/core/constants_registry.js",
-        "src/cas/units/ast.js"
+        "src/cas/units/ast.js",
+        "src/cas/units/definitions.js"
       ],
       "writePaths": [
         "src",
