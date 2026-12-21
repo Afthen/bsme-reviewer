@@ -335,8 +335,8 @@ export function countVariableOccurrences(
   return count;
 }
 
-export function unwrapGroup(node: MathAst | null | undefined): MathAst | null {
-  let current = node ?? null;
+export function unwrapGroup(node: MathAst | null | undefined): MathAst | null | undefined {
+  let current = node;
   while (current?.type === "group") {
     current = current.expr;
   }
