@@ -139,6 +139,7 @@ export const CONSTANTS_DB = Object.freeze({
     aliases: ["Gravity", "Acceleration Due to Gravity", "g"]
   }
 });
+const CONSTANTS_BY_KEY = CONSTANTS_DB;
 
 export function getConstantValue(constKey, sys = "SI") {
   const meta = CONSTANTS_BY_KEY[constKey];
