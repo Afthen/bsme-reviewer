@@ -233,6 +233,35 @@ function collectPatch(workspace, outputDir, requestedPaths, outputPaths = []) {
   return { patchFile: "workspace.patch", changedPaths };
 }
 
+function existingWriteSetFiles(workspace, writeSet) {
+  if (!Array.isArray(writeSet)) throw new Error("writeSet must be an array.");
+  const root = path.resolve(workspace);
+  return [...new Set(writeSet)].filter(filePath => {
+    validateFilePath(filePath, { allowGenerated: true });
+    const target = path.resolve(root, ...filePath.split("/"));
+    const relative = path.relative(root, target);
+    if (!relative || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) {
+      throw new Error("Requested write-set path escaped the checked-out workspace.");
+    }
+    const stat = lstatIfPresent(target);
+    if (!stat) return false;
+    if (stat.isSymbolicLink()) throw new Error("Requested write-set path is a symbolic link: " + filePath);
+    if (stat.isDirectory()) return false;
+    if (!stat.isFile()) throw new Error("Requested write-set path is not a regular file: " + filePath);
+    return true;
+  });
+}
+
+function validatePatchBudget(changedPaths, fileBudget) {
+  if (!Array.isArray(changedPaths) || !Number.isInteger(fileBudget) || fileBudget < 1 || fileBudget > 20) {
+    throw new Error("Patch budget requires a changed-path array and a fileBudget from 1 to 20.");
+  }
+  if (changedPaths.length > fileBudget) {
+    throw new Error("Returned patch exceeds the declared file budget.");
+  }
+  return true;
+}
+
 function validateResult(result) {
   if (result && result.execution) validateEventMetadata(result.execution, { requireRunIdField: true });
   if (!result || result.schemaVersion !== 1 ||
@@ -297,13 +326,6 @@ async function execute({ requestPath, workspace, outputDir, controllerSha }) {
         !Number.isInteger(execution.outputBudgetBytes) || !Number.isInteger(execution.fileBudget)) {
       throw new Error("Validated request is missing bounded execution identity and iteration metadata.");
     }
-    const reservedFileCount = new Set([
-      ...(Array.isArray(request.files) ? request.files.map(file => file.path) : []),
-      ...task.outputPaths
-    ]).size;
-    if (reservedFileCount > execution.fileBudget) {
-      throw new Error("Requested changes and registered outputs exceed the declared file budget.");
-    }
     const deadline = Date.now() + execution.timeBudgetSeconds * 1000;
     let totalLogBytes = 0;
     checkedOutCommitSha = execFileSync("git", ["rev-parse", "HEAD"], {
@@ -318,7 +340,8 @@ async function execute({ requestPath, workspace, outputDir, controllerSha }) {
         JSON.stringify(prepared.changedPaths) !== JSON.stringify(expectedPaths)) {
       throw new Error("Prepared file inventory does not match the validated request.");
     }
-    const requestedPaths = prepared.changedPaths;
+    const requestedOutputPaths = existingWriteSetFiles(workspace, request.writeSet || []);
+    const requestedPaths = [...new Set([...prepared.changedPaths, ...requestedOutputPaths])];
     for (let index = 0; index < task.commands.length; index += 1) {
       const command = task.commands[index];
       const logFile = "command-" + String(index + 1).padStart(2, "0") + ".log";
@@ -358,6 +381,7 @@ async function execute({ requestPath, workspace, outputDir, controllerSha }) {
     }
     const collected = collectPatch(workspace, outputDir, requestedPaths, task.outputPaths);
     changedPaths = collected.changedPaths;
+    validatePatchBudget(changedPaths, execution.fileBudget);
     const patchFile = collected.patchFile;
     artifacts.push(patchFile);
     artifacts.push(...copyEvidence(workspace, outputDir, task.evidencePaths));
@@ -419,7 +443,7 @@ async function execute({ requestPath, workspace, outputDir, controllerSha }) {
 
 module.exports = {
   validateCommitSha, validateExecutionProfile, loadTask, taskEnvironment,
-  runCommand, copyEvidence, collectPatch, validateResult, execute
+  runCommand, copyEvidence, collectPatch, existingWriteSetFiles, validatePatchBudget, validateResult, execute
 };
 
 if (require.main === module) {
