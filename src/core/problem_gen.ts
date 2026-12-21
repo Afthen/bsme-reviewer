@@ -29,7 +29,6 @@ import type { MasteryLookup, SolutionStep } from "./graph_solver.js";
 import type { VariableDatabase as AlgebraVariableDatabase } from "../cas/algebra.js";
 import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
 import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic, PhysicalRelation } from "./physical_constraints.js";
-import type { SolutionStep } from "./graph_solver.js";
 
 
 type DynamicRecord = Record<string, unknown>;
