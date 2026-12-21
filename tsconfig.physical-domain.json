@@ -40,6 +40,7 @@
     "src/core/statement_ir.ts",
     "src/core/statement_types.ts",
     "src/core/problem_statement.ts",
-    "tests/types/statement-rendering.contract.ts"
+    "tests/types/statement-rendering.contract.ts",
+    "src/core/problem_gen.ts"
   ]
 }
