@@ -160,7 +160,9 @@
         "src/mastery/storage.js",
         "src/mastery/unit_conversion.js",
         "src/ui/mcq_setup_view.js",
-        "src/ui/mcq_timer.js"
+        "src/ui/mcq_timer.js",
+        "src/core/unit_conversion_activity.js",
+        "src/ui/unit_conversion_view.js"
       ],
       "writePaths": [
         "src",
@@ -285,7 +287,9 @@
         "src/ui/study_launcher_view.js",
         "src/ui/study_topic_tags.js",
         "src/ui/mcq_setup_view.js",
-        "src/ui/mcq_timer.js"
+        "src/ui/mcq_timer.js",
+        "src/core/unit_conversion_activity.js",
+        "src/ui/unit_conversion_view.js"
       ],
       "writePaths": [
         "src",
