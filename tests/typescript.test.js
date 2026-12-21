@@ -213,7 +213,7 @@ test("generated unit scales JavaScript matches its strict TypeScript source", ()
 });
 
 test("typed unit scale presentation preserves canonical factors and component conversion contracts", () => {
-  assert.equal(fmtScale(0.000000123), "1.23e-7");
+  assert.equal(fmtScale(0.000000123), "1.23 \\times 10^{-7}");
   assert.equal(isCanonicalScaleFactor(1000), true);
   assert.equal(isCanonicalScaleFactor(Number.NaN), false);
   const same = formatPairConversion("m", "m");
