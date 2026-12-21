@@ -554,7 +554,7 @@ for (const relativePath of [
 }
 
 
-for (const moduleName of ["statement_ir", "problem_statement"]) {
+for (const moduleName of ["statement_ir", "problem_statement", "derivation"]) {
   test(`generated ${moduleName} JavaScript matches its strict TypeScript source`, () => {
     const sourcePath = path.join(root, `src/core/${moduleName}.ts`);
     const outputPath = path.join(root, `src/core/${moduleName}.js`);
@@ -582,6 +582,13 @@ test("generated graph problem-generator JavaScript matches its strict TypeScript
 
 test("strict problem-generator source contains no explicit any or TypeScript escape hatch", () => {
   const source = readFileSync(path.join(root, "src/core/problem_gen.ts"), "utf8");
+  assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
+  assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+});
+
+
+test("strict derivation source contains no explicit any or TypeScript escape hatch", () => {
+  const source = readFileSync(path.join(root, "src/core/derivation.ts"), "utf8");
   assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
   assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
 });
