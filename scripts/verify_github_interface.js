@@ -188,7 +188,7 @@ async function assertPlatformStyles(page, viewport, label, errors) {
   if (result.themeTogglePresent) {
     throw new Error(`${label}: the owner-requested global theme-toggle control is still present.`);
   }
-  if (result.navIconMetrics.length !== 3 || result.navIconMetrics.some(metric =>
+  if (result.navIconMetrics.length !== 4 || result.navIconMetrics.some(metric =>
       !metric.hasIcon || metric.display !== "flex" ||
       metric.alignItems !== "center" || metric.justifyContent !== "center" ||
       metric.width !== "16px" || metric.height !== "16px" ||
@@ -641,6 +641,94 @@ async function verifyPrincipleApplicationInstance(viewport) {
   }
 }
 
+
+async function verifyCurriculumExplorer(viewport) {
+  const { context, page, errors } = await createPage(viewport, "light");
+  try {
+    await page.locator('[data-sidebar-nav="curriculum"]').click();
+    await page.locator("#curriculum-course-groups").waitFor({ state: "visible", timeout: 15000 });
+    const summary = await page.evaluate(() => ({
+      units: document.querySelector('[data-metric="units"] .curriculum-metric-value')?.textContent,
+      courses: document.querySelector('[data-metric="courses"] .curriculum-metric-value')?.textContent,
+      foundations: document.querySelector('[data-metric="foundations"] .curriculum-metric-value')?.textContent,
+      prcWeights: [...document.querySelectorAll("#curriculum-prc-groups .curriculum-prc-weight")].map(node => node.textContent.trim()),
+      drawerOpen: document.getElementById("sidebar-drawer")?.classList.contains("open"),
+      horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+    }));
+    if (summary.units !== "172" || summary.courses !== "67" || summary.foundations !== "18") {
+      throw new Error("Curriculum summary does not match the CHED catalog: " + JSON.stringify(summary));
+    }
+    if (summary.prcWeights.join("|") !== "35%|30%|35%") {
+      throw new Error("PRC examination weights are not rendered correctly: " + JSON.stringify(summary.prcWeights));
+    }
+    if (viewport.isMobile && summary.drawerOpen) {
+      throw new Error("Curriculum navigation did not close the mobile sidebar.");
+    }
+    if (summary.horizontalOverflow) {
+      throw new Error("Curriculum explorer overflows the viewport horizontally.");
+    }
+
+    const search = page.locator("#curriculum-search");
+    await search.fill("thermodynamics");
+    const searchIds = await page.locator("#curriculum-course-groups [data-course-id]:not([hidden])")
+      .evaluateAll(nodes => nodes.map(node => node.dataset.courseId));
+    if (!searchIds.includes("thermodynamics-1") || !searchIds.includes("thermodynamics-2") || searchIds.includes("calculus-1")) {
+      throw new Error("Curriculum search returned an incorrect course set: " + JSON.stringify(searchIds));
+    }
+
+    await search.fill("");
+    const filter = page.locator("#curriculum-filter");
+    await filter.selectOption("mesl");
+    const meslRows = await page.locator("#curriculum-course-groups [data-course-id]:not([hidden])")
+      .evaluateAll(nodes => nodes.map(node => Boolean(node.querySelector(".curriculum-tag-mesl"))));
+    if (!meslRows.length || meslRows.some(value => !value)) {
+      throw new Error("MESL filter returned a non-MESL course.");
+    }
+
+    await filter.selectOption("mele-direct");
+    const directRows = await page.locator("#curriculum-course-groups [data-course-id]:not([hidden])")
+      .evaluateAll(nodes => nodes.map(node => node.dataset.prcStatus));
+    if (!directRows.length || directRows.some(value => value !== "direct")) {
+      throw new Error("Direct MELE filter returned an incorrectly classified course.");
+    }
+
+    await filter.selectOption("content-available");
+    const availableRows = await page.locator("#curriculum-course-groups [data-course-id]:not([hidden])")
+      .evaluateAll(nodes => nodes.map(node => Boolean(node.querySelector(".curriculum-tag-available"))));
+    if (!availableRows.length || availableRows.some(value => !value)) {
+      throw new Error("Content-available filter returned a course without mapped content.");
+    }
+
+    await filter.selectOption("content-planned");
+    const plannedRows = await page.locator("#curriculum-course-groups [data-course-id]:not([hidden])")
+      .evaluateAll(nodes => nodes.map(node => Boolean(node.querySelector(".curriculum-tag-planned"))));
+    if (!plannedRows.length || plannedRows.some(value => !value)) {
+      throw new Error("Content-planned filter returned a course with mapped content.");
+    }
+
+    await filter.selectOption("all");
+    await page.screenshot({
+      path: "github-interface-artifacts/curriculum-explorer-" + viewport.name + ".png",
+      fullPage: true
+    });
+    await page.locator(".curriculum-open-topics").click();
+    await page.locator("#study-activity-selector").waitFor({ state: "visible", timeout: 10000 });
+    if (errors.length) throw new Error("Curriculum explorer browser errors: " + errors.join("; "));
+    console.log(JSON.stringify({
+      check: "curriculum-explorer",
+      viewport: viewport.name,
+      ...summary,
+      searchResults: searchIds.length,
+      meslCourses: meslRows.length,
+      directPrcCourses: directRows.length,
+      availableCourses: availableRows.length,
+      plannedCourses: plannedRows.length
+    }));
+  } finally {
+    await context.close();
+  }
+}
+
 try {
   await waitForServer();
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
@@ -656,7 +744,7 @@ try {
     await verifyPrincipleApplicationInstance(viewport);
     await verifyControlEngineeringDiagramPresentation(viewport);
   }
-  console.log("GitHub Primer and Principle/Application/Instance desktop/mobile browser checks passed.");
+  console.log("GitHub Primer, Curriculum Explorer, and Principle/Application/Instance desktop/mobile browser checks passed.");
 } finally {
   await browser?.close();
   server.kill("SIGTERM");

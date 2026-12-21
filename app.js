@@ -36,6 +36,7 @@ import {
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
 import { renderStudyLauncherView } from "./src/ui/study_launcher_view.js";
+import { renderCurriculumExplorerView } from "./src/ui/curriculum_explorer_view.js";
 import { configureStudyCommandDispatcher } from "./src/core/study_commands.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
 import { buildStudyActivityRecipe } from "./src/core/study_activity_recipe.js";
@@ -67,6 +68,7 @@ function markAppPerformance(name) {
   }
 }
 
+let curriculumCatalogPromise = null;
 let equationManifest = TOPIC_EQUATION_MANIFEST;
 let equationManifestPromise = null;
 let masteryModelHasFullInventory = equationManifest.length > 0;
@@ -98,6 +100,7 @@ async function ensureEquationManifest() {
 }
 
 function openCurriculumSelector() {
+  setSidebarNavSelection("topics");
   openSidebar();
   ensureEquationManifest().catch(error => {
     console.error("Could not load equation mastery inventory:", error);
@@ -239,6 +242,92 @@ function setActivePanel(id) {
   document.getElementById(id)?.classList.add("active");
 }
 
+function setSidebarNavSelection(name) {
+  document.querySelectorAll("[data-sidebar-nav]").forEach(link => {
+    const selected = link.dataset.sidebarNav === name;
+    link.classList.toggle("is-selected", selected);
+    if (selected) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+async function openCurriculumExplorer() {
+  const root = document.getElementById("view-curriculum");
+  if (!root) return;
+  setSidebarNavSelection("curriculum");
+  setActivePanel("view-curriculum");
+  root.replaceChildren();
+  const loading = document.createElement("p");
+  loading.className = "curriculum-loading";
+  loading.textContent = "Loading curriculum...";
+  root.append(loading);
+
+  try {
+    if (!curriculumCatalogPromise) {
+      curriculumCatalogPromise = fetch("./src/curriculum/catalog.json")
+        .then(response => {
+          if (!response.ok) throw new Error("Curriculum catalog request failed (" + response.status + ").");
+          return response.json();
+        })
+        .catch(error => {
+          curriculumCatalogPromise = null;
+          throw error;
+        });
+    }
+    const catalog = await curriculumCatalogPromise;
+    renderCurriculumExplorerView(root, catalog, {
+      onOpenTopics: () => {
+        setSidebarNavSelection("topics");
+        openCurriculumSelector();
+      }
+    });
+  } catch (error) {
+    root.replaceChildren();
+    const panel = document.createElement("div");
+    panel.className = "article-container";
+    const title = document.createElement("h1");
+    title.textContent = "Curriculum unavailable";
+    const message = document.createElement("p");
+    message.textContent = "The curriculum catalog could not be loaded. Check your connection and retry.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn btn-primary";
+    retry.textContent = "Retry";
+    retry.addEventListener("click", () => {
+      curriculumCatalogPromise = null;
+      void openCurriculumExplorer();
+    });
+    panel.append(title, message, retry);
+    root.append(panel);
+    console.error("Could not load BSME curriculum catalog:", error);
+  }
+}
+
+function initWorkspaceNavigation() {
+  const studyLink = document.querySelector('[data-sidebar-nav="study"]');
+  studyLink?.addEventListener("click", event => {
+    event.preventDefault();
+    setSidebarNavSelection("study");
+    applyAppMode();
+  });
+
+  const curriculumLink = document.querySelector('[data-sidebar-nav="curriculum"]');
+  curriculumLink?.addEventListener("click", event => {
+    event.preventDefault();
+    if (window.matchMedia && !window.matchMedia("(min-width: 769px)").matches) {
+      document.getElementById("btn-close-sidebar")?.click();
+    }
+    void openCurriculumExplorer();
+  });
+
+  document.querySelector('[data-sidebar-nav="topics"]')?.addEventListener("click", () => {
+    setSidebarNavSelection("topics");
+  });
+  document.querySelector('[data-sidebar-nav="data"]')?.addEventListener("click", () => {
+    setSidebarNavSelection("data");
+  });
+}
+
 function updateStudyActivitySelector() {
   const root = document.getElementById("study-activity-selector");
   if (!root) return;
@@ -295,11 +384,12 @@ function renderStudyHome() {
     onLaunchModeChange: mode => studyCommands.dispatch("launch-mode", { mode }),
     onSessionSettingsChange: patch => studyCommands.dispatch("settings", patch),
     onStart: config => studyCommands.dispatch("start", config),
-    onOpenCurriculum: openSidebar
+    onOpenCurriculum: openCurriculumSelector
   });
   const bar = document.getElementById("study-session-bar");
   if (bar) { bar.hidden = true; bar.replaceChildren(); }
   studyActivePanel = "view-study";
+  setSidebarNavSelection("study");
   setActivePanel("view-study");
 }
 
@@ -1081,7 +1171,8 @@ function applyAppMode() {
   document.getElementById("study-activity-selector")?.removeAttribute("hidden");
   document.getElementById("sidebar-scope-toggle-bar")?.remove();
   const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
-  if (sidebarTitle) sidebarTitle.textContent = "Curriculum & Mastery";
+  if (sidebarTitle) sidebarTitle.textContent = "Topics & Mastery";
+  setSidebarNavSelection("study");
   if (studyState?.status === "active" && studyCurrentActivity && studyActivePanel) {
     setActivePanel(studyActivePanel);
     renderStudySessionBar();
@@ -1103,6 +1194,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   loadMcqMasteryProjection();
   markAppPerformance("custom-mcq-manifests-ready");
   initSidebarView();
+  initWorkspaceNavigation();
   document.addEventListener("bsme:sidebar-opened", () => {
     ensureEquationManifest().catch(error => {
       console.error("Could not load equation mastery inventory:", error);
