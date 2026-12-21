@@ -619,3 +619,97 @@ test("seeded cross-domain statement corpus preserves valid semantic composition 
     }
   }
 });
+
+
+test("empty givens and goals produce a valid context-only statement without invented requirements", () => {
+  const document = buildProblemStatementDocument(
+    [], [], {}, {}, { noun: "test apparatus" }, { seed: "empty-statement-contract" }
+  );
+  assert.equal(document.statementIR.validation.valid, true);
+  assert.equal(document.statementIR.validation.supported, true);
+  assert.deepEqual(document.statementIR.goalFactIds, []);
+  assert.deepEqual(document.statementIR.scalarGivenFactIds, []);
+  assert.equal(document.statementComposition.candidates.length, 1);
+  const html = renderProblemStatementDocument(document);
+  assert.match(html, /test apparatus/);
+  assert.doesNotMatch(html, /Determine|following supplied quantities|specifications/);
+});
+
+test("unknown variables fail closed on metadata while preserving explicit values and hiding goal answers", () => {
+  const document = buildProblemStatementDocument(
+    ["unmapped_input"],
+    ["unmapped_goal"],
+    { unmapped_input: 12, unmapped_goal: 9876 },
+    {},
+    { noun: "unmapped test system" },
+    { seed: "unknown-variable-contract" }
+  );
+  assert.equal(document.statementIR.validation.valid, true);
+  assert.equal(document.statementIR.validation.metadataSupported, false);
+  assert.ok(document.statementIR.validation.reasons.includes("missing-variable-metadata:unmapped_input"));
+  assert.ok(document.statementIR.validation.reasons.includes("missing-variable-metadata:unmapped_goal"));
+  const given = document.statementIR.facts.find(fact => fact.kind === "given");
+  const goal = document.statementIR.facts.find(fact => fact.kind === "goal");
+  assert.equal(given.payload.value, 12);
+  assert.equal(Object.hasOwn(goal.payload, "value"), false);
+  const html = renderProblemStatementDocument(document);
+  assert.match(html, /unmapped_input/);
+  assert.match(html, /unmapped_goal/);
+  assert.match(html, /12/);
+  assert.doesNotMatch(html, /9876/);
+});
+
+test("malformed selected-path metadata is omitted rather than inferred from topic relations", () => {
+  const varsDb = {
+    x: { name: "Length", symbol: "L", unit: "m", dimension: "Length" },
+    y: { name: "Area", symbol: "A", unit: "m^2", dimension: "Area" }
+  };
+  const document = buildProblemStatementDocument(
+    ["x"], ["y"],
+    { x: 2, y: 4, _u: { x: "m", y: "m^2" } },
+    varsDb,
+    {
+      noun: "test assembly",
+      relations: [{ id: "must_not_be_narrated", target: "y", nodes: ["x", "y"] }]
+    },
+    {
+      seed: "invalid-selected-path-contract",
+      selectedPath: [{
+        stepIndex: 0,
+        relationId: "unsupported_relation",
+        target: "y",
+        nodes: ["x", "not_in_schema"],
+        visible: true
+      }]
+    }
+  );
+  assert.equal(document.statementIR.validation.selectedPathSupported, false);
+  assert.ok(document.statementIR.validation.reasons.includes("invalid-selected-path-step:0"));
+  assert.deepEqual(document.statementIR.selectedRelationFactIds, []);
+  const html = renderProblemStatementDocument(document);
+  assert.doesNotMatch(html, /unsupported_relation|must_not_be_narrated|not_in_schema/);
+  assert.match(html, /Length/);
+  assert.match(html, /Area/);
+});
+
+test("mixed-unit givens preserve each variable's own unit identity through semantic rendering", () => {
+  const varsDb = {
+    length: { name: "Length", symbol: "L", unit: "m", dimension: "Length" },
+    pressure: { name: "Pressure", symbol: "P", unit: "kPa", dimension: "Pressure" }
+  };
+  const document = buildProblemStatementDocument(
+    ["length", "pressure"], [],
+    { length: 2.5, pressure: 101.3, _u: { length: "m", pressure: "kPa" } },
+    varsDb,
+    { noun: "combined test system" },
+    { seed: "mixed-unit-statement-contract" }
+  );
+  assert.equal(document.statementIR.validation.valid, true);
+  const html = renderProblemStatementDocument(document);
+  assert.match(html, /Length/);
+  assert.match(html, /Pressure/);
+  assert.match(html, /m/);
+  assert.match(html, /kPa/);
+  assert.match(html, /2\.5/);
+  assert.match(html, /101\.3/);
+});
