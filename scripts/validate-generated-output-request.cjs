@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const { execFileSync } = require("node:child_process");
 
 const REQUEST_MARKER = "<!-- generated-output-sync:v1 -->";
 const TARGET_BRANCH_PATTERN = /^(?:feat|fix|migration|test)\/[a-z0-9-]+$/;
@@ -187,6 +188,53 @@ function parseGitStatusPaths(status) {
   });
 }
 
+function cleanUnrequestedTypeScriptOutputs(options = {}) {
+  const root = path.resolve(options.root || process.cwd());
+  if (!Array.isArray(options.outputPaths)) fail("Expected generated output paths must be an array.");
+  const expected = new Set(options.outputPaths.map((value, index) =>
+    normalizeRepoPath(value, "outputPaths[" + index + "]")
+  ));
+  const status = execFileSync("git", ["status", "--porcelain", "-z"], {
+    cwd: root,
+    encoding: "utf8"
+  });
+  const changed = parseGitStatusPaths(status);
+  const cleaned = [];
+
+  for (const outputPath of changed) {
+    if (expected.has(outputPath) || !outputPath.endsWith(".js")) continue;
+    const sourcePath = outputPath.slice(0, -3) + ".ts";
+    const outputAbsolute = path.resolve(root, outputPath);
+    const sourceAbsolute = path.resolve(root, sourcePath);
+    if (
+      !outputAbsolute.startsWith(root + path.sep) ||
+      !sourceAbsolute.startsWith(root + path.sep) ||
+      !fs.existsSync(sourceAbsolute) ||
+      !fs.statSync(sourceAbsolute).isFile()
+    ) continue;
+
+    let tracked = true;
+    try {
+      execFileSync("git", ["ls-files", "--error-unmatch", "--", outputPath], {
+        cwd: root,
+        stdio: "ignore"
+      });
+    } catch (error) {
+      if (error.status === 1) tracked = false;
+      else throw error;
+    }
+
+    if (tracked) {
+      execFileSync("git", ["restore", "--", outputPath], { cwd: root });
+    } else {
+      fs.rmSync(outputAbsolute, { force: true });
+    }
+    cleaned.push(outputPath);
+  }
+
+  return cleaned;
+}
+
 function validateGeneratedWriteSet(changedPaths, outputPaths, options = {}) {
   if (!Array.isArray(changedPaths) || !Array.isArray(outputPaths)) fail("Changed and expected output paths must be arrays.");
   const changed = changedPaths.map((value, index) => normalizeRepoPath(value, "changedPaths[" + index + "]"));
@@ -226,5 +274,6 @@ module.exports = {
   validateSourcePaths,
   validateTrustedBuildContract,
   parseGitStatusPaths,
+  cleanUnrequestedTypeScriptOutputs,
   validateGeneratedWriteSet
 };
