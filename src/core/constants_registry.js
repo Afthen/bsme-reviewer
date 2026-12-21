@@ -1,10 +1,9 @@
 /**
- * src/core/constants_registry.js
+ * src/core/constants_registry.ts
  * Universal core engineering constants registry with memory mode flags.
  */
 
 import { DIMENSIONS } from "./dimensions.js";
-
 export const CONSTANTS_DB = Object.freeze({
   "c_pw": {
     name: "Specific Heat of Water",
