@@ -156,7 +156,7 @@ export const STUDY_RECIPES = Object.freeze({
   "mcq-focus": Object.freeze([{ type: "mcq", blockSize: 5 }]),
   "equation-selection": Object.freeze([{ type: "equation-selection" }]),
   "unit-conversion": Object.freeze([{ type: "unit-conversion" }])
-}) satisfies Readonly<Record<string, readonly StudyRecipeEntry[]>>;
+} as const) as Readonly<Record<string, readonly StudyRecipeEntry[]>>;
 
 function isIdList(value: unknown): value is string[] {
   return Array.isArray(value) &&
@@ -424,7 +424,7 @@ function reorderGroups(groups: StudyActivityGroup[], masteryScores: Record<strin
     .map((group, index) => {
       const score = group.items.reduce((sum, item) => {
         const value = masteryScores?.[item.type];
-        return sum + (Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0.5);
+        return sum + (typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0.5);
       }, 0) / group.items.length;
       return { group, index, priority: weightedPriority(random, score) };
     })
@@ -441,7 +441,7 @@ export function validateStudyPlan(plan: unknown): plan is StudyPlan {
     : candidate.recipe?.every(entry => entry.type === "mcq")
       ? Math.min(candidate.questionQuota, candidate.mcqQuestions?.length ?? 0)
       : candidate.questionQuota;
-  const realizableQuota = candidate?.realizableQuestionQuota ?? expectedRealizableQuota;
+  const realizableQuota = candidate?.realizableQuestionQuota ?? expectedRealizableQuota ?? 0;
   const recipeActivityTypes = Array.isArray(candidate?.recipe)
     ? [...new Set(candidate.recipe.map(entry => entry.type))]
     : [];
@@ -640,7 +640,7 @@ export function materializeStudyQueue(plan: StudyPlan, { masteryScores = {} }: {
           }
           topicId = bundleTopics.get(bundleId) ?? null;
         } else {
-          topicId = entry.topicId || plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)];
+          topicId = entry.topicId || plan.scope.topicIds[Math.floor(random() * plan.scope.topicIds.length)] || null;
         }
       } else if (entry.type === "mcq") {
         // MCQ is one pooled activity over the complete selected bank scope.
@@ -874,8 +874,9 @@ function validateMaterializedQueue(plan: StudyPlan, queue: unknown): queue is St
   const groupMembers = new Map<string, number[]>();
   plan.recipe.forEach((entry, index) => {
     const key = recipeGroupKey(entry, index);
-    if (!groupMembers.has(key)) groupMembers.set(key, []);
-    groupMembers.get(key).push(index);
+    const members = groupMembers.get(key) ?? [];
+    members.push(index);
+    groupMembers.set(key, members);
   });
 
   let activeBlockKey: string | null = null;
@@ -885,7 +886,8 @@ function validateMaterializedQueue(plan: StudyPlan, queue: unknown): queue is St
   let lastRound = 0;
   const closeBlock = () => {
     if (activeBlockKey === null) return true;
-    const expectedIndices = groupMembers.get(activeGroupKey) || [];
+    if (activeGroupKey === null) return false;
+    const expectedIndices = groupMembers.get(activeGroupKey) ?? [];
     if (activeBlockIndices.length !== expectedIndices.length ||
         activeBlockIndices.some((value, index) => value !== expectedIndices[index])) return false;
     closedBlocks.add(activeBlockKey);
@@ -926,7 +928,7 @@ function validateMaterializedQueue(plan: StudyPlan, queue: unknown): queue is St
       if ((item.bankId !== null && !plan.scope.mcqBankIds.includes(item.bankId)) ||
           item.topicId !== null) return false;
     } else if (item.type === "problem" || item.type === "equation-selection") {
-      if (!plan.scope.topicIds.includes(item.topicId) || item.bankId !== null ||
+      if (typeof item.topicId !== "string" || !plan.scope.topicIds.includes(item.topicId) || item.bankId !== null ||
           (recipeEntry.topicId && item.topicId !== recipeEntry.topicId)) return false;
     } else if (item.type === "unit-conversion") {
       if (item.topicId !== null || item.bankId !== null) return false;
@@ -968,7 +970,7 @@ export function validateStudySessionState(state: unknown): state is StudySession
 
   if (candidate.status === "active" && candidate.cursor >= candidate.queue.length) return false;
   if (candidate.status === "ended" &&
-      !["completed", "finished-early", "test-timeout"].includes(candidate.endReason)) return false;
+      (candidate.endReason === null || !["completed", "finished-early", "test-timeout"].includes(candidate.endReason))) return false;
   if (candidate.status !== "ended" && candidate.endReason !== null) return false;
   if (!Number.isFinite(candidate.createdAt) || !Number.isFinite(candidate.updatedAt)) return false;
   if (candidate.testDeadlineAt !== undefined && candidate.testDeadlineAt !== null && !Number.isFinite(candidate.testDeadlineAt)) return false;
