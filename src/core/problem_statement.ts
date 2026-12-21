@@ -172,11 +172,12 @@ export function registerProblemStatementBlockRenderer(type: string, renderer: Bl
   };
 }
 
-registerProblemStatementBlockRenderer("paragraph", block =>
-  '<p class="statement-paragraph">' + renderInlineContent(block.content || []) + "</p>"
-);
+registerProblemStatementBlockRenderer("paragraph", value => {
+  const block = value as ParagraphBlock;
+  return '<p class="statement-paragraph">' + renderInlineContent(block.content || []) + "</p>";
+});
 
-registerProblemStatementBlockRenderer("table", block => {
+registerProblemStatementBlockRenderer("table", value => {\n  const block = value as TableBlock;
   if (!Array.isArray(block.columns) || block.columns.length === 0 ||
       !Array.isArray(block.rows) || block.rows.length === 0) {
     throw new TypeError("A statement table requires at least one column and one row.");
@@ -263,13 +264,13 @@ function formatGivenFactContent(fact: GivenFact, includeName: boolean = true): I
     dimension: payload.dimension
   };
   const formattedValue = formatGivenValue(
-    payload.value,
+    payload.value as number,
     meta,
     true,
     payload.unit,
     { scientific: payload.scientific }
   );
-  const assignment = [{
+  const assignment: InlineSegment[] = [{
     type: "variable",
     variable: payload.variable,
     symbol: payload.symbol
@@ -285,12 +286,12 @@ function formatGivenFactContent(fact: GivenFact, includeName: boolean = true): I
     const unitTex = payload.unit === "%"
       ? "\\%"
       : (payload.unit.startsWith("°")
-        ? unitToTex(payload.unit, true, payload.dimension)
+        ? unitToTex(payload.unit, true, typeof payload.dimension === "string" ? payload.dimension : undefined)
         : "\\," + unitToTex(payload.unit, true, payload.dimension));
     assignment.push({ type: "unit", variable: payload.variable, tex: unitTex });
   }
 
-  const math = { type: "math-group", children: assignment };
+  const math: InlineSegment = { type: "math-group", children: assignment };
   return includeName
     ? [{ type: "text", text: payload.name + "\u00a0" }, math]
     : [math];
@@ -301,7 +302,7 @@ function formatGoalFactContent(fact: GoalFact): InlineSegment[] {
     throw new TypeError("Only visible goal facts can be formatted as requested outputs.");
   }
   const payload = fact.payload;
-  const segments = [{
+  const segments: InlineSegment[] = [{
     type: "strong",
     children: [{ type: "text", text: payload.name }]
   }, {
@@ -323,7 +324,7 @@ function formatGoalFactContent(fact: GoalFact): InlineSegment[] {
 }
 
 function joinInlineGroups(groups: readonly (readonly InlineSegment[])[]): InlineSegment[] {
-  const result = [];
+  const result: InlineSegment[] = [];
   groups.forEach((group, index) => {
     if (index) result.push({ type: "text", text: ", " });
     result.push(...group);
@@ -365,7 +366,7 @@ function renderSystemFact(fact: SystemFact, layout: string): ParagraphBlock {
 
 function renderGoalsParagraph(goalFacts: readonly GoalFact[], systemFact: SystemFact, layout: string): ParagraphBlock {
   const goalGroups = goalFacts.map(formatGoalFactContent);
-  const content = [];
+  const content: InlineSegment[] = [];
   if (layout === "question-first") {
     const noun = systemFact.payload.noun || systemFact.payload.title || "system";
     const article = "aeiou".includes((noun[0] || "").toLowerCase()) ? "an" : "a";
@@ -415,7 +416,7 @@ function renderCollectionNode(ir: StatementIR, collectionFact: CollectionFact, n
   }
 
   return rows.map((row, rowIndex) => {
-    const content = [{
+    const content: InlineSegment[] = [{
       type: "text",
       text: (rowIndex === 0 ? payload.title + " — " : "") + payload.rowLabel + " " + (row.rowName || String(row.index)) + ": "
     }];
@@ -424,7 +425,7 @@ function renderCollectionNode(ir: StatementIR, collectionFact: CollectionFact, n
       content.push({ type: "text", text: column.label + " = " });
       const factId = row.cellFactIds[index];
       const fact = factId ? byId.get(factId) : null;
-      if (fact) content.push(...formatGivenFactContent(fact, false));
+      if (fact?.kind === "given") content.push(...formatGivenFactContent(fact, false));
       else content.push({ type: "text", text: "—" });
     });
     content.push({ type: "text", text: "." });
