@@ -39,9 +39,9 @@ type VariableMetadata = DynamicRecord & {
   domain?: { integer?: boolean; [key: string]: any };
 };
 type VariableDatabase = AlgebraVariableDatabase;
-type RelationRecord = EquationEntityLike & DynamicRecord;
-type MutableSystem = ProblemSystem & DynamicRecord;
-type MutableStep = { -readonly [K in keyof ProblemStep]: ProblemStep[K] } & DynamicRecord;
+type RelationRecord = DynamicRecord;
+type MutableSystem = DynamicRecord;
+type MutableStep = DynamicRecord;
 type MasteryResolver = (entry: unknown) => number | { score?: number };
 type TopicRecord = ProblemTopic & DynamicRecord;
 
@@ -110,7 +110,7 @@ function cleanGridCandidates(value: number, meta: VariableMetadata = {}, display
     ? meta.typical.map(bound => convertUnitValue(bound, meta.unit, displayUnit, meta.dimension))
       .sort((a, b) => a - b)
     : null;
-  const candidates = [];
+  const candidates: RelationRecord[] = [];
   for (let offset = -8; offset <= 8; offset++) {
     const candidate = Number(((center + offset) * step).toPrecision(3));
     if (!Number.isFinite(candidate) || candidate === 0 ||
@@ -139,7 +139,7 @@ function constraintAppliesOnlyToGivens(constraint: DynamicRecord | null | undefi
   return false;
 }
 
-function givensConstraintsHold(state: MutableSystem, varsDb: VariableDatabase, topic: TopicRecord | null, relations: RelationRecord[], givenKeys: ReadonlySet<string>, path: GraphPath | null): boolean {
+function givensConstraintsHold(state: MutableSystem, varsDb: VariableDatabase, topic: TopicRecord | null, relations: readonly RelationRecord[], givenKeys: ReadonlySet<string>, path: GraphPath | null): boolean {
   try {
     validatePhysicalState(state, varsDb, [...givenKeys]);
 
@@ -512,7 +512,8 @@ function buildGraphPath(targetNode: RelationRecord, goalVar: string, relations: 
 const MAX_DRAW_ATTEMPTS = 20;
 const MAX_FLOOR_RECURSION = 8;
 
-function valueFailsDisplayTest(val: number, meta: VariableMetadata = {}): boolean {
+function valueFailsDisplayTest(val: number, meta: VariableMetadata | undefined = {}): boolean {
+  meta = meta || {};
   if (meta.isConstant) return false;
   if (typeof val !== "number" || !Number.isFinite(val)) return true;
   if (!displayFloorOk(val)) return true;
@@ -550,7 +551,7 @@ function cloneSystemState(S: MutableSystem): MutableSystem {
   };
 }
 
-function cloneSteps(steps: MutableStep[]): MutableStep[] {
+function cloneSteps(steps: readonly MutableStep[]): MutableStep[] {
   return steps.map(s => ({
     ...s,
     nodes: s.nodes ? [...s.nodes] : [],
@@ -563,7 +564,7 @@ function cloneSteps(steps: MutableStep[]): MutableStep[] {
   }));
 }
 
-function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStepsTemplate: MutableStep[], relations: RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver): RecomputedState | RecomputeFailure {
+function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStepsTemplate: readonly MutableStep[], relations: RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver): RecomputedState | RecomputeFailure {
   const S_truth = cloneSystemState(S_input);
   const allSteps = cloneSteps(allStepsTemplate);
   S_truth._u ||= {};
@@ -879,11 +880,11 @@ export function generateProblem(topic: TopicRecord, getMastery: MasteryResolver 
   throw lastError || new Error(`Failed to generate valid problem after ${MAX_DRAW_ATTEMPTS} draws (${topic.id})`);
 }
 
-export function projectSolutionPathForStatement(solution: MutableStep[] = []): SelectedPathStep[] {
+export function projectSolutionPathForStatement(solution: readonly ProblemStep[] = []): readonly SelectedPathStep[] {
   if (!Array.isArray(solution)) {
     throw new TypeError("A statement selected-path projection requires a solution-step array.");
   }
-  return Object.freeze(solution.map((step, index) => Object.freeze({
+  return Object.freeze(solution.map((step: ProblemStep, index) => Object.freeze({
     stepIndex: Number.isSafeInteger(step?.stepIdx) ? step.stepIdx : index,
     relationId: step?.eqId || step?.id,
     target: step?.targetVar,
