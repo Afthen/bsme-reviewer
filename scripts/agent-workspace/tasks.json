@@ -162,7 +162,13 @@
         "src/ui/mcq_setup_view.js",
         "src/ui/mcq_timer.js",
         "src/core/unit_conversion_activity.js",
-        "src/ui/unit_conversion_view.js"
+        "src/ui/unit_conversion_view.js",
+        "src/core/unit_forms.js",
+        "src/ui/unit_card_view.js",
+        "src/ui/unit_dial_model.js",
+        "src/ui/unit_dial_view.js",
+        "src/ui/unit_click_view.js",
+        "src/ui/xmb_model.js"
       ],
       "writePaths": [
         "src",
@@ -289,7 +295,13 @@
         "src/ui/mcq_setup_view.js",
         "src/ui/mcq_timer.js",
         "src/core/unit_conversion_activity.js",
-        "src/ui/unit_conversion_view.js"
+        "src/ui/unit_conversion_view.js",
+        "src/core/unit_forms.js",
+        "src/ui/unit_card_view.js",
+        "src/ui/unit_dial_model.js",
+        "src/ui/unit_dial_view.js",
+        "src/ui/unit_click_view.js",
+        "src/ui/xmb_model.js"
       ],
       "writePaths": [
         "src",
