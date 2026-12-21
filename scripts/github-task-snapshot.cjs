@@ -442,7 +442,7 @@ async function captureWorkflowRuns(graphqlOrRest, owner, repo, issues, pullReque
     let pending = headShas.slice(offset, offset + 10);
     const cursors = new Map(pending.map(sha => [sha, null]));
     while (pending.length) {
-      const variables = entries.some(entry => entry.source !== "thread") ? { owner, repo } : {};
+      const variables = { owner, repo };
       pending.forEach((sha, index) => {
         variables["sha" + index] = sha;
         variables["cursor" + index] = cursors.get(sha);

@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const {
   buildTaskGraphSnapshot, buildBranchLifecycleSnapshot, parseTaskMetadata, buildCommentReviewPageQuery,
-  trackedPullRequestNumbers, eventTrackedPullRequestNumbers
+  trackedPullRequestNumbers, eventTrackedPullRequestNumbers, captureWorkflowRuns
 } = require("../scripts/github-task-snapshot.cjs");
 
 const task = {
@@ -81,4 +81,69 @@ test("comment and review pagination declares each GraphQL variable exactly once"
   ]);
   assert.doesNotMatch(threadQuery, /\$owner|\$repo/);
   assert.equal((threadQuery.match(/\$cursor0:String/g) || []).length, 1);
+});
+
+
+test("GraphQL workflow-run inventory always supplies repository variables", async () => {
+  const headSha = "c".repeat(40);
+  const runId = 123456;
+  const issueTask = {
+    ...task,
+    integration: {
+      pullRequest: 11,
+      checks: [{ name: "BSME Reviewer Tests", runId, headSha }]
+    }
+  };
+  const issueBody = ["<!-- agent-task:v1 -->", "```json", JSON.stringify(issueTask), "```", "<!-- /agent-task:v1 -->"].join("\n");
+  let seenVariables;
+  const graphql = async (_query, variables) => {
+    seenVariables = variables;
+    return {
+      data: {
+        repository: {
+          commit0: {
+            checkSuites: {
+              nodes: [{
+                status: "COMPLETED",
+                conclusion: "SUCCESS",
+                createdAt: "2026-12-21T14:00:00Z",
+                updatedAt: "2026-12-21T14:01:00Z",
+                creator: { login: "github-actions" },
+                workflowRun: {
+                  databaseId: runId,
+                  event: "pull_request",
+                  runAttempt: 1,
+                  createdAt: "2026-12-21T14:00:00Z",
+                  updatedAt: "2026-12-21T14:01:00Z",
+                  workflow: { databaseId: 9, name: "BSME Reviewer Tests" }
+                }
+              }],
+              pageInfo: { hasNextPage: false, endCursor: null }
+            }
+          }
+        },
+        rateLimit: { remaining: 1000, resetAt: "2026-12-21T15:00:00Z", cost: 1 }
+      }
+    };
+  };
+  const runs = await captureWorkflowRuns(
+    graphql,
+    "Afthen",
+    "bsme-reviewer",
+    [{ number: 10, body: issueBody }],
+    [],
+    new Map(),
+    new Map(),
+    null,
+    [],
+    null,
+    { workflowRunHits: 0, workflowRunMisses: 0 }
+  );
+  assert.equal(seenVariables.owner, "Afthen");
+  assert.equal(seenVariables.repo, "bsme-reviewer");
+  assert.equal(seenVariables.sha0, headSha);
+  assert.equal(runs.length, 1);
+  assert.equal(runs[0].id, runId);
+  assert.equal(runs[0].headSha, headSha);
+  assert.equal(runs[0].conclusion, "success");
 });
