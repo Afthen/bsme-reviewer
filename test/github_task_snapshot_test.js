@@ -53,11 +53,12 @@ test("branch snapshots preserve task ownership and real issue links", () => {
 test("event-tracked PR inventory starts at the repository adoption PR, not Wallet history", () => {
   const prs = [
     { number: 738, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-20T00:00:00Z", mergedAt: "2026-12-20T01:00:00Z" },
-    { number: 740, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-21T10:00:00Z", mergedAt: "2026-12-21T11:00:00Z" },
-    { number: 740, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-21T12:00:00Z", mergedAt: null }
+    { number: 739, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-21T10:00:00Z", mergedAt: "2026-12-21T11:00:00Z" },
+    { number: 740, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-21T12:00:00Z", mergedAt: "2026-12-21T13:00:00Z" },
+    { number: 741, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-21T14:00:00Z", mergedAt: null }
   ];
-  assert.deepEqual([...trackedPullRequestNumbers([], prs)], [738, 740, 740]);
-  assert.deepEqual([...eventTrackedPullRequestNumbers([], prs)], [740, 740]);
+  assert.deepEqual([...trackedPullRequestNumbers([], prs)], [738, 739, 740, 741]);
+  assert.deepEqual([...eventTrackedPullRequestNumbers([], prs)], [740, 741]);
 });
 
 
