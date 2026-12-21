@@ -239,5 +239,5 @@ jobs:
         with:
           path: /tmp/agent-evidence-cache.json
           key: agent-evidence-task-graph-${{ (inputs.caller_event_name == 'pull_request' || (inputs.caller_event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')) && 'pr' || 'repo' }}-v1-${{ github.run_id }}
-      - name: Validate hierarchy, readiness, write-set ownership, merge queue, and durable event metadata
+      - name: Validate task hierarchy, readiness, write-set ownership, and durable event metadata
         run: node scripts/validate-agent-task-graph.cjs /tmp/agent-issues.json - /tmp/agent-events.json

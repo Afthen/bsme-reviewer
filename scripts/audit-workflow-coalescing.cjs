@@ -83,8 +83,8 @@ function selectPostCiAudit({ sourceRun, pullRequest, workflowRuns, alreadyComple
   }
   return {
     shouldRun: true,
-    reason: uiQualityRequired
-      ? "latest-open-pr-head-has-both-successful-ci-runs"
+    reason: uiQualityRequired || browserPerformanceRequired
+      ? "latest-open-pr-head-has-all-required-ci-runs"
       : "latest-open-pr-head-has-successful-regression-run"
   };
 }

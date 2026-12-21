@@ -117,7 +117,9 @@ const availableTestFiles = [
   "test/branch_lifecycle_report_test.js",
   "test/audit_workflow_coalescing_test.js",
   "test/agent_ready_queue_test.js",
-  "test/github_api_budget_test.js"
+  "test/github_api_budget_test.js",
+  "test/github_task_snapshot_test.js",
+  "test/agent_event_audit_test.js"
 ];
 
 const helperTestFiles = {

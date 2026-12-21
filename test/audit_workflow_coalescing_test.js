@@ -46,7 +46,8 @@ test("UI-quality matcher mirrors the workflow's path-scoped contract", () => {
     assert.ok(uiWorkflow.includes("- '" + filename + "'"), "workflow path missing: " + filename);
   }
   for (const prefix of UI_QUALITY_DIRECTORY_PREFIXES) {
-    if (prefix === "docs/spatial-") assert.ok(uiWorkflow.includes('"docs/spatial-*.md"'));\n    else assert.ok(uiWorkflow.includes('"' + prefix + '**"'), "workflow directory path missing: " + prefix);
+    if (prefix === "docs/spatial-") assert.ok(uiWorkflow.includes('"docs/spatial-*.md"'));
+    else assert.ok(uiWorkflow.includes('"' + prefix + '**"'), "workflow directory path missing: " + prefix);
   }
 });
 
