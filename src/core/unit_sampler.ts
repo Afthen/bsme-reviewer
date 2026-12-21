@@ -40,7 +40,6 @@ type DimensionPalettes = Readonly<Record<string, Readonly<Record<string, readonl
 
 function buildDimensionTokenPalettes(): DimensionPalettes {
   const palettes: Record<string, Record<string, UnitCandidate[]>> = {};
-  const palettes = {};
   for (const form of UNIT_FORM_REGISTRY) {
     if (!form.roles.includes("sampler")) continue;
     const byDimension = palettes[form.system] ||= {};
@@ -81,17 +80,17 @@ export function weightedCandidateOrder(candidateList: readonly UnitCandidate[] =
 
 export function sampleByInverseTokens(candidateList: readonly UnitCandidate[] = []): string | null {
   if (!candidateList || candidateList.length === 0) return null;
-  if (candidateList.length === 1) return candidateList[0].unit;
+  if (candidateList.length === 1) return candidateList[0]?.unit ?? null;
 
   const weights = candidateList.map(c => 1.0 / Math.max(1, c.tokens || 1));
   const totalWeight = weights.reduce((acc, w) => acc + w, 0);
 
   let roll = Math.random() * totalWeight;
   for (let i = 0; i < candidateList.length; i++) {
-    roll -= weights[i];
-    if (roll <= 0) return candidateList[i].unit;
+    roll -= weights[i] ?? 0;
+    if (roll <= 0) return candidateList[i]?.unit ?? null;
   }
-  return candidateList[candidateList.length - 1].unit;
+  return candidateList[candidateList.length - 1]?.unit ?? null;
 }
 
 import { MIN_DISPLAY_MAGNITUDE } from "./dimensions.js";
@@ -159,13 +158,15 @@ export function inferUnitSystem(unitStr: string, fallbackSys: string = "SI"): "S
 
 function prefixedScaleCandidates(currUnit: string, dimension: string, direction: "smaller" | "larger"): string[] {
   const ast = parseUnitToSemanticAST(currUnit, dimension);
-  if (ast.length !== 1 || ast[0].power !== 1) return [];
-  const baseMeta = BASE_UNITS[ast[0].base];
-  if (!baseMeta || !baseMeta.prefixes) return [];
-  const prefixPool = Object.keys(PREFIXES).filter(code => baseMeta.prefixes.includes(code));
+  const first = ast[0];
+  if (ast.length !== 1 || !first || first.power !== 1) return [];
+  const baseMeta = BASE_UNITS[first.base];
+  const allowedPrefixes = baseMeta?.prefixes;
+  if (!baseMeta || !allowedPrefixes) return [];
+  const prefixPool = Object.keys(PREFIXES).filter(code => allowedPrefixes.includes(code));
   const out = [];
   for (const code of prefixPool) {
-    if (!baseMeta.prefixes.includes(code)) continue;
+    if (!allowedPrefixes.includes(code)) continue;
     const cand = `${code}${baseMeta.symbol}`;
     if (cand === currUnit) continue;
     const bag = getUnitAtomBag(cand, dimension);
@@ -249,7 +250,7 @@ export function makeDraw(varsDb: VariableDatabase = {}, rng: RandomSource = Math
 }
 
 export function sampleConstantUnit(varKey: string, sys: SystemMode = "SI"): SampledConstant | null {
-  const meta = CONSTANTS_DB[varKey];
+  const meta = (CONSTANTS_DB as Readonly<Record<string, ConstantMetadata>>)[varKey];
   if (!meta) return null;
 
   return sys === "US"
@@ -344,10 +345,11 @@ export function applyProblemUnitSampling(
 
   dimensionalKeys.forEach(k => {
     const meta = varsDb[k] || {};
+    if (!meta.dimension) return;
     const targetSys = usKeys.has(k) ? "US" : "SI";
 
     // 1. Physical Constants: roll between recognizable textbook figures
-    if (meta.isConstant || CONSTANTS_DB[k]) {
+    if (meta.isConstant || (CONSTANTS_DB as Readonly<Record<string, ConstantMetadata>>)[k]) {
       const cRes = sampleConstantUnit(k, targetSys);
       if (cRes) {
         units[k] = cRes.unit;
